@@ -316,7 +316,8 @@ def _release(profile, receipt, files):
     for suite,rows in zip(runner.SUITES,(backend,vitest,playwright)):
         for row in rows:row['platform']='linux'
         _require(rows==inventory['suites'][suite],'Native collection differs from inventory.')
-    native=runner.read_native_results(inventory,{suite:scratch/f'junit/{suite}.xml' for suite in runner.SUITES})
+    native=runner.read_native_results(inventory,{suite:scratch/f'junit/{suite}.xml' for suite in runner.SUITES},
+        backend_stdout=scratch/'logs/backend.stdout.log')
     _require(native['status']=='COMPLETE' and native['failures']==[] and native['nodes']==report['results'],'Raw JUnit differs from claimed native results.')
     exclusions=bound['platform_exclusions']
     _require(len(exclusions)==3 and {r.get('node_id') for r in exclusions}==runner.LINUX_EXCLUSIONS,'Exactly three fixed Linux/Windows exclusions required.')

@@ -295,3 +295,30 @@ def test_actual_producer_does_not_relax_required_native_artifacts(trial_layout,n
         index['files'].append(next(entry for entry in index['files'] if entry['path']==name))
         write_json(path,index);refresh_gate(root,e,'TRIAL_G1_RELEASE')
     with pytest.raises(ValueError):_acceptance_hash(p,e)
+
+
+@pytest.mark.parametrize('fault', ['xpass', 'missing', 'duplicate', 'extra'])
+def test_bound_native_terminal_status_is_rechecked_at_admission(trial_layout, fault):
+    from pam.config.trial_lifecycle import _acceptance_hash
+    from pam.config.trial_profile import load_trial_profile
+    from tests.integration.trial_evidence_fixture import acceptance, reseal_release, refresh_gate
+    root, _ = trial_layout
+    profile = load_trial_profile(root / 'config', root)
+    evidence = acceptance(root, profile)
+    directory = root / 'data/trial-qualification/release'
+    path = directory / 'logs/backend.stdout.log'
+    lines = path.read_text(encoding='utf-8').splitlines()
+    index = next(i for i, line in enumerate(lines) if ' PASSED ' in line)
+    if fault == 'xpass': lines[index] = lines[index].replace(' PASSED ', ' XPASS ', 1)
+    elif fault == 'missing': lines.pop(index)
+    elif fault == 'duplicate': lines.append(lines[index])
+    else: lines.append('tests/alien.py::test_extra PASSED [100%]')
+    raw = ('\n'.join(lines) + '\n').encode('utf-8')
+    path.write_bytes(raw)
+    report = json.loads((directory / 'report.json').read_bytes())
+    report['commands'][0]['stdout_sha256'] = sha256(raw).hexdigest()
+    write_json(directory / 'report.json', report)
+    reseal_release(directory); refresh_gate(root, evidence, 'TRIAL_G1_RELEASE')
+    with pytest.raises(ValueError, match='Raw JUnit differs'):
+        _acceptance_hash(profile, evidence)
+    assert not (root / 'config/trial-start.json').exists()

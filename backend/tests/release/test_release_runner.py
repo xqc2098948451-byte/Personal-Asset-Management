@@ -88,11 +88,11 @@ def test_native_junit_exact_identity_and_missing_report_rejected(tmp_path):
         report = tmp_path / (suite + ".xml")
         report.write_text(f'<testsuites><testsuite tests="1"><testcase classname="{classname}" name="{name}" time="0.1" /></testsuite></testsuites>', encoding="utf-8")
         reports[suite] = report
-    native = release_module().read_native_results(inv, reports)
+    native = release_module().read_native_results(inv, reports, backend_stdout=_test_native_stdout(tmp_path, inv))
     assert native["status"] == "COMPLETE"
     assert len(native["nodes"]) == 3
     reports["backend"].unlink()
-    assert release_module().read_native_results(inv, reports)["status"] == "FAIL"
+    assert release_module().read_native_results(inv, reports, backend_stdout=_test_native_stdout(tmp_path, inv))["status"] == "FAIL"
 
 
 @pytest.mark.parametrize("xml", ["<testsuites>",
@@ -103,7 +103,7 @@ def test_truncated_ambiguous_extra_and_xfail_junit_are_rejected(tmp_path, xml):
     inv = inventory()
     report = tmp_path / "backend.xml"
     report.write_text(xml, encoding="utf-8")
-    result = release_module().read_native_results(inv, {"backend": report})
+    result = release_module().read_native_results(inv, {"backend": report}, backend_stdout=_test_native_stdout(tmp_path, inv, "XFAIL" if "pytest.xfail" in xml else "PASSED"))
     assert result["status"] == "FAIL"
 
 
@@ -111,7 +111,7 @@ def test_unknown_junit_identity_collision_fails_instead_of_using_total(tmp_path)
     inv = inventory()
     inv["suites"]["backend"].append(dict(inv["suites"]["backend"][0],
         node_id="tests/backend.py::boundary[中文]", path="tests/backend.py"))
-    result = release_module().read_native_results(inv, {})
+    result = release_module().read_native_results(inv, {}, backend_stdout=_test_native_stdout(tmp_path, inv))
     assert result["status"] == "FAIL"
 
 
@@ -345,7 +345,7 @@ def test_native_root_failure_counter_cannot_contradict_passed_testcases(tmp_path
         flag=f' {counter}="1"' if suite=='backend' else ''
         path.write_text(f'<testsuites{flag}><testsuite><testcase classname="{classname}" name="{name}" /></testsuite></testsuites>',encoding='utf-8')
         reports[suite]=path
-    assert release_module().read_native_results(inventory(),reports)['status']=='FAIL'
+    assert release_module().read_native_results(inventory(),reports,backend_stdout=_test_native_stdout(tmp_path,inventory()))['status']=='FAIL'
 
 
 def test_qualification_index_never_visits_pytest_debug_subtree(tmp_path, monkeypatch):
@@ -798,3 +798,111 @@ def test_binding_records_fixed_node_worker_environment(tmp_path, monkeypatch):
     assert bound['status'] == 'VERIFIED', bound['errors']
     assert bound['synthetic_config']['node_worker_environment'] == {
         'UV_THREADPOOL_SIZE': '1', 'NODE_OPTIONS': '--v8-pool-size=1'}
+
+
+@pytest.mark.parametrize('node_id,expected', [
+    ('tests/collector/test_official_transport.py::test_gate[::1]',
+     ('tests.collector.test_official_transport', 'test_gate[::1]')),
+    ('tests/test_ipv6.py::TestGate::test_address[https://[2001:db8::1]:443/a::b]',
+     ('tests.test_ipv6.TestGate', 'test_address[https://[2001:db8::1]:443/a::b]')),
+])
+def test_native_identity_preserves_parameter_hierarchy_separators(node_id, expected):
+    assert release_module()._native_identity('backend', {'node_id': node_id}) == expected
+
+
+@pytest.mark.parametrize('label', ['xpass', 'xpassed-0'])
+def test_native_passed_xpass_labels_are_not_outcomes(tmp_path, label):
+    from xml.etree import ElementTree as ET
+    module = release_module(); inv = inventory(); reports = {}
+    for suite, rows in inv['suites'].items():
+        if suite == 'backend':
+            rows[0]['node_id'] = f'tests/test_xpass.py::test_boundary[{label}]'
+        root = ET.Element('testsuite')
+        classname, name = module._native_identity(suite, rows[0])
+        ET.SubElement(root, 'testcase', classname=classname, name=name)
+        reports[suite] = tmp_path / (suite + '.xml')
+        ET.ElementTree(root).write(reports[suite], encoding='utf-8')
+    native = module.read_native_results(inv, reports, backend_stdout=_test_native_stdout(tmp_path, inv))
+    assert native['status'] == 'COMPLETE', native['failures']
+    assert {row['outcome'] for row in native['nodes']} == {'passed'}
+
+
+@pytest.mark.parametrize('marker,body,label,want', [
+    ('', 'pass', '::1', 'passed'),
+    ('', 'pass', 'xpassed-0', 'passed'),
+    ('@pytest.mark.xfail(reason="expected", strict=True)', 'assert False', 'ordinary', 'xfail'),
+    ('@pytest.mark.xfail(reason="expected", strict=True)', 'pass', 'ordinary', 'failed'),
+    ('@pytest.mark.xfail(reason="expected", strict=False)', 'pass', 'ordinary', 'xpass'),
+])
+def test_native_pytest_outcomes_require_real_status(tmp_path, marker, body, label, want):
+    import os
+    import subprocess
+    import sys
+    module = release_module(); inv = inventory()
+    (tmp_path / 'pytest.ini').write_text('[pytest]\nxfail_strict=true\n', encoding='utf-8')
+    (tmp_path / 'test_actual.py').write_text(
+        f'import pytest\n{marker}\n@pytest.mark.parametrize("value", [{label!r}])\n'
+        f'def test_actual(value):\n    {body}\n', encoding='utf-8')
+    stdout = tmp_path / 'backend.stdout.log'; stderr = tmp_path / 'backend.stderr.log'
+    env = {k: v for k, v in os.environ.items() if not k.startswith('PYTEST_')}
+    env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', PYTHONUTF8='1')
+    with stdout.open('xb') as out, stderr.open('xb') as err:
+        child = subprocess.run([sys.executable, '-m', 'pytest', '-vv', '-p', 'no:cacheprovider',
+            '--color=no', '--junitxml=backend.xml', 'test_actual.py'], cwd=tmp_path,
+            env=env, stdout=out, stderr=err, timeout=30)
+    assert child.returncode == (1 if want == 'failed' else 0)
+    inv['suites']['backend'][0]['node_id'] = f'test_actual.py::test_actual[{label}]'
+    reports = {'backend': tmp_path / 'backend.xml'}
+    for suite, classname, name in [('vitest', 'tests/vitest.py', 'contract > 中文'),
+                                    ('playwright', 'tests/playwright.py', '[app] contract › 中文')]:
+        reports[suite] = tmp_path / (suite + '.xml')
+        reports[suite].write_text(f'<testsuite><testcase classname="{classname}" name="{name}" /></testsuite>', encoding='utf-8')
+    native = module.read_native_results(inv, reports, backend_stdout=stdout)
+    assert native['status'] == ('COMPLETE' if want == 'passed' else 'FAIL'), native
+    assert next(row['outcome'] for row in native['nodes'] if row['suite'] == 'backend') == want
+
+
+def test_generated_json_is_compact_lossless_and_exclusive(tmp_path):
+    payload = {'results': [{'node_id': '中文[::xpass]', 'outcome': 'passed'}] * 100}
+    path = tmp_path / 'report.json'
+    release_module()._write_json(path, payload)
+    raw = path.read_bytes()
+    assert json.loads(raw) == payload
+    assert len(raw) == len(json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
+    with pytest.raises(FileExistsError): release_module()._write_json(path, {})
+
+
+def _test_native_stdout(tmp_path, inv, status='PASSED'):
+    path = tmp_path / 'synthetic-native.stdout.log'
+    path.write_text('\n'.join(row['node_id'] + ' ' + status + ' [100%]'
+        for row in inv['suites']['backend']), encoding='utf-8')
+    return path
+
+
+@pytest.mark.parametrize('fault', ['missing', 'empty', 'duplicate', 'extra', 'contradiction', 'xpass'])
+def test_native_terminal_proof_fails_closed(tmp_path, fault):
+    module = release_module(); inv = inventory(); reports = {}
+    for suite, classname, name in [('backend', 'tests.backend', 'boundary[中文]'),
+            ('vitest', 'tests/vitest.py', 'contract > 中文'),
+            ('playwright', 'tests/playwright.py', '[app] contract › 中文')]:
+        path = tmp_path / (suite + '.xml')
+        path.write_text(f'<testsuite><testcase classname="{classname}" name="{name}" /></testsuite>', encoding='utf-8')
+        reports[suite] = path
+    stdout = _test_native_stdout(tmp_path, inv)
+    raw = stdout.read_text(encoding='utf-8')
+    if fault == 'missing': stdout = None
+    elif fault == 'empty': stdout.write_text('', encoding='utf-8')
+    elif fault == 'duplicate': stdout.write_text(raw + '\n' + raw, encoding='utf-8')
+    elif fault == 'extra': stdout.write_text(raw + '\ntests/alien.py::test_extra PASSED [100%]', encoding='utf-8')
+    elif fault == 'contradiction': stdout.write_text(raw.replace(' PASSED ', ' SKIPPED '), encoding='utf-8')
+    elif fault == 'xpass': stdout.write_text(raw.replace(' PASSED ', ' XPASS '), encoding='utf-8')
+    native = module.read_native_results(inv, reports, backend_stdout=stdout)
+    assert native['status'] == 'FAIL', native
+    assert any(item.startswith('backend:') for item in native['failures'])
+
+
+def test_native_terminal_status_text_inside_parameter_is_only_identity(tmp_path):
+    rows = [{'node_id': 'tests/test_xpass.py::TestBase::test_value[ XPASS (reason) ::1 PASSED ]'}]
+    stdout = tmp_path / 'native.stdout.log'
+    stdout.write_text(rows[0]['node_id'] + ' <- tests/base.py PASSED [100%]\n', encoding='utf-8')
+    assert release_module()._pytest_terminal_outcomes(rows, stdout) == {rows[0]['node_id']: 'passed'}

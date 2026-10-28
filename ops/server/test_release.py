@@ -344,7 +344,9 @@ def _current_governance_metadata(repo,published):
 
 def _native_identity(suite, node):
     if suite == "backend":
-        parts = node["node_id"].split("::")
+        address, bracket, parameter = node["node_id"].partition("[")
+        parts = address.split("::")
+        parts[-1] += bracket + parameter
         return (".".join([parts[0].removesuffix(".py").replace("/", "."), *parts[1:-1]]), parts[-1])
     if suite == "vitest":
         return (node["path"].removeprefix("frontend/"), " > ".join(node["title_path"]))
@@ -352,7 +354,38 @@ def _native_identity(suite, node):
     return (node["path"].removeprefix("frontend/tests/"), f"[{project}] " + " › ".join(titles))
 
 
-def read_native_results(inventory: dict, reports: dict[str, Path]) -> dict:
+def _pytest_terminal_outcomes(rows, stdout):
+    """Require one native -vv status per exact collected node, including XPASS.
+
+    pytest 9.1.1 JUnit represents non-strict XPASS as an ordinary passing case.
+    Its already-bound terminal stream is therefore required as a second source.
+    Parameter/title substrings never classify outcomes.
+    """
+    expected = {row['node_id'] for row in rows}
+    if stdout is None: raise ValueError('native pytest stdout is required')
+    outcomes = {}
+    for line in Path(stdout).read_text(encoding='utf-8').splitlines():
+        candidates = []
+        for match in re.finditer(r' (PASSED|FAILED|SKIPPED|XFAIL|XPASS|ERROR)(?= |$)', line):
+            prefix, tail = line[:match.start()], line[match.end():]
+            if tail and not (tail.startswith(' (') or re.fullmatch(r'\s+\[\s*\d+%\]\s*', tail)):
+                continue
+            # Inherited tests may include pytest's source-location annotation.
+            node_id = prefix if prefix in expected else prefix.rsplit(' <- ', 1)[0]
+            if node_id in expected: candidates.append((node_id, match.group(1).lower()))
+        if not candidates:
+            if re.match(r'^.+?\.py::', line) and re.search(r' (PASSED|FAILED|SKIPPED|XFAIL|XPASS|ERROR)(?= |$)', line):
+                raise ValueError('unknown native pytest terminal node/status')
+            continue
+        if len(candidates) != 1 or candidates[0][0] in outcomes:
+            raise ValueError('duplicate or ambiguous native pytest terminal status')
+        node_id, status = candidates[0]
+        outcomes[node_id] = 'failed' if status == 'error' else status
+    if set(outcomes) != expected: raise ValueError('native pytest terminal set differs from collected set')
+    return outcomes
+
+
+def read_native_results(inventory: dict, reports: dict[str, Path], *, backend_stdout=None) -> dict:
     """Parse native JUnit using a pre-collected, unambiguous identity map.
 
     Playwright must set PLAYWRIGHT_JUNIT_INCLUDE_PROJECT_IN_TEST_NAME=1.
@@ -368,6 +401,7 @@ def read_native_results(inventory: dict, reports: dict[str, Path]) -> dict:
                 identity = _native_identity(suite, row)
                 if identity in expected: raise ValueError("ambiguous native classname/name")
                 expected[identity] = row
+            terminal = _pytest_terminal_outcomes(rows, backend_stdout) if suite == 'backend' else None
             path = Path(reports[suite])
             root = ET.parse(path).getroot()
             if root.tag not in ("testsuites", "testsuite"): raise ValueError("not native JUnit")
@@ -383,7 +417,10 @@ def read_native_results(inventory: dict, reports: dict[str, Path]) -> dict:
                     outcome = "xfail" if "xfail" in (skipped.get("type", "") + skipped.get("message", "")).lower() else "skipped"
                 elif failed is not None or error is not None:
                     outcome = "failed"
-                if any("xpass" in (value or "").lower() for value in testcase.attrib.values()): outcome = "xpass"
+                if terminal is not None:
+                    status = terminal[expected[identity]['node_id']]
+                    if outcome == 'passed' and status == 'xpass': outcome = 'xpass'
+                    elif status != outcome: raise ValueError('native pytest terminal/JUnit outcome differs')
                 nodes.append(dict(suite=suite, node_id=expected[identity]["node_id"],
                     native_identity=list(identity), outcome=outcome, duration=float(testcase.get("time", "0")),
                     report=str(path), report_sha256=digest(path)))
@@ -812,7 +849,7 @@ def verify_bindings(repo: Path, supplied_manifest: dict, scratch: Path) -> dict:
 
 
 def _write_json(path, data):
-    with Path(path).open("x", encoding="utf-8") as stream: json.dump(data, stream, indent=2, ensure_ascii=False)
+    with Path(path).open("x", encoding="utf-8") as stream: json.dump(data, stream, separators=(',', ':'), ensure_ascii=False)
 
 
 def _execute(name, argv, cwd, env, scratch, execution_id, timeout=14400):
@@ -991,7 +1028,8 @@ def run_trial_release(repo: Path, scratch: Path, manifest: Path, host_attestatio
         if after["status"] != "VERIFIED": failures.extend(after["errors"])
         if after.get("source", {}).get("dist_files_sha256") != supplied["source"]["dist_files_sha256"]:
             failures.append("fresh build dist differs from RC manifest")
-        results = read_native_results(inventory, {suite: scratch / "junit" / (suite + ".xml") for suite in SUITES})
+        results = read_native_results(inventory, {suite: scratch / "junit" / (suite + ".xml") for suite in SUITES},
+            backend_stdout=scratch / 'logs/backend.stdout.log')
         _write_json(scratch / "bindings.json", dict(before=before, after=after))
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         failures.append(str(exc))

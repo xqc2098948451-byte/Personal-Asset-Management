@@ -100,6 +100,9 @@ def release_evidence(profile, directory, start, end, execution_id, *, tiny=False
     commands=[]
     for index,name in enumerate(('collect-backend','collect-vitest','collect-playwright','backend','typecheck','lint','build','vitest','playwright')):
         out=('\n'.join(backend) if name=='collect-backend' else json.dumps(playwright) if name=='collect-playwright' else 'native command completed\n').encode()
+        if name=='backend':
+            out='\n'.join(node+' '+('SKIPPED' if node in runner.LINUX_EXCLUSIONS else 'PASSED')+' [100%]'
+                for node in backend).encode()
         raw_file(directory,'logs/'+name+'.stdout.log',out);raw_file(directory,'logs/'+name+'.stderr.log',b'')
         argv=([str(profile.release_root/'python'),'-m','pytest','--collect-only','-q','-p','no:cacheprovider'] if name=='collect-backend' else
             [str(profile.release_root/'python'),'-m','pytest','-vv','-p','no:cacheprovider','--basetemp='+str(directory/'pytest'),'--junitxml='+str(directory/'junit/backend.xml')] if name=='backend' else
@@ -129,7 +132,8 @@ def release_evidence(profile, directory, start, end, execution_id, *, tiny=False
         commands.append(command)
     binding['collection_commands']=commands[:3]
     coverage=dict(status='COVERAGE_MAP_VALIDATED',requirements=79,retention_cases=20,errors=[],rc02=dict(status='COMPLETE',cases=list('ABCDEFG'),layers=['domain','api','component','e2e']),core_nodes=[dict(suite=c['suite'],node_id=c['node_id']) for c in cases.values() if c['core_retention']])
-    results=runner.read_native_results(inventory,{s:directory/'junit'/(s+'.xml') for s in runner.SUITES})
+    results=runner.read_native_results(inventory,{s:directory/'junit'/(s+'.xml') for s in runner.SUITES},
+        backend_stdout=directory/'logs/backend.stdout.log')
     results.update(commands=commands[3:],artifacts=[])
     report=runner.aggregate_trial_report(binding,inventory,results,coverage)
     report['started_at']=start.isoformat();report['finished_at']=end.isoformat()
