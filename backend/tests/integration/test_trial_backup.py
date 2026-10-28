@@ -281,5 +281,3 @@ def test_unreadable_existing_storage_is_not_counted_as_free_capacity(trial, monk
     with pytest.raises(trial.module.TrialBackupError):
         trial.module.run_trial_backup_check(trial.profile, store=trial.env['store'])
     assert BackupRecord.objects.count() == 0
-
-
