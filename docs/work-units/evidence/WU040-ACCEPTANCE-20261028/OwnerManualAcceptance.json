@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "kind": "OwnerManualAcceptance",
+  "recorded_at": "2026-10-28T08:33:26.109517+00:00",
+  "recorded_at_asia_shanghai": "2026-10-28T16:33:26.109517+08:00",
+  "work_unit": "WU040",
+  "status": "PASS_OWNER_CONFIRMED",
+  "provenance": "Direct human message in this chat, interpreted in the immediately preceding WU040 manual-validation context",
+  "owner_message_exact": "验证完毕",
+  "previous_owner_message": "尚未执行，稍后验证",
+  "requested_validation": "Close Codex Desktop; use independent Edge/Chrome at the existing HTTPS origin; log out and sign back in with the existing test account; read overview and system settings; reopen Codex and report the result",
+  "confirmed_scope": [
+    "Codex Desktop closed",
+    "Independent-browser re-login",
+    "Overview readable",
+    "System settings readable"
+  ],
+  "performed_at": "NOT_PROVIDED_BY_OWNER",
+  "execution_performed_by": "OWNER",
+  "codex_independently_executed_literal_desktop_close": false,
+  "origin": "https://110.42.240.113",
+  "engineering_integrated_main": "d62c151a146e9e8e443712721761e299c573c2c2",
+  "changes_authorized": "Close the remaining WU040 acceptance record and update existing project progress; no adjacent WU or Gate approval",
+  "not_granted": [
+    "Formal Gate1 PASS",
+    "Gate5 PASS",
+    "Gate8 acceptance",
+    "Gate9 or production",
+    "WU039 Phase2",
+    "Observation start",
+    "Expiry extension",
+    "New fees",
+    "Source/scheduler/GC/actual operational backup or restore"
+  ]
+}

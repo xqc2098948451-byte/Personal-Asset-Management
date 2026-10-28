@@ -1,3 +1,11 @@
+# 当前结论：WU040 已完成
+
+Owner 已按此前约定反馈“验证完毕”，关闭 Codex 后独立浏览器重新登录并读取总览/系统设置的手工项已由 Owner 确认闭合。工程已集成发布，正式完成集合更新为 WU001–WU038 加 WU040，39/44（88.64%）。这是 WU040 的运行环境验收，不是后续正式 Gate8；Gate5 阻断与生产门槛保持。
+
+新[验收证据及来源](WU040-ACCEPTANCE-20261028.md)取代下方历史“手工验收待完成”状态，原工程记录、失败及原始 RC/status 快照不改。
+
+---
+
 # 当前工程交付集成结果（手工验收仍待完成）
 
 工程独立复审[PASS/0](evidence/WU040-COMPLETION-20261028/review-runtime-final.json)，受审Work `905f233eeacf9d6331453739a82fecdd18645d26` 已经普通no-ff merge `063b413c18ab8445718eb623c6b5e97e50c7ea27` 集成本地main；完整tree与Work一致，runtime/source子树等价检查通过。初审发现与修复、真实回退/恢复及所有原始失败仍保留。下方“待最终复审/集成”为候选报告编写时点，当前事实以本段及MMA publication为准。

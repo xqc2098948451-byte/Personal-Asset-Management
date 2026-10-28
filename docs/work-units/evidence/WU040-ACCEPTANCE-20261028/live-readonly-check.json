@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "recorded_at": "2026-10-28T08:31:20.867235+00:00",
+  "purpose": "Read-only closure observation; no service or data mutation",
+  "backend_root": "/home/pamtest/pam-wu040/releases/74658829b71fdeed86e99e46828a04f54d59b29c",
+  "package_files_verified": 390,
+  "rendered_config_hashes_match_prior": true,
+  "units": {
+    "web": "active",
+    "caddy": "active",
+    "storage_guard_timer": "active",
+    "expiry_timer": "active",
+    "scheduler": "inactive"
+  },
+  "database_integrity": "ok",
+  "foreign_key_violations": 0,
+  "migration_count": 60,
+  "activity": {
+    "enabled_jobs": 0,
+    "source_attempts": 0,
+    "live_job_runs": 0
+  },
+  "trusted_https_liveness": true,
+  "lifetime": {
+    "starts_at": "2026-10-28T01:10:56+00:00",
+    "expires_at": "2026-11-04T01:10:56+00:00"
+  },
+  "no_full_test_rerun": true
+}
