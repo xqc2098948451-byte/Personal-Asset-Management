@@ -60,7 +60,9 @@ pytest 使用 `--collect-only -q`；Vitest5 使用 native `list --staticParse=fa
 - 必要七组浏览器合成输入 `fixtures/{A,B,C,D,E,F,G}/rc02.scratch.sqlite3`。
 - `browser-artifacts/` 下实际普通非 symlink 产物（合成 DB、真实 HTTP DTO、hash/PID/截图等）；不导出 trace/storageState。任意层级文件 basename 按大小写归一化后精确排除 `identity`、`identity.txt`、`private-fixture.json`，不按泛化的 `key` 字符串排除公共 hash 或测试 ID。
 
-`pytest/` 的整个临时夹具子树仅供 debug，保留原始文件字节、超大载荷、可执行工具权限与 symlink；索引器不进入、不遍历、不读取它，也不将它作为 native proof 或交给 qualification 准入。权限故障测试在真实 mode000/非 root PermissionError 期间断言索引不访问且目录模式不变，随后用 `try/finally` 仅将该测试自建的确切 mode000 目录恢复0700，断言失败也恢复；这是结束临时故障注入，不改变其他负例、文件字节或正式证据权限。返回普通 scratch 后，`storage_guard.directory_bytes` 仍完整计量包括 debug 在内的保留树，不跳过未知、不可读或超大数据。
+`pytest/` 的整个临时夹具子树仅供 debug。测试及依赖 fixture 执行期间保留原始文件字节、超大载荷、可执行工具权限与 symlink；索引器不进入、不遍历、不读取它，也不将它作为 native proof 或交给 qualification 准入。权限故障测试在真实 mode000/非 root PermissionError 期间断言索引不访问且目录模式不变，随后用 `try/finally` 仅将该测试自建的确切 mode000 目录恢复0700，断言失败也恢复；这是结束临时故障注入，不改变其他负例、文件字节或正式证据权限。返回普通 scratch 后，`storage_guard.directory_bytes` 仍完整计量包括 debug 在内的保留树，不跳过未知、不可读或超大数据。
+
+成功临时数据的回收归测试 owner 管理：`tests/conftest.py` 委托 pytest 原生 `tmp_path` 创建目录，只在内存中记录该目录及 basetemp 的 canonical 路径、文件身份和 owner。所有依赖 fixture 释放，且最终 setup/call/teardown 三份报告全部 PASS、无 `wasxfail` 后，才回收该确切 per-test 目录；身份替换、越界、symlink、owner 不确定或清理错误均保留。标准 `tmp_path_retention_policy="all"` 防止 pytest 的 `failed` 策略在 setup/teardown ERROR 或中断时提前丢失诊断，普通历史 session 保留数仍为3。FAILED/ERROR/skip/xfail/xpass/中断临时数据保留，session auth-db 和独立的正式日志、JUnit、inventory、RC02/browser 产物不在此回收范围内；没有进度文件、业务写入或运行中载荷改写。生命周期窄测通过实际子 pytest 加载同一测试插件验证；Windows 不提供 POSIX mode/symlink 的原生证明。本地有限 RED/GREEN 与标准策略冲突证据记录在外部 `ci-preflight/scratch-lifecycle-report.md`，不构成 Linux 或完整套件 PASS。
 
 根目录 `default.scratch.sqlite3` 及其他未声明文件同样不进入正式索引。只有 browser-artifacts 目录需要递归枚举，不先扫描整个 scratch 再过滤；不通过删除夹具、修改正式证据权限或放宽消费者大小/0600限制使证据通过。正式日志、JUnit、inventory 及其完整性绑定仍必须存在并通过校验，缺失、变造、重复或 unsafe 文件仍拒绝。未通过时保留失败证据；排除 debug 索引不豁免物理存储计量。WU042 必须消费最终 fresh report 的 status/execution/bindings/artifact-index，而非本说明中的文字或开发 targeted 回执。
 
