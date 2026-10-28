@@ -817,21 +817,29 @@ def _execute(name, argv, cwd, env, scratch, execution_id, timeout=14400):
     """Open logs before launch. No pytest observer, progress hook or shared pointer."""
     started = datetime.now(timezone.utc).isoformat()
     stdout, stderr = scratch / "logs" / (name + ".stdout.log"), scratch / "logs" / (name + ".stderr.log")
-    code, signal, timed_out = None, None, False
+    code, signal_number, timed_out = None, None, False
     with stdout.open("xb") as out, stderr.open("xb") as err:
         process = subprocess.Popen(argv, cwd=cwd, env=env, stdout=out, stderr=err, shell=False,
             start_new_session=sys.platform == 'linux')
+        def stop_owned():
+            try:
+                if sys.platform == 'linux': os.killpg(process.pid, signal.SIGKILL)
+                else: process.kill()
+            except ProcessLookupError:
+                pass  # The process may exit between wait failure and termination.
+            return process.wait()
         try:
             code = process.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             timed_out = True
-            if sys.platform == 'linux': os.killpg(process.pid, signal.SIGKILL)
-            else: process.kill()
-            code = process.wait()
-        if code < 0: signal = -code
+            code = stop_owned()
+        except BaseException:
+            stop_owned()
+            raise
+        if code < 0: signal_number = -code
     return dict(name=name, argv=[str(arg) for arg in argv], cwd=str(cwd), execution_id=execution_id,
         started_at=started, finished_at=datetime.now(timezone.utc).isoformat(), exit_code=code,
-        signal=signal, timeout=timed_out, stdout=str(stdout), stdout_sha256=digest(stdout),
+        signal=signal_number, timeout=timed_out, stdout=str(stdout), stdout_sha256=digest(stdout),
         stderr=str(stderr), stderr_sha256=digest(stderr),
         synthetic_env={key: env.get(key) for key in ("PAM_ENVIRONMENT", "DJANGO_SETTINGS_MODULE", "PAM_DB_PATH",
             "PAM_AUTH_DB_PATH", "PAM_RELEASE_FIXTURE_ROOT", "PAM_TRANSPORT_MODE", "PAM_TEST_AGE_BIN", "PAM_TEST_AGE_KEYGEN")})

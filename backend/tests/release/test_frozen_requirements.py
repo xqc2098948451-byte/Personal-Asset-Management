@@ -10,6 +10,30 @@ import pytest
 RUNNER = Path(__file__).resolve().parents[3] / "ops/server/test_release.py"
 
 
+def test_EQ004_mapping_has_requirement_specific_independent_scope_oracles():
+    import json
+    path = RUNNER.parents[2] / 'docs/implementation/evidence/WU-041/requirements-test-map.json'
+    row = next(r for r in json.loads(path.read_text(encoding='utf-8'))['requirements'] if r['id'] == 'EQ-004')
+    oracles = {c['polarity']: c['oracle']['expected'] for c in row['cases']}
+    assert oracles['positive'] == dict(held_fund='020602', bucket='china_low_vol_dividend', units='100',
+        dca_amount='123.45', active=True, nav='1.25', nav_date='2026-10-09',
+        official_source='official-nav-020602', valuation_date='2026-10-12')
+    assert oracles['negative'] == dict(unheld_candidate='UNHELD-DIVIDEND', candidate_held=False,
+        candidate_has_dca=False, china_pool_http=400, china_pool_error='FUND_POOL_NOT_APPLICABLE',
+        whole_market_china_members=[])
+
+
+def test_retention_N_mapping_keeps_observable_configuration_problem_obligation():
+    import json
+    base = RUNNER.parents[2] / 'docs/implementation/evidence/WU-041'
+    row = next(r for r in json.loads((base / 'retention-test-map.json').read_text(encoding='utf-8'))['retention'] if r['case'] == 'N')
+    assert 'configuration_problem_displayed_in_health_api_and_ui' in row['required_results']
+    assert 'valuation_risk_datastatus_unchanged' in row['required_results']
+    all_cases = [c for r in json.loads((base / 'requirements-test-map.json').read_text(encoding='utf-8'))['requirements'] for c in r['cases']]
+    selected = [c for c in all_cases if c['case_id'] in row['core_case_ids'] + row['supplemental_case_ids']]
+    assert {'backend', 'vitest'} <= {c['suite'] for c in selected}
+
+
 def release_module():
     spec = importlib.util.spec_from_file_location("wu041_release", RUNNER)
     module = importlib.util.module_from_spec(spec)

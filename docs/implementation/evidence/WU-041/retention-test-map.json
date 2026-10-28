@@ -237,12 +237,20 @@
       "core_case_ids": [
         "AT-N-001"
       ],
-      "supplemental_case_ids": [],
+      "supplemental_case_ids": [
+        "AT-N-supplement-0-001",
+        "AT-N-supplement-0-002",
+        "AT-N-supplement-0-003",
+        "AT-N-supplement-0-004",
+        "AT-N-supplement-4-001"
+      ],
       "required_results": [
         "protected_window_and_boundary_retained",
         "window_not_shortened",
         "rule_not_disabled",
-        "strategy_unchanged"
+        "strategy_unchanged",
+        "configuration_problem_displayed_in_health_api_and_ui",
+        "valuation_risk_datastatus_unchanged"
       ]
     },
     {

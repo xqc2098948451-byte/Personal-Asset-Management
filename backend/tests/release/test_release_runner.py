@@ -235,6 +235,58 @@ def test_native_command_receipt_keeps_original_exit_and_timeout(tmp_path):
     assert timed['timeout'] is True and timed['exit_code'] != 0
 
 
+@pytest.mark.parametrize('failure', ['timeout', 'wait_error'])
+def test_linux_wait_failure_kills_owned_process_group_and_reaps(tmp_path, monkeypatch, failure):
+    import signal
+    import subprocess
+    module = release_module()
+    (tmp_path / 'logs').mkdir()
+    calls = []
+    monkeypatch.setattr(signal, 'SIGKILL', 9, raising=False)
+    class Process:
+        pid = 12345
+        def wait(self, timeout=None):
+            calls.append(('wait', timeout))
+            if timeout is not None:
+                if failure == 'timeout': raise subprocess.TimeoutExpired('synthetic', timeout)
+                raise OSError('synthetic wait failure')
+            return -signal.SIGKILL
+    monkeypatch.setattr(module.sys, 'platform', 'linux')
+    monkeypatch.setattr(module.subprocess, 'Popen', lambda *args, **kwargs: Process())
+    monkeypatch.setattr(module.os, 'killpg', lambda pid, number: calls.append(('killpg', pid, number)), raising=False)
+    if failure == 'wait_error':
+        with pytest.raises(OSError, match='synthetic wait failure'):
+            module._execute('linux-error', ['synthetic'], tmp_path, {}, tmp_path, 'execution', timeout=1)
+    else:
+        receipt = module._execute('linux-timeout', ['synthetic'], tmp_path, {}, tmp_path, 'execution', timeout=1)
+        assert receipt['timeout'] is True and receipt['exit_code'] == -signal.SIGKILL
+        assert receipt['signal'] == signal.SIGKILL
+        assert Path(receipt['stdout']).is_file() and Path(receipt['stderr']).is_file()
+    assert calls == [('wait', 1), ('killpg', 12345, signal.SIGKILL), ('wait', None)]
+
+
+@pytest.mark.skipif(__import__('sys').platform != 'linux', reason='Linux native process-group lifecycle')
+def test_linux_timeout_stops_real_descendant_and_reaps_parent(tmp_path):
+    import os
+    import sys
+    import time
+    module = release_module()
+    (tmp_path / 'logs').mkdir()
+    child = "import os,time,pathlib; pathlib.Path('descendant.pid').write_text(str(os.getpid())); time.sleep(60)"
+    parent = "import os,pathlib,subprocess,sys,time; pathlib.Path('parent.pid').write_text(str(os.getpid())); subprocess.Popen([sys.executable,'-c',sys.argv[1]]); time.sleep(60)"
+    receipt = module._execute('descendant', [sys.executable, '-c', parent, child],
+        tmp_path, dict(os.environ), tmp_path, 'execution', timeout=1)
+    assert receipt['timeout'] is True and receipt['exit_code'] == -9 and receipt['signal'] == 9
+    pid = int((tmp_path / 'descendant.pid').read_text())
+    for _ in range(100):
+        state = Path(f'/proc/{pid}/stat')
+        if not state.exists() or state.read_text().split(') ', 1)[1].split()[0] == 'Z': break
+        time.sleep(0.01)
+    else: pytest.fail('Owned descendant remains running after timeout')
+    # Popen.wait has reaped the owned direct child; no zombie is left for this caller.
+    with pytest.raises(ChildProcessError): os.waitpid(int((tmp_path / 'parent.pid').read_text()), os.WNOHANG)
+
+
 def test_rejected_relative_scratch_never_receives_report_or_index(tmp_path, monkeypatch):
     module = release_module()
     (tmp_path / 'relative').mkdir()

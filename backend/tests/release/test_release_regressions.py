@@ -12,9 +12,81 @@ from threading import Thread
 import pytest
 from django.utils import timezone
 
-from tests.api.conftest import asset_env
+from tests.api.conftest import asset_env, asset_browser
 from tests.calculation.test_publication import publication_env, calculate_publish, capture
 from tests.collector.test_retention_foundation import env, market_template, add, NOW
+
+
+@pytest.fixture
+def china_dividend_publication(asset_env):
+    """Real held bucket/DCA and admitted official adapter; public bytes are synthetic."""
+    from pam.accounts.models import (AccountConfirmation, DCAPlan, DCAPlanRevision, FundInstrument,
+        Holding, HoldingRevision)
+    from pam.core.transactions import run_short_write, bump_generation
+    from pam.market.adapters.fund_nav import FundNAVAdapter
+    from tests.collector.test_fund_nav import Client, html
+    e = asset_env
+    def seed():
+        confirmation = AccountConfirmation.objects.get(owner=e['owner'], module='equity')
+        holding = Holding.objects.create(owner=e['owner'], module='equity', bucket='china_low_vol_dividend',
+            fund=FundInstrument.objects.create(fund_code='020602'))
+        held = HoldingRevision.objects.create(holding=holding, confirmation=confirmation,
+            logical_entity_type='holding', logical_entity_id=holding.pk, as_of_date=NOW.date(), created_at=NOW,
+            source_timezone='Asia/Shanghai', units_scaled=100000000, total_cost_minor=10000,
+            pending_kind='NONE', conflict_status='CLEAR', operation='CREATE')
+        plan = DCAPlan.objects.create(holding=holding)
+        DCAPlanRevision.objects.create(plan=plan, confirmation=confirmation,
+            logical_entity_type='dca_plan', logical_entity_id=plan.pk, as_of_date=NOW.date(), created_at=NOW,
+            source_timezone='Asia/Shanghai', amount_minor=12345, frequency_kind='MONTHLY',
+            active=True, effective_date=date(2026, 10, 1))
+        candidate = FundInstrument.objects.create(fund_code='UNHELD-DIVIDEND')
+        bump_generation()
+        return held, candidate
+    held, candidate = run_short_write(seed)
+    nav = FundNAVAdapter(e['store'], e['owners'], client=Client(
+        html('020602', day='2026-10-09', unit='1.25', cumulative='1.75'), fetched_at=NOW)).refresh('020602', now=NOW)
+    assert nav.rows and nav.nav.as_of_date == date(2026, 10, 9)
+    _, _, publication = calculate_publish(e, observation_ids=(nav.rows[0].pk,))
+    return dict(e, held_china=held, unheld_candidate=candidate, official_nav=nav.rows[0], publication=publication)
+
+
+def test_EQ004_held_china_dividend_has_active_dca_and_dated_official_nav(china_dividend_publication, asset_browser):
+    e = china_dividend_publication
+    response = asset_browser.get('/api/v1/equity/')
+    assert response.status_code == 200
+    envelope = response.json(); data = envelope['data']
+    held = next(row for row in data['holdings'] if row['asset_code'] == '020602')
+    assert held['holding_id'] == str(e['held_china'].holding_id)
+    assert held['classification'] == 'china_low_vol_dividend' and held['units'] == '100'
+    plans = [p for p in data['dca_plans'] if p['holding_id'] == held['holding_id']]
+    assert len(plans) == 1 and plans[0]['active'] is True
+    assert plans[0]['amount'] == '123.45' and plans[0]['frequency_kind'] == 'MONTHLY'
+    assert plans[0]['effective_date'] == '2026-10-01' and plans[0]['as_of_date'] == '2026-10-12'
+    nav = held['nav']
+    assert nav['value'] == '1.25' and nav['currency'] == 'CNY' and nav['as_of_date'] == '2026-10-09'
+    assert nav['observation_id'] == str(e['official_nav'].pk) and nav['valuation_binding'] == 'IN_CURRENT_RUN'
+    assert nav['source_refs'] == [{'id': str(e['official_nav'].source_id),
+        'identifier': 'official-nav-020602', 'version': 'SOURCE01-WU013-v1'}]
+    assert held['market_value']['value'] == '125' and held['market_value']['provenance']
+    assert envelope['valuation_date'] == '2026-10-12' and envelope['run_id'] == str(e['publication'].run_id)
+
+
+def test_EQ004_unheld_dividend_candidate_never_enters_holdings_nav_dca_or_whole_market_pool(china_dividend_publication, asset_browser):
+    e = china_dividend_publication
+    from pam.accounts.models import FundInstrument, Holding, DCAPlan
+    assert FundInstrument.objects.filter(pk=e['unheld_candidate'].pk).exists()
+    assert not Holding.objects.filter(fund=e['unheld_candidate']).exists()
+    assert not DCAPlan.objects.filter(holding__fund=e['unheld_candidate']).exists()
+    data = asset_browser.get('/api/v1/equity/').json()['data']
+    assert 'UNHELD-DIVIDEND' not in {h['asset_code'] for h in data['holdings']}
+    assert str(e['unheld_candidate'].pk) not in {h['asset_id'] for h in data['holdings']}
+    assert {p['holding_id'] for p in data['dca_plans']} <= {h['holding_id'] for h in data['holdings']}
+    assert {n['holding_id'] for n in data['nav']} == {h['holding_id'] for h in data['holdings']}
+    response = asset_browser.get('/api/v1/equity/fund-pool/?bucket=china_low_vol_dividend')
+    assert response.status_code == 400 and response.json()['code'] == 'FUND_POOL_NOT_APPLICABLE'
+    pool = asset_browser.get('/api/v1/equity/fund-pool/').json()['data']
+    assert all(row['target_index'] in ('sp500', 'nasdaq100') for row in pool['members'])
+    assert not {'020602', 'UNHELD-DIVIDEND'} & {row['share_code'] for row in pool['members']}
 
 
 @pytest.mark.parametrize('failure', [PermissionError, OSError], ids=['permission', 'io'])
@@ -169,18 +241,31 @@ print('SAME_HASH_PUBLISHED_AFTER_UNLOCK',flush=True)
             child.kill(); child.communicate(timeout=10)
 
 
-def test_N_aggressive_policy_preserves_window_boundary_and_strategy(publication_env):
+def test_N_aggressive_policy_preserves_window_boundary_and_strategy(asset_env, asset_browser):
     from pam.calculation.inputs import HistoryWindow
+    from pam.calculation.publication import CurrentAssessmentView
+    from pam.api.system_retention import retention_policy
     from pam.strategy.service import configuration
-    e = publication_env
+    e = asset_env
     previous = add(e, date(2020, 1, 1), '100')
     first = add(e, date(2020, 1, 2), '90')
-    last = add(e, date(2020, 1, 3), '95')
+    last = add(e, date(2020, 1, 5), '95')
     baseline = configuration(e['strategy'])
     window = HistoryWindow(e['source'].pk, first.semantic_key, first.as_of_date, last.as_of_date,
         first.calendar_id, (previous.pk, first.pk, last.pk), adjustment_basis='SPLIT_DIVIDEND_ADJUSTED', return_basis='ADJUSTED_LEVEL')
-    captured = capture(e, windows=(window,))
+    captured, _, _ = calculate_publish(e, windows=(window,))
+    before = CurrentAssessmentView(e['owner'].pk).get()
+    pins = list(e['m'].RetentionPin.objects.order_by('pk').values())
+    observations = list(e['m'].Observation.objects.order_by('pk').values())
     e['r'].configure_policy(e['r'].Policy('release-aggressive-N', observation_days=1, raw_body_days=1))
+    current = retention_policy()
+    assert current['status'] == 'DEGRADED' and current['reason'] == 'RETENTION_WINDOW_CONFLICT'
+    for route in ('health', 'settings'):
+        response = asset_browser.get('/api/v1/system/' + route + '/')
+        assert response.status_code == 200 and response['Cache-Control'] == 'no-store'
+        data = response.json()['data']
+        actual = data['retention_maintenance']['current_policy'] if route == 'health' else data['retention_policy']
+        assert actual == current and actual['config']['observation_days'] == 1
     for row in (previous, first, last):
         decision = e['service'].candidate(row.pk, NOW)
         assert not decision.eligible
@@ -188,9 +273,30 @@ def test_N_aggressive_policy_preserves_window_boundary_and_strategy(publication_
         assert not e['service'].delete_observation(decision)
         assert e['m'].Observation.objects.filter(pk=row.pk, as_of_date=row.as_of_date).exists()
     assert captured.input_hash and configuration(e['strategy']) == baseline
-    assert window.start == date(2020, 1, 2) and window.end == date(2020, 1, 3)
+    assert window.start == date(2020, 1, 2) and window.end == date(2020, 1, 5)
     assert window.boundary_ids == (previous.pk, first.pk, last.pk)
     assert window.required_complete is True and window.calculator == 'maximum_drawdown'
+    assert list(e['m'].RetentionPin.objects.order_by('pk').values()) == pins
+    assert list(e['m'].Observation.objects.order_by('pk').values()) == observations
+    assert CurrentAssessmentView(e['owner'].pk).get() == before
+
+
+@pytest.mark.parametrize('days,overrides,released,status', [
+    (3, None, False, 'HEALTHY'), (1, {'nav': 3}, False, 'HEALTHY'),
+    (3, {'nav': 1}, False, 'DEGRADED'), (1, None, True, 'HEALTHY')])
+def test_N_policy_diagnostic_honors_category_boundary_and_released_window(publication_env, days, overrides, released, status):
+    from pam.calculation.inputs import HistoryWindow, release_capture
+    from pam.api.system_retention import retention_policy
+    e = publication_env
+    first = add(e, date(2020, 1, 2), '90'); last = add(e, date(2020, 1, 5), '95')
+    window = HistoryWindow(e['source'].pk, first.semantic_key, first.as_of_date, last.as_of_date,
+        first.calendar_id, (first.pk, last.pk), adjustment_basis='SPLIT_DIVIDEND_ADJUSTED', return_basis='ADJUSTED_LEVEL')
+    captured = capture(e, windows=(window,))
+    if released: release_capture(captured.id, e['owners'], reason='Synthetic closed release window')
+    e['r'].configure_policy(e['r'].Policy('release-N-boundary', observation_days=days, observation_overrides=overrides))
+    current = retention_policy()
+    assert current['status'] == status
+    assert current['reason'] == ('RETENTION_WINDOW_CONFLICT' if status == 'DEGRADED' else None)
 
 
 @pytest.mark.parametrize('protection', ['required', 'pinned', 'present'])

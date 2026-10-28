@@ -1514,8 +1514,8 @@
           "assertion_ref": {
             "path": "frontend/src/features/settings/settings.spec.ts",
             "symbol": "WU038 typed system health/settings > renders four frozen sections and independently dated evidence with no backup provider",
-            "start": 10,
-            "end": 18,
+            "start": 24,
+            "end": 32,
             "sha256": "76eed4405981cbed23b9a53fe0e3d5a795b0dde5c342f13974300686ccc57374"
           },
           "fixture_refs": [
@@ -3675,33 +3675,36 @@
         {
           "case_id": "EQ-004-positive-001",
           "suite": "backend",
-          "node_id": "tests/api/test_asset_contracts.py::test_nine_get_contracts_no_store_same_envelope[equity]",
-          "layer": "api",
+          "node_id": "tests/release/test_release_regressions.py::test_EQ004_held_china_dividend_has_active_dca_and_dated_official_nav",
+          "layer": "unit",
           "polarity": "positive",
           "oracle": {
-            "kind": "independent_vector",
-            "reference": "backend/tests/api/test_asset_contracts.py:38",
+            "kind": "hand_calculation",
+            "reference": "docs/implementation/REQUIREMENT_MAPPING.md:67",
             "expected": {
-              "invariant": "Captured owner equity/held-fund API serves frozen envelope and source dates",
-              "parameter_id": "equity",
-              "independent_vector_declarations": [
-                "pytest.mark.parametrize('route', ROUTES)"
-              ]
+              "held_fund": "020602",
+              "bucket": "china_low_vol_dividend",
+              "units": "100",
+              "dca_amount": "123.45",
+              "active": true,
+              "nav": "1.25",
+              "nav_date": "2026-10-09",
+              "official_source": "official-nav-020602",
+              "valuation_date": "2026-10-12"
             },
             "assertions": [
-              "Captured owner equity/held-fund API serves frozen envelope and source dates"
+              "{\"held_fund\": \"020602\", \"bucket\": \"china_low_vol_dividend\", \"units\": \"100\", \"dca_amount\": \"123.45\", \"active\": true, \"nav\": \"1.25\", \"nav_date\": \"2026-10-09\", \"official_source\": \"official-nav-020602\", \"valuation_date\": \"2026-10-12\"}"
             ]
           },
           "assertion_ref": {
-            "path": "backend/tests/api/test_asset_contracts.py",
-            "symbol": "test_nine_get_contracts_no_store_same_envelope",
-            "start": 38,
-            "end": 49,
-            "sha256": "c91d8f7794755646daa816184fff638b22e725acceaf8c55f72b49f134ccf919"
+            "path": "backend/tests/release/test_release_regressions.py",
+            "symbol": "test_EQ004_held_china_dividend_has_active_dca_and_dated_official_nav",
+            "start": 53,
+            "end": 71,
+            "sha256": "aacf4275ff8850a546e6f6ee37dbd1a7e2f13262d1ebd64d80ea41cd14b32601"
           },
           "fixture_refs": [
-            "backend/tests/api/conftest.py",
-            "backend/tests/strategy_fixtures.py"
+            "backend/tests/collector/test_retention_foundation.py"
           ],
           "platforms": [
             "linux",
@@ -3712,23 +3715,30 @@
         {
           "case_id": "EQ-004-negative-001",
           "suite": "backend",
-          "node_id": "tests/collector/test_fund_nav.py::test_exact_admitted_contracts_do_not_admit_optional_feeds",
+          "node_id": "tests/release/test_release_regressions.py::test_EQ004_unheld_dividend_candidate_never_enters_holdings_nav_dca_or_whole_market_pool",
           "layer": "unit",
           "polarity": "negative",
           "oracle": {
-            "kind": "invariant",
+            "kind": "hand_calculation",
             "reference": "docs/implementation/REQUIREMENT_MAPPING.md:67",
-            "expected": "Only exact admitted held-fund contracts; optional feeds not auto-admitted",
+            "expected": {
+              "unheld_candidate": "UNHELD-DIVIDEND",
+              "candidate_held": false,
+              "candidate_has_dca": false,
+              "china_pool_http": 400,
+              "china_pool_error": "FUND_POOL_NOT_APPLICABLE",
+              "whole_market_china_members": []
+            },
             "assertions": [
-              "Only exact admitted held-fund contracts; optional feeds not auto-admitted"
+              "{\"unheld_candidate\": \"UNHELD-DIVIDEND\", \"candidate_held\": false, \"candidate_has_dca\": false, \"china_pool_http\": 400, \"china_pool_error\": \"FUND_POOL_NOT_APPLICABLE\", \"whole_market_china_members\": []}"
             ]
           },
           "assertion_ref": {
-            "path": "backend/tests/collector/test_fund_nav.py",
-            "symbol": "test_exact_admitted_contracts_do_not_admit_optional_feeds",
-            "start": 50,
-            "end": 58,
-            "sha256": "27aed674ab2007c2b6b8dc6f8572a673d6f5a5c116183204a105f84c6c25f8f0"
+            "path": "backend/tests/release/test_release_regressions.py",
+            "symbol": "test_EQ004_unheld_dividend_candidate_never_enters_holdings_nav_dca_or_whole_market_pool",
+            "start": 74,
+            "end": 89,
+            "sha256": "627690565d1e4bca1d2508c5453c26811ff52225dddd2e550c23ab7df2632f8e"
           },
           "fixture_refs": [
             "backend/tests/collector/test_retention_foundation.py"
@@ -10609,8 +10619,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_K_cleanup_failure_retains_rows_and_only_changes_maintenance",
-            "start": 20,
-            "end": 60,
+            "start": 92,
+            "end": 132,
             "sha256": "9dcf7c98a4b4d1c10892bf49c777c86877842e9d2647e476a741d46fec6aed08"
           },
           "fixture_refs": [
@@ -10643,8 +10653,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_K_cleanup_failure_retains_rows_and_only_changes_maintenance",
-            "start": 20,
-            "end": 60,
+            "start": 92,
+            "end": 132,
             "sha256": "9dcf7c98a4b4d1c10892bf49c777c86877842e9d2647e476a741d46fec6aed08"
           },
           "fixture_refs": [
@@ -10712,8 +10722,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_M_backup_lease_gc_and_same_hash_collector_use_actual_process_lock",
-            "start": 70,
-            "end": 169,
+            "start": 142,
+            "end": 241,
             "sha256": "b60298b657f4c87ecfc59a23dbeebce0e33b8eb6d4438b2c5a9cf8452bed7acb"
           },
           "fixture_refs": [
@@ -10738,18 +10748,20 @@
               "protected_window_and_boundary_retained",
               "window_not_shortened",
               "rule_not_disabled",
-              "strategy_unchanged"
+              "strategy_unchanged",
+              "configuration_problem_displayed_in_health_api_and_ui",
+              "valuation_risk_datastatus_unchanged"
             ],
             "assertions": [
-              "[\"protected_window_and_boundary_retained\", \"window_not_shortened\", \"rule_not_disabled\", \"strategy_unchanged\"]"
+              "[\"protected_window_and_boundary_retained\", \"window_not_shortened\", \"rule_not_disabled\", \"strategy_unchanged\", \"configuration_problem_displayed_in_health_api_and_ui\", \"valuation_risk_datastatus_unchanged\"]"
             ]
           },
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_N_aggressive_policy_preserves_window_boundary_and_strategy",
-            "start": 172,
-            "end": 193,
-            "sha256": "af16a4f26ad6656806cc8f5edb1afba784a614ab17a7b5cc7aec7171736f445f"
+            "start": 244,
+            "end": 281,
+            "sha256": "1bf1fffa0723e3942957053e19e0479d3c9fb2cbc4b57d72bde9d128052ad5cb"
           },
           "fixture_refs": [
             "backend/tests/collector/test_retention_foundation.py"
@@ -10951,8 +10963,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_hash_rebound_missing_required_pinned_present_body_is_not_legal_pruning",
-            "start": 196,
-            "end": 229,
+            "start": 302,
+            "end": 335,
             "sha256": "4b58a3d23a4c9831937eb0cb4f6ad1d8d442c72b8462a82b41c9cb3085f519c7"
           },
           "fixture_refs": [
@@ -10985,8 +10997,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_hash_rebound_missing_required_pinned_present_body_is_not_legal_pruning",
-            "start": 196,
-            "end": 229,
+            "start": 302,
+            "end": 335,
             "sha256": "4b58a3d23a4c9831937eb0cb4f6ad1d8d442c72b8462a82b41c9cb3085f519c7"
           },
           "fixture_refs": [
@@ -11019,8 +11031,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_hash_rebound_missing_required_pinned_present_body_is_not_legal_pruning",
-            "start": 196,
-            "end": 229,
+            "start": 302,
+            "end": 335,
             "sha256": "4b58a3d23a4c9831937eb0cb4f6ad1d8d442c72b8462a82b41c9cb3085f519c7"
           },
           "fixture_refs": [
@@ -11053,8 +11065,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_hash_rebound_missing_required_pinned_present_body_is_not_legal_pruning",
-            "start": 196,
-            "end": 229,
+            "start": 302,
+            "end": 335,
             "sha256": "4b58a3d23a4c9831937eb0cb4f6ad1d8d442c72b8462a82b41c9cb3085f519c7"
           },
           "fixture_refs": [
@@ -11087,8 +11099,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_hash_rebound_missing_required_pinned_present_body_is_not_legal_pruning",
-            "start": 196,
-            "end": 229,
+            "start": 302,
+            "end": 335,
             "sha256": "4b58a3d23a4c9831937eb0cb4f6ad1d8d442c72b8462a82b41c9cb3085f519c7"
           },
           "fixture_refs": [
@@ -11121,8 +11133,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_hash_rebound_missing_required_pinned_present_body_is_not_legal_pruning",
-            "start": 196,
-            "end": 229,
+            "start": 302,
+            "end": 335,
             "sha256": "4b58a3d23a4c9831937eb0cb4f6ad1d8d442c72b8462a82b41c9cb3085f519c7"
           },
           "fixture_refs": [
@@ -11155,8 +11167,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_hash_rebound_missing_required_pinned_present_body_is_not_legal_pruning",
-            "start": 196,
-            "end": 229,
+            "start": 302,
+            "end": 335,
             "sha256": "4b58a3d23a4c9831937eb0cb4f6ad1d8d442c72b8462a82b41c9cb3085f519c7"
           },
           "fixture_refs": [
@@ -11189,8 +11201,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_hash_rebound_missing_required_pinned_present_body_is_not_legal_pruning",
-            "start": 196,
-            "end": 229,
+            "start": 302,
+            "end": 335,
             "sha256": "4b58a3d23a4c9831937eb0cb4f6ad1d8d442c72b8462a82b41c9cb3085f519c7"
           },
           "fixture_refs": [
@@ -11223,8 +11235,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_hash_rebound_missing_required_pinned_present_body_is_not_legal_pruning",
-            "start": 196,
-            "end": 229,
+            "start": 302,
+            "end": 335,
             "sha256": "4b58a3d23a4c9831937eb0cb4f6ad1d8d442c72b8462a82b41c9cb3085f519c7"
           },
           "fixture_refs": [
@@ -11357,6 +11369,180 @@
           "core_retention": true
         },
         {
+          "case_id": "AT-N-supplement-0-001",
+          "suite": "backend",
+          "node_id": "tests/release/test_release_regressions.py::test_N_policy_diagnostic_honors_category_boundary_and_released_window[3-None-False-HEALTHY]",
+          "layer": "integration",
+          "polarity": "positive",
+          "oracle": {
+            "kind": "independent_vector",
+            "reference": "backend/tests/release/test_release_regressions.py:284",
+            "expected": {
+              "invariant": "Exact horizon boundary and per-category overrides are honored; released window does not cause a false configuration warning",
+              "parameter_id": "3-None-False-HEALTHY",
+              "independent_vector_declarations": [
+                "pytest.mark.parametrize('days,overrides,released,status', [\n    (3, None, False, 'HEALTHY'), (1, {'nav': 3}, False, 'HEALTHY'),\n    (3, {'nav': 1}, False, 'DEGRADED'), (1, None, True, 'HEALTHY')])"
+              ]
+            },
+            "assertions": [
+              "Exact horizon boundary and per-category overrides are honored; released window does not cause a false configuration warning"
+            ]
+          },
+          "assertion_ref": {
+            "path": "backend/tests/release/test_release_regressions.py",
+            "symbol": "test_N_policy_diagnostic_honors_category_boundary_and_released_window",
+            "start": 284,
+            "end": 299,
+            "sha256": "e331cb87dd58786303a062b4f17b702bda1f115d06f5b9fd5abe66b665532be3"
+          },
+          "fixture_refs": [
+            "backend/tests/collector/test_retention_foundation.py"
+          ],
+          "platforms": [
+            "linux",
+            "win32"
+          ],
+          "core_retention": true
+        },
+        {
+          "case_id": "AT-N-supplement-0-002",
+          "suite": "backend",
+          "node_id": "tests/release/test_release_regressions.py::test_N_policy_diagnostic_honors_category_boundary_and_released_window[1-overrides1-False-HEALTHY]",
+          "layer": "integration",
+          "polarity": "positive",
+          "oracle": {
+            "kind": "independent_vector",
+            "reference": "backend/tests/release/test_release_regressions.py:284",
+            "expected": {
+              "invariant": "Exact horizon boundary and per-category overrides are honored; released window does not cause a false configuration warning",
+              "parameter_id": "1-overrides1-False-HEALTHY",
+              "independent_vector_declarations": [
+                "pytest.mark.parametrize('days,overrides,released,status', [\n    (3, None, False, 'HEALTHY'), (1, {'nav': 3}, False, 'HEALTHY'),\n    (3, {'nav': 1}, False, 'DEGRADED'), (1, None, True, 'HEALTHY')])"
+              ]
+            },
+            "assertions": [
+              "Exact horizon boundary and per-category overrides are honored; released window does not cause a false configuration warning"
+            ]
+          },
+          "assertion_ref": {
+            "path": "backend/tests/release/test_release_regressions.py",
+            "symbol": "test_N_policy_diagnostic_honors_category_boundary_and_released_window",
+            "start": 284,
+            "end": 299,
+            "sha256": "e331cb87dd58786303a062b4f17b702bda1f115d06f5b9fd5abe66b665532be3"
+          },
+          "fixture_refs": [
+            "backend/tests/collector/test_retention_foundation.py"
+          ],
+          "platforms": [
+            "linux",
+            "win32"
+          ],
+          "core_retention": true
+        },
+        {
+          "case_id": "AT-N-supplement-0-003",
+          "suite": "backend",
+          "node_id": "tests/release/test_release_regressions.py::test_N_policy_diagnostic_honors_category_boundary_and_released_window[3-overrides2-False-DEGRADED]",
+          "layer": "integration",
+          "polarity": "positive",
+          "oracle": {
+            "kind": "independent_vector",
+            "reference": "backend/tests/release/test_release_regressions.py:284",
+            "expected": {
+              "invariant": "Exact horizon boundary and per-category overrides are honored; released window does not cause a false configuration warning",
+              "parameter_id": "3-overrides2-False-DEGRADED",
+              "independent_vector_declarations": [
+                "pytest.mark.parametrize('days,overrides,released,status', [\n    (3, None, False, 'HEALTHY'), (1, {'nav': 3}, False, 'HEALTHY'),\n    (3, {'nav': 1}, False, 'DEGRADED'), (1, None, True, 'HEALTHY')])"
+              ]
+            },
+            "assertions": [
+              "Exact horizon boundary and per-category overrides are honored; released window does not cause a false configuration warning"
+            ]
+          },
+          "assertion_ref": {
+            "path": "backend/tests/release/test_release_regressions.py",
+            "symbol": "test_N_policy_diagnostic_honors_category_boundary_and_released_window",
+            "start": 284,
+            "end": 299,
+            "sha256": "e331cb87dd58786303a062b4f17b702bda1f115d06f5b9fd5abe66b665532be3"
+          },
+          "fixture_refs": [
+            "backend/tests/collector/test_retention_foundation.py"
+          ],
+          "platforms": [
+            "linux",
+            "win32"
+          ],
+          "core_retention": true
+        },
+        {
+          "case_id": "AT-N-supplement-0-004",
+          "suite": "backend",
+          "node_id": "tests/release/test_release_regressions.py::test_N_policy_diagnostic_honors_category_boundary_and_released_window[1-None-True-HEALTHY]",
+          "layer": "integration",
+          "polarity": "positive",
+          "oracle": {
+            "kind": "independent_vector",
+            "reference": "backend/tests/release/test_release_regressions.py:284",
+            "expected": {
+              "invariant": "Exact horizon boundary and per-category overrides are honored; released window does not cause a false configuration warning",
+              "parameter_id": "1-None-True-HEALTHY",
+              "independent_vector_declarations": [
+                "pytest.mark.parametrize('days,overrides,released,status', [\n    (3, None, False, 'HEALTHY'), (1, {'nav': 3}, False, 'HEALTHY'),\n    (3, {'nav': 1}, False, 'DEGRADED'), (1, None, True, 'HEALTHY')])"
+              ]
+            },
+            "assertions": [
+              "Exact horizon boundary and per-category overrides are honored; released window does not cause a false configuration warning"
+            ]
+          },
+          "assertion_ref": {
+            "path": "backend/tests/release/test_release_regressions.py",
+            "symbol": "test_N_policy_diagnostic_honors_category_boundary_and_released_window",
+            "start": 284,
+            "end": 299,
+            "sha256": "e331cb87dd58786303a062b4f17b702bda1f115d06f5b9fd5abe66b665532be3"
+          },
+          "fixture_refs": [
+            "backend/tests/collector/test_retention_foundation.py"
+          ],
+          "platforms": [
+            "linux",
+            "win32"
+          ],
+          "core_retention": true
+        },
+        {
+          "case_id": "AT-N-supplement-4-001",
+          "suite": "vitest",
+          "node_id": "frontend/src/features/settings/settings.spec.ts::\"WU038 typed system health/settings > shows retention configuration conflict without changing the retained window or investment state\"",
+          "layer": "integration",
+          "polarity": "positive",
+          "oracle": {
+            "kind": "invariant",
+            "reference": "docs/architecture/10-testing-strategy.md:170",
+            "expected": "Existing health/settings policy diagnostics show the Chinese configuration problem and retained-window explanation without investment risk mutation",
+            "assertions": [
+              "Existing health/settings policy diagnostics show the Chinese configuration problem and retained-window explanation without investment risk mutation"
+            ]
+          },
+          "assertion_ref": {
+            "path": "frontend/src/features/settings/settings.spec.ts",
+            "symbol": "WU038 typed system health/settings > shows retention configuration conflict without changing the retained window or investment state",
+            "start": 10,
+            "end": 23,
+            "sha256": "252dc257b2c1d202881348208a44e2c243b6e87405d00ec8aa4d0fbff31ff700"
+          },
+          "fixture_refs": [
+            "frontend/tests/fixtures/read-contract.json"
+          ],
+          "platforms": [
+            "linux",
+            "win32"
+          ],
+          "core_retention": true
+        },
+        {
           "case_id": "AT-R-supplement-0-001",
           "suite": "backend",
           "node_id": "tests/history/test_replay_availability.py::test_single_hash_or_empty_group_is_not_exact_replay",
@@ -11424,7 +11610,7 @@
           "polarity": "negative",
           "oracle": {
             "kind": "independent_vector",
-            "reference": "backend/tests/release/test_release_regressions.py:232",
+            "reference": "backend/tests/release/test_release_regressions.py:338",
             "expected": {
               "invariant": "Even rehashed database+manifest cannot relabel protected body PRUNED",
               "parameter_id": "required",
@@ -11439,8 +11625,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_rebound_database_and_manifest_cannot_erase_required_body_protection",
-            "start": 232,
-            "end": 263,
+            "start": 338,
+            "end": 369,
             "sha256": "f30fad848ad820b3623e00eec117c5c23214cb96038ef55d8929fb81fb1ceaf1"
           },
           "fixture_refs": [
@@ -11460,7 +11646,7 @@
           "polarity": "negative",
           "oracle": {
             "kind": "independent_vector",
-            "reference": "backend/tests/release/test_release_regressions.py:232",
+            "reference": "backend/tests/release/test_release_regressions.py:338",
             "expected": {
               "invariant": "Even rehashed database+manifest cannot relabel protected body PRUNED",
               "parameter_id": "pinned",
@@ -11475,8 +11661,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_T_rebound_database_and_manifest_cannot_erase_required_body_protection",
-            "start": 232,
-            "end": 263,
+            "start": 338,
+            "end": 369,
             "sha256": "f30fad848ad820b3623e00eec117c5c23214cb96038ef55d8929fb81fb1ceaf1"
           },
           "fixture_refs": [
@@ -12074,8 +12260,8 @@
           "assertion_ref": {
             "path": "backend/tests/release/test_release_regressions.py",
             "symbol": "test_M_backup_lease_gc_and_same_hash_collector_use_actual_process_lock",
-            "start": 70,
-            "end": 169,
+            "start": 142,
+            "end": 241,
             "sha256": "b60298b657f4c87ecfc59a23dbeebce0e33b8eb6d4438b2c5a9cf8452bed7acb"
           },
           "fixture_refs": [

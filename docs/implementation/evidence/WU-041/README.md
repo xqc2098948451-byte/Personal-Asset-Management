@@ -56,4 +56,8 @@ pytest 使用 `--collect-only -q`；Vitest5 使用 native `list --staticParse=fa
 
 ## 本轮开发验证边界
 
-开发 RED/GREEN、native collection、381 case 结构校验、targeted component 和真实 A–G browser 回执保存在主任务指定的外部 `release-coverage/`。它们用于审查实现，不累计为新的完整 backend/frontend PASS。本目录没有 `report.json` 或声称完整 Linux RC 已通过的历史继承文件；最终 exact-tree review 与 fresh 全套由主任务在所有 area 冻结后执行。
+开发 RED/GREEN、native collection、386 case 结构校验、targeted component 和真实 A–G browser 回执保存在主任务指定的外部 `release-coverage/`。它们用于审查实现，不累计为新的完整 backend/frontend PASS。本目录没有 `report.json` 或声称完整 Linux RC 已通过的历史继承文件；最终 exact-tree review 与 fresh 全套由主任务在所有 area 冻结后执行。
+
+独立审查 round1 的修复回执位于外部 `review-release/`：Linux timeout 和等待异常均结束 owned process group 并回收直接子进程，保留 signal/timeout 原始结果；另有真实 Linux 后代生命周期测试，Windows 开发环境不能代替其执行。EQ-004 改绑实际中国低波红利 020602 持仓、active DCA、官方 admitted adapter 的合成 NAV/provenance/业务日期，以及未持有候选不进入持仓、定投、NAV 或中国全市场池的 API 边界。
+
+TEST-06 N 保留原义“显示配置问题”：现有未释放 REQUIRED_HISTORY_WINDOW pin 的窗口跨度超过该分类观测留存天数时，health/settings 的当前策略返回既有 `DEGRADED` 状态及 `RETENTION_WINDOW_CONFLICT` 原因，由现有 PolicyFacts 展示中文诊断。使用 GC 同一 strict-before 自然日口径，恰好覆盖窗口的天数、分类 override 和已释放窗口不误报；读取不改变 pin、窗口、策略、估值、风险或 DataStatus，也不缩窗口或停规则。
