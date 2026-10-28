@@ -60,4 +60,3 @@
 - Real drawer and second confirmation dialog inspected at desktop/mobile sizes; keyboard focus outline checked. Temporary synthetic preview cancelled without save. All persisted table and raw-body hashes match the original WU040 synthetic baseline.
 - Only Caddy's static `root *` line changed. Web PID remained `3893942`; backend release, web.env, test lifetime, TLS, ACL and proxy settings unchanged. Old root/config retained for rollback.
 - Evidence: `D:/Asset Manage/frontend-editorial-style-20261028/`. WU progress/Gates and production authorization unchanged.
-
