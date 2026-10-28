@@ -1,0 +1,13 @@
+"""Read-only pytest reporting; no fixture, marker, outcome or assertion changes."""
+import json
+from pathlib import Path
+ROOT=Path(__file__).parent
+def pytest_runtest_logreport(report):
+    if report.when=='call' or report.failed:
+        row=dict(nodeid=report.nodeid,when=report.when,outcome=report.outcome,duration=report.duration)
+        with (ROOT/'test-events.jsonl').open('a',encoding='utf-8') as stream:
+            stream.write(json.dumps(row)+'\n')
+        (ROOT/'last-test.json').write_text(json.dumps(row),encoding='utf-8')
+        if report.failed:
+            with (ROOT/'early-failures.log').open('a',encoding='utf-8') as stream:
+                stream.write(report.nodeid+'\n'+report.longreprtext+'\n')

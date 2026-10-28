@@ -32,7 +32,7 @@ describe('WU036 persisted risk display', () => {
     expect(w.get('[data-count="RED"]').text()).toContain('1')
     expect(w.get('[data-count="YELLOW"]').text()).toContain('1')
     expect(w.get('[data-count="INFO"]').text()).toContain('1')
-    const information = w.findAll('section').find(section => section.find('h2').text() === '信息事项')!
+    const information = w.findAll('details.collapsible-section').find(section => section.find('h2').text() === '信息事项')!
     expect(information.get('p').text()).not.toContain('INFO')
     w.unmount()
   })

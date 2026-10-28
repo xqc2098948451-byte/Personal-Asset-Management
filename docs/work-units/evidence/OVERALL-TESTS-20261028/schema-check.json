@@ -1,0 +1,44 @@
+{
+  "status": "PASS",
+  "candidate": "1cbf9925c8929e82001c2f5cd89fc98e5601834f",
+  "new_synthetic_db_only": true,
+  "database": "/home/pamtest/pam-wu040/data/overall-tests-20261028-r2/migration-check.scratch.sqlite3",
+  "commands": [
+    {
+      "arguments": [
+        "check",
+        "--fail-level",
+        "WARNING"
+      ],
+      "exit_code": 0,
+      "seconds": 1.581,
+      "stdout": "System check identified no issues (0 silenced).\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "makemigrations",
+        "--check",
+        "--dry-run"
+      ],
+      "exit_code": 0,
+      "seconds": 1.82,
+      "stdout": "No changes detected\n",
+      "stderr": ""
+    },
+    {
+      "arguments": [
+        "migrate",
+        "--noinput"
+      ],
+      "exit_code": 0,
+      "seconds": 12.513,
+      "stdout": "Operations to perform:\n  Apply all migrations: accounts, auth, authentication, backup, calculation, contenttypes, core, history, jobs, market, sessions, strategy\nRunning migrations:\n  Applying contenttypes.0001_initial... OK\n  Applying auth.0001_initial... OK\n  Applying strategy.0001_initial... OK\n  Applying core.0001_initial... OK\n  Applying strategy.0002_product_baseline_seed... OK\n  Applying strategy.0003_immutable_guards... OK\n  Applying accounts.0001_initial... OK\n  Applying accounts.0002_account_guards... OK\n  Applying accounts.0003_confirmation_carry_guard... OK\n  Applying accounts.0004_bond_manual_facts... OK\n  Applying accounts.0005_bond_guards... OK\n  Applying accounts.0006_cash_manual_facts... OK\n  Applying accounts.0007_cash_guards... OK\n  Applying contenttypes.0002_remove_content_type_name... OK\n  Applying auth.0002_alter_permission_name_max_length... OK\n  Applying auth.0003_alter_user_email_max_length... OK\n  Applying auth.0004_alter_user_username_opts... OK\n  Applying auth.0005_alter_user_last_login_null... OK\n  Applying auth.0006_require_contenttypes_0002... OK\n  Applying auth.0007_alter_validators_add_error_messages... OK\n  Applying auth.0008_alter_user_username_max_length... OK\n  Applying auth.0009_alter_user_last_name_max_length... OK\n  Applying auth.0010_alter_group_name_max_length... OK\n  Applying auth.0011_update_proxy_permissions... OK\n  Applying auth.0012_alter_user_first_name_max_length... OK\n  Applying authentication.0001_initial... OK\n  Applying backup.0001_initial... OK\n  Applying calculation.0001_initial... OK\n  Applying calculation.0002_history_guards... OK\n  Applying calculation.0003_finding_calculation_current_rule_scope... OK\n  Applying core.0002_api_mutation_receipt... OK\n  Applying history.0001_initial... OK\n  Applying history.0002_immutable_guards... OK\n  Applying history.0003_reports... OK\n  Applying history.0004_amendments... OK\n  Applying history.0005_replay_evidence... OK\n  Applying history.0006_history_guards... OK\n  Applying jobs.0001_initial... OK\n  Applying jobs.0002_execution_guards... OK\n  Applying market.0001_initial... OK\n  Applying market.0002_market_guards... OK\n  Applying market.0003_undeclared_protection... OK\n  Applying market.0004_sourceadmission_fundmetadatarevision_and_more... OK\n  Applying market.0005_fund_nav_guards... OK\n  Applying market.0006_remove_observation_market_observation_identity_and_more... OK\n  Applying market.0007_bondenrichmentrequest_bondinstrumentrevision_and_more... OK\n  Applying market.0008_bond_fact_guards... OK\n  Applying market.0009_bondcollectionfailure... OK\n  Applying market.0010_bond_failure_guards... OK\n  Applying market.0011_fund_universe... OK\n  Applying market.0012_fund_universe_guards... OK\n  Applying market.0013_purchase_constraints... OK\n  Applying market.0014_purchase_constraint_guards... OK\n  Applying market.0015_source_refresh_policy... OK\n  Applying market.0016_source_refresh_policy_guards... OK\n  Applying market.0017_raw_body_write_intent... OK\n  Applying market.0018_source05_strict_v2_binding... OK\n  Applying market.0019_bond_quotes... OK\n  Applying market.0020_bond_quote_guards... OK\n  Applying sessions.0001_initial... OK\n",
+      "stderr": ""
+    }
+  ],
+  "migration_count": 60,
+  "integrity": "ok",
+  "foreign_key_violations": 0,
+  "real_database_accessed": false
+}

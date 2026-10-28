@@ -1,0 +1,12 @@
+[Unit]
+Description=Stop PAM WU040 at the approved test expiry without deleting data
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+MemoryMax=16M
+CPUQuota=1%
+TasksMax=8
+TimeoutStartSec=45s
+ExecStart=/usr/bin/systemctl --user stop pam-caddy.service pam-web.service

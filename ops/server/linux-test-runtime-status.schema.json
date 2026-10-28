@@ -1,0 +1,257 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "linux-test-runtime-status.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "recorded_at",
+    "release_manifest_sha256",
+    "environment",
+    "units",
+    "health",
+    "resource_caps",
+    "operational_logs",
+    "independence",
+    "activity",
+    "wu040_complete",
+    "gate5",
+    "production_authorized"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "LinuxTestRuntimeStatus"
+    },
+    "recorded_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "release_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "environment": {
+      "const": "isolated_linux_test"
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "web",
+        "caddy",
+        "storage_guard_timer",
+        "expiry_timer",
+        "scheduler"
+      ],
+      "properties": {
+        "web": {
+          "enum": [
+            "active",
+            "inactive",
+            "failed",
+            "UNKNOWN"
+          ]
+        },
+        "caddy": {
+          "enum": [
+            "active",
+            "inactive",
+            "failed",
+            "UNKNOWN"
+          ]
+        },
+        "storage_guard_timer": {
+          "enum": [
+            "active",
+            "inactive",
+            "failed",
+            "UNKNOWN"
+          ]
+        },
+        "expiry_timer": {
+          "enum": [
+            "active",
+            "inactive",
+            "failed",
+            "UNKNOWN"
+          ]
+        },
+        "scheduler": {
+          "enum": [
+            "active",
+            "inactive",
+            "failed",
+            "UNKNOWN"
+          ]
+        }
+      }
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "liveness",
+        "database_integrity",
+        "https_auth_api",
+        "scheduler",
+        "source_validation"
+      ],
+      "properties": {
+        "liveness": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "database_integrity": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "https_auth_api": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "scheduler": {
+          "enum": [
+            "NO_LEASE",
+            "UNKNOWN",
+            "HEALTHY",
+            "FAILED"
+          ]
+        },
+        "source_validation": {
+          "enum": [
+            "UNCHANGED_NOT_ACTIVATED",
+            "UNKNOWN",
+            "PASS",
+            "FAIL"
+          ]
+        }
+      }
+    },
+    "resource_caps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "memory_total_mib",
+        "cpu_total_percent",
+        "code_budget_gib",
+        "private_budget_gib",
+        "minimum_free_gib"
+      ],
+      "properties": {
+        "memory_total_mib": {
+          "type": "integer",
+          "maximum": 1024,
+          "minimum": 1
+        },
+        "cpu_total_percent": {
+          "type": "integer",
+          "maximum": 100,
+          "minimum": 1
+        },
+        "code_budget_gib": {
+          "const": 4
+        },
+        "private_budget_gib": {
+          "const": 2
+        },
+        "minimum_free_gib": {
+          "const": 10
+        }
+      }
+    },
+    "operational_logs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "paths",
+        "rotation",
+        "http_access_log_enabled"
+      ],
+      "properties": {
+        "paths": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rotation": {
+          "const": "size_1MiB_rotate_3_copytruncate_compress_delaycompress"
+        },
+        "http_access_log_enabled": {
+          "const": false
+        }
+      }
+    },
+    "independence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_systemd_linger",
+        "ssh_disconnected_probe",
+        "literal_codex_desktop_close"
+      ],
+      "properties": {
+        "user_systemd_linger": {
+          "type": "boolean"
+        },
+        "ssh_disconnected_probe": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_RUN"
+          ]
+        },
+        "literal_codex_desktop_close": {
+          "enum": [
+            "OWNER_CONFIRMED",
+            "NOT_PERFORMED"
+          ]
+        }
+      }
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled_jobs",
+        "source_attempts",
+        "live_job_runs"
+      ],
+      "properties": {
+        "enabled_jobs": {
+          "const": 0
+        },
+        "source_attempts": {
+          "const": 0
+        },
+        "live_job_runs": {
+          "const": 0
+        }
+      }
+    },
+    "wu040_complete": {
+      "type": "boolean"
+    },
+    "gate5": {
+      "const": "BLOCKED_INDEPENDENT_COPY"
+    },
+    "production_authorized": {
+      "const": false
+    }
+  }
+}

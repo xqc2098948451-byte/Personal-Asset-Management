@@ -1,0 +1,18 @@
+{
+  "recorded_at": "2026-10-28T07:39:22.032658+00:00",
+  "status": "PASS",
+  "action": "switch",
+  "selected_backend": "/home/pamtest/pam-wu040/releases/74658829b71fdeed86e99e46828a04f54d59b29c",
+  "stable_business_tables": 89,
+  "all_stable_rows_schema_bodies_unchanged": true,
+  "lifetime_unchanged": true,
+  "caddy_static_root_and_acl_unchanged": true,
+  "web_pid": "4071118",
+  "unit_sha256": {
+    "pam-web.service": "f76222e2687b593bb952c4559d8ee270f32059b56c666fa6372f44c9066a4549",
+    "pam-caddy.service": "a7211ff1f153ee2f51fed57e0c3a0e5a25ad437fcd28e17d65809e9d48dcaeee",
+    "pam-storage-guard.service": "674983b0eeac7e8344c0e58a0f177c7fadc573a31d9fad8354b8b7927eb80ea0",
+    "pam-test-expiry.service": "a520520ce8c93a7f94900c43c12b74d805dad939bf3346d559b26665c4bf2c01"
+  },
+  "no_migration_or_gc_or_source_or_scheduler": true
+}

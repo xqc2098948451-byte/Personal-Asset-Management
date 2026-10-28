@@ -151,8 +151,9 @@ def test_ip_cooldown_survives_fresh_processes_with_stable_key(owner, settings):
         "print(json.dumps({'status':r.status_code,'code':r.json().get('code')}))"
     )
     environment = dict(os.environ, DJANGO_SETTINGS_MODULE="pam.config.settings",
-                       PAM_AUTH_DB_PATH=str(connection.settings_dict["NAME"]),
+                       PAM_DB_PATH=str(connection.settings_dict["NAME"]),
                        PAM_SECRET_KEY=settings.SECRET_KEY, PAM_LOGIN_ACCOUNT_LIMIT="100", PAM_LOGIN_IP_LIMIT="1")
+    environment.pop("PAM_AUTH_DB_PATH", None)
     def child(password, configured=True):
         child_environment = dict(environment)
         if not configured:

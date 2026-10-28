@@ -1,0 +1,10 @@
+[Unit]
+Description=Check PAM WU040 storage budget every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Unit=pam-storage-guard.service
+
+[Install]
+WantedBy=timers.target

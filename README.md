@@ -1,3 +1,15 @@
+# 2026-10-28 WU040 工程已部署验证 — 待最终集成与 Owner 手工验收
+
+正式进度 **38/44（86.36%），WU001–WU038 已完成**。WU040 前置修订已发布（Product V10 / Architecture V24 / Plan V21；Frontend V4），工程收尾候选已部署，但不能提前计为完成。
+
+本轮 Linux 定向107/107通过；补齐固定私有日志轮转、RC/status接口和实际MMA映射，完成非空持久状态跨release、真实部署升级/回退及守卫失败停止/恢复核验，89张稳定表/结构/body不变。当前测试入口 [https://110.42.240.113](https://110.42.240.113) 保持原来源限制和2026-11-04 09:10:56（北京时间）到期。
+
+剩余 Owner 动作为：实际关闭 Codex Desktop，在独立浏览器退出并重新登录、检查总览和系统设置，然后反馈结果。该动作目前 NOT_PERFORMED；最终独立复审/普通集成也须另有真实回执。全部关闭后才可计39/44（完成集合为WU001–038加WU040）。WU039整体未完成、Gate5阻断、正式Gate1/8/9未通过，生产未授权。
+
+工程和证据详见[WU040收尾报告](docs/work-units/WU040-COMPLETION-20261028.md)。以下旧条目保留原发布时点。
+
+---
+
 # 2026-10-28 当前治理与实施入口
 
 已发布政策为Product V10 / Architecture V24 / Plan V21，Frontend V4不变；本地正式发布、远端核验待完成。按Owner最新决定，已受审集成的WU039 Phase1可满足WU040前置，当前工程验收和集成仍待收口，进度仍38/44。WU040真实完成后才更新为39/44；WU039整体、Gate5独立副本、完整RC自动化、用户验收及正式生产门槛不因此通过。详见[开发状态](docs/DEVELOPMENT_STATUS.md)和三份manifest。
@@ -8,17 +20,15 @@
 
 # Personal-Asset-Management
 
-2026-10-26 Linux-first 治理合同已完成本地正式发布：Product V8 / Architecture V22 / Implementation Plan V19 生效，进度仍为 WU001–WU038 集成（38/44）。[BCR-008](docs/changes/BCR-008-linux-server-first-acceptance.md)、[ACR-021](docs/architecture/changes/ACR-021-linux-server-first-testing.md)、[IPCR-018](docs/implementation/changes/IPCR-018-linux-server-first-testing.md) 要求在隔离 Linux 测试环境完成 Gate2–7 真实验收，Gate1 自动化、Gate8 用户本人使用和 Gate9 单独生产授权均保留。本 publication commit 创作时远端发布待独立审查与普通 main 推送；未运行 Linux Gate、未访问或部署服务器。下方旧版本/状态行属历史时点，最新事实见 [开发状态](docs/DEVELOPMENT_STATUS.md)。
+个人资产状态看板、风险诊断和再平衡检查系统。当前正式完成 **WU001–WU038，38/44（86.36%）**；Product V9 / Architecture V23 / Implementation Plan V20 / Frontend V4 为已发布基线。
 
-这是个人资产状态看板、风险诊断和再平衡检查系统。
-
-- `PRODUCT_BASELINE_V3` 已冻结发布（前端 `FRONTEND_BASELINE_V3`）；EQ-003 的官方快照与申购 evidence_basis 规则见 [冻结文件与 blob 清单](./docs/BASELINE_MANIFEST.md)及 BCR-002。
-- governance = `MANUAL_GIT_GOVERNANCE`，规则见 [PROJECT_GOVERNANCE.md](./docs/PROJECT_GOVERNANCE.md)。
-- `.gpt-codex/**` 保留为 bootstrap audit evidence（`ARCHIVED_BOOTSTRAP_GOVERNANCE_EVIDENCE`）；Framework integration 暂停，不作为当前执行门禁。
-- `ARCHITECTURE_BASELINE_V10` 与 `IMPLEMENTATION_PLAN_V7` 已冻结发布；已集成 WU 与各项后继门槛见 [当前开发状态](./docs/DEVELOPMENT_STATUS.md)。开发按冻结 DAG 及逐 WU 的来源、测试、独立审查和集成门槛执行。
-- SOURCE02 [v10新规则评估候选](./docs/work-units/SOURCE02-user-alignment-assessment-20261014.md)仍 NOT_PASS：82已评估精确行，22当前正面/0无限制依据/22临时排除/18不合资格/20未决，另5missing；全目标关系映射及recurring-use未齐。该revision不是生产manifest，fresh独立审查pending；WU014/016/020未实施。
-- 生产系统未来部署到 Linux 服务器；本治理合同要求在隔离 Linux 测试环境完成 [全部部署硬门槛](./docs/PRODUCT_BOUNDARIES.md#server-deployment-hard-gate) 的真实 Gate2–7、用户本人 Gate8，以及独立正式生产 Gate9。测试部署许可不等于 Gate9，Windows 本地生产式验收不再是前置。
-- Codex Desktop 未来用于每周远程维护。
+- 已集成能力：登录与安全、资产事实/版本/审计、策略配置、估值与风险/目标/再平衡、基金与债券数据适配、调度与保留机制、历史快照/报告/更正，以及总览、股票、债券、黄金、现金、策略、风险、历史、设置九个页面。代码能力已实现不表示当前试用环境已启用真实来源或调度。
+- WU039 Phase 1 本地备份/隔离恢复代码已集成 main 并远端发布；独立副本未交付，WU039 整体与 Gate5 尚未完成。
+- [受限浏览器测试版](https://110.42.240.113)已运行，后端 `f52c8b7`、前端 `520dd56`；候选尚未集成 main。页面风格与 17 个折叠分组已更新，信息和策略字段保留。
+- 本轮前端 **311 项 Vitest + 59 项 Playwright** 全部通过，类型检查/lint/build 通过；后端全 **3473 项现有用例已核对覆盖：3470 通过、3 项 Windows 专属跳过并已另行补测通过**。采用分段、精确等价继承和定向重验，单进程全量 PASS 未建立。正式 Gate1–9 尚未由本轮申报通过，生产未授权。
+- 测试环境使用合成数据，限制来源 IP，scheduler 和真实采集未启用；自动到期为 **2026-11-04 09:10:56（北京时间）**。
+- 最新 WU039–044 状态和剩余工作见 [开发状态](docs/DEVELOPMENT_STATUS.md)，完整结果与覆盖边界见 [本轮整体测试报告](docs/work-units/OVERALL-TESTS-STATUS-20261028.md)。
+- 治理方式为 [MANUAL_GIT_GOVERNANCE](docs/PROJECT_GOVERNANCE.md)；`.gpt-codex/**` 仅保留为归档审计证据。冻结文件清单见 [Product](docs/BASELINE_MANIFEST.md)、[Architecture](docs/architecture/ARCHITECTURE_MANIFEST.md)、[Implementation](docs/implementation/IMPLEMENTATION_MANIFEST.md)。
 
 ## 投资研究知识库
 
@@ -28,4 +38,4 @@
 
 研究已迁移至独立私有仓库 `xqc2098948451-byte/Investment-Research-Knowledge-Base`，角色为 `EVOLVING_RESEARCH_KNOWLEDGE_BASE`，不属于 `PRODUCT_BASELINE_V1`，不是产品需求权威或应用 runtime dependency。研究可独立演进；转为产品规则须经明确 Owner decision 和适用 BCR / ACR / IPCR。
 
-本次用户决策对齐与单次私有来源证据结果见[2026-10-14执行返回包](docs/work-units/SOURCE-USER-ALIGNMENT-RETURN-20261014.md)；两来源仍NOT_PASS，当前生产准入/业务前端/Release门槛未升级。
+2026-10-14的历史来源评估见[当时执行返回包](docs/work-units/SOURCE-USER-ALIGNMENT-RETURN-20261014.md)；其中NOT_PASS仅代表当时结论，当前实施与准入状态以[开发状态](docs/DEVELOPMENT_STATUS.md)最新段为准。

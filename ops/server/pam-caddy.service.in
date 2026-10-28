@@ -1,0 +1,32 @@
+[Unit]
+Description=PAM isolated non-production test HTTPS entry
+After=pam-web.service
+Requires=pam-web.service
+AssertPathExists=@CONFIG_ROOT@/Caddyfile
+
+[Service]
+Type=exec
+WorkingDirectory=@RELEASE_ROOT@/backend
+UMask=0077
+# The reviewed, root-owned binary has only cap_net_bind_service for TCP 443.
+NoNewPrivileges=no
+# Do not add seccomp/namespace directives that imply NoNewPrivileges here:
+# this user service must acquire the binary's sole file capability at exec.
+Environment=TMPDIR=@DATA_ROOT@/tmp
+MemoryMax=192M
+CPUQuota=25%
+StandardOutput=append:@DATA_ROOT@/logs/caddy.log
+StandardError=inherit
+TasksMax=32
+ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.lifetime --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@
+ExecStartPre=@CADDY_BIN@ validate --config @CONFIG_ROOT@/Caddyfile --adapter caddyfile
+ExecStart=@CADDY_BIN@ run --config @CONFIG_ROOT@/Caddyfile --adapter caddyfile
+Environment=XDG_DATA_HOME=@DATA_ROOT@/caddy
+Environment=XDG_CONFIG_HOME=@CONFIG_ROOT@/caddy
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+LimitFSIZE=1073741824
+
+[Install]
+WantedBy=default.target

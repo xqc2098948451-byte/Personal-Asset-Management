@@ -1,3 +1,36 @@
+# 2026-10-28 WU040 工程已部署验证 — 待最终集成与 Owner 手工验收
+
+正式进度 **38/44（86.36%），WU001–WU038 已完成**。WU040 前置修订已发布（Product V10 / Architecture V24 / Plan V21；Frontend V4），工程收尾候选已部署，但不能提前计为完成。
+
+本轮 Linux 定向107/107通过；补齐固定私有日志轮转、RC/status接口和实际MMA映射，完成非空持久状态跨release、真实部署升级/回退及守卫失败停止/恢复核验，89张稳定表/结构/body不变。当前测试入口 [https://110.42.240.113](https://110.42.240.113) 保持原来源限制和2026-11-04 09:10:56（北京时间）到期。
+
+剩余 Owner 动作为：实际关闭 Codex Desktop，在独立浏览器退出并重新登录、检查总览和系统设置，然后反馈结果。该动作目前 NOT_PERFORMED；最终独立复审/普通集成也须另有真实回执。全部关闭后才可计39/44（完成集合为WU001–038加WU040）。WU039整体未完成、Gate5阻断、正式Gate1/8/9未通过，生产未授权。
+
+工程和证据详见[WU040收尾报告](work-units/WU040-COMPLETION-20261028.md)。以下旧条目保留原发布时点。
+
+---
+
+```text
+PROJECT_PROGRESS=38/44
+COMPLETED_WORK_UNITS=WU001-WU038
+WU039_PHASE1_INTEGRATED=YES
+WU039_INTEGRATED_COMPLETE=NO
+WU040_PHASE1_PREREQUISITE=SATISFIED
+WU040_ENGINEERING=IMPLEMENTED_DEPLOYED_TARGETED_VERIFIED
+WU040_FINAL_REVIEW_AND_INTEGRATION=PENDING
+WU040_LITERAL_CODEX_CLOSE_MANUAL=NOT_PERFORMED
+WU040_INTEGRATED_COMPLETE=NO
+FORMAL_GATE1=NOT_CLAIMED
+GATE5=BLOCKED_INDEPENDENT_COPY
+GATE8=OWNER_ONLY_UNCLAIMED
+GATE9=PRODUCTION_NOT_AUTHORIZED
+ACTUAL_OPERATIONAL_START=NOT_ESTABLISHED_BY_OWNER
+TWO_MONTH_REVIEW=NOT_STARTED
+REQUIREMENTS=79
+WORK_UNITS=44
+DIRECT_DAG_EDGES=100
+```
+
 # 2026-10-28 WU040 Phase1完成准入治理发布 — LOCAL PUBLISHED / REMOTE PENDING
 
 Owner直接要求完成WU040并明确选择Phase1满足其前置，精确Work `25d392fd685d322447cdfc5f1b871bb4431c0c30` 经普通no-ff merge `0e91cd7a703958a0f9ae9a4e9a209c94b93cdfd7`集成，完整tree与受审候选相同；三类独立审查0实质发现。Product V10 / Architecture V24 / Plan V21生效（Frontend V4不变）；新发布只调整WU039→WU040边对WU040的完成验收。
@@ -22,6 +55,59 @@ DIRECT_DAG_EDGES=100
 WU040自身工程、日志、RC/状态接口、实际维护映射、生命周期与升级回退验收及普通集成尚待本轮收口；只有通过后才能把完成集合记为WU001–038加WU040、39/44（88.64%）。既有受限测试环境在独立候选运行，不表示这些代码已合入本main。旧limited阶段“不自动main合并”仅在本轮已明确请求的治理/WU040集成范围被新授权替换；不成为生产或相邻WU授权。现有测试结果保持原受测提交与分段/等价继承范围，不追认为正式Gate1或单进程全量PASS。
 
 本publication commit不预报自身SHA和未来push结果，远端仍待独立状态审查/竞争检查/普通push/fresh核验；事后证据位于`D:/Asset Manage/wu040-completion-20261028/governance-publication-return.json`。以下旧段落保留原出版时点。
+
+---
+
+## 以下为治理发布前候选测试记录（历史时点）
+
+# 2026-10-28 整体现有套件回归与受限试运行状态
+
+本节是当前实施事实入口；下方旧段落保留原出版时点。正式基线为 Product V9 / Architecture V23 / Implementation Plan V20 / Frontend V4。2026-10-28 fresh 远端核验 main 为 `4b2f02acedfb298d8fd0c3c2654a6f71823df41f`，WU039 Phase 1 已正式集成并远端发布；其状态名 `PHASE1_IMPLEMENTED_REVIEWED_LOCAL_ONLY` 中的 LOCAL 指本地备份阶段能力，不表示 Git 尚未推送。
+
+Owner 已另行授权受限 Linux 测试环境和通过服务器公网 IP 使用 HTTPS。当前 [测试入口](https://110.42.240.113) 已运行：后端部署 `f52c8b789f7026713a3a74a127835d07b1eb3cad`，前端静态产物部署 `520dd56bef85cd7be11b1c1db61d1a3e194efc80`；这些候选尚未集成 main。九页风格更新、页首装饰标题移除和设置/风险/策略共 17 个折叠分组已在测试环境可用，原信息和 75 个策略字段保留。
+
+| 工作单元 | 当前事实 | 剩余工作 |
+| --- | --- | --- |
+| WU039 | Phase 1 代码已集成 main、远端发布；整体未完成 | 独立故障域密文副本、真实取回和适用恢复验收；真实运行备份/恢复仍未执行 |
+| WU040 | `LIMITED_PHASE1_TEST_PREPARATION / ADMITTED_NON_PRODUCTION_ONLY`，受限试运行已建立；完整 WU 未完成 | 候选正式集成、完整部署/维护机器映射核对和前置依赖闭合；受限准入不传递整体完成 |
+| WU041 | 准备性全现有节点覆盖已闭合：3470通过/3 Windows专属skip；分段与等价继承，正式 WU/Gate1 未申报 | 完整 RC 与前置闭合、79 需求正反例及 TEST-06 A–T 统一映射/报告 |
+| WU042 | 已有受限 HTTPS/API/合成持久化/九页准备证据；正式验收未完成 | 经各自操作授权，在同 RC 按序完成 Gate2–7；Gate5 仍阻断 |
+| WU043 | 用户可浏览试用；`GATE8_UNCLAIMED / USER_ONLY` | 前置 Gate1–7 有效后由用户本人明确验收 |
+| WU044 | `BLOCKED / PRODUCTION_NOT_AUTHORIZED` | 独立副本、Gate1–8、MMA-PREDEPLOY 和独立 Gate9 生产授权 |
+
+```text
+PROJECT_PROGRESS=38/44
+PROJECT_PROGRESS_PERCENT=86.36%
+COMPLETED_WORK_UNITS=WU001-WU038
+REQUIREMENT_COUNT=79
+WU_COUNT=44
+DIRECT_DAG_EDGES=100
+WU039_PHASE1_INTEGRATED_REMOTE_PUBLISHED=YES
+WU039_INTEGRATED_COMPLETE=NO
+WU040_LIMITED_RUNTIME=RUNNING_NON_PRODUCTION
+WU040_INTEGRATED_COMPLETE=NO
+BACKEND_FULL_STATUS=ALL_EXISTING_NODES_COVERED_WITH_EQUIVALENCE_AND_TARGETED_RETEST
+BACKEND_NODE_RESULTS=3470_PASS_3_WINDOWS_ONLY_SKIP
+BACKEND_SINGLE_PROCESS_FULL_PASS=NOT_ESTABLISHED
+CROSS_SEGMENT_SESSION_ORDER=NOT_QUALIFIED
+FINAL_TEST_CANDIDATE=4daabb030f1a6ed3db05d0775c136a338b034a89
+FRONTEND_FULL_VITEST=PASS_311_OF_311
+FRONTEND_FULL_PLAYWRIGHT=PASS_59_OF_59
+WINDOWS_ENTRYPOINT_SUPPLEMENT=PASS_3_OF_3
+FORMAL_GATE1=NOT_CLAIMED
+GATE5=BLOCKED_INDEPENDENT_COPY
+GATE8=NOT_SIGNED_BY_OWNER
+GATE9=NOT_AUTHORIZED
+ACTUAL_OPERATIONAL_START=NOT_ESTABLISHED_BY_OWNER
+TWO_MONTH_REVIEW=NOT_STARTED
+MAIN_PUSH_OR_MERGE_THIS_WAVE=NOT_PERFORMED
+```
+
+当前测试环境只使用合成数据；scheduler 未安装/未运行（页面诚实显示 UNKNOWN/NO_LEASE），真实来源请求和作业执行均为 0。Web/Caddy、存储守卫和到期定时器正常。入口限既定来源 IP；免费 IP 证书已受信任，已配置自动续期，实际后续续期尚未发生。测试自动到期为 **2026-11-04 09:10:56（北京时间）**；本轮不延长期限、不新增域名或付费资源，继续使用现有每月 500GB 流量套餐。Web/Caddy 尚未设置开机启动。
+
+本轮现有3473个后端node已通过分段、精确等价继承及定向重验逐项闭合：最终接受3470通过/3个Windows专属skip，Windows入口另3/3通过；前端311+59全通过。原完整进程因观察工具冲突exit3、续段因解释器符号链接下的测试路径比较问题exit1，均保留原始失败回执。两处修复都限定于测试配置；最终候选 `4daabb030f1a6ed3db05d0775c136a338b034a89` 的37项Linux纯计算回归fresh通过，其他继承node保留真实受测提交 `1cbf992` 并绑定558/559文件及应用/锁等价证明。接受集合无缺漏、额外项或重复；未宣称所有node在最终提交重新执行、单进程完整exit0或跨段会话顺序已验证。
+
+这属于Phase 1准备性回归，不能替代正式Gate1，见 [IPCR-019](implementation/changes/IPCR-019-phased-local-backup-admission.md)。完整版本、失败/修复、每node来源、等价seal与证据见 [本轮测试报告](work-units/OVERALL-TESTS-STATUS-20261028.md)。状态更新在候选分支交付，不预报本状态提交自身SHA或推送结果；冻结清单、WU完成集合和Gate合同不变。
 
 ---
 

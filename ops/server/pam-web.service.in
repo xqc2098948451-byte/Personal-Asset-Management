@@ -1,0 +1,29 @@
+[Unit]
+Description=PAM isolated non-production test web API
+After=network.target
+AssertPathExists=@CONFIG_ROOT@/web.env
+
+[Service]
+Type=exec
+WorkingDirectory=@RELEASE_ROOT@/backend
+EnvironmentFile=@CONFIG_ROOT@/web.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=yes
+Environment=TMPDIR=@DATA_ROOT@/tmp
+MemoryMax=768M
+CPUQuota=69%
+StandardOutput=append:@DATA_ROOT@/logs/web.log
+StandardError=inherit
+TasksMax=64
+LimitNOFILE=256
+LimitFSIZE=1073741824
+ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.preflight --release-root @RELEASE_ROOT@ --config-root @CONFIG_ROOT@ --data-root @DATA_ROOT@ --test-root @TEST_ROOT@
+ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.storage_guard --root @TEST_ROOT@ --check-only
+ExecStart=@VENV_ROOT@/bin/python -m waitress --listen=127.0.0.1:@API_PORT@ --trusted-proxy=127.0.0.1 --trusted-proxy-headers=x-forwarded-proto pam.config.wsgi:application
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+
+[Install]
+WantedBy=default.target

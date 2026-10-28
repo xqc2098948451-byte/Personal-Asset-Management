@@ -54,7 +54,7 @@ const path = computed(() => {
 </script>
 <template>
   <div class="read-page">
-    <header class="read-page-header"><div><p class="eyebrow">资产与配置</p><h1>总览</h1><p>查看资产事实、战略配置与当前需要关注的问题。</p></div>
+    <header class="page-actions">
       <button type="button" :disabled="page.busy.value" @click="page.refresh">重新读取</button></header>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <template v-if="state && data">

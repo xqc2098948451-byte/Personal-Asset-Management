@@ -52,6 +52,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page).toHaveURL(/\/strategy$/)
   await expect(page.locator('[data-strategy-field]')).toHaveCount(75)
+  for (const summary of await page.locator('form > details.collapsible-section > summary').all()) await summary.click()
 })
 
 test('typed ranges, goal and disclosure edits require summary and independent confirmation; old version stays immutable', async ({ page }, info) => {

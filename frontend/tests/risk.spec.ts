@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test'
-import { installReads, assertViewport } from './read-support'
+import { installReads, assertViewport, expandSections } from './read-support'
 import { clone, wire } from './fixtures/read'
 
 test('WU036 current risk, responsive tables, keyboard selection and resolved isolation', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await installReads(page, { '/api/v1/risk/': wire.risk_cases[0],
-    '/api/v1/risk/?current_or_resolved=resolved&limit=50&offset=0': wire.assets.resolved }); await page.goto('/risk')
+    '/api/v1/risk/?current_or_resolved=resolved&limit=50&offset=0': wire.assets.resolved }); await page.goto('/risk'); await expandSections(page, ["投资风险与数据状态","当前红色事项","当前黄色事项","信息事项","未知与不可评估","数据问题"])
   await expect(page.getByRole('status', { name: '投资风险：需人工检查', exact: true })).toBeVisible()
   await expect(page.getByText(/部分覆盖/)).toBeVisible()
   for (const width of [1440, 1280, 620, 390]) {
@@ -25,7 +25,7 @@ test('WU036 current risk, responsive tables, keyboard selection and resolved iso
 })
 test('WU036 known yellow remains visible with unknown aggregate and conflict data', async ({ page }, info) => {
   const root = clone(wire.risk_cases[1]!); root.data.data_status = 'CONFLICT'
-  await installReads(page, { '/api/v1/risk/': root }); await page.goto('/risk')
+  await installReads(page, { '/api/v1/risk/': root }); await page.goto('/risk'); await expandSections(page, ["投资风险与数据状态","当前红色事项","当前黄色事项","信息事项","未知与不可评估","数据问题"])
   await expect(page.getByRole('status', { name: '投资风险：无法可靠评估', exact: true })).toBeVisible()
   await expect(page.getByRole('status', { name: '数据状态：数据冲突', exact: true }).first()).toBeVisible()
   await expect(page.locator('[data-count="YELLOW"]')).toContainText('1')
@@ -69,5 +69,6 @@ test('WU036 loading state remains explicit until a real response arrives', async
   await page.route('**/api/v1/risk/', async route => { await pending; await route.fulfill({ json: wire.risk_cases[0] }) })
   await page.goto('/risk'); await expect(page.getByText('正在读取资料…', { exact: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('risk-loading.png'), fullPage: true })
-  release(); await expect(page.getByRole('status', { name: '投资风险：需人工检查', exact: true })).toBeVisible()
+  release(); await expandSections(page, ['投资风险与数据状态'])
+  await expect(page.getByRole('status', { name: '投资风险：需人工检查', exact: true })).toBeVisible()
 })

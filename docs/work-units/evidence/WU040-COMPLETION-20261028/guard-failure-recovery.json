@@ -1,0 +1,33 @@
+{
+  "recorded_at": "2026-10-28T07:41:43.320012+00:00",
+  "status": "PASS",
+  "injection": "temporary ExecStart=/bin/false, no resource exhaustion",
+  "failed_guard": {
+    "Result": "exit-code",
+    "OOMPolicy": "stop",
+    "ExecMainStatus": "1",
+    "OnFailure": "pam-test-expiry.service",
+    "ActiveState": "failed"
+  },
+  "stopped_services": {
+    "pam-web.service": "inactive",
+    "pam-caddy.service": "inactive"
+  },
+  "handler": {
+    "Result": "success",
+    "ExecMainStartTimestampMonotonic": "5001544255131",
+    "ExecMainStatus": "0"
+  },
+  "restored_guard": {
+    "Result": "success",
+    "OOMPolicy": "stop",
+    "ExecMainStatus": "0",
+    "CPUQuotaPerSecUSec": "50ms",
+    "MemoryMax": "33554432",
+    "OnFailure": "pam-test-expiry.service"
+  },
+  "temporary_override_removed": true,
+  "trusted_https_restored": true,
+  "all_stable_rows_schema_bodies_unchanged": true,
+  "actual_oom_or_timeout_injection": false
+}

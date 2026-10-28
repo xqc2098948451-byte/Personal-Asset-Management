@@ -1,0 +1,64 @@
+"""Monitor the approved WU040 storage budget; stop only, never remove data."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+
+def directory_bytes(path):
+    total = 0
+    if Path(path).is_symlink():
+        raise ValueError("Storage measurement rejects symlinks.")
+    with os.scandir(path) as entries:
+        for entry in entries:
+            if entry.is_symlink():
+                # venv contains interpreter/library links. Count the link itself;
+                # never traverse into another tree or follow cycles.
+                total += entry.stat(follow_symlinks=False).st_size
+            elif entry.is_dir(follow_symlinks=False):
+                total += directory_bytes(entry.path)
+            elif entry.is_file(follow_symlinks=False):
+                total += entry.stat(follow_symlinks=False).st_size
+            else:
+                raise ValueError("Unknown storage entry.")
+    return total
+
+
+def budget_allowed(code_bytes, private_bytes, free_bytes):
+    return (0 <= code_bytes < 4 * 1024**3 and 0 <= private_bytes < 2 * 1024**3
+            and free_bytes >= 10 * 1024**3)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", required=True)
+    parser.add_argument("--check-only", action="store_true")
+    args = parser.parse_args()
+    try:
+        root = Path(args.root)
+        if not root.is_absolute() or root.is_symlink():
+            raise ValueError("Absolute real test root required.")
+        from .lifetime import validate_lifetime
+        validate_lifetime(root / 'config', root)
+        code = sum(directory_bytes(root / part) for part in ("releases", "runtime"))
+        private = sum(directory_bytes(root / part) for part in ("data", "config", "secrets"))
+        free = shutil.disk_usage(root).free
+        allowed = budget_allowed(code, private, free)
+        report = dict(code_bytes=code, private_bytes=private, free_bytes=free, allowed=allowed)
+    except (OSError, ValueError, TypeError, KeyError):
+        allowed = False
+        report = dict(allowed=False, reason="MEASUREMENT_UNAVAILABLE")
+    print(json.dumps(report, separators=(",", ":")))
+    if not allowed:
+        if not args.check_only:
+            subprocess.run(["systemctl", "--user", "stop", "pam-caddy.service", "pam-web.service"], check=True)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

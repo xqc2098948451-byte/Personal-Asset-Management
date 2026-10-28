@@ -1,0 +1,2 @@
+# Linux runtime operator files must remain executable after Windows packaging.
+ops/server/** text eol=lf

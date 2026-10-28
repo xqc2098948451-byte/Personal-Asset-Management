@@ -1,0 +1,10 @@
+[Unit]
+Description=PAM WU040 seven-day test expiry
+
+[Timer]
+OnCalendar=@EXPIRY_TIME@
+Persistent=yes
+Unit=pam-test-expiry.service
+
+[Install]
+WantedBy=timers.target

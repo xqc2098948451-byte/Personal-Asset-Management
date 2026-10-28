@@ -1,0 +1,165 @@
+<testsuites id="" name="" tests="59" failures="0" skipped="0" errors="0" time="128.810042">
+<testsuite name="auth-real.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="1" failures="0" skipped="0" time="2.345" errors="0">
+<testcase name="real session cookies and rotated CSRF protect login and logout through the same-origin client" classname="auth-real.spec.ts" time="2.345">
+</testcase>
+</testsuite>
+<testsuite name="batch-visual.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="9" failures="0" skipped="0" time="4.663" errors="0">
+<testcase name="batch visual overview: pending reads and unavailable responses remain recoverable" classname="batch-visual.spec.ts" time="0.433">
+</testcase>
+<testcase name="batch visual equity: pending reads and unavailable responses remain recoverable" classname="batch-visual.spec.ts" time="0.445">
+</testcase>
+<testcase name="batch visual bonds: pending reads and unavailable responses remain recoverable" classname="batch-visual.spec.ts" time="0.457">
+</testcase>
+<testcase name="batch visual gold: pending reads and unavailable responses remain recoverable" classname="batch-visual.spec.ts" time="0.44">
+</testcase>
+<testcase name="batch visual cash: pending reads and unavailable responses remain recoverable" classname="batch-visual.spec.ts" time="0.442">
+</testcase>
+<testcase name="batch visual risk: pending reads and unavailable responses remain recoverable" classname="batch-visual.spec.ts" time="0.426">
+</testcase>
+<testcase name="batch visual history: pending reads and unavailable responses remain recoverable" classname="batch-visual.spec.ts" time="0.442">
+</testcase>
+<testcase name="batch visual settings: pending reads and unavailable responses remain recoverable" classname="batch-visual.spec.ts" time="0.427">
+</testcase>
+<testcase name="batch visual long Chinese and large exact monetary text stay readable without page overflow" classname="batch-visual.spec.ts" time="1.151">
+</testcase>
+</testsuite>
+<testsuite name="bonds.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="2" failures="0" skipped="0" time="1.31" errors="0">
+<testcase name="WU033 all sections, exact bidirectional quotes and responsive wide-table display" classname="bonds.spec.ts" time="0.998">
+</testcase>
+<testcase name="WU033 independently unavailable sell price and missing source do not create a quote" classname="bonds.spec.ts" time="0.312">
+</testcase>
+</testsuite>
+<testsuite name="cash.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="6" failures="0" skipped="0" time="5.816" errors="0">
+<testcase name="WU035 monthly facts, three-category history, keyboard focus and responsive viewports" classname="cash.spec.ts" time="1.772">
+</testcase>
+<testcase name="WU035 history failure retains current monthly cash facts and provides a retry" classname="cash.spec.ts" time="0.538">
+</testcase>
+<testcase name="WU035 loading, ordinary permission denial and empty cash states preserve page recovery" classname="cash.spec.ts" time="0.978">
+</testcase>
+<testcase name="WU035 OWNER_REQUIRED redirects an existing cash view to login and clears financial fields" classname="cash.spec.ts" time="0.546">
+</testcase>
+<testcase name="WU035 SESSION_EXPIRED redirects an existing cash view to login and clears financial fields" classname="cash.spec.ts" time="0.519">
+</testcase>
+<testcase name="WU035 real drawer previews cash old/new and requires high-impact confirmation without changing history" classname="cash.spec.ts" time="1.463">
+</testcase>
+</testsuite>
+<testsuite name="compact-sections.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="4" failures="0" skipped="0" time="2.798" errors="0">
+<testcase name="all nine business pages omit the decorative title block and retain their operations" classname="compact-sections.spec.ts" time="1.395">
+</testcase>
+<testcase name="settings: requested sections start closed, toggle by keyboard, retain content and do not write" classname="compact-sections.spec.ts" time="0.42">
+</testcase>
+<testcase name="risk: requested sections start closed, toggle by keyboard, retain content and do not write" classname="compact-sections.spec.ts" time="0.455">
+</testcase>
+<testcase name="strategy: all seven groups retain 75 fields and drafts survive collapse/reopen" classname="compact-sections.spec.ts" time="0.528">
+</testcase>
+</testsuite>
+<testsuite name="equity.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="1" failures="0" skipped="0" time="1.39" errors="0">
+<testcase name="WU032 six sections, fund-pool scope switching, manual confirmation and viewports" classname="equity.spec.ts" time="1.39">
+</testcase>
+</testsuite>
+<testsuite name="gold.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="4" failures="0" skipped="0" time="3.532" errors="0">
+<testcase name="WU034 gold fields, NAV unavailable states, focus and responsive tables" classname="gold.spec.ts" time="0.905">
+</testcase>
+<testcase name="WU034 stale NAV retains original date and server aggregate stays independent" classname="gold.spec.ts" time="0.433">
+</testcase>
+<testcase name="WU034 error and empty responses provide explicit recovery states" classname="gold.spec.ts" time="0.859">
+</testcase>
+<testcase name="WU034 real manual drawer uses chosen month/day, previews and high-impact confirmation before save" classname="gold.spec.ts" time="1.335">
+</testcase>
+</testsuite>
+<testsuite name="history.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="6" failures="0" skipped="0" time="6.098" errors="0">
+<testcase name="WU037 immutable history, original/corrected modes, null gaps, keyboard and four widths" classname="history.spec.ts" time="1.869">
+</testcase>
+<testcase name="WU037 snapshot preview, explicit confirmation, ambiguous response and exact recovery" classname="history.spec.ts" time="1.126">
+</testcase>
+<testcase name="WU037 report preview and confirmed amendment keep source references" classname="history.spec.ts" time="0.919">
+</testcase>
+<testcase name="WU037 expired preview 409 gives an honest rejection" classname="history.spec.ts" time="0.675">
+</testcase>
+<testcase name="WU037 correction chain uses its own pagination and keyboard controls" classname="history.spec.ts" time="0.507">
+</testcase>
+<testcase name="WU037 expired session preserves editing sources and requires a fresh validated preview after login" classname="history.spec.ts" time="1.002">
+</testcase>
+</testsuite>
+<testsuite name="overview.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="2" failures="0" skipped="0" time="1.726" errors="0">
+<testcase name="WU031 real rendering, missing data, chart gaps, focus and responsive viewports" classname="overview.spec.ts" time="1.391">
+</testcase>
+<testcase name="WU031 reliable RED retains unknown coverage and independent stale data" classname="overview.spec.ts" time="0.335">
+</testcase>
+</testsuite>
+<testsuite name="risk.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="5" failures="0" skipped="0" time="2.711" errors="0">
+<testcase name="WU036 current risk, responsive tables, keyboard selection and resolved isolation" classname="risk.spec.ts" time="1.007">
+</testcase>
+<testcase name="WU036 known yellow remains visible with unknown aggregate and conflict data" classname="risk.spec.ts" time="0.612">
+</testcase>
+<testcase name="WU036 resolved history distinguishes market recovery and strategy change with pagination" classname="risk.spec.ts" time="0.479">
+</testcase>
+<testcase name="WU036 failed reads show a retry and no fabricated investment status" classname="risk.spec.ts" time="0.274">
+</testcase>
+<testcase name="WU036 loading state remains explicit until a real response arrives" classname="risk.spec.ts" time="0.339">
+</testcase>
+</testsuite>
+<testsuite name="settings.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="5" failures="0" skipped="0" time="3.719" errors="0">
+<testcase name="WU038 four sections, provider absent, responsive evidence and keyboard focus" classname="settings.spec.ts" time="1.271">
+</testcase>
+<testcase name="WU038 retained partial progress uses frozen policy and real committed counts" classname="settings.spec.ts" time="0.868">
+</testcase>
+<testcase name="WU038 scheduler failure, partial source and unchanged business date stay independent" classname="settings.spec.ts" time="0.595">
+</testcase>
+<testcase name="WU038 settings fail independently and unlisted secrets never render" classname="settings.spec.ts" time="0.463">
+</testcase>
+<testcase name="WU038 loading health does not hide independently available allowed settings" classname="settings.spec.ts" time="0.522">
+</testcase>
+</testsuite>
+<testsuite name="shell.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="2" failures="0" skipped="0" time="2.013" errors="0">
+<testcase name="login, fixed nine business routes, keyboard navigation and explicit logout" classname="shell.spec.ts" time="1.662">
+</testcase>
+<testcase name="failed login and CSRF errors retain username, clear password and never show the shell" classname="shell.spec.ts" time="0.351">
+</testcase>
+</testsuite>
+<testsuite name="smoke.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="1" failures="0" skipped="0" time="0.226" errors="0">
+<testcase name="the production build protects the shell and exposes only the login form to anonymous users" classname="smoke.spec.ts" time="0.226">
+</testcase>
+</testsuite>
+<testsuite name="strategy.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="app" tests="3" failures="0" skipped="0" time="5.779" errors="0">
+<testcase name="typed ranges, goal and disclosure edits require summary and independent confirmation; old version stays immutable" classname="strategy.spec.ts" time="1.852">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-artifacts\strategy-typed-ranges-goal-5947d-old-version-stays-immutable-app\attachments\synthetic-strategy-version-responses-90953e4dfa06f38c0c7131d796944a33a87a9f31.json]]
+]]>
+</system-out>
+</testcase>
+<testcase name="server sum-bound rejection, real stale-generation 409 and expired preview preserve drafts without false success" classname="strategy.spec.ts" time="1.963">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-artifacts\strategy-server-sum-bound--cb69e-rafts-without-false-success-app\attachments\synthetic-stale-generation-response-e5c0ad98a4d237a5f04bcf638434cf7c73cacf90.json]]
+]]>
+</system-out>
+</testcase>
+<testcase name="lost accepted response requires query then explicit original same-key replay with no extra version" classname="strategy.spec.ts" time="1.964">
+<system-out>
+<![CDATA[
+[[ATTACHMENT|playwright-artifacts\strategy-lost-accepted-res-19c39-eplay-with-no-extra-version-app\attachments\synthetic-same-key-replay-response-39736c80695801d72eb4c26c3bd495f09915bd6a.json]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="manual-confirmation.spec.ts" timestamp="2026-10-28T03:14:55.857Z" hostname="manual" tests="8" failures="0" skipped="0" time="64.283" errors="0">
+<testcase name="equity: carry stays draft, dates independent, exact module fields" classname="manual-confirmation.spec.ts" time="8.442">
+</testcase>
+<testcase name="gold: carry stays draft, dates independent, exact module fields" classname="manual-confirmation.spec.ts" time="8.629">
+</testcase>
+<testcase name="bond: carry stays draft, dates independent, exact module fields" classname="manual-confirmation.spec.ts" time="7.678">
+</testcase>
+<testcase name="cash: carry stays draft, dates independent, exact module fields" classname="manual-confirmation.spec.ts" time="7.43">
+</testcase>
+<testcase name="real high-impact archive requires independent action and preserves inactive DCA/history" classname="manual-confirmation.spec.ts" time="8.138">
+</testcase>
+<testcase name="real 409 preserves draft, compares latest, and explicitly rebases before fresh preview" classname="manual-confirmation.spec.ts" time="8.668">
+</testcase>
+<testcase name="lost real accepted response queries before retry and never duplicates confirmation" classname="manual-confirmation.spec.ts" time="7.554">
+</testcase>
+<testcase name="offline unaccepted save queries then retries identical key/body only on explicit action" classname="manual-confirmation.spec.ts" time="7.744">
+</testcase>
+</testsuite>
+</testsuites>

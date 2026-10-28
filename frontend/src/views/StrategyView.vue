@@ -18,8 +18,6 @@ onMounted(() => model.load())
 
 <template>
   <section class="strategy-page">
-    <header class="section-header"><p class="eyebrow">STRATEGY / IMMUTABLE VERSIONS</p><h1>策略设置</h1>
-      <p>集中配置区间、容忍值和用户假设。先核对变更摘要，再明确确认保存新版本。</p></header>
     <p v-if="state.pending" role="status">正在读取或验证策略…</p>
     <p v-if="state.error" class="error-message" role="alert">{{ state.error }}</p>
     <p v-if="state.notice" class="session-message" role="status">{{ state.notice }}</p>
@@ -38,20 +36,25 @@ onMounted(() => model.load())
       <p>百分比表示 fraction；容忍值使用百分点。未配置的容忍或假设不会被填入示例目标。DCA 计划不属于策略目标。</p>
     </div>
     <form v-if="state.draft" @submit.prevent="model.previewChanges()">
-      <fieldset v-for="group in groups" :key="group" class="common-card strategy-group" :disabled="state.pending || state.recovery">
-        <legend>{{ group }}</legend>
+      <details v-for="group in groups" :key="group" class="common-card strategy-group collapsible-section">
+        <summary><h2>{{ group }}</h2><span v-if="groupFields(group).some(([name]) => !!state.fieldErrors[name])" class="section-error" role="status">有字段需核对</span></summary>
+        <fieldset :disabled="state.pending || state.recovery"><legend class="visually-hidden">{{ group }}</legend>
         <p v-if="group === '债券控制'" class="field-help">久期选目标或区间。YTM 市场中位数模式不填固定上下限；固定区间模式不填参考样本字段；禁用模式须清空 YTM 控制值。</p>
         <p v-if="group === '数据新鲜度'" class="field-help">交易日口径可指定日历版本；自然日口径不填交易日历。QDII 按披露规则配置，不使用固定日数。</p>
         <div class="strategy-fields"><FieldControl v-for="[name, field] in groupFields(group)" :key="name" :name="name" :spec="field"
           :value="state.draft.parameters[name]!.value" :disabled="state.pending" :error="state.fieldErrors[name]"
           @change="model.setParameter(name, $event)" @error="model.fieldError(name, $event)" /></div>
-      </fieldset>
-      <fieldset class="common-card strategy-group" :disabled="state.pending || state.recovery"><legend>目标与规划假设</legend>
+        </fieldset>
+      </details>
+      <details class="common-card strategy-group collapsible-section">
+        <summary><h2>目标与规划假设</h2><span v-if="Object.keys(goalFields).some(name => !!state.fieldErrors['goal.' + name])" class="section-error" role="status">有字段需核对</span></summary>
+        <fieldset :disabled="state.pending || state.recovery"><legend class="visually-hidden">目标与规划假设</legend>
         <p class="field-help">年龄基准与基准日期成对填写，或使用目标日期；无需精确出生日期。目标随策略版本保存，不覆盖历史定义。</p>
         <div class="strategy-fields"><FieldControl v-for="[name, field] in Object.entries(goalFields)" :key="name" :name="'goal.' + name" :spec="field"
           :value="state.draft.goal[name]!" :disabled="state.pending" :error="state.fieldErrors['goal.' + name]"
           @change="model.setGoal(name, $event)" @error="model.fieldError('goal.' + name, $event)" /></div>
-      </fieldset>
+        </fieldset>
+      </details>
       <button type="submit" :disabled="!canPreview">预览变更</button>
       <p class="field-help">服务端校验上下界、合计可行性及完整配置；页面校验不能替代服务端。</p>
     </form>
@@ -88,22 +91,23 @@ onMounted(() => model.load())
 <style scoped>
 .strategy-page { min-width: 0; }
 .version-card, .strategy-group, .preview-card, .history-card { margin-top: 24px; }
-.strategy-group { min-width: 0; padding-top: 15px; }
-legend { padding: 0 10px; font-size: 17px; font-weight: 600; color: #30435b; }
+.strategy-group { min-width: 0; }
+.strategy-group > fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0 10px; font-size: 17px; font-weight: 600; color: var(--pam-ink); }
 .strategy-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; }
 :deep(.strategy-field label) { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-:deep(.strategy-field input:not([type=checkbox])), :deep(.strategy-field select) { width: 100%; min-width: 0; border: 1px solid #cad4e1; border-radius: 5px; padding: 8px 10px; background: #fbfcfe; color: #30425a; font: inherit; }
-:deep(.strategy-field input[aria-invalid=true]) { border-color: #b64146; }
-:deep(.field-help), .field-help { display: block; color: #728096; font-size: 12px; margin: 6px 0 0; }
-:deep(.field-error) { color: #a42e35; display: block; }
-form > button { margin-top: 24px; background: #245d9c; color: white; }
+:deep(.strategy-field input:not([type=checkbox])), :deep(.strategy-field select) { width: 100%; min-width: 0; border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); padding: 8px 10px; background: var(--pam-paper); color: var(--pam-text); font: inherit; }
+:deep(.strategy-field input[aria-invalid=true]) { border-color: var(--pam-danger); }
+:deep(.field-help), .field-help { display: block; color: var(--pam-muted); font-size: 12px; margin: 6px 0 0; }
+:deep(.field-error) { color: var(--pam-danger); display: block; }
+form > button { margin-top: 24px; background: var(--pam-ink); color: white; }
 .strategy-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
 dl { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 8px 12px; font-size: 12px; }
-dt { color: #6d7d93; } dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.version-card p { font-size: 12px; color: #6d7d93; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e7edf5; }
+dt { color: var(--pam-muted); } dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.version-card p { font-size: 12px; color: var(--pam-muted); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; } th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--pam-border-soft); }
 .confirm-label { display: block; margin: 22px 0 14px; font-size: 13px; }
-.saved-message { color: #34674b; background: #e8f3ec; padding: 15px; overflow-wrap: anywhere; }
+.saved-message { color: var(--pam-success); background: var(--pam-success-soft); padding: 15px; overflow-wrap: anywhere; }
 .history-card ul { padding: 0; list-style: none; } .history-card li { margin: 10px 0; font-size: 12px; overflow-wrap: anywhere; }
 .history-card li button { overflow-wrap: anywhere; max-width: 100%; text-align: left; }
 @media (max-width: 800px) { .strategy-fields { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; gap: 4px; } dd { margin-bottom: 9px; } }

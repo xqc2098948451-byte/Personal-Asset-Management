@@ -1,0 +1,37 @@
+{
+  "recorded_at": "2026-10-28T07:33:19.498353+00:00",
+  "status": "PASS",
+  "exit_code": 0,
+  "source_commit": "9a44603a72e280d7f75d8899d3fd1b41577c4245",
+  "source_files_verified": 390,
+  "namespace": "net:[4026532223]",
+  "default_route": false,
+  "duration_seconds": 74.902,
+  "counts": {
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "collected": 107,
+    "passed": 107
+  },
+  "command": [
+    "/home/pamtest/pam-wu040/runtime/venv/bin/python",
+    "-m",
+    "pytest",
+    "tests/integration/test_linux_runtime.py",
+    "tests/integration/test_runtime_lifetime.py",
+    "tests/integration/test_runtime_storage_budget.py",
+    "tests/integration/test_server_control.py",
+    "tests/integration/test_runtime_log_rotation.py",
+    "tests/integration/test_runtime_release_preservation.py",
+    "tests/collector/test_retention_foundation.py",
+    "tests/integration/test_market_retention_job.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "tmp_path_retention_policy=failed",
+    "--basetemp=/home/pamtest/pam-wu040/data/completion-20261028/r2/tmp/pytest",
+    "--junitxml=/home/pamtest/pam-wu040/data/completion-20261028/r2/targeted.xml"
+  ]
+}

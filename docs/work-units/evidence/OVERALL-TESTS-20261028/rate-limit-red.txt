@@ -1,0 +1,16 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________ test_ip_cooldown_survives_fresh_processes_with_stable_key __________
+tests\security\test_rate_limit.py:164: in test_ip_cooldown_survives_fresh_processes_with_stable_key
+    assert child("Synthetic-wrong-password") == {"status": 403, "code": "INVALID_CREDENTIALS"}
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\security\test_rate_limit.py:160: in child
+    result = subprocess.run([sys.executable, "-c", code], input=password, env=child_environment,
+..\..\Personal-Asset-Management-wu-001\ops\local\.artifacts\python-3.13.16\tools\Lib\subprocess.py:578: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['D:\\Asset Manage\\Personal-Asset-Management\\backend\\.venv-current\\Scripts\\python.exe', '-c', "import django,json,sys; django.setup(); from django.test import Client; password=sys.stdin.read(); c=Client(enforce_csrf_checks=True); token=c.get('/auth/csrf/',HTTP_HOST='localhost').json()['csrfToken']; r=c.post('/auth/login/',{'username':'owner','password':password},content_type='application/json',HTTP_X_CSRFTOKEN=token,HTTP_HOST='localhost',REMOTE_ADDR='192.0.2.99'); print(json.dumps({'status':r.status_code,'code':r.json().get('code')}))"]' returned non-zero exit status 1.
+---------------------------- Captured stdout setup ----------------------------
+Owner created.
+=========================== short test summary info ===========================
+FAILED tests/security/test_rate_limit.py::test_ip_cooldown_survives_fresh_processes_with_stable_key
+1 failed in 4.67s

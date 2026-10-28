@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "original_pytest_source": "9a44603a72e280d7f75d8899d3fd1b41577c4245",
+  "actual_deployed_source": "74658829b71fdeed86e99e46828a04f54d59b29c",
+  "verified_package_file_count": 390,
+  "package_changes_after_pytest": [
+    "ops/server/pam-storage-guard.service.in"
+  ],
+  "app_tree_unchanged": "27ba971b75e6a88a1ce54e3216b3d9fbee3969e6",
+  "frontend_tree_unchanged": "8c6735e5d7cf43069b7969834d74af9ece9892e2",
+  "new_guard_delta_verified_by": "guard-failure-recovery.json",
+  "prior_mma_objects_preserved": 47,
+  "closed_top_level_schema_preserved": true,
+  "formal_progress": "38/44",
+  "wu040_complete": false
+}

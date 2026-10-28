@@ -1,3 +1,27 @@
+# 2026-10-28 WU040 实际运行核对层 — 待最终复审/集成与手工验收
+
+本层对应 YAML `wu040_runtime_completion_reconciliation`，覆盖下方历史部署计划/旧实施时点；只描述本次受限非生产实例。正式进度仍为 WU001–WU038，38/44；WU039 Phase1 满足前置，WU039 整体与 Gate5 仍未完成。
+
+| 实际项目 | 核对结果 |
+| --- | --- |
+| 后端/前端 | backend release `74658829b71fdeed86e99e46828a04f54d59b29c`；static release `520dd56bef85cd7be11b1c1db61d1a3e194efc80`。app tree `27ba971b75e6a88a1ce54e3216b3d9fbee3969e6`、frontend tree `8c6735e5d7cf43069b7969834d74af9ece9892e2`；实际 dist 匹配既有受审三文件 |
+| 运行接口 | Caddy 同源静态/API，经 10.0.0.11/127.0.0.1 TCP443；Waitress 仅127.0.0.1:18000；公开存活、鉴权、既有业务 API，无新业务端点 |
+| 运维模块/接口 | `pam.config.{production,runtime,preflight,lifetime,storage_guard}`；实际 CLI/单位/配置与两个 RC/status schema 见机器层和运行手册；start/stop/status/health 是 control.sh 子命令 |
+| 版本/依赖 | Python3.13.16、SQLite3.53.1、Django5.2.18、DRF3.18.3、Waitress3.0.2、Caddy2.11.7；锁、migration/calculator/adapter/dist/config 的精确哈希见 ReleaseCandidateManifest |
+| 来源/adapter | 原 registry、official_profiles、source_policy 与七个 adapter 文件能力保持；真实请求0，未激活、不追认来源通过 |
+| 作业 | 独立 scheduler 模板和持久化实现可用；实际单元未安装/未运行、启用定义0、作业0、NO_LEASE；业务启动另需操作授权 |
+| 持久化/配置/秘密 | 根与release分离；SQLite DELETE/FK/60 migrations，DB0600、私有目录0700、日志0600；启动只读预检，不自动 migrate/VACUUM；秘密不入图、不进静态目录 |
+| 日志/资源 | 固定 web.log/caddy.log，1MiB阈值、三归档、copytruncate/compress；现有 guard 成功后轮转，异常通过既有 expiry 服务停止入口；活动四单位合计1008MiB/100%单CPU |
+| 健康 | 可信 HTTPS、鉴权14个GET、数据库检查通过；scheduler NO_LEASE、来源未激活，不能以存活信号代替全系统/金融数据健康 |
+| 保留/回退 | 合成非空 pin/policy/body/checkpoint/batch/prune intent/PRUNING 跨真实进程 old/new/old 保持；实际部署回退保持89张稳定表/结构/body。显式恢复测试与启动不自动恢复分别记录 |
+| 备份 | Phase1代码已集成，真实运行备份/恢复未执行，独立副本未交付，Gate5阻断；私有 staging 目录不表示已完成备份 |
+| 独立性/期限 | user systemd + linger + SSH断开后的登录核验通过；实际关闭 Codex Desktop 尚未执行。期限仍为北京时间2026-11-04 09:10:56，无费用/域名/权限扩展 |
+| 集成/生产 | 实际 source refs 与未来main须通过真实普通merge/tree/blob绑定；当前尚待最终复审/集成。MMA-PREDEPLOY、Gate1/8/9 不由本层通过 |
+
+完整记录见[工程收尾报告](../work-units/WU040-COMPLETION-20261028.md)及[证据索引](../work-units/evidence/WU040-COMPLETION-20261028/evidence-index.json)。下方旧层保留原时点，生产部署时仍须用最终 integrated main 重新核对，不能沿用本测试层跳过前置。
+
+---
+
 # 2026-10-28 WU040完成准入正式治理发布
 
 对应YAML `wu040_phase1_completion_policy_publication`，优先于下方候选/历史层。受审Work `25d392fd685d322447cdfc5f1b871bb4431c0c30` 经普通merge `0e91cd7a703958a0f9ae9a4e9a209c94b93cdfd7` 本地集成，V10/V24/V21政策发布；远端仍待独立publication审查和fresh核验。只改变WU040前置验收，工程完成待自身验收/集成；当前38/44，WU039整体与Gate5仍阻断，Gate1/8/9和生产不因本发布通过。实际runtime/MMA部署层将另行核对。

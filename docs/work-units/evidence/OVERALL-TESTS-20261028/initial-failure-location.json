@@ -1,0 +1,12 @@
+{
+  "collection_exit": 0,
+  "collected": 3473,
+  "progress_count": 296,
+  "failures": [
+    {
+      "index": 101,
+      "symbol": "F",
+      "node": "tests/security/test_rate_limit.py::test_ip_cooldown_survives_fresh_processes_with_stable_key"
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "recorded_at": "2026-10-28T03:42:13.307434+00:00",
+  "purpose": "Current live read-only smoke during isolated regression",
+  "backend_commit": "f52c8b789f7026713a3a74a127835d07b1eb3cad",
+  "frontend_commit": "520dd56bef85cd7be11b1c1db61d1a3e194efc80",
+  "unauthenticated_private_api": 403,
+  "authenticated_get_routes": {
+    "overview/": {
+      "status": 200,
+      "seconds": 0.042,
+      "schema_version": "asset-read-v1",
+      "cache_control": "no-store"
+    },
+    "equity/": {
+      "status": 200,
+      "seconds": 0.048,
+      "schema_version": "asset-read-v1",
+      "cache_control": "no-store"
+    },
+    "equity/fund-pool/?bucket=sp500": {
+      "status": 200,
+      "seconds": 0.053,
+      "schema_version": "asset-read-v1",
+      "cache_control": "no-store"
+    },
+    "bonds/": {
+      "status": 200,
+      "seconds": 0.057,
+      "schema_version": "asset-read-v1",
+      "cache_control": "no-store"
+    },
+    "bonds/quotes/": {
+      "status": 200,
+      "seconds": 0.059,
+      "schema_version": "asset-read-v1",
+      "cache_control": "no-store"
+    },
+    "bonds/cashflows/": {
+      "status": 200,
+      "seconds": 0.038,
+      "schema_version": "asset-read-v1",
+      "cache_control": "no-store"
+    },
+    "gold/": {
+      "status": 200,
+      "seconds": 0.044,
+      "schema_version": "asset-read-v1",
+      "cache_control": "no-store"
+    },
+    "cash/": {
+      "status": 200,
+      "seconds": 0.056,
+      "schema_version": "asset-read-v1",
+      "cache_control": "no-store"
+    },
+    "risk/": {
+      "status": 200,
+      "seconds": 0.061,
+      "schema_version": "risk-goal-read-v1",
+      "cache_control": "no-store"
+    },
+    "goals/": {
+      "status": 200,
+      "seconds": 0.069,
+      "schema_version": "risk-goal-read-v1",
+      "cache_control": "no-store"
+    },
+    "history/": {
+      "status": 200,
+      "seconds": 0.041,
+      "schema_version": "history-read-v1",
+      "cache_control": "no-store"
+    },
+    "strategies/current/": {
+      "status": 200,
+      "seconds": 0.041,
+      "schema_version": null,
+      "cache_control": "no-store"
+    },
+    "system/health/": {
+      "status": 200,
+      "seconds": 0.053,
+      "schema_version": "system-read-v1",
+      "cache_control": "no-store"
+    },
+    "system/settings/": {
+      "status": 200,
+      "seconds": 0.033,
+      "schema_version": "system-read-v1",
+      "cache_control": "no-store"
+    }
+  },
+  "private_paths": {
+    "/data/sqlite/pam-test.sqlite3": {
+      "status": 200,
+      "spa_fallback": true
+    },
+    "/config/web.env": {
+      "status": 200,
+      "spa_fallback": true
+    },
+    "/secrets/test-access.json": {
+      "status": 200,
+      "spa_fallback": true
+    },
+    "/logs/": {
+      "status": 200,
+      "spa_fallback": true
+    },
+    "/evidence/body/": {
+      "status": 200,
+      "spa_fallback": true
+    }
+  },
+  "unlisted_source_ip": 403,
+  "certificate": {
+    "verified": true,
+    "protocol": "TLSv1.3",
+    "not_before": "Oct 28 00:13:52 2026 GMT",
+    "not_after": "Nov  3 16:13:51 2026 GMT",
+    "san": [
+      [
+        "IP Address",
+        "110.42.240.113"
+      ]
+    ]
+  },
+  "units": {
+    "pam-web.service": "active",
+    "pam-caddy.service": "active",
+    "pam-storage-guard.timer": "active",
+    "pam-test-expiry.timer": "active",
+    "pam-scheduler.service": "inactive"
+  },
+  "integrity": "ok",
+  "foreign_key_violations": 0,
+  "migration_count": 60,
+  "negative_activity": {
+    "job_runs": 0,
+    "source_attempts": 0,
+    "enabled_jobs": 0
+  },
+  "business_tables_verified": 89,
+  "all_business_tables_and_bodies_match_pretest_baseline": true,
+  "lifetime": {
+    "test_root": "/home/pamtest/pam-wu040",
+    "starts_at": "2026-10-28T01:10:56+00:00",
+    "expires_at": "2026-11-04T01:10:56+00:00"
+  },
+  "web_pid": "3893942"
+}

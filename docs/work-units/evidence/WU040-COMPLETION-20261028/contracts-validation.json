@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "validation": "Every keyword used by these two schemas checked; no general-purpose JSON Schema conformance claim",
+  "contracts": 2,
+  "release_sha256": "34013018015be9c39f2bacd34c8c823f13842eede4f047396b7cc94597dd6f7d",
+  "static_dist_exactly_matches_prior_reviewed_520dd56": true,
+  "app_frontend_trees_equal_current_candidate": true,
+  "lifetime_unchanged": true,
+  "schemas_sha256": {
+    "release-candidate.schema.json": "3ab789500ca72582c793852091a2d4c1be39a543af9f4a680ed3ca918b149109",
+    "linux-test-runtime-status.schema.json": "a7777d5a8d832e85b3e8a28a9ec98aac86a9f535beb3f5d3f5274fce5a882559"
+  }
+}
