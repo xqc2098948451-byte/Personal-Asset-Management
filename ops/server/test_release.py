@@ -846,10 +846,32 @@ def _execute(name, argv, cwd, env, scratch, execution_id, timeout=14400):
 
 
 def _artifact_entries(scratch):
-    private_names = {'private-fixture.json', 'report.json', 'artifact-index.json'}
+    """Index declared qualification outputs, never discover arbitrary pytest data.
+
+    pytest/ retains adversarial bytes, unreadable directories and executable
+    fixtures for debugging. It is deliberately not traversed or admitted as
+    native proof. report.json is added once after report finalization below.
+    """
+    commands = ('collect-backend', 'collect-vitest', 'collect-playwright',
+        'backend', 'typecheck', 'lint', 'build', 'vitest', 'playwright')
+    names = {'bindings.json', 'supplied-release-candidate.json',
+        'inventory/normalized.json', 'inventory/vitest.native.json',
+        *(f'junit/{suite}.xml' for suite in SUITES),
+        *(f'logs/{name}.{stream}.log' for name in commands for stream in ('stdout', 'stderr')),
+        *(f'fixtures/{letter}/rc02.scratch.sqlite3' for letter in 'ABCDEFG')}
+    private_names = {'identity', 'identity.txt', 'private-fixture.json'}
+    def regular(path):
+        # Check parents before touching a potentially redirected leaf. A
+        # missing required native file remains missing, never substituted.
+        return not any(parent.is_symlink() for parent in (path, *path.parents)) and path.is_file()
+    paths = {scratch / name for name in names if regular(scratch / name)}
+    browser = scratch / 'browser-artifacts'
+    if not browser.is_symlink() and browser.is_dir():
+        paths.update(path for path in browser.rglob('*')
+            if path.name.casefold() not in private_names and regular(path))
     return [dict(path=path.relative_to(scratch).as_posix(), sha256=digest(path), size=path.stat().st_size,
                  type='native-junit' if path.suffix == '.xml' else 'json' if path.suffix == '.json' else 'evidence')
-        for path in sorted(scratch.rglob('*')) if path.is_file() and not path.is_symlink() and path.name not in private_names]
+        for path in sorted(paths)]
 
 
 def _synthetic_environment(scratch):

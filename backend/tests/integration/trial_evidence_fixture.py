@@ -186,3 +186,15 @@ def refresh_gate(root,evidence,gate):
     receipt=json.loads((gates_root/(gate+'.json')).read_bytes())
     receipt['artifacts']=[ref(directory,r['path']) for r in receipt['artifacts']]
     evidence['gates'][gate]['evidence_sha256']=write_json(gates_root/(gate+'.json'),receipt)
+
+
+def producer_reseal_release(profile, evidence):
+    """Exercise the real sealed producer, retaining raw fixture files untouched."""
+    directory=profile.data_root/'trial-qualification/release'
+    report=json.loads((directory/'report.json').read_bytes())
+    report['artifacts']=policy(profile)._artifact_entries(directory)
+    write_json(directory/'report.json',report)
+    write_json(directory/'artifact-index.json',dict(schema_version=1,execution_id=report['execution_id'],
+        files=[*report['artifacts'],dict(ref(directory,'report.json'),type='TrialAutomatedTestReport')]))
+    refresh_gate(profile.test_root,evidence,'TRIAL_G1_RELEASE')
+    return report['artifacts']

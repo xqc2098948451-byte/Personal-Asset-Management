@@ -222,3 +222,76 @@ def test_supplied_manifest_may_itself_be_indexed_by_actual_runner(trial_layout):
         files=[*report['artifacts'],dict(ref(directory,'report.json'),type='TrialAutomatedTestReport')]))
     refresh_gate(root,e,'TRIAL_G1_RELEASE')
     assert len(_acceptance_hash(p,e))==64
+
+
+def test_actual_producer_consumer_preserves_unindexed_debug_payloads(trial_layout):
+    from pam.config.trial_lifecycle import _acceptance_hash
+    from pam.config.trial_profile import load_trial_profile
+    from tests.integration.trial_evidence_fixture import acceptance,producer_reseal_release,raw_file
+    import os
+    import stat
+    root,_=trial_layout;p=load_trial_profile(root/'config',root);e=acceptance(root,p)
+    release=p.data_root/'trial-qualification/release'
+    debug=release/'pytest/retained-negative-payloads';debug.mkdir(parents=True)
+    large=debug/'oversize.log'
+    with large.open('wb') as stream:stream.truncate(64*1024*1024+1)
+    large.chmod(0o600)
+    for name,mode in [('test-tool-0700',0o700),('test-tool-0755',0o755)]:
+        path=debug/name;path.write_bytes(b'#!/bin/sh\nexit 0\n');path.chmod(mode)
+        if os.name=='posix':assert stat.S_IMODE(path.stat().st_mode)==mode
+    def snapshot():
+        result={}
+        for path in debug.iterdir():
+            with path.open('rb') as stream:
+                value=sha256()
+                while chunk:=stream.read(1024*1024):value.update(chunk)
+            result[path.name]=(path.stat().st_size,stat.S_IMODE(path.stat().st_mode),value.hexdigest())
+        return result
+    before=snapshot()
+    for case in 'ABCDEFG':raw_file(release,f'fixtures/{case}/rc02.scratch.sqlite3',b'synthetic fixture DB bytes '+case.encode())
+    raw_file(release,'browser-artifacts/.last-run.json',b'{"status":"passed"}')
+    raw_file(release,'fixtures/A/private-fixture.json',b'{"password":"test-only-private"}')
+    artifacts=producer_reseal_release(p,e)
+    assert len(_acceptance_hash(p,e))==64
+    names={entry['path'] for entry in artifacts}
+    assert not any(name.startswith('pytest/') for name in names)
+    assert not any(name.endswith('private-fixture.json') for name in names)
+    assert {f'fixtures/{case}/rc02.scratch.sqlite3' for case in 'ABCDEFG'}<=names
+    assert 'browser-artifacts/.last-run.json' in names
+    assert snapshot()==before
+
+
+@pytest.mark.parametrize('name',['pytest/negative-payload.bin','default.scratch.sqlite3','fixtures/A/private-fixture.json','fixtures/H/rc02.scratch.sqlite3','browser-artifacts/identity.txt','browser-artifacts/IDENTITY','browser-artifacts/Identity.TxT','browser-artifacts/PRIVATE-FIXTURE.JSON'])
+def test_consumer_refuses_nonqualification_index_members(trial_layout,name):
+    from pam.config.trial_lifecycle import _acceptance_hash
+    from pam.config.trial_profile import load_trial_profile
+    from tests.integration.trial_evidence_fixture import acceptance,raw_file,refresh_gate,ref
+    root,_=trial_layout;p=load_trial_profile(root/'config',root);e=acceptance(root,p)
+    release=p.data_root/'trial-qualification/release'
+    extra=raw_file(release,name,b'unrelated debug payload')
+    path=release/'report.json';report=json.loads(path.read_bytes())
+    report['artifacts'].append(dict(extra,type='json' if name.endswith('.json') else 'evidence'))
+    write_json(path,report)
+    write_json(release/'artifact-index.json',dict(schema_version=1,execution_id=report['execution_id'],
+        files=[*report['artifacts'],dict(ref(release,'report.json'),type='TrialAutomatedTestReport')]))
+    refresh_gate(root,e,'TRIAL_G1_RELEASE')
+    with pytest.raises(ValueError,match='qualification'):_acceptance_hash(p,e)
+
+
+@pytest.mark.parametrize('name',['logs/backend.stdout.log','junit/backend.xml'])
+@pytest.mark.parametrize('fault',['missing','mutated','duplicate_index'])
+def test_actual_producer_does_not_relax_required_native_artifacts(trial_layout,name,fault):
+    from pam.config.trial_lifecycle import _acceptance_hash
+    from pam.config.trial_profile import load_trial_profile
+    from tests.integration.trial_evidence_fixture import acceptance,producer_reseal_release,refresh_gate
+    root,_=trial_layout;p=load_trial_profile(root/'config',root);e=acceptance(root,p)
+    release=p.data_root/'trial-qualification/release'
+    producer_reseal_release(p,e)
+    assert len(_acceptance_hash(p,e))==64
+    if fault=='missing':(release/name).unlink()
+    elif fault=='mutated':(release/name).write_bytes(b'changed native artifact')
+    else:
+        path=release/'artifact-index.json';index=json.loads(path.read_bytes())
+        index['files'].append(next(entry for entry in index['files'] if entry['path']==name))
+        write_json(path,index);refresh_gate(root,e,'TRIAL_G1_RELEASE')
+    with pytest.raises(ValueError):_acceptance_hash(p,e)

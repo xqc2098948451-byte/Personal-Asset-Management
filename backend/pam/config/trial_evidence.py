@@ -61,8 +61,12 @@ def _release_name(name):
     fixed = {*RELEASE_INPUTS,'inventory/normalized.json','inventory/vitest.native.json',
         *(f'junit/{suite}.xml' for suite in ('backend','vitest','playwright')),
         *(f'logs/{command}.{stream}.log' for command in (*COMMANDS,*COLLECTION) for stream in ('stdout','stderr')),
-        'default.scratch.sqlite3','default.scratch.sqlite3-wal','default.scratch.sqlite3-shm'}
-    _require(name in fixed or (name.split('/')[0] in ('fixtures','pytest','browser-artifacts') and '/' in name),
+        *(f'fixtures/{case}/rc02.scratch.sqlite3' for case in 'ABCDEFG')}
+    # pytest payloads deliberately include oversized files and executable tools.
+    # They remain diagnostic scratch, never admitted qualification artifacts.
+    browser = (name.startswith('browser-artifacts/')
+        and PurePosixPath(name).name.casefold() not in ('private-fixture.json','identity','identity.txt'))
+    _require(name in fixed or browser,
         'Artifact is outside fixed qualification paths.')
     return name
 

@@ -52,7 +52,15 @@ python ops/server/test_release.py --profile trial --repo ABS_GIT_REPO --scratch 
 
 pytest 使用 `--collect-only -q`；Vitest5 使用 native `list --staticParse=false --json=...`（不是静态推断）；Playwright1.64 使用 `test --list --reporter=json`。Vitest 的 list/full run 都固定 `--maxWorkers=1 --no-file-parallelism` 以保持 640MiB/100% CI 预算，仍在单条完整命令中执行全部 node，不 filter 或分段。三者单独生成精确 inventory，再运行完整套件和原生 JUnit。Playwright JUnit 打开 project name，关联键保留 file/project/full title。重复、丢失、额外、歧义、截断 XML、exit 冲突、超时、signal、xfail/xpass、core skip 都 FAIL。仅 Linux 上既有三条 Windows PowerShell entrypoint node 有固定精确豁免；无法临时增加豁免或隐藏失败。
 
-原生 stdout/stderr 在启动前打开，命令保留原 exit/signal/timeout 与 hash；Linux timeout 结束该命令拥有的 process group。报告输出 `report.json`、`bindings.json`、`inventory/`、`junit/`、`logs/`、`fixtures/` 和 `artifact-index.json`。索引只有 path/hash/size/type，不收录私有 fixture manifest；未通过时保留失败证据。WU042 必须消费最终 fresh report 的 status/execution/bindings/artifact-index，而非本说明中的文字或开发 targeted 回执。
+原生 stdout/stderr 在启动前打开，命令保留原 exit/signal/timeout 与 hash；Linux timeout 结束该命令拥有的 process group。报告输出 `report.json`、`bindings.json`、`inventory/`、`junit/`、`logs/`、`fixtures/` 和 `artifact-index.json`。索引形状仍只有 path/hash/size/type，正式 qualification 仅声明以下输出：
+
+- 固定 `bindings.json`、存在于 scratch 时的 `supplied-release-candidate.json`；`report.json` 在最终写出后单独加到 index，`artifact-index.json` 不索引自身。
+- `inventory/normalized.json`、`inventory/vitest.native.json`；`junit/{backend,vitest,playwright}.xml`。
+- `logs/{collect-backend,collect-vitest,collect-playwright,backend,typecheck,lint,build,vitest,playwright}.{stdout,stderr}.log`。
+- 必要七组浏览器合成输入 `fixtures/{A,B,C,D,E,F,G}/rc02.scratch.sqlite3`。
+- `browser-artifacts/` 下实际普通非 symlink 产物（合成 DB、真实 HTTP DTO、hash/PID/截图等）；不导出 trace/storageState。任意层级文件 basename 按大小写归一化后精确排除 `identity`、`identity.txt`、`private-fixture.json`，不按泛化的 `key` 字符串排除公共 hash 或测试 ID。
+
+`pytest/` 的整个临时夹具子树仅供 debug，保留原字节、原权限、超大/不可读/symlink/测试工具等原始负例；索引器不进入、不遍历、不读取它，也不将它作为 native proof 或交给 qualification 准入。根目录 `default.scratch.sqlite3` 及其他未声明文件同样不进入正式索引。只有 browser-artifacts 目录需要递归枚举，不先扫描整个 scratch 再过滤；不通过删除夹具、修改权限或放宽消费者大小/0600限制使证据通过。正式日志、JUnit、inventory 及其完整性绑定仍必须存在并通过校验，缺失、变造、重复或 unsafe 文件仍拒绝。未通过时保留失败证据；debug 目录可用性不构成正式证据可用性。WU042 必须消费最终 fresh report 的 status/execution/bindings/artifact-index，而非本说明中的文字或开发 targeted 回执。
 
 ## 本轮开发验证边界
 

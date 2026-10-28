@@ -346,3 +346,87 @@ def test_native_root_failure_counter_cannot_contradict_passed_testcases(tmp_path
         path.write_text(f'<testsuites{flag}><testsuite><testcase classname="{classname}" name="{name}" /></testsuite></testsuites>',encoding='utf-8')
         reports[suite]=path
     assert release_module().read_native_results(inventory(),reports)['status']=='FAIL'
+
+
+def test_qualification_index_never_visits_pytest_debug_subtree(tmp_path, monkeypatch):
+    module = release_module()
+    native = tmp_path / 'logs/backend.stdout.log'
+    native.parent.mkdir(); native.write_bytes(b'real native stdout')
+    native.chmod(0o600)
+    debug = tmp_path / 'pytest/test_oversize_raw'
+    debug.mkdir(parents=True)
+    oversize = debug / 'stdout.log'
+    with oversize.open('wb') as stream: stream.truncate(64 * 1024 * 1024 + 1)
+    executable = debug / 'synthetic-tool'
+    executable.write_bytes(b'synthetic executable fixture'); executable.chmod(0o755)
+    private_tool = debug / 'private-tool'
+    private_tool.write_bytes(b'synthetic private executable fixture'); private_tool.chmod(0o700)
+    original_rglob, original_iterdir = Path.rglob, Path.iterdir
+    def guarded_rglob(path, *args, **kwargs):
+        assert path != tmp_path and not path.is_relative_to(tmp_path / 'pytest'), 'debug subtree/root recursively visited'
+        return original_rglob(path, *args, **kwargs)
+    def guarded_iterdir(path):
+        assert path != tmp_path and not path.is_relative_to(tmp_path / 'pytest'), 'debug subtree/root enumerated'
+        return original_iterdir(path)
+    monkeypatch.setattr(Path, 'rglob', guarded_rglob)
+    monkeypatch.setattr(Path, 'iterdir', guarded_iterdir)
+    assert module._artifact_entries(tmp_path) == [dict(path='logs/backend.stdout.log',
+        sha256=module.digest(native), size=len(b'real native stdout'), type='evidence')]
+    assert oversize.stat().st_size == 64 * 1024 * 1024 + 1
+    if __import__('os').name == 'posix':
+        assert executable.stat().st_mode & 0o777 == 0o755
+        assert private_tool.stat().st_mode & 0o777 == 0o700
+
+
+def test_qualification_index_is_closed_to_declared_outputs_and_excludes_private_material(tmp_path):
+    module = release_module()
+    included = {'bindings.json', 'supplied-release-candidate.json',
+        'inventory/normalized.json', 'inventory/vitest.native.json',
+        'junit/backend.xml', 'junit/vitest.xml', 'junit/playwright.xml',
+        *(f'fixtures/{letter}/rc02.scratch.sqlite3' for letter in 'ABCDEFG'),
+        *(f'logs/{name}.{stream}.log' for name in ('collect-backend','collect-vitest','collect-playwright',
+            'backend','typecheck','lint','build','vitest','playwright') for stream in ('stdout','stderr')),
+        'browser-artifacts/RC02-A/actual-http.json', 'browser-artifacts/RC02-A/http.scratch.sqlite3',
+        'browser-artifacts/RC02-A/public-key-sha256.json'}
+    excluded = {'report.json', 'artifact-index.json', 'default.scratch.sqlite3',
+        'inventory/undeclared.json', 'logs/undeclared.log', 'junit/undeclared.xml',
+        'fixtures/H/rc02.scratch.sqlite3', 'fixtures/A/private-fixture.json', 'fixtures/A/unrelated.bin',
+        'browser-artifacts/RC02-A/private-fixture.json', 'browser-artifacts/RC02-A/identity',
+        'browser-artifacts/RC02-A/identity.txt', 'pytest/nested/stdout.log', 'unrelated/secret.txt'}
+    excluded |= {'browser-artifacts/RC02-A/IDENTITY', 'browser-artifacts/RC02-A/Identity.Txt',
+        'browser-artifacts/RC02-A/Private-Fixture.Json'}
+    for name in included | excluded:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(b'actual retained bytes')
+    entries = module._artifact_entries(tmp_path)
+    assert {entry['path'] for entry in entries} == included
+    assert len(entries) == len(included)
+    assert [entry['path'] for entry in entries] == sorted(included)
+    assert all(entry['sha256'] == module.digest(tmp_path / entry['path']) and
+        entry['size'] == len(b'actual retained bytes') for entry in entries)
+
+
+@pytest.mark.skipif(__import__('os').name != 'posix', reason='Native Linux symlink and unreadable directory metadata')
+def test_qualification_index_ignores_real_unreadable_and_symlink_debug(tmp_path, monkeypatch):
+    module = release_module()
+    log = tmp_path / 'logs/backend.stdout.log'; log.parent.mkdir(); log.write_bytes(b'native evidence')
+    debug = tmp_path / 'pytest'; debug.mkdir()
+    outside = tmp_path / 'outside-debug'; outside.mkdir()
+    (outside / 'unrelated').write_bytes(b'not qualification proof')
+    (debug / 'symlink').symlink_to(outside, target_is_directory=True)
+    unreadable = debug / 'unreadable'; unreadable.mkdir()
+    (unreadable / 'secret').write_bytes(b'not qualification proof'); unreadable.chmod(0o000)
+    assert (debug / 'symlink').is_symlink() and unreadable.stat().st_mode & 0o777 == 0
+    with pytest.raises(PermissionError):
+        list(unreadable.iterdir())  # Actual OS refusal, before traversal guards.
+    original_iterdir, original_rglob = Path.iterdir, Path.rglob
+    def guarded_iterdir(path):
+        assert not path.is_relative_to(debug), 'pytest directory must not be enumerated'
+        return original_iterdir(path)
+    def guarded_rglob(path, *args, **kwargs):
+        assert path != tmp_path and not path.is_relative_to(debug), 'pytest must not be recursively scanned'
+        return original_rglob(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'iterdir', guarded_iterdir)
+    monkeypatch.setattr(Path, 'rglob', guarded_rglob)
+    assert [row['path'] for row in module._artifact_entries(tmp_path)] == ['logs/backend.stdout.log']
+    assert (debug / 'symlink').is_symlink() and unreadable.stat().st_mode & 0o777 == 0

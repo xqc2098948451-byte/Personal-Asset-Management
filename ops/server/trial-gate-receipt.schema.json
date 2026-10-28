@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "PAMTrialGateReceipt",
-  "description": "Fixed Gate JSON in config/trial-evidence. Artifact paths resolve ONLY under data_root/trial-qualification. Runtime additionally enforces ordered clocks, profile-required capabilities, private file metadata, raw SHA/size, native policy and total 1GiB.",
+  "description": "Fixed Gate JSON in config/trial-evidence. Artifact paths resolve ONLY under data_root/trial-qualification. G1 admits fixed report/bindings/supplied RC/native logs/JUnit/inventories, fixtures/A-G/rc02.scratch.sqlite3 and browser-artifacts; pytest and default scratch databases are diagnostic only. Browser private-fixture.json, identity and identity.txt are excluded case-insensitively. Runtime additionally enforces ordered clocks, profile-required capabilities, private file metadata, raw SHA/size, native policy and total 1GiB.",
   "oneOf": [
     {
       "type": "object",
