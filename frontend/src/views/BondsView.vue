@@ -43,7 +43,7 @@ const parameters = [
 ] as const
 </script>
 <template><div class="read-page">
-  <header class="read-page-header"><div><p class="eyebrow">投资资产</p><h1>债券</h1><p>账户事实、公开双边报价与组合风险分别核对。</p></div><button type="button" :disabled="page.busy.value || quotes.busy.value" @click="refresh">重新读取</button></header>
+  <header class="page-actions"><button type="button" :disabled="page.busy.value || quotes.busy.value" @click="refresh">重新读取</button></header>
   <ManualControls ref="manual" module="bond" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data"><RunContext :context="value" />

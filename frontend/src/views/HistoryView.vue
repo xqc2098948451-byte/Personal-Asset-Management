@@ -142,7 +142,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
 </script>
 <template>
   <div class="read-page history-page">
-    <header class="read-page-header"><div><p class="eyebrow">历史与报告</p><h1>历史报告</h1><p>查看冻结的月度事实、半年再平衡与年度报告，追溯原件和更正来源。</p></div><button type="button" :disabled="locked || catalog.busy.value || detail.busy.value" @click="refresh">重新读取</button></header>
+    <header class="page-actions"><button type="button" :disabled="locked || catalog.busy.value || detail.busy.value" @click="refresh">重新读取</button></header>
     <p class="read-note">各月始终保留当时策略、数据日期和风险判断。总资产变化不作为精确投资收益。</p>
     <div v-if="hasEditDraft && !pending" class="read-notice" role="status"><p v-if="restoredTarget">已恢复未提交更正草稿：{{ itemTitle(restoredTarget) }}。{{ data ? '已重新核对相同原件、类型及历史策略；请重新预览后确认。' : '正在重新核对原件、类型及历史策略；核对成功前不能预览或提交。' }}</p><p v-else>未提交更正草稿仅保存在当前标签页内存，离开页面或会话失效后可恢复。预览与确认信息不会随草稿保存。</p><button type="button" data-discard-draft :disabled="locked" @click="discardEditDraft">放弃更正草稿</button></div>
     <div v-if="pending" class="read-notice" role="status"><strong>提交结果尚未确认</strong><p>目标：{{ itemTitle(pending.selected) }}。原请求与幂等标识仅保留在当前标签页内存；在结果明确前暂停编辑、切换与刷新。请保持当前标签页。</p><button type="button" data-exact-retry :disabled="mutationBusy || api.state.authenticated === false" @click="submit(true)">使用原请求重试</button></div>

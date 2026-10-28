@@ -28,7 +28,7 @@ const trend = computed(() => monthlyChart(value.value?.monthly.points ?? [], ser
 </script>
 
 <template><div class="read-page">
-  <header class="read-page-header"><div><p class="eyebrow">月度账户事实</p><h1>现金</h1><p>月度人工确认的现金分类、计划用途与历史。</p></div><button type="button" :disabled="page.busy.value" @click="page.refresh">重新读取</button></header>
+  <header class="page-actions"><button type="button" :disabled="page.busy.value" @click="page.refresh">重新读取</button></header>
   <ManualControls module="cash" :transport="client" @saved="page.refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data"><RunContext :context="value.cash" />

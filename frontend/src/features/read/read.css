@@ -3,6 +3,14 @@
 .read-page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .read-page-header p { margin: 0; color: var(--pam-muted); font-size: 13px; }
 .read-page-header h1 { margin-bottom: 9px; }
+.page-actions { display: flex; justify-content: flex-end; }
+.collapsible-section { margin: 0; font-size: inherit; }
+.collapsible-section > summary { color: var(--pam-ink); font-weight: 650; list-style-position: inside; }
+.collapsible-section > summary h2 { display: inline; margin: 0; font-size: 16px; }
+.collapsible-section > summary::marker { color: var(--pam-muted); }
+.collapsible-section[open] > summary { margin-bottom: 16px; }
+.section-error { margin-left: 12px; color: var(--pam-danger); font-size: 12px; font-weight: 500; }
+.visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 .read-page h2 { margin: 0 0 16px; font-size: 16px; letter-spacing: -.01em; }
 .read-page h3 { font-size: 14px; margin: 20px 0 10px; }
 .read-page .common-card .common-card { border: 0; box-shadow: none; padding: 20px 0 0; }

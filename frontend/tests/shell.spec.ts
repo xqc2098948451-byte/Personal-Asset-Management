@@ -41,7 +41,7 @@ test('login, fixed nine business routes, keyboard navigation and explicit logout
   await expect(nav.getByRole('link')).toHaveCount(9)
   for (const label of labels) {
     await nav.getByRole('link', { name: label }).click()
-    await expect(page.getByRole('heading', { name: label, exact: true })).toBeVisible()
+    await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page')
     if (label === '策略设置') {
       await expect(page.locator('[data-strategy-field]')).toHaveCount(75)
       await expect(page.getByRole('button', { name: '预览变更', exact: true })).toBeVisible()

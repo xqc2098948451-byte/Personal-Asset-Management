@@ -31,7 +31,7 @@ function refresh() { void page.refresh(); void risks.refresh() }
 </script>
 
 <template><div class="read-page">
-  <header class="read-page-header"><div><p class="eyebrow">投资资产</p><h1>黄金</h1><p>当前黄金基金的持仓、估值与定投计划。</p></div><button type="button" :disabled="page.busy.value || risks.busy.value" @click="refresh">重新读取</button></header>
+  <header class="page-actions"><button type="button" :disabled="page.busy.value || risks.busy.value" @click="refresh">重新读取</button></header>
   <ManualControls ref="manual" module="gold" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data"><RunContext :context="value" />

@@ -32,7 +32,7 @@ function move(direction: number) { offset.value += direction * 50; void pool.ref
 function refresh() { void page.refresh(); void pool.refresh() }
 </script>
 <template><div class="read-page">
-  <header class="read-page-header"><div><p class="eyebrow">投资资产</p><h1>股票</h1><p>当前持仓、定投计划与申购约束分别展示。</p></div><button type="button" :disabled="page.busy.value || pool.busy.value" @click="refresh">重新读取</button></header>
+  <header class="page-actions"><button type="button" :disabled="page.busy.value || pool.busy.value" @click="refresh">重新读取</button></header>
   <ManualControls ref="manual" module="equity" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data"><RunContext :context="value" />

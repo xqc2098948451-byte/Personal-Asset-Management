@@ -30,6 +30,14 @@ export async function installReads(page: Page, overrides: Record<string, unknown
     await route.fulfill({ json: value })
   })
 }
+export async function expandSections(page: Page, titles: readonly string[]) {
+  for (const title of titles) {
+    const section = page.locator('details.collapsible-section').filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+    const summary = section.locator(':scope > summary')
+    await expect(summary).toBeVisible()
+    if (!(await section.evaluate(element => element.hasAttribute('open')))) await summary.click()
+  }
+}
 export async function assertViewport(page: Page, width: number, height = 950) {
   await page.setViewportSize({ width, height })
   try {
