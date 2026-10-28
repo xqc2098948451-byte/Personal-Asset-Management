@@ -1,0 +1,1432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PAMTrialGateReceipt",
+  "description": "Fixed Gate JSON in config/trial-evidence. Artifact paths resolve ONLY under data_root/trial-qualification. G1 admits fixed report/bindings/supplied RC/native logs/JUnit/inventories, fixtures/A-G/rc02.scratch.sqlite3 and browser-artifacts; pytest and default scratch databases are diagnostic only. Browser private-fixture.json, identity and identity.txt are excluded case-insensitively. Runtime additionally enforces ordered clocks, profile-required capabilities, private file metadata, raw SHA/size, native policy and total 1GiB.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "gate",
+        "operation_kind",
+        "operation_id",
+        "scope_sha256",
+        "rc_manifest_sha256",
+        "result",
+        "started_at",
+        "finished_at",
+        "capabilities",
+        "artifacts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "PAMTrialGateReceipt"
+        },
+        "gate": {
+          "const": "TRIAL_G1_RELEASE"
+        },
+        "operation_kind": {
+          "const": "RELEASE_QUALIFICATION"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "scope_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rc_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result": {
+          "const": "PASS"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "FULL_NATIVE_QUALIFICATION"
+          ],
+          "properties": {
+            "FULL_NATIVE_QUALIFICATION": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "release/report.json"
+                }
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "release/report.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "release/bindings.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "release/artifact-index.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "release/supplied-release-candidate.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "gate",
+        "operation_kind",
+        "operation_id",
+        "scope_sha256",
+        "rc_manifest_sha256",
+        "result",
+        "started_at",
+        "finished_at",
+        "capabilities",
+        "artifacts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "PAMTrialGateReceipt"
+        },
+        "gate": {
+          "const": "TRIAL_G2_RUNTIME"
+        },
+        "operation_kind": {
+          "const": "RUNTIME_ACCEPTANCE"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "scope_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rc_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result": {
+          "const": "PASS"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "RESOURCE_BUDGET",
+            "SINGLE_SCHEDULER",
+            "EXPIRY_STOP"
+          ],
+          "properties": {
+            "RESOURCE_BUDGET": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G2_RUNTIME/stdout.log"
+                }
+              }
+            },
+            "SINGLE_SCHEDULER": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G2_RUNTIME/stdout.log"
+                }
+              }
+            },
+            "EXPIRY_STOP": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G2_RUNTIME/stdout.log"
+                }
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G2_RUNTIME/operation.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G2_RUNTIME/stdout.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G2_RUNTIME/stderr.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "gate",
+        "operation_kind",
+        "operation_id",
+        "scope_sha256",
+        "rc_manifest_sha256",
+        "result",
+        "started_at",
+        "finished_at",
+        "capabilities",
+        "artifacts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "PAMTrialGateReceipt"
+        },
+        "gate": {
+          "const": "TRIAL_G3_SOURCES"
+        },
+        "operation_kind": {
+          "const": "SOURCE_CYCLE"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "scope_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rc_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result": {
+          "const": "PASS"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fund-nav-refresh",
+            "valuation-risk-refresh"
+          ],
+          "properties": {
+            "fund-nav-refresh": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G3_SOURCES/stdout.log"
+                }
+              }
+            },
+            "valuation-risk-refresh": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G3_SOURCES/stdout.log"
+                }
+              }
+            },
+            "bond-contract-refresh": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G3_SOURCES/stdout.log"
+                }
+              }
+            },
+            "bond-quote-refresh": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G3_SOURCES/stdout.log"
+                }
+              }
+            },
+            "monthly-snapshot": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G3_SOURCES/stdout.log"
+                }
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G3_SOURCES/operation.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G3_SOURCES/stdout.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G3_SOURCES/stderr.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "gate",
+        "operation_kind",
+        "operation_id",
+        "scope_sha256",
+        "rc_manifest_sha256",
+        "result",
+        "started_at",
+        "finished_at",
+        "capabilities",
+        "artifacts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "PAMTrialGateReceipt"
+        },
+        "gate": {
+          "const": "TRIAL_G4_PERSISTENCE"
+        },
+        "operation_kind": {
+          "const": "PERSISTENCE_REHEARSAL"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "scope_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rc_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result": {
+          "const": "PASS"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "PERSISTENCE_RESTART",
+            "FOREIGN_KEYS",
+            "BOUNDED_GC"
+          ],
+          "properties": {
+            "PERSISTENCE_RESTART": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G4_PERSISTENCE/stdout.log"
+                }
+              }
+            },
+            "FOREIGN_KEYS": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G4_PERSISTENCE/stdout.log"
+                }
+              }
+            },
+            "BOUNDED_GC": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G4_PERSISTENCE/stdout.log"
+                }
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G4_PERSISTENCE/operation.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G4_PERSISTENCE/stdout.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G4_PERSISTENCE/stderr.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "gate",
+        "operation_kind",
+        "operation_id",
+        "scope_sha256",
+        "rc_manifest_sha256",
+        "result",
+        "started_at",
+        "finished_at",
+        "capabilities",
+        "artifacts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "PAMTrialGateReceipt"
+        },
+        "gate": {
+          "const": "TRIAL_G5_LOCAL_RESTORE"
+        },
+        "operation_kind": {
+          "const": "LOCAL_ENCRYPTED_RESTORE"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "scope_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rc_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result": {
+          "const": "PASS"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ENCRYPTED_LOCAL_BACKUP",
+            "NEW_DIRECTORY_RESTORE",
+            "BUSINESS_HASH_MATCH"
+          ],
+          "properties": {
+            "ENCRYPTED_LOCAL_BACKUP": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G5_LOCAL_RESTORE/stdout.log"
+                }
+              }
+            },
+            "NEW_DIRECTORY_RESTORE": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G5_LOCAL_RESTORE/stdout.log"
+                }
+              }
+            },
+            "BUSINESS_HASH_MATCH": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G5_LOCAL_RESTORE/stdout.log"
+                }
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G5_LOCAL_RESTORE/operation.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G5_LOCAL_RESTORE/stdout.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G5_LOCAL_RESTORE/stderr.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "gate",
+        "operation_kind",
+        "operation_id",
+        "scope_sha256",
+        "rc_manifest_sha256",
+        "result",
+        "started_at",
+        "finished_at",
+        "capabilities",
+        "artifacts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "PAMTrialGateReceipt"
+        },
+        "gate": {
+          "const": "TRIAL_G6_UI"
+        },
+        "operation_kind": {
+          "const": "UI_WORKFLOWS"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "scope_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rc_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result": {
+          "const": "PASS"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "NINE_PAGES",
+            "AUTHENTICATION",
+            "CONFIRMATION",
+            "STRATEGY",
+            "HISTORY"
+          ],
+          "properties": {
+            "NINE_PAGES": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G6_UI/stdout.log"
+                }
+              }
+            },
+            "AUTHENTICATION": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G6_UI/stdout.log"
+                }
+              }
+            },
+            "CONFIRMATION": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G6_UI/stdout.log"
+                }
+              }
+            },
+            "STRATEGY": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G6_UI/stdout.log"
+                }
+              }
+            },
+            "HISTORY": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G6_UI/stdout.log"
+                }
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G6_UI/operation.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G6_UI/stdout.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G6_UI/stderr.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            }
+          ],
+          "items": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "kind",
+        "gate",
+        "operation_kind",
+        "operation_id",
+        "scope_sha256",
+        "rc_manifest_sha256",
+        "result",
+        "started_at",
+        "finished_at",
+        "capabilities",
+        "artifacts"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "kind": {
+          "const": "PAMTrialGateReceipt"
+        },
+        "gate": {
+          "const": "TRIAL_G7_FAULTS"
+        },
+        "operation_kind": {
+          "const": "FAULT_RECOVERY"
+        },
+        "operation_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "scope_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rc_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "result": {
+          "const": "PASS"
+        },
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finished_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "DB_LOCK",
+            "STORAGE_FULL",
+            "WORKER_FAILURE",
+            "DEGRADED_DISCLOSURE",
+            "SAFE_RECOVERY"
+          ],
+          "properties": {
+            "DB_LOCK": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G7_FAULTS/stdout.log"
+                }
+              }
+            },
+            "STORAGE_FULL": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G7_FAULTS/stdout.log"
+                }
+              }
+            },
+            "WORKER_FAILURE": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G7_FAULTS/stdout.log"
+                }
+              }
+            },
+            "DEGRADED_DISCLOSURE": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G7_FAULTS/stdout.log"
+                }
+              }
+            },
+            "SAFE_RECOVERY": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "properties": {
+                "result": {
+                  "const": "PASS"
+                },
+                "artifact": {
+                  "const": "operations/TRIAL_G7_FAULTS/stdout.log"
+                }
+              }
+            }
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G7_FAULTS/operation.json"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 16777216
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G7_FAULTS/stdout.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "size"
+              ],
+              "properties": {
+                "path": {
+                  "const": "operations/TRIAL_G7_FAULTS/stderr.log"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "size": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                }
+              }
+            }
+          ],
+          "items": false
+        }
+      }
+    }
+  ]
+}

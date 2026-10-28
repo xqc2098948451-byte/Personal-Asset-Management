@@ -33,6 +33,10 @@
 
 Detailed accepted task drafts are `2026-10-28-wu041-trial-coverage.md` and `2026-10-28-wu042-trial-runtime.md`. Their root execution rulings and this spec override contradictory draft signatures or old pending-decision language. Tasks sharing config use the central contract rather than duplicate loaders.
 
+## Explicit Trial Gate Signing Order
+
+TRIAL_G1=final RC automated coverage (WU041);G2=independent runtime/single allowlisted scheduler;G3=actual admitted public-source disclosure cycles;G4=synthetic persistence/restart/FK and bounded rehearsal GC;G5_LOCAL=actual same-host encrypted/new-directory restore;G6=nine-page/auth/confirmation/strategy/history technical UI workflows;G7=failure/degraded tests and restored safe operation. These are signed in this order. Earlier preparation fault probes are diagnostic only and cannot become a later-gate PASS before its predecessors. Whole-trial accept occurs only afterG7 and all required evidence, then reviewed integration precedes actual month start.
+
 ## Task 1: Publish the exact new governance
 
 - [ ] Draft prospective UDR011/BCR011/ACR024/IPCR021 and additive normative overlays, preserving all historical suffixes/objects.

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "memory_total_mib": 1008,
+  "cpu_total_percent": 100,
+  "business_slice": {"unit": "pam-trial.slice", "memory_mib": 992, "cpu_percent": 99},
+  "services": {
+    "pam-web.service": {"memory_mib": 512, "cpu_percent": 45},
+    "pam-caddy.service": {"memory_mib": 160, "cpu_percent": 15},
+    "pam-scheduler.service": {"memory_mib": 256, "cpu_percent": 32},
+    "pam-storage-guard.service": {"memory_mib": 32, "cpu_percent": 5},
+    "pam-trial-monitor.service": {"memory_mib": 32, "cpu_percent": 2},
+    "pam-test-expiry.service": {"memory_mib": 16, "cpu_percent": 1}
+  },
+  "backup_restore": "MUTUALLY_EXCLUSIVE_WITH_SCHEDULER_WITHIN_256_MIB_32_PERCENT",
+  "emergency_actor": "pam-test-expiry.service",
+  "emergency_outside_business_slice": true
+}

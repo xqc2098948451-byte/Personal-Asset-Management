@@ -6,7 +6,8 @@ from uuid import UUID
 from django.db.models import Count, Min, Sum
 
 from pam.jobs.models import JobDefinition, JobRun, JobBatch
-from pam.market.models import MarketState, Observation, RawBody, BondQuoteSnapshot
+from pam.market.models import (MarketState, Observation, RawBody, BondQuoteSnapshot, RetentionPin, PinRelease)
+from pam.market.contracts import SemanticKey
 from pam.market.retention import Policy
 
 COUNTS = ('candidates', 'deleted_observations', 'pruned_bodies', 'pruned_bytes', 'protected', 'skipped')
@@ -27,8 +28,24 @@ def retention_policy():
     row.policy.clean()
     if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}', policy.version) is None:
         raise ValueError('Invalid public retention version.')
+    # A protected calculator window overrides TTL deletion. Surface a shorter
+    # configured horizon as maintenance degradation; never change the pins,
+    # calculator window, strategy, valuation or investment/data status here.
+    windows = RetentionPin.objects.filter(pin_class='REQUIRED_HISTORY_WINDOW', target_kind='window').exclude(
+        group__in=PinRelease.objects.values('group'))
+    conflict = False
+    for pin in windows:
+        scope = pin.scope
+        start, end = date.fromisoformat(scope['start']), date.fromisoformat(scope['end'])
+        kind = SemanticKey.deserialize(scope['semantic_key']).kind
+        if start > end or type(scope['required_complete']) is not bool:
+            raise ValueError('Invalid protected history window.')
+        days = (policy.observation_overrides or {}).get(kind, policy.observation_days)
+        # Retention uses a strict-before cutoff: exactly end - days survives.
+        conflict |= (end - start).days > days
     from dataclasses import asdict
-    return dict(status='HEALTHY', reason=None, policy_id=str(row.policy_id), config=asdict(policy))
+    return dict(status='DEGRADED' if conflict else 'HEALTHY',
+        reason='RETENTION_WINDOW_CONFLICT' if conflict else None, policy_id=str(row.policy_id), config=asdict(policy))
 
 
 def _category(value):

@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "TrialAcceptanceEvidenceV1"
+    },
+    "scope_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rc_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "owner_decision_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "gates": {
+      "type": "object",
+      "properties": {
+        "TRIAL_G1_RELEASE": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "const": "PASS"
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "result",
+            "evidence_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "TRIAL_G2_RUNTIME": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "const": "PASS"
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "result",
+            "evidence_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "TRIAL_G3_SOURCES": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "const": "PASS"
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "result",
+            "evidence_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "TRIAL_G4_PERSISTENCE": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "const": "PASS"
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "result",
+            "evidence_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "TRIAL_G5_LOCAL_RESTORE": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "const": "PASS"
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "result",
+            "evidence_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "TRIAL_G6_UI": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "const": "PASS"
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "result",
+            "evidence_sha256"
+          ],
+          "additionalProperties": false
+        },
+        "TRIAL_G7_FAULTS": {
+          "type": "object",
+          "properties": {
+            "result": {
+              "const": "PASS"
+            },
+            "evidence_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "result",
+            "evidence_sha256"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "TRIAL_G1_RELEASE",
+        "TRIAL_G2_RUNTIME",
+        "TRIAL_G3_SOURCES",
+        "TRIAL_G4_PERSISTENCE",
+        "TRIAL_G5_LOCAL_RESTORE",
+        "TRIAL_G6_UI",
+        "TRIAL_G7_FAULTS"
+      ],
+      "additionalProperties": false
+    },
+    "formal_gate5": {
+      "const": "BLOCKED_INDEPENDENT_COPY"
+    },
+    "formal_gate6": {
+      "const": "NOT_FORMALLY_PASSED"
+    },
+    "formal_gate7": {
+      "const": "NOT_FORMALLY_PASSED"
+    },
+    "production_authorized": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "scope_sha256",
+    "rc_manifest_sha256",
+    "owner_decision_sha256",
+    "gates",
+    "formal_gate5",
+    "formal_gate6",
+    "formal_gate7",
+    "production_authorized"
+  ],
+  "additionalProperties": false
+}

@@ -55,7 +55,9 @@ def main():
     print(json.dumps(report, separators=(",", ":")))
     if not allowed:
         if not args.check_only:
-            subprocess.run(["systemctl", "--user", "stop", "pam-caddy.service", "pam-web.service"], check=True)
+            # Nonblocking: the emergency actor stops this guard as part of the
+            # complete closure; waiting on ourselves would deadlock systemd.
+            subprocess.run(["systemctl", "--user", "--no-block", "start", "pam-test-expiry.service"], check=True, timeout=10)
         return 1
     return 0
 

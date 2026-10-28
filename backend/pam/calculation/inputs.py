@@ -146,7 +146,8 @@ def context_from(capture):
 
 def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_at, owners,
                    observation_ids=(), bond_quote_ids=(), bond_revision_ids=(), constraint_ids=(),
-                   windows=(), data_status=None, execution_policy=()):
+                   windows=(), data_status=None, execution_policy=(),
+                   expected_generation=None, expected_market_generation=None):
     """Return an immutable persisted capture only after exact inputs are protected.
 
     Callers choose explicit market IDs. History queries and their boundary pins
@@ -165,6 +166,10 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         register_owners(owners)
         generation = read_generation()
         market_generation = MarketState.objects.values_list('data_generation', flat=True).get(pk=1)
+        if ((expected_generation is not None and (type(expected_generation) is not int or generation != expected_generation))
+                or (expected_market_generation is not None and (type(expected_market_generation) is not int
+                    or market_generation != expected_market_generation))):
+            raise ValueError('TRIAL_INPUT_GENERATION_CHANGED')
         strategy = StrategyVersion.objects.get(pk=strategy_version_id)
         config = configuration(strategy)
         accounts = account_inputs(owner_id)

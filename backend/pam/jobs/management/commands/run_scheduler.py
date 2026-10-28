@@ -12,9 +12,22 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--log-path", help="Private operational log path, outside the web root.")
+        parser.add_argument('--trial-profile', help='Exact private config/trial-profile.json; no implicit activation.')
 
     def handle(self, *args, **options):
-        runtime = SchedulerRuntime(log_path=options["log_path"])
+        if options.get('trial_profile'):
+            import os
+            from pathlib import Path
+            from pam.config.trial_profile import load_trial_profile
+            from pam.jobs.trial_runtime import TrialSchedulerRuntime, build_trial_handlers
+            path = Path(options['trial_profile'])
+            config_root = Path(os.environ.get('PAM_CONFIG_ROOT', ''))
+            if not path.is_absolute() or path != config_root / 'trial-profile.json':
+                raise CommandError('Exact configured private trial profile path required.')
+            profile = load_trial_profile(config_root, config_root.parent)
+            runtime = TrialSchedulerRuntime(profile, handlers=build_trial_handlers(profile), log_path=options['log_path'])
+        else:
+            runtime = SchedulerRuntime(log_path=options["log_path"])
         try:
             runtime.run()
         except LeaseUnavailable:

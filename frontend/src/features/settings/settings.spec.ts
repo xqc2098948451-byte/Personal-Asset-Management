@@ -7,6 +7,20 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 afterEach(() => { api.state.authenticated = null })
 describe('WU038 typed system health/settings', () => {
+  it('shows retention configuration conflict without changing the retained window or investment state', async () => {
+    const health = clone(wire.assets.health), settings = clone(wire.assets.settings)
+    for (const policy of [health.data.retention_maintenance.current_policy, settings.data.retention_policy]) {
+      Object.assign(policy, { status: 'DEGRADED', reason: 'RETENTION_WINDOW_CONFLICT' })
+      policy.config.observation_days = 1
+    }
+    const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health, '/api/v1/system/settings/': settings }) } }); await flushPromises()
+    expect(w.text()).toContain('留存配置不足以覆盖受保护历史窗口')
+    expect(w.text()).toContain('继续保留窗口与边界数据')
+    expect(w.text()).toContain('1 天')
+    expect(w.text()).not.toContain('投资风险 ·')
+    expect(w.find('input').exists()).toBe(false)
+    w.unmount()
+  })
   it('renders four frozen sections and independently dated evidence with no backup provider', async () => {
     const transport = fixtureTransport()
     const w = mount(SettingsView, { props: { transport } }); await flushPromises()

@@ -11,4 +11,3 @@ WU042需要明确handler/activation装配、逐slot真实日期和幂等重算�
 真实操作绑定exactRC/root/job/source及限次时限，破坏/GC/损坏用专用合成演练根，好包保留，不覆盖live库。测试age私钥与formal私钥区分，私钥不常驻host，仅测试恢复期使用后移除精确临时文件。CURRENT backup包与新目录恢复执行真实age，按业务immutable哈希及明确sanitize差异比对，不要求清session/禁jobs后的DB字节相同。
 
 一个日历月从两WU trial验收完成、受审部署及真实start event开始；Owner本次已预授权该事件起算。到期停业务保留数据日志。主机monitor独立于Codex，现对话hourly heartbeat读摘要并只通知有意义变化，当前创建不算试运行起点。月末报告不代替039/043/044。
-

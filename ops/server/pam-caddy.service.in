@@ -3,6 +3,7 @@ Description=PAM isolated non-production test HTTPS entry
 After=pam-web.service
 Requires=pam-web.service
 AssertPathExists=@CONFIG_ROOT@/Caddyfile
+OnFailure=pam-test-expiry.service
 
 [Service]
 Type=exec
@@ -13,8 +14,10 @@ NoNewPrivileges=no
 # Do not add seccomp/namespace directives that imply NoNewPrivileges here:
 # this user service must acquire the binary's sole file capability at exec.
 Environment=TMPDIR=@DATA_ROOT@/tmp
-MemoryMax=192M
-CPUQuota=25%
+Slice=pam-trial.slice
+MemoryMax=160M
+CPUQuota=15%
+KillMode=control-group
 StandardOutput=append:@DATA_ROOT@/logs/caddy.log
 StandardError=inherit
 TasksMax=32

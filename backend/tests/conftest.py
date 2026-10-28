@@ -1,8 +1,100 @@
 """All authentication integration tests run migrations against a file database."""
 
+import os
+from pathlib import Path
+import shutil
+import stat
+
 import pytest
 
 pytest_plugins = ["tests.strategy_conftest"]
+
+
+_scratch_lifecycle = pytest.StashKey[dict]()
+
+
+def _scratch_owner(path):
+    if os.name == "posix":
+        owner = path.lstat().st_uid
+        if owner != os.getuid():
+            raise OSError("temporary directory is not owned by this test user")
+        return owner
+    # Windows st_uid is always zero. Read the real owner SID instead.
+    import ctypes
+    from ctypes import wintypes
+
+    security = ctypes.WinDLL("advapi32", use_last_error=True)
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    security.GetNamedSecurityInfoW.argtypes = [wintypes.LPWSTR, wintypes.DWORD, wintypes.DWORD,
+        ctypes.POINTER(ctypes.c_void_p), ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+        ctypes.POINTER(ctypes.c_void_p)]
+    security.GetNamedSecurityInfoW.restype = wintypes.DWORD
+    security.ConvertSidToStringSidW.argtypes = [ctypes.c_void_p, ctypes.POINTER(wintypes.LPWSTR)]
+    security.ConvertSidToStringSidW.restype = wintypes.BOOL
+    kernel.LocalFree.argtypes = [ctypes.c_void_p]
+    kernel.LocalFree.restype = ctypes.c_void_p
+    owner, descriptor, text = ctypes.c_void_p(), ctypes.c_void_p(), wintypes.LPWSTR()
+    try:
+        error = security.GetNamedSecurityInfoW(str(path), 1, 1, ctypes.byref(owner),
+            None, None, None, ctypes.byref(descriptor))
+        if error:
+            raise OSError(error, "cannot read temporary directory owner")
+        if not security.ConvertSidToStringSidW(owner, ctypes.byref(text)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return text.value
+    finally:
+        if text:
+            kernel.LocalFree(ctypes.cast(text, ctypes.c_void_p))
+        if descriptor:
+            kernel.LocalFree(descriptor)
+
+
+def _scratch_directory_identity(path):
+    metadata = path.lstat()
+    if (path == Path(path.anchor) or path.resolve(strict=True) != path
+            or not stat.S_ISDIR(metadata.st_mode) or not metadata.st_ino):
+        raise OSError("temporary directory is not a canonical ordinary directory")
+    return metadata.st_dev, metadata.st_ino, _scratch_owner(path)
+
+
+@pytest.fixture
+def tmp_path(tmp_path, tmp_path_factory, request):
+    """Delegate creation to pytest; retain diagnostics until the final report."""
+    base = tmp_path_factory.getbasetemp()
+    try:
+        base_identity = _scratch_directory_identity(base)
+        identity = _scratch_directory_identity(tmp_path)
+        if tmp_path.parent != base or identity[2] != base_identity[2]:
+            raise OSError("temporary directory is outside its owned pytest base")
+    except OSError:
+        yield tmp_path
+        return
+    state = dict(path=tmp_path, base=base, identity=identity, base_identity=base_identity,
+                 released=False, reports={})
+    request.node.stash[_scratch_lifecycle] = state
+    try:
+        yield tmp_path
+    finally:
+        state["released"] = True
+
+
+@pytest.hookimpl(wrapper=True, tryfirst=True)
+def pytest_runtest_makereport(item, call):
+    report = yield
+    state = item.stash.get(_scratch_lifecycle, None)
+    if state is not None:
+        state["reports"][report.when] = report.passed and not hasattr(report, "wasxfail")
+        if report.when == "teardown":
+            del item.stash[_scratch_lifecycle]
+            if state["released"] and state["reports"] == dict(setup=True, call=True, teardown=True):
+                try:
+                    if (_scratch_directory_identity(state["base"]) == state["base_identity"]
+                            and state["path"].parent == state["base"]
+                            and _scratch_directory_identity(state["path"]) == state["identity"]):
+                        shutil.rmtree(state["path"])
+                except OSError:
+                    pass  # Uncertain identity or cleanup failure retains the private scratch.
+    return report
 
 
 def pytest_collection_modifyitems(items):

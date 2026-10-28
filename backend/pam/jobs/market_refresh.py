@@ -91,10 +91,13 @@ def register_market_jobs(*, start_at, version_bindings, configs=None, config_ver
 
 class MarketRefreshJobs:
     def __init__(self, store, owners, *, nav_client=None, quote_adapter=None, date_binding_provider=None,
-                 contract_client=None, clock=utc_now, reader=None):
+                 contract_client=None, clock=utc_now, reader=None, scope_checker=None):
         if quote_adapter is not None and type(quote_adapter) is not ChinaBondABCAdapter:
             raise ValueError('Only the admitted ChinaBondABCAdapter may fetch quotes.')
         self.store, self.owners, self.clock = store, owners, clock
+        if scope_checker is not None and not callable(scope_checker):
+            raise ValueError('A callable trial scope checker is required.')
+        self.scope_checker = scope_checker
         root = Path(__file__).resolve().parents[3]
         self.reader = reader or (lambda path: (root / path).read_bytes())
         self.nav = FundNAVAdapter(store, owners, client=nav_client)
@@ -112,8 +115,12 @@ class MarketRefreshJobs:
             self.purchase_constraints, self.bond_quotes, self.bond_contracts,
             self.freshness, self.retention), strict=True))
 
-    @staticmethod
-    def _start(context):
+    def _scope(self, context, operation):
+        if self.scope_checker is not None:
+            self.scope_checker(context, operation)
+
+    def _start(self, context):
+        self._scope(context, 'callback')
         run_short_write(lambda: _checked(context))
 
     @staticmethod
@@ -132,6 +139,8 @@ class MarketRefreshJobs:
 
     def _writer(self, context, key, kind):
         def write(operation, *, data_date=None):
+            # File/scope checks stay outside the short database transaction.
+            self._scope(context, 'publication')
             checkpoint = {'batch': key, 'kind': kind, 'data_date': data_date.isoformat() if data_date else None}
             published = []
             def mutation():
@@ -158,6 +167,7 @@ class MarketRefreshJobs:
 
     def _skip(self, context, reason):
         self._start(context)
+        self._scope(context, 'publication')
         commit_batch(context, 'explicit-skip', {'reason': reason}, lambda: BatchResult(skipped=1))
         return JobOutcome(True)
 
@@ -182,6 +192,7 @@ class MarketRefreshJobs:
                 continue
             self._start(context)
             try:
+                self._scope(context, 'wire')
                 result = self.nav.refresh(code, now=self.clock(), _commit=self._writer(context, key, 'nav'),
                     _on_error=_source_error)
                 if result.reason == 'REFRESH_FAILED':
@@ -235,6 +246,7 @@ class MarketRefreshJobs:
         except (ValueError, TypeError):
             raise MarketJobFailure('QUOTE_CONTEXT_UNAVAILABLE') from None
         try:
+            self._scope(context, 'wire')
             candidate = self.quote_adapter.fetch(quotation_date=requested)
             binding = self.date_binding_provider(candidate)
             self.quotes.publish(candidate, date_binding=binding, created_at=self.clock(),

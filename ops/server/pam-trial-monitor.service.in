@@ -1,0 +1,21 @@
+[Unit]
+Description=PAM bounded read-only trial monitor
+OnFailure=pam-test-expiry.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=@RELEASE_ROOT@/backend
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=yes
+Slice=pam-trial.slice
+MemoryMax=32M
+CPUQuota=2%
+TasksMax=8
+KillMode=control-group
+StandardOutput=append:@DATA_ROOT@/logs/monitor.log
+StandardError=inherit
+LimitFSIZE=1048576
+TimeoutStartSec=45s
+ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.lifetime --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@
+ExecStart=@VENV_ROOT@/bin/python -m pam.config.trial_monitor --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@

@@ -1,0 +1,11 @@
+[Unit]
+Description=Five-minute independent PAM trial observation
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec=300s
+AccuracySec=1s
+Unit=pam-trial-monitor.service
+
+[Install]
+WantedBy=timers.target

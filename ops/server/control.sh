@@ -41,9 +41,7 @@ case "${1:-}" in
     fi
     ;;
   stop)
-    systemctl --user stop pam-caddy.service
-    systemctl --user stop pam-web.service
-    systemctl --user stop pam-scheduler.service 2>/dev/null || true
+    systemctl --user start pam-test-expiry.service
     ;;
   status)
     for unit in pam-web.service pam-caddy.service pam-scheduler.service; do

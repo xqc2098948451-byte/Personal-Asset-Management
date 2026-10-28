@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "profile": {
+      "const": "TRIAL_MONTH_V1"
+    },
+    "test_root": {
+      "const": "/home/pamtest/pam-wu040"
+    },
+    "profile_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "scope_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rc_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "acceptance_evidence_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "owner_decision_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "starts_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "timezone": {
+      "const": "Asia/Shanghai"
+    },
+    "state": {
+      "const": "RUNNING"
+    }
+  },
+  "required": [
+    "schema_version",
+    "profile",
+    "test_root",
+    "profile_sha256",
+    "scope_sha256",
+    "rc_manifest_sha256",
+    "acceptance_evidence_sha256",
+    "owner_decision_sha256",
+    "starts_at",
+    "expires_at",
+    "timezone",
+    "state"
+  ],
+  "additionalProperties": false
+}
