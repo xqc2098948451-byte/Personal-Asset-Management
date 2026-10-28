@@ -54,5 +54,7 @@ printf '{"status":"alive"}'
                              prefix + ' exec /bin/sh "$CONTROL_SCRIPT" start'],
                             env=env, text=True, capture_output=True, timeout=30)
     assert (result.returncode == 0) is success, result.stderr
+    if not success:
+        assert 'readiness' in result.stderr
     assert (state / "pam-web.service").exists() is retained
     assert (state / "pam-caddy.service").exists() is retained

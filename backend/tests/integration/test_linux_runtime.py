@@ -19,6 +19,7 @@ def preflight_layout(tmp_path):
     backend = release / 'backend'
     shutil.copytree(BACKEND / 'pam', backend / 'pam', ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copyfile(BACKEND / 'manage.py', backend / 'manage.py')
+    release.chmod(0o700)
     data, config = tmp_path / 'data', tmp_path / 'config'
     data.mkdir(mode=0o700)
     config.mkdir(mode=0o700)
