@@ -25,13 +25,16 @@ class PublicResponse:
 
 class PublicHTTP:
     def __init__(self, registry, *, transport=None, resolve_host=public_addresses, sleep=time.sleep,
-                 max_attempts=3, max_retry_delay=30, clock=time.monotonic):
+                 max_attempts=3, max_retry_delay=30, clock=time.monotonic, request_guard=None):
         if type(max_attempts) is not int or not 1 <= max_attempts <= 3 or not 0 < max_retry_delay <= 60:
             raise ValueError("Invalid retry budget.")
         self.registry, self.transport, self.resolve_host = registry, transport, resolve_host
         self.sleep, self.max_attempts, self.max_retry_delay, self.clock = sleep, max_attempts, max_retry_delay, clock
         self.next_request = {}
         self.lock = threading.Lock()
+        if request_guard is not None and not callable(request_guard):
+            raise ValueError('A callable request guard is required.')
+        self.request_guard = request_guard
 
     def _budget(self, spec):
         with self.lock:
@@ -52,6 +55,8 @@ class PublicHTTP:
             raise ValueError("Source DNS is not wholly public.")
         for attempt in range(self.max_attempts):
             self._budget(spec)
+            if self.request_guard is not None:
+                self.request_guard()
             try:
                 # Each request has a fresh empty cookie jar; environment proxy/auth is disabled.
                 with httpx.Client(transport=self.transport, auth=None, cookies={}, trust_env=False,
