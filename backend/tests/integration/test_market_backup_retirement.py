@@ -1,0 +1,340 @@
+"""Offline lifecycle qualification; fake age is transport, never cryptography."""
+from datetime import date
+import importlib.util
+import json
+import sqlite3
+
+import pytest
+
+from tests.integration.test_split_market import env, market_template, history_env, nav, roots
+from tests.integration.test_split_encryption import fake_age
+
+
+def api():
+    assert importlib.util.find_spec('pam.backup.retirement'), 'native market lifecycle producer missing'
+    from pam.backup import retirement
+    return retirement
+
+
+def pair(e, packages, age):
+    from pam.backup.split_market import create_split_backup
+    result = create_split_backup(e['store'], packages, owner=e['owner'])
+    recipient = 'age1' + 'q' * 58
+    age.encrypt_split_package(result.personal_record, packages, recipient)
+    age.encrypt_split_package(result.market_record, packages, recipient, personal_record=result.personal_record)
+    return result
+
+
+def setup(e, tmp_path, age):
+    nav(e, '000307', date(2026, 10, 28))
+    packages, restores = roots(tmp_path)
+    return packages, restores, pair(e, packages, age)
+
+
+def publish(m, result, packages, restores, e, name, previous=None, **kwargs):
+    return m.publish_verified_market_current(result, packages, restores, name,
+        owner=e['owner'], expected_previous=previous, **kwargs)
+
+
+def test_plaintext_producer_publish_two_phase_retire_and_personal_audit_restore(history_env, tmp_path, fake_age):
+    m = api()
+    e = history_env
+    p, r, old = setup(e, tmp_path, fake_age)
+    first = publish(m, old, p, r, e, 'first')
+    assert first['verification_kind'] == 'PLAINTEXT_COMBINED'
+    assert first['encrypted_check'] is None
+    assert m.verify_market_current(p, owner=e['owner']) == first
+    assert first['date_vector'] and first['bodies']
+    assert first['selected'][0]['observations'][0]['payload_sha256']
+    assert first['selected'][0]['observations'][0]['body_sha256'] in first['bodies']
+    new = pair(e, p, fake_age)
+    second = publish(m, new, p, r, e, 'second', first['revision_sha256'])
+    done = m.retire_market_package(old.market_record, p, expected_current=second['revision_sha256'], owner=e['owner'])
+    old.market_record.refresh_from_db()
+    assert old.market_record.status == 'RETIRED'
+    assert not (p / old.market_record.package_name).exists()
+    assert (p / old.personal_record.package_name / 'personal.json').is_file()
+    assert m.retire_market_package(old.market_record, p, expected_current=second['revision_sha256'], owner=e['owner']) == done
+    assert m.verify_market_current(p, owner=e['owner']) == second
+    # New PERSONAL includes honest terminal audit rows and restores with trusted
+    # schema, FK and guards, rather than widening a package column allowlist.
+    third = pair(e, p, fake_age)
+    from pam.backup.split_restore import restore_personal
+    receipt = restore_personal(third.personal_record, p, r, 'audit', owner=e['owner'])
+    assert receipt.integrity['immutable_guards'] is True
+    with sqlite3.connect(r / 'audit' / 'database.sqlite3') as db:
+        assert db.execute('SELECT status FROM backup_backuprecord WHERE id=?', (old.market_record.pk.hex,)).fetchone() == ('RETIRED',)
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("UPDATE backup_backuprecord SET status='BOGUS'")
+
+
+def test_encrypted_native_producer_binds_final_target_and_both_decryptions(history_env, tmp_path, fake_age):
+    m = api()
+    e = history_env
+    p, r, result = setup(e, tmp_path, fake_age)
+    identity = tmp_path / 'one-use-identity'
+    identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
+    identity.chmod(0o600)
+    current = publish(m, result, p, r, e, 'encrypted', identity_path=identity)
+    assert identity.exists()  # Caller owns import and withdrawal, never the library.
+    assert current['verification_kind'] == 'ENCRYPTED_COMBINED'
+    assert current['encrypted_check']['market_cipher_sha256'] == result.market_record.encrypted_sha256
+    assert current['encrypted_check']['personal_cipher_sha256'] == result.personal_record.encrypted_sha256
+    assert len(current['restore']['encrypted_restore']['decryption_receipt_ids']) == 2
+    assert m.verify_market_current(p, owner=e['owner']) == current
+
+
+@pytest.mark.parametrize('fault', ['fake', 'decrypt_only', 'wrong_target', 'cipher', 'manifest', 'body', 'extra', 'link', 'unreadable'])
+def test_proof_and_artifact_tampering_fails_closed(history_env, tmp_path, fake_age, monkeypatch, fault):
+    m = api()
+    e = history_env
+    p, r, result = setup(e, tmp_path, fake_age)
+    if fault in ('fake', 'decrypt_only', 'wrong_target'):
+        from pam.backup.split_market import MarketAttachReceipt
+        from pam.backup.models import RestoreTestRecord
+        from django.utils import timezone
+        real = m._restore_split_backup_locked
+        def forged(*args, **kwargs):
+            if fault == 'wrong_target':
+                actual = real(*args, **kwargs)
+                return MarketAttachReceipt(actual.record, r / 'wrong')
+            record = RestoreTestRecord.objects.create(backup=result.market_record, owner=e['owner'], status='PASS',
+                finished_at=timezone.now(),
+                integrity={'component_decryption_verified': True} if fault == 'decrypt_only' else {'market_state': 'ATTACHED'})
+            return MarketAttachReceipt(record, r / 'first')
+        monkeypatch.setattr(m, '_restore_split_backup_locked', forged)
+        with pytest.raises(m.MarketLifecycleError):
+            publish(m, result, p, r, e, 'first')
+        assert not (p / '.market-current' / 'current.json').exists()
+        return
+    current = publish(m, result, p, r, e, 'first')
+    package = p / result.market_record.package_name
+    target = package / 'manifest.json'
+    if fault == 'cipher': target = p / (result.market_record.pk.hex + '.age')
+    if fault == 'body': target = next((package / 'bodies').rglob('*' + next(iter(current['bodies']))))
+    if fault == 'extra': target = package / 'unknown'
+    if fault == 'link':
+        held = tmp_path / 'held-manifest'
+        target.rename(held)
+        try: target.symlink_to(held)
+        except OSError:
+            import os
+            os.link(held, target)
+    elif fault == 'unreadable':
+        real = m._hash
+        def fail(path):
+            if path.name.endswith('.age'): raise PermissionError('offline injected read denial')
+            return real(path)
+        monkeypatch.setattr(m, '_hash', fail)
+    else: target.write_bytes(b'changed')
+    with pytest.raises((m.MarketLifecycleError, OSError)):
+        m.verify_market_current(p, owner=e['owner'])
+
+
+@pytest.mark.parametrize('fault', ['personal', 'v1', 'owner', 'current', 'running', 'lease', 'stale', 'no_current'])
+def test_retirement_refuses_unqualified_or_busy_input(history_env, tmp_path, fake_age, fault):
+    m = api()
+    e = history_env
+    p, r, old = setup(e, tmp_path, fake_age)
+    current = publish(m, old, p, r, e, 'first')
+    new = pair(e, p, fake_age)
+    if fault != 'no_current': current = publish(m, new, p, r, e, 'second', current['revision_sha256'])
+    record, owner, expected = old.market_record, e['owner'], current['revision_sha256']
+    from pam.backup.models import BackupRecord, BackupLease, RestoreTestRecord
+    if fault == 'personal': record = old.personal_record
+    if fault == 'v1': record = BackupRecord.objects.create(owner=owner, status='READY')
+    if fault == 'owner': owner = None
+    if fault == 'current': record = new.market_record
+    if fault == 'running': RestoreTestRecord.objects.create(backup=old.market_record, owner=owner)
+    if fault == 'lease': BackupLease.objects.filter(pk=1).update(active=True)
+    if fault == 'stale': expected = '0' * 64
+    with pytest.raises(m.MarketLifecycleError):
+        m.retire_market_package(record, p, expected_current=expected, owner=owner)
+    old.market_record.refresh_from_db()
+    assert old.market_record.status == 'READY'
+    assert (p / old.market_record.package_name / 'manifest.json').is_file()
+
+
+@pytest.mark.parametrize('boundary', ['publication_sealed', 'current_prepared', 'current_published',
+    'retirement_intent', 'retiring', 'member_removed', 'retirement_complete_sealed', 'retired'])
+def test_crash_boundaries_resume_without_losing_last_good(history_env, tmp_path, fake_age, monkeypatch, boundary):
+    m = api()
+    e = history_env
+    p, r, old = setup(e, tmp_path, fake_age)
+    first = publish(m, old, p, r, e, 'first')
+    new = pair(e, p, fake_age)
+    def crash(point):
+        if point == boundary: raise OSError('injected crash boundary')
+    if boundary.startswith('retir') or boundary == 'member_removed':
+        second = publish(m, new, p, r, e, 'second', first['revision_sha256'])
+        monkeypatch.setattr(m, '_checkpoint', crash)
+        with pytest.raises(OSError):
+            m.retire_market_package(old.market_record, p, expected_current=second['revision_sha256'], owner=e['owner'])
+        assert m.verify_market_current(p, owner=e['owner']) == second
+        monkeypatch.setattr(m, '_checkpoint', lambda point: None)
+        m.retire_market_package(old.market_record, p, expected_current=second['revision_sha256'], owner=e['owner'])
+        old.market_record.refresh_from_db()
+        assert old.market_record.status == 'RETIRED'
+    else:
+        monkeypatch.setattr(m, '_checkpoint', crash)
+        with pytest.raises(OSError): publish(m, new, p, r, e, 'second', first['revision_sha256'])
+        assert m.verify_market_current(p, owner=e['owner'])['backup_id'] in (str(old.market_record.pk), str(new.market_record.pk))
+        monkeypatch.setattr(m, '_checkpoint', lambda point: None)
+        second = publish(m, new, p, r, e, 'second', first['revision_sha256'])
+        assert m.verify_market_current(p, owner=e['owner']) == second
+    assert (p / old.personal_record.package_name).is_dir()
+
+
+def test_capacity_and_stale_cas_fail_before_restore_writes(history_env, tmp_path, fake_age, monkeypatch):
+    m = api()
+    e = history_env
+    p, r, result = setup(e, tmp_path, fake_age)
+    with pytest.raises(m.MarketLifecycleError): publish(m, result, p, r, e, 'stale', '0' * 64)
+    assert list(r.iterdir()) == []
+    monkeypatch.setattr(m.market, 'MAX_PRIVATE_BYTES', 1)
+    with pytest.raises(m.MarketLifecycleError): publish(m, result, p, r, e, 'capacity')
+    assert list(r.iterdir()) == []
+
+
+def test_idempotent_publish_rejects_target_or_verification_kind_drift(history_env, tmp_path, fake_age):
+    m = api()
+    e = history_env
+    p, r, result = setup(e, tmp_path, fake_age)
+    first = publish(m, result, p, r, e, 'first')
+    assert publish(m, result, p, r, e, 'first') == first
+    from dataclasses import replace
+    with pytest.raises(m.MarketLifecycleError):
+        publish(m, replace(result, personal_hash='0' * 64), p, r, e, 'first')
+    with pytest.raises(m.MarketLifecycleError): publish(m, result, p, r, e, 'unrelated')
+    identity = tmp_path / 'unused-identity'
+    identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
+    with pytest.raises(m.MarketLifecycleError):
+        publish(m, result, p, r, e, 'first', identity_path=identity)
+    assert identity.exists()  # Rejected CAS must not consume an unattempted import.
+
+
+@pytest.mark.parametrize('fault', ['plaintext_instead', 'wrong_encrypted_target'])
+def test_encrypted_claim_requires_linked_native_final_attachment(history_env, tmp_path, fake_age, monkeypatch, fault):
+    m = api()
+    e = history_env
+    p, r, result = setup(e, tmp_path, fake_age)
+    identity = tmp_path / 'identity'
+    identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
+    identity.chmod(0o600)
+    real = m._restore_encrypted_split_locked
+    def changed(result, packages, restores, target, identity, **kwargs):
+        if fault == 'plaintext_instead':
+            return m._restore_split_backup_locked(result, packages, restores, target, owner=kwargs['owner'])
+        receipt = real(result, packages, restores, target, identity, **kwargs)
+        receipt.record.integrity['encrypted_restore']['target'] = str(restores / 'unrelated')
+        receipt.record.save(update_fields=['integrity'])
+        return receipt
+    monkeypatch.setattr(m, '_restore_encrypted_split_locked', changed)
+    with pytest.raises(m.MarketLifecycleError):
+        publish(m, result, p, r, e, 'both', identity_path=identity)
+    assert not (p / '.market-current' / 'current.json').exists()
+    assert identity.exists()
+
+
+@pytest.mark.parametrize('fault', ['changed_preimage', 'changed_snapshot', 'unlink_io'])
+def test_retirement_failure_preserves_current_and_remaining_evidence(history_env, tmp_path, fake_age, monkeypatch, fault):
+    m = api()
+    e = history_env
+    p, r, old = setup(e, tmp_path, fake_age)
+    first = publish(m, old, p, r, e, 'first')
+    new = pair(e, p, fake_age)
+    second = publish(m, new, p, r, e, 'second', first['revision_sha256'])
+    if fault in ('changed_preimage', 'changed_snapshot'):
+        def stop(point):
+            if point == 'retiring': raise OSError('stop after durable RETIRING')
+        monkeypatch.setattr(m, '_checkpoint', stop)
+        with pytest.raises(OSError):
+            m.retire_market_package(old.market_record, p, expected_current=second['revision_sha256'], owner=e['owner'])
+        monkeypatch.setattr(m, '_checkpoint', lambda point: None)
+        if fault == 'changed_preimage':
+            (p / old.market_record.package_name / 'manifest.json').write_bytes(b'changed')
+        else:
+            from datetime import timedelta
+            old.market_record.snapshot_at += timedelta(seconds=1)
+            old.market_record.save(update_fields=['snapshot_at'])
+    else:
+        from pathlib import Path
+        unlink = Path.unlink
+        def fail(path, *args, **kwargs):
+            if path == p / (old.market_record.pk.hex + '.age'): raise OSError('injected unlink failure')
+            return unlink(path, *args, **kwargs)
+        monkeypatch.setattr(Path, 'unlink', fail)
+    with pytest.raises((m.MarketLifecycleError, OSError)):
+        m.retire_market_package(old.market_record, p, expected_current=second['revision_sha256'], owner=e['owner'])
+    old.market_record.refresh_from_db()
+    assert old.market_record.status == 'RETIRING'
+    assert (p / old.market_record.package_name / 'market.json').exists()
+    assert (p / old.personal_record.package_name).is_dir()
+    assert m.verify_market_current(p, owner=e['owner']) == second
+
+
+def test_journal_and_current_target_are_closed_and_result_snapshot_is_not_caller_authority(history_env, tmp_path, fake_age):
+    from dataclasses import replace
+    m = api()
+    e = history_env
+    p, r, result = setup(e, tmp_path, fake_age)
+    with pytest.raises(m.MarketLifecycleError):
+        publish(m, replace(result, source_snapshot_sha256='0' * 64), p, r, e, 'wrong')
+    first = publish(m, result, p, r, e, 'first')
+    # Unknown and duplicate fields are rejected even if semantically redundant.
+    pointer = p / '.market-current' / 'current.json'
+    original = pointer.read_bytes()
+    for bad in [json.dumps({'revision_sha256': first['revision_sha256'], 'approved': True}).encode(),
+            ('{"revision_sha256":"' + first['revision_sha256'] + '","revision_sha256":"' + first['revision_sha256'] + '"}').encode()]:
+        pointer.write_bytes(bad)
+        with pytest.raises(m.MarketLifecycleError): m.verify_market_current(p, owner=e['owner'])
+        pointer.write_bytes(original)
+    unknown = p / '.market-current' / 'unknown.json'
+    unknown.write_bytes(b'{}')
+    with pytest.raises(m.MarketLifecycleError): m.verify_market_current(p, owner=e['owner'])
+    unknown.unlink()
+    descriptor = p / (result.market_record.pk.hex + '.age.json')
+    saved = descriptor.read_bytes()
+    descriptor.write_bytes(saved + b' ')
+    with pytest.raises(m.MarketLifecycleError): m.verify_market_current(p, owner=e['owner'])
+    descriptor.write_bytes(saved)
+    (r / 'first' / 'RESTORE_DISABLED.json').write_bytes(b'{}')
+    with pytest.raises(m.MarketLifecycleError): m.verify_market_current(p, owner=e['owner'])
+
+
+def test_restored_execution_fence_blocks_publication_and_retirement_before_mutation(history_env, tmp_path, fake_age):
+    from django.db import connection
+    from pam.backup.models import BackupRecord
+    m = api()
+    e = history_env
+    p, r, old = setup(e, tmp_path, fake_age)
+    first = publish(m, old, p, r, e, 'first')
+    new = pair(e, p, fake_age)
+    second = publish(m, new, p, r, e, 'second', first['revision_sha256'])
+    # Presence alone is a fence, including malformed/unreadable marker content.
+    marker = e['db'].parent / 'RESTORE_DISABLED.json'
+    marker.write_bytes(b'{}')
+    try:
+        with pytest.raises(m.MarketLifecycleError, match='disabled'):
+            publish(m, new, p, r, e, 'second', first['revision_sha256'])
+        with pytest.raises(m.MarketLifecycleError, match='disabled'):
+            m.retire_market_package(old.market_record, p, expected_current=second['revision_sha256'], owner=e['owner'])
+    finally:
+        marker.unlink()
+    original = connection.settings_dict['NAME']
+    connection.close()
+    connection.settings_dict['NAME'] = str(r / 'second' / 'database.sqlite3')
+    try:
+        before = list(BackupRecord.objects.order_by('pk').values())
+        with pytest.raises(m.MarketLifecycleError, match='disabled'):
+            publish(m, new, p, r, e, 'second', first['revision_sha256'])
+        with pytest.raises(m.MarketLifecycleError, match='disabled'):
+            m.retire_market_package(old.market_record, p, expected_current=second['revision_sha256'], owner=e['owner'])
+        assert list(BackupRecord.objects.order_by('pk').values()) == before
+    finally:
+        connection.close()
+        connection.settings_dict['NAME'] = original
+    assert m.verify_market_current(p, owner=e['owner']) == second
+    old.market_record.refresh_from_db()
+    assert old.market_record.status == 'READY'

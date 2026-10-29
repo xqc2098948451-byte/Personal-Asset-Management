@@ -1,0 +1,625 @@
+"""Native MARKET_LATEST publication and resumable, exact-member retirement.
+
+All public entry points take the original non-reentrant storage lock once.
+Publication executes a real fresh-target restore itself; no caller proof or
+caller package path is accepted. Immutable hash-addressed publication records
+retain previous current identities. Retirement first durably records intent,
+then commits RETIRING before removing any allowed file, finally RETIRED.
+
+Only plaintext is required on ordinary days. An explicitly supplied disposable
+identity enables independent encrypted PERSONAL and combined checks and is
+never read or removed by this module. The operator owns its import/withdrawal.
+Scheduling/admission of the seven-day requirement belongs to trial policy.
+"""
+from contextlib import closing
+from functools import wraps
+import hashlib
+import os
+from pathlib import Path
+import re
+import sqlite3
+
+from django.db import connection
+from django.utils import timezone
+
+from pam.market.body_intents import storage_lock, _durable_write
+from pam.market.evidence import BodyStore
+from . import split_contract as personal, split_market_contract as market
+from .models import BackupLease, BackupRecord, RestoreTestRecord
+from .package import BackupInvalid, _hash, _safe_root, _write, _require_backup_publication_allowed
+from .restore import RestoreInvalid, _regular, _TARGET
+from .split_restore import _load as load_personal, _read_json
+from .split_market import (_load_market, _root_size, _PrivateCapacity,
+    _restore_split_backup_locked)
+from .split_encryption import (EncryptionError, _cipher_receipt,
+    _restore_encrypted_split_locked, _restore_encrypted_personal_locked)
+
+
+class MarketLifecycleError(BackupInvalid):
+    pass
+
+
+_REV_FIELDS = frozenset(('format backup_id personal_backup_id owner_id snapshot_id snapshot_at '
+    'source_snapshot_sha256 schema_hash personal_hash personal_manifest_sha256 market_hash '
+    'market_manifest_sha256 date_vector selected bodies projection exceptions files cipher personal_cipher '
+    'previous_revision_sha256 published_at verification_kind encrypted_check restore restore_receipt_id '
+    'target target_files personal_check').split())
+_INTENT_FIELDS = frozenset(('format old_revision_sha256 new_revision_sha256 backup_id owner_id files').split())
+_JOURNAL_NAME = re.compile(r'(?:current|[0-9a-f]{64}|retire-[0-9a-f]{32}|retired-[0-9a-f]{32}|\.next-[0-9a-f]{64})\.json\Z')
+_MAX_JOURNAL_FILES = 1024
+
+
+def _entrypoint(fn):
+    @wraps(fn)
+    def run(*args, **kwargs):
+        try:
+            with storage_lock():
+                return fn(*args, **kwargs)
+        except (RestoreInvalid, EncryptionError, BackupInvalid, ValueError, TypeError,
+                KeyError, sqlite3.DatabaseError, BackupRecord.DoesNotExist,
+                RestoreTestRecord.DoesNotExist) as exc:
+            if isinstance(exc, MarketLifecycleError):
+                raise
+            raise MarketLifecycleError('Market lifecycle validation failed closed.') from exc
+    return run
+
+
+def _checkpoint(name):
+    """Crash injection seam; never supplies authority or skips a check."""
+
+
+def _sync_dir(path):
+    # Windows publication uses MoveFileExW WRITE_THROUGH below. Native Linux
+    # qualification additionally tests real directory fsync on the host mount.
+    if os.name == 'nt':
+        return
+    descriptor = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _replace(source, target):
+    if os.name == 'nt':
+        import ctypes
+        from ctypes import wintypes
+        move = ctypes.WinDLL('kernel32', use_last_error=True).MoveFileExW
+        move.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD]
+        move.restype = wintypes.BOOL
+        if not move(str(source), str(target), 0x1 | 0x8):
+            raise ctypes.WinError(ctypes.get_last_error())
+    else:
+        os.replace(source, target)
+    _sync_dir(target.parent)
+
+
+def _busy():
+    if (connection.in_atomic_block or BackupLease.objects.filter(active=True).exists() or
+            RestoreTestRecord.objects.filter(status='RUNNING').exists()):
+        raise MarketLifecycleError('Active backup/restore consumer prevents lifecycle publication.')
+
+
+def _require_mutation_allowed():
+    try:
+        _require_backup_publication_allowed(Path(str(connection.settings_dict['NAME'])).absolute())
+    except BackupInvalid as exc:
+        raise MarketLifecycleError('Market lifecycle mutation is disabled in a restore environment.') from exc
+
+
+def _mutation(fn):
+    locked = _entrypoint(fn)
+    @wraps(fn)
+    def run(*args, **kwargs):
+        # On Windows even acquiring storage_lock creates a DB-adjacent sidecar.
+        # Refuse restored runtimes before that write, then recheck under lock.
+        _require_mutation_allowed()
+        return locked(*args, **kwargs)
+    return run
+
+
+def _digest(value):
+    return hashlib.sha256(personal.canonical(value)).hexdigest()
+
+
+def _fingerprint(path):
+    _regular(path)
+    return dict(size=path.stat().st_size, sha256=_hash(path))
+
+
+def _flush_files(root, files):
+    """Order every validated artifact's bytes and directory entries before current."""
+    directories = {root}
+    for name in files:
+        path = root / name
+        _regular(path)
+        # Windows CRT _commit rejects read-only descriptors; r+b never truncates
+        # or writes bytes, and preserves the validated immutable contents.
+        with path.open('r+b' if os.name == 'nt' else 'rb') as stream:
+            os.fsync(stream.fileno())
+        parent = path.parent
+        while parent != root:
+            directories.add(parent)
+            parent = parent.parent
+    for directory in sorted(directories, key=lambda p: len(p.parts), reverse=True):
+        _sync_dir(directory)
+
+
+def _journal(root, *, create=False):
+    journal = root / '.market-current'
+    BodyStore._check_components(journal)
+    if not journal.exists():
+        if not create:
+            return journal
+        journal.mkdir(mode=0o700)
+        _sync_dir(root)
+    if not journal.is_dir():
+        raise MarketLifecycleError('Current journal is not a regular directory.')
+    count = 0
+    for child in journal.iterdir():
+        count += 1
+        if not _JOURNAL_NAME.fullmatch(child.name) or count > _MAX_JOURNAL_FILES:
+            raise MarketLifecycleError('Unknown or excessive current journal entries.')
+        _regular(child)
+        if child.stat().st_size > personal.MAX_MANIFEST_BYTES:
+            raise MarketLifecycleError('Current journal member exceeded its byte bound.')
+    return journal
+
+
+def _put(root, path, value):
+    """Immutable canonical write, accounting for all failed staging before I/O."""
+    raw = personal.canonical(value)
+    if len(raw) > personal.MAX_MANIFEST_BYTES:
+        raise MarketLifecycleError('Lifecycle record exceeds its closed byte bound.')
+    if path.exists():
+        if _read_json(path, personal.MAX_MANIFEST_BYTES)[0] != raw:
+            raise MarketLifecycleError('Immutable lifecycle preimage differs.')
+        return
+    capacity = _PrivateCapacity(root)
+    capacity.reserve(len(raw))
+    if len(list(path.parent.iterdir())) >= _MAX_JOURNAL_FILES:
+        raise MarketLifecycleError('Lifecycle journal capacity exhausted.')
+    _write(path, raw)
+    _sync_dir(path.parent)
+
+
+def _revision(journal, digest):
+    if type(digest) is not str or not personal.SHA256.fullmatch(digest):
+        raise MarketLifecycleError('Current revision identity is invalid.')
+    raw, value = _read_json(journal / (digest + '.json'), personal.MAX_MANIFEST_BYTES)
+    if (hashlib.sha256(raw).hexdigest() != digest or type(value) is not dict or
+            set(value) != _REV_FIELDS or value['format'] != 'pam-market-current-v2'):
+        raise MarketLifecycleError('Current publication seal differs.')
+    return value
+
+
+def _head(journal):
+    pointer = journal / 'current.json'
+    BodyStore._check_components(pointer)
+    if not pointer.exists():
+        return None, None
+    _, value = _read_json(pointer, personal.MAX_MANIFEST_BYTES)
+    if type(value) is not dict or set(value) != {'revision_sha256'}:
+        raise MarketLifecycleError('Current pointer fields differ.')
+    digest = value['revision_sha256']
+    return digest, _revision(journal, digest)
+
+
+def _pair(record_id, root, owner_id, *, statuses=('READY',)):
+    record = BackupRecord.objects.get(pk=record_id)
+    if record.status not in statuses or record.owner_id != owner_id or record.package_name != record.pk.hex:
+        raise MarketLifecycleError('Market record is not owner-bound and in the required lifecycle state.')
+    package = root / record.pk.hex
+    BodyStore._check_components(package)
+    _, header = _read_json(package / 'manifest.json', personal.MAX_MANIFEST_BYTES)
+    if type(header) is not dict or header.get('component') != 'MARKET_LATEST':
+        raise MarketLifecycleError('Only split MARKET_LATEST is eligible.')
+    primary = BackupRecord.objects.get(pk=header['personal_backup_id'])
+    if primary.status != 'READY' or primary.owner_id != owner_id or primary.package_name != primary.pk.hex:
+        raise MarketLifecycleError('Bound PERSONAL record is not durable READY.')
+    BodyStore._check_components(root / primary.pk.hex)
+    pm, tables = load_personal(primary, root / primary.pk.hex)
+    mm, market_tables = _load_market(record, package, primary, pm, tables)
+    _, cipher = _cipher_receipt(record, root)
+    _, primary_cipher = _cipher_receipt(primary, root)
+    if cipher['component'] != 'MARKET_LATEST' or primary_cipher['component'] != 'PERSONAL':
+        raise MarketLifecycleError('Ciphertext descriptor components differ.')
+    files = {record.pk.hex + '/' + name: _fingerprint(package / name)
+        for name in ('manifest.json', *sorted(mm['files']))}
+    for suffix in ('.age', '.age.json'):
+        files[record.pk.hex + suffix] = _fingerprint(root / (record.pk.hex + suffix))
+    observations = {r['id']: r for r in market.records(market_tables, 'market_observation')}
+    evidence = {r['id']: r for r in market.records(market_tables, 'market_rawmarketevidence')}
+    selected = [dict(item, observations=[dict(id=identity,
+        payload_sha256=observations[identity]['payload_hash'], evidence_id=observations[identity]['evidence_id'],
+        body_sha256=evidence[observations[identity]['evidence_id']]['body_id'])
+        for identity in item['identities']]) for item in mm['date_vector']]
+    return primary, record, mm, files, cipher, primary_cipher, selected
+
+
+def _native_receipt(identity, backup_id, owner_id):
+    receipt = RestoreTestRecord.objects.get(pk=identity)
+    if (receipt.status != 'PASS' or receipt.backup_id != backup_id or receipt.owner_id != owner_id or
+            receipt.finished_at is None or receipt.finished_at < receipt.started_at):
+        raise MarketLifecycleError('Native restore receipt is not an exact completed proof.')
+    return receipt
+
+
+def _target_files(target, mm, *, personal_only=False):
+    target = Path(target)
+    BodyStore._check_components(target)
+    if not target.is_absolute() or '..' in target.parts or not target.is_dir():
+        raise MarketLifecycleError('Restore proof target identity differs.')
+    expected = {'database.sqlite3', 'RESTORE_DISABLED.json'}
+    directories = set()
+    if not personal_only:
+        expected.add('MARKET_ATTACHMENT.json')
+        directories.add('bodies')
+        for identity in mm['bodies']:
+            expected.add('bodies/' + identity[:2] + '/' + identity)
+            directories.add('bodies/' + identity[:2])
+    actual, actual_dirs, pending = set(), set(), [target]
+    while pending:
+        for child in pending.pop().iterdir():
+            BodyStore._check_components(child)
+            relative = child.relative_to(target).as_posix()
+            if child.is_dir():
+                actual_dirs.add(relative)
+                pending.append(child)
+            else:
+                _regular(child)
+                actual.add(relative)
+            if len(actual) + len(actual_dirs) > personal.MAX_TOTAL_ROWS + 1024:
+                raise MarketLifecycleError('Restore target entry bound exceeded.')
+    if actual != expected or actual_dirs != directories:
+        raise MarketLifecycleError('Restore target file/directory closure differs.')
+    return {name: _fingerprint(target / name) for name in sorted(expected)}
+
+
+def _encrypted_chain(proof, primary, record, target, *, personal_only=False):
+    link = proof.integrity.get('encrypted_restore')
+    fields = {'format', 'kind', 'target', 'decryption_receipt_ids', 'personal_cipher_sha256'}
+    if not personal_only:
+        fields |= {'personal_restore_receipt_id', 'market_cipher_sha256'}
+    if (type(link) is not dict or set(link) != fields or link['format'] != 'pam-encrypted-restore-v2' or
+            link['kind'] != ('PERSONAL' if personal_only else 'COMBINED') or link['target'] != str(target) or
+            link['personal_cipher_sha256'] != primary.encrypted_sha256 or
+            type(link['decryption_receipt_ids']) is not list or
+            len(link['decryption_receipt_ids']) != (1 if personal_only else 2)):
+        raise MarketLifecycleError('Encrypted restore final-target chain differs.')
+    if not personal_only:
+        if link['market_cipher_sha256'] != record.encrypted_sha256:
+            raise MarketLifecycleError('Encrypted market cipher binding differs.')
+        personal_proof = _native_receipt(link['personal_restore_receipt_id'], primary.pk, primary.owner_id)
+        if (personal_proof.integrity.get('market_state') != 'MISSING' or
+                personal_proof.integrity.get('restored_table_hashes') != proof.integrity['personal_restored_table_hashes']):
+            raise MarketLifecycleError('Encrypted combined PERSONAL proof differs.')
+    for identity, component in zip(link['decryption_receipt_ids'], [primary] if personal_only else [primary, record], strict=True):
+        decrypt = _native_receipt(identity, component.pk, component.owner_id)
+        expected = dict(component_decryption_verified=True, cipher_sha256=component.encrypted_sha256,
+            manifest_sha256=component.manifest_sha256, recipient_fingerprint=component.recipient_fingerprint)
+        if (decrypt.integrity != expected or decrypt.started_at > proof.started_at or
+                decrypt.finished_at < proof.finished_at):
+            raise MarketLifecycleError('Decrypt receipt does not enclose the exact high-level restore.')
+
+
+def _proof(identity, target, primary, record, mm):
+    receipt = _native_receipt(identity, record.pk, record.owner_id)
+    integrity = receipt.integrity
+    for key in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash', 'market_hash',
+                'date_vector', 'projection', 'exceptions', 'retention_state'):
+        if integrity.get(key) != mm[key]:
+            raise MarketLifecycleError('Combined restore source/snapshot closure differs.')
+    if (integrity.get('market_manifest_sha256') != record.manifest_sha256 or
+            integrity.get('market_table_hashes') != mm['table_hashes'] or
+            integrity.get('market_state') != 'ATTACHED' or
+            any(integrity.get(key) is not True for key in ('execution_disabled', 'foreign_keys', 'immutable_guards')) or
+            integrity.get('full_source_exact_replay') is not False):
+        raise MarketLifecycleError('Combined restore is not a guarded native attachment.')
+    files = _target_files(target, mm)
+    _, marker = _read_json(target / 'RESTORE_DISABLED.json', personal.MAX_MANIFEST_BYTES)
+    if marker != dict(scheduler=False, collectors=False, external_requests=False,
+            backup_publication=False, market_state='ATTACHED'):
+        raise MarketLifecycleError('Restore target execution fence differs.')
+    _, attachment = _read_json(target / 'MARKET_ATTACHMENT.json', personal.MAX_MANIFEST_BYTES)
+    if attachment != {k: v for k, v in integrity.items() if k != 'encrypted_restore'}:
+        raise MarketLifecycleError('Exact target attachment does not match native restore proof.')
+    database = target / 'database.sqlite3'
+    with closing(sqlite3.connect(f'file:{database.as_posix()}?mode=ro&immutable=1', uri=True)) as restored:
+        if (restored.execute('PRAGMA integrity_check').fetchone() != ('ok',) or
+                restored.execute('PRAGMA foreign_key_check').fetchone() is not None or
+                personal.schema_hash(restored) != mm['schema_hash'] or
+                personal.table_hashes(personal.projection(restored)) != integrity['personal_restored_table_hashes'] or
+                personal.table_hashes(market.read_tables(restored)) != mm['table_hashes']):
+            raise MarketLifecycleError('Fresh restore database table/schema evidence differs.')
+    for identity, info in mm['bodies'].items():
+        if files['bodies/' + identity[:2] + '/' + identity] != dict(sha256=identity, size=info['size']):
+            raise MarketLifecycleError('Restored required body closure differs.')
+    return receipt, files
+
+
+def _check_personal(proof_value, primary, mm):
+    if type(proof_value) is not dict or set(proof_value) != {'receipt_id', 'target', 'files'}:
+        raise MarketLifecycleError('Independent encrypted PERSONAL proof fields differ.')
+    proof = _native_receipt(proof_value['receipt_id'], primary.pk, primary.owner_id)
+    target = Path(proof_value['target'])
+    _encrypted_chain(proof, primary, None, target, personal_only=True)
+    if (proof.integrity.get('market_state') != 'MISSING' or
+            any(proof.integrity.get(k) != mm[k] for k in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash', 'schema_hash')) or
+            _target_files(target, mm, personal_only=True) != proof_value['files']):
+        raise MarketLifecycleError('Independent encrypted PERSONAL restore differs.')
+
+
+def _verify_revision(value, root, owner_id):
+    primary, record, mm, files, cipher, primary_cipher, selected = _pair(value['backup_id'], root, owner_id)
+    bindings = dict(backup_id=str(record.pk), personal_backup_id=str(primary.pk), owner_id=owner_id,
+        personal_manifest_sha256=primary.manifest_sha256, market_manifest_sha256=record.manifest_sha256,
+        files=files, cipher=cipher, personal_cipher=primary_cipher, selected=selected)
+    for key in ('snapshot_id', 'snapshot_at', 'source_snapshot_sha256', 'schema_hash',
+                'personal_hash', 'market_hash', 'date_vector', 'bodies', 'projection', 'exceptions'):
+        bindings[key] = mm[key]
+    if personal.canonical({k: value.get(k) for k in bindings}) != personal.canonical(bindings):
+        raise MarketLifecycleError('Published current differs from re-read package closure.')
+    receipt, target_files = _proof(value['restore_receipt_id'], Path(value['target']), primary, record, mm)
+    if value['restore'] != receipt.integrity or value['target_files'] != target_files:
+        raise MarketLifecycleError('Published current restore proof preimage differs.')
+    if value['verification_kind'] == 'ENCRYPTED_COMBINED':
+        _encrypted_chain(receipt, primary, record, Path(value['target']))
+        _check_personal(value['personal_check'], primary, mm)
+        if value['encrypted_check'] != dict(checked_at=receipt.finished_at.isoformat(),
+                personal_cipher_sha256=primary.encrypted_sha256, market_cipher_sha256=record.encrypted_sha256):
+            raise MarketLifecycleError('Encrypted check date/cipher identity differs.')
+    elif (value['verification_kind'] != 'PLAINTEXT_COMBINED' or value['encrypted_check'] is not None or
+            value['personal_check'] is not None or 'encrypted_restore' in receipt.integrity):
+        raise MarketLifecycleError('Publication verification kind is dishonest.')
+    return dict(value, revision_sha256=_digest(value))
+
+
+@_entrypoint
+def verify_market_current(package_root, *, owner=None):
+    """Re-read all selected key/date/id/body hashes, native proof and publication."""
+    root = _safe_root(package_root)
+    _root_size(root)
+    _, value = _head(_journal(root))
+    if value is None:
+        raise MarketLifecycleError('No published market current exists.')
+    return _verify_revision(value, root, owner.pk if owner else None)
+
+
+@_mutation
+def publish_verified_market_current(result, package_root, restore_root, target_name, *,
+        expected_previous=None, owner=None, identity_path=None, age_executable='age'):
+    """Produce actual restore evidence and CAS-publish. No proof argument exists.
+
+    expected_previous is None only for first publication, otherwise the digest
+    returned by verify_market_current. Retry uses the same result and previous
+    digest; sealed interrupted publication is revalidated, never replayed blindly.
+    The caller retains ownership of identity_path and must withdraw its
+    approved temporary import; this library neither copies nor removes it.
+    """
+    _require_mutation_allowed()
+    _busy()
+    root, restores = _safe_root(package_root), _safe_root(restore_root)
+    if root == restores or root.is_relative_to(restores) or restores.is_relative_to(root):
+        raise MarketLifecycleError('Publication restore roots must be isolated.')
+    owner_id = owner.pk if owner else None
+    if type(target_name) is not str or not _TARGET.fullmatch(target_name):
+        raise MarketLifecycleError('Restore target name is invalid.')
+    requested_kind = 'ENCRYPTED_COMBINED' if identity_path is not None else 'PLAINTEXT_COMBINED'
+    journal = _journal(root)
+    before, existing = _head(journal)
+    if existing and existing['backup_id'] == str(result.market_record.pk):
+        if (existing['previous_revision_sha256'] != expected_previous or
+                existing['target'] != str(restores / target_name) or existing['verification_kind'] != requested_kind or
+                existing['personal_backup_id'] != str(result.personal_record.pk) or
+                any(getattr(result, key) != existing[key] for key in
+                    ('snapshot_id', 'source_snapshot_sha256', 'personal_hash', 'market_hash'))):
+            raise MarketLifecycleError('Idempotent publication previous revision differs.')
+        return _verify_revision(existing, root, owner_id)
+    if before != expected_previous:
+        raise MarketLifecycleError('Stale current compare-and-swap revision.')
+    if existing:
+        _verify_revision(existing, root, owner_id)
+    if BackupRecord.objects.filter(status='RETIRING').exists():
+        raise MarketLifecycleError('Finish the pending retirement before another publication.')
+    primary, record, mm, files, cipher, primary_cipher, selected = _pair(result.market_record.pk, root, owner_id)
+    if (result.personal_record.pk != primary.pk or result.snapshot_id != mm['snapshot_id'] or
+            result.source_snapshot_sha256 != mm['source_snapshot_sha256'] or
+            result.personal_hash != mm['personal_hash'] or result.market_hash != mm['market_hash']):
+        raise MarketLifecycleError('Split result differs from exact durable manifest bindings.')
+    # Account both generations, failed staging, and retained restore evidence.
+    # Task2 independently checks its actual import/decryption peaks as well.
+    capacity = _PrivateCapacity(root)
+    capacity.check(_root_size(restores) + 4 * personal.MAX_MANIFEST_BYTES)
+    journal = _journal(root, create=True)
+    candidate = None
+    for path in journal.iterdir():
+        if re.fullmatch(r'[0-9a-f]{64}\.json', path.name):
+            value = _revision(journal, path.stem)
+            if value['backup_id'] == str(record.pk):
+                if (candidate is not None or value['previous_revision_sha256'] != before or
+                        value['target'] != str(restores / target_name) or value['verification_kind'] != requested_kind):
+                    raise MarketLifecycleError('Ambiguous or stale interrupted publication.')
+                candidate = value
+    if candidate is None:
+        personal_check = None
+        if identity_path is None:
+            receipt = _restore_split_backup_locked(result, root, restores, target_name, owner=owner)
+        else:
+            identity = Path(identity_path).absolute()
+            BodyStore._check_components(identity)
+            _regular(identity)
+            if identity.is_relative_to(root) or identity.is_relative_to(restores):
+                raise MarketLifecycleError('Disposable identity must be separate from backup and restore roots.')
+            personal_name = target_name + '-personal'
+            personal_receipt = _restore_encrypted_personal_locked(primary, root, restores, personal_name,
+                identity, owner=owner, age_executable=age_executable)
+            personal_target = restores / personal_name
+            personal_check = dict(receipt_id=str(personal_receipt.pk), target=str(personal_target),
+                files=_target_files(personal_target, mm, personal_only=True))
+            receipt = _restore_encrypted_split_locked(result, root, restores, target_name, identity,
+                owner=owner, age_executable=age_executable)
+        if receipt.target != restores / target_name:
+            raise MarketLifecycleError('Producer received a different restore target.')
+        native, target_files = _proof(receipt.record.pk, receipt.target, primary, record, mm)
+        candidate = dict(format='pam-market-current-v2', backup_id=str(record.pk), personal_backup_id=str(primary.pk),
+            owner_id=owner_id, personal_manifest_sha256=primary.manifest_sha256,
+            market_manifest_sha256=record.manifest_sha256, files=files, cipher=cipher, selected=selected,
+            personal_cipher=primary_cipher, previous_revision_sha256=before, published_at=timezone.now().isoformat(),
+            verification_kind='ENCRYPTED_COMBINED' if personal_check else 'PLAINTEXT_COMBINED',
+            encrypted_check=dict(checked_at=native.finished_at.isoformat(), personal_cipher_sha256=primary.encrypted_sha256,
+                market_cipher_sha256=record.encrypted_sha256) if personal_check else None,
+            restore=native.integrity, restore_receipt_id=str(native.pk), target=str(receipt.target),
+            target_files=target_files, personal_check=personal_check)
+        for key in ('snapshot_id', 'snapshot_at', 'source_snapshot_sha256', 'schema_hash',
+                    'personal_hash', 'market_hash', 'date_vector', 'bodies', 'projection', 'exceptions'):
+            candidate[key] = mm[key]
+    _busy()
+    verified = _verify_revision(candidate, root, owner_id)
+    if _head(journal)[0] != before:
+        raise MarketLifecycleError('Current changed during verified publication.')
+    digest = verified['revision_sha256']
+    _flush_files(root, candidate['files'])
+    _flush_files(root, (primary.pk.hex + '/manifest.json', primary.pk.hex + '/personal.json',
+        primary.pk.hex + '.age', primary.pk.hex + '.age.json'))
+    _flush_files(Path(candidate['target']), candidate['target_files'])
+    if candidate['personal_check'] is not None:
+        _flush_files(Path(candidate['personal_check']['target']), candidate['personal_check']['files'])
+    _put(root, journal / (digest + '.json'), candidate)
+    _checkpoint('publication_sealed')
+    pending = journal / ('.next-' + digest + '.json')
+    _put(root, pending, dict(revision_sha256=digest))
+    _checkpoint('current_prepared')
+    _replace(pending, journal / 'current.json')
+    _checkpoint('current_published')
+    return _verify_revision(_head(journal)[1], root, owner_id)
+
+
+def _ancestor(journal, current, record_id):
+    digest, seen = current['previous_revision_sha256'], set()
+    while digest is not None:
+        if digest in seen or len(seen) >= _MAX_JOURNAL_FILES:
+            raise MarketLifecycleError('Publication ancestry is cyclic or exceeds bounds.')
+        seen.add(digest)
+        value = _revision(journal, digest)
+        if value['backup_id'] == str(record_id):
+            return digest, value
+        digest = value['previous_revision_sha256']
+    raise MarketLifecycleError('Old market package was never a prior verified current.')
+
+
+def _remaining(root, record, sealed):
+    """Every remaining member must equal the durable preimage; missing is resumable."""
+    prefix = record.pk.hex
+    package = root / prefix
+    allowed = set(sealed)
+    for name in allowed:
+        # Never interpret even a journal-supplied path until checking the fixed
+        # component allowlist and UUID-root relationship.
+        from .split_encryption import allowed_entry
+        if name not in {prefix + '.age', prefix + '.age.json'} and not (
+                name.startswith(prefix + '/') and allowed_entry('MARKET_LATEST', name[len(prefix) + 1:])):
+            raise MarketLifecycleError('Retirement sealed path is outside its exact package.')
+    directories = {prefix}
+    for name in allowed:
+        parts = Path(name).parts
+        for size in range(1, len(parts)):
+            directories.add(Path(*parts[:size]).as_posix())
+    found, pending = set(), []
+    BodyStore._check_components(package)
+    if package.exists():
+        if not package.is_dir():
+            raise MarketLifecycleError('Retiring package directory identity differs.')
+        pending.append(package)
+    while pending:
+        for child in pending.pop().iterdir():
+            BodyStore._check_components(child)
+            relative = child.relative_to(root).as_posix()
+            if child.is_dir():
+                if relative not in directories:
+                    raise MarketLifecycleError('Unknown directory in retiring package.')
+                pending.append(child)
+            else:
+                if relative not in allowed:
+                    raise MarketLifecycleError('Unknown member in retiring package.')
+                found.add(relative)
+    for name in (prefix + '.age', prefix + '.age.json'):
+        path = root / name
+        BodyStore._check_components(path)
+        if path.exists():
+            found.add(name)
+    for name in found:
+        if _fingerprint(root / name) != sealed[name]:
+            raise MarketLifecycleError('Retiring member changed; evidence retained.')
+    return found, directories
+
+
+@_mutation
+def retire_market_package(old_record, package_root, *, expected_current, owner=None):
+    """Retire only a prior published MARKET_LATEST, with resumable native intent."""
+    _require_mutation_allowed()
+    _busy()
+    root = _safe_root(package_root)
+    _root_size(root)
+    journal = _journal(root)
+    digest, current = _head(journal)
+    owner_id = owner.pk if owner else None
+    if current is None or digest != expected_current:
+        raise MarketLifecycleError('No exact new current is durably published.')
+    _verify_revision(current, root, owner_id)
+    record = BackupRecord.objects.get(pk=old_record.pk)
+    if (record.owner_id != owner_id or record.package_name != record.pk.hex or
+            record.status not in {'READY', 'RETIRING', 'RETIRED'} or current['backup_id'] == str(record.pk)):
+        raise MarketLifecycleError('Cannot retire this owner/state/current identity.')
+    old_digest, old = _ancestor(journal, current, record.pk)
+    if (old['owner_id'] != owner_id or old['market_manifest_sha256'] != record.manifest_sha256 or
+            record.snapshot_at is None or old['snapshot_at'] != record.snapshot_at.isoformat() or
+            old['cipher']['cipher_sha256'] != record.encrypted_sha256 or
+            old['cipher']['recipient_fingerprint'] != record.recipient_fingerprint):
+        raise MarketLifecycleError('Old record identity differs from its publication.')
+    intent = dict(format='pam-market-retirement-v2', old_revision_sha256=old_digest,
+        new_revision_sha256=digest, backup_id=str(record.pk), owner_id=owner_id, files=old['files'])
+    path = journal / ('retire-' + record.pk.hex + '.json')
+    done_path = journal / ('retired-' + record.pk.hex + '.json')
+    if path.exists():
+        _, saved = _read_json(path, personal.MAX_MANIFEST_BYTES)
+        if type(saved) is not dict or set(saved) != _INTENT_FIELDS or personal.canonical(saved) != personal.canonical(intent):
+            raise MarketLifecycleError('Retirement generation/preimage differs from native intent.')
+    elif record.status != 'READY':
+        raise MarketLifecycleError('Non-READY retirement has no native intent.')
+    if record.status == 'READY':
+        _verify_revision(old, root, owner_id)
+        _put(root, path, intent)
+        _checkpoint('retirement_intent')
+        _durable_write(lambda: BackupRecord.objects.filter(pk=record.pk, status='READY').update(status='RETIRING'))
+        record.refresh_from_db()
+        if record.status != 'RETIRING':
+            raise MarketLifecycleError('Retirement state transition failed.')
+        _checkpoint('retiring')
+    found, directories = _remaining(root, record, intent['files'])
+    if record.status == 'RETIRED' and found:
+        raise MarketLifecycleError('Retired package unexpectedly regained files.')
+    for name in sorted(found):
+        # One more exact preimage read immediately before each allowed unlink.
+        path = root / name
+        if _fingerprint(path) != intent['files'][name]:
+            raise MarketLifecycleError('Retirement preimage changed before unlink.')
+        path.unlink()
+        _sync_dir(path.parent)
+        _checkpoint('member_removed')
+    for name in sorted(directories, key=lambda item: len(Path(item).parts), reverse=True):
+        path = root / name
+        BodyStore._check_components(path)
+        if path.exists():
+            path.rmdir()  # Empty, explicitly enumerated dirs only; never recursive.
+            _sync_dir(path.parent)
+    completion = dict(format='pam-market-retired-v2', intent_sha256=_digest(intent),
+        backup_id=str(record.pk), current_revision_sha256=digest)
+    # Completion is immutable, then RETIRED is committed. A crash between them
+    # remains RETIRING with no members and resumes the final DB transition.
+    _put(root, done_path, completion)
+    _checkpoint('retirement_complete_sealed')
+    if record.status == 'RETIRING':
+        _durable_write(lambda: BackupRecord.objects.filter(pk=record.pk, status='RETIRING').update(status='RETIRED'))
+    _checkpoint('retired')
+    return completion

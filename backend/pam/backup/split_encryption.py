@@ -181,7 +181,7 @@ def _extract(record, component, archive, scratch):
 
 
 @contextmanager
-def _decrypted_locked(records, package_root, restore_root, identity_path, age_executable):
+def _decrypted_locked(records, package_root, restore_root, identity_path, age_executable, *, attempts_out=None):
     packages, root = _safe_root(package_root), _safe_root(restore_root)
     identity = Path(identity_path).absolute()
     refreshed = [_durable(record) for record in records]
@@ -220,6 +220,8 @@ def _decrypted_locked(records, package_root, restore_root, identity_path, age_ex
             attempt.integrity = dict(component_decryption_verified=True, cipher_sha256=attempt.backup.encrypted_sha256,
                 manifest_sha256=attempt.backup.manifest_sha256, recipient_fingerprint=attempt.backup.recipient_fingerprint)
             attempt.save(update_fields=['status', 'finished_at', 'integrity'])
+        if attempts_out is not None:
+            attempts_out.extend(attempts)
     except Exception as exc:
         for attempt in attempts:
             attempt.status, attempt.finished_at = 'FAILED', timezone.now()
@@ -247,27 +249,60 @@ def _new_target(root, target_name):
         raise EncryptionError('Encrypted split restore requires a new target.')
 
 
+@storage_lock()
 def restore_encrypted_personal(record, package_root, restore_root, target_name, identity_path,
+        *, age_executable='age', owner=None):
+    return _restore_encrypted_personal_locked(record, package_root, restore_root, target_name,
+        identity_path, age_executable=age_executable, owner=owner)
+
+
+def _restore_encrypted_personal_locked(record, package_root, restore_root, target_name, identity_path,
         *, age_executable='age', owner=None):
     current = _durable(record)
     if current.owner_id != (owner.pk if owner else None):
         raise EncryptionError('Encrypted PERSONAL owner differs.')
     _new_target(restore_root, target_name)
-    with _decrypted([current], package_root, restore_root, identity_path, age_executable) as scratch:
+    attempts = []
+    with _decrypted_locked([current], package_root, restore_root, identity_path, age_executable,
+            attempts_out=attempts) as scratch:
         component, _ = _validated(current, scratch)
         if component != 'PERSONAL':
             raise EncryptionError('Encrypted PERSONAL component is required.')
-        return restore_personal(current, scratch, restore_root, target_name, owner=owner)
+        receipt = restore_personal(current, scratch, restore_root, target_name, owner=owner)
+    receipt.integrity['encrypted_restore'] = dict(format='pam-encrypted-restore-v2', kind='PERSONAL',
+        target=str(Path(restore_root).absolute() / target_name),
+        decryption_receipt_ids=[str(a.pk) for a in attempts],
+        personal_cipher_sha256=current.encrypted_sha256)
+    receipt.save(update_fields=['integrity'])
+    return receipt
 
 
+@storage_lock()
 def restore_encrypted_split(result, package_root, restore_root, target_name, identity_path,
+        *, age_executable='age', owner=None):
+    return _restore_encrypted_split_locked(result, package_root, restore_root, target_name,
+        identity_path, age_executable=age_executable, owner=owner)
+
+
+def _restore_encrypted_split_locked(result, package_root, restore_root, target_name, identity_path,
         *, age_executable='age', owner=None):
     primary, attached = _durable(result.personal_record), _durable(result.market_record)
     if any(r.owner_id != (owner.pk if owner else None) for r in (primary, attached)):
         raise EncryptionError('Encrypted split owner differs.')
     _new_target(restore_root, target_name)
-    with _decrypted([primary, attached], package_root, restore_root, identity_path, age_executable) as scratch:
+    attempts = []
+    started = timezone.now()
+    with _decrypted_locked([primary, attached], package_root, restore_root, identity_path, age_executable,
+            attempts_out=attempts) as scratch:
         if _validated(primary, scratch)[0] != 'PERSONAL' or _validated(attached, scratch, primary)[0] != 'MARKET_LATEST':
             raise EncryptionError('Encrypted split pair differs.')
         # Both complete plaintext components are validated before target creation.
-        return _restore_split_backup_locked(result, scratch, restore_root, target_name, owner=owner)
+        receipt = _restore_split_backup_locked(result, scratch, restore_root, target_name, owner=owner)
+    personal_proof = RestoreTestRecord.objects.get(backup=primary, status='PASS',
+        started_at__gte=started, integrity__market_state='MISSING')
+    receipt.record.integrity['encrypted_restore'] = dict(format='pam-encrypted-restore-v2', kind='COMBINED',
+        target=str(receipt.target), decryption_receipt_ids=[str(a.pk) for a in attempts],
+        personal_restore_receipt_id=str(personal_proof.pk),
+        personal_cipher_sha256=primary.encrypted_sha256, market_cipher_sha256=attached.encrypted_sha256)
+    receipt.record.save(update_fields=['integrity'])
+    return receipt
