@@ -42,6 +42,24 @@ def _stop_units(profile):
     return PRE_START_STOP + (('pam-trial-backup-check.timer', 'pam-trial-restore-check.service') if getattr(profile, 'schema_version', 1) == 2 else ())
 
 
+def backup_service_template(profile, unit):
+    if unit == 'pam-trial-backup-check.service':
+        return 'pam-trial-backup-check.v2.service.in' if getattr(profile, 'schema_version', 1) == 2 else 'pam-trial-backup-check.service.in'
+    if unit == 'pam-trial-restore-check.service' and getattr(profile, 'schema_version', 1) == 2:
+        return 'pam-trial-restore-check.service.in'
+    raise ValueError('Fixed backup service template required.')
+
+
+def render_backup_service(profile, unit):
+    raw = (profile.release_root / 'ops/server' / backup_service_template(profile, unit)).read_bytes()
+    for name, value in dict(RELEASE_ROOT=profile.release_root, CONFIG_ROOT=profile.config_root,
+        DATA_ROOT=profile.data_root, TEST_ROOT=profile.test_root, VENV_ROOT=profile.test_root / 'runtime/venv').items():
+        raw = raw.replace(('@' + name + '@').encode(), str(value).encode())
+    if b'@' in raw:
+        raise ValueError('Incomplete fixed backup template substitution.')
+    return raw
+
+
 def _systemctl(*args):
     return subprocess.run(['systemctl', '--user', *args], check=True, timeout=60,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -117,10 +135,11 @@ def _reviewed_service(profile,unit):
             for assignment in shlex.split(value):
                 name,separator,content=assignment.partition('=')
                 if separator and name in ENV_KEYS:environment[name]=content
-        elif key in ('ExecStart','WorkingDirectory','EnvironmentFile','MemoryMax','CPUQuota','Slice','NoNewPrivileges','KillMode'):
+        elif key in ('ExecStart','WorkingDirectory','EnvironmentFile','MemoryMax','CPUQuota','Slice','NoNewPrivileges','KillMode','Type'):
             if key in fields:raise ValueError('Ambiguous reviewed service directive.')
             fields[key]=value
-    memory,cpu=PROCESS_CAPS[unit]
+    bridge = getattr(profile, 'schema_version', 1) == 2 and unit in ('pam-trial-backup-check.service', 'pam-trial-restore-check.service')
+    memory,cpu=(32,2) if bridge else PROCESS_CAPS[unit]
     nnp='no' if unit=='pam-caddy.service' else 'yes'
     if any(fields.get(k)!=v for k,v in dict(MemoryMax=str(memory)+'M',CPUQuota=str(cpu)+'%',
         Slice='pam-trial.slice',NoNewPrivileges=nnp,KillMode='control-group').items()):
@@ -129,7 +148,10 @@ def _reviewed_service(profile,unit):
     if not command or not Path(command[0]).is_absolute() or Path(fields.get('WorkingDirectory','')) != profile.release_root/'backend':
         raise ValueError('Reviewed service execution binding rejected.')
     envfile=fields.get('EnvironmentFile')
-    if unit != 'pam-caddy.service':
+    if bridge:
+        if envfile is not None or fields.get('Type') != 'exec' or private_bytes(UNIT_ROOT / unit) != render_backup_service(profile, unit):
+            raise ValueError('Fixed V2 host supervisor contract rejected.')
+    elif unit != 'pam-caddy.service':
         if envfile is None or Path(envfile) != profile.config_root/'web.env':
             raise ValueError('Reviewed environment file binding rejected.')
         for line in private_bytes(profile.config_root/'web.env').decode('utf-8').splitlines():
@@ -321,6 +343,9 @@ def _integration(profile):
             digest(expected)
             if sha256(private_bytes(directory / name)).hexdigest() != expected:
                 raise ValueError('Reviewed deployment configuration drifted.')
+    if getattr(profile, 'schema_version', 1) == 2:
+        for unit in ('pam-trial-backup-check.service', 'pam-trial-restore-check.service'):
+            _reviewed_service(profile, unit)
 
 
 def accept_trial(profile):

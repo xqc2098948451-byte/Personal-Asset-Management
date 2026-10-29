@@ -19,7 +19,7 @@ def finish_backup(service_result, *, profile_loader=_profile):
         if profile is None or getattr(profile, 'schema_version', 1) != 2:
             return False
         assert_trial_operation_allowed(profile, operation='start')
-        subprocess.run(['systemctl', '--user', '--no-block', 'start', 'pam-scheduler.service'],
+        subprocess.run(['systemctl', '--user', '--no-block', 'start', 'pam-trial-monitor.timer', 'pam-scheduler.service'],
             check=True, timeout=10, stdin=subprocess.DEVNULL)
         return True
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):

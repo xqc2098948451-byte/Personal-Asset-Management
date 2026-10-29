@@ -1,7 +1,7 @@
 [Unit]
 Description=PAM LOCAL_ONLY encrypted backup and isolated restore check
-Conflicts=pam-scheduler.service pam-trial-restore-check.service
-After=pam-scheduler.service pam-trial-restore-check.service
+Conflicts=pam-scheduler.service
+After=pam-scheduler.service
 OnFailure=pam-test-expiry.service
 
 [Service]
@@ -11,10 +11,6 @@ EnvironmentFile=@CONFIG_ROOT@/web.env
 Environment=PYTHONDONTWRITEBYTECODE=1
 UMask=0077
 NoNewPrivileges=yes
-PrivateUsers=yes
-PrivateNetwork=yes
-CapabilityBoundingSet=
-AmbientCapabilities=
 Slice=pam-trial.slice
 MemoryMax=256M
 CPUQuota=32%
@@ -26,4 +22,3 @@ TimeoutStartSec=600s
 ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.lifetime --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@
 ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.storage_guard --root @TEST_ROOT@ --check-only
 ExecStart=@VENV_ROOT@/bin/python manage.py trial_backup_check --trial-profile @CONFIG_ROOT@/trial-profile.json
-ExecStopPost=@VENV_ROOT@/bin/python -m pam.config.trial_backup_finish

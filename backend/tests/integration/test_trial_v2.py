@@ -187,8 +187,8 @@ def test_weekly_existing_pair_does_not_add_personal_and_retains_receipt(runtime_
     identity.chmod(0o600)
     # Exercise the real V2 validator against its sole approved temporary copy.
     checked = b.run_trial_backup_v2(p, verify_existing=True, identity_path=identity)
-    unit = Path(__file__).resolve().parents[3] / 'ops/server/pam-trial-restore-check.service.in'
-    assert '--identity-path @DATA_ROOT@/trial-exercise/keys/wu042-test-identity.txt' in unit.read_text()
+    from pam.config.trial_backup_bridge import worker_argv
+    assert Path(worker_argv('weekly')[-1]).as_posix().endswith('/data/trial-exercise/keys/wu042-test-identity.txt')
     assert BackupRecord.objects.count() == count
     assert checked['last_encrypted_check']['personal_restore_id']
     monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')
@@ -340,22 +340,30 @@ def test_v2_failed_actual_receipt_refuses_admission(v2_layout, monkeypatch):
         v.validate_admission(profile, evidence, now=datetime(2026, 10, 31, tzinfo=timezone.utc))
 
 
-def test_v2_timer_stop_and_budget_are_closed():
+def test_v2_timer_stop_and_budget_are_closed(monkeypatch):
     repo = Path(__file__).resolve().parents[3]
-    from pam.config.trial_operator import _bound_units, _business_units
+    from pam.config.trial_operator import _bound_units, _business_units, backup_service_template
     p = SimpleNamespace(schema_version=2)
     assert 'pam-trial-backup-check.timer' in _business_units(p)
     assert 'pam-trial-restore-check.service' in _bound_units(p)
     assert 'pam-test-expiry.timer' not in _bound_units(p)
     for name in ('pam-trial-backup-check', 'pam-trial-restore-check'):
-        service = (repo / 'ops/server' / (name + '.service.in')).read_text()
-        assert 'MemoryMax=256M' in service and 'CPUQuota=32%' in service
+        service = (repo / 'ops/server' / backup_service_template(p, name + '.service')).read_text()
+        assert 'Type=exec' in service and 'MemoryMax=32M' in service and 'CPUQuota=2%' in service
         assert 'Conflicts=pam-scheduler.service' in service
-        assert 'PrivateNetwork=yes' in service and 'PrivateUsers=yes' in service
-        assert 'CapabilityBoundingSet=\n' in service and 'AmbientCapabilities=\n' in service
+        assert 'pam-trial-monitor.timer pam-trial-monitor.service' in service
+        assert 'PrivateNetwork=' not in service and 'PrivateUsers=' not in service
+        assert 'CapabilityBoundingSet=' not in service and 'EnvironmentFile=' not in service
         assert 'ExecStopPost=@VENV_ROOT@/bin/python -m pam.config.trial_backup_finish' in service
         assert name + '.service' in (repo / 'ops/server/trial-stop.sh').read_text()
     assert '03:10:00 Asia/Shanghai' in (repo / 'ops/server/pam-trial-backup-check.timer.in').read_text()
+    assert backup_service_template(SimpleNamespace(schema_version=1), 'pam-trial-backup-check.service') == 'pam-trial-backup-check.service.in'
+    from pam.config import trial_backup_finish as finish
+    calls = []
+    monkeypatch.setattr(finish, 'assert_trial_operation_allowed', lambda *a, **kw: None)
+    monkeypatch.setattr(finish.subprocess, 'run', lambda argv, **kwargs: calls.append(argv))
+    assert finish.finish_backup('success', profile_loader=lambda: p)
+    assert calls == [['systemctl', '--user', '--no-block', 'start', 'pam-trial-monitor.timer', 'pam-scheduler.service']]
 
 
 def test_v2_carry_reads_original_setting_and_anchor_without_freezing_cursor(v2_layout):
