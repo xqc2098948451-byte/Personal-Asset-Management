@@ -1,3 +1,19 @@
+# 2026-10-29 WU042 V2 冻结方案已集成发布，开始按新版实施
+
+2026-10-29：UDR012/UDR013、BCR012、ACR025、IPCR022按Owner“先调整已经冻结WU42，再按新方案执行”的明确授权前瞻生效。Product12/Architecture26/Plan23，Frontend4与79需求/44WU/100边保持。旧正文/基线/失败完整继承，以下旧时点记录不覆盖本段。
+
+受审Work `9cb6bd5977ac3534ee22ac178bc13e46b2c5c6d9` / tree `520c472ae5af59c47ee1bb562723749dce30d338`，普通main工程merge `dcfb3c592edb789aeca427399d1f44837ee547c9` 的完整树相等；三方面最终独审PASS/0P1/P2，原JSON SHA256：product `e1b7b807cce38a6e3863246ab71c20fc93ea229dd747246d46492f458ff39fbf`、architecture `d9aa44eb3eaa55d6e7a1a4252ff8e0b25c6320196edc2edaee657f2d119e0211`、plan `4e181d4f59a9db9ef682162009f915d3696a4b33dd038b7f748c7ff165c8c4dc`。此为已发生的治理集成，不是实际runtime准入。
+
+V2先实际完成最低备份恢复、持续备份/容量、可信监测、核心HTTPS、G1/G2差异兼容、预算/唯一停止/日历月及独立集成，才记录一次S/E；G3两轮真实日期和完整G4/G6/G7移入月内，保持PENDING至真实关闭。WU042仍未完成、40/44、S/E=null；只有所有验收真实闭合/独审/集成才41/44。个人恢复点保留，普通采集备份按key最新有效业务日成功替代；目前实现仍PENDING，未改主机/运行配置/数据/包或执行清理。
+
+Owner不重复全量要求前瞻替代本次冲突条款：feeccbd/cf0ecafd full是基底证据，新RC作必要差异定向/安全/恢复/集成并独审，不称新RC全量重测。原期限2026-11-04 09:10:56 Asia/Shanghai在S前有效；真实S后E=本地加一日历月<=31日，到E停止/report/pause。正式独立副本Gate5、OwnerGate8、生产Gate9和WU039/043/044保持原门槛，无新增费用/来源/真实资产/关机。
+
+下面固定本版delta的既存Work/blob。未变规范从 `daead9494b5223298a2783eaf1365b61832bbb34` 的上一manifest继承；新MMA仅允许追加已列明的publication/runtime/progress事实层，表中yaml正文绑定不被误作当前文件完全相等。此次metadata自己的精确SHA/独审/merge/push/fresh远端结果由仓库外 `D:/Asset Manage/wu041-wu042-trial-20261028/wu042/v2/governance-publication-return.json` 事后记录，不预报自身SHA。
+
+执行设计：[分阶段试运行](superpowers/specs/2026-10-29-wu042-staged-trial-latest-market-design.md)；实施计划：[V2计划](superpowers/plans/2026-10-29-wu042-staged-trial-latest-market.md)。下方旧G3-G7必须全部先完成再起月的顺序，仅对旧V1有效。
+
+---
+
 # 2026-10-29 新增数据保留决定：个人备份保留，采集数据仅保留最新有效日；待实现
 
 Owner 明确要求个人数据备份，采集数据只备份一天，有新数据后旧数据可以删除。决定和实施解释见 [UDR-012](decisions/UDR-012-personal-backup-latest-market-data.md)。个人持仓/确认/策略/历史/更正继续保存；普通采集资料按成功发布的新有效数据替代，失败不清空最后有效值，历史已冻结结果及必要来源摘要继续保留。采集历史删除后，完整重算或趋势分析可能不可用，不能把缺失输入伪造为正常。

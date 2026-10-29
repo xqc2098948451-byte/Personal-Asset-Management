@@ -1,3 +1,9 @@
+# 2026-10-29 V2 冻结政策发布事实层
+
+对应新增 `wu042_staged_trial_v2_policy_publication`。受审Work 9cb6bd5977ac3534ee22ac178bc13e46b2c5c6d9，工程merge dcfb3c592edb789aeca427399d1f44837ee547c9，三方面独审PASS0。仅政策已集成发布，runtime map仍待新RC和实际运行核对；40/44、WU042未完成、S/E=null。此处允许的metadata层不重写下方规范或旧实际证据。
+
+---
+
 # 2026-10-29 WU042 分阶段试运行 V2（治理候选，待独审发布）
 
 [UDR-013](../decisions/UDR-013-wu042-staged-trial-admission.md) 前瞻替代旧WU042全验收先于起月的冲突条款；目标Product12/Architecture26/Plan23，Frontend4不变。个人备份/最新市场替换按UDR012；正式Gate5/8/9不变。当前40/44、WU042未完成、S/E=null。
