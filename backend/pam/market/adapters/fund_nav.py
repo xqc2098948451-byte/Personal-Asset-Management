@@ -192,7 +192,10 @@ def parse_nav(contract, body, *, observed_on):
     return ParsedNAV(nav,locator)
 
 class FundNAVAdapter:
-    def __init__(self, store, owners, *, client=None):
+    def __init__(self, store, owners, *, client=None, validation_mode='LEGACY_VALIDATION_V1'):
+        if type(validation_mode) is not str or validation_mode not in ('LEGACY_VALIDATION_V1', 'NORMAL_V2'):
+            raise ValueError('Unknown NAV validation mode.')
+        self._validation_mode = validation_mode
         self.store, self.owners = store, owners
         # The same client shares budgets across both E Fund/Morgan exact scopes.
         self.client = client if client is not None else _PUBLIC_NAV_CLIENT
@@ -219,6 +222,9 @@ class FundNAVAdapter:
             conflict = len({r.payload_hash for r in active}) > 1
             return bridge or row.pk in {r.pk for r in latest.rows} or (conflict and row.pk in {r.pk for r in active})
         if reference.startswith('SOURCE01_VALIDATION:'):
+            # Normal runtime cannot retire an existing formal validation window.
+            if self._validation_mode == 'NORMAL_V2':
+                return True
             return self.validation_active
         return None
 
@@ -331,7 +337,7 @@ class FundNAVAdapter:
             scope_ref = f'NAV_SCOPE:{source.pk}:{contract.key}'
             if not ActiveScope.objects.filter(owner_id=OWNER,source=source,semantic_key=contract.key).exists():
                 ActiveScope.objects.create(owner_id=OWNER,source=source,semantic_key=contract.key,reference=scope_ref)
-            if self.validation_active:
+            if self._validation_mode == 'LEGACY_VALIDATION_V1' and self.validation_active:
                 validation_group = uuid4()
                 _pin_rows(OWNER,f'SOURCE01_VALIDATION:{source.pk}',[row.pk],'SOURCE_VALIDATION',
                     'Full effective SOURCE01 implementation/RC validation window',True,False,None,validation_group)
