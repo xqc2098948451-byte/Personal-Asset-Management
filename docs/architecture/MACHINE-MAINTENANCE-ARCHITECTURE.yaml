@@ -1,4 +1,31 @@
 {
+  "wu042_staged_trial_v2_policy_publication": {
+    "kind": "GOVERNANCE_FROZEN_PUBLICATION_LOCAL_REMOTE_PENDING",
+    "reviewed_work": "9cb6bd5977ac3534ee22ac178bc13e46b2c5c6d9",
+    "reviewed_tree": "520c472ae5af59c47ee1bb562723749dce30d338",
+    "ordinary_engineering_merge": "dcfb3c592edb789aeca427399d1f44837ee547c9",
+    "review_sha256": {
+      "product": "e1b7b807cce38a6e3863246ab71c20fc93ea229dd747246d46492f458ff39fbf",
+      "architecture": "d9aa44eb3eaa55d6e7a1a4252ff8e0b25c6320196edc2edaee657f2d119e0211",
+      "plan": "4e181d4f59a9db9ef682162009f915d3696a4b33dd038b7f748c7ff165c8c4dc"
+    },
+    "target_baselines": {
+      "product": 12,
+      "architecture": 26,
+      "plan": 23,
+      "frontend": 4
+    },
+    "progress": "40/44",
+    "WU042": "V2_IMPLEMENTATION_PENDING",
+    "S": null,
+    "E": null,
+    "minimum_admission": "REQUIRED_BEFORE_ACTUAL_S",
+    "in_month_acceptance": "G3_FULL_G4_FULL_G6_FULL_G7_PENDING",
+    "runtime_deployed_by_publication": false,
+    "full_suite_rerun": false,
+    "production_authorized": false,
+    "normative_mma_work_blob": "94864a381e2ce15928f49b7e3c8c7f49eaa58d25"
+  },
   "wu042_staged_trial_v2_policy_candidate": {
     "kind": "GOVERNANCE_CANDIDATE_NOT_PUBLISHED",
     "authority": "UDR012/UDR013/BCR012/ACR025/IPCR022",
