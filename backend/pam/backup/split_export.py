@@ -20,6 +20,30 @@ from .package import (BackupInvalid, _hash, _safe_root, _snapshot, _write, acqui
     _reconcile_abandoned_lease, _require_backup_publication_allowed)
 
 
+def _personal_from_snapshot(snapshot, database, record):
+    """Shared pure projection; caller owns the single snapshot and protection lease."""
+    applied = contract.migrations(snapshot)
+    if applied != sorted([list(key) for key in MigrationLoader(None).disk_migrations]):
+        raise BackupInvalid('PERSONAL source migrations are incompatible.')
+    tables = contract.projection(snapshot)
+    payload = dict(format=contract.FORMAT, component='PERSONAL',
+        snapshot_id=str(record.pk), tables=tables)
+    raw = contract.canonical(payload)
+    if len(raw) > contract.MAX_PERSONAL_BYTES:
+        raise BackupInvalid('PERSONAL byte bound exceeded.')
+    personal_hash = hashlib.sha256(raw).hexdigest()
+    manifest = dict(format=contract.FORMAT, component='PERSONAL',
+        copy_scope='LOCAL_ONLY', independent_copy='NOT_DELIVERED',
+        backup_id=str(record.pk), snapshot_id=str(record.pk),
+        snapshot_at=record.snapshot_at.isoformat(), schema_version=1,
+        migrations=applied, schema_hash=contract.schema_hash(snapshot),
+        source_snapshot_sha256=_hash(database), personal_hash=personal_hash,
+        row_counts={t: len(v['rows']) for t, v in tables.items()},
+        table_hashes=contract.table_hashes(tables),
+        files={'personal.json': dict(sha256=personal_hash, size=len(raw))})
+    return raw, manifest
+
+
 def create_personal_backup(store, package_root, *, owner=None):
     """Return a durable BackupRecord for a plaintext PERSONAL v2 directory.
 
@@ -58,25 +82,8 @@ def create_personal_backup(store, package_root, *, owner=None):
                 os.chmod(database, 0o600)
                 record.snapshot_at = timezone.now()
                 with closing(sqlite3.connect(f'file:{database.as_posix()}?mode=ro', uri=True)) as snapshot:
-                    applied = contract.migrations(snapshot)
-                    if applied != sorted([list(key) for key in MigrationLoader(None).disk_migrations]):
-                        raise BackupInvalid('PERSONAL source migrations are incompatible.')
-                    tables = contract.projection(snapshot)
-                    payload = dict(format=contract.FORMAT, component='PERSONAL',
-                        snapshot_id=str(record.pk), tables=tables)
-                    raw = contract.canonical(payload)
-                    if len(raw) > contract.MAX_PERSONAL_BYTES:
-                        raise BackupInvalid('PERSONAL byte bound exceeded.')
-                    personal_hash = hashlib.sha256(raw).hexdigest()
-                    manifest = dict(format=contract.FORMAT, component='PERSONAL',
-                        copy_scope='LOCAL_ONLY', independent_copy='NOT_DELIVERED',
-                        backup_id=str(record.pk), snapshot_id=str(record.pk),
-                        snapshot_at=record.snapshot_at.isoformat(), schema_version=1,
-                        migrations=applied, schema_hash=contract.schema_hash(snapshot),
-                        source_snapshot_sha256=_hash(database), personal_hash=personal_hash,
-                        row_counts={t: len(v['rows']) for t, v in tables.items()},
-                        table_hashes=contract.table_hashes(tables),
-                        files={'personal.json': dict(sha256=personal_hash, size=len(raw))})
+                    raw, manifest = _personal_from_snapshot(snapshot, database, record)
+                    personal_hash = manifest['personal_hash']
                 _write(staging / 'personal.json', raw)
                 manifest_raw = contract.canonical(manifest)
                 if len(manifest_raw) > contract.MAX_MANIFEST_BYTES:

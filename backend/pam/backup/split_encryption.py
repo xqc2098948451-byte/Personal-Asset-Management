@@ -1,0 +1,273 @@
+"""Real age CLI transport for each closed v2 component; v1 is untouched.
+
+Only public recipient fingerprints and ciphertext hashes persist. An operator
+supplies a separate identity file during a restore; it is never read or logged
+by Python. Independent/off-host delivery remains an external qualification.
+"""
+from contextlib import contextmanager
+import hashlib
+import os
+from pathlib import Path
+import re
+import shutil
+import tarfile
+import tempfile
+
+from . import split_contract as personal, split_market_contract as market
+from .encryption import EncryptionError, _age, _RECIPIENT
+from .models import BackupRecord, RestoreTestRecord
+from .package import _hash, _safe_root, _write
+from .restore import RestoreInvalid, _TARGET, _regular
+from .split_restore import _load as load_personal, _read_json, restore_personal
+from .split_market import _load_market, _restore_split_backup_locked, _root_size
+from pam.market.evidence import BodyStore
+from pam.market.body_intents import storage_lock
+from django.utils import timezone
+
+_BODY_ENTRY = re.compile(r'bodies/([0-9a-f]{2})/([0-9a-f]{64})\Z')
+_HEADER = b'age-encryption.org/v1\n'
+MAX_CIPHER_BYTES = market.MAX_PACKAGE_BYTES + 16 * 1024 * 1024
+
+
+def allowed_entry(component, relative):
+    if component == 'PERSONAL':
+        return relative in {'manifest.json', 'personal.json'}
+    if component != 'MARKET_LATEST':
+        return False
+    match = _BODY_ENTRY.fullmatch(relative)
+    return relative in {'manifest.json', 'market.json'} or bool(match and match[1] == match[2][:2])
+
+
+def _durable(record):
+    current = BackupRecord.objects.get(pk=record.pk)
+    if current.status != 'READY' or current.package_name != current.pk.hex:
+        raise EncryptionError('A durable READY split record is required.')
+    return current
+
+
+def _validated(record, root, personal_record=None):
+    package = root / record.package_name
+    BodyStore._check_components(package)
+    _, header = _read_json(package / 'manifest.json', personal.MAX_MANIFEST_BYTES)
+    if type(header) is not dict:
+        raise EncryptionError('Split manifest is invalid.')
+    component = header.get('component')
+    if component == 'PERSONAL':
+        manifest, _ = load_personal(record, package)
+    elif component == 'MARKET_LATEST' and personal_record is not None:
+        primary = _durable(personal_record)
+        if primary.owner_id != record.owner_id:
+            raise EncryptionError('Split component owners differ.')
+        pm, tables = load_personal(primary, root / primary.package_name)
+        manifest, _ = _load_market(record, package, primary, pm, tables)
+    else:
+        raise EncryptionError('Unsupported split component or absent PERSONAL binding.')
+    return component, manifest
+
+
+@storage_lock()
+def encrypt_split_package(record, package_root, recipient, *, personal_record=None, age_executable='age'):
+    """Validate plaintext first, then publish one new ciphertext plus bound receipt."""
+    if type(recipient) is not str or not _RECIPIENT.fullmatch(recipient):
+        raise EncryptionError('An X25519 age recipient is required.')
+    current = _durable(record)
+    root = _safe_root(package_root)
+    final, descriptor = root / (current.pk.hex + '.age'), root / (current.pk.hex + '.age.json')
+    if final.exists() or descriptor.exists() or current.encrypted_sha256 or current.recipient_fingerprint:
+        raise EncryptionError('This split record already has ciphertext binding.')
+    try:
+        component, manifest = _validated(current, root, personal_record)
+        total = sum(info['size'] for info in manifest['files'].values()) + personal.MAX_MANIFEST_BYTES
+        # Include plaintext, tar and ciphertext together; the external private
+        # root budget also needs qualification on the native host.
+        peak = total * 2 + 16 * 1024 * 1024
+        if (_root_size(root) + peak > market.MAX_PRIVATE_BYTES or
+                shutil.disk_usage(root).free < 10 * 1024**3 + peak):
+            raise EncryptionError('Split encryption private peak bound exceeded.')
+        with tempfile.TemporaryDirectory(prefix='.age-', dir=root) as scratch:
+            archive, output = Path(scratch) / 'package.tar', Path(scratch) / 'package.age'
+            os.chmod(scratch, 0o700)
+            with tarfile.open(archive, 'w', format=tarfile.USTAR_FORMAT) as tar:
+                for relative in ('manifest.json', *sorted(manifest['files'])):
+                    if not allowed_entry(component, relative):
+                        raise EncryptionError('Split component entry contract differs.')
+                    source = root / current.package_name / relative
+                    _regular(source)
+                    info = tarfile.TarInfo(current.pk.hex + '/' + relative)
+                    info.size, info.mode = source.stat().st_size, 0o600
+                    with source.open('rb') as stream:
+                        tar.addfile(info, stream)
+            os.chmod(archive, 0o600)
+            _age(age_executable, ['-r', recipient, '-o', output, archive])
+            _regular(output)
+            if output.stat().st_size > MAX_CIPHER_BYTES or output.stat().st_size <= len(_HEADER):
+                raise EncryptionError('Split ciphertext size differs.')
+            with output.open('rb') as stream:
+                if stream.read(len(_HEADER)) != _HEADER:
+                    raise EncryptionError('Split ciphertext header differs.')
+            os.chmod(output, 0o600)
+            cipher_hash = _hash(output)
+            fingerprint = hashlib.sha256(recipient.encode('ascii')).hexdigest()
+            receipt = dict(format='pam-split-age-v2', backup_id=str(current.pk), component=component,
+                manifest_sha256=current.manifest_sha256, cipher_sha256=cipher_hash,
+                cipher_size=output.stat().st_size, recipient_fingerprint=fingerprint)
+            os.rename(output, final)
+            _write(descriptor, personal.canonical(receipt))
+            current.encrypted_sha256, current.recipient_fingerprint = cipher_hash, fingerprint
+            current.save(update_fields=['encrypted_sha256', 'recipient_fingerprint'])
+            record.encrypted_sha256, record.recipient_fingerprint = cipher_hash, fingerprint
+            return final
+    except (RestoreInvalid, OSError, ValueError, TypeError, KeyError, tarfile.TarError) as exc:
+        raise EncryptionError('Split plaintext or encryption validation failed.') from exc
+
+
+def _cipher_receipt(record, packages):
+    cipher = packages / (record.pk.hex + '.age')
+    descriptor = packages / (record.pk.hex + '.age.json')
+    _regular(cipher)
+    _, receipt = _read_json(descriptor, personal.MAX_MANIFEST_BYTES)
+    fields = {'format', 'backup_id', 'component', 'manifest_sha256', 'cipher_sha256', 'cipher_size', 'recipient_fingerprint'}
+    if (type(receipt) is not dict or set(receipt) != fields or receipt['format'] != 'pam-split-age-v2' or
+            receipt['backup_id'] != str(record.pk) or receipt['manifest_sha256'] != record.manifest_sha256 or
+            receipt['component'] not in {'PERSONAL', 'MARKET_LATEST'} or
+            not personal.SHA256.fullmatch(record.encrypted_sha256) or
+            not personal.SHA256.fullmatch(record.recipient_fingerprint) or
+            receipt['cipher_sha256'] != record.encrypted_sha256 or
+            receipt['recipient_fingerprint'] != record.recipient_fingerprint or
+            type(receipt['cipher_size']) is not int or
+            not len(_HEADER) < receipt['cipher_size'] <= MAX_CIPHER_BYTES or
+            cipher.stat().st_size != receipt['cipher_size'] or _hash(cipher) != record.encrypted_sha256):
+        raise EncryptionError('Split ciphertext/recipient/durable-record binding differs.')
+    return cipher, receipt
+
+
+def _extract(record, component, archive, scratch):
+    if archive.stat().st_size > MAX_CIPHER_BYTES:
+        raise EncryptionError('Decrypted split archive size exceeded.')
+    package = scratch / record.pk.hex
+    package.mkdir(mode=0o700)
+    total, seen = 0, set()
+    with tarfile.open(archive, 'r:') as tar:
+        for member in tar:
+            prefix = record.pk.hex + '/'
+            relative = member.name[len(prefix):] if member.name.startswith(prefix) else ''
+            bound = personal.MAX_MANIFEST_BYTES if relative == 'manifest.json' else personal.MAX_PERSONAL_BYTES if component == 'PERSONAL' else market.MAX_MARKET_BYTES if relative == 'market.json' else market.MAX_BODY_BYTES
+            total += member.size
+            if (not member.isfile() or member.issparse() or member.pax_headers or
+                    not member.name.startswith(prefix) or not allowed_entry(component, relative) or
+                    relative in seen or type(member.size) is not int or not 0 <= member.size <= bound or
+                    total > market.MAX_PACKAGE_BYTES or len(seen) >= personal.MAX_TOTAL_ROWS):
+                raise EncryptionError('Decrypted split archive entry differs or exceeds bound.')
+            seen.add(relative)
+            source = tar.extractfile(member)
+            if source is None:
+                raise EncryptionError('Decrypted split entry is unreadable.')
+            destination = package / relative
+            destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0)
+            descriptor = os.open(destination, flags, 0o600)
+            with os.fdopen(descriptor, 'wb') as output:
+                remaining = member.size
+                while remaining:
+                    chunk = source.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        raise EncryptionError('Decrypted split entry is truncated.')
+                    output.write(chunk)
+                    remaining -= len(chunk)
+                output.flush()
+                os.fsync(output.fileno())
+    if 'manifest.json' not in seen:
+        raise EncryptionError('Decrypted split manifest is missing.')
+
+
+@contextmanager
+def _decrypted_locked(records, package_root, restore_root, identity_path, age_executable):
+    packages, root = _safe_root(package_root), _safe_root(restore_root)
+    identity = Path(identity_path).absolute()
+    refreshed = [_durable(record) for record in records]
+    if any(before.owner_id != after.owner_id for before, after in zip(records, refreshed, strict=True)):
+        raise EncryptionError('Encrypted split durable owner changed before read protection.')
+    records = refreshed
+    attempts = [RestoreTestRecord.objects.create(backup=record, owner_id=record.owner_id, status='RUNNING') for record in records]
+    try:
+        if (identity.is_relative_to(packages) or identity.is_relative_to(root) or
+                packages == root or packages.is_relative_to(root) or root.is_relative_to(packages)):
+            raise EncryptionError('A separate temporary restore identity and isolated roots are required.')
+        BodyStore._check_components(identity)
+        _regular(identity)
+        if os.name == 'posix' and identity.stat().st_mode & 0o077:
+            raise EncryptionError('Restore identity permissions are too broad.')
+        checked = [(record, *_cipher_receipt(record, packages)) for record in records]
+        peak = sum(receipt['cipher_size'] * 2 for _, _, receipt in checked)
+        if (_root_size(packages) + _root_size(root) + peak > market.MAX_PRIVATE_BYTES or
+                shutil.disk_usage(packages).free < 10 * 1024**3 + peak):
+            raise EncryptionError('Split decryption private peak bound exceeded.')
+        # Scratch is below packages (not restores); the unchanged PERSONAL gate
+        # still requires its package and restore roots to be disjoint.
+        with tempfile.TemporaryDirectory(prefix='.decrypt-', dir=packages) as work:
+            scratch = Path(work)
+            os.chmod(scratch, 0o700)
+            for record, cipher, receipt in checked:
+                archive = scratch / (record.pk.hex + '.tar')
+                _age(age_executable, ['-d', '-i', identity, '-o', archive, cipher])
+                _regular(archive)
+                os.chmod(archive, 0o600)
+                _extract(record, receipt['component'], archive, scratch)
+                archive.unlink()
+            yield scratch
+        for attempt in attempts:
+            attempt.status, attempt.finished_at = 'PASS', timezone.now()
+            attempt.integrity = dict(component_decryption_verified=True, cipher_sha256=attempt.backup.encrypted_sha256,
+                manifest_sha256=attempt.backup.manifest_sha256, recipient_fingerprint=attempt.backup.recipient_fingerprint)
+            attempt.save(update_fields=['status', 'finished_at', 'integrity'])
+    except Exception as exc:
+        for attempt in attempts:
+            attempt.status, attempt.finished_at = 'FAILED', timezone.now()
+            attempt.error_category = 'SPLIT_ENCRYPTION_FAILURE'
+            attempt.save(update_fields=['status', 'finished_at', 'error_category'])
+        if isinstance(exc, (RestoreInvalid, OSError, ValueError, TypeError, KeyError, tarfile.TarError)):
+            raise EncryptionError('Encrypted split restore validation failed.') from exc
+        raise
+
+
+@contextmanager
+def _decrypted(records, package_root, restore_root, identity_path, age_executable):
+    with storage_lock():
+        with _decrypted_locked(records, package_root, restore_root, identity_path, age_executable) as scratch:
+            yield scratch
+
+
+def _new_target(root, target_name):
+    root = _safe_root(root)
+    if type(target_name) is not str or not _TARGET.fullmatch(target_name):
+        raise EncryptionError('Encrypted split target name invalid.')
+    target = root / target_name
+    BodyStore._check_components(target)
+    if target.exists():
+        raise EncryptionError('Encrypted split restore requires a new target.')
+
+
+def restore_encrypted_personal(record, package_root, restore_root, target_name, identity_path,
+        *, age_executable='age', owner=None):
+    current = _durable(record)
+    if current.owner_id != (owner.pk if owner else None):
+        raise EncryptionError('Encrypted PERSONAL owner differs.')
+    _new_target(restore_root, target_name)
+    with _decrypted([current], package_root, restore_root, identity_path, age_executable) as scratch:
+        component, _ = _validated(current, scratch)
+        if component != 'PERSONAL':
+            raise EncryptionError('Encrypted PERSONAL component is required.')
+        return restore_personal(current, scratch, restore_root, target_name, owner=owner)
+
+
+def restore_encrypted_split(result, package_root, restore_root, target_name, identity_path,
+        *, age_executable='age', owner=None):
+    primary, attached = _durable(result.personal_record), _durable(result.market_record)
+    if any(r.owner_id != (owner.pk if owner else None) for r in (primary, attached)):
+        raise EncryptionError('Encrypted split owner differs.')
+    _new_target(restore_root, target_name)
+    with _decrypted([primary, attached], package_root, restore_root, identity_path, age_executable) as scratch:
+        if _validated(primary, scratch)[0] != 'PERSONAL' or _validated(attached, scratch, primary)[0] != 'MARKET_LATEST':
+            raise EncryptionError('Encrypted split pair differs.')
+        # Both complete plaintext components are validated before target creation.
+        return _restore_split_backup_locked(result, scratch, restore_root, target_name, owner=owner)
