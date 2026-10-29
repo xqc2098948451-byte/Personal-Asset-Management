@@ -161,8 +161,13 @@ def _verify_restore(source, target):
     return before, after, original_counts, restored_counts
 
 
-def run_trial_backup_check(profile, *, identity_path=None, store=None):
+def run_trial_backup_check(profile, *, identity_path=None, store=None, verify_existing=False):
     """Run with scheduler stopped; the caller owns any later scheduler restart."""
+    if getattr(profile, 'schema_version', 1) == 2:
+        from .trial_v2 import run_trial_backup_v2
+        return run_trial_backup_v2(profile, identity_path=identity_path, store=store, verify_existing=verify_existing)
+    if verify_existing:
+        raise TrialBackupError('TRIAL_V2_EXISTING_PAIR_REQUIRED')
     try:
         assert_trial_operation_allowed(profile, operation='backup')
         database = _database_binding(profile)

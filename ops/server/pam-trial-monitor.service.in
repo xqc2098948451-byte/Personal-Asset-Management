@@ -16,6 +16,6 @@ KillMode=control-group
 StandardOutput=append:@DATA_ROOT@/logs/monitor.log
 StandardError=inherit
 LimitFSIZE=1048576
-TimeoutStartSec=45s
+TimeoutStartSec=180s
 ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.lifetime --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@
 ExecStart=@VENV_ROOT@/bin/python -m pam.config.trial_monitor --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@

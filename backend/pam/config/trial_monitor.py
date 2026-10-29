@@ -95,7 +95,7 @@ def _tls_alive(profile):
 
 def read_system(profile, *, now):
     units = {}
-    for unit in UNITS:
+    for unit in _units(profile):
         result = subprocess.run(['systemctl', '--user', 'show', unit, '--property=LoadState,ActiveState,Result,NRestarts,OOMPolicy'],
             capture_output=True, text=True, check=True, timeout=2)
         fields = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
@@ -120,6 +120,10 @@ def utc_now():
     return datetime.now(timezone.utc)
 
 
+def _units(profile):
+    return UNITS + (('pam-trial-backup-check.timer',) if getattr(profile, 'schema_version', 1) == 2 else ())
+
+
 def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read_system, db_reader=read_database):
     # Explicit now remains a fixed-clock compatibility contract for callers.
     # The runtime entry point passes the clock itself through slow observations.
@@ -141,7 +145,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
     status = dict(schema_version=1, kind='TrialRuntimeStatusV1', sampled_at=started_at.isoformat(),
         scope_sha256=profile.scope_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
         status='UNKNOWN', database='UNKNOWN', notification='NOT_CONFIGURED', backup='UNKNOWN',
-        units={unit: dict(active=None, failed=None, restarts=None) for unit in UNITS},
+        units={unit: dict(active=None, failed=None, restarts=None) for unit in _units(profile)},
         jobs=[], lease='UNKNOWN', tls_alive='UNKNOWN', tls_not_after=None,
         storage=dict(code_bytes=None, private_bytes=None, free_bytes=None),
         resources=dict(MemoryCurrent=None, MemoryPeak=None, CPUUsageNSec=None, MemoryMax=None, quota_verified=False),
@@ -150,7 +154,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         snapshot_eligibility='UNKNOWN', backup_records=[], restore=None, reasons=[])
     try:
         system = system_reader(profile, now=started_at)
-        for unit in UNITS:
+        for unit in _units(profile):
             raw = system.get('units', {}).get(unit, {})
             status['units'][unit] = dict(active=raw.get('active') if type(raw.get('active')) is bool else None,
                 failed=raw.get('failed') if type(raw.get('failed')) is bool else None, restarts=_count(raw.get('restarts')))
@@ -234,6 +238,14 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
     # Receipt and configuration reads can also cross freshness or expiry limits.
     sampled_at = observe()
     status['sampled_at'] = sampled_at.isoformat()
+    if getattr(profile, 'schema_version', 1) == 2:
+        from .trial_backup_status import read_backup_status
+        status['backup_details'] = read_backup_status(profile, now=sampled_at)
+        status['backup'] = 'LOCAL_ONLY' if (status['backup_details']['daily_status'] == 'CURRENT'
+            and status['backup_details']['restore_status'] == 'VERIFIED') else 'UNKNOWN'
+        # Backup reads can cross a strict heartbeat/expiry boundary as well.
+        sampled_at = observe()
+        status['sampled_at'] = sampled_at.isoformat()
     if clock_untrusted and 'SYSTEM_UNAVAILABLE' not in status['reasons']:
         status['reasons'].append('SYSTEM_UNAVAILABLE')
     try:
@@ -272,7 +284,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         and status['tls_alive'] == 'ALIVE' and status['tls_not_after'] and status['authorization_remaining_seconds']
         and len(status['jobs']) == len(profile.jobs) and all(item['enabled'] and item['last_success_at'] and item['overdue'] is False for item in status['jobs'])
         and all(u['active'] is True and u['failed'] is False and u['restarts'] is not None for u in status['units'].values())
-        and len(status['units']) == len(UNITS) and storage and all(v is not None for v in storage.values())
+        and len(status['units']) == len(_units(profile)) and storage and all(v is not None for v in storage.values())
         and status['resources'].get('MemoryMax') == 992 * 1024**2 and status['resources'].get('quota_verified') is True):
         status['status'] = 'HEALTHY'
     return status
@@ -306,7 +318,8 @@ def _public_status(status):
         'overdue', 'code_bytes', 'private_bytes', 'free_bytes', 'MemoryCurrent', 'MemoryPeak', 'CPUUsageNSec',
         'MemoryMax', 'quota_verified', 'job', 'accepted_date', 'source', 'local_date', 'phase', 'count',
         'generation', 'valuation_date', 'valuation_at', 'input_hash', 'period', 'coverage', 'captured_at',
-        'scope', 'finished_at', 'encrypted_sha256', *UNITS}
+        'scope', 'finished_at', 'encrypted_sha256', 'backup_details', 'copy_scope', 'daily_status', 'restore_status',
+        'last_encrypted_restore_at', 'personal_points', 'error_category', 'pam-trial-backup-check.timer', *UNITS}
     def safe(value):
         if isinstance(value, dict):
             return {key: safe(item) for key, item in value.items() if key in allowed}

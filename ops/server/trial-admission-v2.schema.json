@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "kind": {
+      "const": "TrialAdmissionEvidenceV2"
+    },
+    "scope_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rc_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "minimum": {
+      "type": "object",
+      "properties": {
+        "BASE_FULL_AND_EXACT_DELTA": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "additionalProperties": false
+        },
+        "G2_COMPATIBILITY": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "additionalProperties": false
+        },
+        "SPLIT_ENCRYPTED_BACKUP_PERSONAL_AND_COMBINED_RESTORE": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "additionalProperties": false
+        },
+        "DAILY_BACKUP_CAPACITY_READINESS": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "additionalProperties": false
+        },
+        "TRUSTWORTHY_MONITOR": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "additionalProperties": false
+        },
+        "CORE_HTTPS_READ_WRITE_RESTART": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "additionalProperties": false
+        },
+        "BUDGET_SOLE_STOP_CALENDAR_MONTH": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "additionalProperties": false
+        },
+        "INDEPENDENT_EXACT_INTEGRATION": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "BASE_FULL_AND_EXACT_DELTA",
+        "G2_COMPATIBILITY",
+        "SPLIT_ENCRYPTED_BACKUP_PERSONAL_AND_COMBINED_RESTORE",
+        "DAILY_BACKUP_CAPACITY_READINESS",
+        "TRUSTWORTHY_MONITOR",
+        "CORE_HTTPS_READ_WRITE_RESTART",
+        "BUDGET_SOLE_STOP_CALENDAR_MONTH",
+        "INDEPENDENT_EXACT_INTEGRATION"
+      ],
+      "additionalProperties": false
+    },
+    "month_required": {
+      "type": "object",
+      "properties": {
+        "G3": {
+          "const": "PENDING"
+        },
+        "G4": {
+          "const": "PENDING"
+        },
+        "G6": {
+          "const": "PENDING"
+        },
+        "G7": {
+          "const": "PENDING"
+        }
+      },
+      "required": [
+        "G3",
+        "G4",
+        "G6",
+        "G7"
+      ],
+      "additionalProperties": false
+    },
+    "progress": {
+      "const": "40/44"
+    },
+    "wu042_status": {
+      "const": "IN_TRIAL_ACCEPTANCE_PENDING"
+    },
+    "production_authorized": {
+      "const": false
+    },
+    "formal_gate5": {
+      "const": "BLOCKED_INDEPENDENT_COPY"
+    },
+    "formal_gate8": {
+      "const": "OWNER_ONLY_UNCLAIMED"
+    },
+    "formal_gate9": {
+      "const": "PRODUCTION_NOT_AUTHORIZED"
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "scope_sha256",
+    "contract_sha256",
+    "rc_manifest_sha256",
+    "minimum",
+    "month_required",
+    "progress",
+    "wu042_status",
+    "production_authorized",
+    "formal_gate5",
+    "formal_gate8",
+    "formal_gate9"
+  ],
+  "additionalProperties": false
+}

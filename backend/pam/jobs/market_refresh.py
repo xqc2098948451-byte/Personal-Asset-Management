@@ -1,5 +1,6 @@
 """Admitted-source job capabilities; registration and imports never execute jobs."""
 from pathlib import Path
+import re
 
 import httpx
 from django.db.models import Count
@@ -91,16 +92,23 @@ def register_market_jobs(*, start_at, version_bindings, configs=None, config_ver
 
 class MarketRefreshJobs:
     def __init__(self, store, owners, *, nav_client=None, quote_adapter=None, date_binding_provider=None,
-                 contract_client=None, clock=utc_now, reader=None, scope_checker=None):
+                 contract_client=None, clock=utc_now, reader=None, scope_checker=None,
+                 nav_validation_mode='LEGACY_VALIDATION_V1', trial_profile_identity=None):
         if quote_adapter is not None and type(quote_adapter) is not ChinaBondABCAdapter:
             raise ValueError('Only the admitted ChinaBondABCAdapter may fetch quotes.')
         self.store, self.owners, self.clock = store, owners, clock
         if scope_checker is not None and not callable(scope_checker):
             raise ValueError('A callable trial scope checker is required.')
         self.scope_checker = scope_checker
+        if trial_profile_identity is not None and (nav_validation_mode != 'NORMAL_V2' or scope_checker is None
+            or type(trial_profile_identity) is not dict
+            or set(trial_profile_identity) != {'profile_sha256', 'contract_sha256', 'scope_sha256', 'rc_manifest_sha256'}
+            or any(type(value) is not str or not re.fullmatch('[0-9a-f]{64}', value) for value in trial_profile_identity.values())):
+            raise ValueError('Exact guarded V2 runtime profile identity required.')
+        self.trial_profile_identity = dict(trial_profile_identity) if trial_profile_identity is not None else None
         root = Path(__file__).resolve().parents[3]
         self.reader = reader or (lambda path: (root / path).read_bytes())
-        self.nav = FundNAVAdapter(store, owners, client=nav_client)
+        self.nav = FundNAVAdapter(store, owners, client=nav_client, validation_mode=nav_validation_mode)
         self.universe = UniverseStore(store, owners)
         self.constraints = PurchaseConstraintStore(store, owners)
         self.quotes = BondQuoteStore(store, owners)
@@ -142,6 +150,8 @@ class MarketRefreshJobs:
             # File/scope checks stay outside the short database transaction.
             self._scope(context, 'publication')
             checkpoint = {'batch': key, 'kind': kind, 'data_date': data_date.isoformat() if data_date else None}
+            if self.trial_profile_identity is not None:
+                checkpoint.update(trial_profile_identity=self.trial_profile_identity, nav_validation_mode='NORMAL_V2')
             published = []
             def mutation():
                 _checked(context)

@@ -59,6 +59,9 @@ def atomic_private_bytes(path, data):
 
 
 def _window(profile, record):
+    if getattr(profile, 'schema_version', 1) == 2:
+        from .trial_v2 import lifetime_window
+        return lifetime_window(profile, record)
     closed(record, 'schema_version profile test_root profile_sha256 scope_sha256 rc_manifest_sha256 acceptance_evidence_sha256 owner_decision_sha256 starts_at expires_at timezone state')
     for key in ('profile_sha256', 'scope_sha256', 'rc_manifest_sha256', 'acceptance_evidence_sha256', 'owner_decision_sha256'):
         digest(record[key])
@@ -87,6 +90,9 @@ def validate_trial_lifetime(profile, record, *, now, allow_expired=False):
 
 
 def _acceptance_hash(profile, evidence, *, now=None):
+    if getattr(profile, 'schema_version', 1) == 2:
+        from .trial_v2 import validate_admission
+        return validate_admission(profile, evidence, now=now or datetime.now(timezone.utc))
     closed(evidence, 'schema_version kind scope_sha256 rc_manifest_sha256 owner_decision_sha256 gates formal_gate5 formal_gate6 formal_gate7 production_authorized')
     if (evidence['schema_version'] != 1 or evidence['kind'] != 'TrialAcceptanceEvidenceV1'
         or evidence['scope_sha256'] != profile.scope_sha256 or evidence['rc_manifest_sha256'] != profile.rc_manifest_sha256
@@ -105,6 +111,9 @@ def commit_trial_start(profile, acceptance_evidence, *, clock):
     current = load_trial_profile(profile.config_root, profile.test_root, now=clock())
     if current.scope_sha256 != profile.scope_sha256 or current.profile_sha256 != profile.profile_sha256:
         raise ValueError('Trial profile changed before admission.')
+    if getattr(profile, 'schema_version', 1) == 2:
+        from .trial_profile import assert_trial_operation_allowed
+        assert_trial_operation_allowed(profile, operation='start', now=clock())
     acceptance_hash = _acceptance_hash(profile, acceptance_evidence, now=clock())
     marker = profile.config_root / 'STOP_REQUESTED'
     if marker.exists() or marker.is_symlink():
@@ -131,6 +140,8 @@ def commit_trial_start(profile, acceptance_evidence, *, clock):
                 rc_manifest_sha256=profile.rc_manifest_sha256, acceptance_evidence_sha256=acceptance_hash,
                 owner_decision_sha256=profile.authority['owner_decision_sha256'], starts_at=start.isoformat(),
                 expires_at=window.expires_at.isoformat(), timezone='Asia/Shanghai', state='RUNNING')
+            if getattr(profile, 'schema_version', 1) == 2:
+                record.update(schema_version=3, profile='TRIAL_MONTH_V2', contract_sha256=profile.contract_sha256)
             atomic_private_json(target, record)
         # Replaying after a failed second write repairs only the SAME start/end.
         atomic_private_json(profile.config_root / 'test-lifetime.json', record)

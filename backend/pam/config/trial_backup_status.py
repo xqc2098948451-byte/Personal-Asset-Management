@@ -1,0 +1,104 @@
+"""Read-only V2 backup observation from closed report plus native SQLite receipts."""
+from contextlib import closing
+from datetime import datetime, timedelta
+from hashlib import sha256
+from pathlib import Path
+import sqlite3
+from urllib.parse import quote
+from uuid import UUID
+
+from .trial_profile import closed, digest, private_bytes, strict_json
+from .trial_v2 import hash_json
+
+
+def _file_hash(path):
+    path = Path(path)
+    if any(p.is_symlink() for p in (path, *path.parents)) or not path.is_file():
+        raise ValueError('V2 backup file unavailable.')
+    value = sha256()
+    with path.open('rb') as stream:
+        for part in iter(lambda: stream.read(65536), b''):
+            value.update(part)
+    return value.hexdigest()
+
+
+def read_backup_status(profile, *, now):
+    result = dict(copy_scope='LOCAL_ONLY', daily_status='UNKNOWN', restore_status='DUE_IDENTITY_REQUIRED',
+        last_encrypted_restore_at=None, personal_points=None, error_category=None)
+    failure_at = None
+    try:
+        root = Path(profile.monitor['report_root'])
+        failure = root / 'trial-backup-v2-failure.json'
+        if failure.exists():
+            failed = strict_json(private_bytes(failure))
+            if (failed.get('kind') == 'PAMTrialBackupFailureV2' and failed.get('scope_sha256') == profile.scope_sha256
+                and failed.get('rc_manifest_sha256') == profile.rc_manifest_sha256):
+                failure_at = datetime.fromisoformat(failed['failed_at'])
+                if not failure_at <= now:
+                    failure_at = None
+        report = strict_json(private_bytes(root / 'trial-backup-v2.json', max_bytes=4*1024*1024))
+        closed(report, 'schema_version kind operation_id started_at completed_at exit_code scope_sha256 contract_sha256 rc_manifest_sha256 profile_sha256 synthetic_owner_id local_day status copy_scope formal_gate5 current restore_status last_encrypted_check personal_points storage_bytes error_category')
+        completed = datetime.fromisoformat(report['completed_at'])
+        if (type(report['schema_version']) is not int or report['schema_version'] != 2 or report['kind'] != 'PAMTrialBackupCheckV2'
+            or report['copy_scope'] != 'LOCAL_ONLY' or type(report['exit_code']) is not int or report['exit_code'] != 0
+            or report['synthetic_owner_id'] != profile.synthetic_owner_id
+            or any(report[k] != getattr(profile, k) for k in ('scope_sha256', 'contract_sha256', 'rc_manifest_sha256'))
+            or completed.utcoffset() is None or not datetime.fromisoformat(report['started_at']) <= completed <= now
+            or type(report['personal_points']) is not int or not 1 <= report['personal_points'] <= 32):
+            raise ValueError('V2 backup report binding rejected.')
+        current = report['current']
+        revision = current['revision_sha256']
+        digest(revision)
+        packages = Path(profile.backup['package_root'])
+        pointer = strict_json(private_bytes(packages / '.market-current/current.json'))
+        value = strict_json(private_bytes(packages / '.market-current' / (revision + '.json'), max_bytes=4*1024*1024))
+        if pointer != {'revision_sha256': revision} or hash_json(value) != revision or dict(value, revision_sha256=revision) != current:
+            raise ValueError('V2 current journal/report differs.')
+        for key, cipher_key in (('backup_id', 'cipher'), ('personal_backup_id', 'personal_cipher')):
+            identity = UUID(current[key]).hex
+            if _file_hash(packages / (identity + '.age')) != current[cipher_key]['cipher_sha256']:
+                raise ValueError('V2 current cipher differs.')
+        uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
+        with closing(sqlite3.connect(uri, uri=True, timeout=1)) as db:
+            db.execute('PRAGMA query_only=ON')
+            def native(identity, backup):
+                row = db.execute('SELECT status,finished_at,integrity FROM backup_restoretestrecord WHERE id=? AND backup_id=? AND owner_id=?',
+                    (UUID(identity).hex, UUID(backup).hex, profile.synthetic_owner_id)).fetchone()
+                if not row or row[0] != 'PASS' or not row[1]:
+                    raise ValueError('V2 actual native restore receipt unavailable.')
+                return row[1], strict_json(row[2].encode())
+            _, integrity = native(current['restore_receipt_id'], current['backup_id'])
+            if integrity != current['restore']:
+                raise ValueError('V2 daily proof differs from native DB receipt.')
+            check = report['last_encrypted_check']
+            if check and check['rc_manifest_sha256'] == profile.rc_manifest_sha256:
+                closed(check, 'checked_at rc_manifest_sha256 personal_restore_id combined_restore_id personal_cipher_sha256 market_cipher_sha256 personal_backup_id market_backup_id snapshot_id source_snapshot_sha256 personal_hash market_hash personal_integrity_sha256 combined_integrity_sha256 combined_target target_files')
+                for kind, backup_key in (('personal', 'personal_backup_id'), ('combined', 'market_backup_id')):
+                    finished, proof = native(check[kind + '_restore_id'], check[backup_key])
+                    if (hash_json(proof) != check[kind + '_integrity_sha256']
+                        or proof.get('encrypted_restore', {}).get('kind') != ('PERSONAL' if kind == 'personal' else 'COMBINED')):
+                        raise ValueError('V2 encrypted native proof differs.')
+                    if any(proof.get(k) != check[k] for k in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash')):
+                        raise ValueError('V2 encrypted snapshot identity differs.')
+                    transport = proof['encrypted_restore']
+                    if transport.get('personal_cipher_sha256') != check['personal_cipher_sha256'] or (
+                        kind == 'combined' and transport.get('market_cipher_sha256') != check['market_cipher_sha256']):
+                        raise ValueError('V2 encrypted cipher identities differ.')
+                    if kind == 'combined':
+                        parsed = datetime.fromisoformat(finished)
+                        expected = datetime.fromisoformat(check['checked_at'])
+                        if parsed.utcoffset() is None:
+                            parsed = parsed.replace(tzinfo=expected.tzinfo)
+                        if parsed != expected or not expected <= now:
+                            raise ValueError('V2 encrypted date differs from native receipt.')
+                result['last_encrypted_restore_at'] = check['checked_at']
+                result['restore_status'] = 'VERIFIED' if now < expected + timedelta(seconds=profile.backup['encrypted_restore_interval_seconds']) else 'OVERDUE_IDENTITY_REQUIRED'
+        daily = datetime.fromisoformat(current['published_at'])
+        result['daily_status'] = 'CURRENT' if daily <= now < daily + timedelta(seconds=profile.backup['daily_interval_seconds'] + 3600) else 'OVERDUE'
+        result['personal_points'] = report['personal_points']
+        if failure_at and completed <= failure_at:
+            result.update(daily_status='FAILED', error_category='TRIAL_SPLIT_BACKUP_FAILED')
+    except (OSError, ValueError, TypeError, KeyError, sqlite3.Error):
+        result.update(daily_status='FAILED' if failure_at else 'UNKNOWN', restore_status='UNKNOWN',
+            error_category='TRIAL_SPLIT_BACKUP_FAILED' if failure_at else None)
+    return result

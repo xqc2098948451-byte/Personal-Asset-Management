@@ -28,10 +28,12 @@ def validate_lifetime(config_root, test_root, now=None):
         raise ValueError('Test lifetime owner/mode rejected.')
     from .trial_profile import strict_json
     record = strict_json(path.read_bytes())
-    if type(record) is dict and record.get('schema_version') == 2:
+    if type(record) is dict and type(record.get('schema_version')) is int and record['schema_version'] in (2, 3):
         from .trial_profile import load_trial_profile
         from .trial_lifecycle import validate_trial_lifetime
-        profile = load_trial_profile(config_root, test_root)
+        profile = load_trial_profile(config_root, test_root, now=now)
+        if (record['schema_version'] == 3) != (getattr(profile, 'schema_version', 1) == 2):
+            raise ValueError('Explicit lifetime/profile version mismatch.')
         return validate_trial_lifetime(profile, record, now=now or datetime.now(timezone.utc))
     if (Path(config_root) / 'trial-start.json').exists():
         raise ValueError('Cannot replace an admitted trial with a seven-day window.')
@@ -41,6 +43,9 @@ def validate_lifetime(config_root, test_root, now=None):
         profile = load_trial_profile(config_root, test_root, now=now)
         if profile.phase != 'validation':
             raise ValueError('Observation requires the immutable month start record.')
+        if getattr(profile, 'schema_version', 1) == 2:
+            if datetime.fromisoformat(record.get('expires_at', '')) != datetime(2026, 11, 4, 1, 10, 56, tzinfo=timezone.utc):
+                raise ValueError('V2 cannot extend the original pre-start deadline.')
     if (type(record) is not dict or set(record) != {'test_root', 'starts_at', 'expires_at'}
             or any(type(value) is not str for value in record.values())
             or not Path(record['test_root']).is_absolute()

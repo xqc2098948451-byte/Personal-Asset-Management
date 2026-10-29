@@ -1,0 +1,29 @@
+[Unit]
+Description=PAM existing split pair encrypted restore with one-time test identity
+Conflicts=pam-scheduler.service pam-trial-backup-check.service
+After=pam-scheduler.service
+OnFailure=pam-test-expiry.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=@RELEASE_ROOT@/backend
+EnvironmentFile=@CONFIG_ROOT@/web.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=yes
+PrivateUsers=yes
+PrivateNetwork=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+Slice=pam-trial.slice
+MemoryMax=256M
+CPUQuota=32%
+TasksMax=32
+KillMode=control-group
+StandardOutput=append:@DATA_ROOT@/logs/backup.log
+StandardError=inherit
+TimeoutStartSec=600s
+ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.lifetime --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@
+ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.storage_guard --root @TEST_ROOT@ --check-only
+ExecStart=@VENV_ROOT@/bin/python manage.py trial_backup_check --trial-profile @CONFIG_ROOT@/trial-profile.json --verify-existing --identity-path /home/pamtest/wu042-v2-once.identity
+ExecStopPost=@VENV_ROOT@/bin/python -m pam.config.trial_backup_finish

@@ -15,6 +15,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument('--trial-profile', required=True)
         parser.add_argument('--identity-path')
+        parser.add_argument('--verify-existing', action='store_true')
 
     def handle(self, *args, **options):
         try:
@@ -22,7 +23,8 @@ class Command(BaseCommand):
             if not path.is_absolute() or path.name != 'trial-profile.json' or path.parent.name != 'config' or '..' in path.parts:
                 raise ValueError('Canonical trial profile required.')
             profile = load_trial_profile(path.parent, path.parent.parent)
-            report = run_trial_backup_check(profile, identity_path=options['identity_path'])
+            report = run_trial_backup_check(profile, identity_path=options['identity_path'],
+                verify_existing=options['verify_existing'])
         except Exception as exc:
             category = exc.category if isinstance(exc, TrialBackupError) else 'TRIAL_PROFILE_REJECTED'
             self.stderr.write(json.dumps(dict(schema_version=1, kind='PAMTrialBackupCheckFailure',

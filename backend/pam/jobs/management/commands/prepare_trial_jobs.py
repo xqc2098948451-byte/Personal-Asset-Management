@@ -24,6 +24,8 @@ class Command(BaseCommand):
         if not path.is_absolute() or path != config / 'trial-profile.json':
             raise CommandError('Exact configured private trial profile required.')
         profile = load_trial_profile(config, config.parent)
+        if getattr(profile, 'schema_version', 1) == 2:
+            raise CommandError('V2 must carry existing jobs without registration or activation.')
         assert_trial_operation_allowed(profile, operation='start')
         with ProcessLock.for_database(profile.db_path):
             if SchedulerLease.objects.filter(expires_at__gt=timezone.now()).exists():

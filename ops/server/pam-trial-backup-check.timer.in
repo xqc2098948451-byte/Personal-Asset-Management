@@ -1,0 +1,10 @@
+[Unit]
+Description=PAM daily split LOCAL_ONLY backup
+
+[Timer]
+OnCalendar=*-*-* 03:10:00 Asia/Shanghai
+Persistent=yes
+Unit=pam-trial-backup-check.service
+
+[Install]
+WantedBy=timers.target
