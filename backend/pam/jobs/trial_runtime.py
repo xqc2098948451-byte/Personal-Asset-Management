@@ -53,6 +53,9 @@ def _database(profile):
 
 def validate_trial_definitions(profile, *, require_enabled=True):
     _database(profile)
+    if getattr(profile, 'schema_version', 1) == 2:
+        from pam.config.trial_v2 import validate_carry_database
+        validate_carry_database(profile)
     expected = _expected(profile)
     enabled = set(JobDefinition.objects.filter(enabled=True).values_list('job_key', flat=True))
     if enabled - set(expected) or (require_enabled and enabled != set(expected)):
@@ -66,6 +69,8 @@ def validate_trial_definitions(profile, *, require_enabled=True):
 
 def configure_trial_jobs(profile, *, start_at, activate=False):
     """Operator-only, atomic exact registration; normal process startup never enables jobs."""
+    if getattr(profile, 'schema_version', 1) == 2:
+        raise ValueError('V2 cannot register or activate existing carried jobs.')
     require_utc(start_at)
     if type(activate) is not bool:
         raise ValueError('Explicit activation flag required.')
@@ -200,7 +205,11 @@ def build_trial_handlers(profile):
                 raise MarketJobFailure('TRIAL_SCOPE_REJECTED') from exc
         client = PublicHTTP(SourceRegistry(specs), max_attempts=1,
             request_guard=lambda: check(context, 'wire'))
-        jobs = MarketRefreshJobs(store, owners, nav_client=client, scope_checker=check)
+        jobs = MarketRefreshJobs(store, owners, nav_client=client, scope_checker=check,
+            nav_validation_mode='NORMAL_V2' if getattr(profile, 'schema_version', 1) == 2 else 'LEGACY_VALIDATION_V1',
+            trial_profile_identity={key: getattr(profile, key) for key in
+                ('profile_sha256', 'contract_sha256', 'scope_sha256', 'rc_manifest_sha256')}
+                if getattr(profile, 'schema_version', 1) == 2 else None)
         return jobs.fund_nav(context)
     return {'fund-nav-refresh':nav, 'valuation-risk-refresh':trial_valuation_handler(profile, owners)}
 

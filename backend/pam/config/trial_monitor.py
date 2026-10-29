@@ -52,8 +52,12 @@ def read_database(profile, *, now):
     with closing(sqlite3.connect(uri, uri=True, timeout=1)) as connection:
         connection.execute('PRAGMA query_only=ON')
         connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
-        lease = connection.execute('SELECT generation, heartbeat_at, expires_at, owner FROM jobs_schedulerlease WHERE id=1').fetchone()
-        heartbeat = connection.execute('SELECT owner, generation, observed_at, status FROM jobs_schedulerheartbeat WHERE lease_id=1').fetchone()
+        # One statement sees both rows from the same SQLite read snapshot.
+        pair = connection.execute('SELECT l.generation, l.heartbeat_at, l.expires_at, l.owner, '
+            'h.lease_id, h.owner, h.generation, h.observed_at, h.status '
+            'FROM jobs_schedulerlease AS l LEFT JOIN jobs_schedulerheartbeat AS h ON h.lease_id=l.id WHERE l.id=1').fetchone()
+        lease = pair[:4] if pair else None
+        heartbeat = pair[5:] if pair and pair[4] is not None else None
         jobs = connection.execute('SELECT job_key, enabled, next_slot, last_success_at, last_success_data_date FROM jobs_jobdefinition LIMIT 13').fetchall()
         failures = connection.execute("SELECT COUNT(*) FROM jobs_jobrun WHERE status='FAILED'").fetchone()[0]
         valuation = connection.execute('SELECT data_generation, valuation_date, valuation_at, input_hash FROM calculation_valuationrun WHERE owner_id=? ORDER BY created_at DESC LIMIT 1', (profile.synthetic_owner_id,)).fetchone()
@@ -91,7 +95,7 @@ def _tls_alive(profile):
 
 def read_system(profile, *, now):
     units = {}
-    for unit in UNITS:
+    for unit in _units(profile):
         result = subprocess.run(['systemctl', '--user', 'show', unit, '--property=LoadState,ActiveState,Result,NRestarts,OOMPolicy'],
             capture_output=True, text=True, check=True, timeout=2)
         fields = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
@@ -112,13 +116,36 @@ def read_system(profile, *, now):
     return dict(units=units, storage=storage, resources=resource, tls=tls)
 
 
-def collect_trial_status(profile, *, now, system_reader=read_system, db_reader=read_database):
-    if now.utcoffset() is None:
-        raise ValueError('Aware observation clock required.')
-    status = dict(schema_version=1, kind='TrialRuntimeStatusV1', sampled_at=now.isoformat(),
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+def _units(profile):
+    return UNITS + (('pam-trial-backup-check.timer',) if getattr(profile, 'schema_version', 1) == 2 else ())
+
+
+def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read_system, db_reader=read_database):
+    # Explicit now remains a fixed-clock compatibility contract for callers.
+    # The runtime entry point passes the clock itself through slow observations.
+    if now is not None:
+        clock = lambda: now
+    observed = []
+    clock_untrusted = False
+    def observe():
+        nonlocal clock_untrusted
+        instant = clock()
+        if instant.utcoffset() is None:
+            raise ValueError('Aware observation clock required.')
+        instant = instant.astimezone(timezone.utc)
+        if observed and instant < observed[-1]:
+            clock_untrusted = True
+        observed.append(instant)
+        return instant
+    started_at = observe()
+    status = dict(schema_version=1, kind='TrialRuntimeStatusV1', sampled_at=started_at.isoformat(),
         scope_sha256=profile.scope_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
         status='UNKNOWN', database='UNKNOWN', notification='NOT_CONFIGURED', backup='UNKNOWN',
-        units={unit: dict(active=None, failed=None, restarts=None) for unit in UNITS},
+        units={unit: dict(active=None, failed=None, restarts=None) for unit in _units(profile)},
         jobs=[], lease='UNKNOWN', tls_alive='UNKNOWN', tls_not_after=None,
         storage=dict(code_bytes=None, private_bytes=None, free_bytes=None),
         resources=dict(MemoryCurrent=None, MemoryPeak=None, CPUUsageNSec=None, MemoryMax=None, quota_verified=False),
@@ -126,8 +153,8 @@ def collect_trial_status(profile, *, now, system_reader=read_system, db_reader=r
         source_calendar='UNKNOWN', source_dates=[], source_opportunities=[], valuation=None, snapshots=[],
         snapshot_eligibility='UNKNOWN', backup_records=[], restore=None, reasons=[])
     try:
-        system = system_reader(profile, now=now)
-        for unit in UNITS:
+        system = system_reader(profile, now=started_at)
+        for unit in _units(profile):
             raw = system.get('units', {}).get(unit, {})
             status['units'][unit] = dict(active=raw.get('active') if type(raw.get('active')) is bool else None,
                 failed=raw.get('failed') if type(raw.get('failed')) is bool else None, restarts=_count(raw.get('restarts')))
@@ -140,23 +167,12 @@ def collect_trial_status(profile, *, now, system_reader=read_system, db_reader=r
     except (OSError, ValueError, TypeError, subprocess.SubprocessError):
         status['reasons'].append('SYSTEM_UNAVAILABLE')
     db = {}
+    job_instants = []
+    db_requested_at = observe()
     try:
-        db = db_reader(profile, now=now)
+        db = db_reader(profile, now=db_requested_at)
         status['database'] = 'OK' if db.get('integrity') is True else 'INTEGRITY_FAILED'
         status['failed_runs'] = _count(db.get('failed_runs'))
-        lease = db.get('lease')
-        heartbeat = db.get('heartbeat')
-        if lease and heartbeat:
-            status['lease'] = 'STALE'
-            def instant(value):
-                parsed = datetime.fromisoformat(value)
-                return parsed.replace(tzinfo=timezone.utc) if parsed.utcoffset() is None else parsed
-            lease_at, expires_at, observed_at = instant(lease[1]), instant(lease[2]), instant(heartbeat[2])
-            if (_count(lease[0]) is not None and lease[0] > 0 and type(lease[3]) is str and lease[3]
-                and heartbeat[0] == lease[3] and heartbeat[1] == lease[0] and heartbeat[3] == 'HEALTHY'
-                and expires_at > now and timedelta(0) <= now - lease_at <= timedelta(seconds=15)
-                and timedelta(0) <= now - observed_at <= timedelta(seconds=15) and lease_at == observed_at):
-                status['lease'] = 'CURRENT'
         expected_keys = {job['key'] for job in profile.jobs}
         for job in db.get('jobs', []):
             if job[0] not in expected_keys:
@@ -169,7 +185,7 @@ def collect_trial_status(profile, *, now, system_reader=read_system, db_reader=r
             if next_slot is not None:
                 if next_slot.utcoffset() is None:
                     next_slot = next_slot.replace(tzinfo=timezone.utc)
-                status['jobs'][-1]['overdue'] = now > next_slot + timedelta(seconds=300)
+                job_instants.append((status['jobs'][-1], next_slot))
             if job[0] in ('fund-nav-refresh', 'bond-contract-refresh', 'bond-quote-refresh'):
                 status['source_dates'].append(dict(job=job[0], accepted_date=_date(job[4])))
         valuation = db.get('valuation')
@@ -192,14 +208,16 @@ def collect_trial_status(profile, *, now, system_reader=read_system, db_reader=r
     except (OSError, ValueError, TypeError, IndexError, sqlite3.DatabaseError):
         status['database'] = 'UNKNOWN'
         status['reasons'].append('DATABASE_UNAVAILABLE')
+    observe()
+    lifetime = None
     try:
         record = strict_json(private_bytes(profile.config_root / 'test-lifetime.json'))
         end = datetime.fromisoformat(record['expires_at'])
         start = datetime.fromisoformat(record['starts_at'])
+        if start.utcoffset() is None or end.utcoffset() is None:
+            raise ValueError('Aware lifetime clock required.')
         status['starts_at'], status['expires_at'] = start.isoformat(), end.isoformat()
-        status['authorization_remaining_seconds'] = max(0, int((end - now).total_seconds()))
-        if now < start or now >= end:
-            status['reasons'].append('EXPIRED')
+        lifetime = start, end
     except (OSError, ValueError, KeyError, TypeError):
         status['reasons'].append('LIFETIME_UNKNOWN')
     for backup_id, encrypted_hash in db.get('backup_ids', [])[:3]:
@@ -217,6 +235,44 @@ def collect_trial_status(profile, *, now, system_reader=read_system, db_reader=r
                 status['backup'] = 'LOCAL_ONLY'
         except (OSError, ValueError, TypeError, KeyError):
             continue
+    # Receipt and configuration reads can also cross freshness or expiry limits.
+    sampled_at = observe()
+    status['sampled_at'] = sampled_at.isoformat()
+    if getattr(profile, 'schema_version', 1) == 2:
+        from .trial_backup_status import read_backup_status
+        status['backup_details'] = read_backup_status(profile, now=sampled_at)
+        status['backup'] = 'LOCAL_ONLY' if (status['backup_details']['daily_status'] == 'CURRENT'
+            and status['backup_details']['restore_status'] == 'VERIFIED') else 'UNKNOWN'
+        # Backup reads can cross a strict heartbeat/expiry boundary as well.
+        sampled_at = observe()
+        status['sampled_at'] = sampled_at.isoformat()
+    if clock_untrusted and 'SYSTEM_UNAVAILABLE' not in status['reasons']:
+        status['reasons'].append('SYSTEM_UNAVAILABLE')
+    try:
+        lease, heartbeat = db.get('lease'), db.get('heartbeat')
+        if lease and heartbeat and not clock_untrusted:
+            status['lease'] = 'STALE'
+            def instant(value):
+                parsed = datetime.fromisoformat(value)
+                return parsed.replace(tzinfo=timezone.utc) if parsed.utcoffset() is None else parsed
+            lease_at, expires_at, heartbeat_at = instant(lease[1]), instant(lease[2]), instant(heartbeat[2])
+            if (_count(lease[0]) is not None and lease[0] > 0 and type(lease[3]) is str and lease[3]
+                and heartbeat[0] == lease[3] and heartbeat[1] == lease[0] and heartbeat[3] == 'HEALTHY'
+                and expires_at > sampled_at and timedelta(0) <= sampled_at - lease_at <= timedelta(seconds=15)
+                and timedelta(0) <= sampled_at - heartbeat_at <= timedelta(seconds=15) and lease_at == heartbeat_at):
+                status['lease'] = 'CURRENT'
+    except (ValueError, TypeError, IndexError):
+        status['database'] = 'UNKNOWN'
+        if 'DATABASE_UNAVAILABLE' not in status['reasons']:
+            status['reasons'].append('DATABASE_UNAVAILABLE')
+    for job, next_slot in job_instants:
+        job['overdue'] = sampled_at > next_slot + timedelta(seconds=300)
+    if lifetime is not None:
+        start, end = lifetime
+        status['authorization_remaining_seconds'] = max(0, int((end - sampled_at).total_seconds()))
+        # A detected rollback must not erase an already observed expiry.
+        if any(instant < start or instant >= end for instant in observed):
+            status['reasons'].append('EXPIRED')
     storage = status['storage']
     if storage and all(value is not None for value in storage.values()) and not budget_allowed(**storage):
         status['reasons'].append('BUDGET_EXCEEDED')
@@ -228,7 +284,7 @@ def collect_trial_status(profile, *, now, system_reader=read_system, db_reader=r
         and status['tls_alive'] == 'ALIVE' and status['tls_not_after'] and status['authorization_remaining_seconds']
         and len(status['jobs']) == len(profile.jobs) and all(item['enabled'] and item['last_success_at'] and item['overdue'] is False for item in status['jobs'])
         and all(u['active'] is True and u['failed'] is False and u['restarts'] is not None for u in status['units'].values())
-        and len(status['units']) == len(UNITS) and storage and all(v is not None for v in storage.values())
+        and len(status['units']) == len(_units(profile)) and storage and all(v is not None for v in storage.values())
         and status['resources'].get('MemoryMax') == 992 * 1024**2 and status['resources'].get('quota_verified') is True):
         status['status'] = 'HEALTHY'
     return status
@@ -262,7 +318,8 @@ def _public_status(status):
         'overdue', 'code_bytes', 'private_bytes', 'free_bytes', 'MemoryCurrent', 'MemoryPeak', 'CPUUsageNSec',
         'MemoryMax', 'quota_verified', 'job', 'accepted_date', 'source', 'local_date', 'phase', 'count',
         'generation', 'valuation_date', 'valuation_at', 'input_hash', 'period', 'coverage', 'captured_at',
-        'scope', 'finished_at', 'encrypted_sha256', *UNITS}
+        'scope', 'finished_at', 'encrypted_sha256', 'backup_details', 'copy_scope', 'daily_status', 'restore_status',
+        'last_encrypted_restore_at', 'personal_points', 'error_category', 'pam-trial-backup-check.timer', *UNITS}
     def safe(value):
         if isinstance(value, dict):
             return {key: safe(item) for key, item in value.items() if key in allowed}
@@ -464,14 +521,14 @@ def write_final_report(profile, *, stopped_at):
     return ReportReceipt(target,sha256(target.read_bytes()).hexdigest())
 
 
-def main():
+def main(argv=None, *, clock=utc_now):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config-root', required=True)
     parser.add_argument('--test-root', required=True)
-    args = parser.parse_args()
-    now = datetime.now(timezone.utc)
-    profile = load_trial_profile(args.config_root, args.test_root, now=now, allow_expired=True)
-    status = collect_trial_status(profile, now=now)
+    args = parser.parse_args(argv)
+    profile = load_trial_profile(args.config_root, args.test_root, now=clock(), allow_expired=True)
+    status = collect_trial_status(profile, clock=clock)
+    sampled_at = datetime.fromisoformat(status['sampled_at'])
     append_status(profile, status)
     root = _report_root(profile)
     def samples():
@@ -482,11 +539,11 @@ def main():
                         yield strict_json(line)
                     except ValueError:
                         continue
-    day = (now.astimezone(SHANGHAI) - timedelta(days=1)).date().isoformat()
+    day = (sampled_at.astimezone(SHANGHAI) - timedelta(days=1)).date().isoformat()
     write_daily_report(profile, samples(), local_day=day)
     if status['status'] == 'STOP_REQUIRED':
         write_incident(profile, status)
-        request_trial_stop(profile, reason='MONITOR_FAILED', observed_at=now)
+        request_trial_stop(profile, reason='MONITOR_FAILED', observed_at=sampled_at)
         return 1
     return 0
 

@@ -31,6 +31,22 @@ class BackupInvalid(RuntimeError):
     pass
 
 
+def _require_backup_publication_allowed(source):
+    """Only proven marker absence permits publication, regardless of format.
+
+    lstat observes dangling symlinks/reparse points too. A marker's contents can
+    never grant publication, and access/inspection errors fail closed.
+    """
+    marker = source.parent / "RESTORE_DISABLED.json"
+    try:
+        marker.lstat()
+    except FileNotFoundError:
+        return
+    except OSError as exc:
+        raise BackupInvalid("Backup publication is disabled: restore marker cannot be checked.") from exc
+    raise BackupInvalid("Backup publication is disabled in a restore environment.")
+
+
 class BackupPackageManifest(TypedDict):
     format: str
     copy_scope: str
@@ -179,6 +195,7 @@ def create_local_backup(store, package_root, *, owner=None):
     BodyStore._check_components(source)
     if not source.is_file() or source.is_symlink():
         raise BackupInvalid("Configured database is unavailable.")
+    _require_backup_publication_allowed(source)
     needed = source.stat().st_size * 2 + sum(
         size for size in __import__("pam.market.models", fromlist=["RawBody"]).RawBody.objects.filter(
             availability="PRESENT").values_list("size", flat=True)) + 4 * 1024 * 1024

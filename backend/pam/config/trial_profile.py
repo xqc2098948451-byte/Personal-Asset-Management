@@ -80,11 +80,16 @@ def literal_targets_sha256():
         for name in ('source01-v1.json', 'source05-shape-v2.json', 'source06-v1.json'))).hexdigest()
 
 
-def validate_code_seal(release, raw):
+def validate_code_seal(release, raw, *, version=1):
     seal = strict_json(raw)
     closed(seal, 'schema_version kind source_commit source_tree governance_commit files')
-    if (type(seal['schema_version']) is not int or seal['schema_version'] != 1 or seal['kind'] != 'PAMTrialCodeSeal'
-        or seal['governance_commit'] != GOVERNANCE_COMMIT
+    governance = GOVERNANCE_COMMIT
+    kind = 'PAMTrialCodeSeal'
+    if version == 2:
+        from .trial_v2 import GOVERNANCE_COMMIT as governance
+        kind = 'PAMTrialCodeSealV2'
+    if (type(seal['schema_version']) is not int or seal['schema_version'] != version or seal['kind'] != kind
+        or seal['governance_commit'] != governance
         or any(type(seal[key]) is not str or not re.fullmatch('[0-9a-f]{40}', seal[key]) for key in ('source_commit', 'source_tree'))
         or type(seal['files']) is not list or not 1 <= len(seal['files']) <= 2000):
         raise ValueError('Immutable code seal identity rejected.')
@@ -134,6 +139,9 @@ class TrialProfile:
     record: object
 
     def __getattr__(self, key):
+        if key == 'contract_sha256' and self.record['schema_version'] == 2:
+            from .trial_v2 import contract_sha256
+            return contract_sha256(self.record)
         if key == 'scope_sha256':
             return self.record['authority']['scope_sha256']
         if key in self.record:
@@ -178,6 +186,9 @@ def load_trial_profile(config_root, test_root, *, now=None, require_observation=
         raise ValueError('Trial root binding rejected.')
     raw = private_bytes(config / 'trial-profile.json')
     p = strict_json(raw)
+    if type(p) is dict and type(p.get('schema_version')) is int and p['schema_version'] == 2:
+        from .trial_v2 import load_profile
+        return load_profile(raw, p, config, root, now=now, require_observation=require_observation, allow_expired=allow_expired)
     closed(p, 'schema_version kind environment phase profile_id authority binding data jobs sources providers backup monitor limits')
     if p['schema_version'] != 1 or type(p['schema_version']) is not int or p['kind'] != 'PAMTrialProfile' or p['environment'] != 'isolated_linux_test':
         raise ValueError('Trial identity rejected.')

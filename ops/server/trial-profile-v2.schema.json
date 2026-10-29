@@ -1,0 +1,962 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "kind": {
+      "const": "PAMTrialProfileV2"
+    },
+    "environment": {
+      "const": "isolated_linux_test"
+    },
+    "phase": {
+      "enum": [
+        "validation",
+        "observation"
+      ]
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "authority": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 2
+        },
+        "kind": {
+          "const": "PAMTrialAuthorityV2"
+        },
+        "policy": {
+          "const": "NON_PRODUCTION_STAGED_TRIAL_V2"
+        },
+        "profile_policy_sha256": {
+          "const": "f8290cf752910431ff66e663f4a930d49d61bc5255a46c8aa6ef75c991f7d236"
+        },
+        "governance_commit": {
+          "const": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8"
+        },
+        "governance_refs": {
+          "const": [
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/decisions/UDR-012-personal-backup-latest-market-data.md",
+              "blob_sha": "5d8f0b8f907326c306b09a720196572e786ccda4",
+              "sha256": "81e8483a487bd558c5b37b930e22ecd0c91912790f604d2bd741ed1a62c03c4f",
+              "size": 4691
+            },
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/decisions/UDR-013-wu042-staged-trial-admission.md",
+              "blob_sha": "e05fa6a7fdd44a142afb847e60508e603aa09c05",
+              "sha256": "fbef013677e5f2d8e16eaa7065f4ad8ae4202819b28fea50f92e22eb070934c6",
+              "size": 5300
+            },
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/changes/BCR-012-latest-market-staged-trial.md",
+              "blob_sha": "04889380fa67436e62bf4576c3aa50f5a188d0af",
+              "sha256": "3d43e2e50a71ced7e5597e5a46f21ebce1600618104b6b75a4e3755f7a16ea3f",
+              "size": 4967
+            },
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/architecture/changes/ACR-025-latest-market-staged-trial.md",
+              "blob_sha": "431696261c3047e158f047387a5edfb86f0844d8",
+              "sha256": "56a1a7b9586ef6848853dc454a4a34034ed47cf477b27e6edb18188b36792b26",
+              "size": 8164
+            },
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/implementation/changes/IPCR-022-wu042-staged-trial.md",
+              "blob_sha": "91f9b795bb72142d46afa1487bef4a12f52b9911",
+              "sha256": "33c8ecf3e8378b62a2ce6e2a0c6560d9768cf3e4203cf2a8ac3c84f38e616211",
+              "size": 7042
+            },
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/superpowers/specs/2026-10-29-wu042-staged-trial-latest-market-design.md",
+              "blob_sha": "9495d8cc24cfa9e3cd7f877563a3a8a98a01e287",
+              "sha256": "c6c16b2d264f79b294020075fdfb6d96c2b0ad65a4bb02f3883805a5fe40a715",
+              "size": 7469
+            },
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/superpowers/plans/2026-10-29-wu042-staged-trial-latest-market.md",
+              "blob_sha": "5bc4d689ea9c9d3bc7791ec291d09bcfb097ee9c",
+              "sha256": "d18c14c18dd030214a3e06973d90a28d8ed1e768a87e147ec3bb258798246637",
+              "size": 9242
+            },
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/BASELINE_MANIFEST.md",
+              "blob_sha": "fe1c1b220a6d3d43aaae1ba87f7a4854e6063ae9",
+              "sha256": "5cdd12878ea1f466b4dc66c8569b907d5f74c74113e6c171cf041543c7f99ba3",
+              "size": 40244
+            },
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/architecture/ARCHITECTURE_MANIFEST.md",
+              "blob_sha": "27eca6722e9aeebcf806f4221b9cb79242a5d241",
+              "sha256": "39036d55214e929b4ee214f884750827db51c4a1c500447d8bc08ab3f2e1273e",
+              "size": 85782
+            },
+            {
+              "repository": "xqc2098948451-byte/Personal-Asset-Management",
+              "commit_sha": "4ee35272a35b59dae35cc70b92142b3bf3c98ea8",
+              "path": "docs/implementation/IMPLEMENTATION_MANIFEST.md",
+              "blob_sha": "f69a4b6a33ac78d219b376d8b65b34c7a41445b0",
+              "sha256": "2c2e1f88204186474afd32d185ce4bfe93c1550b0deefbae045c67dfccbb26c0",
+              "size": 71887
+            }
+          ]
+        },
+        "scope_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "synthetic_only": {
+          "const": true
+        },
+        "trial_authorized": {
+          "const": true
+        },
+        "actual_start_preauthorized": {
+          "const": true
+        },
+        "production_authorized": {
+          "const": false
+        },
+        "owner_decision_sha256": {
+          "const": "fbef013677e5f2d8e16eaa7065f4ad8ae4202819b28fea50f92e22eb070934c6"
+        },
+        "formal_gate5": {
+          "const": "BLOCKED_INDEPENDENT_COPY"
+        },
+        "formal_gate8": {
+          "const": "OWNER_ONLY_UNCLAIMED"
+        },
+        "formal_gate9": {
+          "const": "PRODUCTION_NOT_AUTHORIZED"
+        },
+        "authority_file_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "kind",
+        "policy",
+        "profile_policy_sha256",
+        "governance_commit",
+        "governance_refs",
+        "scope_sha256",
+        "synthetic_only",
+        "trial_authorized",
+        "actual_start_preauthorized",
+        "production_authorized",
+        "owner_decision_sha256",
+        "formal_gate5",
+        "formal_gate8",
+        "formal_gate9",
+        "authority_file_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "test_root": {
+          "const": "/home/pamtest/pam-wu040"
+        },
+        "release_root": {
+          "type": "string",
+          "pattern": "^/home/pamtest/pam-wu040/releases/wu042-v2-[0-9a-f]{40}$"
+        },
+        "config_root": {
+          "const": "/home/pamtest/pam-wu040/config"
+        },
+        "data_root": {
+          "const": "/home/pamtest/pam-wu040/data"
+        },
+        "db_path": {
+          "const": "/home/pamtest/pam-wu040/data/sqlite/pam-test.sqlite3"
+        },
+        "rc_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "https_origin": {
+          "const": "https://110.42.240.113"
+        },
+        "exercise_root": {
+          "const": "/home/pamtest/pam-wu040/data/trial-exercise"
+        }
+      },
+      "required": [
+        "test_root",
+        "release_root",
+        "config_root",
+        "data_root",
+        "db_path",
+        "rc_manifest_sha256",
+        "https_origin",
+        "exercise_root"
+      ],
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "properties": {
+        "classification": {
+          "const": "SYNTHETIC_ONLY"
+        },
+        "synthetic_owner_id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9223372036854775807
+        },
+        "dataset_manifest_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "classification",
+        "synthetic_owner_id",
+        "dataset_manifest_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "fund-nav-refresh"
+              },
+              "handler": {
+                "const": "fund-nav-refresh"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": true
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "codes": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "016452",
+                        "000307",
+                        "020602",
+                        "021707",
+                        "019172",
+                        "017641"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 6,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "codes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "bond-contract-refresh"
+              },
+              "handler": {
+                "const": "bond-contract-refresh"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": false
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "codes": {
+                    "type": "array",
+                    "items": {
+                      "enum": [
+                        "269953",
+                        "260016",
+                        "250420",
+                        "250220",
+                        "2604103",
+                        "2605682",
+                        "2603001"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 7,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "codes"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "bond-quote-refresh"
+              },
+              "handler": {
+                "const": "bond-quote-refresh"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": false
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "request_day_mode": {
+                    "const": "ACTUAL_LOCAL_SLOT_DAY"
+                  },
+                  "receipt_mode": {
+                    "const": "MATCHED_TYPED_RECEIPT_V1"
+                  }
+                },
+                "required": [
+                  "request_day_mode",
+                  "receipt_mode"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "valuation-risk-refresh"
+              },
+              "handler": {
+                "const": "valuation-risk-refresh"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": true
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "synthetic_owner_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854775807
+                  },
+                  "trigger_mode": {
+                    "const": "ON_INPUT_GENERATION_CHANGE"
+                  }
+                },
+                "required": [
+                  "synthetic_owner_id",
+                  "trigger_mode"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "const": "monthly-snapshot"
+              },
+              "handler": {
+                "const": "monthly-snapshot"
+              },
+              "interval_seconds": {
+                "type": "integer",
+                "minimum": 60,
+                "maximum": 604800
+              },
+              "max_attempts": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3
+              },
+              "config_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "required_for_trial": {
+                "const": false
+              },
+              "version_bindings": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 16,
+                "patternProperties": {
+                  "^[A-Za-z0-9_.-]{1,100}$": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  }
+                },
+                "additionalProperties": false
+              },
+              "config": {
+                "type": "object",
+                "properties": {
+                  "synthetic_owner_id": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9223372036854775807
+                  },
+                  "period_mode": {
+                    "const": "PREVIOUS_MONTH_DAY6"
+                  }
+                },
+                "required": [
+                  "synthetic_owner_id",
+                  "period_mode"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "key",
+              "handler",
+              "interval_seconds",
+              "max_attempts",
+              "config_version",
+              "required_for_trial",
+              "version_bindings",
+              "config"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "minItems": 2,
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "sources": {
+      "type": "object",
+      "properties": {
+        "source01_codes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "016452",
+              "000307",
+              "020602",
+              "021707",
+              "019172",
+              "017641"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "source06_codes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "269953",
+              "260016",
+              "250420",
+              "250220",
+              "2604103",
+              "2605682",
+              "2603001"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 7,
+          "uniqueItems": true
+        },
+        "source05_profile": {
+          "enum": [
+            null,
+            "CHINABOND_ABC_0002/v1/strict-v2"
+          ]
+        },
+        "literal_targets_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "nav_max_runs_per_local_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "contract_max_runs_per_local_day": {
+          "const": 1
+        },
+        "quote_max_opportunities_per_local_day": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        }
+      },
+      "required": [
+        "source01_codes",
+        "source06_codes",
+        "source05_profile",
+        "literal_targets_sha256",
+        "nav_max_runs_per_local_day",
+        "contract_max_runs_per_local_day",
+        "quote_max_opportunities_per_local_day"
+      ],
+      "additionalProperties": false
+    },
+    "providers": {
+      "type": "object",
+      "properties": {
+        "valuation": {
+          "const": "TRIAL_ACCEPTED_INPUTS_V1"
+        },
+        "quote_date": {
+          "enum": [
+            null,
+            "MATCHED_TYPED_RECEIPT_V1"
+          ]
+        },
+        "quote_receipt_root": {
+          "enum": [
+            null,
+            "/home/pamtest/pam-wu040/config/quote-date-receipts"
+          ]
+        },
+        "timezone": {
+          "const": "Asia/Shanghai"
+        },
+        "source_calendar": {
+          "const": "NONE"
+        }
+      },
+      "required": [
+        "valuation",
+        "quote_date",
+        "quote_receipt_root",
+        "timezone",
+        "source_calendar"
+      ],
+      "additionalProperties": false
+    },
+    "backup": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "const": "SPLIT_LOCAL_ONLY_V2"
+        },
+        "test_key_only": {
+          "const": true
+        },
+        "recipient": {
+          "type": "string",
+          "pattern": "^age1[023456789acdefghjklmnpqrstuvwxyz]{58}$"
+        },
+        "recipient_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "package_root": {
+          "const": "\\home\\pamtest\\pam-wu040\\data\\trial-backups-v2"
+        },
+        "restore_root": {
+          "const": "\\home\\pamtest\\pam-wu040\\data\\trial-restores-v2"
+        },
+        "max_personal_points": {
+          "const": 32
+        },
+        "market_current_limit": {
+          "const": 1
+        },
+        "market_replacement_limit": {
+          "const": 2
+        },
+        "personal_auto_delete": {
+          "const": false
+        },
+        "daily_interval_seconds": {
+          "const": 86400
+        },
+        "encrypted_restore_interval_seconds": {
+          "const": 604800
+        },
+        "restore_after_change": {
+          "const": true
+        },
+        "max_backup_bytes": {
+          "const": 2147483648
+        }
+      },
+      "required": [
+        "mode",
+        "test_key_only",
+        "recipient",
+        "recipient_fingerprint",
+        "package_root",
+        "restore_root",
+        "max_personal_points",
+        "market_current_limit",
+        "market_replacement_limit",
+        "personal_auto_delete",
+        "daily_interval_seconds",
+        "encrypted_restore_interval_seconds",
+        "restore_after_change",
+        "max_backup_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "monitor": {
+      "type": "object",
+      "properties": {
+        "interval_seconds": {
+          "const": 300
+        },
+        "daily_timezone": {
+          "const": "Asia/Shanghai"
+        },
+        "log_max_bytes": {
+          "const": 1048576
+        },
+        "log_backups": {
+          "const": 3
+        },
+        "report_root": {
+          "const": "/home/pamtest/pam-wu040/data/trial-reports"
+        },
+        "external_notification": {
+          "const": "NONE"
+        },
+        "channel_reference": {
+          "const": null
+        }
+      },
+      "required": [
+        "interval_seconds",
+        "daily_timezone",
+        "log_max_bytes",
+        "log_backups",
+        "report_root",
+        "external_notification",
+        "channel_reference"
+      ],
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "memory_total_mib": {
+          "const": 1008
+        },
+        "cpu_total_percent": {
+          "const": 100
+        },
+        "code_bytes": {
+          "const": 4294967296
+        },
+        "private_bytes": {
+          "const": 2147483648
+        },
+        "minimum_free_bytes": {
+          "const": 10737418240
+        },
+        "end_policy": {
+          "const": "ONE_CALENDAR_MONTH_FROM_ACTUAL_ACCEPTANCE"
+        },
+        "maximum_elapsed_seconds": {
+          "const": 2678400
+        }
+      },
+      "required": [
+        "memory_total_mib",
+        "cpu_total_percent",
+        "code_bytes",
+        "private_bytes",
+        "minimum_free_bytes",
+        "end_policy",
+        "maximum_elapsed_seconds"
+      ],
+      "additionalProperties": false
+    },
+    "admission": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "const": "NON_PRODUCTION_STAGED_TRIAL_V2"
+        },
+        "evidence_root": {
+          "type": "string",
+          "pattern": "^/home/pamtest/pam-wu040/data/trial-qualification-v2/[0-9a-f]{40}$"
+        },
+        "records_root": {
+          "type": "string",
+          "pattern": "^/home/pamtest/pam-wu040/config/trial-v2/[0-9a-f]{40}$"
+        }
+      },
+      "required": [
+        "policy",
+        "evidence_root",
+        "records_root"
+      ],
+      "additionalProperties": false
+    },
+    "carry": {
+      "type": "object",
+      "properties": {
+        "base_scope_sha256": {
+          "const": "12ab0391871ffc628b57fc118b6399e12e45f4465485972b9d2b0f1bdee60922"
+        },
+        "setting_key": {
+          "const": "trial-runtime"
+        },
+        "setting_version": {
+          "const": 1
+        },
+        "setting_value_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "job_definitions_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "carry_snapshot": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            }
+          },
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "base_scope_sha256",
+        "setting_key",
+        "setting_version",
+        "setting_value_sha256",
+        "job_definitions_sha256",
+        "carry_snapshot"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "environment",
+    "phase",
+    "profile_id",
+    "authority",
+    "binding",
+    "data",
+    "jobs",
+    "sources",
+    "providers",
+    "backup",
+    "monitor",
+    "limits",
+    "admission",
+    "carry"
+  ],
+  "additionalProperties": false
+}

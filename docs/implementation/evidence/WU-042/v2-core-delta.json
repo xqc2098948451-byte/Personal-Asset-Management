@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "kind": "WU042CoreDeltaEngineeringEvidence",
+  "recorded_at": "2026-10-29T13:50:00.698663+00:00",
+  "base": {
+    "commit": "feeccbd05abd3bd9e07c94e6c157a025b12b6048",
+    "tree": "855de0b773215a822f6dfc4985e5137e272b6591",
+    "execution_id": "cf0ecafd-3cda-4e92-8cf0-0310c54c16d0",
+    "full_rerun": false
+  },
+  "candidate": {
+    "work_commit": "d7d3851e846056bd2d3b33f656498f292cdd466a",
+    "tree": "153b9a7d12f162d4ecfce28f6cace20d1f22ff9b",
+    "claim": "REVIEWED_SOURCE_WITH_TARGETED_LOCAL_EVIDENCE_NATIVE_ADMISSION_PENDING"
+  },
+  "governance": {
+    "product": 12,
+    "architecture": 26,
+    "plan": 23,
+    "frontend": 4,
+    "requirements": 79,
+    "work_units": 44,
+    "dependency_edges": 100
+  },
+  "independent_reviews": [
+    {
+      "artifact": "review-monitor.json",
+      "sha256": "c2afe1518ff00b1894d70ddbdd3a748c21b9ba21a852cbb7e7a660e8abf4df87",
+      "size": 8231
+    },
+    {
+      "artifact": "review-personal-backup-fix1.json",
+      "sha256": "e71e36d48b8e8d9372b44da52d3d157396f70db8d2d4dc611da876e33bea407d",
+      "size": 11150
+    },
+    {
+      "artifact": "review-nav-pin-mode.json",
+      "sha256": "909f615617f066ee7ab8b71cf95599a3baf71cd39046feb33b669ab22c92d84c",
+      "size": 7857
+    },
+    {
+      "artifact": "review-market-backup-fix1.json",
+      "sha256": "b89939f40833b499376ec74af0fe2a69d6dfa738249ef181386a1db42f98acda",
+      "size": 13460
+    },
+    {
+      "artifact": "review-market-lifecycle-fix1.json",
+      "sha256": "bf61a607c846cd5f764f7fa20b5bd49e5f4f419d97bd7e50975b9c0b587d9d65",
+      "size": 16193
+    },
+    {
+      "artifact": "review-core-priority-bridge.json",
+      "sha256": "f84540c2017d87f5523f44b195284c87bd868e80746a2ff9b2cb9b6790491d59",
+      "size": 4980
+    },
+    {
+      "artifact": "review-core-runtime.json",
+      "sha256": "71ed9eea5a8d8d90221333b8b3f49ecd4f53f8d5951590c02d517edc0bc64562",
+      "size": 28629
+    },
+    {
+      "artifact": "review-core-runtime-fix1.json",
+      "sha256": "89834d0901bdaf9b114d9a563d4196535e477b3184235b697eaddb82cc81ec05",
+      "size": 7706
+    },
+    {
+      "artifact": "review-core-runtime-native-compat.json",
+      "sha256": "92648af309a978ee3fcde9c1bd488984acf0d7d4313b1242a3ebbf0cb8bb4e13",
+      "size": 15080
+    },
+    {
+      "artifact": "review-core-runtime-monitor-drain.json",
+      "sha256": "542d62de505c85923e6fbd378836a96dcef8f04fe4ab504e76907d56896f838c",
+      "size": 4311
+    }
+  ],
+  "whole_branch_review_closure": [
+    "Initial whole-branch review-core-runtime.json had one P2; review-core-runtime-fix1.json closes it",
+    "review-core-runtime-native-compat.json and review-core-runtime-monitor-drain.json cover subsequent native bridge/two-template source deltas",
+    "No native or trial PASS is implied by source review"
+  ],
+  "local_targeted": {
+    "core_cases_passed": 21,
+    "r1_cases_passed": 2,
+    "native_bridge_contract_cases_passed": 3,
+    "monitor_drain_contract_passed": true,
+    "original_full_reused": true,
+    "repeated_subsets_not_double_counted": true,
+    "actual_age": false
+  },
+  "native": {
+    "active_commit": "feeccbd05abd3bd9e07c94e6c157a025b12b6048",
+    "staged_previous_commit": "27be12076bb521cda2c9fc7f86858a49f58771eb",
+    "final_candidate_deployed": false,
+    "migration_applied": false,
+    "test_identity_imported": false,
+    "encrypted_restore_qualified": false,
+    "minimum_admission_passed": false,
+    "actual_S": null,
+    "actual_E": null
+  },
+  "incident": {
+    "kind": "INTENTIONAL_ACTIVE_MONITOR_STOP_TRIGGERED_ONFAILURE",
+    "occurred_at": "2026-10-29T13:35:41+00:00",
+    "recovered_at": "2026-10-29T13:45:32.212344+00:00",
+    "recovery_executed_by": "OWNER_EXISTING_SERVER_TERMINAL",
+    "recovery_receipt_sha256": "c3bc15f201a0f75d231175ecbdb269ea28ecf90a1d2499e3e6f921005f9aba7f",
+    "followup_readonly_layout_sha256": "e8b1a90faa5847a95519e3df7ca5a52795013f6e216fefd3ad8cf756a6a2438d",
+    "web_and_scheduler_active_verified": true,
+    "historical_failure_retained": true
+  },
+  "progress": {
+    "completed": 40,
+    "total": 44,
+    "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
+    "month": "NOT_STARTED"
+  },
+  "deferred": [
+    "automatic raw/observation GC remains OFF",
+    "G3/full G4/G6/G7 remain actual month requirements",
+    "P3 unused JSON-schema Windows-path const; actual Python Linux validator remains binding",
+    "independent-copy Gate5, Owner Gate8, production Gate9, WU039/WU043/WU044 remain open"
+  ],
+  "next": [
+    "exact final RC stage and clone-first single reviewed migration/runtime switch",
+    "actual age PERSONAL and combined fresh-directory restore, daily backup and monitor proof",
+    "core HTTPS nonempty read/write/restart/logout and affected sole-stop closure",
+    "independent native/integration acceptance, then record actual S once and E one calendar month later"
+  ],
+  "production_authorized": false,
+  "new_fees": false,
+  "static_governance_validation": {
+    "current_v23": "core-engineering-v23-preservation.json",
+    "sha256": "9c89f78bd5fe9cd0241886f81d58558a6dea687f68282a4bd7267d82c74938c2",
+    "legacy_v22": "core-engineering-static-governance.json",
+    "legacy_result": "FAIL_UNSUPPORTED_APPROVED_NEW_V23_AUTHORITY_NOT_RELABELED_PASS"
+  }
+}

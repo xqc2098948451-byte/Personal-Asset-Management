@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "kind": {
+      "const": "PAMTrialNativeOperationV2"
+    },
+    "minimum": {
+      "enum": [
+        "BASE_FULL_AND_EXACT_DELTA",
+        "G2_COMPATIBILITY",
+        "SPLIT_ENCRYPTED_BACKUP_PERSONAL_AND_COMBINED_RESTORE",
+        "DAILY_BACKUP_CAPACITY_READINESS",
+        "TRUSTWORTHY_MONITOR",
+        "CORE_HTTPS_READ_WRITE_RESTART",
+        "BUDGET_SOLE_STOP_CALENDAR_MONTH",
+        "INDEPENDENT_EXACT_INTEGRATION"
+      ]
+    },
+    "operation_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "scope_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "rc_manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "platform": {
+      "const": "linux"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "argv": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "cwd": {
+      "type": "string"
+    },
+    "exit_code": {
+      "const": 0
+    },
+    "stdout": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 67108864
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "stderr": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 67108864
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "size"
+      ],
+      "additionalProperties": false
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "size"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "facts": {
+      "oneOf": [
+        {
+          "const": {
+            "claim": "BASE_FULL_PLUS_REVIEWED_DELTA",
+            "full_rerun": false,
+            "base_commit": "feeccbd05abd3bd9e07c94e6c157a025b12b6048",
+            "base_tree": "855de0b773215a822f6dfc4985e5137e272b6591",
+            "base_execution_id": "cf0ecafd-3cda-4e92-8cf0-0310c54c16d0",
+            "base_g1_sha256": "fee64c40f136ddc455bab02f58d0641101fe4624f4a80ffb3f0a455c948ca951",
+            "base_seal_sha256": "661b0a304378c7aa73143df3bd7f979c4822e7f7a51a76da2be3f645ed6d73c4"
+          }
+        },
+        {
+          "const": {
+            "base_g2_sha256": "5a89a8ecbffd6ab6acb1dedb161b80d7e40ab68ddef0ab2213c3c52a7796df9e",
+            "base_review_sha256": "b2946dcbcd643d4893d7c26428b8ebd516133919ab72dc0ef387aeda9a45c830",
+            "carry_unchanged": true,
+            "normal_v2_revalidated": true
+          }
+        },
+        {
+          "const": {
+            "personal_encrypted_restore": true,
+            "combined_encrypted_restore": true,
+            "same_snapshot": true,
+            "actual_age": true,
+            "uid": 1006,
+            "cap_eff": 0,
+            "no_new_privs": 1,
+            "external_route": false
+          }
+        },
+        {
+          "const": {
+            "daily_timer": true,
+            "private_peak_qualified": true,
+            "existing_pair_weekly": true,
+            "temporary_identity_withdrawn": true
+          }
+        },
+        {
+          "const": {
+            "clock": true,
+            "snapshot": true,
+            "strict_15_seconds": true,
+            "missing_is_unknown": true
+          }
+        },
+        {
+          "const": {
+            "tls": true,
+            "login": true,
+            "session": true,
+            "logout": true,
+            "csrf": true,
+            "nonempty_read_write": true,
+            "restart_persistence": true
+          }
+        },
+        {
+          "const": {
+            "memory_mib": 1008,
+            "cpu_percent": 100,
+            "sole_stop": true,
+            "calendar_month": true,
+            "stop_closure": true
+          }
+        },
+        {
+          "const": {
+            "exact_integration": true,
+            "independent_review": true,
+            "p1_count": 0,
+            "p2_count": 0
+          }
+        }
+      ]
+    },
+    "operator_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewer_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[^:/\\\\]+(?:/[^:/\\\\]+)*$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 67108864
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "size"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "minimum",
+    "operation_id",
+    "scope_sha256",
+    "contract_sha256",
+    "rc_manifest_sha256",
+    "platform",
+    "started_at",
+    "finished_at",
+    "argv",
+    "cwd",
+    "exit_code",
+    "stdout",
+    "stderr",
+    "artifacts",
+    "facts",
+    "operator_id",
+    "reviewer_id",
+    "review"
+  ],
+  "additionalProperties": false
+}

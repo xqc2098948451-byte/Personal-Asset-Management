@@ -30,13 +30,43 @@ BOUND_UNITS = frozenset((*BUSINESS_UNITS, *PRE_START_STOP, 'pam-test-expiry.serv
 BOUND_CONFIG = frozenset(('web.env', 'Caddyfile', 'logrotate.conf'))
 
 
+def _business_units(profile):
+    return BUSINESS_UNITS + (('pam-trial-backup-check.timer',) if getattr(profile, 'schema_version', 1) == 2 else ())
+
+
+def _bound_units(profile):
+    return BOUND_UNITS | ({'pam-trial-backup-check.timer', 'pam-trial-restore-check.service'} if getattr(profile, 'schema_version', 1) == 2 else set())
+
+
+def _stop_units(profile):
+    return PRE_START_STOP + (('pam-trial-backup-check.timer', 'pam-trial-restore-check.service') if getattr(profile, 'schema_version', 1) == 2 else ())
+
+
+def backup_service_template(profile, unit):
+    if unit == 'pam-trial-backup-check.service':
+        return 'pam-trial-backup-check.v2.service.in' if getattr(profile, 'schema_version', 1) == 2 else 'pam-trial-backup-check.service.in'
+    if unit == 'pam-trial-restore-check.service' and getattr(profile, 'schema_version', 1) == 2:
+        return 'pam-trial-restore-check.service.in'
+    raise ValueError('Fixed backup service template required.')
+
+
+def render_backup_service(profile, unit):
+    raw = (profile.release_root / 'ops/server' / backup_service_template(profile, unit)).read_bytes()
+    for name, value in dict(RELEASE_ROOT=profile.release_root, CONFIG_ROOT=profile.config_root,
+        DATA_ROOT=profile.data_root, TEST_ROOT=profile.test_root, VENV_ROOT=profile.test_root / 'runtime/venv').items():
+        raw = raw.replace(('@' + name + '@').encode(), str(value).encode())
+    if b'@' in raw:
+        raise ValueError('Incomplete fixed backup template substitution.')
+    return raw
+
+
 def _systemctl(*args):
     return subprocess.run(['systemctl', '--user', *args], check=True, timeout=60,
         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def _unit_state(unit):
-    if unit not in BOUND_UNITS | {'pam-test-expiry.timer'}:
+    if unit not in BOUND_UNITS | {'pam-test-expiry.timer', 'pam-trial-backup-check.timer', 'pam-trial-restore-check.service'}:
         raise ValueError('Unknown operator unit.')
     result = subprocess.run(['systemctl','--user','show',unit,
         '--property=Id,LoadState,ActiveState,MainPID,ControlPID,Unit,FragmentPath,DropInPaths,ExecStart,WorkingDirectory,EnvironmentFiles,Environment,Slice,ControlGroup,MemoryMax,CPUQuotaPerSecUSec,NoNewPrivileges,KillMode'],
@@ -65,8 +95,8 @@ def _inactive_units(units):
         if unit.endswith('.service'):
             if state.get('MainPID') != '0' or state.get('ControlPID') != '0':
                 raise ValueError('A stopped service retains a process.')
-        elif unit in TIMER_SERVICES:
-            if state.get('Unit') != TIMER_SERVICES[unit] or any(state.get(k,'0') != '0' for k in ('MainPID','ControlPID')):
+        elif unit in TIMER_SERVICES or unit == 'pam-trial-backup-check.timer':
+            if state.get('Unit') != unit.replace('.timer', '.service') or any(state.get(k,'0') != '0' for k in ('MainPID','ControlPID')):
                 raise ValueError('Timer association or process state rejected.')
 
 
@@ -105,10 +135,11 @@ def _reviewed_service(profile,unit):
             for assignment in shlex.split(value):
                 name,separator,content=assignment.partition('=')
                 if separator and name in ENV_KEYS:environment[name]=content
-        elif key in ('ExecStart','WorkingDirectory','EnvironmentFile','MemoryMax','CPUQuota','Slice','NoNewPrivileges','KillMode'):
+        elif key in ('ExecStart','WorkingDirectory','EnvironmentFile','MemoryMax','CPUQuota','Slice','NoNewPrivileges','KillMode','Type'):
             if key in fields:raise ValueError('Ambiguous reviewed service directive.')
             fields[key]=value
-    memory,cpu=PROCESS_CAPS[unit]
+    bridge = getattr(profile, 'schema_version', 1) == 2 and unit in ('pam-trial-backup-check.service', 'pam-trial-restore-check.service')
+    memory,cpu=(32,2) if bridge else PROCESS_CAPS[unit]
     nnp='no' if unit=='pam-caddy.service' else 'yes'
     if any(fields.get(k)!=v for k,v in dict(MemoryMax=str(memory)+'M',CPUQuota=str(cpu)+'%',
         Slice='pam-trial.slice',NoNewPrivileges=nnp,KillMode='control-group').items()):
@@ -117,7 +148,10 @@ def _reviewed_service(profile,unit):
     if not command or not Path(command[0]).is_absolute() or Path(fields.get('WorkingDirectory','')) != profile.release_root/'backend':
         raise ValueError('Reviewed service execution binding rejected.')
     envfile=fields.get('EnvironmentFile')
-    if unit != 'pam-caddy.service':
+    if bridge:
+        if envfile is not None or fields.get('Type') != 'exec' or private_bytes(UNIT_ROOT / unit) != render_backup_service(profile, unit):
+            raise ValueError('Fixed V2 host supervisor contract rejected.')
+    elif unit != 'pam-caddy.service':
         if envfile is None or Path(envfile) != profile.config_root/'web.env':
             raise ValueError('Reviewed environment file binding rejected.')
         for line in private_bytes(profile.config_root/'web.env').decode('utf-8').splitlines():
@@ -219,13 +253,13 @@ def _verify_effective_units(profile):
     memory,quota,period=_cgroup_limits(group)
     if memory!=992*1024**2 or period<=0 or quota*100!=99*period:
         raise ValueError('Kernel business slice cap rejected.')
-    for unit in BUSINESS_UNITS:
+    for unit in _business_units(profile):
         state=_unit_state(unit)
         if (state.get('ActiveState')!='active' or Path(state.get('FragmentPath',''))!=UNIT_ROOT/unit
             or state.get('DropInPaths')!=''):
             raise ValueError('Effective unit origin or state rejected.')
-        if unit in TIMER_SERVICES:
-            if state.get('Unit')!=TIMER_SERVICES[unit]:raise ValueError('Effective timer association rejected.')
+        if unit in TIMER_SERVICES or unit == 'pam-trial-backup-check.timer':
+            if state.get('Unit')!=unit.replace('.timer', '.service'):raise ValueError('Effective timer association rejected.')
             continue
         fields,command,environment=_reviewed_service(profile,unit)
         expected_memory,expected_cpu=PROCESS_CAPS[unit]
@@ -302,13 +336,16 @@ def _integration(profile):
         or type(evidence) is not dict or evidence.get('result') != 'PASS'
         or any(evidence.get(k) != review[k] for k in ('scope_sha256','rc_manifest_sha256','work_commit','integrated_main_commit','unit_files','config_files'))):
         raise ValueError('Actual reviewed integration receipt required.')
-    for key, names, directory in (('unit_files', BOUND_UNITS, UNIT_ROOT), ('config_files', BOUND_CONFIG, profile.config_root)):
+    for key, names, directory in (('unit_files', _bound_units(profile), UNIT_ROOT), ('config_files', BOUND_CONFIG, profile.config_root)):
         if type(review[key]) is not dict or set(review[key]) != names:
             raise ValueError('Complete fixed deployment binding required.')
         for name, expected in review[key].items():
             digest(expected)
             if sha256(private_bytes(directory / name)).hexdigest() != expected:
                 raise ValueError('Reviewed deployment configuration drifted.')
+    if getattr(profile, 'schema_version', 1) == 2:
+        for unit in ('pam-trial-backup-check.service', 'pam-trial-restore-check.service'):
+            _reviewed_service(profile, unit)
 
 
 def accept_trial(profile):
@@ -328,17 +365,21 @@ def start_trial(profile):
     # A test PASS alone cannot advance S. Ordinary integration and its independent
     # review must already have been published by the operator with exact bindings.
     _integration(profile)
+    if getattr(profile, 'schema_version', 1) == 2:
+        from .trial_v2 import validate_carry_database
+        validate_carry_database(profile)
     evidence = strict_json(private_bytes(profile.config_root / 'trial-acceptance.json'))
     _acceptance_hash(profile, evidence)
-    for unit in (*BUSINESS_UNITS, 'pam-test-expiry.service'):
+    for unit in (*_business_units(profile), 'pam-test-expiry.service'):
         path = UNIT_ROOT / unit
         if not path.is_file() or path.is_symlink():
             raise ValueError('All reviewed user units must already be installed.')
     assert_trial_operation_allowed(profile, operation='start')
     try:
         _inactive_units(('pam-test-expiry.service',))
-        _systemctl('stop', *PRE_START_STOP)
-        _inactive_units(PRE_START_STOP)
+        stopped = _stop_units(profile)
+        _systemctl('stop', *stopped)
+        _inactive_units(stopped)
         window = commit_trial_start(profile, evidence, clock=lambda: datetime.now(timezone.utc))
         current = strict_json(private_bytes(profile.config_root / 'trial-profile.json'))
         current['phase'] = 'observation'
@@ -347,7 +388,7 @@ def start_trial(profile):
         atomic_private_bytes(UNIT_ROOT / 'pam-test-expiry.timer',
             private_bytes(profile.config_root / 'pam-test-expiry.timer'))
         _systemctl('daemon-reload')
-        _systemctl('enable', '--now', *BUSINESS_UNITS)
+        _systemctl('enable', '--now', *_business_units(profile))
         verification=_verify_effective_units(profile)
         _integration(profile)
     except Exception:
@@ -361,6 +402,8 @@ def start_trial(profile):
 
 
 def _register(profile, activate):
+    if getattr(profile, 'schema_version', 1) == 2:
+        raise ValueError('V2 carries existing jobs; register/activate is forbidden.')
     assert_trial_operation_allowed(profile, operation='start')
     expected = {'PAM_CONFIG_ROOT':str(profile.config_root), 'PAM_DB_PATH':str(profile.db_path),
         'PAM_RELEASE_ROOT':str(profile.release_root), 'PAM_DATA_ROOT':str(profile.data_root),
@@ -385,7 +428,7 @@ def report_trial(profile):
         return dict(status='NOT_STARTED', production_authorized=False)
     window = _window(profile, strict_json(private_bytes(start)))
     if now >= window.expires_at:
-        _inactive_units((*STOP_UNITS,'pam-test-expiry.service'))
+        _inactive_units((*_stop_units(profile),'pam-test-expiry.service'))
         receipt = write_final_report(profile, stopped_at=now)
         return dict(status='FINAL_REPORT_WRITTEN', sha256=receipt.sha256, production_authorized=False)
     day = now.astimezone(SHANGHAI).date().isoformat()

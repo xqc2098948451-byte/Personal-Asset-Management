@@ -6,4 +6,4 @@ marker=/home/pamtest/pam-wu040/config/STOP_REQUESTED
 if ! printf '%s\n' 'SYSTEMD_STOP_REQUESTED' > "$marker"; then
     printf '%s\n' 'PAM stop marker unavailable; stopping all business units' >&2
 fi
-exec /usr/bin/systemctl --user stop pam-scheduler.service pam-trial-backup-check.service pam-trial-monitor.timer pam-trial-monitor.service pam-storage-guard.timer pam-storage-guard.service pam-test-expiry.timer pam-caddy.service pam-web.service
+exec /usr/bin/systemctl --user stop pam-scheduler.service pam-trial-backup-check.timer pam-trial-backup-check.service pam-trial-restore-check.service pam-trial-monitor.timer pam-trial-monitor.service pam-storage-guard.timer pam-storage-guard.service pam-test-expiry.timer pam-caddy.service pam-web.service

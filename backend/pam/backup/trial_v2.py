@@ -1,0 +1,337 @@
+"""Daily split backup and seven-day checks of the EXISTING pair.
+
+Uses the original lock/lease-owning primitives. This module never owns a test
+identity, removes PERSONAL points, or releases runtime observation bodies.
+"""
+from datetime import datetime, timedelta, timezone as utc_timezone
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+from uuid import UUID, uuid4
+
+from django.contrib.auth import get_user_model
+from django.utils import timezone
+
+from pam.config.trial_lifecycle import SHANGHAI, atomic_private_json
+from pam.config.trial_profile import assert_trial_operation_allowed, private_bytes, strict_json
+from pam.jobs.lease import ProcessLock
+from pam.market.body_intents import storage_lock
+from pam.market.evidence import BodyStore
+from pam.market.models import RawBody
+
+from .models import BackupRecord, RestoreTestRecord
+from .package import _hash, _safe_root
+from .restore import _regular
+from .split_market import SplitBackupResult, create_split_backup
+from .split_encryption import encrypt_split_package, restore_encrypted_personal, restore_encrypted_split
+from .retirement import publish_verified_market_current, verify_market_current, retire_market_package
+from .trial import TrialBackupError, _database_binding, _quiescent, _tree_bytes, AGE_EXECUTABLE
+
+
+def local_day():
+    return timezone.now().astimezone(SHANGHAI).date().isoformat()
+
+
+def _age_executable():
+    _regular(AGE_EXECUTABLE)
+    return AGE_EXECUTABLE
+
+
+def _identity(profile, identity_path):
+    """Metadata-only validation of the sole authorized V2 temporary copy."""
+    if identity_path is None:
+        return None
+    path = Path(identity_path)
+    expected = profile.test_root / 'data/trial-exercise/keys/wu042-test-identity.txt'
+    if path != expected or not path.is_absolute() or '..' in path.parts:
+        raise TrialBackupError('TRIAL_V2_FIXED_TEST_IDENTITY_REQUIRED')
+    _regular(path)  # includes every parent: no symlink/reparse/hardlink
+    info = path.stat()
+    if (path.resolve() != expected or not 1 <= info.st_size <= 4096
+        or (os.name == 'posix' and (stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.geteuid()))):
+        raise TrialBackupError('TRIAL_V2_FIXED_TEST_IDENTITY_REQUIRED')
+    return path
+
+
+def _body_store(profile, store):
+    root = profile.data_root / 'raw-bodies'
+    BodyStore._check_components(root)
+    if not root.is_dir() or (store is not None and store.root.resolve() != root.resolve()):
+        raise TrialBackupError('TRIAL_BODY_ROOT_BINDING_REJECTED')
+    store = store or BodyStore(root)
+    store.require_private_root()
+    return store
+
+
+def _components(packages):
+    for path in packages.iterdir():
+        if re.fullmatch('[0-9a-f]{32}', path.name) and path.is_dir():
+            try:
+                value = strict_json(private_bytes(path / 'manifest.json', max_bytes=4*1024*1024))
+                yield path, value['component'], value
+            except (ValueError, OSError, KeyError):
+                # An incomplete staging allocation still costs a point and bytes.
+                yield path, 'UNKNOWN', {}
+
+
+def _personal_count(packages):
+    return sum(component != 'MARKET_LATEST' for _, component, _ in _components(packages))
+
+
+def _capacity(profile, packages, restores, *, reserve, new_point=False):
+    if new_point:
+        if _personal_count(packages) >= profile.backup['max_personal_points']:
+            raise TrialBackupError('TRIAL_PERSONAL_POINT_CAPACITY')
+        if sum(component == 'MARKET_LATEST' for _, component, _ in _components(packages)) >= profile.backup['market_replacement_limit']:
+            raise TrialBackupError('TRIAL_MARKET_REPLACEMENT_CAPACITY')
+    # Entire host-private allocation, including failures, logs and database. The
+    # per-primitive exact reservation remains active inside the borrowed budget.
+    used = sum(_tree_bytes(profile.test_root / name) for name in ('data', 'config', 'secrets')
+        if (profile.test_root / name).exists())
+    # Test fixtures may place reports outside data; production contract never does.
+    report_root = Path(profile.monitor['report_root'])
+    for path in (packages, restores, report_root):
+        if not any(path.is_relative_to(profile.test_root / name) for name in ('data', 'config', 'secrets')):
+            used += _tree_bytes(path)
+    if used + reserve > min(profile.backup['max_backup_bytes'], profile.limits['private_bytes']):
+        raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
+    if any(shutil.disk_usage(path).free < reserve + profile.limits['minimum_free_bytes'] for path in (packages, restores)):
+        raise TrialBackupError('TRIAL_MINIMUM_FREE_CAPACITY')
+    return used
+
+
+def _load_report(profile):
+    path = Path(profile.monitor['report_root']) / 'trial-backup-v2.json'
+    if not path.exists():
+        return None
+    report = strict_json(private_bytes(path, max_bytes=4*1024*1024))
+    if (report.get('kind') != 'PAMTrialBackupCheckV2' or report.get('scope_sha256') != profile.scope_sha256
+        or report.get('rc_manifest_sha256') != profile.rc_manifest_sha256
+        or report.get('contract_sha256') != profile.contract_sha256):
+        raise TrialBackupError('TRIAL_BACKUP_REPORT_BINDING_REJECTED')
+    identity = str(UUID(report['operation_id']))
+    immutable = strict_json(private_bytes(path.parent / ('trial-backup-v2-' + identity + '.json'), max_bytes=4*1024*1024))
+    if immutable != report:
+        raise TrialBackupError('TRIAL_BACKUP_IMMUTABLE_REPORT_DIFFERS')
+    return report
+
+
+def _existing(packages, owner):
+    head = packages / '.market-current/current.json'
+    if head.exists():
+        return verify_market_current(packages, owner=owner)
+    return None
+
+
+def _pair(current):
+    return SplitBackupResult(BackupRecord.objects.get(pk=current['personal_backup_id']),
+        BackupRecord.objects.get(pk=current['backup_id']), current['snapshot_id'],
+        current['source_snapshot_sha256'], current['personal_hash'], current['market_hash'])
+
+
+def _check_existing(profile, current, packages, restores, owner, identity, executable):
+    assert_trial_operation_allowed(profile, operation='restore')
+    result = _pair(current)
+    name = 'weekly-' + uuid4().hex
+    personal = restore_encrypted_personal(result.personal_record, packages, restores, name + '-personal', identity,
+        owner=owner, age_executable=executable)
+    combined = restore_encrypted_split(result, packages, restores, name, identity, owner=owner, age_executable=executable)
+    # High-level APIs close native decryption, schema, source and PERSONAL hash.
+    if personal.status != 'PASS' or combined.status != 'PASS':
+        raise TrialBackupError('TRIAL_EXISTING_PAIR_RESTORE_FAILED')
+    from .retirement import _target_files
+    target_files = _target_files(combined.target, current)
+    return dict(checked_at=combined.record.finished_at.isoformat(), rc_manifest_sha256=profile.rc_manifest_sha256,
+        personal_restore_id=str(personal.pk), combined_restore_id=str(combined.record.pk),
+        personal_cipher_sha256=result.personal_record.encrypted_sha256, market_cipher_sha256=result.market_record.encrypted_sha256,
+        personal_backup_id=str(result.personal_record.pk), market_backup_id=str(result.market_record.pk),
+        snapshot_id=result.snapshot_id, source_snapshot_sha256=result.source_snapshot_sha256,
+        personal_hash=result.personal_hash, market_hash=result.market_hash,
+        personal_integrity_sha256=_integrity_hash(personal.integrity), combined_integrity_sha256=_integrity_hash(combined.integrity),
+        combined_target=str(combined.target), target_files=target_files)
+
+
+def _integrity_hash(value):
+    from pam.config.trial_v2 import hash_json
+    return hash_json(value)
+
+
+def verified_encrypted_history(profile, check):
+    """Historical receipt survives normal retirement; no old cipher retention."""
+    if check is None:
+        return None
+    if check['rc_manifest_sha256'] != profile.rc_manifest_sha256:
+        return None  # restore-impacting release change requires a fresh check
+    for kind, backup_key in (('personal', 'personal_backup_id'), ('combined', 'market_backup_id')):
+        record = RestoreTestRecord.objects.get(pk=check[kind + '_restore_id'], backup_id=check[backup_key],
+            owner_id=profile.synthetic_owner_id, status='PASS')
+        if (_integrity_hash(record.integrity) != check[kind + '_integrity_sha256']
+            or record.finished_at is None or record.finished_at > timezone.now()
+            or record.integrity.get('encrypted_restore', {}).get('kind') != ('PERSONAL' if kind == 'personal' else 'COMBINED')):
+            raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_REJECTED')
+        for key in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash'):
+            if record.integrity.get(key) != check[key]:
+                raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_BINDING_REJECTED')
+        transport = record.integrity['encrypted_restore']
+        if transport.get('personal_cipher_sha256') != check['personal_cipher_sha256'] or (
+            kind == 'combined' and transport.get('market_cipher_sha256') != check['market_cipher_sha256']):
+            raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_CIPHER_REJECTED')
+        if kind == 'combined' and record.finished_at.isoformat() != check['checked_at']:
+            raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_TIME_REJECTED')
+    return check
+
+
+def _reclaim_retired_target(old, restores, packages, current, owner):
+    """Only the exact successful old MARKET scratch preimage, after retirement."""
+    with storage_lock():
+        # Caller already verified current through the original public lock.
+        from .retirement import _verify_market_current_locked
+        if _verify_market_current_locked(packages, owner=owner)['revision_sha256'] != current['revision_sha256']:
+            raise TrialBackupError('TRIAL_CURRENT_CHANGED_BEFORE_SCRATCH_RECLAIM')
+        BackupRecord.objects.get(pk=old['backup_id'], status='RETIRED', owner=owner)
+        target = Path(old['target'])
+        BodyStore._check_components(target)
+        if target.parent != restores or target == Path(current['target']):
+            raise TrialBackupError('TRIAL_RETIRED_TARGET_BINDING_REJECTED')
+        marker = strict_json(private_bytes(target / 'RESTORE_DISABLED.json'))
+        if marker != dict(scheduler=False, collectors=False, external_requests=False, backup_publication=False, market_state='ATTACHED'):
+            raise TrialBackupError('TRIAL_RETIRED_TARGET_NOT_DISABLED')
+        expected = old['target_files']
+        actual = {p.relative_to(target).as_posix() for p in target.rglob('*') if p.is_file()}
+        if actual != set(expected):
+            raise TrialBackupError('TRIAL_RETIRED_TARGET_MEMBERS_DIFFER')
+        expected_dirs = {'bodies'}  # original combined target closure includes this even when empty
+        for name in expected:
+            parent = Path(name).parent
+            while str(parent) != '.':
+                expected_dirs.add(parent.as_posix())
+                parent = parent.parent
+        actual_dirs = set()
+        for path in target.rglob('*'):
+            BodyStore._check_components(path)
+            if path.is_dir():
+                actual_dirs.add(path.relative_to(target).as_posix())
+        if actual_dirs != expected_dirs:
+            raise TrialBackupError('TRIAL_RETIRED_TARGET_DIRECTORIES_DIFFER')
+        for name, fingerprint in expected.items():
+            path = target / name
+            _regular(path)
+            if path.stat().st_size != fingerprint['size'] or _hash(path) != fingerprint['sha256']:
+                raise TrialBackupError('TRIAL_RETIRED_TARGET_PREIMAGE_DIFFER')
+        # Keep journal/DB audit metadata. No recursive delete, unknown member or
+        # PERSONAL backup package is ever eligible for this exact scratch loop.
+        directories = {target, *(target / name for name in expected_dirs)}
+        for name in expected:
+            path = target / name
+            parent = path.parent
+            while parent != target:
+                directories.add(parent)
+                parent = parent.parent
+            path.unlink()
+        for directory in sorted(directories, key=lambda p: len(p.parts), reverse=True):
+            directory.rmdir()
+
+
+def _run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_existing=False):
+    assert_trial_operation_allowed(profile, operation='backup')
+    database = _database_binding(profile)
+    owner = get_user_model().objects.get(pk=profile.synthetic_owner_id)
+    packages, restores = (_safe_root(profile.backup[k]) for k in ('package_root', 'restore_root'))
+    reports = _safe_root(profile.monitor['report_root'])
+    roots = (packages, restores, reports)
+    if any(a == b or a.is_relative_to(b) or b.is_relative_to(a) for i, a in enumerate(roots) for b in roots[i+1:]):
+        raise TrialBackupError('TRIAL_STORAGE_ROOTS_OVERLAP')
+    store = _body_store(profile, store)
+    executable = _age_executable()
+    identity = _identity(profile, identity_path)
+    started = timezone.now()
+    report = None
+    with ProcessLock(database.with_name(database.name + '.trial-backup.lock')), ProcessLock(database.with_name(database.name + '.scheduler.lock')):
+        _quiescent()
+        previous = _load_report(profile)
+        check = verified_encrypted_history(profile, previous.get('last_encrypted_check')) if previous else None
+        current = _existing(packages, owner)
+        # Every phase uses the same disk binding and scope check; original
+        # primitives still acquire their own non-reentrant storage lock once.
+        reserve = 12 * database.stat().st_size + 10 * sum(RawBody.objects.filter(availability='PRESENT').values_list('size', flat=True)) + 64*1024*1024
+        _capacity(profile, packages, restores, reserve=reserve, new_point=not verify_existing and not (previous and previous['local_day'] == local_day()))
+        status = 'EXISTING_PAIR_CHECK_ONLY' if verify_existing else 'BACKUP_ENCRYPTED_LOCAL_ONLY'
+        try:
+            if not verify_existing and previous and previous['local_day'] == local_day() and previous.get('current'):
+                if current is None or current['revision_sha256'] != previous['current']['revision_sha256']:
+                    raise TrialBackupError('TRIAL_DAILY_CURRENT_DIFFERS')
+                status = 'ALREADY_BACKED_UP_LOCAL_DAY'
+            elif not verify_existing:
+                # A failed earlier allocation on this day cannot silently make
+                # another PERSONAL point. Leave diagnostic state for review.
+                if any(datetime.fromisoformat(m['snapshot_at']).astimezone(SHANGHAI).date().isoformat() == local_day()
+                    for _, kind, m in _components(packages) if kind == 'PERSONAL'):
+                    raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
+                assert_trial_operation_allowed(profile, operation='backup')
+                _database_binding(profile)
+                result = create_split_backup(store, packages, owner=owner)
+                encrypt_split_package(result.personal_record, packages, profile.backup['recipient'], age_executable=executable)
+                encrypt_split_package(result.market_record, packages, profile.backup['recipient'], personal_record=result.personal_record, age_executable=executable)
+                assert_trial_operation_allowed(profile, operation='backup')
+                old = current
+                current = publish_verified_market_current(result, packages, restores, 'daily-' + uuid4().hex,
+                    expected_previous=old['revision_sha256'] if old else None, owner=owner, age_executable=executable)
+                if old:
+                    retire_market_package(BackupRecord.objects.get(pk=old['backup_id']), packages,
+                        expected_current=current['revision_sha256'], owner=owner)
+                    _reclaim_retired_target(old, restores, packages, current, owner)
+                    if check and check['market_backup_id'] == old['backup_id']:
+                        # The earlier immutable report is the exact successful
+                        # weekly target journal. Preserve it and native DB proof.
+                        _reclaim_retired_target(dict(backup_id=old['backup_id'],
+                            target=check['combined_target'], target_files=check['target_files']),
+                            restores, packages, current, owner)
+            if current is None:
+                raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
+            if identity is not None:
+                check = _check_existing(profile, current, packages, restores, owner, identity, executable)
+            restore_status = ('VERIFIED' if check and timezone.now() < datetime.fromisoformat(check['checked_at']) + timedelta(seconds=profile.backup['encrypted_restore_interval_seconds'])
+                else 'OVERDUE_IDENTITY_REQUIRED' if check else 'DUE_IDENTITY_REQUIRED')
+            report = dict(schema_version=2, kind='PAMTrialBackupCheckV2', operation_id=str(uuid4()),
+                started_at=started.isoformat(), completed_at=timezone.now().isoformat(), exit_code=0,
+                scope_sha256=profile.scope_sha256, contract_sha256=profile.contract_sha256,
+                rc_manifest_sha256=profile.rc_manifest_sha256, profile_sha256=profile.profile_sha256,
+                synthetic_owner_id=owner.pk, local_day=previous['local_day'] if verify_existing and previous else local_day(),
+                status=status, copy_scope='LOCAL_ONLY', formal_gate5='BLOCKED_INDEPENDENT_COPY',
+                current=current, restore_status=restore_status, last_encrypted_check=check,
+                personal_points=_personal_count(packages), storage_bytes=_capacity(profile, packages, restores, reserve=0),
+                error_category=None)
+            assert_trial_operation_allowed(profile, operation='backup')
+            atomic_private_json(reports / ('trial-backup-v2-' + report['operation_id'] + '.json'), report)
+            atomic_private_json(reports / 'trial-backup-v2.json', report)
+            return report
+        except Exception as exc:
+            # Previous immutable good receipt is retained. Fixed failure pointer
+            # makes an old success unable to hide a newly failed daily run.
+            failure = dict(schema_version=2, kind='PAMTrialBackupFailureV2', scope_sha256=profile.scope_sha256,
+                rc_manifest_sha256=profile.rc_manifest_sha256, failed_at=timezone.now().isoformat(),
+                category=exc.category if isinstance(exc, TrialBackupError) else 'TRIAL_SPLIT_BACKUP_FAILED')
+            atomic_private_json(reports / 'trial-backup-v2-failure.json', failure)
+            if isinstance(exc, TrialBackupError):
+                raise
+            raise TrialBackupError('TRIAL_SPLIT_BACKUP_FAILED') from None
+
+
+def run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_existing=False):
+    try:
+        return _run_trial_backup_v2(profile, identity_path=identity_path, store=store, verify_existing=verify_existing)
+    except Exception as exc:
+        try:
+            reports = _safe_root(profile.monitor['report_root'])
+            atomic_private_json(reports / 'trial-backup-v2-failure.json', dict(schema_version=2,
+                kind='PAMTrialBackupFailureV2', scope_sha256=profile.scope_sha256,
+                rc_manifest_sha256=profile.rc_manifest_sha256, failed_at=timezone.now().isoformat(),
+                category=exc.category if isinstance(exc, TrialBackupError) else 'TRIAL_SPLIT_BACKUP_FAILED'))
+        except (OSError, ValueError):
+            pass  # systemd/stderr remains a real failure when storage is full
+        if isinstance(exc, TrialBackupError):
+            raise
+        raise TrialBackupError('TRIAL_SPLIT_BACKUP_FAILED') from None

@@ -1,0 +1,409 @@
+"""Core V2 wiring, synthetic Windows/fake-age only; no native admission claim."""
+import copy
+from datetime import date, datetime, timedelta, timezone
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from tests.integration.test_trial_profile import trial_layout, write_json
+from tests.integration.test_split_market import env, market_template, history_env, nav
+from tests.integration.test_split_encryption import fake_age
+
+
+def test_v2_contract_is_an_explicit_dispatch():
+    assert importlib.util.find_spec('pam.config.trial_v2'), 'V2 sealed contract missing'
+
+
+@pytest.fixture
+def v2_layout(trial_layout, monkeypatch):
+    from pam.config import trial_v2 as v
+    from pam.config import trial_profile as old
+    root, p = trial_layout
+    release = root / 'releases' / ('wu042-v2-' + 'a' * 40)
+    Path(p['binding']['release_root']).rename(release)
+    monkeypatch.setattr(old, 'RUNNING_RELEASE', release)
+    p['binding']['release_root'] = str(release)
+    policy = copy.deepcopy(v.POLICY)
+    for index, entry in enumerate(policy['entries']):
+        raw = ('synthetic governance ' + str(index)).encode()
+        entry.update(sha256=hashlib.sha256(raw).hexdigest(), size=len(raw),
+            blob_sha=hashlib.sha1(b'blob ' + str(len(raw)).encode() + b'\0' + raw).hexdigest())
+        target = root / 'config/governance-v2' / entry['path']
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        target.chmod(0o600)
+    monkeypatch.setattr(v, 'POLICY', policy)
+    seal_path = release / 'rc-manifest.json'
+    seal = json.loads(seal_path.read_bytes())
+    seal.update(schema_version=2, kind='PAMTrialCodeSealV2', governance_commit=v.GOVERNANCE_COMMIT)
+    p['binding']['rc_manifest_sha256'] = write_json(seal_path, seal)
+    p.update(schema_version=2, kind='PAMTrialProfileV2', profile_id='synthetic-v2')
+    p['sources']['source01_codes'] = list(old.NAV_CODES)
+    for job in p['jobs']:
+        job.update(config_version=2, version_bindings={'trial-runtime': 1})
+        if job['key'] == 'fund-nav-refresh':
+            job['config']['codes'] = list(old.NAV_CODES)
+    p['backup'] = v.backup_contract(root, p['backup']['recipient'])
+    p['admission'] = dict(policy=v.ADMISSION_POLICY,
+        evidence_root=str(root / 'data/trial-qualification-v2' / ('a' * 40)),
+        records_root=str(root / 'config/trial-v2' / ('a' * 40)))
+    carry_raw = dict(kind='PAMTrialCarrySnapshotV2', base_scope_sha256=v.BASE_SCOPE,
+        setting_key='trial-runtime', setting_version=1, setting_value={'scope_sha256': v.BASE_SCOPE},
+        job_definitions=[dict(id='00000000-0000-4000-8000-00000000000' + str(index),
+            job_key=j['key'], handler_key=j['handler'], enabled=True, config_version=2,
+            config=j['config'], version_bindings=j['version_bindings'], start_at='2026-10-28T00:00:00+00:00',
+            interval_seconds=j['interval_seconds'], next_slot=None, missed_policy='LATEST',
+            misfire_grace_seconds=120, max_attempts=j['max_attempts'], last_success_at=None,
+            last_success_data_date=None) for index, j in enumerate(p['jobs'], 1)])
+    carry_hash = write_json(Path(p['admission']['records_root']) / 'carry.json', carry_raw)
+    p['carry'] = dict(base_scope_sha256=v.BASE_SCOPE, setting_key='trial-runtime', setting_version=1,
+        setting_value_sha256=v.hash_json(carry_raw['setting_value']),
+        job_definitions_sha256=v.hash_json(carry_raw['job_definitions']),
+        carry_snapshot=dict(path='carry.json', sha256=carry_hash,
+            size=(Path(p['admission']['records_root']) / 'carry.json').stat().st_size))
+    def seal_profile():
+        scope = v.scope_sha256(p)
+        authority = v.expected_authority(scope)
+        authority_hash = write_json(root / 'config/trial-authority.json', authority)
+        p['authority'] = dict(authority, authority_file_sha256=authority_hash)
+        write_json(root / 'config/trial-profile.json', p)
+    seal_profile()
+    return root, p, seal_profile
+
+
+def test_v2_profile_phase_is_not_contract_drift(v2_layout):
+    from pam.config.trial_profile import load_trial_profile
+    from pam.config.trial_v2 import contract_sha256
+    root, p, _ = v2_layout
+    loaded = load_trial_profile(root / 'config', root)
+    assert loaded.schema_version == 2
+    assert loaded.backup['max_personal_points'] == 32
+    before = contract_sha256(p)
+    p['phase'] = 'observation'
+    assert contract_sha256(p) == before
+    p['profile_id'] = 'other'
+    assert contract_sha256(p) != before
+
+
+@pytest.mark.parametrize('fault', ['governance', 'extra'])
+def test_v2_rejects_wrong_governance_and_extra_fields(v2_layout, fault):
+    from pam.config.trial_profile import load_trial_profile
+    from pam.config.trial_v2 import POLICY
+    root, p, seal = v2_layout
+    if fault == 'governance':
+        (root / 'config/governance-v2' / POLICY['entries'][0]['path']).write_bytes(b'wrong')
+    else:
+        p['backup']['extra'] = True
+        seal()
+    with pytest.raises(ValueError):
+        load_trial_profile(root / 'config', root)
+
+
+def test_minimum_missing_receipt_refuses_start(v2_layout):
+    from pam.config.trial_profile import load_trial_profile
+    from pam.config.trial_lifecycle import commit_trial_start
+    root, _, _ = v2_layout
+    profile = load_trial_profile(root / 'config', root)
+    with pytest.raises(ValueError):
+        commit_trial_start(profile, {}, clock=lambda: datetime.now(timezone.utc))
+    assert not (root / 'config/trial-start.json').exists()
+
+
+@pytest.fixture
+def runtime_profile(history_env, tmp_path, monkeypatch, request):
+    from pam.backup import trial_v2 as b
+    from pam.config.trial_v2 import backup_contract
+    e = history_env
+    if getattr(request, 'param', True):
+        nav(e, '000307', date(2026, 10, 28))
+    data = tmp_path / 'data'
+    data.mkdir()
+    # Real disk fixture and BodyStore binding; only external authorization is stubbed.
+    data = e['store'].root.parent
+    p = SimpleNamespace(schema_version=2, test_root=tmp_path, data_root=data, db_path=e['db'],
+        config_root=tmp_path / 'config', synthetic_owner_id=e['owner'].pk,
+        profile_sha256='1'*64, scope_sha256='2'*64, rc_manifest_sha256='3'*64,
+        contract_sha256='4'*64, limits={'minimum_free_bytes': 10 * 1024**3, 'private_bytes': 2 * 1024**3},
+        monitor={'report_root': str(tmp_path / 'reports')},
+        backup=backup_contract(tmp_path, 'age1qypqxpq9qcrsszg2pvxq6rs0zqg3yyc5z5tpwxqergd3c8g7rusqmwn7f2'))
+    # Fixture BodyStore uses its own exact private root.
+    monkeypatch.setattr(b, '_body_store', lambda profile, store: e['store'])
+    monkeypatch.setattr(b, 'assert_trial_operation_allowed', lambda *a, **k: None)
+    monkeypatch.setattr(b, '_age_executable', lambda: 'fake-age')
+    for name in (p.backup['package_root'], p.backup['restore_root'], p.monitor['report_root']):
+        Path(name).mkdir(parents=True, mode=0o700)
+    return p
+
+
+def test_daily_split_second_day_retires_only_market_and_keeps_history(runtime_profile, fake_age, monkeypatch):
+    from pam.backup import trial_v2 as b
+    from pam.backup.models import BackupRecord
+    p = runtime_profile
+    first = b.run_trial_backup_v2(p)
+    assert first['current']['encrypted_check'] is None
+    assert first['restore_status'] == 'DUE_IDENTITY_REQUIRED'
+    initial = BackupRecord.objects.count()
+    again = b.run_trial_backup_v2(p)
+    assert again['status'] == 'ALREADY_BACKED_UP_LOCAL_DAY'
+    assert BackupRecord.objects.count() == initial
+    old_target = Path(first['current']['target'])
+    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')
+    second = b.run_trial_backup_v2(p)
+    assert BackupRecord.objects.get(pk=first['current']['personal_backup_id']).status == 'READY'
+    assert BackupRecord.objects.get(pk=first['current']['backup_id']).status == 'RETIRED'
+    assert not old_target.exists()
+    assert second['current']['previous_revision_sha256'] == first['current']['revision_sha256']
+    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-03')
+    third = b.run_trial_backup_v2(p)
+    assert third['personal_points'] == 3
+    assert third['current']['previous_revision_sha256'] == second['current']['revision_sha256']
+    assert BackupRecord.objects.filter(status='READY').count() == 4  # three PERSONAL plus one MARKET
+
+
+@pytest.mark.parametrize('runtime_profile', [False], indirect=True)
+def test_daily_waiting_for_first_nav_can_replace_empty_market(runtime_profile, fake_age, monkeypatch):
+    from pam.backup import trial_v2 as b
+    first = b.run_trial_backup_v2(runtime_profile)
+    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')
+    second = b.run_trial_backup_v2(runtime_profile)
+    assert second['personal_points'] == 2
+    assert second['current']['previous_revision_sha256'] == first['current']['revision_sha256']
+    assert not Path(first['current']['target']).exists()
+
+
+def test_weekly_existing_pair_does_not_add_personal_and_retains_receipt(runtime_profile, fake_age, monkeypatch, tmp_path):
+    from pam.backup import trial_v2 as b
+    from pam.backup.models import BackupRecord
+    p = runtime_profile
+    b.run_trial_backup_v2(p)
+    count = BackupRecord.objects.count()
+    identity = p.test_root / 'data/trial-exercise/keys/wu042-test-identity.txt'
+    identity.parent.mkdir(parents=True, mode=0o700)
+    identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
+    identity.chmod(0o600)
+    # Exercise the real V2 validator against its sole approved temporary copy.
+    checked = b.run_trial_backup_v2(p, verify_existing=True, identity_path=identity)
+    from pam.config.trial_backup_bridge import worker_argv
+    assert Path(worker_argv('weekly')[-1]).as_posix().endswith('/data/trial-exercise/keys/wu042-test-identity.txt')
+    assert BackupRecord.objects.count() == count
+    assert checked['last_encrypted_check']['personal_restore_id']
+    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')
+    daily = b.run_trial_backup_v2(p)
+    assert daily['current']['encrypted_check'] is None
+    assert daily['last_encrypted_check'] == checked['last_encrypted_check']
+    assert not Path(checked['last_encrypted_check']['combined_target']).exists()
+    assert identity.read_bytes() == b'OFFLINE-TEST-IDENTITY'
+    from pam.config.trial_backup_status import read_backup_status
+    monitor = read_backup_status(p, now=datetime.now(timezone.utc))
+    assert monitor['daily_status'] == 'CURRENT'
+    assert monitor['restore_status'] == 'VERIFIED'
+    later = read_backup_status(p, now=datetime.now(timezone.utc) + timedelta(days=8))
+    assert later['restore_status'] == 'OVERDUE_IDENTITY_REQUIRED'
+
+
+def test_verify_existing_missing_identity_is_honest(runtime_profile, fake_age):
+    from pam.backup import trial_v2 as b
+    from pam.backup.models import BackupRecord
+    b.run_trial_backup_v2(runtime_profile)
+    count = BackupRecord.objects.count()
+    result = b.run_trial_backup_v2(runtime_profile, verify_existing=True)
+    assert result['restore_status'] == 'DUE_IDENTITY_REQUIRED'
+    assert result['last_encrypted_check'] is None
+    assert BackupRecord.objects.count() == count
+
+
+def test_personal_bound_counts_components_and_never_deletes(runtime_profile, fake_age, monkeypatch):
+    from pam.backup import trial_v2 as b
+    from pam.backup.trial import TrialBackupError
+    from pam.backup.models import BackupRecord
+    p = runtime_profile
+    good = b.run_trial_backup_v2(p)
+    monkeypatch.setattr(b, '_personal_count', lambda *a: 32)
+    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')
+    with pytest.raises(TrialBackupError, match='PERSONAL'):
+        b.run_trial_backup_v2(p)
+    assert BackupRecord.objects.get(pk=good['current']['personal_backup_id']).status == 'READY'
+
+
+def test_backup_failure_or_expiry_cannot_resume_scheduler(monkeypatch):
+    from pam.config import trial_backup_finish as m
+    calls = []
+    monkeypatch.setattr(m.subprocess, 'run', lambda args, **kwargs: calls.append(args))
+    assert m.finish_backup('exit-code', profile_loader=lambda: None) is False
+    def expired():
+        raise ValueError('expired')
+    assert m.finish_backup('success', profile_loader=expired) is False
+    assert calls == []
+
+
+def test_v2_operator_register_is_rejected(v2_layout):
+    from pam.config.trial_profile import load_trial_profile
+    from pam.config.trial_operator import _register
+    root, _, _ = v2_layout
+    profile = load_trial_profile(root / 'config', root)
+    with pytest.raises(ValueError, match='V2'):
+        _register(profile, True)
+
+
+def admission_fixture(profile, monkeypatch):
+    """Synthetic receipt parser fixture; never evidence of native execution."""
+    from uuid import uuid4
+    from pam.config import trial_v2 as v
+    root = Path(profile.admission['evidence_root'])
+    synthetic_bases = copy.deepcopy(v.BASE_ARTIFACTS)
+    for mapping in synthetic_bases.values():
+        for name in mapping:
+            path = root / name
+            write_json(path, {'fixture': 'synthetic parser original ' + name})
+            mapping[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    monkeypatch.setattr(v, 'BASE_ARTIFACTS', synthetic_bases)
+    evidence = dict(schema_version=2, kind='TrialAdmissionEvidenceV2', scope_sha256=profile.scope_sha256,
+        contract_sha256=profile.contract_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
+        minimum={}, month_required=dict.fromkeys(v.MONTH_REQUIRED, 'PENDING'), progress='40/44',
+        wu042_status='IN_TRIAL_ACCEPTANCE_PENDING', production_authorized=False,
+        formal_gate5='BLOCKED_INDEPENDENT_COPY', formal_gate8='OWNER_ONLY_UNCLAIMED', formal_gate9='PRODUCTION_NOT_AUTHORIZED')
+    def ref(path):
+        raw = path.read_bytes()
+        return dict(path=path.relative_to(root).as_posix(), sha256=hashlib.sha256(raw).hexdigest(), size=len(raw))
+    for gate in v.MINIMUM:
+        directory = root / 'minimum' / gate
+        directory.mkdir(parents=True)
+        for stream in ('stdout', 'stderr'):
+            path = directory / (stream + '.log')
+            path.write_bytes(b'SYNTHETIC PARSER FIXTURE - NOT NATIVE EVIDENCE' if stream == 'stdout' else b'')
+            path.chmod(0o600)
+        artifact = directory / 'artifacts/native-result.json'
+        write_json(artifact, {'fixture': 'synthetic parser result'})
+        r = dict(schema_version=2, kind='PAMTrialNativeOperationV2', minimum=gate,
+            operation_id=str(uuid4()), scope_sha256=profile.scope_sha256, contract_sha256=profile.contract_sha256,
+            rc_manifest_sha256=profile.rc_manifest_sha256, platform='linux',
+            started_at='2026-10-29T00:00:00+00:00', finished_at='2026-10-29T00:00:01+00:00',
+            argv=['/synthetic/python', 'synthetic-reviewed-command'], cwd=str(profile.release_root / 'backend'),
+            exit_code=0, stdout=ref(directory / 'stdout.log'), stderr=ref(directory / 'stderr.log'),
+            artifacts=[ref(artifact), *(ref(root / name) for name in synthetic_bases.get(gate, {}))],
+            facts=v.FACTS[gate], operator_id='synthetic-operator', reviewer_id='synthetic-independent-reviewer')
+        review = dict(kind='PAMTrialIndependentReviewV2', operation_sha256=v.hash_json(r),
+            scope_sha256=profile.scope_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
+            reviewer_id=r['reviewer_id'], verdict='PASS', p1_count=0, p2_count=0)
+        write_json(directory / 'review.json', review)
+        r['review'] = ref(directory / 'review.json')
+        write_json(directory / 'operation.json', r)
+        evidence['minimum'][gate] = ref(directory / 'operation.json')
+    return evidence
+
+
+def test_v2_minimum_receipt_closure_allows_pending_month_and_immutable_start(v2_layout, monkeypatch):
+    from pam.config.trial_profile import load_trial_profile
+    from pam.config.trial_lifecycle import commit_trial_start, validate_trial_lifetime
+    from pam.config.lifetime import validate_lifetime
+    root, p, seal = v2_layout
+    start = datetime(2026, 10, 31, 2, tzinfo=timezone.utc)
+    write_json(root / 'config/test-lifetime.json', dict(test_root=str(root),
+        starts_at='2026-10-28T01:10:56+00:00', expires_at='2026-11-04T01:10:56+00:00'))
+    profile = load_trial_profile(root / 'config', root)
+    evidence = admission_fixture(profile, monkeypatch)
+    window = commit_trial_start(profile, evidence, clock=lambda: start)
+    assert window.expires_at == datetime(2026, 11, 30, 2, tzinfo=timezone.utc)
+    assert evidence['month_required'] == dict.fromkeys(('G3', 'G4', 'G6', 'G7'), 'PENDING')
+    assert evidence['progress'] == '40/44'
+    record = json.loads((root / 'config/test-lifetime.json').read_bytes())
+    assert record['schema_version'] == 3 and record['profile'] == 'TRIAL_MONTH_V2'
+    p['phase'] = 'observation'
+    seal()
+    observed = load_trial_profile(root / 'config', root, now=start)
+    validate_lifetime(root / 'config', root, now=start)
+    assert commit_trial_start(observed, evidence, clock=lambda: start + timedelta(days=1)) == window
+    validate_trial_lifetime(observed, record, now=start)
+    with pytest.raises(ValueError):
+        load_trial_profile(root / 'config', root, now=window.expires_at)
+    inspected = load_trial_profile(root / 'config', root, now=window.expires_at, allow_expired=True)
+    with pytest.raises(ValueError):
+        commit_trial_start(inspected, evidence, clock=lambda: window.expires_at)
+
+
+def test_v2_failed_actual_receipt_refuses_admission(v2_layout, monkeypatch):
+    from pam.config import trial_v2 as v
+    from pam.config.trial_profile import load_trial_profile
+    root, _, _ = v2_layout
+    profile = load_trial_profile(root / 'config', root)
+    evidence = admission_fixture(profile, monkeypatch)
+    path = Path(profile.admission['evidence_root']) / evidence['minimum'][v.MINIMUM[0]]['path']
+    receipt = json.loads(path.read_bytes())
+    receipt['exit_code'] = 1
+    evidence['minimum'][v.MINIMUM[0]]['sha256'] = write_json(path, receipt)
+    evidence['minimum'][v.MINIMUM[0]]['size'] = path.stat().st_size
+    with pytest.raises(ValueError):
+        v.validate_admission(profile, evidence, now=datetime(2026, 10, 31, tzinfo=timezone.utc))
+
+
+def test_v2_timer_stop_and_budget_are_closed(monkeypatch):
+    repo = Path(__file__).resolve().parents[3]
+    from pam.config.trial_operator import _bound_units, _business_units, backup_service_template
+    p = SimpleNamespace(schema_version=2)
+    assert 'pam-trial-backup-check.timer' in _business_units(p)
+    assert 'pam-trial-restore-check.service' in _bound_units(p)
+    assert 'pam-test-expiry.timer' not in _bound_units(p)
+    for name in ('pam-trial-backup-check', 'pam-trial-restore-check'):
+        service = (repo / 'ops/server' / backup_service_template(p, name + '.service')).read_text()
+        assert 'Type=exec' in service and 'MemoryMax=32M' in service and 'CPUQuota=2%' in service
+        assert 'Conflicts=pam-scheduler.service' in service
+        assert 'pam-trial-monitor.timer pam-trial-monitor.service' in service
+        assert 'PrivateNetwork=' not in service and 'PrivateUsers=' not in service
+        assert 'CapabilityBoundingSet=' not in service and 'EnvironmentFile=' not in service
+        assert 'ExecStopPost=@VENV_ROOT@/bin/python -m pam.config.trial_backup_finish' in service
+        assert name + '.service' in (repo / 'ops/server/trial-stop.sh').read_text()
+    assert '03:10:00 Asia/Shanghai' in (repo / 'ops/server/pam-trial-backup-check.timer.in').read_text()
+    assert backup_service_template(SimpleNamespace(schema_version=1), 'pam-trial-backup-check.service') == 'pam-trial-backup-check.service.in'
+    from pam.config import trial_backup_finish as finish
+    calls = []
+    monkeypatch.setattr(finish, 'assert_trial_operation_allowed', lambda *a, **kw: None)
+    monkeypatch.setattr(finish.subprocess, 'run', lambda argv, **kwargs: calls.append(argv))
+    assert finish.finish_backup('success', profile_loader=lambda: p)
+    assert calls == [['systemctl', '--user', '--no-block', 'start', 'pam-trial-monitor.timer', 'pam-scheduler.service']]
+
+
+def test_v2_carry_reads_original_setting_and_anchor_without_freezing_cursor(v2_layout):
+    import sqlite3
+    from pam.config import trial_v2 as v
+    from pam.config.trial_profile import load_trial_profile
+    root, p, _ = v2_layout
+    profile = load_trial_profile(root / 'config', root)
+    carried = json.loads((Path(p['admission']['records_root']) / 'carry.json').read_bytes())
+    profile.db_path.parent.mkdir(parents=True)
+    fields = list(carried['job_definitions'][0])
+    with sqlite3.connect(profile.db_path) as db:
+        db.execute('CREATE TABLE jobs_systemsetting (key TEXT, version INTEGER, value TEXT)')
+        db.execute('INSERT INTO jobs_systemsetting VALUES (?, ?, ?)', ('trial-runtime', 1, json.dumps(carried['setting_value'])))
+        db.execute('CREATE TABLE jobs_jobdefinition (' + ','.join('"' + k + '" ' + ('INTEGER' if k in ('enabled','config_version','interval_seconds','misfire_grace_seconds','max_attempts') else 'TEXT') for k in fields) + ')')
+        for item in carried['job_definitions']:
+            values = [json.dumps(item[k]) if k in ('config','version_bindings') else item[k] for k in fields]
+            db.execute('INSERT INTO jobs_jobdefinition VALUES (' + ','.join('?' for _ in fields) + ')', values)
+    v.validate_carry_database(profile)
+    with sqlite3.connect(profile.db_path) as db:
+        db.execute("UPDATE jobs_jobdefinition SET next_slot='2026-11-01T00:00:00+00:00'")
+    v.validate_carry_database(profile)
+    with sqlite3.connect(profile.db_path) as db:
+        db.execute("UPDATE jobs_jobdefinition SET start_at='2026-11-01T00:00:00+00:00'")
+    with pytest.raises(ValueError):
+        v.validate_carry_database(profile)
+
+
+def test_normal_v2_runtime_records_exact_profile_identity_without_validation_growth(env):
+    from tests.integration.test_market_refresh_jobs import api, execute
+    from tests.collector.test_fund_nav import Client
+    from pam.jobs.models import JobBatch
+    identity = dict(profile_sha256='1'*64, contract_sha256='2'*64, scope_sha256='3'*64, rc_manifest_sha256='4'*64)
+    operations = []
+    jobs, definitions = api(env, nav_client=Client(), nav_validation_mode='NORMAL_V2',
+        trial_profile_identity=identity, scope_checker=lambda context, operation: operations.append(operation))
+    context, result = execute(jobs, definitions, 'fund-nav-refresh', config={'codes': ['000307']})
+    assert result.complete
+    checkpoint = JobBatch.objects.get(run_id=context.ref.run_id, batch_key='nav:000307').checkpoint
+    assert checkpoint['trial_profile_identity'] == identity
+    assert checkpoint['nav_validation_mode'] == 'NORMAL_V2'
+    assert 'publication' in operations
+    assert not env['m'].RetentionPin.objects.filter(pin_class='SOURCE_VALIDATION').exists()

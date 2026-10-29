@@ -1,4 +1,50 @@
 {
+  "wu042_staged_trial_v2_runtime_reconciliation": {
+    "kind": "REVIEWED_CORE_SOURCE_NATIVE_ADMISSION_PENDING",
+    "source_work": "d7d3851e846056bd2d3b33f656498f292cdd466a",
+    "source_tree": "153b9a7d12f162d4ecfce28f6cace20d1f22ff9b",
+    "baselines": {
+      "product": 12,
+      "architecture": 26,
+      "plan": 23,
+      "frontend": 4
+    },
+    "evidence": "docs/implementation/evidence/WU-042/v2-core-delta.json",
+    "base_full": "feeccbd/cf0ecafd",
+    "full_suite_rerun": false,
+    "native_admission": "NOT_PASSED",
+    "final_candidate_deployed": false,
+    "trial_started": false,
+    "S": null,
+    "E": null,
+    "raw_auto_delete": false,
+    "production_authorized": false
+  },
+  "wu042_staged_trial_v2_progress_publication": {
+    "kind": "CORE_ENGINEERING_PROGRESS_PUBLICATION_CANDIDATE",
+    "recorded_native_state_at": "2026-10-29T13:47:02.199379+00:00",
+    "progress": "40/44",
+    "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+    "active_rc": "feeccbd05abd3bd9e07c94e6c157a025b12b6048",
+    "web": "ACTIVE_AFTER_OWNER_RECOVERY",
+    "scheduler": "SINGLE_ACTIVE",
+    "trial_started": false,
+    "S": null,
+    "E": null,
+    "minimum_admission": "PENDING_REAL_NATIVE_PROOFS_AND_INDEPENDENT_INTEGRATION",
+    "in_month_required": {
+      "G3": "PENDING",
+      "G4": "PENDING",
+      "G6": "PENDING",
+      "G7": "PENDING"
+    },
+    "formal_gate5": "BLOCKED_INDEPENDENT_COPY",
+    "formal_gate8": "OWNER_ONLY_UNCLAIMED",
+    "formal_gate9": "PRODUCTION_NOT_AUTHORIZED",
+    "production_authorized": false,
+    "full_suite_rerun": false,
+    "owner_shutdown": "CANCELLED"
+  },
   "wu042_staged_trial_v2_policy_publication": {
     "kind": "GOVERNANCE_FROZEN_PUBLICATION_LOCAL_REMOTE_PENDING",
     "reviewed_work": "9cb6bd5977ac3534ee22ac178bc13e46b2c5c6d9",

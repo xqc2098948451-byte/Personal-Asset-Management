@@ -23,7 +23,7 @@ class BackupRecord(models.Model):
     error_category = models.CharField(max_length=40, blank=True)
 
     class Meta:
-        constraints = [models.CheckConstraint(condition=Q(status__in=("RUNNING", "READY", "FAILED")),
+        constraints = [models.CheckConstraint(condition=Q(status__in=("RUNNING", "READY", "FAILED", "RETIRING", "RETIRED")),
             name="backup_known_status"), models.CheckConstraint(condition=Q(copy_scope="LOCAL_ONLY"),
             name="backup_local_only")]
 

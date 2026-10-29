@@ -1,0 +1,24 @@
+[Unit]
+Description=PAM V2 fixed isolated backup supervisor
+Conflicts=pam-scheduler.service pam-trial-monitor.timer pam-trial-backup-check.service
+After=pam-scheduler.service pam-trial-monitor.timer pam-trial-monitor.service
+OnFailure=pam-test-expiry.service
+
+[Service]
+Type=exec
+WorkingDirectory=@RELEASE_ROOT@/backend
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=yes
+Slice=pam-trial.slice
+MemoryMax=32M
+CPUQuota=2%
+TasksMax=8
+KillMode=control-group
+Restart=no
+RuntimeMaxSec=650s
+TimeoutStopSec=30s
+StandardOutput=append:@DATA_ROOT@/logs/backup.log
+StandardError=inherit
+ExecStart=@VENV_ROOT@/bin/python -I -B @RELEASE_ROOT@/backend/pam/config/trial_backup_bridge.py --mode weekly
+ExecStopPost=@VENV_ROOT@/bin/python -m pam.config.trial_backup_finish
