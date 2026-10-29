@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "kind": "WU041_SANITIZED_SELECTED_NATIVE_HASH_INDEX",
+  "source_commit": "feeccbd05abd3bd9e07c94e6c157a025b12b6048",
+  "source_tree": "855de0b773215a822f6dfc4985e5137e272b6591",
+  "execution_id": "cf0ecafd-3cda-4e92-8cf0-0310c54c16d0",
+  "external_evidence_root": "D:/Asset Manage/wu041-wu042-trial-20261028",
+  "raw_bytes_only": true,
+  "files": [
+    {
+      "path": "ci-preflight/completed-full-cf0ecafd3cda.tar.gz",
+      "sha256": "d977b59cd11f24f1376dc9552ab7afc8b83288221e3ef9dad5b0da8320f55fb3",
+      "size_bytes": 12407714
+    },
+    {
+      "path": "ci-preflight/completed-full-cf0ecafd3cda.verification.json",
+      "sha256": "dacb5fcbd3eba8287289e1a9503958475afdf39e738d258cfe43e070a311377b",
+      "size_bytes": 3284
+    },
+    {
+      "path": "ci-preflight/full-cf0-supervisor-return.json",
+      "sha256": "027479d92ff4f52ffd7ac77bb54933573de413d67587b2b3d3664ff156990aa3",
+      "size_bytes": 2048
+    },
+    {
+      "path": "ci-preflight/full-cf0-progress.jsonl",
+      "sha256": "f501f6c91cffda265479bb1e983868ee1f94eb8c37935870523b58fb6bb7eee6",
+      "size_bytes": 79624
+    },
+    {
+      "path": "wu041-native-completion-review.json",
+      "sha256": "fbf5e29dffa4782fdc96e2388fa424c02afe9806a4a9a35a391be5b0d5341a0e",
+      "size_bytes": 23920
+    },
+    {
+      "path": "wu041-native-completion-review.md",
+      "sha256": "75b03980379a55af98d86cf95d38103f6f9bf290d42656aec8905fb8648e50e5",
+      "size_bytes": 4706
+    },
+    {
+      "path": "wu041-engineering-integration.json",
+      "sha256": "ef127ac931a0052baa105f8be69c9cedef0d60fb8a461975d6c16b3e63edf86c",
+      "size_bytes": 915
+    },
+    {
+      "path": "wu041-rulings-for-publication.json",
+      "sha256": "608ac008678c203b077d09229601e8eaf2740f3c6a55f126b6aa7584fa8b2375",
+      "size_bytes": 3796
+    },
+    {
+      "path": "ci-preflight/storage-guard-c693-transient-20261028T1625Z.log",
+      "sha256": "15aa4aa14901535d88f5646b3421bf41fd6225eaa7c0515dd27fc335760048e8",
+      "size_bytes": 3628
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/report.json",
+      "sha256": "b68ee7e4f35f6c18ec3d6fc748c05f4d9539d1d38aea221569f030167c92aa60",
+      "size_bytes": 15303574
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/bindings.json",
+      "sha256": "9e88fce47dcf9be9a21aef7676b554e36d55ecdf4731ab4ff86007bbc181ed7d",
+      "size_bytes": 1609216
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/artifact-index.json",
+      "sha256": "983aef544315ebc30c7859d01080eb6ebd270f3e0da47c306d9edffbec0f309b",
+      "size_bytes": 46453
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/supplied-release-candidate.json",
+      "sha256": "49a7f22b77d1b31a0233b28d8d72e6079538b6a7cae3979c8e3e150eb99ac44d",
+      "size_bytes": 23067
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/inventory/normalized.json",
+      "sha256": "d1344d6975e1c5d1704b4d0af7ea9beb4ed4f25af86977d61c44b5d53d5d13f0",
+      "size_bytes": 7991860
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/inventory/vitest.native.json",
+      "sha256": "75e334d22aea4417bd1f46e5886cd1624b22dfe4fd7c7cd926cee4dd4d699d38",
+      "size_bytes": 81257
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/junit/backend.xml",
+      "sha256": "57162f0faafc6ddbad09d537c74461ddebdfcf37dfa24217597e075defcba803",
+      "size_bytes": 2691025
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/junit/vitest.xml",
+      "sha256": "a55e0a50c53dedf099c66db349681d175fe0a20864d050412b70975478ed4150",
+      "size_bytes": 76496
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/junit/playwright.xml",
+      "sha256": "10f7487471d5e524975a63353af3e2d76871bfdba75b50912fa1bc11be1d5894",
+      "size_bytes": 15303
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/collect-backend.stdout.log",
+      "sha256": "bb56b486d7e9c2135d3779f8c72c3fdbfa225c6dfa29077a797f2e5ccef5c4c0",
+      "size_bytes": 2529672
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/collect-backend.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/collect-vitest.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/collect-vitest.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/collect-playwright.stdout.log",
+      "sha256": "97c676aedfe9e71f759bece508d296019c6150ab86822246cff8056dbe9f5ccc",
+      "size_bytes": 46579
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/collect-playwright.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/backend.stdout.log",
+      "sha256": "f656fccd1db32ed0e6bf7d5eebbe1778853c01fe98c3351d05a044758e8c55ab",
+      "size_bytes": 2585347
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/backend.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/typecheck.stdout.log",
+      "sha256": "27b81b14317ad8fc284c7094d9451daefbf754ec99355c3e31ad2d8348fafb05",
+      "size_bytes": 74
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/typecheck.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/lint.stdout.log",
+      "sha256": "97420991cf66d1e009d67055c98e2d0766a81fe80141473b2dd564e869c2a250",
+      "size_bytes": 78
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/lint.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/build.stdout.log",
+      "sha256": "b03d8ecdfe64964548c78e3e9f0b8f2bf8003e86d363edeab7a00af2be357a97",
+      "size_bytes": 473
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/build.stderr.log",
+      "sha256": "d79e4144b596aba3efe480a763561840cbfef5eb0cb7529f9b108e6fedc4fb34",
+      "size_bytes": 370
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/vitest.stdout.log",
+      "sha256": "2fb6341af2541d62a943dbb4920293754c175698bdf0967596dc999bd3859c48",
+      "size_bytes": 98
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/vitest.stderr.log",
+      "sha256": "8328ea333ee91550b02f01fee90c67b0cf0bbbb8e245c4ccaa310793cbf1266e",
+      "size_bytes": 1300
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/playwright.stdout.log",
+      "sha256": "8abd9f59b028ac25eec541f1dba18a3869d57c965775cf951bd3cb6ad0b66b01",
+      "size_bytes": 185
+    },
+    {
+      "path": "ci-preflight/cf0-proof/formal/logs/playwright.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size_bytes": 0
+    },
+    {
+      "path": "ci-preflight/cf0-proof/operation/actual-host.json",
+      "sha256": "ac1cf94abb3ff4cab84f8d0fd30a9e64e9db3db3463b880835085c066f56792d",
+      "size_bytes": 142869
+    },
+    {
+      "path": "ci-preflight/cf0-proof/operation/host-attestation.json",
+      "sha256": "8720d610767e84ebd0fa53d4f178924b3c924d1530a47dbf6fcf7505d26065bb",
+      "size_bytes": 138583
+    },
+    {
+      "path": "ci-preflight/cf0-proof/operation/launcher.log",
+      "sha256": "81136d80a50e818805885cef1cdb44eca5650484a2fbed6bab40199b65cd4167",
+      "size_bytes": 815
+    },
+    {
+      "path": "ci-preflight/cf0-proof/operation/result.json",
+      "sha256": "dbdd1f56cc0448d21ffef10e7ada56aac0c219e414e26d136df07e5e402be177",
+      "size_bytes": 880
+    }
+  ],
+  "scope": "Selected fixed native evidence and receipts only. No raw database, key, credentials, private fixture, debug tree, personal asset values or arbitrary environment content is copied. The complete original formal index is separately hash-bound; independent completion review verified all220 indexed artifacts and all225 archive members."
+}

@@ -1,3 +1,37 @@
+# 2026-10-29 WU041 trial-profile 完成，40/44（90.91%）
+
+WU041已按 `NON_PRODUCTION_ONE_MONTH_TRIAL_V1` 完成，状态 `INTEGRATED_COMPLETE_TRIAL_PROFILE`；完成集合 **WU001–WU038,WU040–WU041，共40/44（90.91%）**。受测source `feeccbd05abd3bd9e07c94e6c157a025b12b6048` / tree `855de0b773215a822f6dfc4985e5137e272b6591`，唯一execution `cf0ecafd-3cda-4e92-8cf0-0310c54c16d0`：backend3909PASS＋3个既定Linux例外、Vitest319PASS、Playwright66PASS，typecheck/lint/build亦exit0。79正反例、A–T20＋11补充、RC02 A–G四层均闭合，独立完成评审PASS0/specPASS/qualityPASS、0P1/P2。实际普通工程merge `998452def83c5bdb7dcac3ed660a364e1ec4f34d` 的完整tree等于受测候选；详见 [完成记录及工程裁定](work-units/WU041-COMPLETION-20261029.md)。
+
+WU042实现代码已随工程集成，真实source/jobs/GC/恢复/UI/故障验收未执行，实际trial验收仍pending；S/E为空，一个月NOT_STARTED。本轮只完成WU041。WU039仅Phase1、整体未完成；WU043待Owner本人验收，WU044生产未授权。FormalGate1 NOT_CLAIMED、Gate5 BLOCKED_INDEPENDENT_COPY、Gate8 OWNER_ONLY_UNCLAIMED、Gate9 PRODUCTION_NOT_AUTHORIZED、MMA-PREDEPLOY NOT_PASSED，正式Gate6/7不宣称通过。
+
+Product V11 / Architecture V25 / Plan V22 / Frontend V4保持。实际Linux仍为旧WU040 profile，backend7465882/static520dd56、原到期2026-11-04 09:10:56（Asia/Shanghai）及现IP/ACL/500GB月套餐不变；无新增费用、资源、来源或WU042 activation。保留5f/c693/f802非PASS及真实guard停止/恢复事件，不声明全程无中断、根因已证明或生产资格。Owner已取消Windows关机：CANCELLED_BY_OWNER、attempted=false、shutdown_authorized=false；未启动关机helper或OS命令，Windows和Linux均保持运行。
+
+完整测试实际发生在feeccbd；本metadata没有在其新SHA重跑全套。后续代码/测试等价seal、publication自身审查/普通merge/push及fresh远端结果由root在仓库外事后记录：`D:/Asset Manage/wu041-wu042-trial-20261028/wu041-completion-publication-return.json`；不预报自身SHA及未来结果。下方旧状态保留原时点。
+
+```text
+PROJECT_PROGRESS=40/44
+PROJECT_PROGRESS_PERCENT=90.91%
+COMPLETED_WORK_UNITS=WU001-WU038,WU040-WU041
+WU039_INTEGRATED_COMPLETE=NO
+WU041_STATUS=INTEGRATED_COMPLETE_TRIAL_PROFILE
+WU042_STATUS=ACTUAL_TRIAL_ACCEPTANCE_PENDING
+WU043_STATUS=OWNER_GATE8_NOT_SIGNED
+WU044_STATUS=PRODUCTION_NOT_AUTHORIZED
+FORMAL_GATE1=NOT_CLAIMED
+GATE5=BLOCKED_INDEPENDENT_COPY
+GATE8=OWNER_ONLY_UNCLAIMED
+GATE9=PRODUCTION_NOT_AUTHORIZED
+MMA_PREDEPLOY=NOT_PASSED
+TRIAL_START=null
+TRIAL_EXPIRY=null
+ONE_MONTH_OBSERVATION=NOT_STARTED
+REQUIREMENTS=79
+WORK_UNITS=44
+DIRECT_DAG_EDGES=100
+```
+
+---
+
 # 2026-10-28 当前工作：WU041/WU042 非生产trial验收与一个月观察
 
 Owner已明确选择非生产试运行口径。治理Work `95e0a7df6afb9e43e369148a2933e96b120bf5c0` 经普通merge `a4bd6570cb8947c357a5220934315f0dd5c0a9d5` 集成，三类独立审查PASS/0，ProductV11/ArchitectureV25/PlanV22发布，FrontendV4保持。**当前仍39/44（WU001–038,WU040），WU041/WU042工程与实际trial验收未完成，一个月尚未起算。**

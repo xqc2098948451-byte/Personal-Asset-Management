@@ -1,3 +1,13 @@
+# 2026-10-29 WU041 trial-profile 完成事实层
+
+当前完成事实对应顶层JSON `wu041_wu042_trial_completion_publication`：WU041=`INTEGRATED_COMPLETE_TRIAL_PROFILE`，40/44（90.91%，WU001–WU038,WU040–WU041）。受测source `feeccbd05abd3bd9e07c94e6c157a025b12b6048` / tree `855de0b773215a822f6dfc4985e5137e272b6591`，execution `cf0ecafd-3cda-4e92-8cf0-0310c54c16d0`；完整native报告通过、独立完成评审PASS0/specPASS/qualityPASS、0P1/P2，实际工程普通merge `998452def83c5bdb7dcac3ed660a364e1ec4f34d` 的完整tree等于受测候选。证据与既有工程裁定见 [完成记录](../work-units/WU041-COMPLETION-20261029.md)。
+
+本层仅更新当前完成进度，不覆盖下层真实WU040运行映射：actual backend7465882/static520dd56、原到期2026-11-04 09:10:56（Asia/Shanghai）保持。WU042实现代码已集成但实际source/jobs/GC/恢复/UI/故障验收未执行，新dispatcher/monitor/profile未激活；S/E为空、一个月NOT_STARTED。Product11/Architecture25/Plan22/Frontend4不变。正式Gate1 NOT_CLAIMED、Gate5 BLOCKED_INDEPENDENT_COPY、Gate8 OWNER_ONLY_UNCLAIMED、Gate9 PRODUCTION_NOT_AUTHORIZED、MMA-PREDEPLOY NOT_PASSED；WU039整体/WU043/WU044未完成。历史失败与真实guard事件保留，不声明无中断或生产资格。
+
+metadata新SHA未重跑全套，实际代码/测试等价seal及publication自身审查/merge/push/远端结果由root外部事后回执记录：`D:/Asset Manage/wu041-wu042-trial-20261028/wu041-completion-publication-return.json`；不预报自身SHA或未来结果。Owner已取消关机，两台电脑保持运行。所有既有对象、closed schema与下方原文完整保留。
+
+---
+
 # 2026-10-28 当前trial准入政策发布 — 工程与观察未开始
 
 对应顶层YAML `wu041_wu042_one_month_trial_policy_publication`，以受审Work `95e0a7df6afb9e43e369148a2933e96b120bf5c0` 与普通merge `a4bd6570cb8947c357a5220934315f0dd5c0a9d5` 发布V11/V25/V22，当前仍39/44；041/042只有实际trial验收/审查/集成后才按profile完成。正式Gate5/8/9及生产保留，S/E尚为空。此层是政策状态而非新dispatcher/monitor已部署；实际运行层仍以旧已验证040为准。root实施裁定要求最终trial签验G6 UI先于G7故障，中央stdlib配置loader及紧急停止预算隔离；实施前澄清draft，不改变原正式Gate。

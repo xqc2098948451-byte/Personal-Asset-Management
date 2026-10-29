@@ -1,4 +1,127 @@
 {
+  "wu041_wu042_trial_completion_publication": {
+    "kind": "WU041_TRIAL_PROFILE_COMPLETION_PUBLICATION",
+    "status_at_authoring": "ENGINEERING_INTEGRATED_METADATA_PUBLICATION_PENDING",
+    "scope": "WU041_ONLY_WU042_ACTUAL_ACCEPTANCE_NOT_EXECUTED",
+    "baselines": {
+      "product": 11,
+      "architecture": 25,
+      "plan": 22,
+      "frontend": 4
+    },
+    "progress": "40/44",
+    "progress_percent": "90.91%",
+    "completed_work_units": "WU001-WU038,WU040-WU041",
+    "WU041": "INTEGRATED_COMPLETE_TRIAL_PROFILE",
+    "WU042": "ACTUAL_TRIAL_ACCEPTANCE_PENDING",
+    "WU039": "PHASE1_ONLY_NOT_COMPLETE",
+    "WU043": "OWNER_GATE8_NOT_SIGNED",
+    "WU044": "PRODUCTION_NOT_AUTHORIZED",
+    "trial_profile": "NON_PRODUCTION_ONE_MONTH_TRIAL_V1",
+    "tested_source": "feeccbd05abd3bd9e07c94e6c157a025b12b6048",
+    "tested_tree": "855de0b773215a822f6dfc4985e5137e272b6591",
+    "execution_id": "cf0ecafd-3cda-4e92-8cf0-0310c54c16d0",
+    "native_qualification": {
+      "status": "TRIAL_AUTOMATED_TESTS_PASS",
+      "collected": {
+        "backend": 3912,
+        "playwright": 66,
+        "vitest": 319
+      },
+      "suites": {
+        "backend": {
+          "passed": 3909,
+          "skipped": 3
+        },
+        "playwright": {
+          "passed": 66
+        },
+        "vitest": {
+          "passed": 319
+        }
+      },
+      "all_six_commands_exit0": true,
+      "signal": null,
+      "timeout": false,
+      "report_sha256": "b68ee7e4f35f6c18ec3d6fc748c05f4d9539d1d38aea221569f030167c92aa60",
+      "artifact_index_sha256": "983aef544315ebc30c7859d01080eb6ebd270f3e0da47c306d9edffbec0f309b",
+      "bindings_sha256": "9e88fce47dcf9be9a21aef7676b554e36d55ecdf4731ab4ff86007bbc181ed7d",
+      "verification_receipt_sha256": "dacb5fcbd3eba8287289e1a9503958475afdf39e738d258cfe43e070a311377b",
+      "supervisor_receipt_sha256": "027479d92ff4f52ffd7ac77bb54933573de413d67587b2b3d3664ff156990aa3",
+      "coverage": {
+        "requirements": 79,
+        "positive_and_negative": true,
+        "mapped_cases": 386,
+        "retention_cases": 20,
+        "supplements": 11,
+        "rc02_cases": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "rc02_layers": [
+          "domain",
+          "api",
+          "component",
+          "e2e"
+        ],
+        "rc02_layer_bindings": 28,
+        "core_nodes": 99,
+        "all_mapped_nodes_passed": true
+      }
+    },
+    "completion_review": {
+      "verdict": "PASS0",
+      "spec": "PASS",
+      "quality": "PASS",
+      "P1": 0,
+      "P2": 0,
+      "receipt_sha256": "fbf5e29dffa4782fdc96e2388fa424c02afe9806a4a9a35a391be5b0d5341a0e"
+    },
+    "reviewed_engineering_work": "feeccbd05abd3bd9e07c94e6c157a025b12b6048",
+    "ordinary_engineering_merge": "998452def83c5bdb7dcac3ed660a364e1ec4f34d",
+    "engineering_merge_parents": [
+      "1caee7a1b9aa6d425953d7907eb2bc6d7886c3bd",
+      "feeccbd05abd3bd9e07c94e6c157a025b12b6048"
+    ],
+    "engineering_merge_tree": "855de0b773215a822f6dfc4985e5137e272b6591",
+    "complete_tree_equals_tested": true,
+    "engineering_integration_receipt_sha256": "ef127ac931a0052baa105f8be69c9cedef0d60fb8a461975d6c16b3e63edf86c",
+    "metadata_code_test_equivalence": "ROOT_EXTERNAL_SEAL_REQUIRED_FOR_ACTUAL_METADATA_CANDIDATE",
+    "full_suite_rerun_at_metadata_sha": false,
+    "trial_start": null,
+    "trial_expiry": null,
+    "trial_started": false,
+    "one_month_observation": "NOT_STARTED",
+    "formal_gate1": "NOT_CLAIMED",
+    "gate5": "BLOCKED_INDEPENDENT_COPY",
+    "formal_gate6_7": "NOT_FORMALLY_PASSED",
+    "gate8": "OWNER_ONLY_UNCLAIMED",
+    "gate9": "PRODUCTION_NOT_AUTHORIZED",
+    "mma_predeploy": "NOT_PASSED",
+    "production_authorized": false,
+    "runtime_changed": false,
+    "live_backend": "7465882",
+    "live_static": "520dd56",
+    "original_wu040_expiry": "2026-11-04T09:10:56+08:00",
+    "new_fees_resources_sources": false,
+    "historical_incident": "c693 MEASUREMENT_UNAVAILABLE2026-10-28T16:24:47Z stopped old web/Caddy; next guard passed and only original services restored about16:26Z; cause undetermined, scratch churn hypothesis only. No continuous availability claim.",
+    "owner_shutdown": {
+      "status": "CANCELLED_BY_OWNER",
+      "attempted": false,
+      "shutdown_authorized": false,
+      "helper_or_os_command_launched": false,
+      "both_computers_stay_on": true
+    },
+    "completion_report": "docs/work-units/WU041-COMPLETION-20261029.md",
+    "sanitized_native_summary": "docs/work-units/evidence/WU041-COMPLETION-20261029/native-summary.json",
+    "selected_native_hash_index": "docs/work-units/evidence/WU041-COMPLETION-20261029/native-hash-index.json",
+    "publication_receipt": "D:/Asset Manage/wu041-wu042-trial-20261028/wu041-completion-publication-return.json"
+  },
   "wu041_wu042_one_month_trial_policy_publication": {
     "kind": "GOVERNANCE_PUBLICATION",
     "status_at_authoring": "LOCAL_PUBLISHED_REMOTE_PENDING",
