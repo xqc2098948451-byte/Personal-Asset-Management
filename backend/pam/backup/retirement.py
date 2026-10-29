@@ -504,15 +504,24 @@ def _verify_revision(value, root, owner_id):
     return dict(value, revision_sha256=_digest(value))
 
 
-@_entrypoint
-def verify_market_current(package_root, *, owner=None):
-    """Re-read all selected key/date/id/body hashes, native proof and publication."""
+def _verify_market_current_locked(package_root, *, owner=None):
+    """Read native current while the trusted caller holds the original storage lock.
+
+    Filesystem verification runs outside a writer transaction. The returned
+    data is read-only evidence, never a deletion authorization or live stage.
+    """
     root = _safe_root(package_root)
     _root_size(root)
     _, value = _head(_journal(root))
     if value is None:
         raise MarketLifecycleError('No published market current exists.')
     return _verify_revision(value, root, owner.pk if owner else None)
+
+
+@_entrypoint
+def verify_market_current(package_root, *, owner=None):
+    """Re-read all selected key/date/id/body hashes, native proof and publication."""
+    return _verify_market_current_locked(package_root, owner=owner)
 
 
 @_mutation
