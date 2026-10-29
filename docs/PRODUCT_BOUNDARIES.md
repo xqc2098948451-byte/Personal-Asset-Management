@@ -1,3 +1,17 @@
+## 2026-10-29 Product V12 分阶段非生产试运行与最新市场输入候选 — 未发布
+
+[UDR-013](decisions/UDR-013-wu042-staged-trial-admission.md) / [BCR-012](changes/BCR-012-latest-market-staged-trial.md) / [ACR-025](architecture/changes/ACR-025-latest-market-staged-trial.md) / [IPCR-022](implementation/changes/IPCR-022-wu042-staged-trial.md)承接Owner“先调整已经冻结wu42，再按新方案执行”的明确授权。目标ProductV12/ArchitectureV26/PlanV23，FrontendV4、79需求/primary、44WU/100边不变；仅经精确独审、普通集成和manifest发布后前瞻生效。以下旧段保留原时点，不作为新候选已发布证明。
+
+NON_PRODUCTION_STAGED_TRIAL_V2只改变非生产观察准入：实际最低准入及独审通过可以记录一次真实S，WU042仍IN_TRIAL_ACCEPTANCE_PENDING、正式40/44。最低集合为未变子系统G1/G2的精确兼容复用、真实本地加密/新空隔离恢复、个人与最新市场分拆及组合/降级恢复、持续备份与容量就绪、可信monitor、核心HTTPS登录/会话/退出/CSRF/读写/重启持久化、共同预算/统一停止/日历月期限、exactRC/操作/部署/集成独审；UNKNOWN/lease=STALE必须先诊断验证。真实G3全部六代码两个推进披露日期周期、完整G4持久化/GC、完整G6工作流与完整G7故障矩阵移入月内，均未豁免、不得预填PASS；全部真实关闭/独审/普通集成后才41/44。WU041已完成，旧feeccbd/cf0ecafd完整seal仅作基底；依Owner要求不重跑已完成全套，新差异仍须定向/安全/恢复/集成验证，不能称新RC完整重测。
+
+个人事实、策略版本、历史/风险、原件/更正链、必要审计及个人恢复点继续保存备份。普通公开输入按精确语义key仅保留/备份最新有效业务日的完整有效代；新代完整校验、接受发布且新包可验证，旧代在有效引用、read/backup与计算排空后安全替代。失败/休市/QDII滞后保留last-good原日期。冻结输出和紧凑摘要保持，缺旧输入的精确重算/趋势诚实NE；低频身份/合同/日历到替代可用，既有不可变来源验证与失败证据独立保留，不以普遍pin暗存全部普通旧行情。禁止直接SQL删除、关闭FK、改写个人历史或运行库覆盖恢复。
+
+S前原截止2026-11-04 09:10:56（Asia/Shanghai）仍有效；真实S后的E为当地加一个日历月，月末无同日取月末，≤31天且记UTC，不重置/任意延期。到E停全部业务、报告并暂停，WU042未完成也不例外。LOCAL_ONLY不变成独立故障域，formalGate5仍BLOCKED_INDEPENDENT_COPY；不自动完成WU039/043/044，不代签Gate8、不授权Gate9或MMA-PREDEPLOY。
+
+沿用/home/pamtest/pam-wu040、pamtest uid1006无sudo、110.42.240.113可信HTTPS/现ACL、合成资产/已准入来源/500GB月套餐，无新费用/来源/真实资产/关机。活动总1008MiB/100%（业务992/99+唯一停止16/1），code/runtime≤4GiB、private≤2GiB、free≥10GiB；monitor/备份/临时作业均计入，共用原唯一停止闭包。
+
+---
+
 ## 2026-10-28 一个日历月非生产试运行准入候选 — 未发布
 
 [UDR-011](decisions/UDR-011-one-month-nonproduction-trial.md) / [BCR-011](changes/BCR-011-one-month-nonproduction-trial.md) / [ACR-024](architecture/changes/ACR-024-one-month-nonproduction-trial.md) / [IPCR-021](implementation/changes/IPCR-021-one-month-nonproduction-trial.md)根据Owner明确选择，为WU041/WU042建立独立trial验收序列及 `INTEGRATED_COMPLETE_TRIAL_PROFILE`，与正式Gate1–9严格区分。两WU分别实际验收/审查/集成后才可按profile记40/44、41/44；当前仍39/44。TRIAL_G5_LOCAL仅同机真实加密/新目录恢复，formalGate5仍BLOCKED_INDEPENDENT_COPY，WU039整体和WU043/044未完成。

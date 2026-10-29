@@ -1,4 +1,54 @@
 {
+  "wu042_staged_trial_v2_policy_candidate": {
+    "kind": "GOVERNANCE_CANDIDATE_NOT_PUBLISHED",
+    "authority": "UDR012/UDR013/BCR012/ACR025/IPCR022",
+    "base_main": "daead9494b5223298a2783eaf1365b61832bbb34",
+    "baselines": {
+      "product": 12,
+      "architecture": 26,
+      "plan": 23,
+      "frontend": 4
+    },
+    "profile": "NON_PRODUCTION_STAGED_TRIAL_V2",
+    "progress": "40/44",
+    "WU042": "REVISION_AND_IMPLEMENTATION_PENDING",
+    "S": null,
+    "E": null,
+    "minimum_admission": [
+      "BASE_FULL_AND_EXACT_DELTA",
+      "G2_COMPATIBILITY",
+      "SPLIT_ENCRYPTED_BACKUP_PERSONAL_AND_COMBINED_RESTORE",
+      "DAILY_BACKUP_CAPACITY_READINESS",
+      "TRUSTWORTHY_MONITOR",
+      "CORE_HTTPS_READ_WRITE_RESTART",
+      "BUDGET_SOLE_STOP_CALENDAR_MONTH",
+      "INDEPENDENT_EXACT_INTEGRATION"
+    ],
+    "in_month_required": [
+      "TRIAL_G3_SOURCES",
+      "TRIAL_G4_PERSISTENCE",
+      "TRIAL_G6_UI",
+      "TRIAL_G7_FAULTS"
+    ],
+    "completion": "41/44_ONLY_AFTER_ALL_WU042_ACCEPTANCE_REVIEW_INTEGRATION",
+    "full_suite_rerun": false,
+    "market_retention": "LATEST_VALID_BUSINESS_DAY_PER_KEY_ONLY_AFTER_SUCCESSFUL_REPLACEMENT",
+    "personal_restore_points": "PRESERVED",
+    "budget": {
+      "business_mib": 992,
+      "business_cpu_percent": 99,
+      "sole_stop_mib": 16,
+      "sole_stop_cpu_percent": 1,
+      "code_gib": 4,
+      "private_gib": 2,
+      "min_free_gib": 10
+    },
+    "runtime_actions_by_publication": false,
+    "production_authorized": false,
+    "formal_gate5": "BLOCKED_INDEPENDENT_COPY",
+    "formal_gate8": "OWNER_ONLY",
+    "formal_gate9": "PRODUCTION_NOT_AUTHORIZED"
+  },
   "wu041_wu042_trial_completion_publication": {
     "kind": "WU041_TRIAL_PROFILE_COMPLETION_PUBLICATION",
     "status_at_authoring": "ENGINEERING_INTEGRATED_METADATA_PUBLICATION_PENDING",
@@ -10495,6 +10545,11 @@
       "source_infrastructure"
     ],
     "allowed_top_level_keys": [
+      "wu042_staged_trial_v2_policy_candidate",
+      "wu042_staged_trial_v2_policy_publication",
+      "wu042_staged_trial_v2_runtime_reconciliation",
+      "wu042_staged_trial_v2_progress_publication",
+
       "wu041_wu042_one_month_trial_policy_candidate",
       "wu041_wu042_one_month_trial_policy_publication",
       "wu041_wu042_trial_runtime_reconciliation",

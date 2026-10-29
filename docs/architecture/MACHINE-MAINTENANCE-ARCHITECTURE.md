@@ -1,3 +1,13 @@
+# 2026-10-29 WU042 分阶段试运行 V2（治理候选，待独审发布）
+
+[UDR-013](../decisions/UDR-013-wu042-staged-trial-admission.md) 前瞻替代旧WU042全验收先于起月的冲突条款；目标Product12/Architecture26/Plan23，Frontend4不变。个人备份/最新市场替换按UDR012；正式Gate5/8/9不变。当前40/44、WU042未完成、S/E=null。
+
+MMA新增独立V2候选/发布/运行对齐/进度层。旧节点与资格数据保留历史；不能把旧feeccbd seal、旧G2配置或新治理层冒称新实际运行map。仅新增四个封闭允许键，additional_top_level_keys_allowed=false。
+
+本段不证明已发布或已部署；下方旧正文完整保留其原时点。
+
+---
+
 # 2026-10-29 WU041 trial-profile 完成事实层
 
 当前完成事实对应顶层JSON `wu041_wu042_trial_completion_publication`：WU041=`INTEGRATED_COMPLETE_TRIAL_PROFILE`，40/44（90.91%，WU001–WU038,WU040–WU041）。受测source `feeccbd05abd3bd9e07c94e6c157a025b12b6048` / tree `855de0b773215a822f6dfc4985e5137e272b6591`，execution `cf0ecafd-3cda-4e92-8cf0-0310c54c16d0`；完整native报告通过、独立完成评审PASS0/specPASS/qualityPASS、0P1/P2，实际工程普通merge `998452def83c5bdb7dcac3ed660a364e1ec4f34d` 的完整tree等于受测候选。证据与既有工程裁定见 [完成记录](../work-units/WU041-COMPLETION-20261029.md)。
