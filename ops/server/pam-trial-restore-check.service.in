@@ -1,6 +1,6 @@
 [Unit]
 Description=PAM V2 fixed isolated backup supervisor
-Conflicts=pam-scheduler.service pam-trial-monitor.timer pam-trial-monitor.service pam-trial-backup-check.service
+Conflicts=pam-scheduler.service pam-trial-monitor.timer pam-trial-backup-check.service
 After=pam-scheduler.service pam-trial-monitor.timer pam-trial-monitor.service
 OnFailure=pam-test-expiry.service
 
