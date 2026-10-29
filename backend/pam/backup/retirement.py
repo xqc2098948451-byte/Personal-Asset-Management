@@ -17,6 +17,7 @@ import hashlib
 import os
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 
 from django.db import connection
@@ -205,7 +206,7 @@ def _head(journal):
     return digest, _revision(journal, digest)
 
 
-def _pair(record_id, root, owner_id, *, statuses=('READY',)):
+def _pair(record_id, root, owner_id, *, statuses=('READY',), plan_capacity=False):
     record = BackupRecord.objects.get(pk=record_id)
     if record.status not in statuses or record.owner_id != owner_id or record.package_name != record.pk.hex:
         raise MarketLifecycleError('Market record is not owner-bound and in the required lifecycle state.')
@@ -234,7 +235,135 @@ def _pair(record_id, root, owner_id, *, statuses=('READY',)):
         payload_sha256=observations[identity]['payload_hash'], evidence_id=observations[identity]['evidence_id'],
         body_sha256=evidence[observations[identity]['evidence_id']]['body_id'])
         for identity in item['identities']]) for item in mm['date_vector']]
-    return primary, record, mm, files, cipher, primary_cipher, selected
+    result = primary, record, mm, files, cipher, primary_cipher, selected
+    if plan_capacity:
+        return (*result, _restore_capacity_plan(tables, market_tables, mm))
+    return result
+
+
+def _restore_capacity_plan(personal_tables, market_tables, manifest):
+    """Read-only upper bound for the *specific* already validated projection.
+
+    No second restore/migration executor and no package SQL. Only trusted live
+    schema metadata is read, and it must match the validated snapshot schema.
+    SQLite table/index records count actual scalar lengths and serial headers.
+    Eight times record bytes covers <=25% B-tree fill, internal separators,
+    overflow-page headers and import/update fragmentation; four root pages per
+    B-tree cover small/empty trees. Rollback/header peak is reserved separately.
+
+    Bootstrap allowance uses bounded installed DDL, every table/index root,
+    a page per trusted migration row and 64 pages for fixed native seeds,
+    multiplied by four for trusted migration table remakes and fragmentation.
+    Its 4 MiB floor/32 MiB ceiling qualify this fixed schema, not payload size;
+    a larger schema needs a reviewed planner update, not unbounded allocation.
+    Planning adds only <=2 MiB DDL and small index metadata to Task2's existing
+    loaded rows; no payload copy/JSON serialization or in-memory DB import.
+    This stays below the 256 MiB borrowed budget rather than consuming a second
+    full PERSONAL/MARKET image. Large strings are measured without encoding.
+    """
+    database = connection.connection
+    objects, ddl_bytes, roots = database.execute("SELECT COUNT(*), COALESCE(SUM(length(CAST(sql AS BLOB))),0), "
+        "COALESCE(SUM(type IN ('table','index')),0) FROM sqlite_master").fetchone()
+    if objects > 4096 or ddl_bytes > 2 * 1024 * 1024:
+        raise MarketLifecycleError('Trusted restore capacity schema exceeds its planning bound.')
+    if personal.schema_hash(database) != manifest['schema_hash']:
+        raise MarketLifecycleError('Trusted restore capacity schema differs from the snapshot.')
+    # The native fresh restore uses SQLite's default page size. A source with a
+    # larger page size is conservatively accounted too. This empty memory handle
+    # only reads one PRAGMA; it never builds schema or imports rows.
+    with closing(sqlite3.connect(':memory:')) as empty:
+        page = max(empty.execute('PRAGMA page_size').fetchone()[0],
+            database.execute('PRAGMA page_size').fetchone()[0])
+    if not 512 <= page <= 65536 or page & (page - 1):
+        raise MarketLifecycleError('Unsupported restore capacity page size.')
+    schema = max(4 * 1024 * 1024,
+        4 * (ddl_bytes + page * (roots + len(manifest['migrations']) + 64)))
+    if schema > 32 * 1024 * 1024:
+        raise MarketLifecycleError('Trusted bootstrap exceeds the bounded schema allowance.')
+
+    def scalar_bytes(value):
+        if value is None:
+            return 0
+        if isinstance(value, str):
+            return len(value) if value.isascii() else 4 * len(value)
+        # Both integer/REAL payloads are <=8 bytes; each serial-type header is
+        # separately budgeted at its maximum nine-byte varint width.
+        return 8
+
+    def growth(tables, contract):
+        total = 0
+        for table, columns in contract.items():
+            indexes = database.execute('SELECT name FROM pragma_index_list(?)', (table,)).fetchall()
+            if len(indexes) > 32:
+                raise MarketLifecycleError('Restore capacity index count exceeds its bound.')
+            index_columns = []
+            for (name,) in indexes:
+                keys = database.execute('SELECT cid,name FROM pragma_index_xinfo(?) WHERE key=1', (name,)).fetchall()
+                if len(keys) > len(columns) or any(cid < -1 or (cid >= 0 and key not in columns) for cid, key in keys):
+                    raise MarketLifecycleError('Restore capacity requires ordinary closed-column indexes.')
+                index_columns.append([columns.index(key) for cid, key in keys if cid >= 0])
+            total += 4 * page * (1 + len(indexes))
+            for row in tables[table]['rows']:
+                sizes = [scalar_bytes(value) for value in row]
+                # Table record header + cells + rowid/pointer/slack. Indexes use
+                # their actual key columns, not a second copy of a large JSON
+                # audit field that is not indexed. An extra rowid is included.
+                payload = sum(sizes) + 9 * len(row) + 64
+                for keys in index_columns:
+                    payload += sum(sizes[index] for index in keys) + 9 * len(keys) + 80
+                total += 8 * payload
+        return total
+
+    personal_bytes = schema + growth(personal_tables, personal.TABLES)
+    combined_bytes = personal_bytes + growth(market_tables, market.TABLES)
+    return dict(personal_database=((personal_bytes + page - 1) // page) * page,
+        combined_database=((combined_bytes + page - 1) // page) * page,
+        bootstrap_allowance=schema, page_size=page)
+
+
+def _reserve_restore_peak(root, restores, plan, manifest, cipher, primary_cipher, *, encrypted):
+    # One main file + a complete rollback image + per-page/sector headers and
+    # spill allowance. This also dominates the transient bootstrap table remake.
+    peak = 3 * plan['combined_database'] + sum(info['size'] for info in manifest['bodies'].values())
+    peak += 4 * personal.MAX_MANIFEST_BYTES  # markers, attachment, sealed current, pointer
+    if encrypted:
+        # The first independent PERSONAL target remains while combined restore
+        # runs. age tar plus extracted plaintext coexist under the package root;
+        # both exact cipher sizes are already checked against native descriptors.
+        peak += plan['personal_database'] + 2 * (cipher['cipher_size'] + primary_cipher['cipher_size'])
+    capacity = _PrivateCapacity(root)
+    capacity.check(_root_size(restores) + peak)
+    if shutil.disk_usage(restores).free < 10 * 1024**3 + peak:
+        raise MarketLifecycleError('Insufficient restore-volume free capacity before write.')
+    return peak
+
+
+def _require_completed_retirements(journal):
+    """READY intent is already a durable generation fence, before RETIRING."""
+    if not journal.exists():
+        return
+    for path in journal.iterdir():
+        if not re.fullmatch(r'retire-[0-9a-f]{32}\.json', path.name):
+            continue
+        _, intent = _read_json(path, personal.MAX_MANIFEST_BYTES)
+        if type(intent) is not dict or set(intent) != _INTENT_FIELDS or intent['format'] != 'pam-market-retirement-v2':
+            raise MarketLifecycleError('Native retirement intent fields differ.')
+        record = BackupRecord.objects.get(pk=intent['backup_id'])
+        old = _revision(journal, intent['old_revision_sha256'])
+        new = _revision(journal, intent['new_revision_sha256'])
+        if (path.name != 'retire-' + record.pk.hex + '.json' or old['backup_id'] != str(record.pk) or
+                old['owner_id'] != record.owner_id or intent['owner_id'] != record.owner_id or
+                personal.canonical(intent['files']) != personal.canonical(old['files']) or
+                _ancestor(journal, new, record.pk)[0] != intent['old_revision_sha256']):
+            raise MarketLifecycleError('Native retirement intent identity differs.')
+        completion = journal / ('retired-' + record.pk.hex + '.json')
+        if record.status != 'RETIRED' or not completion.exists():
+            raise MarketLifecycleError('Finish the pending retirement intent before another publication.')
+        _, done = _read_json(completion, personal.MAX_MANIFEST_BYTES)
+        expected = dict(format='pam-market-retired-v2', intent_sha256=_digest(intent),
+            backup_id=str(record.pk), current_revision_sha256=intent['new_revision_sha256'])
+        if personal.canonical(done) != personal.canonical(expected):
+            raise MarketLifecycleError('Native retirement completion differs.')
 
 
 def _native_receipt(identity, backup_id, owner_id):
@@ -422,18 +551,15 @@ def publish_verified_market_current(result, package_root, restore_root, target_n
         _verify_revision(existing, root, owner_id)
     if BackupRecord.objects.filter(status='RETIRING').exists():
         raise MarketLifecycleError('Finish the pending retirement before another publication.')
-    primary, record, mm, files, cipher, primary_cipher, selected = _pair(result.market_record.pk, root, owner_id)
+    _require_completed_retirements(journal)
+    primary, record, mm, files, cipher, primary_cipher, selected, capacity_plan = _pair(
+        result.market_record.pk, root, owner_id, plan_capacity=True)
     if (result.personal_record.pk != primary.pk or result.snapshot_id != mm['snapshot_id'] or
             result.source_snapshot_sha256 != mm['source_snapshot_sha256'] or
             result.personal_hash != mm['personal_hash'] or result.market_hash != mm['market_hash']):
         raise MarketLifecycleError('Split result differs from exact durable manifest bindings.')
-    # Account both generations, failed staging, and retained restore evidence.
-    # Task2 independently checks its actual import/decryption peaks as well.
-    capacity = _PrivateCapacity(root)
-    capacity.check(_root_size(restores) + 4 * personal.MAX_MANIFEST_BYTES)
-    journal = _journal(root, create=True)
     candidate = None
-    for path in journal.iterdir():
+    for path in journal.iterdir() if journal.exists() else ():
         if re.fullmatch(r'[0-9a-f]{64}\.json', path.name):
             value = _revision(journal, path.stem)
             if value['backup_id'] == str(record.pk):
@@ -441,6 +567,17 @@ def publish_verified_market_current(result, package_root, restore_root, target_n
                         value['target'] != str(restores / target_name) or value['verification_kind'] != requested_kind):
                     raise MarketLifecycleError('Ambiguous or stale interrupted publication.')
                 candidate = value
+    # New restore: reserve its complete peak before any target/scratch/journal
+    # write. A complete immutable seal instead reuses the already-counted target
+    # and only needs a new pointer; reserving a second DB would strand a safe
+    # crash retry when only metadata headroom remains.
+    if candidate is None:
+        _reserve_restore_peak(root, restores, capacity_plan, mm, cipher, primary_cipher,
+            encrypted=identity_path is not None)
+    else:
+        pointer_bytes = len(personal.canonical(dict(revision_sha256=_digest(candidate))))
+        _PrivateCapacity(root).check(_root_size(restores) + pointer_bytes)
+    journal = _journal(root, create=True)
     if candidate is None:
         personal_check = None
         if identity_path is None:

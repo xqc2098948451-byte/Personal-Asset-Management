@@ -156,6 +156,152 @@ def test_retirement_refuses_unqualified_or_busy_input(history_env, tmp_path, fak
     assert (p / old.market_record.package_name / 'manifest.json').is_file()
 
 
+@pytest.mark.parametrize('encrypted', [False, True])
+def test_fix1_large_personal_capacity_refuses_before_bootstrap(history_env, tmp_path, fake_age, monkeypatch, encrypted):
+    from pam.backup.models import BackupRecord, RestoreTestRecord
+    from django.utils import timezone
+    m = api()
+    e = history_env
+    nav(e, '000307', date(2026, 10, 28))
+    audit = BackupRecord.objects.create(owner=e['owner'], status='FAILED')
+    RestoreTestRecord.objects.create(backup=audit, owner=e['owner'], status='PASS',
+        finished_at=timezone.now(), integrity={'synthetic_capacity_payload': 'x' * (5 * 1024 * 1024)})
+    p, r = roots(tmp_path)
+    result = pair(e, p, fake_age)
+    before = m._root_size(p) + m._root_size(r)
+    headroom = 4 * m.personal.MAX_MANIFEST_BYTES + 1
+    if encrypted:
+        headroom += 2 * sum((p / (record.pk.hex + '.age')).stat().st_size
+            for record in (result.personal_record, result.market_record))
+    limit = before + headroom
+    monkeypatch.setattr(m.market, 'MAX_PRIVATE_BYTES', limit)
+    from pam.backup.split_restore import _FreshDatabase
+    bootstrap_calls = []
+    real = _FreshDatabase.get_new_connection
+    def connect(self, params):
+        bootstrap_calls.append(params['database'])
+        return real(self, params)
+    monkeypatch.setattr(_FreshDatabase, 'get_new_connection', connect)
+    identity = tmp_path / 'identity'
+    identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
+    identity.chmod(0o600)
+    with pytest.raises(m.MarketLifecycleError):
+        publish(m, result, p, r, e, 'large', **({'identity_path': identity} if encrypted else {}))
+    actual = sum(f.stat().st_size for root in (p, r) for f in root.rglob('*') if f.is_file())
+    print(json.dumps(dict(encrypted=encrypted, before=before, limit=limit, after=actual,
+        bootstrap_calls=len(bootstrap_calls))))
+    assert actual <= limit
+    assert bootstrap_calls == []
+    assert list(r.iterdir()) == []
+
+
+@pytest.mark.parametrize('encrypted', [False, True])
+def test_fix1_small_actual_package_fits_below_global_personal_max(history_env, tmp_path, fake_age, monkeypatch, encrypted):
+    m = api()
+    e = history_env
+    p, r, result = setup(e, tmp_path, fake_age)
+    before = m._root_size(p) + m._root_size(r)
+    limit = before + 96 * 1024 * 1024
+    monkeypatch.setattr(m.market, 'MAX_PRIVATE_BYTES', limit)
+    measurements, reservations = [], []
+    def observe(*args):
+        used = sum(f.stat().st_size for root in (p, r) for f in root.rglob('*') if f.is_file())
+        measurements.append(used)
+        assert used <= limit
+    from pam.backup.split_restore import _FreshDatabase
+    real = _FreshDatabase.get_new_connection
+    def connect(self, params):
+        raw = real(self, params)
+        raw.set_trace_callback(observe)
+        return raw
+    monkeypatch.setattr(_FreshDatabase, 'get_new_connection', connect)
+    # Observe real import/attachment SQL boundaries as well as the Django
+    # bootstrap, and the decrypted tar's coexistence with extracted packages.
+    class MeasuredConnection(sqlite3.Connection):
+        def execute(self, *args, **kwargs):
+            result = super().execute(*args, **kwargs)
+            observe()
+            return result
+        def __exit__(self, *args):
+            observe()
+            result = super().__exit__(*args)
+            observe()
+            return result
+    real_sqlite_connect = sqlite3.connect
+    def measured_connect(*args, **kwargs):
+        kwargs.setdefault('factory', MeasuredConnection)
+        return real_sqlite_connect(*args, **kwargs)
+    monkeypatch.setattr(sqlite3, 'connect', measured_connect)
+    real_age = fake_age._age
+    def measured_age(*args):
+        result = real_age(*args)
+        observe()
+        return result
+    monkeypatch.setattr(fake_age, '_age', measured_age)
+    reserve = m._reserve_restore_peak
+    def measured_reserve(*args, **kwargs):
+        peak = reserve(*args, **kwargs)
+        reservations.append(dict(plan=args[2], reserved_peak=peak))
+        return peak
+    monkeypatch.setattr(m, '_reserve_restore_peak', measured_reserve)
+    monkeypatch.setattr(m, '_checkpoint', observe)
+    identity = tmp_path / 'identity'
+    identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
+    identity.chmod(0o600)
+    current = publish(m, result, p, r, e, 'small', **({'identity_path': identity} if encrypted else {}))
+    assert m.verify_market_current(p, owner=e['owner']) == current
+    observe()
+    assert measurements and max(measurements) <= limit
+    assert reservations and max(measurements) <= before + reservations[0]['reserved_peak']
+    print(json.dumps(dict(encrypted=encrypted, before=before, limit=limit,
+        observed_sql_and_transport_peak=max(measurements), reservation=reservations[0])))
+
+
+def test_fix1_ready_retirement_intent_fences_next_publish_until_exact_completion(history_env, tmp_path, fake_age, monkeypatch):
+    m = api()
+    e = history_env
+    p, r, a = setup(e, tmp_path, fake_age)
+    ca = publish(m, a, p, r, e, 'a')
+    b = pair(e, p, fake_age)
+    cb = publish(m, b, p, r, e, 'b', ca['revision_sha256'])
+    def crash(point):
+        if point == 'retirement_intent': raise OSError('stop before durable RETIRING')
+    monkeypatch.setattr(m, '_checkpoint', crash)
+    with pytest.raises(OSError):
+        m.retire_market_package(a.market_record, p, expected_current=cb['revision_sha256'], owner=e['owner'])
+    monkeypatch.setattr(m, '_checkpoint', lambda point: None)
+    a.market_record.refresh_from_db()
+    assert a.market_record.status == 'READY'
+    c = pair(e, p, fake_age)
+    with pytest.raises(m.MarketLifecycleError, match='retirement'):
+        publish(m, c, p, r, e, 'c', cb['revision_sha256'])
+    assert not (r / 'c').exists()
+    assert m.verify_market_current(p, owner=e['owner']) == cb
+    m.retire_market_package(a.market_record, p, expected_current=cb['revision_sha256'], owner=e['owner'])
+    a.market_record.refresh_from_db()
+    assert a.market_record.status == 'RETIRED'
+    cc = publish(m, c, p, r, e, 'c', cb['revision_sha256'])
+    assert m.verify_market_current(p, owner=e['owner']) == cc
+
+
+def test_fix1_sealed_publication_retry_reserves_only_unwritten_metadata(history_env, tmp_path, fake_age, monkeypatch):
+    m = api()
+    e = history_env
+    p, r, result = setup(e, tmp_path, fake_age)
+    def crash(point):
+        if point == 'publication_sealed': raise OSError('stop after complete native seal')
+    monkeypatch.setattr(m, '_checkpoint', crash)
+    with pytest.raises(OSError): publish(m, result, p, r, e, 'sealed')
+    monkeypatch.setattr(m, '_checkpoint', lambda point: None)
+    before = m._root_size(p) + m._root_size(r)
+    monkeypatch.setattr(m.market, 'MAX_PRIVATE_BYTES', before + m.personal.MAX_MANIFEST_BYTES)
+    def no_second_restore(*args, **kwargs):
+        raise AssertionError('A complete native seal must not restore a second target.')
+    monkeypatch.setattr(m, '_restore_split_backup_locked', no_second_restore)
+    current = publish(m, result, p, r, e, 'sealed')
+    assert m.verify_market_current(p, owner=e['owner']) == current
+
+
 @pytest.mark.parametrize('boundary', ['publication_sealed', 'current_prepared', 'current_published',
     'retirement_intent', 'retiring', 'member_removed', 'retirement_complete_sealed', 'retired'])
 def test_crash_boundaries_resume_without_losing_last_good(history_env, tmp_path, fake_age, monkeypatch, boundary):
