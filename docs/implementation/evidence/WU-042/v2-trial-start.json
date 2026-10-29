@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "kind": "WU042ActualStagedTrialStart",
+  "recorded_at": "2026-10-29T16:12:08.185591+00:00",
+  "source_work": "5e417b957dc38a61b92552a616e38cc5aff87a1b",
+  "source_tree": "5607d7b2cb2a6eb14e074e1124a1a53ffbc4ea5d",
+  "code_integrated_main": "1989dc6608b9d7820960d9c01e875f81cbdb479d",
+  "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+  "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+  "contract_sha256": "6df772c2e2390e9565bc82a855ce4e5d6472e84d66e125d6e260837158aeb2f6",
+  "admission_execution": "d457b869-af44-4500-bf0f-d33afb8d56e3",
+  "acceptance_sha256": "77cf0b48df05b544ef41f156aa0e3c4236f7422e2e75e0a4c023157299aa8ecb",
+  "S": "2026-10-29T16:08:51.590327+00:00",
+  "E": "2026-11-29T16:08:51.590327+00:00",
+  "starts_at_Asia_Shanghai": "2026-10-30 00:08:51",
+  "expires_at_Asia_Shanghai": "2026-11-30 00:08:51",
+  "timezone": "Asia/Shanghai",
+  "end_policy": "ONE_CALENDAR_MONTH_FROM_ACTUAL_S",
+  "trial_started": true,
+  "production_authorized": false,
+  "progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "minimum": "ACTUAL_ACCEPTED",
+  "minimum_review_index": {
+    "BASE_FULL_AND_EXACT_DELTA": {
+      "sha256": "d612a0358cc8b4b3bd14e1f7c3520dfb12181d19c2b739d188baedbef921000c",
+      "size": 416,
+      "review": {
+        "kind": "PAMTrialIndependentReviewV2",
+        "operation_sha256": "4b5485b710d76ee7eb9b676d23dec91b4097e949ff5b3311d353df66a0ef060a",
+        "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+        "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+        "reviewer_id": "wu042_v2_core_runtime_review",
+        "verdict": "PASS",
+        "p1_count": 0,
+        "p2_count": 0
+      }
+    },
+    "BUDGET_SOLE_STOP_CALENDAR_MONTH": {
+      "sha256": "7bbd0f5cdc0c62a8c196c48ca675eab50cf7d415d924e099739f3172896a62ad",
+      "size": 416,
+      "review": {
+        "kind": "PAMTrialIndependentReviewV2",
+        "operation_sha256": "349dda806e1d58941587173c7df75196e531103db9d115a565f7cff5b88da293",
+        "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+        "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+        "reviewer_id": "wu042_v2_core_runtime_review",
+        "verdict": "PASS",
+        "p1_count": 0,
+        "p2_count": 0
+      }
+    },
+    "CORE_HTTPS_READ_WRITE_RESTART": {
+      "sha256": "f68c304db10aae9b7ba7aac15626191d4a975af3afbb28e4cca45ca7e9b994bb",
+      "size": 416,
+      "review": {
+        "kind": "PAMTrialIndependentReviewV2",
+        "operation_sha256": "49ed437e648ab0934fffe86e693d42d8fa1131c7b2c789cfc46267c3fb7eb693",
+        "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+        "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+        "reviewer_id": "wu042_v2_core_runtime_review",
+        "verdict": "PASS",
+        "p1_count": 0,
+        "p2_count": 0
+      }
+    },
+    "DAILY_BACKUP_CAPACITY_READINESS": {
+      "sha256": "1cc8d5b32a7b18983d29b247ab6e37249ad8ebafa7acfd75a7d45c693b0d6b8b",
+      "size": 416,
+      "review": {
+        "kind": "PAMTrialIndependentReviewV2",
+        "operation_sha256": "cc6c53e727913866eadc31bf5cf9683d9945958718cf357c7c1cf6d5b1847b51",
+        "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+        "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+        "reviewer_id": "wu042_v2_core_runtime_review",
+        "verdict": "PASS",
+        "p1_count": 0,
+        "p2_count": 0
+      }
+    },
+    "G2_COMPATIBILITY": {
+      "sha256": "3c1eb0ffacd51d46407eaa0df62b0846e74c0e57c44d17cc8ed908e45e559ac3",
+      "size": 416,
+      "review": {
+        "kind": "PAMTrialIndependentReviewV2",
+        "operation_sha256": "7b97f53ca65da36ea1da316521e81aca8b4101c1356e67719cc8841f471dfa32",
+        "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+        "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+        "reviewer_id": "wu042_v2_core_runtime_review",
+        "verdict": "PASS",
+        "p1_count": 0,
+        "p2_count": 0
+      }
+    },
+    "INDEPENDENT_EXACT_INTEGRATION": {
+      "sha256": "52e5f8eeb33b3f0c2062286aa0a48c04cdf9e49a7189fead17ed98693669d046",
+      "size": 416,
+      "review": {
+        "kind": "PAMTrialIndependentReviewV2",
+        "operation_sha256": "0b5e9983b112731e35618b3def4079dee87bc222b337f514e988f033b88f7b53",
+        "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+        "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+        "reviewer_id": "wu042_v2_core_runtime_review",
+        "verdict": "PASS",
+        "p1_count": 0,
+        "p2_count": 0
+      }
+    },
+    "SPLIT_ENCRYPTED_BACKUP_PERSONAL_AND_COMBINED_RESTORE": {
+      "sha256": "b2616f9138023a51787acbf7ad187088a2306c2aa51b084f8e085fb1c6718616",
+      "size": 416,
+      "review": {
+        "kind": "PAMTrialIndependentReviewV2",
+        "operation_sha256": "c4a1ed850bf2a72035c4d0eedccbda7c78b7f4130b50f78f49b67094d9621626",
+        "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+        "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+        "reviewer_id": "wu042_v2_core_runtime_review",
+        "verdict": "PASS",
+        "p1_count": 0,
+        "p2_count": 0
+      }
+    },
+    "TRUSTWORTHY_MONITOR": {
+      "sha256": "5c9851f13b7d984d8f6c289e0c18b068f1a441a1ef6b3b74c51e1121e2025fa7",
+      "size": 416,
+      "review": {
+        "kind": "PAMTrialIndependentReviewV2",
+        "operation_sha256": "21468f21bc9949f3d63b8ff3ec6c656314e9e8dc55bd8bbd484468dbff95163e",
+        "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+        "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+        "reviewer_id": "wu042_v2_core_runtime_review",
+        "verdict": "PASS",
+        "p1_count": 0,
+        "p2_count": 0
+      }
+    }
+  },
+  "process_verification": {
+    "pam-caddy.service": "CAPABILITY_PROCESS_RESTRICTED",
+    "pam-scheduler.service": "FULL_PROCESS_CONTEXT",
+    "pam-web.service": "FULL_PROCESS_CONTEXT"
+  },
+  "daily_backup_next_calendar": "Fri 2026-10-30 03:10:00 CST",
+  "backup": {
+    "encrypted_ready": 2,
+    "restore_pass_records": 8,
+    "personal_points": 1,
+    "temporary_test_identity_withdrawn": true,
+    "copy_scope": "LOCAL_ONLY",
+    "private_bytes": 1063145850
+  },
+  "core_https": {
+    "operation_id": "b2f71f28-116b-4299-85e6-b20a76e9dfc2",
+    "result_sha256": "e6dcc0d41886c15f2a36b461a1a11790490c3f60bc1d7651d3dbeec6a3cfd7d1",
+    "read_write": true,
+    "idempotent_replay": true,
+    "restart_persistence": true,
+    "logout": true,
+    "full_G6": false
+  },
+  "monitor": {
+    "sampled_at": "2026-10-29T16:09:56.626716+00:00",
+    "status": "UNKNOWN",
+    "lease": "CURRENT",
+    "database": "OK",
+    "note": "UNKNOWN is retained; genuine SOURCE01 date cycles are not yet available"
+  },
+  "post_start_jobs": [
+    [
+      "valuation-risk-refresh",
+      "SUCCEEDED",
+      "2026-10-29 16:13:26.910423",
+      "2026-10-29 16:13:28.524285",
+      ""
+    ]
+  ],
+  "storage": {
+    "code_bytes": 3557176012,
+    "private_bytes": 1063158480,
+    "free_bytes": 30374043648,
+    "allowed": true
+  },
+  "full_suite_rerun": false,
+  "base_full": "feeccbd/cf0ecafd",
+  "month_required": {
+    "G3": "PENDING",
+    "G4": "PENDING",
+    "G6": "PENDING",
+    "G7": "PENDING"
+  },
+  "raw_auto_delete": false,
+  "formal_gate5": "BLOCKED_INDEPENDENT_COPY",
+  "formal_gate8": "OWNER_ONLY_UNCLAIMED",
+  "formal_gate9": "PRODUCTION_NOT_AUTHORIZED",
+  "deferred": [
+    "Direct document GET /auth/login redirects to backend405; current cash SPA login flow passed",
+    "Automatic old observation/raw-body GC remains OFF; retained historical evidence is not described as strictly one-day storage",
+    "Unused operator JSON schema Windows-path typo remains deferred; real Linux Python loader is qualified"
+  ],
+  "native_receipts": {
+    "activation-native-result.json": {
+      "sha256": "749a8c10a375c32d1d8dc96cd83e37eaf63b4fb1e02ee8c63e6f70704c59e193",
+      "size": 1440
+    },
+    "activation-native-finalize.json": {
+      "sha256": "c82f42f82203ba86806c4ff73270a8aaad84a791a624c974d8cb596d54748efa",
+      "size": 717
+    },
+    "execution-transport-result.json": {
+      "sha256": "7802dbcddd0d41562ed3fabb43f42d176e75bfdf0ad45359233d2bab8ed07218",
+      "size": 683
+    },
+    "exact-activation-operation-review.json": {
+      "sha256": "d95f940805cb20f6a7dce4fd0eec338d642b36605dd9313fabafb2a5cf7f665a",
+      "size": 10371
+    },
+    "stage-native-result.json": {
+      "sha256": "0c4b07bdcefe74372060e0e644b0da92cda56fbb777d9c9e63210853faed8fb5",
+      "size": 408
+    }
+  },
+  "post_start_readonly": {
+    "sha256": "47b0c68cf873a702f1368bf7287cdd8b434c4b99b21a6606a74ddf707de750d7",
+    "observed_at": "2026-10-29T16:13:47.611943+00:00"
+  },
+  "actual_start_review_sha256": "6d8ecbf68326b979ecbaf2094d7db0a8d20b7d24189b27239cfa25051d1255fd"
+}
