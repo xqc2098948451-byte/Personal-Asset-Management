@@ -1,3 +1,11 @@
+## WU042 主干工程事实层（2026-10-29，非准入声明）
+
+本次追加事实层不改冻结 Plan23 正文及原条件。受审源码候选为 Work `d7d3851e846056bd2d3b33f656498f292cdd466a` / tree `153b9a7d12f162d4ecfce28f6cace20d1f22ff9b`；原全量基底 feeccbd/cf0ecafd 加本轮必要定向/源码独审，不能称新 RC 全量重测。整体审查唯一 P2 已复审闭合；其后隔离连接及两模板自然排空分别独审。具体原件 SHA256、限定验证、真实停机/Owner 恢复及未完成项见 [v2-core-delta.json](evidence/WU-042/v2-core-delta.json)。
+
+**MMA-PREDEPLOY/最低现场准入仍 NOT_PASSED；WU042 IN_TRIAL_ACCEPTANCE_PENDING、40/44、S/E=null。** 新 RC 的真实 age、监测、核心 HTTPS/重启/停止闭包及独立集成仍须完成后才起月。自动原文清理保持关闭，G3/full G4/G6/G7 月内逐项验收。该事实层自身提交/远端结果由仓库外事后回执记录，不预报未来 SHA。
+
+---
+
 ## V23 受审执行设计与计划
 
 | Frozen delta body | Git blob | Source Work |
