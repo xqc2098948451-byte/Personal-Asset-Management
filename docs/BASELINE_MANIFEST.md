@@ -1,3 +1,13 @@
+## 2026-10-29 WU041 trial-profile 完成事实层
+
+本段对应MMA顶层 `wu041_wu042_trial_completion_publication`，仅追加已发生的完成事实。WU041=`INTEGRATED_COMPLETE_TRIAL_PROFILE`，**40/44（90.91%）**，完成集合WU001–WU038,WU040–WU041。唯一受测source `feeccbd05abd3bd9e07c94e6c157a025b12b6048`、execution `cf0ecafd-3cda-4e92-8cf0-0310c54c16d0` 的完整自动报告通过，独立完成评审PASS0/specPASS/qualityPASS、0P1/P2；普通工程merge `998452def83c5bdb7dcac3ed660a364e1ec4f34d` 的完整tree `855de0b773215a822f6dfc4985e5137e272b6591` 与受测候选相同。证据、hash、八项既有裁定和限制见 [WU041完成记录](work-units/WU041-COMPLETION-20261029.md)。
+
+Product V11 / Architecture V25 / Plan V22 / Frontend V4及79需求/44WU/100边不变。WU042实际trial验收未执行；S/E为空、一个月NOT_STARTED。WU039整体/WU043/WU044未完成；正式Gate1 NOT_CLAIMED、Gate5 BLOCKED_INDEPENDENT_COPY、Gate8 OWNER_ONLY_UNCLAIMED、Gate9 PRODUCTION_NOT_AUTHORIZED、MMA-PREDEPLOY NOT_PASSED，正式Gate6/7不宣称通过。实际Linux保持旧WU040 profile及原到期；本轮无WU042 activation。历史失败/真实guard停止恢复事件保留，不声明持续无中断或生产资格。
+
+本metadata没有在自身新SHA重跑全套；代码/测试等价seal及实际后续publication审查、普通merge/push、fresh远端结果由root在仓库外事后记录：`D:/Asset Manage/wu041-wu042-trial-20261028/wu041-completion-publication-return.json`。不预报自身SHA或未来结果。下方原规范、blob表与历史状态完整保留，不新建baseline。
+
+---
+
 # PRODUCT_BASELINE_V11 冻结清单
 
 ## 2026-10-28 WU041/WU042 非生产trial与一个日历月观察治理发布
