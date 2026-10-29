@@ -4,6 +4,8 @@ from decimal import Decimal
 import hashlib
 import importlib.util
 import json
+import os
+from pathlib import Path
 import sqlite3
 
 import pytest
@@ -77,9 +79,247 @@ def records(payload, table):
     return [dict(zip(data['columns'], row, strict=True)) for row in data['rows']]
 
 
+def _measured_bytes(root):
+    return sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+
+
+def _snapshot_spy(monkeypatch, module, measurements):
+    name = '_bounded_snapshot' if hasattr(module, '_bounded_snapshot') else None
+    holder = module if name else module.split_export
+    name = name or '_snapshot'
+    real = getattr(holder, name)
+    def capture(source, destination, *args, **kwargs):
+        measurements.append(None)
+        real(source, destination, *args, **kwargs)
+        measurements[-1] = destination.stat().st_size
+    monkeypatch.setattr(holder, name, capture)
+
+
+def test_private_known_snapshot_over_limit_never_starts_copy_and_preserves_good(history_env, tmp_path, monkeypatch):
+    import pam.backup.split_market as module
+    from pam.backup.package import BackupInvalid
+    from pam.backup.models import BackupLease
+    e = history_env
+    nav(e, '000307', date(2026, 10, 28))
+    packages, _ = roots(tmp_path)
+    good = module.create_split_backup(e['store'], packages, owner=e['owner'])
+    before = (packages / good.market_record.package_name / 'market.json').read_bytes()
+    existing = _measured_bytes(packages)
+    monkeypatch.setattr(module.contract, 'MAX_PRIVATE_BYTES', existing + e['db'].stat().st_size // 2)
+    snapshots = []
+    _snapshot_spy(monkeypatch, module, snapshots)
+    with pytest.raises(BackupInvalid):
+        module.create_split_backup(e['store'], packages, owner=e['owner'])
+    assert snapshots == [], snapshots
+    assert _measured_bytes(packages) == existing
+    assert (packages / good.market_record.package_name / 'market.json').read_bytes() == before
+    assert not BackupLease.objects.get(pk=1).active
+
+
+def test_private_component_budget_is_reserved_before_any_component_write(history_env, tmp_path, monkeypatch):
+    import pam.backup.split_market as module
+    from pam.backup.package import BackupInvalid
+    e = history_env
+    nav(e, '000307', date(2026, 10, 28))
+    packages, _ = roots(tmp_path)
+    good = module.create_split_backup(e['store'], packages, owner=e['owner'])
+    existing = _measured_bytes(packages)
+    before = (packages / good.market_record.package_name / 'market.json').read_bytes()
+    limit = existing + e['db'].stat().st_size + 1
+    monkeypatch.setattr(module.contract, 'MAX_PRIVATE_BYTES', limit)
+    writes, snapshots = [], []
+    real_write = module._write
+    def write(path, data):
+        real_write(path, data)
+        if path.name != 'source.sqlite3':
+            writes.append((path.name, _measured_bytes(packages)))
+    monkeypatch.setattr(module, '_write', write)
+    _snapshot_spy(monkeypatch, module, snapshots)
+    with pytest.raises(BackupInvalid):
+        module.create_split_backup(e['store'], packages, owner=e['owner'])
+    assert len(snapshots) == 1 and snapshots[0] + existing <= limit
+    assert writes == [], writes
+    assert (packages / good.market_record.package_name / 'market.json').read_bytes() == before
+    assert _measured_bytes(packages) == existing
+
+
+@pytest.mark.parametrize('wal', [False, True])
+def test_private_actual_small_package_fits_tight_limit_at_every_write(history_env, tmp_path, monkeypatch, wal):
+    import pam.backup.split_market as module
+    from django.db import connection
+    e = history_env
+    nav(e, '000307', date(2026, 10, 28))
+    if wal:
+        with connection.cursor() as cursor:
+            assert cursor.execute('PRAGMA journal_mode=WAL').fetchone() == ('wal',)
+    packages, _ = roots(tmp_path)
+    real_snapshot = module._bounded_snapshot
+    def snapshot(source, destination, reserve):
+        real_snapshot(source, destination, reserve)
+        with destination.open('rb') as stream:
+            assert stream.read(20)[18:20] == bytes([2, 2] if wal else [1, 1])
+        assert {p.name for p in destination.parent.iterdir()} == {'source.sqlite3'}
+    monkeypatch.setattr(module, '_bounded_snapshot', snapshot)
+    first = module.create_split_backup(e['store'], packages, owner=e['owner'])
+    existing = _measured_bytes(packages)
+    limit = existing + e['db'].stat().st_size + existing + 64 * 1024
+    assert limit < module.personal.MAX_PERSONAL_BYTES
+    monkeypatch.setattr(module.contract, 'MAX_PRIVATE_BYTES', limit)
+    peaks = []
+    real_write = module._write
+    def write(path, data):
+        real_write(path, data)
+        peaks.append(_measured_bytes(packages))
+        assert peaks[-1] <= limit
+        assert not list(packages.rglob('*-wal'))
+        assert not list(packages.rglob('*-shm'))
+    monkeypatch.setattr(module, '_write', write)
+    result = module.create_split_backup(e['store'], packages, owner=e['owner'])
+    assert result.personal_record.status == result.market_record.status == 'READY'
+    assert peaks and max(peaks) <= limit
+    assert (packages / first.personal_record.package_name / 'personal.json').is_file()
+    with connection.cursor() as cursor:
+        assert cursor.execute('PRAGMA journal_mode').fetchone() == ('wal' if wal else 'delete',)
+
+
+def test_private_source_wal_growth_during_real_backup_keeps_fixed_view(history_env, tmp_path, monkeypatch):
+    import pam.backup.split_market as module
+    from django.db import connection
+    e = history_env
+    nav(e, '000307', date(2026, 10, 28))
+    with connection.cursor() as cursor:
+        assert cursor.execute('PRAGMA journal_mode=WAL').fetchone() == ('wal',)
+        initial_image = cursor.execute('PRAGMA page_count').fetchone()[0] * cursor.execute('PRAGMA page_size').fetchone()[0]
+    packages, _ = roots(tmp_path)
+    limit = initial_image + 512 * 1024
+    monkeypatch.setattr(module.contract, 'MAX_PRIVATE_BYTES', limit)
+    real_connect = sqlite3.connect
+    grown, image_sizes = [], []
+    class GrowingConnection(sqlite3.Connection):
+        def backup(self, target, *, pages=-1, progress=None, name='main', sleep=0.250):
+            def stepped(status, remaining, total):
+                image_sizes.append(total * 4096)
+                if not grown and remaining:
+                    with real_connect(e['db']) as writer:
+                        writer.executemany('INSERT INTO auth_user(password,is_superuser,username,first_name,last_name,email,is_staff,is_active,date_joined) VALUES(?,?,?,?,?,?,?,?,?)',
+                            [('', 0, f'after-copy-{i}', 'x'*150, 'y'*150, 'fixture@example.invalid', 0, 0, '2026-10-29 00:00:00') for i in range(3000)])
+                        writer.commit()
+                        grown.append(writer.execute('PRAGMA page_count').fetchone()[0] * 4096)
+                    assert grown[0] > limit
+                assert _measured_bytes(packages) <= limit
+                if progress is not None:
+                    progress(status, remaining, total)
+            return super().backup(target, pages=pages, progress=stepped, name=name, sleep=sleep)
+    def connect(*args, **kwargs):
+        kwargs['factory'] = GrowingConnection
+        return real_connect(*args, **kwargs)
+    monkeypatch.setattr(module.sqlite3, 'connect', connect)
+    result = module.create_split_backup(e['store'], packages, owner=e['owner'])
+    assert grown and set(image_sizes) == {initial_image}
+    payload = json.loads((packages / result.personal_record.package_name / 'personal.json').read_bytes())
+    users = payload['tables']['auth_user']
+    assert not any(row[users['columns'].index('username')].startswith('after-copy-') for row in users['rows'])
+    with real_connect(e['db']) as source:
+        assert source.execute("SELECT COUNT(*) FROM auth_user WHERE username LIKE 'after-copy-%'").fetchone() == (3000,)
+
+
+def test_private_uncheckpointed_wal_image_is_reserved_before_destination_exists(history_env, tmp_path, monkeypatch):
+    import pam.backup.split_market as module
+    from django.db import connection
+    from pam.backup.package import BackupInvalid
+    e = history_env
+    nav(e, '000307', date(2026, 10, 28))
+    with connection.cursor() as cursor:
+        assert cursor.execute('PRAGMA journal_mode=WAL').fetchone() == ('wal',)
+    with sqlite3.connect(e['db']) as writer:
+        writer.executemany('INSERT INTO auth_user(password,is_superuser,username,first_name,last_name,email,is_staff,is_active,date_joined) VALUES(?,?,?,?,?,?,?,?,?)',
+            [('', 0, f'before-copy-{i}', 'x'*150, 'y'*150, 'fixture@example.invalid', 0, 0, '2026-10-29 00:00:00') for i in range(3000)])
+        writer.commit()
+        logical = writer.execute('PRAGMA page_count').fetchone()[0] * 4096
+        limit = e['db'].stat().st_size + 4096
+        assert logical > limit
+        packages, _ = roots(tmp_path)
+        monkeypatch.setattr(module.contract, 'MAX_PRIVATE_BYTES', limit)
+        writes = []
+        real = module._write
+        def write(path, data):
+            writes.append((path.name, len(data)))
+            return real(path, data)
+        monkeypatch.setattr(module, '_write', write)
+        with pytest.raises(BackupInvalid):
+            module.create_split_backup(e['store'], packages, owner=e['owner'])
+        assert writes == []
+        assert _measured_bytes(packages) == 0
+
+
+@pytest.mark.parametrize('failure', ['deadline', 'backup_error'])
+def test_private_snapshot_failure_is_bounded_and_preserves_last_good(history_env, tmp_path, monkeypatch, failure):
+    import pam.backup.split_market as module
+    from pam.backup.package import BackupInvalid
+    from pam.backup.models import BackupLease
+    e = history_env
+    nav(e, '000307', date(2026, 10, 28))
+    packages, _ = roots(tmp_path)
+    good = module.create_split_backup(e['store'], packages, owner=e['owner'])
+    existing = _measured_bytes(packages)
+    before = (packages / good.personal_record.package_name / 'personal.json').read_bytes()
+    if failure == 'deadline':
+        ticks = iter(range(0, 10000, 100))
+        monkeypatch.setattr(module.time, 'monotonic', lambda: next(ticks))
+    else:
+        real_connect = module.sqlite3.connect
+        class FailedBackup(sqlite3.Connection):
+            def backup(self, *args, **kwargs):
+                raise sqlite3.OperationalError('Synthetic backup failure')
+        def connect(*args, **kwargs):
+            kwargs['factory'] = FailedBackup
+            return real_connect(*args, **kwargs)
+        monkeypatch.setattr(module.sqlite3, 'connect', connect)
+    with pytest.raises(BackupInvalid):
+        module.create_split_backup(e['store'], packages, owner=e['owner'])
+    assert _measured_bytes(packages) == existing
+    assert (packages / good.personal_record.package_name / 'personal.json').read_bytes() == before
+    assert not list(packages.glob('.snapshot-*'))
+    assert not BackupLease.objects.get(pk=1).active
+
+
+def test_private_capacity_traversal_does_not_swallow_scandir_error(tmp_path, monkeypatch):
+    import pam.backup.split_market as module
+    from pam.backup.package import BackupInvalid
+    root = tmp_path / 'capacity'
+    blocked = root / 'blocked'
+    blocked.mkdir(parents=True)
+    (blocked / 'retained').write_bytes(b'count this even if traversal fails')
+    real = module.os.scandir
+    def scandir(path):
+        if Path(path) == blocked:
+            raise PermissionError('Synthetic capacity enumeration denial')
+        return real(path)
+    monkeypatch.setattr(module.os, 'scandir', scandir)
+    with pytest.raises(BackupInvalid):
+        module._root_size(root)
+
+
+def test_private_capacity_traversal_rejects_linked_directory(tmp_path):
+    import pam.backup.split_market as module
+    from pam.backup.package import BackupInvalid
+    root, other = tmp_path / 'capacity', tmp_path / 'outside'
+    root.mkdir()
+    other.mkdir()
+    (other / 'evidence').write_bytes(b'outside capacity traversal')
+    link = root / 'linked'
+    if os.name == 'nt':
+        import _winapi
+        _winapi.CreateJunction(str(other), str(link))
+    else:
+        link.symlink_to(other, target_is_directory=True)
+    with pytest.raises(BackupInvalid):
+        module._root_size(root)
+
+
 def test_pair_uses_one_real_snapshot_and_combined_restore(history_env, tmp_path, monkeypatch):
     create, attach = api()
-    from pam.backup import split_export
+    import pam.backup.split_market as module
     from pam.backup.split_restore import restore_personal
     from pam.backup.models import BackupLease
     e = history_env
@@ -87,16 +327,16 @@ def test_pair_uses_one_real_snapshot_and_combined_restore(history_env, tmp_path,
     latest = nav(e, '000307', date(2026, 10, 28), '2')
     packages, restores = roots(tmp_path)
     calls = []
-    real = split_export._snapshot
-    def capture(source, destination):
+    real = module._bounded_snapshot
+    def capture(source, destination, reserve):
         assert BackupLease.objects.get(pk=1).active
         calls.append(str(destination))
-        real(source, destination)
+        real(source, destination, reserve)
         # The source may change after Online Backup. Projection must continue
         # using that file; the body writer itself remains locked until release.
         from django.contrib.auth import get_user_model
         get_user_model().objects.create(username='post-snapshot-only')
-    monkeypatch.setattr(split_export, '_snapshot', capture)
+    monkeypatch.setattr(module, '_bounded_snapshot', capture)
     result = create(e['store'], packages, owner=e['owner'])
     assert len(calls) == 1
     pm = json.loads((packages / result.personal_record.package_name / 'manifest.json').read_bytes())

@@ -7,7 +7,9 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import stat
 import tempfile
+import time
 
 from django.db import connection
 from django.db.migrations.loader import MigrationLoader
@@ -65,14 +67,83 @@ def _tree_files(root):
 
 
 def _root_size(root):
-    total = 0
-    for entry in root.rglob('*'):
-        BodyStore._check_components(entry)
-        if entry.is_file():
-            total += entry.stat().st_size
-            if total > contract.MAX_PRIVATE_BYTES:
-                raise BackupInvalid('Split backup root exceeds private capacity.')
-    return total
+    """Count every regular file, refusing links and incomplete enumeration."""
+    total, pending = 0, [Path(root)]
+    try:
+        BodyStore._check_components(root)
+        while pending:
+            directory = pending.pop()
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    # Windows DirEntry.stat caches st_nlink=0; the explicit
+                    # non-following stat supplies real link identity and errors.
+                    info = os.stat(entry.path, follow_symlinks=False)
+                    if (stat.S_ISLNK(info.st_mode) or
+                            getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT or
+                            (stat.S_ISREG(info.st_mode) and info.st_nlink != 1)):
+                        raise BackupInvalid('Split capacity traversal encountered a shared/link identity.')
+                    if stat.S_ISDIR(info.st_mode):
+                        pending.append(Path(entry.path))
+                    elif stat.S_ISREG(info.st_mode):
+                        total += info.st_size
+                        if total > contract.MAX_PRIVATE_BYTES:
+                            raise BackupInvalid('Split backup root exceeds private capacity.')
+                    else:
+                        raise BackupInvalid('Split capacity traversal encountered a non-regular entry.')
+        return total
+    except (OSError, ValueError) as exc:
+        raise BackupInvalid('Split capacity traversal could not account for every entry.') from exc
+
+
+class _PrivateCapacity:
+    """Caller holds storage_lock; reserve exact local peak bytes before writing."""
+    def __init__(self, root):
+        self.root = root
+        self.limit = contract.MAX_PRIVATE_BYTES
+        self.used = _root_size(root)
+
+    def check(self, size):
+        if type(size) is not int or size < 0 or self.used + size > self.limit:
+            raise BackupInvalid('Split backup private peak capacity exceeded before write.')
+        if shutil.disk_usage(self.root).free < 10 * 1024**3 + size:
+            raise BackupInvalid('Insufficient split backup free capacity before write.')
+
+    def reserve(self, size):
+        self.check(size)
+        self.used += size
+
+
+def _bounded_snapshot(source, destination, reserve):
+    """A single real Online Backup of a fixed read view, fully reserved first.
+
+    Holding the source read transaction fixes both contents and page_count even
+    when WAL writers commit during backup. Only the new disposable scratch uses
+    MEMORY journaling, so backup creates no unreserved disk rollback journal.
+    """
+    started = time.monotonic()
+    with closing(sqlite3.connect(f'file:{source.as_posix()}?mode=ro', uri=True, timeout=5)) as live:
+        live.execute('BEGIN')
+        live.execute('SELECT rootpage FROM sqlite_master LIMIT 1').fetchone()
+        page_count = live.execute('PRAGMA page_count').fetchone()[0]
+        page_size = live.execute('PRAGMA page_size').fetchone()[0]
+        image_size = page_count * page_size
+        reserve(image_size)
+        _write(destination, b'')
+        with closing(sqlite3.connect(destination, timeout=5)) as copied:
+            if copied.execute('PRAGMA journal_mode=MEMORY').fetchone() != ('memory',):
+                raise BackupInvalid('Split scratch journaling is incompatible.')
+            def progress(status, remaining, total):
+                if time.monotonic() - started > 30:
+                    raise BackupInvalid('Split snapshot exceeded its bounded execution time.')
+                if total * page_size > image_size:
+                    raise BackupInvalid('Split source read view changed during backup.')
+            live.backup(copied, pages=128, progress=progress, sleep=0.05)
+            if copied.execute('PRAGMA integrity_check').fetchone() != ('ok',):
+                raise BackupInvalid('Split SQLite snapshot integrity failed.')
+            if copied.execute('PRAGMA foreign_key_check').fetchone() is not None:
+                raise BackupInvalid('Split SQLite snapshot foreign keys failed.')
+        if destination.stat().st_size != image_size:
+            raise BackupInvalid('Split snapshot image size differs from its reservation.')
 
 
 def _publish_record(record, staging, root, manifest):
@@ -118,31 +189,32 @@ def create_split_backup(store, package_root, *, owner=None):
         staging = []
         try:
             acquire_lease(primary)
-            current_size = _root_size(root)
-            peak = source.stat().st_size + personal.MAX_PERSONAL_BYTES + contract.MAX_PACKAGE_BYTES
-            if shutil.disk_usage(root).free < 10 * 1024**3 + peak:
-                raise BackupInvalid('Insufficient split backup free capacity.')
+            capacity = _PrivateCapacity(root)
+            # Reject an already-known excessive main image before any scratch
+            # creation; the fixed read view below also accounts for WAL growth.
+            capacity.check(source.stat().st_size)
             for record in (primary, market):
                 directory = Path(tempfile.mkdtemp(prefix=f'.partial-{record.pk.hex}-', dir=root))
                 os.chmod(directory, 0o700)
                 staging.append(directory)
             with tempfile.TemporaryDirectory(prefix=f'.snapshot-{primary.pk.hex}-', dir=root) as scratch:
                 database = Path(scratch) / 'source.sqlite3'
-                split_export._snapshot(source, database)
+                _bounded_snapshot(source, database, capacity.reserve)
                 os.chmod(database, 0o600)
                 primary.snapshot_at = market.snapshot_at = timezone.now()
-                with closing(sqlite3.connect(f'file:{database.as_posix()}?mode=ro', uri=True)) as snapshot:
+                # This complete, validated Online Backup image never changes.
+                # Immutable read mode prevents a copied WAL header from creating
+                # unreserved -wal/-shm files during projection; live is not immutable.
+                with closing(sqlite3.connect(f'file:{database.as_posix()}?mode=ro&immutable=1', uri=True)) as snapshot:
                     snapshot.execute('PRAGMA query_only=ON')
                     personal_raw, pm = split_export._personal_from_snapshot(snapshot, database, primary)
                     personal_tables = json.loads(personal_raw)['tables']
                     tables, vector, exceptions, projection = contract.select_projection(snapshot, pm['snapshot_at'], personal_tables)
-                _write(staging[0] / 'personal.json', personal_raw)
                 payload = dict(format=personal.FORMAT, component='MARKET_LATEST', snapshot_id=str(primary.pk), tables=tables)
                 raw = personal.canonical(payload)
                 if len(raw) > contract.MAX_MARKET_BYTES:
                     raise BackupInvalid('MARKET_LATEST byte bound exceeded.')
                 market_hash = hashlib.sha256(raw).hexdigest()
-                _write(staging[1] / 'market.json', raw)
                 files = {'market.json': dict(sha256=market_hash, size=len(raw))}
                 bodies = {}
                 total_body_bytes = 0
@@ -152,14 +224,8 @@ def create_split_backup(store, package_root, *, owner=None):
                     if total_body_bytes > contract.MAX_BODIES_BYTES:
                         raise BackupInvalid('MARKET_LATEST total body bound exceeded.')
                     relative = f'bodies/{identity[:2]}/{identity}'
-                    data = store.read(identity)
-                    if len(data) != size or hashlib.sha256(data).hexdigest() != identity:
-                        raise BackupInvalid('MARKET_LATEST required body is missing or corrupt.')
-                    _write(staging[1] / relative, data)
                     files[relative] = dict(sha256=identity, size=size)
                     bodies[identity] = dict(size=size, availability='PRESENT', required=True)
-                if current_size + database.stat().st_size + len(personal_raw) + len(raw) + total_body_bytes + 2 * personal.MAX_MANIFEST_BYTES > contract.MAX_PRIVATE_BYTES:
-                    raise BackupInvalid('Split backup private peak capacity exceeded.')
                 pm_raw = personal.canonical(pm)
                 primary.manifest_sha256 = hashlib.sha256(pm_raw).hexdigest()
                 mm = dict(format=personal.FORMAT, component='MARKET_LATEST', schema_version=1,
@@ -173,8 +239,22 @@ def create_split_backup(store, package_root, *, owner=None):
                     date_vector=vector, exceptions=exceptions, projection=projection,
                     retention_state='PARTIAL_PROTECTED' if exceptions else 'LATEST_ONLY',
                     source_scope='SOURCE01_SIX_NAV_AND_PREDECLARED_LEGACY_ONLY')
+                mm_raw = personal.canonical(mm)
+                if len(pm_raw) > personal.MAX_MANIFEST_BYTES or len(mm_raw) > personal.MAX_MANIFEST_BYTES:
+                    raise BackupInvalid('Split manifest byte bound exceeded.')
+                # Both JSON documents and manifests now have their exact sizes;
+                # every selected body already has validated snapshot metadata.
+                # Reserve the complete remaining write set before its first byte.
+                capacity.reserve(len(personal_raw) + len(raw) + total_body_bytes + len(pm_raw) + len(mm_raw))
+                _write(staging[0] / 'personal.json', personal_raw)
+                _write(staging[1] / 'market.json', raw)
+                for identity, info in bodies.items():
+                    data = store.read(identity)
+                    if len(data) != info['size'] or hashlib.sha256(data).hexdigest() != identity:
+                        raise BackupInvalid('MARKET_LATEST required body is missing or corrupt.')
+                    _write(staging[1] / f'bodies/{identity[:2]}/{identity}', data)
                 # Validate exact archive contract before either component is made READY.
-                _write(staging[1] / 'manifest.json', personal.canonical(mm))
+                _write(staging[1] / 'manifest.json', mm_raw)
                 market.manifest_sha256 = _hash(staging[1] / 'manifest.json')
                 _load_market(market, staging[1], primary, pm, personal_tables)
                 (staging[1] / 'manifest.json').unlink()
