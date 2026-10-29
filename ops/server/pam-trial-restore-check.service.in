@@ -25,5 +25,5 @@ StandardError=inherit
 TimeoutStartSec=600s
 ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.lifetime --config-root @CONFIG_ROOT@ --test-root @TEST_ROOT@
 ExecStartPre=@VENV_ROOT@/bin/python -m pam.config.storage_guard --root @TEST_ROOT@ --check-only
-ExecStart=@VENV_ROOT@/bin/python manage.py trial_backup_check --trial-profile @CONFIG_ROOT@/trial-profile.json --verify-existing --identity-path /home/pamtest/wu042-v2-once.identity
+ExecStart=@VENV_ROOT@/bin/python manage.py trial_backup_check --trial-profile @CONFIG_ROOT@/trial-profile.json --verify-existing --identity-path @DATA_ROOT@/trial-exercise/keys/wu042-test-identity.txt
 ExecStopPost=@VENV_ROOT@/bin/python -m pam.config.trial_backup_finish

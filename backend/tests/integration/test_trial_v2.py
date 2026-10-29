@@ -181,12 +181,14 @@ def test_weekly_existing_pair_does_not_add_personal_and_retains_receipt(runtime_
     p = runtime_profile
     b.run_trial_backup_v2(p)
     count = BackupRecord.objects.count()
-    identity = tmp_path / 'separate-identity'
+    identity = p.test_root / 'data/trial-exercise/keys/wu042-test-identity.txt'
+    identity.parent.mkdir(parents=True, mode=0o700)
     identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
     identity.chmod(0o600)
-    # Production identity must be outside test root; this fixture is disposable.
-    monkeypatch.setattr(b, '_identity', lambda profile, path: Path(path) if path else None)
+    # Exercise the real V2 validator against its sole approved temporary copy.
     checked = b.run_trial_backup_v2(p, verify_existing=True, identity_path=identity)
+    unit = Path(__file__).resolve().parents[3] / 'ops/server/pam-trial-restore-check.service.in'
+    assert '--identity-path @DATA_ROOT@/trial-exercise/keys/wu042-test-identity.txt' in unit.read_text()
     assert BackupRecord.objects.count() == count
     assert checked['last_encrypted_check']['personal_restore_id']
     monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')

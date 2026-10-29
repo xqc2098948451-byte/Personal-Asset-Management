@@ -5,9 +5,11 @@ identity, removes PERSONAL points, or releases runtime observation bodies.
 """
 from datetime import datetime, timedelta, timezone as utc_timezone
 import json
+import os
 from pathlib import Path
 import re
 import shutil
+import stat
 from uuid import UUID, uuid4
 
 from django.contrib.auth import get_user_model
@@ -26,7 +28,7 @@ from .restore import _regular
 from .split_market import SplitBackupResult, create_split_backup
 from .split_encryption import encrypt_split_package, restore_encrypted_personal, restore_encrypted_split
 from .retirement import publish_verified_market_current, verify_market_current, retire_market_package
-from .trial import TrialBackupError, _database_binding, _identity, _quiescent, _tree_bytes, AGE_EXECUTABLE
+from .trial import TrialBackupError, _database_binding, _quiescent, _tree_bytes, AGE_EXECUTABLE
 
 
 def local_day():
@@ -36,6 +38,22 @@ def local_day():
 def _age_executable():
     _regular(AGE_EXECUTABLE)
     return AGE_EXECUTABLE
+
+
+def _identity(profile, identity_path):
+    """Metadata-only validation of the sole authorized V2 temporary copy."""
+    if identity_path is None:
+        return None
+    path = Path(identity_path)
+    expected = profile.test_root / 'data/trial-exercise/keys/wu042-test-identity.txt'
+    if path != expected or not path.is_absolute() or '..' in path.parts:
+        raise TrialBackupError('TRIAL_V2_FIXED_TEST_IDENTITY_REQUIRED')
+    _regular(path)  # includes every parent: no symlink/reparse/hardlink
+    info = path.stat()
+    if (path.resolve() != expected or not 1 <= info.st_size <= 4096
+        or (os.name == 'posix' and (stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.geteuid()))):
+        raise TrialBackupError('TRIAL_V2_FIXED_TEST_IDENTITY_REQUIRED')
+    return path
 
 
 def _body_store(profile, store):
