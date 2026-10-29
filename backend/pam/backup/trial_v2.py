@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from pam.config.trial_lifecycle import SHANGHAI, atomic_private_json
 from pam.config.trial_profile import assert_trial_operation_allowed, private_bytes, strict_json
+from pam.config.storage_guard import directory_bytes
 from pam.jobs.lease import ProcessLock
 from pam.market.body_intents import storage_lock
 from pam.market.evidence import BodyStore
@@ -89,7 +90,9 @@ def _capacity(profile, packages, restores, *, reserve, new_point=False):
             raise TrialBackupError('TRIAL_MARKET_REPLACEMENT_CAPACITY')
     # Entire host-private allocation, including failures, logs and database. The
     # per-primitive exact reservation remains active inside the borrowed budget.
-    used = sum(_tree_bytes(profile.test_root / name) for name in ('data', 'config', 'secrets')
+    # Retained qualification trees may contain links: the approved guard counts
+    # those entries without following them. Live package/input guards stay strict.
+    used = sum(directory_bytes(profile.test_root / name) for name in ('data', 'config', 'secrets')
         if (profile.test_root / name).exists())
     # Test fixtures may place reports outside data; production contract never does.
     report_root = Path(profile.monitor['report_root'])
