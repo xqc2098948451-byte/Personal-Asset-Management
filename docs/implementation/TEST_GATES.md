@@ -1,3 +1,13 @@
+# 2026-10-29 WU042 分阶段试运行 V2（治理候选，待独审发布）
+
+[UDR-013](../decisions/UDR-013-wu042-staged-trial-admission.md) 前瞻替代旧WU042全验收先于起月的冲突条款；目标Product12/Architecture26/Plan23，Frontend4不变。个人备份/最新市场替换按UDR012；正式Gate5/8/9不变。当前40/44、WU042未完成、S/E=null。
+
+最低准入：精确基底/差异资格与G2兼容、分拆备份真实加密及组合/个人独立恢复、持续备份/容量、可信监测、核心HTTPS读写重启烟雾、实际预算/唯一停止/日历月和独立集成。G3两真实披露周期、完整G4/G6/G7月内执行，不写虚假PASS，未闭合仍PENDING。
+
+本段不证明已发布或已部署；下方旧正文完整保留其原时点。
+
+---
+
 ## 2026-10-28 一个日历月非生产试运行准入候选 — 未发布
 
 [UDR-011](../decisions/UDR-011-one-month-nonproduction-trial.md) / [BCR-011](../changes/BCR-011-one-month-nonproduction-trial.md) / [ACR-024](../architecture/changes/ACR-024-one-month-nonproduction-trial.md) / [IPCR-021](changes/IPCR-021-one-month-nonproduction-trial.md)根据Owner明确选择，为WU041/WU042建立独立trial验收序列及 `INTEGRATED_COMPLETE_TRIAL_PROFILE`，与正式Gate1–9严格区分。两WU分别实际验收/审查/集成后才可按profile记40/44、41/44；当前仍39/44。TRIAL_G5_LOCAL仅同机真实加密/新目录恢复，formalGate5仍BLOCKED_INDEPENDENT_COPY，WU039整体和WU043/044未完成。

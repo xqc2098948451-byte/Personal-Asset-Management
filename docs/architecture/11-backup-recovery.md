@@ -1,3 +1,19 @@
+## 2026-10-29 Architecture V26 个人/最新市场分拆恢复候选 — 未发布
+
+Authority：[ACR-025](changes/ACR-025-latest-market-staged-trial.md) / [UDR-013](../decisions/UDR-013-wu042-staged-trial-admission.md)，承接[UDR-012](../decisions/UDR-012-personal-backup-latest-market-data.md)。目标ProductV12/ArchitectureV26/PlanV23，FrontendV4不变；精确独审、普通集成及manifest发布后前瞻生效。以下旧BR合同保留原字节/时点，仅全库包/普通行情保留与起点冲突部分由本段及ACR-025替代。
+
+个人恢复组件必须自足保存事实、策略版本、风险/历史原件与报告、更正链、必要审计和紧凑输入证明，并继续保留个人恢复点；不因行情更新删除整份个人包。普通市场组件仅含每精确语义key最新有效业务日完整accepted代和必要当前低频资料；新包完整校验并原子接受后才替换旧市场包，失败/休市/QDII滞后保留last-good原日期。个人包不能继续夹带全部普通旧行情，市场包替换不得作用个人恢复点、唯一好包或独立不可变验收/失败证据。
+
+分拆格式显式版本化；manifest绑定组件类型/release/schema/cutoff、key/代/date、file与个人payload/策略/历史/更正链hash、低频资料/lineage、保护/lifecycle和合法预期缺席。以一致性snapshot及受审分拆接口构建，lease保护快照集合直到hash验证；不手工SQL删除、不关闭FK或修改live库。旧全库格式保持明确可识别的恢复路径，不重标旧包为新格式。
+
+必须真实age加密并在全新空隔离目录验证两条路径：个人+兼容最新市场组合恢复，以及仅个人组件降级恢复；均核对integrity/FK与个人不变hash/历史链。缺市场时诚实MISSING/NE，有确证last-good才STALE原日期；不得拿当前行情重写旧报告或宣称旧时点exact replay。合法PRUNED可缺席，PRESENT/required意外缺失、坏包、缺key及版本不支持须拒绝。清session/禁作业/清临时lease等sanitize差异显式列出，以业务hash核验，禁止live覆盖restore、自动migration/VACUUM。测试key只在获准窗口使用后撤回，不能代用formal key。
+
+S前最低准入须实际完成上述加密/组合/降级恢复、获准日常备份调度及失败状态、峰值容量/互斥预算、保留个人点和好包的替换策略；fixture里插备份记录或一次手动包不能替代持续能力。code/runtime≤4GiB、private≤2GiB、free≥10GiB；全部备份/解密/临时包/恢复目录、monitor和worker计入1008MiB/100%共同上限（业务992/99，唯一停止16/1）。容量不足停止/报告，不自行删除个人点腾空间。
+
+本地备份仍LOCAL_ONLY/NO_INDEPENDENT_FAILURE_DOMAIN，formalGate5仍BLOCKED_INDEPENDENT_COPY。V2最低准入/独审后可记真实S，但WU042仍IN_TRIAL_ACCEPTANCE_PENDING、40/44；完整G3/G4/G6/G7月内真实关闭/独审/普通集成后才41/44。S前原上海2026-11-04 09:10:56截止有效，E=实际S上海加一个日历月（≤31天），到E停止全部业务、报告、暂停；不自动续期或完成WU039/043/044、Gate8/9及MMA-PREDEPLOY。
+
+---
+
 ## 2026-10-28 一个日历月非生产试运行准入候选 — 未发布
 
 [UDR-011](../decisions/UDR-011-one-month-nonproduction-trial.md) / [BCR-011](../changes/BCR-011-one-month-nonproduction-trial.md) / [ACR-024](changes/ACR-024-one-month-nonproduction-trial.md) / [IPCR-021](../implementation/changes/IPCR-021-one-month-nonproduction-trial.md)根据Owner明确选择，为WU041/WU042建立独立trial验收序列及 `INTEGRATED_COMPLETE_TRIAL_PROFILE`，与正式Gate1–9严格区分。两WU分别实际验收/审查/集成后才可按profile记40/44、41/44；当前仍39/44。TRIAL_G5_LOCAL仅同机真实加密/新目录恢复，formalGate5仍BLOCKED_INDEPENDENT_COPY，WU039整体和WU043/044未完成。

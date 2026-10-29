@@ -1,3 +1,17 @@
+## 2026-10-29 Architecture V26 最新有效市场代候选 — 未发布
+
+[ACR-025](changes/ACR-025-latest-market-staged-trial.md)落实[UDR-012](../decisions/UDR-012-personal-backup-latest-market-data.md)/[UDR-013](../decisions/UDR-013-wu042-staged-trial-admission.md)，配套ProductV12/BCR012、PlanV23/IPCR022，FrontendV4及79需求/44WU/100边不变。须精确独审、普通集成及manifest发布后生效；下方正文保留原字节/时点，冲突部分仅此前瞻覆盖。
+
+普通公开输入不再按积累完整旧行情/历史窗口为默认目标；每精确source/type/instrument/share/currency/unit/quote-side/basis、FX/reference或index/constraint语义key，只保留/备份最新有效业务日完整accepted代。新代完整取得、身份/日期/内容/coverage校验、原子发布且新市场包可验证后，旧代在计算/read/backup与有效依赖排空后进入有界替代清理。partial/conflict/失败/旧日期重复不构成替代；休市/QDII滞后保留last-good原日期，不按fetched_at/24小时TTL清空。低频身份/合同/conventions/日历/来源版本保留到兼容替代接受，不套一天期限。准入来源/schema/真实日期证明及访问上限不改，未admitted作业仍关闭。
+
+个人事实/策略版本/风险与历史原件/报告/更正链/必要审计保持；保存冻结输出、日期/来源/单位/版本及紧凑hash证明，逐项安全释放已结束的旧普通输入强引用。确实缺少旧输入的精确重算和趋势窗口返回RECOMPUTE_UNAVAILABLE/NOT_EVALUATED，不回写旧报告、不造行情、不假绿；此项覆盖旧MD-06/07对普通采集输入要求保留全部历史窗口的冲突部分。既有不可变source-validation/失败验收证据独立保留，保护有精确owner/scope/释放条件，不能普遍pin全部旧普通行情或转存目录冒称清理完成。
+
+GC仅走受审retention服务；事务重查key/代、generations、有效保护与FK，有界prune intent及恢复，协调共享body/PRUNING；未知引用、活跃lease或未解决冲突保留并报告。合法PRUNED与PRESENT/required意外缺失严格区分。不直接SQL删除、不关闭FK、不改个人历史或覆运行库。分拆包/组合与缺市场降级恢复合同见ACR-025，避免全库个人备份继续保存全部普通旧行情。
+
+NON_PRODUCTION_STAGED_TRIAL_V2最低准入后可开始月观察，WU042仍待完成、40/44；真实G3六代码两个推进披露日期周期和完整G4/G6/G7仍须月内关闭/独审/集成才41/44。仅复用未变子系统实际G1/G2及显式兼容证据；不重跑已完成全套，新差异定向/安全/恢复/集成验证，不称新RC完整重测。到期停业务/报告/暂停及正式Gate5/8/9边界不变。
+
+---
+
 # 公开市场数据架构
 
 V19 storage candidate：[ACR-018](changes/ACR-018-bodystore-durable-write-intent-lifecycle.md)，`CANDIDATE / NOT PUBLISHED`，只前瞻修正 WU012 storage lifecycle；Product V7 / Frontend V4 / ACR017 业务 provenance 继承。当前 transport 基础 ADMITTED（production 为 registered-profile infrastructure V1），BodyStore NOT_ADMITTED、SOURCE05 NOT_PASS；以下旧 transport/phase 状态保留历史，不覆盖当前 DEVELOPMENT_STATUS。本波无 runtime/source 请求/调度/清理/发布。

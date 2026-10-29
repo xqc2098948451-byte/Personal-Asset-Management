@@ -1,3 +1,19 @@
+## 2026-10-29 Plan V23 分阶段真实验收候选 — 未发布
+
+[IPCR-022](changes/IPCR-022-wu042-staged-trial.md) / [UDR-013](../decisions/UDR-013-wu042-staged-trial-admission.md) / [BCR-012](../changes/BCR-012-latest-market-staged-trial.md) / [ACR-025](../architecture/changes/ACR-025-latest-market-staged-trial.md)前瞻修订WU042非生产起点与保留/恢复合同。目标ProductV12/ArchitectureV26/PlanV23，FrontendV4、79需求/primary、44WU/100边保持；经精确独审、普通集成和manifest发布后生效，以下旧阶段文字及正式九Gate正文原字节保留。
+
+WU041已完成，当前40/44，完整feeccbd/cf0ecafd seal为基底；按Owner要求不重复已完成全套。先建立旧seal→新RC的code/schema/policy/config/deployment/protocol差异兼容矩阵，G1/G2只复用未变子系统的实际证据；新差异做定向/安全/恢复/集成及受影响G2验证，不称新RC已完整重测。旧FAIL/STOP及真实G2原件均保留。
+
+S前必须实际通过：新治理发布；安全逐key最新代/引用释放、个人点保留与分拆格式；真实age加密、新空隔离组合及仅个人降级恢复（hash/FK/历史/PRUNED/缺required和坏包拒绝）；日常备份调度/失败与峰值容量；UNKNOWN/lease=STALE的诊断及可信监测；真实HTTPS登录/会话/退出/CSRF读写与重启持久化烟雾；共同预算、同一停止闭包、日历月期限；exactRC/操作清单/部署/集成的独审和实际hash核对。未完成项不能放入月内待办来绕过最低准入，fixture记录/空列表也不能充当真实正例。
+
+最低准入后才按NON_PRODUCTION_STAGED_TRIAL_V2实际运行一次记录不可改写S，WU042仍IN_TRIAL_ACCEPTANCE_PENDING、40/44。月内继续完成真实G3全部六代码两个推进披露日期周期（关联估值/风险/失败，旧日期重抓不算）、完整G4持久化/保护/逐keyGC、完整G6九页非空工作流和完整G7隔离故障矩阵/恢复；PENDING/FAIL照实保留，不预填PASS。所有剩余项真实关闭、独立完成/集成审查及普通集成后才41/44。
+
+个人事实/策略/历史/更正/必要审计及恢复点继续保留；普通市场输入仅每精确key最新有效业务日完整代，新代接受且新包可验证、有效引用/read/backup排空后才安全替代。失败/休市/QDII滞后留last-good原日期；缺旧输入重算/趋势诚实NE，冻结输出及紧凑摘要、低频当前资料和独立不可变来源验证/失败证据保持。禁止普遍pin暗存旧行情、直接SQL删库/关FK/live覆盖恢复。
+
+S前原2026-11-04 09:10:56（Asia/Shanghai）截止有效；E=S上海加一个日历月，无同日取月末、保留当地时刻并记UTC，≤31天。到E统一停全部业务、报告并暂停，WU042待完成也不续期。LOCAL_ONLY不满足正式Gate5；WU039/043/044、OwnerGate8、生产Gate9、MMA-PREDEPLOY不自动完成。仍限原root/pamtest uid1006无sudo、110.42.240.113可信HTTPS/ACL、已准入来源/合成资产/500GB套餐；总1008MiB/100%（992/99+唯一停止16/1）、4GiB/2GiB/free≥10GiB，无费用/来源/真实资产/关机扩展。故障/GC/restore仅受审精确清单，破坏case只在专用隔离副本。
+
+---
+
 # Compatibility、Source Checkpoints & Local Acceptance
 
 2026-10-26 prospective IPCR-018: 文件名与标题保留历史兼容；正式 Gate2–7 的真实执行地点改为隔离 Linux 测试环境，Gate8 用户本人使用该 RC，Gate9 仍为独立正式生产授权。本候选未发布，未执行任何 Linux Gate。

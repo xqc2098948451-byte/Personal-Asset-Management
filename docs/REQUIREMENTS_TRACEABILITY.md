@@ -1,3 +1,19 @@
+## 2026-10-29 Product V12 需求语义增量候选 — 未发布
+
+Authority：[BCR-012](changes/BCR-012-latest-market-staged-trial.md) / [UDR-013](decisions/UDR-013-wu042-staged-trial-admission.md)，配套[ACR-025](architecture/changes/ACR-025-latest-market-staged-trial.md) / [IPCR-022](implementation/changes/IPCR-022-wu042-staged-trial.md)。目标ProductV12/ArchitectureV26/PlanV23，FrontendV4不变；须精确独审、普通集成及manifest发布后生效。79个稳定Requirement ID、唯一primary归属、44WU/100边均保持；下表只覆盖冲突语义，原行和旧版本事实完整保留。
+
+| 既有需求 | 前瞻增量与验收依据 |
+| --- | --- |
+| OPS-DEPLOY-001 | 独立非生产NON_PRODUCTION_STAGED_TRIAL_V2最低准入/独审通过可记真实S；WU042仍IN_TRIAL_ACCEPTANCE_PENDING、40/44。完整G3（全部六代码两个推进披露日期周期）/G4/G6/G7在月内实际关闭、独审及普通集成后才41/44。正式Gate1–9定义不改；LOCAL_ONLY不满足正式Gate5，不代签Gate8或授权Gate9。 |
+| OPS-001/004/006/010、EQ-010 | 普通输入按精确语义key保留/备份最新有效业务日完整代；新代完整校验接受且备份可验证后，排空有效引用再替代旧代。失败、休市、QDII滞后保留last-good原日期，不以fetched_at或24小时TTL清空；有效低频资料直到兼容替代。 |
+| SYS-010、HIST-001..005、RISK-007 | 个人事实、策略版本、风险/历史原件/报告、更正链、必要审计和个人恢复点继续保留备份；冻结产物及紧凑证明保持，个人包不持续携带全部旧普通行情。 |
+| EQ-007、RISK-001..003、OPS-002 | 精确旧输入删除后，不能满足的重算/趋势窗口诚实RECOMPUTE_UNAVAILABLE/NOT_EVALUATED，保留原报告，不伪造GREEN；不通过历史pin永久留全量旧行情。独立不可变来源验证/失败证据仍保留。 |
+| OPS-007/009、OPS-DEPLOY-002 | 最低准入要求真实持续备份/容量、可信监测、HTTPS认证/CSRF/读写/持久化、预算与统一停止、exactRC/部署/集成审查；来源/作业安全上限、正式MMA-PREDEPLOY与生产授权不放宽。 |
+
+WU041已完成；feeccbd/cf0ecafd完整自动证据仅为基底。依Owner要求不重复已完成全套，G1/G2仅按未变子系统及显式delta兼容复用，新差异做定向/安全/恢复/集成验证，不能称新RC完整重测。最低准入前S/E为空且原2026-11-04 09:10:56上海截止有效；E=实际S上海加一个日历月（≤31天），到E停止/报告/暂停，不自动续期或完成WU039/043/044。既定root/HTTPS/ACL、1008MiB/100%总预算、容量/500GB套餐及无费用/来源/真实资产/关机扩展保持。
+
+---
+
 ## 2026-10-28 一个日历月非生产试运行准入候选 — 未发布
 
 [UDR-011](decisions/UDR-011-one-month-nonproduction-trial.md) / [BCR-011](changes/BCR-011-one-month-nonproduction-trial.md) / [ACR-024](architecture/changes/ACR-024-one-month-nonproduction-trial.md) / [IPCR-021](implementation/changes/IPCR-021-one-month-nonproduction-trial.md)根据Owner明确选择，为WU041/WU042建立独立trial验收序列及 `INTEGRATED_COMPLETE_TRIAL_PROFILE`，与正式Gate1–9严格区分。两WU分别实际验收/审查/集成后才可按profile记40/44、41/44；当前仍39/44。TRIAL_G5_LOCAL仅同机真实加密/新目录恢复，formalGate5仍BLOCKED_INDEPENDENT_COPY，WU039整体和WU043/044未完成。
