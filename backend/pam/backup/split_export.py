@@ -17,7 +17,7 @@ from pam.market.evidence import BodyStore
 from . import split_contract as contract
 from .models import BackupLease, BackupRecord
 from .package import (BackupInvalid, _hash, _safe_root, _snapshot, _write, acquire_lease,
-    _reconcile_abandoned_lease)
+    _reconcile_abandoned_lease, _require_backup_publication_allowed)
 
 
 def create_personal_backup(store, package_root, *, owner=None):
@@ -37,8 +37,7 @@ def create_personal_backup(store, package_root, *, owner=None):
     BodyStore._check_components(source)
     if not source.is_file() or source.is_symlink():
         raise BackupInvalid('Configured database is unavailable.')
-    if (source.parent / 'RESTORE_DISABLED.json').exists():
-        raise BackupInvalid('PERSONAL backup publication is disabled in a restore environment.')
+    _require_backup_publication_allowed(source)
     with storage_lock():
         _reconcile_abandoned_lease(root)
         record = BackupRecord.objects.create(owner=owner, status='RUNNING', copy_scope='LOCAL_ONLY')

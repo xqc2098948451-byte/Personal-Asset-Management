@@ -101,19 +101,27 @@ def test_personal_only_restores_exact_history_archive_carry_and_safe_execution(p
         backup_publication=False, market_state='MISSING')
 
 
-def test_restored_personal_refuses_backup_publication(personal_env, tmp_path):
+@pytest.mark.parametrize('publisher', ['v1', 'personal'])
+def test_restored_personal_refuses_backup_publication(history_env, tmp_path, publisher):
     from django.db import connection
-    from pam.backup.package import BackupInvalid
-    record, packages, root = create_package(personal_env, tmp_path)
-    restore_api()(record, packages, root, 'disabled', owner=personal_env['owner'])
+    from pam.backup.models import BackupLease, BackupRecord
+    from pam.backup.package import BackupInvalid, create_local_backup
+    e = history_env
+    record, packages, root = create_package(e, tmp_path)
+    restore_api()(record, packages, root, 'disabled', owner=e['owner'])
     disabled_packages = tmp_path / 'disabled-packages'
     disabled_packages.mkdir(mode=0o700)
     original = connection.settings_dict['NAME']
     connection.close()
     connection.settings_dict['NAME'] = str(root / 'disabled' / 'database.sqlite3')
     try:
+        before = list(BackupRecord.objects.order_by('pk').values())
+        before_lease = list(BackupLease.objects.order_by('pk').values())
         with pytest.raises(BackupInvalid, match='disabled'):
-            api()(personal_env['store'], disabled_packages, owner=personal_env['owner'])
+            create = create_local_backup if publisher == 'v1' else api()
+            create(e['store'], disabled_packages, owner=e['owner'])
+        assert list(BackupRecord.objects.order_by('pk').values()) == before
+        assert list(BackupLease.objects.order_by('pk').values()) == before_lease
     finally:
         connection.close()
         connection.settings_dict['NAME'] = original

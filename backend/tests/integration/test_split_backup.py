@@ -3,6 +3,8 @@ from datetime import date, datetime, timezone
 import hashlib
 import importlib.util
 import json
+import os
+from pathlib import Path
 import sqlite3
 from uuid import uuid4
 
@@ -145,3 +147,64 @@ def test_export_size_failure_keeps_previous_good_and_releases_protection(persona
     assert BackupRecord.objects.filter(status='FAILED').count() == 1
     assert BackupLease.objects.get(pk=1).active is False
     assert len(list(packages.glob('.partial-*'))) == 1
+
+
+@pytest.mark.parametrize('publisher', ['v1', 'personal'])
+@pytest.mark.parametrize('marker_kind', ['inconsistent', 'malformed', 'unreadable', 'dangling', 'directory'])
+def test_pub_fence(history_env, tmp_path, monkeypatch, publisher, marker_kind):
+    """Any marker identity or inability to inspect it forbids both publishers."""
+    from pam.backup.models import BackupLease, BackupRecord
+    from pam.backup.package import BackupInvalid, create_local_backup
+    marker = history_env['db'].parent / 'RESTORE_DISABLED.json'
+    if marker_kind == 'inconsistent':
+        marker.write_text('{"backup_publication":true}', encoding='utf-8')
+    elif marker_kind == 'malformed':
+        marker.write_bytes(b'not-json')
+    elif marker_kind == 'unreadable':
+        marker.write_bytes(b'not-readable')
+        original_stat = Path.stat
+        def inaccessible(path, *args, **kwargs):
+            if path == marker:
+                raise PermissionError('synthetic marker access denial')
+            return original_stat(path, *args, **kwargs)
+        monkeypatch.setattr(Path, 'stat', inaccessible)
+    elif marker_kind == 'dangling':
+        target = marker.parent / 'missing-marker-target'
+        if os.name == 'nt':
+            # Windows symlink creation needs a privilege absent on this runner.
+            # A real dangling junction has the same exists=False reparse boundary.
+            import _winapi
+            target.mkdir()
+            _winapi.CreateJunction(str(target), str(marker))
+            target.rmdir()
+            assert marker.is_junction()
+        else:
+            marker.symlink_to(target)
+            assert marker.is_symlink()
+        assert not marker.exists()
+    else:
+        marker.mkdir()
+    packages = tmp_path / 'blocked'
+    packages.mkdir(mode=0o700)
+    before = list(BackupRecord.objects.order_by('pk').values())
+    before_lease = list(BackupLease.objects.order_by('pk').values())
+    create = create_local_backup if publisher == 'v1' else api()
+    with pytest.raises(BackupInvalid, match='disabled'):
+        create(history_env['store'], packages, owner=history_env['owner'])
+    assert list(BackupRecord.objects.order_by('pk').values()) == before
+    assert list(BackupLease.objects.order_by('pk').values()) == before_lease
+    assert list(packages.iterdir()) == []
+
+
+@pytest.mark.parametrize('publisher,expected_format', [('v1', 'pam-local-backup-v1'),
+    ('personal', 'pam-split-backup-v2')])
+def test_live_pub(history_env, tmp_path, publisher, expected_format):
+    from pam.backup.models import BackupLease
+    from pam.backup.package import create_local_backup
+    packages = tmp_path / 'ordinary'
+    packages.mkdir(mode=0o700)
+    create = create_local_backup if publisher == 'v1' else api()
+    record = create(history_env['store'], packages, owner=history_env['owner'])
+    assert record.status == 'READY'
+    assert BackupLease.objects.get(pk=1).active is False
+    assert json.loads((packages / record.package_name / 'manifest.json').read_bytes())['format'] == expected_format
