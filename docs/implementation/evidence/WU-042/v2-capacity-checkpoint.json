@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "kind": "WU042NativeCapacityCorrectionCheckpoint",
+  "recorded_at": "2026-10-29T14:48:57.595427+00:00",
+  "source_work": "5e417b957dc38a61b92552a616e38cc5aff87a1b",
+  "source_tree": "5607d7b2cb2a6eb14e074e1124a1a53ffbc4ea5d",
+  "integrated_main": "1989dc6608b9d7820960d9c01e875f81cbdb479d",
+  "fresh_remote_verified": true,
+  "source_review_sha256": "33c150bb71c4505c785aabd853c33b06e36e9b8fed6ea7c2d87df06fc22935e9",
+  "local_targeted": {
+    "passed": 1,
+    "skipped": 1,
+    "skip_reason": "Windows symlink privilege unavailable; native real retained-link proof still pending"
+  },
+  "full_rerun": false,
+  "native": {
+    "stage": "PASS_CREATE_ONLY",
+    "stage_receipt_sha256": "c0471ee9732f90408c39ec119b0b784e4dcdb7eb87b1d356dee713956e705d01",
+    "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+    "code_bytes": 3557072769,
+    "active_profile": "PREVIOUS_D7_VALIDATION_SAFELY_STOPPED",
+    "owner_recovery": "PENDING_MANUAL_EXECUTION",
+    "first_daily": "FAILED_BEFORE_RECORD_LEASE_OR_KEY_CREATION",
+    "failure_artifact_sha256": "58d86979c2bd938206b5c9e87cdf0e039600bc4ebe1c123b4a0fa4c67823d724",
+    "backup_records": 0,
+    "restore_records": 0,
+    "key_imported": false
+  },
+  "correction": {
+    "backup_roots": "PREPROVISION_IN_REVIEWED_RECOVERY",
+    "global_private_bytes": "COUNT_LSTAT_LINK_SIZE_NEVER_FOLLOW",
+    "actual_package_and_restore_guards": "UNCHANGED_STRICT",
+    "old_qualification_links": 829,
+    "historical_tests_and_failures": "RETAINED",
+    "protection_audit": "REVIEWED_EXACT_LEGACY_CAS_NOT_EXECUTED",
+    "raw_auto_delete": false
+  },
+  "recovery": {
+    "operation_subject_sha256": "f9ff8f91ed15d0728be947c513c391e33e259b5e5866c0c57a89120c245a822c",
+    "independent_review_sha256": "27e77137af7bccf3bec0dce35e733be348bda1417c4dba5348d1135a46fcc0e2",
+    "uploaded_script_sha256": "69d52840ec98f1eb29957e291cf86eaeebb5453698b54b2176a3520839194323",
+    "automatic_execution": "PREVIOUS_STOP_WITHDRAWAL_ACTION_REJECTED_BLOCKED_BY_POLICY; NO_BYPASS; OWNER_TERMINAL_REQUEST_PENDING"
+  },
+  "next": [
+    "verify actual Owner recovery/new profile/units/HTTPS",
+    "actual real-age PERSONAL+combined restores and daily monitoring readiness under newly bound5e operator",
+    "core HTTPS nonempty unchanged-amount revision/restart/logout and changed stop-set compatibility",
+    "independent exact native/integration minimum acceptance, then actual immutable S/E"
+  ],
+  "progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "S": null,
+  "E": null,
+  "production_authorized": false
+}

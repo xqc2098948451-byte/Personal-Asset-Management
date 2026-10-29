@@ -1,0 +1,119 @@
+{
+  "kind": "WU042ActualMinimumAdmissionStartIndependentReview",
+  "verdict": "PASS",
+  "reviewer_id": "wu042_v2_core_runtime_review",
+  "reviewed_at": "2026-10-29T16:11:35.222176+00:00",
+  "p1_count": 0,
+  "p2_count": 0,
+  "findings": [],
+  "subject_sha256": "39b2f0c9afc8fc79c3d4e8f281cc42e909ae5ac692d22e269e324b4a215036e4",
+  "operation_review_sha256": "d95f940805cb20f6a7dce4fd0eec338d642b36605dd9313fabafb2a5cf7f665a",
+  "execution_id": "d457b869-af44-4500-bf0f-d33afb8d56e3",
+  "source_commit": "5e417b957dc38a61b92552a616e38cc5aff87a1b",
+  "source_tree": "5607d7b2cb2a6eb14e074e1124a1a53ffbc4ea5d",
+  "integrated_main_commit": "1989dc6608b9d7820960d9c01e875f81cbdb479d",
+  "scope_sha256": "ff4f4a4795bdb773958cca85ec75fcc676f706f74293c1aaee4955b262092c6b",
+  "rc_manifest_sha256": "7ccee020d27f2fabba051ef53ff19871056c5ac1317e779c325584d678255010",
+  "contract_sha256": "6df772c2e2390e9565bc82a855ce4e5d6472e84d66e125d6e260837158aeb2f6",
+  "actual_S": "2026-10-29T16:08:51.590327+00:00",
+  "actual_E": "2026-11-29T16:08:51.590327+00:00",
+  "S_shanghai": "2026-10-30T00:08:51.590327+08:00",
+  "E_shanghai": "2026-11-30T00:08:51.590327+08:00",
+  "calendar_month_seconds": 2678400,
+  "acceptance_sha256": "77cf0b48df05b544ef41f156aa0e3c4236f7422e2e75e0a4c023157299aa8ecb",
+  "stage_exit_code": 0,
+  "controller_exit_code": 0,
+  "finalize_exit_code": 0,
+  "controller_drained": true,
+  "daily_timer_next_calendar": "Fri 2026-10-30 03:10:00 CST",
+  "same_pair_unchanged": true,
+  "progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "production_authorized": false,
+  "evidence": [
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\exact-activation-operation-manifest.json",
+      "sha256": "39b2f0c9afc8fc79c3d4e8f281cc42e909ae5ac692d22e269e324b4a215036e4",
+      "size": 5631
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\exact-activation-operation-review.json",
+      "sha256": "d95f940805cb20f6a7dce4fd0eec338d642b36605dd9313fabafb2a5cf7f665a",
+      "size": 10371
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\execute-reviewed-activation.py",
+      "sha256": "293ae6df2b74d4a3e120729b07099b1edc08bc5ec78fd9f5edea7a2066529e32",
+      "size": 4911
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\stage-native-result.json",
+      "sha256": "0c4b07bdcefe74372060e0e644b0da92cda56fbb777d9c9e63210853faed8fb5",
+      "size": 408
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\stage-native.stdout.log",
+      "sha256": "b1f4efea4f2a84125c30733f23eb8cfcb4a42ac2595d7c1b647b73fff37605e8",
+      "size": 408
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\stage-native.stderr.log",
+      "sha256": "044b1290a27e876d6c459a24ed0a98b4d0bdcad9b447498eba86a7524985a8f5",
+      "size": 313
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\activation-native-result.json",
+      "sha256": "749a8c10a375c32d1d8dc96cd83e37eaf63b4fb1e02ee8c63e6f70704c59e193",
+      "size": 1440
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\activation-native-finalize.json",
+      "sha256": "c82f42f82203ba86806c4ff73270a8aaad84a791a624c974d8cb596d54748efa",
+      "size": 717
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\execution-transport-result.json",
+      "sha256": "7802dbcddd0d41562ed3fabb43f42d176e75bfdf0ad45359233d2bab8ed07218",
+      "size": 683
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\activation.service",
+      "sha256": "ab6f98501eb56bb23b1217bcb3f5d0f40e326935bd23951f794679d46761b22d",
+      "size": 1018
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\activation-envelope.json",
+      "sha256": "d9bbe6a433e76bf8057a5a5f91500900187b39eb05538db6955803df85b299d8",
+      "size": 3161
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\upload\\wu042-v2-admission-controller.py",
+      "sha256": "1098958829fc6477a1d3eb588618312b7b672dd34ec5f85824863e83ad9cfa42",
+      "size": 16510
+    },
+    {
+      "path": "D:\\Asset Manage\\wu041-wu042-trial-20261028\\wu042\\v2\\native-core\\admission\\upload\\trial-acceptance-candidate.json",
+      "sha256": "94c7a0b669f9fe00f013def5ecedb056fe952d2ea207b87665b492f54de3449d",
+      "size": 2454
+    }
+  ],
+  "checks": [
+    "Executed transport binds exact reviewed final39b2.../reviewd95... and rechecks all12 sealed inputs. Current inputs remain unchanged. Only sealed upload/controller109895... is execution source; superseded loose controller drafts are not substituted.",
+    "Stage raw stdout parses identically to independently fetched stage-native-result, although key order/raw SHA differ. Stage source5e/manifestefb1.../98files/exit0/noS agree. Native systemd stderr records exact stage unit/invocation, success0, runtime89.664s/CPU1.794s; retained resource summary780K is a reported systemd value, not an independent new memory measurement.",
+    "Reviewed Root transport uploads fixed sealed stage inputs, naturally drains only monitor.service after stopping its timer, runs exact32MiB2%Tasks8NNP/runtime240/common/OnFailure parent and requires native0 before daemon-reload and exact activation unit start. It fetches retained main/finalize receipts and observes final unit inactive/success/0MainPID/0ControlPID.",
+    "Native main and finalize reports share exactUUID/source/RC/scope/contract and exit0. Stage completion precedes controller start; main finishes16:08:58.103741Z and finalize retains same durableS/E. Transport controller/finalize0 plus inactive unit corroborates reported closure.",
+    "Actual acceptance hash77cf0b48... recomputes from the assembled signed8minimum candidate. Main returns TRIAL_EVIDENCE_ACCEPTED_ONLY then TRIAL_UNITS_ACTIVE with actual web/scheduler FULL_PROCESS_CONTEXT and Caddy CAPABILITY_PROCESS_RESTRICTED checks from the reviewed original source API.",
+    "S/E agree across native main/finalize/transport/activated result. Independently applying Shanghai calendar add1month gives Oct30 00:08:51.590327+08 ->Nov30 same local time,31days/2678400seconds. ActualS2026-10-29T16:08:51.590327Z was not backdated to earlier tests/recovery.",
+    "Reviewed old controller can return success only after original authorization/drift checks, natural samplers drain, SIGINT scheduler/lease closure, genuine daily prearm/future/noqueuedwork and exact currentpair1/encryptedhistory/keyabsence checks. Report retains samepair=true and future Oct30 03:10CST, later than controller finish. Existing receipt chain therefore closes planned pre-S readiness for this run without claiming an elapsed periodic cycle.",
+    "FormalGate5blocked/productionfalse/40of44 remain in actual receipts. Actual initiation does not turn preserved earlier failure/partial recovery/HTTPS attempts into success or close month pendingG3/G4/G6/G7."
+  ],
+  "limits": [
+    "PASS is actual retained receipt and exact execution-chain review, not a new host execution. Reviewer performed no SSH/HTTP/browser/Git/secret/key read, source edits, tests or subagents.",
+    "Immediate post-start phase/profile/expiry timer/single-livelease/firstfinitejob/monitor readback has not yet been supplied to this review. Root plans a separate readonly collection; append that proof in a later bounded review without changing original native receipts or S/E.",
+    "Future scheduled daily/weekly cycles, month stability/downtime/availability/32pointpeak and completeG3/fullG4/G6/G7/WU042 remain pending. Source missing/monitorUNKNOWN is not upgraded to HEALTHY.",
+    "Finalizer receipt can corroborate closure only; main receipt records actual acceptance/start. Transport local vs native timestamps are independently captured clocks and are not treated as submillisecond synchronized sequencing.",
+    "No production or formalGate5/8/9 authorization follows; actual trial remains40/44 and IN_TRIAL_ACCEPTANCE_PENDING."
+  ],
+  "after_start_readonly_review": "PENDING_SEPARATE_RETAINED_PROOF",
+  "native_execution_by_reviewer": false
+}
