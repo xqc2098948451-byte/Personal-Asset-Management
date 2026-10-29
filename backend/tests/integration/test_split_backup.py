@@ -1,0 +1,147 @@
+"""PERSONAL is an exact personal projection, never a renamed full database."""
+from datetime import date, datetime, timezone
+import hashlib
+import importlib.util
+import json
+import sqlite3
+from uuid import uuid4
+
+import pytest
+
+from tests.history.helpers import env, market_template, history_env, cash, historical_run, snapshot
+from tests.history.test_amendments import fact_preview
+from tests.history.test_reports import report, append_strategy
+
+
+def api():
+    assert importlib.util.find_spec('pam.backup.split_export') is not None, 'PERSONAL export feature missing'
+    from pam.backup.split_export import create_personal_backup
+    return create_personal_backup
+
+
+@pytest.fixture
+def personal_env(history_env):
+    """Real accepted events: archive/carry, old strategy, six months and corrections."""
+    from django.contrib.sessions.models import Session
+    from pam.accounts.models import AccountConfirmation, FundInstrument, Holding, HoldingRevision
+    from pam.core.transactions import bump_generation, run_short_write
+    from pam.history.amendments import (commit_snapshot_amendment, preview_report_amendment,
+        commit_report_amendment)
+    from pam.jobs.models import JobDefinition, SchedulerLease, SchedulerHeartbeat
+    from tests.collector.test_retention_foundation import add
+
+    e = history_env
+    e['cash_revision'] = cash(e)
+    historical_run(e)
+    original = snapshot(e).snapshot
+    proposal = fact_preview(e, original)
+    amendment = commit_snapshot_amendment(proposal, owner_id=e['owner'].pk, token=proposal.token)
+    append_strategy(e, datetime(2026, 11, 1, tzinfo=timezone.utc))
+    for period, when in [('2026-11', (2026, 12)), ('2026-12', (2027, 1)),
+            ('2027-01', (2027, 2)), ('2027-02', (2027, 3)), ('2027-03', (2027, 4))]:
+        snapshot(e, period=period, clock=lambda w=when: datetime(*w, 6, tzinfo=timezone.utc))
+    historical_report = report(e, report_start_period='2026-10', report_end_period='2027-03').report
+    preview = preview_report_amendment(owner_id=e['owner'].pk, report_id=historical_report.pk,
+        snapshot_amendment_ids=(amendment.pk,), reason='Derived explicit correction')
+    report_amendment = commit_report_amendment(preview, owner_id=e['owner'].pk, token=preview.token)
+
+    def accepted():
+        instrument = FundInstrument.objects.create(fund_code='SPLIT001')
+        holding = Holding.objects.create(owner=e['owner'], fund=instrument, module='equity', bucket='sp500')
+        previous = None
+        parent = next(c for c in e['confirmations'] if c.module == 'equity')
+        for month, operation, purpose, carried in [(11, 'CREATE', 'MANUAL_CONFIRMATION_V1', True),
+                (12, 'ARCHIVE', 'HOLDING_ARCHIVE_V1', False)]:
+            when = datetime(2026, month, 20, tzinfo=timezone.utc)
+            confirmation = AccountConfirmation.objects.create(owner=e['owner'], module='equity',
+                period=f'2026-{month:02d}', as_of_date=date(2026, month, 20), confirmed_at=when,
+                source_kind='USER_CARRY_FORWARD_CONFIRMATION' if carried else 'USER_MANUAL',
+                carry_from=parent if carried else None, content_hash='3'*64, preview_id=uuid4(),
+                idempotency_key=str(uuid4()), request_hash='4'*64, published_generation=bump_generation(),
+                purpose=purpose)
+            previous = HoldingRevision.objects.create(holding=holding, confirmation=confirmation,
+                logical_entity_type='holding', logical_entity_id=holding.pk, previous_revision=previous,
+                created_at=when, as_of_date=confirmation.as_of_date, source_timezone='Asia/Shanghai',
+                units_scaled=1000000, total_cost_minor=12345, pending_kind='NONE', conflict_status='CLEAR',
+                operation=operation)
+        holding.archived_at = when
+        holding.save(update_fields=['archived_at'])
+        return holding
+    e['archived'] = run_short_write(accepted)
+    Session.objects.create(session_key='synthetic-personal-session', session_data='synthetic',
+        expire_date=datetime(2027, 4, 1, tzinfo=timezone.utc))
+    JobDefinition.objects.create(job_key='personal-fixture', handler_key='fixture', enabled=True,
+        config_version=7, config={'fixture': True}, start_at=datetime(2026, 10, 1, tzinfo=timezone.utc),
+        interval_seconds=300)
+    lease = SchedulerLease.objects.create(owner='fixture-worker', generation=5,
+        expires_at=datetime(2027, 4, 1, tzinfo=timezone.utc))
+    SchedulerHeartbeat.objects.create(lease=lease, owner=lease.owner, generation=lease.generation,
+        observed_at=datetime(2026, 10, 29, tzinfo=timezone.utc))
+    add(e, body=b'NEVER-IN-PERSONAL-MARKET-RAW', value='9')
+    e.update(original=original, amendment=amendment, historical_report=historical_report,
+        report_amendment=report_amendment)
+    return e
+
+
+def test_personal_archive_excludes_market_and_full_sqlite_but_preserves_frozen_rows(personal_env, tmp_path):
+    create = api()
+    e = personal_env
+    packages = tmp_path / 'packages'
+    packages.mkdir(mode=0o700)
+    result = create(e['store'], packages, owner=e['owner'])
+    package = packages / result.package_name
+    assert {p.name for p in package.iterdir()} == {'manifest.json', 'personal.json'}
+    raw = (package / 'personal.json').read_bytes()
+    payload = json.loads(raw)
+    manifest_raw = (package / 'manifest.json').read_bytes()
+    manifest = json.loads(manifest_raw)
+    assert manifest['component'] == 'PERSONAL' and manifest['format'] == 'pam-split-backup-v2'
+    assert hashlib.sha256(raw).hexdigest() == manifest['personal_hash']
+    assert hashlib.sha256(manifest_raw).hexdigest() == result.manifest_sha256
+    assert raw == json.dumps(payload, sort_keys=True, separators=(',', ':'), ensure_ascii=True,
+        allow_nan=False).encode()
+    assert not any(t.startswith('market_') for t in payload['tables'])
+    assert b'NEVER-IN-PERSONAL-MARKET-RAW' not in raw
+    assert len(payload['tables']['history_monthlysnapshot']['rows']) == 6
+    with sqlite3.connect(e['db']) as source:
+        for table, value in payload['tables'].items():
+            columns = value['columns']
+            rows = list(source.execute('SELECT ' + ','.join('"'+c+'"' for c in columns) + ' FROM "'+table+'"'))
+            if table == 'backup_backuplease':
+                # The Online Backup captures active protection; publication releases it.
+                assert value['rows'][0][columns.index('active')] == 1
+                assert rows[0][columns.index('active')] == 0
+            elif table == 'backup_backuprecord':
+                own = next(row for row in value['rows'] if row[columns.index('id')] == result.pk.hex)
+                assert own[columns.index('status')] == 'RUNNING' and result.status == 'READY'
+            else:
+                assert sorted(value['rows'], key=repr) == sorted(map(list, rows), key=repr)
+            assert manifest['row_counts'][table] == len(rows)
+
+
+def test_export_holds_existing_backup_protection_and_releases_lease(personal_env, tmp_path):
+    from pam.backup.models import BackupLease
+    create = api()
+    packages = tmp_path / 'packages'
+    packages.mkdir(mode=0o700)
+    result = create(personal_env['store'], packages, owner=personal_env['owner'])
+    assert result.status == 'READY'
+    assert BackupLease.objects.get(pk=1).active is False
+
+
+def test_export_size_failure_keeps_previous_good_and_releases_protection(personal_env, tmp_path, monkeypatch):
+    from pam.backup.models import BackupLease, BackupRecord
+    from pam.backup.package import BackupInvalid
+    from pam.backup import split_contract
+    create = api()
+    packages = tmp_path / 'packages'
+    packages.mkdir(mode=0o700)
+    good = create(personal_env['store'], packages, owner=personal_env['owner'])
+    before = (packages / good.package_name / 'personal.json').read_bytes()
+    monkeypatch.setattr(split_contract, 'MAX_PERSONAL_BYTES', 64)
+    with pytest.raises(BackupInvalid):
+        create(personal_env['store'], packages, owner=personal_env['owner'])
+    assert (packages / good.package_name / 'personal.json').read_bytes() == before
+    assert BackupRecord.objects.filter(status='FAILED').count() == 1
+    assert BackupLease.objects.get(pk=1).active is False
+    assert len(list(packages.glob('.partial-*'))) == 1

@@ -1,0 +1,154 @@
+"""Closed PERSONAL v2 scalar/table contract; package data cannot select SQL or imports.
+
+Two regular files only, at most 128 MiB PERSONAL and 1 MiB manifest. Scalar
+types come from these exact columns in trusted current models, never the package.
+Existing frozen input-capture JSON is preserved verbatim; no market table/body
+is part of PERSONAL. A future schema needs an explicit contract revision.
+"""
+
+import hashlib
+import json
+import re
+
+from django.apps import apps
+from django.db import connection
+
+from .restore import RestoreInvalid
+
+FORMAT = 'pam-split-backup-v2'
+MAX_PERSONAL_BYTES = 128 * 1024 * 1024
+MAX_MANIFEST_BYTES = 1024 * 1024
+MAX_TABLE_ROWS = 100000
+MAX_TOTAL_ROWS = 500000
+MAX_CELL_BYTES = 16 * 1024 * 1024
+SHA256 = re.compile(r'[0-9a-f]{64}\Z')
+
+TABLES = {
+    'accounts_accountconfirmation': tuple('id owner_id module period as_of_date confirmed_at source_kind carry_from_id schema_version content_hash preview_id idempotency_key request_hash published_generation purpose'.split()),
+    'accounts_bondholding': tuple('id owner_id instrument_id created_at archived_at'.split()),
+    'accounts_bondholdingrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference holding_id confirmation_id face_amount_minor quantity_basis original_units_scaled face_value_per_unit_minor unit_source_kind unit_source_confirmation_id total_cost_minor operation'.split()),
+    'accounts_bondinstrument': tuple('id bond_code created_at'.split()),
+    'accounts_cashposition': tuple('id owner_id cash_kind created_at'.split()),
+    'accounts_cashpositionrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference position_id confirmation_id amount_minor currency intended_asset_class intended_equity_bucket operation'.split()),
+    'accounts_dcaplan': tuple('id holding_id created_at'.split()),
+    'accounts_dcaplanrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference plan_id confirmation_id amount_minor frequency_kind frequency_schema_version active effective_date'.split()),
+    'accounts_fundinstrument': tuple('id fund_code created_at'.split()),
+    'accounts_holding': tuple('id owner_id fund_id module bucket created_at archived_at'.split()),
+    'accounts_holdingrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference holding_id confirmation_id units_scaled total_cost_minor pending_kind pending_amount_minor pending_units_scaled included_in_total_cost included_in_cash attribution conflict_status operation'.split()),
+    'auth_group': tuple('id name'.split()),
+    'auth_group_permissions': tuple('id group_id permission_id'.split()),
+    'auth_permission': tuple('id name content_type_id codename'.split()),
+    'auth_user': tuple('id password last_login is_superuser username first_name last_name email is_staff is_active date_joined'.split()),
+    'auth_user_groups': tuple('id user_id group_id'.split()),
+    'auth_user_user_permissions': tuple('id user_id permission_id'.split()),
+    'authentication_loginattempt': tuple('id dimension identifier failures last_attempt_at cooldown_until'.split()),
+    'backup_backuplease': tuple('id record_id active acquired_at'.split()),
+    'backup_backuprecord': tuple('id owner_id status copy_scope started_at finished_at snapshot_at package_name manifest_sha256 encrypted_sha256 recipient_fingerprint error_category'.split()),
+    'backup_restoretestrecord': tuple('id backup_id owner_id status started_at finished_at error_category integrity'.split()),
+    'calculation_calculatedmetric': tuple('id run_id metric_key value unit state not_evaluated_reason as_of_date input_dates provenance input_manifest input_hash context_hash calculator_version'.split()),
+    'calculation_captureclosure': tuple('id capture_id reason created_at'.split()),
+    'calculation_currentassessment': tuple('owner_id assessment_id'.split()),
+    'calculation_exactreplayevidence': tuple('id run_id authorization_reference pin_groups created_at'.split()),
+    'calculation_finding': tuple('id assessment_id rule_id rule_version module scope lifecycle status payload input_hash'.split()),
+    'calculation_inputcapture': tuple('id owner_id strategy_version_id generation valuation_date valuation_at context_manifest context_hash manifest input_hash pin_groups created_at'.split()),
+    'calculation_resolvedriskevent': tuple('id previous_finding_id new_assessment_id reason created_at'.split()),
+    'calculation_riskassessment': tuple('id run_id strategy_version_id investment_risk_status data_status worst_known_risk coverage data_evaluation known_findings unknown_rules not_applicable_rules info_items rebalance aggregate_manifest aggregate_hash'.split()),
+    'calculation_valuationrun': tuple('id owner_id strategy_version_id capture_id valuation_date valuation_at data_generation calculator_name calculator_version context_manifest context_hash input_manifest input_hash compact_manifest compact_hash created_at'.split()),
+    'core_apimutationreceipt': tuple('id owner_id mutation_kind idempotency_key request_hash result_kind result_id result_hash created_at schema_version'.split()),
+    'core_coreaudit': tuple('id actor_id created_at schema_version payload content_hash'.split()),
+    'core_systemstate': tuple('id data_generation schema_version created_at'.split()),
+    'django_content_type': tuple('id app_label model'.split()),
+    'django_session': tuple('session_key session_data expire_date'.split()),
+    'history_historicalevidencerelease': tuple('id evidence_id reason created_at'.split()),
+    'history_historicalreplayevidence': tuple('id owner_id snapshot_id run_id authorization_reference dependency_manifest manifest_hash pin_groups created_at'.split()),
+    'history_historicalreport': tuple('id owner_id report_kind report_start_period report_end_period report_version created_at coverage_status payload payload_hash input_manifest input_root manifest_hash selection_hash schema_version canonicalization_version hash_algorithm_version'.split()),
+    'history_historicalreportitem': tuple('id report_id period snapshot_id summary leaf_digest'.split()),
+    'history_historycorrectionrun': tuple('id owner_id artifact_kind artifact_id original_strategy_bindings original_artifact_hash base_amendment_id input_manifest input_hash calculator_versions rule_versions output_manifest output_hash replay_mode schema_version canonicalization_version hash_algorithm_version created_at'.split()),
+    'history_monthlysnapshot': tuple('id owner_id period snapshot_kind period_end captured_at strategy_version_id strategy_hash valuation_run_id risk_assessment_id coverage_status payload payload_hash input_manifest input_root manifest_hash selection_hash schema_version canonicalization_version hash_algorithm_version'.split()),
+    'history_monthlysnapshotitem': tuple('id snapshot_id item_key item_type status frozen_value unit reason business_dates provenance metadata leaf_digest'.split()),
+    'history_reportamendment': tuple('id owner_id correction_run_id corrected_at reason original_value_hash corrected_payload corrected_payload_hash correction_manifest manifest_hash original_strategy_bindings schema_version canonicalization_version hash_algorithm_version original_report_id previous_amendment_id'.split()),
+    'history_snapshotamendment': tuple('id owner_id correction_run_id corrected_at reason original_value_hash corrected_payload corrected_payload_hash correction_manifest manifest_hash original_strategy_bindings schema_version canonicalization_version hash_algorithm_version original_snapshot_id previous_amendment_id'.split()),
+    'jobs_jobattempt': tuple('id run_id number owner fencing_generation status started_at finished_at error_category'.split()),
+    'jobs_jobbatch': tuple('id run_id batch_key checkpoint result committed_at'.split()),
+    'jobs_jobdefinition': tuple('id job_key handler_key enabled config_version config version_bindings start_at interval_seconds next_slot missed_policy misfire_grace_seconds max_attempts last_success_at last_success_data_date'.split()),
+    'jobs_jobrun': tuple('id definition_id scheduled_slot status attempt config_version version_bindings owner fencing_generation started_at finished_at error_category checkpoint result coalesced_slots latest_source_as_of last_success_data_date'.split()),
+    'jobs_maintenancerecord': tuple('id event release_ref occurred_at recorded_at'.split()),
+    'jobs_schedulerheartbeat': tuple('lease_id owner generation observed_at status'.split()),
+    'jobs_schedulerlease': tuple('id owner generation expires_at heartbeat_at'.split()),
+    'jobs_systemsetting': tuple('key version value updated_at'.split()),
+    'strategy_goaldefinition': tuple('id strategy_version_id enabled target_age age_reference_age age_reference_date target_date currency target_assets_minor monthly_living_expense_minor planning_return_scaled annual_contribution_minor'.split()),
+    'strategy_strategyactivation': tuple('id strategy_version_id effective_at created_at previous_activation_id'.split()),
+    'strategy_strategyparameter': tuple('id strategy_version_id key value_type unit canonical_value scaled_value'.split()),
+    'strategy_strategyversion': tuple('id schema_version parent_version_id content_hash created_at effective_at change_summary source authority created_by_id preview_id idempotency_key request_hash published_generation'.split()),
+}
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True,
+        allow_nan=False).encode('utf-8')
+
+
+def digest(value):
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def schema_hash(database):
+    return digest([list(row) for row in database.execute(
+        "SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name")])
+
+
+def migrations(database):
+    return [list(row) for row in database.execute('SELECT app,name FROM django_migrations ORDER BY app,name')]
+
+
+def projection(database):
+    tables = {}
+    for table, columns in TABLES.items():
+        actual = {row[1] for row in database.execute(f'PRAGMA table_info("{table}")')}
+        if actual != set(columns):
+            raise RestoreInvalid('PERSONAL schema columns are incompatible.')
+        quoted = ','.join('"' + name + '"' for name in columns)
+        rows = [list(row) for row in database.execute(f'SELECT {quoted} FROM "{table}" LIMIT ?',
+            (MAX_TABLE_ROWS + 1,))]
+        rows.sort(key=canonical)
+        tables[table] = dict(columns=list(columns), rows=rows)
+    validate_tables(tables)
+    return tables
+
+
+def validate_tables(tables):
+    if type(tables) is not dict or set(tables) != set(TABLES):
+        raise RestoreInvalid('PERSONAL table allowlist differs.')
+    models = {m._meta.db_table: m for m in apps.get_models(include_auto_created=True)}
+    total = 0
+    for table, columns in TABLES.items():
+        value = tables[table]
+        if (type(value) is not dict or set(value) != {'columns', 'rows'} or
+                value['columns'] != list(columns) or type(value['rows']) is not list):
+            raise RestoreInvalid('PERSONAL column allowlist differs.')
+        rows = value['rows']
+        total += len(rows)
+        if len(rows) > MAX_TABLE_ROWS or total > MAX_TOTAL_ROWS:
+            raise RestoreInvalid('PERSONAL row bound exceeded.')
+        fields = {f.column: f for f in models[table]._meta.local_fields}
+        for row in rows:
+            if type(row) is not list or len(row) != len(columns):
+                raise RestoreInvalid('PERSONAL row shape differs.')
+            for column, cell in zip(columns, row, strict=True):
+                field = fields[column]
+                kind = field.db_type(connection).lower()
+                if cell is None:
+                    if not field.null:
+                        raise RestoreInvalid('PERSONAL required scalar is missing.')
+                elif 'int' in kind or kind == 'bool':
+                    if (type(cell) is not int or not -(2**63) <= cell < 2**63 or
+                            (kind == 'bool' and cell not in (0, 1))):
+                        raise RestoreInvalid('PERSONAL integer scalar is invalid.')
+                elif type(cell) is not str or len(cell.encode('utf-8')) > MAX_CELL_BYTES:
+                    raise RestoreInvalid('PERSONAL text scalar is invalid.')
+        if rows != sorted(rows, key=canonical):
+            raise RestoreInvalid('PERSONAL row order is not canonical.')
+
+
+def table_hashes(tables):
+    return {table: digest(value) for table, value in tables.items()}
