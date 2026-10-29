@@ -1,3 +1,33 @@
+# 2026-10-29 WU042：G2 已通过，G3 等待真实披露周期；仍为40/44
+
+WU042 已完成本轮 **G2 实际运行时验收及独立审查**，G3 的既有调度器已真实启动，当前状态为 `G3_WAITING_FOR_REAL_DISCLOSURE_CYCLES`。**WU042 尚未完成，一个月试运行尚未开始；S/E 均为空。** 正式完成集合仍为 WU001–WU038、WU040–WU041，共 **40/44（90.91%）**。
+
+G2 真实 execution `552aa4bd-8d68-4284-bc32-ee2db46f0b94` 于北京时间 **14:00:32** 正常结束；单调度器、心跳、自然租约到期后的新 PID/owner/generation、原资源限制、真实期限失效触发唯一停止执行器及完整停止/恢复闭包均取得原始证据，独立审查 PASS、0P1/P2。正式 trial G2 收据 SHA256 `5a89a8ecbffd6ab6acb1dedb161b80d7e40ab68ddef0ab2213c3c52a7796df9e` 与原始独审 `b2946dcbcd643d4893d7c26428b8ebd516133919ab72dc0ef387aeda9a45c830` 已原字节发布到测试服务器。历史失败和停机均保留，未称为首次即通过或全程无中断。
+
+监测服务的**部署配置**仅将启动时限45秒改为180秒，保留32MiB/2%及全部其他配置；已实测正常完成，并修正外部取证器对 systemd 闲置 unit 回收的错误假设。部署 unit SHA256 `782e6723a3a88016387856e5f470d4866fb4b77b999d1660300e3d6724347c82`；共同992MiB/99%及唯一停止执行器16MiB/1%不变。应用源码仍为已受测 `feeccbd` RC，**没有重复全量测试**。该时限覆盖不等同于修改封存 RC 内的原模板。
+
+来源调度启用 execution `22f67d44-837f-4c67-a555-167c7a2cf55d` 于北京时间 **14:23:54** 正常结束、无 OOM、临时 scope 已退出排空。保留原 anchor、配置版本、scope、setting 和暂停审计；仅既定六个基金 NAV 与合成估值两项作业，没有重复注册或重置账本。**启用不是 G3 通过**：仍须取得两组确实推进的公开披露业务日期及对应真实估值。网页已恢复；只读访问不构成完整 G6 工作流验收。
+
+下一步顺序为：G3 真实周期 → G4 合成持久化/有界清理 → G5_LOCAL 实际加密新目录恢复及日常备份监测就绪 → G6 真实 HTTPS 工作流 → G7 隔离故障/安全恢复 → 整体验收与独立审查集成 → 记录一次实际 S、按 Asia/Shanghai 加一个日历月得到 E。后续演练准备中的有限检查不是现场 Gate。详见 [WU042 实际进度与剩余工作](work-units/WU042-PROGRESS-20261029.md)。
+
+原测试截止仍 **2026-11-04 09:10:56（北京时间）**，未续期；正式 Gate5 独立副本、Gate8 用户本人及 Gate9 生产授权保持原门槛。现 IP/HTTPS/ACL/免费证书/每月500GB套餐、费用和来源范围不变，Windows/Linux 均不关机。本段的普通工程集成及远端结果由仓库外事后回执记录，不预报自身提交 SHA。
+
+---
+
+以下早期记录保留原时点，不代表当前主机状态。
+
+# 2026-10-29 WU042 实际验收进行中，仍为40/44（90.91%）
+
+Owner 已授权继续 WU042，并在非生产验收及独立集成审查通过后开始一个月试运行。当前 **WU042 未完成，S/E 为空，观察 NOT_STARTED**；WU041 完成结论及唯一合格完整测试证据保持，本轮没有重复全量测试或修改该 RC 的应用源码。
+
+已实际暂存并安装受审候选。四个 G2 失败探针全部保留；第五份清单因安全窗口已过在本地拒绝，未在主机执行。不能把即时重启、固定等待或已停止的 `failed(signal15)` 状态当作验收通过。纯网页恢复于 **2026-10-29 10:42:01（Asia/Shanghai）** 实际成功，独立复核通过：真实 guard、进程/内核资源、可信 CA/IP HTTPS 的存活接口和登录页面 200，公网另核 `HTTP=200 / TLS_VERIFY=0`，恢复 scope 已排空且无 OOM。scheduler、monitor、backup 仍停止，没有来源请求；这只闭合网页恢复，不签 G2。
+
+继续路径为另行受审的调度游标暂停，已于 **11:01:44（Asia/Shanghai）** 实际原子提交并正常退出：保留不可变 anchor、version、scope、setting 和全部原始失败，仅按原网格 CAS 两个 `next_slot`，追加唯一真实维护记录，1个NAV/48个估值机会明确未执行。新估值游标14:28、NAV22:28均不是月观察起点或来源业务日期。实际 G2、两真实披露业务日期周期及 G4–G7 仍须按序完成。详见 [WU042实际进度与剩余工作](work-units/WU042-PROGRESS-20261029.md)。
+
+正式完成仍为 **WU001–WU038、WU040–WU041，共40/44（90.91%）**。Product11 / Architecture25 / Plan22 / Frontend4、79需求/44WU/100直接DAG边及所有正式门槛保持。原到期仍2026-11-04 09:10:56（Asia/Shanghai）；不扩展现IP/HTTPS/ACL/免费证书/500GB套餐权限，不新增费用。关机已取消。下方旧条目保留其原时点。
+
+---
+
 # 2026-10-29 WU041 trial-profile 完成，40/44（90.91%）
 
 WU041已按 `NON_PRODUCTION_ONE_MONTH_TRIAL_V1` 完成，状态 `INTEGRATED_COMPLETE_TRIAL_PROFILE`；完成集合 **WU001–WU038,WU040–WU041，共40/44（90.91%）**。受测source `feeccbd05abd3bd9e07c94e6c157a025b12b6048` / tree `855de0b773215a822f6dfc4985e5137e272b6591`，唯一execution `cf0ecafd-3cda-4e92-8cf0-0310c54c16d0`：backend3909PASS＋3个既定Linux例外、Vitest319PASS、Playwright66PASS，typecheck/lint/build亦exit0。79正反例、A–T20＋11补充、RC02 A–G四层均闭合，独立完成评审PASS0/specPASS/qualityPASS、0P1/P2。实际普通工程merge `998452def83c5bdb7dcac3ed660a364e1ec4f34d` 的完整tree等于受测候选；详见 [完成记录及工程裁定](work-units/WU041-COMPLETION-20261029.md)。
