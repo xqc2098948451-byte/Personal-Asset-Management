@@ -1,6 +1,6 @@
 # BCR-012 — 最新市场输入与分阶段非生产试运行
 
-日期：2026-10-29。状态：`CANDIDATE / NOT_PUBLISHED`。  
+日期：2026-10-29。状态：`CANDIDATE / NOT_PUBLISHED`。
 目标：Product V12（前版V11）/ Architecture V26 / Plan V23；Frontend V4 不变。决定见 [UDR-012](../decisions/UDR-012-personal-backup-latest-market-data.md)、[UDR-013](../decisions/UDR-013-wu042-staged-trial-admission.md)，配套 [ACR-025](../architecture/changes/ACR-025-latest-market-staged-trial.md)、[IPCR-022](../implementation/changes/IPCR-022-wu042-staged-trial.md)。
 
 ## 原因与前瞻替代

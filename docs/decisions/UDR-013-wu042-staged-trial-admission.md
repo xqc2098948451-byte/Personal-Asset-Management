@@ -1,6 +1,6 @@
 # UDR-013 — WU042 分阶段试运行准入
 
-日期：2026-10-29（Asia/Shanghai）  
+日期：2026-10-29（Asia/Shanghai）
 状态：`OWNER_APPROVED / GOVERNANCE_CANDIDATE_NOT_PUBLISHED / IMPLEMENTATION_PENDING`
 
 ## 决定与生效范围

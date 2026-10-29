@@ -1,6 +1,6 @@
 # ACR-025 — 最新市场代、分拆恢复与分阶段运行
 
-日期：2026-10-29。状态：`CANDIDATE / NOT_PUBLISHED`。  
+日期：2026-10-29。状态：`CANDIDATE / NOT_PUBLISHED`。
 Architecture V26（前版V25）；配套 Product V12 / Plan V23 / Frontend V4。[UDR-013](../../decisions/UDR-013-wu042-staged-trial-admission.md) / [BCR-012](../../changes/BCR-012-latest-market-staged-trial.md) / [IPCR-022](../../implementation/changes/IPCR-022-wu042-staged-trial.md)。
 
 本变更前瞻替代 ACR-024 的“完整 WU042 先于观察起点”约束，以及 MD-06..08、BR-01..05 中与最新普通输入/分拆恢复冲突的部分。其余来源安全、不可变事实、隔离、lease/PRUNING、完整性和正式生产合同继承；旧正文不重写。经精确独审、普通集成及 manifest 发布后生效，不是已实现证明。

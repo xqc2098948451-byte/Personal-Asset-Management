@@ -1,6 +1,6 @@
 # IPCR-022 — WU042 最低准入、月内验收与收尾
 
-日期：2026-10-29。状态：`CANDIDATE / NOT_PUBLISHED`。  
+日期：2026-10-29。状态：`CANDIDATE / NOT_PUBLISHED`。
 Plan V23（前版V22）；配套 Product V12 / Architecture V26 / Frontend V4。[UDR-013](../../decisions/UDR-013-wu042-staged-trial-admission.md) / [BCR-012](../../changes/BCR-012-latest-market-staged-trial.md) / [ACR-025](../../architecture/changes/ACR-025-latest-market-staged-trial.md)。
 
 本次仅前瞻替代 IPCR-021 中 WU042 全验收先于月起点及重复完整套件的冲突要求，并加入最新市场/个人备份分拆的必要实现和定向验证。精确独立审查、普通集成及 manifest 发布前仍为候选。79需求/唯一primary、44WU、100直接边不变，不创建平行WU或删除依赖。
