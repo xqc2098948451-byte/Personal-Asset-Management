@@ -33,6 +33,7 @@ def test_read_only_opt_binary_uses_only_private_body_neighbor_for_profile(tmp_pa
         def handle(self,event):raise AssertionError('No live events in the argv-only fixture.')
         def run(self):return 'argv-constructed-only'
     monkeypatch.setattr(mod,'_BrowserCapture',Runner)
+    monkeypatch.setattr('pam.market.quote_navigation.capture_run', Runner.run)
     capture=mod.SandboxedQuoteCapture(store,binary=binary,cdp_factory=FakeCDP)
     assert capture._browser(date(2026,10,30),lambda:None)=='argv-constructed-only'
     assert expected.is_dir() and not created[0].exists()

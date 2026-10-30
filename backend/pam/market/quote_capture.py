@@ -19,7 +19,7 @@ import time
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from .quote_navigation import pumping_command, capture_browser, visible_control_point
+from .quote_navigation import pumping_command, capture_browser, visible_control_point, capture_run
 from .official_profiles import registered_profile
 from .official_transport import GenericOfficialSourceTransport, WireResponse
 
@@ -459,52 +459,4 @@ class _BrowserCapture:
         headers=anonymous_headers(request.get('headers',{}))+[{'name':'Accept-Encoding','value':'identity'}]
         self.command('Fetch.continueRequest',dict(requestId=identity,headers=headers))
 
-    def run(self):
-        context=self.client.command('Target.createBrowserContext',{'disposeOnDetach':True})['browserContextId']
-        self.client.command('Browser.setDownloadBehavior',dict(behavior='deny',browserContextId=context))
-        target=self.client.command('Target.createTarget',dict(url='about:blank',browserContextId=context))['targetId']
-        self.session=self.client.command('Target.attachToTarget',dict(targetId=target,flatten=True))['sessionId']
-        for method,params in [('Page.enable',{}),('Runtime.enable',{}),('Network.enable',{'maxTotalBufferSize':3*1024*1024}),
-                ('Network.setCacheDisabled',{'cacheDisabled':True}),('Network.setBypassServiceWorker',{'bypass':True}),
-                ('Emulation.setTimezoneOverride',{'timezoneId':'Asia/Shanghai'}),
-                ('Fetch.enable',dict(patterns=[{'urlPattern':'*','requestStage':stage} for stage in ('Request','Response')],handleAuthRequests=True))]:
-            self.command(method,params)
-        self.command('Page.navigate',{'url':OFFICIAL_UI_URL})
-        deadline=time.monotonic()+60
-        stage='bank';last_poll=0
-        while time.monotonic()<deadline:
-            if self.wire_deadline is not None and time.monotonic()>self.wire_deadline:
-                raise QuoteCaptureRejected('QUOTE_WIRE_TIMEOUT')
-            event=self.client.next_event(timeout=.05)
-            if event:self.handle(event)
-            if self.client.events:continue
-            if time.monotonic()-last_poll<.1:continue
-            last_poll=time.monotonic()
-            if stage=='bank':
-                point=self.point('#Banks0002')
-                if point:self.click(point);stage='calendar'
-            elif stage=='calendar':
-                point=self.point('#dateselect')
-                if point:self.click(point);stage='day'
-            elif stage=='day':
-                point=self.calendar_point()
-                if point:self.selected=True;self.click(point);stage='response'
-            elif self.response is not None and self.completed:
-                state=self.evaluate(r'''(()=>{const titles=[...document.querySelectorAll('body *')]
-                  .filter(n=>n.children.length===0).map(n=>n.textContent.trim())
-                  .filter(s=>/^农业银行\d{4}年\d{1,2}月\d{1,2}日柜台流通式债券报价（现券买卖）$/.test(s));
-                  const rows=[...document.querySelectorAll('#xqmmbody > tr')].map(n=>[...n.cells].map(c=>c.textContent.trim()))
-                    .filter(r=>r.length>=10);return{url:location.href,titles,rows}})()''')
-                raw=_json(self.response.body)
-                rows=state['rows']
-                if (len(state['titles'])!=1 or state['url']!=OFFICIAL_UI_URL
-                        or [r[1] for r in rows]!=[r['bondCode'] for r in raw['cashBondList']]
-                        or any(r[0]!='农业银行' for r in rows)):
-                    continue
-                ui=QuoteUIEvidence(self.query_identity,self.query_identity,state['url'],state['titles'][0],
-                    self.day.isoformat(),'0002',self.response.sha256,self.response.captured_at,len(rows),
-                    network_request_id=self.network_id,fetch_request_id=self.request_id)
-                # The typed candidate/evidence binding is created only after
-                # strict validation and durable archive of this exact response.
-                return CapturedQuoteResponse(self.response,ui,self.feedback)
-        raise QuoteCaptureRejected('UI_CAPTURE_TIMEOUT')
+    run = capture_run
