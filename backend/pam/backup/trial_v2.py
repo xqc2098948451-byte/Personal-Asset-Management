@@ -4,6 +4,7 @@ Uses the original lock/lease-owning primitives. This module never owns a test
 identity, removes PERSONAL points, or releases runtime observation bodies.
 """
 from datetime import datetime, timedelta, timezone as utc_timezone
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -106,15 +107,40 @@ def _capacity(profile, packages, restores, *, reserve, new_point=False):
     return used
 
 
+def _validate_carried_report(raw, report, carry):
+    """Exact reviewed provenance carry, never rewrite old success evidence."""
+    fields={'report_sha256','scope_sha256','contract_sha256','rc_manifest_sha256','profile_sha256',
+        'current_revision_sha256','personal_backup_id','market_backup_id','snapshot_id',
+        'source_snapshot_sha256','personal_hash','market_hash'}
+    try:
+        if type(carry) is not dict or set(carry)!=fields or sha256(raw).hexdigest()!=carry['report_sha256']:
+            raise ValueError('Carry original report differs')
+        if any(report[k]!=carry[k] for k in ('scope_sha256','contract_sha256','rc_manifest_sha256','profile_sha256')):
+            raise ValueError('Carry original release binding differs')
+        current=report['current']
+        mappings={'current_revision_sha256':'revision_sha256','market_backup_id':'backup_id',
+            **{k:k for k in ('personal_backup_id','snapshot_id','source_snapshot_sha256','personal_hash','market_hash')}}
+        if any(carry[k]!=current[v] for k,v in mappings.items()):
+            raise ValueError('Carry original pair differs')
+    except (ValueError,KeyError,TypeError) as exc:
+        raise TrialBackupError('TRIAL_BACKUP_REPORT_CARRY_REJECTED') from exc
+    return report
+
+
 def _load_report(profile):
     path = Path(profile.monitor['report_root']) / 'trial-backup-v2.json'
     if not path.exists():
         return None
-    report = strict_json(private_bytes(path, max_bytes=4*1024*1024))
-    if (report.get('kind') != 'PAMTrialBackupCheckV2' or report.get('scope_sha256') != profile.scope_sha256
-        or report.get('rc_manifest_sha256') != profile.rc_manifest_sha256
-        or report.get('contract_sha256') != profile.contract_sha256):
+    raw = private_bytes(path, max_bytes=4*1024*1024)
+    report = strict_json(raw)
+    if report.get('kind') != 'PAMTrialBackupCheckV2':
         raise TrialBackupError('TRIAL_BACKUP_REPORT_BINDING_REJECTED')
+    if any(report.get(k)!=getattr(profile,k) for k in ('scope_sha256','rc_manifest_sha256','contract_sha256')):
+        try:
+            from pam.config.trial_sources import validated_backup_carry
+        except ImportError:
+            raise TrialBackupError('TRIAL_BACKUP_REPORT_BINDING_REJECTED') from None
+        _validate_carried_report(raw,report,validated_backup_carry(profile))
     identity = str(UUID(report['operation_id']))
     immutable = strict_json(private_bytes(path.parent / ('trial-backup-v2-' + identity + '.json'), max_bytes=4*1024*1024))
     if immutable != report:
@@ -266,7 +292,8 @@ def _run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_exis
             if not verify_existing and previous and previous['local_day'] == local_day() and previous.get('current'):
                 if current is None or current['revision_sha256'] != previous['current']['revision_sha256']:
                     raise TrialBackupError('TRIAL_DAILY_CURRENT_DIFFERS')
-                status = 'ALREADY_BACKED_UP_LOCAL_DAY'
+                status = ('CARRIED_BACKUP_LOCAL_DAY' if previous['rc_manifest_sha256']!=profile.rc_manifest_sha256
+                    else 'ALREADY_BACKED_UP_LOCAL_DAY')
             elif not verify_existing:
                 # A failed earlier allocation on this day cannot silently make
                 # another PERSONAL point. Leave diagnostic state for review.
@@ -275,7 +302,7 @@ def _run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_exis
                     raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
                 assert_trial_operation_allowed(profile, operation='backup')
                 _database_binding(profile)
-                result = create_split_backup(store, packages, owner=owner)
+                result = create_split_backup(store, packages, owner=owner, profile=profile)
                 encrypt_split_package(result.personal_record, packages, profile.backup['recipient'], age_executable=executable)
                 encrypt_split_package(result.market_record, packages, profile.backup['recipient'], personal_record=result.personal_record, age_executable=executable)
                 assert_trial_operation_allowed(profile, operation='backup')

@@ -88,8 +88,15 @@ def load_profile(raw, p, config, root, *, now=None, require_observation=False, a
         raise ValueError('V2 observation phase required.')
     if type(p['profile_id']) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,80}', p['profile_id']):
         raise ValueError('V2 profile id rejected.')
+    from .trial_sources import is_all_confirmed
+    all_confirmed = is_all_confirmed(p)
     authority_raw = private_bytes(config / 'trial-authority.json')
-    expected = expected_authority(scope_sha256(p))
+    if all_confirmed:
+        from .trial_sources import expected_authority as confirmed_authority,validate_source_decision
+        validate_source_decision(old.RUNNING_RELEASE)
+        expected = confirmed_authority(scope_sha256(p))
+    else:
+        expected = expected_authority(scope_sha256(p))
     if (strict_json(authority_raw) != expected or
         p['authority'] != dict(expected, authority_file_sha256=sha256(authority_raw).hexdigest())
         or hash_json(strict_json(authority_raw)) != hash_json(expected)
@@ -133,63 +140,67 @@ def load_profile(raw, p, config, root, *, now=None, require_observation=False, a
             raise ValueError('Canonical synthetic asset UUID required.')
     if len(dataset['asset_ids']) != len(set(dataset['asset_ids'])):
         raise ValueError('Duplicate synthetic asset.')
-    s = p['sources']
-    closed(s, 'source01_codes source06_codes source05_profile literal_targets_sha256 nav_max_runs_per_local_day contract_max_runs_per_local_day quote_max_opportunities_per_local_day')
-    _codes(s['source01_codes'], NAV_CODES)
-    _codes(s['source06_codes'], CONTRACT_CODES)
-    if not s['source01_codes'] or s['source05_profile'] not in (None, 'CHINABOND_ABC_0002/v1/strict-v2') or s['literal_targets_sha256'] != literal_targets_sha256():
-        raise ValueError('Source target seal rejected.')
-    integer(s['nav_max_runs_per_local_day'], 1, 2)
-    integer(s['contract_max_runs_per_local_day'], 1, 1)
-    integer(s['quote_max_opportunities_per_local_day'], 1, 2)
-    v = p['providers']
-    closed(v, 'valuation quote_date quote_receipt_root timezone source_calendar')
-    if v['valuation'] != 'TRIAL_ACCEPTED_INPUTS_V1' or v['timezone'] != 'Asia/Shanghai' or v['source_calendar'] != 'NONE':
-        raise ValueError('Trial provider rejected.')
-    if (v['quote_date'], v['quote_receipt_root']) not in ((None, None), ('MATCHED_TYPED_RECEIPT_V1', str(config / 'quote-date-receipts'))):
-        raise ValueError('Quote receipt provider rejected.')
-    jobs = p['jobs']
-    if type(jobs) is not list or not 2 <= len(jobs) <= 12:
-        raise ValueError('Bounded trial jobs required.')
-    keys = set()
-    for job in jobs:
-        closed(job, 'key handler interval_seconds max_attempts config_version required_for_trial version_bindings config')
-        key = job['key']
-        if key not in JOB_KEYS or key in keys or job['handler'] != key or type(job['required_for_trial']) is not bool:
-            raise ValueError('Exact trial handler rejected.')
-        keys.add(key)
-        integer(job['interval_seconds'], 60, 604800)
-        integer(job['max_attempts'], 1, 3)
-        integer(job['config_version'], 1, 2**31 - 1)
-        versions = job['version_bindings']
-        if type(versions) is not dict or not 1 <= len(versions) <= 16:
-            raise ValueError('Trial version bindings required.')
-        for setting, version in versions.items():
-            if not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', setting):
-                raise ValueError('Setting identity rejected.')
-            integer(version, 1, 2**31 - 1)
-        c = job['config']
-        if key in ('fund-nav-refresh', 'bond-contract-refresh'):
-            closed(c, 'codes')
-            if c['codes'] != s['source01_codes' if key == 'fund-nav-refresh' else 'source06_codes'] or not c['codes']:
-                raise ValueError('Job source scope differs.')
-        elif key == 'bond-quote-refresh':
-            closed(c, 'request_day_mode receipt_mode')
-            if c != dict(request_day_mode='ACTUAL_LOCAL_SLOT_DAY', receipt_mode='MATCHED_TYPED_RECEIPT_V1') or v['quote_date'] is None or s['source05_profile'] is None:
-                raise ValueError('Quote job lacks admitted receipt provider.')
-        else:
-            field, expected_mode = ('trigger_mode', 'ON_INPUT_GENERATION_CHANGE') if key == 'valuation-risk-refresh' else ('period_mode', 'PREVIOUS_MONTH_DAY6')
-            closed(c, 'synthetic_owner_id ' + field)
-            if c['synthetic_owner_id'] != d['synthetic_owner_id'] or c[field] != expected_mode:
-                raise ValueError('Job owner/trigger differs.')
-        if (key in REQUIRED_JOBS) != job['required_for_trial']:
-            raise ValueError('Required trial capabilities cannot be changed.')
-    if not REQUIRED_JOBS <= keys:
-        raise ValueError('Required trial jobs missing.')
-    if (set(s['source01_codes']) != set(NAV_CODES) or s['source06_codes'] != []
-        or s['source05_profile'] is not None or keys != REQUIRED_JOBS
-        or v['quote_date'] is not None or any(j['config_version'] != 2 or j['version_bindings'] != {'trial-runtime': 1} for j in jobs)):
-        raise ValueError('V2 exact existing two-job/six-NAV scope required.')
+    if all_confirmed:
+        from .trial_sources import validate_source_scope
+        validate_source_scope(p)
+    else:
+        s = p['sources']
+        closed(s, 'source01_codes source06_codes source05_profile literal_targets_sha256 nav_max_runs_per_local_day contract_max_runs_per_local_day quote_max_opportunities_per_local_day')
+        _codes(s['source01_codes'], NAV_CODES)
+        _codes(s['source06_codes'], CONTRACT_CODES)
+        if not s['source01_codes'] or s['source05_profile'] not in (None, 'CHINABOND_ABC_0002/v1/strict-v2') or s['literal_targets_sha256'] != literal_targets_sha256():
+            raise ValueError('Source target seal rejected.')
+        integer(s['nav_max_runs_per_local_day'], 1, 2)
+        integer(s['contract_max_runs_per_local_day'], 1, 1)
+        integer(s['quote_max_opportunities_per_local_day'], 1, 2)
+        v = p['providers']
+        closed(v, 'valuation quote_date quote_receipt_root timezone source_calendar')
+        if v['valuation'] != 'TRIAL_ACCEPTED_INPUTS_V1' or v['timezone'] != 'Asia/Shanghai' or v['source_calendar'] != 'NONE':
+            raise ValueError('Trial provider rejected.')
+        if (v['quote_date'], v['quote_receipt_root']) not in ((None, None), ('MATCHED_TYPED_RECEIPT_V1', str(config / 'quote-date-receipts'))):
+            raise ValueError('Quote receipt provider rejected.')
+        jobs = p['jobs']
+        if type(jobs) is not list or not 2 <= len(jobs) <= 12:
+            raise ValueError('Bounded trial jobs required.')
+        keys = set()
+        for job in jobs:
+            closed(job, 'key handler interval_seconds max_attempts config_version required_for_trial version_bindings config')
+            key = job['key']
+            if key not in JOB_KEYS or key in keys or job['handler'] != key or type(job['required_for_trial']) is not bool:
+                raise ValueError('Exact trial handler rejected.')
+            keys.add(key)
+            integer(job['interval_seconds'], 60, 604800)
+            integer(job['max_attempts'], 1, 3)
+            integer(job['config_version'], 1, 2**31 - 1)
+            versions = job['version_bindings']
+            if type(versions) is not dict or not 1 <= len(versions) <= 16:
+                raise ValueError('Trial version bindings required.')
+            for setting, version in versions.items():
+                if not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', setting):
+                    raise ValueError('Setting identity rejected.')
+                integer(version, 1, 2**31 - 1)
+            c = job['config']
+            if key in ('fund-nav-refresh', 'bond-contract-refresh'):
+                closed(c, 'codes')
+                if c['codes'] != s['source01_codes' if key == 'fund-nav-refresh' else 'source06_codes'] or not c['codes']:
+                    raise ValueError('Job source scope differs.')
+            elif key == 'bond-quote-refresh':
+                closed(c, 'request_day_mode receipt_mode')
+                if c != dict(request_day_mode='ACTUAL_LOCAL_SLOT_DAY', receipt_mode='MATCHED_TYPED_RECEIPT_V1') or v['quote_date'] is None or s['source05_profile'] is None:
+                    raise ValueError('Quote job lacks admitted receipt provider.')
+            else:
+                field, expected_mode = ('trigger_mode', 'ON_INPUT_GENERATION_CHANGE') if key == 'valuation-risk-refresh' else ('period_mode', 'PREVIOUS_MONTH_DAY6')
+                closed(c, 'synthetic_owner_id ' + field)
+                if c['synthetic_owner_id'] != d['synthetic_owner_id'] or c[field] != expected_mode:
+                    raise ValueError('Job owner/trigger differs.')
+            if (key in REQUIRED_JOBS) != job['required_for_trial']:
+                raise ValueError('Required trial capabilities cannot be changed.')
+        if not REQUIRED_JOBS <= keys:
+            raise ValueError('Required trial jobs missing.')
+        if (set(s['source01_codes']) != set(NAV_CODES) or s['source06_codes'] != []
+            or s['source05_profile'] is not None or keys != REQUIRED_JOBS
+            or v['quote_date'] is not None or any(j['config_version'] != 2 or j['version_bindings'] != {'trial-runtime': 1} for j in jobs)):
+            raise ValueError('V2 exact existing two-job/six-NAV scope required.')
     backup = p['backup']
     if (not isinstance(backup, dict) or not valid_age_recipient(backup.get('recipient'))
         or hash_json(backup) != hash_json(backup_contract(root, backup['recipient']))):
@@ -206,8 +217,13 @@ def load_profile(raw, p, config, root, *, now=None, require_observation=False, a
     commit = seal['source_commit']
     if old.RUNNING_RELEASE != root / 'releases' / ('wu042-v2-' + commit):
         raise ValueError('V2 versioned release binding rejected.')
-    if p['admission'] != dict(policy=ADMISSION_POLICY, evidence_root=str(root / 'data/trial-qualification-v2' / commit),
-        records_root=str(config / 'trial-v2' / commit)):
+    expected_admission=dict(policy=ADMISSION_POLICY, evidence_root=str(root / 'data/trial-qualification-v2' / commit),
+        records_root=str(config / 'trial-v2' / commit))
+    if all_confirmed:
+        from .trial_sources import POLICY as source_policy
+        expected_admission.update(policy=source_policy,source_activation=p['admission'].get('source_activation'))
+        if expected_admission['source_activation'] is None:raise ValueError('Source activation reference required.')
+    if p['admission'] != expected_admission:
         raise ValueError('V2 derived admission roots rejected.')
     carry = p['carry']
     closed(carry, 'base_scope_sha256 setting_key setting_version setting_value_sha256 job_definitions_sha256 carry_snapshot')
@@ -232,6 +248,9 @@ def load_profile(raw, p, config, root, *, now=None, require_observation=False, a
             raise ValueError('V2 carried job identity rejected.')
         found.add(job['job_key'])
     result = old.TrialProfile(sha256(raw).hexdigest(), old._freeze(p))
+    if all_confirmed:
+        from .trial_sources import source_amendment
+        source_amendment(result)
     if p['phase'] == 'observation' or (config / 'trial-start.json').exists():
         from .trial_lifecycle import validate_trial_lifetime
         validate_trial_lifetime(result, strict_json(private_bytes(config / 'test-lifetime.json')),
@@ -239,8 +258,10 @@ def load_profile(raw, p, config, root, *, now=None, require_observation=False, a
     return result
 
 
-def validate_carry_database(profile):
+def validate_carry_database(profile, *, predecessor=False):
     """Read static original identities; ordinary cursor/ledger advancement is legal."""
+    from .trial_sources import is_all_confirmed,validate_source_database
+    if is_all_confirmed(profile) and not predecessor:return validate_source_database(profile)
     import sqlite3
     from contextlib import closing
     from urllib.parse import quote
@@ -271,6 +292,8 @@ def validate_carry_database(profile):
 
 
 def lifetime_window(profile, record):
+    from .trial_sources import is_all_confirmed,amended_lifetime_window
+    if is_all_confirmed(profile):return amended_lifetime_window(profile,record)
     from datetime import timedelta
     from .trial_lifecycle import LifetimeWindow, calendar_month_end
     closed(record, 'schema_version profile test_root profile_sha256 scope_sha256 rc_manifest_sha256 acceptance_evidence_sha256 owner_decision_sha256 starts_at expires_at timezone state contract_sha256')
@@ -320,6 +343,8 @@ BASE_ARTIFACTS = {
 
 
 def validate_admission(profile, evidence, *, now):
+    from .trial_sources import is_all_confirmed
+    if is_all_confirmed(profile):raise ValueError('Source amendment cannot replay original trial admission.')
     closed(evidence, 'schema_version kind scope_sha256 contract_sha256 rc_manifest_sha256 minimum month_required progress wu042_status production_authorized formal_gate5 formal_gate8 formal_gate9')
     if (type(evidence['schema_version']) is not int or evidence['schema_version'] != 2
         or evidence['kind'] != 'TrialAdmissionEvidenceV2' or evidence['scope_sha256'] != profile.scope_sha256

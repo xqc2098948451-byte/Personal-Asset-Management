@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 
+BROWSER_RUNTIME_ROOT = Path('/opt/pam-wu042/chromium-1248')
+
 
 def directory_bytes(path):
     total = 0
@@ -33,6 +35,18 @@ def budget_allowed(code_bytes, private_bytes, free_bytes):
             and free_bytes >= 10 * 1024**3)
 
 
+def approved_code_bytes(root):
+    """Include the one root-owned browser, under the existing 4GiB ceiling."""
+    root = Path(root)
+    total = sum(directory_bytes(root / part) for part in ('releases', 'runtime'))
+    browser = BROWSER_RUNTIME_ROOT
+    if any(path.is_symlink() for path in (browser, *browser.parents)):
+        raise ValueError('Browser storage measurement rejects symlinks.')
+    if browser.exists():
+        total += directory_bytes(browser)
+    return total
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True)
@@ -44,7 +58,7 @@ def main():
             raise ValueError("Absolute real test root required.")
         from .lifetime import validate_lifetime
         validate_lifetime(root / 'config', root)
-        code = sum(directory_bytes(root / part) for part in ("releases", "runtime"))
+        code = approved_code_bytes(root)
         private = sum(directory_bytes(root / part) for part in ("data", "config", "secrets"))
         free = shutil.disk_usage(root).free
         allowed = budget_allowed(code, private, free)

@@ -50,6 +50,9 @@ MAX_BODY_BYTES = 16 * 1024 * 1024
 MAX_BODIES_BYTES = 512 * 1024 * 1024
 MAX_PACKAGE_BYTES = 768 * 1024 * 1024
 MAX_PRIVATE_BYTES = 2 * 1024 * 1024 * 1024
+SCHEMA_VERSION = 1
+SOURCE_SCOPE = 'SOURCE01_SIX_NAV_AND_PREDECLARED_LEGACY_ONLY'
+PROJECTION_MODE = 'LATEST_ACCEPTED_NAV_WITH_EXPLICIT_PROTECTION_V1'
 
 TABLES = {
     'market_marketsource': tuple('id identifier version spec validation_status'.split()),
@@ -104,12 +107,12 @@ def records(tables, table):
     return [dict(zip(TABLES[table], r, strict=True)) for r in tables[table]['rows']]
 
 
-def validate_tables(tables):
-    if type(tables) is not dict or set(tables) != set(TABLES):
+def validate_tables(tables, allowlist=TABLES):
+    if type(tables) is not dict or set(tables) != set(allowlist):
         raise RestoreInvalid('MARKET_LATEST table allowlist differs.')
     models = {m._meta.db_table: m for m in apps.get_app_config('market').get_models()}
     total = 0
-    for table, columns in TABLES.items():
+    for table, columns in allowlist.items():
         value = tables[table]
         if (type(value) is not dict or set(value) != {'columns', 'rows'} or
                 value['columns'] != list(columns) or type(value['rows']) is not list):
@@ -150,8 +153,12 @@ def _source_contract(source):
     if (source['id'], source['identifier'], source['version'], json.loads(source['spec']), source['validation_status']) == (
             LEGACY_SOURCE_ID, 'WU040-SYNTHETIC', 'v1', LEGACY_SPEC, 'NOT_VALIDATED'):
         return LEGACY
-    for candidate in NAV_CONTRACTS.values():
-        contract = require_contract(candidate)
+    candidates = list(NAV_CONTRACTS.values())
+    if source['identifier'].startswith('eid-nav-'):
+        from pam.market.confirmed_funds import resolve_confirmed_nav_contract
+        candidates.append(resolve_confirmed_nav_contract(source['identifier'].removeprefix('eid-nav-')))
+    for candidate in candidates:
+        contract = candidate if candidate.parser == 'EID_EXACT_NAV_V1' else require_contract(candidate)
         expected = asdict(contract.spec)
         expected['paths'], expected['mime_types'] = list(expected['paths']), list(expected['mime_types'])
         if (source['identifier'], source['version'], json.loads(source['spec']), source['validation_status']) == (
@@ -205,7 +212,8 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 row['reviewed_candidate'] != '0548ce8f3a5417c80543c888fda5f1a92250489e'):
             raise RestoreInvalid('MARKET_LATEST admission binding differs.')
         admitted_sources.add(row['source_id'])
-    if set(sources) - {LEGACY_SOURCE_ID} != admitted_sources:
+    eid_sources = {key for key, value in contracts.items() if getattr(value, 'parser', None) == 'EID_EXACT_NAV_V1'}
+    if set(sources) - {LEGACY_SOURCE_ID} - eid_sources != admitted_sources:
         raise RestoreInvalid('MARKET_LATEST source lacks exact admission.')
     for body in bodies.values():
         if (not personal.SHA256.fullmatch(body['content_hash']) or not 0 <= body['size'] <= MAX_BODY_BYTES or
@@ -214,7 +222,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
     for row in evidence.values():
         c = contracts.get(row['source_id'])
         body = bodies.get(row['body_id'])
-        parser = 'synthetic-v1' if c is LEGACY else 'WU013-NAV-v1'
+        parser = 'synthetic-v1' if c is LEGACY else ('EID_EXACT_NAV_V1' if c.parser == 'EID_EXACT_NAV_V1' else 'WU013-NAV-v1')
         if (c is None or body is None or row['content_hash'] != body['content_hash'] or row['size'] != body['size'] or
                 row['size'] > c.spec.max_bytes or row['request_path'] not in c.spec.paths or
                 row['mime_type'] not in c.spec.mime_types or row['parser_version'] != parser or
@@ -365,7 +373,11 @@ def validate_body_provenance(tables, read_body, snapshot_at):
                 fetched = fetched.replace(tzinfo=timezone.utc)
             cutoff = min(datetime.fromisoformat(snapshot_at).astimezone(ZoneInfo(contract.spec.timezone)).date(),
                 fetched.astimezone(ZoneInfo(contract.spec.timezone)).date())
-            cache[key] = parse_nav(contract, read_body(row['body_id']), observed_on=cutoff).nav
+            if contract.parser == 'EID_EXACT_NAV_V1':
+                from pam.market.confirmed_funds import parse_confirmed_nav
+                cache[key] = parse_confirmed_nav(contract, read_body(row['body_id']), observed_on=cutoff).nav
+            else:
+                cache[key] = parse_nav(contract, read_body(row['body_id']), observed_on=cutoff).nav
         nav = cache[key]
         if nav.as_of_date.isoformat() != row['as_of_date'] or nav.semantic_key().serialize() != contract.key:
             raise RestoreInvalid('MARKET_LATEST raw NAV source/date differs.')

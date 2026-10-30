@@ -58,6 +58,7 @@ class _Claim:
     utc_lower: datetime | None
     mono_lower: float
     claimed_sample: ClockSample
+    approved_slot: datetime | None = None
 
 
 def initial_payload():
@@ -237,8 +238,19 @@ def _retry_after(values, wire, parsed):
 
 
 class SourceCoordinator:
-    def __init__(self, *, clock=system_clock):
+    def __init__(self, *, clock=system_clock, approved_slot=None):
         self._clock, self._last_mono, self._anchors = clock, None, {}
+        self._approved_slot = None
+        if approved_slot is not None:self._bind_approved_slot(approved_slot)
+
+    def _bind_approved_slot(self, approved_slot):
+        # Sole dispatcher calls after validating the actual persisted JobRun.
+        # Updating a slot never resets clock high-water or monotonic debts.
+        if (type(approved_slot) is not datetime or approved_slot.utcoffset() != timedelta(0)
+                or approved_slot.minute or approved_slot.second or approved_slot.microsecond
+                or not 8 <= approved_slot.astimezone(ZoneInfo('Asia/Shanghai')).hour <= 19):
+            raise ValueError('Exact admitted hourly source slot required.')
+        self._approved_slot = approved_slot
 
     def _sample(self):
         value = self._clock().validate()
@@ -260,10 +272,12 @@ class SourceCoordinator:
             self._anchors[key] = sample.mono + max(interval, d['retry_seconds'])
         return until, self._anchors[key]
 
-    @staticmethod
-    def _time_conditions(policy, sample, row=None):
+    def _time_conditions(self, policy, sample, row=None):
         local = sample.utc.astimezone(ZoneInfo(policy.timezone))
-        if not wall_time(8) <= local.time() <= wall_time(19):
+        if self._approved_slot is not None:
+            if not self._approved_slot <= sample.utc <= self._approved_slot + timedelta(seconds=900):
+                return 'SLOT'
+        elif not wall_time(8) <= local.time() <= wall_time(19):
             return 'WINDOW'
         if row is not None and (local.date() != row.local_date or local.hour != row.local_hour):
             return 'SLOT'
@@ -349,7 +363,7 @@ class SourceCoordinator:
                 state.payload['metrics']['claimed'] += 1
                 _save(state)
             return _Claim(attempt, profile, policy.version, row.local_date, row.local_hour,
-                max(high, sample.utc), utc_lower, mono_lower, sample)
+                max(high, sample.utc), utc_lower, mono_lower, sample, self._approved_slot)
         return _boundary(claim)
 
     @staticmethod
@@ -360,8 +374,9 @@ class SourceCoordinator:
         if (sample.utc < claim.high_water or sample.mono < max(claim.mono_lower, claim.claimed_sample.mono)
                 or claim.utc_lower is not None and sample.utc < claim.utc_lower):
             raise PolicyRejected('CLOCK')
-        if (local.date() != claim.local_date or local.hour != claim.local_hour
-                or not wall_time(8) <= local.time() <= wall_time(19)):
+        in_window = (claim.approved_slot <= sample.utc <= claim.approved_slot + timedelta(seconds=900)
+            if claim.approved_slot is not None else wall_time(8) <= local.time() <= wall_time(19))
+        if (local.date() != claim.local_date or local.hour != claim.local_hour or not in_window):
             raise PolicyRejected('SLOT')
 
     def _complete(self, attempt, *, outcome, feedback, wire=None):

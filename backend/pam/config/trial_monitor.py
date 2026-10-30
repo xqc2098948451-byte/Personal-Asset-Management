@@ -19,7 +19,7 @@ from uuid import UUID, uuid4
 
 from .trial_lifecycle import SHANGHAI, atomic_private_json, request_trial_stop
 from .trial_profile import load_trial_profile, private_bytes, strict_json
-from .storage_guard import budget_allowed, directory_bytes
+from .storage_guard import budget_allowed, directory_bytes, approved_code_bytes
 
 UNITS = ('pam-web.service', 'pam-caddy.service', 'pam-scheduler.service',
     'pam-storage-guard.timer', 'pam-trial-monitor.timer', 'pam-test-expiry.timer')
@@ -101,7 +101,7 @@ def read_system(profile, *, now):
         fields = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
         units[unit] = dict(active=fields.get('LoadState') == 'loaded' and fields.get('ActiveState') == 'active',
             failed=fields.get('Result') not in (None, '', 'success'), restarts=int(fields.get('NRestarts', '0')))
-    storage = dict(code_bytes=sum(directory_bytes(profile.test_root / p) for p in ('releases', 'runtime')),
+    storage = dict(code_bytes=approved_code_bytes(profile.test_root),
         private_bytes=sum(directory_bytes(profile.test_root / p) for p in ('data', 'config', 'secrets')),
         free_bytes=shutil.disk_usage(profile.test_root).free)
     result = subprocess.run(['systemctl', '--user', 'show', 'pam-trial.slice', '--property=MemoryCurrent,MemoryPeak,CPUUsageNSec,MemoryMax,CPUQuotaPerSecUSec'],

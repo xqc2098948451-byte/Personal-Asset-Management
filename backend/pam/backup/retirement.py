@@ -315,7 +315,8 @@ def _restore_capacity_plan(personal_tables, market_tables, manifest):
         return total
 
     personal_bytes = schema + growth(personal_tables, personal.TABLES)
-    combined_bytes = personal_bytes + growth(market_tables, market.TABLES)
+    from .split_market import _contract_for_version
+    combined_bytes = personal_bytes + growth(market_tables, _contract_for_version(manifest['schema_version']).TABLES)
     return dict(personal_database=((personal_bytes + page - 1) // page) * page,
         combined_database=((combined_bytes + page - 1) // page) * page,
         bootstrap_allowance=schema, page_size=page)

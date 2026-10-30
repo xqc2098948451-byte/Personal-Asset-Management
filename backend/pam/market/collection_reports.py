@@ -1,0 +1,388 @@
+"""Closed immutable source receipts; business success is checked against SQLite."""
+from datetime import date, datetime, timedelta, timezone
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
+
+from pam.core.values import require_utc
+from pam.core.transactions import run_short_write
+from .contracts import canonical
+
+SOURCES = frozenset(('SOURCE01', 'SOURCE02', 'SOURCE04', 'SOURCE05', 'SOURCE06'))
+STATUSES = frozenset(('ARCHIVED_ACCEPTED', 'UNCHANGED_RECONFIRMED', 'PUBLISHED', 'PARTIAL', 'FAILED', 'SKIPPED'))
+FIELDS = frozenset('schema_version source_id run_id attempt status attempted_at checked_at captured_at business_dates counts evidence_refs publication_refs reason items'.split())
+REQUEST_FIELDS = frozenset('evidence_id request_sha256 kind code start end offset scheme'.split())
+ITEM_FIELDS = frozenset('code status business_date evidence_refs publication_refs reason'.split())
+MAX_REPORT = 512 * 1024
+
+
+class BudgetUnavailable(ValueError):
+    """A valid lower daily/hourly/backoff/window limit has no opportunity now."""
+
+
+def make_collection_report(context, source_id, status, *, attempted_at, checked_at=None, captured_at=None,
+                           business_dates=(), counts=None, evidence_refs=(), publication_refs=(), reason='', items=(), requests=(),
+                           quote_capture=None):
+    def stamp(value):
+        if value is None: return None
+        require_utc(value); return value.isoformat()
+    return dict(schema_version=2, source_id=source_id, run_id=str(context.ref.run_id), attempt=context.ref.attempt,
+        status=status, attempted_at=stamp(attempted_at), checked_at=stamp(checked_at), captured_at=stamp(captured_at),
+        business_dates=sorted(set(d.isoformat() if type(d) is date else d for d in business_dates)),
+        counts=counts or dict(requested=0, received=0, published=0, failed=0), evidence_refs=list(map(str, evidence_refs)),
+        publication_refs=list(publication_refs), reason=reason, items=list(items), requests=list(requests), quote_capture=quote_capture)
+
+
+def _directory(profile):
+    root = Path(getattr(profile, 'data_root', profile)).absolute() / 'source-collection'
+    if any(p.is_symlink() for p in (root, *root.parents)):
+        raise ValueError('Source report symlink rejected.')
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return root
+
+
+def _write_new(path, raw):
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+    with os.fdopen(descriptor, 'wb') as stream:
+        stream.write(raw); stream.flush(); os.fsync(stream.fileno())
+
+
+def _bounded(path):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_REPORT:
+        raise ValueError('Bounded regular source receipt required.')
+    def pairs(items):
+        result = {}
+        for key, value in items:
+            if key in result: raise ValueError('Duplicate receipt key.')
+            result[key] = value
+        return result
+    return json.loads(path.read_bytes(), object_pairs_hook=pairs,
+                      parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Nonfinite receipt.')))
+
+
+def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
+    """Spend one whole-source hourly opportunity before any of its requests.
+
+    A retry cannot escape the spent slot after a partial wire batch. The sole
+    scheduler admits the canonical slot with its existing 900-second grace.
+    """
+    require_utc(now)
+    if (source_id not in SOURCES or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', str(run_id))
+        or type(max_per_day) is not int or not 1 <= max_per_day <= 12):
+        raise ValueError('SOURCE_BUDGET')
+    local = now.astimezone(ZoneInfo('Asia/Shanghai'))
+    if not 8 <= local.hour <= 19: raise BudgetUnavailable('SOURCE_BUDGET')
+    # The profile argument preserves the shared runtime interface. SQLite alone
+    # owns opportunities; receipt files never authorize a subsequent wire call.
+    from pam.jobs.models import SystemSetting
+    key = 'source-collection-budget:' + source_id
+    maximum = min(max_per_day, 1 if source_id == 'SOURCE06' else 12)
+    def claim():
+        row = SystemSetting.objects.filter(pk=key).first()
+        value = _budget_value(row.value if row else None)
+        highest = _stamp(value['highest_utc'])
+        last = _stamp(value['last_claimed_at'])
+        if highest and now < highest: raise ValueError('SOURCE_BUDGET_CLOCK')
+        if _stamp(value['backoff_until']) and now < _stamp(value['backoff_until']): raise BudgetUnavailable('SOURCE_BUDGET_BACKOFF')
+        if last and now-last < timedelta(hours=1): raise BudgetUnavailable('SOURCE_BUDGET_INTERVAL')
+        day = local.date().isoformat()
+        if value['day'] != day:
+            value.update(day=day, hours=[], run_ids=[])
+        if (len(value['hours']) >= maximum or local.hour in value['hours'] or str(run_id) in value['run_ids']):
+            raise BudgetUnavailable('SOURCE_BUDGET')
+        value.update(highest_utc=now.isoformat(), last_claimed_at=now.isoformat())
+        value['hours'].append(local.hour); value['run_ids'].append(str(run_id))
+        if row:
+            if SystemSetting.objects.filter(pk=key, version=row.version).update(value=value, version=row.version+1) != 1:
+                raise ValueError('SOURCE_BUDGET_CAS')
+        else: SystemSetting.objects.create(key=key, version=1, value=value)
+        return dict(source_id=source_id, day=day, hour=local.hour, run_id=str(run_id))
+    return run_short_write(claim, idempotent=True, max_attempts=3)
+
+
+def _stamp(value):
+    if value is None: return None
+    parsed = datetime.fromisoformat(value); require_utc(parsed); return parsed
+
+
+def _budget_value(value):
+    if value is None:
+        return dict(schema_version=1, day=None, hours=[], run_ids=[], highest_utc=None,
+                    last_claimed_at=None, backoff_until=None)
+    if (type(value) is not dict or set(value) != {'schema_version', 'day', 'hours', 'run_ids', 'highest_utc', 'last_claimed_at', 'backoff_until'}
+        or type(value['schema_version']) is not int or value['schema_version'] != 1 or type(value['hours']) is not list or type(value['run_ids']) is not list
+        or len(value['hours']) != len(value['run_ids']) or len(value['hours']) > 12
+        or any(type(hour) is not int or not 8 <= hour <= 19 for hour in value['hours'])
+        or len(set(value['hours'])) != len(value['hours']) or len(set(value['run_ids'])) != len(value['run_ids'])
+        or any(type(run) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', run) for run in value['run_ids'])):
+        raise ValueError('SOURCE_BUDGET_STATE')
+    if value['day'] is not None: date.fromisoformat(value['day'])
+    for key in ('highest_utc', 'last_claimed_at', 'backoff_until'): _stamp(value[key])
+    if value['hours']:
+        last = _stamp(value['last_claimed_at'])
+        if (value['day'] is None or last is None or _stamp(value['highest_utc']) != last
+            or last.astimezone(ZoneInfo('Asia/Shanghai')).date().isoformat() != value['day']
+            or last.astimezone(ZoneInfo('Asia/Shanghai')).hour != value['hours'][-1]
+            or value['hours'] != sorted(value['hours'])):
+            raise ValueError('SOURCE_BUDGET_STATE')
+    elif value['day'] is not None or value['highest_utc'] is not None or value['last_claimed_at'] is not None:
+        raise ValueError('SOURCE_BUDGET_STATE')
+    return json.loads(canonical(value))
+
+
+def defer_collection_source(profile, source_id, until):
+    require_utc(until)
+    if source_id not in SOURCES: raise ValueError('SOURCE_BUDGET')
+    from pam.jobs.models import SystemSetting
+    key = 'source-collection-budget:' + source_id
+    def defer():
+        row = SystemSetting.objects.filter(pk=key).first()
+        value = _budget_value(row.value if row else None)
+        previous = _stamp(value['backoff_until'])
+        value['backoff_until'] = max(until, previous or until).isoformat()
+        if row:
+            if SystemSetting.objects.filter(pk=key, version=row.version).update(value=value, version=row.version+1) != 1:
+                raise ValueError('SOURCE_BUDGET_CAS')
+        else: SystemSetting.objects.create(key=key, version=1, value=value)
+    return run_short_write(defer, idempotent=True, max_attempts=3)
+
+
+EID_HOST_BUDGET_KEY = 'source-collection-host:eid.csrc.gov.cn'
+
+
+def _host_state(value):
+    if (type(value) is not dict or set(value) != {'schema_version', 'highest_utc', 'until'}
+        or type(value['schema_version']) is not int or value['schema_version'] != 1
+        or _stamp(value['highest_utc']) is None or _stamp(value['until']) is None
+        or _stamp(value['until']) < _stamp(value['highest_utc'])):
+        raise ValueError('SOURCE_BUDGET_HOST_STATE')
+    return value
+
+
+def assert_eid_host_available(now):
+    """Only this fixed public host shares security/Retry-After debt across jobs."""
+    from pam.jobs.models import SystemSetting
+    require_utc(now)
+    row = SystemSetting.objects.filter(pk=EID_HOST_BUDGET_KEY).first()
+    if row is None: return
+    value = _host_state(row.value)
+    if now < _stamp(value['highest_utc']): raise ValueError('SOURCE_BUDGET_HOST_CLOCK')
+    if now < _stamp(value['until']): raise BudgetUnavailable('SOURCE_BUDGET_HOST_BACKOFF')
+
+
+def defer_eid_host(now, until):
+    from pam.jobs.models import SystemSetting
+    require_utc(now); require_utc(until)
+    if until < now: raise ValueError('SOURCE_BUDGET_HOST_STATE')
+    def defer():
+        row = SystemSetting.objects.filter(pk=EID_HOST_BUDGET_KEY).first()
+        value = _host_state(row.value) if row else None
+        if value and now < _stamp(value['highest_utc']): raise ValueError('SOURCE_BUDGET_HOST_CLOCK')
+        payload = dict(schema_version=1, highest_utc=now.isoformat(),
+            until=max(until, _stamp(value['until']) if value else until).isoformat())
+        if row:
+            if SystemSetting.objects.filter(pk=row.pk, version=row.version).update(value=payload, version=row.version+1) != 1:
+                raise ValueError('SOURCE_BUDGET_HOST_CAS')
+        else: SystemSetting.objects.create(key=EID_HOST_BUDGET_KEY, version=1, value=payload)
+    return run_short_write(defer, idempotent=True, max_attempts=3)
+
+
+def _refs(evidence_refs, publication_refs):
+    from .models import (RawMarketEvidence, Observation, FundUniverseSnapshot, PurchaseConstraintObservation,
+                         BondInstrumentRevision, BondQuoteSnapshot)
+    models = dict(nav=Observation, universe=FundUniverseSnapshot, constraint=PurchaseConstraintObservation,
+                  bond_contract=BondInstrumentRevision, bond_quote=BondQuoteSnapshot)
+    if type(evidence_refs) is not list or len(evidence_refs) > 1024 or len(set(evidence_refs)) != len(evidence_refs):
+        raise ValueError('Invalid source evidence references.')
+    for identity in evidence_refs:
+        UUID(identity)
+        evidence = RawMarketEvidence.objects.select_related('body', 'source').get(pk=identity)
+        evidence.clean()
+        if evidence.body.availability != 'PRESENT': raise ValueError('Source receipt lost evidence body.')
+    if type(publication_refs) is not list or len(publication_refs) > 1024:
+        raise ValueError('Invalid source publication references.')
+    business_dates = set()
+    for ref in publication_refs:
+        if type(ref) is not dict or set(ref) != {'kind', 'id'} or ref['kind'] not in models:
+            raise ValueError('Unknown publication reference.')
+        UUID(ref['id'])
+        row = models[ref['kind']].objects.get(pk=ref['id']); row.clean()
+        field = dict(nav='as_of_date', universe='publication_version_date', constraint='source_date',
+                     bond_contract='document_date', bond_quote='quote_date')[ref['kind']]
+        day = getattr(row, field)
+        if day is not None: business_dates.add(day.isoformat())
+    return business_dates
+
+
+def _requests(report):
+    from .eid_transport import EIDRequest
+    from .confirmed_funds import _eid_spec, PARSER_VERSION, CONTRACT_VERSION
+    from .models import RawMarketEvidence
+    requests = report.get('requests', [])
+    if type(requests) is not list or len(requests) > 1024:
+        raise ValueError('Bounded typed source requests required.')
+    witnessed = set()
+    for value in requests:
+        if type(value) is not dict or set(value) != REQUEST_FIELDS or value['scheme'] not in ('http', 'https'):
+            raise ValueError('Closed EID request context required.')
+        request = EIDRequest(value['kind'], value['code'], date.fromisoformat(value['start']) if value['start'] else None,
+            date.fromisoformat(value['end']) if value['end'] else None, value['offset'])
+        if (request.digest != value['request_sha256'] or value['evidence_id'] not in report['evidence_refs']
+            or request.kind not in {'SOURCE01': ('nav', 'detail'), 'SOURCE02': ('detail',), 'SOURCE04': ('fc',)}.get(report['source_id'], ())):
+            raise ValueError('EID request hash/source boundary mismatch.')
+        evidence = RawMarketEvidence.objects.select_related('source').get(pk=value['evidence_id'])
+        identifier = {'nav': 'eid-nav-', 'detail': 'eid-detail-', 'fc': 'eid-fc-'}[request.kind] + request.code
+        from dataclasses import asdict
+        spec = asdict(_eid_spec(identifier, request.path)); spec['paths'] = list(spec['paths']); spec['mime_types'] = list(spec['mime_types'])
+        if (evidence.source.spec != spec or evidence.request_path != request.path
+            or evidence.parser_version != (PARSER_VERSION if request.kind == 'nav' else CONTRACT_VERSION)):
+            raise ValueError('EID request/raw source identity mismatch.')
+        witnessed.add(value['evidence_id'])
+    if report['schema_version'] == 2:
+        eid = set(RawMarketEvidence.objects.filter(pk__in=report['evidence_refs'], source__identifier__startswith='eid-')
+                  .values_list('pk', flat=True))
+        if {str(identity) for identity in eid} != witnessed:
+            raise ValueError('EID source requests are incomplete.')
+
+
+def _quote_capture(report):
+    value = report.get('quote_capture')
+    if value is None: return
+    from .quote_capture import OFFICIAL_UI_URL
+    from .models import RawMarketEvidence, BondQuoteSnapshot
+    fields = {'schema_version', 'query_identity', 'response_identity', 'network_request_id', 'fetch_request_id',
+              'page_url', 'title', 'selected_date', 'trader_code', 'raw_sha256', 'captured_at', 'row_count', 'sha256'}
+    if (report['source_id'] != 'SOURCE05' or type(value) is not dict or set(value) != fields
+        or type(value['schema_version']) is not int or value['schema_version'] != 1
+        or value['page_url'] != OFFICIAL_UI_URL or value['trader_code'] != '0002'
+        or type(value['row_count']) is not int or not 0 <= value['row_count'] <= 10000
+        or type(value['query_identity']) is not str or not 0 < len(value['query_identity']) <= 128
+        or value['response_identity'] != value['query_identity']
+        or not re.fullmatch('[0-9a-f]{64}', value['raw_sha256'])
+        or value['sha256'] != sha256(canonical({k: v for k, v in value.items() if k != 'sha256'}).encode()).hexdigest()):
+        raise ValueError('Closed same-query quote capture required.')
+    for field in ('network_request_id', 'fetch_request_id'):
+        if type(value[field]) is not str or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}', value[field]):
+            raise ValueError('Actual bounded quote wire identities required.')
+    title = re.fullmatch(r'农业银行(\d{4})年(\d{1,2})月(\d{1,2})日柜台流通式债券报价（现券买卖）', value['title'])
+    if title is None or date(*map(int, title.groups())).isoformat() != value['selected_date']:
+        raise ValueError('Quote UI title day mismatch.')
+    captured = _stamp(value['captured_at'])
+    if captured is None or captured != _stamp(report['captured_at']): raise ValueError('Quote capture time mismatch.')
+    evidence = list(RawMarketEvidence.objects.filter(pk__in=report['evidence_refs'], content_hash=value['raw_sha256'],
+        source__identifier='SOURCE05', fetched_at=captured))
+    if not evidence: raise ValueError('Quote capture raw identity missing.')
+    snapshots = [r['id'] for r in report['publication_refs'] if r['kind'] == 'bond_quote']
+    for snapshot in BondQuoteSnapshot.objects.filter(pk__in=snapshots):
+        if (snapshot.raw_evidence_id not in {e.pk for e in evidence} or snapshot.quote_date.isoformat() != value['selected_date']
+            or snapshot.date_binding['query_identity'] != value['query_identity']
+            or snapshot.date_binding['raw_sha256'] != value['raw_sha256']):
+            raise ValueError('Quote capture publication/query mismatch.')
+
+
+def _validate(report, *, context=None):
+    if (type(report) is not dict or type(report.get('schema_version')) is not int
+        or report['schema_version'] not in (1, 2)
+        or (report['schema_version'] == 1 and set(report) != FIELDS)
+        or (report['schema_version'] == 2 and set(report) not in (FIELDS | {'requests'}, FIELDS | {'requests', 'quote_capture'}))):
+        raise ValueError('Closed source report required.')
+    if report['source_id'] not in SOURCES or report['status'] not in STATUSES:
+        raise ValueError('Unknown source report status.')
+    UUID(report['run_id'])
+    if type(report['attempt']) is not int or not 1 <= report['attempt'] <= 3:
+        raise ValueError('Invalid source attempt.')
+    if context and (report['run_id'], report['attempt']) != (str(context.ref.run_id), context.ref.attempt):
+        raise ValueError('Source report run fence mismatch.')
+    stamps = {}
+    for field in ('attempted_at', 'checked_at', 'captured_at'):
+        value = report[field]
+        if value is not None:
+            value = datetime.fromisoformat(value); require_utc(value)
+            if value > datetime.now(timezone.utc): raise ValueError('Future collection timestamp.')
+        stamps[field] = value
+    if stamps['attempted_at'] is None or (stamps['checked_at'] and stamps['checked_at'] < stamps['attempted_at']):
+        raise ValueError('Actual collection chronology required.')
+    if type(report['business_dates']) is not list or len(report['business_dates']) > 1024:
+        raise ValueError('Bounded business dates required.')
+    for day in report['business_dates']: date.fromisoformat(day)
+    counts = report['counts']
+    if (type(counts) is not dict or set(counts) != {'requested', 'received', 'published', 'failed'}
+        or any(type(x) is not int or not 0 <= x <= 10000 for x in counts.values())
+        or counts['received'] > counts['requested']):
+        raise ValueError('Actual bounded collection counts required.')
+    if not re.fullmatch('[A-Z0-9_]{0,100}', report['reason']): raise ValueError('Closed report reason required.')
+    if type(report['items']) is not list or len(report['items']) > 1024:
+        raise ValueError('Bounded source result items required.')
+    for item in report['items']:
+        if (type(item) is not dict or set(item) != ITEM_FIELDS or not re.fullmatch(r'[0-9]{6,10}', item['code'])
+            or item['status'] not in STATUSES or not re.fullmatch('[A-Z0-9_]{0,100}', item['reason'])):
+            raise ValueError('Closed source result item required.')
+        if item['business_date'] is not None: date.fromisoformat(item['business_date'])
+        dates = _refs(item['evidence_refs'], item['publication_refs'])
+        if item['business_date'] is not None and item['publication_refs'] and item['business_date'] not in dates:
+            raise ValueError('Source item business date does not match publication.')
+    dates = _refs(report['evidence_refs'], report['publication_refs'])
+    if not set(report['business_dates']) <= dates:
+        raise ValueError('Source business dates do not match database facts.')
+    _requests(report)
+    _quote_capture(report)
+    if report['status'] in ('PUBLISHED', 'UNCHANGED_RECONFIRMED', 'ARCHIVED_ACCEPTED', 'PARTIAL'):
+        from pam.jobs.models import JobBatch
+        batches = list(JobBatch.objects.filter(run_id=report['run_id']))
+        refs = {(r['kind'], r['id']) for r in report['publication_refs']}
+        matched = [b for b in batches if b.checkpoint.get('source_id') == report['source_id']]
+        witnessed = {(r['kind'], r['id']) for b in matched for r in b.checkpoint.get('publication_refs', [])}
+        if not matched or not refs or not refs <= witnessed:
+            raise ValueError('Success report lacks this run publication witness.')
+        if report['status'] != 'ARCHIVED_ACCEPTED' and (not report['evidence_refs'] or stamps['checked_at'] is None):
+            raise ValueError('Live success needs actual captured evidence.')
+    return report
+
+
+def write_collection_report(profile, context, report):
+    _validate(report, context=context)
+    directory = _directory(profile) / report['source_id']
+    if directory.is_symlink(): raise ValueError('Source directory symlink rejected.')
+    directory.mkdir(mode=0o700, exist_ok=True)
+    raw = canonical(report).encode()
+    if len(raw) > MAX_REPORT: raise ValueError('Source report exceeds bound.')
+    name = report['run_id'] + '-' + str(report['attempt']) + '.json'
+    path = directory / name
+    try: _write_new(path, raw)
+    except FileExistsError:
+        if path.is_symlink() or path.read_bytes() != raw: raise ValueError('Source report is immutable.')
+    latest = canonical(dict(file=name, sha256=sha256(raw).hexdigest())).encode()
+    temporary = directory / ('.latest-' + uuid4().hex)
+    _write_new(temporary, latest)
+    os.replace(temporary, directory / 'latest.json')
+    return report
+
+
+def read_collection_reports(profile):
+    result = {}
+    root = _directory(profile)
+    for source in sorted(SOURCES):
+        pointer = root / source / 'latest.json'
+        if not pointer.exists(): continue
+        if pointer.parent.is_symlink(): raise ValueError('Source directory symlink rejected.')
+        latest = _bounded(pointer)
+        if (set(latest) != {'file', 'sha256'} or not re.fullmatch(r'[0-9a-f-]{36}-[1-3]\.json', latest['file'])
+            or not re.fullmatch('[0-9a-f]{64}', latest['sha256'])):
+            raise ValueError('Invalid source latest pointer.')
+        path = pointer.parent / latest['file']; report = _bounded(path)
+        if sha256(path.read_bytes()).hexdigest() != latest['sha256'] or report['source_id'] != source:
+            raise ValueError('Source latest hash/identity mismatch.')
+        result[source] = _validate(report)
+    return result
+
+
+def collection_report_dependencies(profile):
+    """Only validated latest receipts may extend a current-market backup closure."""
+    reports = read_collection_reports(profile)
+    return dict(evidence_ids=sorted({identity for report in reports.values() for identity in report['evidence_refs']}),
+        publication_refs=sorted({(ref['kind'], ref['id']) for report in reports.values()
+                                 for ref in report['publication_refs']}))

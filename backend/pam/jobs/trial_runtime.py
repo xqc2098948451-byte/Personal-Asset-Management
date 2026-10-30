@@ -1,6 +1,6 @@
 """Explicit synthetic trial dispatch. Imports never register or activate work."""
 from collections.abc import Mapping
-from datetime import timedelta
+from datetime import datetime, timedelta
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -16,6 +16,12 @@ from .scheduler import (BatchResult, JobOutcome, SchedulerRuntime, _check_contex
                         _versions, commit_batch)
 
 IMPLEMENTED_HANDLERS = frozenset(('fund-nav-refresh', 'valuation-risk-refresh'))
+ALL_CONFIRMED_HANDLERS = IMPLEMENTED_HANDLERS | frozenset(('fund-universe-refresh', 'purchase-constraint-refresh', 'bond-quote-refresh', 'bond-contract-refresh'))
+
+
+def _handler_keys(profile):
+    from pam.config.trial_sources import is_all_confirmed
+    return ALL_CONFIRMED_HANDLERS if is_all_confirmed(profile) else IMPLEMENTED_HANDLERS
 
 
 def _plain(value):
@@ -27,21 +33,28 @@ def _plain(value):
 
 
 def _expected(profile):
+    from pam.config.trial_sources import is_all_confirmed
+    amended = is_all_confirmed(profile)
     result = {}
     for item in profile.jobs:
-        if item['key'] not in IMPLEMENTED_HANDLERS or item['handler'] != item['key']:
+        if item['key'] not in _handler_keys(profile) or item['handler'] != item['key']:
             raise ValueError('Trial handler is not implemented with its required proof provider.')
         if item['key'] in result:
             raise ValueError('Duplicate trial handler.')
         if type(item['config_version']) is not int or item['config_version'] < 2:
             raise ValueError('Trial activation requires a version after disabled registration.')
-        if _plain(item['version_bindings']) != {'trial-runtime': 1}:
+        source = amended and item['key'] != 'valuation-risk-refresh'
+        bindings = {'trial-runtime': 1, 'source-activation': 1} if source else {'trial-runtime': 1}
+        if source and (item['interval_seconds'] != 3600 or item['max_attempts'] != 1
+                       or item['config_version'] != (3 if item['key'] == 'fund-nav-refresh' else 2)):
+            raise ValueError('Exact confirmed-source cadence/version required.')
+        if _plain(item['version_bindings']) != bindings:
             raise ValueError('Exact trial runtime version binding required.')
         result[item['key']] = dict(handler_key=item['handler'], config_version=item['config_version'],
             config=_plain(item['config']), version_bindings=_plain(item['version_bindings']),
             interval_seconds=item['interval_seconds'], max_attempts=item['max_attempts'],
-            missed_policy='LATEST', misfire_grace_seconds=120)
-    if set(result) != IMPLEMENTED_HANDLERS:
+            missed_policy='LATEST', misfire_grace_seconds=900 if source else 120)
+    if set(result) != _handler_keys(profile):
         raise ValueError('Required trial handler is missing.')
     return result
 
@@ -53,7 +66,10 @@ def _database(profile):
 
 def validate_trial_definitions(profile, *, require_enabled=True):
     _database(profile)
-    if getattr(profile, 'schema_version', 1) == 2:
+    from pam.config.trial_sources import is_all_confirmed
+    if is_all_confirmed(profile):
+        validate_confirmed_source_database(profile)
+    elif getattr(profile, 'schema_version', 1) == 2:
         from pam.config.trial_v2 import validate_carry_database
         validate_carry_database(profile)
     expected = _expected(profile)
@@ -110,7 +126,15 @@ def check_job_scope(profile, context, operation):
     if (context.config_version != run.definition.config_version or
             context.config != run.definition.config or context.version_bindings != run.definition.version_bindings):
         raise ValueError('Trial callback configuration differs.')
-    if run.definition.job_key == 'fund-nav-refresh':
+    from pam.config.trial_sources import is_all_confirmed
+    if is_all_confirmed(profile) and run.definition.job_key != 'valuation-risk-refresh':
+        slot=run.scheduled_slot
+        local=slot.astimezone(ZoneInfo('Asia/Shanghai'))
+        now=timezone.now()
+        if (slot.minute or slot.second or slot.microsecond or not 8 <= local.hour <= 19
+                or not slot <= now <= slot+timedelta(seconds=900)):
+            raise ValueError('Confirmed source callback exceeds its admitted hourly opportunity.')
+    if run.definition.job_key == 'fund-nav-refresh' and not is_all_confirmed(profile):
         # Count physical attempts on their real local execution day, never on an
         # operator-supplied historical/future slot. The current attempt is included.
         now = timezone.now()
@@ -134,7 +158,12 @@ def accepted_input_config(profile, context, *, at):
     strategy = current_activation().strategy_version
     ids, conflict = [], False
     for code in profile.sources['source01_codes']:
-        contract = NAV_CONTRACTS[code]
+        from pam.config.trial_sources import is_all_confirmed
+        if is_all_confirmed(profile):
+            from pam.market.confirmed_funds import resolve_confirmed_nav_contract
+            contract=resolve_confirmed_nav_contract(code)
+        else:
+            contract = NAV_CONTRACTS[code]
         source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
         if source is None:
             continue
@@ -195,6 +224,8 @@ def build_trial_handlers(profile):
     if not body_root.is_dir() or body_root.is_symlink():
         raise ValueError('Pre-provisioned private trial body root required.')
     owners, store = OwnerRegistry(), BodyStore(body_root)
+    from pam.config.trial_sources import is_all_confirmed
+    if is_all_confirmed(profile):return _build_confirmed_handlers(profile,store,owners)
     specs = tuple({c.spec.identifier:c.spec for code, c in NAV_CONTRACTS.items()
                    if code in profile.sources['source01_codes']}.values())
     def nav(context):
@@ -231,7 +262,7 @@ class TrialSchedulerRuntime(SchedulerRuntime):
 
     def prepare(self):
         self._guard('start')
-        if set(self.handlers) != IMPLEMENTED_HANDLERS:
+        if set(self.handlers) != _handler_keys(self.profile):
             raise ValueError('Exact implemented trial handler set required.')
         return super().prepare()
 
@@ -241,4 +272,219 @@ class TrialSchedulerRuntime(SchedulerRuntime):
 
     def _execute_pending(self, definition_id, *, startup=False):
         self._guard('retry')
+        self._skip_source_calendar(definition_id)
         return super()._execute_pending(definition_id, startup=startup)
+
+
+    def _skip_source_calendar(self, definition_id):
+        from pam.config.trial_sources import is_all_confirmed,SOURCE_JOB_KEYS
+        from .lease import assert_fence
+        if not is_all_confirmed(self.profile):return
+        def skip():
+            assert_fence(self.token)
+            job=JobDefinition.objects.get(pk=definition_id)
+            if job.job_key not in SOURCE_JOB_KEYS:return
+            if not job.enabled:raise ValueError('Source definition disabled before calendar selection.')
+            _versions(job.version_bindings)
+            now=timezone.now()
+            pending=JobRun.objects.filter(definition=job,status='QUEUED',attempt=0,
+                config_version=job.config_version,version_bindings=job.version_bindings,scheduled_slot__lte=now)
+            for run in pending.order_by('scheduled_slot')[:100]:
+                slot=run.scheduled_slot
+                local=slot.astimezone(ZoneInfo('Asia/Shanghai'))
+                outside=slot.minute or slot.second or slot.microsecond or not 8 <= local.hour <= 19
+                if outside or now > slot+timedelta(seconds=900):
+                    run.status='SKIPPED'
+                    run.error_category='SKIPPED_CALENDAR' if outside else 'MISSED_SLOT'
+                    run.finished_at=now
+                    run.save(update_fields=['status','error_category','finished_at'])
+            assert_fence(self.token)
+        self.storage.write(lambda:run_short_write(skip,idempotent=True,max_attempts=3))
+
+
+# Configuration preimages include mutable cursors; execution lineage pins only
+# static identities so normal scheduling never invalidates its own admission.
+_DEFINITION_FIELDS = ('id job_key handler_key enabled config_version config version_bindings start_at interval_seconds next_slot missed_policy misfire_grace_seconds max_attempts last_success_at last_success_data_date').split()
+_STATIC_FIELDS = tuple(k for k in _DEFINITION_FIELDS if k not in {'next_slot','last_success_at','last_success_data_date'})
+
+
+def snapshot_trial_definitions(*, static=False):
+    fields = _STATIC_FIELDS if static else _DEFINITION_FIELDS
+    values=[]
+    for row in JobDefinition.objects.order_by('job_key'):
+        value={k:getattr(row,k) for k in fields}
+        for key in ('id','start_at','next_slot','last_success_at','last_success_data_date'):
+            if key in value and value[key] is not None:
+                value[key] = value[key].isoformat() if hasattr(value[key],'isoformat') else str(value[key])
+        values.append(value)
+    return values
+
+
+def _validate_amendment(profile):
+    from pam.config.trial_sources import source_amendment
+    return source_amendment(profile)
+
+
+def _activation_path(profile):
+    return Path(profile.admission['records_root'])/'source-activation-execution.json'
+
+
+def _write_activation(profile, value):
+    import os
+    from pam.config.trial_profile import private_bytes, strict_json
+    from pam.config.trial_v2 import hash_json
+    path=_activation_path(profile)
+    if any(p.is_symlink() for p in (path,*path.parents)):
+        raise ValueError('Source activation receipt symlink rejected.')
+    if path.exists():
+        if hash_json(strict_json(private_bytes(path))) != hash_json(value):
+            raise ValueError('Existing activation receipt differs.')
+        return
+    path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    raw=json.dumps(value,sort_keys=True,separators=(',',':')).encode()
+    fd=os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+    with os.fdopen(fd,'wb') as stream:
+        stream.write(raw);stream.flush();os.fsync(stream.fileno())
+
+
+def register_confirmed_source_jobs(profile, *, registered_at):
+    """Explicit operator staging, never invoked by process startup."""
+    require_utc(registered_at)
+    _validate_amendment(profile)
+    assert_trial_operation_allowed(profile,operation='start')
+    _database(profile)
+    expected=_expected(profile)
+    if set(expected)!=ALL_CONFIRMED_HANDLERS:raise ValueError('Confirmed-source profile required.')
+    from .models import SystemSetting
+    if SystemSetting.objects.filter(pk='source-activation').exists():
+        validate_confirmed_source_database(profile)
+        return
+    _validate_predecessor_database(profile)
+    def register():
+        if JobRun.objects.filter(status__in=('RUNNING','QUEUED')).exists():
+            raise ValueError('Drain active trial runs before source amendment.')
+        if JobDefinition.objects.exclude(job_key__in=expected).exists():
+            raise ValueError('Unexpected trial job definition.')
+        for key in sorted(ALL_CONFIRMED_HANDLERS-IMPLEMENTED_HANDLERS):
+            fields=dict(expected[key],config_version=1)
+            row=JobDefinition.objects.filter(job_key=key).first()
+            if row is None:
+                JobDefinition.objects.create(job_key=key,enabled=False,start_at=registered_at,**fields)
+            elif row.enabled or row.start_at!=registered_at or any(getattr(row,k)!=v for k,v in fields.items()):
+                raise ValueError('Staged source definition differs.')
+    return run_short_write(register)
+
+
+def activate_confirmed_source_jobs(profile, *, activated_at, preimage):
+    """One audited forward CAS; the original accepted month is never rewritten."""
+    from pam.config.trial_v2 import hash_json
+    from .models import SystemSetting
+    require_utc(activated_at)
+    _validate_amendment(profile)
+    assert_trial_operation_allowed(profile,operation='start')
+    _database(profile)
+    expected=_expected(profile)
+    if set(expected)!=ALL_CONFIRMED_HANDLERS:raise ValueError('Confirmed-source profile required.')
+    if type(preimage) is not list or len(preimage)!=6:raise ValueError('Exact six-row preimage required.')
+    preimage_hash=hash_json(preimage)
+    if not SystemSetting.objects.filter(pk='source-activation').exists():_validate_predecessor_database(profile)
+    binding={k:getattr(profile,k) for k in ('profile_sha256','scope_sha256','contract_sha256','rc_manifest_sha256')}
+    def activate():
+        if JobRun.objects.filter(status__in=('RUNNING','QUEUED')).exists():
+            raise ValueError('Drain active trial runs before source amendment.')
+        existing=SystemSetting.objects.filter(pk='source-activation').first()
+        if existing:
+            value=existing.value
+            if (existing.version!=1 or value.get('job_preimage_sha256')!=preimage_hash
+                    or value.get('integrated_at')!=activated_at.isoformat()
+                    or any(value.get(k)!=v for k,v in binding.items())
+                    or snapshot_trial_definitions(static=True)!=value.get('job_definitions')):
+                raise ValueError('Existing source activation differs.')
+            return value
+        if snapshot_trial_definitions()!=preimage:raise ValueError('Trial job CAS preimage differs.')
+        setting=SystemSetting.objects.get(pk='trial-runtime')
+        if setting.version!=1:raise ValueError('Original runtime setting changed.')
+        future=activated_at.replace(minute=0,second=0,microsecond=0)+timedelta(hours=1)
+        for row in JobDefinition.objects.order_by('job_key'):
+            fields=expected[row.job_key]
+            if row.job_key=='valuation-risk-refresh':
+                if not row.enabled or any(getattr(row,k)!=v for k,v in fields.items()):
+                    raise ValueError('Original valuation definition changed.')
+                continue
+            original_nav=row.job_key=='fund-nav-refresh'
+            if row.config_version!=(2 if original_nav else 1) or row.enabled is not original_nav:
+                raise ValueError('Source activation version precondition differs.')
+            changes=dict(fields,enabled=True,next_slot=future)
+            if JobDefinition.objects.filter(pk=row.pk,config_version=row.config_version,enabled=row.enabled).update(**changes)!=1:
+                raise ValueError('Source definition CAS failed.')
+        value=dict(schema_version=1,kind='PAMTrialConfirmedSourcesActivation',**binding,
+            amendment_sha256=profile.admission['source_activation']['sha256'],integrated_at=activated_at.isoformat(),
+            sources_enabled_at=dict.fromkeys(('SOURCE01','SOURCE02','SOURCE04','SOURCE05','SOURCE06'),activated_at.isoformat()),
+            job_preimage_sha256=preimage_hash,job_definitions=snapshot_trial_definitions(static=True))
+        SystemSetting.objects.create(key='source-activation',version=1,value=value)
+        return value
+    value=run_short_write(activate)
+    _write_activation(profile,value)
+    return value
+
+
+def validate_confirmed_source_database(profile):
+    from pam.config.trial_profile import private_bytes,strict_json,closed,digest
+    from pam.config.trial_v2 import hash_json
+    from .models import SystemSetting
+    _validate_amendment(profile)
+    value=strict_json(private_bytes(_activation_path(profile)))
+    closed(value,'schema_version kind profile_sha256 scope_sha256 contract_sha256 rc_manifest_sha256 amendment_sha256 integrated_at sources_enabled_at job_preimage_sha256 job_definitions')
+    if (type(value['schema_version']) is not int or value['schema_version']!=1
+            or value['kind']!='PAMTrialConfirmedSourcesActivation'
+            or any(value[k]!=getattr(profile,k) for k in ('profile_sha256','scope_sha256','contract_sha256','rc_manifest_sha256'))
+            or value['amendment_sha256']!=profile.admission['source_activation']['sha256']
+            or set(value['sources_enabled_at'])!={'SOURCE01','SOURCE02','SOURCE04','SOURCE05','SOURCE06'}
+            or any(v!=value['integrated_at'] for v in value['sources_enabled_at'].values())):
+        raise ValueError('Confirmed-source execution binding differs.')
+    require_utc(datetime.fromisoformat(value['integrated_at']))
+    digest(value['job_preimage_sha256'])
+    setting=SystemSetting.objects.get(pk='source-activation')
+    if setting.version!=1 or hash_json(setting.value)!=hash_json(value) or snapshot_trial_definitions(static=True)!=value['job_definitions']:
+        raise ValueError('Confirmed-source native configuration differs.')
+    original=SystemSetting.objects.get(pk='trial-runtime')
+    if original.version!=1 or hash_json(original.value)!=profile.carry['setting_value_sha256']:
+        raise ValueError('Original runtime setting changed.')
+
+
+def _validate_predecessor_database(profile):
+    from pam.config.trial_v2 import validate_carry_database
+    return validate_carry_database(profile,predecessor=True)
+
+
+def _build_confirmed_handlers(profile,store,owners):
+    from datetime import date
+    from pam.market.confirmed_funds import ConfirmedFundCollectors
+    from pam.market.confirmed_bonds import ConfirmedBondCollectors
+    from pam.market.collection_reports import write_collection_report,claim_collection_batch
+    from pam.market.bond_quotes import OwnerTimezonePolicy
+    from pam.market.quote_capture import SandboxedQuoteCapture
+    from pam.market.official_transport import GenericOfficialSourceTransport
+    from pam.market.source_policy import SourceCoordinator
+    reporter=lambda context,report:write_collection_report(profile,context,report)
+    check=lambda context,operation:check_job_scope(profile,context,operation)
+    funds=ConfirmedFundCollectors(store,owners,scope_checker=check,clock=timezone.now,reporter=reporter)
+    coordinator=SourceCoordinator()
+    quote_transport=GenericOfficialSourceTransport(coordinator)
+    # The existing Owner-confirmed timezone basis remains the same; the
+    # amendment changes collection scope, never the interpretation of old time.
+    bonds=ConfirmedBondCollectors(store,owners,scope_checker=check,clock=timezone.now,reporter=reporter,
+        timezone_policy=OwnerTimezonePolicy(date(2026,10,19),None),
+        batch_claimer=lambda context:claim_collection_batch(profile,'SOURCE06',context.ref.run_id,
+            timezone.now(),max_per_day=1))
+    def quotes(context):
+        check(context,'callback')
+        run=JobRun.objects.get(pk=context.ref.run_id)
+        coordinator._bind_approved_slot(run.scheduled_slot)
+        bonds.quote_capture=SandboxedQuoteCapture(store,
+            binary=Path('/opt/pam-wu042/chromium-1248/chrome-headless-shell-linux64/chrome-headless-shell'),
+            transport=quote_transport)
+        return bonds.quotes(context)
+    return {'fund-nav-refresh':funds.nav,'fund-universe-refresh':funds.universe,
+        'purchase-constraint-refresh':funds.constraints,'bond-quote-refresh':quotes,
+        'bond-contract-refresh':bonds.contracts,'valuation-risk-refresh':trial_valuation_handler(profile,owners)}

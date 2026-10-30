@@ -88,6 +88,79 @@ class GenericOfficialSourceTransport:
     def __init__(self, coordinator):
         self._coordinator = coordinator
 
+    def request_captured(self, profile_id, *, quotation_date, capture, request_guard):
+        """Same official opportunity, released once by an intercepted UI XHR.
+
+        capture owns/fully closes its browser before returning. PREPARED raw
+        body intents are created only after response validation, before files.
+        This hook never sends a second socket request or grants raw storage.
+        """
+        from .quote_capture import CapturedQuoteResponse, CapturedQuoteHTTPFailure, QuoteCaptureRejected
+        try:
+            profile=registered_profile(profile_id)
+            profile.request_body(quotation_date)
+            if profile_id!='CHINABOND_ABC_0002' or not callable(capture) or not callable(request_guard):
+                raise ValueError()
+            request_guard()
+        except Exception:
+            raise TransportRejected('PROFILE_REQUEST') from None
+        attempt=self._coordinator.acquire_one_shot(profile_id)
+        claim=self._coordinator._claim_send(attempt)
+        wire,feedback,result,failure=None,(),None,None
+        sent=False
+        def before_send():
+            nonlocal sent,wire,feedback
+            if sent:raise TransportRejected('DUPLICATE_SEND')
+            request_guard()
+            sample=self._coordinator._sample()
+            self._coordinator._authorize(claim,sample)
+            sent=True;wire=sample;feedback=None
+        def checked_wire(response, *, successful):
+            if (not sent or type(response) is not WireResponse or type(response.body) is not bytes
+                    or (response.profile_id,response.profile_version,response.validator_binding)!=
+                       (profile.profile_id,profile.version,profile.validator_binding)
+                    or len(response.body)>profile.max_bytes
+                    or response.sha256!=hashlib.sha256(response.body).hexdigest()
+                    or type(response.status) is not int
+                    or not (200<=response.status<300 if successful else 400<=response.status<600)):
+                raise TransportRejected('CAPTURE_BINDING')
+        def checked_response(receipt):
+            if type(receipt) is not CapturedQuoteResponse:raise TransportRejected('CAPTURE_BINDING')
+            checked_wire(receipt.response,successful=True)
+        try:
+            result=capture(before_send)
+            checked_response(result)
+            feedback=result.feedback
+        except QuoteCaptureRejected as error:
+            failure='NETWORK'
+            if error.http_failure is not None and error.completed_capture is None:
+                try:
+                    receipt=error.http_failure
+                    if type(receipt) is not CapturedQuoteHTTPFailure:raise ValueError()
+                    checked_wire(receipt.response,successful=False)
+                    if receipt.feedback!=tuple(v for k,v in receipt.headers if k=='retry-after'):raise ValueError()
+                    feedback=receipt.feedback
+                except Exception:
+                    pass  # Unknown error entity/feedback still blocks safely.
+            elif error.completed_capture is not None and error.http_failure is None:
+                try:
+                    checked_response(error.completed_capture)
+                    feedback=error.completed_capture.feedback
+                    failure='VALIDATION'
+                except Exception:
+                    pass  # Unknown response/feedback stays conservative.
+        except TransportRejected as error:
+            if str(error)=='CLOSE_UNKNOWN':raise
+            failure='NETWORK'
+        except Exception:
+            failure='NETWORK'
+        try:
+            self._coordinator._complete(attempt,outcome=failure or 'OK',feedback=feedback,wire=wire)
+        except Exception:
+            raise TransportRejected('COMPLETION') from None
+        if failure:raise TransportRejected(failure)
+        return result
+
     def request(self, profile_id, *, quotation_date=None):
         # All declaration/shape/client construction precedes opportunity ownership.
         try:

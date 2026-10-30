@@ -3,12 +3,48 @@ import json
 
 from django.core.exceptions import ValidationError
 from pam.market.adapters.purchase_constraints import load_packaged as accepted_constraints
-from pam.market.models import FundUniverseCurrent, PurchaseConstraintObservation
+from pam.market.models import FundUniverseCurrent, PurchaseConstraintObservation, MarketSource, EvidenceParse
 from pam.market.universe_store import validate_persisted_snapshot
 from .common import asset_get, page
 from .holdings import account_facts, dca_facts
-from .metrics import metric, unavailable
+from .metrics import metric, unavailable, decimal_string
 from .overview import BUCKETS, assessment_summary
+
+
+def candidate_nav(ctx, code, share_class, currency):
+    """Exact accepted source NAV, independently bound to the captured run."""
+    from dataclasses import asdict
+    from pam.market.confirmed_funds import resolve_confirmed_nav_contract
+    from pam.market.observations import select_latest
+    result = dict(status='MISSING', reason='ACCEPTED_CANDIDATE_NAV_UNAVAILABLE', value=None,
+        unit='NAV_PER_FUND_UNIT', currency=currency, as_of_date=None, fetched_at=None,
+        observation_id=None, source_refs=[], used_in_current_run=False)
+    try:
+        contract = resolve_confirmed_nav_contract(code)
+    except ValueError:
+        return dict(result, status='NOT_AVAILABLE', reason='OUTSIDE_CONFIRMED_CNY_NAV_SCOPE')
+    if (share_class, currency) != (contract.share_class, contract.currency):
+        return dict(result, status='UNVERIFIED', reason='CANDIDATE_NAV_IDENTITY_MISMATCH')
+    source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
+    if source is None:
+        return result
+    expected = asdict(contract.spec)
+    expected['paths'], expected['mime_types'] = list(expected['paths']), list(expected['mime_types'])
+    if source.spec != expected:
+        return dict(result, status='UNVERIFIED', reason='CANDIDATE_NAV_SOURCE_UNVERIFIED')
+    selection = select_latest(source.pk, contract.key)
+    if selection.status != 'ACCEPTED':
+        return dict(result, status=selection.status, reason='CANDIDATE_NAV_CONFLICT' if selection.status == 'CONFLICT' else result['reason'])
+    row = max(selection.rows, key=lambda item: (item.created_at, str(item.pk)))
+    try:
+        row.clean()
+    except (ValidationError, ValueError, TypeError, KeyError):
+        return dict(result, status='UNVERIFIED', reason='CANDIDATE_NAV_SOURCE_UNVERIFIED')
+    parsed = EvidenceParse.objects.filter(observation_identity=row.pk, evidence__source=source).select_related('evidence').order_by('-evidence__fetched_at', '-id').first()
+    return dict(result, status='ACCEPTED', reason=None, value=decimal_string(row.payload['unit_nav']),
+        as_of_date=row.as_of_date, fetched_at=parsed.evidence.fetched_at if parsed else row.evidence.fetched_at,
+        observation_id=str(row.pk), source_refs=[str(source.pk)],
+        used_in_current_run=str(row.pk) in ctx.manifest['selected_observation_ids'])
 
 
 @asset_get()
@@ -103,6 +139,7 @@ def fund_pool(ctx, query):
             constraint_revision=fact.revision if fact else None,
             constraint_observation_id=str(fact.pk) if fact else None,
             purchase_status_reason=None if fact else 'ACCEPTED_PURCHASE_CONSTRAINT_UNAVAILABLE',
+            candidate_nav=candidate_nav(ctx, member.share_code, member.share_class, member.currency),
             used_in_current_run=False,
             valuation_input_binding=dict(universe_member='NOT_CAPTURED_AS_UNIVERSE',
                 purchase_constraint_used_in_current_run=used,

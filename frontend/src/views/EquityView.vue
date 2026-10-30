@@ -9,7 +9,7 @@ import FindingsTable from '../features/read/FindingsTable.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
-import { equityData, poolData, eligibility, availability, businessState } from '../features/equity/contracts'
+import { equityData, poolData, eligibility, availability, businessState, candidateNavReason } from '../features/equity/contracts'
 import { pagination, readEnvelope, sameRun } from '../features/read/contracts'
 import { record } from '../features/read/decode'
 import { amount, explain, label, reason } from '../features/read/format'
@@ -52,10 +52,11 @@ function refresh() { void page.refresh(); void pool.refresh() }
         <p class="read-note">约束批次 {{ poolValue.data.constraint_source?.snapshot_version ?? '未提供' }} · {{ poolValue.data.constraint_source?.coverage === 'COMPLETE' ? '本次约束覆盖已核验' : '约束覆盖部分可用或未核验' }}。该状态不替代份额池的覆盖。</p>
         <p class="read-notice">基金池与当前行情为独立来源资料，不是估值输入或买入建议。当前申购证据日期逐份额显示。</p>
         <p v-if="!poolValue.data.members.length" class="read-empty">当前范围暂无可展示份额，覆盖状态保持原值。</p>
-        <div v-else class="table-scroll" tabindex="0" aria-label="官方直销份额池"><table class="pool-table"><thead><tr><th>份额代码</th><th>管理人 / 份额</th><th>业务可购状态</th><th>官方直销资格</th><th>当前可申购证据</th><th>当前申购状态 / 限额</th><th>证据与检查日期</th><th>估值输入关系</th></tr></thead><tbody>
+        <div v-else class="table-scroll" tabindex="0" aria-label="官方直销份额池"><table class="pool-table"><thead><tr><th>份额代码</th><th>管理人 / 份额</th><th>业务可购状态</th><th>官方直销资格</th><th>当前可申购证据</th><th>当前申购状态 / 限额</th><th>候选净值 / 业务日</th><th>证据与检查日期</th><th>估值输入关系</th></tr></thead><tbody>
           <tr v-for="row in poolValue.data.members" :key="row.share_code"><th scope="row">{{ row.share_code }}<small>主基金 {{ row.parent_code }}</small></th><td>{{ row.manager_name }}<small>{{ row.share_class }} / {{ row.currency }}</small></td><td>{{ businessState(row.business_state) }}</td><td>{{ eligibility(row) }}<small v-if="row.policy_id">规则 {{ row.policy_version }} · 生效 {{ row.policy_effective_date }}</small></td><td>{{ availability(row) }}</td>
             <td>{{ label(row.purchase_status) }}<small>{{ row.limit_text === null ? '限额未提供' : `${row.limit_text} ${row.limit_unit ?? ''}` }}</small><small v-if="row.purchase_status === null">{{ reason(row.purchase_status_reason) }}</small></td>
-            <td>来源 {{ row.source_date ?? '未提供' }}<small>生效 {{ row.effective_date ?? '未提供' }}</small><small>检查 {{ row.checked_at ?? '未提供' }}</small><small>直销资格文件日期 {{ poolValue.data.official_dates.find(item => item.share_code === row.share_code && item.field_group === 'DIRECT_SALES_ELIGIBILITY')?.document_date ?? '未提供' }}</small><small>最后官方正面申购证据日期未单独提供</small></td><td>{{ row.valuation_input_binding.purchase_constraint_used_in_current_run ? '该约束已用于当前估值' : '该约束未用于当前估值' }}<small>份额池未作为估值输入捕获</small></td></tr>
+            <td>{{ row.candidate_nav?.value ?? '未提供' }}<small>{{ row.candidate_nav?.currency ?? row.currency }} · {{ row.candidate_nav?.as_of_date ?? '业务日未提供' }}</small><small>抓取 {{ row.candidate_nav?.fetched_at ?? '未提供' }}</small><small v-if="row.candidate_nav?.reason">{{ candidateNavReason(row.candidate_nav.reason) }}</small></td>
+            <td>来源 {{ row.source_date ?? '未提供' }}<small>生效 {{ row.effective_date ?? '未提供' }}</small><small>检查 {{ row.checked_at ?? '未提供' }}</small><small>直销资格文件日期 {{ poolValue.data.official_dates.find(item => item.share_code === row.share_code && item.field_group === 'DIRECT_SALES_ELIGIBILITY')?.document_date ?? '未提供' }}</small><small>最后官方正面申购证据日期未单独提供</small></td><td>{{ row.valuation_input_binding.purchase_constraint_used_in_current_run ? '该约束已用于当前估值' : '该约束未用于当前估值' }}<small>{{ row.candidate_nav?.used_in_current_run ? '该净值已用于当前估值' : '该净值未用于当前估值' }}</small><small>份额池未作为估值输入捕获</small></td></tr>
         </tbody></table></div><div class="read-actions"><button type="button" :disabled="pool.busy.value || poolValue.pagination.offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(poolValue.pagination.offset / 50) + 1 }} 页 · 共 {{ poolValue.pagination.count }} 份额</span><button type="button" :disabled="pool.busy.value || poolValue.pagination.offset + poolValue.pagination.limit >= poolValue.pagination.count" @click="move(1)">下一页</button></div>
       </template>
     </section>

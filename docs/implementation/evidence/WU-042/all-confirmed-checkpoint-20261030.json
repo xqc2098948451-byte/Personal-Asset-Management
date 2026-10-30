@@ -1,0 +1,96 @@
+{
+  "kind": "WU042ConfirmedSourcesActualCheckpoint",
+  "captured_at": "2026-10-30T08:25:08.473384+00:00",
+  "formal_progress": "40/44",
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "trial_starts_at": "2026-10-29T16:08:51.590327Z",
+  "trial_expires_at": "2026-11-29T16:08:51.590327Z",
+  "clock_reset": false,
+  "active_source_commit": "a22d7575a3908f5304e69377309f65a754018800",
+  "active_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "active_profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+  "definitions_enabled_at": "2026-10-30T07:43:33.141073Z",
+  "source_activation_execution_sha256": "dc1ed9fdef995c2fbb0a1414274f249e5766357cdebc57d1b83349e5954b7570",
+  "enabled_definitions": 6,
+  "confirmed_source_handlers": 5,
+  "required_cny_nav_codes": 26,
+  "fund_parents": 23,
+  "fund_shares_and_constraints": 79,
+  "bond_quote_bank": "ABC_0002",
+  "bond_contract_codes": 7,
+  "source03": "NO_ADMITTED_LIVE_PRODUCER",
+  "expanded_source_wire_started": false,
+  "original_six_nav_first_success_at": "2026-10-30T02:29:15.716951Z",
+  "new_schema_real_age": "ACTUAL_SYNTHETIC_NATIVE_FUNCTIONAL_PASS_LIMITED_SCOPE",
+  "browser_component_evidence": "ACTUAL_IPC_RENDERER_SANDBOX_AND_SAMPLED_POST_CLOSE_DRAIN_ACCEPTED",
+  "browser_original_overall_failures_preserved": true,
+  "final_weekly": {
+    "operation_id": "4102179d-0988-4d83-8ba7-3f68b18f4a2a",
+    "worker_exit_code": 0,
+    "supervisor_exit_code": 0,
+    "functional_restore_status": "VERIFIED",
+    "report_completed_at": "2026-10-30T08:11:30.273335+00:00",
+    "report_sha256": "d076c10f2506ac075ef9c401336d223e34ee0ba61fbe3ac0ddefb35150f706e4",
+    "personal_points_unchanged": 2,
+    "formal_unit": "pam-trial-restore-check.service",
+    "formal_invocation_id": "1925cb2b60744bb79117c32a804b025e",
+    "main_exit_status": 0,
+    "exec_stop_post": "SIGTERM_AFTER_30_SECOND_TIMEOUT",
+    "overall_service_result": "timeout",
+    "controller_result": "FAILED_PRESERVED",
+    "no_repeat_crypto": true
+  },
+  "runtime": {
+    "STOP_REQUESTED_sha256": "46314d1457970f5bbd5f652492dda9fb93d603db446fd93dbcc2bb1615e843fa",
+    "web_caddy_scheduler_and_four_timers": "INACTIVE",
+    "temporary_identity_absent": true,
+    "original_identity_untouched": true,
+    "data_and_backup_retained": true,
+    "automatic_stop_withdrawal": false,
+    "incident_counts_in_observation": true,
+    "captured_at": "2026-10-30T08:18:08.541036+00:00"
+  },
+  "readonly_cost_probe": {
+    "unit": "pam-wu042-finish-diagnostic-20261030-1.service",
+    "script_sha256": "4dca6d90278f75363d6b7083528a52fa6157a4a75395e45e4a468434bb3111e0",
+    "exit_code": 0,
+    "memory_max_bytes": 33554432,
+    "cpu_quota_percent": 2,
+    "tasks_max": 8,
+    "profile_load_wall_seconds": [
+      20.499294250272214,
+      18.399419102817774,
+      18.500641739927232
+    ],
+    "profile_load_cpu_seconds": [
+      0.409634171,
+      0.36736471499999995,
+      0.37040970800000006
+    ],
+    "no_database_crypto_source_or_finish_call": true,
+    "stop_untouched": true,
+    "does_not_prove_actual_finish_or_restart_pass": true
+  },
+  "proposed_deployment_fix": {
+    "status": "NOT_APPLIED",
+    "units": [
+      "pam-trial-backup-check.service",
+      "pam-trial-restore-check.service"
+    ],
+    "only_delta": "TimeoutStopSec=30s -> 180s",
+    "cpu_memory_and_checks_unchanged": true
+  },
+  "remaining": [
+    "review_exact_bounded_deployment_fix_and_limited_owner_recovery",
+    "restore_https_single_scheduler_and_existing_timers",
+    "verify_actual_expanded_source_results_and_frontend",
+    "forward_observer_and_main_publication",
+    "month_G3_full_G4_G6_G7"
+  ],
+  "full_suite_repeated": false,
+  "raw_auto_gc": "OFF",
+  "formal_gate5_8_9": "NOT_PASSED",
+  "production_or_new_fees_or_shutdown": false,
+  "native_evidence_root": "D:/Asset Manage/wu042-all-confirmed-sources-20261030",
+  "native_incident_evidence": "incident-weekly-finish-timeout"
+}

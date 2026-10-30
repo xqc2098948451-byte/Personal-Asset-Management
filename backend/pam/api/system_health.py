@@ -1,9 +1,13 @@
 """Safe evidence adapters; operational health never derives financial state."""
 from datetime import datetime, timedelta
+import os
+from pathlib import Path
 import re
+import sqlite3
 from typing import TypedDict
 
 from django.db.models import Max
+from django.conf import settings
 from django.utils import timezone
 
 from pam.accounts.models import AccountConfirmation
@@ -170,6 +174,93 @@ def _sources():
     return result
 
 
+def _collection_profile():
+    """Use the pinned runtime profile; no request selector can choose a directory."""
+    config = os.environ.get('PAM_CONFIG_ROOT')
+    if not config:
+        return None
+    root = Path(config)
+    path = root / 'trial-profile.json'
+    if not path.exists() and not path.is_symlink():
+        return None
+    from pam.config.trial_profile import load_trial_profile
+    from pam.config.trial_sources import is_all_confirmed
+    profile = load_trial_profile(root, root.parent, allow_expired=True)
+    if not is_all_confirmed(profile):
+        return None
+    if (profile.db_path.resolve() != Path(settings.DATABASES['default']['NAME']).resolve()
+            or profile.data_root.resolve() != Path(os.environ.get('PAM_DATA_ROOT', '')).resolve()):
+        raise ValueError('Collection runtime binding unavailable.')
+    return profile
+
+
+def _confirmed_collection():
+    # Additive for the explicit amendment only. Legacy V1/V2 response shape stays
+    # unchanged, and a bad receipt cannot turn the whole health endpoint into 503.
+    from django.core.exceptions import ObjectDoesNotExist, ValidationError
+    from django.db import DatabaseError
+    from pam.config.trial_sources import validate_source_database
+    from pam.market.collection_reports import read_collection_reports, STATUSES
+    unavailable = (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError,
+        sqlite3.Error, DatabaseError, ObjectDoesNotExist, ValidationError)
+    try:
+        profile = _collection_profile()
+    except unavailable:
+        return state('UNKNOWN', 'COLLECTION_PROFILE_UNVERIFIED', sources=[])
+    if profile is None:
+        return None
+    activation, activation_reason = None, None
+    try:
+        activation = validate_source_database(profile)
+    except unavailable:
+        activation_reason = 'SOURCE_ACTIVATION_UNVERIFIED'
+    try:
+        directory = Path(profile.data_root) / 'source-collection'
+        # The shared reader initializes its directory for collector use. A GET
+        # with no receipts must remain read-only and preserve missing evidence.
+        reports = read_collection_reports(profile) if directory.exists() or directory.is_symlink() else {}
+        report_reason = None
+    except unavailable:
+        reports, report_reason = {}, 'COLLECTION_REPORTS_UNVERIFIED'
+    scopes = (
+        ('SOURCE01', 'FUND_CNY_NAV', 26, 'fund-nav-refresh'),
+        ('SOURCE02', 'FUND_METADATA', 79, 'fund-universe-refresh'),
+        ('SOURCE03', 'NO_ADMITTED_LIVE_PRODUCER', None, None),
+        ('SOURCE04', 'FUND_PURCHASE_CONSTRAINTS', 79, 'purchase-constraint-refresh'),
+        ('SOURCE05', 'ABC_0002_BOND_QUOTES', None, 'bond-quote-refresh'),
+        ('SOURCE06', 'BOND_CONTRACTS', 7, 'bond-contract-refresh'))
+    definitions = {row.job_key: row for row in JobDefinition.objects.filter(job_key__in=[s[3] for s in scopes if s[3]])}
+    result = []
+    for source, scope, expected, key in scopes:
+        report, definition = reports.get(source), definitions.get(key)
+        status, reason = ('NOT_AVAILABLE', 'CLOSED_AS_ALLOWED') if key is None else ('UNKNOWN', report_reason or 'NO_COLLECTION_REPORT')
+        if report:
+            outcome = report['status']
+            status = {'PUBLISHED': 'HEALTHY', 'UNCHANGED_RECONFIRMED': 'HEALTHY', 'ARCHIVED_ACCEPTED': 'PARTIAL',
+                'PARTIAL': 'PARTIAL', 'FAILED': 'DEGRADED', 'SKIPPED': 'SKIPPED'}[outcome]
+            reason = ('ARCHIVED_FACTS_ONLY' if outcome == 'ARCHIVED_ACCEPTED' else
+                report['reason'] if re.fullmatch(r'[A-Z][A-Z0-9_]{0,63}', report['reason']) else None)
+        result.append(state(status, reason, source_id=source, scope=scope, expected_count=expected,
+            enabled=False if key is None else definition.enabled if definition else None,
+            enabled_at=activation['sources_enabled_at'][source] if activation and key else None,
+            last_attempt_at=report['attempted_at'] if report else None,
+            checked_at=report['checked_at'] if report else None, captured_at=report['captured_at'] if report else None,
+            last_outcome=report['status'] if report else None, business_dates=report['business_dates'] if report else [],
+            counts={field: report['counts'][field] for field in ('requested', 'received', 'published', 'failed')} if report else None,
+            item_count=len(report['items']) if report else None,
+            item_status_counts={status: sum(item['status'] == status for item in report['items'])
+                for status in sorted(STATUSES) if any(item['status'] == status for item in report['items'])} if report else None,
+            publication_count=len(report['publication_refs']) if report else None,
+            timezone='Asia/Shanghai', active_start='08:00:00' if key else None, active_end='19:00:00' if key else None,
+            min_interval_seconds=3600 if key else None, max_opportunities_per_day=(1 if source == 'SOURCE06' else 12) if key else None))
+    reason = report_reason or activation_reason
+    if reason:
+        return state('UNKNOWN', reason, sources=result)
+    live = [row for row in result if row['source_id'] != 'SOURCE03']
+    return state('HEALTHY' if all(row['status'] == 'HEALTHY' for row in live) else 'PARTIAL',
+        None if all(row['status'] == 'HEALTHY' for row in live) else 'COLLECTION_COVERAGE_INCOMPLETE', sources=result)
+
+
 def _confirmations(owner_id):
     result = {}
     for module in ('equity', 'bond', 'gold', 'cash'):
@@ -211,6 +302,10 @@ def read_system_health(owner_id) -> SystemHealthDTO:
     if summary.database not in {'HEALTHY'}:
         raise ValueError('Database evidence unavailable.')
     sources, jobs = _sources(), _jobs()
+    collectors = dict(jobs=jobs, sources=sources)
+    confirmed = _confirmed_collection()
+    if confirmed is not None:
+        collectors['confirmed_collection'] = confirmed
     # Last accepted date, never a timestamp from an HTTP request or the clock.
     market_jobs = {'market-reference-refresh', 'fund-nav-refresh', 'fund-universe-refresh',
         'purchase-constraint-refresh', 'bond-quote-refresh', 'bond-contract-refresh'}
@@ -227,7 +322,7 @@ def read_system_health(owner_id) -> SystemHealthDTO:
         schema.update(status='DEGRADED' if reason else 'HEALTHY', reason=reason)
     return SystemHealthDTO(database=state(summary.database, database_bytes=summary.database_bytes,
         write_elapsed_ms=summary.write_elapsed_ms, schema=schema), scheduler=_scheduler(summary),
-        collectors=dict(jobs=jobs, sources=sources),
+        collectors=collectors,
         market_refresh=state('HEALTHY' if day else 'UNKNOWN', None if day else 'NO_ACCEPTED_MARKET_DATA',
             last_success_data_date=day), account_confirmations=_confirmations(owner_id), snapshot=_snapshot(owner_id),
         backup_restore=backup_health(owner_id), maintenance=maintenance(), retention_maintenance=retention_health(),

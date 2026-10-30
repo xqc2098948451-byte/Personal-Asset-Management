@@ -38,13 +38,15 @@ def test_pool_preserves_accepted_coverage_and_owner_evidence(accepted_pool, asse
     assert all(m['policy_id'] == 'OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1' for m in policy)
     assert all(m['official_source_claim'] is False for m in policy)
     assert all(m['used_in_current_run'] is False for m in rows)
+    assert all(m['candidate_nav']['value'] is None and m['candidate_nav']['used_in_current_run'] is False for m in rows)
+    assert all(m['candidate_nav']['status'] == 'NOT_AVAILABLE' for m in rows if m['currency'] != 'CNY')
     assert sum(m['purchase_status'] == 'LIMITED' for m in rows) == 29
     assert all(m['business_state'] != 'INELIGIBLE' for m in rows if m['purchase_status'] == 'LIMITED')
     assert all(m['purchase_status'] == 'SUSPENDED' for m in rows if m['business_state'] == 'TEMPORARY_CURRENT_EXCLUSION')
     required = {'share_code', 'parent_code', 'share_class', 'currency', 'target_index', 'business_state',
         'direct_sales_eligibility', 'direct_sales_evidence_basis', 'availability_evidence_basis',
         'purchase_status', 'limit_text', 'limit_unit', 'effective_date', 'source_date', 'checked_at',
-        'fetched_at', 'policy_id', 'policy_version', 'provenance_category', 'valuation_input_binding'}
+        'fetched_at', 'policy_id', 'policy_version', 'provenance_category', 'valuation_input_binding', 'candidate_nav'}
     assert all(required <= row.keys() for row in rows)
     for forbidden in ('raw_body', 'private-bodies', 'source_record_json', 'source_metadata_json', 'issuerAcct'):
         assert forbidden not in json.dumps(body)
