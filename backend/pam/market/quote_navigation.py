@@ -9,6 +9,19 @@ import re
 import time
 
 
+def visible_control_point(self, selector):
+    # A styled radio can be hidden while its associated label is the UI control.
+    return self.evaluate('''(()=>{const n=document.querySelector('''+json.dumps(selector)+''');
+      if(!n)return null;const targets=[n];
+      if(n.id==='Banks0002'&&n.type==='radio'&&n.name==='Banks'){
+        const labels=[...n.labels].filter(l=>l.textContent.trim()==='农业银行');
+        if(labels.length===1)targets.push(labels[0]);
+      }
+      for(const t of targets){const r=t.getBoundingClientRect();
+        if(r.width&&r.height)return{x:r.x+r.width/2,y:r.y+r.height/2};
+      }return null})()''')
+
+
 def pumping_command(self, method, params=None, *, session=None, timeout=10):
     from .quote_capture import QuoteCaptureRejected
     stack = getattr(self, '_command_deadlines', None)
@@ -56,7 +69,9 @@ def capture_browser(self, day, before_send):
         self.attempted = True
     def received():
         self.received = True
-    runner = _BrowserCapture(client, day, actual_send, on_response=received)
+    class NavigationBrowserCapture(_BrowserCapture):
+        point = visible_control_point
+    runner = NavigationBrowserCapture(client, day, actual_send, on_response=received)
     client.event_handler = runner.handle
     self.last_failure = None
     try:

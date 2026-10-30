@@ -19,7 +19,7 @@ import time
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from .quote_navigation import pumping_command, capture_browser
+from .quote_navigation import pumping_command, capture_browser, visible_control_point
 from .official_profiles import registered_profile
 from .official_transport import GenericOfficialSourceTransport, WireResponse
 
@@ -320,11 +320,7 @@ class _BrowserCapture:
         self.command('Input.dispatchMouseEvent',dict(type='mousePressed',button='left',clickCount=1,**point))
         self.command('Input.dispatchMouseEvent',dict(type='mouseReleased',button='left',clickCount=1,**point))
 
-    def point(self, selector):
-        # Read-only DOM; selection happens through trusted input events.
-        return self.evaluate('''(()=>{const n=document.querySelector('''+json.dumps(selector)+''');
-          if(!n)return null;const r=n.getBoundingClientRect();
-          return r.width&&r.height?{x:r.x+r.width/2,y:r.y+r.height/2}:null})()''')
+    point = visible_control_point
 
     def calendar_point(self):
         return self.evaluate('''(()=>{for(const f of document.querySelectorAll('iframe')){
