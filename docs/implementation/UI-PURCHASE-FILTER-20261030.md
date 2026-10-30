@@ -8,6 +8,6 @@ Owner要求为“当前申购状态 / 限额”增加筛选。本次使用既有
 
 部署采用[独立UI manifest](evidence/UI-PURCHASE-FILTER-20261030/manifest.json)，三个构建文件加一个manifest，共四个文件。新目录纳入既有4GiB代码计量；不覆盖a22封存目录或更换后端RC。Caddy当前admin关闭且无ExecReload，仅精确替换静态root并短暂重启Caddy；web与scheduler不重启，原HTTPS/ACL/TLS/证书/API代理、992MiB/99%共同预算和唯一停止器16MiB/1%保持。前置/校验失败不切换；只在无保护停止且是自身UI回读失败时允许一次精确root回退，出现STOP则保持保护，不自动启业务。
 
-**当前仅准备完成，服务器UI部署尚待精确操作审查与实际回执。** 最终main/runtime-map绑定采用真实代码main及后继metadata-only树/blob等价证据。40/44、WU042待验收，原S/E和来源/监测开放问题保持；本功能不签生产或任何剩余Gate。
+**已实际部署到测试环境并通过公网HTTPS回读。** 2026-10-30T10:28:46.926354+00:00 完成精确切换；4个发布文件的公网SHA与受审构建一致，匿名资产接口保持403。stage、配置校验和部署控制器均正常退出，真实内核预算及进程组排空已核对；web PID913664、scheduler PID913713及generation22租约保持，仅Caddy更换PID。[实际部署证据](evidence/UI-PURCHASE-FILTER-20261030/actual-deployment.json)。 最终main/runtime-map绑定采用真实代码main及后继metadata-only树/blob等价证据。40/44、WU042待验收，原S/E和来源/监测开放问题保持；本功能不签生产或任何剩余Gate。
 
 本地构建、截图、定向报告和独立审查保存在 `D:/Asset Manage/pam-purchase-filter-20261030/`。后续实际发布回执在该目录记录，不预写完成。

@@ -52,9 +52,13 @@
     "build": "PASS",
     "synthetic_local_browser": "PASS desktop and390px, all58Nasdaq rows ->24filter rows; no filter APIcalls",
     "full_suite_rerun": false,
-    "native_ui_deployment": "PENDING_EXACT_OPERATION_REVIEW"
+    "native_ui_deployment": "PASS_EXACT_STAGE_VALIDATE_ONE_CADDY_RESTART_PRIVATE_AND_PUBLIC_HTTPS_READBACK"
   },
   "final_main_binding": "Integrated code main is actual and preserved; later docs-only main must prove frontend/backend/ops tree equivalence and exact reviewed map blob via external actual publication receipt. No future SHA predicted.",
   "base_machine_map": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
-  "base_machine_map_unchanged": true
+  "base_machine_map_unchanged": true,
+  "actual_caddy_pid": 938341,
+  "actual_deployed_at": "2026-10-30T10:28:46.926354+00:00",
+  "actual_deployment_evidence": "actual-deployment.json",
+  "exact_predeployment_metadata_main": "25bee530b435a4dc101f88d63b8227bbb612cb5e"
 }
