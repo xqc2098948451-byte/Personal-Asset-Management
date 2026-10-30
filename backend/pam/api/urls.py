@@ -2,7 +2,7 @@
 from django.urls import path
 from . import overview, holdings, equity, bonds, gold, cash, risk, goals, history
 from . import history_mutations
-from . import system
+from . import system, bond_market
 
 app_name = 'asset_read'
 urlpatterns = [
@@ -20,6 +20,7 @@ urlpatterns = [
     path('equity/', equity.equity, name='equity'),
     path('equity/fund-pool/', equity.fund_pool, name='fund-pool'),
     path('bonds/', bonds.bonds, name='bonds'),
+    path('bonds/market-data/', bond_market.market_data, name='bond-market-data'),
     path('bonds/quotes/', bonds.quotes, name='bond-quotes'),
     path('bonds/cashflows/', bonds.cashflows, name='bond-cashflows'),
     path('gold/', gold.gold, name='gold'),

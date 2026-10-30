@@ -8,6 +8,7 @@ import HoldingsTable from '../features/read/HoldingsTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import RiskSummary from '../features/read/RiskSummary.vue'
 import FindingsTable from '../features/read/FindingsTable.vue'
+import PublicBondData from '../features/bonds/PublicBondData.vue'
 import { bondsData, bondRiskData, cashflowsData, quoteRow } from '../features/bonds/contracts'
 import { list, record } from '../features/read/decode'
 import { pagination, readEnvelope, sameRun } from '../features/read/contracts'
@@ -16,6 +17,7 @@ import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const manual = ref<InstanceType<typeof ManualControls>>()
+const market = ref<InstanceType<typeof PublicBondData>>()
 const page = useResource(async () => readEnvelope(await client.request('/api/v1/bonds/'), 'asset-read-v1', bondsData))
 const offset = ref(0)
 const quotes = useResource(async () => {
@@ -32,7 +34,7 @@ function binding(other: { run_id: string; strategy_version_id: string; data_gene
 const quoteProblem = computed(() => binding(quotes.value.value)), flowProblem = computed(() => binding(flows.value.value)), riskProblem = computed(() => binding(risk.value.value))
 const quoteValue = computed(() => quoteProblem.value ? null : quotes.value.value)
 const riskValue = computed(() => riskProblem.value ? null : risk.value.value)
-function refresh() { void page.refresh(); void quotes.refresh(); void flows.refresh(); void risk.refresh() }
+function refresh() { void page.refresh(); void quotes.refresh(); void flows.refresh(); void risk.refresh(); void market.value?.refresh() }
 function move(n: number) { offset.value += n * 50; void quotes.refresh() }
 const parameters = [
   ['bond.duration.target', '久期目标'], ['bond.duration.lower', '久期下限'], ['bond.duration.upper', '久期上限'],
@@ -45,6 +47,7 @@ const parameters = [
 <template><div class="read-page">
   <header class="page-actions"><button type="button" :disabled="page.busy.value || quotes.busy.value" @click="refresh">重新读取</button></header>
   <ManualControls ref="manual" module="bond" :transport="client" @saved="refresh" />
+  <PublicBondData ref="market" :transport="client" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data"><RunContext :context="value" />
     <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue label="债券市值" :metric="data.market_value" /><MetricValue label="持仓面额" :metric="data.face_amount" /><MetricValue label="总成本" :metric="data.total_cost" /></div>
