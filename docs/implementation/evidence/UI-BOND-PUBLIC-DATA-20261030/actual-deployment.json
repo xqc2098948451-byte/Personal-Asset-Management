@@ -1,0 +1,177 @@
+{
+  "actual_review_sha256": "d024fc264d3940ee837917a6d963ccb4337e5ddd36c579872f7f1f8756cc66d5",
+  "automation_actual": {
+    "actual_prompt_LF_sha256": "b8f46dd7db1057cae159aa04b70870fd0dfb056677f0fe88ae8f8a7c397ba00c",
+    "all_non_prompt_configuration_preserved": true,
+    "checked_at": "2026-10-30T13:18:27.725541+00:00",
+    "crypto_or_backup_rerun": false,
+    "id": "pam",
+    "kind": "ActualBondWebObserverPromptOnlyUpdate",
+    "new_periodic_driver_sha256": "4bd93da53bd2cc6571b4504f849a55b4a7540640cbbd52ed369c805414702cfd",
+    "non_prompt_differences": {},
+    "periodic_driver_executed": false,
+    "quiet_and_original_schedule_preserved": true,
+    "status": "ACTIVE"
+  },
+  "caddy_sha256": "72cd3f5139b334cf8d046ffc5c9fb32db4fa13fe15bef3d2106c6f95a7674f6a",
+  "code_commit": "b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd",
+  "code_review_sha256": "67aa34930a3e2616236580fd59803985ad9309fdfb5a491f37eaead259422f0f",
+  "completed_at": "2026-10-30T13:16:20.178963+00:00",
+  "controller_kernel": {
+    "cap_eff": 0,
+    "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-bond-public-deploy-20261030-2.service",
+    "cpu_max": "2000 100000",
+    "memory_max": "33554432",
+    "no_new_privs": 1,
+    "pid": 978641,
+    "pids_max": "8",
+    "uid": 1006
+  },
+  "deployment_review_sha256": "506e63c6be8a1718cee5c92d50091917dce73cdcca1abd79aa868a44dfb8d9c6",
+  "final_readonly": {
+    "STOP_absent": true,
+    "checked_at": "2026-10-30T13:20:01.642238+00:00",
+    "temporary_test_identity_absent": true,
+    "timers": {
+      "pam-storage-guard.timer": "active",
+      "pam-test-expiry.timer": "active",
+      "pam-trial-backup-check.timer": "active",
+      "pam-trial-monitor.timer": "active"
+    }
+  },
+  "groups_after_drain": [
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-bond-public-stage-20261030-2.service",
+      "exists": false,
+      "procs": "",
+      "source": "stage-result.json"
+    },
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-bond-public-deploy-20261030-2.service",
+      "exists": false,
+      "procs": "",
+      "source": "attempt.json"
+    },
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-bond-public-validate-20261030-2.service",
+      "exists": false,
+      "procs": "",
+      "source": "validator-kernel.json"
+    }
+  ],
+  "kind": "ActualBondPublicWebDeploymentV1",
+  "lease_generation": 22,
+  "manifest_sha256": "df28a69295c86a1ea563ddba9ee081b7fb71a7fb4a74ba23723d01ea19e689cb",
+  "no_full_suite": true,
+  "no_real_account_write": true,
+  "no_source_trigger": true,
+  "original_R1_validation_failure_preserved": true,
+  "original_month_unchanged": true,
+  "public_tls_readback": {
+    "certificate_verified": true,
+    "checked_at": "2026-10-30T13:17:20.991575+00:00",
+    "checks": [
+      {
+        "path": "/assets/index-CDEH0V63.css",
+        "sha256": "df8a0a2c66ad8573ceb4fd83b2aaee2f00963c7804c60cd96f02e90533a4e503",
+        "size": 385532,
+        "status": 200
+      },
+      {
+        "path": "/assets/index-DJQmJajK.js",
+        "sha256": "7fa566bcb0e6cd7399a386cd1b57db38b2f03ee6e06a5fc76df9be66ab7d8d3f",
+        "size": 2402580,
+        "status": 200
+      },
+      {
+        "path": "/bonds",
+        "sha256": "c2cf1e50ce241f9a696af4629159538240afe962242a2bda89684ca5b84a6b64",
+        "size": 424,
+        "status": 200
+      },
+      {
+        "path": "/api/v1/bonds/market-data/",
+        "status": 403
+      }
+    ],
+    "kind": "BondPublicWebPublicTLSReadback",
+    "passed": true
+  },
+  "result_sha256": "ed708ab9949d5d5b36115204d02b00bdb5b16de58c03c10d436c2dd4387a6378",
+  "scheduler_pid": 913713,
+  "stage_sha256": "00bd75cdba1597c97f620a9bf22c0a085390d92833e3a421d94a98d92c48f16e",
+  "units": {
+    "pam-caddy.service": {
+      "ActiveState": "active",
+      "CPUQuotaPerSecUSec": "150ms",
+      "ControlPID": "0",
+      "DropInPaths": "",
+      "FragmentPath": "/home/pamtest/.config/systemd/user/pam-caddy.service",
+      "InvocationID": "f4fbebde6e0646208a951d1cde244fec",
+      "KillSignal": "15",
+      "MainPID": "979421",
+      "MemoryMax": "167772160",
+      "NeedDaemonReload": "no",
+      "NoNewPrivileges": "no",
+      "OnFailure": "pam-test-expiry.service",
+      "Restart": "on-failure",
+      "Result": "success",
+      "Slice": "pam-trial.slice",
+      "TasksMax": "32",
+      "TimeoutStopUSec": "15s",
+      "WorkingDirectory": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend"
+    },
+    "pam-scheduler.service": {
+      "ActiveState": "active",
+      "CPUQuotaPerSecUSec": "320ms",
+      "ControlPID": "0",
+      "DropInPaths": "",
+      "FragmentPath": "/home/pamtest/.config/systemd/user/pam-scheduler.service",
+      "InvocationID": "954466120d474b00a75294105c9f2632",
+      "KillSignal": "2",
+      "MainPID": "913713",
+      "MemoryMax": "268435456",
+      "NeedDaemonReload": "no",
+      "NoNewPrivileges": "yes",
+      "OnFailure": "pam-test-expiry.service",
+      "Restart": "no",
+      "Result": "success",
+      "Slice": "pam-trial.slice",
+      "TasksMax": "96",
+      "TimeoutStopUSec": "30s",
+      "WorkingDirectory": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend"
+    },
+    "pam-web.service": {
+      "ActiveState": "active",
+      "CPUQuotaPerSecUSec": "450ms",
+      "ControlPID": "0",
+      "DropInPaths": "",
+      "FragmentPath": "/home/pamtest/.config/systemd/user/pam-web.service",
+      "InvocationID": "94d6c92ae675423aa141db8f8faf67f4",
+      "KillSignal": "15",
+      "MainPID": "979371",
+      "MemoryMax": "536870912",
+      "NeedDaemonReload": "no",
+      "NoNewPrivileges": "yes",
+      "OnFailure": "pam-test-expiry.service",
+      "Restart": "on-failure",
+      "Result": "success",
+      "Slice": "pam-trial.slice",
+      "TasksMax": "64",
+      "TimeoutStopUSec": "30s",
+      "WorkingDirectory": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend"
+    }
+  },
+  "validator_cgroup_drained": true,
+  "validator_result": {
+    "accepted_quote_count": 0,
+    "authenticated_route_reused": true,
+    "base_seal_verified": true,
+    "completed_at": "2026-10-30T13:14:34.085271+00:00",
+    "exit_code": 0,
+    "listener_started": false,
+    "public_contracts": 7,
+    "quote_collection_status": "FAILED"
+  },
+  "web_unit_sha256": "d5c8f122b890e63188fef37dade3d1e95d82d78cd8978d21b0a0a8f2bd3a092c"
+}

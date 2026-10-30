@@ -1,0 +1,30 @@
+{
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd",
+  "end": "2026-11-29T16:08:51.590327Z",
+  "kind": "BondPublicWebExtensionV1",
+  "original_base_rc_contains_extension": false,
+  "python_files": {
+    "bond_market.py": "f3ddab0c6b5675aec1edd50ca4280ccb45090e3b08ff63e7e8afbaebba797200",
+    "bond_public_urls.py": "c7ae24b869caa6d74259d34d25363582870ed744ac3c21499efb49fb78409f51",
+    "bond_public_web.py": "99964df1572682cf40b1f22fb9dd01a52f436b51c8185037d81a3a180a36958d",
+    "bond_public_wsgi.py": "349cbaf34e43c6aec51750e0a0758d6df3c661624c0eb89a89b05c09cb11efc4"
+  },
+  "source_jobs_changed": false,
+  "start": "2026-10-29T16:08:51.590327Z",
+  "static_files": {
+    "dist/assets/index-CDEH0V63.css": {
+      "sha256": "df8a0a2c66ad8573ceb4fd83b2aaee2f00963c7804c60cd96f02e90533a4e503",
+      "size": 385532
+    },
+    "dist/assets/index-DJQmJajK.js": {
+      "sha256": "7fa566bcb0e6cd7399a386cd1b57db38b2f03ee6e06a5fc76df9be66ab7d8d3f",
+      "size": 2402580
+    },
+    "dist/index.html": {
+      "sha256": "c2cf1e50ce241f9a696af4629159538240afe962242a2bda89684ca5b84a6b64",
+      "size": 424
+    }
+  }
+}
