@@ -1,0 +1,236 @@
+{
+  "kind": "WU042ActualOwnerRecoveryCheckpoint",
+  "captured_at": "2026-10-30T08:59:52.017151+00:00",
+  "formal_progress": "40/44",
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "active_source_commit": "a22d7575a3908f5304e69377309f65a754018800",
+  "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "owner_recovery": {
+    "completed_at": "2026-10-30T08:48:52.987948+00:00",
+    "exit_code": 0,
+    "receipt_sha256": "65a0625c4e301e70062f6c629e8f88d113952cd97b8b54dc625255b4f9e0925a",
+    "actual_independent_review_sha256": "e4cc2ceb871ba8f2ced6f44070e26c2386fa9f29432f96926e03c781aac6f56f",
+    "same_three_business_pids_freshly_confirmed": true,
+    "services_and_four_timers_active": true,
+    "scheduler_lease": {
+      "current": true,
+      "expires_at": "2026-10-30T08:49:16.952006+00:00",
+      "generation": 22,
+      "heartbeat_at": "2026-10-30T08:48:46.952006+00:00",
+      "scheduler_pid": 913713,
+      "stable_samples": 2
+    },
+    "subsequent_lease_heartbeat_renewed": true,
+    "STOP_absent": true,
+    "original_STOP_preserved_sha256": "46314d1457970f5bbd5f652492dda9fb93d603db446fd93dbcc2bb1615e843fa",
+    "temporary_test_identity_absent": true,
+    "prior_failure_preserved": true,
+    "transient_effective_caps": "UNKNOWN_GARBAGE_COLLECTED_NO_RERUN"
+  },
+  "deployed_delta": {
+    "units": [
+      "pam-trial-backup-check.service",
+      "pam-trial-restore-check.service"
+    ],
+    "only_change": "TimeoutStopSec=30s -> 180s",
+    "actual_loaded_readback": "3min",
+    "unchanged_backup_supervisor_limits": "32MiB/2%/Tasks8",
+    "common_limits": "992MiB/99%/Tasks160",
+    "sole_stop_limits": "16MiB/1%",
+    "two_after_unit_sha256": [
+      "65d645fc5a3116745e5b4230bc94769578e65e40e52dd72202d1c2c6d8f2338e",
+      "0912daff4cb9ae9ac6e9586fd826b7a280d1591064d07281d155f1c311783e46"
+    ],
+    "original_formal_weekly_result": "FAILED_TIMEOUT_RETAINED",
+    "original_functional_crypto_result": "VERIFIED_RETAINED",
+    "actual_180_second_finish_not_rerun": true
+  },
+  "https": {
+    "route": "https://110.42.240.113/settings",
+    "http_status": 200,
+    "tls_verification_result": 0,
+    "full_G6_not_claimed": true
+  },
+  "host_monitor": {
+    "sampled_at": "2026-10-30T08:50:10.653737+00:00",
+    "status": "UNKNOWN",
+    "database": "OK",
+    "lease": "CURRENT",
+    "tls_alive": "ALIVE",
+    "backup_details": {
+      "copy_scope": "LOCAL_ONLY",
+      "daily_status": "CURRENT",
+      "error_category": null,
+      "last_encrypted_restore_at": "2026-10-30T08:11:30.224332+00:00",
+      "personal_points": 2,
+      "restore_status": "VERIFIED"
+    },
+    "storage": {
+      "code_bytes": 3957426206,
+      "free_bytes": 29163421696,
+      "private_bytes": 1664124414
+    },
+    "new_job_key_labels": "TWO_SANITIZED_NULL_LABELS_PRESERVED_DB_SUPPLEMENT_NOT_FIXED"
+  },
+  "trial_starts_at": "2026-10-29T16:08:51.590327Z",
+  "trial_expires_at": "2026-11-29T16:08:51.590327Z",
+  "clock_reset": false,
+  "outage_counts_in_month": true,
+  "missed_source_slots": "SKIPPED_WITHOUT_STARTED_AT_NO_BACKFILL",
+  "source_observation": {
+    "captured_at": "2026-10-30T09:06:18.454783+00:00",
+    "snapshot_file": "D:\\Asset Manage\\wu042-all-confirmed-sources-20261030\\observations\\sources-20261030T090615Z.json",
+    "sources": {
+      "SOURCE01": {
+        "source_id": "SOURCE01",
+        "run_id": "043ef4fb-e272-4b38-b6df-f2cb1294cc7d",
+        "attempt": 1,
+        "status": "PARTIAL",
+        "attempted_at": "2026-10-30T09:01:47.249045+00:00",
+        "checked_at": "2026-10-30T09:05:11.869894+00:00",
+        "captured_at": "2026-10-30T09:04:25.204026+00:00",
+        "business_dates": [
+          "2026-10-28",
+          "2026-10-29"
+        ],
+        "counts": {
+          "failed": 20,
+          "published": 0,
+          "received": 6,
+          "requested": 26
+        },
+        "reason": "LAST_GOOD_PRESERVED",
+        "receipt_sha256": "869edb0986d749fdb2f8f840e00d20298b9bfc3d88f7cdca97b145f207146070",
+        "item_status_counts": {
+          "UNCHANGED_RECONFIRMED": 6,
+          "FAILED": 20
+        }
+      },
+      "SOURCE02": {
+        "latest_report": "NOT_YET_PRESENT"
+      },
+      "SOURCE04": {
+        "latest_report": "NOT_YET_PRESENT"
+      },
+      "SOURCE05": {
+        "source_id": "SOURCE05",
+        "run_id": "f60fb3f5-935b-4e99-89d9-76619cf4e146",
+        "attempt": 1,
+        "status": "FAILED",
+        "attempted_at": "2026-10-30T09:01:23.067024+00:00",
+        "checked_at": "2026-10-30T09:01:40.563245+00:00",
+        "captured_at": null,
+        "business_dates": [],
+        "counts": {
+          "failed": 1,
+          "published": 0,
+          "received": 0,
+          "requested": 0
+        },
+        "reason": "SOURCE05_CAPTURE_OR_PUBLICATION_FAILED",
+        "receipt_sha256": "2d1627bc0240b9f0e7801745dcc23cd9059fb40f8474d2e609a6f7d184685633",
+        "item_status_counts": {}
+      },
+      "SOURCE06": {
+        "source_id": "SOURCE06",
+        "run_id": "588598a6-15dd-44df-bf06-175e564598b9",
+        "attempt": 1,
+        "status": "PUBLISHED",
+        "attempted_at": "2026-10-30T09:00:06.866880+00:00",
+        "checked_at": "2026-10-30T09:01:14.397090+00:00",
+        "captured_at": "2026-10-30T09:01:07.781476+00:00",
+        "business_dates": [
+          "2025-11-07",
+          "2026-03-04",
+          "2026-06-22",
+          "2026-06-23",
+          "2026-08-18",
+          "2026-08-28",
+          "2026-09-24"
+        ],
+        "counts": {
+          "failed": 0,
+          "published": 7,
+          "received": 7,
+          "requested": 7
+        },
+        "reason": "",
+        "receipt_sha256": "fe2bd156b9ad8472679414d92c469978c9a2a7bc18c59a2fa6eccfff9c25064c",
+        "item_status_counts": {
+          "PUBLISHED": 7
+        }
+      }
+    },
+    "runs": [
+      {
+        "key": "valuation-risk-refresh",
+        "scheduled_slot": "2026-10-30 09:03:25.531503",
+        "status": "QUEUED",
+        "started_at": null,
+        "finished_at": null,
+        "error_category": ""
+      },
+      {
+        "key": "fund-nav-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "FAILED",
+        "started_at": "2026-10-30 09:01:45.050859",
+        "finished_at": "2026-10-30 09:05:11.975875",
+        "error_category": "SOURCE_FAILED"
+      },
+      {
+        "key": "fund-universe-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "RUNNING",
+        "started_at": "2026-10-30 09:05:16.153434",
+        "finished_at": null,
+        "error_category": ""
+      },
+      {
+        "key": "bond-contract-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "SUCCEEDED",
+        "started_at": "2026-10-30 09:00:04.945820",
+        "finished_at": "2026-10-30 09:01:14.653896",
+        "error_category": ""
+      },
+      {
+        "key": "purchase-constraint-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "QUEUED",
+        "started_at": null,
+        "finished_at": null,
+        "error_category": ""
+      },
+      {
+        "key": "bond-quote-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "FAILED",
+        "started_at": "2026-10-30 09:01:18.942643",
+        "finished_at": "2026-10-30 09:01:40.571818",
+        "error_category": "SOURCE_CAPTURE_FAILED"
+      }
+    ],
+    "all_sources_success_claimed": false,
+    "manual_source_trigger": false,
+    "root_cause_of_failures": "NOT_YET_ESTABLISHED",
+    "last_good_preserved": true
+  },
+  "observer": {
+    "status": "EXISTING_PAM_PROMPT_ACTUALLY_UPDATED_AND_READ_BACK",
+    "independent_forward_review_sha256": "e6922cfe369516f18381bc04f13f8caffdf09c8f5fc645122f4cd70728397d15",
+    "readonly_preflight_exit_code": 0,
+    "future_driver_sha256": "64a7ea0b1caadc794a4b539921bcbc8970755d1e78962061d5b684edadeb283d",
+    "future_caller_wait_seconds": 900,
+    "same_name_kind_status_schedule_target_and_quiet": true,
+    "saved_prompt_logical_LF_sha256": "33ac9a3c67d155214b5cb215cd6f276a88fe04ab7f809a3fc4453557798f404d",
+    "driver_crypto_or_weekly_executed": false,
+    "native_actual_receipt": "D:\\Asset Manage\\wu042-all-confirmed-sources-20261030\\observer-a22\\actual-automation-prompt-update.json"
+  },
+  "full_suite_repeated": false,
+  "crypto_or_recovery_repeated": false,
+  "raw_auto_gc": "OFF",
+  "formal_gate5_8_9": "NOT_PASSED",
+  "production_or_new_fees_or_shutdown": false,
+  "native_evidence_root": "D:/Asset Manage/wu042-all-confirmed-sources-20261030/incident-weekly-finish-timeout"
+}
