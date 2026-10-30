@@ -258,6 +258,7 @@ def test_full_fake_cdp_flow_returns_same_intercepted_xhr_bytes():
         def next_event(self,**kwargs):return self.events.pop(0) if self.events else None
         def command(self,method,params=None,**kwargs):
             self.commands.append((method,params))
+            if method=='Browser.getVersion':return {'userAgent':'original-stock-agent'}
             if method=='Target.createBrowserContext':return {'browserContextId':'context'}
             if method=='Target.createTarget':return {'targetId':'target'}
             if method=='Target.attachToTarget':return {'sessionId':'session'}

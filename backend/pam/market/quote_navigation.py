@@ -22,6 +22,24 @@ def visible_control_point(self, selector):
       }return null})()''')
 
 
+def calendar_control_point(self):
+    return self.evaluate('''(()=>{for(const f of document.querySelectorAll('iframe')){
+      const fr=f.getBoundingClientRect();if(!fr.width||!fr.height)continue;
+      let d;try{d=f.contentDocument}catch(e){continue}if(!d)continue;
+      const vals=[...d.querySelectorAll('input')].map(n=>String(n.value).trim());
+      const named={'一月':1,'二月':2,'三月':3,'四月':4,'五月':5,'六月':6,
+        '七月':7,'八月':8,'九月':9,'十月':10,'十一月':11,'十二月':12};
+      const month=v=>named[v]||(/^\\d{1,2}月?$/.test(v)?Number(v.replace(/月$/,'')):NaN);
+      if(!vals.some(v=>v==='''+json.dumps(str(self.day.year))+'''||v==='''+json.dumps(str(self.day.year)+'年')+''')||
+         !vals.some(v=>month(v)==='''+str(self.day.month)+'''))continue;
+      const cells=[...d.querySelectorAll('td.Wday,td.Wwday,td.Wtoday,td.Wselday')]
+        .filter(n=>n.textContent.trim()==='''+json.dumps(str(self.day.day))+'''&&
+          !/other|invalid|disabled/i.test(n.className));
+      if(cells.length!==1)continue;const r=cells[0].getBoundingClientRect();
+      if(r.width&&r.height)return{x:fr.x+r.x+r.width/2,y:fr.y+r.y+r.height/2};
+    }return null})()''')
+
+
 def pumping_command(self, method, params=None, *, session=None, timeout=10):
     from .quote_capture import QuoteCaptureRejected
     stack = getattr(self, '_command_deadlines', None)
@@ -71,6 +89,7 @@ def capture_browser(self, day, before_send):
         self.received = True
     class NavigationBrowserCapture(_BrowserCapture):
         point = visible_control_point
+        calendar_point = calendar_control_point
         run = capture_run
     runner = NavigationBrowserCapture(client, day, actual_send, on_response=received)
     client.event_handler = runner.handle
@@ -105,11 +124,15 @@ def make_navigation_capture(store, *, binary, transport=None):
 
 def capture_run(self):
     from .quote_capture import OFFICIAL_UI_URL, QuoteCaptureRejected, QuoteUIEvidence, CapturedQuoteResponse, _json
+    agent=self.client.command('Browser.getVersion').get('userAgent')
+    if not isinstance(agent,str) or not 0<len(agent)<=1024:
+        raise QuoteCaptureRejected('BROWSER_AGENT_UNAVAILABLE')
     context=self.client.command('Target.createBrowserContext',{'disposeOnDetach':True})['browserContextId']
     self.client.command('Browser.setDownloadBehavior',dict(behavior='deny',browserContextId=context))
     target=self.client.command('Target.createTarget',dict(url='about:blank',browserContextId=context))['targetId']
     self.session=self.client.command('Target.attachToTarget',dict(targetId=target,flatten=True))['sessionId']
     for method,params in [('Page.enable',{}),('Runtime.enable',{}),('Network.enable',{'maxTotalBufferSize':3*1024*1024}),
+            ('Network.setUserAgentOverride',{'userAgent':agent,'acceptLanguage':'zh-CN,zh;q=0.9'}),
             ('Network.setCacheDisabled',{'cacheDisabled':True}),('Network.setBypassServiceWorker',{'bypass':True}),
             ('Emulation.setTimezoneOverride',{'timezoneId':'Asia/Shanghai'}),
             ('Fetch.enable',dict(patterns=[{'urlPattern':'*','requestStage':stage} for stage in ('Request','Response')],handleAuthRequests=True))]:

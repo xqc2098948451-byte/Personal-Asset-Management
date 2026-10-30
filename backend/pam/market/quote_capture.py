@@ -19,7 +19,7 @@ import time
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
-from .quote_navigation import pumping_command, capture_browser, visible_control_point, capture_run
+from .quote_navigation import pumping_command, capture_browser, visible_control_point, calendar_control_point, capture_run
 from .official_profiles import registered_profile
 from .official_transport import GenericOfficialSourceTransport, WireResponse
 
@@ -322,19 +322,7 @@ class _BrowserCapture:
 
     point = visible_control_point
 
-    def calendar_point(self):
-        return self.evaluate('''(()=>{for(const f of document.querySelectorAll('iframe')){
-          const fr=f.getBoundingClientRect();if(!fr.width||!fr.height)continue;
-          let d;try{d=f.contentDocument}catch(e){continue}if(!d)continue;
-          const vals=[...d.querySelectorAll('input')].map(n=>String(n.value));
-          if(!vals.includes('''+json.dumps(str(self.day.year))+''')||
-             !vals.some(v=>Number(v)==='''+str(self.day.month)+'''))continue;
-          const cells=[...d.querySelectorAll('td.Wday,td.Wwday,td.Wtoday,td.Wselday')]
-            .filter(n=>n.textContent.trim()==='''+json.dumps(str(self.day.day))+'''&&
-              !/other|invalid|disabled/i.test(n.className));
-          if(cells.length!==1)continue;const r=cells[0].getBoundingClientRect();
-          if(r.width&&r.height)return{x:fr.x+r.x+r.width/2,y:fr.y+r.y+r.height/2};
-        }return null})()''')
+    calendar_point = calendar_control_point
 
     def handle(self, event):
         if event.get('sessionId')!=self.session:return

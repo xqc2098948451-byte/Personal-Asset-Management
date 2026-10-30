@@ -7,6 +7,34 @@ import pytest
 from pam.market import quote_capture as capture
 
 
+def test_capture_selects_chinese_locale_without_changing_stock_user_agent():
+    calls=[]
+    class ReachedNavigation(Exception):pass
+    class Client:
+        def command(self,method,params=None):
+            if method=='Browser.getVersion':return {'userAgent':'original-stock-agent'}
+            return {'browserContextId':'context','targetId':'target','sessionId':'session'}
+    class Runner:
+        client=Client()
+        def command(self,method,params):
+            calls.append((method,params))
+            if method=='Page.navigate':raise ReachedNavigation()
+    with pytest.raises(ReachedNavigation):capture.capture_run(Runner())
+    override=next(params for method,params in calls if method=='Network.setUserAgentOverride')
+    assert override=={'userAgent':'original-stock-agent','acceptLanguage':'zh-CN,zh;q=0.9'}
+    assert calls[-1][0]=='Page.navigate'
+
+
+def test_capture_does_not_navigate_without_the_actual_stock_agent():
+    class Client:
+        def command(self,*args,**kwargs):return {}
+    class Runner:
+        client=Client()
+        def command(self,*args,**kwargs):pytest.fail('No navigation before stock agent verification')
+    with pytest.raises(capture.QuoteCaptureRejected,match='BROWSER_AGENT_UNAVAILABLE'):
+        capture.capture_run(Runner())
+
+
 def test_navigation_pumps_paused_document_before_awaiting_navigation_reply(monkeypatch):
     client = object.__new__(capture.CDPPipeClient)
     client._write, client._next_id, client._pending, client.events = 987654, 0, {}, []
