@@ -36,13 +36,17 @@ def read_backup_status(profile, *, now):
                 failure_at = datetime.fromisoformat(failed['failed_at'])
                 if not failure_at <= now:
                     failure_at = None
-        report = strict_json(private_bytes(root / 'trial-backup-v2.json', max_bytes=4*1024*1024))
+        report_raw=private_bytes(root / 'trial-backup-v2.json', max_bytes=4*1024*1024)
+        report = strict_json(report_raw)
+        from .trial_sources import carried_backup_report,is_all_confirmed
+        carried=carried_backup_report(profile,report_raw,report)
         closed(report, 'schema_version kind operation_id started_at completed_at exit_code scope_sha256 contract_sha256 rc_manifest_sha256 profile_sha256 synthetic_owner_id local_day status copy_scope formal_gate5 current restore_status last_encrypted_check personal_points storage_bytes error_category')
         completed = datetime.fromisoformat(report['completed_at'])
         if (type(report['schema_version']) is not int or report['schema_version'] != 2 or report['kind'] != 'PAMTrialBackupCheckV2'
             or report['copy_scope'] != 'LOCAL_ONLY' or type(report['exit_code']) is not int or report['exit_code'] != 0
             or report['synthetic_owner_id'] != profile.synthetic_owner_id
-            or any(report[k] != getattr(profile, k) for k in ('scope_sha256', 'contract_sha256', 'rc_manifest_sha256'))
+            or (not carried and any(report[k] != getattr(profile, k) for k in ('scope_sha256', 'contract_sha256', 'rc_manifest_sha256')))
+            or (is_all_confirmed(profile) and not carried and report['profile_sha256']!=profile.profile_sha256)
             or completed.utcoffset() is None or not datetime.fromisoformat(report['started_at']) <= completed <= now
             or type(report['personal_points']) is not int or not 1 <= report['personal_points'] <= 32):
             raise ValueError('V2 backup report binding rejected.')

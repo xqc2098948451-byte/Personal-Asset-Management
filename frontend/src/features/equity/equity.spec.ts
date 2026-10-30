@@ -5,6 +5,18 @@ import { ApiError } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 describe('WU032 six-section equity contract', () => {
+  it('shows candidate NAV with its own business/fetch dates and independent valuation binding', async () => {
+    const pool = clone(wire.assets.pool)
+    Object.assign(pool.data.members[0]!, { candidate_nav: { status: 'ACCEPTED', reason: null, value: '1.234', unit: 'NAV_PER_FUND_UNIT',
+      currency: 'CNY', as_of_date: '2026-10-28', fetched_at: '2026-10-30T01:00:00+00:00', observation_id: 'nav-1',
+      source_refs: ['source-1'], used_in_current_run: false } })
+    const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    const row = w.findAll('tr').find(item => item.find('th').text().startsWith(pool.data.members[0]!.share_code))!
+    for (const value of ['1.234', '2026-10-28', '2026-10-30', '该净值未用于当前估值']) expect(row.text()).toContain(value)
+    expect(w.findAll('h2')).toHaveLength(6)
+    w.unmount()
+  })
   it.each(['040047', '040048'])('keeps the known official exclusion for real share %s independent of the V1 direct-sales default', async code => {
     const pool = clone(wire.assets.pool); pool.data.members = pool.data.members.filter(row => ['040047', '040048'].includes(row.share_code)); pool.pagination.count = 2
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=nasdaq100&limit=50&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })

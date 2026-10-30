@@ -48,6 +48,17 @@ class ChinaBondAdapterRejected(ValueError):
     """Closed local failure, without upstream body/fields or dependency text."""
 
 
+def _checked_profile(quotation_date):
+    profile=registered_profile('CHINABOND_ABC_0002')
+    if (profile.profile_id,profile.version,profile.source_id,profile.scheme,profile.port,
+            profile.method,profile.host,profile.path,profile.validator_binding)!= (
+            'CHINABOND_ABC_0002','1','SOURCE05','https',443,'POST','www.chinabond.com.cn',
+            '/dbiw/getCashAndNewIssueBondQuotation','S05-REAL-OBSERVED-STRICT-v2'):
+        raise ValueError()
+    profile.request_body(quotation_date)
+    return profile
+
+
 def _project_rows(value):
     return tuple(ChinaBondQuoteRowCandidate(
         bond_code=row['bondCode'], bond_name=row['bondNameAbbr'], bond_type=row['bondFeature'],
@@ -97,16 +108,18 @@ class ChinaBondABCAdapter:
 
     def fetch(self, *, quotation_date: str) -> ChinaBondQuoteCandidate:
         try:
-            profile = registered_profile('CHINABOND_ABC_0002')
-            if (profile.profile_id, profile.version, profile.source_id, profile.scheme, profile.port,
-                    profile.method, profile.host, profile.path, profile.validator_binding) != (
-                    'CHINABOND_ABC_0002', '1', 'SOURCE05', 'https', 443, 'POST',
-                    'www.chinabond.com.cn', '/dbiw/getCashAndNewIssueBondQuotation',
-                    'S05-REAL-OBSERVED-STRICT-v2'):
-                raise ValueError()
+            _checked_profile(quotation_date)
+            response=self._transport.request('CHINABOND_ABC_0002',quotation_date=quotation_date)
+            return self.accept_captured(response,quotation_date=quotation_date)
+        except Exception:
+            raise ChinaBondAdapterRejected('SOURCE05_ADAPTER_FAILED') from None
+
+    def accept_captured(self, response, *, quotation_date: str) -> ChinaBondQuoteCandidate:
+        """Archive one already guarded actual response; performs zero network IO."""
+        try:
+            profile = _checked_profile(quotation_date)
             request = profile.request_body(quotation_date)
             request_sha256 = hashlib.sha256(request).hexdigest()
-            response = self._transport.request(profile.profile_id, quotation_date=quotation_date)
             evidence = source05_evidence.store_source05(response, store=self._store,
                 quotation_date=quotation_date, request_bytes=request, request_sha256=request_sha256,
                 method=profile.method, host=profile.host, path=profile.path)

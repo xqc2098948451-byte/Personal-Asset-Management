@@ -35,6 +35,17 @@ const retention = shape({ ...stateFields, counts: shape(counts), current_policy:
     checkpoint_summary: checkpoint, failure_reason: nullable(category), enabled: nullable(bool) })) })
 const sourceValidation = shape({ record_id: identity, recorded_at: timestamp, access_success: bool, parse_success: bool,
   validation_status: category, new_data_date: nullable(day) })
+const collectionOutcomes = ['ARCHIVED_ACCEPTED', 'UNCHANGED_RECONFIRMED', 'PUBLISHED', 'PARTIAL', 'FAILED', 'SKIPPED'] as const
+const confirmedCollection = shape({ ...stateFields, sources: list(shape({ ...stateFields,
+  source_id: oneOf('SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE05', 'SOURCE06'),
+  scope: oneOf('FUND_CNY_NAV', 'FUND_METADATA', 'NO_ADMITTED_LIVE_PRODUCER', 'FUND_PURCHASE_CONSTRAINTS', 'ABC_0002_BOND_QUOTES', 'BOND_CONTRACTS'),
+  expected_count: nullable(integer), enabled: nullable(bool), enabled_at: nullable(timestamp), last_attempt_at: nullable(timestamp),
+  checked_at: nullable(timestamp), captured_at: nullable(timestamp), last_outcome: nullable(oneOf(...collectionOutcomes)),
+  business_dates: list(day), item_count: nullable(integer), publication_count: nullable(integer),
+  counts: nullable(shape({ requested: integer, received: integer, published: integer, failed: integer })),
+  item_status_counts: nullable(namedMap(collectionOutcomes, integer)), timezone, active_start: nullable(time), active_end: nullable(time),
+  min_interval_seconds: nullable(integer), max_opportunities_per_day: nullable(integer),
+})) })
 const confirmation = shape({ ...stateFields, confirmation_id: nullable(identity), period: nullable(period),
   as_of_date: nullable(day), confirmed_at: nullable(timestamp), source_kind: nullable(category) })
 const maintenance = shape({ ...stateFields, event: nullable(oneOf('MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY')),
@@ -44,7 +55,7 @@ export const healthData = shape({
     schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) }),
   scheduler: shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
     observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer }),
-  collectors: shape({ jobs: list(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
+  collectors: shape({ confirmed_collection: optional(confirmedCollection), jobs: list(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
     last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
     error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) })),
     sources: list(shape({ ...stateFields, source_id: identity, identifier: identity, version: identity, enabled: nullable(bool), enabled_reason: nullable(category),

@@ -38,6 +38,20 @@ async function refresh() { await Promise.allSettled([health.refresh(), settings.
     <details class="common-card collapsible-section"><summary><h2>数据源状态</h2></summary>
       <template v-if="h"><h3>行情刷新</h3><OperationalState :status="h.market_refresh.status" :reason="h.market_refresh.reason" /><p>最后成功业务日期：{{ present(h.market_refresh.last_success_data_date) }}</p>
         <p class="read-note">业务日期表示已接纳数据；传输、解析与访问时间分别保留，不据此改写行情日期。来源验证状态与许可证明分别判断，当前接口未提供许可证明。</p>
+        <template v-if="h.collectors.confirmed_collection"><h3>已确认来源采集</h3>
+          <OperationalState :status="h.collectors.confirmed_collection.status" :reason="h.collectors.confirmed_collection.reason" />
+          <p class="read-note">批准范围与本次实际结果分开；请求数不等于份额数。检查时间不改写来源业务日期，作业成功时间也不表示来源更新。封存资料、复核未变化与新发布分别显示。</p>
+          <div v-if="h.collectors.confirmed_collection.sources.length" class="table-scroll" tabindex="0" aria-label="已确认来源采集覆盖"><table><thead><tr><th>来源 / 批准范围</th><th>实际启用</th><th>采集状态 / 结果</th><th>实际尝试 / 检查 / 抓取</th><th>来源业务日期</th><th>本次覆盖 / 请求 / 发布</th><th>批准采集计划</th></tr></thead><tbody>
+            <tr v-for="source in h.collectors.confirmed_collection.sources" :key="source.source_id"><th scope="row">{{ source.source_id }}<small>{{ operationalLabel(source.scope) }}</small><small v-if="source.expected_count !== null">批准 {{ source.expected_count }} 个代码 / 份额</small></th>
+              <td>{{ yes(source.enabled) }}<small>{{ when(source.enabled_at) }}</small></td>
+              <td><OperationalState :status="source.status" :reason="source.reason" /><small>{{ operationalLabel(source.last_outcome) }}</small></td>
+              <td>{{ when(source.last_attempt_at) }}<small>检查 {{ when(source.checked_at) }}</small><small>抓取 {{ when(source.captured_at) }}</small></td>
+              <td>{{ source.business_dates.join('、') || '未提供' }}</td>
+              <td>代码 / 份额结果 {{ present(source.item_count, '项') }}<small v-if="source.counts">请求 {{ source.counts.requested }} / 收到 {{ source.counts.received }} / 发布计数 {{ source.counts.published }} / 失败 {{ source.counts.failed }}</small><small v-else>请求计数未提供</small><small>发布引用 {{ present(source.publication_count, '项') }}</small><small v-for="(count, outcome) in source.item_status_counts" :key="outcome">{{ operationalLabel(outcome) }}：{{ count }}</small></td>
+              <td v-if="source.active_start">{{ source.active_start }} ～ {{ source.active_end }}<small>{{ source.timezone }} · 每 {{ present(source.min_interval_seconds, '秒') }}</small><small>每日最多 {{ present(source.max_opportunities_per_day, '次') }}；更低限额与退避优先</small></td><td v-else>未准入实时采集</td>
+            </tr>
+          </tbody></table></div>
+        </template>
         <article v-for="source in h.collectors.sources" :key="source.source_id" class="source-entry"><h3>{{ source.identifier }} · {{ source.version }}</h3><OperationalState :status="source.status" :reason="source.reason" />
           <dl class="fact-list"><dt>来源标识</dt><dd>{{ source.source_id }}</dd><dt>启用</dt><dd>{{ yes(source.enabled) }}<small v-if="source.enabled_reason">{{ operationalReason(source.enabled_reason) }}</small></dd>
             <dt>最近尝试时间</dt><dd>{{ when(source.last_attempt_at) }}</dd><dt>最近结果 / 错误</dt><dd>{{ operationalLabel(source.last_outcome) }} / {{ source.error_category ? operationalReason(source.error_category) : '无错误记录' }}</dd>

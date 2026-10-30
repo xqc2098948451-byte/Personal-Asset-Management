@@ -1,11 +1,15 @@
-import { bool, day, dictionary, list, nullable, record, shape, text } from '../read/decode'
+import { bool, day, decimal, dictionary, list, nullable, oneOf, record, shape, text } from '../read/decode'
 import { constraint, deviation, metric, summaryFields, target, unavailable } from '../read/contracts'
 import { dca, holdings } from '../read/assets'
 export const equityData = shape({ market_value: metric, total_cost: metric, unrealized_pl: metric, unrealized_return: metric,
   current_weight: metric, bucket_weights: dictionary(metric), target_ranges: dictionary(target), target_range: target,
   deviations: list(deviation), holdings, dca_plans: list(dca), pending_allocation: holdings,
   execution_constraints: list(constraint), index_data: unavailable, ...summaryFields })
-export const poolMember = shape({ share_code: text, parent_code: text, share_class: text, currency: text,
+const candidateNav = shape({ status: oneOf('ACCEPTED', 'MISSING', 'NOT_AVAILABLE', 'UNVERIFIED', 'CONFLICT'), reason: nullable(text),
+  value: nullable(decimal), unit: oneOf('NAV_PER_FUND_UNIT'), currency: text, as_of_date: nullable(day), fetched_at: nullable(text),
+  observation_id: nullable(text), source_refs: list(text), used_in_current_run: bool })
+const optionalCandidateNav = (value: unknown) => value === undefined || value === null ? null : candidateNav(value)
+export const poolMember = shape({ share_code: text, parent_code: text, share_class: text, currency: text, candidate_nav: optionalCandidateNav,
   target_index: text, manager_name: text, business_state: text, direct_sales_eligibility: text,
   direct_sales_evidence_basis: text, availability_evidence_basis: text, policy_id: nullable(text), policy_version: nullable(text),
   policy_effective_date: nullable(day), official_source_claim: bool, purchase_status: nullable(text), limit_text: nullable(text),
@@ -37,4 +41,10 @@ export function availability(row: ReturnType<typeof poolMember>) {
 export function businessState(value: string) {
   const labels: Record<string, string> = { CURRENTLY_AVAILABLE: '当前可购', TEMPORARY_CURRENT_EXCLUSION: '临时排除', INELIGIBLE: '不合格' }
   return labels[value] ?? '未决'
+}
+export function candidateNavReason(value: string) {
+  const labels: Record<string, string> = { ACCEPTED_CANDIDATE_NAV_UNAVAILABLE: '尚无已接纳候选净值',
+    OUTSIDE_CONFIRMED_CNY_NAV_SCOPE: '不在已确认人民币净值范围', CANDIDATE_NAV_IDENTITY_MISMATCH: '净值份额或币种无法匹配',
+    CANDIDATE_NAV_SOURCE_UNVERIFIED: '净值来源无法验证', CANDIDATE_NAV_CONFLICT: '净值存在冲突，暂不显示数值' }
+  return labels[value] ?? '净值状态无法验证'
 }

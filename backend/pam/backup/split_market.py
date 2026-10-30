@@ -26,6 +26,27 @@ from .package import (BackupInvalid, _hash, _safe_root, _write, acquire_lease,
 from .restore import RestoreInvalid, _TARGET, _regular
 from .split_restore import _load as load_personal, _read_json, _import_authorizer, _verify_history
 
+
+def _contract_for_version(version):
+    if type(version) is not int:
+        raise RestoreInvalid('MARKET_LATEST schema version is invalid.')
+    if version == 1:
+        return contract
+    if version == 2:
+        from . import split_all_sources_contract
+        return split_all_sources_contract
+    raise RestoreInvalid('Unsupported MARKET_LATEST schema version.')
+
+
+def _snapshot_contract(database):
+    # The old NAV-only writer remains byte/schema compatible. An admitted EID
+    # source or any new business/intent data always chooses the explicit v2.
+    if any(database.execute(f'SELECT 1 FROM "market_{name}" LIMIT 1').fetchone()
+            for name in contract.UNSUPPORTED) or database.execute(
+                "SELECT 1 FROM market_marketsource WHERE identifier LIKE 'eid-nav-%' LIMIT 1").fetchone():
+        return _contract_for_version(2)
+    return contract
+
 @dataclass(frozen=True)
 class SplitBackupResult:
     personal_record: BackupRecord
@@ -164,7 +185,7 @@ def _publish_record(record, staging, root, manifest):
     record.package_name = record.pk.hex
 
 
-def create_split_backup(store, package_root, *, owner=None):
+def create_split_backup(store, package_root, *, owner=None, profile=None):
     """Both components derive from one actual Online Backup under one lease.
 
     PERSONAL's independent format and standalone restore gate remain unchanged.
@@ -209,7 +230,14 @@ def create_split_backup(store, package_root, *, owner=None):
                     snapshot.execute('PRAGMA query_only=ON')
                     personal_raw, pm = split_export._personal_from_snapshot(snapshot, database, primary)
                     personal_tables = json.loads(personal_raw)['tables']
-                    tables, vector, exceptions, projection = contract.select_projection(snapshot, pm['snapshot_at'], personal_tables)
+                    market_contract = _snapshot_contract(snapshot)
+                    if market_contract.SCHEMA_VERSION == 2 and profile is not None:
+                        from pam.market.collection_reports import collection_report_dependencies
+                        dependencies = collection_report_dependencies(profile)
+                        tables, vector, exceptions, projection = market_contract.select_projection(snapshot,
+                            pm['snapshot_at'], personal_tables, report_dependencies=dependencies)
+                    else:
+                        tables, vector, exceptions, projection = market_contract.select_projection(snapshot, pm['snapshot_at'], personal_tables)
                 payload = dict(format=personal.FORMAT, component='MARKET_LATEST', snapshot_id=str(primary.pk), tables=tables)
                 raw = personal.canonical(payload)
                 if len(raw) > contract.MAX_MARKET_BYTES:
@@ -228,7 +256,7 @@ def create_split_backup(store, package_root, *, owner=None):
                     bodies[identity] = dict(size=size, availability='PRESENT', required=True)
                 pm_raw = personal.canonical(pm)
                 primary.manifest_sha256 = hashlib.sha256(pm_raw).hexdigest()
-                mm = dict(format=personal.FORMAT, component='MARKET_LATEST', schema_version=1,
+                mm = dict(format=personal.FORMAT, component='MARKET_LATEST', schema_version=market_contract.SCHEMA_VERSION,
                     copy_scope='LOCAL_ONLY', independent_copy='NOT_DELIVERED', backup_id=str(market.pk),
                     snapshot_id=str(primary.pk), personal_backup_id=str(primary.pk),
                     personal_manifest_sha256=hashlib.sha256(pm_raw).hexdigest(), personal_hash=pm['personal_hash'],
@@ -238,7 +266,7 @@ def create_split_backup(store, package_root, *, owner=None):
                     table_hashes=personal.table_hashes(tables), files=files, bodies=bodies,
                     date_vector=vector, exceptions=exceptions, projection=projection,
                     retention_state='PARTIAL_PROTECTED' if exceptions else 'LATEST_ONLY',
-                    source_scope='SOURCE01_SIX_NAV_AND_PREDECLARED_LEGACY_ONLY')
+                    source_scope=market_contract.SOURCE_SCOPE)
                 mm_raw = personal.canonical(mm)
                 if len(pm_raw) > personal.MAX_MANIFEST_BYTES or len(mm_raw) > personal.MAX_MANIFEST_BYTES:
                     raise BackupInvalid('Split manifest byte bound exceeded.')
@@ -287,15 +315,16 @@ _MANIFEST_FIELDS = frozenset(('format component schema_version copy_scope indepe
 def _load_market(record, package, personal_record, pm, personal_tables):
     _regular(package / 'manifest.json')
     raw, manifest = _read_json(package / 'manifest.json', personal.MAX_MANIFEST_BYTES)
+    contract = _contract_for_version(manifest.get('schema_version') if type(manifest) is dict else None)
     if (type(manifest) is not dict or set(manifest) != _MANIFEST_FIELDS or
             hashlib.sha256(raw).hexdigest() != record.manifest_sha256 or
             manifest['format'] != personal.FORMAT or manifest['component'] != 'MARKET_LATEST' or
-            type(manifest['schema_version']) is not int or manifest['schema_version'] != 1 or
+            type(manifest['schema_version']) is not int or manifest['schema_version'] != contract.SCHEMA_VERSION or
             manifest['copy_scope'] != 'LOCAL_ONLY' or manifest['independent_copy'] != 'NOT_DELIVERED' or
             manifest['backup_id'] != str(record.pk) or manifest['personal_backup_id'] != str(personal_record.pk) or
             manifest['snapshot_id'] != str(personal_record.pk) or
             manifest['personal_manifest_sha256'] != personal_record.manifest_sha256 or
-            manifest['source_scope'] != 'SOURCE01_SIX_NAV_AND_PREDECLARED_LEGACY_ONLY'):
+            manifest['source_scope'] != contract.SOURCE_SCOPE):
         raise RestoreInvalid('MARKET_LATEST durable manifest binding differs.')
     if (record.snapshot_at is None or record.snapshot_at.isoformat() != manifest['snapshot_at'] or
             any(manifest[key] != pm[key] for key in ('snapshot_id', 'snapshot_at', 'schema_hash', 'migrations',
@@ -312,6 +341,9 @@ def _load_market(record, package, personal_record, pm, personal_tables):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
+    if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith('eid-')
+            for r in contract.records(tables, 'market_marketsource')):
+        raise RestoreInvalid('MARKET_LATEST v1 cannot claim confirmed EID scope.')
     if (manifest['row_counts'] != {t: len(v['rows']) for t, v in tables.items()} or
             any(type(v) is not int for v in manifest['row_counts'].values()) or
             manifest['table_hashes'] != personal.table_hashes(tables)):
@@ -355,11 +387,14 @@ def _load_market(record, package, personal_record, pm, personal_tables):
 
 
 def _validate_projection(manifest, tables):
+    contract = _contract_for_version(manifest['schema_version'])
     projection = manifest['projection']
     fields = {'mode', 'source_counts', 'omitted_counts', 'source_table_hashes', 'audit_only',
         'source_state', 'unsupported_datasets', 'operational_state'}
+    if contract.SCHEMA_VERSION == 2:
+        fields.add('source05_date_audit')
     if (type(projection) is not dict or set(projection) != fields or
-            projection['mode'] != 'LATEST_ACCEPTED_NAV_WITH_EXPLICIT_PROTECTION_V1' or
+            projection['mode'] != contract.PROJECTION_MODE or
             projection['unsupported_datasets'] != 'REQUIRED_EMPTY' or
             projection['operational_state'] != 'NOT_IMPORTED_DISABLED_TRUSTED_DEFAULTS'):
         raise RestoreInvalid('MARKET_LATEST projection declaration differs.')
@@ -416,6 +451,8 @@ def _validate_projection(manifest, tables):
     for row in contract.records(tables, 'market_fundmetadatarevision'):
         if (row['evidence_id'], 'CURRENT_LOW_FREQUENCY_CLOSURE') not in declared:
             raise RestoreInvalid('MARKET_LATEST current low-frequency closure omitted.')
+    if contract.SCHEMA_VERSION == 2:
+        contract.validate_projection_extra(projection,tables)
 
 
 def _attach_latest_market_locked(market_record, package_root, restore_root, target_name, *, personal_record, owner=None):
@@ -450,6 +487,7 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
             BodyStore._check_components(packages / record.package_name)
         pm, personal_tables = load_personal(primary, packages / primary.package_name)
         mm, tables = _load_market(market, packages / market.package_name, primary, pm, personal_tables)
+        contract = _contract_for_version(mm['schema_version'])
         proof = next((r for r in RestoreTestRecord.objects.filter(backup=primary, owner=owner, status='PASS').order_by('-finished_at')
             if all(r.integrity.get(key) == pm[key] for key in ('personal_hash', 'snapshot_id', 'source_snapshot_sha256', 'schema_hash'))), None)
         if proof is None:
@@ -496,10 +534,13 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
                     'market_protectionowner', 'market_sourceadmission', 'market_rawbody', 'market_rawmarketevidence',
                     'market_observation', 'market_evidenceparse', 'market_bodyreference', 'market_fundmetadatarevision',
                     'market_sourcevalidationrecord', 'market_activescope', 'market_retentionpin'))}
-                for table, row in sorted(pending, key=lambda pair: priority[pair[0]]):
-                    columns = contract.TABLES[table]
-                    restored.execute(f'INSERT INTO "{table}" (' + ','.join('"'+c+'"' for c in columns) +
-                        ') VALUES (' + ','.join('?' for _ in columns) + ')', [row[c] for c in columns])
+                if contract.SCHEMA_VERSION == 2:
+                    contract.import_projection(restored, tables)
+                else:
+                    for table, row in sorted(pending, key=lambda pair: priority[pair[0]]):
+                        columns = contract.TABLES[table]
+                        restored.execute(f'INSERT INTO "{table}" (' + ','.join('"'+c+'"' for c in columns) +
+                            ') VALUES (' + ','.join('?' for _ in columns) + ')', [row[c] for c in columns])
                 # Restored projection is read-only and does not establish live
                 # owner coverage. Preserve source generations as provenance.
                 source_state = mm['projection']['source_state']

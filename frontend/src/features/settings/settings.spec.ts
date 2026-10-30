@@ -7,6 +7,36 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 afterEach(() => { api.state.authenticated = null })
 describe('WU038 typed system health/settings', () => {
+  it('shows confirmed-source coverage, checks and original fact dates without treating an archive as live success', async () => {
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.collectors, { confirmed_collection: { status: 'PARTIAL', reason: 'COLLECTION_COVERAGE_INCOMPLETE', sources: [
+      { source_id: 'SOURCE02', status: 'PARTIAL', reason: 'ARCHIVED_FACTS_ONLY', scope: 'FUND_METADATA', expected_count: 79,
+        enabled: true, enabled_at: '2026-10-30T00:00:00+00:00', last_attempt_at: '2026-10-30T01:00:00+00:00', checked_at: null,
+        captured_at: null, last_outcome: 'ARCHIVED_ACCEPTED', business_dates: ['2026-10-18'], item_count: 79,
+        counts: { requested: 0, received: 0, published: 79, failed: 0 }, publication_count: 1,
+        item_status_counts: { ARCHIVED_ACCEPTED: 79 }, timezone: 'Asia/Shanghai', active_start: '08:00:00', active_end: '19:00:00',
+        min_interval_seconds: 3600, max_opportunities_per_day: 12, private_path: 'C:/private/receipt', requests: ['SECRET_REQUEST'] },
+      { source_id: 'SOURCE03', status: 'NOT_AVAILABLE', reason: 'CLOSED_AS_ALLOWED', scope: 'NO_ADMITTED_LIVE_PRODUCER', expected_count: null,
+        enabled: false, enabled_at: null, last_attempt_at: null, checked_at: null, captured_at: null, last_outcome: null,
+        business_dates: [], item_count: null, counts: null, publication_count: null, item_status_counts: null,
+        timezone: 'Asia/Shanghai', active_start: null, active_end: null, min_interval_seconds: null, max_opportunities_per_day: null },
+    ] } })
+    const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
+    for (const value of ['已确认来源采集', '基金身份与规则', '79', '仅接纳封存资料', '2026-10-18', '2026-10-30', '08:00:00', '19:00:00', '12 次', '未准入实时采集']) expect(w.text()).toContain(value)
+    expect(w.findAll('details.collapsible-section')).toHaveLength(4)
+    expect(w.text()).toContain('来源验证记录')
+    for (const value of ['C:/private', 'SECRET_REQUEST']) expect(w.text()).not.toContain(value)
+    expect(w.find('input').exists()).toBe(false)
+    w.unmount()
+  })
+  it('keeps a corrupt collection report explicitly unverified alongside readable legacy evidence', async () => {
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.collectors, { confirmed_collection: { status: 'UNKNOWN', reason: 'COLLECTION_REPORTS_UNVERIFIED', sources: [] } })
+    const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
+    expect(w.text()).toContain('采集回执无法验证')
+    expect(w.get('[data-system="database"]').text()).toContain('正常')
+    w.unmount()
+  })
   it('shows retention configuration conflict without changing the retained window or investment state', async () => {
     const health = clone(wire.assets.health), settings = clone(wire.assets.settings)
     for (const policy of [health.data.retention_maintenance.current_policy, settings.data.retention_policy]) {
