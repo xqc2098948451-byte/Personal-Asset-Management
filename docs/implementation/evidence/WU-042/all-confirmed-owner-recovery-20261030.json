@@ -232,5 +232,270 @@
   "raw_auto_gc": "OFF",
   "formal_gate5_8_9": "NOT_PASSED",
   "production_or_new_fees_or_shutdown": false,
-  "native_evidence_root": "D:/Asset Manage/wu042-all-confirmed-sources-20261030/incident-weekly-finish-timeout"
+  "native_evidence_root": "D:/Asset Manage/wu042-all-confirmed-sources-20261030/incident-weekly-finish-timeout",
+  "first_cycle_completed_observation": {
+    "captured_at": "2026-10-30T09:15:39.846402+00:00",
+    "sources": {
+      "SOURCE01": {
+        "source_id": "SOURCE01",
+        "run_id": "043ef4fb-e272-4b38-b6df-f2cb1294cc7d",
+        "attempt": 1,
+        "status": "PARTIAL",
+        "attempted_at": "2026-10-30T09:01:47.249045+00:00",
+        "checked_at": "2026-10-30T09:05:11.869894+00:00",
+        "captured_at": "2026-10-30T09:04:25.204026+00:00",
+        "business_dates": [
+          "2026-10-28",
+          "2026-10-29"
+        ],
+        "counts": {
+          "failed": 20,
+          "published": 0,
+          "received": 6,
+          "requested": 26
+        },
+        "reason": "LAST_GOOD_PRESERVED",
+        "receipt_sha256": "869edb0986d749fdb2f8f840e00d20298b9bfc3d88f7cdca97b145f207146070",
+        "item_status_counts": {
+          "UNCHANGED_RECONFIRMED": 6,
+          "FAILED": 20
+        }
+      },
+      "SOURCE02": {
+        "source_id": "SOURCE02",
+        "run_id": "c5156f26-e6e2-4287-9e1b-ac0151c635ac",
+        "attempt": 1,
+        "status": "FAILED",
+        "attempted_at": "2026-10-30T09:05:18.160764+00:00",
+        "checked_at": null,
+        "captured_at": null,
+        "business_dates": [
+          "2026-10-18"
+        ],
+        "counts": {
+          "failed": 79,
+          "published": 0,
+          "received": 0,
+          "requested": 23
+        },
+        "reason": "LAST_GOOD_PRESERVED",
+        "receipt_sha256": "481d9d69810973a0621de4d6ad5f9cbd7b5ef5065ca932f385f53587fd43cf76",
+        "item_status_counts": {
+          "FAILED": 79
+        }
+      },
+      "SOURCE04": {
+        "source_id": "SOURCE04",
+        "run_id": "f2d043b2-16ec-4ed0-87bd-6a531e8a0d46",
+        "attempt": 1,
+        "status": "FAILED",
+        "attempted_at": "2026-10-30T09:08:33.163133+00:00",
+        "checked_at": null,
+        "captured_at": null,
+        "business_dates": [
+          "2025-03-05",
+          "2025-10-17",
+          "2025-11-21",
+          "2025-11-22",
+          "2026-02-03",
+          "2026-03-19",
+          "2026-05-08",
+          "2026-06-03",
+          "2026-07-08",
+          "2026-07-20",
+          "2026-07-27",
+          "2026-08-07",
+          "2026-08-19",
+          "2026-09-01",
+          "2026-09-10",
+          "2026-09-18",
+          "2026-09-22",
+          "2026-09-23",
+          "2026-09-24",
+          "2026-10-14"
+        ],
+        "counts": {
+          "failed": 79,
+          "published": 0,
+          "received": 0,
+          "requested": 23
+        },
+        "reason": "LAST_GOOD_PRESERVED",
+        "receipt_sha256": "75d92133e5f71acba0a623e606b4b77c85107b394b2df21f3413864d0e0dd8cb",
+        "item_status_counts": {
+          "FAILED": 79
+        }
+      },
+      "SOURCE05": {
+        "source_id": "SOURCE05",
+        "run_id": "f60fb3f5-935b-4e99-89d9-76619cf4e146",
+        "attempt": 1,
+        "status": "FAILED",
+        "attempted_at": "2026-10-30T09:01:23.067024+00:00",
+        "checked_at": "2026-10-30T09:01:40.563245+00:00",
+        "captured_at": null,
+        "business_dates": [],
+        "counts": {
+          "failed": 1,
+          "published": 0,
+          "received": 0,
+          "requested": 0
+        },
+        "reason": "SOURCE05_CAPTURE_OR_PUBLICATION_FAILED",
+        "receipt_sha256": "2d1627bc0240b9f0e7801745dcc23cd9059fb40f8474d2e609a6f7d184685633",
+        "item_status_counts": {}
+      },
+      "SOURCE06": {
+        "source_id": "SOURCE06",
+        "run_id": "588598a6-15dd-44df-bf06-175e564598b9",
+        "attempt": 1,
+        "status": "PUBLISHED",
+        "attempted_at": "2026-10-30T09:00:06.866880+00:00",
+        "checked_at": "2026-10-30T09:01:14.397090+00:00",
+        "captured_at": "2026-10-30T09:01:07.781476+00:00",
+        "business_dates": [
+          "2025-11-07",
+          "2026-03-04",
+          "2026-06-22",
+          "2026-06-23",
+          "2026-08-18",
+          "2026-08-28",
+          "2026-09-24"
+        ],
+        "counts": {
+          "failed": 0,
+          "published": 7,
+          "received": 7,
+          "requested": 7
+        },
+        "reason": "",
+        "receipt_sha256": "fe2bd156b9ad8472679414d92c469978c9a2a7bc18c59a2fa6eccfff9c25064c",
+        "item_status_counts": {
+          "PUBLISHED": 7
+        }
+      }
+    },
+    "runs": [
+      {
+        "key": "valuation-risk-refresh",
+        "scheduled_slot": "2026-10-30 09:13:25.531503",
+        "status": "SUCCEEDED",
+        "started_at": "2026-10-30 09:13:29.682708",
+        "finished_at": "2026-10-30 09:13:38.859345",
+        "error_category": ""
+      },
+      {
+        "key": "valuation-risk-refresh",
+        "scheduled_slot": "2026-10-30 09:08:25.531503",
+        "status": "SKIPPED",
+        "started_at": null,
+        "finished_at": "2026-10-30 09:13:29.662699",
+        "error_category": "MISSED_SLOT"
+      },
+      {
+        "key": "valuation-risk-refresh",
+        "scheduled_slot": "2026-10-30 09:03:25.531503",
+        "status": "SKIPPED",
+        "started_at": null,
+        "finished_at": "2026-10-30 09:13:29.662699",
+        "error_category": "MISSED_SLOT"
+      },
+      {
+        "key": "fund-nav-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "FAILED",
+        "started_at": "2026-10-30 09:01:45.050859",
+        "finished_at": "2026-10-30 09:05:11.975875",
+        "error_category": "SOURCE_FAILED"
+      },
+      {
+        "key": "fund-universe-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "FAILED",
+        "started_at": "2026-10-30 09:05:16.153434",
+        "finished_at": "2026-10-30 09:08:27.072611",
+        "error_category": "SOURCE_FAILED"
+      },
+      {
+        "key": "bond-contract-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "SUCCEEDED",
+        "started_at": "2026-10-30 09:00:04.945820",
+        "finished_at": "2026-10-30 09:01:14.653896",
+        "error_category": ""
+      },
+      {
+        "key": "purchase-constraint-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "FAILED",
+        "started_at": "2026-10-30 09:08:31.243267",
+        "finished_at": "2026-10-30 09:12:01.750961",
+        "error_category": "SOURCE_FAILED"
+      },
+      {
+        "key": "bond-quote-refresh",
+        "scheduled_slot": "2026-10-30 09:00:00",
+        "status": "FAILED",
+        "started_at": "2026-10-30 09:01:18.942643",
+        "finished_at": "2026-10-30 09:01:40.571818",
+        "error_category": "SOURCE_CAPTURE_FAILED"
+      }
+    ],
+    "all_sources_success_claimed": false,
+    "no_manual_retry_or_capture": true,
+    "open_collection_failures": [
+      "SOURCE01_20_NEW_NAV_TARGETS",
+      "SOURCE02_LIVE_RECONFIRMATION",
+      "SOURCE04_LIVE_RECONFIRMATION",
+      "SOURCE05_QUOTE_CAPTURE"
+    ],
+    "failure_root_cause": "NOT_ESTABLISHED"
+  },
+  "monitor_after_first_cycle": {
+    "captured_at": "2026-10-30T09:17:05.602353+00:00",
+    "monitor": {
+      "sampled_at": "2026-10-30T09:15:08.947149+00:00",
+      "status": "UNKNOWN",
+      "database": "UNKNOWN",
+      "lease": "UNKNOWN",
+      "tls_alive": "ALIVE",
+      "storage": {
+        "code_bytes": 3957426206,
+        "free_bytes": 29087617024,
+        "private_bytes": 1745530745
+      },
+      "resources": {
+        "CPUUsageNSec": 2379668597000,
+        "MemoryCurrent": 537522176,
+        "MemoryMax": 1040187392,
+        "MemoryPeak": 551612416,
+        "quota_verified": true
+      },
+      "failed_runs": null,
+      "reasons": [
+        "DATABASE_UNAVAILABLE"
+      ],
+      "backup_details": {
+        "copy_scope": "LOCAL_ONLY",
+        "daily_status": "CURRENT",
+        "error_category": null,
+        "last_encrypted_restore_at": "2026-10-30T08:11:30.224332+00:00",
+        "personal_points": 2,
+        "restore_status": "VERIFIED"
+      }
+    }
+  },
+  "separate_readonly_database_check": {
+    "captured_at": "2026-10-30T09:19:04.608722+00:00",
+    "query_only": true,
+    "database_bytes": 20664320,
+    "quick_check": "ok",
+    "foreign_key_violation": false,
+    "lease_generation": 22,
+    "lease_expires_at": "2026-10-30 09:19:32.521715",
+    "lease_heartbeat_at": "2026-10-30 09:19:02.521715",
+    "wall_seconds": 0.2676173262298107,
+    "separate_read_not_host_monitor_override": true
+  },
+  "separate_read_does_not_rewrite_monitor_unknown": true
 }
