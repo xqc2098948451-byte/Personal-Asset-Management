@@ -1,0 +1,1262 @@
+{
+  "catalogs": [
+    {
+      "path": "backend/pam/market/data/source02-v1.json",
+      "sha256": "d1c8c8f119d3a17254bcc463101cce0f5ad3081545b141dd5266236f88676fff",
+      "size": 9303954
+    },
+    {
+      "path": "backend/pam/market/data/source04-v1.json",
+      "sha256": "fbfe86fb5dda93fdf0d25f905f66db1c5181af8d9182aec7e151e2132728d42c",
+      "size": 2586764
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/work-units/FUND-CURRENT-DIRECT-SALES-FINAL-20261018-results.csv",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "aae3b4499eb0a8974e01d6fcb004211e41400b50e44fcaaa5f3a02f0599e63b6",
+      "size": 287263
+    },
+    {
+      "path": "docs/work-units/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018-identity-map.csv",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "9df370b8ea490a8c38036a985e3afab17625edc698c7ffe3b59ef0647866c3bb",
+      "size": 354968
+    },
+    {
+      "path": "docs/work-units/SOURCE02-FINAL-BUSINESS-FIELD-COVERAGE-20261019.csv",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "057f5f206dcfdeec9759c0329043771a0c926474d8024e3a2ed04cdaa3391a3c",
+      "size": 6018141
+    },
+    {
+      "path": "docs/work-units/SOURCE02-FINAL-SOURCE-POLICY-COVERAGE-20261019.json",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "1c14fc9fe2da8903f3b48c15e6a0fffdda0aa4a9ed74359b7a589c4f4c26ab71",
+      "size": 33383
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-independent-review.json",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "1cfae663956b206d8df405f206c29b7b6beda8f9e00e85c804de15a6a7182c76",
+      "size": 15861
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-owner-instruction.txt",
+      "provenance_kinds": [
+        "OWNER_POLICY_AUTHORITY"
+      ],
+      "sha256": "4f2163dc868485cef87e081a334e1cec2cdecd9ece5c0edfa80a9daaf2e19d22",
+      "size": 20644
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-review-inputs.json",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "0925091c97021b3b0e759e5850856c6915cce7314a294090957e72e70c10b685",
+      "size": 66276
+    },
+    {
+      "path": "docs/work-units/SOURCE02-OWNER-DEFAULT-DIRECT-SALES-CLOSURE-20261019-source-inputs.json",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "8c7ec37d2fa7c8aa7380ca02362ca6f266db6d0436f31fe2df78832660180172",
+      "size": 64341
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/214df15ce20cf5256b401575e2e2fda4ed5542b07c2650586f22858cdfcc6ad5.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "214df15ce20cf5256b401575e2e2fda4ed5542b07c2650586f22858cdfcc6ad5",
+      "size": 2499588
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/8219656ce49bba839b1bae1dda8b165d74689a66c19f901ba176b734925f2096.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "8219656ce49bba839b1bae1dda8b165d74689a66c19f901ba176b734925f2096",
+      "size": 1647022
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/d6bf0774e3bee4d15ab5f41f1542c22831293ea373ecbc5f0456cbca56abe86f.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "d6bf0774e3bee4d15ab5f41f1542c22831293ea373ecbc5f0456cbca56abe86f",
+      "size": 1646865
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/2f95fd6d4d498a6d7e03f721a6692b8aaca9b49111d5edbf9e10a5ca80f4701e.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "2f95fd6d4d498a6d7e03f721a6692b8aaca9b49111d5edbf9e10a5ca80f4701e",
+      "size": 681288
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/4158b564db7aeda3e0273fcb4391b60efb9003695cf0ec158d118d2be6fda307.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "4158b564db7aeda3e0273fcb4391b60efb9003695cf0ec158d118d2be6fda307",
+      "size": 1281798
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/433cfd1c3189503b2ec8fef2690e36bac76c99dfa71f035d492125e03d34f690.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "433cfd1c3189503b2ec8fef2690e36bac76c99dfa71f035d492125e03d34f690",
+      "size": 2411451
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/5dc3aae068141cc1b52cd1a181c2261e3cb93a5ee4972193f228a2880f5a0d33.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "5dc3aae068141cc1b52cd1a181c2261e3cb93a5ee4972193f228a2880f5a0d33",
+      "size": 2152653
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/6e43ea3e60c3b986e5e695bf9f467357def21d6d6ade4eb84f3db503e48b2dcb.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "6e43ea3e60c3b986e5e695bf9f467357def21d6d6ade4eb84f3db503e48b2dcb",
+      "size": 1121858
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/7791c8dee909476b62b2a0c9f6038854db9d518e04529b04f1b495bfd762c815.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "7791c8dee909476b62b2a0c9f6038854db9d518e04529b04f1b495bfd762c815",
+      "size": 1243337
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/81f3fdaee5e9301d3a2e52c8ebce66c02ac431666af97ee7aa91d1d118b0909d.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "81f3fdaee5e9301d3a2e52c8ebce66c02ac431666af97ee7aa91d1d118b0909d",
+      "size": 1919365
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a245dd2df765b9096cdc015ccb47d0de7f6a2a5ad418ef1edaeb3dc2b6a0868c.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "a245dd2df765b9096cdc015ccb47d0de7f6a2a5ad418ef1edaeb3dc2b6a0868c",
+      "size": 1183441
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/a4c3480621c49aca6379abb794976bd48051793271f02aba7f1688d79b095622.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "a4c3480621c49aca6379abb794976bd48051793271f02aba7f1688d79b095622",
+      "size": 930239
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/b22101917fc0d8383f2403184dc712e1200237684174d2cf8332635efa7f68f7.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "b22101917fc0d8383f2403184dc712e1200237684174d2cf8332635efa7f68f7",
+      "size": 2264032
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "ca12bbc9f6bc42aa6221d76be986a0b8971a56e63d0fdb21bbcda779a4b3dfde",
+      "size": 816082
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "d36aa414374fff88e259b979b553d78a2654b986de6534cfe9533ab30e79ce33",
+      "size": 790287
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063",
+      "size": 754937
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e07097780c26e302776b5b40c98022c9ff11a407a04ce79f32620737702488c8.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "e07097780c26e302776b5b40c98022c9ff11a407a04ce79f32620737702488c8",
+      "size": 628916
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e213a48eb433840cf655a753b5a67c23a83347fd004be3b9602d9e868efefa18.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "e213a48eb433840cf655a753b5a67c23a83347fd004be3b9602d9e868efefa18",
+      "size": 1811783
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0",
+      "size": 1015971
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/ec4a257e78967616ab29e80ccb6173e092c5b057f5922ddec384cd0bfbd62444.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "ec4a257e78967616ab29e80ccb6173e092c5b057f5922ddec384cd0bfbd62444",
+      "size": 944076
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-CURRENT-SHARE-VECTOR-R2-20261017/r1-reference/ee128b0f5e4a42cc0f6cc65ac47df0fa6b95f9f4b73cb83e33b657432ec19f3a.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "ee128b0f5e4a42cc0f6cc65ac47df0fa6b95f9f4b73cb83e33b657432ec19f3a",
+      "size": 823968
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/2acc8c45f1cbe27fd100c1230ebc014950d8f220e90868173b5f5955a12d3abe.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "2acc8c45f1cbe27fd100c1230ebc014950d8f220e90868173b5f5955a12d3abe",
+      "size": 97849
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/54eda7edcaf2f91c0899b44f7056e4ef1baf8c31250c6e3dbb8e44d20b0fc6a2.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "54eda7edcaf2f91c0899b44f7056e4ef1baf8c31250c6e3dbb8e44d20b0fc6a2",
+      "size": 98250
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/588e0c228dfc88ae02fa15a8d9b7de271d955ebe75fa2a0e256220e88685171d.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "588e0c228dfc88ae02fa15a8d9b7de271d955ebe75fa2a0e256220e88685171d",
+      "size": 97974
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/61d98aa6414ff9230e54e7e7f8d2670a571bef422ede5ae82c81cc8c5725c0fb.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "61d98aa6414ff9230e54e7e7f8d2670a571bef422ede5ae82c81cc8c5725c0fb",
+      "size": 100571
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/70d4199c9a067fdeb6c226c476c674d8eaa99a560c3ca095d9f183a958071a13.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "70d4199c9a067fdeb6c226c476c674d8eaa99a560c3ca095d9f183a958071a13",
+      "size": 95250
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/87d23da3321d76f784bd8778517adecb9b4a406b46fcfbaf02bd96c70cd911ac.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "87d23da3321d76f784bd8778517adecb9b4a406b46fcfbaf02bd96c70cd911ac",
+      "size": 98508
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/898a45bcb481882ea52ab601d7e084ba50067915ec6d3b216b9808a6f169b5db.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "898a45bcb481882ea52ab601d7e084ba50067915ec6d3b216b9808a6f169b5db",
+      "size": 102906
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/8d963e78283d8df1aa2da77abcc48d839f7c4f28223df9a2ffabd593cf3fdee6.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "8d963e78283d8df1aa2da77abcc48d839f7c4f28223df9a2ffabd593cf3fdee6",
+      "size": 95150
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/9b8bc7289ba43574df831b886d0421bc27b7536588325c9ef01a9145793c8f6f.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "9b8bc7289ba43574df831b886d0421bc27b7536588325c9ef01a9145793c8f6f",
+      "size": 95309
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/a699043c9bff9d16c6369ba8e444c4d4770707b72dab8f5d5a30fc11560476ec.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "a699043c9bff9d16c6369ba8e444c4d4770707b72dab8f5d5a30fc11560476ec",
+      "size": 95245
+    },
+    {
+      "path": "docs/work-units/evidence/FUND-EID-NAV-VALIDATION-20261018/raw/f5eb4235e868711e9dcbc71d8c691851fbe04e4354caa82aef73eb7a0dbbc862.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "f5eb4235e868711e9dcbc71d8c691851fbe04e4354caa82aef73eb7a0dbbc862",
+      "size": 95248
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/01d7ac79b2d6eb11c6c9d1fd6b28180d010bac10b7353be01f5cb6dfec871d06.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "01d7ac79b2d6eb11c6c9d1fd6b28180d010bac10b7353be01f5cb6dfec871d06",
+      "size": 98385
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/046192bd0b604d0a3696440181d7390758c4a1e1aacc9a35d963c0f300e3bdb3.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "046192bd0b604d0a3696440181d7390758c4a1e1aacc9a35d963c0f300e3bdb3",
+      "size": 43272
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/0904bfba37208b2c8da6464232e540b054e1d1f0c2997d8be5a9e87f5675ab9a.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "0904bfba37208b2c8da6464232e540b054e1d1f0c2997d8be5a9e87f5675ab9a",
+      "size": 217471
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/0b27f79cc6a53605f5ec166b178964ec14d409cef5b59e4035c1a95cfa0c729a.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "0b27f79cc6a53605f5ec166b178964ec14d409cef5b59e4035c1a95cfa0c729a",
+      "size": 89427
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/0b2a994506c50c650420e90a6f04f02565ca65d22a8df0a86d5b79f483af906b.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "0b2a994506c50c650420e90a6f04f02565ca65d22a8df0a86d5b79f483af906b",
+      "size": 387856
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/0b5204d599e160b780d14aff44cb43b8125b3300ead1e15d796bb88a887b6726.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "0b5204d599e160b780d14aff44cb43b8125b3300ead1e15d796bb88a887b6726",
+      "size": 1566
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/0becdf0ca5b59af5776e364a996875e9d4decc186a1889657184450ca102c6cc.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "0becdf0ca5b59af5776e364a996875e9d4decc186a1889657184450ca102c6cc",
+      "size": 130682
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/0dfd27afece9ccceeda9eace5676f4bb2a43f4781dcf8bf9d16e22e1ccc75acb.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "0dfd27afece9ccceeda9eace5676f4bb2a43f4781dcf8bf9d16e22e1ccc75acb",
+      "size": 7456
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/12a6c3dc92f351b30701beebf2ab1da4847d47191a2e1f8e7a3c89409ba3bb53.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "12a6c3dc92f351b30701beebf2ab1da4847d47191a2e1f8e7a3c89409ba3bb53",
+      "size": 40906
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/1986ad3db4c5aa3c22c1dede5f8da85d28b2a0cae59546623dd981203b6f157b.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "1986ad3db4c5aa3c22c1dede5f8da85d28b2a0cae59546623dd981203b6f157b",
+      "size": 391632
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/19fc9b7242f75db97e1fdd5f1bbf7b26eea03be52d06f2bfe89aac6523ad9d19.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "19fc9b7242f75db97e1fdd5f1bbf7b26eea03be52d06f2bfe89aac6523ad9d19",
+      "size": 228182
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/1d1ebffac3d767a76a020ba45d5ad8db2044a2b500f525f3cadd45c5eaf026ea.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "1d1ebffac3d767a76a020ba45d5ad8db2044a2b500f525f3cadd45c5eaf026ea",
+      "size": 47135
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/1e1e21b35994e9da5d7897df33ee6414e030f20a4294175a9ef2f717ece89c39.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "1e1e21b35994e9da5d7897df33ee6414e030f20a4294175a9ef2f717ece89c39",
+      "size": 109185
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/208f9d0f6ce50ee0fd13841bb26af8ddd0150a9847a5b11d5b7356e890b91526.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "208f9d0f6ce50ee0fd13841bb26af8ddd0150a9847a5b11d5b7356e890b91526",
+      "size": 1720
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/20c0dd196cc6fe4981451b84f13d2573926d3d7611124ad88c50eee2bcdc6863.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "20c0dd196cc6fe4981451b84f13d2573926d3d7611124ad88c50eee2bcdc6863",
+      "size": 177056
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/2841e72e08b81dde9f1610e049e33bf8e793ddf7ed2d00d43015a3f7cdc22092.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "2841e72e08b81dde9f1610e049e33bf8e793ddf7ed2d00d43015a3f7cdc22092",
+      "size": 563911
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/28f81c6a5df31cb336da16e4073f8bee438698e9e17c0cbd39bc09a293f4fc11.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "28f81c6a5df31cb336da16e4073f8bee438698e9e17c0cbd39bc09a293f4fc11",
+      "size": 181942
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/29929f42d2e4718eb777163b46811ff821224d669e9fcefcf8fc434cfeabbe0c.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "29929f42d2e4718eb777163b46811ff821224d669e9fcefcf8fc434cfeabbe0c",
+      "size": 62725
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/2cea72cc65eba4deef6e7ede82869ea0f3c64b32b82ffef7787245dfb7fd9cb4.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "2cea72cc65eba4deef6e7ede82869ea0f3c64b32b82ffef7787245dfb7fd9cb4",
+      "size": 128987
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/2d1a1735926d3f27112efc2f490e491015a6eff9f1765ea331c8b35bb3f719c4.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "2d1a1735926d3f27112efc2f490e491015a6eff9f1765ea331c8b35bb3f719c4",
+      "size": 1325
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/2dcb25239d1a9a45884859ef02fb09141755d08fef2144457b12720a0fe27cb9.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "2dcb25239d1a9a45884859ef02fb09141755d08fef2144457b12720a0fe27cb9",
+      "size": 4561
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/2f65e7a908887a8f405d9b34e418bef1626ec7f90c89a94e74ea56e05c0bb52e.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "2f65e7a908887a8f405d9b34e418bef1626ec7f90c89a94e74ea56e05c0bb52e",
+      "size": 892991
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/2f895b220dc2b3752c9d84e211cb0af65b0896a73088fb1fa22aed7a5dfc9754.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "2f895b220dc2b3752c9d84e211cb0af65b0896a73088fb1fa22aed7a5dfc9754",
+      "size": 94477
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/31ac9a8e342bbbe5e92a2f99d1d610a3a0857c7d70fcb32e48b51f9ca66aa4ca.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "31ac9a8e342bbbe5e92a2f99d1d610a3a0857c7d70fcb32e48b51f9ca66aa4ca",
+      "size": 1571
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/320bd4cfe9b7e36cd60d604501d04e532f2a3d6fd44fdd897119dbf559aaa251.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "320bd4cfe9b7e36cd60d604501d04e532f2a3d6fd44fdd897119dbf559aaa251",
+      "size": 860740
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/33b2d824ece7f2dcd25be4bfef2ab64d36dbb1492dd079e05ef5f65c0a20a88f.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "33b2d824ece7f2dcd25be4bfef2ab64d36dbb1492dd079e05ef5f65c0a20a88f",
+      "size": 859698
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/369faa78ee10d732392472dd72b86ec2d7b3d4f7a519ce1b15033fa5436a3a2f.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "369faa78ee10d732392472dd72b86ec2d7b3d4f7a519ce1b15033fa5436a3a2f",
+      "size": 103869
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/39632b2f5297230c85f11cf2dec15a6b6e5192adf00368f384fe229b5aff7b3a.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "39632b2f5297230c85f11cf2dec15a6b6e5192adf00368f384fe229b5aff7b3a",
+      "size": 118245
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/3aedc6d772404f65bf09c613e581f3815ba7f5964dfacd7ee4d5c5ed40d9c9c6.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "3aedc6d772404f65bf09c613e581f3815ba7f5964dfacd7ee4d5c5ed40d9c9c6",
+      "size": 4645
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/3dcfe191bb62c7e8a434cb724496640faeb686f3a18492f17363a61d6b3f1c63.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "3dcfe191bb62c7e8a434cb724496640faeb686f3a18492f17363a61d6b3f1c63",
+      "size": 2154
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/3f1349faa3cb54e82fe13554dc33e14b8680d52eb8a5882975c47677816ba108.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "3f1349faa3cb54e82fe13554dc33e14b8680d52eb8a5882975c47677816ba108",
+      "size": 95740
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/41437916a42580adfa3933a3d5870242d4c8ad33486b991ad5fd78268743c967.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "41437916a42580adfa3933a3d5870242d4c8ad33486b991ad5fd78268743c967",
+      "size": 293088
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/464be8e4a7713ab926a7bf1a74d943163862708ed350cabca5fa30386e8da4d2.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "464be8e4a7713ab926a7bf1a74d943163862708ed350cabca5fa30386e8da4d2",
+      "size": 4978
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/46b431dcbe50c964871a476b11f660607f5fdce938202b5e3ba455852c45e4e7.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "46b431dcbe50c964871a476b11f660607f5fdce938202b5e3ba455852c45e4e7",
+      "size": 65002
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/489aaa119cc0f00e726d5d069cbbd1893fd3e05e7a7ad48884500ef2bb56fef9.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "489aaa119cc0f00e726d5d069cbbd1893fd3e05e7a7ad48884500ef2bb56fef9",
+      "size": 1543
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/4d2b272e5ae30988bb4c7dad9e8b9fb050cee5edde3562a13ea8deace45c3c40.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "4d2b272e5ae30988bb4c7dad9e8b9fb050cee5edde3562a13ea8deace45c3c40",
+      "size": 95362
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/4f0431882265c7d9007b814f19e758b35440c64197526809455dc05b74c992a4.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "4f0431882265c7d9007b814f19e758b35440c64197526809455dc05b74c992a4",
+      "size": 150151
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/528f77ff451916b8f510dcce5b416d5974913a9e12da6dd1ce6942bc6141a7e1.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "528f77ff451916b8f510dcce5b416d5974913a9e12da6dd1ce6942bc6141a7e1",
+      "size": 859446
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/54fd330761de109b7d32b6088baa72b490c0ee49cb64a8b9f95d833900470488.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "54fd330761de109b7d32b6088baa72b490c0ee49cb64a8b9f95d833900470488",
+      "size": 568322
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/55df7b17296af92ef13830a346a2481da18cebbc3e4f8b98763c1fc06674c471.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "55df7b17296af92ef13830a346a2481da18cebbc3e4f8b98763c1fc06674c471",
+      "size": 2268
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/574ee21650b4c474652f5a08fb858d937f08d3f5d2b272a9bfa68433732cf7a7.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "574ee21650b4c474652f5a08fb858d937f08d3f5d2b272a9bfa68433732cf7a7",
+      "size": 42826
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/57fffa94783cd72d7bebbb68b9d88ff73823c4b77e5634dfdbc3cba8c5a5a046.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "57fffa94783cd72d7bebbb68b9d88ff73823c4b77e5634dfdbc3cba8c5a5a046",
+      "size": 2022878
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/5aa1ab382503fba9aec6054bf6a1a3926203239000e7e15c2baad32f6b03e66e.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "5aa1ab382503fba9aec6054bf6a1a3926203239000e7e15c2baad32f6b03e66e",
+      "size": 181735
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/5b0820560e3ab052354d4a67c0b9eaaea36ed0571770c06f29419b86e0ea00f9.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "5b0820560e3ab052354d4a67c0b9eaaea36ed0571770c06f29419b86e0ea00f9",
+      "size": 177046
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/5b40bb4ff5dbff78b0fda403e3f3ffce7352686aeed86dd6a76089f05a9a7109.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "5b40bb4ff5dbff78b0fda403e3f3ffce7352686aeed86dd6a76089f05a9a7109",
+      "size": 581546
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/5f5df36d60fd16b318ecac7ba460a140aac14ed9fd53d4b8c44c8a4c2eb11c9d.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "5f5df36d60fd16b318ecac7ba460a140aac14ed9fd53d4b8c44c8a4c2eb11c9d",
+      "size": 307347
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/5fd70f3e72bf180c911f166ef3a7a435c72dd0c15d19290dea65e776cb5bdf8b.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "5fd70f3e72bf180c911f166ef3a7a435c72dd0c15d19290dea65e776cb5bdf8b",
+      "size": 861524
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/60ff546bf11fb4083e527c6e69d58ec7ed339a5ba1e35811ed71e568750f4822.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "60ff546bf11fb4083e527c6e69d58ec7ed339a5ba1e35811ed71e568750f4822",
+      "size": 1602
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/63dbf3b198fc4e7f5c67da14d43a3b46755e788601aeb9b3a4ddef34cf9cf2cb.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "63dbf3b198fc4e7f5c67da14d43a3b46755e788601aeb9b3a4ddef34cf9cf2cb",
+      "size": 2081
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/6655ddb280628316e7985e13333fc207cff75934082a27af8b6028b58f8d2f3f.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "6655ddb280628316e7985e13333fc207cff75934082a27af8b6028b58f8d2f3f",
+      "size": 92489
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/66d5fb50dd2ded9586fecaf45d8a16fdcf31663a34664b8a7731ecd28cb0102b.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "66d5fb50dd2ded9586fecaf45d8a16fdcf31663a34664b8a7731ecd28cb0102b",
+      "size": 2902
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/6a6537c6ac2e04286f8828f070fca866074ec4bcafaa2682c87f4c561ee64a18.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "6a6537c6ac2e04286f8828f070fca866074ec4bcafaa2682c87f4c561ee64a18",
+      "size": 130788
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/6d26570b680066bf6389a13b223c169503796dfd86bc63986f616d769926a1d0.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "6d26570b680066bf6389a13b223c169503796dfd86bc63986f616d769926a1d0",
+      "size": 97677
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/6f3f62ad0c96b5668e9652dbcbc1ea0de06b0df61e73bec5f02fb2f241195804.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "6f3f62ad0c96b5668e9652dbcbc1ea0de06b0df61e73bec5f02fb2f241195804",
+      "size": 4643
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/77b02fecc88469410493e0885d61dcd3478480f46c39a0334f699b2869cb4c79.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "77b02fecc88469410493e0885d61dcd3478480f46c39a0334f699b2869cb4c79",
+      "size": 142211
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/78aad9e4e5383de6cfdb0575693f47e874a7d883f49ab9741308506585408e19.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "78aad9e4e5383de6cfdb0575693f47e874a7d883f49ab9741308506585408e19",
+      "size": 174140
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/7c31ebb746b90fb68431458f3cb12d5ef559dd486f1e16448530e3830ea3d2ab.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "7c31ebb746b90fb68431458f3cb12d5ef559dd486f1e16448530e3830ea3d2ab",
+      "size": 1503
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/806d138d321b13902e6c1782bae8633e0c3f1421db3490ccadb092866c6b8f26.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "806d138d321b13902e6c1782bae8633e0c3f1421db3490ccadb092866c6b8f26",
+      "size": 292809
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/83195d2289a12fd5cbea170b929c79ca0f29a41a973c59ca6ed644439dc282ed.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "83195d2289a12fd5cbea170b929c79ca0f29a41a973c59ca6ed644439dc282ed",
+      "size": 46105
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/83f06d6288ae8000a1be6a6d7dafcb5b2c21454128999f35e0ee268bb5bb3ffa.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "83f06d6288ae8000a1be6a6d7dafcb5b2c21454128999f35e0ee268bb5bb3ffa",
+      "size": 98371
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/842d8bd0354fa4858533f0cd5107790e23b98793d553eecee667df1c70907b30.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "842d8bd0354fa4858533f0cd5107790e23b98793d553eecee667df1c70907b30",
+      "size": 95132
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/937f8410ed075abb2ade8d27462c6f1e871d17c4c9b03c52150607f9c86a41bf.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "937f8410ed075abb2ade8d27462c6f1e871d17c4c9b03c52150607f9c86a41bf",
+      "size": 894982
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/9caf35e57efcde97e43c7c241eec8754c6c92ae315bbe5a7a790b870a4cff58d.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "9caf35e57efcde97e43c7c241eec8754c6c92ae315bbe5a7a790b870a4cff58d",
+      "size": 70512
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/a022ae0bb77d7997ae6dacf0c1c44d992f76c1e9ec043aa8a15896093b2be374.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "a022ae0bb77d7997ae6dacf0c1c44d992f76c1e9ec043aa8a15896093b2be374",
+      "size": 128899
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/a37ac325f81dfeb49ecbad1396686d1d30dc7667db9509d235f86458daa13fcf.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "a37ac325f81dfeb49ecbad1396686d1d30dc7667db9509d235f86458daa13fcf",
+      "size": 113021
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/a79b64b7e4708ecda69decc4cf35bc433ee37ea43ac42e837429a7e14b6fbabf.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "a79b64b7e4708ecda69decc4cf35bc433ee37ea43ac42e837429a7e14b6fbabf",
+      "size": 275655
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/ab993b7be838b8c5218b735bc65de8938ec9fc7e3bcdc31f25d67a07db233ad6.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "ab993b7be838b8c5218b735bc65de8938ec9fc7e3bcdc31f25d67a07db233ad6",
+      "size": 390381
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/aeb54e75141c0e104bef95bfe59e1ca52e34f4f83cb0997d01b37b20714e3dcd.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "aeb54e75141c0e104bef95bfe59e1ca52e34f4f83cb0997d01b37b20714e3dcd",
+      "size": 1468
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/aefffb1fa2ee8aa5d6bad3ec16b4a9479c632b38794d61c7c9c54e0255de1f79.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "aefffb1fa2ee8aa5d6bad3ec16b4a9479c632b38794d61c7c9c54e0255de1f79",
+      "size": 1623
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/af1340491fe38ac182a4b41bdf22e57375d2275d6a8edd8053ead70d741a8472.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "af1340491fe38ac182a4b41bdf22e57375d2275d6a8edd8053ead70d741a8472",
+      "size": 2121
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/af8268de0cdc445e03213a80890a00b9aa774665e014cc62e781e603fbf5dae1.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "af8268de0cdc445e03213a80890a00b9aa774665e014cc62e781e603fbf5dae1",
+      "size": 298150
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/b020ba99a4b448c08bc24c8649a6c4cf94226349cb0d1096907e0c0aabe3bd06.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "b020ba99a4b448c08bc24c8649a6c4cf94226349cb0d1096907e0c0aabe3bd06",
+      "size": 1380
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/b06cc1f352e84602f0abbc0ca678ac5002bd8bd24b6a5ace10f73e0ee3334d28.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "b06cc1f352e84602f0abbc0ca678ac5002bd8bd24b6a5ace10f73e0ee3334d28",
+      "size": 95522
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/b0bacc1c8567d8c8ae219e5b7e321e0c9fc69ba3ead5c610165cc06453ec97db.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "b0bacc1c8567d8c8ae219e5b7e321e0c9fc69ba3ead5c610165cc06453ec97db",
+      "size": 215841
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/b522ed35623089a2cf18bad8c401567cef50f07ec707949b3c2afb6d00f9be55.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "b522ed35623089a2cf18bad8c401567cef50f07ec707949b3c2afb6d00f9be55",
+      "size": 115021
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/b9c7cdd5a9919dd6e66b1d39dd4f6929259c9a09965ffb7ddd9c695b047a7913.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "b9c7cdd5a9919dd6e66b1d39dd4f6929259c9a09965ffb7ddd9c695b047a7913",
+      "size": 61923
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/b9dc464bd675132c9f6bdc6e92ea5e7f0b22a736ab8c885d8a4bed80335a5205.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "b9dc464bd675132c9f6bdc6e92ea5e7f0b22a736ab8c885d8a4bed80335a5205",
+      "size": 288837
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/bbf49dc0dd5abf31213ab55cade540d3d32d141f541f5c3ed5014ed4226f6030.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "bbf49dc0dd5abf31213ab55cade540d3d32d141f541f5c3ed5014ed4226f6030",
+      "size": 194859
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/bc8a3908b52fbb5a378b82e57b7c84f78e3b4025561649c628c1ab3811a4d579.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "bc8a3908b52fbb5a378b82e57b7c84f78e3b4025561649c628c1ab3811a4d579",
+      "size": 1595
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/bfce427e8eee67188745cc8affc36c12bddcd03c57441a613d3818c978fe61f5.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "bfce427e8eee67188745cc8affc36c12bddcd03c57441a613d3818c978fe61f5",
+      "size": 2837
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/c3c46ae9f3b7841431fe5949d00361431006f7e369b151963c2e8196813f8844.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "c3c46ae9f3b7841431fe5949d00361431006f7e369b151963c2e8196813f8844",
+      "size": 181943
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/c4fb3209fbc0d210f25acce0e9a01bec1810d4c1dd7f0ef70b363e2157253590.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "c4fb3209fbc0d210f25acce0e9a01bec1810d4c1dd7f0ef70b363e2157253590",
+      "size": 95557
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/c6586c3cb94a3ba314f063329881fe575a05b8950a682f7e8391674e9d5121ee.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "c6586c3cb94a3ba314f063329881fe575a05b8950a682f7e8391674e9d5121ee",
+      "size": 64105
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/c6cd413990e712213d4c138915f92e6d5c296140ae8d4e3fe71a90a08e6344fa.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "c6cd413990e712213d4c138915f92e6d5c296140ae8d4e3fe71a90a08e6344fa",
+      "size": 365150
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/c79fc64b9fa57f6b4fdc3363ac0da27da43b3eedb5a28c95c6d41b5c7673b9f2.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "c79fc64b9fa57f6b4fdc3363ac0da27da43b3eedb5a28c95c6d41b5c7673b9f2",
+      "size": 127141
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/c8201966e04ee3d629e69e8b20602771735c7570c4fdfe60c09854bbcd294fc9.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "c8201966e04ee3d629e69e8b20602771735c7570c4fdfe60c09854bbcd294fc9",
+      "size": 366720
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/cb6f1fba50ba518cf89c2cf21ab81d4dfc4fd195b983216e2afcdf63a858e3cc.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "cb6f1fba50ba518cf89c2cf21ab81d4dfc4fd195b983216e2afcdf63a858e3cc",
+      "size": 256825
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/cbdd37368792d7ce3f6c7e367f53708259cb17c01fa07537e3875456afe58c6b.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "cbdd37368792d7ce3f6c7e367f53708259cb17c01fa07537e3875456afe58c6b",
+      "size": 2254
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/cea163799532b6b79d5d93899a9e2f7785473ccd2142c5d9cf712fa4ae79c078.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "cea163799532b6b79d5d93899a9e2f7785473ccd2142c5d9cf712fa4ae79c078",
+      "size": 217176
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/d1fb4baf332192294e4db28889430f91c9b50659d4d0069c5ef672ba20ccaf26.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "d1fb4baf332192294e4db28889430f91c9b50659d4d0069c5ef672ba20ccaf26",
+      "size": 177481
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/d5018a9e5648097e76133c5a196cc5d066f19c0932bca381de126532f845a756.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "d5018a9e5648097e76133c5a196cc5d066f19c0932bca381de126532f845a756",
+      "size": 2950
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/d5097805f1f6ec2a7221ccc7317e306de394019c32c82801a6a4c66271943fe2.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "d5097805f1f6ec2a7221ccc7317e306de394019c32c82801a6a4c66271943fe2",
+      "size": 147438
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/dcb0a6d87f80cba4a8261b6756a10e5242bf7939811f0ab2b9a5a6821063080c.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "dcb0a6d87f80cba4a8261b6756a10e5242bf7939811f0ab2b9a5a6821063080c",
+      "size": 86972
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/dd5d6385e021d5ba303f33f845554ef1fcf65c26240fa6a79c969fae7ec3c86a.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "dd5d6385e021d5ba303f33f845554ef1fcf65c26240fa6a79c969fae7ec3c86a",
+      "size": 227223
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/ddb804d58cd406f9540b7a2dc5ca0f703743f25f4b3e9e9c23c08898433c3d89.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "ddb804d58cd406f9540b7a2dc5ca0f703743f25f4b3e9e9c23c08898433c3d89",
+      "size": 64347
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/df5e46e093945e5f959f6310897f88a2427e6b0ed9b454b7d0ee7864560e1fab.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "df5e46e093945e5f959f6310897f88a2427e6b0ed9b454b7d0ee7864560e1fab",
+      "size": 95130
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/e8b917898578b62d32dea1247e696bd82974f9aaddc3d3a5f64f8bf4340d1e85.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "e8b917898578b62d32dea1247e696bd82974f9aaddc3d3a5f64f8bf4340d1e85",
+      "size": 98127
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/ec025953f74b031f398bc9a8c23903d578adb1eac9c55aa7c8ddcf72266e1b59.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "ec025953f74b031f398bc9a8c23903d578adb1eac9c55aa7c8ddcf72266e1b59",
+      "size": 40830
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/ee0d5c6c90a2c39445eee7a770bb24ab2ea5099129a1e4c52ccf8f4bfa74bb7c.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "ee0d5c6c90a2c39445eee7a770bb24ab2ea5099129a1e4c52ccf8f4bfa74bb7c",
+      "size": 882489
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/f41bffd1f45a1fced00044e80b0e1269a14e70adfd3d3b39bd9e04c2e29a7f43.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "f41bffd1f45a1fced00044e80b0e1269a14e70adfd3d3b39bd9e04c2e29a7f43",
+      "size": 887469
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/f4f94fca705173fd48cb570c577a2b2c9cfcbbfe722e64a1b19dff4bf5de29fc.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "f4f94fca705173fd48cb570c577a2b2c9cfcbbfe722e64a1b19dff4bf5de29fc",
+      "size": 61991
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/f7712986299a17ac14fed81979b8e7e602687c7b1da2619c69a24724f34c051e.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "f7712986299a17ac14fed81979b8e7e602687c7b1da2619c69a24724f34c051e",
+      "size": 1606
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/f7742d292345583516195b1a4217639aa40e10136e674759ad424604474848ee.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "f7742d292345583516195b1a4217639aa40e10136e674759ad424604474848ee",
+      "size": 289919
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE02-EID-UNIFIED-FORMAL-SOURCE-20261018/raw/fb7a1f366f4155a714f384c63c747154c41e29a2de687b038c2dac80fa2cfe2d.body",
+      "provenance_kinds": [
+        "OFFICIAL_ARCHIVED_RESPONSE"
+      ],
+      "sha256": "fb7a1f366f4155a714f384c63c747154c41e29a2de687b038c2dac80fa2cfe2d",
+      "size": 44596
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/raw/1593003-4d2a2dc876622b04523699b4acb905dc0d0794d91f87400e87e8e30f4529e19b.pdf",
+      "provenance_kinds": [
+        "OFFICIAL_PUBLIC_BODY"
+      ],
+      "sha256": "4d2a2dc876622b04523699b4acb905dc0d0794d91f87400e87e8e30f4529e19b",
+      "size": 124723
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/raw/1593120-928f455d2ca301246da436440592645746f82bd3d1650f29faeaf3ec101e411b.pdf",
+      "provenance_kinds": [
+        "OFFICIAL_PUBLIC_BODY"
+      ],
+      "sha256": "928f455d2ca301246da436440592645746f82bd3d1650f29faeaf3ec101e411b",
+      "size": 475752
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/raw/1593573-f15c176acce757850c37ba807261957e53363f23cae0cc883fb45052296e6f1a.pdf",
+      "provenance_kinds": [
+        "OFFICIAL_PUBLIC_BODY"
+      ],
+      "sha256": "f15c176acce757850c37ba807261957e53363f23cae0cc883fb45052296e6f1a",
+      "size": 275231
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/raw/1593680-5db3867f2cf19c4369b1f8b6ae114f05987fa0c35e2862b68a261dfe32d69336.pdf",
+      "provenance_kinds": [
+        "OFFICIAL_PUBLIC_BODY"
+      ],
+      "sha256": "5db3867f2cf19c4369b1f8b6ae114f05987fa0c35e2862b68a261dfe32d69336",
+      "size": 143221
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/raw/1593862-e401e0c820ed2a2383e3393346c10b466e8118c682916c2896dc07189403ad63.pdf",
+      "provenance_kinds": [
+        "OFFICIAL_PUBLIC_BODY"
+      ],
+      "sha256": "e401e0c820ed2a2383e3393346c10b466e8118c682916c2896dc07189403ad63",
+      "size": 186753
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/raw/1594322-f4dc903a3e6d277ff5d193b1e35c4d59662d11f07aedad267d8f1c866f8a829b.pdf",
+      "provenance_kinds": [
+        "OFFICIAL_PUBLIC_BODY"
+      ],
+      "sha256": "f4dc903a3e6d277ff5d193b1e35c4d59662d11f07aedad267d8f1c866f8a829b",
+      "size": 90641
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/raw/1595036-9b6f384d9f03d30ccca1576025fff44c9966e6bf1ec6f57885e99fbbb7fe6f54.pdf",
+      "provenance_kinds": [
+        "OFFICIAL_PUBLIC_BODY"
+      ],
+      "sha256": "9b6f384d9f03d30ccca1576025fff44c9966e6bf1ec6f57885e99fbbb7fe6f54",
+      "size": 232962
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/raw/969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a.json",
+      "provenance_kinds": [
+        "OFFICIAL_PUBLIC_BODY"
+      ],
+      "sha256": "969272c2c2c43ade35816ecf0670d9a49984ede2541399b6cbddb945ce74189a",
+      "size": 66
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/source04-final-catalog-manifest.jsonl",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "dbf7557d850b305166bc156f99ef853b755c89a25eb444962571b4514d41cbc1",
+      "size": 51474
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/source04-holiday-request-manifest.jsonl",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "17d69b00373b3a31b9bb7b39fc2467bf5de004411d1bfb7853dfd3c15a4c6281",
+      "size": 9296
+    },
+    {
+      "path": "docs/work-units/evidence/SOURCE04-WU016-20261019/validation-matrix.json",
+      "provenance_kinds": [
+        "ACCEPTED_LOCAL_ARTIFACT"
+      ],
+      "sha256": "b736121ec353da5ff72030844985d5f4d82fba370b80c4216deaadc6e358a88c",
+      "size": 1398011
+    }
+  ],
+  "kind": "PAMAllConfirmedRequiredRuntimeArtifacts",
+  "new_source_authority": false,
+  "reference_commit": "b9999219d0e29ebe0b55dbe2c093211d7a01fb3e",
+  "schema_version": 1,
+  "scope": "EXISTING_ACCEPTED_SOURCE02_AND_SOURCE04_BOOTSTRAP_INPUTS",
+  "total_bytes": 60777317
+}
