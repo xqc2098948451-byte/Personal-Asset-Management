@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "kind": "PAMReadOnlyFrontendOverlay",
+  "owner_request_sha256": "5fa579aa5370cf9d54f262779a3bed307a7e0ed7299c24cab1d84b79ab5516c7",
+  "source_work": "290c26f47e8320dd4e69e935c51a8397421f9d21",
+  "integrated_code_main": "03df3dde15518dcbe4b93304354ad6f1f0cba719",
+  "frontend_tree": "b0812c0e0098767e9f2779b8a7aa33cf51df4615",
+  "package_lock_sha256": "b9a7ba2e54d20483f71919f145f4f4f6a36a67a35cebf99e9f9b31dbab668d07",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-strategy-validation-03df3dde15518dcbe4b93304354ad6f1f0cba719",
+  "compatible_backend": {
+    "source_commit": "a22d7575a3908f5304e69377309f65a754018800",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "api": "Existing strategy schema v1 and immutable preview/confirm API",
+    "source_api": "Unchanged /api/v1/strategies/current/, preview/, explicit confirmed publication"
+  },
+  "ui_scope": {
+    "route": "/strategy",
+    "field_validation_errors": true,
+    "error_summary_links": true,
+    "expand_and_focus_invalid_controls": true,
+    "revalidate_after_edit": true,
+    "server_validation_authoritative": true,
+    "automatic_draft_changes_or_policy_saves": false,
+    "previous_purchase_filters_retained": true
+  },
+  "validation": {
+    "targeted_tests": 82,
+    "typecheck": "PASS",
+    "production_build": "PASS",
+    "local_fixture_browser": "PASS_DESKTOP_AND_390PX",
+    "real_credentials_or_personal_amounts_read": false,
+    "full_suite_rerun": false
+  },
+  "toolchain": {
+    "node": "24.21.0",
+    "vite": "8.3.4",
+    "vue": "3.5.43"
+  },
+  "files": [
+    {
+      "path": "assets/index-DSk1olWM.css",
+      "sha256": "20038068fd63053cc6222c8043038d4263412fa6a31a73aefe1faab5052aac24",
+      "size": 385393
+    },
+    {
+      "path": "assets/index-Ilmn6Ml5.js",
+      "sha256": "1505bba85b3c570351f70eacef1a5807a11f4c99f82077eba6a4530b09193b33",
+      "size": 2389748
+    },
+    {
+      "path": "index.html",
+      "sha256": "0e00a2a05cda7db1d42e90b7987c3371efe6221418c6c05665547ed9cfd3af38",
+      "size": 424
+    }
+  ],
+  "backend_release_dist_modified": false,
+  "trial_starts_at": "2026-10-29T16:08:51.590327Z",
+  "trial_expires_at": "2026-11-29T16:08:51.590327Z",
+  "production_authorized": false
+}

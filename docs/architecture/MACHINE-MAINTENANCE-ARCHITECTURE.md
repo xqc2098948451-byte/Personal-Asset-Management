@@ -1,3 +1,9 @@
+# 2026-10-30 策略具体校验提示：独立前端差异准备
+
+对应[策略UI运行差异](../implementation/evidence/UI-STRATEGY-VALIDATION-20261030/runtime-map-amendment.json)与[实施记录](../implementation/UI-STRATEGY-VALIDATION-20261030.md)。代码main `03df3dde15518dcbe4b93304354ad6f1f0cba719`；82项相关验证、类型检查、构建和合成浏览器通过。具体字段提示、错误定位/展开、修正重验不改变后端策略规则或保存确认。仅独立新静态包及Caddyroot/一次重启，原backend a22/RC9ff、上一UI目录、闭合MMA.yaml、来源/作业/预算/原S/E不变。实际部署尚待精确核对。后继metadata main用真实回执证明运行树与受审delta blob等价，原开放问题和40/44/WU042待验收保持。
+
+---
+
 # 2026-10-30 基金池申购筛选：独立前端已部署
 
 对应独立[UI runtime-map amendment](../implementation/evidence/UI-PURCHASE-FILTER-20261030/runtime-map-amendment.json)，原机器版、封闭schema与顶层键保持原样。Owner要求“当前申购状态/限额”增加筛选；代码已实际集成main `06aafcb8e005f2cd8e1eb91fee74a9beba1a876c`，前端树 `1f06e989faa95ffa19f28af96cf6adb31f221653`。63项定向、类型检查、生产构建与合成数据桌面/390px浏览器检查通过；没有进行全量重测；服务器部署已由独立实际证据确认。
