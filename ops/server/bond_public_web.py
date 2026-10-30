@@ -15,6 +15,12 @@ BASE = Path('/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e693773
 RC = '9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3'
 
 
+def waitress_arguments():
+    # runner.run accepts sys.argv, including argv[0], unlike parse_args.
+    return ['waitress-serve', '--listen=127.0.0.1:18000', '--trusted-proxy=127.0.0.1',
+            '--trusted-proxy-headers=x-forwarded-proto', 'pam.config.wsgi:application']
+
+
 def checked(path):
     if any(p.is_symlink() for p in (path, *path.parents)):
         raise ValueError('WEB_EXTENSION_LINK_REJECTED')
@@ -52,8 +58,7 @@ def main():
     sys.path.insert(0, str(root))
     os.environ['DJANGO_SETTINGS_MODULE'] = 'bond_public_settings'
     from waitress.runner import run
-    run(['--listen=127.0.0.1:18000', '--trusted-proxy=127.0.0.1',
-         '--trusted-proxy-headers=x-forwarded-proto', 'pam.config.wsgi:application'])
+    raise SystemExit(run(waitress_arguments()))
 
 
 if __name__ == '__main__':
