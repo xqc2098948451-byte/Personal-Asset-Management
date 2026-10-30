@@ -1,0 +1,25 @@
+{
+  "actual": "actual-deployment.json",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "caddy_pid": 979421,
+  "closed_MMA_yaml_unchanged": true,
+  "code_commit": "bedd7343dfdec84d32bb1ab541c6db7ed2c420c8",
+  "extension_root": "/home/pamtest/pam-wu040/releases/source05-nav-bedd7343dfdec84d32bb1ab541c6db7ed2c420c8",
+  "job_definitions_sha256": "f2f435caea1a92c1e74918458e781f9c52b65bbc8d4a5d2a05e5d1d268ab569d",
+  "kind": "ExplicitSource05ProviderAmendment",
+  "lease_generation": 25,
+  "manifest_sha256": "0b4dbb691bb4231322e28fd81a21ceb264bbde9fa4db1947104cfd21bccead96",
+  "observer": {
+    "before_toml_sha256": "13c9cc8083c7c627ba09859f5195c892e48670e44650d8247e77f682d07bd69c",
+    "driver_executed": false,
+    "driver_sha256": "3ed92859c0e13b8a2902e322576296de47ae8095197fd676967e7019ab1c17dc",
+    "only_scheduler_unit_pin_changed": true,
+    "prompt_sha256": "283b6d7cf112bb8fbf5035625d3143555e7847269110d655806e4ed6237f6074"
+  },
+  "profile_scope_month_unchanged": true,
+  "scheduler_after_sha256": "e6b4fda95816335ac32b8d18b6f1e3aab28a907a102aedff4d3d625a45f368f1",
+  "scheduler_before_sha256": "c6f5b24f7a5eb77acb23b9903080a4c1ca8f5583cae217d9b659f52094e52000",
+  "scheduler_pid": 1026794,
+  "web_pid": 979371
+}

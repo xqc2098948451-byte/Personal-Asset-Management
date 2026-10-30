@@ -17,3 +17,13 @@ Owner已授权修复后一次采集验证。当前夜间正式调度窗口外，
 进一步对照原官方HTML，结果标题位于含银行/日期span的b节点，旧leaf-only提取不能得到完整标题。运行流程抽为共享capture_run，只有标题文本改为读取b节点的完整规范化文本，原精确正则、日期/URL/银行/行序及响应身份匹配保持；嵌套标题与错误银行的两项真实Edge合成检查通过。仅含label修复的R2包只落盘未启用，没有切换调度器或再次采集；合并label与标题修复的独立包另作实际验证。
 
 R3真实验证已完成银行/日期控件两次点击，仍未取得日期格，UI_CAPTURE_TIMEOUT、POST0。零POST日历观测回收了空iframe及语言资源en.js的404。新增普通中文浏览器语言设置：先读取并保留实际stock UA，仅设置Accept-Language和navigator语言为zh-CN；不换UA、不放宽请求。日历年份/月份显式接受中文显示，仍匹配唯一目标年月日并拒绝禁用或其他月份日期。真实Edge零网络回归证明原UA保持及五项日期约束，定向496项通过。原10月30日夜间诊断期限已失效，不重放；后续如验证原业务日，真实10月31日墙钟与10月30日查询日期分别记录，不伪造时钟、不当作新业务周期或正式入库。
+
+## 最终现场实际记录
+
+代码main bedd7343dfdec84d32bb1ab541c6db7ed2c420c8。R4部署在 2026-10-30T16:26:57.354057+00:00 完成，当前唯一scheduler PID 1026794/lease25；web979371/Caddy979421保持，三临时cgroup排空，原6job定义、7config/profile/月窗核对一致。R2仅create-only落盘，未切换、未运行采集。
+
+现场单次验证通过：HTTP 200，响应147行，官方UI日期、银行、行序和响应身份绑定校验通过。 验证完成于 2026-10-30T16:28:49.951651+00:00，报价POST 1，临时浏览器目录与cgroup均排空，三服务/四timer active、STOP absent。正式10月30日日尝试2/10月31日日尝试0及来源/策略/主机generation7保持；诊断不出版，正式报价仍0只，后续正常槽发布须另核验。
+
+496项相关定向测试与真实Edge十一项合成DOM检查及语言/UA核对通过，3项Linux存储用例未在Windows计通过。原导航失败、R1 UI超时、观测SSH断开及中间collection错误留存；观测结果已从主机真实回收，不重放。无全量重测、加密恢复、来源范围/频率扩展、月窗重置或生产权限变更。观察器只前移当前scheduler pin与原pam prompt并工具回读，原名称/计划/状态/目标/quiet不变，未执行weekly/crypto。
+
+[实际结果](evidence/SOURCE05-NAVIGATION-FIX-20261030/actual-deployment.json)，[显式运行差异](evidence/SOURCE05-NAVIGATION-FIX-20261030/runtime-map-amendment.json)。

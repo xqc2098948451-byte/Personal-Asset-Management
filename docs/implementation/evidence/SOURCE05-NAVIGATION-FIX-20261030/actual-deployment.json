@@ -1,0 +1,167 @@
+{
+  "all_transient_groups_drained": true,
+  "browser_profile_absent": true,
+  "capture": {
+    "body_sha256": "648540bcdf29ecd32e1a91e4d58a4b89fcc91836f855fd7805e7706cbcba1bf0",
+    "captured_at": "2026-10-30T16:28:49.394659+00:00",
+    "diagnostic_only": true,
+    "http_status": 200,
+    "published": false,
+    "row_count": 147
+  },
+  "code_commit": "bedd7343dfdec84d32bb1ab541c6db7ed2c420c8",
+  "deployment": {
+    "caddy_pid_unchanged": 979421,
+    "completed_at": "2026-10-30T16:26:57.354057+00:00",
+    "exit_code": 0,
+    "job_definitions_unchanged": true,
+    "kernel": {
+      "cap_eff": 0,
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-source05-nav-deploy-20261031-4.service",
+      "cpu_max": "2000 100000",
+      "memory_max": "33554432",
+      "no_new_privs": 1,
+      "pid": 1026358,
+      "pids_max": "8",
+      "uid": 1006
+    },
+    "lease_generation": 25,
+    "manifest_sha256": "0b4dbb691bb4231322e28fd81a21ceb264bbde9fa4db1947104cfd21bccead96",
+    "new_scheduler_pid": 1026794,
+    "scheduler_sha256": "e6b4fda95816335ac32b8d18b6f1e3aab28a907a102aedff4d3d625a45f368f1",
+    "source_capture_triggered": false,
+    "storage_after": {
+      "code_bytes": 3971409605,
+      "free_bytes": 29016154112,
+      "private_bytes": 1747096152
+    },
+    "web_pid_unchanged": 979371
+  },
+  "evidence": [
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\r4\\actual-native-collection.json",
+      "sha256": "58607bb977c3e8b5a1ee6dbee7de7c8966391af7085066612f1b7a316763a62d"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\r4\\verify-collection.json",
+      "sha256": "86e976a8c446e6ef9a55c9cae452809ccca2bcd9f98b08aee15a2faadf9bb101"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\r4\\native-review.json",
+      "sha256": "2d480a908f1c68a52f6a4f00a68c0d042ca36637c53979348146851a7d6cc4c9"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\r4\\observer-review.json",
+      "sha256": "29b897464ef83280a2e9587eee452a929cf218a1c19513080030ca3a7a40a1c8"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\r4\\automation-actual.json",
+      "sha256": "be06c4990ef8fb9eee6fa4d6ad1f2bba8d8f0bc8e68c7d9fc7183fece2c67847"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\title-code-review.json",
+      "sha256": "57ef5b1f22797c39bbee541877a680182da04c7df4bad5d1802b49eae51698c7"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\point-code-review.json",
+      "sha256": "793e4d7ce647aa1039a462b16d29c6204601752d03ebc84487dbeb71ad105a1f"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\code-review-final2.json",
+      "sha256": "99ee0929f5037338b10f5064f6332311e5abe188f55b982127d1941fed119728"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\locale-targeted-final.xml",
+      "sha256": "da77fc4bc9a16fa54b1df5c9d3cf7e671743fb493a0503774c67b2953ea5335f"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\dom-results.json",
+      "sha256": "f1347af0eb25da916b14b35cbf0badfc4038826ad10e8f1e52781190c2ae55d3"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\actual-review.json",
+      "sha256": "49216699041e205ec568f2f5220d854dcd851b4536d6fc9470ca31f1a42f836c"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\ui-observation-collection.json",
+      "sha256": "2ccdc2cca59687608024dc4d2a14b7355cfa915e02f9c4546ca9a36aca3fa4e6"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\locale-code-review.json",
+      "sha256": "6c87b0fb8f6089ddfd329b053065e25c989b3a4842828e75af1fb4e8fac5917f"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\locale-dom-results.json",
+      "sha256": "d498e82d9fd0102ae51e4c63912b797c82a1f080b6ad4f644399ca078c81e62a"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\r3\\actual-review.json",
+      "sha256": "7654d1eea17582db6f9012322902ecdcbbc9f807a90a93aeb486da34eab46990"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\r3\\calendar-observation-collection.json",
+      "sha256": "2a02c4721f601951015f593ccb589d0b9d3a15044b858f7aa8c9c16f4509c2f2"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-source05-navigation-fix-20261030\\r4\\actual-review.json",
+      "sha256": "a1f2dc28ec9bd43d114e12f0caf2f23133f813b3eb10262b7efe5c6bfda70a2d"
+    }
+  ],
+  "formal_daily_attempts": 0,
+  "formal_progress": "40/44",
+  "formal_publication_verified": false,
+  "formal_quote_current_count": 0,
+  "formal_state_generations": [
+    [
+      "host:www.chinabond.com.cn:443",
+      7
+    ],
+    [
+      "policy:bond_refresh",
+      7
+    ],
+    [
+      "source:SOURCE05",
+      7
+    ]
+  ],
+  "job_definitions_unchanged": true,
+  "kind": "ActualSource05NavigationAndUIFix",
+  "manifest_sha256": "0b4dbb691bb4231322e28fd81a21ceb264bbde9fa4db1947104cfd21bccead96",
+  "normal_source_ledger_unchanged": true,
+  "original_E": "2026-11-29T16:08:51.590327Z",
+  "original_S": "2026-10-29T16:08:51.590327Z",
+  "previous_capture": {
+    "error": "UI_CAPTURE_TIMEOUT",
+    "navigation_reached_next_step_seconds": 0.576557,
+    "quote_posts": 0,
+    "status": "FAILED"
+  },
+  "previous_day_formal_attempts": 2,
+  "query_business_date": "2026-10-30",
+  "r2": "STAGED_ONLY_NOT_ACTIVATED_NO_CAPTURE",
+  "real_wall_date": "2026-10-31",
+  "services_and_four_timers_active": true,
+  "tests": {
+    "linux_storage_deselected": 3,
+    "locale_and_stock_ua_verified": true,
+    "no_full_suite": true,
+    "synthetic_dom_cases": 11,
+    "targeted_passed": 496
+  },
+  "verification": {
+    "browser_exit_before_close": 143,
+    "close_error": null,
+    "completed_at": "2026-10-30T16:28:49.951651+00:00",
+    "error": null,
+    "kind": "OwnerSingleSource05DiagnosticResult",
+    "last_cdp_method": "Runtime.evaluate",
+    "normal_ledger_unchanged": true,
+    "phase": "FIXED_CAPTURE",
+    "published": false,
+    "quote_posts": 1,
+    "status": "CAPTURE_VALIDATED_NOT_PUBLISHED"
+  },
+  "verification_method_count": 87,
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING"
+}

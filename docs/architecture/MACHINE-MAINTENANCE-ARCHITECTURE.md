@@ -1,3 +1,11 @@
+# 2026-10-31 SOURCE05显式修复provider已部署
+
+原a22/RC9ff封存、web扩展与Caddy保持。独立provider修复导航事件泵、隐藏农行标签、完整嵌套标题及中文日历语言/月份，仅原scheduler入口前移；当前PID 1026794/lease25，web979371/Caddy979421保持，四timer active。6项作业静态定义、profile/scope/原S/E及资源预算保持，闭合MMA.yaml字节不改，由[独立运行差异](../implementation/evidence/SOURCE05-NAVIGATION-FIX-20261030/runtime-map-amendment.json)和[实际证据](../implementation/evidence/SOURCE05-NAVIGATION-FIX-20261030/actual-deployment.json)表达。
+
+现场单次验证通过：HTTP 200，响应147行，官方UI日期、银行、行序和响应身份绑定校验通过。 夜间诊断未写正式JobRun或报价入库，正常来源窗口/账本保持；40/44、WU042/Gate和其他来源/监测/weekly开放问题不变。观察器仅前移scheduler单元pin与prompt，原计划及quiet保持，未运行driver/weekly/crypto。R1真实失败、UI零POST观测和R2仅落盘未启用的记录均保留。
+
+---
+
 # 2026-10-30 债券公开资料：显式web扩展已部署
 
 原a22/RC9ff封存不改；独立web扩展增加Owner GET和公开资料展示，单独清单验证每个新代码字节，不声称新接口属于旧RC。仅web启动入口、Caddy静态root和观察器相应web单元pin前移，scheduler913713/lease22、原数据库schema/来源/备份周期/S/E/预算/停止保护保持。闭合MMA.yaml字节不变，差异由[独立运行地图](../implementation/evidence/UI-BOND-PUBLIC-DATA-20261030/runtime-map-amendment.json)与[实际回执](../implementation/evidence/UI-BOND-PUBLIC-DATA-20261030/actual-deployment.json)表达；40/44和WU042待验收不变。

@@ -1,0 +1,11 @@
+{
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "bedd7343dfdec84d32bb1ab541c6db7ed2c420c8",
+  "kind": "Source05NavigationExtensionV1",
+  "normal_source_policy_and_schema_unchanged": true,
+  "python_files": {
+    "quote_navigation.py": "5c366089c1b6a5959ab87080fb73611e8b73476c659679bced747f7fea875bdb",
+    "source05_navigation_runtime.py": "f56915b686c0cdb93ba5b32f0af91a98ddac3be7f32eb4f590706d8ca1894463"
+  }
+}
