@@ -1,0 +1,61 @@
+{
+  "kind": "PAMReadOnlyUIRuntimeMapAmendment",
+  "integrated_code_main": "999d73b7895b43f14bb6b8b0d70f07ee8af841c1",
+  "source_work": "bb7d42981926e80a21db0797b1ff3a0b07c55a5d",
+  "frontend_tree": "6891ba64eb62a8bcf9108d9e2e464ad31f15f97d",
+  "backend_tree": "8ee433533af847611bcc0b847172408671a6bcb2",
+  "ops_tree": "48c0a61dc69a998dbb3a4fff116fbd57a52f5878",
+  "backend_runtime": {
+    "source": "a22d7575a3908f5304e69377309f65a754018800",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "unchanged_by_ui_delta": true
+  },
+  "frontend_overlay": {
+    "release_root": "/home/pamtest/pam-wu040/releases/ui-manual-entry-999d73b7895b43f14bb6b8b0d70f07ee8af841c1",
+    "manifest": "docs/implementation/evidence/UI-MANUAL-ENTRY-20261030/manifest.json",
+    "manifest_sha256": "05e8509d0728fd2dd702b3d277fcdde344d0d500a05651eadb7c47754ffb2849",
+    "build_files": 3,
+    "files_including_manifest": 4,
+    "total_bytes": 2786007,
+    "old_sealed_frontend_dist_modified": false,
+    "ui_scope": "New fund value/profit-to-cost and Owner CNY100 bond trade-to-face/actual-cost helpers; original signed account DTOs unchanged; auxiliary inputs remain tab memory",
+    "api_contract": "Existing manual confirmation context/preview/commit and high-impact/idempotent recovery unchanged",
+    "previous_UI_root_preserved": "/home/pamtest/pam-wu040/releases/ui-strategy-validation-03df3dde15518dcbe4b93304354ad6f1f0cba719"
+  },
+  "entry": {
+    "https_origin": "https://110.42.240.113",
+    "before_caddy_sha256": "1bffe89c004f7b66623aef4118c29c63038f38e86e1e8b9d4cd1957cd8fc164a",
+    "after_caddy_sha256": "d6449de4a385406436ab4129eb892a56932986d8ff5ca37f97094313931df03c",
+    "change": "Only static root path",
+    "method": "One short restart of existing pam-caddy.service; admin remains off",
+    "caddy_limits": "160MiB/15%/Tasks32",
+    "backend_and_scheduler_pids_preserved": true,
+    "original_acl_tls_certificate_headers_proxy_unchanged": true,
+    "on_failure": "Preserve sole stop; never automatically withdraw STOP or restart otherbusiness"
+  },
+  "trial": {
+    "S": "2026-10-29T16:08:51.590327Z",
+    "E": "2026-11-29T16:08:51.590327Z",
+    "progress": "40/44",
+    "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+    "production_authorized": false,
+    "raw_auto_gc": false,
+    "common_limits": "992MiB/99%/Tasks160 plus sole16MiB/1%",
+    "source_registry_and_six_jobs": "Existing confirmed-source a22 implementation and UDR-014; unchanged by this UI delta",
+    "source_activation_execution_sha256": "dc1ed9fdef995c2fbb0a1414274f249e5766357cdebc57d1b83349e5954b7570",
+    "source_or_monitor_issues_closed": false,
+    "backup_db_env_or_assets_written": false
+  },
+  "validation": {
+    "targeted_tests": 112,
+    "typecheck": "PASS",
+    "build": "PASS",
+    "synthetic_local_browser": "PASS equity/gold/bond desktop and390px drawer stabilized; 3syntheticpreviews/0commits; actual_total10012.35 retained against product10012.34",
+    "full_suite_rerun": false,
+    "native_ui_deployment": "PENDING_EXACT_OPERATION_REVIEW"
+  },
+  "final_main_binding": "Integrated code main is actual and preserved; later docs-only main must prove frontend/backend/ops tree equivalence and exact reviewed map blob via external actual publication receipt. No future SHA predicted.",
+  "base_machine_map": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
+  "base_machine_map_unchanged": true
+}

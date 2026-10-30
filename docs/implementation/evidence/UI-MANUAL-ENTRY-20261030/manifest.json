@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "kind": "PAMFrontendEntryOverlay",
+  "owner_request_sha256": "6396dcf4589a4f8ae50ead06e783ab6b048107b3038ddd4ecfc89acdff4def33",
+  "source_work": "bb7d42981926e80a21db0797b1ff3a0b07c55a5d",
+  "integrated_code_main": "999d73b7895b43f14bb6b8b0d70f07ee8af841c1",
+  "frontend_tree": "6891ba64eb62a8bcf9108d9e2e464ad31f15f97d",
+  "package_lock_sha256": "b9a7ba2e54d20483f71919f145f4f4f6a36a67a35cebf99e9f9b31dbab668d07",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-manual-entry-999d73b7895b43f14bb6b8b0d70f07ee8af841c1",
+  "compatible_backend": {
+    "source_commit": "a22d7575a3908f5304e69377309f65a754018800",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "api": "Existing manual-confirmation-v1 signed preview/challenge/idempotent commit",
+    "source_api": "Unchanged /api/v1/manual-confirmations/context/, preview/, commit/ and original account fact DTOs"
+  },
+  "ui_scope": {
+    "routes": [
+      "/equity",
+      "/gold",
+      "/bonds"
+    ],
+    "only_new_CREATE_entry_helpers": true,
+    "fund_cost": "reported_current_value - signed_holding_profit",
+    "bond_cost": "actual_trade_total_not_product",
+    "bond_CNY_face_per_share": "100",
+    "bond_price_unit": "CNY_PER_100_FACE",
+    "unit_confirmation_sha256": "cc060ee9dcabb77d279dc5cef72c65a844ce8f3881712ee8363cafccf75a7052",
+    "exact_integer_arithmetic": true,
+    "auxiliary_inputs_storage": "CURRENT_TAB_MEMORY_ONLY; not new durable facts",
+    "fund_saved_fields": "Existing code/bucket/units/total_cost/in_transit",
+    "bond_saved_fields": "Existing code/original_units/face_amount/face_value_per_unit/manual_source/total_cost",
+    "old_REVISE_and_optional_pending_DCA_unchanged": true,
+    "automatic_real_financial_writes": false
+  },
+  "validation": {
+    "targeted_tests": 112,
+    "typecheck": "PASS",
+    "production_build": "PASS",
+    "local_fixture_browser": "PASS_DESKTOP_AND_390PX",
+    "real_credentials_or_personal_amounts_read": false,
+    "full_suite_rerun": false
+  },
+  "toolchain": {
+    "node": "24.21.0",
+    "vite": "8.3.4",
+    "vue": "3.5.43"
+  },
+  "files": [
+    {
+      "path": "assets/index-BKIN93NJ.js",
+      "sha256": "3e586b9f6d769266c78c293f7afed162a46897cd6a97d38e4d2971a9ee9adece",
+      "size": 2397164
+    },
+    {
+      "path": "assets/index-CDEH0V63.css",
+      "sha256": "df8a0a2c66ad8573ceb4fd83b2aaee2f00963c7804c60cd96f02e90533a4e503",
+      "size": 385532
+    },
+    {
+      "path": "index.html",
+      "sha256": "6e0f1157b3ed9116f249a0bee82b6f5ca6d2c1cc2b460e3fb0bb0cbb90b52b9e",
+      "size": 424
+    }
+  ],
+  "backend_release_dist_modified": false,
+  "trial_starts_at": "2026-10-29T16:08:51.590327Z",
+  "trial_expires_at": "2026-11-29T16:08:51.590327Z",
+  "production_authorized": false
+}
