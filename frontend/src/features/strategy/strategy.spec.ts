@@ -127,7 +127,8 @@ describe('preview and explicit append-only publication', () => {
     const test = setup(), model = createStrategyModel(test.client)
     await model.load(); model.setParameter('allocation.equity.lower', '1'); test.rejectPreview()
     await model.previewChanges(); expect(model.state.preview).toBeNull()
-    expect(model.state.error).toContain('合计可行性')
+    expect(model.state.error).toContain('字段需要修改')
+    expect(model.state.validationErrors['allocation.equity.lower']).toContain('下限不能高于上限')
     expect(test.requests.filter(r => r.path === '/api/v1/strategies/')).toHaveLength(0)
   })
   it('does not announce success on unavailable storage and never updates old version fields', async () => {

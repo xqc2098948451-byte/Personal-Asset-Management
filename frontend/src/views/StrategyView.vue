@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { api } from '../api/client'
 import type { ApiClient } from '../api/client'
 import FieldControl from '../features/strategy/FieldControl.vue'
@@ -10,16 +10,44 @@ const props = defineProps<{ client?: ApiClient }>()
 const model = createStrategyModel(props.client ?? api), state = model.state
 const groups = [...new Set(Object.values(parameterFields).map(field => field.group))]
 const groupFields = (group: string) => Object.entries(parameterFields).filter(([, field]) => field.group === group)
-const canPreview = computed(() => !!state.draft && !state.recovery && !state.pending && !Object.values(state.fieldErrors).some(Boolean))
+const canPreview = computed(() => !!state.draft && !state.recovery && !state.pending)
+const strategyForm = ref<HTMLFormElement | null>(null)
+const fieldErrors = computed(() => ({ ...state.validationErrors, ...Object.fromEntries(Object.entries(state.fieldErrors).filter(([, message]) => !!message)) }))
+const validationEntries = computed(() => Object.entries(state.validationErrors))
 const specFor = (path: string): FieldSpec => (path.startsWith('goal.') ? goalFields[path.slice(5)] : parameterFields[path])!
 const changeValue = (path: string, value: Value) => displayValue(value, specFor(path))
+function control(path: string) {
+  return strategyForm.value?.querySelector<HTMLElement>(`[data-strategy-field="${path}"]`)
+}
+function focusField(path: string) {
+  const field = control(path), group = field?.closest('details')
+  if (group) group.open = true
+  field?.querySelector<HTMLElement>('input, select')?.focus()
+  field?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+}
+async function previewChanges() {
+  await model.previewChanges(); await nextTick()
+  for (const [path] of validationEntries.value) {
+    const group = control(path)?.closest('details')
+    if (group) group.open = true
+  }
+  const first = validationEntries.value[0]
+  if (first) focusField(first[0])
+}
 onMounted(() => model.load())
 </script>
 
 <template>
   <section class="strategy-page">
     <p v-if="state.pending" role="status">正在读取或验证策略…</p>
-    <p v-if="state.error" class="error-message" role="alert">{{ state.error }}</p>
+    <div v-if="state.error || validationEntries.length" class="error-message" role="alert">
+      <p>{{ state.error || '请修改下列字段；草稿已保留。' }}</p>
+      <ul v-if="validationEntries.length" data-validation-summary>
+        <li v-for="[path, message] in validationEntries" :key="path">
+          <button type="button" :data-error-field="path" @click="focusField(path)">{{ specFor(path).label }}：{{ message }}</button>
+        </li>
+      </ul>
+    </div>
     <p v-if="state.notice" class="session-message" role="status">{{ state.notice }}</p>
     <div class="strategy-actions"><button type="button" :disabled="state.pending" @click="model.load(true)">查询当前版本并保留草稿</button></div>
     <section v-if="state.recovery" class="common-card preview-card" aria-label="上次保存结果待确认">
@@ -35,23 +63,23 @@ onMounted(() => model.load())
         <dt>内容 hash</dt><dd>{{ state.current.content_hash }}</dd></dl>
       <p>百分比表示 fraction；容忍值使用百分点。未配置的容忍或假设不会被填入示例目标。DCA 计划不属于策略目标。</p>
     </div>
-    <form v-if="state.draft" @submit.prevent="model.previewChanges()">
+    <form v-if="state.draft" ref="strategyForm" novalidate @submit.prevent="previewChanges()">
       <details v-for="group in groups" :key="group" class="common-card strategy-group collapsible-section">
-        <summary><h2>{{ group }}</h2><span v-if="groupFields(group).some(([name]) => !!state.fieldErrors[name])" class="section-error" role="status">有字段需核对</span></summary>
+        <summary><h2>{{ group }}</h2><span v-if="groupFields(group).some(([name]) => !!fieldErrors[name])" class="section-error" role="status">有字段需核对</span></summary>
         <fieldset :disabled="state.pending || state.recovery"><legend class="visually-hidden">{{ group }}</legend>
         <p v-if="group === '债券控制'" class="field-help">久期选目标或区间。YTM 市场中位数模式不填固定上下限；固定区间模式不填参考样本字段；禁用模式须清空 YTM 控制值。</p>
         <p v-if="group === '数据新鲜度'" class="field-help">交易日口径可指定日历版本；自然日口径不填交易日历。QDII 按披露规则配置，不使用固定日数。</p>
         <div class="strategy-fields"><FieldControl v-for="[name, field] in groupFields(group)" :key="name" :name="name" :spec="field"
-          :value="state.draft.parameters[name]!.value" :disabled="state.pending" :error="state.fieldErrors[name]"
+          :value="state.draft.parameters[name]!.value" :disabled="state.pending" :error="fieldErrors[name]"
           @change="model.setParameter(name, $event)" @error="model.fieldError(name, $event)" /></div>
         </fieldset>
       </details>
       <details class="common-card strategy-group collapsible-section">
-        <summary><h2>目标与规划假设</h2><span v-if="Object.keys(goalFields).some(name => !!state.fieldErrors['goal.' + name])" class="section-error" role="status">有字段需核对</span></summary>
+        <summary><h2>目标与规划假设</h2><span v-if="Object.keys(goalFields).some(name => !!fieldErrors['goal.' + name])" class="section-error" role="status">有字段需核对</span></summary>
         <fieldset :disabled="state.pending || state.recovery"><legend class="visually-hidden">目标与规划假设</legend>
         <p class="field-help">年龄基准与基准日期成对填写，或使用目标日期；无需精确出生日期。目标随策略版本保存，不覆盖历史定义。</p>
         <div class="strategy-fields"><FieldControl v-for="[name, field] in Object.entries(goalFields)" :key="name" :name="'goal.' + name" :spec="field"
-          :value="state.draft.goal[name]!" :disabled="state.pending" :error="state.fieldErrors['goal.' + name]"
+          :value="state.draft.goal[name]!" :disabled="state.pending" :error="fieldErrors['goal.' + name]"
           @change="model.setGoal(name, $event)" @error="model.fieldError('goal.' + name, $event)" /></div>
         </fieldset>
       </details>
@@ -98,6 +126,10 @@ legend { padding: 0 10px; font-size: 17px; font-weight: 600; color: var(--pam-in
 :deep(.strategy-field label) { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
 :deep(.strategy-field input:not([type=checkbox])), :deep(.strategy-field select) { width: 100%; min-width: 0; border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); padding: 8px 10px; background: var(--pam-paper); color: var(--pam-text); font: inherit; }
 :deep(.strategy-field input[aria-invalid=true]) { border-color: var(--pam-danger); }
+:deep(.strategy-field select[aria-invalid=true]) { border-color: var(--pam-danger); }
+.error-message p { margin: 0; }
+.error-message ul { margin: 8px 0 0; padding-left: 20px; }
+.error-message button { color: inherit; background: transparent; border: 0; padding: 4px 0; text-align: left; text-decoration: underline; font: inherit; cursor: pointer; }
 :deep(.field-help), .field-help { display: block; color: var(--pam-muted); font-size: 12px; margin: 6px 0 0; }
 :deep(.field-error) { color: var(--pam-danger); display: block; }
 form > button { margin-top: 24px; background: var(--pam-ink); color: white; }

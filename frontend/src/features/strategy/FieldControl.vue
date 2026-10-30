@@ -21,12 +21,13 @@ function multi(event: Event) {
   <div class="strategy-field" :data-strategy-field="name">
     <label :for="'strategy-' + name">{{ spec.label }} <small>({{ unitLabel(spec) }})</small></label>
     <input v-if="spec.type === 'boolean'" :id="'strategy-' + name" type="checkbox" :checked="value === true" :disabled="disabled"
+      :aria-invalid="!!error" :aria-describedby="'help-' + name"
       @change="emit('change', ($event.target as HTMLInputElement).checked)">
-    <select v-else-if="spec.type === 'enum'" :id="'strategy-' + name" :value="value ?? ''" :disabled="disabled" @change="text">
+    <select v-else-if="spec.type === 'enum'" :id="'strategy-' + name" :value="value ?? ''" :disabled="disabled" :aria-invalid="!!error" :aria-describedby="'help-' + name" @change="text">
       <option v-if="spec.nullable" value="">未配置</option>
       <option v-for="choice in spec.choices" :key="choice" :value="choice">{{ choiceLabels[choice] ?? choice }}</option>
     </select>
-    <select v-else-if="spec.type === 'enum_list'" :id="'strategy-' + name" multiple :disabled="disabled" @change="multi">
+    <select v-else-if="spec.type === 'enum_list'" :id="'strategy-' + name" multiple :disabled="disabled" :aria-invalid="!!error" :aria-describedby="'help-' + name" @change="multi">
       <option v-for="choice in spec.choices" :key="choice" :value="choice" :selected="Array.isArray(value) && value.some(item => item === choice)">{{ choiceLabels[choice] ?? choice }}</option>
     </select>
     <input v-else :id="'strategy-' + name" :value="raw" :type="spec.type === 'date' ? 'date' : 'text'"

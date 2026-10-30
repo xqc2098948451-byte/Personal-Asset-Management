@@ -2,6 +2,7 @@ import { reactive } from 'vue'
 import { ApiClient, ApiError, draftMemory } from '../../api/client'
 import { parameterFields, goalFields } from './fields'
 import type { FieldSpec, Value } from './fields'
+import { crossFieldErrors, fieldValueHint } from './validation'
 
 export interface Entry { type: string; unit: string; value: Value }
 export interface Candidate { schema_version: 1; parameters: Record<string, Entry>; goal: Record<string, Value> }
@@ -133,7 +134,10 @@ function parsePreview(value: unknown, before: Candidate, requested: Candidate): 
 function errorText(error: unknown): string {
   if (error instanceof ApiError) {
     if (error.status === 409) return `版本、数据或预览已失效（${error.code}），草稿已保留，请重新预览。`
-    if (error.code === 'INVALID_STRATEGY_SCHEMA') return '配置校验失败：请检查上下界、合计可行性、单位、YTM 模式及日期配对。'
+    if (error.code === 'INVALID_STRATEGY_SCHEMA') {
+      const request = error.requestId && /^[A-Za-z0-9_-]{1,128}$/.test(error.requestId) ? ` 请求编号：${error.requestId}。` : ''
+      return '服务端校验未通过，未返回具体字段；草稿已保留，未保存。可重新预览；若仍失败，请反馈此提示及请求编号。' + request
+    }
     if (error.code === 'INVALID_RESPONSE') return '响应缺少有效策略字段，未接受该响应。'
     if (error.status === 403) return '登录或 CSRF 验证失效，草稿已保留；重新登录后重新预览。'
     return `请求未成功（${error.code}）；保存结果须查询当前版本确认，不会自动重试写入。`
@@ -152,8 +156,25 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     generation: 0, activationDate: '', lastReadAt: '', history: [] as Version[], detail: null as Version | null,
     count: 0, offset: 0, pending: false, preview: null as Preview | null, confirmed: false,
     saved: null as Version | null, error: '', notice: '', fieldErrors: {} as Record<string, string>,
+    validationErrors: {} as Record<string, string>,
     recovery: originalIntent !== null, recoveryReady: false })
   let signature = '', idempotencyKey = ''
+  let validationAttempted = false
+  function validateDraft() {
+    if (!state.draft) return
+    const invalid = Object.fromEntries(Object.entries(state.fieldErrors).filter(([, message]) => !!message))
+    for (const [name, spec] of Object.entries(parameterFields)) {
+      try { validValue(state.draft.parameters[name]!.value, spec) }
+      catch { if (!invalid[name]) invalid[name] = fieldValueHint(spec) }
+    }
+    for (const [name, spec] of Object.entries(goalFields)) {
+      try { validValue(state.draft.goal[name], spec) }
+      catch { if (!invalid['goal.' + name]) invalid['goal.' + name] = fieldValueHint(spec) }
+    }
+    state.validationErrors = crossFieldErrors(state.draft, invalid)
+    if (state.error.startsWith('配置校验未通过')) state.error = Object.keys(state.validationErrors).length
+      ? `配置校验未通过：有 ${Object.keys(state.validationErrors).length} 个字段需要修改。点击下方提示可定位；草稿已保留，未保存。` : ''
+  }
   const remember = () => {
     if (state.draft && state.current) draftMemory.set('strategy', copy({ candidate: state.draft, base_version: state.current.id }))
   }
@@ -204,16 +225,24 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   function setParameter(name: string, value: Value) {
     if (state.recovery || !state.draft || !parameterFields[name]) return
     invalidate(); state.draft.parameters[name]!.value = value; remember()
+    if (validationAttempted) validateDraft()
   }
   function setGoal(name: string, value: Value) {
     if (state.recovery || !state.draft || !goalFields[name]) return
     invalidate(); state.draft.goal[name] = value; remember()
+    if (validationAttempted) validateDraft()
   }
   function fieldError(name: string, message: string) {
     invalidate(); state.fieldErrors[name] = message
+    if (validationAttempted) validateDraft()
   }
   async function previewChanges() {
-    if (state.recovery || state.pending || !state.current || !state.draft || Object.values(state.fieldErrors).some(Boolean)) return
+    if (state.recovery || state.pending || !state.current || !state.draft) return
+    invalidate(); validationAttempted = true; validateDraft()
+    if (Object.keys(state.validationErrors).length) {
+      state.error = `配置校验未通过：有 ${Object.keys(state.validationErrors).length} 个字段需要修改。点击下方提示可定位；草稿已保留，未保存。`
+      remember(); return
+    }
     invalidate(); state.pending = true; state.error = ''; state.notice = ''
     const requested = copy(state.draft), captured = JSON.stringify(requested), base = state.current.id, baseGeneration = state.generation, before = copy(state.current.configuration)
     try {
