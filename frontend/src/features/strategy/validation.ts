@@ -42,7 +42,8 @@ export function crossFieldErrors(candidate: Candidate, invalid: Record<string, s
   const interval = (lower: string, upper: string, required = false) => {
     if (!valid(lower, upper)) return
     if (has(lower) !== has(upper) || (required && !has(lower))) {
-      add([lower, upper], '上下限需要成对填写；请补齐另一项，或同时清空允许留空的上下限。')
+      add([lower, upper], required ? '此模式必须填写完整上下限，请补齐下限和上限；若不使用固定区间，请切换控制模式。'
+        : '上下限需要成对填写；请补齐另一项，或同时清空这两个字段。')
     } else if (has(lower) && scaled(lower) > scaled(upper)) {
       add([lower, upper], '下限不能高于上限，请调整这两个字段。')
     }
