@@ -172,7 +172,8 @@ class CDPPipeClient:
         import sys
         helper = ('import os,sys; r=int(sys.argv[1]); w=int(sys.argv[2]); '
             'rr=os.dup(r); ww=os.dup(w); os.dup2(rr,3,inheritable=True); '
-            'os.dup2(ww,4,inheritable=True); os.closerange(5,1024); '
+            'os.dup2(ww,4,inheritable=True); os.set_inheritable(3,True); '
+            'os.set_inheritable(4,True); os.closerange(5,1024); '
             'os.execv(sys.argv[3],sys.argv[3:])')
         env = {key:value for key,value in os.environ.items() if key in
             {'PATH','HOME','LANG','LC_ALL','TZ','XDG_RUNTIME_DIR','TMPDIR','LD_LIBRARY_PATH'}}
