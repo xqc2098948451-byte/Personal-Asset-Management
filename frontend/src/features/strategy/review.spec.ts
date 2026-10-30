@@ -102,8 +102,11 @@ describe('review F2: complete base/candidate/summary consistency', () => {
       p.candidate.parameters['bond.ytm.reference.bond_types'].value = ['GOVERNMENT', 'LOCAL_GOVERNMENT']
       p.change_summary.changes.push({ path: 'bond.ytm.reference.bond_types', old: null,
         new: ['GOVERNMENT', 'LOCAL_GOVERNMENT'], type: 'enum_list', unit: 'bond_type' })
+      p.change_summary.changes.push({ path: 'bond.ytm.mode', old: null,
+        new: 'MARKET_MEDIAN', type: 'enum', unit: 'mode' })
     } })
     await h.model.load(); h.model.setParameter('allocation.equity.upper', '0.6')
+    h.model.setParameter('bond.ytm.mode', 'MARKET_MEDIAN')
     h.model.setParameter('bond.ytm.reference.bond_types', ['LOCAL_GOVERNMENT', 'GOVERNMENT'])
     await h.model.previewChanges(); expect(h.model.state.preview).not.toBeNull()
   })
