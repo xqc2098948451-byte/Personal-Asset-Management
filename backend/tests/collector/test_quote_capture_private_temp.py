@@ -30,6 +30,7 @@ def test_read_only_opt_binary_uses_only_private_body_neighbor_for_profile(tmp_pa
         def close(self):self.temp.cleanup()
     class Runner:
         def __init__(self,*args,**kwargs):pass
+        def handle(self,event):raise AssertionError('No live events in the argv-only fixture.')
         def run(self):return 'argv-constructed-only'
     monkeypatch.setattr(mod,'_BrowserCapture',Runner)
     capture=mod.SandboxedQuoteCapture(store,binary=binary,cdp_factory=FakeCDP)

@@ -19,6 +19,7 @@ import time
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 
+from .quote_navigation import pumping_command, capture_browser
 from .official_profiles import registered_profile
 from .official_transport import GenericOfficialSourceTransport, WireResponse
 
@@ -205,21 +206,7 @@ class CDPPipeClient:
             if len(self.events)>=2048: raise QuoteCaptureRejected('CDP_EVENT_LIMIT')
             self.events.append(message)
 
-    def command(self, method, params=None, *, session=None, timeout=10):
-        self._next_id += 1
-        identity = self._next_id
-        message = dict(id=identity, method=method, params=params or {})
-        if session: message['sessionId']=session
-        raw = json.dumps(message,separators=(',',':')).encode()+b'\0'
-        while raw:
-            sent=os.write(self._write,raw)
-            if sent<=0: raise QuoteCaptureRejected('CDP_CLOSED')
-            raw=raw[sent:]
-        deadline=time.monotonic()+timeout
-        while identity not in self._pending: self._receive(deadline)
-        result=self._pending.pop(identity)
-        if 'error' in result: raise QuoteCaptureRejected('CDP_COMMAND_REJECTED')
-        return result.get('result',{})
+    command = pumping_command
 
     def next_event(self, *, timeout=.1):
         if not self.events:
@@ -296,24 +283,7 @@ class SandboxedQuoteCapture:
             raise QuoteCaptureRejected('BROWSER_PRIVATE_ROOT')
         return target
 
-    def _browser(self, day, before_send):
-        client=self.cdp_factory(self.binary,temporary_root=self._profile_parent())
-        def actual_send():
-            before_send()
-            self.attempted=True
-        def received():self.received=True
-        runner=_BrowserCapture(client,day,actual_send,on_response=received)
-        try:
-            try:return runner.run()
-            except QuoteCaptureRejected as error:
-                if runner.response is not None:
-                    error.completed_capture=CapturedQuoteResponse(runner.response,None,runner.feedback)
-                raise
-        finally:
-            try:client.close()
-            except Exception:
-                from .official_network import TransportRejected
-                raise TransportRejected('CLOSE_UNKNOWN') from None
+    _browser = capture_browser
 
 
 class _BrowserCapture:
