@@ -1,8 +1,16 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { money, fundUnits } from './types'
 import type { CashKind, ManualChange, ManualModule } from './types'
-const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind }>()
+import { calculateEntry } from './entry'
+import type { EntryInput } from './entry'
+const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; entry?: EntryInput; showErrors?: boolean }>()
 const emit = defineEmits<{ edited: [] }>()
+const calculation = computed(() => props.entry ? calculateEntry(props.change, props.entry) : null)
+const entryStarted = computed(() => props.entry?.kind === 'FUND_REPORTED_VALUE'
+  ? !!(props.entry.reportedValue || props.entry.reportedProfit)
+  : props.entry?.kind === 'BOND_TRADE' && (!!props.entry.unitPrice || 'quantity' in props.change && props.change.quantity.basis === 'UNITS_CONVERSION' && !!props.change.quantity.original_units.value))
+const errors = computed(() => props.showErrors || entryStarted.value ? calculation.value?.errors ?? {} : {})
 function transit(event: Event) {
   if (!('in_transit' in props.change)) return
   const kind = (event.target as HTMLSelectElement).value as 'NONE' | 'AMOUNT' | 'UNITS'
@@ -32,9 +40,15 @@ function intended(event: Event) {
       <label v-if="change.operation === 'CREATE'">基金代码<input v-model="change.fund_code" aria-label="基金代码" required maxlength="32" @input="emit('edited')"></label>
       <label v-if="change.operation === 'CREATE' && module === 'equity'">权益桶<select v-model="change.bucket" aria-label="权益桶" required @change="emit('edited')">
         <option :value="null" disabled>请选择</option><option value="sp500">标普 500</option><option value="nasdaq100">纳斯达克 100</option><option value="china_low_vol_dividend">中国低波红利</option></select></label>
-      <label>已持有份额（份）<input v-model="change.units.value" aria-label="已持有份额（份）" inputmode="decimal" required @input="emit('edited')"></label>
-      <label>总成本（元）<input v-model="change.total_cost.value" aria-label="总成本（元）" inputmode="decimal" required @input="emit('edited')"></label>
-      <label>在途资料<select :value="change.in_transit.kind" aria-label="在途资料" @change="transit"><option value="NONE">无</option><option value="AMOUNT">在途金额</option><option value="UNITS">已确认在途份额</option></select></label>
+      <label>已持有份额（份）<input v-model="change.units.value" aria-label="已持有份额（份）" :aria-invalid="!!errors.units" inputmode="decimal" required @input="emit('edited')"></label>
+      <template v-if="entry?.kind === 'FUND_REPORTED_VALUE'">
+        <label>基金总价/持仓市值（元）<input v-model="entry.reportedValue" aria-label="基金总价/持仓市值（元）" :aria-invalid="!!errors.reportedValue" inputmode="decimal" required @input="emit('edited')"></label>
+        <label>持仓收益（元，可为负）<input v-model="entry.reportedProfit" aria-label="持仓收益（元，可为负）" :aria-invalid="!!errors.reportedProfit" inputmode="decimal" required @input="emit('edited')"></label>
+        <p data-derived-cost>系统计算总成本：{{ calculation?.totalCost ?? '待输入完整金额和收益' }}<span v-if="calculation?.totalCost !== null"> 元</span>（持仓市值 − 持仓收益）。</p>
+        <p class="manual-note">金额和收益请使用同一笔已确认持仓的口径；亏损填负数。这两项用于本次推算，最终保存已确认份额和总成本。{{ module === 'gold' ? '资产桶：黄金。' : '' }}</p>
+      </template>
+      <label v-else>总成本（元）<input v-model="change.total_cost.value" aria-label="总成本（元）" inputmode="decimal" required @input="emit('edited')"></label>
+      <label>在途资料（选填）<select :value="change.in_transit.kind" aria-label="在途资料" @change="transit"><option value="NONE">无</option><option value="AMOUNT">在途金额</option><option value="UNITS">已确认在途份额</option></select></label>
       <template v-if="change.in_transit.kind !== 'NONE'">
         <label>在途值<input v-model="change.in_transit.value.value" aria-label="在途值" inputmode="decimal" required @input="emit('edited')"></label>
         <label>在途是否已含总成本<select v-model="change.in_transit.included_in_total_cost" aria-label="在途是否已含总成本" @change="emit('edited')"><option value="UNKNOWN">未知</option><option value="YES">是</option><option value="NO">否</option></select></label>
@@ -45,6 +59,15 @@ function intended(event: Event) {
     </template>
     <template v-else-if="'quantity' in change">
       <label v-if="change.operation === 'CREATE'">债券代码<input v-model="change.bond_code" aria-label="债券代码" required maxlength="32" @input="emit('edited')"></label>
+      <template v-if="entry?.kind === 'BOND_TRADE' && change.quantity.basis === 'UNITS_CONVERSION'">
+        <label>成交份额（份，每份面值100元）<input v-model="change.quantity.original_units.value" aria-label="成交份额（份，每份面值100元）" :aria-invalid="!!errors.units" inputmode="decimal" required @input="emit('edited')"></label>
+        <label>交易单价（元/每百元面额）<input v-model="entry.unitPrice" aria-label="交易单价（元/每百元面额）" :aria-invalid="!!errors.unitPrice" inputmode="decimal" required @input="emit('edited')"></label>
+        <label>交易总价（元）<input v-model="change.total_cost.value" aria-label="交易总价（元）" :aria-invalid="!!errors.totalPrice" inputmode="decimal" required @input="emit('edited')"></label>
+        <p data-derived-cost>确认总成本：{{ calculation?.totalCost ?? '待输入交易总价' }}<span v-if="calculation?.totalCost !== null"> 元</span>；持仓面额：{{ calculation?.faceAmount ?? '待输入成交份额' }}<span v-if="calculation?.faceAmount !== null"> 元</span>。</p>
+        <p v-if="calculation?.referenceTotal !== null" data-trade-reference>份额 × 单价参考金额：{{ calculation?.referenceTotal }} 元；差额（交易总价 − 参考金额）：{{ calculation?.difference ?? '待输入交易总价' }} 元。允许存在差额，成本始终按交易总价计算。</p>
+        <p class="manual-note">已按你确认的每份面值100元换算。单价用于本次核对；最终保存份额、面额与交易总价成本。</p>
+      </template>
+      <template v-else>
       <label>债券余额计量方式<select :value="change.quantity.basis" aria-label="债券余额计量方式" @change="quantity"><option value="DIRECT_FACE_AMOUNT">直接输入面额</option><option value="UNITS_CONVERSION">手工份数换算</option></select></label>
       <label>债券面额（元）<input v-model="change.quantity.face_amount.value" aria-label="债券面额（元）" inputmode="decimal" required @input="emit('edited')"></label>
       <template v-if="change.quantity.basis === 'UNITS_CONVERSION'">
@@ -53,6 +76,7 @@ function intended(event: Event) {
         <p class="manual-note">单位来源：用户手工确认。面额、原始份数与每份面值须一致；不会推定每份为 100 元。</p>
       </template>
       <label>总成本（元）<input v-model="change.total_cost.value" aria-label="总成本（元）" inputmode="decimal" required @input="emit('edited')"></label>
+      </template>
     </template>
     <template v-else-if="'amount' in change">
       <label>现金金额（元）<input v-model="change.amount.value" aria-label="现金金额（元）" inputmode="decimal" required @input="emit('edited')"></label>
@@ -63,5 +87,6 @@ function intended(event: Event) {
         <p class="manual-note">待配置资金仍计入现金。计划用途不形成持仓或资金划转。</p>
       </template>
     </template>
+    <p v-for="(message, key) in errors" :key="key" class="manual-entry-error" role="alert">{{ message }}</p>
   </div>
 </template>
