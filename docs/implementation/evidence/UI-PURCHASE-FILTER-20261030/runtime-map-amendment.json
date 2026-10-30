@@ -1,0 +1,60 @@
+{
+  "kind": "PAMReadOnlyUIRuntimeMapAmendment",
+  "integrated_code_main": "06aafcb8e005f2cd8e1eb91fee74a9beba1a876c",
+  "source_work": "239924f9fa54bcdf478943c03cebc9fc455adab9",
+  "frontend_tree": "1f06e989faa95ffa19f28af96cf6adb31f221653",
+  "backend_tree": "8ee433533af847611bcc0b847172408671a6bcb2",
+  "ops_tree": "48c0a61dc69a998dbb3a4fff116fbd57a52f5878",
+  "backend_runtime": {
+    "source": "a22d7575a3908f5304e69377309f65a754018800",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "unchanged_by_ui_delta": true
+  },
+  "frontend_overlay": {
+    "release_root": "/home/pamtest/pam-wu040/releases/ui-purchase-filter-06aafcb8e005f2cd8e1eb91fee74a9beba1a876c",
+    "manifest": "docs/implementation/evidence/UI-PURCHASE-FILTER-20261030/manifest.json",
+    "manifest_sha256": "4ac0b1527ddec727ad04d4abe0abd611096295d54a36c3f749aee7e15777cd4d",
+    "build_files": 3,
+    "files_including_manifest": 4,
+    "total_bytes": 2770793,
+    "old_sealed_frontend_dist_modified": false,
+    "ui_scope": "Readonly client-side purchase-status/disclosed-limit filtering across complete current bucket with50-row display pagination",
+    "api_contract": "Existing asset-read-v1 GET fund-pool bucket/limit/offset; no mutation or backend fields changed"
+  },
+  "entry": {
+    "https_origin": "https://110.42.240.113",
+    "before_caddy_sha256": "11d638b58c95b9e89e61a0a83bd1f91d0e7e047f30fdeb0a8385ef7d997a3852",
+    "after_caddy_sha256": "77d7b17b3d1b311e7b9abaaf3785f532f15a2cfd19ad12882ee929f84145fb1e",
+    "change": "Only static root path",
+    "method": "One short restart of existing pam-caddy.service; admin remains off",
+    "caddy_limits": "160MiB/15%/Tasks32",
+    "backend_and_scheduler_pids_preserved": true,
+    "original_acl_tls_certificate_headers_proxy_unchanged": true,
+    "on_failure": "Preserve sole stop; never automatically withdraw STOP or restart otherbusiness"
+  },
+  "trial": {
+    "S": "2026-10-29T16:08:51.590327Z",
+    "E": "2026-11-29T16:08:51.590327Z",
+    "progress": "40/44",
+    "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+    "production_authorized": false,
+    "raw_auto_gc": false,
+    "common_limits": "992MiB/99%/Tasks160 plus sole16MiB/1%",
+    "source_registry_and_six_jobs": "Existing confirmed-source a22 implementation and UDR-014; unchanged by this UI delta",
+    "source_activation_execution_sha256": "dc1ed9fdef995c2fbb0a1414274f249e5766357cdebc57d1b83349e5954b7570",
+    "source_or_monitor_issues_closed": false,
+    "backup_db_env_or_assets_written": false
+  },
+  "validation": {
+    "targeted_tests": 63,
+    "typecheck": "PASS",
+    "build": "PASS",
+    "synthetic_local_browser": "PASS desktop and390px, all58Nasdaq rows ->24filter rows; no filter APIcalls",
+    "full_suite_rerun": false,
+    "native_ui_deployment": "PENDING_EXACT_OPERATION_REVIEW"
+  },
+  "final_main_binding": "Integrated code main is actual and preserved; later docs-only main must prove frontend/backend/ops tree equivalence and exact reviewed map blob via external actual publication receipt. No future SHA predicted.",
+  "base_machine_map": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
+  "base_machine_map_unchanged": true
+}

@@ -1,3 +1,13 @@
+# 2026-10-30 基金池申购筛选：独立前端差异准备
+
+对应独立[UI runtime-map amendment](../implementation/evidence/UI-PURCHASE-FILTER-20261030/runtime-map-amendment.json)，原机器版、封闭schema与顶层键保持原样。Owner要求“当前申购状态/限额”增加筛选；代码已实际集成main `06aafcb8e005f2cd8e1eb91fee74a9beba1a876c`，前端树 `1f06e989faa95ffa19f28af96cf6adb31f221653`。63项定向、类型检查、生产构建与合成数据桌面/390px浏览器检查通过；不是全量重测或服务器部署完成。
+
+静态包与manifest独立放在新UIrelease，旧a22/RC9ff及其frontend/dist不改。后端实际仍a22、已确认六项作业及profile/月窗保持，原来源与监测问题仍开放。仅Caddyfile静态root精确替换并短暂重启既有Caddy，admin/ACL/TLS/证书/API代理和所有原服务预算不变；失败保留唯一停止保护，不自动撤STOP或恢复其他服务。
+
+UI manifest及前后SHA/路径见独立delta和[实施记录](../implementation/UI-PURCHASE-FILTER-20261030.md)。实际部署尚待精确操作审查。最终main为该真实代码main后继时，须证明frontend/backend/ops树等价与受审map blob绑定；真实merge/push/部署回执事后保存，不预报未来SHA。正式40/44、WU042未完成、S/E不重置、无生产授权。以下历史地图与冻结规范保留。
+
+---
+
 # 2026-10-29 V2 冻结政策发布事实层
 
 对应新增 `wu042_staged_trial_v2_policy_publication`。受审Work 9cb6bd5977ac3534ee22ac178bc13e46b2c5c6d9，工程merge dcfb3c592edb789aeca427399d1f44837ee547c9，三方面独审PASS0。仅政策已集成发布，runtime map仍待新RC和实际运行核对；40/44、WU042未完成、S/E=null。此处允许的metadata层不重写下方规范或旧实际证据。
