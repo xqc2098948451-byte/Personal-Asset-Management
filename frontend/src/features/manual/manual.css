@@ -12,6 +12,8 @@
 .manual-fields p, .manual-fields h3 { grid-column: 1 / -1; }
 .manual-date { max-width: 240px; margin: 18px 0; }
 .manual-note { color: var(--pam-muted); font-size: 12px; }
+.manual-entry-error { color: var(--pam-danger); margin: 0; font-size: 12px; }
+.manual-fields input[aria-invalid=true] { border-color: var(--pam-danger); }
 .manual-message { background: var(--pam-warning-soft); border-left: 3px solid var(--pam-warning); color: var(--pam-warning); padding: 10px 14px; }
 .manual-success { background: var(--pam-success-soft); border-left: 3px solid var(--pam-success); color: var(--pam-success); padding: 10px 14px; }
 .manual-fact-card, .manual-draft-card, .manual-conflict { border: 1px solid var(--pam-border); border-radius: var(--pam-radius); padding: 17px; margin: 14px 0; background: var(--pam-surface); }

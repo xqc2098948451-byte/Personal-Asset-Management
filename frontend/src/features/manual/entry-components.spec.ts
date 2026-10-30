@@ -1,0 +1,113 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { draftMemory } from '../../api/client'
+import ManualConfirmationDrawer from './ManualConfirmationDrawer.vue'
+import { fixturePreview } from './manual-fixtures'
+import type { ManualCandidate, ManualContext, ManualTransport } from './types'
+
+const id = '11111111-1111-4111-8111-111111111111'
+const mounted: ReturnType<typeof mount>[] = []
+function setup(module: 'equity' | 'gold' | 'bond' = 'equity') {
+  const context: ManualContext = { schema_version: 1, module, period: '2026-10', data_generation: 3,
+    base_revisions: {}, last_confirmation: null, previous_period: '2026-09', previous_period_facts: [],
+    carry_forward_candidates: [], holdings: [], dca_plans: [] }
+  const request = vi.fn(async (path: string, options?: { body?: unknown }) => {
+    if (path.includes('/context/')) return { data: context }
+    if (path.endsWith('/preview/')) {
+      const body = options!.body as { candidate: ManualCandidate }
+      return { data: { ...body, ...fixturePreview(body.candidate, context), preview_id: id, content_hash: 'a'.repeat(64),
+        preview_binding: 'synthetic-only', expires_at: Math.floor(Date.now() / 1000) + 600, high_impact: [], challenge: null } }
+    }
+    return { data: { id, module, period: '2026-10', as_of_date: '2026-10-12', confirmed_at: '2026-10-12T08:00:00Z',
+      preview_id: id, content_hash: 'a'.repeat(64), published_generation: 4 } }
+  })
+  const view = mount(ManualConfirmationDrawer, { props: { modelValue: true, module, period: '2026-10', asOf: '2026-10-12', transport: { request } as ManualTransport },
+    attachTo: document.body, global: { stubs: { teleport: true, transition: false } } })
+  mounted.push(view)
+  const button = (name: string) => view.findAll('button').find(item => item.text() === name)!
+  const input = (label: string) => view.get(`input[aria-label="${label}"]`)
+  const body = () => request.mock.calls.find(([path]) => path.endsWith('/preview/'))?.[1]?.body as { candidate: ManualCandidate } | undefined
+  return { view, request, button, input, body }
+}
+async function addFund(h: ReturnType<typeof setup>, value: string, profit: string) {
+  await flushPromises(); await h.button('新增基金事实').trigger('click')
+  await h.input('基金代码').setValue('TESTENTRY')
+  if (h.view.find('select[aria-label="权益桶"]').exists()) await h.view.get('select[aria-label="权益桶"]').setValue('sp500')
+  await h.input('已持有份额（份）').setValue('12.5')
+  await h.input('基金总价/持仓市值（元）').setValue(value)
+  await h.input('持仓收益（元，可为负）').setValue(profit)
+}
+beforeEach(() => draftMemory.clear())
+afterEach(() => { mounted.splice(0).forEach(view => view.unmount()); document.body.innerHTML = '' })
+
+describe('new holding entry uses reported amounts instead of requiring an undisplayed cost', () => {
+  it.each([
+    ['equity', '1350.15', '100.01', '1250.14'],
+    ['gold', '1350.15', '-100.01', '1450.16'],
+    ['equity', '0.3', '+0.1', '0.2'],
+    ['equity', '90071992547409.93', '0.01', '90071992547409.92'],
+  ] as const)('derives exact %s fund cost from value %s and profit %s', async (module, value, profit, cost) => {
+    const h = setup(module); await addFund(h, value, profit)
+    expect(h.view.find('input[aria-label="总成本（元）"]').exists()).toBe(false)
+    expect(h.view.get('[data-derived-cost]').text()).toContain(cost)
+    await h.view.get('form').trigger('submit'); await flushPromises()
+    const candidate = h.body()!.candidate
+    expect(candidate.changes[0]).toMatchObject({ units: { value: '12.5' }, total_cost: { value: cost, unit: 'CNY', scale: 2 } })
+    expect(Object.keys(candidate).sort()).toEqual(['as_of', 'carry_forward', 'changes', 'dca_changes', 'module', 'period', 'schema_version'])
+    for (const key of ['entryInputs', 'reportedValue', 'reportedProfit', 'unitPrice']) expect(JSON.stringify(candidate)).not.toContain(key)
+    expect(h.request.mock.calls.some(([path]) => path.endsWith('/commit/'))).toBe(false)
+    expect(h.view.find('.manual-preview').exists()).toBe(true)
+  })
+
+  it.each([
+    ['100', '101', '负'], ['100', '', '持仓收益'],
+    ['100.001', '0', '2'], ['92233720368547758.07', '-0.01', '范围'],
+  ])('does not preview invalid derived cost (%s, %s)', async (value, profit, reason) => {
+    const h = setup(); await addFund(h, value, profit)
+    await h.view.get('form').trigger('submit'); await flushPromises()
+    expect(h.body()).toBeUndefined()
+    expect(h.view.text()).toContain(reason)
+    expect((h.input('基金总价/持仓市值（元）').element as HTMLInputElement).value).toBe(value)
+  })
+
+  it('retains calculation inputs in the tab draft when the drawer is reopened', async () => {
+    const h = setup(); await addFund(h, '1350.15', '-100.01')
+    await h.view.setProps({ modelValue: false }); await h.view.setProps({ modelValue: true }); await flushPromises()
+    expect((h.input('基金总价/持仓市值（元）').element as HTMLInputElement).value).toBe('1350.15')
+    expect((h.input('持仓收益（元，可为负）').element as HTMLInputElement).value).toBe('-100.01')
+    expect(h.view.get('[data-derived-cost]').text()).toContain('1450.16')
+    expect(localStorage.length + sessionStorage.length).toBe(0)
+  })
+
+  it('uses the confirmed CNY100 denomination and actual trade total despite a price-product difference', async () => {
+    const h = setup('bond'); await flushPromises(); await h.button('新增债券事实').trigger('click')
+    await h.input('债券代码').setValue('BONDENTRY')
+    await h.input('成交份额（份，每份面值100元）').setValue('100')
+    await h.input('交易单价（元/每百元面额）').setValue('100.1234')
+    await h.input('交易总价（元）').setValue('10012.35')
+    expect(h.view.get('[data-trade-reference]').text()).toContain('10012.34')
+    expect(h.view.get('[data-trade-reference]').text()).toContain('0.01')
+    expect(h.view.find('input[aria-label="总成本（元）"]').exists()).toBe(false)
+    expect(h.view.find('select[aria-label="债券余额计量方式"]').exists()).toBe(false)
+    await h.view.get('form').trigger('submit'); await flushPromises()
+    expect(h.body()!.candidate.changes[0]).toMatchObject({ quantity: { basis: 'UNITS_CONVERSION', face_amount: { value: '10000' },
+      original_units: { value: '100' }, face_value_per_unit: { value: '100' }, unit_source: { kind: 'USER_MANUAL' } },
+      total_cost: { value: '10012.35' } })
+    expect(h.request.mock.calls.some(([path]) => path.endsWith('/commit/'))).toBe(false)
+    await h.button('确认保存').trigger('click'); await flushPromises()
+    const saved = h.request.mock.calls.find(([path]) => path.endsWith('/commit/'))![1]!.body as { candidate: ManualCandidate }
+    expect(saved.candidate.changes[0]).toMatchObject({ total_cost: { value: '10012.35' } })
+  })
+
+  it('requires valid reference price and exactly representable face amount without rewriting the trade total', async () => {
+    const h = setup('bond'); await flushPromises(); await h.button('新增债券事实').trigger('click')
+    await h.input('债券代码').setValue('BONDENTRY')
+    await h.input('成交份额（份，每份面值100元）').setValue('0.000001')
+    await h.input('交易单价（元/每百元面额）').setValue('not-price')
+    await h.input('交易总价（元）').setValue('100.01')
+    await h.view.get('form').trigger('submit'); await flushPromises()
+    expect(h.body()).toBeUndefined()
+    expect(h.view.text()).toContain('面额')
+    expect((h.input('交易总价（元）').element as HTMLInputElement).value).toBe('100.01')
+  })
+})

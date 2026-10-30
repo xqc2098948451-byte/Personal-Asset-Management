@@ -67,7 +67,7 @@ const conflictSummary = computed<ChangeSummary>(() => {
   }
   return { [props.module === 'cash' ? 'cash_positions' : 'holdings']: changes, dca_plans: dca }
 })
-function add() { const id = crypto.randomUUID(); if (props.module === 'bond') session.value!.addBond(id); else session.value!.addFund(id) }
+function add() { const id = crypto.randomUUID(); if (props.module === 'bond') session.value!.addBondFromTrade(id); else session.value!.addFundFromReportedValue(id) }
 function addCash(kind: CashKind) { session.value!.addCash(crypto.randomUUID(), kind) }
 function kind(id: string): CashKind | undefined { return current.value.find(row => rowId(row) === id)?.cash_kind as CashKind | undefined }
 </script>
@@ -111,7 +111,8 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
             </section>
             <section v-for="change in state.draft.changes" :key="identity(change)" class="manual-draft-card">
               <h3>未保存草稿 · {{ change.operation === 'CREATE' ? '新增' : '修订' }}</h3>
-              <ManualFactFields :change="change" :module="module" :cash-kind="kind(identity(change))" @edited="session.changed()" />
+              <ManualFactFields :change="change" :module="module" :cash-kind="kind(identity(change))"
+                :entry="state.entryInputs[identity(change)]" :show-errors="state.entryValidationAttempted" @edited="session.changed()" />
               <button v-if="module === 'equity' || module === 'gold'" type="button" @click="session.selectDca(identity(change))">编辑定投计划</button>
               <button type="button" @click="session.remove(identity(change))">移出本次草稿</button>
             </section>

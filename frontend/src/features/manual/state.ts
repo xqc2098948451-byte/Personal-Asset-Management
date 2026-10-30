@@ -2,13 +2,15 @@ import { reactive } from 'vue'
 import { ApiError, draftMemory } from '../../api/client'
 import { admitContext, admitPreview } from './admission'
 import { isBusinessDate, isBusinessPeriod, isExpirySeconds, isUtcText } from './protocol-time'
+import { calculateEntry } from './entry'
+import type { EntryInput } from './entry'
 import { copy, facts, fundUnits, identity, money } from './types'
 import type { BaseRevisions, CommitRequest, ConfirmationPreview, ConfirmationRecord, DcaChange,
   ManualCandidate, ManualChange, ManualContext, ManualModule, ManualTransport, PreviewRequest } from './types'
 
 type Phase = 'editing' | 'preview' | 'high-impact' | 'saving' | 'conflict' | 'uncertain' | 'saved'
 type Pending = { body: CommitRequest; key: string; preview: ConfirmationPreview }
-type MemoryDraft = { draft: ManualCandidate; pending: Pending | null; context: ManualContext | null }
+type MemoryDraft = { draft: ManualCandidate; pending: Pending | null; context: ManualContext | null; entryInputs?: Record<string, EntryInput> }
 type SessionOptions = { module: ManualModule; period: string; asOf: string; archiveHoldingId?: string }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 function object(value: unknown): Record<string, unknown> {
@@ -64,7 +66,8 @@ export function basesForDraft(context: ManualContext, draft: ManualCandidate): B
 /** One module/period/purpose per instance. Only explicit UI decisions create writes. */
 export class ManualSession {
   readonly state: { context: ManualContext | null; latestContext: ManualContext | null; draft: ManualCandidate;
-    preview: ConfirmationPreview | null; phase: Phase; busy: boolean; queryOnly: boolean; message: string; saved: ConfirmationRecord | null }
+    preview: ConfirmationPreview | null; phase: Phase; busy: boolean; queryOnly: boolean; message: string; saved: ConfirmationRecord | null;
+    entryInputs: Record<string, EntryInput>; entryErrors: Record<string, Record<string, string>>; entryValidationAttempted: boolean }
   private pending: Pending | null = null
   private operationKey: string | null = null
   private editGeneration = 0
@@ -84,9 +87,21 @@ export class ManualSession {
     }, preview: this.pending ? copy(this.pending.preview) : null,
       phase: this.pending ? 'uncertain' : 'editing', busy: false,
       queryOnly: !!this.pending && (!isExpirySeconds(this.pending.preview.expires_at) || this.pending.preview.expires_at * 1000 <= this.dependencies.now()),
-      message: '', saved: null })
+      message: '', saved: null, entryInputs: saved?.entryInputs ? copy(saved.entryInputs) : {}, entryErrors: {}, entryValidationAttempted: false })
   }
-  private remember() { draftMemory.set(this.memoryKey, copy({ draft: this.state.draft, pending: this.pending, context: this.state.context })) }
+  private remember() { draftMemory.set(this.memoryKey, copy({ draft: this.state.draft, pending: this.pending, context: this.state.context, entryInputs: this.state.entryInputs })) }
+  private recalculateEntries(): void {
+    const errors: Record<string, Record<string, string>> = {}
+    for (const change of this.state.draft.changes) {
+      const id = identity(change), input = this.state.entryInputs[id]
+      if (change.operation !== 'CREATE' || !input) continue
+      const calculation = calculateEntry(change, input)
+      if (input.kind === 'FUND_REPORTED_VALUE' && 'units' in change) change.total_cost = money(calculation.totalCost ?? '')
+      if (input.kind === 'BOND_TRADE' && 'quantity' in change) change.quantity.face_amount = money(calculation.faceAmount ?? '')
+      if (Object.keys(calculation.errors).length) errors[id] = calculation.errors
+    }
+    this.state.entryErrors = errors
+  }
   private async context(): Promise<ManualContext> {
     return readContext(await this.transport.request(`/api/v1/manual-confirmations/context/?module=${this.options.module}&period=${this.options.period}`),
       this.options.module, this.options.period)
@@ -110,7 +125,8 @@ export class ManualSession {
   }
   changed(): void {
     this.editGeneration += 1; this.state.preview = null; this.operationKey = null
-    this.state.saved = null; this.state.phase = this.pending ? 'uncertain' : this.state.latestContext ? 'conflict' : 'editing'; this.state.message = ''; this.remember()
+    this.state.saved = null; this.state.phase = this.pending ? 'uncertain' : this.state.latestContext ? 'conflict' : 'editing'; this.state.message = ''
+    this.recalculateEntries(); this.remember()
   }
   edit(change: (draft: ManualCandidate) => void): void {
     if (this.state.busy || this.pending) throw new Error('Resolve the current save before changing its draft')
@@ -154,12 +170,25 @@ export class ManualSession {
     this.edit(draft => draft.changes.push({ operation: 'CREATE', holding_id: id, bond_code: '',
       quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: money() }, total_cost: money() }))
   }
+  addFundFromReportedValue(id: string): void {
+    this.addFund(id)
+    this.state.entryInputs[id] = { kind: 'FUND_REPORTED_VALUE', reportedValue: '', reportedProfit: '' }
+    this.changed()
+  }
+  addBondFromTrade(id: string): void {
+    this.addBond(id)
+    const change = this.state.draft.changes.find(item => identity(item) === id)!
+    if ('quantity' in change) change.quantity = { basis: 'UNITS_CONVERSION', face_amount: money(),
+      original_units: { value: '', unit: 'bond_units', scale: 6 }, face_value_per_unit: money('100'), unit_source: { kind: 'USER_MANUAL' } }
+    this.state.entryInputs[id] = { kind: 'BOND_TRADE', unitPrice: '' }
+    this.changed()
+  }
   addCash(id: string, kind: 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION'): void {
     if (this.options.module !== 'cash') throw new Error('Cash module required')
     this.edit(draft => draft.changes.push({ operation: 'CREATE', position_id: id, cash_kind: kind, amount: money(), currency: 'CNY', intended_asset: null }))
   }
   remove(id: string): void {
-    this.edit(draft => { draft.changes = draft.changes.filter(item => identity(item) !== id)
+    this.edit(draft => { delete this.state.entryInputs[id]; draft.changes = draft.changes.filter(item => identity(item) !== id)
       draft.carry_forward = draft.carry_forward.filter(item => identity(item) !== id)
       draft.dca_changes = draft.dca_changes.filter(item => item.holding_id !== id) })
   }
@@ -188,6 +217,12 @@ export class ManualSession {
   }
   async preparePreview(): Promise<void> {
     if (this.state.busy || this.pending || !this.state.context || this.state.phase === 'conflict') return
+    this.state.entryValidationAttempted = true; this.recalculateEntries()
+    if (Object.keys(this.state.entryErrors).length) {
+      this.state.preview = null; this.operationKey = null
+      this.state.message = '请核对新增持仓的金额、收益或成交资料，具体原因已在输入区列出；草稿已保留。'
+      this.remember(); return
+    }
     const generation = this.editGeneration
     const body: PreviewRequest = { candidate: copy(this.state.draft), base_revisions: basesForDraft(this.state.context, this.state.draft),
       base_generation: this.state.context.data_generation }
