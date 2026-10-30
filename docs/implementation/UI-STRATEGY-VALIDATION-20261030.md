@@ -8,6 +8,6 @@ Owner反馈策略预览失败只显示笼统提示。已确认后端`schema._val
 
 代码main `03df3dde15518dcbe4b93304354ad6f1f0cba719`，独立[前端manifest](evidence/UI-STRATEGY-VALIDATION-20261030/manifest.json)和[运行地图差异](evidence/UI-STRATEGY-VALIDATION-20261030/runtime-map-amendment.json)绑定新包。仅新增静态目录，保留原a22/RC9ff及前一UI目录；精确替换Caddy静态root、配置校验后短暂重启既有Caddy，web/scheduler不重启，全部原预算、ACL/TLS/证书/代理与保护停止保持，不自动撤STOP。
 
-**当前代码与发布映射已准备，实际服务器部署待精确操作核对与回执。** 后继metadata main以真实发布回执绑定并证明frontend/backend/ops树等价，不预报未来SHA。40/44、WU042待验收，原S/E、来源与监测开放问题保持，不据此通过剩余Gate。
+**已实际部署到测试网站，公网HTTPS文件回读通过。** 2026-10-30T11:16:40.221101+00:00 完成精确切换，四个发布文件SHA与受审包吻合，匿名API仍拒绝访问（403）。stage/配置校验/部署控制器均exit0，真实内核预算和三进程组排空已核对；仅Caddy更换PID，web913664、scheduler913713与generation22租约保持。[实际部署证据](evidence/UI-STRATEGY-VALIDATION-20261030/actual-deployment.json)。 后继metadata main以真实发布回执绑定并证明frontend/backend/ops树等价，不预报未来SHA。40/44、WU042待验收，原S/E、来源与监测开放问题保持，不据此通过剩余Gate。
 
 本地定向报告、合成截图、独立审查和实际部署回执位于 `D:/Asset Manage/pam-strategy-validation-20261030/`。
