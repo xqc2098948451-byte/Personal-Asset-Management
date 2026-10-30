@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "kind": "PAMReadOnlyFrontendOverlay",
+  "owner_request_sha256": "ea3d511ed4ec2397e90575c57585b21271d148e2a60f412066027e199b3b28ba",
+  "source_work": "239924f9fa54bcdf478943c03cebc9fc455adab9",
+  "integrated_code_main": "06aafcb8e005f2cd8e1eb91fee74a9beba1a876c",
+  "frontend_tree": "1f06e989faa95ffa19f28af96cf6adb31f221653",
+  "package_lock_sha256": "b9a7ba2e54d20483f71919f145f4f4f6a36a67a35cebf99e9f9b31dbab668d07",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-purchase-filter-06aafcb8e005f2cd8e1eb91fee74a9beba1a876c",
+  "compatible_backend": {
+    "source_commit": "a22d7575a3908f5304e69377309f65a754018800",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "api": "asset-read-v1",
+    "source_api": "GET /api/v1/equity/fund-pool/?bucket&limit&offset"
+  },
+  "ui_scope": {
+    "route": "/equity",
+    "status_filter": [
+      "ALL",
+      "OPEN",
+      "LIMITED",
+      "SUSPENDED",
+      "UNKNOWN"
+    ],
+    "limit_information_filter": [
+      "ALL",
+      "PROVIDED",
+      "NOT_PROVIDED"
+    ],
+    "page_size": 50,
+    "complete_current_bucket_read": true,
+    "stored_source_or_financial_facts_changed": false
+  },
+  "validation": {
+    "targeted_tests": 63,
+    "typecheck": "PASS",
+    "production_build": "PASS",
+    "local_fixture_browser": "PASS_DESKTOP_AND_390PX",
+    "real_credentials_or_personal_amounts_read": false,
+    "full_suite_rerun": false
+  },
+  "toolchain": {
+    "node": "24.21.0",
+    "vite": "8.3.4",
+    "vue": "3.5.43"
+  },
+  "files": [
+    {
+      "path": "assets/index-BP0A9Jao.js",
+      "sha256": "1b235f0c169b9a083fb9ecc54cb82d6b9cc72392e60548c79b01df91613e739b",
+      "size": 2383009
+    },
+    {
+      "path": "assets/index-CoVpcN2n.css",
+      "sha256": "80029b255ca63b6fff2f585acc433bac63804569155ea897508c686516294cd9",
+      "size": 385061
+    },
+    {
+      "path": "index.html",
+      "sha256": "be90d221f8894694f2d7e272c8a77a51b719ff8a18f954d26913c19c90d1c203",
+      "size": 424
+    }
+  ],
+  "backend_release_dist_modified": false,
+  "trial_starts_at": "2026-10-29T16:08:51.590327Z",
+  "trial_expires_at": "2026-11-29T16:08:51.590327Z",
+  "production_authorized": false
+}
