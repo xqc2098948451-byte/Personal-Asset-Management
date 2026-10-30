@@ -1,6 +1,6 @@
-# 2026-10-30 策略具体校验提示：独立前端差异准备
+# 2026-10-30 策略具体校验提示：独立前端已部署
 
-对应[策略UI运行差异](../implementation/evidence/UI-STRATEGY-VALIDATION-20261030/runtime-map-amendment.json)与[实施记录](../implementation/UI-STRATEGY-VALIDATION-20261030.md)。代码main `03df3dde15518dcbe4b93304354ad6f1f0cba719`；82项相关验证、类型检查、构建和合成浏览器通过。具体字段提示、错误定位/展开、修正重验不改变后端策略规则或保存确认。仅独立新静态包及Caddyroot/一次重启，原backend a22/RC9ff、上一UI目录、闭合MMA.yaml、来源/作业/预算/原S/E不变。实际部署尚待精确核对。后继metadata main用真实回执证明运行树与受审delta blob等价，原开放问题和40/44/WU042待验收保持。
+对应[策略UI运行差异](../implementation/evidence/UI-STRATEGY-VALIDATION-20261030/runtime-map-amendment.json)与[实施记录](../implementation/UI-STRATEGY-VALIDATION-20261030.md)。代码main `03df3dde15518dcbe4b93304354ad6f1f0cba719`；82项相关验证、类型检查、构建和合成浏览器通过。具体字段提示、错误定位/展开、修正重验不改变后端策略规则或保存确认。仅独立新静态包及Caddyroot/一次重启，原backend a22/RC9ff、上一UI目录、闭合MMA.yaml、来源/作业/预算/原S/E不变。实际独立目录写入、配置校验、既有Caddy一次重启及公网文件哈希核对通过；真实证据由该delta引用。后继metadata main用真实回执证明运行树与受审delta blob等价，原开放问题和40/44/WU042待验收保持。
 
 ---
 

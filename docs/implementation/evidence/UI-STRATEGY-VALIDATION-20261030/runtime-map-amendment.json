@@ -53,9 +53,13 @@
     "build": "PASS",
     "synthetic_local_browser": "PASS desktop and390px, conflict prevents preview request; correcting input clears errors and allows one synthetic preview; no policy save",
     "full_suite_rerun": false,
-    "native_ui_deployment": "PENDING_EXACT_OPERATION_REVIEW"
+    "native_ui_deployment": "PASS_EXACT_STAGE_VALIDATE_ONE_CADDY_RESTART_PRIVATE_AND_PUBLIC_HTTPS_READBACK"
   },
   "final_main_binding": "Integrated code main is actual and preserved; later docs-only main must prove frontend/backend/ops tree equivalence and exact reviewed map blob via external actual publication receipt. No future SHA predicted.",
   "base_machine_map": "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml",
-  "base_machine_map_unchanged": true
+  "base_machine_map_unchanged": true,
+  "actual_deployment_evidence": "actual-deployment.json",
+  "actual_deployed_at": "2026-10-30T11:16:40.221101+00:00",
+  "actual_caddy_pid": 950021,
+  "exact_predeployment_metadata_main": "0151f1ec73b16963b6935c4e359d196bcf9a8d3a"
 }
