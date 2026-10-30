@@ -1,0 +1,142 @@
+{
+  "kind": "SOURCE05NormalScheduleVerificationProtectedStop",
+  "recorded_at": "2026-10-30T23:53:07.196594+00:00",
+  "actual_readonly_at": "2026-10-30T23:03:06.241047+00:00",
+  "status": "BLOCKED_PROTECTED_STOP_PENDING_OWNER_EXACT_CAPACITY_RECOVERY",
+  "formal_progress": "40/44",
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "immutable_S": "2026-10-29T16:08:51.590327Z",
+  "immutable_E": "2026-11-29T16:08:51.590327Z",
+  "runtime": {
+    "protected_stop_present": true,
+    "units": {
+      "pam-caddy.service": {
+        "ActiveState": "inactive",
+        "ControlPID": "0",
+        "ExecMainStatus": "0",
+        "MainPID": "0",
+        "Result": "success"
+      },
+      "pam-scheduler.service": {
+        "ActiveState": "inactive",
+        "ControlPID": "0",
+        "ExecMainStatus": "0",
+        "MainPID": "0",
+        "Result": "success"
+      },
+      "pam-storage-guard.timer": {
+        "ActiveState": "inactive",
+        "Result": "success"
+      },
+      "pam-test-expiry.timer": {
+        "ActiveState": "inactive",
+        "Result": "success"
+      },
+      "pam-trial-backup-check.timer": {
+        "ActiveState": "inactive",
+        "Result": "success"
+      },
+      "pam-trial-monitor.timer": {
+        "ActiveState": "inactive",
+        "Result": "success"
+      },
+      "pam-web.service": {
+        "ActiveState": "inactive",
+        "ControlPID": "0",
+        "ExecMainStatus": "15",
+        "MainPID": "0",
+        "Result": "success"
+      }
+    },
+    "busy_jobs": [],
+    "lease": [
+      {
+        "expires_at": "2026-10-30 19:10:00.450744",
+        "generation": 25,
+        "heartbeat_at": "2026-10-30 19:09:57.644331"
+      }
+    ],
+    "quote_tables": {
+      "market_bondquotecurrent": 0,
+      "market_bondquotepublication": 0,
+      "market_bondquoteside": 0,
+      "market_bondquotesnapshot": 0
+    },
+    "quote_dates": [],
+    "source_attempt_counts": [
+      {
+        "count": 2,
+        "local_date": "2026-10-30"
+      }
+    ]
+  },
+  "cause": {
+    "failure": {
+      "category": "TRIAL_PRIVATE_WRITE_PEAK_CAPACITY",
+      "failed_at": "2026-10-30T19:12:36.092314+00:00",
+      "kind": "PAMTrialBackupFailureV2",
+      "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+      "schema_version": 2,
+      "scope_sha256": "c2c848aa50ef56a4807d47dc7aa0520390320551577b389f89588ac263b6989d"
+    },
+    "private_bytes": 1747229864,
+    "backup_reserve_bytes": 985978606,
+    "peak_bytes": 2733208470,
+    "private_limit_bytes": 2147483648,
+    "excess_bytes": 585724822,
+    "free_disk_bytes": 29096898560,
+    "backup_failed_before_new_package_or_crypto": true
+  },
+  "prior_diagnostic": {
+    "status": "CAPTURE_VALIDATED_NOT_PUBLISHED",
+    "http_status": 200,
+    "response_rows": 147,
+    "business_date": "2026-10-30",
+    "accepted_quote_count": 0,
+    "not_a_normal_scheduled_run": true
+  },
+  "proposed_plan": {
+    "plan_sha256": "ce90c7ab70adadee5cd6462475ded7eb6609e2868fee025bac75469ab82acfd3",
+    "controller_sha256": "7769f2e4fff196fef628eb2c1e341731235bed288b7563884232a2415e1ef012",
+    "caller_sha256": "ac1b8b7bcfbf12f023a425d146b85aa4abff703c0cf92fc49b8e179a0d0d568f",
+    "files": 269,
+    "source_bytes": 842047727,
+    "predicted_peak_bytes": 1891160743,
+    "owner_approval": "PENDING",
+    "staged": false,
+    "archived": false,
+    "deleted": false,
+    "STOP_withdrawn": false,
+    "review_sha256": "85c2c4aca071d8660f32a53fdf254e669e95d7cd50ae46b9cec6e683dca4ec66",
+    "review_P1": 0,
+    "review_P2": 0,
+    "targeted_guard_tests_passed": 23,
+    "local_test_does_not_prove_native_recovery": true
+  },
+  "original_profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+  "scheduler_unit_sha256": "e6b4fda95816335ac32b8d18b6f1e3aab28a907a102aedff4d3d625a45f368f1",
+  "job_definitions_sha256": "f2f435caea1a92c1e74918458e781f9c52b65bbc8d4a5d2a05e5d1d268ab569d",
+  "no_full_suite_repeated": true,
+  "no_source_capture_this_turn": true,
+  "no_host_mutation_this_turn": true,
+  "raw_gc": "OFF",
+  "no_trial_month_reset": true,
+  "production_authorized": false,
+  "remaining": [
+    "Owner exact archive/cleanup/STOP recovery approval and actual bounded recovery",
+    "Actual normal scheduled SOURCE05 capture and atomic accepted publication",
+    "Actual authenticated HTTPS bond-page quote display verification",
+    "Other source failures, monitor UNKNOWN, historical weekly failure and remaining WU042/Gates remain open"
+  ],
+  "source_evidence_sha256": {
+    "initial.json": "f16adddd107bf3abb67e459df40d2ac4a3812ae9fbed39355f183fec0650069f",
+    "protected-stop.json": "e8af8ecb70d987679e28af3735b011ebf15a88547f1c7a2eae0f0fa2be98a72c",
+    "backup-diagnosis.json": "01955694d42174598799f699287f7dae81d936a04cb835370cbb0b597f177cba",
+    "backup-error.json": "ff7181ac649174c082e9b65d2d891192f209bbff8e0ee0e53ef54f230a315b75",
+    "capacity.json": "f19e12866716cfb1c5e406f5f6709e6a4a174ffd5e4381a7c5fd9b65be51acf5",
+    "active-path-proof.json": "c48f5763cbbb9c126a2e1b654e30629994e07eb86e9106d27daa924ab9538f83",
+    "plan.json": "ce90c7ab70adadee5cd6462475ded7eb6609e2868fee025bac75469ab82acfd3",
+    "native-plan-review-r2.json": "85c2c4aca071d8660f32a53fdf254e669e95d7cd50ae46b9cec6e683dca4ec66",
+    "guard-tests.xml": "5567194e9358569ff18395eab0ec37a7fa767e2056f3d6353c7175781d35b832"
+  }
+}
