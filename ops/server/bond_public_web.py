@@ -18,7 +18,7 @@ RC = '9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3'
 def waitress_arguments():
     # runner.run accepts sys.argv, including argv[0], unlike parse_args.
     return ['waitress-serve', '--listen=127.0.0.1:18000', '--trusted-proxy=127.0.0.1',
-            '--trusted-proxy-headers=x-forwarded-proto', 'pam.config.wsgi:application']
+            '--trusted-proxy-headers=x-forwarded-proto', '--call', 'bond_public_wsgi:create_application']
 
 
 def checked(path):
@@ -43,7 +43,7 @@ def main():
             or os.environ.get('PAM_RELEASE_ROOT') != str(BASE)
             or (BASE.parents[1] / 'config/STOP_REQUESTED').exists()):
         raise ValueError('WEB_EXTENSION_BINDING_REJECTED')
-    required = {'bond_public_web.py', 'bond_public_settings.py', 'bond_public_urls.py', 'bond_market.py'}
+    required = {'bond_public_web.py', 'bond_public_wsgi.py', 'bond_public_urls.py', 'bond_market.py'}
     if set(manifest['python_files']) != required:
         raise ValueError('WEB_EXTENSION_FILE_SET_REJECTED')
     for name, digest in manifest['python_files'].items():
@@ -56,7 +56,6 @@ def main():
     from pam.config.trial_profile import validate_code_seal
     validate_code_seal(BASE, checked(BASE / 'rc-manifest.json'), version=2)
     sys.path.insert(0, str(root))
-    os.environ['DJANGO_SETTINGS_MODULE'] = 'bond_public_settings'
     from waitress.runner import run
     raise SystemExit(run(waitress_arguments()))
 
