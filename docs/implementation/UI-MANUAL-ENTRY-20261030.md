@@ -10,6 +10,6 @@ Owner要求新增基金只确认代码、份额、权益桶、基金总价与持
 
 代码main `999d73b7895b43f14bb6b8b0d70f07ee8af841c1`，独立[manifest](evidence/UI-MANUAL-ENTRY-20261030/manifest.json)和[运行地图差异](evidence/UI-MANUAL-ENTRY-20261030/runtime-map-amendment.json)绑定新包。仅新增静态目录并精确替换Caddyroot/短暂重启既有Caddy，保留原a22/RC9ff与此前UI目录；web/scheduler、原ACL/TLS/证书/代理、预算、停止保护和S/E保持，不自动撤STOP。
 
-**当前代码与发布映射已准备，实际服务器部署待精确操作核对与回执。** 后继metadata main以真实回执和相同runtime树/受审blob绑定，不预报未来SHA；正式40/44、WU042待验收，来源与监测开放问题不因本UI调整结案。
+**已实际部署到测试网站，三个入口的公网HTTPS文件回读通过。** 2026-10-30T11:49:18.879139+00:00 完成精确切换，四个发布文件SHA与受审包吻合，匿名API仍拒绝访问（403）。stage/配置校验/部署控制器均exit0，真实内核预算和三进程组排空已核对；仅Caddy更换PID，web913664、scheduler913713与generation22租约保持。[实际部署证据](evidence/UI-MANUAL-ENTRY-20261030/actual-deployment.json)。 后继metadata main以真实回执和相同runtime树/受审blob绑定，不预报未来SHA；正式40/44、WU042待验收，来源与监测开放问题不因本UI调整结案。
 
 本地定向报告、合成截图、独立审查和实际回执在 `D:/Asset Manage/pam-manual-entry-20261030/`。

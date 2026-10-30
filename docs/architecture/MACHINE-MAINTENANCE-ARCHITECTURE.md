@@ -1,6 +1,6 @@
-# 2026-10-30 简化持仓录入：独立前端差异准备
+# 2026-10-30 简化持仓录入：独立前端已部署
 
-对应[录入UI差异](../implementation/evidence/UI-MANUAL-ENTRY-20261030/runtime-map-amendment.json)与[实施记录](../implementation/UI-MANUAL-ENTRY-20261030.md)。代码main `999d73b7895b43f14bb6b8b0d70f07ee8af841c1`，112项相关验证、类型检查、构建与三模块合成浏览器通过。基金市值减收益推算成本、债券按Owner确认的100元面值换算且成本取交易总价；辅助输入仅tab草稿，仍走原签名预览/确认协议。仅新增静态包/Caddyroot与一次重启；原backend a22/RC9ff、旧UI目录、closed MMA.yaml、来源/作业/预算/原S/E保持。实际部署尚待精确核对。后继metadata main用真实回执绑定相同运行树与受审delta blob，原开放问题和40/44/WU042待验收保持。
+对应[录入UI差异](../implementation/evidence/UI-MANUAL-ENTRY-20261030/runtime-map-amendment.json)与[实施记录](../implementation/UI-MANUAL-ENTRY-20261030.md)。代码main `999d73b7895b43f14bb6b8b0d70f07ee8af841c1`，112项相关验证、类型检查、构建与三模块合成浏览器通过。基金市值减收益推算成本、债券按Owner确认的100元面值换算且成本取交易总价；辅助输入仅tab草稿，仍走原签名预览/确认协议。仅新增静态包/Caddyroot与一次重启；原backend a22/RC9ff、旧UI目录、closed MMA.yaml、来源/作业/预算/原S/E保持。实际独立目录写入、配置校验、既有Caddy一次重启和三入口公网静态文件哈希核对通过；真实证据由该delta引用。后继metadata main用真实回执绑定相同运行树与受审delta blob，原开放问题和40/44/WU042待验收保持。
 
 ---
 
