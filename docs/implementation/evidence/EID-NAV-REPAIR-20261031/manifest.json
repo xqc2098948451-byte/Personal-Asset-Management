@@ -1,0 +1,13 @@
+{
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "f5cfdb8dca897ab7070fe215740005886b0d835d",
+  "eid_scheme": "http",
+  "kind": "ConfirmedEIDPublicTransportExtensionV1",
+  "python_files": {
+    "eid_public_runtime.py": "49182160192f3b33fd3c5a724e19eb58ba6421e7a1e72a24fbd06091f788bffc"
+  },
+  "source05_manifest_sha256": "0b4dbb691bb4231322e28fd81a21ceb264bbde9fa4db1947104cfd21bccead96",
+  "source05_provider": "/home/pamtest/pam-wu040/releases/source05-nav-bedd7343dfdec84d32bb1ab541c6db7ed2c420c8",
+  "source_scope_cadence_and_schema_unchanged": true
+}

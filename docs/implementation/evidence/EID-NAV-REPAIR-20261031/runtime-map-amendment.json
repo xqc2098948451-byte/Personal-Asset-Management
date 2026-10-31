@@ -1,0 +1,13 @@
+{
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "code_commit": "f5cfdb8dca897ab7070fe215740005886b0d835d",
+  "deployment": "PENDING_EXACT_REVIEW_AND_EXECUTION",
+  "formal_progress": "40/44",
+  "kind": "EIDPublicTransportRuntimeAmendmentV1",
+  "manifest_sha256": "63fd0a1e7159d791364efead488bf93297f8d2609f750e3e12413b92a5efd20b",
+  "provider": "/home/pamtest/pam-wu040/releases/eid-public-f5cfdb8dca897ab7070fe215740005886b0d835d",
+  "scheduler_after_sha256": "7d9a6c1b0ff76d57df5644283e66289477880c79aec87f9899e57a3e32b3a5a2",
+  "scheduler_before_sha256": "e6b4fda95816335ac32b8d18b6f1e3aab28a907a102aedff4d3d625a45f368f1",
+  "sealed_base": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "source_scope_cadence_and_schema_unchanged": true
+}
