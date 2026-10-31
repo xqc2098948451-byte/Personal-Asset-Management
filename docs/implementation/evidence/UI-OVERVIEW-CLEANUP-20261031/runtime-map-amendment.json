@@ -1,0 +1,33 @@
+{
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "after_caddy_sha256": "310a687f7b31a568ffd3ed0e71d416cbe67daf71b61e517af2ac05f82de45f27",
+  "backup_manifest_sha256": "feb6234cf3569605761c15f6bb0be61aed9e1d9127e8314f5280749cd5134013",
+  "backup_provider": "/home/pamtest/pam-wu040/releases/backup-proof-befa1ef43957f9e762d5b40e60d9b43c31fe4e13",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "before_caddy_sha256": "33cc1f697b95fcf1eece487eecc9b6b05176a7b1bac86e3c4464f343a948a88c",
+  "code_commit": "fb9c543fb8cc8f26176b7e8bc7d859bd7df21b6e",
+  "deployment": "PENDING_EXACT_REVIEW_AND_EXECUTION",
+  "end": "2026-11-29T16:08:51.590327Z",
+  "formal_progress": "40/44",
+  "kind": "PAMOverviewCompactStaticRuntimeAmendmentV1",
+  "previous_static_root": "/home/pamtest/pam-wu040/releases/ui-auto-refresh-e9006b8196e538608accd5e43f8c65d4c051ab63",
+  "start": "2026-10-29T16:08:51.590327Z",
+  "static_root": "/home/pamtest/pam-wu040/releases/ui-overview-clean-fb9c543fb8cc8f26176b7e8bc7d859bd7df21b6e",
+  "ui_manifest_sha256": "7da40df6c77ebc7036e992fcf4e1f5d91193e5fa3f9e0575001f68afd2871ae4",
+  "unit_hashes_preserved": {
+    "pam-caddy.service": "381cb546ed955e76d673e962a28641dae1e13f613fe0b4162ff9610157b93cbb",
+    "pam-scheduler.service": "e6b4fda95816335ac32b8d18b6f1e3aab28a907a102aedff4d3d625a45f368f1",
+    "pam-storage-guard.service": "b33f13485154a8746403c6e2e03749f90423c8ea0c3e0527976246c3494c27a0",
+    "pam-storage-guard.timer": "852559b19e61c635e3329431077266ab99cfa859402d06e03530be1353647d30",
+    "pam-test-expiry.service": "5894ee97236e3bfe80423aa4ecb82befdb281edcdb4399b52b115a80b0b9fb53",
+    "pam-test-expiry.timer": "2fd90dafc60d7801bdd15be1c14fcb63a2e7201e4bae688979c6cebed4ac0703",
+    "pam-trial-backup-check.service": "c90017e6e6861415cbb5728d66a0e0d6b599ae76f0b91fddce5f723fd4746ba2",
+    "pam-trial-backup-check.timer": "30118bb6abfc555e3ccfeec2da983552f91895701a3f80b18dbd8ab41593deb3",
+    "pam-trial-monitor.service": "b9c55e1825280bd15e3ad0aa2c3ec97b1f99e67c6572b61b8ca82e8edd8f4495",
+    "pam-trial-monitor.timer": "ae83a9f7d7fe943a5ab194f044e1c5096c076fcb74f40586295863fe36fd753b",
+    "pam-trial-restore-check.service": "201178c60743ec7854d259bb7665d5b2c805f2e7410b231e70220b7f70074c3b",
+    "pam-trial.slice": "497d1677d4e5ec48fd2ee7385b953d7db2c08019f1bd3bc2d70ef5bc1a35c1a1",
+    "pam-web.service": "d5c8f122b890e63188fef37dade3d1e95d82d78cd8978d21b0a0a8f2bd3a092c"
+  },
+  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+}

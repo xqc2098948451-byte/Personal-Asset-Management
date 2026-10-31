@@ -1,0 +1,30 @@
+{
+  "automatic_requests": "Existing same-origin GET APIs only; no source/valuation/save actions",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "fb9c543fb8cc8f26176b7e8bc7d859bd7df21b6e",
+  "end": "2026-11-29T16:08:51.590327Z",
+  "files": {
+    "assets/index-4BJ-1aBp.js": {
+      "sha256": "fb4f79699998287aabaf53a4e0c61621da8ee87684f50d2b1320f982dea73848",
+      "size": 2402579
+    },
+    "assets/index-DsoHnLX9.css": {
+      "sha256": "f44d357e290ba17613863c477e37293407ef2548edfd4daf1ffdffa2992ef834",
+      "size": 385532
+    },
+    "index.html": {
+      "sha256": "78e0ce49241ea95ccb2971d428f6478a1d60b11ef98bb3138c9d80f2157a34ec",
+      "size": 424
+    }
+  },
+  "frontend_tree": "773532e507d14bcff26da8ba451fd74a0c5dbbc4",
+  "interval_seconds": 60,
+  "kind": "PAMOverviewCompactStaticOverlayV1",
+  "preserve": "Existing automatic-read behavior, drafts, filters and remaining folds",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-overview-clean-fb9c543fb8cc8f26176b7e8bc7d859bd7df21b6e",
+  "resume_event_minimum_seconds": 5,
+  "start": "2026-10-29T16:08:51.590327Z",
+  "ui_scope": "Overview only: omit four technical disclosures and null field-status badge; retain metrics/dates/genuine issues; defaults elsewhere unchanged",
+  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+}
