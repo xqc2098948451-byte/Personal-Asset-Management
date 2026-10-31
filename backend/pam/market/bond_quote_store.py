@@ -4,6 +4,8 @@ from copy import deepcopy
 from datetime import date, datetime
 from hashlib import sha256
 from uuid import UUID, uuid4
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from django.core.exceptions import ValidationError
 from pam.core.values import require_utc, utc_now
@@ -21,6 +23,7 @@ from .official_profiles import registered_profile
 from .retention import _pin_body
 
 OWNER = 'WU017_BOND_QUOTE'
+_staging_snapshot = ContextVar('bond_quote_validated_staging_snapshot',default=None)
 
 
 def digest(value):
@@ -79,8 +82,26 @@ def _side_payload(row):
         'provenance':row.field_provenance}
 
 
+@contextmanager
+def _validated_staging(snapshot):
+    """Only this publisher's same immutable model instance, within one writer.
+
+    The final publication still independently validates the persisted full set.
+    Never cache across requests, transactions or a different snapshot instance.
+    """
+    validate_snapshot(snapshot)
+    token=_staging_snapshot.set(snapshot)
+    try:yield
+    finally:_staging_snapshot.reset(token)
+
+
 def validate_side(row):
-    validate_snapshot(row.snapshot)
+    if _staging_snapshot.get() is not row.snapshot:
+        validate_snapshot(row.snapshot)
+    _validate_side_content(row)
+
+
+def _validate_side_content(row):
     if (row.price_basis,row.currency,row.face_unit) != ('DIRTY','CNY',100):
         raise ValueError('INVALID_BUSINESS_PRICE_UNITS')
     if (row.side not in ('CLIENT_BUY','CLIENT_SELL') or CATEGORIES.get(row.source_bond_type) != row.category
@@ -111,12 +132,15 @@ def protected_bodies(snapshot):
 
 def validate_complete(snapshot):
     validate_snapshot(snapshot)
-    rows = list(snapshot.sides.order_by('instrument_code','side'))
+    rows = list(snapshot.sides.select_related('maturity_revision').order_by('instrument_code','side'))
     expected = sorted(snapshot.manifest['sides'],key=lambda s:(s['instrument_code'],s['side']))
     if [_side_payload(row) for row in rows] != expected:
         raise ValueError('INCOMPLETE_QUOTE_PUBLICATION')
     for row in rows:
-        validate_side(row)
+        # The full snapshot is checked once above. Every persisted side is still
+        # matched to its exact manifest and checked for units/contract semantics.
+        row.snapshot=snapshot
+        _validate_side_content(row)
     released = PinRelease.objects.values_list('group',flat=True)
     for body in protected_bodies(snapshot):
         if (not RawBody.objects.filter(pk=body,availability='PRESENT').exists()
@@ -293,7 +317,7 @@ class BondQuoteStore:
                         quote_date=normalized.quote_date,date_binding=date_binding.payload(),manifest=publication_manifest,
                         snapshot_hash=publication_hash,created_at=created_at)
                 rows = []
-                with _permit(('bond-quote-side',snapshot.pk.hex)):
+                with _permit(('bond-quote-side',snapshot.pk.hex)), _validated_staging(snapshot):
                     for payload in publication_payloads:
                         fields = dict(payload)
                         fields['field_provenance'] = fields.pop('provenance')

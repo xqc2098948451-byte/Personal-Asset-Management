@@ -6,6 +6,21 @@ from .holdings import account_facts
 from .metrics import decimal_string, metric, unavailable
 
 
+def _current_quote_rows(pointers):
+    """Validate each immutable published snapshot once in this read transaction."""
+    checked={}
+    for pointer in pointers:
+        snapshot_id=pointer.quote.snapshot_id
+        if snapshot_id not in checked:
+            first=accepted_quote(pointer.quote_id)
+            checked[snapshot_id]={r.pk:r for r in first.snapshot.sides.select_related(
+                'snapshot__source','snapshot__raw_evidence').all()}
+        row=checked[snapshot_id].get(pointer.quote_id)
+        if row is None or row.side!=pointer.side or row.instrument_code!=pointer.instrument_code:
+            raise ValueError('Inconsistent current quote pointer.')
+        yield row
+
+
 @asset_get()
 def bonds(ctx, query):
     return dict(holdings=account_facts(ctx, 'bond'), face_amount=metric(ctx, 'bond_portfolio.face_amount'),
@@ -27,15 +42,12 @@ def bonds(ctx, query):
 @asset_get(paginated=True)
 def quotes(ctx, query):
     pointers = list(BondQuoteCurrent.objects.filter(source__identifier='SOURCE05', source__version='2',
-        price_basis='DIRTY', currency='CNY', face_unit=100).order_by('instrument_code', 'side'))
+        price_basis='DIRTY', currency='CNY', face_unit=100).select_related('quote').order_by('instrument_code', 'side'))
     refresh = BondQuoteRefreshState.objects.select_related('snapshot').filter(
         source__identifier='SOURCE05', source__version='2').first()
     grouped = {}
-    for pointer in pointers:
+    for row in _current_quote_rows(pointers):
         # WU017 validates the admitted publication, exact side and provenance.
-        row = accepted_quote(pointer.quote_id)
-        if row.side != pointer.side or row.instrument_code != pointer.instrument_code:
-            raise ValueError('Inconsistent current quote pointer.')
         grouped.setdefault(row.instrument_code, {})[row.side] = row
     output = []
     for code, sides in sorted(grouped.items()):
