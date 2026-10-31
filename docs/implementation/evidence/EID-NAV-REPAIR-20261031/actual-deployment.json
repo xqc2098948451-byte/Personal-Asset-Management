@@ -1,0 +1,72 @@
+{
+  "kind": "ActualEIDPublicTransportDeploymentV1",
+  "recorded_at": "2026-10-31T10:15:07.088960+00:00",
+  "code_commit": "f5cfdb8dca897ab7070fe215740005886b0d835d",
+  "inputs_sha256": "b6811c05041e73d447a3c5050b0f8a661a5d9d7f41501bb0fb8fdb4ba657d9c9",
+  "actual_native_sha256": "6cc4b235f665d2f6abcdc13ec67deeddec15fc54954bdbbe5b01c1e1af3d994c",
+  "stage_sha256": "eb994e2ecefe52b384c4157ab8b92b1913dc48fa59bab09e0d2dd7ef2ba3ff29",
+  "actual_result_sha256": "b9e3c36afc737b79531127dd0be091d2c961e670f06cdb429ddb15e74b9ad9fb",
+  "native_result": {
+    "caddy_pid_unchanged": 1261719,
+    "completed_at": "2026-10-31T10:09:07.813430+00:00",
+    "exit_code": 0,
+    "job_definitions_unchanged": true,
+    "kernel": {
+      "cap_eff": 0,
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-eid-public-deploy-20261031-1.service",
+      "cpu_max": "2000 100000",
+      "memory_max": "33554432",
+      "no_new_privs": 1,
+      "pid": 1278175,
+      "pids_max": "8",
+      "uid": 1006
+    },
+    "lease_generation": 27,
+    "manifest_sha256": "63fd0a1e7159d791364efead488bf93297f8d2609f750e3e12413b92a5efd20b",
+    "new_scheduler_pid": 1278711,
+    "scheduler_sha256": "7d9a6c1b0ff76d57df5644283e66289477880c79aec87f9899e57a3e32b3a5a2",
+    "source_capture_triggered": false,
+    "storage_after": {
+      "code_bytes": 3985459261,
+      "free_bytes": 29574144000,
+      "private_bytes": 1166595165
+    },
+    "web_pid_unchanged": 1165147
+  },
+  "groups_after_drain": [
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-eid-public-stage-20261031-1.service",
+      "exists": false,
+      "procs": "",
+      "source": "stage-result.json"
+    },
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-eid-public-deploy-20261031-1.service",
+      "exists": false,
+      "procs": "",
+      "source": "attempt.json"
+    },
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-eid-public-validate-20261031-1.service",
+      "exists": false,
+      "procs": "",
+      "source": "validator-kernel.json"
+    }
+  ],
+  "stop_absent": true,
+  "automation_readback": {
+    "matched": true,
+    "all_non_prompt_metadata_preserved": true,
+    "prompt_sha256": "9a41cdc34a568eb6d1c629751c3020ee9a7b4b3335c2034a72e888a8d97d83f0",
+    "observer_path": "D:/Asset Manage/pam-eid-nav-fix-20261031/observer/core-backup-a22-proof-periodic.py",
+    "observer_sha256": "49a075ff9dbda3274ea7b050317340fd809d291531340b80c823b9775d84bafc",
+    "observer_executed": false
+  },
+  "targeted_tests": 47,
+  "full_suite_repeated": false,
+  "actual_source_success": "PENDING_NEXT_NATURAL_SLOT",
+  "next_source_slot_beijing": "2026-10-31 19:00",
+  "new_announcements_auto_update": false,
+  "formal_progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING"
+}
