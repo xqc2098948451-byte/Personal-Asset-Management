@@ -19,15 +19,23 @@ export const names: Record<string, string> = { equity: '股票', bond: '债券',
 }
 export const label = (value: string | null | undefined): string => value == null || value === '' ? '未提供' : value.startsWith('holding_') ? '持仓' : names[value] ?? value
 /** Decimal shift for presentation only, never Number() on monetary text. */
-export function percent(value: string | null): string {
+export function percent(value: string | null, decimalPlaces?: number): string {
   if (value === null) return '—'
   const negative = value.startsWith('-'), raw = negative ? value.slice(1) : value
   const [whole = '0', fraction = ''] = raw.split('.')
   const scale = Math.max(fraction.length - 2, 0)
   const digits = (whole + fraction.padEnd(2, '0')).replace(/^0+(?=\d)/, '').padStart(scale + 1, '0')
+  if (decimalPlaces !== undefined) {
+    if (!Number.isInteger(decimalPlaces) || decimalPlaces < 0 || decimalPlaces > 20) throw new RangeError('Invalid display precision')
+    const shift = scale - decimalPlaces, magnitude = BigInt(digits)
+    const divisor = 10n ** BigInt(Math.abs(shift))
+    const rounded = shift > 0 ? magnitude / divisor + (magnitude % divisor * 2n >= divisor ? 1n : 0n) : magnitude * divisor
+    const fixed = rounded.toString().padStart(decimalPlaces + 1, '0')
+    return `${negative && rounded !== 0n ? '-' : ''}${decimalPlaces ? `${fixed.slice(0, -decimalPlaces)}.${fixed.slice(-decimalPlaces)}` : fixed}`
+  }
   return `${negative ? '-' : ''}${scale ? `${digits.slice(0, -scale) || '0'}.${digits.slice(-scale)}` : digits}`
 }
-export const amount = (value: string | null | undefined, unit = 'CNY') => value == null ? '未提供' : `${['fraction', 'DECIMAL_RATE'].includes(unit) ? percent(value) : value} ${label(unit)}`
+export const amount = (value: string | null | undefined, unit = 'CNY', decimalPlaces?: number) => value == null ? '未提供' : `${['fraction', 'DECIMAL_RATE'].includes(unit) ? percent(value, decimalPlaces) : value} ${label(unit)}`
 export function reason(value: string | null | undefined): string {
   const messages: Record<string, string> = { GOAL_DISABLED: '目标已关闭', INPUT_MISSING: '输入数据缺失',
     FIELD_LEVEL_STATUS_NOT_AVAILABLE: '字段状态未提供', CASHFLOW_INPUT_UNAVAILABLE: '现金流输入不足',

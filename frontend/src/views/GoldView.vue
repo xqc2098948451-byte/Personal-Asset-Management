@@ -28,7 +28,7 @@ useAutoRefresh(refresh, () => page.busy.value)
   <template v-if="value && data">
     <section class="common-card"><h2>持仓与估值</h2><DataStatusBadge hide-unavailable :status="data.data_status" :as-of-date="value.valuation_date" />
       <div class="metric-grid"><MetricValue compact label="黄金市值" :metric="data.market_value" /><MetricValue compact label="总份额" :metric="data.units" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
-      <div class="metric-grid"><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" /><MetricValue compact label="占投资资产比例" :metric="data.current_weight" /></div>
+      <div class="metric-grid"><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /><MetricValue compact label="占投资资产比例" :metric="data.current_weight" /></div>
       <h3>黄金目标区间</h3><p>{{ explain(data.target_range, 'fraction') }}</p>
       <p class="read-note">当前比例由服务端按战略投资资产分母计算；个人总资产占比未提供，不以战略比例替代。目标区间随估值批次的策略版本保留。</p>
       <p class="read-note">汇总指标未保存或净值缺失时保持不可评估；逐只持仓事实可独立查看，不在页面补算。</p>

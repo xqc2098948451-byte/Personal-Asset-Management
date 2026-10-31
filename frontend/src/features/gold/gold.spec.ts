@@ -43,7 +43,7 @@ describe('WU034 current gold fund facts', () => {
       Object.assign(gold.data[key as keyof typeof gold.data]!, { value, state: 'EVALUATED', not_evaluated_reason: null })
     }
     const w = mount(GoldView, options(fixtureTransport({ '/api/v1/gold/': gold }))); await flushPromises()
-    for (const text of ['9007199254740993.12', '12.500001', '1.234567', '12.345678']) expect(w.text()).toContain(text)
+    for (const text of ['9007199254740993.12', '12.500001', '1.23', '12.345678']) expect(w.text()).toContain(text)
     expect(w.text()).not.toContain('9007199254740994'); w.unmount()
   })
   it.each(['FRESH', 'STALE', 'MISSING', 'CONFLICT'])('preserves module %s independently of server portfolio risk', async status => {

@@ -2,6 +2,19 @@ import catalog from './confirmed-fund-names.json'
 
 type Identity = { share_code: string; parent_code: string; share_class: string; currency: string; manager_name: string; target_index: string }
 const names = new Map(catalog.members.map(row => [row.share_code, row]))
+// Exact official share names already accepted in backend/pam/market/data/source01-v1.json.
+const heldNames: Record<string, string> = {
+  '000307': '易方达黄金ETF联接A',
+  '020602': '易方达中证红利低波动ETF联接发起式A',
+  '021707': '富国中证红利低波动ETF发起式联接A',
+}
+
+/** Code-bound display label only; never infers the owner's bucket or valuation eligibility. */
+export function holdingFundName(code: string | null | undefined): string {
+  const saved = names.get(code ?? '')
+  if (saved) return saved.kind === 'PARENT' ? `${saved.name}（主基金名称）` : saved.name
+  return heldNames[code ?? ''] ?? '名称未提供'
+}
 
 /** Display enrichment only. Never supplies eligibility, NAV or valuation inputs. */
 export function fundName(row: Identity): string {
