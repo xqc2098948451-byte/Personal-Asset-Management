@@ -21,6 +21,15 @@ def api():
     return confirmed_funds
 
 
+def test_default_confirmed_transport_uses_reviewed_public_eid_scheme_only(env):
+    from pam.market.eid_transport import EIDHTTP
+    collector = api().ConfirmedFundCollectors(env['store'], env['owners'],
+        scope_checker=lambda *_: None, clock=lambda: NOW)
+    assert collector.client.scheme == 'http'
+    # The general transport remains TLS-first; only the confirmed collector opts in.
+    assert EIDHTTP(clock=lambda: NOW).scheme == 'https'
+
+
 def test_exact_26_scope_retains_original_six_and_excludes_optional_usd():
     from pam.market.funds import NAV_CONTRACTS
     codes = api().confirmed_nav_codes()

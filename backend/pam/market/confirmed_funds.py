@@ -167,7 +167,9 @@ class ConfirmedFundCollectors:
         if not callable(scope_checker) or not callable(clock) or (reporter is not None and not callable(reporter)):
             raise ValueError('Guarded confirmed-source runtime required.')
         self.store, self.owners, self.scope_checker, self.clock, self.reporter = store, owners, scope_checker, clock, reporter
-        self.client = client if client is not None else EIDHTTP(clock=clock)
+        # The confirmed public EID paths have an explicit HTTP exception; native
+        # TLS preflight still fails before HTTP. Other sources retain their TLS transport.
+        self.client = client if client is not None else EIDHTTP(clock=clock, scheme='http')
         self.manager = FundNAVAdapter(store, owners, validation_mode='NORMAL_V2')
         self.universe_store = UniverseStore(store, owners)
         self.constraint_store = PurchaseConstraintStore(store, owners)
