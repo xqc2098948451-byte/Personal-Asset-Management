@@ -2,7 +2,7 @@
 import type { Holding } from './assets'
 import MetricCell from './MetricCell.vue'
 import { amount, label, reason } from './format'
-defineProps<{ rows: readonly Holding[]; bond?: boolean }>()
+defineProps<{ rows: readonly Holding[]; bond?: boolean; compact?: boolean }>()
 defineEmits<{ archive: [id: string] }>()
 </script>
 <template>
@@ -12,12 +12,12 @@ defineEmits<{ archive: [id: string] }>()
       <template v-if="bond"><th>到期收益率 YTM</th><th>修正久期</th><th>DV01</th></template><template v-else><th>最新净值 / 日期</th><th>在途事实 / 归属</th></template><th>人工确认</th><th>操作</th></tr></thead>
       <tbody><tr v-for="row in rows" :key="row.holding_id"><th scope="row">{{ row.asset_code ?? '代码未提供' }}<small>{{ label(row.classification) }}</small></th>
         <td class="numeric">{{ amount(bond ? row.face_amount : row.units, bond ? 'CNY' : 'fund_units') }}</td><td class="numeric">{{ amount(row.total_cost) }}</td>
-        <td><MetricCell :metric="row.market_value" :date="true" /></td><td><MetricCell :metric="row.unrealized_pl" /></td><td><MetricCell :metric="row.unrealized_return" /></td>
-        <template v-if="bond"><td><MetricCell :metric="row.ytm" /></td><td><MetricCell :metric="row.modified_duration" /></td><td><MetricCell :metric="row.dv01" /></td></template>
+        <td><MetricCell :compact="compact" :metric="row.market_value" :date="true" /></td><td><MetricCell :compact="compact" :metric="row.unrealized_pl" /></td><td><MetricCell :compact="compact" :metric="row.unrealized_return" /></td>
+        <template v-if="bond"><td><MetricCell :compact="compact" :metric="row.ytm" /></td><td><MetricCell :compact="compact" :metric="row.modified_duration" /></td><td><MetricCell :compact="compact" :metric="row.dv01" /></td></template>
         <template v-else><td>{{ row.nav ? amount(row.nav.value, row.nav.unit) : '未提供' }}<small>{{ row.nav?.as_of_date ?? '日期未提供' }}</small><small v-if="row.nav?.value === null">{{ reason(row.nav.reason) }}</small></td>
           <td>{{ row.pending_fields.kind === 'NONE' ? '无在途' : row.pending_fields.kind === 'AMOUNT' ? amount(row.pending_fields.amount) : row.pending_fields.kind === 'UNITS' ? amount(row.pending_fields.units, 'fund_units') : '在途类型未提供' }}
             <small>归属：{{ label(row.pending_fields.attribution) }}</small><small>现金已包含：{{ label(row.pending_fields.included_in_cash) }}；成本已包含：{{ label(row.pending_fields.included_in_total_cost) }}</small></td></template>
-        <td>{{ row.confirmation.as_of_date }}<small>确认时间 {{ row.confirmation.confirmed_at }}</small><small>字段状态未提供</small></td>
+        <td>{{ row.confirmation.as_of_date }}<small>确认时间 {{ row.confirmation.confirmed_at }}</small><small v-if="!compact">字段状态未提供</small></td>
         <td><button v-if="!row.archived" type="button" @click="$emit('archive', row.holding_id)">归档</button><span v-else>已归档</span></td>
       </tr></tbody>
     </table>

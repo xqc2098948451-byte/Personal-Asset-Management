@@ -4,7 +4,6 @@ import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
-import RunContext from '../features/read/RunContext.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import RiskSummary from '../features/read/RiskSummary.vue'
@@ -50,12 +49,12 @@ const parameters = [
   <ManualControls ref="manual" module="bond" :transport="client" @saved="refresh" />
   <PublicBondData ref="market" :transport="client" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
-  <template v-if="value && data"><RunContext :context="value" />
-    <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue label="债券市值" :metric="data.market_value" /><MetricValue label="持仓面额" :metric="data.face_amount" /><MetricValue label="总成本" :metric="data.total_cost" /></div>
-      <div class="metric-grid"><MetricValue label="组合 YTM" :metric="data.portfolio_ytm" /><MetricValue label="修正久期" :metric="data.modified_duration" /><MetricValue label="DV01" :metric="data.dv01" /></div>
+  <template v-if="value && data">
+    <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue compact label="债券市值" :metric="data.market_value" /><MetricValue compact label="持仓面额" :metric="data.face_amount" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
+      <div class="metric-grid"><MetricValue compact label="组合 YTM" :metric="data.portfolio_ytm" /><MetricValue compact label="修正久期" :metric="data.modified_duration" /><MetricValue compact label="DV01" :metric="data.dv01" /></div>
       <p class="read-note">{{ data.coverage.complete ? '服务端规则评估覆盖完整' : '服务端规则评估覆盖不足，不能把可计算子集视为全组合' }}。DV01 单位为人民币元 / 1bp；指标缺失不补造。</p>
     </section>
-    <section class="common-card"><h2>持仓债券</h2><HoldingsTable :rows="data.holdings" bond @archive="manual?.archive($event)" /><p class="read-note">面额以人民币元记录。原单位换算信息仅在人工确认资料中核对，前端不假设计息惯例或到期收益率。</p></section>
+    <section class="common-card"><h2>持仓债券</h2><HoldingsTable compact :rows="data.holdings" bond @archive="manual?.archive($event)" /><p class="read-note">面额以人民币元记录。原单位换算信息仅在人工确认资料中核对，前端不假设计息惯例或到期收益率。</p></section>
     <section class="common-card"><h2>农行债市宝行情</h2><p>客户买入＝用户向农行买债；客户卖出＝用户把债卖给农行。</p><p class="read-note">价格为每百元面额的全价（含应计利息），两侧独立可用。公开报价不是成交记录；YTM 由系统按该侧价格和已接受合同计算，不冒充官方收益率。</p>
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value || quoteProblem" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
       <template v-if="quoteValue"><p v-if="!quoteValue.data.length" class="read-empty">暂无已接受的公开报价；不据此推断停牌或全市场覆盖。</p>
@@ -66,7 +65,7 @@ const parameters = [
             <td data-price-side="CLIENT_SELL">{{ amount(row.client_sell_price.value, row.client_sell_price.unit) }}<small v-if="row.client_sell_price.value === null">{{ reason(row.client_sell_price.not_evaluated_reason) }}</small></td>
             <td>{{ amount(row.client_sell_ytm.value, row.client_sell_ytm.unit) }}<small>系统计算</small><small v-if="row.client_sell_ytm.value === null">{{ reason(row.client_sell_ytm.reason) }}</small></td>
             <td>买入 {{ row.client_buy_price.quote_date ?? '未提供' }} · {{ row.client_buy_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_buy_price.availability === 'MISSING' ? '缺失' : '当前已接受报价' }}<small>卖出 {{ row.client_sell_price.quote_date ?? '未提供' }} · {{ row.client_sell_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_sell_price.availability === 'MISSING' ? '缺失' : '当前已接受报价' }}</small>
-              <small>字段状态未提供</small><small>客户买入方向：{{ row.client_buy_price.value === null || row.client_buy_price.availability === 'MISSING' ? '报价缺失' : row.client_buy_price.used_in_current_run && row.client_buy_price.valuation_input_binding === 'IN_CURRENT_RUN' ? '已用于当前估值' : '未用于当前估值' }}</small>
+              <small>客户买入方向：{{ row.client_buy_price.value === null || row.client_buy_price.availability === 'MISSING' ? '报价缺失' : row.client_buy_price.used_in_current_run && row.client_buy_price.valuation_input_binding === 'IN_CURRENT_RUN' ? '已用于当前估值' : '未用于当前估值' }}</small>
               <small>客户卖出方向：{{ row.client_sell_price.value === null || row.client_sell_price.availability === 'MISSING' ? '报价缺失' : row.client_sell_price.used_in_current_run && row.client_sell_price.valuation_input_binding === 'IN_CURRENT_RUN' ? '已用于当前估值' : '未用于当前估值' }}</small><small v-if="row.client_buy_price.fallback_reason || row.client_sell_price.fallback_reason">沿用原因 {{ row.client_buy_price.fallback_reason ?? row.client_sell_price.fallback_reason }}</small></td>
           </tr></tbody></table></div>
         <div class="read-actions"><button type="button" :disabled="quotes.busy.value || quoteValue.pagination.offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(quoteValue.pagination.offset / 50) + 1 }} 页 · 共 {{ quoteValue.pagination.count }} 券</span><button type="button" :disabled="quotes.busy.value || quoteValue.pagination.offset + quoteValue.pagination.limit >= quoteValue.pagination.count" @click="move(1)">下一页</button></div>
@@ -80,8 +79,8 @@ const parameters = [
     </section>
     <section class="common-card"><h2>风险分析</h2><ResourceFeedback :busy="risk.busy.value" :error="risk.error.value || riskProblem" :has-value="!!riskValue" :received-at="risk.receivedAt.value" @retry="risk.refresh" />
       <template v-if="riskValue"><RiskSummary :summary="riskValue.data" :date="riskValue.valuation_date" /><p class="read-note">总体状态为服务端完整投资组合结果，以下单独列出债券相关事项。</p>
-        <FindingsTable :rows="riskValue.data.known_findings.filter(row => row.definition.module.startsWith('BOND') || row.definition.scope.includes('bond'))" title="债券已知风险" />
-        <FindingsTable :rows="riskValue.data.unknown_rules.filter(row => row.definition.module.startsWith('BOND') || row.definition.scope.includes('bond'))" title="债券未知规则" /></template>
+        <FindingsTable compact :rows="riskValue.data.known_findings.filter(row => row.definition.module.startsWith('BOND') || row.definition.scope.includes('bond'))" title="债券已知风险" />
+        <FindingsTable compact :rows="riskValue.data.unknown_rules.filter(row => row.definition.module.startsWith('BOND') || row.definition.scope.includes('bond'))" title="债券未知规则" /></template>
       <p>流动性：{{ reason(data.liquidity_status.reason) }}</p>
     </section>
     <section class="common-card"><h2>再平衡检查</h2><p>仅为人工检查评估。资金顺序：{{ data.rebalance_assessment.funding_order.map(label).join(' → ') }}。</p>

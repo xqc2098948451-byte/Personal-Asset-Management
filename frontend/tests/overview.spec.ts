@@ -13,9 +13,9 @@ test('overview omits technical disclosure and unknown-field badges while keeping
     await assertViewport(page, width)
     await page.screenshot({ path: info.outputPath(`overview-clean-${width}.png`), fullPage: false })
   }
-  await page.goto('/equity')
-  await expect(page.locator('.metric-value details').first()).toBeAttached()
-  await expect(page.getByText('字段状态未提供', { exact: false }).first()).toBeVisible()
+  await page.goto('/risk')
+  await expect(page.locator('.run-context')).toBeAttached()
+  await expect(page.locator('summary').filter({ hasText: /^技术依据$/ }).first()).toBeAttached()
 })
 
 test('WU031 real rendering, missing data, chart gaps, focus and responsive viewports', async ({ page }, info) => {

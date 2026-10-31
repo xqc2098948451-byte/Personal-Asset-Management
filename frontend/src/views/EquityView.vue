@@ -4,7 +4,6 @@ import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
-import RunContext from '../features/read/RunContext.vue'
 import RiskSummary from '../features/read/RiskSummary.vue'
 import FindingsTable from '../features/read/FindingsTable.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
@@ -37,14 +36,14 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
 <template><div class="read-page">
   <ManualControls ref="manual" module="equity" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
-  <template v-if="value && data"><RunContext :context="value" />
-    <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue label="股票市值" :metric="data.market_value" /><MetricValue label="总成本" :metric="data.total_cost" /><MetricValue label="浮动盈亏" :metric="data.unrealized_pl" /></div>
-      <div class="metric-grid"><MetricValue label="浮动收益率" :metric="data.unrealized_return" /><MetricValue label="占投资资产比例" :metric="data.current_weight" /><div><h3>股票目标区间</h3><p>{{ explain(data.target_range, 'fraction') }}</p></div></div>
+  <template v-if="value && data">
+    <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /></div>
+      <div class="metric-grid"><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" /><MetricValue compact label="占投资资产比例" :metric="data.current_weight" /><div><h3>股票目标区间</h3><p>{{ explain(data.target_range, 'fraction') }}</p></div></div>
       <div class="table-scroll" tabindex="0" aria-label="权益战略桶"><table><caption>权益内部配置 · 分母为权益资产</caption><thead><tr><th>战略桶</th><th>当前比例</th><th>目标区间</th><th>偏离 / 距目标</th></tr></thead><tbody>
         <tr v-for="name in ['sp500', 'nasdaq100', 'china_low_vol_dividend']" :key="name"><th scope="row">{{ label(name) }}</th><td>{{ amount(data.bucket_weights[name]?.value, 'fraction') }}</td><td>{{ data.target_ranges[name] ? explain(data.target_ranges[name]!, 'fraction') : '未提供' }}</td><td>{{ amount(data.deviations.find(row => row.scope === name)?.deviation, 'fraction') }}<small>{{ reason(data.deviations.find(row => row.scope === name)?.reason) }}</small></td></tr>
       </tbody></table></div><p class="read-note">指数参考：{{ reason(data.index_data.reason) }}。中国低波红利仅跟踪当前基金。</p>
     </section>
-    <section class="common-card"><h2>持仓基金</h2><HoldingsTable :rows="data.holdings" @archive="manual?.archive($event)" /></section>
+    <section class="common-card"><h2>持仓基金</h2><HoldingsTable compact :rows="data.holdings" @archive="manual?.archive($event)" /></section>
     <section class="common-card"><h2>定投状态</h2><DcaTable :rows="data.dca_plans" :holdings="data.holdings" /></section>
     <section class="common-card"><h2>基金池</h2><p class="read-note">官方直销资格、V1 规则默认与当前申购约束属于不同证据层级。限购可申购不等于暂停；官网未见限制公告不等于官网当前正面确认。</p>
       <label>指数范围 <select v-model="bucket" aria-label="基金池指数范围" :disabled="pool.busy.value"><option value="sp500">S&P 500</option><option value="nasdaq100">Nasdaq 100</option></select></label>
@@ -77,6 +76,6 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
       <div class="table-scroll" tabindex="0" aria-label="当前计划约束"><table><thead><tr><th>基金</th><th>执行状态</th><th>限额 / 渠道</th><th>原因</th></tr></thead><tbody><tr v-for="row in data.execution_constraints" :key="row.code"><th scope="row">{{ row.code }}</th><td>{{ label(row.state) }}</td><td>{{ row.limit_text ?? '未提供' }} {{ row.limit_unit }}<small>{{ label(row.channel) }}</small></td><td>{{ reason(row.reason) }}</td></tr></tbody></table></div>
       <p v-if="!data.pending_allocation.length">暂无待分配现金事实。</p><ul v-else><li v-for="row in data.pending_allocation" :key="row.holding_id">待分配现金 {{ amount(row.amount) }} · 计划用途 {{ label(row.intended_asset) }} · 事实日期 {{ row.as_of_date }}</li></ul>
     </section>
-    <section class="common-card"><h2>风险分析</h2><RiskSummary :summary="data" :date="value.valuation_date" /><FindingsTable :rows="data.known_findings" title="已知风险" /><FindingsTable :rows="data.unknown_rules" title="未知规则" /></section>
+    <section class="common-card"><h2>风险分析</h2><RiskSummary :summary="data" :date="value.valuation_date" /><FindingsTable compact :rows="data.known_findings" title="已知风险" /><FindingsTable compact :rows="data.unknown_rules" title="未知规则" /></section>
   </template>
 </div></template>
