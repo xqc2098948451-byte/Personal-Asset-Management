@@ -5,7 +5,7 @@ import { quotedBonds } from './fixtures/bond-quotes'
 test('WU033 all sections, exact bidirectional quotes and responsive wide-table display', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }); await page.goto('/bonds')
-  for (const section of ['总览', '持仓债券', '农行债市宝行情', '期限结构', '现金流', '风险分析', '再平衡检查']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
+  for (const section of ['总览', '持仓债券', '农行债市宝行情', '期限结构', '现金流', '再平衡检查']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
   await expect(page.locator('[data-price-side="CLIENT_BUY"]')).toContainText('101.25')
   await expect(page.locator('[data-price-side="CLIENT_SELL"]')).toContainText('99.125')
   await expect(page.getByText(/现金流输入不足/).first()).toBeVisible()

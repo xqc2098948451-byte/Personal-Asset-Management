@@ -1,7 +1,7 @@
 import { bool, day, decimal, dictionary, json, list, nullable, oneOf, shape, text } from '../read/decode'
 import { coverage, dataStatus, finding, metric, rebalance, riskStatus, unavailable } from '../read/contracts'
 import { holdings } from '../read/assets'
-export const bondsData = shape({ holdings, face_amount: metric, total_cost: metric, market_value: metric,
+export const bondsData = shape({ data_status: (value: unknown) => value === undefined ? null : nullable(dataStatus)(value), holdings, face_amount: metric, total_cost: metric, market_value: metric,
   portfolio_ytm: metric, modified_duration: metric, dv01: metric, maturity_structure: unavailable,
   duration_contribution: unavailable, dv01_contribution: unavailable, liquidity_status: unavailable,
   coverage, rebalance_assessment: rebalance, target_parameters: dictionary(shape({ type: text, unit: text, value: json })), cashflows: unavailable })

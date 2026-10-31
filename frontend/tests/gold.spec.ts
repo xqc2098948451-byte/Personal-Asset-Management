@@ -18,14 +18,14 @@ test('WU034 gold fields, NAV unavailable states, focus and responsive tables', a
   expect(errors).toEqual([])
 })
 
-test('WU034 stale NAV retains original date and server aggregate stays independent', async ({ page }, info) => {
+test('WU034 stale NAV retains original date without repeated risk analysis', async ({ page }, info) => {
   const gold = clone(wire.assets.gold), risk = clone(wire.assets.risk)
   gold.data.data_status = 'STALE'; Object.assign(gold.data.funds[0]!.nav, { value: '2.55', as_of_date: '2026-09-01', reason: null })
   Object.assign(risk.data, wire.risk_cases[1]!.data)
   await installReads(page, { '/api/v1/gold/': gold, '/api/v1/risk/': risk }); await page.goto('/gold')
   await expect(page.getByRole('status', { name: '数据状态：数据陈旧', exact: true }).first()).toBeVisible()
-  await expect(page.getByRole('status', { name: '投资风险：无法可靠评估', exact: true })).toBeVisible()
-  await expect(page.getByText(/已知最严重风险：需关注/)).toBeVisible()
+  await expect(page.getByRole('status', { name: '投资风险：无法可靠评估', exact: true })).toHaveCount(0)
+  await expect(page.getByText(/已知最严重风险：需关注/)).toHaveCount(0)
   await expect(page.getByText('2026-09-01', { exact: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('gold-stale.png'), fullPage: true })
 })

@@ -56,7 +56,6 @@ describe('cross-WU publication binding', () => {
   it.each([
     { view: EquityView, path: '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0', value: wire.assets.pool },
     { view: BondsView, path: '/api/v1/bonds/quotes/?limit=50&offset=0', value: wire.assets.quotes },
-    { view: GoldView, path: '/api/v1/risk/', value: wire.assets.risk },
   ])('rejects secondary resource from another strategy on $path', async ({ view, path, value }) => {
     const secondary = clone(value); secondary.strategy_version_id = 'other-strategy'
     const w = mount(view, { props: { transport: fixtureTransport({ [path]: secondary }) }, global: { stubs } }); await flushPromises()

@@ -5,30 +5,21 @@ import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import DataStatusBadge from '../components/DataStatusBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
-import RiskSummary from '../features/read/RiskSummary.vue'
-import FindingsTable from '../features/read/FindingsTable.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
-import { goldData, goldFinding, goldRiskData } from '../features/gold/contracts'
-import { readEnvelope, sameRun } from '../features/read/contracts'
+import { goldData } from '../features/gold/contracts'
+import { readEnvelope } from '../features/read/contracts'
 import { explain } from '../features/read/format'
-import { problem, useResource } from '../features/read/resource'
+import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const manual = ref<InstanceType<typeof ManualControls>>()
 const page = useResource(async () => readEnvelope(await client.request('/api/v1/gold/'), 'asset-read-v1', goldData))
-const risks = useResource(async () => readEnvelope(await client.request('/api/v1/risk/'), 'risk-goal-read-v1', goldRiskData))
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
-const riskProblem = computed(() => {
-  if (!value.value || !risks.value.value) return ''
-  try { sameRun(value.value, risks.value.value); return '' } catch (cause) { return problem(cause) }
-})
-const riskValue = computed(() => !value.value || riskProblem.value ? null : risks.value.value)
-const relevant = (row: Parameters<typeof goldFinding>[0]) => goldFinding(row, data.value?.funds.map(fund => fund.holding_id) ?? [])
-async function refresh() { await Promise.all([page.refresh(), risks.refresh()]) }
-useAutoRefresh(refresh, () => page.busy.value || risks.busy.value)
+async function refresh() { await page.refresh() }
+useAutoRefresh(refresh, () => page.busy.value)
 </script>
 
 <template><div class="read-page">
@@ -51,12 +42,6 @@ useAutoRefresh(refresh, () => page.busy.value || risks.busy.value)
       <p v-if="!data.last_confirmation.length" class="read-empty">尚无人工确认记录。</p>
       <ul v-else><li v-for="confirmation in data.last_confirmation" :key="confirmation.id">事实截至 {{ confirmation.as_of_date }}；实际确认时间 {{ confirmation.confirmed_at }}</li></ul>
       <p class="read-note">在途资金归属、现金是否已包含及成本是否已包含按已确认事实展示；未知归属不推定为已到账或已投资。</p>
-    </section>
-    <section class="common-card"><h2>相关风险</h2><ResourceFeedback :busy="risks.busy.value" :error="risks.error.value || riskProblem" :has-value="!!riskValue" :received-at="risks.receivedAt.value" @retry="risks.refresh" />
-      <template v-if="riskValue"><p class="read-note">以下总状态为服务端组合总体评估；黄金相关明细单独筛选，不据此重算总体风险或覆盖率。</p>
-        <RiskSummary :summary="riskValue.data" :date="riskValue.valuation_date" />
-        <FindingsTable compact :rows="riskValue.data.known_findings.filter(relevant)" title="黄金已知风险" /><FindingsTable compact :rows="riskValue.data.unknown_rules.filter(relevant)" title="黄金未知与不可评估规则" />
-      </template>
     </section>
   </template>
 </div></template>

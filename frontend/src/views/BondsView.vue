@@ -3,13 +3,12 @@ import { computed, ref } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
+import DataStatusBadge from '../components/DataStatusBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
-import RiskSummary from '../features/read/RiskSummary.vue'
-import FindingsTable from '../features/read/FindingsTable.vue'
 import PublicBondData from '../features/bonds/PublicBondData.vue'
-import { bondsData, bondRiskData, cashflowsData, quoteRow } from '../features/bonds/contracts'
+import { bondsData, cashflowsData, quoteRow } from '../features/bonds/contracts'
 import { list, record } from '../features/read/decode'
 import { pagination, readEnvelope, sameRun } from '../features/read/contracts'
 import { amount, explain, label, reason } from '../features/read/format'
@@ -25,17 +24,15 @@ const quotes = useResource(async () => {
   return { ...readEnvelope(raw, 'asset-read-v1', list(quoteRow)), pagination: pagination(record(raw).pagination) }
 })
 const flows = useResource(async () => readEnvelope(await client.request('/api/v1/bonds/cashflows/?limit=50&offset=0'), 'asset-read-v1', cashflowsData))
-const risk = useResource(async () => readEnvelope(await client.request('/api/v1/risk/'), 'risk-goal-read-v1', bondRiskData))
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
 function binding(other: { run_id: string; strategy_version_id: string; data_generation: number } | null) {
   if (!other || !value.value) return ''
   try { sameRun(value.value, other); return '' } catch (cause) { return problem(cause) }
 }
-const quoteProblem = computed(() => binding(quotes.value.value)), flowProblem = computed(() => binding(flows.value.value)), riskProblem = computed(() => binding(risk.value.value))
+const quoteProblem = computed(() => binding(quotes.value.value)), flowProblem = computed(() => binding(flows.value.value))
 const quoteValue = computed(() => quoteProblem.value ? null : quotes.value.value)
-const riskValue = computed(() => riskProblem.value ? null : risk.value.value)
-async function refresh() { await Promise.all([page.refresh(), quotes.refresh(), flows.refresh(), risk.refresh(), market.value?.refresh()]) }
-useAutoRefresh(refresh, () => page.busy.value || quotes.busy.value || flows.busy.value || risk.busy.value || !!market.value?.busy)
+async function refresh() { await Promise.all([page.refresh(), quotes.refresh(), flows.refresh(), market.value?.refresh()]) }
+useAutoRefresh(refresh, () => page.busy.value || quotes.busy.value || flows.busy.value || !!market.value?.busy)
 function move(n: number) { offset.value += n * 50; void quotes.refresh() }
 const parameters = [
   ['bond.duration.target', '久期目标'], ['bond.duration.lower', '久期下限'], ['bond.duration.upper', '久期上限'],
@@ -50,7 +47,7 @@ const parameters = [
   <PublicBondData ref="market" :transport="client" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
-    <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue compact label="债券市值" :metric="data.market_value" /><MetricValue compact label="持仓面额" :metric="data.face_amount" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
+    <section class="common-card"><h2>总览</h2><DataStatusBadge hide-unavailable :status="data.data_status" :as-of-date="value.valuation_date" /><div class="metric-grid"><MetricValue compact label="债券市值" :metric="data.market_value" /><MetricValue compact label="持仓面额" :metric="data.face_amount" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
       <div class="metric-grid"><MetricValue compact label="组合 YTM" :metric="data.portfolio_ytm" /><MetricValue compact label="修正久期" :metric="data.modified_duration" /><MetricValue compact label="DV01" :metric="data.dv01" /></div>
       <p class="read-note">{{ data.coverage.complete ? '服务端规则评估覆盖完整' : '服务端规则评估覆盖不足，不能把可计算子集视为全组合' }}。DV01 单位为人民币元 / 1bp；指标缺失不补造。</p>
     </section>
@@ -71,17 +68,11 @@ const parameters = [
         <div class="read-actions"><button type="button" :disabled="quotes.busy.value || quoteValue.pagination.offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(quoteValue.pagination.offset / 50) + 1 }} 页 · 共 {{ quoteValue.pagination.count }} 券</span><button type="button" :disabled="quotes.busy.value || quoteValue.pagination.offset + quoteValue.pagination.limit >= quoteValue.pagination.count" @click="move(1)">下一页</button></div>
       </template>
     </section>
-    <section class="common-card"><h2>期限结构</h2><p>{{ reason(data.maturity_structure.reason) }}。</p><h3>久期贡献</h3><p>{{ reason(data.duration_contribution.reason) }}。</p><h3>DV01 贡献</h3><p>{{ reason(data.dv01_contribution.reason) }}。</p><p class="read-note">上述指标均无法可靠评估，未使用新合同或当前报价补算既有估值批次。</p></section>
+    <section class="common-card"><h2>期限结构</h2><p>流动性：{{ reason(data.liquidity_status.reason) }}</p><p>{{ reason(data.maturity_structure.reason) }}。</p><h3>久期贡献</h3><p>{{ reason(data.duration_contribution.reason) }}。</p><h3>DV01 贡献</h3><p>{{ reason(data.dv01_contribution.reason) }}。</p><p class="read-note">上述指标均无法可靠评估，未使用新合同或当前报价补算既有估值批次。</p></section>
     <section class="common-card"><h2>现金流</h2><p class="read-note">未来合同票息和本金计划不代表已收款，也不是投资现金余额。</p>
       <ResourceFeedback :busy="flows.busy.value" :error="flows.error.value || flowProblem" :has-value="!!flows.value.value && !flowProblem" :received-at="flows.receivedAt.value" @retry="flows.refresh" />
       <p v-if="flows.value.value && !flowProblem">无法可靠评估：{{ reason(flows.value.value.data.reason) }}；{{ flows.value.value.data.contract_revisions.length }} 份当前批次合同引用。</p>
       <div class="table-scroll" tabindex="0" aria-label="未来合同现金流"><table><thead><tr><th>日期</th><th>债券</th><th>票息（元）</th><th>本金（元）</th></tr></thead><tbody><tr><td colspan="4">服务端未发布可评估的现金流明细，金额未知。</td></tr></tbody></table></div>
-    </section>
-    <section class="common-card"><h2>风险分析</h2><ResourceFeedback :busy="risk.busy.value" :error="risk.error.value || riskProblem" :has-value="!!riskValue" :received-at="risk.receivedAt.value" @retry="risk.refresh" />
-      <template v-if="riskValue"><RiskSummary :summary="riskValue.data" :date="riskValue.valuation_date" /><p class="read-note">总体状态为服务端完整投资组合结果，以下单独列出债券相关事项。</p>
-        <FindingsTable compact :rows="riskValue.data.known_findings.filter(row => row.definition.module.startsWith('BOND') || row.definition.scope.includes('bond'))" title="债券已知风险" />
-        <FindingsTable compact :rows="riskValue.data.unknown_rules.filter(row => row.definition.module.startsWith('BOND') || row.definition.scope.includes('bond'))" title="债券未知规则" /></template>
-      <p>流动性：{{ reason(data.liquidity_status.reason) }}</p>
     </section>
     <section class="common-card"><h2>再平衡检查</h2><p>仅为人工检查评估。资金顺序：{{ data.rebalance_assessment.funding_order.map(label).join(' → ') }}。</p>
       <div class="table-scroll" tabindex="0" aria-label="债券与再平衡策略"><table><thead><tr><th>参数</th><th>生效策略值</th></tr></thead><tbody><tr v-for="[key, name] in parameters" :key="key"><th scope="row">{{ name }}</th><td>{{ data.target_parameters[key] ? explain(data.target_parameters[key]!.value, data.target_parameters[key]!.unit) : '未提供' }}</td></tr></tbody></table></div>

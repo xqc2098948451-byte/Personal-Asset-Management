@@ -13,7 +13,7 @@ const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { t
 describe('WU034 current gold fund facts', () => {
   it('renders every frozen gold field and unavailable NAV without inventing aggregate values', async () => {
     const transport = fixtureTransport(), w = mount(GoldView, options(transport)); await flushPromises()
-    for (const text of ['当前黄金基金', 'GOLD-HELD', '总份额', '总成本', '黄金市值', '浮动盈亏', '浮动收益率', '占投资资产比例', '黄金目标区间', '最新净值', '定投计划', '人工确认', '2026-10-12', 'NAV_MISSING', 'METRIC_NOT_PERSISTED_IN_RUN']) expect(w.text()).toContain(text)
+    for (const text of ['当前黄金基金', 'GOLD-HELD', '总份额', '总成本', '黄金市值', '浮动盈亏', '浮动收益率', '占投资资产比例', '黄金目标区间', '最新净值', '定投计划', '人工确认', '2026-10-12', '基金净值缺失', '当前估值批次未保存此指标']) expect(w.text()).toContain(text)
     expect(w.text()).toContain('个人总资产占比未提供')
     expect(w.text()).toContain('黄金参考行情暂不可用')
     expect(transport.calls.some(call => call.path.includes('fund-pool'))).toBe(false)
@@ -27,7 +27,7 @@ describe('WU034 current gold fund facts', () => {
     Object.assign(row.pending_fields, { kind: 'AMOUNT', amount: '18.25', attribution: 'UNKNOWN', included_in_cash: 'UNKNOWN', included_in_total_cost: 'UNKNOWN' })
     gold.data.data_status = 'STALE'
     const w = mount(GoldView, options(fixtureTransport({ '/api/v1/gold/': gold }))); await flushPromises()
-    for (const text of ['2.5000', '2026-09-01', '2026-10-12', '18.25', 'ZERO_COST', '数据陈旧', '未知']) expect(w.text()).toContain(text)
+    for (const text of ['2.5000', '2026-09-01', '2026-10-12', '18.25', '成本为零，收益率不可评估', '数据陈旧', '未知']) expect(w.text()).toContain(text)
     expect(w.get('.holdings-table tbody').findAll('td')[4]!.text()).not.toContain('0 %'); w.unmount()
   })
   it('renders actual plan frequency and dates without implying execution', async () => {
@@ -60,33 +60,6 @@ describe('WU034 current gold fund facts', () => {
     const gold = clone(wire.assets.gold); gold.data.funds[0]!.module = 'equity'
     const w = mount(GoldView, options(fixtureTransport({ '/api/v1/gold/': gold }))); await flushPromises()
     expect(w.text()).toContain('返回数据不符合已发布合同'); expect(w.text()).not.toContain('GOLD-HELD'); w.unmount()
-  })
-  it('filters gold findings while retaining independent server aggregate and unknown coverage', async () => {
-    const w = mount(GoldView, options()); await flushPromises()
-    expect(w.text()).toContain('无法可靠评估'); expect(w.text()).toContain('部分覆盖')
-    const related = w.get('[aria-label="黄金未知与不可评估规则"]').text()
-    expect(related).toContain('allocation_gold'); expect(related).not.toContain('allocation_bond')
-    w.unmount()
-  })
-  it.each([0, 1])('keeps actual RED/YELLOW-with-unknown server case %s without recomputing the aggregate from gold rows', async index => {
-    const risk = clone(wire.assets.risk); Object.assign(risk.data, wire.risk_cases[index]!.data)
-    const w = mount(GoldView, options(fixtureTransport({ '/api/v1/risk/': risk }))); await flushPromises()
-    const expected = index === 0 ? '需人工检查' : '无法可靠评估'
-    expect(w.find(`[aria-label="投资风险：${expected}"]`).exists()).toBe(true)
-    expect(w.text()).toContain(index === 0 ? '已知最严重风险：需人工检查' : '已知最严重风险：需关注')
-    expect(w.text()).toContain('部分覆盖'); w.unmount()
-  })
-  it.each(['run_id', 'strategy_version_id', 'data_generation'] as const)('rejects risk %s mismatch while preserving gold facts', async field => {
-    const risk = clone(wire.assets.risk)
-    if (field === 'data_generation') risk[field]++; else risk[field] = 'different'
-    const w = mount(GoldView, options(fixtureTransport({ '/api/v1/risk/': risk }))); await flushPromises()
-    expect(w.text()).toContain('GOLD-HELD'); expect(w.text()).toContain('批次或策略不一致')
-    expect(w.text()).not.toContain('allocation_gold'); w.unmount()
-  })
-  it('keeps holdings when risk service fails and exposes retry', async () => {
-    const w = mount(GoldView, options(fixtureTransport({ '/api/v1/risk/': new ApiError(503, 'UNAVAILABLE') }))); await flushPromises()
-    expect(w.text()).toContain('GOLD-HELD'); expect(w.find('[role="alert"]').exists()).toBe(true)
-    expect(w.findAll('button').some(button => button.text() === '重试读取')).toBe(true); w.unmount()
   })
   it('renders empty funds, plans and confirmations explicitly', async () => {
     const gold = clone(wire.assets.gold); gold.data.funds = []; gold.data.dca_plans = []; gold.data.last_confirmation = []; gold.data.nav = []; gold.data.nav_date = []; gold.data.pending_fields = []

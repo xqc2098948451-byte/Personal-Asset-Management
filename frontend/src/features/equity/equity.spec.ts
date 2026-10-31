@@ -4,7 +4,7 @@ import EquityView from '../../views/EquityView.vue'
 import { ApiError } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
-describe('WU032 six-section equity contract', () => {
+describe('WU032 five-section equity contract', () => {
   it('shows candidate NAV with its own business/fetch dates and independent valuation binding', async () => {
     const pool = clone(wire.assets.pool)
     Object.assign(pool.data.members[0]!, { candidate_nav: { status: 'ACCEPTED', reason: null, value: '1.234', unit: 'NAV_PER_FUND_UNIT',
@@ -13,14 +13,14 @@ describe('WU032 six-section equity contract', () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     const row = w.findAll('tr').find(item => item.find('th').text().startsWith(pool.data.members[0]!.share_code))!
-    for (const value of ['1.234', '2026-10-28', '2026-10-30', '该净值未用于当前估值']) expect(row.text()).toContain(value)
-    expect(w.findAll('h2')).toHaveLength(6)
+    for (const value of ['1.234', '2026-10-28', '2026-10-30']) expect(row.text()).toContain(value)
+    expect(w.findAll('h2')).toHaveLength(5)
     w.unmount()
   })
   it.each(['040047', '040048'])('keeps the known official exclusion for real share %s independent of the V1 direct-sales default', async code => {
     const pool = clone(wire.assets.pool); pool.data.members = pool.data.members.filter(row => ['040047', '040048'].includes(row.share_code)); pool.pagination.count = 2
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=nasdaq100&limit=50&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
-    await flushPromises(); await w.get('select[aria-label="基金池指数范围"]').setValue('nasdaq100'); await flushPromises()
+    await flushPromises(); await w.get('[aria-label="基金池指数范围"] button:nth-of-type(2)').trigger('click'); await flushPromises()
     const row = w.findAll('tr').find(item => item.find('th').text().startsWith(code))!
     expect(row.text()).toContain('不合格')
     expect(row.text()).toContain('官方个人投资者直销资格排除')
@@ -31,7 +31,7 @@ describe('WU032 six-section equity contract', () => {
   it('renders holdings, plans, pool evidence levels and independent strategy/execution states', async () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.findAll('h2').map(node => node.text())).toEqual(['总览', '持仓基金', '定投状态', '基金池', '执行约束', '风险分析'])
+    expect(w.findAll('h2').map(node => node.text())).toEqual(['总览', '持仓基金', '定投状态', '基金池', '执行约束'])
     for (const value of ['官方直销资格', 'V1 规则默认', '官网当前', '计划', '50.25', '中国低波红利', '不代表实际成交', '当前估值批次未保存指数展示数据']) expect(w.text()).toContain(value)
     expect(w.text()).not.toContain('功能尚未开放')
     expect(w.text()).toContain('发布日 2026-10-18')

@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
-test('WU032 six sections, fund-pool scope switching, manual confirmation and viewports', async ({ page }, info) => {
+test('WU032 five sections, fund-pool scope switching, manual confirmation and viewports', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await installReads(page); await page.goto('/equity')
-  for (const section of ['总览', '持仓基金', '定投状态', '基金池', '执行约束', '风险分析']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
+  for (const section of ['总览', '持仓基金', '定投状态', '基金池', '执行约束']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
   await expect(page.getByText(/当前资料：S&P 500/)).toBeVisible()
-  await page.getByLabel('基金池指数范围').selectOption('nasdaq100')
+  await page.getByRole('button', { name: '纳斯达克100', exact: true }).click()
   await expect(page.getByText(/当前资料：Nasdaq 100/)).toBeVisible()
   await expect(page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: '官方直销资格', exact: true }) })).toBeVisible()
   await page.getByRole('button', { name: '下一页', exact: true }).click()

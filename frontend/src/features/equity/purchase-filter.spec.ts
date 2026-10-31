@@ -63,7 +63,7 @@ describe('fund pool purchase status and disclosed limit filters', () => {
     expect(w.text()).toContain('筛选结果 0 / 57 份额')
     expect(w.text()).not.toContain('当前范围暂无可展示份额')
     expect(w.text()).toContain('已核验本次官方快照覆盖')
-    await w.get('select[aria-label="基金池指数范围"]').setValue('nasdaq100')
+    await w.get('[aria-label="基金池指数范围"] button:nth-of-type(2)').trigger('click')
     await flushPromises()
     expect(w.text()).toContain('当前范围暂无可展示份额')
     w.unmount()
