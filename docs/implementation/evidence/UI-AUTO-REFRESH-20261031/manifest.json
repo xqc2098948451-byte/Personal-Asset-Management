@@ -1,0 +1,29 @@
+{
+  "automatic_requests": "Existing same-origin GET APIs only; no source/valuation/save actions",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "e9006b8196e538608accd5e43f8c65d4c051ab63",
+  "end": "2026-11-29T16:08:51.590327Z",
+  "files": {
+    "assets/index-DsoHnLX9.css": {
+      "sha256": "f44d357e290ba17613863c477e37293407ef2548edfd4daf1ffdffa2992ef834",
+      "size": 385532
+    },
+    "assets/index-YiIFSGq0.js": {
+      "sha256": "8ed9d7d965ec615acb72837cfc20051280535fa01a4fc00ceba200529764617b",
+      "size": 2402802
+    },
+    "index.html": {
+      "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+      "size": 424
+    }
+  },
+  "frontend_tree": "5126f9c48fea7401c2b173aa0f0fa37013334bad",
+  "interval_seconds": 60,
+  "kind": "PAMFrontendAutomaticReadOverlayV1",
+  "preserve": "draft/filter/pagination/folds; pause preview or uncertain mutation",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-auto-refresh-e9006b8196e538608accd5e43f8c65d4c051ab63",
+  "resume_event_minimum_seconds": 5,
+  "start": "2026-10-29T16:08:51.590327Z",
+  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+}
