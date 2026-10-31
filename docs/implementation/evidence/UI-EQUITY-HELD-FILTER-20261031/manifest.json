@@ -1,0 +1,30 @@
+{
+  "automatic_requests": "Existing same-origin GET APIs only; no source/valuation/save actions",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "782ee77020001826cb087afeb65efbd9bcbb2d9a",
+  "end": "2026-11-29T16:08:51.590327Z",
+  "files": {
+    "assets/index-BhquVVhX.css": {
+      "sha256": "224e2d27bbe9510ae1420429702324b2fafc884868ca71215a33e8b5529726cb",
+      "size": 385906
+    },
+    "assets/index-Dj3KvqWd.js": {
+      "sha256": "e2396c0e7b91ea841f6a28aef96dbd870a9dec97a60a3fdf2640f2d493413ff8",
+      "size": 2419807
+    },
+    "index.html": {
+      "sha256": "f4d7a4eb2337af8a3e5f7db8e185c7e30cab2a172fddf7e65d2a6f117f230af9",
+      "size": 424
+    }
+  },
+  "frontend_tree": "4be21c484a36c01d79b3d0a44bde068710669987",
+  "interval_seconds": 60,
+  "kind": "PAMEquityHeldFilterStaticOverlayV1",
+  "preserve": "Existing automatic-read behavior, drafts, filters and remaining folds",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-equity-held-filter-782ee77020001826cb087afeb65efbd9bcbb2d9a",
+  "resume_event_minimum_seconds": 5,
+  "start": "2026-10-29T16:08:51.590327Z",
+  "ui_scope": "Equity held funds: one horizontal row of bucket filters, local pagination max10 rows, code/name only, no row archive action; preserve manual confirmation, all captured holdings/calculation/source contracts, other asset archive controls and independent fund-pool state",
+  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+}
