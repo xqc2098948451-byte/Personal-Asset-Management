@@ -13,8 +13,9 @@ def _current_quote_rows(pointers):
         snapshot_id=pointer.quote.snapshot_id
         if snapshot_id not in checked:
             first=accepted_quote(pointer.quote_id)
-            checked[snapshot_id]={r.pk:r for r in first.snapshot.sides.select_related(
-                'snapshot__source','snapshot__raw_evidence').all()}
+            rows=list(first.snapshot.sides.all())
+            for row in rows:row.snapshot=first.snapshot
+            checked[snapshot_id]={r.pk:r for r in rows}
         row=checked[snapshot_id].get(pointer.quote_id)
         if row is None or row.side!=pointer.side or row.instrument_code!=pointer.instrument_code:
             raise ValueError('Inconsistent current quote pointer.')
