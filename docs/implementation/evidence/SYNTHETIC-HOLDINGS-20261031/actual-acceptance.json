@@ -1,0 +1,159 @@
+{
+  "kind": "SyntheticManualHoldingAcceptance",
+  "classification": "SYNTHETIC_ONLY",
+  "owner_id": 1,
+  "as_of": "2026-10-31",
+  "new_fund_count": 4,
+  "new_bond_count": 1,
+  "new_cash_kind_count": 2,
+  "dca_plan_count": 3,
+  "commits": [
+    {
+      "confirmation_id": "790b2da7-f4df-42ae-9a0e-7681a5cae463",
+      "dca": 0,
+      "generation": 5,
+      "module": "bond",
+      "new_facts": 1
+    },
+    {
+      "confirmation_id": "8d99f548-5e6d-44f8-854a-5ab5a5a948fa",
+      "dca": 0,
+      "generation": 6,
+      "module": "cash",
+      "new_facts": 2
+    },
+    {
+      "confirmation_id": "4ed86893-e996-42ff-8a75-06c0df610941",
+      "dca": 2,
+      "generation": 7,
+      "module": "equity",
+      "new_facts": 3
+    },
+    {
+      "confirmation_id": "1f5c0240-da17-4ad2-9e5d-9f4f3974125f",
+      "dca": 1,
+      "generation": 8,
+      "module": "gold",
+      "new_facts": 1
+    }
+  ],
+  "old_emergency_cash_unchanged": true,
+  "existing_amounts_disclosed": false,
+  "strategy_unchanged": true,
+  "funds": [
+    {
+      "code": "017641",
+      "bucket": "sp500",
+      "units": "3000",
+      "cost": "4900",
+      "market_value": "5099.1",
+      "unrealized_pl": "199.1",
+      "state": "EVALUATED",
+      "nav_date": "2026-10-29"
+    },
+    {
+      "code": "019172",
+      "bucket": "nasdaq100",
+      "units": "2500",
+      "cost": "4500",
+      "market_value": "4327.75",
+      "unrealized_pl": "-172.25",
+      "state": "EVALUATED",
+      "nav_date": "2026-10-29"
+    },
+    {
+      "code": "021707",
+      "bucket": "china_low_vol_dividend",
+      "units": "4000",
+      "cost": "4354",
+      "market_value": "4354",
+      "unrealized_pl": "0",
+      "state": "EVALUATED",
+      "nav_date": "2026-10-30"
+    },
+    {
+      "code": "000307",
+      "bucket": "gold",
+      "units": "1000",
+      "cost": "2600",
+      "market_value": "2800.4",
+      "unrealized_pl": "200.4",
+      "state": "EVALUATED",
+      "nav_date": "2026-10-30"
+    }
+  ],
+  "bond": {
+    "code": "250420",
+    "units": "50",
+    "face_amount": "5000.00",
+    "actual_cost": "5107.12",
+    "unit_price_example": "102.1234",
+    "product_not_used_as_cost": "5106.17",
+    "market_value_available": false,
+    "reason": "INPUT_MISSING"
+  },
+  "cash": [
+    {
+      "kind": "INVESTMENT",
+      "amount": "5000",
+      "intended_asset": null
+    },
+    {
+      "kind": "PENDING_ALLOCATION",
+      "amount": "1000",
+      "intended_asset": "bond"
+    }
+  ],
+  "accepted_at": "2026-10-31T11:23:21.237444+00:00",
+  "natural_valuation_run_id": "2b56f05e-1531-49cc-9688-7c182c524f50",
+  "natural_valuation_generation": 8,
+  "natural_job": {
+    "job_key": "valuation-risk-refresh",
+    "status": "SUCCEEDED",
+    "started_at": "2026-10-31 11:23:30.065288",
+    "finished_at": "2026-10-31 11:23:40.634164",
+    "error_category": ""
+  },
+  "accepted_checks": {
+    "all_read_generations_current": true,
+    "all_six_gets_200": true,
+    "all_synthetic_facts_captured": true,
+    "foreign_keys_ok": true,
+    "quick_check_ok": true,
+    "three_dca_plans_captured": true
+  },
+  "api_http_status": {
+    "bonds": 200,
+    "cash": 200,
+    "equity": 200,
+    "gold": 200,
+    "overview": 200,
+    "risk": 200
+  },
+  "public_https_login": {
+    "status": 200,
+    "sha256": "501fe4b2b6e24815e770d3fa1e272e3b2d26e0a1c6e7d069c865aed8b7ed388b",
+    "tls_verification": true,
+    "authenticated_workflow": false
+  },
+  "authenticated_https_workflow_executed": false,
+  "entry_receipt_sha256": "a96044801380db77b5171b6580fdb5bf3630e4fee9f5c1c3f3220b7ce15765f0",
+  "valuation_receipt_sha256": "27239f7ab0954553f05caca75bf1302fd0b94e3c1e8742957c5eb57a6d57a049",
+  "final_metadata_sha256": "75ff437f8ae8426d0ceddf95a47a4ac7497aacdcb99755fbb16ff2f0c8f8b89a",
+  "plan_sha256": "bcaa9b4419e51d10b7bf2b3217078844785edd1e60b5e2d09aa9e33168527039",
+  "entry_review_sha256": "008a7cb44d3aadf8afb138f93a2bcdb19b4a095ffd7503dcdc0239525db1b095",
+  "no_manual_source_or_valuation": true,
+  "no_full_suite": true,
+  "no_real_trade": true,
+  "no_runtime_or_configuration_change": true,
+  "remaining_limits": [
+    "formal bond quote inputs unavailable",
+    "some fund aggregate metrics not persisted in current run",
+    "SOURCE03 calendar/real-time index input unavailable",
+    "WU042 and formal Gates unchanged"
+  ],
+  "formal_progress": "40/44",
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "S": "2026-10-29T16:08:51.590327Z",
+  "E": "2026-11-29T16:08:51.590327Z"
+}

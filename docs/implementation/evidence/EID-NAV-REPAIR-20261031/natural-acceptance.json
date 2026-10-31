@@ -1,0 +1,468 @@
+{
+  "kind": "EIDNaturalSourceAcceptance",
+  "slot_beijing": "2026-10-31 19:00",
+  "recorded_at": "2026-10-31T11:13:58.436484+00:00",
+  "job": {
+    "attempt": 1,
+    "error_category": "",
+    "finished_at": "2026-10-31 11:07:08.909740",
+    "last_success_data_date": "2026-10-30",
+    "slot": "2026-10-31 11:00:00",
+    "started_at": "2026-10-31 11:00:24.814351",
+    "status": "SUCCEEDED"
+  },
+  "source01_counts": {
+    "failed": 0,
+    "published": 20,
+    "received": 46,
+    "requested": 46
+  },
+  "items": [
+    {
+      "business_date": "2026-10-30",
+      "code": "000307",
+      "reason": "",
+      "status": "UNCHANGED_RECONFIRMED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "000834",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "008971",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "012752",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "014978",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "016452",
+      "reason": "",
+      "status": "UNCHANGED_RECONFIRMED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "016453",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "017641",
+      "reason": "",
+      "status": "UNCHANGED_RECONFIRMED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "019172",
+      "reason": "",
+      "status": "UNCHANGED_RECONFIRMED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "019173",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "019305",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "019441",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "019442",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "019524",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "019525",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "019736",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "019737",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-30",
+      "code": "020602",
+      "reason": "",
+      "status": "UNCHANGED_RECONFIRMED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "021000",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-30",
+      "code": "021707",
+      "reason": "",
+      "status": "UNCHANGED_RECONFIRMED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "022523",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "022525",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "022664",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "023422",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "040046",
+      "reason": "",
+      "status": "PUBLISHED"
+    },
+    {
+      "business_date": "2026-10-29",
+      "code": "539001",
+      "reason": "",
+      "status": "PUBLISHED"
+    }
+  ],
+  "runtime_codes": [
+    "000307",
+    "000834",
+    "008971",
+    "012752",
+    "014978",
+    "016452",
+    "016453",
+    "017641",
+    "019172",
+    "019173",
+    "019305",
+    "019441",
+    "019442",
+    "019524",
+    "019525",
+    "019736",
+    "019737",
+    "020602",
+    "021000",
+    "021707",
+    "022523",
+    "022525",
+    "022664",
+    "023422",
+    "040046",
+    "539001"
+  ],
+  "fund_pool_nav_codes": [
+    "000834",
+    "008971",
+    "012752",
+    "014978",
+    "016452",
+    "016453",
+    "017641",
+    "019172",
+    "019173",
+    "019305",
+    "019441",
+    "019442",
+    "019524",
+    "019525",
+    "019736",
+    "019737",
+    "021000",
+    "022523",
+    "022525",
+    "022664",
+    "023422",
+    "040046",
+    "539001"
+  ],
+  "accepted_nav_dates": [
+    {
+      "code": "000307",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-30",
+      "latest_recorded_at": "2026-10-31 03:01:29.392519",
+      "records": 2,
+      "share_class": "A"
+    },
+    {
+      "code": "000834",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:00:55.012319",
+      "records": 1,
+      "share_class": "A"
+    },
+    {
+      "code": "008971",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:01:11.703102",
+      "records": 1,
+      "share_class": "C"
+    },
+    {
+      "code": "012752",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:01:27.699912",
+      "records": 1,
+      "share_class": "C"
+    },
+    {
+      "code": "014978",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:01:43.709214",
+      "records": 1,
+      "share_class": "C"
+    },
+    {
+      "code": "016452",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 03:02:04.504410",
+      "records": 2,
+      "share_class": "A"
+    },
+    {
+      "code": "016453",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:02:06.420513",
+      "records": 1,
+      "share_class": "C"
+    },
+    {
+      "code": "017641",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 03:02:18.083623",
+      "records": 2,
+      "share_class": "A"
+    },
+    {
+      "code": "019172",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 03:02:47.172304",
+      "records": 2,
+      "share_class": "A"
+    },
+    {
+      "code": "019173",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:02:59.014292",
+      "records": 1,
+      "share_class": "C"
+    },
+    {
+      "code": "019305",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:03:15.626052",
+      "records": 1,
+      "share_class": "C"
+    },
+    {
+      "code": "019441",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:03:32.426534",
+      "records": 1,
+      "share_class": "A"
+    },
+    {
+      "code": "019442",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:03:48.609724",
+      "records": 1,
+      "share_class": "C"
+    },
+    {
+      "code": "019524",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:04:05.210681",
+      "records": 1,
+      "share_class": "A"
+    },
+    {
+      "code": "019525",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:04:21.309709",
+      "records": 1,
+      "share_class": "C"
+    },
+    {
+      "code": "019736",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:04:37.115818",
+      "records": 1,
+      "share_class": "A"
+    },
+    {
+      "code": "019737",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:04:53.807523",
+      "records": 1,
+      "share_class": "C"
+    },
+    {
+      "code": "020602",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-30",
+      "latest_recorded_at": "2026-10-31 03:03:49.673775",
+      "records": 2,
+      "share_class": "A"
+    },
+    {
+      "code": "021000",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:05:16.805774",
+      "records": 1,
+      "share_class": "I"
+    },
+    {
+      "code": "021707",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-30",
+      "latest_recorded_at": "2026-10-31 03:04:02.096115",
+      "records": 2,
+      "share_class": "A"
+    },
+    {
+      "code": "022523",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:05:39.608464",
+      "records": 1,
+      "share_class": "D"
+    },
+    {
+      "code": "022525",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:05:55.713684",
+      "records": 1,
+      "share_class": "D"
+    },
+    {
+      "code": "022664",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:06:12.427982",
+      "records": 1,
+      "share_class": "I"
+    },
+    {
+      "code": "023422",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:06:29.116135",
+      "records": 1,
+      "share_class": "D"
+    },
+    {
+      "code": "040046",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:06:45.520624",
+      "records": 1,
+      "share_class": "A"
+    },
+    {
+      "code": "539001",
+      "currency": "CNY",
+      "latest_business_date": "2026-10-29",
+      "latest_recorded_at": "2026-10-31 11:07:02.828636",
+      "records": 1,
+      "share_class": "A"
+    }
+  ],
+  "source02_counts": {
+    "failed": 79,
+    "published": 0,
+    "received": 23,
+    "requested": 23
+  },
+  "source04_counts": {
+    "failed": 16,
+    "published": 0,
+    "received": 23,
+    "requested": 23
+  },
+  "source_requests_triggered_by_verification": false,
+  "raw_readonly_receipt_sha256": "238e403bfffafe0c013ef564cb6f2d0c9ed2f0c8643f3e15f29f13323193b55f",
+  "independent_actual_review_sha256": "f65308d5a2c0f96417f9800f0d323d32aa046ebbae960f6f2ed067d93deb6482",
+  "one_disclosure_cycle_only": true,
+  "unconfigured_pool_navs": 56,
+  "new_subscription_announcement_auto_updates_complete": false,
+  "original_observation_period_unchanged": true,
+  "formal_progress": "40/44",
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "one_time_followup": {
+    "id": "automation",
+    "status": "DELETED_COMPLETED",
+    "receipt_sha256": "94012fc6a8eb090681db2e4912248c8b92473de8114c1dca9822384e0fb0a674"
+  },
+  "original_pam_observer_retained": true
+}
