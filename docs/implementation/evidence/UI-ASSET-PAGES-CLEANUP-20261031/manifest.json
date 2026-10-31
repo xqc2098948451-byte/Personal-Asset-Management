@@ -1,0 +1,30 @@
+{
+  "automatic_requests": "Existing same-origin GET APIs only; no source/valuation/save actions",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "c90db5eb1eeae41cbbf0e431820c4c50a8b55f14",
+  "end": "2026-11-29T16:08:51.590327Z",
+  "files": {
+    "assets/index-Cczp2S6b.js": {
+      "sha256": "2ae90da9d705e602d28caee96ccc9a46598926bd0f5979358df83c83728e4494",
+      "size": 2402795
+    },
+    "assets/index-DsoHnLX9.css": {
+      "sha256": "f44d357e290ba17613863c477e37293407ef2548edfd4daf1ffdffa2992ef834",
+      "size": 385532
+    },
+    "index.html": {
+      "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+      "size": 424
+    }
+  },
+  "frontend_tree": "3d8cfdb0ea21b55b109965fc64062daf0399a39f",
+  "interval_seconds": 60,
+  "kind": "PAMAssetPagesCompactStaticOverlayV1",
+  "preserve": "Existing automatic-read behavior, drafts, filters and remaining folds",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-asset-clean-c90db5eb1eeae41cbbf0e431820c4c50a8b55f14",
+  "resume_event_minimum_seconds": 5,
+  "start": "2026-10-29T16:08:51.590327Z",
+  "ui_scope": "Equity, bonds, gold, cash: omit technical disclosure and null field-status tags, including holdings and quotes; retain numbers/dates/genuine issues and business controls; unselected pages unchanged",
+  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+}
