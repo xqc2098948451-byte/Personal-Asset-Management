@@ -20,11 +20,11 @@
 
 ## Task 1 — Present the approved overview
 
-- [ ] 新增总览集成回归并确认初始失败；覆盖四类入口/空状态隐藏、日期/未知数值/实际异常保留及其他页默认详情。
-- [ ] 在frontend/src/components/MetricValue.vue、DataStatusBadge.vue及features/read/FindingsTable.vue增加可选展示参数；OverviewView.vue明确使用，移除两块详情。
-- [ ] 运行上述定向测试及现有读取/显示/自动刷新相关验证，类型检查、构建和总览浏览器检查；审查并提交。
+- [x] 新增总览集成回归并确认初始失败；覆盖四类入口/空状态隐藏、日期/未知数值/实际异常保留及其他页默认详情。
+- [x] 在frontend/src/components/MetricValue.vue、DataStatusBadge.vue及features/read/FindingsTable.vue增加可选展示参数；OverviewView.vue明确使用，移除两块详情。
+- [x] 运行上述定向测试及现有读取/显示/自动刷新相关验证，类型检查、构建和总览浏览器检查；审查并提交。
 
 ## Task 2 — Publish and record
 
-- [ ] 基于当前abf8c16及实际UI root/Caddy/pins准备限定新静态包；独审、映射入库后单次stage/deploy，只改Caddy静态根并重启Caddy。
-- [ ] 公网TLS/文件SHA、web与scheduler PID、原unit/profile/month及资源检查；实际审查、项目状态入库、结束Root标志。未完成项如实保留，不自动关闭WU042/Gate。
+- [x] 基于当前abf8c16及实际UI root/Caddy/pins准备限定新静态包；独审、映射入库后单次stage/deploy，只改Caddy静态根并重启Caddy。
+- [x] 公网TLS/文件SHA、web与scheduler PID、原unit/profile/month及资源检查；实际审查、项目状态入库、结束Root标志。未完成项如实保留，不自动关闭WU042/Gate。
