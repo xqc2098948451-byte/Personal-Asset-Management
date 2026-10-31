@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import ChartPanel from '../components/ChartPanel.vue'
@@ -36,6 +37,7 @@ const page = useResource(async () => {
   return { overview, goal, goalProblem, denominator, denominatorProblem, monthly, historyProblem }
 })
 const state = computed(() => page.value.value), data = computed(() => state.value?.overview.data)
+useAutoRefresh(page.refresh, () => page.busy.value)
 const allocations = computed(() => data.value ? [
   { key: 'equity', name: '股票', value: data.value.equity, weight: data.value.top_level_weights.equity },
   { key: 'bond', name: '债券', value: data.value.bond, weight: data.value.top_level_weights.bond },
@@ -54,8 +56,6 @@ const path = computed(() => {
 </script>
 <template>
   <div class="read-page">
-    <header class="page-actions">
-      <button type="button" :disabled="page.busy.value" @click="page.refresh">重新读取</button></header>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <template v-if="state && data">
       <RunContext :context="state.overview" />

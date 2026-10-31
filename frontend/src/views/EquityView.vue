@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
@@ -26,13 +27,14 @@ const poolProblem = computed(() => { if (!value.value || !pool.value.value) retu
 const poolValue = computed(() => poolProblem.value ? null : pool.value.value)
 const filteredMembers = computed(() => filterPool(poolValue.value?.data.members ?? [], purchaseStatus.value, limitInfo.value))
 const visibleMembers = computed(() => filteredMembers.value.slice(offset.value, offset.value + 50))
-watch(filteredMembers, () => { offset.value = 0 })
+watch([purchaseStatus, limitInfo], () => { offset.value = 0 })
+watch(filteredMembers, members => { if (poolValue.value && offset.value >= members.length) offset.value = 0 })
 function move(direction: number) { offset.value += direction * 50 }
 function clearFilters() { purchaseStatus.value = 'ALL'; limitInfo.value = 'ALL' }
-function refresh() { void page.refresh(); void pool.refresh() }
+async function refresh() { await Promise.all([page.refresh(), pool.refresh()]) }
+useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
 </script>
 <template><div class="read-page">
-  <header class="page-actions"><button type="button" :disabled="page.busy.value || pool.busy.value" @click="refresh">重新读取</button></header>
   <ManualControls ref="manual" module="equity" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data"><RunContext :context="value" />

@@ -21,7 +21,7 @@ test('all nine business pages omit the decorative title block and retain their o
     await page.goto('/' + route)
     await expect(page.locator('nav a[aria-current="page"]')).toHaveCount(1)
     await expect(page.locator('#main-content h1, #main-content .eyebrow')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: route === 'strategy' ? '查询当前版本并保留草稿' : '重新读取', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^(重新读取|查询当前版本并保留草稿)$/ })).toHaveCount(0)
   }
 })
 
@@ -64,7 +64,8 @@ test('strategy: all seven groups retain 75 fields and drafts survive collapse/re
   const preview = page.getByRole('button', { name: '预览变更', exact: true })
   await expect(preview).toBeVisible()
   await upper.fill('invalid')
-  await expect(preview).toBeDisabled()
+  await preview.click()
+  await expect(page.locator('[data-validation-summary]')).toBeVisible()
   await toggle.click()
   await expect(top.getByText('有字段需核对', { exact: true })).toBeVisible()
   await toggle.click(); await upper.fill('60')

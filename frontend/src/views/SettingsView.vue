@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { label } from '../features/read/format'
@@ -20,11 +21,10 @@ const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, {
   { key: 'protected', name: '受保护记录', unit: '条' }, { key: 'skipped', name: '跳过记录', unit: '条' }] as const
 const modules = ['equity', 'bond', 'gold', 'cash'] as const
 async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh()]) }
+useAutoRefresh(refresh, () => health.busy.value || settings.busy.value)
 </script>
 <template>
   <div class="read-page settings-page">
-    <header class="page-actions">
-      <button type="button" :disabled="health.busy.value || settings.busy.value" @click="refresh">重新读取</button></header>
     <div aria-label="系统健康读取反馈"><ResourceFeedback :busy="health.busy.value" :error="health.error.value" :has-value="!!h" :received-at="health.receivedAt.value" @retry="health.refresh" /></div>
     <div aria-label="允许设置读取反馈"><ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!s" :received-at="settings.receivedAt.value" @retry="settings.refresh" /></div>
     <details class="common-card collapsible-section"><summary><h2>系统健康</h2></summary><p class="read-note">运维状态独立于投资风险与金融数据状态，各项日期沿用对应业务证据。</p>

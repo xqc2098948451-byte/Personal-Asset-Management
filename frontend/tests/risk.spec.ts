@@ -19,8 +19,8 @@ test('WU036 current risk, responsive tables, keyboard selection and resolved iso
   await page.getByRole('button', { name: '当前事项', exact: true }).click()
   await expect(page.locator('[data-count="RED"]')).toContainText('1')
   await page.keyboard.press('Tab')
-  await page.getByRole('button', { name: '重新读取', exact: true }).focus()
-  expect(await page.getByRole('button', { name: '重新读取', exact: true }).evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
+  await page.getByRole('button', { name: '当前事项', exact: true }).focus()
+  expect(await page.getByRole('button', { name: '当前事项', exact: true }).evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   expect(errors).toEqual([])
 })
 test('WU036 known yellow remains visible with unknown aggregate and conflict data', async ({ page }, info) => {

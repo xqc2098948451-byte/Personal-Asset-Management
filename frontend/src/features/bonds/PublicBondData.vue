@@ -27,11 +27,11 @@ function when(value: string | null) {
 function officialLink(value: string) {
   try { const url = new URL(value); return url.protocol === 'https:' && url.hostname === 'www.chinamoney.com.cn' && !url.username && !url.password ? url.href : null } catch { return null }
 }
-defineExpose({ refresh: resource.refresh })
+defineExpose({ refresh: resource.refresh, busy: resource.busy })
 </script>
 <template>
   <section class="common-card" data-bond-market>
-    <div class="read-actions"><h2>已采集债券资料</h2><button type="button" :disabled="resource.busy.value" @click="resource.refresh">重新读取债券资料</button></div>
+    <h2>已采集债券资料</h2>
     <p class="read-note">公开资料独立于个人持仓与估值。以下为来源页面披露的债券资料，当前合同效力仍未知，不据此补算收益率、久期或交易成本。</p>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!data" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
     <template v-if="data">

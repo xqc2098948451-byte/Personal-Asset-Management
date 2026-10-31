@@ -13,7 +13,7 @@ test('WU034 gold fields, NAV unavailable states, focus and responsive tables', a
   for (const width of [1440, 1280, 620, 390]) {
     await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`gold-${width}.png`), fullPage: true })
   }
-  const retry = page.getByRole('button', { name: '重新读取', exact: true }); await retry.focus()
+  const retry = page.getByRole('button', { name: '人工确认', exact: true }); await retry.focus()
   expect(await retry.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   expect(errors).toEqual([])
 })

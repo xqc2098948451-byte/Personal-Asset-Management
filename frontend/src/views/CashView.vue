@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import DataStatusBadge from '../components/DataStatusBadge.vue'
@@ -23,12 +24,12 @@ const page = useResource(async () => {
   return { cash, monthly, historyProblem }
 })
 const value = computed(() => page.value.value), data = computed(() => value.value?.cash.data)
+useAutoRefresh(page.refresh, () => page.busy.value)
 const series = [{ key: 'allocation.emergency_cash', name: '应急现金' }, { key: 'allocation.active_cash', name: '投资现金' }, { key: 'allocation.pending_cash', name: '待分配现金' }]
 const trend = computed(() => monthlyChart(value.value?.monthly.points ?? [], series, '现金月度历史'))
 </script>
 
 <template><div class="read-page">
-  <header class="page-actions"><button type="button" :disabled="page.busy.value" @click="page.refresh">重新读取</button></header>
   <ManualControls module="cash" :transport="client" @saved="page.refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data"><RunContext :context="value.cash" />

@@ -12,8 +12,8 @@ test('WU031 real rendering, missing data, chart gaps, focus and responsive viewp
     await assertViewport(page, width)
     await page.screenshot({ path: info.outputPath(`overview-${width}.png`), fullPage: true })
   }
-  await page.getByRole('button', { name: '重新读取', exact: true }).focus()
-  expect(await page.getByRole('button', { name: '重新读取', exact: true }).evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
+  await page.getByLabel('现金口径', { exact: true }).focus()
+  expect(await page.getByLabel('现金口径', { exact: true }).evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   expect(errors).toEqual([])
 })
 test('WU031 reliable RED retains unknown coverage and independent stale data', async ({ page }) => {

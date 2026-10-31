@@ -1,0 +1,101 @@
+import { mount, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import CashView from '../../views/CashView.vue'
+import EquityView from '../../views/EquityView.vue'
+import { api } from '../../api/client'
+import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
+import type { ReadTransport } from './resource'
+
+const mounted: Array<{ unmount(): void }> = []
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+  api.state.authenticated = true
+})
+afterEach(() => { mounted.splice(0).forEach(w => w.unmount()); vi.useRealTimers(); vi.restoreAllMocks(); api.state.authenticated = null })
+function setup(load?: () => Promise<unknown>) {
+  let reads = 0
+  const data = clone(wire.assets.cash), fallback = fixtureTransport()
+  const transport: ReadTransport = { async request<T>(path: string) {
+    if (path === '/api/v1/cash/') { reads++; return (load ? await load() : clone(data)) as T }
+    return fallback.request<T>(path)
+  } }
+  const wrapper = mount(CashView, { props: { transport }, global: { stubs: { ChartPanel: true, ManualConfirmationDrawer: true } } })
+  mounted.push(wrapper)
+  return { wrapper, data, reads: () => reads }
+}
+describe('automatic page reads', () => {
+  it('keeps fund-pool pagination through the temporary batch mismatch between related reads', async () => {
+    let updating = false, release!: () => void
+    const fallback = fixtureTransport(), members = Array.from({ length: 57 }, (_, i) => ({ ...clone(wire.assets.pool.data.members[0]!), share_code: String(500000 + i), target_index: 'sp500' }))
+    const transport: ReadTransport = { async request<T>(path: string) {
+      if (path === '/api/v1/equity/') {
+        const equity = clone(wire.assets.equity); if (updating) equity.data_generation++
+        return equity as T
+      }
+      if (!path.startsWith('/api/v1/equity/fund-pool/')) return fallback.request<T>(path)
+      const offset = Number(new URL(path, 'https://fixture.invalid').searchParams.get('offset'))
+      if (updating && offset === 0) await new Promise<void>(resolve => { release = resolve })
+      const pool = clone(wire.assets.pool); if (updating) pool.data_generation++
+      pool.data.members = members.slice(offset, offset + 50) as typeof pool.data.members
+      pool.pagination = { limit: 50, offset, count: members.length }; return pool as T
+    } }
+    const w = mount(EquityView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } }); mounted.push(w)
+    await flushPromises(); await w.findAll('button').find(b => b.text() === '下一页')!.trigger('click')
+    expect(w.text()).toContain('第 2 页')
+    updating = true; await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
+    expect(w.findAll('.pool-table tbody tr')).toHaveLength(0)
+    release(); await flushPromises()
+    expect(w.text()).toContain('第 2 页')
+    expect(w.findAll('.pool-table tbody tr')).toHaveLength(7)
+  })
+  it('replaces the reload button with periodic data updates without resetting the confirmation dates', async () => {
+    const { wrapper, data, reads } = setup(); await flushPromises()
+    await wrapper.get('input[type="date"]').setValue('2026-10-01')
+    data.data.investment_cash.value = '123.45'
+    await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
+    expect(wrapper.text()).toContain('123.45')
+    expect(reads()).toBe(2)
+    expect(wrapper.findAll('button').some(b => b.text() === '重新读取')).toBe(false)
+    expect((wrapper.get('input[type="date"]').element as HTMLInputElement).value).toBe('2026-10-01')
+  })
+  it('pauses hidden/offline pages and reads fresh data on return without duplicate focus requests', async () => {
+    const { reads } = setup(); await flushPromises()
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange'))
+    await vi.advanceTimersByTimeAsync(120_000); expect(reads()).toBe(1)
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    document.dispatchEvent(new Event('visibilitychange')); window.dispatchEvent(new Event('focus'))
+    await flushPromises(); expect(reads()).toBe(2)
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    window.dispatchEvent(new Event('offline'))
+    await vi.advanceTimersByTimeAsync(120_000); expect(reads()).toBe(2)
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true)
+    window.dispatchEvent(new Event('online')); await flushPromises(); expect(reads()).toBe(3)
+  })
+  it('does not overlap pending reads or read after logout/unmount', async () => {
+    let resolve!: (v: unknown) => void
+    const { wrapper, reads } = setup(() => new Promise(r => { resolve = r })); await flushPromises()
+    await vi.advanceTimersByTimeAsync(120_000); expect(reads()).toBe(1)
+    resolve(clone(wire.assets.cash)); await flushPromises()
+    await vi.advanceTimersByTimeAsync(60_000); await flushPromises(); expect(reads()).toBe(2)
+    api.state.authenticated = false
+    await vi.advanceTimersByTimeAsync(60_000); window.dispatchEvent(new Event('focus')); await flushPromises()
+    expect(reads()).toBe(2)
+    wrapper.unmount(); mounted.splice(mounted.indexOf(wrapper), 1)
+    api.state.authenticated = true
+    await vi.advanceTimersByTimeAsync(120_000); window.dispatchEvent(new Event('focus')); await flushPromises()
+    expect(reads()).toBe(2)
+  })
+  it('retains successful data during a failure and recovers automatically on a later read', async () => {
+    let fail = false
+    const { wrapper } = setup(async () => { if (fail) throw new Error('offline'); return clone(wire.assets.cash) }); await flushPromises()
+    const before = wrapper.find('[data-metric-value]')?.text()
+    fail = true; await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
+    expect(wrapper.get('[role="alert"]').text()).toContain('保留上次成功视图')
+    expect(wrapper.find('[data-metric-value]')?.text()).toBe(before)
+    fail = false; await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+  })
+})

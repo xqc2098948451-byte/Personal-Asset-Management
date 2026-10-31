@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
@@ -34,7 +35,8 @@ function binding(other: { run_id: string; strategy_version_id: string; data_gene
 const quoteProblem = computed(() => binding(quotes.value.value)), flowProblem = computed(() => binding(flows.value.value)), riskProblem = computed(() => binding(risk.value.value))
 const quoteValue = computed(() => quoteProblem.value ? null : quotes.value.value)
 const riskValue = computed(() => riskProblem.value ? null : risk.value.value)
-function refresh() { void page.refresh(); void quotes.refresh(); void flows.refresh(); void risk.refresh(); void market.value?.refresh() }
+async function refresh() { await Promise.all([page.refresh(), quotes.refresh(), flows.refresh(), risk.refresh(), market.value?.refresh()]) }
+useAutoRefresh(refresh, () => page.busy.value || quotes.busy.value || flows.busy.value || risk.busy.value || !!market.value?.busy)
 function move(n: number) { offset.value += n * 50; void quotes.refresh() }
 const parameters = [
   ['bond.duration.target', '久期目标'], ['bond.duration.lower', '久期下限'], ['bond.duration.upper', '久期上限'],
@@ -45,7 +47,6 @@ const parameters = [
 ] as const
 </script>
 <template><div class="read-page">
-  <header class="page-actions"><button type="button" :disabled="page.busy.value || quotes.busy.value" @click="refresh">重新读取</button></header>
   <ManualControls ref="manual" module="bond" :transport="client" @saved="refresh" />
   <PublicBondData ref="market" :transport="client" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />

@@ -13,7 +13,7 @@ test('WU035 monthly facts, three-category history, keyboard focus and responsive
   for (const width of [1440, 1280, 620, 390]) {
     await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`cash-${width}.png`), fullPage: true })
   }
-  const retry = page.getByRole('button', { name: '重新读取', exact: true }); await retry.focus()
+  const retry = page.getByRole('button', { name: '人工确认', exact: true }); await retry.focus()
   expect(await retry.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none'); expect(errors).toEqual([])
 })
 
@@ -53,13 +53,14 @@ for (const code of ['OWNER_REQUIRED', 'SESSION_EXPIRED'] as const) {
     await page.route('**/api/v1/cash/', route => denied
       ? route.fulfill({ status: 403, json: { code } })
       : route.fulfill({ json: wire.assets.cash }))
+    await page.clock.install()
     await page.goto('/cash')
     await expect(page.getByRole('heading', { name: '账户 / 存放明细', exact: true })).toBeVisible()
     await expect(page.getByText('3000', { exact: true }).first()).toBeVisible()
     expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
 
     denied = true
-    await page.getByRole('button', { name: '重新读取', exact: true }).click()
+    await page.clock.fastForward(61_000)
     await expect.poll(() => new URL(page.url()).pathname).toBe('/auth/login')
     expect(new URL(page.url()).searchParams.get('next')).toBe('/cash')
     await expect(page.getByRole('button', { name: '登录', exact: true })).toBeVisible()

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref } from 'vue'
+import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import type { ApiClient } from '../api/client'
 import FieldControl from '../features/strategy/FieldControl.vue'
@@ -35,6 +36,8 @@ async function previewChanges() {
   if (first) focusField(first[0])
 }
 onMounted(() => model.load())
+useAutoRefresh(() => model.load(true, state.offset), () => state.pending || !!state.preview || state.recovery
+  || state.error.startsWith('服务端校验未通过') || !!Object.keys(fieldErrors.value).length)
 </script>
 
 <template>
@@ -49,7 +52,8 @@ onMounted(() => model.load())
       </ul>
     </div>
     <p v-if="state.notice" class="session-message" role="status">{{ state.notice }}</p>
-    <div class="strategy-actions"><button type="button" :disabled="state.pending" @click="model.load(true)">查询当前版本并保留草稿</button></div>
+    <div v-if="state.recovery" class="strategy-actions"><button type="button" :disabled="state.pending" @click="model.load(true)">查询当前版本并保留草稿</button></div>
+    <button v-else-if="state.error" type="button" :disabled="state.pending" @click="model.load(true, state.offset)">重试读取</button>
     <section v-if="state.recovery" class="common-card preview-card" aria-label="上次保存结果待确认">
       <h2>上次保存结果待确认</h2><p>原确认内容已保留在当前内存。先查询当前版本，再决定是否重发原请求；恢复前暂不创建另一份预览。</p>
       <button type="button" :disabled="state.pending || !state.recoveryReady" @click="model.retryOriginal()">按原确认内容重发请求</button>

@@ -18,7 +18,7 @@ test('WU038 four sections, provider absent, responsive evidence and keyboard foc
   const details = page.getByText('来源刷新策略与版本化验证', { exact: true })
   await details.focus(); await page.keyboard.press('Enter')
   await expect(page.getByRole('table').filter({ hasText: '每日机会上限' })).toBeVisible()
-  const refresh = page.getByRole('button', { name: '重新读取', exact: true }); await refresh.focus()
+  const refresh = page.locator('details.collapsible-section > summary').first(); await refresh.focus()
   expect(await refresh.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   expect(mutations).toEqual([]); expect(errors).toEqual([])
 })

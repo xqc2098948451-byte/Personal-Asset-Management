@@ -203,10 +203,10 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     assert(pagination.offset === offset && pagination.limit === 20)
     state.history = versions; state.offset = offset; state.count = Number(pagination.count)
   }
-  async function load(preserve = false) {
+  async function load(preserve = false, offset = 0) {
     if (state.pending) return
     state.pending = true; state.error = ''; state.recoveryReady = false; invalidate()
-    try { await currentRead(preserve); await historyRead(0); state.recoveryReady = state.recovery }
+    try { await currentRead(preserve); await historyRead(offset); state.recoveryReady = state.recovery }
     catch (error) { state.error = errorText(error) }
     finally { state.pending = false }
   }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import RiskSummary from '../features/read/RiskSummary.vue'
 import FindingsTable from '../features/read/FindingsTable.vue'
@@ -20,6 +21,7 @@ const resolved = useResource(async () => mode.value === 'resolved'
   ? readResolved(await client.request(`/api/v1/risk/?current_or_resolved=resolved&limit=50&offset=${requestedOffset.value}`), requestedOffset.value) : null)
 const data = computed(() => current.value.value?.data)
 const active = computed(() => mode.value === 'current' ? current : resolved)
+useAutoRefresh(() => active.value.refresh(), () => active.value.busy.value)
 const red = computed(() => data.value?.known_findings.filter(row => row.status === 'RED') ?? [])
 const yellow = computed(() => data.value?.known_findings.filter(row => row.status === 'YELLOW') ?? [])
 const green = computed(() => data.value?.known_findings.filter(row => row.status === 'GREEN') ?? [])
@@ -33,8 +35,6 @@ async function page(offset: number) { requestedOffset.value = offset; await reso
 </script>
 <template>
   <div class="read-page">
-    <header class="page-actions">
-      <button type="button" :disabled="active.busy.value" @click="active.refresh">重新读取</button></header>
     <div class="risk-modes" role="group" aria-label="风险事项范围"><button type="button" data-mode="current" :aria-pressed="mode === 'current'" @click="select('current')">当前事项</button>
       <button type="button" data-mode="resolved" :aria-pressed="mode === 'resolved'" @click="select('resolved')">已解除事项</button></div>
     <ResourceFeedback :busy="active.busy.value" :error="active.error.value" :has-value="!!active.value.value" :received-at="active.receivedAt.value" @retry="active.refresh" />
