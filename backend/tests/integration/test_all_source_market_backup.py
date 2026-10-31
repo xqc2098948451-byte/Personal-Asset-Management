@@ -28,6 +28,39 @@ def test_all_sources_current_publication_verifies_the_manifest_schema(all_source
     assert current['market_manifest_sha256'] == result.market_record.manifest_sha256
 
 
+@pytest.mark.parametrize('tamper', [False, True])
+def test_complete_original_native_publication_without_another_restore(all_sources, tmp_path, fake_age, tamper):
+    import importlib.util
+    from pathlib import Path
+    from pam.backup.models import BackupRecord, RestoreTestRecord
+    from pam.backup.retirement import publish_verified_market_current, verify_market_current, MarketLifecycleError
+    from pam.backup.split_market import restore_split_backup
+    from tests.integration.test_market_backup_retirement import pair
+    path = Path(__file__).resolve().parents[3] / 'ops/server/backup_proof_runtime.py'
+    spec = importlib.util.spec_from_file_location('backup_proof_operator', path)
+    operator = importlib.util.module_from_spec(spec); spec.loader.exec_module(operator)
+    packages, restores = roots(tmp_path)
+    old = pair(all_sources, packages, fake_age)
+    before = publish_verified_market_current(old, packages, restores, 'before-repair', owner=all_sources['owner'])
+    result = pair(all_sources, packages, fake_age)
+    receipt = restore_split_backup(result, packages, restores, 'interrupted-native', owner=all_sources['owner'])
+    counts = (BackupRecord.objects.count(), RestoreTestRecord.objects.count())
+    if tamper:
+        marker = receipt.target / 'RESTORE_DISABLED.json'
+        value = json.loads(marker.read_bytes()); value['scheduler'] = True
+        from pam.backup.split_contract import canonical
+        marker.write_bytes(canonical(value))
+        with pytest.raises(MarketLifecycleError):
+            operator.seal_original_restore(result, packages, restores, 'interrupted-native', receipt.record.pk, all_sources['owner'], before['revision_sha256'])
+        assert verify_market_current(packages, owner=all_sources['owner'])['revision_sha256'] == before['revision_sha256']
+    else:
+        after = operator.seal_original_restore(result, packages, restores, 'interrupted-native', receipt.record.pk, all_sources['owner'], before['revision_sha256'])
+        assert after['backup_id'] == str(result.market_record.pk)
+        assert after['restore_receipt_id'] == str(receipt.record.pk)
+        assert verify_market_current(packages, owner=all_sources['owner'])['revision_sha256'] == after['revision_sha256']
+    assert (BackupRecord.objects.count(), RestoreTestRecord.objects.count()) == counts
+
+
 def quote_metadata_fixture(e, *, day=date(2026, 10, 28), publish=True, prepared_only=False, buy='101.25', code=None, bond_type=None):
     """Construct a native guarded DB fixture, never call/replace physical qualification.
 
