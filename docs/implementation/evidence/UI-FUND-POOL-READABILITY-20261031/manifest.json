@@ -1,0 +1,30 @@
+{
+  "automatic_requests": "Existing same-origin GET APIs only; no source/valuation/save actions",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "650aab498e4e4634bba655a7644ec23f0fae6f9f",
+  "end": "2026-11-29T16:08:51.590327Z",
+  "files": {
+    "assets/index-BfBDh4P9.css": {
+      "sha256": "5f69cc8e37ef8986275be446b5cddc8c626b2b9ce58049c220c49227d43b0ddf",
+      "size": 385775
+    },
+    "assets/index-DI6S0ywk.js": {
+      "sha256": "8cd37466cb96b8780a2a96e607685588ef60df8dd93f193c3ce3c29b7c70019e",
+      "size": 2417204
+    },
+    "index.html": {
+      "sha256": "501fe4b2b6e24815e770d3fa1e272e3b2d26e0a1c6e7d069c865aed8b7ed388b",
+      "size": 424
+    }
+  },
+  "frontend_tree": "f3e0f9c248c54480916ab04b085111c506ab3d21",
+  "interval_seconds": 60,
+  "kind": "PAMFundPoolReadabilityStaticOverlayV1",
+  "preserve": "Existing automatic-read behavior, drafts, filters and remaining folds",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-fund-readable-650aab498e4e4634bba655a7644ec23f0fae6f9f",
+  "resume_event_minimum_seconds": 5,
+  "start": "2026-10-29T16:08:51.590327Z",
+  "ui_scope": "Equity fund pool: display10 rows, keep share code/name without parent code, render currency purchase cap, hide candidate NAV/date column; preserve decoded calculation data, source/batch/identity binding, all-page filters and auto reads",
+  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+}
