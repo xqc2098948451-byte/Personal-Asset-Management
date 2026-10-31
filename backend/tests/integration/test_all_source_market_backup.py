@@ -10,8 +10,22 @@ import pytest
 
 from tests.integration.test_split_backup import env, market_template, history_env
 from tests.integration.test_split_market import nav, roots, load, records
+from tests.integration.test_split_encryption import fake_age
 
 NOW = datetime(2026, 10, 29, 9, tzinfo=timezone.utc)
+
+
+def test_all_sources_current_publication_verifies_the_manifest_schema(all_sources, tmp_path, fake_age):
+    from pam.backup.retirement import publish_verified_market_current, verify_market_current
+    from tests.integration.test_market_backup_retirement import pair
+    packages, restores = roots(tmp_path)
+    result = pair(all_sources, packages, fake_age)
+    manifest, _ = load(packages, result.market_record)
+    assert manifest['schema_version'] == 2
+    current = publish_verified_market_current(result, packages, restores, 'current-v2', owner=all_sources['owner'])
+    verified = verify_market_current(packages, owner=all_sources['owner'])
+    assert current['revision_sha256'] == verified['revision_sha256']
+    assert current['market_manifest_sha256'] == result.market_record.manifest_sha256
 
 
 def quote_metadata_fixture(e, *, day=date(2026, 10, 28), publish=True, prepared_only=False, buy='101.25', code=None, bond_type=None):

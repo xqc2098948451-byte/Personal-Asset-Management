@@ -30,7 +30,7 @@ from .models import BackupLease, BackupRecord, RestoreTestRecord
 from .package import BackupInvalid, _hash, _safe_root, _write, _require_backup_publication_allowed
 from .restore import RestoreInvalid, _regular, _TARGET
 from .split_restore import _load as load_personal, _read_json
-from .split_market import (_load_market, _root_size, _PrivateCapacity,
+from .split_market import (_load_market, _root_size, _PrivateCapacity, _contract_for_version,
     _restore_split_backup_locked)
 from .split_encryption import (EncryptionError, _cipher_receipt,
     _restore_encrypted_split_locked, _restore_encrypted_personal_locked)
@@ -460,7 +460,7 @@ def _proof(identity, target, primary, record, mm):
                 restored.execute('PRAGMA foreign_key_check').fetchone() is not None or
                 personal.schema_hash(restored) != mm['schema_hash'] or
                 personal.table_hashes(personal.projection(restored)) != integrity['personal_restored_table_hashes'] or
-                personal.table_hashes(market.read_tables(restored)) != mm['table_hashes']):
+                personal.table_hashes(_contract_for_version(mm['schema_version']).read_tables(restored)) != mm['table_hashes']):
             raise MarketLifecycleError('Fresh restore database table/schema evidence differs.')
     for identity, info in mm['bodies'].items():
         if files['bodies/' + identity[:2] + '/' + identity] != dict(sha256=identity, size=info['size']):
