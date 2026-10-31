@@ -8,9 +8,10 @@ import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
-import { equityData, eligibility, availability, businessState, candidateNavReason } from '../features/equity/contracts'
+import { equityData, eligibility, availability, businessState } from '../features/equity/contracts'
 import { filterPool, readPool } from '../features/equity/pool'
 import { fundName } from '../features/equity/fund-names'
+import { purchaseLimit } from '../features/equity/purchase-limit'
 import { readEnvelope, sameRun } from '../features/read/contracts'
 import { amount, explain, label, reason } from '../features/read/format'
 import { problem, useResource } from '../features/read/resource'
@@ -18,6 +19,7 @@ import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const manual = ref<InstanceType<typeof ManualControls>>()
 const page = useResource(async () => readEnvelope(await client.request('/api/v1/equity/'), 'asset-read-v1', equityData))
+const pageSize = 10
 const bucket = ref('sp500'), offset = ref(0), purchaseStatus = ref('ALL'), limitInfo = ref('ALL')
 const pool = useResource(() => readPool(client, bucket.value))
 watch(bucket, () => { offset.value = 0; void pool.refresh() })
@@ -25,10 +27,10 @@ const value = computed(() => page.value.value), data = computed(() => value.valu
 const poolProblem = computed(() => { if (!value.value || !pool.value.value) return ''; try { sameRun(value.value, pool.value.value); return '' } catch (cause) { return problem(cause) } })
 const poolValue = computed(() => poolProblem.value ? null : pool.value.value)
 const filteredMembers = computed(() => filterPool(poolValue.value?.data.members ?? [], purchaseStatus.value, limitInfo.value))
-const visibleMembers = computed(() => filteredMembers.value.slice(offset.value, offset.value + 50))
+const visibleMembers = computed(() => filteredMembers.value.slice(offset.value, offset.value + pageSize))
 watch([purchaseStatus, limitInfo], () => { offset.value = 0 })
 watch(filteredMembers, members => { if (poolValue.value && offset.value >= members.length) offset.value = 0 })
-function move(direction: number) { offset.value += direction * 50 }
+function move(direction: number) { offset.value += direction * pageSize }
 function clearFilters() { purchaseStatus.value = 'ALL'; limitInfo.value = 'ALL' }
 async function refresh() { await Promise.all([page.refresh(), pool.refresh()]) }
 useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
@@ -64,12 +66,11 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
         </div>
         <p v-if="!poolValue.data.members.length" class="read-empty">当前范围暂无可展示份额，覆盖状态保持原值。</p>
         <p v-else-if="!filteredMembers.length" class="read-empty">当前筛选条件下暂无份额，可清除筛选后查看全部。</p>
-        <div v-else class="table-scroll" tabindex="0" aria-label="官方直销份额池"><table class="pool-table"><thead><tr><th>份额代码 / 基金名称</th><th>管理人 / 份额</th><th>业务可购状态</th><th>官方直销资格</th><th>当前可申购证据</th><th>当前申购状态 / 限额</th><th>候选净值 / 业务日</th><th>证据与检查日期</th></tr></thead><tbody>
-          <tr v-for="row in visibleMembers" :key="row.share_code"><th scope="row">{{ row.share_code }}<small class="fund-name">{{ fundName(row) }}</small><small>主基金 {{ row.parent_code }}</small></th><td>{{ row.manager_name }}<small>{{ row.share_class }} / {{ row.currency }}</small></td><td>{{ businessState(row.business_state) }}</td><td>{{ eligibility(row) }}<small v-if="row.policy_id">规则 {{ row.policy_version }} · 生效 {{ row.policy_effective_date }}</small></td><td>{{ availability(row) }}</td>
-            <td>{{ label(row.purchase_status) }}<small>{{ row.limit_text === null ? '限额未提供' : `${row.limit_text} ${row.limit_unit ?? ''}` }}</small><small v-if="row.purchase_status === null">{{ reason(row.purchase_status_reason) }}</small></td>
-            <td>{{ row.candidate_nav?.value ?? '未提供' }}<small>{{ row.candidate_nav?.currency ?? row.currency }} · {{ row.candidate_nav?.as_of_date ?? '业务日未提供' }}</small><small>抓取 {{ row.candidate_nav?.fetched_at ?? '未提供' }}</small><small v-if="row.candidate_nav?.reason">{{ candidateNavReason(row.candidate_nav.reason) }}</small></td>
+        <div v-else class="table-scroll" tabindex="0" aria-label="官方直销份额池"><table class="pool-table"><thead><tr><th>份额代码 / 基金名称</th><th>管理人 / 份额</th><th>业务可购状态</th><th>官方直销资格</th><th>当前可申购证据</th><th>当前申购状态 / 限额</th><th>证据与检查日期</th></tr></thead><tbody>
+          <tr v-for="row in visibleMembers" :key="row.share_code"><th scope="row">{{ row.share_code }}<small class="fund-name">{{ fundName(row) }}</small></th><td>{{ row.manager_name }}<small>{{ row.share_class }} / {{ row.currency }}</small></td><td>{{ businessState(row.business_state) }}</td><td>{{ eligibility(row) }}<small v-if="row.policy_id">规则 {{ row.policy_version }} · 生效 {{ row.policy_effective_date }}</small></td><td>{{ availability(row) }}</td>
+            <td>{{ label(row.purchase_status) }}<small>{{ purchaseLimit(row) }}</small><small v-if="row.purchase_status === null">{{ reason(row.purchase_status_reason) }}</small></td>
             <td>来源 {{ row.source_date ?? '未提供' }}<small>生效 {{ row.effective_date ?? '未提供' }}</small><small>检查 {{ row.checked_at ?? '未提供' }}</small><small>直销资格文件日期 {{ poolValue.data.official_dates.find(item => item.share_code === row.share_code && item.field_group === 'DIRECT_SALES_ELIGIBILITY')?.document_date ?? '未提供' }}</small><small>最后官方正面申购证据日期未单独提供</small></td></tr>
-        </tbody></table></div><div v-if="filteredMembers.length" class="read-actions"><button type="button" :disabled="pool.busy.value || offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / 50) + 1 }} 页 · 共 {{ filteredMembers.length }} 份额</span><button type="button" :disabled="pool.busy.value || offset + 50 >= filteredMembers.length" @click="move(1)">下一页</button></div>
+        </tbody></table></div><div v-if="filteredMembers.length" class="read-actions"><button type="button" :disabled="pool.busy.value || offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredMembers.length }} 份额</span><button type="button" :disabled="pool.busy.value || offset + pageSize >= filteredMembers.length" @click="move(1)">下一页</button></div>
       </template>
     </section>
     <section class="common-card"><h2>执行约束</h2><p class="read-note">申购约束只影响执行状态，不改变战略目标或生成交易。待分配资金仍计为现金。</p>

@@ -31,10 +31,10 @@ describe('fund pool purchase status and disclosed limit filters', () => {
   it('filters across every API page and resets display pagination without more reads', async () => {
     const transport = transportWithPool(), w = mountPool(transport)
     await flushPromises()
-    expect(w.findAll('.pool-table tbody tr')).toHaveLength(50)
+    expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
     await w.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
     await flushPromises()
-    expect(w.findAll('.pool-table tbody tr')).toHaveLength(7)
+    expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
     const reads = transport.calls.length
     await w.get('select[aria-label="基金池申购状态"]').setValue('LIMITED')
     expect(w.findAll('.pool-table tbody tr').map(row => row.find('th').text().slice(0, 6))).toEqual(['500050', '500051', '500056'])
@@ -48,7 +48,7 @@ describe('fund pool purchase status and disclosed limit filters', () => {
     await w.get('select[aria-label="基金池申购状态"]').setValue('UNKNOWN')
     expect(w.findAll('.pool-table tbody tr')).toHaveLength(3)
     await w.findAll('button').find(button => button.text() === '清除筛选')!.trigger('click')
-    expect(w.findAll('.pool-table tbody tr')).toHaveLength(50)
+    expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
     expect((w.get('select[aria-label="基金池申购状态"]').element as HTMLSelectElement).value).toBe('ALL')
     expect((w.get('select[aria-label="基金池限额信息"]').element as HTMLSelectElement).value).toBe('ALL')
     w.unmount()

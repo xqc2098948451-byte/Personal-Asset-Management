@@ -48,7 +48,7 @@ describe('automatic page reads', () => {
     expect(w.findAll('.pool-table tbody tr')).toHaveLength(0)
     release(); await flushPromises()
     expect(w.text()).toContain('第 2 页')
-    expect(w.findAll('.pool-table tbody tr')).toHaveLength(7)
+    expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
   })
   it('replaces the reload button with periodic data updates without resetting the confirmation dates', async () => {
     const { wrapper, data, reads } = setup(); await flushPromises()

@@ -8,7 +8,7 @@ test('WU032 five sections, fund-pool scope switching, manual confirmation and vi
   await page.getByRole('button', { name: '纳斯达克100', exact: true }).click()
   await expect(page.getByText(/当前资料：Nasdaq 100/)).toBeVisible()
   await expect(page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: '官方直销资格', exact: true }) })).toBeVisible()
-  await page.getByRole('button', { name: '下一页', exact: true }).click()
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: '下一页', exact: true }).click()
   for (const code of ['040047', '040048']) {
     const row = page.getByRole('row').filter({ has: page.getByRole('rowheader', { name: new RegExp(`^${code}`) }) })
     await expect(row).toContainText('不合格')

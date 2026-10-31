@@ -3,17 +3,20 @@ import { describe, expect, it } from 'vitest'
 import EquityView from '../../views/EquityView.vue'
 import { ApiError } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
+import { poolData } from './contracts'
 
 describe('WU032 five-section equity contract', () => {
-  it('shows candidate NAV with its own business/fetch dates and independent valuation binding', async () => {
+  it('hides candidate NAV fields while retaining the underlying decoded contract', async () => {
     const pool = clone(wire.assets.pool)
     Object.assign(pool.data.members[0]!, { candidate_nav: { status: 'ACCEPTED', reason: null, value: '1.234', unit: 'NAV_PER_FUND_UNIT',
       currency: 'CNY', as_of_date: '2026-10-28', fetched_at: '2026-10-30T01:00:00+00:00', observation_id: 'nav-1',
       source_refs: ['source-1'], used_in_current_run: false } })
+    expect(poolData(pool.data).members[0]!.candidate_nav?.value).toBe('1.234')
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     const row = w.findAll('tr').find(item => item.find('th').text().startsWith(pool.data.members[0]!.share_code))!
-    for (const value of ['1.234', '2026-10-28', '2026-10-30']) expect(row.text()).toContain(value)
+    for (const value of ['1.234', '2026-10-28', '2026-10-30']) expect(row.text()).not.toContain(value)
+    expect(w.get('.pool-table thead').text()).not.toContain('候选净值 / 业务日')
     expect(w.findAll('h2')).toHaveLength(5)
     w.unmount()
   })
