@@ -1,0 +1,277 @@
+{
+  "kind": "ActualAutomaticReadStaticReleaseV1",
+  "recorded_at": "2026-10-31T05:27:38.478515+00:00",
+  "code_commit": "e9006b8196e538608accd5e43f8c65d4c051ab63",
+  "source_plan_sha256": "f9d5468ecca7386e78488b0754e12b2ff9e8f23a40b2722599832729f56cbd22",
+  "actual_native_sha256": "8209c2314d711b37781bbe126efb1da296e762890c63fb19ac59d697b1b3dda7",
+  "controller_result_sha256": "d13f22340b3b0978ea5c941ff75d4d3a1600c6b2ec6678a55878f684c41dd46b",
+  "stage_result_sha256": "35a59c352b2dfd3ee5438871a97f43d5fb0d350317d34088c52f7c7b56fd3e72",
+  "validator_kernel": {
+    "cap_eff": 0,
+    "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-auto-refresh-validate-20261031-1.service",
+    "cpu_max": "15000 100000",
+    "memory_max": "167772160",
+    "no_new_privs": 1,
+    "pid": 1209474,
+    "pids_max": "32",
+    "uid": 1006
+  },
+  "controller_kernel": {
+    "cap_eff": 0,
+    "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-auto-refresh-deploy-20261031-1.service",
+    "cpu_max": "2000 100000",
+    "memory_max": "33554432",
+    "no_new_privs": 1,
+    "pid": 1209157,
+    "pids_max": "8",
+    "uid": 1006
+  },
+  "stage_kernel": {
+    "cap_eff": 0,
+    "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-auto-refresh-stage-20261031-1.service",
+    "cpu_max": "2000 100000",
+    "memory_max": "33554432",
+    "no_new_privs": 1,
+    "pid": 1208374,
+    "pids_max": "8",
+    "uid": 1006
+  },
+  "groups_after_drain": [
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-auto-refresh-stage-20261031-1.service",
+      "exists": false,
+      "procs": "",
+      "source": "stage-result.json"
+    },
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-auto-refresh-deploy-20261031-1.service",
+      "exists": false,
+      "procs": "",
+      "source": "attempt.json"
+    },
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-auto-refresh-validate-20261031-1.service",
+      "exists": false,
+      "procs": "",
+      "source": "validator-kernel.json"
+    }
+  ],
+  "final": {
+    "lease_expires_at": "2026-10-31 05:24:15.916416",
+    "lease_generation": 26,
+    "lease_heartbeat_at": "2026-10-31 05:23:45.916416",
+    "units": {
+      "pam-caddy.service": {
+        "ActiveState": "active",
+        "CPUQuotaPerSecUSec": "150ms",
+        "ControlPID": "0",
+        "DropInPaths": "",
+        "FragmentPath": "/home/pamtest/.config/systemd/user/pam-caddy.service",
+        "InvocationID": "d834bde1912d44079d5a5ad690b7d4b4",
+        "KillSignal": "15",
+        "MainPID": "1209685",
+        "MemoryMax": "167772160",
+        "NeedDaemonReload": "no",
+        "NoNewPrivileges": "no",
+        "OnFailure": "pam-test-expiry.service",
+        "Restart": "on-failure",
+        "Result": "success",
+        "Slice": "pam-trial.slice",
+        "TasksMax": "32",
+        "TimeoutStopUSec": "15s",
+        "WorkingDirectory": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend"
+      },
+      "pam-scheduler.service": {
+        "ActiveState": "active",
+        "CPUQuotaPerSecUSec": "320ms",
+        "ControlPID": "0",
+        "DropInPaths": "",
+        "FragmentPath": "/home/pamtest/.config/systemd/user/pam-scheduler.service",
+        "InvocationID": "d31b78df41dd46ce92612f082ee27534",
+        "KillSignal": "2",
+        "MainPID": "1165263",
+        "MemoryMax": "268435456",
+        "NeedDaemonReload": "no",
+        "NoNewPrivileges": "yes",
+        "OnFailure": "pam-test-expiry.service",
+        "Restart": "no",
+        "Result": "success",
+        "Slice": "pam-trial.slice",
+        "TasksMax": "96",
+        "TimeoutStopUSec": "30s",
+        "WorkingDirectory": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend"
+      },
+      "pam-web.service": {
+        "ActiveState": "active",
+        "CPUQuotaPerSecUSec": "450ms",
+        "ControlPID": "0",
+        "DropInPaths": "",
+        "FragmentPath": "/home/pamtest/.config/systemd/user/pam-web.service",
+        "InvocationID": "aa406c64f2dd4bb2a920de7061ce0cce",
+        "KillSignal": "15",
+        "MainPID": "1165147",
+        "MemoryMax": "536870912",
+        "NeedDaemonReload": "no",
+        "NoNewPrivileges": "yes",
+        "OnFailure": "pam-test-expiry.service",
+        "Restart": "on-failure",
+        "Result": "success",
+        "Slice": "pam-trial.slice",
+        "TasksMax": "64",
+        "TimeoutStopUSec": "30s",
+        "WorkingDirectory": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend"
+      }
+    }
+  },
+  "static_root_sha256": "33cc1f697b95fcf1eece487eecc9b6b05176a7b1bac86e3c4464f343a948a88c",
+  "storage": {
+    "code_bytes": 3974262592,
+    "free_bytes": 29623754752,
+    "private_bytes": 1165107212
+  },
+  "public_https": {
+    "captured_at": "2026-10-31T05:25:01.733135+00:00",
+    "credentials_sent": false,
+    "kind": "AutomaticReadActualPublicHTTPSReadback",
+    "passed": true,
+    "private_asset_API_read": false,
+    "requests": [
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/overview",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/equity",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/bonds",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/gold",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/cash",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/strategy",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/risk",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/history",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/settings",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 385532,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/assets/index-DsoHnLX9.css",
+        "sha256": "f44d357e290ba17613863c477e37293407ef2548edfd4daf1ffdffa2992ef834",
+        "status": 200
+      },
+      {
+        "bytes": 2402802,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/assets/index-YiIFSGq0.js",
+        "sha256": "8ed9d7d965ec615acb72837cfc20051280535fa01a4fc00ceba200529764617b",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/index.html",
+        "sha256": "364eb9407babcb7c980f49474f0640a3df6214231eb1214259c4c97c202fa49e",
+        "status": 200
+      },
+      {
+        "bytes": 1354,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/ui-manifest.json",
+        "sha256": "a13b922882db3f6561927e78b178ec234b7941532f4c9f986fdb675715c8f1e9",
+        "status": 200
+      }
+    ]
+  },
+  "validation": {
+    "targeted_units": 80,
+    "targeted_browser_cases": 28,
+    "typecheck": "PASS",
+    "build": "PASS",
+    "fixtures": "SYNTHETIC_ONLY",
+    "full_suite_repeated": false,
+    "initial_failures_retained": "Missing worktree browser, obsolete existing strategy-disabled expectation, and two late clock installations; same cases corrected and rerun successfully"
+  },
+  "observer": {
+    "all_other_metadata_preserved": true,
+    "at": "2026-10-31T05:27:38.324473+00:00",
+    "driver_weekly_crypto_not_executed": true,
+    "id": "pam",
+    "kind": "ActualExistingPamPromptForwardReadback",
+    "kind_preserved": "heartbeat",
+    "matched": true,
+    "name_preserved": "PAM 一个月试运行跟踪",
+    "notification_intent": "Quiet unless meaningful fault, Owner decision, admission/expiry/end",
+    "observer_driver_sha256": "57030313eac83926fee9a2bf315ef2cce27982dd6b7dda50e2e93c9628664ed6",
+    "observer_review_sha256": "eab84a73538add935894e4b429a80632ab8f4f26f79b75d4e98a8a02a55a6448",
+    "prompt_sha256": "b436f48a3a00332d09d244bd13cfd92fd7be88db1c909a5c72bf47d0eac7c79d",
+    "rrule_preserved": "RRULE:FREQ=WEEKLY;BYHOUR=9;BYMINUTE=0;BYDAY=MO",
+    "status_preserved": "ACTIVE",
+    "target_thread_id_preserved": "01a17fcd-4d0f-7250-824d-74f54ba36734"
+  },
+  "backend_rc_unchanged": true,
+  "source_and_backup_jobs_invoked_by_this_ui_controller": false,
+  "formal_progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "original_month_unchanged": true,
+  "other_issues_and_remaining_gates_open": true
+}

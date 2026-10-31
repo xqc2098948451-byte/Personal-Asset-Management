@@ -1,0 +1,44 @@
+{
+  "kind": "BackupProofRecoveryComponentV1",
+  "actual_evidence_sha256": "9291298d3aacc7695196c479586d47e2a872bc65378e5445a10603478b1f21f0",
+  "recovery_receipt": {
+    "sha256": "0a7f2f491fa73a3e391157b9b9a2cbbedffcfef0f08f95b6d912c279723ab8fc",
+    "value": {
+      "completion_invocation": "",
+      "exit_code": 0,
+      "https_200_tls_verified": true,
+      "kernel": {
+        "cap": 0,
+        "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-backup-proof-recover-20261031.service",
+        "cpu": "2000 100000",
+        "memory": "33554432",
+        "nnp": 1,
+        "tasks": "8",
+        "uid": 1006
+      },
+      "lease_generation": 26,
+      "no_new_backup_encryption_restore": true,
+      "original_month_preserved": true,
+      "plan_sha256": "9b811ffbd1927a2b7a5bc7257be2a22fb76ddcc96a7e61a8144ef96ce08dd8ac",
+      "report_sha256": "b9f967ab1f2614f564294014b0783445b372f5755e46e60521f94306255d03fc",
+      "service_pids": {
+        "pam-caddy.service": "1165180",
+        "pam-scheduler.service": "1165263",
+        "pam-web.service": "1165147"
+      }
+    }
+  },
+  "all13_unit_hashes_matched": true,
+  "temporary_identity_absent": true,
+  "quick_check": [
+    "ok"
+  ],
+  "foreign_key_violations": 0,
+  "original_today_backup_records": 2,
+  "original_today_restore_records": 2,
+  "actual_private_limit_bytes": 2147483648,
+  "reservation_envelope_bytes": 3221225472,
+  "no_new_crypto_or_restore": true,
+  "original_failure_preserved": true,
+  "notes": "Original failure is historical FAILED; bounded completion of existing native-PASS pair published normally. Completion InvocationID was GC-collected; actual bounded kernel and native process receipts retained independently."
+}
