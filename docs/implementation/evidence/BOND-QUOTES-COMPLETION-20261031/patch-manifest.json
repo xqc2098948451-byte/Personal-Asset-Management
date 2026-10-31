@@ -1,0 +1,25 @@
+{
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "f3db924bb591ba83d0c80d0f7b25a5aeafff45e7",
+  "entries": {
+    "scheduler": {
+      "entry": "eid_public_runtime.py",
+      "manifest_sha256": "63fd0a1e7159d791364efead488bf93297f8d2609f750e3e12413b92a5efd20b",
+      "root": "/home/pamtest/pam-wu040/releases/eid-public-f5cfdb8dca897ab7070fe215740005886b0d835d"
+    },
+    "web": {
+      "entry": "bond_public_web.py",
+      "manifest_sha256": "df28a69295c86a1ea563ddba9ee081b7fb71a7fb4a74ba23723d01ea19e689cb",
+      "root": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+    }
+  },
+  "existing_job_definitions_unchanged": true,
+  "kind": "BoundedBondQuoteValidationPatchV1",
+  "no_migrations": true,
+  "python_files": {
+    "bond_quote_patch_runtime.py": "f57c7b20636c4379a6887a91b40dd6d7ad3b4c8fd579af6eb9f9de961a8d9da7",
+    "bond_quote_store.py": "4aa97607a766371f9a5f1fbed467e549766680f37720ba56571fe8ea6260652c",
+    "bonds.py": "3c84273b17af7d91eedab2aeb8ed2c62af865e68e3a3ea668b10a20d14b97784"
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "kind": "BondQuoteInitializationAndFixEvidence",
+  "source_operation_overall": "FAILED_PROTECTIVE_STOP",
+  "publication_component": "ACTUAL_PASS_RETAINED",
+  "instruments": 147,
+  "sides": 294,
+  "quote_date": "2026-10-30",
+  "captured_at": "2026-10-31T14:22:20.889394+00:00",
+  "reason": "Scheduler heartbeat DB_LOCKED while batch publication held the writer; controller RUNTIME_CHANGED triggered sole expiry",
+  "source_attempt_sha256": "b90f3680f49cab97aad302db5659b003531a91a7b0d6a864565ac7f61c619ecf",
+  "source_actual_review_sha256": "8c3be344000bf46910fe5764e69cffe7fbe0ba43d782b459a0b062f8be4869a3",
+  "app_patch_code": "f3db924bb591ba83d0c80d0f7b25a5aeafff45e7",
+  "patch_manifest_sha256": "1a39433f10979adb6b7d4c2a137c2282e86985161240ee945aee65aa4566bdac",
+  "patch_deployment": "CREATE_ONLY_STAGED_NOT_ACTIVE",
+  "quiet_R1": "FAILED_COLLECTION_MISSING_TWO_TEST_ANCHORS_RETAINED",
+  "quiet_R2": "62_TESTS_PASS_OVERALL_FAILED_PUBLISH_TOTAL_MEASURE_NOT_WRITER_RETAINED",
+  "quiet_R3": {
+    "STOP_preserved": true,
+    "actual_database_mode": "ro",
+    "actual_instruments": 147,
+    "actual_pages": [
+      {
+        "offset": 0,
+        "rows": 50,
+        "seconds": 0.4073252100497484
+      },
+      {
+        "offset": 50,
+        "rows": 50,
+        "seconds": 0.5160112427547574
+      },
+      {
+        "offset": 100,
+        "rows": 47,
+        "seconds": 0.4889281950891018
+      }
+    ],
+    "actual_sides": 294,
+    "at": "2026-10-31T15:06:06.929677+00:00",
+    "exit_code": 0,
+    "foreign_key_errors": 0,
+    "kind": "QuietBondQuotePatchVerification",
+    "quick_check": "ok",
+    "quote_date": "2026-10-30",
+    "synthetic_cost": {
+      "bounded_write_attempts_unchanged": 3,
+      "contended_begin_attempts": 3,
+      "heartbeat_seconds": 11.329142718575895,
+      "heartbeat_succeeded": true,
+      "independent_connection": true,
+      "instruments": 147,
+      "lease_ttl_unchanged": 30,
+      "max_write_seconds": 11.220594865269959,
+      "maximum_heartbeat_age_seconds": 12.091881,
+      "monitor_freshness_15s_exceeded": false,
+      "publish_seconds": 11.937065182253718,
+      "read_queries": 15,
+      "read_seconds": 0.38887382578104734,
+      "sides": 294
+    }
+  },
+  "quiet_actual_sha256": "e4d15d86e68aab53d70d57ea8be786072ae11cae91cf8c7aa723c08354adec95",
+  "original_stop_preserved": true,
+  "services": "INACTIVE_PROTECTED",
+  "ui": "IMPLEMENTED_NOT_DEPLOYED",
+  "ui_code": "3c84864fad754bbe3095bae81036c39c90a403ca",
+  "frontend_targeted": 20,
+  "synthetic_browser_cases": 3,
+  "backend_windows_targeted": 74,
+  "backend_linux_prior_targeted": 62,
+  "backend_linux_contention_cases": 1,
+  "full_suite_repeated": false,
+  "original_S": "2026-10-29T16:08:51.590327Z",
+  "original_E": "2026-11-29T16:08:51.590327Z",
+  "formal_progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "YTM": "NOT_EVALUATED_CURRENT_CONVENTIONS_UNPROVEN",
+  "new_owner_recovery_approval": "PENDING",
+  "recovery_executed": false,
+  "quiet_actual_review_sha256": "095c94cee60f33f791162092fdd5f1a9fc375e58cf2110b9b942416f7525b602"
+}

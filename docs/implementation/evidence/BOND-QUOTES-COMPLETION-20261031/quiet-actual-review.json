@@ -1,0 +1,143 @@
+{
+  "kind": "IndependentActualQuietQuotePatchR3Review",
+  "reviewed_at": "2026-10-31T15:14:48.957785+00:00",
+  "verdict": "PASS_BOUNDED_R3_COMPONENTS_ONLY_STOP_REMAINS",
+  "P1": 0,
+  "P2": 0,
+  "findings": [],
+  "bindings": {
+    "quiet-verify-r3-actual.json": {
+      "sha256": "e4d15d86e68aab53d70d57ea8be786072ae11cae91cf8c7aa723c08354adec95",
+      "bytes": 23326
+    },
+    "quiet-plan-review-r3.json": {
+      "sha256": "1fbe2f07fe2cd4bcf7ba84ca425c525609631f373aebfee0d395764a4157e68a",
+      "bytes": 5341
+    },
+    "quiet-r3-plan.json": {
+      "sha256": "6116912310c3f18dab045b1882dc3d7b49a37e941a484d633ee91ae0982c4b94",
+      "bytes": 802
+    },
+    "quiet-r3-verify-return.json": {
+      "sha256": "302c5fcf0227d427ee240abdbd2a948557ea7ab09699f9c3bdeb0f98b67375ce",
+      "bytes": 18
+    },
+    "quiet-r3-verify.stdout": {
+      "sha256": "32dafb076bcf15237c960ca19aaac6dbd5f8d3d368d7452394e4bbe975ffbed4",
+      "bytes": 948
+    },
+    "quiet-r3-verify.stderr": {
+      "sha256": "0823ca9839de9f9addc86bb883807bb55c7ed0a56334ba3b8aa4851b817baf2b",
+      "bytes": 287
+    },
+    "quiet-verify-r2-actual.json": {
+      "sha256": "20911cea81a6c59c2fb4de745f96b27c99c57fe29a96257361f758c25184d1a8",
+      "bytes": 19673
+    },
+    "source-actual.json": {
+      "sha256": "b90f3680f49cab97aad302db5659b003531a91a7b0d6a864565ac7f61c619ecf",
+      "bytes": 4919
+    },
+    "recovery-inputs.json": {
+      "sha256": "458a1da4ae2aca00d93ee4e0ea062af95fb88d160d590a84fe365b423d98f7b8",
+      "bytes": 8329
+    }
+  },
+  "raw_receipts": {
+    "quiet-attempt-r3.json": {
+      "sha256": "d13e4c8997e23043ea5d5b0d4c77cd36d7435cce8026cff82b08050178435ade",
+      "bytes": 281
+    },
+    "linux-tests-r3.stdout": {
+      "sha256": "5320e53534b9f2d8cab7893a971db436387dfde3182b8cb167644e8a88e41fdf",
+      "bytes": 493
+    },
+    "linux-tests-r3.stderr": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "linux-tests-r3.xml": {
+      "sha256": "9a9efaf84e7609ea05fe534a6526ca7568d7b0135d49221a51bb6067ae461e04",
+      "bytes": 397
+    },
+    "quiet-result-r3.json": {
+      "sha256": "fc2460fb019c1e524c5cf3baf1c2d571c19f33ebac7b0b2dfb92bea2e70c3634",
+      "bytes": 948
+    },
+    "heartbeat-delta-result.json": {
+      "sha256": "5b6056b25aea441aaa11aef28fef227dedaae22c6effe72f25931ddf11b3df1a",
+      "bytes": 345
+    }
+  },
+  "actual_synthetic_cost": {
+    "bounded_write_attempts_unchanged": 3,
+    "contended_begin_attempts": 3,
+    "heartbeat_seconds": 11.329142718575895,
+    "heartbeat_succeeded": true,
+    "independent_connection": true,
+    "instruments": 147,
+    "lease_ttl_unchanged": 30,
+    "max_write_seconds": 11.220594865269959,
+    "maximum_heartbeat_age_seconds": 12.091881,
+    "monitor_freshness_15s_exceeded": false,
+    "publish_seconds": 11.937065182253718,
+    "read_queries": 15,
+    "read_seconds": 0.38887382578104734,
+    "sides": 294
+  },
+  "actual_readonly": {
+    "database_mode": "ro",
+    "pages": [
+      {
+        "offset": 0,
+        "rows": 50,
+        "seconds": 0.4073252100497484
+      },
+      {
+        "offset": 50,
+        "rows": 50,
+        "seconds": 0.5160112427547574
+      },
+      {
+        "offset": 100,
+        "rows": 47,
+        "seconds": 0.4889281950891018
+      }
+    ],
+    "quote_date": "2026-10-30",
+    "quick_check": "ok",
+    "foreign_key_errors": 0,
+    "no_personal_context_serialized": true
+  },
+  "actual_containment": {
+    "STOP_preserved": true,
+    "all_staged_payload_hashes_verified": 452,
+    "R3_verify_inactive_zeroPID": true,
+    "recorded_transient_groups_empty": true,
+    "original_web_scheduler_caddy_inactive_zeroPID": true,
+    "actual_kernel": {
+      "cap": 0,
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-bond-quote-quiet-verify-20261031-3.service",
+      "cpu": "32000 100000",
+      "memory": "268435456",
+      "nnp": 1,
+      "tasks": "96",
+      "uid": 1006
+    }
+  },
+  "conclusions": [
+    "Native R3 one synthetic147-instrument294-side test passed. Complete original run_short_write window11.220594865s includes BEGIN/commit; heartbeat independent connection completed after3 overlapping BEGIN attempts in11.329142719s, preserving original3 retries and30sTTL.",
+    "The measured heartbeat interval12.091881s is below existing15s monitor freshness in this controlled run. This does not close unrelated monitorUNKNOWN issues or prove all future scheduling phases.",
+    "Synthetic quote read0.388873826s/15queries. Existing real accepted quote serializer pages50/50/47 took0.407325210/0.516011243/0.488928195s through patched original serializer with no personalctx output and OSreadonly/query_only/DEFERRED.",
+    "Existing quote business day remains2026-10-30; no new official request or actual DB publication occurred during this verification. Existing147 instruments/294 accepted sides remain independently evidenced by incident/recovery DB metadata.",
+    "R1 collection error and R2 overallBATCH_LOCK_BUDGET failure remain historical failures; R2 saved62 Linux passes remain separate component evidence. Original source capture-and-publish attempt remains overallFAIL, despite durable accepted quotation rows.",
+    "Patch correctness and this147-scale cost qualification support preparing a concrete recovery proposal; no recovery or STOP withdrawal is granted by this actual report."
+  ],
+  "limits": [
+    "No real authenticated browser/asset API login proof",
+    "No arbitrary larger quote-universe throughput guarantee",
+    "No source natural JobRun/source-cycle success or Gate/WU advancement",
+    "No live busy/TTL/CPU/RAM/storage/month policy change",
+    "Original40/44/WU042pending/Gates/othermonitorissues remain"
+  ]
+}

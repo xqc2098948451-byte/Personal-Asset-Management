@@ -1,0 +1,101 @@
+{
+  "kind": "IndependentFinalExactBondQuoteRecoveryCandidateReviewV2",
+  "reviewed_at": "2026-10-31T15:20:38.382888+00:00",
+  "verdict": "PASS_EXACT_CANDIDATE_FOR_OWNER_FINAL_APPROVAL",
+  "P1": 0,
+  "P2": 0,
+  "findings": [],
+  "owner_approval_received": false,
+  "owner_approval_file_present_at_review": false,
+  "execution_authorized_by_this_review": false,
+  "eligible_only_after_new_exact_owner_approval": true,
+  "review_mode": "Local read-only three-guard delta and frozen artifact review; no host/network/Git mutation/tests/crypto",
+  "bindings": {
+    "recovery-plan.json": {
+      "sha256": "1e26d9a4d9b9708d73801a6816c4e8462ec57dfc6f79ea99c32187f27d29eb27",
+      "bytes": 3328
+    },
+    "final-recovery-inputs.json": {
+      "sha256": "ddb7a0dfcd649a7a0293f42ed83c9c20df6ebd868ff120f4c809f364c655e6bd",
+      "bytes": 5663
+    },
+    "recover-controller.py": {
+      "sha256": "63ff3db97fd2af6c0989dc07fc9bd40769a276f3f508dceb06b26462b85d0740",
+      "bytes": 12233
+    },
+    "validate-recovery-caddy.py": {
+      "sha256": "83adea9b66a3790d871fca4120cf7984114dfc5dcdb90ea4998e1ed32bb65d3f",
+      "bytes": 1322
+    },
+    "stage-recovery.py": {
+      "sha256": "9f8ce68b6b4ac51cad1803d5958965b43963f67a2707be22e81c7fde748ddbe4",
+      "bytes": 4194
+    },
+    "run-recovery.py": {
+      "sha256": "2ef2d2eee3696e2893e3797e9e6c87e4b070ced8e3af0e268ad599794c5c0480",
+      "bytes": 2224
+    },
+    "recovery-stage.tar.gz": {
+      "sha256": "8263878218b98e944e9a8e1b74038d18514cec4fc67552af044641d7d6f8a3ca",
+      "bytes": 835866
+    },
+    "all-original-services-quiet.json": {
+      "sha256": "4f31914830e9efc751fe012ef7158ecdf12d2b86ba5efedbc047ee0118d024bd",
+      "bytes": 1243
+    },
+    "quiet-actual-review.json": {
+      "sha256": "095c94cee60f33f791162092fdd5f1a9fc375e58cf2110b9b942416f7525b602",
+      "bytes": 5751
+    },
+    "recovery-plan-review.json": {
+      "sha256": "0365bbf8251317ec7bb327ac1fa62d06ca4845b9e32c0f0da98294ac18b51f41",
+      "bytes": 6744
+    }
+  },
+  "resolved_P2": [
+    {
+      "previous": "Validator GC incorrectly causes failure",
+      "resolution": "Fixed validator-only show via subprocess.run accepts only expected statuses0/1/4 and explicitnot-found orzeroPID/control; actual cgroup from bound caddy-validation receipt must remain empty/absent. No resource assertion is inferred from GC defaults."
+    },
+    {
+      "previous": "Lease/start/final success not freshly bound",
+      "resolution": "live_sample requires activepositivecorePID/control0,gen28,matching lease/heartbeat ownerandgeneration,HEALTHY,sameheartbeat/observedtime,age0..15s,futureexpiryandSTOPabsent. Second sample6s later keepssamePIDsandrequiresheartbeatadvance. AfterHTTP/timer/dbchecks,finalsample/timeractive/config/STOPchecks supply actualresultfields."
+    },
+    {
+      "previous": "Quiet precheck omits original noncore services",
+      "resolution": "all_original_services_quiet checks all8 original.service entriesinactive/failedandMainPID0/ControlPID0 beforeoperations andagainafterCAS/reloadbeforeSTOPwithdrawal. Original13 file/FragmentPath/noDropIns/NeedDaemonReload guards andfourtimerquiet checks retained."
+    }
+  ],
+  "actual_quiet_evidence": {
+    "captured_at": "2026-10-31T15:15:05.190014+00:00",
+    "exact_original_service_count": 8,
+    "all_inactive_or_failed_zeroPID": true,
+    "original_weekly_timeout_and_monitor_failure_retained": true
+  },
+  "frozen_package_checks": {
+    "members": 13,
+    "packet_bytes": 835866,
+    "all_regular_unique_names_hashes_sizes_match_plan": true,
+    "packet_controller_exact_local_bytes": true,
+    "new_controller_sha256": "63ff3db97fd2af6c0989dc07fc9bd40769a276f3f508dceb06b26462b85d0740",
+    "only_two_unit_ExecStart_lines_changed": true,
+    "unit_limits_dependencies_and_OnFailure_unchanged": true,
+    "Caddy_only_static_root_delta": true,
+    "reviewed_patch_and_UI_bytes_unchanged": true
+  },
+  "preserved_execution_boundaries": [
+    "Caller unchanged SHA2ef2d2eee3696e2893e3797e9e6c87e4b070ced8e3af0e268ad599794c5c0480 requires actual local Owner approval explicit=true matching this final planSHA1e26d9a4d9b9708d73801a6816c4e8462ec57dfc6f79ea99c32187f27d29eb27 and inputSHAddb7a0dfcd649a7a0293f42ed83c9c20df6ebd868ff120f4c809f364c655e6bd before stage orrecover.",
+    "Create-only newUI/control paths; one localinvocation andremoteattempt; nooverwrite/replay. Existingpatchf3manifest/rawquietR3proof andquotedata294/snapshotid/hash/day/rawid/DBintegrity/static6jobhash checked.",
+    "Only web/scheduler ExecStartandCaddyroot exactCAS,daemon-reload,retainoriginalSTOPthenwithdrawthatmarkeronce,startoriginal3coreand4timers. Noreset-failed,nooldacceptance,nojobregistration,noforcedsource/valuation.",
+    "Parent/stage32MiB2%Tasks8NNPcap0 andcommon992MiB99% retained;validator160MiB15%Tasks32 finiteanddrained;originalactualprivate2GiB/code4GiB/free10GiB/reserve64MiB unchanged.",
+    "Anyguard/failure/partial/timeout/OOM goesoriginalsoleexpiry; neverwithdrawnewSTOPorautomaticallyrestore/rollback/retry. Originalfailedsource/R1/R2/nativeweekly/monitorhistorykept.",
+    "NoPOST,publicationreplay,manualbackup,restore,delete,cleanup,sourcepolicy/window,S/E orbudgetchange. Runtimeactualsuccessnotpresigned."
+  ],
+  "owner_review_scope": "This final exact package is concrete and technically reviewable for the Owner single recovery decision. The independent reviewer neither requests that decision nor performs stage/recovery. After actual approval,Root must enforce fresh guards,stageonce/readback/drainandthenrecoveronce.",
+  "limits": [
+    "R3 actualreport already exists and remains limited to147/294 qualification; othermonitorUNKNOWN/issues/Gates/40of44/WU042pending are notclosed.",
+    "No actualrecovery/authenticatedbrowser acceptance ornewnatural source-cycle success claimed.",
+    "Post-recovery observerweb/scheduleridentity maintenance must be separatelyreviewed andtoolupdated without runningdriver/crypto.",
+    "Oldblockedreview preserved; itscandidate3a8e cannotexecute underthisfinalapproval."
+  ]
+}
