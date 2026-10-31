@@ -1,0 +1,30 @@
+{
+  "automatic_requests": "Existing same-origin GET APIs only; no source/valuation/save actions",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "2cb9eebdb8d5ca56ed4a266a6bcc0e065b3e7055",
+  "end": "2026-11-29T16:08:51.590327Z",
+  "files": {
+    "assets/index-BfSbu7Bu.js": {
+      "sha256": "27e0a9607d44671cf9256e0c12d918f1eecb581f89124cbb3e42f0e70e199786",
+      "size": 2417837
+    },
+    "assets/index-TnjJWuBM.css": {
+      "sha256": "8d1eb091517b3168292985ce91ae89b28c14c11015269ce1868e1d23f9bd8795",
+      "size": 385775
+    },
+    "index.html": {
+      "sha256": "03b903a80a6bdf37ceff1870d7f9b30325608680e729902e257c372ad119df51",
+      "size": 424
+    }
+  },
+  "frontend_tree": "97383a6cb6a136aeb35c7d72b9512895d4b93173",
+  "interval_seconds": 60,
+  "kind": "PAMFundPoolPresentationStaticOverlayV1",
+  "preserve": "Existing automatic-read behavior, drafts, filters and remaining folds",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-fund-pool-2cb9eebdb8d5ca56ed4a266a6bcc0e065b3e7055",
+  "resume_event_minimum_seconds": 5,
+  "start": "2026-10-29T16:08:51.590327Z",
+  "ui_scope": "Horizontal fund index choices and confirmed display names; omit equity valuation-binding column and asset risk panels/requests; preserve metric data status, dates, liquidity warning and all validation; risk analysis retained in Overview/Risk",
+  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+}
