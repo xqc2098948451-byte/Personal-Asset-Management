@@ -6,7 +6,7 @@
   "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
   "before_caddy_sha256": "5e59d8f63fd64bb61ec8789552fb4ba9dc91da1419c9ca2c15460216b90f8ab8",
   "code_commit": "650aab498e4e4634bba655a7644ec23f0fae6f9f",
-  "deployment": "PENDING_EXACT_REVIEW_AND_EXECUTION",
+  "deployment": "ACTUAL_PASS",
   "end": "2026-11-29T16:08:51.590327Z",
   "formal_progress": "40/44",
   "kind": "PAMFundPoolReadabilityStaticRuntimeAmendmentV1",
@@ -29,5 +29,8 @@
     "pam-trial.slice": "497d1677d4e5ec48fd2ee7385b953d7db2c08019f1bd3bc2d70ef5bc1a35c1a1",
     "pam-web.service": "d5c8f122b890e63188fef37dade3d1e95d82d78cd8978d21b0a0a8f2bd3a092c"
   },
-  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd",
+  "actual_deployed_at": "2026-10-31T08:59:29.190280+00:00",
+  "actual_caddy_pid": "1261719",
+  "actual_evidence": "actual-deployment.json"
 }
