@@ -2,6 +2,22 @@ import { expect, test } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
 import { clone, wire } from './fixtures/read'
 
+test('overview omits technical disclosure and unknown-field badges while keeping unavailable values and dates', async ({ page }, info) => {
+  await installReads(page); await page.goto('/overview')
+  await expect(page.getByRole('heading', { name: '战略配置', exact: true })).toBeVisible()
+  await expect(page.locator('summary').filter({ hasText: /估值与策略口径|^数据依据$|^目标假设与口径$|^技术依据$/ })).toHaveCount(0)
+  await expect(page.getByText('字段状态未提供', { exact: false })).toHaveCount(0)
+  await expect(page.locator('.metric-value .status-explanation').first()).toContainText('无法可靠评估')
+  await expect(page.locator('.metric-value .data-date').filter({ hasText: '2026-10-12' }).first()).toBeVisible()
+  for (const width of [1440, 390]) {
+    await assertViewport(page, width)
+    await page.screenshot({ path: info.outputPath(`overview-clean-${width}.png`), fullPage: false })
+  }
+  await page.goto('/equity')
+  await expect(page.locator('.metric-value details').first()).toBeAttached()
+  await expect(page.getByText('字段状态未提供', { exact: false }).first()).toBeVisible()
+})
+
 test('WU031 real rendering, missing data, chart gaps, focus and responsive viewports', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await installReads(page); await page.goto('/overview')

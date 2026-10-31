@@ -9,7 +9,6 @@ import DataStatusBadge from '../components/DataStatusBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import RiskSummary from '../features/read/RiskSummary.vue'
 import FindingsTable from '../features/read/FindingsTable.vue'
-import RunContext from '../features/read/RunContext.vue'
 import { goalData, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
 import type { Envelope, Goal } from '../features/read/contracts'
 import { bool, shape } from '../features/read/decode'
@@ -58,13 +57,12 @@ const path = computed(() => {
   <div class="read-page">
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <template v-if="state && data">
-      <RunContext :context="state.overview" />
-      <div class="metric-grid summary-metrics"><section class="common-card"><MetricValue label="总资产" :metric="data.personal_total" /></section>
-        <section class="common-card"><MetricValue label="投资资产" :metric="data.strategic_base" /><p class="read-note">战略配置比例分母，按生效策略计算。</p></section>
-        <section class="common-card"><MetricValue label="现金合计" :metric="data.cash_total" /></section>
-        <section class="common-card"><MetricValue v-if="state.goal" label="长期目标完成度" :metric="state.goal.data.completion" /><template v-else><span class="metric-label">长期目标完成度</span><p>—</p><p class="read-note">目标资料暂不可用。</p></template></section></div>
+      <div class="metric-grid summary-metrics"><section class="common-card"><MetricValue compact label="总资产" :metric="data.personal_total" /></section>
+        <section class="common-card"><MetricValue compact label="投资资产" :metric="data.strategic_base" /><p class="read-note">战略配置比例分母，按生效策略计算。</p></section>
+        <section class="common-card"><MetricValue compact label="现金合计" :metric="data.cash_total" /></section>
+        <section class="common-card"><MetricValue compact v-if="state.goal" label="长期目标完成度" :metric="state.goal.data.completion" /><template v-else><span class="metric-label">长期目标完成度</span><p>—</p><p class="read-note">目标资料暂不可用。</p></template></section></div>
       <section class="common-card"><h2>战略配置</h2><div class="allocation-grid"><div v-for="item in allocations" :key="item.key">
-        <MetricValue :label="item.name" :metric="item.value" /><p>配置比例：{{ amount(item.weight.value, item.weight.unit) }}</p>
+        <MetricValue compact :label="item.name" :metric="item.value" /><p>配置比例：{{ amount(item.weight.value, item.weight.unit) }}</p>
         <p class="read-note">数据日期 {{ item.weight.as_of_date ?? '未提供' }}；{{ item.weight.value === null ? reason(item.weight.not_evaluated_reason) : '比例由服务端计算' }}</p>
       </div></div>
       <div class="table-scroll" tabindex="0" aria-label="现金口径"><table><caption>三类现金与战略分母</caption><thead><tr><th>应急现金</th><th>投资现金</th><th>待分配现金</th></tr></thead>
@@ -76,20 +74,18 @@ const path = computed(() => {
       <section class="common-card"><h2>长期目标</h2><p v-if="state.goalProblem" role="alert">{{ state.goalProblem }}</p>
         <template v-if="state.goal"><p v-if="!state.goal.data.assumptions.enabled" class="read-notice">目标已关闭</p>
           <GoalPathBadge :status="state.goal.data.path_status" :reason="reason(state.goal.data.not_evaluated_reason)" />
-          <div class="metric-grid compact"><MetricValue label="当前资产" :metric="state.goal.data.current_assets" /><MetricValue label="目标资产" :metric="state.goal.data.target_assets" />
-            <MetricValue label="完成比例" :metric="state.goal.data.completion" /><MetricValue label="剩余时间" :metric="state.goal.data.remaining_years" /></div>
-          <details><summary>目标假设与口径</summary><dl class="fact-list"><dt>目标日期 / 年龄</dt><dd>{{ state.goal.data.assumptions.target_date ?? '未提供' }} / {{ state.goal.data.assumptions.target_age ?? '未提供' }}</dd>
-            <dt>每月生活费</dt><dd>{{ amount(state.goal.data.assumptions.monthly_living_expense) }}</dd><dt>长期规划收益率</dt><dd>{{ amount(state.goal.data.assumptions.planning_return, 'fraction') }}</dd>
-            <dt>年度新增投入</dt><dd>{{ amount(state.goal.data.assumptions.annual_contribution) }}</dd><dt>规划依据</dt><dd>{{ state.goal.data.planning_basis }}</dd></dl></details>
+          <div class="metric-grid compact"><MetricValue compact label="当前资产" :metric="state.goal.data.current_assets" /><MetricValue compact label="目标资产" :metric="state.goal.data.target_assets" />
+            <MetricValue compact label="完成比例" :metric="state.goal.data.completion" /><MetricValue compact label="剩余时间" :metric="state.goal.data.remaining_years" /></div>
+          <p v-if="state.goal.data.assumptions.enabled" class="read-note">目标进度与路径基于当前策略假设计算。</p>
           <ChartPanel v-if="state.goal.data.path_points.length" :chart="path" /><p v-else class="read-empty">目标路径无法可靠评估，未生成假设曲线。</p>
         </template>
       </section>
-      <section class="common-card"><h2>当前待关注事项</h2><FindingsTable :rows="data.known_findings.filter(row => row.status !== 'GREEN')" title="已知风险事项" />
-        <FindingsTable :rows="data.unknown_rules" title="未知与不可评估事项" /></section>
+      <section class="common-card"><h2>当前待关注事项</h2><FindingsTable compact :rows="data.known_findings.filter(row => row.status !== 'GREEN')" title="已知风险事项" />
+        <FindingsTable compact :rows="data.unknown_rules" title="未知与不可评估事项" /></section>
       <section v-if="!state.monthly.points.length || state.historyProblem" class="common-card"><h2>总资产月度变化</h2><p :role="state.historyProblem ? 'alert' : undefined">{{ state.historyProblem || '尚无月度原始快照，资产变化不可用。' }}</p></section>
       <template v-else><ChartPanel :chart="trend" /><p v-if="state.monthly.partial" role="status" class="read-notice">历史部分可用：含缺月、历史数据问题或覆盖不足；不可用数值保留空段。当前最多读取最近一百份历史索引。</p>
         <details open><summary>逐月策略、历史状态与原件依据</summary><div class="table-scroll" tabindex="0" aria-label="逐月依据"><table><thead><tr><th>月份</th><th>数据日期</th><th>历史策略</th><th>当时数据与风险</th><th>覆盖 / 原件</th></tr></thead><tbody>
-          <tr v-for="row in state.monthly.points" :key="row.period"><th scope="row">{{ row.period }}</th><td>{{ row.dataDate ?? '未提供' }}</td><td>{{ row.strategyId ?? '未提供' }}</td><td><DataStatusBadge :status="row.dataStatus" /><small>当时投资风险：{{ label(row.riskStatus) }}</small></td><td>{{ row.problem ?? '原件可读' }} · {{ row.coverageStatus === 'COMPLETE' ? '当时覆盖完整' : '当时覆盖不足或未知' }}<small>{{ row.missingReasons.join('；') }}</small><small>{{ row.originalHash }}</small></td></tr>
+          <tr v-for="row in state.monthly.points" :key="row.period"><th scope="row">{{ row.period }}</th><td>{{ row.dataDate ?? '未提供' }}</td><td>{{ row.strategyId ?? '未提供' }}</td><td><DataStatusBadge hide-unavailable :status="row.dataStatus" /><small>当时投资风险：{{ label(row.riskStatus) }}</small></td><td>{{ row.problem ?? '原件可读' }} · {{ row.coverageStatus === 'COMPLETE' ? '当时覆盖完整' : '当时覆盖不足或未知' }}<small>{{ row.missingReasons.join('；') }}</small><small>{{ row.originalHash }}</small></td></tr>
         </tbody></table></div></details></template>
     </template>
   </div>
