@@ -1,0 +1,64 @@
+import { ApiError } from '../../api/client'
+import { pagination, readEnvelope, sameRun } from '../read/contracts'
+import { list, record } from '../read/decode'
+import type { ReadTransport } from '../read/resource'
+import { quoteRow } from './contracts'
+
+export const bondTypes = [{ value: 'TREASURY', name: '国债' }, { value: 'LOCAL_GOVERNMENT', name: '地方政府债' },
+  { value: 'CDB', name: '国家开发银行债' }, { value: 'ADBC', name: '农业发展银行债' }, { value: 'EXIMBANK', name: '进出口银行债' }]
+export const bondTypeName = (value: string) => bondTypes.find(t => t.value === value)?.name ?? value
+type Quote = ReturnType<typeof quoteRow>
+export async function readQuotes(client: ReadTransport) {
+  async function readPage(offset: number) {
+    const raw = await client.request(`/api/v1/bonds/quotes/?limit=50&offset=${offset}`)
+    const result = { ...readEnvelope(raw, 'asset-read-v1', list(quoteRow)), pagination: pagination(record(raw).pagination) }
+    if (result.pagination.offset !== offset || result.pagination.limit !== 50 || result.pagination.count > 1000
+      || result.data.length > Math.min(50, result.pagination.count - offset)) throw new ApiError(0, 'INVALID_RESPONSE')
+    return result
+  }
+  const first = await readPage(0), data = [...first.data]
+  while (data.length < first.pagination.count) {
+    const next = await readPage(data.length); sameRun(first, next)
+    if (!next.data.length || next.pagination.count !== first.pagination.count) throw new ApiError(0, 'INCONSISTENT_RUN')
+    data.push(...next.data)
+  }
+  if (new Set(data.map(r => r.instrument_code)).size !== data.length) throw new ApiError(0, 'INVALID_RESPONSE')
+  return { ...first, data }
+}
+
+/** Exact signed decimal comparison, including yields differing beyond Number precision. */
+export function compareYield(left: string, right: string) {
+  const parts = (value: string) => { const [whole = '0', fraction = ''] = value.replace('-', '').split('.'); return { whole, fraction, negative: value.startsWith('-') } }
+  const a = parts(left), b = parts(right), scale = Math.max(a.fraction.length, b.fraction.length)
+  const n = BigInt(a.whole + a.fraction.padEnd(scale, '0')) * (a.negative ? -1n : 1n)
+  const m = BigInt(b.whole + b.fraction.padEnd(scale, '0')) * (b.negative ? -1n : 1n)
+  return n < m ? -1 : n > m ? 1 : 0
+}
+
+/** SOURCE05 bare numeric remaining term is years; textual year/month/day stays presentation-only. */
+export function remainingYears(value: string | null): number | null {
+  if (value === null) return null
+  if (/^\d+(?:\.\d+)?$/.test(value)) return Number(value)
+  const match = /^(?:(\d+(?:\.\d+)?)年)?(?:(\d+)个?月)?(?:(\d+)天)?$/.exec(value.replace(/\s/g, ''))
+  if (!match || !match.slice(1).some(v => v !== undefined)) return null
+  return Number(match[1] ?? 0) + Number(match[2] ?? 0) / 12 + Number(match[3] ?? 0) / 365
+}
+
+export function filterQuotes(rows: Quote[], type: string, term: string, sort: string) {
+  const selected = rows.filter(row => {
+    const years = remainingYears(row.remaining_maturity)
+    const matches = term === 'ALL' || (term === 'UNKNOWN' ? years === null : years !== null && (
+      term === 'UP_TO_ONE' ? years <= 1 : term === 'ONE_TO_THREE' ? years > 1 && years <= 3 :
+        term === 'THREE_TO_FIVE' ? years > 3 && years <= 5 : term === 'FIVE_TO_TEN' ? years > 5 && years <= 10 : years > 10))
+    return (type === 'ALL' || row.type === type) && matches
+  })
+  return selected.sort((a, b) => {
+    if (sort !== 'CODE') {
+      const side = sort.startsWith('BUY') ? 'client_buy_ytm' : 'client_sell_ytm'
+      const x = a[side].value, y = b[side].value
+      if (x === null || y === null) { if (x !== y) return x === null ? 1 : -1 }
+      else { const order = compareYield(x, y) * (sort.endsWith('DESC') ? -1 : 1); if (order) return order }
+    }
+    return a.instrument_code.localeCompare(b.instrument_code)
+  })
+}

@@ -21,7 +21,7 @@ describe('WU033 seven sections and independent customer quote directions', () =>
   it('renders all sections and keeps the eleven quotation fields and units', async () => {
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.findAll('h2').map(node => node.text())).toEqual(['已采集债券资料', '总览', '持仓债券', '农行债市宝行情', '期限结构', '现金流', '再平衡检查'])
+    expect(w.findAll('h2').map(node => node.text())).toEqual(['总览', '持仓债券', '农行债市宝行情', '期限结构', '现金流', '再平衡检查'])
     const table = w.find('[aria-label="债市宝公开报价"]')
     for (const value of ['客户买入价格', '客户卖出价格', '客户买入 YTM', '客户卖出 YTM', '101.25', '99.125', '3.1', '2034-08-15', '7年10个月', '报价日期']) expect(table.text()).toContain(value)
     expect(w.text()).toContain('元 / 1bp'); expect(w.text()).toContain('不代表已收款')

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
@@ -7,22 +7,17 @@ import DataStatusBadge from '../components/DataStatusBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
-import PublicBondData from '../features/bonds/PublicBondData.vue'
-import { bondsData, cashflowsData, quoteRow } from '../features/bonds/contracts'
-import { list, record } from '../features/read/decode'
-import { pagination, readEnvelope, sameRun } from '../features/read/contracts'
+import { bondsData, cashflowsData } from '../features/bonds/contracts'
+import { bondTypes, bondTypeName, filterQuotes, readQuotes } from '../features/bonds/quotes'
+import { readEnvelope, sameRun } from '../features/read/contracts'
 import { amount, explain, label, reason } from '../features/read/format'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const manual = ref<InstanceType<typeof ManualControls>>()
-const market = ref<InstanceType<typeof PublicBondData>>()
 const page = useResource(async () => readEnvelope(await client.request('/api/v1/bonds/'), 'asset-read-v1', bondsData))
-const offset = ref(0)
-const quotes = useResource(async () => {
-  const raw = await client.request(`/api/v1/bonds/quotes/?limit=50&offset=${offset.value}`)
-  return { ...readEnvelope(raw, 'asset-read-v1', list(quoteRow)), pagination: pagination(record(raw).pagination) }
-})
+const offset = ref(0), selectedType = ref('ALL'), selectedTerm = ref('ALL'), selectedSort = ref('CODE'), pageSize = 10
+const quotes = useResource(() => readQuotes(client))
 const flows = useResource(async () => readEnvelope(await client.request('/api/v1/bonds/cashflows/?limit=50&offset=0'), 'asset-read-v1', cashflowsData))
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
 function binding(other: { run_id: string; strategy_version_id: string; data_generation: number } | null) {
@@ -31,9 +26,13 @@ function binding(other: { run_id: string; strategy_version_id: string; data_gene
 }
 const quoteProblem = computed(() => binding(quotes.value.value)), flowProblem = computed(() => binding(flows.value.value))
 const quoteValue = computed(() => quoteProblem.value ? null : quotes.value.value)
-async function refresh() { await Promise.all([page.refresh(), quotes.refresh(), flows.refresh(), market.value?.refresh()]) }
-useAutoRefresh(refresh, () => page.busy.value || quotes.busy.value || flows.busy.value || !!market.value?.busy)
-function move(n: number) { offset.value += n * 50; void quotes.refresh() }
+const filteredQuotes = computed(() => filterQuotes(quoteValue.value?.data ?? [], selectedType.value, selectedTerm.value, selectedSort.value))
+const visibleQuotes = computed(() => filteredQuotes.value.slice(offset.value, offset.value + pageSize))
+watch([selectedType, selectedTerm, selectedSort], () => { offset.value = 0 })
+watch(filteredQuotes, rows => { if (quoteValue.value && offset.value >= rows.length) offset.value = 0 })
+async function refresh() { await Promise.all([page.refresh(), quotes.refresh(), flows.refresh()]) }
+useAutoRefresh(refresh, () => page.busy.value || quotes.busy.value || flows.busy.value)
+function move(n: number) { offset.value += n * pageSize }
 const parameters = [
   ['bond.duration.target', '久期目标'], ['bond.duration.lower', '久期下限'], ['bond.duration.upper', '久期上限'],
   ['bond.duration.lower_tolerance', '久期下容忍带'], ['bond.duration.upper_tolerance', '久期上容忍带'],
@@ -44,7 +43,6 @@ const parameters = [
 </script>
 <template><div class="read-page">
   <ManualControls ref="manual" module="bond" :transport="client" @saved="refresh" />
-  <PublicBondData ref="market" :transport="client" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
     <section class="common-card"><h2>总览</h2><DataStatusBadge hide-unavailable :status="data.data_status" :as-of-date="value.valuation_date" /><div class="metric-grid"><MetricValue compact label="债券市值" :metric="data.market_value" /><MetricValue compact label="持仓面额" :metric="data.face_amount" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
@@ -54,18 +52,27 @@ const parameters = [
     <section class="common-card"><h2>持仓债券</h2><HoldingsTable compact :rows="data.holdings" bond @archive="manual?.archive($event)" /><p class="read-note">面额以人民币元记录。原单位换算信息仅在人工确认资料中核对，前端不假设计息惯例或到期收益率。</p></section>
     <section class="common-card"><h2>农行债市宝行情</h2><p>客户买入＝用户向农行买债；客户卖出＝用户把债卖给农行。</p><p class="read-note">价格为每百元面额的全价（含应计利息），两侧独立可用。公开报价不是成交记录；YTM 由系统按该侧价格和已接受合同计算，不冒充官方收益率。</p>
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value || quoteProblem" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
-      <template v-if="quoteValue"><p v-if="!quoteValue.data.length" class="read-empty">暂无已接受的公开报价；不据此推断停牌或全市场覆盖。</p>
+      <template v-if="quoteValue">
+        <div class="read-actions quote-filters" role="group" aria-label="债券报价筛选">
+          <label>债券类型 <select v-model="selectedType" aria-label="债券报价类型"><option value="ALL">全部类型</option><option v-for="item in bondTypes" :key="item.value" :value="item.value">{{ item.name }}</option></select></label>
+          <label>剩余期限 <select v-model="selectedTerm" aria-label="债券剩余期限"><option value="ALL">全部期限</option><option value="UP_TO_ONE">1年及以内</option><option value="ONE_TO_THREE">1年以上至3年</option><option value="THREE_TO_FIVE">3年以上至5年</option><option value="FIVE_TO_TEN">5年以上至10年</option><option value="OVER_TEN">10年以上</option><option value="UNKNOWN">期限未提供 / 未识别</option></select></label>
+          <label>YTM排序 <select v-model="selectedSort" aria-label="债券YTM排序"><option value="CODE">按代码</option><option value="BUY_DESC">客户买入YTM从高到低</option><option value="BUY_ASC">客户买入YTM从低到高</option><option value="SELL_DESC">客户卖出YTM从高到低</option><option value="SELL_ASC">客户卖出YTM从低到高</option></select></label>
+          <span role="status">{{ filteredQuotes.length }} / {{ quoteValue.data.length }} 只</span>
+        </div>
+        <p v-if="quoteValue.data.length && quoteValue.data.every(r => r.client_buy_ytm.value === null && r.client_sell_ytm.value === null)" class="read-note">当前报价缺少可计算YTM的完整合同资料，YTM暂未提供；缺失值排在末尾，不按票面利率代替。</p>
+        <p v-if="!quoteValue.data.length" class="read-empty">暂无已接受的公开报价；不据此推断停牌或全市场覆盖。</p>
+        <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
         <div v-else class="table-scroll" tabindex="0" aria-label="债市宝公开报价"><table class="quotes-table"><thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>到期日</th><th>剩余期限</th><th>客户买入价格</th><th>客户买入 YTM</th><th>客户卖出价格</th><th>客户卖出 YTM</th><th>报价日期 / 可用性</th></tr></thead><tbody>
-          <tr v-for="row in quoteValue.data" :key="row.instrument_code"><th scope="row">{{ row.instrument_code }}<small>{{ row.name }}</small></th><td>{{ row.type }}</td><td>{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td>{{ row.maturity ?? '未提供' }}<small v-if="row.maturity === null">{{ reason(row.maturity_reason) }}</small></td><td>{{ row.remaining_maturity ?? '未提供' }}</td>
+          <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row">{{ row.instrument_code }}<small>{{ row.name }}</small></th><td>{{ bondTypeName(row.type) }}</td><td>{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td>{{ row.maturity ?? '未提供' }}<small v-if="row.maturity === null">{{ reason(row.maturity_reason) }}</small></td><td>{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? `${row.remaining_maturity} 年` : row.remaining_maturity }}</td>
             <td data-price-side="CLIENT_BUY">{{ amount(row.client_buy_price.value, row.client_buy_price.unit) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
             <td>{{ amount(row.client_buy_ytm.value, row.client_buy_ytm.unit) }}<small>系统计算</small><small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
             <td data-price-side="CLIENT_SELL">{{ amount(row.client_sell_price.value, row.client_sell_price.unit) }}<small v-if="row.client_sell_price.value === null">{{ reason(row.client_sell_price.not_evaluated_reason) }}</small></td>
             <td>{{ amount(row.client_sell_ytm.value, row.client_sell_ytm.unit) }}<small>系统计算</small><small v-if="row.client_sell_ytm.value === null">{{ reason(row.client_sell_ytm.reason) }}</small></td>
-            <td>买入 {{ row.client_buy_price.quote_date ?? '未提供' }} · {{ row.client_buy_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_buy_price.availability === 'MISSING' ? '缺失' : '当前已接受报价' }}<small>卖出 {{ row.client_sell_price.quote_date ?? '未提供' }} · {{ row.client_sell_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_sell_price.availability === 'MISSING' ? '缺失' : '当前已接受报价' }}</small>
+            <td>买入 {{ row.client_buy_price.quote_date ?? '未提供' }} · {{ row.client_buy_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_buy_price.availability === 'MISSING' ? '缺失' : '已接受报价' }}<small>卖出 {{ row.client_sell_price.quote_date ?? '未提供' }} · {{ row.client_sell_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_sell_price.availability === 'MISSING' ? '缺失' : '已接受报价' }}</small><small>抓取 {{ row.client_buy_price.fetched_at ?? row.client_sell_price.fetched_at ?? '未提供' }}</small>
               <small>客户买入方向：{{ row.client_buy_price.value === null || row.client_buy_price.availability === 'MISSING' ? '报价缺失' : row.client_buy_price.used_in_current_run && row.client_buy_price.valuation_input_binding === 'IN_CURRENT_RUN' ? '已用于当前估值' : '未用于当前估值' }}</small>
               <small>客户卖出方向：{{ row.client_sell_price.value === null || row.client_sell_price.availability === 'MISSING' ? '报价缺失' : row.client_sell_price.used_in_current_run && row.client_sell_price.valuation_input_binding === 'IN_CURRENT_RUN' ? '已用于当前估值' : '未用于当前估值' }}</small><small v-if="row.client_buy_price.fallback_reason || row.client_sell_price.fallback_reason">沿用原因 {{ row.client_buy_price.fallback_reason ?? row.client_sell_price.fallback_reason }}</small></td>
           </tr></tbody></table></div>
-        <div class="read-actions"><button type="button" :disabled="quotes.busy.value || quoteValue.pagination.offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(quoteValue.pagination.offset / 50) + 1 }} 页 · 共 {{ quoteValue.pagination.count }} 券</span><button type="button" :disabled="quotes.busy.value || quoteValue.pagination.offset + quoteValue.pagination.limit >= quoteValue.pagination.count" @click="move(1)">下一页</button></div>
+        <div v-if="filteredQuotes.length" class="read-actions" aria-label="债券报价分页"><button type="button" :disabled="offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredQuotes.length }} 券</span><button type="button" :disabled="offset + pageSize >= filteredQuotes.length" @click="move(1)">下一页</button></div>
       </template>
     </section>
     <section class="common-card"><h2>期限结构</h2><p>流动性：{{ reason(data.liquidity_status.reason) }}</p><p>{{ reason(data.maturity_structure.reason) }}。</p><h3>久期贡献</h3><p>{{ reason(data.duration_contribution.reason) }}。</p><h3>DV01 贡献</h3><p>{{ reason(data.dv01_contribution.reason) }}。</p><p class="read-note">上述指标均无法可靠评估，未使用新合同或当前报价补算既有估值批次。</p></section>
@@ -81,3 +88,7 @@ const parameters = [
     </section>
   </template>
 </div></template>
+<style scoped>
+.quote-filters { flex-wrap: nowrap; overflow-x: auto; }
+.quote-filters > * { flex-shrink: 0; }
+</style>

@@ -1,0 +1,56 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import BondsView from '../../views/BondsView.vue'
+import { clone, fixtureTransport } from '../../../tests/fixtures/read'
+import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
+
+function quotes() {
+  const result = quotedBonds(), base = result.data[0]!
+  result.data = Array.from({ length: 15 }, (_, i) => ({ ...clone(base), instrument_code: `TEST${i.toString().padStart(2, '0')}`,
+    type: i < 7 ? 'TREASURY' : 'CDB', remaining_maturity: i < 5 ? '0年6个月' : i < 10 ? '2年0个月' : '5年3个月',
+    client_buy_ytm: { ...clone(base.client_buy_ytm), value: i === 14 ? null : `0.0${i % 3 + 1}` },
+    client_sell_ytm: { ...clone(base.client_sell_ytm), value: i === 0 ? '0.09' : null } }))
+  result.pagination.count = 15
+  return result
+}
+async function view(result = quotes()) {
+  const transport = fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': result })
+  const w = mount(BondsView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
+  await flushPromises(); return { w, transport }
+}
+const rows = (w: ReturnType<typeof mount>) => w.findAll('.quotes-table tbody tr')
+describe('bond quote filtering and presentation', () => {
+  it('hides disclosure material and its request but retains quote dates and missing reasons', async () => {
+    const { w, transport } = await view()
+    expect(w.text()).not.toContain('已采集债券资料')
+    expect(transport.calls).not.toContain('/api/v1/bonds/market-data/')
+    expect(w.text()).toContain('报价日期'); expect(w.text()).toContain('2026-10-12'); w.unmount()
+  })
+  it('pages ten rows and applies combined maturity/category filters locally', async () => {
+    const { w, transport } = await view(), before = transport.calls.length
+    expect(rows(w)).toHaveLength(10)
+    await w.get('[aria-label="债券报价分页"]').findAll('button')[1]!.trigger('click')
+    expect(rows(w)).toHaveLength(5)
+    await w.get('[aria-label="债券报价类型"]').setValue('CDB')
+    expect(rows(w)).toHaveLength(8)
+    await w.get('[aria-label="债券剩余期限"]').setValue('ONE_TO_THREE')
+    expect(rows(w)).toHaveLength(3); expect(rows(w)[0]!.text()).toContain('TEST07')
+    expect(w.get('[aria-label="债券报价分页"]').text()).toContain('第 1 页')
+    expect(transport.calls).toHaveLength(before); w.unmount()
+  })
+  it('sorts each YTM direction with missing values last and never substitutes sides', async () => {
+    const { w } = await view()
+    await w.get('[aria-label="债券YTM排序"]').setValue('BUY_DESC')
+    expect(rows(w)[0]!.text()).toContain('TEST02')
+    await w.get('[aria-label="债券YTM排序"]').setValue('SELL_DESC')
+    expect(rows(w)[0]!.text()).toContain('TEST00')
+    await w.get('[aria-label="债券YTM排序"]').setValue('BUY_ASC')
+    expect(rows(w)[0]!.text()).toContain('TEST00'); w.unmount()
+  })
+  it('keeps unrecognised remaining terms in an explicit unknown choice', async () => {
+    const result = quotes(); result.data[0]!.remaining_maturity = '待披露'
+    const { w } = await view(result)
+    await w.get('[aria-label="债券剩余期限"]').setValue('UNKNOWN')
+    expect(rows(w)).toHaveLength(1); expect(rows(w)[0]!.text()).toContain('TEST00'); w.unmount()
+  })
+})
