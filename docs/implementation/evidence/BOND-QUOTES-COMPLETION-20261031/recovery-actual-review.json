@@ -1,0 +1,199 @@
+{
+  "kind": "IndependentActualOwnerBondQuoteRecoveryAndObserverForwardReview",
+  "reviewed_at": "2026-10-31T16:16:13.157827+00:00",
+  "verdict": "PASS_BOUNDED_OWNER_RECOVERY_AND_FORWARD_IDENTITY_ONLY",
+  "P1": 0,
+  "P2": 0,
+  "findings": [],
+  "review_mode": "Read-only local approvals/rawreceipts/scripts/observerdelta; no host,driver,source,tests,crypto orGitmutation",
+  "bindings": {
+    "owner-recovery-approval.json": {
+      "sha256": "e1bace41ac6ff236f39cf19da38566ee11eff02fc492c4fe2599eb4e0e7c2d98",
+      "bytes": 687
+    },
+    "recovery-plan.json": {
+      "sha256": "1e26d9a4d9b9708d73801a6816c4e8462ec57dfc6f79ea99c32187f27d29eb27",
+      "bytes": 3328
+    },
+    "final-recovery-inputs.json": {
+      "sha256": "ddb7a0dfcd649a7a0293f42ed83c9c20df6ebd868ff120f4c809f364c655e6bd",
+      "bytes": 5663
+    },
+    "recovery-plan-review-final.json": {
+      "sha256": "f2cdf8f05143757e0e456a4cbe723985ec529f252203c857dcfba8de97be13a3",
+      "bytes": 6028
+    },
+    "recover-controller.py": {
+      "sha256": "63ff3db97fd2af6c0989dc07fc9bd40769a276f3f508dceb06b26462b85d0740",
+      "bytes": 12233
+    },
+    "stage-recovery.py": {
+      "sha256": "9f8ce68b6b4ac51cad1803d5958965b43963f67a2707be22e81c7fde748ddbe4",
+      "bytes": 4194
+    },
+    "run-recovery.py": {
+      "sha256": "2ef2d2eee3696e2893e3797e9e6c87e4b070ced8e3af0e268ad599794c5c0480",
+      "bytes": 2224
+    },
+    "recovery-stage.tar.gz": {
+      "sha256": "8263878218b98e944e9a8e1b74038d18514cec4fc67552af044641d7d6f8a3ca",
+      "bytes": 835866
+    },
+    "recovery-stage-invocation.json": {
+      "sha256": "6033fbddde6f227d0500c52b88a77915378f2a141a0cc89315aff95871ff73c3",
+      "bytes": 124
+    },
+    "recovery-stage-return.json": {
+      "sha256": "302c5fcf0227d427ee240abdbd2a948557ea7ab09699f9c3bdeb0f98b67375ce",
+      "bytes": 18
+    },
+    "recovery-stage-actual.json": {
+      "sha256": "3b96de7034b52cb88456ae186e899d9df4e9ea4cf6407b618c5f56fde2efcf93",
+      "bytes": 9911
+    },
+    "recovery-stage.stdout": {
+      "sha256": "d71df56c256d78b0d91d129e800885e219f0f4115b4bdbb95bde7758a4d56234",
+      "bytes": 190
+    },
+    "recovery-stage.stderr": {
+      "sha256": "85548ee88671b89a61a5d150a58368901c6c932a9721cdf9c3ac05ef9ed32142",
+      "bytes": 289
+    },
+    "recovery-recover-invocation.json": {
+      "sha256": "329b683a1f638c9060f9e2f24f4796e372d407a7714850d39f25b2959769e043",
+      "bytes": 126
+    },
+    "recovery-recover-return.json": {
+      "sha256": "302c5fcf0227d427ee240abdbd2a948557ea7ab09699f9c3bdeb0f98b67375ce",
+      "bytes": 18
+    },
+    "recovery-recover-actual.json": {
+      "sha256": "8a1725c6fba16b48551ee50adcfca8e0774eff11531b329986d1a19f7e3f165f",
+      "bytes": 20017
+    },
+    "recovery-recover.stdout": {
+      "sha256": "bda48e6985dd9e6da06e68772b3c5fb89c33a925aa8d30eb222df6595bc0e278",
+      "bytes": 760
+    },
+    "recovery-recover.stderr": {
+      "sha256": "235155ead3f9d384d8186065a2636b6dc35fe265449d90c44068d68790e9dc2e",
+      "bytes": 296
+    },
+    "public-readback.json": {
+      "sha256": "5ab5fd958762170d866a641aba87cb7559d0425d7bc6594d6c078d90a34c6052",
+      "bytes": 3295
+    },
+    "observer-forward.json": {
+      "sha256": "f76f7399f2aef86c9702d92d1c1f80ee7c28f6ad40373e8cd0f710f4b0a573f8",
+      "bytes": 636
+    },
+    "prepare-recovered-observer.py": {
+      "sha256": "a62aa36777169fa6473d0bf4760dc403ea69a107cefb4300a1b59bcc79d1fa6e",
+      "bytes": 2908
+    },
+    "observer/core-backup-a22-proof-periodic.py": {
+      "sha256": "77f036676730198b315c1011571422f745b51c5311bf5605e8a682adf609f9c1",
+      "bytes": 18686
+    },
+    "quiet-stage.py": {
+      "sha256": "2694ebb50d776e24a3335551063828e4eab612b58c6bc4af10a6dd3d34861ed4",
+      "bytes": 3488
+    },
+    "quiet-stage-actual.json": {
+      "sha256": "6f7b2b054b3bc24a187b77150e56f80a70a0b0a98ac9366b30bc2e94fba95bea",
+      "bytes": 1480
+    },
+    "quiet-plan.json": {
+      "sha256": "07386b648a688f8e5de9320d585809b38d9183c631da8e6c6b2c0146226e5f17",
+      "bytes": 78582
+    }
+  },
+  "old_observer": {
+    "sha256": "49a075ff9dbda3274ea7b050317340fd809d291531340b80c823b9775d84bafc",
+    "bytes": 17528
+  },
+  "approval_check": {
+    "explicit_owner_approved": true,
+    "recorded_at": "2026-10-31T15:52:28.988717+00:00",
+    "plan_sha256": "1e26d9a4d9b9708d73801a6816c4e8462ec57dfc6f79ea99c32187f27d29eb27",
+    "input_sha256": "ddb7a0dfcd649a7a0293f42ed83c9c20df6ebd868ff120f4c809f364c655e6bd",
+    "both_single_invocations_bind_this_approval_sha256": true,
+    "scope": "Reviewed patch+UI;retainincidentSTOP/failures then restore original3core/4timers;no sourcereplay/delete/fee/shutdown/month extension"
+  },
+  "actual_recovery": {
+    "stage_exit": 0,
+    "recover_exit": 0,
+    "stage_post_readback_hashed_members": 13,
+    "original_STOP_retained_sha256": "46314d1457970f5bbd5f652492dda9fb93d603db446fd93dbcc2bb1615e843fa",
+    "STOP_absent": true,
+    "result_sha256": "7ecae4d3f8f79d80ecb9125af57243fa78c35f8084ed718306b6acfeda8bd9dc",
+    "completed_at": "2026-10-31T15:57:33.249452+00:00",
+    "later_readback_at": "2026-10-31T15:58:51.788888+00:00",
+    "pids": {
+      "pam-web.service": 1363170,
+      "pam-caddy.service": 1363191,
+      "pam-scheduler.service": 1363184
+    },
+    "lease_generation": 28,
+    "three_stable_PID_heartbeat_samples": true,
+    "heartbeat_advanced": true,
+    "later_lease_owner_generation_timestamp_MATCH_HEALTHY_and_future_expiry": true,
+    "four_timers_active": true,
+    "native_https_checks": 14,
+    "public_anonymous_https_checks": 13,
+    "all_TLS_verified_and_expected_status_hashes": true,
+    "three_recovery_transient_cgroups_absent": true,
+    "all13_unit_file_hashes_and_recorded_loaded_properties_match_exact_after_inputs": true,
+    "quick_check": "ok",
+    "foreign_key_errors": 0,
+    "accepted_instruments": 147,
+    "accepted_sides": 294,
+    "current_pointers": 294,
+    "publications": 1,
+    "quote_snapshot_identity_and_hash_unchanged": true,
+    "quote_business_date": "2026-10-30",
+    "original_profile_month_hashes_unchanged": true
+  },
+  "patch_file_chain": {
+    "root": "/home/pamtest/pam-wu040/releases/bond-quote-patch-f3db924bb591ba83d0c80d0f7b25a5aeafff45e7",
+    "files": {
+      "bond_quote_patch_runtime.py": "f57c7b20636c4379a6887a91b40dd6d7ad3b4c8fd579af6eb9f9de961a8d9da7",
+      "bond_quote_store.py": "4aa97607a766371f9a5f1fbed467e549766680f37720ba56571fe8ea6260652c",
+      "bonds.py": "3c84273b17af7d91eedab2aeb8ed2c62af865e68e3a3ea668b10a20d14b97784",
+      "manifest.json": "1a39433f10979adb6b7d4c2a137c2282e86985161240ee945aee65aa4566bdac"
+    },
+    "origin": "Earlier reviewed quiet stage3python+manifest, not members of the separate recovery13-member UI/control packet",
+    "installation_permission_evidence": "Exact quiet-stage.py creates0700release and0600uid1006files withoutlinks/overwrite; quiet-stage actual452postreadhashes match. No authorizedpatchpermission mutation follows.",
+    "recovery_revalidation_evidence": "Executed63ffcontroller raw() rechecks all4fixedpatchfiles no ancestor/filelink,regular,uid1006,nlink1,no group/otherbits,andexactSHA beforestartingruntime. Successresult demonstrates thoseguardspassed; loader rechecks sameclosure.",
+    "fresh_independent_lstat_receipt_provided": false,
+    "scope_limit": "Exact0600 derives from the create-only installation/execution chain; a separate fresh4-file lstat snapshot is not included in suppliedactualJSON. This report does not claim one was observed."
+  },
+  "observer_review": {
+    "old_sha256": "49a075ff9dbda3274ea7b050317340fd809d291531340b80c823b9775d84bafc",
+    "new_sha256": "77f036676730198b315c1011571422f745b51c5311bf5605e8a682adf609f9c1",
+    "AST_parse_only": true,
+    "raw_bytes_reversible_to_old_by_removing_only_added_seal_block_and_two_pin_changes": true,
+    "two_forward_unit_pins": {
+      "pam-web.service": "8c039224d331904a0113e64e940f3f78a36e3801e64571b6fb620c5cb5956869",
+      "pam-scheduler.service": "fde8da43e91530d337239fd705fbfe591b7c03fbb0b60d92549120fb2391ff88"
+    },
+    "added_scope": "Read-only exact patchmanifest/baseRC/commit/3pyset/sha checks plusno-link/regular/uid1006/nlink1/mode0600checks forpythonfiles",
+    "unchanged_scope": "Originalperiodic-onlymode,BASE/dedupRoot,month/profile/scope,sourceDBguards,backupmanifest,unitlimits,weeklydedupe,naturaldraindecision,identityfinallyandnoextraPERSONALpoint unchanged",
+    "driver_executed": false,
+    "crypto_executed": false,
+    "verdict": "PASS_FORWARD_ONLY_NO_DRIVER_EXECUTION_APPROVED"
+  },
+  "evidence_notes": [
+    "Transient units are alreadyGC/not-found. Their show defaults infinity/noNNP do not evidence executed caps. Actualrecover32MiB2%Tasks8NNP1cap0 comes fromattemptkernel+executedguard; stage andvalidator configured/guarded bounds remain tied toexactreviewedscripts.",
+    "Attempt.json field owner_approved_plan_sha256 contains the inputSHA under an older label; actualhumanapproval andbothlocalinvocations independentlybindthe correct finalplanSHAandinputSHA. No authorization is inferred from that mislabeledfield alone.",
+    "Snapshotcounts/identity are unchanged before/after; no newPOST/publicationreplay/manualbackuporrestore is performed by reviewedcontroller. Normalrecovered scheduler/monitortimeractivity is not manualsourceverification."
+  ],
+  "limits": [
+    "Original source attempt remains overallFAIL despite retained147/294publication; R1collection/R2overallFAIL histories unchanged.",
+    "Oldweeklytimeout andmonitorfailed state were retained in actualreadback; noothermonitorissue orGate/WUacceptanceclosed.",
+    "No actualauthenticatedlogin/UIreceipt: minimizednativebrowserwindow was notbound and isnotcountedasPASS. PublicstaticTLSandanonymous403readback are limitedproof.",
+    "No nextnaturalSOURCE05slot/cyclePASS claimed.",
+    "Observernewfile identity reviewedonly; no automationtoolupdate/readback orweekly/cryptoexecution is signed here.",
+    "OriginalS/E,40/44,WU042pending,limits/sourcejobs/sourcecadence unchanged."
+  ]
+}

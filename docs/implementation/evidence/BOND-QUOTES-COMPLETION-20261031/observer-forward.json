@@ -1,0 +1,13 @@
+{
+  "kind": "BondQuotesObserverIdentityForwardOnly",
+  "old_driver": "D:\\Asset Manage\\pam-eid-nav-fix-20261031\\observer\\core-backup-a22-proof-periodic.py",
+  "old_sha256": "49a075ff9dbda3274ea7b050317340fd809d291531340b80c823b9775d84bafc",
+  "new_driver": "D:\\Asset Manage\\pam-bond-quotes-complete-20261031\\observer\\core-backup-a22-proof-periodic.py",
+  "new_sha256": "77f036676730198b315c1011571422f745b51c5311bf5605e8a682adf609f9c1",
+  "two_unit_pins_only": true,
+  "added_read_only_patch_seal": true,
+  "other_bytes_unchanged": true,
+  "ast_parse": true,
+  "driver_executed": false,
+  "crypto_executed": false
+}

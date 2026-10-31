@@ -1,0 +1,20 @@
+{
+  "kind": "PAMBondQuotesActualRuntimeAmendment",
+  "deployment": "ACTUAL_RECOVERED_OWNER_APPROVED",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "patch_root": "/home/pamtest/pam-wu040/releases/bond-quote-patch-f3db924bb591ba83d0c80d0f7b25a5aeafff45e7",
+  "patch_manifest_sha256": "1a39433f10979adb6b7d4c2a137c2282e86985161240ee945aee65aa4566bdac",
+  "static_root": "/home/pamtest/pam-wu040/releases/ui-bond-quotes-3c84864fad754bbe3095bae81036c39c90a403ca",
+  "ui_code": "3c84864fad754bbe3095bae81036c39c90a403ca",
+  "unit_sha256": {
+    "pam-web.service": "8c039224d331904a0113e64e940f3f78a36e3801e64571b6fb620c5cb5956869",
+    "pam-scheduler.service": "fde8da43e91530d337239fd705fbfe591b7c03fbb0b60d92549120fb2391ff88"
+  },
+  "Caddyfile_sha256": "1c9c4e14f749c56df227fbc2bc5ab4608d98f3090f8383199e42e023cf1f2c21",
+  "original_static_candidate": "runtime-map-amendment.json (historical, not executed)",
+  "actual_evidence": "../BOND-QUOTES-COMPLETION-20261031/actual-recovered.json",
+  "original_S": "2026-10-29T16:08:51.590327Z",
+  "original_E": "2026-11-29T16:08:51.590327Z",
+  "formal_progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING"
+}

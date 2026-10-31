@@ -1,0 +1,113 @@
+{
+  "captured_at": "2026-10-31T15:58:57.412174+00:00",
+  "credentials_sent": false,
+  "kind": "BondQuotesActualPublicHTTPSReadback",
+  "passed": true,
+  "private_asset_API_read": false,
+  "requests": [
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/overview",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/equity",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/bonds",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/gold",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/cash",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/strategy",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/risk",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/history",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/settings",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 2419022,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/assets/index-BPHM96Ob.js",
+      "sha256": "b4bbb7e35b478ca044e4ee88be27470436903ad77bbc757bcf74a74a67828144",
+      "status": 200
+    },
+    {
+      "bytes": 386019,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/assets/index-B_6c_3I4.css",
+      "sha256": "dc7834898084490718963e302379f0ba6e1980b2285793b8320cd9bc1b6d59bc",
+      "status": 200
+    },
+    {
+      "bytes": 424,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/index.html",
+      "sha256": "b6d6504d986cba1c689028746b80c6290f48abde9510a65a4a892d70745254d5",
+      "status": 200
+    },
+    {
+      "bytes": 1636,
+      "cache_control": "no-store",
+      "certificate_verified": true,
+      "path": "/ui-manifest.json",
+      "sha256": "6c42ea23633682fe03f007165bbc73a5a2348f1ab1c428595be7513caf4cfbe6",
+      "status": 200
+    }
+  ]
+}

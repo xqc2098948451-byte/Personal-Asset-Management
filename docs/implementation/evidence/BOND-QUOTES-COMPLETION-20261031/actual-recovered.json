@@ -1,0 +1,96 @@
+{
+  "kind": "BondQuotesOwnerApprovedActualRecovery",
+  "owner_approval": "EXPLICIT_RECEIVED_AND_COMPLETED",
+  "owner_approval_sha256": "e1bace41ac6ff236f39cf19da38566ee11eff02fc492c4fe2599eb4e0e7c2d98",
+  "plan_sha256": "1e26d9a4d9b9708d73801a6816c4e8462ec57dfc6f79ea99c32187f27d29eb27",
+  "inputs_sha256": "ddb7a0dfcd649a7a0293f42ed83c9c20df6ebd868ff120f4c809f364c655e6bd",
+  "exit_code": 0,
+  "recovered_at": "2026-10-31T15:57:33.249452+00:00",
+  "final_readonly_at": "2026-10-31T16:22:34.340504+00:00",
+  "web_pid": "1363170",
+  "caddy_pid": "1363191",
+  "scheduler_pid": "1363184",
+  "lease_generation": 28,
+  "lease_status": "HEALTHY",
+  "core_services_active": 3,
+  "original_timers_active": 4,
+  "original_STOP_audit_retained": true,
+  "STOP_absent": true,
+  "transient_groups_drained": true,
+  "instruments": 147,
+  "sides": 294,
+  "publication_count": 1,
+  "quote_date": "2026-10-30",
+  "initialization_source_overall": "FAILED_PROTECTIVE_STOP_RETAINED",
+  "source_capture_or_publish_replayed": false,
+  "normal_future_source_publication_verified": false,
+  "patch_code": "f3db924bb591ba83d0c80d0f7b25a5aeafff45e7",
+  "patch_manifest_sha256": "1a39433f10979adb6b7d4c2a137c2282e86985161240ee945aee65aa4566bdac",
+  "ui_code": "3c84864fad754bbe3095bae81036c39c90a403ca",
+  "ui_deployment": "ACTUAL_ACTIVE_HASH_VERIFIED",
+  "unit_sha256": {
+    "pam-web.service": "8c039224d331904a0113e64e940f3f78a36e3801e64571b6fb620c5cb5956869",
+    "pam-scheduler.service": "fde8da43e91530d337239fd705fbfe591b7c03fbb0b60d92549120fb2391ff88"
+  },
+  "config_sha256": {
+    "Caddyfile": "1c9c4e14f749c56df227fbc2bc5ab4608d98f3090f8383199e42e023cf1f2c21",
+    "test-lifetime.json": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "trial-profile.json": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6"
+  },
+  "fresh_patch_files": {
+    "bond_quote_patch_runtime.py": {
+      "mode": "0o600",
+      "nlink": 1,
+      "sha256": "f57c7b20636c4379a6887a91b40dd6d7ad3b4c8fd579af6eb9f9de961a8d9da7",
+      "size": 3576,
+      "uid": 1006
+    },
+    "bond_quote_store.py": {
+      "mode": "0o600",
+      "nlink": 1,
+      "sha256": "4aa97607a766371f9a5f1fbed467e549766680f37720ba56571fe8ea6260652c",
+      "size": 22557,
+      "uid": 1006
+    },
+    "bonds.py": {
+      "mode": "0o600",
+      "nlink": 1,
+      "sha256": "3c84273b17af7d91eedab2aeb8ed2c62af865e68e3a3ea668b10a20d14b97784",
+      "size": 6980,
+      "uid": 1006
+    },
+    "manifest.json": {
+      "mode": "0o600",
+      "nlink": 1,
+      "sha256": "1a39433f10979adb6b7d4c2a137c2282e86985161240ee945aee65aa4566bdac",
+      "size": 1215,
+      "uid": 1006
+    }
+  },
+  "internal_https_checks": 14,
+  "public_https_checks": 13,
+  "public_https_passed": true,
+  "anonymous_quotes_api_status": 403,
+  "authenticated_browser_workflow": "NOT_NEWLY_VERIFIED_NATIVE_EDGE_MINIMIZED",
+  "quick_check": "ok",
+  "foreign_key_errors": 0,
+  "YTM": "NOT_EVALUATED_CURRENT_CONVENTIONS_UNPROVEN",
+  "driver_sha256": "77f036676730198b315c1011571422f745b51c5311bf5605e8a682adf609f9c1",
+  "observer_prompt_sha256": "ad1d2f193c8579fdbe0d9883cda8d002d5a724bca34b2857078c38d27cabc94b",
+  "driver_or_crypto_executed": false,
+  "full_suite_repeated": false,
+  "budgets_changed": false,
+  "original_S": "2026-10-29T16:08:51.590327Z",
+  "original_E": "2026-11-29T16:08:51.590327Z",
+  "formal_progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "evidence_sha256": {
+    "recovery-stage-actual.json": "3b96de7034b52cb88456ae186e899d9df4e9ea4cf6407b618c5f56fde2efcf93",
+    "recovery-recover-actual.json": "8a1725c6fba16b48551ee50adcfca8e0774eff11531b329986d1a19f7e3f165f",
+    "final-readonly.json": "c37c5a5c7132765f31ed3cf760d8ec60ccf6ac20034318e100a5a8e59991be67",
+    "public-readback.json": "5ab5fd958762170d866a641aba87cb7559d0425d7bc6594d6c078d90a34c6052",
+    "recovery-actual-review.json": "fbbed7741c55771e06a0a75d318aa88d05137b32612ee0d1d2a59916160dd24e",
+    "observer-forward.json": "f76f7399f2aef86c9702d92d1c1f80ee7c28f6ad40373e8cd0f710f4b0a573f8",
+    "automation-recovered-readback.json": "249e5e0bc31dbd9bb3702e3960bb39d856799ab691ecd608a6ebc7c55856bbb5"
+  }
+}
