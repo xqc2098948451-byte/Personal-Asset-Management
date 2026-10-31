@@ -1,0 +1,267 @@
+{
+  "kind": "ActualAssetPagesCompactStaticReleaseV1",
+  "recorded_at": "2026-10-31T07:15:56.910147+00:00",
+  "code_commit": "c90db5eb1eeae41cbbf0e431820c4c50a8b55f14",
+  "plan_sha256": "f7de2b6be439eeb8f6e55273ac36bd1c6041dd9eedb35cf27aab6e053ac48e19",
+  "actual_native_sha256": "e0b4ddea045e42dae23a58383ba6c0dabb90261695b6c6e2d04efcd9d8af3fa7",
+  "actual_result_sha256": "a4bd33373b5446b5e03c843e09cfe4c59a5912b18c06fd2ee7dabb497fb8390f",
+  "controller_kernel": {
+    "cap_eff": 0,
+    "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-asset-clean-deploy-20261031-1.service",
+    "cpu_max": "2000 100000",
+    "memory_max": "33554432",
+    "no_new_privs": 1,
+    "pid": 1234826,
+    "pids_max": "8",
+    "uid": 1006
+  },
+  "stage_kernel": {
+    "cap_eff": 0,
+    "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-asset-clean-stage-20261031-1.service",
+    "cpu_max": "2000 100000",
+    "memory_max": "33554432",
+    "no_new_privs": 1,
+    "pid": 1233427,
+    "pids_max": "8",
+    "uid": 1006
+  },
+  "validator_kernel": {
+    "cap_eff": 0,
+    "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-asset-clean-validate-20261031-1.service",
+    "cpu_max": "15000 100000",
+    "memory_max": "167772160",
+    "no_new_privs": 1,
+    "pid": 1235072,
+    "pids_max": "32",
+    "uid": 1006
+  },
+  "groups_after_drain": [
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-asset-clean-stage-20261031-1.service",
+      "exists": false,
+      "procs": "",
+      "source": "stage-result.json"
+    },
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-asset-clean-deploy-20261031-1.service",
+      "exists": false,
+      "procs": "",
+      "source": "attempt.json"
+    },
+    {
+      "cgroup": "/user.slice/user-1006.slice/user@1006.service/pam.slice/pam-trial.slice/pam-ui-asset-clean-validate-20261031-1.service",
+      "exists": false,
+      "procs": "",
+      "source": "validator-kernel.json"
+    }
+  ],
+  "final": {
+    "lease_expires_at": "2026-10-31 07:09:59.479976",
+    "lease_generation": 26,
+    "lease_heartbeat_at": "2026-10-31 07:09:29.479976",
+    "units": {
+      "pam-caddy.service": {
+        "ActiveState": "active",
+        "CPUQuotaPerSecUSec": "150ms",
+        "ControlPID": "0",
+        "DropInPaths": "",
+        "FragmentPath": "/home/pamtest/.config/systemd/user/pam-caddy.service",
+        "InvocationID": "382a2ff5297a41f4bec1d68338290440",
+        "KillSignal": "15",
+        "MainPID": "1235303",
+        "MemoryMax": "167772160",
+        "NeedDaemonReload": "no",
+        "NoNewPrivileges": "no",
+        "OnFailure": "pam-test-expiry.service",
+        "Restart": "on-failure",
+        "Result": "success",
+        "Slice": "pam-trial.slice",
+        "TasksMax": "32",
+        "TimeoutStopUSec": "15s",
+        "WorkingDirectory": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend"
+      },
+      "pam-scheduler.service": {
+        "ActiveState": "active",
+        "CPUQuotaPerSecUSec": "320ms",
+        "ControlPID": "0",
+        "DropInPaths": "",
+        "FragmentPath": "/home/pamtest/.config/systemd/user/pam-scheduler.service",
+        "InvocationID": "d31b78df41dd46ce92612f082ee27534",
+        "KillSignal": "2",
+        "MainPID": "1165263",
+        "MemoryMax": "268435456",
+        "NeedDaemonReload": "no",
+        "NoNewPrivileges": "yes",
+        "OnFailure": "pam-test-expiry.service",
+        "Restart": "no",
+        "Result": "success",
+        "Slice": "pam-trial.slice",
+        "TasksMax": "96",
+        "TimeoutStopUSec": "30s",
+        "WorkingDirectory": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend"
+      },
+      "pam-web.service": {
+        "ActiveState": "active",
+        "CPUQuotaPerSecUSec": "450ms",
+        "ControlPID": "0",
+        "DropInPaths": "",
+        "FragmentPath": "/home/pamtest/.config/systemd/user/pam-web.service",
+        "InvocationID": "aa406c64f2dd4bb2a920de7061ce0cce",
+        "KillSignal": "15",
+        "MainPID": "1165147",
+        "MemoryMax": "536870912",
+        "NeedDaemonReload": "no",
+        "NoNewPrivileges": "yes",
+        "OnFailure": "pam-test-expiry.service",
+        "Restart": "on-failure",
+        "Result": "success",
+        "Slice": "pam-trial.slice",
+        "TasksMax": "64",
+        "TimeoutStopUSec": "30s",
+        "WorkingDirectory": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend"
+      }
+    }
+  },
+  "storage": {
+    "code_bytes": 3979842969,
+    "free_bytes": 29603311616,
+    "private_bytes": 1165574410
+  },
+  "public_https": {
+    "captured_at": "2026-10-31T07:15:45.797742+00:00",
+    "credentials_sent": false,
+    "kind": "AssetPagesCompactActualPublicHTTPSReadback",
+    "passed": true,
+    "private_asset_API_read": false,
+    "requests": [
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/overview",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/equity",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/bonds",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/gold",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/cash",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/strategy",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/risk",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/history",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/settings",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 2402795,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/assets/index-Cczp2S6b.js",
+        "sha256": "2ae90da9d705e602d28caee96ccc9a46598926bd0f5979358df83c83728e4494",
+        "status": 200
+      },
+      {
+        "bytes": 385532,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/assets/index-DsoHnLX9.css",
+        "sha256": "f44d357e290ba17613863c477e37293407ef2548edfd4daf1ffdffa2992ef834",
+        "status": 200
+      },
+      {
+        "bytes": 424,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/index.html",
+        "sha256": "b633f36102b090b018aeaa270c671acac3b8de0fe86f46dfcab3d0be86a0e0ac",
+        "status": 200
+      },
+      {
+        "bytes": 1573,
+        "cache_control": "no-store",
+        "certificate_verified": true,
+        "path": "/ui-manifest.json",
+        "sha256": "d7a02aca4350cecc5ece300a85fa39f2f021ea11cc46c70c93a15e248fe23f45",
+        "status": 200
+      }
+    ]
+  },
+  "automation_latest_pointer": {
+    "all_non_prompt_metadata_preserved": true,
+    "at": "2026-10-31T07:15:56.792295+00:00",
+    "driver_not_executed": true,
+    "kind": "ExistingPamAssetUIPointerReadback",
+    "matched": true,
+    "name": "PAM 一个月试运行跟踪",
+    "observer_driver_sha256": "57030313eac83926fee9a2bf315ef2cce27982dd6b7dda50e2e93c9628664ed6",
+    "only_latest_UI_pointer_changed": true,
+    "prompt_sha256": "9825ba3e2fc492122313b99207309298bcb050442e35301c6a22eeea62f3db4c",
+    "rrule": "RRULE:FREQ=WEEKLY;BYHOUR=9;BYMINUTE=0;BYDAY=MO",
+    "status": "ACTIVE",
+    "target_thread_id": "01a17fcd-4d0f-7250-824d-74f54ba36734"
+  },
+  "targeted_units": 93,
+  "synthetic_browser_cases": 22,
+  "typecheck": "PASS",
+  "build": "PASS",
+  "full_suite_repeated": false,
+  "scope": "Equity/bonds/gold/cash compact presentation; metrics/dates/genuine issues and business workflows retained; Risk/Settings default unchanged",
+  "backend_database_sources_backups_units_limits_and_original_month_unchanged": true,
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "formal_progress": "40/44",
+  "other_issues_and_gates_open": true
+}

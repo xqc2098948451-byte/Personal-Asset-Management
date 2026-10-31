@@ -17,11 +17,11 @@
 
 ## Task 1 — Presentation and verification
 
-- [ ] 新增四页集成回归，先确认缺失功能失败；覆盖汇总与持仓技术入口/null标签、日期/数值/真实异常、未选页面默认行为。
-- [ ] 修改四views、HoldingsTable/MetricCell，更新总览浏览器隔离用例的未选页面目标为风险页。
-- [ ] 相关定向单元、类型、构建、四页桌面/手机浏览器与已有筛选/自动刷新/人工确认用例验证；独审并提交。
+- [x] 新增四页集成回归，先确认缺失功能失败；覆盖汇总与持仓技术入口/null标签、日期/数值/真实异常、未选页面默认行为。
+- [x] 修改四views、HoldingsTable/MetricCell，更新总览浏览器隔离用例的未选页面目标为风险页。
+- [x] 相关定向单元、类型、构建、四页桌面/手机浏览器与已有筛选/自动刷新/人工确认用例验证；独审并提交。
 
 ## Task 2 — Static release
 
-- [ ] 沿用受审静态部署流程：精确新包/当前Caddy及13unit/PID/lease/month/budget绑定，映射入库后Root单次stage→核对→deploy。
-- [ ] 实际公网TLS/SHA、工作组排空、服务与身份保持核对；原观察任务仅更新UI指针，实际记录和项目状态独审后入库，收尾Root标志。
+- [x] 沿用受审静态部署流程：精确新包/当前Caddy及13unit/PID/lease/month/budget绑定，映射入库后Root单次stage→核对→deploy。
+- [x] 实际公网TLS/SHA、工作组排空、服务与身份保持核对；原观察任务仅更新UI指针，实际记录和项目状态独审后入库，收尾Root标志。
