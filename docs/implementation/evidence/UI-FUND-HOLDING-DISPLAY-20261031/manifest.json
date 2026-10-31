@@ -1,0 +1,30 @@
+{
+  "automatic_requests": "Existing same-origin GET APIs only; no source/valuation/save actions",
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "code_commit": "e691a3b01b2fef97f2deff73cf4fdca6ffa64eff",
+  "end": "2026-11-29T16:08:51.590327Z",
+  "files": {
+    "assets/index-BfBDh4P9.css": {
+      "sha256": "5f69cc8e37ef8986275be446b5cddc8c626b2b9ce58049c220c49227d43b0ddf",
+      "size": 385775
+    },
+    "assets/index-OEXI-AR0.js": {
+      "sha256": "1a5ceb474a7c5b229e483c3ee5c7d2ae359cfee1b0477e6704fde5e285900e72",
+      "size": 2418081
+    },
+    "index.html": {
+      "sha256": "96a3b7e4cbb1b7701eec872177eccd7a857d387bc21082ffecdb911b7a94772f",
+      "size": 424
+    }
+  },
+  "frontend_tree": "815d6ae0dbc34fb8bd8868f3654a5907c8b5ebd4",
+  "interval_seconds": 60,
+  "kind": "PAMFundHoldingDisplayStaticOverlayV1",
+  "preserve": "Existing automatic-read behavior, drafts, filters and remaining folds",
+  "release_root": "/home/pamtest/pam-wu040/releases/ui-fund-holding-display-e691a3b01b2fef97f2deff73cf4fdca6ffa64eff",
+  "resume_event_minimum_seconds": 5,
+  "start": "2026-10-29T16:08:51.590327Z",
+  "ui_scope": "Floating returns display two decimals using decimal text/BigInt rounding only; held funds, DCA and execution constraints show confirmed code-bound names; preserve full stored precision, other ratios, all calculation/source/account contracts and automatic reads",
+  "web_extension": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+}
