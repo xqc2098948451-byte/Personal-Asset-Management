@@ -27,6 +27,15 @@ function button(wrapper: ReturnType<typeof mount> | DOMWrapper<Element>, name: s
 }
 
 describe('contextual asset actions', () => {
+  it('does not offer archive in the bond holdings table', async () => {
+    const wrapper = mount(BondsView, { props: { transport: fixtureTransport() }, global: { stubs } })
+    await flushPromises()
+    const holdings = card(wrapper, '持仓债券')
+    expect(holdings.find('tbody tr').findAll('button').map(item => item.text())).toEqual(['修改'])
+    expect(holdings.text()).not.toContain('归档需要预览和确认')
+    wrapper.unmount()
+  })
+
   for (const page of pages) it(`${page.title}: add and row edit open the matching holding draft`, async () => {
     const wrapper = mount(page.view, { props: { transport: fixtureTransport() }, global: { stubs } })
     await flushPromises()

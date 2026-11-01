@@ -188,6 +188,26 @@ describe('shared manual drawer interactions', () => {
       operation: 'REVISE', units: value('13.5', 'fund_units', 6), total_cost: value('1500') })
     expect(JSON.stringify((preview[1]?.body as { candidate: ManualCandidate }).candidate)).not.toContain('reportedProfit')
   })
+  it('shows only the bond top-up trade inputs and previews accumulated confirmed facts', async () => {
+    const { wrapper, client } = drawer('bond', { kind: 'holding-edit', holdingId: id })
+    await flushPromises()
+    expect(wrapper.findAll('.manual-draft-card input[aria-label]').map(item => item.attributes('aria-label'))).toEqual([
+      '本次加仓份额（份，每份面值100元）', '交易总价（元）', '交易单价（元/每百元面额）',
+    ])
+    await wrapper.get('input[aria-label="本次加仓份额（份，每份面值100元）"]').setValue('1.5')
+    await wrapper.get('input[aria-label="交易总价（元）"]').setValue('150.23')
+    await wrapper.get('input[aria-label="交易单价（元/每百元面额）"]').setValue('100.1234')
+    expect(wrapper.get('[data-derived-cost]').text()).toContain('1384.79')
+    expect(wrapper.get('[data-derived-cost]').text()).toContain('1400')
+    await button(wrapper, '预览变更').trigger('click'); await flushPromises()
+    const preview = client.request.mock.calls.find(([path]) => path.endsWith('/preview/'))!
+    const candidate = (preview[1]?.body as { candidate: ManualCandidate }).candidate
+    expect(candidate.changes[0]).toMatchObject({ operation: 'REVISE', quantity: {
+      basis: 'UNITS_CONVERSION', face_amount: value('1400'), original_units: value('14', 'bond_units', 6),
+      face_value_per_unit: value('100'), unit_source: { kind: 'USER_MANUAL' } }, total_cost: value('1384.79') })
+    expect(JSON.stringify(candidate)).not.toContain('tradeTotal')
+    expect(JSON.stringify(candidate)).not.toContain('unitPrice')
+  })
   it('shows the selected existing DCA plan as a revision draft', async () => {
     const client = transport('gold'), original = client.request.getMockImplementation()!
     client.request.mockImplementation(async (path, options) => {

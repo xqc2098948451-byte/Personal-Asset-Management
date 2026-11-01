@@ -60,7 +60,10 @@ function applyAction(target: ManualSession, action: ManualAction) {
     const id = crypto.randomUUID()
     if (props.module === 'bond') target.addBondFromTrade(id)
     else target.addFundFromReportedValue(id)
-  } else if (action.kind === 'holding-edit') target.selectCurrent(action.holdingId)
+  } else if (action.kind === 'holding-edit') {
+    if (props.module === 'bond') target.selectBondTopup(action.holdingId)
+    else target.selectCurrent(action.holdingId)
+  }
   else if (action.kind === 'dca-edit') {
     if (!target.state.context?.dca_plans?.some(plan => (plan.holding_id ?? plan.plan_id) === action.holdingId)) throw new Error('Plan is unavailable')
     target.selectDca(action.holdingId)
@@ -211,7 +214,7 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
                 <button type="button" @click="session.selectCurrent(rowId(row))">编辑事实</button>
                 <button v-if="state.context?.carry_forward_candidates.some(item => (item.holding_id ?? item.position_id) === rowId(row))" type="button" @click="session.carry(rowId(row))">沿用为草稿</button>
                 <button v-if="module === 'equity' || module === 'gold'" type="button" @click="session.selectDca(rowId(row))">编辑定投计划</button>
-                <button v-if="module !== 'cash'" type="button" @click="emit('archive-request', rowId(row))">归档</button>
+                <button v-if="module === 'equity' || module === 'gold'" type="button" @click="emit('archive-request', rowId(row))">归档</button>
               </div>
             </section>
             <div class="manual-actions"><button v-if="module !== 'cash'" type="button" @click="add()">{{ module === 'bond' ? '新增债券事实' : '新增基金事实' }}</button>

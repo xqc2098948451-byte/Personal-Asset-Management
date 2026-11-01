@@ -9,6 +9,7 @@ const emit = defineEmits<{ edited: [] }>()
 const calculation = computed(() => props.entry ? calculateEntry(props.change, props.entry) : null)
 const entryStarted = computed(() => props.entry?.kind === 'FUND_REPORTED_VALUE'
   ? !!(props.entry.reportedValue || props.entry.reportedProfit)
+  : props.entry?.kind === 'BOND_TOPUP' ? !!(props.entry.addedUnits || props.entry.tradeTotal || props.entry.unitPrice)
   : props.entry?.kind === 'BOND_TRADE' && (!!props.entry.unitPrice || 'quantity' in props.change && props.change.quantity.basis === 'UNITS_CONVERSION' && !!props.change.quantity.original_units.value))
 const errors = computed(() => props.showErrors || entryStarted.value ? calculation.value?.errors ?? {} : {})
 function transit(event: Event) {
@@ -59,7 +60,15 @@ function intended(event: Event) {
     </template>
     <template v-else-if="'quantity' in change">
       <label v-if="change.operation === 'CREATE'">债券代码<input v-model="change.bond_code" aria-label="债券代码" required maxlength="32" @input="emit('edited')"></label>
-      <template v-if="entry?.kind === 'BOND_TRADE' && change.quantity.basis === 'UNITS_CONVERSION'">
+      <template v-if="entry?.kind === 'BOND_TOPUP'">
+        <label>本次加仓份额（份，每份面值100元）<input v-model="entry.addedUnits" aria-label="本次加仓份额（份，每份面值100元）" :aria-invalid="!!errors.addedUnits" inputmode="decimal" required @input="emit('edited')"></label>
+        <label>交易总价（元）<input v-model="entry.tradeTotal" aria-label="交易总价（元）" :aria-invalid="!!errors.tradeTotal" inputmode="decimal" required @input="emit('edited')"></label>
+        <label>交易单价（元/每百元面额）<input v-model="entry.unitPrice" aria-label="交易单价（元/每百元面额）" :aria-invalid="!!errors.unitPrice" inputmode="decimal" required @input="emit('edited')"></label>
+        <p data-derived-cost>加仓后持仓面额：{{ calculation?.faceAmount ?? '待输入加仓份额' }}<span v-if="calculation?.faceAmount !== null"> 元</span>；累计总成本：{{ calculation?.totalCost ?? '待输入交易总价' }}<span v-if="calculation?.totalCost !== null"> 元</span>。</p>
+        <p v-if="calculation && calculation.referenceTotal !== null" data-trade-reference>份额 × 单价参考金额：{{ calculation.referenceTotal }} 元；与交易总价差额：{{ calculation.difference ?? '待输入交易总价' }} 元。累计成本按交易总价计算。</p>
+        <p class="manual-note">当前市值、浮动盈亏、收益率与 YTM 在行情估值更新后计算；缺少可靠行情时显示未知。</p>
+      </template>
+      <template v-else-if="entry?.kind === 'BOND_TRADE' && change.quantity.basis === 'UNITS_CONVERSION'">
         <label>成交份额（份，每份面值100元）<input v-model="change.quantity.original_units.value" aria-label="成交份额（份，每份面值100元）" :aria-invalid="!!errors.units" inputmode="decimal" required @input="emit('edited')"></label>
         <label>交易单价（元/每百元面额）<input v-model="entry.unitPrice" aria-label="交易单价（元/每百元面额）" :aria-invalid="!!errors.unitPrice" inputmode="decimal" required @input="emit('edited')"></label>
         <label>交易总价（元）<input v-model="change.total_cost.value" aria-label="交易总价（元）" :aria-invalid="!!errors.totalPrice" inputmode="decimal" required @input="emit('edited')"></label>

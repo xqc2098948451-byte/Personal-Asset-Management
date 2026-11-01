@@ -3,8 +3,10 @@ import type { ManualChange } from './types'
 
 export type EntryInput = { kind: 'FUND_REPORTED_VALUE'; reportedValue: string; reportedProfit: string }
   | { kind: 'BOND_TRADE'; unitPrice: string }
+  | { kind: 'BOND_TOPUP'; addedUnits: string; tradeTotal: string; unitPrice: string;
+    baseFace: string; baseCost: string }
 export interface EntryCalculation {
-  totalCost: string | null; faceAmount: string | null; referenceTotal: string | null
+  totalCost: string | null; faceAmount: string | null; totalUnits: string | null; referenceTotal: string | null
   difference: string | null; errors: Record<string, string>
 }
 const MAX = 9223372036854775807n
@@ -14,7 +16,8 @@ function text(integer: bigint, scale = 2): string {
   return (integer < 0n ? '-' : '') + digits.slice(0, -scale) + (fraction ? '.' + fraction : '')
 }
 export function calculateEntry(change: ManualChange, input: EntryInput): EntryCalculation {
-  const result: EntryCalculation = { totalCost: null, faceAmount: null, referenceTotal: null, difference: null, errors: {} }
+  const result: EntryCalculation = { totalCost: null, faceAmount: null, totalUnits: null,
+    referenceTotal: null, difference: null, errors: {} }
   function parse(key: string, label: string, raw: string, scale: number, signed = false): bigint | null {
     if (!raw.trim()) { result.errors[key] = `请填写${label}。`; return null }
     const match = /^([+-]?)(\d+)(?:\.(\d*))?$/.exec(raw.trim())
@@ -36,6 +39,40 @@ export function calculateEntry(change: ManualChange, input: EntryInput): EntryCa
       if (cost < 0n) result.errors.reportedProfit = '推算总成本为负，请核对市值与盈亏是否属于同一笔持仓。'
       else if (cost > MAX) result.errors.reportedValue = '推算总成本超出系统可保存范围，请核对市值与盈亏。'
       else result.totalCost = text(cost)
+    }
+  } else if ('quantity' in change && input.kind === 'BOND_TOPUP') {
+    const baseFace = parse('baseFace', '原持仓面额', input.baseFace, 2)
+    const baseCost = parse('baseCost', '原总成本', input.baseCost, 2)
+    const units = parse('addedUnits', '本次加仓份额', input.addedUnits, 6)
+    const total = parse('tradeTotal', '交易总价', input.tradeTotal, 2)
+    const price = parse('unitPrice', '交易单价', input.unitPrice, 6)
+    if (units === 0n) result.errors.addedUnits = '本次加仓份额须大于零。'
+    if (total === 0n) result.errors.tradeTotal = '交易总价须大于零。'
+    if (price === 0n) result.errors.unitPrice = '交易单价须大于零。'
+    if (baseFace !== null && units !== null && units > 0n) {
+      const numerator = units * 10000n
+      if (numerator % 1000000n) result.errors.addedUnits = '加仓份额无法精确换算为分单位的面额，请核对份额精度。'
+      else {
+        const face = baseFace + numerator / 1000000n
+        if (face > MAX || face * 100n > MAX) result.errors.baseFace = '加仓后面额或累计份额超出系统可保存范围。'
+        else {
+          result.faceAmount = text(face)
+          result.totalUnits = text(face * 100n, 6)
+        }
+      }
+    }
+    if (baseCost !== null && total !== null && total > 0n) {
+      const cost = baseCost + total
+      if (cost > MAX) result.errors.baseCost = '加仓后总成本超出系统可保存范围。'
+      else result.totalCost = text(cost)
+    }
+    if (units !== null && units > 0n && price !== null && price > 0n) {
+      const reference = (units * price + 5000000000n) / 10000000000n
+      if (reference > MAX) result.errors.unitPrice = '参考成交金额超出系统可显示范围。'
+      else {
+        result.referenceTotal = text(reference)
+        if (total !== null) result.difference = text(total - reference)
+      }
     }
   } else if ('quantity' in change && input.kind === 'BOND_TRADE') {
     const units = parse('units', '成交份额', change.quantity.basis === 'UNITS_CONVERSION' ? change.quantity.original_units.value : '', 6)

@@ -59,6 +59,33 @@ function setFundReported(session: ManualSession, id: string, reportedValue: stri
 }
 beforeEach(() => draftMemory.clear())
 describe('shared manual confirmation protocol', () => {
+  it('rebases a bond top-up against the latest confirmed face and cost without resending the old totals', async () => {
+    const f = fixture('bond')
+    await f.session.load(); f.session.selectBondTopup(holdingId)
+    const input = f.session.state.entryInputs[holdingId]
+    if (!input || input.kind !== 'BOND_TOPUP') throw new Error('top-up entry required')
+    input.addedUnits = '0.5'; input.tradeTotal = '50.01'; input.unitPrice = '100'
+    f.session.changed()
+    expect(f.session.state.draft.changes[0]).toMatchObject({
+      quantity: { face_amount: { value: '1300' } }, total_cost: { value: '1284.57' } })
+    const fresh = context('bond', 6)
+    fresh.base_revisions[holdingId] = { holding_revision: previewId, dca_revision: null }
+    fresh.holdings![0]!.revision_id = previewId
+    ;(fresh.holdings![0]!.quantity as { face_amount: { value: string } }).face_amount.value = '1500'
+    ;(fresh.holdings![0]!.total_cost as { value: string }).value = '1400'
+    f.latest(fresh); await f.session.load()
+    expect(f.session.state.phase).toBe('conflict')
+    expect(f.session.state.draft.changes[0]).toMatchObject({ total_cost: { value: '1284.57' } })
+    f.session.useLatestBaseline()
+    expect(f.session.state.draft.changes[0]).toMatchObject({
+      quantity: { face_amount: { value: '1550' }, original_units: { value: '15.5' } },
+      total_cost: { value: '1450.01' } })
+    expect(f.session.state.entryInputs[holdingId]).toMatchObject({ addedUnits: '0.5', tradeTotal: '50.01', baseFace: '1500', baseCost: '1400' })
+    await f.session.preparePreview()
+    const body = f.calls.filter(call => call.path.endsWith('/preview/')).at(-1)!.options.body as { candidate: ManualCandidate; base_generation: number }
+    expect(body.base_generation).toBe(6)
+    expect(JSON.stringify(body.candidate)).not.toContain('BOND_TOPUP')
+  })
   it.each(['equity', 'gold', 'bond', 'cash'] as const)('loads %s dates and carry into a draft without creating confirmation', async module => {
     const f = fixture(module)
     await f.session.load()

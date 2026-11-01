@@ -124,6 +124,12 @@ export class ManualSession {
       if (!input) continue
       const calculation = calculateEntry(change, input)
       if (input.kind === 'FUND_REPORTED_VALUE' && 'units' in change) change.total_cost = money(calculation.totalCost ?? '')
+      if (input.kind === 'BOND_TOPUP' && 'quantity' in change) {
+        change.quantity = { basis: 'UNITS_CONVERSION', face_amount: money(calculation.faceAmount ?? ''),
+          original_units: { value: calculation.totalUnits ?? '', unit: 'bond_units', scale: 6 },
+          face_value_per_unit: money('100'), unit_source: { kind: 'USER_MANUAL' } }
+        change.total_cost = money(calculation.totalCost ?? '')
+      }
       if (change.operation === 'CREATE' && input.kind === 'BOND_TRADE' && 'quantity' in change) change.quantity.face_amount = money(calculation.faceAmount ?? '')
       if (Object.keys(calculation.errors).length) errors[id] = calculation.errors
     }
@@ -165,6 +171,19 @@ export class ManualSession {
     const change = currentChange(this.state.context, id)
     this.edit(draft => { draft.changes = [...draft.changes.filter(item => identity(item) !== id), change]
       draft.carry_forward = draft.carry_forward.filter(item => identity(item) !== id) })
+  }
+  selectBondTopup(id: string): void {
+    if (this.options.module !== 'bond' || !this.state.context) throw new Error('Current bond required')
+    const fact = facts(this.state.context).find(row => row.holding_id === id && !row.archived)
+    if (!fact || !fact.quantity || !fact.total_cost) throw new Error('Current bond fact unavailable')
+    const quantity = fact.quantity as { basis: string; face_amount: { value: string };
+      face_value_per_unit?: { value: string } }
+    if (quantity.basis === 'UNITS_CONVERSION' && quantity.face_value_per_unit?.value !== '100')
+      throw new Error('Bond denomination differs from the confirmed CNY100 per share')
+    this.selectCurrent(id)
+    this.state.entryInputs[id] = { kind: 'BOND_TOPUP', addedUnits: '', tradeTotal: '', unitPrice: '',
+      baseFace: quantity.face_amount.value, baseCost: (fact.total_cost as { value: string }).value }
+    this.changed()
   }
   carry(id: string, includeDca = false): void {
     const candidate = this.state.context?.carry_forward_candidates.find(item => (item.holding_id ?? item.position_id) === id)
@@ -239,6 +258,19 @@ export class ManualSession {
   useLatestBaseline(): void {
     if (this.pending || this.state.busy || !this.state.latestContext || !this.state.context) return
     const oldContext = this.state.context
+    const topupBases: Array<{ input: Extract<EntryInput, { kind: 'BOND_TOPUP' }>; face: string; cost: string }> = []
+    for (const [id, input] of Object.entries(this.state.entryInputs)) {
+      if (input.kind !== 'BOND_TOPUP' || !this.state.draft.changes.some(change => identity(change) === id)) continue
+      const latest = facts(this.state.latestContext).find(row => row.holding_id === id && !row.archived)
+      const quantity = latest?.quantity as { basis: string; face_amount: { value: string };
+        face_value_per_unit?: { value: string } } | undefined
+      if (!quantity || !latest?.total_cost || (quantity.basis === 'UNITS_CONVERSION' && quantity.face_value_per_unit?.value !== '100')) {
+        this.state.message = '最新持仓已删除或债券面值规则已变化，无法把本次加仓套用到新基线。'
+        return
+      }
+      topupBases.push({ input, face: quantity.face_amount.value,
+        cost: (latest.total_cost as { value: string }).value })
+    }
     // A stale carry cannot silently acquire a new source confirmation. An
     // explicit rebase keeps its old values as an edited manual draft instead.
     for (const carry of this.state.draft.carry_forward) {
@@ -246,6 +278,7 @@ export class ManualSession {
       if ('include_dca' in carry && carry.include_dca) this.selectDca(identity(carry))
     }
     this.state.draft.carry_forward = []
+    for (const { input, face, cost } of topupBases) { input.baseFace = face; input.baseCost = cost }
     this.state.context = this.state.latestContext; this.state.latestContext = null; this.changed()
   }
   private endpoint(action: 'preview' | 'commit'): string {
