@@ -39,8 +39,8 @@
 - [x] Run targeted API/UI/type/build and old/new backup/capture checks; independent whole-change review.
 - [x] Create exact sealed runtime/schema/backup overlay and bounded native plan; review actual writes/resources/recovery and latest frontend coordination before action.
 - [x] Stage create-only and deploy serially. Validate actual147 result coverage, natural valuation, DB, services/HTTPS and source/job invariants; no duplicate sources or full suite.
-- [ ] Update repository/private resume/checkpoint/observer identities with actual outcomes; merge/push after independent actual integration review.
+- [x] Update repository/private resume/checkpoint/observer identities with actual outcomes; merge/push after independent actual integration review.
 
 ## Actual completion evidence — 2026-11-02
 
-Implementation and bounded native integration completed; independent actual integration review P1/P2=0. See [actual record](../../implementation/BOND-METRICS-PATH-20261102.md). Existing natural valuation and retained market results are verified; authenticated Windows browser interaction remains unverified because the tool could not establish the current Edge URL. This checklist is implementation scope only, not WU042/formal Gate completion. No full suite or crypto was run. The final checkbox remains pending until the documentation is integrated and pushed.
+Implementation and bounded native integration completed; independent actual integration review P1/P2=0. See [actual record](../../implementation/BOND-METRICS-PATH-20261102.md). Existing natural valuation and retained market results are verified; authenticated Windows browser interaction remains unverified because the tool could not establish the current Edge URL. This checklist is implementation scope only, not WU042/formal Gate completion. No full suite or crypto was run. The documentation is integrated and published on `main`.
