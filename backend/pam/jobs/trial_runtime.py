@@ -183,7 +183,7 @@ def accepted_input_config(profile, context, *, at):
         quote_ids=tuple(BondQuoteCurrent.objects.filter(instrument_code__in=codes,source__identifier='SOURCE05',
             source__version='2',side='CLIENT_SELL',price_basis='DIRTY',currency='CNY',face_unit=100).values_list('quote_id',flat=True))
         derived=current_metrics(quote_ids)
-        bond_inputs=dict(bond_quote_ids=quote_ids,bond_metric_ids=tuple(r.pk for r in derived.values()))
+        bond_inputs=dict(bond_quote_ids=quote_ids,bond_metric_ids=tuple(r.pk for r in derived.values()),bond_metrics_enabled=True)
     return dict(owner_id=profile.synthetic_owner_id, strategy_version_id=strategy.pk,
         valuation_date=at.astimezone(ZoneInfo('Asia/Shanghai')).date(), valuation_at=at,
         observation_ids=tuple(sorted(set(ids), key=str)), data_status='CONFLICT' if conflict else 'MISSING',
@@ -197,12 +197,15 @@ def _same_inputs(owner_id, config):
         return False
     run = pointer.assessment.run
     manifest = json.loads(run.input_manifest)
+    from pam.calculation.bonds.market_metrics import VERSION as bond_policy
+    expected_policy=bond_policy if config.get('bond_metrics_enabled',False)else None
     return (run.strategy_version_id == config['strategy_version_id']
         and run.data_generation == config['expected_generation']
         and run.valuation_date == config['valuation_date']
         and manifest['market_generation'] == config['expected_market_generation']
         and manifest['data_status'] == config['data_status']
-        and manifest['selected_observation_ids'] == sorted(str(i) for i in config['observation_ids']))
+        and manifest['selected_observation_ids'] == sorted(str(i) for i in config['observation_ids'])
+        and manifest.get('bond_metric_policy_version')==expected_policy)
 
 
 def trial_valuation_handler(profile, owners, *, clock=timezone.now):
