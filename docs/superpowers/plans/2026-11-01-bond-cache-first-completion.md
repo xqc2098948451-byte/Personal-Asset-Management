@@ -30,16 +30,18 @@
 
 Files: backend/pam/market/bond_reference.py, bond_reference_job.py, tests/collector/test_bond_reference.py; add focused tests for cache inventory and bank grouping.
 
-- [ ] Write RED tests for more-than-seven missing codes; all-cached zero queries; incomplete cache; per-bank grouping; all preflight reads before network; repeated execution preserves cached snapshot count.
-- [ ] Run focused tests and confirm expected RED.
-- [ ] Implement inventory, code-shared usable-reference verification, bank/source-aware dependency grouping and missing-only drain, retaining existing guard/transport semantics.
-- [ ] Run focused tests and related policy/backup checks once; record exact evidence.
-- [ ] Commit reviewed code. Keep legacy entry behavior explicit; no silently modified existing runtime manifest.
+- [x] Write RED tests for more-than-seven missing codes; all-cached zero queries; incomplete cache; per-bank grouping; all preflight reads before network; repeated execution preserves cached snapshot count.
+- [x] Run focused tests and confirm expected RED.
+- [x] Implement inventory, code-shared usable-reference verification, bank/source-aware dependency grouping and missing-only drain, retaining existing guard/transport semantics.
+- [x] Run focused tests and related policy/backup checks once; record exact evidence.
+- [x] Commit reviewed code. Keep legacy entry behavior explicit; no silently modified existing runtime manifest.
 
 ### Task 2: Activate and prove real source capability
 
-- [ ] Prepare exact new sealed overlay/control manifest, independent review, additive inventory budget binding and CAS unit preimages; no schema migration is required unless implementation proves otherwise.
-- [ ] Stage create-only; verify native imports/preflight without source IO; activate with original services/resources/month retained, preserving failure recovery evidence.
-- [ ] Inventory all current accepted quote codes and saved references before source IO. Execute only missing-code source requests with existing locks/spacing/limits and stop on structural/source failure rather than multiplying it.
-- [ ] Save per-code outcomes and basic/calculation field coverage. Do not claim all-source or WU042 acceptance from component success.
-- [ ] Update project progress, private current resume/checkpoint and original observer identity as necessary; serialize merge/push with any frontend work.
+- [x] Prepare exact new sealed overlay/control manifest, independent review, additive inventory budget binding and CAS unit preimages; no schema migration is required unless implementation proves otherwise.
+- [x] Stage create-only; verify native imports/preflight without source IO; activate with original services/resources/month retained, preserving failure recovery evidence.
+- [x] Inventory all current accepted quote codes and saved references before source IO. Execute only missing-code source requests with existing locks/spacing/limits and stop on structural/source failure rather than multiplying it.
+- [x] Save per-code outcomes and basic/calculation field coverage. Do not claim all-source or WU042 acceptance from component success.
+- [x] Update project progress, private current resume/checkpoint and original observer identity as necessary; serialize merge/push with any frontend work.
+
+实际结果147/147基础资料，包含3只明确贴现债频率不适用；Owner质疑内部1次/日后增加失败有界重试及精确缺失3代码修复，原机会保留。基础资料补齐不等于WU042或完整计算合同已完成。
