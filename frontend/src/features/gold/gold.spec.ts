@@ -13,7 +13,7 @@ const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { t
 describe('WU034 current gold fund facts', () => {
   it('renders every frozen gold field and unavailable NAV without inventing aggregate values', async () => {
     const transport = fixtureTransport(), w = mount(GoldView, options(transport)); await flushPromises()
-    for (const text of ['当前黄金基金', 'GOLD-HELD', '总份额', '总成本', '黄金市值', '浮动盈亏', '浮动收益率', '占投资资产比例', '黄金目标区间', '最新净值', '定投计划', '人工确认', '2026-10-12', '基金净值缺失', '当前估值批次未保存此指标']) expect(w.text()).toContain(text)
+    for (const text of ['持仓黄金', 'GOLD-HELD', '总份额', '总成本', '黄金市值', '浮动盈亏', '浮动收益率', '占投资资产比例', '黄金目标区间', '最新净值', '定投计划', '人工确认', '2026-10-12', '基金净值缺失', '当前估值批次未保存此指标']) expect(w.text()).toContain(text)
     expect(w.text()).toContain('个人总资产占比未提供')
     expect(w.text()).toContain('黄金参考行情暂不可用')
     expect(transport.calls.some(call => call.path.includes('fund-pool'))).toBe(false)
@@ -82,8 +82,9 @@ describe('WU034 current gold fund facts', () => {
   it('uses gold manual controls and refreshes captured facts after saved', async () => {
     const transport = fixtureTransport(), w = mount(GoldView, options(transport)); await flushPromises()
     expect(w.getComponent(ManualControls).props('module')).toBe('gold')
-    expect(w.get('input[type="month"]').attributes('aria-label')).toBe('确认月份')
-    expect(w.get('input[type="date"]').attributes('aria-label')).toBe('事实日期')
+    expect(w.getComponent(ManualControls).props('contextual')).toBe(true)
+    expect(w.find('input[type="month"]').exists()).toBe(false)
+    expect(w.findAll('button').some(button => button.text() === '添加')).toBe(true)
     const before = transport.calls.filter(call => call.path === '/api/v1/gold/').length
     w.getComponent(ManualControls).vm.$emit('saved', 'synthetic-confirmation'); await flushPromises()
     expect(transport.calls.filter(call => call.path === '/api/v1/gold/')).toHaveLength(before + 1)

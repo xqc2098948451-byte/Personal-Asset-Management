@@ -20,8 +20,13 @@ describe('asset pages use compact presentation', () => {
       expect(w.text()).toContain('2026-10-12')
       expect(w.findAll('[data-metric-value]').some(n => n.text() === '—')).toBe(true)
       expect(w.text()).toContain('无法可靠评估')
-      expect(w.findAll('button').some(b => b.text() === '人工确认')).toBe(true)
-      expect(w.find('input[type="date"]').exists()).toBe(true)
+      if (item.key === 'cash') {
+        expect(w.findAll('button').some(b => b.text() === '人工确认')).toBe(true)
+        expect(w.find('input[type="date"]').exists()).toBe(true)
+      } else {
+        expect(w.findAll('button').some(b => b.text() === '人工确认')).toBe(false)
+        expect(w.findAll('button').some(b => b.text() === '添加')).toBe(true)
+      }
       w.unmount()
     })
     it.each([['STALE', '数据陈旧'], ['MISSING', '数据缺失'], ['CONFLICT', '数据冲突']] as const)(`${item.key}: retains explicit %s metric status and original business date`, async (status, label) => {

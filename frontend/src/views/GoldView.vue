@@ -23,7 +23,7 @@ useAutoRefresh(refresh, () => page.busy.value)
 </script>
 
 <template><div class="read-page">
-  <ManualControls ref="manual" module="gold" :transport="client" @saved="refresh" />
+  <ManualControls ref="manual" contextual module="gold" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
     <section class="common-card"><h2>持仓与估值</h2><DataStatusBadge hide-unavailable :status="data.data_status" :as-of-date="value.valuation_date" />
@@ -33,11 +33,13 @@ useAutoRefresh(refresh, () => page.busy.value)
       <p class="read-note">当前比例由服务端按战略投资资产分母计算；个人总资产占比未提供，不以战略比例替代。目标区间随估值批次的策略版本保留。</p>
       <p class="read-note">汇总指标未保存或净值缺失时保持不可评估；逐只持仓事实可独立查看，不在页面补算。</p>
     </section>
-    <section class="common-card"><h2>当前黄金基金</h2><p class="read-note">仅跟踪当前投资基金。最新净值及净值日期来自本次估值捕获的官方单位净值；黄金参考行情不替代基金净值。</p>
+    <section class="common-card"><div class="read-card-heading"><h2>持仓黄金</h2><button type="button" @click="manual?.addHolding()">添加</button></div>
+      <p class="read-note">仅跟踪当前投资基金。最新净值及净值日期来自本次估值捕获的官方单位净值；黄金参考行情不替代基金净值。</p>
       <p class="read-note">黄金参考行情暂不可用：当前估值接口未提供独立参考行情，不影响按已捕获的基金净值展示估值。</p>
-      <HoldingsTable compact :rows="data.funds" @archive="manual?.archive($event)" />
+      <HoldingsTable compact editable :rows="data.funds" @edit="manual?.editHolding($event)" @archive="manual?.archive($event)" />
     </section>
-    <section class="common-card"><h2>定投计划</h2><DcaTable :rows="data.dca_plans" :holdings="data.funds" /></section>
+    <section class="common-card"><div class="read-card-heading"><h2>定投计划</h2><button type="button" @click="manual?.addDca()">添加</button></div>
+      <DcaTable editable :rows="data.dca_plans" :holdings="data.funds" @edit="manual?.editDca($event)" /></section>
     <section class="common-card"><h2>人工确认与数据日期</h2><p class="read-note">按月确认基金代码、份额、总成本和在途事实。沿用与编辑先生成草稿，保存后才更新本模块确认日期；高影响修改需额外确认。</p>
       <p v-if="!data.last_confirmation.length" class="read-empty">尚无人工确认记录。</p>
       <ul v-else><li v-for="confirmation in data.last_confirmation" :key="confirmation.id">事实截至 {{ confirmation.as_of_date }}；实际确认时间 {{ confirmation.confirmed_at }}</li></ul>
