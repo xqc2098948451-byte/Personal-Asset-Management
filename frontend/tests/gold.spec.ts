@@ -7,13 +7,13 @@ import type { ManualCandidate, ManualContext } from '../src/features/manual/type
 test('WU034 gold fields, NAV unavailable states, focus and responsive tables', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await installReads(page); await page.goto('/gold')
-  await expect(page.getByRole('heading', { name: '当前黄金基金', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '持仓黄金', exact: true })).toBeVisible()
   await expect(page.getByRole('row').filter({ hasText: 'GOLD-HELD' }).first()).toBeVisible()
   await expect(page.getByText(/该基金对应的净值输入不可用/)).toBeVisible()
   for (const width of [1440, 1280, 620, 390]) {
     await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`gold-${width}.png`), fullPage: true })
   }
-  const retry = page.getByRole('button', { name: '人工确认', exact: true }); await retry.focus()
+  const retry = page.getByRole('heading', { name: '持仓黄金', exact: true }).locator('..').getByRole('button', { name: '添加', exact: true }); await retry.focus()
   expect(await retry.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   expect(errors).toEqual([])
 })
@@ -58,7 +58,10 @@ test('WU034 real manual drawer uses chosen month/day, previews and high-impact c
   await page.route('**/api/v1/gold/', route => { reads++; return route.fulfill({ json: wire.assets.gold }) })
   await page.route('**/api/v1/manual-confirmations/**', async route => {
     const path = new URL(route.request().url()).pathname
-    if (path.includes('/context/')) { expect(new URL(route.request().url()).searchParams.get('period')).toBe('2026-09'); await route.fulfill({ json: { data: context } }); return }
+    if (path.includes('/context/')) {
+      const period = new URL(route.request().url()).searchParams.get('period')
+      await route.fulfill({ json: { data: { ...context, period } } }); return
+    }
     const body = route.request().postDataJSON()
     if (path.endsWith('/preview/')) {
       const candidate = body.candidate as ManualCandidate; expect(candidate.as_of).toBe('2026-09-30')
@@ -68,8 +71,9 @@ test('WU034 real manual drawer uses chosen month/day, previews and high-impact c
     await route.fulfill({ status: 201, json: { data: { id, module: 'gold', period: '2026-09', as_of_date: '2026-09-30', confirmed_at: '2026-10-01T08:00:00Z', preview_id: id, content_hash: 'a'.repeat(64), published_generation: 7 } } })
   })
   await page.goto('/gold'); await expect(page.getByRole('row').filter({ hasText: 'GOLD-HELD' }).first()).toBeVisible()
-  await page.getByLabel('确认月份', { exact: true }).fill('2026-09'); await page.getByLabel('事实日期', { exact: true }).fill('2026-09-30')
-  await page.getByRole('button', { name: '人工确认', exact: true }).click()
+  await page.getByRole('row').filter({ hasText: 'GOLD-HELD' }).getByRole('button', { name: '修改', exact: true }).click()
+  await page.getByLabel('确认月份', { exact: true }).fill('2026-09')
+  await page.getByLabel('本模块事实截至日期', { exact: true }).fill('2026-09-30')
   await page.getByRole('button', { name: '沿用为草稿', exact: true }).click(); await expect(page.getByText('未保存，事实与确认日期未更新。', { exact: true })).toBeVisible()
   expect(commits).toBe(0); await page.getByRole('button', { name: '改为编辑', exact: true }).click()
   await page.getByLabel('总成本（元）', { exact: true }).fill('200')

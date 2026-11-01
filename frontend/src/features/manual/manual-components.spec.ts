@@ -5,11 +5,12 @@ import HighImpactDialog from './HighImpactDialog.vue'
 import { draftMemory } from '../../api/client'
 import { ApiError } from '../../api/client'
 import { fixturePreview } from './manual-fixtures'
-import type { ManualCandidate, ManualContext, ManualTransport } from './types'
+import type { ManualAction, ManualCandidate, ManualContext, ManualTransport } from './types'
 
 const id = '11111111-1111-4111-8111-111111111111'
+const otherId = '33333333-3333-4333-8333-333333333333'
 const value = (text: string, unit = 'CNY', scale = 2) => ({ value: text, unit, scale })
-function transport(module = 'gold') {
+function transport(module = 'gold', extraHolding = false) {
   let current: ManualContext
   const request = vi.fn(async (path: string, options?: { body?: unknown }) => {
     if (path.includes('/context/')) {
@@ -23,7 +24,12 @@ function transport(module = 'gold') {
         in_transit: { kind: 'NONE' }, conflict_status: 'CLEAR', quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: value('1250') } }],
       dca_plans: [], cash_positions: module === 'cash' ? [{ position_id: id, revision_id: id, confirmation_id: id,
         as_of_date: '2026-09-30', module, cash_kind: 'PENDING_ALLOCATION', currency: 'CNY', amount: value('75.01'), intended_asset: null }] : undefined } }
-      current = response.data as unknown as ManualContext; return response
+      current = response.data as unknown as ManualContext
+      if (extraHolding) {
+        current.holdings!.push({ ...current.holdings![0]!, holding_id: otherId, revision_id: otherId, fund_code: 'TEST031' })
+        current.base_revisions[otherId] = { holding_revision: otherId, dca_revision: null }
+      }
+      return response
     }
     if (path.endsWith('/preview/')) {
       const candidate = (options?.body as { candidate: ManualCandidate }).candidate
@@ -39,9 +45,8 @@ function transport(module = 'gold') {
   return { request }
 }
 const wrappers: ReturnType<typeof mount>[] = []
-function drawer(module: 'gold' | 'bond' | 'cash' = 'gold') {
-  const client = transport(module)
-  const wrapper = mount(ManualConfirmationDrawer, { props: { modelValue: true, module, period: '2026-10', asOf: '2026-10-12', transport: client as ManualTransport },
+function drawer(module: 'gold' | 'bond' | 'cash' = 'gold', initialAction?: ManualAction, client = transport(module)) {
+  const wrapper = mount(ManualConfirmationDrawer, { props: { modelValue: true, module, period: '2026-10', asOf: '2026-10-12', transport: client as ManualTransport, initialAction },
     attachTo: document.body, global: { stubs: { teleport: true, transition: false } } })
   wrappers.push(wrapper)
   return { wrapper, client }
@@ -54,6 +59,127 @@ function button(wrapper: ReturnType<typeof mount>, text: string) {
 beforeEach(() => draftMemory.clear())
 afterEach(() => { wrappers.splice(0).forEach(wrapper => wrapper.unmount()); document.body.innerHTML = '' })
 describe('shared manual drawer interactions', () => {
+  it('opens a new holding draft from the contextual add action without saving', async () => {
+    const { wrapper, client } = drawer('gold', { kind: 'holding-add' })
+    await flushPromises()
+    expect(wrapper.text()).toContain('未保存草稿 · 新增')
+    expect(wrapper.find('input[aria-label="基金代码"]').exists()).toBe(true)
+    expect(client.request.mock.calls.filter(([path]) => path.endsWith('/preview/') || path.endsWith('/commit/'))).toHaveLength(0)
+  })
+  it('opens the selected holding revision with its old fact already selected', async () => {
+    const { wrapper } = drawer('gold', { kind: 'holding-edit', holdingId: id })
+    await flushPromises()
+    expect(wrapper.text()).toContain('未保存草稿 · 修订')
+    expect((wrapper.get('input[aria-label="已持有份额（份）"]').element as HTMLInputElement).value).toBe('12.5')
+  })
+  it('chooses a holding without a plan before adding its DCA draft', async () => {
+    const { wrapper } = drawer('gold', { kind: 'dca-add' })
+    await flushPromises()
+    expect(wrapper.get('select[aria-label="选择持仓基金"]').findAll('option')).toHaveLength(1)
+    await button(wrapper, '填写定投计划').trigger('click')
+    expect(wrapper.text()).toContain('当前定投计划 · 未保存')
+    expect(wrapper.find('input[aria-label="当前定投金额（元）"]').exists()).toBe(true)
+  })
+  it('shows the selected existing DCA plan as a revision draft', async () => {
+    const client = transport('gold'), original = client.request.getMockImplementation()!
+    client.request.mockImplementation(async (path, options) => {
+      const result = await original(path, options)
+      if (path.includes('/context/')) Object.assign(result.data, {
+        base_revisions: { [id]: { holding_revision: id, dca_revision: id } },
+        dca_plans: [{ holding_id: id, revision_id: id, amount: value('175'),
+          frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: '2026-09-01' }],
+      })
+      return result
+    })
+    const wrapper = mount(ManualConfirmationDrawer, { props: { modelValue: true, module: 'gold', period: '2026-10', asOf: '2026-10-12',
+      transport: client as ManualTransport, initialAction: { kind: 'dca-edit', holdingId: id } },
+      attachTo: document.body, global: { stubs: { teleport: true, transition: false } } })
+    wrappers.push(wrapper)
+    await flushPromises()
+    expect((wrapper.get('input[aria-label="当前定投金额（元）"]').element as HTMLInputElement).value).toBe('175')
+    expect(wrapper.find('select[aria-label="选择持仓基金"]').exists()).toBe(false)
+  })
+  it('preserves an unfinished add draft before explicitly including a selected edit', async () => {
+    const first = drawer('gold', { kind: 'holding-add' }).wrapper
+    await flushPromises()
+    expect(first.text()).toContain('未保存草稿 · 新增')
+    first.unmount()
+    const second = drawer('gold', { kind: 'holding-edit', holdingId: id }).wrapper
+    await flushPromises()
+    expect(second.text()).toContain('已有未保存草稿')
+    expect(second.findAll('.manual-draft-card')).toHaveLength(1)
+    await button(second, '继续当前操作').trigger('click')
+    expect(second.findAll('.manual-draft-card')).toHaveLength(2)
+    expect(second.text()).toContain('未保存草稿 · 修订')
+  })
+  it('does not overwrite an unfinished revision when reopening the same holding action', async () => {
+    const first = drawer('gold', { kind: 'holding-edit', holdingId: id }).wrapper
+    await flushPromises()
+    await first.get('input[aria-label="已持有份额（份）"]').setValue('19.75')
+    first.unmount()
+    const second = drawer('gold', { kind: 'holding-edit', holdingId: id }).wrapper
+    await flushPromises()
+    expect((second.get('input[aria-label="已持有份额（份）"]').element as HTMLInputElement).value).toBe('19.75')
+    if (second.text().includes('继续当前操作')) await button(second, '继续当前操作').trigger('click')
+    expect((second.get('input[aria-label="已持有份额（份）"]').element as HTMLInputElement).value).toBe('19.75')
+  })
+  it('does not overwrite an unfinished revision when reopening the same DCA action', async () => {
+    const client = transport('gold'), original = client.request.getMockImplementation()!
+    client.request.mockImplementation(async (path, options) => {
+      const result = await original(path, options)
+      if (path.includes('/context/')) Object.assign(result.data, {
+        base_revisions: { [id]: { holding_revision: id, dca_revision: id } },
+        dca_plans: [{ holding_id: id, revision_id: id, amount: value('175'),
+          frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: '2026-09-01' }],
+      })
+      return result
+    })
+    const action = { kind: 'dca-edit', holdingId: id } as const
+    const first = drawer('gold', action, client).wrapper
+    await flushPromises()
+    await first.get('input[aria-label="当前定投金额（元）"]').setValue('195')
+    first.unmount()
+    const second = drawer('gold', action, client).wrapper
+    await flushPromises()
+    expect((second.get('input[aria-label="当前定投金额（元）"]').element as HTMLInputElement).value).toBe('195')
+    if (second.text().includes('继续当前操作')) await button(second, '继续当前操作').trigger('click')
+    expect((second.get('input[aria-label="当前定投金额（元）"]').element as HTMLInputElement).value).toBe('195')
+  })
+  it('keeps the add-DCA chooser available alongside an unfinished different DCA draft', async () => {
+    const client = transport('gold', true)
+    const first = drawer('gold', { kind: 'dca-add' }, client).wrapper
+    await flushPromises()
+    await button(first, '填写定投计划').trigger('click')
+    first.unmount()
+    const second = drawer('gold', { kind: 'dca-add' }, client).wrapper
+    await flushPromises()
+    const chooser = second.get('select[aria-label="选择持仓基金"]')
+    expect(chooser.findAll('option')).toHaveLength(1)
+    expect((chooser.element as HTMLSelectElement).value).toBe(otherId)
+    await button(second, '填写定投计划').trigger('click')
+    expect(second.findAll('.manual-draft-card').filter(row => row.text().includes('当前定投计划'))).toHaveLength(2)
+  })
+  it('advances the DCA chooser without replacing the plan just drafted in the same drawer', async () => {
+    const { wrapper } = drawer('gold', { kind: 'dca-add' }, transport('gold', true))
+    await flushPromises()
+    await button(wrapper, '填写定投计划').trigger('click')
+    await wrapper.get('input[aria-label="当前定投金额（元）"]').setValue('250')
+    await flushPromises()
+    expect((wrapper.get('select[aria-label="选择持仓基金"]').element as HTMLSelectElement).value).toBe(otherId)
+    await button(wrapper, '填写定投计划').trigger('click')
+    expect(wrapper.findAll('.manual-draft-card').filter(row => row.text().includes('当前定投计划'))).toHaveLength(2)
+    expect((wrapper.findAll('input[aria-label="当前定投金额（元）"]')[0]!.element as HTMLInputElement).value).toBe('250')
+  })
+  it('hides the pending action button while a draft preview is active', async () => {
+    const first = drawer('gold', { kind: 'holding-edit', holdingId: id }).wrapper
+    await flushPromises()
+    first.unmount()
+    const second = drawer('gold', { kind: 'holding-add' }).wrapper
+    await flushPromises()
+    expect(second.text()).toContain('继续当前操作')
+    await button(second, '预览变更').trigger('click'); await flushPromises()
+    expect(second.text()).not.toContain('继续当前操作')
+  })
   it('shows independent dates and copies carry only into an unsaved draft', async () => {
     const { wrapper, client } = drawer()
     await flushPromises()

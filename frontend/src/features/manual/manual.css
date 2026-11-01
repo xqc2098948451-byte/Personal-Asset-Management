@@ -8,7 +8,7 @@
 .manual-form-panel legend { font-weight: 650; }
 .manual-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 20px; }
 .manual-fields label, .manual-date { display: grid; gap: 6px; font-size: 13px; }
-.manual-fields input:not([type=checkbox]), .manual-fields select, .manual-date input { padding: 9px 10px; border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); background: var(--pam-surface); color: var(--pam-text); width: 100%; min-width: 0; }
+.manual-fields input:not([type=checkbox]), .manual-fields select, .manual-date input, .manual-date select { padding: 9px 10px; border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); background: var(--pam-surface); color: var(--pam-text); width: 100%; min-width: 0; }
 .manual-fields p, .manual-fields h3 { grid-column: 1 / -1; }
 .manual-date { max-width: 240px; margin: 18px 0; }
 .manual-note { color: var(--pam-muted); font-size: 12px; }

@@ -17,6 +17,7 @@ import { amount, explain, label, reason } from '../features/read/format'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
+const manual = ref<InstanceType<typeof ManualControls>>()
 const page = useResource(async () => readEnvelope(await client.request('/api/v1/equity/'), 'asset-read-v1', equityData))
 const pageSize = 10
 const holdingBucket = ref('ALL'), holdingOffset = ref(0)
@@ -42,7 +43,7 @@ async function refresh() { await Promise.all([page.refresh(), pool.refresh()]) }
 useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
 </script>
 <template><div class="read-page">
-  <ManualControls module="equity" :transport="client" @saved="refresh" />
+  <ManualControls ref="manual" contextual module="equity" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
     <section class="common-card"><h2>总览</h2><DataStatusBadge hide-unavailable :status="data.data_status" :as-of-date="value.valuation_date" /><div class="metric-grid"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /></div>
@@ -51,19 +52,20 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
         <tr v-for="name in ['sp500', 'nasdaq100', 'china_low_vol_dividend']" :key="name"><th scope="row">{{ label(name) }}</th><td>{{ amount(data.bucket_weights[name]?.value, 'fraction') }}</td><td>{{ data.target_ranges[name] ? explain(data.target_ranges[name]!, 'fraction') : '未提供' }}</td><td>{{ amount(data.deviations.find(row => row.scope === name)?.deviation, 'fraction') }}<small>{{ reason(data.deviations.find(row => row.scope === name)?.reason) }}</small></td></tr>
       </tbody></table></div><p class="read-note">指数参考：{{ reason(data.index_data.reason) }}。中国低波红利仅跟踪当前基金。</p>
     </section>
-    <section class="common-card"><h2>持仓基金</h2>
+    <section class="common-card"><div class="read-card-heading"><h2>持仓基金</h2><button type="button" @click="manual?.addHolding()">添加</button></div>
       <div class="read-actions index-choices holding-bucket-options" role="group" aria-label="持仓基金战略桶筛选">
         <span>战略桶</span><button v-for="option in holdingBuckets" :key="option.value" type="button" :aria-pressed="holdingBucket === option.value" @click="holdingBucket = option.value">{{ option.name }}</button>
       </div>
       <p v-if="data.holdings.length && !filteredHoldings.length" class="read-empty">该战略桶暂无持仓。</p>
-      <HoldingsTable v-else compact hide-classification hide-archive :rows="visibleHoldings" />
+      <HoldingsTable v-else compact editable hide-classification hide-archive :rows="visibleHoldings" @edit="manual?.editHolding($event)" />
       <div v-if="filteredHoldings.length" class="read-actions" aria-label="持仓基金分页">
         <button type="button" :disabled="holdingOffset === 0" @click="holdingOffset -= pageSize">上一页</button>
         <span>第 {{ Math.floor(holdingOffset / pageSize) + 1 }} 页 · 共 {{ filteredHoldings.length }} 只基金</span>
         <button type="button" :disabled="holdingOffset + pageSize >= filteredHoldings.length" @click="holdingOffset += pageSize">下一页</button>
       </div>
     </section>
-    <section class="common-card"><h2>定投状态</h2><DcaTable :rows="data.dca_plans" :holdings="data.holdings" /></section>
+    <section class="common-card"><div class="read-card-heading"><h2>定投状态</h2><button type="button" @click="manual?.addDca()">添加</button></div>
+      <DcaTable editable :rows="data.dca_plans" :holdings="data.holdings" @edit="manual?.editDca($event)" /></section>
     <section class="common-card"><h2>基金池</h2><p class="read-note">官方直销资格、V1 规则默认与当前申购约束属于不同证据层级。限购可申购不等于暂停；官网未见限制公告不等于官网当前正面确认。</p>
       <div class="read-actions index-choices" role="group" aria-label="基金池指数范围"><span>指数范围</span><button type="button" :aria-pressed="bucket === 'sp500'" :disabled="pool.busy.value" @click="bucket = 'sp500'">标普500</button><button type="button" :aria-pressed="bucket === 'nasdaq100'" :disabled="pool.busy.value" @click="bucket = 'nasdaq100'">纳斯达克100</button></div>
       <ResourceFeedback :busy="pool.busy.value" :error="pool.error.value || poolProblem" :has-value="!!poolValue" :received-at="pool.receivedAt.value" @retry="pool.refresh" />

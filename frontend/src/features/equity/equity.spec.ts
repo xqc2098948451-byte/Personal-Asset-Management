@@ -39,7 +39,7 @@ describe('WU032 five-section equity contract', () => {
     expect(w.text()).not.toContain('功能尚未开放')
     expect(w.text()).toContain('发布日 2026-10-18')
     expect(w.text()).toContain('评估截止 2026-10-18')
-    expect(w.findAll('button').some(button => /人工确认/.test(button.text()))).toBe(true)
+    expect(w.findAll('button').some(button => button.text() === '添加')).toBe(true)
     w.unmount()
   })
   it('preserves holdings when source pool is unavailable and provides a scoped retry', async () => {

@@ -1,5 +1,7 @@
 /** Reviewed WU-005/006/007 wire contract; monetary values remain exact text. */
 export type ManualModule = 'equity' | 'gold' | 'bond' | 'cash'
+export type ManualAction = { kind: 'holding-add' | 'dca-add' } |
+  { kind: 'holding-edit' | 'dca-edit'; holdingId: string }
 export type EquityBucket = 'sp500' | 'nasdaq100' | 'china_low_vol_dividend'
 export type CashKind = 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION'
 export type ExactValue = { value: string; unit: 'CNY' | 'fund_units' | 'bond_units'; scale: 2 | 6 }
