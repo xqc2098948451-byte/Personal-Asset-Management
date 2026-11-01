@@ -188,3 +188,13 @@ def test_observed_rated_bond_columns_are_bounded_but_not_promoted():
     value['data']['list'][0].update(extra)
     parsed=parse_reference('250003',json.dumps(value).encode())
     assert not set(extra)&set(parsed['fields'])
+
+
+def test_observed_payment_fee_columns_do_not_become_investor_cost_or_cashflows():
+    import json
+    from pam.market.bond_reference import parse_reference
+    value=json.loads(paginated_raw())
+    value['data']['list'][0].update(intrstPayFeeRate=0.0005,prcplPayFeeRate=0.0001)
+    result=parse_reference('250003',json.dumps(value).encode())
+    assert not {'intrstPayFeeRate','prcplPayFeeRate'}&set(result['fields'])
+    assert result['calculation_ready']is False
