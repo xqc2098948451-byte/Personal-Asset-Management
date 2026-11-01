@@ -144,3 +144,47 @@ def test_actual_paginated_single_bond_shape_preserves_rate_units_and_discards_op
 def test_paginated_shape_cannot_admit_ambiguous_multi_record_or_invalid_metadata(pagination):
     from pam.market.bond_reference import parse_reference
     with pytest.raises(ValueError):parse_reference('250003',paginated_raw(**pagination))
+
+
+def test_shared_host_readiness_does_not_restart_debt_for_unrelated_policy_versions(env):
+    from pam.market import source_policy as policy
+    from pam.market.bond_reference import ReferenceHTTP
+    from datetime import timedelta
+    sample=policy.ClockSample(NOW,1000.0)
+    policy.configure_policy('bond_refresh',expected_version=1,enabled=True)  # version2, reference policies stay1.
+    quote=policy.SourceCoordinator(clock=lambda:sample)
+    opportunity=quote.acquire_one_shot('CHINABOND_ABC_0002');claim=quote._claim_send(opportunity)
+    quote._authorize(claim,sample);quote._complete(opportunity,outcome='OK',feedback=(),wire=sample)
+    sample=policy.ClockSample(NOW+timedelta(seconds=3601),4601.0)
+    def sleep(seconds):
+        nonlocal sample
+        sample=policy.ClockSample(sample.utc+timedelta(seconds=seconds),sample.mono+seconds)
+    client=ReferenceHTTP(guard=lambda:None,coordinator=policy.SourceCoordinator(clock=lambda:sample),sleep=sleep,monotonic=lambda:sample.mono)
+    client.ready()
+    assert client.eligible('180004')  # Must not skip the first five seconds' worth of inventory.
+
+
+def test_same_process_reference_requests_wait_one_host_interval(env):
+    from pam.market import source_policy as policy
+    from pam.market.bond_reference import ReferenceHTTP
+    from datetime import timedelta
+    sample=policy.ClockSample(NOW,1000.0);sent=[]
+    def sleep(seconds):
+        nonlocal sample
+        sample=policy.ClockSample(sample.utc+timedelta(seconds=seconds),sample.mono+seconds)
+    def exchange(code,guard,mark_sent):
+        guard();mark_sent();sent.append(sample.mono)
+        return 200,raw(code),'application/json',(),sample.utc
+    client=ReferenceHTTP(guard=lambda:None,coordinator=policy.SourceCoordinator(clock=lambda:sample),sleep=sleep,monotonic=lambda:sample.mono,exchange=exchange)
+    client.fetch('250420');client.fetch('250430')
+    assert sent==[1000.0,1005.0]
+
+
+def test_observed_rated_bond_columns_are_bounded_but_not_promoted():
+    import json
+    from pam.market.bond_reference import parse_reference
+    value=json.loads(paginated_raw())
+    extra={'bondCredRateInstNo':'AGENCY','bondCredRateNo':'AAA','subjCredRateInstName':'PUBLIC_AGENCY','subjRateInstNo':'AGENCY'}
+    value['data']['list'][0].update(extra)
+    parsed=parse_reference('250003',json.dumps(value).encode())
+    assert not set(extra)&set(parsed['fields'])

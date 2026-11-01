@@ -267,7 +267,9 @@ class SourceCoordinator:
         interval = max(d['interval_seconds'], policy.min_interval_seconds if state.scope == 'policy' and d['closed_at'] else 0)
         until = _max_time(_dt(d['interval_until']), _dt(d['retry_until']),
             _dt(d['closed_at']) + timedelta(seconds=interval) if d['closed_at'] else None)
-        key = (state.pk, d['debt_version'], policy.version)
+        # Host/source debt belongs to the shared resource, not to the calling
+        # policy's version. Sibling policies must observe the same anchor.
+        key = (state.pk, d['debt_version'], policy.version if state.scope == 'policy' else 0)
         if key not in self._anchors:
             self._anchors[key] = sample.mono + max(interval, d['retry_seconds'])
         return until, self._anchors[key]
