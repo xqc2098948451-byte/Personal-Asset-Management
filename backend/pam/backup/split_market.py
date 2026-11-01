@@ -403,8 +403,9 @@ def _validate_projection(manifest, tables):
             projection['operational_state'] != 'NOT_IMPORTED_DISABLED_TRUSTED_DEFAULTS'):
         raise RestoreInvalid('MARKET_LATEST projection declaration differs.')
     inventory=set(contract.TABLES)
-    if contract.SCHEMA_VERSION==2 and 'market_bondreferencesnapshot'not in tables:
-        inventory.remove('market_bondreferencesnapshot')
+    if contract.SCHEMA_VERSION==2:
+        for table in ('market_bondreferencesnapshot','market_bondmetricsnapshot'):
+            if table not in tables:inventory.remove(table)
     for key in ('source_counts', 'omitted_counts', 'source_table_hashes'):
         if type(projection[key]) is not dict or set(projection[key]) != inventory:
             raise RestoreInvalid('MARKET_LATEST projection table inventory differs.')

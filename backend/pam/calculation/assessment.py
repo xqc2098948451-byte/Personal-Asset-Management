@@ -64,6 +64,7 @@ def calculate(capture):
     ctx = context_from(capture)
     p = json.loads(capture.manifest)
     metrics, positions, transit = {}, [], []
+    bond_results=[]
     leaves = p['market']
     status = DataStatus(p['data_status'])
     complete = {'equity', 'gold', 'bond', 'cash'} <= {c['module'] for c in p['confirmations']}
@@ -154,12 +155,43 @@ def calculate(capture):
                 reason=None if quote else Reason.INPUT_MISSING)
             metrics[key + '.market_value'] = make_metric(ctx, value, 'CNY', qdates, refs,
                 inputs={'quote': quote['identity'] if quote else None, 'face_amount_minor': data['face_amount_minor']}, reason=reason)
-            # WU018's admitted role currently cannot certify complete conventions.
-            readiness = calculation_readiness([l['data']['payload'] for l in leaves
-                if l['model'] == 'bond_instrument_revision' and l['data']['code'] == entity['bond_code']], ctx.valuation_date)
-            for metric, unit in (('ytm', 'DECIMAL_RATE'), ('duration', 'YEARS'), ('dv01', 'CNY_PER_1BP')):
-                unknown(key + '.' + metric, unit, refs=refs, dates=qdates,
-                    details={'reason': 'CURRENT_CONVENTIONS_UNPROVEN', 'missing': readiness['missing']})
+            derived=[l for l in leaves if l['model']=='bond_metric_snapshot'and quote
+                and l['data']['quote_id']==quote['identity']]
+            derived=derived[0]if len(derived)==1 else None
+            payload=derived['data']['payload']if derived else None
+            ready=payload is not None and payload['status']=='READY'
+            if derived:
+                mref=EntityRef('bond_metric_observation',UUID(derived['identity']),1);refs=(*refs,mref)
+                with arithmetic():
+                    cost=decimal_scaled(data['total_cost_minor'],2)
+                    profit=value-cost if value is not None else None
+                    returns=profit/cost if profit is not None and cost>0 else None
+                for suffix,v,unit in (('unrealized_pl',profit,'CNY'),('unrealized_return',returns,'fraction')):
+                    metrics[key+'.'+suffix]=make_metric(ctx,v,unit,qdates,refs,
+                        inputs={'quote':quote['identity'],'total_cost_minor':data['total_cost_minor']},
+                        reason=Reason.INPUT_MISSING if v is None else None)
+            face=decimal_scaled(data['face_amount_minor'],2)
+            for name,field,unit in (('ytm','ytm','DECIMAL_RATE'),('duration','modified_duration','YEARS'),('dv01','dv01_per_100','CNY_PER_1BP')):
+                if ready:
+                    with arithmetic():
+                        v=Decimal(payload['metrics'][field])*(face/100 if name=='dv01'else 1)
+                    metrics[key+'.'+name]=make_metric(ctx,v,unit,qdates,refs,
+                        inputs={'derived_snapshot':derived['identity'],'scope':payload['scope'],'quote_date':payload['quote_date']})
+                else:
+                    readiness=calculation_readiness([l['data']['payload'] for l in leaves
+                        if l['model']=='bond_instrument_revision' and l['data']['code']==entity['bond_code']],ctx.valuation_date)
+                    unknown(key+'.'+name,unit,refs=refs,dates=qdates,
+                        details={'reason':payload['reason']if payload else'CURRENT_CONVENTIONS_UNPROVEN','missing':readiness['missing']if not payload else[]})
+            if ready:
+                from pam.market.bond_calculation_terms import from_payload
+                terms=from_payload(payload['terms'])
+                for payment,amount in terms.cashflows:
+                    if payment>ctx.valuation_date:
+                        with arithmetic():cash_amount=amount*face/100
+                        metrics[key+'.cashflow.'+str(payment)]=make_metric(ctx,cash_amount,'CNY',qdates,refs,
+                            inputs={'derived_snapshot':derived['identity'],'contractual_payment_date':str(payment),'unadjusted':True})
+            bond_results.append(dict(value=value,face=face,cost=decimal_scaled(data['total_cost_minor'],2),
+                refs=refs,dates=qdates,payload=payload,ready=ready,key=key))
             positions.append(ValuedPosition(revision, 'bond', value, 'CNY', qdates, refs, value is not None,
                 None, None, None, reason, calculation_context_hash=ctx.input_hash))
     allocation = calculate_allocation(ctx, AllocationInput(AllocationStrategy(ctx.strategy_version_ref,
@@ -217,10 +249,37 @@ def calculate(capture):
                 if metric.value is not None and result.target.lower is not None and result.target.upper is not None else None,
             status=result.status, reason=result.reason))
     bond_refs = tuple(ref(a['reference']) for a in p['accounts'] if a['reference']['entity_type'] == 'bond_holding_revision')
+    derived_mode=any(l['model']=='bond_metric_snapshot'for l in leaves)
+    bond_dates=tuple({d for r in bond_results for d in r['dates']})
+    all_bond_refs=tuple({ref for r in bond_results for ref in r['refs']})
+    bond_complete=any(c['module']=='bond'for c in p['confirmations'])and bool(bond_results)
+    all_ready=bond_complete and all(r['ready']and r['value']is not None for r in bond_results)
+    bases={(r['payload']['metrics']['compounding'],r['payload']['metrics']['frequency'],r['payload']['quote_date'])
+        for r in bond_results if r['ready']}
+    compatible=len(bases)<=1
+    portfolio={}
+    if derived_mode:
+        with arithmetic():
+            total=sum((r['value']for r in bond_results),Decimal(0))if all_ready else None
+            for name,field in (('ytm','ytm'),('duration','modified_duration')):
+                portfolio[name]=sum((r['value']*Decimal(r['payload']['metrics'][field])for r in bond_results),Decimal(0))/total if total and compatible else None
+            portfolio['dv01']=sum((Decimal(r['payload']['metrics']['dv01_per_100'])*r['face']/100 for r in bond_results),Decimal(0))if all_ready and compatible else None
+            portfolio['face_amount']=sum((r['face']for r in bond_results),Decimal(0))if bond_complete else None
+            portfolio['total_cost']=sum((r['cost']for r in bond_results),Decimal(0))if bond_complete else None
+        for name,unit in (('dv01','CNY_PER_1BP'),('face_amount','CNY'),('total_cost','CNY')):
+            metrics['bond_portfolio.'+name]=make_metric(ctx,portfolio[name],unit,bond_dates,all_bond_refs,
+                inputs={'aggregation':'WU011_FULL_COVERAGE_MARKET_VALUE_WEIGHTED','compatible_yield_basis':compatible},
+                reason=Reason.INPUT_MISSING if portfolio[name]is None else None)
     for name, unit, domain, prefix in (('duration', 'years', RiskDomain.BOND_DURATION, 'bond.duration'),
             ('ytm', 'fraction', RiskDomain.BOND_YTM, 'bond.ytm')):
-        metric = unknown('bond_portfolio.' + name, unit, refs=bond_refs,
-            details={'reason': 'CURRENT_CONVENTIONS_UNPROVEN'})
+        if derived_mode:
+            metric=make_metric(ctx,portfolio[name],unit,bond_dates,all_bond_refs,
+                inputs={'aggregation':'WU011_FULL_COVERAGE_MARKET_VALUE_WEIGHTED','compatible_yield_basis':compatible},
+                reason=Reason.INPUT_MISSING if portfolio[name]is None else None)
+            metrics['bond_portfolio.'+name]=metric
+        else:
+            metric = unknown('bond_portfolio.' + name, unit, refs=bond_refs,
+                details={'reason': 'CURRENT_CONVENTIONS_UNPROVEN'})
         mode = parameter('bond.ytm.mode')
         interval_rule('bond_' + name, domain, metric, prefix, 'bond_portfolio', active=bool(bond_refs),
             mode=YTMMode(mode) if name == 'ytm' and mode is not None else None)

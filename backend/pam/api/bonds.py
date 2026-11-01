@@ -47,6 +47,8 @@ def quotes(ctx, query):
     refresh = BondQuoteRefreshState.objects.select_related('snapshot').filter(
         source__identifier='SOURCE05', source__version='2').first()
     grouped = {}
+    from pam.market.bond_metric_store import current_metrics,digest,input_key
+    derived=current_metrics(tuple(p.quote_id for p in pointers))
     for row in _current_quote_rows(pointers):
         # WU017 validates the admitted publication, exact side and provenance.
         grouped.setdefault(row.instrument_code, {})[row.side] = row
@@ -81,12 +83,23 @@ def quotes(ctx, query):
                 fetched_at=row.snapshot.raw_evidence.fetched_at if row else None,
                 not_evaluated_reason=None if row else 'ACCEPTED_QUOTE_SIDE_UNAVAILABLE')
             item[label + '_price'] = price
-            item[label + '_ytm'] = dict(value=decimal_string(row.ytm_value) if row else None,
+            calculated=derived.get(row.pk)if row else None
+            if calculated and (calculated.payload_hash!=digest(calculated.payload)
+                    or calculated.input_key!=input_key(row,calculated.reference)):
+                raise ValueError('BOND_METRIC_READ_BINDING')
+            ready=calculated is not None and calculated.payload['status']=='READY'
+            values=calculated.payload['metrics']if ready else{}
+            item[label + '_ytm'] = dict(value=values.get('ytm'),
                 unit='DECIMAL_RATE', origin=row.ytm_origin if row else 'SYSTEM_CALCULATED',
-                status=row.ytm_status if row else 'NOT_EVALUATED',
-                reason=row.ytm_reason if row else 'ACCEPTED_QUOTE_SIDE_UNAVAILABLE',
+                status='EVALUATED'if ready else'NOT_EVALUATED',
+                reason=None if ready else calculated.payload['reason']if calculated else'BOND_METRICS_NOT_COMPUTED'if row else'ACCEPTED_QUOTE_SIDE_UNAVAILABLE',
                 quote_id=str(row.pk) if row else None, quote_date=price['quote_date'],
-                source_refs=price['source_refs'], used_in_current_run=used)
+                source_refs=price['source_refs'], used_in_current_run=bool(calculated and ctx.used('bond_metric_snapshot',calculated.pk)),
+                metric_snapshot_id=str(calculated.pk)if calculated else None,
+                reference_observed_at=calculated.reference.observed_at if calculated and calculated.reference else None,
+                computed_at=calculated.computed_at if calculated else None,
+                scope=calculated.payload['scope']if calculated else None,
+                modified_duration=values.get('modified_duration'),dv01_per_100=values.get('dv01_per_100'))
             item['quote_date'][label] = price['quote_date']
         output.append(item)
     return page(output, query)
@@ -100,11 +113,23 @@ def cashflows(ctx, query):
     code = query.get('instrument_code')
     if code is not None and code not in {h['asset_code'] for h in holdings}:
         raise AssetReadError('NOT_FOUND', 404)
-    rows, pagination = page([], query)
+    output=[];ready_codes=set()
+    for h in holdings:
+        if code is not None and h['asset_code']!=code:continue
+        prefix='bond.'+h['revision_id']+'.cashflow.'
+        for key in sorted(ctx.metrics):
+            if key.startswith(prefix):
+                output.append(dict(instrument_code=h['asset_code'],date=key[len(prefix):],
+                    amount=metric(ctx,key),date_basis='CONTRACTUAL_UNADJUSTED',received=False))
+                ready_codes.add(h['asset_code'])
+    output.sort(key=lambda r:(r['date'],r['instrument_code']))
+    rows, pagination = page(output, query)
     contracts = [dict(instrument_code=l['data']['code'], contract_revision_id=l['identity'])
         for l in ctx.manifest['market'] if l['model'] == 'bond_instrument_revision'
         and l['data']['code'] in {h['asset_code'] for h in holdings}
         and (code is None or code == l['data']['code'])]
-    return dict(cashflows=rows, coverage='NOT_EVALUATED', status='NOT_EVALUATED',
-        reason='CASHFLOW_INPUT_UNAVAILABLE', contract_revisions=contracts,
+    eligible={h['asset_code']for h in holdings if code is None or h['asset_code']==code}
+    full=bool(eligible)and eligible<=ready_codes
+    return dict(cashflows=rows, coverage='FULL'if full else'PARTIAL'if output else'NOT_EVALUATED', status='EVALUATED'if full else'NOT_EVALUATED',
+        reason='CONTRACTUAL_DATE_ESTIMATE'if full else'CASHFLOW_PARTIAL'if output else'CASHFLOW_INPUT_UNAVAILABLE', contract_revisions=contracts,
         run_id=ctx.run_id, valuation_binding='IN_CURRENT_RUN', unit='CNY'), pagination

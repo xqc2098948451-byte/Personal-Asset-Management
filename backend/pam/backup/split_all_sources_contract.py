@@ -36,6 +36,7 @@ MAX_PACKAGE_BYTES = legacy.MAX_PACKAGE_BYTES
 MAX_PRIVATE_BYTES = legacy.MAX_PRIVATE_BYTES
 STATE_COLUMNS = legacy.STATE_COLUMNS
 TABLES = {**legacy.TABLES,
+'market_bondmetricsnapshot': tuple('id quote_id reference_id input_key payload payload_hash computed_at'.split()),
 'market_bondreferencesnapshot': tuple('id source_id evidence_id code payload payload_hash observed_at'.split()),
 'market_pinrelease': tuple('group owner_id reason released_at'.split()),
 'market_rawbodywriteintent': tuple('id source_id profile_id profile_version validator_binding http_method host path request_sha256 request_context response_sha256 expected_size mime_type captured_at prepared_at state published_evidence_id reconciliation_reason'.split()),
@@ -67,18 +68,21 @@ UNSUPPORTED = ('bondquoterefreshstate',)
 
 
 def records(tables, table):
-    if table=='market_bondreferencesnapshot' and table not in tables:return []  # Old sealed v2 packages have no such rows.
+    if table in ('market_bondreferencesnapshot','market_bondmetricsnapshot') and table not in tables:return []
     return [dict(zip(TABLES[table], row, strict=True)) for row in tables[table]['rows']]
 
 
 def read_tables(database, allowlist=TABLES):
-    if 'market_bondreferencesnapshot'in allowlist and not database.execute("PRAGMA table_info('market_bondreferencesnapshot')").fetchone():
-        allowlist={k:v for k,v in allowlist.items()if k!='market_bondreferencesnapshot'}
+    for table in ('market_bondreferencesnapshot','market_bondmetricsnapshot'):
+        if table in allowlist and not database.execute('PRAGMA table_info('+table+')').fetchone():
+            allowlist={k:v for k,v in allowlist.items()if k!=table}
     return legacy.read_tables(database, allowlist)
 
 
 def validate_tables(tables):
-    allowlist=TABLES if 'market_bondreferencesnapshot'in tables else {k:v for k,v in TABLES.items()if k!='market_bondreferencesnapshot'}
+    allowlist={k:v for k,v in TABLES.items()if k in tables or k not in('market_bondreferencesnapshot','market_bondmetricsnapshot')}
+    if 'market_bondmetricsnapshot'in tables and 'market_bondreferencesnapshot'not in tables:
+        raise RestoreInvalid('MARKET_LATEST impossible derived schema prefix.')
     legacy.validate_tables(tables, allowlist=allowlist)
 
 
@@ -275,11 +279,13 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         # Each clean method here is archive-local, with no ORM query. Related
         # objects were resolved above; the archive cannot cause a live DB read.
         for table in ('market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
-            'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_funduniversesnapshot',
+            'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
             'market_funduniversevalidationclosure','market_purchaseconstraintobservation','market_purchaseconstraintartifact',
             'market_purchaseconstraintvalidationwindow','market_purchaseconstraintvalidationclosure','market_rawbodywriteintent'):
             for obj in objects[table].values(): obj.clean()
+        if any(obj.computed_at>cutoff for obj in objects['market_bondmetricsnapshot'].values()):
+            raise ValueError('Derived bond computation lies after snapshot cutoff')
         from pam.market.universe_store import _official_dates
         from pam.market.universe import validate_member_payload
         for snapshot in objects['market_funduniversesnapshot'].values():
@@ -385,6 +391,11 @@ def validate_projection_extra(projection,tables):
 def validate_body_provenance(tables, read_body, snapshot_at):
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
     objects=_objects(tables)
+    from pam.market.bond_metric_store import build_payload
+    for row in objects['market_bondmetricsnapshot'].values():
+        r=row.reference
+        expected=build_payload(row.quote,r,read_body(r.evidence.body_id)if r else None)
+        if row.payload!=expected:raise RestoreInvalid('MARKET_LATEST derived bond original differs.')
     from pam.market.bond_conventions import DOCUMENTS,parse_listing
     for revision in objects['market_bondinstrumentrevision'].values():
         parsed=parse_listing(DOCUMENTS[revision.source.identifier],read_body(revision.evidence.body_id),
@@ -583,6 +594,8 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
         for t in ('market_bondquoteside','market_bondquotepublication'):
             for r in rows[t]:
                 if r['snapshot_id'] in selected['market_bondquotesnapshot']: take(t,r)
+        for r in rows['market_bondmetricsnapshot']:
+            if r['quote_id']in selected['market_bondquoteside']:take('market_bondmetricsnapshot',r)
         for pin in rows['market_retentionpin']:
             if pin['owner_id']=='bond-reference-current' and UUID(pin['reference']).hex in selected['market_bondreferencesnapshot']:
                 take('market_retentionpin',pin)
@@ -695,6 +708,7 @@ def import_projection(database, tables):
         sides={r['id']:r for r in records(tables,'market_bondquoteside')}
         for row in records(tables,'market_bondquotecurrent'):
             insert('market_bondquotecurrent',row,('bond-quote-publish',sides[row['quote_id']]['snapshot_id']))
+        for row in records(tables,'market_bondmetricsnapshot'):insert('market_bondmetricsnapshot',row)
         for row in records(tables,'market_bondenrichmentrequest'): insert('market_bondenrichmentrequest',row)
         for row in records(tables,'market_pinrelease'):
             insert('market_pinrelease',row,('release',row['group']))

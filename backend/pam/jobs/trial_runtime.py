@@ -174,10 +174,20 @@ def accepted_input_config(profile, context, *, at):
         ids.extend(row.pk for row in selection.rows)
     if len(ids) > 1024:
         raise ValueError('Trial exact input bound exceeded.')
+    bond_inputs={}
+    if is_all_confirmed(profile):
+        from pam.accounts.models import BondHolding
+        from pam.market.models import BondQuoteCurrent
+        from pam.market.bond_metric_store import current_metrics
+        codes=set(BondHolding.objects.filter(owner_id=profile.synthetic_owner_id).values_list('instrument__bond_code',flat=True))
+        quote_ids=tuple(BondQuoteCurrent.objects.filter(instrument_code__in=codes,source__identifier='SOURCE05',
+            source__version='2',side='CLIENT_SELL',price_basis='DIRTY',currency='CNY',face_unit=100).values_list('quote_id',flat=True))
+        derived=current_metrics(quote_ids)
+        bond_inputs=dict(bond_quote_ids=quote_ids,bond_metric_ids=tuple(r.pk for r in derived.values()))
     return dict(owner_id=profile.synthetic_owner_id, strategy_version_id=strategy.pk,
         valuation_date=at.astimezone(ZoneInfo('Asia/Shanghai')).date(), valuation_at=at,
         observation_ids=tuple(sorted(set(ids), key=str)), data_status='CONFLICT' if conflict else 'MISSING',
-        expected_generation=generation, expected_market_generation=market_generation)
+        expected_generation=generation, expected_market_generation=market_generation,**bond_inputs)
 
 
 def _same_inputs(owner_id, config):
@@ -199,6 +209,12 @@ def trial_valuation_handler(profile, owners, *, clock=timezone.now):
     from .valuation_refresh import ValuationRefreshJob
     def handler(context):
         check_job_scope(profile, context, 'callback')
+        from pam.config.trial_sources import is_all_confirmed
+        if is_all_confirmed(profile):
+            from pam.market.bond_metric_store import refresh_metrics
+            from pam.market.evidence import BodyStore
+            refresh_metrics(BodyStore(profile.data_root/'raw-bodies'),at=clock(),
+                guard=lambda:check_job_scope(profile,context,'publication'))
         config = accepted_input_config(profile, context, at=clock())
         if _same_inputs(profile.synthetic_owner_id, config):
             check_job_scope(profile, context, 'publication')

@@ -1,0 +1,21 @@
+import { test, expect } from '@playwright/test'
+import { installReads } from './read-support'
+import { quotedBonds } from './fixtures/bond-quotes'
+import { clone, wire } from './fixtures/read'
+
+test('persisted public risk metrics and captured contractual cashflows are visible', async ({ page }) => {
+  const quotes = quotedBonds()
+  quotes.data[0]!.client_sell_ytm = { ...quotes.data[0]!.client_sell_ytm, value: '0.021', status: 'EVALUATED', reason: null,
+    ...{ modified_duration: '3.4567', dv01_per_100: '0.034567' } }
+  const flows = clone(wire.assets.cashflows)
+  const amount = { ...clone(wire.assets.bonds.data.market_value), value: '123.45', state: 'EVALUATED', not_evaluated_reason: null }
+  Object.assign(flows.data, { cashflows: [{ instrument_code: '999000', date: '2027-01-25', amount, date_basis: 'CONTRACTUAL_UNADJUSTED', received: false }],
+    status: 'EVALUATED', coverage: 'FULL', reason: 'CONTRACTUAL_DATE_ESTIMATE' })
+  await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quotes, '/api/v1/bonds/cashflows/?limit=50&offset=0': flows })
+  await page.goto('/bonds')
+  const table = page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: '修正久期（年）', exact: true }) })
+  await expect(table).toContainText('3.4567')
+  await expect(table).toContainText('0.034567')
+  await expect(page.getByRole('table').filter({ has: page.getByRole('columnheader', { name: '票息及本金合计（元）' }) })).toContainText('123.45')
+  await expect(page.getByText(/当前报价缺少可计算YTM的完整合同资料/)).toHaveCount(0)
+})

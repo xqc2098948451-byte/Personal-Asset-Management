@@ -20,9 +20,12 @@ MONTH='452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208'
 FILES=frozenset(('runtime.py','backup_runtime.py','retirement.py',
  'market/registry.py','market/official_profiles.py','market/source_policy.py','market/official_transport.py',
  'market/reference_models.py','market/bond_reference.py','market/bond_reference_transport.py',
+ 'market/metric_models.py','market/bond_metric_store.py','market/bond_calculation_terms.py',
  'market/bond_reference_job.py','market/confirmed_bonds.py','market/bond_quote_store.py',
  'market/collection_reports.py','market/adapters/bond_contracts.py',
- 'market/migrations/0021_bond_reference_snapshot.py','api/bonds.py',
+ 'market/migrations/0021_bond_reference_snapshot.py','market/migrations/0022_bond_metric_snapshot.py','api/bonds.py',
+ 'calculation/inputs.py','calculation/assessment.py','calculation/bonds/market_metrics.py',
+ 'jobs/valuation_refresh.py','jobs/trial_runtime.py',
  'backup/schema_compat.py','backup/split_all_sources_contract.py','backup/split_market.py','backup/split_restore.py',
  'pam_bond_reference_migrations/__init__.py'))
 REFERENCE_SCOPE=dict(kind='OWNER_BANK_AWARE_CACHE_FIRST_REFERENCE_20261101',
@@ -31,6 +34,11 @@ REFERENCE_SCOPE=dict(kind='OWNER_BANK_AWARE_CACHE_FIRST_REFERENCE_20261101',
     maximum_requests_per_batch=1024,maximum_batches_per_local_day=12,
     lookup='ALL_CACHE_CHECKS_BEFORE_NETWORK',reuse='VERIFIED_COMPLETE_BASIC_REFERENCE_BY_CODE',
     quote_dependency='BANK_AND_CODE',formal_source_admission=False)
+CALCULATION_SCOPE=dict(kind='REFERENCE_PLAIN_CONTRACTUAL_DATE_ESTIMATE',
+    version='CN_CONTRACTUAL_DATE_CASHFLOW_V1',maximum_current_codes=1024,
+    network_requests=0,trigger='EXISTING_VALUATION_JOB',quote_source=['SOURCE05','2','ABC','0002'],
+    price='DIRTY_CNY_PER_100_FACE',settlement='QUOTE_DATE_T0',calendar='CONTRACTUAL_UNADJUSTED',
+    legal_effectivity='UNKNOWN',old_quote_rows='IMMUTABLE',capture='HELD_EXACT_INPUTS_ONLY')
 
 
 def checked(path):
@@ -45,11 +53,12 @@ def verify(expected):
     here=Path(__file__).absolute().parent;raw=checked(here/'manifest.json')
     if sha256(raw).hexdigest()!=expected or os.getuid()!=1006:raise ValueError('REFERENCE_EXTENSION_MANIFEST')
     m=json.loads(raw)
-    if (set(m)!={'kind','source_commit','base_release','base_rc_sha256','profile_sha256','month_sha256','files','entries','backup_prior','reference_scope'}
-        or m['kind']!='PAMCodeDrivenBondReferenceV1' or re.fullmatch(r'[0-9a-f]{40}',m['source_commit'])is None
+    if (set(m)!={'kind','source_commit','base_release','base_rc_sha256','profile_sha256','month_sha256','files','entries','backup_prior','reference_scope','calculation_scope'}
+        or m['kind']!='PAMCodeDrivenBondReferenceV2Metrics' or re.fullmatch(r'[0-9a-f]{40}',m['source_commit'])is None
         or here!=ROOT/'releases'/('bond-reference-'+m['source_commit'])
         or m['base_release']!=str(BASE) or m['base_rc_sha256']!=RC
-        or m['profile_sha256']!=PROFILE or m['month_sha256']!=MONTH or set(m['files'])!=FILES or m['reference_scope']!=REFERENCE_SCOPE):
+        or m['profile_sha256']!=PROFILE or m['month_sha256']!=MONTH or set(m['files'])!=FILES or m['reference_scope']!=REFERENCE_SCOPE
+        or m['calculation_scope']!=CALCULATION_SCOPE):
         raise ValueError('REFERENCE_EXTENSION_SCOPE')
     for name,info in m['files'].items():
         value=checked(here/name)
@@ -69,14 +78,16 @@ def install(expected,*,activate=False):
     sys.path.insert(0,str(BASE/'backend'))
     from pam.config.trial_profile import validate_code_seal
     validate_code_seal(BASE,checked(BASE/'rc-manifest.json'),version=2)
-    for name,relative in (('pam.market','market'),('pam.market.adapters','market/adapters'),('pam.backup','backup'),('pam.api','api')):
+    for name,relative in (('pam.market','market'),('pam.market.adapters','market/adapters'),('pam.backup','backup'),('pam.api','api'),
+            ('pam.calculation','calculation'),('pam.calculation.bonds','calculation/bonds'),('pam.jobs','jobs')):
         package=importlib.import_module(name)
         if str(here/relative)not in package.__path__:package.__path__.insert(0,str(here/relative))
     import django
     django.setup()
     # Base model identities stay intact. Only the new model is registered.
-    from pam.market import models,reference_models
+    from pam.market import models,reference_models,metric_models
     models.BondReferenceSnapshot=reference_models.BondReferenceSnapshot
+    models.BondMetricSnapshot=metric_models.BondMetricSnapshot
     # MigrationLoader deliberately reloads an imported migration package. A
     # one-time __path__ mutation is lost on reload; this explicit package
     # reconstructs both sealed paths every time its initializer is executed.

@@ -4,6 +4,7 @@ from .restore import RestoreInvalid
 
 REFERENCE_MIGRATION=('market','0021_bond_reference_snapshot')
 DCA_MIGRATION=('accounts','0008_independent_dca_plan')
+METRIC_MIGRATION=('market','0022_bond_metric_snapshot')
 
 def trusted_migrations(value):
     current=set(MigrationLoader(None).disk_migrations)
@@ -11,9 +12,11 @@ def trusted_migrations(value):
         return False
     recorded={tuple(x)for x in value}
     if value!=[list(x)for x in sorted(recorded)]:return False
-    optional={REFERENCE_MIGRATION,DCA_MIGRATION}&current
-    return any(recorded==current-removed for removed in (
-        set(), *({item} for item in optional), optional))
+    prefixes=[current]
+    if METRIC_MIGRATION in current:prefixes.append(current-{METRIC_MIGRATION})
+    if REFERENCE_MIGRATION in current:prefixes.append(current-{METRIC_MIGRATION,REFERENCE_MIGRATION})
+    return any(recorded==prefix-removed for prefix in prefixes for removed in (
+        set(), {DCA_MIGRATION}&current))
 
 def targets(value,loader):
     if not trusted_migrations(value):raise RestoreInvalid('Untrusted historical schema.')
