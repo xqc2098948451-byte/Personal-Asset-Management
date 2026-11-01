@@ -1,5 +1,5 @@
 """SOURCE06 current-quote/protected-code queue and bounded reference drain."""
-from django.db.models import Max
+from django.db.models import Max, OuterRef, Subquery
 from pam.core.transactions import run_short_write
 from pam.jobs.scheduler import commit_batch,BatchResult,JobOutcome
 from pam.jobs.market_refresh import MarketJobFailure
@@ -9,6 +9,69 @@ from .adapters.bond_contracts import BondContractAdapter
 from .bond_reference import choose_batch,reference_spec,register_source,ReferenceHTTP,ReferenceStore
 from .collection_reports import BudgetUnavailable
 from .confirmed_bonds import shanghai_day
+
+BASIC_FIELDS=('bondCode','bondName','issuer','currencyDesc','bondAccruedDate','bondMaturityDate','couponIntrstRate','intrstPayPeriod')
+
+
+def bank_code_inventory(entries):
+    """Deduplicate within each bank; reference facts alone are shared by code."""
+    import re
+    from .bond_conventions import validate_code
+    pairs=set()
+    for bank,code in entries:
+        if type(bank)is not str or re.fullmatch(r'[0-9]{4}',bank)is None:raise ValueError('BOND_REFERENCE_BANK_ID')
+        pairs.add((bank,validate_code(code)))
+    if len(pairs)>2048:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
+    return dict(bank_codes=[list(v)for v in sorted(pairs)],reference_codes=sorted({code for _,code in pairs}))
+
+
+def reference_inventory(codes,store):
+    """Finish all cache checks, including raw provenance, before network IO."""
+    from hashlib import sha256
+    from django.core.exceptions import ValidationError
+    from .bond_reference import parse_reference
+    from .models import BondReferenceSnapshot
+    from .bond_conventions import validate_code
+    codes=tuple(sorted({validate_code(code)for code in codes}))
+    if len(codes)>1024:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
+    latest=BondReferenceSnapshot.objects.filter(code=OuterRef('code')).order_by('-observed_at','-id').values('id')[:1]
+    rows=BondReferenceSnapshot.objects.filter(code__in=codes,pk=Subquery(latest)).select_related('source','evidence__source','evidence__body')
+    cached=[];incomplete={}
+    for row in rows:
+        try:
+            row.clean()
+            body=store.read(row.evidence.body_id)
+            if sha256(body).hexdigest()!=row.evidence.body_id or parse_reference(row.code,body)!=row.payload:
+                raise ValueError('BOND_REFERENCE_CACHE_EVIDENCE')
+            missing=[key for key in BASIC_FIELDS if row.payload['fields'].get(key)in(None,'','-','--','/')]
+            if missing:incomplete[row.code]=missing
+            else:cached.append(row.code)
+        except (ValidationError,ValueError,TypeError,KeyError,OSError):
+            incomplete[row.code]=['INVALID_OR_UNAVAILABLE_EVIDENCE']
+    cached=sorted(cached)
+    return dict(codes=list(codes),cached=cached,missing=sorted(set(codes)-set(cached)),incomplete=incomplete)
+
+
+def claim_reference_inventory(context,inventory,*,clock):
+    """Additive exact inventory receipt; never reset legacy daily budgets."""
+    from hashlib import sha256
+    from .contracts import canonical
+    from pam.jobs.models import SystemSetting
+    from pam.core.values import require_utc
+    from .bond_conventions import validate_code
+    codes=inventory['missing']
+    if type(codes)is not list or not 0<len(codes)<=1024 or len(set(codes))!=len(codes):
+        raise ValueError('BOND_REFERENCE_INVENTORY_BOUND')
+    for code in codes:validate_code(code)
+    stamp=clock();require_utc(stamp)
+    value=dict(kind='CACHE_FIRST_CODE_INVENTORY_V2',run_id=str(context.ref.run_id),
+        inventory=inventory,inventory_sha256=sha256(canonical(inventory).encode()).hexdigest(),claimed_at=stamp.isoformat())
+    key='bond-reference-inventory-v2:'+str(context.ref.run_id)
+    def claim():
+        prior=SystemSetting.objects.filter(pk=key).first()
+        if prior is not None:raise BudgetUnavailable('SOURCE06_INVENTORY_ALREADY_CLAIMED')
+        SystemSetting.objects.create(key=key,version=1,value=value)
+    run_short_write(claim)
 
 def sync_scope(store,owners,*,as_of):
     """Read codes only. Existing personal quantities/costs are never read."""
@@ -29,7 +92,14 @@ def sync_scope(store,owners,*,as_of):
     protected=tuple(BondHolding.objects.filter(archived_at__isnull=True).values_list('instrument__bond_code',flat=True).distinct()[:1025])
     if len(protected)>1024:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
     if protected:adapter.enrich_codes(protected,protected_codes=(),origin='PROTECTED',reference='ACTIVE_HOLDINGS_REFERENCE_V1',as_of=as_of,collect=False)
-    codes=set(BondQuoteCurrent.objects.values_list('instrument_code',flat=True))|set(protected)
+    # The current admitted quotation profile binds exactly bank0002. A future
+    # bank needs its own admitted profile/source; never silently merge sources.
+    pairs=[]
+    for row in BondQuoteSide.objects.filter(pk__in=current).select_related('snapshot__source'):
+        if row.snapshot.source.identifier!='SOURCE05':raise ValueError('BOND_REFERENCE_BANK_SCOPE_UNDECLARED')
+        pairs.append(('0002',row.instrument_code))
+    scoped=bank_code_inventory(pairs)
+    codes=set(scoped['reference_codes'])|set(protected)
     if len(codes)>1024:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')
     return tuple(sorted(codes))
 
@@ -40,6 +110,13 @@ def collect_references(collector,context):
     if not codes:
         collector._report(context,'SOURCE06','SKIPPED',started=started,reason='NO_CURRENT_QUOTE_OR_PROTECTED_CODE')
         return JobOutcome(True)
+    missing_only=getattr(collector,'reference_missing_only',False)
+    inventory=reference_inventory(codes,collector.store)if missing_only else None
+    if inventory is not None:
+        codes=tuple(inventory['missing'])
+        if not codes:
+            collector._report(context,'SOURCE06','SKIPPED',started=started,reason='SOURCE06_REFERENCES_ALREADY_PRESENT')
+            return JobOutcome(True)
     guard=lambda:collector._scope(context,'wire')
     if collector.reference_client is None:
         from .source_policy import SourceCoordinator
@@ -47,8 +124,12 @@ def collect_references(collector,context):
     client=collector.reference_client
     if isinstance(client,ReferenceHTTP):
         from pam.jobs.models import JobRun
+        from datetime import timedelta
         client.guard=guard
-        client.coordinator._bind_approved_slot(JobRun.objects.get(pk=context.ref.run_id).scheduled_slot)
+        run=JobRun.objects.get(pk=context.ref.run_id)
+        client.coordinator._bind_approved_slot(run.scheduled_slot)
+        cutoff=run.scheduled_slot+timedelta(seconds=840)
+    else:cutoff=None
     # A SOURCE05 pending send or Retry-After must defer this batch before its
     # once-per-day SOURCE06 opportunity is spent. Never reset shared host state.
     try:client.ready()
@@ -60,24 +141,39 @@ def collect_references(collector,context):
     checked={identifiers[r['source__identifier']]:r['checked']for r in latest}
     selected=[]
     remaining=set(codes)
-    while remaining and len(selected)<7:
+    while remaining and len(selected)<(1024 if missing_only else 7):
         group=choose_batch(remaining,checked)
         remaining.difference_update(group)
         for code in group:
             if client.eligible(code):selected.append(code)
-            if len(selected)==7:break
+            if len(selected)==(1024 if missing_only else 7):break
+        if missing_only:
+            # choose_batch is a seven-item fair selector only; loop through the
+            # whole missing inventory instead of spending a seven-code quota.
+            if remaining:continue
+            break
     if not selected:
         collector._report(context,'SOURCE06','SKIPPED',started=started,reason='SOURCE06_REFERENCE_CODE_DEBT')
         return JobOutcome(True)
-    if collector.batch_claimer is None:raise MarketJobFailure('SOURCE_BUDGET')
-    try:collector.batch_claimer(context)
+    if isinstance(client,ReferenceHTTP):client.maximum_requests=len(selected)
+    if not missing_only and collector.batch_claimer is None:raise MarketJobFailure('SOURCE_BUDGET')
+    try:
+        if missing_only:
+            claim=getattr(collector,'reference_inventory_claimer',None)
+            if claim is None:claim=lambda c,i:claim_reference_inventory(c,i,clock=collector.clock)
+            collector._scope(context,'publication');claim(context,inventory)
+        else:collector.batch_claimer(context)
     except BudgetUnavailable:
         collector._report(context,'SOURCE06','SKIPPED',started=started,reason='SOURCE06_BUDGET_UNAVAILABLE')
         return JobOutcome(True)
     client.requested=0
     store=ReferenceStore(collector.store,collector.owners)
-    items=[];refs=[];evidence=[];received=0;failed=0
+    items=[];refs=[];evidence=[];received=0;failed=0;consecutive_failures=0
     for code in selected:
+        # Leave room for the bounded final request and publication/reporting
+        # before the existing fifteen-minute slot closes. Next slot resumes
+        # through a new whole-scope cache check; no forced catch-up or retry.
+        if missing_only and cutoff is not None and collector.clock()>=cutoff:break
         key='reference:'+code
         if collector._done(context,key):continue
         collector._scope(context,'publication')
@@ -95,12 +191,17 @@ def collect_references(collector,context):
             row=store.publish(code,response,commit=commit,stage_guard=lambda:collector._scope(context,'publication'))
             ref=dict(kind='bond_reference',id=str(row.pk));refs.append(ref);evidence.append(str(row.evidence_id))
             items.append(dict(code=code,status='PUBLISHED',business_date=None,evidence_refs=[str(row.evidence_id)],publication_refs=[ref],reason='OBSERVED_REFERENCE_ONLY'))
-        except Exception:
-            failed+=1
+            consecutive_failures=0
+        except Exception as error:
+            failed+=1;consecutive_failures+=1
             collector._scope(context,'publication')
             # An attempt is durable for fair scheduling; never replace old facts.
             run_short_write(lambda:SourceValidationRecord.objects.create(source=source,access_success=False,parse_success=False,new_data_date=None))
-            items.append(dict(code=code,status='FAILED',business_date=None,evidence_refs=[],publication_refs=[],reason='SOURCE06_REFERENCE_FETCH_OR_PARSE_FAILED'))
+            import re
+            reason=str(error)
+            if re.fullmatch(r'BOND_REFERENCE_[A-Z0-9_]{1,70}',reason)is None:reason='SOURCE06_REFERENCE_FETCH_OR_PARSE_FAILED'
+            items.append(dict(code=code,status='FAILED',business_date=None,evidence_refs=[],publication_refs=[],reason=reason))
+            if missing_only and consecutive_failures>=2:break
             try:client.ready()
             except (BudgetUnavailable,ValueError):break
     if refs:collector._witness(context,'SOURCE06',refs)

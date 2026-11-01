@@ -97,9 +97,11 @@ def choose_batch(codes,checked,*,limit=7):
 
 class ReferenceHTTP:
     """Dedicated code policies share SOURCE05's actual host lock/debt."""
-    def __init__(self,*,guard,coordinator=None,exchange=None,sleep=time.sleep,monotonic=time.monotonic):
+    def __init__(self,*,guard,coordinator=None,exchange=None,sleep=time.sleep,monotonic=time.monotonic,maximum_requests=7):
         from .bond_reference_transport import exchange as default_exchange
         from .source_policy import SourceCoordinator
+        if type(maximum_requests)is not int or not 1<=maximum_requests<=1024:raise ValueError('BOND_REFERENCE_WIRE_BOUND')
+        self.maximum_requests=maximum_requests
         self.guard,self.coordinator,self.exchange=guard,coordinator or SourceCoordinator(),exchange or default_exchange
         self.sleep,self.monotonic=sleep,monotonic;self.next_at=0.0;self.requested=0
     def ready(self):
@@ -131,7 +133,7 @@ class ReferenceHTTP:
         from .official_profiles import reference_profile
         from .official_network import TransportRejected
         reference_spec(code)
-        if self.requested>=7:raise ValueError('BOND_REFERENCE_WIRE_BOUND')
+        if self.requested>=self.maximum_requests:raise ValueError('BOND_REFERENCE_WIRE_BOUND')
         wait=max(0,self.next_at-self.monotonic())
         if wait:self.sleep(wait)
         profile=reference_profile(code);register_reference_policy(code)
