@@ -26,8 +26,10 @@ FILES=frozenset(('runtime.py','backup_runtime.py','retirement.py',
  'market/migrations/0021_bond_reference_snapshot.py','market/migrations/0022_bond_metric_snapshot.py','api/bonds.py',
  'calculation/inputs.py','calculation/assessment.py','calculation/bonds/market_metrics.py',
  'jobs/valuation_refresh.py','jobs/trial_runtime.py',
+ 'accounts/confirmation.py','accounts/funds.py','accounts/models.py','accounts/migrations/0008_independent_dca_plan.py',
+ 'api/holdings.py','history/provenance.py','backup/restore.py','backup/split_contract.py',
  'backup/schema_compat.py','backup/split_all_sources_contract.py','backup/split_market.py','backup/split_restore.py',
- 'pam_bond_reference_migrations/__init__.py'))
+ 'pam_bond_reference_migrations/__init__.py','pam_dca_migrations/__init__.py'))
 REFERENCE_SCOPE=dict(kind='OWNER_BANK_AWARE_CACHE_FIRST_REFERENCE_20261101',
     codes='CURRENT_ACCEPTED_QUOTE_OR_ACTIVE_HOLDING',maximum_codes=1024,
     host='www.chinabond.com.cn',path='/cbiw/GetBase/queryBondByCode',method='POST',
@@ -79,7 +81,8 @@ def install(expected,*,activate=False):
     from pam.config.trial_profile import validate_code_seal
     validate_code_seal(BASE,checked(BASE/'rc-manifest.json'),version=2)
     for name,relative in (('pam.market','market'),('pam.market.adapters','market/adapters'),('pam.backup','backup'),('pam.api','api'),
-            ('pam.calculation','calculation'),('pam.calculation.bonds','calculation/bonds'),('pam.jobs','jobs')):
+            ('pam.calculation','calculation'),('pam.calculation.bonds','calculation/bonds'),('pam.jobs','jobs'),
+            ('pam.accounts','accounts'),('pam.history','history')):
         package=importlib.import_module(name)
         if str(here/relative)not in package.__path__:package.__path__.insert(0,str(here/relative))
     import django
@@ -93,7 +96,7 @@ def install(expected,*,activate=False):
     # reconstructs both sealed paths every time its initializer is executed.
     sys.path.insert(0,str(here))
     from django.conf import settings
-    settings.MIGRATION_MODULES={**settings.MIGRATION_MODULES,'market':'pam_bond_reference_migrations'}
+    settings.MIGRATION_MODULES={**settings.MIGRATION_MODULES,'market':'pam_bond_reference_migrations','accounts':'pam_dca_migrations'}
     if activate:
         from pam.jobs import trial_runtime
         original=trial_runtime._build_confirmed_handlers
