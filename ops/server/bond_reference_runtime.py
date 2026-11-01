@@ -23,7 +23,8 @@ FILES=frozenset(('runtime.py','backup_runtime.py','retirement.py',
  'market/bond_reference_job.py','market/confirmed_bonds.py','market/bond_quote_store.py',
  'market/collection_reports.py','market/adapters/bond_contracts.py',
  'market/migrations/0021_bond_reference_snapshot.py','api/bonds.py',
- 'backup/schema_compat.py','backup/split_all_sources_contract.py','backup/split_market.py','backup/split_restore.py'))
+ 'backup/schema_compat.py','backup/split_all_sources_contract.py','backup/split_market.py','backup/split_restore.py',
+ 'pam_bond_reference_migrations/__init__.py'))
 REFERENCE_SCOPE=dict(kind='OWNER_QUOTE_DRIVEN_REFERENCE_ADDENDUM_20261101',
     codes='CURRENT_ACCEPTED_QUOTE_OR_ACTIVE_HOLDING',maximum_codes=1024,
     host='www.chinabond.com.cn',path='/cbiw/GetBase/queryBondByCode',method='POST',
@@ -74,8 +75,12 @@ def install(expected,*,activate=False):
     # Base model identities stay intact. Only the new model is registered.
     from pam.market import models,reference_models
     models.BondReferenceSnapshot=reference_models.BondReferenceSnapshot
-    import pam.market.migrations
-    pam.market.migrations.__path__.insert(0,str(here/'market/migrations'))
+    # MigrationLoader deliberately reloads an imported migration package. A
+    # one-time __path__ mutation is lost on reload; this explicit package
+    # reconstructs both sealed paths every time its initializer is executed.
+    sys.path.insert(0,str(here))
+    from django.conf import settings
+    settings.MIGRATION_MODULES={**settings.MIGRATION_MODULES,'market':'pam_bond_reference_migrations'}
     if activate:
         from pam.jobs import trial_runtime
         original=trial_runtime._build_confirmed_handlers
