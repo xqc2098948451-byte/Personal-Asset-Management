@@ -39,6 +39,12 @@ export const amount = (value: string | null | undefined, unit = 'CNY', decimalPl
 export function reason(value: string | null | undefined): string {
   const messages: Record<string, string> = { GOAL_DISABLED: '目标已关闭', INPUT_MISSING: '输入数据缺失',
     FIELD_LEVEL_STATUS_NOT_AVAILABLE: '字段状态未提供', CASHFLOW_INPUT_UNAVAILABLE: '现金流输入不足',
+    CONTRACTUAL_DATE_ESTIMATE: '未来票息及本金为合同日期测算', CASHFLOW_PARTIAL: '部分持仓现金流资料不足',
+    BOND_REFERENCE_MISSING: '尚无对应债券资料', BOND_METRICS_NOT_COMPUTED: '正在等待系统计算',
+    BOND_REDEMPTION_PROOF_MISSING: '尚未确认到期偿还本金', BOND_MATURITY_CONFLICT: '报价与条款的到期日不一致',
+    BOND_OPTION_UNSUPPORTED: '含特殊选择权，当前计算暂不支持', BOND_INSTALLMENT_UNSUPPORTED: '分期还本债券暂不支持',
+    BOND_PERPETUAL_UNSUPPORTED: '永续债券暂不支持', BOND_MATURED: '债券已到期',
+    BOND_SCHEDULE_MISSING_OR_DUPLICATE: '付息日期缺失或重复', BOND_IRREGULAR_SCHEDULE_UNSUPPORTED: '付息日期不规则，暂无法计算',
     MATURITY_STRUCTURE_NOT_PERSISTED_IN_RUN: '当前估值批次未保存期限结构',
     DURATION_CONTRIBUTION_NOT_PERSISTED_IN_RUN: '当前估值批次未保存久期贡献',
     DV01_CONTRIBUTION_NOT_PERSISTED_IN_RUN: '当前估值批次未保存 DV01 贡献',

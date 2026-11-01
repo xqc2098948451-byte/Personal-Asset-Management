@@ -1,0 +1,155 @@
+import sqlite3
+from datetime import datetime,timezone
+import pytest
+from django.db import IntegrityError,connection,transaction
+from tests.integration.test_all_source_market_backup import all_sources,env,market_template,history_env,roots,load
+from tests.market.test_bond_calculation_terms import body
+from tests.calculation.test_publication import publication_env,calculate_publish
+
+
+def publish(e):
+    from pam.core.transactions import run_short_write
+    from pam.market.bond_reference import ReferenceStore,HOST,PATH
+    from pam.market.http import PublicResponse
+    from pam.market.models import BondQuoteCurrent
+    from pam.market.bond_metric_store import refresh_metrics
+    q=BondQuoteCurrent.objects.select_related('quote').first().quote
+    raw=body(bondCode=q.instrument_code)
+    ReferenceStore(e['store'],e['owners']).publish(q.instrument_code,PublicResponse(raw,{'content-type':'application/json'},
+        'https://'+HOST+PATH,datetime(2026,11,1,tzinfo=timezone.utc)),commit=run_short_write,stage_guard=lambda:None)
+    return refresh_metrics(e['store'],at=datetime(2026,11,1,1,tzinfo=timezone.utc))
+
+
+def test_snapshot_idempotent_exact_quote_side_and_db_immutable(all_sources):
+    from pam.market import models
+    assert hasattr(models,'BondMetricSnapshot')
+    rows=publish(all_sources)
+    assert len(rows)==2 and all(r.payload['status']=='READY'for r in rows),[r.payload['reason']for r in rows]
+    assert len({r.payload['side']for r in rows})==2
+    from pam.market.bond_metric_store import refresh_metrics
+    again=refresh_metrics(all_sources['store'],at=datetime(2026,11,1,2,tzinfo=timezone.utc))
+    assert {r.pk for r in rows}=={r.pk for r in again}
+    for r in rows:r.clean()
+    with pytest.raises(IntegrityError),transaction.atomic():
+        with connection.cursor()as c:c.execute('UPDATE market_bondmetricsnapshot SET payload_hash=%s WHERE id=%s',['0'*64,rows[0].pk.hex])
+
+
+def test_derived_metrics_backup_closes_exact_quote_reference_and_raw(all_sources,tmp_path):
+    from pam.backup.split_market import create_split_backup,restore_split_backup
+    rows=publish(all_sources);packages,restores=roots(tmp_path)
+    result=create_split_backup(all_sources['store'],packages,owner=all_sources['owner'])
+    _,payload=load(packages,result.market_record)
+    assert len(payload['tables']['market_bondmetricsnapshot']['rows'])==2
+    receipt=restore_split_backup(result,packages,restores,'metrics',owner=all_sources['owner'])
+    assert receipt.status=='PASS'
+    with sqlite3.connect(receipt.target/'database.sqlite3')as db:
+        assert db.execute('SELECT count(*) FROM market_bondmetricsnapshot').fetchone()==(2,)
+        assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
+
+
+def test_captured_holding_metrics_scale_face_and_keep_exact_inputs(all_sources,publication_env):
+    from pam.accounts.models import BondInstrument,BondHolding,BondHoldingRevision,AccountConfirmation
+    from pam.core.transactions import run_short_write,bump_generation
+    rows=publish(all_sources);sell=next(r for r in rows if r.quote.side=='CLIENT_SELL');e=publication_env
+    def seed():
+        instrument=BondInstrument.objects.get_or_create(bond_code=sell.quote.instrument_code)[0]
+        holding=BondHolding.objects.create(owner=e['owner'],instrument=instrument)
+        revision=BondHoldingRevision.objects.create(holding=holding,confirmation=AccountConfirmation.objects.get(owner=e['owner'],module='bond'),
+            logical_entity_type='bond_holding',logical_entity_id=holding.pk,created_at=AccountConfirmation.objects.get(owner=e['owner'],module='bond').confirmed_at,
+            as_of_date=AccountConfirmation.objects.get(owner=e['owner'],module='bond').as_of_date,source_timezone='Asia/Shanghai',face_amount_minor=100000,
+            quantity_basis='DIRECT_FACE_AMOUNT',total_cost_minor=100000,operation='CREATE')
+        bump_generation();return revision
+    revision=run_short_write(seed)
+    stamp=datetime(2026,11,1,2,tzinfo=timezone.utc)
+    capture,result,published=calculate_publish(e,bond_quote_ids=(sell.quote_id,),bond_metric_ids=(sell.pk,),
+        valuation_date=stamp.date(),valuation_at=stamp)
+    from decimal import Decimal
+    metrics=dict(result.metrics);prefix='bond.'+str(revision.pk)
+    assert metrics[prefix+'.ytm'].value==Decimal(sell.payload['metrics']['ytm'])
+    assert abs(metrics[prefix+'.dv01'].value-Decimal(sell.payload['metrics']['dv01_per_100'])*10)<Decimal('1e-20')
+    assert metrics['bond_portfolio.duration'].value==metrics[prefix+'.duration'].value
+    assert metrics[prefix+'.unrealized_pl'].value==Decimal('-8.75')
+    assert metrics[prefix+'.unrealized_return'].value==Decimal('-.00875')
+    assert capture.pin_groups
+    import json
+    saved=json.loads(capture.manifest)
+    assert any(l['model']=='bond_metric_snapshot'and l['identity']==str(sell.pk)for l in saved['market'])
+    from pam.calculation.inputs import pin_exact_replay,REPLAY_OWNER
+    from pam.market.models import RetentionPin
+    proof=pin_exact_replay(published.run_id,e['owners'],authorization_reference='Synthetic exact replay regression')
+    pins=RetentionPin.objects.filter(group__in=proof.pin_groups,owner_id=REPLAY_OWNER,target_kind='body')
+    assert set(pins.values_list('target_identity',flat=True))=={sell.reference.evidence.body_id,sell.quote.snapshot.raw_evidence.body_id}
+
+
+def test_quote_read_returns_persisted_yield_without_recalculation_or_writes(all_sources,monkeypatch):
+    from types import SimpleNamespace
+    from django.test.utils import CaptureQueriesContext
+    from pam.api.bonds import quotes
+    import pam.calculation.bonds.market_metrics as engine
+    publish(all_sources)
+    monkeypatch.setattr(engine,'calculate_market_metrics',lambda *a,**kw:pytest.fail('GET must not solve yields'))
+    with CaptureQueriesContext(connection)as sql:
+        data,_=quotes.__wrapped__(SimpleNamespace(used=lambda *a:False),{'limit':10,'offset':0})
+    assert len(data)==1 and data[0]['client_sell_ytm']['value']is not None
+    assert data[0]['client_buy_ytm']['value']!=data[0]['client_sell_ytm']['value']
+    assert not any(q['sql'].lstrip().upper().startswith(('INSERT','UPDATE','DELETE'))for q in sql)
+
+
+@pytest.mark.parametrize('change',['frequency','redemption'])
+def test_ready_model_rejects_self_consistent_terms_that_disagree_with_reference(all_sources,change):
+    from dataclasses import replace
+    from pam.market.bond_calculation_terms import from_payload
+    from pam.calculation.bonds.market_metrics import add_months
+    from pam.market.bond_metric_store import _payload,digest
+    from django.core.exceptions import ValidationError
+    from decimal import Decimal
+    r=publish(all_sources)[0];t=from_payload(r.payload['terms'])
+    forged=replace(t,period_months=6,schedule=tuple(add_months(t.start,6*i)for i in range(5)))if change=='frequency'else replace(t,redemption_per_100=Decimal(99))
+    r.payload=_payload(r.quote,r.reference,forged);r.payload_hash=digest(r.payload)
+    with pytest.raises(ValidationError):r.clean()
+
+
+@pytest.mark.parametrize('field,value',[
+    ('payload_hash','0'*64),('input_key','0'*64),('computed_at','1960-01-01 00:00:00+00:00'),('computed_at','2099-01-01 00:00:00+00:00')])
+def test_archive_rejects_derived_metadata_tamper(all_sources,field,value):
+    from copy import deepcopy
+    from pam.backup import split_all_sources_contract as c,split_contract as personal
+    from pam.backup.restore import RestoreInvalid
+    publish(all_sources)
+    with sqlite3.connect(all_sources['db'])as db:
+        p=personal.projection(db);tables,*_=c.select_projection(db,datetime.now(timezone.utc).isoformat(),p)
+    tables=deepcopy(tables);table=tables['market_bondmetricsnapshot'];table['rows'][0][table['columns'].index(field)]=value
+    with pytest.raises(RestoreInvalid):c.validate_semantics(tables,datetime.now(timezone.utc).isoformat(),p)
+
+
+def test_old_capture_passes_original_contract_payloads_to_readiness(all_sources,publication_env,monkeypatch):
+    from tests.integration.test_all_source_market_backup import quote_metadata_fixture
+    from pam.accounts.models import BondInstrument,BondHolding,BondHoldingRevision,AccountConfirmation
+    from pam.core.transactions import run_short_write,bump_generation
+    from pam.calculation import assessment
+    e=publication_env;r=all_sources['bond_revision']
+    q=quote_metadata_fixture(all_sources,code=r.code).snapshot.sides.get(side='CLIENT_SELL')
+    def seed():
+        i=BondInstrument.objects.get_or_create(bond_code=r.code)[0];h=BondHolding.objects.create(owner=e['owner'],instrument=i)
+        c=AccountConfirmation.objects.get(owner=e['owner'],module='bond')
+        BondHoldingRevision.objects.create(holding=h,confirmation=c,logical_entity_type='bond_holding',logical_entity_id=h.pk,
+            created_at=c.confirmed_at,as_of_date=c.as_of_date,source_timezone='Asia/Shanghai',face_amount_minor=10000,
+            quantity_basis='DIRECT_FACE_AMOUNT',total_cost_minor=10000,operation='CREATE')
+        bump_generation()
+    run_short_write(seed);seen=[];original=assessment.calculation_readiness
+    def spy(revisions,*args,**kw):seen.append(revisions);return original(revisions,*args,**kw)
+    monkeypatch.setattr(assessment,'calculation_readiness',spy)
+    stamp=datetime(2026,11,1,2,tzinfo=timezone.utc)
+    calculate_publish(e,bond_quote_ids=(q.pk,),bond_revision_ids=(r.pk,),valuation_date=stamp.date(),valuation_at=stamp)
+    assert [r.payload]in seen
+
+
+def test_empty_new_schema_can_roll_back_before_activation(env):
+    from django.db.migrations.executor import MigrationExecutor
+    from pam.market.models import BondMetricSnapshot
+    assert BondMetricSnapshot.objects.count()==0
+    executor=MigrationExecutor(connection);targets=executor.loader.graph.leaf_nodes()
+    executor.migrate([('market','0021_bond_reference_snapshot')])
+    assert 'market_bondmetricsnapshot'not in connection.introspection.table_names()
+    MigrationExecutor(connection).migrate(targets)
+    assert 'market_bondmetricsnapshot'in connection.introspection.table_names()

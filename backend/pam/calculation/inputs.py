@@ -146,6 +146,7 @@ def context_from(capture):
 
 def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_at, owners,
                    observation_ids=(), bond_quote_ids=(), bond_revision_ids=(), constraint_ids=(),
+                   bond_metric_ids=(),
                    windows=(), data_status=None, execution_policy=(),
                    expected_generation=None, expected_market_generation=None):
     """Return an immutable persisted capture only after exact inputs are protected.
@@ -158,7 +159,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         raise ValueError('Explicit valuation date and data classification required.')
     if not isinstance(windows, tuple) or len(windows) > 32 or any(not isinstance(w, HistoryWindow) for w in windows):
         raise ValueError('Typed immutable windows required.')
-    for values in (observation_ids, bond_quote_ids, bond_revision_ids, constraint_ids):
+    for values in (observation_ids, bond_quote_ids, bond_revision_ids, constraint_ids,bond_metric_ids):
         if not isinstance(values, tuple) or len(values) > 1024 or len(set(values)) != len(values):
             raise ValueError('Bounded unique exact input identities required.')
     identity = uuid4()
@@ -200,7 +201,32 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                     elif kind == 'purchase_constraint':
                         refs.append(EntityRef('purchase_constraint_observation', row.pk, 1))
                 leaves.append(data)
+        if bond_metric_ids:
+            from pam.market.models import BondMetricSnapshot
+            from pam.market.retention import _pin_body
+            metric_rows=list(BondMetricSnapshot.objects.filter(pk__in=bond_metric_ids).select_related(
+                'quote__snapshot__source','quote__snapshot__raw_evidence','reference__evidence'))
+            if len(metric_rows)!=len(bond_metric_ids):raise ValueError('EXACT_BOND_METRIC_MISSING')
+            held_codes={a['entity']['bond_code']for a in accounts if a['reference']['entity_type']=='bond_holding_revision'}
+            metric_groups=[]
+            for row in metric_rows:
+                row.clean()
+                if row.quote_id not in bond_quote_ids or row.quote.instrument_code not in held_codes:
+                    raise ValueError('BOND_METRIC_CAPTURE_QUOTE_OR_HOLDING_MISMATCH')
+                if row.computed_at>valuation_at:raise ValueError('BOND_METRIC_CAPTURE_LOOKAHEAD')
+                data=_leaf(row,'bond_metric_snapshot');data['source_id']=str(row.quote.snapshot.source_id)
+                data['business_date']=str(row.quote.snapshot.quote_date);leaves.append(data)
+                refs.append(EntityRef('bond_metric_observation',row.pk,1))
+                bodies={row.quote.snapshot.raw_evidence.body_id}
+                if row.reference_id:bodies.add(row.reference.evidence.body_id)
+                group=uuid4()
+                for body in bodies:
+                    _pin_body(OWNER,str(identity),body,pin_class='CURRENT_CALCULATION',
+                        reason='Exact captured bond metric source originals',durable=False,group=group)
+                metric_groups.append(group)
+        else:metric_groups=[]
         window_payloads, groups = [], []
+        groups.extend(metric_groups)
         for window in sorted(windows, key=lambda w: (str(w.source_id), w.semantic_key, w.start, w.end)):
             if not window.boundary_ids or window.calculator != 'maximum_drawdown' or window.end > valuation_date:
                 raise ValueError('Explicit actual calculator/window boundaries required.')
@@ -299,8 +325,15 @@ def pin_exact_replay(run_id, owners, *, authorization_reference):
         run = ValuationRun.objects.get(pk=run_id)
         manifest = json.loads(run.input_manifest)
         identity = uuid4()
-        ids = []
+        ids,metric_bodies = [],set()
         for leaf in manifest['market']:
+            if leaf['model']=='bond_metric_snapshot':
+                from pam.market.models import BondMetricSnapshot
+                row=BondMetricSnapshot.objects.select_related('quote__snapshot__raw_evidence','quote__snapshot__source','reference__evidence').get(pk=leaf['identity'])
+                row.clean()
+                if digest(json_text(row_data(row)))!=leaf['leaf_hash']:raise ValueError('EXACT_REPLAY_INPUT_CHANGED')
+                metric_bodies.add(row.quote.snapshot.raw_evidence.body_id)
+                if row.reference_id:metric_bodies.add(row.reference.evidence.body_id)
             if leaf['model'] != 'observation':
                 continue
             row = Observation.objects.get(pk=leaf['identity'])
@@ -311,6 +344,13 @@ def pin_exact_replay(run_id, owners, *, authorization_reference):
         if ids:
             groups.append(pin_inputs(REPLAY_OWNER, str(identity), tuple(ids), pin_class='EXPLICIT_HISTORICAL_EVIDENCE',
                 reason=authorization_reference, durable=True))
+        if metric_bodies:
+            from pam.market.retention import _pin_body
+            group=uuid4()
+            for body in metric_bodies:
+                _pin_body(REPLAY_OWNER,str(identity),body,pin_class='EXPLICIT_HISTORICAL_EVIDENCE',
+                    reason=authorization_reference,durable=True,group=group)
+            groups.append(group)
         return ExactReplayEvidence.objects.create(id=identity, run=run,
             authorization_reference=authorization_reference, pin_groups=[str(g) for g in groups])
     return run_short_write(save)

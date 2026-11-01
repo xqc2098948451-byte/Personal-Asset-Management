@@ -455,6 +455,7 @@ class BondEnrichmentRequest(ImmutableModel):
 
 
 from .reference_models import BondReferenceSnapshot  # Additive model shared by the sealed test overlay.
+from .metric_models import BondMetricSnapshot
 
 
 class BondCollectionFailure(ImmutableModel):
