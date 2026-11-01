@@ -150,7 +150,7 @@ def context_from(capture):
 
 def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_at, owners,
                    observation_ids=(), bond_quote_ids=(), bond_revision_ids=(), constraint_ids=(),
-                   bond_metric_ids=(),
+                   bond_metric_ids=(),bond_metrics_enabled=False,
                    windows=(), data_status=None, execution_policy=(),
                    expected_generation=None, expected_market_generation=None):
     """Return an immutable persisted capture only after exact inputs are protected.
@@ -159,6 +159,11 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
     occur in this same writer boundary; there is no read-then-pin gap.
     """
     require_utc(valuation_at)
+    if type(bond_metrics_enabled)is not bool:raise ValueError('BOND_METRIC_POLICY_BOOLEAN')
+    if bond_metrics_enabled:
+        from .bonds.market_metrics import VERSION as bond_policy
+        policy_manifest={'bond_metric_policy_version':bond_policy}
+    else:policy_manifest={}
     if type(valuation_date) is not date or data_status not in ('FRESH', 'STALE', 'MISSING', 'CONFLICT'):
         raise ValueError('Explicit valuation date and data classification required.')
     if not isinstance(windows, tuple) or len(windows) > 32 or any(not isinstance(w, HistoryWindow) for w in windows):
@@ -277,7 +282,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         captured_status = 'CONFLICT' if any(l['conflicted'] for l in leaves) else data_status
         profile = digest(json_text(dict(market_generation=market_generation,
             data_status=captured_status, execution_policy=sorted([list(p) for p in execution_policy]),
-            windows=window_payloads, selected_observation_ids=sorted(str(i) for i in observation_ids))))
+            windows=window_payloads, selected_observation_ids=sorted(str(i) for i in observation_ids),**policy_manifest)))
         context = CalculationContext(strategy.reference, revisions, tuple(refs), TechnicalConventions(),
             valuation_date, valuation_at, CALCULATOR, VERSION + '.' + profile)
         manifest = json_text(dict(owner_id=owner_id, strategy_id=str(strategy.pk), strategy_hash=strategy.content_hash,
@@ -286,7 +291,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             accounts=accounts, confirmations=confirmations,
             market=sorted(leaves, key=lambda l: (l['model'], l['identity'])), windows=window_payloads,
             selected_observation_ids=sorted(str(i) for i in observation_ids),
-            data_status=captured_status, execution_policy=sorted([list(p) for p in execution_policy])))
+            data_status=captured_status, execution_policy=sorted([list(p) for p in execution_policy]),**policy_manifest))
         return InputCapture.objects.create(id=identity, owner_id=owner_id, strategy_version=strategy,
             generation=generation, valuation_date=valuation_date, valuation_at=valuation_at,
             context_manifest=context.canonical_manifest, context_hash=context.input_hash,

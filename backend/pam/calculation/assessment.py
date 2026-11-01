@@ -249,10 +249,12 @@ def calculate(capture):
                 if metric.value is not None and result.target.lower is not None and result.target.upper is not None else None,
             status=result.status, reason=result.reason))
     bond_refs = tuple(ref(a['reference']) for a in p['accounts'] if a['reference']['entity_type'] == 'bond_holding_revision')
-    derived_mode=any(l['model']=='bond_metric_snapshot'for l in leaves)
+    from .bonds.market_metrics import VERSION as bond_policy
+    derived_mode=p.get('bond_metric_policy_version')==bond_policy or any(l['model']=='bond_metric_snapshot'for l in leaves)
     bond_dates=tuple({d for r in bond_results for d in r['dates']})
     all_bond_refs=tuple({ref for r in bond_results for ref in r['refs']})
-    bond_complete=any(c['module']=='bond'for c in p['confirmations'])and bool(bond_results)
+    facts_complete=any(c['module']=='bond'for c in p['confirmations'])
+    bond_complete=facts_complete and bool(bond_results)
     all_ready=bond_complete and all(r['ready']and r['value']is not None for r in bond_results)
     bases={(r['payload']['metrics']['compounding'],r['payload']['metrics']['frequency'],r['payload']['quote_date'])
         for r in bond_results if r['ready']}
@@ -264,8 +266,8 @@ def calculate(capture):
             for name,field in (('ytm','ytm'),('duration','modified_duration')):
                 portfolio[name]=sum((r['value']*Decimal(r['payload']['metrics'][field])for r in bond_results),Decimal(0))/total if total and compatible else None
             portfolio['dv01']=sum((Decimal(r['payload']['metrics']['dv01_per_100'])*r['face']/100 for r in bond_results),Decimal(0))if all_ready and compatible else None
-            portfolio['face_amount']=sum((r['face']for r in bond_results),Decimal(0))if bond_complete else None
-            portfolio['total_cost']=sum((r['cost']for r in bond_results),Decimal(0))if bond_complete else None
+            portfolio['face_amount']=sum((r['face']for r in bond_results),Decimal(0))if facts_complete else None
+            portfolio['total_cost']=sum((r['cost']for r in bond_results),Decimal(0))if facts_complete else None
         for name,unit in (('dv01','CNY_PER_1BP'),('face_amount','CNY'),('total_cost','CNY')):
             metrics['bond_portfolio.'+name]=make_metric(ctx,portfolio[name],unit,bond_dates,all_bond_refs,
                 inputs={'aggregation':'WU011_FULL_COVERAGE_MARKET_VALUE_WEIGHTED','compatible_yield_basis':compatible},

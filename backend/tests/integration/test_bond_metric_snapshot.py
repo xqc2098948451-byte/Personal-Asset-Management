@@ -153,3 +153,32 @@ def test_empty_new_schema_can_roll_back_before_activation(env):
     assert 'market_bondmetricsnapshot'not in connection.introspection.table_names()
     MigrationExecutor(connection).migrate(targets)
     assert 'market_bondmetricsnapshot'in connection.introspection.table_names()
+
+
+def test_confirmed_face_and_cost_do_not_require_any_quote(publication_env):
+    from pam.accounts.models import BondInstrument,BondHolding,BondHoldingRevision,AccountConfirmation
+    from pam.core.transactions import run_short_write,bump_generation
+    from decimal import Decimal
+    e=publication_env
+    def seed():
+        i=BondInstrument.objects.create(bond_code='999901');h=BondHolding.objects.create(owner=e['owner'],instrument=i)
+        c=AccountConfirmation.objects.get(owner=e['owner'],module='bond')
+        BondHoldingRevision.objects.create(holding=h,confirmation=c,logical_entity_type='bond_holding',logical_entity_id=h.pk,
+            created_at=c.confirmed_at,as_of_date=c.as_of_date,source_timezone='Asia/Shanghai',face_amount_minor=20000,
+            quantity_basis='DIRECT_FACE_AMOUNT',total_cost_minor=19901,operation='CREATE')
+        bump_generation()
+    run_short_write(seed)
+    old,old_result,_=calculate_publish(e)
+    from pam.jobs.trial_runtime import _same_inputs
+    import json
+    p=json.loads(old.manifest)
+    assert not _same_inputs(e['owner'].pk,dict(strategy_version_id=e['strategy'].pk,expected_generation=old.generation,
+        valuation_date=old.valuation_date,expected_market_generation=p['market_generation'],data_status=p['data_status'],
+        observation_ids=(),bond_metrics_enabled=True))
+    capture,result,_=calculate_publish(e,bond_metrics_enabled=True)
+    values=dict(result.metrics)
+    assert values['bond_portfolio.face_amount'].value==Decimal(200)
+    assert values['bond_portfolio.total_cost'].value==Decimal('199.01')
+    assert values['bond_portfolio.ytm'].value is None and values['bond_portfolio.dv01'].value is None
+    assert 'bond_portfolio.face_amount'not in dict(old_result.metrics)
+    assert old.context_hash!=capture.context_hash
