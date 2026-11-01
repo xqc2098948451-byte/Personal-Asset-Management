@@ -111,6 +111,15 @@ def entry(mode,m):
 
 
 def main():
+    if len(sys.argv)>=3 and sys.argv[1]=='preflight':
+        digest=sys.argv[2];args=sys.argv[3:]
+        expected=['--release-root',str(BASE),'--config-root',str(ROOT/'config'),
+            '--data-root',str(ROOT/'data'),'--test-root',str(ROOT)]
+        if args!=expected:raise ValueError('REFERENCE_EXTENSION_PREFLIGHT_ARGV')
+        install(digest)
+        from pam.config import preflight
+        sys.argv=[preflight.__file__,*args]
+        return preflight.main()
     if len(sys.argv)!=3 or sys.argv[1]not in ('web','scheduler'):raise ValueError('REFERENCE_EXTENSION_ARGV')
     mode,digest=sys.argv[1:];m=install(digest,activate=mode=='scheduler');entry(mode,m)
 
