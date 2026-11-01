@@ -1,29 +1,73 @@
 <script setup lang="ts">
-import { computed, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { ElDrawer } from 'element-plus'
 import ChangePreview from './ChangePreview.vue'
 import HighImpactDialog from './HighImpactDialog.vue'
 import ManualFactFields from './ManualFactFields.vue'
 import { ManualSession } from './state'
 import { copy, facts, identity } from './types'
-import type { CashKind, ChangeSummary, Fact, ManualModule, ManualTransport } from './types'
+import type { CashKind, ChangeSummary, Fact, ManualAction, ManualModule, ManualTransport } from './types'
 import './manual.css'
 const props = defineProps<{ modelValue: boolean; module: ManualModule; period: string; asOf?: string;
-  archiveHoldingId?: string; transport: ManualTransport }>()
-const emit = defineEmits<{ 'update:modelValue': [value: boolean]; saved: [id: string]; 'archive-request': [holdingId: string] }>()
+  archiveHoldingId?: string; initialAction?: ManualAction; showPeriodSelector?: boolean; transport: ManualTransport }>()
+const emit = defineEmits<{ 'update:modelValue': [value: boolean]; 'update:period': [value: string];
+  saved: [id: string]; 'archive-request': [holdingId: string] }>()
 const session = shallowRef<ManualSession | null>(null)
+const selectedDcaHolding = ref('')
+const pendingAction = ref<ManualAction | null>(null)
 const state = computed(() => session.value?.state)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
 const current = computed(() => state.value?.context ? facts(state.value.context) : [])
+const eligibleDcaHoldings = computed(() => current.value.filter(row => !row.archived && row.holding_id &&
+  !state.value?.context?.dca_plans?.some(plan => plan.holding_id === row.holding_id) &&
+  !state.value?.draft.dca_changes.some(change => change.holding_id === row.holding_id)))
+watch(eligibleDcaHoldings, rows => {
+  if (!rows.some(row => row.holding_id === selectedDcaHolding.value)) selectedDcaHolding.value = rows[0]?.holding_id ?? ''
+})
 const titles = { equity: '股票', gold: '黄金', bond: '债券', cash: '现金' }
 const cashNames = { EMERGENCY: '应急备用金', INVESTMENT: '投资现金', PENDING_ALLOCATION: '待配置资金' }
 const locked = computed(() => !!state.value?.busy || ['uncertain', 'saved'].includes(state.value?.phase ?? ''))
 function today() { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` }
+function applyAction(target: ManualSession, action: ManualAction) {
+  if (action.kind === 'holding-add') {
+    const id = crypto.randomUUID()
+    if (props.module === 'bond') target.addBondFromTrade(id)
+    else target.addFundFromReportedValue(id)
+  } else if (action.kind === 'holding-edit') target.selectCurrent(action.holdingId)
+  else if (action.kind === 'dca-edit') target.selectDca(action.holdingId)
+}
+function continueAction() {
+  if (!pendingAction.value || !session.value || session.value.state.phase !== 'editing') return
+  try { applyAction(session.value, pendingAction.value); pendingAction.value = null }
+  catch { session.value.state.message = '所选记录已变化，请重新读取页面后再操作。' }
+}
+function addSelectedDca() {
+  const id = selectedDcaHolding.value
+  if (!eligibleDcaHoldings.value.some(row => row.holding_id === id)) return
+  session.value?.selectDca(id)
+}
 watch(() => [props.modelValue, props.module, props.period, props.archiveHoldingId] as const, async ([open]) => {
   if (!open) return
+  pendingAction.value = null
   const next = new ManualSession(props.transport, { module: props.module, period: props.period,
     asOf: props.asOf ?? today(), archiveHoldingId: props.archiveHoldingId })
   session.value = next; await next.load()
+  if (session.value !== next || !props.modelValue || !next.state.context || next.state.phase !== 'editing') return
+  selectedDcaHolding.value = eligibleDcaHoldings.value[0]?.holding_id ?? ''
+  const draft = next.state.draft
+  const action = props.initialAction
+  if (draft.changes.length || draft.carry_forward.length || draft.dca_changes.length) {
+    const alreadySelected = action?.kind === 'holding-edit'
+      ? draft.changes.some(change => identity(change) === action.holdingId)
+      : action?.kind === 'dca-edit'
+        ? draft.dca_changes.some(change => change.holding_id === action.holdingId)
+        : false
+    if (action && action.kind !== 'dca-add' && !props.archiveHoldingId && !alreadySelected) pendingAction.value = action
+    return
+  }
+  if (!action || props.archiveHoldingId || action.kind === 'dca-add') return
+  try { applyAction(next, action) }
+  catch { next.state.message = '所选记录已变化，请重新读取页面后再操作。' }
 }, { immediate: true })
 watch(() => state.value?.saved?.id, id => { if (id) emit('saved', id) })
 function rowId(row: Fact) { return row.holding_id ?? row.position_id ?? '' }
@@ -67,7 +111,7 @@ const conflictSummary = computed<ChangeSummary>(() => {
   }
   return { [props.module === 'cash' ? 'cash_positions' : 'holdings']: changes, dca_plans: dca }
 })
-function add() { const id = crypto.randomUUID(); if (props.module === 'bond') session.value!.addBondFromTrade(id); else session.value!.addFundFromReportedValue(id) }
+function add() { applyAction(session.value!, { kind: 'holding-add' }) }
 function addCash(kind: CashKind) { session.value!.addCash(crypto.randomUUID(), kind) }
 function kind(id: string): CashKind | undefined { return current.value.find(row => rowId(row) === id)?.cash_kind as CashKind | undefined }
 </script>
@@ -78,18 +122,33 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
     @close="emit('update:modelValue', false)" class="manual-drawer">
     <div v-if="state && session" class="manual-form-panel">
       <p class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
+      <label v-if="showPeriodSelector && !archiveHoldingId" class="manual-date">确认月份
+        <input :value="period" type="month" aria-label="确认月份" :disabled="locked" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
+      </label>
       <p>上次确认：{{ lastConfirmation?.confirmed_at ?? '尚无记录' }}；事实截至：{{ lastConfirmation?.as_of_date ?? '尚无记录' }}。</p>
       <details><summary>上月（{{ state.context?.previous_period ?? '尚无记录' }}）已确认值</summary>
         <p v-if="!state.context?.previous_period_facts.length">尚无上月确认记录。</p>
         <ul><li v-for="row in state.context?.previous_period_facts" :key="rowId(row)">{{ rowTitle(row) }} · {{ amount(balance(row)) }} · 截至 {{ row.as_of_date }}</li></ul>
       </details>
       <p v-if="state.message" :role="state.phase === 'saved' ? 'status' : 'alert'" :class="state.phase === 'saved' ? 'manual-success' : 'manual-message'">{{ state.message }}</p>
+      <div v-if="pendingAction && state.phase === 'editing'" class="manual-message">已有未保存草稿。继续会把当前操作加入同一草稿，请核对全部变更。
+        <button type="button" @click="continueAction">继续当前操作</button>
+      </div>
       <p v-if="state.saved">本次确认：{{ state.saved.confirmed_at }}；事实截至 {{ state.saved.as_of_date }}。</p>
       <form v-if="!state.saved" @submit.prevent="session.preparePreview()">
         <fieldset :disabled="locked"><legend>本次 {{ period }} 确认</legend>
           <label class="manual-date">本模块事实截至日期<input v-model="state.draft.as_of" type="date" aria-label="本模块事实截至日期" required @input="session.changed()"></label>
           <p v-if="archiveHoldingId" class="manual-message">归档将保留历史事实，并停用该持仓的当前定投计划；不产生卖出成交或现金收入。</p>
           <template v-else>
+            <div v-if="initialAction?.kind === 'dca-add'" class="manual-dca-select">
+              <label v-if="eligibleDcaHoldings.length" class="manual-date">选择持仓基金
+                <select v-model="selectedDcaHolding" aria-label="选择持仓基金">
+                  <option v-for="row in eligibleDcaHoldings" :key="rowId(row)" :value="rowId(row)">{{ rowTitle(row) }}</option>
+                </select>
+              </label>
+              <button v-if="eligibleDcaHoldings.length" type="button" :disabled="!selectedDcaHolding" @click="addSelectedDca">填写定投计划</button>
+              <p v-else class="manual-note">当前持仓均已有定投计划或未保存计划，或暂无可添加定投的持仓。</p>
+            </div>
             <section v-for="row in current" :key="rowId(row)" class="manual-fact-card" :aria-label="rowTitle(row)">
               <h3>{{ rowTitle(row) }} <span v-if="row.archived" class="manual-note">已归档 · 只读</span></h3>
               <p>已确认值：{{ amount(balance(row)) }}<span v-if="row.total_cost">；总成本 {{ amount(row.total_cost) }}</span> · 截至 {{ row.as_of_date }}</p>

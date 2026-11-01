@@ -42,14 +42,16 @@ const parameters = [
 ] as const
 </script>
 <template><div class="read-page">
-  <ManualControls ref="manual" module="bond" :transport="client" @saved="refresh" />
+  <ManualControls ref="manual" contextual module="bond" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
     <section class="common-card"><h2>总览</h2><DataStatusBadge hide-unavailable :status="data.data_status" :as-of-date="value.valuation_date" /><div class="metric-grid"><MetricValue compact label="债券市值" :metric="data.market_value" /><MetricValue compact label="持仓面额" :metric="data.face_amount" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
       <div class="metric-grid"><MetricValue compact label="组合 YTM" :metric="data.portfolio_ytm" /><MetricValue compact label="修正久期" :metric="data.modified_duration" /><MetricValue compact label="DV01" :metric="data.dv01" /></div>
       <p class="read-note">{{ data.coverage.complete ? '服务端规则评估覆盖完整' : '服务端规则评估覆盖不足，不能把可计算子集视为全组合' }}。DV01 单位为人民币元 / 1bp；指标缺失不补造。</p>
     </section>
-    <section class="common-card"><h2>持仓债券</h2><HoldingsTable compact :rows="data.holdings" bond @archive="manual?.archive($event)" /><p class="read-note">面额以人民币元记录。原单位换算信息仅在人工确认资料中核对，前端不假设计息惯例或到期收益率。</p></section>
+    <section class="common-card"><div class="read-card-heading"><h2>持仓债券</h2><button type="button" @click="manual?.addHolding()">添加</button></div>
+      <HoldingsTable compact editable :rows="data.holdings" bond @edit="manual?.editHolding($event)" @archive="manual?.archive($event)" />
+      <p class="read-note">面额以人民币元记录。原单位换算信息仅在人工确认资料中核对，前端不假设计息惯例或到期收益率。</p></section>
     <section class="common-card"><h2>农行债市宝行情</h2><p>客户买入＝用户向农行买债；客户卖出＝用户把债卖给农行。</p><p class="read-note">价格为每百元面额的全价（含应计利息），两侧独立可用。公开报价不是成交记录；YTM 由系统按该侧价格和已接受合同计算，不冒充官方收益率。</p>
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value || quoteProblem" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
       <template v-if="quoteValue">
