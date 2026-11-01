@@ -3,6 +3,7 @@ from django.db.migrations.loader import MigrationLoader
 from .restore import RestoreInvalid
 
 REFERENCE_MIGRATION=('market','0021_bond_reference_snapshot')
+DCA_MIGRATION=('accounts','0008_independent_dca_plan')
 
 def trusted_migrations(value):
     current=set(MigrationLoader(None).disk_migrations)
@@ -10,7 +11,9 @@ def trusted_migrations(value):
         return False
     recorded={tuple(x)for x in value}
     if value!=[list(x)for x in sorted(recorded)]:return False
-    return recorded==current or (REFERENCE_MIGRATION in current and recorded==current-{REFERENCE_MIGRATION})
+    optional={REFERENCE_MIGRATION,DCA_MIGRATION}&current
+    return any(recorded==current-removed for removed in (
+        set(), *({item} for item in optional), optional))
 
 def targets(value,loader):
     if not trusted_migrations(value):raise RestoreInvalid('Untrusted historical schema.')

@@ -131,6 +131,41 @@ def test_export_holds_existing_backup_protection_and_releases_lease(personal_env
     assert BackupLease.objects.get(pk=1).active is False
 
 
+def test_unheld_dca_plan_survives_personal_backup_and_restore(personal_env, tmp_path):
+    from pam.accounts.models import DCAPlan, DCAPlanRevision, FundInstrument
+    from pam.backup.split_restore import restore_personal
+    from pam.core.transactions import run_short_write
+
+    e = personal_env
+    confirmation = next(c for c in e['confirmations'] if c.module == 'gold')
+
+    def accepted():
+        fund = FundInstrument.objects.create(fund_code='UNHELD001')
+        plan = DCAPlan.objects.create(owner=e['owner'], module='gold', fund=fund)
+        DCAPlanRevision.objects.create(plan=plan, confirmation=confirmation,
+            logical_entity_type='dca_plan', logical_entity_id=plan.pk,
+            created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
+            source_timezone='Asia/Shanghai', amount_minor=50000,
+            frequency_kind='MONTHLY', active=True, effective_date=confirmation.as_of_date)
+        return plan
+
+    plan = run_short_write(accepted)
+    packages, restores = tmp_path / 'packages', tmp_path / 'restores'
+    packages.mkdir(mode=0o700)
+    restores.mkdir(mode=0o700)
+    record = api()(e['store'], packages, owner=e['owner'])
+    payload = json.loads((packages / record.package_name / 'personal.json').read_bytes())
+    dca = payload['tables']['accounts_dcaplan']
+    assert dca['columns'] == ['id', 'holding_id', 'owner_id', 'module', 'fund_id', 'created_at']
+    row = next(row for row in dca['rows'] if row[0] == plan.pk.hex)
+    assert row[1] is None and row[2] == e['owner'].pk and row[3] == 'gold'
+    receipt = restore_personal(record, packages, restores, 'unheld-dca', owner=e['owner'])
+    assert receipt.status == 'PASS'
+    with sqlite3.connect(restores / 'unheld-dca' / 'database.sqlite3') as restored:
+        assert restored.execute('SELECT holding_id,owner_id,module,fund_id FROM accounts_dcaplan WHERE id=?',
+            (plan.pk.hex,)).fetchone() == (None, e['owner'].pk, 'gold', row[4])
+
+
 def test_export_size_failure_keeps_previous_good_and_releases_protection(personal_env, tmp_path, monkeypatch):
     from pam.backup.models import BackupLease, BackupRecord
     from pam.backup.package import BackupInvalid

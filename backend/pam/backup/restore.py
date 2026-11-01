@@ -259,7 +259,11 @@ def _verify_fact_revision(snapshot, revision, confirmation, *, entity_type, iden
         'bond_holding': 'accounts_bondholding', 'dca_plan': 'accounts_dcaplan'}[entity_type]
     entity = snapshot.execute(f'SELECT * FROM "{entity_table}" WHERE id=?',
         (revision[identity_field],)).fetchone()
-    owner = entity
+    if entity_type == 'dca_plan' and entity is not None and 'owner_id' not in entity.keys():
+        owner = snapshot.execute('SELECT owner_id,module FROM accounts_holding WHERE id=?',
+            (entity['holding_id'],)).fetchone()
+    else:
+        owner = entity
     previous = None
     if revision['previous_revision_id'] is not None:
         previous = snapshot.execute(f'SELECT * FROM "{entity_table}revision" WHERE revision_id=?',

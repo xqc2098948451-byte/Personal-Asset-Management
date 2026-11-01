@@ -93,11 +93,12 @@ def _load(record, package):
 
 
 def _records(tables, table):
-    return [dict(zip(contract.TABLES[table], row, strict=True)) for row in tables[table]['rows']]
+    return [dict(zip(contract.table_columns(tables, table), row, strict=True)) for row in tables[table]['rows']]
 
 
 def _insert(database, table, row):
-    columns = contract.TABLES[table]
+    # Rows have already passed the closed table/column validation in _load().
+    columns = tuple(row)
     quoted = ','.join('"'+c+'"' for c in columns)
     database.execute(f'INSERT INTO "{table}" ({quoted}) VALUES ({",".join("?" for _ in columns)})',
         [row[c] for c in columns])

@@ -30,7 +30,7 @@ TABLES = {
     'accounts_bondinstrument': tuple('id bond_code created_at'.split()),
     'accounts_cashposition': tuple('id owner_id cash_kind created_at'.split()),
     'accounts_cashpositionrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference position_id confirmation_id amount_minor currency intended_asset_class intended_equity_bucket operation'.split()),
-    'accounts_dcaplan': tuple('id holding_id created_at'.split()),
+    'accounts_dcaplan': tuple('id holding_id owner_id module fund_id created_at'.split()),
     'accounts_dcaplanrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference plan_id confirmation_id amount_minor frequency_kind frequency_schema_version active effective_date'.split()),
     'accounts_fundinstrument': tuple('id fund_code created_at'.split()),
     'accounts_holding': tuple('id owner_id fund_id module bucket created_at archived_at'.split()),
@@ -82,6 +82,15 @@ TABLES = {
     'strategy_strategyversion': tuple('id schema_version parent_version_id content_hash created_at effective_at change_summary source authority created_by_id preview_id idempotency_key request_hash published_generation'.split()),
 }
 
+LEGACY_DCA_COLUMNS = tuple('id holding_id created_at'.split())
+
+
+def table_columns(tables, table):
+    """Select one of the two trusted DCA schemas; archives never choose SQL names."""
+    if table == 'accounts_dcaplan' and tables[table]['columns'] == list(LEGACY_DCA_COLUMNS):
+        return LEGACY_DCA_COLUMNS
+    return TABLES[table]
+
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True,
@@ -105,6 +114,8 @@ def projection(database):
     tables = {}
     for table, columns in TABLES.items():
         actual = {row[1] for row in database.execute(f'PRAGMA table_info("{table}")')}
+        if table == 'accounts_dcaplan' and actual == set(LEGACY_DCA_COLUMNS):
+            columns = LEGACY_DCA_COLUMNS
         if actual != set(columns):
             raise RestoreInvalid('PERSONAL schema columns are incompatible.')
         quoted = ','.join('"' + name + '"' for name in columns)
@@ -121,7 +132,8 @@ def validate_tables(tables):
         raise RestoreInvalid('PERSONAL table allowlist differs.')
     models = {m._meta.db_table: m for m in apps.get_models(include_auto_created=True)}
     total = 0
-    for table, columns in TABLES.items():
+    for table in TABLES:
+        columns = table_columns(tables, table)
         value = tables[table]
         if (type(value) is not dict or set(value) != {'columns', 'rows'} or
                 value['columns'] != list(columns) or type(value['rows']) is not list):
