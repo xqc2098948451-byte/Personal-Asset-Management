@@ -34,7 +34,8 @@ def china_dividend_publication(asset_env):
             logical_entity_type='holding', logical_entity_id=holding.pk, as_of_date=NOW.date(), created_at=NOW,
             source_timezone='Asia/Shanghai', units_scaled=100000000, total_cost_minor=10000,
             pending_kind='NONE', conflict_status='CLEAR', operation='CREATE')
-        plan = DCAPlan.objects.create(holding=holding)
+        plan = DCAPlan.objects.create(holding=holding, owner=holding.owner,
+            module=holding.module, fund=holding.fund)
         DCAPlanRevision.objects.create(plan=plan, confirmation=confirmation,
             logical_entity_type='dca_plan', logical_entity_id=plan.pk, as_of_date=NOW.date(), created_at=NOW,
             source_timezone='Asia/Shanghai', amount_minor=12345, frequency_kind='MONTHLY',

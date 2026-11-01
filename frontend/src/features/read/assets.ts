@@ -20,8 +20,12 @@ export function holding(value: unknown) {
     dv01: base.module === 'bond' ? metric(input.dv01) : null }
 }
 export type Holding = ReturnType<typeof holding>
-export const dca = shape({ holding_id: text, plan_id: text, revision_id: text, amount: decimal, unit: text,
+const dcaBase = shape({ holding_id: nullable(text), plan_id: text, revision_id: text, amount: decimal, unit: text,
   frequency_kind: oneOf('DAILY', 'WEEKLY', 'MONTHLY'), active: bool, effective_date: day, as_of_date: day,
   confirmation, valuation_binding: oneOf('IN_CURRENT_RUN') })
+export function dca(value: unknown) {
+  const base = dcaBase(value), input = record(value)
+  return { ...base, fund_code: input.fund_code === undefined ? null : nullable(text)(input.fund_code) }
+}
 export type Dca = ReturnType<typeof dca>
 export const holdings = list(holding)

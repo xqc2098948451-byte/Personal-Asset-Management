@@ -129,7 +129,7 @@ def normalize_candidate(value, *, archive=False):
         return normalize_cash(value)
     if value["module"] == "bond" and value["dca_changes"]:
         raise ConfirmationError("BOND_DCA_NOT_SUPPORTED")
-    holdings, plans, new_funds = set(), set(), set()
+    holdings, plans, new_funds, new_plan_funds = set(), set(), set(), set()
     for change in value["changes"]:
         if not isinstance(change, dict):
             raise ConfirmationError()
@@ -180,8 +180,21 @@ def normalize_candidate(value, *, archive=False):
         if selection["include_dca"]:
             plans.add(identity)
     for change in value["dca_changes"]:
-        exact_keys(change, ("operation", "holding_id", "amount", "frequency", "active", "effective_date"))
-        identity = uuid_text(change["holding_id"])
+        standalone = "plan_id" in change if isinstance(change, dict) else False
+        exact_keys(change, (("operation", "plan_id", "fund_code", "amount", "frequency", "active", "effective_date")
+            if standalone and change.get("operation") == "CREATE" else
+            ("operation", "plan_id", "amount", "frequency", "active", "effective_date") if standalone else
+            ("operation", "holding_id", "amount", "frequency", "active", "effective_date")))
+        identity = uuid_text(change["plan_id"] if standalone else change["holding_id"])
+        if standalone and (value["module"] not in ("equity", "gold") or
+            change["operation"] == "CREATE" and (not isinstance(change["fund_code"], str) or not CODE.fullmatch(change["fund_code"]))):
+            raise ConfirmationError("INVALID_FUND_IDENTITY")
+        if standalone and identity in holdings:
+            raise ConfirmationError("DCA_IDENTITY_CONFLICT", 409)
+        if standalone and change["operation"] == "CREATE":
+            if change["fund_code"] in new_plan_funds:
+                raise ConfirmationError("DCA_IDENTITY_CONFLICT", 409)
+            new_plan_funds.add(change["fund_code"])
         exact_keys(change["frequency"], ("schema_version", "kind"))
         if change["operation"] not in ("CREATE", "REVISE") or identity in plans or archive or type(change["active"]) is not bool:
             raise ConfirmationError()
@@ -194,7 +207,7 @@ def normalize_candidate(value, *, archive=False):
     if not holdings and not plans or archive and (len(holdings) != 1 or plans):
         raise ConfirmationError("EMPTY_CONFIRMATION")
     for key in ("changes", "carry_forward", "dca_changes"):
-        result[key].sort(key=lambda item: item["holding_id"])
+        result[key].sort(key=lambda item: item.get("holding_id", item.get("plan_id", "")))
     return result
 
 
@@ -208,7 +221,8 @@ def normalize_bases(value, generation, *, module=None):
     for key, revisions in value.items():
         uuid_text(key)
         exact_keys(revisions, ("holding_revision", "dca_revision"))
-        uuid_text(revisions["holding_revision"])
+        if revisions["holding_revision"] is not None:
+            uuid_text(revisions["holding_revision"])
         if revisions["dca_revision"] is not None:
             uuid_text(revisions["dca_revision"])
         result[key] = dict(revisions)

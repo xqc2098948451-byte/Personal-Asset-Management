@@ -20,8 +20,12 @@ export type CashChange = { operation: 'CREATE' | 'REVISE'; position_id: string; 
   currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind }
 export type ArchiveChange = { operation: 'ARCHIVE'; holding_id: string }
 export type ManualChange = FundChange | BondChange | CashChange | ArchiveChange
-export type DcaChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; amount: ExactValue;
-  frequency: { schema_version: 1; kind: 'DAILY' | 'WEEKLY' | 'MONTHLY' }; active: boolean; effective_date: string }
+type DcaFields = { amount: ExactValue; frequency: { schema_version: 1; kind: 'DAILY' | 'WEEKLY' | 'MONTHLY' };
+  active: boolean; effective_date: string }
+export type DcaChange = DcaFields & ({ operation: 'CREATE' | 'REVISE'; holding_id: string; plan_id?: never; fund_code?: never } |
+  { operation: 'CREATE'; plan_id: string; fund_code: string; holding_id?: never } |
+  { operation: 'REVISE'; plan_id: string; holding_id?: never; fund_code?: never })
+export function dcaIdentity(value: DcaChange): string { return value.plan_id ?? value.holding_id }
 export type CarrySelection = { holding_id: string; confirmation_id: string; include_dca: boolean } |
   { position_id: string; confirmation_id: string }
 export interface ManualCandidate {
@@ -34,16 +38,16 @@ export interface ConfirmationRecord {
   id: string; module: ManualModule; period: string; as_of_date: string; confirmed_at: string;
   preview_id: string; content_hash: string; published_generation: number
 }
-export type BaseRevisions = Record<string, { holding_revision: string; dca_revision: string | null } | { cash_revision: string }>
+export type BaseRevisions = Record<string, { holding_revision: string | null; dca_revision: string | null } | { cash_revision: string }>
 export interface ManualContext {
   schema_version: 1; module: ManualModule; period: string; data_generation: number;
-  holdings?: Fact[]; cash_positions?: Fact[]; dca_plans?: Array<Record<string, unknown> & { holding_id: string }>;
+  holdings?: Fact[]; cash_positions?: Fact[]; dca_plans?: Array<Record<string, unknown> & { plan_id: string; holding_id: string | null; fund_code: string; module: string }>;
   base_revisions: BaseRevisions; last_confirmation: ConfirmationRecord | null; previous_period: string;
   previous_period_facts: Fact[]; carry_forward_candidates: Array<Record<string, unknown> & {
     confirmation_id: string; holding_id?: string; position_id?: string; include_dca_available?: boolean }>
 }
 export interface PreviewRequest { candidate: ManualCandidate; base_revisions: BaseRevisions; base_generation: number }
-export type ChangeSummary = Record<string, Array<{ holding_id?: string; position_id?: string;
+export type ChangeSummary = Record<string, Array<{ holding_id?: string; plan_id?: string; fund_code?: string; position_id?: string;
   operation: string; old: Record<string, unknown> | null; new: Record<string, unknown> | null; carry_forward?: boolean }>>
 export interface ConfirmationPreview extends PreviewRequest {
   preview_id: string; content_hash: string; preview_binding: string; expires_at: number;

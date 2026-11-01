@@ -1,6 +1,6 @@
 import { ApiError } from '../../api/client'
 import { isBusinessDate, isBusinessPeriod, isUtcText } from './protocol-time'
-import { facts, identity } from './types'
+import { dcaIdentity, facts, identity } from './types'
 import type { ConfirmationPreview, ManualCandidate, ManualContext, ManualModule } from './types'
 
 type Row = Record<string, unknown>
@@ -107,14 +107,20 @@ function candidate(value: ManualCandidate) {
   }
   check(['equity', 'gold'].includes(value.module) || !value.dca_changes.length)
   for (const item of value.dca_changes) {
-    const c = row(item); keys(c, ['operation', 'holding_id', 'amount', 'frequency', 'active', 'effective_date'])
-    check(['CREATE', 'REVISE'].includes(String(c.operation)) && uuid.test(String(c.holding_id))); plan(c)
+    const c = row(item), independent = Object.hasOwn(c, 'plan_id')
+    keys(c, independent ? c.operation === 'CREATE'
+      ? ['operation', 'plan_id', 'fund_code', 'amount', 'frequency', 'active', 'effective_date']
+      : ['operation', 'plan_id', 'amount', 'frequency', 'active', 'effective_date']
+      : ['operation', 'holding_id', 'amount', 'frequency', 'active', 'effective_date'])
+    check(['CREATE', 'REVISE'].includes(String(c.operation)) && uuid.test(String(independent ? c.plan_id : c.holding_id)))
+    if (independent && c.operation === 'CREATE') check(typeof c.fund_code === 'string' && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(c.fund_code))
+    plan(c)
   }
 }
 function intent(value: ManualCandidate) {
   return { ...value, changes: [...value.changes].sort((a, b) => identity(a).localeCompare(identity(b))),
     carry_forward: [...value.carry_forward].sort((a, b) => identity(a).localeCompare(identity(b))),
-    dca_changes: [...value.dca_changes].sort((a, b) => a.holding_id.localeCompare(b.holding_id)) }
+    dca_changes: [...value.dca_changes].sort((a, b) => dcaIdentity(a).localeCompare(dcaIdentity(b))) }
 }
 function factFields(module: ManualModule) {
   return module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'module'] : module === 'bond'
@@ -141,15 +147,22 @@ export function admitContext(context: ManualContext): void {
     completeFact(pick(fact, factFields(module)), module)
   }
   for (const fact of current) { const id = String(fact[idField]); check(!ids.has(id)); ids.add(id) }
-  const plans = new Map(context.dca_plans?.map(item => [item.holding_id, item]))
+  const plans = new Map(context.dca_plans?.map(item => [item.holding_id ?? item.plan_id, item]))
   check(['equity', 'gold'].includes(module) || !plans.size)
-  for (const [id, value] of plans) { check(ids.has(id) && uuid.test(String(value.revision_id))); plan(value) }
-  check(Object.keys(context.base_revisions).length === ids.size)
+  for (const [id, value] of plans) {
+    check((value.holding_id ? ids.has(id) : uuid.test(id) && value.module === module && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(value.fund_code)) &&
+      uuid.test(String(value.revision_id))); plan(value)
+  }
+  check(Object.keys(context.base_revisions).length === ids.size + [...plans.values()].filter(item => !item.holding_id).length)
   for (const fact of current) {
     const id = String(fact[idField]), base = row(context.base_revisions[id])
     keys(base, module === 'cash' ? ['cash_revision'] : ['holding_revision', 'dca_revision'])
     check(base[module === 'cash' ? 'cash_revision' : 'holding_revision'] === fact.revision_id)
     if (module !== 'cash') check(base.dca_revision === (plans.get(id)?.revision_id ?? null))
+  }
+  for (const [id, value] of plans) if (!value.holding_id) {
+    const base = row(context.base_revisions[id]); keys(base, ['holding_revision', 'dca_revision'])
+    check(base.holding_revision === null && base.dca_revision === value.revision_id)
   }
   for (const carried of context.carry_forward_candidates) {
     check(carried.draft_only === true && ids.has(String(carried[idField])) && uuid.test(carried.confirmation_id))
@@ -196,16 +209,20 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
     check(equal(next, comparison))
   }
   if (module !== 'cash') {
-    const plans = new Map(context.dca_plans?.map(item => [item.holding_id, pick(item, ['amount', 'frequency', 'active', 'effective_date'])]))
-    const required = new Map<string, { operation: string; old: Row | null; next: Row; carry: boolean }>()
-    for (const p of value.dca_changes) { const old = plans.get(p.holding_id) ?? null; check((p.operation === 'CREATE') === !old && !required.has(p.holding_id)); required.set(p.holding_id, { operation: p.operation, old, next: pick(row(p), ['amount', 'frequency', 'active', 'effective_date']), carry: false }) }
+    const plans = new Map(context.dca_plans?.map(item => [item.holding_id ?? item.plan_id, pick(item, ['amount', 'frequency', 'active', 'effective_date'])]))
+    const required = new Map<string, { operation: string; old: Row | null; next: Row; carry: boolean; fundCode?: string }>()
+    for (const p of value.dca_changes) { const id = dcaIdentity(p), old = plans.get(id) ?? null
+      check((p.operation === 'CREATE') === !old && !required.has(id))
+      required.set(id, { operation: p.operation, old, next: pick(row(p), ['amount', 'frequency', 'active', 'effective_date']),
+        carry: false, fundCode: p.plan_id ? p.operation === 'CREATE' ? p.fund_code : context.dca_plans?.find(item => item.plan_id === id)?.fund_code : undefined }) }
     for (const c of value.carry_forward) if ('include_dca' in c && c.include_dca) { const old = plans.get(c.holding_id); check(old && !required.has(c.holding_id)); required.set(c.holding_id, { operation: 'REVISE', old, next: old, carry: true }) }
     for (const c of value.changes) if (c.operation === 'ARCHIVE') { const old = plans.get(c.holding_id); if (old) required.set(c.holding_id, { operation: 'REVISE', old, next: { ...old, active: false }, carry: false }) }
     check(Array.isArray(summary.dca_plans) && summary.dca_plans.length === required.size)
     const checked = new Set<string>()
     for (const item of summary.dca_plans) {
-      const entry = row(item), id = String(entry.holding_id), expected = required.get(id)
+      const entry = row(item), id = String(entry.holding_id ?? entry.plan_id), expected = required.get(id)
       check(expected && !checked.has(id) && entry.operation === expected.operation && !!entry.carry_forward === expected.carry); checked.add(id)
+      if (entry.plan_id) check(entry.fund_code === expected.fundCode)
       for (const v of [entry.old, entry.new]) if (v !== null) { keys(row(v), ['amount', 'frequency', 'active', 'effective_date']); plan(row(v)) }
       check(equal(entry.old, expected.old) && equal(entry.new, expected.next))
     }

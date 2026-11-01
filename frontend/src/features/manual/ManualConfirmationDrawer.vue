@@ -6,7 +6,7 @@ import HighImpactDialog from './HighImpactDialog.vue'
 import ManualFactFields from './ManualFactFields.vue'
 import { ManualSession } from './state'
 import type { PendingManualOperation } from './state'
-import { copy, facts, identity } from './types'
+import { copy, dcaIdentity, facts, identity } from './types'
 import type { CashKind, ChangeSummary, Fact, ManualAction, ManualModule, ManualTransport } from './types'
 import './manual.css'
 const props = defineProps<{ modelValue: boolean; module: ManualModule; period: string; asOf?: string;
@@ -20,11 +20,9 @@ const state = computed(() => session.value?.state)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
 const current = computed(() => state.value?.context ? facts(state.value.context) : [])
 const eligibleDcaHoldings = computed(() => current.value.filter(row => !row.archived && row.holding_id &&
-  !state.value?.context?.dca_plans?.some(plan => plan.holding_id === row.holding_id)))
-watch([eligibleDcaHoldings, () => state.value?.draft.dca_changes[0]?.holding_id], ([rows, draftId]) => {
-  selectedDcaHolding.value = draftId
-    ? rows.some(row => row.holding_id === draftId) ? draftId : ''
-    : rows[0]?.holding_id ?? ''
+  !state.value?.context?.dca_plans?.some(plan => plan.holding_id === row.holding_id || plan.fund_code === row.fund_code)))
+watch(() => state.value?.draft.dca_changes[0]?.holding_id, draftId => {
+  selectedDcaHolding.value = draftId ?? ''
 })
 const titles = { equity: '股票', gold: '黄金', bond: '债券', cash: '现金' }
 const actionTitles = { 'holding-add': '添加持仓', 'holding-edit': '修改持仓', 'dca-add': '添加定投', 'dca-edit': '修改定投' }
@@ -35,6 +33,7 @@ function pendingButtonLabel(operation: PendingManualOperation): string {
 const cashNames = { EMERGENCY: '应急备用金', INVESTMENT: '投资现金', PENDING_ALLOCATION: '待配置资金' }
 const locked = computed(() => blockedAction.value || !!state.value?.busy || !!session.value?.hasOtherPending || ['uncertain', 'saved'].includes(state.value?.phase ?? ''))
 const dcaTargetUnavailable = computed(() => props.initialAction?.kind === 'dca-add' && !!state.value?.draft.dca_changes[0] &&
+  !!state.value.draft.dca_changes[0].holding_id &&
   !eligibleDcaHoldings.value.some(row => row.holding_id === state.value?.draft.dca_changes[0]?.holding_id))
 const focusedDraftAvailable = computed(() => {
   const action = props.initialAction, value = state.value
@@ -44,13 +43,16 @@ const focusedDraftAvailable = computed(() => {
   if (action.kind === 'holding-edit') return value.draft.changes.length === 1 && value.draft.changes[0]?.operation === 'REVISE' &&
     identity(value.draft.changes[0]) === action.holdingId && current.value.some(row => row.holding_id === action.holdingId && !row.archived)
   if (action.kind === 'dca-add') return value.draft.dca_changes.length === 1 && value.draft.dca_changes[0]?.operation === 'CREATE' &&
-    value.draft.dca_changes[0].holding_id === selectedDcaHolding.value &&
-    eligibleDcaHoldings.value.some(row => row.holding_id === selectedDcaHolding.value)
+    (value.draft.dca_changes[0].holding_id
+      ? value.draft.dca_changes[0].holding_id === selectedDcaHolding.value &&
+        eligibleDcaHoldings.value.some(row => row.holding_id === selectedDcaHolding.value)
+      : !!value.draft.dca_changes[0].fund_code && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(value.draft.dca_changes[0].fund_code) &&
+        !value.context.dca_plans?.some(plan => plan.fund_code === value.draft.dca_changes[0]?.fund_code))
   if (!('holdingId' in action)) return false
   return value.draft.dca_changes.length === 1 && value.draft.dca_changes[0]?.operation === 'REVISE' &&
-    value.draft.dca_changes[0].holding_id === action.holdingId &&
-    current.value.some(row => row.holding_id === action.holdingId && !row.archived) &&
-    !!value.context.dca_plans?.some(plan => plan.holding_id === action.holdingId)
+    dcaIdentity(value.draft.dca_changes[0]) === action.holdingId &&
+    !!value.context.dca_plans?.some(plan => (plan.holding_id ?? plan.plan_id) === action.holdingId &&
+      (!plan.holding_id || current.value.some(row => row.holding_id === action.holdingId && !row.archived)))
 })
 function today() { const date = new Date(); return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` }
 function applyAction(target: ManualSession, action: ManualAction) {
@@ -60,26 +62,33 @@ function applyAction(target: ManualSession, action: ManualAction) {
     else target.addFundFromReportedValue(id)
   } else if (action.kind === 'holding-edit') target.selectCurrent(action.holdingId)
   else if (action.kind === 'dca-edit') {
-    if (!target.state.context?.dca_plans?.some(plan => plan.holding_id === action.holdingId)) throw new Error('Plan is unavailable')
+    if (!target.state.context?.dca_plans?.some(plan => (plan.holding_id ?? plan.plan_id) === action.holdingId)) throw new Error('Plan is unavailable')
     target.selectDca(action.holdingId)
   }
 }
 function changeDcaHolding(event: Event) {
   const id = (event.target as HTMLSelectElement).value
-  if (!eligibleDcaHoldings.value.some(row => row.holding_id === id) ||
-    state.value?.draft.dca_changes[0]?.operation !== 'CREATE' || !session.value) return
-  session.value.edit(draft => { draft.dca_changes[0]!.holding_id = id })
+  if (state.value?.draft.dca_changes[0]?.operation !== 'CREATE' || !session.value) return
+  if (id && !eligibleDcaHoldings.value.some(row => row.holding_id === id)) return
+  const old = state.value.draft.dca_changes[0]
+  const fields = old ? { amount: copy(old.amount), frequency: copy(old.frequency), active: old.active,
+    effective_date: old.effective_date } : null
+  if (old) session.value.remove(dcaIdentity(old))
+  if (id) session.value.selectDca(id)
+  else session.value.addIndependentDca(crypto.randomUUID())
+  if (fields) session.value.edit(draft => Object.assign(draft.dca_changes[0]!, fields))
   selectedDcaHolding.value = id
 }
 function seedAction(next: ManualSession) {
   const action = props.initialAction, draft = next.state.draft
   if (!action || !next.state.context || next.state.phase !== 'editing' || next.hasOtherPending) return
-  selectedDcaHolding.value = draft.dca_changes[0]?.holding_id &&
-    eligibleDcaHoldings.value.some(row => row.holding_id === draft.dca_changes[0]?.holding_id)
-    ? draft.dca_changes[0].holding_id : draft.dca_changes.length ? '' : eligibleDcaHoldings.value[0]?.holding_id ?? ''
+  selectedDcaHolding.value = draft.dca_changes[0]?.holding_id ?? ''
   if (props.archiveHoldingId || draft.changes.length || draft.carry_forward.length || draft.dca_changes.length) return
   try {
-    if (action.kind === 'dca-add') { if (selectedDcaHolding.value) next.selectDca(selectedDcaHolding.value) }
+    if (action.kind === 'dca-add') {
+      if (eligibleDcaHoldings.value[0]?.holding_id) next.selectDca(eligibleDcaHoldings.value[0].holding_id)
+      else next.addIndependentDca(crypto.randomUUID())
+    }
     else applyAction(next, action)
   } catch { next.state.message = '所选记录已变化，请重新读取页面后再操作。' }
 }
@@ -118,6 +127,8 @@ const labels = computed<Record<string, string>>(() => {
     result[identity(change)] = 'fund_code' in change ? change.fund_code || '新增基金' : 'bond_code' in change
       ? change.bond_code || '新增债券' : 'cash_kind' in change && change.cash_kind ? cashNames[change.cash_kind] : '新增事实'
   }
+  for (const plan of state.value?.context?.dca_plans ?? []) if (!plan.holding_id) result[plan.plan_id] = plan.fund_code
+  for (const plan of state.value?.draft.dca_changes ?? []) if (plan.plan_id && plan.operation === 'CREATE') result[plan.plan_id] = plan.fund_code || '新增基金'
   return result
 })
 function amount(value: unknown) { const row = value as { value?: string; unit?: string } | null; return row?.value ? `${row.value} ${row.unit === 'CNY' ? '元' : '份'}` : '未提供' }
@@ -139,13 +150,13 @@ const conflictSummary = computed<ChangeSummary>(() => {
     changes.push({ holding_id: id, operation: 'REVISE', old: old ? { ...economic(old), as_of_date: old.as_of_date, archived: old.archived ?? false } : null,
       new: draft ? { ...economic(draft), as_of_date: state.value.draft.as_of } : {} })
   }
-  const dca = state.value.draft.dca_changes.map(plan => ({ holding_id: plan.holding_id, operation: plan.operation,
-    old: state.value!.latestContext!.dca_plans?.find(row => row.holding_id === plan.holding_id) ?? null,
+  const dca = state.value.draft.dca_changes.map(plan => ({ holding_id: plan.holding_id, plan_id: plan.plan_id, operation: plan.operation,
+    old: state.value!.latestContext!.dca_plans?.find(row => (row.holding_id ?? row.plan_id) === dcaIdentity(plan)) ?? null,
     new: { ...plan } as Record<string, unknown> }))
   for (const carry of state.value.draft.carry_forward) {
     if (!('include_dca' in carry) || !carry.include_dca) continue
     const plan = state.value.context?.dca_plans?.find(row => row.holding_id === carry.holding_id)
-    dca.push({ holding_id: carry.holding_id, operation: 'REVISE',
+    dca.push({ holding_id: carry.holding_id, plan_id: undefined, operation: 'REVISE',
       old: state.value.latestContext.dca_plans?.find(row => row.holding_id === carry.holding_id) ?? null,
       new: plan ? copy(plan) : {} })
   }
@@ -185,14 +196,13 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
           <p v-if="archiveHoldingId" class="manual-message">归档将保留历史事实，并停用该持仓的当前定投计划；不产生卖出成交或现金收入。</p>
           <template v-else>
             <div v-if="initialAction?.kind === 'dca-add'" class="manual-dca-select">
-              <label v-if="eligibleDcaHoldings.length" class="manual-date">选择持仓基金
-                <select :value="selectedDcaHolding" aria-label="选择持仓基金" @change="changeDcaHolding">
-                  <option v-if="!selectedDcaHolding" value="" disabled>请重新选择持仓基金</option>
+              <label class="manual-date">基金来源
+                <select :value="selectedDcaHolding" aria-label="基金来源" @change="changeDcaHolding">
+                  <option value="">输入基金代码</option>
                   <option v-for="row in eligibleDcaHoldings" :key="rowId(row)" :value="rowId(row)">{{ rowTitle(row) }}</option>
                 </select>
               </label>
-              <p v-if="dcaTargetUnavailable" class="manual-message">原持仓的定投状态已变化，请重新选择持仓基金后预览。</p>
-              <p v-if="!eligibleDcaHoldings.length" class="manual-note">暂无可添加定投计划的持仓基金。</p>
+              <p v-if="dcaTargetUnavailable" class="manual-message">原持仓的定投状态已变化，请重新选择基金后预览。</p>
             </div>
             <template v-if="!initialAction">
             <section v-for="row in current" :key="rowId(row)" class="manual-fact-card" :aria-label="rowTitle(row)">
@@ -223,9 +233,10 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
               <button v-if="!initialAction && (module === 'equity' || module === 'gold')" type="button" @click="session.selectDca(identity(change))">编辑定投计划</button>
               <button v-if="!initialAction" type="button" @click="session.remove(identity(change))">移出本次草稿</button>
             </section>
-            <section v-for="plan in state.draft.dca_changes" :key="plan.holding_id" class="manual-draft-card manual-fields">
-              <h3>{{ labels[plan.holding_id] }}<template v-if="!initialAction"> · 当前定投计划 · 未保存</template></h3>
+            <section v-for="plan in state.draft.dca_changes" :key="dcaIdentity(plan)" class="manual-draft-card manual-fields">
+              <h3 v-if="plan.operation === 'REVISE' || plan.holding_id">{{ labels[dcaIdentity(plan)] }}<template v-if="!initialAction"> · 当前定投计划 · 未保存</template></h3>
               <p v-if="!initialAction" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
+              <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input v-model.trim="plan.fund_code" aria-label="定投基金代码" maxlength="32" required @input="plan.fund_code = plan.fund_code.toUpperCase(); session.changed()"></label>
               <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" inputmode="decimal" required @input="session.changed()"></label>
               <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed()"><option value="DAILY">每日</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
               <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed()"></label>

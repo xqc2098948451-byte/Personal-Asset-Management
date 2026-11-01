@@ -31,7 +31,7 @@ function flatten(value: unknown, prefix = '', result: Record<string, string> = {
 }
 const groups = computed(() => Object.entries(props.preview?.change_summary ?? props.summary ?? {}).flatMap(([kind, entries]) => entries.map(entry => {
   const old = flatten(entry.old), next = flatten(entry.new)
-  return { id: entry.holding_id ?? entry.position_id, kind: kind === 'dca_plans' ? '当前定投计划' : kind === 'cash_positions' ? '现金事实' : '持仓事实',
+  return { id: entry.holding_id ?? entry.plan_id ?? entry.position_id, kind: kind === 'dca_plans' ? '当前定投计划' : kind === 'cash_positions' ? '现金事实' : '持仓事实',
     carried: entry.carry_forward, archived: entry.operation === 'ARCHIVE',
     rows: [...new Set([...Object.keys(old), ...Object.keys(next)])].map(key => ({ key,
       name: names[key] ?? key, old: old[key] ?? '无原记录', next: next[key] ?? '未提供' })) }

@@ -59,7 +59,7 @@ def account_at(owner_id, end, captured_at):
             seen.add(identity)
             row.clean()
             entity = getattr(row, field)
-            identity_owner = entity.holding.owner_id if field == 'plan' else entity.owner_id
+            identity_owner = entity.owner_id
             if identity_owner != owner_id:
                 raise ValueError('HISTORICAL_ACCOUNT_OWNER_MISMATCH')
             if model is HoldingRevision and row.operation == 'ARCHIVE':

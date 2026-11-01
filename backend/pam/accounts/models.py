@@ -178,8 +178,21 @@ class HoldingRevision(ExactRevision):
 
 class DCAPlan(ImmutableModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
-    holding = models.OneToOneField(Holding, on_delete=models.PROTECT, related_name="dca_plan")
+    holding = models.OneToOneField(Holding, on_delete=models.PROTECT, related_name="dca_plan", null=True, blank=True)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    module = models.CharField(max_length=6, choices=choices(("equity", "gold")))
+    fund = models.ForeignKey(FundInstrument, on_delete=models.PROTECT)
     created_at = UTCDateTimeField(default=utc_now, editable=False)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("owner", "module", "fund"), name="accounts_unique_dca_fund")]
+
+    def clean(self):
+        super().clean()
+        if self.module not in ("equity", "gold"):
+            raise ValidationError("Invalid DCA module.")
+        if self.holding_id and (self.holding.owner_id, self.holding.module, self.holding.fund_id) != (self.owner_id, self.module, self.fund_id):
+            raise ValidationError("DCA plan and holding must agree.")
 
     @property
     def reference(self):
@@ -209,8 +222,8 @@ class DCAPlanRevision(ExactRevision):
 
     def clean(self):
         super().clean()
-        holding = self.plan.holding
-        if (self.confirmation.owner_id, self.confirmation.module) != (holding.owner_id, holding.module) or self.as_of_date != self.confirmation.as_of_date:
+        plan = self.plan
+        if (self.confirmation.owner_id, self.confirmation.module) != (plan.owner_id, plan.module) or self.as_of_date != self.confirmation.as_of_date:
             raise ValidationError("Confirmation and DCA identity must agree.")
 
 

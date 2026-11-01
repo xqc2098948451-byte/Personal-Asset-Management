@@ -5,6 +5,7 @@ import json
 from uuid import UUID, uuid4, uuid5, NAMESPACE_URL
 
 from django.db import connection
+from django.db import models
 
 from pam.accounts.confirmation import current_revision
 from pam.accounts.models import (AccountConfirmation, Holding, HoldingRevision, BondHolding,
@@ -45,7 +46,8 @@ def account_inputs(owner_id):
     specs = ((Holding.objects.filter(owner_id=owner_id, archived_at=None), HoldingRevision, 'holding'),
         (BondHolding.objects.filter(owner_id=owner_id), BondHoldingRevision, 'holding'),
         (CashPosition.objects.filter(owner_id=owner_id), CashPositionRevision, 'position'),
-        (DCAPlan.objects.filter(holding__owner_id=owner_id, holding__archived_at=None), DCAPlanRevision, 'plan'))
+        (DCAPlan.objects.filter(owner_id=owner_id).filter(
+            models.Q(holding__isnull=True) | models.Q(holding__archived_at=None)), DCAPlanRevision, 'plan'))
     for identities, model, field in specs:
         for identity in identities.order_by('pk'):
             revision = current_revision(identity.pk, model, field)
@@ -56,6 +58,8 @@ def account_inputs(owner_id):
             revision.clean()
             entity = row_data(identity)
             if isinstance(identity, Holding):
+                entity['fund_code'] = identity.fund.fund_code
+            if isinstance(identity, DCAPlan):
                 entity['fund_code'] = identity.fund.fund_code
             if isinstance(identity, BondHolding):
                 entity['bond_code'] = identity.instrument.bond_code

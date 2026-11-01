@@ -4,7 +4,7 @@ import { admitContext, admitPreview } from './admission'
 import { isBusinessDate, isBusinessPeriod, isExpirySeconds, isUtcText } from './protocol-time'
 import { calculateEntry } from './entry'
 import type { EntryInput } from './entry'
-import { copy, facts, fundUnits, identity, money } from './types'
+import { copy, dcaIdentity, facts, fundUnits, identity, money } from './types'
 import type { BaseRevisions, CommitRequest, ConfirmationPreview, ConfirmationRecord, DcaChange,
   ManualAction, ManualCandidate, ManualChange, ManualContext, ManualModule, ManualTransport, PreviewRequest } from './types'
 
@@ -54,7 +54,8 @@ function currentChange(context: ManualContext, id: string): ManualChange {
 }
 export function basesForDraft(context: ManualContext, draft: ManualCandidate): BaseRevisions {
   const creates = new Set(draft.changes.filter(change => change.operation === 'CREATE').map(identity))
-  const ids = new Set([...draft.changes.map(identity), ...draft.carry_forward.map(identity), ...draft.dca_changes.map(item => item.holding_id)])
+  const ids = new Set([...draft.changes.map(identity), ...draft.carry_forward.map(identity),
+    ...draft.dca_changes.filter(item => item.operation !== 'CREATE' || !!item.holding_id).map(dcaIdentity)])
   const result: BaseRevisions = {}
   for (const id of ids) {
     if (creates.has(id)) continue
@@ -170,16 +171,32 @@ export class ManualSession {
   }
   selectDca(id: string): void {
     if (!['equity', 'gold'].includes(this.options.module) || !this.state.context || this.options.archiveHoldingId) throw new Error('DCA is only a current fund plan')
+    const independent = this.state.context.dca_plans?.find(item => item.plan_id === id && !item.holding_id)
+    if (independent) {
+      const change: DcaChange = { operation: 'REVISE', plan_id: id, amount: copy(independent.amount) as never,
+        frequency: copy(independent.frequency) as never, active: independent.active as boolean,
+        effective_date: independent.effective_date as string }
+      this.edit(draft => { draft.dca_changes = [...draft.dca_changes.filter(item => dcaIdentity(item) !== id), change] })
+      return
+    }
     const row = facts(this.state.context).find(item => item.holding_id === id)
     const created = this.state.draft.changes.some(item => identity(item) === id && item.operation === 'CREATE')
     if ((!row && !created) || row?.archived) throw new Error('Editable holding required')
+    const independentForFund = this.state.context.dca_plans?.find(item => !item.holding_id && item.fund_code === row?.fund_code)
+    if (independentForFund) { this.selectDca(independentForFund.plan_id); return }
     const plan = this.state.context.dca_plans?.find(item => item.holding_id === id)
     const change: DcaChange = plan ? { operation: 'REVISE', holding_id: id, amount: copy(plan.amount) as never,
       frequency: copy(plan.frequency) as never, active: plan.active as boolean, effective_date: plan.effective_date as string }
       : { operation: 'CREATE', holding_id: id, amount: money(), frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: this.state.draft.as_of }
-    this.edit(draft => { draft.dca_changes = [...draft.dca_changes.filter(item => item.holding_id !== id), change]
+    this.edit(draft => { draft.dca_changes = [...draft.dca_changes.filter(item => dcaIdentity(item) !== id), change]
       const carry = draft.carry_forward.find(item => identity(item) === id)
       if (carry && 'include_dca' in carry) carry.include_dca = false })
+  }
+  addIndependentDca(id: string): void {
+    if (!['equity', 'gold'].includes(this.options.module)) throw new Error('Fund module required')
+    this.edit(draft => { draft.dca_changes.push({ operation: 'CREATE', plan_id: id, fund_code: '',
+      amount: money(), frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true,
+      effective_date: draft.as_of }) })
   }
   addFund(id: string): void {
     if (!['equity', 'gold'].includes(this.options.module)) throw new Error('Fund module required')
@@ -211,7 +228,7 @@ export class ManualSession {
   remove(id: string): void {
     this.edit(draft => { delete this.state.entryInputs[id]; draft.changes = draft.changes.filter(item => identity(item) !== id)
       draft.carry_forward = draft.carry_forward.filter(item => identity(item) !== id)
-      draft.dca_changes = draft.dca_changes.filter(item => item.holding_id !== id) })
+      draft.dca_changes = draft.dca_changes.filter(item => dcaIdentity(item) !== id) })
   }
   useLatestBaseline(): void {
     if (this.pending || this.state.busy || !this.state.latestContext || !this.state.context) return
