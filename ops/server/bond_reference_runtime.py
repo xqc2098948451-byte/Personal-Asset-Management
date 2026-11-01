@@ -24,6 +24,10 @@ FILES=frozenset(('runtime.py','backup_runtime.py','retirement.py',
  'market/collection_reports.py','market/adapters/bond_contracts.py',
  'market/migrations/0021_bond_reference_snapshot.py','api/bonds.py',
  'backup/schema_compat.py','backup/split_all_sources_contract.py','backup/split_market.py','backup/split_restore.py'))
+REFERENCE_SCOPE=dict(kind='OWNER_QUOTE_DRIVEN_REFERENCE_ADDENDUM_20261101',
+    codes='CURRENT_ACCEPTED_QUOTE_OR_ACTIVE_HOLDING',maximum_codes=1024,
+    host='www.chinabond.com.cn',path='/cbiw/GetBase/queryBondByCode',method='POST',
+    maximum_requests_per_batch=7,maximum_batches_per_local_day=1,formal_source_admission=False)
 
 
 def checked(path):
@@ -38,11 +42,11 @@ def verify(expected):
     here=Path(__file__).absolute().parent;raw=checked(here/'manifest.json')
     if sha256(raw).hexdigest()!=expected or os.getuid()!=1006:raise ValueError('REFERENCE_EXTENSION_MANIFEST')
     m=json.loads(raw)
-    if (set(m)!={'kind','source_commit','base_release','base_rc_sha256','profile_sha256','month_sha256','files','entries','backup_prior'}
+    if (set(m)!={'kind','source_commit','base_release','base_rc_sha256','profile_sha256','month_sha256','files','entries','backup_prior','reference_scope'}
         or m['kind']!='PAMCodeDrivenBondReferenceV1' or re.fullmatch(r'[0-9a-f]{40}',m['source_commit'])is None
         or here!=ROOT/'releases'/('bond-reference-'+m['source_commit'])
         or m['base_release']!=str(BASE) or m['base_rc_sha256']!=RC
-        or m['profile_sha256']!=PROFILE or m['month_sha256']!=MONTH or set(m['files'])!=FILES):
+        or m['profile_sha256']!=PROFILE or m['month_sha256']!=MONTH or set(m['files'])!=FILES or m['reference_scope']!=REFERENCE_SCOPE):
         raise ValueError('REFERENCE_EXTENSION_SCOPE')
     for name,info in m['files'].items():
         value=checked(here/name)
