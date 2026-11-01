@@ -29,7 +29,7 @@ test('WU032 five sections, fund-pool scope switching, manual confirmation and vi
   }
   for (const width of [1440, 1280, 620, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`equity-${width}.png`), fullPage: true }) }
   await page.getByRole('heading', { name: '持仓基金', exact: true }).locator('..').getByRole('button', { name: '添加', exact: true }).click()
-  await expect(page.getByRole('dialog', { name: '股票 · 人工确认' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: '股票 · 添加持仓' })).toBeVisible()
   await expect(page.getByText('读取确认资料失败。草稿保留在本标签页内存，请稍后重试。')).toBeVisible()
   expect(errors).toEqual([])
 })

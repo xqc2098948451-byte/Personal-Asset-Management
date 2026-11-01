@@ -4,6 +4,7 @@ import ManualConfirmationDrawer from '../manual/ManualConfirmationDrawer.vue'
 import { chinaToday } from './format'
 import { isBusinessDate, isBusinessPeriod } from '../manual/protocol-time'
 import type { ManualAction, ManualModule, ManualTransport } from '../manual/types'
+import type { PendingManualOperation } from '../manual/state'
 defineProps<{ module: ManualModule; transport: ManualTransport; contextual?: boolean }>()
 defineEmits<{ saved: [id: string] }>()
 const asOf = ref(chinaToday()), period = ref(asOf.value.slice(0, 7)), open = ref(false)
@@ -12,6 +13,11 @@ function start(action?: ManualAction, id?: string) {
   error.value = ''
   if (!isBusinessDate(asOf.value) || !isBusinessPeriod(period.value)) { error.value = '请填写有效的确认月份和事实日期。'; return }
   initialAction.value = action; archiveId.value = id; open.value = true
+}
+function resumePending(operation: PendingManualOperation) {
+  if (operation.kind === 'archive') start(undefined, operation.holdingId)
+  else if (operation.kind === 'confirmation') start()
+  else start(operation)
 }
 function changePeriod(value: string) {
   if (!isBusinessPeriod(value)) return
@@ -33,5 +39,5 @@ defineExpose({
   </div><p v-if="error" role="alert">{{ error }}</p>
   <ManualConfirmationDrawer v-model="open" :module="module" :period="period" :as-of="asOf" :initial-action="initialAction"
     :archive-holding-id="archiveId" :show-period-selector="contextual" :transport="transport" @update:period="changePeriod"
-    @saved="$emit('saved', $event)" @archive-request="start(undefined, $event)" />
+    @saved="$emit('saved', $event)" @archive-request="start(undefined, $event)" @resume-pending="resumePending" />
 </div></template>

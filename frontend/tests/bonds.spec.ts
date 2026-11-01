@@ -12,7 +12,7 @@ test('WU033 all sections, exact bidirectional quotes and responsive wide-table d
   for (const width of [1440, 1280, 620, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`bonds-${width}.png`), fullPage: true }) }
   await page.getByRole('heading', { name: '持仓债券', exact: true }).locator('..').getByRole('button', { name: '添加', exact: true }).focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog', { name: '债券 · 人工确认' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: '债券 · 添加持仓' })).toBeVisible()
   expect(errors).toEqual([])
 })
 test('WU033 independently unavailable sell price and missing source do not create a quote', async ({ page }) => {
