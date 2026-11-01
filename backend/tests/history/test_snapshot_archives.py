@@ -21,7 +21,7 @@ def holding(e, with_dca):
             units_scaled=0, total_cost_minor=0, pending_kind='NONE', conflict_status='CLEAR', operation='CREATE')
         dca = None
         if with_dca:
-            plan = DCAPlan.objects.create(holding=h)
+            plan = DCAPlan.objects.create(holding=h, owner=h.owner, module=h.module, fund=h.fund)
             dca = DCAPlanRevision.objects.create(plan=plan, confirmation=c, logical_entity_type='dca_plan',
                 logical_entity_id=plan.pk, created_at=c.confirmed_at, as_of_date=END, source_timezone='Asia/Shanghai',
                 amount_minor=10000, frequency_kind='MONTHLY', active=True, effective_date=END)

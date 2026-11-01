@@ -25,9 +25,9 @@ def dca_facts(ctx, module):
         if item['reference']['entity_type'] != 'dca_plan_revision':
             continue
         data, entity = item['data'], item['entity']
-        if holdings.get(entity['holding_id']) != module:
+        if entity.get('module', holdings.get(entity['holding_id'])) != module:
             continue
-        result.append(dict(holding_id=entity['holding_id'], plan_id=entity['id'],
+        result.append(dict(holding_id=entity['holding_id'], fund_code=entity.get('fund_code'), plan_id=entity['id'],
             revision_id=item['reference']['id'], amount=scaled_fact(data['amount_minor'], 2), unit='CNY',
             frequency_kind=data['frequency_kind'], active=data['active'], effective_date=data['effective_date'],
             as_of_date=data['as_of_date'], confirmation=ctx.confirmations[data['confirmation_id']],

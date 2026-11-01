@@ -1,7 +1,48 @@
 """Account confirmation behavior, not trades or market facts."""
 
 import pytest
+from uuid import uuid4
 from tests.account_fixtures import accept, candidate, commit_body, post, preview, revise
+
+
+@pytest.mark.parametrize("module", ["equity", "gold"])
+def test_dca_for_unheld_fund_is_independent_of_holding(strategy_browser, module):
+    from pam.accounts.models import DCAPlan, Holding
+    from pam.calculation.inputs import account_inputs
+
+    plan_id = str(uuid4())
+    value = candidate(module, code="SYNTH-UNHELD", dca=False)
+    value["changes"] = []
+    value["dca_changes"] = [{"operation": "CREATE", "plan_id": plan_id, "fund_code": "SYNTH-UNHELD",
+        "amount": {"value": "80", "unit": "CNY", "scale": 2},
+        "frequency": {"schema_version": 1, "kind": "MONTHLY"}, "active": True,
+        "effective_date": "2026-09-01"}]
+    first, _ = accept(strategy_browser, value, key=f"unheld-{module}")
+    assert Holding.objects.count() == 0
+    assert DCAPlan.objects.get(pk=plan_id).holding_id is None
+    assert first["dca_plans"][0]["fund_code"] == "SYNTH-UNHELD"
+    context = strategy_browser.get(f"/api/v1/manual-confirmations/context/?module={module}&period=2026-10").json()["data"]
+    assert context["dca_plans"][0]["plan_id"] == plan_id
+    assert context["base_revisions"][plan_id] == {"holding_revision": None,
+        "dca_revision": first["dca_plans"][0]["revision_id"]}
+    second = {**value, "period": "2026-10", "as_of": "2026-10-01", "dca_changes": [
+        {"operation": "REVISE", "plan_id": plan_id, "amount": {"value": "95", "unit": "CNY", "scale": 2},
+         "frequency": {"schema_version": 1, "kind": "WEEKLY"}, "active": True,
+         "effective_date": "2026-10-01"}]}
+    updated, _ = accept(strategy_browser, second, {plan_id: context["base_revisions"][plan_id]}, key=f"unheld-edit-{module}")
+    assert updated["dca_plans"][0]["amount"]["value"] == "95"
+    captured = account_inputs(DCAPlan.objects.get(pk=plan_id).owner_id)
+    assert len(captured) == 1 and captured[0]["entity"]["fund_code"] == "SYNTH-UNHELD"
+    from types import SimpleNamespace
+    from pam.api.holdings import dca_facts
+    rows = dca_facts(SimpleNamespace(manifest={"accounts": captured},
+        confirmations={updated["id"]: updated}), module)
+    assert len(rows) == 1 and rows[0]["fund_code"] == "SYNTH-UNHELD"
+    duplicate = {**value, "dca_changes": [{**value["dca_changes"][0], "plan_id": str(uuid4())}]}
+    assert preview(strategy_browser, duplicate).status_code == 409
+    accept(strategy_browser, candidate(module, code="SYNTH-UNHELD", dca=False), key=f"held-later-{module}")
+    assert DCAPlan.objects.get(pk=plan_id).holding_id is None
+    assert Holding.objects.count() == 1
 
 
 def test_empty_context_is_read_only_and_module_specific(strategy_browser):

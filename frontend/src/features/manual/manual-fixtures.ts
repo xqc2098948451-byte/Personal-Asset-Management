@@ -19,9 +19,12 @@ export function fixturePreview(candidate: ManualCandidate, context: ManualContex
     holdings.push({ ...(idKey === 'position_id' ? { position_id: id } : { holding_id: id }), operation: 'REVISE', old: pick(previous), new: pick(previous), carry_forward: true })
   }
   const plan = (value: Record<string, unknown>) => Object.fromEntries(['amount', 'frequency', 'active', 'effective_date'].map(key => [key, value[key]]))
-  const plans: ChangeSummary[string] = c.dca_changes.map(change => ({ holding_id: change.holding_id, operation: change.operation,
-    old: context.dca_plans?.find(row => row.holding_id === change.holding_id) ? plan(context.dca_plans.find(row => row.holding_id === change.holding_id)!) : null,
-    new: plan(change) }))
+  const plans: ChangeSummary[string] = c.dca_changes.map(change => {
+    const existing = context.dca_plans?.find(row => change.plan_id ? row.plan_id === change.plan_id : row.holding_id === change.holding_id)
+    return { ...(change.plan_id ? { plan_id: change.plan_id, fund_code: change.operation === 'CREATE' ? change.fund_code : existing?.fund_code }
+      : { holding_id: change.holding_id }), operation: change.operation,
+      old: existing ? plan(existing) : null, new: plan(change) }
+  })
   for (const carried of c.carry_forward) if ('include_dca' in carried && carried.include_dca) {
     const old = plan(context.dca_plans!.find(row => row.holding_id === carried.holding_id)!)
     plans.push({ holding_id: carried.holding_id, operation: 'REVISE', old, new: old, carry_forward: true })
