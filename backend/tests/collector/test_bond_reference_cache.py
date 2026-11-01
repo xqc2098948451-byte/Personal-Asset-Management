@@ -119,3 +119,28 @@ def test_repeated_structural_failures_stop_instead_of_querying_entire_inventory(
     with pytest.raises(MarketJobFailure):c.contracts(context)
     assert c.reference_client.requested==2
     assert reports[-1]['items'][0]['reason']=='BOND_REFERENCE_UNAVAILABLE'
+
+
+def paginated_raw(**pagination):
+    import json
+    value=json.loads(raw('250003',couponIntrstRate=0.0143))
+    value['code']='0'
+    value['data'].update(pageNum=2,pageSize=1,pages=1,total=1)
+    value['data'].update(pagination)
+    value['data']['list'][0].update(acctNameAbbr='IGNORED',clientNameAbbrEn='',id='PUBLIC_SOURCE_ID',
+        currencyCode='CNY',periodValDate=[1769299200000,1800835200000])
+    return json.dumps(value).encode()
+
+
+def test_actual_paginated_single_bond_shape_preserves_rate_units_and_discards_opaque_fields():
+    from pam.market.bond_reference import parse_reference
+    result=parse_reference('250003',paginated_raw())
+    assert result['fields']['couponIntrstRate']=='0.0143'
+    assert not {'acctNameAbbr','clientNameAbbrEn','id','periodValDate'}&set(result['fields'])
+    assert not result['calculation_ready']
+
+
+@pytest.mark.parametrize('pagination',[{'total':2},{'pages':2},{'pageNum':True},{'pageSize':0}])
+def test_paginated_shape_cannot_admit_ambiguous_multi_record_or_invalid_metadata(pagination):
+    from pam.market.bond_reference import parse_reference
+    with pytest.raises(ValueError):parse_reference('250003',paginated_raw(**pagination))

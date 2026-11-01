@@ -18,8 +18,11 @@ LIMIT=2*1024*1024
 ROLE='OBSERVED_REFERENCE_CURRENT_CONTRACT_UNKNOWN'
 # Fixed fields read by the retained official detail renderer; never arbitrary JSON.
 FIELDS=frozenset('actTotalIssueFaceAmount annualIntrstDayCode baseIntrstRate basicSpread birateTypeDesc bondAccruedDate bondCode bondCredRateDesc bondCredRateInstName bondFeatureDesc bondMaturityDate bondName bondNameAbbr bondTerm couponIntrstRate credDebtRecordDate currencyDesc firstIssuePrice firstIssueRangeDesc installmentPrcplRepayFlag intrstAccrlMethDesc intrstN229Flag intrstPayPeriod isinCode issueDate issuer leapYearIntrstDayCode lstTranscDate optionTypeDesc planTotalIssueFaceAmount prcpl prptlBondFlag redempDate remark subjCredRateDesc transcStatusDesc transcVenueName'.split())
-NUMBERS=frozenset('actTotalIssueFaceAmount baseIntrstRate basicSpread bondTerm couponIntrstRate firstIssuePrice intrstPayPeriod planTotalIssueFaceAmount prcpl'.split())
+NUMBERS=frozenset('actTotalIssueFaceAmount baseIntrstRate basicSpread couponIntrstRate firstIssuePrice intrstPayPeriod planTotalIssueFaceAmount prcpl'.split())
 DATES=frozenset('bondAccruedDate bondMaturityDate credDebtRecordDate issueDate lstTranscDate redempDate'.split())
+# Observed in the one actual anonymous code-bound response. Opaque source
+# columns stay out of the typed business payload; original bytes are retained.
+IGNORED_OBSERVED_FIELDS=frozenset('acctNameAbbr actIssueVol birateTypeCode bondFeatureCode bondFeatureDescEn bondFeatureNo bondTermEn bondTermNo bondTermUnit clientNameAbbrEn currencyCode firstFundTransfDate firstIssueRangeCode firstIssueRangeDescEn id intrstAccrlMethDescEn intrstAccrlMethNo intrstPayMethCode intrstPayMethDesc issueEndDate issueFeeRate issueMethCode issueNo issuePeriod issueRange issuerCode periodValDate planIssueVol termUnit transcStatusCode transcStatusDescEn transcVenueCode transcVenueNameEn uciBondFlag'.split())
 
 def reference_spec(code):
     validate_code(code)
@@ -37,10 +40,20 @@ def checked_spec(value):
     return SourceSpec(**legacy)
 
 def _fields(row,code):
-    if type(row)is not dict or set(row)-FIELDS or row.get('bondCode')!=code:
+    if type(row)is not dict or set(row)-FIELDS-IGNORED_OBSERVED_FIELDS or row.get('bondCode')!=code:
         raise ValueError('BOND_REFERENCE_IDENTITY_OR_SCHEMA')
     out={}
     for key,value in row.items():
+        if key in IGNORED_OBSERVED_FIELDS:
+            if key=='periodValDate':
+                if (type(value)is not list or len(value)>1024
+                        or any(type(v)is not int or not 0<=v<=253402300799999 for v in value)):
+                    raise ValueError('BOND_REFERENCE_PERIOD_BOUND')
+            elif value is not None:
+                if type(value)not in(str,int,bool,Decimal)or len(str(value))>4096:
+                    raise ValueError('BOND_REFERENCE_FIELD_BOUND')
+                if isinstance(value,Decimal)and not value.is_finite():raise ValueError('BOND_REFERENCE_NUMBER')
+            continue
         if value is None:out[key]=None;continue
         if type(value)not in(str,int,bool,Decimal):raise ValueError('BOND_REFERENCE_FIELD_TYPE')
         text=str(value) if not isinstance(value,Decimal)else format(value,'f')
@@ -71,9 +84,18 @@ def parse_reference(code,body):
     try:data=json.loads(body.decode('utf-8'),object_pairs_hook=pairs,parse_float=Decimal,parse_constant=constant)
     except (UnicodeError,RecursionError,json.JSONDecodeError):raise ValueError('BOND_REFERENCE_JSON')from None
     if (type(data)is not dict or set(data)-{'success','data','message','msg','code'} or data.get('success')is not True
-            or type(data.get('data'))is not dict or set(data['data'])!={'list'}
+            or type(data.get('data'))is not dict or set(data['data'])not in ({'list'},{'list','pageNum','pageSize','pages','total'})
             or type(data['data']['list'])is not list or len(data['data']['list'])!=1):
         raise ValueError('BOND_REFERENCE_UNAVAILABLE')
+    metadata=data['data']
+    if 'total'in metadata:
+        # The actual source reports pageNum=2 with pages=1 for this unique
+        # code. Identity plus total/list length establish uniqueness; do not
+        # interpret the page cursor as a disclosure or financial convention.
+        if (any(type(metadata[k])is not int for k in ('pageNum','pageSize','pages','total'))
+                or metadata['total']!=1 or metadata['pages']!=1
+                or metadata['pageNum']not in(1,2)or not 1<=metadata['pageSize']<=1024):
+            raise ValueError('BOND_REFERENCE_PAGINATION')
     fields=_fields(data['data']['list'][0],code)
     return dict(code=code,fields=fields,body_sha256=sha256(body).hexdigest(),parser_version=PARSER,
         source_url='https://'+HOST+PATH,request_body_sha256=sha256(('bondCode='+code).encode()).hexdigest(),

@@ -25,10 +25,12 @@ FILES=frozenset(('runtime.py','backup_runtime.py','retirement.py',
  'market/migrations/0021_bond_reference_snapshot.py','api/bonds.py',
  'backup/schema_compat.py','backup/split_all_sources_contract.py','backup/split_market.py','backup/split_restore.py',
  'pam_bond_reference_migrations/__init__.py'))
-REFERENCE_SCOPE=dict(kind='OWNER_QUOTE_DRIVEN_REFERENCE_ADDENDUM_20261101',
+REFERENCE_SCOPE=dict(kind='OWNER_BANK_AWARE_CACHE_FIRST_REFERENCE_20261101',
     codes='CURRENT_ACCEPTED_QUOTE_OR_ACTIVE_HOLDING',maximum_codes=1024,
     host='www.chinabond.com.cn',path='/cbiw/GetBase/queryBondByCode',method='POST',
-    maximum_requests_per_batch=7,maximum_batches_per_local_day=1,formal_source_admission=False)
+    maximum_requests_per_batch=1024,maximum_batches_per_local_day=12,
+    lookup='ALL_CACHE_CHECKS_BEFORE_NETWORK',reuse='VERIFIED_COMPLETE_BASIC_REFERENCE_BY_CODE',
+    quote_dependency='BANK_AND_CODE',formal_source_admission=False)
 
 
 def checked(path):
@@ -88,6 +90,7 @@ def install(expected,*,activate=False):
             handlers=original(profile,store,owners)
             collector=handlers['bond-contract-refresh'].__self__
             collector.reference_enrichment=True
+            collector.reference_missing_only=True
             from pam.market.bond_reference import register_reference_owner
             register_reference_owner(owners)
             return handlers
