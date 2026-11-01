@@ -198,3 +198,26 @@ def test_observed_payment_fee_columns_do_not_become_investor_cost_or_cashflows()
     result=parse_reference('250003',json.dumps(value).encode())
     assert not {'intrstPayFeeRate','prcplPayFeeRate'}&set(result['fields'])
     assert result['calculation_ready']is False
+
+
+def test_explicit_discount_reference_reuses_cache_without_inventing_coupon_frequency(env):
+    import json
+    from pam.market import bond_reference as reference
+    from pam.market.bond_reference_job import reference_inventory
+    from pam.market.http import PublicResponse
+    from pam.core.transactions import run_short_write
+    value=json.loads(raw('269955',couponIntrstRate=0,intrstAccrlMethDesc='贴现',refYield=0.01222739))
+    del value['data']['list'][0]['intrstPayPeriod']
+    body=json.dumps(value).encode();store=MemoryBodies()
+    row=reference.ReferenceStore(store,env['owners']).publish('269955',PublicResponse(body,{'content-type':'application/json'},'https://'+reference.HOST+reference.PATH,NOW),commit=run_short_write,stage_guard=lambda:None)
+    assert reference_inventory(('269955',),store)['cached']==['269955']
+    assert 'intrstPayPeriod'not in row.payload['fields']and 'refYield'not in row.payload['fields']
+    assert row.payload['calculation_ready']is False
+
+
+def test_zero_coupon_alone_cannot_excuse_missing_frequency():
+    import json
+    from pam.market.bond_reference_job import basic_missing_fields
+    fields=json.loads(raw(couponIntrstRate=0))['data']['list'][0]
+    del fields['intrstPayPeriod']
+    assert basic_missing_fields(fields)==['intrstPayPeriod']

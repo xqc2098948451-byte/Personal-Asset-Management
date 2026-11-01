@@ -22,7 +22,7 @@ NUMBERS=frozenset('actTotalIssueFaceAmount baseIntrstRate basicSpread couponIntr
 DATES=frozenset('bondAccruedDate bondMaturityDate credDebtRecordDate issueDate lstTranscDate redempDate'.split())
 # Observed in the one actual anonymous code-bound response. Opaque source
 # columns stay out of the typed business payload; original bytes are retained.
-IGNORED_OBSERVED_FIELDS=frozenset('acctNameAbbr actIssueVol birateTypeCode bondFeatureCode bondFeatureDescEn bondFeatureNo bondTermEn bondTermNo bondTermUnit clientNameAbbrEn currencyCode firstFundTransfDate firstIssueRangeCode firstIssueRangeDescEn id intrstAccrlMethDescEn intrstAccrlMethNo intrstPayMethCode intrstPayMethDesc issueEndDate issueFeeRate issueMethCode issueNo issuePeriod issueRange issuerCode periodValDate planIssueVol termUnit transcStatusCode transcStatusDescEn transcVenueCode transcVenueNameEn uciBondFlag bondCredRateInstNo bondCredRateNo subjCredRateInstName subjRateInstNo intrstPayFeeRate prcplPayFeeRate'.split())
+IGNORED_OBSERVED_FIELDS=frozenset('acctNameAbbr actIssueVol birateTypeCode bondFeatureCode bondFeatureDescEn bondFeatureNo bondTermEn bondTermNo bondTermUnit clientNameAbbrEn currencyCode firstFundTransfDate firstIssueRangeCode firstIssueRangeDescEn id intrstAccrlMethDescEn intrstAccrlMethNo intrstPayMethCode intrstPayMethDesc issueEndDate issueFeeRate issueMethCode issueNo issuePeriod issueRange issuerCode periodValDate planIssueVol termUnit transcStatusCode transcStatusDescEn transcVenueCode transcVenueNameEn uciBondFlag bondCredRateInstNo bondCredRateNo subjCredRateInstName subjRateInstNo intrstPayFeeRate prcplPayFeeRate refYield'.split())
 
 def reference_spec(code):
     validate_code(code)

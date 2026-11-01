@@ -13,6 +13,21 @@ from .confirmed_bonds import shanghai_day
 BASIC_FIELDS=('bondCode','bondName','issuer','currencyDesc','bondAccruedDate','bondMaturityDate','couponIntrstRate','intrstPayPeriod')
 
 
+def basic_missing_fields(fields):
+    """Coupon frequency is inapplicable to explicitly disclosed discount debt.
+
+    This only controls reference reuse; it supplies no missing source value or
+    legal cashflow convention and cannot qualify any valuation calculation.
+    """
+    from decimal import Decimal,InvalidOperation
+    missing=[key for key in BASIC_FIELDS if fields.get(key)in(None,'','-','--','/')]
+    if 'intrstPayPeriod'in missing and fields.get('intrstAccrlMethDesc')=='贴现':
+        try:discount_zero=Decimal(fields.get('couponIntrstRate')or'NaN')==0
+        except (InvalidOperation,TypeError):discount_zero=False
+        if discount_zero:missing.remove('intrstPayPeriod')
+    return missing
+
+
 def bank_code_inventory(entries):
     """Deduplicate within each bank; reference facts alone are shared by code."""
     import re
@@ -43,7 +58,7 @@ def reference_inventory(codes,store):
             body=store.read(row.evidence.body_id)
             if sha256(body).hexdigest()!=row.evidence.body_id or parse_reference(row.code,body)!=row.payload:
                 raise ValueError('BOND_REFERENCE_CACHE_EVIDENCE')
-            missing=[key for key in BASIC_FIELDS if row.payload['fields'].get(key)in(None,'','-','--','/')]
+            missing=basic_missing_fields(row.payload['fields'])
             if missing:incomplete[row.code]=missing
             else:cached.append(row.code)
         except (ValidationError,ValueError,TypeError,KeyError,OSError):
