@@ -313,6 +313,7 @@ _MANIFEST_FIELDS = frozenset(('format component schema_version copy_scope indepe
 
 
 def _load_market(record, package, personal_record, pm, personal_tables):
+    from .schema_compat import trusted_migrations,REFERENCE_MIGRATION
     _regular(package / 'manifest.json')
     raw, manifest = _read_json(package / 'manifest.json', personal.MAX_MANIFEST_BYTES)
     contract = _contract_for_version(manifest.get('schema_version') if type(manifest) is dict else None)
@@ -329,7 +330,7 @@ def _load_market(record, package, personal_record, pm, personal_tables):
     if (record.snapshot_at is None or record.snapshot_at.isoformat() != manifest['snapshot_at'] or
             any(manifest[key] != pm[key] for key in ('snapshot_id', 'snapshot_at', 'schema_hash', 'migrations',
                 'source_snapshot_sha256', 'personal_hash')) or
-            manifest['migrations'] != sorted([list(k) for k in MigrationLoader(None).disk_migrations])):
+            not trusted_migrations(manifest['migrations'])):
         raise RestoreInvalid('MARKET_LATEST and PERSONAL are not the same source snapshot/schema.')
     for key in ('personal_manifest_sha256', 'source_snapshot_sha256', 'personal_hash', 'schema_hash', 'market_hash'):
         if type(manifest[key]) is not str or not personal.SHA256.fullmatch(manifest[key]):
@@ -340,6 +341,9 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
+    if contract.SCHEMA_VERSION==2 and (
+            ('market_bondreferencesnapshot'in tables)!=(list(REFERENCE_MIGRATION)in manifest['migrations'])):
+        raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
     if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith('eid-')
             for r in contract.records(tables, 'market_marketsource')):
@@ -398,10 +402,13 @@ def _validate_projection(manifest, tables):
             projection['unsupported_datasets'] != 'REQUIRED_EMPTY' or
             projection['operational_state'] != 'NOT_IMPORTED_DISABLED_TRUSTED_DEFAULTS'):
         raise RestoreInvalid('MARKET_LATEST projection declaration differs.')
+    inventory=set(contract.TABLES)
+    if contract.SCHEMA_VERSION==2 and 'market_bondreferencesnapshot'not in tables:
+        inventory.remove('market_bondreferencesnapshot')
     for key in ('source_counts', 'omitted_counts', 'source_table_hashes'):
-        if type(projection[key]) is not dict or set(projection[key]) != set(contract.TABLES):
+        if type(projection[key]) is not dict or set(projection[key]) != inventory:
             raise RestoreInvalid('MARKET_LATEST projection table inventory differs.')
-    for table in contract.TABLES:
+    for table in inventory:
         source, omitted = projection['source_counts'][table], projection['omitted_counts'][table]
         if (type(source) is not int or type(omitted) is not int or not 0 <= source <= personal.MAX_TABLE_ROWS or
                 not 0 <= omitted <= source or source - omitted != len(tables[table]['rows']) or
@@ -507,7 +514,7 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
             before = personal.table_hashes(personal.projection(restored))
             if before != proof.integrity['restored_table_hashes'] or personal.schema_hash(restored) != mm['schema_hash']:
                 raise RestoreInvalid('MARKET_LATEST target PERSONAL tables/schema differ.')
-            if any(restored.execute(f'SELECT 1 FROM "{t}" LIMIT 1').fetchone() for t in contract.TABLES):
+            if any(restored.execute(f'SELECT 1 FROM "{t}" LIMIT 1').fetchone() for t in tables):
                 raise RestoreInvalid('MARKET_LATEST target contains existing market data.')
             if (any(restored.execute(f'SELECT 1 FROM "market_{t}" LIMIT 1').fetchone() for t in contract.UNSUPPORTED) or
                     restored.execute('SELECT 1 FROM market_pinrelease LIMIT 1').fetchone() or

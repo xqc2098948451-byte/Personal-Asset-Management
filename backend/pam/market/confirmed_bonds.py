@@ -32,15 +32,15 @@ class Source06HostBackoff:
     def __init__(self, *, clock=utc_now, monotonic=time.monotonic):
         self.clock,self.monotonic=clock,monotonic
 
-    @staticmethod
-    def _state(row):
-        if row is None:return dict(schema_version=1,host=Source06HostBackoff.HOST,source_id='SOURCE06',
+    @classmethod
+    def _state(cls,row):
+        if row is None:return dict(schema_version=1,host=cls.HOST,source_id='SOURCE06',
             until=None,highest_utc=None,blocked=False)
         value=row.value
         if (type(row.version) is not int or not 1<=row.version<INT64_MAX or type(value) is not dict
                 or set(value)!={'schema_version','host','source_id','until','highest_utc','blocked'}
                 or type(value['schema_version']) is not int or value['schema_version']!=1
-                or value['host']!=Source06HostBackoff.HOST or value['source_id']!='SOURCE06'
+                or value['host']!=cls.HOST or value['source_id']!='SOURCE06'
                 or type(value['blocked']) is not bool):
             raise ValueError('SOURCE06_BACKOFF_STATE')
         for field in ('until','highest_utc'):
@@ -139,12 +139,18 @@ class ScopedContractClient:
 
 class ConfirmedBondCollectors:
     def __init__(self, store, owners, *, scope_checker, clock, quote_capture=None,
-                 reporter=None, batch_claimer=None, contract_client=None, timezone_policy=None):
+                  reporter=None, batch_claimer=None, contract_client=None, timezone_policy=None,
+                  reference_enrichment=False,reference_client=None):
         if not callable(scope_checker) or not callable(clock):raise ValueError('Guarded bond collector required.')
         self.store,self.owners,self.scope_checker,self.clock=store,owners,scope_checker,clock
         self.quote_capture=quote_capture or SandboxedQuoteCapture(store)
         self.reporter,self.batch_claimer,self.contract_client=reporter,batch_claimer,contract_client
         self.timezone_policy=timezone_policy
+        self.reference_enrichment=reference_enrichment
+        self.reference_client=reference_client
+        if reference_enrichment:
+            from .bond_reference import register_reference_owner
+            register_reference_owner(owners)
         self.quote_store=BondQuoteStore(store,owners)
         owners.register(QUOTE_OWNER,self.quote_store.resolve)
         register_source05_validation_owner(owners)
@@ -221,11 +227,13 @@ class ConfirmedBondCollectors:
             if result.snapshot is not None:
                 refs=[dict(kind='bond_quote',id=str(result.snapshot.pk))]
                 self._witness(context,'SOURCE05',refs)
-                identities=list(result.snapshot.sides.filter(instrument_code__in=CONTRACT_CODES).values_list('pk',flat=True))
+                identities=list(result.snapshot.sides.values_list('pk',flat=True))
                 if identities:
                     self._scope(context,'publication')
-                    BondContractAdapter(self.store,self.owners).enrich_quote_snapshot(identities,
-                        protected_codes=(),reference=str(context.ref.run_id),as_of=day,collect=False)
+                    from .bond_quote_store import accepted_quote_group
+                    with accepted_quote_group(identities):
+                        BondContractAdapter(self.store,self.owners).enrich_quote_snapshot(identities,
+                            protected_codes=(),reference=str(result.snapshot.pk),as_of=day,collect=False)
         except Exception:
             if result is not None and result.snapshot is not None:
                 self._witness(context,'SOURCE05',refs)
@@ -251,6 +259,9 @@ class ConfirmedBondCollectors:
         return self._outcome(context)
 
     def contracts(self, context):
+        if getattr(self,'reference_enrichment',False):
+            from .bond_reference_job import collect_references
+            return collect_references(self,context)
         self._start(context)
         started=self.clock();day=shanghai_day(started)
         try:codes=scoped_contract_codes(context.config)

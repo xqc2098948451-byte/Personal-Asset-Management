@@ -26,6 +26,7 @@ class WireResponse:
 
 
 def _request(profile, quotation_date):
+    if profile.request_schema=='EXACT_BOND_CODE_FORM_V1':raise ValueError('Reference forms use their dedicated transport.')
     body = profile.request_body(quotation_date)
     host = profile.host if profile.port == 443 else f'{profile.host}:{profile.port}'
     headers = [(b'Host', host.encode('ascii')), (b'Accept', b'application/json' if profile.method == 'POST' else b'*/*'),

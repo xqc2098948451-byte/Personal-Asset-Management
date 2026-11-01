@@ -39,7 +39,7 @@ class RegisteredProfile:
     def __post_init__(self):
         if (any(type(v) is not str or not v or len(v) > 180 for v in (
                 self.profile_id, self.version, self.source_id, self.policy_id, self.validator_binding))
-                or self.policy_id not in {'fund_refresh', 'bond_refresh'}
+                or (self.policy_id not in {'fund_refresh', 'bond_refresh'} and re.fullmatch(r'bond_reference_[0-9]{6,9}',self.policy_id)is None)
                 or self.scheme != 'https' or self.method not in {'GET', 'POST'}
                 or type(self.host) is not str or re.fullmatch(r'[a-z0-9]+(?:[.-][a-z0-9]+)+', self.host) is None
                 or self.host.endswith('.local') or type(self.port) is not int or not 1 <= self.port <= 65535
@@ -94,6 +94,21 @@ _PROFILES = MappingProxyType({CHINABOND_ABC_0002.profile_id: CHINABOND_ABC_0002}
 
 
 def registered_profile(profile_id):
+    if type(profile_id)is str and re.fullmatch(r'CHINABOND_REFERENCE_[0-9]{6,9}',profile_id):
+        return reference_profile(profile_id.removeprefix('CHINABOND_REFERENCE_'))
     if type(profile_id) is not str or profile_id not in _PROFILES:
         raise ValueError('Unknown registered profile.')
     return _PROFILES[profile_id]
+
+
+class ReferenceProfile(RegisteredProfile):
+    @property
+    def request_schema(self):return 'EXACT_BOND_CODE_FORM_V1'
+    def request_body(self,quotation_date=None):
+        if quotation_date is not None:raise ValueError('Reference requests have no quotation date.')
+        return ('bondCode='+self.profile_id.removeprefix('CHINABOND_REFERENCE_')).encode('ascii')
+
+def reference_profile(code):
+    if type(code)is not str or re.fullmatch(r'[0-9]{6,9}',code)is None:raise ValueError('Exact reference code required.')
+    return ReferenceProfile('CHINABOND_REFERENCE_'+code,'1','SOURCE06_REFERENCE_'+code,'bond_reference_'+code,
+        'www.chinabond.com.cn','/cbiw/GetBase/queryBondByCode','POST','CHINABOND_CODE_REFERENCE_V1')

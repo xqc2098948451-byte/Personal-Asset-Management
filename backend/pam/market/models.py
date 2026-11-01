@@ -454,6 +454,9 @@ class BondEnrichmentRequest(ImmutableModel):
         except (ValueError,TypeError) as exc:raise ValidationError('Invalid enrichment origin/code.') from exc
 
 
+from .reference_models import BondReferenceSnapshot  # Additive model shared by the sealed test overlay.
+
+
 class BondCollectionFailure(ImmutableModel):
     id = models.UUIDField(primary_key=True,default=uuid4,editable=False)
     source = models.ForeignKey(MarketSource,on_delete=models.PROTECT)

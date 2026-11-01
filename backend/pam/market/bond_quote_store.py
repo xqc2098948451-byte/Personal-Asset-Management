@@ -151,6 +151,9 @@ def validate_complete(snapshot):
 
 
 def accepted_quote(identity):
+    cached=_accepted_group.get()
+    if cached is not None and str(identity)in cached:
+        return cached[str(identity)]
     try:
         row = BondQuoteSide.objects.select_related('snapshot__source','snapshot__raw_evidence__body').get(pk=identity)
         snapshot = row.snapshot
@@ -162,6 +165,28 @@ def accepted_quote(identity):
         return row
     except (BondQuoteSide.DoesNotExist,ValidationError,TypeError,KeyError) as exc:
         raise ValueError('UNKNOWN_ACCEPTED_WU017_QUOTE') from exc
+
+
+_accepted_group=ContextVar('accepted_bond_quote_group',default=None)
+
+@contextmanager
+def accepted_quote_group(identities):
+    """Validate complete immutable snapshots once before per-code queue writes."""
+    if type(identities)not in(list,tuple)or not identities or len(identities)>2048:
+        raise ValueError('BOUNDED_ACCEPTED_QUOTE_GROUP_REQUIRED')
+    wanted={str(UUID(str(identity)))for identity in identities}
+    rows=list(BondQuoteSide.objects.select_related('snapshot__source','snapshot__raw_evidence__body').filter(pk__in=wanted))
+    if {str(row.pk)for row in rows}!=wanted:raise ValueError('UNKNOWN_ACCEPTED_WU017_QUOTE')
+    snapshots={}
+    for row in rows:
+        if row.snapshot_id not in snapshots:
+            checked=accepted_quote(row.pk)
+            snapshots[row.snapshot_id]=checked.snapshot
+        row.snapshot=snapshots[row.snapshot_id]
+        _validate_side_content(row)
+    token=_accepted_group.set({str(row.pk):row for row in rows})
+    try:yield
+    finally:_accepted_group.reset(token)
 
 
 def maturity_for(side, quote_date, *, store, owners, require_body=True):

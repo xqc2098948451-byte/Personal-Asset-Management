@@ -50,6 +50,7 @@ def _read_json(path, bound):
 
 
 def _load(record, package):
+    from .schema_compat import trusted_migrations
     if {p.name for p in package.iterdir()} != {'manifest.json', 'personal.json'}:
         raise RestoreInvalid('PERSONAL package file allowlist differs.')
     raw, manifest = _read_json(package / 'manifest.json', contract.MAX_MANIFEST_BYTES)
@@ -62,7 +63,7 @@ def _load(record, package):
             manifest['independent_copy'] != 'NOT_DELIVERED' or manifest['backup_id'] != str(record.pk) or
             manifest['snapshot_id'] != str(record.pk) or type(manifest['schema_version']) is not int or
             manifest['schema_version'] != 1 or
-            manifest['migrations'] != sorted([list(k) for k in MigrationLoader(None).disk_migrations])):
+            not trusted_migrations(manifest['migrations'])):
         raise RestoreInvalid('Unsupported PERSONAL manifest or durable binding.')
     if record.snapshot_at is None or manifest['snapshot_at'] != record.snapshot_at.isoformat():
         raise RestoreInvalid('PERSONAL snapshot cutoff differs.')
@@ -198,7 +199,8 @@ def _bootstrap(database, tables, manifest):
                 for row in rows:
                     _insert(raw, table, row)
         executor = MigrationExecutor(wrapper)
-        executor.migrate(executor.loader.graph.leaf_nodes())
+        from .schema_compat import targets
+        executor.migrate(targets(manifest['migrations'],executor.loader))
         if (contract.migrations(raw) != manifest['migrations'] or
                 contract.schema_hash(raw) != manifest['schema_hash']):
             raise RestoreInvalid('PERSONAL trusted schema/triggers are incompatible.')

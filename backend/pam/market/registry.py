@@ -84,6 +84,9 @@ def validate_market_source_spec(spec):
     """Accept exact historical v1 and current v2 raw provenance without rewriting."""
     if type(spec) is not dict:
         raise ValueError('A source specification must be an object.')
+    if spec.get('spec_kind') == 'BOND_REFERENCE_FORM_V1':
+        from .bond_reference import checked_spec
+        return checked_spec(spec)
     if spec.get('spec_kind') != 'RAW_EVIDENCE_V1':
         return SourceSpec(**spec)
     expected = source05_raw_evidence_spec()

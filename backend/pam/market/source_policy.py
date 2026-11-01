@@ -95,7 +95,7 @@ def _policy(identifier):
         p = SourceRefreshPolicy.objects.get(pk=identifier)
     except SourceRefreshPolicy.DoesNotExist:
         raise PolicyRejected('STATE') from None
-    if (p.policy_id not in {'fund_refresh', 'bond_refresh'} or type(p.version) is not int or not 1 <= p.version <= INT64_MAX
+    if ((p.policy_id not in {'fund_refresh', 'bond_refresh'} and re.fullmatch(r'bond_reference_[0-9]{6,9}',p.policy_id)is None) or type(p.version) is not int or not 1 <= p.version <= INT64_MAX
             or p.timezone != 'Asia/Shanghai' or p.active_start != '08:00:00' or p.active_end != '19:00:00'
             or type(p.min_interval_seconds) is not int or not 3600 <= p.min_interval_seconds <= 366 * 86400
             or type(p.max_opportunities_per_day) is not int or not 1 <= p.max_opportunities_per_day <= 12

@@ -25,6 +25,9 @@ def _client():
     return _CLIENT
 
 def register_bond_owners(owners):
+    from pam.market.bond_reference import register_reference_owner
+    from pam.market.models import ProtectionOwner
+    if ProtectionOwner.objects.filter(pk='bond-reference-current').exists():register_reference_owner(owners)
     def current(reference):
         if reference=='__protection_scope__':return True
         try:row=BondInstrumentRevision.objects.get(pk=UUID(reference))

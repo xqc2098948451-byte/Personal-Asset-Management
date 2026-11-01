@@ -36,6 +36,7 @@ MAX_PACKAGE_BYTES = legacy.MAX_PACKAGE_BYTES
 MAX_PRIVATE_BYTES = legacy.MAX_PRIVATE_BYTES
 STATE_COLUMNS = legacy.STATE_COLUMNS
 TABLES = {**legacy.TABLES,
+'market_bondreferencesnapshot': tuple('id source_id evidence_id code payload payload_hash observed_at'.split()),
 'market_pinrelease': tuple('group owner_id reason released_at'.split()),
 'market_rawbodywriteintent': tuple('id source_id profile_id profile_version validator_binding http_method host path request_sha256 request_context response_sha256 expected_size mime_type captured_at prepared_at state published_evidence_id reconciliation_reason'.split()),
 'market_bondsourceadmission': tuple('id source_id contract_hash review_sha256 reviewed_candidate status'.split()),
@@ -66,15 +67,19 @@ UNSUPPORTED = ('bondquoterefreshstate',)
 
 
 def records(tables, table):
+    if table=='market_bondreferencesnapshot' and table not in tables:return []  # Old sealed v2 packages have no such rows.
     return [dict(zip(TABLES[table], row, strict=True)) for row in tables[table]['rows']]
 
 
 def read_tables(database, allowlist=TABLES):
+    if 'market_bondreferencesnapshot'in allowlist and not database.execute("PRAGMA table_info('market_bondreferencesnapshot')").fetchone():
+        allowlist={k:v for k,v in allowlist.items()if k!='market_bondreferencesnapshot'}
     return legacy.read_tables(database, allowlist)
 
 
 def validate_tables(tables):
-    legacy.validate_tables(tables, allowlist=TABLES)
+    allowlist=TABLES if 'market_bondreferencesnapshot'in tables else {k:v for k,v in TABLES.items()if k!='market_bondreferencesnapshot'}
+    legacy.validate_tables(tables, allowlist=allowlist)
 
 
 def _models():
@@ -117,7 +122,7 @@ def _objects(tables):
 
 
 NEW_OWNERS = frozenset(('wu014-fund-universe','wu016-purchase-constraints','WU017_BOND_QUOTE',
-    'SOURCE05_SOURCE_VALIDATION','bond-contract-current','bond-contract-validation','bond-contract-history'))
+    'SOURCE05_SOURCE_VALIDATION','bond-contract-current','bond-contract-validation','bond-contract-history','bond-reference-current'))
 
 
 def _table(table, rows):
@@ -170,6 +175,7 @@ def _owner_supported(owner, reference, tables, personal_tables):
     elif owner in ('bond-contract-current','bond-contract-history'):
         return has('market_bondinstrumentrevision','id',UUID(reference).hex)
     elif owner=='bond-contract-validation': return reference=='SOURCE06_WU018_IMPLEMENTATION_RC_WINDOW'
+    elif owner=='bond-reference-current': return has('market_bondreferencesnapshot','id',UUID(reference).hex)
     elif owner=='SOURCE05_SOURCE_VALIDATION':
         for row in records(tables,'market_rawbodywriteintent'):
             if row['state']!='PUBLISHED' or row['published_evidence_id'] is None: continue
@@ -248,6 +254,10 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 expected['paths']=list(expected['paths']);expected['mime_types']=list(expected['mime_types'])
                 if (source.spec,source.version,source.validation_status)!=(expected,expected['version'],'NOT_VALIDATED'):
                     raise ValueError('Unreviewed EID source')
+            elif source.identifier.startswith('chinabond-reference-'):
+                from pam.market.bond_reference import reference_spec
+                if (source.spec,source.version,source.validation_status)!=(reference_spec(source.identifier.removeprefix('chinabond-reference-')),'1','NOT_VALIDATED'):
+                    raise ValueError('Unreviewed observed bond reference source')
             else:
                 contract=DOCUMENTS[source.identifier]
                 spec=asdict(contract.spec);spec['paths']=list(spec['paths']);spec['mime_types']=list(spec['mime_types'])
@@ -265,7 +275,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         # Each clean method here is archive-local, with no ORM query. Related
         # objects were resolved above; the archive cannot cause a live DB read.
         for table in ('market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
-            'market_bondrevisionevidence','market_bondcollectionfailure','market_funduniversesnapshot',
+            'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
             'market_funduniversevalidationclosure','market_purchaseconstraintobservation','market_purchaseconstraintartifact',
             'market_purchaseconstraintvalidationwindow','market_purchaseconstraintvalidationclosure','market_rawbodywriteintent'):
@@ -307,6 +317,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
             if ev.source.identifier=='SOURCE05' and ev.pk not in intents: raise ValueError('Published raw intent missing')
         parsed={r.evidence_id for r in objects['market_evidenceparse'].values()}
         parsed.update(r.evidence_id for r in objects['market_bondrevisionevidence'].values())
+        parsed.update(r.evidence_id for r in objects['market_bondreferencesnapshot'].values())
         for validation in objects['market_sourcevalidationrecord'].values():
             ev=validation.evidence if validation.evidence_id else None
             if (validation.validation_status!='NOT_VALIDATED' or (ev is not None and ev.source_id!=validation.source_id)
@@ -379,6 +390,10 @@ def validate_body_provenance(tables, read_body, snapshot_at):
         parsed=parse_listing(DOCUMENTS[revision.source.identifier],read_body(revision.evidence.body_id),
             observed_on=min(datetime.fromisoformat(snapshot_at).date(),revision.evidence.fetched_at.date()))
         if parsed!=revision.payload: raise RestoreInvalid('MARKET_LATEST bond raw payload differs.')
+    from pam.market.bond_reference import parse_reference
+    for revision in objects['market_bondreferencesnapshot'].values():
+        if parse_reference(revision.code,read_body(revision.evidence.body_id))!=revision.payload:
+            raise RestoreInvalid('MARKET_LATEST observed bond reference raw payload differs.')
     from pam.market.official_profiles import registered_profile
     from pam.market.source05_security import validate_source05_response,_parse_json
     from pam.market.adapters.chinabond_abc import _project_rows,ChinaBondQuoteCandidate
@@ -453,7 +468,7 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
             selected['market_rawmarketevidence'].add(identity)
         kinds={'nav':'market_observation','universe':'market_funduniversesnapshot',
             'constraint':'market_purchaseconstraintobservation','bond_contract':'market_bondinstrumentrevision',
-            'bond_quote':'market_bondquotesnapshot'}
+            'bond_quote':'market_bondquotesnapshot','bond_reference':'market_bondreferencesnapshot'}
         for kind,identity in report_dependencies['publication_refs']:
             table=kinds.get(kind)
             if table is None or UUID(identity).hex not in index[table]: raise RestoreInvalid('MARKET_LATEST source receipt publication missing.')
@@ -488,11 +503,12 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
             if not leaves: raise RestoreInvalid('MARKET_LATEST NAV correction cycle.')
             if len({r['payload_hash'] for r in leaves})==1: break
     for table,fields in (('market_fundmetadatarevision',('source_id','code','share_class','currency')),
-        ('market_bondinstrumentrevision',('source_id','code'))):
+        ('market_bondinstrumentrevision',('source_id','code')),('market_bondreferencesnapshot',('source_id','code'))):
         groups=defaultdict(list)
         for r in rows[table]: groups[tuple(r[f] for f in fields)].append(r)
         for values in groups.values():
-            field='document_date' if table=='market_bondinstrumentrevision' else 'created_at'
+            field=('document_date' if table=='market_bondinstrumentrevision' else
+                'observed_at' if table=='market_bondreferencesnapshot' else 'created_at')
             latest=max(r[field] for r in values)
             for r in values:
                 if r[field]==latest: take(table,r)
@@ -540,7 +556,7 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
         ev=selected['market_rawmarketevidence']
         for r in rows['market_rawbodywriteintent']:
             if r['state']=='PUBLISHED' and r['published_evidence_id'] in ev: take('market_rawbodywriteintent',r)
-        for t,field in (('market_observation','evidence_id'),('market_bondinstrumentrevision','evidence_id'),('market_bondquotesnapshot','raw_evidence_id'),('market_bondrevisionevidence','evidence_id'),('market_sourcevalidationrecord','evidence_id')):
+        for t,field in (('market_observation','evidence_id'),('market_bondinstrumentrevision','evidence_id'),('market_bondreferencesnapshot','evidence_id'),('market_bondquotesnapshot','raw_evidence_id'),('market_bondrevisionevidence','evidence_id'),('market_sourcevalidationrecord','evidence_id')):
             for r in rows[t]:
                 if r[field] in ev: take(t,r)
         for r in rows['market_evidenceparse']:
@@ -568,6 +584,8 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
             for r in rows[t]:
                 if r['snapshot_id'] in selected['market_bondquotesnapshot']: take(t,r)
         for pin in rows['market_retentionpin']:
+            if pin['owner_id']=='bond-reference-current' and UUID(pin['reference']).hex in selected['market_bondreferencesnapshot']:
+                take('market_retentionpin',pin)
             if pin['owner_id']=='WU017_BOND_QUOTE' and UUID(pin['reference']).hex in selected['market_bondquotesnapshot']:
                 take('market_retentionpin',pin)
             elif pin['owner_id']=='SOURCE05_SOURCE_VALIDATION' and pin['group'] in selected['market_rawbodywriteintent']:
@@ -590,10 +608,10 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
             for r in rows[t]:
                 if r['window_id'] in selected[parent]: take(t,r)
         if before==sum(map(len,selected.values())): break
-    tables={t:_table(t,[r for r in values if r[TABLES[t][0]] in selected[t]]) for t,values in rows.items()}
+    tables={t:_table(t,[r for r in values if r[TABLES[t][0]] in selected[t]]) for t,values in rows.items()if t in all_tables}
     validate_semantics(tables,snapshot_at,personal_tables)
     projection=dict(mode=PROJECTION_MODE,source_counts={t:len(v['rows']) for t,v in all_tables.items()},
-        omitted_counts={t:len(all_tables[t]['rows'])-len(tables[t]['rows']) for t in TABLES},
+        omitted_counts={t:len(all_tables[t]['rows'])-len(tables[t]['rows']) for t in all_tables},
         source_table_hashes=personal.table_hashes(all_tables),
         audit_only={t:dict(count=len(v['rows']),sha256=personal.digest(v)) for t,v in audit.items()},
         source_state=source_state,unsupported_datasets='REQUIRED_EMPTY',operational_state='NOT_IMPORTED_DISABLED_TRUSTED_DEFAULTS',
@@ -624,7 +642,7 @@ def import_projection(database, tables):
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
         'market_bondsourceadmission','market_rawbody','market_rawmarketevidence','market_observation',
         'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord',
-        'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure',
+        'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot',
         'market_funduniversesnapshot','market_funduniversemember','market_funduniverseartifact',
         'market_funduniversevalidationwindow','market_funduniversevalidationclosure',
         'market_purchaseconstraintobservation','market_purchaseconstraintartifact',

@@ -193,9 +193,9 @@ def defer_eid_host(now, until):
 
 def _refs(evidence_refs, publication_refs):
     from .models import (RawMarketEvidence, Observation, FundUniverseSnapshot, PurchaseConstraintObservation,
-                         BondInstrumentRevision, BondQuoteSnapshot)
+                         BondInstrumentRevision, BondQuoteSnapshot, BondReferenceSnapshot)
     models = dict(nav=Observation, universe=FundUniverseSnapshot, constraint=PurchaseConstraintObservation,
-                  bond_contract=BondInstrumentRevision, bond_quote=BondQuoteSnapshot)
+                  bond_contract=BondInstrumentRevision, bond_quote=BondQuoteSnapshot,bond_reference=BondReferenceSnapshot)
     if type(evidence_refs) is not list or len(evidence_refs) > 1024 or len(set(evidence_refs)) != len(evidence_refs):
         raise ValueError('Invalid source evidence references.')
     for identity in evidence_refs:
@@ -211,6 +211,7 @@ def _refs(evidence_refs, publication_refs):
             raise ValueError('Unknown publication reference.')
         UUID(ref['id'])
         row = models[ref['kind']].objects.get(pk=ref['id']); row.clean()
+        if ref['kind']=='bond_reference':continue  # Observed time is not a source business date.
         field = dict(nav='as_of_date', universe='publication_version_date', constraint='source_date',
                      bond_contract='document_date', bond_quote='quote_date')[ref['kind']]
         day = getattr(row, field)

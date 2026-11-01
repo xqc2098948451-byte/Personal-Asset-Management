@@ -457,7 +457,7 @@ def _validate_predecessor_database(profile):
     return validate_carry_database(profile,predecessor=True)
 
 
-def _build_confirmed_handlers(profile,store,owners):
+def _build_confirmed_handlers(profile,store,owners,*,reference_enrichment=False):
     from datetime import date
     from pam.market.confirmed_funds import ConfirmedFundCollectors
     from pam.market.confirmed_bonds import ConfirmedBondCollectors
@@ -474,6 +474,7 @@ def _build_confirmed_handlers(profile,store,owners):
     # The existing Owner-confirmed timezone basis remains the same; the
     # amendment changes collection scope, never the interpretation of old time.
     bonds=ConfirmedBondCollectors(store,owners,scope_checker=check,clock=timezone.now,reporter=reporter,
+        reference_enrichment=reference_enrichment,
         timezone_policy=OwnerTimezonePolicy(date(2026,10,19),None),
         batch_claimer=lambda context:claim_collection_batch(profile,'SOURCE06',context.ref.run_id,
             timezone.now(),max_per_day=1))
