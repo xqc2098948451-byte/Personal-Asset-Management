@@ -59,6 +59,7 @@ class _Claim:
     mono_lower: float
     claimed_sample: ClockSample
     approved_slot: datetime | None = None
+    approved_repair: tuple | None = None
 
 
 def initial_payload():
@@ -238,15 +239,28 @@ def _retry_after(values, wire, parsed):
 
 
 class SourceCoordinator:
-    def __init__(self, *, clock=system_clock, approved_slot=None):
+    def __init__(self, *, clock=system_clock, approved_slot=None, approved_repair=None):
         self._clock, self._last_mono, self._anchors = clock, None, {}
         self._approved_slot = None
+        self._approved_repair = None
+        if approved_repair is not None:
+            if approved_slot is not None or type(approved_repair)is not dict or set(approved_repair)!={'operation_id','codes','starts_at','expires_at'}:
+                raise ValueError('Exact reference repair window required.')
+            v=approved_repair;codes=v['codes'];start,end=v['starts_at'],v['expires_at']
+            try:
+                UUID(v['operation_id']);ClockSample(start,0).validate();ClockSample(end,0).validate()
+                valid=(type(codes)is list and 1<=len(codes)<=3 and len(set(codes))==len(codes)
+                    and all(type(c)is str and re.fullmatch('[0-9]{6,9}',c)for c in codes)
+                    and timedelta(0)<end-start<=timedelta(seconds=900))
+            except (ValueError,TypeError,AttributeError,PolicyRejected):valid=False
+            if not valid:raise ValueError('Bounded exact reference repair window required.')
+            self._approved_repair=(v['operation_id'],start,end,tuple('bond_reference_'+c for c in sorted(codes)))
         if approved_slot is not None:self._bind_approved_slot(approved_slot)
 
     def _bind_approved_slot(self, approved_slot):
         # Sole dispatcher calls after validating the actual persisted JobRun.
         # Updating a slot never resets clock high-water or monotonic debts.
-        if (type(approved_slot) is not datetime or approved_slot.utcoffset() != timedelta(0)
+        if (self._approved_repair is not None or type(approved_slot) is not datetime or approved_slot.utcoffset() != timedelta(0)
                 or approved_slot.minute or approved_slot.second or approved_slot.microsecond
                 or not 8 <= approved_slot.astimezone(ZoneInfo('Asia/Shanghai')).hour <= 19):
             raise ValueError('Exact admitted hourly source slot required.')
@@ -265,7 +279,13 @@ class SourceCoordinator:
     def _debts(self, state, policy, sample):
         d = state.payload
         interval = max(d['interval_seconds'], policy.min_interval_seconds if state.scope == 'policy' and d['closed_at'] else 0)
-        until = _max_time(_dt(d['interval_until']), _dt(d['retry_until']),
+        repair_code=(self._approved_repair is not None and state.scope in('policy','source')
+            and policy.pk in self._approved_repair[3])
+        if repair_code:
+            # An exact short repair window waives only our internal per-code
+            # hour cooldown. Host spacing and every server Retry-After remain.
+            interval=5 if d['closed_at']else 0
+        until = _max_time(None if repair_code else _dt(d['interval_until']), _dt(d['retry_until']),
             _dt(d['closed_at']) + timedelta(seconds=interval) if d['closed_at'] else None)
         # Host/source debt belongs to the shared resource, not to the calling
         # policy's version. Sibling policies must observe the same anchor.
@@ -276,7 +296,11 @@ class SourceCoordinator:
 
     def _time_conditions(self, policy, sample, row=None):
         local = sample.utc.astimezone(ZoneInfo(policy.timezone))
-        if self._approved_slot is not None:
+        if self._approved_repair is not None:
+            _,start,end,policies=self._approved_repair
+            if policy.pk not in policies:return 'REPAIR_SCOPE'
+            if not start<=sample.utc<=end:return 'WINDOW'
+        elif self._approved_slot is not None:
             if not self._approved_slot <= sample.utc <= self._approved_slot + timedelta(seconds=900):
                 return 'SLOT'
         elif not wall_time(8) <= local.time() <= wall_time(19):
@@ -365,7 +389,7 @@ class SourceCoordinator:
                 state.payload['metrics']['claimed'] += 1
                 _save(state)
             return _Claim(attempt, profile, policy.version, row.local_date, row.local_hour,
-                max(high, sample.utc), utc_lower, mono_lower, sample, self._approved_slot)
+                max(high, sample.utc), utc_lower, mono_lower, sample, self._approved_slot, self._approved_repair)
         return _boundary(claim)
 
     @staticmethod
@@ -376,8 +400,12 @@ class SourceCoordinator:
         if (sample.utc < claim.high_water or sample.mono < max(claim.mono_lower, claim.claimed_sample.mono)
                 or claim.utc_lower is not None and sample.utc < claim.utc_lower):
             raise PolicyRejected('CLOCK')
-        in_window = (claim.approved_slot <= sample.utc <= claim.approved_slot + timedelta(seconds=900)
-            if claim.approved_slot is not None else wall_time(8) <= local.time() <= wall_time(19))
+        if claim.approved_repair is not None:
+            _,start,end,policies=claim.approved_repair
+            in_window=claim.profile.policy_id in policies and start<=sample.utc<=end
+        else:
+            in_window = (claim.approved_slot <= sample.utc <= claim.approved_slot + timedelta(seconds=900)
+                if claim.approved_slot is not None else wall_time(8) <= local.time() <= wall_time(19))
         if (local.date() != claim.local_date or local.hour != claim.local_hour or not in_window):
             raise PolicyRejected('SLOT')
 

@@ -148,8 +148,10 @@ class ReferenceHTTP:
         debts=[self.coordinator._debts(state,policy,sample)for state in states]
         if any(state.status!='READY'for state in states):return False
         if any(sample.mono<mono_lower or utc_lower is not None and sample.utc<utc_lower for utc_lower,mono_lower in debts):return False
-        return not SourceRefreshAttempt.objects.filter(policy_id=profile.policy_id,
-            local_date=sample.utc.astimezone(ZoneInfo('Asia/Shanghai')).date()).exists()
+        attempts=SourceRefreshAttempt.objects.filter(policy_id=profile.policy_id,
+            local_date=sample.utc.astimezone(ZoneInfo('Asia/Shanghai')).date())
+        return attempts.count()<policy.max_opportunities_per_day and not attempts.filter(
+            local_hour=sample.utc.astimezone(ZoneInfo('Asia/Shanghai')).hour).exists()
     def fetch(self,code):
         from .source_policy import PolicyRejected
         from .official_profiles import reference_profile
@@ -202,12 +204,20 @@ def register_reference_policy(code):
     def save():
         # The shared host must already be declared by SOURCE05. Never reset it.
         _state('host',profile.host_id)
-        values=dict(version=1,timezone='Asia/Shanghai',active_start='08:00:00',active_end='19:00:00',min_interval_seconds=3600,max_opportunities_per_day=1)
+        values=dict(version=1,timezone='Asia/Shanghai',active_start='08:00:00',active_end='19:00:00',min_interval_seconds=3600,max_opportunities_per_day=2)
         policy,_=SourceRefreshPolicy.objects.get_or_create(policy_id=profile.policy_id,defaults={**values,'enabled':True})
-        if any(getattr(policy,k)!=v for k,v in values.items()):raise ValueError('BOND_REFERENCE_POLICY_CHANGED')
+        if (any(getattr(policy,k)!=v for k,v in values.items()if k not in('version','max_opportunities_per_day'))
+                or (policy.version,policy.max_opportunities_per_day)not in((1,1),(1,2),(2,2))):
+            raise ValueError('BOND_REFERENCE_POLICY_CHANGED')
         for scope,identity in (('policy',profile.policy_id),('source',profile.source_id)):
             SourceRefreshState.objects.get_or_create(key=scope+':'+identity,defaults=dict(scope=scope,identifier=identity,payload=initial_payload()))
     run_short_write(save)
+    # Forward the old one-attempt policy, retaining every consumed opportunity
+    # and debt. The normal missing-only inventory prevents successful refetches.
+    from .source_policy import _policy,configure_policy
+    policy=_policy(profile.policy_id)
+    if policy.version==1 and policy.max_opportunities_per_day==1:
+        configure_policy(profile.policy_id,expected_version=1,max_opportunities_per_day=2)
 
 def register_source(code):
     from .models import MarketSource
