@@ -67,6 +67,20 @@ def test_same_period_immediate_update_and_module_independence(strategy_browser):
     assert all("face_amount" not in str(a) and "total_cost" not in str(a) for a in audits)
 
 
+def test_top_up_revision_adds_face_and_actual_trade_total_to_old_cost(strategy_browser):
+    from pam.accounts.models import BondHoldingRevision
+    first, _ = accept(strategy_browser, candidate(quantity=direct("5000"), cost="5107.12"))
+    change, bases = revise(first, quantity=converted("60", "100", "6000"), cost="6107.11")
+    second, binding = accept(strategy_browser, change, bases, key="bond-top-up")
+    assert binding["high_impact"] == [{"holding_id": first["holdings"][0]["holding_id"],
+        "reason": "TOTAL_COST_CHANGE_REVIEW_REQUIRED"}]
+    assert second["holdings"][0]["quantity"]["face_amount"]["value"] == "6000"
+    assert second["holdings"][0]["total_cost"]["value"] == "6107.11"
+    rows = list(BondHoldingRevision.objects.order_by("created_at"))
+    assert len(rows) == 2
+    assert {(row.face_amount_minor, row.total_cost_minor) for row in rows} == {(500000, 510712), (600000, 610711)}
+
+
 def test_multisource_carry_preserves_original_unit_provenance(strategy_browser):
     from pam.accounts.models import AccountConfirmation, BondHoldingRevision
     first, _ = accept(strategy_browser, candidate(quantity=converted()))
