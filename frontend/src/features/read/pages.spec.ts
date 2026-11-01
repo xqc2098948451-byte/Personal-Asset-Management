@@ -26,10 +26,14 @@ for (const item of cases) describe(`${item.unit} common acceptance matrix`, () =
   it.each(states)('retains server data status %s and Chinese meaning %s', async (state, expected) => {
     const root = clone(wire.assets[item.key]), risk = clone(wire.assets.risk)
     Object.assign(root.data, { data_status: state }); risk.data.data_status = state
+    if (item.key === 'overview') Object.assign(root.data, {
+      personal_total: { ...wire.assets.overview.data.personal_total, data_status: state },
+    })
     const overrides: Record<string, unknown> = { [item.path]: root }
     if (item.key !== 'risk') overrides['/api/v1/risk/'] = risk
     const w = mount(item.view, { props: { transport: fixtureTransport(overrides) }, global: { stubs } }); await flushPromises()
     expect(w.findAll('[role="status"]').some(node => node.attributes('aria-label') === `数据状态：${expected}`)).toBe(true)
+    if (item.key === 'overview') expect(w.find('.dual-status').exists()).toBe(false)
     expect(w.find('input[type="search"]').exists()).toBe(false)
     expect(w.text()).not.toContain('功能尚未开放')
     if (item.key === 'cash') expect(w.find('[aria-label^="投资风险："]').exists()).toBe(false)
@@ -69,8 +73,8 @@ describe('cross-WU publication binding', () => {
     expect(w.text()).toContain('未提供'); w.unmount()
   })
   it('keeps server unknown aggregate with a known yellow finding', async () => {
-    const root = clone(wire.assets.overview); Object.assign(root.data, wire.risk_cases[1]!.data)
-    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': root }) }, global: { stubs } }); await flushPromises()
+    const root = clone(wire.assets.risk); Object.assign(root.data, wire.risk_cases[1]!.data)
+    const w = mount(RiskView, { props: { transport: fixtureTransport({ '/api/v1/risk/': root }) }, global: { stubs } }); await flushPromises()
     expect(w.find('[aria-label="投资风险：无法可靠评估"]').exists()).toBe(true)
     expect(w.findAll('[data-state="YELLOW"]').length).toBeGreaterThan(0)
     w.unmount()

@@ -15,19 +15,18 @@ describe('WU031 overview frozen business contract', () => {
     expect(w.find('.summary-metrics').findAll('section')).toHaveLength(4)
     expect(w.find('.summary-metrics').text()).toContain('长期目标完成度')
     expect(w.text()).not.toContain('功能尚未开放')
-    expect(w.text()).toContain('INPUT_MISSING')
     expect(transport.calls.every(c => c.options === undefined)).toBe(true)
     w.unmount()
   })
-  it('retains reliable RED and unknown reasons without inventing complete coverage', async () => {
+  it('keeps the financial summary without showing risk detail on the overview', async () => {
     const o = clone(wire.assets.overview)
     const risk = wire.risk_cases[0]!
     Object.assign(o.data, risk.data)
     const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': o }) }, global: { stubs: { ChartPanel: true } } })
     await flushPromises()
-    expect(w.text()).toContain('需人工检查')
-    expect(w.text()).toContain('部分覆盖')
-    expect(w.text()).toContain('未知')
+    expect(w.find('.summary-metrics').exists()).toBe(true)
+    expect(w.find('[aria-label^="投资风险："]').exists()).toBe(false)
+    expect(w.find('.findings-table').exists()).toBe(false)
     w.unmount()
   })
   it('rejects a goal from another run rather than combining values', async () => {

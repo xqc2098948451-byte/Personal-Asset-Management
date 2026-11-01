@@ -7,8 +7,6 @@ import ChartPanel from '../components/ChartPanel.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
 import DataStatusBadge from '../components/DataStatusBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
-import RiskSummary from '../features/read/RiskSummary.vue'
-import FindingsTable from '../features/read/FindingsTable.vue'
 import { goalData, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
 import type { Envelope, Goal } from '../features/read/contracts'
 import { bool, shape } from '../features/read/decode'
@@ -70,7 +68,6 @@ const path = computed(() => {
         <p class="read-note">应急现金{{ state.denominator === null ? '是否进入战略分母：无法确认' : state.denominator ? '按当前策略计入战略分母' : '计入总资产，不进入战略分母' }}。待分配现金仍为现金，计划用途不代表已配置到目标资产。</p>
         <p v-if="state.denominatorProblem" role="alert">{{ state.denominatorProblem }}</p>
       </section>
-      <section class="common-card"><h2>投资风险与数据状态</h2><RiskSummary :summary="data" :date="state.overview.valuation_date" /></section>
       <section class="common-card"><h2>长期目标</h2><p v-if="state.goalProblem" role="alert">{{ state.goalProblem }}</p>
         <template v-if="state.goal"><p v-if="!state.goal.data.assumptions.enabled" class="read-notice">目标已关闭</p>
           <GoalPathBadge :status="state.goal.data.path_status" :reason="reason(state.goal.data.not_evaluated_reason)" />
@@ -80,8 +77,6 @@ const path = computed(() => {
           <ChartPanel v-if="state.goal.data.path_points.length" :chart="path" /><p v-else class="read-empty">目标路径无法可靠评估，未生成假设曲线。</p>
         </template>
       </section>
-      <section class="common-card"><h2>当前待关注事项</h2><FindingsTable compact :rows="data.known_findings.filter(row => row.status !== 'GREEN')" title="已知风险事项" />
-        <FindingsTable compact :rows="data.unknown_rules" title="未知与不可评估事项" /></section>
       <section v-if="!state.monthly.points.length || state.historyProblem" class="common-card"><h2>总资产月度变化</h2><p :role="state.historyProblem ? 'alert' : undefined">{{ state.historyProblem || '尚无月度原始快照，资产变化不可用。' }}</p></section>
       <template v-else><ChartPanel :chart="trend" /><p v-if="state.monthly.partial" role="status" class="read-notice">历史部分可用：含缺月、历史数据问题或覆盖不足；不可用数值保留空段。当前最多读取最近一百份历史索引。</p>
         <details open><summary>逐月策略、历史状态与原件依据</summary><div class="table-scroll" tabindex="0" aria-label="逐月依据"><table><thead><tr><th>月份</th><th>数据日期</th><th>历史策略</th><th>当时数据与风险</th><th>覆盖 / 原件</th></tr></thead><tbody>

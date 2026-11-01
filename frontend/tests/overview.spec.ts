@@ -32,10 +32,14 @@ test('WU031 real rendering, missing data, chart gaps, focus and responsive viewp
   expect(await page.getByLabel('现金口径', { exact: true }).evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   expect(errors).toEqual([])
 })
-test('WU031 reliable RED retains unknown coverage and independent stale data', async ({ page }) => {
+test('overview keeps stale asset data without showing risk assessment details', async ({ page }) => {
   const root = clone(wire.assets.overview); Object.assign(root.data, wire.risk_cases[0]!.data); root.data.data_status = 'STALE'
+  root.data.personal_total.data_status = 'STALE'
   await installReads(page, { '/api/v1/overview/': root }); await page.goto('/overview')
-  await expect(page.getByRole('status', { name: '投资风险：需人工检查', exact: true })).toBeVisible()
-  await expect(page.getByRole('status', { name: '数据状态：数据陈旧', exact: true }).first()).toBeVisible()
-  await expect(page.getByText(/部分覆盖/).first()).toBeVisible()
+  await expect(page.getByRole('heading', { name: '战略配置', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '投资风险与数据状态', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '当前待关注事项', exact: true })).toHaveCount(0)
+  await expect(page.locator('.findings-table')).toHaveCount(0)
+  await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
+  await expect(page.locator('.metric-value .data-status [data-state="STALE"]').first()).toBeVisible()
 })
