@@ -64,7 +64,7 @@ describe('shared manual drawer interactions', () => {
   it.each(['equity', 'gold'] as const)('allows an unheld fund DCA in %s', async module => {
     const { wrapper, client } = drawer(module, { kind: 'dca-add' })
     await flushPromises()
-    await wrapper.get('select[aria-label="基金来源"]').setValue('')
+    expect((wrapper.get('select[aria-label="基金来源"]').element as HTMLSelectElement).value).toBe('')
     await wrapper.get('input[aria-label="定投基金代码"]').setValue('SYNTH-UNHELD')
     await wrapper.get('input[aria-label="当前定投金额（元）"]').setValue('80')
     await button(wrapper, '预览变更').trigger('click'); await flushPromises()
@@ -161,13 +161,32 @@ describe('shared manual drawer interactions', () => {
     expect(wrapper.text()).toContain('修改持仓')
     expect((wrapper.get('input[aria-label="已持有份额（份）"]').element as HTMLInputElement).value).toBe('12.5')
   })
-  it('shows the DCA form for the first eligible holding without an extra click', async () => {
+  it('starts DCA addition with fund code entry even when a holding is eligible', async () => {
     const { wrapper } = drawer('gold', { kind: 'dca-add' })
     await flushPromises()
     expect(wrapper.get('select[aria-label="基金来源"]').findAll('option')).toHaveLength(2)
-    expect(wrapper.get('.manual-draft-card h3').text()).toBe('TEST030')
+    expect((wrapper.get('select[aria-label="基金来源"]').element as HTMLSelectElement).value).toBe('')
+    expect(wrapper.find('input[aria-label="定投基金代码"]').exists()).toBe(true)
     expect(wrapper.find('input[aria-label="当前定投金额（元）"]').exists()).toBe(true)
     expect(wrapper.text()).not.toContain('暂无可添加定投计划')
+  })
+
+  it.each(['equity', 'gold'] as const)('derives %s holding revision cost from market value and profit', async module => {
+    const { wrapper, client } = drawer(module, { kind: 'holding-edit', holdingId: id })
+    await flushPromises()
+    expect(wrapper.find('input[aria-label="总成本（元）"]').exists()).toBe(false)
+    expect(wrapper.find('select[aria-label="在途资料"]').exists()).toBe(false)
+    expect(wrapper.find('input[aria-label="当前市值（元）"]').exists()).toBe(true)
+    expect(wrapper.find('input[aria-label="浮动盈亏（元，可为负）"]').exists()).toBe(true)
+    await wrapper.get('input[aria-label="已持有份额（份）"]').setValue('13.5')
+    await wrapper.get('input[aria-label="当前市值（元）"]').setValue('1410.50')
+    await wrapper.get('input[aria-label="浮动盈亏（元，可为负）"]').setValue('-89.50')
+    expect(wrapper.get('[data-derived-cost]').text()).toContain('1500')
+    await button(wrapper, '预览变更').trigger('click'); await flushPromises()
+    const preview = client.request.mock.calls.find(([path]) => path.endsWith('/preview/'))!
+    expect((preview[1]?.body as { candidate: ManualCandidate }).candidate.changes[0]).toMatchObject({
+      operation: 'REVISE', units: value('13.5', 'fund_units', 6), total_cost: value('1500') })
+    expect(JSON.stringify((preview[1]?.body as { candidate: ManualCandidate }).candidate)).not.toContain('reportedProfit')
   })
   it('shows the selected existing DCA plan as a revision draft', async () => {
     const client = transport('gold'), original = client.request.getMockImplementation()!
@@ -266,6 +285,7 @@ describe('shared manual drawer interactions', () => {
   it('invalidates a DCA preview when the selected holding changes', async () => {
     const { wrapper, client } = drawer('gold', { kind: 'dca-add' }, transport('gold', true))
     await flushPromises()
+    await wrapper.get('select[aria-label="基金来源"]').setValue(id)
     await wrapper.get('input[aria-label="当前定投金额（元）"]').setValue('250')
     await button(wrapper, '预览变更').trigger('click'); await flushPromises()
     expect(wrapper.find('.manual-preview').exists()).toBe(true)
@@ -279,6 +299,7 @@ describe('shared manual drawer interactions', () => {
     const client = transport('gold', true), original = client.request.getMockImplementation()!
     const first = drawer('gold', { kind: 'dca-add' }, client).wrapper
     await flushPromises()
+    await first.get('select[aria-label="基金来源"]').setValue(id)
     await first.get('input[aria-label="当前定投金额（元）"]').setValue('250')
     first.unmount()
     client.request.mockImplementation(async (path, options) => {
@@ -312,6 +333,8 @@ describe('shared manual drawer interactions', () => {
     })
     const first = drawer('gold', { kind: 'holding-edit', holdingId: id }, client).wrapper
     await flushPromises()
+    await first.get('input[aria-label="当前市值（元）"]').setValue('1234.56')
+    await first.get('input[aria-label="浮动盈亏（元，可为负）"]').setValue('0')
     await button(first, '预览变更').trigger('click'); await flushPromises()
     await button(first, '确认保存').trigger('click'); await flushPromises()
     await button(first, '我已核对，确认此修改').trigger('click'); await flushPromises()
@@ -374,6 +397,8 @@ describe('shared manual drawer interactions', () => {
     await flushPromises()
     expect(wrapper.findAll('button').some(item => item.text() === '确认保存')).toBe(false)
     await wrapper.get('input[aria-label="已持有份额（份）"]').setValue('13.5')
+    await wrapper.get('input[aria-label="当前市值（元）"]').setValue('1234.56')
+    await wrapper.get('input[aria-label="浮动盈亏（元，可为负）"]').setValue('0')
     await button(wrapper, '预览变更').trigger('click'); await flushPromises()
     expect(wrapper.get('.manual-preview').text()).toContain('TEST030')
     expect(wrapper.get('.manual-preview').text()).not.toContain('TEST031')
@@ -394,6 +419,8 @@ describe('shared manual drawer interactions', () => {
     const { wrapper, client } = drawer()
     await flushPromises(); await button(wrapper, '编辑事实').trigger('click')
     await wrapper.get('input[aria-label="已持有份额（份）"]').setValue('13.5')
+    await wrapper.get('input[aria-label="当前市值（元）"]').setValue('1234.56')
+    await wrapper.get('input[aria-label="浮动盈亏（元，可为负）"]').setValue('0')
     await button(wrapper, '预览变更').trigger('click'); await flushPromises()
     expect(wrapper.text()).toContain('12.5 份'); expect(wrapper.text()).toContain('13.5 份')
     await button(wrapper, '确认保存').trigger('click'); await flushPromises()

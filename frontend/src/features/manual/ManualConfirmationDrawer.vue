@@ -86,8 +86,7 @@ function seedAction(next: ManualSession) {
   if (props.archiveHoldingId || draft.changes.length || draft.carry_forward.length || draft.dca_changes.length) return
   try {
     if (action.kind === 'dca-add') {
-      if (eligibleDcaHoldings.value[0]?.holding_id) next.selectDca(eligibleDcaHoldings.value[0].holding_id)
-      else next.addIndependentDca(crypto.randomUUID())
+      next.addIndependentDca(crypto.randomUUID())
     }
     else applyAction(next, action)
   } catch { next.state.message = '所选记录已变化，请重新读取页面后再操作。' }
@@ -228,7 +227,7 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
             <section v-for="change in state.draft.changes" :key="identity(change)" class="manual-draft-card">
               <h3 v-if="initialAction?.kind === 'holding-edit'">{{ labels[identity(change)] }}</h3>
               <h3 v-else-if="!initialAction">未保存草稿 · {{ change.operation === 'CREATE' ? '新增' : '修订' }}</h3>
-              <ManualFactFields :change="change" :module="module" :cash-kind="kind(identity(change))"
+              <ManualFactFields :change="change" :module="module" :cash-kind="kind(identity(change))" :show-transit="initialAction?.kind !== 'holding-edit'"
                 :entry="state.entryInputs[identity(change)]" :show-errors="state.entryValidationAttempted" @edited="session.changed()" />
               <button v-if="!initialAction && (module === 'equity' || module === 'gold')" type="button" @click="session.selectDca(identity(change))">编辑定投计划</button>
               <button v-if="!initialAction" type="button" @click="session.remove(identity(change))">移出本次草稿</button>

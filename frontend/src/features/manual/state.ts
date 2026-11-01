@@ -115,11 +115,16 @@ export class ManualSession {
   private recalculateEntries(): void {
     const errors: Record<string, Record<string, string>> = {}
     for (const change of this.state.draft.changes) {
-      const id = identity(change), input = this.state.entryInputs[id]
-      if (change.operation !== 'CREATE' || !input) continue
+      const id = identity(change)
+      if ((this.options.module === 'equity' || this.options.module === 'gold') && 'units' in change &&
+          !this.state.entryInputs[id]) {
+        this.state.entryInputs[id] = { kind: 'FUND_REPORTED_VALUE', reportedValue: '', reportedProfit: '' }
+      }
+      const input = this.state.entryInputs[id]
+      if (!input) continue
       const calculation = calculateEntry(change, input)
       if (input.kind === 'FUND_REPORTED_VALUE' && 'units' in change) change.total_cost = money(calculation.totalCost ?? '')
-      if (input.kind === 'BOND_TRADE' && 'quantity' in change) change.quantity.face_amount = money(calculation.faceAmount ?? '')
+      if (change.operation === 'CREATE' && input.kind === 'BOND_TRADE' && 'quantity' in change) change.quantity.face_amount = money(calculation.faceAmount ?? '')
       if (Object.keys(calculation.errors).length) errors[id] = calculation.errors
     }
     this.state.entryErrors = errors
@@ -140,6 +145,7 @@ export class ManualSession {
           this.state.message = '事实已变化。原草稿和基线保留，请比较最新资料后明确采用新基线。'
         }
       } else this.state.context = latest
+      if (!this.pending) this.recalculateEntries()
       this.remember()
     }
     catch { this.state.message = '读取确认资料失败。草稿保留在本标签页内存，请稍后重试。' }
@@ -258,7 +264,7 @@ export class ManualSession {
     this.state.entryValidationAttempted = true; this.recalculateEntries()
     if (Object.keys(this.state.entryErrors).length) {
       this.state.preview = null; this.operationKey = null
-      this.state.message = '请核对新增持仓的金额、收益或成交资料，具体原因已在输入区列出；草稿已保留。'
+      this.state.message = '请核对持仓份额、市值、盈亏或债券成交资料，具体原因已在输入区列出；草稿已保留。'
       this.remember(); return
     }
     const generation = this.editGeneration

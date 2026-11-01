@@ -34,8 +34,8 @@ async function addFund(h: ReturnType<typeof setup>, value: string, profit: strin
   await h.input('基金代码').setValue('TESTENTRY')
   if (h.view.find('select[aria-label="权益桶"]').exists()) await h.view.get('select[aria-label="权益桶"]').setValue('sp500')
   await h.input('已持有份额（份）').setValue('12.5')
-  await h.input('基金总价/持仓市值（元）').setValue(value)
-  await h.input('持仓收益（元，可为负）').setValue(profit)
+  await h.input('当前市值（元）').setValue(value)
+  await h.input('浮动盈亏（元，可为负）').setValue(profit)
 }
 beforeEach(() => draftMemory.clear())
 afterEach(() => { mounted.splice(0).forEach(view => view.unmount()); document.body.innerHTML = '' })
@@ -60,21 +60,21 @@ describe('new holding entry uses reported amounts instead of requiring an undisp
   })
 
   it.each([
-    ['100', '101', '负'], ['100', '', '持仓收益'],
+    ['100', '101', '负'], ['100', '', '浮动盈亏'],
     ['100.001', '0', '2'], ['92233720368547758.07', '-0.01', '范围'],
   ])('does not preview invalid derived cost (%s, %s)', async (value, profit, reason) => {
     const h = setup(); await addFund(h, value, profit)
     await h.view.get('form').trigger('submit'); await flushPromises()
     expect(h.body()).toBeUndefined()
     expect(h.view.text()).toContain(reason)
-    expect((h.input('基金总价/持仓市值（元）').element as HTMLInputElement).value).toBe(value)
+    expect((h.input('当前市值（元）').element as HTMLInputElement).value).toBe(value)
   })
 
   it('retains calculation inputs in the tab draft when the drawer is reopened', async () => {
     const h = setup(); await addFund(h, '1350.15', '-100.01')
     await h.view.setProps({ modelValue: false }); await h.view.setProps({ modelValue: true }); await flushPromises()
-    expect((h.input('基金总价/持仓市值（元）').element as HTMLInputElement).value).toBe('1350.15')
-    expect((h.input('持仓收益（元，可为负）').element as HTMLInputElement).value).toBe('-100.01')
+    expect((h.input('当前市值（元）').element as HTMLInputElement).value).toBe('1350.15')
+    expect((h.input('浮动盈亏（元，可为负）').element as HTMLInputElement).value).toBe('-100.01')
     expect(h.view.get('[data-derived-cost]').text()).toContain('1450.16')
     expect(localStorage.length + sessionStorage.length).toBe(0)
   })

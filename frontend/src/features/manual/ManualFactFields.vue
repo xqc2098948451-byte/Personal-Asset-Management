@@ -4,7 +4,7 @@ import { money, fundUnits } from './types'
 import type { CashKind, ManualChange, ManualModule } from './types'
 import { calculateEntry } from './entry'
 import type { EntryInput } from './entry'
-const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; entry?: EntryInput; showErrors?: boolean }>()
+const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; entry?: EntryInput; showErrors?: boolean; showTransit?: boolean }>()
 const emit = defineEmits<{ edited: [] }>()
 const calculation = computed(() => props.entry ? calculateEntry(props.change, props.entry) : null)
 const entryStarted = computed(() => props.entry?.kind === 'FUND_REPORTED_VALUE'
@@ -42,14 +42,14 @@ function intended(event: Event) {
         <option :value="null" disabled>请选择</option><option value="sp500">标普 500</option><option value="nasdaq100">纳斯达克 100</option><option value="china_low_vol_dividend">中国低波红利</option></select></label>
       <label>已持有份额（份）<input v-model="change.units.value" aria-label="已持有份额（份）" :aria-invalid="!!errors.units" inputmode="decimal" required @input="emit('edited')"></label>
       <template v-if="entry?.kind === 'FUND_REPORTED_VALUE'">
-        <label>基金总价/持仓市值（元）<input v-model="entry.reportedValue" aria-label="基金总价/持仓市值（元）" :aria-invalid="!!errors.reportedValue" inputmode="decimal" required @input="emit('edited')"></label>
-        <label>持仓收益（元，可为负）<input v-model="entry.reportedProfit" aria-label="持仓收益（元，可为负）" :aria-invalid="!!errors.reportedProfit" inputmode="decimal" required @input="emit('edited')"></label>
-        <p data-derived-cost>系统计算总成本：{{ calculation?.totalCost ?? '待输入完整金额和收益' }}<span v-if="calculation?.totalCost !== null"> 元</span>（持仓市值 − 持仓收益）。</p>
-        <p class="manual-note">金额和收益请使用同一笔已确认持仓的口径；亏损填负数。这两项用于本次推算，最终保存已确认份额和总成本。{{ module === 'gold' ? '资产桶：黄金。' : '' }}</p>
+        <label>当前市值（元）<input v-model="entry.reportedValue" aria-label="当前市值（元）" :aria-invalid="!!errors.reportedValue" inputmode="decimal" required @input="emit('edited')"></label>
+        <label>浮动盈亏（元，可为负）<input v-model="entry.reportedProfit" aria-label="浮动盈亏（元，可为负）" :aria-invalid="!!errors.reportedProfit" inputmode="decimal" required @input="emit('edited')"></label>
+        <p data-derived-cost>系统计算总成本：{{ calculation?.totalCost ?? '待输入完整市值和盈亏' }}<span v-if="calculation?.totalCost !== null"> 元</span>（当前市值 − 浮动盈亏）。</p>
+        <p class="manual-note">市值和盈亏请使用同一笔持仓的口径；亏损填负数。这两项仅用于本次推算总成本；保存后市值与盈亏仍随基金净值更新。{{ module === 'gold' ? '资产桶：黄金。' : '' }}</p>
       </template>
       <label v-else>总成本（元）<input v-model="change.total_cost.value" aria-label="总成本（元）" inputmode="decimal" required @input="emit('edited')"></label>
-      <label>在途资料（选填）<select :value="change.in_transit.kind" aria-label="在途资料" @change="transit"><option value="NONE">无</option><option value="AMOUNT">在途金额</option><option value="UNITS">已确认在途份额</option></select></label>
-      <template v-if="change.in_transit.kind !== 'NONE'">
+      <label v-if="showTransit !== false">在途资料（选填）<select :value="change.in_transit.kind" aria-label="在途资料" @change="transit"><option value="NONE">无</option><option value="AMOUNT">在途金额</option><option value="UNITS">已确认在途份额</option></select></label>
+      <template v-if="showTransit !== false && change.in_transit.kind !== 'NONE'">
         <label>在途值<input v-model="change.in_transit.value.value" aria-label="在途值" inputmode="decimal" required @input="emit('edited')"></label>
         <label>在途是否已含总成本<select v-model="change.in_transit.included_in_total_cost" aria-label="在途是否已含总成本" @change="emit('edited')"><option value="UNKNOWN">未知</option><option value="YES">是</option><option value="NO">否</option></select></label>
         <label>在途是否已含现金<select v-model="change.in_transit.included_in_cash" aria-label="在途是否已含现金" @change="emit('edited')"><option value="UNKNOWN">未知</option><option value="YES">是</option><option value="NO">否</option></select></label>

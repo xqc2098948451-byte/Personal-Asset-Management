@@ -47,6 +47,16 @@ function fixture(module: ManualModule = 'equity', high = false) {
     { module, period: '2026-10', asOf: '2026-10-12' }, { now: () => currentTime, key: () => 'confirmed-operation-030' })
   return { session, request, calls, latest: (value: ManualContext) => { latest = value } }
 }
+function selectCurrentWithReported(session: ManualSession, id: string, reportedValue = '1234.56', reportedProfit = '0') {
+  session.selectCurrent(id)
+  setFundReported(session, id, reportedValue, reportedProfit)
+}
+function setFundReported(session: ManualSession, id: string, reportedValue: string, reportedProfit = '0') {
+  if (session.options.module === 'equity' || session.options.module === 'gold') {
+    session.state.entryInputs[id] = { kind: 'FUND_REPORTED_VALUE', reportedValue, reportedProfit }
+    session.changed()
+  }
+}
 beforeEach(() => draftMemory.clear())
 describe('shared manual confirmation protocol', () => {
   it.each(['equity', 'gold', 'bond', 'cash'] as const)('loads %s dates and carry into a draft without creating confirmation', async module => {
@@ -63,7 +73,7 @@ describe('shared manual confirmation protocol', () => {
   })
   it('requires preview then a separate high-impact action and sends opaque challenge, not a boolean', async () => {
     const f = fixture('equity', true)
-    await f.session.load(); f.session.selectCurrent(holdingId)
+    await f.session.load(); selectCurrentWithReported(f.session, holdingId)
     await f.session.requestSave()
     expect(f.calls.filter(call => call.path.endsWith('/commit/'))).toHaveLength(0)
     await f.session.preparePreview()
@@ -80,7 +90,7 @@ describe('shared manual confirmation protocol', () => {
   })
   it('invalidates a preview when facts change and refuses expired second confirmation', async () => {
     const f = fixture('gold', true)
-    await f.session.load(); f.session.selectCurrent(holdingId); await f.session.preparePreview()
+    await f.session.load(); selectCurrentWithReported(f.session, holdingId); await f.session.preparePreview()
     f.session.edit(draft => { draft.as_of = '2026-10-11' })
     expect(f.session.state.preview).toBeNull()
     await f.session.confirmHighImpact()
@@ -94,8 +104,8 @@ describe('shared manual confirmation protocol', () => {
   })
   it('preserves the exact memory draft on 409 and only rebases after an explicit decision', async () => {
     const f = fixture()
-    await f.session.load(); f.session.selectCurrent(holdingId)
-    f.session.edit(draft => { (draft.changes[0] as { total_cost: { value: string } }).total_cost.value = '1299.99' })
+    await f.session.load(); selectCurrentWithReported(f.session, holdingId)
+    setFundReported(f.session, holdingId, '1299.99')
     await f.session.preparePreview()
     const original = structuredClone(JSON.parse(JSON.stringify(f.session.state.draft)))
     const fresh = context('equity', 6)
@@ -117,7 +127,7 @@ describe('shared manual confirmation protocol', () => {
   })
   it('keeps the original conflict baseline across drawer close/reopen until explicit rebase', async () => {
     const f = fixture()
-    await f.session.load(); f.session.selectCurrent(holdingId); await f.session.preparePreview()
+    await f.session.load(); selectCurrentWithReported(f.session, holdingId); await f.session.preparePreview()
     const fresh = context('equity', 6)
     fresh.base_revisions[holdingId] = { holding_revision: confirmationId, dca_revision: null }
     fresh.holdings![0]!.revision_id = confirmationId
@@ -165,10 +175,10 @@ describe('shared manual confirmation protocol', () => {
     expect(f.session.state.phase).toBe('saved')
   })
   it('keeps exact bond units and Pending purpose separate, and only funds accept DCA', async () => {
-    const bond = fixture('bond'); await bond.session.load(); bond.session.selectCurrent(holdingId)
+    const bond = fixture('bond'); await bond.session.load(); selectCurrentWithReported(bond.session, holdingId)
     expect(bond.session.state.draft.changes[0]).toMatchObject({ quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: money('1250') } })
     expect(() => bond.session.selectDca(holdingId)).toThrow()
-    const cash = fixture('cash'); await cash.session.load(); cash.session.selectCurrent(holdingId)
+    const cash = fixture('cash'); await cash.session.load(); selectCurrentWithReported(cash.session, holdingId)
     expect(cash.session.state.draft.changes[0]).toMatchObject({ amount: money('75.01'),
       intended_asset: { asset_class: 'equity', equity_bucket: 'sp500' } })
     expect(cash.session.state.draft.dca_changes).toEqual([])
@@ -221,7 +231,7 @@ describe('shared manual confirmation protocol', () => {
   })
   it.each(['missing-fields', 'missing-entry', 'changed-intent', 'unknown-intent'] as const)('admits only the complete typed summary of this draft: %s', async bad => {
     const f = fixture(bad === 'unknown-intent' ? 'cash' : 'equity')
-    await f.session.load(); f.session.selectCurrent(holdingId)
+    await f.session.load(); selectCurrentWithReported(f.session, holdingId)
     const originalRequest = f.request.getMockImplementation()!
     f.request.mockImplementationOnce(async (path, options) => {
       const result = await originalRequest(path, options) as { data: Record<string, unknown> }
@@ -239,11 +249,9 @@ describe('shared manual confirmation protocol', () => {
   })
   it('preserves int64-bound exact text above JavaScript safe integer precision', async () => {
     const f = fixture()
-    await f.session.load(); f.session.selectCurrent(holdingId)
-    f.session.edit(draft => {
-      const change = draft.changes[0] as { units: { value: string }; total_cost: { value: string } }
-      change.units.value = '9223372036854.775807'; change.total_cost.value = '92233720368547758.07'
-    })
+    await f.session.load(); selectCurrentWithReported(f.session, holdingId)
+    setFundReported(f.session, holdingId, '92233720368547758.07')
+    f.session.edit(draft => { (draft.changes[0] as { units: { value: string } }).units.value = '9223372036854.775807' })
     await f.session.preparePreview(); await f.session.requestSave()
     const body = f.calls.find(call => call.path.endsWith('/commit/'))!.options.body as { candidate: ManualCandidate }
     expect(body.candidate.changes[0]).toMatchObject({ units: units('9223372036854.775807'), total_cost: money('92233720368547758.07') })
@@ -251,8 +259,8 @@ describe('shared manual confirmation protocol', () => {
   })
   it('accepts server decimal spelling normalization while preserving the selected economic intent', async () => {
     const f = fixture()
-    await f.session.load(); f.session.selectCurrent(holdingId)
-    f.session.edit(draft => { (draft.changes[0] as { units: { value: string } }).units.value = '+001.2500e1' })
+    await f.session.load(); selectCurrentWithReported(f.session, holdingId)
+    f.session.edit(draft => { (draft.changes[0] as { units: { value: string } }).units.value = '+0012.5000' })
     const originalRequest = f.request.getMockImplementation()!
     f.request.mockImplementationOnce(async (path, options) => {
       const response = await originalRequest(path, options) as { data: { candidate: ManualCandidate; change_summary: { holdings: Array<{ new: { units: { value: string } } }> } } }
@@ -265,7 +273,7 @@ describe('shared manual confirmation protocol', () => {
   })
   it('admits legitimate JSON property order changes without changing the confirmed intent', async () => {
     const f = fixture()
-    await f.session.load(); f.session.selectCurrent(holdingId)
+    await f.session.load(); selectCurrentWithReported(f.session, holdingId)
     const originalRequest = f.request.getMockImplementation()!
     function reorder(value: unknown): unknown {
       if (Array.isArray(value)) return value.map(reorder)
@@ -315,7 +323,9 @@ describe('shared manual confirmation protocol', () => {
     expect(f.session.state.latestContext?.data_generation).toBe(4)
     expect(f.session.state.draft).toEqual(draft)
     await f.session.preparePreview(); expect(f.session.state.preview).toBeNull()
-    f.session.useLatestBaseline(); await f.session.preparePreview()
+    f.session.useLatestBaseline()
+    setFundReported(f.session, holdingId, '1234.56')
+    await f.session.preparePreview()
     expect(f.session.state.preview).not.toBeNull()
   })
   it.each(['2026-02-30T12:00:00Z', '2026-10-12T12:00:00+08:00', '2026-10-12T24:00:00Z', '0000-01-01T12:00:00Z'])('rejects an impossible or non-UTC last confirmation time: %s', async confirmedAt => {
@@ -391,7 +401,7 @@ describe('shared manual confirmation protocol', () => {
     await session.load()
     if (kind === 'carry-zero') session.carry(holdingId)
     else if (kind !== 'archive') {
-      session.selectCurrent(holdingId); session.edit(draft => {
+      selectCurrentWithReported(session, holdingId); session.edit(draft => {
         const change = draft.changes[0] as unknown as { units: { value: string }; quantity: { face_amount: { value: string } } }
         if (kind === 'bond-zero') change.quantity.face_amount.value = '0'; else change.units.value = '0'
       })
@@ -430,7 +440,7 @@ describe('shared manual confirmation protocol', () => {
     await f.session.load()
     if (kind === 'carry-zero') f.session.carry(holdingId)
     else {
-      f.session.selectCurrent(holdingId); f.session.edit(draft => {
+      selectCurrentWithReported(f.session, holdingId); f.session.edit(draft => {
         const change = draft.changes[0] as unknown as { units: { value: string }; quantity: { face_amount: { value: string } } }
         if (kind === 'bond-zero') change.quantity.face_amount.value = '0'; else change.units.value = '0'
       })

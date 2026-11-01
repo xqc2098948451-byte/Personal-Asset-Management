@@ -29,12 +29,12 @@ export function calculateEntry(change: ManualChange, input: EntryInput): EntryCa
   }
   if ('units' in change && input.kind === 'FUND_REPORTED_VALUE') {
     parse('units', '已持有份额', change.units.value, 6)
-    const value = parse('reportedValue', '基金总价/持仓市值', input.reportedValue, 2)
-    const profit = parse('reportedProfit', '持仓收益', input.reportedProfit, 2, true)
+    const value = parse('reportedValue', '当前市值', input.reportedValue, 2)
+    const profit = parse('reportedProfit', '浮动盈亏', input.reportedProfit, 2, true)
     if (value !== null && profit !== null) {
       const cost = value - profit
-      if (cost < 0n) result.errors.reportedProfit = '推算总成本为负，请核对基金总价与持仓收益是否属于同一笔持仓。'
-      else if (cost > MAX) result.errors.reportedValue = '推算总成本超出系统可保存范围，请核对基金总价与持仓收益。'
+      if (cost < 0n) result.errors.reportedProfit = '推算总成本为负，请核对市值与盈亏是否属于同一笔持仓。'
+      else if (cost > MAX) result.errors.reportedValue = '推算总成本超出系统可保存范围，请核对市值与盈亏。'
       else result.totalCost = text(cost)
     }
   } else if ('quantity' in change && input.kind === 'BOND_TRADE') {
