@@ -4,7 +4,8 @@ import { installReads, assertViewport } from './read-support'
 test('horizontal index selection retains filter and names on desktop/mobile', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
   await installReads(page); await page.goto('/equity')
-  const sp = page.getByRole('button', { name: '标普500', exact: true }), nasdaq = page.getByRole('button', { name: '纳斯达克100', exact: true })
+  const pool = page.getByRole('group', { name: '基金池指数范围' })
+  const sp = pool.getByRole('button', { name: '标普500', exact: true }), nasdaq = pool.getByRole('button', { name: '纳斯达克100', exact: true })
   await expect(sp).toHaveAttribute('aria-pressed', 'true')
   await page.getByLabel('基金池申购状态').selectOption('LIMITED'); await nasdaq.click()
   await expect(nasdaq).toHaveAttribute('aria-pressed', 'true')
@@ -32,9 +33,9 @@ test('risk analysis remains centralized while asset metrics/dates and liquidity 
     if (path === 'bonds') await expect(page.getByText(/^流动性：/)).toBeVisible()
   }
   expect(requests).not.toContain('/api/v1/risk/')
-  for (const path of ['overview', 'risk']) {
-    await page.goto(`/${path}`)
-    if (path === 'risk') await page.locator('summary').filter({ hasText: '投资风险与数据状态' }).click()
-    await expect(page.getByRole('status', { name: /^投资风险：/ })).toBeVisible()
-  }
+  await page.goto('/overview')
+  await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
+  await page.goto('/risk')
+  await page.locator('summary').filter({ hasText: '投资风险与数据状态' }).click()
+  await expect(page.getByRole('status', { name: /^投资风险：/ })).toBeVisible()
 })

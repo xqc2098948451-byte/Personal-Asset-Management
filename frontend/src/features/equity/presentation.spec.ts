@@ -44,8 +44,10 @@ describe('fund pool presentation and centralized risk', () => {
     if (view === BondsView) expect(w.text()).toContain('流动性：')
     w.unmount()
   })
-  it.each([OverviewView, RiskView])('keeps risk analysis at its dedicated entry points', async view => {
-    const w = mount(view, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
-    expect(w.find('[aria-label^="投资风险："]').exists()).toBe(true); w.unmount()
+  it('keeps risk analysis on the risk page, away from the overview', async () => {
+    const overview = mount(OverviewView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
+    expect(overview.find('[aria-label^="投资风险："]').exists()).toBe(false); overview.unmount()
+    const risk = mount(RiskView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
+    expect(risk.find('[aria-label^="投资风险："]').exists()).toBe(true); risk.unmount()
   })
 })

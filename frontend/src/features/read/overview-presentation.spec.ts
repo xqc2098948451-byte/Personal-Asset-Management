@@ -6,7 +6,7 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 const stubs = { ChartPanel: true }
 describe('overview presentation scope', () => {
-  it('omits the four technical disclosure entrances and unknown-field badges while retaining dates and unavailable values', async () => {
+  it('keeps asset and goal data while leaving risk details to the risk page', async () => {
     const w = mount(OverviewView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
     const summaries = w.findAll('summary').map(s => s.text())
     expect(summaries.some(s => /估值与策略口径|^数据依据$|^目标假设与口径$|^技术依据$/.test(s))).toBe(false)
@@ -15,7 +15,8 @@ describe('overview presentation scope', () => {
     expect(w.findAll('.metric-value .data-date').some(d => d.text().includes('2026-10-12'))).toBe(true)
     expect(w.findAll('[data-metric-value]').some(n => n.text() === '—')).toBe(true)
     expect(w.text()).toContain('无法可靠评估')
-    expect(w.find('.findings-table tbody td').exists()).toBe(true)
+    expect(w.findAll('h2').some(h => ['投资风险与数据状态', '当前待关注事项'].includes(h.text()))).toBe(false)
+    expect(w.find('.findings-table').exists()).toBe(false)
     w.unmount()
   })
   it.each([['STALE', '数据陈旧'], ['MISSING', '数据缺失'], ['CONFLICT', '数据冲突']] as const)('retains real %s state and business date for a metric', async (status, expected) => {
