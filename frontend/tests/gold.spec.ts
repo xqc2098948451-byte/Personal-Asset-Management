@@ -46,7 +46,7 @@ test('WU034 error and empty responses provide explicit recovery states', async (
   await page.screenshot({ path: info.outputPath('gold-empty.png'), fullPage: true })
 })
 
-test('WU034 real manual drawer uses chosen month/day, previews and high-impact confirmation before save', async ({ page }) => {
+test('WU034 real manual drawer uses chosen month/day, previews and high-impact confirmation before save', async ({ page }, info) => {
   const row = wire.assets.gold.data.funds[0]!, id = row.holding_id
   const context = { schema_version: 1, module: 'gold', period: '2026-09', data_generation: 6,
     base_revisions: { [id]: { holding_revision: row.revision_id, dca_revision: null } }, last_confirmation: null,
@@ -72,13 +72,24 @@ test('WU034 real manual drawer uses chosen month/day, previews and high-impact c
   })
   await page.goto('/gold'); await expect(page.getByRole('row').filter({ hasText: 'GOLD-HELD' }).first()).toBeVisible()
   await page.getByRole('row').filter({ hasText: 'GOLD-HELD' }).getByRole('button', { name: '修改', exact: true }).click()
+  await expect(page.getByRole('dialog', { name: '黄金 · 修改持仓' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '沿用为草稿', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '编辑定投计划', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('dialog', { name: '黄金 · 修改持仓' })).toHaveCSS('transform', 'none')
+  await page.screenshot({ path: info.outputPath('gold-focused-holding-edit.png') })
   await page.getByLabel('确认月份', { exact: true }).fill('2026-09')
   await page.getByLabel('本模块事实截至日期', { exact: true }).fill('2026-09-30')
-  await page.getByRole('button', { name: '沿用为草稿', exact: true }).click(); await expect(page.getByText('未保存，事实与确认日期未更新。', { exact: true })).toBeVisible()
-  expect(commits).toBe(0); await page.getByRole('button', { name: '改为编辑', exact: true }).click()
+  expect(commits).toBe(0)
   await page.getByLabel('总成本（元）', { exact: true }).fill('200')
   await page.getByRole('button', { name: '预览变更', exact: true }).click(); await page.getByRole('button', { name: '确认保存', exact: true }).click()
   await expect(page.getByRole('button', { name: '我已核对，确认此修改', exact: true })).toBeVisible(); expect(commits).toBe(0)
   await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
   await expect(page.getByText('人工确认已保存。', { exact: true })).toBeVisible(); await expect.poll(() => reads).toBe(2)
+  await page.getByRole('dialog', { name: '黄金 · 修改持仓' }).getByRole('button', { name: 'Close this dialog' }).click()
+  await page.getByRole('heading', { name: '定投计划', exact: true }).locator('..').getByRole('button', { name: '添加', exact: true }).click()
+  const dca = page.getByRole('dialog', { name: '黄金 · 添加定投' })
+  await expect(dca.getByLabel('当前定投金额（元）', { exact: true })).toBeVisible()
+  await expect(dca.getByLabel('已持有份额（份）', { exact: true })).toHaveCount(0)
+  await expect(dca).toHaveCSS('transform', 'none')
+  await page.screenshot({ path: info.outputPath('gold-focused-dca-add.png') })
 })

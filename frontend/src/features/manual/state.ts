@@ -6,12 +6,13 @@ import { calculateEntry } from './entry'
 import type { EntryInput } from './entry'
 import { copy, facts, fundUnits, identity, money } from './types'
 import type { BaseRevisions, CommitRequest, ConfirmationPreview, ConfirmationRecord, DcaChange,
-  ManualCandidate, ManualChange, ManualContext, ManualModule, ManualTransport, PreviewRequest } from './types'
+  ManualAction, ManualCandidate, ManualChange, ManualContext, ManualModule, ManualTransport, PreviewRequest } from './types'
 
 type Phase = 'editing' | 'preview' | 'high-impact' | 'saving' | 'conflict' | 'uncertain' | 'saved'
 type Pending = { body: CommitRequest; key: string; preview: ConfirmationPreview }
 type MemoryDraft = { draft: ManualCandidate; pending: Pending | null; context: ManualContext | null; entryInputs?: Record<string, EntryInput> }
-type SessionOptions = { module: ManualModule; period: string; asOf: string; archiveHoldingId?: string }
+type SessionOptions = { module: ManualModule; period: string; asOf: string; archiveHoldingId?: string; draftScope?: string }
+export type PendingManualOperation = ManualAction | { kind: 'archive'; holdingId: string } | { kind: 'confirmation' }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(0, 'INVALID_RESPONSE')
@@ -72,12 +73,32 @@ export class ManualSession {
   private operationKey: string | null = null
   private editGeneration = 0
   readonly memoryKey: string
+  get hasOtherPending(): boolean {
+    const prefix = `manual:${this.options.module}:${this.options.period}:`
+    for (const [key, value] of draftMemory) {
+      if (key !== this.memoryKey && key.startsWith(prefix) && (value as MemoryDraft)?.pending) return true
+    }
+    return false
+  }
+  get otherPendingOperation(): PendingManualOperation | null {
+    const prefix = `manual:${this.options.module}:${this.options.period}:`
+    for (const [key, value] of draftMemory) {
+      if (key === this.memoryKey || !key.startsWith(prefix) || !(value as MemoryDraft)?.pending) continue
+      const scope = key.slice(prefix.length)
+      if (scope === 'confirmation') return { kind: 'confirmation' }
+      if (uuid.test(scope)) return { kind: 'archive', holdingId: scope }
+      if (scope === 'holding-add:new' || scope === 'dca-add:new') return { kind: scope.split(':')[0] as 'holding-add' | 'dca-add' }
+      const match = /^(holding-edit|dca-edit):(.+)$/.exec(scope)
+      if (match && uuid.test(match[2]!)) return { kind: match[1] as 'holding-edit' | 'dca-edit', holdingId: match[2]! }
+    }
+    return null
+  }
   constructor(private readonly transport: ManualTransport, readonly options: SessionOptions,
     private readonly dependencies: { now: () => number; key: () => string } = { now: () => Date.now(), key: () => crypto.randomUUID() }) {
     if (!['equity', 'gold', 'bond', 'cash'].includes(options.module) || !isBusinessPeriod(options.period) ||
       !isBusinessDate(options.asOf) || (options.archiveHoldingId &&
         (options.module === 'cash' || !uuid.test(options.archiveHoldingId)))) throw new TypeError('Invalid manual form scope')
-    this.memoryKey = `manual:${options.module}:${options.period}:${options.archiveHoldingId ?? 'confirmation'}`
+    this.memoryKey = `manual:${options.module}:${options.period}:${options.archiveHoldingId ?? options.draftScope ?? 'confirmation'}`
     const saved = draftMemory.get(this.memoryKey) as MemoryDraft | undefined
     this.pending = saved?.pending ? copy(saved.pending) : null
     this.state = reactive({ context: saved?.context ? copy(saved.context) : null, latestContext: null, draft: saved ? copy(saved.draft) : {
@@ -129,7 +150,7 @@ export class ManualSession {
     this.recalculateEntries(); this.remember()
   }
   edit(change: (draft: ManualCandidate) => void): void {
-    if (this.state.busy || this.pending) throw new Error('Resolve the current save before changing its draft')
+    if (this.state.busy || this.pending || this.hasOtherPending) throw new Error('Resolve the current save before changing its draft')
     change(this.state.draft); this.changed()
   }
   selectCurrent(id: string): void {
@@ -216,7 +237,7 @@ export class ManualSession {
     return true
   }
   async preparePreview(): Promise<void> {
-    if (this.state.busy || this.pending || !this.state.context || this.state.phase === 'conflict') return
+    if (this.state.busy || this.pending || this.hasOtherPending || !this.state.context || this.state.phase === 'conflict') return
     this.state.entryValidationAttempted = true; this.recalculateEntries()
     if (Object.keys(this.state.entryErrors).length) {
       this.state.preview = null; this.operationKey = null
@@ -247,12 +268,12 @@ export class ManualSession {
     finally { this.state.busy = false; this.remember() }
   }
   async requestSave(): Promise<void> {
-    if (this.state.busy || this.pending || !this.validPreview()) return
+    if (this.state.busy || this.pending || this.hasOtherPending || !this.validPreview()) return
     if (this.state.preview!.high_impact.length) { this.state.phase = 'high-impact'; return }
     await this.performCommit(null)
   }
   async confirmHighImpact(): Promise<void> {
-    if (this.state.busy || this.pending || this.state.phase !== 'high-impact' || !this.validPreview()) return
+    if (this.state.busy || this.pending || this.hasOtherPending || this.state.phase !== 'high-impact' || !this.validPreview()) return
     await this.performCommit(this.state.preview!.challenge)
   }
   cancelHighImpact(): void { if (this.state.phase === 'high-impact') this.state.phase = 'preview' }
