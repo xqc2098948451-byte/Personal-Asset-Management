@@ -71,13 +71,12 @@ def validate_snapshot(row):
 def current_metrics(quote_ids):
     """Only the current exact reference identity/version can match a quote."""
     from .models import BondMetricSnapshot,BondReferenceSnapshot,BondQuoteSide
-    quotes=list(BondQuoteSide.objects.filter(pk__in=quote_ids))
+    quotes=list(BondQuoteSide.objects.filter(pk__in=quote_ids).only('id','instrument_code'))
     refs={}
-    for r in BondReferenceSnapshot.objects.filter(code__in={q.instrument_code for q in quotes}).order_by('observed_at','id'):
+    for r in BondReferenceSnapshot.objects.filter(code__in={q.instrument_code for q in quotes}).only('id','code','observed_at').order_by('observed_at','id'):
         refs[r.code]=r
     keys={input_key(q,refs.get(q.instrument_code))for q in quotes}
-    return {r.quote_id:r for r in BondMetricSnapshot.objects.filter(input_key__in=keys).select_related(
-        'quote__snapshot__source','reference__evidence')}
+    return {r.quote_id:r for r in BondMetricSnapshot.objects.filter(input_key__in=keys).select_related('reference')}
 
 
 def refresh_metrics(store,*,at=None,guard=lambda:None):
@@ -89,7 +88,9 @@ def refresh_metrics(store,*,at=None,guard=lambda:None):
         currency='CNY',face_unit=100,price_basis='DIRTY').values_list('quote_id',flat=True)[:2049])
     if len(ids)>2048:raise ValueError('BOND_METRIC_BATCH_BOUND')
     if not ids:return []
-    existing=current_metrics(ids);out=[];refs={};bodies={}
+    existing=current_metrics(ids)
+    if len(existing)==len(ids):guard();return [existing[i]for i in ids]
+    out=[];refs={};bodies={}
     with accepted_quote_group(ids):
         for identity in ids:
             guard()

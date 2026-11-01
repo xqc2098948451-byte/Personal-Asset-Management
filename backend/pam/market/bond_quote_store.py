@@ -175,7 +175,9 @@ def accepted_quote_group(identities):
     if type(identities)not in(list,tuple)or not identities or len(identities)>2048:
         raise ValueError('BOUNDED_ACCEPTED_QUOTE_GROUP_REQUIRED')
     wanted={str(UUID(str(identity)))for identity in identities}
-    rows=list(BondQuoteSide.objects.select_related('snapshot__source','snapshot__raw_evidence__body').filter(pk__in=wanted))
+    # Each side can point at the same large all-bank manifest. Decode that
+    # snapshot once below instead of materializing one JSON document per side.
+    rows=list(BondQuoteSide.objects.filter(pk__in=wanted))
     if {str(row.pk)for row in rows}!=wanted:raise ValueError('UNKNOWN_ACCEPTED_WU017_QUOTE')
     snapshots={}
     for row in rows:

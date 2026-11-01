@@ -182,3 +182,27 @@ def test_confirmed_face_and_cost_do_not_require_any_quote(publication_env):
     assert values['bond_portfolio.ytm'].value is None and values['bond_portfolio.dv01'].value is None
     assert 'bond_portfolio.face_amount'not in dict(old_result.metrics)
     assert old.context_hash!=capture.context_hash
+
+
+def test_bulk_cache_lookup_does_not_decode_large_quote_manifest_per_side(all_sources,monkeypatch):
+    from pam.market.models import BondQuoteSnapshot
+    from pam.market.bond_metric_store import current_metrics
+    rows=publish(all_sources);field=BondQuoteSnapshot._meta.get_field('manifest');original=field.from_db_value;calls=[]
+    def decode(*a,**k):calls.append(1);return original(*a,**k)
+    monkeypatch.setattr(field,'from_db_value',decode)
+    found=current_metrics(tuple(r.quote_id for r in rows))
+    assert len(found)==2 and calls==[]
+
+
+def test_accepted_group_decodes_shared_snapshot_once_and_cached_refresh_skips_it(all_sources,monkeypatch):
+    from pam.market.models import BondQuoteSnapshot
+    from pam.market.bond_quote_store import accepted_quote_group
+    from pam.market.bond_metric_store import refresh_metrics
+    rows=publish(all_sources);field=BondQuoteSnapshot._meta.get_field('manifest');original=field.from_db_value;calls=[]
+    def decode(*a,**k):calls.append(1);return original(*a,**k)
+    monkeypatch.setattr(field,'from_db_value',decode)
+    with accepted_quote_group(tuple(r.quote_id for r in rows)):pass
+    assert len(calls)==1
+    calls.clear()
+    assert {r.pk for r in refresh_metrics(all_sources['store'])}=={r.pk for r in rows}
+    assert calls==[]
