@@ -124,6 +124,17 @@ watch(() => [props.modelValue, props.module, props.period, props.archiveHoldingI
 watch(() => state.value?.saved?.id, id => { if (id) emit('saved', id) })
 function rowId(row: Fact) { return row.holding_id ?? row.position_id ?? '' }
 function rowTitle(row: Fact) { return String(row.fund_code ?? row.bond_code ?? cashNames[row.cash_kind as CashKind] ?? rowId(row)) }
+const drawerTitle = computed(() => {
+  const action = props.initialAction
+  if (props.module === 'cash' && action?.kind === 'holding-edit') {
+    const row = current.value.find(item => rowId(item) === action.holdingId)
+    const name = row ? cashNames[row.cash_kind as CashKind] : undefined
+    return `现金 · 修改${name ?? '现金明细'}`
+  }
+  const title = props.module === 'cash' && action?.kind === 'holding-add' ? '添加现金明细'
+    : action ? actionTitles[action.kind] : props.archiveHoldingId ? '归档确认' : '人工确认'
+  return `${titles[props.module]} · ${title}`
+})
 const labels = computed<Record<string, string>>(() => {
   const result = Object.fromEntries(current.value.map(row => [rowId(row), rowTitle(row)]))
   for (const change of state.value?.draft.changes ?? []) if (change.operation === 'CREATE') {
@@ -171,7 +182,7 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
 </script>
 
 <template>
-  <ElDrawer :model-value="modelValue" :title="`${titles[module]} · ${initialAction && module === 'cash' ? initialAction.kind === 'holding-add' ? '添加现金明细' : '修改现金明细' : initialAction ? actionTitles[initialAction.kind] : archiveHoldingId ? '归档确认' : '人工确认'}`"
+  <ElDrawer :model-value="modelValue" :title="drawerTitle"
     size="min(860px, 100vw)" :close-on-click-modal="false" :close-on-press-escape="!state?.busy"
     @close="emit('update:modelValue', false)" class="manual-drawer">
     <div v-if="state && session" class="manual-form-panel">
