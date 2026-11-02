@@ -34,7 +34,9 @@ def test_pre_reference_v2_package_restores_without_silent_schema_upgrade(all_sou
         result=create_split_backup(all_sources['store'],packages,owner=all_sources['owner'])
     manifest,payload=load(packages,result.market_record)
     assert trusted_migrations(manifest['migrations'])
-    assert not trusted_migrations(manifest['migrations'][:-1])
+    # Strategy0004 is now an explicitly supported optional historical suffix;
+    # removing a required guard inside the chain must still be rejected.
+    assert not trusted_migrations([m for m in manifest['migrations'] if m != ['strategy','0003_immutable_guards']])
     assert 'market_bondreferencesnapshot'not in payload['tables']
     receipt=restore_split_backup(result,packages,restores,'pre-reference',owner=all_sources['owner'])
     assert receipt.status=='PASS'

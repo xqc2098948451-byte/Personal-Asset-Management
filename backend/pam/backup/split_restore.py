@@ -153,6 +153,49 @@ class _ForeignKeysOnSchemaEditor(DatabaseSchemaEditor):
             raise RestoreInvalid('PERSONAL migrations require foreign keys enabled.')
         return BaseDatabaseSchemaEditor.__enter__(self)
 
+    def _remake_table(self, model, *args, **kwargs):
+        # Strategy0004 rebuilds its parent table after dropping its frozen
+        # guards. SQLite remembers a deferred FK violation on DROP even when
+        # that parent is recreated. Only this fresh bootstrap may move the
+        # already-validated fixed INITIAL children around that trusted remake.
+        seed = getattr(self.connection, '_personal_initial_seed', None)
+        current_constraints = {c.name for c in model._meta.constraints}
+        if (seed is None or model._meta.db_table != 'strategy_strategyversion'
+                or 'strategy_version_schema_v1_v2' not in current_constraints):
+            return super()._remake_table(model, *args, **kwargs)
+        raw = self.connection.connection
+        if (args or kwargs or not self.connection.in_atomic_block
+                or raw.execute('PRAGMA foreign_keys').fetchone() != (1,)
+                or raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name='0003_immutable_guards'").fetchone() != (1,)
+                or raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name='0004_strategy_group_switches'").fetchone()):
+            raise RestoreInvalid('PERSONAL fixed INITIAL remake context differs.')
+        children = ('strategy_strategyparameter', 'strategy_goaldefinition', 'strategy_strategyactivation')
+        for table, expected in seed.items():
+            columns = contract.TABLES[table]
+            # Read the stored scalar text, without the migration wrapper's
+            # declared DATETIME converters changing its byte representation.
+            selected = [f'CAST({self.quote_name(c)} AS TEXT)' if any(type(r[c]) is str for r in expected)
+                else self.quote_name(c) for c in columns]
+            rows = [dict(zip(columns, row, strict=True)) for row in raw.execute(
+                f'SELECT {",".join(selected)} FROM {self.quote_name(table)}')]
+            if sorted(rows, key=contract.canonical) != sorted(expected, key=contract.canonical):
+                raise RestoreInvalid('PERSONAL remake requires only exact fixed INITIAL rows.')
+        for (table,) in raw.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall():
+            for fk in raw.execute(f'PRAGMA foreign_key_list({self.quote_name(table)})').fetchall():
+                if fk[2] in seed and table not in seed and raw.execute(
+                        f'SELECT 1 FROM {self.quote_name(table)} WHERE {self.quote_name(fk[3])} IS NOT NULL LIMIT 1').fetchone():
+                    raise RestoreInvalid('PERSONAL INITIAL remake has other referenced data.')
+        if raw.execute("SELECT 1 FROM sqlite_master WHERE type='trigger' AND tbl_name IN (?,?,?,?)",
+                (*children, 'strategy_strategyversion')).fetchone():
+            raise RestoreInvalid('PERSONAL remake requires the trusted migration guard phase.')
+        for table in reversed(children): raw.execute(f'DELETE FROM {self.quote_name(table)}')
+        result = super()._remake_table(model)
+        for table in children:
+            for row in seed[table]: _insert(raw, table, row)
+        if raw.execute('PRAGMA foreign_key_check').fetchall():
+            raise RestoreInvalid('PERSONAL fixed INITIAL remake foreign keys differ.')
+        return result
+
 
 class _FreshDatabase(DatabaseWrapper):
     SchemaEditorClass = _ForeignKeysOnSchemaEditor
@@ -184,6 +227,7 @@ def _bootstrap(database, tables, manifest):
     # Inherit no live connection initialization SQL from deployment settings.
     config['OPTIONS'] = {'timeout': 5, 'init_command': 'PRAGMA recursive_triggers=ON;'}
     wrapper = _FreshDatabase(config, alias=alias)
+    wrapper._personal_initial_seed = seed_rows
     _write(database, b'')
     connections.databases[alias] = config
     connections[alias] = wrapper
