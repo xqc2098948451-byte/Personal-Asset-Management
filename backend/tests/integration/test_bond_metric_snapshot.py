@@ -224,10 +224,16 @@ def test_new_metrics_keep_scope_checks_outside_short_write(all_sources):
     def scope():
         assert not connection.in_atomic_block
         run_short_write(lambda: checks.append('scope'))
+    def fence():
+        assert connection.in_atomic_block
+        checks.append('fence')
     rows=refresh_metrics(all_sources['store'],at=datetime(2026,11,1,1,tzinfo=timezone.utc),
-        guard=scope)
+        guard=scope,write_guard=fence)
     assert len(rows)==2
-    assert len(checks)>=2
+    # Full immutable-code/profile checks are a bounded batch boundary. Each
+    # insert still needs its own transactional live job/config/lease fence.
+    assert 2<=checks.count('scope')<=3
+    assert checks.count('fence')==len(rows)
     assert all(r.payload['status']=='NOT_EVALUATED'for r in rows)
 
 

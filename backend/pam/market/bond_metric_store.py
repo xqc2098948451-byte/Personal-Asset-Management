@@ -80,7 +80,7 @@ def current_metrics(quote_ids):
 
 
 def refresh_metrics(store,*,at=None,guard=lambda:None,write_guard=lambda:None):
-    """Bounded current147/1024 corpus; retained bodies only; idempotent inserts."""
+    """Check batch scope at both boundaries and fence each short insert."""
     from .models import BondQuoteCurrent,BondReferenceSnapshot,BondMetricSnapshot
     from .bond_quote_store import accepted_quote,accepted_quote_group
     at=at or timezone.now();require_utc(at);guard()
@@ -93,7 +93,6 @@ def refresh_metrics(store,*,at=None,guard=lambda:None,write_guard=lambda:None):
     out=[];refs={};bodies={}
     with accepted_quote_group(ids):
         for identity in ids:
-            guard()
             if identity in existing:out.append(existing[identity]);continue
             q=accepted_quote(identity)
             if q.instrument_code not in refs:
@@ -104,13 +103,14 @@ def refresh_metrics(store,*,at=None,guard=lambda:None,write_guard=lambda:None):
                 if r.evidence.body_id not in bodies:bodies[r.evidence.body_id]=store.read(r.evidence.body_id)
                 body=bodies[r.evidence.body_id]
             payload=build_payload(q,r,body);key=input_key(q,r)
-            # Scope checks include file IO and their own short transaction.
-            # Only the DB-only job fence belongs inside the insertion boundary.
-            guard()
+            # The initial guard verifies the immutable release/profile once.
+            # The DB-only fence checks the live lease, attempt and versions on
+            # every insert, without repeatedly hashing the complete release.
             def save():
                 write_guard()
                 row,_=BondMetricSnapshot.objects.get_or_create(input_key=key,defaults=dict(quote=q,reference=r,
                     payload=payload,payload_hash=digest(payload),computed_at=at))
                 return row
             out.append(run_short_write(save))
+    guard()
     return out
