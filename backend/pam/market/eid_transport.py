@@ -89,6 +89,24 @@ class EIDRequest:
     def digest(self): return sha256((self.path + '?' + self.query).encode()).hexdigest()
 
 
+@dataclass(frozen=True)
+class LiveEIDRequest(EIDRequest):
+    """Owner's explicit82-target amendment; v1 requests retain their old scope."""
+    def __post_init__(self):
+        from .confirmed_funds import catalog
+        data = catalog()
+        scope = data['shares'] if self.kind == 'nav' else data['parents']
+        if self.kind not in ('nav', 'detail', 'fc') or self.code not in scope:
+            raise ValueError('Exact all79 live fund scope required.')
+        if self.kind == 'detail':
+            if self.start is not None or self.end is not None or self.offset != 0:
+                raise ValueError('Live detail parameters rejected.')
+        elif (type(self.start) is not date or type(self.end) is not date or self.start > self.end
+              or (self.end - self.start).days > (31 if self.kind == 'nav' else 366)
+              or type(self.offset) is not int or not 0 <= self.offset <= 380 or self.offset % 20):
+            raise ValueError('Bounded live fund request parameters required.')
+
+
 class EIDHTTP:
     def __init__(self, *, transport=None, resolve_host=public_addresses, sleep=time.sleep,
                  monotonic=time.monotonic, clock=lambda: datetime.now(timezone.utc), scheme='https'):
@@ -103,7 +121,7 @@ class EIDHTTP:
         self.lock, self.blocked = self._gate['lock'], False
 
     def get(self, request, *, guard):
-        if type(request) is not EIDRequest or not callable(guard) or self.blocked:
+        if type(request) not in (EIDRequest, LiveEIDRequest) or not callable(guard) or self.blocked:
             raise ValueError('EID request rejected or source backoff active.')
         # Revalidate the frozen typed object before deriving the only permitted URL.
         request.__post_init__()

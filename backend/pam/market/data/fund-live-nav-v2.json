@@ -1,0 +1,508 @@
+{
+  "bindings": {
+    "000834": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:08:45.172853",
+      "parent": "000834",
+      "raw_sha256": "2333e07b5daa6ab84d8bf286bde151ef6e111870805077ebc098f3077c52e2b5",
+      "section": "isShowClassification1",
+      "title": "净值日报大成纳斯达克100ETF联接(QDII)A(000834) 更多"
+    },
+    "006075": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:10:48.486211",
+      "parent": "050025",
+      "raw_sha256": "75f2d3822c9ddec3ac9a9bef934e0221d42c0321e5d7e6e5910b20dca2787453",
+      "section": "isShowClassification2",
+      "title": "净值日报博时标普500ETF联接C(006075) 更多"
+    },
+    "006479": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:11:19.508357",
+      "parent": "270042",
+      "raw_sha256": "82fff06fbc3eae105e9bfc1a414054bdfbaa4d8e4069c11ee732d0cfac396d69",
+      "section": "isShowClassification2",
+      "title": "净值日报广发纳指100ETF联接（QDII）C(006479) 更多"
+    },
+    "007721": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:08:52.213113",
+      "parent": "007721",
+      "raw_sha256": "d73b6fdd072f33816f6424ad9609074f5f20190b2e83b416b20554dde039292d",
+      "section": "isShowClassification1",
+      "title": "净值日报天弘标普500发起（QDII-FOF）A(007721) 更多"
+    },
+    "007722": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:08:52.213113",
+      "parent": "007721",
+      "raw_sha256": "d73b6fdd072f33816f6424ad9609074f5f20190b2e83b416b20554dde039292d",
+      "section": "isShowClassification2",
+      "title": "净值日报天弘标普500发起（QDII-FOF）C(007722) 更多"
+    },
+    "008971": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:08:45.172853",
+      "parent": "000834",
+      "raw_sha256": "2333e07b5daa6ab84d8bf286bde151ef6e111870805077ebc098f3077c52e2b5",
+      "section": "isShowClassification2",
+      "title": "净值日报大成纳斯达克100ETF联接(QDII)C(008971) 更多"
+    },
+    "012751": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:11:26.455765",
+      "parent": "539001",
+      "raw_sha256": "4479c3630a373b1d18b35a2161f64c35bd784468c76c3c92fecb54f2aee54b05",
+      "section": "isShowClassification1",
+      "title": "净值日报建信纳斯达克100指数（QDII）A美元现汇(012751) 更多"
+    },
+    "012752": {
+      "classification": "2030-1050",
+      "fetched_at": "2026-11-02 01:11:26.455765",
+      "parent": "539001",
+      "raw_sha256": "4479c3630a373b1d18b35a2161f64c35bd784468c76c3c92fecb54f2aee54b05",
+      "section": "isShowClassification4",
+      "title": "净值日报建信纳斯达克100指数（QDII）C人民币(012752) 更多"
+    },
+    "012753": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:11:26.455765",
+      "parent": "539001",
+      "raw_sha256": "4479c3630a373b1d18b35a2161f64c35bd784468c76c3c92fecb54f2aee54b05",
+      "section": "isShowClassification3",
+      "title": "净值日报建信纳斯达克100指数（QDII）C美元现汇(012753) 更多"
+    },
+    "012860": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:11:04.304608",
+      "parent": "161125",
+      "raw_sha256": "8f7a8c6f62ae06e59e4d6c2873ee2400ab7583aaf45caf42fcfeeec56c8212e3",
+      "section": "isShowClassification2",
+      "title": "净值日报易方达标普500指数（QDII-LOF）C(012860) 更多"
+    },
+    "012870": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:11:12.118619",
+      "parent": "161130",
+      "raw_sha256": "c2da9214ad94fd8d87a9bf926595f0e422c3c57f324eff48ec35a0efed20cf1c",
+      "section": "isShowClassification2",
+      "title": "净值日报易方达纳斯达克100ETF联接（QDII-LOF）C(012870) 更多"
+    },
+    "014978": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:10:40.755941",
+      "parent": "040046",
+      "raw_sha256": "e5e6704311d6b11a513cf4e1e089339702e0a4592523f6493a987437904ea616",
+      "section": "isShowClassification2",
+      "title": "净值日报华安纳斯达克100ETF联接（QDII）C(014978) 更多"
+    },
+    "015299": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:08:59.446634",
+      "parent": "015299",
+      "raw_sha256": "85eb57251e9040af1e2cd4e4a36e69bb57e8ef006561687ff6a13b1bc52ea8d5",
+      "section": "isShowClassification1",
+      "title": "净值日报华夏纳斯达克100ETF发起式联接（QDII）A(015299) 更多"
+    },
+    "015300": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:08:59.446634",
+      "parent": "015299",
+      "raw_sha256": "85eb57251e9040af1e2cd4e4a36e69bb57e8ef006561687ff6a13b1bc52ea8d5",
+      "section": "isShowClassification2",
+      "title": "净值日报华夏纳斯达克100ETF发起式联接（QDII）C(015300) 更多"
+    },
+    "016055": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:09:07.028304",
+      "parent": "016055",
+      "raw_sha256": "3d55603752eebf647408e591c8bdf46a47bf0f5d2554b8332480397ec7186876",
+      "section": "isShowClassification1",
+      "title": "净值日报博时纳斯达克100ETF发起式联接（QDII）A(016055) 更多"
+    },
+    "016057": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:09:07.028304",
+      "parent": "016055",
+      "raw_sha256": "3d55603752eebf647408e591c8bdf46a47bf0f5d2554b8332480397ec7186876",
+      "section": "isShowClassification2",
+      "title": "净值日报博时纳斯达克100ETF发起式联接（QDII）C(016057) 更多"
+    },
+    "016452": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:09:14.077335",
+      "parent": "016452",
+      "raw_sha256": "9989c7748059b63d16081e31803f7f42cc484c928fccb04b10152c5199877116",
+      "section": "isShowClassification1",
+      "title": "净值日报南方纳斯达克100指数发起（QDII）A(016452) 更多"
+    },
+    "016453": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:09:14.077335",
+      "parent": "016452",
+      "raw_sha256": "9989c7748059b63d16081e31803f7f42cc484c928fccb04b10152c5199877116",
+      "section": "isShowClassification2",
+      "title": "净值日报南方纳斯达克100指数发起（QDII）C(016453) 更多"
+    },
+    "016532": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:09:21.101943",
+      "parent": "016532",
+      "raw_sha256": "99dd8d12651ac537fedd9b7c4c3bdaeaa9efd65b2434713aa2be4000b1cfd294",
+      "section": "isShowClassification1",
+      "title": "净值日报嘉实纳斯达克100ETF发起联接（QDII）人民币A(016532) 更多"
+    },
+    "016533": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:09:21.101943",
+      "parent": "016532",
+      "raw_sha256": "99dd8d12651ac537fedd9b7c4c3bdaeaa9efd65b2434713aa2be4000b1cfd294",
+      "section": "isShowClassification2",
+      "title": "净值日报嘉实纳斯达克100ETF发起联接（QDII）人民币C(016533) 更多"
+    },
+    "017028": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:09:28.350415",
+      "parent": "017028",
+      "raw_sha256": "a921b89a2d29b8e51efd6f0cd170b755c16c4873aedcf41d610a868b9b2e194d",
+      "section": "isShowClassification1",
+      "title": "净值日报国泰标普500ETF发起联接（QDII）A人民币(017028) 更多"
+    },
+    "017030": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:09:28.350415",
+      "parent": "017028",
+      "raw_sha256": "a921b89a2d29b8e51efd6f0cd170b755c16c4873aedcf41d610a868b9b2e194d",
+      "section": "isShowClassification2",
+      "title": "净值日报国泰标普500ETF发起联接（QDII）C人民币(017030) 更多"
+    },
+    "017641": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:09:35.416152",
+      "parent": "017641",
+      "raw_sha256": "688c34f6cf60b7a68beadfc3ec37a34c73bebed6e36365f991343c26fa2b309b",
+      "section": "isShowClassification1",
+      "title": "净值日报摩根标普500指数(QDII)人民币A(017641) 更多"
+    },
+    "018043": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:09:42.408007",
+      "parent": "018043",
+      "raw_sha256": "810ecfb0551a3e83fe42dc8c277384654c9573a4067988a9ce2a7bc038ba1d5c",
+      "section": "isShowClassification1",
+      "title": "净值日报天弘纳斯达克100指数发起（QDII）A(018043) 更多"
+    },
+    "018044": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:09:42.408007",
+      "parent": "018043",
+      "raw_sha256": "810ecfb0551a3e83fe42dc8c277384654c9573a4067988a9ce2a7bc038ba1d5c",
+      "section": "isShowClassification2",
+      "title": "净值日报天弘纳斯达克100指数发起（QDII）C(018044) 更多"
+    },
+    "018064": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:09:49.792929",
+      "parent": "018064",
+      "raw_sha256": "efe86f09ac0200afd8dc7239fb9a252cb71ea04c229782399a885bfc3c16dafa",
+      "section": "isShowClassification1",
+      "title": "净值日报华夏标普500ETF发起式联接（QDII）A(018064) 更多"
+    },
+    "018065": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:09:49.792929",
+      "parent": "018064",
+      "raw_sha256": "efe86f09ac0200afd8dc7239fb9a252cb71ea04c229782399a885bfc3c16dafa",
+      "section": "isShowClassification2",
+      "title": "净值日报华夏标普500ETF发起式联接（QDII）C(018065) 更多"
+    },
+    "018738": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:10:48.486211",
+      "parent": "050025",
+      "raw_sha256": "75f2d3822c9ddec3ac9a9bef934e0221d42c0321e5d7e6e5910b20dca2787453",
+      "section": "isShowClassification3",
+      "title": "净值日报博时标普500ETF联接E(018738) 更多"
+    },
+    "018966": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:09:56.880706",
+      "parent": "018966",
+      "raw_sha256": "7b7c2bc91ff07d7f4b6a59cc9f639a06dd7c439534521030b024a1e52940cade",
+      "section": "isShowClassification1",
+      "title": "净值日报汇添富纳斯达克100ETF发起式联接（QDII）人民币A(018966) 更多"
+    },
+    "018967": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:09:56.880706",
+      "parent": "018966",
+      "raw_sha256": "7b7c2bc91ff07d7f4b6a59cc9f639a06dd7c439534521030b024a1e52940cade",
+      "section": "isShowClassification2",
+      "title": "净值日报汇添富纳斯达克100ETF发起式联接（QDII）人民币C(018967) 更多"
+    },
+    "018968": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:09:56.880706",
+      "parent": "018966",
+      "raw_sha256": "7b7c2bc91ff07d7f4b6a59cc9f639a06dd7c439534521030b024a1e52940cade",
+      "section": "isShowClassification3",
+      "title": "净值日报汇添富纳斯达克100ETF发起式联接（QDII）美元现汇(018968) 更多"
+    },
+    "018969": {
+      "classification": "2030-1050",
+      "fetched_at": "2026-11-02 01:09:56.880706",
+      "parent": "018966",
+      "raw_sha256": "7b7c2bc91ff07d7f4b6a59cc9f639a06dd7c439534521030b024a1e52940cade",
+      "section": "isShowClassification4",
+      "title": "净值日报汇添富纳斯达克100ETF发起式联接（QDII）美元现钞(018969) 更多"
+    },
+    "019172": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:10:03.953934",
+      "parent": "019172",
+      "raw_sha256": "dff7ddd678ebccbe5bb17e337583c4c4cfcc8a99d373ab77d969b812b0960774",
+      "section": "isShowClassification1",
+      "title": "净值日报摩根纳斯达克100指数(QDII)人民币A(019172) 更多"
+    },
+    "019173": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:10:03.953934",
+      "parent": "019172",
+      "raw_sha256": "dff7ddd678ebccbe5bb17e337583c4c4cfcc8a99d373ab77d969b812b0960774",
+      "section": "isShowClassification2",
+      "title": "净值日报摩根纳斯达克100指数(QDII)人民币C(019173) 更多"
+    },
+    "019174": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:10:03.953934",
+      "parent": "019172",
+      "raw_sha256": "dff7ddd678ebccbe5bb17e337583c4c4cfcc8a99d373ab77d969b812b0960774",
+      "section": "isShowClassification3",
+      "title": "净值日报摩根纳斯达克100指数(QDII)美元A(019174) 更多"
+    },
+    "019175": {
+      "classification": "2030-1050",
+      "fetched_at": "2026-11-02 01:10:03.953934",
+      "parent": "019172",
+      "raw_sha256": "dff7ddd678ebccbe5bb17e337583c4c4cfcc8a99d373ab77d969b812b0960774",
+      "section": "isShowClassification4",
+      "title": "净值日报摩根纳斯达克100指数(QDII)美元C(019175) 更多"
+    },
+    "019305": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:09:35.416152",
+      "parent": "017641",
+      "raw_sha256": "688c34f6cf60b7a68beadfc3ec37a34c73bebed6e36365f991343c26fa2b309b",
+      "section": "isShowClassification2",
+      "title": "净值日报摩根标普500指数(QDII)人民币C(019305) 更多"
+    },
+    "019441": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:10:11.626248",
+      "parent": "019441",
+      "raw_sha256": "661efa897e33017a09386598cf73b7bf6ff9a80083e17ab683d92f4596143fdc",
+      "section": "isShowClassification1",
+      "title": "净值日报万家纳斯达克100指数发起式（QDII）A(019441) 更多"
+    },
+    "019442": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:10:11.626248",
+      "parent": "019441",
+      "raw_sha256": "661efa897e33017a09386598cf73b7bf6ff9a80083e17ab683d92f4596143fdc",
+      "section": "isShowClassification2",
+      "title": "净值日报万家纳斯达克100指数发起式（QDII）C(019442) 更多"
+    },
+    "019524": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:10:18.157106",
+      "parent": "019524",
+      "raw_sha256": "0adbffe7afce5a5c596e8c0a09a9410210fbc8768b2c1bec5853fad775383dbb",
+      "section": "isShowClassification1",
+      "title": "净值日报华泰柏瑞纳斯达克100ETF发起式联接（QDII）A(019524) 更多"
+    },
+    "019525": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:10:18.157106",
+      "parent": "019524",
+      "raw_sha256": "0adbffe7afce5a5c596e8c0a09a9410210fbc8768b2c1bec5853fad775383dbb",
+      "section": "isShowClassification2",
+      "title": "净值日报华泰柏瑞纳斯达克100ETF发起式联接（QDII）C(019525) 更多"
+    },
+    "019547": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:10:25.984186",
+      "parent": "019547",
+      "raw_sha256": "1206e39b0559cd2cd1eb85e4bc248eb39f29baffcc46914dbd9a18f7018b0af5",
+      "section": "isShowClassification1",
+      "title": "净值日报招商纳斯达克100ETF发起式联接（QDII）A(019547) 更多"
+    },
+    "019548": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:10:25.984186",
+      "parent": "019547",
+      "raw_sha256": "1206e39b0559cd2cd1eb85e4bc248eb39f29baffcc46914dbd9a18f7018b0af5",
+      "section": "isShowClassification2",
+      "title": "净值日报招商纳斯达克100ETF发起式联接（QDII）C(019548) 更多"
+    },
+    "019736": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:10:32.604705",
+      "parent": "019736",
+      "raw_sha256": "8f7a26b89497b62309ae320ad6039b0528d2801f971f80068671c13b69d80ceb",
+      "section": "isShowClassification1",
+      "title": "净值日报宝盈纳斯达克100指数发起（QDII）A人民币(019736) 更多"
+    },
+    "019737": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:10:32.604705",
+      "parent": "019736",
+      "raw_sha256": "8f7a26b89497b62309ae320ad6039b0528d2801f971f80068671c13b69d80ceb",
+      "section": "isShowClassification2",
+      "title": "净值日报宝盈纳斯达克100指数发起（QDII）C人民币(019737) 更多"
+    },
+    "021000": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:09:14.077335",
+      "parent": "016452",
+      "raw_sha256": "9989c7748059b63d16081e31803f7f42cc484c928fccb04b10152c5199877116",
+      "section": "isShowClassification3",
+      "title": "净值日报南方纳斯达克100指数发起（QDII）I(021000) 更多"
+    },
+    "021773": {
+      "classification": "2030-1060",
+      "fetched_at": "2026-11-02 01:09:56.880706",
+      "parent": "018966",
+      "raw_sha256": "7b7c2bc91ff07d7f4b6a59cc9f639a06dd7c439534521030b024a1e52940cade",
+      "section": "isShowClassification5",
+      "title": "净值日报汇添富纳斯达克100ETF发起式联接（QDII）人民币E(021773) 更多"
+    },
+    "021778": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:11:19.508357",
+      "parent": "270042",
+      "raw_sha256": "82fff06fbc3eae105e9bfc1a414054bdfbaa4d8e4069c11ee732d0cfac396d69",
+      "section": "isShowClassification3",
+      "title": "净值日报广发纳指100ETF联接（QDII）F(021778) 更多"
+    },
+    "021838": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:09:21.101943",
+      "parent": "016532",
+      "raw_sha256": "99dd8d12651ac537fedd9b7c4c3bdaeaa9efd65b2434713aa2be4000b1cfd294",
+      "section": "isShowClassification3",
+      "title": "净值日报嘉实纳斯达克100ETF发起联接（QDII）人民币I(021838) 更多"
+    },
+    "022523": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:08:52.213113",
+      "parent": "007721",
+      "raw_sha256": "d73b6fdd072f33816f6424ad9609074f5f20190b2e83b416b20554dde039292d",
+      "section": "isShowClassification3",
+      "title": "净值日报天弘标普500发起（QDII-FOF）D(022523) 更多"
+    },
+    "022525": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:09:42.408007",
+      "parent": "018043",
+      "raw_sha256": "810ecfb0551a3e83fe42dc8c277384654c9573a4067988a9ce2a7bc038ba1d5c",
+      "section": "isShowClassification3",
+      "title": "净值日报天弘纳斯达克100指数发起（QDII）D(022525) 更多"
+    },
+    "022664": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:10:18.157106",
+      "parent": "019524",
+      "raw_sha256": "0adbffe7afce5a5c596e8c0a09a9410210fbc8768b2c1bec5853fad775383dbb",
+      "section": "isShowClassification3",
+      "title": "净值日报华泰柏瑞纳斯达克 100ETF 发起式联接（QDII）I(022664) 更多"
+    },
+    "023422": {
+      "classification": "2030-1060",
+      "fetched_at": "2026-11-02 01:11:26.455765",
+      "parent": "539001",
+      "raw_sha256": "4479c3630a373b1d18b35a2161f64c35bd784468c76c3c92fecb54f2aee54b05",
+      "section": "isShowClassification5",
+      "title": "净值日报建信纳斯达克100指数（QDII）D人民币(023422) 更多"
+    },
+    "024237": {
+      "classification": "2030-1040",
+      "fetched_at": "2026-11-02 01:09:07.028304",
+      "parent": "016055",
+      "raw_sha256": "3d55603752eebf647408e591c8bdf46a47bf0f5d2554b8332480397ec7186876",
+      "section": "isShowClassification3",
+      "title": "净值日报博时纳斯达克100ETF发起式联接（QDII）I(024237) 更多"
+    },
+    "040046": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:10:40.755941",
+      "parent": "040046",
+      "raw_sha256": "e5e6704311d6b11a513cf4e1e089339702e0a4592523f6493a987437904ea616",
+      "section": "isShowClassification1",
+      "title": "净值日报华安纳斯达克100ETF联接（QDII）A(040046) 更多"
+    },
+    "050025": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:10:48.486211",
+      "parent": "050025",
+      "raw_sha256": "75f2d3822c9ddec3ac9a9bef934e0221d42c0321e5d7e6e5910b20dca2787453",
+      "section": "isShowClassification1",
+      "title": "净值日报博时标普500ETF联接A(050025) 更多"
+    },
+    "161125": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:11:04.304608",
+      "parent": "161125",
+      "raw_sha256": "8f7a8c6f62ae06e59e4d6c2873ee2400ab7583aaf45caf42fcfeeec56c8212e3",
+      "section": "isShowClassification1",
+      "title": "净值日报易方达标普500指数（QDII-LOF）A(161125) 更多"
+    },
+    "161130": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:11:12.118619",
+      "parent": "161130",
+      "raw_sha256": "c2da9214ad94fd8d87a9bf926595f0e422c3c57f324eff48ec35a0efed20cf1c",
+      "section": "isShowClassification1",
+      "title": "净值日报易方达纳斯达克100ETF联接（QDII-LOF）A(161130) 更多"
+    },
+    "270042": {
+      "classification": "2030-1010",
+      "fetched_at": "2026-11-02 01:11:19.508357",
+      "parent": "270042",
+      "raw_sha256": "82fff06fbc3eae105e9bfc1a414054bdfbaa4d8e4069c11ee732d0cfac396d69",
+      "section": "isShowClassification1",
+      "title": "净值日报广发纳指100ETF联接（QDII）A(270042) 更多"
+    },
+    "539001": {
+      "classification": "2030-1020",
+      "fetched_at": "2026-11-02 01:11:26.455765",
+      "parent": "539001",
+      "raw_sha256": "4479c3630a373b1d18b35a2161f64c35bd784468c76c3c92fecb54f2aee54b05",
+      "section": "isShowClassification2",
+      "title": "净值日报建信纳斯达克100指数（QDII）A人民币(539001) 更多"
+    }
+  },
+  "catalog_sha256": "31e628a7b8f4c2b5c71576736b2dae84db210757e9b8c9b51cdf5093c1159459",
+  "schema_version": 2,
+  "unlabelled_codes": [
+    "000055",
+    "003718",
+    "003722",
+    "006480",
+    "012861",
+    "012871",
+    "013425",
+    "013499",
+    "015518",
+    "016056",
+    "016058",
+    "016534",
+    "016535",
+    "017642",
+    "017643",
+    "018066",
+    "040047",
+    "040048",
+    "160213"
+  ],
+  "version": "FUND-LIVE-NAV-20261102-v2"
+}
