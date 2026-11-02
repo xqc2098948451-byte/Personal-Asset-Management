@@ -211,7 +211,8 @@ def create_version(*, candidate, base_version, base_generation, preview_id, cont
         version = StrategyVersion.objects.create(parent_version=parent, content_hash=computed_hash,
             created_at=timestamp, effective_at=timestamp, change_summary=summary, source="USER_CHANGE",
             authority=None, created_by=actor, preview_id=preview_uuid, idempotency_key=idempotency_key,
-            request_hash=request_hash, published_generation=generation)
+            request_hash=request_hash, published_generation=generation,
+            schema_version=normalized['schema_version'])
         _write_parameters_and_goal(version, normalized)
         StrategyActivation.objects.create(strategy_version=version, previous_activation=previous,
                                           effective_at=timestamp, created_at=timestamp)

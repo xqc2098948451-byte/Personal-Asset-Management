@@ -12,6 +12,13 @@ const spec = (type: FieldType, unit: string, label: string, group: string,
 const fraction = { scale: 6, minimum: 0, maximum: 1000000 }
 const years = { scale: 6, minimum: 0 }
 export const parameterFields: Record<string, FieldSpec> = {}
+export const groupSwitchFields: Record<string, FieldSpec> = {
+  'settings.allocation.enabled': spec('boolean', 'boolean', '顶层配置区间', '启用设置', { nullable: false }),
+  'settings.equity.enabled': spec('boolean', 'boolean', '股票子类区间', '启用设置', { nullable: false }),
+  'settings.bond.enabled': spec('boolean', 'boolean', '债券控制', '启用设置', { nullable: false }),
+  'settings.cash.enabled': spec('boolean', 'boolean', '现金口径', '启用设置', { nullable: false }),
+  'settings.rebalance.enabled': spec('boolean', 'boolean', '再平衡检查', '启用设置', { nullable: false }),
+}
 for (const [group, title, buckets] of [
   ['allocation', '顶层配置区间', { equity: '股票', bond: '债券', gold: '黄金', investment_cash: '主动投资现金' }],
   ['equity', '股票子类区间', { sp500: '标普500', nasdaq100: '纳斯达克100', china_low_vol_dividend: '中国低波红利' }],

@@ -17,7 +17,7 @@ from .schema import (GOAL_REGISTRY, MONEY_UNIT, PARAMETER_REGISTRY, canonical_js
 
 class StrategyVersion(ImmutableModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
-    schema_version = models.PositiveSmallIntegerField(default=1)
+    schema_version = models.PositiveSmallIntegerField(default=2)
     parent_version = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="children")
     content_hash = models.CharField(max_length=64)
     created_at = UTCDateTimeField(default=utc_now, editable=False)
@@ -34,7 +34,7 @@ class StrategyVersion(ImmutableModel):
     class Meta:
         ordering = ["-created_at", "-id"]
         constraints = [
-            models.CheckConstraint(condition=models.Q(schema_version=1), name="strategy_version_schema_v1"),
+            models.CheckConstraint(condition=models.Q(schema_version__in=(1, 2)), name="strategy_version_schema_v1_v2"),
             models.CheckConstraint(condition=models.Q(published_generation__gte=0, published_generation__lte=INT64_MAX), name="strategy_generation_bounds"),
             models.CheckConstraint(condition=(models.Q(source="INITIAL", parent_version__isnull=True,
                 preview_id__isnull=True, idempotency_key__isnull=True, request_hash__isnull=True, authority="PRODUCT_BASELINE_V1")

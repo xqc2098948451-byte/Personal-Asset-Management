@@ -61,6 +61,28 @@ def test_create_v2_parent_history_and_idempotency(strategy_owner):
     assert counts() == (2, 130, 2, 2, 1)
 
 
+def test_v2_group_switch_publishes_without_rewriting_v1_history(strategy_owner):
+    from pam.core.transactions import read_generation
+    from pam.strategy.schema import GROUP_SWITCHES
+    from pam.strategy.service import current_activation, configuration, preview
+    original = current_activation().strategy_version
+    before = configuration(original)
+    candidate = deepcopy(before)
+    candidate['schema_version'] = 2
+    candidate['parameters'].update({key: {'type': 'boolean', 'unit': 'boolean', 'value': True}
+                                    for key in GROUP_SWITCHES})
+    candidate['parameters']['settings.equity.enabled']['value'] = False
+    request = preview(candidate=candidate, base_version=str(original.pk), base_generation=read_generation(),
+                      actor=strategy_owner, session_key='synthetic-session')
+    created = commit_preview(strategy_owner, request, 'v2-switch').version
+    assert created.schema_version == 2
+    assert configuration(created)['parameters']['settings.equity.enabled']['value'] is False
+    assert configuration(original) == before
+    assert request['change_summary']['changes'] == [{
+        'path': 'settings.equity.enabled', 'old': True, 'new': False,
+        'type': 'boolean', 'unit': 'boolean'}]
+
+
 @pytest.mark.parametrize("field", ["candidate", "content_hash", "challenge", "base_version", "base_generation", "preview_id"])
 def test_tampered_preview_binding_rejected_and_no_state_change(strategy_owner, field):
     from pam.strategy.errors import StrategyError

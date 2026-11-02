@@ -7,6 +7,7 @@ DCA_MIGRATION=('accounts','0008_independent_dca_plan')
 CASH_DETAILS_MIGRATION=('accounts','0009_cash_details')
 METRIC_MIGRATION=('market','0022_bond_metric_snapshot')
 FUND_DISCLOSURE_MIGRATION=('market','0023_fund_live_disclosure')
+STRATEGY_V2_MIGRATION=('strategy','0004_strategy_group_switches')
 
 def trusted_migrations(value):
     current=set(MigrationLoader(None).disk_migrations)
@@ -20,7 +21,9 @@ def trusted_migrations(value):
             removed_market.add(migration);prefixes.append(current-removed_market)
     legacy_prefixes = (set(), {CASH_DETAILS_MIGRATION} & current,
         {DCA_MIGRATION, CASH_DETAILS_MIGRATION} & current)
-    return any(recorded == prefix - removed for prefix in prefixes for removed in legacy_prefixes)
+    strategy_prefixes = (set(), {STRATEGY_V2_MIGRATION} & current)
+    return any(recorded == prefix - removed - strategy_removed for prefix in prefixes
+        for removed in legacy_prefixes for strategy_removed in strategy_prefixes)
 
 def targets(value,loader):
     if not trusted_migrations(value):raise RestoreInvalid('Untrusted historical schema.')
