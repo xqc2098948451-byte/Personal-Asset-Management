@@ -1,0 +1,157 @@
+"""Current disclosure publication/read paths with retained raw and old-v1 fallback."""
+from dataclasses import asdict
+from datetime import date
+from hashlib import sha256
+import re
+from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
+
+from pam.core.transactions import run_short_write
+from pam.core.values import require_utc
+from .contracts import canonical
+from .eid_transport import HOST, DETAIL_PATH, FC_PATH, MAX_BYTES
+from .fund_announcements import DOCUMENT_PATH, PARSER_VERSION as ANN_PARSER, parse_announcement, extract_pdf
+from .fund_disclosures import parse_metadata, select_constraint_events
+from .registry import SourceSpec
+
+VERSION = 'FUND_LIVE_CNY_V3'
+OWNER = 'fund-live-disclosures'
+
+
+def live_spec(kind, parent):
+    from .confirmed_funds import catalog
+    if parent not in catalog()['parents'] or kind not in ('METADATA','CATALOG','ANNOUNCEMENT'):
+        raise ValueError('Exact current CNY parent/kind required.')
+    path = {'METADATA':DETAIL_PATH, 'CATALOG':FC_PATH, 'ANNOUNCEMENT':DOCUMENT_PATH}[kind]
+    mimes = ('application/pdf','text/html','text/plain') if kind == 'ANNOUNCEMENT' else ('text/html','application/json','text/plain')
+    return SourceSpec('eid-live-' + kind.lower() + '-' + parent, VERSION, HOST, (path,), mimes,
+        MAX_BYTES, 'OWNER_CNY_FUND_DISCLOSURE_20261102', 5.1, 'EID-DISCLOSURE-CALENDAR-UNKNOWN', 'Asia/Shanghai')
+
+
+def spec_dict(spec):
+    value = asdict(spec); value['paths'] = list(spec.paths); value['mime_types'] = list(spec.mime_types)
+    return value
+
+
+def validate_record(row):
+    from .confirmed_funds import catalog
+    p, ev = row.payload, row.evidence
+    require_utc(row.observed_at); ev.clean(); row.source.clean()
+    if (row.kind not in ('METADATA','ANNOUNCEMENT') or row.source.spec != spec_dict(live_spec(row.kind,row.parent_code))
+        or ev.source_id != row.source_id or ev.parser_version != VERSION or ev.as_of_date is not None
+        or row.observed_at != ev.fetched_at or p['parent_code'] != row.parent_code
+        or p['body_sha256'] != ev.body_id or row.payload_hash != sha256(canonical(p).encode()).hexdigest()
+        or len(canonical(p).encode()) > 512*1024):
+        raise ValueError('Disclosure source/raw/hash mismatch.')
+    expected = {c for c in catalog()['parents'][row.parent_code]['share_codes'] if catalog()['shares'][c]['currency']=='CNY'}
+    if row.kind == 'METADATA':
+        if (row.catalog_evidence_id is not None or row.document_id is not None or row.source_date is not None
+            or p['kind'] != 'FUND_METADATA' or p['parser_version'] != VERSION or set(p['shares']) != expected
+            or p['schema_version'] != 2 or not p['fund_name']): raise ValueError('Exact CNY metadata identity mismatch.')
+        for code, share in p['shares'].items():
+            original = catalog()['shares'][code]
+            if (share['currency'], share['share_class']) != ('CNY',original['share_class']):
+                raise ValueError('Metadata changed frozen code/class/currency.')
+    else:
+        cat = row.catalog_evidence
+        cat.clean()
+        if (row.document_id != p['instance_id'] or re.fullmatch(r'[1-9][0-9]{0,8}', row.document_id) is None
+            or p['kind'] != 'PURCHASE_ANNOUNCEMENT' or p['schema_version'] != 3
+            or p['parser_version'] != ANN_PARSER or p['parse_status'] not in ('PARSED','PENDING','IRRELEVANT')
+            or cat.source.spec != spec_dict(live_spec('CATALOG',row.parent_code))
+            or cat.parser_version != VERSION or cat.fetched_at > row.observed_at
+            or row.source_date is None or str(row.source_date) != p['source_date']
+            or row.source_date > row.observed_at.astimezone(ZoneInfo('Asia/Shanghai')).date()):
+            raise ValueError('Announcement/catalog/date mismatch.')
+        if p['parse_status'] == 'IRRELEVANT':
+            if p['events']: raise ValueError('Irrelevant announcement cannot supply a rule.')
+        elif {e['share_code'] for e in p['events']} != expected or len(p['events']) != len(expected):
+            raise ValueError('Incomplete exact CNY announcement event set.')
+        for e in p['events']:
+            if (e['currency'] != 'CNY' or e['share_code'] not in expected or e['body_sha256'] != ev.body_id
+                or e['revision'] != sha256(canonical({k:v for k,v in e.items() if k!='revision'}).encode()).hexdigest()
+                or e['source_date'] != p['source_date'] or e['status'] not in ('OPEN','LIMITED','SUSPENDED','UNKNOWN')):
+                raise ValueError('Announcement exact event differs.')
+
+
+def register_owner(owners):
+    from .models import FundDisclosure
+    def resolve(reference):
+        if reference == '__protection_scope__': return True
+        try: return True if FundDisclosure.objects.filter(pk=UUID(reference)).exists() else None
+        except (ValueError, TypeError): return None
+    owners.register(OWNER, resolve)
+
+
+def _publish(kind, parent, payload, *, evidence, owners, catalog_evidence=None, commit=None):
+    from .models import FundDisclosure
+    from .retention import _pin_body
+    digest = sha256(canonical(payload).encode()).hexdigest()
+    def save():
+        register_owner(owners)
+        qs = FundDisclosure.objects.filter(kind=kind, parent_code=parent)
+        if kind == 'ANNOUNCEMENT': qs = qs.filter(document_id=payload['instance_id'])
+        current = qs.order_by('-observed_at','-id').first()
+        if current and current.payload_hash == digest:
+            current.clean(); return current
+        if current and evidence.fetched_at <= current.observed_at:
+            raise ValueError('Current disclosure cannot rewind observed order.')
+        row = FundDisclosure.objects.create(kind=kind, parent_code=parent, source=evidence.source, evidence=evidence,
+            catalog_evidence=catalog_evidence, document_id=payload.get('instance_id'),
+            source_date=date.fromisoformat(payload['source_date']) if payload.get('source_date') else None,
+            payload=payload, payload_hash=digest, observed_at=evidence.fetched_at)
+        group = uuid4()
+        for body in {evidence.body_id, *([catalog_evidence.body_id] if catalog_evidence else [])}:
+            _pin_body(OWNER,str(row.pk),body,pin_class='SOURCE_VALIDATION',
+                reason='Exact immutable CNY disclosure and catalog originals',durable=True,group=group)
+        return row
+    return commit(save) if commit else run_short_write(save)
+
+
+def publish_metadata(parent, body, *, evidence, owners, commit=None):
+    if sha256(body).hexdigest() != evidence.body_id: raise ValueError('Retained metadata body differs.')
+    parsed = dict(parse_metadata(parent,body), body_sha256=evidence.body_id, parser_version=VERSION)
+    return _publish('METADATA',parent,parsed,evidence=evidence,owners=owners,commit=commit)
+
+
+def publish_announcement(parent, body, catalog_row, *, evidence, catalog_evidence, owners, commit=None):
+    if sha256(body).hexdigest() != evidence.body_id: raise ValueError('Retained announcement body differs.')
+    from .eid_transport import _HTML
+    text = extract_pdf(body) if evidence.mime_type == 'application/pdf' else _HTML(body).root.text()
+    parsed = parse_announcement(parent,title=catalog_row['reportName'],text=text,
+        source_date=catalog_row['reportSendDate'],instance_id=str(catalog_row['uploadInfoId']),
+        body_sha256=evidence.body_id,observed_on=evidence.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date())
+    return _publish('ANNOUNCEMENT',parent,parsed,evidence=evidence,catalog_evidence=catalog_evidence,owners=owners,commit=commit)
+
+
+def current_metadata():
+    from .models import FundDisclosure
+    result = {}
+    for row in FundDisclosure.objects.filter(kind='METADATA').select_related('source','evidence__source','evidence__body').order_by('observed_at','id'):
+        result[row.parent_code] = row
+    return result
+
+
+def current_events(*, at=None):
+    from .models import FundDisclosure
+    rows = FundDisclosure.objects.filter(kind='ANNOUNCEMENT').select_related('source','evidence__source',
+        'evidence__body','catalog_evidence__source','catalog_evidence__body').order_by('observed_at','id')
+    if at is not None: rows = rows.filter(observed_at__lte=at)
+    return list(rows)
+
+
+def select_current_constraint(code, *, on_date, baseline=None, disclosures=()):
+    from .confirmed_funds import catalog
+    if code not in catalog()['shares'] or catalog()['shares'][code]['currency'] != 'CNY': return None
+    events = []
+    if baseline is not None:
+        p = dict(baseline.payload if hasattr(baseline,'payload') else baseline['data']['payload'])
+        p['disclosure_identity'] = str(baseline.pk) if hasattr(baseline,'pk') else baseline['identity']
+        p['input_kind'] = 'purchase_constraint'; events.append(p)
+    for row in disclosures:
+        payload = row.payload if hasattr(row,'payload') else row['data']['payload']
+        identity = str(row.pk) if hasattr(row,'pk') else row['identity']
+        for e in payload.get('events',[]):
+            if e['share_code'] == code: events.append(dict(e,disclosure_identity=identity,input_kind='fund_disclosure'))
+    if not events: return None
+    return select_constraint_events(events,code=code,currency='CNY',on_date=on_date)

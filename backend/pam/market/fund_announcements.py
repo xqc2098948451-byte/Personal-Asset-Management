@@ -1,0 +1,123 @@
+"""Conservative code/channel-bound public purchase notices, never inferred OPEN."""
+from datetime import date
+from decimal import Decimal
+from hashlib import sha256
+import json
+import re
+import subprocess
+import sys
+import unicodedata
+
+from .contracts import canonical
+
+PARSER_VERSION = 'EID_PURCHASE_BODY_CNY_V3'
+DOCUMENT_PATH = '/fund/disclose/instance_show_pdf_id.do'
+MAX_TEXT = 200_000
+DATE = r'(20[0-9]{2})年([0-9]{1,2})月([0-9]{1,2})日'
+
+
+def compact(value):
+    if type(value) is not str or len(value) > MAX_TEXT:
+        raise ValueError('Bounded announcement text required.')
+    return re.sub(r'\s+', '', unicodedata.normalize('NFKC', value))
+
+
+def related_title(title):
+    return bool(re.search(r'申购|定期定额|定投|暂停.*交易|恢复.*交易|限额|更正', compact(title)))
+
+
+def extract_pdf(body):
+    if type(body) is not bytes or not body.startswith(b'%PDF-') or len(body) > 16*1024*1024:
+        raise ValueError('Bounded PDF body required.')
+    # A PDF is untrusted structured input. The worker has no network and on
+    # Linux also has explicit CPU/address-space limits inside the existing unit.
+    try:
+        process = subprocess.run([sys.executable, '-B', '-m', 'pam.market.fund_pdf_worker'],
+            input=body, capture_output=True, timeout=20, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError('PDF extraction timed out.') from exc
+    if process.returncode or len(process.stdout) > MAX_TEXT*4:
+        raise ValueError('PDF text unavailable or exceeds bound.')
+    try: text = process.stdout.decode('utf-8')
+    except UnicodeError: raise ValueError('Invalid extracted text.') from None
+    if not text.strip() or len(text) > MAX_TEXT: raise ValueError('Missing/bounded PDF text required.')
+    return text
+
+
+def _day(match):
+    return date(*map(int, match.groups())).isoformat()
+
+
+def parse_announcement(parent, *, title, text, source_date, instance_id, body_sha256, observed_on):
+    from .confirmed_funds import catalog
+    data = catalog()
+    if (parent not in data['parents'] or re.fullmatch(r'[1-9][0-9]{0,8}', instance_id) is None
+            or re.fullmatch(r'[a-f0-9]{64}', body_sha256) is None or type(observed_on) is not date
+            or date.fromisoformat(source_date) > observed_on):
+        raise ValueError('Exact official announcement identity/date required.')
+    text, title = compact(text), compact(title)
+    codes = [c for c in data['parents'][parent]['share_codes'] if data['shares'][c]['currency'] == 'CNY']
+    result = dict(schema_version=3, kind='PURCHASE_ANNOUNCEMENT', parent_code=parent,
+        parser_version=PARSER_VERSION, instance_id=instance_id, title=title, source_date=source_date,
+        body_sha256=body_sha256, parse_status='PENDING', reason='UNSUPPORTED_OR_AMBIGUOUS_NOTICE', events=[])
+    if not related_title(title):
+        return dict(result, parse_status='IRRELEVANT', reason='NO_PURCHASE_RULE_CHANGE')
+    status, limit, channel, scope, inclusive, aggregation = 'UNKNOWN', None, 'ALL_CHANNELS', 'UNRESOLVED', None, None
+    effective, end, basis = source_date, None, 'UNPARSED_NOTICE_BLOCKS_OLD_CONFIRMATION'
+    try:
+        if parent not in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', text):
+            raise ValueError('Body does not identify the exact parent.')
+        published = re.search(r'公告送出日期[:：]?' + DATE, text)
+        if published and _day(published) != source_date: raise ValueError('Body/catalog publication day differs.')
+        starts = {_day(m) for m in re.finditer(r'(?:自|决定自)' + DATE + r'起', text)}
+        if len(starts) == 1:
+            effective, basis = starts.pop(), 'EXPLICIT_BODY_EFFECTIVE_DATE'
+        elif '继续暂停' in title and '决定继续暂停本基金' in text:
+            effective, basis = source_date, 'CONTINUED_STATUS_CONFIRMATION'
+        else: raise ValueError('Unambiguous effective date is absent.')
+        ends = {_day(m) for m in re.finditer(r'至' + DATE + r'(?:止|期间|\()', text)}
+        if len(ends) > 1: raise ValueError('Ambiguous temporary end.')
+        end = next(iter(ends), None)
+        if end and end < effective: raise ValueError('Invalid temporary date range.')
+        if '大额' in title or '限额' in title or '金额限制' in title:
+            direct = re.findall(r'(?<!代)直销渠道([^。；;]{1,600})', text)
+            if len(direct) != 1 or '美元' in text or not ('人民币元' in text or '人民币' in direct[0]):
+                raise ValueError('Exact CNY manager-direct clause required.')
+            clause = direct[0]
+            if ('单日单个基金账户' not in clause or '累计金额限制' not in clause or '或' in clause.partition('限制')[2]
+                    or '不合并计算' not in clause and '合并计算' not in clause):
+                raise ValueError('Unknown aggregate or threshold semantics.')
+            amounts = re.findall(r'(?:调整为|仍为|为)([0-9]+(?:\.[0-9]+)?)元\(不含([0-9]+(?:\.[0-9]+)?)元\)', clause)
+            if len(amounts) != 1 or amounts[0][0] != amounts[0][1]: raise ValueError('Exact exclusive cap required.')
+            value = Decimal(amounts[0][0])
+            if not value.is_finite() or not 0 < value < Decimal('1e15'): raise ValueError('Invalid cap.')
+            limit, status, channel, scope, inclusive = format(value, 'f'), 'LIMITED', 'MANAGER_OWN_DIRECT', 'DAILY_SINGLE_ACCOUNT_AGGREGATE', False
+            aggregation = 'SEPARATE' if '不合并计算' in clause else 'COMBINED'
+        elif '暂停申购' in title or '继续暂停申购' in title:
+            if '部分销售' in text or '仅' in title or '部分' in title:
+                raise ValueError('Partial suspension requires a supported explicit channel binding.')
+            if not re.search(r'(?:起暂停(?:本基金的)?申购|决定继续暂停本基金的申购)', text):
+                raise ValueError('Explicit complete suspension statement required.')
+            status, scope = 'SUSPENDED', 'SUBSCRIPTION_AND_DCA'
+        elif '恢复申购' in title and re.search(r'不再限制申购金额|不设申购金额限制|取消申购金额限制', text):
+            if any(t in text for t in ('其他限制', '部分销售', '代销渠道', '美元')):
+                raise ValueError('Resumption has unresolved residual rules.')
+            status, scope = 'OPEN', 'SUBSCRIPTION_AND_DCA'
+        else: raise ValueError('Related notice needs a supported rule.')
+        result.update(parse_status='PARSED', reason='EXPLICIT_CODE_CHANNEL_DATE_RULE')
+    except (ValueError, ArithmeticError):
+        status, limit, channel, scope, inclusive, aggregation = 'UNKNOWN', None, 'ALL_CHANNELS', 'UNRESOLVED', None, None
+        # Unparsed new related notices are visible as unknown from their actual
+        # publication; they do not re-date a historical accepted permission.
+        effective, end, basis = source_date, None, 'UNPARSED_NOTICE_BLOCKS_OLD_CONFIRMATION'
+    for code in codes:
+        event = dict(share_code=code, share_class=data['shares'][code]['share_class'], currency='CNY',
+            status=status, limit=limit, limit_unit='CURRENCY_AMOUNT' if limit else None,
+            channel=channel, scope=scope, threshold_inclusive=inclusive,
+            aggregation_codes=codes if aggregation == 'COMBINED' else [code],
+            effective_date=effective, effective_date_basis=basis, end_date=end, source_date=source_date,
+            source_url='http://eid.csrc.gov.cn' + DOCUMENT_PATH + '?instanceid=' + instance_id,
+            body_sha256=body_sha256, parser_version=PARSER_VERSION, supersedes=[])
+        event['revision'] = sha256(canonical(event).encode()).hexdigest()
+        result['events'].append(event)
+    return result

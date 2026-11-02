@@ -17,6 +17,7 @@ dependencies = [
     "argon2-cffi==25.1.0",
     "QuantLib==1.43",
     "xlrd==2.0.2",
+    "pypdf==6.21.4",
 ]
 
 [project.optional-dependencies]

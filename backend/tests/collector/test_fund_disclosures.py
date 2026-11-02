@@ -1,0 +1,78 @@
+from datetime import date
+import importlib
+
+import pytest
+
+
+def api():
+    return importlib.import_module('pam.market.fund_disclosures')
+
+
+def detail(*, name='大成纳斯达克100ETF联接(QDII)', document=123):
+    return (f"<td id='sp_fundCode'>000834</td><td id='sp_fundName'>{name}</td>"
+        f"<a href='../disclose/instance_show_pdf_id.do?instanceid={document}'>新的法律文件</a>"
+        "<div id='isShowClassification1'><h3>净值日报大成纳斯达克100ETF联接(QDII)A(000834) "
+        "<a href='../disclose/list_net_classification.do?fundCode=000834&amp;classification=2030-1010'>更多</a>"
+        "</h3></div>").encode()
+
+
+def test_new_document_list_is_published_metadata_not_whole_pool_failure():
+    mod = api(); before = mod.parse_metadata('000834', detail())
+    after = mod.parse_metadata('000834', detail(document=456))
+    assert before['parent_code'] == after['parent_code'] == '000834'
+    assert before['documents'] != after['documents']
+    assert after['documents'][0]['instance_id'] == '456'
+    assert after['documents'][0]['publication_date'] is None
+    assert after.get('direct_sales_eligibility') is None
+
+
+def test_real_fund_name_change_is_data_not_a_literal_snapshot_hash_error():
+    result = api().parse_metadata('000834', detail(name='大成纳斯达克100指数联接基金新简称'))
+    assert result['fund_name'] == '大成纳斯达克100指数联接基金新简称'
+    assert result['shares']['000834']['share_name'].endswith('A')
+    assert result['shares']['008971']['share_name'] is None
+
+
+@pytest.mark.parametrize('bad', ['parent', 'duplicate_parent', 'foreign_document', 'ambiguous_document'])
+def test_current_metadata_rejects_ambiguous_or_cross_fund_sources(bad):
+    raw = detail()
+    if bad == 'parent': raw = raw.replace(b'>000834<', b'>000835<')
+    if bad == 'duplicate_parent': raw += b"<td id='sp_fundCode'>000834</td>"
+    if bad == 'foreign_document': raw = raw.replace(b'../disclose/instance_show_pdf_id.do', b'https://example.com/instance_show_pdf_id.do')
+    if bad == 'ambiguous_document': raw += "<a href='../disclose/instance_show_pdf_id.do?instanceid=123'>不同标题</a>".encode()
+    with pytest.raises(ValueError): api().parse_metadata('000834', raw)
+
+
+def event(revision, effective, status, *, source_date='2026-10-19', end=None, supersedes=(), channel='ALL_CHANNELS'):
+    return dict(revision=revision, share_code='000834', currency='CNY', channel=channel,
+        status=status, effective_date=effective, source_date=source_date, end_date=end,
+        supersedes=list(supersedes), limit='100' if status == 'LIMITED' else None)
+
+
+def test_future_announcement_is_stored_without_preempting_current_restriction():
+    selected = api().select_constraint_events([event('old', '2026-10-18', 'SUSPENDED'),
+        event('future', '2026-11-10', 'OPEN', source_date='2026-11-01')],
+        code='000834', currency='CNY', on_date=date(2026, 11, 2))
+    assert selected['revision'] == 'old'
+
+
+def test_temporary_event_expiry_restores_previous_known_fact_without_invented_open():
+    selected = api().select_constraint_events([event('base', '2026-10-18', 'LIMITED'),
+        event('temporary', '2026-10-20', 'SUSPENDED', end='2026-10-22')],
+        code='000834', currency='CNY', on_date=date(2026, 10, 23))
+    assert selected['revision'] == 'base' and selected['status'] == 'LIMITED'
+
+
+def test_distributor_resumption_does_not_override_manager_direct_suspension():
+    selected = api().select_constraint_events([event('old', '2026-10-18', 'SUSPENDED'),
+        event('other_channel', '2026-10-20', 'OPEN', channel='DISTRIBUTOR_ONLY')],
+        code='000834', currency='CNY', on_date=date(2026, 10, 21))
+    assert selected['revision'] == 'old'
+
+
+def test_same_effective_date_conflict_is_unknown_until_explicit_correction():
+    a = event('a', '2026-10-20', 'LIMITED'); b = event('b', '2026-10-20', 'SUSPENDED')
+    mod = api(); kwargs = dict(code='000834', currency='CNY', on_date=date(2026, 10, 21))
+    assert mod.select_constraint_events([a, b], **kwargs)['status'] == 'UNKNOWN'
+    correction = event('c', '2026-10-20', 'OPEN', supersedes=('a', 'b'))
+    assert mod.select_constraint_events([a, b, correction], **kwargs)['revision'] == 'c'

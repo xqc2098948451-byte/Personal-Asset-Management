@@ -1,0 +1,88 @@
+from datetime import date
+import importlib
+
+import pytest
+
+
+def parse(parent, title, text, *, day='2026-10-21'):
+    return importlib.import_module('pam.market.fund_announcements').parse_announcement(
+        parent, title=title, text=text, source_date=day, instance_id='123456',
+        body_sha256='a'*64, observed_on=date(2026, 11, 2))
+
+
+WJ = '''公告送出日期：2026年10月21日 基金主代码019441
+下属分级基金的交易代码019441 019442
+限制申购金额（单位：人民币元）5
+本公司决定自2026年10月21日起，A类份额和C类份额代销渠道单日单个基金账户单笔或多笔申购
+（含定期定额投资）累计金额限制调整为5元（不含5元）（A类、C类份额不合并计算）；
+直销渠道单日单个基金账户单笔或多笔申购（含定期定额投资）累计金额限制仍为100元
+（不含100元）（A类、C类份额不合并计算）。'''
+
+
+def test_direct_limit_is_taken_from_body_channel_not_first_table_amount():
+    result = parse('019441', '调整大额申购（含定期定额投资）业务金额限制的公告', WJ)
+    assert result['parse_status'] == 'PARSED'
+    events = result['events']
+    assert {e['share_code'] for e in events} == {'019441', '019442'}
+    for event in events:
+        assert event['status'] == 'LIMITED' and event['limit'] == '100'
+        assert event['channel'] == 'MANAGER_OWN_DIRECT'
+        assert event['scope'] == 'DAILY_SINGLE_ACCOUNT_AGGREGATE'
+        assert event['aggregation_codes'] == [event['share_code']]
+        assert event['threshold_inclusive'] is False
+
+
+def test_explicit_suspension_only_publishes_cny_codes_from_mixed_currency_document():
+    result = parse('040046', '暂停申购及定期定额投资的公告',
+        '公告送出日期2026年10月20日 基金主代码040046 下属分级交易代码040046 040047 014978 040048 '
+        '本基金自2026年10月21日起暂停申购及定期定额投资业务。恢复日期本公司将另行公告。', day='2026-10-20')
+    assert result['parse_status'] == 'PARSED'
+    assert {e['share_code'] for e in result['events']} == {'040046', '014978'}
+    assert all(e['currency'] == 'CNY' and e['status'] == 'SUSPENDED' and e['effective_date'] == '2026-10-21'
+               for e in result['events'])
+
+
+def test_continued_suspension_records_confirmation_date_without_faking_original_start():
+    result = parse('270042', '继续暂停申购业务的提示性公告',
+        '基金主代码270042。本公司决定继续暂停本基金的申购（包含转换转入、定期定额及不定额投资）业务。'
+        '事项详见2026年9月10日美元份额公告和2026年10月14日人民币份额公告。特此公告2026年10月29日。', day='2026-10-29')
+    assert result['parse_status'] == 'PARSED'
+    assert len(result['events']) == 3
+    assert all(e['effective_date'] == '2026-10-29' and e['effective_date_basis'] == 'CONTINUED_STATUS_CONFIRMATION'
+               for e in result['events'])
+
+
+def test_new_distributor_notice_is_irrelevant_to_manager_direct_status():
+    result = parse('539001', '增加国泰证券为销售机构的公告', '基金主代码539001，新增销售机构。')
+    assert result['parse_status'] == 'IRRELEVANT' and result['events'] == []
+
+
+def test_resumption_with_unclear_remaining_limit_is_unknown_not_unlimited_open():
+    result = parse('019441', '恢复申购业务的公告',
+        '基金主代码019441，自2026年10月21日起恢复申购，其他限制参照相关公告。')
+    assert result['parse_status'] == 'PENDING'
+    assert all(e['status'] == 'UNKNOWN' and e['limit'] is None for e in result['events'])
+
+
+@pytest.mark.parametrize('change', ['wrong_parent', 'source_date', 'currency', 'amount', 'aggregation'])
+def test_ambiguity_is_not_promoted_to_a_purchase_permission(change):
+    text = WJ
+    if change == 'wrong_parent': text = text.replace('019441', '000834').replace('019442', '008971')
+    if change == 'source_date': text = text.replace('公告送出日期：2026年10月21日', '公告送出日期：2026年10月22日')
+    if change == 'currency': text = text.replace('人民币元', '美元')
+    if change == 'amount': text = text.replace('仍为100元', '仍为100元或200元')
+    if change == 'aggregation': text = text.replace('不合并计算', '按另行规则计算')
+    result = parse('019441', '调整大额申购业务金额限制的公告', text)
+    assert result['parse_status'] == 'PENDING'
+    assert all(e['status'] == 'UNKNOWN' for e in result['events'])
+
+
+def test_future_effective_date_is_preserved_not_rewritten_to_fetch_date():
+    result = parse('040046', '暂停申购公告',
+        '公告送出日期2026年10月21日 基金主代码040046，本基金自2026年11月10日起暂停申购。')
+    assert result['events'][0]['effective_date'] == '2026-11-10'
+
+
+def test_pdf_text_extraction_is_bounded_and_rejects_non_pdf_bytes():
+    mod = importlib.import_module('pam.market.fund_announcements')
+    with pytest.raises(ValueError): mod.extract_pdf(b'not-a-pdf')

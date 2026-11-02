@@ -95,6 +95,11 @@ class LiveEIDRequest(EIDRequest):
     def __post_init__(self):
         from .confirmed_funds import catalog
         data = catalog()
+        if self.kind == 'document':
+            if (self.code not in data['parents'] or self.start is not None or self.end is not None
+                    or type(self.offset) is not int or not 1 <= self.offset <= 999999999):
+                raise ValueError('Exact official parent/document identity required.')
+            return
         scope = {code for code, row in data['shares'].items() if row['currency'] == 'CNY'} if self.kind == 'nav' else data['parents']
         if self.kind not in ('nav', 'detail', 'fc') or self.code not in scope:
             raise ValueError('Exact CNY live fund scope required.')
@@ -105,6 +110,20 @@ class LiveEIDRequest(EIDRequest):
               or (self.end - self.start).days > (31 if self.kind == 'nav' else 366)
               or type(self.offset) is not int or not 0 <= self.offset <= 380 or self.offset % 20):
             raise ValueError('Bounded live fund request parameters required.')
+
+    @classmethod
+    def document(cls, parent, instance_id):
+        if type(instance_id) is not str or re.fullmatch('[1-9][0-9]{0,8}', instance_id) is None:
+            raise ValueError('Exact public document ID required.')
+        return cls('document', parent, offset=int(instance_id))
+
+    @property
+    def path(self):
+        return PREFIX + 'instance_show_pdf_id.do' if self.kind == 'document' else super().path
+
+    @property
+    def query(self):
+        return 'instanceid=' + str(self.offset) if self.kind == 'document' else super().query
 
 
 class EIDHTTP:
@@ -173,7 +192,8 @@ class EIDHTTP:
                         defer_eid_host(current, until)
                     response.raise_for_status()
                     mime = response.headers.get('content-type', '').partition(';')[0].strip().lower()
-                    if mime not in ('application/json', 'text/html', 'text/plain'):
+                    allowed_mimes = ('application/pdf', 'text/html', 'text/plain') if request.kind == 'document' else ('application/json', 'text/html', 'text/plain')
+                    if mime not in allowed_mimes:
                         raise ValueError('EID MIME rejected.')
                     body = bytearray()
                     for chunk in response.iter_bytes():
