@@ -32,7 +32,7 @@ R5已实际接入c53c183/manifest73506d52并恢复三业务服务与四定时器
 
 18:24:46心跳再次报DB_LOCKED，18:24:50调度器退出，MainPID为0、generation48租约过期，没有遗留RUNNING/RETRY_PENDING或STOP；网页及Caddy仍active、数据库检查正常。现有DELETE日志和IMMEDIATE事务策略下，资产GET的整个reader在事务中执行，是已确认的长锁风险；尚无同期证据指出本次具体锁持有者或BEGIN/COMMIT阻塞位置，不能归因为换页或某个页面。该故障与全部失败记录继续保留，恢复运行不等于根因已修复。
 
-19:25，R10b精确恢复只启动原有scheduler，未改变代码、13个unit、Caddy、6个作业定义、预算或原S/E，也未执行手工采集。独立审查P1/P2为0；实际收据completed=true/error=null，取得generation49及两次真实推进心跳。19:25:46再次核对进程active、三业务服务和四定时器active、数据库正常/FK0，无STOP或遗留运行记录。持续稳定性P2仍开放；后续自然估值和心跳需以新证据记录，不能凭恢复成功关闭。
+19:25，R10b精确恢复只启动原有scheduler，未改变代码、13个unit、Caddy、6个作业定义、预算或原S/E，也未执行手工采集。独立审查P1/P2为0；实际收据completed=true/error=null，取得generation49及两次真实推进心跳。19:25:46再次核对进程active、三业务服务和四定时器active、数据库正常/FK0，无STOP或遗留运行记录。19:28及19:33两个自然估值槽均SUCCEEDED；19:30:55至19:33:55的7次连续只读采样保持同一PID、generation49推进且无STOP。该短时结果只证明恢复后当时可调度，持续稳定性P2仍开放，不能凭恢复或短时无报错关闭根因问题。
 
 ## 验证
 

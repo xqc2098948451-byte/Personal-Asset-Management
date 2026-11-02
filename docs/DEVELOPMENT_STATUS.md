@@ -4,7 +4,7 @@
 
 90395b2/manifest844962ce已于北京时间17:46现场接入。18:00自然批新增32个净值目标，58/58人民币份额均有ACCEPTED观察；23个母基金/55个份额资料、3份公告/7条状态限额规则均已真实解析入库，失败0，API展示已回读。净值真实业务日仍为10月29日/30日，不能当作11月2日净值或G3通过。SOURCE05本槽因原额度不可用而SKIPPED、0次HTTP，不能写成新报价采集成功。
 
-18:24心跳又报DB_LOCKED并导致scheduler退出；网页/Caddy仍active，数据库quick_check正常/FK0，无STOP及遗留运行作业。19:25按独审通过的R10b精确方案只启动原scheduler，实际进程active、generation49心跳已推进，三服务/四定时器正常。没有改动unit/Caddy/作业定义、手工重采或延长月窗；恢复不代表锁故障根因已修复，持续稳定性P2继续开放。此前缓存事务、重复完整校验和银行清单重复展开问题的修复及旧失败记录保留。[范围、现场证据和限制](implementation/FUND-LIVE-CNY-COMPLETION-20261102.md)。
+18:24心跳又报DB_LOCKED并导致scheduler退出；网页/Caddy仍active，数据库quick_check正常/FK0，无STOP及遗留运行作业。19:25按独审通过的R10b精确方案只启动原scheduler，实际进程active、generation49心跳已推进，三服务/四定时器正常；19:28和19:33两个自然估值槽成功，连续只读采样保持同一进程及推进心跳。没有改动unit/Caddy/作业定义、手工重采或延长月窗；恢复和短时正常不代表锁故障根因已修复，持续稳定性P2继续开放。此前缓存事务、重复完整校验和银行清单重复展开问题的修复及旧失败记录保留。[范围、现场证据和限制](implementation/FUND-LIVE-CNY-COMPLETION-20261102.md)。
 
 **正式40/44，WU042 IN_TRIAL_ACCEPTANCE_PENDING，原S/E保持。** 未重跑全量、创建新备份点或执行crypto；独立monitor UNKNOWN、历史weekly timeout及正式Gate仍开放。
 
