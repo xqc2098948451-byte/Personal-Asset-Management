@@ -7,7 +7,7 @@ test('WU038 four sections, provider absent, responsive evidence and keyboard foc
   const mutations: string[] = []; page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') mutations.push(request.method()) })
   await installReads(page); await page.goto('/settings'); await expandSections(page, ["系统健康","数据源状态","人工确认状态","维护与备份"])
   for (const heading of ['系统健康', '数据源状态', '人工确认状态', '维护与备份']) await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
-  await expect(page.getByText(/备份提供方尚未接入/)).toBeVisible()
+  await expect(page.getByText(/备份提供方尚未接入/).first()).toBeVisible()
   const backup = page.locator('article').filter({ has: page.getByRole('heading', { name: '备份与恢复状态', exact: true }) })
   await expect(backup.locator('dd')).toHaveText(['未提供', '未提供'])
   await expect(page.getByRole('button', { name: /恢复/ })).toHaveCount(0)

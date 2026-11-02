@@ -9,24 +9,56 @@ import type { ReadTransport } from '../features/read/resource'
 import OperationalState from '../features/settings/OperationalState.vue'
 import PolicyFacts from '../features/settings/PolicyFacts.vue'
 import { healthData, settingsData, readSystem } from '../features/settings/contracts'
+import { groupIssues, currentIssues } from '../features/settings/monitoring'
+import { readEnvelope } from '../features/read/contracts'
+import { currentData } from '../features/risk/contracts'
 import { present, yes, when, kind, operationalLabel, operationalReason } from '../features/settings/format'
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
 const health = useResource(async () => readSystem(await client.request('/api/v1/system/health/'), healthData))
 const settings = useResource(async () => readSystem(await client.request('/api/v1/system/settings/'), settingsData))
+const risk = useResource(async () => readEnvelope(await client.request('/api/v1/risk/'), 'risk-goal-read-v1', currentData))
 const h = computed(() => health.value.value), s = computed(() => settings.value.value)
+const issues = computed(() => currentIssues(h.value, risk.value.value?.data ?? null, health.receivedAt.value))
+const grouped = computed(() => groupIssues(issues.value))
+const badCount = computed(() => issues.value.filter(item => item.status === '异常').length)
+const unknownCount = computed(() => issues.value.filter(item => item.status === '无法判断').length)
 const run = computed(() => h.value?.retention_maintenance.last_run)
 const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, { key: 'deleted_observations', name: '已提交删除观测', unit: '条' },
   { key: 'pruned_bodies', name: '已提交清理原文', unit: '份' }, { key: 'pruned_bytes', name: '已提交清理原文大小', unit: '字节' },
   { key: 'protected', name: '受保护记录', unit: '条' }, { key: 'skipped', name: '跳过记录', unit: '条' }] as const
 const modules = ['equity', 'bond', 'gold', 'cash'] as const
-async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh()]) }
-useAutoRefresh(refresh, () => health.busy.value || settings.busy.value)
+async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh(), risk.refresh()]) }
+useAutoRefresh(refresh, () => health.busy.value || settings.busy.value || risk.busy.value)
 </script>
 <template>
   <div class="read-page settings-page">
     <div aria-label="系统健康读取反馈"><ResourceFeedback :busy="health.busy.value" :error="health.error.value" :has-value="!!h" :received-at="health.receivedAt.value" @retry="health.refresh" /></div>
     <div aria-label="允许设置读取反馈"><ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!s" :received-at="settings.receivedAt.value" @retry="settings.refresh" /></div>
+    <section class="common-card monitor-summary"><div class="read-card-heading"><h2>系统监控</h2><button type="button" :disabled="health.busy.value || settings.busy.value || risk.busy.value" @click="refresh">重新检查</button></div>
+      <p v-if="!h" role="status">系统健康资料暂不可用，当前状态无法判断。</p>
+      <template v-else><div class="monitor-stats"><div><span>运行状态</span><strong>{{ badCount ? '存在异常' : unknownCount || !risk.value.value ? '部分未知' : '正常' }}</strong></div>
+        <div><span>当前异常</span><strong>{{ badCount }}</strong></div><div><span>无法判断</span><strong>{{ unknownCount + (risk.value.value ? 0 : 1) }}</strong></div>
+        <div><span>最近检查</span><strong>{{ when(health.receivedAt.value) }}</strong></div></div>
+        <p v-if="!risk.value.value" class="read-note">风险与估值问题资料暂不可用，相关检查结果保留未知。<button type="button" @click="risk.refresh">重试读取</button></p>
+      </template>
+    </section>
+    <section class="common-card monitor-issues"><h2>当前问题</h2><p class="read-note">按检查日期、问题类别归类；业务数据日期仅用于核对来源。</p>
+      <p v-if="h && risk.value.value && !issues.length" class="read-empty">当前没有监测到异常或未知事项。</p>
+      <p v-else-if="!h" class="read-empty">系统健康读取失败，无法确认当前问题清单。</p>
+      <div v-for="group in grouped" :key="group.day" class="monitor-day"><h3>{{ group.day }}</h3>
+        <div v-for="category in group.categories" :key="category.name" class="monitor-category">
+          <details v-if="category.name === '数据源'" class="monitor-source-group"><summary><strong>数据源问题</strong> · {{ category.rows.length }} 项</summary>
+            <div class="table-scroll" tabindex="0" :aria-label="`${group.day} 数据源问题`"><table><thead><tr><th>状态</th><th>数据源</th><th>原因</th><th>最近有效业务日期</th></tr></thead><tbody>
+              <tr v-for="item in category.rows" :key="item.id"><td><span class="status-badge" :data-state="item.status === '异常' ? 'RED' : 'NOT_EVALUATED'">{{ item.status }}</span></td><th scope="row">{{ item.source }}</th><td>{{ operationalReason(item.detail) }}</td><td>{{ present(item.businessDate) }}</td></tr>
+            </tbody></table></div></details>
+          <template v-else><h4>{{ category.name }} · {{ category.rows.length }} 项</h4><div class="table-scroll" tabindex="0" :aria-label="`${group.day} ${category.name}`"><table><thead><tr><th>状态</th><th>项目</th><th>原因</th><th>最近有效业务日期</th></tr></thead><tbody>
+            <tr v-for="item in category.rows" :key="item.id"><td><span class="status-badge" :data-state="item.status === '异常' ? 'RED' : 'NOT_EVALUATED'">{{ item.status }}</span></td><th scope="row">{{ item.source }}</th><td>{{ operationalReason(item.detail) }}</td><td>{{ present(item.businessDate) }}</td></tr>
+          </tbody></table></div></template>
+        </div>
+      </div>
+    </section>
+    <p class="read-note">以下为按需展开的运行记录与技术依据。</p>
     <details class="common-card collapsible-section"><summary><h2>系统健康</h2></summary><p class="read-note">运维状态独立于投资风险与金融数据状态，各项日期沿用对应业务证据。</p>
       <template v-if="h"><div class="health-grid"><article data-system="database"><h3>数据库</h3><OperationalState :status="h.database.status" :reason="h.database.reason" />
         <dl class="fact-list"><dt>数据库大小</dt><dd>{{ present(h.database.database_bytes, '字节') }}</dd><dt>写入探测耗时</dt><dd>{{ present(h.database.write_elapsed_ms, '毫秒') }}</dd></dl>
@@ -87,6 +119,14 @@ useAutoRefresh(refresh, () => health.busy.value || settings.busy.value)
   </div>
 </template>
 <style scoped>
+.monitor-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.monitor-stats > div { border: 1px solid var(--pam-border); border-radius: 6px; padding: 16px; min-width: 0; }
+.monitor-stats span { display: block; color: var(--pam-muted); margin-bottom: 10px; }
+.monitor-stats strong { display: block; overflow-wrap: anywhere; font-size: 20px; }
+.monitor-day { border-top: 1px solid var(--pam-border); margin-top: 20px; padding-top: 8px; }
+.monitor-category { margin: 16px 0; }
+.monitor-category table { min-width: 580px; }
+.monitor-source-group > summary { cursor: pointer; padding: 10px 0; }
 .health-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
 .source-entry { padding: 14px 0; border-top: 1px solid var(--pam-border); }
 .settings-page small { display: block; overflow-wrap: anywhere; }
@@ -94,5 +134,5 @@ useAutoRefresh(refresh, () => health.busy.value || settings.busy.value)
 .settings-page h3 { font-size: 15px; color: var(--pam-ink); margin-top: 24px; }
 .settings-page h4 { font-size: 13px; color: var(--pam-muted); }
 .settings-page table { min-width: 540px; }
-@media (max-width: 900px) { .health-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+@media (max-width: 900px) { .health-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; } .monitor-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>

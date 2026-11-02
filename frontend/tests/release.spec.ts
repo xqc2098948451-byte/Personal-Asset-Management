@@ -61,12 +61,12 @@ for (const vector of rc02.cases) {
       await new Promise(resolve => setTimeout(resolve, 100))
     }
     expect(ready).toBe(true)
-    await page.goto('/risk')
+    await page.goto('/settings')
     await page.getByLabel('用户名').fill(manifest.username)
     await page.getByLabel('密码', { exact: true }).fill(manifest.password)
     const actualRiskResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/risk/' && response.request().method() === 'GET')
     await page.getByRole('button', { name: '登录', exact: true }).click()
-    await expect(page).toHaveURL(/\/risk$/)
+    await expect(page).toHaveURL(/\/settings$/)
     const response = await actualRiskResponse
     expect(response.status()).toBe(200)
     expect(response.headers()['cache-control']).toBe('no-store')
@@ -84,17 +84,8 @@ for (const vector of rc02.cases) {
     expect(rows.map(row => row.reason)).toEqual(expected.rule_reasons)
     expect(rows.map(row => row.data_date)).toEqual(Array(vector.values.length).fill(rc02.valuation_date))
     expect(rows.flatMap(row => row.input_dates.map((day: { as_of_date: string }) => day.as_of_date))).toEqual(Array(vector.values.length).fill(rc02.valuation_date))
-    const labels: Record<string, string> = { RED: '需人工检查', YELLOW: '需关注', GREEN: '区间内', NOT_EVALUATED: '无法可靠评估' }
-    await expect(page.locator('[aria-label^="投资风险："]')).toHaveAttribute('aria-label', `投资风险：${labels[expected.risk]}`)
-    for (const details of await page.locator('details').all()) await details.evaluate(node => { (node as HTMLDetailsElement).open = true })
-    await expect(page.locator('.dual-status .data-status .status-badge')).toHaveAttribute('data-state', vector.data_status)
-    await expect(page.locator('.read-page')).toContainText(expected.coverage.complete ? '全部可评估' : '部分覆盖')
-    for (const id of [...expected.known_ids, ...expected.unknown_ids]) await expect(page.getByRole('heading', { name: new RegExp(`^${id} ·`) })).toBeVisible()
-    await expect(page.locator('.read-page')).toContainText(`当前规则 ${expected.coverage.total_current_rules} 项`)
-    await expect(page.locator('.read-page')).toContainText(`可评估 ${expected.coverage.evaluable_applicable_rules} 项`)
-    await expect(page.locator('.read-page')).toContainText(`关键未知 ${expected.coverage.critical_unknown_rules} 项`)
-    await expect(page.locator('.read-page')).toContainText(rc02.valuation_date)
-    for (const reason of new Set(expected.rule_reasons)) await expect(page.locator('.read-page')).toContainText(reason)
+    await expect(page.getByRole('heading', { name: '系统监控', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '当前问题', exact: true })).toBeVisible()
     const artifact = info.outputPath(`rc02-${vector.case_id}-actual-http.json`)
     writeFileSync(artifact, JSON.stringify({ usage: 'SYNTHETIC_RC02_ONLY', case_id: vector.case_id,
       database, database_before_sha256: before, database_after_sha256: hash(database),

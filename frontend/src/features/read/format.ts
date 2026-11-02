@@ -35,7 +35,18 @@ export function percent(value: string | null, decimalPlaces?: number): string {
   }
   return `${negative ? '-' : ''}${scale ? `${digits.slice(0, -scale) || '0'}.${digits.slice(-scale)}` : digits}`
 }
-export const amount = (value: string | null | undefined, unit = 'CNY', decimalPlaces?: number) => value == null ? '未提供' : `${['fraction', 'DECIMAL_RATE'].includes(unit) ? percent(value, decimalPlaces) : value} ${label(unit)}`
+/** Round a decimal string for display without losing precision through Number. */
+export function fixedDecimal(value: string, places = 2): string {
+  if (!Number.isInteger(places) || places < 0 || places > 20) throw new RangeError('Invalid display precision')
+  if (!/^-?\d+(?:\.\d+)?$/.test(value)) return value
+  const negative = value.startsWith('-'), raw = negative ? value.slice(1) : value
+  const [whole, fraction = ''] = raw.split('.')
+  const kept = fraction.padEnd(places + 1, '0')
+  const magnitude = BigInt(whole + kept.slice(0, places)) + (kept[places] >= '5' ? 1n : 0n)
+  const digits = magnitude.toString().padStart(places + 1, '0')
+  return `${negative && magnitude !== 0n ? '-' : ''}${places ? `${digits.slice(0, -places)}.${digits.slice(-places)}` : digits}`
+}
+export const amount = (value: string | null | undefined, unit = 'CNY', decimalPlaces?: number) => value == null ? '未提供' : `${['fraction', 'DECIMAL_RATE'].includes(unit) ? percent(value, decimalPlaces) : decimalPlaces === undefined ? value : fixedDecimal(value, decimalPlaces)} ${label(unit)}`
 export function reason(value: string | null | undefined): string {
   const messages: Record<string, string> = { GOAL_DISABLED: '目标已关闭', INPUT_MISSING: '输入数据缺失',
     FIELD_LEVEL_STATUS_NOT_AVAILABLE: '字段状态未提供', CASHFLOW_INPUT_UNAVAILABLE: '现金流输入不足',
@@ -79,14 +90,14 @@ export function reason(value: string | null | undefined): string {
     return messages[token] ?? '服务端尚未提供可显示的解释，请查看技术依据'
   }).join('；')
 }
-export function explain(value: Json, unit?: string): string {
+export function explain(value: Json, unit?: string, decimalPlaces?: number): string {
   if (value === null) return '未提供'
-  if (typeof value === 'string') return unit && /^-?\d+(?:\.\d+)?$/.test(value) ? amount(value, unit) : label(value)
+  if (typeof value === 'string') return unit && /^-?\d+(?:\.\d+)?$/.test(value) ? amount(value, unit, decimalPlaces) : label(value)
   if (typeof value === 'boolean') return value ? '是' : '否'
   if (typeof value === 'number') return String(value)
-  if (Array.isArray(value)) return value.map(item => explain(item, unit)).join('、') || '无记录'
-  if ('$decimal' in value) return explain(value.$decimal!, unit)
-  if ('lower' in value || 'upper' in value) return `${explain(value.lower ?? null, typeof value.unit === 'string' ? value.unit : unit)} ～ ${explain(value.upper ?? null, typeof value.unit === 'string' ? value.unit : unit)}`
+  if (Array.isArray(value)) return value.map(item => explain(item, unit, decimalPlaces)).join('、') || '无记录'
+  if ('$decimal' in value) return explain(value.$decimal!, unit, decimalPlaces)
+  if ('lower' in value || 'upper' in value) return `${explain(value.lower ?? null, typeof value.unit === 'string' ? value.unit : unit, decimalPlaces)} ～ ${explain(value.upper ?? null, typeof value.unit === 'string' ? value.unit : unit, decimalPlaces)}`
   return '见具体说明'
 }
 export function chinaToday() {

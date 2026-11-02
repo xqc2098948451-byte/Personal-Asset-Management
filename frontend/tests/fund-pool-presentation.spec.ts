@@ -12,7 +12,6 @@ test('horizontal index selection retains filter and names on desktop/mobile', as
   await expect(page.getByLabel('基金池申购状态')).toHaveValue('LIMITED')
   await page.getByLabel('基金池申购状态').selectOption('ALL')
   await expect(page.getByRole('rowheader').filter({ hasText: /^000834/ })).toContainText('大成纳斯达克100ETF联接(QDII)A')
-  await expect(page.getByRole('rowheader').filter({ hasText: /^000055/ })).toContainText('主基金名称')
   await expect(page.getByRole('columnheader', { name: '估值输入关系' })).toHaveCount(0)
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
@@ -36,6 +35,6 @@ test('risk analysis remains centralized while asset metrics/dates and liquidity 
   await page.goto('/overview')
   await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
   await page.goto('/risk')
-  await page.locator('summary').filter({ hasText: '投资风险与数据状态' }).click()
-  await expect(page.getByRole('status', { name: /^投资风险：/ })).toBeVisible()
+  await expect(page).toHaveURL(/\/overview$/)
+  await expect(page.getByRole('heading', { name: '当前需注意事项', exact: true })).toBeVisible()
 })

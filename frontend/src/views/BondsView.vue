@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
-import DataStatusBadge from '../components/DataStatusBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
@@ -45,7 +44,7 @@ const parameters = [
   <ManualControls ref="manual" contextual module="bond" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
-    <section class="common-card"><h2>总览</h2><DataStatusBadge hide-unavailable :status="data.data_status" :as-of-date="value.valuation_date" /><div class="metric-grid"><MetricValue compact label="债券市值" :metric="data.market_value" /><MetricValue compact label="持仓面额" :metric="data.face_amount" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
+    <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue compact label="债券市值" :metric="data.market_value" /><MetricValue compact label="持仓面额" :metric="data.face_amount" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
       <div class="metric-grid"><MetricValue compact label="组合 YTM" :metric="data.portfolio_ytm" /><MetricValue compact label="修正久期" :metric="data.modified_duration" /><MetricValue compact label="DV01" :metric="data.dv01" /></div>
       <p class="read-note">{{ data.coverage.complete ? '服务端规则评估覆盖完整' : '服务端规则评估覆盖不足，不能把可计算子集视为全组合' }}。DV01 单位为人民币元 / 1bp；指标缺失不补造。</p>
     </section>
@@ -64,14 +63,14 @@ const parameters = [
         <p class="read-note">YTM、久期和 DV01 为按合同日期的系统测算，未计入兑付日顺延及特殊选择权。久期和每百元面额 DV01 按客户卖出价格计算。资料不足时保留空值及原因。</p>
         <p v-if="!quoteValue.data.length" class="read-empty">暂无已接受的公开报价；不据此推断停牌或全市场覆盖。</p>
         <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
-        <div v-else class="table-scroll" tabindex="0" aria-label="债市宝公开报价"><table class="quotes-table"><thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>到期日</th><th>剩余期限</th><th>客户买入价格</th><th>客户买入 YTM</th><th>客户卖出价格</th><th>客户卖出 YTM</th><th>修正久期（年）</th><th>DV01（元 / 百元面额 / 1bp）</th><th>报价日期 / 可用性</th></tr></thead><tbody>
-          <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row">{{ row.instrument_code }}<small>{{ row.name }}</small></th><td>{{ bondTypeName(row.type) }}</td><td>{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td>{{ row.maturity ?? '未提供' }}<small v-if="row.maturity === null">{{ reason(row.maturity_reason) }}</small></td><td>{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? `${row.remaining_maturity} 年` : row.remaining_maturity }}</td>
+        <div v-else class="table-scroll" tabindex="0" aria-label="债市宝公开报价"><table class="quotes-table"><thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>到期日</th><th>剩余期限</th><th>客户买入价格</th><th>客户买入 YTM</th><th>客户卖出价格</th><th>客户卖出 YTM</th><th>修正久期（年）</th><th>DV01（元 / 百元面额 / 1bp）</th><th>报价可用性</th></tr></thead><tbody>
+          <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row">{{ row.instrument_code }}<small>{{ row.name }}</small></th><td>{{ bondTypeName(row.type) }}</td><td>{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td>{{ row.maturity ?? '未提供' }}<small v-if="row.maturity === null">{{ reason(row.maturity_reason) }}</small></td><td>{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
             <td data-price-side="CLIENT_BUY">{{ amount(row.client_buy_price.value, row.client_buy_price.unit) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
-            <td>{{ amount(row.client_buy_ytm.value, row.client_buy_ytm.unit) }}<small>系统计算</small><small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
+            <td>{{ amount(row.client_buy_ytm.value, row.client_buy_ytm.unit, 2) }}<small>系统计算</small><small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
             <td data-price-side="CLIENT_SELL">{{ amount(row.client_sell_price.value, row.client_sell_price.unit) }}<small v-if="row.client_sell_price.value === null">{{ reason(row.client_sell_price.not_evaluated_reason) }}</small></td>
-            <td>{{ amount(row.client_sell_ytm.value, row.client_sell_ytm.unit) }}<small>系统计算</small><small v-if="row.client_sell_ytm.value === null">{{ reason(row.client_sell_ytm.reason) }}</small></td>
-            <td>{{ amount(row.client_sell_ytm.modified_duration, 'years') }}</td><td>{{ amount(row.client_sell_ytm.dv01_per_100, 'CNY_PER_1BP') }}</td>
-            <td>买入 {{ row.client_buy_price.quote_date ?? '未提供' }} · {{ row.client_buy_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_buy_price.availability === 'MISSING' ? '缺失' : '已接受报价' }}<small>卖出 {{ row.client_sell_price.quote_date ?? '未提供' }} · {{ row.client_sell_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_sell_price.availability === 'MISSING' ? '缺失' : '已接受报价' }}</small><small>抓取 {{ row.client_buy_price.fetched_at ?? row.client_sell_price.fetched_at ?? '未提供' }}</small>
+            <td>{{ amount(row.client_sell_ytm.value, row.client_sell_ytm.unit, 2) }}<small>系统计算</small><small v-if="row.client_sell_ytm.value === null">{{ reason(row.client_sell_ytm.reason) }}</small></td>
+            <td>{{ amount(row.client_sell_ytm.modified_duration, 'years', 2) }}</td><td>{{ amount(row.client_sell_ytm.dv01_per_100, 'CNY_PER_1BP', 2) }}</td>
+            <td>买入 {{ row.client_buy_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_buy_price.availability === 'MISSING' ? '缺失' : '已接受报价' }}<small>卖出 {{ row.client_sell_price.availability === 'FALLBACK' ? '沿用原日报价' : row.client_sell_price.availability === 'MISSING' ? '缺失' : '已接受报价' }}</small>
               <small>客户买入方向：{{ row.client_buy_price.value === null || row.client_buy_price.availability === 'MISSING' ? '报价缺失' : row.client_buy_price.used_in_current_run && row.client_buy_price.valuation_input_binding === 'IN_CURRENT_RUN' ? '已用于当前估值' : '未用于当前估值' }}</small>
               <small>客户卖出方向：{{ row.client_sell_price.value === null || row.client_sell_price.availability === 'MISSING' ? '报价缺失' : row.client_sell_price.used_in_current_run && row.client_sell_price.valuation_input_binding === 'IN_CURRENT_RUN' ? '已用于当前估值' : '未用于当前估值' }}</small><small v-if="row.client_buy_price.fallback_reason || row.client_sell_price.fallback_reason">沿用原因 {{ row.client_buy_price.fallback_reason ?? row.client_sell_price.fallback_reason }}</small></td>
           </tr></tbody></table></div>
@@ -83,12 +82,12 @@ const parameters = [
       <ResourceFeedback :busy="flows.busy.value" :error="flows.error.value || flowProblem" :has-value="!!flows.value.value && !flowProblem" :received-at="flows.receivedAt.value" @retry="flows.refresh" />
       <p v-if="flows.value.value && !flowProblem">{{ reason(flows.value.value.data.reason) }}。日期按合同约定展示，实际到账可能顺延；仅展示当前估值批次已捕获的持仓。</p>
       <div class="table-scroll" tabindex="0" aria-label="未来合同现金流"><table><thead><tr><th>日期</th><th>债券</th><th>票息及本金合计（元）</th></tr></thead><tbody>
-        <tr v-for="row in flows.value.value?.data.cashflows ?? []" :key="`${row.instrument_code}-${row.date}`"><td>{{ row.date }}</td><td>{{ row.instrument_code }}</td><td>{{ amount(row.amount.value, 'CNY') }}</td></tr>
+        <tr v-for="row in flows.value.value?.data.cashflows ?? []" :key="`${row.instrument_code}-${row.date}`"><td>{{ row.date }}</td><td>{{ row.instrument_code }}</td><td>{{ amount(row.amount.value, 'CNY', 2) }}</td></tr>
         <tr v-if="!flows.value.value?.data.cashflows.length"><td colspan="3">当前批次没有可展示的未来现金流，金额未知。</td></tr></tbody></table></div>
     </section>
     <section class="common-card"><h2>再平衡检查</h2><p>仅为人工检查评估。资金顺序：{{ data.rebalance_assessment.funding_order.map(label).join(' → ') }}。</p>
       <div class="table-scroll" tabindex="0" aria-label="债券与再平衡策略"><table><thead><tr><th>参数</th><th>生效策略值</th></tr></thead><tbody><tr v-for="[key, name] in parameters" :key="key"><th scope="row">{{ name }}</th><td>{{ data.target_parameters[key] ? explain(data.target_parameters[key]!.value, data.target_parameters[key]!.unit) : '未提供' }}</td></tr></tbody></table></div>
-      <p v-for="row in data.rebalance_assessment.deviations.filter(row => row.scope === 'bond')" :key="row.scope">债券偏离 {{ amount(row.deviation, 'fraction') }} · {{ reason(row.reason) }}</p>
+      <p v-for="row in data.rebalance_assessment.deviations.filter(row => row.scope === 'bond')" :key="row.scope">债券偏离 {{ amount(row.deviation, 'fraction', 2) }} · {{ reason(row.reason) }}</p>
       <p class="read-note">风险约束优先于收益目标，不生成自动调仓或买卖指令。</p>
     </section>
   </template>

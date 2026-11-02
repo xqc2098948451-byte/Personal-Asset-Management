@@ -5,7 +5,6 @@ import BondsView from '../../views/BondsView.vue'
 import GoldView from '../../views/GoldView.vue'
 import CashView from '../../views/CashView.vue'
 import OverviewView from '../../views/OverviewView.vue'
-import RiskView from '../../views/RiskView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 const stubs = { ManualConfirmationDrawer: true, ChartPanel: true }
@@ -23,7 +22,7 @@ describe('fund pool presentation and centralized risk', () => {
     const table = w.get('[aria-label="官方直销份额池"]')
     expect(table.text()).toContain('大成纳斯达克100ETF联接(QDII)A')
     expect(table.text()).not.toContain('估值输入关系')
-    expect(table.text()).toContain('来源 2026-')
+    expect(table.text()).not.toContain('来源 2026-')
     w.unmount()
   })
   it('does not attach a confirmed name to a changed share identity', async () => {
@@ -42,10 +41,9 @@ describe('fund pool presentation and centralized risk', () => {
     if (view === BondsView) expect(w.text()).toContain('流动性：')
     w.unmount()
   })
-  it('keeps risk analysis on the risk page, away from the overview', async () => {
+  it('keeps the overview reminder concise without a risk detail panel', async () => {
     const overview = mount(OverviewView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
+    expect(overview.find('.attention-card').exists()).toBe(true)
     expect(overview.find('[aria-label^="投资风险："]').exists()).toBe(false); overview.unmount()
-    const risk = mount(RiskView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
-    expect(risk.find('[aria-label^="投资风险："]').exists()).toBe(true); risk.unmount()
   })
 })

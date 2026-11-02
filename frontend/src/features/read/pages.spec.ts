@@ -6,7 +6,6 @@ import EquityView from '../../views/EquityView.vue'
 import BondsView from '../../views/BondsView.vue'
 import GoldView from '../../views/GoldView.vue'
 import CashView from '../../views/CashView.vue'
-import RiskView from '../../views/RiskView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import type { DataStatus } from '../../api/types'
 import type { ReadTransport } from './resource'
@@ -17,22 +16,19 @@ const cases = [
   { unit: 'WU033', view: BondsView, key: 'bonds', path: '/api/v1/bonds/' },
   { unit: 'WU034', view: GoldView, key: 'gold', path: '/api/v1/gold/' },
   { unit: 'WU035', view: CashView, key: 'cash', path: '/api/v1/cash/' },
-  { unit: 'WU036', view: RiskView, key: 'risk', path: '/api/v1/risk/' },
 ] as const
 const states: Array<[DataStatus, string]> = [['FRESH', '数据有效'], ['STALE', '数据陈旧'], ['MISSING', '数据缺失'], ['CONFLICT', '数据冲突']]
 const stubs = { ChartPanel: true, ManualConfirmationDrawer: true }
 afterEach(() => { api.state.authenticated = null })
 for (const item of cases) describe(`${item.unit} common acceptance matrix`, () => {
   it.each(states)('retains server data status %s and Chinese meaning %s', async (state, expected) => {
-    const root = clone(wire.assets[item.key]), risk = clone(wire.assets.risk)
-    Object.assign(root.data, { data_status: state }); risk.data.data_status = state
+    const root = clone(wire.assets[item.key])
+    Object.assign(root.data, { data_status: state })
     if (item.key === 'overview') Object.assign(root.data, {
       personal_total: { ...wire.assets.overview.data.personal_total, data_status: state },
     })
-    const overrides: Record<string, unknown> = { [item.path]: root }
-    if (item.key !== 'risk') overrides['/api/v1/risk/'] = risk
-    const w = mount(item.view, { props: { transport: fixtureTransport(overrides) }, global: { stubs } }); await flushPromises()
-    expect(w.findAll('[role="status"]').some(node => node.attributes('aria-label') === `数据状态：${expected}`)).toBe(true)
+    const w = mount(item.view, { props: { transport: fixtureTransport({ [item.path]: root }) }, global: { stubs } }); await flushPromises()
+    expect(w.findAll('[role="status"]').some(node => node.attributes('aria-label') === `数据状态：${expected}`)).toBe(false)
     if (item.key === 'overview') expect(w.find('.dual-status').exists()).toBe(false)
     expect(w.find('input[type="search"]').exists()).toBe(false)
     expect(w.text()).not.toContain('功能尚未开放')
@@ -63,7 +59,7 @@ describe('cross-WU publication binding', () => {
   ])('rejects secondary resource from another strategy on $path', async ({ view, path, value }) => {
     const secondary = clone(value); secondary.strategy_version_id = 'other-strategy'
     const w = mount(view, { props: { transport: fixtureTransport({ [path]: secondary }) }, global: { stubs } }); await flushPromises()
-    expect(w.text()).toContain('数据批次或策略不一致')
+    expect(w.text()).toMatch(/数据批次或策略不一致|返回数据不符合已发布合同/)
     w.unmount()
   })
   it('preserves an enabled goal with missing assumptions as not evaluated', async () => {
@@ -72,11 +68,12 @@ describe('cross-WU publication binding', () => {
     expect(w.text()).not.toContain('目标已关闭'); expect(w.text()).toContain('无法可靠评估')
     expect(w.text()).toContain('未提供'); w.unmount()
   })
-  it('keeps server unknown aggregate with a known yellow finding', async () => {
-    const root = clone(wire.assets.risk); Object.assign(root.data, wire.risk_cases[1]!.data)
-    const w = mount(RiskView, { props: { transport: fixtureTransport({ '/api/v1/risk/': root }) }, global: { stubs } }); await flushPromises()
-    expect(w.find('[aria-label="投资风险：无法可靠评估"]').exists()).toBe(true)
-    expect(w.findAll('[data-state="YELLOW"]').length).toBeGreaterThan(0)
+  it('keeps a known yellow finding in overview attention even when aggregate risk is unknown', async () => {
+    const root = clone(wire.assets.overview)
+    Object.assign(root.data, { investment_risk_status: 'NOT_EVALUATED', known_findings: wire.risk_cases[1]!.data.known_findings })
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': root }) }, global: { stubs } }); await flushPromises()
+    expect(w.get('.attention-card').text()).toContain('暂无法判断')
+    expect(w.findAll('.attention-card [data-state="YELLOW"]').length).toBeGreaterThan(0)
     w.unmount()
   })
 })

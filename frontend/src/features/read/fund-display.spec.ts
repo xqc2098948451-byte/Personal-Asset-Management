@@ -4,7 +4,7 @@ import MetricValue from '../../components/MetricValue.vue'
 import HoldingsTable from './HoldingsTable.vue'
 import DcaTable from './DcaTable.vue'
 import { dca, holding } from './assets'
-import { percent } from './format'
+import { amount, fixedDecimal, percent } from './format'
 import { clone, wire } from '../../../tests/fixtures/read'
 
 describe('fund holding display precision and names', () => {
@@ -19,6 +19,12 @@ describe('fund holding display precision and names', () => {
   it('preserves null and exact formatting when no precision is requested', () => {
     expect(percent(null, 2)).toBe('—')
     expect(percent('0.12345678')).toBe('12.345678')
+  })
+  it('rounds system-calculated money as text while keeping missing values unknown', () => {
+    expect(fixedDecimal('12345678901234567890.125')).toBe('12345678901234567890.13')
+    expect(fixedDecimal('-0.005')).toBe('-0.01')
+    expect(fixedDecimal('-0.001')).toBe('0.00')
+    expect(amount(null, 'CNY', 2)).toBe('未提供')
   })
   it.each([
     ['017641', 'equity', 'sp500', '摩根标普500指数(QDII)人民币A'],

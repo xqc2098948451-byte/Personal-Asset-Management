@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { installReads } from './read-support'
 import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
 
-test('all nine pages update through GET without reload controls, preserving open sections', async ({ page }, info) => {
+test('eight pages update through GET without reload controls, preserving open sections', async ({ page }, info) => {
   await installReads(page, { '/api/v1/bonds/market-data/': { schema_version: 'bond-market-read-v1', observed_at: '2026-10-31T02:00:00Z', data: { contracts: [], quote_count: 0, sources: [] } } })
   await page.route('**/api/v1/strategies/**', route => route.fulfill({ json:
     new URL(route.request().url()).pathname.endsWith('/current/') ? strategyContract.current : strategyContract.history }))
@@ -14,8 +14,8 @@ test('all nine pages update through GET without reload controls, preserving open
     else reads.set(path, (reads.get(path) ?? 0) + 1)
   })
   await page.clock.install()
-  for (const [view, endpoint] of Object.entries({ overview: 'overview', equity: 'equity', bonds: 'bonds/market-data', gold: 'gold',
-    cash: 'cash', strategy: 'strategies/current', risk: 'risk', history: 'history', settings: 'system/health' })) {
+  for (const [view, endpoint] of Object.entries({ overview: 'overview', equity: 'equity', bonds: 'bonds', gold: 'gold',
+    cash: 'cash', strategy: 'strategies/current', history: 'history', settings: 'system/health' })) {
     await page.goto('/' + view)
     const path = '/api/v1/' + endpoint + '/'
     await expect.poll(() => reads.get(path) ?? 0).toBeGreaterThan(0)

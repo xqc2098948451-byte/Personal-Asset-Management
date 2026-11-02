@@ -36,20 +36,19 @@ describe('independent status and exact metric display', () => {
     expect(mount(DataStatusBadge, { props: { status: 'STALE', asOfDate: '2025-04-01' } }).text()).toContain('2025-04-01')
     expect(mount(GoalPathBadge, { props: { status: 'BEHIND' } }).text()).toContain('落后于假设路径')
   })
-  it('preserves decimal text, original date and provenance; null is never zero', () => {
+  it('rounds calculated decimal text and hides source evidence; null is never zero', () => {
     const metric = { value: '12345678901234567890.12345678', unit: 'CNY', as_of_date: '2026-01-01',
       data_status: 'STALE' as const, not_evaluated_reason: null, provenance: [
         { source_kind: 'OFFICIAL', reference: { entity_type: 'bond_quote_observation', id: 'quote-1', version: 1 } },
       ] }
     const w = mount(MetricValue, { props: { metric } })
-    expect(w.text()).toContain(metric.value)
-    expect(w.text()).toContain(metric.as_of_date)
-    expect(w.text()).toContain(metric.provenance[0].source_kind)
-    expect(w.text()).toContain(metric.provenance[0].reference.id)
-    expect(w.text()).toContain('版本 1')
+    expect(w.get('[data-metric-value]').text()).toBe('12345678901234567890.12')
+    expect(w.text()).not.toContain(metric.as_of_date)
+    expect(w.text()).not.toContain(metric.provenance[0].reference.id)
     const absent = mount(MetricValue, { props: { metric: { ...metric, value: null,
       not_evaluated_reason: 'QUOTE_MISSING', data_status: 'MISSING' } } })
-    expect(absent.text()).toContain('QUOTE_MISSING')
+    expect(absent.text()).toContain('无法可靠评估')
+    expect(absent.text()).not.toContain('QUOTE_MISSING')
     expect(absent.get('[data-metric-value]').text()).toBe('—')
   })
   it('escapes source/reason text and keeps an explicitly supplied zero visible', () => {
@@ -58,8 +57,8 @@ describe('independent status and exact metric display', () => {
       as_of_date: '2026-01-01', data_status: 'FRESH', not_evaluated_reason: null,
       provenance: [{ source_kind: text, reference: { entity_type: 'market_source', id: 'source-1', version: 1 } }],
     } } })
-    expect(w.get('[data-metric-value]').text()).toBe('0')
-    expect(w.text()).toContain(text)
+    expect(w.get('[data-metric-value]').text()).toBe('0.00')
+    expect(w.text()).not.toContain(text)
     expect(w.find('script').exists()).toBe(false)
     w.unmount()
   })
@@ -81,7 +80,7 @@ describe('chart mapping and lifecycle', () => {
     expect(w.get('table').text()).toContain('12.50')
     expect(w.get('table').text()).toContain('缺失')
     expect(w.text()).toContain('月度已确认资产')
-    expect(w.text()).toContain('strategy-1')
+    expect(w.text()).not.toContain('strategy-1')
     expect(w.get('[role="img"]').attributes('aria-label')).toContain(chart.description)
     w.unmount()
   })

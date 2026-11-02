@@ -2,9 +2,9 @@ import { expect, test } from '@playwright/test'
 import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
 import { assertViewport, installReads } from './read-support'
 
-const labels = ['总览', '股票', '债券', '黄金', '现金', '策略设置', '风险提示', '历史报告', '系统设置']
+const labels = ['总览', '股票', '债券', '黄金', '现金', '策略设置', '历史报告', '系统监控']
 
-test('login, fixed nine business routes, keyboard navigation and explicit logout', async ({ page }, testInfo) => {
+test('login, eight business routes, keyboard navigation and explicit logout', async ({ page }, testInfo) => {
   await installReads(page)
   let authenticated = false
   const requests: string[] = [], errors: string[] = []
@@ -38,13 +38,13 @@ test('login, fixed nine business routes, keyboard navigation and explicit logout
   await expect(page).toHaveURL(/\/bonds$/)
   const nav = page.getByRole('navigation', { name: '主导航' })
   await expect(nav.getByRole('link')).toHaveText(labels.map((name, i) => `${String(i + 1).padStart(2, '0')}${name}`))
-  await expect(nav.getByRole('link')).toHaveCount(9)
+  await expect(nav.getByRole('link')).toHaveCount(8)
   for (const label of labels) {
     await nav.getByRole('link', { name: label }).click()
     await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page')
     if (label === '策略设置') {
-      await expect(page.locator('[data-strategy-field]')).toHaveCount(75)
-      await expect(page.getByRole('button', { name: '预览变更', exact: true })).toBeVisible()
+      await expect(page.locator('[data-strategy-field]')).toHaveCount(55)
+      await expect(page.getByText('可连续修改多个参数，保存前不会改变当前生效版本。')).toBeVisible()
       await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
     } else await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
   }

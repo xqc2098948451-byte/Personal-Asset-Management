@@ -11,9 +11,9 @@ afterEach(() => { api.state.authenticated = null })
 const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { transport }, global: { stubs: { ManualConfirmationDrawer: true, ChartPanel: true } } })
 
 describe('WU035 monthly cash facts', () => {
-  it('shows the three frozen categories, monthly dates, purpose and missing expense coverage', async () => {
+  it('shows the three cash categories, purpose and missing expense coverage', async () => {
     const w = mount(CashView, options()); await flushPromises()
-    for (const text of ['现金总额', '应急现金', '投资现金', '待分配现金', '账户 / 存放明细', '计划用途', '生活费覆盖月数', '3000', '1000', '2026-10-12', '月度生活费假设缺失', '月度人工确认', '不进入战略分母']) expect(w.text()).toContain(text)
+    for (const text of ['现金总额', '应急现金', '投资现金', '待分配现金', '账户 / 存放明细', '计划用途', '生活费覆盖月数', '3000', '1000', '月度生活费假设缺失', '不进入战略分母']) expect(w.text()).toContain(text)
     expect(w.findAll('[data-metric-value]')[0]!.text()).toBe('—')
     expect(w.text()).toContain('账户 / 存放'); expect(w.text()).toContain('仍为现金')
     expect(w.text()).not.toContain('人工确认日期')
@@ -30,20 +30,19 @@ describe('WU035 monthly cash facts', () => {
     expect(w.text()).toContain('计划用途未填写'); expect(w.text()).toContain('不代表已配置到目标资产')
     expect(w.text()).not.toContain('intended asset'); w.unmount()
   })
-  it.each(['FRESH', 'STALE', 'MISSING', 'CONFLICT'])('keeps independent %s data state without inventing investment risk', async status => {
+  it.each(['FRESH', 'STALE', 'MISSING', 'CONFLICT'])('keeps %s diagnostics out of the cash page', async status => {
     const cash = clone(wire.assets.cash); cash.data.data_status = status
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.find(`[data-state="${status}"]`).exists()).toBe(true)
+    expect(w.find(`[data-state="${status}"]`).exists()).toBe(false)
     expect(w.text()).not.toContain('需人工检查'); w.unmount()
   })
-  it('reads immutable original snapshots and preserves null gaps, original strategy and dates', async () => {
+  it('reads immutable original snapshots and preserves null gaps without source metadata', async () => {
     const transport = fixtureTransport(), w = mount(CashView, options(transport)); await flushPromises()
     const chart = w.getComponent({ name: 'ChartPanel' }).props('chart')
     expect(chart.title).toBe('现金月度历史'); expect(chart.series).toHaveLength(3)
     expect(chart.series[0].values.slice(0, 11)).toEqual(Array(11).fill(null))
     expect(chart.series[2].values.at(-1)).toBe('1000')
-    expect(w.text()).toContain(wire.history.snapshot_original.data.effective.strategy.id)
-    expect(w.text()).toContain(wire.history.snapshot_original.data.effective.publication.valuation_date)
+    expect(w.text()).not.toContain(wire.history.snapshot_original.data.effective.strategy.id)
     expect(transport.calls.filter(call => call.path.includes('/snapshots/')).every(call => call.path.endsWith('?mode=ORIGINAL'))).toBe(true)
     w.unmount()
   })
@@ -52,13 +51,14 @@ describe('WU035 monthly cash facts', () => {
     expect(w.text()).toContain('3000'); expect(w.text()).toContain('历史暂不可用')
     expect(w.find('[role="alert"]').exists()).toBe(true); w.unmount()
   })
-  it('preserves original historical data/risk/coverage and missing reasons independently of current facts', async () => {
+  it('keeps historical source issues out of the cash balance table', async () => {
     const snapshot = clone(wire.history.snapshot_original)
     Object.assign(snapshot.data.effective, { data_status: 'CONFLICT', investment_risk_status: 'YELLOW', coverage_status: 'PARTIAL', missing_reasons: ['SYNTHETIC_HISTORY_MISSING'] })
     const path = `/api/v1/history/snapshots/${snapshot.data.artifact_id}/?mode=ORIGINAL`
     const w = mount(CashView, options(fixtureTransport({ [path]: snapshot }))); await flushPromises()
-    const history = w.get('[aria-label="现金逐月原件与策略"]')
-    for (const text of ['历史数据状态', '历史投资风险', '覆盖状态', '数据冲突', '需关注', '部分可用', 'SYNTHETIC_HISTORY_MISSING']) expect(history.text()).toContain(text)
+    const history = w.get('[aria-label="现金逐月余额"]')
+    expect(history.text()).toContain('2026-10')
+    expect(history.text()).not.toContain('SYNTHETIC_HISTORY_MISSING')
     w.unmount()
   })
   it('keeps a null monthly point when original integrity fails', async () => {
@@ -101,7 +101,7 @@ describe('WU035 monthly cash facts', () => {
     const transport = { request: async <T,>(path: string) => { if (fail && path === '/api/v1/cash/') throw new ApiError(503, 'UNAVAILABLE'); return original.request<T>(path) } }
     const w = mount(CashView, options(transport)); await flushPromises(); fail = true
     w.getComponent({ name: 'ResourceFeedback' }).vm.$emit('retry'); await flushPromises()
-    expect(w.text()).toContain('保留上次成功视图'); expect(w.text()).toContain('2026-10-12'); w.unmount()
+    expect(w.text()).toContain('保留上次成功视图'); w.unmount()
   })
   it('opens focused add and row edit, hides global controls and refreshes after saved', async () => {
     const transport = fixtureTransport(), w = mount(CashView, options(transport)); await flushPromises()

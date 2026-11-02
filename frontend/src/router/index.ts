@@ -9,7 +9,6 @@ import BondsView from '../views/BondsView.vue'
 import GoldView from '../views/GoldView.vue'
 import CashView from '../views/CashView.vue'
 import StrategyView from '../views/StrategyView.vue'
-import RiskView from '../views/RiskView.vue'
 import HistoryView from '../views/HistoryView.vue'
 import SettingsView from '../views/SettingsView.vue'
 
@@ -20,9 +19,8 @@ export const navigation = [
   { path: '/gold', label: '黄金', component: GoldView },
   { path: '/cash', label: '现金', component: CashView },
   { path: '/strategy', label: '策略设置', component: StrategyView },
-  { path: '/risk', label: '风险提示', component: RiskView },
   { path: '/history', label: '历史报告', component: HistoryView },
-  { path: '/settings', label: '系统设置', component: SettingsView },
+  { path: '/settings', label: '系统监控', component: SettingsView },
 ] as const
 
 export function nextRoute(value: unknown): string {
@@ -32,6 +30,7 @@ export function nextRoute(value: unknown): string {
 export function createAppRouter(history: RouterHistory = createWebHistory(), client: ApiClient = api) {
   const router = createRouter({ history, routes: [
     { path: '/auth/login', name: 'login', component: LoginView },
+    { path: '/risk', redirect: '/overview' },
     { path: '/', component: AppShell, children: [
       { path: '', redirect: '/overview' },
       ...navigation.map(item => ({ path: item.path.slice(1), name: item.path.slice(1),

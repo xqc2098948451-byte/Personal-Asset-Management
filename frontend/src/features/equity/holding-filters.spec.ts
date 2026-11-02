@@ -24,7 +24,7 @@ describe('equity held-fund bucket filter and ten-row pagination', () => {
     expect(w.findAll('button').some(b => b.text() === '归档')).toBe(false)
     expect(w.get('.holdings-table tbody tr').findAll('button').some(b => b.text() === '修改')).toBe(true)
     expect(w.text()).not.toContain('归档需要预览和确认')
-    expect(w.text()).toContain('人工确认'); w.unmount()
+    expect(w.get('.holdings-table thead').text()).not.toContain('人工确认'); w.unmount()
   })
   it('shows 10/10/5 rows and bounds the first/last pages', async () => {
     const w = mount(EquityView, options(fixtureTransport({ '/api/v1/equity/': account() }))); await flushPromises()

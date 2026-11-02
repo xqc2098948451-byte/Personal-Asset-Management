@@ -4,14 +4,17 @@ import { ApiClient } from '../api/client'
 import { createAppRouter, navigation, nextRoute } from './index'
 
 describe('frozen navigation and server session boundary', () => {
-  it('has exactly the frozen nine routes in order, without a data/goal navigation item', () => {
+  it('has the eight navigation routes and redirects the retired risk page', async () => {
     expect(navigation.map(item => [item.path, item.label])).toEqual([
       ['/overview', '总览'], ['/equity', '股票'], ['/bonds', '债券'], ['/gold', '黄金'],
-      ['/cash', '现金'], ['/strategy', '策略设置'], ['/risk', '风险提示'], ['/history', '历史报告'], ['/settings', '系统设置'],
+      ['/cash', '现金'], ['/strategy', '策略设置'], ['/history', '历史报告'], ['/settings', '系统监控'],
     ])
     expect(nextRoute('https://example.com')).toBe('/overview')
     expect(nextRoute('//example.com')).toBe('/overview')
     expect(nextRoute('/bonds')).toBe('/bonds')
+    const router = createAppRouter(createMemoryHistory(), new ApiClient(vi.fn().mockResolvedValue(new Response('{"authenticated":true}'))))
+    await router.push('/risk')
+    expect(router.currentRoute.value.path).toBe('/overview')
   })
   it('redirects expired sessions to login preserving only a valid route, and checks again on navigation', async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(new Response('{"code":"AUTH_REQUIRED"}', { status: 403 }))

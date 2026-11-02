@@ -3,6 +3,7 @@ import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { init } from 'echarts'
 import type { ChartData } from '../api/types'
 import { chartOptions } from '../charts/options'
+import { fixedDecimal } from '../features/read/format'
 type ChartInstance = { setOption: (options: ReturnType<typeof chartOptions>, notMerge?: boolean) => void;
   resize: () => void; dispose: () => void }
 const props = defineProps<{ chart: ChartData; createChart?: (element: HTMLElement) => ChartInstance }>()
@@ -24,16 +25,14 @@ onBeforeUnmount(() => { observer?.disconnect(); window.removeEventListener('resi
 <template>
   <section class="common-card chart-panel">
     <h2>{{ chart.title }}</h2><p>{{ chart.description }}</p>
-    <p class="data-date">口径：{{ chart.basis }} · 策略版本：{{ chart.strategy_version_ref ? `${chart.strategy_version_ref.id} / ${chart.strategy_version_ref.version ?? '未提供'}` : '未提供' }}</p>
+    <p class="read-note">口径：{{ chart.basis }}</p>
     <div ref="canvas" class="chart-canvas" role="img" :aria-label="`${chart.title}：${chart.description}；单位 ${chart.unit}`"></div>
     <details open><summary>查看数据表</summary>
       <div class="table-scroll"><table><caption>{{ chart.title }} · {{ chart.unit }}</caption>
         <thead><tr><th scope="col">日期</th><th v-for="series in chart.series" :key="series.name" scope="col">{{ series.name }}</th></tr></thead>
         <tbody><tr v-for="(day, index) in chart.dates" :key="`${day}-${index}`"><th scope="row">{{ day }}</th>
-          <td v-for="series in chart.series" :key="series.name">{{ series.values[index] === null ? '缺失' : series.values[index] }}</td></tr></tbody>
+          <td v-for="series in chart.series" :key="series.name">{{ series.values[index] === null ? '缺失' : fixedDecimal(series.values[index]!, 2) }}</td></tr></tbody>
       </table></div>
     </details>
-    <ul v-if="chart.provenance.length" class="data-date" aria-label="图表数据依据"><li v-for="source in chart.provenance" :key="`${source.reference.entity_type}:${source.reference.id}:${source.reference.version}`">{{ source.source_kind }} · {{ source.reference.entity_type }} · {{ source.reference.id }} · 版本 {{ source.reference.version ?? '未提供' }}</li></ul>
-    <p v-else class="data-date">暂无来源记录</p>
   </section>
 </template>

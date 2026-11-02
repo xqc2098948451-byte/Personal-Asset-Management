@@ -52,15 +52,14 @@ describe('automatic page reads', () => {
     expect(w.text()).toContain('第 2 页')
     expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
   })
-  it('replaces the reload button with periodic data updates without resetting the confirmation dates', async () => {
+  it('updates cash periodically without showing source dates or a manual reload button', async () => {
     const { wrapper, data, reads } = setup(); await flushPromises()
-    await wrapper.get('input[type="date"]').setValue('2026-10-01')
     data.data.investment_cash.value = '123.45'
     await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
     expect(wrapper.text()).toContain('123.45')
     expect(reads()).toBe(2)
     expect(wrapper.findAll('button').some(b => b.text() === '重新读取')).toBe(false)
-    expect((wrapper.get('input[type="date"]').element as HTMLInputElement).value).toBe('2026-10-01')
+    expect(wrapper.find('input[type="date"]').exists()).toBe(false)
   })
   it('pauses hidden/offline pages and reads fresh data on return without duplicate focus requests', async () => {
     const { reads } = setup(); await flushPromises()

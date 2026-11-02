@@ -24,7 +24,7 @@ describe('bond quote filtering and presentation', () => {
     const { w, transport } = await view()
     expect(w.text()).not.toContain('已采集债券资料')
     expect(transport.calls).not.toContain('/api/v1/bonds/market-data/')
-    expect(w.text()).toContain('报价日期'); expect(w.text()).toContain('2026-10-12'); w.unmount()
+    expect(w.text()).toContain('报价可用性'); expect(w.text()).not.toContain('报价日期'); w.unmount()
   })
   it('pages ten rows and applies combined maturity/category filters locally', async () => {
     const { w, transport } = await view(), before = transport.calls.length

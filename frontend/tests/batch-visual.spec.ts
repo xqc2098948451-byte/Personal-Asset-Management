@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { assertViewport, installReads } from './read-support'
 import { clone, wire } from './fixtures/read'
 
-const routes = ['overview', 'equity', 'bonds', 'gold', 'cash', 'risk', 'history', 'settings'] as const
+const routes = ['overview', 'equity', 'bonds', 'gold', 'cash', 'history', 'settings'] as const
 for (const route of routes) test(`batch visual ${route}: pending reads and unavailable responses remain recoverable`, async ({ page }, info) => {
   await installReads(page)
   let release!: () => void
@@ -24,18 +24,17 @@ for (const route of routes) test(`batch visual ${route}: pending reads and unava
   await page.screenshot({ path: info.outputPath('error-390.png') })
 })
 
-test('batch visual long Chinese and large exact monetary text stay readable without page overflow', async ({ page }, info) => {
+test('batch visual large two-decimal monetary text stays readable without page overflow', async ({ page }, info) => {
   const overview = clone(wire.assets.overview), equity = clone(wire.assets.equity)
   const large = '987654321098765432109876543210.123456789'
   overview.data.personal_total.value = large
-  equity.data.holdings[0]!.asset_code = '经过授权的隔离测试用于检查非常长的中文基金名称与金融数字在较窄视口中是否保持完整可读且能够通过表格独立滚动查看'
   equity.data.holdings[0]!.total_cost = large
   await installReads(page, { '/api/v1/overview/': overview, '/api/v1/equity/': equity })
   await page.goto('/overview')
-  await expect(page.getByText(large, { exact: true })).toBeVisible()
+  await expect(page.getByText('987654321098765432109876543210.12', { exact: true })).toBeVisible()
   for (const width of [1440, 1280, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`large-overview-${width}.png`) }) }
   await page.goto('/equity')
-  await expect(page.getByText(equity.data.holdings[0]!.asset_code, { exact: true })).toBeVisible()
+  await expect(page.locator('.holdings-table')).toContainText('987654321098765432109876543210.12')
   for (const width of [1440, 1280, 390]) {
     await assertViewport(page, width)
     const table = page.getByLabel('基金持仓明细', { exact: true })

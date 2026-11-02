@@ -5,12 +5,11 @@ import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import ChartPanel from '../components/ChartPanel.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
-import DataStatusBadge from '../components/DataStatusBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { goalData, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
 import type { Envelope, Goal } from '../features/read/contracts'
 import { bool, shape } from '../features/read/decode'
-import { amount, label, reason } from '../features/read/format'
+import { amount, explain, label, reason } from '../features/read/format'
 import { loadMonthly, monthlyChart } from '../features/read/monthly'
 import type { MonthlyPoint } from '../features/read/monthly'
 import { problem, useResource } from '../features/read/resource'
@@ -41,6 +40,9 @@ const allocations = computed(() => data.value ? [
   { key: 'gold', name: '黄金', value: data.value.gold, weight: data.value.top_level_weights.gold },
   { key: 'cash', name: '投资现金', value: data.value.investment_cash, weight: data.value.top_level_weights.cash },
 ] : [])
+const attentionModules = new Set(['ALLOCATION', 'BOND_DURATION', 'BOND_YTM', 'LIQUIDITY'])
+const attention = computed(() => data.value?.known_findings.filter(row => attentionModules.has(row.definition.module) && ['RED', 'YELLOW'].includes(row.status)) ?? [])
+const undecidable = computed(() => data.value?.unknown_rules.filter(row => attentionModules.has(row.definition.module)) ?? [])
 const trend = computed(() => monthlyChart(state.value?.monthly.points ?? [], [{ key: 'allocation.personal_total', name: '总资产' }], '总资产月度变化'))
 const path = computed(() => {
   const goal = state.value?.goal
@@ -59,12 +61,20 @@ const path = computed(() => {
         <section class="common-card"><MetricValue compact label="投资资产" :metric="data.strategic_base" /><p class="read-note">战略配置比例分母，按生效策略计算。</p></section>
         <section class="common-card"><MetricValue compact label="现金合计" :metric="data.cash_total" /></section>
         <section class="common-card"><MetricValue compact v-if="state.goal" label="长期目标完成度" :metric="state.goal.data.completion" /><template v-else><span class="metric-label">长期目标完成度</span><p>—</p><p class="read-note">目标资料暂不可用。</p></template></section></div>
+      <section class="common-card attention-card"><h2>当前需注意事项</h2>
+        <p v-if="!attention.length && !undecidable.length && data.investment_risk_status !== 'NOT_EVALUATED'" class="read-empty">当前没有需要关注的配置或债券指标。</p>
+        <div v-if="attention.length" class="table-scroll" tabindex="0" aria-label="当前需注意事项"><table><thead><tr><th>状态</th><th>事项</th><th>当前值</th><th>目标 / 阈值</th><th>提示</th></tr></thead><tbody>
+          <tr v-for="row in attention" :key="`${row.definition.rule_id}:${row.definition.scope}`"><td><span class="status-badge" :data-state="row.status">{{ label(row.status) }}</span></td><th scope="row">{{ label(row.definition.module) }} · {{ label(row.definition.scope) }}</th>
+            <td>{{ explain(row.current, row.definition.unit, 2) }}</td><td>{{ explain(row.target, row.definition.unit, 2) }}</td><td>{{ reason(row.reason) }}</td></tr>
+        </tbody></table></div>
+        <p v-if="undecidable.length || data.investment_risk_status === 'NOT_EVALUATED'" class="read-note">{{ undecidable.length ? `${undecidable.length} 项配置或债券指标` : '当前风险' }}暂无法判断；具体数据问题请查看系统监控。</p>
+      </section>
       <section class="common-card"><h2>战略配置</h2><div class="allocation-grid"><div v-for="item in allocations" :key="item.key">
-        <MetricValue compact :label="item.name" :metric="item.value" /><p>配置比例：{{ amount(item.weight.value, item.weight.unit) }}</p>
-        <p class="read-note">数据日期 {{ item.weight.as_of_date ?? '未提供' }}；{{ item.weight.value === null ? reason(item.weight.not_evaluated_reason) : '比例由服务端计算' }}</p>
+        <MetricValue compact :label="item.name" :metric="item.value" /><p>配置比例：{{ amount(item.weight.value, item.weight.unit, 2) }}</p>
+        <p class="read-note">{{ item.weight.value === null ? reason(item.weight.not_evaluated_reason) : '比例由服务端计算' }}</p>
       </div></div>
       <div class="table-scroll" tabindex="0" aria-label="现金口径"><table><caption>三类现金与战略分母</caption><thead><tr><th>应急现金</th><th>投资现金</th><th>待分配现金</th></tr></thead>
-        <tbody><tr><td>{{ amount(data.emergency_cash.value) }}</td><td>{{ amount(data.investment_cash.value) }}</td><td>{{ amount(data.pending_allocation_cash.value) }}</td></tr></tbody></table></div>
+        <tbody><tr><td>{{ amount(data.emergency_cash.value, 'CNY', 2) }}</td><td>{{ amount(data.investment_cash.value, 'CNY', 2) }}</td><td>{{ amount(data.pending_allocation_cash.value, 'CNY', 2) }}</td></tr></tbody></table></div>
         <p class="read-note">应急现金{{ state.denominator === null ? '是否进入战略分母：无法确认' : state.denominator ? '按当前策略计入战略分母' : '计入总资产，不进入战略分母' }}。待分配现金仍为现金，计划用途不代表已配置到目标资产。</p>
         <p v-if="state.denominatorProblem" role="alert">{{ state.denominatorProblem }}</p>
       </section>
@@ -79,9 +89,12 @@ const path = computed(() => {
       </section>
       <section v-if="!state.monthly.points.length || state.historyProblem" class="common-card"><h2>总资产月度变化</h2><p :role="state.historyProblem ? 'alert' : undefined">{{ state.historyProblem || '尚无月度原始快照，资产变化不可用。' }}</p></section>
       <template v-else><ChartPanel :chart="trend" /><p v-if="state.monthly.partial" role="status" class="read-notice">历史部分可用：含缺月、历史数据问题或覆盖不足；不可用数值保留空段。当前最多读取最近一百份历史索引。</p>
-        <details open><summary>逐月策略、历史状态与原件依据</summary><div class="table-scroll" tabindex="0" aria-label="逐月依据"><table><thead><tr><th>月份</th><th>数据日期</th><th>历史策略</th><th>当时数据与风险</th><th>覆盖 / 原件</th></tr></thead><tbody>
-          <tr v-for="row in state.monthly.points" :key="row.period"><th scope="row">{{ row.period }}</th><td>{{ row.dataDate ?? '未提供' }}</td><td>{{ row.strategyId ?? '未提供' }}</td><td><DataStatusBadge hide-unavailable :status="row.dataStatus" /><small>当时投资风险：{{ label(row.riskStatus) }}</small></td><td>{{ row.problem ?? '原件可读' }} · {{ row.coverageStatus === 'COMPLETE' ? '当时覆盖完整' : '当时覆盖不足或未知' }}<small>{{ row.missingReasons.join('；') }}</small><small>{{ row.originalHash }}</small></td></tr>
+        <details open><summary>逐月策略与历史状态</summary><div class="table-scroll" tabindex="0" aria-label="逐月依据"><table><thead><tr><th>月份</th><th>历史策略</th><th>当时投资风险</th></tr></thead><tbody>
+          <tr v-for="row in state.monthly.points" :key="row.period"><th scope="row">{{ row.period }}</th><td>{{ row.strategyId ?? '未提供' }}</td><td>{{ label(row.riskStatus) }}</td></tr>
         </tbody></table></div></details></template>
     </template>
   </div>
 </template>
+<style scoped>
+.attention-card table { min-width: 720px; }
+</style>
