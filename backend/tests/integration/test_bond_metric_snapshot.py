@@ -246,3 +246,39 @@ def test_new_metric_fence_failure_does_not_publish(all_sources):
     with pytest.raises(ValueError,match='STALE_JOB_CONTEXT'):
         refresh_metrics(all_sources['store'],at=datetime(2026,11,1,1,tzinfo=timezone.utc),write_guard=fence)
     assert not BondMetricSnapshot.objects.exists()
+
+
+def test_mid_batch_stop_guard_blocks_next_insert_outside_transaction(all_sources):
+    from pam.market.bond_metric_store import refresh_metrics
+    from pam.market.models import BondMetricSnapshot
+    checks=[]
+    def progress():
+        assert not connection.in_atomic_block
+        checks.append(1)
+        if len(checks)>1:raise ValueError('TRIAL_STOP')
+    with pytest.raises(ValueError,match='TRIAL_STOP'):
+        refresh_metrics(all_sources['store'],at=datetime(2026,11,1,1,tzinfo=timezone.utc),progress_guard=progress)
+    assert BondMetricSnapshot.objects.count()==1
+
+
+def test_metric_progress_scope_checks_stop_clock_and_original_profile(all_sources,tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from hashlib import sha256
+    from pam.jobs import trial_runtime
+    from pam.config import trial_lifecycle
+    raw=b'fixed test profile'
+    (tmp_path/'trial-profile.json').write_bytes(raw)
+    for n in('test-lifetime.json','trial-start.json'):
+        (tmp_path/n).write_bytes(b'{"state":"RUNNING"}')
+    for f in tmp_path.iterdir():f.chmod(0o600)
+    profile=SimpleNamespace(config_root=tmp_path,profile_sha256=sha256(raw).hexdigest())
+    window=trial_lifecycle.LifetimeWindow(datetime(2026,11,1,tzinfo=timezone.utc),datetime(2026,11,2,tzinfo=timezone.utc))
+    monkeypatch.setattr(trial_lifecycle,'_window',lambda *_:window)
+    at=datetime(2026,11,1,1,tzinfo=timezone.utc)
+    trial_runtime._metric_progress_scope(profile,at=at)
+    marker=tmp_path/'STOP_REQUESTED';marker.write_bytes(b'STOP')
+    with pytest.raises(ValueError,match='STOP'):trial_runtime._metric_progress_scope(profile,at=at)
+    marker.unlink()
+    with pytest.raises(ValueError,match='expired'):trial_runtime._metric_progress_scope(profile,at=window.expires_at)
+    (tmp_path/'trial-profile.json').write_bytes(raw+b'changed')
+    with pytest.raises(ValueError,match='profile changed'):trial_runtime._metric_progress_scope(profile,at=at)

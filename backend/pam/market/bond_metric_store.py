@@ -79,7 +79,7 @@ def current_metrics(quote_ids):
     return {r.quote_id:r for r in BondMetricSnapshot.objects.filter(input_key__in=keys).select_related('reference')}
 
 
-def refresh_metrics(store,*,at=None,guard=lambda:None,write_guard=lambda:None):
+def refresh_metrics(store,*,at=None,guard=lambda:None,write_guard=lambda:None,progress_guard=lambda:None):
     """Check batch scope at both boundaries and fence each short insert."""
     from .models import BondQuoteCurrent,BondReferenceSnapshot,BondMetricSnapshot
     from .bond_quote_store import accepted_quote,accepted_quote_group
@@ -106,6 +106,7 @@ def refresh_metrics(store,*,at=None,guard=lambda:None,write_guard=lambda:None):
             # The initial guard verifies the immutable release/profile once.
             # The DB-only fence checks the live lease, attempt and versions on
             # every insert, without repeatedly hashing the complete release.
+            progress_guard()
             def save():
                 write_guard()
                 row,_=BondMetricSnapshot.objects.get_or_create(input_key=key,defaults=dict(quote=q,reference=r,

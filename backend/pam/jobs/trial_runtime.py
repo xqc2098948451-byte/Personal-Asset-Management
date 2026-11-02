@@ -223,6 +223,19 @@ def _same_inputs(owner_id, config):
         and manifest.get('bond_metric_policy_version')==expected_policy)
 
 
+def _metric_progress_scope(profile, *, at):
+    """Cheap per-insert file/time boundary; complete release seals are batch checks."""
+    from hashlib import sha256
+    from pam.config.trial_profile import private_bytes, strict_json
+    from pam.config.trial_lifecycle import validate_trial_lifetime
+    require_utc(at)
+    marker=profile.config_root/'STOP_REQUESTED'
+    if marker.exists()or marker.is_symlink():raise ValueError('Trial STOP requested.')
+    if sha256(private_bytes(profile.config_root/'trial-profile.json')).hexdigest()!=profile.profile_sha256:
+        raise ValueError('Trial profile changed during operation.')
+    validate_trial_lifetime(profile,strict_json(private_bytes(profile.config_root/'test-lifetime.json')),now=at)
+
+
 def trial_valuation_handler(profile, owners, *, clock=timezone.now):
     from .valuation_refresh import ValuationRefreshJob
     def handler(context):
@@ -233,6 +246,7 @@ def trial_valuation_handler(profile, owners, *, clock=timezone.now):
             from pam.market.evidence import BodyStore
             refresh_metrics(BodyStore(profile.data_root/'raw-bodies'),at=clock(),
                 guard=lambda:check_job_scope(profile,context,'publication'),
+                progress_guard=lambda:_metric_progress_scope(profile,at=clock()),
                 write_guard=lambda:_check_context(context))
         config = accepted_input_config(profile, context, at=clock())
         if _same_inputs(profile.synthetic_owner_id, config):
