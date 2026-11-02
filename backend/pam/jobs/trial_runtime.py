@@ -232,7 +232,8 @@ def trial_valuation_handler(profile, owners, *, clock=timezone.now):
             from pam.market.bond_metric_store import refresh_metrics
             from pam.market.evidence import BodyStore
             refresh_metrics(BodyStore(profile.data_root/'raw-bodies'),at=clock(),
-                guard=lambda:check_job_scope(profile,context,'publication'))
+                guard=lambda:check_job_scope(profile,context,'publication'),
+                write_guard=lambda:_check_context(context))
         config = accepted_input_config(profile, context, at=clock())
         if _same_inputs(profile.synthetic_owner_id, config):
             check_job_scope(profile, context, 'publication')

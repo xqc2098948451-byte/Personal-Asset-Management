@@ -144,11 +144,20 @@ def test_old_capture_passes_original_contract_payloads_to_readiness(all_sources,
     assert [r.payload]in seen
 
 
-def test_empty_new_schema_can_roll_back_before_activation(env):
+def test_empty_metrics_rollback_is_only_available_before_irreversible_disclosure_activation(env):
     from django.db.migrations.executor import MigrationExecutor
+    from django.db.migrations.exceptions import IrreversibleError
     from pam.market.models import BondMetricSnapshot
     assert BondMetricSnapshot.objects.count()==0
     executor=MigrationExecutor(connection);targets=executor.loader.graph.leaf_nodes()
+    if ('market','0023_fund_live_disclosure')in executor.loader.applied_migrations:
+        # The published forward-only disclosure schema must never be reversed
+        # just to exercise the older metrics pre-activation rollback contract.
+        before=set(connection.introspection.table_names())
+        with pytest.raises(IrreversibleError):
+            executor.migrate([('market','0021_bond_reference_snapshot')])
+        assert set(connection.introspection.table_names())==before
+        return
     executor.migrate([('market','0021_bond_reference_snapshot')])
     assert 'market_bondmetricsnapshot'not in connection.introspection.table_names()
     MigrationExecutor(connection).migrate(targets)
@@ -206,3 +215,28 @@ def test_accepted_group_decodes_shared_snapshot_once_and_cached_refresh_skips_it
     calls.clear()
     assert {r.pk for r in refresh_metrics(all_sources['store'])}=={r.pk for r in rows}
     assert calls==[]
+
+
+def test_new_metrics_keep_scope_checks_outside_short_write(all_sources):
+    from pam.core.transactions import run_short_write
+    from pam.market.bond_metric_store import refresh_metrics
+    checks=[]
+    def scope():
+        assert not connection.in_atomic_block
+        run_short_write(lambda: checks.append('scope'))
+    rows=refresh_metrics(all_sources['store'],at=datetime(2026,11,1,1,tzinfo=timezone.utc),
+        guard=scope)
+    assert len(rows)==2
+    assert len(checks)>=2
+    assert all(r.payload['status']=='NOT_EVALUATED'for r in rows)
+
+
+def test_new_metric_fence_failure_does_not_publish(all_sources):
+    from pam.market.bond_metric_store import refresh_metrics
+    from pam.market.models import BondMetricSnapshot
+    def fence():
+        assert connection.in_atomic_block
+        raise ValueError('STALE_JOB_CONTEXT')
+    with pytest.raises(ValueError,match='STALE_JOB_CONTEXT'):
+        refresh_metrics(all_sources['store'],at=datetime(2026,11,1,1,tzinfo=timezone.utc),write_guard=fence)
+    assert not BondMetricSnapshot.objects.exists()

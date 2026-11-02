@@ -79,7 +79,7 @@ def current_metrics(quote_ids):
     return {r.quote_id:r for r in BondMetricSnapshot.objects.filter(input_key__in=keys).select_related('reference')}
 
 
-def refresh_metrics(store,*,at=None,guard=lambda:None):
+def refresh_metrics(store,*,at=None,guard=lambda:None,write_guard=lambda:None):
     """Bounded current147/1024 corpus; retained bodies only; idempotent inserts."""
     from .models import BondQuoteCurrent,BondReferenceSnapshot,BondMetricSnapshot
     from .bond_quote_store import accepted_quote,accepted_quote_group
@@ -104,8 +104,11 @@ def refresh_metrics(store,*,at=None,guard=lambda:None):
                 if r.evidence.body_id not in bodies:bodies[r.evidence.body_id]=store.read(r.evidence.body_id)
                 body=bodies[r.evidence.body_id]
             payload=build_payload(q,r,body);key=input_key(q,r)
+            # Scope checks include file IO and their own short transaction.
+            # Only the DB-only job fence belongs inside the insertion boundary.
+            guard()
             def save():
-                guard()
+                write_guard()
                 row,_=BondMetricSnapshot.objects.get_or_create(input_key=key,defaults=dict(quote=q,reference=r,
                     payload=payload,payload_hash=digest(payload),computed_at=at))
                 return row
