@@ -110,9 +110,9 @@ def sync_scope(store,owners,*,as_of):
     # The current admitted quotation profile binds exactly bank0002. A future
     # bank needs its own admitted profile/source; never silently merge sources.
     pairs=[]
-    for row in BondQuoteSide.objects.filter(pk__in=current).select_related('snapshot__source'):
-        if row.snapshot.source.identifier!='SOURCE05':raise ValueError('BOND_REFERENCE_BANK_SCOPE_UNDECLARED')
-        pairs.append(('0002',row.instrument_code))
+    for code,source in BondQuoteSide.objects.filter(pk__in=current).values_list('instrument_code','snapshot__source__identifier'):
+        if source!='SOURCE05':raise ValueError('BOND_REFERENCE_BANK_SCOPE_UNDECLARED')
+        pairs.append(('0002',code))
     scoped=bank_code_inventory(pairs)
     codes=set(scoped['reference_codes'])|set(protected)
     if len(codes)>1024:raise ValueError('BOND_REFERENCE_SCOPE_BOUND')

@@ -203,6 +203,20 @@ def test_bulk_cache_lookup_does_not_decode_large_quote_manifest_per_side(all_sou
     assert len(found)==2 and calls==[]
 
 
+def test_reference_bank_inventory_does_not_expand_shared_manifest_per_side(all_sources,monkeypatch):
+    from pam.market.models import BondQuoteSnapshot,BondQuoteCurrent
+    from pam.market.bond_reference_job import sync_scope
+    from datetime import date
+    field=BondQuoteSnapshot._meta.get_field('manifest');decode=field.from_db_value;calls=[]
+    def count(*a,**k):calls.append(1);return decode(*a,**k)
+    monkeypatch.setattr(field,'from_db_value',count)
+    codes=sync_scope(all_sources['store'],all_sources['owners'],as_of=date(2026,11,2))
+    assert set(codes)==set(BondQuoteCurrent.objects.values_list('instrument_code',flat=True))
+    # One complete validation per immutable snapshot; bank/code projection
+    # must not load its large manifest again for each quotation side.
+    assert len(calls)==1
+
+
 def test_accepted_group_decodes_shared_snapshot_once_and_cached_refresh_skips_it(all_sources,monkeypatch):
     from pam.market.models import BondQuoteSnapshot
     from pam.market.bond_quote_store import accepted_quote_group
