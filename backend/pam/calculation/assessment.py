@@ -299,7 +299,8 @@ def calculate(capture):
             if selected and selected.get('input_kind')=='fund_disclosure':
                 fact=dict(model='fund_disclosure',identity=selected['disclosure_identity'],data=dict(
                     status=selected['status'],effective_date=selected['effective_date'],source_date=selected['source_date'],
-                    constraint_scope=selected['scope'],channel=selected['channel'],limit_text=selected['limit'],limit_unit=selected['limit_unit']))
+                    constraint_scope=selected['scope'],channel=selected['channel'],limit_text=selected['limit'],limit_unit=selected['limit_unit'],
+                    threshold_inclusive=selected['threshold_inclusive'],aggregation_codes=selected['aggregation_codes']))
             elif selected and selected.get('reason')=='CONFLICTING_DISCLOSURES':fact=None
         raw = fact['data']['status'] if fact else 'UNKNOWN'
         state = {'OPEN': ExecutionState.NORMAL, 'LIMITED': ExecutionState.CONSTRAINED,
@@ -325,7 +326,9 @@ def calculate(capture):
             constraint_scope=fact['data']['constraint_scope'] if fact else None,
             channel=fact['data']['channel'] if fact else None,
             limit_text=fact['data']['limit_text'] if fact else None,
-            limit_unit=fact['data']['limit_unit'] if fact else None))
+            limit_unit=fact['data']['limit_unit'] if fact else None,
+            threshold_inclusive=fact['data'].get('threshold_inclusive',fact['data'].get('payload',{}).get('threshold_inclusive')) if fact else None,
+            aggregation_codes=fact['data'].get('aggregation_codes',fact['data'].get('payload',{}).get('aggregation_codes')) if fact else None))
     data = DataEvaluation(aggregate_data_status((status,
         DataStatus.FRESH if allocation.coverage_complete else DataStatus.MISSING)), ())
     risk = aggregate_risk(tuple(rules), strategy_version_ref=ctx.strategy_version_ref, data_evaluation=data)

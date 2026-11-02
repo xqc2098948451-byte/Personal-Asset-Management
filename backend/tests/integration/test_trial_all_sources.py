@@ -106,6 +106,35 @@ def test_activation_is_audited_cas_and_keeps_old_anchor_and_runs(trial,monkeypat
     JobDefinition.objects.filter(pk=old.pk).update(start_at=stamp,config_version=4)
     with pytest.raises(ValueError):runtime.validate_confirmed_source_database(p)
 
+
+def test_exact_fund_forward_scope_preserves_original_activation_record(trial,monkeypatch):
+    from pam.jobs import trial_runtime as runtime
+    from pam.jobs.models import JobDefinition,SystemSetting
+    from pam.market import fund_live_scope as scope
+    from pam.config.trial_v2 import hash_json
+    from tests.collector.test_retention_foundation import NOW
+    e,p,_=trial
+    runtime.configure_trial_jobs(p,start_at=NOW,activate=True)
+    _,p=profile_from_trial(trial)
+    p.profile_sha256='1'*64;p.contract_sha256='2'*64;p.rc_manifest_sha256='3'*64
+    p.carry={'setting_value_sha256':hash_json(SystemSetting.objects.get(pk='trial-runtime').value)}
+    p.admission.update(records_root=str(e['db'].parent/'activation'),source_activation={'sha256':'4'*64})
+    monkeypatch.setattr(runtime,'_validate_amendment',lambda p:None)
+    monkeypatch.setattr(runtime,'_validate_predecessor_database',lambda p:None)
+    runtime.register_confirmed_source_jobs(p,registered_at=NOW+timedelta(days=1))
+    runtime.activate_confirmed_source_jobs(p,activated_at=NOW+timedelta(days=1,minutes=17),preimage=runtime.snapshot_trial_definitions())
+    old=SystemSetting.objects.get(pk='source-activation').value
+    monkeypatch.setattr(scope,'_sealed',scope.encoded(scope.expected_manifest()))
+    monkeypatch.setattr(scope,'enabled',lambda candidate:candidate is p)
+    nav=JobDefinition.objects.get(job_key='fund-nav-refresh');cursor=nav.next_slot;anchor=nav.start_at
+    SystemSetting.objects.create(key='fund-live-cny',version=1,value=scope.expected_manifest())
+    nav.config_version=4;nav.config={'codes':scope.expected_manifest()['nav_codes']}
+    nav.version_bindings={**nav.version_bindings,'fund-live-cny':1};nav.save(update_fields=['config_version','config','version_bindings'])
+    runtime.validate_confirmed_source_database(p)
+    nav.refresh_from_db()
+    assert nav.next_slot==cursor and nav.start_at==anchor
+    assert SystemSetting.objects.get(pk='source-activation').value==old
+
 @pytest.fixture
 def all_layout(v2_layout):
     from pathlib import Path

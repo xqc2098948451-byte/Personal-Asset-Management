@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { purchaseLimit } from './purchase-limit'
 
 describe('disclosed purchase limit presentation', () => {
+  it('preserves the exact direct daily exclusive and separate-share rule', () => {
+    expect(purchaseLimit({ limit_text: '100', limit_unit: 'CURRENCY_AMOUNT', currency: 'CNY',
+      channel: 'MANAGER_OWN_DIRECT', scope: 'DAILY_SINGLE_ACCOUNT_AGGREGATE', threshold_inclusive: false,
+      aggregation_codes: ['019441'] })).toBe('直销 · 单日单个基金账户累计申购限额：小于100元（人民币）；本份额单独计算')
+  })
+  it('does not discard an explicitly combined share group or inclusive threshold', () => {
+    expect(purchaseLimit({ limit_text: '100', limit_unit: 'CURRENCY_AMOUNT', currency: 'CNY',
+      threshold_inclusive: true, aggregation_codes: ['019441', '019442'] })).toContain('不超过100元（人民币）；份额 019441、019442 合并计算')
+  })
   it.each([
     ['100', 'CURRENCY_AMOUNT', 'CNY', '申购限额：100元（人民币）'],
     ['1', 'CURRENCY_AMOUNT', 'USD', '申购限额：1美元'],

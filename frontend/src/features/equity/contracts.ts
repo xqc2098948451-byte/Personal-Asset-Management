@@ -15,6 +15,10 @@ export const poolMember = shape({ share_code: text, parent_code: text, share_cla
   direct_sales_evidence_basis: text, availability_evidence_basis: text, policy_id: nullable(text), policy_version: nullable(text),
   policy_effective_date: nullable(day), official_source_claim: bool, purchase_status: nullable(text), limit_text: nullable(text),
   limit_unit: nullable(text), effective_date: nullable(day), source_date: nullable(day), checked_at: nullable(text), fetched_at: nullable(text),
+  channel: (v: unknown) => v === undefined ? null : nullable(text)(v),
+  scope: (v: unknown) => v === undefined ? null : nullable(text)(v),
+  threshold_inclusive: (v: unknown) => v === undefined ? null : nullable(bool)(v),
+  aggregation_codes: (v: unknown) => v === undefined ? null : nullable(list(text))(v),
   purchase_status_reason: nullable(text), valuation_input_binding: shape({ universe_member: text,
     purchase_constraint_used_in_current_run: bool, purchase_constraint_identity: nullable(text) }) })
 const poolBase = shape({ members: list(poolMember), coverage: shape({ state: text, complete: bool }),

@@ -20,7 +20,8 @@ from .fund_live_nav import nav_targets, resolve_live_nav_contract, parse_live_na
 from .fund_disclosure_store import (VERSION, live_spec, publish_metadata, publish_announcement)
 from .fund_announcements import related_title
 from .funds import NAV_CONTRACTS
-from .models import (FundDisclosure, RawMarketEvidence, Observation, EvidenceParse, ActiveScope, SourceValidationRecord)
+from .models import (FundDisclosure, RawMarketEvidence, Observation, EvidenceParse, ActiveScope, SourceValidationRecord,
+    PurchaseConstraintObservation)
 from .observations import select_latest
 from .registry import register_source
 
@@ -212,11 +213,14 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             from .adapters.purchase_constraints import load_packaged
             self.constraint_store.publish(load_packaged(),upstream=upstream,reader=self.reader,created_at=self.clock(),
                 _commit=lambda op:self._batch(context,'archived-constraints','SOURCE04',op,count=79,status='ARCHIVED_ACCEPTED'))
+            current=self.constraint_store.current()
+        baseline={r.share_code:r for r in PurchaseConstraintObservation.objects.filter(snapshot_version=current.snapshot_version)}
         items,evidence,refs=[],[],[];today=started.astimezone(ZoneInfo('Asia/Shanghai')).date();downloads=0
         for parent,target in catalog()['parents'].items():
-            captured=[];parent_refs=[];pending_codes=set();changed_codes=set()
+            captured=[];parent_refs=[dict(kind='constraint',id=str(baseline[c].pk))for c in cny_codes(parent)]
+            pending_codes=set();changed_codes=set()
             try:
-                rows=[];total=None
+                rows=[];catalog_pages={};total=None
                 for offset in range(0,80,20):
                     req=LiveEIDRequest.fc(parent,date.fromisoformat(catalog()['archived_checkpoint']),today,offset)
                     source,response=self._fetch(context,req);ev=self._archive(source,response,req)
@@ -227,6 +231,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                         or len(page['aaData'])>20 or total is not None and total!=page['iTotalRecords']):
                         raise ValueError('INCOMPLETE_CATALOG')
                     total=page['iTotalRecords'];rows.extend(page['aaData'])
+                    for notice in page['aaData']:catalog_pages[str(notice['uploadInfoId'])]=ev
                     if len(rows)>=total:break
                     if len(page['aaData'])!=20:raise ValueError('INCOMPLETE_CATALOG')
                 if len(rows)!=total:raise ValueError('INCOMPLETE_CATALOG')
@@ -243,7 +248,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                         downloads+=1;request=LiveEIDRequest.document(parent,doc)
                         source,response=self._fetch(context,request)
                         body_ev=self._archive(source,response,request);evidence.append(body_ev);captured.append(body_ev)
-                        saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=ev,owners=self.owners,
+                        saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=catalog_pages[doc],owners=self.owners,
                             commit=lambda op,d=doc:self._batch(context,'announcement:'+d,'SOURCE04',op))
                         changed_codes.update(e['share_code']for e in saved.payload['events'])
                     saved.clean();parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))

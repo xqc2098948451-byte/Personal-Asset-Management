@@ -34,3 +34,5 @@ def test_assessment_uses_the_captured_limit_even_after_new_notice_is_published(p
     assert first.rebalance_manifest==again.rebalance_manifest
     value=json.loads(first.rebalance_manifest)['execution_constraints'][0]
     assert value['limit_text']=='80'and value['identity']==str(row.pk)
+    assert value['constraint_scope']=='DAILY_SINGLE_ACCOUNT_AGGREGATE'
+    assert value['threshold_inclusive'] is False and value['aggregation_codes']==['019441']

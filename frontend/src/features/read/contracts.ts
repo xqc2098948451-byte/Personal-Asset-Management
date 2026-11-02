@@ -19,7 +19,9 @@ export const finding = shape({ definition: shape({ rule_id: text, rule_version: 
 export type Finding = Decoded<typeof finding>
 export const deviation = shape({ scope: text, status: text, reason: nullable(text), current: nullable(decimal), deviation: nullable(decimal), target })
 export const constraint = shape({ code: text, channel: nullable(text), constraint_scope: nullable(text), identity: nullable(text),
-  limit_text: nullable(text), limit_unit: nullable(text), reason: nullable(text), state: nullable(text) })
+  limit_text: nullable(text), limit_unit: nullable(text), reason: nullable(text), state: nullable(text),
+  threshold_inclusive: (v: unknown) => v === undefined ? null : nullable(bool)(v),
+  aggregation_codes: (v: unknown) => v === undefined ? null : nullable(list(text))(v) })
 export const rebalance = shape({ assessment_only: bool, cashflows_received: bool, strategy_version_id: text,
   deviations: list(deviation), execution_constraints: list(constraint), funding_order: list(text), major_risks: list(json) })
 export const summaryFields = { investment_risk_status: riskStatus, data_status: dataStatus, evaluation_coverage: coverage,

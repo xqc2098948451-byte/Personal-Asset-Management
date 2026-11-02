@@ -63,6 +63,18 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
         body_sha256=body_sha256, parse_status='PENDING', reason='UNSUPPORTED_OR_AMBIGUOUS_NOTICE', events=[])
     if not related_title(title):
         return dict(result, parse_status='IRRELEVANT', reason='NO_PURCHASE_RULE_CHANGE')
+    # Currency/class in an operative clause defines the scope. Codes in the
+    # basic-information table merely identify the fund and all its classes.
+    if ('美元' in title and '人民币' not in title) or re.search(
+            r'(?:本基金|下属)(?:的)?美元份额[^。；;]{0,100}(?:起暂停|起恢复|暂停申购)', text):
+        return dict(result, parse_status='IRRELEVANT', reason='OUTSIDE_CNY_QUERY_SCOPE')
+    operative = re.search(r'(?:起[,，]?|决定继续)([^。；;]{0,600}(?:申购)[^。；;]{0,300})', text)
+    scope_text = title + (operative[1] if operative else '')
+    classes = set(re.findall(r'([ACDEFIY])类', scope_text))
+    if classes:
+        codes = [c for c in codes if data['shares'][c]['share_class'] in classes]
+        if not codes:
+            return dict(result, parse_status='IRRELEVANT', reason='OUTSIDE_CNY_QUERY_SCOPE')
     status, limit, channel, scope, inclusive, aggregation = 'UNKNOWN', None, 'ALL_CHANNELS', 'UNRESOLVED', None, None
     effective, end, basis = source_date, None, 'UNPARSED_NOTICE_BLOCKS_OLD_CONFIRMATION'
     try:
@@ -99,16 +111,18 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
                 raise ValueError('Partial suspension requires a supported explicit channel binding.')
             if not re.search(r'(?:起暂停(?:本基金的)?申购|决定继续暂停本基金的申购)', text):
                 raise ValueError('Explicit complete suspension statement required.')
-            status, scope = 'SUSPENDED', 'SUBSCRIPTION_AND_DCA'
+            status = 'SUSPENDED'
+            scope = 'SUBSCRIPTION_ONLY'
+            if (re.search(r'定期定额|定投', scope_text)
+                    and not re.search(r'不(?:影响|暂停|涉及)[^。；;]{0,30}(?:定期定额|定投)', scope_text)):
+                scope = 'SUBSCRIPTION_AND_DCA'
         elif '恢复申购' in title and re.search(r'不再限制申购金额|不设申购金额限制|取消申购金额限制', text):
             if any(t in text for t in ('其他限制', '部分销售', '代销渠道', '美元')):
                 raise ValueError('Resumption has unresolved residual rules.')
-            status, scope = 'OPEN', 'SUBSCRIPTION_AND_DCA'
+            status, scope = 'OPEN', 'SUBSCRIPTION_ONLY'
+            if re.search(r'定期定额|定投', scope_text): scope = 'SUBSCRIPTION_AND_DCA'
         else: raise ValueError('Related notice needs a supported rule.')
         result.update(parse_status='PARSED', reason='EXPLICIT_CODE_CHANNEL_DATE_RULE')
-        explicit={c for c in codes if c in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])',text)}
-        if re.search(r'[ACDEFIY]类',title) and explicit:
-            codes=[c for c in codes if c in explicit]
     except (ValueError, ArithmeticError):
         status, limit, channel, scope, inclusive, aggregation = 'UNKNOWN', None, 'ALL_CHANNELS', 'UNRESOLVED', None, None
         # Unparsed new related notices are visible as unknown from their actual

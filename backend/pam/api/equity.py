@@ -159,6 +159,9 @@ def fund_pool(ctx, query):
             fetched_at=fact.fetched_at if fact else None,
             constraint_revision=fact.revision if fact else None,
             constraint_observation_id=str(fact.pk) if fact else None,
+            channel=fact.channel if fact else None,scope=fact.constraint_scope if fact else None,
+            threshold_inclusive=fact.payload.get('threshold_inclusive') if fact else None,
+            aggregation_codes=fact.payload.get('aggregation_codes') if fact else None,
             purchase_status_reason=None if fact else 'ACCEPTED_PURCHASE_CONSTRAINT_UNAVAILABLE',
             candidate_nav=candidate_nav(ctx, member.share_code, member.share_class, member.currency),
             used_in_current_run=False,
@@ -179,6 +182,8 @@ def fund_pool(ctx, query):
                 effective_date=selected['effective_date'],source_date=selected['source_date'],
                 checked_at=origin.observed_at,fetched_at=origin.evidence.fetched_at,
                 constraint_revision=selected['revision'],constraint_observation_id=str(origin.pk),
+                channel=selected['channel'],scope=selected['scope'],threshold_inclusive=selected['threshold_inclusive'],
+                aggregation_codes=selected['aggregation_codes'],
                 purchase_status_reason=origin.payload['reason'] if selected['status']=='UNKNOWN' else None)
             live_used=ctx.used('fund_disclosure',origin.pk)
             row['valuation_input_binding'].update(purchase_constraint_used_in_current_run=live_used,
@@ -190,6 +195,11 @@ def fund_pool(ctx, query):
                     'OFFICIAL_CURRENT_SUSPENSION' if selected['status']=='SUSPENDED' else 'CURRENT_NOTICE_UNRESOLVED')
         elif selected and selected['status']=='UNKNOWN' and selected.get('reason')=='CONFLICTING_DISCLOSURES':
             row.update(purchase_status='UNKNOWN',limit_text=None,limit_unit=None,
-                purchase_status_reason='CONFLICTING_DISCLOSURES',constraint_observation_id=None)
+                purchase_status_reason='CONFLICTING_DISCLOSURES',constraint_observation_id=None,
+                constraint_revision=None,channel=None,scope=None,threshold_inclusive=None,aggregation_codes=None,
+                effective_date=None,source_date=None,checked_at=None,fetched_at=None)
+            row['valuation_input_binding'].update(purchase_constraint_used_in_current_run=False,purchase_constraint_identity=None)
+            if row['business_state']!='INELIGIBLE':
+                row.update(business_state='UNRESOLVED',availability_evidence_basis='CURRENT_NOTICE_UNRESOLVED')
     data['members'], pagination = page(rows, query)
     return data, pagination

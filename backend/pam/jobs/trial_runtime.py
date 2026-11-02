@@ -479,7 +479,13 @@ def validate_confirmed_source_database(profile):
     require_utc(datetime.fromisoformat(value['integrated_at']))
     digest(value['job_preimage_sha256'])
     setting=SystemSetting.objects.get(pk='source-activation')
-    if setting.version!=1 or hash_json(setting.value)!=hash_json(value) or snapshot_trial_definitions(static=True)!=value['job_definitions']:
+    from pam.market.fund_live_scope import enabled,effective_job,require_setting
+    expected_rows=value['job_definitions']
+    if enabled(profile):
+        from django.db import connection
+        require_setting(connection.connection)
+        expected_rows=[effective_job(profile,item)for item in expected_rows]
+    if setting.version!=1 or hash_json(setting.value)!=hash_json(value) or snapshot_trial_definitions(static=True)!=expected_rows:
         raise ValueError('Confirmed-source native configuration differs.')
     original=SystemSetting.objects.get(pk='trial-runtime')
     if original.version!=1 or hash_json(original.value)!=profile.carry['setting_value_sha256']:
