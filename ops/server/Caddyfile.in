@@ -27,8 +27,6 @@ https://@PUBLIC_IP@ {
     }
 
     route {
-        @denied not remote_ip @ALLOWED_CLIENT_IP@ 127.0.0.1
-        respond @denied "Access restricted" 403
         @api path /api/v1/* /auth/* /alive/
         handle @api {
             reverse_proxy 127.0.0.1:@API_PORT@ {
