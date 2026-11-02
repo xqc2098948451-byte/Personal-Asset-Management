@@ -227,7 +227,12 @@ def validate_source_database(profile):
             stamp=datetime.fromisoformat(item['start_at'])
             if stamp.utcoffset() is None:stamp=stamp.replace(tzinfo=timezone.utc)
             item['start_at']=stamp.isoformat();rows.append(item)
-        if hash_json(rows)!=hash_json(value['job_definitions']):
+        from pam.market.fund_live_scope import enabled,effective_job,require_setting
+        expected_rows=value['job_definitions']
+        if enabled(profile):
+            require_setting(db)
+            expected_rows=[effective_job(profile,item)for item in expected_rows]
+        if hash_json(rows)!=hash_json(expected_rows):
             raise ValueError('Confirmed-source native static configuration differs.')
     return value
 

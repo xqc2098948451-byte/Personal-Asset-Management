@@ -1,7 +1,10 @@
 """Equity run facts and independent accepted fund pool source state."""
 import json
+from hashlib import sha256
+from zoneinfo import ZoneInfo
 
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 from pam.market.adapters.purchase_constraints import load_packaged as accepted_constraints
 from pam.market.models import FundUniverseCurrent, PurchaseConstraintObservation, MarketSource, EvidenceParse
 from pam.market.universe_store import validate_persisted_snapshot
@@ -14,13 +17,13 @@ from .overview import BUCKETS, assessment_summary
 def candidate_nav(ctx, code, share_class, currency):
     """Exact accepted source NAV, independently bound to the captured run."""
     from dataclasses import asdict
-    from pam.market.confirmed_funds import resolve_confirmed_nav_contract
+    from pam.market.fund_live_nav import resolve_live_nav_contract
     from pam.market.observations import select_latest
     result = dict(status='MISSING', reason='ACCEPTED_CANDIDATE_NAV_UNAVAILABLE', value=None,
         unit='NAV_PER_FUND_UNIT', currency=currency, as_of_date=None, fetched_at=None,
         observation_id=None, source_refs=[], used_in_current_run=False)
     try:
-        contract = resolve_confirmed_nav_contract(code)
+        contract = resolve_live_nav_contract(code)
     except ValueError:
         return dict(result, status='NOT_AVAILABLE', reason='OUTSIDE_CONFIRMED_CNY_NAV_SCOPE')
     if (share_class, currency) != (contract.share_class, contract.currency):
@@ -111,8 +114,26 @@ def fund_pool(ctx, query):
         manifest_hash=latest.manifest_hash if latest else None,
         coverage='COMPLETE' if constraints_complete else 'PARTIAL_OR_UNAVAILABLE',
         coverage_basis='ACCEPTED_WU016_PAYLOAD_MANIFEST' if constraints_complete else None)
+    from pam.market.fund_disclosure_store import current_metadata, current_events, select_current_constraint, VERSION
+    from pam.market.contracts import canonical
+    metadata = current_metadata()
+    for parent in list(metadata):
+        try: metadata[parent].clean()
+        except (ValidationError, ValueError, KeyError, TypeError): metadata.pop(parent)
+    disclosures = current_events(at=timezone.now())
+    for disclosure in disclosures: disclosure.clean()
+    disclosure_map = {str(r.pk):r for r in disclosures}
+    today = timezone.now().astimezone(ZoneInfo('Asia/Shanghai')).date()
+    if disclosures:
+        data['constraint_source'] = dict(snapshot_version=VERSION,
+            manifest_hash=sha256(canonical([latest.manifest_hash if latest else None,
+                [(str(r.pk),r.payload_hash) for r in disclosures]]).encode()).hexdigest(),
+            coverage='PARTIAL_OR_UNAVAILABLE' if any(r.payload['parse_status']=='PENDING' for r in disclosures) else 'COMPLETE',
+            coverage_basis='IMMUTABLE_V1_AND_CURRENT_NOTICE_RECORDS')
+    data['display_scope'] = 'CNY_ONLY'
     rows = []
     for member in snapshot.members.order_by('share_code'):
+        if member.currency != 'CNY': continue
         bucket = {'SP500': 'sp500', 'NASDAQ100': 'nasdaq100'}[member.target_index]
         if query.get('bucket') and query['bucket'] != bucket:
             continue
@@ -145,5 +166,30 @@ def fund_pool(ctx, query):
                 purchase_constraint_used_in_current_run=used,
                 purchase_constraint_identity=str(fact.pk) if used else None))
         rows.append(row)
+        current_metadata_row = metadata.get(member.parent_code)
+        share_metadata = current_metadata_row.payload['shares'].get(member.share_code) if current_metadata_row else None
+        row.update(share_name=share_metadata['share_name'] if share_metadata else None,
+            fund_name=current_metadata_row.payload['fund_name'] if current_metadata_row else None,
+            metadata_identity=str(current_metadata_row.pk) if current_metadata_row else None,
+            metadata_observed_at=current_metadata_row.observed_at.isoformat() if current_metadata_row else None)
+        selected = select_current_constraint(member.share_code,on_date=today,baseline=fact,disclosures=disclosures)
+        if selected and selected.get('input_kind')=='fund_disclosure':
+            origin=disclosure_map[selected['disclosure_identity']]
+            row.update(purchase_status=selected['status'],limit_text=selected['limit'],limit_unit=selected['limit_unit'],
+                effective_date=selected['effective_date'],source_date=selected['source_date'],
+                checked_at=origin.observed_at,fetched_at=origin.evidence.fetched_at,
+                constraint_revision=selected['revision'],constraint_observation_id=str(origin.pk),
+                purchase_status_reason=origin.payload['reason'] if selected['status']=='UNKNOWN' else None)
+            live_used=ctx.used('fund_disclosure',origin.pk)
+            row['valuation_input_binding'].update(purchase_constraint_used_in_current_run=live_used,
+                purchase_constraint_identity=str(origin.pk) if live_used else None)
+            if row['business_state']!='INELIGIBLE':
+                row.update(business_state='CURRENTLY_AVAILABLE' if selected['status'] in ('OPEN','LIMITED') else
+                    'TEMPORARY_CURRENT_EXCLUSION' if selected['status']=='SUSPENDED' else 'UNRESOLVED',
+                    availability_evidence_basis='OFFICIAL_CURRENT_POSITIVE' if selected['status'] in ('OPEN','LIMITED') else
+                    'OFFICIAL_CURRENT_SUSPENSION' if selected['status']=='SUSPENDED' else 'CURRENT_NOTICE_UNRESOLVED')
+        elif selected and selected['status']=='UNKNOWN' and selected.get('reason')=='CONFLICTING_DISCLOSURES':
+            row.update(purchase_status='UNKNOWN',limit_text=None,limit_unit=None,
+                purchase_status_reason='CONFLICTING_DISCLOSURES',constraint_observation_id=None)
     data['members'], pagination = page(rows, query)
     return data, pagination

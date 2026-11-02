@@ -76,3 +76,10 @@ def test_same_effective_date_conflict_is_unknown_until_explicit_correction():
     assert mod.select_constraint_events([a, b], **kwargs)['status'] == 'UNKNOWN'
     correction = event('c', '2026-10-20', 'OPEN', supersedes=('a', 'b'))
     assert mod.select_constraint_events([a, b, correction], **kwargs)['revision'] == 'c'
+
+
+def test_newer_unparsed_notice_does_not_disappear_when_an_older_announced_future_rule_arrives():
+    future=event('old-future','2026-11-10','OPEN',source_date='2026-10-20')
+    unknown=event('new-unknown','2026-11-01','UNKNOWN',source_date='2026-11-01')
+    result=api().select_constraint_events([future,unknown],code='000834',currency='CNY',on_date=date(2026,11,11))
+    assert result['status']=='UNKNOWN'

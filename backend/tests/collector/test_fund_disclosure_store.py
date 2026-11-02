@@ -22,6 +22,25 @@ def metadata(env, raw, at=NOW):
     return mod.publish_metadata('000834',raw,evidence=evidence,owners=env['owners'])
 
 
+def announcement(env, *, amount='100', at=NOW):
+    import json
+    from pam.market.registry import register_source
+    from pam.market.evidence import archive
+    from tests.collector.test_fund_announcements import WJ
+    mod=store(); parent='019441'
+    row=dict(fundCode=parent,fundId=13137,reportName='调整大额申购业务金额限制的公告',
+        reportSendDate='2026-10-21',uploadInfoId=1595894,tableName='PDF')
+    catalog_body=json.dumps(dict(aaData=[row],iTotalRecords=1,iTotalDisplayRecords=1)).encode()
+    catalog_spec=mod.live_spec('CATALOG',parent)
+    cat=archive(register_source(catalog_spec),env['store'],catalog_body,fetched_at=at,mime_type='application/json',
+        request_path=catalog_spec.paths[0],parser_version=mod.VERSION)
+    raw=('<html>'+WJ.replace('100元',amount+'元')+'</html>').encode()
+    spec=mod.live_spec('ANNOUNCEMENT',parent)
+    ev=archive(register_source(spec),env['store'],raw,fetched_at=at,mime_type='text/html',
+        request_path=spec.paths[0],parser_version=mod.VERSION)
+    return mod.publish_announcement(parent,raw,row,evidence=ev,catalog_evidence=cat,owners=env['owners'])
+
+
 def test_metadata_is_immutable_idempotent_and_pins_the_actual_body(env):
     mod=store(); first=metadata(env,detail()); again=metadata(env,detail(),NOW+timedelta(minutes=1))
     assert first.pk==again.pk

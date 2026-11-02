@@ -341,11 +341,13 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
-    if contract.SCHEMA_VERSION==2 and (
-            ('market_bondreferencesnapshot'in tables)!=(list(REFERENCE_MIGRATION)in manifest['migrations'])):
+    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION
+    if contract.SCHEMA_VERSION==2 and any((table in tables)!=(list(migration)in manifest['migrations']) for table,migration in (
+            ('market_bondreferencesnapshot',REFERENCE_MIGRATION),('market_bondmetricsnapshot',METRIC_MIGRATION),
+            ('market_funddisclosure',FUND_DISCLOSURE_MIGRATION))):
         raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
-    if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith('eid-')
+    if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-'))
             for r in contract.records(tables, 'market_marketsource')):
         raise RestoreInvalid('MARKET_LATEST v1 cannot claim confirmed EID scope.')
     if (manifest['row_counts'] != {t: len(v['rows']) for t, v in tables.items()} or
@@ -404,7 +406,7 @@ def _validate_projection(manifest, tables):
         raise RestoreInvalid('MARKET_LATEST projection declaration differs.')
     inventory=set(contract.TABLES)
     if contract.SCHEMA_VERSION==2:
-        for table in ('market_bondreferencesnapshot','market_bondmetricsnapshot'):
+        for table in ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure'):
             if table not in tables:inventory.remove(table)
     for key in ('source_counts', 'omitted_counts', 'source_table_hashes'):
         if type(projection[key]) is not dict or set(projection[key]) != inventory:

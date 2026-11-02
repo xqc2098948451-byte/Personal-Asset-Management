@@ -49,7 +49,7 @@ class ValuationRefreshJob:
         trigger = config.pop('trigger', 'MARKET_GENERATION_CHANGED')
         if trigger not in TRIGGERS:
             raise ValueError('Unknown valuation trigger.')
-        for field in ('observation_ids', 'bond_quote_ids', 'bond_revision_ids', 'constraint_ids','bond_metric_ids'):
+        for field in ('observation_ids', 'bond_quote_ids', 'bond_revision_ids', 'constraint_ids','bond_metric_ids','fund_disclosure_ids'):
             config[field] = tuple(UUID(str(v)) for v in config.get(field, ()))
         if isinstance(config['valuation_date'], str):
             config['valuation_date'] = date.fromisoformat(config['valuation_date'])

@@ -36,6 +36,7 @@ MAX_PACKAGE_BYTES = legacy.MAX_PACKAGE_BYTES
 MAX_PRIVATE_BYTES = legacy.MAX_PRIVATE_BYTES
 STATE_COLUMNS = legacy.STATE_COLUMNS
 TABLES = {**legacy.TABLES,
+'market_funddisclosure': tuple('id source_id evidence_id catalog_evidence_id kind parent_code document_id source_date payload payload_hash observed_at'.split()),
 'market_bondmetricsnapshot': tuple('id quote_id reference_id input_key payload payload_hash computed_at'.split()),
 'market_bondreferencesnapshot': tuple('id source_id evidence_id code payload payload_hash observed_at'.split()),
 'market_pinrelease': tuple('group owner_id reason released_at'.split()),
@@ -68,19 +69,21 @@ UNSUPPORTED = ('bondquoterefreshstate',)
 
 
 def records(tables, table):
-    if table in ('market_bondreferencesnapshot','market_bondmetricsnapshot') and table not in tables:return []
+    if table in ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure') and table not in tables:return []
     return [dict(zip(TABLES[table], row, strict=True)) for row in tables[table]['rows']]
 
 
 def read_tables(database, allowlist=TABLES):
-    for table in ('market_bondreferencesnapshot','market_bondmetricsnapshot'):
+    for table in ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure'):
         if table in allowlist and not database.execute('PRAGMA table_info('+table+')').fetchone():
             allowlist={k:v for k,v in allowlist.items()if k!=table}
     return legacy.read_tables(database, allowlist)
 
 
 def validate_tables(tables):
-    allowlist={k:v for k,v in TABLES.items()if k in tables or k not in('market_bondreferencesnapshot','market_bondmetricsnapshot')}
+    allowlist={k:v for k,v in TABLES.items()if k in tables or k not in('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure')}
+    if 'market_funddisclosure' in tables and 'market_bondmetricsnapshot' not in tables:
+        raise RestoreInvalid('MARKET_LATEST impossible fund disclosure schema prefix.')
     if 'market_bondmetricsnapshot'in tables and 'market_bondreferencesnapshot'not in tables:
         raise RestoreInvalid('MARKET_LATEST impossible derived schema prefix.')
     legacy.validate_tables(tables, allowlist=allowlist)
@@ -126,7 +129,7 @@ def _objects(tables):
 
 
 NEW_OWNERS = frozenset(('wu014-fund-universe','wu016-purchase-constraints','WU017_BOND_QUOTE',
-    'SOURCE05_SOURCE_VALIDATION','bond-contract-current','bond-contract-validation','bond-contract-history','bond-reference-current'))
+    'SOURCE05_SOURCE_VALIDATION','bond-contract-current','bond-contract-validation','bond-contract-history','bond-reference-current','fund-live-disclosures'))
 
 
 def _table(table, rows):
@@ -135,7 +138,7 @@ def _table(table, rows):
 
 def _nav_tables(tables):
     source_ids = {r['source_id'] for r in records(tables, 'market_observation')}
-    source_ids.update(r['id'] for r in records(tables,'market_marketsource') if r['identifier'].startswith('eid-nav-'))
+    source_ids.update(r['id'] for r in records(tables,'market_marketsource') if r['identifier'].startswith(('eid-nav-','official-live-nav-')))
     source_ids.update(r['source_id'] for r in records(tables, 'market_sourceadmission'))
     source_ids.update(r['source_id'] for r in records(tables, 'market_activescope'))
     # EID capture receipts deliberately have no accepted business date. A
@@ -180,6 +183,7 @@ def _owner_supported(owner, reference, tables, personal_tables):
         return has('market_bondinstrumentrevision','id',UUID(reference).hex)
     elif owner=='bond-contract-validation': return reference=='SOURCE06_WU018_IMPLEMENTATION_RC_WINDOW'
     elif owner=='bond-reference-current': return has('market_bondreferencesnapshot','id',UUID(reference).hex)
+    elif owner=='fund-live-disclosures': return has('market_funddisclosure','id',UUID(reference).hex)
     elif owner=='SOURCE05_SOURCE_VALIDATION':
         for row in records(tables,'market_rawbodywriteintent'):
             if row['state']!='PUBLISHED' or row['published_evidence_id'] is None: continue
@@ -245,7 +249,12 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         nav_sources={r['id'] for r in records(_nav_tables(tables),'market_marketsource')}
         for source in objects['market_marketsource'].values():
             if source.pk.hex in nav_sources: continue
-            if source.identifier=='SOURCE05':
+            if source.identifier.startswith('eid-live-'):
+                from pam.market.fund_disclosure_store import live_spec,spec_dict
+                kind=source.identifier[len('eid-live-'):-7].upper();parent=source.identifier[-6:]
+                if source.spec!=spec_dict(live_spec(kind,parent)) or source.validation_status!='NOT_VALIDATED':
+                    raise ValueError('Unreviewed current fund disclosure source')
+            elif source.identifier=='SOURCE05':
                 if (source.spec,source.version,source.validation_status)!=(source05_raw_evidence_spec(),'2','NOT_VALIDATED'):
                     raise ValueError('Unreviewed SOURCE05 source')
             elif source.identifier.startswith(('eid-detail-','eid-fc-')):
@@ -268,6 +277,8 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 if (source.spec,source.version,source.validation_status)!=(spec,contract.spec.version,'NOT_VALIDATED'):
                     raise ValueError('Unreviewed bond source')
         for evidence in objects['market_rawmarketevidence'].values():
+            if evidence.source.identifier.startswith('eid-live-') and (evidence.parser_version!='FUND_LIVE_CNY_V3' or evidence.as_of_date is not None):
+                raise ValueError('Current fund raw parser/date differs')
             if evidence.source.identifier.startswith(('eid-detail-','eid-fc-')) and (
                 evidence.parser_version!='ALL-CONFIRMED-EID-v1' or evidence.as_of_date is not None):
                 raise ValueError('EID check provenance differs')
@@ -279,7 +290,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         # Each clean method here is archive-local, with no ORM query. Related
         # objects were resolved above; the archive cannot cause a live DB read.
         for table in ('market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
-            'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funduniversesnapshot',
+            'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
             'market_funduniversevalidationclosure','market_purchaseconstraintobservation','market_purchaseconstraintartifact',
             'market_purchaseconstraintvalidationwindow','market_purchaseconstraintvalidationclosure','market_rawbodywriteintent'):
@@ -391,6 +402,32 @@ def validate_projection_extra(projection,tables):
 def validate_body_provenance(tables, read_body, snapshot_at):
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
     objects=_objects(tables)
+    from pam.market.fund_disclosures import parse_metadata
+    from pam.market.fund_announcements import parse_announcement,extract_pdf
+    from pam.market.fund_disclosure_store import VERSION
+    from pam.market.eid_transport import _HTML
+    from pam.market.fund_live_collectors import validate_catalog
+    from zoneinfo import ZoneInfo
+    for row in objects['market_funddisclosure'].values():
+        body=read_body(row.evidence.body_id)
+        if sha256(body).hexdigest()!=row.evidence.body_id:raise RestoreInvalid('Fund disclosure raw hash differs.')
+        if row.kind=='METADATA':
+            expected=dict(parse_metadata(row.parent_code,body),body_sha256=row.evidence.body_id,parser_version=VERSION)
+        else:
+            raw=read_body(row.catalog_evidence.body_id)
+            if sha256(raw).hexdigest()!=row.catalog_evidence.body_id:raise RestoreInvalid('Fund catalog raw hash differs.')
+            values=json.loads(raw)['aaData'];day=row.observed_at.astimezone(ZoneInfo('Asia/Shanghai')).date()
+            validate_catalog(row.parent_code,values,today=day)
+            matches=[v for v in values if str(v['uploadInfoId'])==row.document_id]
+            if len(matches)!=1 or sha256(canonical(matches[0]).encode()).hexdigest()!=row.payload['catalog_row_sha256']:
+                raise RestoreInvalid('Fund announcement catalog identity differs.')
+            try:text=extract_pdf(body)if row.evidence.mime_type=='application/pdf'else _HTML(body).root.text()
+            except ValueError:text=''
+            expected=parse_announcement(row.parent_code,title=matches[0]['reportName'],text=text,
+                source_date=matches[0]['reportSendDate'],instance_id=row.document_id,
+                body_sha256=row.evidence.body_id,observed_on=day)
+            expected['catalog_row_sha256']=row.payload['catalog_row_sha256']
+        if row.payload!=expected:raise RestoreInvalid('Fund disclosure parsed original differs.')
     from pam.market.bond_metric_store import build_payload
     for row in objects['market_bondmetricsnapshot'].values():
         r=row.reference
@@ -479,7 +516,7 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
             selected['market_rawmarketevidence'].add(identity)
         kinds={'nav':'market_observation','universe':'market_funduniversesnapshot',
             'constraint':'market_purchaseconstraintobservation','bond_contract':'market_bondinstrumentrevision',
-            'bond_quote':'market_bondquotesnapshot','bond_reference':'market_bondreferencesnapshot'}
+            'bond_quote':'market_bondquotesnapshot','bond_reference':'market_bondreferencesnapshot','fund_disclosure':'market_funddisclosure'}
         for kind,identity in report_dependencies['publication_refs']:
             table=kinds.get(kind)
             if table is None or UUID(identity).hex not in index[table]: raise RestoreInvalid('MARKET_LATEST source receipt publication missing.')
@@ -523,6 +560,9 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
             latest=max(r[field] for r in values)
             for r in values:
                 if r[field]==latest: take(table,r)
+    # Future/temporary rules and exact conflicts need the immutable notice set.
+    # Raw validation pins also retain any previous metadata used as evidence.
+    for r in rows['market_funddisclosure']: take('market_funddisclosure',r)
     constraints=rows['market_purchaseconstraintobservation']
     if constraints:
         latest=max((r['created_at'],r['snapshot_version']) for r in constraints)[1]
@@ -567,7 +607,7 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
         ev=selected['market_rawmarketevidence']
         for r in rows['market_rawbodywriteintent']:
             if r['state']=='PUBLISHED' and r['published_evidence_id'] in ev: take('market_rawbodywriteintent',r)
-        for t,field in (('market_observation','evidence_id'),('market_bondinstrumentrevision','evidence_id'),('market_bondreferencesnapshot','evidence_id'),('market_bondquotesnapshot','raw_evidence_id'),('market_bondrevisionevidence','evidence_id'),('market_sourcevalidationrecord','evidence_id')):
+        for t,field in (('market_observation','evidence_id'),('market_bondinstrumentrevision','evidence_id'),('market_bondreferencesnapshot','evidence_id'),('market_funddisclosure','evidence_id'),('market_bondquotesnapshot','raw_evidence_id'),('market_bondrevisionevidence','evidence_id'),('market_sourcevalidationrecord','evidence_id')):
             for r in rows[t]:
                 if r[field] in ev: take(t,r)
         for r in rows['market_evidenceparse']:
@@ -654,7 +694,7 @@ def import_projection(database, tables):
         allowed.clear()
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
         'market_bondsourceadmission','market_rawbody','market_rawmarketevidence','market_observation',
-        'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord',
+        'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord','market_funddisclosure',
         'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot',
         'market_funduniversesnapshot','market_funduniversemember','market_funduniverseartifact',
         'market_funduniversevalidationwindow','market_funduniversevalidationclosure',

@@ -80,6 +80,11 @@ def select_constraint_events(events, *, code, currency, on_date, channel='MANAGE
     if not candidates:
         return dict(status='UNKNOWN', reason='NO_KNOWN_EFFECTIVE_CONSTRAINT', share_code=code,
                     currency=currency, limit=None)
+    unknown=[e for e in candidates if e['status']=='UNKNOWN']
+    known=[e for e in candidates if e['status']!='UNKNOWN']
+    if unknown and (not known or max(e['source_date']for e in unknown)>=max(e['source_date']for e in known)):
+        newest=max(e['source_date']for e in unknown)
+        candidates=[e for e in unknown if e['source_date']==newest]
     latest = max((e['effective_date'], e['source_date']) for e in candidates)
     candidates = [e for e in candidates if (e['effective_date'], e['source_date']) == latest]
     # An explicitly same-channel rule is narrower than a same-date all-channel rule.

@@ -6,6 +6,7 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 import unicodedata
 
 from .contracts import canonical
@@ -32,7 +33,7 @@ def extract_pdf(body):
     # A PDF is untrusted structured input. The worker has no network and on
     # Linux also has explicit CPU/address-space limits inside the existing unit.
     try:
-        process = subprocess.run([sys.executable, '-B', '-m', 'pam.market.fund_pdf_worker'],
+        process = subprocess.run([sys.executable, '-I', '-B', str(Path(__file__).with_name('fund_pdf_worker.py'))],
             input=body, capture_output=True, timeout=20, check=False)
     except subprocess.TimeoutExpired as exc:
         raise ValueError('PDF extraction timed out.') from exc
@@ -105,6 +106,9 @@ def parse_announcement(parent, *, title, text, source_date, instance_id, body_sh
             status, scope = 'OPEN', 'SUBSCRIPTION_AND_DCA'
         else: raise ValueError('Related notice needs a supported rule.')
         result.update(parse_status='PARSED', reason='EXPLICIT_CODE_CHANNEL_DATE_RULE')
+        explicit={c for c in codes if c in re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])',text)}
+        if re.search(r'[ACDEFIY]类',title) and explicit:
+            codes=[c for c in codes if c in explicit]
     except (ValueError, ArithmeticError):
         status, limit, channel, scope, inclusive, aggregation = 'UNKNOWN', None, 'ALL_CHANNELS', 'UNRESOLVED', None, None
         # Unparsed new related notices are visible as unknown from their actual

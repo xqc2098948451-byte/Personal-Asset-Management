@@ -86,3 +86,10 @@ def test_future_effective_date_is_preserved_not_rewritten_to_fetch_date():
 def test_pdf_text_extraction_is_bounded_and_rejects_non_pdf_bytes():
     mod = importlib.import_module('pam.market.fund_announcements')
     with pytest.raises(ValueError): mod.extract_pdf(b'not-a-pdf')
+
+
+def test_a_share_only_announcement_does_not_change_c_share_permission():
+    text=WJ.replace('019441 019442','019441').replace('A类份额和C类份额','A类份额').replace('A类、C类份额','A类份额')
+    result=parse('019441','A类份额调整大额申购业务金额限制的公告',text)
+    assert result['parse_status']=='PARSED'
+    assert {e['share_code']for e in result['events']}=={'019441'}

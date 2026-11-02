@@ -65,7 +65,8 @@ def validate_record(row):
             raise ValueError('Announcement/catalog/date mismatch.')
         if p['parse_status'] == 'IRRELEVANT':
             if p['events']: raise ValueError('Irrelevant announcement cannot supply a rule.')
-        elif {e['share_code'] for e in p['events']} != expected or len(p['events']) != len(expected):
+        elif (not p['events'] or not {e['share_code'] for e in p['events']} <= expected
+                or len(p['events']) != len({e['share_code']for e in p['events']})):
             raise ValueError('Incomplete exact CNY announcement event set.')
         for e in p['events']:
             if (e['currency'] != 'CNY' or e['share_code'] not in expected or e['body_sha256'] != ev.body_id
@@ -117,10 +118,12 @@ def publish_metadata(parent, body, *, evidence, owners, commit=None):
 def publish_announcement(parent, body, catalog_row, *, evidence, catalog_evidence, owners, commit=None):
     if sha256(body).hexdigest() != evidence.body_id: raise ValueError('Retained announcement body differs.')
     from .eid_transport import _HTML
-    text = extract_pdf(body) if evidence.mime_type == 'application/pdf' else _HTML(body).root.text()
+    try: text = extract_pdf(body) if evidence.mime_type == 'application/pdf' else _HTML(body).root.text()
+    except ValueError: text = ''
     parsed = parse_announcement(parent,title=catalog_row['reportName'],text=text,
         source_date=catalog_row['reportSendDate'],instance_id=str(catalog_row['uploadInfoId']),
         body_sha256=evidence.body_id,observed_on=evidence.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date())
+    parsed['catalog_row_sha256'] = sha256(canonical(catalog_row).encode()).hexdigest()
     return _publish('ANNOUNCEMENT',parent,parsed,evidence=evidence,catalog_evidence=catalog_evidence,owners=owners,commit=commit)
 
 

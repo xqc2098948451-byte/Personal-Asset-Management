@@ -50,6 +50,25 @@ def validate_catalog(parent, rows, *, today):
     return rows
 
 
+def validate_live_request_binding(evidence, request, source_id):
+    from .fund_disclosure_store import spec_dict
+    identifier=evidence.source.identifier
+    if identifier.startswith('official-live-nav-'):
+        contract=resolve_live_nav_contract(identifier.removeprefix('official-live-nav-'))
+        route=contract.metadata['route']
+        if (source_id!='SOURCE01' or evidence.source.spec!=spec_dict(contract.spec)
+            or evidence.parser_version!=NAV_PARSER
+            or (request.kind,request.code)!=('detail',contract.metadata['parent_code'])and route=='DETAIL_HTML'
+            or (request.kind,request.code)!=('nav',contract.code)and route=='JSON_QUERY'):
+            raise ValueError('Exact CNY NAV request/raw contract differs.')
+    else:
+        kind={'detail':'METADATA','fc':'CATALOG','document':'ANNOUNCEMENT'}[request.kind]
+        if (source_id not in {'METADATA':('SOURCE01','SOURCE02'),'CATALOG':('SOURCE04',),'ANNOUNCEMENT':('SOURCE04',)}[kind]
+            or evidence.source.spec!=spec_dict(live_spec(kind,request.code))or evidence.parser_version!=VERSION):
+            raise ValueError('Exact current disclosure request/raw contract differs.')
+    if evidence.request_path!=request.path:raise ValueError('Live request/raw path differs.')
+
+
 class LiveFundCollectors(ConfirmedFundCollectors):
     def _fetch(self, context, request, identifier=None):
         self.scope_checker(context,'wire'); self.wire_requested += 1
@@ -195,7 +214,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 _commit=lambda op:self._batch(context,'archived-constraints','SOURCE04',op,count=79,status='ARCHIVED_ACCEPTED'))
         items,evidence,refs=[],[],[];today=started.astimezone(ZoneInfo('Asia/Shanghai')).date();downloads=0
         for parent,target in catalog()['parents'].items():
-            captured=[];parent_refs=[];pending=False;changed=False
+            captured=[];parent_refs=[];pending_codes=set();changed_codes=set()
             try:
                 rows=[];total=None
                 for offset in range(0,80,20):
@@ -217,7 +236,8 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                     known=target['known_fc'].get(doc)
                     if known==sha256(canonical(notice).encode()).hexdigest()or not related_title(notice['reportName']):continue
                     saved=FundDisclosure.objects.filter(kind='ANNOUNCEMENT',parent_code=parent,document_id=doc,
-                        payload__parser_version='EID_PURCHASE_BODY_CNY_V3').order_by('-observed_at','-id').first()
+                        payload__parser_version='EID_PURCHASE_BODY_CNY_V3',
+                        payload__catalog_row_sha256=sha256(canonical(notice).encode()).hexdigest()).order_by('-observed_at','-id').first()
                     if saved is None:
                         if downloads>=20:raise ValueError('NEW_DOCUMENT_BATCH_BOUND')
                         downloads+=1;request=LiveEIDRequest.document(parent,doc)
@@ -225,13 +245,13 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                         body_ev=self._archive(source,response,request);evidence.append(body_ev);captured.append(body_ev)
                         saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=ev,owners=self.owners,
                             commit=lambda op,d=doc:self._batch(context,'announcement:'+d,'SOURCE04',op))
-                        changed=True
+                        changed_codes.update(e['share_code']for e in saved.payload['events'])
                     saved.clean();parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))
-                    pending|=saved.payload['parse_status']=='PENDING'
+                    if saved.payload['parse_status']=='PENDING':pending_codes.update(e['share_code']for e in saved.payload['events'])
                 refs.extend(parent_refs)
-                status='FAILED'if pending else'PUBLISHED'if changed else'UNCHANGED_RECONFIRMED'
-                items.extend(self._item(c,status,evidence=captured,refs=parent_refs,
-                    reason='RELATED_NOTICE_PARSE_PENDING'if pending else'ORIGINAL_FACT_DATES_RETAINED')for c in cny_codes(parent))
+                items.extend(self._item(c,'FAILED'if c in pending_codes else'PUBLISHED'if c in changed_codes else'UNCHANGED_RECONFIRMED',
+                    evidence=captured,refs=parent_refs,reason='RELATED_NOTICE_PARSE_PENDING'if c in pending_codes else
+                    'ORIGINAL_FACT_DATES_RETAINED')for c in cny_codes(parent))
             except ERRORS:
                 items.extend(self._item(c,'FAILED',refs=parent_refs,reason='CATALOG_OR_ANNOUNCEMENT_FAILED')for c in cny_codes(parent))
         return self._finish(context,'SOURCE04',started,items,evidence,refs,requested=self.wire_requested,received=self.wire_received)

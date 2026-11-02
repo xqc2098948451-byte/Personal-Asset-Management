@@ -222,11 +222,13 @@ def _confirmed_collection():
         report_reason = None
     except unavailable:
         reports, report_reason = {}, 'COLLECTION_REPORTS_UNVERIFIED'
+    from pam.market.fund_live_scope import enabled as fund_live_enabled
+    live=fund_live_enabled(profile)
     scopes = (
-        ('SOURCE01', 'FUND_CNY_NAV', 26, 'fund-nav-refresh'),
-        ('SOURCE02', 'FUND_METADATA', 79, 'fund-universe-refresh'),
+        ('SOURCE01', 'FUND_CNY_NAV', 58 if live else 26, 'fund-nav-refresh'),
+        ('SOURCE02', 'FUND_METADATA', 55 if live else 79, 'fund-universe-refresh'),
         ('SOURCE03', 'NO_ADMITTED_LIVE_PRODUCER', None, None),
-        ('SOURCE04', 'FUND_PURCHASE_CONSTRAINTS', 79, 'purchase-constraint-refresh'),
+        ('SOURCE04', 'FUND_PURCHASE_CONSTRAINTS', 55 if live else 79, 'purchase-constraint-refresh'),
         ('SOURCE05', 'ABC_0002_BOND_QUOTES', None, 'bond-quote-refresh'),
         ('SOURCE06', 'BOND_CONTRACTS', 7, 'bond-contract-refresh'))
     definitions = {row.job_key: row for row in JobDefinition.objects.filter(job_key__in=[s[3] for s in scopes if s[3]])}

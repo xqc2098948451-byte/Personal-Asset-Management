@@ -14,7 +14,7 @@ from pam.core.references import EntityRef, RevisionRef
 from pam.core.transactions import read_generation, run_short_write
 from pam.core.values import require_utc
 from pam.market.models import (Observation, BondQuoteSide, BondInstrumentRevision,
-    PurchaseConstraintObservation, RetentionPin, PinRelease, MarketState)
+    PurchaseConstraintObservation, RetentionPin, PinRelease, MarketState, FundDisclosure)
 from pam.market.retention import pin_inputs, declare_window, release_pin_group
 from pam.strategy.models import StrategyVersion
 from pam.strategy.service import configuration
@@ -150,7 +150,7 @@ def context_from(capture):
 
 def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_at, owners,
                    observation_ids=(), bond_quote_ids=(), bond_revision_ids=(), constraint_ids=(),
-                   bond_metric_ids=(),bond_metrics_enabled=False,
+                   bond_metric_ids=(),bond_metrics_enabled=False,fund_disclosure_ids=(),
                    windows=(), data_status=None, execution_policy=(),
                    expected_generation=None, expected_market_generation=None):
     """Return an immutable persisted capture only after exact inputs are protected.
@@ -168,7 +168,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         raise ValueError('Explicit valuation date and data classification required.')
     if not isinstance(windows, tuple) or len(windows) > 32 or any(not isinstance(w, HistoryWindow) for w in windows):
         raise ValueError('Typed immutable windows required.')
-    for values in (observation_ids, bond_quote_ids, bond_revision_ids, constraint_ids,bond_metric_ids):
+    for values in (observation_ids, bond_quote_ids, bond_revision_ids, constraint_ids,bond_metric_ids,fund_disclosure_ids):
         if not isinstance(values, tuple) or len(values) > 1024 or len(set(values)) != len(values):
             raise ValueError('Bounded unique exact input identities required.')
     identity = uuid4()
@@ -185,10 +185,12 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         accounts = account_inputs(owner_id)
         confirmations = confirmation_inputs(owner_id)
         leaves, refs, rows_by_id = [], [], {}
+        disclosure_groups=[]
         for ids, model, kind in ((observation_ids, Observation, 'observation'),
                 (bond_quote_ids, BondQuoteSide, 'bond_quote_side'),
                 (bond_revision_ids, BondInstrumentRevision, 'bond_instrument_revision'),
-                (constraint_ids, PurchaseConstraintObservation, 'purchase_constraint')):
+                (constraint_ids, PurchaseConstraintObservation, 'purchase_constraint'),
+                (fund_disclosure_ids, FundDisclosure, 'fund_disclosure')):
             rows = list(model.objects.filter(pk__in=ids).order_by('pk'))
             if len(rows) != len(ids):
                 raise ValueError('EXACT_MARKET_INPUT_MISSING')
@@ -209,6 +211,16 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                         refs.append(EntityRef(row.kind + '_observation', row.pk, row.schema_version))
                     elif kind == 'purchase_constraint':
                         refs.append(EntityRef('purchase_constraint_observation', row.pk, 1))
+                    elif kind == 'fund_disclosure':
+                        if row.kind!='ANNOUNCEMENT' or row.observed_at>valuation_at:
+                            raise ValueError('FUND_DISCLOSURE_CAPTURE_LOOKAHEAD_OR_KIND')
+                        refs.append(EntityRef('fund_disclosure_observation', row.pk, 1))
+                        from pam.market.retention import _pin_body
+                        group=uuid4()
+                        for body in (row.evidence.body_id,row.catalog_evidence.body_id):
+                            _pin_body(OWNER,str(identity),body,pin_class='CURRENT_CALCULATION',
+                                reason='Exact captured fund notice/catalog originals',durable=False,group=group)
+                        disclosure_groups.append(group)
                 leaves.append(data)
         if bond_metric_ids:
             from pam.market.models import BondMetricSnapshot
@@ -235,7 +247,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                 metric_groups.append(group)
         else:metric_groups=[]
         window_payloads, groups = [], []
-        groups.extend(metric_groups)
+        groups.extend(metric_groups+disclosure_groups)
         for window in sorted(windows, key=lambda w: (str(w.source_id), w.semantic_key, w.start, w.end)):
             if not window.boundary_ids or window.calculator != 'maximum_drawdown' or window.end > valuation_date:
                 raise ValueError('Explicit actual calculator/window boundaries required.')
@@ -336,6 +348,11 @@ def pin_exact_replay(run_id, owners, *, authorization_reference):
         identity = uuid4()
         ids,metric_bodies = [],set()
         for leaf in manifest['market']:
+            if leaf['model']=='fund_disclosure':
+                row=FundDisclosure.objects.select_related('evidence','catalog_evidence').get(pk=leaf['identity'])
+                row.clean()
+                if digest(json_text(row_data(row)))!=leaf['leaf_hash']:raise ValueError('EXACT_REPLAY_INPUT_CHANGED')
+                metric_bodies.update((row.evidence.body_id,row.catalog_evidence.body_id))
             if leaf['model']=='bond_metric_snapshot':
                 from pam.market.models import BondMetricSnapshot
                 row=BondMetricSnapshot.objects.select_related('quote__snapshot__raw_evidence','quote__snapshot__source','reference__evidence').get(pk=leaf['identity'])

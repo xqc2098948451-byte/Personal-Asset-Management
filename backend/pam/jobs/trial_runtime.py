@@ -37,6 +37,8 @@ def _expected(profile):
     amended = is_all_confirmed(profile)
     result = {}
     for item in profile.jobs:
+        from pam.market.fund_live_scope import effective_job,enabled as fund_live_enabled
+        item=effective_job(profile,item)
         if item['key'] not in _handler_keys(profile) or item['handler'] != item['key']:
             raise ValueError('Trial handler is not implemented with its required proof provider.')
         if item['key'] in result:
@@ -45,8 +47,10 @@ def _expected(profile):
             raise ValueError('Trial activation requires a version after disabled registration.')
         source = amended and item['key'] != 'valuation-risk-refresh'
         bindings = {'trial-runtime': 1, 'source-activation': 1} if source else {'trial-runtime': 1}
+        live_nav=source and fund_live_enabled(profile)and item['key']=='fund-nav-refresh'
+        if live_nav:bindings['fund-live-cny']=1
         if source and (item['interval_seconds'] != 3600 or item['max_attempts'] != 1
-                       or item['config_version'] != (3 if item['key'] == 'fund-nav-refresh' else 2)):
+                       or item['config_version'] != (4 if live_nav else 3 if item['key'] == 'fund-nav-refresh' else 2)):
             raise ValueError('Exact confirmed-source cadence/version required.')
         if _plain(item['version_bindings']) != bindings:
             raise ValueError('Exact trial runtime version binding required.')
@@ -157,11 +161,12 @@ def accepted_input_config(profile, context, *, at):
     market_generation = MarketState.objects.values_list('data_generation', flat=True).get(pk=1)
     strategy = current_activation().strategy_version
     ids, conflict = [], False
-    for code in profile.sources['source01_codes']:
+    from pam.market.fund_live_scope import effective_nav_codes,enabled as fund_live_enabled
+    for code in effective_nav_codes(profile):
         from pam.config.trial_sources import is_all_confirmed
         if is_all_confirmed(profile):
-            from pam.market.confirmed_funds import resolve_confirmed_nav_contract
-            contract=resolve_confirmed_nav_contract(code)
+            from pam.market.fund_live_nav import resolve_live_nav_contract
+            contract=resolve_live_nav_contract(code)
         else:
             contract = NAV_CONTRACTS[code]
         source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
@@ -184,6 +189,16 @@ def accepted_input_config(profile, context, *, at):
             source__version='2',side='CLIENT_SELL',price_basis='DIRTY',currency='CNY',face_unit=100).values_list('quote_id',flat=True))
         derived=current_metrics(quote_ids)
         bond_inputs=dict(bond_quote_ids=quote_ids,bond_metric_ids=tuple(r.pk for r in derived.values()),bond_metrics_enabled=True)
+    if fund_live_enabled(profile):
+        from pam.accounts.models import Holding
+        from pam.market.models import PurchaseConstraintObservation
+        from pam.market.fund_disclosure_store import current_events
+        held=set(Holding.objects.filter(owner_id=profile.synthetic_owner_id,archived_at=None).values_list('fund__fund_code',flat=True))
+        latest={}
+        for r in PurchaseConstraintObservation.objects.filter(share_code__in=held,currency='CNY').order_by('created_at','snapshot_version'):
+            latest[r.share_code]=r.pk
+        disclosures=[r.pk for r in current_events(at=at)if any(e['share_code']in held for e in r.payload['events'])]
+        bond_inputs.update(constraint_ids=tuple(latest[c]for c in sorted(latest)),fund_disclosure_ids=tuple(disclosures))
     return dict(owner_id=profile.synthetic_owner_id, strategy_version_id=strategy.pk,
         valuation_date=at.astimezone(ZoneInfo('Asia/Shanghai')).date(), valuation_at=at,
         observation_ids=tuple(sorted(set(ids), key=str)), data_status='CONFLICT' if conflict else 'MISSING',
@@ -487,7 +502,12 @@ def _build_confirmed_handlers(profile,store,owners,*,reference_enrichment=False)
     from pam.market.source_policy import SourceCoordinator
     reporter=lambda context,report:write_collection_report(profile,context,report)
     check=lambda context,operation:check_job_scope(profile,context,operation)
-    funds=ConfirmedFundCollectors(store,owners,scope_checker=check,clock=timezone.now,reporter=reporter)
+    from pam.market.fund_live_scope import enabled as fund_live_enabled
+    if fund_live_enabled(profile):
+        from pam.market.fund_live_collectors import LiveFundCollectors
+        fund_collector=LiveFundCollectors
+    else:fund_collector=ConfirmedFundCollectors
+    funds=fund_collector(store,owners,scope_checker=check,clock=timezone.now,reporter=reporter)
     coordinator=SourceCoordinator()
     quote_transport=GenericOfficialSourceTransport(coordinator)
     # The existing Owner-confirmed timezone basis remains the same; the

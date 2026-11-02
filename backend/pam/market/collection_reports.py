@@ -193,9 +193,10 @@ def defer_eid_host(now, until):
 
 def _refs(evidence_refs, publication_refs):
     from .models import (RawMarketEvidence, Observation, FundUniverseSnapshot, PurchaseConstraintObservation,
-                         BondInstrumentRevision, BondQuoteSnapshot, BondReferenceSnapshot)
+                         BondInstrumentRevision, BondQuoteSnapshot, BondReferenceSnapshot, FundDisclosure)
     models = dict(nav=Observation, universe=FundUniverseSnapshot, constraint=PurchaseConstraintObservation,
-                  bond_contract=BondInstrumentRevision, bond_quote=BondQuoteSnapshot,bond_reference=BondReferenceSnapshot)
+                  bond_contract=BondInstrumentRevision, bond_quote=BondQuoteSnapshot,bond_reference=BondReferenceSnapshot,
+                  fund_disclosure=FundDisclosure)
     if type(evidence_refs) is not list or len(evidence_refs) > 1024 or len(set(evidence_refs)) != len(evidence_refs):
         raise ValueError('Invalid source evidence references.')
     for identity in evidence_refs:
@@ -213,14 +214,14 @@ def _refs(evidence_refs, publication_refs):
         row = models[ref['kind']].objects.get(pk=ref['id']); row.clean()
         if ref['kind']=='bond_reference':continue  # Observed time is not a source business date.
         field = dict(nav='as_of_date', universe='publication_version_date', constraint='source_date',
-                     bond_contract='document_date', bond_quote='quote_date')[ref['kind']]
+                     bond_contract='document_date', bond_quote='quote_date', fund_disclosure='source_date')[ref['kind']]
         day = getattr(row, field)
         if day is not None: business_dates.add(day.isoformat())
     return business_dates
 
 
 def _requests(report):
-    from .eid_transport import EIDRequest
+    from .eid_transport import EIDRequest, LiveEIDRequest
     from .confirmed_funds import _eid_spec, PARSER_VERSION, CONTRACT_VERSION
     from .models import RawMarketEvidence
     requests = report.get('requests', [])
@@ -230,12 +231,18 @@ def _requests(report):
     for value in requests:
         if type(value) is not dict or set(value) != REQUEST_FIELDS or value['scheme'] not in ('http', 'https'):
             raise ValueError('Closed EID request context required.')
-        request = EIDRequest(value['kind'], value['code'], date.fromisoformat(value['start']) if value['start'] else None,
+        evidence = RawMarketEvidence.objects.select_related('source').get(pk=value['evidence_id'])
+        live = evidence.source.identifier.startswith(('eid-live-','official-live-nav-'))
+        request_type = LiveEIDRequest if live else EIDRequest
+        request = request_type(value['kind'], value['code'], date.fromisoformat(value['start']) if value['start'] else None,
             date.fromisoformat(value['end']) if value['end'] else None, value['offset'])
         if (request.digest != value['request_sha256'] or value['evidence_id'] not in report['evidence_refs']
-            or request.kind not in {'SOURCE01': ('nav', 'detail'), 'SOURCE02': ('detail',), 'SOURCE04': ('fc',)}.get(report['source_id'], ())):
+            or request.kind not in {'SOURCE01': ('nav', 'detail'), 'SOURCE02': ('detail',), 'SOURCE04': ('fc','document')}.get(report['source_id'], ())):
             raise ValueError('EID request hash/source boundary mismatch.')
-        evidence = RawMarketEvidence.objects.select_related('source').get(pk=value['evidence_id'])
+        if live:
+            from .fund_live_collectors import validate_live_request_binding
+            validate_live_request_binding(evidence, request, report['source_id'])
+            witnessed.add(value['evidence_id']); continue
         identifier = {'nav': 'eid-nav-', 'detail': 'eid-detail-', 'fc': 'eid-fc-'}[request.kind] + request.code
         from dataclasses import asdict
         spec = asdict(_eid_spec(identifier, request.path)); spec['paths'] = list(spec['paths']); spec['mime_types'] = list(spec['mime_types'])
@@ -244,7 +251,9 @@ def _requests(report):
             raise ValueError('EID request/raw source identity mismatch.')
         witnessed.add(value['evidence_id'])
     if report['schema_version'] == 2:
-        eid = set(RawMarketEvidence.objects.filter(pk__in=report['evidence_refs'], source__identifier__startswith='eid-')
+        from django.db.models import Q
+        eid = set(RawMarketEvidence.objects.filter(Q(source__identifier__startswith='eid-') |
+                  Q(source__identifier__startswith='official-live-nav-'),pk__in=report['evidence_refs'])
                   .values_list('pk', flat=True))
         if {str(identity) for identity in eid} != witnessed:
             raise ValueError('EID source requests are incomplete.')

@@ -292,6 +292,15 @@ def calculate(capture):
         code = a['entity']['fund_code']
         matches = [l for l in leaves if l['model'] == 'purchase_constraint' and l['data']['share_code'] == code]
         fact = matches[0] if len(matches) == 1 else None
+        disclosures=[l for l in leaves if l['model']=='fund_disclosure']
+        if disclosures:
+            from pam.market.fund_disclosure_store import select_current_constraint
+            selected=select_current_constraint(code,on_date=ctx.valuation_date,baseline=fact,disclosures=disclosures)
+            if selected and selected.get('input_kind')=='fund_disclosure':
+                fact=dict(model='fund_disclosure',identity=selected['disclosure_identity'],data=dict(
+                    status=selected['status'],effective_date=selected['effective_date'],source_date=selected['source_date'],
+                    constraint_scope=selected['scope'],channel=selected['channel'],limit_text=selected['limit'],limit_unit=selected['limit_unit']))
+            elif selected and selected.get('reason')=='CONFLICTING_DISCLOSURES':fact=None
         raw = fact['data']['status'] if fact else 'UNKNOWN'
         state = {'OPEN': ExecutionState.NORMAL, 'LIMITED': ExecutionState.CONSTRAINED,
             'SUSPENDED': ExecutionState.SUSPENDED}.get(raw)
@@ -300,7 +309,8 @@ def calculate(capture):
             False, ('current', 'configuration'), 'execution_state', Applicability.APPLICABLE, None)
         policy = ExecutionPolicy(tuple((ExecutionState(k), RiskLevel(v)) for k, v in p['execution_policy'])) if p['execution_policy'] else None
         rule = ExecutionRule(definition, policy, 'current', 'configuration')
-        fact_ref = EntityRef('purchase_constraint_observation', UUID(fact['identity']), 1) if fact else None
+        fact_ref = EntityRef('fund_disclosure_observation' if fact.get('model')=='fund_disclosure' else
+            'purchase_constraint_observation', UUID(fact['identity']), 1) if fact else None
         fact_day = (fact['data']['effective_date'] or fact['data']['source_date']) if fact else None
         fact_dates = (InputDate('purchase_constraint', fact_ref, date.fromisoformat(fact_day)),) if fact_day else ()
         if fact_dates and fact_dates[0].as_of_date > ctx.valuation_date:

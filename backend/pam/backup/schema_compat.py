@@ -6,6 +6,7 @@ REFERENCE_MIGRATION=('market','0021_bond_reference_snapshot')
 DCA_MIGRATION=('accounts','0008_independent_dca_plan')
 CASH_DETAILS_MIGRATION=('accounts','0009_cash_details')
 METRIC_MIGRATION=('market','0022_bond_metric_snapshot')
+FUND_DISCLOSURE_MIGRATION=('market','0023_fund_live_disclosure')
 
 def trusted_migrations(value):
     current=set(MigrationLoader(None).disk_migrations)
@@ -13,9 +14,10 @@ def trusted_migrations(value):
         return False
     recorded={tuple(x)for x in value}
     if value!=[list(x)for x in sorted(recorded)]:return False
-    prefixes=[current]
-    if METRIC_MIGRATION in current:prefixes.append(current-{METRIC_MIGRATION})
-    if REFERENCE_MIGRATION in current:prefixes.append(current-{METRIC_MIGRATION,REFERENCE_MIGRATION})
+    prefixes=[current];removed_market=set()
+    for migration in (FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
+        if migration in current:
+            removed_market.add(migration);prefixes.append(current-removed_market)
     legacy_prefixes = (set(), {CASH_DETAILS_MIGRATION} & current,
         {DCA_MIGRATION, CASH_DETAILS_MIGRATION} & current)
     return any(recorded == prefix - removed for prefix in prefixes for removed in legacy_prefixes)

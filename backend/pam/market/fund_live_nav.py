@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
-from importlib.resources import files
+from pathlib import Path
 import json
 import re
 from urllib.parse import parse_qs, urlsplit
@@ -14,7 +14,7 @@ from .registry import SourceSpec
 
 VERSION = 'CONFIRMED-FUND-LIVE-CNY-v3'
 PARSER_VERSION = 'EXACT_FUND_LIVE_CNY_NAV_V3'
-_resource = json.loads(files('pam.market').joinpath('data/fund-live-nav-cny-v3.json').read_bytes())
+_resource = json.loads((Path(__file__).parent / 'data/fund-live-nav-cny-v3.json').read_bytes())
 RESOURCE_SHA256 = '10782caff45e4da601e130fc0c82b11ff0e5b8b83e825530bd69746e6ededffd'
 
 

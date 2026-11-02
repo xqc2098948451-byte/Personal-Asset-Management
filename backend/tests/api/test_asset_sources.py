@@ -30,17 +30,17 @@ def test_pool_preserves_accepted_coverage_and_owner_evidence(accepted_pool, asse
     assert data['evaluated_at_reason'] == 'EVALUATION_TIMESTAMP_NOT_PERSISTED'
     assert data['source_snapshot_created_at'] == '2026-10-19T18:00:00+00:00'
     assert data['assessment_cutoff'] == data['publication_version_date'] == '2026-10-18'
-    assert body['pagination']['count'] == 79
+    assert body['pagination']['count'] == 55
     rows = data['members']
-    assert len(rows) == 79
+    assert len(rows) == 55
     policy = [m for m in rows if m['direct_sales_evidence_basis'] == 'OWNER_POLICY_DEFAULT']
-    assert len(policy) == 21
+    assert len(policy) == 13
     assert all(m['policy_id'] == 'OWNER_DEFAULT_DIRECT_SALES_ELIGIBLE_V1' for m in policy)
     assert all(m['official_source_claim'] is False for m in policy)
     assert all(m['used_in_current_run'] is False for m in rows)
     assert all(m['candidate_nav']['value'] is None and m['candidate_nav']['used_in_current_run'] is False for m in rows)
     assert all(m['candidate_nav']['status'] == 'NOT_AVAILABLE' for m in rows if m['currency'] != 'CNY')
-    assert sum(m['purchase_status'] == 'LIMITED' for m in rows) == 29
+    assert sum(m['purchase_status'] == 'LIMITED' for m in rows) == 23
     assert all(m['business_state'] != 'INELIGIBLE' for m in rows if m['purchase_status'] == 'LIMITED')
     assert all(m['purchase_status'] == 'SUSPENDED' for m in rows if m['business_state'] == 'TEMPORARY_CURRENT_EXCLUSION')
     required = {'share_code', 'parent_code', 'share_class', 'currency', 'target_index', 'business_state',
@@ -92,7 +92,7 @@ def test_constraint_count_alone_cannot_certify_checkpoint_coverage(accepted_pool
     response = asset_browser.get(url('equity/fund-pool') + '?limit=100')
     assert response.status_code == 200
     data = response.json()['data']
-    assert len(data['members']) == 79
+    assert len(data['members']) == 55
     assert data['constraint_source']['coverage'] == 'PARTIAL_OR_UNAVAILABLE'
 
 
