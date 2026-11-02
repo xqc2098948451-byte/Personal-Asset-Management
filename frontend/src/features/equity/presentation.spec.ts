@@ -22,15 +22,13 @@ describe('fund pool presentation and centralized risk', () => {
     await w.get('[aria-label="基金池申购状态"]').setValue('ALL'); await flushPromises()
     const table = w.get('[aria-label="官方直销份额池"]')
     expect(table.text()).toContain('大成纳斯达克100ETF联接(QDII)A')
-    expect(table.text()).toContain('广发纳斯达克100交易型开放式指数证券投资基金联接基金')
-    expect(table.text()).toContain('主基金名称')
     expect(table.text()).not.toContain('估值输入关系')
     expect(table.text()).toContain('来源 2026-')
     w.unmount()
   })
   it('does not attach a confirmed name to a changed share identity', async () => {
     const pool = clone(wire.assets.pool); pool.data.members = pool.data.members.filter(r => r.share_code === '000834')
-    pool.data.members[0]!.currency = 'USD'; pool.pagination.count = 1
+    pool.data.members[0]!.share_class = 'FORGED'; pool.pagination.count = 1
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool }) }, global: { stubs } }); await flushPromises()
     expect(w.get('[aria-label="官方直销份额池"]').text()).toContain('名称未提供')
     expect(w.text()).not.toContain('大成纳斯达克100ETF联接(QDII)A'); w.unmount()

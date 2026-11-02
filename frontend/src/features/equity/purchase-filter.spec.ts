@@ -4,7 +4,7 @@ import EquityView from '../../views/EquityView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 function transportWithPool(changeSecondSnapshot = false, serverPageSize?: number) {
-  const base = fixtureTransport(), template = wire.assets.pool.data.members[0]!
+  const base = fixtureTransport(), template = wire.assets.pool.data.members.find(row => row.currency === 'CNY')!
   const members = Array.from({ length: 57 }, (_, index) => ({ ...clone(template),
     share_code: String(500000 + index), target_index: 'sp500',
     purchase_status: index < 50 ? 'SUSPENDED' : index === 52 ? 'OPEN' : index === 53 ? 'UNKNOWN' : index === 54 ? null : index === 55 ? 'UNRECOGNIZED' : 'LIMITED',
@@ -32,7 +32,7 @@ describe('fund pool purchase status and disclosed limit filters', () => {
     const transport = transportWithPool(), w = mountPool(transport)
     await flushPromises()
     expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
-    await w.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
+    await w.get('[aria-label="基金池分页"]').findAll('button')[1]!.trigger('click')
     await flushPromises()
     expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
     const reads = transport.calls.length

@@ -1,5 +1,4 @@
 """Versioned exact-share expansion; legacy26 contracts are never rewritten."""
-from dataclasses import replace
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
@@ -7,27 +6,22 @@ from importlib.resources import files
 import json
 import re
 from urllib.parse import parse_qs, urlsplit
-import xml.etree.ElementTree as ET
 
 from .contracts import NAV, canonical
 from .eid_transport import _HTML, HOST, DETAIL_PATH, NAV_PATH, MAX_BYTES
 from .funds import NAVContract
 from .registry import SourceSpec
 
-VERSION = 'ALL-CONFIRMED-FUND-LIVE-v2'
-PARSER_VERSION = 'EXACT_FUND_LIVE_NAV_V2'
-_resource = json.loads(files('pam.market').joinpath('data/fund-live-nav-v2.json').read_bytes())
-RESOURCE_SHA256 = '21f16f9395dad7413ef77ed9934e50aea1828961954f15108ef60c7544ba5b7c'
-_MORGAN_NAMES = {
-    '017642': '摩根标普500美钞', '017643': '摩根标普500美汇',
-    '019174': '摩根纳斯达克100美元A', '019175': '摩根纳斯达克100美元C',
-}
+VERSION = 'CONFIRMED-FUND-LIVE-CNY-v3'
+PARSER_VERSION = 'EXACT_FUND_LIVE_CNY_NAV_V3'
+_resource = json.loads(files('pam.market').joinpath('data/fund-live-nav-cny-v3.json').read_bytes())
+RESOURCE_SHA256 = '10782caff45e4da601e130fc0c82b11ff0e5b8b83e825530bd69746e6ededffd'
 
 
 def _catalog():
     from .confirmed_funds import catalog, CATALOG_SHA256
     if (sha256(canonical(_resource).encode()).hexdigest() != RESOURCE_SHA256
-            or _resource['schema_version'] != 2 or _resource['catalog_sha256'] != CATALOG_SHA256):
+            or _resource['schema_version'] != 3 or _resource['catalog_sha256'] != CATALOG_SHA256):
         raise ValueError('Live NAV catalog binding differs.')
     return catalog()
 
@@ -37,19 +31,15 @@ def resolve_live_nav_contract(code):
     if code in confirmed_nav_codes():
         return resolve_confirmed_nav_contract(code)
     row = _catalog()['shares'].get(code)
-    if row is None:
-        raise ValueError('NAV code is outside the fixed all-share scope.')
+    if row is None or row['currency'] != 'CNY':
+        raise ValueError('NAV code is outside the Owner-confirmed CNY scope.')
     binding = _resource['bindings'].get(code)
-    route = 'MORGAN_XML' if code in _MORGAN_NAMES else 'DETAIL_HTML' if binding else 'JSON_QUERY'
-    if route == 'MORGAN_XML':
-        host, path = 'www.cifm.com', '/images/week/net_value_week.xml'
-        mimes, interval = ('text/xml', 'application/xml'), 30
-    else:
-        host, path = HOST, DETAIL_PATH if route == 'DETAIL_HTML' else NAV_PATH
-        mimes, interval = ('application/json', 'text/html', 'text/plain'), 5.1
-    paths = (path,) if route == 'MORGAN_XML' else (DETAIL_PATH, NAV_PATH)
+    route = 'DETAIL_HTML' if binding else 'JSON_QUERY'
+    host, path = HOST, DETAIL_PATH if route == 'DETAIL_HTML' else NAV_PATH
+    mimes, interval = ('application/json', 'text/html', 'text/plain'), 5.1
+    paths = (DETAIL_PATH, NAV_PATH)
     spec = SourceSpec('official-live-nav-' + code, VERSION, host, paths, mimes,
-        MAX_BYTES, 'UDR006_OWNER_ALL79_FUND_LIVE_20261102', interval,
+        MAX_BYTES, 'OWNER_CNY_FUND_LIVE_20261102', interval,
         'fund-' + code + '-disclosure-unknown', 'Asia/Shanghai')
     metadata = dict(code=code, share_class=row['share_class'], currency=row['currency'],
         unit=row['currency'] + '_PER_SHARE', parent_code=row['parent_code'],
@@ -60,9 +50,9 @@ def resolve_live_nav_contract(code):
 
 def nav_targets():
     from .confirmed_funds import confirmed_nav_codes
-    codes = set(_catalog()['shares']) | set(confirmed_nav_codes())
-    if len(codes) != 82:
-        raise ValueError('Exact82 NAV scope required.')
+    codes = {code for code, row in _catalog()['shares'].items() if row['currency'] == 'CNY'} | set(confirmed_nav_codes())
+    if len(codes) != 58:
+        raise ValueError('Exact58 CNY NAV scope required.')
     return tuple(resolve_live_nav_contract(c) for c in sorted(codes))
 
 
@@ -148,15 +138,7 @@ def parse_live_nav(contract, body, *, observed_on):
     rows = []
     try:
         route = contract.metadata['route']
-        if route == 'MORGAN_XML':
-            if b'<!DOCTYPE' in body.upper() or b'<!ENTITY' in body.upper():
-                raise ValueError('XML entities rejected.')
-            for node in ET.fromstring(body).iter('Fund'):
-                if node.get('FundCode') != contract.code: continue
-                if (node.get('FundName'), node.get('FundType')) != (_MORGAN_NAMES[contract.code], 'QDII'):
-                    raise ValueError('Exact manager share identity differs.')
-                rows.append((node.attrib['FundDate'], node.attrib['NetValue'], node.attrib['TotalNetValue']))
-        elif route == 'DETAIL_HTML' and not body.lstrip().startswith(b'{'):
+        if route == 'DETAIL_HTML' and not body.lstrip().startswith(b'{'):
             rows = _detail_values(contract, body, observed_on)
         else:
             data = json.loads(body)
@@ -169,6 +151,9 @@ def parse_live_nav(contract, body, *, observed_on):
                 if str(row.get('fund', {}).get('idStr')) != contract.metadata['eid_fund_id']:
                     raise ValueError('Exact NAV parent fund differs.')
                 _validate_name_currency(row.get('shortName'), contract.currency)
+                exact = _resource['query_bindings'].get(contract.code)
+                if exact and (row.get('shortName'), str(row.get('classification', {}).get('code'))) != (exact['short_name'], exact['classification']):
+                    raise ValueError('Exact current query name/classification differs.')
                 if re.fullmatch(r'2030-[0-9]{4}', str(row.get('classification', {}).get('code'))) is None:
                     raise ValueError('Explicit parent-local classification required.')
                 rows.append((row['valuationDate'], row['shareNetValue'], row.get('totalNetValue')))
@@ -187,5 +172,5 @@ def parse_live_nav(contract, body, *, observed_on):
         if not by_day:
             raise ValueError('Exact share has no disclosed NAV.')
         return ParsedNAV(by_day[max(by_day)], route + ' exact code/date/unit/cumulative NAV')
-    except (KeyError, TypeError, InvalidOperation, ET.ParseError) as exc:
+    except (KeyError, TypeError, InvalidOperation) as exc:
         raise ValueError('Malformed exact live NAV response.') from exc

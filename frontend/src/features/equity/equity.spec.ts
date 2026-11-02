@@ -8,6 +8,7 @@ import { poolData } from './contracts'
 describe('WU032 five-section equity contract', () => {
   it('hides candidate NAV fields while retaining the underlying decoded contract', async () => {
     const pool = clone(wire.assets.pool)
+    pool.data.members = pool.data.members.filter(row => row.currency === 'CNY'); pool.pagination.count = pool.data.members.length
     Object.assign(pool.data.members[0]!, { candidate_nav: { status: 'ACCEPTED', reason: null, value: '1.234', unit: 'NAV_PER_FUND_UNIT',
       currency: 'CNY', as_of_date: '2026-10-28', fetched_at: '2026-10-30T01:00:00+00:00', observation_id: 'nav-1',
       source_refs: ['source-1'], used_in_current_run: false } })
@@ -20,15 +21,12 @@ describe('WU032 five-section equity contract', () => {
     expect(w.findAll('h2')).toHaveLength(5)
     w.unmount()
   })
-  it.each(['040047', '040048'])('keeps the known official exclusion for real share %s independent of the V1 direct-sales default', async code => {
+  it.each(['040047', '040048'])('hides excluded USD share %s without changing its source record', async code => {
     const pool = clone(wire.assets.pool); pool.data.members = pool.data.members.filter(row => ['040047', '040048'].includes(row.share_code)); pool.pagination.count = 2
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=nasdaq100&limit=50&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises(); await w.get('[aria-label="基金池指数范围"] button:nth-of-type(2)').trigger('click'); await flushPromises()
-    const row = w.findAll('tr').find(item => item.find('th').text().startsWith(code))!
-    expect(row.text()).toContain('不合格')
-    expect(row.text()).toContain('官方个人投资者直销资格排除')
-    expect(row.text()).toContain('V1 规则默认 · 非官网当前确认')
-    expect(row.text()).not.toContain('当前可申购证据未决')
+    expect(w.findAll('.pool-table tbody tr').some(row => row.text().includes(code))).toBe(false)
+    expect(w.text()).toContain('当前范围暂无可展示份额')
     w.unmount()
   })
   it('renders holdings, plans, pool evidence levels and independent strategy/execution states', async () => {

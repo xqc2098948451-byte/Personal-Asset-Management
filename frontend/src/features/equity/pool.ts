@@ -27,7 +27,7 @@ export async function readPool(client: ReadTransport, selectedBucket: string) {
     members.push(...next.data.members)
   }
   if (new Set(members.map(row => row.share_code)).size !== members.length) throw new ApiError(0, 'INVALID_RESPONSE')
-  return { ...first, data: { ...first.data, members }, selectedBucket }
+  return { ...first, data: { ...first.data, members: members.filter(row => row.currency === 'CNY') }, selectedBucket }
 }
 
 export function filterPool(members: ReturnType<typeof poolMember>[], status: string, limit: string) {

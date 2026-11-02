@@ -91,13 +91,13 @@ class EIDRequest:
 
 @dataclass(frozen=True)
 class LiveEIDRequest(EIDRequest):
-    """Owner's explicit82-target amendment; v1 requests retain their old scope."""
+    """Owner's explicit CNY-only amendment; v1 requests retain their old scope."""
     def __post_init__(self):
         from .confirmed_funds import catalog
         data = catalog()
-        scope = data['shares'] if self.kind == 'nav' else data['parents']
+        scope = {code for code, row in data['shares'].items() if row['currency'] == 'CNY'} if self.kind == 'nav' else data['parents']
         if self.kind not in ('nav', 'detail', 'fc') or self.code not in scope:
-            raise ValueError('Exact all79 live fund scope required.')
+            raise ValueError('Exact CNY live fund scope required.')
         if self.kind == 'detail':
             if self.start is not None or self.end is not None or self.offset != 0:
                 raise ValueError('Live detail parameters rejected.')

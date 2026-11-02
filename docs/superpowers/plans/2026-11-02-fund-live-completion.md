@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Use superpowers:executing-plans inline; one independent whole-change review and exact-native review before deployment. Owner requests relevant checks only, no full-suite rerun.
 
-**Goal:** Complete the remaining56 NAV mappings and the changed-metadata/new-announcement to persisted-current/API path for the existing79-share pool.
+**Goal:** Complete the remaining32 CNY NAV mappings and the changed-metadata/new-announcement to persisted-current/API path for the existing79-share pool.
 
 **Architecture:** Preserve static v1 contracts and historical captures; use versioned parsers and immutable source-backed public disclosures for current changes. Reuse three existing source jobs, cache repeated parent detail reads within a batch, and wire current/captured public constraints into existing reads and valuation.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Exact79 pool +3 existing extra NAVs =82;24USD keepUSD, noFX or newfund discovery.
+- Historical79 pool preserved; current55 CNY pool +3 existing extra NAVs =58. Exclude all24 USD codes before requests and from frontend fund lists; noFX or newfund discovery.
 - Three fund source jobs and valuation remain; no new permanent job/source bank, fullsuite, cleanup, crypto, fee, shutdown or S/E change.
 - Current public source inputs may advance; old26/source resources and historical runs remain verifiable.
 - One host mutation controller only after independent exactcode/inputs/resources/write-set/recovery review; existing monthly observation stays active.
@@ -29,18 +29,18 @@
 
 Files: `market/fund_live_nav.py` (new), `market/confirmed_funds.py`, `market/eid_transport.py`, versioned NAV resource; tests `tests/collector/test_fund_live_nav.py`.
 
-Interface: `nav_targets()` returns82 typed exactcontracts; `parse_live_nav(contract, body, *, observed_on)` returns typed NAV; `parse_detail_bindings(parent, body)` yields code-bound classifications and labelled rows. ManagerXML fallback consumes existing admitted endpoint bytes, noFX.
+Interface: `nav_targets()` returns58 CNY typed exactcontracts; `parse_live_nav(contract, body, *, observed_on)` returns typed NAV; `parse_detail_bindings(parent, body)` yields code-bound classifications and labelled rows. Original six manager endpoints remain unchanged; noUSD fallback queries.
 
 - [ ] Retain existing public responses and inspect each missingmapping; prove original6 and existing20 semantics before expansion.
-- [ ] Write RED cases for24USD, classificationlocality, missinglabel, managerUSDfallback, wrongcode/currency/date, duplicates/conflicts; run new focused tests and confirm expectedfailures.
-- [ ] Implement versioned82 contracts/parsers/request scope and once-per-parent detail reuse; preserve legacy parser entrypoints.
+- [ ] Write RED cases rejecting all24USD before queries, classificationlocality, missinglabel, excludedUSD, wrongcode/currency/date, duplicates/conflicts; run new focused tests and confirm expectedfailures.
+- [ ] Implement versioned58 CNY contracts/parsers/request scope and once-per-parent detail reuse; preserve legacy parser entrypoints.
 - [ ] Run new pure tests and existing confirmedNAV/transport/rollbackguard checks; record actual source gaps separately and commit.
 
 ## Task2 — current metadata and announcement body/events
 
 Files: `market/fund_disclosures.py`, `market/fund_announcements.py` (new), `market/models.py`, additive migration0023, relevant collector/request code; tests `tests/collector/test_fund_disclosures.py`, `test_fund_announcements.py`.
 
-Interface: metadata parser returns typed79-scope public facts with rawrefs; announcement parser returns exactdated constraint events with code/class/currency/channel/scope and explicitunknown reasons; publisher is immutable/idempotent and selection is clock-aware. Unknown relevantnewevents cannot present oldconstraint as freshlyconfirmed.
+Interface: metadata parser returns typed55-CNY-scope public facts with rawrefs; announcement parser returns exactdated constraint events with code/class/currency/channel/scope and explicitunknown reasons; publisher is immutable/idempotent and selection is clock-aware. Unknown relevantnewevents cannot present oldconstraint as freshlyconfirmed.
 
 - [ ] Write RED cases from actualretained currentdetails and official announcementbodies, including changedlink-only, multi-currency/class, future/temporary/resumption/correction/conflict and irrelevantdocuments.
 - [ ] Implement bounded anonymous officialdocument fetching and HTML/PDF body parsing; verify originaltext/table semantics visually on representativePDFs.

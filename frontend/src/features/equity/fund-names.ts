@@ -2,6 +2,9 @@ import catalog from './confirmed-fund-names.json'
 
 type Identity = { share_code: string; parent_code: string; share_class: string; currency: string; manager_name: string; target_index: string }
 const names = new Map(catalog.members.map(row => [row.share_code, row]))
+export function displayFund(code: string | null | undefined): boolean {
+  return names.get(code ?? '')?.currency !== 'USD'
+}
 // Exact official share names already accepted in backend/pam/market/data/source01-v1.json.
 const heldNames: Record<string, string> = {
   '000307': '易方达黄金ETF联接A',
