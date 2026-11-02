@@ -471,6 +471,27 @@ describe('shared manual drawer interactions', () => {
     expect(wrapper.findAll('button').some(item => ['归档', '编辑定投计划'].includes(item.text()))).toBe(false)
     expect(wrapper.text()).not.toContain('卖出')
   })
+  it('edits only the selected cash entry and clears planned use when reclassified', async () => {
+    const { wrapper } = drawer('cash', { kind: 'holding-edit', holdingId: id })
+    await flushPromises()
+    expect(wrapper.text()).toContain('修改现金明细')
+    expect(wrapper.find('input[aria-label="账户 / 存放"]').exists()).toBe(true)
+    expect(wrapper.find('input[aria-label="现金金额（元）"]').exists()).toBe(true)
+    expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)
+    await wrapper.get('select[aria-label="计划用途"]').setValue('bond')
+    await wrapper.get('select[aria-label="业务类型"]').setValue('INVESTMENT')
+    expect(wrapper.find('select[aria-label="计划用途"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('上月（')
+  })
+  it('adds an independent cash entry without choosing an existing category slot', async () => {
+    const { wrapper } = drawer('cash', { kind: 'holding-add' })
+    await flushPromises()
+    expect(wrapper.text()).toContain('添加现金明细')
+    expect(wrapper.find('select[aria-label="业务类型"]').exists()).toBe(true)
+    expect(wrapper.find('input[aria-label="账户 / 存放"]').exists()).toBe(true)
+    expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)
+    expect(wrapper.text()).not.toContain('上月（')
+  })
   it('compares a DCA-only conflict against latest plan while preserving the typed draft', async () => {
     const { wrapper, client } = drawer()
     const originalRequest = client.request.getMockImplementation()!

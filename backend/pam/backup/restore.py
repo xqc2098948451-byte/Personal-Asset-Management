@@ -295,7 +295,7 @@ def _verify_fact_revision(snapshot, revision, confirmation, *, entity_type, iden
                 utc(revision['created_at']) != utc(confirmation['confirmed_at']) or
                 revision['source_timezone'] != 'Asia/Shanghai' or revision['calendar_id'] is not None or
                 revision['source_reference'] is not None or revision['evidence_reference'] is not None or
-                (entity['cash_kind'] != 'PENDING_ALLOCATION' and (
+                ((revision['cash_kind'] if 'cash_kind' in revision.keys() else entity['cash_kind']) != 'PENDING_ALLOCATION' and (
                     revision['intended_asset_class'] is not None or
                     revision['intended_equity_bucket'] is not None)) or
                 (previous is not None and (previous_confirmation is None or

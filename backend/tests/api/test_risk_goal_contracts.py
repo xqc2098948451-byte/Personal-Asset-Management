@@ -399,7 +399,7 @@ def test_goal_historical_never_reads_current_accounts_or_market(goal_env, goal_b
     CashPositionRevision.objects.create(position=original.position, confirmation=confirmation,
         logical_entity_type='cash_position', logical_entity_id=original.logical_entity_id,
         as_of_date=capture_time(1).date(), created_at=capture_time(1), source_timezone='Asia/Shanghai',
-        amount_minor=900000, currency='CNY', intended_asset_class='bond', operation='REVISE',
+        amount_minor=900000, currency='CNY', cash_kind='PENDING_ALLOCATION', intended_asset_class='bond', operation='REVISE',
         previous_revision=original)
     bump_generation()
     goal_env['strategy'] = latest_strategy

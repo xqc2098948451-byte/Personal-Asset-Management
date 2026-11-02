@@ -321,7 +321,6 @@ class CashPosition(ImmutableModel):
 
     class Meta:
         constraints = [
-            models.UniqueConstraint(fields=("owner", "cash_kind"), name="accounts_unique_cash_kind"),
             models.CheckConstraint(condition=models.Q(cash_kind__in=("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")),
                 name="accounts_cash_kind"),
         ]
@@ -343,6 +342,8 @@ class CashPositionRevision(ExactRevision):
     confirmation = models.ForeignKey(AccountConfirmation, on_delete=models.PROTECT, related_name="cash_position_revisions")
     amount_minor = models.BigIntegerField()
     currency = models.CharField(max_length=3, choices=choices(("CNY",)))
+    cash_kind = models.CharField(max_length=18, choices=choices(("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")))
+    storage_label = models.CharField(max_length=160, null=True, blank=True)
     intended_asset_class = models.CharField(max_length=6, null=True, blank=True, choices=choices(("equity", "bond", "gold")))
     intended_equity_bucket = models.CharField(max_length=32, null=True, blank=True, choices=choices(BUCKETS))
     operation = models.CharField(max_length=6, choices=choices(("CREATE", "REVISE")))
@@ -353,6 +354,8 @@ class CashPositionRevision(ExactRevision):
             models.UniqueConstraint(fields=("previous_revision",), condition=models.Q(previous_revision__isnull=False), name="accounts_cash_linear"),
             models.CheckConstraint(condition=bounds("amount_minor"), name="accounts_cash_amount"),
             models.CheckConstraint(condition=models.Q(currency="CNY"), name="accounts_cash_currency"),
+            models.CheckConstraint(condition=models.Q(cash_kind__in=("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")),
+                name="accounts_cash_revision_kind"),
             models.CheckConstraint(condition=models.Q(logical_entity_type="cash_position"), name="accounts_cash_ref_type"),
             models.CheckConstraint(condition=(models.Q(operation="CREATE", previous_revision__isnull=True)
                 | models.Q(operation="REVISE", previous_revision__isnull=False)), name="accounts_cash_operation"),
@@ -371,7 +374,7 @@ class CashPositionRevision(ExactRevision):
             or self.created_at != accepted.confirmed_at or self.source_timezone != "Asia/Shanghai"
             or self.calendar_id is not None or self.source_reference is not None or self.evidence_reference is not None):
             raise ValidationError("Cash confirmation, identity and date metadata must agree.")
-        if self.position.cash_kind != "PENDING_ALLOCATION" and (
+        if self.cash_kind != "PENDING_ALLOCATION" and (
             self.intended_asset_class is not None or self.intended_equity_bucket is not None):
             raise ValidationError("Intended asset is allowed only for pending allocation cash.")
         if self.previous_revision_id is not None and self.previous_revision.confirmation.published_generation >= accepted.published_generation:

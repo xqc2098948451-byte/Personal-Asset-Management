@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
@@ -26,10 +26,11 @@ const value = computed(() => page.value.value), data = computed(() => value.valu
 useAutoRefresh(page.refresh, () => page.busy.value)
 const series = [{ key: 'allocation.emergency_cash', name: '应急现金' }, { key: 'allocation.active_cash', name: '投资现金' }, { key: 'allocation.pending_cash', name: '待分配现金' }]
 const trend = computed(() => monthlyChart(value.value?.monthly.points ?? [], series, '现金月度历史'))
+const manual = ref<InstanceType<typeof ManualControls> | null>(null)
 </script>
 
 <template><div class="read-page">
-  <ManualControls module="cash" :transport="client" @saved="page.refresh" />
+  <ManualControls ref="manual" contextual module="cash" :transport="client" @saved="page.refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
     <section class="common-card"><h2>现金概况</h2><DataStatusBadge hide-unavailable :status="data.data_status" :as-of-date="value.cash.valuation_date" />
@@ -38,19 +39,16 @@ const trend = computed(() => monthlyChart(value.value?.monthly.points ?? [], ser
       <p class="read-note">以上余额为月度人工确认事实，日期逐项保留，读取时间不代表余额确认时间。现金陈旧仅反映数据状态，不自动判为投资风险红色。</p>
       <p class="read-notice">应急现金{{ data.emergency_in_strategic_denominator ? '按当前策略计入战略分母' : '计入总资产，不进入战略分母' }}。待分配现金仍为现金，计划用途不代表已配置到目标资产，且不会重复计入该资产。</p>
     </section>
-    <section class="common-card"><h2>账户 / 存放明细</h2><p class="read-note">业务分类与存放方式分别记录。当前接口未发布银行账户名称、存放机构或活期存款 / 货币基金等存放方式；账户名称和存放方式未提供。</p>
+    <section class="common-card"><div class="section-heading"><h2>账户 / 存放明细</h2><button data-cash-add type="button" @click="manual?.addHolding()">添加</button></div>
+      <p class="read-note">按账户逐条记录，业务类型相同的金额计入同一分类汇总。</p>
       <p v-if="!data.categories.length" class="read-empty">暂无已确认现金明细。</p>
-      <div v-else class="table-scroll" tabindex="0" aria-label="现金分类与存放明细"><table><thead><tr><th>业务分类</th><th>账户 / 存放</th><th>金额</th><th>计划用途</th><th>事实日期</th><th>实际确认时间</th></tr></thead><tbody>
-        <tr v-for="row in data.categories" :key="row.position_id ?? row.holding_id"><th scope="row">{{ label(row.classification) }}</th><td>未提供</td><td class="numeric">{{ amount(row.amount, row.unit) }}</td><td>{{ row.intended_asset === null ? '计划用途未填写' : label(row.intended_asset) }}</td><td>{{ row.as_of_date }}</td><td>{{ row.confirmation.confirmed_at }}</td></tr>
+      <div v-else class="table-scroll" tabindex="0" aria-label="现金分类与存放明细"><table><thead><tr><th>业务分类</th><th>账户 / 存放</th><th>金额</th><th>计划用途</th><th>事实日期</th><th>实际确认时间</th><th>操作</th></tr></thead><tbody>
+        <tr v-for="row in data.categories" :key="row.position_id ?? row.holding_id"><th scope="row">{{ label(row.classification) }}</th><td>{{ row.storage_label || '未提供' }}</td><td class="numeric">{{ amount(row.amount, row.unit) }}</td><td>{{ row.intended_asset === null ? '计划用途未填写' : label(row.intended_asset) }}</td><td>{{ row.as_of_date }}</td><td>{{ row.confirmation.confirmed_at }}</td><td><button data-cash-edit type="button" @click="manual?.editHolding(row.position_id ?? row.holding_id)">修改</button></td></tr>
       </tbody></table></div>
       <p class="read-note">计划用途可以留空，仅用于记录安排。保存现金事实不自动扣款、划转或执行资产配置。</p>
     </section>
     <section class="common-card"><h2>生活费覆盖</h2><MetricValue compact label="生活费覆盖月数" :metric="data.living_expense_coverage" />
       <p class="read-note">覆盖月数由服务端按应急现金与策略中的月度生活费计算。生活费缺失或不可用时保持无法可靠评估，不以全部现金替代应急现金。</p>
-    </section>
-    <section class="common-card"><h2>人工确认日期</h2><p v-if="!data.confirmation_date.length" class="read-empty">尚无人工确认记录。</p>
-      <ul v-else><li v-for="confirmation in data.confirmation_date" :key="confirmation.id">事实截至 {{ confirmation.as_of_date }}；实际确认时间 {{ confirmation.confirmed_at }}</li></ul>
-      <p class="read-note">本月沿用与修改先进入草稿，预览后确认；大幅余额变更需额外确认。保存只更新本模块事实，原始月度快照保持不变。</p>
     </section>
     <section class="common-card"><h2>月度历史</h2><p class="read-note">读取已保存的月度原件，每月保留当时策略、数据日期和原件依据；不使用当前余额回填历史。现金接口内的占位历史不作为历史数据。</p>
       <p v-if="value.historyProblem" role="alert">历史暂不可用：{{ value.historyProblem }}</p>

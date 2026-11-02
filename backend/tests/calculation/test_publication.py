@@ -29,7 +29,7 @@ def publication_env(env):
         CashPositionRevision.objects.create(position=position, confirmation=confirmations[-1],
             logical_entity_type='cash_position', logical_entity_id=position.pk, created_at=NOW,
             as_of_date=NOW.date(), source_timezone='Asia/Shanghai', amount_minor=100000,
-            currency='CNY', intended_asset_class='bond', operation='CREATE')
+            currency='CNY', cash_kind='PENDING_ALLOCATION', intended_asset_class='bond', operation='CREATE')
         register_owners(env['owners'])
     run_short_write(seed)
     return dict(env, owner=owner, strategy=StrategyVersion.objects.get(source='INITIAL'))
@@ -76,6 +76,22 @@ def test_same_inputs_context_hash_and_atomic_idempotent_publication(publication_
     assert metrics['allocation.pending_cash']['value'] == '1000'
     assert metrics['allocation.bond']['value'] == '0'
     assert metrics['weight.cash']['value'] == '1'
+
+
+def test_cash_entries_in_same_category_sum_without_collapsing_positions(publication_env):
+    from pam.accounts.models import AccountConfirmation, CashPosition, CashPositionRevision
+    from pam.calculation.publication import calculate
+
+    owner = publication_env['owner']
+    confirmation = AccountConfirmation.objects.get(owner=owner, module='cash')
+    position = CashPosition.objects.create(owner=owner, cash_kind='PENDING_ALLOCATION')
+    CashPositionRevision.objects.create(position=position, confirmation=confirmation,
+        logical_entity_type='cash_position', logical_entity_id=position.pk, created_at=NOW,
+        as_of_date=NOW.date(), source_timezone='Asia/Shanghai', amount_minor=25000,
+        currency='CNY', cash_kind='PENDING_ALLOCATION', storage_label='招商银行活期', operation='CREATE')
+
+    result = calculate(capture(publication_env))
+    assert str(dict(result.metrics)['allocation.pending_cash'].value) == '1250'
 
 
 def test_generation_changes_during_calculation_publish_nothing(publication_env):

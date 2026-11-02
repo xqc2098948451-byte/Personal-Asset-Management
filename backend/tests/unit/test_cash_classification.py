@@ -67,7 +67,7 @@ def test_cash_currency_does_not_guess_scale_or_fx(currency):
         normalize_candidate(candidate)
 
 
-def test_cash_revision_schema_uses_typed_bases_and_no_reclassification():
+def test_cash_revision_schema_uses_typed_bases_and_allows_reclassification():
     candidate = cash_candidate()
     change = candidate["changes"][0]
     identity = change["position_id"]
@@ -79,8 +79,7 @@ def test_cash_revision_schema_uses_typed_bases_and_no_reclassification():
     with pytest.raises(ConfirmationError):
         normalize_bases({identity: {"holding_revision": revision, "dca_revision": None}}, 0, module="cash")
     change["cash_kind"] = "INVESTMENT"
-    with pytest.raises(ConfirmationError):
-        normalize_candidate(candidate)
+    assert normalize_candidate(candidate)["changes"][0]["cash_kind"] == "INVESTMENT"
 
 
 def test_cash_carry_has_no_fictitious_dca_flag():
@@ -93,14 +92,12 @@ def test_cash_carry_has_no_fictitious_dca_flag():
         normalize_candidate(candidate)
 
 
-def test_duplicate_kind_and_identity_are_rejected_within_one_candidate():
+def test_duplicate_kind_allowed_but_duplicate_identity_rejected_within_one_candidate():
     candidate = cash_candidate()
     duplicate = deepcopy(candidate["changes"][0])
     duplicate["position_id"] = str(uuid4())
     candidate["changes"].append(duplicate)
-    with pytest.raises(ConfirmationError):
-        normalize_candidate(candidate)
-    duplicate["cash_kind"] = "EMERGENCY"
+    assert len(normalize_candidate(candidate)["changes"]) == 2
     duplicate["position_id"] = candidate["changes"][0]["position_id"]
     with pytest.raises(ConfirmationError):
         normalize_candidate(candidate)

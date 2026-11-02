@@ -248,12 +248,13 @@ Public bond names/contracts/quotes and financial calculations belong to later WU
 
 ## WU-007 cash facts
 
-CashPosition is a completely immutable UUID/owner/cash_kind/created_at identity.
-Owner + cash_kind is unique in the database. The closed kinds are EMERGENCY (Ce),
-INVESTMENT (Ci), and PENDING_ALLOCATION (Cp). No archive or deletion exists;
-an explicitly confirmed zero balance describes an empty category.
+CashPosition is a completely immutable UUID/owner/initial-cash-kind/created-at identity.
+Multiple positions can have the same business category. The closed kinds are
+EMERGENCY (Ce), INVESTMENT (Ci), and PENDING_ALLOCATION (Cp). No archive or deletion
+exists; an explicitly confirmed zero balance describes an empty entry.
 
-CashPositionRevision appends amount, currency, intended asset, business date,
+CashPositionRevision appends the current cash category, optional free-text account/storage
+description (up to 160 characters), amount, currency, intended asset, business date,
 confirmation and previous revision. Amount uses the existing exact nonnegative
 CNY scale 2 protocol, stored as signed-int64 integer cents; zero is allowed.
 Currency is explicitly required and currently only CNY is accepted. No FX or
@@ -266,8 +267,9 @@ use: Pending remains physical cash, without holding/strategy/DCA changes or dedu
 Fund in-transit attribution is neither inferred nor automatically reconciled.
 
 The three existing manual-confirmation routes accept module=cash. CREATE requires
-operation, position_id, cash_kind, amount, currency and intended_asset; REVISE
-omits cash_kind. The shared outer envelope is unchanged and dca_changes must be [].
+operation, position_id, cash_kind, amount, currency and intended_asset; REVISE may
+include a new cash_kind. Both operations may include storage_label. The shared outer
+envelope is unchanged and dca_changes must be [].
 Bases use `{position_id: {cash_revision: UUID}}`; carry selections use
 `{position_id, confirmation_id}`. Responses name cash_positions and do not disguise
 cash as a holding or DCA plan. Both holdings archive routes reject module=cash

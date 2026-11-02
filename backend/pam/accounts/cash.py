@@ -29,17 +29,21 @@ def normalize_change(value):
         keys.add("cash_kind")
     elif value.get("operation") != "REVISE":
         raise ConfirmationError()
+    keys.update(key for key in ("cash_kind", "storage_label") if key in value)
     exact_keys(value, keys)
     uuid_text(value["position_id"])
     intended = normalize_intended_asset(value["intended_asset"])
     if value["currency"] != "CNY":
         raise ConfirmationError("UNSUPPORTED_CASH_CURRENCY")
-    if value["operation"] == "CREATE":
-        if value["cash_kind"] not in CASH_KINDS:
-            raise ConfirmationError("INVALID_CASH_CLASSIFICATION")
-        if value["cash_kind"] != "PENDING_ALLOCATION" and intended is not None:
-            raise ConfirmationError("INVALID_INTENDED_ASSET")
-    return {**value, "amount": number(value["amount"], MONEY), "intended_asset": intended}
+    if "cash_kind" in value and value["cash_kind"] not in CASH_KINDS:
+        raise ConfirmationError("INVALID_CASH_CLASSIFICATION")
+    if value.get("cash_kind") not in (None, "PENDING_ALLOCATION") and intended is not None:
+        raise ConfirmationError("INVALID_INTENDED_ASSET")
+    label = value.get("storage_label")
+    if label is not None and (not isinstance(label, str) or len(label) > 160):
+        raise ConfirmationError("INVALID_CASH_STORAGE_LABEL")
+    return {**value, "amount": number(value["amount"], MONEY), "intended_asset": intended,
+        **({"storage_label": label} if "storage_label" in value else {})}
 
 
 def normalize_candidate(value):
@@ -47,17 +51,13 @@ def normalize_candidate(value):
     if value["dca_changes"]:
         raise ConfirmationError("CASH_DCA_NOT_SUPPORTED")
     result = {**value, "changes": [], "carry_forward": [], "dca_changes": []}
-    identities, kinds = set(), set()
+    identities = set()
     for change in value["changes"]:
         normalized = normalize_change(change)
         identity = normalized["position_id"]
         if identity in identities:
             raise ConfirmationError()
         identities.add(identity)
-        if normalized["operation"] == "CREATE":
-            if normalized["cash_kind"] in kinds:
-                raise ConfirmationError("CASH_IDENTITY_CONFLICT", 409)
-            kinds.add(normalized["cash_kind"])
         result["changes"].append(normalized)
     for selection in value["carry_forward"]:
         exact_keys(selection, ("position_id", "confirmation_id"))
@@ -88,13 +88,14 @@ def cash_fact(revision):
     intended = None if revision.intended_asset_class is None else {
         "asset_class": revision.intended_asset_class, "equity_bucket": revision.intended_equity_bucket}
     return {"amount": encoded(revision.amount_minor, MONEY), "currency": revision.currency,
+        "cash_kind": revision.cash_kind, "storage_label": revision.storage_label,
         "intended_asset": intended}
 
 
 def serialize_position(revision):
     return {"position_id": str(revision.position_id), "revision_id": str(revision.pk),
         "previous_revision": str(revision.previous_revision_id) if revision.previous_revision_id else None,
-        "module": "cash", "cash_kind": revision.position.cash_kind, "operation": revision.operation,
+        "module": "cash", "operation": revision.operation,
         "confirmation_id": str(revision.confirmation_id), "as_of_date": revision.as_of_date.isoformat(),
         "created_at": utc_text(revision.created_at), **cash_fact(revision)}
 
@@ -155,13 +156,13 @@ def resolve(candidate, bases, actor, *, check_current):
     for change in candidate["changes"]:
         identity, operation = change["position_id"], change["operation"]
         old = old_revisions[identity]
-        kind = change["cash_kind"] if operation == "CREATE" else identities[identity].cash_kind
-        if operation == "CREATE" and check_current and CashPosition.objects.filter(owner=actor, cash_kind=kind).exists():
-            raise ConfirmationError("CASH_IDENTITY_CONFLICT", 409)
+        kind = change.get("cash_kind", old.cash_kind if old else None)
+        storage = change.get("storage_label", old.storage_label if old else None)
         if kind != "PENDING_ALLOCATION" and change["intended_asset"] is not None:
             raise ConfirmationError("INVALID_INTENDED_ASSET")
-        fact = {key: change[key] for key in ("amount", "currency", "intended_asset")}
-        classification = {"cash_kind": kind, "module": "cash"}
+        fact = {**{key: change[key] for key in ("amount", "currency", "intended_asset")},
+            "cash_kind": kind, "storage_label": storage}
+        classification = {"module": "cash"}
         changes.append({"position_id": identity, "operation": operation, "old_revision": str(old.pk) if old else None,
             "old": {**cash_fact(old), **classification} if old else None, "new": {**fact, **classification}})
         if old and scaled(fact["amount"], MONEY) != old.amount_minor:
@@ -173,7 +174,7 @@ def resolve(candidate, bases, actor, *, check_current):
         if str(source.pk) != selection["confirmation_id"] or source.period >= candidate["period"]:
             raise ConfirmationError("INVALID_CARRY_SOURCE", 409)
         sources[source.pk] = source
-        fact = {**cash_fact(old), "cash_kind": identities[identity].cash_kind, "module": "cash"}
+        fact = {**cash_fact(old), "module": "cash"}
         changes.append({"position_id": identity, "operation": "REVISE", "old_revision": str(old.pk),
             "old": fact, "new": fact, "carry_forward": True})
     parent = max(sources.values(), key=lambda source: (source.published_generation, source.pk.int)).pk if sources else None
@@ -186,5 +187,6 @@ def write_revision(position, old, fact, confirmation, operation):
     return CashPositionRevision.objects.create(position=position, logical_entity_type="cash_position", logical_entity_id=position.pk,
         previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
         source_timezone="Asia/Shanghai", amount_minor=scaled(fact["amount"], MONEY), currency=fact["currency"],
+        cash_kind=fact["cash_kind"], storage_label=fact["storage_label"],
         intended_asset_class=intended["asset_class"] if intended else None,
         intended_equity_bucket=intended["equity_bucket"] if intended else None, operation=operation)

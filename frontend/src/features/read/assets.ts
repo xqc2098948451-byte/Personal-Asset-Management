@@ -11,7 +11,9 @@ const holdingBase = shape({ module: oneOf('equity', 'gold', 'bond', 'cash'), ass
     included_in_cash: nullable(text), included_in_total_cost: nullable(text) }) })
 export function holding(value: unknown) {
   const base = holdingBase(value), input = record(value)
-  return { ...base, market_value: base.module === 'cash' ? null : metric(input.market_value),
+  return { ...base, storage_label: base.module === 'cash' && input.storage_label !== undefined
+    ? nullable(text)(input.storage_label) : null,
+    market_value: base.module === 'cash' ? null : metric(input.market_value),
     unrealized_pl: base.module === 'cash' ? null : metric(input.unrealized_pl),
     unrealized_return: base.module === 'cash' ? null : metric(input.unrealized_return),
     nav: ['gold', 'equity'].includes(base.module) ? nav(input.nav) : null,

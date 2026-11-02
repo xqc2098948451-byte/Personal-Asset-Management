@@ -72,7 +72,7 @@ def test_cash_denominator_and_pending_exposure_in_complete_persisted_run(publica
         CashPositionRevision.objects.create(position=position, confirmation=confirmation,
             logical_entity_type='cash_position', logical_entity_id=position.pk, created_at=NOW,
             as_of_date=NOW.date(), source_timezone='Asia/Shanghai', amount_minor=300000,
-            currency='CNY', operation='CREATE')
+            currency='CNY', cash_kind='EMERGENCY', operation='CREATE')
         bump_generation()
     run_short_write(seed)
     calculate_publish(e)

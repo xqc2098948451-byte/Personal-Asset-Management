@@ -4,6 +4,7 @@ from .restore import RestoreInvalid
 
 REFERENCE_MIGRATION=('market','0021_bond_reference_snapshot')
 DCA_MIGRATION=('accounts','0008_independent_dca_plan')
+CASH_DETAILS_MIGRATION=('accounts','0009_cash_details')
 METRIC_MIGRATION=('market','0022_bond_metric_snapshot')
 
 def trusted_migrations(value):
@@ -15,8 +16,9 @@ def trusted_migrations(value):
     prefixes=[current]
     if METRIC_MIGRATION in current:prefixes.append(current-{METRIC_MIGRATION})
     if REFERENCE_MIGRATION in current:prefixes.append(current-{METRIC_MIGRATION,REFERENCE_MIGRATION})
-    return any(recorded==prefix-removed for prefix in prefixes for removed in (
-        set(), {DCA_MIGRATION}&current))
+    legacy_prefixes = (set(), {CASH_DETAILS_MIGRATION} & current,
+        {DCA_MIGRATION, CASH_DETAILS_MIGRATION} & current)
+    return any(recorded == prefix - removed for prefix in prefixes for removed in legacy_prefixes)
 
 def targets(value,loader):
     if not trusted_migrations(value):raise RestoreInvalid('Untrusted historical schema.')

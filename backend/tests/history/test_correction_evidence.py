@@ -115,7 +115,7 @@ def test_cash_amount_correction_preserves_original_intended_asset_semantics(hist
     new = CashPositionRevision.objects.create(position=old.position, confirmation=c,
         logical_entity_type='cash_position', logical_entity_id=old.position_id, previous_revision=old,
         created_at=c.confirmed_at, as_of_date=old.as_of_date, source_timezone='Asia/Shanghai',
-        amount_minor=200000, currency='CNY', intended_asset_class='gold', operation='REVISE')
+        amount_minor=200000, currency='CNY', cash_kind='PENDING_ALLOCATION', intended_asset_class='gold', operation='REVISE')
     with pytest.raises(ValueError, match='CORRECTION_ACCOUNT_CONTEXT_MISMATCH'):
         preview_snapshot_amendment(owner_id=e['owner'].pk, snapshot_id=s.pk,
             corrections=(AccountFact('cash_position', str(new.pk), 'amount_minor'),))

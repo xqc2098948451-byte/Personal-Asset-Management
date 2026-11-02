@@ -8,7 +8,7 @@ const names: Record<string, string> = { units: '已持有份额', total_cost: '�
   'quantity.face_value_per_unit': '每份面值', 'quantity.unit_source.kind': '单位来源',
   'in_transit.kind': '在途资料', 'in_transit.value': '在途值', 'in_transit.included_in_total_cost': '在途是否已含总成本',
   'in_transit.included_in_cash': '在途是否已含现金', 'in_transit.attribution': '在途计价归属',
-  currency: '币种', cash_kind: '现金类别', conflict_status: '资料明确程度', 'intended_asset.asset_class': '计划用途', 'intended_asset.equity_bucket': '用途权益桶',
+  currency: '币种', cash_kind: '业务类型', storage_label: '账户 / 存放', conflict_status: '资料明确程度', 'intended_asset.asset_class': '计划用途', 'intended_asset.equity_bucket': '用途权益桶',
   active: '计划启用', effective_date: '计划生效日期', 'frequency.kind': '当前定投频率', as_of_date: '事实截至日期' }
 const words: Record<string, string> = { equity: '股票', gold: '黄金', bond: '债券', cash: '现金',
   sp500: '标普 500', nasdaq100: '纳斯达克 100', china_low_vol_dividend: '中国低波红利',

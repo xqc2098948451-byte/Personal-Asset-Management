@@ -117,7 +117,7 @@ def test_money_metadata_and_explicit_currency_have_no_implicit_fx(strategy_brows
     reject_without_writes(strategy_browser, data)
 
 
-def test_three_cash_kinds_coexist_and_duplicate_kind_is_rejected(strategy_browser):
+def test_three_cash_kinds_coexist_and_duplicate_kind_is_allowed(strategy_browser):
     from pam.accounts.models import CashPosition, CashPositionRevision
     data = candidate(amount="100")
     data["changes"] += candidate(kind="INVESTMENT", amount="200")["changes"]
@@ -127,15 +127,18 @@ def test_three_cash_kinds_coexist_and_duplicate_kind_is_rejected(strategy_browse
     assert {item["cash_kind"] for item in positions} == {"EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION"}
     assert len(positions) == CashPosition.objects.count() == CashPositionRevision.objects.count() == 3
     assert {item["confirmation_id"] for item in positions} == {accepted["id"]}
-    for kind in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION"):
-        reject_without_writes(strategy_browser, candidate(kind=kind), status=409)
+    duplicate, _ = accept(strategy_browser, candidate(kind="EMERGENCY", amount="50"), key="second-emergency")
+    assert duplicate["cash_positions"][0]["cash_kind"] == "EMERGENCY"
+    assert CashPosition.objects.filter(cash_kind="EMERGENCY").count() == 2
 
 
-def test_duplicate_cash_kind_in_one_candidate_is_rejected_at_preview(strategy_browser):
+def test_duplicate_cash_kind_in_one_candidate_creates_two_entries(strategy_browser):
     data = candidate()
     binding_for(strategy_browser, data)
     data["changes"] += candidate(amount="2000")["changes"]
-    reject_without_writes(strategy_browser, data, status=409)
+    accepted, _ = accept(strategy_browser, data)
+    assert len(accepted["cash_positions"]) == 2
+    assert len({item["position_id"] for item in accepted["cash_positions"]}) == 2
 
 
 @pytest.mark.parametrize("kind", ["PENDING", "emergency", "EMERGENCY+INVESTMENT", ["EMERGENCY", "INVESTMENT"], None, 1])
@@ -144,14 +147,61 @@ def test_cash_classification_is_one_closed_kind(strategy_browser, kind):
     reject_without_writes(strategy_browser, candidate(kind=kind))
 
 
-def test_cash_kind_cannot_change_on_revision(strategy_browser):
-    from pam.accounts.models import CashPosition
+def test_cash_kind_and_account_label_change_on_revision_without_mutating_identity(strategy_browser):
+    from pam.accounts.models import CashPosition, CashPositionRevision
     accepted, _ = accept(strategy_browser, candidate())
     value, bases = revise(accepted)
-    binding_for(strategy_browser, value, bases)
     value["changes"][0]["cash_kind"] = "INVESTMENT"
-    reject_without_writes(strategy_browser, value, bases=bases)
+    value["changes"][0]["storage_label"] = "招商银行活期"
+    revised, binding = accept(strategy_browser, value, bases, key="cash-reclassified")
+    assert binding["change_summary"]["cash_positions"][0]["new"]["cash_kind"] == "INVESTMENT"
+    assert revised["cash_positions"][0]["storage_label"] == "招商银行活期"
+    assert CashPositionRevision.objects.get(pk=accepted["cash_positions"][0]["revision_id"]).cash_kind == "EMERGENCY"
     assert CashPosition.objects.get().cash_kind == "EMERGENCY"
+
+
+def test_current_cash_rows_use_latest_category_and_storage_for_each_entry(strategy_browser):
+    from types import SimpleNamespace
+    from pam.accounts.models import CashPosition
+    from pam.api.holdings import account_facts
+    from pam.calculation.inputs import account_inputs
+
+    first, _ = accept(strategy_browser, candidate(amount="100"), key="cash-first")
+    second = candidate(amount="200")
+    second["changes"][0]["storage_label"] = "建设银行活期"
+    accept(strategy_browser, second, key="cash-second")
+    revised, bases = revise(first, amount="150")
+    revised["changes"][0].update(cash_kind="INVESTMENT", storage_label="招商银行活期")
+    accept(strategy_browser, revised, bases, key="cash-reclassify")
+
+    owner_id = CashPosition.objects.first().owner_id
+    accounts = account_inputs(owner_id)
+    ctx = SimpleNamespace(manifest={"accounts": accounts},
+        confirmations={row["data"]["confirmation_id"]: {} for row in accounts})
+    rows = account_facts(ctx, "cash")
+    assert sorted((row["classification"], row["storage_label"], row["amount"]) for row in rows) == sorted([
+        ("INVESTMENT", "招商银行活期", "150"),
+        ("EMERGENCY", "建设银行活期", "200"),
+    ])
+    legacy = deepcopy(accounts)
+    for item in legacy:
+        if item["reference"]["entity_type"] == "cash_position_revision":
+            item["data"].pop("cash_kind", None)
+            item["data"].pop("storage_label", None)
+    old_ctx = SimpleNamespace(manifest={"accounts": legacy}, confirmations=ctx.confirmations)
+    assert all(row["classification"] == "EMERGENCY" for row in account_facts(old_ctx, "cash"))
+
+
+def test_reclassifying_pending_cash_cannot_keep_old_planned_use(strategy_browser):
+    first, _ = accept(strategy_browser, candidate(kind="PENDING_ALLOCATION", intended=intended()), key="pending-before-change")
+    value, bases = revise(first)
+    value["changes"][0]["cash_kind"] = "INVESTMENT"
+    value["changes"][0]["intended_asset"] = intended()
+    reject_without_writes(strategy_browser, value, bases=bases)
+    value["changes"][0]["intended_asset"] = None
+    saved, _ = accept(strategy_browser, value, bases, key="pending-to-investment")
+    assert saved["cash_positions"][0]["cash_kind"] == "INVESTMENT"
+    assert saved["cash_positions"][0]["intended_asset"] is None
 
 
 @pytest.mark.parametrize("asset", [

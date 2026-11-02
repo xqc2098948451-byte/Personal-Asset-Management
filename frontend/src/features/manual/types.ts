@@ -17,7 +17,7 @@ export type FundChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; u
 export type BondChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; quantity: BondQuantity;
   total_cost: ExactValue; bond_code?: string }
 export type CashChange = { operation: 'CREATE' | 'REVISE'; position_id: string; amount: ExactValue;
-  currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind }
+  currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind; storage_label?: string | null }
 export type ArchiveChange = { operation: 'ARCHIVE'; holding_id: string }
 export type ManualChange = FundChange | BondChange | CashChange | ArchiveChange
 type DcaFields = { amount: ExactValue; frequency: { schema_version: 1; kind: 'DAILY' | 'WEEKLY' | 'MONTHLY' };

@@ -41,7 +41,7 @@ const focusedDraftAvailable = computed(() => {
   if (!value?.context || value.phase === 'conflict') return false
   if (action.kind === 'holding-add') return value.draft.changes.length === 1 && value.draft.changes[0]?.operation === 'CREATE'
   if (action.kind === 'holding-edit') return value.draft.changes.length === 1 && value.draft.changes[0]?.operation === 'REVISE' &&
-    identity(value.draft.changes[0]) === action.holdingId && current.value.some(row => row.holding_id === action.holdingId && !row.archived)
+    identity(value.draft.changes[0]) === action.holdingId && current.value.some(row => rowId(row) === action.holdingId && !row.archived)
   if (action.kind === 'dca-add') return value.draft.dca_changes.length === 1 && value.draft.dca_changes[0]?.operation === 'CREATE' &&
     (value.draft.dca_changes[0].holding_id
       ? value.draft.dca_changes[0].holding_id === selectedDcaHolding.value &&
@@ -58,7 +58,8 @@ function today() { const date = new Date(); return `${date.getFullYear()}-${Stri
 function applyAction(target: ManualSession, action: ManualAction) {
   if (action.kind === 'holding-add') {
     const id = crypto.randomUUID()
-    if (props.module === 'bond') target.addBondFromTrade(id)
+    if (props.module === 'cash') target.addCash(id, 'EMERGENCY')
+    else if (props.module === 'bond') target.addBondFromTrade(id)
     else target.addFundFromReportedValue(id)
   } else if (action.kind === 'holding-edit') {
     if (props.module === 'bond') target.selectBondTopup(action.holdingId)
@@ -136,7 +137,7 @@ const labels = computed<Record<string, string>>(() => {
 function amount(value: unknown) { const row = value as { value?: string; unit?: string } | null; return row?.value ? `${row.value} ${row.unit === 'CNY' ? '元' : '份'}` : '未提供' }
 function balance(row: Fact) { return row.units ?? row.amount ?? (row.quantity as { face_amount?: unknown } | undefined)?.face_amount }
 function economic(row: Fact): Record<string, unknown> {
-  const keys = props.module === 'cash' ? ['amount', 'intended_asset', 'currency'] : props.module === 'bond' ? ['quantity', 'total_cost'] : ['units', 'total_cost', 'in_transit']
+  const keys = props.module === 'cash' ? ['amount', 'intended_asset', 'currency', 'cash_kind', 'storage_label'] : props.module === 'bond' ? ['quantity', 'total_cost'] : ['units', 'total_cost', 'in_transit']
   return Object.fromEntries(keys.map(key => [key, copy(row[key])]))
 }
 const conflictSummary = computed<ChangeSummary>(() => {
@@ -170,7 +171,7 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
 </script>
 
 <template>
-  <ElDrawer :model-value="modelValue" :title="`${titles[module]} · ${initialAction ? actionTitles[initialAction.kind] : archiveHoldingId ? '归档确认' : '人工确认'}`"
+  <ElDrawer :model-value="modelValue" :title="`${titles[module]} · ${initialAction && module === 'cash' ? initialAction.kind === 'holding-add' ? '添加现金明细' : '修改现金明细' : initialAction ? actionTitles[initialAction.kind] : archiveHoldingId ? '归档确认' : '人工确认'}`"
     size="min(860px, 100vw)" :close-on-click-modal="false" :close-on-press-escape="!state?.busy"
     @close="emit('update:modelValue', false)" class="manual-drawer">
     <div v-if="state && session" class="manual-form-panel">
