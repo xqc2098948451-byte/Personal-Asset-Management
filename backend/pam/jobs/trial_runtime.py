@@ -1,6 +1,8 @@
 """Explicit synthetic trial dispatch. Imports never register or activate work."""
 from collections.abc import Mapping
+from contextvars import ContextVar
 from datetime import datetime, timedelta
+from functools import wraps
 import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -17,6 +19,30 @@ from .scheduler import (BatchResult, JobOutcome, SchedulerRuntime, _check_contex
 
 IMPLEMENTED_HANDLERS = frozenset(('fund-nav-refresh', 'valuation-risk-refresh'))
 ALL_CONFIRMED_HANDLERS = IMPLEMENTED_HANDLERS | frozenset(('fund-universe-refresh', 'purchase-constraint-refresh', 'bond-quote-refresh', 'bond-contract-refresh'))
+_source_batch = ContextVar('trial_source_batch',default=None)
+
+
+def _source_batch_identity(profile,context):
+    return (profile.profile_sha256,context.ref.run_id,context.ref.attempt,context.token.owner,context.token.generation)
+
+
+def source_batch_handler(profile,handler):
+    """Native launcher opt-in: full seals per batch, live scope per operation."""
+    @wraps(handler)
+    def scoped(context):
+        from pam.config.trial_sources import is_all_confirmed,SOURCE_JOB_KEYS
+        if not is_all_confirmed(profile)or _source_batch.get()is not None:
+            raise ValueError('Explicit nonnested confirmed source batch required.')
+        check_job_scope(profile,context,'callback')
+        run=JobRun.objects.select_related('definition').get(pk=context.ref.run_id)
+        if run.definition.job_key not in SOURCE_JOB_KEYS:raise ValueError('Source batch handler required.')
+        token=_source_batch.set(_source_batch_identity(profile,context))
+        try:result=handler(context)
+        finally:_source_batch.reset(token)
+        check_job_scope(profile,context,'publication')
+        return result
+    scoped._pam_source_batch=True
+    return scoped
 
 
 def _handler_keys(profile):
@@ -122,7 +148,10 @@ def configure_trial_jobs(profile, *, start_at, activate=False):
 
 def check_job_scope(profile, context, operation):
     """Private-file checks precede, and never execute inside, short writer transactions."""
-    assert_trial_operation_allowed(profile, operation=operation)
+    if (_source_batch.get()is not None and operation in('callback','wire','publication')and
+            _source_batch.get()==_source_batch_identity(profile,context)):
+        _metric_progress_scope(profile,at=timezone.now())
+    else:assert_trial_operation_allowed(profile, operation=operation)
     validate_trial_definitions(profile)
     run = JobRun.objects.select_related('definition').get(pk=context.ref.run_id)
     if run.definition.job_key not in _expected(profile):
