@@ -1,14 +1,14 @@
 import { reactive } from 'vue'
 import { ApiClient, ApiError, draftMemory } from '../../api/client'
-import { parameterFields, goalFields } from './fields'
+import { parameterFields, goalFields, groupSwitchFields } from './fields'
 import type { FieldSpec, Value } from './fields'
 import { crossFieldErrors, fieldValueHint } from './validation'
 
 export interface Entry { type: string; unit: string; value: Value }
-export interface Candidate { schema_version: 1; parameters: Record<string, Entry>; goal: Record<string, Value> }
+export interface Candidate { schema_version: 1 | 2; parameters: Record<string, Entry>; goal: Record<string, Value> }
 export interface Change { path: string; old: Value; new: Value; type: string; unit: string }
 export interface Version {
-  id: string; content_hash: string; created_at: string; effective_at: string; parent_version: string | null
+  id: string; schema_version: 1 | 2; content_hash: string; created_at: string; effective_at: string; parent_version: string | null
   configuration: Candidate; source: string; change_summary: { kind: string; changes?: Change[] }
 }
 interface Preview {
@@ -74,10 +74,11 @@ function validValue(value: unknown, spec: FieldSpec) {
   if (spec.type === 'identifier') assert(/^[a-z][a-z0-9_]{0,63}$/.test(value))
 }
 export function parseCandidate(value: unknown): Candidate {
-  const data = object(value); exact(data, ['schema_version', 'parameters', 'goal']); assert(data.schema_version === 1)
+  const data = object(value); exact(data, ['schema_version', 'parameters', 'goal']); assert(data.schema_version === 1 || data.schema_version === 2)
   const parameters = object(data.parameters), goal = object(data.goal)
-  exact(parameters, Object.keys(parameterFields)); exact(goal, Object.keys(goalFields))
-  for (const [key, spec] of Object.entries(parameterFields)) {
+  const specs = data.schema_version === 2 ? { ...parameterFields, ...groupSwitchFields } : parameterFields
+  exact(parameters, Object.keys(specs)); exact(goal, Object.keys(goalFields))
+  for (const [key, spec] of Object.entries(specs)) {
     const entry = object(parameters[key]); exact(entry, ['type', 'unit', 'value'])
     assert(entry.type === spec.type && entry.unit === spec.unit); validValue(entry.value, spec)
   }
@@ -87,20 +88,23 @@ export function parseCandidate(value: unknown): Candidate {
 function sameCandidate(a: Candidate, b: Candidate, sortLists = false) {
   const equal = (left: Value, right: Value) => JSON.stringify(left) === JSON.stringify(right)
   const order = (value: Value) => Array.isArray(value) ? [...value].sort((a, b) => a < b ? -1 : a > b ? 1 : 0) : value
-  return Object.keys(parameterFields).every(name => {
-    const left = a.parameters[name]!.value, right = b.parameters[name]!.value
+  return [...Object.keys(parameterFields), ...Object.keys(groupSwitchFields)].every(name => {
+    const left = groupSwitchFields[name] ? a.parameters[name]?.value ?? true : a.parameters[name]!.value
+    const right = groupSwitchFields[name] ? b.parameters[name]?.value ?? true : b.parameters[name]!.value
     return equal(sortLists ? order(left) as Value : left, sortLists ? order(right) as Value : right)
   })
     && Object.keys(goalFields).every(name => equal(a.goal[name]!, b.goal[name]!))
 }
 export function parseVersion(value: unknown): Version {
   const data = object(value)
-  assert(typeof data.id === 'string' && UUID.test(data.id) && data.schema_version === 1
+  assert(typeof data.id === 'string' && UUID.test(data.id) && (data.schema_version === 1 || data.schema_version === 2)
     && typeof data.content_hash === 'string' && HASH.test(data.content_hash))
   utcTimestamp(data.created_at); utcTimestamp(data.effective_at)
   assert(data.parent_version === null || typeof data.parent_version === 'string' && UUID.test(data.parent_version))
   assert(typeof data.source === 'string'); object(data.change_summary)
-  return { ...data, configuration: parseCandidate(data.configuration) } as unknown as Version
+  const configuration = parseCandidate(data.configuration)
+  assert(configuration.schema_version === data.schema_version)
+  return { ...data, configuration } as unknown as Version
 }
 function parsePreview(value: unknown, before: Candidate, requested: Candidate): Preview {
   const data = object(value)
@@ -111,8 +115,9 @@ function parsePreview(value: unknown, before: Candidate, requested: Candidate): 
   const candidate = parseCandidate(data.candidate), expected = new Map<string, { old: Value; new: Value; spec: FieldSpec }>()
   assert(sameCandidate(candidate, parseCandidate(requested), true))
   const equal = (a: Value, b: Value) => JSON.stringify(a) === JSON.stringify(b)
-  for (const [name, spec] of Object.entries(parameterFields)) {
-    const old = before.parameters[name]!.value, next = candidate.parameters[name]!.value
+  for (const [name, spec] of Object.entries({ ...parameterFields, ...groupSwitchFields })) {
+    const old = groupSwitchFields[name] ? before.parameters[name]?.value ?? true : before.parameters[name]!.value
+    const next = groupSwitchFields[name] ? candidate.parameters[name]?.value ?? true : candidate.parameters[name]!.value
     if (!equal(old, next)) expected.set(name, { old, new: next, spec })
   }
   for (const [name, spec] of Object.entries(goalFields)) {
@@ -224,17 +229,36 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   }
   function setParameter(name: string, value: Value) {
     if (state.recovery || !state.draft || !parameterFields[name]) return
-    invalidate(); state.draft.parameters[name]!.value = value; remember()
+    invalidate(); promote(); state.draft.parameters[name]!.value = value; remember()
     if (validationAttempted) validateDraft()
   }
   function setGoal(name: string, value: Value) {
     if (state.recovery || !state.draft || !goalFields[name]) return
-    invalidate(); state.draft.goal[name] = value; remember()
+    invalidate(); promote(); state.draft.goal[name] = value; remember()
     if (validationAttempted) validateDraft()
   }
   function fieldError(name: string, message: string) {
     invalidate(); state.fieldErrors[name] = message
     if (validationAttempted) validateDraft()
+  }
+  function promote() {
+    if (!state.draft || state.draft.schema_version === 2) return
+    state.draft.schema_version = 2
+    for (const name of Object.keys(groupSwitchFields))
+      state.draft.parameters[name] = { type: 'boolean', unit: 'boolean', value: true }
+  }
+  function setGroup(name: string, enabled: boolean) {
+    if (state.recovery || !state.draft || !groupSwitchFields[name]) return
+    invalidate(); promote(); state.draft.parameters[name]!.value = enabled; remember()
+  }
+  async function autoApply() {
+    if (state.pending || state.recovery || !state.current || !state.draft ||
+        sameCandidate(state.current.configuration, state.draft)) return
+    await previewChanges()
+    if (state.preview && !state.error && !state.recovery) {
+      state.confirmed = true
+      await save()
+    }
   }
   async function previewChanges() {
     if (state.recovery || state.pending || !state.current || !state.draft) return
@@ -300,5 +324,6 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     if (state.pending || !state.recovery || !state.recoveryReady || !originalIntent) return
     await sendOriginal()
   }
-  return { state, load, loadHistory, showVersion, setParameter, setGoal, fieldError, previewChanges, save, retryOriginal }
+  return { state, load, loadHistory, showVersion, setParameter, setGoal, setGroup, fieldError,
+    previewChanges, save, autoApply, retryOriginal }
 }

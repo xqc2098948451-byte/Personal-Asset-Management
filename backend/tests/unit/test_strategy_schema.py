@@ -13,6 +13,27 @@ def normalize(value):
     return normalize_candidate(value)
 
 
+def test_v2_group_switches_are_closed_and_versioned_without_changing_v1_hash():
+    from pam.strategy.schema import GROUP_SWITCHES, content_hash, change_summary
+    old = normalize(candidate())
+    assert old['schema_version'] == 1
+    upgraded = candidate()
+    upgraded['schema_version'] = 2
+    upgraded['parameters'].update({key: {'type': 'boolean', 'unit': 'boolean', 'value': True}
+                                    for key in GROUP_SWITCHES})
+    new = normalize(upgraded)
+    assert new['schema_version'] == 2
+    assert content_hash(new) != content_hash(old)
+    upgraded['parameters']['settings.equity.enabled']['value'] = False
+    disabled = normalize(upgraded)
+    assert change_summary(new, disabled)['changes'] == [{
+        'path': 'settings.equity.enabled', 'old': True, 'new': False,
+        'type': 'boolean', 'unit': 'boolean'}]
+    del upgraded['parameters']['settings.bond.enabled']
+    with pytest.raises(ValueError):
+        normalize(upgraded)
+
+
 def test_complete_candidate_normalizes_equivalent_decimals_and_order():
     from pam.strategy.schema import content_hash
     first = normalize(candidate())

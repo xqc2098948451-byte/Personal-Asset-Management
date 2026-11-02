@@ -61,7 +61,8 @@ function harness(options: { mutatePreview?: (data: any) => void; failure?: strin
       if (options.reorderedResponse) configuration.parameters = Object.fromEntries(Object.entries(configuration.parameters).reverse())
       current = { ...current, strategy_version_id: id, data_generation: 1,
         activation: { ...current.activation, strategy_version_id: id }, data: { ...current.data,
-          id, parent_version: body.base_version, content_hash: body.content_hash, configuration } }
+          id, parent_version: body.base_version, schema_version: configuration.schema_version,
+          content_hash: body.content_hash, configuration } }
       if (writes.length === 1) {
         if (options.failure === 'network') throw new TypeError('Response lost after accepted write')
         if (options.failure === '503') return response({ code: 'STORAGE_UNAVAILABLE' }, 503)

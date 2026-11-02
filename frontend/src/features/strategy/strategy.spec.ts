@@ -30,8 +30,11 @@ function setup() {
       : { code: 'INVALID_STRATEGY_SCHEMA' }, previewStatus)
     if (init.method === 'POST') {
       if (commitStatus !== 201) return response({ code: commitStatus === 409 ? 'PREVIEW_EXPIRED' : 'STRATEGY_UNAVAILABLE' }, commitStatus)
-      current = { ...current, data_generation: current.data_generation + 1, data: { ...current.data,
+      current = { ...current, strategy_version_id: '69461e15-41d8-4168-8d9c-184287920631',
+        activation: { ...current.activation, strategy_version_id: '69461e15-41d8-4168-8d9c-184287920631' },
+        data_generation: current.data_generation + 1, data: { ...current.data,
         id: '69461e15-41d8-4168-8d9c-184287920631', parent_version: current.data.id,
+        schema_version: body.candidate.schema_version,
         content_hash: String(body.content_hash), configuration: body.candidate as typeof current.data.configuration } }
       return response({ ...current, replayed: false }, 201)
     }
@@ -75,6 +78,18 @@ describe('complete immutable strategy DTO and exact units', () => {
 })
 
 describe('preview and explicit append-only publication', () => {
+  it('auto applies a valid edit as a v2 version through the guarded preview', async () => {
+    const test = setup(), model = createStrategyModel(test.client, { key: () => 'inline-edit-1' })
+    await model.load()
+    model.setParameter('allocation.equity.upper', '0.6')
+    await model.autoApply()
+    const posts = test.requests.filter(r => r.init.method === 'POST')
+    expect(posts.map(r => r.path)).toEqual(['/api/v1/strategies/preview/', '/api/v1/strategies/'])
+    expect(posts[0]!.body.candidate).toMatchObject({ schema_version: 2,
+      parameters: { 'settings.equity.enabled': { value: true } } })
+    expect(model.state.saved?.schema_version).toBe(2)
+    expect(model.state.current?.configuration.parameters['allocation.equity.upper'].value).toBe('0.6')
+  })
   it('retains the successful view and its read time when refresh fails, without inventing freshness', async () => {
     const test = setup(); let time = Date.now()
     const model = createStrategyModel(test.client, { now: () => time })
@@ -139,12 +154,16 @@ describe('preview and explicit append-only publication', () => {
     await model.save(); expect(model.state.saved).toBeNull(); expect(model.state.error).toContain('查询当前版本')
     expect(model.state.detail?.configuration).toEqual(contract.current.data.configuration)
   })
-  it('renders all 75 editable fields, explicit unconfigured tolerance and read-only history', async () => {
+  it('shows inline values, hides freshness settings and keeps version history read only', async () => {
     const test = setup(), view = mount(StrategyView, { props: { client: test.client } })
     await flushPromises()
-    expect(view.findAll('[data-strategy-field]')).toHaveLength(75)
-    expect(view.text()).toContain('未配置'); expect(view.text()).toContain('DCA 计划不属于策略目标')
-    expect((view.find('[data-strategy-field="allocation.equity.lower"] input').element as HTMLInputElement).value).toBe('55')
+    expect(view.findAll('[data-strategy-field]')).toHaveLength(55)
+    expect(view.text()).toContain('未配置')
+    expect(view.find('[data-strategy-field="freshness.cash.max_age"]').exists()).toBe(false)
+    expect(view.find('[data-strategy-field="allocation.equity.lower"] input').exists()).toBe(false)
+    await view.get('[data-strategy-field="allocation.equity.lower"] button').trigger('click'); await flushPromises()
+    expect((view.get('[data-strategy-field="allocation.equity.lower"] input').element as HTMLInputElement).value).toBe('55')
+    view.get('#strategy-history').element.setAttribute('open', '')
     await view.get('[data-view-version]').trigger('click'); await flushPromises()
     expect(view.get('[data-history-detail]').text()).toContain('只读')
     expect(view.findAll('[data-history-detail] input:not(:disabled)')).toHaveLength(0)

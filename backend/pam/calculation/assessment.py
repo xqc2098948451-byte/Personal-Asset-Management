@@ -69,6 +69,9 @@ def calculate(capture):
     status = DataStatus(p['data_status'])
     complete = {'equity', 'gold', 'bond', 'cash'} <= {c['module'] for c in p['confirmations']}
     parameters = p['strategy_configuration']['parameters']
+    def group_enabled(group):
+        entry = parameters.get('settings.' + group + '.enabled')
+        return True if entry is None else entry['value']
     def parameter(key):
         item = parameters.get(key)
         if item is None or item['value'] is None:
@@ -226,12 +229,14 @@ def calculate(capture):
         metrics['drawdown.' + w['series_id']] = maximum_drawdown(ctx, series).loss_magnitude_fraction
     rules = []
     deviations = []
-    def interval_rule(rule_id, domain, metric, prefix, scope, unit=None, active=True, mode=None):
+    def interval_rule(rule_id, domain, metric, prefix, scope, unit=None, active=True, mode=None, enabled=True):
         unit = unit or metric.unit
         target = IntervalTarget(*(parameter(prefix + '.' + suffix) for suffix in
             ('lower', 'upper', 'lower_tolerance', 'upper_tolerance')), unit)
+        applicability = Applicability.DISABLED if not enabled else (
+            Applicability.APPLICABLE if active else Applicability.NO_EXPOSURE)
         definition = RuleDefinition(rule_id, 'wu021.v1', domain, scope, True, ('current', 'configuration'), unit,
-            Applicability.APPLICABLE if active else Applicability.NO_EXPOSURE, None if active else 'NO_EXPOSURE')
+            applicability, None if active and enabled else 'DISABLED_BY_STRATEGY' if not enabled else 'NO_EXPOSURE')
         rule = IntervalRule(definition, target, 'current', 'configuration')
         dep_status = status if metric.value is not None else DataStatus.MISSING
         result = evaluate_interval(rule, strategy_version_ref=ctx.strategy_version_ref,
@@ -243,7 +248,11 @@ def calculate(capture):
         prefix = ('equity.' if name in ('sp500', 'nasdaq100', 'china_low_vol_dividend') else 'allocation.') + (
             'investment_cash' if name == 'cash' else name)
         active = name not in ('sp500', 'nasdaq100', 'china_low_vol_dividend') or allocation.equity.value != 0
-        result = interval_rule('allocation_' + name, RiskDomain.ALLOCATION, metric, prefix, name, active=active)
+        enabled = group_enabled('equity' if name in ('sp500', 'nasdaq100', 'china_low_vol_dividend') else 'allocation')
+        if name == 'cash':
+            enabled = enabled and group_enabled('cash')
+        result = interval_rule('allocation_' + name, RiskDomain.ALLOCATION, metric, prefix, name,
+            active=active, enabled=enabled)
         deviations.append(dict(scope=name, current=packed(metric.value), target=packed(result.target),
             deviation=packed(distance_to_interval(metric.value, result.target.lower, result.target.upper))
                 if metric.value is not None and result.target.lower is not None and result.target.upper is not None else None,
@@ -284,6 +293,7 @@ def calculate(capture):
                 details={'reason': 'CURRENT_CONVENTIONS_UNPROVEN'})
         mode = parameter('bond.ytm.mode')
         interval_rule('bond_' + name, domain, metric, prefix, 'bond_portfolio', active=bool(bond_refs),
+            enabled=group_enabled('bond'),
             mode=YTMMode(mode) if name == 'ytm' and mode is not None else None)
     constraints = []
     for a in p['accounts']:
@@ -320,7 +330,8 @@ def calculate(capture):
         DataStatus.FRESH if allocation.coverage_complete else DataStatus.MISSING)), ())
     risk = aggregate_risk(tuple(rules), strategy_version_ref=ctx.strategy_version_ref, data_evaluation=data)
     rebalance = json_text(dict(strategy_version_id=str(ctx.strategy_version_ref.id), context_hash=ctx.input_hash,
-        deviations=deviations, execution_constraints=constraints, major_risks=[packed(r.definition.key)
+        enabled=group_enabled('rebalance'), cash_settings_enabled=group_enabled('cash'),
+        deviations=deviations if group_enabled('rebalance') else [], execution_constraints=constraints, major_risks=[packed(r.definition.key)
             for r in risk.known_findings if r.status in ('RED', 'YELLOW')],
         funding_order=['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS'], assessment_only=True,
         cashflows_received=False, intended_attributions=packed(allocation.intended_attributions)))

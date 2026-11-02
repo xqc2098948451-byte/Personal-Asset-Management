@@ -78,6 +78,59 @@ def test_same_inputs_context_hash_and_atomic_idempotent_publication(publication_
     assert metrics['weight.cash']['value'] == '1'
 
 
+def test_cash_and_rebalance_switches_preserve_denominator_but_pause_checks(publication_env, monkeypatch):
+    from copy import deepcopy
+    from django.conf import settings
+    from pam.accounts.models import AccountConfirmation, CashPosition, CashPositionRevision
+    from pam.core.transactions import read_generation
+    from pam.strategy.schema import GROUP_SWITCHES
+    from pam.strategy.service import configuration, create_version, preview
+    from pam.calculation.publication import calculate
+
+    e = publication_env
+    monkeypatch.setattr(settings, 'PAM_AUTH_KEY_CONFIGURED', True)
+    owner = e['owner']
+    owner.username = 'owner'
+    owner.save(update_fields=['username'])
+    confirmation = AccountConfirmation.objects.get(owner=owner, module='cash')
+    emergency = CashPosition.objects.create(owner=owner, cash_kind='EMERGENCY')
+    CashPositionRevision.objects.create(position=emergency, confirmation=confirmation,
+        logical_entity_type='cash_position', logical_entity_id=emergency.pk, created_at=NOW,
+        as_of_date=NOW.date(), source_timezone='Asia/Shanghai', amount_minor=200000,
+        currency='CNY', cash_kind='EMERGENCY', operation='CREATE')
+
+    def version_with(candidate, base, key):
+        proposed = preview(candidate=candidate, base_version=str(base.pk),
+            base_generation=read_generation(), actor=owner, session_key='switch-test')
+        result = create_version(candidate=proposed['candidate'], base_version=proposed['base_version'],
+            base_generation=proposed['base_generation'], preview_id=proposed['preview_id'],
+            content_hash=proposed['content_hash'], challenge=proposed['challenge'],
+            idempotency_key=key, actor=owner, session_key='switch-test')
+        return result.version
+
+    enabled = deepcopy(configuration(e['strategy']))
+    enabled['schema_version'] = 2
+    enabled['parameters'].update({name: {'type': 'boolean', 'unit': 'boolean', 'value': True}
+                                  for name in GROUP_SWITCHES})
+    enabled['parameters']['cash.emergency.include_in_strategic_denominator']['value'] = True
+    e['strategy'] = version_with(enabled, e['strategy'], 'cash-enabled')
+    active = calculate(capture(e))
+
+    disabled = deepcopy(configuration(e['strategy']))
+    disabled['parameters']['settings.cash.enabled']['value'] = False
+    disabled['parameters']['settings.rebalance.enabled']['value'] = False
+    e['strategy'] = version_with(disabled, e['strategy'], 'cash-disabled')
+    paused = calculate(capture(e))
+
+    active_metrics = dict(active.metrics)
+    paused_metrics = dict(paused.metrics)
+    assert active_metrics['weight.cash'].value == paused_metrics['weight.cash'].value
+    cash_rule = next(rule for rule in paused.rules if rule.definition.rule_id == 'allocation_cash')
+    assert cash_rule.definition.applicability == 'DISABLED'
+    rebalance = json.loads(paused.rebalance_manifest)
+    assert rebalance['enabled'] is False and rebalance['deviations'] == []
+
+
 def test_cash_entries_in_same_category_sum_without_collapsing_positions(publication_env):
     from pam.accounts.models import AccountConfirmation, CashPosition, CashPositionRevision
     from pam.calculation.publication import calculate

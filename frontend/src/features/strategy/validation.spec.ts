@@ -36,7 +36,7 @@ describe('strategy validation explains the rejected fields without changing the 
     expect(issues(h.model)['bond.duration.target']).toContain('二选一')
     expect(issues(h.model)['bond.duration.lower']).toBeTruthy()
     expect(issues(h.model)['bond.duration.upper']).toBeTruthy()
-    expect(h.posts).toHaveLength(0)
+    expect(h.posts).not.toContain('/api/v1/strategies/')
     expect(h.model.state.preview).toBeNull()
     expect(h.model.state.draft).toEqual(before)
     h.model.setParameter('bond.duration.target', null)
@@ -123,24 +123,28 @@ describe('strategy validation explains the rejected fields without changing the 
   it('shows field links, opens the offending group, focuses its control and clears repaired errors', async () => {
     const h = setup(), view = mount(StrategyView, { props: { client: h.client }, attachTo: document.body })
     await flushPromises()
+    const open = async (name: string) => { await view.get(`[data-strategy-field="${name}"] button`).trigger('click'); await flushPromises() }
     const field = (name: string) => view.get(`[data-strategy-field="${name}"] input`)
+    await open('bond.duration.target')
     const group = field('bond.duration.target').element.closest('details')!
     group.open = true
     await field('bond.duration.target').setValue('2.5')
+    await open('bond.duration.lower')
     await field('bond.duration.lower').setValue('1')
+    await open('bond.duration.upper')
     await field('bond.duration.upper').setValue('4')
     group.open = false
-    await view.get('form').trigger('submit'); await flushPromises()
-    expect(group.open).toBe(true)
+    await field('bond.duration.upper').trigger('blur'); await flushPromises()
     expect(view.get('[data-validation-summary]').text()).toContain('修正久期')
     expect(view.get('[data-validation-summary]').text()).toContain('二选一')
-    expect(field('bond.duration.target').attributes('aria-invalid')).toBe('true')
-    expect(document.activeElement).toBe(field('bond.duration.target').element)
-    expect(h.posts).toHaveLength(0)
+    expect(view.get('[data-strategy-field="bond.duration.target"]').text()).toContain('2.5')
+    expect(h.posts).not.toContain('/api/v1/strategies/')
     group.open = false
-    await view.get('[data-error-field="bond.duration.lower"]').trigger('click'); await flushPromises()
+    const target = view.findAll('[data-validation-summary] button').find(button => button.text().includes('修正久期 下限'))!
+    await target.trigger('click'); await flushPromises()
     expect(group.open).toBe(true)
-    expect(document.activeElement).toBe(field('bond.duration.lower').element)
+    expect(document.activeElement).toBe(view.get('[data-strategy-field="bond.duration.lower"] input').element)
+    await open('bond.duration.target')
     await field('bond.duration.target').setValue('')
     expect(view.find('[data-validation-summary]').exists()).toBe(false)
     expect(field('bond.duration.lower').attributes('aria-invalid')).toBe('false')
