@@ -31,7 +31,7 @@ def create_revision(position, accepted, *, previous=None, **changes):
     _, model = cash_models()
     values = dict(position=position, confirmation=accepted, logical_entity_type="cash_position",
         logical_entity_id=position.id, previous_revision=previous, amount_minor=0, currency="CNY",
-        intended_asset_class=None, intended_equity_bucket=None, as_of_date=accepted.as_of_date,
+        cash_kind=position.cash_kind, storage_label=None, intended_asset_class=None, intended_equity_bucket=None, as_of_date=accepted.as_of_date,
         created_at=accepted.confirmed_at, source_timezone="Asia/Shanghai", operation="REVISE" if previous else "CREATE")
     values.update(changes)
     return model.objects.create(**values)
@@ -59,13 +59,29 @@ def test_three_distinct_cash_kinds_coexist_with_zero_and_int64_max(owner):
 
 
 @pytest.mark.parametrize("kind", ["EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION"])
-def test_duplicate_owner_cash_kind_rejected_in_orm_and_sql(owner, kind):
+def test_duplicate_owner_cash_kind_is_allowed_for_distinct_accounts(owner, kind):
     model, _ = cash_models()
     position = model.objects.create(owner=owner, cash_kind=kind)
-    with pytest.raises(ValidationError):
-        model.objects.create(owner=owner, cash_kind=kind)
+    other = model.objects.create(owner=owner, cash_kind=kind)
+    assert other.pk != position.pk
+    assert model.objects.filter(owner=owner, cash_kind=kind).count() == 2
+
+
+def test_revision_category_can_change_while_identity_and_history_stay_immutable(owner):
+    model, revisions = cash_models()
+    position = model.objects.create(owner=owner, cash_kind="EMERGENCY")
+    original = create_revision(position, confirmation(owner), amount_minor=10000)
+    revised = create_revision(position, confirmation(owner), previous=original,
+        cash_kind="INVESTMENT", storage_label="招商银行活期", amount_minor=12000)
+    original.refresh_from_db()
+    assert position.cash_kind == original.cash_kind == "EMERGENCY"
+    assert revised.cash_kind == "INVESTMENT"
+    assert revised.storage_label == "招商银行活期"
+    assert revisions.objects.count() == 2
     with transaction.atomic(), pytest.raises(IntegrityError):
-        raw_clone("accounts_cashposition", "id", position.id, id=uuid4().hex)
+        with connection.cursor() as cursor:
+            cursor.execute("UPDATE accounts_cashpositionrevision SET cash_kind='INVESTMENT' WHERE revision_id=?",
+                [original.pk.hex])
 
 
 @pytest.mark.parametrize("kind", ["PENDING", "CASH", "emergency", ""])

@@ -88,7 +88,7 @@ def calculate(capture):
         dates = (InputDate('account', revision, day),)
         if revision.entity_type == 'cash_position_revision':
             positions.append(ValuedPosition(revision, 'cash', decimal_scaled(data['amount_minor'], 2), 'CNY', dates,
-                (revision,), True, None, entity['cash_kind'], data['intended_equity_bucket'] or data['intended_asset_class'],
+                (revision,), True, None, data.get('cash_kind', entity['cash_kind']), data['intended_equity_bucket'] or data['intended_asset_class'],
                 calculation_context_hash=ctx.input_hash))
         elif revision.entity_type == 'holding_revision':
             matching = [l for l in leaves if l['model'] == 'observation' and l['data']['kind'] == 'nav'

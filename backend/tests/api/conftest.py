@@ -44,7 +44,7 @@ def asset_env(publication_env, settings, monkeypatch):
         position = CashPosition.objects.create(owner=e['owner'], cash_kind='EMERGENCY')
         CashPositionRevision.objects.create(position=position, confirmation=confirmations['cash'],
             logical_entity_type='cash_position', logical_entity_id=position.pk, as_of_date=NOW.date(), created_at=NOW,
-            source_timezone='Asia/Shanghai', amount_minor=300000, currency='CNY', operation='CREATE')
+            source_timezone='Asia/Shanghai', amount_minor=300000, currency='CNY', cash_kind='EMERGENCY', operation='CREATE')
         plan = DCAPlan.objects.create(holding=equity.holding, owner=e['owner'],
             module='equity', fund=equity.holding.fund)
         DCAPlanRevision.objects.create(plan=plan, confirmation=confirmations['equity'],

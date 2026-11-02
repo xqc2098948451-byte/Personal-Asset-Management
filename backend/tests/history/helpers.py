@@ -67,7 +67,7 @@ def cash(e, confirmation=None, previous=None, amount=100000):
         return CashPositionRevision.objects.create(position=position, confirmation=confirmation,
             logical_entity_type='cash_position', logical_entity_id=position.pk, previous_revision=previous,
             created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date, source_timezone='Asia/Shanghai',
-            amount_minor=amount, currency='CNY', intended_asset_class='bond', operation='REVISE' if previous else 'CREATE')
+            amount_minor=amount, currency='CNY', cash_kind='PENDING_ALLOCATION', intended_asset_class='bond', operation='REVISE' if previous else 'CREATE')
     return run_short_write(write)
 
 

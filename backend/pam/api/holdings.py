@@ -54,7 +54,7 @@ def account_facts(ctx, module=None):
             as_of_date=data['as_of_date'], units=scaled_fact(data.get('units_scaled', data.get('original_units_scaled')), 6),
             face_amount=scaled_fact(data.get('face_amount_minor'), 2), amount=scaled_fact(data.get('amount_minor'), 2),
             total_cost=scaled_fact(data.get('total_cost_minor'), 2), unit='CNY',
-            classification=entity.get('bucket') or entity.get('cash_kind') or asset_module,
+            classification=data.get('cash_kind') or entity.get('bucket') or entity.get('cash_kind') or asset_module,
             intended_asset=data.get('intended_equity_bucket') or data.get('intended_asset_class'),
             archived=bool(entity.get('archived_at') or data.get('operation') == 'ARCHIVE'),
             valuation_binding='IN_CURRENT_RUN',
@@ -62,6 +62,8 @@ def account_facts(ctx, module=None):
                 units=scaled_fact(data.get('pending_units_scaled'), 6), attribution=data.get('attribution'),
                 included_in_cash=data.get('included_in_cash'), included_in_total_cost=data.get('included_in_total_cost')),
             data_status=None, data_status_reason='FIELD_LEVEL_STATUS_NOT_AVAILABLE')
+        if asset_module == 'cash':
+            row['storage_label'] = data.get('storage_label')
         if asset_module != 'cash':
             row.update(market_value=metric(ctx, prefix + '.market_value'),
                 unrealized_pl=metric(ctx, prefix + '.unrealized_pl'),

@@ -33,6 +33,12 @@ function intended(event: Event) {
   props.change.intended_asset = value ? { asset_class: value, equity_bucket: null } : null
   emit('edited')
 }
+function cashCategory(event: Event) {
+  if (!('amount' in props.change)) return
+  props.change.cash_kind = (event.target as HTMLSelectElement).value as CashKind
+  if (props.change.cash_kind !== 'PENDING_ALLOCATION') props.change.intended_asset = null
+  emit('edited')
+}
 </script>
 
 <template>
@@ -88,6 +94,10 @@ function intended(event: Event) {
       </template>
     </template>
     <template v-else-if="'amount' in change">
+      <label>业务类型<select :value="change.cash_kind ?? cashKind" aria-label="业务类型" required @change="cashCategory">
+        <option value="EMERGENCY">应急现金</option><option value="INVESTMENT">投资现金</option><option value="PENDING_ALLOCATION">待分配现金</option>
+      </select></label>
+      <label>账户 / 存放<input v-model="change.storage_label" aria-label="账户 / 存放" maxlength="160" placeholder="例如：招商银行活期" @input="emit('edited')"></label>
       <label>现金金额（元）<input v-model="change.amount.value" aria-label="现金金额（元）" inputmode="decimal" required @input="emit('edited')"></label>
       <p>币种：人民币（CNY）</p>
       <template v-if="(change.cash_kind ?? cashKind) === 'PENDING_ALLOCATION'">
