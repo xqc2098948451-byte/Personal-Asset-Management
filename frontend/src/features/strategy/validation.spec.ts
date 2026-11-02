@@ -123,7 +123,11 @@ describe('strategy validation explains the rejected fields without changing the 
   it('shows field links, opens the offending group, focuses its control and clears repaired errors', async () => {
     const h = setup(), view = mount(StrategyView, { props: { client: h.client }, attachTo: document.body })
     await flushPromises()
-    const open = async (name: string) => { await view.get(`[data-strategy-field="${name}"] button`).trigger('click'); await flushPromises() }
+    const open = async (name: string) => {
+      const button = view.find(`[data-strategy-field="${name}"] button.strategy-value`)
+      if (button.exists()) await button.trigger('click')
+      await flushPromises()
+    }
     const field = (name: string) => view.get(`[data-strategy-field="${name}"] input`)
     await open('bond.duration.target')
     const group = field('bond.duration.target').element.closest('details')!
@@ -135,15 +139,19 @@ describe('strategy validation explains the rejected fields without changing the 
     await field('bond.duration.upper').setValue('4')
     group.open = false
     await field('bond.duration.upper').trigger('blur'); await flushPromises()
+    await view.get('[data-apply-strategy]').trigger('click'); await flushPromises()
     expect(view.get('[data-validation-summary]').text()).toContain('修正久期')
     expect(view.get('[data-validation-summary]').text()).toContain('二选一')
-    expect(view.get('[data-strategy-field="bond.duration.target"]').text()).toContain('2.5')
+    expect((field('bond.duration.target').element as HTMLInputElement).value).toBe('2.5')
     expect(h.posts).not.toContain('/api/v1/strategies/')
     group.open = false
     const target = view.findAll('[data-validation-summary] button').find(button => button.text().includes('修正久期 下限'))!
     await target.trigger('click'); await flushPromises()
     expect(group.open).toBe(true)
     expect(document.activeElement).toBe(view.get('[data-strategy-field="bond.duration.lower"] input').element)
+    await field('bond.duration.lower').setValue('1.5')
+    await flushPromises()
+    expect(document.activeElement).toBe(field('bond.duration.lower').element)
     await open('bond.duration.target')
     await field('bond.duration.target').setValue('')
     expect(view.find('[data-validation-summary]').exists()).toBe(false)

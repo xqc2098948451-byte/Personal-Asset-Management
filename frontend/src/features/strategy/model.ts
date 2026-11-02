@@ -1,4 +1,4 @@
-import { reactive } from 'vue'
+import { computed, reactive } from 'vue'
 import { ApiClient, ApiError, draftMemory } from '../../api/client'
 import { parameterFields, goalFields, groupSwitchFields } from './fields'
 import type { FieldSpec, Value } from './fields'
@@ -163,6 +163,20 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     saved: null as Version | null, error: '', notice: '', fieldErrors: {} as Record<string, string>,
     validationErrors: {} as Record<string, string>,
     recovery: originalIntent !== null, recoveryReady: false })
+  const changedPaths = computed(() => {
+    if (!state.current || !state.draft) return [] as string[]
+    const before = state.current.configuration, after = state.draft
+    const changed: string[] = []
+    for (const name of [...Object.keys(parameterFields), ...Object.keys(groupSwitchFields)]) {
+      const old = groupSwitchFields[name] ? before.parameters[name]?.value ?? true : before.parameters[name]!.value
+      const next = groupSwitchFields[name] ? after.parameters[name]?.value ?? true : after.parameters[name]!.value
+      if (JSON.stringify(old) !== JSON.stringify(next)) changed.push(name)
+    }
+    for (const name of Object.keys(goalFields))
+      if (JSON.stringify(before.goal[name]) !== JSON.stringify(after.goal[name])) changed.push('goal.' + name)
+    return changed
+  })
+  const dirtyCount = computed(() => changedPaths.value.length)
   let signature = '', idempotencyKey = ''
   let validationAttempted = false
   function validateDraft() {
@@ -251,9 +265,16 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     if (state.recovery || !state.draft || !groupSwitchFields[name]) return
     invalidate(); promote(); state.draft.parameters[name]!.value = enabled; remember()
   }
-  async function autoApply() {
+  function discardDraft() {
+    if (state.pending || state.recovery || !state.current) return
+    invalidate(); state.draft = copy(state.current.configuration)
+    state.fieldErrors = {}; state.validationErrors = {}; state.error = ''; state.notice = ''
+    validationAttempted = false
+    draftMemory.delete('strategy')
+  }
+  async function applyChanges() {
     if (state.pending || state.recovery || !state.current || !state.draft ||
-        sameCandidate(state.current.configuration, state.draft)) return
+        !dirtyCount.value) return
     await previewChanges()
     if (state.preview && !state.error && !state.recovery) {
       state.confirmed = true
@@ -324,6 +345,6 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     if (state.pending || !state.recovery || !state.recoveryReady || !originalIntent) return
     await sendOriginal()
   }
-  return { state, load, loadHistory, showVersion, setParameter, setGoal, setGroup, fieldError,
-    previewChanges, save, autoApply, retryOriginal }
+  return { state, dirtyCount, changedPaths, load, loadHistory, showVersion, setParameter, setGoal, setGroup, fieldError,
+    previewChanges, save, applyChanges, discardDraft, retryOriginal }
 }

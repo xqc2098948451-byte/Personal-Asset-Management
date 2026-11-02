@@ -52,21 +52,24 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('[data-strategy-field]')).toHaveCount(55)
 })
 
-test('group switch and inline number auto apply, old version remains read only', async ({ page }, info) => {
+test('group switch and inline number publish together, old version remains read only', async ({ page }, info) => {
   const before = (await (await page.request.get('/api/v1/strategies/current/')).json()).data
   await expect(page.getByRole('heading', { name: '启用设置' })).toBeVisible()
   await expect(page.getByText('数据新鲜度', { exact: true })).toHaveCount(0)
   await page.locator('.toggle-row').filter({ hasText: '股票子类区间' }).getByRole('checkbox').uncheck()
-  await expect.poll(async () => (await (await page.request.get('/api/v1/strategies/current/')).json()).data.configuration.parameters['settings.equity.enabled']?.value).toBe(false)
-  const switched = (await (await page.request.get('/api/v1/strategies/current/')).json()).data
-  expect(switched.schema_version).toBe(2)
-  expect(switched.id).not.toBe(before.id)
-
   const field = page.locator('[data-strategy-field="allocation.equity.upper"]')
   await field.getByRole('button', { name: /修改股票 上限/ }).click()
   await field.getByRole('textbox').fill('60')
   await field.getByRole('textbox').blur()
-  await expect.poll(async () => (await (await page.request.get('/api/v1/strategies/current/')).json()).data.configuration.parameters['allocation.equity.upper'].value).toBe('0.6')
+  await expect(page.getByText('已修改 2 项，尚未应用')).toBeVisible()
+  expect((await (await page.request.get('/api/v1/strategies/current/')).json()).data.id).toBe(before.id)
+  await page.getByRole('button', { name: '保存并应用全部修改' }).click()
+  await expect.poll(async () => (await (await page.request.get('/api/v1/strategies/current/')).json()).data.id).not.toBe(before.id)
+  const saved = (await (await page.request.get('/api/v1/strategies/current/')).json()).data
+  expect(saved.schema_version).toBe(2)
+  expect(saved.configuration.parameters['settings.equity.enabled']?.value).toBe(false)
+  expect(saved.configuration.parameters['allocation.equity.upper'].value).toBe('0.6')
+  expect(saved.parent_version).toBe(before.id)
   await expect(field.getByRole('button', { name: /修改股票 上限/ })).toContainText('60%')
   const old = (await (await page.request.get(`/api/v1/strategies/${before.id}/`)).json()).data
   expect(old).toEqual(before)
@@ -82,8 +85,9 @@ test('invalid paired values remain on the page and do not publish', async ({ pag
   await field.getByRole('button', { name: /修改股票 下限/ }).click()
   await field.getByRole('textbox').fill('70')
   await field.getByRole('textbox').blur()
+  await page.getByRole('button', { name: '保存并应用全部修改' }).click()
   await expect(page.locator('.error-message')).toContainText('下限不能高于上限')
   const after = (await (await page.request.get('/api/v1/strategies/current/')).json()).data
   expect(after.id).toBe(before.id)
-  await expect(field).toContainText('70%')
+  await expect(field.getByRole('textbox')).toHaveValue('70')
 })
