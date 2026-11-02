@@ -474,7 +474,7 @@ describe('shared manual drawer interactions', () => {
   it('edits only the selected cash entry and clears planned use when reclassified', async () => {
     const { wrapper } = drawer('cash', { kind: 'holding-edit', holdingId: id })
     await flushPromises()
-    expect(wrapper.text()).toContain('修改现金明细')
+    expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe('现金 · 修改待配置资金')
     expect(wrapper.find('input[aria-label="账户 / 存放"]').exists()).toBe(true)
     expect(wrapper.find('input[aria-label="现金金额（元）"]').exists()).toBe(true)
     expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)
@@ -482,6 +482,21 @@ describe('shared manual drawer interactions', () => {
     await wrapper.get('select[aria-label="业务类型"]').setValue('INVESTMENT')
     expect(wrapper.find('select[aria-label="计划用途"]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('上月（')
+  })
+  it.each([
+    ['EMERGENCY', '应急备用金'],
+    ['INVESTMENT', '投资现金'],
+    ['PENDING_ALLOCATION', '待配置资金'],
+  ] as const)('names the %s cash entry in the edit drawer title', async (kind, label) => {
+    const client = transport('cash'), request = client.request.getMockImplementation()!
+    client.request.mockImplementation(async (path, options) => {
+      const result = await request(path, options)
+      if (path.includes('/context/')) (result as { data: ManualContext }).data.cash_positions![0]!.cash_kind = kind
+      return result
+    })
+    const { wrapper } = drawer('cash', { kind: 'holding-edit', holdingId: id }, client)
+    await flushPromises()
+    expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe(`现金 · 修改${label}`)
   })
   it('adds an independent cash entry without choosing an existing category slot', async () => {
     const { wrapper } = drawer('cash', { kind: 'holding-add' })
