@@ -5,15 +5,19 @@ from django.utils import timezone
 from pam.core.values import require_utc
 from pam.core.transactions import run_short_write
 from pam.calculation.bonds.market_metrics import calculate_market_metrics,VERSION
-from .bond_calculation_terms import terms_from_reference,term_payload,from_payload,validate_terms_fields,SCOPE
+from .bond_calculation_terms import (terms_from_reference,term_payload,from_payload,validate_terms_fields,
+    owner_discount_assumption,OWNER_DISCOUNT_PAR,SCOPE)
 from .contracts import canonical
 
 
 def digest(value):return sha256(canonical(value).encode()).hexdigest()
 
 
-def input_key(quote,reference):
-    return digest([str(quote.pk),str(reference.pk)if reference else None,VERSION])
+def input_key(quote,reference,*,legacy=False):
+    parts=[str(quote.pk),str(reference.pk)if reference else None,VERSION]
+    if not legacy and reference and owner_discount_assumption(reference.payload['fields']):
+        parts.append(OWNER_DISCOUNT_PAR)
+    return digest(parts)
 
 
 def _payload(quote,reference,terms=None,reason=None):
@@ -36,10 +40,10 @@ def _payload(quote,reference,terms=None,reason=None):
         terms=term_payload(terms)if terms else None,metrics=metrics)
 
 
-def build_payload(quote,reference,body=None):
+def build_payload(quote,reference,body=None,*,legacy=False):
     if reference is None:return _payload(quote,None,reason='BOND_REFERENCE_MISSING')
     try:
-        terms=terms_from_reference(reference.code,body,reference.evidence.body_id)
+        terms=terms_from_reference(reference.code,body,reference.evidence.body_id,legacy=legacy)
         # A typed row and retained original must describe exactly the same facts.
         from .bond_reference import parse_reference
         if parse_reference(reference.code,body)!=reference.payload:raise ValueError('BOND_REFERENCE_PAYLOAD')
@@ -64,7 +68,12 @@ def validate_snapshot(row):
         if type(reason)is not str or not reason.startswith('BOND_')or len(reason)>100:raise ValueError('BOND_METRIC_REASON')
         if r is None and reason!='BOND_REFERENCE_MISSING':raise ValueError('BOND_METRIC_REASON')
         expected=_payload(q,r,reason=reason)
-    if (p!=expected or row.payload_hash!=digest(p)or row.input_key!=input_key(q,r)):
+    # Preserve immutable pre-policy failures for history/backup validation.
+    # Never accept a new assumption-based READY row under the old identity.
+    keys={input_key(q,r)}
+    if p.get('status')=='NOT_EVALUATED':
+        keys.add(input_key(q,r,legacy=True))
+    if (p!=expected or row.payload_hash!=digest(p)or row.input_key not in keys):
         raise ValueError('BOND_METRIC_BINDING')
 
 
@@ -73,7 +82,7 @@ def current_metrics(quote_ids):
     from .models import BondMetricSnapshot,BondReferenceSnapshot,BondQuoteSide
     quotes=list(BondQuoteSide.objects.filter(pk__in=quote_ids).only('id','instrument_code'))
     refs={}
-    for r in BondReferenceSnapshot.objects.filter(code__in={q.instrument_code for q in quotes}).only('id','code','observed_at').order_by('observed_at','id'):
+    for r in BondReferenceSnapshot.objects.filter(code__in={q.instrument_code for q in quotes}).only('id','code','observed_at','payload').order_by('observed_at','id'):
         refs[r.code]=r
     keys={input_key(q,refs.get(q.instrument_code))for q in quotes}
     return {r.quote_id:r for r in BondMetricSnapshot.objects.filter(input_key__in=keys).select_related('reference')}

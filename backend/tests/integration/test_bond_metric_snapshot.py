@@ -296,3 +296,72 @@ def test_metric_progress_scope_checks_stop_clock_and_original_profile(all_source
     with pytest.raises(ValueError,match='expired'):trial_runtime._metric_progress_scope(profile,at=window.expires_at)
     (tmp_path/'trial-profile.json').write_bytes(raw+b'changed')
     with pytest.raises(ValueError,match='profile changed'):trial_runtime._metric_progress_scope(profile,at=at)
+
+
+def test_owner_discount_policy_preserves_legacy_failure_and_creates_new_cache(all_sources,tmp_path):
+    from pam.core.transactions import run_short_write
+    from pam.market.bond_reference import ReferenceStore,HOST,PATH
+    from pam.market.http import PublicResponse
+    from pam.market.models import BondQuoteCurrent,BondMetricSnapshot
+    from pam.market.bond_metric_store import refresh_metrics,current_metrics,_payload,digest
+    from pam.calculation.bonds.market_metrics import VERSION
+    from django.test.utils import CaptureQueriesContext
+    q=BondQuoteCurrent.objects.select_related('quote__snapshot__source').first().quote
+    raw=body(bondCode=q.instrument_code,intrstAccrlMethDesc='贴现',couponIntrstRate=0,
+        intrstPayPeriod=None,prcpl=99.44,bondAccruedDate='2026-01-25',bondMaturityDate='2027-01-25',
+        periodValDate=[int(datetime(2027,1,25,tzinfo=timezone.utc).timestamp()*1000)])
+    ref=ReferenceStore(all_sources['store'],all_sources['owners']).publish(q.instrument_code,
+        PublicResponse(raw,{'content-type':'application/json'},'https://'+HOST+PATH,
+            datetime(2026,11,1,tzinfo=timezone.utc)),commit=run_short_write,stage_guard=lambda:None)
+    payload=_payload(q,ref,reason='BOND_REDEMPTION_PROOF_MISSING')
+    old_key=digest([str(q.pk),str(ref.pk),VERSION])
+    old=run_short_write(lambda:BondMetricSnapshot.objects.create(quote=q,reference=ref,input_key=old_key,
+        payload=payload,payload_hash=digest(payload),computed_at=datetime(2026,11,1,1,tzinfo=timezone.utc)))
+    old.clean()
+    rows=refresh_metrics(all_sources['store'],at=datetime(2026,11,1,2,tzinfo=timezone.utc))
+    assert len(rows)==2 and all(r.payload['status']=='READY'for r in rows)
+    assert old.pk not in {r.pk for r in rows}
+    assert all(r.payload['terms']['redemption_reference']=='OWNER_CONFIRMED_CNY_DISCOUNT_PAR100_20261103'for r in rows)
+    old.refresh_from_db();old.clean()
+    assert old.payload==payload and old.input_key==old_key
+    for r in rows:r.clean()
+    with CaptureQueriesContext(connection)as sql:
+        found=current_metrics(tuple(r.quote_id for r in rows))
+    assert len(sql)==3 and {r.pk for r in found.values()}=={r.pk for r in rows}
+    assert {r.pk for r in refresh_metrics(all_sources['store'])}=={r.pk for r in rows}
+    # An assumption-based READY result cannot be relabelled as a legacy result.
+    forged=next(r for r in rows if r.quote_id==q.pk);forged.input_key=old_key
+    from django.core.exceptions import ValidationError
+    with pytest.raises(ValidationError):forged.clean()
+    # Actual backup semantic validation must accept both old and new rows.
+    from pam.backup import split_all_sources_contract as contract,split_contract as personal
+    with sqlite3.connect(all_sources['db'])as db:
+        projection=personal.projection(db)
+        tables,*_=contract.select_projection(db,datetime.now(timezone.utc).isoformat(),projection)
+    contract.validate_semantics(tables,datetime.now(timezone.utc).isoformat(),projection)
+    from pam.backup.split_market import create_split_backup,restore_split_backup
+    packages,restores=roots(tmp_path)
+    pair=create_split_backup(all_sources['store'],packages,owner=all_sources['owner'])
+    receipt=restore_split_backup(pair,packages,restores,'discount-policy',owner=all_sources['owner'])
+    assert receipt.status=='PASS'
+
+
+def test_owner_discount_policy_keeps_legacy_unsupported_reference_failure(all_sources):
+    from pam.core.transactions import run_short_write
+    from pam.market.bond_reference import ReferenceStore,HOST,PATH
+    from pam.market.http import PublicResponse
+    from pam.market.models import BondQuoteCurrent,BondMetricSnapshot
+    from pam.market.bond_metric_store import _payload,digest
+    from pam.calculation.bonds.market_metrics import VERSION
+    q=BondQuoteCurrent.objects.select_related('quote__snapshot__source').first().quote
+    raw=body(bondCode=q.instrument_code,intrstAccrlMethDesc='贴现',couponIntrstRate=0,
+        intrstPayPeriod=None,optionTypeDesc='可赎回',bondAccruedDate='2026-01-25',
+        bondMaturityDate='2027-01-25',periodValDate=[int(datetime(2027,1,25,tzinfo=timezone.utc).timestamp()*1000)])
+    ref=ReferenceStore(all_sources['store'],all_sources['owners']).publish(q.instrument_code,
+        PublicResponse(raw,{'content-type':'application/json'},'https://'+HOST+PATH,
+            datetime(2026,11,1,tzinfo=timezone.utc)),commit=run_short_write,stage_guard=lambda:None)
+    payload=_payload(q,ref,reason='BOND_OPTION_UNSUPPORTED')
+    old=run_short_write(lambda:BondMetricSnapshot.objects.create(quote=q,reference=ref,
+        input_key=digest([str(q.pk),str(ref.pk),VERSION]),payload=payload,payload_hash=digest(payload),
+        computed_at=datetime(2026,11,1,1,tzinfo=timezone.utc)))
+    old.clean()

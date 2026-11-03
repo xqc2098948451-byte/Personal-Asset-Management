@@ -428,10 +428,11 @@ def validate_body_provenance(tables, read_body, snapshot_at):
                 body_sha256=row.evidence.body_id,observed_on=day)
             expected['catalog_row_sha256']=row.payload['catalog_row_sha256']
         if row.payload!=expected:raise RestoreInvalid('Fund disclosure parsed original differs.')
-    from pam.market.bond_metric_store import build_payload
+    from pam.market.bond_metric_store import build_payload,input_key
     for row in objects['market_bondmetricsnapshot'].values():
         r=row.reference
-        expected=build_payload(row.quote,r,read_body(r.evidence.body_id)if r else None)
+        expected=build_payload(row.quote,r,read_body(r.evidence.body_id)if r else None,
+            legacy=row.input_key==input_key(row.quote,r,legacy=True))
         if row.payload!=expected:raise RestoreInvalid('MARKET_LATEST derived bond original differs.')
     from pam.market.bond_conventions import DOCUMENTS,parse_listing
     for revision in objects['market_bondinstrumentrevision'].values():

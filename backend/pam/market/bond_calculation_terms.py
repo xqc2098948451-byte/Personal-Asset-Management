@@ -20,8 +20,18 @@ DISCOUNT_REDEMPTIONS={
     '269955':('2026-09-03','2027-03-04','https://ewealth.abchina.com/bond/knowinfo/FundBulletin/202609/t20260902_2667863.htm'),
     '269968':('2026-10-28','2027-04-28','https://www.abchina.com.cn/cn/PersonalServices/SvcBulletin/202610/t20261028_2692137.htm'),
 }
+# Owner confirmed on 2026-11-03: ordinary CNY discount bonds repay 100 per
+# 100 face at maturity. This is an explicit calculation assumption, not a
+# claim that each code has an independently retained official redemption proof.
+OWNER_DISCOUNT_PAR='OWNER_CONFIRMED_CNY_DISCOUNT_PAR100_20261103'
 METHOD_REFERENCE='https://www.chinaratings.com.cn/upload/docs/2024-12-05/doc_8611733369236.pdf'
 SETTLEMENT_REFERENCE='https://www.abchina.com/cn/aboutabc/nonghzx/newscenter/201807/t20180711_1521811.htm'
+
+
+def owner_discount_assumption(fields):
+    proof=DISCOUNT_REDEMPTIONS.get(fields.get('bondCode'))
+    return fields.get('intrstAccrlMethDesc')=='贴现' and (
+        not proof or (fields.get('bondAccruedDate'),fields.get('bondMaturityDate'))!=proof[:2])
 
 
 def number(fields,key):
@@ -46,13 +56,11 @@ def validate_terms_fields(terms,f):
         if (f.get('intrstAccrlMethDesc')!='附息式固定利率' or number(f,'intrstPayPeriod')!=terms.period_months
             or number(f,'prcpl')!=100):raise ValueError('BOND_TERMS_REFERENCE_MISMATCH')
     else:
-        proof=DISCOUNT_REDEMPTIONS.get(terms.code)
-        if (f.get('intrstAccrlMethDesc')!='贴现' or not proof
-            or proof[:2]!=(str(terms.start),str(terms.maturity))):raise ValueError('BOND_REDEMPTION_PROOF_MISSING')
+        if f.get('intrstAccrlMethDesc')!='贴现':raise ValueError('BOND_TERMS_REFERENCE_MISMATCH')
     if f.get('redempDate')not in(None,'',str(terms.maturity)):raise ValueError('BOND_REDEMPTION_DATE_CONFLICT')
 
 
-def terms_from_reference(code,body,body_sha256):
+def terms_from_reference(code,body,body_sha256,*,legacy=False):
     if type(body)is not bytes or sha256(body).hexdigest()!=body_sha256:raise ValueError('BOND_REFERENCE_HASH')
     payload=parse_reference(code,body);f=payload['fields']
     if f.get('currencyDesc')!='人民币':raise ValueError('BOND_CURRENCY_UNSUPPORTED')
@@ -64,8 +72,9 @@ def terms_from_reference(code,body,body_sha256):
     if f.get('redempDate')not in(None,'',str(end)):raise ValueError('BOND_REDEMPTION_DATE_CONFLICT')
     style=f.get('intrstAccrlMethDesc')
     if style=='贴现':
-        proof=DISCOUNT_REDEMPTIONS.get(code)
-        if not proof or (str(start),str(end))!=proof[:2]:raise ValueError('BOND_REDEMPTION_PROOF_MISSING')
+        if legacy:
+            proof=DISCOUNT_REDEMPTIONS.get(code)
+            if not proof or (str(start),str(end))!=proof[:2]:raise ValueError('BOND_REDEMPTION_PROOF_MISSING')
         months=0
     elif style=='附息式固定利率':
         period=number(f,'intrstPayPeriod')
@@ -88,12 +97,14 @@ def terms_from_reference(code,body,body_sha256):
 
 
 def term_payload(terms):
+    proof=DISCOUNT_REDEMPTIONS.get(terms.code)
+    redemption_reference=(proof[2] if proof and proof[:2]==(str(terms.start),str(terms.maturity))
+        else OWNER_DISCOUNT_PAR)if terms.period_months==0 else'EXACT_REFERENCE_REMAINING_PRINCIPAL_100_NON_INSTALLMENT'
     return dict(code=terms.code,start=str(terms.start),maturity=str(terms.maturity),
         coupon_rate=str(terms.coupon_rate),period_months=terms.period_months,
         schedule=[str(d)for d in terms.schedule],redemption_per_100=str(terms.redemption_per_100),
         version=VERSION,scope=SCOPE,settlement='QUOTE_DATE_T0',calendar='CONTRACTUAL_UNADJUSTED',
-        legal_effectivity='UNKNOWN',redemption_reference=DISCOUNT_REDEMPTIONS.get(terms.code,(None,None,None))[2]
-            if terms.period_months==0 else 'EXACT_REFERENCE_REMAINING_PRINCIPAL_100_NON_INSTALLMENT')
+        legal_effectivity='UNKNOWN',redemption_reference=redemption_reference)
 
 
 def from_payload(p):
