@@ -82,14 +82,32 @@ def read_database(profile, *, now):
         # an interrupted integrity VM must not interrupt this new observation.
         deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
         connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
-        pair = connection.execute('SELECT l.generation, l.heartbeat_at, l.expires_at, l.owner, '
-            'h.lease_id, h.owner, h.generation, h.observed_at, h.status '
-            'FROM jobs_schedulerlease AS l LEFT JOIN jobs_schedulerheartbeat AS h ON h.lease_id=l.id WHERE l.id=1').fetchone()
-        lease = pair[:4] if pair else None
-        heartbeat = pair[5:] if pair and pair[4] is not None else None
+        scheduler = _scheduler_pair(connection)
+        lease, heartbeat = scheduler['lease'], scheduler['heartbeat']
     return dict(integrity=integrity, integrity_reason=integrity_reason, lease=lease, heartbeat=heartbeat, jobs=jobs, failed_runs=failures,
         valuation=valuation, snapshots=snapshots, source_opportunities=opportunities, backup_records=backup_records,
         restore=restore, backup_ids=backup_ids, restore_pairs=restore_pairs)
+
+
+_DEFAULT_DATABASE_READER = read_database
+
+
+def _scheduler_pair(connection):
+    pair = connection.execute('SELECT l.generation, l.heartbeat_at, l.expires_at, l.owner, '
+        'h.lease_id, h.owner, h.generation, h.observed_at, h.status '
+        'FROM jobs_schedulerlease AS l LEFT JOIN jobs_schedulerheartbeat AS h ON h.lease_id=l.id WHERE l.id=1').fetchone()
+    return dict(lease=pair[:4] if pair else None,
+        heartbeat=pair[5:] if pair and pair[4] is not None else None)
+
+
+def read_scheduler_pair(profile, *, now):
+    """One fresh, read-only atomic pair; no integrity, file hashes or profile reload."""
+    uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
+    deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
+    with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
+        connection.execute('PRAGMA query_only=ON')
+        connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
+        return _scheduler_pair(connection)
 
 
 def _tls_alive(profile):
@@ -141,7 +159,7 @@ def _units(profile):
     return UNITS + (('pam-trial-backup-check.timer',) if getattr(profile, 'schema_version', 1) == 2 else ())
 
 
-def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read_system, db_reader=read_database):
+def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read_system, db_reader=read_database, lease_reader=None):
     # Explicit now remains a fixed-clock compatibility contract for callers.
     # The runtime entry point passes the clock itself through slow observations.
     if now is not None:
@@ -270,10 +288,25 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         # Backup reads can cross a strict heartbeat/expiry boundary as well.
         sampled_at = observe()
         status['sampled_at'] = sampled_at.isoformat()
+    # V2 backup verification hashes retained ciphertext and can outlive a
+    # heartbeat. Sample only the pair again after all slow I/O, then classify
+    # it against the actual clock. Injected metadata readers remain isolated
+    # unless their caller explicitly supplies a terminal lease reader.
+    scheduler = db
+    if lease_reader is None and db_reader is _DEFAULT_DATABASE_READER:
+        lease_reader = read_scheduler_pair
+    if lease_reader is not None:
+        try:
+            scheduler = lease_reader(profile, now=sampled_at)
+        except (OSError, ValueError, TypeError, IndexError, sqlite3.DatabaseError):
+            scheduler = {}
+            status['reasons'].append('SCHEDULER_EVIDENCE_UNAVAILABLE')
+        sampled_at = observe()
+        status['sampled_at'] = sampled_at.isoformat()
     if clock_untrusted and 'SYSTEM_UNAVAILABLE' not in status['reasons']:
         status['reasons'].append('SYSTEM_UNAVAILABLE')
     try:
-        lease, heartbeat = db.get('lease'), db.get('heartbeat')
+        lease, heartbeat = scheduler.get('lease'), scheduler.get('heartbeat')
         if lease and heartbeat and not clock_untrusted:
             status['lease'] = 'STALE'
             def instant(value):
@@ -286,9 +319,9 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
                 and timedelta(0) <= sampled_at - heartbeat_at <= timedelta(seconds=15) and lease_at == heartbeat_at):
                 status['lease'] = 'CURRENT'
     except (ValueError, TypeError, IndexError):
-        status['database'] = 'UNKNOWN'
-        if 'DATABASE_UNAVAILABLE' not in status['reasons']:
-            status['reasons'].append('DATABASE_UNAVAILABLE')
+        status['lease'] = 'UNKNOWN'
+        if 'SCHEDULER_EVIDENCE_UNAVAILABLE' not in status['reasons']:
+            status['reasons'].append('SCHEDULER_EVIDENCE_UNAVAILABLE')
     for job, next_slot in job_instants:
         job['overdue'] = sampled_at > next_slot + timedelta(seconds=300)
     if lifetime is not None:
@@ -354,7 +387,8 @@ def _public_status(status):
         if value is None or type(value) in (int, bool):
             return value
         if type(value) is str and len(value) <= 100 and (re.fullmatch(r'[A-Z][A-Z0-9_]{0,79}', value)
-            or value in ('TrialRuntimeStatusV1', 'fund-nav-refresh', 'bond-contract-refresh', 'bond-quote-refresh', 'valuation-risk-refresh', 'monthly-snapshot')
+            or value in ('TrialRuntimeStatusV1', 'fund-nav-refresh', 'fund-universe-refresh', 'purchase-constraint-refresh',
+                'bond-contract-refresh', 'bond-quote-refresh', 'valuation-risk-refresh', 'monthly-snapshot')
             or re.fullmatch(r'\d{4}-\d{2}', value) or _date(value) or _hash(value)):
             return value
         return None
