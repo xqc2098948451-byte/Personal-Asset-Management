@@ -1,5 +1,7 @@
 # WU027 System Read APIs Implementation Plan
 
+> 2026-11-03实施修订：本计划下方的“系统读取使用一个事务”已由实际并发故障修正。系统监控是逐项运维采样，采用SQLite只读自动提交并恢复连接模式，避免在跨查询验证期间预留写锁；金融估值读取的单一捕获快照保持。依据和实际验证见[系统监控修复](../../implementation/SYSTEM-MONITOR-READ-REPAIR-20261103.md)。
+
 > **For agentic workers:** Use superpowers:executing-plans; implementation stays in this session and one fresh independent reviewer audits the complete candidate.
 
 **Goal:** Publish owner-only truthful SystemHealthDTO and AllowedSettingsDTO, then pass the exact candidate API cluster backend gate.
