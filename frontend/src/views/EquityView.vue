@@ -9,7 +9,7 @@ import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import { equityData, eligibility, availability, businessState } from '../features/equity/contracts'
 import { filterPool, readPool } from '../features/equity/pool'
-import { displayFund, fundName, holdingFundName } from '../features/equity/fund-names'
+import { displayFund, fundName } from '../features/equity/fund-names'
 import { purchaseLimit } from '../features/equity/purchase-limit'
 import { readEnvelope, sameRun } from '../features/read/contracts'
 import { amount, explain, label, reason } from '../features/read/format'
@@ -29,7 +29,6 @@ const value = computed(() => page.value.value), data = computed(() => value.valu
 const cnyHoldings = computed(() => (data.value?.holdings ?? []).filter(row => displayFund(row.asset_code)))
 const cnyPlans = computed(() => (data.value?.dca_plans ?? []).filter(row => displayFund(row.fund_code)
   && !data.value?.holdings.some(h => h.holding_id === row.holding_id && !displayFund(h.asset_code))))
-const cnyExecution = computed(() => (data.value?.execution_constraints ?? []).filter(row => displayFund(row.code)))
 const filteredHoldings = computed(() => cnyHoldings.value.filter(row => holdingBucket.value === 'ALL' || row.classification === holdingBucket.value))
 const visibleHoldings = computed(() => filteredHoldings.value.slice(holdingOffset.value, holdingOffset.value + pageSize))
 watch(holdingBucket, () => { holdingOffset.value = 0 })
@@ -93,10 +92,6 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
             </tr>
         </tbody></table></div><div v-if="filteredMembers.length" class="read-actions" aria-label="基金池分页"><button type="button" :disabled="pool.busy.value || offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredMembers.length }} 份额</span><button type="button" :disabled="pool.busy.value || offset + pageSize >= filteredMembers.length" @click="move(1)">下一页</button></div>
       </template>
-    </section>
-    <section class="common-card"><h2>执行约束</h2><p class="read-note">申购约束只影响执行状态，不改变战略目标或生成交易。待分配资金仍计为现金。</p>
-      <div class="table-scroll" tabindex="0" aria-label="当前计划约束"><table><thead><tr><th>基金</th><th>执行状态</th><th>限额 / 渠道</th><th>原因</th></tr></thead><tbody><tr v-for="row in cnyExecution" :key="row.code"><th scope="row">{{ row.code }}<small>{{ holdingFundName(row.code) }}</small></th><td>{{ label(row.state) }}</td><td>{{ purchaseLimit({ ...row, currency: 'CNY', scope: row.constraint_scope }) }}<small>{{ label(row.channel) }}</small></td><td>{{ reason(row.reason) }}</td></tr></tbody></table></div>
-      <p v-if="!data.pending_allocation.length">暂无待分配现金事实。</p><ul v-else><li v-for="row in data.pending_allocation" :key="row.holding_id">待分配现金 {{ amount(row.amount, 'CNY', 2) }} · 计划用途 {{ label(row.intended_asset) }}</li></ul>
     </section>
   </template>
 </div></template>

@@ -9,7 +9,7 @@ import ManualControls from '../features/read/ManualControls.vue'
 import { bondsData, cashflowsData } from '../features/bonds/contracts'
 import { bondTypes, bondTypeName, filterQuotes, readQuotes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun } from '../features/read/contracts'
-import { amount, explain, label, reason } from '../features/read/format'
+import { amount, reason } from '../features/read/format'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
@@ -27,18 +27,22 @@ const quoteProblem = computed(() => binding(quotes.value.value)), flowProblem = 
 const quoteValue = computed(() => quoteProblem.value ? null : quotes.value.value)
 const filteredQuotes = computed(() => filterQuotes(quoteValue.value?.data ?? [], selectedType.value, selectedTerm.value, selectedSort.value))
 const visibleQuotes = computed(() => filteredQuotes.value.slice(offset.value, offset.value + pageSize))
+const cashflowDates = computed(() => {
+  const entries = [...(flows.value.value?.data.cashflows ?? [])]
+    .sort((a, b) => a.date.localeCompare(b.date) || a.instrument_code.localeCompare(b.instrument_code))
+  const dates: { date: string; rows: typeof entries }[] = []
+  for (const entry of entries) {
+    const current = dates.at(-1)
+    if (current?.date === entry.date) current.rows.push(entry)
+    else dates.push({ date: entry.date, rows: [entry] })
+  }
+  return dates
+})
 watch([selectedType, selectedTerm, selectedSort], () => { offset.value = 0 })
 watch(filteredQuotes, rows => { if (quoteValue.value && offset.value >= rows.length) offset.value = 0 })
 async function refresh() { await Promise.all([page.refresh(), quotes.refresh(), flows.refresh()]) }
 useAutoRefresh(refresh, () => page.busy.value || quotes.busy.value || flows.busy.value)
 function move(n: number) { offset.value += n * pageSize }
-const parameters = [
-  ['bond.duration.target', '久期目标'], ['bond.duration.lower', '久期下限'], ['bond.duration.upper', '久期上限'],
-  ['bond.duration.lower_tolerance', '久期下容忍带'], ['bond.duration.upper_tolerance', '久期上容忍带'],
-  ['bond.ytm.mode', 'YTM 模式'], ['bond.ytm.lower', 'YTM 下限'], ['bond.ytm.upper', 'YTM 上限'],
-  ['bond.ytm.lower_tolerance', 'YTM 下容忍带'], ['bond.ytm.upper_tolerance', 'YTM 上容忍带'],
-  ['bond.ytm.reference.minimum_sample_size', '市场参考最小样本数'], ['rebalance.interval_months', '再平衡间隔'], ['rebalance.months', '再平衡检查月份'],
-] as const
 </script>
 <template><div class="read-page">
   <ManualControls ref="manual" contextual module="bond" :transport="client" @saved="refresh" />
@@ -81,18 +85,33 @@ const parameters = [
     <section class="common-card"><h2>现金流</h2><p class="read-note">未来合同票息和本金计划不代表已收款，也不是投资现金余额。</p>
       <ResourceFeedback :busy="flows.busy.value" :error="flows.error.value || flowProblem" :has-value="!!flows.value.value && !flowProblem" :received-at="flows.receivedAt.value" @retry="flows.refresh" />
       <p v-if="flows.value.value && !flowProblem">{{ reason(flows.value.value.data.reason) }}。日期按合同约定展示，实际到账可能顺延；仅展示当前估值批次已捕获的持仓。</p>
-      <div class="table-scroll" tabindex="0" aria-label="未来合同现金流"><table><thead><tr><th>日期</th><th>债券</th><th>票息及本金合计（元）</th></tr></thead><tbody>
-        <tr v-for="row in flows.value.value?.data.cashflows ?? []" :key="`${row.instrument_code}-${row.date}`"><td>{{ row.date }}</td><td>{{ row.instrument_code }}</td><td>{{ amount(row.amount.value, 'CNY', 2) }}</td></tr>
-        <tr v-if="!flows.value.value?.data.cashflows.length"><td colspan="3">当前批次没有可展示的未来现金流，金额未知。</td></tr></tbody></table></div>
-    </section>
-    <section class="common-card"><h2>再平衡检查</h2><p>仅为人工检查评估。资金顺序：{{ data.rebalance_assessment.funding_order.map(label).join(' → ') }}。</p>
-      <div class="table-scroll" tabindex="0" aria-label="债券与再平衡策略"><table><thead><tr><th>参数</th><th>生效策略值</th></tr></thead><tbody><tr v-for="[key, name] in parameters" :key="key"><th scope="row">{{ name }}</th><td>{{ data.target_parameters[key] ? explain(data.target_parameters[key]!.value, data.target_parameters[key]!.unit) : '未提供' }}</td></tr></tbody></table></div>
-      <p v-for="row in data.rebalance_assessment.deviations.filter(row => row.scope === 'bond')" :key="row.scope">债券偏离 {{ amount(row.deviation, 'fraction', 2) }} · {{ reason(row.reason) }}</p>
-      <p class="read-note">风险约束优先于收益目标，不生成自动调仓或买卖指令。</p>
+      <ol v-if="cashflowDates.length" class="cashflow-timeline" aria-label="未来合同现金流时间轴">
+        <li v-for="group in cashflowDates" :key="group.date">
+          <time :datetime="group.date">{{ group.date }}</time>
+          <ul class="cashflow-events">
+            <li v-for="(row, index) in group.rows" :key="`${row.instrument_code}-${index}`">
+              <span>债券 {{ row.instrument_code }}</span>
+              <span>计划票息及本金 <strong>{{ amount(row.amount.value, 'CNY', 2) }}</strong></span>
+            </li>
+          </ul>
+        </li>
+      </ol>
+      <p v-else class="read-empty">当前批次没有可展示的未来现金流，金额未知。</p>
     </section>
   </template>
 </div></template>
 <style scoped>
 .quote-filters { flex-wrap: nowrap; overflow-x: auto; }
 .quote-filters > * { flex-shrink: 0; }
+.cashflow-timeline { position: relative; list-style: none; margin: 20px 0 0; padding: 0 0 0 36px; }
+.cashflow-timeline::before { content: ''; position: absolute; top: 7px; bottom: 7px; left: 6px; width: 2px; background: var(--pam-border); }
+.cashflow-timeline > li { position: relative; padding: 0 0 22px; }
+.cashflow-timeline > li:last-child { padding-bottom: 0; }
+.cashflow-timeline > li::before { content: ''; position: absolute; top: 4px; left: -36px; width: 10px; height: 10px; border: 2px solid var(--pam-accent); border-radius: 50%; background: var(--pam-surface); }
+.cashflow-timeline time { color: var(--pam-ink); font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.cashflow-events { list-style: none; margin: 10px 0 0; padding: 0; border: 1px solid var(--pam-border); border-radius: var(--pam-radius); }
+.cashflow-events li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+.cashflow-events li + li { border-top: 1px solid var(--pam-border); }
+.cashflow-events strong { color: var(--pam-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 600px) { .cashflow-events li { flex-wrap: wrap; } }
 </style>

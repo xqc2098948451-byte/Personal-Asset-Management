@@ -12,10 +12,11 @@ test('holding actions remain visible and numeric headings align with values', as
   const amount = page.getByRole('columnheader', { name: '计划金额', exact: true })
   expect(await amount.evaluate(element => getComputedStyle(element).textAlign)).toBe('right')
 })
-test('WU032 five sections, fund-pool scope switching, manual confirmation and viewports', async ({ page }, info) => {
+test('WU032 four sections, fund-pool scope switching, manual confirmation and viewports', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await installReads(page); await page.goto('/equity')
-  for (const section of ['总览', '持仓基金', '定投状态', '基金池', '执行约束']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
+  for (const section of ['总览', '持仓基金', '定投状态', '基金池']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '执行约束', exact: true })).toHaveCount(0)
   await expect(page.getByText(/当前资料：S&P 500/)).toBeVisible()
   await page.getByRole('group', { name: '基金池指数范围' }).getByRole('button', { name: '纳斯达克100', exact: true }).click()
   await expect(page.getByText(/当前资料：Nasdaq 100/)).toBeVisible()
