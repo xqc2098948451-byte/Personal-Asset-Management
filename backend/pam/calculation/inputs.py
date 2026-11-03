@@ -144,7 +144,8 @@ def context_from(capture):
     def ref(value, cls=EntityRef):
         return cls.from_dict(value['$ref'])
     return CalculationContext(ref(p['strategy_version_ref']),
-        tuple(ref(v, RevisionRef) for v in p['account_revision_refs']),
+        tuple(ref(v, EntityRef if v['$ref']['entity_type'] == 'account_confirmation' else RevisionRef)
+            for v in p['account_revision_refs']),
         tuple(ref(v) for v in p['market_observation_refs']), TechnicalConventions(**p['conventions']),
         date.fromisoformat(p['valuation_date']), datetime.fromisoformat(p['valuation_at']['$utc'].replace('Z', '+00:00')),
         p['calculator_name'], p['calculator_version'])
@@ -350,6 +351,9 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             groups.append(pin_inputs(OWNER, str(identity), tuple(rows_by_id), pin_class='CURRENT_CALCULATION',
                 reason='Exact WU021 current/in-flight input', durable=False))
         revisions = tuple(RevisionRef.from_dict(a['reference']) for a in accounts)
+        if policy_manifest['fund_summary_policy']:
+            revisions += tuple(EntityRef('account_confirmation', UUID(item['id']), 1)
+                for item in confirmations if item['module'] in ('equity', 'gold'))
         if calculation_closure_enabled:
             revisions += tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1)
                 for row in policy_manifest['cashflow']['events'])

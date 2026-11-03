@@ -233,7 +233,7 @@ class TechnicalConventions:
 @dataclass(frozen=True)
 class CalculationContext:
     strategy_version_ref: EntityRef
-    account_revision_refs: tuple[RevisionRef, ...]
+    account_revision_refs: tuple[RevisionRef | EntityRef, ...]
     market_observation_refs: tuple[EntityRef, ...]
     conventions: TechnicalConventions
     valuation_date: date
@@ -246,8 +246,9 @@ class CalculationContext:
             raise ValueError("Explicit StrategyVersion reference required.")
         accounts = ordered_refs(self.account_revision_refs)
         markets = ordered_refs(self.market_observation_refs)
-        if any(not isinstance(r, RevisionRef) for r in accounts):
-            raise TypeError("Account revisions required.")
+        if any(not (isinstance(r, RevisionRef) or type(r) is EntityRef
+                and r.entity_type == "account_confirmation" and r.version == 1) for r in accounts):
+            raise TypeError("Account revisions or exact account confirmations required.")
         if any(not (r.entity_type.endswith("_observation") or r.entity_type.endswith("_series")) for r in markets):
             raise ValueError("Market observation/series references required.")
         if not isinstance(self.conventions, TechnicalConventions):

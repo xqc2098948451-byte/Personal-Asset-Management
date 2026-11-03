@@ -1,9 +1,9 @@
 """Captured fund summary outputs, with no live account or market fallback."""
-from datetime import timedelta
+from datetime import date, timedelta
 from dataclasses import replace
 from decimal import Decimal, localcontext, ROUND_UP
 import json
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from django.contrib.auth import get_user_model
@@ -14,6 +14,26 @@ from tests.collector.test_retention_foundation import env, market_template, NOW
 
 SUMMARY_KEYS = ('equity.total_cost', 'equity.unrealized_pl', 'equity.unrealized_return',
     'gold.units', 'gold.total_cost', 'gold.unrealized_pl', 'gold.unrealized_return')
+
+
+def summary_confirmation():
+    from pam.calculation.context import InputDate
+    from tests.calculation.helpers import DAY, ref
+    return InputDate('account_confirmation', ref('account_confirmation', 30), DAY)
+
+
+def summary_context():
+    from tests.calculation.helpers import context
+    ctx = context()
+    return replace(ctx, account_revision_refs=(*ctx.account_revision_refs, summary_confirmation().reference))
+
+
+@pytest.mark.parametrize('kind, version', [('account_confirmation', 2), ('holding', 1), ('nav_observation', 1)])
+def test_confirmation_support_does_not_admit_other_account_entity_types(kind, version):
+    from pam.core.references import EntityRef
+    from tests.calculation.helpers import context
+    with pytest.raises(TypeError, match='Account revisions'):
+        context(account_revision_refs=(EntityRef(kind, UUID(int=30), version),))
 
 
 def holding(e, code, module, units, cost, *, day=None, **pending):
@@ -73,11 +93,15 @@ def test_complete_summaries_are_exact_and_persist_with_their_own_dependencies(pu
         assert metrics[key].context == context_from(saved)
     for module, members, rows in (('equity', eq, observations[:2]), ('gold', gold, observations[2:])):
         account_refs = {member.reference for member in members}
-        assert set(metrics[module + '.total_cost'].provenance) == {e['strategy'].reference, *account_refs}
+        confirmation = next(item for item in json.loads(saved.manifest)['confirmations'] if item['module'] == module)
+        confirmation_ref = EntityRef('account_confirmation', UUID(confirmation['id']), 1)
+        assert set(metrics[module + '.total_cost'].provenance) == {
+            e['strategy'].reference, *account_refs, confirmation_ref}
         assert set(metrics[module + '.total_cost'].input_dates) == {
-            InputDate('account', member.reference, member.as_of_date) for member in members}
+            *(InputDate('account', member.reference, member.as_of_date) for member in members),
+            InputDate('account_confirmation', confirmation_ref, date.fromisoformat(confirmation['as_of_date']))}
         profit = metrics[module + '.unrealized_pl']
-        assert set(profit.provenance) == {e['strategy'].reference, *account_refs,
+        assert set(profit.provenance) == {e['strategy'].reference, *account_refs, confirmation_ref,
             *(EntityRef('nav_observation', row.pk, 1) for row in rows),
             SourceRef('market_source', e['source'].pk, 1)}
         assert profit.as_of_date == (older if module == 'equity' else NOW.date() - timedelta(days=1))
@@ -130,6 +154,28 @@ def test_empty_confirmed_module_is_zero_while_missing_confirmation_is_unknown(pu
             assert metric.not_evaluated_reason == ('COST_ZERO' if confirmed else 'HISTORY_INCOMPLETE')
 
 
+@pytest.mark.parametrize('future', [False, True])
+def test_empty_summary_retains_confirmation_identity_and_rejects_future_confirmation(publication_env, future):
+    from pam.accounts.models import AccountConfirmation
+    from pam.calculation.publication import calculate
+    from pam.calculation.context import InputDate
+    e = publication_env
+    saved = capture(e, valuation_date=NOW.date() - timedelta(days=1) if future else NOW.date())
+    metrics = dict(calculate(saved).metrics)
+    for key in SUMMARY_KEYS:
+        confirmation = AccountConfirmation.objects.get(owner=e['owner'], module=key.split('.')[0])
+        metric = metrics[key]
+        if future:
+            assert metric.value is None
+            assert metric.not_evaluated_reason == 'INPUT_AFTER_VALUATION'
+        else:
+            assert metric.value == (None if key.endswith('unrealized_return') else 0)
+        assert metric.as_of_date == confirmation.as_of_date
+        assert metric.input_dates == (InputDate('account_confirmation', confirmation.reference,
+            confirmation.as_of_date),)
+        assert set(metric.provenance) == {e['strategy'].reference, confirmation.reference}
+
+
 def test_summary_requires_only_its_own_confirmed_module(publication_env):
     from pam.accounts.models import AccountConfirmation
     from pam.calculation.publication import calculate
@@ -176,8 +222,12 @@ def test_new_policy_does_not_change_legacy_capture_outputs_or_idempotent_publica
         return original(value)
     with monkeypatch.context() as patch:
         patch.setattr(inputs, 'json_text', legacy_json)
+        patch.setattr(inputs, 'FUND_SUMMARY_POLICY', None)
         saved = capture(e)
     assert 'fund_summary_policy' not in json.loads(saved.manifest)
+    old_context = inputs.context_from(saved)
+    assert old_context.input_hash == saved.context_hash
+    assert all(ref.entity_type != 'account_confirmation' for ref in old_context.account_revision_refs)
     legacy_result = calculate(saved)
     assert not set(SUMMARY_KEYS) & dict(legacy_result.metrics).keys()
     first = publish(legacy_result, owners=e['owners'])
@@ -196,11 +246,11 @@ def test_new_policy_does_not_change_legacy_capture_outputs_or_idempotent_publica
 def test_summary_retains_pending_owner_dependency_used_for_aggregate_eligibility():
     from pam.calculation.fund_summary import summarize_funds
     from pam.calculation.valuation import value_fund
-    from tests.calculation.helpers import context, CASH, NAV, SOURCE
+    from tests.calculation.helpers import CASH, NAV, SOURCE
     from tests.calculation.test_valuation import holding as fund_input, pending
-    ctx = context()
+    ctx = summary_context()
     item = fund_input(in_transit=pending())
-    summary = summarize_funds(ctx, 'equity', ((item, value_fund(ctx, item)),), True)
+    summary = summarize_funds(ctx, 'equity', ((item, value_fund(ctx, item)),), summary_confirmation())
     assert summary['unrealized_pl'].value == Decimal('5')
     for name in ('unrealized_pl', 'unrealized_return'):
         assert {CASH, NAV, SOURCE} <= set(summary[name].provenance)
@@ -215,11 +265,10 @@ def test_summary_retains_pending_owner_dependency_used_for_aggregate_eligibility
 def test_summary_preserves_existing_valuation_gaps_without_losing_account_facts(changes, cost, profit_reason):
     from pam.calculation.fund_summary import summarize_funds
     from pam.calculation.valuation import value_fund
-    from tests.calculation.helpers import context
     from tests.calculation.test_valuation import holding as fund_input
-    ctx = context()
+    ctx = summary_context()
     item = fund_input(asset_class='gold', equity_bucket=None, **changes)
-    summary = summarize_funds(ctx, 'gold', ((item, value_fund(ctx, item)),), True)
+    summary = summarize_funds(ctx, 'gold', ((item, value_fund(ctx, item)),), summary_confirmation())
     assert summary['units'].value == Decimal('10')
     assert summary['total_cost'].value == (None if cost is None else Decimal(cost))
     for name in ('unrealized_pl', 'unrealized_return'):
@@ -234,11 +283,10 @@ def test_summary_preserves_existing_valuation_gaps_without_losing_account_facts(
 def test_pending_facts_cannot_fabricate_summary_profit(pending_changes, cost, reason):
     from pam.calculation.fund_summary import summarize_funds
     from pam.calculation.valuation import value_fund
-    from tests.calculation.helpers import context
     from tests.calculation.test_valuation import holding as fund_input, pending
-    ctx = context()
+    ctx = summary_context()
     item = fund_input(asset_class='gold', equity_bucket=None, in_transit=pending(**pending_changes))
-    summary = summarize_funds(ctx, 'gold', ((item, value_fund(ctx, item)),), True)
+    summary = summarize_funds(ctx, 'gold', ((item, value_fund(ctx, item)),), summary_confirmation())
     assert summary['units'].value == Decimal('10')
     assert summary['total_cost'].value == (None if cost is None else Decimal(cost))
     assert summary['unrealized_pl'].value is None
@@ -248,14 +296,14 @@ def test_pending_facts_cannot_fabricate_summary_profit(pending_changes, cost, re
 def test_summary_return_uses_total_cost_and_includes_zero_cost_fund_profit():
     from pam.calculation.fund_summary import summarize_funds
     from pam.calculation.valuation import value_fund
-    from tests.calculation.helpers import context, ref
+    from tests.calculation.helpers import ref
     from tests.calculation.test_valuation import holding as fund_input
     second_ref = ref('holding_revision', 20)
-    ctx = context()
+    ctx = summary_context()
     ctx = replace(ctx, account_revision_refs=(*ctx.account_revision_refs, second_ref))
     items = (fund_input(confirmed_total_cost=Decimal('0')),
         fund_input(holding_revision_ref=second_ref))
-    summary = summarize_funds(ctx, 'equity', tuple((item, value_fund(ctx, item)) for item in items), True)
+    summary = summarize_funds(ctx, 'equity', tuple((item, value_fund(ctx, item)) for item in items), summary_confirmation())
     assert summary['total_cost'].value == Decimal('20')
     assert summary['unrealized_pl'].value == Decimal('30')
     assert summary['unrealized_return'].value == Decimal('1.5')
@@ -268,11 +316,10 @@ def test_summary_return_uses_total_cost_and_includes_zero_cost_fund_profit():
 def test_only_actual_future_dependencies_invalidate_summary_fields(change, unavailable):
     from pam.calculation.fund_summary import summarize_funds
     from pam.calculation.valuation import value_fund
-    from tests.calculation.helpers import context
     from tests.calculation.test_valuation import holding as fund_input
-    ctx = context()
+    ctx = summary_context()
     item = fund_input(asset_class='gold', equity_bucket=None, **change)
-    summary = summarize_funds(ctx, 'gold', ((item, value_fund(ctx, item)),), True)
+    summary = summarize_funds(ctx, 'gold', ((item, value_fund(ctx, item)),), summary_confirmation())
     for name in unavailable:
         assert summary[name].value is None
         assert summary[name].not_evaluated_reason == 'INPUT_AFTER_VALUATION'
@@ -286,14 +333,13 @@ def test_only_actual_future_dependencies_invalidate_summary_fields(change, unava
 def test_incomplete_or_duplicate_members_cannot_become_partial_summary(unavailable, reason):
     from pam.calculation.fund_summary import summarize_funds
     from pam.calculation.valuation import value_fund
-    from tests.calculation.helpers import context
     from tests.calculation.test_valuation import holding as fund_input
-    ctx = context()
+    ctx = summary_context()
     item = fund_input(asset_class='gold', equity_bucket=None)
     members = ((item, None if unavailable == 'numeric' else value_fund(ctx, item)),)
     if unavailable == 'duplicate':
         members *= 2
-    summary = summarize_funds(ctx, 'gold', members, unavailable != 'unconfirmed')
+    summary = summarize_funds(ctx, 'gold', members, None if unavailable == 'unconfirmed' else summary_confirmation())
     fields = ('unrealized_pl', 'unrealized_return') if unavailable == 'numeric' else tuple(summary)
     for name in fields:
         assert summary[name].value is None
@@ -306,15 +352,16 @@ def test_incomplete_or_duplicate_members_cannot_become_partial_summary(unavailab
 def test_summary_reuses_foreign_valuation_dates_and_rejects_cross_context_members():
     from pam.calculation.fund_summary import summarize_funds
     from pam.calculation.valuation import value_fund
-    from tests.calculation.helpers import context, FX, SOURCE, STRATEGY, ACCOUNT, NAV
+    from tests.calculation.helpers import FX, SOURCE, STRATEGY, ACCOUNT, NAV
     from tests.calculation.test_valuation import holding as fund_input, fx
-    ctx = context()
+    ctx = summary_context()
     item = fund_input(nav_currency='USD', fx=fx())
-    summary = summarize_funds(ctx, 'equity', ((item, value_fund(ctx, item)),), True)
+    summary = summarize_funds(ctx, 'equity', ((item, value_fund(ctx, item)),), summary_confirmation())
     assert summary['unrealized_pl'].value == Decimal('155')
     assert summary['unrealized_return'].value == Decimal('7.75')
-    assert set(summary['unrealized_pl'].provenance) == {FX, SOURCE, STRATEGY, ACCOUNT, NAV}
+    assert set(summary['unrealized_pl'].provenance) == {
+        FX, SOURCE, STRATEGY, ACCOUNT, NAV, summary_confirmation().reference}
     assert summary['unrealized_pl'].as_of_date.isoformat() == '2026-01-07'
     with pytest.raises(ValueError, match='context'):
         summarize_funds(replace(ctx, calculator_version='other'), 'equity',
-            ((item, value_fund(ctx, item)),), True)
+            ((item, value_fund(ctx, item)),), summary_confirmation())

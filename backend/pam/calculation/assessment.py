@@ -206,10 +206,12 @@ def calculate(capture):
     # New captures bind this output shape into their existing version profile.
     # Legacy captures retain their original metric set for exact replay.
     if p.get('fund_summary_policy') == FUND_SUMMARY_POLICY:
-        confirmed = {item['module'] for item in p['confirmations']}
+        confirmations = {item['module']: InputDate('account_confirmation',
+            EntityRef('account_confirmation', UUID(item['id']), 1), date.fromisoformat(item['as_of_date']))
+            for item in p['confirmations'] if item['module'] in fund_results}
         for module, holdings in fund_results.items():
             metrics.update((module + '.' + key, value) for key, value in
-                summarize_funds(ctx, module, tuple(holdings), module in confirmed).items())
+                summarize_funds(ctx, module, tuple(holdings), confirmations.get(module)).items())
     from .closure_inputs import POLICY, cashflow_inputs, closing_reference_current
     closure = p.get('calculation_closure_policy') == POLICY
     cashflow = {}

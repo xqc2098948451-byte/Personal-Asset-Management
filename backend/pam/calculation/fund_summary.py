@@ -2,7 +2,7 @@
 from decimal import Decimal
 
 from .context import (InputDate, Reason, MAX_REFERENCES, canonical_json,
-    evaluate_decimal, make_metric, require_bool)
+    evaluate_decimal, make_metric)
 from .valuation import FundValuation, FundValuationInput
 
 
@@ -10,7 +10,7 @@ POLICY = 'fund-summary-v1'
 ZERO = Decimal(0)
 
 
-def summarize_funds(context, module, holdings, confirmed):
+def summarize_funds(context, module, holdings, confirmation):
     """Keep account-only cost/units available independently of market readiness.
 
     A missing valuation remains a member: it cannot turn a known subset into a
@@ -19,7 +19,11 @@ def summarize_funds(context, module, holdings, confirmed):
     """
     if module not in ('equity', 'gold'):
         raise ValueError('Fund summary module required.')
-    require_bool(confirmed)
+    if confirmation is not None and (not isinstance(confirmation, InputDate)
+            or confirmation.kind != 'account_confirmation'
+            or confirmation.reference.entity_type != 'account_confirmation'
+            or confirmation.reference.version != 1):
+        raise ValueError('Exact account confirmation identity/date required.')
     if not isinstance(holdings, tuple) or len(holdings) > MAX_REFERENCES:
         raise ValueError('Bounded immutable fund vector required.')
     for item, valuation in holdings:
@@ -32,9 +36,12 @@ def summarize_funds(context, module, holdings, confirmed):
     dates = tuple(InputDate('account', item.holding_revision_ref, item.account_as_of_date)
         for item, _ in holdings)
     refs = tuple(item.holding_revision_ref for item, _ in holdings)
-    reason = None if confirmed else Reason.HISTORY_INCOMPLETE
+    reason = None if confirmation is not None else Reason.HISTORY_INCOMPLETE
     if len(set(refs)) != len(refs):
         reason = reason or Reason.DUPLICATE_COMPONENT
+    if confirmation is not None:
+        dates += (confirmation,)
+        refs += (confirmation.reference,)
 
     def metric(name, values, unit, problem, dependencies, input_dates=dates, provenance=refs):
         value = None
@@ -42,7 +49,7 @@ def summarize_funds(context, module, holdings, confirmed):
             value, problem = evaluate_decimal(lambda: sum(values, ZERO))
         return make_metric(context, value, unit, input_dates, provenance,
             inputs={'policy': POLICY, 'module': module, 'metric': name,
-                'confirmed': confirmed, 'dependencies': dependencies}, reason=problem)
+                'confirmation': confirmation, 'dependencies': dependencies}, reason=problem)
 
     account_inputs = tuple({'revision': item.holding_revision_ref,
         'as_of_date': item.account_as_of_date, 'units': item.settled_units}
