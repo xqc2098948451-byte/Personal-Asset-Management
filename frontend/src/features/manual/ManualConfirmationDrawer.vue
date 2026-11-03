@@ -30,7 +30,8 @@ function pendingButtonLabel(operation: PendingManualOperation): string {
   return operation.kind === 'archive' ? '返回归档操作查询结果' : operation.kind === 'confirmation'
     ? '返回人工确认操作查询结果' : `返回${actionTitles[operation.kind]}操作查询结果`
 }
-const cashNames = { EMERGENCY: '应急备用金', INVESTMENT: '投资现金', PENDING_ALLOCATION: '待配置资金' }
+const cashNames = { EMERGENCY: '应急现金', INVESTMENT: '投资现金', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
+const addCashNames = { EMERGENCY: '应急现金', INVESTMENT: '投资现金', FIXED_EXPENSE: '固定支出' }
 const locked = computed(() => blockedAction.value || !!state.value?.busy || !!session.value?.hasOtherPending || ['uncertain', 'saved'].includes(state.value?.phase ?? ''))
 const dcaTargetUnavailable = computed(() => props.initialAction?.kind === 'dca-add' && !!state.value?.draft.dca_changes[0] &&
   !!state.value.draft.dca_changes[0].holding_id &&
@@ -148,8 +149,8 @@ const labels = computed<Record<string, string>>(() => {
 function amount(value: unknown) { const row = value as { value?: string; unit?: string } | null; return row?.value ? `${row.value} ${row.unit === 'CNY' ? '元' : '份'}` : '未提供' }
 function balance(row: Fact) { return row.units ?? row.amount ?? (row.quantity as { face_amount?: unknown } | undefined)?.face_amount }
 function economic(row: Fact): Record<string, unknown> {
-  const keys = props.module === 'cash' ? ['amount', 'intended_asset', 'currency', 'cash_kind', 'storage_label'] : props.module === 'bond' ? ['quantity', 'total_cost'] : ['units', 'total_cost', 'in_transit']
-  return Object.fromEntries(keys.map(key => [key, copy(row[key])]))
+  const keys = props.module === 'cash' ? ['amount', 'intended_asset', 'currency', 'cash_kind', 'storage_label', 'planned_use'] : props.module === 'bond' ? ['quantity', 'total_cost'] : ['units', 'total_cost', 'in_transit']
+  return Object.fromEntries(keys.map(key => [key, row[key] === undefined ? null : copy(row[key])]))
 }
 const conflictSummary = computed<ChangeSummary>(() => {
   if (!state.value?.latestContext) return {} as ChangeSummary
@@ -177,7 +178,7 @@ const conflictSummary = computed<ChangeSummary>(() => {
   return { [props.module === 'cash' ? 'cash_positions' : 'holdings']: changes, dca_plans: dca }
 })
 function add() { applyAction(session.value!, { kind: 'holding-add' }) }
-function addCash(kind: CashKind) { session.value!.addCash(crypto.randomUUID(), kind) }
+function addCash(kind: keyof typeof addCashNames) { session.value!.addCash(crypto.randomUUID(), kind) }
 function kind(id: string): CashKind | undefined { return current.value.find(row => rowId(row) === id)?.cash_kind as CashKind | undefined }
 </script>
 
@@ -230,7 +231,7 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
               </div>
             </section>
             <div class="manual-actions"><button v-if="module !== 'cash'" type="button" @click="add()">{{ module === 'bond' ? '新增债券事实' : '新增基金事实' }}</button>
-              <template v-else><button v-for="(name, key) in cashNames" :key="key" type="button" :disabled="current.some(row => row.cash_kind === key) || state.draft.changes.some(change => 'cash_kind' in change && change.cash_kind === key)" @click="addCash(key)">新增{{ name }}</button></template>
+              <template v-else><button v-for="(name, key) in addCashNames" :key="key" type="button" @click="addCash(key)">新增{{ name }}</button></template>
             </div>
             <section v-for="carry in state.draft.carry_forward" :key="identity(carry)" class="manual-draft-card">
               <h3>{{ current.find(row => rowId(row) === identity(carry)) ? rowTitle(current.find(row => rowId(row) === identity(carry))!) : identity(carry) }} · 沿用草稿</h3>

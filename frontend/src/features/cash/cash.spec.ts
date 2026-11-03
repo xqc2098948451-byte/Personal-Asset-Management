@@ -27,7 +27,7 @@ describe('WU035 monthly cash facts', () => {
   it('renders absent intended use without turning pending cash into another asset', async () => {
     const cash = clone(wire.assets.cash); cash.data.categories[1]!.intended_asset = null
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.text()).toContain('计划用途未填写'); expect(w.text()).toContain('不代表已配置到目标资产')
+    expect(w.text()).toContain('计划用途未填写'); expect(w.text()).toContain('旧的待分配现金记录仍为现金')
     expect(w.text()).not.toContain('intended asset'); w.unmount()
   })
   it.each(['FRESH', 'STALE', 'MISSING', 'CONFLICT'])('keeps %s diagnostics out of the cash page', async status => {
@@ -39,9 +39,9 @@ describe('WU035 monthly cash facts', () => {
   it('reads immutable original snapshots and preserves null gaps without source metadata', async () => {
     const transport = fixtureTransport(), w = mount(CashView, options(transport)); await flushPromises()
     const chart = w.getComponent({ name: 'ChartPanel' }).props('chart')
-    expect(chart.title).toBe('现金月度历史'); expect(chart.series).toHaveLength(3)
+    expect(chart.title).toBe('现金月度历史'); expect(chart.series).toHaveLength(2)
     expect(chart.series[0].values.slice(0, 11)).toEqual(Array(11).fill(null))
-    expect(chart.series[2].values.at(-1)).toBe('1000')
+    expect(chart.series[1].values.at(-1)).toBe('1000.00')
     expect(w.text()).not.toContain(wire.history.snapshot_original.data.effective.strategy.id)
     expect(transport.calls.filter(call => call.path.includes('/snapshots/')).every(call => call.path.endsWith('?mode=ORIGINAL'))).toBe(true)
     w.unmount()
@@ -124,6 +124,21 @@ describe('WU035 monthly cash facts', () => {
     Object.assign(cash.data.categories[0]!, { storage_label: '招商银行活期' })
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
     expect(w.get('[aria-label="现金分类与存放明细"]').text()).toContain('招商银行活期')
+    w.unmount()
+  })
+  it('shows monthly fixed expenses separately without adding them to cash assets', async () => {
+    const cash = clone(wire.assets.cash)
+    Object.assign(cash.data.total_cash, { value: '4000' })
+    Object.assign(cash.data, { monthly_fixed_expense: { ...clone(cash.data.emergency_cash),
+      metric_key: 'allocation.monthly_fixed_expense', value: '1200', unit: 'CNY_PER_MONTH' } })
+    const fixedExpense = clone(cash.data.categories[0]!)
+    Object.assign(fixedExpense, { position_id: 'fixed-expense', classification: 'FIXED_EXPENSE', amount: '1200', planned_use: '房租' })
+    cash.data.categories.push(fixedExpense)
+    const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
+    expect(w.text()).toContain('4000.00 元')
+    expect(w.text()).toContain('1200.00 元/月')
+    expect(w.text()).toContain('房租')
+    expect(w.text()).toContain('此处不重复相加')
     w.unmount()
   })
 })

@@ -13,6 +13,8 @@ export function holding(value: unknown) {
   const base = holdingBase(value), input = record(value)
   return { ...base, storage_label: base.module === 'cash' && input.storage_label !== undefined
     ? nullable(text)(input.storage_label) : null,
+    planned_use: base.module === 'cash' && input.planned_use !== undefined
+      ? nullable(text)(input.planned_use) : null,
     market_value: base.module === 'cash' ? null : metric(input.market_value),
     unrealized_pl: base.module === 'cash' ? null : metric(input.unrealized_pl),
     unrealized_return: base.module === 'cash' ? null : metric(input.unrealized_return),

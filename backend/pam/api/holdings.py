@@ -64,6 +64,7 @@ def account_facts(ctx, module=None):
             data_status=None, data_status_reason='FIELD_LEVEL_STATUS_NOT_AVAILABLE')
         if asset_module == 'cash':
             row['storage_label'] = data.get('storage_label')
+            row['planned_use'] = data.get('planned_use')
         if asset_module != 'cash':
             row.update(market_value=metric(ctx, prefix + '.market_value'),
                 unrealized_pl=metric(ctx, prefix + '.unrealized_pl'),

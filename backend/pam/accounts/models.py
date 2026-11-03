@@ -316,12 +316,12 @@ class BondHoldingRevision(ExactRevision):
 class CashPosition(ImmutableModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
-    cash_kind = models.CharField(max_length=18, choices=choices(("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")))
+    cash_kind = models.CharField(max_length=18, choices=choices(("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE")))
     created_at = UTCDateTimeField(default=utc_now, editable=False)
 
     class Meta:
         constraints = [
-            models.CheckConstraint(condition=models.Q(cash_kind__in=("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")),
+            models.CheckConstraint(condition=models.Q(cash_kind__in=("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE")),
                 name="accounts_cash_kind"),
         ]
 
@@ -342,8 +342,9 @@ class CashPositionRevision(ExactRevision):
     confirmation = models.ForeignKey(AccountConfirmation, on_delete=models.PROTECT, related_name="cash_position_revisions")
     amount_minor = models.BigIntegerField()
     currency = models.CharField(max_length=3, choices=choices(("CNY",)))
-    cash_kind = models.CharField(max_length=18, choices=choices(("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")))
+    cash_kind = models.CharField(max_length=18, choices=choices(("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE")))
     storage_label = models.CharField(max_length=160, null=True, blank=True)
+    planned_use = models.CharField(max_length=160, null=True, blank=True)
     intended_asset_class = models.CharField(max_length=6, null=True, blank=True, choices=choices(("equity", "bond", "gold")))
     intended_equity_bucket = models.CharField(max_length=32, null=True, blank=True, choices=choices(BUCKETS))
     operation = models.CharField(max_length=6, choices=choices(("CREATE", "REVISE")))
@@ -354,7 +355,7 @@ class CashPositionRevision(ExactRevision):
             models.UniqueConstraint(fields=("previous_revision",), condition=models.Q(previous_revision__isnull=False), name="accounts_cash_linear"),
             models.CheckConstraint(condition=bounds("amount_minor"), name="accounts_cash_amount"),
             models.CheckConstraint(condition=models.Q(currency="CNY"), name="accounts_cash_currency"),
-            models.CheckConstraint(condition=models.Q(cash_kind__in=("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")),
+            models.CheckConstraint(condition=models.Q(cash_kind__in=("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE")),
                 name="accounts_cash_revision_kind"),
             models.CheckConstraint(condition=models.Q(logical_entity_type="cash_position"), name="accounts_cash_ref_type"),
             models.CheckConstraint(condition=(models.Q(operation="CREATE", previous_revision__isnull=True)

@@ -471,22 +471,24 @@ describe('shared manual drawer interactions', () => {
     expect(wrapper.findAll('button').some(item => ['归档', '编辑定投计划'].includes(item.text()))).toBe(false)
     expect(wrapper.text()).not.toContain('卖出')
   })
-  it('edits only the selected cash entry and clears planned use when reclassified', async () => {
+  it('edits only the selected cash entry and carries its purpose into investment cash', async () => {
     const { wrapper } = drawer('cash', { kind: 'holding-edit', holdingId: id })
     await flushPromises()
-    expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe('现金 · 修改待配置资金')
+    expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe('现金 · 修改待分配现金（旧记录）')
     expect(wrapper.find('input[aria-label="账户 / 存放"]').exists()).toBe(true)
     expect(wrapper.find('input[aria-label="现金金额（元）"]').exists()).toBe(true)
     expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)
     await wrapper.get('select[aria-label="计划用途"]').setValue('bond')
     await wrapper.get('select[aria-label="业务类型"]').setValue('INVESTMENT')
     expect(wrapper.find('select[aria-label="计划用途"]').exists()).toBe(false)
+    expect((wrapper.get('input[aria-label="计划用途"]').element as HTMLInputElement).value).toBe('债券')
     expect(wrapper.text()).not.toContain('上月（')
   })
   it.each([
-    ['EMERGENCY', '应急备用金'],
+    ['EMERGENCY', '应急现金'],
     ['INVESTMENT', '投资现金'],
-    ['PENDING_ALLOCATION', '待配置资金'],
+    ['PENDING_ALLOCATION', '待分配现金（旧记录）'],
+    ['FIXED_EXPENSE', '固定支出'],
   ] as const)('names the %s cash entry in the edit drawer title', async (kind, label) => {
     const client = transport('cash'), request = client.request.getMockImplementation()!
     client.request.mockImplementation(async (path, options) => {
@@ -505,7 +507,16 @@ describe('shared manual drawer interactions', () => {
     expect(wrapper.find('select[aria-label="业务类型"]').exists()).toBe(true)
     expect(wrapper.find('input[aria-label="账户 / 存放"]').exists()).toBe(true)
     expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)
+    expect(wrapper.text()).not.toContain('新增待分配现金')
     expect(wrapper.text()).not.toContain('上月（')
+  })
+  it('edits a fixed expense as a monthly flow with a free-text purpose', async () => {
+    const { wrapper } = drawer('cash', { kind: 'holding-add' })
+    await flushPromises()
+    await wrapper.get('select[aria-label="业务类型"]').setValue('FIXED_EXPENSE')
+    expect(wrapper.find('input[aria-label="每月固定支出（元）"]').exists()).toBe(true)
+    await wrapper.get('input[aria-label="计划用途"]').setValue('房租')
+    expect(wrapper.text()).toContain('不计入现金余额和总资产')
   })
   it('compares a DCA-only conflict against latest plan while preserving the typed draft', async () => {
     const { wrapper, client } = drawer()

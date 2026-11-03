@@ -8,14 +8,14 @@ const names: Record<string, string> = { units: '已持有份额', total_cost: '�
   'quantity.face_value_per_unit': '每份面值', 'quantity.unit_source.kind': '单位来源',
   'in_transit.kind': '在途资料', 'in_transit.value': '在途值', 'in_transit.included_in_total_cost': '在途是否已含总成本',
   'in_transit.included_in_cash': '在途是否已含现金', 'in_transit.attribution': '在途计价归属',
-  currency: '币种', cash_kind: '业务类型', storage_label: '账户 / 存放', conflict_status: '资料明确程度', 'intended_asset.asset_class': '计划用途', 'intended_asset.equity_bucket': '用途权益桶',
+  currency: '币种', cash_kind: '业务类型', storage_label: '账户 / 存放', planned_use: '计划用途', conflict_status: '资料明确程度', 'intended_asset.asset_class': '计划用途', 'intended_asset.equity_bucket': '用途权益桶',
   active: '计划启用', effective_date: '计划生效日期', 'frequency.kind': '当前定投频率', as_of_date: '事实截至日期' }
 const words: Record<string, string> = { equity: '股票', gold: '黄金', bond: '债券', cash: '现金',
   sp500: '标普 500', nasdaq100: '纳斯达克 100', china_low_vol_dividend: '中国低波红利',
   NONE: '无', AMOUNT: '金额', UNITS: '份额', YES: '是', NO: '否', UNKNOWN: '未知', CONFLICT: '冲突',
   HOLDING: '持仓', CASH: '现金', DIRECT_FACE_AMOUNT: '直接面额', UNITS_CONVERSION: '手工份数换算',
   USER_MANUAL: '用户手工确认', DAILY: '每日', WEEKLY: '每周', MONTHLY: '每月', CLEAR: '已明确',
-  EMERGENCY: '应急备用金', INVESTMENT: '投资现金', PENDING_ALLOCATION: '待配置资金' }
+  EMERGENCY: '应急现金', INVESTMENT: '投资现金', PENDING_ALLOCATION: '待分配现金', FIXED_EXPENSE: '固定支出' }
 function flatten(value: unknown, prefix = '', result: Record<string, string> = {}): Record<string, string> {
   if (value === null || value === undefined) { if (prefix) result[prefix] = '未提供'; return result }
   if (typeof value === 'object' && !Array.isArray(value)) {

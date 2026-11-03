@@ -1,4 +1,4 @@
-"""Three business cash kinds; planned use never changes actual exposure."""
+"""Cash balances and separately recorded monthly fixed expenses."""
 from .common import asset_get
 from .holdings import account_facts
 from .metrics import metric
@@ -11,6 +11,7 @@ def cash(ctx, query):
         emergency_cash=metric(ctx, 'allocation.emergency_cash'),
         investment_cash=metric(ctx, 'allocation.active_cash'),
         pending_allocation_cash=metric(ctx, 'allocation.pending_cash'), categories=rows,
+        monthly_fixed_expense=metric(ctx, 'allocation.monthly_fixed_expense', 'CNY_PER_MONTH'),
         intended_asset=[dict(position_id=r['position_id'], intended_asset=r['intended_asset']) for r in rows],
         living_expense_coverage=metric(ctx, 'goal.emergency_coverage_months', 'months'),
         confirmation_date=ctx.confirmation('cash'),

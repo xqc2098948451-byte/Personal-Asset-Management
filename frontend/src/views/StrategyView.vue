@@ -101,7 +101,7 @@ useAutoRefresh(() => model.load(true, state.offset), () => state.pending || mode
             @change="toggle(group, ($event.target as HTMLInputElement).checked)">启用</label>
         </div></div>
       </section>
-      <details class="common-card strategy-group top-group" :class="{ 'disabled-section': !groupEnabled('顶层配置区间') }" open>
+      <details class="common-card strategy-group top-group" :class="{ 'disabled-section': !groupEnabled('顶层配置区间') }">
         <summary><div><h2>资产配置目标</h2><p>按资产类别设置目标比例与容忍区间</p></div></summary>
         <div class="group-content">
           <div class="table-scroll"><table><thead><tr><th>资产类别</th><th v-for="[side, label] in topColumns" :key="side">{{ label }}</th></tr></thead>
@@ -112,7 +112,7 @@ useAutoRefresh(() => model.load(true, state.offset), () => state.pending || mode
                 @change="model.setParameter(`allocation.${bucket}.${side}`, $event)" @error="model.fieldError(`allocation.${bucket}.${side}`, $event)" /></td></tr></tbody></table></div>
         </div>
       </details>
-      <details class="common-card strategy-group equity-group" :class="{ 'disabled-section': !groupEnabled('股票子类区间') }" open>
+      <details class="common-card strategy-group equity-group" :class="{ 'disabled-section': !groupEnabled('股票子类区间') }">
         <summary><div><h2>股票子类配置</h2><p>按指数方向分别设置占股票资产的比例</p></div></summary>
         <div class="group-content"><div class="table-scroll"><table><thead><tr><th>策略桶</th><th v-for="[side, label] in topColumns" :key="side">{{ label }}</th></tr></thead>
           <tbody><tr v-for="[bucket, label] in equityRows" :key="bucket"><th scope="row">{{ label }}</th>
@@ -122,7 +122,7 @@ useAutoRefresh(() => model.load(true, state.offset), () => state.pending || mode
               @change="model.setParameter(`equity.${bucket}.${side}`, $event)" @error="model.fieldError(`equity.${bucket}.${side}`, $event)" /></td>
           </tr></tbody></table></div></div>
       </details>
-      <details class="common-card strategy-group bond-group" :class="{ 'disabled-section': !groupEnabled('债券控制') }" open>
+      <details class="common-card strategy-group bond-group" :class="{ 'disabled-section': !groupEnabled('债券控制') }">
         <summary><div><h2>债券控制</h2><p>修正久期与到期收益率 YTM</p></div></summary>
         <div class="group-content bond-panels">
           <section class="bond-panel"><h3>修正久期</h3><p>单位：年</p><div class="bond-fields">
@@ -142,7 +142,7 @@ useAutoRefresh(() => model.load(true, state.offset), () => state.pending || mode
         </div>
       </details>
       <div class="compact-cards"><details v-for="group in ['现金口径', '再平衡']" :key="group" class="common-card strategy-group"
-        :class="{ 'disabled-section': !groupEnabled(group) }" :open="group === '现金口径'">
+        :class="{ 'disabled-section': !groupEnabled(group) }">
         <summary><div><h2>{{ groupNames[group] ?? group }}</h2><p>{{ groupDescriptions[group] }}</p></div></summary>
         <div class="group-content"><div class="strategy-fields"><FieldControl v-for="[name, field] in groupFields(group)" :key="name" :name="name" :spec="field"
           :class="{ 'draft-changed': changedPaths.includes(name) }" :value="state.draft.parameters[name]!.value" :disabled="state.pending || state.recovery || !groupEnabled(group)" :error="fieldErrors[name]"

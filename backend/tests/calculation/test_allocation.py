@@ -43,6 +43,40 @@ def test_allocation_literal_hand_vector_keeps_pending_cash_and_emergency_persona
     assert result.coverage_complete
 
 
+def test_monthly_fixed_expense_is_not_an_asset_or_strategic_cash():
+    from pam.calculation.allocation import ValuedPosition, calculate_allocation
+    from pam.calculation.context import InputDate
+
+    ctx, inputs = vector()
+    identity = ref("cash_position_revision", 90)
+    ctx = replace(ctx, account_revision_refs=(*ctx.account_revision_refs, identity))
+    expense = ValuedPosition(identity, "cash", D("7"), "CNY",
+                             (InputDate("account", identity, DAY),), (identity,), True,
+                             None, "FIXED_EXPENSE", None)
+    result = calculate_allocation(ctx, replace(inputs, positions=(*inputs.positions, expense)))
+    assert result.personal_total.value == D("105")
+    assert result.strategic_base.value == D("100")
+    assert result.monthly_fixed_expense.value == D("7")
+    assert result.cash_total.value == D("15")
+    assert dict(result.top_level_weights)["cash"].value == D("0.10")
+
+
+def test_unavailable_monthly_fixed_expense_does_not_hide_known_assets():
+    from pam.calculation.allocation import ValuedPosition, calculate_allocation
+    from pam.calculation.context import InputDate, Reason
+
+    ctx, inputs = vector()
+    identity = ref("cash_position_revision", 91)
+    ctx = replace(ctx, account_revision_refs=(*ctx.account_revision_refs, identity))
+    expense = ValuedPosition(identity, "cash", None, "CNY",
+                             (InputDate("account", identity, DAY),), (identity,), False,
+                             None, "FIXED_EXPENSE", None, Reason.INPUT_MISSING)
+    result = calculate_allocation(ctx, replace(inputs, positions=(*inputs.positions, expense)))
+    assert result.monthly_fixed_expense.value is None
+    assert result.personal_total.value == D("105")
+    assert result.cash_total.value == D("15")
+
+
 @pytest.mark.parametrize("intended", ["nasdaq100", "bond", "gold", None])
 def test_pending_intent_never_virtualizes_actual_exposure(intended):
     from pam.calculation.allocation import calculate_allocation

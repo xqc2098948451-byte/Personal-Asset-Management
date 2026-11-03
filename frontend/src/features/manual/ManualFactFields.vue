@@ -35,7 +35,12 @@ function intended(event: Event) {
 }
 function cashCategory(event: Event) {
   if (!('amount' in props.change)) return
+  const previousKind = props.change.cash_kind ?? props.cashKind
+  const previousIntent = props.change.intended_asset?.asset_class
   props.change.cash_kind = (event.target as HTMLSelectElement).value as CashKind
+  if (previousKind === 'PENDING_ALLOCATION' && props.change.cash_kind === 'INVESTMENT' && previousIntent && !props.change.planned_use) {
+    props.change.planned_use = { equity: '股票', bond: '债券', gold: '黄金' }[previousIntent]
+  }
   if (props.change.cash_kind !== 'PENDING_ALLOCATION') props.change.intended_asset = null
   emit('edited')
 }
@@ -95,11 +100,18 @@ function cashCategory(event: Event) {
     </template>
     <template v-else-if="'amount' in change">
       <label>业务类型<select :value="change.cash_kind ?? cashKind" aria-label="业务类型" required @change="cashCategory">
-        <option value="EMERGENCY">应急现金</option><option value="INVESTMENT">投资现金</option><option value="PENDING_ALLOCATION">待分配现金</option>
+        <option value="EMERGENCY">应急现金</option><option value="INVESTMENT">投资现金</option><option value="FIXED_EXPENSE">固定支出</option>
+        <option v-if="change.operation === 'REVISE' && (change.cash_kind ?? cashKind) === 'PENDING_ALLOCATION'" value="PENDING_ALLOCATION">待分配现金（旧记录）</option>
       </select></label>
       <label>账户 / 存放<input v-model="change.storage_label" aria-label="账户 / 存放" maxlength="160" placeholder="例如：招商银行活期" @input="emit('edited')"></label>
-      <label>现金金额（元）<input v-model="change.amount.value" aria-label="现金金额（元）" inputmode="decimal" required @input="emit('edited')"></label>
+      <label>{{ (change.cash_kind ?? cashKind) === 'FIXED_EXPENSE' ? '每月固定支出（元）' : '现金金额（元）' }}<input v-model="change.amount.value" :aria-label="(change.cash_kind ?? cashKind) === 'FIXED_EXPENSE' ? '每月固定支出（元）' : '现金金额（元）'" inputmode="decimal" required @input="emit('edited')"></label>
       <p>币种：人民币（CNY）</p>
+      <template v-if="(change.cash_kind ?? cashKind) !== 'PENDING_ALLOCATION'">
+        <label>计划用途<input v-model="change.planned_use" aria-label="计划用途" maxlength="160" :placeholder="(change.cash_kind ?? cashKind) === 'FIXED_EXPENSE' ? '例如：房租、水电' : '例如：债券投资'" @input="emit('edited')"></label>
+      </template>
+      <template v-if="(change.cash_kind ?? cashKind) === 'FIXED_EXPENSE'">
+        <p class="manual-note">这是每月支出明细，不计入现金余额和总资产；生活费覆盖月数仍使用策略设置中的月生活费总额。</p>
+      </template>
       <template v-if="(change.cash_kind ?? cashKind) === 'PENDING_ALLOCATION'">
         <label>计划用途<select :value="change.intended_asset?.asset_class ?? ''" aria-label="计划用途" @change="intended"><option value="">尚未明确</option><option value="equity">股票</option><option value="bond">债券</option><option value="gold">黄金</option></select></label>
         <label v-if="change.intended_asset?.asset_class === 'equity'">用途权益桶<select v-model="change.intended_asset.equity_bucket" aria-label="用途权益桶" required @change="emit('edited')"><option :value="null" disabled>请选择</option><option value="sp500">标普 500</option><option value="nasdaq100">纳斯达克 100</option><option value="china_low_vol_dividend">中国低波红利</option></select></label>

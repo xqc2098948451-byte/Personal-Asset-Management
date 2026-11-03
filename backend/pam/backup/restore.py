@@ -298,6 +298,8 @@ def _verify_fact_revision(snapshot, revision, confirmation, *, entity_type, iden
                 ((revision['cash_kind'] if 'cash_kind' in revision.keys() else entity['cash_kind']) != 'PENDING_ALLOCATION' and (
                     revision['intended_asset_class'] is not None or
                     revision['intended_equity_bucket'] is not None)) or
+                ('planned_use' in revision.keys() and revision['planned_use'] is not None and
+                    len(revision['planned_use']) > 160) or
                 (previous is not None and (previous_confirmation is None or
                     previous_confirmation['published_generation'] >= confirmation['published_generation']))):
             raise RestoreInvalid('Historical correction cash revision differs.')

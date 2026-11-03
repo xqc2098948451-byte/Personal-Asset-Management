@@ -1,4 +1,4 @@
-"""CNY personal/strategic totals and actual allocation; pending stays cash."""
+"""CNY asset totals, with monthly fixed expenses recorded separately."""
 
 from dataclasses import dataclass, replace
 from decimal import Decimal, DecimalException
@@ -62,7 +62,7 @@ class ValuedPosition:
         if (self.asset_class == "equity" and self.equity_bucket not in EQUITY_BUCKETS) or (self.asset_class != "equity" and self.equity_bucket is not None):
             raise ValueError("Equity bucket must match actual asset class.")
         if self.asset_class == "cash":
-            if self.cash_kind not in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION") or self.revision_ref.entity_type != "cash_position_revision":
+            if self.cash_kind not in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE") or self.revision_ref.entity_type != "cash_position_revision":
                 raise ValueError("Cash kind and cash revision required.")
         elif self.cash_kind is not None or self.intended_asset is not None:
             raise ValueError("Cash metadata belongs to cash only.")
@@ -130,6 +130,8 @@ class AllocationResult:
     unavailable_revisions: tuple[RevisionRef, ...]
     intended_attributions: tuple[tuple[RevisionRef, str], ...]
     weight_convention: str = "DECIMAL_50_LARGEST_COMPONENT_ROUNDING_RESIDUAL"
+    monthly_fixed_expense: CalculatedMetric | None = None
+    cash_total: CalculatedMetric | None = None
 
 
 def _weights(values, denominator):
@@ -156,8 +158,9 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
     if inputs.strategy.strategy_version_ref != context.strategy_version_ref:
         raise ValueError("Allocation strategy differs from context strategy.")
     positions = inputs.positions
-    dates = tuple(d for p in positions for d in p.input_dates)
-    refs = tuple(r for p in positions for r in (p.revision_ref, *p.provenance))
+    asset_positions = tuple(p for p in positions if p.cash_kind != "FIXED_EXPENSE")
+    dates = tuple(d for p in asset_positions for d in p.input_dates)
+    refs = tuple(r for p in asset_positions for r in (p.revision_ref, *p.provenance))
     for p in positions:
         if p.calculation_context_hash is not None and p.calculation_context_hash != context.input_hash:
             raise ValueError("Valued position belongs to a different calculation context.")
@@ -167,7 +170,7 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
         identity = (p.revision_ref.entity_type, p.revision_ref.id)
         counts[identity] = counts.get(identity, 0) + 1
     unavailable = []
-    totals = {key: ZERO for key in ("equity", "bond", "gold", "EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")}
+    totals = {key: ZERO for key in ("equity", "bond", "gold", "EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE")}
     category_values = {key: [] for key in totals}
     category_issues = {key: None if inputs.complete else Reason.HISTORY_INCOMPLETE for key in totals}
     buckets = {key: ZERO for key in EQUITY_BUCKETS}
@@ -187,12 +190,13 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
         else:
             issue = None
         if issue is not None:
-            reason = reason or issue
+            if category != "FIXED_EXPENSE":
+                reason = reason or issue
+                unavailable.append(p.revision_ref)
             category_issues[category] = category_issues[category] or issue
-            unavailable.append(p.revision_ref)
         else:
             category_values[category].append(p.value)
-            if p.asset_class == "cash":
+            if p.asset_class == "cash" and p.cash_kind != "FIXED_EXPENSE":
                 represented_cash[p.revision_ref] = p.value
         if p.in_transit is not None and p.in_transit not in transit:
             transit.append(p.in_transit)
@@ -205,7 +209,8 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
     for key, values in category_values.items():
         totals[key], numeric_reason = evaluate_decimal(lambda: sum(values, ZERO))
         category_issues[key] = category_issues[key] or numeric_reason
-        reason = reason or numeric_reason
+        if key != "FIXED_EXPENSE":
+            reason = reason or numeric_reason
 
     def metric(value, unit="CNY", problem=None):
         return make_metric(context, value, unit, dates, refs, inputs=inputs, reason=problem)
@@ -215,12 +220,24 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
     category_metrics = {}
     for key, value in totals.items():
         members = tuple(p for p in positions if (p.cash_kind if p.asset_class == "cash" else p.asset_class) == key)
-        category_metrics[key] = make_metric(context, value if category_issues[key] is None else None, "CNY",
+        category_metrics[key] = make_metric(context, value if category_issues[key] is None else None,
+            "CNY_PER_MONTH" if key == "FIXED_EXPENSE" else "CNY",
             tuple(d for p in members for d in p.input_dates), tuple(r for p in members for r in (p.revision_ref, *p.provenance)),
             inputs={"category": key, "positions": members, "complete": inputs.complete}, reason=category_issues[key])
+    cash_keys = ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")
+    cash_issue = next((category_metrics[key].not_evaluated_reason for key in cash_keys
+        if category_metrics[key].not_evaluated_reason is not None), None)
+    cash_value = None
+    if cash_issue is None:
+        cash_value, cash_issue = evaluate_decimal(lambda: sum((totals[key] for key in cash_keys), ZERO))
+    cash_members = tuple(p for p in asset_positions if p.asset_class == "cash")
+    cash_total = make_metric(context, cash_value, "CNY",
+        tuple(d for p in cash_members for d in p.input_dates),
+        tuple(r for p in cash_members for r in (p.revision_ref, *p.provenance)),
+        inputs={"categories": cash_keys, "positions": cash_members, "complete": inputs.complete}, reason=cash_issue)
     personal = base = cash_numerator = None
     if reason is None:
-        personal, numeric_reason = evaluate_decimal(lambda: sum(totals.values(), ZERO))
+        personal, numeric_reason = evaluate_decimal(lambda: sum((v for k, v in totals.items() if k != "FIXED_EXPENSE"), ZERO))
         reason = reason or numeric_reason
         cash_numerator, numeric_reason = evaluate_decimal(lambda: totals["INVESTMENT"] + totals["PENDING_ALLOCATION"] +
             (totals["EMERGENCY"] if inputs.strategy.include_emergency_in_strategic_denominator else ZERO))
@@ -252,7 +269,8 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
     return AllocationResult(total_metric, base_metric, category_metrics["equity"], category_metrics["bond"],
                             category_metrics["gold"], category_metrics["EMERGENCY"], category_metrics["INVESTMENT"],
                             category_metrics["PENDING_ALLOCATION"], top, bucket_metrics, reason is None,
-                            tuple(unavailable), intended)
+                            tuple(unavailable), intended, monthly_fixed_expense=category_metrics["FIXED_EXPENSE"],
+                            cash_total=cash_total)
 
 
 def distance_to_interval(current: Decimal, lower: Decimal, upper: Decimal) -> Decimal:

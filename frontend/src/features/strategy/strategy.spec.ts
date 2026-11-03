@@ -199,6 +199,17 @@ describe('preview and explicit append-only publication', () => {
     expect(view.findAll('[data-history-detail] input:not(:disabled)')).toHaveLength(0)
     view.unmount()
   })
+  it('starts every parameter group collapsed and expands only the selected group', async () => {
+    const test = setup(), view = mount(StrategyView, { props: { client: test.client } })
+    await flushPromises()
+    const groups = view.findAll('details.strategy-group')
+    expect(groups).toHaveLength(6)
+    expect(groups.every(group => !(group.element as HTMLDetailsElement).open)).toBe(true)
+    await view.get('details.top-group > summary').trigger('click')
+    expect((view.get('details.top-group').element as HTMLDetailsElement).open).toBe(true)
+    expect((view.get('details.equity-group').element as HTMLDetailsElement).open).toBe(false)
+    view.unmount()
+  })
   it('allows editing two visible fields before one explicit save and keeps the current version meanwhile', async () => {
     const test = setup(), view = mount(StrategyView, { props: { client: test.client } })
     await flushPromises()
