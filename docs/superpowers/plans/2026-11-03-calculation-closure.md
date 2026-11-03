@@ -30,14 +30,16 @@
 
 ## Tasks
 
-- [ ] 1. Implement `pam.market.trading_calendars` and targeted tests with explicit dated source evidence; expose group/market-specific decisions and versioned coverage. No live scheduler changes in this task.
-- [ ] 2. Implement `pam.market.weighted_yield` and targeted tests for strict public response parsing and Decimal two-stage weighting. Identify storage/collector integration using existing transport and short-write boundaries; do not claim actual capture without evidence.
-- [ ] 3. Implement cash read/compute/form alignment: balance/income/expense, fixed-expense coverage, unset setup and salary-before-reconciliation flow. Preserve legacy records/history and version calculation semantics rather than rewriting old snapshots.
-- [ ] 4. Integrate calendar and benchmark into existing capture/API/risk/UI boundaries; duration target midpoint only when valid bounds supplied; risk tolerances remain unset.
-- [ ] 5. Run only relevant domain/API/frontend/backup compatibility checks, perform fresh independent branch review, fix material findings, and update development status with exact local/runtime distinctions.
-- [ ] 6. Prepare and independently review the concrete serialized deployment/verification operation; only execute within existing authorization and host/resource/source budgets. Record real receipts and remaining natural observations.
+- [x] 1. Implement `pam.market.trading_calendars` and targeted tests with explicit dated source evidence; expose group/market-specific decisions and versioned coverage. No live scheduler changes in this task.
+- [x] 2. Implement `pam.market.weighted_yield` and targeted tests for strict public response parsing and Decimal two-stage weighting. Identify storage/collector integration using existing transport and short-write boundaries; do not claim actual capture without evidence.
+- [x] 3. Implement cash read/compute/form alignment: balance/income/expense, fixed-expense coverage, unset setup and salary-before-reconciliation flow. Preserve legacy records/history and version calculation semantics rather than rewriting old snapshots.
+- [x] 4. Integrate calendar and benchmark into existing capture/API/risk/UI boundaries; duration target midpoint only when valid bounds supplied; risk tolerances remain unset.
+- [x] 5. Run only relevant domain/API/frontend/backup compatibility checks, perform fresh independent branch review, fix material findings, and update development status with exact local/runtime distinctions.
+- [x] 6. Prepare and independently review the concrete serialized deployment/verification operation; only execute within existing authorization and host/resource/source budgets. Record real receipts and remaining natural observations.
 
 ## Execution ledger
 
 - 2026-11-03: Existing isolated worktree verified; origin/main 59b9760 integrated as c6328eb, preserving local discount-par fix and UDR-015. No host change or repeated full test.
 - Ruling: Owner's question authorizes implementation of the agreed scope; no new design approval round, and missing personal inputs do not block public-source development.
+
+- 2026-11-03 actual: sourceac87dbc/manifest1506ebdc, four additive migrations, 18:41:20Shanghai recovered3core/4timer and lease54;18:43:25natural valuation published new policy/cashUNSET. Real weighted-source collection remains PENDING for its next eligible natural slot; personal inputs, full browser and future backup observations remain explicit. All failed graph/probe/STOP receipts retained.
