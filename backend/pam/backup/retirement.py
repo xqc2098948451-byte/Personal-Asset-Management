@@ -317,6 +317,15 @@ def _restore_capacity_plan(personal_tables, market_tables, manifest):
     personal_bytes = schema + growth(personal_tables, personal.TABLES)
     from .split_market import _contract_for_version
     combined_bytes = personal_bytes + growth(market_tables, _contract_for_version(manifest['schema_version']).TABLES)
+    # The source database has the same trusted physical schema and contains the
+    # rows captured for this projection. Its full page count (including indexes
+    # and free pages) provides a second, independent bound. Eight source images
+    # still allow substantial B-tree fragmentation in the fresh restore, while
+    # avoiding a second eightfold inflation of already allocated source pages.
+    source_pages = database.execute('PRAGMA page_count').fetchone()[0]
+    if type(source_pages) is not int or source_pages < 1:
+        raise MarketLifecycleError('Trusted restore source page count is invalid.')
+    combined_bytes = min(combined_bytes, max(personal_bytes, 8 * source_pages * page))
     return dict(personal_database=((personal_bytes + page - 1) // page) * page,
         combined_database=((combined_bytes + page - 1) // page) * page,
         bootstrap_allowance=schema, page_size=page)

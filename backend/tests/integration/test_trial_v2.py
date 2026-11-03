@@ -164,6 +164,26 @@ def test_daily_split_second_day_retires_only_market_and_keeps_history(runtime_pr
     assert BackupRecord.objects.filter(status='READY').count() == 4  # three PERSONAL plus one MARKET
 
 
+def test_daily_resumes_the_same_encrypted_point_after_publication_failure(runtime_profile, fake_age, monkeypatch):
+    from pam.backup import trial_v2 as b
+    from pam.backup.models import BackupRecord
+    profile = runtime_profile
+    publish = b.publish_verified_market_current
+    monkeypatch.setattr(b, 'publish_verified_market_current', lambda *a, **k: (_ for _ in ()).throw(RuntimeError('injected')))
+    with pytest.raises(b.TrialBackupError):
+        b.run_trial_backup_v2(profile)
+    allocated = set(BackupRecord.objects.filter(status='READY').values_list('pk', flat=True))
+    assert len(allocated) == 2
+    assert (Path(profile.monitor['report_root']) / 'trial-backup-v2-failure.json').exists()
+
+    monkeypatch.setattr(b, 'publish_verified_market_current', publish)
+    recovered = b.run_trial_backup_v2(profile)
+    assert recovered['status'] == 'BACKUP_ENCRYPTED_LOCAL_ONLY'
+    assert recovered['personal_points'] == 1
+    assert recovered['current']['backup_id'] in {str(value) for value in allocated}
+    assert set(BackupRecord.objects.values_list('pk', flat=True)) == allocated
+
+
 @pytest.mark.parametrize('runtime_profile', [False], indirect=True)
 def test_daily_waiting_for_first_nav_can_replace_empty_market(runtime_profile, fake_age, monkeypatch):
     from pam.backup import trial_v2 as b

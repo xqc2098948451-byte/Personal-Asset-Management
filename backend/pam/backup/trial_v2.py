@@ -83,6 +83,52 @@ def _personal_count(packages):
     return sum(component != 'MARKET_LATEST' for _, component, _ in _components(packages))
 
 
+def _recoverable_local_day_pair(packages, owner):
+    """Resume only the same complete encrypted point after a failed publication.
+
+    An incomplete or ambiguous allocation still fails closed. This never
+    creates another PERSONAL point or substitutes a different snapshot.
+    """
+    today = []
+    for path, component, manifest in _components(packages):
+        stamp = manifest.get('snapshot_at')
+        if type(stamp) is not str:
+            continue
+        try:
+            instant = datetime.fromisoformat(stamp)
+        except ValueError:
+            continue
+        if instant.utcoffset() is not None and instant.astimezone(SHANGHAI).date().isoformat() == local_day():
+            today.append((path, component, manifest))
+    if not today:
+        return None
+    primary = [item for item in today if item[1] == 'PERSONAL']
+    market = [item for item in today if item[1] == 'MARKET_LATEST']
+    if len(primary) != 1 or len(market) != 1 or len(today) != 2:
+        raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
+    primary_path, _, pm = primary[0]
+    market_path, _, mm = market[0]
+    try:
+        primary_id, market_id = UUID(pm['backup_id']), UUID(mm['backup_id'])
+        if (primary_path.name != primary_id.hex or market_path.name != market_id.hex
+            or mm['personal_backup_id'] != pm['backup_id']
+            or mm['personal_manifest_sha256'] != sha256(private_bytes(primary_path / 'manifest.json')).hexdigest()
+            or any(pm[key] != mm[key] for key in ('snapshot_id', 'snapshot_at',
+                'source_snapshot_sha256', 'personal_hash'))):
+            raise ValueError('Pending pair binding differs.')
+        primary_record = BackupRecord.objects.get(pk=primary_id, owner=owner, status='READY')
+        market_record = BackupRecord.objects.get(pk=market_id, owner=owner, status='READY')
+        if (primary_record.manifest_sha256 != mm['personal_manifest_sha256']
+            or market_record.manifest_sha256 != sha256(private_bytes(market_path / 'manifest.json')).hexdigest()
+            or primary_record.snapshot_at != market_record.snapshot_at
+            or not primary_record.encrypted_sha256 or not market_record.encrypted_sha256):
+            raise ValueError('Pending pair durable records differ.')
+    except (KeyError, ValueError, OSError, BackupRecord.DoesNotExist) as exc:
+        raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED') from exc
+    return SplitBackupResult(primary_record, market_record, pm['snapshot_id'],
+        pm['source_snapshot_sha256'], pm['personal_hash'], mm['market_hash'])
+
+
 def _capacity(profile, packages, restores, *, reserve, new_point=False):
     if new_point:
         if _personal_count(packages) >= profile.backup['max_personal_points']:
@@ -283,10 +329,14 @@ def _run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_exis
         previous = _load_report(profile)
         check = verified_encrypted_history(profile, previous.get('last_encrypted_check')) if previous else None
         current = _existing(packages, owner)
+        pending = (None if verify_existing or (previous and previous['local_day'] == local_day())
+            else _recoverable_local_day_pair(packages, owner))
         # Every phase uses the same disk binding and scope check; original
         # primitives still acquire their own non-reentrant storage lock once.
-        reserve = 12 * database.stat().st_size + 10 * sum(RawBody.objects.filter(availability='PRESENT').values_list('size', flat=True)) + 64*1024*1024
-        _capacity(profile, packages, restores, reserve=reserve, new_point=not verify_existing and not (previous and previous['local_day'] == local_day()))
+        reserve = (0 if pending else 12 * database.stat().st_size +
+            10 * sum(RawBody.objects.filter(availability='PRESENT').values_list('size', flat=True)) + 64*1024*1024)
+        _capacity(profile, packages, restores, reserve=reserve,
+            new_point=not pending and not verify_existing and not (previous and previous['local_day'] == local_day()))
         status = 'EXISTING_PAIR_CHECK_ONLY' if verify_existing else 'BACKUP_ENCRYPTED_LOCAL_ONLY'
         try:
             if not verify_existing and previous and previous['local_day'] == local_day() and previous.get('current'):
@@ -295,16 +345,20 @@ def _run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_exis
                 status = ('CARRIED_BACKUP_LOCAL_DAY' if previous['rc_manifest_sha256']!=profile.rc_manifest_sha256
                     else 'ALREADY_BACKED_UP_LOCAL_DAY')
             elif not verify_existing:
-                # A failed earlier allocation on this day cannot silently make
-                # another PERSONAL point. Leave diagnostic state for review.
-                if any(datetime.fromisoformat(m['snapshot_at']).astimezone(SHANGHAI).date().isoformat() == local_day()
-                    for _, kind, m in _components(packages) if kind == 'PERSONAL'):
-                    raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
-                assert_trial_operation_allowed(profile, operation='backup')
-                _database_binding(profile)
-                result = create_split_backup(store, packages, owner=owner, profile=profile)
-                encrypt_split_package(result.personal_record, packages, profile.backup['recipient'], age_executable=executable)
-                encrypt_split_package(result.market_record, packages, profile.backup['recipient'], personal_record=result.personal_record, age_executable=executable)
+                if pending:
+                    if current and current['backup_id'] == str(pending.market_record.pk):
+                        raise TrialBackupError('TRIAL_CURRENT_DAY_PAIR_ALREADY_PUBLISHED_NO_REPORT')
+                    result = pending
+                else:
+                    # Never create another point after an incomplete allocation.
+                    if any(datetime.fromisoformat(m['snapshot_at']).astimezone(SHANGHAI).date().isoformat() == local_day()
+                        for _, kind, m in _components(packages) if kind == 'PERSONAL'):
+                        raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
+                    assert_trial_operation_allowed(profile, operation='backup')
+                    _database_binding(profile)
+                    result = create_split_backup(store, packages, owner=owner, profile=profile)
+                    encrypt_split_package(result.personal_record, packages, profile.backup['recipient'], age_executable=executable)
+                    encrypt_split_package(result.market_record, packages, profile.backup['recipient'], personal_record=result.personal_record, age_executable=executable)
                 assert_trial_operation_allowed(profile, operation='backup')
                 old = current
                 current = publish_verified_market_current(result, packages, restores, 'daily-' + uuid4().hex,
