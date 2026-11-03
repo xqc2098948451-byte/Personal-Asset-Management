@@ -1,0 +1,34 @@
+{
+  "classification": "SYNTHETIC_ONLY",
+  "purpose": "仪表盘试运行的人工输入示例；非个人真实数据，非独立导入接口",
+  "as_of_date": "2026-11-03",
+  "cash": {
+    "currency": "CNY",
+    "balance": "60000.00",
+    "monthly_fixed_expense": "3000.00",
+    "monthly_income": null,
+    "monthly_expense": null,
+    "automatic_dca_opt_in": false
+  },
+  "goal": {
+    "enabled": true,
+    "currency": "CNY",
+    "target_assets": "1000000.00",
+    "target_date": "2036-11-03",
+    "monthly_living_expense": "3000.00",
+    "planning_return_fraction": "0.03",
+    "annual_contribution": "24000.00"
+  },
+  "bond_duration": {
+    "unit": "years",
+    "lower": "1",
+    "upper": "5",
+    "calculated_midpoint": "3"
+  },
+  "preserved": [
+    "已有基金和债券持仓",
+    "其他策略参数及既有容忍值",
+    "历史事实和失败记录"
+  ],
+  "market_observations": "使用真实已采集行情；本文件不包含伪造净值或收益率曲线"
+}
