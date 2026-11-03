@@ -20,11 +20,14 @@ async function view(result = quotes()) {
 }
 const rows = (w: ReturnType<typeof mount>) => w.findAll('.quotes-table tbody tr')
 describe('bond quote filtering and presentation', () => {
-  it('hides disclosure material and its request but retains quote dates and missing reasons', async () => {
+  it('hides disclosure material, maturity dates and availability details', async () => {
     const { w, transport } = await view()
     expect(w.text()).not.toContain('已采集债券资料')
     expect(transport.calls).not.toContain('/api/v1/bonds/market-data/')
-    expect(w.text()).toContain('报价可用性'); expect(w.text()).not.toContain('报价日期'); w.unmount()
+    const quoteTable = w.get('[aria-label="债市宝公开报价"]')
+    expect(quoteTable.text()).not.toContain('报价可用性')
+    expect(quoteTable.text()).not.toContain('到期日')
+    expect(w.text()).not.toContain('报价日期'); w.unmount()
   })
   it('pages ten rows and applies combined maturity/category filters locally', async () => {
     const { w, transport } = await view(), before = transport.calls.length

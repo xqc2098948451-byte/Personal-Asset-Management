@@ -5,7 +5,7 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
 import { ApiError } from '../../api/client'
 describe('WU033 bond sections and independent customer quote directions', () => {
-  it.each([true, false])('states each direction binding when sell side is missing=%s', async missing => {
+  it.each([true, false])('hides quote availability details when sell side is missing=%s', async missing => {
     const quote = quotedBonds(), row = quote.data[0]!
     row.client_buy_price.used_in_current_run = true; row.client_buy_price.valuation_input_binding = 'IN_CURRENT_RUN'
     row.used_in_current_run = missing
@@ -13,17 +13,21 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     const rendered = w.get('[aria-label="债市宝公开报价"] tbody tr')
-    expect(rendered.text()).toContain('客户买入方向：已用于当前估值')
-    expect(rendered.text()).toContain(`客户卖出方向：${missing ? '报价缺失' : '未用于当前估值'}`)
-    expect(rendered.text()).not.toContain('两侧均已用于当前估值')
+    expect(rendered.text()).not.toContain('客户买入方向：')
+    expect(rendered.text()).not.toContain('客户卖出方向：')
     w.unmount()
   })
-  it('renders all sections and keeps the eleven quotation fields and units', async () => {
+  it('renders ten quotation columns without maturity date or availability', async () => {
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     expect(w.findAll('h2').map(node => node.text())).toEqual(['总览', '持仓债券', '农行债市宝行情', '期限结构', '现金流'])
     const table = w.find('[aria-label="债市宝公开报价"]')
-    for (const value of ['客户买入价格', '客户卖出价格', '客户买入 YTM', '客户卖出 YTM', '101.25', '99.125', '3.10', '2034-08-15', '7年10个月', '报价可用性']) expect(table.text()).toContain(value)
+    const headers = table.findAll('thead th').map(node => node.text())
+    expect(headers).toHaveLength(10)
+    expect(headers).not.toContain('到期日')
+    expect(headers).not.toContain('报价可用性')
+    for (const value of ['客户买入价格', '客户卖出价格', '客户买入 YTM', '客户卖出 YTM', '101.25', '99.125', '3.10', '7年10个月']) expect(table.text()).toContain(value)
+    expect(table.text()).not.toContain('2034-08-15')
     expect(table.text()).not.toContain('报价日期')
     expect(w.text()).toContain('元 / 1bp'); expect(w.text()).toContain('不代表已收款')
     expect(w.text()).toContain('当前估值批次未保存久期贡献')
