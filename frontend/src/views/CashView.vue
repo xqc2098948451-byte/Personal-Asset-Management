@@ -23,7 +23,8 @@ const page = useResource(async () => {
 })
 const value = computed(() => page.value.value), data = computed(() => value.value?.cash.data)
 useAutoRefresh(page.refresh, () => page.busy.value)
-const cashRows = computed(() => data.value?.categories.filter(row => row.classification !== 'FIXED_EXPENSE') ?? [])
+const visibleRows = computed(() => data.value?.categories.filter(row => row.amount === null || Number(row.amount) !== 0) ?? [])
+const cashRows = computed(() => visibleRows.value.filter(row => row.classification !== 'FIXED_EXPENSE'))
 const legacyPending = computed(() => cashRows.value.some(row => row.classification === 'PENDING_ALLOCATION'))
 const series = [{ key: 'allocation.emergency_cash', name: '应急现金' }, { key: 'investmentWithLegacy', name: '投资现金' }]
 function investmentWithLegacy(values: Record<string, string | null>): string | null {
@@ -50,16 +51,11 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       <p class="read-notice">应急现金{{ data.emergency_in_strategic_denominator ? '按当前策略计入战略分母' : '计入总资产，不进入战略分母' }}；投资现金进入战略分母。每月固定支出不是现金余额。</p>
       <p v-if="legacyPending" class="read-note">旧的待分配现金记录仍为现金，请在明细中改为投资现金；历史原件保持原分类。</p>
     </section>
-    <section class="common-card"><h2>每月固定支出</h2>
-      <MetricValue v-if="data.monthly_fixed_expense" compact label="固定支出合计" :metric="data.monthly_fixed_expense" />
-      <p v-else class="read-empty">固定支出汇总尚不可用。</p>
-      <p class="read-note">这是月度支出明细，不计入现金总额、总资产或投资配置分母；策略中的月生活费已包含固定与非固定支出，此处不重复相加。</p>
-    </section>
     <section class="common-card"><div class="section-heading"><h2>账户 / 存放明细</h2><button data-cash-add type="button" @click="manual?.addHolding()">添加</button></div>
       <p class="read-note">按账户逐条记录，业务类型相同的金额计入同一分类汇总。</p>
-      <p v-if="!data.categories.length" class="read-empty">暂无已确认现金明细。</p>
+      <p v-if="!visibleRows.length" class="read-empty">暂无已确认现金明细。</p>
       <div v-else class="table-scroll" tabindex="0" aria-label="现金分类与存放明细"><table><thead><tr><th>业务分类</th><th>账户 / 存放</th><th>金额</th><th>计划用途</th><th>操作</th></tr></thead><tbody>
-        <tr v-for="row in data.categories" :key="row.position_id ?? row.holding_id"><th scope="row">{{ label(row.classification) }}</th><td>{{ row.storage_label || '未提供' }}</td><td class="numeric">{{ amount(row.amount, row.classification === 'FIXED_EXPENSE' ? 'CNY_PER_MONTH' : row.unit, 2) }}</td><td>{{ row.planned_use || (row.intended_asset === null ? '计划用途未填写' : label(row.intended_asset)) }}</td><td><button data-cash-edit type="button" @click="manual?.editHolding(row.position_id ?? row.holding_id)">修改</button></td></tr>
+        <tr v-for="row in visibleRows" :key="row.position_id ?? row.holding_id"><th scope="row">{{ label(row.classification) }}</th><td>{{ row.storage_label || '未提供' }}</td><td class="numeric">{{ amount(row.amount, row.classification === 'FIXED_EXPENSE' ? 'CNY_PER_MONTH' : row.unit, 2) }}</td><td>{{ row.planned_use || (row.intended_asset === null ? '计划用途未填写' : label(row.intended_asset)) }}</td><td><button data-cash-edit type="button" @click="manual?.editHolding(row.position_id ?? row.holding_id)">修改</button></td></tr>
       </tbody></table></div>
       <p class="read-note">计划用途可以留空，仅用于记录安排。保存现金事实不自动扣款、划转或执行资产配置。</p>
     </section>

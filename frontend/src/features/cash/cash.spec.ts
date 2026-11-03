@@ -126,7 +126,21 @@ describe('WU035 monthly cash facts', () => {
     expect(w.get('[aria-label="现金分类与存放明细"]').text()).toContain('招商银行活期')
     w.unmount()
   })
-  it('shows monthly fixed expenses separately without adding them to cash assets', async () => {
+  it('shows only the funded cash entry after an atomic merge clears the other entry', async () => {
+    const cash = clone(wire.assets.cash)
+    const retained = cash.data.categories[1]!
+    Object.assign(retained, { classification: 'INVESTMENT', amount: '6000.00', planned_use: null, intended_asset: null })
+    const cleared = clone(retained)
+    Object.assign(cleared, { position_id: 'cleared-cash-position', amount: '0.00', planned_use: '债券' })
+    cash.data.categories.push(cleared)
+    const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
+    const table = w.get('[aria-label="现金分类与存放明细"]')
+    expect(table.findAll('tbody tr').filter(row => row.text().includes('投资现金'))).toHaveLength(1)
+    expect(table.text()).toContain('6000.00 元')
+    expect(table.text()).not.toContain('债券')
+    w.unmount()
+  })
+  it('shows monthly fixed expenses only in account details without adding them to cash assets', async () => {
     const cash = clone(wire.assets.cash)
     Object.assign(cash.data.total_cash, { value: '4000' })
     Object.assign(cash.data, { monthly_fixed_expense: { ...clone(cash.data.emergency_cash),
@@ -136,9 +150,10 @@ describe('WU035 monthly cash facts', () => {
     cash.data.categories.push(fixedExpense)
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
     expect(w.text()).toContain('4000.00 元')
-    expect(w.text()).toContain('1200.00 元/月')
-    expect(w.text()).toContain('房租')
-    expect(w.text()).toContain('此处不重复相加')
+    const table = w.get('[aria-label="现金分类与存放明细"]')
+    expect(table.text()).toContain('1200.00 元/月')
+    expect(table.text()).toContain('房租')
+    expect(w.findAll('h2').map(heading => heading.text())).not.toContain('每月固定支出')
     w.unmount()
   })
 })
