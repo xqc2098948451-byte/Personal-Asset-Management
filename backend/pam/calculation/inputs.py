@@ -21,6 +21,7 @@ from pam.strategy.models import StrategyVersion
 from pam.strategy.service import configuration
 from .context import CalculationContext, TechnicalConventions, digest
 from .models import InputCapture, CaptureClosure, CurrentAssessment, ValuationRun, ExactReplayEvidence, json_text
+from .fund_summary import POLICY as FUND_SUMMARY_POLICY
 
 OWNER = 'WU021_VALUATION_CURRENT'
 REPLAY_OWNER = 'WU021_EXACT_REPLAY'
@@ -170,6 +171,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         from .bonds.market_metrics import VERSION as bond_policy
         policy_manifest={'bond_metric_policy_version':bond_policy}
     else:policy_manifest={}
+    policy_manifest['fund_summary_policy'] = FUND_SUMMARY_POLICY
     if type(valuation_date) is not date or data_status not in ('FRESH', 'STALE', 'MISSING', 'CONFLICT'):
         raise ValueError('Explicit valuation date and data classification required.')
     if data_status_reason is not None:

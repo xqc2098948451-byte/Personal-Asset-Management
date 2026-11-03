@@ -18,6 +18,7 @@ from .bonds.price import dirty_market_value
 from .context import (CalculationContext, CalculatedMetric, InputDate, Reason, arithmetic,
     canonical_json, digest, make_metric)
 from .drawdown import DrawdownSeries, SeriesPoint, maximum_drawdown
+from .fund_summary import POLICY as FUND_SUMMARY_POLICY, summarize_funds
 from .goals import GoalDefinition, assess_goal
 from .inputs import context_from
 from .models import InputCapture, json_text
@@ -65,6 +66,7 @@ def calculate(capture):
     ctx = context_from(capture)
     p = json.loads(capture.manifest)
     metrics, positions, transit = {}, [], []
+    fund_results = {'equity': [], 'gold': []}
     bond_results=[]
     leaves = p['market']
     status = DataStatus(p['data_status'])
@@ -126,6 +128,7 @@ def calculate(capture):
                 date.fromisoformat(nav['data']['as_of_date']) if nav else None,
                 observation_ref(nav) if nav else None, source_ref(nav) if nav else None,
                 nav is not None and not nav['conflicted'], fx, pending)
+            valued = None
             try:
                 valued = value_fund(ctx, inputs)
                 for f in fields(valued):
@@ -138,6 +141,7 @@ def calculate(capture):
                 unknown(key, 'CNY', Reason.NUMERIC_RANGE, (revision,), dates)
                 positions.append(ValuedPosition(revision, entity['module'], None, 'CNY', dates, (revision,),
                     False, entity['bucket'], None, None, Reason.NUMERIC_RANGE))
+            fund_results[entity['module']].append((inputs, valued))
         elif revision.entity_type == 'bond_holding_revision':
             quotes = [l for l in leaves if l['model'] == 'bond_quote_side' and
                 l['data']['instrument_code'] == entity['bond_code'] and l['data']['side'] == 'CLIENT_SELL']
@@ -199,6 +203,13 @@ def calculate(capture):
                 refs=refs,dates=qdates,payload=payload,ready=ready,key=key))
             positions.append(ValuedPosition(revision, 'bond', value, 'CNY', qdates, refs, value is not None,
                 None, None, None, reason, calculation_context_hash=ctx.input_hash))
+    # New captures bind this output shape into their existing version profile.
+    # Legacy captures retain their original metric set for exact replay.
+    if p.get('fund_summary_policy') == FUND_SUMMARY_POLICY:
+        confirmed = {item['module'] for item in p['confirmations']}
+        for module, holdings in fund_results.items():
+            metrics.update((module + '.' + key, value) for key, value in
+                summarize_funds(ctx, module, tuple(holdings), module in confirmed).items())
     from .closure_inputs import POLICY, cashflow_inputs, closing_reference_current
     closure = p.get('calculation_closure_policy') == POLICY
     cashflow = {}
