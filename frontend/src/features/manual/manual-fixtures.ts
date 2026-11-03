@@ -4,7 +4,7 @@ const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value, (key, text) =>
   ? text.replace(/^0+(?=\d)/, '').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') : text)) as T
 export function fixturePreview(candidate: ManualCandidate, context: ManualContext) {
   const c = copy(candidate), rows = context.cash_positions ?? context.holdings ?? []
-  const fields = c.module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'module'] : c.module === 'bond'
+  const fields = c.module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'storage_label', 'planned_use', 'module'] : c.module === 'bond'
     ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
   const pick = (value: Record<string, unknown>) => Object.fromEntries(fields.map(key => [key, value[key]]))
   const idKey = c.module === 'cash' ? 'position_id' : 'holding_id'

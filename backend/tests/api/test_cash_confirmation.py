@@ -132,6 +132,35 @@ def test_three_cash_kinds_coexist_and_duplicate_kind_is_allowed(strategy_browser
     assert CashPosition.objects.filter(cash_kind="EMERGENCY").count() == 2
 
 
+def test_monthly_fixed_expense_has_free_text_purpose_and_is_not_pending_cash(strategy_browser):
+    from pam.accounts.models import CashPositionRevision
+
+    value = candidate(kind="FIXED_EXPENSE", amount="2500")
+    value["changes"][0]["planned_use"] = "房租、水电"
+    accepted, _ = accept(strategy_browser, value)
+    fact = accepted["cash_positions"][0]
+    assert fact["cash_kind"] == "FIXED_EXPENSE"
+    assert fact["planned_use"] == "房租、水电"
+    assert fact["intended_asset"] is None
+    row = CashPositionRevision.objects.get()
+    assert row.planned_use == "房租、水电"
+
+
+def test_investment_cash_can_keep_free_text_purpose(strategy_browser):
+    value = candidate(kind="INVESTMENT", amount="1000")
+    value["changes"][0]["planned_use"] = "债券投资"
+    accepted, _ = accept(strategy_browser, value)
+    assert accepted["cash_positions"][0]["planned_use"] == "债券投资"
+
+
+def test_fixed_expense_rejects_investment_intent_and_overlong_purpose(strategy_browser):
+    value = candidate(kind="FIXED_EXPENSE", intended=intended())
+    reject_without_writes(strategy_browser, value)
+    value = candidate(kind="FIXED_EXPENSE")
+    value["changes"][0]["planned_use"] = "x" * 161
+    reject_without_writes(strategy_browser, value)
+
+
 def test_duplicate_cash_kind_in_one_candidate_creates_two_entries(strategy_browser):
     data = candidate()
     binding_for(strategy_browser, data)
@@ -192,16 +221,19 @@ def test_current_cash_rows_use_latest_category_and_storage_for_each_entry(strate
     assert all(row["classification"] == "EMERGENCY" for row in account_facts(old_ctx, "cash"))
 
 
-def test_reclassifying_pending_cash_cannot_keep_old_planned_use(strategy_browser):
+def test_reclassifying_pending_cash_preserves_amount_and_can_copy_purpose_as_text(strategy_browser):
     first, _ = accept(strategy_browser, candidate(kind="PENDING_ALLOCATION", intended=intended()), key="pending-before-change")
     value, bases = revise(first)
     value["changes"][0]["cash_kind"] = "INVESTMENT"
     value["changes"][0]["intended_asset"] = intended()
     reject_without_writes(strategy_browser, value, bases=bases)
     value["changes"][0]["intended_asset"] = None
+    value["changes"][0]["planned_use"] = "股票"
     saved, _ = accept(strategy_browser, value, bases, key="pending-to-investment")
     assert saved["cash_positions"][0]["cash_kind"] == "INVESTMENT"
     assert saved["cash_positions"][0]["intended_asset"] is None
+    assert saved["cash_positions"][0]["planned_use"] == "股票"
+    assert saved["cash_positions"][0]["amount"] == first["cash_positions"][0]["amount"]
 
 
 @pytest.mark.parametrize("asset", [

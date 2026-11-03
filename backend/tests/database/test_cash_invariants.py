@@ -84,6 +84,25 @@ def test_revision_category_can_change_while_identity_and_history_stay_immutable(
                 [original.pk.hex])
 
 
+def test_fixed_expense_and_free_text_purpose_survive_revision_with_sql_length_guard(owner):
+    model, revisions = cash_models()
+    position = model.objects.create(owner=owner, cash_kind="FIXED_EXPENSE")
+    original = create_revision(position, confirmation(owner), amount_minor=250000,
+        planned_use="房租、水电")
+    revised = create_revision(position, confirmation(owner), previous=original,
+        amount_minor=260000, planned_use="房租、水电、物业费")
+    assert revised.planned_use == "房租、水电、物业费"
+    assert revisions.objects.count() == 2
+
+    accepted = confirmation(owner)
+    with transaction.atomic(), pytest.raises(IntegrityError):
+        raw_clone("accounts_cashpositionrevision", "revision_id", revised.pk,
+            revision_id=uuid4().hex, previous_revision_id=revised.pk.hex,
+            confirmation_id=accepted.id.hex,
+            created_at=accepted.confirmed_at.replace(tzinfo=None),
+            planned_use="x" * 161)
+
+
 @pytest.mark.parametrize("kind", ["PENDING", "CASH", "emergency", ""])
 def test_cash_kind_is_closed_in_orm_and_sql(owner, kind):
     model, _ = cash_models()

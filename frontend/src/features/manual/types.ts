@@ -3,7 +3,7 @@ export type ManualModule = 'equity' | 'gold' | 'bond' | 'cash'
 export type ManualAction = { kind: 'holding-add' | 'dca-add' } |
   { kind: 'holding-edit' | 'dca-edit'; holdingId: string }
 export type EquityBucket = 'sp500' | 'nasdaq100' | 'china_low_vol_dividend'
-export type CashKind = 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION'
+export type CashKind = 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION' | 'FIXED_EXPENSE'
 export type ExactValue = { value: string; unit: 'CNY' | 'fund_units' | 'bond_units'; scale: 2 | 6 }
 export type InTransit = { kind: 'NONE' } | { kind: 'AMOUNT' | 'UNITS'; value: ExactValue;
   included_in_total_cost: 'YES' | 'NO' | 'UNKNOWN'; included_in_cash: 'YES' | 'NO' | 'UNKNOWN';
@@ -17,7 +17,7 @@ export type FundChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; u
 export type BondChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; quantity: BondQuantity;
   total_cost: ExactValue; bond_code?: string }
 export type CashChange = { operation: 'CREATE' | 'REVISE'; position_id: string; amount: ExactValue;
-  currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind; storage_label?: string | null }
+  currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind; storage_label?: string | null; planned_use?: string | null }
 export type ArchiveChange = { operation: 'ARCHIVE'; holding_id: string }
 export type ManualChange = FundChange | BondChange | CashChange | ArchiveChange
 type DcaFields = { amount: ExactValue; frequency: { schema_version: 1; kind: 'DAILY' | 'WEEKLY' | 'MONTHLY' };

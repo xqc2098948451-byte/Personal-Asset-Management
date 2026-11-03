@@ -6,7 +6,7 @@ from pam.core.values import utc_text
 from .errors import ConfirmationError
 from .funds import BUCKETS, MONEY, encoded, exact_keys, number, scaled, uuid_text
 
-CASH_KINDS = ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION")
+CASH_KINDS = ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE")
 INTENDED_CLASSES = ("equity", "bond", "gold")
 
 
@@ -29,7 +29,7 @@ def normalize_change(value):
         keys.add("cash_kind")
     elif value.get("operation") != "REVISE":
         raise ConfirmationError()
-    keys.update(key for key in ("cash_kind", "storage_label") if key in value)
+    keys.update(key for key in ("cash_kind", "storage_label", "planned_use") if key in value)
     exact_keys(value, keys)
     uuid_text(value["position_id"])
     intended = normalize_intended_asset(value["intended_asset"])
@@ -42,8 +42,12 @@ def normalize_change(value):
     label = value.get("storage_label")
     if label is not None and (not isinstance(label, str) or len(label) > 160):
         raise ConfirmationError("INVALID_CASH_STORAGE_LABEL")
+    purpose = value.get("planned_use")
+    if purpose is not None and (not isinstance(purpose, str) or len(purpose) > 160):
+        raise ConfirmationError("INVALID_CASH_PLANNED_USE")
     return {**value, "amount": number(value["amount"], MONEY), "intended_asset": intended,
-        **({"storage_label": label} if "storage_label" in value else {})}
+        **({"storage_label": label} if "storage_label" in value else {}),
+        **({"planned_use": purpose} if "planned_use" in value else {})}
 
 
 def normalize_candidate(value):
@@ -89,7 +93,7 @@ def cash_fact(revision):
         "asset_class": revision.intended_asset_class, "equity_bucket": revision.intended_equity_bucket}
     return {"amount": encoded(revision.amount_minor, MONEY), "currency": revision.currency,
         "cash_kind": revision.cash_kind, "storage_label": revision.storage_label,
-        "intended_asset": intended}
+        "planned_use": revision.planned_use, "intended_asset": intended}
 
 
 def serialize_position(revision):
@@ -158,10 +162,11 @@ def resolve(candidate, bases, actor, *, check_current):
         old = old_revisions[identity]
         kind = change.get("cash_kind", old.cash_kind if old else None)
         storage = change.get("storage_label", old.storage_label if old else None)
+        purpose = change.get("planned_use", old.planned_use if old else None)
         if kind != "PENDING_ALLOCATION" and change["intended_asset"] is not None:
             raise ConfirmationError("INVALID_INTENDED_ASSET")
         fact = {**{key: change[key] for key in ("amount", "currency", "intended_asset")},
-            "cash_kind": kind, "storage_label": storage}
+            "cash_kind": kind, "storage_label": storage, "planned_use": purpose}
         classification = {"module": "cash"}
         changes.append({"position_id": identity, "operation": operation, "old_revision": str(old.pk) if old else None,
             "old": {**cash_fact(old), **classification} if old else None, "new": {**fact, **classification}})
@@ -187,6 +192,6 @@ def write_revision(position, old, fact, confirmation, operation):
     return CashPositionRevision.objects.create(position=position, logical_entity_type="cash_position", logical_entity_id=position.pk,
         previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
         source_timezone="Asia/Shanghai", amount_minor=scaled(fact["amount"], MONEY), currency=fact["currency"],
-        cash_kind=fact["cash_kind"], storage_label=fact["storage_label"],
+        cash_kind=fact["cash_kind"], storage_label=fact["storage_label"], planned_use=fact["planned_use"],
         intended_asset_class=intended["asset_class"] if intended else None,
         intended_equity_bucket=intended["equity_bucket"] if intended else None, operation=operation)

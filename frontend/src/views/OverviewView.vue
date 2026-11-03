@@ -33,6 +33,8 @@ const page = useResource(async () => {
   return { overview, goal, goalProblem, denominator, denominatorProblem, monthly, historyProblem }
 })
 const state = computed(() => page.value.value), data = computed(() => state.value?.overview.data)
+const legacyPending = computed(() => { const value = data.value?.pending_allocation_cash.value
+  return value !== null && value !== undefined && !/^0(?:\.0+)?$/.test(value) })
 useAutoRefresh(page.refresh, () => page.busy.value)
 const allocations = computed(() => data.value ? [
   { key: 'equity', name: '股票', value: data.value.equity, weight: data.value.top_level_weights.equity },
@@ -73,9 +75,10 @@ const path = computed(() => {
         <MetricValue compact :label="item.name" :metric="item.value" /><p>配置比例：{{ amount(item.weight.value, item.weight.unit, 2) }}</p>
         <p class="read-note">{{ item.weight.value === null ? reason(item.weight.not_evaluated_reason) : '比例由服务端计算' }}</p>
       </div></div>
-      <div class="table-scroll" tabindex="0" aria-label="现金口径"><table><caption>三类现金与战略分母</caption><thead><tr><th>应急现金</th><th>投资现金</th><th>待分配现金</th></tr></thead>
-        <tbody><tr><td>{{ amount(data.emergency_cash.value, 'CNY', 2) }}</td><td>{{ amount(data.investment_cash.value, 'CNY', 2) }}</td><td>{{ amount(data.pending_allocation_cash.value, 'CNY', 2) }}</td></tr></tbody></table></div>
-        <p class="read-note">应急现金{{ state.denominator === null ? '是否进入战略分母：无法确认' : state.denominator ? '按当前策略计入战略分母' : '计入总资产，不进入战略分母' }}。待分配现金仍为现金，计划用途不代表已配置到目标资产。</p>
+      <div class="table-scroll" tabindex="0" aria-label="现金口径"><table><caption>现金与战略分母</caption><thead><tr><th>应急现金</th><th>投资现金</th><th v-if="legacyPending">待分配现金（旧记录）</th></tr></thead>
+        <tbody><tr><td>{{ amount(data.emergency_cash.value, 'CNY', 2) }}</td><td>{{ amount(data.investment_cash.value, 'CNY', 2) }}</td><td v-if="legacyPending">{{ amount(data.pending_allocation_cash.value, 'CNY', 2) }}</td></tr></tbody></table></div>
+        <p class="read-note">应急现金{{ state.denominator === null ? '是否进入战略分母：无法确认' : state.denominator ? '按当前策略计入战略分母' : '计入总资产，不进入战略分母' }}。投资现金计入战略分母。</p>
+        <p v-if="legacyPending" class="read-note">旧的待分配现金仍计入投资配置分母；完成原记录分类调整后，此栏会消失。</p>
         <p v-if="state.denominatorProblem" role="alert">{{ state.denominatorProblem }}</p>
       </section>
       <section class="common-card"><h2>长期目标</h2><p v-if="state.goalProblem" role="alert">{{ state.goalProblem }}</p>

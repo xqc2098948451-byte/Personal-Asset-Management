@@ -92,15 +92,17 @@ function candidate(value: ManualCandidate) {
     const fields = value.module === 'cash' ? ['amount', 'currency', 'intended_asset'] : value.module === 'bond' ? ['quantity', 'total_cost'] : ['units', 'total_cost', 'in_transit']
     keys(c, ['operation', idField, ...fields, ...(c.operation === 'CREATE' ? value.module === 'cash' ? ['cash_kind'] : value.module === 'bond' ? ['bond_code'] : ['fund_code', 'bucket'] : []),
       ...(value.module === 'cash' && c.operation === 'REVISE' && Object.hasOwn(c, 'cash_kind') ? ['cash_kind'] : []),
-      ...(value.module === 'cash' && Object.hasOwn(c, 'storage_label') ? ['storage_label'] : [])])
+      ...(value.module === 'cash' && Object.hasOwn(c, 'storage_label') ? ['storage_label'] : []),
+      ...(value.module === 'cash' && Object.hasOwn(c, 'planned_use') ? ['planned_use'] : [])])
     economic(c, value.module)
     if (value.module === 'cash') {
-      if (Object.hasOwn(c, 'cash_kind')) check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION'].includes(String(c.cash_kind)))
+      if (Object.hasOwn(c, 'cash_kind')) check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION', 'FIXED_EXPENSE'].includes(String(c.cash_kind)))
       if (Object.hasOwn(c, 'storage_label')) check(c.storage_label === null || typeof c.storage_label === 'string' && c.storage_label.length <= 160)
+      if (Object.hasOwn(c, 'planned_use')) check(c.planned_use === null || typeof c.planned_use === 'string' && c.planned_use.length <= 160)
       if (c.cash_kind && c.cash_kind !== 'PENDING_ALLOCATION') check(c.intended_asset === null)
     }
     if (c.operation === 'CREATE') {
-      if (value.module === 'cash') { check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION'].includes(String(c.cash_kind))); check(c.cash_kind === 'PENDING_ALLOCATION' || c.intended_asset === null) }
+      if (value.module === 'cash') { check(['EMERGENCY', 'INVESTMENT', 'FIXED_EXPENSE'].includes(String(c.cash_kind))); check(c.intended_asset === null) }
       else {
         check(typeof c[value.module === 'bond' ? 'bond_code' : 'fund_code'] === 'string' && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(String(c[value.module === 'bond' ? 'bond_code' : 'fund_code'])))
         if (value.module !== 'bond') check(value.module === 'equity' ? buckets.includes(String(c.bucket)) : c.bucket === null)
@@ -130,15 +132,16 @@ function intent(value: ManualCandidate) {
     dca_changes: [...value.dca_changes].sort((a, b) => dcaIdentity(a).localeCompare(dcaIdentity(b))) }
 }
 function factFields(module: ManualModule) {
-  return module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'storage_label', 'module'] : module === 'bond'
+  return module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'storage_label', 'planned_use', 'module'] : module === 'bond'
     ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
 }
 function pick(v: Row, fields: string[]): Row { return Object.fromEntries(fields.filter(key => Object.hasOwn(v, key)).map(key => [key, v[key]])) }
 function completeFact(v: Row, module: ManualModule) {
-  keys(v, module === 'cash' && !Object.hasOwn(v, 'storage_label') ? factFields(module).filter(key => key !== 'storage_label') : factFields(module)); economic(v, module); check(v.module === module)
+  keys(v, module === 'cash' ? factFields(module).filter(key => !['storage_label', 'planned_use'].includes(key) || Object.hasOwn(v, key)) : factFields(module)); economic(v, module); check(v.module === module)
   if (module === 'cash') {
-    check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION'].includes(String(v.cash_kind)))
+    check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION', 'FIXED_EXPENSE'].includes(String(v.cash_kind)))
     if (Object.hasOwn(v, 'storage_label')) check(v.storage_label === null || typeof v.storage_label === 'string' && v.storage_label.length <= 160)
+    if (Object.hasOwn(v, 'planned_use')) check(v.planned_use === null || typeof v.planned_use === 'string' && v.planned_use.length <= 160)
     check(v.cash_kind === 'PENDING_ALLOCATION' || v.intended_asset === null)
   } else {
     check(typeof v.archived === 'boolean' && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(String(v[module === 'bond' ? 'bond_code' : 'fund_code'])))

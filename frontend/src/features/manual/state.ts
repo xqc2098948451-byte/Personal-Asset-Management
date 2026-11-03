@@ -46,8 +46,9 @@ function currentChange(context: ManualContext, id: string): ManualChange {
   const fact = facts(context).find(row => (row.holding_id ?? row.position_id) === id)
   if (!fact || fact.archived) throw new Error('Current editable fact is unavailable')
   if (context.module === 'cash') return { operation: 'REVISE', position_id: id, amount: copy(fact.amount) as never,
-    currency: 'CNY', cash_kind: fact.cash_kind as 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION',
-    storage_label: fact.storage_label as string | null ?? null, intended_asset: copy(fact.intended_asset) as never }
+    currency: 'CNY', cash_kind: fact.cash_kind as 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION' | 'FIXED_EXPENSE',
+    storage_label: fact.storage_label as string | null ?? null, planned_use: fact.planned_use as string | null ?? null,
+    intended_asset: copy(fact.intended_asset) as never }
   if (context.module === 'bond') return { operation: 'REVISE', holding_id: id,
     quantity: copy(fact.quantity) as never, total_cost: copy(fact.total_cost) as never }
   return { operation: 'REVISE', holding_id: id, units: copy(fact.units) as never,
@@ -247,10 +248,10 @@ export class ManualSession {
     this.state.entryInputs[id] = { kind: 'BOND_TRADE', unitPrice: '' }
     this.changed()
   }
-  addCash(id: string, kind: 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION'): void {
+  addCash(id: string, kind: 'EMERGENCY' | 'INVESTMENT' | 'FIXED_EXPENSE'): void {
     if (this.options.module !== 'cash') throw new Error('Cash module required')
     this.edit(draft => draft.changes.push({ operation: 'CREATE', position_id: id, cash_kind: kind, storage_label: null,
-      amount: money(), currency: 'CNY', intended_asset: null }))
+      amount: money(), currency: 'CNY', intended_asset: null, planned_use: null }))
   }
   remove(id: string): void {
     this.edit(draft => { delete this.state.entryInputs[id]; draft.changes = draft.changes.filter(item => identity(item) !== id)
