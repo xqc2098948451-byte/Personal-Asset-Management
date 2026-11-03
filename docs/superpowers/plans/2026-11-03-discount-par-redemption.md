@@ -28,10 +28,10 @@
 
 ## Task 1: Terms and immutable derived cache
 
-- [ ] Add failing term tests for a new discount code and provenance, plus unchanged rejection guards.
-- [ ] Add failing integration tests for a legacy failure followed by a distinct READY result, idempotency, legacy READY compatibility and bounded bulk lookup.
-- [ ] Implement the assumption in `backend/pam/market/bond_calculation_terms.py` and targeted input identity in `bond_metric_store.py`.
-- [ ] Run only term, metric, API and backup-related targeted regressions; review and commit.
+- [x] Add failing term tests for a new discount code and provenance, plus unchanged rejection guards.
+- [x] Add failing integration tests for a legacy failure followed by a distinct READY result, idempotency, legacy READY compatibility and bounded bulk lookup.
+- [x] Implement the assumption in `backend/pam/market/bond_calculation_terms.py` and targeted input identity in `bond_metric_store.py`; preserve original raw-body reconstruction in `backup/split_all_sources_contract.py`.
+- [x] Run only term, metric, API and backup-related targeted regressions; review and commit.
 
 ## Task 2: Serial integration and actual readback
 
@@ -39,3 +39,5 @@
 - [ ] Prepare and independently review an exact current-role overlay and bounded local-cache proof; preserve historical rows.
 - [ ] Deploy within existing authorization, verify actual derived results and normal valuation/API reads without extra collection.
 - [ ] Update project status and private current records with actual evidence and remaining limitations.
+
+Ruling 2026-11-03 15:01 Asia/Shanghai: defer another scheduler restart while today's SOURCE05 is still waiting on its restart cooldown. Owner's latest question prioritizes the missing current-day quotation; avoid pushing that acquisition back another hour. Local code/review and 38-side real retained-input proof are complete, while stage/probe/deployment/actual persistence remain unexecuted. Current host window belongs to the frontend cash-category deployment. Do not infer activation from the prepared local release or replay historical controls.
