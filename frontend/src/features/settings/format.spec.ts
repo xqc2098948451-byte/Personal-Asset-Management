@@ -21,3 +21,7 @@ it.each([
   ['COLLECTION_JOB_STATE_UNVERIFIED', '采集作业状态无法验证，需核对运行记录'],
   ['LATEST_COLLECTION_REPORT_UNAVAILABLE', '最新作业尚无匹配的采集回执，无法确认本次覆盖结果'],
 ])('explains latest execution evidence %s', (code, message) => expect(operationalReason(code)).toBe(message))
+it.each(['SOURCE_BUDGET_UNAVAILABLE', 'SOURCE_BUDGET_INTERVAL', 'SOURCE_BUDGET_BACKOFF', 'SOURCE_BUDGET_HOST_BACKOFF'])('explains skip %s without claiming a new capture', code => {
+  expect(operationalReason(code)).toContain('未取得新数据')
+  expect(operationalReason(code)).not.toContain('尚未提供可显示的解释')
+})

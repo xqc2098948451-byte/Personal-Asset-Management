@@ -285,3 +285,51 @@ def test_database_lease_pair_survives_atomic_writer_between_reads(healthy_monito
     assert updates == [True]
     assert result['lease'][1] == result['heartbeat'][2]
     assert result['lease'][0] == result['heartbeat'][1]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('interrupted', [False, True])
+def test_database_samples_atomic_scheduler_pair_after_slow_integrity_scan(healthy_monitor, monkeypatch, interrupted):
+    from django.db import connection
+    from pam.config import trial_monitor as module
+    p, start, system, db = healthy_monitor
+    clock = Clock(start)
+    p.db_path.parent.mkdir(parents=True)
+    original_connect = sqlite3.connect
+    with closing(original_connect(connection.settings_dict['NAME'])) as source, closing(original_connect(p.db_path)) as target:
+        source.backup(target)
+        target.execute('PRAGMA journal_mode=WAL')
+        target.execute('INSERT INTO jobs_schedulerlease (id, generation, heartbeat_at, expires_at, owner) VALUES (1, 4, ?, ?, ?)',
+            (start.isoformat(), (start + timedelta(seconds=30)).isoformat(), 'worker-1'))
+        target.execute('INSERT INTO jobs_schedulerheartbeat (lease_id, owner, generation, observed_at, status) VALUES (1, ?, 4, ?, ?)',
+            ('worker-1', start.isoformat(), 'HEALTHY'))
+        target.commit()
+    class SlowIntegrityConnection:
+        def __init__(self, *args, **kwargs):
+            self.connection = original_connect(*args, **kwargs)
+
+        def execute(self, statement, *args):
+            if statement == 'PRAGMA quick_check(1)':
+                clock.advance(seconds=20)
+                with closing(original_connect(p.db_path)) as writer:
+                    at, expiry = clock().isoformat(), (clock() + timedelta(seconds=30)).isoformat()
+                    writer.execute('UPDATE jobs_schedulerlease SET heartbeat_at=?, expires_at=?', (at, expiry))
+                    writer.execute('UPDATE jobs_schedulerheartbeat SET observed_at=?', (at,))
+                    writer.commit()
+                if interrupted:
+                    self.connection.set_progress_handler(lambda: 1, 1)
+            return self.connection.execute(statement, *args)
+
+        def __getattr__(self, name):
+            return getattr(self.connection, name)
+    monkeypatch.setattr(module.sqlite3, 'connect', SlowIntegrityConnection)
+    result = module.read_database(p, now=start)
+    assert result['lease'][1] == result['heartbeat'][2] == clock().isoformat()
+    assert result['lease'][0] == result['heartbeat'][1] == 4
+    assert result['integrity'] is (None if interrupted else True)
+    # Use the actual pair in the full classifier while retaining the injected
+    # non-scheduler metadata. Injection-only timing tests never open this DB.
+    db.update({key: result[key] for key in ('lease', 'heartbeat', 'integrity', 'integrity_reason')})
+    status = collect(p, clock, system, db)
+    assert status['lease'] == 'CURRENT'
+    assert status['status'] == ('UNKNOWN' if interrupted else 'HEALTHY')

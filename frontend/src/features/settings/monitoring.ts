@@ -27,7 +27,10 @@ const collectionJobs: Record<string, string> = { 'fund-nav-refresh': 'SOURCE01',
   'purchase-constraint-refresh': 'SOURCE04', 'bond-quote-refresh': 'SOURCE05', 'bond-contract-refresh': 'SOURCE06' }
 const pendingReasons = new Set(['NO_SNAPSHOT_RECORD', 'NO_CONFIRMATION_RECORD', 'NO_RETENTION_POLICY', 'NO_JOB_DEFINITION',
   'NEVER_RUN', 'NO_MAINTENANCE_RECORD', 'NO_BACKUP_RECORD', 'LOCAL_RESTORE_NOT_TESTED', 'BACKUP_PROVIDER_NOT_IMPLEMENTED_WU039',
-  'SOURCE05_BUDGET_UNAVAILABLE', 'ARCHIVED_FACTS_ONLY', 'NO_COLLECTION_REPORT', 'SOURCE_ACTIVATION_UNVERIFIED'])
+  'ARCHIVED_FACTS_ONLY', 'NO_COLLECTION_REPORT', 'SOURCE_ACTIVATION_UNVERIFIED'])
+const explainedSkips = new Set(['SOURCE_BUDGET_UNAVAILABLE', 'SOURCE_BUDGET', 'SOURCE_BUDGET_INTERVAL', 'SOURCE_BUDGET_BACKOFF',
+  'SOURCE_BUDGET_HOST_BACKOFF', 'SOURCE05_BUDGET_UNAVAILABLE', 'SOURCE06_UPSTREAM_BACKOFF', 'SOURCE06_REFERENCES_ALREADY_PRESENT',
+  'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'SKIPPED_BUDGET', 'SKIPPED_CALENDAR'])
 const disabledReasons = new Set(['CLEANUP_DISABLED', 'CLOSED_AS_ALLOWED', 'NO_ADMITTED_LIVE_PRODUCER', 'SNAPSHOT_DISABLED', 'COLLECTION_DISABLED'])
 function after(a: string | null, b: string | null): boolean { return !!a && (!b || Date.parse(a) > Date.parse(b)) }
 function latestDay(dates: readonly string[]): string | null { return [...dates].sort().at(-1) ?? null }
@@ -45,6 +48,7 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
     section: MonitorIssue['section'] = 'runtime', displayStatus?: MonitorIssue['status']) => {
     if (disabledReasons.has(detail ?? '')) { section = 'disabled'; displayStatus = '未启用' }
     else if (detail === 'INDEPENDENT_COPY_NOT_DELIVERED') { section = 'pending'; displayStatus = '待交付' }
+    else if (status === 'SKIPPED' && explainedSkips.has(detail ?? '')) { section = 'pending'; displayStatus = '待确认' }
     else if (pendingReasons.has(detail ?? '') && status !== 'FAILED') { section = 'pending'; displayStatus = '待确认' }
     else if (detail === 'CALENDAR_UNKNOWN') { section = 'data'; displayStatus = '无法判断' }
     if (isProblem(status) || displayStatus) issues.push({ id, category, source, section, status: displayStatus ?? severity(status), detail, checkedAt, businessDate })
@@ -85,8 +89,15 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
           source.enabled === false ? '未启用' : source.enabled === null && !bad.has(status) ? '待确认' : undefined)
       }
       if (collection.reason === 'COLLECTION_COVERAGE_INCOMPLETE' && collection.sources.length
-        && !issues.some(row => row.id.startsWith('confirmed:') && row.section === 'runtime'))
-        add('confirmed-collection', '数据源', '已确认来源采集', collection.status, collection.reason)
+        && !issues.some(row => row.id.startsWith('confirmed:') && row.section === 'runtime')) {
+        const active = collection.sources.filter(source => source.enabled !== false)
+        const skipExplainsCoverage = collection.status === 'PARTIAL' && active.some(source => source.status === 'SKIPPED')
+          && active.every(source => source.enabled === true && (source.status === 'HEALTHY'
+            || source.status === 'SKIPPED' && explainedSkips.has(source.reason ?? '')))
+        add('confirmed-collection', '数据源', '已确认来源采集', collection.status,
+          skipExplainsCoverage ? 'COLLECTION_SKIPPED_PENDING' : collection.reason, receivedAt, null,
+          skipExplainsCoverage ? 'pending' : 'runtime', skipExplainsCoverage ? '待确认' : undefined)
+      }
     }
     let unbound = 0
     const revisions = new Map<string, Health['collectors']['sources'][number]>()

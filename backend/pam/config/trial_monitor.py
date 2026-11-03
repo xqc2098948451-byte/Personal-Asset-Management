@@ -54,12 +54,6 @@ def read_database(profile, *, now):
     with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
         connection.execute('PRAGMA query_only=ON')
         connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
-        # One statement sees both rows from the same SQLite read snapshot.
-        pair = connection.execute('SELECT l.generation, l.heartbeat_at, l.expires_at, l.owner, '
-            'h.lease_id, h.owner, h.generation, h.observed_at, h.status '
-            'FROM jobs_schedulerlease AS l LEFT JOIN jobs_schedulerheartbeat AS h ON h.lease_id=l.id WHERE l.id=1').fetchone()
-        lease = pair[:4] if pair else None
-        heartbeat = pair[5:] if pair and pair[4] is not None else None
         jobs = connection.execute('SELECT job_key, enabled, next_slot, last_success_at, last_success_data_date FROM jobs_jobdefinition LIMIT 13').fetchall()
         failures = connection.execute("SELECT COUNT(*) FROM jobs_jobrun WHERE status='FAILED'").fetchone()[0]
         valuation = connection.execute('SELECT data_generation, valuation_date, valuation_at, input_hash FROM calculation_valuationrun WHERE owner_id=? ORDER BY created_at DESC LIMIT 1', (profile.synthetic_owner_id,)).fetchone()
@@ -83,6 +77,16 @@ def read_database(profile, *, now):
             integrity_reason = (None if integrity is False else 'INTEGRITY_CHECK_INCOMPLETE'
                 if code in (sqlite3.SQLITE_INTERRUPT, sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
                 else 'INTEGRITY_CHECK_UNAVAILABLE')
+        # Scheduler evidence must be observed after the expensive scan. Keep
+        # the original metadata budget and a single atomic join for the pair;
+        # an interrupted integrity VM must not interrupt this new observation.
+        deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
+        connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
+        pair = connection.execute('SELECT l.generation, l.heartbeat_at, l.expires_at, l.owner, '
+            'h.lease_id, h.owner, h.generation, h.observed_at, h.status '
+            'FROM jobs_schedulerlease AS l LEFT JOIN jobs_schedulerheartbeat AS h ON h.lease_id=l.id WHERE l.id=1').fetchone()
+        lease = pair[:4] if pair else None
+        heartbeat = pair[5:] if pair and pair[4] is not None else None
     return dict(integrity=integrity, integrity_reason=integrity_reason, lease=lease, heartbeat=heartbeat, jobs=jobs, failed_runs=failures,
         valuation=valuation, snapshots=snapshots, source_opportunities=opportunities, backup_records=backup_records,
         restore=restore, backup_ids=backup_ids, restore_pairs=restore_pairs)
