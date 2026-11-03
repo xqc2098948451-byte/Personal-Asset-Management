@@ -1,0 +1,6 @@
+{
+  "kind": "PAMCalculationClosureAdditionalNativeFilesV1",
+  "base_commit": "a22d7575a3908f5304e69377309f65a754018800",
+  "files": ["api/bond_market.py"],
+  "reason": "The updated api.urls imports this existing repository module, which is absent from the sealed base RC and was previously supplied through delegated runtime routing. Include its reviewed current bytes in the additive native overlay."
+}
