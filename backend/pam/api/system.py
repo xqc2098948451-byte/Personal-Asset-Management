@@ -1,8 +1,9 @@
 """Owner-only WU027 reads. No command, source client or scheduler is constructed."""
+from contextlib import contextmanager
 from functools import wraps
 
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, connection
 from django.http import JsonResponse
 
 from pam.authentication.errors import error
@@ -14,6 +15,27 @@ from .system_health import read_system_health as read_health
 from .system_settings import read_settings
 
 SYSTEM_READ_SCHEMA_VERSION = 'system-read-v1'
+
+
+@contextmanager
+def operational_read():
+    """Sample metadata without holding a transaction across independent checks.
+
+    These are operational observations, not a captured financial publication.
+    Each SQL statement retains SQLite's own read snapshot; CPU/file validation
+    between statements must not reserve the writer or block heartbeat commits.
+    Restore this thread's connection mode before session middleware can write.
+    """
+    if connection.vendor != 'sqlite' or connection.in_atomic_block:
+        raise ValueError('Operational reads require SQLite autocommit.')
+    with connection.cursor() as cursor:
+        previous = cursor.execute('PRAGMA query_only').fetchone()[0]
+        cursor.execute('PRAGMA query_only=ON')
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute('PRAGMA query_only=ON' if previous else 'PRAGMA query_only=OFF')
 
 
 def system_get(reader, component):
@@ -29,7 +51,7 @@ def system_get(reader, component):
                 response['Allow'] = 'GET'
                 return response
             validated_query(request, set(), False)
-            with transaction.atomic():
+            with operational_read():
                 body = public_value(reader(request.user.pk))
             response = JsonResponse(dict(data=body, schema_version=SYSTEM_READ_SCHEMA_VERSION,
                 request_id=request.request_id))
