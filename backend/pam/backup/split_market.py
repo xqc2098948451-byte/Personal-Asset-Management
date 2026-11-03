@@ -43,7 +43,8 @@ def _snapshot_contract(database):
     # source or any new business/intent data always chooses the explicit v2.
     if any(database.execute(f'SELECT 1 FROM "market_{name}" LIMIT 1').fetchone()
             for name in contract.UNSUPPORTED) or database.execute(
-                "SELECT 1 FROM market_marketsource WHERE identifier LIKE 'eid-nav-%' LIMIT 1").fetchone():
+                "SELECT 1 FROM market_marketsource WHERE identifier LIKE 'eid-nav-%' "
+                "OR identifier LIKE 'official-live-nav-%' LIMIT 1").fetchone():
         return _contract_for_version(2)
     return contract
 

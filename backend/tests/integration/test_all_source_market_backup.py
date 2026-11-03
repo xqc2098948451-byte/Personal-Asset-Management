@@ -237,6 +237,32 @@ def test_confirmed_eid_nav_without_six_only_admission_reparses_and_restores(hist
     assert restore_split_backup(pair,packages,restores,'eid',owner=e['owner']).status=='PASS'
 
 
+def test_official_live_nav_without_six_only_admission_reparses_and_restores(history_env,tmp_path):
+    from pam.backup.split_market import create_split_backup,restore_split_backup
+    from pam.market.fund_live_nav import resolve_live_nav_contract,parse_live_nav
+    from pam.market.registry import register_source
+    from pam.market.evidence import archive
+    from pam.market.observations import accept
+    from tests.collector.test_fund_live_nav import body
+
+    e=history_env
+    contract=resolve_live_nav_contract('160213')
+    source=register_source(contract.spec)
+    raw=body()
+    typed=parse_live_nav(contract,raw,observed_on=date(2026,11,2)).nav
+    evidence=archive(source,e['store'],raw,fetched_at=datetime(2026,11,2,9,tzinfo=timezone.utc),
+        mime_type='application/json',request_path=contract.spec.paths[0],
+        parser_version=contract.parser,as_of_date=typed.as_of_date)
+    observation=accept(source,evidence,typed,observed_on=date(2026,11,2))
+    packages,restores=roots(tmp_path)
+    pair=create_split_backup(e['store'],packages,owner=e['owner'])
+    manifest,payload=load(packages,pair.market_record)
+    assert manifest['schema_version']==2
+    assert records(payload,'market_sourceadmission')==[]
+    assert records(payload,'market_observation')[0]['id']==observation.pk.hex
+    assert restore_split_backup(pair,packages,restores,'official-live',owner=e['owner']).status=='PASS'
+
+
 def test_failed_eid_raw_receipt_without_observation_stays_undated(history_env):
     from pam.backup import split_all_sources_contract as c,split_contract as personal
     from pam.market.confirmed_funds import resolve_confirmed_nav_contract

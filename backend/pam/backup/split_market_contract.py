@@ -215,8 +215,9 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 row['reviewed_candidate'] != '0548ce8f3a5417c80543c888fda5f1a92250489e'):
             raise RestoreInvalid('MARKET_LATEST admission binding differs.')
         admitted_sources.add(row['source_id'])
-    eid_sources = {key for key, value in contracts.items() if getattr(value, 'parser', None) == 'EID_EXACT_NAV_V1'}
-    if set(sources) - {LEGACY_SOURCE_ID} - eid_sources != admitted_sources:
+    exact_nav_sources = {key for key, value in contracts.items()
+        if getattr(value, 'parser', None) in ('EID_EXACT_NAV_V1', 'EXACT_FUND_LIVE_CNY_NAV_V3')}
+    if set(sources) - {LEGACY_SOURCE_ID} - exact_nav_sources != admitted_sources:
         raise RestoreInvalid('MARKET_LATEST source lacks exact admission.')
     for body in bodies.values():
         if (not personal.SHA256.fullmatch(body['content_hash']) or not 0 <= body['size'] <= MAX_BODY_BYTES or
