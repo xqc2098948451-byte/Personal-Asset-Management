@@ -233,7 +233,7 @@ def test_malformed_checkpoint_uuid_has_safe_503(system_env, system_browser, bad_
 @pytest.mark.parametrize('access,parsed,status,reason', [
     (False, False, 'DEGRADED', 'ACCESS_FAILED'),
     (True, False, 'DEGRADED', 'PARSE_FAILED'),
-    (True, True, 'PARTIAL', 'PARSED_NO_NEW_DATA_DATE')])
+    (True, True, 'HEALTHY', 'PARSED_NO_NEW_DATA_DATE')])
 def test_source_validation_attempt_ledger_is_truthful(system_env, system_browser, access, parsed, status, reason):
     from pam.market.models import SourceValidationRecord
     record = SourceValidationRecord.objects.create(source=system_env['source'], access_success=access, parse_success=parsed)

@@ -1,4 +1,4 @@
-import type { Health } from './contracts'
+import type { Health, Settings } from './contracts'
 import type { Decoded } from '../read/decode'
 import { currentData } from '../risk/contracts'
 import { operationalLabel } from './format'
@@ -10,7 +10,8 @@ export interface MonitorIssue {
   id: string
   category: IssueCategory
   source: string
-  status: '异常' | '无法判断'
+  section: 'runtime' | 'data' | 'pending' | 'disabled'
+  status: '异常' | '无法判断' | '待配置' | '待确认' | '待交付' | '未启用'
   detail: string | null
   checkedAt: string | null
   businessDate: string | null
@@ -21,68 +22,152 @@ const unknown = new Set(['UNKNOWN', 'NOT_AVAILABLE'])
 const priority: Record<IssueCategory, number> = { 运行服务: 0, 数据源: 1, 估值与账户: 2, 备份与维护: 3 }
 export function isProblem(status: string): boolean { return bad.has(status) || unknown.has(status) }
 function severity(status: string): MonitorIssue['status'] { return bad.has(status) ? '异常' : '无法判断' }
+function problemRank(status: string): number { return status === 'FAILED' || status === 'DEGRADED' ? 3 : status === 'PARTIAL' ? 2 : unknown.has(status) ? 1 : 0 }
+const collectionJobs: Record<string, string> = { 'fund-nav-refresh': 'SOURCE01', 'fund-universe-refresh': 'SOURCE02',
+  'purchase-constraint-refresh': 'SOURCE04', 'bond-quote-refresh': 'SOURCE05', 'bond-contract-refresh': 'SOURCE06' }
+const pendingReasons = new Set(['NO_SNAPSHOT_RECORD', 'NO_CONFIRMATION_RECORD', 'NO_RETENTION_POLICY', 'NO_JOB_DEFINITION',
+  'NEVER_RUN', 'NO_MAINTENANCE_RECORD', 'NO_BACKUP_RECORD', 'LOCAL_RESTORE_NOT_TESTED', 'BACKUP_PROVIDER_NOT_IMPLEMENTED_WU039',
+  'ARCHIVED_FACTS_ONLY', 'NO_COLLECTION_REPORT', 'SOURCE_ACTIVATION_UNVERIFIED'])
+const explainedSkips = new Set(['SOURCE_BUDGET_UNAVAILABLE', 'SOURCE_BUDGET', 'SOURCE_BUDGET_INTERVAL', 'SOURCE_BUDGET_BACKOFF',
+  'SOURCE_BUDGET_HOST_BACKOFF', 'SOURCE05_BUDGET_UNAVAILABLE', 'SOURCE06_UPSTREAM_BACKOFF', 'SOURCE06_REFERENCES_ALREADY_PRESENT',
+  'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'SKIPPED_BUDGET', 'SKIPPED_CALENDAR'])
+const disabledReasons = new Set(['CLEANUP_DISABLED', 'CLOSED_AS_ALLOWED', 'NO_ADMITTED_LIVE_PRODUCER', 'SNAPSHOT_DISABLED', 'COLLECTION_DISABLED'])
+function after(a: string | null, b: string | null): boolean { return !!a && (!b || Date.parse(a) > Date.parse(b)) }
+function latestDay(dates: readonly string[]): string | null { return [...dates].sort().at(-1) ?? null }
+
 export function checkDay(value: string | null): string {
   if (!value) return '检查日期未知'
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return '检查日期未知'
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(parsed)
 }
-export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: string | null): MonitorIssue[] {
+export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: string | null, settings: Settings | null = null): MonitorIssue[] {
   const issues: MonitorIssue[] = []
   const add = (id: string, category: IssueCategory, source: string, status: string, detail: string | null,
-    checkedAt: string | null = receivedAt, businessDate: string | null = null) => {
-    if (isProblem(status)) issues.push({ id, category, source, status: severity(status), detail, checkedAt, businessDate })
+    checkedAt: string | null = receivedAt, businessDate: string | null = null,
+    section: MonitorIssue['section'] = 'runtime', displayStatus?: MonitorIssue['status']) => {
+    if (disabledReasons.has(detail ?? '')) { section = 'disabled'; displayStatus = '未启用' }
+    else if (detail === 'INDEPENDENT_COPY_NOT_DELIVERED') { section = 'pending'; displayStatus = '待交付' }
+    else if (status === 'SKIPPED' && explainedSkips.has(detail ?? '')) { section = 'pending'; displayStatus = '待确认' }
+    else if (pendingReasons.has(detail ?? '') && status !== 'FAILED') { section = 'pending'; displayStatus = '待确认' }
+    else if (detail === 'CALENDAR_UNKNOWN') { section = 'data'; displayStatus = '无法判断' }
+    if (isProblem(status) || displayStatus) issues.push({ id, category, source, section, status: displayStatus ?? severity(status), detail, checkedAt, businessDate })
   }
   if (h) {
     add('database', '运行服务', '数据库', h.database.status, h.database.reason)
     add('database-schema', '运行服务', '数据库结构', h.database.schema.status, h.database.schema.reason)
     add('scheduler', '运行服务', '调度器', h.scheduler.status, h.scheduler.reason, h.scheduler.observed_at)
-    for (const job of h.collectors.jobs) if (job.enabled) add(`job:${job.job_id}`, '运行服务', `采集作业 ${job.job_key}`,
-      job.status, job.error_category ?? job.reason, job.last_attempt_at, job.last_success_data_date)
+    const collection = h.collectors.confirmed_collection
+    const confirmedIds = new Set<string>(collection?.sources.map(source => source.source_id) ?? [])
+    for (const job of h.collectors.jobs) if (job.enabled && !confirmedIds.has(collectionJobs[job.job_key] ?? ''))
+      add(`job:${job.job_id}`, '运行服务', `采集作业 ${job.job_key}`, job.status,
+        job.error_category ?? job.reason, job.last_attempt_at, job.last_success_data_date)
     add('market-refresh', '数据源', '行情刷新', h.market_refresh.status, h.market_refresh.reason,
-      receivedAt, h.market_refresh.last_success_data_date)
-    if (h.collectors.confirmed_collection) {
-      const collection = h.collectors.confirmed_collection
-      add('confirmed-collection', '数据源', '已确认来源采集', collection.status, collection.reason)
-      for (const source of collection.sources) if (source.enabled !== false) add(`confirmed:${source.source_id}`, '数据源', `${source.source_id} · ${operationalLabel(source.scope)}`,
-        source.status, source.reason, source.checked_at ?? source.last_attempt_at, source.business_dates.at(-1) ?? null)
+      receivedAt, h.market_refresh.last_success_data_date, 'data')
+    if (collection) {
+      // A coverage summary repeats individual source failures; unverifiable reports remain a separate issue.
+      if (collection.reason !== 'COLLECTION_COVERAGE_INCOMPLETE' || !collection.sources.length)
+        add('confirmed-collection', '数据源', '已确认来源采集', collection.status, collection.reason)
+      for (const source of collection.sources) {
+        let status = source.status, detail = source.reason, attempted = source.last_attempt_at
+        const coveredAt = after(source.checked_at, attempted) ? source.checked_at : attempted
+        const evidence = h.collectors.sources.filter(row => row.collection_source_id === source.source_id || row.identifier === source.source_id)
+        for (const row of evidence) if (row.enabled !== false && (after(row.last_attempt_at, coveredAt) || (!row.last_attempt_at && bad.has(row.status)))) {
+          // A member can expose a worse problem, but cannot establish whole-batch recovery or replace its failure evidence.
+          if (problemRank(row.status) <= problemRank(status)) continue
+          // Successful parsing with no new date does not establish a collection failure.
+          if (row.reason === 'PARSED_NO_NEW_DATA_DATE' && row.validation_record?.access_success && row.validation_record.parse_success) continue
+          status = row.status; detail = row.error_category ?? row.reason; attempted = row.last_attempt_at
+        }
+        for (const job of h.collectors.jobs) if (job.enabled && collectionJobs[job.job_key] === source.source_id
+          && isProblem(job.status) && (after(job.last_attempt_at, attempted) || !job.last_attempt_at)) {
+          status = job.status; detail = job.error_category ?? job.reason; attempted = job.last_attempt_at
+        }
+        add(`confirmed:${source.source_id}`, '数据源', `${source.source_id} · ${operationalLabel(source.scope)}`, status,
+          detail, bad.has(status) ? attempted : attempted ?? source.checked_at, latestDay(source.business_dates),
+          source.enabled === false ? 'disabled' : source.enabled === null && !bad.has(status) ? 'pending' : 'runtime',
+          source.enabled === false ? '未启用' : source.enabled === null && !bad.has(status) ? '待确认' : undefined)
+      }
+      if (collection.reason === 'COLLECTION_COVERAGE_INCOMPLETE' && collection.sources.length
+        && !issues.some(row => row.id.startsWith('confirmed:') && row.section === 'runtime')) {
+        const active = collection.sources.filter(source => source.enabled !== false)
+        const skipExplainsCoverage = collection.status === 'PARTIAL' && active.some(source => source.status === 'SKIPPED')
+          && active.every(source => source.enabled === true && (source.status === 'HEALTHY'
+            || source.status === 'SKIPPED' && explainedSkips.has(source.reason ?? '')))
+        add('confirmed-collection', '数据源', '已确认来源采集', collection.status,
+          skipExplainsCoverage ? 'COLLECTION_SKIPPED_PENDING' : collection.reason, receivedAt, null,
+          skipExplainsCoverage ? 'pending' : 'runtime', skipExplainsCoverage ? '待确认' : undefined)
+      }
     }
-    const confirmedIds = new Set<string>(h.collectors.confirmed_collection?.sources.map(source => source.source_id) ?? [])
-    for (const source of h.collectors.sources) if (source.enabled !== false && !confirmedIds.has(source.source_id))
-      add(`source:${source.source_id}`, '数据源', source.identifier, source.status,
-        source.error_category ?? source.reason, source.last_attempt_at, source.last_success_data_date)
+    let unbound = 0
+    const revisions = new Map<string, Health['collectors']['sources'][number]>()
+    for (const source of h.collectors.sources) {
+      if (source.enabled === false) continue
+      if (confirmedIds.has(source.collection_source_id ?? source.identifier)) continue
+      if (source.enabled === null && source.status === 'UNKNOWN' && source.reason === 'NEVER_RUN') { unbound++; continue }
+      if (source.reason === 'PARSED_NO_NEW_DATA_DATE' && source.validation_record?.access_success && source.validation_record.parse_success) continue
+      const key = source.collection_source_id ?? source.identifier
+      const previous = revisions.get(key)
+      if (!previous || after(source.last_attempt_at, previous.last_attempt_at)) revisions.set(key, source)
+    }
+    for (const [key, source] of revisions) add(`source:${key}`, '数据源', key, source.status,
+      source.error_category ?? source.reason, source.last_attempt_at, source.last_success_data_date)
+    if (unbound) add('unbound-sources', '数据源', `未绑定运行策略的来源资料（${unbound} 条）`, 'UNKNOWN',
+      'UNBOUND_SOURCE_RECORDS', receivedAt, null, 'pending', '待确认')
     for (const module of ['equity', 'bond', 'gold', 'cash'] as const) {
       const fact = h.account_confirmations[module]
-      add(`account:${module}`, '估值与账户', `人工确认 ${module}`, fact.status, fact.reason, fact.confirmed_at, fact.as_of_date)
+      add(`account:${module}`, '估值与账户', `人工确认 ${label(module)}`, fact.status, fact.reason, fact.confirmed_at, fact.as_of_date, 'data')
     }
     add('snapshot', '估值与账户', '月度快照', h.snapshot.status, h.snapshot.reason, h.snapshot.captured_at, h.snapshot.period_end)
     add('backup', '备份与维护', '备份与恢复', h.backup_restore.provider_status, h.backup_restore.provider_reason,
       h.backup_restore.last_backup?.finished_at ?? receivedAt)
-    add('retention', '备份与维护', '数据留存', h.retention_maintenance.status, h.retention_maintenance.reason,
+    const cleanupDisabled = (settings?.retention_job.enabled === false || settings?.retention_job.config?.cleanup_enabled === false)
+      && !bad.has(h.retention_maintenance.status)
+    add('retention', '备份与维护', '数据留存', h.retention_maintenance.status, cleanupDisabled ? 'CLEANUP_DISABLED' : h.retention_maintenance.reason,
       h.retention_maintenance.last_run?.finished_at ?? receivedAt)
     add('maintenance', '备份与维护', '维护记录', h.maintenance.status, h.maintenance.reason, h.maintenance.occurred_at)
     add('storage', '备份与维护', '存储', h.storage.database_status, null)
   }
   if (risk) {
-    const grouped = new Map<string, { module: string; reason: string; status: string; count: number; businessDate: string | null }>()
+    const grouped = new Map<string, { module: string; reason: string; status: string; count: number; businessDate: string | null; section: MonitorIssue['section'] }>()
     for (const issue of risk.data_issues) {
       if (issue.reliable_for_rule && issue.data_status === 'FRESH') continue
       const modules = new Set(issue.affected_rule_keys.map(rule => rule.module))
       if (!modules.size) modules.add(issue.dependency_id)
       for (const module of modules) {
-        const key = `${module}:${issue.data_status}:${issue.reason}`
+        const rules = risk.unknown_rules.filter(row => row.definition.module === module && issue.affected_rule_keys.some(key =>
+          key.rule_id === row.definition.rule_id && key.scope === row.definition.scope && key.rule_version === row.definition.rule_version))
+        const configReason = [...new Set(rules.filter(row => row.missing_dependency_ids.includes('configuration')).map(row => row.reason).filter(Boolean))].join('; ')
+        const reason = configReason ? [...new Set([...configReason.split(';').map(part => part.trim()), ...(issue.reason === 'MISSING' ? [] : [issue.reason])])].join('; ') : issue.reason
+        const section = configReason && issue.data_status !== 'CONFLICT' ? 'pending' : 'data'
+        const key = `${module}:${issue.data_status}:${reason}`
         const existing = grouped.get(key)
-        const businessDate = issue.input_dates.at(-1)?.as_of_date ?? null
+        const businessDate = latestDay(issue.input_dates.map(item => item.as_of_date))
         if (existing) {
           existing.count += 1
           if (businessDate && (!existing.businessDate || businessDate > existing.businessDate)) existing.businessDate = businessDate
-        } else grouped.set(key, { module, reason: issue.reason, status: issue.data_status, count: 1, businessDate })
+        } else grouped.set(key, { module, reason, status: issue.data_status, count: 1, businessDate, section })
       }
     }
     for (const [key, item] of grouped) add(`risk:${key}`, '估值与账户',
       `${label(item.module)}${item.count > 1 ? `（${item.count} 项规则）` : ''}`,
-      item.status === 'CONFLICT' ? 'DEGRADED' : 'UNKNOWN', item.reason, receivedAt, item.businessDate)
+      item.status === 'CONFLICT' ? 'DEGRADED' : 'UNKNOWN', item.reason, receivedAt, item.businessDate, item.section,
+      item.section === 'pending' ? '待配置' : undefined)
+    const unmatched = new Map<string, { module: string; reason: string; count: number; businessDate: string | null }>()
+    for (const rule of risk.unknown_rules) {
+      if (!rule.missing_dependency_ids.includes('configuration') || !rule.reason) continue
+      if (risk.data_issues.some(issue => issue.affected_rule_keys.some(key => key.module === rule.definition.module
+        && key.rule_id === rule.definition.rule_id && key.rule_version === rule.definition.rule_version && key.scope === rule.definition.scope))) continue
+      const key = `${rule.definition.module}:${rule.reason}`, existing = unmatched.get(key)
+      const date = latestDay(rule.input_dates.map(item => item.as_of_date))
+      if (existing) { existing.count++; existing.businessDate = latestDay([existing.businessDate, date].filter((day): day is string => day !== null)) }
+      else unmatched.set(key, { module: rule.definition.module, reason: rule.reason, count: 1, businessDate: date })
+    }
+    for (const [key, item] of unmatched) add(`configuration:${key}`, '估值与账户',
+      `${label(item.module)}${item.count > 1 ? `（${item.count} 项规则）` : ''}`, 'UNKNOWN', item.reason,
+      receivedAt, item.businessDate, 'pending', '待配置')
   }
+
   return issues
 }
 export function groupIssues(issues: readonly MonitorIssue[]) {

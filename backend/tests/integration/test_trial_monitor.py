@@ -153,6 +153,141 @@ def healthy_monitor(trial_layout):
     return p, now, system, db
 
 
+@pytest.mark.parametrize('integrity,expected,state', [(None, 'INCOMPLETE', 'UNKNOWN'),
+    (False, 'FAILED', 'STOP_REQUIRED')])
+def test_integrity_result_is_separate_from_available_metadata(healthy_monitor, integrity, expected, state):
+    from pam.config.trial_monitor import collect_trial_status, append_status
+    profile, now, system, db = healthy_monitor
+    db['integrity'] = integrity
+    db['integrity_reason'] = 'INTEGRITY_CHECK_INCOMPLETE' if integrity is None else None
+    status = collect_trial_status(profile, now=now,
+        system_reader=lambda *a, **kw: system, db_reader=lambda *a, **kw: db)
+    assert status['database'] == 'OK'
+    assert status['database_integrity'] == expected
+    assert status['status'] == state
+    assert status['lease'] == 'CURRENT' and len(status['jobs']) == len(profile.jobs)
+    assert ('INTEGRITY_FAILED' in status['reasons']) is (integrity is False)
+    append_status(profile, status)
+    saved = json.loads((profile.test_root / 'data/trial-reports/latest.json').read_text())
+    assert saved['database_integrity'] == expected
+    if integrity is None:
+        assert saved['database_integrity_reason'] == 'INTEGRITY_CHECK_INCOMPLETE'
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('interrupted_statement', ['PRAGMA quick_check(1)', 'PRAGMA foreign_key_check'])
+def test_integrity_interruption_keeps_readonly_database_metadata(trial_layout, monkeypatch, interrupted_statement):
+    from django.db import connection
+    from pam.config import trial_monitor as module
+    from pam.config.trial_profile import load_trial_profile
+    root, _ = trial_layout
+    profile = load_trial_profile(root / 'config', root)
+    profile.db_path.parent.mkdir(parents=True)
+    original_connect = sqlite3.connect
+    with closing(original_connect(connection.settings_dict['NAME'])) as source, closing(original_connect(profile.db_path)) as target:
+        source.backup(target)
+    before = profile.db_path.read_bytes()
+    class BoundedConnection:
+        def __init__(self, *args, **kwargs):
+            self.connection = original_connect(*args, **kwargs)
+
+        def execute(self, statement, *args):
+            if statement == interrupted_statement:
+                # A real SQLite VM interruption, deterministically at the
+                # expensive integrity boundary rather than a wall-clock sleep.
+                self.connection.set_progress_handler(lambda: 1, 1)
+            return self.connection.execute(statement, *args)
+
+        def __getattr__(self, name):
+            return getattr(self.connection, name)
+    monkeypatch.setattr(module.sqlite3, 'connect', BoundedConnection)
+    result = module.read_database(profile, now=datetime.now(timezone.utc))
+    assert result['integrity'] is None
+    assert result['integrity_reason'] == 'INTEGRITY_CHECK_INCOMPLETE'
+    assert result['failed_runs'] == 0 and result['valuation'] is None
+    assert result['source_opportunities'] == []
+    assert profile.db_path.read_bytes() == before
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('scan_raises', [False, True])
+def test_integrity_corruption_is_not_reported_as_an_incomplete_scan(trial_layout, monkeypatch, scan_raises):
+    from django.db import connection
+    from pam.config import trial_monitor as module
+    from pam.config.trial_monitor import read_database
+    from pam.config.trial_profile import load_trial_profile
+    root, _ = trial_layout
+    profile = load_trial_profile(root / 'config', root)
+    profile.db_path.parent.mkdir(parents=True)
+    with closing(sqlite3.connect(connection.settings_dict['NAME'])) as source, closing(sqlite3.connect(profile.db_path)) as target:
+        source.backup(target)
+        target.execute('CREATE TABLE integrity_probe (value TEXT)')
+        target.execute("INSERT INTO integrity_probe VALUES ('probe')")
+        page = target.execute("SELECT rootpage FROM sqlite_master WHERE name='integrity_probe'").fetchone()[0]
+        page_size = target.execute('PRAGMA page_size').fetchone()[0]
+        target.commit()
+    # Corrupt an unrelated table's b-tree page. Selected operational metadata
+    # remains readable, while quick_check must detect the actual damaged page.
+    with profile.db_path.open('r+b') as damaged:
+        damaged.seek((page - 1) * page_size)
+        damaged.write(b'\x00')
+    if scan_raises:
+        original_connect = sqlite3.connect
+        class CorruptScanConnection:
+            def __init__(self, *args, **kwargs):
+                self.connection = original_connect(*args, **kwargs)
+
+            def execute(self, statement, *args):
+                # Some corrupt page layouts return diagnostics, others raise
+                # SQLITE_CORRUPT. Exercise a real error from the damaged page.
+                if statement == 'PRAGMA quick_check(1)':
+                    statement = 'SELECT * FROM integrity_probe'
+                return self.connection.execute(statement, *args)
+
+            def __getattr__(self, name):
+                return getattr(self.connection, name)
+        monkeypatch.setattr(module.sqlite3, 'connect', CorruptScanConnection)
+    result = read_database(profile, now=datetime.now(timezone.utc))
+    assert result['failed_runs'] == 0
+    assert result['integrity'] is False
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('scan_elapsed,expected', [(5, True), (11, None)])
+def test_integrity_scan_has_a_separate_bounded_low_cpu_budget(trial_layout, monkeypatch, scan_elapsed, expected):
+    from django.db import connection
+    from pam.config import trial_monitor as module
+    from pam.config.trial_profile import load_trial_profile
+    root, _ = trial_layout
+    profile = load_trial_profile(root / 'config', root)
+    profile.db_path.parent.mkdir(parents=True)
+    original_connect = sqlite3.connect
+    with closing(original_connect(connection.settings_dict['NAME'])) as source, closing(original_connect(profile.db_path)) as target:
+        source.backup(target)
+    elapsed = [0]
+    monkeypatch.setattr(module.time, 'monotonic', lambda: elapsed[0])
+    class TimedScanConnection:
+        def __init__(self, *args, **kwargs):
+            self.connection = original_connect(*args, **kwargs)
+
+        def set_progress_handler(self, callback, instructions):
+            self.connection.set_progress_handler(callback, 1)
+
+        def execute(self, statement, *args):
+            if statement == 'PRAGMA quick_check(1)':
+                elapsed[0] = scan_elapsed
+            return self.connection.execute(statement, *args)
+
+        def __getattr__(self, name):
+            return getattr(self.connection, name)
+    monkeypatch.setattr(module.sqlite3, 'connect', TimedScanConnection)
+    result = module.read_database(profile, now=datetime.now(timezone.utc))
+    assert result['integrity'] is expected
+    assert result['failed_runs'] == 0
+    if expected is None:
+        assert result['integrity_reason'] == 'INTEGRITY_CHECK_INCOMPLETE'
+
+
 @pytest.mark.parametrize('fault',['expired','released','missing','degraded','owner','generation','future','stale'])
 def test_monitor_never_calls_broken_scheduler_health_healthy(healthy_monitor, fault):
     from pam.config.trial_monitor import collect_trial_status

@@ -164,8 +164,15 @@ def check_job_scope(profile, context, operation):
         slot=run.scheduled_slot
         local=slot.astimezone(ZoneInfo('Asia/Shanghai'))
         now=timezone.now()
+        # The scheduler's 900-second misfire grace admits the physical attempt.
+        # A later job in the serial queue still has at most 900 seconds to
+        # finish that same attempt, bounded by the next canonical slot. STOP,
+        # lifetime, versions, fencing and source budgets are checked separately.
+        started=run.started_at
         if (slot.minute or slot.second or slot.microsecond or not 8 <= local.hour <= 19
-                or not slot <= now <= slot+timedelta(seconds=900)):
+                or run.status != 'RUNNING' or started is None
+                or not slot <= started <= slot+timedelta(seconds=900)
+                or not started <= now <= min(started+timedelta(seconds=900),slot+timedelta(hours=1))):
             raise ValueError('Confirmed source callback exceeds its admitted hourly opportunity.')
     if run.definition.job_key == 'fund-nav-refresh' and not is_all_confirmed(profile):
         # Count physical attempts on their real local execution day, never on an
@@ -179,16 +186,41 @@ def check_job_scope(profile, context, operation):
     run_short_write(lambda: _check_context(context))
 
 
+def _configured_freshness(day, at, parameters, scope):
+    """Use accepted business dates and policy; calendar identifiers alone are not calendars."""
+    from pam.market.freshness import DataEvaluation, evaluate
+    require_utc(at)
+    today=at.astimezone(ZoneInfo('Asia/Shanghai')).date()
+    if day is None:return DataEvaluation('MISSING','NO_ACCEPTED_OBSERVATION',None)
+    if day>today:return DataEvaluation('MISSING','FUTURE_INPUT_DATE',day)
+    basis=parameters.get(f'freshness.{scope}.basis',{}).get('value')
+    age=parameters.get(f'freshness.{scope}.max_age',{}).get('value')
+    if basis=='DISCLOSURE_CADENCE':
+        # There is currently no admitted concrete disclosure schedule provider.
+        # Never infer T+n deadlines from an identifier or a recent HTTP capture.
+        return DataEvaluation('STALE','CALENDAR_UNKNOWN',day)
+    if basis not in ('CALENDAR_DAYS','TRADING_DAYS') or type(age)is not int or age<0:
+        return DataEvaluation('MISSING','FRESHNESS_POLICY_MISSING',day)
+    if basis=='TRADING_DAYS':return evaluate(day,at,None,age)
+    fresh=(today-day).days<=age
+    return DataEvaluation('FRESH'if fresh else'STALE',
+        'WITHIN_CONFIGURED_AGE'if fresh else'CALENDAR_AGE_EXCEEDED',day)
+
+
 def accepted_input_config(profile, context, *, at):
-    """Select only the admitted latest NAV identities; missing calendars remain MISSING."""
+    """Select admitted inputs and preserve explicit freshness dependencies."""
     from pam.market.funds import NAV_CONTRACTS
     from pam.market.models import MarketSource, MarketState
     from pam.market.observations import select_latest
-    from pam.strategy.service import current_activation
+    from pam.strategy.service import current_activation,configuration
+    from pam.market.freshness import DataEvaluation
+    from pam.risk.rules import DataStatus,aggregate_data_status
     require_utc(at)
     generation = read_generation()
     market_generation = MarketState.objects.values_list('data_generation', flat=True).get(pk=1)
     strategy = current_activation().strategy_version
+    parameters=configuration(strategy)['parameters']
+    freshness=[]
     ids, conflict = [], False
     from pam.market.fund_live_scope import effective_nav_codes,enabled as fund_live_enabled
     for code in effective_nav_codes(profile):
@@ -200,23 +232,42 @@ def accepted_input_config(profile, context, *, at):
             contract = NAV_CONTRACTS[code]
         source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
         if source is None:
+            freshness.append(DataEvaluation('MISSING','NO_ACCEPTED_OBSERVATION',None))
             continue
         selection = select_latest(source.pk, contract.key)
         # Preserve all surviving conflicting identities so existing calculation
         # policy sees the contradiction; no last-fetch-wins selection.
         conflict |= selection.status == 'CONFLICT'
         ids.extend(row.pk for row in selection.rows)
+        if not selection.rows:freshness.append(DataEvaluation('MISSING','NO_ACCEPTED_OBSERVATION',None))
+        # Exact fund disclosure calendars remain unadmitted for these contracts.
+        # Their real dates are available; missing calendar is distinct from a
+        # missing NAV, and a successful fetch cannot establish freshness.
+        from pam.market.adapters.fund_nav import _freshness
+        for row in selection.rows:
+            if row.as_of_date>at.astimezone(ZoneInfo('Asia/Shanghai')).date():
+                freshness.append(DataEvaluation('MISSING','FUTURE_INPUT_DATE',row.as_of_date))
+            else:
+                state,reason=_freshness(row,contract,at,None)
+                freshness.append(DataEvaluation(state,reason,row.as_of_date))
     if len(ids) > 1024:
         raise ValueError('Trial exact input bound exceeded.')
     bond_inputs={}
+    from pam.calculation.inputs import account_inputs
+    from datetime import date
+    for account in account_inputs(profile.synthetic_owner_id):
+        scope='cash'if account['reference']['entity_type']=='cash_position_revision'else'manual_holdings'
+        freshness.append(_configured_freshness(date.fromisoformat(account['data']['as_of_date']),at,parameters,scope))
     if is_all_confirmed(profile):
         from pam.accounts.models import BondHolding
-        from pam.market.models import BondQuoteCurrent
+        from pam.market.models import BondQuoteCurrent,BondQuoteSide
         from pam.market.bond_metric_store import current_metrics
         codes=set(BondHolding.objects.filter(owner_id=profile.synthetic_owner_id).values_list('instrument__bond_code',flat=True))
         quote_ids=tuple(BondQuoteCurrent.objects.filter(instrument_code__in=codes,source__identifier='SOURCE05',
             source__version='2',side='CLIENT_SELL',price_basis='DIRTY',currency='CNY',face_unit=100).values_list('quote_id',flat=True))
         derived=current_metrics(quote_ids)
+        for quote in BondQuoteSide.objects.filter(pk__in=quote_ids).select_related('snapshot'):
+            freshness.append(_configured_freshness(quote.snapshot.quote_date,at,parameters,'abc_quote'))
         bond_inputs=dict(bond_quote_ids=quote_ids,bond_metric_ids=tuple(r.pk for r in derived.values()),bond_metrics_enabled=True)
     if fund_live_enabled(profile):
         from pam.accounts.models import Holding
@@ -228,9 +279,11 @@ def accepted_input_config(profile, context, *, at):
             latest[r.share_code]=r.pk
         disclosures=[r.pk for r in current_events(at=at)if any(e['share_code']in held for e in r.payload['events'])]
         bond_inputs.update(constraint_ids=tuple(latest[c]for c in sorted(latest)),fund_disclosure_ids=tuple(disclosures))
+    state='CONFLICT'if conflict else aggregate_data_status(tuple(DataStatus(r.status)for r in freshness)).value
+    reason='UNRESOLVED_CONFLICT'if conflict else next(r.reason for r in freshness if r.status==state)
     return dict(owner_id=profile.synthetic_owner_id, strategy_version_id=strategy.pk,
         valuation_date=at.astimezone(ZoneInfo('Asia/Shanghai')).date(), valuation_at=at,
-        observation_ids=tuple(sorted(set(ids), key=str)), data_status='CONFLICT' if conflict else 'MISSING',
+        observation_ids=tuple(sorted(set(ids), key=str)), data_status=state,data_status_reason=reason,
         expected_generation=generation, expected_market_generation=market_generation,**bond_inputs)
 
 
@@ -248,6 +301,7 @@ def _same_inputs(owner_id, config):
         and run.valuation_date == config['valuation_date']
         and manifest['market_generation'] == config['expected_market_generation']
         and manifest['data_status'] == config['data_status']
+        and manifest.get('data_status_reason') == config.get('data_status_reason')
         and manifest['selected_observation_ids'] == sorted(str(i) for i in config['observation_ids'])
         and manifest.get('bond_metric_policy_version')==expected_policy)
 

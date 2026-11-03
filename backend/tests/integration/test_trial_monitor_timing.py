@@ -23,11 +23,13 @@ class Clock:
         self.now += timedelta(**delta)
 
 
-def collect(profile, clock, system, db, *, system_reader=None, db_reader=None):
+def collect(profile, clock, system, db, *, system_reader=None, db_reader=None, lease_reader=None):
     from pam.config.trial_monitor import collect_trial_status
     # Also exercise the pre-fix frozen-now contract, so RED exposes the wrong
     # classification rather than stopping at an unsupported clock keyword.
     timing = {'clock': clock} if 'clock' in inspect.signature(collect_trial_status).parameters else {'now': clock()}
+    if lease_reader and 'lease_reader' in inspect.signature(collect_trial_status).parameters:
+        timing['lease_reader'] = lease_reader
     return collect_trial_status(profile, **timing,
         system_reader=system_reader or (lambda p, **kw: system),
         db_reader=db_reader or (lambda p, **kw: db))
@@ -232,7 +234,8 @@ def test_monitor_main_uses_final_sample_for_daily_and_stop(healthy_monitor, monk
     assert callable(seen['clock'])
 
 
-def test_database_lease_pair_survives_atomic_writer_between_reads(healthy_monitor, monkeypatch):
+@pytest.mark.parametrize('reader_name', ['read_database', 'read_scheduler_pair'])
+def test_database_lease_pair_survives_atomic_writer_between_reads(healthy_monitor, monkeypatch, reader_name):
     from pam.config import trial_monitor as module
     p, now, _, _ = healthy_monitor
     p.db_path.parent.mkdir(parents=True)
@@ -281,7 +284,137 @@ def test_database_lease_pair_survives_atomic_writer_between_reads(healthy_monito
         def __getattr__(self, name):
             return getattr(self.connection, name)
     monkeypatch.setattr(module.sqlite3, 'connect', Connection)
-    result = module.read_database(p, now=now)
+    result = getattr(module, reader_name)(p, now=now)
     assert updates == [True]
     assert result['lease'][1] == result['heartbeat'][2]
     assert result['lease'][0] == result['heartbeat'][1]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize('interrupted', [False, True])
+def test_database_samples_atomic_scheduler_pair_after_slow_integrity_scan(healthy_monitor, monkeypatch, interrupted):
+    from django.db import connection
+    from pam.config import trial_monitor as module
+    p, start, system, db = healthy_monitor
+    clock = Clock(start)
+    p.db_path.parent.mkdir(parents=True)
+    original_connect = sqlite3.connect
+    with closing(original_connect(connection.settings_dict['NAME'])) as source, closing(original_connect(p.db_path)) as target:
+        source.backup(target)
+        target.execute('PRAGMA journal_mode=WAL')
+        target.execute('INSERT INTO jobs_schedulerlease (id, generation, heartbeat_at, expires_at, owner) VALUES (1, 4, ?, ?, ?)',
+            (start.isoformat(), (start + timedelta(seconds=30)).isoformat(), 'worker-1'))
+        target.execute('INSERT INTO jobs_schedulerheartbeat (lease_id, owner, generation, observed_at, status) VALUES (1, ?, 4, ?, ?)',
+            ('worker-1', start.isoformat(), 'HEALTHY'))
+        target.commit()
+    class SlowIntegrityConnection:
+        def __init__(self, *args, **kwargs):
+            self.connection = original_connect(*args, **kwargs)
+
+        def execute(self, statement, *args):
+            if statement == 'PRAGMA quick_check(1)':
+                clock.advance(seconds=20)
+                with closing(original_connect(p.db_path)) as writer:
+                    at, expiry = clock().isoformat(), (clock() + timedelta(seconds=30)).isoformat()
+                    writer.execute('UPDATE jobs_schedulerlease SET heartbeat_at=?, expires_at=?', (at, expiry))
+                    writer.execute('UPDATE jobs_schedulerheartbeat SET observed_at=?', (at,))
+                    writer.commit()
+                if interrupted:
+                    self.connection.set_progress_handler(lambda: 1, 1)
+            return self.connection.execute(statement, *args)
+
+        def __getattr__(self, name):
+            return getattr(self.connection, name)
+    monkeypatch.setattr(module.sqlite3, 'connect', SlowIntegrityConnection)
+    result = module.read_database(p, now=start)
+    assert result['lease'][1] == result['heartbeat'][2] == clock().isoformat()
+    assert result['lease'][0] == result['heartbeat'][1] == 4
+    assert result['integrity'] is (None if interrupted else True)
+    # Use the actual pair in the full classifier while retaining the injected
+    # non-scheduler metadata. Injection-only timing tests never open this DB.
+    db.update({key: result[key] for key in ('lease', 'heartbeat', 'integrity', 'integrity_reason')})
+    status = collect(p, clock, system, db)
+    assert status['lease'] == 'CURRENT'
+    assert status['status'] == ('UNKNOWN' if interrupted else 'HEALTHY')
+
+
+def test_terminal_scheduler_sample_follows_slow_v2_backup_and_uses_final_clock(healthy_monitor, monkeypatch):
+    from pam.config import trial_monitor as module
+    p, start, system, db = healthy_monitor
+    clock = Clock(start)
+    class V2Profile:
+        schema_version = 2
+
+        def __getattr__(self, name):
+            return getattr(p, name)
+    profile = V2Profile()
+    system['units']['pam-trial-backup-check.timer'] = dict(active=True, failed=False, restarts=0)
+    def slow_backup(profile, **kwargs):
+        clock.advance(seconds=60)
+        return dict(daily_status='CURRENT', restore_status='VERIFIED')
+    monkeypatch.setattr('pam.config.trial_backup_status.read_backup_status', slow_backup)
+    def final_pair(profile, **kwargs):
+        pair = {}
+        heartbeat(pair, clock())
+        clock.advance(seconds=1)
+        return pair
+    status = collect(profile, clock, system, db, lease_reader=final_pair)
+    assert status['sampled_at'] == (start + timedelta(seconds=61)).isoformat()
+    assert status['authorization_remaining_seconds'] == 86339
+    assert status['lease'] == 'CURRENT'
+    assert status['status'] == 'HEALTHY'
+
+
+@pytest.mark.parametrize('fault', ['metadata', 'integrity_unknown', 'corrupt'])
+def test_terminal_scheduler_success_cannot_upgrade_failed_database_evidence(healthy_monitor, fault):
+    from pam.config import trial_monitor as module
+    p, now, system, db = healthy_monitor
+    if fault == 'metadata':
+        def database(*args, **kwargs):
+            raise sqlite3.OperationalError('private-database-detail')
+    else:
+        db['integrity'] = False if fault == 'corrupt' else None
+        database = lambda *a, **kw: db
+    status = collect(p, Clock(now), system, db, db_reader=database, lease_reader=lambda *a, **kw: db)
+    assert status['lease'] == 'CURRENT'
+    assert status['database'] == ('UNKNOWN' if fault == 'metadata' else 'OK')
+    assert status['database_integrity'] == ('FAILED' if fault == 'corrupt' else 'INCOMPLETE')
+    assert status['status'] == ('STOP_REQUIRED' if fault == 'corrupt' else 'UNKNOWN')
+    assert 'private-database-detail' not in json.dumps(status)
+
+
+def test_injected_metadata_reader_never_implies_a_real_terminal_database_read(healthy_monitor, monkeypatch):
+    from pam.config import trial_monitor as module
+    p, now, system, db = healthy_monitor
+    def forbidden(*args, **kwargs):
+        pytest.fail('Injected metadata reader must not open an implicit real database.')
+    # raising=False lets RED exercise the old entry point without a new symbol.
+    monkeypatch.setattr(module, 'read_scheduler_pair', forbidden, raising=False)
+    status = module.collect_trial_status(p, now=now,
+        system_reader=lambda *a, **kw: system, db_reader=lambda *a, **kw: db)
+    assert status['status'] == 'HEALTHY'
+
+
+def test_terminal_scheduler_failure_preserves_metadata_and_never_reuses_old_pair(healthy_monitor):
+    from pam.config import trial_monitor as module
+    p, now, system, db = healthy_monitor
+    def failed_pair(*args, **kwargs):
+        raise sqlite3.OperationalError('private-pair-read-diagnostic')
+    status = collect(p, Clock(now), system, db, lease_reader=failed_pair)
+    assert status['database'] == 'OK' and status['database_integrity'] == 'PASSED'
+    assert status['lease'] == 'UNKNOWN' and status['status'] == 'UNKNOWN'
+    assert 'SCHEDULER_EVIDENCE_UNAVAILABLE' in status['reasons']
+    assert 'private-pair-read-diagnostic' not in json.dumps(status)
+
+
+def test_monitor_persists_all_six_admitted_job_identities_without_allowing_arbitrary_keys(healthy_monitor):
+    from pam.config import trial_monitor as module
+    p, now, system, db = healthy_monitor
+    keys = ['fund-nav-refresh', 'fund-universe-refresh', 'purchase-constraint-refresh',
+        'bond-quote-refresh', 'bond-contract-refresh', 'valuation-risk-refresh']
+    status = collect(p, Clock(now), system, db)
+    status['jobs'] = [dict(key=key, enabled=True) for key in keys + ['private-arbitrary-job']]
+    module.append_status(p, status)
+    saved = json.loads((p.test_root / 'data/trial-reports/latest.json').read_text())
+    assert [job['key'] for job in saved['jobs']] == keys + [None]
+    assert 'private-arbitrary-job' not in json.dumps(saved)

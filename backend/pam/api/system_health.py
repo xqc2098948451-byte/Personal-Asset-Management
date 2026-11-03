@@ -15,7 +15,7 @@ from pam.backup.health import backup_health
 from pam.core.models import SystemState
 from pam.history.models import MonthlySnapshot
 from pam.jobs import health as job_health
-from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat
+from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat, STATUSES as JOB_STATUSES
 from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshState,
     BondQuoteRefreshState, BondQuoteSnapshot, MarketState, SourceValidationRecord)
 from pam.market.observations import last_success_data_date as recorded_business_date
@@ -99,8 +99,25 @@ def _jobs():
     return result
 
 
+def _collection_source_ids():
+    """Business grouping only; this never grants admission or enables a policy."""
+    from pam.market.confirmed_funds import catalog
+    from pam.market.fund_live_nav import nav_targets
+    from pam.market.bond_conventions import DOCUMENTS
+    result = {contract.spec.identifier: 'SOURCE01' for contract in nav_targets()}
+    for parent in catalog()['parents']:
+        for prefix, source in (('eid-detail-', 'SOURCE02'), ('eid-fc-', 'SOURCE04'),
+                ('eid-live-metadata-', 'SOURCE02'), ('eid-live-catalog-', 'SOURCE04'),
+                ('eid-live-announcement-', 'SOURCE04')):
+            result[prefix + parent] = source
+    result.update(dict.fromkeys(DOCUMENTS, 'SOURCE06'))
+    result['SOURCE05'] = 'SOURCE05'
+    return result
+
+
 def _sources():
     result = []
+    collection_ids = _collection_source_ids()
     for source in MarketSource.objects.only('id', 'identifier', 'version', 'validation_status').order_by('identifier', 'version', 'id'):
         attempt = SourceRefreshAttempt.objects.filter(source_id=source.identifier).order_by('-reserved_at', '-opportunity_id').first()
         quote = BondQuoteRefreshState.objects.filter(source=source).first()
@@ -149,7 +166,7 @@ def _sources():
             if not ok:
                 reason = outcome
             elif validation.new_data_date is None:
-                status, reason = 'PARTIAL', 'PARSED_NO_NEW_DATA_DATE'
+                reason = 'PARSED_NO_NEW_DATA_DATE'
         policies = list(SourceRefreshAttempt.objects.filter(source_id=source.identifier).values_list('policy_id', flat=True).distinct())
         from pam.market.official_profiles import registered_profile
         profile = registered_profile('CHINABOND_ABC_0002')
@@ -160,6 +177,8 @@ def _sources():
             if policies else None)
         result.append(state(status, reason,
             source_id=str(source.pk), identifier=identity(source.identifier), version=identity(source.version),
+            collection_source_id=collection_ids.get(source.identifier) or ('SOURCE06'
+                if re.fullmatch(r'chinabond-reference-[0-9]{6,9}', source.identifier) else None),
             enabled=enabled, enabled_reason=None if enabled is not None else 'NO_BOUND_POLICY',
             last_attempt_at=when, last_outcome=outcome,
             evidence_kind=kind, evidence_scope=(None if kind is None else 'SOURCE_IDENTIFIER'
@@ -235,19 +254,42 @@ def _confirmed_collection():
     result = []
     for source, scope, expected, key in scopes:
         report, definition = reports.get(source), definitions.get(key)
+        latest = (JobRun.objects.filter(definition=definition).exclude(status='QUEUED')
+            .order_by('-started_at', '-scheduled_slot', '-id').first()) if definition else None
+        latest_status = (latest.status if latest.status in dict(JOB_STATUSES) else 'UNKNOWN') if latest else None
         status, reason = ('NOT_AVAILABLE', 'CLOSED_AS_ALLOWED') if key is None else ('UNKNOWN', report_reason or 'NO_COLLECTION_REPORT')
+        attempted_at, last_outcome = (report['attempted_at'], report['status']) if report else (None, None)
         if report:
             outcome = report['status']
             status = {'PUBLISHED': 'HEALTHY', 'UNCHANGED_RECONFIRMED': 'HEALTHY', 'ARCHIVED_ACCEPTED': 'PARTIAL',
                 'PARTIAL': 'PARTIAL', 'FAILED': 'DEGRADED', 'SKIPPED': 'SKIPPED'}[outcome]
             reason = ('ARCHIVED_FACTS_ONLY' if outcome == 'ARCHIVED_ACCEPTED' else
                 report['reason'] if re.fullmatch(r'[A-Z][A-Z0-9_]{0,63}', report['reason']) else None)
+        # Receipts describe accepted facts, while a newer execution can already
+        # have failed before writing a replacement receipt. Keep both truths.
+        latest_at = (latest.started_at or latest.finished_at) if latest else None
+        report_at = datetime.fromisoformat(report['attempted_at']) if report else None
+        same_run = bool(latest and report and str(latest.pk) == report.get('run_id'))
+        newer_run = bool(latest_at and (report_at is None or latest_at >= report_at))
+        if latest and (same_run or newer_run) and latest_status != 'SUCCEEDED':
+            status = {'FAILED': 'DEGRADED', 'RUNNING': 'RUNNING', 'SKIPPED': 'SKIPPED'}.get(latest_status, 'UNKNOWN')
+            reason = ('COLLECTION_RUNNING' if latest_status == 'RUNNING' else
+                'COLLECTION_JOB_STATE_UNVERIFIED' if latest_status == 'UNKNOWN' else
+                category(latest.error_category) or (report['reason'] if same_run and report else latest_status))
+            attempted_at = latest_at
+        elif latest and newer_run and not same_run:
+            status, reason = 'UNKNOWN', 'LATEST_COLLECTION_REPORT_UNAVAILABLE'
+            attempted_at = latest_at
         result.append(state(status, reason, source_id=source, scope=scope, expected_count=expected,
             enabled=False if key is None else definition.enabled if definition else None,
             enabled_at=activation['sources_enabled_at'][source] if activation and key else None,
-            last_attempt_at=report['attempted_at'] if report else None,
+            last_attempt_at=attempted_at,
+            latest_job_status=latest_status,
+            latest_job_error_category=category(latest.error_category) if latest else None,
+            latest_job_started_at=latest.started_at if latest else None,
+            latest_job_finished_at=latest.finished_at if latest else None,
             checked_at=report['checked_at'] if report else None, captured_at=report['captured_at'] if report else None,
-            last_outcome=report['status'] if report else None, business_dates=report['business_dates'] if report else [],
+            last_outcome=last_outcome, business_dates=report['business_dates'] if report else [],
             counts={field: report['counts'][field] for field in ('requested', 'received', 'published', 'failed')} if report else None,
             item_count=len(report['items']) if report else None,
             item_status_counts={status: sum(item['status'] == status for item in report['items'])
@@ -258,9 +300,17 @@ def _confirmed_collection():
     reason = report_reason or activation_reason
     if reason:
         return state('UNKNOWN', reason, sources=result)
-    live = [row for row in result if row['source_id'] != 'SOURCE03']
-    return state('HEALTHY' if all(row['status'] == 'HEALTHY' for row in live) else 'PARTIAL',
-        None if all(row['status'] == 'HEALTHY' for row in live) else 'COLLECTION_COVERAGE_INCOMPLETE', sources=result)
+    live = [row for row in result if row['source_id'] != 'SOURCE03' and row['enabled'] is not False]
+    if not live:
+        return state('SKIPPED', 'COLLECTION_DISABLED', sources=result)
+    expected_skips = {'SOURCE05_BUDGET_UNAVAILABLE', 'SOURCE06_REFERENCES_ALREADY_PRESENT',
+        'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'SKIPPED_CALENDAR'}
+    complete = all(row['status'] in ('HEALTHY', 'RUNNING') or
+        row['status'] == 'SKIPPED' and row['reason'] in expected_skips for row in live)
+    if complete and any(row['status'] == 'RUNNING' for row in live):
+        return state('RUNNING', 'COLLECTION_RUNNING', sources=result)
+    return state('HEALTHY' if complete else 'PARTIAL',
+        None if complete else 'COLLECTION_COVERAGE_INCOMPLETE', sources=result)
 
 
 def _confirmations(owner_id):

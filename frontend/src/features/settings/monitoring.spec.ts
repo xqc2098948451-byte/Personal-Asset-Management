@@ -28,3 +28,158 @@ describe('current monitoring issues', () => {
     expect(issues.every(item => item.source !== 'current')).toBe(true)
   })
 })
+
+const checked = '2026-11-03T04:30:00Z'
+function confirmed(source_id = 'SOURCE01') {
+  return { source_id, status: 'HEALTHY', reason: null, scope: 'FUND_CNY_NAV', expected_count: 58,
+    enabled: true, enabled_at: null, last_attempt_at: '2026-11-02T04:00:00Z', checked_at: '2026-11-02T04:01:00Z',
+    captured_at: null, last_outcome: 'UNCHANGED_RECONFIRMED', business_dates: ['2026-10-30'], item_count: 58,
+    counts: null, publication_count: 58, item_status_counts: null, timezone: 'Asia/Shanghai', active_start: null,
+    active_end: null, min_interval_seconds: null, max_opportunities_per_day: null }
+}
+function collectorJob() {
+  return { status: 'FAILED', reason: null, job_id: 'purchase', job_key: 'purchase-constraint-refresh', enabled: true,
+    last_attempt_at: '2026-11-03T04:15:00Z', last_success_at: '2026-11-02T04:00:00Z', scheduled_slot: checked,
+    last_outcome: 'FAILED', error_category: 'JOB_ERROR', schema_validation_status: 'NOT_APPLICABLE', last_success_data_date: null }
+}
+describe('logical collection monitoring', () => {
+  it('groups mapped revisions once and keeps a newer failure over an old receipt and its business date', () => {
+    const raw = clone(wire.assets.health)
+    Object.assign(raw.data.collectors, { confirmed_collection: { status: 'PARTIAL', reason: 'COLLECTION_COVERAGE_INCOMPLETE', sources: [confirmed('SOURCE04')] },
+      jobs: [collectorJob()], sources: [1, 2].map(n => ({ ...raw.data.collectors.sources[0], source_id: `revision-${n}`,
+        collection_source_id: 'SOURCE04', enabled: null, status: 'PARTIAL', reason: 'PARSED_NO_NEW_DATA_DATE', error_category: null })) })
+    const issues = currentIssues(readSystem(raw, healthData), null, checked)
+    const collection = issues.filter(row => row.category === '数据源' && row.status === '异常')
+    expect(collection).toHaveLength(1)
+    expect(collection[0]).toMatchObject({ id: 'confirmed:SOURCE04', detail: 'JOB_ERROR', checkedAt: '2026-11-03T04:15:00Z', businessDate: '2026-10-30', section: 'runtime' })
+    expect(issues.some(row => row.id === 'job:purchase')).toBe(false)
+  })
+  it('keeps unbound never-run records readable as one pending group without treating null as enabled or disabled', () => {
+    const raw = clone(wire.assets.health)
+    raw.data.collectors.sources = Array.from({ length: 96 }, (_, n) => ({ ...raw.data.collectors.sources[0], source_id: `metadata-${n}`,
+      enabled: null, enabled_reason: 'NO_BOUND_POLICY', status: 'UNKNOWN', reason: 'NEVER_RUN', error_category: null }))
+    const issues = currentIssues(readSystem(raw, healthData), null, checked)
+    expect(issues.filter(row => row.id.startsWith('source:'))).toHaveLength(0)
+    expect(issues.find(row => row.id === 'unbound-sources')).toMatchObject({ section: 'pending', status: '待确认' })
+    expect(issues.find(row => row.id === 'unbound-sources')?.source).toContain('96')
+  })
+  it('does not hide an actual failed unbound source', () => {
+    const raw = clone(wire.assets.health)
+    Object.assign(raw.data.collectors.sources[0], { enabled: null, status: 'FAILED', reason: null, error_category: 'PARSE_FAILED' })
+    expect(currentIssues(readSystem(raw, healthData), null, checked).find(row => row.id.startsWith('source:'))).toMatchObject({ section: 'runtime', status: '异常' })
+  })
+  it('separates local backup delivery, disabled collection and missing snapshot from service outages', () => {
+    const raw = clone(wire.assets.health)
+    Object.assign(raw.data.collectors, { confirmed_collection: { status: 'HEALTHY', reason: null,
+      sources: [{ ...confirmed('SOURCE03'), enabled: false, status: 'NOT_AVAILABLE', reason: 'CLOSED_AS_ALLOWED' }] } })
+    Object.assign(raw.data.backup_restore, { provider_status: 'PARTIAL', provider_reason: 'INDEPENDENT_COPY_NOT_DELIVERED' })
+    Object.assign(raw.data.snapshot, { status: 'UNKNOWN', reason: 'NO_SNAPSHOT_RECORD' })
+    const issues = currentIssues(readSystem(raw, healthData), null, checked)
+    expect(issues.find(row => row.id === 'backup')).toMatchObject({ section: 'pending', status: '待交付' })
+    expect(issues.find(row => row.id === 'confirmed:SOURCE03')).toMatchObject({ section: 'disabled', status: '未启用' })
+    expect(issues.find(row => row.id === 'snapshot')).toMatchObject({ section: 'pending' })
+  })
+  it('preserves missing valuation evidence separately and uses the actual configuration reason', () => {
+    const risk = clone(wire.assets.risk.data)
+    const rule = { module: 'BOND_DURATION', rule_id: 'bond_duration', rule_version: 'v1', scope: 'bond_portfolio' }
+    Object.assign(risk, { data_issues: [{ affected_rule_keys: [rule], data_status: 'MISSING', dependency_id: 'current', input_dates: [],
+      provenance: [], reason: 'MISSING', reliable_for_rule: true }],
+      unknown_rules: [{ definition: rule, reason: 'TARGET_OR_TOLERANCE_MISSING', missing_dependency_ids: ['configuration'] }] })
+    const issues = currentIssues(null, risk as never, checked)
+    expect(issues).toHaveLength(1)
+    expect(issues[0]).toMatchObject({ section: 'pending', detail: 'TARGET_OR_TOLERANCE_MISSING', status: '待配置' })
+  })
+})
+
+it('retains an unexplained incomplete coverage summary even when source rows look healthy', () => {
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, { confirmed_collection: { status: 'PARTIAL', reason: 'COLLECTION_COVERAGE_INCOMPLETE', sources: [confirmed()] }, sources: [], jobs: [] })
+  expect(currentIssues(readSystem(raw, healthData), null, checked).find(row => row.id === 'confirmed-collection')).toMatchObject({ section: 'runtime', status: '异常' })
+})
+it('keeps configuration-only unknown rules even when there is no data issue row', () => {
+  const risk = clone(wire.assets.risk.data)
+  Object.assign(risk, { data_issues: [], unknown_rules: [{ definition: { module: 'EXECUTION', rule_id: 'purchase_execution', rule_version: 'v1', scope: 'holding-a' },
+    reason: 'EXECUTION_POLICY_MISSING', missing_dependency_ids: ['configuration'], input_dates: [] }] })
+  expect(currentIssues(null, risk as never, checked)).toEqual([expect.objectContaining({ section: 'pending', status: '待配置', detail: 'EXECUTION_POLICY_MISSING' })])
+})
+it('retains an explicitly disabled collection aggregate as closed information', () => {
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, { confirmed_collection: { status: 'SKIPPED', reason: 'COLLECTION_DISABLED', sources: [] } })
+  expect(currentIssues(readSystem(raw, healthData), null, checked).find(row => row.id === 'confirmed-collection')).toMatchObject({ section: 'disabled', status: '未启用' })
+})
+it('does not create configuration tasks for metadata already covered by an enabled logical source', () => {
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, { confirmed_collection: { status: 'HEALTHY', reason: null, sources: [confirmed('SOURCE02')] },
+    sources: [1, 2].map(n => ({ ...raw.data.collectors.sources[0], source_id: `metadata-${n}`, collection_source_id: n === 1 ? 'SOURCE02' : null,
+      enabled: null, enabled_reason: 'NO_BOUND_POLICY', status: 'UNKNOWN', reason: 'NEVER_RUN', error_category: null })) })
+  const issue = currentIssues(readSystem(raw, healthData), null, checked).find(row => row.id === 'unbound-sources')
+  expect(issue?.source).toContain('1 条')
+})
+it('keeps a mapped job failure with an unknown attempt time visible instead of assuming an old receipt supersedes it', () => {
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, { confirmed_collection: { status: 'HEALTHY', reason: null, sources: [confirmed('SOURCE04')] },
+    jobs: [{ ...collectorJob(), last_attempt_at: null }], sources: [] })
+  expect(currentIssues(readSystem(raw, healthData), null, checked).find(row => row.id === 'confirmed:SOURCE04')).toMatchObject({ status: '异常', detail: 'JOB_ERROR', checkedAt: null })
+})
+it('uses explicit maintenance settings to distinguish disabled cleanup from an unknown first run', async () => {
+  const { settingsData } = await import('./contracts')
+  const raw = clone(wire.assets.health), settings = clone(wire.assets.settings)
+  Object.assign(raw.data.retention_maintenance, { status: 'UNKNOWN', reason: 'NEVER_RUN' })
+  Object.assign(settings.data.retention_job, { enabled: false })
+  const items = currentIssues(readSystem(raw, healthData), null, checked, readSystem(settings, settingsData))
+  expect(items.find(row => row.id === 'retention')).toMatchObject({ section: 'disabled', status: '未启用', detail: 'CLEANUP_DISABLED' })
+})
+it('keeps an unknown confirmed-source activation pending rather than counting it as running', () => {
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, { confirmed_collection: { status: 'HEALTHY', reason: null, sources: [{ ...confirmed(), enabled: null }] }, sources: [] })
+  expect(currentIssues(readSystem(raw, healthData), null, checked).find(row => row.id === 'confirmed:SOURCE01')).toMatchObject({ section: 'pending', status: '待确认' })
+})
+
+it.each(['DEGRADED', 'PARTIAL', 'UNKNOWN'] as const)('retains whole-batch %s when a later member succeeds and a sibling also fails', wholeStatus => {
+  const raw = clone(wire.assets.health)
+  const source = { ...confirmed('SOURCE04'), status: wholeStatus, reason: 'JOB_ERROR', last_attempt_at: '2026-11-03T04:00:00Z',
+    latest_job_status: 'FAILED', latest_job_error_category: 'JOB_ERROR', latest_job_started_at: '2026-11-03T04:00:00Z', latest_job_finished_at: '2026-11-03T04:02:00Z' }
+  const sibling = { ...confirmed('SOURCE01'), status: 'FAILED', reason: 'PARSE_FAILED' }
+  Object.assign(raw.data.collectors, { confirmed_collection: { status: 'PARTIAL', reason: 'COLLECTION_COVERAGE_INCOMPLETE', sources: [source, sibling] },
+    jobs: [{ ...collectorJob(), last_attempt_at: '2026-11-03T04:00:00Z' }], sources: [{ ...raw.data.collectors.sources[0],
+      source_id: 'member', collection_source_id: 'SOURCE04', enabled: null, status: 'HEALTHY', reason: null, error_category: null,
+      last_attempt_at: '2026-11-03T04:01:00Z' }] })
+  const result = currentIssues(readSystem(raw, healthData), null, checked)
+  expect(result.find(row => row.id === 'confirmed:SOURCE04')).toMatchObject({ section: 'runtime',
+    status: wholeStatus === 'UNKNOWN' ? '无法判断' : '异常', detail: 'JOB_ERROR', checkedAt: '2026-11-03T04:00:00Z', businessDate: '2026-10-30' })
+  expect(result.find(row => row.id === 'confirmed:SOURCE01')).toMatchObject({ status: '异常', detail: 'PARSE_FAILED' })
+})
+it('accepts recovery only from a later whole-batch receipt and does not replay an earlier member failure', () => {
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, { confirmed_collection: { status: 'HEALTHY', reason: null,
+    sources: [{ ...confirmed('SOURCE04'), last_attempt_at: '2026-11-03T04:00:00Z', checked_at: '2026-11-03T04:02:00Z' }] }, jobs: [],
+    sources: [{ ...raw.data.collectors.sources[0], source_id: 'member', collection_source_id: 'SOURCE04', enabled: null,
+      status: 'FAILED', reason: null, error_category: 'PARSE_FAILED', last_attempt_at: '2026-11-03T04:01:00Z' }] })
+  expect(currentIssues(readSystem(raw, healthData), null, checked).some(row => row.id === 'confirmed:SOURCE04')).toBe(false)
+})
+
+it('keeps native budget skips visible as pending rather than successful collection or a service outage', async () => {
+  const native = (await import('./fixtures/native-budget-collection.json')).default
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, { ...native.collectors, sources: [] })
+  const issues = currentIssues(readSystem(raw, healthData), null, checked)
+  for (const id of ['SOURCE01', 'SOURCE02', 'SOURCE04']) expect(issues.find(row => row.id === `confirmed:${id}`))
+    .toMatchObject({ section: 'pending', status: '待确认', detail: 'SOURCE_BUDGET_UNAVAILABLE' })
+  expect(issues.find(row => row.id === 'confirmed-collection')).toMatchObject({ section: 'pending', status: '待确认', detail: 'COLLECTION_SKIPPED_PENDING' })
+  expect(issues.filter(row => row.category === '数据源' && row.section === 'runtime')).toHaveLength(0)
+})
+it.each(['FAILED', 'DEGRADED', 'PARTIAL', 'UNKNOWN'] as const)('does not downgrade native budget coverage with a concrete %s source', async status => {
+  const native = (await import('./fixtures/native-budget-collection.json')).default
+  const raw = clone(wire.assets.health), collection = clone(native.collectors.confirmed_collection)
+  Object.assign(collection.sources[0]!, { status, reason: 'SOURCE_BUDGET_UNAVAILABLE' })
+  Object.assign(raw.data.collectors, { confirmed_collection: collection, jobs: [], sources: [] })
+  const issues = currentIssues(readSystem(raw, healthData), null, checked)
+  expect(issues.find(row => row.id === 'confirmed:SOURCE01')).toMatchObject({ section: 'runtime', status: status === 'UNKNOWN' ? '无法判断' : '异常' })
+  expect(issues.some(row => row.detail === 'COLLECTION_SKIPPED_PENDING')).toBe(false)
+})
+it.each(['UNRECOGNIZED_SKIP', null])('retains unknown coverage for an unexplained skip %s', reason => {
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, { confirmed_collection: { status: 'PARTIAL', reason: 'COLLECTION_COVERAGE_INCOMPLETE',
+    sources: [{ ...confirmed(), status: 'SKIPPED', reason, last_outcome: 'SKIPPED' }] }, jobs: [], sources: [] })
+  expect(currentIssues(readSystem(raw, healthData), null, checked).find(row => row.id === 'confirmed-collection')).toMatchObject({ section: 'runtime', status: '异常' })
+})

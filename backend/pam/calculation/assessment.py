@@ -67,6 +67,7 @@ def calculate(capture):
     bond_results=[]
     leaves = p['market']
     status = DataStatus(p['data_status'])
+    status_reason = p.get('data_status_reason')
     complete = {'equity', 'gold', 'bond', 'cash'} <= {c['module'] for c in p['confirmations']}
     parameters = p['strategy_configuration']['parameters']
     def group_enabled(group):
@@ -241,7 +242,7 @@ def calculate(capture):
         dep_status = status if metric.value is not None else DataStatus.MISSING
         result = evaluate_interval(rule, strategy_version_ref=ctx.strategy_version_ref,
             dependencies=(DependencyInput('current', metric, dep_status,
-                metric.value is not None, None, (), ()),), ytm_mode=mode)
+                metric.value is not None, status_reason if metric.value is not None else None, (), ()),), ytm_mode=mode)
         rules.append(result)
         return result
     for name, metric in (*allocation.top_level_weights, *allocation.equity_bucket_weights):
@@ -328,7 +329,7 @@ def calculate(capture):
             state = None
         dep = ExecutionInput('current', state, status if state is not None else DataStatus.MISSING,
             state is not None,
-            None if state else 'PURCHASE_CONSTRAINT_MISSING', fact_dates,
+            status_reason if state else 'PURCHASE_CONSTRAINT_MISSING', fact_dates,
             (ctx.strategy_version_ref, fact_ref) if fact_ref else (ctx.strategy_version_ref,))
         rules.append(evaluate_execution(rule, strategy_version_ref=ctx.strategy_version_ref, dependencies=(dep,)))
         constraints.append(dict(code=code, state=state, reason=rules[-1].reason,

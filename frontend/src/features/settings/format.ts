@@ -28,6 +28,29 @@ const messages: Record<string, string> = {
   MANUAL_MAINTENANCE: '人工维护', RELEASE: '软件发布', RECOVERY: '恢复记录', LATEST: '只处理最近槽位', SKIP: '跳过错过槽位',
   PROTECTED_REFERENCE: '引用仍受保护', PARSE_FAILED: '数据解析失败', SOURCE_CAPTURE_FAILED: '来源采集失败',
   PRESENT: '已保留', PRUNING: '清理中', PRUNED: '已裁剪', MISSING: '缺失',
+  JOB_ERROR: '作业执行失败，需检查运行记录', DB_LOCKED: '数据库正忙，本次作业未完成',
+  CALENDAR_UNKNOWN: '交易日历尚未确认，无法判断业务数据是否应更新',
+  UNBOUND_SOURCE_RECORDS: '这些来源资料未绑定运行策略，不能据此判断采集失败；其中可包含已由业务来源处理的元数据、目录与公告，需核对运行用途',
+  SOURCE05_BUDGET_UNAVAILABLE: '本次债券报价采集预算不可用，已跳过；需核对预算与下次计划',
+  SOURCE_BUDGET_UNAVAILABLE: '本次受采集预算、最小间隔或退避限制而跳过，未取得新数据；请核对下次计划',
+  SOURCE_BUDGET: '本次已达到采集次数预算而跳过，未取得新数据；请核对下次计划',
+  SOURCE_BUDGET_INTERVAL: '距上次采集尚未满足最小间隔，本次跳过，未取得新数据',
+  SOURCE_BUDGET_BACKOFF: '来源仍在退避等待期，本次跳过，未取得新数据',
+  SOURCE_BUDGET_HOST_BACKOFF: '来源站点仍在退避等待期，本次跳过，未取得新数据',
+  SOURCE06_UPSTREAM_BACKOFF: '上游债券条款来源仍在退避等待期，本次跳过，未取得新数据',
+  NO_CURRENT_QUOTE_OR_PROTECTED_CODE: '本次没有当前报价或受保护的待处理代码，未执行新采集',
+  COLLECTION_SKIPPED_PENDING: '部分来源按明确约束跳过，本次未取得完整的新采集结果；请核对各来源原因与后续计划',
+  SOURCE06_REFERENCES_ALREADY_PRESENT: '债券条款已保留，本次未重复采集',
+  SNAPSHOT_DISABLED: '当前运行配置未启用月度快照',
+  COLLECTION_DISABLED: '已确认的业务来源均明确未启用采集',
+  COLLECTION_RUNNING: '采集作业正在运行，尚未完成本次覆盖验证',
+  COLLECTION_JOB_STATE_UNVERIFIED: '采集作业状态无法验证，需核对运行记录',
+  LATEST_COLLECTION_REPORT_UNAVAILABLE: '最新作业尚无匹配的采集回执，无法确认本次覆盖结果',
+  MISSED_SLOT: '已错过计划槽位，按既定策略跳过', SKIPPED_CALENDAR: '当前不在允许采集的日期或时间范围',
+  SKIPPED_BUDGET: '本次采集预算不足，已跳过', FENCE_LOST: '作业执行权已失效，保留已提交进度',
 }
-export const operationalReason = (value: string | null | undefined) => value && messages[value] ? messages[value] : reason(value)
+export const operationalReason = (value: string | null | undefined) => value ? [...new Set(value.split(';').map(part => {
+  const token = part.trim().replace(/^(?:current|metric|configuration):/, '')
+  return messages[token] ?? reason(token)
+}))].join('；') : reason(value)
 export const operationalLabel = (value: string | null | undefined) => value && messages[value] ? messages[value] : label(value)

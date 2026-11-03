@@ -86,7 +86,52 @@ def test_provider_uses_actual_slot_date_current_strategy_and_missing_calendar(tr
     assert config['owner_id'] == e['owner'].pk
     assert config['strategy_version_id'] == e['strategy'].pk
     assert config['data_status'] == 'MISSING'
+    assert config['data_status_reason'] == 'NO_ACCEPTED_OBSERVATION'
     assert config['observation_ids'] == ()
+
+
+def test_provider_configured_account_freshness_does_not_promote_absent_nav(trial):
+    from pam.jobs.trial_runtime import accepted_input_config
+    e, profile, _ = trial
+    config = accepted_input_config(profile, None, at=NOW + timedelta(days=45))
+    assert config['data_status'] == 'MISSING'
+    assert config['data_status_reason'] == 'NO_ACCEPTED_OBSERVATION'
+
+
+def add_provider_nav(e, day, value):
+    # This read-selection test needs synthetic persisted provenance, not a body
+    # filesystem or a source fetch. Observation.accept validates its typed date.
+    from decimal import Decimal
+    from hashlib import sha256
+    from pam.market.contracts import NAV
+    from pam.market.funds import NAV_CONTRACTS
+    from pam.market.models import RawBody, RawMarketEvidence
+    from pam.market.observations import accept
+    from pam.market.registry import register_source
+    contract = NAV_CONTRACTS['000307']
+    source = register_source(contract.spec)
+    body, _ = RawBody.objects.get_or_create(content_hash=sha256(b'synthetic-nav').hexdigest(), defaults={'size': 13})
+    evidence = RawMarketEvidence.objects.create(source=source, body=body, content_hash=body.pk,
+        size=body.size, request_path=contract.spec.paths[0], fetched_at=NOW, as_of_date=day,
+        mime_type=contract.spec.mime_types[0], parser_version=contract.parser)
+    return accept(source, evidence, NAV('000307', contract.share_class, 'CNY', day, Decimal(value)), observed_on=day)
+
+
+@pytest.mark.parametrize('future,conflict,want_status,want_reason', [
+    (False, False, 'STALE', 'CALENDAR_UNKNOWN'),
+    (True, False, 'MISSING', 'FUTURE_INPUT_DATE'),
+    (False, True, 'CONFLICT', 'UNRESOLVED_CONFLICT'),
+])
+def test_provider_available_nav_retains_real_calendar_future_and_conflict_states(trial, future, conflict, want_status, want_reason):
+    from pam.jobs.trial_runtime import accepted_input_config
+    e, profile, _ = trial
+    day = (NOW + timedelta(days=1 if future else 0)).date()
+    first = add_provider_nav(e, day, '1')
+    if conflict:
+        add_provider_nav(e, day, '2')
+    config = accepted_input_config(profile, None, at=NOW)
+    assert first.pk in config['observation_ids']
+    assert (config['data_status'], config['data_status_reason']) == (want_status, want_reason)
 
 
 def test_unchanged_inputs_do_not_republish_but_new_local_day_does(trial):
