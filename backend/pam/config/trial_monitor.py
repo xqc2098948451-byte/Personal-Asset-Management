@@ -24,6 +24,8 @@ from .storage_guard import budget_allowed, directory_bytes, approved_code_bytes
 UNITS = ('pam-web.service', 'pam-caddy.service', 'pam-scheduler.service',
     'pam-storage-guard.timer', 'pam-trial-monitor.timer', 'pam-test-expiry.timer')
 STATES = frozenset(('HEALTHY', 'UNKNOWN', 'DEGRADED', 'STOP_REQUIRED'))
+METADATA_TIMEOUT_SECONDS = 1
+INTEGRITY_TIMEOUT_SECONDS = 10
 
 
 @dataclass(frozen=True)
@@ -46,10 +48,10 @@ def _count(value):
 
 
 def read_database(profile, *, now):
-    """Read only selected metadata with a one-second VM and busy timeout."""
+    """Read selected metadata; a separate bounded integrity scan cannot erase it."""
     uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
-    deadline = time.monotonic() + 1
-    with closing(sqlite3.connect(uri, uri=True, timeout=1)) as connection:
+    deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
+    with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
         connection.execute('PRAGMA query_only=ON')
         connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
         # One statement sees both rows from the same SQLite read snapshot.
@@ -67,10 +69,21 @@ def read_database(profile, *, now):
         restore = connection.execute('SELECT status, finished_at FROM backup_restoretestrecord WHERE owner_id=? ORDER BY started_at DESC LIMIT 1', (profile.synthetic_owner_id,)).fetchone()
         backup_ids = connection.execute("SELECT id, encrypted_sha256 FROM backup_backuprecord WHERE owner_id=? AND status='READY' AND copy_scope='LOCAL_ONLY' ORDER BY started_at DESC LIMIT 3", (profile.synthetic_owner_id,)).fetchall()
         restore_pairs = connection.execute('SELECT id, backup_id, status FROM backup_restoretestrecord WHERE owner_id=? ORDER BY started_at DESC LIMIT 3', (profile.synthetic_owner_id,)).fetchall()
-        # Integrity is bounded by the same deadline. A timeout is UNKNOWN.
-        integrity = connection.execute('PRAGMA quick_check(1)').fetchone()[0] == 'ok'
-        foreign_keys = connection.execute('PRAGMA foreign_key_check').fetchone() is None
-    return dict(integrity=integrity and foreign_keys, lease=lease, heartbeat=heartbeat, jobs=jobs, failed_runs=failures,
+        # Expensive scans receive their own bounded budget after the metadata.
+        # In particular, low CPU quota can interrupt a healthy database scan.
+        deadline = time.monotonic() + INTEGRITY_TIMEOUT_SECONDS
+        integrity, integrity_reason = None, None
+        try:
+            integrity = connection.execute('PRAGMA quick_check(1)').fetchone()[0] == 'ok'
+            if integrity:
+                integrity = connection.execute('PRAGMA foreign_key_check').fetchone() is None
+        except sqlite3.DatabaseError as exc:
+            code = getattr(exc, 'sqlite_errorcode', None)
+            integrity = False if code in (sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB) else None
+            integrity_reason = (None if integrity is False else 'INTEGRITY_CHECK_INCOMPLETE'
+                if code in (sqlite3.SQLITE_INTERRUPT, sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+                else 'INTEGRITY_CHECK_UNAVAILABLE')
+    return dict(integrity=integrity, integrity_reason=integrity_reason, lease=lease, heartbeat=heartbeat, jobs=jobs, failed_runs=failures,
         valuation=valuation, snapshots=snapshots, source_opportunities=opportunities, backup_records=backup_records,
         restore=restore, backup_ids=backup_ids, restore_pairs=restore_pairs)
 
@@ -145,6 +158,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
     status = dict(schema_version=1, kind='TrialRuntimeStatusV1', sampled_at=started_at.isoformat(),
         scope_sha256=profile.scope_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
         status='UNKNOWN', database='UNKNOWN', notification='NOT_CONFIGURED', backup='UNKNOWN',
+        database_integrity='INCOMPLETE', database_integrity_reason=None,
         units={unit: dict(active=None, failed=None, restarts=None) for unit in _units(profile)},
         jobs=[], lease='UNKNOWN', tls_alive='UNKNOWN', tls_not_after=None,
         storage=dict(code_bytes=None, private_bytes=None, free_bytes=None),
@@ -171,7 +185,13 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
     db_requested_at = observe()
     try:
         db = db_reader(profile, now=db_requested_at)
-        status['database'] = 'OK' if db.get('integrity') is True else 'INTEGRITY_FAILED'
+        status['database'] = 'OK'
+        integrity = db.get('integrity')
+        status['database_integrity'] = 'PASSED' if integrity is True else 'FAILED' if integrity is False else 'INCOMPLETE'
+        status['database_integrity_reason'] = (db.get('integrity_reason') if db.get('integrity_reason')
+            in ('INTEGRITY_CHECK_INCOMPLETE', 'INTEGRITY_CHECK_UNAVAILABLE') else None)
+        if integrity is None:
+            status['reasons'].append(status['database_integrity_reason'] or 'INTEGRITY_CHECK_INCOMPLETE')
         status['failed_runs'] = _count(db.get('failed_runs'))
         expected_keys = {job['key'] for job in profile.jobs}
         for job in db.get('jobs', []):
@@ -276,11 +296,12 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
     storage = status['storage']
     if storage and all(value is not None for value in storage.values()) and not budget_allowed(**storage):
         status['reasons'].append('BUDGET_EXCEEDED')
-    if status['database'] == 'INTEGRITY_FAILED':
+    if status['database_integrity'] == 'FAILED':
         status['reasons'].append('INTEGRITY_FAILED')
     if any(reason in status['reasons'] for reason in ('EXPIRED', 'BUDGET_EXCEEDED', 'INTEGRITY_FAILED', 'UNAUTHORIZED_JOB')):
         status['status'] = 'STOP_REQUIRED'
-    elif (status['database'] == 'OK' and status['lease'] == 'CURRENT' and status['backup'] == 'LOCAL_ONLY'
+    elif (status['database'] == 'OK' and status['database_integrity'] == 'PASSED'
+        and status['lease'] == 'CURRENT' and status['backup'] == 'LOCAL_ONLY'
         and status['tls_alive'] == 'ALIVE' and status['tls_not_after'] and status['authorization_remaining_seconds']
         and len(status['jobs']) == len(profile.jobs) and all(item['enabled'] and item['last_success_at'] and item['overdue'] is False for item in status['jobs'])
         and all(u['active'] is True and u['failed'] is False and u['restarts'] is not None for u in status['units'].values())
@@ -311,6 +332,7 @@ def _public_status(status):
     """Drop arbitrary caller fields recursively, including exception text."""
     allowed = {
         'schema_version', 'kind', 'sampled_at', 'scope_sha256', 'rc_manifest_sha256', 'status', 'database',
+        'database_integrity', 'database_integrity_reason',
         'notification', 'backup', 'units', 'jobs', 'lease', 'tls_alive', 'tls_not_after', 'storage', 'resources',
         'failed_runs', 'authorization_remaining_seconds', 'starts_at', 'expires_at', 'source_calendar', 'source_dates', 'reasons',
         'source_opportunities', 'valuation', 'snapshots', 'snapshot_eligibility', 'backup_records', 'restore',

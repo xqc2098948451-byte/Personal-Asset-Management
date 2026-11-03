@@ -156,3 +156,106 @@ def test_candidate_nav_uses_generic_accepted_observation_not_six_only_metadata(e
     env['o'].accept(source, ev2, NAV('000834', contract.share_class, 'CNY', date(2026, 10, 28), Decimal('9')), observed_on=date(2026, 10, 30))
     assert candidate_nav(ctx, '000834', contract.share_class, 'CNY')['status'] == 'CONFLICT'
     assert candidate_nav(ctx, '000834', contract.share_class, 'CNY')['value'] is None
+
+
+def test_new_failed_job_supersedes_old_receipt_without_erasing_business_facts(confirmed_profile, system_browser, monkeypatch):
+    from tests.api.test_system_contracts import job, run
+    definition = job('purchase-constraint-refresh')
+    latest = run(definition, status='FAILED', error_category='JOB_ERROR',
+        started_at=datetime(2026, 11, 3, 4, 15, tzinfo=timezone.utc))
+    report = dict(receipt('PUBLISHED'), source_id='SOURCE04')
+    monkeypatch.setattr('pam.market.collection_reports.read_collection_reports', lambda _: {'SOURCE04': report})
+    summary = data(system_browser)['collectors']['confirmed_collection']
+    source = next(row for row in summary['sources'] if row['source_id'] == 'SOURCE04')
+    assert (source['status'], source['reason'], source['last_outcome']) == ('DEGRADED', 'JOB_ERROR', 'PUBLISHED')
+    assert source['last_attempt_at'] == latest.started_at.isoformat()
+    assert source['latest_job_status'] == 'FAILED'
+    assert source['business_dates'] == ['2026-10-18'] and source['counts']['received'] == 23
+    assert source['checked_at'] == report['checked_at']
+
+
+def test_expected_skips_do_not_make_complete_live_collection_partial(confirmed_profile, system_browser, monkeypatch):
+    from tests.api.test_system_contracts import job
+    for key in ('fund-nav-refresh', 'fund-universe-refresh', 'purchase-constraint-refresh',
+                'bond-quote-refresh', 'bond-contract-refresh'):
+        job(key)
+    reports = {source: dict(receipt('PUBLISHED'), source_id=source)
+        for source in ('SOURCE01', 'SOURCE02', 'SOURCE04')}
+    reports['SOURCE05'] = dict(receipt('SKIPPED'), source_id='SOURCE05', reason='SOURCE05_BUDGET_UNAVAILABLE')
+    reports['SOURCE06'] = dict(receipt('SKIPPED'), source_id='SOURCE06', reason='SOURCE06_REFERENCES_ALREADY_PRESENT')
+    monkeypatch.setattr('pam.market.collection_reports.read_collection_reports', lambda _: reports)
+    summary = data(system_browser)['collectors']['confirmed_collection']
+    assert summary['status'] == 'HEALTHY'
+    assert {row['last_outcome'] for row in summary['sources'] if row['source_id'] in ('SOURCE05', 'SOURCE06')} == {'SKIPPED'}
+
+
+def test_revision_maps_to_collection_without_inventing_policy_activation(system_env, system_browser):
+    from pam.market.confirmed_funds import resolve_confirmed_nav_contract
+    from pam.market.registry import register_source
+    registered = register_source(resolve_confirmed_nav_contract('000834').spec)
+    sources = data(system_browser)['collectors']['sources']
+    source = next(row for row in sources if row['source_id'] == str(registered.pk))
+    assert source['collection_source_id'] == 'SOURCE01'
+    assert source['enabled'] is None and source['enabled_reason'] == 'NO_BOUND_POLICY'
+    unknown = next(row for row in sources if row['source_id'] == str(system_env['source'].pk))
+    assert unknown['collection_source_id'] is None
+
+
+def test_all_explicitly_disabled_collection_is_skipped_not_a_failure(confirmed_profile, system_browser):
+    from tests.api.test_system_contracts import job
+    for key in ('fund-nav-refresh', 'fund-universe-refresh', 'purchase-constraint-refresh',
+                'bond-quote-refresh', 'bond-contract-refresh'):
+        job(key, enabled=False)
+    summary = data(system_browser)['collectors']['confirmed_collection']
+    assert (summary['status'], summary['reason']) == ('SKIPPED', 'COLLECTION_DISABLED')
+
+
+@pytest.mark.parametrize('outcome', ['RUNNING', 'SUCCEEDED', 'FAILED'])
+@pytest.mark.parametrize('has_report', [False, True])
+def test_latest_job_never_becomes_a_collection_receipt_outcome(confirmed_profile, system_browser, monkeypatch, outcome, has_report):
+    from tests.api.test_system_contracts import job, run
+    definition = job('fund-nav-refresh')
+    run(definition, status=outcome, started_at=datetime(2026, 11, 3, 4, 15, tzinfo=timezone.utc))
+    reports = {'SOURCE01': dict(receipt('PUBLISHED'), source_id='SOURCE01')} if has_report else {}
+    monkeypatch.setattr('pam.market.collection_reports.read_collection_reports', lambda _: reports)
+    source = next(row for row in data(system_browser)['collectors']['confirmed_collection']['sources'] if row['source_id'] == 'SOURCE01')
+    assert source['last_outcome'] == ('PUBLISHED' if has_report else None)
+    assert source['latest_job_status'] == outcome
+    if outcome == 'RUNNING':
+        assert (source['status'], source['reason']) == ('RUNNING', 'COLLECTION_RUNNING')
+    elif outcome == 'SUCCEEDED':
+        assert (source['status'], source['reason']) == ('UNKNOWN', 'LATEST_COLLECTION_REPORT_UNAVAILABLE')
+
+
+def test_collection_running_is_not_an_aggregate_failure(confirmed_profile, system_browser, monkeypatch):
+    from tests.api.test_system_contracts import job, run
+    definitions = {key: job(key) for key in ('fund-nav-refresh', 'fund-universe-refresh', 'purchase-constraint-refresh',
+        'bond-quote-refresh', 'bond-contract-refresh')}
+    run(definitions['fund-nav-refresh'], status='RUNNING', started_at=datetime(2026, 11, 3, 4, 15, tzinfo=timezone.utc))
+    reports = {source: dict(receipt('PUBLISHED'), source_id=source) for source in ('SOURCE01', 'SOURCE02', 'SOURCE04')}
+    reports['SOURCE05'] = dict(receipt('SKIPPED'), source_id='SOURCE05', reason='SOURCE05_BUDGET_UNAVAILABLE')
+    reports['SOURCE06'] = dict(receipt('SKIPPED'), source_id='SOURCE06', reason='SOURCE06_REFERENCES_ALREADY_PRESENT')
+    monkeypatch.setattr('pam.market.collection_reports.read_collection_reports', lambda _: reports)
+    summary = data(system_browser)['collectors']['confirmed_collection']
+    assert (summary['status'], summary['reason']) == ('RUNNING', 'COLLECTION_RUNNING')
+
+
+def test_unrecognized_future_job_state_stays_readable_and_unverified(confirmed_profile, monkeypatch):
+    from uuid import uuid4
+    from tests.api.test_system_contracts import job
+    from pam.api import system_health
+    from pam.jobs.models import JobRun
+    job('fund-nav-refresh')
+    latest = SimpleNamespace(pk=uuid4(), status='RETRY_PENDING', error_category='',
+        started_at=datetime(2026, 11, 3, 4, 15, tzinfo=timezone.utc), finished_at=None)
+    class FutureRows:
+        def exclude(self, **kwargs): return self
+        def order_by(self, *args): return self
+        def first(self): return latest
+    monkeypatch.setattr(JobRun.objects, 'filter', lambda **kwargs: FutureRows())
+    summary = system_health._confirmed_collection()
+    source = next(row for row in summary['sources'] if row['source_id'] == 'SOURCE01')
+    assert source['status'] == 'UNKNOWN'
+    assert source['reason'] == 'COLLECTION_JOB_STATE_UNVERIFIED'
+    assert source['latest_job_status'] == 'UNKNOWN'
+    assert source['last_outcome'] is None

@@ -19,10 +19,17 @@ const health = useResource(async () => readSystem(await client.request('/api/v1/
 const settings = useResource(async () => readSystem(await client.request('/api/v1/system/settings/'), settingsData))
 const risk = useResource(async () => readEnvelope(await client.request('/api/v1/risk/'), 'risk-goal-read-v1', currentData))
 const h = computed(() => health.value.value), s = computed(() => settings.value.value)
-const issues = computed(() => currentIssues(h.value, risk.value.value?.data ?? null, health.receivedAt.value))
-const grouped = computed(() => groupIssues(issues.value))
-const badCount = computed(() => issues.value.filter(item => item.status === '异常').length)
-const unknownCount = computed(() => issues.value.filter(item => item.status === '无法判断').length)
+const issues = computed(() => currentIssues(h.value, risk.value.value?.data ?? null, health.receivedAt.value, s.value))
+const issueSections = computed(() => [
+  { key: 'runtime', name: '当前运行问题', note: '仅列实际运行故障与无法验证的运行状态；按业务来源汇总。' },
+  { key: 'data', name: '数据与估值待核对', note: '保留新鲜度、业务输入与估值证据缺口，业务日期沿用原始事实。' },
+  { key: 'pending', name: '待配置与待交付', note: '保留必要配置、人工确认和交付事项，独立副本未交付仍需跟进。' },
+  { key: 'disabled', name: '未启用与已关闭', note: '依据明确的关闭或未启用记录展示。' },
+].map(section => ({ ...section, rows: issues.value.filter(item => item.section === section.key),
+  groups: groupIssues(issues.value.filter(item => item.section === section.key)) })))
+const runtimeIssues = computed(() => issues.value.filter(item => item.section === 'runtime'))
+const badCount = computed(() => runtimeIssues.value.filter(item => item.status === '异常').length)
+const unknownCount = computed(() => runtimeIssues.value.filter(item => item.status === '无法判断').length)
 const run = computed(() => h.value?.retention_maintenance.last_run)
 const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, { key: 'deleted_observations', name: '已提交删除观测', unit: '条' },
   { key: 'pruned_bodies', name: '已提交清理原文', unit: '份' }, { key: 'pruned_bytes', name: '已提交清理原文大小', unit: '字节' },
@@ -37,18 +44,20 @@ useAutoRefresh(refresh, () => health.busy.value || settings.busy.value || risk.b
     <div aria-label="允许设置读取反馈"><ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!s" :received-at="settings.receivedAt.value" @retry="settings.refresh" /></div>
     <section class="common-card monitor-summary"><div class="read-card-heading"><h2>系统监控</h2><button type="button" :disabled="health.busy.value || settings.busy.value || risk.busy.value" @click="refresh">重新检查</button></div>
       <p v-if="!h" role="status">系统健康资料暂不可用，当前状态无法判断。</p>
-      <template v-else><div class="monitor-stats"><div><span>运行状态</span><strong>{{ badCount ? '存在异常' : unknownCount || !risk.value.value ? '部分未知' : '正常' }}</strong></div>
-        <div><span>当前异常</span><strong>{{ badCount }}</strong></div><div><span>无法判断</span><strong>{{ unknownCount + (risk.value.value ? 0 : 1) }}</strong></div>
+      <template v-else><div class="monitor-stats"><div><span>运行状态</span><strong>{{ badCount ? '存在异常' : unknownCount ? '部分未知' : '正常' }}</strong></div>
+        <div><span>运行异常</span><strong>{{ badCount }}</strong></div><div><span>无法判断</span><strong>{{ unknownCount }}</strong></div>
+        <div><span>数据与估值待核对</span><strong>{{ issues.filter(item => item.section === 'data').length + (risk.value.value ? 0 : 1) }}</strong></div>
+        <div><span>待配置与待交付</span><strong>{{ issues.filter(item => item.section === 'pending').length }}</strong></div>
         <div><span>最近检查</span><strong>{{ when(health.receivedAt.value) }}</strong></div></div>
         <p v-if="!risk.value.value" class="read-note">风险与估值问题资料暂不可用，相关检查结果保留未知。<button type="button" @click="risk.refresh">重试读取</button></p>
       </template>
     </section>
-    <section class="common-card monitor-issues"><h2>当前问题</h2><p class="read-note">按检查日期、问题类别归类；业务数据日期仅用于核对来源。</p>
-      <p v-if="h && risk.value.value && !issues.length" class="read-empty">当前没有监测到异常或未知事项。</p>
+    <section v-for="section in issueSections" :key="section.key" class="common-card monitor-issues" :aria-label="section.name"><h2>{{ section.name }} · {{ section.rows.length }} 项</h2><p class="read-note">{{ section.note }}</p>
+      <p v-if="h && risk.value.value && !section.rows.length" class="read-empty">当前此组没有待处理事项。</p>
       <p v-else-if="!h" class="read-empty">系统健康读取失败，无法确认当前问题清单。</p>
-      <div v-for="group in grouped" :key="group.day" class="monitor-day"><h3>{{ group.day }}</h3>
+      <div v-for="group in section.groups" :key="group.day" class="monitor-day"><h3>{{ group.day }}</h3>
         <div v-for="category in group.categories" :key="category.name" class="monitor-category">
-          <details v-if="category.name === '数据源'" class="monitor-source-group"><summary><strong>数据源问题</strong> · {{ category.rows.length }} 项</summary>
+          <details v-if="category.name === '数据源'" class="monitor-source-group"><summary><strong>数据源事项</strong> · {{ category.rows.length }} 项</summary>
             <div class="table-scroll" tabindex="0" :aria-label="`${group.day} 数据源问题`"><table><thead><tr><th>状态</th><th>数据源</th><th>原因</th><th>最近有效业务日期</th></tr></thead><tbody>
               <tr v-for="item in category.rows" :key="item.id"><td><span class="status-badge" :data-state="item.status === '异常' ? 'RED' : 'NOT_EVALUATED'">{{ item.status }}</span></td><th scope="row">{{ item.source }}</th><td>{{ operationalReason(item.detail) }}</td><td>{{ present(item.businessDate) }}</td></tr>
             </tbody></table></div></details>

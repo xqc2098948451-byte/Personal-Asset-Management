@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime
 import json
+import re
 from uuid import UUID, uuid4, uuid5, NAMESPACE_URL
 
 from django.db import connection
@@ -151,7 +152,7 @@ def context_from(capture):
 def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_at, owners,
                    observation_ids=(), bond_quote_ids=(), bond_revision_ids=(), constraint_ids=(),
                    bond_metric_ids=(),bond_metrics_enabled=False,fund_disclosure_ids=(),
-                   windows=(), data_status=None, execution_policy=(),
+                   windows=(), data_status=None, data_status_reason=None, execution_policy=(),
                    expected_generation=None, expected_market_generation=None):
     """Return an immutable persisted capture only after exact inputs are protected.
 
@@ -166,6 +167,10 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
     else:policy_manifest={}
     if type(valuation_date) is not date or data_status not in ('FRESH', 'STALE', 'MISSING', 'CONFLICT'):
         raise ValueError('Explicit valuation date and data classification required.')
+    if data_status_reason is not None:
+        if type(data_status_reason) is not str or re.fullmatch('[A-Z][A-Z0-9_]{0,99}', data_status_reason) is None:
+            raise ValueError('Closed input data status reason required.')
+        policy_manifest['data_status_reason'] = data_status_reason
     if not isinstance(windows, tuple) or len(windows) > 32 or any(not isinstance(w, HistoryWindow) for w in windows):
         raise ValueError('Typed immutable windows required.')
     for values in (observation_ids, bond_quote_ids, bond_revision_ids, constraint_ids,bond_metric_ids,fund_disclosure_ids):
@@ -292,6 +297,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         revisions += tuple(RevisionRef('bond_instrument_revision', UUID(l['identity']), 1)
             for l in leaves if l['model'] == 'bond_instrument_revision')
         captured_status = 'CONFLICT' if any(l['conflicted'] for l in leaves) else data_status
+        if captured_status == 'CONFLICT' and data_status_reason is not None:
+            policy_manifest['data_status_reason'] = 'UNRESOLVED_CONFLICT'
         profile = digest(json_text(dict(market_generation=market_generation,
             data_status=captured_status, execution_policy=sorted([list(p) for p in execution_policy]),
             windows=window_payloads, selected_observation_ids=sorted(str(i) for i in observation_ids),**policy_manifest)))
