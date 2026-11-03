@@ -91,7 +91,7 @@ def quotes(ctx, query):
                 raise ValueError('BOND_METRIC_READ_BINDING')
             ready=calculated is not None and calculated.payload['status']=='READY'
             values=calculated.payload['metrics']if ready else{}
-            item[label + '_ytm'] = dict(value=values.get('ytm'),
+            item[label + '_ytm'] = dict(value=decimal_string(values.get('ytm')),
                 unit='DECIMAL_RATE', origin=row.ytm_origin if row else 'SYSTEM_CALCULATED',
                 status='EVALUATED'if ready else'NOT_EVALUATED',
                 reason=None if ready else calculated.payload['reason']if calculated else'BOND_METRICS_NOT_COMPUTED'if row else'ACCEPTED_QUOTE_SIDE_UNAVAILABLE',
@@ -101,7 +101,8 @@ def quotes(ctx, query):
                 reference_observed_at=calculated.reference.observed_at if calculated and calculated.reference else None,
                 computed_at=calculated.computed_at if calculated else None,
                 scope=calculated.payload['scope']if calculated else None,
-                modified_duration=values.get('modified_duration'),dv01_per_100=values.get('dv01_per_100'))
+                modified_duration=decimal_string(values.get('modified_duration')),
+                dv01_per_100=decimal_string(values.get('dv01_per_100')))
             item['quote_date'][label] = price['quote_date']
         output.append(item)
     return page(output, query)

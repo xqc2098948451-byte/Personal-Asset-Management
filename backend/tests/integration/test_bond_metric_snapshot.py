@@ -95,6 +95,41 @@ def test_quote_read_returns_persisted_yield_without_recalculation_or_writes(all_
     assert not any(q['sql'].lstrip().upper().startswith(('INSERT','UPDATE','DELETE'))for q in sql)
 
 
+def test_quote_read_normalizes_zero_yield_without_changing_immutable_cache(all_sources,monkeypatch):
+    import re
+    from types import SimpleNamespace
+    from django.test.utils import CaptureQueriesContext
+    from pam.api.bonds import quotes
+    from pam.core.transactions import run_short_write
+    from pam.market.bond_reference import ReferenceStore,HOST,PATH
+    from pam.market.http import PublicResponse
+    from pam.market.bond_metric_store import refresh_metrics
+    from tests.integration.test_all_source_market_backup import quote_metadata_fixture
+    q=quote_metadata_fixture(all_sources,buy='100').snapshot.sides.get(side='CLIENT_BUY')
+    raw=body(bondCode=q.instrument_code,intrstAccrlMethDesc='贴现',couponIntrstRate=0,
+        intrstPayPeriod=None,prcpl=99.44,bondAccruedDate='2026-01-25',bondMaturityDate='2027-01-25',
+        periodValDate=[int(datetime(2027,1,25,tzinfo=timezone.utc).timestamp()*1000)])
+    ReferenceStore(all_sources['store'],all_sources['owners']).publish(q.instrument_code,
+        PublicResponse(raw,{'content-type':'application/json'},'https://'+HOST+PATH,
+            datetime(2026,11,1,tzinfo=timezone.utc)),commit=run_short_write,stage_guard=lambda:None)
+    rows=refresh_metrics(all_sources['store'],at=datetime(2026,11,1,1,tzinfo=timezone.utc))
+    cached=next(r for r in rows if r.quote_id==q.pk)
+    assert cached.payload['status']=='READY'and 'E' in cached.payload['metrics']['ytm']
+    payload,hashed=cached.payload,cached.payload_hash
+    import pam.calculation.bonds.market_metrics as engine
+    monkeypatch.setattr(engine,'calculate_market_metrics',lambda *a,**kw:pytest.fail('GET must not solve yields'))
+    monkeypatch.setattr('pam.market.bond_metric_store.calculate_market_metrics',engine.calculate_market_metrics)
+    with CaptureQueriesContext(connection)as sql:
+        data,_=quotes.__wrapped__(SimpleNamespace(used=lambda *a:False),{'limit':10,'offset':0})
+    assert data[0]['client_buy_ytm']['value']=='0'
+    for side in('client_buy_ytm','client_sell_ytm'):
+        for key in('value','modified_duration','dv01_per_100'):
+            assert re.fullmatch(r'-?(?:0|[1-9]\d*)(?:\.\d+)?',data[0][side][key])
+    assert not any(q['sql'].lstrip().upper().startswith(('INSERT','UPDATE','DELETE'))for q in sql)
+    cached.refresh_from_db()
+    assert cached.payload==payload and cached.payload_hash==hashed
+
+
 @pytest.mark.parametrize('change',['frequency','redemption'])
 def test_ready_model_rejects_self_consistent_terms_that_disagree_with_reference(all_sources,change):
     from dataclasses import replace
