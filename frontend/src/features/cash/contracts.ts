@@ -1,6 +1,11 @@
 import { confirmation, holding } from '../read/assets'
 import { dataStatus, metric } from '../read/contracts'
-import { bool, day, decimal, invalid, list, nullable, oneOf, shape, text } from '../read/decode'
+import { bool, day, decimal, integer, invalid, list, nullable, oneOf, shape, text } from '../read/decode'
+
+export const cashCommandContext = shape({ schema_version: oneOf('cashflow-command-context-v1'), data_generation: integer,
+  data: shape({ configured: bool, enabled_plan_ids: list(text), pending_simulation_ids: list(text),
+    available_plans: list(shape({ plan_id: text, revision_id: text, fund_code: nullable(text), amount: decimal,
+      active: bool, frequency_kind: text, effective_date: day })) }) })
 
 const flow = shape({ schema_version: oneOf('cashflow-v1'), state: oneOf('READY', 'UNSET', 'UNAVAILABLE'),
   missing_reasons: list(text), balance: metric, monthly_income: metric, monthly_expense: metric,

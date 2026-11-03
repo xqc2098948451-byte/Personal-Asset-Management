@@ -100,6 +100,8 @@ def _project_cashflow(snapshot, valuation_date):
                 plan = plans.get(row.get('plan_id'))
                 if plan is None or not plan['enabled'] or not row.get('plan_revision_id') or minor <= 0:
                     raise ValueError('Simulation plan is unset or disabled.')
+                if plan['plan_revision_id'] != row['plan_revision_id'] or plan['amount'] != value:
+                    raise ValueError('Simulation plan revision or amount requires explicit reenable.')
                 simulation_date = (row['plan_id'], row['as_of_date'])
                 if simulation_date in simulation_dates:
                     raise ValueError('Simulation already recorded for this date.')
@@ -165,6 +167,48 @@ def snapshot_cashflow(owner_id, valuation_date, *, valuation_at=None):
     return {'schema_version': SCHEMA, 'events': [serialize_event(row) for row in rows]}
 
 
+def pending_actual_changes(snapshot, plans, accounts, lookup_revision):
+    """Detect any unmatched actual change after a simulated transfer.
+
+    Callers supply only their consistent capture or archive-local records. An
+    unchanged later confirmation must not hide an earlier unassociated purchase.
+    """
+    closed = {row['simulation_id'] for row in snapshot['events']
+              if row['kind'] in ('RECONCILE_INVESTMENT', 'CANCEL_SIMULATION')}
+    changed = set()
+    for simulation in snapshot['events']:
+        if simulation['kind'] != 'SIMULATED_INVESTMENT' or simulation['id'] in closed:
+            continue
+        plan = plans.get(simulation['plan_id'])
+        if plan is None:
+            changed.add(simulation['id'])
+            continue
+        for account in accounts:
+            if (account['reference']['entity_type'] != 'holding_revision'
+                    or account['entity']['fund_id'] != plan['fund_id']
+                    or account['entity']['module'] != plan['module']):
+                continue
+            identity, seen = account['reference']['id'], set()
+            for _ in range(1024):
+                row = lookup_revision(identity)
+                if row is None or identity in seen:
+                    raise ValueError('CASH_PENDING_REVISION_CLOSURE_MISSING')
+                seen.add(identity)
+                if row['published_generation'] <= simulation['generation']:
+                    break
+                previous = lookup_revision(row['previous_revision_id']) if row['previous_revision_id'] else None
+                if row['previous_revision_id'] and (previous is None
+                        or previous['published_generation'] >= row['published_generation']):
+                    raise ValueError('CASH_PENDING_REVISION_CLOSURE_MISSING')
+                if previous is None or any(previous[key] != row[key] for key in ('units_scaled', 'total_cost_minor')):
+                    changed.add(simulation['id'])
+                    break
+                identity = row['previous_revision_id']
+            else:
+                raise ValueError('CASHFLOW_RECONCILIATION_CHAIN_BOUND')
+    return sorted(changed)
+
+
 def record_cashflow(*, owner, value, write_guard=None):
     """Explicit owner command with durable idempotency and one generation CAS."""
     from .errors import ConfirmationError
@@ -225,6 +269,8 @@ def record_cashflow(*, owner, value, write_guard=None):
             event_amount = selected_plan.amount_minor
         if kind == 'SIMULATED_INVESTMENT':
             if projected['state'] == 'UNSET' or not any(plan['plan_id'] == plan_id and plan['enabled']
+                    and plan['plan_revision_id'] == str(selected_plan.pk)
+                    and plan['amount'] == Decimal(selected_plan.amount_minor) / 100
                     for plan in projected['simulation_plans']):
                 raise ConfirmationError('CASH_SIMULATION_UNSET', 409)
             _require_calendar(selected_plan.plan, business_date)

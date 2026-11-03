@@ -52,7 +52,11 @@ def cashflow_inputs(context, snapshot, positions, *, captured_actual_revisions=(
     selected = tuple(p for p in positions if p.asset_class != 'cash' or p.cash_kind == 'FIXED_EXPENSE')
     if projection['state'] == 'READY':
         economic = [(row, reference) for row, reference in zip(events, refs)
-            if row['kind'] not in ('SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN', 'RECONCILE_INVESTMENT')]
+            if row['kind'] not in ('SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN', 'RECONCILE_INVESTMENT',
+                                   'SIMULATED_INVESTMENT')]
+        # A simulated transfer creates a separate invested component. Anchor
+        # available cash to its last cash fact while retaining the full dated
+        # event vector, so both components keep distinct account identities.
         row, reference = economic[-1]
         selected += (ValuedPosition(reference, 'cash', projection['balance'], 'CNY', dates, refs,
             True, None, 'EMERGENCY', None, calculation_context_hash=context.input_hash),)

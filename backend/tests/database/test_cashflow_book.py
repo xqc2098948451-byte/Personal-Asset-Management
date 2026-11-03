@@ -125,3 +125,26 @@ def test_cashflow_write_guard_runs_before_idempotency_or_any_mutation(strategy_o
     with pytest.raises(RuntimeError, match='stale lease'):
         record_cashflow(owner=strategy_owner, value=command(), write_guard=stale_lease)
     assert read_generation() == 0 and CashflowEvent.objects.count() == 0
+
+
+def test_manual_simulation_rejects_new_plan_revision_without_reenable(strategy_browser, strategy_owner):
+    from pam.accounts.cashflow import record_cashflow
+    from pam.accounts.errors import ConfirmationError
+    from pam.accounts.models import CashflowEvent
+    from pam.core.transactions import read_generation
+    from tests.account_fixtures import accept, candidate, revise
+    value = candidate(code='017641')
+    value.update(period='2026-11', as_of='2026-11-03')
+    original, _ = accept(strategy_browser, value)
+    plan_id = original['dca_plans'][0]['plan_id']
+    record_cashflow(owner=strategy_owner, value=command(generation=1))
+    record_cashflow(owner=strategy_owner, value=command('SIMULATION_PLAN', None, generation=2, key='enable', plan_id=plan_id))
+    change, bases = revise(original, dca=True)
+    change.update(period='2026-11', as_of='2026-11-03')
+    change['dca_changes'][0].update(active=True, effective_date='2026-11-03')
+    accept(strategy_browser, change, bases, key='new-plan-version')
+    before = (CashflowEvent.objects.count(), read_generation())
+    with pytest.raises(ConfirmationError, match='CASH_SIMULATION_UNSET'):
+        record_cashflow(owner=strategy_owner, value=command('SIMULATED_INVESTMENT', None,
+            generation=read_generation(), key='changed-plan-simulation', plan_id=plan_id))
+    assert (CashflowEvent.objects.count(), read_generation()) == before

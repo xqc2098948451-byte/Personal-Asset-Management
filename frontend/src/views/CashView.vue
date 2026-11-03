@@ -46,7 +46,7 @@ const cashLabel = (kind: string) => kind === 'FIXED_EXPENSE' ? '每月固定支�
       <p v-if="flow?.last_check" class="read-note">最近校对 {{ flow.last_check.as_of_date }}：实际 {{ amount(flow.last_check.actual, 'CNY', 2) }}，模拟 {{ amount(flow.last_check.simulated, 'CNY', 2) }}，差额 {{ amount(flow.last_check.difference, 'CNY', 2) }}。工资到账后另记收入。</p>
       <MetricValue v-if="flow" compact label="模拟投资在途" :metric="flow.pending_investment" />
     </section>
-    <CashflowForm :transport="client" :generation="value.cash.data_generation" :configured="!!flow && flow.state !== 'UNSET'" :plans="flow?.available_plans ?? []" :enabled-plan-ids="flow?.simulation_plans.filter(plan => plan.enabled).map(plan => plan.plan_id) ?? []" :pending-ids="flow?.pending_simulation_ids ?? []" @saved="page.refresh" />
+    <CashflowForm :transport="client" @saved="page.refresh" />
     <section class="common-card"><div class="section-heading"><h2>账户 / 存放明细</h2><button data-cash-add type="button" @click="manual?.addHolding()">添加</button></div>
       <p class="read-note">旧账户事实保留，初次现金校对不会覆盖这些记录。每月固定支出按明细汇总，不计入现金资产。</p>
       <p v-if="!visibleRows.length" class="read-empty">暂无已确认现金明细。</p>

@@ -100,6 +100,34 @@ def test_same_date_different_confirmed_plans_are_separate_and_disabled_plan_cann
                  event('DISABLE_SIMULATION_PLAN', 20000), event('SIMULATED_INVESTMENT', 20000)])
 
 
+def test_changed_plan_revision_or_amount_requires_explicit_reenable():
+    for changes in ({'plan_revision_id': ACTUAL}, {'amount_minor': 30000}):
+        simulation = event('SIMULATED_INVESTMENT', 20000)
+        simulation.update(changes)
+        with pytest.raises(ValueError, match='revision or amount'):
+            project([event('BASELINE', 100000), event('SIMULATION_PLAN', 20000), simulation])
+
+
+def test_pending_actual_change_cannot_be_hidden_by_later_unchanged_confirmation():
+    from pam.accounts.cashflow import pending_actual_changes
+    events = [event('BASELINE', 100000), event('SIMULATION_PLAN', 20000),
+              event('SIMULATED_INVESTMENT', 20000)]
+    events = [dict(row, generation=n+1) for n,row in enumerate(events)]
+    accounts = [{'reference': {'entity_type': 'holding_revision', 'id': 'current'},
+                 'entity': {'fund_id': 'fund', 'module': 'equity'}}]
+    plans = {PLAN: {'fund_id': 'fund', 'module': 'equity'}}
+    revisions = {
+        'current': dict(previous_revision_id='purchase', published_generation=5, units_scaled=120, total_cost_minor=120000),
+        'purchase': dict(previous_revision_id='before', published_generation=4, units_scaled=120, total_cost_minor=120000),
+        'before': dict(previous_revision_id=None, published_generation=1, units_scaled=100, total_cost_minor=100000),
+    }
+    snapshot = {'schema_version': 'cashflow-v1', 'events': events}
+    assert pending_actual_changes(snapshot, plans, accounts, revisions.get) == [events[-1]['id']]
+    revisions['purchase'].update(units_scaled=100, total_cost_minor=100000)
+    revisions['current'].update(units_scaled=100, total_cost_minor=100000)
+    assert pending_actual_changes(snapshot, plans, accounts, revisions.get) == []
+
+
 def test_cashflow_rejects_mutated_identity_and_nonadvancing_generation():
     from pam.accounts.cashflow import project_cashflow
     baseline = event('BASELINE', 100000)

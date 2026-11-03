@@ -48,3 +48,38 @@ def test_pre_closure_capture_keeps_historical_semantics(publication_env):
     computed = dict(calculate(capture(e)).metrics)
     assert 'cashflow.balance' not in computed
     assert computed['allocation.pending_cash'].value == Decimal('1000')
+
+
+def test_capture_detects_unassociated_purchase_under_later_unchanged_revision(strategy_owner, strategy_browser):
+    from datetime import date, timedelta
+    from pam.accounts.cashflow import record_cashflow
+    from pam.core.values import utc_now
+    from pam.core.transactions import read_generation
+    from pam.calculation.inputs import capture_inputs
+    from pam.market.retention import OwnerRegistry
+    from pam.strategy.models import StrategyVersion
+    from tests.account_fixtures import accept, candidate, revise, money
+    from tests.database.test_cashflow_book import command
+    value = candidate(code='017641')
+    value.update(period='2026-11', as_of='2026-11-03')
+    value['changes'][0]['total_cost'] = money('100')
+    value['dca_changes'][0]['amount'] = money('100')
+    first, _ = accept(strategy_browser, value)
+    plan = first['dca_plans'][0]['plan_id']
+    record_cashflow(owner=strategy_owner, value=command(generation=read_generation()))
+    record_cashflow(owner=strategy_owner, value=command('SIMULATION_PLAN', None,
+        generation=read_generation(), key='enable', plan_id=plan))
+    simulation = record_cashflow(owner=strategy_owner, value=command('SIMULATED_INVESTMENT', None,
+        generation=read_generation(), key='simulate', plan_id=plan))
+    changed, bases = revise(first, cost='200', units='20')
+    changed.update(period='2026-11', as_of='2026-11-03')
+    purchased, _ = accept(strategy_browser, changed, bases, key='actual-purchase')
+    unchanged, bases = revise(purchased, cost='200', units='20')
+    bases[unchanged['changes'][0]['holding_id']]['dca_revision'] = first['dca_plans'][0]['revision_id']
+    unchanged.update(period='2026-11', as_of='2026-11-03')
+    accept(strategy_browser, unchanged, bases, key='unchanged-reconfirmation')
+    captured = capture_inputs(owner_id=strategy_owner.pk,
+        strategy_version_id=StrategyVersion.objects.get(source='INITIAL').pk,
+        valuation_date=date(2026,11,3), valuation_at=utc_now()+timedelta(seconds=1),
+        owners=OwnerRegistry(), data_status='FRESH', calculation_closure_enabled=True)
+    assert json.loads(captured.manifest)['cashflow_pending_actual_changes'] == [simulation['id']]

@@ -27,6 +27,7 @@ urlpatterns = [
     path('gold/', gold.gold, name='gold'),
     path('cash/', cash.cash, name='cash'),
     path('cash/events/', cash.record_event, name='cash-event'),
+    path('cash/command-context/', cash.command_context, name='cash-command-context'),
     path('risk/', risk.risk, name='risk'),
     path('goals/', goals.goals, name='goals'),
 ]

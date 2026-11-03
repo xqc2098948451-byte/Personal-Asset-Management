@@ -195,7 +195,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         accounts = account_inputs(owner_id)
         confirmations = confirmation_inputs(owner_id)
         if calculation_closure_enabled:
-            from pam.accounts.cashflow import snapshot_cashflow
+            from pam.accounts.cashflow import snapshot_cashflow, pending_actual_changes
             from .closure_inputs import POLICY
             policy_manifest.update(calculation_closure_policy=POLICY,
                 cashflow=snapshot_cashflow(owner_id, valuation_date, valuation_at=valuation_at))
@@ -221,31 +221,22 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                 else:
                     raise ValueError('CASHFLOW_RECONCILIATION_CHAIN_BOUND')
             policy_manifest['cashflow_actual_revisions'] = sorted(represented)
-            closed = {r['simulation_id'] for r in policy_manifest['cashflow']['events']
-                if r['kind'] in ('RECONCILE_INVESTMENT', 'CANCEL_SIMULATION')}
-            pending = [r for r in policy_manifest['cashflow']['events']
-                if r['kind'] == 'SIMULATED_INVESTMENT' and r['id'] not in closed]
-            pending_changes = []
-            plans = {str(r.pk): r for r in DCAPlan.objects.filter(pk__in=[r['plan_id'] for r in pending])}
-            for simulation in pending:
-                plan = plans.get(simulation['plan_id'])
-                if plan is None:
-                    pending_changes.append(simulation['id'])
-                    continue
-                for account in accounts:
-                    if (account['reference']['entity_type'] != 'holding_revision'
-                            or account['entity']['fund_id'] != str(plan.fund_id)
-                            or account['entity']['module'] != plan.module):
-                        continue
-                    confirmation_generation = AccountConfirmation.objects.values_list('published_generation', flat=True).get(
-                        pk=account['data']['confirmation_id'])
-                    if confirmation_generation <= simulation['generation']:
-                        continue
-                    previous = HoldingRevision.objects.filter(pk=account['data']['previous_revision_id']).values(
-                        'units_scaled', 'total_cost_minor').first() if account['data']['previous_revision_id'] else None
-                    if previous is None or any(previous[key] != account['data'][key] for key in ('units_scaled','total_cost_minor')):
-                        pending_changes.append(simulation['id'])
-            policy_manifest['cashflow_pending_actual_changes'] = sorted(set(pending_changes))
+            plans = {str(r.pk): {'fund_id': str(r.fund_id), 'module': r.module}
+                for r in DCAPlan.objects.filter(owner_id=owner_id,
+                    pk__in=[r['plan_id'] for r in policy_manifest['cashflow']['events'] if r['plan_id']])}
+            revision_cache = {}
+            def lookup_cash_revision(identity):
+                if identity not in revision_cache:
+                    row = HoldingRevision.objects.filter(pk=identity, holding__owner_id=owner_id).values(
+                        'previous_revision_id', 'units_scaled', 'total_cost_minor',
+                        'confirmation__published_generation').first()
+                    revision_cache[identity] = ({
+                        'previous_revision_id': str(row['previous_revision_id']) if row['previous_revision_id'] else None,
+                        'units_scaled': row['units_scaled'], 'total_cost_minor': row['total_cost_minor'],
+                        'published_generation': row['confirmation__published_generation']} if row else None)
+                return revision_cache[identity]
+            policy_manifest['cashflow_pending_actual_changes'] = pending_actual_changes(
+                policy_manifest['cashflow'], plans, accounts, lookup_cash_revision)
         leaves, refs, rows_by_id = [], [], {}
         if yield_benchmark_id is not None:
             from pam.market.yield_models import YieldBenchmarkSnapshot

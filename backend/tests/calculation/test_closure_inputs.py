@@ -36,6 +36,13 @@ def test_cashflow_summary_keeps_pending_conservation_and_actual_event_date():
     assert metrics['cashflow.pending_investment'].value == D('20')
     assert metrics['cashflow.balance'].as_of_date == DAY
     assert summary['pending_simulation_ids'] == [events[-1]['id']]
+    from pam.calculation.allocation import AllocationInput, AllocationStrategy, calculate_allocation
+    allocation = calculate_allocation(ctx, AllocationInput(
+        AllocationStrategy(ctx.strategy_version_ref, True), positions, (), True,
+        cash_configured=True, cashflow_semantics=True))
+    assert allocation.personal_total.value == D('100')
+    assert allocation.cash_total.value == D('80')
+    assert allocation.pending_investment.value == D('20')
 
 
 def test_unrepresented_reconciliation_does_not_silently_drop_investment():

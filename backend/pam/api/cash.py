@@ -5,6 +5,7 @@ from .metrics import metric
 from pam.accounts.api import _body, endpoint
 from pam.accounts.cashflow import record_cashflow
 from django.http import JsonResponse
+from django.db import transaction
 
 
 @asset_get()
@@ -40,5 +41,56 @@ def record_event(request):
     result = record_cashflow(owner=request.user, value=_body(request, keys))
     response = JsonResponse({'schema_version': 'cashflow-command-v1', 'data': result,
         'data_generation': result['generation'], 'request_id': request.request_id}, status=201)
+    response['Cache-Control'] = 'no-store'
+    return response
+
+
+@endpoint('GET')
+def command_context(request):
+    """Current command metadata, independent of the published valuation snapshot."""
+    from pam.accounts.cashflow import MAX_EVENTS
+    from pam.accounts.confirmation import current_revision
+    from pam.accounts.errors import ConfirmationError
+    from pam.accounts.models import CashflowEvent, DCAPlan, DCAPlanRevision
+    from pam.core.transactions import read_generation
+    from .metrics import scaled_fact
+    if request.GET:
+        raise ConfirmationError()
+    with transaction.atomic():
+        events = list(CashflowEvent.objects.filter(owner=request.user).order_by('published_generation')
+            .values('id', 'kind', 'simulation_id', 'plan_id', 'plan_revision_id')[:MAX_EVENTS + 1])
+        if len(events) > MAX_EVENTS:
+            raise ConfirmationError('CASH_COMMAND_CONTEXT_UNAVAILABLE', 503)
+        enabled, pending = {}, set()
+        configured = False
+        for row in events:
+            if row['kind'] == 'BASELINE':
+                configured = True
+            elif row['kind'] in ('SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN'):
+                enabled[row['plan_id']] = row['plan_revision_id'] if row['kind'] == 'SIMULATION_PLAN' else None
+            elif row['kind'] == 'SIMULATED_INVESTMENT':
+                pending.add(row['id'])
+            elif row['kind'] in ('RECONCILE_INVESTMENT', 'CANCEL_SIMULATION'):
+                pending.discard(row['simulation_id'])
+        plans, enabled_ids = [], []
+        identities = list(DCAPlan.objects.filter(owner=request.user).select_related('fund', 'holding')
+            .order_by('id')[:MAX_EVENTS + 1])
+        if len(identities) > MAX_EVENTS:
+            raise ConfirmationError('CASH_COMMAND_CONTEXT_UNAVAILABLE', 503)
+        for plan in identities:
+            if plan.holding_id and plan.holding.archived_at is not None:
+                continue
+            revision = current_revision(plan, DCAPlanRevision, 'plan')
+            if revision is None:
+                continue
+            plans.append(dict(plan_id=str(plan.pk), revision_id=str(revision.pk), fund_code=plan.fund.fund_code,
+                amount=scaled_fact(revision.amount_minor, 2), active=revision.active,
+                frequency_kind=revision.frequency_kind, effective_date=revision.effective_date.isoformat()))
+            if revision.active and enabled.get(plan.pk) == revision.pk:
+                enabled_ids.append(str(plan.pk))
+        generation = read_generation()
+    response = JsonResponse(dict(schema_version='cashflow-command-context-v1', data_generation=generation,
+        request_id=request.request_id, data=dict(configured=configured, available_plans=plans,
+            enabled_plan_ids=enabled_ids, pending_simulation_ids=sorted(map(str, pending)))))
     response['Cache-Control'] = 'no-store'
     return response
