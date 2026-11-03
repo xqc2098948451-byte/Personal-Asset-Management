@@ -308,7 +308,8 @@
       "choices": [
         "MARKET_MEDIAN",
         "FIXED_RANGE",
-        "DISABLED"
+        "DISABLED",
+        "WEIGHTED_BENCHMARK"
       ]
     },
     "bond.ytm.lower": {

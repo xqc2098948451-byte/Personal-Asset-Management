@@ -41,6 +41,11 @@ def _contract_for_version(version):
 def _snapshot_contract(database):
     # The old NAV-only writer remains byte/schema compatible. An admitted EID
     # source or any new business/intent data always chooses the explicit v2.
+    additive = ('market_yieldbenchmarksnapshot', 'market_yieldcollectionattempt',
+                'market_yieldwirereceipt', 'market_yieldcollectionresult')
+    if any(database.execute(f'PRAGMA table_info("{table}")').fetchone() and
+            database.execute(f'SELECT 1 FROM "{table}" LIMIT 1').fetchone() for table in additive):
+        return _contract_for_version(2)
     if any(database.execute(f'SELECT 1 FROM "market_{name}" LIMIT 1').fetchone()
             for name in contract.UNSUPPORTED) or database.execute(
                 "SELECT 1 FROM market_marketsource WHERE identifier LIKE 'eid-nav-%' "
@@ -342,10 +347,10 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
-    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION
+    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION
     if contract.SCHEMA_VERSION==2 and any((table in tables)!=(list(migration)in manifest['migrations']) for table,migration in (
             ('market_bondreferencesnapshot',REFERENCE_MIGRATION),('market_bondmetricsnapshot',METRIC_MIGRATION),
-            ('market_funddisclosure',FUND_DISCLOSURE_MIGRATION))):
+            ('market_funddisclosure',FUND_DISCLOSURE_MIGRATION),('market_yieldbenchmarksnapshot',YIELD_MIGRATION))):
         raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
     if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-'))
@@ -389,11 +394,17 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             raise RestoreInvalid('MARKET_LATEST body changed during source validation.')
         return data
     contract.validate_body_provenance(tables, read_verified_body, manifest['snapshot_at'])
-    _validate_projection(manifest, tables)
+    _validate_projection(manifest, tables, personal_tables)
+    if contract.SCHEMA_VERSION == 2:
+        from .schema_compat import YIELD_RUNTIME_MIGRATION
+        audit_tables = set(manifest['projection']['audit_only'])
+        expected_runtime = list(YIELD_RUNTIME_MIGRATION) in manifest['migrations']
+        if any((table in audit_tables) != expected_runtime for table in contract.YIELD_RUNTIME_AUDIT):
+            raise RestoreInvalid('MARKET_LATEST yield runtime audit/schema differs.')
     return manifest, tables
 
 
-def _validate_projection(manifest, tables):
+def _validate_projection(manifest, tables, personal_tables=None):
     contract = _contract_for_version(manifest['schema_version'])
     projection = manifest['projection']
     fields = {'mode', 'source_counts', 'omitted_counts', 'source_table_hashes', 'audit_only',
@@ -407,7 +418,7 @@ def _validate_projection(manifest, tables):
         raise RestoreInvalid('MARKET_LATEST projection declaration differs.')
     inventory=set(contract.TABLES)
     if contract.SCHEMA_VERSION==2:
-        for table in ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure'):
+        for table in contract.OPTIONAL_TABLES:
             if table not in tables:inventory.remove(table)
     for key in ('source_counts', 'omitted_counts', 'source_table_hashes'):
         if type(projection[key]) is not dict or set(projection[key]) != inventory:
@@ -418,7 +429,10 @@ def _validate_projection(manifest, tables):
                 not 0 <= omitted <= source or source - omitted != len(tables[table]['rows']) or
                 not personal.SHA256.fullmatch(projection['source_table_hashes'][table])):
             raise RestoreInvalid('MARKET_LATEST projection count/hash differs.')
-    if type(projection['audit_only']) is not dict or set(projection['audit_only']) != set(contract.AUDIT_ONLY):
+    audit_inventories = (set(contract.AUDIT_ONLY),)
+    if contract.SCHEMA_VERSION == 2:
+        audit_inventories += (set(contract.AUDIT_ONLY) - set(contract.YIELD_RUNTIME_AUDIT),)
+    if type(projection['audit_only']) is not dict or set(projection['audit_only']) not in audit_inventories:
         raise RestoreInvalid('MARKET_LATEST audit inventory differs.')
     for info in projection['audit_only'].values():
         if (type(info) is not dict or set(info) != {'count', 'sha256'} or type(info['count']) is not int or
@@ -438,7 +452,7 @@ def _validate_projection(manifest, tables):
         if (type(item) is not dict or set(item) != {'identity', 'reason'} or type(item['identity']) is not str or
                 len(item['identity']) > 128 or item['reason'] not in {*contract.PIN_CLASSES,
                     'BODY_REFERENCE', 'SHARED_BODY_OR_LOW_FREQUENCY_CLOSURE', 'PREDECLARED_WU040_LEGACY_FIXTURE',
-                    'CURRENT_LOW_FREQUENCY_CLOSURE', 'UNRELEASED_OWNER_PRESERVED'}):
+                    'CURRENT_LOW_FREQUENCY_CLOSURE', 'UNRELEASED_OWNER_PRESERVED', 'PERSONAL_CAPTURE_CLOSURE'}):
             raise RestoreInvalid('MARKET_LATEST exception declaration differs.')
     if manifest['retention_state'] != ('PARTIAL_PROTECTED' if manifest['exceptions'] else 'LATEST_ONLY'):
         raise RestoreInvalid('MARKET_LATEST retention declaration differs.')
@@ -463,6 +477,9 @@ def _validate_projection(manifest, tables):
         if (row['evidence_id'], 'CURRENT_LOW_FREQUENCY_CLOSURE') not in declared:
             raise RestoreInvalid('MARKET_LATEST current low-frequency closure omitted.')
     if contract.SCHEMA_VERSION == 2:
+        from .calculation_closure import yield_capture_ids
+        if any((identity,'PERSONAL_CAPTURE_CLOSURE') not in declared for identity in yield_capture_ids(personal_tables)):
+            raise RestoreInvalid('MARKET_LATEST personal yield protection exception omitted.')
         contract.validate_projection_extra(projection,tables)
 
 

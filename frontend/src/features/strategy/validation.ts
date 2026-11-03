@@ -75,9 +75,11 @@ export function crossFieldErrors(candidate: Candidate, invalid: Record<string, s
   if (valid('bond.ytm.mode')) {
     const inactive = mode === null || mode === 'DISABLED'
       ? [...fixed, ...reference, 'bond.ytm.lower_tolerance', 'bond.ytm.upper_tolerance']
-      : mode === 'MARKET_MEDIAN' ? fixed : reference
+      : mode === 'WEIGHTED_BENCHMARK' ? [...fixed, ...reference] : mode === 'MARKET_MEDIAN' ? fixed : reference
     const conflicts = inactive.filter(has)
-    if (conflicts.length) add(['bond.ytm.mode', ...conflicts], mode === 'MARKET_MEDIAN'
+    if (conflicts.length) add(['bond.ytm.mode', ...conflicts], mode === 'WEIGHTED_BENCHMARK'
+      ? '加权基准使用已确认的固定权重，请清空旧固定上下限和中位数参考样本；容忍值可保持未设置。'
+      : mode === 'MARKET_MEDIAN'
       ? '市场中位数模式不使用固定YTM上下限，请清空固定上下限，或改用固定区间模式。'
       : mode === 'FIXED_RANGE' ? '固定区间模式不使用中位数参考样本，请清空参考样本字段，或改用市场中位数模式。'
         : 'YTM未配置或已禁用，请清空YTM上下限、容忍值和参考样本字段，或选择需要的控制模式。')

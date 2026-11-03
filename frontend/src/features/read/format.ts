@@ -1,6 +1,6 @@
 import type { Json } from './decode'
 export const names: Record<string, string> = { equity: '股票', bond: '债券', gold: '黄金', cash: '投资现金',
-  sp500: 'S&P 500', nasdaq100: 'Nasdaq 100', china_low_vol_dividend: '中国低波红利', EMERGENCY: '应急现金',
+  sp500: 'S&P 500', nasdaq100: 'Nasdaq 100', china_low_vol_dividend: '中国低波红利', EMERGENCY: '现金余额（旧记录）',
   INVESTMENT: '投资现金', PENDING_ALLOCATION: '待分配现金', FIXED_EXPENSE: '固定支出', ALLOCATION: '配置', BOND_DURATION: '债券久期',
   BOND_YTM: '债券收益率', LIQUIDITY: '流动性', EXECUTION: '执行约束', portfolio: '组合',
   HEALTHY: '正常', PARTIAL: '部分可用', DEGRADED: '异常', UNKNOWN: '未知', NOT_AVAILABLE: '不可用',
@@ -14,7 +14,7 @@ export const names: Record<string, string> = { equity: '股票', bond: '债券',
   NOT_APPLICABLE: '不适用', ORIGINAL: '原件', CURRENT_CORRECTED_VIEW: '当前更正视图',
   MARKET_RECOVERED: '市场状态恢复', STRATEGY_SUPERSEDED: '策略版本替代',
   YES: '是', NO: '否', HOLDING: '基金持仓', CASH: '现金', NONE: '无', MISSING: '缺失', CONFLICT: '冲突',
-  COMPLETE: '完整', INCOMPLETE: '不完整', MARKET_MEDIAN: '市场中位数参考', FIXED_RANGE: '固定区间', DISABLED: '关闭',
+  COMPLETE: '完整', INCOMPLETE: '不完整', MARKET_MEDIAN: '市场中位数参考', WEIGHTED_BENCHMARK: '加权基准', FIXED_RANGE: '固定区间', DISABLED: '关闭',
   account: '账户事实', nav: '基金净值', valuation_reference: '估值参考',
 }
 export const label = (value: string | null | undefined): string => value == null || value === '' ? '未提供' : value.startsWith('holding_') ? '持仓' : names[value] ?? value
@@ -59,6 +59,9 @@ export function reason(value: string | null | undefined): string {
     MATURITY_STRUCTURE_NOT_PERSISTED_IN_RUN: '当前估值批次未保存期限结构',
     DURATION_CONTRIBUTION_NOT_PERSISTED_IN_RUN: '当前估值批次未保存久期贡献',
     DV01_CONTRIBUTION_NOT_PERSISTED_IN_RUN: '当前估值批次未保存 DV01 贡献',
+    YIELD_NO_COMPLETE_BUNDLE: '尚无同一业务日期的完整五类收盘收益率曲线',
+    WEIGHTED_REFERENCE_OLDER_DATE: '沿用较早业务日期的有效加权基准',
+    DURATION_BOUNDS_UNSET: '久期上下限尚未设置，目标久期无法计算',
     LIQUIDITY_ASSESSMENT_NOT_PERSISTED_IN_RUN: '当前估值批次未保存流动性评估',
     INDEX_DISPLAY_OUTPUT_NOT_PERSISTED_IN_RUN: '当前估值批次未保存指数展示数据',
     BACKUP_PROVIDER_NOT_IMPLEMENTED_WU039: '备份与恢复提供方尚未接入', NEVER_RUN: '尚无运行记录',

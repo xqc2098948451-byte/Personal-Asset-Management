@@ -13,6 +13,30 @@ from .context import (CalculationContext, CalculatedMetric, InputDate, Reason, Y
 ZERO, ONE = Decimal(0), Decimal(1)
 
 
+def cash_living_expense_coverage(context, cash_total, monthly_fixed_expense):
+    """UDR-015 v2 coverage; legacy emergency goal metrics remain reproducible."""
+    sources = tuple(source for source in (cash_total, monthly_fixed_expense) if source is not None)
+    for source in sources:
+        if not isinstance(source, CalculatedMetric) or source.context != context:
+            raise ValueError('Cash coverage dependencies must share the captured context.')
+    if cash_total is not None and cash_total.unit != 'CNY':
+        raise ValueError('Available cash must be CNY.')
+    if monthly_fixed_expense is not None and monthly_fixed_expense.unit != 'CNY_PER_MONTH':
+        raise ValueError('Fixed expense must be CNY_PER_MONTH.')
+    reason = ('CASH_BASELINE_UNSET' if cash_total is None else cash_total.not_evaluated_reason)
+    if reason is None:
+        reason = (Reason.EXPENSE_MISSING if monthly_fixed_expense is None
+                  else monthly_fixed_expense.not_evaluated_reason or
+                  (Reason.EXPENSE_NONPOSITIVE if monthly_fixed_expense.value <= ZERO else None))
+    value = None
+    if reason is None:
+        value, reason = evaluate_decimal(lambda: cash_total.value / monthly_fixed_expense.value)
+    return make_metric(context, value, 'months', tuple(d for source in sources for d in source.input_dates),
+        tuple(ref for source in sources for ref in source.provenance),
+        inputs={'purpose': 'cash_coverage_udr015_v2', 'dependencies': tuple(source.input_hash for source in sources)},
+        reason=reason)
+
+
 @dataclass(frozen=True)
 class GoalDefinition:
     strategy_version_ref: EntityRef

@@ -30,6 +30,7 @@ TABLES = {
     'accounts_bondinstrument': tuple('id bond_code created_at'.split()),
     'accounts_cashposition': tuple('id owner_id cash_kind created_at'.split()),
     'accounts_cashpositionrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference position_id confirmation_id amount_minor currency cash_kind storage_label planned_use intended_asset_class intended_equity_bucket operation'.split()),
+    'accounts_cashflowevent': tuple('id owner_id kind as_of_date amount_minor label simulation_id actual_revision_id plan_id plan_revision_id idempotency_key request_hash published_generation created_at'.split()),
     'accounts_dcaplan': tuple('id holding_id owner_id module fund_id created_at'.split()),
     'accounts_dcaplanrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference plan_id confirmation_id amount_minor frequency_kind frequency_schema_version active effective_date'.split()),
     'accounts_fundinstrument': tuple('id fund_code created_at'.split()),
@@ -120,6 +121,8 @@ def projection(database):
     tables = {}
     for table, columns in TABLES.items():
         actual = {row[1] for row in database.execute(f'PRAGMA table_info("{table}")')}
+        if table == 'accounts_cashflowevent' and not actual:
+            continue  # Exact historical schema; never manufacture a baseline.
         if table == 'accounts_dcaplan' and actual == set(LEGACY_DCA_COLUMNS):
             columns = LEGACY_DCA_COLUMNS
         if table == 'accounts_cashpositionrevision':
@@ -138,11 +141,13 @@ def projection(database):
 
 
 def validate_tables(tables):
-    if type(tables) is not dict or set(tables) != set(TABLES):
+    if type(tables) is not dict or set(tables) not in (set(TABLES), set(TABLES) - {'accounts_cashflowevent'}):
         raise RestoreInvalid('PERSONAL table allowlist differs.')
     models = {m._meta.db_table: m for m in apps.get_models(include_auto_created=True)}
     total = 0
     for table in TABLES:
+        if table not in tables:
+            continue
         columns = table_columns(tables, table)
         value = tables[table]
         if (type(value) is not dict or set(value) != {'columns', 'rows'} or
@@ -170,6 +175,8 @@ def validate_tables(tables):
                     raise RestoreInvalid('PERSONAL text scalar is invalid.')
         if rows != sorted(rows, key=canonical):
             raise RestoreInvalid('PERSONAL row order is not canonical.')
+    from .calculation_closure import validate_personal_closure
+    validate_personal_closure(tables)
 
 
 def table_hashes(tables):

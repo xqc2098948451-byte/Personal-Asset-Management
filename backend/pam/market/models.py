@@ -901,3 +901,6 @@ class SourceRefreshAttempt(models.Model):
             models.UniqueConstraint(fields=('policy', 'local_date', 'local_hour'), name='source_refresh_spent_hour'),
             models.CheckConstraint(condition=models.Q(local_hour__lte=23), name='source_refresh_valid_hour'),
         ]
+
+
+from .yield_models import YieldBenchmarkSnapshot, YieldCollectionAttempt, YieldWireReceipt, YieldCollectionResult

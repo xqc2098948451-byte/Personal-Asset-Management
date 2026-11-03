@@ -37,6 +37,7 @@ MAX_PRIVATE_BYTES = legacy.MAX_PRIVATE_BYTES
 STATE_COLUMNS = legacy.STATE_COLUMNS
 TABLES = {**legacy.TABLES,
 'market_funddisclosure': tuple('id source_id evidence_id catalog_evidence_id kind parent_code document_id source_date payload payload_hash observed_at'.split()),
+'market_yieldbenchmarksnapshot': tuple('id business_date payload payload_hash captured_at'.split()),
 'market_bondmetricsnapshot': tuple('id quote_id reference_id input_key payload payload_hash computed_at'.split()),
 'market_bondreferencesnapshot': tuple('id source_id evidence_id code payload payload_hash observed_at'.split()),
 'market_pinrelease': tuple('group owner_id reason released_at'.split()),
@@ -62,26 +63,36 @@ TABLES = {**legacy.TABLES,
 'market_bondquotepublication': tuple('id snapshot_id created_at'.split()),
 'market_bondquotecurrent': tuple('id source_id instrument_code side price_basis currency face_unit quote_id previous_quote_id'.split()),
 }
-AUDIT_ONLY = {**legacy.AUDIT_ONLY,
+YIELD_RUNTIME_AUDIT = {
+'market_yieldcollectionattempt': tuple('id local_date claimed_at source_key request_budget'.split()),
+'market_yieldwirereceipt': tuple('id attempt_id sequence request_url claimed_at'.split()),
+'market_yieldcollectionresult': tuple('id attempt_id status reason request_count snapshot_id completed_at'.split()),
+}
+AUDIT_ONLY = {**legacy.AUDIT_ONLY, **YIELD_RUNTIME_AUDIT,
 'market_bondquoterefreshstate': tuple('source_id snapshot_id raw_evidence_id request_context_date outcome attempted_at'.split()),
 }
 UNSUPPORTED = ('bondquoterefreshstate',)
 
 
+OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot')
+
+
 def records(tables, table):
-    if table in ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure') and table not in tables:return []
+    if table in OPTIONAL_TABLES and table not in tables:return []
     return [dict(zip(TABLES[table], row, strict=True)) for row in tables[table]['rows']]
 
 
 def read_tables(database, allowlist=TABLES):
-    for table in ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure'):
+    for table in (*OPTIONAL_TABLES, *YIELD_RUNTIME_AUDIT):
         if table in allowlist and not database.execute('PRAGMA table_info('+table+')').fetchone():
             allowlist={k:v for k,v in allowlist.items()if k!=table}
     return legacy.read_tables(database, allowlist)
 
 
 def validate_tables(tables):
-    allowlist={k:v for k,v in TABLES.items()if k in tables or k not in('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure')}
+    allowlist={k:v for k,v in TABLES.items()if k in tables or k not in OPTIONAL_TABLES}
+    if 'market_yieldbenchmarksnapshot' in tables and 'market_funddisclosure' not in tables:
+        raise RestoreInvalid('MARKET_LATEST impossible yield bundle schema prefix.')
     if 'market_funddisclosure' in tables and 'market_bondmetricsnapshot' not in tables:
         raise RestoreInvalid('MARKET_LATEST impossible fund disclosure schema prefix.')
     if 'market_bondmetricsnapshot'in tables and 'market_bondreferencesnapshot'not in tables:
@@ -290,13 +301,17 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         # Each clean method here is archive-local, with no ORM query. Related
         # objects were resolved above; the archive cannot cause a live DB read.
         for table in ('market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
-            'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_funduniversesnapshot',
+            'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
             'market_funduniversevalidationclosure','market_purchaseconstraintobservation','market_purchaseconstraintartifact',
             'market_purchaseconstraintvalidationwindow','market_purchaseconstraintvalidationclosure','market_rawbodywriteintent'):
             for obj in objects[table].values(): obj.clean()
         if any(obj.computed_at>cutoff for obj in objects['market_bondmetricsnapshot'].values()):
             raise ValueError('Derived bond computation lies after snapshot cutoff')
+        if any(obj.captured_at>cutoff for obj in objects['market_yieldbenchmarksnapshot'].values()):
+            raise ValueError('Yield bundle lies after snapshot cutoff')
+        from .calculation_closure import validate_yield_closure
+        validate_yield_closure(objects['market_yieldbenchmarksnapshot'], personal_tables)
         from pam.market.universe_store import _official_dates
         from pam.market.universe import validate_member_payload
         for snapshot in objects['market_funduniversesnapshot'].values():
@@ -508,6 +523,15 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
     selected={t:set() for t in TABLES}
     index={t:{r[TABLES[t][0]]:r for r in values} for t,values in rows.items()}
     def take(t,r): selected[t].add(r[TABLES[t][0]])
+    from .calculation_closure import yield_capture_ids
+    protected_yields = yield_capture_ids(personal_tables)
+    for identity in protected_yields:
+        if identity not in index['market_yieldbenchmarksnapshot']:
+            raise RestoreInvalid('MARKET_LATEST personal yield capture closure missing.')
+        selected['market_yieldbenchmarksnapshot'].add(identity)
+    if rows['market_yieldbenchmarksnapshot']:
+        latest_yield=max(rows['market_yieldbenchmarksnapshot'],key=lambda r:(r['business_date'],r['captured_at'],r['id']))
+        take('market_yieldbenchmarksnapshot',latest_yield)
     if report_dependencies is not None:
         if type(report_dependencies) is not dict or set(report_dependencies)!={'evidence_ids','publication_refs'}:
             raise RestoreInvalid('MARKET_LATEST source receipt dependency declaration differs.')
@@ -674,6 +698,7 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
             omitted_completed_intent_request_dates=_date_counts([r for r in rows['market_rawbodywriteintent'] if r['state']=='PUBLISHED' and r['id'] not in selected['market_rawbodywriteintent']],lambda r:json.loads(r['request_context'])['quotationDate'])))
     exceptions=[dict(identity=p['target_identity'].replace('-','') if p['target_kind']=='observation' else p['target_identity'],reason=p['pin_class']) for p in records(tables,'market_retentionpin')]
     exceptions += [dict(identity=r['evidence_id'],reason='CURRENT_LOW_FREQUENCY_CLOSURE') for r in records(tables,'market_fundmetadatarevision')]
+    exceptions += [dict(identity=identity,reason='PERSONAL_CAPTURE_CLOSURE') for identity in sorted(protected_yields)]
     return tables,date_vector(tables),sorted(exceptions,key=personal.canonical),projection
 
 
@@ -696,7 +721,7 @@ def import_projection(database, tables):
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
         'market_bondsourceadmission','market_rawbody','market_rawmarketevidence','market_observation',
         'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord','market_funddisclosure',
-        'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot',
+        'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_yieldbenchmarksnapshot',
         'market_funduniversesnapshot','market_funduniversemember','market_funduniverseartifact',
         'market_funduniversevalidationwindow','market_funduniversevalidationclosure',
         'market_purchaseconstraintobservation','market_purchaseconstraintartifact',

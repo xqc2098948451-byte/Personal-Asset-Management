@@ -187,8 +187,9 @@ def check_job_scope(profile, context, operation):
 
 
 def _configured_freshness(day, at, parameters, scope):
-    """Use accepted business dates and policy; calendar identifiers alone are not calendars."""
-    from pam.market.freshness import DataEvaluation, evaluate
+    """Use accepted dates and exact covered market rules, never NAV deadline guesses."""
+    from pam.market.freshness import DataEvaluation
+    from pam.market.trading_calendars import get_calendar
     require_utc(at)
     today=at.astimezone(ZoneInfo('Asia/Shanghai')).date()
     if day is None:return DataEvaluation('MISSING','NO_ACCEPTED_OBSERVATION',None)
@@ -201,7 +202,27 @@ def _configured_freshness(day, at, parameters, scope):
         return DataEvaluation('STALE','CALENDAR_UNKNOWN',day)
     if basis not in ('CALENDAR_DAYS','TRADING_DAYS') or type(age)is not int or age<0:
         return DataEvaluation('MISSING','FRESHNESS_POLICY_MISSING',day)
-    if basis=='TRADING_DAYS':return evaluate(day,at,None,age)
+    if basis=='TRADING_DAYS':
+        identifier=parameters.get(f'freshness.{scope}.calendar',{}).get('value')
+        if scope=='abc_quote' and identifier is None:
+            identifier='abc_counter_bond'
+        allowed={
+            'abc_quote':frozenset({'abc_counter_bond'}),
+            'equity_market':frozenset({'cn_sse','us_nyse','us_nasdaq'}),
+            'gold_market':frozenset({'cn_sge'}),
+        }
+        calendar=get_calendar(identifier) if identifier in allowed.get(scope,()) else None
+        if calendar is None:return DataEvaluation('STALE','CALENDAR_UNKNOWN',day)
+        local_today=at.astimezone(ZoneInfo(calendar.timezone)).date()
+        if day>local_today:return DataEvaluation('MISSING','FUTURE_INPUT_DATE',day)
+        if not calendar.coverage_start<=day<=local_today<=calendar.coverage_end:
+            return DataEvaluation('STALE','CALENDAR_UNKNOWN',day)
+        # TRADING_DAYS measures elapsed business-date labels. This policy has no
+        # intraday disclosure cutoff and cannot stand in for DISCLOSURE_CADENCE.
+        trading_age=sum(day<opened<=local_today for opened in calendar.trading_dates)
+        fresh=trading_age<=age
+        return DataEvaluation('FRESH'if fresh else'STALE',
+            'WITHIN_CONFIGURED_AGE'if fresh else'TRADING_AGE_EXCEEDED',day)
     fresh=(today-day).days<=age
     return DataEvaluation('FRESH'if fresh else'STALE',
         'WITHIN_CONFIGURED_AGE'if fresh else'CALENDAR_AGE_EXCEEDED',day)
@@ -281,10 +302,18 @@ def accepted_input_config(profile, context, *, at):
         bond_inputs.update(constraint_ids=tuple(latest[c]for c in sorted(latest)),fund_disclosure_ids=tuple(disclosures))
     state='CONFLICT'if conflict else aggregate_data_status(tuple(DataStatus(r.status)for r in freshness)).value
     reason='UNRESOLVED_CONFLICT'if conflict else next(r.reason for r in freshness if r.status==state)
+    from pam.market.calculation_closure_scope import enabled as closure_enabled
+    closure_inputs = {}
+    if closure_enabled(profile):
+        from pam.market.yield_models import YieldBenchmarkSnapshot
+        benchmark = YieldBenchmarkSnapshot.objects.filter(business_date__lte=at.astimezone(ZoneInfo('Asia/Shanghai')).date(),
+            captured_at__lte=at).order_by('-business_date', '-captured_at', '-id').values_list('id', flat=True).first()
+        closure_inputs = dict(calculation_closure_enabled=True, yield_benchmark_id=benchmark)
     return dict(owner_id=profile.synthetic_owner_id, strategy_version_id=strategy.pk,
         valuation_date=at.astimezone(ZoneInfo('Asia/Shanghai')).date(), valuation_at=at,
         observation_ids=tuple(sorted(set(ids), key=str)), data_status=state,data_status_reason=reason,
-        expected_generation=generation, expected_market_generation=market_generation,**bond_inputs)
+        expected_generation=generation, expected_market_generation=market_generation,
+        **closure_inputs, **bond_inputs)
 
 
 def _same_inputs(owner_id, config):
@@ -296,6 +325,8 @@ def _same_inputs(owner_id, config):
     manifest = json.loads(run.input_manifest)
     from pam.calculation.bonds.market_metrics import VERSION as bond_policy
     expected_policy=bond_policy if config.get('bond_metrics_enabled',False)else None
+    from pam.calculation.closure_inputs import POLICY
+    closure_policy = POLICY if config.get('calculation_closure_enabled') else None
     return (run.strategy_version_id == config['strategy_version_id']
         and run.data_generation == config['expected_generation']
         and run.valuation_date == config['valuation_date']
@@ -303,7 +334,8 @@ def _same_inputs(owner_id, config):
         and manifest['data_status'] == config['data_status']
         and manifest.get('data_status_reason') == config.get('data_status_reason')
         and manifest['selected_observation_ids'] == sorted(str(i) for i in config['observation_ids'])
-        and manifest.get('bond_metric_policy_version')==expected_policy)
+        and manifest.get('bond_metric_policy_version')==expected_policy
+        and manifest.get('calculation_closure_policy')==closure_policy)
 
 
 def _metric_progress_scope(profile, *, at):
@@ -317,6 +349,9 @@ def _metric_progress_scope(profile, *, at):
     if sha256(private_bytes(profile.config_root/'trial-profile.json')).hexdigest()!=profile.profile_sha256:
         raise ValueError('Trial profile changed during operation.')
     validate_trial_lifetime(profile,strict_json(private_bytes(profile.config_root/'test-lifetime.json')),now=at)
+    from pam.market.calculation_closure_scope import enabled as closure_enabled, require_live_setting
+    if closure_enabled(profile):
+        require_live_setting()
 
 
 def trial_valuation_handler(profile, owners, *, clock=timezone.now):
@@ -331,6 +366,12 @@ def trial_valuation_handler(profile, owners, *, clock=timezone.now):
                 guard=lambda:check_job_scope(profile,context,'publication'),
                 progress_guard=lambda:_metric_progress_scope(profile,at=clock()),
                 write_guard=lambda:_check_context(context))
+            from pam.market.calculation_closure_scope import enabled as closure_enabled
+            if closure_enabled(profile):
+                from django.contrib.auth import get_user_model
+                from .cash_simulation import process_due_simulations
+                process_due_simulations(get_user_model().objects.get(pk=profile.synthetic_owner_id), context,
+                    at=clock(), guard=lambda:_metric_progress_scope(profile,at=clock()))
         config = accepted_input_config(profile, context, at=clock())
         if _same_inputs(profile.synthetic_owner_id, config):
             check_job_scope(profile, context, 'publication')

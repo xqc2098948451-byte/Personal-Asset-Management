@@ -59,6 +59,18 @@ function setup() {
 
 beforeEach(() => { draftMemory.clear() })
 
+describe('UDR015 current cash configuration wording', () => {
+  it('keeps the old parameter key while removing the duplicate living expense editor', async () => {
+    const app = setup(), w = mount(StrategyView, { props: { client: app.client } })
+    await flushPromises()
+    expect(w.text()).toContain('现金余额是否计入战略分母')
+    expect(w.get('[data-strategy-field="cash.emergency.include_in_strategic_denominator"]').text()).toContain('现金余额计入战略分母')
+    expect(w.find('[data-strategy-field="goal.monthly_living_expense"]').exists()).toBe(false)
+    expect(w.text()).toContain('生活费覆盖使用现金模块的固定支出合计')
+    w.unmount()
+  })
+})
+
 describe('complete immutable strategy DTO and exact units', () => {
   it('matches every frozen backend parameter/goal type, unit, nullable and choices', () => {
     const check = (fields: typeof parameterFields, schema: typeof contract.parameters | typeof contract.goal) => {
@@ -187,7 +199,7 @@ describe('preview and explicit append-only publication', () => {
   it('shows inline values, hides freshness settings and keeps version history read only', async () => {
     const test = setup(), view = mount(StrategyView, { props: { client: test.client } })
     await flushPromises()
-    expect(view.findAll('[data-strategy-field]')).toHaveLength(55)
+    expect(view.findAll('[data-strategy-field]')).toHaveLength(54)
     expect(view.text()).toContain('未配置')
     expect(view.find('[data-strategy-field="freshness.cash.max_age"]').exists()).toBe(false)
     expect(view.find('[data-strategy-field="allocation.equity.lower"] input').exists()).toBe(false)

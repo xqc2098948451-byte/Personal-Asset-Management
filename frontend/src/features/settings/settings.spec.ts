@@ -7,6 +7,30 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 afterEach(() => { api.state.authenticated = null })
 describe('WU038 typed system health/settings', () => {
+  it.each([
+    ['UNKNOWN', 'YIELD_NOT_COLLECTED', null, null, '尚未采集'],
+    ['UNKNOWN', 'YIELD_RESULT_UNVERIFIED', null, 1, '待核实或已中断'],
+    ['DEGRADED', 'YIELD_COLLECTION_FAILED', 'FAILED', 3, '最近收盘收益率曲线采集失败'],
+    ['HEALTHY', 'YIELD_COMPLETE', 'SUCCEEDED', 6, '最近采集已完成'],
+  ] as const)('shows independent curve metadata for %s without promoting other sources', async (status, reason, outcome, requests, message) => {
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.collectors, { weighted_yield: { status, reason, source_key: 'UDR015_CLOSING_YIELD',
+      last_attempt_at: requests === null ? null : '2026-11-03T10:00:00+00:00', last_outcome: outcome,
+      request_count: requests, business_date: outcome === 'SUCCEEDED' ? '2026-11-02' : null,
+      last_success_at: outcome === 'SUCCEEDED' ? '2026-11-03T10:00:32+00:00' : null,
+      payload: 'PRIVATE_PAYLOAD', request_url: 'PRIVATE_URL' } })
+    const transport = fixtureTransport({ '/api/v1/system/health/': health })
+    const w = mount(SettingsView, { props: { transport } }); await flushPromises()
+    const card = w.get('[data-yield-health]')
+    expect(card.text()).toContain('收盘收益率曲线'); expect(card.text()).toContain(message)
+    expect(card.text()).toContain('UDR015_CLOSING_YIELD')
+    if (outcome === 'SUCCEEDED') expect(card.text()).toContain('2026-11-02')
+    expect(card.text()).not.toContain('SOURCE03')
+    expect(card.find('button').exists()).toBe(false)
+    expect(w.text()).not.toContain('PRIVATE_PAYLOAD'); expect(w.text()).not.toContain('PRIVATE_URL')
+    expect(transport.calls.every(row => row.options === undefined)).toBe(true)
+    w.unmount()
+  })
   it('shows confirmed-source coverage, checks and original fact dates without treating an archive as live success', async () => {
     const health = clone(wire.assets.health)
     Object.assign(health.data.collectors, { confirmed_collection: { status: 'PARTIAL', reason: 'COLLECTION_COVERAGE_INCOMPLETE', sources: [

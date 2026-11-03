@@ -2,12 +2,13 @@
 from django.urls import path
 from . import overview, holdings, equity, bonds, gold, cash, risk, goals, history
 from . import history_mutations
-from . import system, bond_market
+from . import system, bond_market, calendars
 
 app_name = 'asset_read'
 urlpatterns = [
     path('system/health/', system.health, name='system-health'),
     path('system/settings/', system.settings, name='system-settings'),
+    path('calendars/', calendars.calendar_metadata, name='calendars'),
     path('history/', history.history_list, name='history-list'),
     path('history/snapshots/<uuid:id>/', history.snapshot_detail, name='history-snapshot'),
     path('history/reports/<uuid:id>/', history.report_detail, name='history-report'),
@@ -25,6 +26,7 @@ urlpatterns = [
     path('bonds/cashflows/', bonds.cashflows, name='bond-cashflows'),
     path('gold/', gold.gold, name='gold'),
     path('cash/', cash.cash, name='cash'),
+    path('cash/events/', cash.record_event, name='cash-event'),
     path('risk/', risk.risk, name='risk'),
     path('goals/', goals.goals, name='goals'),
 ]

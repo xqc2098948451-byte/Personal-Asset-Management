@@ -100,7 +100,7 @@ function cashCategory(event: Event) {
     </template>
     <template v-else-if="'amount' in change">
       <label>业务类型<select :value="change.cash_kind ?? cashKind" aria-label="业务类型" required @change="cashCategory">
-        <option value="EMERGENCY">应急现金</option><option value="INVESTMENT">投资现金</option><option value="FIXED_EXPENSE">固定支出</option>
+        <option v-if="change.operation === 'REVISE' && (change.cash_kind ?? cashKind) === 'EMERGENCY'" value="EMERGENCY">现金余额（旧记录）</option><option value="INVESTMENT">现金余额</option><option value="FIXED_EXPENSE">固定支出</option>
         <option v-if="change.operation === 'REVISE' && (change.cash_kind ?? cashKind) === 'PENDING_ALLOCATION'" value="PENDING_ALLOCATION">待分配现金（旧记录）</option>
       </select></label>
       <label>账户 / 存放<input v-model="change.storage_label" aria-label="账户 / 存放" maxlength="160" placeholder="例如：招商银行活期" @input="emit('edited')"></label>
@@ -110,7 +110,7 @@ function cashCategory(event: Event) {
         <label>计划用途<input v-model="change.planned_use" aria-label="计划用途" maxlength="160" :placeholder="(change.cash_kind ?? cashKind) === 'FIXED_EXPENSE' ? '例如：房租、水电' : '例如：债券投资'" @input="emit('edited')"></label>
       </template>
       <template v-if="(change.cash_kind ?? cashKind) === 'FIXED_EXPENSE'">
-        <p class="manual-note">这是每月支出明细，不计入现金余额和总资产；生活费覆盖月数仍使用策略设置中的月生活费总额。</p>
+        <p class="manual-note">这是每月固定支出明细，不计入现金余额和总资产；覆盖月数使用全部可用现金除以该类明细合计。已记入支出的费用不再次扣减。</p>
       </template>
       <template v-if="(change.cash_kind ?? cashKind) === 'PENDING_ALLOCATION'">
         <label>计划用途<select :value="change.intended_asset?.asset_class ?? ''" aria-label="计划用途" @change="intended"><option value="">尚未明确</option><option value="equity">股票</option><option value="bond">债券</option><option value="gold">黄金</option></select></label>

@@ -153,13 +153,18 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                    observation_ids=(), bond_quote_ids=(), bond_revision_ids=(), constraint_ids=(),
                    bond_metric_ids=(),bond_metrics_enabled=False,fund_disclosure_ids=(),
                    windows=(), data_status=None, data_status_reason=None, execution_policy=(),
-                   expected_generation=None, expected_market_generation=None):
+                   expected_generation=None, expected_market_generation=None,
+                   calculation_closure_enabled=False, yield_benchmark_id=None):
     """Return an immutable persisted capture only after exact inputs are protected.
 
     Callers choose explicit market IDs. History queries and their boundary pins
     occur in this same writer boundary; there is no read-then-pin gap.
     """
     require_utc(valuation_at)
+    if type(calculation_closure_enabled) is not bool:
+        raise ValueError('CALCULATION_CLOSURE_BOOLEAN')
+    if yield_benchmark_id is not None and not calculation_closure_enabled:
+        raise ValueError('YIELD_CLOSURE_POLICY_REQUIRED')
     if type(bond_metrics_enabled)is not bool:raise ValueError('BOND_METRIC_POLICY_BOOLEAN')
     if bond_metrics_enabled:
         from .bonds.market_metrics import VERSION as bond_policy
@@ -189,7 +194,67 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         config = configuration(strategy)
         accounts = account_inputs(owner_id)
         confirmations = confirmation_inputs(owner_id)
+        if calculation_closure_enabled:
+            from pam.accounts.cashflow import snapshot_cashflow
+            from .closure_inputs import POLICY
+            policy_manifest.update(calculation_closure_policy=POLICY,
+                cashflow=snapshot_cashflow(owner_id, valuation_date, valuation_at=valuation_at))
+            selected_revisions = {a['reference']['id'] for a in accounts}
+            wanted = {r['actual_revision_id'] for r in policy_manifest['cashflow']['events']
+                if r['actual_revision_id']}
+            # A later confirmed revision may legitimately supersede the exact
+            # revision that settled a simulation. Only a proven ancestor counts.
+            represented = wanted & selected_revisions
+            for account in accounts:
+                model = {'holding_revision': HoldingRevision,
+                    'bond_holding_revision': BondHoldingRevision}.get(account['reference']['entity_type'])
+                if model is None or not wanted - represented:
+                    continue
+                previous = account['data'].get('previous_revision_id')
+                for _ in range(1024):
+                    if not previous:
+                        break
+                    if previous in wanted:
+                        represented.add(previous)
+                    previous = model.objects.filter(pk=previous).values_list('previous_revision_id', flat=True).first()
+                    previous = str(previous) if previous else None
+                else:
+                    raise ValueError('CASHFLOW_RECONCILIATION_CHAIN_BOUND')
+            policy_manifest['cashflow_actual_revisions'] = sorted(represented)
+            closed = {r['simulation_id'] for r in policy_manifest['cashflow']['events']
+                if r['kind'] in ('RECONCILE_INVESTMENT', 'CANCEL_SIMULATION')}
+            pending = [r for r in policy_manifest['cashflow']['events']
+                if r['kind'] == 'SIMULATED_INVESTMENT' and r['id'] not in closed]
+            pending_changes = []
+            plans = {str(r.pk): r for r in DCAPlan.objects.filter(pk__in=[r['plan_id'] for r in pending])}
+            for simulation in pending:
+                plan = plans.get(simulation['plan_id'])
+                if plan is None:
+                    pending_changes.append(simulation['id'])
+                    continue
+                for account in accounts:
+                    if (account['reference']['entity_type'] != 'holding_revision'
+                            or account['entity']['fund_id'] != str(plan.fund_id)
+                            or account['entity']['module'] != plan.module):
+                        continue
+                    confirmation_generation = AccountConfirmation.objects.values_list('published_generation', flat=True).get(
+                        pk=account['data']['confirmation_id'])
+                    if confirmation_generation <= simulation['generation']:
+                        continue
+                    previous = HoldingRevision.objects.filter(pk=account['data']['previous_revision_id']).values(
+                        'units_scaled', 'total_cost_minor').first() if account['data']['previous_revision_id'] else None
+                    if previous is None or any(previous[key] != account['data'][key] for key in ('units_scaled','total_cost_minor')):
+                        pending_changes.append(simulation['id'])
+            policy_manifest['cashflow_pending_actual_changes'] = sorted(set(pending_changes))
         leaves, refs, rows_by_id = [], [], {}
+        if yield_benchmark_id is not None:
+            from pam.market.yield_models import YieldBenchmarkSnapshot
+            benchmark = YieldBenchmarkSnapshot.objects.get(pk=yield_benchmark_id)
+            benchmark.clean()
+            if benchmark.business_date > valuation_date or benchmark.captured_at > valuation_at:
+                raise ValueError('YIELD_CAPTURE_LOOKAHEAD')
+            leaves.append(_leaf(benchmark, 'yield_benchmark_snapshot'))
+            refs.append(EntityRef('yield_benchmark_observation', benchmark.pk, 1))
         disclosure_groups=[]
         for ids, model, kind in ((observation_ids, Observation, 'observation'),
                 (bond_quote_ids, BondQuoteSide, 'bond_quote_side'),
@@ -292,6 +357,9 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             groups.append(pin_inputs(OWNER, str(identity), tuple(rows_by_id), pin_class='CURRENT_CALCULATION',
                 reason='Exact WU021 current/in-flight input', durable=False))
         revisions = tuple(RevisionRef.from_dict(a['reference']) for a in accounts)
+        if calculation_closure_enabled:
+            revisions += tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1)
+                for row in policy_manifest['cashflow']['events'])
         # WU011 explicitly includes market convention revisions in the revision
         # vector. The separate manifest preserves their true market classification.
         revisions += tuple(RevisionRef('bond_instrument_revision', UUID(l['identity']), 1)

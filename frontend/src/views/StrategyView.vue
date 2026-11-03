@@ -19,15 +19,19 @@ const groupSwitches: Record<string, string> = {
 const groupDescriptions: Record<string, string> = {
   '顶层配置区间': '股票、债券、黄金与投资现金的目标范围',
   '股票子类区间': '标普500、纳斯达克100、中国低波红利',
-  '债券控制': '修正久期与到期收益率 YTM', '现金口径': '应急现金是否计入战略分母',
+  '债券控制': '修正久期与到期收益率 YTM', '现金口径': '现金余额是否计入战略分母',
   '再平衡': '检查间隔与对应月份', '目标与规划假设': '目标资产、时间与投入假设',
 }
 const topRows = Object.entries({ equity: '股票', bond: '债券', gold: '黄金', investment_cash: '主动投资现金' })
 const topColumns = Object.entries({ lower: '目标下限', upper: '目标上限', lower_tolerance: '下限容忍', upper_tolerance: '上限容忍' })
 const equityRows = Object.entries({ sp500: '标普 500', nasdaq100: '纳斯达克 100', china_low_vol_dividend: '中国低波红利' })
 const bondDurationFields = ['target', 'lower', 'upper', 'lower_tolerance', 'upper_tolerance'].map(name => `bond.duration.${name}`)
-const bondYtmFields = ['mode', 'lower', 'upper', 'lower_tolerance', 'upper_tolerance'].map(name => `bond.ytm.${name}`)
 const bondReferenceFields = ['currency', 'bond_types', 'maturity_lower', 'maturity_upper', 'minimum_sample_size'].map(name => `bond.ytm.reference.${name}`)
+const weightedYtm = computed(() => state.draft?.parameters['bond.ytm.mode']?.value === 'WEIGHTED_BENCHMARK')
+const hasFixedYtm = computed(() => ['bond.ytm.lower', 'bond.ytm.upper'].some(name => state.draft?.parameters[name]?.value != null))
+const hasLegacyReference = computed(() => bondReferenceFields.some(name => state.draft?.parameters[name]?.value != null))
+const bondYtmFields = computed(() => ['mode', ...(!weightedYtm.value || hasFixedYtm.value ? ['lower', 'upper'] : []),
+  'lower_tolerance', 'upper_tolerance'].map(name => `bond.ytm.${name}`))
 const groupFields = (group: string) => Object.entries(parameterFields).filter(([, field]) => field.group === group)
 const groupEnabled = (group: string) => group === '目标与规划假设' ? state.draft?.goal.enabled === true
   : state.draft?.parameters[groupSwitches[group]!]?.value !== false
@@ -129,12 +133,19 @@ useAutoRefresh(() => model.load(true, state.offset), () => state.pending || mode
             <FieldControl v-for="name in bondDurationFields" :key="name" :name="name" :spec="parameterFields[name]!" :value="state.draft.parameters[name]!.value"
               :class="{ 'draft-changed': changedPaths.includes(name) }" :error="fieldErrors[name]" :disabled="state.pending || state.recovery || !groupEnabled('债券控制')"
               @change="model.setParameter(name, $event)" @error="model.fieldError(name, $event)" />
-          </div></section>
+          </div><p class="field-help">配置久期上下限后，目标久期取其中点；上下限未设置时不自动生成。</p></section>
           <section class="bond-panel"><h3>到期收益率 YTM</h3><p>收益率上下限与市场参考口径</p><div class="bond-fields ytm-fields">
             <FieldControl v-for="name in bondYtmFields" :key="name" :name="name" :spec="parameterFields[name]!" :value="state.draft.parameters[name]!.value"
               :class="{ 'draft-changed': changedPaths.includes(name) }" :error="fieldErrors[name]" :disabled="state.pending || state.recovery || !groupEnabled('债券控制')"
               @change="model.setParameter(name, $event)" @error="model.fieldError(name, $event)" />
-          </div><details class="bond-reference"><summary>市场中位数参考条件</summary><div class="strategy-fields">
+          </div>
+          <div v-if="weightedYtm" class="read-note weighted-reference">
+            <p>加权基准采用中国货币网收盘到期收益率曲线：国债40%、国开债25%、农发行债10%、进出口行债10%、地方政府债AAA15%。</p>
+            <p>期限为10年及以内：3个月、6个月、1年、2年、3年、5年、7年、10年，对应权重5%、5%、15%、15%、25%、20%、10%、5%。</p>
+            <p>五类曲线须同一业务日期且完整；缺失不补零或重新分配权重。容忍值未设置时，对应风险判断保持无法评估。</p>
+            <p v-if="hasFixedYtm || hasLegacyReference">旧控制参数仍保留在草稿中，请清空后保存加权基准模式。</p>
+          </div>
+          <details v-if="!weightedYtm || hasLegacyReference" class="bond-reference"><summary>{{ weightedYtm ? '待清理的旧参考参数' : '市场中位数参考条件' }}</summary><div class="strategy-fields">
             <FieldControl v-for="name in bondReferenceFields" :key="name" :name="name" :spec="parameterFields[name]!" :value="state.draft.parameters[name]!.value"
               :class="{ 'draft-changed': changedPaths.includes(name) }" :error="fieldErrors[name]" :disabled="state.pending || state.recovery || !groupEnabled('债券控制')"
               @change="model.setParameter(name, $event)" @error="model.fieldError(name, $event)" />
@@ -151,8 +162,8 @@ useAutoRefresh(() => model.load(true, state.offset), () => state.pending || mode
       </details></div>
       <details class="common-card strategy-group goal-group" :class="{ 'disabled-section': !groupEnabled('目标与规划假设') }">
         <summary><div><h2>目标与规划假设</h2><p>目标资产、年龄或日期、收益与投入假设</p></div></summary>
-        <div class="group-content"><p class="read-note">年龄基准与基准日期成对填写，或使用目标日期。</p>
-          <div class="strategy-fields"><FieldControl v-for="[name, field] in Object.entries(goalFields).filter(([name]) => name !== 'enabled')" :key="name"
+        <div class="group-content"><p class="read-note">年龄基准与基准日期成对填写，或使用目标日期。生活费覆盖使用现金模块的固定支出合计，无需另填月生活费；旧版本字段继续保留。</p>
+          <div class="strategy-fields"><FieldControl v-for="[name, field] in Object.entries(goalFields).filter(([name]) => !['enabled', 'monthly_living_expense'].includes(name))" :key="name"
             :name="'goal.' + name" :spec="field" :value="state.draft.goal[name]!" :class="{ 'draft-changed': changedPaths.includes('goal.' + name) }" :disabled="state.pending || state.recovery || !groupEnabled('目标与规划假设')"
             :error="fieldErrors['goal.' + name]" @change="model.setGoal(name, $event)" @error="model.fieldError('goal.' + name, $event)"
             /></div>

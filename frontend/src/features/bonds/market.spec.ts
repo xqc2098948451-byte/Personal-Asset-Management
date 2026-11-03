@@ -18,27 +18,27 @@ export const marketFixture = () => ({ schema_version: 'bond-market-read-v1', obs
     fields: { '票面利率/浮动债首次票面利率(%)': '2.50', '兑付日': '2029-01-02', '付息频率': '按年付息' } }],
 } })
 
-describe('public bond data independent of valuation', () => {
-  it('shows collected disclosures and failed quotes even without an assessment', async () => {
+describe('bond disclosure details stay behind the simplified page', () => {
+  it('does not reintroduce disclosure details when an assessment is unavailable', async () => {
     const transport = fixtureTransport({ '/api/v1/bonds/': new ApiError(503, 'CURRENT_ASSESSMENT_UNAVAILABLE'),
       '/api/v1/bonds/market-data/': marketFixture() })
     const w = mount(BondsView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    const section = w.get('[data-bond-market]')
-    for (const text of ['已采集债券资料', '250220', '2.50', '2029-01-02', '2026-03-04', '报价采集失败', '已接受报价 0 只', '本次跳过', '资料仍保留']) expect(section.text()).toContain(text)
-    expect(section.text()).toContain('当前合同效力仍未知')
-    expect(section.findAll('a')).toHaveLength(1)
-    expect(section.text()).not.toContain('当前价格 2.50')
+    expect(w.find('[data-bond-market]').exists()).toBe(false)
+    expect(w.text()).not.toContain('已采集债券资料')
+    expect(w.text()).not.toContain('测试发行人')
+    expect(transport.calls.filter(call => call.path.includes('market-data'))).toHaveLength(0)
     expect(transport.calls.every(call => !call.options)).toBe(true)
     w.unmount()
   })
-  it('reports read failure without making up rows or triggering a collection', async () => {
+  it('does not fetch hidden technical resources or trigger collection', async () => {
     const transport = fixtureTransport({ '/api/v1/bonds/market-data/': new ApiError(503, 'UNAVAILABLE') })
     const w = mount(BondsView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.get('[data-bond-market]').text()).toContain('UNAVAILABLE')
+    expect(w.find('[data-bond-market]').exists()).toBe(false)
     expect(w.find('[aria-label="已采集债券资料"]').exists()).toBe(false)
-    expect(transport.calls.filter(call => call.path.includes('market-data'))).toHaveLength(1)
+    expect(transport.calls.filter(call => call.path.includes('market-data'))).toHaveLength(0)
+    expect(transport.calls.every(call => !call.options)).toBe(true)
     w.unmount()
   })
 })

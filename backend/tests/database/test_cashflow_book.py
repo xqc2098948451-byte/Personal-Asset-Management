@@ -1,0 +1,127 @@
+from datetime import date
+
+import pytest
+from django.db import DatabaseError, connection, transaction
+
+from tests.account_fixtures import money
+
+
+def command(kind='BASELINE', amount='1000', *, generation=0, key='baseline', **changes):
+    return dict(kind=kind, as_of_date='2026-11-03', amount=money(amount) if amount is not None else None,
+                label=None, simulation_id=None, actual_revision_id=None,
+                plan_id=None, base_generation=generation, idempotency_key=key) | changes
+
+
+def test_cashflow_generation_idempotency_and_raw_immutability(strategy_owner):
+    from pam.accounts.cashflow import record_cashflow, snapshot_cashflow
+    from pam.accounts.errors import ConfirmationError
+    from pam.core.errors import StaleGeneration
+    from pam.core.transactions import read_generation
+    from pam.core.models import CoreAudit
+    first = record_cashflow(owner=strategy_owner, value=command())
+    assert read_generation() == 1
+    assert CoreAudit.objects.count() == 1
+    assert record_cashflow(owner=strategy_owner, value=command()) == first
+    assert read_generation() == 1
+    assert CoreAudit.objects.count() == 1
+    with pytest.raises(ConfirmationError, match='IDEMPOTENCY_CONFLICT'):
+        record_cashflow(owner=strategy_owner, value=command(amount='999'))
+    with pytest.raises(StaleGeneration):
+        record_cashflow(owner=strategy_owner, value=command('INCOME', '10', key='income'))
+    assert snapshot_cashflow(strategy_owner.pk, date(2026, 11, 3))['events'] == [first]
+    with pytest.raises(DatabaseError), transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute('UPDATE accounts_cashflowevent SET amount_minor=0')
+
+
+def test_unconfigured_simulation_and_unchecked_salary_make_no_changes(strategy_owner):
+    from pam.accounts.cashflow import record_cashflow
+    from pam.accounts.errors import ConfirmationError
+    from pam.accounts.models import CashflowEvent
+    from pam.core.transactions import read_generation
+    with pytest.raises(ConfirmationError, match='CASH_SIMULATION_UNSET'):
+        record_cashflow(owner=strategy_owner, value=command('SIMULATED_INVESTMENT', None))
+    assert read_generation() == 0 and CashflowEvent.objects.count() == 0
+    record_cashflow(owner=strategy_owner, value=command())
+    with pytest.raises(ConfirmationError, match='INVALID_CASHFLOW_TRANSITION'):
+        record_cashflow(owner=strategy_owner, value=command('SALARY', '100', generation=1, key='salary'))
+    assert read_generation() == 1 and CashflowEvent.objects.count() == 1
+
+
+def test_explicit_simulation_is_separate_from_actual_holdings_and_one_per_date(strategy_owner, strategy_browser):
+    from pam.accounts.cashflow import record_cashflow, snapshot_cashflow, project_cashflow
+    from pam.accounts.errors import ConfirmationError
+    from pam.accounts.models import HoldingRevision, BondHoldingRevision
+    from tests.account_fixtures import accept, candidate
+    value = candidate(code='017641')
+    value.update(period='2026-11', as_of='2026-11-03')
+    value['dca_changes'][0]['amount'] = money('100')
+    accepted, _ = accept(strategy_browser, value)
+    plan_id = accepted['dca_plans'][0]['plan_id']
+    holdings_before = HoldingRevision.objects.count()
+    record_cashflow(owner=strategy_owner, value=command(generation=1))
+    record_cashflow(owner=strategy_owner, value=command('SIMULATION_PLAN', None, generation=2, key='plan', plan_id=plan_id))
+    sim = record_cashflow(owner=strategy_owner, value=command('SIMULATED_INVESTMENT', None, generation=3, key='sim', plan_id=plan_id))
+    result = project_cashflow(snapshot_cashflow(strategy_owner.pk, date.max), date(2026, 11, 3))
+    assert result['balance'] + result['pending_investment'] == 1000
+    assert HoldingRevision.objects.count() == holdings_before and BondHoldingRevision.objects.count() == 0
+    with pytest.raises(ConfirmationError, match='INVALID_CASHFLOW_TRANSITION'):
+        record_cashflow(owner=strategy_owner, value=command('SIMULATED_INVESTMENT', None, generation=4, key='sim-duplicate', plan_id=plan_id))
+    with pytest.raises(ConfirmationError, match='CASH_PENDING_RECONCILIATION_REQUIRED'):
+        record_cashflow(owner=strategy_owner, value=command('BALANCE_CHECK', '1000', generation=4, key='check-pending'))
+    cancel = command('CANCEL_SIMULATION', None, generation=4, key='cancel', simulation_id=sim['id'])
+    cancelled = record_cashflow(owner=strategy_owner, value=cancel)
+    assert record_cashflow(owner=strategy_owner, value=cancel) == cancelled
+    with pytest.raises(ConfirmationError, match='INVALID_CASHFLOW_TRANSITION'):
+        record_cashflow(owner=strategy_owner, value=command('SIMULATED_INVESTMENT', None, generation=5, key='same-opportunity', plan_id=plan_id))
+    record_cashflow(owner=strategy_owner, value=command('BALANCE_CHECK', '1000', generation=5, key='check-clear'))
+    with pytest.raises(ConfirmationError, match='CASH_SIMULATION_DATE_CLOSED'):
+        record_cashflow(owner=strategy_owner, value=command('SIMULATED_INVESTMENT', None, generation=6, key='closed',
+            plan_id=plan_id, as_of_date='2026-11-07'))
+    snapshot = snapshot_cashflow(strategy_owner.pk, date.max)
+    assert project_cashflow(snapshot, date(2026, 11, 7))['balance'] == 1000
+    assert sim in snapshot['events'] and cancelled in snapshot['events']
+
+
+def test_actual_settlement_requires_a_later_confirmed_matching_cost_increment(strategy_browser, strategy_owner):
+    from pam.accounts.cashflow import record_cashflow
+    from pam.accounts.errors import ConfirmationError
+    from tests.account_fixtures import accept, candidate, revise
+    value = candidate(code='017641')
+    value.update(period='2026-11', as_of='2026-11-03')
+    value['changes'][0]['total_cost'] = money('100')
+    value['dca_changes'][0]['amount'] = money('100')
+    original, _ = accept(strategy_browser, value)
+    plan_id = original['dca_plans'][0]['plan_id']
+    record_cashflow(owner=strategy_owner, value=command(generation=1))
+    record_cashflow(owner=strategy_owner, value=command('SIMULATION_PLAN', None, generation=2, key='plan', plan_id=plan_id))
+    sim = record_cashflow(owner=strategy_owner, value=command('SIMULATED_INVESTMENT', None, generation=3, key='sim', plan_id=plan_id))
+    settlement = command('RECONCILE_INVESTMENT', None, generation=4, key='settle')
+    settlement.update(simulation_id=sim['id'], actual_revision_id=original['holdings'][0]['revision_id'])
+    with pytest.raises(ConfirmationError, match='ACTUAL_INVESTMENT_CONFIRMATION_REQUIRED'):
+        record_cashflow(owner=strategy_owner, value=settlement)
+    change, bases = revise(original, cost='250')
+    change.update(period='2026-11', as_of='2026-11-03')
+    mismatch, _ = accept(strategy_browser, change, bases, key='cost-mismatch')
+    settlement.update(base_generation=5, actual_revision_id=mismatch['holdings'][0]['revision_id'])
+    with pytest.raises(ConfirmationError, match='ACTUAL_INVESTMENT_CONFIRMATION_REQUIRED'):
+        record_cashflow(owner=strategy_owner, value=settlement)
+    change, bases = revise(mismatch, cost='350')
+    bases[change['changes'][0]['holding_id']]['dca_revision'] = original['dca_plans'][0]['revision_id']
+    change.update(period='2026-11', as_of='2026-11-03')
+    matched, _ = accept(strategy_browser, change, bases, key='cost-matched')
+    settlement.update(base_generation=6, actual_revision_id=matched['holdings'][0]['revision_id'])
+    assert record_cashflow(owner=strategy_owner, value=settlement)['simulation_id'] == sim['id']
+
+
+def test_cashflow_write_guard_runs_before_idempotency_or_any_mutation(strategy_owner):
+    from pam.accounts.cashflow import record_cashflow
+    from pam.accounts.models import CashflowEvent
+    from pam.core.transactions import read_generation
+
+    def stale_lease():
+        raise RuntimeError('synthetic stale lease')
+
+    with pytest.raises(RuntimeError, match='stale lease'):
+        record_cashflow(owner=strategy_owner, value=command(), write_guard=stale_lease)
+    assert read_generation() == 0 and CashflowEvent.objects.count() == 0

@@ -1,0 +1,194 @@
+"""Archive-local UDR-015 logical references; never query runtime model managers."""
+from collections import defaultdict
+from datetime import date, datetime, timezone
+import json
+from types import SimpleNamespace
+from uuid import UUID
+
+from django.core.exceptions import ValidationError
+
+from .restore import RestoreInvalid
+
+POLICY = 'UDR015_CALCULATION_CLOSURE_V1'
+
+
+def _records(tables, table):
+    from . import split_contract as personal
+    if tables is None or table not in tables:
+        return []
+    return [dict(zip(personal.table_columns(tables, table), row, strict=True))
+            for row in tables[table]['rows']]
+
+
+def _utc(value):
+    parsed = datetime.fromisoformat(value)
+    return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed
+
+
+def _captures(tables):
+    for row in _records(tables, 'calculation_inputcapture'):
+        yield row, json.loads(row['manifest']), json.loads(row['context_manifest'])
+
+
+def yield_capture_ids(tables):
+    """Every retained immutable PERSONAL capture keeps its exact public bundle."""
+    try:
+        return {UUID(leaf['identity']).hex for _, manifest, _ in _captures(tables)
+                for leaf in manifest.get('market', ()) if leaf['model'] == 'yield_benchmark_snapshot'}
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise RestoreInvalid('PERSONAL yield capture closure is invalid.') from exc
+
+
+def validate_yield_closure(objects, tables):
+    from pam.calculation.inputs import row_data
+    from . import split_contract as personal
+    for capture, manifest, context in _captures(tables):
+        leaves = [leaf for leaf in manifest.get('market', ()) if leaf['model'] == 'yield_benchmark_snapshot']
+        refs = [ref['$ref'] for ref in context.get('market_observation_refs', ())
+                if ref['$ref']['entity_type'] == 'yield_benchmark_observation']
+        if leaves and manifest.get('calculation_closure_policy') != POLICY:
+            raise ValueError('Yield capture lacks calculation closure policy')
+        if sorted((ref['id'], ref['version']) for ref in refs) != sorted((leaf['identity'], 1) for leaf in leaves):
+            raise ValueError('Yield context references differ')
+        if len(leaves) > 1:
+            raise ValueError('A capture cannot select multiple benchmark bundles')
+        for leaf in leaves:
+            row = objects.get(UUID(leaf['identity']).hex)
+            if row is None or row.business_date > date.fromisoformat(capture['valuation_date']) or row.captured_at > _utc(capture['valuation_at']):
+                raise ValueError('Yield capture dependency missing or after valuation')
+            data = row_data(row)
+            if data != leaf['data'] or personal.digest(data) != leaf['leaf_hash']:
+                raise ValueError('Yield capture frozen data differs')
+
+
+def validate_personal_closure(tables):
+    """Reconcile personal event facts, frozen vectors, context refs and compact cash.
+
+    CashflowEvent.clean sees only cached archive relations. It must never lazily
+    resolve an absent simulation, plan or plan revision against the live DB.
+    """
+    from pam.accounts.cashflow import SCHEMA, project_cashflow, serialize_event
+    from pam.accounts.cashflow_models import CashflowEvent
+    from pam.calculation.assessment import packed
+    from . import split_contract as personal
+    try:
+        rows = _records(tables, 'accounts_cashflowevent')
+        owners = {row['id'] for row in _records(tables, 'auth_user')}
+        plans = {row['id']: row for row in _records(tables, 'accounts_dcaplan')}
+        plan_revisions = {row['revision_id']: row for row in _records(tables, 'accounts_dcaplanrevision')}
+        events = {}
+        state_rows = _records(tables, 'core_systemstate')
+        maximum_generation = state_rows[0]['data_generation'] if len(state_rows) == 1 else -1
+        for row in rows:
+            values = {field.attname: (date.fromisoformat(row[field.column]) if field.column == 'as_of_date'
+                else _utc(row[field.column]) if field.column == 'created_at'
+                else field.to_python(row[field.column])) for field in CashflowEvent._meta.local_fields}
+            obj = CashflowEvent(**values)
+            if row['id'] in events or row['owner_id'] not in owners or obj.published_generation > maximum_generation:
+                raise ValueError('Cashflow event owner or identity is missing')
+            events[row['id']] = obj
+        from pam.core.audit import AuditChange
+        for audit in _records(tables, 'core_coreaudit'):
+            payload = json.loads(audit['payload'])
+            refs = [payload.get(key) for key in ('entity', 'old_revision', 'new_revision')]
+            refs = [ref for ref in refs if ref and ref.get('entity_type') in ('cashflow_event', 'cashflow_event_revision')]
+            if not refs:
+                continue
+            entry = AuditChange.from_json(audit['payload'])
+            if entry.content_hash != audit['content_hash']:
+                raise ValueError('Cashflow audit hash differs')
+            for ref in refs:
+                obj = events.get(UUID(ref['id']).hex)
+                if obj is None or obj.owner_id != audit['actor_id']:
+                    raise ValueError('Cashflow audit event reference closure missing')
+        by_owner = defaultdict(list)
+        for row in rows:
+            obj = events[row['id']]
+            if obj.simulation_id:
+                simulation = events.get(obj.simulation_id.hex)
+                if simulation is None or simulation.published_generation >= obj.published_generation:
+                    raise ValueError('Cashflow simulation closure missing')
+                CashflowEvent._meta.get_field('simulation').set_cached_value(obj, simulation)
+            if bool(obj.plan_id) != bool(obj.plan_revision_id):
+                raise ValueError('Cashflow plan revision closure differs')
+            if obj.plan_id:
+                plan, revision = plans.get(obj.plan_id.hex), plan_revisions.get(obj.plan_revision_id.hex)
+                if plan is None or revision is None:
+                    raise ValueError('Cashflow plan closure missing')
+                CashflowEvent._meta.get_field('plan').set_cached_value(obj, SimpleNamespace(owner_id=plan['owner_id']))
+                CashflowEvent._meta.get_field('plan_revision').set_cached_value(obj, SimpleNamespace(plan_id=UUID(revision['plan_id'])))
+            obj.clean()
+            by_owner[obj.owner_id].append(obj)
+        for owner, values in by_owner.items():
+            ordered = sorted(values, key=lambda obj: obj.published_generation)
+            project_cashflow({'schema_version': SCHEMA, 'events': [serialize_event(obj) for obj in ordered]}, date.max)
+        revisions = {}
+        for table, parent, relation in (('accounts_holdingrevision', 'accounts_holding', 'holding_id'),
+                                        ('accounts_bondholdingrevision', 'accounts_bondholding', 'holding_id')):
+            parents = {row['id']: row for row in _records(tables, parent)}
+            for row in _records(tables, table):
+                revisions[row['revision_id']] = (row, parents.get(row[relation], {}).get('owner_id'))
+        for obj in events.values():
+            if obj.actual_revision_id:
+                actual, owner = revisions.get(obj.actual_revision_id.hex, ({}, None))
+                if owner != obj.owner_id or actual.get('as_of_date', '') > obj.as_of_date.isoformat():
+                    raise ValueError('Cashflow actual revision closure differs')
+        projections, bound_captures = {}, {}
+        for capture, manifest, context in _captures(tables):
+            if manifest.get('calculation_closure_policy') != POLICY:
+                if any(key in manifest for key in ('cashflow', 'cashflow_actual_revisions')):
+                    raise ValueError('Cashflow capture lacks calculation closure policy')
+                continue
+            if 'accounts_cashflowevent' not in tables:
+                raise ValueError('Cashflow capture cannot use a historical schema without events')
+            selected = sorted((obj for obj in by_owner[capture['owner_id']]
+                if obj.as_of_date.isoformat() <= capture['valuation_date'] and obj.created_at <= _utc(capture['valuation_at'])
+                and obj.published_generation <= capture['generation']), key=lambda obj: obj.published_generation)
+            snapshot = {'schema_version': SCHEMA, 'events': [serialize_event(obj) for obj in selected]}
+            if manifest.get('cashflow') != snapshot:
+                raise ValueError('Cashflow frozen event vector differs')
+            refs = [ref['$ref'] for ref in context.get('account_revision_refs', ())
+                    if ref['$ref']['entity_type'] == 'cashflow_event_revision']
+            if sorted((ref['id'], ref['version']) for ref in refs) != sorted((str(obj.pk), 1) for obj in selected):
+                raise ValueError('Cashflow event context references differ')
+            wanted = {str(obj.actual_revision_id) for obj in selected if obj.actual_revision_id}
+            represented = set()
+            for account in manifest.get('accounts', ()):
+                if account['reference']['entity_type'] not in ('holding_revision', 'bond_holding_revision'):
+                    continue
+                identity = UUID(account['reference']['id']).hex
+                seen = set()
+                for _ in range(1024):
+                    row, owner = revisions.get(identity, ({}, None))
+                    if not row or owner != capture['owner_id'] or identity in seen:
+                        raise ValueError('Cashflow actual revision ancestry is incomplete')
+                    seen.add(identity)
+                    if str(UUID(identity)) in wanted:
+                        represented.add(str(UUID(identity)))
+                    identity = row['previous_revision_id']
+                    if identity is None:
+                        break
+                else:
+                    raise ValueError('Cashflow actual revision ancestry exceeds bound')
+            if manifest.get('cashflow_actual_revisions') != sorted(represented):
+                raise ValueError('Cashflow captured actual revision vector differs')
+            projection = project_cashflow(snapshot, date.fromisoformat(capture['valuation_date']))
+            if set(projection['actual_revision_ids']) - represented:
+                projection = {**projection, 'state': 'UNAVAILABLE',
+                    'missing_reasons': [*projection['missing_reasons'], 'CASH_RECONCILIATION_NOT_CAPTURED']}
+            projections[capture['id']] = packed(projection)
+            bound_captures[capture['id']] = capture
+        for run in _records(tables, 'calculation_valuationrun'):
+            bound = bound_captures.get(run['capture_id'])
+            if bound is not None or json.loads(run['input_manifest']).get('calculation_closure_policy') == POLICY:
+                if bound is None or any(run[key] != bound[key] for key in ('owner_id', 'strategy_version_id',
+                    'context_manifest', 'context_hash')) or any(run[key] != bound[other] for key, other in (
+                        ('input_manifest', 'manifest'), ('input_hash', 'input_hash'), ('data_generation', 'generation'),
+                        ('valuation_date', 'valuation_date'))) or _utc(run['valuation_at']) != _utc(bound['valuation_at']):
+                    raise ValueError('Cashflow publication does not bind its exact capture')
+            compact = json.loads(run['compact_manifest'])
+            expected = projections.get(run['capture_id'], {})
+            if compact.get('cashflow', {}) != expected:
+                raise ValueError('Cashflow compact publication differs from captured facts')
+    except (ValidationError, ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError) as exc:
+        raise RestoreInvalid('PERSONAL cashflow calculation closure differs.') from exc

@@ -33,14 +33,12 @@ const page = useResource(async () => {
   return { overview, goal, goalProblem, denominator, denominatorProblem, monthly, historyProblem }
 })
 const state = computed(() => page.value.value), data = computed(() => state.value?.overview.data)
-const legacyPending = computed(() => { const value = data.value?.pending_allocation_cash.value
-  return value !== null && value !== undefined && !/^0(?:\.0+)?$/.test(value) })
 useAutoRefresh(page.refresh, () => page.busy.value)
 const allocations = computed(() => data.value ? [
   { key: 'equity', name: '股票', value: data.value.equity, weight: data.value.top_level_weights.equity },
   { key: 'bond', name: '债券', value: data.value.bond, weight: data.value.top_level_weights.bond },
   { key: 'gold', name: '黄金', value: data.value.gold, weight: data.value.top_level_weights.gold },
-  { key: 'cash', name: '投资现金', value: data.value.investment_cash, weight: data.value.top_level_weights.cash },
+  { key: 'cash', name: '现金余额', value: data.value.cash_balance, weight: data.value.top_level_weights.cash },
 ] : [])
 const attentionModules = new Set(['ALLOCATION', 'BOND_DURATION', 'BOND_YTM', 'LIQUIDITY'])
 const attention = computed(() => data.value?.known_findings.filter(row => attentionModules.has(row.definition.module) && ['RED', 'YELLOW'].includes(row.status)) ?? [])
@@ -61,7 +59,7 @@ const path = computed(() => {
     <template v-if="state && data">
       <div class="metric-grid summary-metrics"><section class="common-card"><MetricValue compact label="总资产" :metric="data.personal_total" /></section>
         <section class="common-card"><MetricValue compact label="投资资产" :metric="data.strategic_base" /><p class="read-note">战略配置比例分母，按生效策略计算。</p></section>
-        <section class="common-card"><MetricValue compact label="现金合计" :metric="data.cash_total" /></section>
+        <section class="common-card"><MetricValue v-if="data.cash_balance" compact label="现金余额" :metric="data.cash_balance" /><template v-else><span class="metric-label">现金余额</span><p><span data-metric-value>—</span></p><p class="read-note">本批次尚未保存现金收支指标。</p></template></section>
         <section class="common-card"><MetricValue compact v-if="state.goal" label="长期目标完成度" :metric="state.goal.data.completion" /><template v-else><span class="metric-label">长期目标完成度</span><p>—</p><p class="read-note">目标资料暂不可用。</p></template></section></div>
       <section class="common-card attention-card"><h2>当前需注意事项</h2>
         <p v-if="!attention.length && !undecidable.length && data.investment_risk_status !== 'NOT_EVALUATED'" class="read-empty">当前没有需要关注的配置或债券指标。</p>
@@ -72,13 +70,12 @@ const path = computed(() => {
         <p v-if="undecidable.length || data.investment_risk_status === 'NOT_EVALUATED'" class="read-note">{{ undecidable.length ? `${undecidable.length} 项配置或债券指标` : '当前风险' }}暂无法判断；具体数据问题请查看系统监控。</p>
       </section>
       <section class="common-card"><h2>战略配置</h2><div class="allocation-grid"><div v-for="item in allocations" :key="item.key">
-        <MetricValue compact :label="item.name" :metric="item.value" /><p>配置比例：{{ amount(item.weight.value, item.weight.unit, 2) }}</p>
-        <p class="read-note">{{ item.weight.value === null ? reason(item.weight.not_evaluated_reason) : '比例由服务端计算' }}</p>
+        <MetricValue v-if="item.value" compact :label="item.name" :metric="item.value" /><template v-else><span class="metric-label">{{ item.name }}</span><p><span data-metric-value>—</span></p></template><p>配置比例：{{ item.value ? amount(item.weight.value, item.weight.unit, 2) : '—' }}</p>
+        <p class="read-note">{{ !item.value ? '本批次尚未保存现金收支指标' : item.weight.value === null ? reason(item.weight.not_evaluated_reason) : '比例由服务端计算' }}</p>
       </div></div>
-      <div class="table-scroll" tabindex="0" aria-label="现金口径"><table><caption>现金与战略分母</caption><thead><tr><th>应急现金</th><th>投资现金</th><th v-if="legacyPending">待分配现金（旧记录）</th></tr></thead>
-        <tbody><tr><td>{{ amount(data.emergency_cash.value, 'CNY', 2) }}</td><td>{{ amount(data.investment_cash.value, 'CNY', 2) }}</td><td v-if="legacyPending">{{ amount(data.pending_allocation_cash.value, 'CNY', 2) }}</td></tr></tbody></table></div>
-        <p class="read-note">应急现金{{ state.denominator === null ? '是否进入战略分母：无法确认' : state.denominator ? '按当前策略计入战略分母' : '计入总资产，不进入战略分母' }}。投资现金计入战略分母。</p>
-        <p v-if="legacyPending" class="read-note">旧的待分配现金仍计入投资配置分母；完成原记录分类调整后，此栏会消失。</p>
+      <div class="table-scroll" tabindex="0" aria-label="现金口径"><table><caption>现金与战略分母</caption><thead><tr><th>现金余额</th><th>模拟投资待确认</th></tr></thead>
+        <tbody><tr><td>{{ data.cash_balance?.value == null ? '—' : amount(data.cash_balance.value, 'CNY', 2) }}</td><td>{{ data.pending_investment?.value == null ? '—' : amount(data.pending_investment.value, 'CNY', 2) }}</td></tr></tbody></table></div>
+        <p class="read-note">现金余额{{ state.denominator === null ? '是否进入战略分母：无法确认' : state.denominator ? '按当前策略计入战略分母' : '计入总资产，不进入战略分母' }}。模拟投资待确认单独记录，关联实际投资后替换，不生成真实持仓份额。</p>
         <p v-if="state.denominatorProblem" role="alert">{{ state.denominatorProblem }}</p>
       </section>
       <section class="common-card"><h2>长期目标</h2><p v-if="state.goalProblem" role="alert">{{ state.goalProblem }}</p>

@@ -12,6 +12,10 @@ def test_pre_reference_v2_package_restores_without_silent_schema_upgrade(all_sou
     connection.close()
     with sqlite3.connect(all_sources['db'])as db:
         # Synthetic isolated DB only, emulating the exact previous native schema.
+        for table in ('market_yieldcollectionresult','market_yieldwirereceipt','market_yieldcollectionattempt',
+                      'market_yieldbenchmarksnapshot'):
+            db.execute('DROP TABLE '+table)
+        db.execute("DELETE FROM django_migrations WHERE app='market' AND name IN ('0024_yield_benchmark','0025_yield_collection')")
         db.execute('DROP TABLE market_funddisclosure')
         db.execute("DELETE FROM django_migrations WHERE app='market' AND name='0023_fund_live_disclosure'")
         db.execute('DROP TABLE market_bondmetricsnapshot')
@@ -27,6 +31,8 @@ def test_pre_reference_v2_package_restores_without_silent_schema_upgrade(all_sou
             self.disk_migrations.pop(('market','0021_bond_reference_snapshot'))
             self.disk_migrations.pop(('market','0022_bond_metric_snapshot'))
             self.disk_migrations.pop(('market','0023_fund_live_disclosure'))
+            self.disk_migrations.pop(('market','0024_yield_benchmark'))
+            self.disk_migrations.pop(('market','0025_yield_collection'))
     # The previous producer knew precisely the prior schema; the new producer
     # still requires its full schema. Only the isolated package producer is old.
     with monkeypatch.context()as patch:

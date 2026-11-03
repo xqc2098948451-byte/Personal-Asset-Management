@@ -6,6 +6,11 @@ export const when = (value: string | null | undefined) => value == null ? '未�
   hour12: false }).format(new Date(value))}（北京时间）`
 export const kind = (value: string) => ({ nav: '基金净值', fx: '汇率', index: '指数', gold: '黄金', quote: '债券报价', constraint: '申购约束', metadata_status: '元数据状态', body: '原文' })[value] ?? value
 const messages: Record<string, string> = {
+  YIELD_NOT_COLLECTED: '尚未采集收盘收益率曲线',
+  YIELD_RESULT_UNVERIFIED: '已有采集记录，完成结果待核实或已中断；不会自动重跑',
+  YIELD_COLLECTION_FAILED: '最近收盘收益率曲线采集失败',
+  YIELD_COMPLETE: '最近采集已完成；业务日期沿用来源原值',
+  YIELD_HEALTH_METADATA_UNVERIFIED: '收盘收益率曲线采集元数据尚无法验证',
   FUND_CNY_NAV: '人民币基金净值', FUND_METADATA: '基金身份与规则', FUND_PURCHASE_CONSTRAINTS: '基金申购状态与限额',
   ABC_0002_BOND_QUOTES: '农业银行 0002 柜台现券报价（五类债券）', BOND_CONTRACTS: '已确认债券条款',
   NO_ADMITTED_LIVE_PRODUCER: '未准入实时采集', CLOSED_AS_ALLOWED: '按既有决定关闭；未准入实时采集',

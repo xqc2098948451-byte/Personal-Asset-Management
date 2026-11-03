@@ -1,0 +1,9 @@
+{
+  "request_url": "https://www.chinamoney.com.cn/ags/ms/cm-u-bk-currency/ClsYldCurvXml?lang=CN&bondType=CYCC000&interestRateDate=2026-11-02&maturityYield=1&currentYield=&futureYield=",
+  "request_method": "POST",
+  "source_page": "https://www.chinamoney.com.cn/chinese/bkcurvclosedy/",
+  "body_sha256": "384fb48f9478149d595cfe4296e90519692410b63dae6ecd1129fd0a85ef9e95",
+  "public_fixture_only": true,
+  "date_identity_binding": "REQUEST_URL_NOT_RESPONSE_ECHO",
+  "note": "Public anonymous response; actual source values unchanged. No cookies or credentials. Response contains neither curve ID nor business date; capture URL is required provenance."
+}

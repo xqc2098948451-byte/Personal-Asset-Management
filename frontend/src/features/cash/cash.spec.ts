@@ -11,23 +11,23 @@ afterEach(() => { api.state.authenticated = null })
 const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { transport }, global: { stubs: { ManualConfirmationDrawer: true, ChartPanel: true } } })
 
 describe('WU035 monthly cash facts', () => {
-  it('shows the three cash categories, purpose and missing expense coverage', async () => {
+  it('shows the UDR015 three columns with explicit unset baseline and preserves old fact rows', async () => {
     const w = mount(CashView, options()); await flushPromises()
-    for (const text of ['现金总额', '应急现金', '投资现金', '待分配现金', '账户 / 存放明细', '计划用途', '生活费覆盖月数', '3000', '1000', '月度生活费假设缺失', '不进入战略分母']) expect(w.text()).toContain(text)
+    for (const text of ['现金余额', '本月收入', '本月支出', '账户 / 存放明细', '计划用途', '生活费覆盖月数', '3000', '1000', '尚未校对现金基准']) expect(w.text()).toContain(text)
     expect(w.findAll('[data-metric-value]')[0]!.text()).toBe('—')
-    expect(w.text()).toContain('账户 / 存放'); expect(w.text()).toContain('仍为现金')
+    expect(w.text()).toContain('账户 / 存放'); expect(w.text()).not.toContain('应急现金')
     expect(w.text()).not.toContain('人工确认日期')
     w.unmount()
   })
-  it('uses the server denominator setting instead of a hardcoded emergency exclusion', async () => {
+  it('does not promote legacy strategy cash categories to the new cash baseline', async () => {
     const cash = clone(wire.assets.cash); cash.data.emergency_in_strategic_denominator = true
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.text()).toContain('按当前策略计入战略分母'); w.unmount()
+    expect(w.text()).toContain('尚未校对现金基准'); expect(w.text()).not.toContain('应急现金'); w.unmount()
   })
   it('renders absent intended use without turning pending cash into another asset', async () => {
     const cash = clone(wire.assets.cash); cash.data.categories[1]!.intended_asset = null
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.text()).toContain('计划用途未填写'); expect(w.text()).toContain('旧的待分配现金记录仍为现金')
+    expect(w.text()).toContain('计划用途未填写'); expect(w.text()).toContain('旧账户事实保留')
     expect(w.text()).not.toContain('intended asset'); w.unmount()
   })
   it.each(['FRESH', 'STALE', 'MISSING', 'CONFLICT'])('keeps %s diagnostics out of the cash page', async status => {
@@ -39,9 +39,9 @@ describe('WU035 monthly cash facts', () => {
   it('reads immutable original snapshots and preserves null gaps without source metadata', async () => {
     const transport = fixtureTransport(), w = mount(CashView, options(transport)); await flushPromises()
     const chart = w.getComponent({ name: 'ChartPanel' }).props('chart')
-    expect(chart.title).toBe('现金月度历史'); expect(chart.series).toHaveLength(2)
+    expect(chart.title).toBe('现金月度历史'); expect(chart.series).toHaveLength(3)
     expect(chart.series[0].values.slice(0, 11)).toEqual(Array(11).fill(null))
-    expect(chart.series[1].values.at(-1)).toBe('1000.00')
+    expect(chart.series.every((row: { values: unknown[] }) => row.values.at(-1) === null)).toBe(true)
     expect(w.text()).not.toContain(wire.history.snapshot_original.data.effective.strategy.id)
     expect(transport.calls.filter(call => call.path.includes('/snapshots/')).every(call => call.path.endsWith('?mode=ORIGINAL'))).toBe(true)
     w.unmount()
@@ -135,7 +135,7 @@ describe('WU035 monthly cash facts', () => {
     cash.data.categories.push(cleared)
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
     const table = w.get('[aria-label="现金分类与存放明细"]')
-    expect(table.findAll('tbody tr').filter(row => row.text().includes('投资现金'))).toHaveLength(1)
+    expect(table.findAll('tbody tr').filter(row => row.text().includes('现金余额'))).toHaveLength(2)
     expect(table.text()).toContain('6000.00 元')
     expect(table.text()).not.toContain('债券')
     w.unmount()
@@ -149,7 +149,7 @@ describe('WU035 monthly cash facts', () => {
     Object.assign(fixedExpense, { position_id: 'fixed-expense', classification: 'FIXED_EXPENSE', amount: '1200', planned_use: '房租' })
     cash.data.categories.push(fixedExpense)
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.text()).toContain('4000.00 元')
+    expect(w.text()).toContain('尚未校对现金基准')
     const table = w.get('[aria-label="现金分类与存放明细"]')
     expect(table.text()).toContain('1200.00 元/月')
     expect(table.text()).toContain('房租')

@@ -6,17 +6,33 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 afterEach(() => { api.state.authenticated = null })
 describe('WU031 overview frozen business contract', () => {
-  it('shows three cash facts, four allocations, original dates, disabled goal and history', async () => {
+  it('shows current cash terms and leaves new cash metrics unset for older published runs', async () => {
     const transport = fixtureTransport()
     const w = mount(OverviewView, { props: { transport }, global: { stubs: { ChartPanel: true } } })
     await flushPromises()
-    for (const text of ['总资产', '投资资产', '应急现金', '投资现金', '待分配现金', '当前需注意事项', '战略配置', '目标已关闭']) expect(w.text()).toContain(text)
+    for (const text of ['总资产', '投资资产', '现金余额', '模拟投资待确认', '当前需注意事项', '战略配置', '目标已关闭']) expect(w.text()).toContain(text)
+    expect(w.text()).not.toContain('应急现金')
+    expect(w.get('[aria-label="现金口径"]').text()).not.toContain('3000')
+    expect(w.find('.summary-metrics').findAll('section')[2]!.get('[data-metric-value]').text()).toBe('—')
     expect(w.text()).not.toContain('数据日期')
     expect(w.getComponent({ name: 'ChartPanel' }).props('chart').title).toBe('总资产月度变化')
     expect(w.find('.summary-metrics').findAll('section')).toHaveLength(4)
     expect(w.find('.summary-metrics').text()).toContain('长期目标完成度')
     expect(w.text()).not.toContain('功能尚未开放')
     expect(transport.calls.every(c => c.options === undefined)).toBe(true)
+    w.unmount()
+  })
+  it('uses only the published cashflow balance and pending value in the current cash summary', async () => {
+    const overview = clone(wire.assets.overview)
+    const value = (key: string, amount: string) => ({ ...clone(overview.data.emergency_cash), metric_key: key,
+      value: amount, state: 'EVALUATED', not_evaluated_reason: null })
+    Object.assign(overview.data, { cash_balance: value('cashflow.balance', '1234.56'),
+      pending_investment: value('cashflow.pending_investment', '200') })
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs: { ChartPanel: true } } })
+    await flushPromises()
+    const cash = w.get('[aria-label="现金口径"]')
+    expect(cash.text()).toContain('1234.56 元'); expect(cash.text()).toContain('200.00 元')
+    expect(cash.text()).not.toContain('3000.00'); expect(cash.findAll('thead th')).toHaveLength(2)
     w.unmount()
   })
   it('keeps the financial summary without showing risk detail on the overview', async () => {

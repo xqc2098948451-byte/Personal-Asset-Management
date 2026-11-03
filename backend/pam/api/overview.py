@@ -26,6 +26,7 @@ def overview(ctx, query):
         ('emergency_cash', 'emergency_cash'), ('investment_cash', 'active_cash'),
         ('pending_allocation_cash', 'pending_cash'))}
     data.update(cash_total=metric(ctx, 'allocation.cash_total'),
+        cash_balance=metric(ctx, 'cashflow.balance'), pending_investment=metric(ctx, 'cashflow.pending_investment'),
         top_level_weights={k: metric(ctx, 'weight.' + k, 'fraction') for k in ('equity', 'bond', 'gold', 'cash')},
         equity_bucket_weights={k: metric(ctx, 'weight.' + k, 'fraction') for k in BUCKETS},
         valuation_date_vector=ctx.input_dates, **assessment_summary(ctx),

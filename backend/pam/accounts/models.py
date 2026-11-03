@@ -380,3 +380,6 @@ class CashPositionRevision(ExactRevision):
             raise ValidationError("Intended asset is allowed only for pending allocation cash.")
         if self.previous_revision_id is not None and self.previous_revision.confirmation.published_generation >= accepted.published_generation:
             raise ValidationError("Cash revision must advance its confirmation generation.")
+
+
+from .cashflow_models import CashflowEvent  # noqa: E402,F401

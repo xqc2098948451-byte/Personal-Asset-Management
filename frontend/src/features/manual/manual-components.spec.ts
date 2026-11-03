@@ -485,8 +485,8 @@ describe('shared manual drawer interactions', () => {
     expect(wrapper.text()).not.toContain('上月（')
   })
   it.each([
-    ['EMERGENCY', '应急现金'],
-    ['INVESTMENT', '投资现金'],
+    ['EMERGENCY', '现金余额（旧记录）'],
+    ['INVESTMENT', '现金余额'],
     ['PENDING_ALLOCATION', '待分配现金（旧记录）'],
     ['FIXED_EXPENSE', '固定支出'],
   ] as const)('names the %s cash entry in the edit drawer title', async (kind, label) => {
@@ -508,6 +508,7 @@ describe('shared manual drawer interactions', () => {
     expect(wrapper.find('input[aria-label="账户 / 存放"]').exists()).toBe(true)
     expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)
     expect(wrapper.text()).not.toContain('新增待分配现金')
+    expect(wrapper.text()).not.toContain('应急现金')
     expect(wrapper.text()).not.toContain('上月（')
   })
   it('edits a fixed expense as a monthly flow with a free-text purpose', async () => {

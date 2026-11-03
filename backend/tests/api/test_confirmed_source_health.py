@@ -68,7 +68,26 @@ def test_corrupt_receipt_does_not_hide_other_health_or_claim_success(confirmed_p
 
 def test_legacy_profile_keeps_original_collectors_contract(system_env, system_browser, monkeypatch):
     monkeypatch.setattr('pam.api.system_health._collection_profile', lambda: None)
-    assert set(data(system_browser)['collectors']) == {'jobs', 'sources'}
+    assert set(data(system_browser)['collectors']) == {'jobs', 'sources', 'weighted_yield'}
+
+
+def test_curve_failure_is_independent_of_source06_success_and_source03_admission(confirmed_profile, system_browser, monkeypatch):
+    from tests.api.test_system_contracts import job
+    from tests.api.test_yield_health import AT, attempt, receipts
+    from pam.market.yield_models import YieldCollectionResult
+    job('bond-contract-refresh', enabled=True)
+    report = receipt()
+    report['source_id'] = 'SOURCE06'
+    monkeypatch.setattr('pam.market.collection_reports.read_collection_reports', lambda _: {'SOURCE06': report})
+    row = attempt()
+    receipts(row)
+    YieldCollectionResult.objects.create(attempt=row, status='FAILED', reason='YIELD_COLLECTION_FAILED',
+        request_count=1, snapshot=None, completed_at=AT)
+    collectors = data(system_browser)['collectors']
+    assert collectors['weighted_yield']['status'] == 'DEGRADED'
+    sources = collectors['confirmed_collection']['sources']
+    assert next(source for source in sources if source['source_id'] == 'SOURCE06')['status'] == 'HEALTHY'
+    assert next(source for source in sources if source['source_id'] == 'SOURCE03')['reason'] == 'CLOSED_AS_ALLOWED'
 
 
 def test_health_does_not_initialize_missing_collection_directory(confirmed_profile, system_browser):

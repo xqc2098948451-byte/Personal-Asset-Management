@@ -1,6 +1,15 @@
 import { confirmation, holding } from '../read/assets'
 import { dataStatus, metric } from '../read/contracts'
-import { bool, invalid, list, nullable, shape, text } from '../read/decode'
+import { bool, day, decimal, invalid, list, nullable, oneOf, shape, text } from '../read/decode'
+
+const flow = shape({ schema_version: oneOf('cashflow-v1'), state: oneOf('READY', 'UNSET', 'UNAVAILABLE'),
+  missing_reasons: list(text), balance: metric, monthly_income: metric, monthly_expense: metric,
+  pending_investment: metric,
+  last_check: nullable(shape({ as_of_date: day, actual: decimal, simulated: decimal, difference: decimal })),
+  simulation_plan: nullable(shape({ as_of_date: day, amount: decimal })),
+  simulation_plans: list(shape({ plan_id: text, plan_revision_id: text, amount: decimal, as_of_date: day, enabled: bool })),
+  available_plans: list(shape({ plan_id: text, revision_id: text, fund_code: nullable(text), module: text,
+    amount: decimal, active: bool, frequency_kind: text, effective_date: day })), pending_simulation_ids: list(text) })
 
 const cashPosition = (value: unknown) => {
   const row = holding(value)
@@ -8,6 +17,7 @@ const cashPosition = (value: unknown) => {
   return row
 }
 export const cashData = shape({ total_cash: metric, emergency_cash: metric, investment_cash: metric,
+  cashflow: value => value === undefined ? null : flow(value),
   pending_allocation_cash: metric, categories: list(cashPosition),
   monthly_fixed_expense: value => value === undefined ? null : metric(value),
   intended_asset: list(shape({ position_id: text, intended_asset: nullable(text) })), living_expense_coverage: metric,

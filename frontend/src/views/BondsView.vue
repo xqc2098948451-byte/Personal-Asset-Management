@@ -50,6 +50,16 @@ function move(n: number) { offset.value += n * pageSize }
   <template v-if="value && data">
     <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue compact label="债券市值" :metric="data.market_value" /><MetricValue compact label="持仓面额" :metric="data.face_amount" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
       <div class="metric-grid"><MetricValue compact label="组合 YTM" :metric="data.portfolio_ytm" /><MetricValue compact label="修正久期" :metric="data.modified_duration" /><MetricValue compact label="DV01" :metric="data.dv01" /></div>
+      <div class="metric-grid">
+        <div data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.data_status_reason ?? data.weighted_benchmark.not_evaluated_reason">
+          <MetricValue compact label="加权基准 YTM" :metric="data.weighted_benchmark" />
+          <p class="read-note">{{ data.weighted_benchmark.as_of_date ? `业务日期 ${data.weighted_benchmark.as_of_date}` : '业务日期未提供' }}<span v-if="data.weighted_benchmark.value !== null && data.weighted_benchmark.data_status_reason"> · {{ reason(data.weighted_benchmark.data_status_reason) }}</span></p>
+        </div>
+        <div data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">
+          <MetricValue compact label="目标久期" :metric="data.duration_target" />
+          <p class="read-note">按已配置久期上下限取中点。</p>
+        </div>
+      </div>
       <p class="read-note">{{ data.coverage.complete ? '服务端规则评估覆盖完整' : '服务端规则评估覆盖不足，不能把可计算子集视为全组合' }}。DV01 单位为人民币元 / 1bp；指标缺失不补造。</p>
     </section>
     <section class="common-card"><div class="read-card-heading"><h2>持仓债券</h2><button type="button" @click="manual?.addHolding()">添加</button></div>

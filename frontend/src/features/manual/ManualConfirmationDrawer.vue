@@ -30,8 +30,8 @@ function pendingButtonLabel(operation: PendingManualOperation): string {
   return operation.kind === 'archive' ? '返回归档操作查询结果' : operation.kind === 'confirmation'
     ? '返回人工确认操作查询结果' : `返回${actionTitles[operation.kind]}操作查询结果`
 }
-const cashNames = { EMERGENCY: '应急现金', INVESTMENT: '投资现金', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
-const addCashNames = { EMERGENCY: '应急现金', INVESTMENT: '投资现金', FIXED_EXPENSE: '固定支出' }
+const cashNames = { EMERGENCY: '现金余额（旧记录）', INVESTMENT: '现金余额', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
+const addCashNames = { INVESTMENT: '现金余额', FIXED_EXPENSE: '固定支出' }
 const locked = computed(() => blockedAction.value || !!state.value?.busy || !!session.value?.hasOtherPending || ['uncertain', 'saved'].includes(state.value?.phase ?? ''))
 const dcaTargetUnavailable = computed(() => props.initialAction?.kind === 'dca-add' && !!state.value?.draft.dca_changes[0] &&
   !!state.value.draft.dca_changes[0].holding_id &&
@@ -59,7 +59,7 @@ function today() { const date = new Date(); return `${date.getFullYear()}-${Stri
 function applyAction(target: ManualSession, action: ManualAction) {
   if (action.kind === 'holding-add') {
     const id = crypto.randomUUID()
-    if (props.module === 'cash') target.addCash(id, 'EMERGENCY')
+    if (props.module === 'cash') target.addCash(id, 'INVESTMENT')
     else if (props.module === 'bond') target.addBondFromTrade(id)
     else target.addFundFromReportedValue(id)
   } else if (action.kind === 'holding-edit') {

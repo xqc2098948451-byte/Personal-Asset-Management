@@ -1,8 +1,19 @@
-import { bool, day, decimal, dictionary, json, list, nullable, oneOf, shape, text } from '../read/decode'
+import { bool, day, decimal, dictionary, invalid, json, list, nullable, oneOf, shape, text } from '../read/decode'
 import { coverage, dataStatus, finding, metric, rebalance, riskStatus, unavailable } from '../read/contracts'
 import { holdings } from '../read/assets'
+function referenceMetric(key: string, unit: string, missingReason: string) {
+  return (value: unknown) => {
+    const result = metric(value === undefined ? { metric_key: key, value: null, unit, state: 'NOT_EVALUATED',
+      as_of_date: null, input_dates: [], provenance: [], data_status: 'MISSING',
+      data_status_reason: missingReason, not_evaluated_reason: missingReason } : value)
+    if (result.metric_key !== key || ![unit, ...(unit === 'fraction' ? ['DECIMAL_RATE'] : [])].includes(result.unit)) return invalid()
+    return result
+  }
+}
 export const bondsData = shape({ data_status: (value: unknown) => value === undefined ? null : nullable(dataStatus)(value), holdings, face_amount: metric, total_cost: metric, market_value: metric,
-  portfolio_ytm: metric, modified_duration: metric, dv01: metric, maturity_structure: unavailable,
+  portfolio_ytm: metric, modified_duration: metric, dv01: metric,
+  weighted_benchmark: referenceMetric('bond_reference.weighted_ytm', 'fraction', 'YIELD_NO_COMPLETE_BUNDLE'),
+  duration_target: referenceMetric('bond_reference.duration_target', 'years', 'DURATION_BOUNDS_UNSET'), maturity_structure: unavailable,
   duration_contribution: unavailable, dv01_contribution: unavailable, liquidity_status: unavailable,
   coverage, rebalance_assessment: rebalance, target_parameters: dictionary(shape({ type: text, unit: text, value: json })), cashflows: unavailable })
 function priceSide(side: 'CLIENT_BUY' | 'CLIENT_SELL') {

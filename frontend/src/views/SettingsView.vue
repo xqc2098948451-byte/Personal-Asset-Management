@@ -79,6 +79,15 @@ useAutoRefresh(refresh, () => health.busy.value || settings.busy.value || risk.b
     <details class="common-card collapsible-section"><summary><h2>数据源状态</h2></summary>
       <template v-if="h"><h3>行情刷新</h3><OperationalState :status="h.market_refresh.status" :reason="h.market_refresh.reason" /><p>最后成功业务日期：{{ present(h.market_refresh.last_success_data_date) }}</p>
         <p class="read-note">业务日期表示已接纳数据；传输、解析与访问时间分别保留，不据此改写行情日期。来源验证状态与许可证明分别判断，当前接口未提供许可证明。</p>
+        <article v-if="h.collectors.weighted_yield" data-yield-health class="source-entry"><h3>收盘收益率曲线</h3>
+          <OperationalState :status="h.collectors.weighted_yield.status" :reason="h.collectors.weighted_yield.reason" />
+          <dl class="fact-list"><dt>来源标识</dt><dd>{{ h.collectors.weighted_yield.source_key }}</dd>
+            <dt>最近尝试时间 / 结果</dt><dd>{{ when(h.collectors.weighted_yield.last_attempt_at) }} / {{ label(h.collectors.weighted_yield.last_outcome) }}</dd>
+            <dt>本次请求凭证数</dt><dd>{{ present(h.collectors.weighted_yield.request_count, '次') }}</dd>
+            <dt>最后成功业务日期</dt><dd>{{ present(h.collectors.weighted_yield.business_date) }}</dd>
+            <dt>最近成功时间</dt><dd>{{ when(h.collectors.weighted_yield.last_success_at) }}</dd></dl>
+          <p class="read-note">独立记录最近采集结果与请求凭证；检查时间不表示来源更新，保留旧业务日期不代表今日新鲜。</p>
+        </article>
         <template v-if="h.collectors.confirmed_collection"><h3>已确认来源采集</h3>
           <OperationalState :status="h.collectors.confirmed_collection.status" :reason="h.collectors.confirmed_collection.reason" />
           <p class="read-note">批准范围与本次实际结果分开；请求数不等于份额数。检查时间不改写来源业务日期，作业成功时间也不表示来源更新。封存资料、复核未变化与新发布分别显示。</p>

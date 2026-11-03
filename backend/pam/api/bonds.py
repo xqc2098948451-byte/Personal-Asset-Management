@@ -28,6 +28,8 @@ def bonds(ctx, query):
         total_cost=metric(ctx, 'bond_portfolio.total_cost'), market_value=metric(ctx, 'allocation.bond'),
         portfolio_ytm=metric(ctx, 'bond_portfolio.ytm', 'fraction'),
         modified_duration=metric(ctx, 'bond_portfolio.duration', 'years'),
+        weighted_benchmark=metric(ctx, 'bond_reference.weighted_ytm', 'fraction'),
+        duration_target=metric(ctx, 'bond_reference.duration_target', 'years'),
         dv01=metric(ctx, 'bond_portfolio.dv01', 'CNY_PER_1BP'),
         maturity_structure=unavailable('MATURITY_STRUCTURE_NOT_PERSISTED_IN_RUN'),
         duration_contribution=unavailable('DURATION_CONTRIBUTION_NOT_PERSISTED_IN_RUN'),

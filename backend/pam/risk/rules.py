@@ -62,6 +62,7 @@ class YTMMode(StrEnum):
     DISABLED = "DISABLED"
     FIXED_RANGE = "FIXED_RANGE"
     MARKET_MEDIAN = "MARKET_MEDIAN"
+    WEIGHTED_BENCHMARK = "WEIGHTED_BENCHMARK"
 
 
 class ExecutionState(StrEnum):

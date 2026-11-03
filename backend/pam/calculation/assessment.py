@@ -55,6 +55,7 @@ class AssessmentCalculation:
     rules: tuple[RuleEvaluation, ...]
     risk: RiskEvaluation
     rebalance_manifest: str
+    cashflow_manifest: str = '{}'
 
 
 def calculate(capture):
@@ -198,8 +199,18 @@ def calculate(capture):
                 refs=refs,dates=qdates,payload=payload,ready=ready,key=key))
             positions.append(ValuedPosition(revision, 'bond', value, 'CNY', qdates, refs, value is not None,
                 None, None, None, reason, calculation_context_hash=ctx.input_hash))
+    from .closure_inputs import POLICY, cashflow_inputs, closing_reference_current
+    closure = p.get('calculation_closure_policy') == POLICY
+    cashflow = {}
+    if closure:
+        positions, cashflow, cash_metrics = cashflow_inputs(ctx, p['cashflow'], positions,
+            captured_actual_revisions=p.get('cashflow_actual_revisions', ()),
+            unresolved_actual_simulations=p.get('cashflow_pending_actual_changes', ()))
+        metrics.update(cash_metrics)
+        complete = {'equity', 'gold', 'bond'} <= {c['module'] for c in p['confirmations']}
     allocation = calculate_allocation(ctx, AllocationInput(AllocationStrategy(ctx.strategy_version_ref,
-        parameter('cash.emergency.include_in_strategic_denominator')), tuple(positions), tuple(transit), complete))
+        parameter('cash.emergency.include_in_strategic_denominator')), tuple(positions), tuple(transit), complete,
+        cash_configured=not closure or cashflow['state'] == 'READY', cashflow_semantics=closure))
     for f in fields(allocation):
         value = getattr(allocation, f.name)
         if isinstance(value, CalculatedMetric):
@@ -212,6 +223,10 @@ def calculate(capture):
     for name in ('target_date', 'age_reference_date'):
         goal[name] = None if goal[name] is None else date.fromisoformat(goal[name])
     assessed_goal = assess_goal(ctx, allocation, GoalDefinition(ctx.strategy_version_ref, **goal))
+    if closure:
+        from .goals import cash_living_expense_coverage
+        metrics['goal.cash_coverage_months'] = cash_living_expense_coverage(ctx,
+            allocation.cash_total, allocation.monthly_fixed_expense)
     for f in fields(assessed_goal):
         value = getattr(assessed_goal, f.name)
         if isinstance(value, CalculatedMetric):
@@ -230,19 +245,32 @@ def calculate(capture):
         metrics['drawdown.' + w['series_id']] = maximum_drawdown(ctx, series).loss_magnitude_fraction
     rules = []
     deviations = []
-    def interval_rule(rule_id, domain, metric, prefix, scope, unit=None, active=True, mode=None, enabled=True):
+    def interval_rule(rule_id, domain, metric, prefix, scope, unit=None, active=True, mode=None, enabled=True, benchmark=None):
         unit = unit or metric.unit
         target = IntervalTarget(*(parameter(prefix + '.' + suffix) for suffix in
             ('lower', 'upper', 'lower_tolerance', 'upper_tolerance')), unit)
+        weighted = domain == RiskDomain.BOND_YTM and mode is not None and mode.value == 'WEIGHTED_BENCHMARK'
+        reference = benchmark.value if benchmark is not None else None
+        if weighted:
+            target = IntervalTarget(reference, reference, parameter(prefix + '.lower_tolerance'),
+                parameter(prefix + '.upper_tolerance'), unit)
         applicability = Applicability.DISABLED if not enabled else (
             Applicability.APPLICABLE if active else Applicability.NO_EXPOSURE)
         definition = RuleDefinition(rule_id, 'wu021.v1', domain, scope, True, ('current', 'configuration'), unit,
             applicability, None if active and enabled else 'DISABLED_BY_STRATEGY' if not enabled else 'NO_EXPOSURE')
         rule = IntervalRule(definition, target, 'current', 'configuration')
         dep_status = status if metric.value is not None else DataStatus.MISSING
+        dependencies = (DependencyInput('current', metric, dep_status,
+            metric.value is not None, status_reason if metric.value is not None else None, (), ()),)
+        if weighted:
+            reference_fresh = (reference is not None and closing_reference_current(
+                benchmark.as_of_date, ctx.valuation_at))
+            dependencies += (DependencyInput('configuration', benchmark,
+                DataStatus.MISSING if reference is None else DataStatus.FRESH if reference_fresh else DataStatus.STALE,
+                reference_fresh, None if reference_fresh else 'YIELD_NO_COMPLETE_BUNDLE' if reference is None
+                else 'WEIGHTED_REFERENCE_OLDER_DATE', (), ()),)
         result = evaluate_interval(rule, strategy_version_ref=ctx.strategy_version_ref,
-            dependencies=(DependencyInput('current', metric, dep_status,
-                metric.value is not None, status_reason if metric.value is not None else None, (), ()),), ytm_mode=mode)
+            dependencies=dependencies, ytm_mode=mode)
         rules.append(result)
         return result
     for name, metric in (*allocation.top_level_weights, *allocation.equity_bucket_weights):
@@ -282,6 +310,25 @@ def calculate(capture):
             metrics['bond_portfolio.'+name]=make_metric(ctx,portfolio[name],unit,bond_dates,all_bond_refs,
                 inputs={'aggregation':'WU011_FULL_COVERAGE_MARKET_VALUE_WEIGHTED','compatible_yield_basis':compatible},
                 reason=Reason.INPUT_MISSING if portfolio[name]is None else None)
+    benchmark_metric = None
+    if closure:
+        bounds = (parameter('bond.duration.lower'), parameter('bond.duration.upper'))
+        with arithmetic():
+            target_duration = sum(bounds) / 2 if all(v is not None for v in bounds) else parameter('bond.duration.target')
+        metrics['bond_reference.duration_target'] = make_metric(ctx, target_duration, 'years', (), (),
+            inputs={'policy': POLICY, 'lower': bounds[0], 'upper': bounds[1], 'explicit_target': parameter('bond.duration.target')},
+            reason=Reason.TARGET_MISSING if target_duration is None else None)
+        bundles = [l for l in leaves if l['model'] == 'yield_benchmark_snapshot']
+        bundle = bundles[0] if len(bundles) == 1 else None
+        bref = EntityRef('yield_benchmark_observation', UUID(bundle['identity']), 1) if bundle else None
+        benchmark_metric = make_metric(ctx,
+            Decimal(bundle['data']['payload']['benchmark']['rate_fraction']) if bundle else None, 'fraction',
+            (InputDate('market', bref, date.fromisoformat(bundle['data']['business_date'])),) if bundle else (),
+            (bref,) if bundle else (), inputs={'policy': POLICY, 'snapshot_id': bundle['identity'] if bundle else None,
+                'payload_hash': bundle['data']['payload_hash'] if bundle else None,
+                'benchmark': bundle['data']['payload']['benchmark'] if bundle else None},
+            reason=Reason.INPUT_MISSING if bundle is None else None)
+        metrics['bond_reference.weighted_ytm'] = benchmark_metric
     for name, unit, domain, prefix in (('duration', 'years', RiskDomain.BOND_DURATION, 'bond.duration'),
             ('ytm', 'fraction', RiskDomain.BOND_YTM, 'bond.ytm')):
         if derived_mode:
@@ -295,7 +342,8 @@ def calculate(capture):
         mode = parameter('bond.ytm.mode')
         interval_rule('bond_' + name, domain, metric, prefix, 'bond_portfolio', active=bool(bond_refs),
             enabled=group_enabled('bond'),
-            mode=YTMMode(mode) if name == 'ytm' and mode is not None else None)
+            mode=YTMMode(mode) if name == 'ytm' and mode is not None else None,
+            benchmark=benchmark_metric if name == 'ytm' else None)
     constraints = []
     for a in p['accounts']:
         if a['reference']['entity_type'] != 'holding_revision':
@@ -349,4 +397,5 @@ def calculate(capture):
             for r in risk.known_findings if r.status in ('RED', 'YELLOW')],
         funding_order=['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS'], assessment_only=True,
         cashflows_received=False, intended_attributions=packed(allocation.intended_attributions)))
-    return AssessmentCalculation(capture.pk, ctx, capture.input_hash, tuple(sorted(metrics.items())), tuple(rules), risk, rebalance)
+    return AssessmentCalculation(capture.pk, ctx, capture.input_hash, tuple(sorted(metrics.items())), tuple(rules), risk,
+        rebalance, json_text(packed(cashflow)))

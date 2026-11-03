@@ -2,9 +2,11 @@
 
 日期：2026-11-03（Asia/Shanghai）
 
-状态：`OWNER_APPROVED / IMPLEMENTATION_PENDING / RUNTIME_NOT_ACTIVATED`
+状态：`OWNER_APPROVED / IMPLEMENTED_CANDIDATE / RUNTIME_NOT_ACTIVATED`
 
 Owner在本聊天逐项确认现金口径、模拟定投及工资前校对，并在五类债券权重、10年及以内期限权重和目标久期中点方案后回复“可以”。本决定作为后续实现依据；现有运行指标和正式验收状态不因参数确认而提升。
+
+Owner随后明确：后端内容须与现有前端页面对齐；个人现金资料和个人参数先保持未设置，后续录入后校对。候选实施见 `docs/implementation/CALCULATION-CLOSURE-20261103.md`，尚未现场启用。
 
 ## 现金收支与校对
 

@@ -62,7 +62,9 @@ class ValuedPosition:
         if (self.asset_class == "equity" and self.equity_bucket not in EQUITY_BUCKETS) or (self.asset_class != "equity" and self.equity_bucket is not None):
             raise ValueError("Equity bucket must match actual asset class.")
         if self.asset_class == "cash":
-            if self.cash_kind not in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE") or self.revision_ref.entity_type != "cash_position_revision":
+            if (self.cash_kind not in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE", "PENDING_INVESTMENT")
+                    or self.revision_ref.entity_type not in ("cash_position_revision", "cashflow_event_revision")
+                    or self.cash_kind == "PENDING_INVESTMENT" and self.revision_ref.entity_type != "cashflow_event_revision"):
                 raise ValueError("Cash kind and cash revision required.")
         elif self.cash_kind is not None or self.intended_asset is not None:
             raise ValueError("Cash metadata belongs to cash only.")
@@ -102,6 +104,8 @@ class AllocationInput:
     positions: tuple[ValuedPosition, ...]
     in_transit: tuple[InTransitInput, ...]
     complete: bool
+    cash_configured: bool = True
+    cashflow_semantics: bool = False
 
     def __post_init__(self):
         if not isinstance(self.strategy, AllocationStrategy):
@@ -110,6 +114,8 @@ class AllocationInput:
             if not isinstance(items, tuple) or len(items) > MAX_REFERENCES or any(not isinstance(i, cls) for i in items):
                 raise ValueError("Bounded immutable typed input vector required.")
         require_bool(self.complete)
+        require_bool(self.cash_configured)
+        require_bool(self.cashflow_semantics)
         object.__setattr__(self, "positions", tuple(sorted(self.positions, key=canonical_json)))
         object.__setattr__(self, "in_transit", tuple(sorted(self.in_transit, key=canonical_json)))
 
@@ -132,6 +138,7 @@ class AllocationResult:
     weight_convention: str = "DECIMAL_50_LARGEST_COMPONENT_ROUNDING_RESIDUAL"
     monthly_fixed_expense: CalculatedMetric | None = None
     cash_total: CalculatedMetric | None = None
+    pending_investment: CalculatedMetric | None = None
 
 
 def _weights(values, denominator):
@@ -170,9 +177,13 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
         identity = (p.revision_ref.entity_type, p.revision_ref.id)
         counts[identity] = counts.get(identity, 0) + 1
     unavailable = []
-    totals = {key: ZERO for key in ("equity", "bond", "gold", "EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE")}
+    totals = {key: ZERO for key in ("equity", "bond", "gold", "EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE", "PENDING_INVESTMENT")}
     category_values = {key: [] for key in totals}
     category_issues = {key: None if inputs.complete else Reason.HISTORY_INCOMPLETE for key in totals}
+    if not inputs.cash_configured:
+        reason = reason or Reason.INPUT_MISSING
+        for key in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "PENDING_INVESTMENT"):
+            category_issues[key] = category_issues[key] or Reason.INPUT_MISSING
     buckets = {key: ZERO for key in EQUITY_BUCKETS}
     represented_cash = {}
     transit = list(inputs.in_transit)
@@ -220,6 +231,8 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
     category_metrics = {}
     for key, value in totals.items():
         members = tuple(p for p in positions if (p.cash_kind if p.asset_class == "cash" else p.asset_class) == key)
+        if key == "FIXED_EXPENSE" and inputs.cashflow_semantics and not members:
+            category_issues[key] = Reason.EXPENSE_MISSING
         category_metrics[key] = make_metric(context, value if category_issues[key] is None else None,
             "CNY_PER_MONTH" if key == "FIXED_EXPENSE" else "CNY",
             tuple(d for p in members for d in p.input_dates), tuple(r for p in members for r in (p.revision_ref, *p.provenance)),
@@ -239,7 +252,7 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
     if reason is None:
         personal, numeric_reason = evaluate_decimal(lambda: sum((v for k, v in totals.items() if k != "FIXED_EXPENSE"), ZERO))
         reason = reason or numeric_reason
-        cash_numerator, numeric_reason = evaluate_decimal(lambda: totals["INVESTMENT"] + totals["PENDING_ALLOCATION"] +
+        cash_numerator, numeric_reason = evaluate_decimal(lambda: totals["INVESTMENT"] + totals["PENDING_ALLOCATION"] + totals["PENDING_INVESTMENT"] +
             (totals["EMERGENCY"] if inputs.strategy.include_emergency_in_strategic_denominator else ZERO))
         reason = reason or numeric_reason
         if cash_numerator is not None:
@@ -270,7 +283,7 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
                             category_metrics["gold"], category_metrics["EMERGENCY"], category_metrics["INVESTMENT"],
                             category_metrics["PENDING_ALLOCATION"], top, bucket_metrics, reason is None,
                             tuple(unavailable), intended, monthly_fixed_expense=category_metrics["FIXED_EXPENSE"],
-                            cash_total=cash_total)
+                            cash_total=cash_total, pending_investment=category_metrics["PENDING_INVESTMENT"])
 
 
 def distance_to_interval(current: Decimal, lower: Decimal, upper: Decimal) -> Decimal:

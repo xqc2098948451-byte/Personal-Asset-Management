@@ -358,7 +358,8 @@ def read_system_health(owner_id) -> SystemHealthDTO:
     if summary.database not in {'HEALTHY'}:
         raise ValueError('Database evidence unavailable.')
     sources, jobs = _sources(), _jobs()
-    collectors = dict(jobs=jobs, sources=sources)
+    from .yield_health import read_yield_health
+    collectors = dict(jobs=jobs, sources=sources, weighted_yield=read_yield_health())
     confirmed = _confirmed_collection()
     if confirmed is not None:
         collectors['confirmed_collection'] = confirmed

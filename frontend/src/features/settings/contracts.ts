@@ -48,6 +48,9 @@ const confirmedCollection = shape({ ...stateFields, sources: list(shape({ ...sta
   item_status_counts: nullable(namedMap(collectionOutcomes, integer)), timezone, active_start: nullable(time), active_end: nullable(time),
   min_interval_seconds: nullable(integer), max_opportunities_per_day: nullable(integer),
 })) })
+const weightedYield = shape({ status: oneOf('HEALTHY', 'DEGRADED', 'UNKNOWN'), reason: nullable(category),
+  source_key: oneOf('UDR015_CLOSING_YIELD'), last_attempt_at: nullable(timestamp), last_outcome: nullable(category),
+  request_count: nullable(integer), business_date: nullable(day), last_success_at: nullable(timestamp) })
 const confirmation = shape({ ...stateFields, confirmation_id: nullable(identity), period: nullable(period),
   as_of_date: nullable(day), confirmed_at: nullable(timestamp), source_kind: nullable(category) })
 const maintenance = shape({ ...stateFields, event: nullable(oneOf('MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY')),
@@ -57,7 +60,7 @@ export const healthData = shape({
     schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) }),
   scheduler: shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
     observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer }),
-  collectors: shape({ confirmed_collection: optional(confirmedCollection), jobs: list(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
+  collectors: shape({ weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection), jobs: list(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
     last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
     error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) })),
     sources: list(shape({ ...stateFields, source_id: identity, identifier: identity, version: identity, enabled: nullable(bool), enabled_reason: nullable(category),

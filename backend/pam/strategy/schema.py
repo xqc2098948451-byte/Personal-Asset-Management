@@ -47,7 +47,8 @@ def _registry():
                 result[f"{group}.{bucket}.{side}_tolerance"] = fraction
     for part in ("target", "lower", "upper", "lower_tolerance", "upper_tolerance"):
         result[f"bond.duration.{part}"] = years
-    result["bond.ytm.mode"] = ParameterSpec("enum", "mode", choices=("MARKET_MEDIAN", "FIXED_RANGE", "DISABLED"))
+    result["bond.ytm.mode"] = ParameterSpec("enum", "mode", choices=(
+        "MARKET_MEDIAN", "FIXED_RANGE", "DISABLED", "WEIGHTED_BENCHMARK"))
     for part in ("lower", "upper", "lower_tolerance", "upper_tolerance"):
         result[f"bond.ytm.{part}"] = (fraction if part.endswith("tolerance") else
             ParameterSpec("decimal", "fraction", scale=FRACTION_SCALE))
@@ -206,6 +207,8 @@ def _validate_controls(values):
         raise ValueError("Market median cannot carry fixed target interval.")
     elif mode == "FIXED_RANGE" and any(values[key] is not None for key in reference_keys):
         raise ValueError("Fixed interval cannot carry median sample configuration.")
+    elif mode == "WEIGHTED_BENCHMARK" and any(values[key] is not None for key in (*fixed_keys, *reference_keys)):
+        raise ValueError("Weighted benchmark cannot carry fixed limits or legacy median sample configuration.")
     for scope in FRESHNESS_SCOPES:
         basis = values[f"freshness.{scope}.basis"]
         if basis == "DISCLOSURE_CADENCE":
