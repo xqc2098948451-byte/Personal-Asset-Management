@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "decision": "UDR-015",
+  "approved_on": "2026-11-03",
+  "timezone": "Asia/Shanghai",
+  "status": "OWNER_APPROVED_IMPLEMENTATION_PENDING",
+  "runtime_activated": false,
+  "purpose": "NONPRODUCTION_WEIGHTED_REFERENCE_YTM",
+  "source_page": "https://www.chinamoney.com.cn/chinese/bkcurvclosedy/",
+  "yield_kind": "CLOSING_YIELD_TO_MATURITY",
+  "weight_unit": "PERCENT",
+  "categories": [
+    {"name": "国债", "curve_code": "CYCC000", "weight": 40},
+    {"name": "国开债", "curve_code": "CYCC021", "weight": 25},
+    {"name": "农发行债", "curve_code": "CYCC023", "weight": 10},
+    {"name": "进出口银行债", "curve_code": "CYCC024", "weight": 10},
+    {"name": "地方政府债AAA", "curve_code": "CYCC84A", "weight": 15}
+  ],
+  "tenors": [
+    {"months": 3, "weight": 5},
+    {"months": 6, "weight": 5},
+    {"months": 12, "weight": 15},
+    {"months": 24, "weight": 15},
+    {"months": 36, "weight": 25},
+    {"months": 60, "weight": 20},
+    {"months": 84, "weight": 10},
+    {"months": 120, "weight": 5}
+  ],
+  "maximum_tenor_months": 120,
+  "date_policy": "SAME_BUSINESS_DATE_FOR_ALL_REQUIRED_INPUTS",
+  "missing_input_policy": "NO_ZERO_FILL_NO_WEIGHT_REDISTRIBUTION_RETAIN_DATED_LAST_GOOD",
+  "duration_target_policy": "MIDPOINT_OF_CONFIGURED_LOWER_AND_UPPER",
+  "actual_duration_policy": "CALCULATE_FROM_CASHFLOWS_AND_PRICE"
+}
