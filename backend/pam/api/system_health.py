@@ -290,6 +290,10 @@ def maintenance(*, releases_only=False):
     rows = MaintenanceRecord.objects.all()
     if releases_only:
         rows = rows.filter(event='RELEASE')
+    else:
+        # This immutable WU042 audit is retained in the same historical table,
+        # but is not an explicit maintenance/release/recovery observation.
+        rows = rows.exclude(event='TRIAL_CURSOR_PAUSED')
     row = rows.order_by('-occurred_at', '-id').first()
     if row and row.event not in {'MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY'}:
         raise ValueError('Invalid explicit maintenance event.')
