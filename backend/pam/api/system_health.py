@@ -280,6 +280,12 @@ def _confirmed_collection():
         elif latest and newer_run and not same_run:
             status, reason = 'UNKNOWN', 'LATEST_COLLECTION_REPORT_UNAVAILABLE'
             attempted_at = latest_at
+        # Project only the removed check from an otherwise successful NAV
+        # receipt. The raw receipt, dates, failures and newer job state survive.
+        if source == 'SOURCE01' and status == 'HEALTHY' and reason == 'CALENDAR_UNKNOWN':
+            from pam.market.nav_disclosure_policy import active, REASON
+            if active():
+                reason = REASON
         result.append(state(status, reason, source_id=source, scope=scope, expected_count=expected,
             enabled=False if key is None else definition.enabled if definition else None,
             enabled_at=activation['sources_enabled_at'][source] if activation and key else None,

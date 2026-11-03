@@ -118,11 +118,11 @@ def add_provider_nav(e, day, value):
 
 
 @pytest.mark.parametrize('future,conflict,want_status,want_reason', [
-    (False, False, 'STALE', 'CALENDAR_UNKNOWN'),
+    (False, False, 'FRESH', 'NAV_DISCLOSURE_NOT_ASSESSED'),
     (True, False, 'MISSING', 'FUTURE_INPUT_DATE'),
     (False, True, 'CONFLICT', 'UNRESOLVED_CONFLICT'),
 ])
-def test_provider_available_nav_retains_real_calendar_future_and_conflict_states(trial, future, conflict, want_status, want_reason):
+def test_provider_available_nav_omits_deadlines_but_retains_future_and_conflict_states(trial, future, conflict, want_status, want_reason):
     from pam.jobs.trial_runtime import accepted_input_config
     e, profile, _ = trial
     day = (NOW + timedelta(days=1 if future else 0)).date()
@@ -132,6 +132,35 @@ def test_provider_available_nav_retains_real_calendar_future_and_conflict_states
     config = accepted_input_config(profile, None, at=NOW)
     assert first.pk in config['observation_ids']
     assert (config['data_status'], config['data_status_reason']) == (want_status, want_reason)
+    assert config['nav_disclosure_policy'] == 'nav-disclosure-not-assessed-v1'
+
+
+def test_provider_old_nav_retains_date_without_guessing_a_disclosure_deadline(trial):
+    from pam.jobs.trial_runtime import accepted_input_config
+    e, profile, _ = trial
+    row = add_provider_nav(e, (NOW - timedelta(days=14)).date(), '1')
+    config = accepted_input_config(profile, None, at=NOW)
+    assert config['data_status'] == 'FRESH'
+    assert config['data_status_reason'] == 'NAV_DISCLOSURE_NOT_ASSESSED'
+    assert config['observation_ids'] == (row.pk,)
+    row.refresh_from_db()
+    assert row.as_of_date == (NOW - timedelta(days=14)).date()
+
+
+def test_deadline_policy_change_republishes_once_with_other_inputs_unchanged(trial):
+    from pam.calculation.inputs import capture_inputs
+    from pam.calculation.publication import calculate, publish
+    from pam.jobs.trial_runtime import accepted_input_config, _same_inputs
+    e, profile, _ = trial
+    config = accepted_input_config(profile, None, at=NOW)
+    legacy = {k: v for k, v in config.items() if k != 'nav_disclosure_policy'}
+    saved = capture_inputs(owners=e['owners'], **legacy)
+    publish(calculate(saved), owners=e['owners'])
+    assert _same_inputs(profile.synthetic_owner_id, legacy)
+    assert not _same_inputs(profile.synthetic_owner_id, config)
+    saved = capture_inputs(owners=e['owners'], **config)
+    publish(calculate(saved), owners=e['owners'])
+    assert _same_inputs(profile.synthetic_owner_id, config)
 
 
 def test_unchanged_inputs_do_not_republish_but_new_local_day_does(trial):

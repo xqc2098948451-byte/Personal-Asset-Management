@@ -71,6 +71,21 @@ def test_legacy_profile_keeps_original_collectors_contract(system_env, system_br
     assert set(data(system_browser)['collectors']) == {'jobs', 'sources', 'weighted_yield'}
 
 
+@pytest.mark.parametrize('outcome,expected_reason', [('PUBLISHED', 'NAV_DISCLOSURE_NOT_ASSESSED'),
+    ('FAILED', 'CALENDAR_UNKNOWN'), ('SKIPPED', 'CALENDAR_UNKNOWN')])
+def test_trial_disclosure_omission_only_projects_successful_legacy_nav_reason(
+        confirmed_profile, system_browser, monkeypatch, outcome, expected_reason):
+    report = dict(receipt(outcome), source_id='SOURCE01', reason='CALENDAR_UNKNOWN')
+    monkeypatch.setattr('pam.market.nav_disclosure_policy.active', lambda: True)
+    monkeypatch.setattr('pam.market.collection_reports.read_collection_reports', lambda _: {'SOURCE01': report})
+    source = next(row for row in data(system_browser)['collectors']['confirmed_collection']['sources']
+        if row['source_id'] == 'SOURCE01')
+    assert source['reason'] == expected_reason
+    assert source['last_outcome'] == outcome
+    assert source['business_dates'] == report['business_dates']
+    assert report['reason'] == 'CALENDAR_UNKNOWN'
+
+
 def test_curve_failure_is_independent_of_source06_success_and_source03_admission(confirmed_profile, system_browser, monkeypatch):
     from tests.api.test_system_contracts import job
     from tests.api.test_yield_health import AT, attempt, receipts

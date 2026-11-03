@@ -62,6 +62,7 @@ const path = computed(() => {
         <section class="common-card"><MetricValue v-if="data.cash_balance" compact label="现金余额" :metric="data.cash_balance" /><template v-else><span class="metric-label">现金余额</span><p><span data-metric-value>—</span></p><p class="read-note">本批次尚未保存现金收支指标。</p></template></section>
         <section class="common-card"><MetricValue compact v-if="state.goal" label="长期目标完成度" :metric="state.goal.data.completion" /><template v-else><span class="metric-label">长期目标完成度</span><p>—</p><p class="read-note">目标资料暂不可用。</p></template></section></div>
       <section class="common-card attention-card"><h2>当前需注意事项</h2>
+        <p v-if="data.nav_disclosure_policy" data-nav-disclosure-note class="read-note">基金净值沿用已披露数据及真实日期，不判断披露是否逾期。</p>
         <p v-if="!attention.length && !undecidable.length && data.investment_risk_status !== 'NOT_EVALUATED'" class="read-empty">当前没有需要关注的配置或债券指标。</p>
         <div v-if="attention.length" class="table-scroll" tabindex="0" aria-label="当前需注意事项"><table><thead><tr><th>状态</th><th>事项</th><th>当前值</th><th>目标 / 阈值</th><th>提示</th></tr></thead><tbody>
           <tr v-for="row in attention" :key="`${row.definition.rule_id}:${row.definition.scope}`"><td><span class="status-badge" :data-state="row.status">{{ label(row.status) }}</span></td><th scope="row">{{ label(row.definition.module) }} · {{ label(row.definition.scope) }}</th>

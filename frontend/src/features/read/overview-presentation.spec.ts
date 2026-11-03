@@ -5,6 +5,20 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 const stubs = { ChartPanel: true }
 describe('overview attention and compact presentation', () => {
+  it('shows the explicit omitted disclosure check without blocking values or adding an alarm', async () => {
+    const overview = clone(wire.assets.overview)
+    Object.assign(overview.data, { nav_disclosure_policy: 'nav-disclosure-not-assessed-v1' })
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs } }); await flushPromises()
+    expect(w.text()).toContain('基金净值沿用已披露数据及真实日期，不判断披露是否逾期。')
+    expect(w.findAll('[data-metric-value]').some(node => node.text() === '1000.00')).toBe(true)
+    expect(w.find('[data-nav-disclosure-note][role="alert"]').exists()).toBe(false)
+    w.unmount()
+  })
+  it('does not label historical assessments as having disabled disclosure checks', async () => {
+    const w = mount(OverviewView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
+    expect(w.find('[data-nav-disclosure-note]').exists()).toBe(false)
+    w.unmount()
+  })
   it('inserts attention immediately before allocation and keeps source dates out of metrics', async () => {
     const w = mount(OverviewView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
     const titles = w.findAll('h2').map(node => node.text())

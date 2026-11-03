@@ -31,6 +31,7 @@ def request_for(owner, method='get', path='/api/v1/calendars/'):
 
 def test_three_groups_return_today_coverage_version_and_evidence_without_writes_or_source_io(calendar_owner, monkeypatch):
     module = api()
+    monkeypatch.setattr('pam.market.nav_disclosure_policy.active', lambda: True)
     monkeypatch.setattr(module.timezone, 'now', lambda: datetime(2026, 2, 14, 4, tzinfo=timezone.utc))
     import socket
     monkeypatch.setattr(socket, 'getaddrinfo', lambda *a, **kw: pytest.fail('Calendar GET must not fetch sources'))
@@ -51,9 +52,15 @@ def test_three_groups_return_today_coverage_version_and_evidence_without_writes_
     evidence = bond['cn_interbank_bond']['evidence'][0]
     assert evidence['url'] == 'https://www.chinamoney.com.cn/chinese/rdgz/20251219/3254572.html'
     assert evidence['published_on'] == '2025-12-19' and evidence['reviewed_on'] == '2026-11-03'
-    assert body['data']['nav_disclosure'] == {'status': 'UNKNOWN', 'reason': 'PER_FUND_DEADLINES_REQUIRED'}
+    assert body['data']['nav_disclosure'] == {'status': 'NOT_ASSESSED', 'reason': 'DISABLED_BY_OWNER',
+        'policy': 'nav-disclosure-not-assessed-v1'}
     assert not any(q['sql'].lstrip().upper().startswith(('INSERT', 'UPDATE', 'DELETE', 'REPLACE')) for q in sql)
     assert not any('accounts_' in q['sql'] or 'calculation_' in q['sql'] for q in sql)
+
+
+def test_nontrial_calendar_metadata_preserves_unavailable_deadline_status(calendar_owner):
+    body = json.loads(api().calendar_metadata(request_for(calendar_owner)).content)
+    assert body['data']['nav_disclosure'] == {'status': 'UNKNOWN', 'reason': 'PER_FUND_DEADLINES_REQUIRED'}
 
 
 def test_calendar_get_keeps_market_local_dates_and_fund_subscription_identity(calendar_owner, monkeypatch):

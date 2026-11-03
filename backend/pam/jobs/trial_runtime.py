@@ -236,6 +236,7 @@ def accepted_input_config(profile, context, *, at):
     from pam.strategy.service import current_activation,configuration
     from pam.market.freshness import DataEvaluation
     from pam.risk.rules import DataStatus,aggregate_data_status
+    from pam.market.nav_disclosure_policy import NOT_ASSESSED, REASON
     require_utc(at)
     generation = read_generation()
     market_generation = MarketState.objects.values_list('data_generation', flat=True).get(pk=1)
@@ -261,16 +262,14 @@ def accepted_input_config(profile, context, *, at):
         conflict |= selection.status == 'CONFLICT'
         ids.extend(row.pk for row in selection.rows)
         if not selection.rows:freshness.append(DataEvaluation('MISSING','NO_ACCEPTED_OBSERVATION',None))
-        # Exact fund disclosure calendars remain unadmitted for these contracts.
-        # Their real dates are available; missing calendar is distinct from a
-        # missing NAV, and a successful fetch cannot establish freshness.
-        from pam.market.adapters.fund_nav import _freshness
+        # Owner removed the unavailable per-fund deadline judgment. FRESH here
+        # means eligible under the remaining checks, not proof of timely NAV
+        # publication. Record the omission explicitly and retain actual dates.
         for row in selection.rows:
             if row.as_of_date>at.astimezone(ZoneInfo('Asia/Shanghai')).date():
                 freshness.append(DataEvaluation('MISSING','FUTURE_INPUT_DATE',row.as_of_date))
             else:
-                state,reason=_freshness(row,contract,at,None)
-                freshness.append(DataEvaluation(state,reason,row.as_of_date))
+                freshness.append(DataEvaluation('FRESH',REASON,row.as_of_date))
     if len(ids) > 1024:
         raise ValueError('Trial exact input bound exceeded.')
     bond_inputs={}
@@ -312,6 +311,7 @@ def accepted_input_config(profile, context, *, at):
     return dict(owner_id=profile.synthetic_owner_id, strategy_version_id=strategy.pk,
         valuation_date=at.astimezone(ZoneInfo('Asia/Shanghai')).date(), valuation_at=at,
         observation_ids=tuple(sorted(set(ids), key=str)), data_status=state,data_status_reason=reason,
+        nav_disclosure_policy=NOT_ASSESSED,
         expected_generation=generation, expected_market_generation=market_generation,
         **closure_inputs, **bond_inputs)
 
@@ -335,7 +335,8 @@ def _same_inputs(owner_id, config):
         and manifest.get('data_status_reason') == config.get('data_status_reason')
         and manifest['selected_observation_ids'] == sorted(str(i) for i in config['observation_ids'])
         and manifest.get('bond_metric_policy_version')==expected_policy
-        and manifest.get('calculation_closure_policy')==closure_policy)
+        and manifest.get('calculation_closure_policy')==closure_policy
+        and manifest.get('nav_disclosure_policy')==config.get('nav_disclosure_policy'))
 
 
 def _metric_progress_scope(profile, *, at):

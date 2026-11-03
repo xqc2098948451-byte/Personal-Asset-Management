@@ -28,6 +28,7 @@ from .models import ActiveScope, EvidenceParse, MarketSource, Observation, Sourc
 from .observations import select_latest
 from .purchase_constraint_store import PurchaseConstraintStore
 from .registry import SourceSpec, register_source
+from . import nav_disclosure_policy
 from .universe_store import UniverseStore
 
 CATALOG_SHA256 = '31e628a7b8f4c2b5c71576736b2dae84db210757e9b8c9b51cdf5093c1159459'
@@ -243,7 +244,9 @@ class ConfirmedFundCollectors:
             counts=dict(requested=requested, received=received,
                 published=sum(i['status'] == 'PUBLISHED' for i in items), failed=failures),
             evidence_refs=list(dict.fromkeys(str(e.pk) for e in evidence)), publication_refs=refs,
-            reason='LAST_GOOD_PRESERVED' if failures else 'CALENDAR_UNKNOWN' if source_id == 'SOURCE01' else 'ORIGINAL_FACT_DATES_RETAINED',
+            reason='LAST_GOOD_PRESERVED' if failures else (
+                nav_disclosure_policy.REASON if nav_disclosure_policy.active() else 'CALENDAR_UNKNOWN'
+            ) if source_id == 'SOURCE01' else 'ORIGINAL_FACT_DATES_RETAINED',
             items=items, requests=self._requests)
         if self.reporter is not None: self.reporter(context, report)
         if isinstance(self.client, EIDHTTP) and self.client.blocked:

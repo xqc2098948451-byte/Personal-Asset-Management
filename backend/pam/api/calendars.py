@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 from django.utils import timezone
 
 from pam.market.trading_calendars import CALENDARS, GROUPS, evaluate_calendar
+from pam.market import nav_disclosure_policy
 from .common import owner_get
 
 
@@ -34,4 +35,6 @@ def calendar_metadata(owner_id, query):
         groups=[dict(group=group, calendars=[_calendar_metadata(calendar, at)
             for calendar in CALENDARS.values() if calendar.group == group]) for group in GROUPS],
         subscription_constraints=dict(status='UNKNOWN', reason='FUND_STATUS_AND_AMOUNT_LIMITS_REQUIRED'),
-        nav_disclosure=dict(status='UNKNOWN', reason='PER_FUND_DEADLINES_REQUIRED')))
+        nav_disclosure=(dict(status='NOT_ASSESSED', reason='DISABLED_BY_OWNER',
+            policy=nav_disclosure_policy.NOT_ASSESSED) if nav_disclosure_policy.active() else
+            dict(status='UNKNOWN', reason='PER_FUND_DEADLINES_REQUIRED'))))
