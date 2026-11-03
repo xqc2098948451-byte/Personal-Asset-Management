@@ -10,11 +10,11 @@ Owner instruction: inspect official disclosure schedules; if unavailable, remove
 
 ## Scope and validation
 
-- [ ] First demonstrate failing tests: policy capture/hash, policy-aware input deduplication, valid/old/missing/future/conflicting NAV selection, unchanged bond calendar behavior and read-only calendar metadata.
-- [ ] Modify `jobs/trial_runtime.py`, `calculation/inputs.py`, closed policy constants and calendar API metadata. Successful new SOURCE01 reports retain dates without claiming an unknown disclosure calendar.
-- [ ] Run only affected regression tests; independently review code and exact native operation. Preserve original historical captures, failures and source receipts.
-- [ ] Build and probe a new sealed overlay. In a serial deployment window forward the four existing entry units; no migration, personal input, source request, crypto, new job or timer.
-- [ ] Verify the next natural valuation, captured policy and actual API issue reasons, database/service health and unchanged dates/anchors. Publish repository status and release the deployment window.
+- [x] First demonstrate failing tests: policy capture/hash, policy-aware input deduplication, valid/old/missing/future/conflicting NAV selection, unchanged bond calendar behavior and read-only calendar metadata.
+- [x] Modify `jobs/trial_runtime.py`, `calculation/inputs.py`, closed policy constants and calendar API metadata. Successful new SOURCE01 reports retain dates without claiming an unknown disclosure calendar.
+- [x] Run only affected regression tests; independently review code and exact native operation. Preserve original historical captures, failures and source receipts.
+- [x] Build and probe a new sealed overlay. In a serial deployment window forward the four existing entry units; no migration, personal input, source request, crypto, new job or timer.
+- [x] Verify the next natural valuation, captured policy and actual API issue reasons, database/service health and unchanged dates/anchors. Repository publication and serial-window release are recorded in the external completion receipt.
 
 ## Review focus
 
