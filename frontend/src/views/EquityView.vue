@@ -13,6 +13,7 @@ import { displayFund, fundName } from '../features/equity/fund-names'
 import { purchaseLimit } from '../features/equity/purchase-limit'
 import { readEnvelope, sameRun } from '../features/read/contracts'
 import { amount, explain, label, reason } from '../features/read/format'
+import { intervalPosition } from '../features/read/interval'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
@@ -37,6 +38,13 @@ const poolProblem = computed(() => { if (!value.value || !pool.value.value) retu
 const poolValue = computed(() => poolProblem.value ? null : pool.value.value)
 const filteredMembers = computed(() => filterPool(poolValue.value?.data.members ?? [], purchaseStatus.value, limitInfo.value))
 const visibleMembers = computed(() => filteredMembers.value.slice(offset.value, offset.value + pageSize))
+function bucketDistance(name: string): { value: string; hint: string } {
+  const position = intervalPosition(data.value?.bucket_weights[name]?.value, data.value?.target_ranges[name])
+  if (position) return { value: amount(position.distance, 'fraction', 2),
+    hint: position.direction === 'LOW' ? '低于目标下限' : position.direction === 'HIGH' ? '高于目标上限' : '处于目标区间内' }
+  const captured = data.value?.deviations.find(row => row.scope === name)
+  return { value: amount(captured?.deviation, 'fraction', 2), hint: reason(captured?.reason) }
+}
 watch([purchaseStatus, limitInfo], () => { offset.value = 0 })
 watch(filteredMembers, members => { if (poolValue.value && offset.value >= members.length) offset.value = 0 })
 function move(direction: number) { offset.value += direction * pageSize }
@@ -51,7 +59,7 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
     <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /></div>
       <div class="metric-grid"><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /><MetricValue compact label="占投资资产比例" :metric="data.current_weight" /><div><h3>股票目标区间</h3><p>{{ explain(data.target_range, 'fraction') }}</p></div></div>
       <div class="table-scroll" tabindex="0" aria-label="权益战略桶"><table><caption class="visually-hidden">权益战略桶</caption><thead><tr><th>战略桶</th><th>当前比例</th><th>目标区间</th><th>偏离 / 距目标</th></tr></thead><tbody>
-        <tr v-for="name in ['sp500', 'nasdaq100', 'china_low_vol_dividend']" :key="name"><th scope="row">{{ label(name) }}</th><td>{{ amount(data.bucket_weights[name]?.value, 'fraction', 2) }}</td><td>{{ data.target_ranges[name] ? explain(data.target_ranges[name]!, 'fraction') : '未提供' }}</td><td>{{ amount(data.deviations.find(row => row.scope === name)?.deviation, 'fraction', 2) }}<small>{{ reason(data.deviations.find(row => row.scope === name)?.reason) }}</small></td></tr>
+        <tr v-for="name in ['sp500', 'nasdaq100', 'china_low_vol_dividend']" :key="name"><th scope="row">{{ label(name) }}</th><td>{{ amount(data.bucket_weights[name]?.value, 'fraction', 2) }}</td><td>{{ data.target_ranges[name] ? explain(data.target_ranges[name]!, 'fraction') : '未提供' }}</td><td>{{ bucketDistance(name).value }}<small>{{ bucketDistance(name).hint }}</small></td></tr>
       </tbody></table></div>
     </section>
     <section class="common-card"><div class="read-card-heading"><h2>持仓基金</h2><button type="button" @click="manual?.addHolding()">添加</button></div>

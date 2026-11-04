@@ -43,4 +43,33 @@ describe('overview attention and compact presentation', () => {
     expect(card.text()).not.toContain('执行约束')
     w.unmount()
   })
+  it('labels each current deviation as above or below its target interval', async () => {
+    const overview = clone(wire.assets.overview)
+    const sample = clone(wire.risk_cases[0]!.data.known_findings[0]!)
+    const above = { ...sample, definition: { ...sample.definition, rule_id: 'high', scope: 'china_low_vol_dividend' }, current: '0.32',
+      target: { lower: '0.10', upper: '0.20', lower_tolerance: '0.05', upper_tolerance: '0.05' }, status: 'RED' }
+    const below = { ...sample, definition: { ...sample.definition, rule_id: 'low', scope: 'nasdaq100' }, current: '0.3095',
+      target: { lower: '0.45', upper: '0.50', lower_tolerance: '0.05', upper_tolerance: '0.05' }, status: 'YELLOW' }
+    const duration = { ...sample, definition: { ...sample.definition, rule_id: 'duration', module: 'BOND_DURATION', scope: 'bond_portfolio', unit: 'years' },
+      current: '7.80', target: { lower: '1', upper: '5' }, status: 'RED' }
+    Object.assign(overview.data, { known_findings: [above, below, duration] })
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs } }); await flushPromises()
+    const rows = w.get('.attention-card').findAll('tbody tr')
+    expect(rows.map(row => row.findAll('td')[3]!.text())).toEqual([
+      '高于目标上限，需人工检查', '低于目标下限，需关注', '高于目标上限，需人工检查',
+    ])
+    w.unmount()
+  })
+  it('renders whole-year goal path labels and hides only its underlying data table', async () => {
+    const goal = clone(wire.assets.goals)
+    const point = { years: '9.9986310746064339493497604380561259411362080766598', assets: clone(goal.data.current_assets) }
+    Object.assign(goal.data, { path_points: [{ ...point, years: '0' }, point] })
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/goals/': goal }) }, global: { stubs } }); await flushPromises()
+    const charts = w.findAllComponents({ name: 'ChartPanel' })
+    const goalChart = charts.find(chart => chart.props('chart').title === '目标假设路径')!
+    expect(goalChart.props('chart').dates).toEqual(['距估值 0 年', '距估值 10 年'])
+    expect(goalChart.props('showDataTable')).toBe(false)
+    expect(charts.find(chart => chart.props('chart').title === '总资产月度变化')!.props('showDataTable')).toBe(true)
+    w.unmount()
+  })
 })
