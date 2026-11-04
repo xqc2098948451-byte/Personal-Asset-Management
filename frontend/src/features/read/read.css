@@ -38,6 +38,7 @@
 .read-page thead th { background: var(--pam-inset); white-space: nowrap; }
 .read-page .findings-table { min-width: 1080px; }
 .read-page .holdings-table { min-width: 1600px; }
+.read-page .bond-holdings-table { min-width: 1760px; }
 .read-page .pool-table { min-width: 1280px; }
 .pool-table th:first-child { width: 210px; min-width: 180px; }
 .pool-table .fund-name { font-size: 12px; color: var(--pam-text); font-weight: 500; }
@@ -45,6 +46,8 @@
 .read-page .quotes-table { min-width: 1750px; }
 .holdings-table th:first-child, .pool-table th:first-child { min-width: 120px; }
 .holdings-table td { min-width: 120px; }
+.holdings-table .holding-cost-column, .holdings-table .holding-market-column { min-width: 158px; }
+.holdings-table .holding-market-column { padding-left: 30px; }
 .findings-table th:nth-child(2) { min-width: 180px; }
 .findings-table td:nth-child(5) { min-width: 260px; }
 .read-page td { vertical-align: top; max-width: 330px; overflow-wrap: anywhere; }

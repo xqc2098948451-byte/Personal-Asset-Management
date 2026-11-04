@@ -84,6 +84,13 @@ describe('chart mapping and lifecycle', () => {
     expect(w.get('[role="img"]').attributes('aria-label')).toContain(chart.description)
     w.unmount()
   })
+  it('can show a chart without an additional visible data table', () => {
+    const w = mount(ChartPanel, { props: { chart, showDataTable: false } })
+    expect(w.get('[role="img"]').attributes('aria-label')).toContain(chart.description)
+    expect(w.find('summary').exists()).toBe(false)
+    expect(w.find('table').exists()).toBe(false)
+    w.unmount()
+  })
   it('resizes and disposes its own ECharts instance and observer', async () => {
     const resize = vi.fn(), dispose = vi.fn(), setOption = vi.fn(), disconnect = vi.fn()
     let callback: ResizeObserverCallback | undefined

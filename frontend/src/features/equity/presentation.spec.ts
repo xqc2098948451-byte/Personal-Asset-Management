@@ -9,6 +9,20 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 const stubs = { ManualConfirmationDrawer: true, ChartPanel: true }
 describe('fund pool presentation and centralized risk', () => {
+  it('shows bucket distance from captured weights and targets when rebalance checks are disabled', async () => {
+    const equity = clone(wire.assets.equity)
+    equity.data.rebalance_assessment.deviations = []
+    equity.data.deviations = []
+    Object.assign(equity.data.bucket_weights.sp500, { value: '0.3705' })
+    Object.assign(equity.data.bucket_weights.nasdaq100, { value: '0.3095' })
+    Object.assign(equity.data.bucket_weights.china_low_vol_dividend, { value: '0.32' })
+    const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/': equity }) }, global: { stubs } }); await flushPromises()
+    const rows = w.get('[aria-label="权益战略桶"]').findAll('tbody tr')
+    expect(rows.map(row => row.findAll('td')[2]!.text())).toEqual([
+      '0.00 %处于目标区间内', '14.05 %低于目标下限', '12.00 %高于目标上限',
+    ])
+    w.unmount()
+  })
   it('switches horizontal index buttons, preserves filters and shows confirmed names without valuation binding columns', async () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
     const group = w.get('[role="group"][aria-label="基金池指数范围"]')

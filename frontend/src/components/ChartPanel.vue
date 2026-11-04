@@ -6,7 +6,8 @@ import { chartOptions } from '../charts/options'
 import { fixedDecimal } from '../features/read/format'
 type ChartInstance = { setOption: (options: ReturnType<typeof chartOptions>, notMerge?: boolean) => void;
   resize: () => void; dispose: () => void }
-const props = defineProps<{ chart: ChartData; createChart?: (element: HTMLElement) => ChartInstance }>()
+const props = withDefaults(defineProps<{ chart: ChartData; showDataTable?: boolean; createChart?: (element: HTMLElement) => ChartInstance }>(),
+  { showDataTable: true })
 const canvas = ref<HTMLElement>()
 let instance: ChartInstance | undefined
 let observer: ResizeObserver | undefined
@@ -27,7 +28,7 @@ onBeforeUnmount(() => { observer?.disconnect(); window.removeEventListener('resi
     <h2>{{ chart.title }}</h2><p>{{ chart.description }}</p>
     <p class="read-note">口径：{{ chart.basis }}</p>
     <div ref="canvas" class="chart-canvas" role="img" :aria-label="`${chart.title}：${chart.description}；单位 ${chart.unit}`"></div>
-    <details open><summary>查看数据表</summary>
+    <details v-if="showDataTable !== false" open><summary>查看数据表</summary>
       <div class="table-scroll"><table><caption>{{ chart.title }} · {{ chart.unit }}</caption>
         <thead><tr><th scope="col">日期</th><th v-for="series in chart.series" :key="series.name" scope="col">{{ series.name }}</th></tr></thead>
         <tbody><tr v-for="(day, index) in chart.dates" :key="`${day}-${index}`"><th scope="row">{{ day }}</th>
