@@ -1,7 +1,8 @@
 """Fixed V2 backup bridge into the already approved, route-less tmux runtime.
 
 No namespace creation, arbitrary commands, key ownership or old gate launcher.
-Host supervisor borrows monitor 32MiB/2%; child scope borrows scheduler 256/32.
+The default remains the original borrowed budget. Only a sealed native resource
+policy changes the actual supervisor/slice/worker kernel limits.
 """
 import argparse
 import ctypes
@@ -19,10 +20,13 @@ import sys
 import time
 from uuid import UUID, uuid4
 
-RELEASE = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(RELEASE / 'backend'))
-from pam.config.trial_profile import private_bytes as _private_bytes, strict_json, load_trial_profile, assert_trial_operation_allowed
+if 'pam' not in sys.modules:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'backend'))
+from pam.config.trial_profile import RUNNING_RELEASE, private_bytes as _private_bytes, strict_json, load_trial_profile, assert_trial_operation_allowed
 from pam.config.trial_lifecycle import atomic_private_json
+from pam.config.trial_resource_policy import business_limits, process_limits
+
+RELEASE = RUNNING_RELEASE
 
 ROOT = Path('/home/pamtest/pam-wu040')
 PYTHON = ROOT / 'runtime/venv/bin/python'
@@ -59,8 +63,10 @@ def output_root(operation):
 
 def child_argv(mode, operation, parent_pid):
     require(mode in UNITS and type(parent_pid) is int and parent_pid > 0, 'FIXED_BACKUP_MODE')
+    budget = process_limits('backup_worker')
     return ['/usr/bin/systemd-run', '--user', '--scope', '--quiet', '--unit=' + scope_name(operation),
-        '-p', 'Slice=pam-trial.slice', '-p', 'MemoryMax=256M', '-p', 'CPUQuota=32%', '-p', 'TasksMax=32',
+        '-p', 'Slice=pam-trial.slice', '-p', 'MemoryMax=' + str(budget['memory_mib']) + 'M',
+        '-p', 'CPUQuota=' + str(budget['cpu_percent']) + '%', '-p', 'TasksMax=' + str(budget['tasks_max']),
         '-p', 'RuntimeMaxSec=600', '-p', 'BindsTo=' + UNITS[mode], '-p', 'After=' + UNITS[mode],
         str(PYTHON), '-I', '-B', str(RELEASE / 'backend/pam/config/trial_backup_bridge.py'),
         '--mode', mode, '--worker', '--operation', str(operation), '--supervisor-pid', str(parent_pid)]
@@ -180,8 +186,10 @@ def worker_isolation(mode, operation, parent_pid):
     sys.modules[spec.name] = policy
     spec.loader.exec_module(policy)
     actual_group, limits = policy._observe_cgroup_limits()
+    budget = process_limits('backup_worker')
     require(actual_group == group() and actual_group.endswith('/pam-trial.slice/' + scope_name(operation))
-        and limits == dict(memory_max_bytes=256 * 1024**2, cpu_quota_percent=32, tasks_max=32), 'BACKUP_WORKER_KERNEL')
+        and limits == dict(memory_max_bytes=budget['memory_mib'] * 1024**2,
+            cpu_quota_percent=budget['cpu_percent'], tasks_max=budget['tasks_max']), 'BACKUP_WORKER_KERNEL')
     return dict(uid=1006, cap_eff=0, no_new_privs=1, external_route=False, netns=NETNS,
         control_group=actual_group, limits=limits, supervisor_pid=parent_pid, pid=os.getpid())
 
@@ -236,8 +244,10 @@ def supervisor(mode):
     require(parent.get('ActiveState') == 'active' and parent.get('MainPID') == str(os.getpid())
         and parent.get('ControlGroup') == group() and parent.get('Slice') == 'pam-trial.slice'
         and parent.get('DropInPaths') == '' and Path('/proc/self/ns/net').stat().st_ino != NETNS, 'BACKUP_PARENT_BINDING')
-    kernel(group(), 32, 2, 8)
-    kernel(group().rsplit('/', 1)[0], 992, 99)
+    parent_budget = process_limits('backup_supervisor', profile)
+    slice_budget = business_limits(profile)
+    kernel(group(), parent_budget['memory_mib'], parent_budget['cpu_percent'], parent_budget['tasks_max'])
+    kernel(group().rsplit('/', 1)[0], slice_budget['memory_mib'], slice_budget['cpu_percent'])
     inactive()
     info = TMUX.lstat()
     require(stat.S_ISSOCK(info.st_mode) and info.st_uid == 1006 and not TMUX.is_symlink(), 'BACKUP_FIXED_TMUX_SOCKET')
@@ -249,7 +259,8 @@ def supervisor(mode):
     require(not any(p.is_symlink() for p in (out, *out.parents)), 'BACKUP_REPORT_LINK')
     out.mkdir(mode=0o700)
     atomic_private_json(out / 'parent-kernel.json', dict(operation_id=str(operation), supervisor_pid=os.getpid(),
-        tmux_pid=int(server), netns=NETNS, control_group=group(), parent_memory_mib=32, parent_cpu_percent=2))
+        tmux_pid=int(server), netns=NETNS, control_group=group(),
+        parent_memory_mib=parent_budget['memory_mib'], parent_cpu_percent=parent_budget['cpu_percent']))
     window = None
     code = 1
     def interrupted(_number, _frame):
@@ -269,7 +280,8 @@ def supervisor(mode):
             if child.get('ActiveState') == 'active':
                 require(UNITS[mode] in child.get('BindsTo', '').split() and UNITS[mode] in child.get('After', '').split()
                     and child.get('Slice') == 'pam-trial.slice', 'BACKUP_CHILD_PARENT_BINDING')
-                kernel(child['ControlGroup'], 256, 32, 32)
+                worker_budget = process_limits('backup_worker', profile)
+                kernel(child['ControlGroup'], worker_budget['memory_mib'], worker_budget['cpu_percent'], worker_budget['tasks_max'])
             if (out / 'result.json').exists():
                 result = strict_json(_private_bytes(out / 'result.json'))
                 require(result['operation_id'] == str(operation) and result['mode'] == mode and result['supervisor_pid'] == os.getpid()

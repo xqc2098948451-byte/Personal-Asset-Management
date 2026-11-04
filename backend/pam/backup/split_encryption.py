@@ -22,6 +22,7 @@ from .split_restore import _load as load_personal, _read_json, restore_personal
 from .split_market import _load_market, _restore_split_backup_locked, _root_size
 from pam.market.evidence import BodyStore
 from pam.market.body_intents import storage_lock
+from pam.config.trial_resource_policy import private_capacity_limit
 from django.utils import timezone
 
 _BODY_ENTRY = re.compile(r'bodies/([0-9a-f]{2})/([0-9a-f]{64})\Z')
@@ -81,7 +82,7 @@ def encrypt_split_package(record, package_root, recipient, *, personal_record=No
         # Include plaintext, tar and ciphertext together; the external private
         # root budget also needs qualification on the native host.
         peak = total * 2 + 16 * 1024 * 1024
-        if (_root_size(root) + peak > market.MAX_PRIVATE_BYTES or
+        if (_root_size(root) + peak > private_capacity_limit(market.MAX_PRIVATE_BYTES) or
                 shutil.disk_usage(root).free < 10 * 1024**3 + peak):
             raise EncryptionError('Split encryption private peak bound exceeded.')
         with tempfile.TemporaryDirectory(prefix='.age-', dir=root) as scratch:
@@ -199,7 +200,7 @@ def _decrypted_locked(records, package_root, restore_root, identity_path, age_ex
             raise EncryptionError('Restore identity permissions are too broad.')
         checked = [(record, *_cipher_receipt(record, packages)) for record in records]
         peak = sum(receipt['cipher_size'] * 2 for _, _, receipt in checked)
-        if (_root_size(packages) + _root_size(root) + peak > market.MAX_PRIVATE_BYTES or
+        if (_root_size(packages) + _root_size(root) + peak > private_capacity_limit(market.MAX_PRIVATE_BYTES) or
                 shutil.disk_usage(packages).free < 10 * 1024**3 + peak):
             raise EncryptionError('Split decryption private peak bound exceeded.')
         # Scratch is below packages (not restores); the unchanged PERSONAL gate

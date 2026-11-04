@@ -16,6 +16,7 @@ from django.db.migrations.loader import MigrationLoader
 from django.utils import timezone
 
 from pam.market.body_intents import storage_lock
+from pam.config.trial_resource_policy import private_capacity_limit
 from pam.market.evidence import BodyStore
 
 from . import split_contract as personal, split_export
@@ -96,6 +97,7 @@ def _tree_files(root):
 def _root_size(root):
     """Count every regular file, refusing links and incomplete enumeration."""
     total, pending = 0, [Path(root)]
+    limit = private_capacity_limit(contract.MAX_PRIVATE_BYTES)
     try:
         BodyStore._check_components(root)
         while pending:
@@ -113,7 +115,7 @@ def _root_size(root):
                         pending.append(Path(entry.path))
                     elif stat.S_ISREG(info.st_mode):
                         total += info.st_size
-                        if total > contract.MAX_PRIVATE_BYTES:
+                        if total > limit:
                             raise BackupInvalid('Split backup root exceeds private capacity.')
                     else:
                         raise BackupInvalid('Split capacity traversal encountered a non-regular entry.')
@@ -126,7 +128,7 @@ class _PrivateCapacity:
     """Caller holds storage_lock; reserve exact local peak bytes before writing."""
     def __init__(self, root):
         self.root = root
-        self.limit = contract.MAX_PRIVATE_BYTES
+        self.limit = private_capacity_limit(contract.MAX_PRIVATE_BYTES)
         self.used = _root_size(root)
 
     def check(self, size):
@@ -524,7 +526,7 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
         _regular(database)
         body_bytes = sum(info['size'] for info in mm['bodies'].values())
         peak = body_bytes + database.stat().st_size * 2 + personal.MAX_MANIFEST_BYTES
-        if (_root_size(packages) + _root_size(root) + peak > contract.MAX_PRIVATE_BYTES or
+        if (_root_size(packages) + _root_size(root) + peak > private_capacity_limit(contract.MAX_PRIVATE_BYTES) or
                 shutil.disk_usage(root).free < 10 * 1024**3 + peak):
             raise RestoreInvalid('MARKET_LATEST attachment private/free capacity exceeded.')
         with closing(sqlite3.connect(database)) as restored:

@@ -19,6 +19,7 @@ from django.utils import timezone
 from pam.config.trial_lifecycle import SHANGHAI, atomic_private_json
 from pam.config.trial_profile import assert_trial_operation_allowed, private_bytes, strict_json
 from pam.config.storage_guard import directory_bytes
+from pam.config.trial_resource_policy import actual_private_limit, minimum_free_bytes
 from pam.jobs.lease import ProcessLock
 from pam.market.body_intents import storage_lock
 from pam.market.evidence import BodyStore
@@ -146,9 +147,9 @@ def _capacity(profile, packages, restores, *, reserve, new_point=False):
     for path in (packages, restores, report_root):
         if not any(path.is_relative_to(profile.test_root / name) for name in ('data', 'config', 'secrets')):
             used += _tree_bytes(path)
-    if used + reserve > min(profile.backup['max_backup_bytes'], profile.limits['private_bytes']):
+    if used + reserve > actual_private_limit(profile):
         raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
-    if any(shutil.disk_usage(path).free < reserve + profile.limits['minimum_free_bytes'] for path in (packages, restores)):
+    if any(shutil.disk_usage(path).free < reserve + minimum_free_bytes(profile) for path in (packages, restores)):
         raise TrialBackupError('TRIAL_MINIMUM_FREE_CAPACITY')
     return used
 

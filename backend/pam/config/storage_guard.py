@@ -7,6 +7,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from .trial_resource_policy import storage_limits
 
 BROWSER_RUNTIME_ROOT = Path('/opt/pam-wu042/chromium-1248')
 
@@ -30,13 +31,14 @@ def directory_bytes(path):
     return total
 
 
-def budget_allowed(code_bytes, private_bytes, free_bytes):
-    return (0 <= code_bytes < 4 * 1024**3 and 0 <= private_bytes < 2 * 1024**3
-            and free_bytes >= 10 * 1024**3)
+def budget_allowed(code_bytes, private_bytes, free_bytes, *, profile=None):
+    limits = storage_limits(profile)
+    return (0 <= code_bytes < limits['code_bytes'] and 0 <= private_bytes < limits['private_bytes']
+            and free_bytes >= limits['minimum_free_bytes'])
 
 
 def approved_code_bytes(root):
-    """Include the one root-owned browser, under the existing 4GiB ceiling."""
+    """Include the one root-owned browser under the installed storage policy."""
     root = Path(root)
     total = sum(directory_bytes(root / part) for part in ('releases', 'runtime'))
     browser = BROWSER_RUNTIME_ROOT

@@ -1,4 +1,6 @@
 """Explicitly allowed historical backup migration prefixes."""
+import json
+from pathlib import Path
 from django.db.migrations.loader import MigrationLoader
 
 from pam.backup.schema_compat import (CASH_DETAILS_MIGRATION, DCA_MIGRATION, METRIC_MIGRATION,
@@ -16,7 +18,8 @@ def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
 
     assert trusted_migrations(manifest(current))
     # New optional suffixes must be removed before their trusted ancestors.
-    current -= {CASHFLOW_MIGRATION, YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION}
+    current -= {CASHFLOW_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'),
+        YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION}
     for missing in (set(), {FUND_DISCLOSURE_MIGRATION}, {FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION}, {FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION, REFERENCE_MIGRATION}):
         assert trusted_migrations(manifest(current - missing))
         assert trusted_migrations(manifest(current - missing - {STRATEGY_V2_MIGRATION}))
@@ -41,3 +44,16 @@ def test_new_migrations_do_not_authorize_missing_guards_or_fund_schema_holes():
     for required in (YIELD_MIGRATION, FUND_DISCLOSURE_MIGRATION, METRIC_MIGRATION, STRATEGY_V2_MIGRATION,
                      CASH_DETAILS_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more')):
         assert not trusted_migrations(manifest(current - {required}))
+
+
+def test_actual_pre_cash_kind_backup_schema_remains_readable_after_cashflow_upgrade():
+    # Metadata only, from the last successful 2026-11-03 PERSONAL/MARKET pair.
+    # No account records, keys, backup contents or database connections needed.
+    old = json.loads((Path(__file__).parents[1] / 'fixtures' / 'backup-pre-cash-kind-migrations.json').read_text())
+    current = set(MigrationLoader(None).disk_migrations)
+    assert set(map(tuple, old)) == current - {
+        ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'), CASHFLOW_MIGRATION,
+        YIELD_MIGRATION, YIELD_RUNTIME_MIGRATION, WEIGHTED_MODE_MIGRATION}
+    assert trusted_migrations(old)
+    assert not trusted_migrations(sorted(old + [['accounts', 'unreviewed_migration']]))
+    assert not trusted_migrations(sorted(old + [list(CASHFLOW_MIGRATION)]))

@@ -20,6 +20,7 @@ from uuid import UUID, uuid4
 from .trial_lifecycle import SHANGHAI, atomic_private_json, request_trial_stop
 from .trial_profile import load_trial_profile, private_bytes, strict_json
 from .storage_guard import budget_allowed, directory_bytes, approved_code_bytes
+from .trial_resource_policy import business_limits, quota_matches
 
 UNITS = ('pam-web.service', 'pam-caddy.service', 'pam-scheduler.service',
     'pam-storage-guard.timer', 'pam-trial-monitor.timer', 'pam-test-expiry.timer')
@@ -143,7 +144,7 @@ def read_system(profile, *, now):
         capture_output=True, text=True, check=True, timeout=2)
     fields = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
     resource = {key: int(fields[key]) if fields.get(key, '').isdigit() else None for key in ('MemoryCurrent', 'MemoryPeak', 'CPUUsageNSec', 'MemoryMax')}
-    resource['quota_verified'] = fields.get('CPUQuotaPerSecUSec') in ('990ms', '990000us')
+    resource['quota_verified'] = quota_matches(fields.get('CPUQuotaPerSecUSec'), business_limits(profile)['cpu_percent'])
     try:
         tls = _tls_alive(profile)
     except (OSError, ValueError, KeyError):
@@ -331,7 +332,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         if any(instant < start or instant >= end for instant in observed):
             status['reasons'].append('EXPIRED')
     storage = status['storage']
-    if storage and all(value is not None for value in storage.values()) and not budget_allowed(**storage):
+    if storage and all(value is not None for value in storage.values()) and not budget_allowed(**storage, profile=profile):
         status['reasons'].append('BUDGET_EXCEEDED')
     if status['database_integrity'] == 'FAILED':
         status['reasons'].append('INTEGRITY_FAILED')
@@ -343,7 +344,8 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         and len(status['jobs']) == len(profile.jobs) and all(item['enabled'] and item['last_success_at'] and item['overdue'] is False for item in status['jobs'])
         and all(u['active'] is True and u['failed'] is False and u['restarts'] is not None for u in status['units'].values())
         and len(status['units']) == len(_units(profile)) and storage and all(v is not None for v in storage.values())
-        and status['resources'].get('MemoryMax') == 992 * 1024**2 and status['resources'].get('quota_verified') is True):
+        and status['resources'].get('MemoryMax') == business_limits(profile)['memory_mib'] * 1024**2
+        and status['resources'].get('quota_verified') is True):
         status['status'] = 'HEALTHY'
     return status
 

@@ -5,6 +5,7 @@ from .restore import RestoreInvalid
 REFERENCE_MIGRATION=('market','0021_bond_reference_snapshot')
 DCA_MIGRATION=('accounts','0008_independent_dca_plan')
 CASH_DETAILS_MIGRATION=('accounts','0009_cash_details')
+CASH_KIND_MIGRATION=('accounts','0010_remove_cashposition_accounts_cash_kind_and_more')
 METRIC_MIGRATION=('market','0022_bond_metric_snapshot')
 FUND_DISCLOSURE_MIGRATION=('market','0023_fund_live_disclosure')
 STRATEGY_V2_MIGRATION=('strategy','0004_strategy_group_switches')
@@ -23,9 +24,12 @@ def trusted_migrations(value):
     for migration in (YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
         if migration in current:
             removed_market.add(migration);prefixes.append(current-removed_market)
+    # Cash migrations form one chain: only remove suffixes, never leave a
+    # dependent migration behind. The last good pre-0010 backup is still trusted.
     legacy_prefixes = (set(), {CASHFLOW_MIGRATION} & current,
-        {CASHFLOW_MIGRATION, CASH_DETAILS_MIGRATION} & current,
-        {CASHFLOW_MIGRATION, DCA_MIGRATION, CASH_DETAILS_MIGRATION} & current)
+        {CASHFLOW_MIGRATION, CASH_KIND_MIGRATION} & current,
+        {CASHFLOW_MIGRATION, CASH_KIND_MIGRATION, CASH_DETAILS_MIGRATION} & current,
+        {CASHFLOW_MIGRATION, CASH_KIND_MIGRATION, DCA_MIGRATION, CASH_DETAILS_MIGRATION} & current)
     strategy_prefixes = (set(), {WEIGHTED_MODE_MIGRATION} & current,
         {WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION} & current)
     return any(recorded == prefix - removed - strategy_removed for prefix in prefixes
