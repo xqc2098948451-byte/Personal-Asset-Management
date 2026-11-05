@@ -38,7 +38,7 @@ const sourceValidation = shape({ record_id: identity, recorded_at: timestamp, ac
 const collectionOutcomes = ['ARCHIVED_ACCEPTED', 'UNCHANGED_RECONFIRMED', 'PUBLISHED', 'PARTIAL', 'FAILED', 'SKIPPED'] as const
 const confirmedCollection = shape({ ...stateFields, sources: list(shape({ ...stateFields,
   source_id: oneOf('SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE05', 'SOURCE06'),
-  scope: oneOf('FUND_CNY_NAV', 'FUND_METADATA', 'NO_ADMITTED_LIVE_PRODUCER', 'FUND_PURCHASE_CONSTRAINTS', 'ABC_0002_BOND_QUOTES', 'BOND_CONTRACTS'),
+  scope: oneOf('FUND_CNY_NAV', 'FUND_METADATA', 'NO_ADMITTED_LIVE_PRODUCER', 'DAILY_CLOSE_DISPLAY_ONLY', 'FUND_PURCHASE_CONSTRAINTS', 'ABC_0002_BOND_QUOTES', 'BOND_CONTRACTS'),
   latest_job_status: optional(category), latest_job_error_category: optional(category),
   latest_job_started_at: optional(timestamp), latest_job_finished_at: optional(timestamp),
   expected_count: nullable(integer), enabled: nullable(bool), enabled_at: nullable(timestamp), last_attempt_at: nullable(timestamp),

@@ -31,6 +31,10 @@ def reference_handler(profile, callback):
         run_daily_yield_collection(at=timezone.now(),
             guard=guard,
             write_guard=write_guard)
+        from pam.market import daily_reference_scope
+        if daily_reference_scope.enabled(profile):
+            from pam.market.daily_reference_runtime import run_daily_references
+            run_daily_references(at=timezone.now(), guard=guard, write_guard=write_guard)
         check_job_scope(profile, context, 'publication')
         return result
     return run

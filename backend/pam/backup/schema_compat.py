@@ -13,6 +13,7 @@ CASHFLOW_MIGRATION=('accounts','0011_cashflow_events')
 YIELD_MIGRATION=('market','0024_yield_benchmark')
 WEIGHTED_MODE_MIGRATION=('strategy','0005_weighted_benchmark_mode')
 YIELD_RUNTIME_MIGRATION=('market','0025_yield_collection')
+DAILY_REFERENCE_MIGRATION=('market','0026_daily_market_references')
 
 def trusted_migrations(value):
     current=set(MigrationLoader(None).disk_migrations)
@@ -21,7 +22,7 @@ def trusted_migrations(value):
     recorded={tuple(x)for x in value}
     if value!=[list(x)for x in sorted(recorded)]:return False
     prefixes=[current];removed_market=set()
-    for migration in (YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
+    for migration in (DAILY_REFERENCE_MIGRATION,YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
         if migration in current:
             removed_market.add(migration);prefixes.append(current-removed_market)
     # Cash migrations form one chain: only remove suffixes, never leave a

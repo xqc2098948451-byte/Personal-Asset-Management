@@ -169,3 +169,14 @@ def test_raw_sql_cannot_modify_or_exceed_daily_cap(active):
             cursor.execute("DELETE FROM market_dailyreferencesnapshot")
         with pytest.raises(DatabaseError, match="INVALID_DAILY_REFERENCE_ATTEMPT"):
             cursor.execute("INSERT INTO market_dailyreferenceattempt SELECT '11111111111111111111111111111111',feed_key,local_date,3,host,request_url,requested_date,claimed_at,initial FROM market_dailyreferenceattempt LIMIT 1")
+
+
+def test_display_health_does_not_claim_full_source03_or_lbma(active):
+    from pam.api.daily_reference_health import reference_health
+    clock, _ = active
+    run(transport(clock))
+    health = reference_health(at=clock[0])
+    assert health["status"] == "PARTIAL"
+    assert health["reason"] == "REFERENCE_DISPLAY_ONLY_LBMA_PENDING"
+    assert health["scope"] == "DAILY_CLOSE_DISPLAY_ONLY" and health["expected_count"] == 3
+    assert health["publication_count"] == 3
