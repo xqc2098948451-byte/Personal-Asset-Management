@@ -6,6 +6,8 @@ import uuid
 from django.db import migrations, models
 from pam.core.immutability import immutable_sql
 
+CODES=('000307', '000834', '006075', '006479', '007721', '007722', '008971', '012752', '012860', '012870', '014978', '015299', '015300', '016055', '016057', '016452', '016453', '016532', '016533', '017028', '017030', '017641', '018043', '018044', '018064', '018065', '018738', '018966', '018967', '019172', '019173', '019305', '019441', '019442', '019524', '019525', '019547', '019548', '019736', '019737', '020602', '021000', '021707', '021773', '021778', '021838', '022523', '022525', '022664', '023422', '024237', '040046', '050025', '160213', '161125', '161130', '270042', '539001')
+
 TABLES=('market_fundfeeattempt','market_fundfeesnapshot','market_fundfeeresult')
 
 
@@ -14,8 +16,8 @@ def guards(apps, editor):
         for sql in immutable_sql(table): editor.execute(sql)
         editor.execute(f'''CREATE TRIGGER {table}_generation AFTER INSERT ON {table}
             BEGIN UPDATE market_marketstate SET data_generation=data_generation+1 WHERE id=1; END;''')
-    editor.execute('''CREATE TRIGGER fund_fee_attempt_binding BEFORE INSERT ON market_fundfeeattempt
-        WHEN length(NEW.code)!=6 OR NEW.code GLOB '*[^0-9]*' OR NEW.sequence NOT BETWEEN 1 AND 2
+    editor.execute(f'''CREATE TRIGGER fund_fee_attempt_binding BEFORE INSERT ON market_fundfeeattempt
+        WHEN NEW.code NOT IN {CODES} OR NEW.sequence NOT BETWEEN 1 AND 2
           OR NEW.local_date IS NOT date(NEW.claimed_at,'+8 hours')
           OR NEW.host IS NOT 'fundf10.eastmoney.com'
           OR NEW.request_url IS NOT 'https://fundf10.eastmoney.com/jjfl_'||NEW.code||'.html'

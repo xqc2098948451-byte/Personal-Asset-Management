@@ -44,7 +44,7 @@ def _snapshot_contract(database):
     # source or any new business/intent data always chooses the explicit v2.
     additive = ('market_yieldbenchmarksnapshot', 'market_yieldcollectionattempt',
                 'market_yieldwirereceipt', 'market_yieldcollectionresult', 'market_dailyreferencesnapshot',
-                'market_dailyreferenceattempt', 'market_dailyreferenceresult')
+                'market_dailyreferenceattempt', 'market_dailyreferenceresult', 'market_fundfeesnapshot','market_fundfeeattempt','market_fundfeeresult')
     if any(database.execute(f'PRAGMA table_info("{table}")').fetchone() and
             database.execute(f'SELECT 1 FROM "{table}" LIMIT 1').fetchone() for table in additive):
         return _contract_for_version(2)
@@ -350,11 +350,11 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
-    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION
+    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION
     if contract.SCHEMA_VERSION==2 and any((table in tables)!=(list(migration)in manifest['migrations']) for table,migration in (
             ('market_bondreferencesnapshot',REFERENCE_MIGRATION),('market_bondmetricsnapshot',METRIC_MIGRATION),
             ('market_funddisclosure',FUND_DISCLOSURE_MIGRATION),('market_yieldbenchmarksnapshot',YIELD_MIGRATION),
-            ('market_dailyreferencesnapshot',DAILY_REFERENCE_MIGRATION))):
+            ('market_dailyreferencesnapshot',DAILY_REFERENCE_MIGRATION),('market_fundfeesnapshot',FUND_FEE_MIGRATION))):
         raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
     if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-'))

@@ -2,6 +2,7 @@
 from .daily_reference_scope import encoded
 from .fund_live_scope import BASE_PROFILE, BASE_RC, MONTH
 from .fund_fee_contracts import VERSION, HOST, fee_codes
+import json
 
 SETTING_KEY='fund-fee-references-v1'
 _sealed=None
@@ -32,4 +33,10 @@ def require_live_setting():
     from pam.jobs.models import SystemSetting
     row=SystemSetting.objects.filter(pk=SETTING_KEY).values('version','value').first()
     if _sealed is None or row is None or row['version'] != 1 or encoded(row['value']) != _sealed:
+        raise ValueError('FUND_FEE_SETTING_MISMATCH')
+
+
+def require_setting(database):
+    row=database.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?',(SETTING_KEY,)).fetchone()
+    if _sealed is None or row is None or row[0]!=1 or encoded(json.loads(row[1]))!=_sealed:
         raise ValueError('FUND_FEE_SETTING_MISMATCH')

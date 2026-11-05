@@ -24,17 +24,14 @@ const reasons: Record<string, string> = {
 <template>
   <section class="common-card market-references" aria-label="每日参考行情">
     <h2>每日参考行情</h2>
-    <p class="read-note">{{ group === 'equity' ? '指数为价格指数收盘值。' : '国际黄金采用下午定盘基准；国内黄金采用 Au99.99 收盘价。' }}仅作行情参考，持仓仍按基金净值估值。</p>
+    <p class="read-note">{{ group === 'equity' ? '指数为价格指数收盘值。' : '国际黄金采用伦敦金 CFD 参考日收盘价，非 LBMA 基准；国内黄金采用 Au99.99 收盘价。' }}仅作行情参考，持仓仍按基金净值估值。</p>
     <p v-if="page.error.value" role="status" class="read-notice">行情读取暂不可用。{{ page.value.value ? '保留上次读取的行情与日期。' : page.error.value }}</p>
     <p v-else-if="page.busy.value && !rows.length" role="status">正在读取行情…</p>
     <div class="market-reference-grid">
       <article v-for="row in rows" :key="row.key" :data-reference-key="row.key">
         <h3>{{ row.name }}</h3>
         <p class="market-reference-price">{{ row.close === null ? '—' : fixedDecimal(row.close, 2) }} <small>{{ units[row.unit] }}</small></p>
-        <template v-if="row.status === 'AWAITING_ACCESS'">
-          <p class="read-note">待接入：需要 LBMA / IBA 或授权数据商的数据使用权限。</p>
-        </template>
-        <template v-else>
+        <template v-if="row.status !== 'AWAITING_ACCESS'">
           <p v-if="row.change !== null || row.change_percent !== null">涨跌 {{ row.change === null ? '—' : fixedDecimal(row.change, 2) }} · {{ row.change_percent === null ? '—' : fixedDecimal(row.change_percent, 2) + '%' }}</p>
           <p v-if="row.business_date" class="read-note">行情日期 {{ row.business_date }}</p>
           <p v-if="row.issue" role="status" class="read-note">{{ reasons[row.issue] ?? '来源状态待核对' }}{{ row.close !== null ? '；保留上次行情。' : '。' }}</p>

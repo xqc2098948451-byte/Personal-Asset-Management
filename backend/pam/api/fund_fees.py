@@ -5,7 +5,7 @@ from pam.market.fund_fee_contracts import fee_url
 
 
 @owner_get(selectors=('code',))
-def fund_fees(request, query):
+def fund_fees(owner_id, query):
     code=query.get('code')
     try: fee_url(code)
     except ValueError: raise AssetReadError('FEE_CODE_NOT_ADMITTED',400) from None

@@ -21,9 +21,9 @@ def test_authenticated_get_without_valuation_is_offline_and_read_only(strategy_d
         response = daily_references(request(owner))
     assert response.status_code == 200
     payload = json.loads(response.content)
-    assert payload["schema_version"] == "daily-market-references-v1"
+    assert payload["schema_version"] == "daily-market-references-v2"
     assert len(payload["data"]["items"]) == 4
-    assert payload["data"]["items"][-1]["status"] == "AWAITING_ACCESS"
+    assert payload["data"]["items"][-1]["status"] == "MISSING"
     assert not any(q["sql"].lstrip().upper().startswith(("INSERT","UPDATE","DELETE","REPLACE")) for q in sql)
     assert not any("accounts_" in q["sql"] or "calculation_" in q["sql"] for q in sql)
     assert daily_references(request(owner,"post")).status_code == 405
