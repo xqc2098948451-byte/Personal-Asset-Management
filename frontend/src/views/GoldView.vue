@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
+import MarketReferenceCards from '../components/MarketReferenceCards.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
@@ -22,6 +23,7 @@ useAutoRefresh(refresh, () => page.busy.value)
 </script>
 
 <template><div class="read-page">
+  <MarketReferenceCards group="gold" :transport="client" />
   <ManualControls ref="manual" contextual module="gold" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
@@ -34,7 +36,6 @@ useAutoRefresh(refresh, () => page.busy.value)
     </section>
     <section class="common-card"><div class="read-card-heading"><h2>持仓黄金</h2><button type="button" @click="manual?.addHolding()">添加</button></div>
       <p class="read-note">仅跟踪当前投资基金。最新净值来自本次估值捕获的官方单位净值；黄金参考行情不替代基金净值。</p>
-      <p class="read-note">黄金参考行情暂不可用：当前估值接口未提供独立参考行情，不影响按已捕获的基金净值展示估值。</p>
       <HoldingsTable compact editable hide-classification hide-archive :rows="data.funds" @edit="manual?.editHolding($event)" />
     </section>
     <section class="common-card"><div class="read-card-heading"><h2>定投计划</h2><button type="button" @click="manual?.addDca()">添加</button></div>
