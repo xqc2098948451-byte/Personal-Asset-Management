@@ -7,7 +7,7 @@ import { amount } from '../features/read/format'
 const props=defineProps<{code:string;transport?:ReadTransport}>()
 const page=useResource(async()=>decodeFees(await (props.transport??api).request(`/api/v1/fund-fees/?code=${props.code}`),props.code))
 const s=computed(()=>page.value.value?.schedule)
-function fee(r:{kind:string;value:string|null}) { return r.kind==='UNKNOWN'?'未披露':amount(r.value,r.kind==='PERCENT'?'fraction':'CNY',2) }
+function fee(r:{kind:string;value:string|null}) { return r.kind==='UNKNOWN'?'未披露':amount(r.value,r.kind==='PERCENT'?'fraction':'CNY',2)+(r.kind==='FIXED_CNY'?'/笔':'') }
 </script>
 <template><div class="fund-fee-body">
   <p v-if="page.error.value" role="status">{{page.error.value}}</p><p v-else-if="page.busy.value">正在读取已入库费率…</p>
