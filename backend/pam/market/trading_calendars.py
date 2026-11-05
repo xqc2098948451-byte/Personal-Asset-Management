@@ -218,7 +218,7 @@ def evaluate_dca_subscription(module, fund_code, holding_bucket, day):
     if module == 'gold':
         return evaluate_group('domestic_gold_low_vol', day, purpose='SUBSCRIPTION',
                               market='sge', fund_code=fund_code)
-    if module == 'equity' and holding_bucket == 'china_low_vol_dividend':
+    if module == 'equity' and (holding_bucket == 'china_low_vol_dividend' or fund_code == '021707'):
         return evaluate_group('domestic_gold_low_vol', day, purpose='SUBSCRIPTION',
                               market='sse', fund_code=fund_code)
     if module == 'equity' and fund_code in ('017641', '019172'):

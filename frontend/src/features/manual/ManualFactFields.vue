@@ -56,8 +56,9 @@ function cashCategory(event: Event) {
       <template v-if="entry?.kind === 'FUND_REPORTED_VALUE'">
         <label>当前市值（元）<input v-model="entry.reportedValue" aria-label="当前市值（元）" :aria-invalid="!!errors.reportedValue" inputmode="decimal" required @input="emit('edited')"></label>
         <label>浮动盈亏（元，可为负）<input v-model="entry.reportedProfit" aria-label="浮动盈亏（元，可为负）" :aria-invalid="!!errors.reportedProfit" inputmode="decimal" required @input="emit('edited')"></label>
+        <label>净值日期（对账选填）<input v-model="entry.navDate" type="date" aria-label="净值日期（对账选填）" @input="emit('edited')"></label>
         <p data-derived-cost>系统计算总成本：{{ calculation?.totalCost ?? '待输入完整市值和盈亏' }}<span v-if="calculation?.totalCost !== null"> 元</span>（当前市值 − 浮动盈亏）。</p>
-        <p class="manual-note">市值和盈亏请使用同一笔持仓的口径；亏损填负数。这两项仅用于本次推算总成本；保存后市值与盈亏仍随基金净值更新。</p>
+        <p class="manual-note">市值和盈亏请使用同一笔持仓的口径；亏损填负数。原始值用于计算成本并保留作月度核验；保存后页面市值与盈亏仍随基金净值更新。净值日期用于对齐市值和收益口径。</p>
       </template>
       <label v-else>总成本（元）<input v-model="change.total_cost.value" aria-label="总成本（元）" inputmode="decimal" required @input="emit('edited')"></label>
       <label v-if="showTransit !== false">在途资料（选填）<select :value="change.in_transit.kind" aria-label="在途资料" @change="transit"><option value="NONE">无</option><option value="AMOUNT">在途金额</option><option value="UNITS">已确认在途份额</option></select></label>

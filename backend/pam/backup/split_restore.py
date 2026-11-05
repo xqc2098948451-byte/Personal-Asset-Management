@@ -84,9 +84,11 @@ def _load(record, package):
             payload['snapshot_id'] != str(record.pk)):
         raise RestoreInvalid('Unsupported PERSONAL payload.')
     tables = payload['tables']
-    from .schema_compat import CASHFLOW_MIGRATION
+    from .schema_compat import CASHFLOW_MIGRATION, FUND_CHECK_MIGRATION
     if ('accounts_cashflowevent' in tables) != (list(CASHFLOW_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL cashflow table/schema differs.')
+    if ('accounts_fundcalculationcheck' in tables) != (list(FUND_CHECK_MIGRATION) in manifest['migrations']):
+        raise RestoreInvalid('PERSONAL fund check table/schema differs.')
     contract.validate_tables(tables)
     if (manifest['row_counts'] != {t: len(v['rows']) for t, v in tables.items()} or
             any(type(v) is not int for v in manifest['row_counts'].values()) or
@@ -96,7 +98,7 @@ def _load(record, package):
 
 
 def _records(tables, table):
-    if table == 'accounts_cashflowevent' and table not in tables:
+    if table in ('accounts_cashflowevent', 'accounts_fundcalculationcheck') and table not in tables:
         return []
     return [dict(zip(contract.table_columns(tables, table), row, strict=True)) for row in tables[table]['rows']]
 

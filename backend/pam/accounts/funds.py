@@ -148,6 +148,8 @@ def normalize_candidate(value, *, archive=False):
                 new_funds.add(change["bond_code"])
         else:
             keys = {"operation", "holding_id", "units", "total_cost", "in_transit"}
+            if "reported" in change:
+                keys.add("reported")
             if operation == "CREATE":
                 keys |= {"fund_code", "bucket"}
             elif operation != "REVISE":
@@ -155,6 +157,11 @@ def normalize_candidate(value, *, archive=False):
             exact_keys(change, keys)
             normalized = {**change, "units": number(change["units"], UNITS), "total_cost": number(change["total_cost"], MONEY),
                 "in_transit": pending(change["in_transit"])}
+            if "reported" in change:
+                from .fund_reconciliation import reported_values
+                normalized["reported"] = reported_values(change["reported"], normalized["total_cost"])
+                if normalized["reported"]["nav_date"] and normalized["reported"]["nav_date"] > value["as_of"]:
+                    raise ConfirmationError("REPORTED_NAV_DATE_AFTER_FACT")
             if operation == "CREATE":
                 if not isinstance(change["fund_code"], str) or not CODE.fullmatch(change["fund_code"]):
                     raise ConfirmationError("INVALID_FUND_IDENTITY")

@@ -11,6 +11,7 @@ FUND_DISCLOSURE_MIGRATION=('market','0023_fund_live_disclosure')
 STRATEGY_V2_MIGRATION=('strategy','0004_strategy_group_switches')
 CASHFLOW_MIGRATION=('accounts','0011_cashflow_events')
 WORKDAY_MIGRATION=('accounts','0012_dca_workday_frequency')
+FUND_CHECK_MIGRATION=('accounts','0013_fund_calculation_check')
 YIELD_MIGRATION=('market','0024_yield_benchmark')
 WEIGHTED_MODE_MIGRATION=('strategy','0005_weighted_benchmark_mode')
 YIELD_RUNTIME_MIGRATION=('market','0025_yield_collection')
@@ -28,11 +29,12 @@ def trusted_migrations(value):
             removed_market.add(migration);prefixes.append(current-removed_market)
     # Cash migrations form one chain: only remove suffixes, never leave a
     # dependent migration behind. The last good pre-0010 backup is still trusted.
-    legacy_prefixes = (set(), {WORKDAY_MIGRATION} & current,
-        {WORKDAY_MIGRATION, CASHFLOW_MIGRATION} & current,
-        {WORKDAY_MIGRATION, CASHFLOW_MIGRATION, CASH_KIND_MIGRATION} & current,
-        {WORKDAY_MIGRATION, CASHFLOW_MIGRATION, CASH_KIND_MIGRATION, CASH_DETAILS_MIGRATION} & current,
-        {WORKDAY_MIGRATION, CASHFLOW_MIGRATION, CASH_KIND_MIGRATION, DCA_MIGRATION, CASH_DETAILS_MIGRATION} & current)
+    legacy_prefixes, removed_accounts = [set()], set()
+    for migration in (FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
+            CASH_KIND_MIGRATION, CASH_DETAILS_MIGRATION, DCA_MIGRATION):
+        if migration in current:
+            removed_accounts.add(migration)
+            legacy_prefixes.append(set(removed_accounts))
     strategy_prefixes = (set(), {WEIGHTED_MODE_MIGRATION} & current,
         {WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION} & current)
     return any(recorded == prefix - removed - strategy_removed for prefix in prefixes

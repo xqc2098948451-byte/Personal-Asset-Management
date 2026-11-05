@@ -383,6 +383,10 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
                     change["operation"], carry=change.get("carry_forward", False))
             else:
                 revision = _write_holding(holding, old_holdings[identity], change["new"], confirmation, change["operation"])
+                if change["operation"] != "ARCHIVE" and not change.get("carry_forward", False):
+                    from .fund_reconciliation import capture_check
+                    source = next(item for item in normalized["changes"] if item["holding_id"] == identity)
+                    capture_check(revision, old_holdings[identity], source.get("reported"))
             new_facts.append((holding.reference, old_holdings[identity], revision, change["operation"]))
         for change in summary.get("dca_plans", []):
             identity = change.get("holding_id", change.get("plan_id"))

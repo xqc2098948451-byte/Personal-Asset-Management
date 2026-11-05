@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
@@ -8,6 +8,7 @@ import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 import OperationalState from '../features/settings/OperationalState.vue'
 import PolicyFacts from '../features/settings/PolicyFacts.vue'
+import FundChecks from '../features/settings/FundChecks.vue'
 import { healthData, settingsData, readSystem } from '../features/settings/contracts'
 import { groupIssues, currentIssues } from '../features/settings/monitoring'
 import { readEnvelope } from '../features/read/contracts'
@@ -15,6 +16,7 @@ import { currentData } from '../features/risk/contracts'
 import { present, yes, when, kind, operationalLabel, operationalReason } from '../features/settings/format'
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
+const fundChecks = ref<InstanceType<typeof FundChecks> | null>(null)
 const health = useResource(async () => readSystem(await client.request('/api/v1/system/health/'), healthData))
 const settings = useResource(async () => readSystem(await client.request('/api/v1/system/settings/'), settingsData))
 const risk = useResource(async () => readEnvelope(await client.request('/api/v1/risk/'), 'risk-goal-read-v1', currentData))
@@ -35,7 +37,7 @@ const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, {
   { key: 'pruned_bodies', name: '已提交清理原文', unit: '份' }, { key: 'pruned_bytes', name: '已提交清理原文大小', unit: '字节' },
   { key: 'protected', name: '受保护记录', unit: '条' }, { key: 'skipped', name: '跳过记录', unit: '条' }] as const
 const modules = ['equity', 'bond', 'gold', 'cash'] as const
-async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh(), risk.refresh()]) }
+async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh(), risk.refresh(), fundChecks.value?.refresh()]) }
 useAutoRefresh(refresh, () => health.busy.value || settings.busy.value || risk.busy.value)
 </script>
 <template>
@@ -52,6 +54,7 @@ useAutoRefresh(refresh, () => health.busy.value || settings.busy.value || risk.b
         <p v-if="!risk.value.value" class="read-note">风险与估值问题资料暂不可用，相关检查结果保留未知。<button type="button" @click="risk.refresh">重试读取</button></p>
       </template>
     </section>
+    <FundChecks ref="fundChecks" :transport="client" />
     <section v-for="section in issueSections" :key="section.key" class="common-card monitor-issues" :aria-label="section.name"><h2>{{ section.name }} · {{ section.rows.length }} 项</h2><p class="read-note">{{ section.note }}</p>
       <p v-if="h && risk.value.value && !section.rows.length" class="read-empty">当前此组没有待处理事项。</p>
       <p v-else-if="!h" class="read-empty">系统健康读取失败，无法确认当前问题清单。</p>

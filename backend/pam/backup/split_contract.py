@@ -34,6 +34,7 @@ TABLES = {
     'accounts_dcaplan': tuple('id holding_id owner_id module fund_id created_at'.split()),
     'accounts_dcaplanrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference plan_id confirmation_id amount_minor frequency_kind frequency_schema_version active effective_date'.split()),
     'accounts_fundinstrument': tuple('id fund_code created_at'.split()),
+    'accounts_fundcalculationcheck': tuple('id holding_revision_id payload payload_hash created_at'.split()),
     'accounts_holding': tuple('id owner_id fund_id module bucket created_at archived_at'.split()),
     'accounts_holdingrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference holding_id confirmation_id units_scaled total_cost_minor pending_kind pending_amount_minor pending_units_scaled included_in_total_cost included_in_cash attribution conflict_status operation'.split()),
     'auth_group': tuple('id name'.split()),
@@ -121,7 +122,7 @@ def projection(database):
     tables = {}
     for table, columns in TABLES.items():
         actual = {row[1] for row in database.execute(f'PRAGMA table_info("{table}")')}
-        if table == 'accounts_cashflowevent' and not actual:
+        if table in ('accounts_cashflowevent', 'accounts_fundcalculationcheck') and not actual:
             continue  # Exact historical schema; never manufacture a baseline.
         if table == 'accounts_dcaplan' and actual == set(LEGACY_DCA_COLUMNS):
             columns = LEGACY_DCA_COLUMNS
@@ -141,7 +142,8 @@ def projection(database):
 
 
 def validate_tables(tables):
-    if type(tables) is not dict or set(tables) not in (set(TABLES), set(TABLES) - {'accounts_cashflowevent'}):
+    if type(tables) is not dict or set(tables) not in (set(TABLES), set(TABLES) - {'accounts_fundcalculationcheck'},
+            set(TABLES) - {'accounts_cashflowevent', 'accounts_fundcalculationcheck'}):
         raise RestoreInvalid('PERSONAL table allowlist differs.')
     models = {m._meta.db_table: m for m in apps.get_models(include_auto_created=True)}
     total = 0
@@ -177,6 +179,8 @@ def validate_tables(tables):
             raise RestoreInvalid('PERSONAL row order is not canonical.')
     from .calculation_closure import validate_personal_closure
     validate_personal_closure(tables)
+    from .fund_checks import validate_fund_checks
+    validate_fund_checks(tables)
 
 
 def table_hashes(tables):

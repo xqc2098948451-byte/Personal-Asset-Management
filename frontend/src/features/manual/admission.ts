@@ -14,26 +14,26 @@ function date(value: unknown) {
 }
 
 /** Decimal spelling only: no floating-point account amounts or financial calculations. */
-function decimalText(value: unknown): string {
+function decimalText(value: unknown, signed = false): string {
   check(typeof value === 'string' && value.length <= 256)
   const match = /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(value)
   check(match && (match[2] || match[3]))
   const whole = match[2]!, fraction = match[3] ?? '', digits = whole + fraction
   if (!/[1-9]/.test(digits)) return '0'
-  check(match[1] !== '-')
+  check(signed || match[1] !== '-')
   const exponent = Number(match[4] ?? '0') // A bounded exponent is metadata, never an account amount.
   check(Number.isSafeInteger(exponent) && Math.abs(exponent) <= 256)
   const place = whole.length + exponent
   const integer = (place <= 0 ? '0' : digits.slice(0, place).padEnd(place, '0')).replace(/^0+(?=\d)/, '')
   const tail = (place < 0 ? '0'.repeat(-place) + digits : digits.slice(place)).replace(/0+$/, '')
-  return tail ? `${integer}.${tail}` : integer
+  return (match[1] === '-' ? '-' : '') + (tail ? `${integer}.${tail}` : integer)
 }
-function exact(value: unknown, unit: string, scale: number) {
+function exact(value: unknown, unit: string, scale: number, signed = false) {
   const v = row(value); keys(v, ['value', 'unit', 'scale'])
   check(v.unit === unit && v.scale === scale && typeof v.value === 'string')
-  const canonical = decimalText(v.value)
+  const canonical = decimalText(v.value, signed)
   check(canonical === v.value)
-  const [whole, fraction = ''] = canonical.split('.')
+  const [whole, fraction = ''] = canonical.replace(/^-/, '').split('.')
   check(fraction.length <= scale && whole!.length + scale <= 25)
   check(BigInt(whole! + fraction.padEnd(scale, '0')) <= 9223372036854775807n)
 }
@@ -75,7 +75,7 @@ function normalize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(normalize)
   if (!value || typeof value !== 'object') return value
   const v = value as Row
-  if (Object.hasOwn(v, 'value') && Object.hasOwn(v, 'unit') && Object.hasOwn(v, 'scale')) return Object.fromEntries(Object.keys(v).sort().map(key => [key, key === 'value' ? decimalText(v.value) : v[key]]))
+  if (Object.hasOwn(v, 'value') && Object.hasOwn(v, 'unit') && Object.hasOwn(v, 'scale')) return Object.fromEntries(Object.keys(v).sort().map(key => [key, key === 'value' ? decimalText(v.value, true) : v[key]]))
   return Object.fromEntries(Object.keys(v).sort().map(key => [key, normalize(v[key])]))
 }
 function equal(a: unknown, b: unknown) { return JSON.stringify(normalize(a)) === JSON.stringify(normalize(b)) }
@@ -93,8 +93,14 @@ function candidate(value: ManualCandidate) {
     keys(c, ['operation', idField, ...fields, ...(c.operation === 'CREATE' ? value.module === 'cash' ? ['cash_kind'] : value.module === 'bond' ? ['bond_code'] : ['fund_code', 'bucket'] : []),
       ...(value.module === 'cash' && c.operation === 'REVISE' && Object.hasOwn(c, 'cash_kind') ? ['cash_kind'] : []),
       ...(value.module === 'cash' && Object.hasOwn(c, 'storage_label') ? ['storage_label'] : []),
-      ...(value.module === 'cash' && Object.hasOwn(c, 'planned_use') ? ['planned_use'] : [])])
+      ...(value.module === 'cash' && Object.hasOwn(c, 'planned_use') ? ['planned_use'] : []),
+      ...(['equity', 'gold'].includes(value.module) && Object.hasOwn(c, 'reported') ? ['reported'] : [])])
     economic(c, value.module)
+    if (c.reported) {
+      const report = row(c.reported); keys(report, ['market_value', 'unrealized_pl', 'nav_date'])
+      exact(report.market_value, 'CNY', 2); exact(report.unrealized_pl, 'CNY', 2, true)
+      if (report.nav_date !== null) date(report.nav_date)
+    }
     if (value.module === 'cash') {
       if (Object.hasOwn(c, 'cash_kind')) check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION', 'FIXED_EXPENSE'].includes(String(c.cash_kind)))
       if (Object.hasOwn(c, 'storage_label')) check(c.storage_label === null || typeof c.storage_label === 'string' && c.storage_label.length <= 160)

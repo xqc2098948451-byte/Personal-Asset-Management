@@ -4,12 +4,14 @@ from . import overview, holdings, equity, bonds, gold, cash, risk, goals, histor
 from . import history_mutations
 from . import system, bond_market, calendars
 from .daily_references import daily_references
+from . import fund_checks
 
 app_name = 'asset_read'
 urlpatterns = [
     path('market-references/', daily_references, name='market-references'),
     path('system/health/', system.health, name='system-health'),
     path('system/settings/', system.settings, name='system-settings'),
+    path('system/fund-checks/', fund_checks.fund_checks, name='fund-checks'),
     path('calendars/', calendars.calendar_metadata, name='calendars'),
     path('history/', history.history_list, name='history-list'),
     path('history/snapshots/<uuid:id>/', history.snapshot_detail, name='history-snapshot'),

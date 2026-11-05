@@ -1,12 +1,13 @@
 /** Entry helpers only. The existing signed confirmation still stores units/face and cost. */
 import type { ManualChange } from './types'
 
-export type EntryInput = { kind: 'FUND_REPORTED_VALUE'; reportedValue: string; reportedProfit: string }
+export type EntryInput = { kind: 'FUND_REPORTED_VALUE'; reportedValue: string; reportedProfit: string; navDate?: string }
   | { kind: 'BOND_TRADE'; unitPrice: string }
   | { kind: 'BOND_TOPUP'; addedUnits: string; tradeTotal: string; unitPrice: string;
     baseFace: string; baseCost: string }
 export interface EntryCalculation {
   totalCost: string | null; faceAmount: string | null; totalUnits: string | null; referenceTotal: string | null
+  reportedValue: string | null; reportedProfit: string | null
   difference: string | null; errors: Record<string, string>
 }
 const MAX = 9223372036854775807n
@@ -17,7 +18,7 @@ function text(integer: bigint, scale = 2): string {
 }
 export function calculateEntry(change: ManualChange, input: EntryInput): EntryCalculation {
   const result: EntryCalculation = { totalCost: null, faceAmount: null, totalUnits: null,
-    referenceTotal: null, difference: null, errors: {} }
+    referenceTotal: null, difference: null, reportedValue: null, reportedProfit: null, errors: {} }
   function parse(key: string, label: string, raw: string, scale: number, signed = false): bigint | null {
     if (!raw.trim()) { result.errors[key] = `请填写${label}。`; return null }
     const match = /^([+-]?)(\d+)(?:\.(\d*))?$/.exec(raw.trim())
@@ -35,6 +36,8 @@ export function calculateEntry(change: ManualChange, input: EntryInput): EntryCa
     const value = parse('reportedValue', '当前市值', input.reportedValue, 2)
     const profit = parse('reportedProfit', '浮动盈亏', input.reportedProfit, 2, true)
     if (value !== null && profit !== null) {
+      result.reportedValue = text(value)
+      result.reportedProfit = text(profit)
       const cost = value - profit
       if (cost < 0n) result.errors.reportedProfit = '推算总成本为负，请核对市值与盈亏是否属于同一笔持仓。'
       else if (cost > MAX) result.errors.reportedValue = '推算总成本超出系统可保存范围，请核对市值与盈亏。'

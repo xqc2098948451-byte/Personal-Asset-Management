@@ -125,7 +125,12 @@ export class ManualSession {
       const input = this.state.entryInputs[id]
       if (!input) continue
       const calculation = calculateEntry(change, input)
-      if (input.kind === 'FUND_REPORTED_VALUE' && 'units' in change) change.total_cost = money(calculation.totalCost ?? '')
+      if (input.kind === 'FUND_REPORTED_VALUE' && 'units' in change) {
+        change.total_cost = money(calculation.totalCost ?? '')
+        if (!Object.keys(calculation.errors).length) change.reported = { market_value: money(calculation.reportedValue!),
+          unrealized_pl: money(calculation.reportedProfit!), nav_date: input.navDate || null }
+        else delete change.reported
+      }
       if (input.kind === 'BOND_TOPUP' && 'quantity' in change) {
         change.quantity = { basis: 'UNITS_CONVERSION', face_amount: money(calculation.faceAmount ?? ''),
           original_units: { value: calculation.totalUnits ?? '', unit: 'bond_units', scale: 6 },

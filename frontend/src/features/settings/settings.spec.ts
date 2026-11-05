@@ -47,7 +47,7 @@ describe('WU038 typed system health/settings', () => {
     ] } })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
     for (const value of ['已确认来源采集', '基金身份与规则', '79', '仅接纳封存资料', '2026-10-18', '2026-10-30', '08:00:00', '19:00:00', '12 次', '未准入实时采集']) expect(w.text()).toContain(value)
-    expect(w.findAll('details.collapsible-section')).toHaveLength(4)
+    expect(w.findAll('details.collapsible-section')).toHaveLength(5)
     expect(w.text()).toContain('来源验证记录')
     for (const value of ['C:/private', 'SECRET_REQUEST']) expect(w.text()).not.toContain(value)
     expect(w.find('input').exists()).toBe(false)

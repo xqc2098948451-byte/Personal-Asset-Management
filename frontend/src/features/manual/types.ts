@@ -13,7 +13,8 @@ export type BondQuantity = { basis: 'DIRECT_FACE_AMOUNT'; face_amount: ExactValu
   face_value_per_unit: ExactValue; unit_source: { kind: 'USER_MANUAL' } }
 export type IntendedAsset = { asset_class: 'equity' | 'bond' | 'gold'; equity_bucket: EquityBucket | null } | null
 export type FundChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; units: ExactValue;
-  total_cost: ExactValue; in_transit: InTransit; fund_code?: string; bucket?: EquityBucket | null }
+  total_cost: ExactValue; in_transit: InTransit; fund_code?: string; bucket?: EquityBucket | null;
+  reported?: { market_value: ExactValue; unrealized_pl: ExactValue; nav_date: string | null } }
 export type BondChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; quantity: BondQuantity;
   total_cost: ExactValue; bond_code?: string }
 export type CashChange = { operation: 'CREATE' | 'REVISE'; position_id: string; amount: ExactValue;
