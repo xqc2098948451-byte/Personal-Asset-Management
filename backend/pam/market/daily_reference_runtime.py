@@ -16,11 +16,12 @@ from .source_policy import ClockSample
 
 
 class BoundedReferenceTransport:
-    def __init__(self, *, guard):
+    def __init__(self, *, guard, spec_for=source_spec):
         self.guard = guard
+        self.spec_for = spec_for
 
     def __call__(self, key, url):
-        spec = source_spec(key)
+        spec = self.spec_for(key)
         if url not in (f"https://{spec.host}{path}" for path in spec.paths):
             raise ValueError("REFERENCE_REQUEST_REJECTED")
         parts = urlsplit(url)
