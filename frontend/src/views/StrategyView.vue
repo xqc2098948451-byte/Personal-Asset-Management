@@ -30,6 +30,7 @@ const bondReferenceFields = ['currency', 'bond_types', 'maturity_lower', 'maturi
 const weightedYtm = computed(() => state.draft?.parameters['bond.ytm.mode']?.value === 'WEIGHTED_BENCHMARK')
 const hasFixedYtm = computed(() => ['bond.ytm.lower', 'bond.ytm.upper'].some(name => state.draft?.parameters[name]?.value != null))
 const hasLegacyReference = computed(() => bondReferenceFields.some(name => state.draft?.parameters[name]?.value != null))
+function clearLegacyReference() { for (const name of bondReferenceFields) model.setParameter(name, null) }
 const bondYtmFields = computed(() => ['mode', ...(!weightedYtm.value || hasFixedYtm.value ? ['lower', 'upper'] : []),
   'lower_tolerance', 'upper_tolerance'].map(name => `bond.ytm.${name}`))
 const groupFields = (group: string) => Object.entries(parameterFields).filter(([, field]) => field.group === group)
@@ -145,11 +146,9 @@ useAutoRefresh(() => model.load(true, state.offset), () => state.pending || mode
             <p>五类曲线须同一业务日期且完整；缺失不补零或重新分配权重。容忍值未设置时，对应风险判断保持无法评估。</p>
             <p v-if="hasFixedYtm || hasLegacyReference">旧控制参数仍保留在草稿中，请清空后保存加权基准模式。</p>
           </div>
-          <details v-if="!weightedYtm || hasLegacyReference" class="bond-reference"><summary>{{ weightedYtm ? '待清理的旧参考参数' : '市场中位数参考条件' }}</summary><div class="strategy-fields">
-            <FieldControl v-for="name in bondReferenceFields" :key="name" :name="name" :spec="parameterFields[name]!" :value="state.draft.parameters[name]!.value"
-              :class="{ 'draft-changed': changedPaths.includes(name) }" :error="fieldErrors[name]" :disabled="state.pending || state.recovery || !groupEnabled('债券控制')"
-              @change="model.setParameter(name, $event)" @error="model.fieldError(name, $event)" />
-          </div></details></section>
+          <p v-if="hasLegacyReference" class="read-notice">旧参考参数已停用。
+            <button type="button" :disabled="state.pending || state.recovery" @click="clearLegacyReference">清除旧参考参数</button>
+          </p></section>
         </div>
       </details>
       <div class="compact-cards"><details v-for="group in ['现金口径', '再平衡']" :key="group" class="common-card strategy-group"

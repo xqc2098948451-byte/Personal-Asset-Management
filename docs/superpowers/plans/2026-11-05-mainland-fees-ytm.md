@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - 仅58个人民币份额，无美元；标准费率、平台优惠、固定金额、年费率不混同，不重复扣已含净值费用。
-- 国际黄金仅非CFD现货，未验证不得替代或假PASS；SP500/NDX100精确身份，剔除未收盘日线。
+- Owner最新接受黄金CFD；国际黄金明确标注新浪伦敦金CFD参考，不冒充LBMA。SP500/NDX100精确身份，剔除未收盘日线。
 - 每码每日最多2请求、重试至少1小时、同host5秒、2MiB/30秒；原回调900秒优先、原6defs和timer不变。
 - 历史不可变事实/hash/良好包及失败审计保留；旧YTM模式只兼容读，不许可新写。
 - 原scope/profile/RC/资源/S/E不变。无全量重测、费用、清理、crypto或生产；仅全部完成并上线验证后关当前Windows。
@@ -22,7 +22,7 @@
 
 - 费率页代码或份额不符、隐藏优惠混入标准值时不得发布（Task2）。
 - 百分比与每笔金额、A/C销售服务费、未披露和0区分，赎回期限行不可丢失（Task2/3）。
-- 指数同名误配/盘中bar、黄金CFD或期货冒充现货时拒绝（Task4）。
+- 指数同名误配/盘中bar、黄金CFD冒充LBMA或普通现货基准时拒绝（Task4）。
 - 新scope/迁移/备份追加仍须识别旧真实包，不恢复抓取队列或重置额度（Task3/5）。
 - 新配置拒绝旧YTM而历史策略/报告仍可读取；SOURCE06后续异常不能被新功能掩盖（Task1/5）。
 
@@ -32,8 +32,8 @@
 
 **Interfaces:** 历史canonical读取保持；preview/create对旧模式和新填旧参考参数报明确字段错误；前端仅三种可选模式及清除遗留值。
 
-- [ ] RED→GREEN验证新预览/提交拒绝旧模式、历史读取可用、UI不再出现旧选项及表述；保留加权/固定/禁用行为。
-- [ ] 运行受影响策略/API及Vitest定向检查并提交。
+- [x] RED→GREEN验证新预览/提交拒绝旧模式、历史读取可用、UI不再出现旧选项及表述；保留加权/固定/禁用行为。
+- [x] 运行受影响策略/API及Vitest定向检查并提交。
 
 ### Task 2: 精确费率解析、模型与只读API
 
@@ -54,11 +54,11 @@
 - [ ] RED→GREEN验证费率分组/档位/来源日期/未知、展开不抓来源、持仓与基金池使用同码。
 - [ ] RED→GREEN接线原SOURCE02及最新市场快照备份/旧包后缀兼容；完成相关类型/构建与定向测试并提交。
 
-### Task 4: 大陆每日行情及非CFD黄金来源
+### Task 4: 大陆每日行情及明确标注的黄金CFD参考
 
 **Files:** daily_reference_{contracts,parsers,runtime,scope,store}.py; additive guards migration; frontend/market-references contract/cards/tests; exact source research evidence.
 
-- [ ] 确定精确黄金非CFD端点/日期口径并冻结；不采用未验证候选。保留Owner拒绝CFD的决策。
+- [x] Owner最新接受CFD；新浪XAU公开精确JSONP端点已取得真实样本。此前非CFD限制作为被覆盖历史保留。
 - [ ] RED→GREEN验证东方财富100.SPX/100.NDX100、完成日线筛选及源变更历史兼容；新源机会不清旧债务，初始化边界独立受审。
 - [ ] 国际/国内黄金真实样本解析、Owner只读合同、来源标签和失败保留验证并提交。
 

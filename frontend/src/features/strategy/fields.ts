@@ -33,7 +33,7 @@ for (const [part, name] of Object.entries({ target: '目标', lower: '下限', u
   parameterFields[`bond.duration.${part}`] = spec('decimal', 'years', `修正久期 ${name}`, '债券控制', years)
 }
 parameterFields['bond.ytm.mode'] = spec('enum', 'mode', 'YTM 控制模式', '债券控制',
-  { choices: ['MARKET_MEDIAN', 'FIXED_RANGE', 'DISABLED', 'WEIGHTED_BENCHMARK'] })
+  { choices: ['WEIGHTED_BENCHMARK', 'FIXED_RANGE', 'DISABLED'] })
 for (const [part, name] of Object.entries({ lower: '下限', upper: '上限', lower_tolerance: '下限容忍', upper_tolerance: '上限容忍' })) {
   parameterFields[`bond.ytm.${part}`] = spec('decimal', 'fraction', `YTM ${name}`, '债券控制',
     part.endsWith('tolerance') ? { ...fraction, percentagePoints: true } : { scale: 6 })
@@ -44,7 +44,7 @@ for (const [part, type, unit, name, extra] of [
   ['maturity_lower', 'decimal', 'years', '剩余期限下限', years],
   ['maturity_upper', 'decimal', 'years', '剩余期限上限', years],
   ['minimum_sample_size', 'integer', 'count', '最低样本数', { minimum: 1, maximum: 100000 }],
-] as const) parameterFields[`bond.ytm.reference.${part}`] = spec(type, unit, `YTM 中位数 ${name}`, '债券控制', extra)
+] as const) parameterFields[`bond.ytm.reference.${part}`] = spec(type, unit, `YTM 旧参考 ${name}`, '债券控制', extra)
 parameterFields['cash.emergency.include_in_strategic_denominator'] = spec('boolean', 'boolean', '现金余额计入战略分母', '现金口径', { nullable: false })
 for (const [scope, label] of Object.entries({ equity_market: '股票市场', gold_market: '黄金市场', abc_quote: '农行报价', manual_holdings: '手工持仓', cash: '现金', qdii_nav: 'QDII 净值' })) {
   const choices = scope === 'qdii_nav' ? ['DISCLOSURE_CADENCE'] : ['manual_holdings', 'cash'].includes(scope)
@@ -70,7 +70,7 @@ export const goalFields: Record<string, FieldSpec> = {
   annual_contribution: spec('decimal', 'currency', '年度投入假设', '目标', { scale: 2, minimum: 0 }),
 }
 export const choiceLabels: Record<string, string> = {
-  MARKET_MEDIAN: '市场中位数', WEIGHTED_BENCHMARK: '加权基准', FIXED_RANGE: '固定区间', DISABLED: '禁用', TRADING_DAYS: '交易日',
+  MARKET_MEDIAN: '已停用的旧模式', WEIGHTED_BENCHMARK: '加权基准', FIXED_RANGE: '固定区间', DISABLED: '禁用', TRADING_DAYS: '交易日',
   CALENDAR_DAYS: '自然日', DISCLOSURE_CADENCE: '披露周期', GOVERNMENT: '国债', LOCAL_GOVERNMENT: '地方政府债',
   CHINA_DEVELOPMENT_BANK: '国家开发银行债', AGRICULTURAL_DEVELOPMENT_BANK: '农业发展银行债', EXPORT_IMPORT_BANK: '进出口银行债',
 }
