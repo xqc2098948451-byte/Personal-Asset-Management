@@ -27,7 +27,7 @@
 - 同日不同值或部分来源失败：冲突如实提示，不让一个可选行情故障停止网页或覆盖其它行情（Task2/3）。
 - 新表/字段打断旧备份或native前缀遗漏：兼容旧真实migration前缀并验证真实加载图、备份闭包（Task4）。
 
-### Task1: 精确来源契约和解析器
+### Task 1: 精确来源契约和解析器
 
 **Files:** create `backend/pam/market/daily_reference_contracts.py`, `daily_reference_parsers.py`; tests `backend/tests/unit/test_daily_reference_parsers.py`，使用小型合成页面与私有真实样本核验。
 
@@ -37,7 +37,7 @@
 - [ ] 运行该文件确认RED；实现标准库解析、精确Decimal涨跌与来源日期，SGE单独保留源报告涨跌口径；SourceSpec仅完整固定URL（SGE列举原月窗口及初始化回看日期）。
 - [ ] 运行GREEN，并对已取真实FRED/SGE样本执行无HTTP解析核验，明确不当作主机准入；提交。
 
-### Task2: 日频持久化、网络及只读API
+### Task 2: 日频持久化、网络及只读API
 
 **Files:** create `backend/pam/market/daily_reference_models.py`, `daily_reference_store.py`, `daily_reference_runtime.py`, `daily_reference_scope.py`, `market/migrations/0026_daily_market_references.py`, `backend/pam/api/daily_references.py`; modify `market/models.py`, `api/urls.py`; integration tests `backend/tests/integration/test_daily_reference_collection.py`, API tests `backend/tests/api/test_daily_references.py`。
 
@@ -49,7 +49,7 @@
 - [ ] 实现仅GET、session鉴权的`/api/v1/market-references/`，固定四项返回，价格/日期/涨跌均来自已持久化快照；LBMA为`AWAITING_ACCESS`且值/日期null；无行情时接口仍可用。
 - [ ] 运行定向integration/API GREEN，含匿名403/GET零写入和零网络；提交。
 
-### Task3: 股票/黄金行情卡片
+### Task 3: 股票/黄金行情卡片
 
 **Files:** create `frontend/src/components/MarketReferenceCards.vue`, `frontend/src/features/market-references/contracts.ts`, `market-references.spec.ts`; modify `frontend/src/views/EquityView.vue`, `GoldView.vue`及相关受影响测试。
 
@@ -59,7 +59,7 @@
 - [ ] 实现组件与页面接线，删除已被替代的黄金参考硬编码不可用文本，不改持仓/策略/风险逻辑；不新增技术详情或“字段状态未提供”。
 - [ ] 运行受影响Vitest、vue-tsc及现有构建；提交。
 
-### Task4: 调度、监控、保留与备份闭包
+### Task 4: 调度、监控、保留与备份闭包
 
 **Files:** modify `backend/pam/jobs/calculation_closure.py`, `backend/pam/api/system_health.py`（如需对应只读healthhelper）、`backend/pam/backup/split_all_sources_contract.py`, `split_market.py`, `schema_compat.py`；新增针对闭包的integration测试及旧prefix回归。
 
@@ -68,7 +68,7 @@
 - [ ] 写RED：只安装新scope才调用新逻辑、原回调失败语义/原6defs不变；无重复调度；新市场表及原文/保护所有者完整备份；旧67及72 migration良好包前缀仍可读，新字段不进入个人资产。
 - [ ] 实现最低必要闭包与旧迁移后缀兼容，不执行GC/crypto/恢复；运行相关定向测试，复核已有资源修订真实消费不回退2GiB；提交。
 
-### Task5: 精确上线、实际收据与进度
+### Task 5: 精确上线、实际收据与进度
 
 **Files:** 私有任务目录`D:/Asset Manage/pam-daily-market-reference-20261104/`保存native构造/清单/受审控制器与实际回执；repo更新`docs/DEVELOPMENT_STATUS.md`与implementation记录、Owner来源决定。
 
