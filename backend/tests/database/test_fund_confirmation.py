@@ -5,6 +5,18 @@ from uuid import uuid4
 from tests.account_fixtures import accept, candidate, commit_body, post, preview, revise
 
 
+@pytest.mark.parametrize('module', ['equity', 'gold'])
+def test_workday_cadence_is_confirmed_and_persisted(module, strategy_browser):
+    from pam.accounts.models import DCAPlanRevision
+
+    value = candidate(module, code='017641' if module == 'equity' else '000307')
+    value['dca_changes'][0]['frequency'] = {'schema_version': 1, 'kind': 'WORKDAY'}
+    accepted, _ = accept(strategy_browser, value)
+
+    assert accepted['dca_plans'][0]['frequency'] == {'schema_version': 1, 'kind': 'WORKDAY'}
+    assert DCAPlanRevision.objects.get().frequency_kind == 'WORKDAY'
+
+
 @pytest.mark.parametrize("module", ["equity", "gold"])
 def test_dca_for_unheld_fund_is_independent_of_holding(strategy_browser, module):
     from pam.accounts.models import DCAPlan, Holding

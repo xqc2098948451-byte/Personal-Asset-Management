@@ -59,6 +59,18 @@ function setFundReported(session: ManualSession, id: string, reportedValue: stri
 }
 beforeEach(() => draftMemory.clear())
 describe('shared manual confirmation protocol', () => {
+  it.each(['equity', 'gold'] as const)('accepts %s workday DCA through preview admission', async module => {
+    const f = fixture(module)
+    await f.session.load()
+    f.session.selectDca(holdingId)
+    f.session.edit(draft => {
+      draft.dca_changes[0]!.amount.value = '100'
+      draft.dca_changes[0]!.frequency.kind = 'WORKDAY'
+    })
+    await f.session.preparePreview()
+    expect(f.session.state.phase).toBe('preview')
+    expect(f.session.state.preview?.candidate.dca_changes[0]?.frequency.kind).toBe('WORKDAY')
+  })
   it('rebases a bond top-up against the latest confirmed face and cost without resending the old totals', async () => {
     const f = fixture('bond')
     await f.session.load(); f.session.selectBondTopup(holdingId)

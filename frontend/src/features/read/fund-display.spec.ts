@@ -63,4 +63,11 @@ describe('fund holding display precision and names', () => {
     expect(w.get('tbody th').text()).toContain('017641')
     expect(w.get('tbody th').text()).toContain('摩根标普500指数(QDII)人民币A'); w.unmount()
   })
+  it('shows the workday cadence and separates it from the planned amount', () => {
+    const plan = dca({ ...wire.assets.equity.data.dca_plans[0]!, frequency_kind: 'WORKDAY' })
+    const w = mount(DcaTable, { props: { rows: [plan], holdings: [] } })
+    expect(w.get('table').classes()).toContain('dca-table')
+    expect(w.get('tbody .dca-frequency-column').text()).toBe('每个工作日')
+    w.unmount()
+  })
 })

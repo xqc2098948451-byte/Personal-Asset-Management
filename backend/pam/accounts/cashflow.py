@@ -319,17 +319,10 @@ def _require_dca_plan(owner, identity, business_date, *, require_active):
 
 
 def _require_calendar(plan, business_date):
-    from pam.market.trading_calendars import evaluate_group
+    from pam.market.trading_calendars import evaluate_dca_subscription
     from .errors import ConfirmationError
-    code = plan.fund.fund_code
-    if plan.module == 'gold':
-        result = evaluate_group('domestic_gold_low_vol', business_date, purpose='SUBSCRIPTION', market='sge', fund_code=code)
-    elif plan.holding_id and plan.holding.bucket == 'china_low_vol_dividend':
-        result = evaluate_group('domestic_gold_low_vol', business_date, purpose='SUBSCRIPTION', market='sse', fund_code=code)
-    elif code in ('017641', '019172'):
-        result = evaluate_group('us_index_funds', business_date, purpose='SUBSCRIPTION', fund_code=code)
-    else:
-        raise ConfirmationError('CASH_SIMULATION_CALENDAR_UNSET', 409)
+    result = evaluate_dca_subscription(plan.module, plan.fund.fund_code,
+        plan.holding.bucket if plan.holding_id else None, business_date)
     if result.status != 'OPEN':
         raise ConfirmationError('CASH_SIMULATION_DATE_CLOSED' if result.status == 'CLOSED'
                                 else 'CASH_SIMULATION_CALENDAR_UNSET', 409)

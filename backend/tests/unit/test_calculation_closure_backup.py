@@ -251,7 +251,7 @@ def test_compact_cashflow_and_new_policy_run_must_bind_the_exact_capture(closure
 def test_old_personal_archive_table_presence_is_bound_to_trusted_migration(tmp_path):
     from pam.backup import split_contract as personal
     from pam.backup.split_restore import _load
-    from pam.backup.schema_compat import CASHFLOW_MIGRATION
+    from pam.backup.schema_compat import CASHFLOW_MIGRATION, WORKDAY_MIGRATION
     from pam.backup.restore import RestoreInvalid
     from django.db.migrations.loader import MigrationLoader
     from hashlib import sha256
@@ -261,7 +261,7 @@ def test_old_personal_archive_table_presence_is_bound_to_trusted_migration(tmp_p
     raw = personal.canonical(dict(format=personal.FORMAT, component='PERSONAL', snapshot_id=str(identity), tables=tables))
     manifest = dict(format=personal.FORMAT, component='PERSONAL', copy_scope='LOCAL_ONLY', independent_copy='NOT_DELIVERED',
         backup_id=str(identity), snapshot_id=str(identity), snapshot_at=CAPTURED.isoformat(), schema_version=1,
-        migrations=[list(m) for m in sorted(set(MigrationLoader(None).disk_migrations) - {CASHFLOW_MIGRATION})],
+        migrations=[list(m) for m in sorted(set(MigrationLoader(None).disk_migrations) - {WORKDAY_MIGRATION, CASHFLOW_MIGRATION})],
         schema_hash='a' * 64, source_snapshot_sha256='b' * 64, personal_hash=sha256(raw).hexdigest(),
         row_counts={table: 0 for table in tables}, table_hashes=personal.table_hashes(tables),
         files={'personal.json': dict(size=len(raw), sha256=sha256(raw).hexdigest())})

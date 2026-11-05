@@ -14,7 +14,7 @@ const words: Record<string, string> = { equity: '股票', gold: '黄金', bond: 
   sp500: '标普 500', nasdaq100: '纳斯达克 100', china_low_vol_dividend: '中国低波红利',
   NONE: '无', AMOUNT: '金额', UNITS: '份额', YES: '是', NO: '否', UNKNOWN: '未知', CONFLICT: '冲突',
   HOLDING: '持仓', CASH: '现金', DIRECT_FACE_AMOUNT: '直接面额', UNITS_CONVERSION: '手工份数换算',
-  USER_MANUAL: '用户手工确认', DAILY: '每日', WEEKLY: '每周', MONTHLY: '每月', CLEAR: '已明确',
+  USER_MANUAL: '用户手工确认', DAILY: '每日', WORKDAY: '每个工作日', WEEKLY: '每周', MONTHLY: '每月', CLEAR: '已明确',
   EMERGENCY: '现金余额（旧记录）', INVESTMENT: '现金余额', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
 function flatten(value: unknown, prefix = '', result: Record<string, string> = {}): Record<string, string> {
   if (value === null || value === undefined) { if (prefix) result[prefix] = '未提供'; return result }

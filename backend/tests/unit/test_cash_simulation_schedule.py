@@ -26,3 +26,23 @@ def test_changed_plan_revision_needs_explicit_reenable():
     projected = {'state':'READY','simulation_plans':[{'plan_id':'p','plan_revision_id':'old','enabled':True,'as_of_date':'2026-11-01'}]}
     plans = [{'plan_id':'p','revision_id':'new','active':True,'frequency_kind':'DAILY','effective_date':'2026-11-01'}]
     assert eligible_plans(projected, plans, date(2026,11,3)) == []
+
+
+@pytest.mark.parametrize('module,code,bucket,day,expected', [
+    ('equity', '017641', None, date(2026, 11, 3), True),
+    ('equity', '017641', None, date(2026, 11, 26), False),
+    ('equity', '017641', None, date(2027, 1, 4), False),
+    ('equity', '021707', 'china_low_vol_dividend', date(2026, 11, 3), True),
+    ('gold', '000307', None, date(2026, 11, 3), True),
+    ('gold', '000307', None, date(2026, 11, 7), False),
+    ('equity', '999999', None, date(2026, 11, 3), False),
+])
+def test_workday_plan_uses_its_fund_subscription_calendar(module, code, bucket, day, expected):
+    from pam.jobs.cash_simulation import eligible_plans
+
+    projected = {'state': 'READY', 'simulation_plans': [
+        {'plan_id': 'p', 'plan_revision_id': 'r', 'enabled': True, 'as_of_date': '2026-01-01'}]}
+    plans = [{'plan_id': 'p', 'revision_id': 'r', 'active': True,
+        'frequency_kind': 'WORKDAY', 'effective_date': '2026-01-01',
+        'module': module, 'code': code, 'bucket': bucket}]
+    assert bool(eligible_plans(projected, plans, day)) is expected

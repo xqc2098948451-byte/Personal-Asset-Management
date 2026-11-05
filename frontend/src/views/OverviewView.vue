@@ -7,9 +7,10 @@ import ChartPanel from '../components/ChartPanel.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { goalData, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
-import type { Envelope, Goal } from '../features/read/contracts'
+import type { Envelope, Finding, Goal } from '../features/read/contracts'
 import { bool, shape } from '../features/read/decode'
-import { amount, explain, label, reason } from '../features/read/format'
+import { amount, explain, fixedDecimal, label, reason } from '../features/read/format'
+import { intervalPosition } from '../features/read/interval'
 import { loadMonthly, monthlyChart } from '../features/read/monthly'
 import type { MonthlyPoint } from '../features/read/monthly'
 import { problem, useResource } from '../features/read/resource'
@@ -43,11 +44,16 @@ const allocations = computed(() => data.value ? [
 const attentionModules = new Set(['ALLOCATION', 'BOND_DURATION', 'BOND_YTM', 'LIQUIDITY'])
 const attention = computed(() => data.value?.known_findings.filter(row => attentionModules.has(row.definition.module) && ['RED', 'YELLOW'].includes(row.status)) ?? [])
 const undecidable = computed(() => data.value?.unknown_rules.filter(row => attentionModules.has(row.definition.module)) ?? [])
+function attentionHint(row: Finding): string {
+  const position = intervalPosition(row.current, row.target)
+  if (!position || position.direction === 'WITHIN') return reason(row.reason)
+  return `${position.direction === 'HIGH' ? '高于目标上限' : '低于目标下限'}，${row.status === 'RED' ? '需人工检查' : '需关注'}`
+}
 const trend = computed(() => monthlyChart(state.value?.monthly.points ?? [], [{ key: 'allocation.personal_total', name: '总资产' }], '总资产月度变化'))
 const path = computed(() => {
   const goal = state.value?.goal
   return { title: '目标假设路径', description: '服务端规划假设路径，不代表保证收益或交易建议。', unit: '元',
-    dates: goal?.data.path_points.map(point => `距估值 ${point.years} 年`) ?? [],
+    dates: goal?.data.path_points.map(point => `距估值 ${fixedDecimal(point.years, 0)} 年`) ?? [],
     series: [{ name: '规划资产', values: goal?.data.path_points.map(point => point.assets.value) ?? [] }],
     basis: '年末连续规划近似；保持当前估值批次的原策略假设', provenance: [],
     strategy_version_ref: goal ? { entity_type: 'strategy_version', id: goal.strategy_version_id, version: null } : null }
@@ -66,7 +72,7 @@ const path = computed(() => {
         <p v-if="!attention.length && !undecidable.length && data.investment_risk_status !== 'NOT_EVALUATED'" class="read-empty">当前没有需要关注的配置或债券指标。</p>
         <div v-if="attention.length" class="table-scroll" tabindex="0" aria-label="当前需注意事项"><table><thead><tr><th>状态</th><th>事项</th><th>当前值</th><th>目标 / 阈值</th><th>提示</th></tr></thead><tbody>
           <tr v-for="row in attention" :key="`${row.definition.rule_id}:${row.definition.scope}`"><td><span class="status-badge" :data-state="row.status">{{ label(row.status) }}</span></td><th scope="row">{{ label(row.definition.module) }} · {{ label(row.definition.scope) }}</th>
-            <td>{{ explain(row.current, row.definition.unit, 2) }}</td><td>{{ explain(row.target, row.definition.unit, 2) }}</td><td>{{ reason(row.reason) }}</td></tr>
+            <td>{{ explain(row.current, row.definition.unit, 2) }}</td><td>{{ explain(row.target, row.definition.unit, 2) }}</td><td>{{ attentionHint(row) }}</td></tr>
         </tbody></table></div>
         <p v-if="undecidable.length || data.investment_risk_status === 'NOT_EVALUATED'" class="read-note">{{ undecidable.length ? `${undecidable.length} 项配置或债券指标` : '当前风险' }}暂无法判断；具体数据问题请查看系统监控。</p>
       </section>
@@ -85,7 +91,7 @@ const path = computed(() => {
           <div class="metric-grid compact"><MetricValue compact label="当前资产" :metric="state.goal.data.current_assets" /><MetricValue compact label="目标资产" :metric="state.goal.data.target_assets" />
             <MetricValue compact label="完成比例" :metric="state.goal.data.completion" /><MetricValue compact label="剩余时间" :metric="state.goal.data.remaining_years" /></div>
           <p v-if="state.goal.data.assumptions.enabled" class="read-note">目标进度与路径基于当前策略假设计算。</p>
-          <ChartPanel v-if="state.goal.data.path_points.length" :chart="path" /><p v-else class="read-empty">目标路径无法可靠评估，未生成假设曲线。</p>
+          <ChartPanel v-if="state.goal.data.path_points.length" :chart="path" :show-data-table="false" /><p v-else class="read-empty">目标路径无法可靠评估，未生成假设曲线。</p>
         </template>
       </section>
       <section v-if="!state.monthly.points.length || state.historyProblem" class="common-card"><h2>总资产月度变化</h2><p :role="state.historyProblem ? 'alert' : undefined">{{ state.historyProblem || '尚无月度原始快照，资产变化不可用。' }}</p></section>

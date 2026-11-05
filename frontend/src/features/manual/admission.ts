@@ -69,7 +69,7 @@ function economic(v: Row, module: ManualModule) {
 function plan(v: Row) {
   exact(v.amount, 'CNY', 2); check(typeof v.active === 'boolean'); date(v.effective_date)
   const f = row(v.frequency); keys(f, ['schema_version', 'kind'])
-  check(f.schema_version === 1 && ['DAILY', 'WEEKLY', 'MONTHLY'].includes(String(f.kind)))
+  check(f.schema_version === 1 && ['DAILY', 'WORKDAY', 'WEEKLY', 'MONTHLY'].includes(String(f.kind)))
 }
 function normalize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(normalize)

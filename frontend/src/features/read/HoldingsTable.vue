@@ -10,11 +10,11 @@ defineEmits<{ archive: [id: string]; edit: [id: string] }>()
 <template>
   <p v-if="!rows.length" class="read-empty">暂无当前持仓。</p>
   <div v-else class="table-scroll" tabindex="0" :aria-label="bond ? '债券持仓明细' : '基金持仓明细'">
-    <table class="holdings-table"><thead><tr><th>{{ bond ? '债券代码' : hideClassification ? '基金代码 / 名称' : '基金代码 / 名称 / 战略桶' }}</th><th class="numeric">{{ bond ? '面额' : '份额' }}</th><th class="numeric">总成本</th><th>当前市值</th><th>浮动盈亏</th><th>浮动收益率</th>
+    <table class="holdings-table" :class="{ 'bond-holdings-table': bond }"><thead><tr><th>{{ bond ? '债券代码' : hideClassification ? '基金代码 / 名称' : '基金代码 / 名称 / 战略桶' }}</th><th class="numeric">{{ bond ? '面额' : '份额' }}</th><th class="numeric holding-cost-column">总成本</th><th class="numeric holding-market-column">当前市值</th><th>浮动盈亏</th><th>浮动收益率</th>
       <template v-if="bond"><th>到期收益率 YTM</th><th>修正久期</th><th>DV01</th></template><template v-else><th>最新净值</th><th>在途事实 / 归属</th></template><th v-if="editable || !hideArchive" class="action-column">操作</th></tr></thead>
       <tbody><tr v-for="row in rows" :key="row.holding_id"><th scope="row">{{ row.asset_code ?? '代码未提供' }}<small v-if="!bond">{{ holdingFundName(row.asset_code) }}</small><small v-if="!hideClassification">{{ label(row.classification) }}</small></th>
-        <td class="numeric">{{ amount(bond ? row.face_amount : row.units, bond ? 'CNY' : 'fund_units') }}</td><td class="numeric">{{ amount(row.total_cost, 'CNY', 2) }}</td>
-        <td><MetricCell :compact="compact" :metric="row.market_value" /></td><td><MetricCell :compact="compact" :metric="row.unrealized_pl" /></td><td><MetricCell :compact="compact" :metric="row.unrealized_return" :decimals="2" /></td>
+        <td class="numeric">{{ amount(bond ? row.face_amount : row.units, bond ? 'CNY' : 'fund_units') }}</td><td class="numeric holding-cost-column">{{ amount(row.total_cost, 'CNY', 2) }}</td>
+        <td class="numeric holding-market-column"><MetricCell :compact="compact" :metric="row.market_value" /></td><td><MetricCell :compact="compact" :metric="row.unrealized_pl" /></td><td><MetricCell :compact="compact" :metric="row.unrealized_return" :decimals="2" /></td>
         <template v-if="bond"><td><MetricCell :compact="compact" :metric="row.ytm" /></td><td><MetricCell :compact="compact" :metric="row.modified_duration" /></td><td><MetricCell :compact="compact" :metric="row.dv01" /></td></template>
         <template v-else><td>{{ row.nav ? amount(row.nav.value, row.nav.unit) : '未提供' }}<small v-if="row.nav?.value === null">{{ reason(row.nav.reason) }}</small></td>
           <td>{{ row.pending_fields.kind === 'NONE' ? '无在途' : row.pending_fields.kind === 'AMOUNT' ? amount(row.pending_fields.amount) : row.pending_fields.kind === 'UNITS' ? amount(row.pending_fields.units, 'fund_units') : '在途类型未提供' }}
