@@ -25,6 +25,18 @@ def test_fee_scope_only_contains_the_exact_58_cny_codes():
         fee_spec('000055')
 
 
+def test_fee_scope_is_pure_before_django_setup_and_matches_live_cny_targets():
+    import os,subprocess,sys
+    from pathlib import Path
+    from pam.market.fund_live_nav import nav_targets
+    assert fee_codes()==tuple(c.code for c in nav_targets())
+    env=dict(os.environ);env.pop('DJANGO_SETTINGS_MODULE',None)
+    backend=Path(__file__).resolve().parents[2]
+    script="import sys;sys.path.insert(0,"+repr(str(backend))+ ");from pam.market.fund_fee_scope import expected_manifest;assert len(expected_manifest()['codes'])==58"
+    result=subprocess.run([sys.executable,'-B','-c',script],env=env,capture_output=True,text=True,timeout=15)
+    assert result.returncode==0,result.stderr
+
+
 def test_standard_discount_fixed_and_holding_period_rows_are_separate():
     value = parse_fee_schedule('017641', page(), captured_at=AT)
     assert value['code'] == '017641' and value['currency'] == 'CNY'
