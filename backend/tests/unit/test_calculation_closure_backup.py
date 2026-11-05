@@ -22,6 +22,7 @@ def test_new_public_table_is_optional_only_as_a_complete_historical_market_prefi
     tables = _empty(market)
     market.validate_tables(tables)
     legacy = deepcopy(tables)
+    del legacy['market_dailyreferencesnapshot']
     del legacy['market_yieldbenchmarksnapshot']
     market.validate_tables(legacy)
     del tables['market_funddisclosure']
