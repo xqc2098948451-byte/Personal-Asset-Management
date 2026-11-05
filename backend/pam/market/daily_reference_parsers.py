@@ -11,9 +11,10 @@ from .daily_reference_contracts import MAX_BYTES, VERSION, feed, source_spec
 class _Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.canonicals, self.frequencies, self.tables = [], [], []
+        self.canonicals, self.frequencies, self.tables, self.units = [], [], [], []
         self.table = self.row = self.cell = None
         self.frequency = None
+        self.unit = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -21,13 +22,19 @@ class _Page(HTMLParser):
             self.canonicals.append(attrs.get("href"))
         if tag == "span" and "series-meta-value-frequency" in attrs.get("class", "").split():
             self.frequency = []
+        if tag == "span" and "series-meta-value-units" in attrs.get("class", "").split():
+            self.unit = []
         if tag == "table":
             if self.table is not None:
                 raise ValueError("REFERENCE_NESTED_TABLE")
             self.table = {"id": attrs.get("id"), "rows": []}
         if tag == "tr" and self.table is not None:
+            if self.row is not None:
+                raise ValueError("REFERENCE_ROW_NESTING")
             self.row = []
         if tag in {"td", "th"} and self.row is not None:
+            if self.cell is not None:
+                raise ValueError("REFERENCE_CELL_NESTING")
             self.cell = []
         if tag == "br" and self.frequency is not None:
             self.frequency.append(" ")
@@ -37,18 +44,29 @@ class _Page(HTMLParser):
             self.cell.append(text)
         if self.frequency is not None:
             self.frequency.append(text)
+        if self.unit is not None:
+            self.unit.append(text)
 
     def handle_endtag(self, tag):
+        if tag == "span" and self.unit is not None:
+            self.units.append(" ".join("".join(self.unit).split()))
+            self.unit = None
         if tag == "span" and self.frequency is not None:
             self.frequencies.append(" ".join("".join(self.frequency).split()))
             self.frequency = None
         if tag in {"td", "th"} and self.cell is not None:
+            if self.row is None:
+                raise ValueError("REFERENCE_CELL_ORDER")
             self.row.append(" ".join("".join(self.cell).split()))
             self.cell = None
         if tag == "tr" and self.row is not None:
+            if self.cell is not None:
+                raise ValueError("REFERENCE_CELL_UNCLOSED")
             self.table["rows"].append(self.row)
             self.row = None
         if tag == "table" and self.table is not None:
+            if self.row is not None or self.cell is not None:
+                raise ValueError("REFERENCE_TABLE_UNCLOSED")
             self.tables.append(self.table)
             self.table = None
 
@@ -89,6 +107,8 @@ def parse_close(feed_key, body, *, captured_at, requested_date=None):
         if (page.canonicals != [item["source_url"]] or not page.frequencies
                 or {re.sub(r"\s+", "", value) for value in page.frequencies} != {"Daily,Close"}):
             raise ValueError("REFERENCE_SERIES_OR_FREQUENCY_MISMATCH")
+        if not page.units or set(page.units) != {"Index"}:
+            raise ValueError("REFERENCE_UNIT_MISMATCH")
         tables = [table for table in page.tables if table["id"] == "recent-obs"]
         if len(tables) != 1:
             raise ValueError("REFERENCE_OBSERVATIONS_MISSING")

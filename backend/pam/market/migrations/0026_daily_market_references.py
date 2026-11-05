@@ -19,7 +19,7 @@ def guards(apps, editor):
         WHEN NEW.feed_key NOT IN ('SP500','NASDAQ100','SGE_AU9999') OR NEW.sequence NOT BETWEEN 1 AND 2
           OR NEW.local_date IS NOT date(NEW.claimed_at,'+8 hours')
           OR NEW.requested_date>NEW.local_date
-          OR time(NEW.claimed_at,'+8 hours')<'08:00:00' OR time(NEW.claimed_at,'+8 hours')>='19:15:00'
+          OR (NEW.initial=0 AND (time(NEW.claimed_at,'+8 hours')<'08:00:00' OR time(NEW.claimed_at,'+8 hours')>='19:15:00'))
           OR (NEW.initial=0 AND time(NEW.claimed_at,'+8 hours')<CASE NEW.feed_key WHEN 'SGE_AU9999' THEN '18:00:00' ELSE '10:00:00' END)
           OR NEW.sequence IS NOT (SELECT count(*)+1 FROM market_dailyreferenceattempt WHERE feed_key=NEW.feed_key AND local_date=NEW.local_date)
           OR EXISTS(SELECT 1 FROM market_dailyreferenceattempt a WHERE a.feed_key=NEW.feed_key AND a.local_date=NEW.local_date

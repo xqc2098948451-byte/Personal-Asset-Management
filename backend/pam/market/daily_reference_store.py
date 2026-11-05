@@ -44,7 +44,7 @@ def validate_attempt(row):
             or type(row.sequence) is not int or row.sequence not in (1, 2)
             or type(row.initial) is not bool or row.host != spec.host
             or row.request_url != request_url(row.feed_key, row.requested_date)
-            or not time(8) <= local.time() < time(19, 15)
+            or not row.initial and not time(8) <= local.time() < time(19, 15)
             or not row.initial and local.hour < (18 if row.feed_key == "SGE_AU9999" else 10)):
         raise ValueError("REFERENCE_ATTEMPT_BINDING")
 

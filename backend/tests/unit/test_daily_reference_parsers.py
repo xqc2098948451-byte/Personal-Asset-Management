@@ -11,6 +11,7 @@ def fred(series="SP500", freq="Daily, Close", values=None):
     rows = "".join(f"<tr><th>{d}:</th><td>{v}</td><td></td></tr>" for d, v in values)
     return (f'<link rel="canonical" href="https://fred.stlouisfed.org/series/{series}">'
             f'<span class="series-meta-value-frequency">{freq}</span>'
+            '<span class="series-meta-value-units">Index</span>'
             f'<table id="recent-obs">{rows}</table>').encode()
 
 
@@ -43,6 +44,19 @@ def test_responsive_frequency_duplicates_must_agree():
     assert parse_close("SP500", fred() + extra, captured_at=AT)["close"] == "7541.40"
     with pytest.raises(ValueError):
         parse_close("SP500", fred() + extra.replace(b"Daily", b"Monthly"), captured_at=AT)
+
+
+@pytest.mark.parametrize('body', [fred().replace(b'>Index<', b'>Percent Change<'),
+    fred().replace(b'<span class="series-meta-value-units">Index</span>', b''),
+    fred()+b'<span class="series-meta-value-units">Percent Change</span>'])
+def test_fred_units_must_be_present_and_agree(body):
+    with pytest.raises(ValueError, match='UNIT'):
+        parse_close('SP500', body, captured_at=AT)
+
+
+def test_broken_cell_order_is_a_safe_parse_error():
+    with pytest.raises(ValueError):
+        parse_close('SP500', b'<table><tr><td>x</tr></td></table>', captured_at=AT)
 
 
 def test_sge_exact_symbol_and_reported_change():

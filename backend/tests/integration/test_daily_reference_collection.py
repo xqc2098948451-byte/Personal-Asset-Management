@@ -180,3 +180,25 @@ def test_display_health_does_not_claim_full_source03_or_lbma(active):
     assert health["reason"] == "REFERENCE_DISPLAY_ONLY_LBMA_PENDING"
     assert health["scope"] == "DAILY_CLOSE_DISPLAY_ONLY" and health["expected_count"] == 3
     assert health["publication_count"] == 3
+
+
+def test_broken_fred_html_does_not_abort_other_sources(active):
+    clock, _ = active
+    normal = transport(clock)
+    def broken(key,url):
+        if key == 'SP500':
+            return dict(status=200,body=b'<table><tr><td>x</tr></td></table>',mime='text/html',feedback=())
+        return normal(key,url)
+    assert run(broken)['requests'] == 3
+    assert DailyReferenceResult.objects.get(attempt__feed_key='SP500').reason == 'REFERENCE_PARSE_FAILED'
+    assert DailyReferenceSnapshot.objects.count() == 2
+
+
+def test_reviewed_one_time_initial_capture_after_regular_window_is_prepaid_once(active):
+    clock, advance = active
+    advance(3 * 3600)  # 21:00 Shanghai; regular callbacks still skip.
+    fetch = transport(clock)
+    assert run(fetch)['requests'] == 0
+    assert run(fetch, initial=True)['requests'] == 3
+    assert run(fetch, initial=True)['requests'] == 0
+    assert DailyReferenceAttempt.objects.filter(initial=True).count() == 3

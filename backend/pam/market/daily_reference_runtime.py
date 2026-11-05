@@ -52,7 +52,7 @@ class BoundedReferenceTransport:
 
 def _window(key, at, initial):
     local = at.astimezone(SHANGHAI)
-    return time(8) <= local.time() < time(19, 15) and (initial or local.hour >= (18 if key == "SGE_AU9999" else 10))
+    return initial or time(8) <= local.time() < time(19, 15) and local.hour >= (18 if key == "SGE_AU9999" else 10)
 
 
 def _retry(feedback, now):
