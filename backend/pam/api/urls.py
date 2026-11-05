@@ -3,9 +3,11 @@ from django.urls import path
 from . import overview, holdings, equity, bonds, gold, cash, risk, goals, history
 from . import history_mutations
 from . import system, bond_market, calendars
+from .daily_references import daily_references
 
 app_name = 'asset_read'
 urlpatterns = [
+    path('market-references/', daily_references, name='market-references'),
     path('system/health/', system.health, name='system-health'),
     path('system/settings/', system.settings, name='system-settings'),
     path('calendars/', calendars.calendar_metadata, name='calendars'),

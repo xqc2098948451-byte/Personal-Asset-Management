@@ -32,7 +32,7 @@ describe('WU032 five-section equity contract', () => {
   it('renders holdings, plans, pool evidence levels and independent strategy/execution states', async () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.findAll('h2').map(node => node.text())).toEqual(['总览', '持仓基金', '定投状态', '基金池', '执行约束'])
+    expect(w.findAll('h2').map(node => node.text())).toEqual(['每日参考行情', '总览', '持仓基金', '定投状态', '基金池'])
     for (const value of ['官方直销资格', 'V1 规则默认', '官网当前', '计划', '50.25', '中国低波红利', '不代表实际成交']) expect(w.text()).toContain(value)
     expect(w.text()).not.toContain('权益内部配置 · 分母为权益资产')
     expect(w.text()).not.toContain('指数参考：')

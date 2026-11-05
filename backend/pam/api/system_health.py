@@ -303,6 +303,16 @@ def _confirmed_collection():
             publication_count=len(report['publication_refs']) if report else None,
             timezone='Asia/Shanghai', active_start='08:00:00' if key else None, active_end='19:00:00' if key else None,
             min_interval_seconds=3600 if key else None, max_opportunities_per_day=(1 if source == 'SOURCE06' else 12) if key else None))
+    from pam.market import daily_reference_scope
+    if daily_reference_scope.enabled(profile):
+        row = next(item for item in result if item['source_id'] == 'SOURCE03')
+        try:
+            daily_reference_scope.require_live_setting()
+            from .daily_reference_health import reference_health
+            row.update(reference_health(at=timezone.now()))
+        except unavailable:
+            row.update(status='UNKNOWN', reason='REFERENCE_DISPLAY_HEALTH_UNAVAILABLE',
+                       scope='DAILY_CLOSE_DISPLAY_ONLY', expected_count=3, enabled=True)
     reason = report_reason or activation_reason
     if reason:
         return state('UNKNOWN', reason, sources=result)

@@ -15,7 +15,7 @@ describe('WU034 current gold fund facts', () => {
     const transport = fixtureTransport(), w = mount(GoldView, options(transport)); await flushPromises()
     for (const text of ['持仓黄金', 'GOLD-HELD', '总份额', '总成本', '黄金市值', '浮动盈亏', '浮动收益率', '占投资资产比例', '黄金目标区间', '最新净值', '定投计划', '基金净值缺失', '当前估值批次未保存此指标']) expect(w.text()).toContain(text)
     expect(w.text()).toContain('个人总资产占比未提供')
-    expect(w.text()).toContain('黄金参考行情暂不可用')
+    expect(w.text()).toContain('每日参考行情')
     expect(transport.calls.some(call => call.path.includes('fund-pool'))).toBe(false)
     expect(w.findAll('[data-metric-value]').slice(0, 6).every(node => node.text() === '—')).toBe(true)
     w.unmount()
