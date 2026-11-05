@@ -94,3 +94,34 @@ def test_wrong_identity_or_incomplete_table_is_not_published(mutate):
 ])
 def test_review_regression_rejects_conflicting_class_currency_visible_name_and_hidden_discount(mutate):
     with pytest.raises(ValueError):parse_fee_schedule('017641',mutate(page()),captured_at=AT)
+
+
+@pytest.mark.parametrize('code,name',[
+    ('012752','建信纳斯达克100指数(QDII)C人民币'),
+    ('016055','博时纳斯达克100ETF发起式联接(QDII)A人民币'),
+    ('006479','广发纳斯达克100ETF联接人民币(QDII)C'),
+    ('012870','易方达纳斯达克100ETF联接(QDII-LOF)C(人民币)'),
+])
+def test_public_page_full_anchor_identity_can_prove_a_truncated_visible_name(code,name):
+    from pam.market.fund_fee_contracts import fee_identity
+    old='合成基金人民币'+fee_identity(code)['share_class']
+    body=page(code).decode().replace(old,name)
+    body=body.replace(f'<h4 class="title">{name} ({code})</h4>',
+        f'<h4 class="title"><a href="http://fund.eastmoney.com/{code}.html" title="{name}">{name[:18]}... ({code})</a></h4>')
+    value=parse_fee_schedule(code,body.encode(),captured_at=AT)
+    assert value['name']==name and value['code']==code
+
+
+@pytest.mark.parametrize('mutate',[
+    lambda s:s.replace('017641.html','019172.html'),
+    lambda s:s.replace('title="合成基金人民币A纳斯达克指数参考A"','title="合成基金人民币A纳斯达克指数参考C"'),
+    lambda s:s.replace('合成基金人民币A纳斯达克...','另一只不同的基金名称...'),
+    lambda s:s.replace('... (017641)','... (019172)'),
+    lambda s:s.replace('<a href=','<a style="display:none" href='),
+])
+def test_truncated_name_requires_matching_full_title_code_prefix_and_visible_anchor(mutate):
+    name='合成基金人民币A纳斯达克指数参考A'
+    body=page().decode().replace('合成基金人民币A',name)
+    body=body.replace(f'<h4 class="title">{name} (017641)</h4>',
+        f'<h4 class="title"><a href="http://fund.eastmoney.com/017641.html" title="{name}">合成基金人民币A纳斯达克... (017641)</a></h4>')
+    with pytest.raises(ValueError):parse_fee_schedule('017641',mutate(body).encode(),captured_at=AT)

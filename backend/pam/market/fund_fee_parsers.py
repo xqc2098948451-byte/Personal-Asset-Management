@@ -70,13 +70,28 @@ def _identity(root,code,name):
         raise ValueError('FEE_SHARE_CURRENCY_MISMATCH')
     expected=fee_identity(code)['share_class']
     compact=re.sub(r'\s+','',name)
-    tail=re.search(r'([ACDEFI])(?:类)?(?:[（(]人民币[）)])?$',compact,re.I)
+    tail=re.search(r'([ACDEFI])(?:类)?(?:人民币|[（(]人民币[）)])?$',compact,re.I)
     actual=tail[1].upper() if tail else 'UNLETTERED_SINGLE_CLASS'
     if actual!=expected:raise ValueError('FEE_SHARE_CLASS_MISMATCH')
     visible=[n for n in root.walk() if n.tag=='h4' and 'title' in n.attrs.get('class','').split()]
-    if len(visible)!=1 or re.sub(r'\s+','',visible[0].text())!=compact+'('+code+')':
+    if len(visible)!=1:
         raise ValueError('FEE_VISIBLE_IDENTITY_MISMATCH')
     _visible(visible[0])
+    shown=re.sub(r'\s+','',visible[0].text())
+    if shown==compact+'('+code+')':return
+    # Long source headings are shortened visually. Require the same exact
+    # code link and full-name tooltip, as well as its visible name prefix.
+    nodes=[n for n in visible[0].walk() if n is not visible[0]]
+    if len(nodes)!=1 or nodes[0].tag!='a':
+        raise ValueError('FEE_VISIBLE_IDENTITY_MISMATCH')
+    anchor=nodes[0]
+    prefix=re.fullmatch(r'(.{10,})\.\.\.\('+re.escape(code)+r'\)',shown)
+    if (not prefix or not compact.startswith(prefix[1]) or len(prefix[1])>=len(compact)
+            or re.sub(r'\s+','',anchor.attrs.get('title',''))!=compact
+            or anchor.attrs.get('href') not in (
+                'http://fund.eastmoney.com/'+code+'.html',
+                'https://fund.eastmoney.com/'+code+'.html')):
+        raise ValueError('FEE_VISIBLE_IDENTITY_MISMATCH')
 
 
 def _tiers(box, *, purchase):
