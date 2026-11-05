@@ -212,6 +212,20 @@ def evaluate_group(group, day, *, purpose, market=None, fund_code=None,
     return result
 
 
+def evaluate_dca_subscription(module, fund_code, holding_bucket, day):
+    """Use the same fund subscription calendar for DCA scheduling and cashflow writes."""
+    _require_date(day)
+    if module == 'gold':
+        return evaluate_group('domestic_gold_low_vol', day, purpose='SUBSCRIPTION',
+                              market='sge', fund_code=fund_code)
+    if module == 'equity' and holding_bucket == 'china_low_vol_dividend':
+        return evaluate_group('domestic_gold_low_vol', day, purpose='SUBSCRIPTION',
+                              market='sse', fund_code=fund_code)
+    if module == 'equity' and fund_code in ('017641', '019172'):
+        return evaluate_group('us_index_funds', day, purpose='SUBSCRIPTION', fund_code=fund_code)
+    return CalendarDecision('UNKNOWN', 'FUND_CALENDAR_UNKNOWN', day, None, None, None, None, None)
+
+
 def _dates(*ranges):
     result = set()
     for first, last in ranges:

@@ -39,6 +39,9 @@
 .read-page .findings-table { min-width: 1080px; }
 .read-page .holdings-table { min-width: 1600px; }
 .read-page .bond-holdings-table { min-width: 1760px; }
+.read-page .dca-table { min-width: 920px; }
+.dca-table .dca-amount-column { min-width: 150px; }
+.dca-table .dca-frequency-column { min-width: 160px; padding-left: 36px; }
 .read-page .pool-table { min-width: 1280px; }
 .pool-table th:first-child { width: 210px; min-width: 180px; }
 .pool-table .fund-name { font-size: 12px; color: var(--pam-text); font-weight: 500; }

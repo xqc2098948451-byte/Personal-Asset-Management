@@ -4,12 +4,15 @@ from datetime import date
 from zoneinfo import ZoneInfo
 
 
-def due_on(kind, effective_date, day):
-    if type(day) is not date or type(effective_date) is not date or kind not in ('DAILY','WEEKLY','MONTHLY'):
+def due_on(kind, effective_date, day, *, subscription_status=None):
+    if type(day) is not date or type(effective_date) is not date or kind not in ('DAILY','WORKDAY','WEEKLY','MONTHLY'):
         raise ValueError('An explicit dated existing DCA frequency is required.')
+    if kind == 'WORKDAY' and subscription_status not in ('OPEN', 'CLOSED', 'UNKNOWN'):
+        raise ValueError('A reviewed fund subscription calendar decision is required for workday DCA.')
     if day < effective_date:
         return False
-    return (kind == 'DAILY' or kind == 'WEEKLY' and day.weekday() == effective_date.weekday()
+    return (kind == 'DAILY' or kind == 'WORKDAY' and subscription_status == 'OPEN'
+        or kind == 'WEEKLY' and day.weekday() == effective_date.weekday()
         or kind == 'MONTHLY' and day.day == min(effective_date.day, calendar.monthrange(day.year, day.month)[1]))
 
 
@@ -17,10 +20,22 @@ def eligible_plans(projection, plans, day):
     if projection['state'] != 'READY':
         return []
     enabled = {p['plan_id']:p for p in projection.get('simulation_plans', ()) if p['enabled']}
-    return [p for p in plans if p['active'] and p['plan_id'] in enabled
-        and p['revision_id'] == enabled[p['plan_id']]['plan_revision_id']
-        and date.fromisoformat(enabled[p['plan_id']]['as_of_date']) <= day
-        and due_on(p['frequency_kind'], date.fromisoformat(p['effective_date']), day)]
+    from pam.market.trading_calendars import evaluate_dca_subscription
+
+    due = []
+    for plan in plans:
+        selected = enabled.get(plan['plan_id'])
+        if (not plan['active'] or selected is None or
+                plan['revision_id'] != selected['plan_revision_id'] or
+                date.fromisoformat(selected['as_of_date']) > day):
+            continue
+        status = (evaluate_dca_subscription(plan['module'], plan['code'], plan.get('bucket'), day).status
+                  if plan['frequency_kind'] == 'WORKDAY' and day >= date.fromisoformat(plan['effective_date'])
+                  else 'UNKNOWN')
+        if due_on(plan['frequency_kind'], date.fromisoformat(plan['effective_date']), day,
+                  subscription_status=status):
+            due.append(plan)
+    return due
 
 
 def process_due_simulations(owner, context, *, at, guard):
@@ -46,10 +61,14 @@ def process_due_simulations(owner, context, *, at, guard):
     if projected['state'] != 'READY' or not any(p['enabled'] for p in projected['simulation_plans']):
         return {'status':'UNSET', 'recorded':0, 'skipped':[]}
     plans = []
-    for row in account_inputs(owner.pk):
+    account_rows = account_inputs(owner.pk)
+    buckets = {row['entity']['id']: row['entity']['bucket'] for row in account_rows
+               if row['reference']['entity_type'] == 'holding_revision' and row['entity'].get('module') == 'equity'}
+    for row in account_rows:
         if row['reference']['entity_type'] == 'dca_plan_revision':
             plans.append({**row['data'], 'plan_id':row['entity']['id'], 'revision_id':row['reference']['id'],
-                'code':row['entity']['fund_code']})
+                'code':row['entity']['fund_code'], 'module':row['entity']['module'],
+                'bucket':buckets.get(row['entity'].get('holding_id'))})
     current = CurrentAssessmentView(owner.pk).get()
     constraints = (current or {}).get('rebalance_assessment', {}).get('execution_constraints', [])
     by_code = {r['code']:r for r in constraints}

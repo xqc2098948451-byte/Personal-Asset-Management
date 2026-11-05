@@ -253,7 +253,7 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
               <p v-if="!initialAction" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
               <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input v-model.trim="plan.fund_code" aria-label="定投基金代码" maxlength="32" required @input="plan.fund_code = plan.fund_code.toUpperCase(); session.changed()"></label>
               <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" inputmode="decimal" required @input="session.changed()"></label>
-              <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed()"><option value="DAILY">每日</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
+              <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed()"><option value="DAILY">每日</option><option value="WORKDAY">每个工作日（按基金申购开放日）</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
               <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed()"></label>
               <label><input v-model="plan.active" type="checkbox" aria-label="启用当前定投计划" @change="session.changed()">启用当前定投计划</label>
             </section>

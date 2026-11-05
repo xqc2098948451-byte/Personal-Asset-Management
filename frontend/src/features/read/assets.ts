@@ -25,7 +25,7 @@ export function holding(value: unknown) {
 }
 export type Holding = ReturnType<typeof holding>
 const dcaBase = shape({ holding_id: nullable(text), plan_id: text, revision_id: text, amount: decimal, unit: text,
-  frequency_kind: oneOf('DAILY', 'WEEKLY', 'MONTHLY'), active: bool, effective_date: day, as_of_date: day,
+  frequency_kind: oneOf('DAILY', 'WORKDAY', 'WEEKLY', 'MONTHLY'), active: bool, effective_date: day, as_of_date: day,
   confirmation, valuation_binding: oneOf('IN_CURRENT_RUN') })
 export function dca(value: unknown) {
   const base = dcaBase(value), input = record(value)

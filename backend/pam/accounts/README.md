@@ -81,8 +81,9 @@ and unknown fields are rejected. Operation lists sort by canonical UUID before h
   holding revision's earlier-period confirmation. DCA inclusion copies the current plan
   only if its source confirmation is from an earlier period.
 - DCA CREATE/REVISE: operation, holding_id, amount, frequency, active boolean, effective_date.
-  Frequency is `{"schema_version":1,"kind":"DAILY|WEEKLY|MONTHLY"}`. It represents cadence
-  only, with no arbitrary cron, calendar schedule, next order or execution meaning.
+  Frequency is `{"schema_version":1,"kind":"DAILY|WORKDAY|WEEKLY|MONTHLY"}`.
+  `WORKDAY` is eligible only on verified fund subscription-open dates. Other cadences
+  retain their existing schedule semantics; no arbitrary cron or next order is stored.
 - ARCHIVE is accepted only by the two archive routes, with exactly operation + holding_id.
 
 Each touched existing holding must have an exact base entry:

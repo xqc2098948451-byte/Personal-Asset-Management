@@ -11,6 +11,8 @@ test('holding actions remain visible and numeric headings align with values', as
   }
   const amount = page.getByRole('columnheader', { name: '计划金额', exact: true })
   expect(await amount.evaluate(element => getComputedStyle(element).textAlign)).toBe('right')
+  const frequency = page.getByRole('columnheader', { name: '频率', exact: true })
+  expect(await frequency.evaluate(element => parseFloat(getComputedStyle(element).paddingLeft))).toBeGreaterThanOrEqual(30)
 })
 test('WU032 four sections, fund-pool scope switching, manual confirmation and viewports', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))

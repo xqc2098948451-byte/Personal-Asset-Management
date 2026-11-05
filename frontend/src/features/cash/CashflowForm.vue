@@ -2,6 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { problem, useResource } from '../read/resource'
+import { label } from '../read/format'
 import type { ReadTransport } from '../read/resource'
 import { cashCommandContext } from './contracts'
 import '../manual/manual.css'
@@ -94,7 +95,7 @@ async function submit() {
           <option value="CANCEL_SIMULATION" :disabled="!pendingIds.length">撤销未发生的模拟扣款</option>
         </select></label>
         <label>业务日期<input v-model="form.day" type="date" aria-label="业务日期" required></label>
-        <label v-if="planKind">既有定投计划<select v-model="form.plan" aria-label="既有定投计划" required><option value="" disabled>请选择已确认计划</option><option v-for="plan in plans" :key="plan.plan_id" :value="plan.plan_id">{{ plan.fund_code || plan.plan_id }} · {{ plan.amount }} 元 · {{ plan.frequency_kind }}</option></select></label>
+        <label v-if="planKind">既有定投计划<select v-model="form.plan" aria-label="既有定投计划" required><option value="" disabled>请选择已确认计划</option><option v-for="plan in plans" :key="plan.plan_id" :value="plan.plan_id">{{ plan.fund_code || plan.plan_id }} · {{ plan.amount }} 元 · {{ label(plan.frequency_kind) }}</option></select></label>
         <label v-if="!derivedAmount">金额（元）<input v-model="form.amount" aria-label="金额（元）" inputmode="decimal" required></label>
         <template v-if="terminal">
           <label>待确认模拟记录<select v-model="form.simulation" aria-label="待确认模拟记录" required><option value="" disabled>请选择</option><option v-for="id in pendingIds" :key="id" :value="id">{{ id }}</option></select></label>
