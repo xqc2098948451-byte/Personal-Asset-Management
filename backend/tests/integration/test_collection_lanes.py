@@ -80,3 +80,27 @@ def test_real_fenced_dispatch_starts_two_jobs_without_calling_collectors(strateg
         assert JobRun.objects.filter(status='RUNNING').count()==2
         assert runtime.dispatch_due(at)==()
     finally:runtime.close()
+
+
+def test_prepare_closes_expired_legacy_queue_without_recreating_interval_slots(strategy_disk,monkeypatch):
+    from pam.jobs import collection_scope as scope,collection_worker as worker
+    from pam.jobs.models import JobDefinition,SystemSetting,JobRun
+    from tests.unit.test_collection_scope import baseline
+    at=datetime(2026,11,6,10,tzinfo=timezone.utc)
+    monkeypatch.setattr(scope,'_value',None);scope.install_scope(scope.expected_manifest(baseline()))
+    for key in('trial-runtime',scope.KEY):SystemSetting.objects.create(key=key,version=1,value={})
+    for values in scope.expected_rows():
+        data={**values,'start_at':datetime.fromisoformat(values['start_at']),'next_slot':at+timedelta(hours=1)}
+        JobDefinition.objects.create(**data)
+    job=JobDefinition.objects.get(job_key='valuation-risk-refresh')
+    old=JobRun.objects.create(definition=job,scheduled_slot=at-timedelta(minutes=10),status='QUEUED',
+        config_version=job.config_version,version_bindings=job.version_bindings)
+    before=dict(JobDefinition.objects.values_list('pk','next_slot'))
+    monkeypatch.setattr(worker.timezone,'now',lambda:at)
+    runtime=worker.IndependentSchedulerRuntime(object(),handlers={r['job_key']:object()for r in scope.expected_rows()if r['enabled']})
+    runtime.guard=lambda:None
+    try:
+        runtime.prepare();old.refresh_from_db()
+        assert old.status=='SKIPPED'and old.error_category=='MISSED_SLOT'
+        assert JobRun.objects.count()==1 and dict(JobDefinition.objects.values_list('pk','next_slot'))==before
+    finally:runtime.close()

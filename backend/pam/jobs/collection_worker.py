@@ -13,7 +13,7 @@ from .collection_dispatch import ProcessSupervisor
 from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
 from .models import JobDefinition,JobRun
 from .scheduler import (SchedulerRuntime,JobContext,JobRunRef,JobOutcome,begin_run,
-    finish_run,recover_interrupted,_check_context,RunUnavailable)
+    finish_run,recover_interrupted,reconcile_pending,_check_context,RunUnavailable)
 
 _entry=None
 
@@ -49,6 +49,10 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             heartbeat(self.token,ttl_seconds=self.ttl_seconds)
             while recover_interrupted(self.token):pass
             now=timezone.now()
+            # Close only persisted pending identities under the new fence. The
+            # legacy interval-slot generator must never run in this dispatcher.
+            for run_id,definition_id in JobRun.objects.filter(status='QUEUED',scheduled_slot__lte=now).values_list('pk','definition_id'):
+                reconcile_pending(definition_id,self.token,startup=True,run_id=run_id)
             for job in JobDefinition.objects.filter(enabled=True):
                 self.due[job.job_key]=job.next_slot or next_slot(JOB_LANES[job.job_key],now+timedelta(microseconds=1))
         except BaseException:self.close();raise
