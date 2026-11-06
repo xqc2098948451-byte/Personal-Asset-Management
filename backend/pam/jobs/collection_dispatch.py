@@ -1,21 +1,38 @@
 """Nonblocking per-lane subprocess supervision with a hard process-tree deadline."""
 from datetime import datetime,timezone
-import os,signal,subprocess,time
+import json,os,re,signal,subprocess,time
+from uuid import UUID
 
 
 class ProcessSupervisor:
-    def __init__(self):self.active={}
+    def __init__(self,*,systemd=False):self.active={};self.systemd=systemd;self.units={}
     def __enter__(self):return self
     def __exit__(self,*exc):self.close()
 
     def launch(self,lane,command,deadline,*,env=None,cwd=None):
         if lane in self.active:return False
         if deadline.tzinfo is None or deadline<=datetime.now(timezone.utc):return False
+        unit=None
+        if self.systemd:
+            if re.fullmatch(r'[a-z][a-z0-9-]{0,40}',lane)is None:raise ValueError('COLLECTION_UNIT_LANE')
+            packet=json.loads(env['PAM_COLLECTION_RUN']);run_id=UUID(packet['run_id']).hex
+            if set(packet)!={'run_id','owner','generation'}:raise ValueError('COLLECTION_UNIT_PACKET')
+            unit=f'pam-collection-{lane}-{run_id}.service'
+            seconds=max(.001,(deadline-datetime.now(timezone.utc)).total_seconds())
+            command=['systemd-run','--user','--wait','--pipe','--service-type=exec','--collect','--unit='+unit,
+                '-p','Slice=pam-trial-collection.slice','-p','BindsTo=pam-scheduler.service',
+                '-p','After=pam-scheduler.service','-p','KillMode=control-group','-p','KillSignal=SIGKILL',
+                '-p','TimeoutStopSec=1s','-p',f'RuntimeMaxSec={seconds:.3f}s',
+                '-p','NoNewPrivileges=yes','-p','UMask=0077',
+                '-p','Environment=TMPDIR=/home/pamtest/pam-wu040/data/tmp',
+                '-p','EnvironmentFile=/home/pamtest/pam-wu040/config/web.env',
+                '--setenv=PAM_COLLECTION_RUN='+env['PAM_COLLECTION_RUN'],'--',*command]
         options=dict(stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
             env=env,cwd=cwd)
         if os.name=='posix':options['start_new_session']=True
         else:options['creationflags']=subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.CREATE_NO_WINDOW
         process=subprocess.Popen(command,**options)
+        if unit:self.units[lane]=unit
         self.active[lane]=(process,deadline,time.monotonic()+max(0,(deadline-datetime.now(timezone.utc)).total_seconds()))
         return True
 
@@ -34,13 +51,29 @@ class ProcessSupervisor:
         for lane,(process,until,mono)in tuple(self.active.items()):
             code=process.poll()
             if code is None and (now>=until or time.monotonic()>=mono):
+                self._stop_unit(lane)
                 self.stop_tree(process);code=process.returncode or -1
             if code is not None:
                 # Reap lingering descendants even if their parent exited early.
+                self._stop_unit(lane)
                 if os.name=='posix':self.stop_tree(process)
                 done[lane]=code;del self.active[lane]
         return done
 
+    def _stop_unit(self,lane):
+        unit=self.units.get(lane)
+        if unit is None:return
+        result=subprocess.run(['systemctl','--user','stop',unit],capture_output=True,timeout=8)
+        if result.returncode:
+            # A collected unit may already be absent; any still-live unit is an error.
+            state=subprocess.run(['systemctl','--user','show',unit,'-p','ActiveState,LoadState'],
+                capture_output=True,text=True,timeout=5)
+            values=dict(x.split('=',1)for x in state.stdout.splitlines()if'='in x)
+            if values.get('LoadState')!='not-found'and(state.returncode!=0 or values.get('ActiveState')not in('inactive','failed')):
+                raise RuntimeError('COLLECTION_UNIT_NOT_STOPPED')
+        del self.units[lane]
+
     def close(self):
-        for process,_,_ in tuple(self.active.values()):self.stop_tree(process)
+        for lane,(process,_,_) in tuple(self.active.items()):
+            self._stop_unit(lane);self.stop_tree(process)
         self.active.clear()

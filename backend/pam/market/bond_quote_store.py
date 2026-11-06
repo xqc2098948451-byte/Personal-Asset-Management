@@ -330,7 +330,11 @@ class BondQuoteStore:
                 publication_hash = digest(publication_manifest)
                 from pam.jobs.collection_context import current as worker_context
                 if worker_context() is not None:
-                    current_ids=set(BondQuoteCurrent.objects.filter(source=fresh.source).values_list('quote__snapshot_id',flat=True))
+                    fields=('instrument_code','side','price_basis','currency','face_unit')
+                    keys={tuple(p[k]for k in fields)for p in publication_payloads}
+                    current=BondQuoteCurrent.objects.filter(source=fresh.source,
+                        instrument_code__in={p['instrument_code']for p in publication_payloads}).values_list(*fields,'quote__snapshot_id')
+                    current_ids={row[-1]for row in current if tuple(row[:-1])in keys}
                     if len(current_ids)==1:
                         previous=BondQuoteSnapshot.objects.select_related('raw_evidence').get(pk=next(iter(current_ids)))
                         if (previous.quote_date==normalized.quote_date and previous.raw_evidence.content_hash==fresh.content_hash

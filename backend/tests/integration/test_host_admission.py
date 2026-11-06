@@ -8,6 +8,15 @@ from pam.market.host_admission import acquire,defer,release
 AT=datetime(2026,11,6,10,tzinfo=timezone.utc)
 
 
+def test_lock_wait_resamples_clock_instead_of_false_rollback(strategy_disk,monkeypatch):
+    from pam.market import host_admission as admission
+    host='eid.csrc.gov.cn';end=AT+timedelta(minutes=15)
+    assert acquire(host,'newer-worker',end,at=AT+timedelta(seconds=1))
+    samples=iter((AT,AT+timedelta(seconds=2),AT+timedelta(seconds=3)))
+    monkeypatch.setattr(admission,'utc_now',lambda:next(samples))
+    assert admission.acquire(host,'older-delayed-worker',end)is False
+
+
 def test_shared_fifo_budget_and_retry_after_survive_instances(strategy_disk):
     host='eid.csrc.gov.cn';end=AT+timedelta(minutes=15)
     assert acquire(host,'first',end,at=AT)

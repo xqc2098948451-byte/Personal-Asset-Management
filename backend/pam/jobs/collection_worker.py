@@ -31,7 +31,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
     def __init__(self,profile,**kwargs):
         self.profile=profile
         super().__init__(**kwargs)
-        self.supervisor=ProcessSupervisor();self.running={};self.due={}
+        self.supervisor=ProcessSupervisor(systemd=os.name=='posix');self.running={};self.due={}
         self.packet=os.environ.get('PAM_COLLECTION_RUN')
 
     def guard(self):

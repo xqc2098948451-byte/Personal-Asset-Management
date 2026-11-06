@@ -49,6 +49,8 @@ def acquire(host:str,request_key:str,deadline:datetime,*,at=None)->bool:
     if now>=deadline:return False
     # A denied existing ticket needs no write/lock while the queue is live.
     _,read=_state(host)
+    if at is None:now=utc_now();require_utc(now)
+    if now>=deadline:return False
     if read['highest']is not None and now<_stamp(read['highest']):raise ValueError('COLLECTION_HOST_CLOCK')
     live=read['queue']
     if (live and all(_stamp(i['deadline'])>now for i in live)and request_key in{i['id']for i in live}
@@ -56,6 +58,8 @@ def acquire(host:str,request_key:str,deadline:datetime,*,at=None)->bool:
         return False
     def claim():
         row,value=_state(host)
+        now=at if at is not None else utc_now();require_utc(now)
+        if now>=deadline:return False
         if value['highest']is not None and now<_stamp(value['highest']):raise ValueError('COLLECTION_HOST_CLOCK')
         value['highest']=now.isoformat()
         queue=[i for i in value['queue']if _stamp(i['deadline'])>now]
@@ -82,9 +86,10 @@ def defer(host,until,*,at=None):
     if until<now:raise ValueError('COLLECTION_BACKOFF_PAST')
     def save():
         row,value=_state(host)
+        now=at if at is not None else utc_now();require_utc(now)
         if value['highest']and now<_stamp(value['highest']):raise ValueError('COLLECTION_HOST_CLOCK')
         value['highest']=now.isoformat()
-        value['until']=max(until,_stamp(value['until'])if value['until']else until).isoformat()
+        value['until']=max(now,until,_stamp(value['until'])if value['until']else until).isoformat()
         _save(host,row,value)
     return run_short_write(save,idempotent=True,max_attempts=3)
 

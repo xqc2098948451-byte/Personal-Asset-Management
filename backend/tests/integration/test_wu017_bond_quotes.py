@@ -81,6 +81,8 @@ def test_atomic_snapshot_two_sides_and_body_pin(env):
 @pytest.mark.skipif(__import__('os').name!='posix',reason='Actual raw publication requires Linux; exercised by the bounded native graph')
 def test_independent_unchanged_raw_reuses_current_business_snapshot(env):
     from pam.jobs.collection_context import worker_context
+    # Other codes may retain a different accepted fallback snapshot.
+    publish(env,code='888000')
     first=publish(env)
     c,b=admitted(env)
     with worker_context('abc-bond',NOW,NOW+timedelta(minutes=15),lambda:None):

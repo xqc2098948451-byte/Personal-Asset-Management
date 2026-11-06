@@ -4,6 +4,29 @@ from pam.jobs.collection_dispatch import ProcessSupervisor
 import pytest
 
 
+def test_native_worker_uses_bounded_cgroup_and_stops_unit_at_deadline(monkeypatch):
+    import json
+    from pam.jobs import collection_dispatch as dispatch
+    calls=[];stops=[]
+    class Process:
+        pid=999999;returncode=None
+        def poll(self):return self.returncode
+        def wait(self,timeout=None):self.returncode=0;return 0
+        def kill(self):self.returncode=-9
+    monkeypatch.setattr(dispatch.subprocess,'Popen',lambda command,**kwargs:(calls.append(command)or Process()))
+    monkeypatch.setattr(dispatch.subprocess,'run',lambda command,**kwargs:(stops.append(command)or type('R',(),{'returncode':0})()))
+    supervisor=ProcessSupervisor(systemd=True)
+    until=datetime.now(timezone.utc)+timedelta(seconds=30)
+    packet=json.dumps(dict(run_id='01234567-1234-1234-1234-123456789abc',owner='test',generation=2))
+    assert supervisor.launch('abc-bond',['/approved/python','-I','-B','sealed.py'],until,env={'PAM_COLLECTION_RUN':packet})
+    command=calls[0]
+    assert 'Slice=pam-trial-collection.slice'in command and 'BindsTo=pam-scheduler.service'in command
+    assert 'KillMode=control-group'in command and 'KillSignal=SIGKILL'in command
+    assert any(item.startswith('RuntimeMaxSec=')for item in command)
+    supervisor.poll(at=until)
+    assert any(cmd[:3]==['systemctl','--user','stop']for cmd in stops)
+
+
 def test_blocked_lane_does_not_block_other_lane_or_overlap():
     supervisor=ProcessSupervisor()
     until=datetime.now(timezone.utc)+timedelta(seconds=8)
