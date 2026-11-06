@@ -25,10 +25,12 @@ class FundProductSummaryAttempt(SummaryValidated):
     code=models.CharField(max_length=6)
     local_date=BusinessDateField()
     claimed_at=UTCDateTimeField()
+    slot_at=UTCDateTimeField(null=True,blank=True)
 
     class Meta:
         app_label='market'
-        constraints=[models.UniqueConstraint(fields=('code','local_date'),name='product_summary_spent_day')]
+        constraints=[models.UniqueConstraint(fields=('code','local_date'),condition=models.Q(slot_at__isnull=True),name='product_summary_legacy_day'),
+            models.UniqueConstraint(fields=('code','slot_at'),name='product_summary_spent_slot')]
 
 
 class FundProductSummaryEvidence(SummaryValidated):

@@ -37,7 +37,7 @@ def test_good_archive_does_not_require_future_audits(archive,prefix):
  remove_table(manifest,tables,'market_fundfeesnapshot')
  for table in contract.PRODUCT_SUMMARY_TABLES:remove_table(manifest,tables,table)
  for key in('market_fundfeeattempt','market_fundfeeresult'):del manifest['projection']['audit_only'][key]
- remove={FEE,MAINLAND,INTRADAY,PRODUCT}
+ remove={FEE,MAINLAND,INTRADAY,PRODUCT,('market','0031_collection_slots')}
  if prefix!='before_fee':
   remove.add(DAILY);remove_table(manifest,tables,'market_dailyreferencesnapshot')
   for key in('market_dailyreferenceattempt','market_dailyreferenceresult'):del manifest['projection']['audit_only'][key]

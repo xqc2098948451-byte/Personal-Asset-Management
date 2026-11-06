@@ -347,6 +347,10 @@ def accepted_input_config(profile, context, *, at):
 
 
 def _same_inputs(owner_id, config):
+    from .collection_scope import enabled
+    if enabled():
+        from .collection_inputs import same
+        return same(config)
     from pam.calculation.models import CurrentAssessment
     pointer = CurrentAssessment.objects.select_related('assessment__run').filter(owner_id=owner_id).first()
     if pointer is None:
@@ -411,9 +415,18 @@ def trial_valuation_handler(profile, owners, *, clock=timezone.now):
             commit_batch(context, 'trial-inputs-unchanged', {'reason':'NO_INPUT_GENERATION_CHANGE'},
                 lambda: BatchResult(skipped=1))
             return JobOutcome(True, last_success_data_date=config['valuation_date'])
+        from .collection_scope import enabled as independent_enabled
+        if independent_enabled(profile):
+            from .collection_inputs import token
+            business_token=token(config)
         job = ValuationRefreshJob(owners, input_provider=lambda _: dict(config),
             scope_checker=lambda ctx, op: check_job_scope(profile, ctx, op))
-        return job(context)
+        outcome=job(context)
+        if independent_enabled(profile) and outcome.complete:
+            from .collection_inputs import remember
+            commit_batch(context,'collection-business-input-token',{'reason':'BUSINESS_INPUTS_CAPTURED'},
+                lambda:(remember(profile.synthetic_owner_id,business_token),BatchResult())[1])
+        return outcome
     return handler
 
 

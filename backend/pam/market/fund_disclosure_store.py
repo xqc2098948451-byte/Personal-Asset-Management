@@ -93,6 +93,12 @@ def _publish(kind, parent, payload, *, evidence, owners, catalog_evidence=None, 
         qs = FundDisclosure.objects.filter(kind=kind, parent_code=parent)
         if kind == 'ANNOUNCEMENT': qs = qs.filter(document_id=payload['instance_id'])
         current = qs.order_by('-observed_at','-id').first()
+        from pam.jobs.collection_context import current as worker_context
+        if current and kind=='METADATA' and worker_context() is not None:
+            from .source_check import compare
+            decision=compare({'raw_sha256':current.evidence.body_id,'business':current.payload},
+                {'status':200,'raw_sha256':evidence.body_id},lambda _:payload)
+            if decision.status=='UNCHANGED':current.clean();return current
         if current and current.payload_hash == digest:
             current.clean(); return current
         if current and evidence.fetched_at <= current.observed_at:

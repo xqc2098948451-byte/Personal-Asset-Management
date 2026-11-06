@@ -34,6 +34,9 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     if not targets or len(set(targets)) != len(targets) or any(code not in fee_codes() for code in targets):
         raise ValueError('EID_SUMMARY_SCOPE')
     high=at
+    from pam.jobs.collection_context import current
+    worker=current()
+    slot=worker[1] if worker and worker[0]=='fund-fees' else None
     def conditions():
         nonlocal high
         scope.require_live_setting()
@@ -49,6 +52,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     register_history_owner(owners)
     wire=client if client is not None else EIDHTTP(clock=utc_now,scheme='http')
     recognized={}
+    catalog_cache={}
     totals['status']='COMPLETED'
     for code in targets:
         check()
@@ -57,15 +61,28 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
             totals['status']='DEFERRED';break
         def claim():
             writing();now=utc_now();day=now.astimezone(SHANGHAI).date()
-            if Attempt.objects.filter(code=code,local_date=day).exists(): return None
+            attempts=Attempt.objects.filter(code=code,local_date=day)
+            if (attempts.count()>=5 or attempts.filter(slot_at=slot).exists())if slot else attempts.exists():return None
             if Attempt.objects.filter(claimed_at__gt=now).exists(): raise ValueError('EID_SUMMARY_CLOCK_ROLLBACK')
-            return Attempt.objects.create(code=code,local_date=day,claimed_at=now)
+            return Attempt.objects.create(code=code,local_date=day,claimed_at=now,slot_at=slot)
         attempt=run_short_write(claim)
         if attempt is None: continue
         documents=[]
         class CapturingClient:
+            def cached_summary(self,code,row,body):
+                if not slot:return None
+                from hashlib import sha256
+                from copy import deepcopy
+                cached=Result.objects.filter(attempt__code=code,status='SUCCEEDED',
+                    snapshot__document__body_id=sha256(body).hexdigest(),
+                    snapshot__payload__publication_date=row['reportSendDate'],
+                    snapshot__payload__title=row['reportName']).select_related('snapshot').order_by('-completed_at','-id').first()
+                if cached:
+                    cached.snapshot.clean();return deepcopy(cached.snapshot.payload)
             def get(self,request,*,guard):
                 check();guard()
+                if slot and request.kind=='summary' and request.url in catalog_cache:
+                    return catalog_cache[request.url]
                 if request.kind=='document':
                     history=Evidence.objects.filter(kind='document',request_url__in=(request.url,request.url.replace('https://','http://',1)))
                     accepted=history.filter(fundproductsummarysnapshot__fundproductsummaryresult__status='SUCCEEDED').select_related(
@@ -84,6 +101,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                 if not attempt.claimed_at <= response.fetched_at <= utc_now():
                     raise ValueError('EID_SUMMARY_RESPONSE_CAPTURE_BINDING')
                 evidence=archive_response(attempt,request,response,store=store,write_guard=writing)
+                if slot and request.kind=='summary':catalog_cache[request.url]=response
                 if request.kind=='document':documents.append(evidence)
                 return response
         payload=None;reason='EID_SUMMARY_COLLECTION_FAILED'
@@ -105,15 +123,23 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
             if re.fullmatch(r'EID_SUMMARY_[A-Z0-9_]{1,52}',text):reason=text
         def finish():
             writing()
+            unchanged=False
             floor=max(filter(None,(packaged_floor,latest_stored_publication_date(code))),default=None)
             regressed=payload is not None and floor is not None and payload['publication_date']<floor
             if payload is not None and not regressed:
                 snapshot=Snapshot.objects.filter(payload_hash=candidate.payload_hash).select_related('document__attempt','document__body').first()
+                unchanged=bool(slot and snapshot is not None)
+                if slot and snapshot is None:
+                    from .source_check import compare
+                    latest=Result.objects.filter(attempt__code=code,status='SUCCEEDED').select_related('snapshot').order_by('-completed_at','-id').first()
+                    if latest and compare({'raw_sha256':None,'business':latest.snapshot.payload},
+                            {'status':200,'raw_sha256':candidate.document.body_id},lambda _:payload).status=='UNCHANGED':
+                        snapshot=latest.snapshot;unchanged=True
                 if snapshot is None:
                     candidate.save();snapshot=candidate
-            else:snapshot=None
+            else:snapshot=None;unchanged=False
             return Result.objects.create(attempt=attempt,status='SUCCEEDED' if snapshot else 'FAILED',
-                reason='EID_SUMMARY_PUBLISHED' if snapshot else 'EID_SUMMARY_CATALOG_REGRESSION' if regressed else reason,
+                reason=('EID_SUMMARY_UNCHANGED' if unchanged else 'EID_SUMMARY_PUBLISHED') if snapshot else 'EID_SUMMARY_CATALOG_REGRESSION' if regressed else reason,
                 snapshot=snapshot,completed_at=utc_now())
         check()
         result=run_short_write(finish)

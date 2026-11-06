@@ -67,7 +67,7 @@ TABLES = {**legacy.TABLES,
 'market_bondquotecurrent': tuple('id source_id instrument_code side price_basis currency face_unit quote_id previous_quote_id'.split()),
 }
 PRODUCT_SUMMARY_TABLES = {
-'market_fundproductsummaryattempt': tuple('id code local_date claimed_at'.split()),
+'market_fundproductsummaryattempt': tuple('id code local_date claimed_at slot_at'.split()),
 'market_fundproductsummaryevidence': tuple('id attempt_id kind request_url body_id mime_type captured_at'.split()),
 'market_fundproductsummarysnapshot': tuple('id code payload payload_hash document_id observed_at'.split()),
 'market_fundproductsummaryresult': tuple('id attempt_id status reason completed_at snapshot_id'.split()),
@@ -96,10 +96,15 @@ OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','m
 
 def records(tables, table):
     if table in OPTIONAL_TABLES and table not in tables:return []
-    return [dict(zip(TABLES[table], row, strict=True)) for row in tables[table]['rows']]
+    return [dict(zip(tables[table]['columns'], row, strict=True)) for row in tables[table]['rows']]
 
 
 def read_tables(database, allowlist=TABLES):
+    attempt='market_fundproductsummaryattempt'
+    if attempt in allowlist:
+        columns={r[1]for r in database.execute('PRAGMA table_info('+attempt+')')}
+        if columns==set(TABLES[attempt])-{'slot_at'}:
+            allowlist={**allowlist,attempt:tuple(c for c in TABLES[attempt]if c!='slot_at')}
     for table in (*OPTIONAL_TABLES, *YIELD_RUNTIME_AUDIT, 'market_dailyreferenceattempt', 'market_dailyreferenceresult','market_fundfeeattempt','market_fundfeeresult','market_intradayreferenceattempt','market_intradayreferenceresult'):
         if table in allowlist and not database.execute('PRAGMA table_info('+table+')').fetchone():
             allowlist={k:v for k,v in allowlist.items()if k!=table}
@@ -108,6 +113,9 @@ def read_tables(database, allowlist=TABLES):
 
 def validate_tables(tables):
     allowlist={k:v for k,v in TABLES.items()if k in tables or k not in OPTIONAL_TABLES}
+    attempt='market_fundproductsummaryattempt'
+    if attempt in tables and tables[attempt]['columns']==list(TABLES[attempt][:-1]):
+        allowlist={**allowlist,attempt:TABLES[attempt][:-1]}
     present=set(PRODUCT_SUMMARY_TABLES)&set(tables)
     if present and (present!=set(PRODUCT_SUMMARY_TABLES) or 'market_intradayreferencesnapshot' not in tables):
         raise RestoreInvalid('MARKET_LATEST impossible product-summary schema prefix.')
@@ -140,7 +148,7 @@ def _objects(tables):
         for row in records(tables, table):
             values = {}
             for field in model._meta.local_fields:
-                value = row[field.column]
+                value = row.get(field.column) if table=='market_fundproductsummaryattempt' and field.column=='slot_at' else row[field.column]
                 target = field.target_field if field.is_relation else field
                 if value is not None:
                     if isinstance(target, JSONField): value = json.loads(value)
@@ -770,7 +778,7 @@ def import_projection(database, tables):
     def insert(table,row,permit=None):
         allowed.clear()
         if permit: allowed.add(permit)
-        columns=TABLES[table]
+        columns=tuple(tables[table]['columns'])
         database.execute(f'INSERT INTO "{table}" ('+','.join('"'+c+'"' for c in columns)+
             ') VALUES ('+','.join('?' for _ in columns)+')',[row[c] for c in columns])
         allowed.clear()

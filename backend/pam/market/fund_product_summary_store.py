@@ -24,6 +24,9 @@ def validate_attempt(row):
     require_utc(row.claimed_at)
     if row.code not in fee_codes() or row.local_date != row.claimed_at.astimezone(SHANGHAI).date():
         raise ValueError('EID_SUMMARY_ATTEMPT_BINDING')
+    if row.slot_at is not None:
+        from pam.jobs.collection_schedule import eligible
+        if not eligible('fund-fees',row.slot_at,row.claimed_at):raise ValueError('EID_SUMMARY_SLOT_BINDING')
 
 
 def validate_evidence(row):
@@ -89,8 +92,9 @@ def validate_result(row):
         raise ValueError('EID_SUMMARY_RESULT_BINDING')
     if row.status == 'SUCCEEDED':
         if row.snapshot is not None:row.snapshot.clean()
-        if (row.reason != 'EID_SUMMARY_PUBLISHED' or row.snapshot is None
-                or row.snapshot.code != row.attempt.code or not row.attempt.claimed_at <= row.snapshot.observed_at <= row.completed_at):
+        if (row.reason not in ('EID_SUMMARY_PUBLISHED','EID_SUMMARY_UNCHANGED') or row.snapshot is None
+                or row.snapshot.code != row.attempt.code or row.snapshot.observed_at > row.completed_at
+                or row.reason=='EID_SUMMARY_PUBLISHED' and row.snapshot.observed_at<row.attempt.claimed_at):
             raise ValueError('EID_SUMMARY_RESULT_SNAPSHOT')
     elif row.snapshot_id is not None:
         raise ValueError('EID_SUMMARY_FAILED_SNAPSHOT')

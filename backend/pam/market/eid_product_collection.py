@@ -38,6 +38,16 @@ def collect_product_summary(code, *, client, guard, observed_on, extract=extract
         guard(); request = ProductSummaryRequest('document',parent,offset=row['uploadInfoId'])
         response = client.get(request,guard=guard)
         evidence.append(dict(kind='document',request_url=response.url,body=response.body,captured_at=response.fetched_at))
+        cached=getattr(client,'cached_summary',lambda *_:None)(code,row,response.body)
+        if cached is not None:
+            parsed=cached
+            selected_date=row['reportSendDate']
+            parsed['verified_on']=observed_on.isoformat()
+            parsed['catalog_sha256s']=[sha256(item['body']).hexdigest()for item in evidence if item['kind']=='catalog']
+            parsed['catalog_sha256']=parsed['catalog_sha256s'][0]
+            parsed['captured_at']=response.fetched_at.isoformat()
+            matches.append(parsed)
+            continue
         text = extract(response.body)
         # An unreadable newer document cannot be silently skipped in favour of
         # an older fee. A readable different share/currency can be excluded.

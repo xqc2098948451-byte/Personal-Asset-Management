@@ -414,6 +414,10 @@ def _load_market(record, package, personal_record, pm, personal_tables):
 
 def _validate_projection(manifest, tables, personal_tables=None):
     if manifest['schema_version']==2:
+        from .schema_compat import COLLECTION_MIGRATION
+        attempt=tables.get('market_fundproductsummaryattempt')
+        if attempt and (('slot_at' in attempt['columns']) != (list(COLLECTION_MIGRATION) in manifest['migrations'])):
+            raise RestoreInvalid('MARKET_LATEST collection slot/schema differs.')
         from .schema_compat import PRODUCT_SUMMARY_MIGRATION
         from .split_all_sources_contract import PRODUCT_SUMMARY_TABLES
         present=list(PRODUCT_SUMMARY_MIGRATION) in manifest['migrations']
