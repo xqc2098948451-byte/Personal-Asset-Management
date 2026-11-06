@@ -160,6 +160,8 @@ class EIDHTTP:
                 raise ValueError('EID host budget unavailable.')
             if delay: self.sleep(delay)
             guard()
+            from pam.jobs.collection_context import wait_for_host
+            wait_for_host(HOST,guard)
             assert_eid_host_available(self.clock())
             self._gate['next'] = self.monotonic() + 5.1
             url = request.url.replace('https://', self.scheme + '://', 1)

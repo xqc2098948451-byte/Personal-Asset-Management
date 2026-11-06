@@ -1,0 +1,100 @@
+"""SQLite-backed FIFO send admission shared by isolated workers; no HTTP here."""
+from datetime import datetime,timedelta
+import re,time,uuid
+from pam.core.values import require_utc,utc_now
+from pam.core.transactions import run_short_write
+
+
+def _key(host):
+    from .funds import NAV_CONTRACTS
+    allowed={'eid.csrc.gov.cn','www.chinamoney.com.cn','www.chinabond.com.cn',
+        'push2.eastmoney.com','www.sge.com.cn','hq.sinajs.cn'}|{c.spec.host for c in NAV_CONTRACTS.values()}
+    if host not in allowed:raise ValueError('COLLECTION_HOST_UNAPPROVED')
+    return 'collection-host:'+host
+
+
+def _stamp(value):
+    at=datetime.fromisoformat(value);require_utc(at);return at
+
+
+def _state(host):
+    from pam.jobs.models import SystemSetting
+    row=SystemSetting.objects.filter(pk=_key(host)).first()
+    value=row.value if row else dict(schema=1,highest=None,next=None,until=None,queue=[])
+    if (type(value)is not dict or set(value)!={'schema','highest','next','until','queue'}or value['schema']!=1
+            or type(value['queue'])is not list or len(value['queue'])>64):raise ValueError('COLLECTION_HOST_STATE')
+    for key in('highest','next','until'):
+        if value[key]is not None:_stamp(value[key])
+    seen=set()
+    for item in value['queue']:
+        if type(item)is not dict or set(item)!={'id','deadline'}or not _valid(item['id'])or item['id']in seen:
+            raise ValueError('COLLECTION_HOST_QUEUE')
+        _stamp(item['deadline']);seen.add(item['id'])
+    return row,value
+
+
+def _valid(key):return type(key)is str and re.fullmatch(r'[A-Za-z0-9_.:-]{1,100}',key)is not None
+
+
+def _save(host,row,value):
+    from pam.jobs.models import SystemSetting
+    if row:
+        row.version+=1;row.value=value;row.save(update_fields=['version','value','updated_at'])
+    else:SystemSetting.objects.create(key=_key(host),version=1,value=value)
+
+
+def acquire(host:str,request_key:str,deadline:datetime,*,at=None)->bool:
+    _key(host);now=at or utc_now();require_utc(now);require_utc(deadline)
+    if not _valid(request_key):raise ValueError('COLLECTION_REQUEST_ID')
+    if now>=deadline:return False
+    # A denied existing ticket needs no write/lock while the queue is live.
+    _,read=_state(host)
+    if read['highest']is not None and now<_stamp(read['highest']):raise ValueError('COLLECTION_HOST_CLOCK')
+    live=read['queue']
+    if (live and all(_stamp(i['deadline'])>now for i in live)and request_key in{i['id']for i in live}
+            and (live[0]['id']!=request_key or any(read[k]is not None and now<_stamp(read[k])for k in('next','until')))):
+        return False
+    def claim():
+        row,value=_state(host)
+        if value['highest']is not None and now<_stamp(value['highest']):raise ValueError('COLLECTION_HOST_CLOCK')
+        value['highest']=now.isoformat()
+        queue=[i for i in value['queue']if _stamp(i['deadline'])>now]
+        if request_key not in {i['id']for i in queue}:
+            if len(queue)>=64:raise ValueError('COLLECTION_HOST_QUEUE_FULL')
+            queue.append(dict(id=request_key,deadline=deadline.isoformat()))
+        ready=queue[0]['id']==request_key and all(value[k]is None or now>=_stamp(value[k])for k in('next','until'))
+        if ready:
+            queue.pop(0);value['next']=(now+timedelta(seconds=5.1)).isoformat()
+        value['queue']=queue;_save(host,row,value);return ready
+    return run_short_write(claim,idempotent=True,max_attempts=3)
+
+
+def release(host,request_key):
+    def cancel():
+        row,value=_state(host)
+        if row and any(i['id']==request_key for i in value['queue']):
+            value['queue']=[i for i in value['queue']if i['id']!=request_key];_save(host,row,value)
+    return run_short_write(cancel,idempotent=True,max_attempts=3)
+
+
+def defer(host,until,*,at=None):
+    now=at or utc_now();require_utc(now);require_utc(until)
+    if until<now:raise ValueError('COLLECTION_BACKOFF_PAST')
+    def save():
+        row,value=_state(host)
+        if value['highest']and now<_stamp(value['highest']):raise ValueError('COLLECTION_HOST_CLOCK')
+        value['highest']=now.isoformat()
+        value['until']=max(until,_stamp(value['until'])if value['until']else until).isoformat()
+        _save(host,row,value)
+    return run_short_write(save,idempotent=True,max_attempts=3)
+
+
+def wait_for_turn(host,deadline,guard):
+    key=uuid.uuid4().hex
+    try:
+        while utc_now()<deadline:
+            guard()
+            if acquire(host,key,deadline):guard();return
+            time.sleep(.25)
+        raise ValueError('COLLECTION_SEND_DEADLINE')
+    finally:release(host,key)

@@ -233,7 +233,13 @@ def validate_source_database(profile):
             require_setting(db)
             expected_rows=[effective_job(profile,item)for item in expected_rows]
         from pam.market import fund_product_summary_scope as product_scope
-        if product_scope.enabled(profile):
+        from pam.jobs import collection_scope
+        if collection_scope.enabled(profile):
+            collection_scope.require_setting(db)
+            collection_scope.validate_original(expected_rows)
+            if rows!=collection_scope.expected_rows():raise ValueError('Independent source definitions differ.')
+            rows=expected_rows
+        elif product_scope.enabled(profile):
             product_scope.require_setting(db)
             daily=[row for row in rows if row['job_key']==product_scope.JOB_KEY]
             if len(daily)!=1:raise ValueError('Exact official product summary daily job required.')

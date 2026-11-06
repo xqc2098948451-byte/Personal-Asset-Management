@@ -26,6 +26,7 @@ def slots(lane: str, day: date) -> tuple[datetime,...]:
         local=[start+timedelta(hours=h,minutes=30)for h in range(9,18)]if lane=='abc-bond' else[start+timedelta(hours=18)]
     else:
         interval=5 if lane=='valuation' else 30
+        if lane=='valuation':start+=timedelta(minutes=3,seconds=25,microseconds=531503)
         local=[start+timedelta(minutes=m)for m in range(0,1440,interval)]
         if lane!='valuation':local=[at for at in local if session(lane,at.astimezone(timezone.utc))is not None]
     return tuple(at.astimezone(timezone.utc)for at in local)

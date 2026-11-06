@@ -1,0 +1,40 @@
+from datetime import datetime,timezone
+from uuid import uuid4
+import pytest
+from pam.jobs import collection_scope as scope
+from pam.jobs.collection_schedule import slots
+
+
+def baseline():
+    keys=['fund-nav-refresh','fund-universe-refresh','purchase-constraint-refresh','bond-quote-refresh',
+        'bond-contract-refresh','valuation-risk-refresh','fund-product-summary-refresh']
+    return sorted([dict(id=str(uuid4()),job_key=k,handler_key=k,enabled=True,config_version=2,config={},
+        version_bindings={'trial-runtime':1},start_at='2026-10-29T02:28:25.531503+00:00',
+        interval_seconds=300 if k=='valuation-risk-refresh'else 3600,missed_policy='LATEST',
+        misfire_grace_seconds=120 if k=='valuation-risk-refresh'else 900,max_attempts=1)for k in keys],key=lambda r:r['job_key'])
+
+
+def test_scope_preserves_original_valuation_and_forward_only_source_versions(monkeypatch):
+    before=baseline();value=scope.expected_manifest(before)
+    monkeypatch.setattr(scope,'_value',None)
+    scope.install_scope(value)
+    after={r['job_key']:r for r in scope.expected_rows()}
+    assert after['valuation-risk-refresh']==next(r for r in before if r['job_key']=='valuation-risk-refresh')
+    assert after['bond-contract-refresh']['enabled']is False
+    assert after['fund-nav-refresh']['config_version']==3
+    assert after['fund-nav-refresh']['version_bindings'][scope.KEY]==1
+    assert after['fund-product-summary-refresh']['interval_seconds']==3600
+    assert after['yield-curve-refresh']['enabled']is True
+    bad={**value,'slot_end_minutes':60}
+    with pytest.raises(ValueError):scope.install_scope(bad)
+
+
+def test_old_definition_preimage_is_not_mutated(monkeypatch):
+    before=baseline();value=scope.expected_manifest(before);monkeypatch.setattr(scope,'_value',None)
+    scope.install_scope(value);before[0]['enabled']=False
+    assert next(r for r in scope.expected_rows()if r['job_key']=='fund-nav-refresh')['enabled']is True
+
+
+def test_valuation_keeps_original_anchor():
+    at=datetime(2026,11,6,10,3,25,531503,tzinfo=timezone.utc)
+    assert at in slots('valuation',at.astimezone(scope.SHANGHAI).date())

@@ -260,9 +260,14 @@ class SourceCoordinator:
     def _bind_approved_slot(self, approved_slot):
         # Sole dispatcher calls after validating the actual persisted JobRun.
         # Updating a slot never resets clock high-water or monotonic debts.
+        from pam.jobs.collection_context import current
+        from pam.jobs.collection_schedule import slots
+        worker=current()
+        independent=worker is not None and worker[0]=='abc-bond' and worker[1]==approved_slot
         if (self._approved_repair is not None or type(approved_slot) is not datetime or approved_slot.utcoffset() != timedelta(0)
-                or approved_slot.minute or approved_slot.second or approved_slot.microsecond
-                or not 8 <= approved_slot.astimezone(ZoneInfo('Asia/Shanghai')).hour <= 19):
+                or (approved_slot not in slots('abc-bond',approved_slot.astimezone(ZoneInfo('Asia/Shanghai')).date()) if independent else
+                    approved_slot.minute or approved_slot.second or approved_slot.microsecond
+                    or not 8 <= approved_slot.astimezone(ZoneInfo('Asia/Shanghai')).hour <= 19)):
             raise ValueError('Exact admitted hourly source slot required.')
         self._approved_slot = approved_slot
 
@@ -278,20 +283,26 @@ class SourceCoordinator:
 
     def _debts(self, state, policy, sample):
         d = state.payload
+        from pam.jobs.collection_context import current
+        worker=current()
+        scheduled=bool(worker and worker[0]=='abc-bond' and policy.pk=='bond_refresh' and state.scope in ('policy','source'))
         interval = max(d['interval_seconds'], policy.min_interval_seconds if state.scope == 'policy' and d['closed_at'] else 0)
         repair_code=(self._approved_repair is not None and state.scope in('policy','source')
             and policy.pk in self._approved_repair[3])
-        if repair_code:
+        if repair_code or scheduled:
             # An exact short repair window waives only our internal per-code
             # hour cooldown. Host spacing and every server Retry-After remain.
             interval=5 if d['closed_at']else 0
-        until = _max_time(None if repair_code else _dt(d['interval_until']), _dt(d['retry_until']),
+        until = _max_time(None if repair_code or scheduled else _dt(d['interval_until']), _dt(d['retry_until']),
             _dt(d['closed_at']) + timedelta(seconds=interval) if d['closed_at'] else None)
         # Host/source debt belongs to the shared resource, not to the calling
         # policy's version. Sibling policies must observe the same anchor.
         key = (state.pk, d['debt_version'], policy.version if state.scope == 'policy' else 0)
         if key not in self._anchors:
-            self._anchors[key] = sample.mono + max(interval, d['retry_seconds'])
+            # A fresh worker carries the remaining wall-clock debt, not a new
+            # full hour measured from construction. Never waive Retry-After.
+            remaining=max(0,(until-sample.utc).total_seconds()) if until else 0
+            self._anchors[key] = sample.mono + (remaining if worker else max(interval,d['retry_seconds']))
         return until, self._anchors[key]
 
     def _time_conditions(self, policy, sample, row=None):
@@ -333,7 +344,10 @@ class SourceCoordinator:
             local = sample.utc.astimezone(ZoneInfo(policy.timezone))
             if not reason:
                 count = SourceRefreshAttempt.objects.filter(policy_id=policy.pk, local_date=local.date()).count()
-                if count >= policy.max_opportunities_per_day:
+                from pam.jobs.collection_context import current
+                worker=current()
+                maximum=min(policy.max_opportunities_per_day,9) if worker and worker[0]=='abc-bond' and policy.pk=='bond_refresh' else policy.max_opportunities_per_day
+                if count >= maximum:
                     reason = 'DAILY'
                 elif SourceRefreshAttempt.objects.filter(policy_id=policy.pk, local_date=local.date(), local_hour=local.hour).exists():
                     reason = 'SLOT'

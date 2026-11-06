@@ -1,0 +1,136 @@
+"""One lease owner supervises isolated, fenced job attempts; no global work queue."""
+from datetime import timedelta
+import json,os,sys,threading
+from uuid import UUID
+from django.db import connection,connections
+from django.utils import timezone
+
+from pam.core.transactions import run_short_write
+from . import collection_scope as scope
+from .collection_context import worker_context
+from .collection_schedule import JOB_LANES,eligible,next_slot,deadline
+from .collection_dispatch import ProcessSupervisor
+from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
+from .models import JobDefinition,JobRun
+from .scheduler import (SchedulerRuntime,JobContext,JobRunRef,JobOutcome,begin_run,
+    finish_run,recover_interrupted,_check_context,RunUnavailable)
+
+_entry=None
+
+
+def configure_entry(command):
+    """Set only by the verified outer native launcher, never inherit delegate argv."""
+    global _entry
+    if (type(command)is not tuple or len(command)!=3 or command[1]!='scheduler'
+            or any(type(v)is not str for v in command)or len(command[2])!=64
+            or _entry is not None and _entry!=command):raise ValueError('COLLECTION_NATIVE_ENTRY')
+    _entry=command
+
+
+class IndependentSchedulerRuntime(SchedulerRuntime):
+    def __init__(self,profile,**kwargs):
+        self.profile=profile
+        super().__init__(**kwargs)
+        self.supervisor=ProcessSupervisor();self.running={};self.due={}
+        self.packet=os.environ.get('PAM_COLLECTION_RUN')
+
+    def guard(self):
+        from .trial_runtime import _metric_progress_scope,validate_trial_definitions
+        _metric_progress_scope(self.profile,at=timezone.now())
+        scope.recheck_config();scope.require_live_setting();validate_trial_definitions(self.profile)
+
+    def prepare(self):
+        self.guard()
+        expected={r['job_key']for r in scope.expected_rows()if r['enabled']}
+        if set(self.handlers)!=expected:raise ValueError('COLLECTION_HANDLER_SET')
+        self._lock=ProcessLock.for_database(connection.settings_dict['NAME']);self._lock.__enter__()
+        try:
+            self.token=acquire(__import__('uuid').uuid4().hex,ttl_seconds=self.ttl_seconds)
+            heartbeat(self.token,ttl_seconds=self.ttl_seconds)
+            while recover_interrupted(self.token):pass
+            now=timezone.now()
+            for job in JobDefinition.objects.filter(enabled=True):
+                self.due[job.job_key]=job.next_slot or next_slot(JOB_LANES[job.job_key],now+timedelta(microseconds=1))
+        except BaseException:self.close();raise
+
+    def dispatch_due(self,now):
+        self.guard();started=[]
+        for key,slot in tuple(self.due.items()):
+            if slot>now:continue
+            lane=JOB_LANES[key];job=JobDefinition.objects.get(job_key=key)
+            following=next_slot(lane,max(now,slot)+timedelta(microseconds=1))
+            def advance():
+                assert_fence(self.token)
+                if JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,enabled=True).update(next_slot=following)!=1:
+                    raise ValueError('COLLECTION_DEFINITION_MOVED')
+            run_short_write(advance,idempotent=True,max_attempts=3);self.due[key]=following
+            if lane in self.supervisor.active or not eligible(lane,slot,now):
+                def skip():
+                    assert_fence(self.token)
+                    JobRun.objects.get_or_create(definition=job,scheduled_slot=slot,defaults=dict(
+                        config_version=job.config_version,version_bindings=job.version_bindings,status='SKIPPED',
+                        finished_at=now,error_category='MISSED_SLOT'))
+                run_short_write(skip,idempotent=True,max_attempts=3);continue
+            try:context=begin_run(job.pk,slot,self.token,check_schedule=False)
+            except RunUnavailable:continue
+            until=deadline(lane,slot,scope.TRIAL_END)
+            packet=dict(run_id=str(context.ref.run_id),owner=self.token.owner,generation=self.token.generation)
+            env={**os.environ,'PAM_COLLECTION_RUN':json.dumps(packet,separators=(',',':'))}
+            try:
+                if _entry is None:raise ValueError('COLLECTION_NATIVE_ENTRY_NOT_CONFIGURED')
+                launched=self.supervisor.launch(lane,[sys.executable,'-I','-B',*_entry],until,env=env)
+                if not launched:raise ValueError('COLLECTION_WORKER_NOT_STARTED')
+                self.running[lane]=context;started.append(lane)
+            except Exception:
+                finish_run(context,succeeded=False,error_category='JOB_ERROR')
+        return tuple(started)
+
+    def _poll(self):
+        for lane,code in self.supervisor.poll().items():
+            context=self.running.pop(lane)
+            if JobRun.objects.filter(pk=context.ref.run_id,status='RUNNING').exists():
+                finish_run(context,succeeded=False,error_category='TIMEOUT'if code else'JOB_ERROR')
+
+    def run_worker(self):
+        packet=json.loads(self.packet)
+        if set(packet)!={'run_id','owner','generation'}or type(packet['owner'])is not str or type(packet['generation'])is not int:
+            raise ValueError('COLLECTION_WORKER_PACKET')
+        run=JobRun.objects.select_related('definition').get(pk=UUID(packet['run_id']))
+        context=JobContext(JobRunRef(run.pk,run.attempt),FencingToken(packet['owner'],packet['generation']),
+            run.config_version,run.version_bindings,run.checkpoint,run.definition.config)
+        self.token=context.token;lane=JOB_LANES[run.definition.job_key]
+        until=deadline(lane,run.scheduled_slot,scope.TRIAL_END)
+        def guard():
+            from .trial_runtime import _metric_progress_scope
+            _metric_progress_scope(self.profile,at=timezone.now());scope.require_live_setting()
+            if connection.in_atomic_block:_check_context(context)
+            else:run_short_write(lambda:_check_context(context))
+        try:
+            with worker_context(lane,run.scheduled_slot,until,guard):
+                self.guard();guard()
+                if not eligible(lane,run.scheduled_slot,timezone.now()):raise ValueError('COLLECTION_WORKER_EXPIRED')
+                outcome=self.handlers[run.definition.handler_key](context)
+                guard()
+                if not isinstance(outcome,JobOutcome):raise ValueError('COLLECTION_OUTCOME')
+                finish_run(context,succeeded=outcome.complete,latest_source_as_of=outcome.latest_source_as_of,
+                    last_success_data_date=outcome.last_success_data_date)
+        except Exception as exc:
+            if JobRun.objects.filter(pk=run.pk,status='RUNNING').exists():
+                finish_run(context,succeeded=False,error_category=self.storage.classify(exc))
+            raise
+        finally:connections.close_all()
+
+    def run(self):
+        if self.packet:return self.run_worker()
+        self.prepare()
+        self._heartbeat_thread=threading.Thread(target=self._heartbeat,name='scheduler-heartbeat',daemon=True)
+        self._heartbeat_thread.start()
+        try:
+            while not self._stop.is_set():
+                self._poll();self.dispatch_due(timezone.now());self._stop.wait(.5)
+        finally:self.close()
+
+    def close(self):
+        if self.packet:connections.close_all();return
+        self.supervisor.close()
+        super().close()

@@ -57,6 +57,8 @@ class PublicHTTP:
             self._budget(spec)
             if self.request_guard is not None:
                 self.request_guard()
+            from pam.jobs.collection_context import wait_for_host
+            wait_for_host(spec.host,self.request_guard or (lambda:None))
             try:
                 # Each request has a fresh empty cookie jar; environment proxy/auth is disabled.
                 with httpx.Client(transport=self.transport, auth=None, cookies={}, trust_env=False,

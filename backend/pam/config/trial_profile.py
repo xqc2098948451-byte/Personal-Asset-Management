@@ -186,6 +186,8 @@ def load_trial_profile(config_root, test_root, *, now=None, require_observation=
         raise ValueError('Trial root binding rejected.')
     raw = private_bytes(config / 'trial-profile.json')
     p = strict_json(raw)
+    from pam.jobs.collection_scope import load_from_config as load_collection_scope
+    load_collection_scope(config)
     if type(p) is dict and type(p.get('schema_version')) is int and p['schema_version'] == 2:
         from .trial_v2 import load_profile
         result=load_profile(raw, p, config, root, now=now, require_observation=require_observation, allow_expired=allow_expired)

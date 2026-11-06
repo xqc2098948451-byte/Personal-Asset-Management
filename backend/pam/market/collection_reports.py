@@ -75,12 +75,20 @@ def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
         or type(max_per_day) is not int or not 1 <= max_per_day <= 12):
         raise ValueError('SOURCE_BUDGET')
     local = now.astimezone(ZoneInfo('Asia/Shanghai'))
-    if not 8 <= local.hour <= 19: raise BudgetUnavailable('SOURCE_BUDGET')
+    from pam.jobs.collection_context import current
+    from pam.jobs.collection_schedule import eligible
+    worker=current()
+    scheduled=worker is not None
+    if scheduled:
+        expected={'SOURCE01':'fund-nav','SOURCE02':'fund-metadata','SOURCE04':'fund-announcements'}
+        if worker[0]!=expected.get(source_id) or not eligible(worker[0],worker[1],now):
+            raise BudgetUnavailable('SOURCE_BUDGET')
+    elif not 8 <= local.hour <= 19: raise BudgetUnavailable('SOURCE_BUDGET')
     # The profile argument preserves the shared runtime interface. SQLite alone
     # owns opportunities; receipt files never authorize a subsequent wire call.
     from pam.jobs.models import SystemSetting
     key = 'source-collection-budget:' + source_id
-    maximum = min(max_per_day, 1 if source_id == 'SOURCE06' else 12)
+    maximum = min(max_per_day,5 if scheduled else 1 if source_id == 'SOURCE06' else 12)
     def claim():
         row = SystemSetting.objects.filter(pk=key).first()
         value = _budget_value(row.value if row else None)
@@ -88,7 +96,7 @@ def claim_collection_batch(profile, source_id, run_id, now, *, max_per_day=12):
         last = _stamp(value['last_claimed_at'])
         if highest and now < highest: raise ValueError('SOURCE_BUDGET_CLOCK')
         if _stamp(value['backoff_until']) and now < _stamp(value['backoff_until']): raise BudgetUnavailable('SOURCE_BUDGET_BACKOFF')
-        if last and now-last < timedelta(hours=1): raise BudgetUnavailable('SOURCE_BUDGET_INTERVAL')
+        if not scheduled and last and now-last < timedelta(hours=1): raise BudgetUnavailable('SOURCE_BUDGET_INTERVAL')
         day = local.date().isoformat()
         if value['day'] != day:
             value.update(day=day, hours=[], run_ids=[])
@@ -116,7 +124,7 @@ def _budget_value(value):
     if (type(value) is not dict or set(value) != {'schema_version', 'day', 'hours', 'run_ids', 'highest_utc', 'last_claimed_at', 'backoff_until'}
         or type(value['schema_version']) is not int or value['schema_version'] != 1 or type(value['hours']) is not list or type(value['run_ids']) is not list
         or len(value['hours']) != len(value['run_ids']) or len(value['hours']) > 12
-        or any(type(hour) is not int or not 8 <= hour <= 19 for hour in value['hours'])
+        or any(type(hour) is not int or not 8 <= hour <= 22 for hour in value['hours'])
         or len(set(value['hours'])) != len(value['hours']) or len(set(value['run_ids'])) != len(value['run_ids'])
         or any(type(run) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}', run) for run in value['run_ids'])):
         raise ValueError('SOURCE_BUDGET_STATE')

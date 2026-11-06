@@ -37,6 +37,8 @@ def source_batch_handler(profile,handler):
         run=JobRun.objects.select_related('definition').get(pk=context.ref.run_id)
         from pam.market import fund_product_summary_scope as product_scope
         extra={product_scope.JOB_KEY} if product_scope.enabled(profile) else set()
+        from . import collection_scope
+        if collection_scope.enabled(profile):extra|={'yield-curve-refresh'}
         if run.definition.job_key not in SOURCE_JOB_KEYS | extra:raise ValueError('Source batch handler required.')
         token=_source_batch.set(_source_batch_identity(profile,context))
         try:result=handler(context)
@@ -63,6 +65,8 @@ def _plain(value):
 
 
 def _expected(profile):
+    from . import collection_scope
+    if collection_scope.enabled(profile):return collection_scope.expected_fields()
     from pam.config.trial_sources import is_all_confirmed
     amended = is_all_confirmed(profile)
     result = {}
@@ -114,7 +118,8 @@ def validate_trial_definitions(profile, *, require_enabled=True):
         validate_carry_database(profile)
     expected = _expected(profile)
     enabled = set(JobDefinition.objects.filter(enabled=True).values_list('job_key', flat=True))
-    if enabled - set(expected) or (require_enabled and enabled != set(expected)):
+    active={key for key,fields in expected.items()if fields.get('enabled',True)}
+    if enabled - active or (require_enabled and enabled != active):
         raise ValueError('Trial enabled job set differs.')
     for key, fields in expected.items():
         definition = JobDefinition.objects.filter(job_key=key).first()
@@ -171,7 +176,15 @@ def check_job_scope(profile, context, operation):
         raise ValueError('Trial callback configuration differs.')
     from pam.config.trial_sources import is_all_confirmed
     from pam.market import fund_product_summary_scope as product_scope
-    if run.definition.job_key == product_scope.JOB_KEY and product_scope.enabled(profile):
+    from . import collection_scope,collection_context
+    if collection_scope.enabled(profile):
+        from .collection_schedule import JOB_LANES,eligible,deadline
+        collection_scope.recheck_config();collection_scope.require_live_setting()
+        lane=JOB_LANES.get(run.definition.job_key);active=collection_context.current();now=timezone.now()
+        if (active is None or active[:2]!=(lane,run.scheduled_slot)or run.status!='RUNNING'
+                or not eligible(lane,run.scheduled_slot,now)or now>=active[2]):
+            raise ValueError('Independent collection callback window expired.')
+    elif run.definition.job_key == product_scope.JOB_KEY and product_scope.enabled(profile):
         product_scope.validate_job(run.definition)
         now=timezone.now();started=run.started_at
         if (run.status != 'RUNNING' or started is None or not run.scheduled_slot <= started <= run.scheduled_slot+timedelta(seconds=7200)
@@ -646,7 +659,12 @@ def validate_confirmed_source_database(profile):
         expected_rows=[effective_job(profile,item)for item in expected_rows]
     actual_rows=snapshot_trial_definitions(static=True)
     from pam.market import fund_product_summary_scope as product_scope
-    if product_scope.enabled(profile):
+    from . import collection_scope
+    if collection_scope.enabled(profile):
+        collection_scope.validate_original(expected_rows)
+        collection_scope.validate_rows(actual_rows)
+        actual_rows=expected_rows
+    elif product_scope.enabled(profile):
         product_scope.validate_job(JobDefinition.objects.filter(job_key=product_scope.JOB_KEY).first())
         actual_rows=[row for row in actual_rows if row['job_key'] != product_scope.JOB_KEY]
     if setting.version!=1 or hash_json(setting.value)!=hash_json(value) or actual_rows!=expected_rows:
