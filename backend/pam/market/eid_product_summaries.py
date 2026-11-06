@@ -395,9 +395,11 @@ def parse_summary(code, text, *, row, body_sha256):
 
 def verified_summaries():
     """All reviewed historical payloads; persisted purchase snapshots remain valid."""
-    from importlib.resources import files
+    from pathlib import Path
     from hashlib import sha256
-    raw = files('pam.market').joinpath('data/eid-product-summaries-v1.json').read_bytes()
+    # A sealed base package may keep its original resource loader while this
+    # verified module is supplied by a newer manifest-bound runtime overlay.
+    raw = (Path(__file__).parent / 'data/eid-product-summaries-v1.json').read_bytes()
     if sha256(raw.replace(b'\r\n',b'\n')).hexdigest() != 'b61acc25d95827dfb3bd83761763ce0bdd912f28ccbec5d187a07e432ea8866f':
         raise ValueError('EID_SUMMARY_REVIEWED_SEED_CHANGED')
     return json.loads(raw)['records']

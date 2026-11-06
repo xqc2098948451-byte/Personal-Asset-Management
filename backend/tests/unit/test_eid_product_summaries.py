@@ -6,6 +6,25 @@ import pytest
 from pam.market.eid_product_summaries import catalog_page, summary_identity, subscription_tiers
 
 
+def test_reviewed_seed_follows_its_module_in_a_runtime_overlay(tmp_path, monkeypatch):
+    """The package loader can still refer to the sealed base after __path__ changes."""
+    from pathlib import Path
+    from importlib import resources
+    from pam.market import eid_product_summaries as summaries
+
+    raw = (Path(summaries.__file__).parent / 'data/eid-product-summaries-v1.json').read_bytes()
+    overlay = tmp_path / 'overlay'
+    (overlay / 'data').mkdir(parents=True)
+    (overlay / 'data/eid-product-summaries-v1.json').write_bytes(raw)
+    monkeypatch.setattr(summaries, '__file__', str(overlay / 'eid_product_summaries.py'))
+    monkeypatch.setattr(resources, 'files', lambda _package: tmp_path / 'sealed-base')
+
+    assert summaries.verified_summaries() == json.loads(raw)['records']
+    (overlay / 'data/eid-product-summaries-v1.json').write_bytes(raw + b' ')
+    with pytest.raises(ValueError, match='EID_SUMMARY_REVIEWED_SEED_CHANGED'):
+        summaries.verified_summaries()
+
+
 def test_catalog_binds_exact_code_complete_page_and_source_date():
     row = dict(fundCode='017641', reportCode='FA010080', reportName='基金产品资料概要更新',
                reportSendDate='2026-06-05', uploadInfoId=1502144, tableName='PDF')
