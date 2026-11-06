@@ -84,7 +84,9 @@ def _load(record, package):
             payload['snapshot_id'] != str(record.pk)):
         raise RestoreInvalid('Unsupported PERSONAL payload.')
     tables = payload['tables']
-    from .schema_compat import CASHFLOW_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION
+    from .schema_compat import CASHFLOW_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION, BOND_LOTS_MIGRATION
+    if ('purchase_lots' in tables.get('accounts_bondholdingrevision',{}).get('columns',[])) != (list(BOND_LOTS_MIGRATION) in manifest['migrations']):
+        raise RestoreInvalid('PERSONAL Bond purchase lots column/schema differs.')
     if ('purchase_terms' in tables.get('accounts_dcaplanrevision',{}).get('columns',[])) != (list(PURCHASE_TERMS_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL DCA fee column/schema differs.')
     if ('accounts_cashflowevent' in tables) != (list(CASHFLOW_MIGRATION) in manifest['migrations']):

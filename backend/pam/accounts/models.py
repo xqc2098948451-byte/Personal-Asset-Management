@@ -292,6 +292,7 @@ class BondHoldingRevision(ExactRevision):
     unit_source_kind = models.CharField(max_length=11, null=True, blank=True, choices=choices(("USER_MANUAL",)))
     unit_source_confirmation = models.ForeignKey(AccountConfirmation, on_delete=models.PROTECT, null=True, blank=True, related_name="bond_unit_sources")
     total_cost_minor = models.BigIntegerField()
+    purchase_lots = models.JSONField(null=True, blank=True)
     operation = models.CharField(max_length=7, choices=choices(("CREATE", "REVISE", "ARCHIVE")))
 
     class Meta:
@@ -312,7 +313,18 @@ class BondHoldingRevision(ExactRevision):
 
     def clean(self):
         super().clean()
-        from .bonds import UNIT_FACTOR
+        from .bonds import UNIT_FACTOR, purchase_lots
+        from .errors import ConfirmationError
+        if self.purchase_lots is not None:
+            try:
+                normalized = purchase_lots(self.purchase_lots, self.face_amount_minor, self.total_cost_minor,
+                    as_of=self.as_of_date.isoformat())
+            except ConfirmationError as exc:
+                raise ValidationError(str(exc)) from exc
+            if normalized != self.purchase_lots:
+                raise ValidationError('Canonical purchase lots required.')
+        elif self.previous_revision_id and self.previous_revision.purchase_lots is not None:
+            raise ValidationError('Known purchase lots must be retained.')
         if self.confirmation.module != "bond" or self.confirmation.owner_id != self.holding.owner_id or self.as_of_date != self.confirmation.as_of_date:
             raise ValidationError("Bond confirmation and identity must agree.")
         if self.quantity_basis == "UNITS_CONVERSION":

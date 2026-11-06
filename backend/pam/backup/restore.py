@@ -228,6 +228,8 @@ def _sqlite_revision_data(model, row):
     for field in model._meta.concrete_fields:
         if field.name in ('created_at', 'fetched_at', 'checked_at', 'confirmed_at'):
             continue
+        if field.name == 'purchase_lots' and (field.column not in row.keys() or row[field.column] is None):
+            continue  # Match immutable pre-lots capture shapes, including old schemas.
         value = row[field.column]
         target = field.target_field if isinstance(field, models.ForeignKey) else field
         if value is not None and isinstance(target, models.UUIDField):
@@ -238,6 +240,8 @@ def _sqlite_revision_data(model, row):
             value = date.fromisoformat(value).isoformat()
         elif value is not None and isinstance(target, models.BooleanField):
             value = bool(value)
+        elif value is not None and isinstance(target, models.JSONField):
+            value = json.loads(value)
         data[field.attname] = value
     return data
 

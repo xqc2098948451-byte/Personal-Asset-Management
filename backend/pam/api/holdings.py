@@ -74,8 +74,11 @@ def account_facts(ctx, module=None):
             row['nav'] = nav_for(ctx, entity['fund_code'])
         if kind == 'bond_holding_revision':
             row.update(ytm=metric(ctx, prefix + '.ytm', 'DECIMAL_RATE'),
+                cost_xirr=metric(ctx, prefix + '.cost_xirr', 'DECIMAL_RATE'),
                 modified_duration=metric(ctx, prefix + '.duration', 'YEARS'),
                 dv01=metric(ctx, prefix + '.dv01', 'CNY_PER_1BP'))
+            if data.get('purchase_lots') is not None:
+                row['purchase_lots'] = data['purchase_lots']
         result.append(row)
     return sorted(result, key=lambda r: (r['module'], r['holding_id']))
 

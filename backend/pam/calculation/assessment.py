@@ -169,6 +169,26 @@ def calculate(capture):
             derived=derived[0]if len(derived)==1 else None
             payload=derived['data']['payload']if derived else None
             ready=payload is not None and payload['status']=='READY'
+            # Presence opt-in preserves the original metric set and hashes of
+            # captures made before real purchase settlements were recorded.
+            if data.get('purchase_lots') is not None:
+                from .bonds.cost_xirr import calculate_cost_xirr, METHOD
+                from pam.market.bond_calculation_terms import from_payload
+                cost_value, cost_reason, detail = None, Reason.COST_BASIS_UNRESOLVED, 'VERIFIED_CONTRACT_MISSING'
+                cost_refs = (revision,)
+                if ready:
+                    cost_refs = (revision, EntityRef('bond_metric_observation', UUID(derived['identity']), 1))
+                    try:
+                        cost_value = calculate_cost_xirr(from_payload(payload['terms']), data['purchase_lots'], ctx.valuation_date)
+                        cost_reason, detail = None, None
+                    except (ValueError, DecimalException) as exc:
+                        detail = str(exc)
+                        if detail == 'AMBIGUOUS_CASHFLOWS':
+                            cost_reason = Reason.AMBIGUOUS_CASHFLOWS
+                metrics[key + '.cost_xirr'] = make_metric(ctx, cost_value, 'DECIMAL_RATE', dates, cost_refs,
+                    inputs={'method': METHOD, 'initial_guess': '0.1', 'day_count': 'ACT/365',
+                        'purchase_lots': data['purchase_lots'], 'contract_snapshot': derived['identity'] if ready else None,
+                        'contract_terms': payload['terms'] if ready else None, 'reason': detail}, reason=cost_reason)
             if derived:
                 mref=EntityRef('bond_metric_observation',UUID(derived['identity']),1);refs=(*refs,mref)
                 with arithmetic():

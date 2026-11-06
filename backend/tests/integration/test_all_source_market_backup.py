@@ -61,7 +61,7 @@ def test_complete_original_native_publication_without_another_restore(all_source
     assert (BackupRecord.objects.count(), RestoreTestRecord.objects.count()) == counts
 
 
-def quote_metadata_fixture(e, *, day=date(2026, 10, 28), publish=True, prepared_only=False, buy='101.25', code=None, bond_type=None):
+def quote_metadata_fixture(e, *, day=date(2026, 10, 28), publish=True, prepared_only=False, buy='101.25', sell=None, code=None, bond_type=None):
     """Construct a native guarded DB fixture, never call/replace physical qualification.
 
     The fixture records synthetic bytes using normal local BodyStore.write, then
@@ -83,6 +83,7 @@ def quote_metadata_fixture(e, *, day=date(2026, 10, 28), publish=True, prepared_
     profile = registered_profile('CHINABOND_ABC_0002')
     value=payload(1)
     value['cashBondList'][0]['sellDirtyPrice']=buy
+    if sell is not None: value['cashBondList'][0]['buyDirtyPrice']=sell
     if code is not None: value['cashBondList'][0]['bondCode']=code
     if bond_type is not None: value['cashBondList'][0]['bondFeature']=bond_type
     response = replace(wire(raw(value)), captured_at=NOW)

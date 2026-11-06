@@ -1,10 +1,28 @@
 """Account identity and exact face balances only; no public bond metadata."""
 from pam.core.values import ValueUnit, utc_text
 from .errors import ConfirmationError
-from .funds import CODE, MONEY, encoded, exact_keys, number, scaled
+from .funds import CODE, MONEY, business_date, encoded, exact_keys, number, scaled
 
 ORIGINAL_UNITS = ValueUnit("bond_units", 6)
 UNIT_FACTOR = 10**ORIGINAL_UNITS.scale
+
+
+def purchase_lots(value, face_minor, cost_minor, *, as_of=None):
+    """Normalize exact cash paid; unknown historical settlement remains unknown."""
+    if not isinstance(value, list) or not 1 <= len(value) <= 128:
+        raise ConfirmationError('INVALID_PURCHASE_LOTS')
+    result = []
+    for item in value:
+        exact_keys(item, ('settlement_date', 'face_amount', 'total_cost'))
+        day = business_date(item['settlement_date']) if item['settlement_date'] is not None else None
+        if day is not None and as_of is not None and day > as_of:
+            raise ConfirmationError('SETTLEMENT_AFTER_AS_OF')
+        result.append(dict(settlement_date=day, face_amount=number(item['face_amount'], MONEY),
+            total_cost=number(item['total_cost'], MONEY)))
+    if (sum(scaled(item['face_amount'], MONEY) for item in result) != face_minor
+            or sum(scaled(item['total_cost'], MONEY) for item in result) != cost_minor):
+        raise ConfirmationError('PURCHASE_LOTS_BALANCE_MISMATCH')
+    return result
 
 
 def quantity(value):
@@ -32,6 +50,8 @@ def quantity(value):
 
 def normalize_change(value):
     keys = {"operation", "holding_id", "quantity", "total_cost"}
+    if 'purchase_lots' in value:
+        keys.add('purchase_lots')
     if value.get("operation") == "CREATE":
         keys.add("bond_code")
     elif value.get("operation") != "REVISE":
@@ -39,7 +59,12 @@ def normalize_change(value):
     exact_keys(value, keys)
     if value["operation"] == "CREATE" and (not isinstance(value["bond_code"], str) or not CODE.fullmatch(value["bond_code"])):
         raise ConfirmationError("INVALID_BOND_IDENTITY")
-    return {**value, "quantity": quantity(value["quantity"]), "total_cost": number(value["total_cost"], MONEY)}
+    result = {k: v for k, v in value.items() if k != 'purchase_lots'}
+    result.update(quantity=quantity(value['quantity']), total_cost=number(value['total_cost'], MONEY))
+    if value.get('purchase_lots') is not None:
+        result['purchase_lots'] = purchase_lots(value['purchase_lots'],
+            scaled(result['quantity']['face_amount'], MONEY), scaled(result['total_cost'], MONEY))
+    return result
 
 
 def holding_fact(revision):
@@ -47,7 +72,8 @@ def holding_fact(revision):
     if revision.quantity_basis == "UNITS_CONVERSION":
         value.update(original_units=encoded(revision.original_units_scaled, ORIGINAL_UNITS),
             face_value_per_unit=encoded(revision.face_value_per_unit_minor, MONEY), unit_source={"kind": revision.unit_source_kind})
-    return {"quantity": value, "total_cost": encoded(revision.total_cost_minor, MONEY)}
+    return {"quantity": value, "total_cost": encoded(revision.total_cost_minor, MONEY),
+        **({'purchase_lots': revision.purchase_lots} if revision.purchase_lots is not None else {})}
 
 
 def serialize_holding(revision):
@@ -98,6 +124,10 @@ def resolve(candidate, bases, actor, *, check_current):
         if operation == "CREATE" and check_current and BondHolding.objects.filter(owner=actor, instrument__bond_code=change["bond_code"]).exists():
             raise ConfirmationError("HOLDING_IDENTITY_CONFLICT", 409)
         fact = holding_fact(old) if operation == "ARCHIVE" else {k: change[k] for k in ("quantity", "total_cost")}
+        lots = change.get('purchase_lots', old.purchase_lots if old else None)
+        if lots is not None:
+            fact['purchase_lots'] = purchase_lots(lots, scaled(fact['quantity']['face_amount'], MONEY),
+                scaled(fact['total_cost'], MONEY), as_of=candidate['as_of'])
         classification = {"module": "bond", "bond_code": change["bond_code"] if operation == "CREATE" else identities[identity].instrument.bond_code}
         changes.append({"holding_id": identity, "operation": operation, "old_revision": str(old.pk) if old else None,
             "old": {**holding_fact(old), **classification, "archived": False} if old else None,
@@ -135,4 +165,4 @@ def write_revision(identity, old, fact, confirmation, operation, *, carry=False)
         original_units_scaled=scaled(value["original_units"], ORIGINAL_UNITS) if converted else None,
         face_value_per_unit_minor=scaled(value["face_value_per_unit"], MONEY) if converted else None,
         unit_source_kind="USER_MANUAL" if converted else None, unit_source_confirmation=source,
-        total_cost_minor=scaled(fact["total_cost"], MONEY), operation=operation)
+        total_cost_minor=scaled(fact["total_cost"], MONEY), purchase_lots=fact.get('purchase_lots'), operation=operation)
