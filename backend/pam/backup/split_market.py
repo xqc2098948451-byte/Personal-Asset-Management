@@ -44,7 +44,7 @@ def _snapshot_contract(database):
     # source or any new business/intent data always chooses the explicit v2.
     additive = ('market_yieldbenchmarksnapshot', 'market_yieldcollectionattempt',
                 'market_yieldwirereceipt', 'market_yieldcollectionresult', 'market_dailyreferencesnapshot',
-                'market_dailyreferenceattempt', 'market_dailyreferenceresult')
+                'market_dailyreferenceattempt', 'market_dailyreferenceresult', 'market_fundfeesnapshot','market_fundfeeattempt','market_fundfeeresult')
     if any(database.execute(f'PRAGMA table_info("{table}")').fetchone() and
             database.execute(f'SELECT 1 FROM "{table}" LIMIT 1').fetchone() for table in additive):
         return _contract_for_version(2)
@@ -350,11 +350,11 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
-    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION
+    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION
     if contract.SCHEMA_VERSION==2 and any((table in tables)!=(list(migration)in manifest['migrations']) for table,migration in (
             ('market_bondreferencesnapshot',REFERENCE_MIGRATION),('market_bondmetricsnapshot',METRIC_MIGRATION),
             ('market_funddisclosure',FUND_DISCLOSURE_MIGRATION),('market_yieldbenchmarksnapshot',YIELD_MIGRATION),
-            ('market_dailyreferencesnapshot',DAILY_REFERENCE_MIGRATION))):
+            ('market_dailyreferencesnapshot',DAILY_REFERENCE_MIGRATION),('market_fundfeesnapshot',FUND_FEE_MIGRATION))):
         raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
     if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-'))
@@ -433,10 +433,20 @@ def _validate_projection(manifest, tables, personal_tables=None):
                 not 0 <= omitted <= source or source - omitted != len(tables[table]['rows']) or
                 not personal.SHA256.fullmatch(projection['source_table_hashes'][table])):
             raise RestoreInvalid('MARKET_LATEST projection count/hash differs.')
-    audit_inventories = (set(contract.AUDIT_ONLY),)
+    audit_inventory = set(contract.AUDIT_ONLY)
     if contract.SCHEMA_VERSION == 2:
-        audit_inventories += (set(contract.AUDIT_ONLY) - set(contract.YIELD_RUNTIME_AUDIT),)
-    if type(projection['audit_only']) is not dict or set(projection['audit_only']) not in audit_inventories:
+        from .schema_compat import (YIELD_RUNTIME_MIGRATION, DAILY_REFERENCE_MIGRATION,
+            FUND_FEE_MIGRATION)
+        # A good historical archive predates audit tables added by later
+        # migrations. Bind each inventory to its recorded, trusted schema;
+        # current archives must still include every current audit summary.
+        for migration, audit_tables in (
+                (YIELD_RUNTIME_MIGRATION, contract.YIELD_RUNTIME_AUDIT),
+                (DAILY_REFERENCE_MIGRATION, ('market_dailyreferenceattempt', 'market_dailyreferenceresult')),
+                (FUND_FEE_MIGRATION, ('market_fundfeeattempt', 'market_fundfeeresult'))):
+            if list(migration) not in manifest['migrations']:
+                audit_inventory.difference_update(audit_tables)
+    if type(projection['audit_only']) is not dict or set(projection['audit_only']) != audit_inventory:
         raise RestoreInvalid('MARKET_LATEST audit inventory differs.')
     for info in projection['audit_only'].values():
         if (type(info) is not dict or set(info) != {'count', 'sha256'} or type(info['count']) is not int or

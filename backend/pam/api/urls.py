@@ -5,9 +5,11 @@ from . import history_mutations
 from . import system, bond_market, calendars
 from .daily_references import daily_references
 from . import fund_checks
+from .fund_fees import fund_fees
 
 app_name = 'asset_read'
 urlpatterns = [
+    path('fund-fees/', fund_fees, name='fund-fees'),
     path('market-references/', daily_references, name='market-references'),
     path('system/health/', system.health, name='system-health'),
     path('system/settings/', system.settings, name='system-settings'),

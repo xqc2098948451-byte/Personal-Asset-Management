@@ -1,7 +1,7 @@
 from datetime import date, datetime, timezone
 import pytest
-from pam.market.daily_reference_contracts import feed_catalog, source_spec
-from pam.market.daily_reference_parsers import parse_close
+from pam.market.daily_reference_legacy_contracts import feed_catalog, source_spec
+from pam.market.daily_reference_legacy_parsers import parse_close
 
 AT = datetime(2026, 11, 4, 3, tzinfo=timezone.utc)
 

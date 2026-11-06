@@ -80,7 +80,10 @@ export function parseCandidate(value: unknown): Candidate {
   exact(parameters, Object.keys(specs)); exact(goal, Object.keys(goalFields))
   for (const [key, spec] of Object.entries(specs)) {
     const entry = object(parameters[key]); exact(entry, ['type', 'unit', 'value'])
-    assert(entry.type === spec.type && entry.unit === spec.unit); validValue(entry.value, spec)
+    assert(entry.type === spec.type && entry.unit === spec.unit)
+    const readSpec = key === 'bond.ytm.mode' && entry.value === 'MARKET_MEDIAN'
+      ? { ...spec, choices: [...spec.choices, 'MARKET_MEDIAN'] } : spec
+    validValue(entry.value, readSpec)
   }
   for (const [key, spec] of Object.entries(goalFields)) validValue(goal[key], spec)
   return copy(data) as unknown as Candidate
@@ -137,6 +140,8 @@ function parsePreview(value: unknown, before: Candidate, requested: Candidate): 
   return { ...data, candidate } as unknown as Preview
 }
 function errorText(error: unknown): string {
+  if (error instanceof ApiError && error.code === 'YTM_MODE_RETIRED') return '旧版YTM控制模式已停用，请选择加权基准、固定区间或禁用。'
+  if (error instanceof ApiError && error.code === 'YTM_REFERENCE_RETIRED') return '旧参考参数已停用，请清除后重新保存。'
   if (error instanceof ApiError) {
     if (error.status === 409) return `版本、数据或预览已失效（${error.code}），草稿已保留，请重新预览。`
     if (error.code === 'INVALID_STRATEGY_SCHEMA') {

@@ -16,11 +16,12 @@ from .source_policy import ClockSample
 
 
 class BoundedReferenceTransport:
-    def __init__(self, *, guard):
+    def __init__(self, *, guard, spec_for=source_spec):
         self.guard = guard
+        self.spec_for = spec_for
 
     def __call__(self, key, url):
-        spec = source_spec(key)
+        spec = self.spec_for(key)
         if url not in (f"https://{spec.host}{path}" for path in spec.paths):
             raise ValueError("REFERENCE_REQUEST_REJECTED")
         parts = urlsplit(url)
@@ -31,7 +32,8 @@ class BoundedReferenceTransport:
         deadline = sample().mono + 30
         protocol = h11.Connection(h11.CLIENT, max_incomplete_event_size=16384)
         wire = protocol.send(h11.Request(method=b"GET", target=target.encode("ascii"), headers=[
-            (b"Host", spec.host.encode("ascii")), (b"Accept", b"text/html"), (b"Accept-Encoding", b"identity"),
+            (b"Host", spec.host.encode("ascii")), (b"Accept", b"*/*"), (b"Accept-Encoding", b"identity"),
+            (b"Referer", ("https://finance.sina.com.cn/futures/quotes/XAU.shtml" if key=='XAU_CFD' else "https://quote.eastmoney.com/" if key in ('SP500','NASDAQ100') else 'https://'+spec.host+'/').encode('ascii')),
             (b"Connection", b"close"), (b"User-Agent", b"PAM-Official-Transport/1")]))
         wire += protocol.send(h11.EndOfMessage())
         tls = None
@@ -119,7 +121,7 @@ def run_daily_references(*, at, guard, write_guard, transport=None, initial=Fals
             if not _window(key, now, initial) or target_date(key, now) != day:
                 return None
             local_date = now.astimezone(SHANGHAI).date()
-            if initial and Attempt.objects.filter(feed_key=key, initial=True).exists():
+            if initial and Attempt.objects.filter(feed_key=key, host=host, initial=True).exists():
                 return None
             if Snapshot.objects.filter(feed_key=key, business_date__gte=day).exists():
                 return None
@@ -157,7 +159,7 @@ def run_daily_references(*, at, guard, write_guard, transport=None, initial=Fals
                 reason, retry_at = "REFERENCE_RETRY_AFTER", _retry(response["feedback"], captured)
             elif (response.get("status") != 200 or type(response.get("body")) is not bytes
                     or not 0 < len(response["body"]) <= MAX_BYTES
-                    or response.get("mime", "").split(";",1)[0].strip().lower() != "text/html"):
+                    or response.get("mime", "").split(";",1)[0].strip().lower() not in source_spec(key).mime_types):
                 reason = "REFERENCE_HTTP_REJECTED"
             else:
                 try:

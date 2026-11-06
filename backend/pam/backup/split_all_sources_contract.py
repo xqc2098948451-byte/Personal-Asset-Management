@@ -39,6 +39,7 @@ TABLES = {**legacy.TABLES,
 'market_funddisclosure': tuple('id source_id evidence_id catalog_evidence_id kind parent_code document_id source_date payload payload_hash observed_at'.split()),
 'market_yieldbenchmarksnapshot': tuple('id business_date payload payload_hash captured_at'.split()),
 'market_dailyreferencesnapshot': tuple('id feed_key business_date payload payload_hash captured_at'.split()),
+'market_fundfeesnapshot': tuple('id code payload payload_hash captured_at'.split()),
 'market_bondmetricsnapshot': tuple('id quote_id reference_id input_key payload payload_hash computed_at'.split()),
 'market_bondreferencesnapshot': tuple('id source_id evidence_id code payload payload_hash observed_at'.split()),
 'market_pinrelease': tuple('group owner_id reason released_at'.split()),
@@ -72,12 +73,14 @@ YIELD_RUNTIME_AUDIT = {
 AUDIT_ONLY = {**legacy.AUDIT_ONLY, **YIELD_RUNTIME_AUDIT,
 'market_dailyreferenceattempt': tuple('id feed_key local_date sequence host request_url requested_date claimed_at initial'.split()),
 'market_dailyreferenceresult': tuple('id attempt_id status reason completed_at retry_at snapshot_id'.split()),
+'market_fundfeeattempt': tuple('id code local_date sequence host request_url claimed_at initial'.split()),
+'market_fundfeeresult': tuple('id attempt_id status reason completed_at retry_at snapshot_id'.split()),
 'market_bondquoterefreshstate': tuple('source_id snapshot_id raw_evidence_id request_context_date outcome attempted_at'.split()),
 }
 UNSUPPORTED = ('bondquoterefreshstate',)
 
 
-OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot')
+OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot')
 
 
 def records(tables, table):
@@ -86,7 +89,7 @@ def records(tables, table):
 
 
 def read_tables(database, allowlist=TABLES):
-    for table in (*OPTIONAL_TABLES, *YIELD_RUNTIME_AUDIT, 'market_dailyreferenceattempt', 'market_dailyreferenceresult'):
+    for table in (*OPTIONAL_TABLES, *YIELD_RUNTIME_AUDIT, 'market_dailyreferenceattempt', 'market_dailyreferenceresult','market_fundfeeattempt','market_fundfeeresult'):
         if table in allowlist and not database.execute('PRAGMA table_info('+table+')').fetchone():
             allowlist={k:v for k,v in allowlist.items()if k!=table}
     return legacy.read_tables(database, allowlist)
@@ -94,6 +97,8 @@ def read_tables(database, allowlist=TABLES):
 
 def validate_tables(tables):
     allowlist={k:v for k,v in TABLES.items()if k in tables or k not in OPTIONAL_TABLES}
+    if 'market_fundfeesnapshot' in tables and 'market_dailyreferencesnapshot' not in tables:
+        raise RestoreInvalid('MARKET_LATEST impossible fund fee schema prefix.')
     if 'market_dailyreferencesnapshot' in tables and 'market_yieldbenchmarksnapshot' not in tables:
         raise RestoreInvalid('MARKET_LATEST impossible daily reference schema prefix.')
     if 'market_yieldbenchmarksnapshot' in tables and 'market_funddisclosure' not in tables:
@@ -306,7 +311,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         # Each clean method here is archive-local, with no ORM query. Related
         # objects were resolved above; the archive cannot cause a live DB read.
         for table in ('market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
-            'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_funduniversesnapshot',
+            'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
             'market_funduniversevalidationclosure','market_purchaseconstraintobservation','market_purchaseconstraintartifact',
             'market_purchaseconstraintvalidationwindow','market_purchaseconstraintvalidationclosure','market_rawbodywriteintent'):
@@ -317,6 +322,8 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
             raise ValueError('Yield bundle lies after snapshot cutoff')
         if any(obj.captured_at>cutoff for obj in objects['market_dailyreferencesnapshot'].values()):
             raise ValueError('Daily reference lies after snapshot cutoff')
+        if any(obj.captured_at>cutoff for obj in objects['market_fundfeesnapshot'].values()):
+            raise ValueError('Fund fee lies after snapshot cutoff')
         from .calculation_closure import validate_yield_closure
         validate_yield_closure(objects['market_yieldbenchmarksnapshot'], personal_tables)
         from pam.market.universe_store import _official_dates
@@ -530,7 +537,10 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
     selected={t:set() for t in TABLES}
     index={t:{r[TABLES[t][0]]:r for r in values} for t,values in rows.items()}
     def take(t,r): selected[t].add(r[TABLES[t][0]])
-    for key in ('SP500', 'NASDAQ100', 'SGE_AU9999'):
+    for code in {r['code'] for r in rows['market_fundfeesnapshot']}:
+        values=[r for r in rows['market_fundfeesnapshot'] if r['code']==code]
+        take('market_fundfeesnapshot',max(values,key=lambda r:(r['captured_at'],r['id'])))
+    for key in ('SP500', 'NASDAQ100', 'SGE_AU9999','XAU_CFD'):
         values = [r for r in rows['market_dailyreferencesnapshot'] if r['feed_key'] == key]
         if values:
             take('market_dailyreferencesnapshot', max(values, key=lambda r: (r['business_date'], r['captured_at'], r['id'])))
@@ -732,7 +742,7 @@ def import_projection(database, tables):
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
         'market_bondsourceadmission','market_rawbody','market_rawmarketevidence','market_observation',
         'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord','market_funddisclosure',
-        'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot',
+        'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot',
         'market_funduniversesnapshot','market_funduniversemember','market_funduniverseartifact',
         'market_funduniversevalidationwindow','market_funduniversevalidationclosure',
         'market_purchaseconstraintobservation','market_purchaseconstraintartifact',

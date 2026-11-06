@@ -36,7 +36,7 @@ useAutoRefresh(refresh, () => page.busy.value)
     </section>
     <section class="common-card"><div class="read-card-heading"><h2>持仓黄金</h2><button type="button" @click="manual?.addHolding()">添加</button></div>
       <p class="read-note">仅跟踪当前投资基金。最新净值来自本次估值捕获的官方单位净值；黄金参考行情不替代基金净值。</p>
-      <HoldingsTable compact editable hide-classification hide-archive :rows="data.funds" @edit="manual?.editHolding($event)" />
+      <HoldingsTable compact editable hide-classification hide-archive :transport="client" :rows="data.funds" @edit="manual?.editHolding($event)" />
     </section>
     <section class="common-card"><div class="read-card-heading"><h2>定投计划</h2><button type="button" @click="manual?.addDca()">添加</button></div>
       <DcaTable editable :rows="data.dca_plans" :holdings="data.funds" @edit="manual?.editDca($event)" /></section>

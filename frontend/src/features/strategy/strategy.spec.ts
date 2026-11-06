@@ -77,7 +77,8 @@ describe('complete immutable strategy DTO and exact units', () => {
       expect(Object.keys(fields).sort()).toEqual(Object.keys(schema).sort())
       for (const [key, spec] of Object.entries(schema)) {
         expect(fields[key]).toMatchObject({ type: spec.type, unit: spec.unit, nullable: spec.nullable,
-          scale: spec.scale, minimum: spec.minimum, maximum: spec.maximum, choices: spec.choices })
+          scale: spec.scale, minimum: spec.minimum, maximum: spec.maximum,
+          choices: key === 'bond.ytm.mode' ? ['WEIGHTED_BENCHMARK', 'FIXED_RANGE', 'DISABLED'] : spec.choices })
       }
     }
     check(parameterFields, contract.parameters); check(goalFields, contract.goal)
@@ -199,7 +200,7 @@ describe('preview and explicit append-only publication', () => {
   it('shows inline values, hides freshness settings and keeps version history read only', async () => {
     const test = setup(), view = mount(StrategyView, { props: { client: test.client } })
     await flushPromises()
-    expect(view.findAll('[data-strategy-field]')).toHaveLength(54)
+    expect(view.findAll('[data-strategy-field]')).toHaveLength(49)
     expect(view.text()).toContain('未配置')
     expect(view.find('[data-strategy-field="freshness.cash.max_age"]').exists()).toBe(false)
     expect(view.find('[data-strategy-field="allocation.equity.lower"] input').exists()).toBe(false)

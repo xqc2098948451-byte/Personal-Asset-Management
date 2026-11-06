@@ -16,8 +16,8 @@ def test_backup_keeps_only_latest_per_feed_and_its_exact_raw_body(strategy_disk)
     at = datetime(2026,11,4,10,tzinfo=timezone.utc)
     for day, value in [('2026-11-02', '9'), ('2026-11-03', '10')]:
         body = fred(values=[(day, value),('2026-10-30','8')])
-        payload = build_payload('SP500', request_url('SP500',date(2026,11,3)),body,
-            captured_at=at, requested_date=date(2026,11,3))
+        payload = build_payload('SP500', request_url('SP500',date(2026,11,3),legacy=True),body,
+            captured_at=at, requested_date=date(2026,11,3),legacy=True)
         DailyReferenceSnapshot.objects.create(feed_key='SP500',business_date=date.fromisoformat(day),
             payload=payload,payload_hash=digest(payload),captured_at=at)
     with sqlite3.connect(strategy_disk) as database:

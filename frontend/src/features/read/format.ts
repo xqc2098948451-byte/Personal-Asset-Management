@@ -14,7 +14,7 @@ export const names: Record<string, string> = { equity: '股票', bond: '债券',
   NOT_APPLICABLE: '不适用', ORIGINAL: '原件', CURRENT_CORRECTED_VIEW: '当前更正视图',
   MARKET_RECOVERED: '市场状态恢复', STRATEGY_SUPERSEDED: '策略版本替代',
   YES: '是', NO: '否', HOLDING: '基金持仓', CASH: '现金', NONE: '无', MISSING: '缺失', CONFLICT: '冲突',
-  COMPLETE: '完整', INCOMPLETE: '不完整', MARKET_MEDIAN: '市场中位数参考', WEIGHTED_BENCHMARK: '加权基准', FIXED_RANGE: '固定区间', DISABLED: '关闭',
+  COMPLETE: '完整', INCOMPLETE: '不完整', MARKET_MEDIAN: '已停用的旧模式', WEIGHTED_BENCHMARK: '加权基准', FIXED_RANGE: '固定区间', DISABLED: '关闭',
   account: '账户事实', nav: '基金净值', valuation_reference: '估值参考',
 }
 export const label = (value: string | null | undefined): string => value == null || value === '' ? '未提供' : value.startsWith('holding_') ? '持仓' : names[value] ?? value

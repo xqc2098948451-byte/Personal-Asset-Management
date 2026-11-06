@@ -51,7 +51,7 @@ describe('strategy validation explains the rejected fields without changing the 
     ['missing fixed YTM bounds', { 'bond.ytm.mode': 'FIXED_RANGE' }, 'bond.ytm.lower'],
     ['reversed maturity interval', { 'bond.ytm.mode': 'MARKET_MEDIAN', 'bond.ytm.reference.maturity_lower': '4', 'bond.ytm.reference.maturity_upper': '1' }, 'bond.ytm.reference.maturity_lower'],
     ['disabled YTM tolerance', { 'bond.ytm.mode': 'DISABLED', 'bond.ytm.lower_tolerance': '0' }, 'bond.ytm.lower_tolerance'],
-    ['median with fixed limits', { 'bond.ytm.mode': 'MARKET_MEDIAN', 'bond.ytm.lower': '0.01', 'bond.ytm.upper': '0.02' }, 'bond.ytm.lower'],
+    ['retired mode with fixed limits', { 'bond.ytm.mode': 'MARKET_MEDIAN', 'bond.ytm.lower': '0.01', 'bond.ytm.upper': '0.02' }, 'bond.ytm.mode'],
     ['fixed with reference', { 'bond.ytm.mode': 'FIXED_RANGE', 'bond.ytm.lower': '-0.01', 'bond.ytm.upper': '0.02', 'bond.ytm.reference.currency': 'CNY' }, 'bond.ytm.reference.currency'],
     ['missing day count', { 'freshness.gold_market.max_age': null }, 'freshness.gold_market.max_age'],
     ['calendar day with trading calendar', { 'freshness.gold_market.basis': 'CALENDAR_DAYS', 'freshness.gold_market.calendar': 'synthetic_v1' }, 'freshness.gold_market.calendar'],
@@ -108,9 +108,9 @@ describe('strategy validation explains the rejected fields without changing the 
     expect(h.posts).toHaveLength(0)
   })
 
-  it('allows optional median references and trading calendars and explains unknown server rejection honestly', async () => {
+  it('allows weighted mode without old references and explains unknown server rejection honestly', async () => {
     const h = setup(); await h.model.load()
-    h.model.setParameter('bond.ytm.mode', 'MARKET_MEDIAN')
+    h.model.setParameter('bond.ytm.mode', 'WEIGHTED_BENCHMARK')
     h.model.setParameter('freshness.equity_market.calendar', null)
     h.model.setParameter('rebalance.months', [10, 4])
     await h.model.previewChanges()

@@ -19,6 +19,11 @@ def digest(payload):
 
 def target_date(key, at):
     require_utc(at)
+    if key=='XAU_CFD':
+        local=at.astimezone(ZoneInfo('America/New_York'))
+        cutoff=local.date()-timedelta(days=local.time()<time(18))
+        while cutoff.weekday()>=5: cutoff-=timedelta(days=1)
+        return cutoff
     calendar = get_calendar(feed(key)["calendar"])
     local = at.astimezone(ZoneInfo(calendar.timezone))
     cutoff = local.date() - timedelta(days=local.time() < time(18 if key == "SGE_AU9999" else 16))
@@ -27,8 +32,11 @@ def target_date(key, at):
     return max(day for day in calendar.trading_dates if day <= cutoff)
 
 
-def request_url(key, day):
-    spec = source_spec(key)
+def request_url(key, day, *, legacy=False):
+    if legacy:
+        from .daily_reference_legacy_contracts import source_spec as specs
+        spec=specs(key)
+    else: spec = source_spec(key)
     path = sge_path(day) if key == "SGE_AU9999" else spec.paths[0]
     if path not in spec.paths:
         raise ValueError("REFERENCE_REQUEST_OUTSIDE_SCOPE")
@@ -38,24 +46,31 @@ def request_url(key, day):
 def validate_attempt(row):
     require_utc(row.claimed_at)
     local = row.claimed_at.astimezone(SHANGHAI)
-    spec = source_spec(row.feed_key)
+    legacy=row.host=='fred.stlouisfed.org'
+    if legacy:
+        from .daily_reference_legacy_contracts import source_spec as specs
+        spec=specs(row.feed_key)
+    else: spec=source_spec(row.feed_key)
     if (row.local_date != local.date() or type(row.requested_date) is not date
             or row.requested_date != target_date(row.feed_key, row.claimed_at)
             or type(row.sequence) is not int or row.sequence not in (1, 2)
             or type(row.initial) is not bool or row.host != spec.host
-            or row.request_url != request_url(row.feed_key, row.requested_date)
+            or row.request_url != request_url(row.feed_key, row.requested_date,legacy=legacy)
             or not row.initial and not time(8) <= local.time() < time(19, 15)
             or not row.initial and local.hour < (18 if row.feed_key == "SGE_AU9999" else 10)):
         raise ValueError("REFERENCE_ATTEMPT_BINDING")
 
 
-def build_payload(key, url, body, *, captured_at, requested_date):
-    if url != request_url(key, requested_date):
+def build_payload(key, url, body, *, captured_at, requested_date, legacy=False):
+    if url != request_url(key, requested_date,legacy=legacy):
         raise ValueError("REFERENCE_REQUEST_BINDING")
-    parsed = parse_close(key, body, captured_at=captured_at, requested_date=requested_date)
+    parser=parse_close
+    if legacy:
+        from .daily_reference_legacy_parsers import parse_close as parser
+    parsed = parser(key, body, captured_at=captured_at, requested_date=requested_date)
     if date.fromisoformat(parsed["business_date"]) > requested_date:
         raise ValueError("REFERENCE_SOURCE_DATE_AHEAD")
-    return dict(version=VERSION, source_url=url, source_id=source_spec(key).identifier,
+    return dict(version='DAILY_MARKET_REFERENCE_V1' if legacy else VERSION, source_url=url, source_id=source_spec(key).identifier,
         requested_date=requested_date.isoformat(), raw_body=body.decode("utf-8"),
         body_sha256=sha256(body).hexdigest(), parsed=parsed)
 
@@ -64,7 +79,7 @@ def validate_snapshot(row):
     require_utc(row.captured_at)
     payload = row.payload
     expected = build_payload(row.feed_key, payload["source_url"], payload["raw_body"].encode("utf-8"),
-        captured_at=row.captured_at, requested_date=date.fromisoformat(payload["requested_date"]))
+        captured_at=row.captured_at, requested_date=date.fromisoformat(payload["requested_date"]),legacy=payload.get('version')=='DAILY_MARKET_REFERENCE_V1')
     if row.business_date.isoformat() != expected["parsed"]["business_date"] or payload != expected or row.payload_hash != digest(expected):
         raise ValueError("REFERENCE_SNAPSHOT_BINDING")
 
@@ -100,6 +115,10 @@ def read_daily_references(*, at):
         latest = DailyReferenceSnapshot.objects.filter(feed_key=item["key"], captured_at__lte=at).order_by("-business_date").first()
         attempt = DailyReferenceAttempt.objects.filter(feed_key=item["key"], claimed_at__lte=at).order_by("-claimed_at").first()
         if latest:
+            if latest.payload['version']=='DAILY_MARKET_REFERENCE_V1':
+                from .daily_reference_legacy_contracts import feed as old_feed
+                prior=old_feed(item['key'])
+                row.update(source=prior['source'],source_url=prior['source_url'])
             # Snapshot is immutable and validated at publication/restore; GET
             # reads stored normalized values, never reparses full source pages.
             row.update({key: latest.payload["parsed"][key] for key in ("close", "change", "change_percent", "business_date")})

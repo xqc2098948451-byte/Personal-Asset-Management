@@ -7,7 +7,7 @@ from pam.backup import split_all_sources_contract as backup
 
 def test_current_and_previous_market_migration_prefixes():
     current = set(MigrationLoader(None).disk_migrations)
-    previous = current - {("market", "0026_daily_market_references")}
+    previous = current - {("market", "0026_daily_market_references"),("market", "0027_fund_fee_references"),("market", "0028_mainland_daily_references")}
     assert trusted_migrations([list(item) for item in sorted(previous)])
     # A migration hole under a retained child is never a valid prefix.
     assert not trusted_migrations([list(item) for item in sorted(current - {("market", "0025_yield_collection")})])

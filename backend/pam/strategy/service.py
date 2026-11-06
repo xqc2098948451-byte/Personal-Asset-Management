@@ -69,6 +69,16 @@ def _base(base_version, generation):
 
 
 def _candidate(value):
+    # New writes retire this control. Canonical historical decoding and backup
+    # verification keep their original values and hashes.
+    parameters = value.get('parameters') if isinstance(value, dict) else None
+    if isinstance(parameters, dict):
+        mode = parameters.get('bond.ytm.mode')
+        if isinstance(mode, dict) and mode.get('value') == 'MARKET_MEDIAN':
+            raise StrategyError('YTM_MODE_RETIRED')
+        if any(key.startswith('bond.ytm.reference.') and isinstance(entry, dict)
+               and entry.get('value') is not None for key, entry in parameters.items() if isinstance(key, str)):
+            raise StrategyError('YTM_REFERENCE_RETIRED')
     try:
         return normalize_candidate(value)
     except (ValueError, TypeError):
