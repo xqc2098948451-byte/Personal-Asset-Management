@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { operationalReason } from './format'
+import { operationalReason, operationalLabel } from './format'
 
 describe('operational explanation', () => {
+  it('names the EID product-summary source clearly', () => {
+    expect(operationalLabel('EID_PRODUCT_SUMMARIES')).toBe('基金官方资料概要')
+  })
   it.each([
     ['JOB_ERROR', '作业执行失败'], ['DB_LOCKED', '数据库正忙'], ['CALENDAR_UNKNOWN', '交易日历'],
     ['UNBOUND_SOURCE_RECORDS', '未绑定运行策略'], ['SOURCE05_BUDGET_UNAVAILABLE', '预算'],

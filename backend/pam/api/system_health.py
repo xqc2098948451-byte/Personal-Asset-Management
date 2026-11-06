@@ -190,6 +190,18 @@ def _sources():
                 validation_status=category(validation.validation_status), new_data_date=validation.new_data_date)
                 if validation else None),
             schema_validation_status=category(source.validation_status), last_success_data_date=day))
+    from pam.market import fund_product_summary_scope
+    if fund_product_summary_scope.enabled():
+        from .fund_product_summary_health import product_summary_health
+        from django.db import DatabaseError
+        try:result.append(product_summary_health(at=timezone.now()))
+        except (ValueError,KeyError,TypeError,DatabaseError):
+            result.append(state('UNKNOWN','EID_PRODUCT_SUMMARY_HEALTH_UNAVAILABLE',
+                source_id='EID_PRODUCT_SUMMARIES',identifier='EID_PRODUCT_SUMMARIES',
+                version='EID_PRODUCT_SUMMARY_V1',collection_source_id='EID_PRODUCT_SUMMARIES',enabled=True,
+                enabled_reason='HEALTH_UNAVAILABLE',evidence_kind=None,evidence_scope=None,validation_record=None,
+                last_attempt_at=None,last_outcome=None,error_category='EID_PRODUCT_SUMMARY_HEALTH_UNAVAILABLE',
+                schema_validation_status='UNKNOWN',last_success_data_date=None))
     return result
 
 
@@ -373,10 +385,12 @@ def read_system_health(owner_id) -> SystemHealthDTO:
     summary = job_health.read_health()
     if summary.database not in {'HEALTHY'}:
         raise ValueError('Database evidence unavailable.')
+    # The collection profile also loads independent source configuration.
+    # Discover it before projecting sources, including on a fresh web process.
+    confirmed = _confirmed_collection()
     sources, jobs = _sources(), _jobs()
     from .yield_health import read_yield_health
     collectors = dict(jobs=jobs, sources=sources, weighted_yield=read_yield_health())
-    confirmed = _confirmed_collection()
     if confirmed is not None:
         collectors['confirmed_collection'] = confirmed
     # Last accepted date, never a timestamp from an HTTP request or the clock.

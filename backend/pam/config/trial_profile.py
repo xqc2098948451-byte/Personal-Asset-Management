@@ -188,7 +188,10 @@ def load_trial_profile(config_root, test_root, *, now=None, require_observation=
     p = strict_json(raw)
     if type(p) is dict and type(p.get('schema_version')) is int and p['schema_version'] == 2:
         from .trial_v2 import load_profile
-        return load_profile(raw, p, config, root, now=now, require_observation=require_observation, allow_expired=allow_expired)
+        result=load_profile(raw, p, config, root, now=now, require_observation=require_observation, allow_expired=allow_expired)
+        from pam.market.fund_product_summary_scope import load_from_config
+        load_from_config(config,profile=result)
+        return result
     closed(p, 'schema_version kind environment phase profile_id authority binding data jobs sources providers backup monitor limits')
     if p['schema_version'] != 1 or type(p['schema_version']) is not int or p['kind'] != 'PAMTrialProfile' or p['environment'] != 'isolated_linux_test':
         raise ValueError('Trial identity rejected.')
@@ -317,6 +320,8 @@ def load_trial_profile(config_root, test_root, *, now=None, require_observation=
         from .trial_lifecycle import validate_trial_lifetime
         record = strict_json(private_bytes(config / 'test-lifetime.json'))
         validate_trial_lifetime(result, record, now=now or datetime.now(timezone.utc), allow_expired=allow_expired)
+    from pam.market.fund_product_summary_scope import load_from_config
+    load_from_config(config,profile=result)
     return result
 
 

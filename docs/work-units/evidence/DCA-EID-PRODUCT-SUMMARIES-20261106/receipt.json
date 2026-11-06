@@ -1,0 +1,176 @@
+{
+  "records": [
+    {
+      "body_sha256": "04d2dc09ad2d0bd12be024ef86e874e7f7b84c971cebd9ef17377eb176918d08",
+      "captured_at": "2026-11-06T03:38:01.319396+00:00",
+      "catalog_sha256": "28dc05fae66b5b409e46cb73c43f5e30656f675497f981370b33ccee550d07e1",
+      "code": "017641",
+      "currency": "CNY",
+      "customer": "ORDINARY",
+      "fee_pages": [
+        4
+      ],
+      "operating_included_in_nav": true,
+      "publication_date": "2026-06-05",
+      "source_name": "中国证监会基金电子披露网站",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1502144",
+      "subscription": [
+        {
+          "kind": "RATE",
+          "lower": "0",
+          "upper": "500000",
+          "value": "0.012"
+        },
+        {
+          "kind": "RATE",
+          "lower": "500000",
+          "upper": "1000000",
+          "value": "0.008"
+        },
+        {
+          "kind": "RATE",
+          "lower": "1000000",
+          "upper": "5000000",
+          "value": "0.003"
+        },
+        {
+          "kind": "FIXED",
+          "lower": "5000000",
+          "upper": null,
+          "value": "1000"
+        }
+      ],
+      "title": "摩根标普500指数型发起式证券投资基金(QDII)（摩根标普500指数(QDII)人民币A份额）基金产品资料概要更新",
+      "verified_on": "2026-11-06",
+      "version": "EID_PRODUCT_SUMMARY_V1"
+    },
+    {
+      "body_sha256": "cc24f00561f154732f4a705921c8490b575cfdccac613901cd2eb3d0eeea0a36",
+      "captured_at": "2026-11-06T03:38:28.682657+00:00",
+      "catalog_sha256": "5ef01587c93df5b46e034e77fcb8bc51dae7779fc1a5b8260b26819b96ff9f98",
+      "code": "019172",
+      "currency": "CNY",
+      "customer": "ORDINARY",
+      "fee_pages": [
+        4
+      ],
+      "operating_included_in_nav": true,
+      "publication_date": "2026-08-26",
+      "source_name": "中国证监会基金电子披露网站",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1557691",
+      "subscription": [
+        {
+          "kind": "RATE",
+          "lower": "0",
+          "upper": "500000",
+          "value": "0.012"
+        },
+        {
+          "kind": "RATE",
+          "lower": "500000",
+          "upper": "1000000",
+          "value": "0.008"
+        },
+        {
+          "kind": "RATE",
+          "lower": "1000000",
+          "upper": "5000000",
+          "value": "0.003"
+        },
+        {
+          "kind": "FIXED",
+          "lower": "5000000",
+          "upper": null,
+          "value": "1000"
+        }
+      ],
+      "title": "摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)人民币A份额）基金产品资料概要更新",
+      "verified_on": "2026-11-06",
+      "version": "EID_PRODUCT_SUMMARY_V1"
+    },
+    {
+      "body_sha256": "ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6",
+      "captured_at": "2026-11-06T03:38:50.140772+00:00",
+      "catalog_sha256": "e8c990952118073f75ef184d1a09fd9448212b5817918bebb158f797bd9c4e99",
+      "code": "021707",
+      "currency": "CNY",
+      "customer": "ORDINARY",
+      "fee_pages": [
+        3
+      ],
+      "operating_included_in_nav": true,
+      "publication_date": "2026-08-12",
+      "source_name": "中国证监会基金电子披露网站",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1550527",
+      "subscription": [
+        {
+          "kind": "RATE",
+          "lower": "0",
+          "upper": "1000000",
+          "value": "0.012"
+        },
+        {
+          "kind": "RATE",
+          "lower": "1000000",
+          "upper": "5000000",
+          "value": "0.008"
+        },
+        {
+          "kind": "FIXED",
+          "lower": "5000000",
+          "upper": null,
+          "value": "1000"
+        }
+      ],
+      "title": "富国中证红利低波动交易型开放式指数证券投资基金发起式联接基金（A类份额）基金产品资料概要更新",
+      "verified_on": "2026-11-06",
+      "version": "EID_PRODUCT_SUMMARY_V1"
+    },
+    {
+      "body_sha256": "2b785810224648b929cddea4b858a900b48c8e613acc3373faabf39e6bb4114b",
+      "captured_at": "2026-11-06T03:39:11.981608+00:00",
+      "catalog_sha256": "c03394d0b51b8e8b34a8581f0f349a4a80fc6d1f08fba2f4187508bd08b9c332",
+      "code": "000307",
+      "currency": "CNY",
+      "customer": "ORDINARY",
+      "fee_pages": [
+        2
+      ],
+      "operating_included_in_nav": true,
+      "publication_date": "2026-09-18",
+      "source_name": "中国证监会基金电子披露网站",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1580686",
+      "subscription": [
+        {
+          "kind": "RATE",
+          "lower": "0",
+          "upper": "1000000",
+          "value": "0.007"
+        },
+        {
+          "kind": "RATE",
+          "lower": "1000000",
+          "upper": "2000000",
+          "value": "0.003"
+        },
+        {
+          "kind": "RATE",
+          "lower": "2000000",
+          "upper": "5000000",
+          "value": "0.001"
+        },
+        {
+          "kind": "FIXED",
+          "lower": "5000000",
+          "upper": null,
+          "value": "1000"
+        }
+      ],
+      "title": "易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新",
+      "verified_on": "2026-11-06",
+      "version": "EID_PRODUCT_SUMMARY_V1"
+    }
+  ],
+  "verified_on": "2026-11-06",
+  "version": "EID_PRODUCT_SUMMARY_V1"
+}

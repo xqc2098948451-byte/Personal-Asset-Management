@@ -1,5 +1,6 @@
 import { bool, day, decimal, list, nullable, oneOf, record, shape, text } from './decode'
 import { metric, reference } from './contracts'
+import { decodePurchaseTerms } from '../fund-fees/contracts'
 export const confirmation = shape({ id: text, module: text, as_of_date: day, confirmed_at: text })
 export const nav = shape({ value: nullable(decimal), unit: text, as_of_date: nullable(day), reason: nullable(text),
   valuation_binding: oneOf('IN_CURRENT_RUN', 'NOT_IN_CURRENT_RUN') })
@@ -29,7 +30,8 @@ const dcaBase = shape({ holding_id: nullable(text), plan_id: text, revision_id: 
   confirmation, valuation_binding: oneOf('IN_CURRENT_RUN') })
 export function dca(value: unknown) {
   const base = dcaBase(value), input = record(value)
-  return { ...base, fund_code: input.fund_code === undefined ? null : nullable(text)(input.fund_code) }
+  return { ...base, fund_code: input.fund_code === undefined ? null : nullable(text)(input.fund_code),
+    purchase_terms: input.purchase_terms === undefined || input.purchase_terms === null ? undefined : decodePurchaseTerms(input.purchase_terms) }
 }
 export type Dca = ReturnType<typeof dca>
 export const holdings = list(holding)

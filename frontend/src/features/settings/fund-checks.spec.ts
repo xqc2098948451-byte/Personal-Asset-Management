@@ -20,6 +20,14 @@ function setup(rows = [row('first')]) {
 }
 
 describe('fund calculation checks', () => {
+  it('distinguishes confirmed plan fees from unknown plan fees', async () => {
+    const h = setup([])
+    h.data.upcoming[0]!.fee_status = 'FEE_CONFIRMED'
+    const view = mount(FundChecks, { props: { transport: h.transport } }); await flushPromises()
+    expect(view.text()).toContain('申购费用已确认')
+    expect(view.text()).not.toContain('申购费用未知')
+    view.unmount()
+  })
   it('starts collapsed, groups monthly differences and keeps unknown fee and timing evidence explicit', async () => {
     const h = setup([row('november'), row('october', '2026-10')])
     const view = mount(FundChecks, { props: { transport: h.transport } }); await flushPromises()

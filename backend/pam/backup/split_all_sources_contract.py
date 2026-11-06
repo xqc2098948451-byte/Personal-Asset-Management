@@ -65,6 +65,14 @@ TABLES = {**legacy.TABLES,
 'market_bondquotepublication': tuple('id snapshot_id created_at'.split()),
 'market_bondquotecurrent': tuple('id source_id instrument_code side price_basis currency face_unit quote_id previous_quote_id'.split()),
 }
+PRODUCT_SUMMARY_TABLES = {
+'market_fundproductsummaryattempt': tuple('id code local_date claimed_at'.split()),
+'market_fundproductsummaryevidence': tuple('id attempt_id kind request_url body_id mime_type captured_at'.split()),
+'market_fundproductsummarysnapshot': tuple('id code payload payload_hash document_id observed_at'.split()),
+'market_fundproductsummaryresult': tuple('id attempt_id status reason completed_at snapshot_id'.split()),
+}
+TABLES.update(PRODUCT_SUMMARY_TABLES)
+
 YIELD_RUNTIME_AUDIT = {
 'market_yieldcollectionattempt': tuple('id local_date claimed_at source_key request_budget'.split()),
 'market_yieldwirereceipt': tuple('id attempt_id sequence request_url claimed_at'.split()),
@@ -80,7 +88,7 @@ AUDIT_ONLY = {**legacy.AUDIT_ONLY, **YIELD_RUNTIME_AUDIT,
 UNSUPPORTED = ('bondquoterefreshstate',)
 
 
-OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot')
+OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot',*PRODUCT_SUMMARY_TABLES)
 
 
 def records(tables, table):
@@ -97,6 +105,9 @@ def read_tables(database, allowlist=TABLES):
 
 def validate_tables(tables):
     allowlist={k:v for k,v in TABLES.items()if k in tables or k not in OPTIONAL_TABLES}
+    present=set(PRODUCT_SUMMARY_TABLES)&set(tables)
+    if present and (present!=set(PRODUCT_SUMMARY_TABLES) or 'market_fundfeesnapshot' not in tables):
+        raise RestoreInvalid('MARKET_LATEST impossible product-summary schema prefix.')
     if 'market_fundfeesnapshot' in tables and 'market_dailyreferencesnapshot' not in tables:
         raise RestoreInvalid('MARKET_LATEST impossible fund fee schema prefix.')
     if 'market_dailyreferencesnapshot' in tables and 'market_yieldbenchmarksnapshot' not in tables:
@@ -150,7 +161,7 @@ def _objects(tables):
 
 
 NEW_OWNERS = frozenset(('wu014-fund-universe','wu016-purchase-constraints','WU017_BOND_QUOTE',
-    'SOURCE05_SOURCE_VALIDATION','bond-contract-current','bond-contract-validation','bond-contract-history','bond-reference-current','fund-live-disclosures'))
+    'SOURCE05_SOURCE_VALIDATION','bond-contract-current','bond-contract-validation','bond-contract-history','bond-reference-current','fund-live-disclosures','EID_PRODUCT_SUMMARY_HISTORY'))
 
 
 def _table(table, rows):
@@ -205,6 +216,10 @@ def _owner_supported(owner, reference, tables, personal_tables):
     elif owner=='bond-contract-validation': return reference=='SOURCE06_WU018_IMPLEMENTATION_RC_WINDOW'
     elif owner=='bond-reference-current': return has('market_bondreferencesnapshot','id',UUID(reference).hex)
     elif owner=='fund-live-disclosures': return has('market_funddisclosure','id',UUID(reference).hex)
+    elif owner=='EID_PRODUCT_SUMMARY_HISTORY':
+        kind,sep,identity=reference.partition(':')
+        try: return kind=='EID_SUMMARY' and bool(sep) and has('market_fundproductsummaryevidence','id',UUID(identity).hex)
+        except (ValueError,TypeError): return False
     elif owner=='SOURCE05_SOURCE_VALIDATION':
         for row in records(tables,'market_rawbodywriteintent'):
             if row['state']!='PUBLISHED' or row['published_evidence_id'] is None: continue
@@ -310,7 +325,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 or any(getattr(body,k) is not None for k in TABLES['market_rawbody'][3:])): raise ValueError('Required raw unavailable')
         # Each clean method here is archive-local, with no ORM query. Related
         # objects were resolved above; the archive cannot cause a live DB read.
-        for table in ('market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
+        for table in (*PRODUCT_SUMMARY_TABLES,'market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
             'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
             'market_funduniversevalidationclosure','market_purchaseconstraintobservation','market_purchaseconstraintartifact',
@@ -324,6 +339,10 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
             raise ValueError('Daily reference lies after snapshot cutoff')
         if any(obj.captured_at>cutoff for obj in objects['market_fundfeesnapshot'].values()):
             raise ValueError('Fund fee lies after snapshot cutoff')
+        for table,field in (('market_fundproductsummaryattempt','claimed_at'),('market_fundproductsummaryevidence','captured_at'),
+                ('market_fundproductsummarysnapshot','observed_at'),('market_fundproductsummaryresult','completed_at')):
+            if any(getattr(obj,field)>cutoff for obj in objects[table].values()):
+                raise ValueError('Product summary lies after snapshot cutoff')
         from .calculation_closure import validate_yield_closure
         validate_yield_closure(objects['market_yieldbenchmarksnapshot'], personal_tables)
         from pam.market.universe_store import _official_dates
@@ -429,6 +448,8 @@ def validate_projection_extra(projection,tables):
 
 
 def validate_body_provenance(tables, read_body, snapshot_at):
+    from .product_summaries import validate_originals
+    validate_originals(_objects(tables),read_body)
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
     objects=_objects(tables)
     from pam.market.fund_disclosures import parse_metadata
@@ -537,6 +558,10 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
     selected={t:set() for t in TABLES}
     index={t:{r[TABLES[t][0]]:r for r in values} for t,values in rows.items()}
     def take(t,r): selected[t].add(r[TABLES[t][0]])
+    # These originals have explicit permanent historical protection: future
+    # fee checks and accepted plan snapshots can refer to any old document.
+    for table in PRODUCT_SUMMARY_TABLES:
+        for row in rows[table]: take(table,row)
     for code in {r['code'] for r in rows['market_fundfeesnapshot']}:
         values=[r for r in rows['market_fundfeesnapshot'] if r['code']==code]
         take('market_fundfeesnapshot',max(values,key=lambda r:(r['captured_at'],r['id'])))
@@ -740,7 +765,7 @@ def import_projection(database, tables):
             ') VALUES ('+','.join('?' for _ in columns)+')',[row[c] for c in columns])
         allowed.clear()
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
-        'market_bondsourceadmission','market_rawbody','market_rawmarketevidence','market_observation',
+        'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,'market_rawmarketevidence','market_observation',
         'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord','market_funddisclosure',
         'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot',
         'market_funduniversesnapshot','market_funduniversemember','market_funduniverseartifact',

@@ -72,6 +72,8 @@ describe('shared manual drawer interactions', () => {
     const preview = client.request.mock.calls.find(([path]) => path.endsWith('/preview/'))!
     const change = (preview[1]?.body as { candidate: ManualCandidate }).candidate.dca_changes[0]!
     expect(change).toMatchObject({ operation: 'CREATE', fund_code: 'SYNTH-UNHELD' })
+    expect(change).toMatchObject({ purchase_terms: { schema_version: 1, channel: 'MANAGER_OWN_DIRECT', fee_amount: '0' } })
+    expect(wrapper.text()).toContain('净申购金额')
     expect('holding_id' in change).toBe(false)
   })
   it('opens a DCA code form when there are no holdings', async () => {
@@ -105,6 +107,7 @@ describe('shared manual drawer interactions', () => {
     const { wrapper } = drawer('gold', { kind: 'dca-edit', holdingId: independentId }, client)
     await flushPromises()
     expect(wrapper.text()).toContain('SYNTH-UNHELD')
+    expect(wrapper.text()).toContain('渠道和申购费用未知')
     expect(wrapper.find('input[aria-label="已持有份额（份）"]').exists()).toBe(false)
     await wrapper.get('input[aria-label="当前定投金额（元）"]').setValue('95')
     await button(wrapper, '预览变更').trigger('click'); await flushPromises()
@@ -548,7 +551,7 @@ describe('shared manual drawer interactions', () => {
     client.request.mockImplementation(async (path, options) => {
       const result = await originalRequest(path, options)
       if (path.endsWith('/preview/')) Object.assign(result.data, { change_summary: { holdings: [], dca_plans: [
-        { holding_id: id, operation: 'CREATE', old: null, new: { amount: value('175'), frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: '2026-10-12' } },
+        { holding_id: id, operation: 'CREATE', old: null, new: { amount: value('175'), frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: '2026-10-12', purchase_terms: { schema_version: 1, channel: 'MANAGER_OWN_DIRECT', fee_amount: '0' } } },
       ] } })
       return result
     })

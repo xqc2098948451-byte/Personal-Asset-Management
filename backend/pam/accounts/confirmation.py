@@ -47,7 +47,8 @@ def holding_fact(revision):
 def dca_fact(revision):
     return {"amount": encoded(revision.amount_minor, MONEY),
         "frequency": {"schema_version": revision.frequency_schema_version, "kind": revision.frequency_kind},
-        "active": revision.active, "effective_date": revision.effective_date.isoformat()}
+        "active": revision.active, "effective_date": revision.effective_date.isoformat(),
+        **({'purchase_terms':revision.purchase_terms} if revision.purchase_terms is not None else {})}
 
 
 def serialize_holding(revision):
@@ -254,6 +255,7 @@ def resolve(candidate, bases, actor, *, check_current):
             identity = change["plan_id"]
             old = old_plans[identity]
             new = {key: change[key] for key in ("amount", "frequency", "active", "effective_date")}
+            _project_purchase_terms(new,change,old,change['fund_code'] if old is None else old.plan.fund.fund_code)
             dca_changes.append({"plan_id": identity, "fund_code": change["fund_code"] if old is None else old.plan.fund.fund_code,
                 "operation": change["operation"], "old": dca_fact(old) if old else None, "new": new})
             continue
@@ -262,6 +264,7 @@ def resolve(candidate, bases, actor, *, check_current):
         if (change["operation"] == "CREATE") != (old is None):
             raise ConfirmationError("STALE_REVISION", 409)
         new = {key: change[key] for key in ("amount", "frequency", "active", "effective_date")}
+        _project_purchase_terms(new,change,old,creates[identity]['fund_code'] if identity in creates else identities[identity].fund.fund_code)
         dca_changes.append({"holding_id": identity, "operation": change["operation"], "old": dca_fact(old) if old else None, "new": new})
     summary = {"holdings": sorted(changes, key=lambda c: c["holding_id"]),
         "dca_plans": sorted(dca_changes, key=lambda c: c.get("holding_id", c.get("plan_id", "")))}
@@ -309,11 +312,31 @@ def _write_holding(identity, old, fact, confirmation, operation):
         conflict_status=fact["conflict_status"], operation=operation, **values)
 
 
+def _project_purchase_terms(fact, change, old, code):
+    terms=change.get('purchase_terms',old.purchase_terms if old else None)
+    if terms is None: return
+    from .dca_purchase import purchase_quote
+    try:
+        if terms['channel']=='OTHER' and terms['official_summary']['code']!=code:
+            raise ValueError('Fee/share mismatch.')
+        if terms['channel']=='OTHER' and (old is None or old.purchase_terms!=terms):
+            from pam.market.fund_product_summary_store import has_verified_summary
+            summary=terms['official_summary']
+            old_summary=old.purchase_terms.get('official_summary') if old and old.purchase_terms else None
+            if summary != old_summary and not has_verified_summary(summary):
+                raise ValueError('Official EID original not verified.')
+        purchase_quote(fact['amount']['value'],terms)
+    except (ValueError,TypeError,KeyError,ArithmeticError):
+        raise ConfirmationError('INVALID_DCA_PURCHASE_TERMS') from None
+    fact['purchase_terms']=terms
+
+
 def _write_dca(plan, old, fact, confirmation):
     return DCAPlanRevision.objects.create(plan=plan, logical_entity_type="dca_plan", logical_entity_id=plan.pk,
         previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
         source_timezone="Asia/Shanghai", amount_minor=scaled(fact["amount"], MONEY), frequency_kind=fact["frequency"]["kind"],
-        frequency_schema_version=1, active=fact["active"], effective_date=date.fromisoformat(fact["effective_date"]))
+        frequency_schema_version=1, active=fact["active"], effective_date=date.fromisoformat(fact["effective_date"]),
+        purchase_terms=fact.get('purchase_terms'))
 
 
 def commit(*, candidate, base_revisions, base_generation, preview_id, content_hash, preview_binding,

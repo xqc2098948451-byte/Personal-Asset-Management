@@ -1,2 +1,7 @@
 # Linux runtime operator files must remain executable after Windows packaging.
 ops/server/** text eol=lf
+# Preserve original EID response/PDF/extraction bytes and their recorded hashes.
+docs/work-units/evidence/DCA-EID-PRODUCT-SUMMARIES-20261106/*-catalog.json -text
+docs/work-units/evidence/DCA-EID-PRODUCT-SUMMARIES-20261106/*.pdf binary
+docs/work-units/evidence/DCA-EID-PRODUCT-SUMMARIES-20261106/*.txt binary
+backend/pam/market/data/eid-product-summaries-v1.json text eol=lf

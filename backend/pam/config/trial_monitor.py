@@ -216,7 +216,8 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         if integrity is None:
             status['reasons'].append(status['database_integrity_reason'] or 'INTEGRITY_CHECK_INCOMPLETE')
         status['failed_runs'] = _count(db.get('failed_runs'))
-        expected_keys = {job['key'] for job in profile.jobs}
+        from pam.market.fund_product_summary_scope import effective_jobs
+        expected_keys = {job['key'] for job in effective_jobs(profile)}
         for job in db.get('jobs', []):
             if job[0] not in expected_keys:
                 if job[1]:
@@ -341,7 +342,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
     elif (status['database'] == 'OK' and status['database_integrity'] == 'PASSED'
         and status['lease'] == 'CURRENT' and status['backup'] == 'LOCAL_ONLY'
         and status['tls_alive'] == 'ALIVE' and status['tls_not_after'] and status['authorization_remaining_seconds']
-        and len(status['jobs']) == len(profile.jobs) and all(item['enabled'] and item['last_success_at'] and item['overdue'] is False for item in status['jobs'])
+        and len(status['jobs']) == len(effective_jobs(profile)) and all(item['enabled'] and item['last_success_at'] and item['overdue'] is False for item in status['jobs'])
         and all(u['active'] is True and u['failed'] is False and u['restarts'] is not None for u in status['units'].values())
         and len(status['units']) == len(_units(profile)) and storage and all(v is not None for v in storage.values())
         and status['resources'].get('MemoryMax') == business_limits(profile)['memory_mib'] * 1024**2
@@ -390,7 +391,7 @@ def _public_status(status):
             return value
         if type(value) is str and len(value) <= 100 and (re.fullmatch(r'[A-Z][A-Z0-9_]{0,79}', value)
             or value in ('TrialRuntimeStatusV1', 'fund-nav-refresh', 'fund-universe-refresh', 'purchase-constraint-refresh',
-                'bond-contract-refresh', 'bond-quote-refresh', 'valuation-risk-refresh', 'monthly-snapshot')
+                'bond-contract-refresh', 'bond-quote-refresh', 'valuation-risk-refresh', 'monthly-snapshot', 'fund-product-summary-refresh')
             or re.fullmatch(r'\d{4}-\d{2}', value) or _date(value) or _hash(value)):
             return value
         return None

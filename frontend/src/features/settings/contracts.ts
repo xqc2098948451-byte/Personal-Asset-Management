@@ -1,5 +1,5 @@
 import { ApiError } from '../../api/client'
-import { bool, day, integer, invalid, list, nullable, oneOf, period, record, shape, text } from '../read/decode'
+import { bool, day, decimal, integer, invalid, list, nullable, oneOf, period, record, shape, text } from '../read/decode'
 import type { Decoder, Decoded } from '../read/decode'
 
 // Only named operational fields are admitted. No raw configuration object reaches a template.
@@ -53,6 +53,10 @@ const weightedYield = shape({ status: oneOf('HEALTHY', 'DEGRADED', 'UNKNOWN'), r
   request_count: nullable(integer), business_date: nullable(day), last_success_at: nullable(timestamp) })
 const confirmation = shape({ ...stateFields, confirmation_id: nullable(identity), period: nullable(period),
   as_of_date: nullable(day), confirmed_at: nullable(timestamp), source_kind: nullable(category) })
+const productSummaryItem = shape({ code: text, ...stateFields, origin: oneOf('EID_STORED', 'VERIFIED_PACKAGED', 'UNAVAILABLE'),
+  last_attempt_at: nullable(timestamp), checked_at: nullable(timestamp), captured_at: nullable(timestamp),
+  publication_date: nullable(day), verified_on: nullable(day), comprehensive_rate: nullable(decimal),
+  issues: optional(list(category)) })
 const maintenance = shape({ ...stateFields, event: nullable(oneOf('MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY')),
   release_ref: nullable(identity), occurred_at: nullable(timestamp) })
 export const healthData = shape({
@@ -64,9 +68,10 @@ export const healthData = shape({
     last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
     error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) })),
     sources: list(shape({ ...stateFields, source_id: identity, identifier: identity, version: identity, enabled: nullable(bool), enabled_reason: nullable(category),
-      collection_source_id: optional(oneOf('SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE05', 'SOURCE06')),
+      collection_source_id: optional(oneOf('SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE05', 'SOURCE06', 'EID_PRODUCT_SUMMARIES')),
       last_attempt_at: nullable(timestamp), last_outcome: nullable(category), evidence_kind: nullable(identity),
-      evidence_scope: nullable(oneOf('SOURCE_IDENTIFIER', 'MARKET_SOURCE_REVISION')), error_category: nullable(category),
+      evidence_scope: nullable(oneOf('SOURCE_IDENTIFIER', 'MARKET_SOURCE_REVISION', 'EXACT_CNY_SHARE')), error_category: nullable(category),
+      checked_at: optional(timestamp), captured_at: optional(timestamp), items: optional(list(productSummaryItem)),
       validation_record: nullable(sourceValidation), schema_validation_status: category, last_success_data_date: nullable(day) })) }),
   market_refresh: shape({ ...stateFields, last_success_data_date: nullable(day) }),
   account_confirmations: shape({ equity: confirmation, bond: confirmation, gold: confirmation, cash: confirmation }),

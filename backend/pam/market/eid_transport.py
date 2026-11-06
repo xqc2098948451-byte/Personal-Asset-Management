@@ -140,7 +140,8 @@ class EIDHTTP:
         self.lock, self.blocked = self._gate['lock'], False
 
     def get(self, request, *, guard):
-        if type(request) not in (EIDRequest, LiveEIDRequest) or not callable(guard) or self.blocked:
+        from .eid_product_transport import ProductSummaryRequest
+        if type(request) not in (EIDRequest, LiveEIDRequest, ProductSummaryRequest) or not callable(guard) or self.blocked:
             raise ValueError('EID request rejected or source backoff active.')
         # Revalidate the frozen typed object before deriving the only permitted URL.
         request.__post_init__()

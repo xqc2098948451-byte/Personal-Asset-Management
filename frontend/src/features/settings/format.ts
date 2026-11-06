@@ -6,6 +6,22 @@ export const when = (value: string | null | undefined) => value == null ? '未�
   hour12: false }).format(new Date(value))}（北京时间）`
 export const kind = (value: string) => ({ nav: '基金净值', fx: '汇率', index: '指数', gold: '黄金', quote: '债券报价', constraint: '申购约束', metadata_status: '元数据状态', body: '原文' })[value] ?? value
 const messages: Record<string, string> = {
+  EID_PRODUCT_SUMMARIES: '基金官方资料概要',
+  EXACT_CNY_SHARE: '精确人民币基金份额',
+  EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE: '部分基金份额的官方资料或费用字段尚未核实',
+  EID_PRODUCT_SUMMARY_HEALTH_UNAVAILABLE: '官方基金资料概要监控暂不可用',
+  EID_SUMMARY_COLLECTION_FAILED: '官方基金资料概要采集失败，详见各份额问题',
+  EID_SUMMARY_DAILY_CHECK_OVERDUE: '尚无本期官方资料复核记录',
+  EID_COMPREHENSIVE_UNKNOWN: '基金运作综合费率尚未测算或无法提供',
+  EID_COMPREHENSIVE_NOT_MEASURED: '官方资料注明基金运作综合费率暂无测算',
+  EID_SUMMARY_PURCHASE_NOT_EXPLICIT: '最新资料概要未明确普通个人申购收费标准',
+  EID_SUMMARY_SUBSCRIPTION_UNKNOWN: '普通个人申购收费标准尚未核实',
+  EID_SUMMARY_CATALOG_REGRESSION: '官方目录返回较旧资料，已保留较新已核对版本',
+  EID_PRODUCT_SUMMARY_DB_BEHIND_VERIFIED_SEED: '自动采集记录早于已核对版本，暂沿用较新资料',
+  DAILY_JOB_NOT_PREPARED: '每日官方资料采集尚未配置',
+  EID_SUMMARY_ATTEMPT_INCOMPLETE: '官方基金资料概要采集未完成',
+  EID_PRODUCT_SUMMARY_NOT_COLLECTED: '尚未采集官方基金资料概要',
+  EID_PRODUCT_SUMMARY_SEED_ONLY: '已核实官方资料已保留，尚无自动采集记录',
   YIELD_NOT_COLLECTED: '尚未采集收盘收益率曲线',
   YIELD_RESULT_UNVERIFIED: '已有采集记录，完成结果待核实或已中断；不会自动重跑',
   YIELD_COLLECTION_FAILED: '最近收盘收益率曲线采集失败',

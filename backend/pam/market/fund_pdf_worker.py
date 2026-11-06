@@ -22,7 +22,7 @@ def main():
     if reader.is_encrypted or not 0 < len(reader.pages) <= 16: return 1
     text = ''
     for page in reader.pages:
-        text += (page.extract_text(extraction_mode='layout') or '') + '\n'
+        text += (page.extract_text(extraction_mode='layout') or '') + '\n\f\n'
         if len(text) > 200_000: return 1
     if not text.strip(): return 1
     sys.stdout.buffer.write(text.encode('utf-8'))

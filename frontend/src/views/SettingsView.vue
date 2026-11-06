@@ -105,10 +105,16 @@ useAutoRefresh(refresh, () => health.busy.value || settings.busy.value || risk.b
             </tr>
           </tbody></table></div>
         </template>
-        <article v-for="source in h.collectors.sources" :key="source.source_id" class="source-entry"><h3>{{ source.identifier }} · {{ source.version }}</h3><OperationalState :status="source.status" :reason="source.reason" />
+        <article v-for="source in h.collectors.sources" :key="source.source_id" class="source-entry"><h3>{{ operationalLabel(source.identifier) }} · {{ source.version }}</h3><OperationalState :status="source.status" :reason="source.reason" />
           <dl class="fact-list"><dt>来源标识</dt><dd>{{ source.source_id }}</dd><dt>启用</dt><dd>{{ yes(source.enabled) }}<small v-if="source.enabled_reason">{{ operationalReason(source.enabled_reason) }}</small></dd>
             <dt>最近尝试时间</dt><dd>{{ when(source.last_attempt_at) }}</dd><dt>最近结果 / 错误</dt><dd>{{ operationalLabel(source.last_outcome) }} / {{ source.error_category ? operationalReason(source.error_category) : '无错误记录' }}</dd>
             <dt>证据类型 / 范围</dt><dd>{{ present(source.evidence_kind) }} / {{ operationalLabel(source.evidence_scope) }}</dd><dt>结构验证状态</dt><dd>{{ operationalLabel(source.schema_validation_status) }}</dd><dt>最后成功业务日期</dt><dd>{{ present(source.last_success_data_date) }}</dd></dl>
+          <dl v-if="source.collection_source_id === 'EID_PRODUCT_SUMMARIES'" class="fact-list"><dt>最近检查时间</dt><dd>{{ when(source.checked_at) }}</dd><dt>最近原文抓取时间</dt><dd>{{ when(source.captured_at) }}</dd></dl>
+          <details v-if="source.items?.some(item => item.status !== 'HEALTHY')"><summary>官方资料待核对事项（{{ source.items.filter(item => item.status !== 'HEALTHY').length }}）</summary>
+            <div class="table-scroll"><table><thead><tr><th>基金份额</th><th>核实状态</th><th>公告日期</th><th>原文抓取时间</th><th>自动检查时间</th><th>资料核对日期</th></tr></thead><tbody>
+              <tr v-for="item in source.items.filter(item => item.status !== 'HEALTHY')" :key="item.code"><th scope="row">{{ item.code }}</th><td><OperationalState :status="item.status" :reason="item.reason" /><small v-for="issue in item.issues?.filter(issue => issue !== item.reason)" :key="issue">{{ operationalReason(issue) }}</small></td><td>{{ present(item.publication_date) }}</td><td>{{ when(item.captured_at) }}</td><td>{{ when(item.checked_at) }}</td><td>{{ present(item.verified_on) }}</td></tr>
+            </tbody></table></div>
+          </details>
           <details><summary>来源验证记录</summary><dl v-if="source.validation_record" class="fact-list"><dt>记录标识 / 时间</dt><dd>{{ source.validation_record.record_id }} / {{ when(source.validation_record.recorded_at) }}</dd><dt>访问成功 / 解析成功</dt><dd>{{ yes(source.validation_record.access_success) }} / {{ yes(source.validation_record.parse_success) }}</dd><dt>验证状态 / 新业务日期</dt><dd>{{ operationalLabel(source.validation_record.validation_status) }} / {{ present(source.validation_record.new_data_date) }}</dd></dl><p v-else>尚无来源验证记录。</p><p>技术校验状态：{{ source.schema_validation_status }}；证据范围：{{ source.evidence_scope ?? '未提供' }}</p></details>
         </article><p v-if="!h.collectors.sources.length" class="read-empty">尚无数据源记录。</p>
       </template>

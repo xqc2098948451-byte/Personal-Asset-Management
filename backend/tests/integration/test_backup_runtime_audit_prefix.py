@@ -12,6 +12,7 @@ AT=datetime(2026,11,6,1,tzinfo=timezone.utc).isoformat()
 FEE=('market','0027_fund_fee_references')
 DAILY=('market','0026_daily_market_references')
 MAINLAND=('market','0028_mainland_daily_references')
+PRODUCT=('market','0029_fund_product_summaries')
 
 @pytest.fixture
 def archive(strategy_disk):
@@ -31,8 +32,9 @@ def remove_table(manifest,tables,table):
 def test_good_archive_does_not_require_future_audits(archive,prefix):
  manifest,tables,pt=deepcopy(archive)
  remove_table(manifest,tables,'market_fundfeesnapshot')
+ for table in contract.PRODUCT_SUMMARY_TABLES:remove_table(manifest,tables,table)
  for key in('market_fundfeeattempt','market_fundfeeresult'):del manifest['projection']['audit_only'][key]
- remove={FEE,MAINLAND}
+ remove={FEE,MAINLAND,PRODUCT}
  if prefix!='before_fee':
   remove.add(DAILY);remove_table(manifest,tables,'market_dailyreferencesnapshot')
   for key in('market_dailyreferenceattempt','market_dailyreferenceresult'):del manifest['projection']['audit_only'][key]
@@ -52,5 +54,5 @@ def test_current_schema_audit_omission_extra_or_unearned_fee_schema_is_rejected(
  manifest,tables,pt=deepcopy(archive)
  if change=='omit_fee_attempt':del manifest['projection']['audit_only']['market_fundfeeattempt']
  elif change=='extra_audit':manifest['projection']['audit_only']['unapproved_audit']={'count':0,'sha256':'a'*64}
- else:manifest['migrations']=[r for r in manifest['migrations']if tuple(r)not in(FEE,MAINLAND)]
+ else:manifest['migrations']=[r for r in manifest['migrations']if tuple(r)not in(FEE,MAINLAND,PRODUCT)]
  with pytest.raises(RestoreInvalid):_validate_projection(manifest,tables,pt)

@@ -59,6 +59,30 @@ function setFundReported(session: ManualSession, id: string, reportedValue: stri
 }
 beforeEach(() => draftMemory.clear())
 describe('shared manual confirmation protocol', () => {
+  it('preserves known fees when a revision omits purchase_terms and admits the inherited signed summary', async () => {
+    const f = fixture('gold'), latest = context('gold')
+    latest.dca_plans = [{ plan_id: holdingId, holding_id: holdingId, fund_code: 'TEST030', module: 'gold', revision_id: revision,
+      amount: money('100'), frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: '2026-09-01',
+      purchase_terms: { schema_version: 1, channel: 'MANAGER_OWN_DIRECT', fee_amount: '1.25' } }]
+    latest.base_revisions[holdingId] = { holding_revision: revision, dca_revision: revision }
+    f.latest(latest); await f.session.load(); f.session.selectDca(holdingId)
+    expect(f.session.state.draft.dca_changes[0]!.purchase_terms).toMatchObject({ fee_amount: '1.25' })
+    f.session.edit(draft => { delete draft.dca_changes[0]!.purchase_terms; draft.dca_changes[0]!.amount.value = '200' })
+    await f.session.preparePreview()
+    expect(f.session.state.phase).toBe('preview')
+    expect(f.session.state.preview!.change_summary.dca_plans![0]!.new!.purchase_terms).toMatchObject({ fee_amount: '1.25' })
+  })
+  it('keeps incomplete channel inputs in memory and does not submit unknown fees as zero', async () => {
+    const f = fixture('gold')
+    await f.session.load(); f.session.selectDca(holdingId)
+    f.session.edit(draft => { draft.dca_changes[0]!.amount.value = '100'; draft.dca_changes[0]!.purchase_terms = {
+      schema_version: 1, channel: 'OTHER', channel_name: '支付宝', discount: '1' } })
+    await f.session.preparePreview()
+    expect(f.calls.some(call => call.path.endsWith('/preview/'))).toBe(false)
+    expect(f.session.state.message).toContain('草稿已保留')
+    const reloaded = new ManualSession({ request: f.request } as ManualTransport, { module: 'gold', period: '2026-10', asOf: '2026-10-12' })
+    expect(reloaded.state.draft.dca_changes[0]!.purchase_terms).toMatchObject({ channel_name: '支付宝', discount: '1' })
+  })
   it.each(['equity', 'gold'] as const)('accepts %s workday DCA through preview admission', async module => {
     const f = fixture(module)
     await f.session.load()

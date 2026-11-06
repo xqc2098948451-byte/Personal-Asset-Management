@@ -210,6 +210,7 @@ class DCAPlanRevision(ExactRevision):
     frequency_schema_version = models.PositiveSmallIntegerField(default=1)
     active = models.BooleanField()
     effective_date = BusinessDateField()
+    purchase_terms = models.JSONField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -225,6 +226,17 @@ class DCAPlanRevision(ExactRevision):
         plan = self.plan
         if (self.confirmation.owner_id, self.confirmation.module) != (plan.owner_id, plan.module) or self.as_of_date != self.confirmation.as_of_date:
             raise ValidationError("Confirmation and DCA identity must agree.")
+        if self.purchase_terms is not None:
+            from .dca_purchase import normalize_terms, purchase_quote
+            from decimal import Decimal
+            try:
+                if normalize_terms(self.purchase_terms) != self.purchase_terms:
+                    raise ValueError('Noncanonical purchase terms.')
+                if self.purchase_terms['channel']=='OTHER' and self.purchase_terms['official_summary']['code']!=plan.fund.fund_code:
+                    raise ValueError('Fee/share mismatch.')
+                purchase_quote(format(Decimal(self.amount_minor)/100,'f'),self.purchase_terms)
+            except (ValueError,TypeError,KeyError,ArithmeticError) as error:
+                raise ValidationError('Invalid exact DCA purchase terms.') from error
 
 
 class BondInstrument(ImmutableModel):

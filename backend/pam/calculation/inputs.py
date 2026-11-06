@@ -35,6 +35,8 @@ def row_data(row):
         if field.name in ('created_at', 'fetched_at', 'checked_at', 'confirmed_at'):
             continue
         value = getattr(row, field.attname)
+        if field.name == 'purchase_terms' and value is None:
+            continue  # Preserve pre-fee immutable capture shapes verbatim.
         if isinstance(value, UUID):
             value = str(value)
         elif isinstance(value, (date, datetime)):

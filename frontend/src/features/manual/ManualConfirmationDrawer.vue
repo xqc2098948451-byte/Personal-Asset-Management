@@ -4,10 +4,12 @@ import { ElDrawer } from 'element-plus'
 import ChangePreview from './ChangePreview.vue'
 import HighImpactDialog from './HighImpactDialog.vue'
 import ManualFactFields from './ManualFactFields.vue'
+import DcaPurchaseFields from './DcaPurchaseFields.vue'
+import { quotePurchase } from './purchase'
 import { ManualSession } from './state'
 import type { PendingManualOperation } from './state'
 import { copy, dcaIdentity, facts, identity } from './types'
-import type { CashKind, ChangeSummary, Fact, ManualAction, ManualModule, ManualTransport } from './types'
+import type { CashKind, ChangeSummary, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
 import './manual.css'
 const props = defineProps<{ modelValue: boolean; module: ManualModule; period: string; asOf?: string;
   archiveHoldingId?: string; initialAction?: ManualAction; showPeriodSelector?: boolean; transport: ManualTransport }>()
@@ -33,6 +35,7 @@ function pendingButtonLabel(operation: PendingManualOperation): string {
 const cashNames = { EMERGENCY: '现金余额（旧记录）', INVESTMENT: '现金余额', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
 const addCashNames = { INVESTMENT: '现金余额', FIXED_EXPENSE: '固定支出' }
 const locked = computed(() => blockedAction.value || !!state.value?.busy || !!session.value?.hasOtherPending || ['uncertain', 'saved'].includes(state.value?.phase ?? ''))
+const purchaseReady = computed(() => state.value?.draft.dca_changes.every(plan => plan.purchase_terms === undefined || !('error' in quotePurchase(plan.amount.value, plan.purchase_terms))) ?? true)
 const dcaTargetUnavailable = computed(() => props.initialAction?.kind === 'dca-add' && !!state.value?.draft.dca_changes[0] &&
   !!state.value.draft.dca_changes[0].holding_id &&
   !eligibleDcaHoldings.value.some(row => row.holding_id === state.value?.draft.dca_changes[0]?.holding_id))
@@ -77,7 +80,7 @@ function changeDcaHolding(event: Event) {
   if (id && !eligibleDcaHoldings.value.some(row => row.holding_id === id)) return
   const old = state.value.draft.dca_changes[0]
   const fields = old ? { amount: copy(old.amount), frequency: copy(old.frequency), active: old.active,
-    effective_date: old.effective_date } : null
+    effective_date: old.effective_date, ...(old.purchase_terms ? { purchase_terms: copy(old.purchase_terms) } : {}) } : null
   if (old) session.value.remove(dcaIdentity(old))
   if (id) session.value.selectDca(id)
   else session.value.addIndependentDca(crypto.randomUUID())
@@ -180,6 +183,12 @@ const conflictSummary = computed<ChangeSummary>(() => {
 function add() { applyAction(session.value!, { kind: 'holding-add' }) }
 function addCash(kind: keyof typeof addCashNames) { session.value!.addCash(crypto.randomUUID(), kind) }
 function kind(id: string): CashKind | undefined { return current.value.find(row => rowId(row) === id)?.cash_kind as CashKind | undefined }
+function dcaCode(plan: DcaChange): string {
+  const created = state.value?.draft.changes.find(row => 'holding_id' in row && row.holding_id === plan.holding_id && 'fund_code' in row)
+  return plan.fund_code ?? String(state.value?.context?.dca_plans?.find(row => dcaIdentity(plan) === (row.holding_id ?? row.plan_id))?.fund_code
+    ?? (created && 'fund_code' in created ? created.fund_code : undefined)
+    ?? current.value.find(row => row.holding_id === plan.holding_id)?.fund_code ?? '')
+}
 </script>
 
 <template>
@@ -253,13 +262,14 @@ function kind(id: string): CashKind | undefined { return current.value.find(row 
               <p v-if="!initialAction" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
               <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input v-model.trim="plan.fund_code" aria-label="定投基金代码" maxlength="32" required @input="plan.fund_code = plan.fund_code.toUpperCase(); session.changed()"></label>
               <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" inputmode="decimal" required @input="session.changed()"></label>
+              <DcaPurchaseFields :plan="plan" :code="dcaCode(plan)" :transport="transport" @edited="session.changed()" />
               <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed()"><option value="DAILY">每日</option><option value="WORKDAY">每个工作日（按基金申购开放日）</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
               <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed()"></label>
               <label><input v-model="plan.active" type="checkbox" aria-label="启用当前定投计划" @change="session.changed()">启用当前定投计划</label>
             </section>
           </template>
         </fieldset>
-        <button v-if="state.phase !== 'saved'" type="submit" :disabled="locked || !state.context || !focusedDraftAvailable" class="manual-primary">预览变更</button>
+        <button v-if="state.phase !== 'saved'" type="submit" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady" class="manual-primary">预览变更</button>
       </form>
       <section v-if="state.latestContext" class="manual-conflict"><h3>最新事实已变化，草稿未覆盖</h3>
         <ChangePreview :summary="conflictSummary" :labels="labels" title="当前草稿与最新事实比较" />

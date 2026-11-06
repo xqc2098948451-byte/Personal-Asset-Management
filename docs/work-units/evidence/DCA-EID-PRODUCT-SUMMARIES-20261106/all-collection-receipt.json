@@ -1,0 +1,3732 @@
+{
+  "version": "EID_PRODUCT_SUMMARY_V1",
+  "observed_on": "2026-11-06",
+  "source_index": "http://eid.csrc.gov.cn/fund/disclose/index.html",
+  "scope_codes": [
+    "000307",
+    "000834",
+    "006075",
+    "006479",
+    "007721",
+    "007722",
+    "008971",
+    "012752",
+    "012860",
+    "012870",
+    "014978",
+    "015299",
+    "015300",
+    "016055",
+    "016057",
+    "016452",
+    "016453",
+    "016532",
+    "016533",
+    "017028",
+    "017030",
+    "017641",
+    "018043",
+    "018044",
+    "018064",
+    "018065",
+    "018738",
+    "018966",
+    "018967",
+    "019172",
+    "019173",
+    "019305",
+    "019441",
+    "019442",
+    "019524",
+    "019525",
+    "019547",
+    "019548",
+    "019736",
+    "019737",
+    "020602",
+    "021000",
+    "021707",
+    "021773",
+    "021778",
+    "021838",
+    "022523",
+    "022525",
+    "022664",
+    "023422",
+    "024237",
+    "040046",
+    "050025",
+    "160213",
+    "161125",
+    "161130",
+    "270042",
+    "539001"
+  ],
+  "parents": 26,
+  "total_metadata_rows": 149,
+  "verified_exact_shares": 58,
+  "known_comprehensive_rates": 57,
+  "executable_subscription_schedules": 52,
+  "unknown_subscription_codes": [
+    "012752",
+    "014978",
+    "016533",
+    "019737",
+    "021838",
+    "023422"
+  ],
+  "catalog_hash_semantics": {
+    "catalog_sha256": "SHA256_OF_FIRST_RAW_CATALOG_PAGE",
+    "catalog_sha256s": "ORDERED_SHA256_LIST_OF_ALL_RAW_CATALOG_PAGES"
+  },
+  "coverage": [
+    {
+      "code": "000307",
+      "parent_code": "000307",
+      "status": "VERIFIED",
+      "publication_date": "2026-09-18",
+      "instance_id": "1580686",
+      "comprehensive_rate": "0.60",
+      "reason": null
+    },
+    {
+      "code": "000834",
+      "parent_code": "000834",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-30",
+      "instance_id": "1517747",
+      "comprehensive_rate": "1.0",
+      "reason": null
+    },
+    {
+      "code": "008971",
+      "parent_code": "000834",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-30",
+      "instance_id": "1517802",
+      "comprehensive_rate": "1.3",
+      "reason": null
+    },
+    {
+      "code": "006075",
+      "parent_code": "050025",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1512508",
+      "comprehensive_rate": "1.15",
+      "reason": null
+    },
+    {
+      "code": "018738",
+      "parent_code": "050025",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1512480",
+      "comprehensive_rate": "0.90",
+      "reason": null
+    },
+    {
+      "code": "050025",
+      "parent_code": "050025",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1512303",
+      "comprehensive_rate": "0.80",
+      "reason": null
+    },
+    {
+      "code": "006479",
+      "parent_code": "270042",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-05",
+      "instance_id": "1501899",
+      "comprehensive_rate": "1.20",
+      "reason": null
+    },
+    {
+      "code": "021778",
+      "parent_code": "270042",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-05",
+      "instance_id": "1501930",
+      "comprehensive_rate": "1.18",
+      "reason": null
+    },
+    {
+      "code": "270042",
+      "parent_code": "270042",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-05",
+      "instance_id": "1501989",
+      "comprehensive_rate": "1.00",
+      "reason": null
+    },
+    {
+      "code": "007721",
+      "parent_code": "007721",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1511756",
+      "comprehensive_rate": "0.82",
+      "reason": null
+    },
+    {
+      "code": "007722",
+      "parent_code": "007721",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1511757",
+      "comprehensive_rate": "1.07",
+      "reason": null
+    },
+    {
+      "code": "022523",
+      "parent_code": "007721",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1511758",
+      "comprehensive_rate": "1.07",
+      "reason": null
+    },
+    {
+      "code": "012752",
+      "parent_code": "539001",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-04",
+      "instance_id": "1547103",
+      "comprehensive_rate": "1.31",
+      "reason": null
+    },
+    {
+      "code": "023422",
+      "parent_code": "539001",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-04",
+      "instance_id": "1547104",
+      "comprehensive_rate": "1.31",
+      "reason": null
+    },
+    {
+      "code": "539001",
+      "parent_code": "539001",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-04",
+      "instance_id": "1547107",
+      "comprehensive_rate": "1.01",
+      "reason": null
+    },
+    {
+      "code": "012860",
+      "parent_code": "161125",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-11",
+      "instance_id": "1549292",
+      "comprehensive_rate": "1.37",
+      "reason": null
+    },
+    {
+      "code": "161125",
+      "parent_code": "161125",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-11",
+      "instance_id": "1550016",
+      "comprehensive_rate": "1.02",
+      "reason": null
+    },
+    {
+      "code": "012870",
+      "parent_code": "161130",
+      "status": "VERIFIED",
+      "publication_date": "2026-10-30",
+      "instance_id": "1613545",
+      "comprehensive_rate": "0.91",
+      "reason": null
+    },
+    {
+      "code": "161130",
+      "parent_code": "161130",
+      "status": "VERIFIED",
+      "publication_date": "2026-10-30",
+      "instance_id": "1613549",
+      "comprehensive_rate": "0.61",
+      "reason": null
+    },
+    {
+      "code": "014978",
+      "parent_code": "040046",
+      "status": "VERIFIED",
+      "publication_date": "2026-09-18",
+      "instance_id": "1579974",
+      "comprehensive_rate": "1.00",
+      "reason": null
+    },
+    {
+      "code": "040046",
+      "parent_code": "040046",
+      "status": "VERIFIED",
+      "publication_date": "2026-09-18",
+      "instance_id": "1580015",
+      "comprehensive_rate": "0.80",
+      "reason": null
+    },
+    {
+      "code": "015299",
+      "parent_code": "015299",
+      "status": "VERIFIED",
+      "publication_date": "2026-05-29",
+      "instance_id": "1496356",
+      "comprehensive_rate": "0.84",
+      "reason": null
+    },
+    {
+      "code": "015300",
+      "parent_code": "015299",
+      "status": "VERIFIED",
+      "publication_date": "2026-05-29",
+      "instance_id": "1496442",
+      "comprehensive_rate": "1.14",
+      "reason": null
+    },
+    {
+      "code": "016055",
+      "parent_code": "016055",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1512382",
+      "comprehensive_rate": "0.66",
+      "reason": null
+    },
+    {
+      "code": "016057",
+      "parent_code": "016055",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1512318",
+      "comprehensive_rate": "0.96",
+      "reason": null
+    },
+    {
+      "code": "024237",
+      "parent_code": "016055",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1512859",
+      "comprehensive_rate": "0.81",
+      "reason": null
+    },
+    {
+      "code": "016452",
+      "parent_code": "016452",
+      "status": "VERIFIED",
+      "publication_date": "2026-10-21",
+      "instance_id": "1596179",
+      "comprehensive_rate": "0.65",
+      "reason": null
+    },
+    {
+      "code": "016453",
+      "parent_code": "016452",
+      "status": "VERIFIED",
+      "publication_date": "2026-10-21",
+      "instance_id": "1596165",
+      "comprehensive_rate": "0.75",
+      "reason": null
+    },
+    {
+      "code": "021000",
+      "parent_code": "016452",
+      "status": "VERIFIED",
+      "publication_date": "2026-10-21",
+      "instance_id": "1596180",
+      "comprehensive_rate": "0.75",
+      "reason": null
+    },
+    {
+      "code": "016532",
+      "parent_code": "016532",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-10",
+      "instance_id": "1503183",
+      "comprehensive_rate": "0.61",
+      "reason": null
+    },
+    {
+      "code": "016533",
+      "parent_code": "016532",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-10",
+      "instance_id": "1503185",
+      "comprehensive_rate": "0.86",
+      "reason": null
+    },
+    {
+      "code": "021838",
+      "parent_code": "016532",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-10",
+      "instance_id": "1503187",
+      "comprehensive_rate": "0.71",
+      "reason": null
+    },
+    {
+      "code": "017028",
+      "parent_code": "017028",
+      "status": "VERIFIED",
+      "publication_date": "2026-09-21",
+      "instance_id": "1581069",
+      "comprehensive_rate": "0.84",
+      "reason": null
+    },
+    {
+      "code": "017030",
+      "parent_code": "017028",
+      "status": "VERIFIED",
+      "publication_date": "2026-09-21",
+      "instance_id": "1581050",
+      "comprehensive_rate": "1.14",
+      "reason": null
+    },
+    {
+      "code": "017641",
+      "parent_code": "017641",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-05",
+      "instance_id": "1502144",
+      "comprehensive_rate": "0.66",
+      "reason": null
+    },
+    {
+      "code": "019305",
+      "parent_code": "017641",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-05",
+      "instance_id": "1502143",
+      "comprehensive_rate": "0.96",
+      "reason": null
+    },
+    {
+      "code": "018043",
+      "parent_code": "018043",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1511659",
+      "comprehensive_rate": "0.60",
+      "reason": null
+    },
+    {
+      "code": "018044",
+      "parent_code": "018043",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1511660",
+      "comprehensive_rate": "0.80",
+      "reason": null
+    },
+    {
+      "code": "022525",
+      "parent_code": "018043",
+      "status": "VERIFIED",
+      "publication_date": "2026-06-26",
+      "instance_id": "1511661",
+      "comprehensive_rate": "0.80",
+      "reason": null
+    },
+    {
+      "code": "018064",
+      "parent_code": "018064",
+      "status": "VERIFIED",
+      "publication_date": "2026-05-29",
+      "instance_id": "1496338",
+      "comprehensive_rate": "0.79",
+      "reason": null
+    },
+    {
+      "code": "018065",
+      "parent_code": "018064",
+      "status": "VERIFIED",
+      "publication_date": "2026-05-29",
+      "instance_id": "1496640",
+      "comprehensive_rate": "1.09",
+      "reason": null
+    },
+    {
+      "code": "018966",
+      "parent_code": "018966",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-14",
+      "instance_id": "1551666",
+      "comprehensive_rate": "0.66",
+      "reason": null
+    },
+    {
+      "code": "018967",
+      "parent_code": "018966",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-14",
+      "instance_id": "1551664",
+      "comprehensive_rate": "1.06",
+      "reason": null
+    },
+    {
+      "code": "021773",
+      "parent_code": "018966",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-14",
+      "instance_id": "1551668",
+      "comprehensive_rate": "0.76",
+      "reason": null
+    },
+    {
+      "code": "019172",
+      "parent_code": "019172",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-26",
+      "instance_id": "1557691",
+      "comprehensive_rate": "0.62",
+      "reason": null
+    },
+    {
+      "code": "019173",
+      "parent_code": "019172",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-26",
+      "instance_id": "1557690",
+      "comprehensive_rate": "0.92",
+      "reason": null
+    },
+    {
+      "code": "019441",
+      "parent_code": "019441",
+      "status": "VERIFIED",
+      "publication_date": "2026-10-20",
+      "instance_id": "1595421",
+      "comprehensive_rate": "0.68",
+      "reason": null
+    },
+    {
+      "code": "019442",
+      "parent_code": "019441",
+      "status": "VERIFIED",
+      "publication_date": "2026-10-20",
+      "instance_id": "1595421",
+      "comprehensive_rate": "0.88",
+      "reason": null
+    },
+    {
+      "code": "019524",
+      "parent_code": "019524",
+      "status": "VERIFIED",
+      "publication_date": "2025-11-27",
+      "instance_id": "1395296",
+      "comprehensive_rate": "0.70",
+      "reason": null
+    },
+    {
+      "code": "019525",
+      "parent_code": "019524",
+      "status": "VERIFIED",
+      "publication_date": "2025-11-27",
+      "instance_id": "1395298",
+      "comprehensive_rate": "0.95",
+      "reason": null
+    },
+    {
+      "code": "022664",
+      "parent_code": "019524",
+      "status": "VERIFIED",
+      "publication_date": "2025-11-27",
+      "instance_id": "1395299",
+      "comprehensive_rate": "0.80",
+      "reason": null
+    },
+    {
+      "code": "019547",
+      "parent_code": "019547",
+      "status": "VERIFIED",
+      "publication_date": "2025-11-28",
+      "instance_id": "1396256",
+      "comprehensive_rate": "0.68",
+      "reason": null
+    },
+    {
+      "code": "019548",
+      "parent_code": "019547",
+      "status": "VERIFIED",
+      "publication_date": "2025-11-28",
+      "instance_id": "1396255",
+      "comprehensive_rate": "1.08",
+      "reason": null
+    },
+    {
+      "code": "019736",
+      "parent_code": "019736",
+      "status": "VERIFIED",
+      "publication_date": "2026-03-21",
+      "instance_id": "1445527",
+      "comprehensive_rate": "0.66",
+      "reason": null
+    },
+    {
+      "code": "019737",
+      "parent_code": "019736",
+      "status": "VERIFIED",
+      "publication_date": "2026-03-21",
+      "instance_id": "1445531",
+      "comprehensive_rate": "0.91",
+      "reason": null
+    },
+    {
+      "code": "020602",
+      "parent_code": "020602",
+      "status": "VERIFIED",
+      "publication_date": "2026-10-30",
+      "instance_id": "1613604",
+      "comprehensive_rate": "0.21",
+      "reason": null
+    },
+    {
+      "code": "021707",
+      "parent_code": "021707",
+      "status": "VERIFIED",
+      "publication_date": "2026-08-12",
+      "instance_id": "1550527",
+      "comprehensive_rate": null,
+      "reason": "EID_COMPREHENSIVE_NOT_MEASURED"
+    },
+    {
+      "code": "160213",
+      "parent_code": "160213",
+      "status": "VERIFIED",
+      "publication_date": "2026-09-21",
+      "instance_id": "1581031",
+      "comprehensive_rate": "1.01",
+      "reason": null
+    }
+  ],
+  "documents": [
+    {
+      "path": "1580686.pdf",
+      "body_sha256": "2b785810224648b929cddea4b858a900b48c8e613acc3373faabf39e6bb4114b",
+      "bytes": 836633,
+      "text_path": "1580686.txt",
+      "text_sha256": "fc14a96bb636ccfc071c4d336fc51ea2d52390771d710acd3afbb4b317000d47",
+      "row": {
+        "reportName": "易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接A）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年09月17日",
+        "uploadDate": "2026-09-17",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-09-18",
+        "uploadInfoId": 1580686,
+        "fundId": 2733,
+        "operationUploadType": "9090-1010",
+        "fundCode": "000307",
+        "fundShortName": "易方达黄金ETF联接",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1632753,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "000307",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1580665.pdf",
+      "body_sha256": "84d0d54e3869ab19a9f556d1dd71c0ee3c62f18f60452b29e35c5168b9120819",
+      "bytes": 819039,
+      "text_path": "1580665.txt",
+      "text_sha256": "2866373eb2144e61a393cb2a242c5c98b3a634e248b3f0a6fe770e2f63074a32",
+      "row": {
+        "reportName": "易方达黄金交易型开放式证券投资基金联接基金（易方达黄金ETF联接C）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年09月17日",
+        "uploadDate": "2026-09-17",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-09-18",
+        "uploadInfoId": 1580665,
+        "fundId": 2733,
+        "operationUploadType": "9090-1010",
+        "fundCode": "000307",
+        "fundShortName": "易方达黄金ETF联接",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1632732,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "002963",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1517802.pdf",
+      "body_sha256": "c9e3738edfa19143b554080d5eb5dd212bf1af9d65d162286ee27f75f8995184",
+      "bytes": 303025,
+      "text_path": "1517802.txt",
+      "text_sha256": "6c1323fa80b9f63b7f146aa1c501db501e899937858c648a08056cf7451f5119",
+      "row": {
+        "reportName": "大成纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）(C类份额)基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月29日",
+        "uploadDate": "2026-06-29",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-30",
+        "uploadInfoId": 1517802,
+        "fundId": 2358,
+        "operationUploadType": "9090-1010",
+        "fundCode": "000834",
+        "fundShortName": "大成纳斯达克100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1567547,
+        "organName": "大成",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "008971",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1517747.pdf",
+      "body_sha256": "78b3fab11159273c433e0c7488af52cbc7e46ba17d25f7c4aeb55a75efe4d605",
+      "bytes": 310683,
+      "text_path": "1517747.txt",
+      "text_sha256": "ac82bce1a27e1f46de3151c428fd323f2a02efc5578eb8b3494e1d65a9d0ea83",
+      "row": {
+        "reportName": "大成纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）(A类份额)基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月29日",
+        "uploadDate": "2026-06-29",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-30",
+        "uploadInfoId": 1517747,
+        "fundId": 2358,
+        "operationUploadType": "9090-1010",
+        "fundCode": "000834",
+        "fundShortName": "大成纳斯达克100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1567492,
+        "organName": "大成",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "000834",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512723.pdf",
+      "body_sha256": "2841e72e08b81dde9f1610e049e33bf8e793ddf7ed2d00d43015a3f7cdc22092",
+      "bytes": 563911,
+      "text_path": "1512723.txt",
+      "text_sha256": "0bfc6125535a2a8a3220806d8e35ecdf9207b4ac0654cf83007dd97464fb59d6",
+      "row": {
+        "reportName": "博时标普500交易型开放式指数证券投资基金联接基金（博时标普500ETF联接C（美元现汇））基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512723,
+        "fundId": 3201,
+        "operationUploadType": "9090-1010",
+        "fundCode": "050025",
+        "fundShortName": "博时标普500ETF联接",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1562287,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "013499",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512620.pdf",
+      "body_sha256": "54fd330761de109b7d32b6088baa72b490c0ee49cb64a8b9f95d833900470488",
+      "bytes": 568322,
+      "text_path": "1512620.txt",
+      "text_sha256": "228f6996fbcc47d81e699b3cf1c3b5e0f7ed6dd818b35e2d9767049e74836841",
+      "row": {
+        "reportName": "博时标普500交易型开放式指数证券投资基金联接基金（博时标普500ETF联接A（美元现汇））基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512620,
+        "fundId": 3201,
+        "operationUploadType": "9090-1010",
+        "fundCode": "050025",
+        "fundShortName": "博时标普500ETF联接",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1562184,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "013425",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512508.pdf",
+      "body_sha256": "5b40bb4ff5dbff78b0fda403e3f3ffce7352686aeed86dd6a76089f05a9a7109",
+      "bytes": 581546,
+      "text_path": "1512508.txt",
+      "text_sha256": "f6bec6474f04a4c991aebc67b67cdc5d9988f29a940d3a60d6a0ec1b24efc0f8",
+      "row": {
+        "reportName": "博时标普500交易型开放式指数证券投资基金联接基金（博时标普500ETF联接C（人民币））基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512508,
+        "fundId": 3201,
+        "operationUploadType": "9090-1010",
+        "fundCode": "050025",
+        "fundShortName": "博时标普500ETF联接",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1562072,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "006075",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512480.pdf",
+      "body_sha256": "7b3a6f916edfe48f80b8cbbf0cb3e7010f4d65aeab33f910bdfdb6a2e218834d",
+      "bytes": 538149,
+      "text_path": "1512480.txt",
+      "text_sha256": "2fcf4aa0f20fdab58099f716d9f03915e8d0c3a3f5737862af902c18716cdcb0",
+      "row": {
+        "reportName": "博时标普500交易型开放式指数证券投资基金联接基金（博时标普500ETF联接E（人民币））基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512480,
+        "fundId": 3201,
+        "operationUploadType": "9090-1010",
+        "fundCode": "050025",
+        "fundShortName": "博时标普500ETF联接",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1562044,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018738",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512303.pdf",
+      "body_sha256": "873e117c9eff5b5e041500d7328dc76eda0035864d5c169d7c9e26991d8b13b9",
+      "bytes": 595244,
+      "text_path": "1512303.txt",
+      "text_sha256": "b26f153f06b05e9fb4eda145c699dd04deefefcadbde6beed83bee25ed5c7aa0",
+      "row": {
+        "reportName": "博时标普500交易型开放式指数证券投资基金联接基金（博时标普500ETF联接A（人民币））基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512303,
+        "fundId": 3201,
+        "operationUploadType": "9090-1010",
+        "fundCode": "050025",
+        "fundShortName": "博时标普500ETF联接",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561867,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "050025",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1501989.pdf",
+      "body_sha256": "d7d43b571de0632890336c4c6169be2ed547c4fd52388516a533429d72d767a2",
+      "bytes": 495142,
+      "text_path": "1501989.txt",
+      "text_sha256": "8a79c5287863ca208cf7b1f3cf337171f56f513af0055619ba85df3a49e5610c",
+      "row": {
+        "reportName": "广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）人民币A）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月04日",
+        "uploadDate": "2026-06-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-05",
+        "uploadInfoId": 1501989,
+        "fundId": 2051,
+        "operationUploadType": "9090-1010",
+        "fundCode": "270042",
+        "fundShortName": "广发纳指100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1551353,
+        "organName": "广发",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "270042",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1501930.pdf",
+      "body_sha256": "2f1a192ec5ba29d7a89544a4f063b362b54d853c178d03709ab18025a3799b32",
+      "bytes": 482381,
+      "text_path": "1501930.txt",
+      "text_sha256": "1a143ccbbb3f879b4570531a0045e4f68c8ab53fbea3e763c2ccda647cb732e8",
+      "row": {
+        "reportName": "广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）人民币F）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月04日",
+        "uploadDate": "2026-06-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-05",
+        "uploadInfoId": 1501930,
+        "fundId": 2051,
+        "operationUploadType": "9090-1010",
+        "fundCode": "270042",
+        "fundShortName": "广发纳指100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1551294,
+        "organName": "广发",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "021778",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1501916.pdf",
+      "body_sha256": "2adf99c075ab0ffeaf8616462413a46cc84005063528180d9e050330d0d66b5b",
+      "bytes": 485369,
+      "text_path": "1501916.txt",
+      "text_sha256": "7d2b490f0ce4620007366662bf5d236ec7722047537e5dadb034dbc167234fec",
+      "row": {
+        "reportName": "广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元C）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月04日",
+        "uploadDate": "2026-06-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-05",
+        "uploadInfoId": 1501916,
+        "fundId": 2051,
+        "operationUploadType": "9090-1010",
+        "fundCode": "270042",
+        "fundShortName": "广发纳指100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1551280,
+        "organName": "广发",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "006480",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1501899.pdf",
+      "body_sha256": "ca68244eb9e100b2fe5b28b95f0eb7a987c9ffde11ca6f4b3a3fa4af3b268ca7",
+      "bytes": 484939,
+      "text_path": "1501899.txt",
+      "text_sha256": "58ad0c33d4e65bd28e4b905158762f9f479f40ebeba431cbac2f7e92a3cb282c",
+      "row": {
+        "reportName": "广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）人民币C）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月04日",
+        "uploadDate": "2026-06-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-05",
+        "uploadInfoId": 1501899,
+        "fundId": 2051,
+        "operationUploadType": "9090-1010",
+        "fundCode": "270042",
+        "fundShortName": "广发纳指100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1551263,
+        "organName": "广发",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "006479",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1501879.pdf",
+      "body_sha256": "cd834a88fe70ed17c07169a1cccb03d289c6691a41f6cce5862c776ea69bf261",
+      "bytes": 496372,
+      "text_path": "1501879.txt",
+      "text_sha256": "eb33af4957cc2efc69f7917c04c66044d0e68718f51e6dff7901dca05ba29ffe",
+      "row": {
+        "reportName": "广发纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（广发纳指100ETF联接（QDII）美元A）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月04日",
+        "uploadDate": "2026-06-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-05",
+        "uploadInfoId": 1501879,
+        "fundId": 2051,
+        "operationUploadType": "9090-1010",
+        "fundCode": "270042",
+        "fundShortName": "广发纳指100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1551243,
+        "organName": "广发",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "000055",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1511758.pdf",
+      "body_sha256": "52b1717b738fcd079396dec2b13b42df0378ed92494e676adef662e29ad2655d",
+      "bytes": 299893,
+      "text_path": "1511758.txt",
+      "text_sha256": "b0baf87b36a32128787d09285eb2e7899afa18a80b483c372363ba28ed22d0c3",
+      "row": {
+        "reportName": "天弘标普500发起式证券投资基金（QDII-FOF）（D类份额）基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1511758,
+        "fundId": 6653,
+        "operationUploadType": "9090-1010",
+        "fundCode": "007721",
+        "fundShortName": "天弘标普500发起（QDII-FOF）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561322,
+        "organName": "天弘",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "022523",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1511757.pdf",
+      "body_sha256": "4cdeaafa6bcae9072479dfa724ba1a6c7e89387c6f3ff1bf41bff02f6a7140da",
+      "bytes": 343851,
+      "text_path": "1511757.txt",
+      "text_sha256": "0e00185cf960c1f0a7e4f1533c0ef3621b4fc48dae89f9209dfe54ca97972025",
+      "row": {
+        "reportName": "天弘标普500发起式证券投资基金（QDII-FOF）（C类份额）基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1511757,
+        "fundId": 6653,
+        "operationUploadType": "9090-1010",
+        "fundCode": "007721",
+        "fundShortName": "天弘标普500发起（QDII-FOF）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561321,
+        "organName": "天弘",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "007722",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1511756.pdf",
+      "body_sha256": "8dec2fa09fea34feb577b1e69a7d7a45d1b4d5e680d5515e3f527356a46a047d",
+      "bytes": 346301,
+      "text_path": "1511756.txt",
+      "text_sha256": "5b12bc2ff9c0891961a471d9323d5e38ddaa413bc6cd02e6bec326fd51e6fbad",
+      "row": {
+        "reportName": "天弘标普500发起式证券投资基金（QDII-FOF）（A类份额）基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1511756,
+        "fundId": 6653,
+        "operationUploadType": "9090-1010",
+        "fundCode": "007721",
+        "fundShortName": "天弘标普500发起（QDII-FOF）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561320,
+        "organName": "天弘",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "007721",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1547107.pdf",
+      "body_sha256": "335231e59793cef6a76ad149e65b74c2becb5fcb2ae125c3735e5b3dddb55389",
+      "bytes": 279752,
+      "text_path": "1547107.txt",
+      "text_sha256": "1f852f12897501f17cfcc5f34f35020ef08e9e74b1b0ba9572fe679665ff5f0c",
+      "row": {
+        "reportName": "建信纳斯达克100指数型证券投资基金（QDII）(A类份额人民币)基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月03日",
+        "uploadDate": "2026-08-03",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-04",
+        "uploadInfoId": 1547107,
+        "fundId": 2987,
+        "operationUploadType": "9090-1010",
+        "fundCode": "539001",
+        "fundShortName": "建信纳斯达克100指数（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1597633,
+        "organName": "建信",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "539001",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1547106.pdf",
+      "body_sha256": "731890165734921453a0cf082c7dd69f8bb9b88f749330daf9e4f450f98a7213",
+      "bytes": 275075,
+      "text_path": "1547106.txt",
+      "text_sha256": "b5645b6b667757f06f8a06e2fbc95ba98307e8e0f68c23fa09d36c357e6d1a2e",
+      "row": {
+        "reportName": "建信纳斯达克100指数型证券投资基金（QDII）(C类份额美元现汇)基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月03日",
+        "uploadDate": "2026-08-03",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-04",
+        "uploadInfoId": 1547106,
+        "fundId": 2987,
+        "operationUploadType": "9090-1010",
+        "fundCode": "539001",
+        "fundShortName": "建信纳斯达克100指数（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1597632,
+        "organName": "建信",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "012753",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1547104.pdf",
+      "body_sha256": "f4a4e725b7b46cd0fa75f773921481fb6d7e1525b52633d051502247924dd504",
+      "bytes": 267437,
+      "text_path": "1547104.txt",
+      "text_sha256": "4e7e0d82095a69354e2e2aae08dbffe0a8329901cb544e20e6660d6eaed453a1",
+      "row": {
+        "reportName": "建信纳斯达克100指数型证券投资基金（QDII）(D类份额人民币)基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月03日",
+        "uploadDate": "2026-08-03",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-04",
+        "uploadInfoId": 1547104,
+        "fundId": 2987,
+        "operationUploadType": "9090-1010",
+        "fundCode": "539001",
+        "fundShortName": "建信纳斯达克100指数（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1597630,
+        "organName": "建信",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "023422",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1547103.pdf",
+      "body_sha256": "1d04d408eede5848ec09a00d41d1bd3e1c2aaf8220552e2cf569daf264626ba3",
+      "bytes": 274513,
+      "text_path": "1547103.txt",
+      "text_sha256": "28e16c3233c49a7a839ee3a447dc24a2852f7f7955a3c0702055776b41b89338",
+      "row": {
+        "reportName": "建信纳斯达克100指数型证券投资基金（QDII）(C类份额人民币)基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月03日",
+        "uploadDate": "2026-08-03",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-04",
+        "uploadInfoId": 1547103,
+        "fundId": 2987,
+        "operationUploadType": "9090-1010",
+        "fundCode": "539001",
+        "fundShortName": "建信纳斯达克100指数（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1597629,
+        "organName": "建信",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "012752",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1547102.pdf",
+      "body_sha256": "e0a60676408e9621e46cd5551a05327f06720d42e66694fd59f1d390cd07f396",
+      "bytes": 283165,
+      "text_path": "1547102.txt",
+      "text_sha256": "f7d6b1e009b49325651ffb41c2b21d8891f39ff5d08007f11b680a9fd82627a0",
+      "row": {
+        "reportName": "建信纳斯达克100指数型证券投资基金（QDII）(A类份额美元现汇)基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月03日",
+        "uploadDate": "2026-08-03",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-04",
+        "uploadInfoId": 1547102,
+        "fundId": 2987,
+        "operationUploadType": "9090-1010",
+        "fundCode": "539001",
+        "fundShortName": "建信纳斯达克100指数（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1597628,
+        "organName": "建信",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "012751",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1550019.pdf",
+      "body_sha256": "ee0d5c6c90a2c39445eee7a770bb24ab2ea5099129a1e4c52ccf8f4bfa74bb7c",
+      "bytes": 882489,
+      "text_path": "1550019.txt",
+      "text_sha256": "c29918f7336ff49aa396bf168533bb5639ed5be3d0d999c403961201245950a6",
+      "row": {
+        "reportName": "易方达标普500指数证券投资基金（LOF）（易方达标普500指数（QDII-LOF）A(美元现汇份额)）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月10日",
+        "uploadDate": "2026-08-10",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-11",
+        "uploadInfoId": 1550019,
+        "fundId": 1093,
+        "operationUploadType": "9090-1010",
+        "fundCode": "161125",
+        "fundShortName": "易方达标普500指数(QDII-LOF)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1600638,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "003718",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1550016.pdf",
+      "body_sha256": "2f65e7a908887a8f405d9b34e418bef1626ec7f90c89a94e74ea56e05c0bb52e",
+      "bytes": 892991,
+      "text_path": "1550016.txt",
+      "text_sha256": "105814265d2a1abccb6fd64f7f6b70172362e1f237f58b41ff0ab3af0ded4938",
+      "row": {
+        "reportName": "易方达标普500指数证券投资基金（LOF）（易方达标普500指数（QDII-LOF）A(人民币份额)）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月10日",
+        "uploadDate": "2026-08-10",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-11",
+        "uploadInfoId": 1550016,
+        "fundId": 1093,
+        "operationUploadType": "9090-1010",
+        "fundCode": "161125",
+        "fundShortName": "易方达标普500指数(QDII-LOF)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1600635,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "161125",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1549508.pdf",
+      "body_sha256": "33b2d824ece7f2dcd25be4bfef2ab64d36dbb1492dd079e05ef5f65c0a20a88f",
+      "bytes": 859698,
+      "text_path": "1549508.txt",
+      "text_sha256": "58ef13c617c9a954aca735cef16c9fc810c1fce5c151e37398dc085eec893e3b",
+      "row": {
+        "reportName": "易方达标普500指数证券投资基金（LOF）（易方达标普500指数（QDII-LOF）C(美元现汇份额)）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月10日",
+        "uploadDate": "2026-08-10",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-11",
+        "uploadInfoId": 1549508,
+        "fundId": 1093,
+        "operationUploadType": "9090-1010",
+        "fundCode": "161125",
+        "fundShortName": "易方达标普500指数(QDII-LOF)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1600125,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "012861",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1549292.pdf",
+      "body_sha256": "528f77ff451916b8f510dcce5b416d5974913a9e12da6dd1ce6942bc6141a7e1",
+      "bytes": 859446,
+      "text_path": "1549292.txt",
+      "text_sha256": "589d72cafedff7e08e92441454de17017981c4b2d304f9efe86dde98a083b8de",
+      "row": {
+        "reportName": "易方达标普500指数证券投资基金（LOF）（易方达标普500指数（QDII-LOF）C(人民币份额)）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月10日",
+        "uploadDate": "2026-08-10",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-11",
+        "uploadInfoId": 1549292,
+        "fundId": 1093,
+        "operationUploadType": "9090-1010",
+        "fundCode": "161125",
+        "fundShortName": "易方达标普500指数(QDII-LOF)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1599909,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "012860",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1613549.pdf",
+      "body_sha256": "0f2be344f9565575bf818ddc5fec0eb2d8ae632c8a6a75e77ea7fc9e8b50d445",
+      "bytes": 894867,
+      "text_path": "1613549.txt",
+      "text_sha256": "7cd28c42fa7a0066a86909871cbf0471b8d13edf2ec52999e8211f052ad98e69",
+      "row": {
+        "reportName": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）（易方达纳斯达克100ETF联接（QDII-LOF）A（人民币份额））基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月29日",
+        "uploadDate": "2026-10-29",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-30",
+        "uploadInfoId": 1613549,
+        "fundId": 1827,
+        "operationUploadType": "9090-1010",
+        "fundCode": "161130",
+        "fundShortName": "易方达纳斯达克100ETF联接（QDII-LOF）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1670190,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "161130",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1613547.pdf",
+      "body_sha256": "c9010d944361b006d5bac2fa1592aac2b512d88d1d18c944481b7d1d673b8451",
+      "bytes": 887437,
+      "text_path": "1613547.txt",
+      "text_sha256": "c3a9caa5f3ac0691888b0757759f007de9c0490bc2ed526183a2290c47dba04e",
+      "row": {
+        "reportName": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）（易方达纳斯达克100ETF联接（QDII-LOF）A（美元现汇份额））基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月29日",
+        "uploadDate": "2026-10-29",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-30",
+        "uploadInfoId": 1613547,
+        "fundId": 1827,
+        "operationUploadType": "9090-1010",
+        "fundCode": "161130",
+        "fundShortName": "易方达纳斯达克100ETF联接（QDII-LOF）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1670188,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "003722",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1613545.pdf",
+      "body_sha256": "997a7180d5ee809a0254d1bc5b53361bfa46700fd9205ee6865e219a9598c9ec",
+      "bytes": 860723,
+      "text_path": "1613545.txt",
+      "text_sha256": "e0891bc5d52612ffc2843f7051898d6e78e80d0e7bf3c9a8bf7a649792ab3134",
+      "row": {
+        "reportName": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）（易方达纳斯达克100ETF联接（QDII-LOF）C（人民币份额））基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月29日",
+        "uploadDate": "2026-10-29",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-30",
+        "uploadInfoId": 1613545,
+        "fundId": 1827,
+        "operationUploadType": "9090-1010",
+        "fundCode": "161130",
+        "fundShortName": "易方达纳斯达克100ETF联接（QDII-LOF）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1670186,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "012870",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1613543.pdf",
+      "body_sha256": "3990f55007d79701c64b85ad52462fb7538ac4776f74ec65d0e09b17b462b5b6",
+      "bytes": 861519,
+      "text_path": "1613543.txt",
+      "text_sha256": "ef323302e85e72d7f30e5032ed2082eff6964bdc6c4489c112753f2dcceed9be",
+      "row": {
+        "reportName": "易方达纳斯达克100交易型开放式指数证券投资基金联接基金（LOF）（易方达纳斯达克100ETF联接（QDII-LOF）C（美元现汇份额））基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月29日",
+        "uploadDate": "2026-10-29",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-30",
+        "uploadInfoId": 1613543,
+        "fundId": 1827,
+        "operationUploadType": "9090-1010",
+        "fundCode": "161130",
+        "fundShortName": "易方达纳斯达克100ETF联接（QDII-LOF）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1670184,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "012871",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1580031.pdf",
+      "body_sha256": "806d138d321b13902e6c1782bae8633e0c3f1421db3490ccadb092866c6b8f26",
+      "bytes": 292809,
+      "text_path": "1580031.txt",
+      "text_sha256": "87e8464451e2975d49aa7b7dcccd54577e20db5f66f0941a0665b9645b4abd7c",
+      "row": {
+        "reportName": "华安纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（华安纳斯达克100ETF联接（QDII）A(美元现汇)）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年09月17日",
+        "uploadDate": "2026-09-17",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-09-18",
+        "uploadInfoId": 1580031,
+        "fundId": 3456,
+        "operationUploadType": "9090-1010",
+        "fundCode": "040046",
+        "fundShortName": "华安纳斯达克100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1632080,
+        "organName": "华安",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "040048",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1580015.pdf",
+      "body_sha256": "f7742d292345583516195b1a4217639aa40e10136e674759ad424604474848ee",
+      "bytes": 289919,
+      "text_path": "1580015.txt",
+      "text_sha256": "d3cfd3bcef80732216af156c5f92c57d166b050e8994192ad6e41fc792b2d7be",
+      "row": {
+        "reportName": "华安纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（华安纳斯达克100ETF联接（QDII）A）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年09月17日",
+        "uploadDate": "2026-09-17",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-09-18",
+        "uploadInfoId": 1580015,
+        "fundId": 3456,
+        "operationUploadType": "9090-1010",
+        "fundCode": "040046",
+        "fundShortName": "华安纳斯达克100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1632064,
+        "organName": "华安",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "040046",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1579978.pdf",
+      "body_sha256": "41437916a42580adfa3933a3d5870242d4c8ad33486b991ad5fd78268743c967",
+      "bytes": 293088,
+      "text_path": "1579978.txt",
+      "text_sha256": "7e18ff47b4193971657276836888c988e7594bc140fa19868850503473e2145f",
+      "row": {
+        "reportName": "华安纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（华安纳斯达克100ETF联接（QDII）A(美元现钞)）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年09月17日",
+        "uploadDate": "2026-09-17",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-09-18",
+        "uploadInfoId": 1579978,
+        "fundId": 3456,
+        "operationUploadType": "9090-1010",
+        "fundCode": "040046",
+        "fundShortName": "华安纳斯达克100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1632027,
+        "organName": "华安",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "040047",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1579974.pdf",
+      "body_sha256": "04a9d5f8e4f988da29b9608b3778961af0a881269da4bc42bd656f205016800c",
+      "bytes": 284384,
+      "text_path": "1579974.txt",
+      "text_sha256": "6cba7e2295778d353b6ab54cfadc37654152eefaf8046dbbebabc67ab540ad7a",
+      "row": {
+        "reportName": "华安纳斯达克100交易型开放式指数证券投资基金联接基金（QDII）（华安纳斯达克100ETF联接（QDII）C）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年09月17日",
+        "uploadDate": "2026-09-17",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-09-18",
+        "uploadInfoId": 1579974,
+        "fundId": 3456,
+        "operationUploadType": "9090-1010",
+        "fundCode": "040046",
+        "fundShortName": "华安纳斯达克100ETF联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1632023,
+        "organName": "华安",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "014978",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1496781.pdf",
+      "body_sha256": "c3c46ae9f3b7841431fe5949d00361431006f7e369b151963c2e8196813f8844",
+      "bytes": 181943,
+      "text_path": "1496781.txt",
+      "text_sha256": "8d01da8752940143f840081b712f6ddea914b5e69fce977552424ce1b451ab4d",
+      "row": {
+        "reportName": "015299_015518_华夏纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（华夏纳斯达克100ETF发起式联接（QDII）A（美元现汇））基金产品资料概要更新（2026-05-29）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年05月28日",
+        "uploadDate": "2026-05-28",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-05-29",
+        "uploadInfoId": 1496781,
+        "fundId": 11107,
+        "operationUploadType": "9090-1010",
+        "fundCode": "015299",
+        "fundShortName": "华夏纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1546002,
+        "organName": "华夏",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "015518",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1496442.pdf",
+      "body_sha256": "28f81c6a5df31cb336da16e4073f8bee438698e9e17c0cbd39bc09a293f4fc11",
+      "bytes": 181942,
+      "text_path": "1496442.txt",
+      "text_sha256": "60d616c57d0dc877e2b28e934de70bce842c739cc5c08f1b855c436361d21349",
+      "row": {
+        "reportName": "015299_015300_华夏纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（华夏纳斯达克100ETF发起式联接（QDII）C）基金产品资料概要更新（2026-05-29）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年05月28日",
+        "uploadDate": "2026-05-28",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-05-29",
+        "uploadInfoId": 1496442,
+        "fundId": 11107,
+        "operationUploadType": "9090-1010",
+        "fundCode": "015299",
+        "fundShortName": "华夏纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1545663,
+        "organName": "华夏",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "015300",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1496356.pdf",
+      "body_sha256": "5aa1ab382503fba9aec6054bf6a1a3926203239000e7e15c2baad32f6b03e66e",
+      "bytes": 181735,
+      "text_path": "1496356.txt",
+      "text_sha256": "b69b1d56323116d9693f32d0a3fc1b2c7274e1715b97951dbe45efe8678d8ace",
+      "row": {
+        "reportName": "015299_015299_华夏纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（华夏纳斯达克100ETF发起式联接（QDII）A）基金产品资料概要更新（2026-05-29）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年05月28日",
+        "uploadDate": "2026-05-28",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-05-29",
+        "uploadInfoId": 1496356,
+        "fundId": 11107,
+        "operationUploadType": "9090-1010",
+        "fundCode": "015299",
+        "fundShortName": "华夏纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1545577,
+        "organName": "华夏",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "015299",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512859.pdf",
+      "body_sha256": "d4ac8a3536fd440e12c95a124d3ac84d756bb07fd59b131fde7d71e7c55a3772",
+      "bytes": 564699,
+      "text_path": "1512859.txt",
+      "text_sha256": "bb1440362891e9177c582e2aa90a08ecc2ef44b01b8e2ae1a0c3f6e8c68601d1",
+      "row": {
+        "reportName": "博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（博时纳斯达克100ETF发起式联接（QDII）I人民币）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512859,
+        "fundId": 11466,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016055",
+        "fundShortName": "博时纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1562423,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "024237",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512760.pdf",
+      "body_sha256": "c873859ade6e5c7a02cf0812fa39646108b633d95ebe807344c430cc0b43bae1",
+      "bytes": 562119,
+      "text_path": "1512760.txt",
+      "text_sha256": "7a08474f635e33eec9fa00916ed9775ef65de4e0214f679184ff7b1dc1aaffe9",
+      "row": {
+        "reportName": "博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（博时纳斯达克100ETF发起式联接（QDII）A美元现汇）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512760,
+        "fundId": 11466,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016055",
+        "fundShortName": "博时纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1562324,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016056",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512382.pdf",
+      "body_sha256": "cb90df9e4f6851d16f56ee315f31a40ebadfe2fb622fca92aca1716ac1533314",
+      "bytes": 561772,
+      "text_path": "1512382.txt",
+      "text_sha256": "e9f6694712ff6db3715c47dc20767c4ca3f8c69171864d694cdb19b5a7c946b5",
+      "row": {
+        "reportName": "博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（博时纳斯达克100ETF发起式联接（QDII）A人民币）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512382,
+        "fundId": 11466,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016055",
+        "fundShortName": "博时纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561946,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016055",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512318.pdf",
+      "body_sha256": "29206d7d796d0ba573d64effb5cf34aae1c215dec54cfa1f8fd0c0bb6fc950a5",
+      "bytes": 558491,
+      "text_path": "1512318.txt",
+      "text_sha256": "e6c4fae5b199b40c4effd3776f2e6cc015081411663e664fba326861282072bc",
+      "row": {
+        "reportName": "博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（博时纳斯达克100ETF发起式联接（QDII）C人民币）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512318,
+        "fundId": 11466,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016055",
+        "fundShortName": "博时纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561882,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016057",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1512258.pdf",
+      "body_sha256": "e9beb15ecd5c3b3bd987975a54db77d2d0ff99ca1e9f95ce760d6f7bb57dbc4d",
+      "bytes": 558838,
+      "text_path": "1512258.txt",
+      "text_sha256": "d706bf6097360633320bc5712a33b9e671b6266c3b8ab5f16805a25286ecf6da",
+      "row": {
+        "reportName": "博时纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（博时纳斯达克100ETF发起式联接（QDII）C美元现汇）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1512258,
+        "fundId": 11466,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016055",
+        "fundShortName": "博时纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561822,
+        "organName": "博时",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016058",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1596180.pdf",
+      "body_sha256": "c8fb7a86e4f203476b6b45134868b00ffb010add7991ae963cedc05c64f54e5e",
+      "bytes": 282690,
+      "text_path": "1596180.txt",
+      "text_sha256": "17a6d4e385456b212ca7134301502cae167405d2406c964b2f38d8273b3c9fed",
+      "row": {
+        "reportName": "南方纳斯达克100指数发起式证券投资基金（QDII）（I类份额）基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月20日",
+        "uploadDate": "2026-10-20",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-21",
+        "uploadInfoId": 1596180,
+        "fundId": 11976,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016452",
+        "fundShortName": "南方纳斯达克100指数发起（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1648651,
+        "organName": "南方",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "021000",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1596179.pdf",
+      "body_sha256": "95206e4a11e5c3fc58ecf1dba871e094c2ccb1787ea792362ffe3280b4ecdf52",
+      "bytes": 284775,
+      "text_path": "1596179.txt",
+      "text_sha256": "22b915684f5399f2b7d4fc77dd7a92090f3ed0925e70ae5fc71362fef39ad39f",
+      "row": {
+        "reportName": "南方纳斯达克100指数发起式证券投资基金（QDII）（A类份额）基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月20日",
+        "uploadDate": "2026-10-20",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-21",
+        "uploadInfoId": 1596179,
+        "fundId": 11976,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016452",
+        "fundShortName": "南方纳斯达克100指数发起（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1648650,
+        "organName": "南方",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016452",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1596165.pdf",
+      "body_sha256": "63642393e398e7ae4e2362e6d4d9edc77a2b4091db02330e5bfef206a8ac1415",
+      "bytes": 283592,
+      "text_path": "1596165.txt",
+      "text_sha256": "096101824c4b619d63fe13a60356714cb041297477f9cf8ddd796c7fa21bdecd",
+      "row": {
+        "reportName": "南方纳斯达克100指数发起式证券投资基金（QDII）（C类份额）基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月20日",
+        "uploadDate": "2026-10-20",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-21",
+        "uploadInfoId": 1596165,
+        "fundId": 11976,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016452",
+        "fundShortName": "南方纳斯达克100指数发起（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1648636,
+        "organName": "南方",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016453",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1503187.pdf",
+      "body_sha256": "32ac4133b20aef57a1cd8da73374552ee40c475a4cb157743e4e30d7a63b9bc4",
+      "bytes": 293552,
+      "text_path": "1503187.txt",
+      "text_sha256": "a31e290aba45ec4f4d6a41f6056948429cd151f96456e7ee07f021394d0b0e17",
+      "row": {
+        "reportName": "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（I类人民币份额）基金产品资料概要更新（2026年06月10日）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月09日",
+        "uploadDate": "2026-06-09",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-10",
+        "uploadInfoId": 1503187,
+        "fundId": 11689,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016532",
+        "fundShortName": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1552573,
+        "organName": "嘉实",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "021838",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1503186.pdf",
+      "body_sha256": "9c40d3bd2aa11e2cd8255810b70246940af9ea26814290ef8a6a781dcd7ad885",
+      "bytes": 293242,
+      "text_path": "1503186.txt",
+      "text_sha256": "53825d9f9e7390ea0b21ea09645b9cda7d0f7736dda9ae50a07b63b8a2a5ac0a",
+      "row": {
+        "reportName": "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（C类美元现汇份额）基金产品资料概要更新（2026年06月10日）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月09日",
+        "uploadDate": "2026-06-09",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-10",
+        "uploadInfoId": 1503186,
+        "fundId": 11689,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016532",
+        "fundShortName": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1552572,
+        "organName": "嘉实",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016535",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1503185.pdf",
+      "body_sha256": "cf0499ae1076dc39140d64b88dc983730f8ce489fda34da5bbfcecbc34b6b8de",
+      "bytes": 294495,
+      "text_path": "1503185.txt",
+      "text_sha256": "0ee0c18573f527de6b05ca14ba86a7d77e97ba6a0b07c4c3f56ac88e3041ac2a",
+      "row": {
+        "reportName": "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（C类人民币份额）基金产品资料概要更新（2026年06月10日）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月09日",
+        "uploadDate": "2026-06-09",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-10",
+        "uploadInfoId": 1503185,
+        "fundId": 11689,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016532",
+        "fundShortName": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1552571,
+        "organName": "嘉实",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016533",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1503184.pdf",
+      "body_sha256": "b3f7ac6122d9233709cb8106c2eab245ca18d81c31f5b92e7d2be52b749e499c",
+      "bytes": 296108,
+      "text_path": "1503184.txt",
+      "text_sha256": "86a6f9ab6f4cf6c1d85b31a2d312b9b043f2778abba97f1965b309f33fa1e997",
+      "row": {
+        "reportName": "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（A类美元现汇份额）基金产品资料概要更新（2026年06月10日）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月09日",
+        "uploadDate": "2026-06-09",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-10",
+        "uploadInfoId": 1503184,
+        "fundId": 11689,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016532",
+        "fundShortName": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1552570,
+        "organName": "嘉实",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016534",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1503183.pdf",
+      "body_sha256": "1268cb6c738b92264206bfb249aa435ca765402a5fa5689b182bd8ad3e77499e",
+      "bytes": 295762,
+      "text_path": "1503183.txt",
+      "text_sha256": "204421b7ae665096ee642651fb4e8d8eba60fc526a65bd2ae316a701ce7c1f9e",
+      "row": {
+        "reportName": "嘉实纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（A类人民币份额）基金产品资料概要更新（2026年06月10日）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月09日",
+        "uploadDate": "2026-06-09",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-10",
+        "uploadInfoId": 1503183,
+        "fundId": 11689,
+        "operationUploadType": "9090-1010",
+        "fundCode": "016532",
+        "fundShortName": "嘉实纳斯达克100ETF发起联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1552569,
+        "organName": "嘉实",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "016532",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1581069.pdf",
+      "body_sha256": "b57b599a6fa5148dba2241e13fc63ba5b22c3c361c02c2f077fd4a899820d98d",
+      "bytes": 563521,
+      "text_path": "1581069.txt",
+      "text_sha256": "b74db91d9e5c7b4073d0169fa37460a4dc8df4f7501e087c0690ed3fcd42b707",
+      "row": {
+        "reportName": "国泰标普500交易型开放式指数证券投资基金发起式联接基金（QDII）（国泰标普500ETF发起联接（QDII）A人民币）产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年09月18日",
+        "uploadDate": "2026-09-18",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-09-21",
+        "uploadInfoId": 1581069,
+        "fundId": 11945,
+        "operationUploadType": "9090-1010",
+        "fundCode": "017028",
+        "fundShortName": "国泰标普500ETF发起联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1633140,
+        "organName": "国泰",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "017028",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1581050.pdf",
+      "body_sha256": "5b94471525e38458fef492b5c3b2974805c25789c4095a3e08902c76d3097e56",
+      "bytes": 559369,
+      "text_path": "1581050.txt",
+      "text_sha256": "ae46ee46a9898648fbeb8b5b4c9c2da72b20649db8f88bdd2005c061d501d7db",
+      "row": {
+        "reportName": "国泰标普500交易型开放式指数证券投资基金发起式联接基金（QDII）（国泰标普500ETF发起联接（QDII）C人民币）产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年09月18日",
+        "uploadDate": "2026-09-18",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-09-21",
+        "uploadInfoId": 1581050,
+        "fundId": 11945,
+        "operationUploadType": "9090-1010",
+        "fundCode": "017028",
+        "fundShortName": "国泰标普500ETF发起联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1633121,
+        "organName": "国泰",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "017030",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1502146.pdf",
+      "body_sha256": "803585ff6511eed6ff93f1610f8397fb2a19a4214484935d84d14e8a0b035426",
+      "bytes": 277076,
+      "text_path": "1502146.txt",
+      "text_sha256": "7562a36b74c9874e4d8aae13b5903e8fbf03516fe5e0cfedbc41811105125600",
+      "row": {
+        "reportName": "摩根标普500指数型发起式证券投资基金(QDII)（摩根标普500指数(QDII)美汇份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月04日",
+        "uploadDate": "2026-06-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-05",
+        "uploadInfoId": 1502146,
+        "fundId": 12471,
+        "operationUploadType": "9090-1010",
+        "fundCode": "017641",
+        "fundShortName": "摩根标普500指数发起式(QDII)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1551514,
+        "organName": "摩根",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "017643",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1502145.pdf",
+      "body_sha256": "83f29b5755f7a08a9ec92c4f63003e9683a826dd8d8bdc33c254cd190874de05",
+      "bytes": 277323,
+      "text_path": "1502145.txt",
+      "text_sha256": "8d1fc5338d51c39d85680dc4365eaba5fa26ff6fa46c1f392871df7a4458de01",
+      "row": {
+        "reportName": "摩根标普500指数型发起式证券投资基金(QDII)（摩根标普500指数(QDII)美钞份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月04日",
+        "uploadDate": "2026-06-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-05",
+        "uploadInfoId": 1502145,
+        "fundId": 12471,
+        "operationUploadType": "9090-1010",
+        "fundCode": "017641",
+        "fundShortName": "摩根标普500指数发起式(QDII)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1551513,
+        "organName": "摩根",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "017642",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1502144.pdf",
+      "body_sha256": "04d2dc09ad2d0bd12be024ef86e874e7f7b84c971cebd9ef17377eb176918d08",
+      "bytes": 275481,
+      "text_path": "1502144.txt",
+      "text_sha256": "b21ff2b3a251225db689def6787ae2ade90137b714a4a4f1d2283fb508ce1660",
+      "row": {
+        "reportName": "摩根标普500指数型发起式证券投资基金(QDII)（摩根标普500指数(QDII)人民币A份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月04日",
+        "uploadDate": "2026-06-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-05",
+        "uploadInfoId": 1502144,
+        "fundId": 12471,
+        "operationUploadType": "9090-1010",
+        "fundCode": "017641",
+        "fundShortName": "摩根标普500指数发起式(QDII)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1551512,
+        "organName": "摩根",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "017641",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1502143.pdf",
+      "body_sha256": "8a502f5fb1c07cf7132a3075cfb49947610c3d42e4cc75cd3d198f64132a2c9e",
+      "bytes": 270634,
+      "text_path": "1502143.txt",
+      "text_sha256": "bc5167a70e305f2d924747416de92e99f45ccb9aef03f70a00b38077f80ce0c8",
+      "row": {
+        "reportName": "摩根标普500指数型发起式证券投资基金(QDII)（摩根标普500指数(QDII)人民币C份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月04日",
+        "uploadDate": "2026-06-04",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-05",
+        "uploadInfoId": 1502143,
+        "fundId": 12471,
+        "operationUploadType": "9090-1010",
+        "fundCode": "017641",
+        "fundShortName": "摩根标普500指数发起式(QDII)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1551511,
+        "organName": "摩根",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019305",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1511661.pdf",
+      "body_sha256": "e80790931525a3707af2410d1b0b187aba22fc1b3ce053db9c0b4b82dfddd9ab",
+      "bytes": 336842,
+      "text_path": "1511661.txt",
+      "text_sha256": "84d77ac6842565fd59c063470b65dcaeb9281236f2dd05b8fb7c874f0192642f",
+      "row": {
+        "reportName": "天弘纳斯达克100指数型发起式证券投资基金（QDII）（D类份额）基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1511661,
+        "fundId": 12482,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018043",
+        "fundShortName": "天弘纳斯达克100指数发起（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561225,
+        "organName": "天弘",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "022525",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1511660.pdf",
+      "body_sha256": "e4ef2bcf1b0f25d2c7ac02d2c2f9cba623838e04359d1f8bc21e9d6d10788981",
+      "bytes": 347015,
+      "text_path": "1511660.txt",
+      "text_sha256": "6b31c76a5e93dff9961ecd0e7100475261c1bb5fa863877cbe23d064dff8b4d2",
+      "row": {
+        "reportName": "天弘纳斯达克100指数型发起式证券投资基金（QDII）（C类份额）基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1511660,
+        "fundId": 12482,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018043",
+        "fundShortName": "天弘纳斯达克100指数发起（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561224,
+        "organName": "天弘",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018044",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1511659.pdf",
+      "body_sha256": "6e7e4a2086da8c5bd020978fa7f57ea5858583d1e9b04809e76d00e3ab74bc41",
+      "bytes": 349221,
+      "text_path": "1511659.txt",
+      "text_sha256": "5b29555bb2946d504449c362f018212722c0578f0321242ce2ac7ffad54a0f82",
+      "row": {
+        "reportName": "天弘纳斯达克100指数型发起式证券投资基金（QDII）（A类份额）基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年06月25日",
+        "uploadDate": "2026-06-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-06-26",
+        "uploadInfoId": 1511659,
+        "fundId": 12482,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018043",
+        "fundShortName": "天弘纳斯达克100指数发起（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1561223,
+        "organName": "天弘",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018043",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1496640.pdf",
+      "body_sha256": "20c0dd196cc6fe4981451b84f13d2573926d3d7611124ad88c50eee2bcdc6863",
+      "bytes": 177056,
+      "text_path": "1496640.txt",
+      "text_sha256": "37c5c7a7c659fe1e8e426f1787c0384d0435294ea8c9e058cb87664a5fb7722f",
+      "row": {
+        "reportName": "018064_018065_华夏标普500交易型开放式指数证券投资基金发起式联接基金（QDII）（华夏标普500ETF发起式联接（QDII）C）基金产品资料概要更新（2026-05-29）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年05月28日",
+        "uploadDate": "2026-05-28",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-05-29",
+        "uploadInfoId": 1496640,
+        "fundId": 12615,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018064",
+        "fundShortName": "华夏标普500ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1545861,
+        "organName": "华夏",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018065",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1496512.pdf",
+      "body_sha256": "d1fb4baf332192294e4db28889430f91c9b50659d4d0069c5ef672ba20ccaf26",
+      "bytes": 177481,
+      "text_path": "1496512.txt",
+      "text_sha256": "bb5d1b631e553bfcb17ec85f2579e9f940372f13be549f061d1a19e2babcee99",
+      "row": {
+        "reportName": "018064_018066_华夏标普500交易型开放式指数证券投资基金发起式联接基金（QDII）（华夏标普500ETF发起式联接（QDII）A（美元现汇））基金产品资料概要更新（2026-05-29）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年05月28日",
+        "uploadDate": "2026-05-28",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-05-29",
+        "uploadInfoId": 1496512,
+        "fundId": 12615,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018064",
+        "fundShortName": "华夏标普500ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1545733,
+        "organName": "华夏",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018066",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1496338.pdf",
+      "body_sha256": "5b0820560e3ab052354d4a67c0b9eaaea36ed0571770c06f29419b86e0ea00f9",
+      "bytes": 177046,
+      "text_path": "1496338.txt",
+      "text_sha256": "8b9b72fbecd7e3ce1332ab5e5fb83be3046f5f245a81cc4d728830d275d33421",
+      "row": {
+        "reportName": "018064_018064_华夏标普500交易型开放式指数证券投资基金发起式联接基金（QDII）（华夏标普500ETF发起式联接（QDII）A（人民币））基金产品资料概要更新（2026-05-29）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年05月28日",
+        "uploadDate": "2026-05-28",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-05-29",
+        "uploadInfoId": 1496338,
+        "fundId": 12615,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018064",
+        "fundShortName": "华夏标普500ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1545559,
+        "organName": "华夏",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018064",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1551669.pdf",
+      "body_sha256": "dd5d6385e021d5ba303f33f845554ef1fcf65c26240fa6a79c969fae7ec3c86a",
+      "bytes": 227223,
+      "text_path": "1551669.txt",
+      "text_sha256": "b4508d1b180e22a6e23559172a3aa330523935ddcb6d875a08b0e085eee6bd89",
+      "row": {
+        "reportName": "汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）美元现钞份额更新基金产品资料概要(2026年08月14日更新)",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月13日",
+        "uploadDate": "2026-08-13",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-14",
+        "uploadInfoId": 1551669,
+        "fundId": 12909,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018966",
+        "fundShortName": "汇添富纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1602311,
+        "organName": "汇添富",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018969",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1551668.pdf",
+      "body_sha256": "b9dc464bd675132c9f6bdc6e92ea5e7f0b22a736ab8c885d8a4bed80335a5205",
+      "bytes": 288837,
+      "text_path": "1551668.txt",
+      "text_sha256": "9809a1cc73963cff20dd96e53477d4d45b909f90d70056e3bffa091eb6ae5fef",
+      "row": {
+        "reportName": "汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）人民币E类份额更新基金产品资料概要(2026年08月14日更新)",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月13日",
+        "uploadDate": "2026-08-13",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-14",
+        "uploadInfoId": 1551668,
+        "fundId": 12909,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018966",
+        "fundShortName": "汇添富纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1602310,
+        "organName": "汇添富",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "021773",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1551667.pdf",
+      "body_sha256": "af8268de0cdc445e03213a80890a00b9aa774665e014cc62e781e603fbf5dae1",
+      "bytes": 298150,
+      "text_path": "1551667.txt",
+      "text_sha256": "3c0a84e7b6083a394e7cbb346c63fd2ee3d1ace88e42aeac18e75f50b485318f",
+      "row": {
+        "reportName": "汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）美元现汇份额更新基金产品资料概要(2026年08月14日更新)",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月13日",
+        "uploadDate": "2026-08-13",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-14",
+        "uploadInfoId": 1551667,
+        "fundId": 12909,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018966",
+        "fundShortName": "汇添富纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1602309,
+        "organName": "汇添富",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018968",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1551666.pdf",
+      "body_sha256": "8043fb5fbe1257fe781d026b49d78852ccc05bb31e8096164013f5e2cdb01f8b",
+      "bytes": 297897,
+      "text_path": "1551666.txt",
+      "text_sha256": "0544af91803e1b5fd8783bb1b13bd20b5f680cbc4628749f5337884ea53473f3",
+      "row": {
+        "reportName": "汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）人民币A类份额更新基金产品资料概要(2026年08月14日更新)",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月13日",
+        "uploadDate": "2026-08-13",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-14",
+        "uploadInfoId": 1551666,
+        "fundId": 12909,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018966",
+        "fundShortName": "汇添富纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1602308,
+        "organName": "汇添富",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018966",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1551664.pdf",
+      "body_sha256": "6b553d20aa77b22a8273fb66b0aa7339d88d23609c1e68ffcf84635fb6e52b4a",
+      "bytes": 291887,
+      "text_path": "1551664.txt",
+      "text_sha256": "613d84461221a2977572adc3c6b05c5da99adfa8beccdd2eae7a3b41be9c09f9",
+      "row": {
+        "reportName": "汇添富纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）人民币C类份额更新基金产品资料概要(2026年08月14日更新)",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月13日",
+        "uploadDate": "2026-08-13",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-14",
+        "uploadInfoId": 1551664,
+        "fundId": 12909,
+        "operationUploadType": "9090-1010",
+        "fundCode": "018966",
+        "fundShortName": "汇添富纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1602306,
+        "organName": "汇添富",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "018967",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1557693.pdf",
+      "body_sha256": "4248330b92d51253a054bca91ded199bf0237479f66334d1607fd6d8a6e013ca",
+      "bytes": 242091,
+      "text_path": "1557693.txt",
+      "text_sha256": "7be999fa85e2b7a52edab6f90e2bcbc033b13ab616696e476650eb0638130d71",
+      "row": {
+        "reportName": "摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)美元A份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月25日",
+        "uploadDate": "2026-08-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-26",
+        "uploadInfoId": 1557693,
+        "fundId": 13017,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019172",
+        "fundShortName": "摩根纳斯达克100指数(QDII)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1608791,
+        "organName": "摩根",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019174",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1557692.pdf",
+      "body_sha256": "49d445371293deef7dd2e2b5d5b4877520786cf4286ade524a7150d887960a37",
+      "bytes": 236992,
+      "text_path": "1557692.txt",
+      "text_sha256": "98496bff4e88142213cf90dce8afcd742f8358baa50756c018e1182f932827ec",
+      "row": {
+        "reportName": "摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)美元C份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月25日",
+        "uploadDate": "2026-08-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-26",
+        "uploadInfoId": 1557692,
+        "fundId": 13017,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019172",
+        "fundShortName": "摩根纳斯达克100指数(QDII)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1608790,
+        "organName": "摩根",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019175",
+            "currency": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1557691.pdf",
+      "body_sha256": "cc24f00561f154732f4a705921c8490b575cfdccac613901cd2eb3d0eeea0a36",
+      "bytes": 240346,
+      "text_path": "1557691.txt",
+      "text_sha256": "a91e30f6c537e4b26a3f8f221775eed171662967099e93b3dceaf1d17f5bf997",
+      "row": {
+        "reportName": "摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)人民币A份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月25日",
+        "uploadDate": "2026-08-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-26",
+        "uploadInfoId": 1557691,
+        "fundId": 13017,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019172",
+        "fundShortName": "摩根纳斯达克100指数(QDII)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1608789,
+        "organName": "摩根",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019172",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1557690.pdf",
+      "body_sha256": "74ba9966b3ffd55d0c2689ce5e73622b1cc8cee937567954341a3d1753e9e365",
+      "bytes": 236939,
+      "text_path": "1557690.txt",
+      "text_sha256": "dc67c3ed46d4f81dbb9eda192b4a2b30f56651c89283ce3d77a5b2912ef6f03a",
+      "row": {
+        "reportName": "摩根纳斯达克100指数型发起式证券投资基金(QDII)（摩根纳斯达克100指数(QDII)人民币C份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月25日",
+        "uploadDate": "2026-08-25",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-26",
+        "uploadInfoId": 1557690,
+        "fundId": 13017,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019172",
+        "fundShortName": "摩根纳斯达克100指数(QDII)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1608788,
+        "organName": "摩根",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019173",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1595421.pdf",
+      "body_sha256": "e8a3b117a1ce41b3588bcfdcdf837a1d1ba05f0324554876eb799e2dbc380cbf",
+      "bytes": 373937,
+      "text_path": "1595421.txt",
+      "text_sha256": "90dc4eb01513f480c1a2751470771b39077f195dbc1830c52a467883a8e0c0ac",
+      "row": {
+        "reportName": "万家纳斯达克100指数型发起式证券投资基金(QDII)基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月19日",
+        "uploadDate": "2026-10-19",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-20",
+        "uploadInfoId": 1595421,
+        "fundId": 13137,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019441",
+        "fundShortName": "万家纳斯达克100指数发起式（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1647877,
+        "organName": "万家",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019441",
+            "currency": "CNY"
+          },
+          {
+            "code": "019442",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1521480.pdf",
+      "body_sha256": "ab25c1a2ebb4feec87b2e8f9a74eeb2d64b908d5456d8771549be6694abd1b16",
+      "bytes": 385552,
+      "text_path": "1521480.txt",
+      "text_sha256": "fc1d92671c3a02d1b7f47e1ddb9eef62a07c189c2149c1646393c9985b5684f0",
+      "row": {
+        "reportName": "万家纳斯达克100指数型发起式证券投资基金(QDII)基金产品资料概要（更新）",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年07月07日",
+        "uploadDate": "2026-07-07",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-07-08",
+        "uploadInfoId": 1521480,
+        "fundId": 13137,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019441",
+        "fundShortName": "万家纳斯达克100指数发起式（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1571301,
+        "organName": "万家",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019441",
+            "currency": "CNY"
+          },
+          {
+            "code": "019442",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1395299.pdf",
+      "body_sha256": "79d0dbd140db0e679c062e40cf12af7a74539fd2d536eae310b739b1130ae519",
+      "bytes": 300787,
+      "text_path": "1395299.txt",
+      "text_sha256": "beb38e6fedc42daa1fc6a4ebb51d2fe8146258a817f1fd14500f16dad935165b",
+      "row": {
+        "reportName": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（I类份额）基金产品资料概要更新",
+        "reportYear": "2025",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2025年11月27日",
+        "uploadDate": "2025-11-27",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2025-11-27",
+        "uploadInfoId": 1395299,
+        "fundId": 13177,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019524",
+        "fundShortName": "华泰柏瑞纳斯达克100ETF发起式联接（QDII）A/C",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1440763,
+        "organName": "华泰柏瑞",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "022664",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1395298.pdf",
+      "body_sha256": "9dfefae02092539d021f1596b20d7f2bc2acdd843108a53bb28a497a6d60f532",
+      "bytes": 308219,
+      "text_path": "1395298.txt",
+      "text_sha256": "95e3e47170ea5a274742f48b3e6a87c654449ef26e0c351e0bc8d1c951ef5d3e",
+      "row": {
+        "reportName": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（C类份额）基金产品资料概要更新",
+        "reportYear": "2025",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2025年11月27日",
+        "uploadDate": "2025-11-27",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2025-11-27",
+        "uploadInfoId": 1395298,
+        "fundId": 13177,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019524",
+        "fundShortName": "华泰柏瑞纳斯达克100ETF发起式联接（QDII）A/C",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1440762,
+        "organName": "华泰柏瑞",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019525",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1395296.pdf",
+      "body_sha256": "bc506f990d029a733bf7457ce58e9c585730aa62a4046fcc3628aa9c1bccfba2",
+      "bytes": 308975,
+      "text_path": "1395296.txt",
+      "text_sha256": "abb553bc49ca2b47933fa5ccf68b2b711f74135f9afa226ec55e519b2e944580",
+      "row": {
+        "reportName": "华泰柏瑞纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（A类份额）基金产品资料概要更新",
+        "reportYear": "2025",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2025年11月27日",
+        "uploadDate": "2025-11-27",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2025-11-27",
+        "uploadInfoId": 1395296,
+        "fundId": 13177,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019524",
+        "fundShortName": "华泰柏瑞纳斯达克100ETF发起式联接（QDII）A/C",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1440760,
+        "organName": "华泰柏瑞",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019524",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1396256.pdf",
+      "body_sha256": "42f52fa155135a149906be6dde82364dffd66e80f4ca1775cb7d5b4189399b64",
+      "bytes": 314725,
+      "text_path": "1396256.txt",
+      "text_sha256": "58183df273b36a7ca6a8a066436b22c2856d0be646dbf3f6263198de68322c69",
+      "row": {
+        "reportName": "招商纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（A类份额）基金产品资料概要更新",
+        "reportYear": "2025",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2025年11月27日",
+        "uploadDate": "2025-11-27",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2025-11-28",
+        "uploadInfoId": 1396256,
+        "fundId": 13181,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019547",
+        "fundShortName": "招商纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1441732,
+        "organName": "招商",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019547",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1396255.pdf",
+      "body_sha256": "ca1046606e72472059ac67c7b46bc63be632491417ae2b2aba32ebc34e61344b",
+      "bytes": 313558,
+      "text_path": "1396255.txt",
+      "text_sha256": "077b7cdcd8f2bd603bbc18580acc7ab183af69c575df9866c17f4b748cafe22b",
+      "row": {
+        "reportName": "招商纳斯达克100交易型开放式指数证券投资基金发起式联接基金（QDII）（C类份额）基金产品资料概要更新",
+        "reportYear": "2025",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2025年11月27日",
+        "uploadDate": "2025-11-27",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2025-11-28",
+        "uploadInfoId": 1396255,
+        "fundId": 13181,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019547",
+        "fundShortName": "招商纳斯达克100ETF发起式联接（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1441731,
+        "organName": "招商",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019548",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1445531.pdf",
+      "body_sha256": "a945e0a5802e23557133fb6784cbe952c42953ac46cfdcc714d769bce156a88a",
+      "bytes": 263193,
+      "text_path": "1445531.txt",
+      "text_sha256": "66af3215e38f96db5e78bb0953c24299ad16a4decda6f6b492a277839c4d10b2",
+      "row": {
+        "reportName": "宝盈纳斯达克100指数型发起式证券投资基金（QDII）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年03月20日",
+        "uploadDate": "2026-03-20",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-03-21",
+        "uploadInfoId": 1445531,
+        "fundId": 13697,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019736",
+        "fundShortName": "宝盈纳斯达克100指数发起（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1492331,
+        "organName": "宝盈",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019737",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1445527.pdf",
+      "body_sha256": "2e2d48fb90d1ff065e24aa63cc8c78289e063f971494ecf21e0cc6e86a17442e",
+      "bytes": 270931,
+      "text_path": "1445527.txt",
+      "text_sha256": "c4949ea0bec54b7329ac81e4e5395695c5fa94034da37a0359d189e4d02da7c3",
+      "row": {
+        "reportName": "宝盈纳斯达克100指数型发起式证券投资基金（QDII）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年03月20日",
+        "uploadDate": "2026-03-20",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-03-21",
+        "uploadInfoId": 1445527,
+        "fundId": 13697,
+        "operationUploadType": "9090-1010",
+        "fundCode": "019736",
+        "fundShortName": "宝盈纳斯达克100指数发起（QDII）",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1492327,
+        "organName": "宝盈",
+        "correctionsNum": 0,
+        "attachFileName": ""
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "019736",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1613604.pdf",
+      "body_sha256": "774c6bd58d1fd10125a566a9a29cd9ecdcd622b60e3b0a16cbc2ebc388b3b79e",
+      "bytes": 861882,
+      "text_path": "1613604.txt",
+      "text_sha256": "7633319436ac025aacacf2279a263a86a7d050ed06012b46854a22ae9fd582d6",
+      "row": {
+        "reportName": "易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式A）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月29日",
+        "uploadDate": "2026-10-29",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-30",
+        "uploadInfoId": 1613604,
+        "fundId": 13617,
+        "operationUploadType": "9090-1010",
+        "fundCode": "020602",
+        "fundShortName": "易方达中证红利低波动ETF联接发起式",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1670245,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "020602",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1613594.pdf",
+      "body_sha256": "2b3f647fe228f21c63f2dfabc1157e3ee93f3fddde8404b9ca61f8bf0b337da4",
+      "bytes": 823302,
+      "text_path": "1613594.txt",
+      "text_sha256": "a6481266569618ca72ea16ca01436d4bd8bcdf0f2ebd0a4546189eb6751b3977",
+      "row": {
+        "reportName": "易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式Y）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月29日",
+        "uploadDate": "2026-10-29",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-30",
+        "uploadInfoId": 1613594,
+        "fundId": 13617,
+        "operationUploadType": "9090-1010",
+        "fundCode": "020602",
+        "fundShortName": "易方达中证红利低波动ETF联接发起式",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1670235,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "027261",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1613564.pdf",
+      "body_sha256": "cacaaca5b0800dc3fa9c6f38face4de59bfbc4a4ccfd16b83a99a019128cc65d",
+      "bytes": 831351,
+      "text_path": "1613564.txt",
+      "text_sha256": "f4028e1474505603662df801dff79ed551d0586b9aee50e02c800c84007dea41",
+      "row": {
+        "reportName": "易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金（易方达中证红利低波动ETF联接发起式C）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年10月29日",
+        "uploadDate": "2026-10-29",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-10-30",
+        "uploadInfoId": 1613564,
+        "fundId": 13617,
+        "operationUploadType": "9090-1010",
+        "fundCode": "020602",
+        "fundShortName": "易方达中证红利低波动ETF联接发起式",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1670205,
+        "organName": "易方达",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "020603",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1550528.pdf",
+      "body_sha256": "ed64e5d5a566a22f4c2c1ed8c178b91e2b563b5365270d5d47ecf02444a57094",
+      "bytes": 285654,
+      "text_path": "1550528.txt",
+      "text_sha256": "36157923c4ec5a62a9e267f2e336f2d5e8530719ff1c4764658daf2ec2d73341",
+      "row": {
+        "reportName": "富国中证红利低波动交易型开放式指数证券投资基金发起式联接基金（C类份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月11日",
+        "uploadDate": "2026-08-11",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-12",
+        "uploadInfoId": 1550528,
+        "fundId": 14344,
+        "operationUploadType": "9090-1010",
+        "fundCode": "021707",
+        "fundShortName": "富国中证红利低波动ETF发起式联接",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1601154,
+        "organName": "富国",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "021708",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1550527.pdf",
+      "body_sha256": "ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6",
+      "bytes": 288289,
+      "text_path": "1550527.txt",
+      "text_sha256": "16da987c157f947fa7cbae220a4b16c6b6829c0bddcbb944ac2085c711052655",
+      "row": {
+        "reportName": "富国中证红利低波动交易型开放式指数证券投资基金发起式联接基金（A类份额）基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年08月11日",
+        "uploadDate": "2026-08-11",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-08-12",
+        "uploadInfoId": 1550527,
+        "fundId": 14344,
+        "operationUploadType": "9090-1010",
+        "fundCode": "021707",
+        "fundShortName": "富国中证红利低波动ETF发起式联接",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1601153,
+        "organName": "富国",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "021707",
+            "currency": "CNY"
+          }
+        ]
+      }
+    },
+    {
+      "path": "1581031.pdf",
+      "body_sha256": "9339fb1c2ef00e1f37df3aa25a85beb6c016def7af4981f8a96615de4062dfbe",
+      "bytes": 563616,
+      "text_path": "1581031.txt",
+      "text_sha256": "bba73de313356ac4b0e2e0e94a4ec2601d2def273361d773bddaead31862069c",
+      "row": {
+        "reportName": "国泰纳斯达克100指数证券投资基金产品资料概要更新",
+        "reportYear": "2026",
+        "reportDesp": "基金产品资料概要更新",
+        "isShowInfo": "1",
+        "reportCode": "FA010080",
+        "createTime": "2026年09月18日",
+        "uploadDate": "2026-09-18",
+        "reportDespNew": "基金产品资料概要更新",
+        "reportSendDate": "2026-09-21",
+        "uploadInfoId": 1581031,
+        "fundId": 2932,
+        "operationUploadType": "9090-1010",
+        "fundCode": "160213",
+        "fundShortName": "国泰纳斯达克100指数(QDII)",
+        "fundSign": "9010-1020",
+        "tableName": "PDF",
+        "uploadInfoDetailId": 1633102,
+        "organName": "国泰",
+        "correctionsNum": 0
+      },
+      "identity": {
+        "shares": [
+          {
+            "code": "160213",
+            "currency": "CNY"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -3,6 +3,8 @@ import { ApiError, draftMemory } from '../../api/client'
 import { admitContext, admitPreview } from './admission'
 import { isBusinessDate, isBusinessPeriod, isExpirySeconds, isUtcText } from './protocol-time'
 import { calculateEntry } from './entry'
+import { decodePurchaseTerms } from '../fund-fees/contracts'
+import { quotePurchase } from './purchase'
 import type { EntryInput } from './entry'
 import { copy, dcaIdentity, facts, fundUnits, identity, money } from './types'
 import type { BaseRevisions, CommitRequest, ConfirmationPreview, ConfirmationRecord, DcaChange,
@@ -207,7 +209,8 @@ export class ManualSession {
     if (independent) {
       const change: DcaChange = { operation: 'REVISE', plan_id: id, amount: copy(independent.amount) as never,
         frequency: copy(independent.frequency) as never, active: independent.active as boolean,
-        effective_date: independent.effective_date as string }
+        effective_date: independent.effective_date as string,
+        ...(independent.purchase_terms ? { purchase_terms: decodePurchaseTerms(independent.purchase_terms) } : {}) }
       this.edit(draft => { draft.dca_changes = [...draft.dca_changes.filter(item => dcaIdentity(item) !== id), change] })
       return
     }
@@ -218,8 +221,10 @@ export class ManualSession {
     if (independentForFund) { this.selectDca(independentForFund.plan_id); return }
     const plan = this.state.context.dca_plans?.find(item => item.holding_id === id)
     const change: DcaChange = plan ? { operation: 'REVISE', holding_id: id, amount: copy(plan.amount) as never,
-      frequency: copy(plan.frequency) as never, active: plan.active as boolean, effective_date: plan.effective_date as string }
-      : { operation: 'CREATE', holding_id: id, amount: money(), frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: this.state.draft.as_of }
+      frequency: copy(plan.frequency) as never, active: plan.active as boolean, effective_date: plan.effective_date as string,
+      ...(plan.purchase_terms ? { purchase_terms: decodePurchaseTerms(plan.purchase_terms) } : {}) }
+      : { operation: 'CREATE', holding_id: id, amount: money(), frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true, effective_date: this.state.draft.as_of,
+        purchase_terms: { schema_version: 1, channel: 'MANAGER_OWN_DIRECT', fee_amount: '0' } }
     this.edit(draft => { draft.dca_changes = [...draft.dca_changes.filter(item => dcaIdentity(item) !== id), change]
       const carry = draft.carry_forward.find(item => identity(item) === id)
       if (carry && 'include_dca' in carry) carry.include_dca = false })
@@ -228,7 +233,7 @@ export class ManualSession {
     if (!['equity', 'gold'].includes(this.options.module)) throw new Error('Fund module required')
     this.edit(draft => { draft.dca_changes.push({ operation: 'CREATE', plan_id: id, fund_code: '',
       amount: money(), frequency: { schema_version: 1, kind: 'MONTHLY' }, active: true,
-      effective_date: draft.as_of }) })
+      effective_date: draft.as_of, purchase_terms: { schema_version: 1, channel: 'MANAGER_OWN_DIRECT', fee_amount: '0' } }) })
   }
   addFund(id: string): void {
     if (!['equity', 'gold'].includes(this.options.module)) throw new Error('Fund module required')
@@ -303,6 +308,12 @@ export class ManualSession {
   async preparePreview(): Promise<void> {
     if (this.state.busy || this.pending || this.hasOtherPending || !this.state.context || this.state.phase === 'conflict') return
     this.state.entryValidationAttempted = true; this.recalculateEntries()
+    for (const plan of this.state.draft.dca_changes) if (plan.purchase_terms !== undefined) {
+      const quote = quotePurchase(plan.amount.value, plan.purchase_terms)
+      if ('error' in quote) {
+        this.state.message = `${quote.error} 草稿已保留。`; this.state.preview = null; this.operationKey = null; this.remember(); return
+      }
+    }
     if (Object.keys(this.state.entryErrors).length) {
       this.state.preview = null; this.operationKey = null
       this.state.message = '请核对持仓份额、市值、盈亏或债券成交资料，具体原因已在输入区列出；草稿已保留。'
@@ -311,6 +322,7 @@ export class ManualSession {
     const generation = this.editGeneration
     const body: PreviewRequest = { candidate: copy(this.state.draft), base_revisions: basesForDraft(this.state.context, this.state.draft),
       base_generation: this.state.context.data_generation }
+    for (const plan of body.candidate.dca_changes) if (plan.purchase_terms !== undefined) plan.purchase_terms = decodePurchaseTerms(plan.purchase_terms)
     this.state.busy = true; this.state.preview = null; this.operationKey = null; this.state.saved = null
     try {
       const value = object(object(await this.transport.request(this.endpoint('preview'), { method: 'POST', body })).data)

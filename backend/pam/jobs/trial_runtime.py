@@ -35,7 +35,9 @@ def source_batch_handler(profile,handler):
             raise ValueError('Explicit nonnested confirmed source batch required.')
         check_job_scope(profile,context,'callback')
         run=JobRun.objects.select_related('definition').get(pk=context.ref.run_id)
-        if run.definition.job_key not in SOURCE_JOB_KEYS:raise ValueError('Source batch handler required.')
+        from pam.market import fund_product_summary_scope as product_scope
+        extra={product_scope.JOB_KEY} if product_scope.enabled(profile) else set()
+        if run.definition.job_key not in SOURCE_JOB_KEYS | extra:raise ValueError('Source batch handler required.')
         token=_source_batch.set(_source_batch_identity(profile,context))
         try:result=handler(context)
         finally:_source_batch.reset(token)
@@ -47,7 +49,9 @@ def source_batch_handler(profile,handler):
 
 def _handler_keys(profile):
     from pam.config.trial_sources import is_all_confirmed
-    return ALL_CONFIRMED_HANDLERS if is_all_confirmed(profile) else IMPLEMENTED_HANDLERS
+    keys=ALL_CONFIRMED_HANDLERS if is_all_confirmed(profile) else IMPLEMENTED_HANDLERS
+    from pam.market import fund_product_summary_scope as product_scope
+    return keys | {product_scope.JOB_KEY} if is_all_confirmed(profile) and product_scope.enabled(profile) else keys
 
 
 def _plain(value):
@@ -62,7 +66,8 @@ def _expected(profile):
     from pam.config.trial_sources import is_all_confirmed
     amended = is_all_confirmed(profile)
     result = {}
-    for item in profile.jobs:
+    from pam.market import fund_product_summary_scope as product_scope
+    for item in product_scope.effective_jobs(profile):
         from pam.market.fund_live_scope import effective_job,enabled as fund_live_enabled
         item=effective_job(profile,item)
         if item['key'] not in _handler_keys(profile) or item['handler'] != item['key']:
@@ -70,7 +75,12 @@ def _expected(profile):
         if item['key'] in result:
             raise ValueError('Duplicate trial handler.')
         if type(item['config_version']) is not int or item['config_version'] < 2:
-            raise ValueError('Trial activation requires a version after disabled registration.')
+            if item['key'] != product_scope.JOB_KEY or not product_scope.enabled(profile):
+                raise ValueError('Trial activation requires a version after disabled registration.')
+        if item['key'] == product_scope.JOB_KEY:
+            fields=product_scope.job_fields()
+            result[item['key']]={key:value for key,value in fields.items() if key != 'enabled'}
+            continue
         source = amended and item['key'] != 'valuation-risk-refresh'
         bindings = {'trial-runtime': 1, 'source-activation': 1} if source else {'trial-runtime': 1}
         live_nav=source and fund_live_enabled(profile)and item['key']=='fund-nav-refresh'
@@ -160,7 +170,14 @@ def check_job_scope(profile, context, operation):
             context.config != run.definition.config or context.version_bindings != run.definition.version_bindings):
         raise ValueError('Trial callback configuration differs.')
     from pam.config.trial_sources import is_all_confirmed
-    if is_all_confirmed(profile) and run.definition.job_key != 'valuation-risk-refresh':
+    from pam.market import fund_product_summary_scope as product_scope
+    if run.definition.job_key == product_scope.JOB_KEY and product_scope.enabled(profile):
+        product_scope.validate_job(run.definition)
+        now=timezone.now();started=run.started_at
+        if (run.status != 'RUNNING' or started is None or not run.scheduled_slot <= started <= run.scheduled_slot+timedelta(seconds=7200)
+                or not started <= now <= min(started+timedelta(seconds=7200),run.scheduled_slot+timedelta(seconds=7200))):
+            raise ValueError('Official product summary callback window expired.')
+    elif is_all_confirmed(profile) and run.definition.job_key != 'valuation-risk-refresh':
         slot=run.scheduled_slot
         local=slot.astimezone(ZoneInfo('Asia/Shanghai'))
         now=timezone.now()
@@ -349,6 +366,8 @@ def _metric_progress_scope(profile, *, at):
     if marker.exists()or marker.is_symlink():raise ValueError('Trial STOP requested.')
     if sha256(private_bytes(profile.config_root/'trial-profile.json')).hexdigest()!=profile.profile_sha256:
         raise ValueError('Trial profile changed during operation.')
+    from pam.market.fund_product_summary_scope import recheck_config
+    recheck_config()
     validate_trial_lifetime(profile,strict_json(private_bytes(profile.config_root/'test-lifetime.json')),now=at)
     from pam.market.calculation_closure_scope import enabled as closure_enabled, require_live_setting
     if closure_enabled(profile):
@@ -625,7 +644,12 @@ def validate_confirmed_source_database(profile):
         from django.db import connection
         require_setting(connection.connection)
         expected_rows=[effective_job(profile,item)for item in expected_rows]
-    if setting.version!=1 or hash_json(setting.value)!=hash_json(value) or snapshot_trial_definitions(static=True)!=expected_rows:
+    actual_rows=snapshot_trial_definitions(static=True)
+    from pam.market import fund_product_summary_scope as product_scope
+    if product_scope.enabled(profile):
+        product_scope.validate_job(JobDefinition.objects.filter(job_key=product_scope.JOB_KEY).first())
+        actual_rows=[row for row in actual_rows if row['job_key'] != product_scope.JOB_KEY]
+    if setting.version!=1 or hash_json(setting.value)!=hash_json(value) or actual_rows!=expected_rows:
         raise ValueError('Confirmed-source native configuration differs.')
     original=SystemSetting.objects.get(pk='trial-runtime')
     if original.version!=1 or hash_json(original.value)!=profile.carry['setting_value_sha256']:
@@ -671,6 +695,11 @@ def _build_confirmed_handlers(profile,store,owners,*,reference_enrichment=False)
             binary=Path('/opt/pam-wu042/chromium-1248/chrome-headless-shell-linux64/chrome-headless-shell'),
             transport=quote_transport)
         return bonds.quotes(context)
-    return {'fund-nav-refresh':funds.nav,'fund-universe-refresh':funds.universe,
+    handlers={'fund-nav-refresh':funds.nav,'fund-universe-refresh':funds.universe,
         'purchase-constraint-refresh':funds.constraints,'bond-quote-refresh':quotes,
         'bond-contract-refresh':bonds.contracts,'valuation-risk-refresh':trial_valuation_handler(profile,owners)}
+    from pam.market import fund_product_summary_scope as product_scope
+    if product_scope.enabled(profile):
+        from .fund_product_summary import product_summary_handler
+        handlers[product_scope.JOB_KEY]=source_batch_handler(profile,product_summary_handler(profile,store,owners))
+    return handlers

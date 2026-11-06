@@ -7,6 +7,44 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 afterEach(() => { api.state.authenticated = null })
 describe('WU038 typed system health/settings', () => {
+  it('admits explicit null monitor timestamps before the first EID collection', async () => {
+    const health = clone(wire.assets.health)
+    health.data.collectors.sources = [{ ...health.data.collectors.sources[0], source_id: 'EID_PRODUCT_SUMMARIES',
+      identifier: 'EID_PRODUCT_SUMMARIES', version: 'EID_PRODUCT_SUMMARY_V1', collection_source_id: 'EID_PRODUCT_SUMMARIES',
+      enabled: true, status: 'PARTIAL', reason: 'EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE',
+      evidence_scope: 'EXACT_CNY_SHARE', validation_record: null, last_attempt_at: null, checked_at: null,
+      captured_at: null, items: [] }] as never
+    const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
+    expect(w.text()).toContain('基金官方资料概要')
+    expect(w.text()).toContain('最近检查时间')
+    expect(w.text()).not.toContain('当前内容不可用')
+    w.unmount()
+  })
+  it('admits the EID batch monitor and shows its document dates and unresolved shares only in system details', async () => {
+    const health = clone(wire.assets.health)
+    health.data.collectors.sources = [{ ...health.data.collectors.sources[0], source_id: 'EID_PRODUCT_SUMMARIES',
+      identifier: 'EID_PRODUCT_SUMMARIES', version: 'EID_PRODUCT_SUMMARY_V1', collection_source_id: 'EID_PRODUCT_SUMMARIES',
+      enabled: true, status: 'PARTIAL', reason: 'EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE',
+      evidence_scope: 'EXACT_CNY_SHARE', validation_record: null, checked_at: '2026-11-06T02:00:00Z',
+      captured_at: '2026-11-06T01:00:00Z', items: [{ code: '021707', status: 'UNKNOWN', reason: 'EID_COMPREHENSIVE_UNKNOWN',
+        origin: 'VERIFIED_PACKAGED', last_attempt_at: null, checked_at: null, captured_at: '2026-11-06T01:00:00Z',
+        publication_date: '2026-05-22', verified_on: '2026-11-06', comprehensive_rate: null,
+        issues: ['EID_COMPREHENSIVE_UNKNOWN', 'EID_SUMMARY_PURCHASE_NOT_EXPLICIT'] }, {
+        code: '019305', status: 'HEALTHY', reason: null, origin: 'EID_STORED', last_attempt_at: null,
+        checked_at: '2026-11-06T02:00:00Z', captured_at: '2026-11-06T01:00:00Z',
+        publication_date: '2026-06-05', verified_on: '2026-11-06', comprehensive_rate: '0.96' }] }] as never
+    const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
+    expect(w.text()).toContain('基金官方资料概要')
+    expect(w.text()).toContain('021707')
+    expect(w.text()).not.toContain('019305')
+    expect(w.text()).toContain('资料核对日期')
+    expect(w.text()).toContain('最新资料概要未明确普通个人申购收费标准')
+    expect(w.get('summary').attributes('open')).toBeUndefined()
+    expect(w.text()).toContain('2026-05-22')
+    expect(w.text()).toContain('最近检查时间')
+    expect(w.text()).not.toContain('当前内容不可用')
+    w.unmount()
+  })
   it.each([
     ['UNKNOWN', 'YIELD_NOT_COLLECTED', null, null, '尚未采集'],
     ['UNKNOWN', 'YIELD_RESULT_UNVERIFIED', null, 1, '待核实或已中断'],

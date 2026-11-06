@@ -110,7 +110,7 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
       const previous = revisions.get(key)
       if (!previous || after(source.last_attempt_at, previous.last_attempt_at)) revisions.set(key, source)
     }
-    for (const [key, source] of revisions) add(`source:${key}`, '数据源', key, source.status,
+    for (const [key, source] of revisions) add(`source:${key}`, '数据源', operationalLabel(key), source.status,
       source.error_category ?? source.reason, source.last_attempt_at, source.last_success_data_date)
     if (unbound) add('unbound-sources', '数据源', `未绑定运行策略的来源资料（${unbound} 条）`, 'UNKNOWN',
       'UNBOUND_SOURCE_RECORDS', receivedAt, null, 'pending', '待确认')

@@ -232,6 +232,13 @@ def validate_source_database(profile):
         if enabled(profile):
             require_setting(db)
             expected_rows=[effective_job(profile,item)for item in expected_rows]
+        from pam.market import fund_product_summary_scope as product_scope
+        if product_scope.enabled(profile):
+            product_scope.require_setting(db)
+            daily=[row for row in rows if row['job_key']==product_scope.JOB_KEY]
+            if len(daily)!=1:raise ValueError('Exact official product summary daily job required.')
+            product_scope.validate_job_values(daily[0])
+            rows=[row for row in rows if row['job_key']!=product_scope.JOB_KEY]
         if hash_json(rows)!=hash_json(expected_rows):
             raise ValueError('Confirmed-source native static configuration differs.')
     return value

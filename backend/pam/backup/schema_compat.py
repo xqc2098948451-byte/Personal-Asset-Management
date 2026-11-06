@@ -12,12 +12,14 @@ STRATEGY_V2_MIGRATION=('strategy','0004_strategy_group_switches')
 CASHFLOW_MIGRATION=('accounts','0011_cashflow_events')
 WORKDAY_MIGRATION=('accounts','0012_dca_workday_frequency')
 FUND_CHECK_MIGRATION=('accounts','0013_fund_calculation_check')
+PURCHASE_TERMS_MIGRATION=('accounts','0014_dca_purchase_terms')
 YIELD_MIGRATION=('market','0024_yield_benchmark')
 WEIGHTED_MODE_MIGRATION=('strategy','0005_weighted_benchmark_mode')
 YIELD_RUNTIME_MIGRATION=('market','0025_yield_collection')
 DAILY_REFERENCE_MIGRATION=('market','0026_daily_market_references')
 FUND_FEE_MIGRATION=('market','0027_fund_fee_references')
 MAINLAND_REFERENCE_MIGRATION=('market','0028_mainland_daily_references')
+PRODUCT_SUMMARY_MIGRATION=('market','0029_fund_product_summaries')
 
 def trusted_migrations(value):
     current=set(MigrationLoader(None).disk_migrations)
@@ -26,13 +28,13 @@ def trusted_migrations(value):
     recorded={tuple(x)for x in value}
     if value!=[list(x)for x in sorted(recorded)]:return False
     prefixes=[current];removed_market=set()
-    for migration in (MAINLAND_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,DAILY_REFERENCE_MIGRATION,YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
+    for migration in (PRODUCT_SUMMARY_MIGRATION,MAINLAND_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,DAILY_REFERENCE_MIGRATION,YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
         if migration in current:
             removed_market.add(migration);prefixes.append(current-removed_market)
     # Cash migrations form one chain: only remove suffixes, never leave a
     # dependent migration behind. The last good pre-0010 backup is still trusted.
     legacy_prefixes, removed_accounts = [set()], set()
-    for migration in (FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
+    for migration in (PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
             CASH_KIND_MIGRATION, CASH_DETAILS_MIGRATION, DCA_MIGRATION):
         if migration in current:
             removed_accounts.add(migration)

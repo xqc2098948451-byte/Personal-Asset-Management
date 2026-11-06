@@ -31,14 +31,17 @@ const test = base.extend<{ isolatedOwner: void }>({ isolatedOwner: [async ({ req
   ].join('\n')], { cwd: path.join(root, 'backend'), env, windowsHide: true, encoding: 'utf8', timeout: 30000 })
   expect(setup.status, setup.stderr).toBe(0)
   const server = spawn(python, ['-m', 'waitress', '--listen=127.0.0.1:8000', 'pam.config.wsgi:application'],
-    { cwd: path.join(root, 'backend'), env, windowsHide: true, stdio: 'ignore' })
+    { cwd: path.join(root, 'backend'), env, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
+  let serverOutput = ''
+  server.stdout.on('data', chunk => { if (serverOutput.length < 8000) serverOutput += chunk.toString().slice(0, 8000 - serverOutput.length) })
+  server.stderr.on('data', chunk => { if (serverOutput.length < 8000) serverOutput += chunk.toString().slice(0, 8000 - serverOutput.length) })
   try {
     let ready = false
     for (let attempt = 0; attempt < 60; attempt += 1) {
       try { if ((await fetch(`${backend}/alive/`)).ok) { ready = true; break } } catch { /* bounded startup */ }
       await new Promise(resolve => setTimeout(resolve, 100))
     }
-    expect(ready).toBe(true)
+    expect(ready, serverOutput).toBe(true)
     const csrf = await (await request.get('/auth/csrf/')).json()
     const login = await request.post('/auth/login/', { data: { username: 'owner', password }, headers: { 'X-CSRFToken': csrf.csrfToken } })
     expect(login.status()).toBe(200)
@@ -106,6 +109,36 @@ async function save(page: Page, high = false, info?: TestInfo) {
   if (high) await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '人工确认已保存' })).toBeVisible()
 }
+test('DCA purchase fees: old unknown, actual direct fee and frozen EID discounted fee survive real saves', async ({ page, request }, info) => {
+  const candidate = seed('equity')
+  if (!('fund_code' in candidate.changes[0]!)) throw new Error('fund seed required')
+  candidate.changes[0]!.fund_code = '017641'
+  await accept(request, candidate)
+  await open(page, 'equity')
+  await page.getByRole('button', { name: '编辑定投计划', exact: true }).click()
+  await expect(page.getByText('渠道和申购费用未知，保留旧记录；选择渠道后再确认费用。')).toBeVisible()
+  await page.getByLabel('申购渠道').selectOption('MANAGER_OWN_DIRECT')
+  await page.getByLabel('申购费用（元 / 笔）').fill('0.35')
+  await expect(page.locator('.manual-purchase-quote')).toContainText('99.65 元')
+  await save(page)
+  expect((await context(request, 'equity')).dca_plans![0]!.purchase_terms).toEqual({ schema_version: 1, channel: 'MANAGER_OWN_DIRECT', fee_amount: '0.35' })
+  await page.getByRole('button', { name: 'Close this dialog' }).click()
+  await page.getByRole('button', { name: '打开人工确认', exact: true }).click()
+  await page.getByRole('button', { name: '编辑定投计划', exact: true }).click()
+  await page.getByLabel('申购渠道').selectOption('OTHER')
+  await page.getByLabel('渠道名称').fill('支付宝')
+  await page.getByLabel('渠道折扣（折）').fill('1')
+  await expect(page.locator('.manual-purchase-quote')).toContainText('0.12 元')
+  await expect(page.locator('.manual-purchase-quote')).toContainText('99.88 元')
+  await page.locator('.manual-draft-card').screenshot({ path: info.outputPath('dca-channel-fee-desktop.png'), animations: 'disabled' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.locator('.manual-draft-card').screenshot({ path: info.outputPath('dca-channel-fee-narrow.png'), animations: 'disabled' })
+  await save(page, false, info)
+  const result = (await context(request, 'equity')).dca_plans![0]!.purchase_terms as { channel: string; discount: string; official_summary: { code: string; source_url: string; body_sha256: string } }
+  expect(result).toMatchObject({ channel: 'OTHER', discount: '1', official_summary: { code: '017641' } })
+  expect(result.official_summary.source_url).toContain('eid.csrc.gov.cn')
+  expect(result.official_summary.body_sha256).toMatch(/^[0-9a-f]{64}$/)
+})
 for (const module of ['equity', 'gold', 'bond', 'cash'] as const) test(`${module}: carry stays draft, dates independent, exact module fields`, async ({ page, request }, info) => {
   const original = await accept(request, seed(module))
   const other = module === 'gold' ? 'equity' : 'gold'

@@ -6,9 +6,11 @@ from . import system, bond_market, calendars
 from .daily_references import daily_references
 from . import fund_checks
 from .fund_fees import fund_fees
+from .fund_product_summary import fund_product_summary
 
 app_name = 'asset_read'
 urlpatterns = [
+    path('fund-product-summary/', fund_product_summary, name='fund-product-summary'),
     path('fund-fees/', fund_fees, name='fund-fees'),
     path('market-references/', daily_references, name='market-references'),
     path('system/health/', system.health, name='system-health'),

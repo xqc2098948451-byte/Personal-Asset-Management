@@ -1,0 +1,83 @@
+"""Bounded read-only official summary coverage; parsing success is not fee coverage."""
+from datetime import date, timedelta
+
+from django.db.models import OuterRef, Subquery
+
+from pam.core.values import require_utc
+from pam.jobs.models import JobDefinition
+from pam.market import fund_product_summary_scope as scope
+from pam.market.daily_reference_store import SHANGHAI
+from pam.market.eid_product_summaries import verified_summaries, VERSION
+from pam.market.fund_fee_contracts import fee_codes
+from pam.market.fund_product_summary_models import (FundProductSummaryAttempt as Attempt,
+    FundProductSummaryEvidence as Evidence,FundProductSummaryResult as Result)
+
+
+def product_summary_health(*,at):
+    require_utc(at);scope.require_live_setting()
+    local=at.astimezone(SHANGHAI)
+    due=local.date()-timedelta(days=local.hour<10)
+    recent_attempt=Attempt.objects.filter(code=OuterRef('code'),claimed_at__lte=at).order_by('-claimed_at','-id')
+    attempts={row.code:row for row in Attempt.objects.filter(pk=Subquery(recent_attempt.values('pk')[:1]))}
+    outcomes={row.attempt_id:row for row in Result.objects.filter(attempt_id__in=[row.pk for row in attempts.values()],completed_at__lte=at)}
+    recent_success=Result.objects.filter(attempt__code=OuterRef('attempt__code'),status='SUCCEEDED',completed_at__lte=at).order_by('-snapshot__payload__publication_date','-completed_at','-id')
+    successes={row.attempt.code:row for row in Result.objects.filter(pk=Subquery(recent_success.values('pk')[:1])).select_related('attempt','snapshot')}
+    seeds={}
+    for index,value in enumerate(verified_summaries()):
+        key=(value['publication_date'],index)
+        if value['code'] not in seeds or key>seeds[value['code']][0]:seeds[value['code']]=(key,value)
+    items=[]
+    for code in fee_codes():
+        attempt=attempts.get(code);outcome=outcomes.get(attempt.pk) if attempt else None;success=successes.get(code)
+        packaged=seeds.get(code,(None,None))[1]
+        behind_seed=bool(success and packaged and packaged['publication_date']>success.snapshot.payload['publication_date'])
+        selected=success if not behind_seed else None
+        value=selected.snapshot.payload if selected else packaged
+        reason=('EID_SUMMARY_ATTEMPT_INCOMPLETE' if outcome is None else outcome.reason if outcome.status=='FAILED' else None) if attempt else None
+        if reason is None:
+            reason='EID_PRODUCT_SUMMARY_DB_BEHIND_VERIFIED_SEED' if behind_seed else (
+                ('EID_PRODUCT_SUMMARY_SEED_ONLY' if value else 'EID_PRODUCT_SUMMARY_NOT_COLLECTED') if selected is None else (
+                'EID_SUMMARY_DAILY_CHECK_OVERDUE' if selected.completed_at.astimezone(SHANGHAI).date()<due else None))
+        rate=value.get('comprehensive_rate') if value else None
+        comprehensive_reason=(value.get('comprehensive_rate_reason') if value else None) or ('EID_COMPREHENSIVE_UNKNOWN' if rate is None else None)
+        subscription_reason=((value.get('subscription_reason') or None) if value else None) or (
+            'EID_SUMMARY_SUBSCRIPTION_UNKNOWN' if not value or not value.get('subscription') else None)
+        if reason is None:reason=comprehensive_reason or subscription_reason
+        items.append(dict(code=code,status='HEALTHY' if reason is None else 'DEGRADED' if outcome and outcome.status=='FAILED' else 'UNKNOWN',
+            reason=reason,origin='EID_STORED' if selected else 'VERIFIED_PACKAGED' if value else 'UNAVAILABLE',
+            last_attempt_at=attempt.claimed_at.isoformat() if attempt else None,
+            checked_at=selected.completed_at.isoformat() if selected else None,
+            captured_at=value.get('captured_at') if value else None,
+            publication_date=value.get('publication_date') if value else None,
+            verified_on=value.get('verified_on') if value else None,comprehensive_rate=rate,
+            comprehensive_status='UNKNOWN' if comprehensive_reason else 'HEALTHY',comprehensive_reason=comprehensive_reason,
+            subscription_status='UNKNOWN' if subscription_reason else 'HEALTHY',subscription_reason=subscription_reason,
+            issues=list(dict.fromkeys(item for item in (reason,comprehensive_reason,subscription_reason) if item))))
+    healthy=sum(row['status']=='HEALTHY' for row in items)
+    failed=sum(row['status']=='DEGRADED' for row in items)
+    day_attempts=[row for row in attempts.values() if row.local_date==local.date()]
+    day_results=[outcomes[row.pk] for row in day_attempts if row.pk in outcomes]
+    checked=[row['checked_at'] for row in items if row['checked_at']]
+    captures=[row['captured_at'] for row in items if row['captured_at']]
+    dates=sorted({row['publication_date'] for row in items if row['origin']=='EID_STORED' and row['publication_date']})
+    definition=JobDefinition.objects.filter(job_key=scope.JOB_KEY).first()
+    latest=max(attempts.values(),key=lambda row:row.claimed_at,default=None)
+    reason='EID_SUMMARY_COLLECTION_FAILED' if failed else 'EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE' if healthy<len(items) else None
+    return dict(status='HEALTHY' if healthy==len(items) else 'PARTIAL',reason=reason,
+        source_id='EID_PRODUCT_SUMMARIES',identifier='EID_PRODUCT_SUMMARIES',version=VERSION,
+        collection_source_id='EID_PRODUCT_SUMMARIES',scope='OFFICIAL_PRODUCT_SUMMARIES',expected_count=58,
+        enabled=bool(definition and definition.enabled),enabled_reason=None if definition else 'DAILY_JOB_NOT_PREPARED',
+        last_attempt_at=latest.claimed_at if latest else None,checked_at=max(checked,default=None),
+        captured_at=max(captures,default=None),last_outcome='PUBLISHED' if healthy==len(items) else 'PARTIAL',
+        evidence_kind='FundProductSummaryResult',evidence_scope='EXACT_CNY_SHARE',validation_record=None,error_category=reason,
+        schema_validation_status='ACCEPTED' if successes else 'UNKNOWN',last_success_data_date=date.fromisoformat(dates[-1]) if dates else None,
+        business_dates=dates,item_count=58,publication_count=len(successes),item_status_counts={
+            'PUBLISHED':healthy,'FAILED':failed,'UNKNOWN':len(items)-healthy-failed},items=items,
+        # A share attempt can contain many wire requests. Failed HTTP calls do
+        # not have receipts, so they cannot establish an exact request count.
+        counts=None,attempt_count=len(day_attempts),
+        wire_receipt_count=Evidence.objects.filter(attempt_id__in=[row.pk for row in day_attempts]).count(),
+        successful_attempt_count=sum(row.status=='SUCCEEDED' for row in day_results),
+        failed_attempt_count=sum(row.status=='FAILED' for row in day_results),
+        timezone='Asia/Shanghai',active_start='10:00:00',active_end='12:00:00',
+        min_interval_seconds=86400,max_opportunities_per_day=1)

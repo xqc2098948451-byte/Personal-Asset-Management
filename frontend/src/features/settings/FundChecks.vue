@@ -12,7 +12,7 @@ import { amount, label } from '../read/format'
 const props = defineProps<{ transport?: ReadTransport }>()
 const metric = shape({ expected: nullable(decimal), reported: nullable(decimal), difference: nullable(decimal), status: oneOf('MATCH', 'DIFFERENCE', 'NOT_EVALUATED') })
 const schedule = shape({ application_date: day, expected_confirmation_date: nullable(day), waiting_open_days: nullable(integer), reason: nullable(text) })
-const decode = shape({ rule_status: text, upcoming: list(shape({ plan_id: text, fund_code: text, module: oneOf('equity', 'gold'), amount: decimal, fee_status: text, confirmation: nullable(schedule) })),
+const decode = shape({ rule_status: text, upcoming: list(shape({ plan_id: text, fund_code: text, module: oneOf('equity', 'gold'), amount: decimal, fee_status: oneOf('FEE_CONFIRMED', 'FEE_UNCONFIRMED'), confirmation: nullable(schedule) })),
   rows: list(shape({ id: text, fund_code: text, module: oneOf('equity', 'gold'), period, as_of_date: day,
   comparison: shape({ units: metric, total_cost: metric, market_value: metric, unrealized_pl: metric, unrealized_return: metric }),
   prediction: shape({ reasons: list(text), applications: list(shape({ date: day, amount: decimal,
@@ -42,7 +42,7 @@ const status = (value: string) => value === 'MATCH' ? '一致' : value === 'DIFF
     <p class="read-note">按每月人工确认核对系统预测。预测假定定投按计划成功申请；临时加减仓、分红等也可能造成差异。原始预测和差异保留，人工更新不会覆盖它们。</p>
     <p class="read-note">月度数值一致不代表 T+1 / T+2 已获单笔验证；确认时效还需实际申请日与份额确认日。</p>
     <div v-if="resource.value.value?.upcoming.length" class="table-scroll"><table><thead><tr><th>基金</th><th class="numeric">计划金额</th><th>计划申请日期</th><th>预计确认日期</th></tr></thead><tbody>
-      <tr v-for="plan in resource.value.value.upcoming" :key="plan.plan_id"><th scope="row">{{ label(plan.module) }} · {{ plan.fund_code }}</th><td class="numeric">{{ amount(plan.amount, 'CNY', 2) }}</td>
+      <tr v-for="plan in resource.value.value.upcoming" :key="plan.plan_id"><th scope="row">{{ label(plan.module) }} · {{ plan.fund_code }}<small class="read-note"> · {{ plan.fee_status === 'FEE_CONFIRMED' ? '申购费用已确认' : '申购费用未知' }}</small></th><td class="numeric">{{ amount(plan.amount, 'CNY', 2) }}</td>
         <td>{{ plan.confirmation?.application_date ?? '无法推算' }}</td><td>{{ plan.confirmation?.expected_confirmation_date ?? '无法推算' }}</td></tr>
     </tbody></table><p class="read-note">以上是按计划和开放日历推算的日期，不代表申请已发起或份额已确认。</p></div>
     <p v-if="resource.value.value && !rows.length" class="read-empty">尚无月度核验记录。下次保存股票或黄金持仓时自动记录。</p>

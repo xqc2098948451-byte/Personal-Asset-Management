@@ -1,4 +1,5 @@
 import { ApiError } from '../../api/client'
+import { decodePurchaseTerms } from '../fund-fees/contracts'
 import { isBusinessDate, isBusinessPeriod, isUtcText } from './protocol-time'
 import { dcaIdentity, facts, identity } from './types'
 import type { ConfirmationPreview, ManualCandidate, ManualContext, ManualModule } from './types'
@@ -70,6 +71,7 @@ function plan(v: Row) {
   exact(v.amount, 'CNY', 2); check(typeof v.active === 'boolean'); date(v.effective_date)
   const f = row(v.frequency); keys(f, ['schema_version', 'kind'])
   check(f.schema_version === 1 && ['DAILY', 'WORKDAY', 'WEEKLY', 'MONTHLY'].includes(String(f.kind)))
+  if (Object.hasOwn(v, 'purchase_terms') && v.purchase_terms !== null) decodePurchaseTerms(v.purchase_terms)
 }
 function normalize(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(normalize)
@@ -123,10 +125,11 @@ function candidate(value: ManualCandidate) {
   check(['equity', 'gold'].includes(value.module) || !value.dca_changes.length)
   for (const item of value.dca_changes) {
     const c = row(item), independent = Object.hasOwn(c, 'plan_id')
-    keys(c, independent ? c.operation === 'CREATE'
+    keys(c, [...(independent ? c.operation === 'CREATE'
       ? ['operation', 'plan_id', 'fund_code', 'amount', 'frequency', 'active', 'effective_date']
       : ['operation', 'plan_id', 'amount', 'frequency', 'active', 'effective_date']
-      : ['operation', 'holding_id', 'amount', 'frequency', 'active', 'effective_date'])
+      : ['operation', 'holding_id', 'amount', 'frequency', 'active', 'effective_date']), ...(Object.hasOwn(c, 'purchase_terms') ? ['purchase_terms'] : [])])
+    if (Object.hasOwn(c, 'purchase_terms')) check(c.purchase_terms !== null)
     check(['CREATE', 'REVISE'].includes(String(c.operation)) && uuid.test(String(independent ? c.plan_id : c.holding_id)))
     if (independent && c.operation === 'CREATE') check(typeof c.fund_code === 'string' && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(c.fund_code))
     plan(c)
@@ -228,11 +231,12 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
     check(equal(next, comparison))
   }
   if (module !== 'cash') {
-    const plans = new Map(context.dca_plans?.map(item => [item.holding_id ?? item.plan_id, pick(item, ['amount', 'frequency', 'active', 'effective_date'])]))
+    const fields = ['amount', 'frequency', 'active', 'effective_date', 'purchase_terms']
+    const plans = new Map(context.dca_plans?.map(item => [item.holding_id ?? item.plan_id, pick(item, fields)]))
     const required = new Map<string, { operation: string; old: Row | null; next: Row; carry: boolean; fundCode?: string }>()
     for (const p of value.dca_changes) { const id = dcaIdentity(p), old = plans.get(id) ?? null
       check((p.operation === 'CREATE') === !old && !required.has(id))
-      required.set(id, { operation: p.operation, old, next: pick(row(p), ['amount', 'frequency', 'active', 'effective_date']),
+      required.set(id, { operation: p.operation, old, next: { ...old, ...pick(row(p), fields) },
         carry: false, fundCode: p.plan_id ? p.operation === 'CREATE' ? p.fund_code : context.dca_plans?.find(item => item.plan_id === id)?.fund_code : undefined }) }
     for (const c of value.carry_forward) if ('include_dca' in c && c.include_dca) { const old = plans.get(c.holding_id); check(old && !required.has(c.holding_id)); required.set(c.holding_id, { operation: 'REVISE', old, next: old, carry: true }) }
     for (const c of value.changes) if (c.operation === 'ARCHIVE') { const old = plans.get(c.holding_id); if (old) required.set(c.holding_id, { operation: 'REVISE', old, next: { ...old, active: false }, carry: false }) }
@@ -242,7 +246,7 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
       const entry = row(item), id = String(entry.holding_id ?? entry.plan_id), expected = required.get(id)
       check(expected && !checked.has(id) && entry.operation === expected.operation && !!entry.carry_forward === expected.carry); checked.add(id)
       if (entry.plan_id) check(entry.fund_code === expected.fundCode)
-      for (const v of [entry.old, entry.new]) if (v !== null) { keys(row(v), ['amount', 'frequency', 'active', 'effective_date']); plan(row(v)) }
+      for (const v of [entry.old, entry.new]) if (v !== null) { const item = row(v); keys(item, fields.filter(field => field !== 'purchase_terms' || Object.hasOwn(item, field))); plan(item) }
       check(equal(entry.old, expected.old) && equal(entry.new, expected.next))
     }
   }

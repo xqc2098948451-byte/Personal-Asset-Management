@@ -31,6 +31,7 @@ def dca_facts(ctx, module):
             revision_id=item['reference']['id'], amount=scaled_fact(data['amount_minor'], 2), unit='CNY',
             frequency_kind=data['frequency_kind'], active=data['active'], effective_date=data['effective_date'],
             as_of_date=data['as_of_date'], confirmation=ctx.confirmations[data['confirmation_id']],
+            **({'purchase_terms':data['purchase_terms']} if data.get('purchase_terms') is not None else {}),
             valuation_binding='IN_CURRENT_RUN'))
     return sorted(result, key=lambda r: r['plan_id'])
 

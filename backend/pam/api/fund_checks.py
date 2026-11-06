@@ -39,7 +39,7 @@ def upcoming(owner_id, today=None):
                 break
         result.append(dict(plan_id=str(plan.pk), fund_code=plan.fund.fund_code, module=plan.module,
             amount=str(row.amount_minor // 100) + '.' + str(row.amount_minor % 100).zfill(2),
-            confirmation=scheduled, fee_status='FEE_UNCONFIRMED'))
+            confirmation=scheduled, fee_status='FEE_UNCONFIRMED' if row.purchase_terms is None else 'FEE_CONFIRMED'))
     return result
 
 

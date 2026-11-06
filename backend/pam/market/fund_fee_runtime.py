@@ -12,6 +12,10 @@ from .daily_reference_runtime import BoundedReferenceTransport, _retry
 def run_fund_fees(*, at, guard, write_guard, transport=None, initial=False):
     from .fund_fee_models import FundFeeAttempt as Attempt, FundFeeSnapshot as Snapshot, FundFeeResult as Result
     require_utc(at)
+    from . import fund_product_summary_scope
+    if fund_product_summary_scope.enabled():
+        fund_product_summary_scope.require_live_setting()
+        return dict(status='SKIPPED',reason='SUPERSEDED_BY_OFFICIAL_EID',requests=0,items=[])
     if not scope.enabled():
         return dict(status='SKIPPED',reason='FEE_SCOPE_DISABLED',requests=0,items=[])
     high, high_mono=at,monotonic()

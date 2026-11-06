@@ -1,4 +1,5 @@
 /** Reviewed WU-005/006/007 wire contract; monetary values remain exact text. */
+import type { PurchaseTerms } from '../fund-fees/contracts'
 export type ManualModule = 'equity' | 'gold' | 'bond' | 'cash'
 export type ManualAction = { kind: 'holding-add' | 'dca-add' } |
   { kind: 'holding-edit' | 'dca-edit'; holdingId: string }
@@ -21,7 +22,7 @@ export type CashChange = { operation: 'CREATE' | 'REVISE'; position_id: string; 
   currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind; storage_label?: string | null; planned_use?: string | null }
 export type ArchiveChange = { operation: 'ARCHIVE'; holding_id: string }
 export type ManualChange = FundChange | BondChange | CashChange | ArchiveChange
-type DcaFields = { amount: ExactValue; frequency: { schema_version: 1; kind: 'DAILY' | 'WORKDAY' | 'WEEKLY' | 'MONTHLY' };
+type DcaFields = { amount: ExactValue; purchase_terms?: PurchaseTerms; frequency: { schema_version: 1; kind: 'DAILY' | 'WORKDAY' | 'WEEKLY' | 'MONTHLY' };
   active: boolean; effective_date: string }
 export type DcaChange = DcaFields & ({ operation: 'CREATE' | 'REVISE'; holding_id: string; plan_id?: never; fund_code?: never } |
   { operation: 'CREATE'; plan_id: string; fund_code: string; holding_id?: never } |

@@ -66,18 +66,19 @@ def forecast(*, module, code, bucket, start, end, units, cost, applications, nav
             if date.fromisoformat(confirmed) > end:
                 continue
             projected_cost += amount
-            if fee is None:
+            application_fee = application.get('fee',fee)
+            if application_fee is None:
                 result['reasons'].append('FEE_UNCONFIRMED'); shares_ready = False
                 continue
-            if fee['kind'] == 'NONE':
+            if application_fee['kind'] == 'NONE':
                 net = amount
-            elif fee['kind'] == 'RATE':
-                rate = Decimal(fee['value'])
+            elif application_fee['kind'] == 'RATE':
+                rate = Decimal(application_fee['value'])
                 if not Decimal(0) <= rate <= Decimal(1):
                     raise ValueError('Invalid explicit fee rate.')
                 net = Decimal(fixed(amount / (1 + rate)))
-            elif fee['kind'] == 'FIXED':
-                net = amount - Decimal(fee['value'])
+            elif application_fee['kind'] == 'FIXED':
+                net = amount - Decimal(application_fee['value'])
                 if not 0 <= net <= amount:
                     raise ValueError('Invalid explicit fee amount.')
             else:
@@ -178,10 +179,14 @@ def capture_check(revision, baseline, report):
                 if decision.status == 'UNKNOWN' and (due or selected.frequency_kind == 'WORKDAY'):
                     unknown_calendar = True
                 if decision.status == 'OPEN' and due:
+                    from .dca_purchase import purchase_quote
+                    quote=purchase_quote(format(Decimal(selected.amount_minor)/100,'f'),selected.purchase_terms)
                     applications.append(dict(date=day.isoformat(), amount=str(Decimal(selected.amount_minor) / 100),
-                        plan_revision_id=str(selected.pk)))
-        # Actual channel fee collection is explicitly deferred by the owner.
-        # Preserve the missing parameter in this historical check, never guess 0.
+                        plan_revision_id=str(selected.pk),purchase_terms=selected.purchase_terms,
+                        fee=None if quote is None else dict(kind=quote['kind'],
+                            value=quote['value'] if quote['kind']=='RATE' else quote['fee'])))
+        # Each application keeps its selected revision's fee. Later channel or
+        # fee edits never retrospectively price a previous month's applications.
         prediction = forecast(module=holding.module, code=holding.fund.fund_code, bucket=holding.bucket,
             start=baseline.as_of_date, end=revision.as_of_date, units=Decimal(baseline.units_scaled) / 10**6,
             cost=Decimal(baseline.total_cost_minor) / 100, applications=applications,

@@ -906,3 +906,5 @@ class SourceRefreshAttempt(models.Model):
 from .yield_models import YieldBenchmarkSnapshot, YieldCollectionAttempt, YieldWireReceipt, YieldCollectionResult
 from .daily_reference_models import DailyReferenceAttempt, DailyReferenceSnapshot, DailyReferenceResult
 from .fund_fee_models import FundFeeAttempt, FundFeeSnapshot, FundFeeResult
+from .fund_product_summary_models import (FundProductSummaryAttempt, FundProductSummaryEvidence,
+    FundProductSummarySnapshot, FundProductSummaryResult)

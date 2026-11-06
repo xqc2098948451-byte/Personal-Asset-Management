@@ -188,10 +188,12 @@ def normalize_candidate(value, *, archive=False):
             plans.add(identity)
     for change in value["dca_changes"]:
         standalone = "plan_id" in change if isinstance(change, dict) else False
-        exact_keys(change, (("operation", "plan_id", "fund_code", "amount", "frequency", "active", "effective_date")
+        allowed = (("operation", "plan_id", "fund_code", "amount", "frequency", "active", "effective_date")
             if standalone and change.get("operation") == "CREATE" else
             ("operation", "plan_id", "amount", "frequency", "active", "effective_date") if standalone else
-            ("operation", "holding_id", "amount", "frequency", "active", "effective_date")))
+            ("operation", "holding_id", "amount", "frequency", "active", "effective_date"))
+        has_terms = isinstance(change,dict) and 'purchase_terms' in change
+        exact_keys(change, allowed + (('purchase_terms',) if has_terms else ()))
         identity = uuid_text(change["plan_id"] if standalone else change["holding_id"])
         if standalone and (value["module"] not in ("equity", "gold") or
             change["operation"] == "CREATE" and (not isinstance(change["fund_code"], str) or not CODE.fullmatch(change["fund_code"]))):
@@ -210,7 +212,15 @@ def normalize_candidate(value, *, archive=False):
             raise ConfirmationError("INVALID_DCA_FREQUENCY")
         business_date(change["effective_date"])
         plans.add(identity)
-        result["dca_changes"].append({**change, "amount": number(change["amount"], MONEY), "frequency": dict(frequency)})
+        item = {**change, "amount": number(change["amount"], MONEY), "frequency": dict(frequency)}
+        if has_terms:
+            from .dca_purchase import normalize_terms, purchase_quote
+            try:
+                item['purchase_terms']=normalize_terms(change['purchase_terms'])
+                purchase_quote(item['amount']['value'],item['purchase_terms'])
+            except (ValueError,TypeError,KeyError,ArithmeticError):
+                raise ConfirmationError('INVALID_DCA_PURCHASE_TERMS') from None
+        result["dca_changes"].append(item)
     if not holdings and not plans or archive and (len(holdings) != 1 or plans):
         raise ConfirmationError("EMPTY_CONFIRMATION")
     for key in ("changes", "carry_forward", "dca_changes"):

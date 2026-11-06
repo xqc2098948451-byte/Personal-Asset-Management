@@ -53,6 +53,18 @@ def test_channel_percentage_fee_is_applied_before_units_rounding():
     assert result['expected']['units'] == '149.51'
 
 
+def test_each_application_uses_its_frozen_fee_not_the_current_plan_fee():
+    result = forecast(module='equity',code='017641',bucket='sp500',start=date(2026,10,30),end=date(2026,11,5),
+        units=Decimal('100'),cost=Decimal('150'),applications=[
+            {'date':'2026-11-02','amount':'100','fee':{'kind':'FIXED','value':'1.00'}},
+            {'date':'2026-11-03','amount':'100','fee':{'kind':'NONE'}}],
+        navs={'2026-11-02':{'value':'2'},'2026-11-03':{'value':'2'}},fee=None,valuation_date=None)
+    assert result['expected']['units']=='199.50'
+    assert result['expected']['total_cost']=='350.00'
+    assert result['applications'][0]['predicted_units']=='49.50'
+    assert result['applications'][1]['predicted_units']=='50.00'
+
+
 def test_signed_report_and_server_side_cost_check():
     money = lambda value: dict(value=value, unit='CNY', scale=2)
     report = dict(market_value=money('100'), unrealized_pl=money('-20'), nav_date='2026-11-04')
