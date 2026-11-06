@@ -82,7 +82,7 @@ function move(n: number) { offset.value += n * pageSize }
           <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row">{{ row.instrument_code }}<small>{{ row.name }}</small></th><td>{{ bondTypeName(row.type) }}</td><td>{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td>{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
             <td data-price-side="CLIENT_BUY">{{ amount(row.client_buy_price.value, row.client_buy_price.unit) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
             <td class="numeric quote-buy-ytm-column">{{ amount(row.client_buy_ytm.value, row.client_buy_ytm.unit, 2) }}<small>系统计算</small><small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
-            <td>{{ amount(row.client_buy_ytm.modified_duration, 'years', 2) }}</td><td>{{ amount(row.client_buy_ytm.dv01_per_100, 'CNY_PER_1BP', 2) }}</td>
+            <td>{{ amount(row.client_buy_ytm.modified_duration, 'years', 2) }}</td><td class="numeric">{{ amount(row.client_buy_ytm.dv01_per_100, 'CNY_PER_1BP', 2) }}</td>
           </tr></tbody></table></div>
         <div v-if="filteredQuotes.length" class="read-actions" aria-label="债券报价分页"><button type="button" :disabled="offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredQuotes.length }} 券</span><button type="button" :disabled="offset + pageSize >= filteredQuotes.length" @click="move(1)">下一页</button></div>
       </template>
