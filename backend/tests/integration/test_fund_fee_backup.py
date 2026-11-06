@@ -23,5 +23,5 @@ def test_latest_fee_raw_only_market_and_old_schema_prefix_trusted(strategy_disk)
     assert 'market_fundfeesnapshot' not in TABLES and 'market_fundfeeattempt' not in contract.TABLES
     contract.validate_semantics(tables,(AT+timedelta(hours=2)).isoformat(),personal)
     current=set(MigrationLoader(None).disk_migrations)
-    assert trusted_migrations([list(x) for x in sorted(current-{('market','0027_fund_fee_references'),('market','0028_mainland_daily_references'),('market','0029_intraday_references'),('market','0030_fund_product_summaries'),('market','0031_collection_slots')})])
+    assert trusted_migrations([list(x) for x in sorted(current-{('market','0032_fund_return_comparisons'),('market','0027_fund_fee_references'),('market','0028_mainland_daily_references'),('market','0029_intraday_references'),('market','0030_fund_product_summaries'),('market','0031_collection_slots')})])
     assert not trusted_migrations([list(x) for x in sorted(current-{('market','0026_daily_market_references')})])

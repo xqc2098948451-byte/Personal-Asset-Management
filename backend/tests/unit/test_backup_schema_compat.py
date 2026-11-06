@@ -8,7 +8,7 @@ from pam.backup.schema_compat import (CASH_DETAILS_MIGRATION, DCA_MIGRATION, MET
     YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION, WORKDAY_MIGRATION,
     DAILY_REFERENCE_MIGRATION, FUND_CHECK_MIGRATION, FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION,
     PURCHASE_TERMS_MIGRATION, BOND_LOTS_MIGRATION, COLLECTION_MIGRATION,
-    PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION, trusted_migrations)
+    PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION, FUND_RETURN_MIGRATION, trusted_migrations)
 
 
 def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
@@ -21,7 +21,7 @@ def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
 
     assert trusted_migrations(manifest(current))
     # New optional suffixes must be removed before their trusted ancestors.
-    current -= {BOND_LOTS_MIGRATION, COLLECTION_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'),
+    current -= {FUND_RETURN_MIGRATION, BOND_LOTS_MIGRATION, COLLECTION_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'),
         YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION, DAILY_REFERENCE_MIGRATION,
         FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
     for missing in (set(), {FUND_DISCLOSURE_MIGRATION}, {FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION}, {FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION, REFERENCE_MIGRATION}):
@@ -52,7 +52,7 @@ def test_new_migrations_do_not_authorize_missing_guards_or_fund_schema_holes():
         if DAILY_REFERENCE_MIGRATION in removed:
             removed = removed | {FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
         if MAINLAND_REFERENCE_MIGRATION in removed or INTRADAY_REFERENCE_MIGRATION in removed:
-            removed = removed | {COLLECTION_MIGRATION, PRODUCT_SUMMARY_MIGRATION}
+            removed = removed | {FUND_RETURN_MIGRATION, COLLECTION_MIGRATION, PRODUCT_SUMMARY_MIGRATION}
         assert trusted_migrations(manifest(current - removed))
     for required in (YIELD_MIGRATION, FUND_DISCLOSURE_MIGRATION, METRIC_MIGRATION, STRATEGY_V2_MIGRATION,
                      FUND_CHECK_MIGRATION, MAINLAND_REFERENCE_MIGRATION, WORKDAY_MIGRATION, FUND_FEE_MIGRATION, CASHFLOW_MIGRATION, CASH_DETAILS_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more')):
@@ -66,7 +66,7 @@ def test_actual_pre_cash_kind_backup_schema_remains_readable_after_cashflow_upgr
     current = set(MigrationLoader(None).disk_migrations)
     assert set(map(tuple, old)) == current - {
         BOND_LOTS_MIGRATION, COLLECTION_MIGRATION,
-        ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'), CASHFLOW_MIGRATION, WORKDAY_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION,
+        FUND_RETURN_MIGRATION,('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'), CASHFLOW_MIGRATION, WORKDAY_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION,
         YIELD_MIGRATION, YIELD_RUNTIME_MIGRATION, WEIGHTED_MODE_MIGRATION, DAILY_REFERENCE_MIGRATION,
         FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
     assert trusted_migrations(old)
