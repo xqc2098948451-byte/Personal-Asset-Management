@@ -9,6 +9,11 @@ def _key(host):
     from .funds import NAV_CONTRACTS
     allowed={'eid.csrc.gov.cn','www.chinamoney.com.cn','www.chinabond.com.cn',
         'push2.eastmoney.com','www.sge.com.cn','hq.sinajs.cn'}|{c.spec.host for c in NAV_CONTRACTS.values()}
+    from .fund_return_scope import enabled
+    from pam.jobs.collection_context import current
+    worker=current()
+    if enabled() and worker is not None and worker[0]=='fund-returns':
+        allowed|={'workplace.vanguard.com','personal1.vanguard.com','www.invesco.com','www.safe.gov.cn'}
     if host not in allowed:raise ValueError('COLLECTION_HOST_UNAPPROVED')
     return 'collection-host:'+host
 

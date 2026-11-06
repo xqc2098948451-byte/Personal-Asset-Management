@@ -76,15 +76,27 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
         if url in cache:return cache[url]
         # Catalogue reuse is exact parent + current approved slot only.
         if source_kind(url)=='CATALOG':
-            from .models import FundDisclosure
+            from .models import FundDisclosure,RawMarketEvidence
             parent=next(p for p,r in catalog_data()['parents'].items() if 'fundId='+r['fund_id']==urlsplit(url).query)
             shared=FundDisclosure.objects.filter(kind='METADATA',parent_code=parent,observed_at__gte=slot_at,observed_at__lte=utc_now()).select_related('evidence__body').order_by('-observed_at','-id').first()
             if shared:
                 body=store.read(shared.evidence.body_id)
                 cache[url]=archive_evidence(body=body,url=url,captured_at=shared.evidence.fetched_at,store=store,write_guard=writing)
                 return cache[url]
+            # Unchanged metadata preserves its old business snapshot, while
+            # its new exact-parent raw capture can still serve this slot.
+            from .fund_disclosure_store import live_spec
+            from .eid_transport import LiveEIDRequest
+            from .fund_live_collectors import validate_live_request_binding
+            spec=live_spec('METADATA',parent)
+            raw=RawMarketEvidence.objects.filter(source__identifier=spec.identifier,fetched_at__gte=slot_at,
+                fetched_at__lte=utc_now()).select_related('source','body').order_by('-fetched_at','-id').first()
+            if raw:
+                validate_live_request_binding(raw,LiveEIDRequest.detail(parent),'SOURCE02')
+                cache[url]=archive_evidence(body=store.read(raw.body_id),url=url,captured_at=raw.fetched_at,store=store,write_guard=writing)
+                return cache[url]
         if source_kind(url)=='DOMESTIC':
-            saved=Evidence.objects.filter(request_url=url).select_related('body').order_by('-captured_at','-id').first()
+            saved=Evidence.objects.filter(request_url=url,fundreturninput__kind='DOMESTIC').select_related('body').order_by('-captured_at','-id').first()
             if saved:
                 store.read(saved.body_id);cache[url]=saved;return saved
         key=urlsplit(url).hostname+'/'+urlsplit(url).path.rsplit('/',1)[-1]+'/'+__import__('hashlib').sha256(url.encode()).hexdigest()

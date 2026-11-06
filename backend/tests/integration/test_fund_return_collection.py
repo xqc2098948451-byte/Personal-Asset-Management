@@ -28,3 +28,18 @@ def test_request_attempt_is_spent_before_wire_and_not_replayed(env,monkeypatch):
     run_fund_return_collection(at=SUNDAY,slot_at=SUNDAY,store=env['store'],guard=lambda:None,write_guard=lambda:None,fetch=wire)
     assert len(calls)==count and FundReturnResult.objects.count()==count
     monkeypatch.setattr(scope,'_value',None)
+
+
+def test_lane_health_remains_readable_before_and_after_optional_enable(env,monkeypatch):
+    from types import SimpleNamespace
+    from pam.jobs import collection_scope
+    from pam.api.collection_lane_health import read_lanes
+    monkeypatch.setattr(scope,'_value',None)
+    monkeypatch.setattr(collection_scope,'enabled',lambda profile:True)
+    profile=SimpleNamespace(data_root=env['db'].parent)
+    before=read_lanes(profile,reports={})
+    assert len(before)==11 and all(r['lane']!='fund-returns' for r in before)
+    scope.install_scope(scope.expected_manifest())
+    after=read_lanes(profile,reports={})
+    assert len(after)==12
+    assert next(r for r in after if r['lane']=='fund-returns')['status']=='PENDING'

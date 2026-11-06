@@ -24,6 +24,8 @@ def install_profile_loader(profile_module=None):
     def load(config_root,test_root,*args,**kwargs):
         from pam.jobs.collection_scope import load_from_config
         load_from_config(config_root)
+        from .fund_return_scope import load_from_config as load_returns
+        load_returns(config_root)
         profile=original(config_root,test_root,*args,**kwargs)
         scope.load_from_config(config_root,profile=profile)
         return profile
