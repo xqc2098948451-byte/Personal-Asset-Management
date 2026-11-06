@@ -53,14 +53,19 @@ def parse_close(feed_key,body,*,captured_at,requested_date=None):
         if type(bars) is not list or not 2 <= len(bars) <= 5 or any(type(r) is not str or len(r.split(','))!=11 for r in bars):
             raise ValueError('REFERENCE_BARS_MISSING')
         raw=[tuple(r.split(',')[:5]) for r in bars]
+    # Sina can already label its live bar with today's Beijing date while
+    # New York is still on yesterday. Validate that source label, then exclude
+    # it from completed closes using the existing New York session cutoff.
+    maximum_label=captured_at.astimezone(ZoneInfo('Asia/Shanghai')).date() if cfd else local.date()
     values=[]; seen=set(); previous_day=None
     for day_text,op,cl,hi,lo in raw:
         day=date.fromisoformat(day_text)
-        if day_text!=day.isoformat() or day in seen or previous_day is not None and day<=previous_day or day>local.date():
+        if day_text!=day.isoformat() or day in seen or previous_day is not None and day<=previous_day or day>maximum_label:
             raise ValueError('REFERENCE_BAR_DATE')
         seen.add(day);previous_day=day
         opening,close,high,low=(_number(n,positive=True) for n in (op,cl,hi,lo))
         if not low<=min(opening,close)<=max(opening,close)<=high: raise ValueError('REFERENCE_OHLC_RANGE')
+        if cfd and day>local.date(): continue
         if day==local.date() and local.time()<time(18 if cfd else 16): continue
         if requested_date is not None and day>requested_date: continue
         values.append((day,close))

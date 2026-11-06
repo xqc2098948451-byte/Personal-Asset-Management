@@ -1,6 +1,7 @@
 from datetime import datetime, date, timezone
 import json
 import pytest
+from pathlib import Path
 from pam.market.daily_reference_parsers import parse_close
 
 AT=datetime(2026,11,5,15,tzinfo=timezone.utc)
@@ -40,3 +41,24 @@ def test_cfd_daily_reference_does_not_admit_or_validate_twenty_year_history():
     body=("/*<script>location.href='//sina.com';</script>*/\nvar _pam_xau=("+json.dumps(rows)+');').encode()
     value=parse_close('XAU_CFD',body,captured_at=AT,requested_date=date(2026,11,4))
     assert value['business_date']=='2026-10-28' and value['close']=='4028'
+
+
+def test_actual_cfd_response_keeps_completed_close_with_beijing_live_label():
+    # Recent eight rows from the one Owner-approved diagnostic response,
+    # original SHA256 d9acefc57ab4b4d1880051366ea75a62a445bc000b9cffe2319bf256d45172d8.
+    body=(Path(__file__).parents[1]/'fixtures/xau-cfd-20261106-recent.jsonp').read_text(encoding='utf-8').encode()
+    value=parse_close('XAU_CFD',body,captured_at=datetime(2026,11,6,2,31,tzinfo=timezone.utc),requested_date=date(2026,11,5))
+    assert value['business_date']=='2026-11-05' and value['close']=='4088.800'
+    assert value['previous_date']=='2026-11-04' and value['previous_close']=='4060.010'
+
+
+def test_cfd_still_rejects_labels_beyond_actual_beijing_day():
+    body=(Path(__file__).parents[1]/'fixtures/xau-cfd-20261106-recent.jsonp').read_text(encoding='utf-8').encode().replace(b'2026-11-06',b'2026-11-07')
+    with pytest.raises(ValueError,match='REFERENCE_BAR_DATE'):
+        parse_close('XAU_CFD',body,captured_at=datetime(2026,11,6,2,31,tzinfo=timezone.utc),requested_date=date(2026,11,5))
+
+
+def test_index_identity_does_not_acquire_cfd_provider_label_exception():
+    body=bars().replace(b'2026-11-05',b'2026-11-06')
+    with pytest.raises(ValueError,match='REFERENCE_BAR_DATE'):
+        parse_close('SP500',body,captured_at=datetime(2026,11,6,2,31,tzinfo=timezone.utc),requested_date=date(2026,11,5))
