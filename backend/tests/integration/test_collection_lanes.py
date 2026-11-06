@@ -22,6 +22,7 @@ def test_native_worker_uses_bounded_cgroup_and_stops_unit_at_deadline(monkeypatc
     command=calls[0]
     assert 'Slice=pam-trial-collection.slice'in command and 'Requisite=pam-scheduler.service'in command
     assert 'PartOf=pam-scheduler.service'in command and not any(v.startswith('BindsTo=')for v in command)
+    assert 'WorkingDirectory=/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend'in command
     assert 'KillMode=control-group'in command and 'KillSignal=SIGKILL'in command
     assert any(item.startswith('RuntimeMaxSec=')for item in command)
     supervisor.poll(at=until)
@@ -52,8 +53,17 @@ def test_deadline_terminates_child_and_reaps_it():
         while time.monotonic()<end and not done:
             done.update(supervisor.poll());time.sleep(.02)
         assert done['abc-bond']!=0
+        assert 'abc-bond'in supervisor.timed_out
         assert not supervisor.active
     finally:supervisor.close()
+
+
+def test_early_worker_error_is_not_reported_as_timeout():
+    with ProcessSupervisor()as supervisor:
+        supervisor.launch('valuation',[sys.executable,'-c','raise SystemExit(1)'],datetime.now(timezone.utc)+timedelta(seconds=20))
+        end=time.monotonic()+4;done={}
+        while not done and time.monotonic()<end:done.update(supervisor.poll());time.sleep(.02)
+        assert done=={'valuation':1}and not supervisor.timed_out
 
 
 def test_real_fenced_dispatch_starts_two_jobs_without_calling_collectors(strategy_disk,monkeypatch):

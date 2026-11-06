@@ -93,7 +93,8 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         for lane,code in self.supervisor.poll().items():
             context=self.running.pop(lane)
             if JobRun.objects.filter(pk=context.ref.run_id,status='RUNNING').exists():
-                finish_run(context,succeeded=False,error_category='TIMEOUT'if code else'JOB_ERROR')
+                finish_run(context,succeeded=False,error_category='TIMEOUT'if lane in self.supervisor.timed_out else'JOB_ERROR')
+            self.supervisor.timed_out.discard(lane)
 
     def run_worker(self):
         packet=json.loads(self.packet)

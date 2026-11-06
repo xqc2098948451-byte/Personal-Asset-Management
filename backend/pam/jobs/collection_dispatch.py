@@ -5,7 +5,7 @@ from uuid import UUID
 
 
 class ProcessSupervisor:
-    def __init__(self,*,systemd=False):self.active={};self.systemd=systemd;self.units={}
+    def __init__(self,*,systemd=False):self.active={};self.systemd=systemd;self.units={};self.timed_out=set()
     def __enter__(self):return self
     def __exit__(self,*exc):self.close()
 
@@ -25,6 +25,7 @@ class ProcessSupervisor:
                 '-p','KillMode=control-group','-p','KillSignal=SIGKILL',
                 '-p','TimeoutStopSec=1s','-p',f'RuntimeMaxSec={seconds:.3f}s',
                 '-p','NoNewPrivileges=yes','-p','UMask=0077',
+                '-p','WorkingDirectory=/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend',
                 '-p','Environment=TMPDIR=/home/pamtest/pam-wu040/data/tmp',
                 '-p','EnvironmentFile=/home/pamtest/pam-wu040/config/web.env',
                 '--setenv=PAM_COLLECTION_RUN='+env['PAM_COLLECTION_RUN'],'--',*command]
@@ -33,6 +34,7 @@ class ProcessSupervisor:
         if os.name=='posix':options['start_new_session']=True
         else:options['creationflags']=subprocess.CREATE_NEW_PROCESS_GROUP|subprocess.CREATE_NO_WINDOW
         process=subprocess.Popen(command,**options)
+        self.timed_out.discard(lane)
         if unit:self.units[lane]=unit
         self.active[lane]=(process,deadline,time.monotonic()+max(0,(deadline-datetime.now(timezone.utc)).total_seconds()))
         return True
@@ -52,9 +54,11 @@ class ProcessSupervisor:
         for lane,(process,until,mono)in tuple(self.active.items()):
             code=process.poll()
             if code is None and (now>=until or time.monotonic()>=mono):
+                self.timed_out.add(lane)
                 self._stop_unit(lane)
                 self.stop_tree(process);code=process.returncode or -1
             if code is not None:
+                if code and now>=until:self.timed_out.add(lane)
                 # Reap lingering descendants even if their parent exited early.
                 self._stop_unit(lane)
                 if os.name=='posix':self.stop_tree(process)
