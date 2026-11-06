@@ -17,31 +17,50 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     expect(rendered.text()).not.toContain('客户卖出方向：')
     w.unmount()
   })
-  it('renders ten quotation columns without maturity date or availability', async () => {
+  it('shows buy quotations without sell price, sell yield, maturity date or availability', async () => {
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     expect(w.findAll('h2').map(node => node.text())).toEqual(['总览', '持仓债券', '农行债市宝行情', '期限结构', '现金流'])
     const table = w.find('[aria-label="债市宝公开报价"]')
     const headers = table.findAll('thead th').map(node => node.text())
-    expect(headers).toHaveLength(10)
+    expect(headers).toHaveLength(8)
     expect(headers).not.toContain('到期日')
     expect(headers).not.toContain('报价可用性')
-    for (const value of ['客户买入价格', '客户卖出价格', '客户买入 YTM', '客户卖出 YTM', '101.25', '99.125', '3.10', '7年10个月']) expect(table.text()).toContain(value)
+    for (const value of ['客户买入价格', '客户买入 YTM', '101.25', '3.10', '7年10个月']) expect(table.text()).toContain(value)
+    for (const value of ['客户卖出价格', '客户卖出 YTM', '99.125']) expect(table.text()).not.toContain(value)
     expect(table.text()).not.toContain('2034-08-15')
     expect(table.text()).not.toContain('报价日期')
     expect(w.text()).toContain('元 / 1bp'); expect(w.text()).toContain('不代表已收款')
     expect(w.text()).toContain('当前估值批次未保存久期贡献')
     w.unmount()
   })
-  it('keeps a missing side unknown and never copies the available price', async () => {
-    const quote = quotedBonds(); quote.data[0]!.client_sell_price.value = null
-    quote.data[0]!.client_sell_price.availability = 'MISSING'; quote.data[0]!.client_sell_price.not_evaluated_reason = 'ACCEPTED_QUOTE_SIDE_UNAVAILABLE'
+  it('keeps an unavailable buy price unknown and never substitutes the sell price', async () => {
+    const quote = quotedBonds(); quote.data[0]!.client_buy_price.value = null
+    quote.data[0]!.client_buy_price.availability = 'MISSING'; quote.data[0]!.client_buy_price.not_evaluated_reason = 'ACCEPTED_QUOTE_SIDE_UNAVAILABLE'
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     const row = w.find('[aria-label="债市宝公开报价"] tbody tr')
-    expect(row.findAll('[data-price-side="CLIENT_BUY"]')[0]!.text()).toContain('101.25')
-    expect(row.findAll('[data-price-side="CLIENT_SELL"]')[0]!.text()).toContain('未提供')
-    expect(row.findAll('[data-price-side="CLIENT_SELL"]')[0]!.text()).not.toContain('101.25')
+    expect(row.get('[data-price-side="CLIENT_BUY"]').text()).toContain('未提供')
+    expect(row.get('[data-price-side="CLIENT_BUY"]').text()).not.toContain('99.125')
+    expect(row.find('[data-price-side="CLIENT_SELL"]').exists()).toBe(false)
+    w.unmount()
+  })
+  it('uses buy-side risk metrics for quotations while keeping captured holding metrics', async () => {
+    const quote = quotedBonds(), holdings = clone(wire.assets.bonds)
+    Object.assign(quote.data[0]!.client_buy_ytm, { modified_duration: '2.3456', dv01_per_100: '0.023456' })
+    Object.assign(quote.data[0]!.client_sell_ytm, { modified_duration: '7.6543', dv01_per_100: '0.076543' })
+    const holding = holdings.data.holdings[0]!
+    Object.assign(holding.ytm, { value: '0.042', state: 'EVALUATED', not_evaluated_reason: null })
+    Object.assign(holding.modified_duration, { value: '6.75', state: 'EVALUATED', not_evaluated_reason: null })
+    Object.assign(holding.dv01, { value: '3.45', state: 'EVALUATED', not_evaluated_reason: null })
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': holdings,
+      '/api/v1/bonds/quotes/?limit=50&offset=0': quote }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    const table = w.get('.quotes-table')
+    expect(table.text()).toContain('2.35')
+    expect(table.text()).toContain('0.02')
+    expect(table.text()).not.toContain('7.65')
+    for (const value of ['4.20', '6.75', '3.45']) expect(w.get('.holdings-table').text()).toContain(value)
     w.unmount()
   })
   it('rejects quote sides mislabeled by the payload and retains the holdings', async () => {

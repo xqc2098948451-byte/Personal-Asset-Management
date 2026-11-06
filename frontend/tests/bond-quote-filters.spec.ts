@@ -19,10 +19,20 @@ test('quotes have local maturity/type/yield filters, ten rows and no disclosure 
   await page.getByLabel('债券报价分页').getByRole('button', { name: '下一页' }).click(); await expect(rows).toHaveCount(5)
   await page.getByLabel('债券报价类型', { exact: true }).selectOption('CDB')
   await page.getByLabel('债券剩余期限', { exact: true }).selectOption('ONE_TO_THREE'); await expect(rows).toHaveCount(5)
-  await page.getByLabel('债券YTM排序', { exact: true }).selectOption('BUY_DESC'); await expect(rows.first()).toContainText('TEST05')
+  const header = page.locator('.quotes-table').getByRole('columnheader', { name: /客户买入 YTM/ })
+  await expect(header).toHaveAttribute('aria-sort', 'none')
+  await header.getByRole('button').click(); await expect(header).toHaveAttribute('aria-sort', 'ascending')
+  await expect(rows.first()).toContainText('TEST06')
+  await header.getByRole('button').focus(); await page.keyboard.press('Enter')
+  await expect(header).toHaveAttribute('aria-sort', 'descending'); await expect(rows.first()).toContainText('TEST05')
+  await expect(page.locator('.quotes-table').getByRole('columnheader', { name: /客户卖出/ })).toHaveCount(0)
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
     await page.getByRole('group', { name: '债券报价筛选' }).scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath(`bonds-filters-${width}.png`) })
+    if (width === 390) {
+      await header.scrollIntoViewIfNeeded()
+      await page.screenshot({ path: info.outputPath('bonds-buy-ytm-390.png') })
+    }
   }
 })

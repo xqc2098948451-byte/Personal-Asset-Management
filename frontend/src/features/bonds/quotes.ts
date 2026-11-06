@@ -53,9 +53,8 @@ export function filterQuotes(rows: Quote[], type: string, term: string, sort: st
     return (type === 'ALL' || row.type === type) && matches
   })
   return selected.sort((a, b) => {
-    if (sort !== 'CODE') {
-      const side = sort.startsWith('BUY') ? 'client_buy_ytm' : 'client_sell_ytm'
-      const x = a[side].value, y = b[side].value
+    if (sort === 'BUY_ASC' || sort === 'BUY_DESC') {
+      const x = a.client_buy_ytm.value, y = b.client_buy_ytm.value
       if (x === null || y === null) { if (x !== y) return x === null ? 1 : -1 }
       else { const order = compareYield(x, y) * (sort.endsWith('DESC') ? -1 : 1); if (order) return order }
     }

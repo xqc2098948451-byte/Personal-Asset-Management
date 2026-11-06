@@ -65,25 +65,22 @@ function move(n: number) { offset.value += n * pageSize }
     <section class="common-card"><div class="read-card-heading"><h2>持仓债券</h2><button type="button" @click="manual?.addHolding()">添加</button></div>
       <HoldingsTable compact editable hide-archive :rows="data.holdings" bond @edit="manual?.editHolding($event)" />
       <p class="read-note">面额以人民币元记录。原单位换算信息仅在人工确认资料中核对，前端不假设计息惯例或到期收益率。</p></section>
-    <section class="common-card"><h2>农行债市宝行情</h2><p>客户买入＝用户向农行买债；客户卖出＝用户把债卖给农行。</p><p class="read-note">价格为每百元面额的全价（含应计利息），两侧独立可用。公开报价不是成交记录；YTM 由系统按该侧价格和已接受合同计算，不冒充官方收益率。</p>
+    <section class="common-card"><h2>农行债市宝行情</h2><p>客户买入表示用户向农行购买债券。</p><p class="read-note">价格为每百元面额的全价（含应计利息）。公开报价不是成交记录；买入 YTM 由系统按买入价格和已接受合同计算。</p>
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value || quoteProblem" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
       <template v-if="quoteValue">
         <div class="read-actions quote-filters" role="group" aria-label="债券报价筛选">
           <label>债券类型 <select v-model="selectedType" aria-label="债券报价类型"><option value="ALL">全部类型</option><option v-for="item in bondTypes" :key="item.value" :value="item.value">{{ item.name }}</option></select></label>
           <label>剩余期限 <select v-model="selectedTerm" aria-label="债券剩余期限"><option value="ALL">全部期限</option><option value="UP_TO_ONE">1年及以内</option><option value="ONE_TO_THREE">1年以上至3年</option><option value="THREE_TO_FIVE">3年以上至5年</option><option value="FIVE_TO_TEN">5年以上至10年</option><option value="OVER_TEN">10年以上</option><option value="UNKNOWN">期限未提供 / 未识别</option></select></label>
-          <label>YTM排序 <select v-model="selectedSort" aria-label="债券YTM排序"><option value="CODE">按代码</option><option value="BUY_DESC">客户买入YTM从高到低</option><option value="BUY_ASC">客户买入YTM从低到高</option><option value="SELL_DESC">客户卖出YTM从高到低</option><option value="SELL_ASC">客户卖出YTM从低到高</option></select></label>
           <span role="status">{{ filteredQuotes.length }} / {{ quoteValue.data.length }} 只</span>
         </div>
-        <p class="read-note">YTM、久期和 DV01 为按合同日期的系统测算，未计入兑付日顺延及特殊选择权。久期和每百元面额 DV01 按客户卖出价格计算。资料不足时保留空值及原因。</p>
+        <p class="read-note">行情中的 YTM、修正久期和每百元面额 DV01 均按客户买入价格计算；持仓估值仍按客户卖出价格计算。指标为按合同日期的系统测算，未计入兑付日顺延及特殊选择权，资料不足时保留空值及原因。</p>
         <p v-if="!quoteValue.data.length" class="read-empty">暂无已接受的公开报价；不据此推断停牌或全市场覆盖。</p>
         <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
-        <div v-else class="table-scroll" tabindex="0" aria-label="债市宝公开报价"><table class="quotes-table"><thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th>客户买入价格</th><th>客户买入 YTM</th><th>客户卖出价格</th><th>客户卖出 YTM</th><th>修正久期（年）</th><th>DV01（元 / 百元面额 / 1bp）</th></tr></thead><tbody>
+        <div v-else class="table-scroll" tabindex="0" aria-label="债市宝公开报价"><table class="quotes-table"><thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th>客户买入价格</th><th class="numeric quote-buy-ytm-column" :aria-sort="selectedSort === 'BUY_ASC' ? 'ascending' : selectedSort === 'BUY_DESC' ? 'descending' : 'none'"><button type="button" class="quote-sort-header" :aria-label="`按客户买入 YTM${selectedSort === 'BUY_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'BUY_ASC' ? 'BUY_DESC' : 'BUY_ASC'">客户买入 YTM<span aria-hidden="true">{{ selectedSort === 'BUY_ASC' ? '↑' : selectedSort === 'BUY_DESC' ? '↓' : '↕' }}</span></button></th><th>修正久期（年）</th><th>DV01（元 / 百元面额 / 1bp）</th></tr></thead><tbody>
           <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row">{{ row.instrument_code }}<small>{{ row.name }}</small></th><td>{{ bondTypeName(row.type) }}</td><td>{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td>{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
             <td data-price-side="CLIENT_BUY">{{ amount(row.client_buy_price.value, row.client_buy_price.unit) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
-            <td>{{ amount(row.client_buy_ytm.value, row.client_buy_ytm.unit, 2) }}<small>系统计算</small><small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
-            <td data-price-side="CLIENT_SELL">{{ amount(row.client_sell_price.value, row.client_sell_price.unit) }}<small v-if="row.client_sell_price.value === null">{{ reason(row.client_sell_price.not_evaluated_reason) }}</small></td>
-            <td>{{ amount(row.client_sell_ytm.value, row.client_sell_ytm.unit, 2) }}<small>系统计算</small><small v-if="row.client_sell_ytm.value === null">{{ reason(row.client_sell_ytm.reason) }}</small></td>
-            <td>{{ amount(row.client_sell_ytm.modified_duration, 'years', 2) }}</td><td>{{ amount(row.client_sell_ytm.dv01_per_100, 'CNY_PER_1BP', 2) }}</td>
+            <td class="numeric quote-buy-ytm-column">{{ amount(row.client_buy_ytm.value, row.client_buy_ytm.unit, 2) }}<small>系统计算</small><small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
+            <td>{{ amount(row.client_buy_ytm.modified_duration, 'years', 2) }}</td><td>{{ amount(row.client_buy_ytm.dv01_per_100, 'CNY_PER_1BP', 2) }}</td>
           </tr></tbody></table></div>
         <div v-if="filteredQuotes.length" class="read-actions" aria-label="债券报价分页"><button type="button" :disabled="offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredQuotes.length }} 券</span><button type="button" :disabled="offset + pageSize >= filteredQuotes.length" @click="move(1)">下一页</button></div>
       </template>
@@ -110,6 +107,10 @@ function move(n: number) { offset.value += n * pageSize }
 <style scoped>
 .quote-filters { flex-wrap: nowrap; overflow-x: auto; }
 .quote-filters > * { flex-shrink: 0; }
+.read-page .quotes-table { min-width: 1280px; }
+.quotes-table .quote-buy-ytm-column { min-width: 160px; padding-right: 28px; }
+.quote-sort-header { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.quote-sort-header:hover { color: var(--pam-accent); }
 .cashflow-timeline { position: relative; list-style: none; margin: 20px 0 0; padding: 0 0 0 36px; }
 .cashflow-timeline::before { content: ''; position: absolute; top: 7px; bottom: 7px; left: 6px; width: 2px; background: var(--pam-border); }
 .cashflow-timeline > li { position: relative; padding: 0 0 22px; }
