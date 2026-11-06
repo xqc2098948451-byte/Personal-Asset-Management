@@ -1,9 +1,11 @@
 import { describe,it,expect } from 'vitest'
 import { mount,flushPromises } from '@vue/test-utils'
 import FundReturnComparison from '../../components/FundReturnComparison.vue'
+import EquityView from '../../views/EquityView.vue'
 import actual from './fixtures/accepted-response.json'
 import { decodeReturns,type Index } from './contracts'
 import type { ReadTransport } from '../read/resource'
+import { fixtureTransport } from '../../../tests/fixtures/read'
 
 describe('actual persisted comparison contract and screen',()=>{
   it('decodes all four actual backend projections, retaining 67 ready and 43 missing',()=>{
@@ -16,19 +18,52 @@ describe('actual persisted comparison contract and screen',()=>{
     const transport:ReadTransport={request:async<T>(path:string)=>{paths.push(path);const u=new URL(path,'http://localhost'),index=u.searchParams.get('index')
       const period=u.searchParams.get('period')??'2026Q3'
       return structuredClone(actual.find(r=>r.data.index===index&&r.data.period===period)) as T}}
-    const view=mount(FundReturnComparison,{props:{transport}})
+    const view=mount(FundReturnComparison,{props:{transport,index:'SP500'}})
     await flushPromises()
     expect(view.findAll('tbody tr')).toHaveLength(10)
     expect(view.text()).toContain('可比较 14 / 14')
     const button=(text:string)=>view.findAll('button').find(b=>b.text()===text)!
     await button('下一页').trigger('click');expect(view.findAll('tbody tr')).toHaveLength(4)
-    await button('纳斯达克100 · QQQM').trigger('click');await flushPromises()
+    await view.setProps({index:'NASDAQ100'});await flushPromises()
     expect(view.findAll('tbody tr')).toHaveLength(10)
     expect(view.text()).toContain('可比较 0 / 41')
     expect(view.text()).toContain('美国基准未取得合格的本期NAV总回报')
     await view.get('select[aria-label="收益对比报告期"]').setValue('2025Y');await flushPromises()
     expect(view.text()).toContain('可比较 39 / 41')
     expect(paths).toHaveLength(3)
+    view.unmount()
+  })
+  it('shares the pool index, summarizes its benchmark and keeps missing data out of the deviation ranking',async()=>{
+    const fallback=fixtureTransport(),paths:string[]=[]
+    let release:(()=>void)|undefined
+    const blocked=new Promise<void>(resolve=>{release=resolve})
+    const transport:ReadTransport={request:async<T>(path:string)=>{
+      if(!path.startsWith('/api/v1/equity/fund-returns/'))return fallback.request<T>(path)
+      paths.push(path)
+      const u=new URL(path,'http://localhost'),index=u.searchParams.get('index'),period=u.searchParams.get('period')??'2026Q3'
+      if(index==='NASDAQ100')await blocked
+      return structuredClone(actual.find(r=>r.data.index===index&&r.data.period===period)) as T
+    }}
+    const view=mount(EquityView,{props:{transport},global:{stubs:{ManualConfirmationDrawer:true}}})
+    await flushPromises()
+    const pool=view.findAll('section.common-card').find(card=>card.findAll('h2').some(title=>title.text()==='基金池'))!
+    const comparison=view.get('[aria-label="基金收益对比"]')
+    expect(comparison.element.closest('.common-card')).toBe(pool.element)
+    expect(view.find('[aria-label="收益对比指数"]').exists()).toBe(false)
+    expect(comparison.findAll('thead th').map(th=>th.text())).toEqual(['基金代码 / 名称','收益偏差（百分点） ↕'])
+    expect(comparison.text()).toContain('标普500（VOO）')
+    expect(comparison.text()).toContain('本期基准人民币总回报：1.16 %')
+    expect(comparison.findAll('a')).toHaveLength(0)
+    await comparison.get('select[aria-label="收益对比报告期"]').setValue('2025Y');await flushPromises()
+    await pool.get('[aria-label="基金池指数范围"]').findAll('button')[1]!.trigger('click');await flushPromises()
+    expect(comparison.text()).toContain('纳斯达克100（QQQM）')
+    expect(comparison.text()).not.toContain('1.16 %')
+    expect((comparison.get('select[aria-label="收益对比报告期"]').element as HTMLSelectElement).value).toBe('')
+    release!();await flushPromises()
+    expect(paths.at(-1)).toBe('/api/v1/equity/fund-returns/?index=NASDAQ100')
+    expect(comparison.text()).toContain('可比较 0 / 41')
+    expect(comparison.text()).toContain('美国基准未取得合格的本期NAV总回报')
+    expect(comparison.text()).toContain('本期基准人民币总回报：未提供')
     view.unmount()
   })
 })

@@ -93,7 +93,6 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value || fees.busy.va
 </script>
 <template><div class="read-page">
   <MarketReferenceCards group="equity" :transport="client" />
-  <FundReturnComparison :transport="client" />
   <ManualControls ref="manual" contextual module="equity" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
@@ -147,6 +146,7 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value || fees.busy.va
             </tr>
         </tbody></table></div><div v-if="filteredMembers.length" class="read-actions" aria-label="基金池分页"><button type="button" :disabled="pool.busy.value || fees.busy.value || offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredMembers.length }} 份额</span><button type="button" :disabled="pool.busy.value || fees.busy.value || offset + pageSize >= filteredMembers.length" @click="move(1)">下一页</button></div>
       </template>
+      <FundReturnComparison :transport="client" :index="bucket === 'nasdaq100' ? 'NASDAQ100' : 'SP500'" />
     </section>
   </template>
 </div></template>
