@@ -48,7 +48,7 @@ const mountPool = (transport = transportWithFees()) => mount(EquityView, {
 })
 const codes = (w: ReturnType<typeof mountPool>) => w.findAll('.pool-table tbody tr').map(row => row.get('th').text().slice(0, 6))
 const feeReads = (transport: ReturnType<typeof transportWithFees>) => transport.calls.filter(call => call.path.startsWith('/api/v1/fund-product-summary/')).length
-const sortHeader = (w: ReturnType<typeof mountPool>) => w.get('.pool-table th[aria-sort]')
+const sortHeader = (w: ReturnType<typeof mountPool>) => w.get('.pool-table th.pool-fee-column')
 const toggleSort = (w: ReturnType<typeof mountPool>) => sortHeader(w).get('button').trigger('click')
 
 describe('fund pool comprehensive annual fee sorting', () => {
@@ -60,7 +60,7 @@ describe('fund pool comprehensive annual fee sorting', () => {
     expect(w.get('.pool-table tbody tr td.pool-fee-column').text()).toBe('10% / 年')
     expect(w.findAll('.pool-table tbody tr')[2]!.get('td.pool-fee-column').text()).toBe('未提供')
     expect(w.find('select[aria-label="基金池费率排序"]').exists()).toBe(false)
-    expect(w.findAll('.pool-table button')).toHaveLength(1)
+    expect(sortHeader(w).findAll('button')).toHaveLength(1)
     await toggleSort(w)
     await flushPromises()
     expect(sortHeader(w).attributes('aria-sort')).toBe('ascending')
