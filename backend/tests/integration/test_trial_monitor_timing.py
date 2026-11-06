@@ -418,3 +418,20 @@ def test_monitor_persists_all_six_admitted_job_identities_without_allowing_arbit
     saved = json.loads((p.test_root / 'data/trial-reports/latest.json').read_text())
     assert [job['key'] for job in saved['jobs']] == keys + [None]
     assert 'private-arbitrary-job' not in json.dumps(saved)
+
+
+def test_monitor_accepts_forward_collection_jobs_but_rejects_retired_job_reactivation(healthy_monitor,monkeypatch):
+    from pam.config import trial_monitor as module
+    from pam.jobs import collection_scope
+    p,now,system,db=healthy_monitor
+    keys=['fund-nav-refresh','fund-universe-refresh','purchase-constraint-refresh','bond-quote-refresh',
+        'valuation-risk-refresh','fund-product-summary-refresh','yield-curve-refresh']
+    monkeypatch.setattr(collection_scope,'enabled',lambda profile=None:True)
+    monkeypatch.setattr(collection_scope,'expected_rows',lambda:[dict(job_key=k,enabled=True)for k in keys]+[dict(job_key='bond-contract-refresh',enabled=False)])
+    rest=tuple(db['jobs'][0][2:])
+    db['jobs']=[(key,True,*rest)for key in keys]+[('bond-contract-refresh',False,*rest)]
+    status=collect(p,Clock(now),system,db)
+    assert status['status']=='HEALTHY'and{j['key']for j in status['jobs']}==set(keys)
+    assert 'yield-curve-refresh'in [j['key']for j in module._public_status(status)['jobs']]
+    db['jobs'][-1]=('bond-contract-refresh',True,*rest)
+    assert collect(p,Clock(now),system,db)['status']=='STOP_REQUIRED'
