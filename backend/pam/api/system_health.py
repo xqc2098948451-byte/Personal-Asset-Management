@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import sqlite3
 from typing import TypedDict
+from contextvars import ContextVar
 
 from django.db.models import Max
 from django.conf import settings
@@ -20,6 +21,8 @@ from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, 
     BondQuoteRefreshState, BondQuoteSnapshot, MarketState, SourceValidationRecord)
 from pam.market.observations import last_success_data_date as recorded_business_date
 from .system_retention import retention_health, storage_health
+
+_collection_evidence=ContextVar('system_collection_evidence',default=None)
 
 
 class SystemHealthDTO(TypedDict):
@@ -240,6 +243,8 @@ def _confirmed_collection():
         return state('UNKNOWN', 'COLLECTION_PROFILE_UNVERIFIED', sources=[])
     if profile is None:
         return None
+    sink=_collection_evidence.get()
+    if sink is not None:sink['profile']=profile
     activation, activation_reason = None, None
     try:
         activation = validate_source_database(profile)
@@ -253,15 +258,18 @@ def _confirmed_collection():
         report_reason = None
     except unavailable:
         reports, report_reason = {}, 'COLLECTION_REPORTS_UNVERIFIED'
+    if sink is not None:sink['reports']=reports
     from pam.market.fund_live_scope import enabled as fund_live_enabled
     live=fund_live_enabled(profile)
+    from pam.jobs.collection_scope import enabled as independent_enabled
+    independent=independent_enabled(profile)
     scopes = (
         ('SOURCE01', 'FUND_CNY_NAV', 58 if live else 26, 'fund-nav-refresh'),
         ('SOURCE02', 'FUND_METADATA', 55 if live else 79, 'fund-universe-refresh'),
         ('SOURCE03', 'NO_ADMITTED_LIVE_PRODUCER', None, None),
         ('SOURCE04', 'FUND_PURCHASE_CONSTRAINTS', 55 if live else 79, 'purchase-constraint-refresh'),
         ('SOURCE05', 'ABC_0002_BOND_QUOTES', None, 'bond-quote-refresh'),
-        ('SOURCE06', 'BOND_CONTRACTS', 7, 'bond-contract-refresh'))
+        ('SOURCE06', 'BOND_CONTRACTS', None if independent else 7, 'bond-quote-refresh'if independent else'bond-contract-refresh'))
     definitions = {row.job_key: row for row in JobDefinition.objects.filter(job_key__in=[s[3] for s in scopes if s[3]])}
     result = []
     for source, scope, expected, key in scopes:
@@ -313,8 +321,9 @@ def _confirmed_collection():
             item_status_counts={status: sum(item['status'] == status for item in report['items'])
                 for status in sorted(STATUSES) if any(item['status'] == status for item in report['items'])} if report else None,
             publication_count=len(report['publication_refs']) if report else None,
-            timezone='Asia/Shanghai', active_start='08:00:00' if key else None, active_end='19:00:00' if key else None,
-            min_interval_seconds=3600 if key else None, max_opportunities_per_day=(1 if source == 'SOURCE06' else 12) if key else None))
+            timezone='Asia/Shanghai', active_start=('09:30:00'if source in ('SOURCE05','SOURCE06')else'18:00:00')if independent and key else'08:00:00'if key else None,
+            active_end=('17:30:00'if source in ('SOURCE05','SOURCE06')else'22:00:00')if independent and key else'19:00:00'if key else None,
+            min_interval_seconds=3600 if key else None, max_opportunities_per_day=(9 if source in ('SOURCE05','SOURCE06')else 5)if independent and key else(1 if source == 'SOURCE06' else 12) if key else None))
     from pam.market import daily_reference_scope
     if daily_reference_scope.enabled(profile):
         row = next(item for item in result if item['source_id'] == 'SOURCE03')
@@ -387,10 +396,16 @@ def read_system_health(owner_id) -> SystemHealthDTO:
         raise ValueError('Database evidence unavailable.')
     # The collection profile also loads independent source configuration.
     # Discover it before projecting sources, including on a fresh web process.
-    confirmed = _confirmed_collection()
+    evidence={};capture=_collection_evidence.set(evidence)
+    try:confirmed=_confirmed_collection()
+    finally:_collection_evidence.reset(capture)
     sources, jobs = _sources(), _jobs()
     from .yield_health import read_yield_health
     collectors = dict(jobs=jobs, sources=sources, weighted_yield=read_yield_health())
+    from .collection_lane_health import read_lanes
+    profile=evidence.get('profile')
+    lanes=read_lanes(profile,reports=evidence.get('reports',{}))if profile else None
+    if lanes is not None:collectors['lanes']=lanes
     if confirmed is not None:
         collectors['confirmed_collection'] = confirmed
     # Last accepted date, never a timestamp from an HTTP request or the clock.

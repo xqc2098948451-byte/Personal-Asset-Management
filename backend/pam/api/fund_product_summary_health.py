@@ -16,7 +16,9 @@ from pam.market.fund_product_summary_models import (FundProductSummaryAttempt as
 def product_summary_health(*,at):
     require_utc(at);scope.require_live_setting()
     local=at.astimezone(SHANGHAI)
-    due=local.date()-timedelta(days=local.hour<10)
+    from pam.jobs.collection_scope import enabled as independent_enabled
+    independent=independent_enabled()
+    due=local.date()-timedelta(days=local.hour<(18 if independent else 10))
     recent_attempt=Attempt.objects.filter(code=OuterRef('code'),claimed_at__lte=at).order_by('-claimed_at','-id')
     attempts={row.code:row for row in Attempt.objects.filter(pk=Subquery(recent_attempt.values('pk')[:1]))}
     outcomes={row.attempt_id:row for row in Result.objects.filter(attempt_id__in=[row.pk for row in attempts.values()],completed_at__lte=at)}
@@ -79,5 +81,5 @@ def product_summary_health(*,at):
         wire_receipt_count=Evidence.objects.filter(attempt_id__in=[row.pk for row in day_attempts]).count(),
         successful_attempt_count=sum(row.status=='SUCCEEDED' for row in day_results),
         failed_attempt_count=sum(row.status=='FAILED' for row in day_results),
-        timezone='Asia/Shanghai',active_start='10:00:00',active_end='12:00:00',
-        min_interval_seconds=86400,max_opportunities_per_day=1)
+        timezone='Asia/Shanghai',active_start='18:00:00'if independent else'10:00:00',active_end='22:00:00'if independent else'12:00:00',
+        min_interval_seconds=3600 if independent else 86400,max_opportunities_per_day=5 if independent else 1)

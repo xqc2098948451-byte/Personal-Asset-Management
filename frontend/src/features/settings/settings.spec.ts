@@ -7,6 +7,17 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 afterEach(() => { api.state.authenticated = null })
 describe('WU038 typed system health/settings', () => {
+  it('shows independent check time separately from source business date', async () => {
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.collectors, { lanes: [{ lane: 'fund-nav', name: '基金净值', status: 'UNCHANGED',
+      scheduled_slot: '2026-11-06T10:00:00Z', next_slot: '2026-11-06T11:00:00Z', checked_at: '2026-11-06T10:02:00Z',
+      business_date: '2026-11-05', reason: null }] })
+    const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
+    expect(w.text()).toContain('独立采集计划')
+    expect(w.text()).toContain('已检查，未变化')
+    expect(w.get('[aria-label="独立采集计划"]').text()).toContain('2026-11-05')
+    w.unmount()
+  })
   it('admits explicit null monitor timestamps before the first EID collection', async () => {
     const health = clone(wire.assets.health)
     health.data.collectors.sources = [{ ...health.data.collectors.sources[0], source_id: 'EID_PRODUCT_SUMMARIES',

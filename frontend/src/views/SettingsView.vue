@@ -54,6 +54,12 @@ useAutoRefresh(refresh, () => health.busy.value || settings.busy.value || risk.b
         <p v-if="!risk.value.value" class="read-note">风险与估值问题资料暂不可用，相关检查结果保留未知。<button type="button" @click="risk.refresh">重试读取</button></p>
       </template>
     </section>
+    <section v-if="h?.collectors.lanes" class="common-card"><h2>独立采集计划</h2>
+      <p class="read-note">检查时间与来源业务日期分别记录；未变化时保留原资料，失败等待下一计划轮次。</p>
+      <div class="table-scroll" tabindex="0" aria-label="独立采集计划"><table><thead><tr><th>项目</th><th>本轮结果</th><th>最近检查</th><th>来源业务日期</th><th>下一计划</th></tr></thead><tbody>
+        <tr v-for="lane in h.collectors.lanes" :key="lane.lane"><th scope="row">{{ lane.name }}</th><td>{{ ({ PENDING: '等待首次执行', RUNNING: '检查中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', FAILED: '检查失败', UNKNOWN: '结果待核实' })[lane.status] }}<small v-if="lane.reason">{{ operationalReason(lane.reason) }}</small></td><td>{{ when(lane.checked_at) }}</td><td>{{ present(lane.business_date) }}</td><td>{{ when(lane.next_slot) }}</td></tr>
+      </tbody></table></div>
+    </section>
     <FundChecks ref="fundChecks" :transport="client" />
     <section v-for="section in issueSections" :key="section.key" class="common-card monitor-issues" :aria-label="section.name"><h2>{{ section.name }} · {{ section.rows.length }} 项</h2><p class="read-note">{{ section.note }}</p>
       <p v-if="h && risk.value.value && !section.rows.length" class="read-empty">当前此组没有待处理事项。</p>
