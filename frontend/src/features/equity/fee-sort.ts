@@ -48,7 +48,7 @@ export function createPoolFeeReader(client: ReadTransport) {
   }
 }
 
-export function sortPoolByFee(members: Member[], rates: FeeRates, order: FeeOrder) {
+export function sortPoolByFee<T extends { share_code: string }>(members: T[], rates: FeeRates, order: FeeOrder): T[] {
   if (order === 'DEFAULT') return members
   return [...members].sort((left, right) => {
     const a = rates[left.share_code], b = rates[right.share_code]

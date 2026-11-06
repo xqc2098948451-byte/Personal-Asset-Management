@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import MarketReferenceCards from '../components/MarketReferenceCards.vue'
 import FundReturnComparison from '../components/FundReturnComparison.vue'
+import DividendResearch from '../features/equity/DividendResearch.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
@@ -20,6 +21,7 @@ import { intervalPosition } from '../features/read/interval'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
+const showDividendResearch = ref(false)
 const manual = ref<InstanceType<typeof ManualControls>>()
 const page = useResource(async () => readEnvelope(await client.request('/api/v1/equity/'), 'asset-read-v1', equityData))
 const pageSize = 10
@@ -148,6 +150,11 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value || fees.busy.va
         </tbody></table></div><div v-if="filteredMembers.length" class="read-actions" aria-label="基金池分页"><button type="button" :disabled="pool.busy.value || fees.busy.value || offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredMembers.length }} 份额</span><button type="button" :disabled="pool.busy.value || fees.busy.value || offset + pageSize >= filteredMembers.length" @click="move(1)">下一页</button></div>
       </template>
     </section>
+    <section v-if="!showDividendResearch" class="common-card"><h2>A 股红利指数候选</h2>
+      <p class="read-note">按已确认的指数编制规则查看场外份额、净值和运作费率。</p>
+      <button type="button" @click="showDividendResearch = true">查看红利候选</button>
+    </section>
+    <DividendResearch v-else :transport="client" />
   </template>
 </div></template>
 <style scoped>

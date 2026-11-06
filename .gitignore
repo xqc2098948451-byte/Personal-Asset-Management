@@ -31,5 +31,6 @@ coverage/
 .coverage
 htmlcov/
 ops/local/.artifacts/
+.dividend-eid-evidence/
 *.scratch.sqlite3
 .env.local

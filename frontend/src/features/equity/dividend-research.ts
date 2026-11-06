@@ -1,0 +1,27 @@
+import { bool, day, decimal, integer, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
+import { exactDecimal } from '../fund-fees/contracts'
+
+const shareCode = (value: unknown) => /^\d{6}$/.test(text(value)) ? value as string : invalid()
+const hash = (value: unknown) => /^[0-9a-f]{64}$/.test(text(value)) ? value as string : invalid()
+const method = shape({ index_code: text, index_name: text, rule_group: text, methodology_url: text })
+const nav = shape({ as_of_date: day, unit_nav: decimal, cumulative_nav: nullable(decimal) })
+const fee = shape({ comprehensive_rate: nullable((value: unknown) => exactDecimal(value, 8, '100')),
+  reason: nullable(text), publication_date: day, document_url: text, document_sha256: hash })
+const share = (value: unknown) => {
+  const input = record(value)
+  return { code: shareCode(input.code), share_name: text(input.share_name),
+    nav: input.nav === null ? null : nav(input.nav), fee: input.fee === undefined ? null : fee(input.fee) }
+}
+const lead = shape({ parent_code: text, index_code: text, eid_fund_id: text, review_flag: bool,
+  status: oneOf('UNVERIFIED', 'DETAIL_VERIFIED', 'COLLECTED'), issue: nullable(text),
+  fund_name: nullable(text), shares: list(share) })
+
+export function decodeDividendResearch(value: unknown) {
+  const input = record(value)
+  if (input.schema_version !== 'dividend-research-v1' || input.purpose !== 'RESEARCH_ONLY_NOT_PURCHASE_OR_VALUATION_INPUT') return invalid()
+  const output = { observed_on: day(input.observed_on), screening_date: day(input.screening_date),
+    candidate_leads: integer(input.candidate_leads), collected_leads: integer(input.collected_leads),
+    methods: list(method)(input.methods), records: list(lead)(input.records) }
+  if (output.methods.length !== 24 || output.candidate_leads !== 74 || output.collected_leads !== output.records.length) return invalid()
+  return output
+}

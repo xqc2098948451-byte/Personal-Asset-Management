@@ -1,0 +1,8 @@
+"""Owner-only read of the dated A-share dividend research snapshot."""
+from .common import owner_get
+from pam.market.dividend_research import research_snapshot
+
+
+@owner_get()
+def dividend_research(owner_id, query):
+    return research_snapshot()
