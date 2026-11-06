@@ -84,7 +84,7 @@ function move(n: number) { offset.value += n * pageSize }
                 <span class="quote-sort-label">客户买入 YTM<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'BUY_ASC' ? '↑' : selectedSort === 'BUY_DESC' ? '↓' : '↕' }}</span></span><small>%</small>
               </button>
             </th>
-            <th class="quote-metric-column">修正久期<small>年</small></th>
+            <th class="quote-metric-column" aria-label="修正久期（年）">修正久期<small>年</small></th>
             <th class="quote-metric-column" :aria-sort="selectedSort === 'DV01_ASC' ? 'ascending' : selectedSort === 'DV01_DESC' ? 'descending' : 'none'">
               <button type="button" class="quote-sort-header" :aria-label="`按 DV01 ${selectedSort === 'DV01_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'DV01_ASC' ? 'DV01_DESC' : 'DV01_ASC'">
                 <span class="quote-sort-label">DV01<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'DV01_ASC' ? '↑' : selectedSort === 'DV01_DESC' ? '↓' : '↕' }}</span></span><small>元 / 百元面额 / 1bp</small>
