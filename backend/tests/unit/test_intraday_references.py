@@ -75,3 +75,18 @@ def test_independent_monitor_expects_timer_but_not_an_always_running_oneshot(mon
     monkeypatch.setattr(intraday_reference_scope,'_sealed','active')
     assert 'pam-intraday-reference.timer' in _units(SimpleNamespace(schema_version=2))
     assert 'pam-intraday-reference.service' not in _units(SimpleNamespace(schema_version=2))
+
+
+def test_monitor_public_filter_and_persisted_result_keep_only_reviewed_timer(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    from pam.config import trial_monitor as monitor
+    monkeypatch.setattr(monitor,'_report_root',lambda profile:tmp_path)
+    value=dict(kind='TrialRuntimeStatusV1',status='UNKNOWN',units={
+        'pam-intraday-reference.timer':dict(active=True,failed=False,restarts=0),
+        'unreviewed.service':dict(active=True,secret='must be dropped')})
+    public=monitor._public_status(value)
+    assert public['units']=={'pam-intraday-reference.timer':dict(active=True,failed=False,restarts=0)}
+    monitor.append_status(SimpleNamespace(),value)
+    persisted=json.loads((tmp_path/'latest.json').read_text())
+    assert persisted==public
+    assert 'unreviewed' not in (tmp_path/'samples.jsonl').read_text()
