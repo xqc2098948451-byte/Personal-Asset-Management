@@ -8,7 +8,7 @@
 
 **Tech Stack:** 现有Python/Django、SQLite、APScheduler、Linux user systemd、Vue/TypeScript。
 
-**Spec:** [已确认设计](../specs/2026-11-06-independent-collection-design.md)。状态`PLANNED / NOT_EXECUTED`；本轮不实施或切换服务器。
+**Spec:** [已确认设计](../specs/2026-11-06-independent-collection-design.md)。Owner已授权实施。Task1—5核心代码和有限回归完成，Task6原生接线与实际切换进行中；尚未切换服务器。
 
 ## Global Constraints
 
@@ -98,5 +98,9 @@
 - [ ] 更新项目状态为真实阶段。仅全部实际完成项记PASS，缺口分别保留；发布仓库实际结果，不全量重测。
 
 ## 本次自检
+
+2026-11-06实施进展：独立调度、共享host准入、0031槽元数据、官方EID资料/费率通道、债券串行补齐、四参考行情隔离及健康DTO已实现。前端48项、类型/构建及后端分组定向回归已通过，未全量测试。官方EID产品概要已于设计后独立上线，费率采用该既有官方通道，不恢复已停用的东方财富费率生产器；旧290 GET估算由原EID已准入目录/正文/PDF界限替代。
+
+独审修复并验证：共享时钟在锁后重取；Linux每运行独立systemd cgroup、原scheduler依赖及剩余槽硬截止，解决Chromium自建session逃逸。拟新增worker子slice1280MiB/120%/160tasks，父slice2560MiB/160%保持；参考行情512MiB/40%/48tasks。精确原生动作审查/内存迁移和备份投影/实际杀全树证明、服务器切换和自然周期仍待现场证据。下方未勾选项不得据此视为现场PASS。
 
 设计业务选择已覆盖Task1—5；来源轻量能力、实际资源容量和真实自然周期只能在实施/现场阶段证明，当前不得标PASS。Task6中的实际主机动作尚未进行，评估阶段不因本计划而启动来源、备份、迁移、worker或定时器。
