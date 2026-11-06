@@ -11,6 +11,7 @@ import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import { equityData, eligibility, availability, businessState } from '../features/equity/contracts'
 import { filterPool, readPool } from '../features/equity/pool'
+import { createPoolFeeReader, sortPoolByFee, type FeeOrder } from '../features/equity/fee-sort'
 import { displayFund, fundName } from '../features/equity/fund-names'
 import { purchaseLimit } from '../features/equity/purchase-limit'
 import { readEnvelope, sameRun } from '../features/read/contracts'
@@ -26,6 +27,7 @@ const holdingBucket = ref('ALL'), holdingOffset = ref(0)
 const holdingBuckets = [{ value: 'ALL', name: '全部' }, { value: 'sp500', name: '标普500' },
   { value: 'nasdaq100', name: '纳斯达克100' }, { value: 'china_low_vol_dividend', name: '中国低波红利' }]
 const bucket = ref('sp500'), offset = ref(0), purchaseStatus = ref('ALL'), limitInfo = ref('ALL')
+const feeOrder = ref<FeeOrder>('DEFAULT')
 const pool = useResource(() => readPool(client, bucket.value))
 watch(bucket, () => { offset.value = 0; void pool.refresh() })
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
@@ -39,7 +41,29 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
 const poolProblem = computed(() => { if (!value.value || !pool.value.value) return ''; try { sameRun(value.value, pool.value.value); return '' } catch (cause) { return problem(cause) } })
 const poolValue = computed(() => poolProblem.value ? null : pool.value.value)
 const filteredMembers = computed(() => filterPool(poolValue.value?.data.members ?? [], purchaseStatus.value, limitInfo.value))
-const visibleMembers = computed(() => filteredMembers.value.slice(offset.value, offset.value + pageSize))
+const feePoolKey = computed(() => poolValue.value ? JSON.stringify([poolValue.value.selectedBucket,
+  poolValue.value.data.snapshot_version, poolValue.value.data.manifest_hash,
+  poolValue.value.data.members.map(row => row.share_code)]) : '')
+const readPoolFeeRates = createPoolFeeReader(client)
+let feeGeneration = 0
+const fees = useResource(async () => {
+  const key = feePoolKey.value, selected = poolValue.value
+  if (!key || !selected || feeOrder.value === 'DEFAULT') return { key: '', rates: {}, failed: [] as string[] }
+  const own = ++feeGeneration
+  const current = () => own === feeGeneration && feePoolKey.value === key && bucket.value === selected.selectedBucket && feeOrder.value !== 'DEFAULT'
+  const result = await readPoolFeeRates(selected.data.members, current)
+  return { key: current() ? key : '', ...result }
+})
+const currentFees = computed(() => fees.value.value?.key === feePoolKey.value && !fees.error.value ? fees.value.value : null)
+const sortedMembers = computed(() => sortPoolByFee(filteredMembers.value, currentFees.value?.rates ?? {}, feeOrder.value))
+const visibleMembers = computed(() => sortedMembers.value.slice(offset.value, offset.value + pageSize))
+watch([feeOrder, feePoolKey, bucket], ([order, key]) => {
+  feeGeneration++
+  offset.value = 0
+  if (order !== 'DEFAULT' && key && bucket.value === poolValue.value?.selectedBucket
+    && (fees.busy.value || fees.value.value?.key !== key)) void fees.refresh()
+})
+async function retryFees() { offset.value = 0; await fees.refresh() }
 function bucketDistance(name: string): { value: string; hint: string } {
   const position = intervalPosition(data.value?.bucket_weights[name]?.value, data.value?.target_ranges[name])
   if (position) return { value: amount(position.distance, 'fraction', 2),
@@ -51,8 +75,12 @@ watch([purchaseStatus, limitInfo], () => { offset.value = 0 })
 watch(filteredMembers, members => { if (poolValue.value && offset.value >= members.length) offset.value = 0 })
 function move(direction: number) { offset.value += direction * pageSize }
 function clearFilters() { purchaseStatus.value = 'ALL'; limitInfo.value = 'ALL' }
-async function refresh() { await Promise.all([page.refresh(), pool.refresh()]) }
-useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
+async function refresh() {
+  const previousKey = feePoolKey.value
+  await Promise.all([page.refresh(), pool.refresh()])
+  if (feeOrder.value !== 'DEFAULT' && feePoolKey.value && feePoolKey.value === previousKey) await fees.refresh()
+}
+useAutoRefresh(refresh, () => page.busy.value || pool.busy.value || fees.busy.value)
 </script>
 <template><div class="read-page">
   <MarketReferenceCards group="equity" :transport="client" />
@@ -92,8 +120,18 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
           <label>限额信息 <select v-model="limitInfo" aria-label="基金池限额信息" :disabled="pool.busy.value">
             <option value="ALL">全部限额</option><option value="PROVIDED">已提供限额</option><option value="NOT_PROVIDED">未提供限额</option>
           </select></label>
+          <label>费率排序 <select v-model="feeOrder" aria-label="基金池费率排序" :disabled="pool.busy.value || fees.busy.value">
+            <option value="DEFAULT">默认排序</option><option value="ASC">费率从低到高</option><option value="DESC">费率从高到低</option>
+          </select></label>
           <button type="button" :disabled="purchaseStatus === 'ALL' && limitInfo === 'ALL'" @click="clearFilters">清除筛选</button>
           <span role="status" aria-live="polite">筛选结果 {{ filteredMembers.length }} / {{ poolValue.data.members.length }} 份额</span>
+        </div>
+        <div v-if="feeOrder !== 'DEFAULT'" class="read-actions read-note" aria-live="polite">
+          <span v-if="fees.busy.value" role="status">正在读取费率，读取完成后排序…</span>
+          <span v-else-if="fees.error.value" role="status">{{ fees.error.value }}</span>
+          <span v-else-if="currentFees?.failed.length" role="status">部分费率读取失败，未核实的费率排在最后。</span>
+          <span v-else>按基金运作综合费率排序，未核实的费率排在最后。</span>
+          <button v-if="!fees.busy.value && (fees.error.value || currentFees?.failed.length)" type="button" aria-label="重新读取基金池费率" @click="retryFees">重试费率</button>
         </div>
         <p v-if="!poolValue.data.members.length" class="read-empty">当前范围暂无可展示份额，覆盖状态保持原值。</p>
         <p v-else-if="!filteredMembers.length" class="read-empty">当前筛选条件下暂无份额，可清除筛选后查看全部。</p>
@@ -101,7 +139,7 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value)
           <tr v-for="row in visibleMembers" :key="row.share_code"><th scope="row">{{ row.share_code }}<small class="fund-name">{{ fundName(row) }}</small><FundFeeDetails :code="row.share_code" :transport="client" /></th><td>{{ row.manager_name }}<small>{{ row.share_class }} / {{ row.currency }}</small></td><td>{{ businessState(row.business_state) }}</td><td>{{ eligibility(row) }}<small v-if="row.policy_id">规则 {{ row.policy_version }} · 生效 {{ row.policy_effective_date }}</small></td><td>{{ availability(row) }}</td>
             <td>{{ label(row.purchase_status) }}<small>{{ purchaseLimit(row) }}</small><small v-if="row.purchase_status_reason">{{ row.purchase_status_reason === 'CONFLICTING_DISCLOSURES' ? '公告规则冲突，当前申购条件未确认' : reason(row.purchase_status_reason) }}</small></td>
             </tr>
-        </tbody></table></div><div v-if="filteredMembers.length" class="read-actions" aria-label="基金池分页"><button type="button" :disabled="pool.busy.value || offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredMembers.length }} 份额</span><button type="button" :disabled="pool.busy.value || offset + pageSize >= filteredMembers.length" @click="move(1)">下一页</button></div>
+        </tbody></table></div><div v-if="filteredMembers.length" class="read-actions" aria-label="基金池分页"><button type="button" :disabled="pool.busy.value || fees.busy.value || offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredMembers.length }} 份额</span><button type="button" :disabled="pool.busy.value || fees.busy.value || offset + pageSize >= filteredMembers.length" @click="move(1)">下一页</button></div>
       </template>
     </section>
   </template>
