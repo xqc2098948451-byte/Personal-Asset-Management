@@ -1,6 +1,9 @@
 """Natural periods and Decimal NAV-return comparison; no price or fee substitution."""
 from datetime import date, timedelta
 from decimal import Decimal, localcontext
+from importlib.resources import files
+import hashlib
+import json
 import re
 
 VERSION = 'FUND_RETURN_COMPARISON_V1'
@@ -49,10 +52,17 @@ def calculate_comparison(domestic_pct, benchmark_usd_pct, fx_start, fx_end):
         return dict(benchmark_cny_return_pct=number_text(converted), deviation_pp=number_text(domestic-converted))
 
 
+def catalog_data():
+    data = json.loads(files('pam.market').joinpath('data/all-confirmed-funds-v1.json').read_bytes())
+    encoded = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode()
+    if hashlib.sha256(encoded).hexdigest() != '31e628a7b8f4c2b5c71576736b2dae84db210757e9b8c9b51cdf5093c1159459':
+        raise ValueError('FUND_RETURN_CATALOG_HASH')
+    return data
+
+
 def share_scope(index=None):
-    from .confirmed_funds import catalog
     if index is not None and index not in INDEX_TICKERS:
         raise ValueError('FUND_RETURN_INDEX')
-    return {code: row for code, row in catalog()['shares'].items()
+    return {code: row for code, row in catalog_data()['shares'].items()
             if row['currency'] == 'CNY' and row['target_index'] in INDEX_TICKERS
             and (index is None or row['target_index'] == index)}

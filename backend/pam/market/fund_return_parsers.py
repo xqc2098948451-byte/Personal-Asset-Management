@@ -1,0 +1,165 @@
+"""Bounded parsers for public report performance, official NAVs and FX endpoints."""
+from datetime import date
+from decimal import Decimal
+from html import unescape
+from pathlib import Path
+import re
+import subprocess
+import sys
+import unicodedata
+from urllib.parse import urljoin, urlsplit
+
+from .fund_return_contracts import decimal, number_text, period_bounds, share_scope, INDEX_TICKERS
+
+MAX_BYTES = 16 * 1024 * 1024
+MAX_TEXT = 600_000
+EID_PREFIX = 'http://eid.csrc.gov.cn/fund/disclose/'
+MONTHS = ('January','February','March','April','May','June','July','August','September','October','November','December')
+
+
+def compact(text):
+    if type(text) is not str or len(text) > MAX_TEXT:
+        raise ValueError('FUND_RETURN_TEXT_LIMIT')
+    return re.sub(r'\s+', '', unicodedata.normalize('NFKC', text)).replace('−','-').replace('－','-')
+
+
+def parse_report_catalogue(parent, body, observed_on):
+    if parent not in {r['parent_code'] for r in share_scope().values()} or type(observed_on) is not date:
+        raise ValueError('FUND_RETURN_PARENT')
+    if type(body) is not bytes or len(body) > 2*1024*1024:
+        raise ValueError('FUND_RETURN_CATALOG_LIMIT')
+    text = body.decode('utf-8'); lower = text.lower(); found = {}
+    for m in re.finditer(r'<a\b[^>]*href=[\'"]([^\'"]+)[\'"][^>]*>(.*?)</a>', text, re.S | re.I):
+        url = urljoin(EID_PREFIX, unescape(m[1]))
+        u = urlsplit(url)
+        identity = re.fullmatch(r'instanceid=([1-9][0-9]{0,8})',u.query)
+        if u.hostname != 'eid.csrc.gov.cn' or u.netloc != u.hostname or u.scheme not in ('http','https') or u.fragment or u.path != '/fund/disclose/instance_show_pdf_id.do' or identity is None:
+            continue
+        title = unescape(re.sub('<[^>]+>','',m[2])).strip(); normalized = compact(title)
+        period_match = re.search(r'(20[0-9]{2})年?(?:第?([一二三四1-4])季度|年度)报告(?:[（(](?:修订|更正)版[）)])?$', normalized)
+        if not period_match or any(token in normalized for token in ('提示性','摘要')):
+            continue
+        q = period_match[2]
+        if q is not None: q = str({'一':1,'二':2,'三':3,'四':4}.get(q,q))
+        period = period_match[1] + ('Q'+q if q else 'Y')
+        begin = lower.rfind('<tr',0,m.start()); end = lower.find('</tr>',m.end())
+        if begin < 0 or end < 0: continue
+        dates = set(re.findall(r'(?<![0-9])(20[0-9]{2}-[0-9]{2}-[0-9]{2})(?![0-9])',text[begin:end]))
+        if len(dates) != 1: continue
+        published = dates.pop()
+        if not date.fromisoformat(period_bounds(period)['end']) <= date.fromisoformat(published) <= observed_on:
+            continue
+        found[identity[1]] = dict(parent_code=parent,period=period,publication_date=published,
+            instance_id=identity[1],title=title,source_url=EID_PREFIX+'instance_show_pdf_id.do?instanceid='+identity[1])
+    return sorted(found.values(),key=lambda r:(r['period'],r['publication_date'],r['instance_id']))
+
+
+def parse_domestic_report(parent, period, text):
+    bounds = period_bounds(period); normalized = compact(text)
+    body_codes = set(re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', unicodedata.normalize('NFKC',text)))
+    expected = {row['share_class']: (code,row) for code,row in share_scope().items() if row['parent_code']==parent}
+    if not expected or parent not in body_codes:
+        raise ValueError('FUND_RETURN_BODY_PARENT')
+    year = period[:4]
+    if bounds['kind'] == 'ANNUAL':
+        identified = re.search(year+r'年?年度报告',normalized[:2500])
+        stage = '过去一年'
+    else:
+        q = period[-1]; cn = '一二三四'[int(q)-1]
+        identified = re.search(year+r'年?第?['+q+cn+r']季度报告',normalized[:2500])
+        stage = '过去三个月'
+    if not identified: raise ValueError('FUND_RETURN_BODY_PERIOD')
+    percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?%)'
+    row_re = re.compile(r'(过去(?:三个月|六个月|一年|三年|五年|十年)|自基金合同生效起至今)'+percent*6)
+    spans = []
+    for start in re.finditer(r'(?<![0-9.])([23]\.2)\.1(?:本报告期)?(?:基金)?份额净值增长率',normalized):
+        end = normalized.find(start[1]+'.2',start.end())
+        if end >= 0 and row_re.search(normalized[start.start():end]):
+            spans.append(normalized[start.start():end])
+    if len(spans) != 1: raise ValueError('FUND_RETURN_SECTION_NOT_UNIQUE')
+    section = spans[0]; previous=0; current_class=None; currency=None; matches={}
+    for m in row_re.finditer(section):
+        between = section[previous:m.start()]
+        if '阶段' in between:
+            heading = between[:between.rfind('阶段')][-180:]
+            letters = re.findall(r'(?<![A-Za-z])([ACDEFI])(?![A-Za-z])',heading)
+            current_class = letters[-1] if letters else next(iter(expected)) if len(expected)==1 else None
+            currency = 'USD' if any(v in heading for v in ('美元','美钞','美汇','USD')) else 'CNY'
+        previous=m.end()
+        if m[1] != stage or currency != 'CNY' or current_class not in expected:
+            continue
+        code,_ = expected[current_class]
+        if code not in body_codes: continue
+        values=[decimal(v[:-1].lstrip('+'),lower=Decimal(-100),upper=Decimal(10000)) for v in m.groups()[1:]]
+        if abs(values[0]-values[2]-values[4]) > Decimal('.011') or abs(values[1]-values[3]-values[5]) > Decimal('.011'):
+            raise ValueError('FUND_RETURN_TABLE_ARITHMETIC')
+        matches.setdefault(code,[]).append(format(values[0],'f'))
+    rows=[]
+    for share_class,(code,identity) in expected.items():
+        available = len(matches.get(code,[]))==1
+        rows.append(dict(share_code=code,share_class=share_class,parent_code=parent,index=identity['target_index'],
+            currency='CNY',period=period,status='AVAILABLE' if available else 'PENDING',
+            nav_return_pct=matches[code][0] if available else None,
+            reason=None if available else 'FULL_PERIOD_RETURN_MISSING' if not matches.get(code) else 'AMBIGUOUS_REPORT_TABLE'))
+    return sorted(rows,key=lambda r:r['share_code'])
+
+
+def extract_report_pdf(body):
+    if type(body) is not bytes or not body.startswith(b'%PDF-') or len(body) > MAX_BYTES:
+        raise ValueError('FUND_RETURN_PDF_LIMIT')
+    try:
+        result=subprocess.run([sys.executable,'-I','-B',str(Path(__file__).with_name('fund_return_pdf_worker.py'))],
+            input=body,capture_output=True,timeout=25,check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError('FUND_RETURN_PDF_TIMEOUT') from exc
+    if result.returncode or len(result.stdout)>MAX_TEXT*4:
+        raise ValueError('FUND_RETURN_PDF_UNAVAILABLE')
+    text=result.stdout.decode('utf-8')
+    if not text.strip() or len(text)>MAX_TEXT:raise ValueError('FUND_RETURN_PDF_TEXT_LIMIT')
+    return text
+
+
+def parse_us_factsheet(ticker, period, text):
+    if ticker not in INDEX_TICKERS.values():raise ValueError('FUND_RETURN_BENCHMARK')
+    bounds=period_bounds(period); s=compact(text)
+    if ticker not in s:raise ValueError('FUND_RETURN_BENCHMARK_IDENTITY')
+    value=None
+    if ticker=='VOO' and bounds['kind']=='QUARTERLY':
+        end=date.fromisoformat(bounds['end']); exact=f'{MONTHS[end.month-1]}{end.day},{end.year}'
+        if exact not in s or not re.search(r'QuarterYeartodate',s):
+            raise ValueError('FUND_RETURN_BENCHMARK_PERIOD')
+        m=re.search(r'Netassetvalue\(NAV\)return(?:3)?([+\-]?[0-9]+(?:\.[0-9]+)?)%',s)
+        if m:value=m[1]
+    elif ticker=='VOO' and bounds['kind']=='ANNUAL':
+        end=f'December31,{period[:4]}'
+        marker=s.find('AverageAnnualTotalReturnsforPeriodsEnded'+end)
+        if marker>=0:
+            m=re.search(r'BasedonNAVReturnBeforeTaxes([+\-]?[0-9]+(?:\.[0-9]+)?)%',s[marker:marker+1000])
+            if m:value=m[1]
+    elif ticker=='QQQM' and bounds['kind']=='ANNUAL':
+        m=re.search(r'Calendaryearperformance\(%\)((?:20[0-9]{2})+)ETF-NAV(.+?)Underlyingindex',s)
+        if m:
+            years=re.findall(r'20[0-9]{2}',m[1]); values=re.findall(r'-?[0-9]+\.[0-9]{2}|-',m[2])
+            if len(years)==len(values) and len(set(years))==len(years) and period[:4] in years:
+                candidate=values[years.index(period[:4])]
+                if candidate!='-':value=candidate
+    if value is None:
+        return dict(ticker=ticker,period=period,status='PENDING',nav_return_pct=None,reason='BENCHMARK_PERIOD_RETURN_MISSING')
+    decimal(value,lower=Decimal(-100),upper=Decimal(10000))
+    return dict(ticker=ticker,period=period,status='AVAILABLE',nav_return_pct=value,reason=None)
+
+
+def parse_fx_endpoint(body, endpoint):
+    target=date.fromisoformat(endpoint)
+    if type(body) is not bytes or len(body)>2*1024*1024:raise ValueError('FUND_RETURN_FX_LIMIT')
+    s=body.decode('utf-8');found=[]
+    for row in re.findall(r'<tr\b[^>]*>(.*?)</tr>',s,re.S|re.I):
+        cells=[unescape(re.sub('<[^>]+>','',c)).strip() for c in re.findall(r'<td\b[^>]*>(.*?)</td>',row,re.S|re.I)]
+        if len(cells)>1 and re.fullmatch(r'20[0-9]{2}-[0-9]{2}-[0-9]{2}',cells[0]):
+            actual=date.fromisoformat(cells[0])
+            if actual<=target and (target-actual).days<=14:found.append((actual,cells[1]))
+    if not found:raise ValueError('FUND_RETURN_FX_ENDPOINT_MISSING')
+    actual=max(r[0] for r in found);selected=[r for r in found if r[0]==actual]
+    if len(selected)!=1:raise ValueError('FUND_RETURN_FX_ENDPOINT_AMBIGUOUS')
+    quote=decimal(selected[0][1],lower=Decimal('.0001'),upper=Decimal(100000))
+    return dict(date=actual.isoformat(),cny_per_usd=number_text(quote/100))
