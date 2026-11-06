@@ -27,4 +27,17 @@ describe('bounded complete quote reads and exact ordering', () => {
     missing.instrument_code = 'A'; missing.client_buy_ytm.value = null
     for (const sort of ['BUY_ASC', 'BUY_DESC']) expect(filterQuotes([missing, ...rows], 'ALL', 'ALL', sort).at(-1)!.instrument_code).toBe('A')
   })
+  it.each([
+    ['DV01_ASC', ['ZERO', 'LOW', 'HIGH', 'SAME', 'MISSING']],
+    ['DV01_DESC', ['HIGH', 'SAME', 'LOW', 'ZERO', 'MISSING']],
+  ])('sorts buy-side DV01 exactly with code tie breaks and unknown values last: %s', (sort, expected) => {
+    const base = quoteRow(quotedBonds().data[0])
+    const rows = [
+      ['MISSING', null], ['SAME', '0.010000000000000002'], ['HIGH', '0.010000000000000002'],
+      ['LOW', '0.010000000000000001'], ['ZERO', '0'],
+    ].map(([code, value]) => ({ ...clone(base), instrument_code: code!,
+      client_buy_ytm: { ...clone(base.client_buy_ytm), dv01_per_100: value ?? null } }))
+    expect(filterQuotes(rows, 'ALL', 'ALL', sort!).map(row => row.instrument_code)).toEqual(expected)
+    expect(rows[0]!.instrument_code).toBe('MISSING')
+  })
 })

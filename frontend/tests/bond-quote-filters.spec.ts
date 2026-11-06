@@ -3,11 +3,12 @@ import { assertViewport, installReads } from './read-support'
 import { quotedBonds } from './fixtures/bond-quotes'
 import { clone } from './fixtures/read'
 
-test('quotes have local maturity/type/yield filters, ten rows and no disclosure panel', async ({ page }, info) => {
+test('quotes have local filters, sortable buy YTM and DV01 headers, and ten rows', async ({ page }, info) => {
   const quote = quotedBonds(), base = clone(quote.data[0]!)
   quote.data = Array.from({ length: 15 }, (_, i) => ({ ...clone(base), instrument_code: `TEST${i.toString().padStart(2, '0')}`,
     type: i < 5 ? 'TREASURY' : 'CDB', remaining_maturity: i < 10 ? '2.0000' : '9.5000',
-    client_buy_ytm: { ...clone(base.client_buy_ytm), value: i === 14 ? null : `0.0${i % 3 + 1}` } }))
+    client_buy_ytm: { ...clone(base.client_buy_ytm), value: i === 14 ? null : `0.0${i % 3 + 1}`,
+      dv01_per_100: i === 14 ? null : `0.${i.toString().padStart(2, '0')}` } }))
   quote.pagination.count = 15
   const requests: string[] = []
   page.on('request', r => { if (r.url().includes('/api/v1/')) requests.push(r.url()) })
@@ -25,14 +26,22 @@ test('quotes have local maturity/type/yield filters, ten rows and no disclosure 
   await expect(rows.first()).toContainText('TEST06')
   await header.getByRole('button').focus(); await page.keyboard.press('Enter')
   await expect(header).toHaveAttribute('aria-sort', 'descending'); await expect(rows.first()).toContainText('TEST05')
+  const dv01Header = page.locator('.quotes-table').getByRole('columnheader', { name: /DV01/ })
+  await dv01Header.getByRole('button').click()
+  await expect(dv01Header).toHaveAttribute('aria-sort', 'ascending')
+  await expect(header).toHaveAttribute('aria-sort', 'none')
+  await expect(rows.first()).toContainText('TEST05')
+  await dv01Header.getByRole('button').focus(); await page.keyboard.press('Space')
+  await expect(dv01Header).toHaveAttribute('aria-sort', 'descending')
+  await expect(rows.first()).toContainText('TEST09')
   await expect(page.locator('.quotes-table').getByRole('columnheader', { name: /客户卖出/ })).toHaveCount(0)
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
     await page.getByRole('group', { name: '债券报价筛选' }).scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath(`bonds-filters-${width}.png`) })
     if (width === 390) {
-      await header.scrollIntoViewIfNeeded()
-      await page.screenshot({ path: info.outputPath('bonds-buy-ytm-390.png') })
+      await dv01Header.scrollIntoViewIfNeeded()
+      await page.screenshot({ path: info.outputPath('bonds-dv01-390.png') })
     }
   }
 })

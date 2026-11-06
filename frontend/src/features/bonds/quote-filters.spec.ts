@@ -65,4 +65,30 @@ describe('bond quote filtering and presentation', () => {
     await w.get('[aria-label="债券剩余期限"]').setValue('UNKNOWN')
     expect(rows(w)).toHaveLength(1); expect(rows(w)[0]!.text()).toContain('TEST00'); w.unmount()
   })
+  it('switches between DV01 and YTM headers, sorts before paging and resets to the first page', async () => {
+    const result = quotes()
+    result.data = result.data.map((row, i) => ({ ...row,
+      client_buy_ytm: { ...row.client_buy_ytm, dv01_per_100: i === 14 ? null : `0.${i.toString().padStart(2, '0')}` } }))
+    const { w } = await view(result)
+    const header = w.findAll('.quotes-table th').find(th => th.text().startsWith('DV01'))!
+    const ytmHeader = w.findAll('.quotes-table th').find(th => th.text().startsWith('客户买入 YTM'))!
+    const next = () => w.get('[aria-label="债券报价分页"]').findAll('button')[1]!
+    expect(header.attributes('aria-sort')).toBe('none')
+    await header.get('button').trigger('click')
+    expect(header.attributes('aria-sort')).toBe('ascending')
+    expect(rows(w)[0]!.text()).toContain('TEST00')
+    await next().trigger('click')
+    expect(rows(w).at(-1)!.text()).toContain('TEST14')
+    await header.get('button').trigger('click')
+    expect(header.attributes('aria-sort')).toBe('descending')
+    expect(rows(w)[0]!.text()).toContain('TEST13')
+    expect(w.get('[aria-label="债券报价分页"]').text()).toContain('第 1 页')
+    await next().trigger('click')
+    expect(rows(w).at(-1)!.text()).toContain('TEST14')
+    await ytmHeader.get('button').trigger('click')
+    expect(header.attributes('aria-sort')).toBe('none')
+    expect(ytmHeader.attributes('aria-sort')).toBe('ascending')
+    expect(rows(w)[0]!.text()).toContain('TEST00')
+    w.unmount()
+  })
 })
