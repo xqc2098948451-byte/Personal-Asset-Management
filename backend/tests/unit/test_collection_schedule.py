@@ -1,0 +1,60 @@
+from datetime import date, datetime, timedelta, timezone
+import pytest
+
+from pam.jobs.collection_schedule import slots, deadline, eligible, next_slot
+
+
+def utc(value):
+    return datetime.fromisoformat(value).astimezone(timezone.utc)
+
+
+@pytest.mark.parametrize('lane', ['fund-nav','fund-metadata','fund-announcements','fund-fees'])
+def test_evening_five_slots(lane):
+    assert slots(lane,date(2026,11,6)) == tuple(utc(f'2026-11-06T{h}:00:00+08:00') for h in range(18,23))
+
+
+def test_bond_half_hour_nine_slots_and_calendar():
+    assert slots('abc-bond',date(2026,11,6)) == tuple(utc(f'2026-11-06T{h:02d}:30:00+08:00') for h in range(9,18))
+    assert slots('abc-bond',date(2026,11,7)) == ()
+    assert slots('abc-bond',date(2026,10,1)) == ()
+
+
+def test_exact_last_start_and_hard_end():
+    E=utc('2026-11-29T16:08:51Z')
+    for lane,slot,end in [('abc-bond','2026-11-06T17:30:00+08:00','2026-11-06T17:45:00+08:00'),
+                          ('fund-nav','2026-11-06T22:00:00+08:00','2026-11-06T22:15:00+08:00')]:
+        slot,end=utc(slot),utc(end)
+        assert deadline(lane,slot,E)==end
+        assert eligible(lane,slot,slot)
+        assert eligible(lane,slot,end-timedelta(microseconds=1))
+        assert not eligible(lane,slot,end)
+        assert deadline(lane,slot,slot+timedelta(seconds=11))==slot+timedelta(seconds=11)
+    assert not eligible('abc-bond',utc('2026-11-06T17:00:00+08:00'),utc('2026-11-06T17:00:00+08:00'))
+
+
+def test_no_previous_slot_catch_up_and_no_jitter_hour_cooldown():
+    now=utc('2026-11-06T10:30:08+08:00')
+    assert eligible('abc-bond',utc('2026-11-06T10:30:00+08:00'),now)
+    assert not eligible('abc-bond',utc('2026-11-06T09:30:00+08:00'),now)
+    assert next_slot('fund-nav',utc('2026-11-06T22:00:01+08:00'))==utc('2026-11-07T18:00:00+08:00')
+    assert next_slot('abc-bond',utc('2026-11-06T17:30:01+08:00'))==utc('2026-11-09T09:30:00+08:00')
+
+
+def test_yield_does_not_extend_request_window():
+    assert slots('yield-curve',date(2026,11,6))==(utc('2026-11-06T18:00:00+08:00'),)
+    assert slots('yield-curve',date(2026,11,7))==()
+
+
+def test_intraday_each_feed_original_sessions_and_short_deadline():
+    E=utc('2026-11-29T16:08:51Z')
+    assert utc('2026-11-06T22:30:00+08:00') in slots('SP500',date(2026,11,6))
+    assert utc('2026-11-06T12:00:00+08:00') not in slots('SP500',date(2026,11,6))
+    at=utc('2026-11-06T12:00:00+08:00')
+    assert eligible('SGE_AU9999',at,at+timedelta(seconds=5))
+    assert deadline('SGE_AU9999',at,E)==at+timedelta(seconds=180)
+    assert not eligible('SGE_AU9999',at,at+timedelta(seconds=180))
+
+
+def test_bad_lane_and_naive_times_rejected():
+    with pytest.raises(ValueError):slots('unknown',date(2026,11,6))
+    with pytest.raises(ValueError):eligible('fund-nav',datetime(2026,11,6,10),datetime(2026,11,6,10))

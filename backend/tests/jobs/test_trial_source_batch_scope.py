@@ -13,7 +13,7 @@ def scope(monkeypatch):
     ctx=SimpleNamespace(ref=SimpleNamespace(run_id=uuid4(),attempt=1),
         token=SimpleNamespace(owner='original-owner',generation=47),config_version=2,config={},version_bindings={})
     definition=SimpleNamespace(job_key='fund-universe-refresh',config_version=2,config={},version_bindings={})
-    run=SimpleNamespace(definition=definition,scheduled_slot=clock[0])
+    run=SimpleNamespace(definition=definition,scheduled_slot=clock[0],started_at=clock[0],status='RUNNING')
     monkeypatch.setattr(m,'assert_trial_operation_allowed',lambda *_a,**_k:events.append('seal'))
     monkeypatch.setattr(m,'_metric_progress_scope',lambda *_a,**_k:events.append('progress'))
     monkeypatch.setattr(m,'validate_trial_definitions',lambda *_:events.append('definitions'))
