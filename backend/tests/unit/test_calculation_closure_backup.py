@@ -22,6 +22,7 @@ def test_new_public_table_is_optional_only_as_a_complete_historical_market_prefi
     tables = _empty(market)
     market.validate_tables(tables)
     legacy = deepcopy(tables)
+    del legacy['market_fundfeesnapshot']
     del legacy['market_dailyreferencesnapshot']
     del legacy['market_yieldbenchmarksnapshot']
     market.validate_tables(legacy)
@@ -129,14 +130,14 @@ def closure_archive(strategy_owner):
 
 
 def test_personal_projection_keeps_all_events_and_market_keeps_latest_plus_captured_bundle(closure_archive):
-    from pam.backup import split_all_sources_contract as market
+    from pam.backup import split_all_sources_contract as market, split_contract as personal
     e = closure_archive
     assert len(e['tables'].get('accounts_cashflowevent', {}).get('rows', [])) == 2
     with sqlite3.connect(e['path']) as database:
         tables, vector, exceptions, audit = market.select_projection(database, CAPTURED.replace(hour=14).isoformat(), e['tables'])
         from pam.backup.split_market import _snapshot_contract, _validate_projection
         assert _snapshot_contract(database).SCHEMA_VERSION == 2
-        _validate_projection(dict(schema_version=2, projection=audit, exceptions=exceptions,
+        _validate_projection(dict(schema_version=2, migrations=personal.migrations(database), projection=audit, exceptions=exceptions,
             retention_state='PARTIAL_PROTECTED', date_vector=vector), tables, e['tables'])
         # Import just the selected public bundles into an in-memory schema with
         # the exact installed native table/guards. This is not a restore run.
