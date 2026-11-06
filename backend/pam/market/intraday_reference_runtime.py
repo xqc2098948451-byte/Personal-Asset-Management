@@ -1,0 +1,131 @@
+"""Independent prepaid half-hour opportunities. No transaction spans source I/O."""
+from datetime import timedelta
+from time import monotonic, sleep
+from uuid import uuid4
+from django.db import DatabaseError
+from pam.core.errors import PersistenceBusy
+from pam.core.transactions import run_short_write
+from pam.core.values import require_utc, utc_now
+from . import intraday_reference_scope as scope
+from .intraday_reference_contracts import feed_catalog, request_url, source_spec, session, bucket, MAX_BYTES
+from .intraday_reference_store import build_payload, digest
+from .daily_reference_runtime import BoundedReferenceTransport, _retry
+
+
+def run_intraday_references(*, at, guard, transport=None):
+    from .intraday_reference_models import IntradayReferenceAttempt as Attempt, IntradayReferenceSnapshot as Snapshot, IntradayReferenceResult as Result
+    require_utc(at)
+    if not scope.enabled():
+        return dict(status='SKIPPED',requests=0,items=[])
+    run_token = uuid4()
+    slot = bucket(at)
+    start_mono = monotonic()
+    high = at
+
+    def check():
+        nonlocal high
+        guard()
+        scope.require_live_setting()
+        now = utc_now()
+        require_utc(now)
+        if now < high or bucket(now) != slot or monotonic()-start_mono > 160:
+            raise ValueError('INTRADAY_RUN_EXPIRED')
+        high = now
+        return now
+
+    wire = transport or BoundedReferenceTransport(guard=check,spec_for=source_spec)
+    outcomes=[]
+    requests=0
+    for feed in feed_catalog():
+        key=feed['key']
+        now=check()
+        if session(key,now) is None:
+            continue
+        host=source_spec(key).host
+        last=Attempt.objects.filter(host=host).order_by('-claimed_at').first()
+        if last:
+            result=Result.objects.filter(attempt=last).first()
+            end=result.completed_at if result else last.claimed_at+timedelta(seconds=30)
+            delay=(end+timedelta(seconds=5)-now).total_seconds()
+            if 0 < delay <= 5:
+                sleep(delay)
+
+        def claim():
+            now=check()
+            if session(key,now) is None or Attempt.objects.filter(feed_key=key,slot_at=slot).exists():
+                return None
+            if Result.objects.filter(attempt__host=host,retry_at__gt=now).exists():
+                return None
+            recent=Attempt.objects.filter(host=host).order_by('-claimed_at').first()
+            if recent:
+                done=Result.objects.filter(attempt=recent).first()
+                end=done.completed_at if done else recent.claimed_at+timedelta(seconds=30)
+                if now < end+timedelta(seconds=5):
+                    return None
+            return Attempt.objects.create(feed_key=key,slot_at=slot,claimed_at=now,token=run_token,
+                host=host,request_url=request_url(key))
+        try:
+            attempt=run_short_write(claim)
+        except (DatabaseError, PersistenceBusy):
+            # A bounded reference must not stop unrelated business services.
+            outcomes.append(dict(key=key,status='DEFERRED',reason='INTRADAY_DATABASE_BUSY'))
+            continue
+        if attempt is None:
+            continue
+        requests+=1
+        now=check()
+        if session(key,now) is None:
+            continue  # Prepaid, never refund a closed/expired opportunity.
+        response=None
+        try:
+            response=wire(key,attempt.request_url)
+        except Exception:
+            check()  # Revocation must not be converted to a source failure.
+        captured=check()
+        payload=None
+        retry_at=None
+        reason='INTRADAY_NETWORK_FAILED'
+        if captured-attempt.claimed_at >= timedelta(seconds=34):
+            # Leave the prepaid attempt unfinished; no late worker publication.
+            outcomes.append(dict(key=key,status='UNKNOWN',reason='INTRADAY_ATTEMPT_INCOMPLETE'))
+            continue
+        if response is not None and captured-attempt.claimed_at<timedelta(seconds=30):
+            if response.get('feedback'):
+                reason='INTRADAY_RETRY_AFTER'
+                retry_at=_retry(response['feedback'],captured)
+            elif (response.get('status')!=200 or type(response.get('body')) is not bytes
+                    or not 0 < len(response['body']) <= MAX_BYTES
+                    or response.get('mime','').split(';',1)[0].strip().lower() not in source_spec(key).mime_types):
+                reason='INTRADAY_HTTP_REJECTED'
+            else:
+                try:
+                    payload=build_payload(key,attempt.request_url,response['body'],captured_at=captured)
+                except (ValueError,TypeError,KeyError,UnicodeError,OverflowError):
+                    reason='INTRADAY_PARSE_FAILED'
+        check()
+
+        def finish():
+            now=check()
+            current=Attempt.objects.get(pk=attempt.pk)
+            if (current.token!=run_token or Result.objects.filter(attempt=current).exists()
+                    or now-current.claimed_at>=timedelta(seconds=35)):
+                raise ValueError('INTRADAY_PUBLICATION_FENCE')
+            snapshot=None
+            why=reason
+            if payload is not None:
+                latest=Snapshot.objects.filter(feed_key=key).order_by('-captured_at','-id').first()
+                def source_order(value):
+                    return (value['parsed']['source_date'],value['parsed']['source_at'] or '')
+                if latest is not None and source_order(payload)<source_order(latest.payload):
+                    why='INTRADAY_SOURCE_REGRESSION'
+                else:
+                    snapshot=Snapshot.objects.create(feed_key=key,payload=payload,payload_hash=digest(payload),captured_at=captured)
+            return Result.objects.create(attempt=current,status='SUCCEEDED' if snapshot else 'FAILED',
+                reason='INTRADAY_PUBLISHED' if snapshot else why,snapshot=snapshot,completed_at=now,retry_at=retry_at)
+        try:
+            result=run_short_write(finish)
+        except (DatabaseError, PersistenceBusy):
+            outcomes.append(dict(key=key,status='UNKNOWN',reason='INTRADAY_DATABASE_BUSY'))
+            continue
+        outcomes.append(dict(key=key,status=result.status,reason=result.reason))
+    return dict(status='COMPLETED',requests=requests,items=outcomes)

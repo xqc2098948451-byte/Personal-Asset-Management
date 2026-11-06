@@ -57,7 +57,7 @@ def reverse_guards(apps,editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('market', '0028_mainland_daily_references'),
+        ('market', '0029_intraday_references'),
     ]
 
     operations = [

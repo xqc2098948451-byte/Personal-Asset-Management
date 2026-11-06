@@ -180,6 +180,8 @@ def capture_check(revision, baseline, report):
                     unknown_calendar = True
                 if decision.status == 'OPEN' and due:
                     from .dca_purchase import purchase_quote
+                    # Owner-selected estimate: the latest summary saved with
+                    # this plan may also price applications before publication.
                     quote=purchase_quote(format(Decimal(selected.amount_minor)/100,'f'),selected.purchase_terms)
                     applications.append(dict(date=day.isoformat(), amount=str(Decimal(selected.amount_minor) / 100),
                         plan_revision_id=str(selected.pk),purchase_terms=selected.purchase_terms,

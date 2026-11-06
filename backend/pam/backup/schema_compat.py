@@ -19,7 +19,8 @@ YIELD_RUNTIME_MIGRATION=('market','0025_yield_collection')
 DAILY_REFERENCE_MIGRATION=('market','0026_daily_market_references')
 FUND_FEE_MIGRATION=('market','0027_fund_fee_references')
 MAINLAND_REFERENCE_MIGRATION=('market','0028_mainland_daily_references')
-PRODUCT_SUMMARY_MIGRATION=('market','0029_fund_product_summaries')
+PRODUCT_SUMMARY_MIGRATION=('market','0030_fund_product_summaries')
+INTRADAY_REFERENCE_MIGRATION=('market','0029_intraday_references')
 
 def trusted_migrations(value):
     current=set(MigrationLoader(None).disk_migrations)
@@ -28,7 +29,7 @@ def trusted_migrations(value):
     recorded={tuple(x)for x in value}
     if value!=[list(x)for x in sorted(recorded)]:return False
     prefixes=[current];removed_market=set()
-    for migration in (PRODUCT_SUMMARY_MIGRATION,MAINLAND_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,DAILY_REFERENCE_MIGRATION,YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
+    for migration in (PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,MAINLAND_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,DAILY_REFERENCE_MIGRATION,YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
         if migration in current:
             removed_market.add(migration);prefixes.append(current-removed_market)
     # Cash migrations form one chain: only remove suffixes, never leave a

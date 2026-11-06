@@ -102,3 +102,48 @@ def test_signed_preview_keeps_exact_verified_history_when_same_pdf_is_checked_ag
     response=post(strategy_browser,'/api/v1/manual-confirmations/commit/',commit_body(binding),'unchanged-pdf')
     assert response.status_code==201,response.content
     assert response.json()['data']['dca_plans'][0]['purchase_terms']['official_summary']==summary
+
+
+def test_latest_fee_standard_can_price_earlier_applications_as_owner_requested(strategy_browser,monkeypatch):
+    from copy import deepcopy
+    from datetime import date,timedelta
+    from pam.accounts.models import FundCalculationCheck
+    from pam.market.eid_product_summaries import verified_summary
+    from tests.account_fixtures import money,revise
+
+    baseline=candidate(code='020602',bucket='nasdaq100',dca=False)
+    baseline.update(period='2026-10',as_of='2026-10-27')
+    saved,_=accept(strategy_browser,baseline)
+    summary=deepcopy(verified_summary('020602'))
+    assert summary['publication_date']=='2026-10-30'
+    plan={**baseline,'as_of':'2026-10-28','changes':[], 'dca_changes':[dict(operation='CREATE',
+        holding_id=saved['holdings'][0]['holding_id'],amount=money('100'),
+        frequency=dict(schema_version=1,kind='WORKDAY'),active=True,effective_date='2026-10-28',
+        purchase_terms=dict(schema_version=1,channel='OTHER',channel_name='合成测试渠道',discount='1',official_summary=summary))]}
+    bases={saved['holdings'][0]['holding_id']:dict(holding_revision=saved['holdings'][0]['revision_id'],dca_revision=None)}
+    scheduled,_=accept(strategy_browser,plan,bases,key='backdated-fee-plan')
+    # Isolate the fee-evidence boundary from this share's currently unknown
+    # subscription-calendar coverage; the synthetic calendar excludes weekends.
+    from types import SimpleNamespace
+    calendar=lambda module,code,bucket,day:SimpleNamespace(status='OPEN' if day.weekday()<5 else 'CLOSED',
+        calendar_id='synthetic-subscription',calendar_version='synthetic-v1')
+    monkeypatch.setattr('pam.market.trading_calendars.evaluate_dca_subscription',calendar)
+    monkeypatch.setattr('pam.accounts.dca_confirmation.evaluate_dca_subscription',calendar)
+    navs={(date(2026,10,27)+timedelta(days=offset)).isoformat():{'value':'2'} for offset in range(8)}
+    monkeypatch.setattr('pam.accounts.fund_reconciliation._captured_navs',lambda *args:navs)
+    changed,bases=revise(saved)
+    changed.update(period='2026-11',as_of='2026-11-03')
+    bases[saved['holdings'][0]['holding_id']]['dca_revision']=scheduled['dca_plans'][0]['revision_id']
+    accepted,_=accept(strategy_browser,changed,bases,key='check-fee-evidence-date')
+    check=FundCalculationCheck.objects.get(holding_revision_id=accepted['holdings'][0]['revision_id'])
+    prediction=check.payload['prediction']
+    applications={row['date']:row for row in prediction['applications']}
+    for day in ('2026-10-28','2026-10-29'):
+        assert applications[day]['fee']=={'kind':'RATE','value':'0.0012'}
+        assert 'fee_reason' not in applications[day]
+        assert applications[day]['purchase_terms']['official_summary']==summary
+    assert applications['2026-10-30']['fee']=={'kind':'RATE','value':'0.0012'}
+    assert 'FEE_UNCONFIRMED' not in prediction['reasons']
+    assert prediction['expected']['units'] is not None
+    assert prediction['expected']['total_cost'] is not None
+    assert check.payload['comparison']['units']['status']=='DIFFERENCE'

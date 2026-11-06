@@ -74,6 +74,9 @@ def _retry(feedback, now):
 def run_daily_references(*, at, guard, write_guard, transport=None, initial=False):
     from .daily_reference_models import DailyReferenceAttempt as Attempt, DailyReferenceSnapshot as Snapshot, DailyReferenceResult as Result
     require_utc(at)
+    from .intraday_reference_scope import enabled as intraday_enabled
+    if intraday_enabled():
+        return dict(status='SKIPPED',reason='SUPERSEDED_BY_INTRADAY_SCOPE',requests=0,items=[])
     if not scope.enabled():
         return dict(status="SKIPPED", reason="REFERENCE_SCOPE_DISABLED", requests=0, items=[])
     high, high_mono = at, monotonic()

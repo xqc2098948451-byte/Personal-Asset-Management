@@ -157,7 +157,9 @@ def utc_now():
 
 
 def _units(profile):
-    return UNITS + (('pam-trial-backup-check.timer',) if getattr(profile, 'schema_version', 1) == 2 else ())
+    from pam.market.intraday_reference_scope import enabled as intraday_enabled
+    return (UNITS + (('pam-trial-backup-check.timer',) if getattr(profile, 'schema_version', 1) == 2 else ())
+        + (('pam-intraday-reference.timer',) if intraday_enabled() else ()))
 
 
 def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read_system, db_reader=read_database, lease_reader=None):
@@ -381,7 +383,8 @@ def _public_status(status):
         'MemoryMax', 'quota_verified', 'job', 'accepted_date', 'source', 'local_date', 'phase', 'count',
         'generation', 'valuation_date', 'valuation_at', 'input_hash', 'period', 'coverage', 'captured_at',
         'scope', 'finished_at', 'encrypted_sha256', 'backup_details', 'copy_scope', 'daily_status', 'restore_status',
-        'last_encrypted_restore_at', 'personal_points', 'error_category', 'pam-trial-backup-check.timer', *UNITS}
+        'last_encrypted_restore_at', 'personal_points', 'error_category', 'pam-trial-backup-check.timer',
+        'pam-intraday-reference.timer', *UNITS}
     def safe(value):
         if isinstance(value, dict):
             return {key: safe(item) for key, item in value.items() if key in allowed}

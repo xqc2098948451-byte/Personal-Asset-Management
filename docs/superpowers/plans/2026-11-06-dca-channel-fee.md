@@ -58,4 +58,4 @@ Files: manual/purchase.ts、DcaPurchaseFields.vue、types.ts、state.ts、admiss
 ### Task 4: 验证与交付
 
 - [x] 相关 pytest / Vitest / Playwright、lint、typecheck、build、迁移遗漏和 diff 检查；完整前端3项既有失败单独保留证据。
-- [ ] 独立代码审查并修复实质问题，提交并推送功能分支；明确未部署服务器及官方文件覆盖边界。
+- [x] 独立代码审查并修复实质问题，提交并推送功能分支；明确未部署服务器及官方文件覆盖边界。
