@@ -16,8 +16,9 @@ export type IntendedAsset = { asset_class: 'equity' | 'bond' | 'gold'; equity_bu
 export type FundChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; units: ExactValue;
   total_cost: ExactValue; in_transit: InTransit; fund_code?: string; bucket?: EquityBucket | null;
   reported?: { market_value: ExactValue; unrealized_pl: ExactValue; nav_date: string | null } }
+export type BondPurchaseLot = { settlement_date: string | null; face_amount: ExactValue; total_cost: ExactValue }
 export type BondChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; quantity: BondQuantity;
-  total_cost: ExactValue; bond_code?: string }
+  total_cost: ExactValue; bond_code?: string; purchase_lots?: BondPurchaseLot[] | null }
 export type CashChange = { operation: 'CREATE' | 'REVISE'; position_id: string; amount: ExactValue;
   currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind; storage_label?: string | null; planned_use?: string | null }
 export type ArchiveChange = { operation: 'ARCHIVE'; holding_id: string }

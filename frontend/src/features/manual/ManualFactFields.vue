@@ -3,15 +3,34 @@ import { computed } from 'vue'
 import { money, fundUnits } from './types'
 import type { CashKind, ManualChange, ManualModule } from './types'
 import { calculateEntry } from './entry'
+import { lotErrors, settlementError, unknownRemainder } from './bond-lots'
 import type { EntryInput } from './entry'
-const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; entry?: EntryInput; showErrors?: boolean; showTransit?: boolean }>()
+const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; entry?: EntryInput; showErrors?: boolean; showTransit?: boolean; asOf?: string }>()
 const emit = defineEmits<{ edited: [] }>()
 const calculation = computed(() => props.entry ? calculateEntry(props.change, props.entry) : null)
 const entryStarted = computed(() => props.entry?.kind === 'FUND_REPORTED_VALUE'
   ? !!(props.entry.reportedValue || props.entry.reportedProfit)
   : props.entry?.kind === 'BOND_TOPUP' ? !!(props.entry.addedUnits || props.entry.tradeTotal || props.entry.unitPrice)
   : props.entry?.kind === 'BOND_TRADE' && (!!props.entry.unitPrice || 'quantity' in props.change && props.change.quantity.basis === 'UNITS_CONVERSION' && !!props.change.quantity.original_units.value))
-const errors = computed(() => props.showErrors || entryStarted.value ? calculation.value?.errors ?? {} : {})
+const errors = computed(() => {
+  if (!props.showErrors && !entryStarted.value) return {}
+  const result = { ...calculation.value?.errors }
+  if ('quantity' in props.change) {
+    Object.assign(result, lotErrors(props.change, props.asOf))
+    if (props.entry?.kind === 'BOND_TRADE' || props.entry?.kind === 'BOND_TOPUP') {
+      const error = settlementError(props.entry.settlementDate, props.asOf)
+      if (error) result.settlementDate = error
+    }
+  }
+  return result
+})
+function addLot(remainder = false) {
+  if (!('quantity' in props.change)) return
+  const lots = props.change.purchase_lots ??= []
+  if (lots.length >= 128) return
+  const next = remainder ? unknownRemainder(props.change) : { settlement_date: null, face_amount: money(), total_cost: money() }
+  if (next) { lots.push(next); emit('edited') }
+}
 function transit(event: Event) {
   if (!('in_transit' in props.change)) return
   const kind = (event.target as HTMLSelectElement).value as 'NONE' | 'AMOUNT' | 'UNITS'
@@ -72,6 +91,7 @@ function cashCategory(event: Event) {
     </template>
     <template v-else-if="'quantity' in change">
       <label v-if="change.operation === 'CREATE'">债券代码<input v-model="change.bond_code" aria-label="债券代码" required maxlength="32" @input="emit('edited')"></label>
+      <label v-if="entry?.kind === 'BOND_TRADE' || entry?.kind === 'BOND_TOPUP'">本次买入结算日<input v-model="entry.settlementDate" type="date" aria-label="本次买入结算日" :max="asOf" :aria-invalid="!!errors.settlementDate" required @input="emit('edited')"></label>
       <template v-if="entry?.kind === 'BOND_TOPUP'">
         <label>本次加仓份额（份，每份面值100元）<input v-model="entry.addedUnits" aria-label="本次加仓份额（份，每份面值100元）" :aria-invalid="!!errors.addedUnits" inputmode="decimal" required @input="emit('edited')"></label>
         <label>交易总价（元）<input v-model="entry.tradeTotal" aria-label="交易总价（元）" :aria-invalid="!!errors.tradeTotal" inputmode="decimal" required @input="emit('edited')"></label>
@@ -97,6 +117,17 @@ function cashCategory(event: Event) {
         <p class="manual-note">单位来源：用户手工确认。面额、原始份数与每份面值须一致；不会推定每份为 100 元。</p>
       </template>
       <label>总成本（元）<input v-model="change.total_cost.value" aria-label="总成本（元）" inputmode="decimal" required @input="emit('edited')"></label>
+      <div class="manual-bond-lots" aria-label="历史买入批次">
+        <h3>历史买入批次</h3>
+        <p class="manual-note">按真实成交记录补录，实付成本包含费用及应计利息。日期不详请留空；未补齐时成本年化回报 XIRR 保持未知。各批次合计须等于上方余额。</p>
+        <div v-for="(lot, index) in change.purchase_lots" :key="index" class="manual-fields manual-lot-row">
+          <label>批次{{ index + 1 }}结算日（未知可留空）<input :value="lot.settlement_date ?? ''" type="date" :aria-label="`批次${index + 1}结算日`" :max="asOf" @input="lot.settlement_date = ($event.target as HTMLInputElement).value || null; emit('edited')"></label>
+          <label>面额（元）<input v-model="lot.face_amount.value" :aria-label="`批次${index + 1}面额（元）`" inputmode="decimal" required @input="emit('edited')"></label>
+          <label>实付成本（元）<input v-model="lot.total_cost.value" :aria-label="`批次${index + 1}实付成本（元）`" inputmode="decimal" required @input="emit('edited')"></label>
+          <button type="button" :aria-label="`删除批次${index + 1}`" @click="change.purchase_lots!.splice(index, 1); emit('edited')">删除此批次</button>
+        </div>
+        <div class="manual-actions"><button type="button" :disabled="(change.purchase_lots?.length ?? 0) >= 128" @click="addLot()">新增历史批次</button><button type="button" data-lot-remainder :disabled="(change.purchase_lots?.length ?? 0) >= 128 || !unknownRemainder(change)" @click="addLot(true)">补齐未知日期余额</button></div>
+      </div>
       </template>
     </template>
     <template v-else-if="'amount' in change">

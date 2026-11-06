@@ -51,6 +51,7 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     Object.assign(quote.data[0]!.client_sell_ytm, { modified_duration: '7.6543', dv01_per_100: '0.076543' })
     const holding = holdings.data.holdings[0]!
     Object.assign(holding.ytm, { value: '0.042', state: 'EVALUATED', not_evaluated_reason: null })
+    Object.assign(holding, { cost_xirr: { ...holding.ytm, value: '0.0123' } })
     Object.assign(holding.modified_duration, { value: '6.75', state: 'EVALUATED', not_evaluated_reason: null })
     Object.assign(holding.dv01, { value: '3.45', state: 'EVALUATED', not_evaluated_reason: null })
     const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': holdings,
@@ -60,7 +61,19 @@ describe('WU033 bond sections and independent customer quote directions', () => 
     expect(table.text()).toContain('2.35')
     expect(table.text()).toContain('0.02')
     expect(table.text()).not.toContain('7.65')
-    for (const value of ['4.20', '6.75', '3.45']) expect(w.get('.holdings-table').text()).toContain(value)
+    for (const value of ['成本年化回报 XIRR', '1.23', '6.75', '3.45']) expect(w.get('.holdings-table').text()).toContain(value)
+    expect(w.get('.holdings-table').text()).not.toContain('4.20')
+    expect(w.text()).toContain('当前市场组合 YTM')
+    w.unmount()
+  })
+  it('shows unknown cost return for historical payloads without falling back to market YTM', async () => {
+    const holdings = clone(wire.assets.bonds)
+    Object.assign(holdings.data.holdings[0]!.ytm, { value: '0.042', state: 'EVALUATED', not_evaluated_reason: null })
+    const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': holdings }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    expect(w.get('.holdings-table').text()).toContain('成本年化回报 XIRR')
+    expect(w.get('.holdings-table').text()).toContain('未知')
+    expect(w.get('.holdings-table').text()).not.toContain('4.20')
     w.unmount()
   })
   it('rejects quote sides mislabeled by the payload and retains the holdings', async () => {

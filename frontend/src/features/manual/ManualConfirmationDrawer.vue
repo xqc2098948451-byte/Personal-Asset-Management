@@ -152,7 +152,7 @@ const labels = computed<Record<string, string>>(() => {
 function amount(value: unknown) { const row = value as { value?: string; unit?: string } | null; return row?.value ? `${row.value} ${row.unit === 'CNY' ? '元' : '份'}` : '未提供' }
 function balance(row: Fact) { return row.units ?? row.amount ?? (row.quantity as { face_amount?: unknown } | undefined)?.face_amount }
 function economic(row: Fact): Record<string, unknown> {
-  const keys = props.module === 'cash' ? ['amount', 'intended_asset', 'currency', 'cash_kind', 'storage_label', 'planned_use'] : props.module === 'bond' ? ['quantity', 'total_cost'] : ['units', 'total_cost', 'in_transit']
+  const keys = props.module === 'cash' ? ['amount', 'intended_asset', 'currency', 'cash_kind', 'storage_label', 'planned_use'] : props.module === 'bond' ? ['quantity', 'total_cost', 'purchase_lots'] : ['units', 'total_cost', 'in_transit']
   return Object.fromEntries(keys.map(key => [key, row[key] === undefined ? null : copy(row[key])]))
 }
 const conflictSummary = computed<ChangeSummary>(() => {
@@ -252,7 +252,8 @@ function dcaCode(plan: DcaChange): string {
             <section v-for="change in state.draft.changes" :key="identity(change)" class="manual-draft-card">
               <h3 v-if="initialAction?.kind === 'holding-edit'">{{ labels[identity(change)] }}</h3>
               <h3 v-else-if="!initialAction">未保存草稿 · {{ change.operation === 'CREATE' ? '新增' : '修订' }}</h3>
-              <ManualFactFields :change="change" :module="module" :cash-kind="kind(identity(change))" :show-transit="initialAction?.kind !== 'holding-edit'"
+              <button v-if="module === 'bond' && state.entryInputs[identity(change)]?.kind === 'BOND_TOPUP'" type="button" @click="session.selectCurrent(identity(change))">补录历史批次 / 余额纠错</button>
+              <ManualFactFields :as-of="state.draft.as_of" :change="change" :module="module" :cash-kind="kind(identity(change))" :show-transit="initialAction?.kind !== 'holding-edit'"
                 :entry="state.entryInputs[identity(change)]" :show-errors="state.entryValidationAttempted" @edited="session.changed()" />
               <button v-if="!initialAction && (module === 'equity' || module === 'gold')" type="button" @click="session.selectDca(identity(change))">编辑定投计划</button>
               <button v-if="!initialAction" type="button" @click="session.remove(identity(change))">移出本次草稿</button>

@@ -49,7 +49,7 @@ function move(n: number) { offset.value += n * pageSize }
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
     <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue compact label="债券市值" :metric="data.market_value" /><MetricValue compact label="持仓面额" :metric="data.face_amount" /><MetricValue compact label="总成本" :metric="data.total_cost" /></div>
-      <div class="metric-grid"><MetricValue compact label="组合 YTM" :metric="data.portfolio_ytm" /><MetricValue compact label="修正久期" :metric="data.modified_duration" /><MetricValue compact label="DV01" :metric="data.dv01" /></div>
+      <div class="metric-grid"><MetricValue compact label="当前市场组合 YTM" :metric="data.portfolio_ytm" /><MetricValue compact label="修正久期" :metric="data.modified_duration" /><MetricValue compact label="DV01" :metric="data.dv01" /></div>
       <div class="metric-grid">
         <div data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.data_status_reason ?? data.weighted_benchmark.not_evaluated_reason">
           <MetricValue compact label="加权基准 YTM" :metric="data.weighted_benchmark" />

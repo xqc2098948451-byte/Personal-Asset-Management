@@ -21,6 +21,10 @@ const words: Record<string, string> = { equity: '股票', gold: '黄金', bond: 
   EMERGENCY: '现金余额（旧记录）', INVESTMENT: '现金余额', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
 function flatten(value: unknown, prefix = '', result: Record<string, string> = {}): Record<string, string> {
   if (value === null || value === undefined) { if (prefix) result[prefix] = '未提供'; return result }
+  if (Array.isArray(value) && prefix === 'purchase_lots') {
+    value.forEach((lot, index) => flatten(lot, `purchase_lots.${index}`, result))
+    return result
+  }
   if (typeof value === 'object' && !Array.isArray(value)) {
     const row = value as Record<string, unknown>
     if (prefix === 'purchase_terms') {
@@ -53,7 +57,7 @@ const groups = computed(() => Object.entries(props.preview?.change_summary ?? pr
   return { id: entry.holding_id ?? entry.plan_id ?? entry.position_id, kind: kind === 'dca_plans' ? '当前定投计划' : kind === 'cash_positions' ? '现金事实' : '持仓事实',
     carried: entry.carry_forward, archived: entry.operation === 'ARCHIVE',
     rows: [...new Set([...Object.keys(old), ...Object.keys(next)])].map(key => ({ key,
-      name: names[key] ?? key, old: old[key] ?? '无原记录', next: next[key] ?? '未提供' })) }
+      name: key.startsWith('purchase_lots.') ? `买入批次${Number(key.split('.')[1]) + 1} · ${{ settlement_date: '真实结算日（未提供表示未知）', face_amount: '面额', total_cost: '实付成本' }[key.split('.')[2]!] ?? key}` : names[key] ?? key, old: old[key] ?? '无原记录', next: next[key] ?? '未提供' })) }
 })))
 </script>
 

@@ -5,8 +5,8 @@ const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value, (key, text) =>
 export function fixturePreview(candidate: ManualCandidate, context: ManualContext) {
   const c = copy(candidate), rows = context.cash_positions ?? context.holdings ?? []
   const fields = c.module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'storage_label', 'planned_use', 'module'] : c.module === 'bond'
-    ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
-  const pick = (value: Record<string, unknown>) => Object.fromEntries(fields.map(key => [key, value[key]]))
+    ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived', 'purchase_lots'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
+  const pick = (value: Record<string, unknown>) => Object.fromEntries(fields.filter(key => Object.hasOwn(value, key)).map(key => [key, value[key]]))
   const idKey = c.module === 'cash' ? 'position_id' : 'holding_id'
   const holdings: ChangeSummary[string] = c.changes.map(change => {
     const id = (change as unknown as Record<string, string>)[idKey], previous = rows.find(row => row[idKey] === id)

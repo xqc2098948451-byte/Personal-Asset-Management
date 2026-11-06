@@ -63,9 +63,22 @@ function quantity(value: unknown) {
     const source = row(v.unit_source); keys(source, ['kind']); check(source.kind === 'USER_MANUAL')
   }
 }
+function purchaseLots(v: Row, asOf?: string) {
+  if (!Object.hasOwn(v, 'purchase_lots') || v.purchase_lots === null) return
+  check(Array.isArray(v.purchase_lots) && v.purchase_lots.length >= 1 && v.purchase_lots.length <= 128)
+  let face = 0n, cost = 0n
+  const minor = (value: unknown) => { const [whole, fraction = ''] = String(row(value).value).split('.'); return BigInt(whole! + fraction.padEnd(2, '0')) }
+  for (const value of v.purchase_lots) {
+    const lot = row(value); keys(lot, ['settlement_date', 'face_amount', 'total_cost'])
+    if (lot.settlement_date !== null) { date(lot.settlement_date); check(!asOf || String(lot.settlement_date) <= asOf) }
+    exact(lot.face_amount, 'CNY', 2); exact(lot.total_cost, 'CNY', 2)
+    face += minor(lot.face_amount); cost += minor(lot.total_cost)
+  }
+  check(face === minor(row(v.quantity).face_amount) && cost === minor(v.total_cost))
+}
 function economic(v: Row, module: ManualModule) {
   if (module === 'cash') { exact(v.amount, 'CNY', 2); check(v.currency === 'CNY'); intended(v.intended_asset) }
-  else { exact(v.total_cost, 'CNY', 2); if (module === 'bond') quantity(v.quantity); else { exact(v.units, 'fund_units', 6); transit(v.in_transit) } }
+  else { exact(v.total_cost, 'CNY', 2); if (module === 'bond') { quantity(v.quantity); purchaseLots(v) } else { exact(v.units, 'fund_units', 6); transit(v.in_transit) } }
 }
 function plan(v: Row) {
   exact(v.amount, 'CNY', 2); check(typeof v.active === 'boolean'); date(v.effective_date)
@@ -96,8 +109,10 @@ function candidate(value: ManualCandidate) {
       ...(value.module === 'cash' && c.operation === 'REVISE' && Object.hasOwn(c, 'cash_kind') ? ['cash_kind'] : []),
       ...(value.module === 'cash' && Object.hasOwn(c, 'storage_label') ? ['storage_label'] : []),
       ...(value.module === 'cash' && Object.hasOwn(c, 'planned_use') ? ['planned_use'] : []),
+      ...(value.module === 'bond' && Object.hasOwn(c, 'purchase_lots') ? ['purchase_lots'] : []),
       ...(['equity', 'gold'].includes(value.module) && Object.hasOwn(c, 'reported') ? ['reported'] : [])])
     economic(c, value.module)
+    if (value.module === 'bond') purchaseLots(c, value.as_of)
     if (c.reported) {
       const report = row(c.reported); keys(report, ['market_value', 'unrealized_pl', 'nav_date'])
       exact(report.market_value, 'CNY', 2); exact(report.unrealized_pl, 'CNY', 2, true)
@@ -142,11 +157,11 @@ function intent(value: ManualCandidate) {
 }
 function factFields(module: ManualModule) {
   return module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'storage_label', 'planned_use', 'module'] : module === 'bond'
-    ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
+    ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived', 'purchase_lots'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
 }
 function pick(v: Row, fields: string[]): Row { return Object.fromEntries(fields.filter(key => Object.hasOwn(v, key)).map(key => [key, v[key]])) }
 function completeFact(v: Row, module: ManualModule) {
-  keys(v, module === 'cash' ? factFields(module).filter(key => !['storage_label', 'planned_use'].includes(key) || Object.hasOwn(v, key)) : factFields(module)); economic(v, module); check(v.module === module)
+  keys(v, factFields(module).filter(key => !['storage_label', 'planned_use', 'purchase_lots'].includes(key) || Object.hasOwn(v, key))); economic(v, module); check(v.module === module)
   if (module === 'cash') {
     check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION', 'FIXED_EXPENSE'].includes(String(v.cash_kind)))
     if (Object.hasOwn(v, 'storage_label')) check(v.storage_label === null || typeof v.storage_label === 'string' && v.storage_label.length <= 160)
@@ -165,6 +180,7 @@ export function admitContext(context: ManualContext): void {
   for (const fact of [...current, ...context.previous_period_facts]) {
     check(uuid.test(String(fact[idField])) && uuid.test(fact.revision_id) && uuid.test(fact.confirmation_id)); date(fact.as_of_date)
     completeFact(pick(fact, factFields(module)), module)
+    if (module === 'bond') purchaseLots(fact, fact.as_of_date)
   }
   for (const fact of current) { const id = String(fact[idField]); check(!ids.has(id)); ids.add(id) }
   const plans = new Map(context.dca_plans?.map(item => [item.holding_id ?? item.plan_id, item]))
@@ -224,6 +240,7 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
     check(selected.old ? entry.old && equal(row(entry.old), selected.old) : entry.old === null)
     if (entry.old) completeFact(row(entry.old), module)
     const next = row(entry.new); completeFact(next, module)
+    if (module === 'bond') purchaseLots(next, value.as_of)
     if (module === 'cash' && Object.hasOwn(next, 'storage_label') && !Object.hasOwn(selected.next, 'storage_label'))
       selected.next.storage_label = null
     const comparison = pick(selected.next, factFields(module))

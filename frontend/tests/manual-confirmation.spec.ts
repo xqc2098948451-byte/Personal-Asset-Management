@@ -6,6 +6,8 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import type { ManualCandidate, ManualContext, ManualModule, ConfirmationPreview, ConfirmationRecord } from '../src/features/manual/types'
+import { installReads } from './read-support'
+import { clone, wire } from './fixtures/read'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
 const backend = 'http://127.0.0.1:8000'
@@ -109,6 +111,77 @@ async function save(page: Page, high = false, info?: TestInfo) {
   if (high) await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: '人工确认已保存' })).toBeVisible()
 }
+
+for (const width of [1440, 390]) test(`bond lots ${width}: real signed top-up, historical backfill and trade preserve exact paid costs`, async ({ page, request }, info) => {
+  await page.setViewportSize({ width, height: 950 })
+  await page.clock.setFixedTime(new Date('2026-10-12T10:00:00Z'))
+  await accept(request, seed('bond'))
+  const original = (await context(request, 'bond')).holdings![0]!
+  const holdings = clone(wire.assets.bonds)
+  holdings.data.holdings[0]!.holding_id = original.holding_id!
+  Object.assign(holdings.data.holdings[0]!, { cost_xirr: { ...holdings.data.holdings[0]!.ytm, value: '0.0123', state: 'EVALUATED', not_evaluated_reason: null } })
+  Object.assign(holdings.data.holdings[0]!.ytm, { value: '0.0987', state: 'EVALUATED', not_evaluated_reason: null })
+  Object.assign(holdings.data.portfolio_ytm, { value: '0.0432', state: 'EVALUATED', not_evaluated_reason: null })
+  await installReads(page, { '/api/v1/bonds/': holdings })
+  // Reads are controlled DTOs; the entire manual protocol goes to the isolated real owner/SQLite server.
+  await page.route('**/api/v1/manual-confirmations/**', route => route.continue())
+  await page.route('**/auth/**', route => route.continue())
+  await page.goto('/bonds')
+  const table = page.locator('.bond-holdings-table')
+  await expect(table).toContainText('成本年化回报 XIRR')
+  await expect(table).toContainText('1.23 %')
+  await expect(table).not.toContainText('9.87 %')
+  await expect(page.getByText('当前市场组合 YTM', { exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  if (width === 390) expect(await page.locator('[aria-label="债券持仓明细"]').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+  await table.getByRole('button', { name: '修改', exact: true }).click()
+  await expect(page.getByLabel('本次买入结算日')).toHaveValue('')
+  await page.getByLabel('本次买入结算日').fill('2026-10-10')
+  await page.getByLabel('本次加仓份额（份，每份面值100元）').fill('1')
+  await page.getByLabel('交易总价（元）', { exact: true }).fill('100.01')
+  await page.getByLabel('交易单价（元/每百元面额）').fill('99')
+  await save(page, true)
+  let result = (await context(request, 'bond')).holdings![0]!
+  expect(result.purchase_lots).toEqual([
+    { settlement_date: null, face_amount: money('1250'), total_cost: money('1000.25') },
+    { settlement_date: '2026-10-10', face_amount: money('100'), total_cost: money('100.01') },
+  ])
+  await page.getByRole('button', { name: 'Close this dialog' }).click()
+  await table.getByRole('button', { name: '修改', exact: true }).click()
+  await page.getByRole('button', { name: '补录历史批次 / 余额纠错', exact: true }).click()
+  await expect(page.getByLabel('批次2结算日', { exact: true })).toHaveValue('2026-10-10')
+  await page.getByLabel('批次1结算日', { exact: true }).fill('2026-08-01')
+  await page.getByLabel('批次1面额（元）', { exact: true }).fill('500')
+  await page.getByLabel('批次1实付成本（元）', { exact: true }).fill('400')
+  await page.getByRole('button', { name: '预览变更', exact: true }).click()
+  await expect(page.getByText('各批次面额和实付成本合计必须分别等于当前持仓面额和总成本。', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '确认保存', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: '补齐未知日期余额', exact: true }).click()
+  await expect(page.getByLabel('批次3结算日', { exact: true })).toHaveValue('')
+  await expect(page.getByLabel('批次3面额（元）', { exact: true })).toHaveValue('750')
+  await expect(page.getByLabel('批次3实付成本（元）', { exact: true })).toHaveValue('600.25')
+  await page.locator('.manual-draft-card').screenshot({ path: info.outputPath(`bond-backfill-${width}.png`) })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await save(page)
+  result = (await context(request, 'bond')).holdings![0]!
+  expect(result.purchase_lots).toEqual([
+    { settlement_date: '2026-08-01', face_amount: money('500'), total_cost: money('400') },
+    { settlement_date: '2026-10-10', face_amount: money('100'), total_cost: money('100.01') },
+    { settlement_date: null, face_amount: money('750'), total_cost: money('600.25') },
+  ])
+  await page.getByRole('button', { name: 'Close this dialog' }).click()
+  await page.getByRole('heading', { name: '持仓债券', exact: true }).locator('..').getByRole('button', { name: '添加', exact: true }).click()
+  await expect(page.getByLabel('本次买入结算日')).toHaveValue('')
+  await page.getByLabel('债券代码', { exact: true }).fill('NEWLOT')
+  await page.getByLabel('成交份额（份，每份面值100元）').fill('1')
+  await page.getByLabel('交易单价（元/每百元面额）').fill('99')
+  await page.getByLabel('交易总价（元）', { exact: true }).fill('100.01')
+  await page.getByLabel('本次买入结算日').fill('2026-10-09')
+  await save(page)
+  const created = (await context(request, 'bond')).holdings!.find(row => row.bond_code === 'NEWLOT')!
+  expect(created.purchase_lots).toEqual([{ settlement_date: '2026-10-09', face_amount: money('100'), total_cost: money('100.01') }])
+  await page.screenshot({ path: info.outputPath(`bond-trade-saved-${width}.png`), fullPage: true })
+})
 test('DCA purchase fees: old unknown, actual direct fee and frozen EID discounted fee survive real saves', async ({ page, request }, info) => {
   const candidate = seed('equity')
   if (!('fund_code' in candidate.changes[0]!)) throw new Error('fund seed required')

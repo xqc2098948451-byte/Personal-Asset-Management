@@ -21,6 +21,7 @@ export function holding(value: unknown) {
     unrealized_return: base.module === 'cash' ? null : metric(input.unrealized_return),
     nav: ['gold', 'equity'].includes(base.module) ? nav(input.nav) : null,
     ytm: base.module === 'bond' ? metric(input.ytm) : null,
+    cost_xirr: base.module === 'bond' && input.cost_xirr != null ? metric(input.cost_xirr) : null,
     modified_duration: base.module === 'bond' ? metric(input.modified_duration) : null,
     dv01: base.module === 'bond' ? metric(input.dv01) : null }
 }

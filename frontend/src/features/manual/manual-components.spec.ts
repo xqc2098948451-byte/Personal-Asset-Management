@@ -195,8 +195,9 @@ describe('shared manual drawer interactions', () => {
     const { wrapper, client } = drawer('bond', { kind: 'holding-edit', holdingId: id })
     await flushPromises()
     expect(wrapper.findAll('.manual-draft-card input[aria-label]').map(item => item.attributes('aria-label'))).toEqual([
-      '本次加仓份额（份，每份面值100元）', '交易总价（元）', '交易单价（元/每百元面额）',
+      '本次买入结算日', '本次加仓份额（份，每份面值100元）', '交易总价（元）', '交易单价（元/每百元面额）',
     ])
+    await wrapper.get('input[aria-label="本次买入结算日"]').setValue('2026-10-10')
     await wrapper.get('input[aria-label="本次加仓份额（份，每份面值100元）"]').setValue('1.5')
     await wrapper.get('input[aria-label="交易总价（元）"]').setValue('150.23')
     await wrapper.get('input[aria-label="交易单价（元/每百元面额）"]').setValue('100.1234')

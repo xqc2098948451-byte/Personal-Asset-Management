@@ -100,7 +100,7 @@ describe('shared manual confirmation protocol', () => {
     await f.session.load(); f.session.selectBondTopup(holdingId)
     const input = f.session.state.entryInputs[holdingId]
     if (!input || input.kind !== 'BOND_TOPUP') throw new Error('top-up entry required')
-    input.addedUnits = '0.5'; input.tradeTotal = '50.01'; input.unitPrice = '100'
+    input.settlementDate = '2026-10-10'; input.addedUnits = '0.5'; input.tradeTotal = '50.01'; input.unitPrice = '100'
     f.session.changed()
     expect(f.session.state.draft.changes[0]).toMatchObject({
       quantity: { face_amount: { value: '1300' } }, total_cost: { value: '1284.57' } })
@@ -466,7 +466,10 @@ describe('shared manual confirmation protocol', () => {
     else if (kind !== 'archive') {
       selectCurrentWithReported(session, holdingId); session.edit(draft => {
         const change = draft.changes[0] as unknown as { units: { value: string }; quantity: { face_amount: { value: string } } }
-        if (kind === 'bond-zero') change.quantity.face_amount.value = '0'; else change.units.value = '0'
+        if (kind === 'bond-zero') {
+          change.quantity.face_amount.value = '0'
+          Object.assign(change, { purchase_lots: [{ settlement_date: null, face_amount: money('0'), total_cost: money('1234.56') }] })
+        } else change.units.value = '0'
       })
     }
     await session.preparePreview(); await session.requestSave(); await session.confirmHighImpact()
@@ -505,7 +508,10 @@ describe('shared manual confirmation protocol', () => {
     else {
       selectCurrentWithReported(f.session, holdingId); f.session.edit(draft => {
         const change = draft.changes[0] as unknown as { units: { value: string }; quantity: { face_amount: { value: string } } }
-        if (kind === 'bond-zero') change.quantity.face_amount.value = '0'; else change.units.value = '0'
+        if (kind === 'bond-zero') {
+          change.quantity.face_amount.value = '0'
+          Object.assign(change, { purchase_lots: [{ settlement_date: null, face_amount: money('0'), total_cost: money('1234.56') }] })
+        } else change.units.value = '0'
       })
     }
     const originalRequest = f.request.getMockImplementation()!

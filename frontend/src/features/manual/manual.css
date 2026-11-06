@@ -35,3 +35,6 @@
 .manual-drawer .el-drawer__body { background: var(--pam-paper); padding: 20px 24px; }
 .manual-high-impact { border: 1px solid var(--pam-border); border-radius: var(--pam-radius); }
 @media (max-width: 600px) { .manual-fields { grid-template-columns: minmax(0, 1fr); } .manual-drawer .el-drawer__body { padding: 16px; } }
+
+.manual-bond-lots { grid-column: 1 / -1; min-width: 0; }
+.manual-lot-row { padding: 12px 0; border-bottom: 1px solid var(--pam-border); }

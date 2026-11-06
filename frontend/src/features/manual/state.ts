@@ -3,12 +3,13 @@ import { ApiError, draftMemory } from '../../api/client'
 import { admitContext, admitPreview } from './admission'
 import { isBusinessDate, isBusinessPeriod, isExpirySeconds, isUtcText } from './protocol-time'
 import { calculateEntry } from './entry'
+import { cents, centsText, historicalLots, lotErrors, settlementError } from './bond-lots'
 import { decodePurchaseTerms } from '../fund-fees/contracts'
 import { quotePurchase } from './purchase'
 import type { EntryInput } from './entry'
 import { copy, dcaIdentity, facts, fundUnits, identity, money } from './types'
 import type { BaseRevisions, CommitRequest, ConfirmationPreview, ConfirmationRecord, DcaChange,
-  ManualAction, ManualCandidate, ManualChange, ManualContext, ManualModule, ManualTransport, PreviewRequest } from './types'
+  BondPurchaseLot, ManualAction, ManualCandidate, ManualChange, ManualContext, ManualModule, ManualTransport, PreviewRequest } from './types'
 
 type Phase = 'editing' | 'preview' | 'high-impact' | 'saving' | 'conflict' | 'uncertain' | 'saved'
 type Pending = { body: CommitRequest; key: string; preview: ConfirmationPreview }
@@ -52,7 +53,9 @@ function currentChange(context: ManualContext, id: string): ManualChange {
     storage_label: fact.storage_label as string | null ?? null, planned_use: fact.planned_use as string | null ?? null,
     intended_asset: copy(fact.intended_asset) as never }
   if (context.module === 'bond') return { operation: 'REVISE', holding_id: id,
-    quantity: copy(fact.quantity) as never, total_cost: copy(fact.total_cost) as never }
+    quantity: copy(fact.quantity) as never, total_cost: copy(fact.total_cost) as never,
+    purchase_lots: historicalLots(fact.purchase_lots as BondPurchaseLot[] | null | undefined,
+      (fact.quantity as { face_amount: { value: string } }).face_amount.value, (fact.total_cost as { value: string }).value) }
   return { operation: 'REVISE', holding_id: id, units: copy(fact.units) as never,
     total_cost: copy(fact.total_cost) as never, in_transit: copy(fact.in_transit) as never }
 }
@@ -125,7 +128,10 @@ export class ManualSession {
         this.state.entryInputs[id] = { kind: 'FUND_REPORTED_VALUE', reportedValue: '', reportedProfit: '' }
       }
       const input = this.state.entryInputs[id]
-      if (!input) continue
+      if (!input) {
+        if ('quantity' in change) { const issues = lotErrors(change, this.state.draft.as_of); if (Object.keys(issues).length) errors[id] = issues }
+        continue
+      }
       const calculation = calculateEntry(change, input)
       if (input.kind === 'FUND_REPORTED_VALUE' && 'units' in change) {
         change.total_cost = money(calculation.totalCost ?? '')
@@ -140,6 +146,20 @@ export class ManualSession {
         change.total_cost = money(calculation.totalCost ?? '')
       }
       if (change.operation === 'CREATE' && input.kind === 'BOND_TRADE' && 'quantity' in change) change.quantity.face_amount = money(calculation.faceAmount ?? '')
+      if ('quantity' in change && (input.kind === 'BOND_TRADE' || input.kind === 'BOND_TOPUP')) {
+        const dateError = settlementError(input.settlementDate, this.state.draft.as_of)
+        if (dateError) calculation.errors.settlementDate = dateError
+        if (input.kind === 'BOND_TOPUP') {
+          const base = input.baseLots ?? historicalLots(null, input.baseFace, input.baseCost)
+          const totalFace = calculation.faceAmount === null ? null : cents(calculation.faceAmount)
+          const baseFace = cents(input.baseFace)
+          change.purchase_lots = [...copy(base), { settlement_date: input.settlementDate || null,
+            face_amount: money(totalFace !== null && baseFace !== null ? centsText(totalFace - baseFace) : ''),
+            total_cost: money(input.tradeTotal) }]
+        } else change.purchase_lots = [{ settlement_date: input.settlementDate || null,
+          face_amount: copy(change.quantity.face_amount), total_cost: copy(change.total_cost) }]
+        Object.assign(calculation.errors, lotErrors(change, this.state.draft.as_of))
+      }
       if (Object.keys(calculation.errors).length) errors[id] = calculation.errors
     }
     this.state.entryErrors = errors
@@ -178,7 +198,7 @@ export class ManualSession {
   selectCurrent(id: string): void {
     if (!this.state.context || this.options.archiveHoldingId) throw new Error('Current context required')
     const change = currentChange(this.state.context, id)
-    this.edit(draft => { draft.changes = [...draft.changes.filter(item => identity(item) !== id), change]
+    this.edit(draft => { delete this.state.entryInputs[id]; draft.changes = [...draft.changes.filter(item => identity(item) !== id), change]
       draft.carry_forward = draft.carry_forward.filter(item => identity(item) !== id) })
   }
   selectBondTopup(id: string): void {
@@ -191,7 +211,8 @@ export class ManualSession {
       throw new Error('Bond denomination differs from the confirmed CNY100 per share')
     this.selectCurrent(id)
     this.state.entryInputs[id] = { kind: 'BOND_TOPUP', addedUnits: '', tradeTotal: '', unitPrice: '',
-      baseFace: quantity.face_amount.value, baseCost: (fact.total_cost as { value: string }).value }
+      baseFace: quantity.face_amount.value, baseCost: (fact.total_cost as { value: string }).value, settlementDate: '',
+      baseLots: historicalLots(fact.purchase_lots as BondPurchaseLot[] | null | undefined, quantity.face_amount.value, (fact.total_cost as { value: string }).value) }
     this.changed()
   }
   carry(id: string, includeDca = false): void {
@@ -255,7 +276,7 @@ export class ManualSession {
     const change = this.state.draft.changes.find(item => identity(item) === id)!
     if ('quantity' in change) change.quantity = { basis: 'UNITS_CONVERSION', face_amount: money(),
       original_units: { value: '', unit: 'bond_units', scale: 6 }, face_value_per_unit: money('100'), unit_source: { kind: 'USER_MANUAL' } }
-    this.state.entryInputs[id] = { kind: 'BOND_TRADE', unitPrice: '' }
+    this.state.entryInputs[id] = { kind: 'BOND_TRADE', unitPrice: '', settlementDate: '' }
     this.changed()
   }
   addCash(id: string, kind: 'EMERGENCY' | 'INVESTMENT' | 'FIXED_EXPENSE'): void {
@@ -271,7 +292,7 @@ export class ManualSession {
   useLatestBaseline(): void {
     if (this.pending || this.state.busy || !this.state.latestContext || !this.state.context) return
     const oldContext = this.state.context
-    const topupBases: Array<{ input: Extract<EntryInput, { kind: 'BOND_TOPUP' }>; face: string; cost: string }> = []
+    const topupBases: Array<{ input: Extract<EntryInput, { kind: 'BOND_TOPUP' }>; face: string; cost: string; lots: BondPurchaseLot[] }> = []
     for (const [id, input] of Object.entries(this.state.entryInputs)) {
       if (input.kind !== 'BOND_TOPUP' || !this.state.draft.changes.some(change => identity(change) === id)) continue
       const latest = facts(this.state.latestContext).find(row => row.holding_id === id && !row.archived)
@@ -282,7 +303,8 @@ export class ManualSession {
         return
       }
       topupBases.push({ input, face: quantity.face_amount.value,
-        cost: (latest.total_cost as { value: string }).value })
+        cost: (latest.total_cost as { value: string }).value,
+        lots: historicalLots(latest.purchase_lots as BondPurchaseLot[] | null | undefined, quantity.face_amount.value, (latest.total_cost as { value: string }).value) })
     }
     // A stale carry cannot silently acquire a new source confirmation. An
     // explicit rebase keeps its old values as an edited manual draft instead.
@@ -291,7 +313,7 @@ export class ManualSession {
       if ('include_dca' in carry && carry.include_dca) this.selectDca(identity(carry))
     }
     this.state.draft.carry_forward = []
-    for (const { input, face, cost } of topupBases) { input.baseFace = face; input.baseCost = cost }
+    for (const { input, face, cost, lots } of topupBases) { input.baseFace = face; input.baseCost = cost; input.baseLots = lots }
     this.state.context = this.state.latestContext; this.state.latestContext = null; this.changed()
   }
   private endpoint(action: 'preview' | 'commit'): string {

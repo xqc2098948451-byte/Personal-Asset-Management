@@ -1,10 +1,10 @@
 /** Entry helpers only. The existing signed confirmation still stores units/face and cost. */
-import type { ManualChange } from './types'
+import type { BondPurchaseLot, ManualChange } from './types'
 
 export type EntryInput = { kind: 'FUND_REPORTED_VALUE'; reportedValue: string; reportedProfit: string; navDate?: string }
-  | { kind: 'BOND_TRADE'; unitPrice: string }
+  | { kind: 'BOND_TRADE'; unitPrice: string; settlementDate?: string }
   | { kind: 'BOND_TOPUP'; addedUnits: string; tradeTotal: string; unitPrice: string;
-    baseFace: string; baseCost: string }
+    baseFace: string; baseCost: string; settlementDate?: string; baseLots?: BondPurchaseLot[] }
 export interface EntryCalculation {
   totalCost: string | null; faceAmount: string | null; totalUnits: string | null; referenceTotal: string | null
   reportedValue: string | null; reportedProfit: string | null
