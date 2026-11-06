@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import MarketReferenceCards from '../components/MarketReferenceCards.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
-import FundFeeDetails from '../components/FundFeeDetails.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import { equityData, eligibility, availability, businessState } from '../features/equity/contracts'
@@ -48,22 +47,31 @@ const readPoolFeeRates = createPoolFeeReader(client)
 let feeGeneration = 0
 const fees = useResource(async () => {
   const key = feePoolKey.value, selected = poolValue.value
-  if (!key || !selected || feeOrder.value === 'DEFAULT') return { key: '', rates: {}, failed: [] as string[] }
-  const own = ++feeGeneration
-  const current = () => own === feeGeneration && feePoolKey.value === key && bucket.value === selected.selectedBucket && feeOrder.value !== 'DEFAULT'
+  if (!key || !selected) return { key: '', rates: {}, failed: [] as string[] }
+  const own = ++feeGeneration, session = api.state.sessionEpoch
+  const current = () => own === feeGeneration && feePoolKey.value === key && bucket.value === selected.selectedBucket && session === api.state.sessionEpoch
   const result = await readPoolFeeRates(selected.data.members, current)
   return { key: current() ? key : '', ...result }
 })
 const currentFees = computed(() => fees.value.value?.key === feePoolKey.value && !fees.error.value ? fees.value.value : null)
 const sortedMembers = computed(() => sortPoolByFee(filteredMembers.value, currentFees.value?.rates ?? {}, feeOrder.value))
 const visibleMembers = computed(() => sortedMembers.value.slice(offset.value, offset.value + pageSize))
-watch([feeOrder, feePoolKey, bucket], ([order, key]) => {
+watch([feePoolKey, bucket], ([key]) => {
   feeGeneration++
   offset.value = 0
-  if (order !== 'DEFAULT' && key && bucket.value === poolValue.value?.selectedBucket
+  if (key && bucket.value === poolValue.value?.selectedBucket
     && (fees.busy.value || fees.value.value?.key !== key)) void fees.refresh()
 })
+watch(feeOrder, () => { offset.value = 0 })
+onBeforeUnmount(() => { feeGeneration++ })
 async function retryFees() { offset.value = 0; await fees.refresh() }
+function feeText(code: string) {
+  const rate = currentFees.value?.rates[code]
+  if (rate != null) return `${rate}% / 年`
+  if (fees.busy.value) return '读取中…'
+  if (fees.error.value || currentFees.value?.failed.includes(code)) return '读取失败'
+  return '未提供'
+}
 function bucketDistance(name: string): { value: string; hint: string } {
   const position = intervalPosition(data.value?.bucket_weights[name]?.value, data.value?.target_ranges[name])
   if (position) return { value: amount(position.distance, 'fraction', 2),
@@ -78,7 +86,7 @@ function clearFilters() { purchaseStatus.value = 'ALL'; limitInfo.value = 'ALL' 
 async function refresh() {
   const previousKey = feePoolKey.value
   await Promise.all([page.refresh(), pool.refresh()])
-  if (feeOrder.value !== 'DEFAULT' && feePoolKey.value && feePoolKey.value === previousKey) await fees.refresh()
+  if (feePoolKey.value && feePoolKey.value === previousKey) await fees.refresh()
 }
 useAutoRefresh(refresh, () => page.busy.value || pool.busy.value || fees.busy.value)
 </script>
@@ -120,23 +128,19 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value || fees.busy.va
           <label>限额信息 <select v-model="limitInfo" aria-label="基金池限额信息" :disabled="pool.busy.value">
             <option value="ALL">全部限额</option><option value="PROVIDED">已提供限额</option><option value="NOT_PROVIDED">未提供限额</option>
           </select></label>
-          <label>费率排序 <select v-model="feeOrder" aria-label="基金池费率排序" :disabled="pool.busy.value || fees.busy.value">
-            <option value="DEFAULT">默认排序</option><option value="ASC">费率从低到高</option><option value="DESC">费率从高到低</option>
-          </select></label>
           <button type="button" :disabled="purchaseStatus === 'ALL' && limitInfo === 'ALL'" @click="clearFilters">清除筛选</button>
           <span role="status" aria-live="polite">筛选结果 {{ filteredMembers.length }} / {{ poolValue.data.members.length }} 份额</span>
         </div>
-        <div v-if="feeOrder !== 'DEFAULT'" class="read-actions read-note" aria-live="polite">
-          <span v-if="fees.busy.value" role="status">正在读取费率，读取完成后排序…</span>
+        <div v-if="fees.busy.value || fees.error.value || currentFees?.failed.length" class="read-actions read-note" aria-live="polite">
+          <span v-if="fees.busy.value" role="status">正在读取基金运作综合费率…</span>
           <span v-else-if="fees.error.value" role="status">{{ fees.error.value }}</span>
-          <span v-else-if="currentFees?.failed.length" role="status">部分费率读取失败，未核实的费率排在最后。</span>
-          <span v-else>按基金运作综合费率排序，未核实的费率排在最后。</span>
+          <span v-else-if="currentFees?.failed.length" role="status">{{ feeOrder === 'DEFAULT' ? '部分费率读取失败，可重试。' : '部分费率读取失败，未核实的费率排在最后。' }}</span>
           <button v-if="!fees.busy.value && (fees.error.value || currentFees?.failed.length)" type="button" aria-label="重新读取基金池费率" @click="retryFees">重试费率</button>
         </div>
         <p v-if="!poolValue.data.members.length" class="read-empty">当前范围暂无可展示份额，覆盖状态保持原值。</p>
         <p v-else-if="!filteredMembers.length" class="read-empty">当前筛选条件下暂无份额，可清除筛选后查看全部。</p>
-        <div v-else class="table-scroll" tabindex="0" aria-label="官方直销份额池"><table class="pool-table"><thead><tr><th>份额代码 / 基金名称</th><th>管理人 / 份额</th><th>业务可购状态</th><th>官方直销资格</th><th>当前可申购证据</th><th>当前申购状态 / 限额</th></tr></thead><tbody>
-          <tr v-for="row in visibleMembers" :key="row.share_code"><th scope="row">{{ row.share_code }}<small class="fund-name">{{ fundName(row) }}</small><FundFeeDetails :code="row.share_code" :transport="client" /></th><td>{{ row.manager_name }}<small>{{ row.share_class }} / {{ row.currency }}</small></td><td>{{ businessState(row.business_state) }}</td><td>{{ eligibility(row) }}<small v-if="row.policy_id">规则 {{ row.policy_version }} · 生效 {{ row.policy_effective_date }}</small></td><td>{{ availability(row) }}</td>
+        <div v-else class="table-scroll" tabindex="0" aria-label="官方直销份额池"><table class="pool-table"><thead><tr><th>份额代码 / 基金名称</th><th>管理人 / 份额</th><th class="numeric pool-fee-column" :aria-sort="feeOrder === 'ASC' ? 'ascending' : feeOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按基金运作综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" :disabled="pool.busy.value" @click="feeOrder = feeOrder === 'ASC' ? 'DESC' : 'ASC'">基金运作综合费率<span aria-hidden="true">{{ feeOrder === 'ASC' ? '↑' : feeOrder === 'DESC' ? '↓' : '↕' }}</span></button></th><th>业务可购状态</th><th>官方直销资格</th><th>当前可申购证据</th><th>当前申购状态 / 限额</th></tr></thead><tbody>
+          <tr v-for="row in visibleMembers" :key="row.share_code"><th scope="row">{{ row.share_code }}<small class="fund-name">{{ fundName(row) }}</small></th><td>{{ row.manager_name }}<small>{{ row.share_class }} / {{ row.currency }}</small></td><td class="numeric pool-fee-column">{{ feeText(row.share_code) }}</td><td>{{ businessState(row.business_state) }}</td><td>{{ eligibility(row) }}<small v-if="row.policy_id">规则 {{ row.policy_version }} · 生效 {{ row.policy_effective_date }}</small></td><td>{{ availability(row) }}</td>
             <td>{{ label(row.purchase_status) }}<small>{{ purchaseLimit(row) }}</small><small v-if="row.purchase_status_reason">{{ row.purchase_status_reason === 'CONFLICTING_DISCLOSURES' ? '公告规则冲突，当前申购条件未确认' : reason(row.purchase_status_reason) }}</small></td>
             </tr>
         </tbody></table></div><div v-if="filteredMembers.length" class="read-actions" aria-label="基金池分页"><button type="button" :disabled="pool.busy.value || fees.busy.value || offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredMembers.length }} 份额</span><button type="button" :disabled="pool.busy.value || fees.busy.value || offset + pageSize >= filteredMembers.length" @click="move(1)">下一页</button></div>
@@ -147,4 +151,7 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value || fees.busy.va
 <style scoped>
 .holding-bucket-options { flex-wrap: nowrap; overflow-x: auto; }
 .holding-bucket-options > * { flex-shrink: 0; }
+.pool-table .pool-fee-column { min-width: 190px; padding-right: 28px; }
+.pool-fee-sort { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.pool-fee-sort:hover { color: var(--pam-accent); }
 </style>

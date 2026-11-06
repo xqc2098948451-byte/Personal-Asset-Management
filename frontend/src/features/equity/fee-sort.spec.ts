@@ -1,6 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import EquityView from '../../views/EquityView.vue'
+import GoldView from '../../views/GoldView.vue'
 import { ApiError } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import { summaryFixture } from '../fund-fees/summary-fixtures'
@@ -47,35 +48,43 @@ const mountPool = (transport = transportWithFees()) => mount(EquityView, {
 })
 const codes = (w: ReturnType<typeof mountPool>) => w.findAll('.pool-table tbody tr').map(row => row.get('th').text().slice(0, 6))
 const feeReads = (transport: ReturnType<typeof transportWithFees>) => transport.calls.filter(call => call.path.startsWith('/api/v1/fund-product-summary/')).length
+const sortHeader = (w: ReturnType<typeof mountPool>) => w.get('.pool-table th[aria-sort]')
+const toggleSort = (w: ReturnType<typeof mountPool>) => sortHeader(w).get('button').trigger('click')
 
 describe('fund pool comprehensive annual fee sorting', () => {
   it('sorts the entire pool numerically before pagination, keeps ties stable and unknown fees last in both directions', async () => {
     const transport = transportWithFees(), w = mountPool(transport)
     await flushPromises()
-    expect(feeReads(transport)).toBe(0)
-    expect(w.find('select[aria-label="基金池费率排序"]').exists()).toBe(true)
-    await w.get('select[aria-label="基金池费率排序"]').setValue('ASC')
+    expect(feeReads(transport)).toBe(57)
+    expect(sortHeader(w).attributes('aria-sort')).toBe('none')
+    expect(w.get('.pool-table tbody tr td.pool-fee-column').text()).toBe('10% / 年')
+    expect(w.findAll('.pool-table tbody tr')[2]!.get('td.pool-fee-column').text()).toBe('未提供')
+    expect(w.find('select[aria-label="基金池费率排序"]').exists()).toBe(false)
+    expect(w.findAll('.pool-table button')).toHaveLength(1)
+    await toggleSort(w)
     await flushPromises()
+    expect(sortHeader(w).attributes('aria-sort')).toBe('ascending')
     expect(codes(w).slice(0, 4)).toEqual(['500005', '500056', '500003', '500004'])
     expect(feeReads(transport)).toBe(57)
     expect(transport.peak()).toBeLessThanOrEqual(4)
     await w.get('[aria-label="基金池分页"]').findAll('button')[1]!.trigger('click')
-    await w.get('select[aria-label="基金池费率排序"]').setValue('DESC')
+    await toggleSort(w)
     await flushPromises()
+    expect(sortHeader(w).attributes('aria-sort')).toBe('descending')
     expect(codes(w).slice(0, 2)).toEqual(['500000', '500001'])
     expect(w.get('[aria-label="基金池分页"]').text()).toContain('第 1 页')
     expect(feeReads(transport)).toBe(57)
     for (let index = 0; index < 5; index++) await w.get('[aria-label="基金池分页"]').findAll('button')[1]!.trigger('click')
     expect(codes(w).at(-1)).toBe('500002')
-    await w.get('select[aria-label="基金池费率排序"]').setValue('DEFAULT')
-    expect(codes(w).slice(0, 3)).toEqual(['500000', '500001', '500002'])
+    await toggleSort(w)
+    expect(codes(w).slice(0, 4)).toEqual(['500005', '500056', '500003', '500004'])
     w.unmount()
   })
 
   it('retains fee order while filtering without rereading fees and keeps sorting separate from clearing filters', async () => {
     const transport = transportWithFees(), w = mountPool(transport)
     await flushPromises()
-    await w.get('select[aria-label="基金池费率排序"]').setValue('ASC'); await flushPromises()
+    await toggleSort(w); await flushPromises()
     await w.get('select[aria-label="基金池申购状态"]').setValue('LIMITED')
     expect(codes(w)).toEqual(['500056', '500050', '500051', '500052', '500053', '500054', '500055'])
     expect(w.text()).toContain('筛选结果 7 / 57 份额')
@@ -88,7 +97,9 @@ describe('fund pool comprehensive annual fee sorting', () => {
   it('keeps failed and unmeasured fees last and lets the user retry partial failures', async () => {
     const transport = transportWithFees(); transport.failed.add('500000')
     const w = mountPool(transport); await flushPromises()
-    await w.get('select[aria-label="基金池费率排序"]').setValue('DESC'); await flushPromises()
+    expect(w.get('.pool-table tbody tr td.pool-fee-column').text()).toBe('读取失败')
+    expect(w.text()).toContain('部分费率读取失败，可重试。')
+    await toggleSort(w); await toggleSort(w); await flushPromises()
     expect(codes(w)[0]).toBe('500001')
     expect(w.text()).toContain('部分费率读取失败')
     for (let index = 0; index < 5; index++) await w.get('[aria-label="基金池分页"]').findAll('button')[1]!.trigger('click')
@@ -109,7 +120,7 @@ describe('fund pool comprehensive annual fee sorting', () => {
       return request<T>(path, options)
     } }
     const w = mountPool(delayed); await flushPromises()
-    await w.get('select[aria-label="基金池费率排序"]').setValue('ASC'); await flushPromises()
+    await toggleSort(w); await flushPromises()
     await w.get('[aria-label="基金池指数范围"] button:nth-of-type(2)').trigger('click'); await flushPromises()
     expect(codes(w)).toEqual(['600000', '600001'])
     release!(); await flushPromises()
@@ -127,14 +138,14 @@ describe('fund pool comprehensive annual fee sorting', () => {
       return request<T>(path, options)
     } }
     const w = mountPool(delayed); await flushPromises()
-    await w.get('select[aria-label="基金池费率排序"]').setValue('ASC'); await flushPromises()
+    await toggleSort(w); await flushPromises()
     expect(codes(w)[0]).toBe('500005')
     await w.get('[aria-label="基金池指数范围"] button:nth-of-type(2)').trigger('click'); await flushPromises()
     await w.get('[aria-label="基金池指数范围"] button:nth-of-type(1)').trigger('click'); await flushPromises()
     expect(codes(w)[0]).toBe('500005')
     release!(); await flushPromises()
     expect(codes(w)[0]).toBe('500005')
-    expect((w.get('select[aria-label="基金池费率排序"]').element as HTMLSelectElement).value).toBe('ASC')
+    expect(sortHeader(w).attributes('aria-sort')).toBe('ascending')
     w.unmount()
   })
 
@@ -150,7 +161,7 @@ describe('fund pool comprehensive annual fee sorting', () => {
     } }
     const w = mountPool(delayed); await flushPromises()
     try {
-      await w.get('select[aria-label="基金池费率排序"]').setValue('ASC'); await flushPromises()
+      await toggleSort(w); await flushPromises()
       await w.get('[aria-label="基金池指数范围"] button:nth-of-type(2)').trigger('click'); await flushPromises()
       await w.get('[aria-label="基金池指数范围"] button:nth-of-type(1)').trigger('click'); await flushPromises()
       release!(); await flushPromises()
@@ -174,13 +185,37 @@ describe('fund pool comprehensive annual fee sorting', () => {
       return request<T>(path, options)
     } }
     const w = mountPool(guarded); await flushPromises()
-    await w.get('select[aria-label="基金池费率排序"]').setValue('ASC'); await flushPromises()
+    await toggleSort(w); await flushPromises()
     expect(w.text()).toContain('登录已失效或没有访问权限')
     expect(reads).toBeLessThanOrEqual(4)
     authenticated = true
     await w.get('button[aria-label="重新读取基金池费率"]').trigger('click'); await flushPromises()
     expect(codes(w)[0]).toBe('500005')
     expect(w.text()).not.toContain('登录已失效或没有访问权限')
+    w.unmount()
+  })
+
+  it('stops queued automatic fee reads when the fund pool leaves the page', async () => {
+    const transport = transportWithFees(), request = transport.request.bind(transport)
+    let release: (() => void) | undefined, reads = 0
+    const blocked = new Promise<void>(resolve => { release = resolve })
+    const delayed = { ...transport, async request<T = unknown>(path: string, options?: unknown): Promise<T> {
+      if (path.startsWith('/api/v1/fund-product-summary/')) { reads++; await blocked }
+      return request<T>(path, options)
+    } }
+    const w = mountPool(delayed); await flushPromises()
+    expect(reads).toBe(4)
+    w.unmount(); release!(); await flushPromises()
+    expect(reads).toBe(4)
+  })
+
+  it.each([EquityView, GoldView])('keeps fee details out of holdings', async view => {
+    const w = mount(view, { props: { transport: transportWithFees() },
+      global: { stubs: { ManualConfirmationDrawer: true } } })
+    await flushPromises()
+    expect(w.get('.holdings-table').text()).not.toContain('费率')
+    expect(w.get('.holdings-table').findAll('button').some(button => button.text() === '修改')).toBe(true)
+    expect(w.get('.holdings-table').findAll('button').some(button => button.text().includes('费率'))).toBe(false)
     w.unmount()
   })
 })
