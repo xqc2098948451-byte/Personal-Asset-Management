@@ -66,3 +66,12 @@ def test_future_time_script_and_duplicate_json_are_rejected():
         parse_quote('SP500', raw.replace(b'"rc":0',b'"rc":0,"rc":0'), captured_at=at('2026-11-06T02:47:31Z'))
     with pytest.raises(ValueError):
         parse_quote('XAU_CFD', b'eval("hello")', captured_at=at('2026-11-06T02:47:31Z'))
+
+
+def test_independent_monitor_expects_timer_but_not_an_always_running_oneshot(monkeypatch):
+    from types import SimpleNamespace
+    from pam.market import intraday_reference_scope
+    from pam.config.trial_monitor import _units
+    monkeypatch.setattr(intraday_reference_scope,'_sealed','active')
+    assert 'pam-intraday-reference.timer' in _units(SimpleNamespace(schema_version=2))
+    assert 'pam-intraday-reference.service' not in _units(SimpleNamespace(schema_version=2))

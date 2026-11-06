@@ -157,7 +157,9 @@ def utc_now():
 
 
 def _units(profile):
-    return UNITS + (('pam-trial-backup-check.timer',) if getattr(profile, 'schema_version', 1) == 2 else ())
+    from pam.market.intraday_reference_scope import enabled as intraday_enabled
+    return (UNITS + (('pam-trial-backup-check.timer',) if getattr(profile, 'schema_version', 1) == 2 else ())
+        + (('pam-intraday-reference.timer',) if intraday_enabled() else ()))
 
 
 def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read_system, db_reader=read_database, lease_reader=None):
