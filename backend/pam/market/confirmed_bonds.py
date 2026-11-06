@@ -228,7 +228,7 @@ class ConfirmedBondCollectors:
                 refs=[dict(kind='bond_quote',id=str(result.snapshot.pk))]
                 self._witness(context,'SOURCE05',refs)
                 identities=list(result.snapshot.sides.values_list('pk',flat=True))
-                if identities:
+                if identities and result.changed:
                     self._scope(context,'publication')
                     from .bond_quote_store import accepted_quote_group
                     with accepted_quote_group(identities):
@@ -251,8 +251,8 @@ class ConfirmedBondCollectors:
                     received=int(captured is not None or getattr(self.quote_capture,'received',False)),published=0,failed=1),
                 reason='SOURCE05_CAPTURE_OR_PUBLICATION_FAILED')
             raise MarketJobFailure('SOURCE_CAPTURE_FAILED') from None
-        counts=dict(requested=1,received=1,published=int(result.snapshot is not None),failed=0)
-        self._report(context,'SOURCE05','PUBLISHED' if refs else 'SKIPPED',started=started,counts=counts,
+        counts=dict(requested=1,received=1,published=int(result.snapshot is not None and result.changed),failed=0)
+        self._report(context,'SOURCE05',('PUBLISHED'if result.changed else'UNCHANGED_RECONFIRMED')if refs else'SKIPPED',started=started,counts=counts,
             business_dates=[day] if refs else [],evidence_refs=[captured.candidate.raw_evidence_id],
             publication_refs=refs,captured_at=captured.candidate.captured_at,
             reason='' if refs else 'NO_NEW_QUOTE_FOR_QUERY_CONTEXT',quote_capture=captured.ui_evidence.payload())

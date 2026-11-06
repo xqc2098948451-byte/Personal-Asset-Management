@@ -5,6 +5,8 @@ import os,signal,subprocess,time
 
 class ProcessSupervisor:
     def __init__(self):self.active={}
+    def __enter__(self):return self
+    def __exit__(self,*exc):self.close()
 
     def launch(self,lane,command,deadline,*,env=None,cwd=None):
         if lane in self.active:return False

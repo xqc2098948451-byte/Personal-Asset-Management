@@ -70,6 +70,9 @@ def business_limits(profile=None):
 
 
 def process_limits(role,profile=None):
+    if role=='scheduler' and enabled(profile):
+        from pam.jobs import collection_scope
+        if collection_scope.enabled(profile):return dict(collection_scope._value['process_limits']['scheduler'])
     table=_CURRENT if enabled(profile) else _LEGACY
     if type(role)is not str or role not in table:
         raise ValueError('UNKNOWN_TRIAL_PROCESS_ROLE')

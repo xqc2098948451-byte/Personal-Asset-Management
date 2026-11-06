@@ -25,6 +25,8 @@ class BoundedReferenceTransport:
         if url not in (f"https://{spec.host}{path}" for path in spec.paths):
             raise ValueError("REFERENCE_REQUEST_REJECTED")
         parts = urlsplit(url)
+        from pam.jobs.collection_context import wait_for_host
+        wait_for_host(spec.host,self.guard)
         target = parts.path + ("?" + parts.query if parts.query else "")
         profile = SimpleNamespace(host=spec.host, port=443, dns_timeout=5, connect_timeout=5,
                                   read_timeout=10, max_bytes=MAX_BYTES)

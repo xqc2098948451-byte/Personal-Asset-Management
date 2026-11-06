@@ -7,7 +7,7 @@ from .contracts import canonical
 from .intraday_reference_contracts import VERSION, SHANGHAI, feed_catalog, request_url, source_spec, bucket, session
 from .intraday_reference_parsers import parse_quote
 
-REASONS = frozenset(('INTRADAY_PUBLISHED','INTRADAY_HTTP_REJECTED','INTRADAY_PARSE_FAILED',
+REASONS = frozenset(('INTRADAY_PUBLISHED','INTRADAY_UNCHANGED','INTRADAY_HTTP_REJECTED','INTRADAY_PARSE_FAILED',
     'INTRADAY_NETWORK_FAILED','INTRADAY_RETRY_AFTER','INTRADAY_SOURCE_REGRESSION'))
 
 
@@ -48,10 +48,11 @@ def validate_result(row):
             or row.retry_at is not None and row.retry_at < row.completed_at):
         raise ValueError('INTRADAY_RESULT_BINDING')
     if row.status == 'SUCCEEDED':
-        if (row.reason != 'INTRADAY_PUBLISHED' or row.snapshot is None
+        if (row.reason not in ('INTRADAY_PUBLISHED','INTRADAY_UNCHANGED') or row.snapshot is None
                 or row.snapshot.feed_key != row.attempt.feed_key
                 or row.snapshot.captured_at > row.attempt.claimed_at+timedelta(seconds=30)
-                or not row.attempt.claimed_at <= row.snapshot.captured_at <= row.completed_at):
+                or row.snapshot.captured_at > row.completed_at
+                or row.reason=='INTRADAY_PUBLISHED' and row.snapshot.captured_at < row.attempt.claimed_at):
             raise ValueError('INTRADAY_RESULT_SNAPSHOT')
     elif row.snapshot_id is not None or row.reason == 'INTRADAY_PUBLISHED':
         raise ValueError('INTRADAY_FAILED_RESULT')

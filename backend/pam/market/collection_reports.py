@@ -296,6 +296,12 @@ def _quote_capture(report):
     if not evidence: raise ValueError('Quote capture raw identity missing.')
     snapshots = [r['id'] for r in report['publication_refs'] if r['kind'] == 'bond_quote']
     for snapshot in BondQuoteSnapshot.objects.filter(pk__in=snapshots):
+        if report['status']=='UNCHANGED_RECONFIRMED' and report['counts']['published']==0:
+            from .bond_quote_store import validate_complete
+            validate_complete(snapshot)
+            if snapshot.quote_date.isoformat()!=value['selected_date'] or snapshot.raw_evidence.content_hash!=value['raw_sha256']:
+                raise ValueError('Unchanged quote check differs from current raw/date.')
+            continue
         if (snapshot.raw_evidence_id not in {e.pk for e in evidence} or snapshot.quote_date.isoformat() != value['selected_date']
             or snapshot.date_binding['query_identity'] != value['query_identity']
             or snapshot.date_binding['raw_sha256'] != value['raw_sha256']):

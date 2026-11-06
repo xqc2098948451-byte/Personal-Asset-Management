@@ -42,6 +42,8 @@ def expected_manifest(before):
         rc_manifest_sha256=BASE_RC,month_sha256=MONTH,definitions_before=deepcopy(before),
         definitions_after=forward_definitions(before),timezone='Asia/Shanghai',fund_hours=[18,19,20,21,22],
         abc_hours=list(range(9,18)),abc_minute=30,slot_end_minutes=15,host_interval_seconds=5.1,
+        process_limits={'scheduler':dict(memory_mib=1280,cpu_percent=120,tasks_max=160),
+            'reference':dict(memory_mib=512,cpu_percent=40,tasks_max=48)},
         fallback='NORMAL_RESPONSE_COMPARE_REUSE',retry='NEXT_SLOT_ONLY',old_attempts='RETAIN_AND_COUNT')
 
 
@@ -84,7 +86,8 @@ def load_from_config(config_root,*,profile=None):
     if _binding is not None and binding!=_binding:raise ValueError('COLLECTION_CONFIG_CHANGED')
     if profile is not None and (profile.profile_sha256,profile.rc_manifest_sha256)!=(BASE_PROFILE,BASE_RC):
         raise ValueError('COLLECTION_PROFILE_BINDING')
-    install_scope(json.loads(raw));_binding=binding
+    from pam.config.trial_profile import strict_json
+    install_scope(strict_json(raw));_binding=binding
 
 
 def recheck_config():

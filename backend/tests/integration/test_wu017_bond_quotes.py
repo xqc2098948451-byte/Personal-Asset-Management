@@ -78,6 +78,16 @@ def test_atomic_snapshot_two_sides_and_body_pin(env):
         target_identity=result.snapshot.raw_evidence.body_id).exists()
 
 
+@pytest.mark.skipif(__import__('os').name!='posix',reason='Actual raw publication requires Linux; exercised by the bounded native graph')
+def test_independent_unchanged_raw_reuses_current_business_snapshot(env):
+    from pam.jobs.collection_context import worker_context
+    first=publish(env)
+    c,b=admitted(env)
+    with worker_context('abc-bond',NOW,NOW+timedelta(minutes=15),lambda:None):
+        again=feature().BondQuoteStore(env['store'],env['owners']).publish(c,date_binding=b,created_at=NOW)
+    assert again.snapshot.pk==first.snapshot.pk and again.changed is False
+
+
 def test_new_current_empty_failure_and_one_side_preserve_original_fallback(env):
     first = publish(env)
     store = feature().BondQuoteStore(env['store'], env['owners'])

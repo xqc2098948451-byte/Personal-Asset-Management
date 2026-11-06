@@ -234,6 +234,7 @@ class PublicationResult:
     snapshot: BondQuoteSnapshot | None
     outcome: str
     exclusions: tuple = ()
+    changed: bool = True
 
 
 class BondQuoteStore:
@@ -327,6 +328,19 @@ class BondQuoteStore:
                             maturity_reason=reason or 'MATURITY_SELECTION_CHANGED_DURING_PUBLICATION')
                 publication_manifest = {**manifest,'sides':publication_payloads}
                 publication_hash = digest(publication_manifest)
+                from pam.jobs.collection_context import current as worker_context
+                if worker_context() is not None:
+                    current_ids=set(BondQuoteCurrent.objects.filter(source=fresh.source).values_list('quote__snapshot_id',flat=True))
+                    if len(current_ids)==1:
+                        previous=BondQuoteSnapshot.objects.select_related('raw_evidence').get(pk=next(iter(current_ids)))
+                        if (previous.quote_date==normalized.quote_date and previous.raw_evidence.content_hash==fresh.content_hash
+                                and previous.manifest['sides']==publication_payloads
+                                and previous.manifest['exclusions']==publication_manifest['exclusions']
+                                and previous.manifest['timezone_policy']==policy):
+                            validate_complete(previous)
+                            result=PublicationResult(previous,'PUBLISHED',normalized.exclusions,False)
+                            self._record_refresh(fresh.source,result,created_at,evidence=previous.raw_evidence,request_day=normalized.quote_date)
+                            return result
                 old = BondQuoteSnapshot.objects.filter(snapshot_hash=publication_hash).first()
                 if old:
                     validate_complete(old)

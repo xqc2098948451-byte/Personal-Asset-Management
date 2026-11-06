@@ -117,6 +117,17 @@ def test_scope_off_has_no_wire_or_write(strategy_disk,monkeypatch):
     assert Attempt.objects.count()==0
 
 
+def test_single_feed_selector_cannot_send_another_source(active):
+    clock,_=active;fetch=fetcher(clock)
+    result=runtime.run_intraday_references(at=clock[0],guard=lambda:None,transport=fetch,feed_keys=('SP500',))
+    assert result['requests']==1 and [k for k,_ in fetch.calls]==['SP500']
+    active[1](1800)
+    result=runtime.run_intraday_references(at=clock[0],guard=lambda:None,transport=fetch,feed_keys=('SP500',))
+    assert result['items'][0]['reason']=='INTRADAY_UNCHANGED'
+    assert Snapshot.objects.count()==1
+    with pytest.raises(ValueError):runtime.run_intraday_references(at=clock[0],guard=lambda:None,transport=fetch,feed_keys=('BAD',))
+
+
 def test_null_index_response_does_not_block_other_feeds(active):
     clock,_=active
     normal=fetcher(clock)

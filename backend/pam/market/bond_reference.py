@@ -160,6 +160,8 @@ class ReferenceHTTP:
         if self.requested>=self.maximum_requests:raise ValueError('BOND_REFERENCE_WIRE_BOUND')
         wait=max(0,self.next_at-self.monotonic())
         if wait:self.sleep(wait)
+        from pam.jobs.collection_context import wait_for_host
+        wait_for_host(HOST,self.guard)
         profile=reference_profile(code);register_reference_policy(code)
         self.ready();self.guard()
         try:attempt=self.coordinator.acquire_one_shot(profile.profile_id)
@@ -178,6 +180,12 @@ class ReferenceHTTP:
         self.requested+=1;self.next_at=self.monotonic()+5
         try:
             status,body,mime,feedback,stamp=self.exchange(code,before_wire,mark_sent)
+            if feedback:
+                from pam.jobs.collection_context import current
+                if current() is not None:
+                    from .host_admission import defer
+                    from .daily_reference_runtime import _retry
+                    defer(HOST,_retry(feedback,stamp))
             require_utc(stamp)
             if wire is None:raise TransportRejected('BOND_REFERENCE_SEND_UNPROVEN')
             outcome='OK'if status==200 else 'NETWORK'

@@ -66,6 +66,8 @@ class BoundedYieldTransport:
         if method != "POST" or type(timeout) is not int or timeout != 25:
             raise ValueError("YIELD_REQUEST_POLICY_REJECTED")
         parts = urlsplit(url)
+        from pam.jobs.collection_context import wait_for_host
+        wait_for_host('www.chinamoney.com.cn',self.guard)
         target = parts.path + ("?" + parts.query if parts.query else "")
         profile = SimpleNamespace(host="www.chinamoney.com.cn", port=443, dns_timeout=5,
                                   connect_timeout=5, read_timeout=10, max_bytes=MAX_BYTES)
@@ -88,6 +90,12 @@ class BoundedYieldTransport:
             _remaining(deadline, sample, 10)
             tls.sendall(wire)
             status, body, mime, feedback = _receive(tls, protocol, profile, deadline, sample)
+            if feedback:
+                from pam.jobs.collection_context import current
+                if current() is not None:
+                    from .host_admission import defer
+                    from .daily_reference_runtime import _retry
+                    defer('www.chinamoney.com.cn',_retry(feedback,utc_now()))
             if status != 200 or feedback or mime.split(";", 1)[0].strip().lower() != "application/json":
                 raise TransportRejected("YIELD_HTTP_REJECTED")
             self.guard()

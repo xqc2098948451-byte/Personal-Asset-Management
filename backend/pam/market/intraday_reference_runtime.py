@@ -12,9 +12,12 @@ from .intraday_reference_store import build_payload, digest
 from .daily_reference_runtime import BoundedReferenceTransport, _retry
 
 
-def run_intraday_references(*, at, guard, transport=None):
+def run_intraday_references(*, at, guard, transport=None,feed_keys=None):
     from .intraday_reference_models import IntradayReferenceAttempt as Attempt, IntradayReferenceSnapshot as Snapshot, IntradayReferenceResult as Result
     require_utc(at)
+    known={row['key']for row in feed_catalog()}
+    if feed_keys is not None and (type(feed_keys)is not tuple or len(feed_keys)!=1 or feed_keys[0]not in known):
+        raise ValueError('INTRADAY_SINGLE_FEED_SCOPE')
     if not scope.enabled():
         return dict(status='SKIPPED',requests=0,items=[])
     run_token = uuid4()
@@ -38,10 +41,22 @@ def run_intraday_references(*, at, guard, transport=None):
     requests=0
     for feed in feed_catalog():
         key=feed['key']
+        if feed_keys is not None and key not in feed_keys:continue
         now=check()
         if session(key,now) is None:
             continue
         host=source_spec(key).host
+        if feed_keys is not None:
+            # Same-host siblings wait outside SQLite; independent hosts never
+            # wait for this one. No extra attempt or retry is created here.
+            while True:
+                recent=Attempt.objects.filter(host=host).order_by('-claimed_at').first()
+                if recent is None:break
+                done=Result.objects.filter(attempt=recent).first()
+                end=done.completed_at if done else recent.claimed_at+timedelta(seconds=35)
+                delay=(end+timedelta(seconds=5)-check()).total_seconds()
+                if delay<=0:break
+                sleep(min(delay,1))
         last=Attempt.objects.filter(host=host).order_by('-claimed_at').first()
         if last:
             result=Result.objects.filter(attempt=last).first()
@@ -112,16 +127,19 @@ def run_intraday_references(*, at, guard, transport=None):
                 raise ValueError('INTRADAY_PUBLICATION_FENCE')
             snapshot=None
             why=reason
+            unchanged=False
             if payload is not None:
                 latest=Snapshot.objects.filter(feed_key=key).order_by('-captured_at','-id').first()
                 def source_order(value):
                     return (value['parsed']['source_date'],value['parsed']['source_at'] or '')
                 if latest is not None and source_order(payload)<source_order(latest.payload):
                     why='INTRADAY_SOURCE_REGRESSION'
+                elif feed_keys is not None and latest is not None and payload['parsed']==latest.payload['parsed']:
+                    snapshot=latest;unchanged=True
                 else:
                     snapshot=Snapshot.objects.create(feed_key=key,payload=payload,payload_hash=digest(payload),captured_at=captured)
             return Result.objects.create(attempt=current,status='SUCCEEDED' if snapshot else 'FAILED',
-                reason='INTRADAY_PUBLISHED' if snapshot else why,snapshot=snapshot,completed_at=now,retry_at=retry_at)
+                reason=('INTRADAY_UNCHANGED'if unchanged else'INTRADAY_PUBLISHED')if snapshot else why,snapshot=snapshot,completed_at=now,retry_at=retry_at)
         try:
             result=run_short_write(finish)
         except (DatabaseError, PersistenceBusy):
