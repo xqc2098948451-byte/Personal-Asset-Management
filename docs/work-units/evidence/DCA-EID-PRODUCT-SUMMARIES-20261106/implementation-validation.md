@@ -34,3 +34,9 @@
 集成主分支后，未部署的summary迁移顺延为0030、依赖已部署0029；迁移图唯一末端且旧0029文件不改。相关后端140项通过、1项Windows权限跳过；备份前缀及真实恢复12项通过；主分支intraday回归34项通过；完整前端552项通过、仍仅上述3项基线失败；真实收费保存浏览器测试再次通过。构建、类型检查、lint再次通过。本次新增EID原件、提取文本共198个文件已核对Git暂存字节与本地原件完全一致，禁止换行转换破坏原件hash。上游原始HTML fixture存在原有尾空白，feature相对最新main的diff检查通过，不修改原文。
 
 独立 `5af3c0b` 工作区已复现3项前端auto-refresh单元失败、2项旧应用Playwright失败，以及 `test_trial_all_sources.py::test_all_confirmed_profile_loads_exact_amendment_without_replaying_admission` 的 `Exact Owner confirmed-source decision differs.`。这些失败不能记为本次新增回归，也不能用本次局部通过推断整库全部通过。
+
+## 2026-11-06 实际发布结果
+
+用户随后明确授权部署与每天10:00采集。最终以 `a898a4ba91e171a24dca3bc9091df316a255cc27` 源码和 `13b05e387677ece74b8facd22a552f470d2bd1a04f824b08c7b5c8c38d891776` 运行包完成前向发布；上文“尚未部署”描述属于发布前记录。正式管理命令使用经过manifest验证的Command实例，维护/备份入口先缓存并验证BASE profile再加载新scope。初始准备及维护入口失败均保留STOP与回执，经受控恢复后完成，详情见 `deployment-compatibility.md` 与 `deployment-receipt.json`。
+
+线上3个核心服务、5个定时器active，STOP不存在；7个角色同步更新，原6个作业静态配置不变，新增日采已enabled，首次为北京时间2026-11-07 10:00。未来任务的next_slot尚为空，正式start_at为2026-11-07T02:00:00Z。65个真实Owner GET、外部HTTPS页面与资源哈希通过；新调度generation 68持续心跳，发布后估值作业SUCCEEDED。58份额资料、57个可展示综合费率，源状态按真实缺项保留PARTIAL；每天采集尚未到首个执行时间，不能把配置验证表述为已执行日采。既有备份失败状态保留，本次未重跑加密/备份。Windows保持开机。

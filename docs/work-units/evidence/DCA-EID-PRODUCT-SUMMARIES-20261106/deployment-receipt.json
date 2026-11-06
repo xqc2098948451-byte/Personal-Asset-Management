@@ -1,0 +1,164 @@
+{
+  "caddy_sha256": "96f9a7a0ddab90fa7b9eca62db2f0c4758f48aaba3642772adcb6a6b5df4ed7b",
+  "evidence_sha256": {
+    "external-https.json": "3e2219f24a7a061b4fe936449f497a2d389cbfe96ad2cb2827a21560976939a1",
+    "receipt-probe_api.py.stdout": "5226af3f048a4eb2ac2e6b4c5ca643c703845bd1ba22c48a08ede04062995f51",
+    "receipt-result.json": "74f9d4e1a2759d8dc9b60f89e90e1dd66c7f0972b6e5eeb91d0d7c48356af5be",
+    "receipt-role_preflight.py.stdout": "b73795386820b6707f4b15b9ed21544e833580dc99fe7cb81be748282133a577"
+  },
+  "kind": "PAMEIDProductSummaryDeploymentReceipt",
+  "limitations": [
+    "Existing backup-check service exit-code state preserved; no crypto or backup rerun.",
+    "EID published comprehensive fee for 021707 remains unknown because the official document says no calculation is available.",
+    "Six share classes lack an explicit ordinary-personal purchase standard; no zero-fee inference."
+  ],
+  "manifest_sha256": "13b05e387677ece74b8facd22a552f470d2bd1a04f824b08c7b5c8c38d891776",
+  "migrations": [
+    "accounts.0013_fund_calculation_check",
+    "accounts.0014_dca_purchase_terms",
+    "market.0030_fund_product_summaries"
+  ],
+  "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+  "native_job": {
+    "effective_next_at": "2026-11-07T02:00:00+00:00",
+    "enabled": true,
+    "first_scheduled_collection_executed": false,
+    "interval_seconds": 86400,
+    "key": "fund-product-summary-refresh",
+    "local_hour": 10,
+    "start_at": "2026-11-07T02:00:00+00:00",
+    "stored_next_slot": null,
+    "timezone": "Asia/Shanghai"
+  },
+  "operation": "eid-summaries-a898a4ba91e1-20261106-r6",
+  "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+  "release_root": "/home/pamtest/pam-wu040/releases/fund-live-cny-a898a4ba91e171a24dca3bc9091df316a255cc27",
+  "roles": {
+    "pam-intraday-reference.service": "439080cd247d34a8dc236d04898684fb53e7c07d6597c70c5a0a1599f5b2b056",
+    "pam-scheduler.service": "49ed39e8f90822acf6293fa2cd44934d5c462c8b55e7a081d0d93db1b3e80eb4",
+    "pam-storage-guard.service": "7b65cd59a5c40da3549264e7604d34f46ad14fc195c83e3d9415fb592d011906",
+    "pam-trial-backup-check.service": "598346a0db182e69c580bb877ed26336666b86009b8906b9ef829af12c9b47d9",
+    "pam-trial-monitor.service": "474431c93d30fa8d5bcb546b720ad62bc6995a4d2530d835d128d63a12c8bf33",
+    "pam-trial-restore-check.service": "2b22f7e9de59080c5632750ede0b6d1aa18f002565f990de360811218ef394b0",
+    "pam-web.service": "8d525009791a252375fef85a7bc7c09f48c6d158f85d81c2175feb05b608458d"
+  },
+  "shutdown": false,
+  "source_commit": "a898a4ba91e171a24dca3bc9091df316a255cc27",
+  "ui_files": {
+    "assets/index-B4lUfM3m.js": {
+      "sha256": "de61a9f0605b53212f6f63fdf95d0d4daa174807de60826fe09185d520a88505",
+      "size": 2491819
+    },
+    "assets/index-DZoJgWof.css": {
+      "sha256": "869ba61180cb5b6f5427b6af0ccb6f3f4e5c4f9e34a93a1f2d2854ce86ecad9f",
+      "size": 395020
+    },
+    "index.html": {
+      "sha256": "b27ad7af72373b0ae51f3e455f2f00558469348ed797c115084ef3669861f424",
+      "size": 424
+    }
+  },
+  "ui_root": "/home/pamtest/pam-wu040/releases/ui-eid-summaries-a898a4ba91e171a24dca3bc9091df316a255cc27",
+  "verification": {
+    "STOP": false,
+    "annual_known": 57,
+    "backup_bootstrap": {
+      "base_release": true,
+      "crypto": false,
+      "passed": true,
+      "source_http": 0,
+      "stdlib_only": true,
+      "summary_scope": true,
+      "wrapped_bridge_loader": true
+    },
+    "core_services_active": 3,
+    "external_https": {
+      "/assets/index-B4lUfM3m.js": {
+        "sha256": "de61a9f0605b53212f6f63fdf95d0d4daa174807de60826fe09185d520a88505",
+        "status": 200
+      },
+      "/equity": {
+        "sha256": "b27ad7af72373b0ae51f3e455f2f00558469348ed797c115084ef3669861f424",
+        "status": 200
+      },
+      "/settings": {
+        "sha256": "b27ad7af72373b0ae51f3e455f2f00558469348ed797c115084ef3669861f424",
+        "status": 200
+      },
+      "/strategy": {
+        "sha256": "b27ad7af72373b0ae51f3e455f2f00558469348ed797c115084ef3669861f424",
+        "status": 200
+      }
+    },
+    "memory_proof": {
+      "annual_known": 57,
+      "api_count": 63,
+      "backup_projection_verified": true,
+      "disk_writes": 0,
+      "handler_count": 7,
+      "live_db_writes": 0,
+      "memory_migrations": true,
+      "memory_storage_substitution": true,
+      "passed": true,
+      "readonly_deferred_snapshot": true,
+      "source_http": 0,
+      "staged_config_substitution": true,
+      "summary_count": 58
+    },
+    "native_role_preflight": {
+      "checks": [
+        {
+          "args": [
+            "preflight",
+            "13b05e387677ece74b8facd22a552f470d2bd1a04f824b08c7b5c8c38d891776",
+            "--release-root",
+            "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+            "--config-root",
+            "/home/pamtest/pam-wu040/config",
+            "--data-root",
+            "/home/pamtest/pam-wu040/data",
+            "--test-root",
+            "/home/pamtest/pam-wu040"
+          ],
+          "entry": "runtime.py",
+          "status": 0,
+          "stdout": "PAM limited test preflight: schema and storage accepted\n"
+        },
+        {
+          "args": [
+            "--manifest-sha",
+            "13b05e387677ece74b8facd22a552f470d2bd1a04f824b08c7b5c8c38d891776",
+            "guard",
+            "--root",
+            "/home/pamtest/pam-wu040",
+            "--check-only"
+          ],
+          "entry": "observer_runtime.py",
+          "status": 0,
+          "stdout": "{\"code_bytes\":4136377905,\"private_bytes\":2369814251,\"free_bytes\":28190146560,\"allowed\":true}\n"
+        },
+        {
+          "args": [
+            "--manifest-sha",
+            "13b05e387677ece74b8facd22a552f470d2bd1a04f824b08c7b5c8c38d891776",
+            "probe"
+          ],
+          "entry": "observer_runtime.py",
+          "status": 0,
+          "stdout": "{\"status\": \"PASS\", \"stdlib_only\": true, \"fund_targets\": 58, \"profile_binding_preserved\": true}\n"
+        }
+      ],
+      "crypto": false,
+      "passed": true,
+      "source_http": 0
+    },
+    "original_six_definitions_unchanged": true,
+    "owner_api_gets": 65,
+    "post_release_valuation": "SUCCEEDED",
+    "scheduler_generation": 68,
+    "source_status": "PARTIAL",
+    "summary_count": 58,
+    "timers_active": 5
+  },
+  "verified_at": "2026-11-06T05:35:45.210096+00:00"
+}
