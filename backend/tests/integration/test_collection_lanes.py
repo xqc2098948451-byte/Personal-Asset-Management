@@ -20,7 +20,8 @@ def test_native_worker_uses_bounded_cgroup_and_stops_unit_at_deadline(monkeypatc
     packet=json.dumps(dict(run_id='01234567-1234-1234-1234-123456789abc',owner='test',generation=2))
     assert supervisor.launch('abc-bond',['/approved/python','-I','-B','sealed.py'],until,env={'PAM_COLLECTION_RUN':packet})
     command=calls[0]
-    assert 'Slice=pam-trial-collection.slice'in command and 'BindsTo=pam-scheduler.service'in command
+    assert 'Slice=pam-trial-collection.slice'in command and 'Requisite=pam-scheduler.service'in command
+    assert 'PartOf=pam-scheduler.service'in command and not any(v.startswith('BindsTo=')for v in command)
     assert 'KillMode=control-group'in command and 'KillSignal=SIGKILL'in command
     assert any(item.startswith('RuntimeMaxSec=')for item in command)
     supervisor.poll(at=until)

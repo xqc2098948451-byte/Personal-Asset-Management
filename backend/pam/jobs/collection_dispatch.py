@@ -20,8 +20,9 @@ class ProcessSupervisor:
             unit=f'pam-collection-{lane}-{run_id}.service'
             seconds=max(.001,(deadline-datetime.now(timezone.utc)).total_seconds())
             command=['systemd-run','--user','--wait','--pipe','--service-type=exec','--collect','--unit='+unit,
-                '-p','Slice=pam-trial-collection.slice','-p','BindsTo=pam-scheduler.service',
-                '-p','After=pam-scheduler.service','-p','KillMode=control-group','-p','KillSignal=SIGKILL',
+                '-p','Slice=pam-trial-collection.slice','-p','Requisite=pam-scheduler.service',
+                '-p','PartOf=pam-scheduler.service','-p','After=pam-scheduler.service',
+                '-p','KillMode=control-group','-p','KillSignal=SIGKILL',
                 '-p','TimeoutStopSec=1s','-p',f'RuntimeMaxSec={seconds:.3f}s',
                 '-p','NoNewPrivileges=yes','-p','UMask=0077',
                 '-p','Environment=TMPDIR=/home/pamtest/pam-wu040/data/tmp',
