@@ -9,7 +9,7 @@ import ManualControls from '../features/read/ManualControls.vue'
 import { bondsData, cashflowsData } from '../features/bonds/contracts'
 import { bondTypes, bondTypeName, filterQuotes, readQuotes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun } from '../features/read/contracts'
-import { amount, reason } from '../features/read/format'
+import { amount, fixedDecimal, reason } from '../features/read/format'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
@@ -78,7 +78,7 @@ function move(n: number) { offset.value += n * pageSize }
         <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
         <div v-else class="table-scroll" tabindex="0" aria-label="债市宝公开报价"><table class="quotes-table">
           <colgroup><col class="quote-name-col"><col class="quote-type-col"><col class="quote-coupon-col"><col class="quote-term-col"><col class="quote-price-col"><col span="3" class="quote-metric-col"></colgroup>
-          <thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th>客户买入价格</th>
+          <thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th class="quote-metric-column" aria-label="客户买入价格（元 / 百元面额）">客户买入价格<small>元 / 百元面额</small></th>
             <th class="quote-metric-column" :aria-sort="selectedSort === 'BUY_ASC' ? 'ascending' : selectedSort === 'BUY_DESC' ? 'descending' : 'none'">
               <button type="button" class="quote-sort-header" :aria-label="`按客户买入 YTM${selectedSort === 'BUY_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'BUY_ASC' ? 'BUY_DESC' : 'BUY_ASC'">
                 <span class="quote-sort-label">客户买入 YTM<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'BUY_ASC' ? '↑' : selectedSort === 'BUY_DESC' ? '↓' : '↕' }}</span></span><small>%</small>
@@ -92,7 +92,7 @@ function move(n: number) { offset.value += n * pageSize }
             </th>
           </tr></thead><tbody>
           <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row">{{ row.instrument_code }}<small>{{ row.name }}</small></th><td>{{ bondTypeName(row.type) }}</td><td>{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td>{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
-            <td data-price-side="CLIENT_BUY">{{ amount(row.client_buy_price.value, row.client_buy_price.unit) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
+            <td class="quote-metric-column" data-price-side="CLIENT_BUY">{{ row.client_buy_price.value === null ? '未提供' : fixedDecimal(row.client_buy_price.value, 2) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
             <td class="quote-metric-column">{{ amount(row.client_buy_ytm.value, row.client_buy_ytm.unit, 2) }}<small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
             <td class="quote-metric-column">{{ amount(row.client_buy_ytm.modified_duration, 'years', 2) }}</td><td class="quote-metric-column">{{ amount(row.client_buy_ytm.dv01_per_100, 'CNY_PER_1BP', 2) }}</td>
           </tr></tbody></table></div>
@@ -126,8 +126,7 @@ function move(n: number) { offset.value += n * pageSize }
 .quote-type-col { width: 12%; }
 .quote-coupon-col { width: 8%; }
 .quote-term-col { width: 10%; }
-.quote-price-col { width: 16%; }
-.quote-metric-col { width: 13%; }
+.quote-price-col, .quote-metric-col { width: 13.75%; }
 .quotes-table tbody td { vertical-align: middle; }
 .quotes-table .quote-metric-column { text-align: center; vertical-align: middle; }
 .quotes-table thead .quote-metric-column { padding-top: 14px; padding-bottom: 14px; }
