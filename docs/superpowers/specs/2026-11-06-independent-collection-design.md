@@ -1,6 +1,6 @@
 # 独立采集与变化监测设计
 
-状态：`OWNER_CHOICES_CONFIRMED / DESIGN_REVIEWED / NOT_IMPLEMENTED`。
+状态：`IMPLEMENTED / TEST_RUNTIME_DEPLOYED / NATURAL_COVERAGE_PENDING`。Owner后续授权实施，实际接入与保留缺口见[实施记录](../../implementation/INDEPENDENT-COLLECTION-20261106.md)。下方旧基线和评估语气为设计阶段历史，不代表当前仍未实施。
 
 基线：仓库 `52af69a847a12e88ef15deeffe02e0f2a1d90164`。本文件记录2026-11-06对话中确认的设计，不表示运行配置已切换。业务/UI当前仍为cdec0fbd，三个维护入口为22d27daf，以实际部署回执及协调文件为准。
 

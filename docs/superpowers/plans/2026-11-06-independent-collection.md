@@ -8,7 +8,7 @@
 
 **Tech Stack:** 现有Python/Django、SQLite、APScheduler、Linux user systemd、Vue/TypeScript。
 
-**Spec:** [已确认设计](../specs/2026-11-06-independent-collection-design.md)。Owner已授权实施。Task1—5核心代码和有限回归完成，Task6原生接线与实际切换进行中；尚未切换服务器。
+**Spec:** [已确认设计](../specs/2026-11-06-independent-collection-design.md)。Task1—5实现及定向验证完成，Task6原生证明/实际切换/启动热修完成；完整自然来源覆盖仍PENDING。[实际记录](../../implementation/INDEPENDENT-COLLECTION-20261106.md)优先于下方设计阶段估算与未勾选清单。
 
 ## Global Constraints
 

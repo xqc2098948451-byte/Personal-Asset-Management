@@ -78,7 +78,7 @@ def test_atomic_snapshot_two_sides_and_body_pin(env):
         target_identity=result.snapshot.raw_evidence.body_id).exists()
 
 
-@pytest.mark.skipif(__import__('os').name!='posix',reason='Actual raw publication requires Linux; exercised by the bounded native graph')
+@pytest.mark.skipif(__import__('os').name!='posix',reason='Linux-only isolated raw publication; no native PASS inferred from the entry graph')
 def test_independent_unchanged_raw_reuses_current_business_snapshot(env):
     from pam.jobs.collection_context import worker_context
     # Other codes may retain a different accepted fallback snapshot.
