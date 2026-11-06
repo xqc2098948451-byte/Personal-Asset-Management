@@ -909,3 +909,4 @@ from .intraday_reference_models import IntradayReferenceAttempt, IntradayReferen
 from .fund_fee_models import FundFeeAttempt, FundFeeSnapshot, FundFeeResult
 from .fund_product_summary_models import (FundProductSummaryAttempt, FundProductSummaryEvidence,
     FundProductSummarySnapshot, FundProductSummaryResult)
+from .fund_return_models import FundReturnEvidence, FundReturnInput, FundReturnComparison, FundReturnAttempt, FundReturnResult

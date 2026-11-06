@@ -1,0 +1,48 @@
+"""Report comparison projection closure; references resolve inside the archive."""
+from hashlib import sha256
+from uuid import UUID
+from .restore import RestoreInvalid
+
+TABLES={
+ 'market_fundreturnevidence':tuple('id request_url body_id captured_at'.split()),
+ 'market_fundreturninput':tuple('id kind identity period payload payload_hash evidence_id observed_at'.split()),
+ 'market_fundreturncomparison':tuple('id index period payload payload_hash observed_at'.split()),
+ 'market_fundreturnattempt':tuple('id request_key slot_at claimed_at'.split()),
+ 'market_fundreturnresult':tuple('id attempt_id status reason evidence_id completed_at retry_at'.split())}
+
+
+def validate_objects(objects,cutoff):
+    fields=('captured_at','observed_at','observed_at','claimed_at','completed_at')
+    for table,field in zip(TABLES,fields,strict=True):
+        for obj in objects[table].values():
+            obj.clean()
+            if getattr(obj,field)>cutoff:raise ValueError('Fund return record after archive cutoff')
+    inputs=objects['market_fundreturninput']
+    for comparison in objects['market_fundreturncomparison'].values():
+        for declared in comparison.payload['inputs']:
+            row=inputs.get(UUID(declared['id']).hex)
+            if row is None or (row.kind,row.identity,row.period,row.payload,row.payload_hash,str(row.evidence_id),row.evidence.body_id,row.evidence.request_url)!=(
+                    declared['kind'],declared['identity'],declared['period'],declared['payload'],declared['input_hash'],declared['evidence_id'],declared['body_sha256'],declared['source_url']) or row.observed_at>comparison.observed_at:
+                raise ValueError('Fund return input closure differs')
+
+
+def validate_originals(objects,read_body):
+    from pam.market.fund_return_parsers import extract_report_pdf,parse_domestic_report,parse_us_factsheet,parse_fx_endpoint
+    from pam.market.fund_return_contracts import share_scope
+    texts={};parsed={}
+    for row in objects['market_fundreturninput'].values():
+        body=read_body(row.evidence.body_id)
+        if sha256(body).hexdigest()!=row.evidence.body_id:raise RestoreInvalid('Fund return raw hash differs')
+        if row.kind=='FX':
+            if row.payload!=parse_fx_endpoint(body,row.identity):raise RestoreInvalid('Fund return FX original differs')
+            continue
+        if row.evidence.body_id not in texts:texts[row.evidence.body_id]=extract_report_pdf(body)
+        key=(row.kind,row.evidence.body_id,row.period)
+        if key not in parsed:
+            if row.kind=='DOMESTIC':
+                parent=share_scope()[row.identity]['parent_code']
+                parsed[key]={r['share_code']:r for r in parse_domestic_report(parent,row.period,texts[row.evidence.body_id])}
+            else:parsed[key]=parse_us_factsheet(row.identity,row.period,texts[row.evidence.body_id])
+        value=parsed[key][row.identity] if row.kind=='DOMESTIC' else parsed[key]
+        if value['nav_return_pct']!=row.payload['nav_return_pct'] or value['reason']!=row.payload.get('reason'):
+            raise RestoreInvalid('Fund return performance original differs')

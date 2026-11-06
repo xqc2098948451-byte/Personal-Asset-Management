@@ -39,6 +39,8 @@ def source_batch_handler(profile,handler):
         extra={product_scope.JOB_KEY} if product_scope.enabled(profile) else set()
         from . import collection_scope
         if collection_scope.enabled(profile):extra|={'yield-curve-refresh'}
+        from pam.market import fund_return_scope
+        if fund_return_scope.enabled(profile):extra|={fund_return_scope.JOB_KEY}
         if run.definition.job_key not in SOURCE_JOB_KEYS | extra:raise ValueError('Source batch handler required.')
         token=_source_batch.set(_source_batch_identity(profile,context))
         try:result=handler(context)

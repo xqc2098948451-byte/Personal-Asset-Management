@@ -20,7 +20,8 @@ def main():
     reader=PdfReader(io.BytesIO(raw),strict=True)
     if reader.is_encrypted or not 0<len(reader.pages)<=512:return 1
     text=''
-    for page in list(reader.pages)[:24]:
+    for index in range(min(24,len(reader.pages))):
+        page=reader.pages[index]
         text+=(page.extract_text() or '')+'\n\f\n'
         if len(text)>600_000:return 1
     if not text.strip():return 1

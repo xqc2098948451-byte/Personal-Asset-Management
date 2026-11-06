@@ -9,16 +9,21 @@ from pam.market.trading_calendars import evaluate_calendar
 SHANGHAI=ZoneInfo('Asia/Shanghai')
 FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees')
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
-LANES=FUND_LANES+('abc-bond','yield-curve','valuation')+REFERENCE_LANES
+LANES=FUND_LANES+('abc-bond','yield-curve','valuation','fund-returns')+REFERENCE_LANES
 JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
     'purchase-constraint-refresh':'fund-announcements','fund-product-summary-refresh':'fund-fees',
-    'bond-quote-refresh':'abc-bond','yield-curve-refresh':'yield-curve','valuation-risk-refresh':'valuation'}
+    'bond-quote-refresh':'abc-bond','yield-curve-refresh':'yield-curve','valuation-risk-refresh':'valuation',
+    'fund-return-refresh':'fund-returns'}
 
 
 def slots(lane: str, day: date) -> tuple[datetime,...]:
     if lane not in LANES or type(day)is not date:
         raise ValueError('COLLECTION_LANE_OR_DAY')
     start=datetime.combine(day,time(),tzinfo=SHANGHAI)
+    if lane=='fund-returns':
+        from .report_collection_schedule import report_check_due
+        at=(start+timedelta(hours=20)).astimezone(timezone.utc)
+        return (at,) if any(report_check_due(at,report_kind=kind,period_complete=False) for kind in ('QUARTERLY','ANNUAL')) else ()
     if lane in FUND_LANES:
         local=[start+timedelta(hours=h)for h in range(18,23)]
     elif lane in ('abc-bond','yield-curve'):

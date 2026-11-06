@@ -1,0 +1,154 @@
+"""Bounded report checks; existing lease/host admission, no private API or retry loop."""
+from datetime import datetime,date,timedelta,timezone
+from email.utils import parsedate_to_datetime
+import ipaddress,time
+from urllib.parse import urlsplit,urlencode
+import httpx
+from django.core.exceptions import ValidationError
+from pam.core.values import utc_now,require_utc
+from pam.core.transactions import run_short_write
+from pam.jobs.report_collection_schedule import report_check_due,SHANGHAI
+from . import fund_return_scope as scope
+from .fund_return_contracts import catalog_data,share_scope,INDEX_TICKERS,period_bounds
+from .fund_return_parsers import parse_report_catalogue,parse_domestic_report,parse_us_factsheet,parse_fx_endpoint,extract_report_pdf
+from .fund_return_store import US_URLS,source_kind,archive_evidence,accept_input,publish_comparison
+
+
+def target_periods(at):
+    local=at.astimezone(SHANGHAI);q=(local.month-1)//3
+    return ((f'{local.year}Q{q}' if q else f'{local.year-1}Q4'),f'{local.year-1}Y')
+
+
+def period_complete(period,at):
+    from .fund_return_models import FundReturnInput
+    bounds=period_bounds(period);latest={}
+    for r in FundReturnInput.objects.filter(period=period,observed_at__lte=at).order_by('-observed_at','-id'):
+        latest.setdefault((r.kind,r.identity),r.payload)
+    return all(latest.get((kind,key),{}).get('nav_return_pct') is not None for kind,keys in (
+        ('DOMESTIC',share_scope()),('BENCHMARK',INDEX_TICKERS.values())) for key in keys) and all(('FX',day) in latest for day in (bounds['base'],bounds['end']))
+
+
+def public_fetch(url,guard):
+    """Exact fixed anonymous endpoints, fresh empty cookies, no redirects/retries."""
+    source_kind(url);u=urlsplit(url)
+    if u.hostname=='eid.csrc.gov.cn':
+        from .eid_transport import LiveEIDRequest,EIDHTTP
+        from .collection_reports import assert_eid_host_available
+        assert_eid_host_available(utc_now())
+        if source_kind(url)=='CATALOG':
+            parent=next(p for p,r in catalog_data()['parents'].items() if 'fundId='+r['fund_id']==u.query)
+            request=LiveEIDRequest.detail(parent)
+        else:request=LiveEIDRequest.document(next(iter(catalog_data()['parents'])),u.query.split('=')[1])
+        return EIDHTTP(scheme=u.scheme,clock=utc_now).get(request,guard=guard)
+    from .http import public_addresses,PublicResponse
+    from pam.jobs.collection_context import wait_for_host
+    addresses=public_addresses(u.hostname)
+    if not addresses or any(not ipaddress.ip_address(a).is_global for a in addresses):raise ValueError('FUND_RETURN_DNS')
+    wait_for_host(u.hostname,guard);guard();started=time.monotonic()
+    with httpx.Client(auth=None,cookies={},trust_env=False,follow_redirects=False,
+            timeout=httpx.Timeout(30,connect=10),limits=httpx.Limits(max_connections=1,max_keepalive_connections=0)) as client:
+        with client.stream('GET',url,headers={'Accept':'application/pdf,text/html','User-Agent':'PAM public report comparison/1'}) as response:
+            # A Retry-After also defers to the next approved slot; never retry here.
+            if response.is_redirect:raise ValueError('FUND_RETURN_REDIRECT')
+            response.raise_for_status();chunks=[];size=0
+            for chunk in response.iter_bytes(65536):
+                guard();size+=len(chunk)
+                if size>16*1024*1024 or time.monotonic()-started>30:raise ValueError('FUND_RETURN_RESPONSE_LIMIT')
+                chunks.append(chunk)
+            return PublicResponse(b''.join(chunks),dict(response.headers),url,utc_now())
+
+
+def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
+    from .fund_return_models import FundReturnAttempt as Attempt,FundReturnResult as Result,FundReturnEvidence as Evidence,FundReturnInput as Input
+    totals=dict(status='DISABLED',attempted=0,succeeded=0,failed=0)
+    if not scope.enabled():return totals
+    require_utc(at);require_utc(slot_at)
+    if not slot_at<=at<slot_at+timedelta(minutes=15):raise ValueError('FUND_RETURN_SLOT')
+    scope.require_live_setting();periods=[p for p in target_periods(slot_at) if report_check_due(slot_at,report_kind=period_bounds(p)['kind'],period_complete=period_complete(p,at))]
+    if not periods:return {**totals,'status':'NOT_DUE'}
+    until=slot_at+timedelta(minutes=15);wire=fetch or public_fetch;cache={}
+    def check():
+        guard();scope.recheck_config();scope.require_live_setting()
+        if not slot_at<=utc_now()<until:raise ValueError('FUND_RETURN_EXPIRED')
+    def writing():write_guard();scope.require_live_setting()
+    def get(url):
+        check()
+        if url in cache:return cache[url]
+        # Catalogue reuse is exact parent + current approved slot only.
+        if source_kind(url)=='CATALOG':
+            from .models import FundDisclosure
+            parent=next(p for p,r in catalog_data()['parents'].items() if 'fundId='+r['fund_id']==urlsplit(url).query)
+            shared=FundDisclosure.objects.filter(kind='METADATA',parent_code=parent,observed_at__gte=slot_at,observed_at__lte=utc_now()).select_related('evidence__body').order_by('-observed_at','-id').first()
+            if shared:
+                body=store.read(shared.evidence.body_id)
+                cache[url]=archive_evidence(body=body,url=url,captured_at=shared.evidence.fetched_at,store=store,write_guard=writing)
+                return cache[url]
+        if source_kind(url)=='DOMESTIC':
+            saved=Evidence.objects.filter(request_url=url).select_related('body').order_by('-captured_at','-id').first()
+            if saved:
+                store.read(saved.body_id);cache[url]=saved;return saved
+        key=urlsplit(url).hostname+'/'+urlsplit(url).path.rsplit('/',1)[-1]+'/'+__import__('hashlib').sha256(url.encode()).hexdigest()
+        if Result.objects.filter(attempt__request_key__startswith=urlsplit(url).hostname+'/',retry_at__gt=utc_now()).exists():
+            cache[url]=None;return None
+        def claim():
+            writing()
+            if Attempt.objects.filter(request_key=key,slot_at=slot_at).exists():return None
+            if totals['attempted']>=128:raise ValueError('FUND_RETURN_REQUEST_BUDGET')
+            return Attempt.objects.create(request_key=key,slot_at=slot_at,claimed_at=utc_now())
+        attempt=run_short_write(claim)
+        if attempt is None:cache[url]=None;return None
+        totals['attempted']+=1;evidence=None;retry_at=None
+        try:
+            check();response=wire(url,check);check()
+            if response.url!=url or not attempt.claimed_at<=response.fetched_at<=utc_now():raise ValueError('FUND_RETURN_RESPONSE_BINDING')
+            evidence=archive_evidence(body=response.body,url=url,captured_at=response.fetched_at,store=store,write_guard=writing)
+            totals['succeeded']+=1
+        except (ValueError,TypeError,KeyError,httpx.HTTPError,ValidationError) as exc:
+            totals['failed']+=1
+            if isinstance(exc,httpx.HTTPStatusError):
+                header=exc.response.headers.get('Retry-After','')
+                try:
+                    retry_at=utc_now()+timedelta(seconds=int(header)) if header.isdigit() else parsedate_to_datetime(header).astimezone(timezone.utc)
+                    if retry_at<=utc_now():retry_at=None
+                except (ValueError,TypeError,OverflowError):retry_at=None
+        def finish():
+            writing();Result.objects.create(attempt=attempt,status='SUCCEEDED' if evidence else 'FAILED',
+                reason='FUND_RETURN_RAW_CAPTURED' if evidence else 'FUND_RETURN_FETCH_FAILED',evidence=evidence,completed_at=utc_now(),retry_at=retry_at)
+        run_short_write(finish);cache[url]=evidence;return evidence
+    parents=sorted({r['parent_code'] for r in share_scope().values()})
+    for parent in parents:
+        catalog=get('http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId='+catalog_data()['parents'][parent]['fund_id'])
+        if catalog is None:continue
+        try:reports=parse_report_catalogue(parent,store.read(catalog.body_id),at.astimezone(SHANGHAI).date())
+        except (ValueError,UnicodeError):totals['failed']+=1;continue
+        for period in periods:
+            versions=[r for r in reports if r['period']==period]
+            if not versions:continue
+            selected=max(versions,key=lambda r:(r['publication_date'],int(r['instance_id'])))
+            evidence=get(selected['source_url'])
+            if evidence is None:continue
+            try:
+                for row in parse_domestic_report(parent,period,extract_report_pdf(store.read(evidence.body_id))):
+                    accept_input('DOMESTIC',row['share_code'],period,dict(nav_return_pct=row['nav_return_pct'],publication_date=selected['publication_date'],reason=row['reason']),evidence,observed_at=utc_now(),write_guard=writing)
+            except (ValueError,UnicodeError,ValidationError):totals['failed']+=1
+    for period in periods:
+        bounds=period_bounds(period)
+        for ticker in INDEX_TICKERS.values():
+            latest=Input.objects.filter(kind='BENCHMARK',identity=ticker,period=period).order_by('-observed_at','-id').first()
+            if latest and latest.payload['nav_return_pct'] is not None:continue
+            url=next(u for u in US_URLS if ('invesco' in u if ticker=='QQQM' else 'p968.pdf' in u if period.endswith('Y') else 'F0968.pdf' in u))
+            evidence=get(url)
+            if evidence is None:continue
+            try:
+                parsed=parse_us_factsheet(ticker,period,extract_report_pdf(store.read(evidence.body_id)))
+                accept_input('BENCHMARK',ticker,period,dict(nav_return_pct=parsed['nav_return_pct'],reason=parsed['reason'],as_of_date=bounds['end']),evidence,observed_at=utc_now(),write_guard=writing)
+            except (ValueError,UnicodeError,ValidationError):totals['failed']+=1
+        for endpoint in (bounds['base'],bounds['end']):
+            if Input.objects.filter(kind='FX',identity=endpoint,period=period).exists():continue
+            query=urlencode(dict(startDate=(date.fromisoformat(endpoint)-timedelta(days=14)).isoformat(),endDate=endpoint,queryYN='true'))
+            evidence=get('https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do?'+query)
+            if evidence is None:continue
+            try:accept_input('FX',endpoint,period,parse_fx_endpoint(store.read(evidence.body_id),endpoint),evidence,observed_at=utc_now(),write_guard=writing)
+            except (ValueError,UnicodeError,ValidationError):totals['failed']+=1
+        for index in INDEX_TICKERS:check();publish_comparison(index,period,at=utc_now(),write_guard=writing)
+    totals['status']='COMPLETED';return totals

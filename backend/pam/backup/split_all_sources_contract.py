@@ -73,6 +73,8 @@ PRODUCT_SUMMARY_TABLES = {
 'market_fundproductsummaryresult': tuple('id attempt_id status reason completed_at snapshot_id'.split()),
 }
 TABLES.update(PRODUCT_SUMMARY_TABLES)
+from .fund_returns import TABLES as FUND_RETURN_TABLES
+TABLES.update(FUND_RETURN_TABLES)
 
 YIELD_RUNTIME_AUDIT = {
 'market_yieldcollectionattempt': tuple('id local_date claimed_at source_key request_budget'.split()),
@@ -91,7 +93,7 @@ AUDIT_ONLY = {**legacy.AUDIT_ONLY, **YIELD_RUNTIME_AUDIT,
 UNSUPPORTED = ('bondquoterefreshstate',)
 
 
-OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',*PRODUCT_SUMMARY_TABLES)
+OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES)
 
 
 def records(tables, table):
@@ -117,6 +119,9 @@ def validate_tables(tables):
     if attempt in tables and tables[attempt]['columns']==list(TABLES[attempt][:-1]):
         allowlist={**allowlist,attempt:TABLES[attempt][:-1]}
     present=set(PRODUCT_SUMMARY_TABLES)&set(tables)
+    returns=set(FUND_RETURN_TABLES)&set(tables)
+    if returns and (returns!=set(FUND_RETURN_TABLES) or present!=set(PRODUCT_SUMMARY_TABLES)):
+        raise RestoreInvalid('MARKET_LATEST impossible fund-return schema prefix.')
     if present and (present!=set(PRODUCT_SUMMARY_TABLES) or 'market_intradayreferencesnapshot' not in tables):
         raise RestoreInvalid('MARKET_LATEST impossible product-summary schema prefix.')
     if 'market_intradayreferencesnapshot' in tables and 'market_fundfeesnapshot' not in tables:
@@ -174,7 +179,7 @@ def _objects(tables):
 
 
 NEW_OWNERS = frozenset(('wu014-fund-universe','wu016-purchase-constraints','WU017_BOND_QUOTE',
-    'SOURCE05_SOURCE_VALIDATION','bond-contract-current','bond-contract-validation','bond-contract-history','bond-reference-current','fund-live-disclosures','EID_PRODUCT_SUMMARY_HISTORY'))
+    'SOURCE05_SOURCE_VALIDATION','bond-contract-current','bond-contract-validation','bond-contract-history','bond-reference-current','fund-live-disclosures','EID_PRODUCT_SUMMARY_HISTORY','FUND_RETURN_HISTORY'))
 
 
 def _table(table, rows):
@@ -233,6 +238,10 @@ def _owner_supported(owner, reference, tables, personal_tables):
         kind,sep,identity=reference.partition(':')
         try: return kind=='EID_SUMMARY' and bool(sep) and has('market_fundproductsummaryevidence','id',UUID(identity).hex)
         except (ValueError,TypeError): return False
+    elif owner=='FUND_RETURN_HISTORY':
+        kind,sep,identity=reference.partition(':')
+        try:return kind=='FUND_RETURN' and bool(sep) and has('market_fundreturnevidence','id',UUID(identity).hex)
+        except (ValueError,TypeError):return False
     elif owner=='SOURCE05_SOURCE_VALIDATION':
         for row in records(tables,'market_rawbodywriteintent'):
             if row['state']!='PUBLISHED' or row['published_evidence_id'] is None: continue
@@ -338,6 +347,8 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 or any(getattr(body,k) is not None for k in TABLES['market_rawbody'][3:])): raise ValueError('Required raw unavailable')
         # Each clean method here is archive-local, with no ORM query. Related
         # objects were resolved above; the archive cannot cause a live DB read.
+        from .fund_returns import validate_objects as validate_returns
+        validate_returns(objects,cutoff)
         for table in (*PRODUCT_SUMMARY_TABLES,'market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
             'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
@@ -463,6 +474,8 @@ def validate_projection_extra(projection,tables):
 
 
 def validate_body_provenance(tables, read_body, snapshot_at):
+    from .fund_returns import validate_originals as validate_return_originals
+    validate_return_originals(_objects(tables),read_body)
     from .product_summaries import validate_originals
     validate_originals(_objects(tables),read_body)
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
@@ -575,7 +588,7 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
     def take(t,r): selected[t].add(r[TABLES[t][0]])
     # These originals have explicit permanent historical protection: future
     # fee checks and accepted plan snapshots can refer to any old document.
-    for table in PRODUCT_SUMMARY_TABLES:
+    for table in (*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES):
         for row in rows[table]: take(table,row)
     for code in {r['code'] for r in rows['market_fundfeesnapshot']}:
         values=[r for r in rows['market_fundfeesnapshot'] if r['code']==code]
@@ -783,7 +796,7 @@ def import_projection(database, tables):
             ') VALUES ('+','.join('?' for _ in columns)+')',[row[c] for c in columns])
         allowed.clear()
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
-        'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,'market_rawmarketevidence','market_observation',
+        'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,'market_rawmarketevidence','market_observation',
         'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord','market_funddisclosure',
         'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',
         'market_funduniversesnapshot','market_funduniversemember','market_funduniverseartifact',

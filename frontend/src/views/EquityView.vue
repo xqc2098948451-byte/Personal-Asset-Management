@@ -4,6 +4,7 @@ import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import MarketReferenceCards from '../components/MarketReferenceCards.vue'
+import FundReturnComparison from '../components/FundReturnComparison.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
@@ -92,6 +93,7 @@ useAutoRefresh(refresh, () => page.busy.value || pool.busy.value || fees.busy.va
 </script>
 <template><div class="read-page">
   <MarketReferenceCards group="equity" :transport="client" />
+  <FundReturnComparison :transport="client" />
   <ManualControls ref="manual" contextual module="equity" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">

@@ -53,6 +53,10 @@ def install(delegate,outer_command):
         # Remove the superseded platform-fee extension; official fee summaries
         # already have their own handler. Each child builds its own collectors.
         handlers['fund-universe-refresh']=trial_runtime.source_batch_handler(profile,unwrap(handlers['fund-universe-refresh']))
+        from pam.market import fund_return_scope
+        if fund_return_scope.enabled(profile):
+            from .fund_returns import return_handler
+            handlers[fund_return_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,return_handler(profile))
         return handlers
     delegate.build_handlers=build
     trial_runtime.TrialSchedulerRuntime=IndependentSchedulerRuntime

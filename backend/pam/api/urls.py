@@ -6,6 +6,7 @@ from . import system, bond_market, calendars
 from .daily_references import daily_references
 from . import fund_checks
 from .fund_fees import fund_fees
+from .fund_returns import fund_returns
 from .fund_product_summary import fund_product_summary
 
 app_name = 'asset_read'
@@ -28,6 +29,7 @@ urlpatterns = [
     path('holdings/', holdings.holdings, name='holdings'),
     path('equity/', equity.equity, name='equity'),
     path('equity/fund-pool/', equity.fund_pool, name='fund-pool'),
+    path('equity/fund-returns/', fund_returns, name='fund-returns'),
     path('bonds/', bonds.bonds, name='bonds'),
     path('bonds/market-data/', bond_market.market_data, name='bond-market-data'),
     path('bonds/quotes/', bonds.quotes, name='bond-quotes'),

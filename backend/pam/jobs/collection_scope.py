@@ -15,7 +15,7 @@ _value=None
 _binding=None
 FIELDS=('id job_key handler_key enabled config_version config version_bindings start_at interval_seconds '
     'missed_policy misfire_grace_seconds max_attempts').split()
-BASE_KEYS=set(JOB_LANES)-{'yield-curve-refresh'}|{'bond-contract-refresh'}
+BASE_KEYS=set(JOB_LANES)-{'yield-curve-refresh','fund-return-refresh'}|{'bond-contract-refresh'}
 
 
 def encoded(value):return json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
@@ -61,7 +61,10 @@ def enabled(profile=None):
 
 def expected_rows():
     if not enabled():raise ValueError('COLLECTION_SCOPE_DISABLED')
-    return deepcopy(_value['definitions_after'])
+    from pam.market import fund_return_scope
+    rows=deepcopy(_value['definitions_after'])
+    if fund_return_scope.enabled():rows.append(fund_return_scope.job_row())
+    return sorted(rows,key=lambda r:r['job_key'])
 
 
 def expected_fields():
@@ -74,6 +77,8 @@ def require_live_setting():
     row=SystemSetting.objects.filter(pk=KEY).values('value','version').first()
     if not enabled()or row is None or row['version']!=1 or encoded(row['value'])!=encoded(_value):
         raise ValueError('COLLECTION_SETTING_MISMATCH')
+    from pam.market import fund_return_scope
+    if fund_return_scope.enabled():fund_return_scope.recheck_config();fund_return_scope.require_live_setting()
 
 
 def load_from_config(config_root,*,profile=None):
@@ -103,6 +108,8 @@ def require_setting(database):
     row=database.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?',(KEY,)).fetchone()
     if not enabled()or row is None or row[0]!=1 or encoded(json.loads(row[1]))!=encoded(_value):
         raise ValueError('COLLECTION_SETTING_MISMATCH')
+    from pam.market import fund_return_scope
+    if fund_return_scope.enabled():fund_return_scope.require_setting(database)
 
 
 def validate_original(original):
@@ -111,4 +118,6 @@ def validate_original(original):
     if before!=original:raise ValueError('COLLECTION_PREDECESSOR_LINEAGE_MISMATCH')
 
 
-def active_lanes():return dict(JOB_LANES)
+def active_lanes():
+    from pam.market import fund_return_scope
+    return {k:v for k,v in JOB_LANES.items() if k!='fund-return-refresh' or fund_return_scope.enabled()}
