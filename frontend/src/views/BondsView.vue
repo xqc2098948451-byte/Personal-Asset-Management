@@ -76,13 +76,25 @@ function move(n: number) { offset.value += n * pageSize }
         <p class="read-note">行情中的 YTM、修正久期和每百元面额 DV01 均按客户买入价格计算；持仓估值仍按客户卖出价格计算。指标为按合同日期的系统测算，未计入兑付日顺延及特殊选择权，资料不足时保留空值及原因。</p>
         <p v-if="!quoteValue.data.length" class="read-empty">暂无已接受的公开报价；不据此推断停牌或全市场覆盖。</p>
         <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
-        <div v-else class="table-scroll" tabindex="0" aria-label="债市宝公开报价"><table class="quotes-table"><thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th>客户买入价格</th><th class="numeric quote-buy-ytm-column" :aria-sort="selectedSort === 'BUY_ASC' ? 'ascending' : selectedSort === 'BUY_DESC' ? 'descending' : 'none'"><button type="button" class="quote-sort-header" :aria-label="`按客户买入 YTM${selectedSort === 'BUY_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'BUY_ASC' ? 'BUY_DESC' : 'BUY_ASC'">客户买入 YTM<span aria-hidden="true">{{ selectedSort === 'BUY_ASC' ? '↑' : selectedSort === 'BUY_DESC' ? '↓' : '↕' }}</span></button></th><th>修正久期（年）</th>
-          <th class="numeric" :aria-sort="selectedSort === 'DV01_ASC' ? 'ascending' : selectedSort === 'DV01_DESC' ? 'descending' : 'none'"><button type="button" class="quote-sort-header" :aria-label="`按 DV01 ${selectedSort === 'DV01_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'DV01_ASC' ? 'DV01_DESC' : 'DV01_ASC'">DV01（元 / 百元面额 / 1bp）<span aria-hidden="true">{{ selectedSort === 'DV01_ASC' ? '↑' : selectedSort === 'DV01_DESC' ? '↓' : '↕' }}</span></button></th>
-        </tr></thead><tbody>
+        <div v-else class="table-scroll" tabindex="0" aria-label="债市宝公开报价"><table class="quotes-table">
+          <colgroup><col class="quote-name-col"><col class="quote-type-col"><col class="quote-coupon-col"><col class="quote-term-col"><col class="quote-price-col"><col span="3" class="quote-metric-col"></colgroup>
+          <thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th>客户买入价格</th>
+            <th class="quote-metric-column" :aria-sort="selectedSort === 'BUY_ASC' ? 'ascending' : selectedSort === 'BUY_DESC' ? 'descending' : 'none'">
+              <button type="button" class="quote-sort-header" :aria-label="`按客户买入 YTM${selectedSort === 'BUY_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'BUY_ASC' ? 'BUY_DESC' : 'BUY_ASC'">
+                <span class="quote-sort-label">客户买入 YTM<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'BUY_ASC' ? '↑' : selectedSort === 'BUY_DESC' ? '↓' : '↕' }}</span></span><small>%</small>
+              </button>
+            </th>
+            <th class="quote-metric-column">修正久期<small>年</small></th>
+            <th class="quote-metric-column" :aria-sort="selectedSort === 'DV01_ASC' ? 'ascending' : selectedSort === 'DV01_DESC' ? 'descending' : 'none'">
+              <button type="button" class="quote-sort-header" :aria-label="`按 DV01 ${selectedSort === 'DV01_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'DV01_ASC' ? 'DV01_DESC' : 'DV01_ASC'">
+                <span class="quote-sort-label">DV01<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'DV01_ASC' ? '↑' : selectedSort === 'DV01_DESC' ? '↓' : '↕' }}</span></span><small>元 / 百元面额 / 1bp</small>
+              </button>
+            </th>
+          </tr></thead><tbody>
           <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row">{{ row.instrument_code }}<small>{{ row.name }}</small></th><td>{{ bondTypeName(row.type) }}</td><td>{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td>{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
             <td data-price-side="CLIENT_BUY">{{ amount(row.client_buy_price.value, row.client_buy_price.unit) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
-            <td class="numeric quote-buy-ytm-column">{{ amount(row.client_buy_ytm.value, row.client_buy_ytm.unit, 2) }}<small>系统计算</small><small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
-            <td>{{ amount(row.client_buy_ytm.modified_duration, 'years', 2) }}</td><td class="numeric">{{ amount(row.client_buy_ytm.dv01_per_100, 'CNY_PER_1BP', 2) }}</td>
+            <td class="quote-metric-column">{{ amount(row.client_buy_ytm.value, row.client_buy_ytm.unit, 2) }}<small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
+            <td class="quote-metric-column">{{ amount(row.client_buy_ytm.modified_duration, 'years', 2) }}</td><td class="quote-metric-column">{{ amount(row.client_buy_ytm.dv01_per_100, 'CNY_PER_1BP', 2) }}</td>
           </tr></tbody></table></div>
         <div v-if="filteredQuotes.length" class="read-actions" aria-label="债券报价分页"><button type="button" :disabled="offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredQuotes.length }} 券</span><button type="button" :disabled="offset + pageSize >= filteredQuotes.length" @click="move(1)">下一页</button></div>
       </template>
@@ -109,9 +121,23 @@ function move(n: number) { offset.value += n * pageSize }
 <style scoped>
 .quote-filters { flex-wrap: nowrap; overflow-x: auto; }
 .quote-filters > * { flex-shrink: 0; }
-.read-page .quotes-table { min-width: 1280px; }
-.quotes-table .quote-buy-ytm-column { min-width: 160px; padding-right: 28px; }
-.quote-sort-header { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.read-page .quotes-table { min-width: 1280px; table-layout: fixed; width: 100%; }
+.quote-name-col { width: 15%; }
+.quote-type-col { width: 12%; }
+.quote-coupon-col { width: 8%; }
+.quote-term-col { width: 10%; }
+.quote-price-col { width: 16%; }
+.quote-metric-col { width: 13%; }
+.quotes-table tbody td { vertical-align: middle; }
+.quotes-table .quote-metric-column { text-align: center; vertical-align: middle; }
+.quotes-table thead .quote-metric-column { padding-top: 14px; padding-bottom: 14px; }
+.quotes-table thead small { font-weight: 400; line-height: 1.4; }
+.quote-sort-header { display: inline-flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.quote-sort-label { position: relative; }
+.quote-sort-icon { position: absolute; left: calc(100% + 6px); color: var(--pam-muted); }
+.quotes-table th[aria-sort="ascending"] .quote-sort-icon, .quotes-table th[aria-sort="descending"] .quote-sort-icon { color: var(--pam-accent); }
+.quote-sort-header:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.quote-sort-header:focus-visible { outline: 2px solid var(--pam-accent); outline-offset: 5px; border-radius: 2px; }
 .quote-sort-header:hover { color: var(--pam-accent); }
 .cashflow-timeline { position: relative; list-style: none; margin: 20px 0 0; padding: 0 0 0 36px; }
 .cashflow-timeline::before { content: ''; position: absolute; top: 7px; bottom: 7px; left: 6px; width: 2px; background: var(--pam-border); }
