@@ -905,4 +905,5 @@ class SourceRefreshAttempt(models.Model):
 
 from .yield_models import YieldBenchmarkSnapshot, YieldCollectionAttempt, YieldWireReceipt, YieldCollectionResult
 from .daily_reference_models import DailyReferenceAttempt, DailyReferenceSnapshot, DailyReferenceResult
+from .intraday_reference_models import IntradayReferenceAttempt, IntradayReferenceSnapshot, IntradayReferenceResult
 from .fund_fee_models import FundFeeAttempt, FundFeeSnapshot, FundFeeResult

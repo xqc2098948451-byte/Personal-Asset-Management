@@ -12,6 +12,7 @@ AT=datetime(2026,11,6,1,tzinfo=timezone.utc).isoformat()
 FEE=('market','0027_fund_fee_references')
 DAILY=('market','0026_daily_market_references')
 MAINLAND=('market','0028_mainland_daily_references')
+INTRADAY=('market','0029_intraday_references')
 
 @pytest.fixture
 def archive(strategy_disk):
@@ -30,9 +31,11 @@ def remove_table(manifest,tables,table):
 @pytest.mark.parametrize('prefix',['before_fee','before_daily','before_yield_runtime'])
 def test_good_archive_does_not_require_future_audits(archive,prefix):
  manifest,tables,pt=deepcopy(archive)
+ remove_table(manifest,tables,'market_intradayreferencesnapshot')
+ for key in('market_intradayreferenceattempt','market_intradayreferenceresult'):del manifest['projection']['audit_only'][key]
  remove_table(manifest,tables,'market_fundfeesnapshot')
  for key in('market_fundfeeattempt','market_fundfeeresult'):del manifest['projection']['audit_only'][key]
- remove={FEE,MAINLAND}
+ remove={FEE,MAINLAND,INTRADAY}
  if prefix!='before_fee':
   remove.add(DAILY);remove_table(manifest,tables,'market_dailyreferencesnapshot')
   for key in('market_dailyreferenceattempt','market_dailyreferenceresult'):del manifest['projection']['audit_only'][key]

@@ -79,3 +79,35 @@ it('rejects mismatched identity, units, missing feeds and fabricated LBMA values
   const missing = references(); missing.data.items.pop()
   expect(() => decodeReferences(missing)).toThrow()
 })
+
+export function intradayReferences() {
+  const old = references()
+  return { schema_version: 'intraday-market-references-v1', data: { evaluated_at: '2026-11-06T02:47:31Z',
+    items: old.data.items.map((row, i) => ({ key: row.key, name: row.name, group: row.group,
+      unit: row.unit, source: row.source, source_url: i === 2 ? 'https://www.sge.com.cn/sjzx/yshqbg' : row.source_url,
+      status: 'AVAILABLE', issue: null, price: '4060.82', change: i === 2 ? null : '-27.98',
+      change_percent: i === 2 ? null : '-0.68431', source_at: i === 2 ? null : '2026-11-06T02:47:00Z',
+      source_date: '2026-11-06', captured_at: '2026-11-06T02:47:31Z', precision: i === 2 ? 'DAY' : 'SECOND',
+      delayed: i === 2, quote_kind: 'INTRADAY', market_state: 'OPEN', request_count: 15 })) } }
+}
+
+it('shows intraday prices and distinguishes source time from date-only delayed SGE checks', async () => {
+  const wrapper = mount(MarketReferenceCards, { props: { group: 'gold', transport: reader(async () => intradayReferences()) } })
+  await flushPromises()
+  expect(wrapper.text()).toContain('交易时段每30分钟更新')
+  expect(wrapper.text()).toContain('4060.82')
+  const sge = wrapper.get('[data-reference-key="SGE_AU9999"]')
+  expect(sge.text()).toContain('延时行情')
+  expect(sge.text()).toContain('未提供具体时分')
+  expect(sge.text()).toContain('最近抓取')
+  expect(sge.text()).not.toContain('涨跌')
+  expect(wrapper.get('[data-reference-key="XAU_CFD"]').text()).toContain('行情时间')
+  wrapper.unmount()
+})
+
+it('rejects invented timestamp precision and excess intraday requests', () => {
+  const bad = intradayReferences(); bad.data.items[2]!.source_at = '2026-11-06T02:47:00Z'
+  expect(() => decodeReferences(bad)).toThrow()
+  const count = intradayReferences(); count.data.items[0]!.request_count = 49
+  expect(() => decodeReferences(count)).toThrow()
+})
