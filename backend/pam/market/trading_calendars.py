@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date, time, timedelta
+from functools import lru_cache
 from types import MappingProxyType
 from zoneinfo import ZoneInfo
 
@@ -82,6 +83,27 @@ class CalendarDecision:
 def _require_date(day):
     if type(day) is not date:
         raise ValueError('An explicit local business date is required.')
+
+
+@lru_cache(maxsize=1)
+def _shared_qdii_markets():
+    from .fund_return_contracts import share_scope
+    return {code:('nyse'if row['target_index']=='SP500'else'nasdaq')
+            for code,row in share_scope().items()}
+
+
+def _shared_qdii_market(code,day):
+    from pam.jobs.calendar_collection_policy import applies_on
+    return _shared_qdii_markets().get(code)if applies_on(day)else None
+
+
+def _shared_subscription_calendar(code,market):
+    from hashlib import sha256
+    parts=(get_calendar('cn_fund_subscription'),get_calendar('us_nyse'if market=='nyse'else'us_nasdaq'))
+    if any(part is None for part in parts)or not _coverage_overlaps(parts):return None
+    version='SHARED-CN-US-V2-'+sha256('|'.join(part.version for part in parts).encode()).hexdigest()[:24]
+    return intersect_calendars(f'fund_{code}_subscription',version,parts,group='us_index_funds',
+                              market=f'fund_{code}_subscription',timezone='Asia/Shanghai',fund_code=code)
 
 
 def get_calendar(identifier,*,at=None,fresh=False):
@@ -183,12 +205,15 @@ def evaluate_group(group, day, *, purpose, market=None, fund_code=None,
     if group == 'bond':
         calendar = get_calendar({'interbank': 'cn_interbank_bond', 'abc_counter': 'abc_counter_bond'}.get(market))
     elif group == 'us_index_funds':
-        known_market = {'017641': 'nyse', '019172': 'nasdaq'}.get(fund_code)
+        known_market = {'017641': 'nyse', '019172': 'nasdaq'}.get(fund_code) or _shared_qdii_market(fund_code,day)
         selected = market or known_market
         if purpose == 'MARKET':
             calendar = get_calendar({'nyse': 'us_nyse', 'nasdaq': 'us_nasdaq'}.get(selected))
         else:
-            calendar = fund_calendar or get_calendar(f'fund_{fund_code}_subscription')
+            calendar = fund_calendar
+            if calendar is None:
+                calendar=(get_calendar(f'fund_{fund_code}_subscription')if fund_code in('017641','019172')
+                          else _shared_subscription_calendar(fund_code,known_market)if known_market else None)
             reason = 'FUND_CALENDAR_UNKNOWN'
             if calendar is not None:
                 underlying = get_calendar({'nyse': 'us_nyse', 'nasdaq': 'us_nasdaq'}.get(selected))
@@ -229,6 +254,8 @@ def evaluate_group(group, day, *, purpose, market=None, fund_code=None,
 def evaluate_dca_subscription(module, fund_code, holding_bucket, day):
     """Use the same fund subscription calendar for DCA scheduling and cashflow writes."""
     _require_date(day)
+    if module=='equity'and _shared_qdii_market(fund_code,day) is not None:
+        return evaluate_group('us_index_funds',day,purpose='SUBSCRIPTION',fund_code=fund_code)
     if module == 'gold':
         return evaluate_group('domestic_gold_low_vol', day, purpose='SUBSCRIPTION',
                               market='sge', fund_code=fund_code)

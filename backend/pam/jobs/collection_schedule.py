@@ -19,6 +19,10 @@ JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata'
 
 def dividend_report_due(day):
     from .report_collection_schedule import report_check_due
+    from . import calendar_collection_policy as policy
+    if policy.applies_on(day):
+        at=datetime.combine(day,time(20),SHANGHAI).astimezone(timezone.utc)
+        return any(report_check_due(at,report_kind=kind,period_complete=False)for kind in('QUARTERLY','ANNUAL'))
     if evaluate_calendar('cn_sse_fund_subscription',day).status!='OPEN':return False
     for offset in range(15):
         candidate=day-timedelta(days=offset)
@@ -41,7 +45,9 @@ def slots(lane: str, day: date) -> tuple[datetime,...]:
         at=(start+timedelta(hours=20)).astimezone(timezone.utc)
         return (at,) if any(report_check_due(at,report_kind=kind,period_complete=False) for kind in ('QUARTERLY','ANNUAL')) else ()
     if lane in FUND_LANES:
-        if lane in('dividend-nav','dividend-fees')and evaluate_calendar('cn_sse_fund_subscription',day).status!='OPEN':return()
+        from . import calendar_collection_policy as policy
+        if (not policy.applies_on(day)and lane in('dividend-nav','dividend-fees')
+                and evaluate_calendar('cn_sse_fund_subscription',day).status!='OPEN'):return()
         local=[start+timedelta(hours=h)for h in range(18,23)]
     elif lane in ('abc-bond','yield-curve'):
         if evaluate_calendar('abc_counter_bond' if lane=='abc-bond' else 'cn_interbank_bond',day).status!='OPEN':return ()
@@ -57,8 +63,8 @@ def slots(lane: str, day: date) -> tuple[datetime,...]:
 def deadline(lane: str, slot: datetime, E: datetime) -> datetime:
     require_utc(slot);require_utc(E)
     if lane not in LANES:raise ValueError('COLLECTION_LANE')
-    seconds=180 if lane in REFERENCE_LANES else 120 if lane=='valuation' else 900
-    return min(slot+timedelta(seconds=seconds),E)
+    from .calendar_collection_policy import effective_deadline
+    return effective_deadline(lane,slot,end=E)
 
 
 def eligible(lane: str, slot: datetime, now: datetime) -> bool:
