@@ -1,4 +1,5 @@
 import catalog from './confirmed-fund-names.json'
+import { goldLabels } from '../gold/names'
 
 type Identity = { share_code: string; parent_code: string; share_class: string; currency: string; manager_name: string | null; target_index: string; share_name?: string | null }
 const names = new Map(catalog.members.map(row => [row.share_code, row]))
@@ -16,7 +17,7 @@ const heldNames: Record<string, string> = {
 export function holdingFundName(code: string | null | undefined): string {
   const saved = names.get(code ?? '')
   if (saved) return saved.kind === 'PARENT' ? `${saved.name}（主基金名称）` : saved.name
-  return heldNames[code ?? ''] ?? '名称未提供'
+  return heldNames[code ?? ''] ?? goldLabels[code ?? '']?.name ?? '名称未提供'
 }
 
 /** Display enrichment only. Never supplies eligibility, NAV or valuation inputs. */

@@ -1,4 +1,5 @@
 import contract from './read-contract.json' with { type: 'json' }
+import goldPool from '../../../backend/tests/fixtures/gold-fund-pool-v1.json' with { type: 'json' }
 
 /** Exported from isolated integrated backend fixtures; never production fallback data. */
 export const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
@@ -8,6 +9,7 @@ export function fixtureTransport(overrides: Record<string, unknown> = {}) {
   const routes: Record<string, unknown> = {
     '/api/v1/overview/': assets.overview, '/api/v1/equity/': assets.equity,
     '/api/v1/gold/': assets.gold, '/api/v1/cash/': assets.cash, '/api/v1/bonds/': assets.bonds,
+    '/api/v1/gold/fund-pool/?kind=quarter': goldPool,
     '/api/v1/bonds/quotes/?limit=50&offset=0': assets.quotes,
     '/api/v1/bonds/cashflows/?limit=50&offset=0': assets.cashflows,
     '/api/v1/risk/': assets.risk, '/api/v1/goals/': assets.goals,

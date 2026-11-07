@@ -1,0 +1,62 @@
+import { expect, test } from '@playwright/test'
+import sample from '../../backend/tests/fixtures/gold-fund-pool-v1.json' with { type: 'json' }
+import { installReads, assertViewport } from './read-support'
+
+test('gold pool bounded desktop/mobile reading, filtering, fee detail and period switch', async ({ page }, info) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
+  await installReads(page)
+  await page.route('**/api/v1/gold/fund-pool/**', async route => {
+    const data = structuredClone(sample)
+    if (new URL(route.request().url()).searchParams.get('kind') === 'annual') {
+      data.selected_kind = 'annual'
+      for (const row of data.rows) {
+        row.comparison.period = null as never
+        row.comparison.nav_return_pct = null
+        row.comparison.publication_date = null
+        for (const column of [row.comparison.report, row.comparison.common]) Object.assign(column, { status: 'PENDING', deviation_pp: null, benchmark_return_pct: null, source: null, reason: 'NO_COMPLETE_PERIOD_REPORT' })
+        Object.assign(row.comparison.report, { benchmark_name: null, benchmark_version: null, benchmark_changed: null, benchmark_change_note: null })
+        row.comparison.common.endpoints = null
+      }
+    }
+    await route.fulfill({ json: data })
+  })
+  await page.goto('/gold')
+  const pool = page.locator('.gold-fund-pool')
+  await expect(pool.locator('tbody tr')).toHaveCount(10)
+  await pool.getByRole('button', { name: '下一页' }).click()
+  await expect(pool.getByText('第 2 / 5 页', { exact: true })).toBeVisible()
+  await pool.getByRole('button', { name: '上一页' }).click()
+  await pool.getByRole('button', { name: 'Au99.99相对收益 ↕' }).click()
+  await expect(pool.locator('tbody tr').first()).toContainText('161116')
+  await pool.getByRole('button', { name: 'Au99.99相对收益 ↕' }).click()
+  await expect(pool.locator('tbody tr').first()).toContainText('007976')
+  for (const width of [1440, 390]) {
+    await assertViewport(page, width)
+    await pool.getByRole('button', { name: '黄金QDII', exact: true }).click()
+    await pool.getByLabel('黄金份额类别').selectOption('C')
+    await pool.getByLabel('搜索黄金基金').fill('007976')
+    await expect(pool.locator('tbody tr')).toHaveCount(1)
+    const benchmarkName = pool.locator('tbody td.numeric').nth(1).locator('small').first()
+    expect(await benchmarkName.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    await pool.getByRole('button', { name: '查看费率' }).click()
+    await expect(pool.locator('pre')).toContainText('基金销售相关费用')
+    await pool.scrollIntoViewIfNeeded()
+    await page.screenshot({ path: info.outputPath(`gold-pool-${width}.png`), fullPage: true })
+    if (width === 390) {
+      await pool.getByRole('button', { name: '收起费率' }).click()
+      await pool.locator('.table-scroll').evaluate(el => { el.scrollLeft = el.scrollWidth })
+      await page.screenshot({ path: info.outputPath('gold-pool-390-comparisons.png'), fullPage: true })
+      await pool.locator('.table-scroll').evaluate(el => { el.scrollLeft = 0 })
+    } else {
+      await pool.getByRole('button', { name: '收起费率' }).click()
+    }
+    await pool.getByLabel('搜索黄金基金').fill('')
+    await pool.getByLabel('黄金份额类别').selectOption('all')
+    await pool.getByRole('button', { name: '全部', exact: true }).click()
+  }
+  await pool.getByLabel('黄金报告期').selectOption('annual')
+  await expect(pool.getByText('暂无已取得的完整年度报告', { exact: true })).toBeVisible()
+  await expect(pool.locator('tbody')).not.toContainText('-8.47')
+  await page.screenshot({ path: info.outputPath('gold-pool-annual-empty-390.png'), fullPage: true })
+  expect(errors).toEqual([])
+})

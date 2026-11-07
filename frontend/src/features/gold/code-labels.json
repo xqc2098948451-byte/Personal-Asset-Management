@@ -1,0 +1,217 @@
+{
+  "164701": {
+    "group": "gold_qdii",
+    "name": "汇添富黄金及贵金属(QDII-LOF-FOF)A",
+    "share_class": "A"
+  },
+  "020341": {
+    "group": "domestic_gold",
+    "name": "工银黄金ETF联接E",
+    "share_class": "E"
+  },
+  "018543": {
+    "group": "gold_qdii",
+    "name": "汇添富黄金及贵金属(QDII-LOF-FOF)C",
+    "share_class": "C"
+  },
+  "021499": {
+    "group": "domestic_gold",
+    "name": "博时黄金ETF联接E",
+    "share_class": "E"
+  },
+  "021740": {
+    "group": "domestic_gold",
+    "name": "前海开源黄金ETF联接C",
+    "share_class": "C"
+  },
+  "008701": {
+    "group": "domestic_gold",
+    "name": "华夏黄金ETF联接A",
+    "share_class": "A"
+  },
+  "008143": {
+    "group": "domestic_gold",
+    "name": "工银黄金ETF联接C",
+    "share_class": "C"
+  },
+  "002963": {
+    "group": "domestic_gold",
+    "name": "易方达黄金ETF联接C",
+    "share_class": "C"
+  },
+  "009033": {
+    "group": "shanghai_gold",
+    "name": "建信上海金ETF联接A",
+    "share_class": "A"
+  },
+  "018391": {
+    "group": "shanghai_gold",
+    "name": "南方上海金ETF发起联接A",
+    "share_class": "A"
+  },
+  "161116": {
+    "group": "gold_qdii",
+    "name": "易方达黄金主题（QDII-LOF-FOF）A",
+    "share_class": "A"
+  },
+  "021004": {
+    "group": "shanghai_gold",
+    "name": "南方上海金ETF发起联接I",
+    "share_class": "I"
+  },
+  "000218": {
+    "group": "domestic_gold",
+    "name": "国泰黄金ETF联接A",
+    "share_class": "A"
+  },
+  "009505": {
+    "group": "shanghai_gold",
+    "name": "富国上海金ETF联接C",
+    "share_class": "C"
+  },
+  "160719": {
+    "group": "gold_qdii",
+    "name": "嘉实黄金证券投资基金（LOF）",
+    "share_class": "BASE"
+  },
+  "009504": {
+    "group": "shanghai_gold",
+    "name": "富国上海金ETF联接A",
+    "share_class": "A"
+  },
+  "008986": {
+    "group": "shanghai_gold",
+    "name": "广发上海金ETF联接A",
+    "share_class": "A"
+  },
+  "002610": {
+    "group": "domestic_gold",
+    "name": "博时黄金ETF联接A",
+    "share_class": "A"
+  },
+  "014661": {
+    "group": "shanghai_gold",
+    "name": "天弘上海金ETF发起联接A",
+    "share_class": "A"
+  },
+  "008987": {
+    "group": "shanghai_gold",
+    "name": "广发上海金ETF联接C",
+    "share_class": "C"
+  },
+  "008702": {
+    "group": "domestic_gold",
+    "name": "华夏黄金ETF联接C",
+    "share_class": "C"
+  },
+  "016581": {
+    "group": "shanghai_gold",
+    "name": "嘉实上海金ETF发起联接A",
+    "share_class": "A"
+  },
+  "016582": {
+    "group": "shanghai_gold",
+    "name": "嘉实上海金ETF发起联接C",
+    "share_class": "C"
+  },
+  "022502": {
+    "group": "domestic_gold",
+    "name": "国泰黄金ETF联接E",
+    "share_class": "E"
+  },
+  "000217": {
+    "group": "domestic_gold",
+    "name": "华安黄金ETF联接C",
+    "share_class": "C"
+  },
+  "000216": {
+    "group": "domestic_gold",
+    "name": "华安黄金ETF联接A",
+    "share_class": "A"
+  },
+  "022347": {
+    "group": "shanghai_gold",
+    "name": "中银上海金 ETF 联接基金E",
+    "share_class": "E"
+  },
+  "014662": {
+    "group": "shanghai_gold",
+    "name": "天弘上海金ETF发起联接C",
+    "share_class": "C"
+  },
+  "009478": {
+    "group": "shanghai_gold",
+    "name": "中银上海金 ETF 联接基金C",
+    "share_class": "C"
+  },
+  "023685": {
+    "group": "shanghai_gold",
+    "name": "建信上海金ETF联接D",
+    "share_class": "D"
+  },
+  "027784": {
+    "group": "gold_qdii",
+    "name": "诺安全球黄金（QDII-FOF）C",
+    "share_class": "C"
+  },
+  "000307": {
+    "group": "domestic_gold",
+    "name": "易方达黄金ETF联接A",
+    "share_class": "A"
+  },
+  "009198": {
+    "group": "domestic_gold",
+    "name": "前海开源黄金ETF联接A",
+    "share_class": "A"
+  },
+  "022653": {
+    "group": "domestic_gold",
+    "name": "华安黄金ETF联接I",
+    "share_class": "I"
+  },
+  "008142": {
+    "group": "domestic_gold",
+    "name": "工银黄金ETF联接A",
+    "share_class": "A"
+  },
+  "320013": {
+    "group": "gold_qdii",
+    "name": "诺安全球黄金（QDII-FOF）A",
+    "share_class": "A"
+  },
+  "007976": {
+    "group": "gold_qdii",
+    "name": "易方达黄金主题（QDII-LOF-FOF）C",
+    "share_class": "C"
+  },
+  "002611": {
+    "group": "domestic_gold",
+    "name": "博时黄金ETF联接C",
+    "share_class": "C"
+  },
+  "004253": {
+    "group": "domestic_gold",
+    "name": "国泰黄金ETF联接C",
+    "share_class": "C"
+  },
+  "018392": {
+    "group": "shanghai_gold",
+    "name": "南方上海金ETF发起联接C",
+    "share_class": "C"
+  },
+  "009477": {
+    "group": "shanghai_gold",
+    "name": "中银上海金 ETF 联接基金A",
+    "share_class": "A"
+  },
+  "021738": {
+    "group": "shanghai_gold",
+    "name": "广发上海金ETF联接F",
+    "share_class": "F"
+  },
+  "009034": {
+    "group": "shanghai_gold",
+    "name": "建信上海金ETF联接C",
+    "share_class": "C"
+  }
+}

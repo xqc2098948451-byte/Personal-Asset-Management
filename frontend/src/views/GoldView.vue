@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, provide, ref, shallowRef } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
@@ -13,17 +13,24 @@ import { readEnvelope } from '../features/read/contracts'
 import { explain } from '../features/read/format'
 import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
+import GoldFundPool from '../features/gold/GoldFundPool.vue'
+import { goldMetadata } from '../features/gold/names'
+import type { GoldPool } from '../features/gold/pool'
 
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const manual = ref<InstanceType<typeof ManualControls>>()
+const pool = ref<InstanceType<typeof GoldFundPool>>()
+const metadata = shallowRef<GoldPool | null>(null)
+provide(goldMetadata, metadata)
 const page = useResource(async () => readEnvelope(await client.request('/api/v1/gold/'), 'asset-read-v1', goldData))
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
-async function refresh() { await page.refresh() }
+async function refresh() { await Promise.all([page.refresh(), pool.value?.refresh()]) }
 useAutoRefresh(refresh, () => page.busy.value)
 </script>
 
 <template><div class="read-page">
   <MarketReferenceCards group="gold" :transport="client" />
+  <GoldFundPool ref="pool" :transport="client" @metadata="metadata = $event" />
   <ManualControls ref="manual" contextual module="gold" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">

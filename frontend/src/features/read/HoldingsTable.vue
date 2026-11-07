@@ -3,6 +3,9 @@ import type { Holding } from './assets'
 import MetricCell from './MetricCell.vue'
 import { amount, label, reason } from './format'
 import { holdingFundName } from '../equity/fund-names'
+import { useGoldIdentity } from '../gold/names'
+import GoldNameSource from '../gold/GoldNameSource.vue'
+const goldIdentity = useGoldIdentity()
 import type { ReadTransport } from './resource'
 defineProps<{ rows: readonly Holding[]; bond?: boolean; compact?: boolean; hideClassification?: boolean; hideArchive?: boolean;
   editable?: boolean; transport?: ReadTransport }>()
@@ -13,7 +16,7 @@ defineEmits<{ archive: [id: string]; edit: [id: string] }>()
   <div v-else class="table-scroll" tabindex="0" :aria-label="bond ? '债券持仓明细' : '基金持仓明细'">
     <table class="holdings-table" :class="{ 'bond-holdings-table': bond }"><thead><tr><th>{{ bond ? '债券代码' : hideClassification ? '基金代码 / 名称' : '基金代码 / 名称 / 战略桶' }}</th><th class="numeric">{{ bond ? '面额' : '份额' }}</th><th class="numeric holding-cost-column">总成本</th><th class="numeric holding-market-column">当前市值</th><th>浮动盈亏</th><th>浮动收益率</th>
       <template v-if="bond"><th>成本年化回报 XIRR</th><th>修正久期</th><th>DV01</th></template><template v-else><th>最新净值</th><th>在途事实 / 归属</th></template><th v-if="editable || !hideArchive" class="action-column">操作</th></tr></thead>
-      <tbody><tr v-for="row in rows" :key="row.holding_id"><th scope="row">{{ row.asset_code ?? '代码未提供' }}<small v-if="!bond">{{ holdingFundName(row.asset_code) }}</small><small v-if="!hideClassification">{{ label(row.classification) }}</small></th>
+      <tbody><tr v-for="row in rows" :key="row.holding_id"><th scope="row">{{ row.asset_code ?? '代码未提供' }}<small v-if="!bond">{{ goldIdentity(row.asset_code)?.name ?? holdingFundName(row.asset_code) }}</small><small v-if="row.module === 'gold' && goldIdentity(row.asset_code)">{{ goldIdentity(row.asset_code)?.category }}</small><GoldNameSource v-if="row.module === 'gold'" :code="row.asset_code" /><small v-if="!hideClassification">{{ label(row.classification) }}</small></th>
         <td class="numeric">{{ amount(bond ? row.face_amount : row.units, bond ? 'CNY' : 'fund_units') }}</td><td class="numeric holding-cost-column">{{ amount(row.total_cost, 'CNY', 2) }}</td>
         <td class="numeric holding-market-column"><MetricCell :compact="compact" :metric="row.market_value" /></td><td><MetricCell :compact="compact" :metric="row.unrealized_pl" /></td><td><MetricCell :compact="compact" :metric="row.unrealized_return" :decimals="2" /></td>
         <template v-if="bond"><td><MetricCell v-if="row.cost_xirr?.value != null" :compact="compact" :metric="row.cost_xirr" /><span v-else>未知<small>{{ row.cost_xirr ? reason(row.cost_xirr.not_evaluated_reason) : '未提供买入成本回报指标' }}</small></span></td><td><MetricCell :compact="compact" :metric="row.modified_duration" /></td><td><MetricCell :compact="compact" :metric="row.dv01" /></td></template>

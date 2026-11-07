@@ -10,6 +10,7 @@ from .fund_returns import fund_returns
 from .fund_product_summary import fund_product_summary
 from .dividend_research import dividend_research
 from .dividend_returns import dividend_returns
+from .gold_pool import gold_pool
 
 app_name = 'asset_read'
 urlpatterns = [
@@ -39,6 +40,7 @@ urlpatterns = [
     path('bonds/quotes/', bonds.quotes, name='bond-quotes'),
     path('bonds/cashflows/', bonds.cashflows, name='bond-cashflows'),
     path('gold/', gold.gold, name='gold'),
+    path('gold/fund-pool/', gold_pool, name='gold-fund-pool'),
     path('cash/', cash.cash, name='cash'),
     path('cash/events/', cash.record_event, name='cash-event'),
     path('cash/command-context/', cash.command_context, name='cash-command-context'),

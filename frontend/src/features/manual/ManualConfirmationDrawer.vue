@@ -11,6 +11,9 @@ import type { PendingManualOperation } from './state'
 import { copy, dcaIdentity, facts, identity } from './types'
 import type { CashKind, ChangeSummary, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
 import './manual.css'
+import { useGoldIdentity } from '../gold/names'
+import GoldNameSource from '../gold/GoldNameSource.vue'
+const goldIdentity = useGoldIdentity()
 const props = defineProps<{ modelValue: boolean; module: ManualModule; period: string; asOf?: string;
   archiveHoldingId?: string; initialAction?: ManualAction; showPeriodSelector?: boolean; transport: ManualTransport }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; 'update:period': [value: string];
@@ -262,6 +265,8 @@ function dcaCode(plan: DcaChange): string {
               <h3 v-if="plan.operation === 'REVISE' || plan.holding_id">{{ labels[dcaIdentity(plan)] }}<template v-if="!initialAction"> · 当前定投计划 · 未保存</template></h3>
               <p v-if="!initialAction" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
               <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input v-model.trim="plan.fund_code" aria-label="定投基金代码" maxlength="32" required @input="plan.fund_code = plan.fund_code.toUpperCase(); session.changed()"></label>
+              <p v-if="module === 'gold'" class="manual-note">{{ goldIdentity(dcaCode(plan))?.name ?? '名称未提供' }} · {{ goldIdentity(dcaCode(plan))?.category ?? '分类待核验' }}</p>
+              <GoldNameSource v-if="module === 'gold'" :code="dcaCode(plan)" />
               <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" inputmode="decimal" required @input="session.changed()"></label>
               <DcaPurchaseFields :plan="plan" :code="dcaCode(plan)" :transport="transport" @edited="session.changed()" />
               <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed()"><option value="DAILY">每日</option><option value="WORKDAY">每个工作日（按基金申购开放日）</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>

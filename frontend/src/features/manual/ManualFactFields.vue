@@ -5,6 +5,9 @@ import type { CashKind, ManualChange, ManualModule } from './types'
 import { calculateEntry } from './entry'
 import { lotErrors, settlementError, unknownRemainder } from './bond-lots'
 import type { EntryInput } from './entry'
+import { useGoldIdentity } from '../gold/names'
+import GoldNameSource from '../gold/GoldNameSource.vue'
+const goldIdentity = useGoldIdentity()
 const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; entry?: EntryInput; showErrors?: boolean; showTransit?: boolean; asOf?: string }>()
 const emit = defineEmits<{ edited: [] }>()
 const calculation = computed(() => props.entry ? calculateEntry(props.change, props.entry) : null)
@@ -69,6 +72,8 @@ function cashCategory(event: Event) {
   <div class="manual-fields">
     <template v-if="'units' in change">
       <label v-if="change.operation === 'CREATE'">基金代码<input v-model="change.fund_code" aria-label="基金代码" required maxlength="32" @input="emit('edited')"></label>
+      <p v-if="module === 'gold' && 'fund_code' in change" class="manual-note">{{ goldIdentity(change.fund_code)?.name ?? '名称未提供' }} · {{ goldIdentity(change.fund_code)?.category ?? '分类待核验' }}</p>
+      <GoldNameSource v-if="module === 'gold' && 'fund_code' in change" :code="change.fund_code" />
       <label v-if="change.operation === 'CREATE' && module === 'equity'">权益桶<select v-model="change.bucket" aria-label="权益桶" required @change="emit('edited')">
         <option :value="null" disabled>请选择</option><option value="sp500">标普 500</option><option value="nasdaq100">纳斯达克 100</option><option value="china_low_vol_dividend">中国低波红利</option></select></label>
       <label>已持有份额（份）<input v-model="change.units.value" aria-label="已持有份额（份）" :aria-invalid="!!errors.units" inputmode="decimal" required @input="emit('edited')"></label>
