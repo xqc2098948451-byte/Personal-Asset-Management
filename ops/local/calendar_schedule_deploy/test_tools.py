@@ -10,9 +10,9 @@ NOW=datetime(2026,11,7,12,tzinfo=timezone.utc)
 class ContractTests(unittest.TestCase):
  def setUp(self):
   self.db=sqlite3.connect(':memory:')
-  self.db.executescript('CREATE TABLE jobs_systemsetting(key TEXT PRIMARY KEY,version INTEGER,value TEXT,updated_at TEXT); CREATE TABLE jobs_jobdefinition(id TEXT PRIMARY KEY,job_key TEXT UNIQUE,enabled INTEGER,config_version INTEGER,next_slot TEXT); CREATE TABLE jobs_jobrun(id TEXT PRIMARY KEY,definition_id TEXT,scheduled_slot TEXT);')
+  self.db.executescript('CREATE TABLE jobs_systemsetting(key TEXT PRIMARY KEY,version INTEGER,value TEXT,updated_at TEXT); CREATE TABLE jobs_jobdefinition(id TEXT PRIMARY KEY,job_key TEXT UNIQUE,enabled INTEGER,config_version INTEGER,next_slot TEXT,start_at TEXT); CREATE TABLE jobs_jobrun(id TEXT PRIMARY KEY,definition_id TEXT,scheduled_slot TEXT);')
   self.db.execute("INSERT INTO jobs_systemsetting VALUES('old',3,'secret-preserved','old-time')")
-  for n,(key,lane) in enumerate(D.CURSOR_JOBS.items()):self.db.execute('INSERT INTO jobs_jobdefinition VALUES(?,?,1,1,?)',(str(n),key,'2026-11-01 00:00:00'))
+  for n,(key,lane) in enumerate(D.CURSOR_JOBS.items()):self.db.execute('INSERT INTO jobs_jobdefinition VALUES(?,?,1,1,?,?)',(str(n),key,'2026-11-01 00:00:00','2026-11-01 00:00:00'))
   self.db.commit()
  def tearDown(self):self.db.close()
  def test_insert_only_and_exact_three_cursor_updates(self):
@@ -166,5 +166,28 @@ else:raise AssertionError('risk identity protection bypassed')
 """
   value=subprocess.run([sys.executable,'-I','-B','-c',textwrap.dedent(code),str(Path(__file__).parent)],capture_output=True,text=True,timeout=10)
   self.assertEqual(value.returncode,0,value.stderr)
+
+ def test_cursor_floor_preserves_actual_existing_definition_start(self):
+  import json
+  before=json.loads(Path('D:/Asset Manage/pam-calendar-schedule-capacity-20261107/deploy/before-20261107T1020Z.json').read_bytes())
+  original={row[0]:row[6]for row in before['definitions']if row[0]in D.CURSOR_JOBS}
+  self.assertEqual(set(original),set(D.CURSOR_JOBS))
+  for key,start in original.items():self.db.execute('UPDATE jobs_jobdefinition SET start_at=? WHERE job_key=?',(start,key))
+  self.db.commit()
+  rows=D.insert_policy_and_cursors(self.db,{'effective_from_utc':(NOW+timedelta(minutes=5)).isoformat()},lambda lane,floor:floor,now=lambda:NOW)
+  for row in rows:self.assertGreaterEqual(D.aware(row['after']),D.aware(original[row['job_key']]))
+  self.assertEqual({row[0]:row[1]for row in self.db.execute('SELECT job_key,start_at FROM jobs_jobdefinition')},original)
+ def test_cursor_floor_maximum_of_activation_latest_run_start_and_now(self):
+  from contextlib import closing
+  cases=((NOW+timedelta(minutes=5),NOW-timedelta(days=1),NOW+timedelta(days=2)),(NOW+timedelta(minutes=5),NOW+timedelta(days=3),NOW+timedelta(days=2)),(NOW+timedelta(days=4),NOW+timedelta(days=3),NOW+timedelta(days=2)),(NOW+timedelta(microseconds=1),NOW-timedelta(days=1),NOW-timedelta(days=2)))
+  for effective,latest,start in cases:
+   with self.subTest(effective=effective,latest=latest,start=start),closing(sqlite3.connect(':memory:'))as db:
+    self.db.backup(db)
+    db.execute('UPDATE jobs_jobdefinition SET start_at=?',(start.isoformat(),))
+    for ident, in db.execute('SELECT id FROM jobs_jobdefinition').fetchall():db.execute('INSERT INTO jobs_jobrun VALUES(?,?,?)',('run-'+ident,ident,latest.isoformat()))
+    db.commit()
+    expected=max(NOW+timedelta(microseconds=1),effective,latest+timedelta(microseconds=1),start)
+    rows=D.insert_policy_and_cursors(db,{'effective_from_utc':effective.isoformat()},lambda lane,floor:floor,now=lambda:NOW)
+    self.assertTrue(all(D.aware(row['after'])==expected for row in rows))
 
 if __name__=='__main__':unittest.main()

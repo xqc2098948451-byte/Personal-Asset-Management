@@ -77,11 +77,11 @@ def insert_policy_and_cursors(db,policy,next_slot,*,now=lambda:datetime.now(time
   all_cursors=list(db.execute('SELECT id,job_key,enabled,config_version,next_slot FROM jobs_jobdefinition ORDER BY id'))
   result=[]
   for key,lane in CURSOR_JOBS.items():
-   rows=db.execute('SELECT id,enabled,config_version,next_slot FROM jobs_jobdefinition WHERE job_key=?',(key,)).fetchall()
+   rows=db.execute('SELECT id,enabled,config_version,next_slot,start_at FROM jobs_jobdefinition WHERE job_key=?',(key,)).fetchall()
    require(len(rows)==1 and rows[0][1]==1,'EXACT_EXISTING_CURSOR_DEFINITION')
-   ident,enabled,version,previous=rows[0]
+   ident,enabled,version,previous,start_at=rows[0]
    latest=db.execute('SELECT MAX(scheduled_slot) FROM jobs_jobrun WHERE definition_id=?',(ident,)).fetchone()[0]
-   floor=max(now()+timedelta(microseconds=1),effective,aware(latest)+timedelta(microseconds=1)if latest else effective)
+   floor=max(now()+timedelta(microseconds=1),effective,aware(start_at),aware(latest)+timedelta(microseconds=1)if latest else effective)
    following=next_slot(lane,floor);require(following.tzinfo is not None and following>=floor and following>now(),'CURSOR_BACKFILL_REJECTED')
    value=following.astimezone(timezone.utc).replace(tzinfo=None).isoformat(sep=' ')
    count=db.execute('UPDATE jobs_jobdefinition SET next_slot=? WHERE id=? AND job_key=? AND enabled=1 AND config_version=? AND next_slot IS ?',(value,ident,key,version,previous)).rowcount
