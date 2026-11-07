@@ -1,0 +1,365 @@
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+
+from tests.collector.test_retention_foundation import env, market_template
+from tests.collector.test_gold_funds import report_text, FIXTURES
+
+SLOT = datetime(2026, 11, 7, 12, tzinfo=timezone.utc)
+
+
+def evidence(env, body=b'original report', instance=1554168):
+    from pam.market.fund_return_store import archive_evidence
+    return archive_evidence(body=body, url=f'http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid={instance}',
+                            captured_at=SLOT, store=env['store'], write_guard=lambda: None)
+
+
+def test_empty_pool_is_read_only_and_research_values_are_never_runtime_data(env):
+    from pam.market.gold_store import pool
+    from pam.market.gold_data_models import GoldFundDataRevision
+    result = pool('quarter', at=SLOT)
+    assert result['periods'] == {'quarter': None, 'annual': None}
+    assert len(result['rows']) == 43
+    assert all(r['nav'] is None and r['fees'] is None for r in result['rows'])
+    assert GoldFundDataRevision.objects.count() == 0
+    with pytest.raises(ValueError):
+        pool('2026Q3', at=SLOT)
+
+
+def test_new_quarter_one_qualified_row_switches_entire_pool_without_old_fallback(env):
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import publish_revision, pool
+    ev = evidence(env)
+    old = parse_report('161116', '2026Q3', report_text(), publication_date='2026-10-25')
+    for payload in old:
+        publish_revision('RETURN', payload['share_code'] + ':2026Q3', payload, ev, observed_at=SLOT)
+    new = dict(old[0], period='2026Q4', publication_date='2027-01-20')
+    at = datetime(2027, 1, 21, tzinfo=timezone.utc)
+    publish_revision('RETURN', new['share_code'] + ':2026Q4', new, ev, observed_at=at)
+    value = pool('quarter', at=at)
+    assert value['periods']['quarter']['period'] == '2026Q4'
+    missing = next(r for r in value['rows'] if r['code'] == '161116')
+    assert missing['comparison']['nav_return_pct'] is None
+    assert value['periods']['annual'] is None
+
+
+def test_independent_report_and_common_columns_and_immutable_dedup(env):
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import publish_revision, pool
+    from pam.market.gold_data_models import GoldFundDataRevision
+    ev = evidence(env)
+    payload = parse_report('161116', '2026Q3', report_text(), publication_date='2026-10-25')[0]
+    row = publish_revision('RETURN', payload['share_code'] + ':2026Q3', payload, ev, observed_at=SLOT)
+    assert publish_revision('RETURN', row.key, payload, ev, observed_at=SLOT).pk == row.pk
+    actual = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == payload['share_code'])
+    assert actual['comparison']['report']['status'] == 'AVAILABLE'
+    assert actual['comparison']['common']['status'] == 'PENDING'
+    assert actual['comparison']['report']['deviation_pp'] == payload['deviation_pp']
+    with pytest.raises(Exception):
+        GoldFundDataRevision.objects.filter(pk=row.pk).update(payload={})
+
+
+def test_failed_parse_retains_evidence_and_duplicate_slot_does_not_refetch(env, monkeypatch):
+    from pam.market import gold_collectors, gold_scope
+    from pam.market.http import PublicResponse
+    from pam.market.fund_return_models import FundReturnResult
+    monkeypatch.setattr(gold_scope, '_value', gold_scope.expected_manifest())
+    monkeypatch.setattr(gold_scope, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(gold_scope, 'slot_parents', lambda slot: ('000216',))
+    monkeypatch.setattr(gold_collectors, 'utc_now', lambda: SLOT)
+    class Reader:
+        def get(self, request, *, guard):
+            guard()
+            return PublicResponse(b'<html>malformed official response</html>', {'content-type': 'text/html'}, request.url.replace('https:', 'http:'), SLOT)
+    result = gold_collectors.run_nav(slot=SLOT, store=env['store'], owners=env['owners'],
+                                     guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    assert result['failed'] == 1
+    terminal = FundReturnResult.objects.get(attempt__request_key__startswith='gold-nav/')
+    assert terminal.status == 'FAILED' and terminal.evidence_id is not None
+    assert env['store'].read(terminal.evidence.body_id).startswith(b'<html>')
+    again = gold_collectors.run_nav(slot=SLOT, store=env['store'], owners=env['owners'],
+                                   guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    assert again['attempted'] == 0
+
+
+def setup_collection(monkeypatch, parent):
+    from pam.market import gold_collectors, gold_scope
+    monkeypatch.setattr(gold_scope, '_value', gold_scope.expected_manifest())
+    monkeypatch.setattr(gold_scope, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(gold_scope, 'slot_parents', lambda slot: (parent,))
+    monkeypatch.setattr(gold_collectors, 'utc_now', lambda: SLOT)
+
+
+def test_nav_success_reuses_original_000307_source_and_same_date_conflicts(env, monkeypatch):
+    from pam.market.gold_collectors import run_nav
+    from pam.market.gold_store import pool
+    from pam.market.models import MarketSource
+    from pam.market.http import PublicResponse
+    setup_collection(monkeypatch, '000307')
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import identity_from_report, publish_revision
+    text = (FIXTURES / '1609005.txt').read_text(encoding='utf-8')
+    report = evidence(env, text.encode(), instance=1609005)
+    for payload in parse_report('000307', '2026Q3', text, publication_date='2026-10-27'):
+        identity = identity_from_report(payload, text)
+        assert identity is not None
+        publish_revision('PROFILE', 'share:' + payload['share_code'], identity, report, observed_at=SLOT)
+    body = (FIXTURES / '000307.html').read_bytes()
+    class Reader:
+        def get(self, request, *, guard):
+            guard()
+            return PublicResponse(body, {'content-type': 'text/html'}, request.url.replace('https:', 'http:'), SLOT)
+    result = run_nav(slot=SLOT, store=env['store'], owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    assert result['failed'] == 0 and result['accepted'] == 1
+    assert not MarketSource.objects.filter(identifier='official-gold-nav-000307').exists()
+    actual = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == '002963')
+    assert actual['nav'] is not None and actual['profile_status'] == 'ACCEPTED'
+
+
+def test_report_collector_actual_pdf_and_common_benchmark_failure_are_independent(env, monkeypatch):
+    from pam.market.gold_collectors import run_returns
+    from pam.market.gold_store import pool
+    from pam.market.http import PublicResponse
+    from pam.market.fund_return_models import FundReturnResult
+    import httpx
+    setup_collection(monkeypatch, '161116')
+    def fail(url, guard):
+        raise httpx.HTTPStatusError('403', request=httpx.Request('GET', url), response=httpx.Response(403))
+    monkeypatch.setattr('pam.market.fund_return_collection.public_fetch', fail)
+    class Reader:
+        def get(self, request, *, guard):
+            guard()
+            body = ((FIXTURES / '161116.html').read_bytes() if request.kind == 'report'
+                    else (FIXTURES / '1609164.pdf').read_bytes())
+            return PublicResponse(body, {'content-type': 'text/html' if request.kind == 'report' else 'application/pdf'},
+                                  request.url.replace('https:', 'http:'), SLOT)
+    result = run_returns(slot=SLOT, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    assert result['published'] >= 2
+    row = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == '161116')
+    assert row['comparison']['report']['deviation_pp'] == '-0.43'
+    assert row['comparison']['common']['status'] == 'PENDING'
+    failure = FundReturnResult.objects.get(attempt__request_key__startswith='gold-benchmark/')
+    assert failure.status == 'FAILED' and failure.retry_at == SLOT + timedelta(hours=1)
+    assert FundReturnResult.objects.filter(attempt__request_key__startswith='gold-report/', status='FAILED', evidence__isnull=False).count() >= 1
+
+
+def test_fee_collector_real_pdf_month_success_and_same_day_failure_cap(env, monkeypatch):
+    from pam.market.gold_collectors import run_fees
+    from pam.market.gold_store import pool
+    from pam.market.http import PublicResponse
+    import json
+    setup_collection(monkeypatch, '161116')
+    SLOT = datetime(2026, 10, 7, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr('pam.market.gold_collectors.utc_now', lambda: SLOT)
+    entries = [dict(fundCode='161116', uploadInfoId=n, reportSendDate='2026-08-21',
+                    reportName='易方达黄金主题产品资料概要', reportCode='FA010080', tableName='PDF') for n in (1554168, 1554162)]
+    class Reader:
+        def get(self, request, *, guard):
+            guard()
+            body = json.dumps(dict(iTotalRecords=2, aaData=entries)).encode() if request.kind == 'summary' else (FIXTURES / f'{request.offset}.pdf').read_bytes()
+            return PublicResponse(body, {'content-type': 'application/json' if request.kind == 'summary' else 'application/pdf'},
+                                  request.url.replace('https:', 'http:'), SLOT)
+    result = run_fees(slot=SLOT, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    assert result['failed'] == 0 and result['published'] == 2
+    row = next(r for r in pool('annual', at=SLOT)['rows'] if r['code'] == '161116')
+    assert row['fees']['comprehensive_rate'] == '1.24'
+    later = SLOT + timedelta(hours=1)
+    monkeypatch.setattr('pam.market.gold_collectors.utc_now', lambda: later)
+    assert run_fees(slot=later, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader())['attempted'] == 0
+    # A later month verifies the immutable originals without parsing unchanged PDFs.
+    later = datetime(2026, 11, 7, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr('pam.market.gold_collectors.utc_now', lambda: later)
+    monkeypatch.setattr('pam.market.fund_announcements.extract_pdf', lambda body: (_ for _ in ()).throw(ValueError('unchanged PDF should not be reparsed')))
+    class LaterReader(Reader):
+        def get(self, request, *, guard):
+            response = super().get(request, guard=guard)
+            return PublicResponse(response.body, response.headers, response.url, later)
+    result = run_fees(slot=later, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=LaterReader())
+    assert result['failed'] == 0 and result['cached'] == 2 and result['published'] == 0
+
+
+def test_common_benchmark_official_endpoints_and_report_conflict_stay_visible(env, monkeypatch):
+    from pam.market.gold_returns import parse_report, benchmark_payload, history_url
+    from pam.market.gold_store import publish_revision, pool
+    from pam.market.fund_return_store import archive_evidence
+    ev = evidence(env)
+    payload = parse_report('161116', '2026Q3', report_text(), publication_date='2026-10-25')[0]
+    publish_revision('RETURN', payload['share_code'] + ':2026Q3', payload, ev, observed_at=SLOT)
+    base = archive_evidence(body=b'base original', url=history_url(datetime(2026, 6, 17).date(), datetime(2026, 6, 30).date()),
+                            captured_at=SLOT, store=env['store'], write_guard=lambda: None)
+    end = archive_evidence(body=b'end original', url=history_url(datetime(2026, 9, 16).date(), datetime(2026, 9, 30).date()),
+                           captured_at=SLOT, store=env['store'], write_guard=lambda: None)
+    benchmark = benchmark_payload('2026Q3', base_date='2026-06-30', base_value='750', end_date='2026-09-30', end_value='825')
+    benchmark['base_evidence_id'] = str(base.pk)
+    publish_revision('BENCHMARK', 'Au99.99:2026Q3', benchmark, end, observed_at=SLOT)
+    row = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == payload['share_code'])
+    assert row['comparison']['common']['deviation_pp'] == '2.1'
+    conflict = dict(payload, nav_return_pct='13.1', deviation_pp='1.989')
+    publish_revision('RETURN', payload['share_code'] + ':2026Q3', conflict, ev, observed_at=SLOT)
+    row = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == payload['share_code'])
+    assert row['comparison']['report']['reason'] == 'REPORT_CONFLICT'
+    assert row['comparison']['common']['status'] == 'PENDING'
+
+
+def test_fee_failure_invalidates_current_verification_but_keeps_original_history(env, monkeypatch):
+    from pam.market.gold_collectors import run_fees
+    from pam.market.gold_store import pool
+    from pam.market.fund_return_models import FundReturnResult
+    import httpx
+    setup_collection(monkeypatch, '161116')
+    class Failure:
+        def get(self, request, *, guard):
+            guard()
+            raise httpx.ConnectError('offline fixture')
+    result = run_fees(slot=SLOT, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Failure())
+    assert result['failed'] == 2  # failed source read and parent opportunity
+    assert FundReturnResult.objects.filter(attempt__request_key__startswith='gold-fee/', status='FAILED').count() == 2
+    later = SLOT + timedelta(hours=1)
+    monkeypatch.setattr('pam.market.gold_collectors.utc_now', lambda: later)
+    assert run_fees(slot=later, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Failure())['attempted'] == 0
+    row = next(r for r in pool('quarter', at=later)['rows'] if r['code'] == '161116')
+    assert row['fee_reason'] == 'LATEST_SUMMARY_CHECK_FAILED'
+
+
+def test_collectors_unchanged_body_does_not_create_another_business_revision(env, monkeypatch):
+    from pam.market.gold_collectors import run_nav
+    from pam.market.gold_data_models import GoldFundDataRevision
+    from pam.market.http import PublicResponse
+    from pam.market.models import Observation
+    setup_collection(monkeypatch, '160719')
+    from pam.market.gold_store import identity_from_summary, publish_revision
+    text = (FIXTURES / '1503235.txt').read_text(encoding='utf-8')
+    entry = dict(fundCode='160719', reportSendDate='2026-06-10', uploadInfoId=1503235)
+    identity = identity_from_summary('160719', text, row=entry)
+    publish_revision('PROFILE', 'share:160719', identity, evidence(env, text.encode(), instance=1503235), observed_at=SLOT)
+    class Reader:
+        def get(self, request, *, guard):
+            return PublicResponse((FIXTURES / '160719.html').read_bytes(), {'content-type': 'text/html'},
+                                  request.url.replace('https:', 'http:'), SLOT)
+    run_nav(slot=SLOT, store=env['store'], owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    later = SLOT + timedelta(hours=1)
+    monkeypatch.setattr('pam.market.gold_collectors.utc_now', lambda: later)
+    class LaterReader:
+        def get(self, request, *, guard):
+            return PublicResponse((FIXTURES / '160719.html').read_bytes(), {'content-type': 'text/html'},
+                                  request.url.replace('https:', 'http:'), later)
+    result = run_nav(slot=later, store=env['store'], owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=LaterReader())
+    assert result['unchanged'] == 1
+    assert GoldFundDataRevision.objects.filter(kind='PROFILE', key='160719').count() == 1
+    assert Observation.objects.filter(source__identifier='official-gold-nav-160719').count() == 1
+
+
+def test_nav_without_archived_explicit_cny_identity_is_not_published(env, monkeypatch):
+    from pam.market.gold_collectors import run_nav
+    from pam.market.models import Observation
+    from pam.market.http import PublicResponse
+    setup_collection(monkeypatch, '161116')
+    class Reader:
+        def get(self, request, *, guard):
+            return PublicResponse((FIXTURES / '161116.html').read_bytes(), {'content-type': 'text/html'},
+                                  request.url.replace('https:', 'http:'), SLOT)
+    result = run_nav(slot=SLOT, store=env['store'], owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    assert result['accepted'] == 0
+    assert result['identity_pending'] == 2
+    assert Observation.objects.filter(source__identifier__startswith='official-gold-nav-').count() == 0
+
+
+def test_original_replay_rejects_plausible_but_wrong_report_payload(env):
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import publish_revision, replay_revision
+    text = (FIXTURES / '1609164.txt').read_text(encoding='utf-8')
+    original = evidence(env, (FIXTURES / '1609164.pdf').read_bytes(), instance=1609164)
+    payload = parse_report('161116', '2026Q3', text, publication_date='2026-10-27')[0]
+    good = publish_revision('RETURN', payload['share_code'] + ':2026Q3', payload, original, observed_at=SLOT)
+    assert replay_revision(good, env['store'].read) == payload
+    altered = dict(payload, nav_return_pct='2.5', deviation_pp='0.54')
+    wrong = publish_revision('RETURN', payload['share_code'] + ':2026Q3', altered, original, observed_at=SLOT)
+    with pytest.raises(ValueError):
+        replay_revision(wrong, env['store'].read)
+
+
+def test_summary_identity_survives_fee_failure_and_nav_can_follow_next_slot(env, monkeypatch):
+    from pam.market import gold_collectors
+    from pam.market.gold_store import currency_verified
+    from pam.market.http import PublicResponse
+    import json
+    setup_collection(monkeypatch, '161116')
+    row = dict(fundCode='161116', uploadInfoId=1554168, reportSendDate='2026-08-21', reportName='产品资料概要', reportCode='FA010080', tableName='PDF')
+    class Reader:
+        def get(self, request, *, guard):
+            body = json.dumps(dict(iTotalRecords=1, aaData=[row])).encode() if request.kind == 'summary' else (FIXTURES / '1554168.pdf').read_bytes()
+            return PublicResponse(body, {'content-type': 'application/pdf'}, request.url.replace('https:', 'http:'), SLOT)
+    monkeypatch.setattr(gold_collectors, 'parse_fee', lambda *a, **kw: (_ for _ in ()).throw(ValueError('fee paragraph rejected')))
+    result = gold_collectors.run_fees(slot=SLOT, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    assert result['published'] == 0 and result['failed'] > 0
+    assert currency_verified('161116', at=SLOT) is True
+    assert currency_verified('007976', at=SLOT) is False
+
+
+def test_common_benchmark_collector_uses_only_two_fixed_bounded_official_requests(env, monkeypatch):
+    from pam.market.gold_collectors import run_returns
+    from pam.market.gold_store import pool
+    from pam.market.http import PublicResponse
+    setup_collection(monkeypatch, '161116')
+    requested = []
+    def fetch(url, guard):
+        guard()
+        requested.append(url)
+        day, value = ('2026-06-30', '750') if '2026-06-17' in url else ('2026-09-30', '825')
+        body = (f'<table><tr><th>日期</th><th>合约</th><th>开盘价</th><th>最高价</th><th>最低价</th><th>收盘价</th></tr>'
+                f'<tr><td>{day}</td><td>Au99.99</td><td>1</td><td>1</td><td>1</td><td>{value}</td></tr></table>').encode()
+        return PublicResponse(body, {'content-type': 'text/html'}, url, SLOT)
+    monkeypatch.setattr('pam.market.fund_return_collection.public_fetch', fetch)
+    class Reader:
+        def get(self, request, *, guard):
+            body = (FIXTURES / ('161116.html' if request.kind == 'report' else '1609164.pdf')).read_bytes()
+            return PublicResponse(body, {'content-type': 'application/pdf'}, request.url.replace('https:', 'http:'), SLOT)
+    run_returns(slot=SLOT, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    assert requested == ['https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-06-17&end_date=2026-06-30',
+                         'https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30']
+    row = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == '161116')
+    assert row['comparison']['common']['deviation_pp'] == '-8.47'
+
+
+def test_sample_json_matches_current_pool_contract_and_numbers_are_strings(env):
+    from pam.market.gold_store import pool
+    import json
+    sample = json.loads((FIXTURES.parent / 'gold-fund-pool-v1.json').read_text(encoding='utf-8'))
+    actual = pool('quarter', at=SLOT)
+    assert set(sample) == set(actual)
+    assert len(sample['rows']) == len(actual['rows']) == 43
+    assert set(sample['rows'][0]) == set(actual['rows'][0])
+    populated = next(r for r in sample['rows'] if r['code'] == '161116')
+    assert populated['identity_status'] == 'VERIFIED'
+    assert isinstance(populated['nav']['unit_nav'], str)
+    assert isinstance(populated['fees']['comprehensive_rate'], str)
+    assert isinstance(populated['comparison']['common']['deviation_pp'], str)
+
+
+def test_market_migration_state_matches_models_on_valid_isolated_database(env, capsys):
+    from django.core.management import call_command
+    from django.db import connection
+    call_command('makemigrations', 'market', check=True, dry_run=True, verbosity=1)
+    assert 'No changes detected' in capsys.readouterr().out
+    assert 'market_goldfunddatarevision' in connection.introspection.table_names()
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='trigger' AND tbl_name='market_goldfunddatarevision'")
+        assert len(cursor.fetchall()) == 4
+
+
+def test_missing_full_annual_class_does_not_borrow_another_share_or_quarter(env):
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import publish_revision, pool
+    text = report_text('2025Y').split('C类人民币')[0] + '3.2.2其他'
+    rows = parse_report('161116', '2025Y', text, publication_date='2026-03-31')
+    original = evidence(env)
+    for row in rows:
+        publish_revision('RETURN', row['share_code'] + ':2025Y', row, original, observed_at=SLOT)
+    result = pool('annual', at=SLOT)
+    assert result['periods']['annual']['period'] == '2025Y'
+    assert result['periods']['quarter'] is None
+    c = next(r for r in result['rows'] if r['code'] == '007976')
+    assert c['comparison']['report']['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+    assert c['comparison']['nav_return_pct'] is None
+    assert next(r for r in result['rows'] if r['code'] == '027784')['comparison']['nav_return_pct'] is None

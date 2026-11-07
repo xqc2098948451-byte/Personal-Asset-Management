@@ -144,7 +144,8 @@ class EIDHTTP:
         check()
         from .eid_product_transport import ProductSummaryRequest
         from .dividend_live_nav import DividendEIDRequest
-        if type(request) not in (EIDRequest, LiveEIDRequest, ProductSummaryRequest, DividendEIDRequest) or not callable(guard) or self.blocked:
+        from .gold_nav import GoldEIDRequest
+        if type(request) not in (EIDRequest, LiveEIDRequest, ProductSummaryRequest, DividendEIDRequest, GoldEIDRequest) or not callable(guard) or self.blocked:
             raise ValueError('EID request rejected or source backoff active.')
         # Revalidate the frozen typed object before deriving the only permitted URL.
         request.__post_init__()

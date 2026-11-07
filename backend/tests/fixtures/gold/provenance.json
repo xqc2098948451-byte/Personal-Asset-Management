@@ -1,0 +1,72 @@
+{
+  "000216.html": {
+    "sha256": "257327fa0ecda1ac9ca727974b6bc3feaba2e613179394af5df14a1a51016083",
+    "bytes": 97154,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "000307.html": {
+    "sha256": "83e15f95912925aef6d4c3183fe8dde964fd19d4ae3573c92813353ee08c8371",
+    "bytes": 94585,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1457728.txt": {
+    "sha256": "79797ccf184eb8f1a591e0a3ce31787632b93034dd69c166dc04819005d6f188",
+    "bytes": 147216,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1498190.txt": {
+    "sha256": "831baae2035221a4158d90d896d1888e50f62760812fb8570bab6d356ed9fc81",
+    "bytes": 10236,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1503235.txt": {
+    "sha256": "51c133725917a18470d4c6aef19a8d6ae2b95471469dfa073edac18ae8ce95b5",
+    "bytes": 9617,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1554154.txt": {
+    "sha256": "83447f81b9e06b2cb6d4242a59a11844bb8410a09af50024abd38088c0591ff5",
+    "bytes": 10288,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1554162.pdf": {
+    "sha256": "a3332ffc17b7019ff0a6ee40219952f6973bc1c2ef3c0f055047955c30bbdc01",
+    "bytes": 848445,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1554168.pdf": {
+    "sha256": "5a5caab5288d6b04f9f3f6e3f5698bc51a883b70f3a190036fb3320995fa7b9c",
+    "bytes": 886233,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1554168.txt": {
+    "sha256": "207e3e4900741c53eccc4664757cd88f82cf2d034224b7a2e379716354ab615e",
+    "bytes": 10655,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "160719.html": {
+    "sha256": "5489ad57d00848387db872bfdfeeb9bb24a095adf34474de847225d66b005a86",
+    "bytes": 89325,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1609005.txt": {
+    "sha256": "611ff3ffd28d13a7d125393bc40061f4d95322e9cb5820a52f13310e36b495e6",
+    "bytes": 24467,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1609164.pdf": {
+    "sha256": "604c01fc9c6c070f6c04abc4b6cd9f4eca3607e29a9d2a9633913dd30884e77a",
+    "bytes": 495605,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "1609164.txt": {
+    "sha256": "b1bf5ae91b9a0d83fbe53acae16019492f3bba6d944a092d5e83ff4a476f421c",
+    "bytes": 24919,
+    "origin": "EID read-only research; not runtime admission"
+  },
+  "161116.html": {
+    "sha256": "7c4124512341d844feb0860725ed768981d435ebc6561a3024ad31def2fad1b2",
+    "bytes": 94599,
+    "origin": "EID read-only research; not runtime admission"
+  }
+}

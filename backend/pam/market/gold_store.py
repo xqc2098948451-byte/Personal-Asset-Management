@@ -1,0 +1,363 @@
+"""Immutable public revisions and ORM-only bounded gold pool projections."""
+from dataclasses import asdict
+from datetime import date
+from decimal import Decimal, localcontext
+from urllib.parse import parse_qs, urlsplit
+
+from pam.core.values import require_utc, utc_now
+from .fund_return_contracts import period_bounds, decimal, number_text
+from .fund_return_store import digest, source_kind
+from .gold_catalog import catalog, GROUPS
+
+
+def profile_from_detail(parent, body, *, observed_on):
+    from .gold_nav import parse_detail
+    result = parse_detail(parent, body, observed_on=observed_on)
+    result['shares'] = [{k: s[k] for k in ('code', 'share_name', 'classification')} for s in result['shares']]
+    return result
+
+
+def identity_from_summary(code, text, *, row):
+    from .gold_collectors import summary_identities
+    from .dividend_fee_parser import _publication
+    identity = catalog()['shares'].get(code)
+    if (identity is None or (code, 'CNY') not in summary_identities(text)
+            or row['fundCode'] != identity['parent_code'] or row['reportSendDate'] != _publication(text)):
+        raise ValueError('GOLD_CURRENCY_IDENTITY')
+    return dict(profile_type='SHARE_IDENTITY', code=code, parent_code=identity['parent_code'],
+                share_class=identity['share_class'], currency='CNY', source_type='SUMMARY',
+                publication_date=row['reportSendDate'], catalog_row=row)
+
+
+def identity_from_report(payload, text):
+    import re
+    from .fund_return_parsers import compact
+    code = payload['share_code']
+    identity = catalog()['shares'][code]
+    normalized = compact(text)
+    if identity['group'] == 'gold_qdii':
+        exact = re.findall(r'([ACDEFI])类人民币份额\(份额代码[:：]?([0-9]{6})\)', normalized)
+        if (identity['share_class'], code) not in exact:
+            return None
+    elif '单位:人民币元' not in normalized and '单位:元' not in normalized:
+        return None
+    return dict(profile_type='SHARE_IDENTITY', code=code, parent_code=identity['parent_code'],
+        share_class=identity['share_class'], currency='CNY', source_type='REPORT',
+        publication_date=payload['publication_date'], report_period=payload['period'])
+
+
+def currency_verified(code, *, at):
+    return latest_revision('PROFILE', 'share:' + code, at) is not None
+
+
+def revision_hash(kind, key, payload, evidence):
+    return digest(dict(kind=kind, key=key, payload=payload, body=evidence.body_id, url=evidence.request_url))
+
+
+def validate_revision(row):
+    require_utc(row.observed_at)
+    row.evidence.clean()
+    if row.observed_at < row.evidence.captured_at:
+        raise ValueError('GOLD_REVISION_TIME')
+    scope, p = catalog(), row.payload
+    source = source_kind(row.evidence.request_url)
+    if row.kind == 'PROFILE' and p.get('profile_type') == 'SHARE_IDENTITY':
+        identity = scope['shares'].get(p['code'])
+        fields = {'profile_type', 'code', 'parent_code', 'share_class', 'currency', 'source_type', 'publication_date'}
+        if (identity is None or row.key != 'share:' + p['code'] or source != 'DOMESTIC'
+                or (p['parent_code'], p['share_class'], p['currency']) != (identity['parent_code'], identity['share_class'], 'CNY')
+                or date.fromisoformat(p['publication_date']) > row.observed_at.date()):
+            raise ValueError('GOLD_SHARE_CURRENCY_PROFILE')
+        if p['source_type'] == 'SUMMARY':
+            entry = p['catalog_row']
+            if (set(p) != fields | {'catalog_row'} or entry['fundCode'] != identity['parent_code']
+                    or entry['reportSendDate'] != p['publication_date']
+                    or row.evidence.request_url != 'http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=' + str(entry['uploadInfoId'])):
+                raise ValueError('GOLD_SUMMARY_IDENTITY_PROFILE')
+        elif p['source_type'] == 'REPORT':
+            if set(p) != fields | {'report_period'} or period_bounds(p['report_period'])['end'] > p['publication_date']:
+                raise ValueError('GOLD_REPORT_IDENTITY_PROFILE')
+        else:
+            raise ValueError('GOLD_IDENTITY_SOURCE_TYPE')
+    elif row.kind == 'PROFILE':
+        if (row.key not in scope['parents'] or source != 'CATALOG'
+                or set(p) != {'parent_code', 'eid_fund_id', 'fund_name', 'manager_name', 'shares'}
+                or p['parent_code'] != row.key or p['eid_fund_id'] != scope['parents'][row.key]['eid_fund_id']
+                or parse_qs(urlsplit(row.evidence.request_url).query) != {'fundId': [p['eid_fund_id']]}
+                or type(p['fund_name']) is not str or not 0 < len(p['fund_name']) <= 512
+                or p['manager_name'] is not None and (type(p['manager_name']) is not str or not 0 < len(p['manager_name']) <= 256)):
+            raise ValueError('GOLD_PROFILE_IDENTITY')
+        expected = {c: s for c, s in scope['shares'].items() if s['parent_code'] == row.key}
+        if {s['code'] for s in p['shares']} != set(expected) or len(p['shares']) != len(expected):
+            raise ValueError('GOLD_PROFILE_SHARES')
+        for share in p['shares']:
+            identity = expected[share['code']]
+            if (set(share) != {'code', 'share_name', 'classification'}
+                    or share['classification'] != identity['classification']
+                    or type(share['share_name']) is not str or not share['share_name']
+                    or any(v in share['share_name'] for v in ('美元', 'USD', '港币', 'HKD'))
+                    or identity['share_class'] != 'BASE' and not share['share_name'].endswith(identity['share_class'])):
+                raise ValueError('GOLD_PROFILE_SHARE')
+    elif row.kind == 'FEE':
+        allowed = {'comprehensive_rate', 'reason', 'publication_date', 'document_url', 'document_sha256',
+                   'legal_fee_excerpt', 'catalog_row', 'management_fee', 'custody_fee', 'sales_service_fee'}
+        required = allowed - {'management_fee', 'custody_fee', 'sales_service_fee'}
+        if (row.key not in scope['shares'] or source != 'DOMESTIC' or not required <= set(p) <= allowed
+                or p['catalog_row']['fundCode'] != scope['shares'][row.key]['parent_code']
+                or p['document_sha256'] != row.evidence.body_id or p['document_url'] != row.evidence.request_url
+                or date.fromisoformat(p['publication_date']) > row.observed_at.date()
+                or p['publication_date'] != p['catalog_row']['reportSendDate']
+                or p['document_url'] != 'http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=' + str(p['catalog_row']['uploadInfoId'])
+                or (p['comprehensive_rate'] is None) != (p['reason'] is not None)
+                or p['legal_fee_excerpt'] is not None and (type(p['legal_fee_excerpt']) is not str or len(p['legal_fee_excerpt']) > 20000)):
+            raise ValueError('GOLD_FEE_IDENTITY')
+        for field in ('comprehensive_rate', 'management_fee', 'custody_fee', 'sales_service_fee'):
+            if p.get(field) is not None:
+                decimal(p[field], lower=Decimal(0), upper=Decimal(100))
+    elif row.kind == 'RETURN':
+        from .gold_returns import make_return_payload
+        metadata = {k: p[k] for k in ('benchmark_name', 'benchmark_version', 'benchmark_changed', 'benchmark_change_note')}
+        expected = make_return_payload(p, p['publication_date'], metadata)
+        if (source != 'DOMESTIC' or p != expected or row.key != p['share_code'] + ':' + p['period']
+                or date.fromisoformat(p['publication_date']) > row.observed_at.date()):
+            raise ValueError('GOLD_RETURN_PAYLOAD')
+    elif row.kind == 'BENCHMARK':
+        from .gold_returns import benchmark_payload, history_url
+        from .fund_return_models import FundReturnEvidence
+        payload = benchmark_payload(p['period'], **{k: p[k] for k in ('base_date', 'base_value', 'end_date', 'end_value')})
+        bounds = period_bounds(p['period'])
+        end = date.fromisoformat(bounds['end'])
+        start = date.fromisoformat(bounds['start'])
+        from datetime import timedelta
+        base = FundReturnEvidence.objects.select_related('body').filter(pk=p['base_evidence_id']).first()
+        if base is None:
+            raise ValueError('GOLD_BENCHMARK_BASE_EVIDENCE')
+        base.clean()
+        if (set(p) != set(payload) | {'base_evidence_id'} or {k: p[k] for k in payload} != payload
+                or row.key != 'Au99.99:' + p['period'] or source != 'GOLD_BENCHMARK'
+                or row.evidence.request_url != history_url(end - timedelta(days=14), end)
+                or base.request_url != history_url(start - timedelta(days=14), start - timedelta(days=1))
+                or base.captured_at > row.observed_at or end > row.observed_at.date()):
+            raise ValueError('GOLD_BENCHMARK_IDENTITY')
+    else:
+        raise ValueError('GOLD_REVISION_KIND')
+    if row.payload_hash != revision_hash(row.kind, row.key, p, row.evidence):
+        raise ValueError('GOLD_REVISION_HASH')
+
+
+def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=lambda: None):
+    from pam.core.transactions import run_short_write
+    from .gold_data_models import GoldFundDataRevision
+    row = GoldFundDataRevision(kind=kind, key=key, payload=payload, evidence=evidence,
+        payload_hash=revision_hash(kind, key, payload, evidence), observed_at=observed_at)
+    row.clean()
+    def save():
+        write_guard()
+        existing = GoldFundDataRevision.objects.filter(payload_hash=row.payload_hash).first()
+        if existing is not None:
+            existing.clean()
+            return existing
+        row.save()
+        return row
+    return run_short_write(save)
+
+
+def latest_revision(kind, key, at):
+    from .gold_data_models import GoldFundDataRevision
+    require_utc(at)
+    rows = GoldFundDataRevision.objects.filter(kind=kind, key=key, observed_at__lte=at).select_related('evidence__body')
+    ordering = ('-payload__publication_date', '-observed_at', '-id') if kind in ('FEE', 'RETURN') else ('-observed_at', '-id')
+    row = rows.order_by(*ordering).first()
+    if row:
+        row.clean()
+    return row
+
+
+def replay_revision(row, read_body, *, texts=None):
+    """Gold-only original verification, also reusable by archive-local restore."""
+    from hashlib import sha256
+    from zoneinfo import ZoneInfo
+    from .fund_return_parsers import extract_report_pdf
+    from .fund_announcements import extract_pdf
+    from .gold_collectors import parse_fee
+    from .gold_returns import parse_report, benchmark_payload, parse_history_endpoint
+    row.clean()
+    texts = {} if texts is None else texts
+    evidence = row.evidence
+    body = read_body(evidence.body_id)
+    if sha256(body).hexdigest() != evidence.body_id:
+        raise ValueError('GOLD_ORIGINAL_HASH')
+    observed_on = evidence.captured_at.astimezone(ZoneInfo('Asia/Shanghai')).date()
+    def text(report=False):
+        key = (evidence.body_id, report)
+        if key not in texts:
+            texts[key] = (extract_report_pdf if report else extract_pdf)(body)
+        return texts[key]
+    p = row.payload
+    if row.kind == 'PROFILE' and p.get('profile_type') == 'SHARE_IDENTITY':
+        if p['source_type'] == 'SUMMARY':
+            expected = identity_from_summary(p['code'], text(), row=p['catalog_row'])
+        else:
+            report_text = text(True)
+            values = parse_report(p['parent_code'], p['report_period'], report_text, publication_date=p['publication_date'])
+            expected = identity_from_report(next(v for v in values if v['share_code'] == p['code']), report_text)
+    elif row.kind == 'PROFILE':
+        expected = profile_from_detail(row.key, body, observed_on=observed_on)
+    elif row.kind == 'FEE':
+        expected = parse_fee(row.key, text(), row=p['catalog_row'], body_sha256=evidence.body_id)
+    elif row.kind == 'RETURN':
+        values = parse_report(p['parent_code'], p['period'], text(True), publication_date=p['publication_date'])
+        expected = next(v for v in values if v['share_code'] == p['share_code'])
+    elif row.kind == 'BENCHMARK':
+        from .fund_return_models import FundReturnEvidence
+        base = FundReturnEvidence.objects.select_related('body').get(pk=p['base_evidence_id'])
+        base_body = read_body(base.body_id)
+        if sha256(base_body).hexdigest() != base.body_id:
+            raise ValueError('GOLD_ORIGINAL_BASE_HASH')
+        bounds = period_bounds(p['period'])
+        first = parse_history_endpoint(base_body, target=date.fromisoformat(bounds['start']), before=True, captured_at=base.captured_at)
+        last = parse_history_endpoint(body, target=date.fromisoformat(bounds['end']), captured_at=evidence.captured_at)
+        expected = benchmark_payload(p['period'], base_date=first['date'], base_value=first['value'], end_date=last['date'], end_value=last['value'])
+        expected['base_evidence_id'] = str(base.pk)
+    else:
+        raise ValueError('GOLD_ORIGINAL_KIND')
+    if expected != p:
+        raise ValueError('GOLD_ORIGINAL_PAYLOAD_DIFFERS')
+    return expected
+
+
+def _source(row):
+    return dict(url=row.evidence.request_url, captured_at=row.evidence.captured_at.isoformat(),
+                observed_at=row.observed_at.isoformat(), revision_id=str(row.pk), body_sha256=row.evidence.body_id) if row else None
+
+
+def pool(kind: str, *, at=None) -> dict:
+    """Read only: no fetch, job claims, data creation or personal facts."""
+    from .gold_data_models import GoldFundDataRevision
+    from .models import MarketSource, Observation
+    from .fund_return_models import FundReturnResult
+    from .gold_nav import resolve_contract
+    at = utc_now() if at is None else at
+    require_utc(at)
+    if kind not in ('quarter', 'annual'):
+        raise ValueError('GOLD_POOL_KIND')
+    scope = catalog()
+    records = list(GoldFundDataRevision.objects.filter(observed_at__lte=at).select_related('evidence__body').order_by('-observed_at', '-id'))
+    periods = dict(quarter=None, annual=None)
+    for row in records:
+        row.clean()
+        if row.kind == 'RETURN' and row.payload['status'] == 'AVAILABLE':
+            period = row.payload['period']
+            target = 'annual' if period.endswith('Y') else 'quarter'
+            if periods[target] is None or period_bounds(period)['end'] > periods[target]['end']:
+                periods[target] = dict(period=period, **period_bounds(period))
+    selected = periods[kind]['period'] if periods[kind] else None
+    profiles, fees, benchmarks, returns = {}, {}, {}, {}
+    for row in records:
+        if row.kind == 'PROFILE':
+            profiles.setdefault(row.key, row)
+        elif row.kind == 'FEE':
+            previous = fees.get(row.key)
+            if previous is None or row.payload['publication_date'] > previous.payload['publication_date']:
+                fees[row.key] = row
+        elif row.kind == 'BENCHMARK':
+            benchmarks.setdefault(row.key, row)
+        elif row.kind == 'RETURN' and row.payload['period'] == selected:
+            returns.setdefault(row.payload['share_code'], []).append(row)
+    contracts = {code: resolve_contract(code) for code in scope['shares']}
+    sources = {(s.identifier, s.version): s for s in MarketSource.objects.filter(identifier__in=[c.spec.identifier for c in contracts.values()])}
+    fee_failures, fee_checks, report_checks = {}, {}, {}
+    benchmark_failed = False
+    for terminal in FundReturnResult.objects.filter(attempt__request_key__startswith='gold-',
+            completed_at__lte=at).select_related('attempt', 'evidence').order_by('-completed_at', '-id'):
+        key = terminal.attempt.request_key
+        if key.startswith('gold-fee/'):
+            parent = key.split('/')[2]
+            if terminal.status == 'FAILED':
+                fee_failures.setdefault(parent, terminal.completed_at)
+            elif terminal.evidence_id and terminal.reason == 'FUND_RETURN_GOLD_FEE_PARSED':
+                fee_checks.setdefault(terminal.evidence_id, terminal.completed_at)
+        elif key.startswith('gold-report/report/'):
+            report_checks.setdefault(key.split('/')[2], terminal)
+        elif key.startswith('gold-benchmark/') and terminal.status == 'FAILED':
+            benchmark_failed = True
+    rows = []
+    for code, identity in sorted(scope['shares'].items()):
+        profile = profiles.get(identity['parent_code'])
+        identity_profile = profiles.get('share:' + code)
+        names = {s['code']: s['share_name'] for s in profile.payload['shares']} if profile else {}
+        candidates = returns.get(code, [])
+        published = max((r.payload['publication_date'] for r in candidates), default=None)
+        latest = [r for r in candidates if r.payload['publication_date'] == published]
+        # Different same-publication contents stay a conflict; never choose the better number.
+        conflict = len({digest(r.payload) for r in latest}) > 1
+        report = latest[0] if latest and not conflict else None
+        payload = report.payload if report else None
+        checked = report_checks.get(identity['parent_code'])
+        missing_reason = ('LATEST_REPORT_CHECK_FAILED' if checked and checked.status == 'FAILED' else
+                          'REPORT_NOT_DISCLOSED' if checked else 'OFFICIAL_REPORT_NOT_COLLECTED')
+        reason = ('REPORT_CONFLICT' if conflict else payload['reason'] if payload else
+                  'NO_COMPLETE_PERIOD_REPORT' if selected is None else missing_reason)
+        report_column = dict(status='AVAILABLE' if payload and payload['status'] == 'AVAILABLE' else 'PENDING',
+            deviation_pp=payload['deviation_pp'] if payload else None,
+            benchmark_return_pct=payload['benchmark_return_pct'] if payload else None,
+            benchmark_name=payload['benchmark_name'] if payload else None,
+            benchmark_version=payload['benchmark_version'] if payload else None,
+            benchmark_changed=payload['benchmark_changed'] if payload else None,
+            benchmark_change_note=payload['benchmark_change_note'] if payload else None,
+            reason=reason, source=_source(report))
+        benchmark = benchmarks.get('Au99.99:' + selected) if selected else None
+        common_reason = reason if reason else ('AU9999_HISTORY_CHECK_FAILED' if benchmark_failed else
+            'AU9999_HISTORY_NOT_COLLECTED') if benchmark is None else None
+        relative = None
+        if common_reason is None:
+            with localcontext() as ctx:
+                ctx.prec = 40
+                relative = number_text(Decimal(payload['nav_return_pct']) - Decimal(benchmark.payload['return_pct']))
+        common = dict(status='AVAILABLE' if common_reason is None else 'PENDING', deviation_pp=relative,
+            benchmark_return_pct=benchmark.payload['return_pct'] if benchmark else None,
+            benchmark_name='上金所Au99.99人民币收盘', reason=common_reason,
+            endpoints=benchmark.payload if benchmark else None, source=_source(benchmark))
+        contract = contracts[code]
+        source = sources.get((contract.spec.identifier, contract.spec.version))
+        nav, nav_reason = None, 'OFFICIAL_NAV_NOT_COLLECTED'
+        if source:
+            expected = asdict(contract.spec)
+            expected['paths'], expected['mime_types'] = list(expected['paths']), list(expected['mime_types'])
+            candidates = list(Observation.objects.filter(source=source, semantic_key=contract.key,
+                evidence__fetched_at__lte=at).select_related('evidence').order_by('-as_of_date', '-id')) if source.spec == expected else []
+            if candidates:
+                newest = [o for o in candidates if o.as_of_date == candidates[0].as_of_date]
+                superseded = {o.previous_identity for o in newest if o.previous_identity}
+                current = [o for o in newest if o.pk not in superseded]
+                if len({o.payload_hash for o in current}) == 1:
+                    o = current[0]
+                    o.clean()
+                    nav = dict(unit_nav=o.payload['unit_nav'], cumulative_nav=o.payload.get('cumulative_nav'),
+                        as_of_date=o.as_of_date.isoformat(), currency='CNY', source_url='https://' + contract.spec.host + o.evidence.request_path,
+                        observed_at=o.evidence.fetched_at.isoformat(), observation_id=str(o.pk))
+                    nav_reason = None
+                else:
+                    nav_reason = 'NAV_CONFLICT'
+        fee = fees.get(code)
+        failed_at = fee_failures.get(identity['parent_code'])
+        checked_at = max(fee.observed_at, fee_checks.get(fee.evidence_id, fee.observed_at)) if fee else None
+        fee_failed = failed_at is not None and (checked_at is None or failed_at > checked_at)
+        fee_payload = dict(fee.payload, source=_source(fee)) if fee else None
+        if fee_failed and fee_payload:
+            fee_payload.update(comprehensive_rate=None, reason='LATEST_SUMMARY_CHECK_FAILED')
+            for field in ('management_fee', 'custody_fee', 'sales_service_fee'):
+                fee_payload[field] = None
+        rows.append(dict(code=code, name=names.get(code, identity['share_name']),
+            manager=profile.payload['manager_name'] if profile else None, parent_code=identity['parent_code'],
+            share_class=identity['share_class'], currency='CNY', group=identity['group'],
+            profile_status='ACCEPTED' if profile and identity_profile else 'PENDING_CURRENCY' if profile else 'MISSING', profile_source=_source(profile),
+            identity_status='VERIFIED' if identity_profile else 'PENDING', identity_source=_source(identity_profile),
+            identity_reason=None if identity_profile else 'CURRENCY_EVIDENCE_NOT_COLLECTED',
+            nav=nav, nav_reason=nav_reason, fees=fee_payload,
+            fee_reason='LATEST_SUMMARY_CHECK_FAILED' if fee_failed else fee.payload['reason'] if fee else 'OFFICIAL_FEE_NOT_COLLECTED',
+            comparison=dict(period=selected, publication_date=published,
+                nav_return_pct=payload['nav_return_pct'] if payload else None, unit='PERCENTAGE_POINT',
+                report=report_column, common=common)))
+    return dict(schema_version='gold-fund-pool-v1', groups=[dict(key=k, name=v) for k, v in GROUPS.items()],
+                periods=periods, selected_kind=kind, rows=rows)

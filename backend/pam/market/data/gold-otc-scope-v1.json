@@ -1,0 +1,503 @@
+{
+  "schema_version": 1,
+  "parents": {
+    "000216": {
+      "eid_fund_id": "2158",
+      "name": "华安易富黄金交易型开放式证券投资基金联接基金",
+      "group": "domestic_gold",
+      "detail_sha256": "257327fa0ecda1ac9ca727974b6bc3feaba2e613179394af5df14a1a51016083"
+    },
+    "000218": {
+      "eid_fund_id": "4512",
+      "name": "国泰黄金交易型开放式证券投资基金联接基金",
+      "group": "domestic_gold",
+      "detail_sha256": "6c873e2673c6900b355b55d42626131cb5ac30f6e16b079d11c705856be125ab"
+    },
+    "000307": {
+      "eid_fund_id": "2733",
+      "name": "易方达黄金交易型开放式证券投资基金联接基金",
+      "group": "domestic_gold",
+      "detail_sha256": "83e15f95912925aef6d4c3183fe8dde964fd19d4ae3573c92813353ee08c8371"
+    },
+    "002610": {
+      "eid_fund_id": "2739",
+      "name": "博时黄金交易型开放式证券投资基金联接基金",
+      "group": "domestic_gold",
+      "detail_sha256": "1456ce72f6545f6bfd2049f2c80a6877ba69ad26bbdee54baedd29e3e7742e0c"
+    },
+    "008142": {
+      "eid_fund_id": "7419",
+      "name": "工银瑞信黄金交易型开放式证券投资基金联接基金",
+      "group": "domestic_gold",
+      "detail_sha256": "20b658f5d4f2c7051e8067cf4fec9486e2940b6e52ebff798b9feacd19e9c9ee"
+    },
+    "008701": {
+      "eid_fund_id": "7457",
+      "name": "华夏黄金交易型开放式证券投资基金发起式联接基金",
+      "group": "domestic_gold",
+      "detail_sha256": "14fc68dd267995761d60ca8d668e7be1aa83caef92e05453d15e84ad5686e833"
+    },
+    "008986": {
+      "eid_fund_id": "7839",
+      "name": "广发上海金交易型开放式证券投资基金联接基金",
+      "group": "shanghai_gold",
+      "detail_sha256": "3afe7fbe4a6d1f3b58bd67daed99435336ca0874fcb0eddb2725a350af5e1fbd"
+    },
+    "009033": {
+      "eid_fund_id": "7896",
+      "name": "建信上海金交易型开放式证券投资基金联接基金",
+      "group": "shanghai_gold",
+      "detail_sha256": "129e35b7591db3d075afcaa1494943a89900625c5b22877ae02e7fea9bba1128"
+    },
+    "009198": {
+      "eid_fund_id": "7436",
+      "name": "前海开源黄金交易型开放式证券投资基金联接基金",
+      "group": "domestic_gold",
+      "detail_sha256": "94fa550dc9712f49bbafb1fdd3e4d440135af079b2292e7faec2f16b6fa510a2"
+    },
+    "009477": {
+      "eid_fund_id": "7921",
+      "name": "中银上海金交易型开放式证券投资基金联接基金",
+      "group": "shanghai_gold",
+      "detail_sha256": "d5dde2bbc7bdbab3a1718d112ebb85bf43b6925646794204260f8733d9ec08e1"
+    },
+    "009504": {
+      "eid_fund_id": "7880",
+      "name": "富国上海金交易型开放式证券投资基金联接基金",
+      "group": "shanghai_gold",
+      "detail_sha256": "7ce5afa6e755cfdcaf3c4ecd918679e35f2c69fea5cd19a6810dd5535b2b2df2"
+    },
+    "014661": {
+      "eid_fund_id": "10764",
+      "name": "天弘上海金交易型开放式证券投资基金发起式联接基金",
+      "group": "shanghai_gold",
+      "detail_sha256": "571a91e0bc1a80fff2b52eb5c0c6fbdbabaa9efa0f6f67f0ddc358aba70f7f91"
+    },
+    "016581": {
+      "eid_fund_id": "12249",
+      "name": "嘉实上海金交易型开放式证券投资基金发起式联接基金",
+      "group": "shanghai_gold",
+      "detail_sha256": "324b312bd5e8a55892b8a6f6fd435e65e475336e448fa704a22cd09f0e4ce838"
+    },
+    "018391": {
+      "eid_fund_id": "12822",
+      "name": "南方上海金交易型开放式证券投资基金发起式联接基金",
+      "group": "shanghai_gold",
+      "detail_sha256": "e9600c72873a47324688e827b91bdf36813edc8a8697b2e6a195b0cc436be493"
+    },
+    "161116": {
+      "eid_fund_id": "3073",
+      "name": "易方达黄金主题证券投资基金（LOF）",
+      "group": "gold_qdii",
+      "detail_sha256": "7c4124512341d844feb0860725ed768981d435ebc6561a3024ad31def2fad1b2"
+    },
+    "164701": {
+      "eid_fund_id": "3109",
+      "name": "汇添富黄金及贵金属证券投资基金（LOF）",
+      "group": "gold_qdii",
+      "detail_sha256": "c458ce7fade0d9ca4639fdc0b565ed63e1a64f87c40082b43834aa73d1ac2d17"
+    },
+    "320013": {
+      "eid_fund_id": "1878",
+      "name": "诺安全球黄金证券投资基金",
+      "group": "gold_qdii",
+      "detail_sha256": "9840130476978d0700bd9bb8e368bf43d69f9fcf5bc5e6663850c7a5fed21370"
+    },
+    "160719": {
+      "eid_fund_id": "3101",
+      "name": "嘉实黄金证券投资基金（LOF）",
+      "group": "gold_qdii",
+      "detail_sha256": "5489ad57d00848387db872bfdfeeb9bb24a095adf34474de847225d66b005a86"
+    }
+  },
+  "shares": {
+    "000216": {
+      "parent_code": "000216",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "华安黄金ETF联接A",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "000217": {
+      "parent_code": "000216",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "华安黄金ETF联接C",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "022653": {
+      "parent_code": "000216",
+      "share_class": "I",
+      "currency": "CNY",
+      "classification": "2030-1040",
+      "share_name": "华安黄金ETF联接I",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "000218": {
+      "parent_code": "000218",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "国泰黄金ETF联接A",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "004253": {
+      "parent_code": "000218",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "国泰黄金ETF联接C",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "022502": {
+      "parent_code": "000218",
+      "share_class": "E",
+      "currency": "CNY",
+      "classification": "2030-1040",
+      "share_name": "国泰黄金ETF联接E",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "000307": {
+      "parent_code": "000307",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "易方达黄金ETF联接A",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "002963": {
+      "parent_code": "000307",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "易方达黄金ETF联接C",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "002610": {
+      "parent_code": "002610",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "博时黄金ETF联接A",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "002611": {
+      "parent_code": "002610",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "博时黄金ETF联接C",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "021499": {
+      "parent_code": "002610",
+      "share_class": "E",
+      "currency": "CNY",
+      "classification": "2030-1040",
+      "share_name": "博时黄金ETF联接E",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "008142": {
+      "parent_code": "008142",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "工银黄金ETF联接A",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "008143": {
+      "parent_code": "008142",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "工银黄金ETF联接C",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "020341": {
+      "parent_code": "008142",
+      "share_class": "E",
+      "currency": "CNY",
+      "classification": "2030-1040",
+      "share_name": "工银黄金ETF联接E",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "008701": {
+      "parent_code": "008701",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "华夏黄金ETF联接A",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "008702": {
+      "parent_code": "008701",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "华夏黄金ETF联接C",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "008986": {
+      "parent_code": "008986",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "广发上海金ETF联接A",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "008987": {
+      "parent_code": "008986",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "广发上海金ETF联接C",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "021738": {
+      "parent_code": "008986",
+      "share_class": "F",
+      "currency": "CNY",
+      "classification": "2030-1040",
+      "share_name": "广发上海金ETF联接F",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "009033": {
+      "parent_code": "009033",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "建信上海金ETF联接A",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "009034": {
+      "parent_code": "009033",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "建信上海金ETF联接C",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "023685": {
+      "parent_code": "009033",
+      "share_class": "D",
+      "currency": "CNY",
+      "classification": "2030-1040",
+      "share_name": "建信上海金ETF联接D",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "009198": {
+      "parent_code": "009198",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "前海开源黄金ETF联接A",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "021740": {
+      "parent_code": "009198",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "前海开源黄金ETF联接C",
+      "group": "domestic_gold",
+      "route": "CLASSIFIED"
+    },
+    "009477": {
+      "parent_code": "009477",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "中银上海金 ETF 联接基金A",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "009478": {
+      "parent_code": "009477",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "中银上海金 ETF 联接基金C",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "022347": {
+      "parent_code": "009477",
+      "share_class": "E",
+      "currency": "CNY",
+      "classification": "2030-1040",
+      "share_name": "中银上海金 ETF 联接基金E",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "009504": {
+      "parent_code": "009504",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "富国上海金ETF联接A",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "009505": {
+      "parent_code": "009504",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "富国上海金ETF联接C",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "014661": {
+      "parent_code": "014661",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "天弘上海金ETF发起联接A",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "014662": {
+      "parent_code": "014661",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "天弘上海金ETF发起联接C",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "016581": {
+      "parent_code": "016581",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "嘉实上海金ETF发起联接A",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "016582": {
+      "parent_code": "016581",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "嘉实上海金ETF发起联接C",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "018391": {
+      "parent_code": "018391",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "南方上海金ETF发起联接A",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "018392": {
+      "parent_code": "018391",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "南方上海金ETF发起联接C",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "021004": {
+      "parent_code": "018391",
+      "share_class": "I",
+      "currency": "CNY",
+      "classification": "2030-1040",
+      "share_name": "南方上海金ETF发起联接I",
+      "group": "shanghai_gold",
+      "route": "CLASSIFIED"
+    },
+    "161116": {
+      "parent_code": "161116",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "易方达黄金主题（QDII-LOF-FOF）A",
+      "group": "gold_qdii",
+      "route": "CLASSIFIED"
+    },
+    "007976": {
+      "parent_code": "161116",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "易方达黄金主题（QDII-LOF-FOF）C",
+      "group": "gold_qdii",
+      "route": "CLASSIFIED"
+    },
+    "164701": {
+      "parent_code": "164701",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "汇添富黄金及贵金属(QDII-LOF-FOF)A",
+      "group": "gold_qdii",
+      "route": "CLASSIFIED"
+    },
+    "018543": {
+      "parent_code": "164701",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "汇添富黄金及贵金属(QDII-LOF-FOF)C",
+      "group": "gold_qdii",
+      "route": "CLASSIFIED"
+    },
+    "320013": {
+      "parent_code": "320013",
+      "share_class": "A",
+      "currency": "CNY",
+      "classification": "2030-1010",
+      "share_name": "诺安全球黄金（QDII-FOF）A",
+      "group": "gold_qdii",
+      "route": "CLASSIFIED"
+    },
+    "027784": {
+      "parent_code": "320013",
+      "share_class": "C",
+      "currency": "CNY",
+      "classification": "2030-1020",
+      "share_name": "诺安全球黄金（QDII-FOF）C",
+      "group": "gold_qdii",
+      "route": "CLASSIFIED"
+    },
+    "160719": {
+      "parent_code": "160719",
+      "share_class": "BASE",
+      "currency": "CNY",
+      "classification": null,
+      "share_name": "嘉实黄金证券投资基金（LOF）",
+      "group": "gold_qdii",
+      "route": "BASE"
+    }
+  },
+  "scope_sha256": "a757b3075286926e3702927d623e783359e7ffcf48f390fbf28fa39cf593f063"
+}

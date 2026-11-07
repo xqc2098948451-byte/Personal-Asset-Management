@@ -115,6 +115,9 @@ def _value(text):
     return Decimal(text)
 
 def parse_nav(contract, body, *, observed_on):
+    from pam.market.gold_nav import PARSER as GOLD_PARSER, parse_nav as parse_gold_nav
+    if contract.parser == GOLD_PARSER:
+        return parse_gold_nav(contract, body, observed_on=observed_on)
     require_contract(contract)
     if not isinstance(body, bytes) or not body or len(body) > contract.spec.max_bytes:
         raise ValueError('NAV response is missing/oversized.')

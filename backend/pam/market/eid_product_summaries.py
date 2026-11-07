@@ -53,7 +53,7 @@ def catalog_page(code, body, *, observed_on):
     return total, rows
 
 
-def summary_identities(text):
+def summary_identities(text, *, shares=None):
     """Read explicit subordinate codes; combined CNY summaries retain each code."""
     header = compact(text).split('二、', 1)[0]
     if '基金产品资料概要' not in header:
@@ -65,7 +65,12 @@ def summary_identities(text):
         # the class, while the plain 基金代码 remains the parent. Require the
         # same class in the document's own title; never choose the parent.
         suffixed = re.findall(r'基金代码([ACDEFI])([0-9]{6})(?![0-9])', header)
-        if len(suffixed) == 1 and '(' + suffixed[0][0] + '类份额)' in header:
+        if shares is not None and suffixed:
+            if (len({code for _, code in suffixed}) != len(suffixed)
+                    or any(code not in shares or shares[code]['share_class'] != share_class for share_class, code in suffixed)):
+                raise ValueError('EID_SUMMARY_EXACT_CLASS_MISMATCH')
+            codes = [code for _, code in suffixed]
+        elif len(suffixed) == 1 and '(' + suffixed[0][0] + '类份额)' in header:
             codes = [suffixed[0][1]]
         elif not suffixed:
             # Reviewed Nanfang PDFs contain one class-specific code rather
@@ -73,7 +78,11 @@ def summary_identities(text):
             # admitted exact code's class must agree.
             single = re.findall(r'(?<!下属)基金代码([0-9]{6})(?![0-9])', header)
             classes = set(re.findall(r'\(([ACDEFI])类份额\)', header))
-            if (len(single) == 1 and single[0] in fee_codes() and len(classes) == 1
+            if (shares is not None and len(single) == 1 and single[0] in shares
+                    and (shares[single[0]]['share_class'] in classes
+                         or shares[single[0]]['share_class'] == 'BASE' and not classes)):
+                codes = single
+            elif (len(single) == 1 and single[0] in fee_codes() and len(classes) == 1
                     and fee_identity(single[0])['share_class'] in classes):
                 codes = single
             elif (single == ['160213'] and not classes and
@@ -308,7 +317,7 @@ def subscription_tiers(code, text):
     return _validated_tiers(result)
 
 
-def comprehensive_fee(text, *, code=None):
+def comprehensive_fee(text, *, code=None, shares=None):
     """Read only the printed annual comprehensive rate, including its caveat.
 
     Percent strings are display values (``0.66`` means 0.66%), never purchase
@@ -329,7 +338,7 @@ def comprehensive_fee(text, *, code=None):
     measure = max(0, measure)
     before_note = normalized[measure:].split('注', 1)[0]
     tables = before_note.count(label)
-    combined = code is not None and len(summary_identities(text)) > 1
+    combined = code is not None and len(summary_identities(text, shares=shares)) > 1
     if tables == 1 and not combined:
         start = normalized.index(label, measure) + len(label)
     elif (code in ('019441', '019442') and tables == 2

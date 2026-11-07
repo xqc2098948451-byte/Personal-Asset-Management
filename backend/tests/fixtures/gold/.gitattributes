@@ -1,0 +1,4 @@
+# Official originals retain byte hashes across Windows/Linux checkouts.
+*.html -text -diff
+*.txt -text -diff
+*.pdf -text -diff

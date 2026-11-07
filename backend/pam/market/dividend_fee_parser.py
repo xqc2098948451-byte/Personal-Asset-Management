@@ -59,9 +59,10 @@ def _components(text, *, identities):
     return result
 
 
-def parse_fee(code, text, *, row, body_sha256):
+def parse_fee(code, text, *, row, body_sha256, shares=None):
     """Bind one admitted exact-share fee payload to its PDF and catalogue row."""
-    shares = catalog()['shares']
+    identity_scope = shares
+    shares = catalog()['shares'] if shares is None else shares
     if (code not in shares or type(row) is not dict or row.get('fundCode') != shares[code]['parent_code']
             or type(body_sha256) is not str or re.fullmatch(r'[0-9a-f]{64}', body_sha256) is None
             or type(row.get('uploadInfoId')) is not int
@@ -70,13 +71,13 @@ def parse_fee(code, text, *, row, body_sha256):
     if row.get('reportCode', 'FA010080') != 'FA010080' or row.get('tableName', 'PDF') != 'PDF':
         raise ValueError('DIVIDEND_FEE_SOURCE_TYPE')
     source = document_url(str(row['uploadInfoId']))
-    identities = summary_identities(text)
+    identities = summary_identities(text, shares=identity_scope)
     if (code, 'CNY') not in identities:
         raise ValueError('DIVIDEND_FEE_SHARE_CURRENCY')
     publication = _publication(text)
     if date.fromisoformat(row['reportSendDate']).isoformat() != publication:
         raise ValueError('DIVIDEND_FEE_PUBLICATION_DATE')
-    comprehensive = comprehensive_fee(text, code=code)
+    comprehensive = comprehensive_fee(text, code=code, shares=identity_scope)
     fee_start = re.search(r'基金\s*销售\s*相关\s*费用', text)
     operating_start = re.search(r'基金\s*运作\s*相关\s*费用', text)
     start = fee_start or operating_start

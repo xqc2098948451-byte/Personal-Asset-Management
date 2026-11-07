@@ -1,0 +1,450 @@
+"""Bounded, fenced gold collection; scheduling is owned by the existing jobs layer."""
+from datetime import date, timedelta
+from hashlib import sha256
+from zoneinfo import ZoneInfo
+
+import httpx
+from django.core.exceptions import ValidationError
+
+from pam.core.transactions import run_short_write
+from pam.core.values import require_utc, utc_now
+from . import gold_scope
+from .gold_catalog import catalog
+from .gold_nav import GoldEIDRequest, exact_navs, resolve_contract, PARSER
+from .gold_store import profile_from_detail, publish_revision, latest_revision
+from .eid_transport import EIDHTTP
+from .fund_return_store import archive_evidence
+
+SHANGHAI = ZoneInfo('Asia/Shanghai')
+ERRORS = (ValueError, TypeError, KeyError, UnicodeError, ArithmeticError, ValidationError, httpx.HTTPError)
+
+
+def parse_fee(code, text, *, row, body_sha256):
+    from .dividend_fee_parser import parse_fee as parse
+    if (code, 'CNY') not in summary_identities(text):
+        raise ValueError('GOLD_FEE_EXACT_CURRENCY')
+    return parse(code, text, row=row, body_sha256=body_sha256, shares=catalog()['shares'])
+
+
+def summary_identities(text):
+    import re
+    from .eid_product_summaries import summary_identities as parse
+    from .fund_return_parsers import compact
+    scope = catalog()['shares']
+    identities = parse(text, shares=scope)
+    header = compact(text).split('二、', 1)[0]
+    suffixed = re.findall(r'基金代码([ACDEFI])([0-9]{6})(?![0-9])', header)
+    if suffixed:
+        for share_class, code in suffixed:
+            if code in scope and scope[code]['share_class'] != share_class:
+                raise ValueError('GOLD_SUMMARY_EXACT_CLASS')
+    elif len(identities) == 1 and identities[0][1] == 'CNY':
+        code = identities[0][0]
+        if code not in scope:
+            raise ValueError('GOLD_SUMMARY_CODE_SCOPE')
+        title = header.split('本概要', 1)[0]
+        classes = set(re.findall(r'([ACDEFI])(?:类份额|\((?:人民币|美元|港币)份额\)|基金产品资料概要)', title))
+        expected = scope[code]['share_class']
+        if (expected == 'BASE' and classes or expected != 'BASE' and classes != {expected}):
+            raise ValueError('GOLD_SUMMARY_EXACT_CLASS')
+    return identities
+
+
+class _Run:
+    def __init__(self, lane, *, slot, store, guard, write_guard, transport=None):
+        require_utc(slot)
+        if not callable(guard) or not callable(write_guard):
+            raise ValueError('GOLD_COLLECTOR_GUARD')
+        self.parents = gold_scope.slot_parents(slot)
+        self.lane, self.slot, self.store = lane, slot, store
+        self.guard, self.write_guard = guard, write_guard
+        self.reader = transport or EIDHTTP(scheme='http')
+        self.today = slot.astimezone(SHANGHAI).date()
+        local = slot.astimezone(SHANGHAI)
+        self.until = min(slot + timedelta(seconds=900 if lane == 'nav' else 3000),
+                         local.replace(hour=22, minute=50).astimezone(slot.tzinfo))
+        self.totals = dict(attempted=0, accepted=0, published=0, failed=0, cached=0, unchanged=0, identity_pending=0)
+        self.check()
+
+    def check(self):
+        self.guard()
+        gold_scope.recheck_config()
+        gold_scope.require_live_setting()
+        if not self.slot <= utc_now() < self.until:
+            raise ValueError('GOLD_WINDOW_EXPIRED')
+
+    def writing(self):
+        self.write_guard()
+        gold_scope.require_live_setting()
+
+    def business_writing(self):
+        self.check()
+        self.writing()
+
+    def ordered(self):
+        from .fund_return_models import FundReturnAttempt
+        last = {}
+        for key, at in FundReturnAttempt.objects.filter(request_key__startswith='gold-' + self.lane + '/').values_list('request_key', 'slot_at'):
+            parent = key.split('/')[2]
+            last[parent] = max(last.get(parent, at), at)
+        return sorted(self.parents, key=lambda p: (last.get(p, self.slot - timedelta(days=36500)), p))
+
+    def claim(self, key):
+        from .fund_return_models import FundReturnAttempt
+        def save():
+            self.business_writing()
+            if FundReturnAttempt.objects.filter(request_key=key, slot_at=self.slot).exists():
+                return None
+            return FundReturnAttempt.objects.create(request_key=key, slot_at=self.slot, claimed_at=utc_now())
+        return run_short_write(save)
+
+    def finish(self, attempt, evidence, status, reason, *, retry_at=None):
+        from .fund_return_models import FundReturnResult
+        def save():
+            self.writing()
+            FundReturnResult.objects.create(attempt=attempt, evidence=evidence, status=status,
+                reason='FUND_RETURN_GOLD_' + reason, completed_at=utc_now(), retry_at=retry_at)
+        run_short_write(save)
+        if status == 'FAILED':
+            self.totals['failed'] += 1
+        elif status == 'UNCHANGED':
+            self.totals['unchanged'] += 1
+
+    def get(self, request, *, cached=False):
+        from .fund_return_models import FundReturnEvidence
+        self.check()
+        request.__post_init__()
+        url = request.url.replace('https://', 'http://', 1)
+        if self.totals['attempted'] >= gold_scope.expected_manifest()['max_requests_per_slot']:
+            return None
+        key = 'gold-' + self.lane + '/' + request.kind + '/' + request.code + '/' + sha256(url.encode()).hexdigest()
+        attempt = self.claim(key)
+        if attempt is None:
+            return None
+        evidence = None
+        try:
+            saved = FundReturnEvidence.objects.filter(request_url=url, body__availability='PRESENT').select_related('body')
+            if not cached:
+                saved = saved.filter(captured_at__gte=self.slot, captured_at__lte=utc_now()) if request.kind in ('detail', 'report') else saved.none()
+            versions = list(saved.order_by('-captured_at', '-id')[:2])
+            if cached and len({v.body_id for v in versions}) > 1:
+                raise ValueError('GOLD_IMMUTABLE_DOCUMENT_CONFLICT')
+            if versions:
+                evidence = versions[0]
+                evidence.clean()
+                self.store.read(evidence.body_id)
+                self.totals['cached'] += 1
+                return attempt, evidence, True
+            self.totals['attempted'] += 1
+            response = self.reader.get(request, guard=self.check)
+            require_utc(response.fetched_at)
+            if response.url != url or not attempt.claimed_at <= response.fetched_at <= utc_now():
+                raise ValueError('GOLD_RESPONSE_BINDING')
+            evidence = archive_evidence(body=response.body, url=url, captured_at=response.fetched_at,
+                store=self.store, write_guard=self.writing)
+            self.check()
+            return attempt, evidence, False
+        except ERRORS:
+            self.finish(attempt, evidence, 'FAILED', 'FETCH_FAILED')
+            return None
+
+
+def publish_nav(code, nav, body, response, *, store, manager, write_guard):
+    """Reuse original NAV archival/conflict semantics; 000307 never enters this writer."""
+    from .contracts import canonical
+    from .evidence import archive
+    from .models import ActiveScope, EvidenceParse, Observation, SourceValidationRecord
+    from .observations import select_latest
+    from .registry import register_source
+    if code == '000307':
+        raise ValueError('GOLD_EXISTING_NAV_REUSED')
+    from .gold_store import currency_verified
+    if not currency_verified(code, at=utc_now()):
+        raise ValueError('GOLD_CURRENCY_EVIDENCE_REQUIRED')
+    contract = resolve_contract(code)
+    if (nav.instrument, nav.share_class, nav.currency) != (code, contract.share_class, 'CNY'):
+        raise ValueError('GOLD_NAV_IDENTITY')
+    source = run_short_write(lambda: (write_guard(), register_source(contract.spec))[1])
+    evidence = archive(source, store, body, fetched_at=response.fetched_at,
+        mime_type=response.headers['content-type'], request_path=contract.spec.paths[0],
+        parser_version=PARSER, as_of_date=nav.as_of_date)
+    payload_hash = sha256(canonical(nav.payload()).encode()).hexdigest()
+    def save():
+        write_guard()
+        before = select_latest(source.pk, contract.key)
+        siblings = list(Observation.objects.filter(source=source, semantic_key=contract.key, as_of_date=nav.as_of_date))
+        row = next((r for r in siblings if r.payload_hash == payload_hash), None)
+        if row is None:
+            row = Observation.objects.create(source=source, evidence=evidence, kind='nav', retention_class='B',
+                semantic_key=contract.key, as_of_date=nav.as_of_date, calendar_id=contract.spec.calendar_id,
+                source_timezone=contract.spec.timezone, payload=nav.payload(), payload_hash=payload_hash,
+                nav_revision=max((r.nav_revision for r in siblings), default=-1) + 1)
+        EvidenceParse.objects.create(evidence=evidence, observation_identity=row.pk)
+        ActiveScope.objects.get_or_create(owner_id='wu013-fund-nav', source=source, semantic_key=contract.key,
+            defaults={'reference': f'NAV_SCOPE:{source.pk}:{contract.key}'})
+        selection = select_latest(source.pk, contract.key)
+        manager._protect_current(selection.rows, conflict=selection.status == 'CONFLICT')
+        manager._retire_superseded()
+        newest = row.as_of_date > max((r.as_of_date for r in before.rows), default=date.min)
+        SourceValidationRecord.objects.create(source=source, evidence=evidence, access_success=True,
+            parse_success=True, new_data_date=row.as_of_date if newest and selection.status == 'ACCEPTED' else None,
+            validation_status='NOT_VALIDATED')
+        return row, selection.status
+    return run_short_write(save)
+
+
+def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
+    from .adapters.fund_nav import FundNAVAdapter
+    from .http import PublicResponse
+    run = _Run('nav', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
+    manager = FundNAVAdapter(store, owners, validation_mode='NORMAL_V2')
+    for parent in run.ordered():
+        item = run.get(GoldEIDRequest('detail', parent))
+        if item:
+            attempt, evidence, cached = item
+            try:
+                body = store.read(evidence.body_id)
+                profile = profile_from_detail(parent, body, observed_on=run.today)
+                previous = latest_revision('PROFILE', parent, utc_now())
+                publish_revision('PROFILE', parent, profile, evidence, observed_at=utc_now(), write_guard=run.business_writing)
+                navs = exact_navs(parent, body, observed_on=run.today)
+                if not navs:
+                    raise ValueError('GOLD_NAV_PARENT_EMPTY')
+                response = PublicResponse(body, {'content-type': 'text/html'}, evidence.request_url, evidence.captured_at)
+                for code, nav in navs.items():
+                    if code == '000307':
+                        continue
+                    from .gold_store import currency_verified
+                    if not currency_verified(code, at=utc_now()):
+                        run.totals['identity_pending'] += 1
+                        continue
+                    row, status = publish_nav(code, nav, body, response, store=store, manager=manager, write_guard=run.business_writing)
+                    if status != 'ACCEPTED':
+                        raise ValueError('GOLD_NAV_CONFLICT')
+                    run.totals['accepted'] += 1
+                unchanged = cached or previous is not None and previous.payload == profile and previous.evidence_id == evidence.pk
+                pending = any(code != '000307' and not currency_verified(code, at=utc_now()) for code in navs)
+                run.finish(attempt, evidence, 'FAILED' if pending else 'UNCHANGED' if unchanged else 'SUCCEEDED',
+                           'CURRENCY_IDENTITY_PENDING' if pending else 'NAV_PARSED')
+            except ERRORS:
+                run.finish(attempt, evidence, 'FAILED', 'NAV_PARSE_FAILED')
+        if getattr(run.reader, 'blocked', False):
+            break
+    return run.totals
+
+
+def run_fees(*, slot, store, guard, write_guard, transport=None):
+    from .fund_return_models import FundReturnAttempt, FundReturnResult
+    from .dividend_fee_collection import _catalog_page
+    from .fund_announcements import extract_pdf
+    from .gold_store import identity_from_summary
+    run = _Run('fee', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
+    scope = catalog()
+    day_start = slot.astimezone(SHANGHAI).replace(hour=0).astimezone(slot.tzinfo)
+    for parent in run.ordered():
+        codes = [c for c, s in scope['shares'].items() if s['parent_code'] == parent]
+        # One daily parent opportunity conservatively covers every exact share;
+        # a successful unchanged check is a month success without a new revision.
+        if FundReturnAttempt.objects.filter(request_key='gold-fee/opportunity/' + parent,
+                slot_at__gte=day_start, slot_at__lt=day_start + timedelta(days=1)).exists():
+            continue
+        month_start = slot.astimezone(SHANGHAI).replace(day=1, hour=0).astimezone(slot.tzinfo)
+        good = {c: latest_revision('FEE', c, utc_now()) for c in codes}
+        completed = all(good[c] is not None and (good[c].observed_at >= month_start or FundReturnResult.objects.filter(
+            attempt__request_key__startswith='gold-fee/document/' + parent + '/',
+            completed_at__gte=month_start, status__in=('SUCCEEDED', 'UNCHANGED'), evidence=good[c].evidence,
+            reason='FUND_RETURN_GOLD_FEE_PARSED').exists()) for c in codes)
+        if completed:
+            continue
+        opportunity = run.claim('gold-fee/opportunity/' + parent)
+        if opportunity is None:
+            continue
+        ok = True
+        try:
+            rows = []
+            for offset in range(0, 400, 20):
+                item = run.get(GoldEIDRequest('summary', parent, run.today - timedelta(days=366), run.today, offset))
+                if item is None:
+                    ok = False
+                    break
+                attempt, evidence, cached = item
+                try:
+                    total, page = _catalog_page(parent, store.read(evidence.body_id), checked_on=run.today)
+                    rows.extend(page)
+                    run.finish(attempt, evidence, 'SUCCEEDED', 'FEE_CATALOG_PARSED')
+                except ERRORS:
+                    run.finish(attempt, evidence, 'FAILED', 'FEE_CATALOG_INVALID')
+                    ok = False
+                    break
+                if offset + 20 >= total:
+                    break
+            pending = set(codes)
+            for entry in sorted(rows, key=lambda r: (r['reportSendDate'], r['uploadInfoId']), reverse=True):
+                if not pending or getattr(run.reader, 'blocked', False):
+                    break
+                item = run.get(GoldEIDRequest('document', parent, offset=entry['uploadInfoId']), cached=True)
+                if item is None:
+                    ok = False
+                    continue
+                attempt, evidence, cached = item
+                try:
+                    if cached:
+                        from .gold_data_models import GoldFundDataRevision
+                        # SQLite JSON scalar extraction decodes "161116" as an int;
+                        # read the object so six-digit share identities stay strings.
+                        identities = {p['code'] for p in GoldFundDataRevision.objects.filter(kind='PROFILE', evidence=evidence,
+                            payload__profile_type='SHARE_IDENTITY').values_list('payload', flat=True)}
+                        saved = list(GoldFundDataRevision.objects.filter(kind='FEE', evidence=evidence,
+                            payload__publication_date=entry['reportSendDate']).select_related('evidence__body'))
+                        if identities and identities <= {fee.key for fee in saved}:
+                            for fee in saved:
+                                fee.clean()
+                            pending -= identities
+                            run.finish(attempt, evidence, 'UNCHANGED', 'FEE_PARSED')
+                            continue
+                    text = extract_pdf(store.read(evidence.body_id))
+                    matching = pending & {c for c, currency in summary_identities(text) if currency == 'CNY'}
+                    if not matching:
+                        # A same-family USD summary is successfully excluded, never published.
+                        run.finish(attempt, evidence, 'UNCHANGED', 'FEE_OTHER_CURRENCY')
+                        continue
+                    for code in sorted(matching):
+                        identity = identity_from_summary(code, text, row=entry)
+                        publish_revision('PROFILE', 'share:' + code, identity, evidence, observed_at=utc_now(), write_guard=run.business_writing)
+                        payload = parse_fee(code, text, row=entry, body_sha256=evidence.body_id)
+                        publish_revision('FEE', code, payload, evidence, observed_at=utc_now(), write_guard=run.business_writing)
+                        run.totals['published'] += 1
+                    pending -= matching
+                    run.finish(attempt, evidence, 'UNCHANGED' if cached else 'SUCCEEDED', 'FEE_PARSED')
+                except ERRORS:
+                    run.finish(attempt, evidence, 'FAILED', 'FEE_PARSE_FAILED')
+                    ok = False
+            ok = ok and not pending
+        except ERRORS:
+            ok = False
+        run.finish(opportunity, None, 'SUCCEEDED' if ok else 'FAILED', 'FEE_CHECKED' if ok else 'FEE_INCOMPLETE')
+        if getattr(run.reader, 'blocked', False):
+            break
+    return run.totals
+
+
+def run_returns(*, slot, store, guard, write_guard, transport=None):
+    from .fund_return_collection import target_periods
+    from .fund_return_parsers import parse_report_catalogue, extract_report_pdf
+    from .gold_returns import parse_report
+    from .gold_store import identity_from_report
+    run = _Run('report', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
+    periods = target_periods(slot)
+    for parent in run.ordered():
+        item = run.get(GoldEIDRequest('report', parent))
+        if item:
+            attempt, evidence, cached = item
+            try:
+                reports = parse_report_catalogue(parent, store.read(evidence.body_id), run.today, allowed_parents=run.parents)
+                run.finish(attempt, evidence, 'UNCHANGED' if cached else 'SUCCEEDED', 'REPORT_CATALOG_PARSED')
+            except ERRORS:
+                run.finish(attempt, evidence, 'FAILED', 'REPORT_CATALOG_INVALID')
+                reports = []
+            for period in periods:
+                versions = [r for r in reports if r['period'] == period]
+                if not versions:
+                    continue
+                selected = max(versions, key=lambda r: (r['publication_date'], int(r['instance_id'])))
+                item = run.get(GoldEIDRequest('document', parent, offset=int(selected['instance_id'])), cached=True)
+                if item is None:
+                    continue
+                parsing, report, cached = item
+                try:
+                    if cached:
+                        from .gold_data_models import GoldFundDataRevision
+                        expected = {c for c, s in catalog()['shares'].items() if s['parent_code'] == parent}
+                        saved = list(GoldFundDataRevision.objects.filter(kind='RETURN', evidence=report,
+                            payload__period=period, payload__publication_date=selected['publication_date']).select_related('evidence__body'))
+                        if {r.payload['share_code'] for r in saved} == expected:
+                            for r in saved:
+                                r.clean()
+                            ok = any(r.payload['status'] == 'AVAILABLE' for r in saved)
+                            run.finish(parsing, report, 'UNCHANGED' if ok else 'FAILED',
+                                       'REPORT_PARSED' if ok else 'REPORT_INCOMPLETE')
+                            continue
+                    text = extract_report_pdf(store.read(report.body_id))
+                    payloads = parse_report(parent, period, text,
+                                            publication_date=selected['publication_date'])
+                    for payload in payloads:
+                        identity = identity_from_report(payload, text)
+                        if identity:
+                            publish_revision('PROFILE', 'share:' + payload['share_code'], identity, report,
+                                             observed_at=utc_now(), write_guard=run.business_writing)
+                        publish_revision('RETURN', payload['share_code'] + ':' + period, payload, report,
+                                         observed_at=utc_now(), write_guard=run.business_writing)
+                        run.totals['published'] += 1
+                    ok = any(p['status'] == 'AVAILABLE' for p in payloads)
+                    run.finish(parsing, report, ('UNCHANGED' if cached else 'SUCCEEDED') if ok else 'FAILED',
+                               'REPORT_PARSED' if ok else 'REPORT_INCOMPLETE')
+                except ERRORS:
+                    run.finish(parsing, report, 'FAILED', 'REPORT_PARSE_FAILED')
+        if getattr(run.reader, 'blocked', False):
+            break
+    _run_benchmarks(run)
+    return run.totals
+
+
+def _run_benchmarks(run):
+    from .gold_data_models import GoldFundDataRevision
+    from .gold_returns import history_url, parse_history_endpoint, benchmark_payload
+    from .fund_return_contracts import period_bounds
+    from .fund_return_collection import public_fetch
+    from .fund_return_models import FundReturnEvidence, FundReturnResult
+    periods = {}
+    for p in GoldFundDataRevision.objects.filter(kind='RETURN', payload__status='AVAILABLE',
+            observed_at__lte=utc_now()).values_list('payload__period', flat=True):
+        kind = 'annual' if p.endswith('Y') else 'quarter'
+        periods[kind] = max(periods.get(kind, p), p)
+    # Preserve source refusal/backoff; no alternate route, proxy, retry or CFD.
+    if FundReturnResult.objects.filter(attempt__request_key__startswith='gold-benchmark/', retry_at__gt=utc_now()).exists():
+        return
+    count = 0
+    for period in periods.values():
+        if latest_revision('BENCHMARK', 'Au99.99:' + period, utc_now()):
+            continue
+        bounds = period_bounds(period)
+        start, end = date.fromisoformat(bounds['start']), date.fromisoformat(bounds['end'])
+        endpoints = []
+        for target, before in ((start, True), (end, False)):
+            last = target - timedelta(days=1) if before else target
+            first = target - timedelta(days=14)
+            url = history_url(first, last)
+            key = 'gold-benchmark/history/Au99.99/' + sha256(url.encode()).hexdigest()
+            attempt = run.claim(key)
+            if attempt is None:
+                break
+            ev = None
+            try:
+                ev = FundReturnEvidence.objects.filter(request_url=url, body__availability='PRESENT').select_related('body').first()
+                cached = ev is not None
+                if ev is None:
+                    if count >= 4:
+                        raise ValueError('GOLD_BENCHMARK_BUDGET')
+                    count += 1
+                    run.totals['attempted'] += 1
+                    def check():
+                        run.check()
+                    check.deadline = run.until
+                    response = public_fetch(url, check)
+                    if response.url != url or not attempt.claimed_at <= response.fetched_at <= utc_now():
+                        raise ValueError('GOLD_BENCHMARK_BINDING')
+                    ev = archive_evidence(body=response.body, url=url, captured_at=response.fetched_at,
+                                          store=run.store, write_guard=run.writing)
+                endpoint = parse_history_endpoint(run.store.read(ev.body_id), target=target, before=before, captured_at=ev.captured_at)
+                endpoints.append((endpoint, ev))
+                run.finish(attempt, ev, 'UNCHANGED' if cached else 'SUCCEEDED', 'BENCHMARK_PARSED')
+            except ERRORS:
+                run.finish(attempt, ev, 'FAILED', 'BENCHMARK_FAILED', retry_at=utc_now() + timedelta(hours=1))
+                return
+        if len(endpoints) == 2:
+            (first, base), (last, final) = endpoints
+            payload = benchmark_payload(period, base_date=first['date'], base_value=first['value'],
+                                        end_date=last['date'], end_value=last['value'])
+            payload['base_evidence_id'] = str(base.pk)
+            publish_revision('BENCHMARK', 'Au99.99:' + period, payload, final,
+                             observed_at=utc_now(), write_guard=run.business_writing)

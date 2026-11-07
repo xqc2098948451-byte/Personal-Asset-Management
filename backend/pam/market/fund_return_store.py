@@ -25,6 +25,8 @@ def source_kind(url):
     if type(url) is not str or len(url)>4096:raise ValueError('FUND_RETURN_SOURCE')
     u=urlsplit(url)
     if u.fragment or u.port is not None or u.netloc!=u.hostname:raise ValueError('FUND_RETURN_SOURCE')
+    from .gold_returns import is_history_url
+    if is_history_url(url):return 'GOLD_BENCHMARK'
     if url in US_URLS:return 'BENCHMARK'
     if u.scheme=='https' and u.hostname=='www.safe.gov.cn' and u.path==SAFE_PATH:
         if set(parse_qs(u.query))<={'startDate','endDate','queryYN'}:return 'FX'
@@ -37,9 +39,14 @@ def source_kind(url):
             if set(query)=={'aoData'} and len(query['aoData'])==1:
                 entries=json.loads(query['aoData'][0])
                 values={r['name']:r['value']for r in entries}
-                request=DividendEIDRequest('summary',values['fundCode'],
-                    date.fromisoformat(values['startUploadDate']),date.fromisoformat(values['endUploadDate']),values['iDisplayStart'])
-                if request.query==u.query:return 'DIVIDEND_CATALOG'
+                from .gold_nav import GoldEIDRequest
+                for request_type, label in ((DividendEIDRequest, 'DIVIDEND_CATALOG'), (GoldEIDRequest, 'GOLD_CATALOG')):
+                    try:
+                        request=request_type('summary',values['fundCode'],
+                            date.fromisoformat(values['startUploadDate']),date.fromisoformat(values['endUploadDate']),values['iDisplayStart'])
+                    except ValueError:
+                        continue
+                    if request.query==u.query:return label
     if u.scheme=='https' and u.hostname=='www.csindex.com.cn' and u.path=='/csindex-home/perf/index-perf':
         from .dividend_benchmarks import approved_codes
         q=parse_qs(u.query,strict_parsing=True)
@@ -91,6 +98,7 @@ def validate_input(row):
 def _attempt_lane(key):
     # This shared ledger also holds ordinary NAV and dividend fee attempts.
     # Only the existing heavy collectors' exact namespaces gain the forward window.
+    if key.startswith(('gold-fee/', 'gold-report/', 'gold-benchmark/')):return 'fund-returns'
     if key.startswith('dividend-fee/'):return 'dividend-fees'
     if key.startswith(('dividend-report/','dividend-parse/','dividend-benchmark/')):return 'dividend-returns'
     if key.startswith(('eid.csrc.gov.cn/','workplace.vanguard.com/',

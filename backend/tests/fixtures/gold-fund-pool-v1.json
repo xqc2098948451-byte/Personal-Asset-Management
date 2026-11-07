@@ -1,0 +1,2754 @@
+{
+  "schema_version": "gold-fund-pool-v1",
+  "groups": [
+    {
+      "key": "domestic_gold",
+      "name": "国内黄金"
+    },
+    {
+      "key": "shanghai_gold",
+      "name": "上海金"
+    },
+    {
+      "key": "gold_qdii",
+      "name": "黄金QDII"
+    }
+  ],
+  "periods": {
+    "quarter": {
+      "period": "2026Q3",
+      "kind": "QUARTERLY",
+      "start": "2026-07-01",
+      "end": "2026-09-30",
+      "base": "2026-06-30"
+    },
+    "annual": null
+  },
+  "selected_kind": "quarter",
+  "rows": [
+    {
+      "code": "000216",
+      "name": "华安黄金ETF联接A",
+      "manager": null,
+      "parent_code": "000216",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "000217",
+      "name": "华安黄金ETF联接C",
+      "manager": null,
+      "parent_code": "000216",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "000218",
+      "name": "国泰黄金ETF联接A",
+      "manager": null,
+      "parent_code": "000218",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "000307",
+      "name": "易方达黄金ETF联接A",
+      "manager": null,
+      "parent_code": "000307",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "002610",
+      "name": "博时黄金ETF联接A",
+      "manager": null,
+      "parent_code": "002610",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "002611",
+      "name": "博时黄金ETF联接C",
+      "manager": null,
+      "parent_code": "002610",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "002963",
+      "name": "易方达黄金ETF联接C",
+      "manager": null,
+      "parent_code": "000307",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "004253",
+      "name": "国泰黄金ETF联接C",
+      "manager": null,
+      "parent_code": "000218",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "007976",
+      "name": "易方达黄金主题（QDII-LOF-FOF）C",
+      "manager": null,
+      "parent_code": "161116",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "gold_qdii",
+      "profile_status": "ACCEPTED",
+      "profile_source": {
+        "url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=3073",
+        "captured_at": "2026-11-07T12:00:00+00:00",
+        "observed_at": "2026-11-07T12:00:00+00:00",
+        "revision_id": "f592b3a0-44ee-4995-bb4a-84fb103eeaa8",
+        "body_sha256": "7c4124512341d844feb0860725ed768981d435ebc6561a3024ad31def2fad1b2"
+      },
+      "identity_status": "VERIFIED",
+      "identity_source": {
+        "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1554162",
+        "captured_at": "2026-11-07T12:00:00+00:00",
+        "observed_at": "2026-11-07T12:00:00+00:00",
+        "revision_id": "dd025a50-413f-4757-bab1-766c31264e2b",
+        "body_sha256": "a3332ffc17b7019ff0a6ee40219952f6973bc1c2ef3c0f055047955c30bbdc01"
+      },
+      "identity_reason": null,
+      "nav": {
+        "unit_nav": "1.4954",
+        "cumulative_nav": "1.4954",
+        "as_of_date": "2026-11-05",
+        "currency": "CNY",
+        "source_url": "https://eid.csrc.gov.cn/fund/disclose/fund_detail.do",
+        "observed_at": "2026-11-07T12:00:00+00:00",
+        "observation_id": "7bd41528-aa5b-4634-922a-9cdaedfc08fd"
+      },
+      "nav_reason": null,
+      "fees": {
+        "comprehensive_rate": "1.34",
+        "reason": null,
+        "publication_date": "2026-08-21",
+        "document_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1554162",
+        "document_sha256": "a3332ffc17b7019ff0a6ee40219952f6973bc1c2ef3c0f055047955c30bbdc01",
+        "legal_fee_excerpt": "基金销售相关费用\n以下费用在认购/申购/赎回基金过程中收取：\n费用类型         份额（S）或金额（M）          收费方式         备注\n               /持有期限（N）            /费率\n               0天 < N ≤ 6天         1.50%\n 赎回费\n                   N ≥ 7天          0.00%\n注：本基金C类人民币份额在投资者申购时不收取申购费用，在持有期间收取销售服务费。\n（二） 基金运作相关费用\n以下费用将从基金资产中扣除：\n费用类别         收费方式/年费率或金额                  收取方\n\n管理费             年费率  1.00%           基金管理人、销售机构\n\n托管费             年费率  0.20%               基金托管人\n\n销售服务费           年费率  0.10%                销售机构\n\n审计费用         年费用金额  46,200.00元          会计师事务所\n\n信息披露费       年费用金额   120,000.00元         规定披露报刊\n其他费用      详见招募说明书的基金费用与税收\n                  章节。\n注：1.上表中年费用金额为基金整体承担费用，非单个份额类别费用，且年费用金额为预估\n值，最终实际金额以基金定期报告披露为准。\n2.本基金交易证券、基金等产生的费用和税负，按实际发生额从基金资产扣除。\n（三） 基金运作综合费用测算\n若投资者认购/申购本基金份额，在持有期间，投资者需支出的运作费率如下表：\n                   基金运作综合费率（年化）\n\n                          1.34%\n注：基金运作综合费率=固定管理费率+托管费率+销售服务费率+其他运作费用合计占基金\n每日平均资产净值的比例（年化）。基金管理费率、托管费率、销售服务费率为基金现行费\n率，其他运作费用以最近一次基金年报披露的相关数据为基准测算。\n                           3 / 4\n\n\f\n",
+        "catalog_row": {
+          "fundCode": "161116",
+          "uploadInfoId": 1554162,
+          "reportSendDate": "2026-08-21",
+          "reportName": "易方达黄金主题产品资料概要",
+          "reportCode": "FA010080",
+          "tableName": "PDF"
+        },
+        "management_fee": "1",
+        "custody_fee": "0.2",
+        "sales_service_fee": "0.1",
+        "source": {
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1554162",
+          "captured_at": "2026-11-07T12:00:00+00:00",
+          "observed_at": "2026-11-07T12:00:00+00:00",
+          "revision_id": "dcdbb4bd-9304-4535-b75a-6b910aedb216",
+          "body_sha256": "a3332ffc17b7019ff0a6ee40219952f6973bc1c2ef3c0f055047955c30bbdc01"
+        }
+      },
+      "fee_reason": null,
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": "2026-10-27",
+        "nav_return_pct": "1.50",
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "AVAILABLE",
+          "deviation_pp": "-0.46",
+          "benchmark_return_pct": "1.96",
+          "benchmark_name": "以伦敦黄金市场下午定盘价计价的国际现货黄金收益率×95%+活期存款基准利率×5%",
+          "benchmark_version": "78f8a00dc03ec972b18e2e605cc2052bf8be6e18c2dadf3b4ad0bfc8b911cc60",
+          "benchmark_changed": true,
+          "benchmark_change_note": "2026年7月27日起,本基金业绩比较基准由“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)×50%+MSCI全球金矿股指数(MSCIACWISELECTGOLDMINERSIMIINDEX)×50%”调整为“以伦敦黄金市场下午定盘价计价的国际现货黄金收益率×95%+活期存款基准利率×5%”；2026年7月27日起,本基金业绩比较基准由“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)×50%+MSCI全球金矿股指数(MSCIACWISELECTGOLDMINERSIMIINDEX)×50%”调整为“以伦敦黄金市场下午定盘价计价的国际现货黄金收益率×95%+活期存款基准利率×5%”；2019年10月11日起,本基金增设C类份额类别,份额首次确认日为2019年10月14日,增设当期的相关数据和指标按实际存续期计算。3.自2019年10月11日起,本基金业绩比较基准由“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)”调整为“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)×50%+MSCI全球金矿股指数(MSCIACWISELECTGOLDMINERSIMIINDEX)×50%”；2026年7月27日起,本基金业绩比较基准由“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)×50%+MSCI全球金矿股指数(MSCIACWISELECTGOLDMINERSIMIINDEX)×50%”调整为“以伦敦黄金市场下午定盘价计价的国际现货黄金收益率×95%+活期存款基准利率×5%”",
+          "reason": null,
+          "source": {
+            "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609164",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "fc829659-110c-4816-bf86-d8a5394a71b3",
+            "body_sha256": "604c01fc9c6c070f6c04abc4b6cd9f4eca3607e29a9d2a9633913dd30884e77a"
+          }
+        },
+        "common": {
+          "status": "AVAILABLE",
+          "deviation_pp": "-8.5",
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": null,
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "008142",
+      "name": "工银黄金ETF联接A",
+      "manager": null,
+      "parent_code": "008142",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "008143",
+      "name": "工银黄金ETF联接C",
+      "manager": null,
+      "parent_code": "008142",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "008701",
+      "name": "华夏黄金ETF联接A",
+      "manager": null,
+      "parent_code": "008701",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "008702",
+      "name": "华夏黄金ETF联接C",
+      "manager": null,
+      "parent_code": "008701",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "008986",
+      "name": "广发上海金ETF联接A",
+      "manager": null,
+      "parent_code": "008986",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "008987",
+      "name": "广发上海金ETF联接C",
+      "manager": null,
+      "parent_code": "008986",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "009033",
+      "name": "建信上海金ETF联接A",
+      "manager": null,
+      "parent_code": "009033",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "009034",
+      "name": "建信上海金ETF联接C",
+      "manager": null,
+      "parent_code": "009033",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "009198",
+      "name": "前海开源黄金ETF联接A",
+      "manager": null,
+      "parent_code": "009198",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "009477",
+      "name": "中银上海金 ETF 联接基金A",
+      "manager": null,
+      "parent_code": "009477",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "009478",
+      "name": "中银上海金 ETF 联接基金C",
+      "manager": null,
+      "parent_code": "009477",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "009504",
+      "name": "富国上海金ETF联接A",
+      "manager": null,
+      "parent_code": "009504",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "009505",
+      "name": "富国上海金ETF联接C",
+      "manager": null,
+      "parent_code": "009504",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "014661",
+      "name": "天弘上海金ETF发起联接A",
+      "manager": null,
+      "parent_code": "014661",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "014662",
+      "name": "天弘上海金ETF发起联接C",
+      "manager": null,
+      "parent_code": "014661",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "016581",
+      "name": "嘉实上海金ETF发起联接A",
+      "manager": null,
+      "parent_code": "016581",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "016582",
+      "name": "嘉实上海金ETF发起联接C",
+      "manager": null,
+      "parent_code": "016581",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "018391",
+      "name": "南方上海金ETF发起联接A",
+      "manager": null,
+      "parent_code": "018391",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "018392",
+      "name": "南方上海金ETF发起联接C",
+      "manager": null,
+      "parent_code": "018391",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "018543",
+      "name": "汇添富黄金及贵金属(QDII-LOF-FOF)C",
+      "manager": null,
+      "parent_code": "164701",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "gold_qdii",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "020341",
+      "name": "工银黄金ETF联接E",
+      "manager": null,
+      "parent_code": "008142",
+      "share_class": "E",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "021004",
+      "name": "南方上海金ETF发起联接I",
+      "manager": null,
+      "parent_code": "018391",
+      "share_class": "I",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "021499",
+      "name": "博时黄金ETF联接E",
+      "manager": null,
+      "parent_code": "002610",
+      "share_class": "E",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "021738",
+      "name": "广发上海金ETF联接F",
+      "manager": null,
+      "parent_code": "008986",
+      "share_class": "F",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "021740",
+      "name": "前海开源黄金ETF联接C",
+      "manager": null,
+      "parent_code": "009198",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "022347",
+      "name": "中银上海金 ETF 联接基金E",
+      "manager": null,
+      "parent_code": "009477",
+      "share_class": "E",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "022502",
+      "name": "国泰黄金ETF联接E",
+      "manager": null,
+      "parent_code": "000218",
+      "share_class": "E",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "022653",
+      "name": "华安黄金ETF联接I",
+      "manager": null,
+      "parent_code": "000216",
+      "share_class": "I",
+      "currency": "CNY",
+      "group": "domestic_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "023685",
+      "name": "建信上海金ETF联接D",
+      "manager": null,
+      "parent_code": "009033",
+      "share_class": "D",
+      "currency": "CNY",
+      "group": "shanghai_gold",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "027784",
+      "name": "诺安全球黄金（QDII-FOF）C",
+      "manager": null,
+      "parent_code": "320013",
+      "share_class": "C",
+      "currency": "CNY",
+      "group": "gold_qdii",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "160719",
+      "name": "嘉实黄金证券投资基金（LOF）",
+      "manager": null,
+      "parent_code": "160719",
+      "share_class": "BASE",
+      "currency": "CNY",
+      "group": "gold_qdii",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "161116",
+      "name": "易方达黄金主题（QDII-LOF-FOF）A",
+      "manager": null,
+      "parent_code": "161116",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "gold_qdii",
+      "profile_status": "ACCEPTED",
+      "profile_source": {
+        "url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=3073",
+        "captured_at": "2026-11-07T12:00:00+00:00",
+        "observed_at": "2026-11-07T12:00:00+00:00",
+        "revision_id": "f592b3a0-44ee-4995-bb4a-84fb103eeaa8",
+        "body_sha256": "7c4124512341d844feb0860725ed768981d435ebc6561a3024ad31def2fad1b2"
+      },
+      "identity_status": "VERIFIED",
+      "identity_source": {
+        "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1554168",
+        "captured_at": "2026-11-07T12:00:00+00:00",
+        "observed_at": "2026-11-07T12:00:00+00:00",
+        "revision_id": "bc999aa0-4f91-4413-8952-d112c13a4166",
+        "body_sha256": "5a5caab5288d6b04f9f3f6e3f5698bc51a883b70f3a190036fb3320995fa7b9c"
+      },
+      "identity_reason": null,
+      "nav": {
+        "unit_nav": "1.4996",
+        "cumulative_nav": "1.4996",
+        "as_of_date": "2026-11-05",
+        "currency": "CNY",
+        "source_url": "https://eid.csrc.gov.cn/fund/disclose/fund_detail.do",
+        "observed_at": "2026-11-07T12:00:00+00:00",
+        "observation_id": "a852c06a-4639-4247-b0e3-17c5542b1949"
+      },
+      "nav_reason": null,
+      "fees": {
+        "comprehensive_rate": "1.24",
+        "reason": null,
+        "publication_date": "2026-08-21",
+        "document_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1554168",
+        "document_sha256": "5a5caab5288d6b04f9f3f6e3f5698bc51a883b70f3a190036fb3320995fa7b9c",
+        "legal_fee_excerpt": "基金销售相关费用\n以下费用在认购/申购/赎回基金过程中收取：\n费用类型           份额（S）或金额（M）              收费方式           备注\n                  /持有期限（N）               /费率\n               0 元 ≤ M < 100 万元          1.00%    非特定投资群体、场外\n                                                     交易申购费\n              100万元  ≤ M < 500万元         0.60%    非特定投资群体、场外\n                                                     交易申购费\n             500万元  ≤  M < 1,000万元       0.20%    非特定投资群体、场外\n                                                     交易申购费\n                                          按笔收    非特定投资群体、场外\n                    M ≥  1,000万元        取，1000       交易申购费\n                                         元/笔\n申购费（前                  -                   -     本类份额场内交易不收\n 收费）                                                  取申购费\n               0 元 ≤ M < 100 万元          0.10%    特定投资群体、场外交\n                                                      易申购费\n              100万元  ≤ M < 500万元         0.06%    特定投资群体、场外交\n                                                      易申购费\n             500万元  ≤  M < 1,000万元       0.02%    特定投资群体、场外交\n                                                      易申购费\n                                          按笔收    特定投资群体、场外交\n                    M ≥  1,000万元        取，1000        易申购费\n                                         元/笔\n                 0 天 < N ≤ 6 天           1.50%     场外交易赎回费\n\n                7天  ≤ N ≤ 364 天          0.20%     场外交易赎回费\n\n 赎回费           365天  ≤ N ≤ 729 天         0.05%     场外交易赎回费\n\n                      N ≥ 730天           0.00%     场外交易赎回费\n\n                 0 天 < N ≤ 6 天           1.50%     场内交易赎回费\n\n                                3 / 5\n\n\f\n                  N ≥ 7天         0.20%    场内交易赎回费\n注：1、场内交易费用以证券公司实际收取为准。2、如果投资者多次申购，申购费适用单\n笔申购金额所对应的费率。\n（二） 基金运作相关费用\n以下费用将从基金资产中扣除：\n费用类别        收费方式/年费率或金额                 收取方\n\n管理费            年费率  1.00%          基金管理人、销售机构\n\n托管费            年费率  0.20%             基金托管人\n\n审计费用        年费用金额  46,200.00元         会计师事务所\n\n信息披露费       年费用金额  120,000.00元        规定披露报刊\n其他费用     详见招募说明书的基金费用与税收\n                 章节。\n注：1.上表中年费用金额为基金整体承担费用，非单个份额类别费用，且年费用金额为预估\n值，最终实际金额以基金定期报告披露为准。\n2.本基金交易证券、基金等产生的费用和税负，按实际发生额从基金资产扣除。\n（三） 基金运作综合费用测算\n若投资者认购/申购本基金份额，在持有期间，投资者需支出的运作费率如下表：\n                  基金运作综合费率（年化）\n\n                        1.24%\n注：基金运作综合费率=固定管理费率+托管费率+其他运作费用合计占基金每日平均资产\n净值的比例（年化）。基金管理费率、托管费率为基金现行费率，其他运作费用以最近一次\n基金年报披露的相关数据为基准测算。\n",
+        "catalog_row": {
+          "fundCode": "161116",
+          "uploadInfoId": 1554168,
+          "reportSendDate": "2026-08-21",
+          "reportName": "易方达黄金主题产品资料概要",
+          "reportCode": "FA010080",
+          "tableName": "PDF"
+        },
+        "management_fee": "1",
+        "custody_fee": "0.2",
+        "source": {
+          "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1554168",
+          "captured_at": "2026-11-07T12:00:00+00:00",
+          "observed_at": "2026-11-07T12:00:00+00:00",
+          "revision_id": "6fc0f025-cbee-4fc9-8f7f-ac19b053bc65",
+          "body_sha256": "5a5caab5288d6b04f9f3f6e3f5698bc51a883b70f3a190036fb3320995fa7b9c"
+        }
+      },
+      "fee_reason": null,
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": "2026-10-27",
+        "nav_return_pct": "1.53",
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "AVAILABLE",
+          "deviation_pp": "-0.43",
+          "benchmark_return_pct": "1.96",
+          "benchmark_name": "以伦敦黄金市场下午定盘价计价的国际现货黄金收益率×95%+活期存款基准利率×5%",
+          "benchmark_version": "78f8a00dc03ec972b18e2e605cc2052bf8be6e18c2dadf3b4ad0bfc8b911cc60",
+          "benchmark_changed": true,
+          "benchmark_change_note": "2026年7月27日起,本基金业绩比较基准由“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)×50%+MSCI全球金矿股指数(MSCIACWISELECTGOLDMINERSIMIINDEX)×50%”调整为“以伦敦黄金市场下午定盘价计价的国际现货黄金收益率×95%+活期存款基准利率×5%”；2026年7月27日起,本基金业绩比较基准由“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)×50%+MSCI全球金矿股指数(MSCIACWISELECTGOLDMINERSIMIINDEX)×50%”调整为“以伦敦黄金市场下午定盘价计价的国际现货黄金收益率×95%+活期存款基准利率×5%”；2019年10月11日起,本基金增设C类份额类别,份额首次确认日为2019年10月14日,增设当期的相关数据和指标按实际存续期计算。3.自2019年10月11日起,本基金业绩比较基准由“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)”调整为“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)×50%+MSCI全球金矿股指数(MSCIACWISELECTGOLDMINERSIMIINDEX)×50%”；2026年7月27日起,本基金业绩比较基准由“以伦敦黄金市场下午定盘价计价的国际现货黄金(经汇率折算)×50%+MSCI全球金矿股指数(MSCIACWISELECTGOLDMINERSIMIINDEX)×50%”调整为“以伦敦黄金市场下午定盘价计价的国际现货黄金收益率×95%+活期存款基准利率×5%”",
+          "reason": null,
+          "source": {
+            "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609164",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "39140cce-ead7-4ccc-ab88-a758c7e6b8b4",
+            "body_sha256": "604c01fc9c6c070f6c04abc4b6cd9f4eca3607e29a9d2a9633913dd30884e77a"
+          }
+        },
+        "common": {
+          "status": "AVAILABLE",
+          "deviation_pp": "-8.47",
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": null,
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "164701",
+      "name": "汇添富黄金及贵金属(QDII-LOF-FOF)A",
+      "manager": null,
+      "parent_code": "164701",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "gold_qdii",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    },
+    {
+      "code": "320013",
+      "name": "诺安全球黄金（QDII-FOF）A",
+      "manager": null,
+      "parent_code": "320013",
+      "share_class": "A",
+      "currency": "CNY",
+      "group": "gold_qdii",
+      "profile_status": "MISSING",
+      "profile_source": null,
+      "identity_status": "PENDING",
+      "identity_source": null,
+      "identity_reason": "CURRENCY_EVIDENCE_NOT_COLLECTED",
+      "nav": null,
+      "nav_reason": "OFFICIAL_NAV_NOT_COLLECTED",
+      "fees": null,
+      "fee_reason": "OFFICIAL_FEE_NOT_COLLECTED",
+      "comparison": {
+        "period": "2026Q3",
+        "publication_date": null,
+        "nav_return_pct": null,
+        "unit": "PERCENTAGE_POINT",
+        "report": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": null,
+          "benchmark_name": null,
+          "benchmark_version": null,
+          "benchmark_changed": null,
+          "benchmark_change_note": null,
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "source": null
+        },
+        "common": {
+          "status": "PENDING",
+          "deviation_pp": null,
+          "benchmark_return_pct": "10",
+          "benchmark_name": "上金所Au99.99人民币收盘",
+          "reason": "OFFICIAL_REPORT_NOT_COLLECTED",
+          "endpoints": {
+            "code": "Au99.99",
+            "period": "2026Q3",
+            "currency": "CNY",
+            "unit": "CNY/gram",
+            "base_date": "2026-06-30",
+            "base_value": "750",
+            "end_date": "2026-09-30",
+            "end_value": "825",
+            "return_pct": "10",
+            "base_evidence_id": "fb85995c-9e59-4494-a029-0c364c852950"
+          },
+          "source": {
+            "url": "https://www.sge.com.cn/sjzx/quotation_daily_new?start_date=2026-09-16&end_date=2026-09-30",
+            "captured_at": "2026-11-07T12:00:00+00:00",
+            "observed_at": "2026-11-07T12:00:00+00:00",
+            "revision_id": "0b719d68-e20a-49bf-a03b-8c9f819ad001",
+            "body_sha256": "17953bef20c18bbc011e4fcf15a2e5623edfc1c79858c59c24067a73e9b24ce7"
+          }
+        }
+      }
+    }
+  ]
+}
