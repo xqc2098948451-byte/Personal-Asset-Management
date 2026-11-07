@@ -163,9 +163,12 @@ def _source_contract(source):
     if source['identifier'].startswith('official-dividend-nav-'):
         from pam.market.dividend_live_nav import resolve_contract
         candidates.append(resolve_contract(source['identifier'].removeprefix('official-dividend-nav-')))
+    if source['identifier'].startswith('official-gold-nav-'):
+        from pam.market.gold_nav import resolve_contract
+        candidates.append(resolve_contract(source['identifier'].removeprefix('official-gold-nav-')))
     for candidate in candidates:
         contract = candidate if candidate.parser in ('EID_EXACT_NAV_V1','EXACT_FUND_LIVE_CNY_NAV_V3',
-                                                     'DIVIDEND_EID_DETAIL_NAV_V1') else require_contract(candidate)
+                                                     'DIVIDEND_EID_DETAIL_NAV_V1','GOLD_EID_DETAIL_NAV_V1') else require_contract(candidate)
         expected = asdict(contract.spec)
         expected['paths'], expected['mime_types'] = list(expected['paths']), list(expected['mime_types'])
         if (source['identifier'], source['version'], json.loads(source['spec']), source['validation_status']) == (
@@ -221,7 +224,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         admitted_sources.add(row['source_id'])
     exact_nav_sources = {key for key, value in contracts.items()
         if getattr(value, 'parser', None) in ('EID_EXACT_NAV_V1', 'EXACT_FUND_LIVE_CNY_NAV_V3',
-                                             'DIVIDEND_EID_DETAIL_NAV_V1')}
+                                                 'DIVIDEND_EID_DETAIL_NAV_V1','GOLD_EID_DETAIL_NAV_V1')}
     if set(sources) - {LEGACY_SOURCE_ID} - exact_nav_sources != admitted_sources:
         raise RestoreInvalid('MARKET_LATEST source lacks exact admission.')
     for body in bodies.values():
@@ -232,7 +235,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         c = contracts.get(row['source_id'])
         body = bodies.get(row['body_id'])
         parser = 'synthetic-v1' if c is LEGACY else (c.parser if c.parser in (
-            'EID_EXACT_NAV_V1','EXACT_FUND_LIVE_CNY_NAV_V3','DIVIDEND_EID_DETAIL_NAV_V1') else 'WU013-NAV-v1')
+            'EID_EXACT_NAV_V1','EXACT_FUND_LIVE_CNY_NAV_V3','DIVIDEND_EID_DETAIL_NAV_V1','GOLD_EID_DETAIL_NAV_V1') else 'WU013-NAV-v1')
         if (c is None or body is None or row['content_hash'] != body['content_hash'] or row['size'] != body['size'] or
                 row['size'] > c.spec.max_bytes or row['request_path'] not in c.spec.paths or
                 row['mime_type'] not in c.spec.mime_types or row['parser_version'] != parser or
@@ -389,6 +392,9 @@ def validate_body_provenance(tables, read_body, snapshot_at):
             elif contract.parser == 'EXACT_FUND_LIVE_CNY_NAV_V3':
                 from pam.market.fund_live_nav import parse_live_nav
                 cache[key] = parse_live_nav(contract, read_body(row['body_id']), observed_on=cutoff).nav
+            elif contract.parser == 'GOLD_EID_DETAIL_NAV_V1':
+                from pam.market.gold_nav import parse_nav as parse_gold_nav
+                cache[key] = parse_gold_nav(contract, read_body(row['body_id']), observed_on=cutoff).nav
             elif contract.parser == 'DIVIDEND_EID_DETAIL_NAV_V1':
                 from pam.market.dividend_live_nav import exact_navs
                 cache[key] = exact_navs(contract.metadata['parent_code'], read_body(row['body_id']),

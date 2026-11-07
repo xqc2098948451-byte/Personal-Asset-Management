@@ -51,7 +51,7 @@ def _snapshot_contract(database):
                 'market_dailyreferenceattempt', 'market_dailyreferenceresult', 'market_fundfeesnapshot','market_fundfeeattempt','market_fundfeeresult',
                 'market_fundproductsummaryattempt','market_fundproductsummaryevidence','market_fundproductsummarysnapshot','market_fundproductsummaryresult',
                 'market_intradayreferencesnapshot','market_intradayreferenceattempt','market_intradayreferenceresult',
-                'market_dividenddatarevision')
+                'market_dividenddatarevision','market_goldfunddatarevision')
     if any(database.execute(f'PRAGMA table_info("{table}")').fetchone() and
             database.execute(f'SELECT 1 FROM "{table}" LIMIT 1').fetchone() for table in additive):
         return _contract_for_version(2)
@@ -59,7 +59,7 @@ def _snapshot_contract(database):
             for name in contract.UNSUPPORTED) or database.execute(
                 "SELECT 1 FROM market_marketsource WHERE identifier LIKE 'eid-nav-%' "
                 "OR identifier LIKE 'official-live-nav-%' "
-                "OR identifier LIKE 'official-dividend-nav-%' LIMIT 1").fetchone():
+                "OR identifier LIKE 'official-dividend-nav-%' OR identifier LIKE 'official-gold-nav-%' LIMIT 1").fetchone():
         return _contract_for_version(2)
     return contract
 
@@ -358,7 +358,7 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
-    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,DIVIDEND_RETURN_MIGRATION,DIVIDEND_DATA_MIGRATION,CALENDAR_MIGRATION
+    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,DIVIDEND_RETURN_MIGRATION,DIVIDEND_DATA_MIGRATION,CALENDAR_MIGRATION,GOLD_MIGRATION
     if contract.SCHEMA_VERSION==2 and any((table in tables)!=(list(migration)in manifest['migrations']) for table,migration in (
             ('market_bondreferencesnapshot',REFERENCE_MIGRATION),('market_bondmetricsnapshot',METRIC_MIGRATION),
             ('market_funddisclosure',FUND_DISCLOSURE_MIGRATION),('market_yieldbenchmarksnapshot',YIELD_MIGRATION),
@@ -367,10 +367,11 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             *((table,PRODUCT_SUMMARY_MIGRATION) for table in contract.PRODUCT_SUMMARY_TABLES),
             ('market_dividendreturnobservation',DIVIDEND_RETURN_MIGRATION),
             ('market_dividenddatarevision',DIVIDEND_DATA_MIGRATION),
+            ('market_goldfunddatarevision',GOLD_MIGRATION),
             *((table,CALENDAR_MIGRATION) for table in contract.CALENDAR_TABLES))):
         raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
-    if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-','official-dividend-nav-'))
+    if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-','official-dividend-nav-','official-gold-nav-'))
             for r in contract.records(tables, 'market_marketsource')):
         raise RestoreInvalid('MARKET_LATEST v1 cannot claim confirmed EID scope.')
     if (manifest['row_counts'] != {t: len(v['rows']) for t, v in tables.items()} or
@@ -423,13 +424,15 @@ def _load_market(record, package, personal_record, pm, personal_tables):
 
 def _validate_projection(manifest, tables, personal_tables=None):
     if manifest['schema_version']==2:
-        from .schema_compat import COLLECTION_MIGRATION, DIVIDEND_DATA_MIGRATION, CALENDAR_MIGRATION
+        from .schema_compat import COLLECTION_MIGRATION, DIVIDEND_DATA_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION
         from .calendar_data import TABLES as CALENDAR_TABLES
         if any((table in tables) != (list(CALENDAR_MIGRATION) in manifest['migrations']) for table in CALENDAR_TABLES):
             raise RestoreInvalid('MARKET_LATEST calendar table/schema differs.')
         if (('market_dividenddatarevision' in tables)
                 != (list(DIVIDEND_DATA_MIGRATION) in manifest['migrations'])):
             raise RestoreInvalid('MARKET_LATEST dividend revision table/schema differs.')
+        if (('market_goldfunddatarevision' in tables) != (list(GOLD_MIGRATION) in manifest['migrations'])):
+            raise RestoreInvalid('MARKET_LATEST gold revision table/schema differs.')
         attempt=tables.get('market_fundproductsummaryattempt')
         if attempt and (('slot_at' in attempt['columns']) != (list(COLLECTION_MIGRATION) in manifest['migrations'])):
             raise RestoreInvalid('MARKET_LATEST collection slot/schema differs.')

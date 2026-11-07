@@ -177,7 +177,8 @@ def version_signal(parent, *, at, store, known_urls=(), known_versions=None, pub
     # exact fundId URL. No new directory fetch is introduced by this reader.
     from .confirmed_funds import catalog as fund_catalog
     from .dividend_live_nav import catalog as dividend_catalog
-    identity = fund_catalog()['parents'].get(parent) or dividend_catalog()['parents'].get(parent)
+    from .gold_catalog import catalog as gold_catalog
+    identity = fund_catalog()['parents'].get(parent) or dividend_catalog()['parents'].get(parent) or gold_catalog()['parents'].get(parent)
     fund_id = identity.get('fund_id', identity.get('eid_fund_id')) if identity else None
     details = ['http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=' + str(fund_id)] if fund_id else []
     for row in FundReturnEvidence.objects.filter(request_url__in=details,

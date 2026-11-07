@@ -55,7 +55,9 @@ def read_database(profile, *, now):
     with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
         connection.execute('PRAGMA query_only=ON')
         connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
-        jobs = connection.execute('SELECT job_key, enabled, next_slot, last_success_at, last_success_data_date FROM jobs_jobdefinition LIMIT 13').fetchall()
+        from pam.market.gold_scope import enabled as gold_enabled
+        jobs = connection.execute('SELECT job_key, enabled, next_slot, last_success_at, last_success_data_date FROM jobs_jobdefinition LIMIT ?',
+                                  (16 if gold_enabled() else 13,)).fetchall()
         failures = connection.execute("SELECT COUNT(*) FROM jobs_jobrun WHERE status='FAILED'").fetchone()[0]
         valuation = connection.execute('SELECT data_generation, valuation_date, valuation_at, input_hash FROM calculation_valuationrun WHERE owner_id=? ORDER BY created_at DESC LIMIT 1', (profile.synthetic_owner_id,)).fetchone()
         snapshots = connection.execute('SELECT period, coverage_status, captured_at FROM history_monthlysnapshot WHERE owner_id=? ORDER BY captured_at DESC LIMIT 2', (profile.synthetic_owner_id,)).fetchall()

@@ -21,6 +21,14 @@ def new_codes():
     return tuple(sorted(set(catalog()['shares']) - {'000307'}))
 
 
+def held_contracts(owner_id):
+    """Only genuine gold holdings enter new captures; original 000307 stays upstream."""
+    from pam.accounts.models import Holding
+    held=set(Holding.objects.filter(owner_id=owner_id,module='gold',archived_at=None)
+             .values_list('fund__fund_code',flat=True))
+    return tuple(resolve_contract(code) for code in sorted(held & set(new_codes())))
+
+
 def resolve_contract(code):
     if code == '000307':
         return NAV_CONTRACTS[code]

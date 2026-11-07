@@ -257,6 +257,10 @@ def evaluate_dca_subscription(module, fund_code, holding_bucket, day):
     if module=='equity'and _shared_qdii_market(fund_code,day) is not None:
         return evaluate_group('us_index_funds',day,purpose='SUBSCRIPTION',fund_code=fund_code)
     if module == 'gold':
+        from .gold_catalog import catalog
+        if catalog()['shares'].get(fund_code,{}).get('group')=='gold_qdii':
+            return CalendarDecision('UNKNOWN','GOLD_QDII_OPENING_BASIS_UNKNOWN',day,
+                                    'gold_qdii',None,None,None,None)
         return evaluate_group('domestic_gold_low_vol', day, purpose='SUBSCRIPTION',
                               market='sge', fund_code=fund_code)
     if module == 'equity' and (holding_bucket == 'china_low_vol_dividend' or fund_code == '021707'):

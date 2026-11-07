@@ -22,6 +22,8 @@ def install_profile_loader(profile_module=None):
 
     @wraps(original)
     def load(config_root,test_root,*args,**kwargs):
+        from .gold_scope import load_from_config as load_gold
+        load_gold(config_root)
         from pam.jobs.collection_scope import load_from_config
         load_from_config(config_root)
         from .fund_return_scope import load_from_config as load_returns

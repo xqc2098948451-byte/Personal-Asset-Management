@@ -3,11 +3,31 @@ from dataclasses import asdict
 from datetime import date
 from decimal import Decimal, localcontext
 from urllib.parse import parse_qs, urlsplit
+from contextlib import contextmanager
+from contextvars import ContextVar
+from uuid import UUID
 
 from pam.core.values import require_utc, utc_now
 from .fund_return_contracts import period_bounds, decimal, number_text
 from .fund_return_store import digest, source_kind
 from .gold_catalog import catalog, GROUPS
+
+_archive_evidence=ContextVar('gold_archive_evidence',default=None)
+
+@contextmanager
+def archive_evidence_context(evidence):
+    token=_archive_evidence.set(evidence)
+    try:yield
+    finally:_archive_evidence.reset(token)
+
+def _base_evidence(identity):
+    archive=_archive_evidence.get()
+    if archive is not None:
+        row=archive.get(UUID(identity).hex)
+        if row is None:raise ValueError('GOLD_BENCHMARK_BASE_EVIDENCE')
+        return row
+    from .fund_return_models import FundReturnEvidence
+    return FundReturnEvidence.objects.select_related('body').filter(pk=identity).first()
 
 
 def profile_from_detail(parent, body, *, observed_on):
@@ -173,7 +193,7 @@ def validate_revision(row):
         end = date.fromisoformat(bounds['end'])
         start = date.fromisoformat(bounds['start'])
         from datetime import timedelta
-        base = FundReturnEvidence.objects.select_related('body').filter(pk=p['base_evidence_id']).first()
+        base = _base_evidence(p['base_evidence_id'])
         if base is None:
             raise ValueError('GOLD_BENCHMARK_BASE_EVIDENCE')
         base.clean()
@@ -253,7 +273,7 @@ def replay_revision(row, read_body, *, texts=None):
         expected = next(v for v in values if v['share_code'] == p['share_code'])
     elif row.kind == 'BENCHMARK':
         from .fund_return_models import FundReturnEvidence
-        base = FundReturnEvidence.objects.select_related('body').get(pk=p['base_evidence_id'])
+        base = _base_evidence(p['base_evidence_id'])
         base_body = read_body(base.body_id)
         if sha256(base_body).hexdigest() != base.body_id:
             raise ValueError('GOLD_ORIGINAL_BASE_HASH')

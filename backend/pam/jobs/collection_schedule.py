@@ -9,7 +9,8 @@ from pam.market.trading_calendars import evaluate_calendar
 SHANGHAI=ZoneInfo('Asia/Shanghai')
 FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividend-nav','dividend-fees')
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
-LANES=FUND_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar')+REFERENCE_LANES
+GOLD_LANES=('gold-nav','gold-fees','gold-returns')
+LANES=FUND_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar')+REFERENCE_LANES+GOLD_LANES
 JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
     'purchase-constraint-refresh':'fund-announcements','fund-product-summary-refresh':'fund-fees',
     'dividend-nav-refresh':'dividend-nav','dividend-fee-refresh':'dividend-fees',
@@ -33,10 +34,22 @@ def dividend_report_due(day,*,at=None):
     return False
 
 
+JOB_LANES.update({'gold-nav-refresh':'gold-nav','gold-fee-refresh':'gold-fees','gold-return-refresh':'gold-returns'})
+
+
 def slots(lane: str, day: date) -> tuple[datetime,...]:
     if lane not in LANES or type(day)is not date:
         raise ValueError('COLLECTION_LANE_OR_DAY')
     start=datetime.combine(day,time(),tzinfo=SHANGHAI)
+    if lane in GOLD_LANES:
+        from pam.market import gold_scope
+        if not gold_scope.enabled():return ()
+        from .report_collection_schedule import report_check_due
+        hours=(20,) if lane=='gold-returns' else range(18,23)
+        candidates=tuple((start+timedelta(hours=h)).astimezone(timezone.utc)for h in hours)
+        return tuple(at for at in candidates if gold_scope.active_at(at) and
+            (lane!='gold-returns' or any(report_check_due(at,report_kind=kind,period_complete=False)
+             for kind in ('QUARTERLY','ANNUAL'))))
     if lane=='calendar':
         return tuple((start+timedelta(hours=h,minutes=15)).astimezone(timezone.utc)for h in range(24))
     if lane=='dividend-returns':

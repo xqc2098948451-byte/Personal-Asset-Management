@@ -15,7 +15,7 @@ _value=None
 _binding=None
 FIELDS=('id job_key handler_key enabled config_version config version_bindings start_at interval_seconds '
     'missed_policy misfire_grace_seconds max_attempts').split()
-BASE_KEYS=set(JOB_LANES)-{'yield-curve-refresh','fund-return-refresh','dividend-nav-refresh','dividend-return-refresh','dividend-fee-refresh','calendar-refresh'}|{'bond-contract-refresh'}
+BASE_KEYS=set(JOB_LANES)-{'yield-curve-refresh','fund-return-refresh','dividend-nav-refresh','dividend-return-refresh','dividend-fee-refresh','calendar-refresh','gold-nav-refresh','gold-fee-refresh','gold-return-refresh'}|{'bond-contract-refresh'}
 
 
 def encoded(value):return json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
@@ -69,6 +69,8 @@ def expected_rows():
     if dividend_fee_scope.enabled():rows.append(dividend_fee_scope.job_row())
     from pam.market import calendar_scope
     if calendar_scope.enabled():rows.append(calendar_scope.job_row())
+    from pam.market import gold_scope
+    if gold_scope.enabled():rows.extend(gold_scope.job_rows())
     return sorted(rows,key=lambda r:r['job_key'])
 
 
@@ -89,6 +91,8 @@ def require_live_setting():
     if dividend_fee_scope.enabled():dividend_fee_scope.recheck_config();dividend_fee_scope.require_live_setting()
     from pam.market import calendar_scope
     if calendar_scope.enabled():calendar_scope.recheck_config();calendar_scope.require_live_setting()
+    from pam.market import gold_scope
+    if gold_scope.enabled():gold_scope.recheck_config();gold_scope.require_live_setting()
     from . import calendar_collection_policy
     if calendar_collection_policy.enabled():
         calendar_collection_policy.recheck_config();calendar_collection_policy.require_live_setting()
@@ -130,6 +134,8 @@ def require_setting(database):
     if dividend_fee_scope.enabled():dividend_fee_scope.require_setting(database)
     from pam.market import calendar_scope
     if calendar_scope.enabled():calendar_scope.require_setting(database)
+    from pam.market import gold_scope
+    if gold_scope.enabled():gold_scope.require_setting(database)
     from . import calendar_collection_policy
     if calendar_collection_policy.enabled():calendar_collection_policy.require_setting(database)
 
@@ -142,8 +148,10 @@ def validate_original(original):
 
 def active_lanes():
     from pam.market import fund_return_scope,dividend_live_scope,dividend_return_scope,dividend_fee_scope,calendar_scope
+    from pam.market import gold_scope
     return {k:v for k,v in JOB_LANES.items()
-            if (k!='fund-return-refresh' or fund_return_scope.enabled())
+            if (not k.startswith('gold-') or gold_scope.enabled())
+            and (k!='fund-return-refresh' or fund_return_scope.enabled())
             and (k!='dividend-nav-refresh' or dividend_live_scope.enabled())
             and (k!='dividend-return-refresh' or dividend_return_scope.enabled())
             and (k!='dividend-fee-refresh' or dividend_fee_scope.enabled())

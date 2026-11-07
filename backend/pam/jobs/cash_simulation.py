@@ -29,6 +29,11 @@ def eligible_plans(projection, plans, day):
                 plan['revision_id'] != selected['plan_revision_id'] or
                 date.fromisoformat(selected['as_of_date']) > day):
             continue
+        if plan['module']=='gold':
+            from pam.market.gold_catalog import catalog
+            if (catalog()['shares'].get(plan['code'],{}).get('group')=='gold_qdii'
+                    and evaluate_dca_subscription('gold',plan['code'],None,day).status!='OPEN'):
+                continue
         status = (evaluate_dca_subscription(plan['module'], plan['code'], plan.get('bucket'), day).status
                   if plan['frequency_kind'] == 'WORKDAY' and day >= date.fromisoformat(plan['effective_date'])
                   else 'UNKNOWN')

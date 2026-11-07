@@ -30,7 +30,8 @@ DATA_TABLE = 'market_dividenddatarevision'
 MIGRATION = ('market', '0034_dividend_data_revisions')
 PREVIOUS = ('market', '0033_dividend_return_observations')
 CALENDAR_MIGRATION = ('market', '0035_trading_calendars')
-CALENDAR_TABLES = {'market_calendardocument','market_calendarrevision','market_calendarcheck'}
+GOLD_MIGRATION = ('market', '0036_gold_fund_data_revisions')
+CALENDAR_TABLES = {'market_calendardocument','market_calendarrevision','market_calendarcheck','market_goldfunddatarevision'}
 FIXTURES = Path(__file__).parents[1] / 'fixtures'
 
 
@@ -147,8 +148,8 @@ def test_detached_evidence_and_rehashed_payload_tampering_cannot_pass_backup_rep
 def test_old_dividend_schema_is_a_valid_prefix_but_dependency_holes_are_rejected(env):
     current = set(MigrationLoader(None).disk_migrations)
     encode = lambda values: [list(value) for value in sorted(values)]
-    assert trusted_migrations(encode(current - {MIGRATION,CALENDAR_MIGRATION}))
-    assert trusted_migrations(encode(current - {MIGRATION, PREVIOUS,CALENDAR_MIGRATION}))
+    assert trusted_migrations(encode(current - {MIGRATION,CALENDAR_MIGRATION,GOLD_MIGRATION}))
+    assert trusted_migrations(encode(current - {MIGRATION, PREVIOUS,CALENDAR_MIGRATION,GOLD_MIGRATION}))
     assert not trusted_migrations(encode(current - {PREVIOUS}))
     with sqlite3.connect(env['db']) as database:
         tables = contract.read_tables(database)
@@ -210,6 +211,10 @@ def test_manifest_cannot_claim_a_new_schema_without_its_revision_table(env, monk
     with pytest.raises(RestoreInvalid):
         _validate_projection(old_manifest, tables, personal)
     missing_manifest['migrations'].remove(list(MIGRATION))
+    missing_manifest['migrations'].remove(list(GOLD_MIGRATION))
+    del missing['market_goldfunddatarevision']
+    for field in ('source_counts', 'omitted_counts', 'source_table_hashes'):
+        del missing_manifest['projection'][field]['market_goldfunddatarevision']
     _validate_projection(missing_manifest, missing, personal)
 
 

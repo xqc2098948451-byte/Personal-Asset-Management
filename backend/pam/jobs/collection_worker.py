@@ -48,7 +48,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         epoch=calendar_runtime.epoch()
         if self._calendar_epoch==epoch:return
         affected={'bond-quote-refresh','yield-curve-refresh','dividend-nav-refresh',
-            'dividend-fee-refresh','dividend-return-refresh'}
+            'dividend-fee-refresh','dividend-return-refresh','gold-fee-refresh'}
         for job in JobDefinition.objects.filter(enabled=True,job_key__in=affected):
             previous=job.next_slot
             if previous is not None and previous<=now:continue

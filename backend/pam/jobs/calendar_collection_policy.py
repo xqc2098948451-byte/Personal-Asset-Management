@@ -20,7 +20,8 @@ DECISION_NOT_BEFORE=datetime(2026,11,7,9,39,43,tzinfo=timezone.utc)
 HEAVY_LANES=frozenset(('fund-fees','dividend-fees','fund-returns','dividend-returns'))
 REFERENCE_LANES=frozenset(('SP500','NASDAQ100','SGE_AU9999','XAU_CFD'))
 KNOWN_LANES=HEAVY_LANES|REFERENCE_LANES|frozenset(('fund-nav','fund-metadata',
-    'fund-announcements','dividend-nav','abc-bond','yield-curve','valuation','calendar'))
+    'fund-announcements','dividend-nav','abc-bond','yield-curve','valuation','calendar',
+    'gold-nav','gold-fees','gold-returns'))
 _value=None
 _binding=None
 _LIVE_POLICY=object()
@@ -99,6 +100,9 @@ def applies_on(day):
 def window_seconds(lane,slot):
     require_utc(slot)
     if lane not in KNOWN_LANES:raise ValueError('COLLECTION_POLICY_LANE')
+    if lane.startswith('gold-'):
+        from pam.market import gold_scope
+        return 3000 if lane in ('gold-fees','gold-returns') and gold_scope.active_at(slot) else 900
     if lane in REFERENCE_LANES:return 180
     if lane=='valuation':return 120
     return 3000 if lane in HEAVY_LANES and active_at(slot)else 900

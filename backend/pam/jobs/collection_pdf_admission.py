@@ -73,8 +73,9 @@ def _process_lock(path):
 @contextmanager
 def pdf_admission(timeout):
     from .calendar_collection_policy import active_at
+    from pam.market.gold_scope import active_at as gold_active_at
     worker = current()
-    if worker is None or not active_at(worker[1]):
+    if worker is None or not (active_at(worker[1]) or worker[0].startswith('gold-') and gold_active_at(worker[1])):
         yield dict(timeout=timeout)
         return
     from django.db import connection

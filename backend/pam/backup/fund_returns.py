@@ -21,6 +21,7 @@ def archive_policy_context(personal_tables,cutoff):
     from pam.jobs.calendar_collection_policy import KEY,validation_policy
     require_utc(cutoff)
     value=None
+    gold=None;initial=None
     if personal_tables is not None and 'jobs_systemsetting' in personal_tables:
         table=personal_tables['jobs_systemsetting']
         if (type(table)is not dict or set(table)!={'columns','rows'} or
@@ -30,7 +31,21 @@ def archive_policy_context(personal_tables,cutoff):
         for row in table['rows']:
             if type(row)is not list or len(row)!=4 or type(row[0])is not str:
                 raise ValueError('ARCHIVE_COLLECTION_POLICY_SETTING')
-            if row[0]!=KEY:continue
+            from pam.market import gold_scope, gold_initial
+            if row[0] not in (KEY,gold_scope.KEY,gold_initial.KEY):continue
+            if row[0]!=KEY:
+                if type(row[1])is not int or row[1]!=1 or type(row[2])is not str:
+                    raise ValueError('ARCHIVE_GOLD_POLICY_SETTING')
+                updated=datetime.fromisoformat(row[3])
+                if updated.tzinfo is None:updated=updated.replace(tzinfo=timezone.utc)
+                if updated>cutoff:raise ValueError('ARCHIVE_GOLD_POLICY_AFTER_CUTOFF')
+                if row[0]==gold_scope.KEY:
+                    if gold is not None:raise ValueError('ARCHIVE_GOLD_SCOPE_DUPLICATE')
+                    gold=strict_json(row[2].encode('utf-8'))
+                else:
+                    if initial is not None:raise ValueError('ARCHIVE_GOLD_INITIAL_DUPLICATE')
+                    initial=strict_json(row[2].encode('utf-8'))
+                continue
             if found or type(row[1])is not int or row[1]!=1 or type(row[2])is not str or type(row[3])is not str:
                 raise ValueError('ARCHIVE_COLLECTION_POLICY_SETTING')
             found=True
@@ -41,7 +56,9 @@ def archive_policy_context(personal_tables,cutoff):
             if updated>cutoff:raise ValueError('ARCHIVE_COLLECTION_POLICY_AFTER_CUTOFF')
             value=strict_json(row[2].encode('utf-8'))
             if type(value)is not dict:raise ValueError('ARCHIVE_COLLECTION_POLICY_SETTING')
-    with validation_policy(value):yield
+    from pam.market.gold_scope import validation_scope
+    from pam.market.gold_initial import validation_activity
+    with validation_policy(value), validation_scope(gold), validation_activity(initial):yield
 
 
 def validate_objects(objects,cutoff):

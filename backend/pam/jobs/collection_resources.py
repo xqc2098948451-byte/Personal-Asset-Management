@@ -4,7 +4,7 @@ import subprocess
 from . import calendar_collection_policy as policy
 
 POOL_MIB=1280
-HEAVY=policy.HEAVY_LANES|frozenset(('abc-bond',))
+HEAVY=policy.HEAVY_LANES|frozenset(('abc-bond','gold-fees','gold-returns'))
 
 
 def ordered_due(pending):
@@ -18,7 +18,8 @@ def ordered_due(pending):
 
 
 def limits(lane,slot):
-    if not policy.active_at(slot):return None
+    from pam.market import gold_scope
+    if not policy.active_at(slot) and not (lane.startswith('gold-') and gold_scope.active_at(slot)):return None
     if lane not in policy.KNOWN_LANES:raise ValueError('COLLECTION_RESOURCE_LANE')
     # Ordinary announcement windows still contain an isolated PDF child; its
     # memory reservation must include both the Django caller and the parser.

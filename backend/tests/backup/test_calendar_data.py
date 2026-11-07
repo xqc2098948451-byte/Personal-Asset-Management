@@ -25,9 +25,19 @@ from tests.market.test_calendar_store import AT, URL
 
 
 MIGRATION = ('market', '0035_trading_calendars')
+GOLD_MIGRATION = ('market', '0036_gold_fund_data_revisions')
+SUFFIX = ('market_goldfunddatarevision',)
 TABLES = ('market_calendardocument', 'market_calendarrevision', 'market_calendarcheck')
 ARCHIVE_AT = max(AT, datetime.now(timezone.utc)) + timedelta(minutes=1)
 CUTOFF = ARCHIVE_AT.isoformat()
+
+
+@pytest.fixture(autouse=True)
+def fixed_pin_clock(monkeypatch):
+    # The archive cutoff is fixed at module import; wall-clock pin defaults
+    # otherwise drift beyond it when this file follows longer parser tests.
+    from pam.market.models import RetentionPin
+    monkeypatch.setattr(RetentionPin._meta.get_field('created_at'),'_get_default',lambda:AT)
 
 
 def calendar_api():
@@ -144,12 +154,12 @@ def test_calendar_schema_is_an_optional_whole_suffix_and_selects_full_projection
     from pam.backup.split_market import _snapshot_contract, _validate_projection
     current = set(MigrationLoader(None).disk_migrations)
     encode = lambda values: [list(value) for value in sorted(values)]
-    assert trusted_migrations(encode(current - {MIGRATION}))
+    assert trusted_migrations(encode(current - {MIGRATION,GOLD_MIGRATION}))
     assert not trusted_migrations(encode(current - {('market', '0034_dividend_data_revisions')}))
     seed(env, monkeypatch)
     tables, personal, details, vector, exceptions = projection(env)
     assert all(table in tables for table in TABLES), 'Calendar history must enter MARKET projection'
-    legacy = {key: value for key, value in tables.items() if key not in TABLES}
+    legacy = {key: value for key, value in tables.items() if key not in TABLES+SUFFIX}
     contract.validate_tables(legacy)
     broken = {key: value for key, value in tables.items() if key != TABLES[0]}
     with pytest.raises(RestoreInvalid): contract.validate_tables(broken)
@@ -188,7 +198,7 @@ def test_unparsed_and_parsed_rows_can_share_one_original_without_reinterpreting_
 
 def test_old_projection_imports_with_empty_calendar_suffix_and_unchanged_personal(env, market_template, tmp_path):
     with sqlite3.connect(env['db']) as database: tables = contract.read_tables(database)
-    old = {table: value for table, value in tables.items() if table not in TABLES}
+    old = {table: value for table, value in tables.items() if table not in TABLES+SUFFIX}
     contract.validate_tables(old)
     target = tmp_path / 'old-calendar-prefix.scratch.sqlite3'
     copyfile(market_template, target)
@@ -198,7 +208,7 @@ def test_old_projection_imports_with_empty_calendar_suffix_and_unchanged_persona
         before = personal_projection(database)
         contract.import_projection(database, old)
         actual = contract.read_tables(database)
-        for table in TABLES: assert actual.pop(table)['rows'] == []
+        for table in TABLES+SUFFIX: assert actual.pop(table)['rows'] == []
         assert actual == old and personal_projection(database) == before
         assert database.execute('PRAGMA foreign_key_check').fetchall() == []
 

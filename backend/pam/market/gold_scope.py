@@ -4,6 +4,10 @@ from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from uuid import NAMESPACE_URL, uuid5
+from contextlib import contextmanager
+from contextvars import ContextVar
+from pam.core.values import require_utc
 
 from pam.jobs.collection_scope import encoded
 from .fund_product_summary_scope import BASE_PROFILE, BASE_RC, MONTH, _config_bytes
@@ -11,12 +15,50 @@ from .gold_catalog import catalog
 from .gold_nav import new_codes
 
 KEY = 'gold-otc-v1'
+JOB_KEYS = ('gold-nav-refresh', 'gold-fee-refresh', 'gold-return-refresh')
 _value = None
 _binding = None
+_LIVE=object()
+_archive=ContextVar('gold_archive_scope',default=_LIVE)
 
 
-def expected_manifest():
+def _current():
+    value=_archive.get()
+    return _value if value is _LIVE else value
+
+
+@contextmanager
+def validation_scope(value):
+    if value is not None and encoded(value)!=encoded(expected_manifest(value.get('effective_from_utc'))):
+        raise ValueError('GOLD_ARCHIVE_SCOPE')
+    token=_archive.set(deepcopy(value))
+    try:yield
+    finally:_archive.reset(token)
+
+
+def job_rows(effective_from_utc=None):
+    start = effective_from_utc or (_value or {}).get('effective_from_utc', '2026-11-07T00:00:00+00:00')
+    from pam.jobs.calendar_collection_policy import TRIAL_END
+    at = datetime.fromisoformat(start)
+    require_utc(at)
+    if not datetime.fromisoformat('2026-11-07T00:00:00+00:00') <= at < TRIAL_END:
+        raise ValueError('GOLD_EFFECTIVE_FROM')
+    return [dict(id=str(uuid5(NAMESPACE_URL, KEY + key + BASE_PROFILE)), job_key=key,
+        handler_key=key, enabled=True, config_version=1, config={},
+        version_bindings={KEY: 1, 'trial-runtime': 1}, start_at=at.isoformat(),
+        interval_seconds=3600, missed_policy='LATEST', misfire_grace_seconds=900,
+        max_attempts=1) for key in JOB_KEYS]
+
+
+def active_at(at):
+    require_utc(at)
+    return enabled() and at >= datetime.fromisoformat(_current()['effective_from_utc'])
+
+
+def expected_manifest(effective_from_utc='2026-11-07T00:00:00+00:00'):
+    rows = job_rows(effective_from_utc)
     return dict(kind='PAMGoldOTCV1', schema_version=1, profile_sha256=BASE_PROFILE,
+        effective_from_utc=rows[0]['start_at'], jobs=rows,
         rc_manifest_sha256=BASE_RC, month_sha256=MONTH, scope_sha256=catalog()['scope_sha256'],
         parent_codes=sorted(catalog()['parents']), share_codes=sorted(catalog()['shares']),
         new_nav_codes=list(new_codes()), overlap_nav_codes=['000307'],
@@ -34,13 +76,13 @@ def expected_manifest():
 
 def install_scope(value):
     global _value
-    if encoded(value) != encoded(expected_manifest()) or _value is not None and encoded(value) != encoded(_value):
+    if encoded(value) != encoded(expected_manifest(value.get('effective_from_utc'))) or _value is not None and encoded(value) != encoded(_value):
         raise ValueError('GOLD_UNREVIEWED_SCOPE')
     _value = deepcopy(value)
 
 
 def enabled(profile=None):
-    return _value is not None and (profile is None or
+    return _current() is not None and (profile is None or
         (profile.profile_sha256, profile.rc_manifest_sha256) == (BASE_PROFILE, BASE_RC))
 
 

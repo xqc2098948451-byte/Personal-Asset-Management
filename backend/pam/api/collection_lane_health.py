@@ -9,6 +9,43 @@ LABELS={'fund-nav':'基金净值','fund-metadata':'基金基础资料','fund-ann
 LABELS['fund-returns']='基金季度与年度收益对比'
 LABELS.update({'dividend-nav':'红利基金净值与资料', 'dividend-returns':'红利季度与年度收益对比',
                'dividend-fees':'红利基金交易费率', 'calendar':'官方交易日历'})
+LABELS.update({'gold-nav':'黄金基金净值与资料','gold-fees':'黄金基金费率','gold-returns':'黄金报告与Au99.99比较'})
+
+
+def _gold_result(row,run):
+    from django.db.models import Q
+    from pam.market.fund_return_models import FundReturnResult
+    from pam.market.gold_data_models import GoldFundDataRevision
+    from pam.market.gold_store import pool
+    prefixes={'gold-nav':('gold-nav/',),'gold-fees':('gold-fee/',),
+              'gold-returns':('gold-report/','gold-benchmark/')}[row['lane']]
+    query=Q()
+    for prefix in prefixes:query|=Q(attempt__request_key__startswith=prefix)
+    results=FundReturnResult.objects.filter(query,attempt__slot_at=run.scheduled_slot)
+    latest=results.order_by('-completed_at','-id').first()
+    if latest:row['checked_at']=latest.completed_at
+    failed=results.filter(status='FAILED').order_by('-completed_at','-id').first()
+    if failed:
+        row.update(status='FAILED',reason=failed.reason);return
+    if run.status!='SUCCEEDED':return
+    at=run.finished_at
+    values=pool('quarter',at=at)['rows']
+    if row['lane']=='gold-nav':
+        complete=all(r['nav'] is not None and r['identity_status']=='VERIFIED'for r in values)
+        from pam.market.models import Observation
+        changed=Observation.objects.filter(source__identifier__startswith='official-gold-nav-',
+            evidence__fetched_at__gte=run.started_at,evidence__fetched_at__lte=at).exists()
+    elif row['lane']=='gold-fees':
+        complete=all(r['fees'] is not None and r['fee_reason']is None for r in values)
+        changed=GoldFundDataRevision.objects.filter(kind='FEE',observed_at__gte=run.started_at,observed_at__lte=at).exists()
+    else:
+        values+=pool('annual',at=at)['rows']
+        complete=all(all(r['comparison'][kind]['status']=='AVAILABLE'for kind in ('report','common'))for r in values)
+        changed=GoldFundDataRevision.objects.filter(kind__in=('RETURN','BENCHMARK'),
+            observed_at__gte=run.started_at,observed_at__lte=at).exists()
+    row.update(status=('CHANGED'if changed else'UNCHANGED')if complete else'PENDING',
+        reason=None if complete else 'GOLD_'+row['lane'].removeprefix('gold-').upper()+'_COVERAGE_INCOMPLETE',
+        checked_at=row['checked_at']or run.finished_at)
 
 
 def _calendar_result(row, run):
@@ -84,6 +121,8 @@ def read_lanes(profile,*,reports=None):
                     if not reference or reference['run_id']!=str(run.pk):row['reason']='REFERENCE_PHASE_NOT_OBSERVED'
             if lane=='calendar':
                 _calendar_result(row, run)
+            if lane.startswith('gold-'):
+                _gold_result(row,run)
             if lane=='fund-fees' and run.status=='SUCCEEDED':
                 results=FundProductSummaryResult.objects.filter(attempt__slot_at=run.scheduled_slot)
                 latest=results.order_by('-completed_at').first()

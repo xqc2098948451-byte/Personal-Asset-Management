@@ -212,12 +212,16 @@ class EIDHTTP:
                     if mime not in allowed_mimes:
                         raise ValueError('EID MIME rejected.')
                     body = bytearray()
-                    chunks = response.iter_bytes()
+                    chunks = response.iter_bytes(65536)
                     while True:
                         check()
                         try: chunk = next(chunks)
                         except StopIteration: break
                         check()
+                        if type(request) is GoldEIDRequest:
+                            from .gold_initial import current as initial_activity
+                            initial=initial_activity()
+                            if initial:initial.body(chunk)
                         body.extend(chunk)
                         if len(body) > MAX_BYTES: raise ValueError('EID size exceeded.')
                     if any(token in body.lower() for token in (b'<title>waf', b'access denied', b'web application firewall')):

@@ -73,6 +73,11 @@ def install(delegate,outer_command):
         if calendar_scope.enabled(profile):
             from .calendars import calendar_handler
             handlers[calendar_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,calendar_handler(profile))
+        from pam.market import gold_scope
+        if gold_scope.enabled(profile):
+            from .gold import gold_handler
+            for key in gold_scope.JOB_KEYS:
+                handlers[key]=trial_runtime.source_batch_handler(profile,gold_handler(profile,key))
         return handlers
     delegate.build_handlers=build
     trial_runtime.TrialSchedulerRuntime=IndependentSchedulerRuntime

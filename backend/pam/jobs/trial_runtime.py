@@ -46,6 +46,8 @@ def source_batch_handler(profile,handler):
         if dividend_fee_scope.enabled(profile):extra|={dividend_fee_scope.JOB_KEY}
         from pam.market import calendar_scope
         if calendar_scope.enabled(profile):extra|={calendar_scope.JOB_KEY}
+        from pam.market import gold_scope
+        if gold_scope.enabled(profile):extra|=set(gold_scope.JOB_KEYS)
         if run.definition.job_key not in SOURCE_JOB_KEYS | extra:raise ValueError('Source batch handler required.')
         token=_source_batch.set(_source_batch_identity(profile,context))
         try:result=handler(context)
@@ -301,6 +303,10 @@ def accepted_input_config(profile, context, *, at):
         held=set(Holding.objects.filter(owner_id=profile.synthetic_owner_id,module='equity',
             bucket='china_low_vol_dividend',archived_at=None).values_list('fund__fund_code',flat=True))
         contracts.extend(resolve_contract(code) for code in sorted(held & new))
+    from pam.market import gold_scope
+    if gold_scope.enabled(profile):
+        from pam.market.gold_nav import held_contracts
+        contracts.extend(held_contracts(profile.synthetic_owner_id))
     for contract in contracts:
         source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
         if source is None:

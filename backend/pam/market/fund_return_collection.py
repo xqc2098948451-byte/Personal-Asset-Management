@@ -61,6 +61,10 @@ def public_fetch(url,guard):
             response.raise_for_status();chunks=[];size=0
             for chunk in response.iter_bytes(65536):
                 guard();size+=len(chunk)
+                if u.hostname=='www.sge.com.cn':
+                    from .gold_initial import current as initial_activity
+                    initial=initial_activity()
+                    if initial:initial.body(chunk)
                 if size>16*1024*1024 or time.monotonic()-started>seconds:raise ValueError('FUND_RETURN_RESPONSE_LIMIT')
                 chunks.append(chunk)
             return PublicResponse(b''.join(chunks),dict(response.headers),url,utc_now())

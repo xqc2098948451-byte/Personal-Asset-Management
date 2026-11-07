@@ -98,7 +98,9 @@ def validate_input(row):
 def _attempt_lane(key):
     # This shared ledger also holds ordinary NAV and dividend fee attempts.
     # Only the existing heavy collectors' exact namespaces gain the forward window.
-    if key.startswith(('gold-fee/', 'gold-report/', 'gold-benchmark/')):return 'fund-returns'
+    if key.startswith('gold-nav/'):return 'gold-nav'
+    if key.startswith('gold-fee/'):return 'gold-fees'
+    if key.startswith(('gold-report/','gold-benchmark/','gold-initial/')):return 'gold-returns'
     if key.startswith('dividend-fee/'):return 'dividend-fees'
     if key.startswith(('dividend-report/','dividend-parse/','dividend-benchmark/')):return 'dividend-returns'
     if key.startswith(('eid.csrc.gov.cn/','workplace.vanguard.com/',
@@ -111,7 +113,11 @@ def validate_attempt(row):
     require_utc(row.slot_at);require_utc(row.claimed_at)
     if type(row.request_key)is not str or re.fullmatch(r'[A-Za-z0-9:/_.-]{1,160}',row.request_key) is None:
         raise ValueError('FUND_RETURN_ATTEMPT')
-    if not row.slot_at<=row.claimed_at<effective_deadline(_attempt_lane(row.request_key),row.slot_at):
+    deadline=effective_deadline(_attempt_lane(row.request_key),row.slot_at)
+    if row.request_key.startswith('gold-'):
+        from .gold_initial import attempt_deadline
+        deadline=attempt_deadline(row.slot_at) or deadline
+    if not row.slot_at<=row.claimed_at<deadline:
         raise ValueError('FUND_RETURN_ATTEMPT')
 
 
@@ -121,8 +127,12 @@ def validate_result(row):
     if row.status not in ('SUCCEEDED','FAILED','UNCHANGED') or row.completed_at<row.attempt.claimed_at or re.fullmatch('FUND_RETURN_[A-Z0-9_]{1,48}',row.reason) is None:
         raise ValueError('FUND_RETURN_RESULT')
     lane=_attempt_lane(row.attempt.request_key)
-    if (active_at(row.attempt.slot_at) and lane in HEAVY_LANES and row.status!='FAILED'
-            and row.completed_at>=effective_deadline(lane,row.attempt.slot_at)):
+    deadline=effective_deadline(lane,row.attempt.slot_at)
+    if lane.startswith('gold-'):
+        from .gold_initial import attempt_deadline
+        deadline=attempt_deadline(row.attempt.slot_at) or deadline
+    if ((active_at(row.attempt.slot_at) and lane in HEAVY_LANES or lane.startswith('gold-')) and row.status!='FAILED'
+            and row.completed_at>=deadline):
         raise ValueError('FUND_RETURN_RESULT_DEADLINE')
     if row.evidence_id is not None:
         row.evidence.clean()

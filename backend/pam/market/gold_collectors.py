@@ -55,7 +55,9 @@ class _Run:
         require_utc(slot)
         if not callable(guard) or not callable(write_guard):
             raise ValueError('GOLD_COLLECTOR_GUARD')
-        self.parents = gold_scope.slot_parents(slot)
+        from .gold_initial import current
+        self.initial=current()
+        self.parents = self.initial.activity.parents if self.initial else gold_scope.slot_parents(slot)
         self.lane, self.slot, self.store = lane, slot, store
         self.guard, self.write_guard = guard, write_guard
         self.reader = transport or EIDHTTP(scheme='http')
@@ -63,6 +65,9 @@ class _Run:
         local = slot.astimezone(SHANGHAI)
         self.until = min(slot + timedelta(seconds=900 if lane == 'nav' else 3000),
                          local.replace(hour=22, minute=50).astimezone(slot.tzinfo))
+        if self.initial:
+            if slot!=self.initial.activity.start:raise ValueError('GOLD_INITIAL_SLOT')
+            self.until=self.initial.activity.deadline
         self.totals = dict(attempted=0, accepted=0, published=0, failed=0, cached=0, unchanged=0, identity_pending=0)
         self.check()
 
@@ -132,11 +137,15 @@ class _Run:
             if versions:
                 evidence = versions[0]
                 evidence.clean()
-                self.store.read(evidence.body_id)
+                body=self.store.read(evidence.body_id)
+                if self.initial:self.initial.cached(body)
                 self.totals['cached'] += 1
                 return attempt, evidence, True
             self.totals['attempted'] += 1
+            if self.initial:self.initial.request()
+            before_bytes=self.initial.bytes if self.initial else None
             response = self.reader.get(request, guard=self.check)
+            if self.initial:self.initial.response(response.body,before_bytes)
             require_utc(response.fetched_at)
             if response.url != url or not attempt.claimed_at <= response.fetched_at <= utc_now():
                 raise ValueError('GOLD_RESPONSE_BINDING')
@@ -215,6 +224,7 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
                     raise ValueError('GOLD_NAV_PARENT_EMPTY')
                 response = PublicResponse(body, {'content-type': 'text/html'}, evidence.request_url, evidence.captured_at)
                 for code, nav in navs.items():
+                    if run.initial and code not in run.initial.activity.codes:continue
                     if code == '000307':
                         continue
                     from .gold_store import currency_verified
@@ -248,25 +258,43 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
     from .gold_store import identity_from_summary
     run = _Run('fee', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
     scope = catalog()
-    day_start = slot.astimezone(SHANGHAI).replace(hour=0).astimezone(slot.tzinfo)
+    day_start = slot.astimezone(SHANGHAI).replace(hour=0,minute=0,second=0,microsecond=0).astimezone(slot.tzinfo)
     for parent in run.ordered():
         codes = [c for c, s in scope['shares'].items() if s['parent_code'] == parent]
+        if run.initial:codes=[c for c in codes if c in run.initial.activity.codes]
         # One daily parent opportunity conservatively covers every exact share;
         # a successful unchanged check is a month success without a new revision.
         if FundReturnAttempt.objects.filter(request_key='gold-fee/opportunity/' + parent,
                 slot_at__gte=day_start, slot_at__lt=day_start + timedelta(days=1)).exists():
             continue
-        month_start = slot.astimezone(SHANGHAI).replace(day=1, hour=0).astimezone(slot.tzinfo)
+        month_start = slot.astimezone(SHANGHAI).replace(day=1, hour=0,minute=0,second=0,microsecond=0).astimezone(slot.tzinfo)
         good = {c: latest_revision('FEE', c, utc_now()) for c in codes}
         completed = all(good[c] is not None and (good[c].observed_at >= month_start or FundReturnResult.objects.filter(
             attempt__request_key__startswith='gold-fee/document/' + parent + '/',
             completed_at__gte=month_start, status__in=('SUCCEEDED', 'UNCHANGED'), evidence=good[c].evidence,
             reason='FUND_RETURN_GOLD_FEE_PARSED').exists()) for c in codes)
-        if completed:
+        from .fee_monthly_policy import version_signal
+        known={row.evidence.request_url:row.payload['publication_date']for row in good.values()if row}
+        signal=version_signal(parent,at=utc_now(),store=store,known_urls=known,known_versions=known,
+                              publication_floor=month_start.astimezone(SHANGHAI).date().isoformat())
+        signal_key='gold-fee/version/'+parent+'/'+signal['changed'] if signal['changed'] else None
+        changed=signal_key is not None and not FundReturnAttempt.objects.filter(request_key=signal_key).exists()
+        last=FundReturnResult.objects.filter(attempt__request_key='gold-fee/opportunity/'+parent,
+            completed_at__lte=utc_now()).order_by('-completed_at','-id').first()
+        if last and last.status=='FAILED' and any(row is None or row.observed_at<=last.completed_at for row in good.values()):
+            completed=False
+        if completed and not changed:
             continue
+        from pam.jobs.collection_context import current
+        if current() is not None and not run.initial and not changed:
+            from pam.jobs.calendar_collection_policy import domestic_state
+            if slot.astimezone(SHANGHAI).hour!=18 or domestic_state(run.today)!='OPEN':continue
         opportunity = run.claim('gold-fee/opportunity/' + parent)
         if opportunity is None:
             continue
+        if changed:
+            signal_attempt=run.claim(signal_key)
+            if signal_attempt:run.finish(signal_attempt,None,'UNCHANGED','FEE_VERSION_CLAIMED')
         ok = True
         try:
             rows = []
@@ -310,6 +338,7 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                             pending -= identities
                             run.finish(attempt, evidence, 'UNCHANGED', 'FEE_PARSED')
                             continue
+                    if run.initial:run.initial.pdf()
                     text = extract_pdf(store.read(evidence.body_id))
                     matching = pending & {c for c, currency in summary_identities(text) if currency == 'CNY'}
                     if not matching:
@@ -398,10 +427,12 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
                             run.finish(period_check, report, 'UNCHANGED' if ok else 'FAILED',
                                        'REPORT_PARSED' if ok else 'REPORT_INCOMPLETE')
                             continue
+                    if run.initial:run.initial.pdf()
                     text = extract_report_pdf(store.read(report.body_id))
                     payloads = parse_report(parent, period, text,
                                             publication_date=selected['publication_date'])
                     identity_failed = False
+                    if run.initial:payloads=[p for p in payloads if p['share_code'] in run.initial.activity.codes]
                     for payload in payloads:
                         identity = identity_from_report(payload, text)
                         if identity is None:
@@ -462,19 +493,27 @@ def _run_benchmarks(run):
                 ev = FundReturnEvidence.objects.filter(request_url=url, body__availability='PRESENT').select_related('body').first()
                 cached = ev is not None
                 if ev is None:
+                    if run.initial and run.initial.benchmark_requests>=run.initial.activity.benchmark_requests:
+                        run.finish(attempt,None,'UNCHANGED','BENCHMARK_BUDGET_PENDING')
+                        return
                     if count >= 4:
                         raise ValueError('GOLD_BENCHMARK_BUDGET')
                     count += 1
                     run.totals['attempted'] += 1
+                    if run.initial:run.initial.request(benchmark=True)
                     def check():
                         run.check()
                     check.deadline = run.until
+                    before_bytes=run.initial.bytes if run.initial else None
                     response = public_fetch(url, check)
+                    if run.initial:run.initial.response(response.body,before_bytes)
                     if response.url != url or not attempt.claimed_at <= response.fetched_at <= utc_now():
                         raise ValueError('GOLD_BENCHMARK_BINDING')
                     ev = archive_evidence(body=response.body, url=url, captured_at=response.fetched_at,
                                           store=run.store, write_guard=run.writing)
-                endpoint = parse_history_endpoint(run.store.read(ev.body_id), target=target, before=before, captured_at=ev.captured_at)
+                body=run.store.read(ev.body_id)
+                if cached and run.initial:run.initial.cached(body)
+                endpoint = parse_history_endpoint(body, target=target, before=before, captured_at=ev.captured_at)
                 endpoints.append((endpoint, ev))
                 run.finish(attempt, ev, 'UNCHANGED' if cached else 'SUCCEEDED', 'BENCHMARK_PARSED')
             except ERRORS:
