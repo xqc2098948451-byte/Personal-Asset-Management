@@ -242,6 +242,15 @@ def validate_check(row):
         raise ValueError('CALENDAR_CHECK')
     if row.status == 'FAILED' and not row.reason:
         raise ValueError('CALENDAR_CHECK_FAILURE_REASON')
+    if row.reason.startswith('CALENDAR_REVISION_UNRESOLVED:'):
+        targets=row.reason.split(':',1)[1].split(',')
+        if row.status!='FAILED'or row.document_id is None or targets!=sorted(set(targets)):
+            raise ValueError('CALENDAR_CHECK_REVISION_TARGETS')
+        for target in targets:
+            match=re.fullmatch(r'([a-z0-9_]+)@([0-9]{4})',target)
+            if (match is None or match[1]not in CALENDAR_SPECS or CALENDAR_SPECS[match[1]][0]!=row.source_key
+                    or not any(m['calendar_id']==match[1]and m['year']==int(match[2])for m in row.document.metadata)):
+                raise ValueError('CALENDAR_CHECK_REVISION_TARGETS')
     if row.document_id is not None:
         document = row.document
         validate_document(document)

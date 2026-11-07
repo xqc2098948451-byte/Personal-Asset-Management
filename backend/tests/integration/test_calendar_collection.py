@@ -116,25 +116,31 @@ def test_us_last_business_day_is_not_dropped_at_shanghai_new_year(env,monkeypatc
     assert result['published']==1
 
 
-def test_conflicting_notices_leave_a_failed_check_and_forward_unknown(env,monkeypatch):
+@pytest.mark.parametrize('source,identifiers,url',[('sse',('cn_sse',),URL),
+    ('chinamoney',('abc_counter_bond','cn_interbank_bond'),'https://www.chinamoney.com.cn/chinese/rdgz/20251219/3254572.html')])
+def test_conflicting_notices_leave_a_failed_check_and_forward_unknown(env,monkeypatch,source,identifiers,url):
     collector,reader=arrange(env,monkeypatch)
     from pam.market.calendar_sources import CalendarRequest,CalendarResponse
     from pam.market.calendar_models import CalendarCheck
     from pam.market import calendar_runtime
-    rows=[CalendarRequest('sse',URL,kind='ANNUAL')]
-    values={URL:[metadata()]}
+    rows=[CalendarRequest(source,url,kind='ANNUAL')]
+    values={url:[metadata(calendar_id=identifier)for identifier in identifiers]}
     for i,field in enumerate(('closed_dates','open_dates')):
-        url=URL.replace('10802507',str(10802508+i))
-        rows.append(CalendarRequest('sse',url,kind='NOTICE'))
-        value={**metadata(),'kind':'NOTICE','complete':False,'coverage_start':None,'coverage_end':None,
-            'published_on':'2026-11-07','closed_dates':[],'open_dates':[]}
-        value[field]=['2026-11-09'];values[url]=[value]
+        detail=url.replace('10802507',str(10802508+i))if source=='sse'else url.replace('3254572',str(3254573+i))
+        rows.append(CalendarRequest(source,detail,kind='NOTICE'))
+        values[detail]=[]
+        for identifier in identifiers:
+            value={**metadata(calendar_id=identifier),'kind':'NOTICE','complete':False,'coverage_start':None,'coverage_end':None,
+                'published_on':'2026-11-07','closed_dates':[],'open_dates':[]}
+            value[field]=['2026-11-09'];values[detail].append(value)
     monkeypatch.setattr(collector,'source_specs',lambda:rows)
     def fetch(request,*,headers,guard):
         return CalendarResponse(json.dumps(values[request.url]).encode(),{},request.url,SLOT+timedelta(seconds=20),200)
     reader.fetch=fetch
     result=collector.run_collection(slot=SLOT,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
-    assert result['pending']==1
-    assert CalendarCheck.objects.filter(status='FAILED',reason='CALENDAR_REVISION_UNRESOLVED:cn_sse:2026').exists()
+    assert result['pending']==len(identifiers)
+    reason='CALENDAR_REVISION_UNRESOLVED:'+','.join(f'{identifier}@2026'for identifier in sorted(identifiers))
+    assert CalendarCheck.objects.filter(status='FAILED',reason=reason).exists()
     snapshot=calendar_runtime.read_revisions(SLOT+timedelta(seconds=31))
-    assert calendar_runtime._select(snapshot,SLOT+timedelta(seconds=31)).unresolved['cn_sse'].isoformat()=='2026-11-07'
+    unresolved=calendar_runtime._select(snapshot,SLOT+timedelta(seconds=31)).unresolved
+    assert all(unresolved[identifier].isoformat()=='2026-11-07'for identifier in identifiers)

@@ -124,8 +124,8 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
         failures=sorted({(m['calendar_id'],m['year'])for m in metadata}&failed_keys)
         reason='CALENDAR_SOURCE_CHECKED'
         if failures:
-            calendar_id,year=failures[0];status='FAILED';totals['failed']+=1
-            reason=f'CALENDAR_REVISION_UNRESOLVED:{calendar_id}:{year}'
+            status='FAILED';totals['failed']+=1
+            reason='CALENDAR_REVISION_UNRESOLVED:'+','.join(f'{identifier}@{year}'for identifier,year in failures)
         record_check(slot_at=slot,source_key=request.source_key,url=request.url,request_key=request.request_key,
             status=status,checked_at=utc_now(),document=document,reason=reason,write_guard=writing)
     from .calendar_runtime import invalidate
