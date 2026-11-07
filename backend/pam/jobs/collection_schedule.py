@@ -22,7 +22,8 @@ def dividend_report_due(day,*,at=None):
     from . import calendar_collection_policy as policy
     candidate=at or datetime.combine(day,time(20),SHANGHAI).astimezone(timezone.utc)
     if policy.active_at(candidate):
-        return any(report_check_due(candidate,report_kind=kind,period_complete=False)for kind in('QUARTERLY','ANNUAL'))
+        due_at=datetime.combine(day,time(20),SHANGHAI).astimezone(timezone.utc)
+        return any(report_check_due(due_at,report_kind=kind,period_complete=False)for kind in('QUARTERLY','ANNUAL'))
     if evaluate_calendar('cn_sse_fund_subscription',day).status!='OPEN':return False
     for offset in range(15):
         candidate=day-timedelta(days=offset)

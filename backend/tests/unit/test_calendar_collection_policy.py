@@ -121,3 +121,9 @@ def test_midday_activation_never_rewrites_earlier_slots(policy,day):
     policy.install_policy(policy.expected_manifest(cutoff.isoformat()))
     for lane,original in before.items():
         assert tuple(at for at in slots(lane,local_day) if at<cutoff)==tuple(at for at in original if at<cutoff)
+
+
+def test_forward_dividend_report_due_day_retains_all_five_rounds(policy):
+    activate(policy)
+    from pam.jobs.collection_schedule import slots
+    assert len(slots('dividend-returns',date(2026,11,8)))==5
