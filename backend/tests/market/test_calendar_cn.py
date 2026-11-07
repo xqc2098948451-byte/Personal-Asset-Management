@@ -164,6 +164,42 @@ def test_contract_only_closure_never_marks_the_whole_sge_closed():
     with pytest.raises(ValueError): api().parse_cn('sge', SGE_URL, body, AT)
 
 
+def test_actual_lending_market_listing_title_is_outside_the_bond_calendar_scope():
+    payload={'head':{'rep_code':'200'},'records':[
+        {'title':'关于2026年全国银行间拆借市场节假日休市安排的通知',
+         'draftPath':'/chinese/rdgz/20251219/3254577.html'},
+        {'title':'关于2026年全国银行间债券市场节假日休市安排的通知',
+         'draftPath':'/chinese/rdgz/20251219/3254572.html'}]}
+    rows=api().discover_cn('chinamoney','https://www.chinamoney.com.cn/ags/ms/cm-s-notice-query/contents',
+        json.dumps(payload).encode(),AT)
+    assert [row['url']for row in rows]==[CFETS_URL]
+
+
+def test_explicit_lending_only_dates_never_close_either_bond_market():
+    body=document('chinamoney','关于2026年全国银行间拆借市场节假日休市安排的通知',[
+        '全国银行间拆借市场成员：','全国银行间拆借市场2026年11月9日休市，11月10日起照常开市。'],
+        '2026-11-07')
+    assert api().parse_cn('chinamoney',CFETS_URL,body,AT)==[]
+    assert api().is_irrelevant_cn_notice('chinamoney',CFETS_URL,body,AT)
+
+
+def test_lending_title_that_also_names_bonds_is_retained_for_interpretation():
+    payload={'head':{'rep_code':'200'},'records':[{
+        'title':'关于2026年全国银行间拆借市场及债券市场临时休市安排的通知',
+        'draftPath':'/chinese/rdgz/20251219/3254577.html'}]}
+    rows=api().discover_cn('chinamoney','https://www.chinamoney.com.cn/ags/ms/cm-s-notice-query/contents',
+        json.dumps(payload).encode(),AT)
+    assert len(rows)==1 and rows[0]['kind']=='NOTICE'
+
+
+@pytest.mark.parametrize('extra',['本币市场','银行间债券市场','柜台业务'])
+def test_lending_title_with_a_managed_scope_in_the_body_is_not_silently_ignored(extra):
+    body=document('chinamoney','关于2026年全国银行间拆借市场节假日休市安排的通知',[
+        '全国银行间拆借市场2026年11月9日休市。',f'{extra}2026年11月10日休市。'],'2026-11-07')
+    assert not api().is_irrelevant_cn_notice('chinamoney',CFETS_URL,body,AT)
+    with pytest.raises(ValueError):api().parse_cn('chinamoney',CFETS_URL,body,AT)
+
+
 def test_explicit_market_reopening_can_be_a_standalone_notice():
     body = document('sge', '关于2026年恢复交易安排的通知', [
         '上海黄金交易所2026年11月10日起恢复交易。',

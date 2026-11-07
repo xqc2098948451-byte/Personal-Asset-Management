@@ -127,7 +127,14 @@ def _url(source, url, *, detail=False):
     return urlunsplit((parts.scheme, parts.netloc, parts.path, parts.query, ''))
 
 
+def _lending_only(title, paragraphs=()):
+    return ('全国银行间拆借市场' in title
+            and not re.search(r'本币|本外币|柜台|债券', title + ''.join(paragraphs)))
+
+
 def _candidate_kind(source, title):
+    if source == 'chinamoney' and _lending_only(title):
+        return None
     if '预设' in title or '基金' in title:
         return None
     if re.fullmatch(_ANNUAL[source], title):
@@ -347,6 +354,16 @@ def _local_bond_paragraphs(paragraphs):
     return local
 
 
+def is_irrelevant_cn_notice(source_key, url, body, at):
+    """Only an explicit lending-only scope is outside both managed bond markets."""
+    if source_key != 'chinamoney':
+        return False
+    _url(source_key, url, detail=True)
+    title, paragraphs, published = _article(source_key, _body(body))
+    return (published <= _today(at) and '预设' not in title + ''.join(paragraphs)
+            and _lending_only(title, paragraphs))
+
+
 def parse_cn(source_key, url, body, at):
     """Normalize one annual or dated all-market notice; reject partial readings."""
     _url(source_key, url, detail=True)
@@ -354,6 +371,10 @@ def parse_cn(source_key, url, body, at):
     title, paragraphs, published = _article(source_key, _body(body))
     if published > today or '预设' in title or '预设' in ''.join(paragraphs):
         raise ValueError('Calendar publication is provisional or future dated.')
+    if source_key == 'chinamoney' and '全国银行间拆借市场' in title:
+        if _lending_only(title, paragraphs):
+            return []
+        raise ValueError('A mixed lending and bond scope needs explicit interpretation.')
     match = re.fullmatch(_ANNUAL[source_key], title)
     kind = 'ANNUAL' if match else 'NOTICE'
     years = set(map(int, re.findall(r'(20\d{2})年', title)))

@@ -164,6 +164,29 @@ def test_verified_expired_annual_seed_is_not_requested_again_after_new_year(env,
     assert result['attempted']==0 and reader.calls==0
 
 
+@pytest.mark.parametrize('mixed',[False,True])
+def test_lending_only_capture_is_explicitly_irrelevant_while_mixed_scope_stays_unknown(env,monkeypatch,mixed):
+    from pam.market import calendar_collection as collector
+    from pam.market.calendar_sources import CalendarRequest,CalendarResponse
+    from pam.market.calendar_models import CalendarCheck,CalendarRevision
+    from tests.market.test_calendar_cn import document
+    url='https://www.chinamoney.com.cn/chinese/rdgz/20251219/3254577.html'
+    paragraphs=['全国银行间拆借市场2026年11月9日休市，11月10日起照常开市。']
+    if mixed:paragraphs.append('银行间债券市场2026年11月11日休市。')
+    body=document('chinamoney','关于2026年全国银行间拆借市场节假日休市安排的通知',paragraphs,'2026-11-07').encode()
+    request=CalendarRequest('chinamoney',url,'NOTICE')
+    monkeypatch.setattr(collector,'source_specs',lambda:(request,))
+    monkeypatch.setattr(collector,'_live_check',lambda:None)
+    monkeypatch.setattr(collector,'utc_now',lambda:SLOT+timedelta(seconds=30))
+    class Reader:
+        def fetch(self,request,*,headers,guard):return CalendarResponse(body,{},url,SLOT+timedelta(seconds=20),200)
+    result=collector.run_collection(slot=SLOT,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=Reader())
+    assert result['published']==0 and CalendarRevision.objects.count()==0
+    terminal=CalendarCheck.objects.exclude(status='ATTEMPT').get()
+    assert terminal.status==('FAILED'if mixed else'SUCCESS')
+    assert terminal.reason==('CALENDAR_NOTICE_UNRESOLVED'if mixed else'CALENDAR_SOURCE_IRRELEVANT')
+
+
 def test_current_annual_remains_in_daily_checks_after_its_listing_page_moves(env,monkeypatch):
     collector,reader=arrange(env,monkeypatch)
     from pam.market.calendar_store import archive_document

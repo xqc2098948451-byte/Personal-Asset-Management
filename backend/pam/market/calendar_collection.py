@@ -25,7 +25,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
     if not slot<=now<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
     roots=tuple(source_specs())
     dated_seeds={r.url for r in roots if r.kind=='ANNUAL'and r.source_key in('chinamoney','sse','sge')}
-    touched=set();unresolved=set();checked=set();pending=[];finished_checks=[];failed_keys=set()
+    touched=set();unresolved=set();checked=set();pending=[];finished_checks=[];failed_keys=set();irrelevant=set()
     def business():
         guard();_live_check()
         if not slot<=utc_now()<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
@@ -79,10 +79,15 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
                 document=archive_document(request.source_key,request.url,body,response.fetched_at,store,writing,
                     {**response.headers,'request':request.identity})
             metadata=parse_document(request.source_key,request.url,body,at=response.fetched_at,request=request.identity)
-            # The CN SGE adapter returns [] only for a positively identified
-            # margin-risk notice without any market-date change. US [] means
-            # unsupported prose and must remain unresolved.
-            if request.kind!='LIST'and not metadata and not(request.kind=='NOTICE'and request.source_key=='sge'):
+            outside_scope=False
+            if request.kind=='NOTICE'and request.source_key=='chinamoney'and not metadata:
+                from .calendar_cn import is_irrelevant_cn_notice
+                outside_scope=is_irrelevant_cn_notice(request.source_key,request.url,body,response.fetched_at)
+                if outside_scope:irrelevant.add(identity)
+            # CN [] is admitted only for a positively identified out-of-scope
+            # lending notice or SGE margin-risk notice. Unsupported US prose
+            # still remains unresolved.
+            if request.kind!='LIST'and not metadata and not outside_scope and not(request.kind=='NOTICE'and request.source_key=='sge'):
                 raise ValueError('CALENDAR_DOCUMENT_UNRESOLVED')
             if metadata:
                 document=archive_document(request.source_key,request.url,body,response.fetched_at,store,writing,
@@ -147,7 +152,8 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
     # conflict/missing annual cannot leave a false clean success behind.
     for request,document,metadata,status in finished_checks:
         failures=sorted({(m['calendar_id'],m['year'])for m in metadata}&failed_keys)
-        reason='CALENDAR_SOURCE_CHECKED'
+        reason=('CALENDAR_SOURCE_IRRELEVANT'if(request.source_key,request.url,request.request_key)in irrelevant
+            else'CALENDAR_SOURCE_CHECKED')
         if failures:
             status='FAILED';totals['failed']+=1
             reason='CALENDAR_REVISION_UNRESOLVED:'+','.join(f'{identifier}@{year}'for identifier,year in failures)
