@@ -72,6 +72,6 @@
 - [x] Review each implementation diff and finite results, then whole branch including original guardrails; fix substantive findings only.
 - [x] Review the actual host/manifest/input hashes, expiry/S-E, all seven roles, backup producers,13definitions,16lanes and unit resource invariants before any host mutation. Recheck coordination; only root may mutate host.
 - [x] Deploy via one precise reviewed forward controller, preserve STOP/failed records and one scheduler lease; do not run manual repeat-all collectors. Perform bounded read-only API/TLS/role/resource checks and observe the next actual permitted slots when available.
-- [ ] Commit/push explicit task files normally, synchronize root-owned status docs and trial ledgers; release coordination. Report implementation/deployment vs natural-source/backup pending separately.
+- [x] Commit/push explicit task files normally, synchronize root-owned status docs and trial ledgers; release coordination. Report implementation/deployment vs natural-source/backup pending separately.
 
 工程与本轮受限发布完成；“观察下一自然槽”仅在可得时读取，尚未发生的新策略实际来源/晚间峰值/日备份不据此签PASS。实际独审及脱敏收据见implementation记录。
