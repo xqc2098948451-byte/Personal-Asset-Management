@@ -44,6 +44,8 @@ def source_batch_handler(profile,handler):
         if dividend_live_scope.enabled(profile):extra|={dividend_live_scope.JOB_KEY}
         if dividend_return_scope.enabled(profile):extra|={dividend_return_scope.JOB_KEY}
         if dividend_fee_scope.enabled(profile):extra|={dividend_fee_scope.JOB_KEY}
+        from pam.market import calendar_scope
+        if calendar_scope.enabled(profile):extra|={calendar_scope.JOB_KEY}
         if run.definition.job_key not in SOURCE_JOB_KEYS | extra:raise ValueError('Source batch handler required.')
         token=_source_batch.set(_source_batch_identity(profile,context))
         try:result=handler(context)

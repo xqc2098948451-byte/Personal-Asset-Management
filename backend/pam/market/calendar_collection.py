@@ -1,0 +1,124 @@
+"""Bounded independent official calendar checks and atomic revision activation."""
+from datetime import timedelta
+from zoneinfo import ZoneInfo
+import httpx
+from django.core.exceptions import ValidationError
+from pam.core.values import utc_now,require_utc
+from .calendar_sources import source_specs,discover_documents,parse_document,CalendarTransport
+from .calendar_store import archive_document,make_payload,publish_revision,record_check
+from .calendar_contracts import CALENDAR_SPECS
+
+MAX_REQUESTS=32
+
+
+def _live_check():
+    from .calendar_scope import recheck_config,require_live_setting
+    recheck_config();require_live_setting()
+
+
+def run_collection(*,slot,store,guard,write_guard,transport=None):
+    from .calendar_models import CalendarDocument,CalendarCheck,CalendarRevision
+    require_utc(slot)
+    reader=transport or CalendarTransport()
+    totals=dict(attempted=0,published=0,unchanged=0,failed=0,cached=0,pending=0)
+    now=utc_now()
+    if not slot<=now<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
+    touched=set();unresolved=set();checked=set();pending=[]
+    def business():
+        guard();_live_check()
+        if not slot<=utc_now()<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
+    # File/seal reads happen in business() outside SQLite write transactions;
+    # the caller's short-write fence includes the exact live setting.
+    def writing():write_guard()
+    def latest(request):
+        for document in CalendarDocument.objects.filter(source_key=request.source_key,request_url=request.url).order_by('-captured_at','-id')[:50]:
+            if document.headers.get('request',{'method':'GET','data':{}})==request.identity:return document
+        return None
+    def get(request):
+        identity=(request.source_key,request.url,request.request_key)
+        if identity in checked or totals['attempted']>=MAX_REQUESTS:return
+        checked.add(identity)
+        if request.kind=='ANNUAL'and CalendarCheck.objects.filter(source_key=request.source_key,request_url=request.url,
+                request_key=request.request_key,status__in=('SUCCESS','NOT_MODIFIED'),checked_at__date=now.date()).exists():return
+        business()
+        _,claimed=record_check(slot_at=slot,source_key=request.source_key,url=request.url,
+            request_key=request.request_key,status='ATTEMPT',checked_at=utc_now(),write_guard=writing,return_created=True)
+        if not claimed:return
+        previous=latest(request);document=None
+        try:
+            headers={}
+            if previous:
+                if previous.headers.get('etag'):headers['If-None-Match']=previous.headers['etag']
+                if previous.headers.get('last-modified'):headers['If-Modified-Since']=previous.headers['last-modified']
+            totals['attempted']+=1
+            response=reader.fetch(request,headers=headers,guard=business)
+            require_utc(response.fetched_at)
+            if response.url!=request.url or not slot<=response.fetched_at<=utc_now():
+                raise ValueError('CALENDAR_RESPONSE_IDENTITY')
+            if response.status==304:
+                if previous is None:raise ValueError('CALENDAR_304_WITHOUT_ORIGINAL')
+                document=previous;body=store.read(previous.body_id);totals['cached']+=1
+            else:
+                body=response.body
+                # Capture failures as well as successes before interpretation.
+                document=archive_document(request.source_key,request.url,body,response.fetched_at,store,writing,
+                    {**response.headers,'request':request.identity})
+            metadata=parse_document(request.source_key,request.url,body,at=response.fetched_at,request=request.identity)
+            # The CN SGE adapter returns [] only for a positively identified
+            # margin-risk notice without any market-date change. US [] means
+            # unsupported prose and must remain unresolved.
+            if request.kind!='LIST'and not metadata and not(request.kind=='NOTICE'and request.source_key=='sge'):
+                raise ValueError('CALENDAR_DOCUMENT_UNRESOLVED')
+            if metadata:
+                document=archive_document(request.source_key,request.url,body,response.fetched_at,store,writing,
+                    {**(previous.headers if response.status==304 else{}),**response.headers,
+                        'request':request.identity,'calendar':metadata})
+            for meta in metadata:
+                year=now.astimezone(ZoneInfo(CALENDAR_SPECS[meta['calendar_id']][1])).year
+                if meta['year']in(year,year+1):touched.add((meta['calendar_id'],meta['year']))
+            if request.kind=='LIST':pending.extend(discover_documents(request,body,response.fetched_at))
+            record_check(slot_at=slot,source_key=request.source_key,url=request.url,request_key=request.request_key,
+                status='NOT_MODIFIED'if response.status==304 else'SUCCESS',checked_at=utc_now(),document=document,
+                reason='CALENDAR_SOURCE_CHECKED',write_guard=writing)
+        except (ValueError,TypeError,KeyError,UnicodeError,ArithmeticError,ValidationError,httpx.HTTPError):
+            reason='CALENDAR_NOTICE_UNRESOLVED'if request.kind=='NOTICE'else'CALENDAR_SOURCE_CHECK_FAILED'
+            if request.kind=='NOTICE':unresolved.add(request.source_key)
+            record_check(slot_at=slot,source_key=request.source_key,url=request.url,request_key=request.request_key,
+                status='FAILED',checked_at=utc_now(),reason=reason,document=document,write_guard=writing)
+            totals['failed']+=1
+    for request in source_specs():get(request)
+    # Discovery is handled after all fixed roots, so one host cannot consume the
+    # entire first-pass budget before the other official annual pages are read.
+    # Unseen/least recently checked documents come first. A long annual or
+    # temporary listing must not starve later URLs on every hourly round.
+    def priority(request):
+        last=CalendarCheck.objects.filter(source_key=request.source_key,request_url=request.url,
+            request_key=request.request_key).exclude(status='ATTEMPT').order_by('-checked_at').first()
+        return (last is not None,last.checked_at if last else slot,request.kind!='ANNUAL',request.source_key,request.url)
+    for request in sorted(pending,key=priority):
+        if totals['attempted']>=MAX_REQUESTS:break
+        get(request)
+    for calendar_id,year in sorted(touched):
+        if CALENDAR_SPECS[calendar_id][0]in unresolved:
+            totals['pending']+=1;continue
+        relevant=[]
+        for document in CalendarDocument.objects.filter(source_key=CALENDAR_SPECS[calendar_id][0]).order_by('-captured_at','-id'):
+            matching=[m for m in document.metadata if m['calendar_id']==calendar_id and m['year']==year]
+            if matching:relevant.append((document,matching[0]))
+        annuals=[pair for pair in relevant if pair[1]['kind']=='ANNUAL']
+        if not annuals:totals['pending']+=1;continue
+        annual,meta=max(annuals,key=lambda p:(p[1]['published_on']or'',p[0].captured_at))
+        notices={}
+        for document,value in relevant:
+            if value['kind']=='NOTICE'and(meta['published_on']is None or value['published_on']>=meta['published_on']):
+                notices.setdefault(document.request_url,document)
+        try:
+            business();payload=make_payload(calendar_id,year,[annual,*notices.values()])
+            before=CalendarRevision.objects.filter(calendar_id=calendar_id,year=year).order_by('-observed_at','-id').first()
+            row=publish_revision(calendar_id,year,payload,utc_now(),writing,store=store)
+            totals['published'if before is None or row.pk!=before.pk else'unchanged']+=1
+        except (ValueError,TypeError,KeyError,ArithmeticError,ValidationError):
+            totals['pending']+=1
+    from .calendar_runtime import invalidate
+    invalidate()
+    return totals

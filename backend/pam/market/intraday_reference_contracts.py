@@ -58,39 +58,44 @@ def bucket(at):
     return at.replace(minute=at.minute//30*30, second=0, microsecond=0)
 
 
-def _sge_night(day):
+def _sge_night(day,*,at=None,fresh=False):
     if day.weekday() >= 5:
         return None
     next_day = day + timedelta(days=1)
     while next_day.weekday() >= 5:
         next_day += timedelta(days=1)
-    calendar = get_calendar('cn_sge')
-    return next_day if day in calendar.trading_dates and next_day in calendar.trading_dates else None
+    calendar = get_calendar('cn_sge',at=at,fresh=fresh)
+    from .trading_calendars import evaluate_calendar
+    return next_day if all(evaluate_calendar(calendar,value).status=='OPEN'for value in(day,next_day))else None
 
 
-def session(key, at):
+def session(key, at,*,fresh_calendar=False):
     """Return source session label or None. Final close is checked for five minutes."""
     require_utc(at)
     if key in ('SP500', 'NASDAQ100'):
         local = at.astimezone(NEW_YORK)
-        calendar = get_calendar('us_nyse' if key == 'SP500' else 'us_nasdaq')
-        close = time(13, 5) if local.date() in (date(2026,11,27), date(2026,12,24)) else time(16,5)
-        return local.date() if local.date() in calendar.trading_dates and time(9,30) <= local.time() < close else None
+        calendar = get_calendar('us_nyse' if key == 'SP500' else 'us_nasdaq',at=at,fresh=fresh_calendar)
+        from .trading_calendars import evaluate_calendar
+        official_close=dict(calendar.early_closes).get(local.date(),time(16))
+        close=(datetime.combine(local.date(),official_close)+timedelta(minutes=5)).time()
+        return local.date() if evaluate_calendar(calendar,local.date()).status=='OPEN'and time(9,30) <= local.time() < close else None
     local = at.astimezone(SHANGHAI)
     day, clock = local.date(), local.time()
     if key == 'SGE_AU9999':
-        if day in get_calendar('cn_sge').trading_dates and time(9) <= clock < time(15,35):
+        from .trading_calendars import evaluate_calendar
+        calendar=get_calendar('cn_sge',at=at,fresh=fresh_calendar)
+        if evaluate_calendar(calendar,day).status=='OPEN'and time(9) <= clock < time(15,35):
             return day
         if clock >= time(20):
-            return _sge_night(day)
+            return _sge_night(day,at=at,fresh=fresh_calendar)
         if clock < time(2,35):
-            return _sge_night(day-timedelta(days=1))
+            return _sge_night(day-timedelta(days=1),at=at,fresh=fresh_calendar)
         return None
     if key != 'XAU_CFD':
         raise ValueError('INTRADAY_FEED_UNKNOWN')
     # Sina's own weekly window: Sunday 17:15 through Friday 16:55 NY,
     # equivalent to Beijing Mon 05:15/06:15 through Sat 04:55/05:55.
     ny = at.astimezone(NEW_YORK)
-    if ny.year != 2026 or ny.weekday() == 5 or ny.weekday() == 6 and ny.time() < time(17,15) or ny.weekday() == 4 and ny.time() >= time(16,55):
+    if ny.weekday() == 5 or ny.weekday() == 6 and ny.time() < time(17,15) or ny.weekday() == 4 and ny.time() >= time(16,55):
         return None
     return day

@@ -26,8 +26,8 @@ def selected_periods(slot):
         raise ValueError('DIVIDEND_RETURN_SLOT')
     report_at = local.replace(hour=20).astimezone(timezone.utc)
     periods = target_periods(report_at)
-    due = [p for p in periods if report_check_due(report_at,
-        report_kind=period_bounds(p)['kind'], period_complete=False)]
+    from pam.jobs.collection_schedule import dividend_report_due
+    due = list(periods) if dividend_report_due(local.date()) else []
     return tuple(due)
 
 

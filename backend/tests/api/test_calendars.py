@@ -93,3 +93,73 @@ def test_calendar_metadata_preserves_existing_owner_get_and_selector_boundaries(
     assert view(request_for(calendar_owner, path='/api/v1/calendars/?date=2027-01-04')).status_code == 400
     other = get_user_model().objects.create(username='not-owner')
     assert view(request_for(other)).status_code == 403
+
+
+def test_disabled_calendar_updates_do_not_query_calendar_tables(calendar_owner, monkeypatch):
+    from pam.market import calendar_runtime
+    module = api()
+    monkeypatch.setattr(calendar_runtime, 'status', lambda: dict(enabled=False, epoch='OFFLINE_2026',
+        cache_max_age_seconds=30, read_error=None, last_read_succeeded=True))
+    monkeypatch.setattr(module, 'read_status', lambda at: pytest.fail('Disabled update must not read new tables'), raising=False)
+    body = json.loads(module.calendar_metadata(request_for(calendar_owner)).content)
+    assert body['data']['updates']['status'] == 'DISABLED'
+    assert body['data']['updates']['store'] is None
+
+
+def test_calendar_api_reads_dynamic_coverage_and_exact_early_close(calendar_owner, monkeypatch):
+    from dataclasses import replace
+    from datetime import date, time
+    module = api()
+    legacy = module.CALENDARS['us_nyse']
+    dynamic = replace(legacy, version='LIVE-VERIFIED-2027', coverage_end=date(2027, 12, 31),
+        trading_dates=legacy.trading_dates | {date(2027, 1, 4)},
+        early_closes=((date(2027, 1, 4), time(13)),),
+        coverage_periods=((date(2026, 1, 1), date(2027, 12, 31)),))
+    monkeypatch.setattr(module, 'get_calendar', lambda identifier:
+        dynamic if identifier == 'us_nyse' else module.CALENDARS.get(identifier), raising=False)
+    monkeypatch.setattr(module.timezone, 'now', lambda: datetime(2027, 1, 4, 17, tzinfo=timezone.utc))
+    body = json.loads(module.calendar_metadata(request_for(calendar_owner)).content)
+    selected = next(row for group in body['data']['groups'] for row in group['calendars'] if row['identifier'] == 'us_nyse')
+    assert selected['version'] == 'LIVE-VERIFIED-2027'
+    assert selected['today'] == {'date': '2027-01-04', 'status': 'OPEN', 'reason': 'TRADING_DAY'}
+    assert selected['coverage_periods'] == [{'start': '2026-01-01', 'end': '2027-12-31'}]
+    assert selected['early_closes'] == [{'date': '2027-01-04', 'time': '13:00'}]
+    assert selected['today_early_close'] == '13:00'
+    uncovered = replace(dynamic, coverage_periods=())
+    monkeypatch.setattr(module, 'get_calendar', lambda identifier:
+        uncovered if identifier == 'us_nyse' else module.CALENDARS.get(identifier))
+    response = json.loads(module.calendar_metadata(request_for(calendar_owner)).content)
+    unknown = next(row for group in response['data']['groups'] for row in group['calendars'] if row['identifier'] == 'us_nyse')
+    assert unknown['today']['status'] == 'UNKNOWN'
+    assert unknown['coverage_periods'] == []
+    assert unknown['today_early_close'] is None
+
+
+def test_calendar_update_read_failure_does_not_report_healthy(calendar_owner, monkeypatch):
+    from pam.market import calendar_runtime
+    module = api()
+    monkeypatch.setattr(calendar_runtime, 'status', lambda: dict(enabled=True, epoch='verified-epoch',
+        cache_max_age_seconds=30, read_error=None, last_read_succeeded=True))
+    def failed(at):
+        raise ValueError('synthetic unavailable original metadata')
+    monkeypatch.setattr(module, 'read_status', failed, raising=False)
+    body = json.loads(module.calendar_metadata(request_for(calendar_owner)).content)
+    assert body['data']['updates']['status'] == 'UNKNOWN'
+    assert body['data']['updates']['reason'] == 'CALENDAR_STATUS_UNAVAILABLE'
+    assert body['data']['updates']['store'] is None
+    assert 'synthetic unavailable' not in json.dumps(body)
+
+
+def test_calendar_update_exposes_unpublished_coverage_and_last_failure(calendar_owner, monkeypatch):
+    from pam.market import calendar_runtime
+    module = api()
+    monkeypatch.setattr(calendar_runtime, 'status', lambda: dict(enabled=True, epoch='verified-epoch',
+        cache_max_age_seconds=30, read_error=None, last_read_succeeded=True))
+    stored = dict(revisions=[], checks=[dict(status='FAILED', reason='ANNUAL_INCOMPLETE')],
+        last_check=None, last_activation=None,
+        uncovered=[dict(calendar_id='us_nasdaq', year=2027, reason='ANNUAL_EVIDENCE_MISSING')])
+    monkeypatch.setattr(module, 'read_status', lambda at: stored, raising=False)
+    body = json.loads(module.calendar_metadata(request_for(calendar_owner)).content)
+    assert body['data']['updates']['status'] == 'DEGRADED'
+    assert body['data']['updates']['store']['uncovered'][0]['year'] == 2027
+    assert body['data']['updates']['store']['checks'][0]['reason'] == 'ANNUAL_INCOMPLETE'

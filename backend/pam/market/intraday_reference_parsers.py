@@ -66,13 +66,13 @@ def parse_quote(key, body, *, captured_at):
             raise ValueError('INTRADAY_SGE_FIELDS')
         price, high, low, opening = (_number(v, positive=True) for v in values[1:])
         from .intraday_reference_contracts import session
-        if source_date > captured_at.astimezone(SHANGHAI).date() and source_date != session(key,captured_at):
+        if source_date > captured_at.astimezone(SHANGHAI).date() and source_date != session(key,captured_at,fresh_calendar=True):
             raise ValueError('INTRADAY_SOURCE_FUTURE')
     else:
         raise ValueError('INTRADAY_FEED_UNKNOWN')
     if price <= 0 or previous is not None and previous <= 0 or not low <= min(price,opening) <= max(price,opening) <= high:
         raise ValueError('INTRADAY_PRICE_RANGE')
-    if source_at is not None and (source_at > captured_at+timedelta(seconds=30) or source_at.year != 2026):
+    if source_at is not None and source_at > captured_at+timedelta(seconds=30):
         raise ValueError('INTRADAY_SOURCE_FUTURE')
     with localcontext() as ctx:
         ctx.prec = 40

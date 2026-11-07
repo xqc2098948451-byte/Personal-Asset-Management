@@ -9,29 +9,39 @@ from pam.market.trading_calendars import evaluate_calendar
 SHANGHAI=ZoneInfo('Asia/Shanghai')
 FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividend-nav','dividend-fees')
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
-LANES=FUND_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns')+REFERENCE_LANES
+LANES=FUND_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar')+REFERENCE_LANES
 JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
     'purchase-constraint-refresh':'fund-announcements','fund-product-summary-refresh':'fund-fees',
     'dividend-nav-refresh':'dividend-nav','dividend-fee-refresh':'dividend-fees',
     'bond-quote-refresh':'abc-bond','yield-curve-refresh':'yield-curve','valuation-risk-refresh':'valuation',
-    'fund-return-refresh':'fund-returns','dividend-return-refresh':'dividend-returns'}
+    'fund-return-refresh':'fund-returns','dividend-return-refresh':'dividend-returns','calendar-refresh':'calendar'}
+
+
+def dividend_report_due(day):
+    from .report_collection_schedule import report_check_due
+    if evaluate_calendar('cn_sse_fund_subscription',day).status!='OPEN':return False
+    for offset in range(15):
+        candidate=day-timedelta(days=offset)
+        if offset and evaluate_calendar('cn_sse_fund_subscription',candidate).status=='OPEN':break
+        if any(report_check_due(datetime.combine(candidate,time(20),SHANGHAI).astimezone(timezone.utc),
+                report_kind=kind,period_complete=False)for kind in('QUARTERLY','ANNUAL')):return True
+    return False
 
 
 def slots(lane: str, day: date) -> tuple[datetime,...]:
     if lane not in LANES or type(day)is not date:
         raise ValueError('COLLECTION_LANE_OR_DAY')
     start=datetime.combine(day,time(),tzinfo=SHANGHAI)
+    if lane=='calendar':
+        return tuple((start+timedelta(hours=h,minutes=15)).astimezone(timezone.utc)for h in range(24))
     if lane=='dividend-returns':
-        from .report_collection_schedule import report_check_due
-        report_at=(start+timedelta(hours=20)).astimezone(timezone.utc)
-        return tuple((start+timedelta(hours=h)).astimezone(timezone.utc)for h in range(18,23)) if any(
-            report_check_due(report_at,report_kind=kind,period_complete=False)
-            for kind in ('QUARTERLY','ANNUAL')) else ()
+        return tuple((start+timedelta(hours=h)).astimezone(timezone.utc)for h in range(18,23))if dividend_report_due(day)else()
     if lane=='fund-returns':
         from .report_collection_schedule import report_check_due
         at=(start+timedelta(hours=20)).astimezone(timezone.utc)
         return (at,) if any(report_check_due(at,report_kind=kind,period_complete=False) for kind in ('QUARTERLY','ANNUAL')) else ()
     if lane in FUND_LANES:
+        if lane in('dividend-nav','dividend-fees')and evaluate_calendar('cn_sse_fund_subscription',day).status!='OPEN':return()
         local=[start+timedelta(hours=h)for h in range(18,23)]
     elif lane in ('abc-bond','yield-curve'):
         if evaluate_calendar('abc_counter_bond' if lane=='abc-bond' else 'cn_interbank_bond',day).status!='OPEN':return ()

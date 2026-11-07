@@ -1,0 +1,116 @@
+from datetime import datetime,timedelta,timezone
+import importlib.util,json
+import pytest
+from tests.collector.test_retention_foundation import env,market_template
+from tests.market.test_calendar_store import metadata
+
+SLOT=datetime(2026,11,7,7,15,tzinfo=timezone.utc)
+URL='https://www.sse.com.cn/disclosure/announcement/general/c/c_20251222_10802507.shtml'
+
+
+def test_calendar_collector_exists():
+    assert importlib.util.find_spec('pam.market.calendar_collection')is not None
+
+
+def arrange(env,monkeypatch,*,fail=False):
+    from pam.market import calendar_collection as collector,calendar_sources
+    from pam.market.calendar_sources import CalendarRequest,CalendarResponse
+    request=CalendarRequest('sse',URL,kind='ANNUAL')
+    monkeypatch.setattr(collector,'source_specs',lambda:[request])
+    monkeypatch.setattr(collector,'_live_check',lambda:None)
+    monkeypatch.setattr(collector,'utc_now',lambda:SLOT+timedelta(seconds=30))
+    monkeypatch.setattr(collector,'discover_documents',lambda *a,**k:[])
+    monkeypatch.setattr(calendar_sources,'parse_document',lambda key,url,body,**kw:json.loads(body))
+    monkeypatch.setattr(collector,'parse_document',calendar_sources.parse_document)
+    class Reader:
+        calls=0
+        def fetch(self,request,*,headers,guard):
+            guard();self.calls+=1
+            if fail:raise ValueError('DIAGNOSTIC_PUBLIC_SOURCE_FAILURE')
+            return CalendarResponse(json.dumps([metadata()]).encode(),{'etag':'calendar-1'},
+                request.url,SLOT+timedelta(seconds=20),200)
+    return collector,Reader()
+
+
+def test_real_archive_publication_and_same_slot_claim_prevent_double_fetch(env,monkeypatch):
+    collector,reader=arrange(env,monkeypatch)
+    args=dict(slot=SLOT,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    first=collector.run_collection(**args);second=collector.run_collection(**args)
+    from pam.market.calendar_models import CalendarRevision,CalendarDocument,CalendarCheck
+    assert first['published']==1 and reader.calls==1
+    assert CalendarRevision.objects.count()==1
+    assert CalendarDocument.objects.count()==2
+    assert len(set(CalendarDocument.objects.values_list('body_id',flat=True)))==1
+    assert CalendarCheck.objects.filter(status='ATTEMPT').count()==1
+    assert second['attempted']==0
+
+
+def test_failed_opportunity_is_recorded_and_not_retried_in_same_slot(env,monkeypatch):
+    collector,reader=arrange(env,monkeypatch,fail=True)
+    args=dict(slot=SLOT,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    assert collector.run_collection(**args)['failed']==1
+    assert collector.run_collection(**args)['attempted']==0 and reader.calls==1
+    from pam.market.calendar_models import CalendarRevision,CalendarCheck
+    assert CalendarRevision.objects.count()==0
+    assert CalendarCheck.objects.filter(status='FAILED').count()==1
+
+
+def test_wire_contract_rejects_foreign_host_and_nonreviewed_post():
+    from pam.market.calendar_sources import CalendarRequest
+    with pytest.raises(ValueError):CalendarRequest('sse','https://example.com/calendar')
+    with pytest.raises(ValueError):CalendarRequest('sse',URL,method='POST',data={'command':'x'})
+
+
+def test_listing_is_not_parsed_as_an_annual_document_and_invalid_listing_is_rejected():
+    from pam.market.calendar_sources import parse_document,POST_URL
+    request={'method':'POST','data':{'channelId':'2860','pageSize':'100','pageNo':'1'}}
+    assert parse_document('chinamoney',POST_URL,b'{"head":{"rep_code":"200"},"records":[]}',
+        at=SLOT,request=request)==[]
+    with pytest.raises(ValueError):
+        parse_document('chinamoney',POST_URL,b'<html>verification required</html>',at=SLOT,request=request)
+
+
+def test_dns_failure_is_a_bounded_source_error_not_an_unfinished_batch():
+    import socket
+    from pam.market.calendar_sources import CalendarRequest,CalendarTransport
+    def unavailable(host):raise socket.gaierror('temporary DNS')
+    with pytest.raises(ValueError,match='CALENDAR_SOURCE_DNS_FAILURE'):
+        CalendarTransport(resolver=unavailable).fetch(CalendarRequest('sse',URL),headers={},guard=lambda:None)
+
+
+def test_304_reparses_a_previously_unresolved_original_into_a_publishable_document(env,monkeypatch):
+    collector,reader=arrange(env,monkeypatch)
+    from pam.market import calendar_sources
+    from pam.market.calendar_sources import CalendarResponse
+    from pam.market.calendar_models import CalendarCheck,CalendarDocument
+    def unsupported(*args,**kwargs):raise ValueError('UNSUPPORTED_FORMAT')
+    monkeypatch.setattr(collector,'parse_document',unsupported)
+    args=dict(slot=SLOT,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    assert collector.run_collection(**args)['failed']==1
+    assert CalendarDocument.objects.count()==1
+    later=SLOT+timedelta(hours=1)
+    monkeypatch.setattr(collector,'utc_now',lambda:later+timedelta(seconds=30))
+    monkeypatch.setattr(collector,'parse_document',calendar_sources.parse_document)
+    def not_modified(request,*,headers,guard):
+        assert headers=={'If-None-Match':'calendar-1'}
+        return CalendarResponse(b'',{},request.url,later+timedelta(seconds=20),304)
+    reader.fetch=not_modified
+    assert collector.run_collection(**{**args,'slot':later})['published']==1
+    assert CalendarDocument.objects.exclude(metadata=[]).count()==1
+    assert CalendarCheck.objects.filter(status='FAILED').count()==1
+
+
+def test_us_last_business_day_is_not_dropped_at_shanghai_new_year(env,monkeypatch):
+    collector,reader=arrange(env,monkeypatch)
+    from pam.market import calendar_sources
+    from pam.market.calendar_sources import CalendarRequest,CalendarResponse
+    instant=datetime(2026,12,31,16,15,tzinfo=timezone.utc)
+    url='https://www.nyse.com/trade/hours-calendars'
+    monkeypatch.setattr(collector,'source_specs',lambda:[CalendarRequest('nyse',url,kind='ANNUAL')])
+    monkeypatch.setattr(collector,'utc_now',lambda:instant+timedelta(seconds=30))
+    value={**metadata(),'calendar_id':'us_nyse','timezone':'America/New_York'}
+    def fetch(request,*,headers,guard):
+        return CalendarResponse(json.dumps([value]).encode(),{},url,instant+timedelta(seconds=20),200)
+    reader.fetch=fetch
+    result=collector.run_collection(slot=instant,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    assert result['published']==1

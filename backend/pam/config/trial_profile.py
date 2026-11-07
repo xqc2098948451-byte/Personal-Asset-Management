@@ -192,6 +192,8 @@ def load_trial_profile(config_root, test_root, *, now=None, require_observation=
     load_return_scope(config)
     from pam.market.dividend_live_scope import load_from_config as load_dividend_scope
     load_dividend_scope(config)
+    from pam.market.calendar_scope import load_from_config as load_calendar_scope
+    load_calendar_scope(config)
     from pam.market.dividend_return_scope import load_from_config as load_dividend_returns
     load_dividend_returns(config)
     from pam.market.dividend_fee_scope import load_from_config as load_dividend_fees

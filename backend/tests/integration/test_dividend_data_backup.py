@@ -29,6 +29,8 @@ from tests.collector.test_dividend_live_collection import detail, SLOT
 DATA_TABLE = 'market_dividenddatarevision'
 MIGRATION = ('market', '0034_dividend_data_revisions')
 PREVIOUS = ('market', '0033_dividend_return_observations')
+CALENDAR_MIGRATION = ('market', '0035_trading_calendars')
+CALENDAR_TABLES = {'market_calendardocument','market_calendarrevision','market_calendarcheck'}
 FIXTURES = Path(__file__).parents[1] / 'fixtures'
 
 
@@ -145,13 +147,13 @@ def test_detached_evidence_and_rehashed_payload_tampering_cannot_pass_backup_rep
 def test_old_dividend_schema_is_a_valid_prefix_but_dependency_holes_are_rejected(env):
     current = set(MigrationLoader(None).disk_migrations)
     encode = lambda values: [list(value) for value in sorted(values)]
-    assert trusted_migrations(encode(current - {MIGRATION}))
-    assert trusted_migrations(encode(current - {MIGRATION, PREVIOUS}))
+    assert trusted_migrations(encode(current - {MIGRATION,CALENDAR_MIGRATION}))
+    assert trusted_migrations(encode(current - {MIGRATION, PREVIOUS,CALENDAR_MIGRATION}))
     assert not trusted_migrations(encode(current - {PREVIOUS}))
     with sqlite3.connect(env['db']) as database:
         tables = contract.read_tables(database)
     assert DATA_TABLE in tables
-    legacy = {table: value for table, value in tables.items() if table != DATA_TABLE}
+    legacy = {table: value for table, value in tables.items() if table not in CALENDAR_TABLES|{DATA_TABLE}}
     contract.validate_tables(legacy)
     # Empty newly installed table cannot excuse omitting its required ancestor.
     missing = {table: value for table, value in tables.items() if table != 'market_dividendreturnobservation'}
@@ -229,5 +231,6 @@ def test_actual_pre_revision_database_restores_into_current_schema(env, market_t
         contract.import_projection(database, before)
         after = contract.read_tables(database)
         assert after.pop(DATA_TABLE)['rows'] == []
+        for table in CALENDAR_TABLES:assert after.pop(table)['rows']==[]
         assert after == before
         assert database.execute('PRAGMA foreign_key_check').fetchall() == []

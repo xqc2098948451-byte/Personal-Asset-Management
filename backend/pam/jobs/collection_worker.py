@@ -33,6 +33,38 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         super().__init__(**kwargs)
         self.supervisor=ProcessSupervisor(systemd=os.name=='posix');self.running={};self.due={}
         self.packet=os.environ.get('PAM_COLLECTION_RUN')
+        self._calendar_epoch=None
+
+    def _next_calendar_slot(self,lane,after):
+        try:return next_slot(lane,after)
+        except ValueError as exc:
+            if str(exc)!='COLLECTION_CALENDAR_UNCOVERED':raise
+            return None
+
+    def _refresh_calendar_due(self,now):
+        from pam.market import calendar_scope,calendar_runtime
+        if not calendar_scope.enabled():return
+        epoch=calendar_runtime.epoch()
+        if self._calendar_epoch==epoch:return
+        affected={'bond-quote-refresh','yield-curve-refresh','dividend-nav-refresh',
+            'dividend-fee-refresh','dividend-return-refresh'}
+        for job in JobDefinition.objects.filter(enabled=True,job_key__in=affected):
+            previous=job.next_slot
+            if previous is not None and previous<=now:continue
+            last=JobRun.objects.filter(definition=job).order_by('-scheduled_slot').values_list('scheduled_slot',flat=True).first()
+            after=max(now+timedelta(microseconds=1),job.start_at,
+                last+timedelta(microseconds=1)if last else job.start_at)
+            following=self._next_calendar_slot(JOB_LANES[job.job_key],after)
+            if previous!=following:
+                def update():
+                    assert_fence(self.token)
+                    return JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,
+                        enabled=True,next_slot=previous).update(next_slot=following)
+                if run_short_write(update,idempotent=True,max_attempts=3)!=1:
+                    raise ValueError('CALENDAR_FUTURE_SLOT_CAS')
+            if following is None:self.due.pop(job.job_key,None)
+            else:self.due[job.job_key]=following
+        self._calendar_epoch=epoch
 
     def guard(self):
         from .trial_runtime import _metric_progress_scope,validate_trial_definitions
@@ -54,20 +86,24 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             for run_id,definition_id in JobRun.objects.filter(status='QUEUED',scheduled_slot__lte=now).values_list('pk','definition_id'):
                 reconcile_pending(definition_id,self.token,startup=True,run_id=run_id)
             for job in JobDefinition.objects.filter(enabled=True):
-                self.due[job.job_key]=job.next_slot or next_slot(JOB_LANES[job.job_key],now+timedelta(microseconds=1))
+                following=job.next_slot or self._next_calendar_slot(JOB_LANES[job.job_key],now+timedelta(microseconds=1))
+                if following is not None:self.due[job.job_key]=following
+            self._refresh_calendar_due(now)
         except BaseException:self.close();raise
 
     def dispatch_due(self,now):
-        self.guard();started=[]
+        self.guard();self._refresh_calendar_due(now);started=[]
         for key,slot in tuple(self.due.items()):
             if slot>now:continue
             lane=JOB_LANES[key];job=JobDefinition.objects.get(job_key=key)
-            following=next_slot(lane,max(now,slot)+timedelta(microseconds=1))
+            following=self._next_calendar_slot(lane,max(now,slot)+timedelta(microseconds=1))
             def advance():
                 assert_fence(self.token)
                 if JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,enabled=True).update(next_slot=following)!=1:
                     raise ValueError('COLLECTION_DEFINITION_MOVED')
-            run_short_write(advance,idempotent=True,max_attempts=3);self.due[key]=following
+            run_short_write(advance,idempotent=True,max_attempts=3)
+            if following is None:self.due.pop(key,None)
+            else:self.due[key]=following
             if lane in self.supervisor.active or not eligible(lane,slot,now):
                 def skip():
                     assert_fence(self.token)

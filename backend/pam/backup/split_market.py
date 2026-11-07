@@ -44,7 +44,8 @@ def _snapshot_contract(database):
     # source or any new business/intent data always chooses the explicit v2.
     from .fund_returns import TABLES as FUND_RETURN_TABLES
     from .dividend_returns import TABLES as DIVIDEND_RETURN_TABLES
-    additive = (*FUND_RETURN_TABLES, *DIVIDEND_RETURN_TABLES,
+    from .calendar_data import TABLES as CALENDAR_TABLES
+    additive = (*FUND_RETURN_TABLES, *DIVIDEND_RETURN_TABLES, *CALENDAR_TABLES,
                 'market_yieldbenchmarksnapshot', 'market_yieldcollectionattempt',
                 'market_yieldwirereceipt', 'market_yieldcollectionresult', 'market_dailyreferencesnapshot',
                 'market_dailyreferenceattempt', 'market_dailyreferenceresult', 'market_fundfeesnapshot','market_fundfeeattempt','market_fundfeeresult',
@@ -357,7 +358,7 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
-    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,DIVIDEND_RETURN_MIGRATION,DIVIDEND_DATA_MIGRATION
+    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,DIVIDEND_RETURN_MIGRATION,DIVIDEND_DATA_MIGRATION,CALENDAR_MIGRATION
     if contract.SCHEMA_VERSION==2 and any((table in tables)!=(list(migration)in manifest['migrations']) for table,migration in (
             ('market_bondreferencesnapshot',REFERENCE_MIGRATION),('market_bondmetricsnapshot',METRIC_MIGRATION),
             ('market_funddisclosure',FUND_DISCLOSURE_MIGRATION),('market_yieldbenchmarksnapshot',YIELD_MIGRATION),
@@ -365,7 +366,8 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             ('market_intradayreferencesnapshot',INTRADAY_REFERENCE_MIGRATION),
             *((table,PRODUCT_SUMMARY_MIGRATION) for table in contract.PRODUCT_SUMMARY_TABLES),
             ('market_dividendreturnobservation',DIVIDEND_RETURN_MIGRATION),
-            ('market_dividenddatarevision',DIVIDEND_DATA_MIGRATION))):
+            ('market_dividenddatarevision',DIVIDEND_DATA_MIGRATION),
+            *((table,CALENDAR_MIGRATION) for table in contract.CALENDAR_TABLES))):
         raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
     if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-','official-dividend-nav-'))
@@ -421,7 +423,10 @@ def _load_market(record, package, personal_record, pm, personal_tables):
 
 def _validate_projection(manifest, tables, personal_tables=None):
     if manifest['schema_version']==2:
-        from .schema_compat import COLLECTION_MIGRATION, DIVIDEND_DATA_MIGRATION
+        from .schema_compat import COLLECTION_MIGRATION, DIVIDEND_DATA_MIGRATION, CALENDAR_MIGRATION
+        from .calendar_data import TABLES as CALENDAR_TABLES
+        if any((table in tables) != (list(CALENDAR_MIGRATION) in manifest['migrations']) for table in CALENDAR_TABLES):
+            raise RestoreInvalid('MARKET_LATEST calendar table/schema differs.')
         if (('market_dividenddatarevision' in tables)
                 != (list(DIVIDEND_DATA_MIGRATION) in manifest['migrations'])):
             raise RestoreInvalid('MARKET_LATEST dividend revision table/schema differs.')

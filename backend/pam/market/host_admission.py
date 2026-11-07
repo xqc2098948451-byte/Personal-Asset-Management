@@ -17,6 +17,9 @@ def _key(host):
     from . import dividend_return_scope
     if dividend_return_scope.enabled() and worker is not None and worker[0]=='dividend-returns':
         allowed|={'www.csindex.com.cn'}
+    from . import calendar_scope
+    if calendar_scope.enabled() and worker is not None and worker[0]=='calendar':
+        allowed|={'www.sse.com.cn','www.nyse.com','www.nasdaqtrader.com','www.cifm.com'}
     if host not in allowed:raise ValueError('COLLECTION_HOST_UNAPPROVED')
     return 'collection-host:'+host
 

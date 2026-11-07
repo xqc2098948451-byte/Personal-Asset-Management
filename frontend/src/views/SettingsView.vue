@@ -9,19 +9,37 @@ import type { ReadTransport } from '../features/read/resource'
 import OperationalState from '../features/settings/OperationalState.vue'
 import PolicyFacts from '../features/settings/PolicyFacts.vue'
 import FundChecks from '../features/settings/FundChecks.vue'
+import CalendarStatus from '../features/settings/CalendarStatus.vue'
+import { calendarReason } from '../features/settings/calendar'
+import type { CalendarMonitorState } from '../features/settings/calendar'
 import { healthData, settingsData, readSystem } from '../features/settings/contracts'
 import { groupIssues, currentIssues } from '../features/settings/monitoring'
+import type { MonitorIssue } from '../features/settings/monitoring'
 import { readEnvelope } from '../features/read/contracts'
 import { currentData } from '../features/risk/contracts'
 import { present, yes, when, kind, operationalLabel, operationalReason } from '../features/settings/format'
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
 const fundChecks = ref<InstanceType<typeof FundChecks> | null>(null)
+const calendarStatus = ref<InstanceType<typeof CalendarStatus> | null>(null)
 const health = useResource(async () => readSystem(await client.request('/api/v1/system/health/'), healthData))
 const settings = useResource(async () => readSystem(await client.request('/api/v1/system/settings/'), settingsData))
 const risk = useResource(async () => readEnvelope(await client.request('/api/v1/risk/'), 'risk-goal-read-v1', currentData))
 const h = computed(() => health.value.value), s = computed(() => settings.value.value)
-const issues = computed(() => currentIssues(h.value, risk.value.value?.data ?? null, health.receivedAt.value, s.value))
+const calendarState = ref<CalendarMonitorState>({ status: 'UNKNOWN', reason: 'CALENDAR_STATUS_UNAVAILABLE', checkedAt: null })
+const issues = computed(() => {
+  const rows = currentIssues(h.value, risk.value.value?.data ?? null, health.receivedAt.value, s.value)
+  const state = calendarState.value
+  if (state.status === 'ACTIVE') return rows
+  const section = state.status === 'DISABLED' ? 'disabled' : state.status === 'PARTIAL' ? 'pending' : 'runtime'
+  if (rows.some(row => row.section === section && row.detail === state.reason
+    && (row.source === '交易日历' || row.source.includes('calendar-refresh')))) return rows
+  const issue: MonitorIssue = { id: 'calendar-update', category: '运行服务', source: '交易日历', section,
+    status: state.status === 'DISABLED' ? '未启用' : state.status === 'PARTIAL' ? '待配置' : state.status === 'DEGRADED' ? '异常' : '无法判断',
+    detail: state.reason, checkedAt: state.checkedAt, businessDate: null }
+  return [...rows, issue]
+})
+const issueReason = (item: MonitorIssue) => item.id === 'calendar-update' ? calendarReason(item.detail ?? '') : operationalReason(item.detail)
 const issueSections = computed(() => [
   { key: 'runtime', name: '当前运行问题', note: '仅列实际运行故障与无法验证的运行状态；按业务来源汇总。' },
   { key: 'data', name: '数据与估值待核对', note: '保留新鲜度、业务输入与估值证据缺口，业务日期沿用原始事实。' },
@@ -38,13 +56,14 @@ const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, {
   { key: 'protected', name: '受保护记录', unit: '条' }, { key: 'skipped', name: '跳过记录', unit: '条' }] as const
 const modules = ['equity', 'bond', 'gold', 'cash'] as const
 async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh(), risk.refresh(), fundChecks.value?.refresh()]) }
+async function recheck() { await Promise.allSettled([refresh(), calendarStatus.value?.refresh()]) }
 useAutoRefresh(refresh, () => health.busy.value || settings.busy.value || risk.busy.value)
 </script>
 <template>
   <div class="read-page settings-page">
     <div aria-label="系统健康读取反馈"><ResourceFeedback :busy="health.busy.value" :error="health.error.value" :has-value="!!h" :received-at="health.receivedAt.value" @retry="health.refresh" /></div>
     <div aria-label="允许设置读取反馈"><ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!s" :received-at="settings.receivedAt.value" @retry="settings.refresh" /></div>
-    <section class="common-card monitor-summary"><div class="read-card-heading"><h2>系统监控</h2><button type="button" :disabled="health.busy.value || settings.busy.value || risk.busy.value" @click="refresh">重新检查</button></div>
+    <section class="common-card monitor-summary"><div class="read-card-heading"><h2>系统监控</h2><button type="button" :disabled="health.busy.value || settings.busy.value || risk.busy.value" @click="recheck">重新检查</button></div>
       <p v-if="!h" role="status">系统健康资料暂不可用，当前状态无法判断。</p>
       <template v-else><div class="monitor-stats"><div><span>运行状态</span><strong>{{ badCount ? '存在异常' : unknownCount ? '部分未知' : '正常' }}</strong></div>
         <div><span>运行异常</span><strong>{{ badCount }}</strong></div><div><span>无法判断</span><strong>{{ unknownCount }}</strong></div>
@@ -68,15 +87,16 @@ useAutoRefresh(refresh, () => health.busy.value || settings.busy.value || risk.b
         <div v-for="category in group.categories" :key="category.name" class="monitor-category">
           <details v-if="category.name === '数据源'" class="monitor-source-group"><summary><strong>数据源事项</strong> · {{ category.rows.length }} 项</summary>
             <div class="table-scroll" tabindex="0" :aria-label="`${group.day} 数据源问题`"><table><thead><tr><th>状态</th><th>数据源</th><th>原因</th><th>最近有效业务日期</th></tr></thead><tbody>
-              <tr v-for="item in category.rows" :key="item.id"><td><span class="status-badge" :data-state="item.status === '异常' ? 'RED' : 'NOT_EVALUATED'">{{ item.status }}</span></td><th scope="row">{{ item.source }}</th><td>{{ operationalReason(item.detail) }}</td><td>{{ present(item.businessDate) }}</td></tr>
+              <tr v-for="item in category.rows" :key="item.id"><td><span class="status-badge" :data-state="item.status === '异常' ? 'RED' : 'NOT_EVALUATED'">{{ item.status }}</span></td><th scope="row">{{ item.source }}</th><td>{{ issueReason(item) }}</td><td>{{ present(item.businessDate) }}</td></tr>
             </tbody></table></div></details>
           <template v-else><h4>{{ category.name }} · {{ category.rows.length }} 项</h4><div class="table-scroll" tabindex="0" :aria-label="`${group.day} ${category.name}`"><table><thead><tr><th>状态</th><th>项目</th><th>原因</th><th>最近有效业务日期</th></tr></thead><tbody>
-            <tr v-for="item in category.rows" :key="item.id"><td><span class="status-badge" :data-state="item.status === '异常' ? 'RED' : 'NOT_EVALUATED'">{{ item.status }}</span></td><th scope="row">{{ item.source }}</th><td>{{ operationalReason(item.detail) }}</td><td>{{ present(item.businessDate) }}</td></tr>
+            <tr v-for="item in category.rows" :key="item.id"><td><span class="status-badge" :data-state="item.status === '异常' ? 'RED' : 'NOT_EVALUATED'">{{ item.status }}</span></td><th scope="row">{{ item.source }}</th><td>{{ issueReason(item) }}</td><td>{{ present(item.businessDate) }}</td></tr>
           </tbody></table></div></template>
         </div>
       </div>
     </section>
     <p class="read-note">以下为按需展开的运行记录与技术依据。</p>
+    <CalendarStatus ref="calendarStatus" :transport="client" @status-change="calendarState = $event" />
     <details class="common-card collapsible-section"><summary><h2>系统健康</h2></summary><p class="read-note">运维状态独立于投资风险与金融数据状态，各项日期沿用对应业务证据。</p>
       <template v-if="h"><div class="health-grid"><article data-system="database"><h3>数据库</h3><OperationalState :status="h.database.status" :reason="h.database.reason" />
         <dl class="fact-list"><dt>数据库大小</dt><dd>{{ present(h.database.database_bytes, '字节') }}</dd><dt>写入探测耗时</dt><dd>{{ present(h.database.write_elapsed_ms, '毫秒') }}</dd></dl>

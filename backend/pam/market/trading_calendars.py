@@ -1,7 +1,7 @@
-"""Versioned, offline business-date calendars for UDR-015.
+"""Versioned calendars with a reviewed offline baseline and published revisions.
 
 These rules do not fetch sources, admit a source, schedule a job, or establish
-NAV disclosure deadlines. 2027 is deliberately uncovered. A date is a market
+NAV disclosure deadlines. The offline baseline covers 2026 only. A date is a market
 session label, not an instant: a fund's documented domestic/overseas date
 intersection keeps the original component timezones without converting labels.
 """
@@ -41,6 +41,9 @@ class TradingCalendar:
     sources: tuple[CalendarSource, ...]
     components: tuple[TradingCalendar, ...] = ()
     fund_code: str | None = None
+    early_closes: tuple[tuple[date, time], ...] = ()
+    coverage_periods: tuple[tuple[date, date], ...] | None = None
+    uncertain_from: date | None = None
 
     def __post_init__(self):
         if (any(type(value) is not str or not value for value in
@@ -81,9 +84,11 @@ def _require_date(day):
         raise ValueError('An explicit local business date is required.')
 
 
-def get_calendar(identifier):
+def get_calendar(identifier,*,at=None,fresh=False):
     """Return the exact immutable definition, or None for an uncovered identity."""
-    return CALENDARS.get(identifier) if type(identifier) is str else None
+    if type(identifier) is not str:return None
+    from . import calendar_runtime
+    return calendar_runtime.resolve(identifier,at=at,fresh=fresh)
 
 
 def evaluate_calendar(calendar, day):
@@ -97,7 +102,10 @@ def evaluate_calendar(calendar, day):
         raise ValueError('An explicit trading calendar is required.')
     identity = (day, calendar.group, calendar.market, calendar.identifier,
                 calendar.version, calendar.timezone, calendar.source_urls)
-    if not calendar.coverage_start <= day <= calendar.coverage_end:
+    if calendar.uncertain_from is not None and day>=calendar.uncertain_from:
+        return CalendarDecision('UNKNOWN','OFFICIAL_NOTICE_UNRESOLVED',*identity)
+    if (not calendar.coverage_start <= day <= calendar.coverage_end or calendar.coverage_periods is not None
+            and not any(first<=day<=last for first,last in calendar.coverage_periods)):
         return CalendarDecision('UNKNOWN', 'OUTSIDE_CALENDAR_COVERAGE', *identity)
     opened = day in calendar.trading_dates
     return CalendarDecision('OPEN' if opened else 'CLOSED',
@@ -119,8 +127,14 @@ def intersect_calendars(identifier, version, calendars, *, group, market, timezo
         raise ValueError('Component calendar coverage does not overlap.')
     trading_dates = frozenset.intersection(*(part.trading_dates for part in calendars))
     sources = tuple(dict.fromkeys(source for part in calendars for source in part.sources))
+    periods=[]
+    for year in range(start.year,end.year+1):
+        first,last=max(start,date(year,1,1)),min(end,date(year,12,31))
+        if all(p.coverage_periods is None or any(a<=first<=last<=b for a,b in p.coverage_periods)for p in calendars):
+            periods.append((first,last))
     return TradingCalendar(identifier, version, group, market, timezone, trading_dates,
-        start, end, sources, calendars, fund_code)
+        start, end, sources, calendars, fund_code,coverage_periods=tuple(periods),
+        uncertain_from=min((p.uncertain_from for p in calendars if p.uncertain_from),default=None))
 
 
 def _coverage_overlaps(calendars):
@@ -235,11 +249,11 @@ def _dates(*ranges):
 
 
 def _calendar(identifier, group, market, timezone, holidays, sources, *, opening_dates=frozenset(),
-              start=date(2026, 1, 1), end=date(2026, 12, 31), fund_code=None):
+              start=date(2026, 1, 1), end=date(2026, 12, 31), fund_code=None,early_closes=()):
     dates = frozenset(start + timedelta(days=offset) for offset in range((end - start).days + 1))
     trading = frozenset(day for day in dates if (day.weekday() < 5 or day in opening_dates) and day not in holidays)
     return TradingCalendar(identifier, VERSION, group, market, timezone, trading, start, end, sources,
-                           fund_code=fund_code)
+                           fund_code=fund_code,early_closes=early_closes)
 
 
 # Offline reviewed annual notices. No network request or runtime admission occurs.
@@ -279,18 +293,23 @@ _definitions = [
     _calendar('cn_sge', 'domestic_gold_low_vol', 'sge', 'Asia/Shanghai', _DOMESTIC_HOLIDAYS, (_SGE_SOURCE,)),
     _calendar('cn_fund_subscription', 'domestic_gold_low_vol', 'cn_fund_subscription', 'Asia/Shanghai',
         _DOMESTIC_HOLIDAYS, (_SSE_SOURCE,)),
-    _calendar('us_nyse', 'us_index_funds', 'nyse', 'America/New_York', _US_HOLIDAYS, (_TDX_SOURCE,)),
-    _calendar('us_nasdaq', 'us_index_funds', 'nasdaq', 'America/New_York', _US_HOLIDAYS, (_TDX_SOURCE,)),
+    _calendar('us_nyse', 'us_index_funds', 'nyse', 'America/New_York', _US_HOLIDAYS, (_TDX_SOURCE,),
+        early_closes=((date(2026,11,27),time(13)),(date(2026,12,24),time(13)))),
+    _calendar('us_nasdaq', 'us_index_funds', 'nasdaq', 'America/New_York', _US_HOLIDAYS, (_TDX_SOURCE,),
+        early_closes=((date(2026,11,27),time(13)),(date(2026,12,24),time(13)))),
 ]
 _by_id = {calendar.identifier: calendar for calendar in _definitions}
 for _market in ('sse', 'sge'):
     _definitions.append(intersect_calendars(f'cn_{_market}_fund_subscription', VERSION,
         (_by_id['cn_fund_subscription'], _by_id[f'cn_{_market}']), group='domestic_gold_low_vol',
         market=f'{_market}_fund_subscription', timezone='Asia/Shanghai'))
+FUND_COMPONENTS={}
 for _code, _market in (('017641', 'nyse'), ('019172', 'nasdaq')):
     _fund_rule = _calendar(f'fund_{_code}_extra_closures', 'us_index_funds', f'fund_{_code}', 'Asia/Shanghai',
         _MORGAN_EXTRA_CLOSURES, (_MORGAN_SOURCES[_code],), fund_code=_code)
+    FUND_COMPONENTS[_fund_rule.identifier]=_fund_rule
     _definitions.append(intersect_calendars(f'fund_{_code}_subscription', VERSION,
         (_by_id['cn_fund_subscription'], _by_id[f'us_{_market}'], _fund_rule),
         group='us_index_funds', market=f'fund_{_code}_subscription', timezone='Asia/Shanghai', fund_code=_code))
 CALENDARS = MappingProxyType({calendar.identifier: calendar for calendar in _definitions})
+FUND_COMPONENTS=MappingProxyType(FUND_COMPONENTS)

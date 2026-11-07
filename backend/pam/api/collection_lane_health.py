@@ -8,7 +8,50 @@ LABELS={'fund-nav':'基金净值','fund-metadata':'基金基础资料','fund-ann
     'SGE_AU9999':'国内黄金参考行情','XAU_CFD':'国际黄金CFD参考行情'}
 LABELS['fund-returns']='基金季度与年度收益对比'
 LABELS.update({'dividend-nav':'红利基金净值与资料', 'dividend-returns':'红利季度与年度收益对比',
-               'dividend-fees':'红利基金交易费率'})
+               'dividend-fees':'红利基金交易费率', 'calendar':'官方交易日历'})
+
+
+def _calendar_result(row, run):
+    """An HTTP response, a completed check and a published year are distinct."""
+    from django.db import DatabaseError
+    from pam.market.calendar_contracts import CALENDAR_SPECS
+    from pam.market.calendar_models import CalendarCheck, CalendarRevision
+    row['business_date'] = None
+    try:
+        end = run.finished_at or timezone.now()
+        checks = list(CalendarCheck.objects.filter(slot_at=run.scheduled_slot,
+            checked_at__gte=run.started_at, checked_at__lte=end).order_by('-checked_at', '-id'))
+        if checks:
+            row['checked_at'] = checks[0].checked_at
+        requests = {}
+        for check in checks:
+            key = (check.source_key, check.request_url, check.request_key)
+            previous = requests.get(key)
+            if previous is None or previous.status == 'ATTEMPT' and check.status != 'ATTEMPT':
+                requests[key] = check
+        failed = sorted((check for check in requests.values() if check.status == 'FAILED'),
+            key=lambda check: (check.checked_at, str(check.pk)), reverse=True)
+        if failed:
+            row.update(status='FAILED', reason=failed[0].reason)
+        elif run.status == 'FAILED':
+            row.update(status='FAILED', reason=run.error_category or 'CALENDAR_COLLECTION_FAILED')
+        elif not checks:
+            row.update(status='RUNNING' if run.status == 'RUNNING' else 'PENDING', reason='CALENDAR_NOT_CHECKED')
+        elif any(check.status == 'ATTEMPT' for check in requests.values()):
+            row.update(status='RUNNING' if run.status == 'RUNNING' else 'PENDING', reason='CALENDAR_CHECK_INCOMPLETE')
+        elif run.status == 'RUNNING':
+            row.update(status='RUNNING', reason=None)
+        elif run.status == 'SUCCEEDED':
+            sources = {check.source_key for check in requests.values()}
+            identifiers = [identifier for identifier, (source, _) in CALENDAR_SPECS.items() if source in sources]
+            revisions = CalendarRevision.objects.filter(calendar_id__in=identifiers, observed_at__lte=end)
+            if not revisions.exists():
+                row.update(status='PENDING', reason='CALENDAR_NOT_PUBLISHED')
+            else:
+                row.update(status='CHANGED' if revisions.filter(observed_at__gte=run.started_at).exists()
+                    else 'UNCHANGED', reason=None)
+    except (DatabaseError, ValueError, TypeError, KeyError):
+        row.update(status='UNKNOWN', reason='CALENDAR_CHECKS_UNAVAILABLE', checked_at=None)
 
 
 def read_lanes(profile,*,reports=None):
@@ -39,6 +82,8 @@ def read_lanes(profile,*,reports=None):
                 if lane=='abc-bond':
                     reference=reports.get('SOURCE06')
                     if not reference or reference['run_id']!=str(run.pk):row['reason']='REFERENCE_PHASE_NOT_OBSERVED'
+            if lane=='calendar':
+                _calendar_result(row, run)
             if lane=='fund-fees' and run.status=='SUCCEEDED':
                 results=FundProductSummaryResult.objects.filter(attempt__slot_at=run.scheduled_slot)
                 latest=results.order_by('-completed_at').first()
