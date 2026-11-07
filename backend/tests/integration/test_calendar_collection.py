@@ -150,3 +150,34 @@ def test_conflicting_notices_leave_a_failed_check_and_forward_unknown(env,monkey
     snapshot=calendar_runtime.read_revisions(SLOT+timedelta(seconds=31))
     unresolved=calendar_runtime._select(snapshot,SLOT+timedelta(seconds=31)).unresolved
     assert all(unresolved[identifier].isoformat()=='2026-11-07'for identifier in identifiers)
+
+
+def test_verified_expired_annual_seed_is_not_requested_again_after_new_year(env,monkeypatch):
+    collector,reader=arrange(env,monkeypatch)
+    from pam.market.calendar_store import archive_document
+    from pam.market.calendar_sources import CalendarRequest
+    archive_document('sse',URL,json.dumps([metadata()]).encode(),SLOT,env['store'],lambda:None,
+        {'calendar':[metadata()],'request':CalendarRequest('sse',URL).identity})
+    instant=datetime(2027,1,1,1,15,tzinfo=timezone.utc)
+    monkeypatch.setattr(collector,'utc_now',lambda:instant+timedelta(seconds=30))
+    result=collector.run_collection(slot=instant,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    assert result['attempted']==0 and reader.calls==0
+
+
+def test_current_annual_remains_in_daily_checks_after_its_listing_page_moves(env,monkeypatch):
+    collector,reader=arrange(env,monkeypatch)
+    from pam.market.calendar_store import archive_document
+    from pam.market.calendar_sources import CalendarRequest,CalendarResponse
+    value=metadata(year=2027,coverage_start='2027-01-01',coverage_end='2027-12-31',closed_dates=['2027-01-01'])
+    body=json.dumps([value]).encode()
+    archive_document('sse',URL,body,SLOT,env['store'],lambda:None,
+        {'calendar':[value],'request':CalendarRequest('sse',URL).identity})
+    monkeypatch.setattr(collector,'source_specs',lambda:[])
+    instant=datetime(2027,1,4,1,15,tzinfo=timezone.utc)
+    monkeypatch.setattr(collector,'utc_now',lambda:instant+timedelta(seconds=30))
+    def fetch(request,*,headers,guard):
+        reader.calls+=1
+        return CalendarResponse(body,{},request.url,instant+timedelta(seconds=20),200)
+    reader.fetch=fetch
+    result=collector.run_collection(slot=instant,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    assert reader.calls==1 and result['published']==1

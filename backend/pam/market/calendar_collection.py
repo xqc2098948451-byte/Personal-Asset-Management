@@ -4,7 +4,7 @@ from zoneinfo import ZoneInfo
 import httpx
 from django.core.exceptions import ValidationError
 from pam.core.values import utc_now,require_utc
-from .calendar_sources import source_specs,discover_documents,parse_document,CalendarTransport
+from .calendar_sources import source_specs,discover_documents,parse_document,CalendarTransport,CalendarRequest
 from .calendar_store import archive_document,make_payload,publish_revision,record_check
 from .calendar_contracts import CALENDAR_SPECS
 
@@ -34,10 +34,23 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
         for document in CalendarDocument.objects.filter(source_key=request.source_key,request_url=request.url).order_by('-captured_at','-id')[:50]:
             if document.headers.get('request',{'method':'GET','data':{}})==request.identity:return document
         return None
+    def current_year(meta):
+        year=now.astimezone(ZoneInfo(CALENDAR_SPECS[meta['calendar_id']][1])).year
+        return meta['year']in(year,year+1)
+    def known_annual(request):
+        # Capture-before-parse creates two equal-time rows for a successful
+        # 200. Do not let random UUID ordering choose an empty capture instead.
+        for doc in CalendarDocument.objects.filter(source_key=request.source_key,request_url=request.url).order_by('-captured_at','-id'):
+            if doc.headers.get('request',{'method':'GET','data':{}})==request.identity and any(
+                    m['kind']=='ANNUAL'for m in doc.metadata):return doc
+        return None
     def get(request):
         identity=(request.source_key,request.url,request.request_key)
         if identity in checked or totals['attempted']>=MAX_REQUESTS:return
         checked.add(identity)
+        if request.kind=='ANNUAL':
+            known=known_annual(request)
+            if known is not None and not any(current_year(m)for m in known.metadata):return
         if request.kind=='ANNUAL'and CalendarCheck.objects.filter(source_key=request.source_key,request_url=request.url,
                 request_key=request.request_key,status__in=('SUCCESS','NOT_MODIFIED'),checked_at__date=now.date()).exists():return
         business()
@@ -85,6 +98,16 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
                 status='FAILED',checked_at=utc_now(),reason=reason,document=document,write_guard=writing)
             totals['failed']+=1
     for request in source_specs():get(request)
+    # Retain current/next annual pages in the daily check set even after their
+    # announcement has moved off the first discovery page. No new host, slot or
+    # request budget is introduced.
+    annual_requests={}
+    for doc in CalendarDocument.objects.order_by('-captured_at','-id'):
+        if not any(m['kind']=='ANNUAL'and current_year(m)for m in doc.metadata):continue
+        identity=doc.headers.get('request',{'method':'GET','data':{}})
+        request=CalendarRequest(doc.source_key,doc.request_url,'ANNUAL',identity['method'],identity['data'])
+        annual_requests.setdefault((request.source_key,request.url,request.request_key),request)
+    for request in annual_requests.values():get(request)
     # Discovery is handled after all fixed roots, so one host cannot consume the
     # entire first-pass budget before the other official annual pages are read.
     # Unseen/least recently checked documents come first. A long annual or
