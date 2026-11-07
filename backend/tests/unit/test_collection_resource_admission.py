@@ -55,3 +55,13 @@ def test_backup_waits_reference_naturally_without_restarting_it(active,monkeypat
     monkeypatch.setattr(bridge.time,'sleep',lambda seconds:calls.append(seconds))
     bridge.reference_drain(object(),active)
     assert calls==['guard',.5,'guard',.5]
+
+
+def test_launch_priority_keeps_old_positions_and_equal_deadline_fifo(active):
+    from pam.jobs.collection_resources import ordered_due
+    old=datetime(2026,11,7,10,tzinfo=timezone.utc)
+    pending=(('fund-product-summary-refresh',active),('fund-universe-refresh',old),
+        ('purchase-constraint-refresh',active),('fund-nav-refresh',active))
+    assert ordered_due(pending)==(pending[2],pending[1],pending[3],pending[0])
+    assert ordered_due((('fund-product-summary-refresh',old),('fund-nav-refresh',old)))==(
+        ('fund-product-summary-refresh',old),('fund-nav-refresh',old))

@@ -7,6 +7,16 @@ POOL_MIB=1280
 HEAVY=policy.HEAVY_LANES|frozenset(('abc-bond',))
 
 
+def ordered_due(pending):
+    from .collection_schedule import JOB_LANES,deadline
+    pending=list(pending)
+    positions=[index for index,(_,slot)in enumerate(pending)if policy.active_at(slot)]
+    ordered=sorted((pending[index]for index in positions),
+        key=lambda item:deadline(JOB_LANES[item[0]],item[1],policy.TRIAL_END))
+    for index,item in zip(positions,ordered):pending[index]=item
+    return tuple(pending)
+
+
 def limits(lane,slot):
     if not policy.active_at(slot):return None
     if lane not in policy.KNOWN_LANES:raise ValueError('COLLECTION_RESOURCE_LANE')
