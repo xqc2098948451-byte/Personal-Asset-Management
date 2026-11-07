@@ -98,7 +98,16 @@ class _Run:
         from .fund_return_models import FundReturnAttempt
         def save():
             self.business_writing()
-            if FundReturnAttempt.objects.filter(request_key=key, slot_at=self.slot).exists():
+            attempts = FundReturnAttempt.objects.filter(request_key=key)
+            if key.startswith('gold-fee/opportunity/'):
+                # Initial real-UTC and scheduled slots compete for the same local
+                # parent/day while the common BEGIN IMMEDIATE write lock is held.
+                day_start = self.slot.astimezone(SHANGHAI).replace(
+                    hour=0, minute=0, second=0, microsecond=0).astimezone(self.slot.tzinfo)
+                spent = attempts.filter(slot_at__gte=day_start, slot_at__lt=day_start + timedelta(days=1))
+            else:
+                spent = attempts.filter(slot_at=self.slot)
+            if spent.exists():
                 return None
             return FundReturnAttempt.objects.create(request_key=key, slot_at=self.slot, claimed_at=utc_now())
         return run_short_write(save)
@@ -180,6 +189,9 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
     payload_hash = sha256(canonical(nav.payload()).encode()).hexdigest()
     def save():
         write_guard()
+        published_at = utc_now()
+        if not currency_verified(code, at=published_at):
+            raise ValueError('GOLD_CURRENCY_EVIDENCE_REQUIRED')
         before = select_latest(source.pk, contract.key)
         siblings = list(Observation.objects.filter(source=source, semantic_key=contract.key, as_of_date=nav.as_of_date))
         row = next((r for r in siblings if r.payload_hash == payload_hash), None)
@@ -187,6 +199,7 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
             row = Observation.objects.create(source=source, evidence=evidence, kind='nav', retention_class='B',
                 semantic_key=contract.key, as_of_date=nav.as_of_date, calendar_id=contract.spec.calendar_id,
                 source_timezone=contract.spec.timezone, payload=nav.payload(), payload_hash=payload_hash,
+                created_at=published_at,
                 nav_revision=max((r.nav_revision for r in siblings), default=-1) + 1)
         EvidenceParse.objects.create(evidence=evidence, observation_identity=row.pk)
         ActiveScope.objects.get_or_create(owner_id='wu013-fund-nav', source=source, semantic_key=contract.key,
@@ -279,9 +292,11 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                               publication_floor=month_start.astimezone(SHANGHAI).date().isoformat())
         signal_key='gold-fee/version/'+parent+'/'+signal['changed'] if signal['changed'] else None
         changed=signal_key is not None and not FundReturnAttempt.objects.filter(request_key=signal_key).exists()
-        last=FundReturnResult.objects.filter(attempt__request_key='gold-fee/opportunity/'+parent,
-            completed_at__lte=utc_now()).order_by('-completed_at','-id').first()
-        if last and last.status=='FAILED' and any(row is None or row.observed_at<=last.completed_at for row in good.values()):
+        last_attempt=FundReturnAttempt.objects.filter(request_key='gold-fee/opportunity/'+parent,
+            claimed_at__lte=utc_now()).order_by('-slot_at','-claimed_at','-id').first()
+        last=FundReturnResult.objects.filter(attempt=last_attempt).first() if last_attempt else None
+        if last_attempt and (last is None or last.status=='FAILED' and any(
+                row is None or row.observed_at<=last.completed_at for row in good.values())):
             completed=False
         if completed and not changed:
             continue

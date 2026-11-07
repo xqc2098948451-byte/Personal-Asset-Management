@@ -33,7 +33,7 @@ def test_gold_archive_closed_replay_and_fresh_database_import(env, market_templa
     report=archive_evidence(body=(FIXTURES/'1609164.pdf').read_bytes(),url='http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609164',captured_at=SLOT,store=env['store'],write_guard=lambda:None)
     for payload in parse_report('161116','2026Q3',text,publication_date='2026-10-27'):
         publish_revision('RETURN',payload['share_code']+':2026Q3',payload,report,observed_at=SLOT)
-        publish_revision('PROFILE','share:'+payload['share_code'],identity_from_report(payload,text),report,observed_at=SLOT)
+        publish_revision('PROFILE','share:'+payload['share_code'],identity_from_report(payload,text),report,observed_at=SLOT+timedelta(seconds=10))
     from datetime import date
     endpoints=[]
     for day,value,url in [('2026-06-30','750',history_url(date(2026,6,17),date(2026,6,30))),
@@ -44,15 +44,19 @@ def test_gold_archive_closed_replay_and_fresh_database_import(env, market_templa
     benchmark['base_evidence_id']=str(endpoints[0].pk)
     publish_revision('BENCHMARK','Au99.99:2026Q3',benchmark,endpoints[1],observed_at=SLOT)
     from pam.market import gold_collectors,gold_scope
-    from pam.market.http import PublicResponse
     monkeypatch.setattr(gold_scope,'_value',gold_scope.expected_manifest())
     monkeypatch.setattr(gold_scope,'require_live_setting',lambda:None)
     monkeypatch.setattr(gold_scope,'slot_parents',lambda slot:('161116',))
-    monkeypatch.setattr(gold_collectors,'utc_now',lambda:SLOT)
+    detail=archive_evidence(body=(FIXTURES/'161116.html').read_bytes(),
+        url='http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=3073',
+        captured_at=SLOT,store=env['store'],write_guard=lambda:None)
+    monkeypatch.setattr(gold_collectors,'utc_now',lambda:SLOT+timedelta(seconds=20))
     class Reader:
-        def get(self,request,*,guard):
-            return PublicResponse((FIXTURES/'161116.html').read_bytes(),{'content-type':'text/html'},request.url.replace('https:','http:'),SLOT)
+        def get(self,request,*,guard):pytest.fail('must reuse original cached detail')
     assert gold_collectors.run_nav(slot=SLOT,store=env['store'],owners=env['owners'],guard=lambda:None,write_guard=lambda:None,transport=Reader())['accepted']==2
+    from pam.market.models import Observation
+    assert all(row.evidence.fetched_at==detail.captured_at and row.created_at==SLOT+timedelta(seconds=20)
+               for row in Observation.objects.all())
     with sqlite3.connect(env['db']) as db:
         personal=projection(db)
         tables=contract.select_projection(db,(SLOT+timedelta(minutes=1)).isoformat(),personal)[0]
@@ -149,7 +153,9 @@ def test_gold_fee_scheduled_failure_retries_only_later_open_day_18(env,monkeypat
     assert FundReturnAttempt.objects.filter(request_key='gold-fee/opportunity/160719').count()==2
 
 
-def test_current_month_new_archived_version_reenters_but_does_not_reset_daily_cap(env,monkeypatch):
+@pytest.mark.parametrize('interrupted',[False,True])
+@pytest.mark.parametrize('retry_hour',[10,11])
+def test_current_month_new_archived_version_reenters_but_does_not_reset_daily_cap(env,monkeypatch,interrupted,retry_hour):
     from pam.market import gold_collectors
     from pam.market.gold_store import publish_revision
     from pam.market.fund_return_store import archive_evidence
@@ -166,6 +172,7 @@ def test_current_month_new_archived_version_reenters_but_does_not_reset_daily_ca
     publish_revision('FEE','160719',fee,evidence,observed_at=at-timedelta(days=1))
     class Reader:
         def get(self,request,*,guard):
+            if interrupted and at.day==10:raise RuntimeError('process interrupted after durable claims')
             guard();raise httpx.ConnectError('offline changed version')
     def run():
         monkeypatch.setattr(gold_collectors,'utc_now',lambda:at)
@@ -175,13 +182,17 @@ def test_current_month_new_archived_version_reenters_but_does_not_reset_daily_ca
     body=b'<tr><td><a href="instance_show_pdf_id.do?instanceid=1666666">'+ '产品资料概要'.encode()+b'</a></td><td>2026-11-10</td></tr>'
     archive_evidence(body=body,url='http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=3101',
         captured_at=at,store=env['store'],write_guard=lambda:None)
-    assert run()['attempted']==1
+    if interrupted:
+        with pytest.raises(RuntimeError,match='interrupted'):run()
+        from pam.market.fund_return_models import FundReturnAttempt,FundReturnResult
+        opportunity=FundReturnAttempt.objects.get(request_key='gold-fee/opportunity/160719')
+        assert not FundReturnResult.objects.filter(attempt=opportunity).exists()
+        assert FundReturnAttempt.objects.filter(request_key__startswith='gold-fee/version/160719/').count()==1
+    else:assert run()['attempted']==1
     at+=timedelta(hours=1)
     assert run()['attempted']==0
-    at+=timedelta(days=1)
-    assert run()['attempted']==0
-    at=datetime(2026,11,12,10,tzinfo=timezone.utc)
-    assert run()['attempted']==1
+    at=datetime(2026,11,11,retry_hour,tzinfo=timezone.utc)
+    assert run()['attempted']==(1 if retry_hour==10 else 0)
 
 
 def test_only_held_gold_nav_enters_new_capture_and_old_capture_keeps_exact_ids(publication_env,monkeypatch):
@@ -258,24 +269,85 @@ def test_initial_report_identity_then_nav_survives_independent_sge_failure(env,m
     monkeypatch.setattr(gold_scope,'_value',gold_scope.expected_manifest())
     SystemSetting.objects.create(key=gold_scope.KEY,version=1,value=gold_scope._value)
     SystemSetting.objects.create(key=gold_initial.KEY,version=1,value=a.manifest())
-    for target in (gold_collectors,gold_initial):monkeypatch.setattr(target,'utc_now',lambda:start)
-    monkeypatch.setattr('pam.jobs.collection_context.utc_now',lambda:start)
+    now=start
+    for target in (gold_collectors,gold_initial):monkeypatch.setattr(target,'utc_now',lambda:now)
+    monkeypatch.setattr('pam.jobs.collection_context.utc_now',lambda:now)
+    # Model defaults use their bound function, so control the publication clock too.
+    monkeypatch.setattr(Observation._meta.get_field('created_at'),'_get_default',lambda:now)
     def unavailable(url,guard):
+        nonlocal now
+        now+=timedelta(seconds=1)
         guard();raise httpx.ConnectError('independent source offline')
     monkeypatch.setattr('pam.market.fund_return_collection.public_fetch',unavailable)
     class Reader:
         def get(self,request,*,guard):
+            nonlocal now
+            now+=timedelta(seconds=1)
             guard()
             if request.kind=='summary':body=b'{"iTotalRecords":0,"aaData":[]}'
             elif request.kind=='document':body=(FIXTURES/'1609164.pdf').read_bytes()
             else:body=(FIXTURES/'161116.html').read_bytes()
-            return PublicResponse(body,{'content-type':'application/pdf' if request.kind=='document' else 'text/html'},request.url.replace('https:','http:'),start)
+            return PublicResponse(body,{'content-type':'application/pdf' if request.kind=='document' else 'text/html'},request.url.replace('https:','http:'),now)
     result=gold_initial.run_initial(a,store=env['store'],owners=env['owners'],guard=lambda:None,write_guard=lambda:None,transport=Reader())
     assert result['results']['fees']['published']==0
     assert result['results']['returns']['published']==1
     assert result['results']['returns']['failed']>=1
     assert result['results']['nav']['accepted']==1
     assert {row.payload['instrument']for row in Observation.objects.all()}=={'161116'}
+    from pam.market.gold_data_models import GoldFundDataRevision
+    nav=Observation.objects.get()
+    identity=GoldFundDataRevision.objects.get(kind='PROFILE',key='share:161116')
+    assert nav.evidence.fetched_at==start+timedelta(seconds=2)
+    assert nav.evidence.fetched_at<identity.observed_at<nav.created_at
+    from pam.backup import split_all_sources_contract as contract
+    from pam.backup.split_contract import projection
+    cutoff=(now+timedelta(minutes=1)).isoformat()
+    with sqlite3.connect(env['db']) as db:
+        personal=projection(db)
+        tables=contract.select_projection(db,cutoff,personal)[0]
+    originals={r['content_hash']:env['store'].read(r['content_hash']) for r in contract.records(tables,'market_rawbody')}
+    with connection.execute_wrapper(lambda *args:pytest.fail('initial archive queried live ORM')):
+        contract.validate_semantics(tables,cutoff,personal)
+        contract.validate_body_provenance(tables,originals.__getitem__,cutoff)
+    # Identity obtained after publication must still fail the archive contract.
+    from copy import deepcopy
+    from pam.backup.restore import RestoreInvalid
+    late=deepcopy(tables)
+    for row in late['market_observation']['rows']:
+        row[late['market_observation']['columns'].index('created_at')]=(identity.observed_at-timedelta(microseconds=1)).isoformat()
+    with pytest.raises(RestoreInvalid):contract.validate_semantics(late,cutoff,personal)
+
+
+@pytest.mark.parametrize('initial_first',[False,True])
+def test_initial_and_normal_fee_claim_share_atomic_parent_local_day(env,monkeypatch,initial_first):
+    from pam.market import gold_collectors,gold_initial
+    from pam.market.fund_return_models import FundReturnAttempt
+    from tests.integration.test_gold_data import setup_collection
+    setup_collection(monkeypatch,'160719')
+    normal_slot=datetime(2026,11,9,10,tzinfo=timezone.utc)
+    start=normal_slot+timedelta(seconds=1)
+    activity=gold_initial.InitialActivity(start,start+timedelta(seconds=3000),('160719',),1,0,1024,0,'a'*64)
+    monkeypatch.setattr(gold_collectors,'utc_now',lambda:start)
+    args=dict(store=env['store'],guard=lambda:None,write_guard=lambda:None)
+    normal=gold_collectors._Run('fee',slot=normal_slot,**args)
+    token=gold_initial._current.set(gold_initial.Budget(activity))
+    try:
+        initial=gold_collectors._Run('fee',slot=start,**args)
+        key='gold-fee/opportunity/160719'
+        # Both callers observed no daily opportunity before either starts its write.
+        assert not FundReturnAttempt.objects.filter(request_key=key).exists()
+        first,second=(initial,normal) if initial_first else (normal,initial)
+        daily_reads=[]
+        def inspect(execute,sql,params,many,context):
+            if 'SELECT' in sql and 'market_fundreturnattempt' in sql and key in (params or ()) and '>=' in sql and '<' in sql:
+                daily_reads.append(context['connection'].in_atomic_block)
+            return execute(sql,params,many,context)
+        with connection.execute_wrapper(inspect):
+            assert first.claim(key) is not None
+            assert second.claim(key) is None
+        assert daily_reads==[True,True]
+        assert list(FundReturnAttempt.objects.filter(request_key=key).values_list('slot_at',flat=True))==[first.slot]
+    finally:gold_initial._current.reset(token)
 
 
 def test_archive_initial_attempt_after_ordinary_window_uses_only_paired_settings(env,monkeypatch):

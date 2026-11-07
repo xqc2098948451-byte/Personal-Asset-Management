@@ -20,8 +20,10 @@ def validate_objects(objects, cutoff):
         for nav in objects['market_observation'].values():
             if not nav.source.identifier.startswith('official-gold-nav-'):continue
             code=nav.source.identifier.removeprefix('official-gold-nav-')
+            # A cached detail may predate the report which established CNY.
+            # Admission is at publication; preserve the original fetch timestamp.
             if not any(r.key=='share:'+code and r.payload['currency']=='CNY'
-                       and r.observed_at<=nav.evidence.fetched_at for r in identities):
+                       and r.observed_at<=nav.created_at for r in identities):
                 raise ValueError('GOLD_NAV_CURRENCY_CLOSURE')
 
 
