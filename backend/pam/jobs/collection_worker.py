@@ -94,7 +94,11 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
 
     def dispatch_due(self,now):
         self.guard();self._refresh_calendar_due(now);started=[]
-        for key,slot in tuple(self.due.items()):
+        from .calendar_collection_policy import enabled as forward_enabled
+        pending=tuple(self.due.items())
+        if forward_enabled():
+            pending=tuple(sorted(pending,key=lambda item:(deadline(JOB_LANES[item[0]],item[1],scope.TRIAL_END),item[1],item[0])))
+        for key,slot in pending:
             if slot>now:continue
             lane=JOB_LANES[key];job=JobDefinition.objects.get(job_key=key)
             from .collection_resources import can_start

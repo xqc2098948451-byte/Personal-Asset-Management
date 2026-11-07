@@ -26,3 +26,19 @@ def test_abc_half_hour_scope_does_not_relax_other_lanes():
         coordinator=SourceCoordinator(approved_slot=slot)
         assert coordinator._approved_slot==slot
     with pytest.raises(ValueError):SourceCoordinator(approved_slot=slot)
+
+
+@pytest.mark.parametrize('forward',[False,True])
+def test_short_windows_have_send_priority_only_under_forward_policy(strategy_disk,monkeypatch,forward):
+    from pam.jobs import calendar_collection_policy as policy
+    from pam.jobs.models import SystemSetting
+    from pam.market.host_admission import acquire
+    monkeypatch.setattr(policy,'_value',None)
+    policy.install_policy(policy.expected_manifest('2026-11-08T00:00:00+00:00'))
+    at=datetime(2026,11,9 if forward else 7,10,tzinfo=timezone.utc)
+    SystemSetting.objects.create(key='collection-host:eid.csrc.gov.cn',value=dict(schema=1,highest=None,
+        next=(at+timedelta(seconds=5.1)).isoformat(),until=None,
+        queue=[dict(id='heavy',deadline=(at+timedelta(minutes=50)).isoformat())]))
+    with worker_context('fund-nav',at,at+timedelta(minutes=15),lambda:None):
+        assert not acquire('eid.csrc.gov.cn','short',at+timedelta(minutes=15),at=at)
+        assert acquire('eid.csrc.gov.cn','short',at+timedelta(minutes=15),at=at+timedelta(seconds=6)) is forward

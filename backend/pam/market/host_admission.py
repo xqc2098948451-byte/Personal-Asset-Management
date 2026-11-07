@@ -47,6 +47,15 @@ def _state(host):
 def _valid(key):return type(key)is str and re.fullmatch(r'[A-Za-z0-9_.:-]{1,100}',key)is not None
 
 
+def _ordered(queue):
+    from pam.jobs.collection_context import current
+    from pam.jobs.calendar_collection_policy import active_at
+    worker=current()
+    # The long fee/report window must not use up a short NAV/metadata window.
+    # Equal deadlines retain FIFO order; cadence and spent tickets do not change.
+    return sorted(queue,key=lambda item:_stamp(item['deadline'])) if worker and active_at(worker[1])else queue
+
+
 def _save(host,row,value):
     from pam.jobs.models import SystemSetting
     if row:
@@ -63,7 +72,7 @@ def acquire(host:str,request_key:str,deadline:datetime,*,at=None)->bool:
     if at is None:now=utc_now();require_utc(now)
     if now>=deadline:return False
     if read['highest']is not None and now<_stamp(read['highest']):raise ValueError('COLLECTION_HOST_CLOCK')
-    live=read['queue']
+    live=_ordered(read['queue'])
     if (live and all(_stamp(i['deadline'])>now for i in live)and request_key in{i['id']for i in live}
             and (live[0]['id']!=request_key or any(read[k]is not None and now<_stamp(read[k])for k in('next','until')))):
         return False
@@ -77,6 +86,7 @@ def acquire(host:str,request_key:str,deadline:datetime,*,at=None)->bool:
         if request_key not in {i['id']for i in queue}:
             if len(queue)>=64:raise ValueError('COLLECTION_HOST_QUEUE_FULL')
             queue.append(dict(id=request_key,deadline=deadline.isoformat()))
+        queue=_ordered(queue)
         ready=queue[0]['id']==request_key and all(value[k]is None or now>=_stamp(value[k])for k in('next','until'))
         if ready:
             queue.pop(0);value['next']=(now+timedelta(seconds=5.1)).isoformat()
