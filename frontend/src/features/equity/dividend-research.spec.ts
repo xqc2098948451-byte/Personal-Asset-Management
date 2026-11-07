@@ -7,24 +7,41 @@ const methods = Array.from({ length: 24 }, (_, n) => ({ index_code: String(n + 1
   methodology_url: 'https://www.csindex.com.cn/method.pdf' }))
 const share = (code: string, rate: string | null) => ({ code, share_name: `红利指数 ${code}`,
   nav: { as_of_date: '2026-11-06', unit_nav: '1.2345', cumulative_nav: '1.5000' },
+  live_nav: { status: code === '000001' ? 'ACCEPTED' : 'MISSING',
+    unit_nav: code === '000001' ? '1.2500' : null,
+    as_of_date: code === '000001' ? '2026-11-07' : null,
+    observation_id: code === '000001' ? 'a'.repeat(36) : null },
   fee: rate === null ? undefined : { comprehensive_rate: rate, reason: null,
     publication_date: '2026-10-20', document_url: 'http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=123',
     document_sha256: 'a'.repeat(64) } })
-const body = { schema_version: 'dividend-research-v1', purpose: 'RESEARCH_ONLY_NOT_PURCHASE_OR_VALUATION_INPUT',
+const body = { schema_version: 'dividend-research-v1', purpose: 'RESEARCH_CANDIDATES_WITH_ACCEPTED_NAV_INPUT',
   observed_on: '2026-11-06', screening_date: '2026-11-06', candidate_leads: 74, collected_leads: 2, methods,
   records: [{ parent_code: '000001', index_code: '000001', eid_fund_id: '1', review_flag: false,
     status: 'COLLECTED', issue: null, fund_name: '红利基金 1', shares: [share('000001', '0.3'), share('000002', null)] },
   { parent_code: '000003', index_code: '000002', eid_fund_id: '2', review_flag: true,
     status: 'COLLECTED', issue: null, fund_name: '红利基金 2', shares: [share('000003', '0.2')] }] }
+const returnsBody = { schema_version: 'dividend-report-deviation-v1', period: '2026Q3', index: null,
+  benchmark_policy: 'PER_FUND_OFFICIAL_REPORT_COLUMN_3', deviation_unit: 'PERCENTAGE_POINTS',
+  rows: Array.from({ length: 149 }, (_, n) => ({ share_code: String(n + 1).padStart(6, '0'),
+    share_name: `红利指数 ${n + 1}`, parent_code: '000001', index_code: '000001', index_name: '指数 1',
+    period: '2026Q3', benchmark_basis: 'OFFICIAL_FUND_REPORT_PERFORMANCE_TABLE_COLUMN_3',
+    status: n === 0 ? 'AVAILABLE' : 'PENDING', nav_return_pct: n === 0 ? '10.36' : null,
+    benchmark_return_pct: n === 0 ? '8.91' : null, deviation_pp: n === 0 ? '1.45' : null,
+    reason: n === 0 ? null : 'OFFICIAL_REPORT_NOT_COLLECTED',
+    publication_date: n === 0 ? '2026-10-27' : null,
+    source_url: n === 0 ? 'http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608323' : null,
+    observation_id: n === 0 ? 'a'.repeat(36) : null })) }
 
 it('shows dated exact-share NAV and sorts operating fees with unknown values last', async () => {
   const calls: string[] = []
-  const transport = { async request<T = unknown>(path: string): Promise<T> { calls.push(path); return body as T } }
+  const transport = { async request<T = unknown>(path: string): Promise<T> {
+    calls.push(path); return (path.includes('dividend-returns') ? returnsBody : body) as T } }
   const w = mount(DividendResearch, { props: { transport } })
   await flushPromises()
-  expect(calls).toEqual(['/api/v1/equity/dividend-research/'])
+  expect(calls).toEqual(['/api/v1/equity/dividend-research/', '/api/v1/equity/dividend-returns/?kind=quarter'])
   expect(w.text()).toContain('2026-11-06')
-  expect(w.text()).toContain('1.2345')
+  expect(w.text()).toContain('1.2500')
+  expect(w.text()).toContain('+1.45 个百分点')
   expect(w.text()).toContain('未核验')
   const codes = () => w.findAll('tbody tr').map(row => row.get('th').text().slice(0, 6))
   expect(codes()).toEqual(['000001', '000002', '000003'])

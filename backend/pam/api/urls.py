@@ -9,11 +9,13 @@ from .fund_fees import fund_fees
 from .fund_returns import fund_returns
 from .fund_product_summary import fund_product_summary
 from .dividend_research import dividend_research
+from .dividend_returns import dividend_returns
 
 app_name = 'asset_read'
 urlpatterns = [
     path('fund-product-summary/', fund_product_summary, name='fund-product-summary'),
     path('equity/dividend-research/', dividend_research, name='dividend-research'),
+    path('equity/dividend-returns/', dividend_returns, name='dividend-returns'),
     path('fund-fees/', fund_fees, name='fund-fees'),
     path('market-references/', daily_references, name='market-references'),
     path('system/health/', system.health, name='system-health'),

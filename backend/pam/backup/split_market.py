@@ -53,7 +53,8 @@ def _snapshot_contract(database):
     if any(database.execute(f'SELECT 1 FROM "market_{name}" LIMIT 1').fetchone()
             for name in contract.UNSUPPORTED) or database.execute(
                 "SELECT 1 FROM market_marketsource WHERE identifier LIKE 'eid-nav-%' "
-                "OR identifier LIKE 'official-live-nav-%' LIMIT 1").fetchone():
+                "OR identifier LIKE 'official-live-nav-%' "
+                "OR identifier LIKE 'official-dividend-nav-%' LIMIT 1").fetchone():
         return _contract_for_version(2)
     return contract
 
@@ -352,16 +353,17 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
-    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION
+    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,DIVIDEND_RETURN_MIGRATION
     if contract.SCHEMA_VERSION==2 and any((table in tables)!=(list(migration)in manifest['migrations']) for table,migration in (
             ('market_bondreferencesnapshot',REFERENCE_MIGRATION),('market_bondmetricsnapshot',METRIC_MIGRATION),
             ('market_funddisclosure',FUND_DISCLOSURE_MIGRATION),('market_yieldbenchmarksnapshot',YIELD_MIGRATION),
             ('market_dailyreferencesnapshot',DAILY_REFERENCE_MIGRATION),('market_fundfeesnapshot',FUND_FEE_MIGRATION),
             ('market_intradayreferencesnapshot',INTRADAY_REFERENCE_MIGRATION),
-            *((table,PRODUCT_SUMMARY_MIGRATION) for table in contract.PRODUCT_SUMMARY_TABLES))):
+            *((table,PRODUCT_SUMMARY_MIGRATION) for table in contract.PRODUCT_SUMMARY_TABLES),
+            ('market_dividendreturnobservation',DIVIDEND_RETURN_MIGRATION))):
         raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
-    if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-'))
+    if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-','official-dividend-nav-'))
             for r in contract.records(tables, 'market_marketsource')):
         raise RestoreInvalid('MARKET_LATEST v1 cannot claim confirmed EID scope.')
     if (manifest['row_counts'] != {t: len(v['rows']) for t, v in tables.items()} or

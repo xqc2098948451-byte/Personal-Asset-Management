@@ -39,8 +39,10 @@ def source_batch_handler(profile,handler):
         extra={product_scope.JOB_KEY} if product_scope.enabled(profile) else set()
         from . import collection_scope
         if collection_scope.enabled(profile):extra|={'yield-curve-refresh'}
-        from pam.market import fund_return_scope
+        from pam.market import fund_return_scope,dividend_live_scope,dividend_return_scope
         if fund_return_scope.enabled(profile):extra|={fund_return_scope.JOB_KEY}
+        if dividend_live_scope.enabled(profile):extra|={dividend_live_scope.JOB_KEY}
+        if dividend_return_scope.enabled(profile):extra|={dividend_return_scope.JOB_KEY}
         if run.definition.job_key not in SOURCE_JOB_KEYS | extra:raise ValueError('Source batch handler required.')
         token=_source_batch.set(_source_batch_identity(profile,context))
         try:result=handler(context)
@@ -277,13 +279,23 @@ def accepted_input_config(profile, context, *, at):
     freshness=[]
     ids, conflict = [], False
     from pam.market.fund_live_scope import effective_nav_codes,enabled as fund_live_enabled
+    from pam.config.trial_sources import is_all_confirmed
+    contracts = []
     for code in effective_nav_codes(profile):
-        from pam.config.trial_sources import is_all_confirmed
         if is_all_confirmed(profile):
             from pam.market.fund_live_nav import resolve_live_nav_contract
             contract=resolve_live_nav_contract(code)
         else:
             contract = NAV_CONTRACTS[code]
+        contracts.append(contract)
+    if is_all_confirmed(profile):
+        from pam.accounts.models import Holding
+        from pam.market.dividend_live_nav import new_codes,resolve_contract
+        new=set(new_codes())
+        held=set(Holding.objects.filter(owner_id=profile.synthetic_owner_id,module='equity',
+            bucket='china_low_vol_dividend',archived_at=None).values_list('fund__fund_code',flat=True))
+        contracts.extend(resolve_contract(code) for code in sorted(held & new))
+    for contract in contracts:
         source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
         if source is None:
             freshness.append(DataEvaluation('MISSING','NO_ACCEPTED_OBSERVATION',None))

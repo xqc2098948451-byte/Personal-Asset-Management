@@ -190,6 +190,10 @@ def load_trial_profile(config_root, test_root, *, now=None, require_observation=
     load_collection_scope(config)
     from pam.market.fund_return_scope import load_from_config as load_return_scope
     load_return_scope(config)
+    from pam.market.dividend_live_scope import load_from_config as load_dividend_scope
+    load_dividend_scope(config)
+    from pam.market.dividend_return_scope import load_from_config as load_dividend_returns
+    load_dividend_returns(config)
     if type(p) is dict and type(p.get('schema_version')) is int and p['schema_version'] == 2:
         from .trial_v2 import load_profile
         result=load_profile(raw, p, config, root, now=now, require_observation=require_observation, allow_expired=allow_expired)

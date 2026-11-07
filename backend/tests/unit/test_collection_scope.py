@@ -38,3 +38,19 @@ def test_old_definition_preimage_is_not_mutated(monkeypatch):
 def test_valuation_keeps_original_anchor():
     at=datetime(2026,11,6,10,3,25,531503,tzinfo=timezone.utc)
     assert at in slots('valuation',at.astimezone(scope.SHANGHAI).date())
+
+
+def test_optional_dividend_jobs_extend_existing_definitions(monkeypatch):
+    from pam.market import dividend_live_scope, dividend_return_scope
+
+    monkeypatch.setattr(scope, '_value', None)
+    monkeypatch.setattr(dividend_live_scope, '_value', None)
+    monkeypatch.setattr(dividend_return_scope, '_value', None)
+    scope.install_scope(scope.expected_manifest(baseline()))
+    dividend_live_scope.install_scope(dividend_live_scope.expected_manifest())
+    dividend_return_scope.install_scope(dividend_return_scope.expected_manifest())
+    after = {row['job_key']: row for row in scope.expected_rows()}
+    assert set(after) >= {'dividend-nav-refresh', 'dividend-return-refresh'}
+    assert after['valuation-risk-refresh']['interval_seconds'] == 300
+    assert after['dividend-nav-refresh']['interval_seconds'] == 3600
+    assert after['dividend-return-refresh']['interval_seconds'] == 86400

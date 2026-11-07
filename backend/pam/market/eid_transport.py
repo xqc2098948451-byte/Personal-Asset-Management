@@ -141,7 +141,8 @@ class EIDHTTP:
 
     def get(self, request, *, guard):
         from .eid_product_transport import ProductSummaryRequest
-        if type(request) not in (EIDRequest, LiveEIDRequest, ProductSummaryRequest) or not callable(guard) or self.blocked:
+        from .dividend_live_nav import DividendEIDRequest
+        if type(request) not in (EIDRequest, LiveEIDRequest, ProductSummaryRequest, DividendEIDRequest) or not callable(guard) or self.blocked:
             raise ValueError('EID request rejected or source backoff active.')
         # Revalidate the frozen typed object before deriving the only permitted URL.
         request.__post_init__()
@@ -168,7 +169,9 @@ class EIDHTTP:
             with httpx.Client(transport=self.transport, auth=None, cookies={}, trust_env=False,
                               follow_redirects=False, timeout=httpx.Timeout(30, connect=10),
                               limits=httpx.Limits(max_connections=1, max_keepalive_connections=0)) as client:
-                with client.stream('GET', url, headers={'Accept': 'text/html, application/json'}) as response:
+                accept = ('application/pdf, text/html' if request.kind == 'document'
+                          else 'text/html, application/json')
+                with client.stream('GET', url, headers={'Accept': accept}) as response:
                     if response.is_redirect:
                         self.blocked = True
                         defer_eid_host(self.clock(), self.clock()+timedelta(hours=1))

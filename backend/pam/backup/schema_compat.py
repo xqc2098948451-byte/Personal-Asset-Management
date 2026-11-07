@@ -23,6 +23,7 @@ MAINLAND_REFERENCE_MIGRATION=('market','0028_mainland_daily_references')
 PRODUCT_SUMMARY_MIGRATION=('market','0030_fund_product_summaries')
 COLLECTION_MIGRATION=('market','0031_collection_slots')
 FUND_RETURN_MIGRATION=('market','0032_fund_return_comparisons')
+DIVIDEND_RETURN_MIGRATION=('market','0033_dividend_return_observations')
 INTRADAY_REFERENCE_MIGRATION=('market','0029_intraday_references')
 
 def trusted_migrations(value):
@@ -32,7 +33,7 @@ def trusted_migrations(value):
     recorded={tuple(x)for x in value}
     if value!=[list(x)for x in sorted(recorded)]:return False
     prefixes=[current];removed_market=set()
-    for migration in (FUND_RETURN_MIGRATION,COLLECTION_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,MAINLAND_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,DAILY_REFERENCE_MIGRATION,YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
+    for migration in (DIVIDEND_RETURN_MIGRATION,FUND_RETURN_MIGRATION,COLLECTION_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,MAINLAND_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,DAILY_REFERENCE_MIGRATION,YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
         if migration in current:
             removed_market.add(migration);prefixes.append(current-removed_market)
     # Cash migrations form one chain: only remove suffixes, never leave a

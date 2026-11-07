@@ -1,0 +1,38 @@
+"""Archive-local closure and original reparse for dividend report deviations."""
+from hashlib import sha256
+
+from .restore import RestoreInvalid
+
+TABLES = {'market_dividendreturnobservation': tuple(
+    'id share_code index_code period payload payload_hash evidence_id observed_at'.split())}
+
+
+def validate_objects(objects, cutoff):
+    evidence = objects['market_fundreturnevidence']
+    for row in objects['market_dividendreturnobservation'].values():
+        row.clean()
+        if row.observed_at > cutoff or str(row.evidence_id).replace('-', '') not in evidence:
+            raise ValueError('Dividend return evidence closure differs')
+
+
+def validate_originals(objects, read_body):
+    from pam.market.dividend_live_nav import catalog
+    from pam.market.dividend_return_store import make_payload
+    from pam.market.fund_return_parsers import extract_report_pdf, parse_domestic_report
+
+    share_scope = {code: dict(parent_code=row['parent_code'], share_class=row['share_class'],
+                              target_index=row['index_code']) for code, row in catalog()['shares'].items()}
+    parsed = {}
+    for row in objects['market_dividendreturnobservation'].values():
+        evidence = row.evidence
+        body = read_body(evidence.body_id)
+        if sha256(body).hexdigest() != evidence.body_id:
+            raise RestoreInvalid('Dividend return raw hash differs')
+        key = (evidence.body_id, row.payload['parent_code'], row.period)
+        if key not in parsed:
+            parsed[key] = {value['share_code']: value for value in parse_domestic_report(
+                row.payload['parent_code'], row.period, extract_report_pdf(body),
+                shares=share_scope, include_benchmark=True)}
+        actual = parsed[key].get(row.share_code)
+        if actual is None or make_payload(actual, row.payload['publication_date']) != row.payload:
+            raise RestoreInvalid('Dividend report performance original differs')

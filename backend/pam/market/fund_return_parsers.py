@@ -23,8 +23,10 @@ def compact(text):
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC', text)).replace('−','-').replace('－','-')
 
 
-def parse_report_catalogue(parent, body, observed_on):
-    if parent not in {r['parent_code'] for r in share_scope().values()} or type(observed_on) is not date:
+def parse_report_catalogue(parent, body, observed_on, *, allowed_parents=None):
+    permitted = ({r['parent_code'] for r in share_scope().values()} if allowed_parents is None
+                 else set(allowed_parents))
+    if parent not in permitted or type(observed_on) is not date:
         raise ValueError('FUND_RETURN_PARENT')
     if type(body) is not bytes or len(body) > 2*1024*1024:
         raise ValueError('FUND_RETURN_CATALOG_LIMIT')
@@ -54,10 +56,13 @@ def parse_report_catalogue(parent, body, observed_on):
     return sorted(found.values(),key=lambda r:(r['period'],r['publication_date'],r['instance_id']))
 
 
-def parse_domestic_report(parent, period, text):
+def parse_domestic_report(parent, period, text, *, shares=None, include_benchmark=False):
     bounds = period_bounds(period); normalized = compact(text)
     body_codes = set(re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', unicodedata.normalize('NFKC',text)))
-    expected = {row['share_class']: (code,row) for code,row in share_scope().items() if row['parent_code']==parent}
+    scope = share_scope() if shares is None else shares
+    expected = {row['share_class']: (code,row) for code,row in scope.items() if row['parent_code']==parent}
+    if len(expected) != sum(row['parent_code']==parent for row in scope.values()):
+        raise ValueError('FUND_RETURN_DUPLICATE_SHARE_CLASS')
     if not expected or parent not in body_codes:
         raise ValueError('FUND_RETURN_BODY_PARENT')
     year = period[:4]
@@ -70,37 +75,47 @@ def parse_domestic_report(parent, period, text):
         stage = '过去三个月'
     if not identified: raise ValueError('FUND_RETURN_BODY_PERIOD')
     percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?%)'
-    row_re = re.compile(r'(过去(?:三个月|六个月|一年|三年|五年|十年)|自基金合同生效起至今)'+percent*6)
+    row_re = re.compile(r'(过去(?:三个(?:月)?|六个月|一年|三年|五年|十年)|自基金合同生效起至今)'+percent*6)
     spans = []
     for start in re.finditer(r'(?<![0-9.])([23]\.2)\.1(?:本报告期)?(?:基金)?份额净值增长率',normalized):
         end = normalized.find(start[1]+'.2',start.end())
         if end >= 0 and row_re.search(normalized[start.start():end]):
             spans.append(normalized[start.start():end])
     if len(spans) != 1: raise ValueError('FUND_RETURN_SECTION_NOT_UNIQUE')
-    section = spans[0]; previous=0; current_class=None; currency=None; matches={}
+    section = spans[0]
+    if bounds['kind'] == 'QUARTERLY':
+        # PDF page headers can split the stage label itself ("过去三个" / "月").
+        # Remove only a bounded, same-period report header between those parts.
+        header = year + r'年第?[' + q + cn + r']季度报告[0-9]{1,3}'
+        section = re.sub(r'过去三个[^%]{0,160}?' + header + r'月', '过去三个月', section)
+    previous=0; current_class=None; currency=None; matches={}
     for m in row_re.finditer(section):
         between = section[previous:m.start()]
         if '阶段' in between:
             heading = between[:between.rfind('阶段')][-180:]
-            letters = re.findall(r'(?<![A-Za-z])([ACDEFI])(?![A-Za-z])',heading)
+            letters = re.findall(r'(?<![A-Za-z])([ACDEFIY])(?![A-Za-z])',heading)
             current_class = letters[-1] if letters else next(iter(expected)) if len(expected)==1 else None
             currency = 'USD' if any(v in heading for v in ('美元','美钞','美汇','USD')) else 'CNY'
         previous=m.end()
-        if m[1] != stage or currency != 'CNY' or current_class not in expected:
+        if (m[1] != stage and not (stage == '过去三个月' and m[1] == '过去三个')
+                or currency != 'CNY' or current_class not in expected):
             continue
         code,_ = expected[current_class]
         if code not in body_codes: continue
         values=[decimal(v[:-1].lstrip('+'),lower=Decimal(-100),upper=Decimal(10000)) for v in m.groups()[1:]]
         if abs(values[0]-values[2]-values[4]) > Decimal('.011') or abs(values[1]-values[3]-values[5]) > Decimal('.011'):
             raise ValueError('FUND_RETURN_TABLE_ARITHMETIC')
-        matches.setdefault(code,[]).append(format(values[0],'f'))
+        matches.setdefault(code,[]).append((format(values[0],'f'),format(values[2],'f')))
     rows=[]
     for share_class,(code,identity) in expected.items():
         available = len(matches.get(code,[]))==1
-        rows.append(dict(share_code=code,share_class=share_class,parent_code=parent,index=identity['target_index'],
+        row=dict(share_code=code,share_class=share_class,parent_code=parent,index=identity['target_index'],
             currency='CNY',period=period,status='AVAILABLE' if available else 'PENDING',
-            nav_return_pct=matches[code][0] if available else None,
-            reason=None if available else 'FULL_PERIOD_RETURN_MISSING' if not matches.get(code) else 'AMBIGUOUS_REPORT_TABLE'))
+            nav_return_pct=matches[code][0][0] if available else None,
+            reason=None if available else 'FULL_PERIOD_RETURN_MISSING' if not matches.get(code) else 'AMBIGUOUS_REPORT_TABLE')
+        if include_benchmark:
+            row['benchmark_return_pct']=matches[code][0][1] if available else None
+        rows.append(row)
     return sorted(rows,key=lambda r:r['share_code'])
 
 

@@ -1,0 +1,62 @@
+from datetime import date, datetime, timezone
+
+import pytest
+
+from pam.jobs.collection_schedule import slots
+from pam.market.dividend_live_nav import (catalog, new_codes, resolve_contract,
+                                           DividendEIDRequest, exact_navs)
+from pam.market.dividend_live_scope import slot_parents, expected_manifest as nav_manifest
+from pam.market.dividend_return_scope import expected_manifest as return_manifest
+from pam.market.dividend_return_collection import selected_period
+from pam.market.dividend_return_store import make_payload
+from pam.market.fund_return_parsers import parse_domestic_report
+
+
+def test_exact_scope_and_five_daily_nav_shards():
+    assert len(catalog()['parents']) == 67
+    assert len(catalog()['shares']) == 149
+    assert len(new_codes()) == 147
+    assert nav_manifest()['share_codes'] == list(new_codes())
+    day = date(2026, 11, 8)
+    slots_for_day = slots('dividend-nav', day)
+    assert len(slots_for_day) == 5
+    shards = [slot_parents(slot) for slot in slots_for_day]
+    assert sum(map(len, shards)) == 67
+    assert len({parent for shard in shards for parent in shard}) == 67
+    assert max(map(len, shards)) == 14
+    assert resolve_contract('009051').metadata['parent_code'] == '009051'
+    with pytest.raises(ValueError):
+        resolve_contract('020602')
+    with pytest.raises(ValueError):
+        DividendEIDRequest('detail', '999999')
+
+
+def test_exact_parent_detail_rejects_share_class_change():
+    body = '''<span id="sp_fundCode">009051</span>
+    <span id="sp_fundName">易方达中证红利交易型开放式指数证券投资基金发起式联接基金</span>
+    <div id="isShowClassification1"><table>
+    <tr><td>净值日报易方达中证红利ETF联接A(009051)</td><td><a href="list_net_classification.do?fundCode=009051&amp;classification=2030-1010">更多</a></td></tr>
+    <tr><td>估值日期</td><td>单位净值</td><td>累计净值</td></tr>
+    <tr><td>2026-11-06</td><td>1.2333</td><td>1.5403</td></tr></table></div>'''.encode()
+    # A partial parent page is rejected; no single share can silently pass as
+    # complete when the frozen official catalog has A, C and Y classes.
+    with pytest.raises(ValueError, match='SHARE_SET_CHANGED'):
+        exact_navs('009051', body, observed_on=date(2026, 11, 6))
+
+
+def test_report_schedule_and_same_report_column_three_deviation():
+    assert return_manifest()['benchmark'] == 'SAME_OFFICIAL_FUND_REPORT_COLUMN_3'
+    sunday = datetime(2026, 11, 8, 9, tzinfo=timezone.utc)
+    assert slots('dividend-returns', sunday.date()) == (sunday,)
+    assert selected_period(sunday) == '2026Q3'
+    shares = {code: dict(parent_code=row['parent_code'], share_class=row['share_class'],
+                         target_index=row['index_code']) for code, row in catalog()['shares'].items()}
+    text = ('009051 009052 022925 易方达中证红利ETF联接2026年第3季度报告 '
+            '3.2.1基金份额净值增长率'
+            '易方达中证红利ETF联接A 阶段 过去三个月10.36%0.95%8.91%0.96%1.45%-0.01%'
+            '易方达中证红利ETF联接C 阶段 过去三个10.33%0.95%8.91%0.96%1.42%-0.01%'
+            '易方达中证红利ETF联接Y 阶段 过去三个月10.37%0.95%8.91%0.96%1.46%-0.01%'
+            '3.2.2自基金合同生效以来')
+    rows = parse_domestic_report('009051', '2026Q3', text, shares=shares, include_benchmark=True)
+    assert [row['benchmark_return_pct'] for row in rows] == ['8.91'] * 3
+    assert [make_payload(row, '2026-10-27')['deviation_pp'] for row in rows] == ['1.45','1.42','1.46']

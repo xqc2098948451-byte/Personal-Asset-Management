@@ -75,6 +75,8 @@ PRODUCT_SUMMARY_TABLES = {
 TABLES.update(PRODUCT_SUMMARY_TABLES)
 from .fund_returns import TABLES as FUND_RETURN_TABLES
 TABLES.update(FUND_RETURN_TABLES)
+from .dividend_returns import TABLES as DIVIDEND_RETURN_TABLES
+TABLES.update(DIVIDEND_RETURN_TABLES)
 
 YIELD_RUNTIME_AUDIT = {
 'market_yieldcollectionattempt': tuple('id local_date claimed_at source_key request_budget'.split()),
@@ -93,7 +95,7 @@ AUDIT_ONLY = {**legacy.AUDIT_ONLY, **YIELD_RUNTIME_AUDIT,
 UNSUPPORTED = ('bondquoterefreshstate',)
 
 
-OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES)
+OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES)
 
 
 def records(tables, table):
@@ -120,6 +122,9 @@ def validate_tables(tables):
         allowlist={**allowlist,attempt:TABLES[attempt][:-1]}
     present=set(PRODUCT_SUMMARY_TABLES)&set(tables)
     returns=set(FUND_RETURN_TABLES)&set(tables)
+    dividend=set(DIVIDEND_RETURN_TABLES)&set(tables)
+    if dividend and (dividend!=set(DIVIDEND_RETURN_TABLES) or returns!=set(FUND_RETURN_TABLES)):
+        raise RestoreInvalid('MARKET_LATEST impossible dividend-return schema prefix.')
     if returns and (returns!=set(FUND_RETURN_TABLES) or present!=set(PRODUCT_SUMMARY_TABLES)):
         raise RestoreInvalid('MARKET_LATEST impossible fund-return schema prefix.')
     if present and (present!=set(PRODUCT_SUMMARY_TABLES) or 'market_intradayreferencesnapshot' not in tables):
@@ -188,7 +193,8 @@ def _table(table, rows):
 
 def _nav_tables(tables):
     source_ids = {r['source_id'] for r in records(tables, 'market_observation')}
-    source_ids.update(r['id'] for r in records(tables,'market_marketsource') if r['identifier'].startswith(('eid-nav-','official-live-nav-')))
+    source_ids.update(r['id'] for r in records(tables,'market_marketsource') if r['identifier'].startswith(
+        ('eid-nav-','official-live-nav-','official-dividend-nav-')))
     source_ids.update(r['source_id'] for r in records(tables, 'market_sourceadmission'))
     source_ids.update(r['source_id'] for r in records(tables, 'market_activescope'))
     # EID capture receipts deliberately have no accepted business date. A
@@ -342,6 +348,9 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 raise ValueError('EID check provenance differs')
             if evidence.source.identifier.startswith('eid-nav-') and evidence.parser_version!='EID_EXACT_NAV_V1':
                 raise ValueError('EID NAV capture parser differs')
+            if (evidence.source.identifier.startswith('official-dividend-nav-')
+                    and evidence.parser_version!='DIVIDEND_EID_DETAIL_NAV_V1'):
+                raise ValueError('Dividend NAV capture parser differs')
         for body in objects['market_rawbody'].values():
             if (not personal.SHA256.fullmatch(body.content_hash) or not 0<=body.size<=MAX_BODY_BYTES or body.availability!='PRESENT'
                 or any(getattr(body,k) is not None for k in TABLES['market_rawbody'][3:])): raise ValueError('Required raw unavailable')
@@ -349,6 +358,8 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         # objects were resolved above; the archive cannot cause a live DB read.
         from .fund_returns import validate_objects as validate_returns
         validate_returns(objects,cutoff)
+        from .dividend_returns import validate_objects as validate_dividend_returns
+        validate_dividend_returns(objects,cutoff)
         for table in (*PRODUCT_SUMMARY_TABLES,'market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
             'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
@@ -476,6 +487,8 @@ def validate_projection_extra(projection,tables):
 def validate_body_provenance(tables, read_body, snapshot_at):
     from .fund_returns import validate_originals as validate_return_originals
     validate_return_originals(_objects(tables),read_body)
+    from .dividend_returns import validate_originals as validate_dividend_return_originals
+    validate_dividend_return_originals(_objects(tables),read_body)
     from .product_summaries import validate_originals
     validate_originals(_objects(tables),read_body)
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
@@ -588,7 +601,7 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
     def take(t,r): selected[t].add(r[TABLES[t][0]])
     # These originals have explicit permanent historical protection: future
     # fee checks and accepted plan snapshots can refer to any old document.
-    for table in (*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES):
+    for table in (*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES):
         for row in rows[table]: take(table,row)
     for code in {r['code'] for r in rows['market_fundfeesnapshot']}:
         values=[r for r in rows['market_fundfeesnapshot'] if r['code']==code]
@@ -796,7 +809,7 @@ def import_projection(database, tables):
             ') VALUES ('+','.join('?' for _ in columns)+')',[row[c] for c in columns])
         allowed.clear()
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
-        'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,'market_rawmarketevidence','market_observation',
+        'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,'market_rawmarketevidence','market_observation',
         'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord','market_funddisclosure',
         'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',
         'market_funduniversesnapshot','market_funduniversemember','market_funduniverseartifact',

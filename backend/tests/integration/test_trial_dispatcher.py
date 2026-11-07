@@ -147,6 +147,52 @@ def test_provider_old_nav_retains_date_without_guessing_a_disclosure_deadline(tr
     assert row.as_of_date == (NOW - timedelta(days=14)).date()
 
 
+def test_held_dividend_share_enters_immutable_valuation_input(trial, monkeypatch):
+    from datetime import datetime, timezone
+    from decimal import Decimal
+    from pam.accounts.models import AccountConfirmation, FundInstrument, Holding, HoldingRevision
+    from pam.calculation.inputs import capture_inputs
+    from pam.calculation.publication import calculate
+    from pam.core.transactions import bump_generation
+    from pam.market.adapters.fund_nav import FundNAVAdapter
+    from pam.market.dividend_live_collection import publish_nav
+    from pam.market.dividend_live_nav import exact_navs
+    from pam.market.http import PublicResponse
+    from pam.config import trial_sources
+    from pam.market import fund_live_scope
+    from tests.collector.test_dividend_live_collection import detail
+
+    e, profile, _ = trial
+    at = datetime(2026, 11, 8, 10, tzinfo=timezone.utc)
+    instrument = FundInstrument.objects.create(fund_code='009051')
+    holding = Holding.objects.create(owner=e['owner'], fund=instrument, module='equity',
+                                     bucket='china_low_vol_dividend')
+    confirmation = AccountConfirmation.objects.get(owner=e['owner'], module='equity')
+    HoldingRevision.objects.create(holding=holding, confirmation=confirmation,
+        logical_entity_type='holding', logical_entity_id=holding.pk,
+        as_of_date=NOW.date(), created_at=NOW, source_timezone='Asia/Shanghai',
+        units_scaled=10_000_000, total_cost_minor=1000,
+        conflict_status='CLEAR', operation='CREATE', pending_kind='NONE')
+    bump_generation()
+    raw = detail('009051')
+    nav = exact_navs('009051', raw, observed_on=at.date())['009051']
+    response = PublicResponse(raw, {'content-type': 'text/html'},
+        'http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=7756', at)
+    row, status = publish_nav('009051', nav, raw, response, store=e['store'],
+        manager=FundNAVAdapter(e['store'], e['owners'], validation_mode='NORMAL_V2'),
+        write_guard=lambda: None)
+    assert status == 'ACCEPTED'
+    monkeypatch.setattr(trial_sources, 'is_all_confirmed', lambda profile: True)
+    monkeypatch.setattr(fund_live_scope, 'effective_nav_codes', lambda profile: ())
+    config = __import__('pam.jobs.trial_runtime', fromlist=['accepted_input_config']).accepted_input_config(
+        profile, None, at=at)
+    assert row.pk in config['observation_ids']
+    saved = capture_inputs(owners=e['owners'], **config)
+    result = calculate(saved)
+    assert dict(result.metrics)['equity.total_cost'].value == Decimal('10')
+    assert dict(result.metrics)['equity.unrealized_pl'].value == Decimal('2.345')
+
+
 def test_deadline_policy_change_republishes_once_with_other_inputs_unchanged(trial):
     from pam.calculation.inputs import capture_inputs
     from pam.calculation.publication import calculate, publish

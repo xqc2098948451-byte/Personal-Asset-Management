@@ -59,3 +59,41 @@ def research_snapshot():
                 records=snapshot['records'], scope_sha256=snapshot['scope_sha256'],
                 source='中国证监会基金电子披露网站',
                 purpose='RESEARCH_ONLY_NOT_PURCHASE_OR_VALUATION_INPUT')
+
+
+def live_research_snapshot():
+    """Attach accepted current NAV without changing the dated research evidence."""
+    from dataclasses import asdict
+    from django.core.exceptions import ValidationError
+    from .dividend_live_nav import OVERLAP, resolve_contract
+    from .fund_live_nav import resolve_live_nav_contract
+    from .models import MarketSource
+    from .observations import select_latest
+
+    result = research_snapshot()
+    result['purpose'] = 'RESEARCH_CANDIDATES_WITH_ACCEPTED_NAV_INPUT'
+    for record in result['records']:
+        for share in record['shares']:
+            code = share['code']
+            contract = resolve_live_nav_contract(code) if code in OVERLAP else resolve_contract(code)
+            live = dict(status='MISSING', unit_nav=None, as_of_date=None, observation_id=None)
+            source = MarketSource.objects.filter(identifier=contract.spec.identifier,
+                version=contract.spec.version).first()
+            if source is not None:
+                expected = asdict(contract.spec)
+                expected['paths'], expected['mime_types'] = list(expected['paths']), list(expected['mime_types'])
+                if source.spec != expected:
+                    live['status'] = 'UNVERIFIED'
+                else:
+                    selection = select_latest(source.pk, contract.key)
+                    live['status'] = selection.status
+                    if selection.status == 'ACCEPTED':
+                        row = selection.rows[0]
+                        try:
+                            row.clean()
+                            live.update(unit_nav=row.payload['unit_nav'],
+                                as_of_date=row.as_of_date.isoformat(), observation_id=str(row.pk))
+                        except (ValidationError, ValueError, TypeError, KeyError):
+                            live['status'] = 'UNVERIFIED'
+            share['live_nav'] = live
+    return result

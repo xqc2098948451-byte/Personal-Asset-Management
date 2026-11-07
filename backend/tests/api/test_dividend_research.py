@@ -23,4 +23,6 @@ def test_dividend_research_is_owner_only_and_offline(strategy_disk, monkeypatch)
     body = json.loads(response.content)
     assert body['schema_version'] == 'dividend-research-v1'
     assert body['candidate_leads'] == 74
-    assert body['purpose'] == 'RESEARCH_ONLY_NOT_PURCHASE_OR_VALUATION_INPUT'
+    assert body['purpose'] == 'RESEARCH_CANDIDATES_WITH_ACCEPTED_NAV_INPUT'
+    assert all(share['live_nav']['status'] == 'MISSING'
+               for record in body['records'] for share in record['shares'])

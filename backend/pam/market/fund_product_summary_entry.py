@@ -26,6 +26,10 @@ def install_profile_loader(profile_module=None):
         load_from_config(config_root)
         from .fund_return_scope import load_from_config as load_returns
         load_returns(config_root)
+        from .dividend_live_scope import load_from_config as load_dividend
+        load_dividend(config_root)
+        from .dividend_return_scope import load_from_config as load_dividend_returns
+        load_dividend_returns(config_root)
         profile=original(config_root,test_root,*args,**kwargs)
         scope.load_from_config(config_root,profile=profile)
         return profile
