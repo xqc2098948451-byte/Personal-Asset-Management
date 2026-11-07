@@ -163,7 +163,7 @@ class CalendarTransport:
                 if response.status_code in(429,503):
                     self.blocked.add(host)
                     raise ValueError('CALENDAR_RETRY_AFTER_NEXT_SLOT')
-                if response.is_redirect:raise ValueError('CALENDAR_REDIRECT_REQUIRES_REVIEW')
+                if response.is_redirect and response.status_code!=304:raise ValueError('CALENDAR_REDIRECT_REQUIRES_REVIEW')
                 if response.status_code!=304:response.raise_for_status()
                 body=bytearray()
                 for chunk in response.iter_bytes():

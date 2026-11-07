@@ -84,6 +84,37 @@ def test_dns_failure_is_a_bounded_source_error_not_an_unfinished_batch():
         CalendarTransport(resolver=unavailable).fetch(CalendarRequest('sse',URL),headers={},guard=lambda:None)
 
 
+def test_real_httpx_304_reaches_conditional_cache_path_without_following_a_redirect():
+    import httpx
+    from pam.market.calendar_sources import CalendarRequest,CalendarTransport
+    request=CalendarRequest('nyse','https://www.nyse.com/api/notifications/public/system/1/summaries/filter?pageSize=100&pageNumber=0&sortKey=publishedDate&sortOrder=desc')
+    called=[]
+    def wire(outgoing):
+        called.append(outgoing)
+        assert str(outgoing.url)==request.url and outgoing.headers['If-None-Match']=='"official-etag"'
+        assert 'authorization'not in outgoing.headers and 'cookie'not in outgoing.headers
+        return httpx.Response(304,headers={'etag':'"official-etag"'})
+    transport=CalendarTransport(transport=httpx.MockTransport(wire),resolver=lambda host:['1.1.1.1'])
+    response=transport.fetch(request,headers={'If-None-Match':'"official-etag"'},guard=lambda:None)
+    assert response.status==304 and response.body==b''and response.url==request.url
+    assert response.headers=={'etag':'"official-etag"'}and len(called)==1
+
+
+@pytest.mark.parametrize('status',[300,301,302,303,305,307,308])
+def test_real_httpx_other_3xx_still_require_review_and_never_follow_location(status):
+    import httpx
+    from pam.market.calendar_sources import CalendarRequest,CalendarTransport
+    request=CalendarRequest('cifm','https://www.cifm.com/fund/017641/announce/data_2723.xml')
+    called=[]
+    def wire(outgoing):
+        called.append(outgoing)
+        return httpx.Response(status,headers={'Location':'https://unreviewed.invalid/calendar'})
+    transport=CalendarTransport(transport=httpx.MockTransport(wire),resolver=lambda host:['1.1.1.1'])
+    with pytest.raises(ValueError,match='CALENDAR_REDIRECT_REQUIRES_REVIEW'):
+        transport.fetch(request,headers={},guard=lambda:None)
+    assert len(called)==1 and str(called[0].url)==request.url
+
+
 def test_304_reparses_a_previously_unresolved_original_into_a_publishable_document(env,monkeypatch):
     collector,reader=arrange(env,monkeypatch)
     from pam.market import calendar_sources
