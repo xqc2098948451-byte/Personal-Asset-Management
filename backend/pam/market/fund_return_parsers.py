@@ -122,16 +122,18 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
 def extract_report_pdf(body):
     if type(body) is not bytes or not body.startswith(b'%PDF-') or len(body) > MAX_BYTES:
         raise ValueError('FUND_RETURN_PDF_LIMIT')
-    try:
-        result=subprocess.run([sys.executable,'-I','-B',str(Path(__file__).with_name('fund_return_pdf_worker.py'))],
-            input=body,capture_output=True,timeout=25,check=False)
-    except subprocess.TimeoutExpired as exc:
-        raise ValueError('FUND_RETURN_PDF_TIMEOUT') from exc
-    if result.returncode or len(result.stdout)>MAX_TEXT*4:
-        raise ValueError('FUND_RETURN_PDF_UNAVAILABLE')
-    text=result.stdout.decode('utf-8')
-    if not text.strip() or len(text)>MAX_TEXT:raise ValueError('FUND_RETURN_PDF_TEXT_LIMIT')
-    return text
+    from pam.jobs.collection_pdf_admission import pdf_admission
+    with pdf_admission(25) as limits:
+        try:
+            result=subprocess.run([sys.executable,'-I','-B',str(Path(__file__).with_name('fund_return_pdf_worker.py'))],
+                input=body,capture_output=True,check=False,**limits)
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError('FUND_RETURN_PDF_TIMEOUT') from exc
+        if result.returncode or len(result.stdout)>MAX_TEXT*4:
+            raise ValueError('FUND_RETURN_PDF_UNAVAILABLE')
+        text=result.stdout.decode('utf-8')
+        if not text.strip() or len(text)>MAX_TEXT:raise ValueError('FUND_RETURN_PDF_TEXT_LIMIT')
+        return text
 
 
 def parse_us_factsheet(ticker, period, text):
