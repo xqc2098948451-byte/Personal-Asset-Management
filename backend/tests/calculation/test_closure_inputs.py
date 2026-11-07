@@ -1,6 +1,7 @@
 from dataclasses import replace
 from uuid import UUID
 from datetime import date, datetime, timezone
+import pytest
 
 from .helpers import D, DAY, context, ref
 
@@ -62,3 +63,18 @@ def test_closing_reference_keeps_yesterday_until_official_close_then_becomes_sta
     assert closing_reference_current(date(2026,11,2), datetime(2026,11,3,9,10,tzinfo=timezone.utc))
     assert not closing_reference_current(date(2026,11,2), datetime(2026,11,3,9,30,tzinfo=timezone.utc))
     assert not closing_reference_current(date(2026,12,31), datetime(2027,1,4,10,tzinfo=timezone.utc))
+
+
+@pytest.mark.parametrize('changes,want', [
+    ({'uncertain_from':date(2026,11,3)},False),
+    ({'coverage_periods':((date(2026,1,1),date(2026,11,2)),
+        (date(2026,11,4),date(2026,12,31)))},False),
+    ({'uncertain_from':date(2026,11,5)},True),
+])
+def test_closing_reference_rejects_unknown_dates_even_before_the_close_cutoff(monkeypatch,changes,want):
+    from pam.calculation.closure_inputs import closing_reference_current
+    from pam.market import trading_calendars
+    calendar=replace(trading_calendars.get_calendar('cn_interbank_bond'),
+        trading_dates=frozenset({date(2026,11,2),date(2026,11,4)}),**changes)
+    monkeypatch.setattr(trading_calendars,'get_calendar',lambda *args,**kwargs:calendar)
+    assert closing_reference_current(date(2026,11,2),datetime(2026,11,4,9,10,tzinfo=timezone.utc))is want

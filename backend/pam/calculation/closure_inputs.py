@@ -1,5 +1,5 @@
 """UDR-015 captured cash facts and explicit missing configuration, without I/O."""
-from datetime import date, time
+from datetime import date, time, timedelta
 from zoneinfo import ZoneInfo
 from uuid import UUID
 
@@ -12,12 +12,15 @@ POLICY = 'UDR015_CALCULATION_CLOSURE_V1'
 
 
 def closing_reference_current(business_date, valuation_at):
-    from pam.market.trading_calendars import get_calendar
+    from pam.market.trading_calendars import evaluate_calendar,get_calendar
     from pam.core.values import require_utc
     require_utc(valuation_at)
     local = valuation_at.astimezone(ZoneInfo('Asia/Shanghai'))
     calendar = get_calendar('cn_interbank_bond')
-    if business_date is None or not calendar.coverage_start <= business_date <= local.date() <= calendar.coverage_end:
+    if business_date is None or calendar is None or not calendar.coverage_start <= business_date <= local.date() <= calendar.coverage_end:
+        return False
+    if any(evaluate_calendar(calendar,business_date+timedelta(days=offset)).status=='UNKNOWN'
+            for offset in range((local.date()-business_date).days+1)):
         return False
     expected = max((day for day in calendar.trading_dates if day < local.date()
         or day == local.date() and local.time() >= time(17,15)), default=None)

@@ -226,7 +226,7 @@ def check_job_scope(profile, context, operation):
 def _configured_freshness(day, at, parameters, scope):
     """Use accepted dates and exact covered market rules, never NAV deadline guesses."""
     from pam.market.freshness import DataEvaluation
-    from pam.market.trading_calendars import get_calendar
+    from pam.market.trading_calendars import evaluate_calendar,get_calendar
     require_utc(at)
     today=at.astimezone(ZoneInfo('Asia/Shanghai')).date()
     if day is None:return DataEvaluation('MISSING','NO_ACCEPTED_OBSERVATION',None)
@@ -253,6 +253,9 @@ def _configured_freshness(day, at, parameters, scope):
         local_today=at.astimezone(ZoneInfo(calendar.timezone)).date()
         if day>local_today:return DataEvaluation('MISSING','FUTURE_INPUT_DATE',day)
         if not calendar.coverage_start<=day<=local_today<=calendar.coverage_end:
+            return DataEvaluation('STALE','CALENDAR_UNKNOWN',day)
+        if any(evaluate_calendar(calendar,day+timedelta(days=offset)).status=='UNKNOWN'
+                for offset in range((local_today-day).days+1)):
             return DataEvaluation('STALE','CALENDAR_UNKNOWN',day)
         # TRADING_DAYS measures elapsed business-date labels. This policy has no
         # intraday disclosure cutoff and cannot stand in for DISCLOSURE_CADENCE.

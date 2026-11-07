@@ -71,3 +71,23 @@ def test_known_calendar_does_not_extrapolate_trading_age_into_next_year():
         'freshness.abc_quote.max_age': {'value': 10}}
     result = _configured_freshness(date(2026, 12, 31), datetime(2027, 1, 4, 4, tzinfo=timezone.utc), parameters, 'abc_quote')
     assert (result.status, result.reason) == ('STALE', 'CALENDAR_UNKNOWN')
+
+
+@pytest.mark.parametrize('day,changes,status,reason', [
+    (date(2026,11,2), {'uncertain_from':date(2026,11,3)}, 'STALE', 'CALENDAR_UNKNOWN'),
+    (date(2026,11,4), {'uncertain_from':date(2026,11,4)}, 'STALE', 'CALENDAR_UNKNOWN'),
+    (date(2026,11,2), {'coverage_periods':((date(2026,1,1),date(2026,11,2)),
+        (date(2026,11,4),date(2026,12,31)))}, 'STALE', 'CALENDAR_UNKNOWN'),
+    (date(2026,11,2), {'uncertain_from':date(2026,11,5)}, 'FRESH', 'WITHIN_CONFIGURED_AGE'),
+])
+def test_trading_freshness_rejects_any_unknown_date_in_the_accepted_interval(monkeypatch,day,changes,status,reason):
+    from dataclasses import replace
+    from pam.jobs.trial_runtime import _configured_freshness
+    from pam.market import trading_calendars
+    calendar=replace(trading_calendars.get_calendar('cn_sse'),**changes)
+    monkeypatch.setattr(trading_calendars,'get_calendar',lambda *args,**kwargs:calendar)
+    parameters={'freshness.equity_market.basis':{'value':'TRADING_DAYS'},
+        'freshness.equity_market.max_age':{'value':10},
+        'freshness.equity_market.calendar':{'value':'cn_sse'}}
+    result=_configured_freshness(day,datetime(2026,11,4,4,tzinfo=timezone.utc),parameters,'equity_market')
+    assert (result.status,result.reason)==(status,reason)
