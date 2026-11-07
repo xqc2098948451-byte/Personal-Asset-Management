@@ -172,6 +172,7 @@ def fund_pool(ctx, query):
         current_metadata_row = metadata.get(member.parent_code)
         share_metadata = current_metadata_row.payload['shares'].get(member.share_code) if current_metadata_row else None
         row.update(share_name=share_metadata['share_name'] if share_metadata else None,
+            manager_name=(current_metadata_row.payload.get('manager_name') or row['manager_name']) if current_metadata_row else row['manager_name'],
             fund_name=current_metadata_row.payload['fund_name'] if current_metadata_row else None,
             metadata_identity=str(current_metadata_row.pk) if current_metadata_row else None,
             metadata_observed_at=current_metadata_row.observed_at.isoformat() if current_metadata_row else None)

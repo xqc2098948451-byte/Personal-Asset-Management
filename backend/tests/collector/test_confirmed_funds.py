@@ -266,47 +266,22 @@ class DetailFixtureClient:
         return PublicResponse(body, {'content-type': 'text/html' if request.kind == 'detail' else 'application/json'}, request.url, NOW)
 
 
-def test_metadata_real_check_uses_23_detail_requests_and_preserves_original_fact_date(env):
+@pytest.mark.parametrize('changed', [False, True])
+def test_legacy_qualification_recheck_is_skipped_without_fetch_or_new_facts(env, changed):
     mod = api()
     from pam.market.collection_reports import write_collection_report, read_collection_reports
     profile = SimpleNamespace(data_root=env['store'].root.parent)
-    client = DetailFixtureClient(); operations = []
-    context = collection_context(env, 'fund-universe-refresh')
-    collector = mod.ConfirmedFundCollectors(env['store'], env['owners'], scope_checker=lambda ctx, op: operations.append(op),
-        clock=lambda: NOW, client=client, reporter=lambda ctx, report: write_collection_report(profile, ctx, report))
-    outcome = collector.universe(context)
-    assert outcome.complete and len(client.calls) == 23
-    report = read_collection_reports(profile)['SOURCE02']
-    assert report['status'] == 'UNCHANGED_RECONFIRMED' and report['counts']['published'] == 0
-    assert len(report['items']) == 79 and len(report['evidence_refs']) == 23
-    assert report['schema_version'] == 2 and len(report['requests']) == 23
-    wrong_query = json.loads(json.dumps(report)); wrong_query['requests'][0]['request_sha256'] = '0'*64
-    with pytest.raises(ValueError, match='request'):
-        write_collection_report(profile, context, wrong_query)
-    assert report['business_dates'] == ['2026-10-18']
-    assert report['checked_at'].startswith('2026-10-30')
-    assert operations.count('wire') >= 23 and 'publication' in operations
-    snapshot = collector.universe_store.current()
-    assert snapshot.publication_version_date == date(2026, 10, 18)
-    assert snapshot.members.count() == 79
-    repaint = json.loads(json.dumps(report)); repaint['business_dates'] = ['2026-10-30']
-    with pytest.raises(ValueError, match='business'):
-        write_collection_report(profile, context, repaint)
-
-
-def test_unknown_current_legal_document_keeps_archived_metadata_and_reports_failed(env):
-    mod = api()
-    from pam.market.collection_reports import write_collection_report, read_collection_reports
-    from pam.jobs.market_refresh import MarketJobFailure
-    profile = SimpleNamespace(data_root=env['store'].root.parent)
+    client = DetailFixtureClient(changed=changed)
     context = collection_context(env, 'fund-universe-refresh')
     collector = mod.ConfirmedFundCollectors(env['store'], env['owners'], scope_checker=lambda ctx, op: None,
-        clock=lambda: NOW, client=DetailFixtureClient(changed=True),
-        reporter=lambda ctx, report: write_collection_report(profile, ctx, report))
-    with pytest.raises(MarketJobFailure): collector.universe(context)
+        clock=lambda: NOW, client=client, reporter=lambda ctx, report: write_collection_report(profile, ctx, report))
+    assert collector.universe(context).complete
+    assert client.calls == []
     report = read_collection_reports(profile)['SOURCE02']
-    assert report['status'] == 'FAILED' and report['counts']['failed'] == 79
-    assert report['counts']['published'] == 0 and collector.universe_store.current().members.count() == 79
+    assert report['status'] == 'SKIPPED'
+    assert report['reason'] == 'OWNER_DISABLED_DIRECT_SALES_COLLECTION'
+    assert report['counts']['requested'] == report['counts']['published'] == 0
+    assert collector.universe_store.current() is None
 
 
 def test_unknown_fc_announcement_keeps_original_constraint_checks_and_facts(env):

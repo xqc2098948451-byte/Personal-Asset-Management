@@ -107,7 +107,8 @@ def live_research_snapshot():
             eid_fund_id=lead['eid_fund_id'], review_flag=lead['review_flag'],
             status='DETAIL_VERIFIED' if revision else 'UNVERIFIED',
             issue=None if revision else 'OFFICIAL_PROFILE_NOT_COLLECTED',
-            fund_name=profile['fund_name'] if profile else None, shares=shares))
+            fund_name=profile['fund_name'] if profile else None,
+            manager_name=profile.get('manager_name') if profile else None, shares=shares))
     result = dict(schema_version='dividend-research-v1', operational=True, purpose='LIVE_OFFICIAL_DATA',
         observed_on=observed.date().isoformat() if observed else None,
         screening_date=scope['screened_on'], candidate_leads=len(records), collected_leads=len(records),

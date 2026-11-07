@@ -5,6 +5,7 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 
 from .eid_transport import HOST, MAX_BYTES, _HTML
 from .fund_live_nav import parse_detail_bindings
+from .fund_metadata_fields import manager_name
 
 PARSER_VERSION = 'EID_FUND_DISCLOSURE_V2'
 
@@ -18,7 +19,9 @@ def parse_metadata(parent, body):
     fields = {}
     for node in tree.walk():
         key = node.attrs.get('id', '')
-        if key.startswith('sp_'):
+        # Owner stopped direct-sales eligibility collection. Keep only the
+        # identity fields this product projection actually consumes.
+        if key in ('sp_fundCode','sp_fundName'):
             if key in fields: raise ValueError('Duplicate current metadata field.')
             fields[key] = node.text()
     if fields.get('sp_fundCode') != parent or not fields.get('sp_fundName'):
@@ -57,6 +60,7 @@ def parse_metadata(parent, body):
     if len(documents) > 2048: raise ValueError('Current document list exceeds bound.')
     return dict(schema_version=2, kind='FUND_METADATA', parent_code=parent,
         fund_id=data['parents'][parent]['fund_id'], fund_name=fields['sp_fundName'],
+        manager_name=manager_name(body),
         shares=shares, documents=[documents[k] for k in sorted(documents, key=int)],
         explicit_source_fields=fields)
 

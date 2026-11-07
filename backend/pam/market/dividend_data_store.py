@@ -10,10 +10,12 @@ from .fund_return_store import digest, source_kind
 
 def profile_from_detail(parent, body, *, observed_on):
     from .dividend_live_nav import catalog, parse_detail, exact_navs
+    from .fund_metadata_fields import manager_name
     identity = catalog()['parents'][parent]
     # Verify exact approved share identities; display names may change.
     exact_navs(parent, body, observed_on=observed_on)
     value = parse_detail(body, parent=parent, fund_id=identity['eid_fund_id'], observed_on=observed_on)
+    value['manager_name'] = manager_name(body)
     expected = {code for code, row in catalog()['shares'].items() if row['parent_code'] == parent}
     value['unadmitted_share_codes'] = sorted(s['code'] for s in value['shares'] if s['code'] not in expected)
     value['shares'] = [{k: s[k] for k in ('code', 'share_name', 'classification')}
@@ -39,7 +41,10 @@ def validate_revision(row):
                 or p['parent_code'] != row.key
                 or p['eid_fund_id'] != data['parents'][row.key]['eid_fund_id']
                 or parse_qs(urlsplit(row.evidence.request_url).query) != {'fundId': [p['eid_fund_id']]}
-                or set(p) != {'parent_code', 'eid_fund_id', 'fund_name', 'shares', 'unadmitted_share_codes'}
+                or set(p) not in ({'parent_code', 'eid_fund_id', 'fund_name', 'shares', 'unadmitted_share_codes'},
+                    {'parent_code', 'eid_fund_id', 'fund_name', 'shares', 'unadmitted_share_codes', 'manager_name'})
+                or p.get('manager_name') is not None and
+                    (type(p['manager_name']) is not str or not p['manager_name'].strip() or len(p['manager_name'])>256)
                 or not p['fund_name']):
             raise ValueError('DIVIDEND_PROFILE_IDENTITY')
         expected = {code for code, s in data['shares'].items() if s['parent_code'] == row.key}

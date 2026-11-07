@@ -26,14 +26,14 @@ describe('fund pool presentation and centralized risk', () => {
   it('switches horizontal index buttons, preserves filters and shows confirmed names without valuation binding columns', async () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
     const group = w.get('[role="group"][aria-label="基金池指数范围"]')
-    expect(group.findAll('button').map(b => b.text())).toEqual(['标普500', '纳斯达克100'])
+    expect(group.findAll('button').map(b => b.text())).toEqual(['标普500', '纳斯达克100', 'A股红利'])
     expect(group.get('button[aria-pressed="true"]').text()).toBe('标普500')
     await w.get('[aria-label="基金池申购状态"]').setValue('LIMITED')
     await group.findAll('button')[1]!.trigger('click'); await flushPromises()
     expect(group.get('button[aria-pressed="true"]').text()).toBe('纳斯达克100')
     expect((w.get('[aria-label="基金池申购状态"]').element as HTMLSelectElement).value).toBe('LIMITED')
     await w.get('[aria-label="基金池申购状态"]').setValue('ALL'); await flushPromises()
-    const table = w.get('[aria-label="官方直销份额池"]')
+    const table = w.get('[aria-label="基金池份额"]')
     expect(table.text()).toContain('大成纳斯达克100ETF联接(QDII)A')
     expect(table.text()).not.toContain('估值输入关系')
     expect(table.text()).not.toContain('来源 2026-')
@@ -43,7 +43,7 @@ describe('fund pool presentation and centralized risk', () => {
     const pool = clone(wire.assets.pool); pool.data.members = pool.data.members.filter(r => r.share_code === '000834')
     pool.data.members[0]!.share_class = 'FORGED'; pool.pagination.count = 1
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool }) }, global: { stubs } }); await flushPromises()
-    expect(w.get('[aria-label="官方直销份额池"]').text()).toContain('名称未提供')
+    expect(w.get('[aria-label="基金池份额"]').text()).toContain('名称未提供')
     expect(w.text()).not.toContain('大成纳斯达克100ETF联接(QDII)A'); w.unmount()
   })
   it.each([EquityView, BondsView, GoldView, CashView])('omits repeated risk panels and risk requests from an asset page', async view => {

@@ -21,7 +21,7 @@ def test_official_report_deviation_read_is_owner_only_and_does_not_fetch(strateg
     response = dividend_returns(request(owner))
     assert response.status_code == 200
     body = json.loads(response.content)
-    assert body['schema_version'] == 'dividend-report-deviation-v1'
+    assert body['schema_version'] == 'dividend-unified-return-v2'
     assert len(body['rows']) == 149
     assert all(row['deviation_pp'] is None and row['status'] == 'PENDING' for row in body['rows'])
     assert dividend_returns(request(owner, '?kind=unknown')).status_code == 400

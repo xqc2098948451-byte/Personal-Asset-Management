@@ -140,8 +140,8 @@ def test_packaged_universe_and_constraints_publish_exact_complete_scope(env):
     from pam.jobs.lease import release
     jobs, definitions = api(env)
     jobs.clock = lambda: NOW + timedelta(days=7)  # Accepted SOURCE02/04 artifacts postdate the NAV fixture.
-    context, _ = execute(jobs, definitions, 'fund-universe-refresh')
-    release(context.token)
+    from pam.market.adapters.fund_universe import load_packaged
+    jobs.universe.publish(load_packaged(), reader=jobs.reader, created_at=jobs.clock())
     snapshot = jobs.universe.current()
     assert snapshot.members.count() == 79
     assert snapshot.members.values('parent_code').distinct().count() == 23
@@ -159,6 +159,16 @@ def test_unadmitted_reference_and_conditional_fx_are_explicit_skips(env):
     assert outcome.complete and outcome.last_success_data_date is None
     run = JobRun.objects.get(pk=context.ref.run_id)
     assert run.checkpoint['reason'] == 'SKIPPED_SOURCE_NOT_ADMITTED'
+
+
+def test_direct_sales_refresh_is_owner_disabled_without_creating_qualification_facts(env):
+    from pam.jobs.models import JobRun
+    jobs,definitions=api(env)
+    context,outcome=execute(jobs,definitions,'fund-universe-refresh')
+    assert outcome.complete
+    assert jobs.universe.current() is None
+    run=JobRun.objects.get(pk=context.ref.run_id)
+    assert run.checkpoint['reason']=='OWNER_DISABLED_DIRECT_SALES_COLLECTION'
     assert run.result['accepted'] == 0 and run.result['skipped'] == 1
     assert not env['m'].Observation.objects.exists()
 
@@ -346,8 +356,8 @@ def test_incomplete_offline_candidates_preserve_both_complete_publications(env, 
     from pam.jobs.models import SchedulerLease
     jobs, definitions = api(env)
     jobs.clock = lambda: NOW+timedelta(days=7)
-    context, _ = execute(jobs, definitions, 'fund-universe-refresh')
-    release(context.token)
+    from pam.market.adapters.fund_universe import load_packaged
+    jobs.universe.publish(load_packaged(), reader=jobs.reader, created_at=jobs.clock())
     context, _ = execute(jobs, definitions, 'purchase-constraint-refresh')
     release(context.token)
     snapshot = jobs.universe.current()
@@ -356,9 +366,11 @@ def test_incomplete_offline_candidates_preserve_both_complete_publications(env, 
     complete_c = market_refresh.constraint_candidate()
     monkeypatch.setattr(market_refresh, 'universe_candidate', lambda: replace(complete_u, members=complete_u.members[:-1]))
     monkeypatch.setattr(market_refresh, 'constraint_candidate', lambda: replace(complete_c, facts=complete_c.facts[:-1]))
-    for key in ('fund-universe-refresh', 'purchase-constraint-refresh'):
-        with pytest.raises(ValueError):
-            execute(jobs, definitions, key, slot=NOW+timedelta(hours=1))
+    context, outcome = execute(jobs, definitions, 'fund-universe-refresh', slot=NOW+timedelta(hours=1))
+    assert outcome.complete  # Disabled even when a changed legacy candidate is offered.
+    release(context.token)
+    with pytest.raises(ValueError):
+        execute(jobs, definitions, 'purchase-constraint-refresh', slot=NOW+timedelta(hours=1))
     assert jobs.universe.current().pk == snapshot.pk
     assert jobs.constraints.current().manifest_hash == constraints.manifest_hash
     assert env['m'].PurchaseConstraintObservation.objects.count() == 79

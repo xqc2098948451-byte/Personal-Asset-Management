@@ -352,27 +352,13 @@ class ConfirmedFundCollectors:
         return current
 
     def universe(self, context):
-        started = self._begin(context, 'SOURCE02')
-        if started is None: return JobOutcome(True)
-        baseline = self._baseline_universe(context)
-        refs = [dict(kind='universe', id=str(baseline.pk))]
-        items, evidence, requested, received = [], [], 0, 0
-        for parent, target in _catalog['parents'].items():
-            requested += 1
-            try:
-                request = EIDRequest.detail(parent)
-                source, response = self._fetch(context, request, 'eid-detail-' + parent); received += 1
-                ev = self._archive(source, response, request); evidence.append(ev)
-                if detail_signature(response.body) != target['detail']:
-                    raise ValueError('METADATA_OR_LEGAL_CHANGE_PENDING_PARSE')
-                for code in target['share_codes']:
-                    items.append(self._item(code, 'UNCHANGED_RECONFIRMED', day=baseline.publication_version_date,
-                        evidence=(ev,), refs=refs, reason='ORIGINAL_FACT_DATES_RETAINED'))
-            except (ValueError, httpx.HTTPError, PermissionError, KeyError):
-                for code in target['share_codes']:
-                    items.append(self._item(code, 'FAILED', day=baseline.publication_version_date,
-                        refs=refs, reason='METADATA_OR_LEGAL_CHANGE_PENDING_PARSE'))
-        return self._finish(context, 'SOURCE02', started, items, evidence, refs, requested=requested, received=received)
+        # This legacy lane only rechecked archived direct-sales qualification.
+        # LiveFundCollectors overrides it with the independent metadata reader.
+        self.scope_checker(context, 'callback')
+        if self.reporter is not None:
+            self.reporter(context, make_collection_report(context, 'SOURCE02', 'SKIPPED',
+                attempted_at=self.clock(), reason='OWNER_DISABLED_DIRECT_SALES_COLLECTION'))
+        return JobOutcome(True)
 
     def constraints(self, context):
         started = self._begin(context, 'SOURCE04')

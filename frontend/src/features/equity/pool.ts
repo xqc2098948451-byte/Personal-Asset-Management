@@ -34,7 +34,8 @@ export function filterPool(members: ReturnType<typeof poolMember>[], status: str
   return members.filter(row => {
     const currentStatus = ['OPEN', 'LIMITED', 'SUSPENDED'].includes(row.purchase_status ?? '') ? row.purchase_status : 'UNKNOWN'
     const provided = row.limit_text !== null && row.limit_text.trim() !== ''
+    const unlimited = provided && /^(不限额|无限额|不限|不设上限)$/.test(row.limit_text!.trim())
     return (status === 'ALL' || currentStatus === status)
-      && (limit === 'ALL' || (limit === 'PROVIDED' ? provided : !provided))
+      && (limit === 'ALL' || (limit === 'UNLIMITED' ? unlimited : limit === 'PROVIDED' ? provided && !unlimited : !provided))
   })
 }

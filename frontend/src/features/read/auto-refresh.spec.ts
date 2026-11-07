@@ -28,7 +28,7 @@ function setup(load?: () => Promise<unknown>) {
 describe('automatic page reads', () => {
   it('keeps fund-pool pagination through the temporary batch mismatch between related reads', async () => {
     let updating = false, release!: () => void
-    const fallback = fixtureTransport(), members = Array.from({ length: 57 }, (_, i) => ({ ...clone(wire.assets.pool.data.members[0]!), share_code: String(500000 + i), target_index: 'sp500' }))
+    const fallback = fixtureTransport(), members = Array.from({ length: 57 }, (_, i) => ({ ...clone(wire.assets.pool.data.members.find(row => row.currency === 'CNY')!), share_code: String(500000 + i), target_index: 'sp500' }))
     const transport: ReadTransport = { async request<T>(path: string) {
       if (path === '/api/v1/equity/') {
         const equity = clone(wire.assets.equity); if (updating) equity.data_generation++

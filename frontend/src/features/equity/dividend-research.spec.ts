@@ -36,17 +36,17 @@ const returnsBody = { schema_version: 'dividend-unified-return-v2', period: '202
     benchmark_source_url: n === 0 ? 'https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00922' : null,
     benchmark_base_date: n === 0 ? '2026-06-30' : null, benchmark_end_date: n === 0 ? '2026-09-30' : null })) }
 
-it('shows dated exact-share NAV and sorts operating fees with unknown values last', async () => {
+it('omits NAV and sorts comprehensive fees with unknown values last', async () => {
   const calls: string[] = []
   const transport = { async request<T = unknown>(path: string): Promise<T> {
     calls.push(path); return (path.includes('dividend-returns') ? returnsBody : body) as T } }
   const w = mount(DividendResearch, { props: { transport } })
   await flushPromises()
-  expect(calls).toEqual(['/api/v1/equity/dividend-research/', '/api/v1/equity/dividend-returns/?kind=quarter&mode=TRACKED_TOTAL_RETURN'])
-  expect(w.text()).toContain('2026-11-06')
-  expect(w.text()).toContain('1.2500')
-  expect(w.text()).toContain('+1.45 个百分点')
-  expect(w.text()).toContain('未核验')
+  expect(calls).toHaveLength(3)
+  expect(w.text()).not.toContain('2026-11-06')
+  expect(w.text()).not.toContain('1.2500')
+  expect(w.text()).toContain('+1.45')
+  expect(w.text()).toContain('—')
   const codes = () => w.findAll('tbody tr').map(row => row.get('th').text().slice(0, 6))
   expect(codes()).toEqual(['000001', '000002', '000003'])
   await w.get('button[aria-label="按基金运作综合费率升序排序"]').trigger('click')

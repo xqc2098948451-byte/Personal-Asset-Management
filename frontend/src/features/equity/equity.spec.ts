@@ -18,7 +18,7 @@ describe('equity page contract', () => {
     const row = w.findAll('tr').find(item => item.find('th').text().startsWith(pool.data.members[0]!.share_code))!
     for (const value of ['1.234', '2026-10-28', '2026-10-30']) expect(row.text()).not.toContain(value)
     expect(w.get('.pool-table thead').text()).not.toContain('候选净值 / 业务日')
-    expect(w.findAll('h2')).toHaveLength(7)
+    expect(w.findAll('h2')).toHaveLength(5)
     w.unmount()
   })
   it.each(['040047', '040048'])('hides excluded USD share %s without changing its source record', async code => {
@@ -32,8 +32,8 @@ describe('equity page contract', () => {
   it('renders holdings, plans, pool evidence levels and independent strategy/execution states', async () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.findAll('h2').map(node => node.text())).toEqual(['参考行情', '基金收益对比', '总览', '持仓基金', '定投状态', '基金池', 'A 股红利指数候选'])
-    for (const value of ['官方直销资格', 'V1 规则默认', '官网当前', '计划', '50.25', '中国低波红利', '不代表实际成交']) expect(w.text()).toContain(value)
+    expect(w.findAll('h2').map(node => node.text())).toEqual(['参考行情', '总览', '持仓基金', '定投状态', '基金池'])
+    for (const value of ['计划', '50.25', '中国低波红利', '不代表实际成交']) expect(w.text()).toContain(value)
     expect(w.text()).not.toContain('权益内部配置 · 分母为权益资产')
     expect(w.text()).not.toContain('指数参考：')
     expect(w.text()).not.toContain('功能尚未开放')

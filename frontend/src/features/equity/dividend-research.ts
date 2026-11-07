@@ -22,7 +22,7 @@ const share = (value: unknown) => {
 }
 const lead = shape({ parent_code: text, index_code: text, eid_fund_id: text, review_flag: bool,
   status: oneOf('UNVERIFIED', 'DETAIL_VERIFIED', 'COLLECTED'), issue: nullable(text),
-  fund_name: nullable(text), shares: list(share) })
+  fund_name: nullable(text), manager_name: (value: unknown) => value == null ? null : text(value), shares: list(share) })
 
 export function decodeDividendResearch(value: unknown) {
   const input = record(value)

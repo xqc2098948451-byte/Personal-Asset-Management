@@ -16,6 +16,26 @@ def test_operational_api_without_collection_does_not_leak_research_values(env):
     shares = [s for p in result['records'] for s in p['shares']]
     assert len(shares) == 149
     assert all(s['fee'] is None and s['nav'] is None and s['profile_status'] == 'MISSING' for s in shares)
+    assert all(p.get('manager_name') is None for p in result['records'])
+
+
+def test_manager_is_collected_from_same_profile_body_and_old_revisions_remain_valid(env,monkeypatch):
+    from pam.market.dividend_data_store import profile_from_detail,publish_revision
+    monkeypatch.setattr('django.utils.timezone.now',lambda:SLOT)
+    body=detail('009051')+('<table><tr><td>基金管理人</td><td>示例基金管理有限公司</td></tr></table>').encode()
+    evidence=archive_evidence(body=body,
+        url='http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=7756',
+        captured_at=SLOT,store=env['store'],write_guard=lambda:None)
+    payload=profile_from_detail('009051',body,observed_on=SLOT.date())
+    assert payload.get('manager_name')=='示例基金管理有限公司'
+    old=dict(payload);old.pop('manager_name')
+    old_row=publish_revision('PROFILE','009051',old,evidence,observed_at=SLOT)
+    old_row.clean()
+    new_row=publish_revision('PROFILE','009051',payload,evidence,observed_at=SLOT+timedelta(seconds=1))
+    monkeypatch.setattr('django.utils.timezone.now',lambda:SLOT+timedelta(seconds=2))
+    record=next(p for p in live_research_snapshot()['records'] if p['parent_code']=='009051')
+    assert record['manager_name']=='示例基金管理有限公司'
+    assert new_row.pk!=old_row.pk
 
 
 def test_profile_revision_bound_to_original_deduplicates_and_updates_name(env, monkeypatch):

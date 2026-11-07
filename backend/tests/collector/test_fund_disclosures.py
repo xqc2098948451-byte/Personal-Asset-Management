@@ -4,6 +4,21 @@ import importlib
 import pytest
 
 
+def test_metadata_collects_named_manager_but_not_direct_sales_qualification():
+    body=detail().replace(b'</span>', b'</span>', 1)+(
+        '<table><tr><td>基金管理人</td><td>示例基金管理有限公司</td></tr></table>'
+        '<span id="sp_directSalesEligibility">个人直销资格已确认</span>').encode()
+    parsed=api().parse_metadata('000834',body)
+    assert parsed.get('manager_name')=='示例基金管理有限公司'
+    assert 'sp_directSalesEligibility' not in parsed['explicit_source_fields']
+
+
+def test_ambiguous_manager_is_unknown_instead_of_inferred_from_fund_name():
+    body=detail()+('<table><tr><td>基金管理人</td><td>管理人甲</td></tr>'
+        '<tr><td>基金管理人</td><td>管理人乙</td></tr></table>').encode()
+    assert api().parse_metadata('000834',body).get('manager_name') is None
+
+
 def api():
     return importlib.import_module('pam.market.fund_disclosures')
 
@@ -83,3 +98,15 @@ def test_newer_unparsed_notice_does_not_disappear_when_an_older_announced_future
     unknown=event('new-unknown','2026-11-01','UNKNOWN',source_date='2026-11-01')
     result=api().select_constraint_events([future,unknown],code='000834',currency='CNY',on_date=date(2026,11,11))
     assert result['status']=='UNKNOWN'
+
+
+def test_legacy_confirmed_qualification_check_is_disabled_before_claim_or_network():
+    from types import SimpleNamespace
+    from pam.market.confirmed_funds import ConfirmedFundCollectors
+    collector = ConfirmedFundCollectors.__new__(ConfirmedFundCollectors)
+    collector.scope_checker = lambda context, operation: None
+    collector.reporter = None
+    def forbidden(*args, **kwargs):
+        raise AssertionError('Qualification refresh must not claim a collection batch')
+    collector._begin = forbidden
+    assert collector.universe(SimpleNamespace()).complete

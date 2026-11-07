@@ -216,13 +216,10 @@ class MarketRefreshJobs:
         return self._outcome(context)
 
     def fund_universe(self, context):
-        self._start(context)
-        key = 'universe-complete'
-        if not self._done(context, key):
-            candidate = universe_candidate()
-            self.universe.publish(candidate, reader=self.reader, created_at=self.clock(),
-                _commit=self._writer(context, key, 'universe'))
-        return self._outcome(context)
+        # Historical qualification snapshots remain immutable. The live EID
+        # collector owns current product names/managers; do not disable that
+        # metadata/fee lane when stopping this legacy eligibility refresher.
+        return self._skip(context, 'OWNER_DISABLED_DIRECT_SALES_COLLECTION')
 
     def purchase_constraints(self, context):
         self._start(context)
