@@ -127,3 +127,11 @@ def test_forward_dividend_report_due_day_retains_all_five_rounds(policy):
     activate(policy)
     from pam.jobs.collection_schedule import slots
     assert len(slots('dividend-returns',date(2026,11,8)))==5
+
+
+@pytest.mark.parametrize('effective,slot',[('2026-11-08T13:00:00Z','2026-11-08T13:00:00Z'),
+    ('2026-11-09T10:05:00Z','2026-11-09T10:00:00Z')])
+def test_report_consumer_uses_same_actual_slot_policy(policy,effective,slot):
+    policy.install_policy(policy.expected_manifest(utc(effective).isoformat()))
+    from pam.market.dividend_return_collection import selected_periods
+    assert selected_periods(utc(slot))

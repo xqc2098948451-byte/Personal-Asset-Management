@@ -28,7 +28,7 @@ def selected_periods(slot):
     report_at = local.replace(hour=20).astimezone(timezone.utc)
     periods = target_periods(report_at)
     from pam.jobs.collection_schedule import dividend_report_due
-    due = list(periods) if dividend_report_due(local.date()) else []
+    due = list(periods) if dividend_report_due(local.date(),at=slot) else []
     return tuple(due)
 
 
