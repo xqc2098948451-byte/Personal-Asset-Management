@@ -196,6 +196,8 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
 def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
     from .adapters.fund_nav import FundNAVAdapter
     from .http import PublicResponse
+    from .models import Observation
+    from .contracts import canonical
     run = _Run('nav', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
     manager = FundNAVAdapter(store, owners, validation_mode='NORMAL_V2')
     for parent in run.ordered():
@@ -206,6 +208,7 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
                 body = store.read(evidence.body_id)
                 profile = profile_from_detail(parent, body, observed_on=run.today)
                 previous = latest_revision('PROFILE', parent, utc_now())
+                changed = previous is None or previous.payload != profile
                 publish_revision('PROFILE', parent, profile, evidence, observed_at=utc_now(), write_guard=run.business_writing)
                 navs = exact_navs(parent, body, observed_on=run.today)
                 if not navs:
@@ -218,11 +221,16 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
                     if not currency_verified(code, at=utc_now()):
                         run.totals['identity_pending'] += 1
                         continue
+                    contract = resolve_contract(code)
+                    if not Observation.objects.filter(source__identifier=contract.spec.identifier,
+                            source__version=contract.spec.version, semantic_key=contract.key, as_of_date=nav.as_of_date,
+                            payload_hash=sha256(canonical(nav.payload()).encode()).hexdigest()).exists():
+                        changed = True
                     row, status = publish_nav(code, nav, body, response, store=store, manager=manager, write_guard=run.business_writing)
                     if status != 'ACCEPTED':
                         raise ValueError('GOLD_NAV_CONFLICT')
                     run.totals['accepted'] += 1
-                unchanged = cached or previous is not None and previous.payload == profile and previous.evidence_id == evidence.pk
+                unchanged = not changed
                 pending = any(code != '000307' and not currency_verified(code, at=utc_now()) for code in navs)
                 run.finish(attempt, evidence, 'FAILED' if pending else 'UNCHANGED' if unchanged else 'SUCCEEDED',
                            'CURRENCY_IDENTITY_PENDING' if pending else 'NAV_PARSED')
@@ -333,25 +341,46 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
     from .fund_return_parsers import parse_report_catalogue, extract_report_pdf
     from .gold_returns import parse_report
     from .gold_store import identity_from_report
+    from .fund_return_models import FundReturnResult
     run = _Run('report', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
     periods = target_periods(slot)
     for parent in run.ordered():
         item = run.get(GoldEIDRequest('report', parent))
         if item:
             attempt, evidence, cached = item
+            catalog_ok = False
             try:
                 reports = parse_report_catalogue(parent, store.read(evidence.body_id), run.today, allowed_parents=run.parents)
                 run.finish(attempt, evidence, 'UNCHANGED' if cached else 'SUCCEEDED', 'REPORT_CATALOG_PARSED')
+                catalog_ok = True
             except ERRORS:
                 run.finish(attempt, evidence, 'FAILED', 'REPORT_CATALOG_INVALID')
                 reports = []
             for period in periods:
                 versions = [r for r in reports if r['period'] == period]
                 if not versions:
+                    # Only this successful, period-specific absence may say not disclosed.
+                    if not catalog_ok:
+                        continue
+                    period_check = run.claim('gold-report/period/' + parent + '/' + period + '/none')
+                    if period_check:
+                        run.finish(period_check, evidence, 'SUCCEEDED', 'REPORT_NOT_DISCLOSED')
                     continue
                 selected = max(versions, key=lambda r: (r['publication_date'], int(r['instance_id'])))
-                item = run.get(GoldEIDRequest('document', parent, offset=int(selected['instance_id'])), cached=True)
+                # The durable claim itself records discovery even if the process
+                # stops before a document/terminal can be produced.
+                period_check = run.claim('gold-report/period/' + parent + '/' + period + '/' + selected['instance_id'])
+                if period_check is None:
+                    continue
+                request = GoldEIDRequest('document', parent, offset=int(selected['instance_id']))
+                item = run.get(request, cached=True)
                 if item is None:
+                    url = request.url.replace('https://', 'http://', 1)
+                    key = 'gold-report/document/' + parent + '/' + sha256(url.encode()).hexdigest()
+                    failed = FundReturnResult.objects.filter(attempt__request_key=key,
+                        attempt__slot_at=slot, status='FAILED').exists()
+                    run.finish(period_check, evidence, 'FAILED' if failed else 'UNCHANGED',
+                               'REPORT_READ_FAILED' if failed else 'REPORT_DOCUMENT_PENDING')
                     continue
                 parsing, report, cached = item
                 try:
@@ -366,23 +395,33 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
                             ok = any(r.payload['status'] == 'AVAILABLE' for r in saved)
                             run.finish(parsing, report, 'UNCHANGED' if ok else 'FAILED',
                                        'REPORT_PARSED' if ok else 'REPORT_INCOMPLETE')
+                            run.finish(period_check, report, 'UNCHANGED' if ok else 'FAILED',
+                                       'REPORT_PARSED' if ok else 'REPORT_INCOMPLETE')
                             continue
                     text = extract_report_pdf(store.read(report.body_id))
                     payloads = parse_report(parent, period, text,
                                             publication_date=selected['publication_date'])
+                    identity_failed = False
                     for payload in payloads:
                         identity = identity_from_report(payload, text)
-                        if identity:
-                            publish_revision('PROFILE', 'share:' + payload['share_code'], identity, report,
-                                             observed_at=utc_now(), write_guard=run.business_writing)
+                        if identity is None:
+                            identity_failed = True
+                            run.totals['identity_pending'] += 1
+                            continue
+                        publish_revision('PROFILE', 'share:' + payload['share_code'], identity, report,
+                                         observed_at=utc_now(), write_guard=run.business_writing)
                         publish_revision('RETURN', payload['share_code'] + ':' + period, payload, report,
                                          observed_at=utc_now(), write_guard=run.business_writing)
                         run.totals['published'] += 1
-                    ok = any(p['status'] == 'AVAILABLE' for p in payloads)
+                    ok = not identity_failed and any(p['status'] == 'AVAILABLE' for p in payloads)
                     run.finish(parsing, report, ('UNCHANGED' if cached else 'SUCCEEDED') if ok else 'FAILED',
+                               'REPORT_PARSED' if ok else 'REPORT_INCOMPLETE')
+                    run.finish(period_check, report, ('UNCHANGED' if cached else 'SUCCEEDED') if ok else 'FAILED',
+                               'REPORT_SHARE_IDENTITY_UNVERIFIED' if identity_failed else
                                'REPORT_PARSED' if ok else 'REPORT_INCOMPLETE')
                 except ERRORS:
                     run.finish(parsing, report, 'FAILED', 'REPORT_PARSE_FAILED')
+                    run.finish(period_check, report, 'FAILED', 'REPORT_PARSE_UNVERIFIED')
         if getattr(run.reader, 'blocked', False):
             break
     _run_benchmarks(run)

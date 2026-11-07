@@ -121,3 +121,40 @@ RED 初始命令：
 - 本报告与测试均不代表发布、生产初采、自然轮次、整体项目/Gate/WU 验收完成。
 
 实现提交：`90c79c5a4e6c48f2e6a9c2ea5fb72aaf7e9a5e4c`（`feat(market): add source-bound gold OTC fund domain and collectors`）。报告独立提交，不改实现。
+
+## 独审修复第 1 轮（Important 1–3）
+
+基线：`7279a7dce32ce1bf2ca3521924dfa2a9224bc11b`。仅修改黄金 store/collector、两个同前缀测试文件和本报告；没有服务器/来源请求，没有子代理，没有全量测试，没有改动模型或 migration，没有处理审阅中的 Minor 历史扫描优化或后续任务。
+
+1. **报告身份准入**：报告行必须通过 `identity_from_report()` 后才发布 PROFILE/RETURN。身份不成立时跳过业务发布，保留已归档原文、文档失败终态和期间待核验终态，不能据此触发切期或共同基准采集。核验绑定精确父/代码/类别/CNY、一对一人民币代码说明及实际六列表行；人民币说明不能覆盖港币、英镑等业绩表标题。国内报告不再将无币种的“单位：元”当作人民币证据。测试同时保留代码在全文出现但类别关系错配的反例，及真实国内/QDII 报告回归。
+
+2. **期间检查状态**：新增既有不可变账本命名 `gold-report/period/<parent>/<period>/<instance|none>`，在读取文档之前持久 claim，完成后以原目录或文档 evidence 保存终态。仅成功目录检查且明确无该期链接时使用 `REPORT_NOT_DISCLOSED`；已发现但预算未到/中断时为 `REPORT_DOCUMENT_PENDING`，读取失败为 `REPORT_READ_FAILED`，解析失败为 `REPORT_PARSE_UNVERIFIED`，身份不确定为 `REPORT_SHARE_IDENTITY_UNVERIFIED`。pool 按父+所选期间读取这些状态；未完成 claim 本身也证明已经发现，不会被误报未披露。原目录/文档终态和原文均保留。`failed` 计数包含文档和逻辑期间失败终态，并非只计 HTTP 次数。
+
+3. **当前业务语义去重**：短事务内比较同 kind/key 的当前 canonical `business_hash(kind,key,payload)`；业务载荷相同则复用当前修订，本次不同原文仍归档并由检查终态引用。NAV 是否变化单独判断，不能因为 PROFILE 相同而把新 NAV 错记成 UNCHANGED。仅 HTML 标记变化时不增 PROFILE/NAV 业务快照。
+
+控制器确认的边界：当前 A 与当前 A 相同应复用；A→B→A 是真实前向业务变化，应新建当前修订，不跨过 B 复用历史 A。新增 v2 事件 hash 绑定 `schema='gold-revision-event-v2'`、id、observed_at、kind/key/payload 与原 body/url，避免最后 A 原文字节也与最初 A 相同时命中旧唯一 hash。旧 `revision_hash()` v1 算法保留，clean 接受旧 v1 与前向 v2；不改旧行的 hash/payload/FK。literal v1 原行、B、最终 A 的三修订测试验证 pool 回到 A，旧行与最终 A 都可原文 replay；不需要新字段或迁移。
+
+所有命令 cwd=`D:/PAMDIV/backend`，固定前缀为：
+```powershell
+& 'D:/Asset Manage/PAM-wu040-limited-linux-runtime-20261028/backend/.venv-overall/Scripts/python.exe' -X utf8
+```
+
+RED 命令及实际结果：
+- `-m pytest tests/collector/test_gold_funds.py tests/integration/test_gold_data.py -k 'non_cny_performance_heading or unverified_report_identity' -q` → **4 failed, 37 deselected**；非法币种仍获身份、未知/错配报告仍发布并误触发共同基准。日志 `task-1-fix1-identity-red.log`。
+- `-m pytest tests/integration/test_gold_data.py -k discovered_report_period -q` → **3 failed, 1 passed, 19 deselected**；已发现 PDF 的解析/读取/预算缺口均错误返回 REPORT_NOT_DISCLOSED。日志 `task-1-fix1-report-state-red.log`。
+- `-m pytest tests/integration/test_gold_data.py -k 'same_profile_from_different or a_b_a_reversion' -q` → **3 failed, 23 deselected**；不同原文重复生成 PROFILE，以及 A→B→A 错误返回旧 A。日志 `task-1-fix1-semantic-dedup-red.log`。
+
+对应 GREEN：
+- `-m pytest tests/collector/test_gold_funds.py tests/integration/test_gold_data.py -k 'non_cny_performance_heading or unverified_report_identity or actual_full_reports or nav_success' -q` → **8 passed, 33 deselected**，`task-1-fix1-identity-green.log`。
+- `-m pytest tests/integration/test_gold_data.py -k 'discovered_report_period or unverified_report_identity or report_collector_actual' -q` → **7 passed, 16 deselected**，`task-1-fix1-report-state-green.log`。
+- `-m pytest tests/integration/test_gold_data.py -k 'same_profile_from_different or a_b_a_reversion or independent_report_and_common or original_replay' -q` → **5 passed, 21 deselected**，`task-1-fix1-semantic-dedup-green.log`。
+
+中间有限检查 `task-1-fix1-interim.log` 为 1 failed/44 passed：测试用报告新增精确身份说明后，旧“截断 C 类业绩行”夹具误截到了身份说明。已把截断目标收窄为 `C类人民币 阶段`，保留 C 类身份但缺全年业绩的原测试意图；不是产品修复或放宽断言。
+
+最终有限回归完整命令：
+```powershell
+& 'D:/Asset Manage/PAM-wu040-limited-linux-runtime-20261028/backend/.venv-overall/Scripts/python.exe' -X utf8 -m pytest tests/collector/test_gold_funds.py tests/integration/test_gold_data.py tests/collector/test_fund_nav.py tests/unit/test_fund_return_parsers.py tests/integration/test_dividend_return_collection.py -q
+```
+实际结果：**98 passed，0 failed，0 skipped，30.21 秒**；日志 `task-1-fix1-final.log`。本批包含两个黄金文件全部测试、真实 PDF/原文、独立币种/类别、期间中断/失败、语义去重与 v1/v2 replay，以及直接受影响 NAV/报告有限回归。黄金 migration 无漂移/四触发器检查仍在该批通过。`git diff --check` 无空白错误。
+
+自审：三项 Important 的拒绝发布、状态区分和当前业务去重都有实际结果断言；失败原文/FK、旧不可变行及历史 replay 保留，JSON API 键/类型和样例不变。原 Task3 调度/备份/月度版本信号接入、SGE 实采缺口仍按前文保留；本轮没有把这些后续事项标为完成。

@@ -81,7 +81,8 @@ def report_text(period='2026Q3', benchmark='上海黄金交易所Au99.99现货�
     title = '2026年第三季度报告' if period == '2026Q3' else '2025年年度报告'
     stage = '过去三个月' if period == '2026Q3' else '过去一年'
     dates = '2026年7月1日起至9月30日止' if period == '2026Q3' else '2025年1月1日起至12月31日止'
-    return (f'易方达黄金主题 {title} 161116 007976 本报告期自{dates} 业绩比较基准：{benchmark}\n'
+    return (f'易方达黄金主题 {title} 161116 007976 本报告期自{dates} '
+            f'A类人民币份额(份额代码:161116) C类人民币份额(份额代码:007976) 业绩比较基准：{benchmark}\n'
             f'3.2.1基金份额净值增长率 A类人民币 阶段 {stage} 12.345% 1.2% 11.111% 1.1% 1.234% 0.1% '
             f'C类人民币 阶段 {stage} 12.100% 1.2% 11.111% 1.1% 0.989% 0.1% 3.2.2其他')
 
@@ -210,3 +211,12 @@ def test_full_report_parser_rejects_summary_even_with_performance_table():
     text = report_text().replace('2026年第三季度报告', '2026年第三季度报告摘要')
     with pytest.raises(ValueError):
         parse_report('161116', '2026Q3', text, publication_date='2026-10-25')
+
+
+@pytest.mark.parametrize('replacement', ['A类港币', 'A类英镑'])
+def test_explicit_cny_code_note_does_not_override_non_cny_performance_heading(replacement):
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import identity_from_report
+    text = report_text().replace('A类人民币 阶段', replacement + ' 阶段')
+    row = next(r for r in parse_report('161116', '2026Q3', text, publication_date='2026-10-25') if r['share_code'] == '161116')
+    assert identity_from_report(row, text) is None

@@ -35,11 +35,42 @@ def identity_from_report(payload, text):
     code = payload['share_code']
     identity = catalog()['shares'][code]
     normalized = compact(text)
+    if (payload['parent_code'], payload['share_class'], payload['currency']) != (
+            identity['parent_code'], identity['share_class'], 'CNY'):
+        return None
     if identity['group'] == 'gold_qdii':
-        exact = re.findall(r'([ACDEFI])类人民币份额\(份额代码[:：]?([0-9]{6})\)', normalized)
-        if (identity['share_class'], code) not in exact:
+        exact = set(re.findall(r'([ACDEFI])类人民币份额\(份额代码[:：]?([0-9]{6})\)', normalized))
+        expected = (identity['share_class'], code)
+        if (expected not in exact or any(pair != expected and (pair[0] == expected[0] or pair[1] == code) for pair in exact)):
             return None
-    elif '单位:人民币元' not in normalized and '单位:元' not in normalized:
+    elif '单位:人民币元' not in normalized:
+        return None
+    # A CNY identity note cannot authorize values under an unknown currency
+    # heading. Bind the actual six-column row to a reviewed class heading.
+    start = re.search(r'([23]\.2)\.1(?:本报告期)?(?:基金)?份额净值增长率', normalized)
+    if start is None:
+        return None
+    end = normalized.find(start[1] + '.2', start.end())
+    section = normalized[start.start():end] if end >= 0 else ''
+    stages = list(re.finditer('阶段', section))
+    admitted = False
+    period_stage = '过去一年' if payload['period'].endswith('Y') else '过去三个月'
+    percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?)%'
+    for index, stage in enumerate(stages):
+        heading = section[max(0, stage.start() - 180):stage.start()]
+        labels = list(re.finditer(r'(?<![A-Za-z])([ACDEFI])(?![A-Za-z])', heading))
+        if not labels or labels[-1][1] != identity['share_class']:
+            continue
+        suffix = heading[labels[-1].end():]
+        if re.fullmatch(r'(?:类|份额|人民币|CNY|RMB|[():：/、-])*', suffix) is None:
+            continue
+        segment = section[stage.end():stages[index + 1].start() if index + 1 < len(stages) else len(section)]
+        if payload['status'] != 'AVAILABLE' or any(
+                Decimal(m[1]) == Decimal(payload['nav_return_pct']) and
+                Decimal(m[3]) == Decimal(payload['benchmark_return_pct'])
+                for m in re.finditer(period_stage + percent * 6, segment)):
+            admitted = True
+    if not admitted:
         return None
     return dict(profile_type='SHARE_IDENTITY', code=code, parent_code=identity['parent_code'],
         share_class=identity['share_class'], currency='CNY', source_type='REPORT',
@@ -51,7 +82,20 @@ def currency_verified(code, *, at):
 
 
 def revision_hash(kind, key, payload, evidence):
+    """Original v1 raw-bound digest, retained for immutable historical rows."""
     return digest(dict(kind=kind, key=key, payload=payload, body=evidence.body_id, url=evidence.request_url))
+
+
+def business_hash(kind, key, payload):
+    return digest(dict(kind=kind, key=key, payload=payload))
+
+
+def _event_hash(row):
+    # A -> B -> A is a new business transition even if its original bytes are
+    # identical to the first A. No prior hash, evidence FK or payload is edited.
+    return digest(dict(schema='gold-revision-event-v2', id=str(row.pk),
+        observed_at=row.observed_at.isoformat(), kind=row.kind, key=row.key,
+        payload=row.payload, body=row.evidence.body_id, url=row.evidence.request_url))
 
 
 def validate_revision(row):
@@ -141,21 +185,20 @@ def validate_revision(row):
             raise ValueError('GOLD_BENCHMARK_IDENTITY')
     else:
         raise ValueError('GOLD_REVISION_KIND')
-    if row.payload_hash != revision_hash(row.kind, row.key, p, row.evidence):
+    if row.payload_hash not in (revision_hash(row.kind, row.key, p, row.evidence), _event_hash(row)):
         raise ValueError('GOLD_REVISION_HASH')
 
 
 def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=lambda: None):
     from pam.core.transactions import run_short_write
     from .gold_data_models import GoldFundDataRevision
-    row = GoldFundDataRevision(kind=kind, key=key, payload=payload, evidence=evidence,
-        payload_hash=revision_hash(kind, key, payload, evidence), observed_at=observed_at)
+    row = GoldFundDataRevision(kind=kind, key=key, payload=payload, evidence=evidence, observed_at=observed_at)
+    row.payload_hash = _event_hash(row)
     row.clean()
     def save():
         write_guard()
-        existing = GoldFundDataRevision.objects.filter(payload_hash=row.payload_hash).first()
-        if existing is not None:
-            existing.clean()
+        existing = latest_revision(kind, key, observed_at)
+        if existing is not None and business_hash(kind, key, existing.payload) == business_hash(kind, key, payload):
             return existing
         row.save()
         return row
@@ -235,7 +278,7 @@ def pool(kind: str, *, at=None) -> dict:
     """Read only: no fetch, job claims, data creation or personal facts."""
     from .gold_data_models import GoldFundDataRevision
     from .models import MarketSource, Observation
-    from .fund_return_models import FundReturnResult
+    from .fund_return_models import FundReturnAttempt, FundReturnResult
     from .gold_nav import resolve_contract
     at = utc_now() if at is None else at
     require_utc(at)
@@ -281,6 +324,19 @@ def pool(kind: str, *, at=None) -> dict:
             report_checks.setdefault(key.split('/')[2], terminal)
         elif key.startswith('gold-benchmark/') and terminal.status == 'FAILED':
             benchmark_failed = True
+    period_checks = {}
+    for attempt in FundReturnAttempt.objects.filter(request_key__startswith='gold-report/period/',
+            claimed_at__lte=at).select_related('fundreturnresult').order_by('-claimed_at', '-id'):
+        parts = attempt.request_key.split('/')
+        check_key = (parts[2], parts[3])
+        if check_key in period_checks:
+            continue
+        terminal = getattr(attempt, 'fundreturnresult', None)
+        # A claim with an instance ID proves discovery; absence of a terminal
+        # means pending work, never proof that no report was disclosed.
+        reason = (terminal.reason.removeprefix('FUND_RETURN_GOLD_') if terminal and terminal.completed_at <= at else
+                  'REPORT_DOCUMENT_PENDING' if parts[4] != 'none' else 'OFFICIAL_REPORT_NOT_COLLECTED')
+        period_checks[check_key] = (attempt.claimed_at, reason)
     rows = []
     for code, identity in sorted(scope['shares'].items()):
         profile = profiles.get(identity['parent_code'])
@@ -294,8 +350,13 @@ def pool(kind: str, *, at=None) -> dict:
         report = latest[0] if latest and not conflict else None
         payload = report.payload if report else None
         checked = report_checks.get(identity['parent_code'])
-        missing_reason = ('LATEST_REPORT_CHECK_FAILED' if checked and checked.status == 'FAILED' else
-                          'REPORT_NOT_DISCLOSED' if checked else 'OFFICIAL_REPORT_NOT_COLLECTED')
+        period_check = period_checks.get((identity['parent_code'], selected))
+        if period_check and (checked is None or period_check[0] >= checked.completed_at):
+            missing_reason = period_check[1]
+            if missing_reason in ('REPORT_PARSED', 'REPORT_INCOMPLETE'):
+                missing_reason = 'FULL_PERIOD_RETURN_MISSING'
+        else:
+            missing_reason = 'LATEST_REPORT_CHECK_FAILED' if checked and checked.status == 'FAILED' else 'OFFICIAL_REPORT_NOT_COLLECTED'
         reason = ('REPORT_CONFLICT' if conflict else payload['reason'] if payload else
                   'NO_COMPLETE_PERIOD_REPORT' if selected is None else missing_reason)
         report_column = dict(status='AVAILABLE' if payload and payload['status'] == 'AVAILABLE' else 'PENDING',
