@@ -83,3 +83,30 @@ RED：
 - 完整同月真实备份仍PENDING；旧backup UNKNOWN/daily FAILED/restore OVERDUE等开放项不因本地恢复测试转PASS。
 - 真实Au99.99旧历史入口403研究记录保持；没有网络请求、替代行情或绕过策略。
 - 黄金QDII开放依据目前明确UNKNOWN；未新增开放安排采集或擅自套用美股日历。
+
+## Task3 review round 1 修复
+
+基线 `85b88c3`；修复提交 `134195e`（fix(gold): preserve publication closure and durable daily debt）。完整审查见同目录 task-3-review-report.md；Important 1–3 均已修复，公开接口、schema、manifest字段与Task4交接签名不变。
+
+- Important 1：精确CNY身份的准入时点统一为NAV出版时间 `Observation.created_at`。出版短事务内再次核对身份并显式记录真实 `utc_now()`；原文 `RawMarketEvidence.fetched_at` 保留原T0，不回写或伪造。归档要求身份 `observed_at <= created_at`。真实初采入口测试采用递增T0详情→T1报告身份→T2 NAV，确认缓存详情仍为T0，再运行完整语义验证及原文重放（禁止实时ORM）。另一个既有归档测试采用T0/T1/T2并执行隔离新库导入/FK验证；把NAV时间改为身份之前仍被拒绝。
+- Important 2：月度债务取最新父级opportunity尝试及其可空终态；已消费版本信号但没有终态的机会保持待补缺，不能被本月旧费率成功遮蔽。回归覆盖旧成功→当前月新信号→显式失败/无终态中断两种情况：同日不重开，下一交易日18点可补、19点不可补；version attempt不删除、不重置。
+- Important 3：初采和自然轮次共用 `_Run.claim` 的父代码+上海本地日检查，检查与插入都处于既有 `run_short_write` 的同一 BEGIN IMMEDIATE 边界。外层exists只保留为跳过读取的优化。受控竞争回归先让两个不同slot都看到未领取，再分别覆盖初采先到/自然槽先到：仅一条opportunity，另一方返回None；两次每日检查均断言发生在写事务内。未更改已有尝试或证据。
+- Minor：`jobs/collection_dispatch.py` 有意复用原实现，无需修改。`ProcessSupervisor.launch` 接受通用lane键，systemd路径用同一lane调用 `collection_resources.limits(lane, slot)`；本任务已扩展schedule/resource层，因此gold键及其限制沿该接口生效。没有为满足文件清单添加装饰性dispatcher改动；实际Linux父池/七角色仍须Task4验证。
+
+固定Python与cwd同前。该轮所有测试均仅指定黄金直接受影响文件，未运行全量或其他大批回归。
+
+RED（task-3-round1-red.log）：
+```powershell
+& 'D:/Asset Manage/PAM-wu040-limited-linux-runtime-20261028/backend/.venv-overall/Scripts/python.exe' -X utf8 -m pytest tests/integration/test_gold_operations.py -k 'current_month or initial_report_identity or atomic_parent' -q
+```
+结果 **3 failed, 3 passed, 8 deselected in 8.86s**：无终态债务的次日18点未尝试；初采递增时间触发GOLD_NAV_CURRENCY_CLOSURE；跨slot父日机会得到第二条attempt。均是审查指出的生产路径，没有fixture错误。
+
+首轮GREEN（task-3-round1-green.log）：相同命令，**6 passed, 8 deselected in 9.26s**。
+
+最后扩大至三个直接受影响文件，包含双竞争顺序及隔离归档导入（task-3-round1-final.log）：
+```powershell
+& 'D:/Asset Manage/PAM-wu040-limited-linux-runtime-20261028/backend/.venv-overall/Scripts/python.exe' -X utf8 -m pytest tests/integration/test_gold_operations.py tests/integration/test_gold_data.py tests/unit/test_gold_schedule.py -q
+```
+结果 **47 passed in 25.83s**。`git diff --check`通过；仅Git既有autocrlf提示，无测试warning或skip。最终验证后只更新报告并提交，没有再改变源码。
+
+本轮未访问网络、SSH、主机、真实来源或线上数据；未关机、未发布。Task4的精确Linux七角色、来源覆盖、祖先预算/进程回收及同月真实备份PENDING边界保持不变。
