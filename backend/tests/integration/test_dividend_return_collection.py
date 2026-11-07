@@ -39,11 +39,17 @@ class Reader:
 
 
 def test_due_report_slot_archives_and_publishes_three_shares(env, monkeypatch):
+    from pam.jobs import calendar_collection_policy
     from pam.market import dividend_return_collection as collector
     from pam.market import dividend_return_scope
     from pam.market.fund_return_models import FundReturnAttempt, FundReturnResult, FundReturnEvidence
     from pam.market.dividend_return_models import DividendReturnObservation
 
+    # The forward report policy checks catalogues on Sunday independently of
+    # the fund subscription calendar. Legacy scheduling remains unchanged.
+    monkeypatch.setattr(calendar_collection_policy, '_value', None)
+    calendar_collection_policy.install_policy(calendar_collection_policy.expected_manifest(
+        '2026-11-08T00:00:00+00:00'))
     complete = full_catalog()
     monkeypatch.setattr(collector, 'catalog', lambda: dict(
         parents={'009051': complete['parents']['009051']},
