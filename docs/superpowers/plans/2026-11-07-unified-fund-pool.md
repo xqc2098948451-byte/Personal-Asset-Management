@@ -50,8 +50,10 @@
 
 **Files:** task-owned D:/Asset Manage/pam-unified-fund-pool-20261107 artifacts; append implementation result in docs/implementation.
 
-- [ ] 新只读主机快照，核对源码、manifest、各角色、STOP、服务、任务和发布窗口。
-- [ ] 整体差异独立审查，修复有实际影响的问题并验证。
-- [ ] 基于最新 main 普通合并并推送；生成匹配当前角色的前向 overlay、静态包和精确切换方案，独立审查后执行。
-- [ ] 公网 /equity、静态资源哈希、Owner API 双基准／两期间、资格停止、元数据／费率排期、服务和 STOP 回读。
-- [ ] 追加真实发布结果，释放窗口；不关机，不重试既有备份。
+- [x] 新只读主机快照，核对源码、manifest、各角色、STOP、服务、任务和发布窗口。
+- [x] 整体差异独立审查，修复有实际影响的问题并验证。
+- [x] 基于最新 main 普通合并并推送；生成匹配当前角色的前向 overlay、静态包和精确切换方案，独立审查后执行。
+- [x] 公网 /equity、静态资源哈希、Owner 进程内只读视图双基准／两期间、资格停止、元数据／费率排期、服务和 STOP 回读；未重验实际 HTTPS 认证浏览器链路。
+- [x] 追加真实发布结果；不关机，不重试既有备份。完成记录推送后释放窗口。
+
+结果与限制见 `docs/implementation/UNIFIED-FUND-POOL-20261107.md`；源码 `3e93f7e`，r2 一次执行成功，3 core / 5 timer / lease86 / STOP false。

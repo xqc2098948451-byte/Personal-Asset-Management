@@ -1,0 +1,66 @@
+{
+  "Caddyfile_sha256": "a7df30e5d24bc993f1ea466a18bbf79ee7b5eac5efa60843266f0febc4d59d6d",
+  "STOP": false,
+  "actual_receipt": "D:\\Asset Manage\\pam-unified-fund-pool-20261107\\poll-20261107T115135Z.json",
+  "actual_snapshot": "D:\\Asset Manage\\pam-unified-fund-pool-20261107\\host-20261107T115145Z.json",
+  "at": "2026-11-07T11:53:49.214755+00:00",
+  "authenticated_browser": "NOT_NEWLY_VERIFIED",
+  "backup_limit": "Existing UNKNOWN / daily FAILED / restore OVERDUE preserved, not repaired by this task",
+  "checks": {
+    "backend": "95 passed / 2 existing Linux-only tests excluded; after merge 31 passed / same 2 Linux-only environment failures",
+    "browser": "2 passed at 1440 and 390 with request fixtures",
+    "build": "PASS",
+    "frontend": "614 passed / 2 existing cash test exclusions; unfiltered run retained with those same two failures",
+    "lint": "PASS",
+    "publication_controls": "14 passed",
+    "typecheck": "PASS"
+  },
+  "core": 3,
+  "crypto": false,
+  "definitions": 13,
+  "enabled_handlers": 12,
+  "existing_policy_and_resources_unchanged": true,
+  "external_https": {
+    "reads": 15,
+    "resource_hashes": "MATCH",
+    "strict_tls": true,
+    "unauthenticated_owner_apis": "403"
+  },
+  "frontend_tree": "de6d357f20be229b8ec4b32f47172bffe8c7ee2f",
+  "historical_backup_records_unchanged": true,
+  "lease_after_generation": 86,
+  "lease_before_generation": 85,
+  "manifest_sha256": "a502ab2ad2811d4a423d430c8de593b1050c43dddc09db50fd64a5f875509440",
+  "metadata_fees_and_purchase_state": "EXISTING_LANES_AND_SCHEDULES_RETAINED",
+  "migrations": 0,
+  "natural_collection": "NOT_NEWLY_TRIGGERED_OR_CLAIMED",
+  "official_direct_sales_qualification": "COLLECTION_DISABLED_HISTORY_RETAINED",
+  "original_lifetime_unchanged": true,
+  "owner_view_contracts": "PROCESS_LOCAL_READONLY_BEFORE_AND_AFTER_PASS_NOT_HTTPS_AUTH_E2E",
+  "plan_sha256": "37e062c99c2b770993cca865b3cd99419f43c2a02b706030e9c5a034a415df3c",
+  "public_receipt": "D:\\Asset Manage\\pam-unified-fund-pool-20261107\\public-verification.json",
+  "release_root": "/home/pamtest/pam-wu040/releases/fund-pool-3e93f7ec64b97baea1a5ced66622aabe2f8e79c0",
+  "review_sha256": "797a10b0d68de2b672d3036afc787a6bc10ee1b2fc6adcc6a74b086d6ca47a42",
+  "server_sql_writes_by_controller": 0,
+  "seven_role_loader_proofs": "PASSED",
+  "shutdown": false,
+  "source_commit": "3e93f7ec64b97baea1a5ced66622aabe2f8e79c0",
+  "source_http_by_controller": 0,
+  "status": "DEPLOYED_BOUNDED_VERIFICATION_PASS",
+  "timers": 5,
+  "ui_files": {
+    "assets/index-BMh9kkSD.css": {
+      "sha256": "2b54f77ed3999f952651d5540686c8bdf31a3f35153fc910c85e0c63f0ca2fcf",
+      "size": 398717
+    },
+    "assets/index-DcqItfrc.js": {
+      "sha256": "41dfd7d5e71e16c96664698050b3c9114d7d672e4524734d55add9f7e19efaee",
+      "size": 2529468
+    },
+    "index.html": {
+      "sha256": "516ed7f0a7d8640e5c580e5a0e24e951e0f26721717b5007b5b524cc32a11ca3",
+      "size": 424
+    }
+  },
+  "ui_root": "/home/pamtest/pam-wu040/releases/ui-fund-pool-3e93f7ec64b97baea1a5ced66622aabe2f8e79c0"
+}
