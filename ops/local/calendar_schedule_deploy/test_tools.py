@@ -75,7 +75,7 @@ class ContractTests(unittest.TestCase):
   source='a'*40;native={'kind':D.KIND,'source_commit':source,'calendar_collection_policy':D.expected_policy((NOW+timedelta(minutes=5)).isoformat()),'files':{'runtime.py':{'sha256':D.seal(b'pass\n'),'size':5}}}
   mraw=D.canonical(native);scope['MANIFEST']=D.seal(mraw)
   controls={n:b'pass\n'for n in ('controller.py','control_common.py','deploy_contract.py','role_preflight.py','probe_api.py','p2_probe.py','pdf_probe.py','policy_install.py',*('new-'+r for r in D.ROLES))}
-  plan=dict(operation=D.OPERATION,operation_revision=3,control_root=str(scope['CONTROL']),release_root=str(scope['RELEASE']),source_commit=source,manifest_sha256=D.seal(mraw),predecessor_source_commit=D.FROM,predecessor_manifest_sha256=D.FROM_MANIFEST,created_at=NOW.isoformat(),deadline=(NOW+timedelta(minutes=30)).isoformat(),policy=native['calendar_collection_policy'],after_units={r:D.seal(b'pass\n')for r in D.ROLES},controls={n:D.seal(v)for n,v in controls.items()},new_migrations=[],caddy_before=D.CADDY,caddy_after=D.CADDY,candidate_manifest_json=mraw.decode())
+  plan=dict(operation=D.OPERATION,operation_revision=4,control_root=str(scope['CONTROL']),release_root=str(scope['RELEASE']),source_commit=source,manifest_sha256=D.seal(mraw),predecessor_source_commit=D.FROM,predecessor_manifest_sha256=D.FROM_MANIFEST,created_at=NOW.isoformat(),deadline=(NOW+timedelta(minutes=30)).isoformat(),policy=native['calendar_collection_policy'],after_units={r:D.seal(b'pass\n')for r in D.ROLES},controls={n:D.seal(v)for n,v in controls.items()},new_migrations=[],caddy_before=D.CADDY,caddy_after=D.CADDY,candidate_manifest_json=mraw.decode())
   praw=D.canonical(plan);review=dict(decision=D.DECISION,plan_sha256=D.seal(praw),controls=plan['controls'])
   files={str(scope['CONTROL']/n):v for n,v in controls.items()};files.update({str(scope['CONTROL']/'plan.json'):praw,str(scope['CONTROL']/'review.json'):D.canonical(review),str(scope['RELEASE']/'manifest.json'):mraw,str(scope['RELEASE']/'runtime.py'):b'pass\n'})
   def encoded(mapping):return D.canonical({'files':{n:dict(size=len(v),sha256=D.seal(v),body=base64.b64encode(v).decode())for n,v in mapping.items()}})
@@ -116,6 +116,30 @@ class ContractTests(unittest.TestCase):
   self.assertEqual(list(self.db.execute('SELECT * FROM jobs_jobdefinition ORDER BY id')),before)
   self.assertIsNone(self.db.execute('SELECT 1 FROM jobs_systemsetting WHERE key=?',(D.KEY,)).fetchone())
 
+ def test_policy_child_sqlite_utc_boundary_keeps_strict_plan_parser(self):
+  import importlib.util,types,sys,json
+  from unittest.mock import patch
+  path=Path(__file__).parent/'control_common.py'
+  spec=importlib.util.spec_from_file_location('_strict_common_time',path);common=importlib.util.module_from_spec(spec);spec.loader.exec_module(common)
+  with self.assertRaisesRegex(RuntimeError,'UTC_TIMESTAMP_REQUIRED'):common.aware('2026-11-07 11:00:00')
+  tree=ast.parse((Path(__file__).parent/'policy_install.py').read_text())
+  main=next(node for node in tree.body if isinstance(node,ast.FunctionDef)and node.name=='main')
+  for stamp,allowed in (('2000-01-01 00:00:00',True),('2000-01-01T08:00:00+08:00',True),('2099-01-01 00:00:00',False)):
+   calls=[]
+   C=types.SimpleNamespace(aware=common.aware,contract=D,CORE=('core',),PAUSE=('timer',),
+    read=lambda sql:[(stamp,)]if 'expires_at' in sql else [],
+    ctl=lambda *args:'ActiveState=inactive\nMainPID=0\nControlPID=0',
+    install_policy_and_cursors=lambda plan:(calls.append('install')or []))
+   plan={'source_commit':'x','manifest_sha256':'y','policy':{}}
+   scope={'bootstrap':lambda:(C,plan),'sys':types.SimpleNamespace(argv=['child','plan','review']),
+    'require':common.require,'datetime':datetime,'timezone':timezone,'json':json,'print':lambda *a,**k:None}
+   exec(compile(ast.Module(body=[main],type_ignores=[]),'<policy-main>','exec'),scope)
+   with self.subTest(stamp=stamp):
+    if allowed:scope['main']();self.assertEqual(calls,['install'])
+    else:
+     with self.assertRaisesRegex(RuntimeError,'POLICY_CHILD_LEASE_MUST_EXPIRE'):scope['main']()
+     self.assertEqual(calls,[])
+
  def test_controller_never_loads_native_models_for_policy_write(self):
   controller=(Path(__file__).parent/'controller.py').read_text()
   self.assertNotIn('C.install_policy_and_cursors(plan)',controller)
@@ -131,10 +155,23 @@ class ContractTests(unittest.TestCase):
   self.assertNotEqual(prepare.predecessor_result_sha(wrapper),D.digest(wrapper['receipt']))
   stage=(Path(__file__).parent/'stage.py').read_text(encoding='utf-8')
   preparation=(Path(__file__).parent/'prepare.py').read_text(encoding='utf-8')
-  self.assertIn("+SOURCE[:12]+'-v3'",stage)
-  self.assertIn("+source[:12]+'-v3'",preparation)
-  self.assertIn("plan.get('operation_revision')==3",stage)
+  self.assertIn("+SOURCE[:12]+'-v4'",stage)
+  self.assertIn("+source[:12]+'-v4'",preparation)
+  self.assertIn("plan.get('operation_revision')==4",stage)
   self.assertEqual(D.seal(exact),'d555778851720fcd0e9a59b20f77cde1c45ece9b286f82d1aaa80bbe6532aa39')
+
+ def test_v4_stage_reuses_exact_release_and_writes_only_new_controls(self):
+  scope={'__name__':'_local_v4_stage'}
+  raw=(Path(__file__).parent/'stage.py').read_bytes().replace(b'@@SOURCE@@',b'a'*40).replace(b'@@MANIFEST@@',b'b'*64)
+  exec(compile(raw,'<v4-stage>','exec'),scope)
+  native=scope['RELEASE']/'runtime.py';control=scope['CONTROL']/'controller.py'
+  files=[(native,b'actual-native'),(control,b'new-control')]
+  self.assertEqual(scope['verify_reused_release'](files,reader=lambda p:b'actual-native',inventory=lambda:{native}),1)
+  with self.assertRaisesRegex(ValueError,'HOTFIX_REUSED_NATIVE_BYTES'):
+   scope['verify_reused_release'](files,reader=lambda p:b'changed',inventory=lambda:{native})
+  with self.assertRaisesRegex(ValueError,'HOTFIX_REUSED_NATIVE_FILE_SET'):
+   scope['verify_reused_release'](files,reader=lambda p:b'actual-native',inventory=lambda:{native,scope['RELEASE']/'extra.py'})
+  self.assertEqual(scope['control_members'](files),[(control,b'new-control')])
 
  def test_intraday_graph_starts_cold_and_installs_once_in_fresh_process(self):
   import subprocess,sys,textwrap

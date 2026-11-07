@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-07T11:37:59.049848+00:00",
+  "backend_pins": 7,
+  "collection_cpu_percent": 120,
+  "collection_memory_mib": 1280,
+  "core_services": 3,
+  "crypto": false,
+  "database_writes_by_controller": 4,
+  "definitions": 13,
+  "effective_from_utc": "2026-11-07T12:00:00+00:00",
+  "enabled": 12,
+  "evidence_sha256": {
+    "actual-integration-review.json": "0984bed76c5cc5de3be5a09ca945e6264a4a8d69b971c9ccc4635aa6cd75c539",
+    "after-r5-native.json": "de71c5b257678a6c8be4d6e1c7cda4302db2df8ba6788df6e0dfa3582baf8781",
+    "after-r5-public.json": "075a28224a180913be758ae58065e5ecb33a826a676bbb4f48da39e89ced3eb9",
+    "after-r5-summary.json": "a30ef9876a60568ebf9807e0f269041d2faf4660def6983a7aa1650a7e2e4b6a",
+    "deploy/switch-r4/controller-result.json": "df67a928f63bf8c5184e0f6e0cc2a4d557db7c596f5a5283f6d57a7539ba22f0",
+    "deploy/switch-r4/policy-install.stderr": "3df18f07035fb4eb58c2b7c903c838b93be400d1fc07ecd6c4251b12146e226d",
+    "deploy/switch-r5/controller-result.json": "403c7beaecfa6c5e9279a74f8289318f9986ff405b7e5b91a70914bf4caa755d",
+    "deploy/switch-r5/execution-review.json": "7320b5f4b3a5a4d81f8bf5b631398caa1b88d871771ba376bbe467ac621ef1c7",
+    "deploy/switch-r5/plan.json": "4a49180d26109557a0168f805ef0de26c27bbe84de7d2a34b0b253c16770b8f7",
+    "deploy/switch-r5/review.json": "246c796037c1fa11c26d00434e002fcbea56faaf4f19ee0faf77a4ae73a9686b",
+    "deploy/switch-r5/stage-result.json": "bebc7f0bf36c3081301f2a4a14fcb1d94e2beaffc3c9cba66de407d5019e1500",
+    "recover-old-r1/frozen-r3/actual-review.json": "2d6daf5e6dd673c4829f18ccd2b0cb14a4d405b6982ac7a2ef73ff402a20e282",
+    "recover-old-r1/frozen-r3/controller-result.json": "5eaa7d4cdb399cb894babfcf370b8af61cacccc02d2e1093131a3bf57c62b6ff",
+    "recover-old-r1/frozen-r3/execution-review.json": "fd74836de1b9e8ed666bdca4148fac36ad8c463672dda8cd565fde3637dfef87",
+    "recover-old-r1/frozen-r3/plan.json": "0e12ad63caf338e2a2808184aceb006db280d99795899591f8dac426b4633fb9",
+    "recover-old-r1/frozen-r3/review.json": "57a0f1da1257a2d7643292755cbd9d0272f99461b1ed39cd2a87b7eb4bcc2404"
+  },
+  "finished_at": "2026-11-07T11:35:42.871843+00:00",
+  "formal_progress": "40/44",
+  "full_evening_peak": "PENDING",
+  "full_suite_repeated": false,
+  "future_slots": [
+    [
+      "calendar-refresh",
+      "2026-11-07 12:15:00",
+      "2026-11-07 08:15:00"
+    ],
+    [
+      "dividend-fee-refresh",
+      "2026-11-08 10:00:00",
+      "2026-11-08 10:00:00"
+    ],
+    [
+      "dividend-nav-refresh",
+      "2026-11-08 10:00:00",
+      "2026-11-08 10:00:00"
+    ],
+    [
+      "dividend-return-refresh",
+      "2026-11-08 10:00:00",
+      "2026-11-08 10:00:00"
+    ]
+  ],
+  "guard_cpu_percent": 20,
+  "guard_memory_mib": 64,
+  "guard_timeout_seconds": 180,
+  "heavy_window_seconds": 3000,
+  "lanes": 16,
+  "lease_generation": 85,
+  "manifest_sha256": "f380f6d68cade9f29cb8175f6aac9b951f257110cda180636c9a5b8edd12130c",
+  "migrations": 0,
+  "monitor": {
+    "backup": "UNKNOWN",
+    "backup_details": {
+      "copy_scope": "LOCAL_ONLY",
+      "daily_status": "FAILED",
+      "error_category": "TRIAL_SPLIT_BACKUP_FAILED",
+      "last_encrypted_restore_at": "2026-10-30T08:11:30.224332+00:00",
+      "personal_points": 7,
+      "restore_status": "OVERDUE_IDENTITY_REQUIRED"
+    },
+    "database": "OK",
+    "database_integrity": "PASSED",
+    "lease": "CURRENT",
+    "sampled_at": "2026-11-07T11:33:31.743556+00:00",
+    "status": "UNKNOWN"
+  },
+  "new_daily_backup": "PENDING",
+  "new_policy_natural_collection": "PENDING",
+  "ordinary_window_seconds": 900,
+  "original_E": "2026-11-29T16:08:51.590327+00:00",
+  "original_S": "2026-10-29T16:08:51.590327+00:00",
+  "parent_cpu_percent": 160,
+  "parent_memory_mib": 2560,
+  "personal_fact_writes": 0,
+  "reference_window_seconds": 180,
+  "shutdown": false,
+  "source_commit": "a0dfa9147b79f91ca18782200425532b94463d82",
+  "source_http_by_controller": 0,
+  "state": "DEPLOYED_BOUNDED_VERIFICATION_PASS_NATURAL_PEAK_PENDING",
+  "timers": 5,
+  "valuation_window_seconds": 120,
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING"
+}

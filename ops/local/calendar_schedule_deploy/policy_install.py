@@ -50,7 +50,9 @@ def main():
     # The parent established stopped/drained roles and natural lease expiry.
     # Recheck the lease physically here before loading any native models.
     rows=C.read('SELECT expires_at FROM jobs_schedulerlease WHERE id=1')
-    require(len(rows)==1 and C.aware(rows[0][0])<=datetime.now(timezone.utc),'POLICY_CHILD_LEASE_MUST_EXPIRE')
+    # SQLite's Django storage contract is naive UTC. Plan timestamps remain
+    # strict/aware; normalize only this physically read database value.
+    require(len(rows)==1 and C.contract.aware(rows[0][0])<=datetime.now(timezone.utc),'POLICY_CHILD_LEASE_MUST_EXPIRE')
     require(not C.read("SELECT 1 FROM jobs_jobrun WHERE status IN('RUNNING','RETRY_PENDING') LIMIT 1"),'POLICY_CHILD_NO_ACTIVE_RUN')
     for name in C.CORE+('pam-storage-guard.service','pam-trial-monitor.service','pam-trial-backup-check.service','pam-trial-restore-check.service','pam-intraday-reference.service')+C.PAUSE:
         fields=dict(line.split('=',1)for line in C.ctl('show',name,'-p','ActiveState,MainPID,ControlPID').splitlines()if'='in line)

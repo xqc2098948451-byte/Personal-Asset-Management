@@ -1,4 +1,4 @@
-"""Create only the exact hotfix release and reviewed controls; no service writes."""
+"""Verify the already staged immutable release; create only new reviewed controls."""
 import base64
 from datetime import datetime,timezone
 from hashlib import sha256
@@ -14,7 +14,7 @@ FROM='ec5171e7586b1a3e4c58c7bf9592cbd8b63bfc99'
 MANIFEST='@@MANIFEST@@'
 FROM_MANIFEST='2b40c437dfc23c60fc94cf94b9bf82f327e2770b1e763be0c0f6555efb0fc46a'
 ROOT=Path('/home/pamtest/pam-wu040')
-CONTROL=PurePosixPath(ROOT.as_posix())/('config/trial-v2/calendar-schedule-'+SOURCE[:12]+'-v3')
+CONTROL=PurePosixPath(ROOT.as_posix())/('config/trial-v2/calendar-schedule-'+SOURCE[:12]+'-v4')
 RELEASE=PurePosixPath(ROOT.as_posix())/('releases/calendar-schedule-'+SOURCE)
 APPROVED_ROOTS=(RELEASE.as_posix(),CONTROL.as_posix())
 MAX_ARCHIVE=8*1024**2
@@ -44,7 +44,7 @@ def validate(raw,expected,*,now):
     require(sum(map(len,files.values()))<=5*1024**2,'HOTFIX_STAGE_EXPANDED_BOUND')
     require(all(str(CONTROL/name)in files for name in('plan.json','review.json'))and str(RELEASE/'manifest.json')in files,'HOTFIX_STAGE_REQUIRED_MEMBERS')
     plan_raw=files[str(CONTROL/'plan.json')];plan=json.loads(plan_raw);review=json.loads(files[str(CONTROL/'review.json')])
-    require(plan['operation']=='CALENDAR_BOUND_SCHEDULE_CAPACITY_V1'and plan.get('operation_revision')==3 and plan['control_root']==str(CONTROL)
+    require(plan['operation']=='CALENDAR_BOUND_SCHEDULE_CAPACITY_V1'and plan.get('operation_revision')==4 and plan['control_root']==str(CONTROL)
         and plan['release_root']==str(RELEASE)and plan['source_commit']==SOURCE and plan['manifest_sha256']==MANIFEST
         and plan['predecessor_source_commit']==FROM and plan['predecessor_manifest_sha256']==FROM_MANIFEST,'HOTFIX_EXACT_FROM_TO')
     created=datetime.fromisoformat(plan['created_at']);deadline=datetime.fromisoformat(plan['deadline'])
@@ -111,16 +111,50 @@ def check_live(plan):
         require(digest(db.execute(plan['definitions_sql']).fetchall())==plan['definitions_before_sha256'],'HOTFIX_THIRTEEN_STATIC_DEFINITIONS')
         for item in plan['historical_backup_state'].values():require(digest(db.execute(item['sql']).fetchall())==item['rows_sha256'],'HOTFIX_BACKUP_HISTORY')
     for root in map(Path,APPROVED_ROOTS):
-        require(not root.exists()and not root.is_symlink()and not any(p.is_symlink()for p in root.parents),'HOTFIX_CREATE_ONLY_ROOTS')
+        require(not root.is_symlink()and not any(p.is_symlink()for p in root.parents),'HOTFIX_ROOT_LINK')
+        if root.as_posix()==RELEASE.as_posix():
+            info=root.stat()
+            require(stat.S_ISDIR(info.st_mode)and info.st_uid==1006 and not info.st_mode&0o077,'HOTFIX_REUSED_RELEASE_PRIVATE')
+        else:require(not root.exists(),'HOTFIX_CREATE_ONLY_CONTROL_ROOT')
         info=root.parent.stat();require(stat.S_ISDIR(info.st_mode)and info.st_uid==1006 and not info.st_mode&0o022,'HOTFIX_ROOT_PARENT')
     capacity=os.statvfs(ROOT);require(capacity.f_bavail*capacity.f_frsize>10*1024**3+5*1024**2,'HOTFIX_FREE_RESERVE')
 
 
+def release_inventory():
+    actual=set();nodes=0
+    def walk_error(error):raise ValueError('HOTFIX_REUSED_NATIVE_WALK_ERROR')from error
+    for current,directories,names in os.walk(str(RELEASE),followlinks=False,onerror=walk_error):
+        here=Path(current)
+        require(len(here.relative_to(Path(str(RELEASE))).parts)<=8,'HOTFIX_REUSED_NATIVE_DEPTH')
+        for path,is_directory in [(here,True),*((here/name,True)for name in directories),*((here/name,False)for name in names)]:
+            nodes+=1;require(nodes<=1024,'HOTFIX_REUSED_NATIVE_NODES')
+            info=path.lstat()
+            require(not stat.S_ISLNK(info.st_mode)and info.st_uid==1006 and not info.st_mode&0o077
+                and(stat.S_ISDIR(info.st_mode)if is_directory else stat.S_ISREG(info.st_mode)and info.st_nlink==1),
+                'HOTFIX_REUSED_NATIVE_NODE')
+            if not is_directory:actual.add(PurePosixPath(path.as_posix()))
+    return actual
+
+
+def verify_reused_release(files,*,reader=checked,inventory=release_inventory):
+    native=[(target,body)for target,body in files if target.is_relative_to(RELEASE)]
+    require(bool(native),'HOTFIX_REUSED_NATIVE_EMPTY')
+    require(inventory()=={target for target,body in native},'HOTFIX_REUSED_NATIVE_FILE_SET')
+    for target,body in native:require(reader(Path(str(target)))==body,'HOTFIX_REUSED_NATIVE_BYTES')
+    return len(native)
+
+
+def control_members(files):
+    return [(target,body)for target,body in files if target.is_relative_to(CONTROL)]
+
+
 def create_files(files,*,deadline):
+    files=control_members(files)
+    require(bool(files),'HOTFIX_CONTROL_MEMBERS_EMPTY')
     roots={}
     def unexpired():require(datetime.now(timezone.utc)<deadline,'HOTFIX_STAGE_EXPIRED')
     try:
-        for root in map(Path,APPROVED_ROOTS):
+        for root in (Path(str(CONTROL)),):
             unexpired();root.mkdir(mode=0o700)
             roots[str(root)]=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
         for target,body in files:
@@ -145,10 +179,12 @@ def create_files(files,*,deadline):
 def main():
     require(os.name=='posix'and len(sys.argv)==2,'HOTFIX_STAGE_ARGS');os.umask(0o077)
     raw=sys.stdin.buffer.read(MAX_ARCHIVE+1);plan,files=validate(raw,sys.argv[1],now=datetime.now(timezone.utc))
-    check_live(plan);create_files(files,deadline=datetime.fromisoformat(plan['deadline']))
+    check_live(plan);reused=verify_reused_release(files)
+    create_files(files,deadline=datetime.fromisoformat(plan['deadline']))
     print(json.dumps(dict(hotfix_staged=True,files=len(files),payload_sha256=sha256(raw).hexdigest(),
         plan_sha256=next(sha256(body).hexdigest()for target,body in files if str(target)==str(CONTROL/'plan.json')),
-        source_commit=SOURCE,manifest_sha256=MANIFEST,active_configuration_changes=0,live_db_writes=0,source_http=0),sort_keys=True))
+        source_commit=SOURCE,manifest_sha256=MANIFEST,active_configuration_changes=0,live_db_writes=0,source_http=0,
+        native_reused_readonly=reused,created_control_files=len(control_members(files))),sort_keys=True))
 
 
 if __name__=='__main__':main()
