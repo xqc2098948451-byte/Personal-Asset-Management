@@ -61,6 +61,12 @@ def test_wire_contract_rejects_foreign_host_and_nonreviewed_post():
     with pytest.raises(ValueError):CalendarRequest('sse',URL,method='POST',data={'command':'x'})
 
 
+def test_nasdaq_official_captured_path_case_alias_has_the_same_fixed_boundary():
+    from pam.market.calendar_sources import CalendarRequest
+    request=CalendarRequest('nasdaq','https://www.nasdaqtrader.com/trader.aspx?id=Calendar',kind='ANNUAL')
+    assert request.source_key=='nasdaq'
+
+
 def test_listing_is_not_parsed_as_an_annual_document_and_invalid_listing_is_rejected():
     from pam.market.calendar_sources import parse_document,POST_URL
     request={'method':'POST','data':{'channelId':'2860','pageSize':'100','pageNo':'1'}}

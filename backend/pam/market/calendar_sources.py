@@ -30,7 +30,9 @@ class CalendarRequest:
             'nyse':('/trade/hours-calendars','/markets/hours-calendars','/api/notifications/public/'),
             'nasdaq':('/Trader.aspx','/TraderNews.aspx','/rss.aspx'),
             'cifm':('/fund/017641/announce/','/fund/019172/announce/')}
-        if not any(path.startswith(p)for p in prefixes[self.source_key]):raise ValueError('CALENDAR_REQUEST_PATH')
+        admitted=prefixes[self.source_key]
+        if self.source_key=='nasdaq':path=path.lower();admitted=tuple(p.lower()for p in admitted)
+        if not any(path.startswith(p)for p in admitted):raise ValueError('CALENDAR_REQUEST_PATH')
         if self.method=='POST':
             if (self.source_key!='chinamoney'or self.url!=POST_URL or set(self.data)!={'channelId','pageSize','pageNo'}
                     or self.data['channelId']not in('2860','2497','2839')
