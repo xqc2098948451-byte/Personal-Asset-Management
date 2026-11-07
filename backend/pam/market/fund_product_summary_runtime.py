@@ -37,10 +37,40 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     from pam.jobs.collection_context import current
     worker=current()
     slot=worker[1] if worker and worker[0]=='fund-fees' else None
+    from . import fee_monthly_policy as monthly
+    monthly_slot=slot or at
+    progress=monthly.Progress('fund-fees',monthly_slot,lambda: writing()) if monthly.active(monthly_slot) else None
+    signals={}
+    successes={}
+    if progress:
+        from .confirmed_funds import catalog
+        totals.update(monthly_pending=0,monitor_unknown=0)
+        for code in targets:
+            accepted=Result.objects.filter(attempt__code=code,status='SUCCEEDED',completed_at__lte=at).select_related(
+                'snapshot__document').order_by('-completed_at','-id')
+            valid=next((row for row in accepted if row.snapshot.payload.get('comprehensive_rate') is not None),None)
+            successes[code]=valid.completed_at if valid else None
+            parent=catalog()['shares'].get(code,{}).get('parent_code',code)
+            if parent not in signals:
+                history=Result.objects.filter(status='SUCCEEDED',completed_at__lte=at,
+                    attempt__code__in=[c for c in targets if catalog()['shares'].get(c,{}).get('parent_code',c)==parent])
+                urls=set(history.values_list('snapshot__payload__source_url',flat=True)) | progress.known_urls(parent)
+                versions=dict(history.order_by('completed_at').values_list('snapshot__payload__source_url',
+                    'snapshot__payload__publication_date'))
+                versions.update(progress.known_versions(parent))
+                floor=history.order_by('snapshot__payload__publication_date').values_list('snapshot__payload__publication_date',flat=True).first()
+                signals[parent]=monthly.version_signal(parent,at=monthly_slot,store=store,known_urls=urls,
+                    known_versions=versions,publication_floor=floor)
+            signals[code]=signals[parent]
+            if signals[code]['status']=='UNKNOWN':totals['monitor_unknown']+=1
     def conditions():
         nonlocal high
         scope.require_live_setting()
+        if progress:
+            monthly.calendar.recheck_config();monthly.calendar.require_live_setting()
         now=utc_now();require_utc(now)
+        if progress and slot and not slot<=now<monthly.calendar.effective_deadline('fund-fees',slot):
+            raise ValueError('EID_SUMMARY_WINDOW_EXPIRED')
         if now < high or now.astimezone(SHANGHAI).date() != at.astimezone(SHANGHAI).date():
             raise ValueError('EID_SUMMARY_CLOCK_OR_DAY_CHANGED')
         high=now
@@ -56,6 +86,11 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     totals['status']='COMPLETED'
     for code in targets:
         check()
+        changed=signals[code]['changed'] if progress else None
+        if progress:
+            previous_attempt=Attempt.objects.filter(code=code,claimed_at__lte=at).order_by('-claimed_at').first()
+            if not progress.due(code,success_at=successes[code],
+                    last_attempt_at=previous_attempt.claimed_at if previous_attempt else None,changed=changed):continue
         try: assert_eid_host_available(utc_now())
         except BudgetUnavailable:
             totals['status']='DEFERRED';break
@@ -64,6 +99,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
             attempts=Attempt.objects.filter(code=code,local_date=day)
             if (attempts.count()>=5 or attempts.filter(slot_at=slot).exists())if slot else attempts.exists():return None
             if Attempt.objects.filter(claimed_at__gt=now).exists(): raise ValueError('EID_SUMMARY_CLOCK_ROLLBACK')
+            if progress and not progress.claim([code],changed=changed):return None
             return Attempt.objects.create(code=code,local_date=day,claimed_at=now,slot_at=slot)
         attempt=run_short_write(claim)
         if attempt is None: continue
@@ -101,6 +137,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                 if not attempt.claimed_at <= response.fetched_at <= utc_now():
                     raise ValueError('EID_SUMMARY_RESPONSE_CAPTURE_BINDING')
                 evidence=archive_response(attempt,request,response,store=store,write_guard=writing)
+                if progress and request.kind=='summary':progress.remember_versions(request.code,response.body)
                 if slot and request.kind=='summary':catalog_cache[request.url]=response
                 if request.kind=='document':documents.append(evidence)
                 return response
@@ -138,11 +175,17 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                 if snapshot is None:
                     candidate.save();snapshot=candidate
             else:snapshot=None;unchanged=False
-            return Result.objects.create(attempt=attempt,status='SUCCEEDED' if snapshot else 'FAILED',
+            result=Result.objects.create(attempt=attempt,status='SUCCEEDED' if snapshot else 'FAILED',
                 reason=('EID_SUMMARY_UNCHANGED' if unchanged else 'EID_SUMMARY_PUBLISHED') if snapshot else 'EID_SUMMARY_CATALOG_REGRESSION' if regressed else reason,
                 snapshot=snapshot,completed_at=utc_now())
+            if progress and snapshot and snapshot.payload.get('comprehensive_rate') is not None:
+                progress.succeed(code)
+            return result
         check()
         result=run_short_write(finish)
         totals['attempted']+=1;totals['succeeded' if result.status=='SUCCEEDED' else 'failed']+=1
         totals['items'].append(dict(code=code,status=result.status,reason=result.reason))
+    if progress:
+        totals['monthly_pending']=sum(not progress.complete(code,success_at=successes[code]) for code in targets)
+        if totals['monthly_pending']:totals['status']='PENDING'
     return totals
