@@ -168,6 +168,3 @@ else:raise AssertionError('risk identity protection bypassed')
   self.assertEqual(value.returncode,0,value.stderr)
 
 if __name__=='__main__':unittest.main()
-
-
-
