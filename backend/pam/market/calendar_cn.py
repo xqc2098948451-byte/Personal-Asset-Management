@@ -329,7 +329,8 @@ def _check_annual_sections(paragraphs, year):
 
 def _notice_rows(identifier, published, closed, opened, today):
     years = sorted({day.year for day in closed | opened})
-    if not years or any(year not in (today.year, today.year + 1) for year in years):
+    if (not years or any(year not in(today.year-1,today.year,today.year+1)for year in years)
+            or not set(years)&{today.year,today.year+1}):
         raise ValueError('Notice dates are outside current and next calendar year.')
     return [_metadata(identifier, year, 'NOTICE', published, closed, opened) for year in years]
 
@@ -357,7 +358,7 @@ def parse_cn(source_key, url, body, at):
     kind = 'ANNUAL' if match else 'NOTICE'
     years = set(map(int, re.findall(r'(20\d{2})年', title)))
     year = int(match[1]) if match else (years.pop() if len(years) == 1 else published.year)
-    if year not in (today.year, today.year + 1):
+    if kind=='ANNUAL'and year not in (today.year, today.year + 1):
         raise ValueError('Official calendar year is outside current and next year.')
     if kind == 'NOTICE' and (not _candidate_kind(source_key, title)
                              or '基金' in title or '合约' in title):

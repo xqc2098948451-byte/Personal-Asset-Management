@@ -135,11 +135,12 @@ def test_real_risk_control_notice_parses_only_market_holiday_clauses():
     assert '2026-09-24' not in row['closed_dates']
 
 
-def test_explicit_cross_year_notice_preserves_both_years_and_future_weekend_opening():
+@pytest.mark.parametrize('captured',[date(2026,12,23),date(2027,1,1)])
+def test_explicit_cross_year_notice_preserves_both_years_and_future_weekend_opening(captured):
     body = document('sge', '关于2027年元旦休市安排的通知', [
         '上海黄金交易所2026年12月31日至2027年1月3日休市，2027年1月4日起照常开市。',
     ], '2026-12-22')
-    rows = api().parse_cn('sge', SGE_URL, body, date(2026, 12, 23))
+    rows = api().parse_cn('sge', SGE_URL, body, captured)
     assert [(row['year'], row['closed_dates'], row['open_dates']) for row in rows] == [
         (2026, ['2026-12-31'], []),
         (2027, ['2027-01-01', '2027-01-02', '2027-01-03'], ['2027-01-04']),
