@@ -16,6 +16,7 @@ def test_pool_reserves_actual_per_child_caps(active):
     from pam.jobs.collection_resources import can_start,limits
     assert limits('fund-fees',active)['memory_mib']==512
     assert limits('fund-nav',active)['memory_mib']==192
+    assert limits('fund-announcements',active)['memory_mib']==384
     assert can_start('fund-nav',active,{'fund-fees':active,'dividend-fees':active})
     assert not can_start('fund-metadata',active,{'fund-fees':active,'dividend-fees':active,'fund-nav':active})
 

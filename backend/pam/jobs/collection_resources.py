@@ -10,7 +10,10 @@ HEAVY=policy.HEAVY_LANES|frozenset(('abc-bond',))
 def limits(lane,slot):
     if not policy.active_at(slot):return None
     if lane not in policy.KNOWN_LANES:raise ValueError('COLLECTION_RESOURCE_LANE')
-    return dict(memory_mib=512 if lane in HEAVY else 192,tasks_max=48 if lane=='abc-bond'else 16)
+    # Ordinary announcement windows still contain an isolated PDF child; its
+    # memory reservation must include both the Django caller and the parser.
+    memory=512 if lane in HEAVY else 384 if lane=='fund-announcements' else 192
+    return dict(memory_mib=memory,tasks_max=48 if lane=='abc-bond'else 16)
 
 
 def can_start(lane,slot,running):
