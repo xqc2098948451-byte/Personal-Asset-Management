@@ -11,6 +11,26 @@ const props = defineProps<{ transport?: ReadTransport }>()
 const emit = defineEmits<{ metadata: [pool: GoldPool | null] }>()
 const kind = ref<'quarter' | 'annual'>('quarter'), group = ref('all'), share = ref('all'), search = ref('')
 const sort = ref<Sort>('report'), direction = ref<1 | -1>(1), page = ref(1), expanded = ref<string | null>(null)
+const reportMode = ref<'absolute' | 'signed'>('absolute')
+const orderChoices = [
+  { key: 'report-absolute-asc', label: '报告基准偏差 · 绝对值升序', sort: 'report', mode: 'absolute', direction: 1 },
+  { key: 'report-absolute-desc', label: '报告基准偏差 · 绝对值降序', sort: 'report', mode: 'absolute', direction: -1 },
+  { key: 'report-signed-asc', label: '报告基准偏差 · 带符号数值升序', sort: 'report', mode: 'signed', direction: 1 },
+  { key: 'report-signed-desc', label: '报告基准偏差 · 带符号数值降序', sort: 'report', mode: 'signed', direction: -1 },
+  { key: 'common-signed-asc', label: 'Au99.99相对收益 · 带符号数值升序', sort: 'common', mode: 'signed', direction: 1 },
+  { key: 'common-signed-desc', label: 'Au99.99相对收益 · 带符号数值降序', sort: 'common', mode: 'signed', direction: -1 },
+  { key: 'fee-signed-asc', label: '综合费率 · 数值升序', sort: 'fee', mode: 'signed', direction: 1 },
+  { key: 'fee-signed-desc', label: '综合费率 · 数值降序', sort: 'fee', mode: 'signed', direction: -1 },
+] as const
+const selectedOrder = computed({
+  get: () => `${sort.value}-${sort.value === 'report' ? reportMode.value : 'signed'}-${direction.value === 1 ? 'asc' : 'desc'}`,
+  set: (key: string) => {
+    const choice = orderChoices.find(row => row.key === key)
+    if (!choice) return
+    sort.value = choice.sort; direction.value = choice.direction
+    if (choice.sort === 'report') reportMode.value = choice.mode
+  },
+})
 const resource = useResource(async () => {
   const requested = kind.value
   const pool = decodeGoldPool(await (props.transport ?? api).request(`/api/v1/gold/fund-pool/?kind=${requested}`))
@@ -21,8 +41,8 @@ const data = computed(() => resource.value.value)
 const current = computed(() => data.value?.selected_kind === kind.value ? data.value : null)
 watch(data, value => emit('metadata', value))
 watch(kind, () => { expanded.value = null; void resource.refresh() })
-watch([kind, group, share, search, sort, direction], () => { page.value = 1 })
-const filtered = computed(() => selectRows(current.value?.rows ?? [], { group: group.value, share: share.value, search: search.value, sort: sort.value, direction: direction.value }))
+watch([kind, group, share, search, sort, direction, reportMode], () => { page.value = 1 })
+const filtered = computed(() => selectRows(current.value?.rows ?? [], { group: group.value, share: share.value, search: search.value, sort: sort.value, direction: direction.value, reportMode: reportMode.value }))
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 10)))
 watch(pages, count => { page.value = Math.min(page.value, count) })
 const visible = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10))
@@ -43,6 +63,7 @@ defineExpose({ refresh: resource.refresh })
       <div role="group" aria-label="黄金基金分类" class="gold-groups"><button type="button" :aria-pressed="group === 'all'" @click="group = 'all'">全部</button><button v-for="g in data?.groups ?? []" :key="g.key" type="button" :aria-pressed="group === g.key" @click="group = g.key">{{ g.name }}</button></div>
       <label>报告期<select v-model="kind" aria-label="黄金报告期"><option value="quarter">{{ periodLabel('quarter') }}</option><option value="annual">{{ periodLabel('annual') }}</option></select></label>
       <label>份额<select v-model="share" aria-label="黄金份额类别"><option value="all">全部类别</option><option value="A">A类</option><option value="C">C类</option><option value="other">其他类别 / 未分级</option></select></label>
+      <label>排序<select v-model="selectedOrder" aria-label="黄金基金排序"><option v-for="choice in orderChoices" :key="choice.key" :value="choice.key">{{ choice.label }}</option></select></label>
       <label>搜索<input v-model="search" aria-label="搜索黄金基金" placeholder="基金代码 / 名称 / 管理人" type="search"></label>
     </div>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
@@ -58,7 +79,7 @@ defineExpose({ refresh: resource.refresh })
           <tr v-if="expanded === row.code" class="gold-fee-detail"><td colspan="5"><template v-if="row.fees"><p>官方资料 · {{ row.fees.publication_date }} · <a :href="row.fees.document_url" target="_blank" rel="noopener noreferrer">产品资料概要原文</a></p><p v-if="row.fees.reason">{{ goldReason(row.fees.reason) }}</p><pre>{{ row.fees.legal_fee_excerpt }}</pre></template><p v-else>{{ goldReason(row.fee_reason) }}</p></td></tr>
         </template><tr v-if="!visible.length"><td colspan="5">没有符合条件的基金。</td></tr></tbody>
       </table></div>
-      <div class="gold-pager"><span>每页10条 · {{ sort === 'report' ? '偏差绝对值' : '数值' }}{{ direction === 1 ? '升序' : '降序' }} · 缺失最后</span><div><button type="button" :disabled="page <= 1" @click="page--">上一页</button><span>第 {{ page }} / {{ pages }} 页</span><button type="button" :disabled="page >= pages" @click="page++">下一页</button></div></div>
+      <div class="gold-pager"><span>每页10条 · {{ sort === 'report' && reportMode === 'absolute' ? '偏差绝对值' : sort === 'fee' ? '数值' : '带符号数值' }}{{ direction === 1 ? '升序' : '降序' }} · 缺失最后</span><div><button type="button" :disabled="page <= 1" @click="page--">上一页</button><span>第 {{ page }} / {{ pages }} 页</span><button type="button" :disabled="page >= pages" @click="page++">下一页</button></div></div>
       <p class="read-note">两项偏差单位为百分点，正值表示高于基准，负值表示低于基准。新一期合格报告入库后统一切期；缺项不回填旧期。综合费率只展示官方披露值，未知保持“—”。基金池用于资料查阅，持仓需单独确认。</p>
     </template>
   </section>

@@ -2,6 +2,36 @@ import { expect, test } from '@playwright/test'
 import sample from '../../backend/tests/fixtures/gold-fund-pool-v1.json' with { type: 'json' }
 import { installReads, assertViewport } from './read-support'
 
+test('signed gold deviation sorting uses mixed values before pagination at desktop and mobile widths', async ({ page }, info) => {
+  await installReads(page)
+  const data = structuredClone(sample)
+  data.rows = data.rows.slice(0, 13)
+  const values = ['0.20', '-0.10', '0.30', '-0.43', '0.50', '-0.60', '0.70', '-0.80', '0.90', '-1.00', '-9.00', '8.00', null]
+  data.rows.forEach((row, index) => {
+    for (const column of [row.comparison.report, row.comparison.common]) Object.assign(column,
+      { deviation_pp: values[index], status: values[index] === null ? 'PENDING' : 'AVAILABLE' })
+  })
+  await page.route('**/api/v1/gold/fund-pool/**', route => route.fulfill({ json: data }))
+  await page.goto('/gold')
+  const pool = page.locator('.gold-fund-pool')
+  await expect(pool.locator('tbody tr').first()).toContainText('000217')
+  for (const width of [1440, 390]) {
+    await assertViewport(page, width)
+    await pool.getByRole('button', { name: '下一页' }).click()
+    await expect(pool.getByText('第 2 / 2 页', { exact: true })).toBeVisible()
+    for (const column of ['report', 'common']) {
+      await pool.getByLabel('黄金基金排序').selectOption(`${column}-signed-asc`)
+      await expect(pool.getByText('第 1 / 2 页', { exact: true })).toBeVisible()
+      await expect(pool.locator('tbody tr').first()).toContainText('008143')
+      await pool.getByRole('button', { name: '下一页' }).click()
+      await expect(pool.locator('tbody tr').last()).toContainText('008702')
+      await pool.getByLabel('黄金基金排序').selectOption(`${column}-signed-desc`)
+      await expect(pool.locator('tbody tr').first()).toContainText('008701')
+    }
+    await page.screenshot({ path: info.outputPath(`gold-signed-sort-${width}.png`), fullPage: true })
+  }
+})
+
 test('gold pool bounded desktop/mobile reading, filtering, fee detail and period switch', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
   await installReads(page)

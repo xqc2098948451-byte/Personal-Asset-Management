@@ -72,3 +72,34 @@ Node 前缀：每次仅为当前 PowerShell 命令/子进程设置：
 - 截图中旧参考行情模块显示 NOT_FOUND，是本浏览器隔离夹具未提供该旧接口，不是本任务修改或生产来源故障证明。基金池新接口使用 Task1 真实结构；样例端点及金额仅用于测试。
 - 最终测试输出除 bundle size 警告、Playwright 环境的 NO_COLOR/FORCE_COLOR 警告外无测试失败。仅执行新功能与直接影响文件的有限检查，未重跑614项或全量后端。
 - 等待控制器独立审查与后续真实接入；本报告不代表部署、来源初采或整体黄金功能验收完成。
+
+## Task2 修复轮次 1/5 — Important I1
+
+基线：`3c2b5984e3775b4e031660dacdaaeec5c0e77e1b`。已逐字阅读 `task-2-review-report.md` 的 I1，核对原比较器确实对 report 无条件去负号：原有升降序都是绝对值顺序，不能用于相对基准高低比较。此次仅修 I1，不扩展样式、后端、来源、运行配置或个人事实范围。
+
+实际修复：
+
+- `frontend/src/features/gold/pool.ts` 增加显式 `reportMode=absolute|signed`（默认 absolute），signed 模式沿用现有 BigInt 十进制比较，不去负号；共同列继续按带符号值排序，缺失始终最后。
+- `GoldFundPool.vue` 保留初始报告基准偏差绝对值升序，并增加可明确选择的排序下拉框：报告绝对值升/降序、报告带符号数值升/降序、Au99.99带符号数值升/降序和费率升/降序。表头切换与选择值同步，模式/方向变化重置第一页，完整过滤集合排序后再切10行页，页脚明确当前排序口径。无额外样式修改。
+- `pool.spec.ts` 使用13行正负混合与 null 数据：包含 -0.43、+0.20、-0.10，以及原始输入第11/12行的 -9.00/+8.00，明确验证默认绝对值顺序、两项偏差带符号完整升降序、缺失最后、处于第二页时换排序回第一页并包含原分页外的极值。预期代码顺序为手工排列的字面量，不由待测比较器生成。
+- `tests/gold-pool.spec.ts` 增加对应的1440/390浏览器交互：默认绝对值升序、第二页切带符号排序、两项偏差升/降序、分页外极值进入第一页、null留最后；原有浏览器检查保留。
+
+RED（cwd `D:/PAMDIV/frontend`，沿用上文 Node24.22.1 临时 PATH 前缀）：
+
+`npx vitest run src/features/gold/pool.spec.ts` → **2 failed / 8 passed**。第一项实际得到000217/-0.10开头的绝对值顺序，预期应以008143/-9.00开头；第二项缺少“黄金基金排序”选择器。两项都在修改生产代码前真实失败。
+
+最终覆盖检查（同 cwd、同 Node24.22.1，仅运行新功能与直接受影响的黄金测试）：
+
+- `npx vitest run src/features/gold/pool.spec.ts src/features/gold/gold.spec.ts` → **2 files / 25 passed**。
+- `npm run typecheck` → **exit 0**。
+- `npm run build` → **exit 0**，2330 modules；`index-BkkKOnId.css` / `index-D4ji9dDF.js`。保留 >500kB bundle 警告，没有拆包或其它性能范围扩展。
+- 设置 `$env:PLAYWRIGHT_BROWSERS_PATH='C:/Users/xqc/AppData/Local/ms-playwright'` 后 `npx playwright test --config playwright.gold.config.ts` → **2 passed (6.0s)**。复用/测试管理本地preview；无生产服务器或来源请求。
+- `npx eslint src/features/gold/pool.ts src/features/gold/pool.spec.ts src/features/gold/GoldFundPool.vue tests/gold-pool.spec.ts --max-warnings 0` → **exit 0**。
+- `git diff --check` → **exit 0**；Git 提示既有 LF→CRLF 工作副本转换，没有空白错误。
+
+新增稳定截图路径：
+
+- `D:/PAMDIV/.superpowers/sdd/2026-11-07-gold-otc-completion/task-2-screenshots/gold-signed-sort-1440.png`
+- `D:/PAMDIV/.superpowers/sdd/2026-11-07-gold-otc-completion/task-2-screenshots/gold-signed-sort-390.png`
+
+自审确认只修改上述4个前端产品/测试文件及本报告；默认排序、显式signed模式、缺失最后与分页前排序均有直接反例断言。没有重跑无关测试、后端或全量套件，没有子代理。Minor M1 的 bundle size 与 NO_COLOR/FORCE_COLOR 警告仍开放并保留准确记录；真实认证/生产数据限制保持。等待控制器对 I1 的限定复审。

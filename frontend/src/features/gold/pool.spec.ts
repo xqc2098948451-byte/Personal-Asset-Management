@@ -12,7 +12,47 @@ import { shallowRef } from 'vue'
 import { goldMetadata } from './names'
 
 const clone = () => structuredClone(sample)
+function mixedComparisons() {
+  const raw = clone()
+  raw.rows = raw.rows.slice(0, 13)
+  const values = ['0.20', '-0.10', '0.30', '-0.43', '0.50', '-0.60', '0.70', '-0.80', '0.90', '-1.00', '-9.00', '8.00', null]
+  raw.rows.forEach((row, index) => {
+    for (const column of [row.comparison.report, row.comparison.common]) Object.assign(column,
+      { deviation_pp: values[index], status: values[index] === null ? 'PENDING' : 'AVAILABLE' })
+  })
+  return raw
+}
 describe('gold pool readonly contract and presentation', () => {
+  it('keeps default absolute ranking but sorts signed mixed deviations across the whole set with missing last', () => {
+    const rows = decodeGoldPool(mixedComparisons()).rows
+    const filters = { group: 'all', share: 'all', search: '', sort: 'report' as const, direction: 1 as const }
+    expect(selectRows(rows, filters).slice(0, 3).map(row => row.code)).toEqual(['000217', '000216', '000218'])
+    for (const sort of ['report', 'common'] as const) {
+      const ascending = selectRows(rows, { ...filters, sort, reportMode: 'signed' })
+      expect(ascending.map(row => row.code)).toEqual(['008143', '008142', '004253', '002611', '000307', '000217', '000216', '000218', '002610', '002963', '007976', '008701', '008702'])
+      const descending = selectRows(rows, { ...filters, sort, reportMode: 'signed', direction: -1 })
+      expect(descending.map(row => row.code)).toEqual(['008701', '007976', '002963', '002610', '000218', '000216', '000217', '000307', '002611', '004253', '008142', '008143', '008702'])
+    }
+  })
+  it('offers explicit signed deviation orders and resets pagination before displaying globally sorted rows', async () => {
+    const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => mixedComparisons() as T } } })
+    await flushPromises()
+    expect(w.findAll('tbody tr')).toHaveLength(10)
+    expect(w.findAll('tbody tr')[0]!.text()).toContain('000217')
+    await w.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
+    expect(w.text()).toContain('第 2 / 2 页')
+    const order = w.get('[aria-label="黄金基金排序"]')
+    for (const column of ['report', 'common']) {
+      await order.setValue(`${column}-signed-asc`)
+      expect(w.text()).toContain('第 1 / 2 页')
+      expect(w.findAll('tbody tr')[0]!.text()).toContain('008143')
+      await w.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
+      expect(w.findAll('tbody tr').at(-1)!.text()).toContain('008702')
+      await order.setValue(`${column}-signed-desc`)
+      expect(w.findAll('tbody tr')[0]!.text()).toContain('008701')
+    }
+    w.unmount()
+  })
   it('rejects numeric wire financial values and preserves unknown independently', () => {
     const raw = clone(); raw.rows[0]!.fees = { ...raw.rows.find(r => r.fees)!.fees!, comprehensive_rate: 0 as never }
     expect(() => decodeGoldPool(raw)).toThrow()

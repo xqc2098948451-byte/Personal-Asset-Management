@@ -27,7 +27,7 @@ export function decodeGoldPool(value: unknown): GoldPool {
   return pool
 }
 export type Sort = 'fee' | 'report' | 'common'
-export type Filters = { group: string; share: string; search: string; sort: Sort; direction: 1 | -1 }
+export type Filters = { group: string; share: string; search: string; sort: Sort; direction: 1 | -1; reportMode?: 'absolute' | 'signed' }
 function compare(a: string, b: string): number {
   const parts = (s: string) => { const [w, f = ''] = s.split('.'); return { w: w!, f } }
   const aa = parts(a), bb = parts(b), scale = Math.max(aa.f.length, bb.f.length)
@@ -43,8 +43,8 @@ export function selectRows(rows: GoldRow[], f: Filters): GoldRow[] {
     .sort((a, b) => {
       const av = value(a), bv = value(b)
       if (av === null || bv === null) return av === bv ? a.code.localeCompare(b.code) : av === null ? 1 : -1
-      // Report deviation ranks distance from its own disclosed benchmark; common return ranks signed value.
-      return compare(f.sort === 'report' ? av.replace(/^-/, '') : av, f.sort === 'report' ? bv.replace(/^-/, '') : bv) * f.direction || a.code.localeCompare(b.code)
+      const absolute = f.sort === 'report' && (f.reportMode ?? 'absolute') === 'absolute'
+      return compare(absolute ? av.replace(/^-/, '') : av, absolute ? bv.replace(/^-/, '') : bv) * f.direction || a.code.localeCompare(b.code)
     })
 }
 export function goldReason(reason: string | null): string {
