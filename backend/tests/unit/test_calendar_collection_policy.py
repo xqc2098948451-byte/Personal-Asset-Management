@@ -110,3 +110,14 @@ def test_existing_native_collection_loader_loads_optional_policy(policy,monkeypa
     monkeypatch.setattr(policy,'load_from_config',lambda root:loaded.append(root))
     collection_scope.load_from_config(tmp_path)
     assert loaded==[tmp_path]
+
+
+@pytest.mark.parametrize('day',['2026-11-09','2026-11-08'])
+def test_midday_activation_never_rewrites_earlier_slots(policy,day):
+    from pam.jobs.collection_schedule import slots
+    local_day=date.fromisoformat(day)
+    before={lane:slots(lane,local_day) for lane in ('dividend-returns','dividend-nav','dividend-fees')}
+    cutoff=utc(day+'T13:00:00Z')  # 21:00 Shanghai
+    policy.install_policy(policy.expected_manifest(cutoff.isoformat()))
+    for lane,original in before.items():
+        assert tuple(at for at in slots(lane,local_day) if at<cutoff)==tuple(at for at in original if at<cutoff)
