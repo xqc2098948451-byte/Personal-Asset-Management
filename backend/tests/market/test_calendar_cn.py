@@ -200,6 +200,38 @@ def test_lending_title_with_a_managed_scope_in_the_body_is_not_silently_ignored(
     with pytest.raises(ValueError):api().parse_cn('chinamoney',CFETS_URL,body,AT)
 
 
+@pytest.mark.parametrize('name,slug,closed,opened,published',[
+    ('spring','20260205_10808618',list(range(15,24)),['2026-02-24'],'2026-02-05'),
+    ('qingming','20260331_10813622',list(range(4,7)),['2026-04-07'],'2026-03-31'),
+    ('labor','20260423_10816345',list(range(1,6)),['2026-05-06'],'2026-04-23'),
+    ('dragon','20260611_10821419',list(range(19,22)),['2026-06-22'],'2026-06-11'),
+    ('mid-autumn-national','20260915_10832273',None,['2026-09-28','2026-10-08'],'2026-09-17'),
+])
+def test_real_sse_notices_do_not_treat_the_closure_section_heading_as_a_dated_event(name,slug,closed,opened,published):
+    from pathlib import Path
+    body=(Path(__file__).parents[1]/'fixtures/calendars'/f'sse-2026-{name}.shtml').read_bytes()
+    url=f'https://www.sse.com.cn/disclosure/announcement/general/c/c_{slug}.shtml'
+    row,=api().parse_cn('sse',url,body,AT)
+    assert row['kind']=='NOTICE'and row['calendar_id']=='cn_sse'and row['published_on']==published
+    assert row['open_dates']==opened and row['complete']is False
+    month={'spring':2,'qingming':4,'labor':5,'dragon':6}.get(name)
+    expected={f'2026-{month:02}-{day:02}'for day in closed}if month else {
+        *[f'2026-09-{day:02}'for day in range(25,28)],*[f'2026-10-{day:02}'for day in range(1,8)]}
+    extras={'spring':['2026-02-14','2026-02-28'],'labor':['2026-05-09'],
+        'mid-autumn-national':['2026-09-20','2026-10-10']}.get(name,[])
+    assert set(row['closed_dates'])==expected|set(extras)
+
+
+@pytest.mark.parametrize('paragraph',[
+    '一、休市安排：2026年11月9日不休市。',
+    '一、休市安排：个别产品2026年11月9日休市。',
+    '一、休市安排：休市三天。',
+])
+def test_closure_heading_does_not_relax_negative_product_or_undated_rejections(paragraph):
+    body=document('sse','关于2026年临时休市安排的公告',[paragraph],'2026-11-07')
+    with pytest.raises(ValueError):api().parse_cn('sse',SSE_URL,body,AT)
+
+
 def test_explicit_market_reopening_can_be_a_standalone_notice():
     body = document('sge', '关于2026年恢复交易安排的通知', [
         '上海黄金交易所2026年11月10日起恢复交易。',
