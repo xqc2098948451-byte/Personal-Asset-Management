@@ -8,7 +8,7 @@ from pam.market.http import PublicResponse
 from tests.collector.test_retention_foundation import env, market_template
 
 
-SLOT = datetime(2026, 11, 8, 9, tzinfo=timezone.utc)
+SLOT = datetime(2026, 11, 8, 10, tzinfo=timezone.utc)
 REPORT = ('009051 009052 022925 易方达中证红利ETF联接2026年第3季度报告 '
           '3.2.1基金份额净值增长率'
           '易方达中证红利ETF联接A 阶段 过去三个月10.36%0.95%8.91%0.96%1.45%-0.01%'
@@ -56,10 +56,10 @@ def test_due_report_slot_archives_and_publishes_three_shares(env, monkeypatch):
     reader = Reader()
     result = run_collection(slot=SLOT, parents=('009051',), store=env['store'],
         guard=lambda: None, write_guard=lambda: None, transport=reader)
-    assert result == dict(period='2026Q3', attempted=2, published=3, failed=0)
+    assert result == dict(periods=['2026Q3', '2025Y'], attempted=2, published=3, failed=0)
     assert reader.calls == ['detail', 'document']
     assert (FundReturnAttempt.objects.count(), FundReturnResult.objects.count(),
-            FundReturnEvidence.objects.count(), DividendReturnObservation.objects.count()) == (2, 2, 2, 3)
+            FundReturnEvidence.objects.count(), DividendReturnObservation.objects.count()) == (3, 3, 2, 3)
     values = {row['share_code']: row for row in read('2026Q3', at=SLOT + timedelta(minutes=1))}
     assert [values[code]['deviation_pp'] for code in ('009051', '009052', '022925')] == [
         '1.45', '1.42', '1.46']

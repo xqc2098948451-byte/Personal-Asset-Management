@@ -1,5 +1,5 @@
 """Bounded daily EID parent-detail collection into protected exact NAV observations."""
-from datetime import date
+from datetime import date, timedelta
 from hashlib import sha256
 from zoneinfo import ZoneInfo
 import httpx
@@ -7,7 +7,7 @@ import httpx
 from django.core.exceptions import ValidationError
 
 from pam.core.transactions import run_short_write
-from pam.core.values import require_utc
+from pam.core.values import require_utc, utc_now
 from .contracts import canonical
 from .dividend_live_nav import (DividendEIDRequest, exact_navs,
                                 new_codes, resolve_contract, PARSER)
@@ -60,6 +60,9 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
 def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=None):
     from .dividend_live_scope import slot_parents
     from .adapters.fund_nav import FundNAVAdapter
+    from .fund_return_models import FundReturnAttempt, FundReturnResult
+    from .fund_return_store import archive_evidence
+    from .dividend_data_store import publish_revision, profile_from_detail
 
     require_utc(slot)
     if tuple(codes) != new_codes():
@@ -70,17 +73,47 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
     manager = FundNAVAdapter(store, owners, validation_mode='NORMAL_V2')
     today = slot.astimezone(ZoneInfo('Asia/Shanghai')).date()
     totals = dict(attempted=0, accepted=0, failed=0, skipped_overlap=0, newest=None)
-    for parent in slot_parents(slot):
+    def check():
         guard()
+        if not slot <= utc_now() < slot + timedelta(minutes=15):
+            raise ValueError('DIVIDEND_NAV_WINDOW_EXPIRED')
+    def business_writing():
+        check()
+        write_guard()
+
+    parents = slot_parents(slot)
+    # Fair progress after a partial previous window; never discard spent attempts.
+    last = {}
+    for attempt in FundReturnAttempt.objects.filter(request_key__startswith='dividend-nav/').order_by('slot_at'):
+        last[attempt.request_key.rsplit('/', 1)[-1]] = attempt.slot_at
+    parents = sorted(parents, key=lambda p: (last.get(p, slot - timedelta(days=36500)), p))
+    for parent in parents:
+        check()
         request = DividendEIDRequest('detail', parent)
+        key = 'dividend-nav/' + parent
+        def claim():
+            write_guard()
+            if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
+                return None
+            return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=utc_now())
+        attempt = run_short_write(claim)
+        if attempt is None:
+            continue
         totals['attempted'] += 1
+        evidence, failure = None, None
         try:
-            response = reader.get(request, guard=guard)
+            response = reader.get(request, guard=check)
             if response.url not in (request.url, request.url.replace('https://', 'http://', 1)):
                 raise ValueError('DIVIDEND_NAV_RESPONSE_URL')
             require_utc(response.fetched_at)
             if response.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date() != today:
                 raise ValueError('DIVIDEND_NAV_RESPONSE_DAY')
+            if not attempt.claimed_at <= response.fetched_at <= utc_now():
+                raise ValueError('DIVIDEND_NAV_RESPONSE_TIME')
+            evidence = archive_evidence(body=response.body, url=response.url,
+                captured_at=response.fetched_at, store=store, write_guard=write_guard)
+            payload = profile_from_detail(parent, response.body, observed_on=today)
+            publish_revision('PROFILE', parent, payload, evidence, observed_at=utc_now(), write_guard=business_writing)
             navs = exact_navs(parent, response.body, observed_on=today)
             if not navs:
                 raise ValueError('DIVIDEND_NAV_PARENT_EMPTY')
@@ -89,14 +122,24 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
                     totals['skipped_overlap'] += 1
                     continue
                 row, status = publish_nav(code, nav, response.body, response, store=store,
-                                          manager=manager, write_guard=write_guard)
+                                          manager=manager, write_guard=business_writing)
                 if status != 'ACCEPTED':
                     raise ValueError('DIVIDEND_NAV_CONFLICT')
                 totals['accepted'] += 1
                 if totals['newest'] is None or row.as_of_date > totals['newest']:
                     totals['newest'] = row.as_of_date
-        except (ValueError, TypeError, KeyError, ValidationError, httpx.HTTPError):
+        except (ValueError, TypeError, KeyError, ValidationError, httpx.HTTPError) as exc:
+            failure = str(exc)
             totals['failed'] += 1
-            if getattr(reader, 'blocked', False):
-                break
+        def finish():
+            write_guard()
+            reason = ('FUND_RETURN_DIVIDEND_NAV_CONFLICT' if failure and 'CONFLICT' in failure
+                      else 'FUND_RETURN_DIVIDEND_PARSE_FAILED' if evidence and failure
+                      else 'FUND_RETURN_DIVIDEND_FETCH_FAILED' if failure
+                      else 'FUND_RETURN_DIVIDEND_NAV_ACCEPTED')
+            FundReturnResult.objects.create(attempt=attempt, status='FAILED' if failure else 'SUCCEEDED',
+                reason=reason, evidence=evidence, completed_at=utc_now())
+        run_short_write(finish)
+        if getattr(reader, 'blocked', False):
+            break
     return totals

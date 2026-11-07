@@ -77,6 +77,8 @@ from .fund_returns import TABLES as FUND_RETURN_TABLES
 TABLES.update(FUND_RETURN_TABLES)
 from .dividend_returns import TABLES as DIVIDEND_RETURN_TABLES
 TABLES.update(DIVIDEND_RETURN_TABLES)
+from .dividend_data import TABLES as DIVIDEND_DATA_TABLES
+TABLES.update(DIVIDEND_DATA_TABLES)
 
 YIELD_RUNTIME_AUDIT = {
 'market_yieldcollectionattempt': tuple('id local_date claimed_at source_key request_budget'.split()),
@@ -95,7 +97,7 @@ AUDIT_ONLY = {**legacy.AUDIT_ONLY, **YIELD_RUNTIME_AUDIT,
 UNSUPPORTED = ('bondquoterefreshstate',)
 
 
-OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES)
+OPTIONAL_TABLES = ('market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES)
 
 
 def records(tables, table):
@@ -123,6 +125,9 @@ def validate_tables(tables):
     present=set(PRODUCT_SUMMARY_TABLES)&set(tables)
     returns=set(FUND_RETURN_TABLES)&set(tables)
     dividend=set(DIVIDEND_RETURN_TABLES)&set(tables)
+    dividend_data=set(DIVIDEND_DATA_TABLES)&set(tables)
+    if dividend_data and (dividend_data!=set(DIVIDEND_DATA_TABLES) or dividend!=set(DIVIDEND_RETURN_TABLES)):
+        raise RestoreInvalid('MARKET_LATEST impossible dividend-data schema prefix.')
     if dividend and (dividend!=set(DIVIDEND_RETURN_TABLES) or returns!=set(FUND_RETURN_TABLES)):
         raise RestoreInvalid('MARKET_LATEST impossible dividend-return schema prefix.')
     if returns and (returns!=set(FUND_RETURN_TABLES) or present!=set(PRODUCT_SUMMARY_TABLES)):
@@ -360,6 +365,8 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         validate_returns(objects,cutoff)
         from .dividend_returns import validate_objects as validate_dividend_returns
         validate_dividend_returns(objects,cutoff)
+        from .dividend_data import validate_objects as validate_dividend_data
+        validate_dividend_data(objects,cutoff)
         for table in (*PRODUCT_SUMMARY_TABLES,'market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
             'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
@@ -489,6 +496,8 @@ def validate_body_provenance(tables, read_body, snapshot_at):
     validate_return_originals(_objects(tables),read_body)
     from .dividend_returns import validate_originals as validate_dividend_return_originals
     validate_dividend_return_originals(_objects(tables),read_body)
+    from .dividend_data import validate_originals as validate_dividend_data_originals
+    validate_dividend_data_originals(_objects(tables),read_body)
     from .product_summaries import validate_originals
     validate_originals(_objects(tables),read_body)
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
@@ -601,7 +610,7 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
     def take(t,r): selected[t].add(r[TABLES[t][0]])
     # These originals have explicit permanent historical protection: future
     # fee checks and accepted plan snapshots can refer to any old document.
-    for table in (*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES):
+    for table in (*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES):
         for row in rows[table]: take(table,row)
     for code in {r['code'] for r in rows['market_fundfeesnapshot']}:
         values=[r for r in rows['market_fundfeesnapshot'] if r['code']==code]
@@ -809,7 +818,7 @@ def import_projection(database, tables):
             ') VALUES ('+','.join('?' for _ in columns)+')',[row[c] for c in columns])
         allowed.clear()
     order=('market_marketsource','market_retentionpolicy','market_protectionowner','market_sourceadmission',
-        'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,'market_rawmarketevidence','market_observation',
+        'market_bondsourceadmission','market_rawbody',*PRODUCT_SUMMARY_TABLES,*FUND_RETURN_TABLES,*DIVIDEND_RETURN_TABLES,*DIVIDEND_DATA_TABLES,'market_rawmarketevidence','market_observation',
         'market_evidenceparse','market_bodyreference','market_fundmetadatarevision','market_sourcevalidationrecord','market_funddisclosure',
         'market_activescope','market_bondinstrumentrevision','market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_intradayreferencesnapshot',
         'market_funduniversesnapshot','market_funduniversemember','market_funduniverseartifact',

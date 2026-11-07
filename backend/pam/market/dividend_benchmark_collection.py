@@ -1,0 +1,169 @@
+"""One bounded anonymous attempt per approved domestic benchmark/period/slot."""
+from dataclasses import dataclass
+from datetime import timedelta
+from hashlib import sha256
+import httpx
+from django.core.exceptions import ValidationError
+
+from pam.core.transactions import run_short_write
+from pam.core.values import require_utc, utc_now
+from pam.jobs.report_collection_schedule import SHANGHAI
+from .dividend_benchmarks import (MAX_BYTES, approved_codes, history_url, mappings,
+                                  parse_history)
+from .fund_return_contracts import period_bounds
+from .fund_return_store import archive_evidence
+from .http import PublicHTTP, public_addresses
+from .registry import SourceRegistry, SourceSpec
+
+
+HOST = 'www.csindex.com.cn'
+
+
+@dataclass(frozen=True)
+class BenchmarkRequest:
+    code: str
+    period: str
+
+    def __post_init__(self):
+        history_url(self.code, self.period)
+
+    @property
+    def url(self):
+        return history_url(self.code, self.period)
+
+    @property
+    def identifier(self):
+        return 'dividend-benchmark:' + self.code + ':' + self.period
+
+    @property
+    def path(self):
+        return self.url.removeprefix('https://' + HOST)
+
+
+class BenchmarkHTTP:
+    """Existing public transport with exact typed URLs, 5.1s host budget, no retries."""
+    def __init__(self, periods, *, transport=None, resolve_host=public_addresses, **budgets):
+        requests = [BenchmarkRequest(code, period) for code in approved_codes() for period in periods]
+        specs = [SourceSpec(r.identifier, '1', HOST, (r.path,), ('application/json',), MAX_BYTES,
+            'DIVIDEND_OFFICIAL_CNY_TR_BOUNDED_V1', 5.1, 'CN_TRADING', 'Asia/Shanghai') for r in requests]
+        self.reader = PublicHTTP(SourceRegistry(specs), transport=transport,
+            resolve_host=resolve_host, max_attempts=1, **budgets)
+        self.blocked = False
+
+    def get(self, request, *, guard):
+        if type(request) is not BenchmarkRequest or not callable(guard) or self.blocked:
+            raise ValueError('DIVIDEND_BENCHMARK_REQUEST')
+        request.__post_init__()
+        if period_bounds(request.period)['end'] >= utc_now().astimezone(SHANGHAI).date().isoformat():
+            raise ValueError('DIVIDEND_BENCHMARK_FUTURE_REQUEST')
+        guard()
+        self.reader.request_guard = guard
+        try:
+            response = self.reader.get(request.identifier, request.path)
+            guard()
+            if (response.url != request.url or not 0 < len(response.body) <= MAX_BYTES
+                    or any(token in response.body.lower() for token in (
+                        b'<html', b'<title>waf', b'access denied', b'web application firewall'))):
+                raise ValueError('DIVIDEND_BENCHMARK_SECURITY_RESPONSE')
+            return response
+        except (ValueError, httpx.HTTPError):
+            self.blocked = True
+            # The common worker host admission persists backoff across rounds.
+            from pam.jobs.collection_context import current
+            if current() is not None:
+                from .host_admission import defer
+                guard()
+                defer(HOST, utc_now() + timedelta(hours=1))
+            raise
+
+
+def _slot(slot):
+    require_utc(slot)
+    local = slot.astimezone(SHANGHAI)
+    if local.hour not in range(18, 23) or (local.minute, local.second, local.microsecond) != (0, 0, 0):
+        raise ValueError('DIVIDEND_BENCHMARK_SLOT')
+
+
+def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
+    from .dividend_data_store import publish_revision
+    from .fund_return_models import FundReturnAttempt, FundReturnResult
+
+    _slot(slot)
+    if (type(periods) not in (tuple, list) or not 1 <= len(periods) <= 2
+            or any(type(p) is not str for p in periods) or len(set(periods)) != len(periods)
+            or not callable(guard) or not callable(write_guard)):
+        raise ValueError('DIVIDEND_BENCHMARK_JOB_SCOPE')
+    today = slot.astimezone(SHANGHAI).date()
+    for period in periods:
+        if period_bounds(period)['end'] >= today.isoformat():
+            raise ValueError('DIVIDEND_BENCHMARK_PERIOD_INCOMPLETE')
+    reader = transport or BenchmarkHTTP(periods)
+    totals = dict(attempted=0, published=0, failed=0,
+                  pending=sum(not r['collector_ready'] for r in mappings().values()) * len(periods))
+
+    def check():
+        guard()
+        if not slot <= utc_now() < slot + timedelta(minutes=15):
+            raise ValueError('DIVIDEND_BENCHMARK_WINDOW_EXPIRED')
+
+    def writing():
+        check()
+        write_guard()
+    def audit_writing():
+        # An expired business window cannot publish values; the spent attempt
+        # can still record its bounded failure while the caller's fence is live.
+        write_guard()
+
+    # Stable per-slot rotation keeps the beginning of a truncated window fair.
+    codes = approved_codes()
+    offset = (slot.astimezone(SHANGHAI).hour - 18) % len(codes) if codes else 0
+    codes = codes[offset:] + codes[:offset]
+    requests = [BenchmarkRequest(code, period) for code in codes for period in periods]
+    for position, request in enumerate(requests):
+        check()
+        if getattr(reader, 'blocked', False):
+            totals['pending'] += len(requests) - position
+            break
+        key = 'dividend-benchmark/' + sha256(request.url.encode()).hexdigest()
+
+        def claim():
+            writing()
+            if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
+                return None
+            return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=utc_now())
+
+        attempt = run_short_write(claim)
+        if attempt is None:
+            continue
+        totals['attempted'] += 1
+        evidence = None
+        succeeded = False
+        try:
+            response = reader.get(request, guard=check)
+            require_utc(response.fetched_at)
+            if (response.url != request.url or not attempt.claimed_at <= response.fetched_at <= utc_now()
+                    or response.headers.get('content-type', '').partition(';')[0].strip().lower() != 'application/json'
+                    or type(response.body) is not bytes or not 0 < len(response.body) <= MAX_BYTES):
+                raise ValueError('DIVIDEND_BENCHMARK_RESPONSE_BINDING')
+            evidence = archive_evidence(body=response.body, url=request.url,
+                captured_at=response.fetched_at, store=store, write_guard=audit_writing)
+            check()
+            payload = parse_history(response.body, code=request.code, period=request.period,
+                observed_on=response.fetched_at.astimezone(SHANGHAI).date())
+            publish_revision('BENCHMARK', request.code + ':' + request.period, payload,
+                evidence, observed_at=utc_now(), write_guard=writing)
+            totals['published'] += 1
+            succeeded = True
+        except (ValueError, TypeError, KeyError, ArithmeticError, UnicodeError,
+                ValidationError, httpx.HTTPError):
+            totals['failed'] += 1
+
+        def finish():
+            audit_writing()
+            FundReturnResult.objects.create(attempt=attempt,
+                status='SUCCEEDED' if succeeded else 'FAILED',
+                reason='FUND_RETURN_BENCHMARK_PUBLISHED' if succeeded else 'FUND_RETURN_BENCHMARK_FAILED',
+                evidence=evidence, completed_at=utc_now())
+
+        run_short_write(finish)
+    return totals

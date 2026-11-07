@@ -1,0 +1,2431 @@
+{
+  "schema_version": 2,
+  "scope_sha256": "d076a3084af43de91b98281816d3f87e4a9c52473494898b82239f76e685ceb8",
+  "parents": {
+    "009051": {
+      "eid_fund_id": "7756",
+      "fund_name": "易方达中证红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000922"
+    },
+    "012643": {
+      "eid_fund_id": "10435",
+      "fund_name": "招商中证红利交易型开放式指数证券投资基金联接基金",
+      "index_code": "000922"
+    },
+    "020195": {
+      "eid_fund_id": "13527",
+      "fund_name": "汇添富中证红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000922"
+    },
+    "021099": {
+      "eid_fund_id": "13808",
+      "fund_name": "博时中证红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000922"
+    },
+    "021399": {
+      "eid_fund_id": "14229",
+      "fund_name": "广发中证红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000922"
+    },
+    "022290": {
+      "eid_fund_id": "14897",
+      "fund_name": "兴业中证红利指数型证券投资基金",
+      "index_code": "000922"
+    },
+    "023182": {
+      "eid_fund_id": "14687",
+      "fund_name": "太平中证红利指数型证券投资基金",
+      "index_code": "000922"
+    },
+    "024252": {
+      "eid_fund_id": "15141",
+      "fund_name": "申万菱信中证红利指数型证券投资基金",
+      "index_code": "000922"
+    },
+    "025570": {
+      "eid_fund_id": "15812",
+      "fund_name": "鹏安中证红利指数型证券投资基金",
+      "index_code": "000922"
+    },
+    "090010": {
+      "eid_fund_id": "2913",
+      "fund_name": "大成中证红利指数证券投资基金",
+      "index_code": "000922"
+    },
+    "161907": {
+      "eid_fund_id": "3060",
+      "fund_name": "万家中证红利交易型开放式指数证券投资基金联接基金",
+      "index_code": "000922"
+    },
+    "012761": {
+      "eid_fund_id": "10190",
+      "fund_name": "华泰柏瑞上证红利交易型开放式指数证券投资基金联接基金",
+      "index_code": "000015"
+    },
+    "012712": {
+      "eid_fund_id": "9816",
+      "fund_name": "建信沪深300红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000821"
+    },
+    "020115": {
+      "eid_fund_id": "13599",
+      "fund_name": "鹏扬中证国有企业红利交易型开放式指数证券投资基金联接基金",
+      "index_code": "000824"
+    },
+    "020461": {
+      "eid_fund_id": "13571",
+      "fund_name": "华安中证国有企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000824"
+    },
+    "020466": {
+      "eid_fund_id": "13493",
+      "fund_name": "华泰柏瑞中证中央企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000825"
+    },
+    "021243": {
+      "eid_fund_id": "14324",
+      "fund_name": "富国中证中央企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000825"
+    },
+    "021701": {
+      "eid_fund_id": "14097",
+      "fund_name": "国泰上证国有企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000151"
+    },
+    "023162": {
+      "eid_fund_id": "14688",
+      "fund_name": "银河上证国有企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "000151"
+    },
+    "020251": {
+      "eid_fund_id": "13722",
+      "fund_name": "中银中证央企红利50指数型证券投资基金",
+      "index_code": "931231"
+    },
+    "021561": {
+      "eid_fund_id": "14069",
+      "fund_name": "天弘中证央企红利50指数型发起式证券投资基金",
+      "index_code": "931231"
+    },
+    "005561": {
+      "eid_fund_id": "5279",
+      "fund_name": "创金合信中证红利低波动指数发起式证券投资基金",
+      "index_code": "H30269"
+    },
+    "007466": {
+      "eid_fund_id": "6368",
+      "fund_name": "华泰柏瑞中证红利低波动交易型开放式指数证券投资基金联接基金",
+      "index_code": "H30269"
+    },
+    "019911": {
+      "eid_fund_id": "14152",
+      "fund_name": "华安中证红利低波动指数型发起式证券投资基金",
+      "index_code": "H30269"
+    },
+    "020602": {
+      "eid_fund_id": "13617",
+      "fund_name": "易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "H30269"
+    },
+    "021415": {
+      "eid_fund_id": "14389",
+      "fund_name": "泰康中证红利低波动交易型开放式指数证券投资基金联接基金",
+      "index_code": "H30269"
+    },
+    "021482": {
+      "eid_fund_id": "14022",
+      "fund_name": "华夏中证红利低波动交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "H30269"
+    },
+    "021707": {
+      "eid_fund_id": "14344",
+      "fund_name": "富国中证红利低波动交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "H30269"
+    },
+    "023613": {
+      "eid_fund_id": "15072",
+      "fund_name": "中欧中证红利低波动指数证券投资基金",
+      "index_code": "H30269"
+    },
+    "024630": {
+      "eid_fund_id": "15300",
+      "fund_name": "兴银中证红利低波动指数发起式证券投资基金",
+      "index_code": "H30269"
+    },
+    "027137": {
+      "eid_fund_id": "16783",
+      "fund_name": "广发中证红利低波动指数型发起式证券投资基金",
+      "index_code": "H30269"
+    },
+    "008114": {
+      "eid_fund_id": "6810",
+      "fund_name": "天弘中证红利低波动100交易型开放式指数证券投资基金联接基金",
+      "index_code": "930955"
+    },
+    "016128": {
+      "eid_fund_id": "11507",
+      "fund_name": "景顺长城中证红利低波动100交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "930955"
+    },
+    "019853": {
+      "eid_fund_id": "13323",
+      "fund_name": "博时中证红利低波动100指数型发起式证券投资基金",
+      "index_code": "930955"
+    },
+    "020156": {
+      "eid_fund_id": "13609",
+      "fund_name": "交银施罗德中证红利低波动100指数型证券投资基金",
+      "index_code": "930955"
+    },
+    "020672": {
+      "eid_fund_id": "13666",
+      "fund_name": "招商中证红利低波动100指数型发起式证券投资基金",
+      "index_code": "930955"
+    },
+    "021375": {
+      "eid_fund_id": "14199",
+      "fund_name": "中欧中证红利低波动100指数发起式证券投资基金",
+      "index_code": "930955"
+    },
+    "021388": {
+      "eid_fund_id": "14078",
+      "fund_name": "银河中证红利低波动100指数证券投资基金",
+      "index_code": "930955"
+    },
+    "021550": {
+      "eid_fund_id": "14056",
+      "fund_name": "博时中证红利低波动100交易型开放式指数证券投资基金联接基金",
+      "index_code": "930955"
+    },
+    "022097": {
+      "eid_fund_id": "14442",
+      "fund_name": "长城中证红利低波动100交易型开放式指数证券投资基金联接基金",
+      "index_code": "930955"
+    },
+    "022342": {
+      "eid_fund_id": "14526",
+      "fund_name": "长盛中证红利低波动100指数型证券投资基金",
+      "index_code": "930955"
+    },
+    "024220": {
+      "eid_fund_id": "15556",
+      "fund_name": "汇安中证红利低波动100指数型证券投资基金",
+      "index_code": "930955"
+    },
+    "024872": {
+      "eid_fund_id": "15830",
+      "fund_name": "农银汇理中证红利低波动100指数型证券投资基金",
+      "index_code": "930955"
+    },
+    "025432": {
+      "eid_fund_id": "16049",
+      "fund_name": "东方中证红利低波动100指数型证券投资基金",
+      "index_code": "930955"
+    },
+    "027721": {
+      "eid_fund_id": "17138",
+      "fund_name": "大成中证红利低波动100交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "930955"
+    },
+    "020456": {
+      "eid_fund_id": "13754",
+      "fund_name": "平安上证红利低波动指数型证券投资基金",
+      "index_code": "H50040"
+    },
+    "007605": {
+      "eid_fund_id": "6835",
+      "fund_name": "嘉实沪深300红利低波动交易型开放式指数证券投资基金联接基金",
+      "index_code": "930740"
+    },
+    "024906": {
+      "eid_fund_id": "15598",
+      "fund_name": "中加沪深300红利低波动指数型证券投资基金",
+      "index_code": "930740"
+    },
+    "022330": {
+      "eid_fund_id": "14498",
+      "fund_name": "鑫元中证800红利低波动交易型开放式指数证券投资基金联接基金",
+      "index_code": "931848"
+    },
+    "023321": {
+      "eid_fund_id": "14751",
+      "fund_name": "华宝中证800红利低波动交易型开放式指数证券投资基金联接基金",
+      "index_code": "931848"
+    },
+    "025388": {
+      "eid_fund_id": "15958",
+      "fund_name": "万家中证800红利低波动指数型证券投资基金",
+      "index_code": "931848"
+    },
+    "025457": {
+      "eid_fund_id": "15861",
+      "fund_name": "申万菱信中证A500红利低波动指数型证券投资基金",
+      "index_code": "932422"
+    },
+    "028257": {
+      "eid_fund_id": "17625",
+      "fund_name": "平安中证A500红利低波动交易型开放式指数证券投资基金联接基金",
+      "index_code": "932422"
+    },
+    "016440": {
+      "eid_fund_id": "11665",
+      "fund_name": "华夏中证红利质量交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "931468"
+    },
+    "026671": {
+      "eid_fund_id": "16495",
+      "fund_name": "招商中证全指红利质量交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "932315"
+    },
+    "027705": {
+      "eid_fund_id": "17101",
+      "fund_name": "南方中证全指红利质量交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "932315"
+    },
+    "027747": {
+      "eid_fund_id": "17339",
+      "fund_name": "易方达中证全指红利质量交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "932315"
+    },
+    "024564": {
+      "eid_fund_id": "15309",
+      "fund_name": "易方达中证红利价值交易型开放式指数证券投资基金联接基金",
+      "index_code": "H30270"
+    },
+    "007671": {
+      "eid_fund_id": "6660",
+      "fund_name": "建信中证红利潜力指数证券投资基金",
+      "index_code": "H30089"
+    },
+    "025682": {
+      "eid_fund_id": "16026",
+      "fund_name": "广发中证智选高股息策略交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "932305"
+    },
+    "022144": {
+      "eid_fund_id": "14466",
+      "fund_name": "银华中证高股息策略交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "H30366"
+    },
+    "008163": {
+      "eid_fund_id": "7036",
+      "fund_name": "南方标普中国A股大盘红利低波50交易型开放式指数证券投资基金联接基金",
+      "index_code": "SPLV50"
+    },
+    "501029": {
+      "eid_fund_id": "1339",
+      "fund_name": "华宝标普中国A股红利机会交易型开放式指数证券投资基金联接基金（LOF）",
+      "index_code": "SPOP"
+    },
+    "029088": {
+      "eid_fund_id": "17920",
+      "fund_name": "景顺长城标普中国A股红利100交易型开放式指数证券投资基金发起式联接基金",
+      "index_code": "SP100"
+    },
+    "020120": {
+      "eid_fund_id": "13381",
+      "fund_name": "宝盈华证龙头红利50指数型发起式证券投资基金",
+      "index_code": "HUAZHENG"
+    },
+    "020617": {
+      "eid_fund_id": "15011",
+      "fund_name": "中银新华中诚信红利价值指数型发起式证券投资基金",
+      "index_code": "CCX"
+    },
+    "023746": {
+      "eid_fund_id": "14931",
+      "fund_name": "华富新华中诚信红利价值指数型证券投资基金",
+      "index_code": "CCX"
+    }
+  },
+  "shares": {
+    "009051": {
+      "parent_code": "009051",
+      "index_code": "000922",
+      "share_name": "易方达中证红利ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "009052": {
+      "parent_code": "009051",
+      "index_code": "000922",
+      "share_name": "易方达中证红利ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022925": {
+      "parent_code": "009051",
+      "index_code": "000922",
+      "share_name": "易方达中证红利ETF联接Y",
+      "share_class": "Y",
+      "classification": "2030-1040"
+    },
+    "012643": {
+      "parent_code": "012643",
+      "index_code": "000922",
+      "share_name": "招商中证红利ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "012644": {
+      "parent_code": "012643",
+      "index_code": "000922",
+      "share_name": "招商中证红利ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "016363": {
+      "parent_code": "012643",
+      "index_code": "000922",
+      "share_name": "招商中证红利ETF联接E",
+      "share_class": "E",
+      "classification": "2030-1040"
+    },
+    "020195": {
+      "parent_code": "020195",
+      "index_code": "000922",
+      "share_name": "汇添富中证红利ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020196": {
+      "parent_code": "020195",
+      "index_code": "000922",
+      "share_name": "汇添富中证红利ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021099": {
+      "parent_code": "021099",
+      "index_code": "000922",
+      "share_name": "博时中证红利ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021100": {
+      "parent_code": "021099",
+      "index_code": "000922",
+      "share_name": "博时中证红利ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021399": {
+      "parent_code": "021399",
+      "index_code": "000922",
+      "share_name": "广发中证红利ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021400": {
+      "parent_code": "021399",
+      "index_code": "000922",
+      "share_name": "广发中证红利ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022290": {
+      "parent_code": "022290",
+      "index_code": "000922",
+      "share_name": "兴业中证红利指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "022291": {
+      "parent_code": "022290",
+      "index_code": "000922",
+      "share_name": "兴业中证红利指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "023182": {
+      "parent_code": "023182",
+      "index_code": "000922",
+      "share_name": "太平中证红利指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "023183": {
+      "parent_code": "023182",
+      "index_code": "000922",
+      "share_name": "太平中证红利指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "024252": {
+      "parent_code": "024252",
+      "index_code": "000922",
+      "share_name": "申万菱信中证红利指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "024253": {
+      "parent_code": "024252",
+      "index_code": "000922",
+      "share_name": "申万菱信中证红利指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "025570": {
+      "parent_code": "025570",
+      "index_code": "000922",
+      "share_name": "鹏安中证红利指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "025571": {
+      "parent_code": "025570",
+      "index_code": "000922",
+      "share_name": "鹏安中证红利指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "007801": {
+      "parent_code": "090010",
+      "index_code": "000922",
+      "share_name": "大成中证红利指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022169": {
+      "parent_code": "090010",
+      "index_code": "000922",
+      "share_name": "大成中证红利指数E",
+      "share_class": "E",
+      "classification": "2030-1040"
+    },
+    "022927": {
+      "parent_code": "090010",
+      "index_code": "000922",
+      "share_name": "大成中证红利指数Y",
+      "share_class": "Y",
+      "classification": "2030-1050"
+    },
+    "090010": {
+      "parent_code": "090010",
+      "index_code": "000922",
+      "share_name": "大成中证红利指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "015558": {
+      "parent_code": "161907",
+      "index_code": "000922",
+      "share_name": "万家中证红利ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "161907": {
+      "parent_code": "161907",
+      "index_code": "000922",
+      "share_name": "万家中证红利ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "012761": {
+      "parent_code": "012761",
+      "index_code": "000015",
+      "share_name": "华泰柏瑞红利ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "012762": {
+      "parent_code": "012761",
+      "index_code": "000015",
+      "share_name": "华泰柏瑞红利ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "012712": {
+      "parent_code": "012712",
+      "index_code": "000821",
+      "share_name": "建信沪深300红利ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "012713": {
+      "parent_code": "012712",
+      "index_code": "000821",
+      "share_name": "建信沪深300红利ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020115": {
+      "parent_code": "020115",
+      "index_code": "000824",
+      "share_name": "鹏扬中证国有企业红利ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020116": {
+      "parent_code": "020115",
+      "index_code": "000824",
+      "share_name": "鹏扬中证国有企业红利ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020461": {
+      "parent_code": "020461",
+      "index_code": "000824",
+      "share_name": "华安中证国有企业红利ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020462": {
+      "parent_code": "020461",
+      "index_code": "000824",
+      "share_name": "华安中证国有企业红利ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020466": {
+      "parent_code": "020466",
+      "index_code": "000825",
+      "share_name": "华泰柏瑞中证中央企业红利ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020467": {
+      "parent_code": "020466",
+      "index_code": "000825",
+      "share_name": "华泰柏瑞中证中央企业红利ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021243": {
+      "parent_code": "021243",
+      "index_code": "000825",
+      "share_name": "富国中证中央企业红利ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021244": {
+      "parent_code": "021243",
+      "index_code": "000825",
+      "share_name": "富国中证中央企业红利ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021701": {
+      "parent_code": "021701",
+      "index_code": "000151",
+      "share_name": "国泰上证国有企业红利ETF发起联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021702": {
+      "parent_code": "021701",
+      "index_code": "000151",
+      "share_name": "国泰上证国有企业红利ETF发起联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "023162": {
+      "parent_code": "023162",
+      "index_code": "000151",
+      "share_name": "银河上证国有企业红利ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "023163": {
+      "parent_code": "023162",
+      "index_code": "000151",
+      "share_name": "银河上证国有企业红利ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020250": {
+      "parent_code": "020251",
+      "index_code": "931231",
+      "share_name": "中银中证央企红利50指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020251": {
+      "parent_code": "020251",
+      "index_code": "931231",
+      "share_name": "中银中证央企红利50指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021561": {
+      "parent_code": "021561",
+      "index_code": "931231",
+      "share_name": "天弘中证央企红利50指数发起A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021562": {
+      "parent_code": "021561",
+      "index_code": "931231",
+      "share_name": "天弘中证央企红利50指数发起C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "005561": {
+      "parent_code": "005561",
+      "index_code": "H30269",
+      "share_name": "创金合信中证红利低波动指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "005562": {
+      "parent_code": "005561",
+      "index_code": "H30269",
+      "share_name": "创金合信中证红利低波动指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022900": {
+      "parent_code": "005561",
+      "index_code": "H30269",
+      "share_name": "创金合信中证红利低波动指数Y",
+      "share_class": "Y",
+      "classification": "2030-1040"
+    },
+    "007466": {
+      "parent_code": "007466",
+      "index_code": "H30269",
+      "share_name": "华泰柏瑞中证红利低波ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "007467": {
+      "parent_code": "007466",
+      "index_code": "H30269",
+      "share_name": "华泰柏瑞中证红利低波ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022678": {
+      "parent_code": "007466",
+      "index_code": "H30269",
+      "share_name": "华泰柏瑞中证红利低波ETF联接I",
+      "share_class": "I",
+      "classification": "2030-1040"
+    },
+    "022951": {
+      "parent_code": "007466",
+      "index_code": "H30269",
+      "share_name": "华泰柏瑞中证红利低波ETF联接Y",
+      "share_class": "Y",
+      "classification": "2030-1050"
+    },
+    "019911": {
+      "parent_code": "019911",
+      "index_code": "H30269",
+      "share_name": "华安中证红利低波动指数发起式A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "019912": {
+      "parent_code": "019911",
+      "index_code": "H30269",
+      "share_name": "华安中证红利低波动指数发起式C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020602": {
+      "parent_code": "020602",
+      "index_code": "H30269",
+      "share_name": "易方达中证红利低波动ETF联接发起式A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020603": {
+      "parent_code": "020602",
+      "index_code": "H30269",
+      "share_name": "易方达中证红利低波动ETF联接发起式C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "027261": {
+      "parent_code": "020602",
+      "index_code": "H30269",
+      "share_name": "易方达中证红利低波动ETF联接发起式Y",
+      "share_class": "Y",
+      "classification": "2030-1040"
+    },
+    "021415": {
+      "parent_code": "021415",
+      "index_code": "H30269",
+      "share_name": "泰康红利低波ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021418": {
+      "parent_code": "021415",
+      "index_code": "H30269",
+      "share_name": "泰康红利低波ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021482": {
+      "parent_code": "021482",
+      "index_code": "H30269",
+      "share_name": "华夏中证红利低波动ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021483": {
+      "parent_code": "021482",
+      "index_code": "H30269",
+      "share_name": "华夏中证红利低波动ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021707": {
+      "parent_code": "021707",
+      "index_code": "H30269",
+      "share_name": "富国中证红利低波动ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021708": {
+      "parent_code": "021707",
+      "index_code": "H30269",
+      "share_name": "富国中证红利低波动ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "023613": {
+      "parent_code": "023613",
+      "index_code": "H30269",
+      "share_name": "中欧中证红利低波动指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "023614": {
+      "parent_code": "023613",
+      "index_code": "H30269",
+      "share_name": "中欧中证红利低波动指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "024630": {
+      "parent_code": "024630",
+      "index_code": "H30269",
+      "share_name": "兴银中证红利低波动指数发起A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "024631": {
+      "parent_code": "024630",
+      "index_code": "H30269",
+      "share_name": "兴银中证红利低波动指数发起C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "027137": {
+      "parent_code": "027137",
+      "index_code": "H30269",
+      "share_name": "广发中证红利低波指数发起式A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "027138": {
+      "parent_code": "027137",
+      "index_code": "H30269",
+      "share_name": "广发中证红利低波指数发起式C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "008114": {
+      "parent_code": "008114",
+      "index_code": "930955",
+      "share_name": "天弘中证红利低波动100ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "008115": {
+      "parent_code": "008114",
+      "index_code": "930955",
+      "share_name": "天弘中证红利低波动100ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022980": {
+      "parent_code": "008114",
+      "index_code": "930955",
+      "share_name": "天弘中证红利低波动100ETF联接Y",
+      "share_class": "Y",
+      "classification": "2030-1040"
+    },
+    "016128": {
+      "parent_code": "016128",
+      "index_code": "930955",
+      "share_name": "景顺长城中证红利低波动100ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "016129": {
+      "parent_code": "016128",
+      "index_code": "930955",
+      "share_name": "景顺长城中证红利低波动100ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "019853": {
+      "parent_code": "019853",
+      "index_code": "930955",
+      "share_name": "博时中证红利低波动100指数发起式A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "019854": {
+      "parent_code": "019853",
+      "index_code": "930955",
+      "share_name": "博时中证红利低波动100指数发起式C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020156": {
+      "parent_code": "020156",
+      "index_code": "930955",
+      "share_name": "交银中证红利低波动100指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020157": {
+      "parent_code": "020156",
+      "index_code": "930955",
+      "share_name": "交银中证红利低波动100指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020672": {
+      "parent_code": "020672",
+      "index_code": "930955",
+      "share_name": "招商中证红利低波动100指数发起式A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020673": {
+      "parent_code": "020672",
+      "index_code": "930955",
+      "share_name": "招商中证红利低波动100指数发起式C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021375": {
+      "parent_code": "021375",
+      "index_code": "930955",
+      "share_name": "中欧中证红利低波动100指数发起A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021376": {
+      "parent_code": "021375",
+      "index_code": "930955",
+      "share_name": "中欧中证红利低波动100指数发起C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021388": {
+      "parent_code": "021388",
+      "index_code": "930955",
+      "share_name": "银河中证红利低波动100指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021389": {
+      "parent_code": "021388",
+      "index_code": "930955",
+      "share_name": "银河中证红利低波动100指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021550": {
+      "parent_code": "021550",
+      "index_code": "930955",
+      "share_name": "博时中证红利低波动100ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "021551": {
+      "parent_code": "021550",
+      "index_code": "930955",
+      "share_name": "博时中证红利低波动100ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022097": {
+      "parent_code": "022097",
+      "index_code": "930955",
+      "share_name": "长城中证红利低波100ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "022098": {
+      "parent_code": "022097",
+      "index_code": "930955",
+      "share_name": "长城中证红利低波100ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022342": {
+      "parent_code": "022342",
+      "index_code": "930955",
+      "share_name": "长盛中证红利低波动100指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "022343": {
+      "parent_code": "022342",
+      "index_code": "930955",
+      "share_name": "长盛中证红利低波动100指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "024220": {
+      "parent_code": "024220",
+      "index_code": "930955",
+      "share_name": "汇安中证红利低波动100指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "024221": {
+      "parent_code": "024220",
+      "index_code": "930955",
+      "share_name": "汇安中证红利低波动100指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "024872": {
+      "parent_code": "024872",
+      "index_code": "930955",
+      "share_name": "农银中证红利低波动100指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "024873": {
+      "parent_code": "024872",
+      "index_code": "930955",
+      "share_name": "农银中证红利低波动100指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "025432": {
+      "parent_code": "025432",
+      "index_code": "930955",
+      "share_name": "东方中证红利低波动100指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "025433": {
+      "parent_code": "025432",
+      "index_code": "930955",
+      "share_name": "东方中证红利低波动100指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "027721": {
+      "parent_code": "027721",
+      "index_code": "930955",
+      "share_name": "大成中证红利低波动100ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "027722": {
+      "parent_code": "027721",
+      "index_code": "930955",
+      "share_name": "大成中证红利低波动100ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020456": {
+      "parent_code": "020456",
+      "index_code": "H50040",
+      "share_name": "平安上证红利低波动指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020457": {
+      "parent_code": "020456",
+      "index_code": "H50040",
+      "share_name": "平安上证红利低波动指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "024611": {
+      "parent_code": "020456",
+      "index_code": "H50040",
+      "share_name": "平安上证红利低波动指数E",
+      "share_class": "E",
+      "classification": "2030-1040"
+    },
+    "007605": {
+      "parent_code": "007605",
+      "index_code": "930740",
+      "share_name": "嘉实沪深300红利低波动ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "007606": {
+      "parent_code": "007605",
+      "index_code": "930740",
+      "share_name": "嘉实沪深300红利低波动ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021866": {
+      "parent_code": "007605",
+      "index_code": "930740",
+      "share_name": "嘉实沪深300红利低波动ETF联接I",
+      "share_class": "I",
+      "classification": "2030-1040"
+    },
+    "022897": {
+      "parent_code": "007605",
+      "index_code": "930740",
+      "share_name": "嘉实沪深300红利低波动ETF联接Y",
+      "share_class": "Y",
+      "classification": "2030-1050"
+    },
+    "024906": {
+      "parent_code": "024906",
+      "index_code": "930740",
+      "share_name": "中加沪深300红利低波动指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "024907": {
+      "parent_code": "024906",
+      "index_code": "930740",
+      "share_name": "中加沪深300红利低波动指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022330": {
+      "parent_code": "022330",
+      "index_code": "931848",
+      "share_name": "鑫元中证800红利低波动ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "022331": {
+      "parent_code": "022330",
+      "index_code": "931848",
+      "share_name": "鑫元中证800红利低波动ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "024258": {
+      "parent_code": "022330",
+      "index_code": "931848",
+      "share_name": "鑫元中证800红利低波动ETF联接I",
+      "share_class": "I",
+      "classification": "2030-1040"
+    },
+    "023321": {
+      "parent_code": "023321",
+      "index_code": "931848",
+      "share_name": "华宝中证800红利低波动ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "023322": {
+      "parent_code": "023321",
+      "index_code": "931848",
+      "share_name": "华宝中证800红利低波动ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "025388": {
+      "parent_code": "025388",
+      "index_code": "931848",
+      "share_name": "万家中证800红利低波动ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "025389": {
+      "parent_code": "025388",
+      "index_code": "931848",
+      "share_name": "万家中证800红利低波动ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "025457": {
+      "parent_code": "025457",
+      "index_code": "932422",
+      "share_name": "申万菱信中证A500红利低波动指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "025458": {
+      "parent_code": "025457",
+      "index_code": "932422",
+      "share_name": "申万菱信中证A500红利低波动指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "028257": {
+      "parent_code": "028257",
+      "index_code": "932422",
+      "share_name": "平安中证A500红利低波动ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "028258": {
+      "parent_code": "028257",
+      "index_code": "932422",
+      "share_name": "平安中证A500红利低波动ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "016440": {
+      "parent_code": "016440",
+      "index_code": "931468",
+      "share_name": "华夏中证红利质量ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "016441": {
+      "parent_code": "016440",
+      "index_code": "931468",
+      "share_name": "华夏中证红利质量ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "024263": {
+      "parent_code": "016440",
+      "index_code": "931468",
+      "share_name": "华夏中证红利质量ETF发起式联接D",
+      "share_class": "D",
+      "classification": "2030-1040"
+    },
+    "026671": {
+      "parent_code": "026671",
+      "index_code": "932315",
+      "share_name": "招商中证全指红利质量ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "026672": {
+      "parent_code": "026671",
+      "index_code": "932315",
+      "share_name": "招商中证全指红利质量ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "027705": {
+      "parent_code": "027705",
+      "index_code": "932315",
+      "share_name": "南方中证全指红利质量ETF发起联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "027706": {
+      "parent_code": "027705",
+      "index_code": "932315",
+      "share_name": "南方中证全指红利质量ETF发起联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "027747": {
+      "parent_code": "027747",
+      "index_code": "932315",
+      "share_name": "易方达中证全指红利质量ETF联接发起式A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "027748": {
+      "parent_code": "027747",
+      "index_code": "932315",
+      "share_name": "易方达中证全指红利质量ETF联接发起式C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "024564": {
+      "parent_code": "024564",
+      "index_code": "H30270",
+      "share_name": "易方达中证红利价值ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "024565": {
+      "parent_code": "024564",
+      "index_code": "H30270",
+      "share_name": "易方达中证红利价值ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "007671": {
+      "parent_code": "007671",
+      "index_code": "H30089",
+      "share_name": "建信中证红利潜力指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "007672": {
+      "parent_code": "007671",
+      "index_code": "H30089",
+      "share_name": "建信中证红利潜力指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "025682": {
+      "parent_code": "025682",
+      "index_code": "932305",
+      "share_name": "广发中证智选高股息策略ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "025683": {
+      "parent_code": "025682",
+      "index_code": "932305",
+      "share_name": "广发中证智选高股息策略ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "022144": {
+      "parent_code": "022144",
+      "index_code": "H30366",
+      "share_name": "银华中证高股息策略ETF发起式联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "022145": {
+      "parent_code": "022144",
+      "index_code": "H30366",
+      "share_name": "银华中证高股息策略ETF发起式联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "008163": {
+      "parent_code": "008163",
+      "index_code": "SPLV50",
+      "share_name": "南方标普红利低波50ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "008164": {
+      "parent_code": "008163",
+      "index_code": "SPLV50",
+      "share_name": "南方标普红利低波50ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "021056": {
+      "parent_code": "008163",
+      "index_code": "SPLV50",
+      "share_name": "南方标普红利低波50ETF联接I",
+      "share_class": "I",
+      "classification": "2030-1040"
+    },
+    "005125": {
+      "parent_code": "501029",
+      "index_code": "SPOP",
+      "share_name": "华宝标普中国A股红利机会ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "501029": {
+      "parent_code": "501029",
+      "index_code": "SPOP",
+      "share_name": "华宝标普中国A股红利机会ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "029088": {
+      "parent_code": "029088",
+      "index_code": "SP100",
+      "share_name": "景顺长城标普中国A股红利100ETF联接A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "029089": {
+      "parent_code": "029088",
+      "index_code": "SP100",
+      "share_name": "景顺长城标普中国A股红利100ETF联接C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020120": {
+      "parent_code": "020120",
+      "index_code": "HUAZHENG",
+      "share_name": "宝盈华证龙头红利50指数发起式A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020121": {
+      "parent_code": "020120",
+      "index_code": "HUAZHENG",
+      "share_name": "宝盈华证龙头红利50指数发起式C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "020617": {
+      "parent_code": "020617",
+      "index_code": "CCX",
+      "share_name": "中银新华中诚信红利价值指数发起A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "020618": {
+      "parent_code": "020617",
+      "index_code": "CCX",
+      "share_name": "中银新华中诚信红利价值指数发起C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    },
+    "023746": {
+      "parent_code": "023746",
+      "index_code": "CCX",
+      "share_name": "华富新华中诚信红利价值指数A",
+      "share_class": "A",
+      "classification": "2030-1010"
+    },
+    "023747": {
+      "parent_code": "023746",
+      "index_code": "CCX",
+      "share_name": "华富新华中诚信红利价值指数C",
+      "share_class": "C",
+      "classification": "2030-1020"
+    }
+  },
+  "methods": [
+    {
+      "index_code": "000922",
+      "index_name": "中证红利",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/20231208175433-000922_Index_Methodology_cn.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "000015",
+      "index_name": "上证红利",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000015_Index_Methodology_cn.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "000821",
+      "index_name": "沪深300红利",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000821_Index_Methodology_cn.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "000824",
+      "index_name": "中证国有企业红利",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/20231208175437-000824_Index_Methodology_cn.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "000825",
+      "index_name": "中证中央企业红利",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/20231208175355-000825_Index_Methodology_cn.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "000151",
+      "index_name": "上证国有企业红利",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/000151_Index_Methodology_cn.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "931231",
+      "index_name": "中证央企红利50",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/931231_Index_Methodology_cn.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "H30269",
+      "index_name": "中证红利低波动",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/H30269_Index_Methodology_cn.pdf",
+      "rule_group": "高股息＋低波"
+    },
+    {
+      "index_code": "930955",
+      "index_name": "中证红利低波动100",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/20231208180204-930955_Index_Methodology_cn.pdf",
+      "rule_group": "高股息＋低波"
+    },
+    {
+      "index_code": "H50040",
+      "index_name": "上证红利低波动",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/1210_H50040_Index_Methodology_cn.pdf",
+      "rule_group": "高股息＋低波"
+    },
+    {
+      "index_code": "930740",
+      "index_name": "沪深300红利低波动",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/930740_Index_Methodology_cn.pdf",
+      "rule_group": "高股息＋低波"
+    },
+    {
+      "index_code": "931848",
+      "index_name": "中证800红利低波动",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/931848_Index_Methodology_cn.pdf",
+      "rule_group": "高股息＋低波"
+    },
+    {
+      "index_code": "932422",
+      "index_name": "中证A500红利低波动",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/932422_Index_Methodology_cn.pdf",
+      "rule_group": "高股息＋低波"
+    },
+    {
+      "index_code": "931468",
+      "index_name": "中证红利质量",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/20231208180546-931468_Index_Methodology_cn.pdf",
+      "rule_group": "分红＋质量/价值"
+    },
+    {
+      "index_code": "932315",
+      "index_name": "中证全指红利质量",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/932315_Index_Methodology_cn.pdf",
+      "rule_group": "分红＋质量/价值"
+    },
+    {
+      "index_code": "H30270",
+      "index_name": "中证红利价值",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/1013_H30270_Index_Methodology_cn.pdf",
+      "rule_group": "分红＋质量/价值"
+    },
+    {
+      "index_code": "H30089",
+      "index_name": "中证红利潜力",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/20231208180030-H30089_Index_Methodology_cn.pdf",
+      "rule_group": "分红能力"
+    },
+    {
+      "index_code": "932305",
+      "index_name": "中证智选高股息策略",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/932305_Index_Methodology_cn.pdf",
+      "rule_group": "分红预案股息"
+    },
+    {
+      "index_code": "H30366",
+      "index_name": "中证高股息策略",
+      "methodology_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/H30366_Index_Methodology_cn.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "SPLV50",
+      "index_name": "标普中国A股大盘红利低波50",
+      "methodology_url": "https://www.spglobal.com/spdji/zh/documents/methodologies/methodology-sp-low-volatility-high-dividend-indices-chinese.pdf",
+      "rule_group": "高股息＋低波"
+    },
+    {
+      "index_code": "SPOP",
+      "index_name": "标普中国A股红利机会",
+      "methodology_url": "https://www.spglobal.com/spdji/zh/documents/methodologies/methodology-sp-dividend-opportunities-chinese.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "SP100",
+      "index_name": "标普中国A股红利100",
+      "methodology_url": "https://www.spglobal.com/spdji/zh/documents/methodologies/zh/methodology-sp-china-a-share-dividend-100-index-chinese.pdf",
+      "rule_group": "历史高股息"
+    },
+    {
+      "index_code": "HUAZHENG",
+      "index_name": "华证龙头红利50",
+      "methodology_url": "https://www.chindices.com/attach/%E8%82%A1%E6%81%AF%E4%B8%8E%E8%B4%A8%E9%87%8F%E5%B9%B6%E9%87%8D%E2%80%94%E2%80%94%E5%8D%8E%E8%AF%81%E9%BE%99%E5%A4%B4%E7%BA%A2%E5%88%A950.pdf",
+      "rule_group": "分红＋质量/价值"
+    },
+    {
+      "index_code": "CCX",
+      "index_name": "新华中诚信红利价值",
+      "methodology_url": "https://www.ccxindices.com/zh/indexDetails?code=489016",
+      "rule_group": "分红＋质量/价值"
+    }
+  ],
+  "leads": [
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=7756",
+      "eid_fund_id": "7756",
+      "index_code": "000922",
+      "name_hint": "易方达中证红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "009051",
+      "review_flag": false,
+      "share_hints": {
+        "009051": "易方达中证红利ETF联接A",
+        "009052": "易方达中证红利ETF联接C",
+        "022925": "易方达中证红利ETF联接Y"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=10435",
+      "eid_fund_id": "10435",
+      "index_code": "000922",
+      "name_hint": "招商中证红利交易型开放式指数证券投资基金联接基金",
+      "parent_code": "012643",
+      "review_flag": false,
+      "share_hints": {
+        "012643": "招商中证红利ETF联接A",
+        "012644": "招商中证红利ETF联接C",
+        "016363": "招商中证红利ETF联接E"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13527",
+      "eid_fund_id": "13527",
+      "index_code": "000922",
+      "name_hint": "汇添富中证红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "020195",
+      "review_flag": false,
+      "share_hints": {
+        "020195": "汇添富中证红利ETF发起式联接A",
+        "020196": "汇添富中证红利ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13808",
+      "eid_fund_id": "13808",
+      "index_code": "000922",
+      "name_hint": "博时中证红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "021099",
+      "review_flag": false,
+      "share_hints": {
+        "021099": "博时中证红利ETF发起式联接A",
+        "021100": "博时中证红利ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14229",
+      "eid_fund_id": "14229",
+      "index_code": "000922",
+      "name_hint": "广发中证红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "021399",
+      "review_flag": false,
+      "share_hints": {
+        "021399": "广发中证红利ETF发起式联接A",
+        "021400": "广发中证红利ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14897",
+      "eid_fund_id": "14897",
+      "index_code": "000922",
+      "name_hint": "兴业中证红利指数型证券投资基金",
+      "parent_code": "022290",
+      "review_flag": false,
+      "share_hints": {
+        "022290": "兴业中证红利指数A",
+        "022291": "兴业中证红利指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14687",
+      "eid_fund_id": "14687",
+      "index_code": "000922",
+      "name_hint": "太平中证红利指数型证券投资基金",
+      "parent_code": "023182",
+      "review_flag": false,
+      "share_hints": {
+        "023182": "太平中证红利指数A",
+        "023183": "太平中证红利指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15141",
+      "eid_fund_id": "15141",
+      "index_code": "000922",
+      "name_hint": "申万菱信中证红利指数型证券投资基金",
+      "parent_code": "024252",
+      "review_flag": false,
+      "share_hints": {
+        "024252": "申万菱信中证红利指数A",
+        "024253": "申万菱信中证红利指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15812",
+      "eid_fund_id": "15812",
+      "index_code": "000922",
+      "name_hint": "鹏安中证红利指数型证券投资基金",
+      "parent_code": "025570",
+      "review_flag": false,
+      "share_hints": {
+        "025570": "鹏安中证红利指数A",
+        "025571": "鹏安中证红利指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=2913",
+      "eid_fund_id": "2913",
+      "index_code": "000922",
+      "name_hint": "大成中证红利指数证券投资基金",
+      "parent_code": "090010",
+      "review_flag": false,
+      "share_hints": {
+        "007801": "大成中证红利指数C",
+        "022169": "大成中证红利指数E",
+        "022927": "大成中证红利指数Y",
+        "090010": "大成中证红利指数A"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=3060",
+      "eid_fund_id": "3060",
+      "index_code": "000922",
+      "name_hint": "万家中证红利交易型开放式指数证券投资基金联接基金",
+      "parent_code": "161907",
+      "review_flag": false,
+      "share_hints": {
+        "015558": "万家中证红利ETF联接C",
+        "161907": "万家中证红利ETF联接A"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=10190",
+      "eid_fund_id": "10190",
+      "index_code": "000015",
+      "name_hint": "华泰柏瑞上证红利交易型开放式指数证券投资基金联接基金",
+      "parent_code": "012761",
+      "review_flag": false,
+      "share_hints": {
+        "012761": "华泰柏瑞红利ETF联接A",
+        "012762": "华泰柏瑞红利ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=9816",
+      "eid_fund_id": "9816",
+      "index_code": "000821",
+      "name_hint": "建信沪深300红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "012712",
+      "review_flag": false,
+      "share_hints": {
+        "012712": "建信沪深300红利ETF发起式联接A",
+        "012713": "建信沪深300红利ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13599",
+      "eid_fund_id": "13599",
+      "index_code": "000824",
+      "name_hint": "鹏扬中证国有企业红利交易型开放式指数证券投资基金联接基金",
+      "parent_code": "020115",
+      "review_flag": false,
+      "share_hints": {
+        "020115": "鹏扬中证国有企业红利ETF联接A",
+        "020116": "鹏扬中证国有企业红利ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13571",
+      "eid_fund_id": "13571",
+      "index_code": "000824",
+      "name_hint": "华安中证国有企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "020461",
+      "review_flag": false,
+      "share_hints": {
+        "020461": "华安中证国有企业红利ETF发起式联接A",
+        "020462": "华安中证国有企业红利ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13493",
+      "eid_fund_id": "13493",
+      "index_code": "000825",
+      "name_hint": "华泰柏瑞中证中央企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "020466",
+      "review_flag": false,
+      "share_hints": {
+        "020466": "华泰柏瑞中证中央企业红利ETF发起式联接A",
+        "020467": "华泰柏瑞中证中央企业红利ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14324",
+      "eid_fund_id": "14324",
+      "index_code": "000825",
+      "name_hint": "富国中证中央企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "021243",
+      "review_flag": false,
+      "share_hints": {
+        "021243": "富国中证中央企业红利ETF发起式联接A",
+        "021244": "富国中证中央企业红利ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14097",
+      "eid_fund_id": "14097",
+      "index_code": "000151",
+      "name_hint": "国泰上证国有企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "021701",
+      "review_flag": false,
+      "share_hints": {
+        "021701": "国泰上证国有企业红利ETF发起联接A",
+        "021702": "国泰上证国有企业红利ETF发起联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14688",
+      "eid_fund_id": "14688",
+      "index_code": "000151",
+      "name_hint": "银河上证国有企业红利交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "023162",
+      "review_flag": false,
+      "share_hints": {
+        "023162": "银河上证国有企业红利ETF发起式联接A",
+        "023163": "银河上证国有企业红利ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13722",
+      "eid_fund_id": "13722",
+      "index_code": "931231",
+      "name_hint": "中银中证央企红利50指数型证券投资基金",
+      "parent_code": "020251",
+      "review_flag": false,
+      "share_hints": {
+        "020250": "中银中证央企红利50指数C",
+        "020251": "中银中证央企红利50指数A"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14069",
+      "eid_fund_id": "14069",
+      "index_code": "931231",
+      "name_hint": "天弘中证央企红利50指数型发起式证券投资基金",
+      "parent_code": "021561",
+      "review_flag": false,
+      "share_hints": {
+        "021561": "天弘中证央企红利50指数发起A",
+        "021562": "天弘中证央企红利50指数发起C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=4877",
+      "eid_fund_id": "4877",
+      "index_code": "H30269",
+      "name_hint": "华泰紫金中证红利低波动指数型发起式证券投资基金",
+      "parent_code": "005279",
+      "review_flag": true,
+      "share_hints": {
+        "005279": "华泰紫金红利低波指数发起"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=5279",
+      "eid_fund_id": "5279",
+      "index_code": "H30269",
+      "name_hint": "创金合信中证红利低波动指数发起式证券投资基金",
+      "parent_code": "005561",
+      "review_flag": false,
+      "share_hints": {
+        "005561": "创金合信中证红利低波动指数A",
+        "005562": "创金合信中证红利低波动指数C",
+        "022900": "创金合信中证红利低波动指数Y"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=6368",
+      "eid_fund_id": "6368",
+      "index_code": "H30269",
+      "name_hint": "华泰柏瑞中证红利低波动交易型开放式指数证券投资基金联接基金",
+      "parent_code": "007466",
+      "review_flag": false,
+      "share_hints": {
+        "007466": "华泰柏瑞中证红利低波ETF联接A",
+        "007467": "华泰柏瑞中证红利低波ETF联接C",
+        "022678": "华泰柏瑞中证红利低波ETF联接I",
+        "022951": "华泰柏瑞中证红利低波ETF联接Y"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14152",
+      "eid_fund_id": "14152",
+      "index_code": "H30269",
+      "name_hint": "华安中证红利低波动指数型发起式证券投资基金",
+      "parent_code": "019911",
+      "review_flag": false,
+      "share_hints": {
+        "019911": "华安中证红利低波动指数发起式A",
+        "019912": "华安中证红利低波动指数发起式C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13617",
+      "eid_fund_id": "13617",
+      "index_code": "H30269",
+      "name_hint": "易方达中证红利低波动交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "020602",
+      "review_flag": false,
+      "share_hints": {
+        "020602": "易方达中证红利低波动ETF联接发起式A",
+        "020603": "易方达中证红利低波动ETF联接发起式C",
+        "027261": "易方达中证红利低波动ETF联接发起式Y"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14389",
+      "eid_fund_id": "14389",
+      "index_code": "H30269",
+      "name_hint": "泰康中证红利低波动交易型开放式指数证券投资基金联接基金",
+      "parent_code": "021415",
+      "review_flag": false,
+      "share_hints": {
+        "021415": "泰康红利低波ETF联接A",
+        "021418": "泰康红利低波ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14022",
+      "eid_fund_id": "14022",
+      "index_code": "H30269",
+      "name_hint": "华夏中证红利低波动交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "021482",
+      "review_flag": false,
+      "share_hints": {
+        "021482": "华夏中证红利低波动ETF发起式联接A",
+        "021483": "华夏中证红利低波动ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14344",
+      "eid_fund_id": "14344",
+      "index_code": "H30269",
+      "name_hint": "富国中证红利低波动交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "021707",
+      "review_flag": false,
+      "share_hints": {
+        "021707": "富国中证红利低波动ETF发起式联接A",
+        "021708": "富国中证红利低波动ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15072",
+      "eid_fund_id": "15072",
+      "index_code": "H30269",
+      "name_hint": "中欧中证红利低波动指数证券投资基金",
+      "parent_code": "023613",
+      "review_flag": false,
+      "share_hints": {
+        "023613": "中欧中证红利低波动指数A",
+        "023614": "中欧中证红利低波动指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15300",
+      "eid_fund_id": "15300",
+      "index_code": "H30269",
+      "name_hint": "兴银中证红利低波动指数发起式证券投资基金",
+      "parent_code": "024630",
+      "review_flag": false,
+      "share_hints": {
+        "024630": "兴银中证红利低波动指数发起A",
+        "024631": "兴银中证红利低波动指数发起C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=16783",
+      "eid_fund_id": "16783",
+      "index_code": "H30269",
+      "name_hint": "广发中证红利低波动指数型发起式证券投资基金",
+      "parent_code": "027137",
+      "review_flag": false,
+      "share_hints": {
+        "027137": "广发中证红利低波指数发起式A",
+        "027138": "广发中证红利低波指数发起式C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17960",
+      "eid_fund_id": "17960",
+      "index_code": "H30269",
+      "name_hint": "东财中证红利低波动指数型证券投资基金",
+      "parent_code": "028875",
+      "review_flag": true,
+      "share_hints": {
+        "028875": "东财中证红利低波指数"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=6810",
+      "eid_fund_id": "6810",
+      "index_code": "930955",
+      "name_hint": "天弘中证红利低波动100交易型开放式指数证券投资基金联接基金",
+      "parent_code": "008114",
+      "review_flag": false,
+      "share_hints": {
+        "008114": "天弘中证红利低波动100ETF联接A",
+        "008115": "天弘中证红利低波动100ETF联接C",
+        "022980": "天弘中证红利低波动100ETF联接Y"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=11507",
+      "eid_fund_id": "11507",
+      "index_code": "930955",
+      "name_hint": "景顺长城中证红利低波动100交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "016128",
+      "review_flag": false,
+      "share_hints": {
+        "016128": "景顺长城中证红利低波动100ETF联接A",
+        "016129": "景顺长城中证红利低波动100ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13323",
+      "eid_fund_id": "13323",
+      "index_code": "930955",
+      "name_hint": "博时中证红利低波动100指数型发起式证券投资基金",
+      "parent_code": "019853",
+      "review_flag": false,
+      "share_hints": {
+        "019853": "博时中证红利低波动100指数发起式A",
+        "019854": "博时中证红利低波动100指数发起式C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13609",
+      "eid_fund_id": "13609",
+      "index_code": "930955",
+      "name_hint": "交银施罗德中证红利低波动100指数型证券投资基金",
+      "parent_code": "020156",
+      "review_flag": false,
+      "share_hints": {
+        "020156": "交银中证红利低波动100指数A",
+        "020157": "交银中证红利低波动100指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13666",
+      "eid_fund_id": "13666",
+      "index_code": "930955",
+      "name_hint": "招商中证红利低波动100指数型发起式证券投资基金",
+      "parent_code": "020672",
+      "review_flag": false,
+      "share_hints": {
+        "020672": "招商中证红利低波动100指数发起式A",
+        "020673": "招商中证红利低波动100指数发起式C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14199",
+      "eid_fund_id": "14199",
+      "index_code": "930955",
+      "name_hint": "中欧中证红利低波动100指数发起式证券投资基金",
+      "parent_code": "021375",
+      "review_flag": false,
+      "share_hints": {
+        "021375": "中欧中证红利低波动100指数发起A",
+        "021376": "中欧中证红利低波动100指数发起C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14078",
+      "eid_fund_id": "14078",
+      "index_code": "930955",
+      "name_hint": "银河中证红利低波动100指数证券投资基金",
+      "parent_code": "021388",
+      "review_flag": false,
+      "share_hints": {
+        "021388": "银河中证红利低波动100指数A",
+        "021389": "银河中证红利低波动100指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14056",
+      "eid_fund_id": "14056",
+      "index_code": "930955",
+      "name_hint": "博时中证红利低波动100交易型开放式指数证券投资基金联接基金",
+      "parent_code": "021550",
+      "review_flag": false,
+      "share_hints": {
+        "021550": "博时中证红利低波动100ETF联接A",
+        "021551": "博时中证红利低波动100ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14442",
+      "eid_fund_id": "14442",
+      "index_code": "930955",
+      "name_hint": "长城中证红利低波动100交易型开放式指数证券投资基金联接基金",
+      "parent_code": "022097",
+      "review_flag": false,
+      "share_hints": {
+        "022097": "长城中证红利低波100ETF联接A",
+        "022098": "长城中证红利低波100ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14526",
+      "eid_fund_id": "14526",
+      "index_code": "930955",
+      "name_hint": "长盛中证红利低波动100指数型证券投资基金",
+      "parent_code": "022342",
+      "review_flag": false,
+      "share_hints": {
+        "022342": "长盛中证红利低波动100指数A",
+        "022343": "长盛中证红利低波动100指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15556",
+      "eid_fund_id": "15556",
+      "index_code": "930955",
+      "name_hint": "汇安中证红利低波动100指数型证券投资基金",
+      "parent_code": "024220",
+      "review_flag": false,
+      "share_hints": {
+        "024220": "汇安中证红利低波动100指数A",
+        "024221": "汇安中证红利低波动100指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15830",
+      "eid_fund_id": "15830",
+      "index_code": "930955",
+      "name_hint": "农银汇理中证红利低波动100指数型证券投资基金",
+      "parent_code": "024872",
+      "review_flag": false,
+      "share_hints": {
+        "024872": "农银中证红利低波动100指数A",
+        "024873": "农银中证红利低波动100指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=16049",
+      "eid_fund_id": "16049",
+      "index_code": "930955",
+      "name_hint": "东方中证红利低波动100指数型证券投资基金",
+      "parent_code": "025432",
+      "review_flag": false,
+      "share_hints": {
+        "025432": "东方中证红利低波动100指数A",
+        "025433": "东方中证红利低波动100指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17138",
+      "eid_fund_id": "17138",
+      "index_code": "930955",
+      "name_hint": "大成中证红利低波动100交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "027721",
+      "review_flag": false,
+      "share_hints": {
+        "027721": "大成中证红利低波动100ETF发起式联接A",
+        "027722": "大成中证红利低波动100ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17998",
+      "eid_fund_id": "17998",
+      "index_code": "930955",
+      "name_hint": "南方中证红利低波动100交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "029712",
+      "review_flag": true,
+      "share_hints": {
+        "029712": "南方中证红利低波动100ETF发起联接"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13754",
+      "eid_fund_id": "13754",
+      "index_code": "H50040",
+      "name_hint": "平安上证红利低波动指数型证券投资基金",
+      "parent_code": "020456",
+      "review_flag": false,
+      "share_hints": {
+        "020456": "平安上证红利低波动指数A",
+        "020457": "平安上证红利低波动指数C",
+        "024611": "平安上证红利低波动指数E"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=6835",
+      "eid_fund_id": "6835",
+      "index_code": "930740",
+      "name_hint": "嘉实沪深300红利低波动交易型开放式指数证券投资基金联接基金",
+      "parent_code": "007605",
+      "review_flag": false,
+      "share_hints": {
+        "007605": "嘉实沪深300红利低波动ETF联接A",
+        "007606": "嘉实沪深300红利低波动ETF联接C",
+        "021866": "嘉实沪深300红利低波动ETF联接I",
+        "022897": "嘉实沪深300红利低波动ETF联接Y"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15598",
+      "eid_fund_id": "15598",
+      "index_code": "930740",
+      "name_hint": "中加沪深300红利低波动指数型证券投资基金",
+      "parent_code": "024906",
+      "review_flag": false,
+      "share_hints": {
+        "024906": "中加沪深300红利低波动指数A",
+        "024907": "中加沪深300红利低波动指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14498",
+      "eid_fund_id": "14498",
+      "index_code": "931848",
+      "name_hint": "鑫元中证800红利低波动交易型开放式指数证券投资基金联接基金",
+      "parent_code": "022330",
+      "review_flag": false,
+      "share_hints": {
+        "022330": "鑫元中证800红利低波动ETF联接A",
+        "022331": "鑫元中证800红利低波动ETF联接C",
+        "024258": "鑫元中证800红利低波动ETF联接I"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14751",
+      "eid_fund_id": "14751",
+      "index_code": "931848",
+      "name_hint": "华宝中证800红利低波动交易型开放式指数证券投资基金联接基金",
+      "parent_code": "023321",
+      "review_flag": false,
+      "share_hints": {
+        "023321": "华宝中证800红利低波动ETF联接A",
+        "023322": "华宝中证800红利低波动ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15958",
+      "eid_fund_id": "15958",
+      "index_code": "931848",
+      "name_hint": "万家中证800红利低波动指数型证券投资基金",
+      "parent_code": "025388",
+      "review_flag": true,
+      "share_hints": {
+        "025388": "万家中证800红利低波动ETF联接A",
+        "025389": "万家中证800红利低波动ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15861",
+      "eid_fund_id": "15861",
+      "index_code": "932422",
+      "name_hint": "申万菱信中证A500红利低波动指数型证券投资基金",
+      "parent_code": "025457",
+      "review_flag": false,
+      "share_hints": {
+        "025457": "申万菱信中证A500红利低波动指数A",
+        "025458": "申万菱信中证A500红利低波动指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17625",
+      "eid_fund_id": "17625",
+      "index_code": "932422",
+      "name_hint": "平安中证A500红利低波动交易型开放式指数证券投资基金联接基金",
+      "parent_code": "028257",
+      "review_flag": true,
+      "share_hints": {
+        "028257": "平安中证A500红利低波动ETF联接A",
+        "028258": "平安中证A500红利低波动ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17972",
+      "eid_fund_id": "17972",
+      "index_code": "932422",
+      "name_hint": "国寿安保中证A500红利低波动交易型开放式指数证券投资基金联接基金",
+      "parent_code": "028809",
+      "review_flag": true,
+      "share_hints": {
+        "028809": "国寿安保中证A500红利低波动ETF联接"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17943",
+      "eid_fund_id": "17943",
+      "index_code": "932422",
+      "name_hint": "易方达中证A500红利低波动交易型开放式指数证券投资基金联接基金",
+      "parent_code": "028941",
+      "review_flag": true,
+      "share_hints": {
+        "028941": "易方达中证A500红利低波动ETF联接"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=11665",
+      "eid_fund_id": "11665",
+      "index_code": "931468",
+      "name_hint": "华夏中证红利质量交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "016440",
+      "review_flag": false,
+      "share_hints": {
+        "016440": "华夏中证红利质量ETF发起式联接A",
+        "016441": "华夏中证红利质量ETF发起式联接C",
+        "024263": "华夏中证红利质量ETF发起式联接D"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=16495",
+      "eid_fund_id": "16495",
+      "index_code": "932315",
+      "name_hint": "招商中证全指红利质量交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "026671",
+      "review_flag": false,
+      "share_hints": {
+        "026671": "招商中证全指红利质量ETF发起式联接A",
+        "026672": "招商中证全指红利质量ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17101",
+      "eid_fund_id": "17101",
+      "index_code": "932315",
+      "name_hint": "南方中证全指红利质量交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "027705",
+      "review_flag": false,
+      "share_hints": {
+        "027705": "南方中证全指红利质量ETF发起联接A",
+        "027706": "南方中证全指红利质量ETF发起联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17339",
+      "eid_fund_id": "17339",
+      "index_code": "932315",
+      "name_hint": "易方达中证全指红利质量交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "027747",
+      "review_flag": true,
+      "share_hints": {
+        "027747": "易方达中证全指红利质量ETF联接发起式A",
+        "027748": "易方达中证全指红利质量ETF联接发起式C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15309",
+      "eid_fund_id": "15309",
+      "index_code": "H30270",
+      "name_hint": "易方达中证红利价值交易型开放式指数证券投资基金联接基金",
+      "parent_code": "024564",
+      "review_flag": false,
+      "share_hints": {
+        "024564": "易方达中证红利价值ETF联接A",
+        "024565": "易方达中证红利价值ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=6660",
+      "eid_fund_id": "6660",
+      "index_code": "H30089",
+      "name_hint": "建信中证红利潜力指数证券投资基金",
+      "parent_code": "007671",
+      "review_flag": false,
+      "share_hints": {
+        "007671": "建信中证红利潜力指数A",
+        "007672": "建信中证红利潜力指数C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=7339",
+      "eid_fund_id": "7339",
+      "index_code": "H30089",
+      "name_hint": "山西证券中证红利潜力交易型开放式指数证券投资基金联接基金",
+      "parent_code": "008149",
+      "review_flag": true,
+      "share_hints": {
+        "008149": "山西证券中证红利潜力ETF联接"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=16026",
+      "eid_fund_id": "16026",
+      "index_code": "932305",
+      "name_hint": "广发中证智选高股息策略交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "025682",
+      "review_flag": false,
+      "share_hints": {
+        "025682": "广发中证智选高股息策略ETF发起式联接A",
+        "025683": "广发中证智选高股息策略ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14466",
+      "eid_fund_id": "14466",
+      "index_code": "H30366",
+      "name_hint": "银华中证高股息策略交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "022144",
+      "review_flag": false,
+      "share_hints": {
+        "022144": "银华中证高股息策略ETF发起式联接A",
+        "022145": "银华中证高股息策略ETF发起式联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=7036",
+      "eid_fund_id": "7036",
+      "index_code": "SPLV50",
+      "name_hint": "南方标普中国A股大盘红利低波50交易型开放式指数证券投资基金联接基金",
+      "parent_code": "008163",
+      "review_flag": false,
+      "share_hints": {
+        "008163": "南方标普红利低波50ETF联接A",
+        "008164": "南方标普红利低波50ETF联接C",
+        "021056": "南方标普红利低波50ETF联接I"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17871",
+      "eid_fund_id": "17871",
+      "index_code": "SPLV50",
+      "name_hint": "汇添富标普中国A股大盘红利低波50指数型证券投资基金",
+      "parent_code": "027528",
+      "review_flag": true,
+      "share_hints": {
+        "027528": "汇添富标普中国A股大盘红利低波50指数"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=1339",
+      "eid_fund_id": "1339",
+      "index_code": "SPOP",
+      "name_hint": "华宝标普中国A股红利机会交易型开放式指数证券投资基金联接基金（LOF）",
+      "parent_code": "501029",
+      "review_flag": false,
+      "share_hints": {
+        "005125": "华宝标普中国A股红利机会ETF联接C",
+        "501029": "华宝标普中国A股红利机会ETF联接A（LOF）"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=17920",
+      "eid_fund_id": "17920",
+      "index_code": "SP100",
+      "name_hint": "景顺长城标普中国A股红利100交易型开放式指数证券投资基金发起式联接基金",
+      "parent_code": "029088",
+      "review_flag": true,
+      "share_hints": {
+        "029088": "景顺长城标普中国A股红利100ETF联接A",
+        "029089": "景顺长城标普中国A股红利100ETF联接C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=13381",
+      "eid_fund_id": "13381",
+      "index_code": "HUAZHENG",
+      "name_hint": "宝盈华证龙头红利50指数型发起式证券投资基金",
+      "parent_code": "020120",
+      "review_flag": false,
+      "share_hints": {
+        "020120": "宝盈华证龙头红利50指数发起式A",
+        "020121": "宝盈华证龙头红利50指数发起式C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=15011",
+      "eid_fund_id": "15011",
+      "index_code": "CCX",
+      "name_hint": "中银新华中诚信红利价值指数型发起式证券投资基金",
+      "parent_code": "020617",
+      "review_flag": false,
+      "share_hints": {
+        "020617": "中银新华中诚信红利价值指数发起A",
+        "020618": "中银新华中诚信红利价值指数发起C"
+      }
+    },
+    {
+      "eid_detail_url": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=14931",
+      "eid_fund_id": "14931",
+      "index_code": "CCX",
+      "name_hint": "华富新华中诚信红利价值指数型证券投资基金",
+      "parent_code": "023746",
+      "review_flag": false,
+      "share_hints": {
+        "023746": "华富新华中诚信红利价值指数A",
+        "023747": "华富新华中诚信红利价值指数C"
+      }
+    }
+  ],
+  "screened_on": "2026-11-06"
+}

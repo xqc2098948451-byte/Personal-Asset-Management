@@ -1,0 +1,70 @@
+"""The fixed official benchmark transport never retries or accepts WAF/redirect data."""
+import httpx
+import pytest
+
+
+def test_exact_get_throttles_per_host_and_has_no_credentials():
+    from pam.market.dividend_benchmark_collection import BenchmarkHTTP, BenchmarkRequest
+
+    calls, sleeps = [], []
+    def respond(request):
+        calls.append(request)
+        assert 'authorization' not in request.headers and 'cookie' not in request.headers
+        return httpx.Response(200, json={'code': '200', 'success': True, 'data': []})
+    reader = BenchmarkHTTP(('2026Q3',), transport=httpx.MockTransport(respond),
+        resolve_host=lambda host: ['8.8.8.8'], sleep=sleeps.append, clock=lambda: 0.)
+    reader.get(BenchmarkRequest('H00922', '2026Q3'), guard=lambda: None)
+    reader.get(BenchmarkRequest('H00821', '2026Q3'), guard=lambda: None)
+    assert len(calls) == 2 and sleeps == [5.1]
+    assert str(calls[0].url).endswith('indexCode=H00922&startDate=20260616&endDate=20260930')
+
+
+def test_guard_revocation_and_host_admission_happen_before_wire(monkeypatch):
+    from pam.market.dividend_benchmark_collection import BenchmarkHTTP, BenchmarkRequest
+    from pam.jobs import collection_context
+
+    events = []
+    def respond(request):
+        events.append('wire')
+        return httpx.Response(200, json={})
+    def admitted(host, guard):
+        guard()
+        events.append('admission')
+    monkeypatch.setattr(collection_context, 'wait_for_host', admitted)
+    reader = BenchmarkHTTP(('2026Q3',), transport=httpx.MockTransport(respond),
+        resolve_host=lambda host: ['8.8.8.8'])
+    reader.get(BenchmarkRequest('H00922', '2026Q3'), guard=lambda: None)
+    assert events == ['admission', 'wire']
+
+    events.clear()
+    def revoked():
+        raise ValueError('Revoked before wire')
+    with pytest.raises(ValueError):
+        reader.get(BenchmarkRequest('H00922', '2026Q3'), guard=revoked)
+    assert events == []
+
+
+@pytest.mark.parametrize('status,mime,body,headers', [
+    (403, 'application/json', b'{}', {}),
+    (429, 'application/json', b'{}', {'retry-after': '0'}),
+    (503, 'application/json', b'{}', {}),
+    (302, 'application/json', b'{}', {'location': 'https://elsewhere.example/'}),
+    (200, 'text/html', b'<title>WAF</title>', {}),
+    (200, 'application/json', b'<html>web application firewall</html>', {}),
+])
+def test_security_or_error_response_stops_source_without_retry(status, mime, body, headers):
+    from pam.market.dividend_benchmark_collection import BenchmarkHTTP, BenchmarkRequest
+
+    calls = []
+    def respond(request):
+        calls.append(request)
+        return httpx.Response(status, content=body, headers={'content-type': mime, **headers})
+    reader = BenchmarkHTTP(('2026Q3',), transport=httpx.MockTransport(respond),
+        resolve_host=lambda host: ['8.8.8.8'])
+    request = BenchmarkRequest('H00922', '2026Q3')
+    with pytest.raises((ValueError, httpx.HTTPError)):
+        reader.get(request, guard=lambda: None)
+    assert reader.blocked is True
+    with pytest.raises(ValueError):
+        reader.get(request, guard=lambda: None)
+    assert len(calls) == 1

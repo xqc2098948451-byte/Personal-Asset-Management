@@ -8,8 +8,8 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 import re
 
 from .contracts import NAV
-from .dividend_research import research_snapshot
-from .eid_transport import _HTML, detail_signature, HOST, DETAIL_PATH, MAX_BYTES
+from .dividend_catalog import identity_scope
+from .eid_transport import _HTML, detail_signature, HOST, DETAIL_PATH, MAX_BYTES, FC_PATH
 from .funds import NAVContract
 from .registry import SourceSpec
 
@@ -20,25 +20,8 @@ OVERLAP = frozenset(('020602', '021707'))
 
 @lru_cache(maxsize=1)
 def catalog():
-    snapshot = research_snapshot()
-    parents, shares = {}, {}
-    for record in snapshot['records']:
-        if not record['shares']:
-            continue
-        parent = record['parent_code']
-        parents[parent] = dict(eid_fund_id=record['eid_fund_id'], fund_name=record['fund_name'],
-                               index_code=record['index_code'])
-        for share in record['shares']:
-            code = share['code']
-            match = re.search(r'([A-Z])$', share['share_name'])
-            if match is None or code in shares or not re.fullmatch(r'2030-[0-9]{4}', share['classification']):
-                raise ValueError('DIVIDEND_SHARE_SCOPE')
-            shares[code] = dict(parent_code=parent, index_code=record['index_code'],
-                                share_name=share['share_name'], share_class=match[1],
-                                classification=share['classification'])
-    if len(parents) != 67 or len(shares) != 149 or not OVERLAP <= shares.keys():
-        raise ValueError('DIVIDEND_SCOPE_COUNT')
-    return dict(parents=parents, shares=shares, scope_sha256=snapshot['scope_sha256'])
+    value = identity_scope()
+    return {key: value[key] for key in ('parents', 'shares', 'scope_sha256')}
 
 
 def new_codes():
@@ -69,6 +52,12 @@ class DividendEIDRequest:
     offset: int = 0
 
     def __post_init__(self):
+        if self.kind == 'summary':
+            if (self.code not in catalog()['parents'] or type(self.start) is not date or type(self.end) is not date
+                    or not 0 <= (self.end-self.start).days <= 366 or type(self.offset) is not int
+                    or not 0 <= self.offset <= 380 or self.offset % 20):
+                raise ValueError('DIVIDEND_SUMMARY_REQUEST_SCOPE')
+            return
         if (self.kind not in ('detail', 'document') or self.code not in catalog()['parents']
                 or self.start is not None or self.end is not None
                 or self.kind == 'detail' and self.offset != 0
@@ -76,10 +65,14 @@ class DividendEIDRequest:
             raise ValueError('DIVIDEND_EID_REQUEST_SCOPE')
 
     @property
-    def path(self): return ('/fund/disclose/instance_show_pdf_id.do' if self.kind == 'document' else DETAIL_PATH)
+    def path(self):
+        return FC_PATH if self.kind == 'summary' else ('/fund/disclose/instance_show_pdf_id.do' if self.kind == 'document' else DETAIL_PATH)
 
     @property
     def query(self):
+        if self.kind == 'summary':
+            from .eid_product_transport import ProductSummaryRequest
+            return ProductSummaryRequest.query.fget(self)
         return (urlencode({'instanceid': self.offset}) if self.kind == 'document' else
                 urlencode({'fundId': catalog()['parents'][self.code]['eid_fund_id']}))
 
@@ -156,16 +149,16 @@ def exact_navs(parent, body, *, observed_on):
         raise ValueError('DIVIDEND_PARENT_SCOPE')
     identity = data['parents'][parent]
     result = parse_detail(body, parent=parent, fund_id=identity['eid_fund_id'], observed_on=observed_on)
-    if result['fund_name'] != identity['fund_name']:
-        raise ValueError('DIVIDEND_FUND_NAME_CHANGED')
     found = {row['code']: row for row in result['shares']}
     expected = {code: row for code, row in data['shares'].items() if row['parent_code'] == parent}
-    if set(found) != set(expected):
+    if not set(expected) <= set(found):
         raise ValueError('DIVIDEND_SHARE_SET_CHANGED')
     output = {}
     for code, row in expected.items():
         actual = found[code]
-        if (actual['share_name'], actual['classification']) != (row['share_name'], row['classification']):
+        if (not actual['share_name'].endswith(row['share_class'])
+                or any(token in actual['share_name'] for token in ('美元', '港币', 'USD', 'HKD'))
+                or re.fullmatch(r'2030-[0-9]{4}', actual['classification']) is None):
             raise ValueError('DIVIDEND_SHARE_IDENTITY_CHANGED')
         if actual['nav'] is None:
             continue

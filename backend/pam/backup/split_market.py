@@ -42,11 +42,15 @@ def _contract_for_version(version):
 def _snapshot_contract(database):
     # The old NAV-only writer remains byte/schema compatible. An admitted EID
     # source or any new business/intent data always chooses the explicit v2.
-    additive = ('market_yieldbenchmarksnapshot', 'market_yieldcollectionattempt',
+    from .fund_returns import TABLES as FUND_RETURN_TABLES
+    from .dividend_returns import TABLES as DIVIDEND_RETURN_TABLES
+    additive = (*FUND_RETURN_TABLES, *DIVIDEND_RETURN_TABLES,
+                'market_yieldbenchmarksnapshot', 'market_yieldcollectionattempt',
                 'market_yieldwirereceipt', 'market_yieldcollectionresult', 'market_dailyreferencesnapshot',
                 'market_dailyreferenceattempt', 'market_dailyreferenceresult', 'market_fundfeesnapshot','market_fundfeeattempt','market_fundfeeresult',
                 'market_fundproductsummaryattempt','market_fundproductsummaryevidence','market_fundproductsummarysnapshot','market_fundproductsummaryresult',
-                'market_intradayreferencesnapshot','market_intradayreferenceattempt','market_intradayreferenceresult')
+                'market_intradayreferencesnapshot','market_intradayreferenceattempt','market_intradayreferenceresult',
+                'market_dividenddatarevision')
     if any(database.execute(f'PRAGMA table_info("{table}")').fetchone() and
             database.execute(f'SELECT 1 FROM "{table}" LIMIT 1').fetchone() for table in additive):
         return _contract_for_version(2)
@@ -353,14 +357,15 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             payload['snapshot_id'] != manifest['snapshot_id'] or hashlib.sha256(raw).hexdigest() != manifest['market_hash']):
         raise RestoreInvalid('MARKET_LATEST canonical payload differs.')
     tables = payload['tables']
-    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,DIVIDEND_RETURN_MIGRATION
+    from .schema_compat import METRIC_MIGRATION,FUND_DISCLOSURE_MIGRATION,YIELD_MIGRATION,DAILY_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,DIVIDEND_RETURN_MIGRATION,DIVIDEND_DATA_MIGRATION
     if contract.SCHEMA_VERSION==2 and any((table in tables)!=(list(migration)in manifest['migrations']) for table,migration in (
             ('market_bondreferencesnapshot',REFERENCE_MIGRATION),('market_bondmetricsnapshot',METRIC_MIGRATION),
             ('market_funddisclosure',FUND_DISCLOSURE_MIGRATION),('market_yieldbenchmarksnapshot',YIELD_MIGRATION),
             ('market_dailyreferencesnapshot',DAILY_REFERENCE_MIGRATION),('market_fundfeesnapshot',FUND_FEE_MIGRATION),
             ('market_intradayreferencesnapshot',INTRADAY_REFERENCE_MIGRATION),
             *((table,PRODUCT_SUMMARY_MIGRATION) for table in contract.PRODUCT_SUMMARY_TABLES),
-            ('market_dividendreturnobservation',DIVIDEND_RETURN_MIGRATION))):
+            ('market_dividendreturnobservation',DIVIDEND_RETURN_MIGRATION),
+            ('market_dividenddatarevision',DIVIDEND_DATA_MIGRATION))):
         raise RestoreInvalid('MARKET_LATEST reference table/schema differs.')
     contract.validate_semantics(tables, manifest['snapshot_at'], personal_tables)
     if contract.SCHEMA_VERSION == 1 and any(r['identifier'].startswith(('eid-','official-live-nav-','official-dividend-nav-'))
@@ -416,7 +421,10 @@ def _load_market(record, package, personal_record, pm, personal_tables):
 
 def _validate_projection(manifest, tables, personal_tables=None):
     if manifest['schema_version']==2:
-        from .schema_compat import COLLECTION_MIGRATION
+        from .schema_compat import COLLECTION_MIGRATION, DIVIDEND_DATA_MIGRATION
+        if (('market_dividenddatarevision' in tables)
+                != (list(DIVIDEND_DATA_MIGRATION) in manifest['migrations'])):
+            raise RestoreInvalid('MARKET_LATEST dividend revision table/schema differs.')
         attempt=tables.get('market_fundproductsummaryattempt')
         if attempt and (('slot_at' in attempt['columns']) != (list(COLLECTION_MIGRATION) in manifest['migrations'])):
             raise RestoreInvalid('MARKET_LATEST collection slot/schema differs.')

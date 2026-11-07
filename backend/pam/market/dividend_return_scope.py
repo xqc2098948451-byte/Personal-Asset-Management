@@ -19,7 +19,7 @@ def job_row():
                 handler_key=JOB_KEY, enabled=True, config_version=1,
                 config={'parents': sorted(catalog()['parents'])},
                 version_bindings={KEY: 1, 'trial-runtime': 1},
-                start_at='2026-11-08T09:00:00+00:00', interval_seconds=86400,
+                start_at='2026-11-08T10:00:00+00:00', interval_seconds=3600,
                 missed_policy='LATEST', misfire_grace_seconds=900, max_attempts=1)
 
 
@@ -27,12 +27,13 @@ def expected_manifest():
     return dict(kind='PAMDividendReportDeviationV1', schema_version=1,
                 profile_sha256=BASE_PROFILE, rc_manifest_sha256=BASE_RC,
                 month_sha256=MONTH, scope_sha256=catalog()['scope_sha256'],
-                job=job_row(), timezone='Asia/Shanghai', local_hour=17,
+                job=job_row(), timezone='Asia/Shanghai', local_hours=[18,19,20,21,22],
                 report_check_dates='SAME_AS_FUND_RETURN', quarterly_window=[20, 31],
                 annual_window=['03-25', '04-05'], weekly_day=6,
-                parents_count=67, max_requests_per_slot=134,
-                benchmark='SAME_OFFICIAL_FUND_REPORT_COLUMN_3',
-                deviation='FUND_COLUMN_1_MINUS_BENCHMARK_COLUMN_3_PP',
+                parents_count=67, max_requests_per_slot=237,
+                benchmark='DUAL_DOMESTIC_CNY_TOTAL_RETURN',
+                benchmark_host='www.csindex.com.cn', host_interval_seconds=5.1,
+                deviation='OFFICIAL_NAV_RETURN_MINUS_SAME_PERIOD_CNY_TR_PP',
                 retry='NEXT_DUE_SLOT', original_jobs_unchanged=True)
 
 

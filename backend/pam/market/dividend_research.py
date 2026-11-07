@@ -62,23 +62,67 @@ def research_snapshot():
 
 
 def live_research_snapshot():
-    """Attach accepted current NAV without changing the dated research evidence."""
+    """Operational projection: missing DB data stays missing, never a seed value."""
     from dataclasses import asdict
     from django.core.exceptions import ValidationError
     from .dividend_live_nav import OVERLAP, resolve_contract
     from .fund_live_nav import resolve_live_nav_contract
     from .models import MarketSource
     from .observations import select_latest
+    from .dividend_catalog import identity_scope
+    from .dividend_data_models import DividendDataRevision
+    from .dividend_data_store import current_fee_payloads
+    from django.utils import timezone
 
-    result = research_snapshot()
-    result['purpose'] = 'RESEARCH_CANDIDATES_WITH_ACCEPTED_NAV_INPUT'
+    scope = identity_scope()
+    profiles, fees = {}, current_fee_payloads(timezone.now())
+    observed = None
+    for revision in DividendDataRevision.objects.filter(kind__in=('PROFILE', 'FEE'),
+            observed_at__lte=timezone.now()).select_related('evidence__body').order_by(
+                '-observed_at', '-id'):
+        revision.clean()
+        if revision.kind == 'FEE':
+            observed = max(observed or revision.observed_at, revision.observed_at)
+            continue
+        target = profiles
+        current = target.get(revision.key)
+        if current is None or revision.kind == 'FEE' and revision.payload['publication_date'] > current.payload['publication_date']:
+            target[revision.key] = revision
+        observed = max(observed or revision.observed_at, revision.observed_at)
+    records = []
+    for lead in scope['leads']:
+        parent = lead['parent_code']
+        revision = profiles.get(parent)
+        profile = revision.payload if revision else None
+        current = {s['code']: s for s in profile['shares']} if profile else {}
+        shares = []
+        for code, identity in sorted(scope['shares'].items()):
+            if identity['parent_code'] != parent:
+                continue
+            payload = fees.get(code)
+            shares.append(dict(code=code, share_name=current[code]['share_name'] if code in current
+                               else code + '（资料待采集）', profile_status='ACCEPTED' if code in current else 'MISSING',
+                nav=None, fee=payload))
+        records.append(dict(parent_code=parent, index_code=lead['index_code'],
+            eid_fund_id=lead['eid_fund_id'], review_flag=lead['review_flag'],
+            status='DETAIL_VERIFIED' if revision else 'UNVERIFIED',
+            issue=None if revision else 'OFFICIAL_PROFILE_NOT_COLLECTED',
+            fund_name=profile['fund_name'] if profile else None, shares=shares))
+    result = dict(schema_version='dividend-research-v1', operational=True, purpose='LIVE_OFFICIAL_DATA',
+        observed_on=observed.date().isoformat() if observed else None,
+        screening_date=scope['screened_on'], candidate_leads=len(records), collected_leads=len(records),
+        methods=scope['methods'], records=records, scope_sha256=scope['scope_sha256'],
+        source='中国证监会基金电子披露网站')
+    contracts = {code: resolve_live_nav_contract(code) if code in OVERLAP else resolve_contract(code)
+                 for code in scope['shares']}
+    sources = {(s.identifier, s.version): s for s in MarketSource.objects.filter(
+        identifier__in={c.spec.identifier for c in contracts.values()})}
     for record in result['records']:
         for share in record['shares']:
             code = share['code']
-            contract = resolve_live_nav_contract(code) if code in OVERLAP else resolve_contract(code)
+            contract = contracts[code]
             live = dict(status='MISSING', unit_nav=None, as_of_date=None, observation_id=None)
-            source = MarketSource.objects.filter(identifier=contract.spec.identifier,
-                version=contract.spec.version).first()
+            source = sources.get((contract.spec.identifier, contract.spec.version))
             if source is not None:
                 expected = asdict(contract.spec)
                 expected['paths'], expected['mime_types'] = list(expected['paths']), list(expected['mime_types'])

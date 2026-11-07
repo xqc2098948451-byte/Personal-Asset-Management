@@ -65,6 +65,10 @@ def install(delegate,outer_command):
         if dividend_return_scope.enabled(profile):
             from .dividend_returns import dividend_return_handler
             handlers[dividend_return_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,dividend_return_handler(profile))
+        from pam.market import dividend_fee_scope
+        if dividend_fee_scope.enabled(profile):
+            from .dividend_fees import dividend_fee_handler
+            handlers[dividend_fee_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,dividend_fee_handler(profile))
         return handlers
     delegate.build_handlers=build
     trial_runtime.TrialSchedulerRuntime=IndependentSchedulerRuntime

@@ -1,5 +1,5 @@
 """Public input acceptance and immutable, read-only comparison projections."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from functools import lru_cache
 from hashlib import sha256
@@ -31,6 +31,23 @@ def source_kind(url):
     if u.scheme in ('http','https') and u.hostname=='eid.csrc.gov.cn':
         if u.path=='/fund/disclose/instance_show_pdf_id.do' and re.fullmatch(r'instanceid=[1-9][0-9]{0,8}',u.query):return 'DOMESTIC'
         if u.path=='/fund/disclose/fund_detail.do' and re.fullmatch(r'fundId=[1-9][0-9]{0,8}',u.query):return 'CATALOG'
+        if u.path=='/fund/disclose/advanced_search_report.do':
+            from .dividend_live_nav import DividendEIDRequest
+            query=parse_qs(u.query,strict_parsing=True)
+            if set(query)=={'aoData'} and len(query['aoData'])==1:
+                entries=json.loads(query['aoData'][0])
+                values={r['name']:r['value']for r in entries}
+                request=DividendEIDRequest('summary',values['fundCode'],
+                    date.fromisoformat(values['startUploadDate']),date.fromisoformat(values['endUploadDate']),values['iDisplayStart'])
+                if request.query==u.query:return 'DIVIDEND_CATALOG'
+    if u.scheme=='https' and u.hostname=='www.csindex.com.cn' and u.path=='/csindex-home/perf/index-perf':
+        from .dividend_benchmarks import approved_codes
+        q=parse_qs(u.query,strict_parsing=True)
+        if (set(q)=={'indexCode','startDate','endDate'} and all(len(v)==1 for v in q.values())
+                and q['indexCode'][0]in approved_codes()):
+            start=datetime.strptime(q['startDate'][0],'%Y%m%d').date()
+            end=datetime.strptime(q['endDate'][0],'%Y%m%d').date()
+            if 0<=(end-start).days<=380:return 'DIVIDEND_BENCHMARK'
     raise ValueError('FUND_RETURN_SOURCE')
 
 

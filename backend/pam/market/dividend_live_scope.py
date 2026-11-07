@@ -30,8 +30,9 @@ def expected_manifest():
                 month_sha256=MONTH, scope_sha256=catalog()['scope_sha256'],
                 share_codes=list(new_codes()), job=job_row(), timezone='Asia/Shanghai',
                 local_hours=[18, 19, 20, 21, 22],
-                parent_shards=5, max_parents_per_slot=14,
-                retry='NEXT_LOCAL_DAY_SLOT', original_jobs_unchanged=True)
+                parent_shards=1, max_parents_per_slot=67,
+                metadata='SAME_DETAIL_RESPONSE_NO_EXTRA_WIRE',
+                retry='NEXT_PLANNED_HOURLY_SLOT', original_jobs_unchanged=True)
 
 
 def install_scope(value):
@@ -89,4 +90,4 @@ def slot_parents(slot):
     if (local.hour not in (18, 19, 20, 21, 22) or local.minute or local.second or local.microsecond):
         raise ValueError('DIVIDEND_NAV_SLOT')
     parents = sorted(catalog()['parents'])
-    return tuple(parent for index, parent in enumerate(parents) if index % 5 == local.hour - 18)
+    return tuple(parents)

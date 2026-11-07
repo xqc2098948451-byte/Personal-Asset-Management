@@ -7,6 +7,8 @@ LABELS={'fund-nav':'基金净值','fund-metadata':'基金基础资料','fund-ann
     'valuation':'持仓估值','SP500':'标普500参考行情','NASDAQ100':'纳斯达克100参考行情',
     'SGE_AU9999':'国内黄金参考行情','XAU_CFD':'国际黄金CFD参考行情'}
 LABELS['fund-returns']='基金季度与年度收益对比'
+LABELS.update({'dividend-nav':'红利基金净值与资料', 'dividend-returns':'红利季度与年度收益对比',
+               'dividend-fees':'红利基金交易费率'})
 
 
 def read_lanes(profile,*,reports=None):
@@ -61,6 +63,51 @@ def read_lanes(profile,*,reports=None):
                 if snapshot and any(r['domestic_return_pct'] is not None for r in snapshot.payload['rows']):
                     from datetime import date
                     row['business_date']=date.fromisoformat(snapshot.payload['bounds']['end'])
+            if lane in ('dividend-nav','dividend-fees','dividend-returns'):
+                from django.db.models import Max
+                from pam.market.fund_return_models import FundReturnResult
+                from pam.market.dividend_data_models import DividendDataRevision
+                prefixes={'dividend-nav':('dividend-nav/',),'dividend-fees':('dividend-fee/',),
+                          'dividend-returns':('dividend-report/','dividend-parse/','dividend-benchmark/')}
+                from django.db.models import Q
+                query=Q()
+                for prefix in prefixes[lane]:query|=Q(attempt__request_key__startswith=prefix)
+                results=FundReturnResult.objects.filter(query,attempt__slot_at=run.scheduled_slot)
+                checked=results.aggregate(last=Max('completed_at'))['last']
+                if checked:row['checked_at']=checked
+                if results.filter(status='FAILED').exists():
+                    row.update(status='FAILED',reason=results.filter(status='FAILED').order_by('-completed_at').first().reason)
+                elif run.status=='SUCCEEDED' and checked:
+                    changed=False
+                    if lane=='dividend-nav':
+                        from datetime import date
+                        from pam.market.dividend_live_nav import new_codes
+                        from pam.market.dividend_research import live_research_snapshot
+                        members=[s for p in live_research_snapshot()['records'] for s in p['shares']if s['code']in new_codes()]
+                        complete=len(members)==147 and all(s['live_nav']['status']=='ACCEPTED'for s in members)
+                        row['business_date']=max((date.fromisoformat(s['live_nav']['as_of_date'])
+                            for s in members if s['live_nav']['as_of_date']),default=None)
+                        from pam.market.models import Observation
+                        changed=Observation.objects.filter(source__identifier__startswith='official-dividend-nav-',
+                            evidence__fetched_at__gte=run.started_at).exists()
+                    elif lane=='dividend-fees':
+                        from pam.market.dividend_data_store import current_fee_payloads
+                        current=current_fee_payloads(run.finished_at)
+                        complete=len(current)==149 and all(r['comprehensive_rate']is not None for r in current.values())
+                        changed=DividendDataRevision.objects.filter(kind='FEE',observed_at__gte=run.started_at).exists()
+                    else:
+                        from pam.market.dividend_return_store import build_comparisons
+                        from pam.market.fund_return_collection import target_periods
+                        comparisons=[build_comparisons(p,'TRACKED_TOTAL_RETURN',at=run.finished_at)
+                                     for p in target_periods(run.scheduled_slot)]
+                        complete=all(all(r['status']=='AVAILABLE'for r in c['rows'])for c in comparisons)
+                        from pam.market.dividend_return_models import DividendReturnObservation
+                        changed=(DividendDataRevision.objects.filter(kind='BENCHMARK',observed_at__gte=run.started_at).exists()
+                            or DividendReturnObservation.objects.filter(observed_at__gte=run.started_at).exists())
+                    row.update(status=('CHANGED'if changed else'UNCHANGED')if complete else'PENDING',
+                        reason=None if complete else{'dividend-nav':'DIVIDEND_NAV_COVERAGE_INCOMPLETE',
+                            'dividend-fees':'DIVIDEND_FEE_COVERAGE_INCOMPLETE',
+                            'dividend-returns':'DIVIDEND_COMPARISON_COVERAGE_INCOMPLETE'}[lane])
         rows.append(row)
     for lane in REFERENCE_LANES:
         attempt=IntradayReferenceAttempt.objects.filter(feed_key=lane).order_by('-claimed_at').first()

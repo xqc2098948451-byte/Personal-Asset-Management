@@ -1,6 +1,6 @@
 """Official same-report quarter/year benchmark deviation and immutable reads."""
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from hashlib import sha256
 import json
 
@@ -105,7 +105,7 @@ def publish(row, publication_date, evidence, *, observed_at, write_guard=lambda:
 
 def read(period, *, at):
     from .dividend_return_models import DividendReturnObservation
-    from .dividend_research import research_snapshot
+    from .dividend_catalog import identity_scope
 
     require_utc(at)
     period_bounds(period)
@@ -115,7 +115,7 @@ def read(period, *, at):
         if row.share_code not in selected:
             row.clean()
             selected[row.share_code] = row
-    methods = {m['index_code']:m for m in research_snapshot()['methods']}
+    methods = {m['index_code']:m for m in identity_scope()['methods']}
     result = []
     for code, identity in sorted(catalog()['shares'].items()):
         record = selected.get(code)
@@ -133,3 +133,52 @@ def read(period, *, at):
             source_url=record.evidence.request_url if record else None,
             observation_id=str(record.pk) if record else None))
     return result
+
+
+def build_comparisons(period, mode, *, at):
+    """Read persisted reports and CNY TR endpoints, never the fund's mixed column 3."""
+    from .dividend_benchmarks import MODES, benchmark_for
+    from .dividend_data_models import DividendDataRevision
+    require_utc(at)
+    if mode not in MODES:
+        raise ValueError('DIVIDEND_BENCHMARK_MODE')
+    bounds = period_bounds(period)
+    benchmarks, profiles = {}, {}
+    for entry in DividendDataRevision.objects.filter(kind__in=('BENCHMARK', 'PROFILE'),
+            observed_at__lte=at).select_related('evidence__body').order_by('-observed_at', '-id'):
+        target = benchmarks if entry.kind == 'BENCHMARK' else profiles
+        if entry.key not in target:
+            entry.clean()
+            target[entry.key] = entry
+    rows = []
+    for original in read(period, at=at):
+        identity = catalog()['shares'][original['share_code']]
+        profile = profiles.get(identity['parent_code'])
+        names = {s['code']: s['share_name'] for s in profile.payload['shares']} if profile else {}
+        spec = benchmark_for(original['index_code'], mode)
+        code = spec['code'] if spec else None
+        benchmark = benchmarks.get(code + ':' + period) if code and spec['collector_ready'] else None
+        reason = original['reason']
+        if reason is None and (spec is None or not spec['collector_ready']):
+            reason = spec['reason'] if spec else 'TOTAL_RETURN_MAPPING_UNVERIFIED'
+        if reason is None and benchmark is None:
+            reason = 'TOTAL_RETURN_HISTORY_NOT_COLLECTED'
+        value = benchmark.payload if benchmark else None
+        deviation = None
+        if reason is None:
+            with localcontext() as ctx:
+                ctx.prec = 40
+                deviation = number_text(Decimal(original['nav_return_pct']) - Decimal(value['return_pct']))
+        rows.append(dict(share_code=original['share_code'], share_name=names.get(original['share_code'],
+                         original['share_code'] + '（资料待采集）'),
+            parent_code=original['parent_code'], index_code=original['index_code'], index_name=original['index_name'],
+            period=period, benchmark_basis='CNY_GROSS_TOTAL_RETURN', benchmark_code=code,
+            benchmark_name=spec['name'] if spec else None,
+            report_benchmark_return_pct=original['benchmark_return_pct'], report_deviation_pp=original['deviation_pp'],
+            status='AVAILABLE' if reason is None else 'PENDING', reason=reason,
+            nav_return_pct=original['nav_return_pct'], benchmark_return_pct=value['return_pct'] if value else None,
+            deviation_pp=deviation, publication_date=original['publication_date'], source_url=original['source_url'],
+            observation_id=original['observation_id'], benchmark_source_url=benchmark.evidence.request_url if benchmark else None,
+            benchmark_base_date=value['base_date'] if value else None, benchmark_end_date=value['end_date'] if value else None))
+    return dict(schema_version='dividend-unified-return-v2', period=period, bounds=bounds,
+        benchmark_policy=mode, deviation_unit='PERCENTAGE_POINTS', rows=rows)

@@ -7,12 +7,12 @@ from pam.market.intraday_reference_contracts import session
 from pam.market.trading_calendars import evaluate_calendar
 
 SHANGHAI=ZoneInfo('Asia/Shanghai')
-FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividend-nav')
+FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividend-nav','dividend-fees')
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
 LANES=FUND_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns')+REFERENCE_LANES
 JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
     'purchase-constraint-refresh':'fund-announcements','fund-product-summary-refresh':'fund-fees',
-    'dividend-nav-refresh':'dividend-nav',
+    'dividend-nav-refresh':'dividend-nav','dividend-fee-refresh':'dividend-fees',
     'bond-quote-refresh':'abc-bond','yield-curve-refresh':'yield-curve','valuation-risk-refresh':'valuation',
     'fund-return-refresh':'fund-returns','dividend-return-refresh':'dividend-returns'}
 
@@ -23,12 +23,10 @@ def slots(lane: str, day: date) -> tuple[datetime,...]:
     start=datetime.combine(day,time(),tzinfo=SHANGHAI)
     if lane=='dividend-returns':
         from .report_collection_schedule import report_check_due
-        # Same report-check dates as the existing lane, shifted before the
-        # 18–22 EID queues so a 67-parent batch cannot starve NAV requests.
-        at=(start+timedelta(hours=17)).astimezone(timezone.utc)
         report_at=(start+timedelta(hours=20)).astimezone(timezone.utc)
-        return (at,) if any(report_check_due(report_at,report_kind=kind,period_complete=False)
-                            for kind in ('QUARTERLY','ANNUAL')) else ()
+        return tuple((start+timedelta(hours=h)).astimezone(timezone.utc)for h in range(18,23)) if any(
+            report_check_due(report_at,report_kind=kind,period_complete=False)
+            for kind in ('QUARTERLY','ANNUAL')) else ()
     if lane=='fund-returns':
         from .report_collection_schedule import report_check_due
         at=(start+timedelta(hours=20)).astimezone(timezone.utc)

@@ -14,6 +14,9 @@ def _key(host):
     worker=current()
     if enabled() and worker is not None and worker[0]=='fund-returns':
         allowed|={'workplace.vanguard.com','personal1.vanguard.com','www.invesco.com','www.safe.gov.cn'}
+    from . import dividend_return_scope
+    if dividend_return_scope.enabled() and worker is not None and worker[0]=='dividend-returns':
+        allowed|={'www.csindex.com.cn'}
     if host not in allowed:raise ValueError('COLLECTION_HOST_UNAPPROVED')
     return 'collection-host:'+host
 

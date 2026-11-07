@@ -12,7 +12,7 @@ from pam.market.dividend_return_store import make_payload
 from pam.market.fund_return_parsers import parse_domestic_report
 
 
-def test_exact_scope_and_five_daily_nav_shards():
+def test_exact_scope_and_five_daily_nav_checks():
     assert len(catalog()['parents']) == 67
     assert len(catalog()['shares']) == 149
     assert len(new_codes()) == 147
@@ -21,9 +21,9 @@ def test_exact_scope_and_five_daily_nav_shards():
     slots_for_day = slots('dividend-nav', day)
     assert len(slots_for_day) == 5
     shards = [slot_parents(slot) for slot in slots_for_day]
-    assert sum(map(len, shards)) == 67
+    assert sum(map(len, shards)) == 67 * 5
     assert len({parent for shard in shards for parent in shard}) == 67
-    assert max(map(len, shards)) == 14
+    assert max(map(len, shards)) == 67
     assert resolve_contract('009051').metadata['parent_code'] == '009051'
     with pytest.raises(ValueError):
         resolve_contract('020602')
@@ -45,10 +45,11 @@ def test_exact_parent_detail_rejects_share_class_change():
 
 
 def test_report_schedule_and_same_report_column_three_deviation():
-    assert return_manifest()['benchmark'] == 'SAME_OFFICIAL_FUND_REPORT_COLUMN_3'
-    sunday = datetime(2026, 11, 8, 9, tzinfo=timezone.utc)
-    assert slots('dividend-returns', sunday.date()) == (sunday,)
-    assert selected_period(sunday) == '2026Q3'
+    assert return_manifest()['benchmark'] == 'DUAL_DOMESTIC_CNY_TOTAL_RETURN'
+    sunday = datetime(2026, 11, 8, 10, tzinfo=timezone.utc)
+    assert len(slots('dividend-returns', sunday.date())) == 5
+    from pam.market.dividend_return_collection import selected_periods
+    assert selected_periods(sunday) == ('2026Q3', '2025Y')
     shares = {code: dict(parent_code=row['parent_code'], share_class=row['share_class'],
                          target_index=row['index_code']) for code, row in catalog()['shares'].items()}
     text = ('009051 009052 022925 易方达中证红利ETF联接2026年第3季度报告 '

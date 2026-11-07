@@ -1,5 +1,5 @@
 """Scheduled EID quarter/year report collection for same-report benchmark deviation."""
-from datetime import timedelta
+from datetime import timedelta, timezone
 from hashlib import sha256
 from urllib.parse import urlsplit
 
@@ -19,25 +19,21 @@ from .fund_return_store import archive_evidence
 from .dividend_return_store import publish
 
 
-def selected_period(slot):
+def selected_periods(slot):
     require_utc(slot)
     local = slot.astimezone(SHANGHAI)
-    if (local.hour, local.minute, local.second, local.microsecond) != (17, 0, 0, 0):
+    if local.hour not in range(18, 23) or (local.minute, local.second, local.microsecond) != (0, 0, 0):
         raise ValueError('DIVIDEND_RETURN_SLOT')
-    report_at = slot + timedelta(hours=3)
+    report_at = local.replace(hour=20).astimezone(timezone.utc)
     periods = target_periods(report_at)
     due = [p for p in periods if report_check_due(report_at,
         report_kind=period_bounds(p)['kind'], period_complete=False)]
-    if not due:
-        return None
-    annual_window = (local.month == 3 and local.day >= 25) or (local.month == 4 and local.day <= 5)
-    annual = next((p for p in due if p.endswith('Y')), None)
-    quarter = next((p for p in due if not p.endswith('Y')), None)
-    if annual_window:
-        return annual or quarter
-    if local.weekday() == 6 and annual and local.isocalendar().week % 2 == 0:
-        return annual
-    return quarter or annual
+    return tuple(due)
+
+
+def selected_period(slot):
+    """Compatibility helper; execution always checks all due periods."""
+    return next(iter(selected_periods(slot)), None)
 
 
 def _request_key(url):
@@ -52,15 +48,15 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
     require_utc(slot)
     if tuple(parents) != tuple(sorted(catalog()['parents'])) or not callable(guard) or not callable(write_guard):
         raise ValueError('DIVIDEND_RETURN_JOB_SCOPE')
-    period = selected_period(slot)
-    if period is None:
-        return dict(period=None, attempted=0, published=0, failed=0)
+    periods = selected_periods(slot)
+    if not periods:
+        return dict(periods=[], attempted=0, published=0, failed=0)
     require_live_setting()
     reader = transport or EIDHTTP(scheme='http')
     checked_on = slot.astimezone(SHANGHAI).date()
     share_scope = {code: dict(parent_code=row['parent_code'], share_class=row['share_class'],
                               target_index=row['index_code']) for code, row in catalog()['shares'].items()}
-    totals = dict(period=period, attempted=0, published=0, failed=0)
+    totals = dict(periods=list(periods), attempted=0, published=0, failed=0)
 
     def check():
         guard(); recheck_config(); require_live_setting()
@@ -69,17 +65,22 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
 
     def writing():
         write_guard(); require_live_setting()
+    def business_writing():
+        check(); writing()
 
     def get(request, *, cached=False):
         check()
         url = request.url.replace('https://', 'http://', 1)
-        if cached:
-            saved = FundReturnEvidence.objects.filter(request_url=url).select_related('body').order_by(
+        if cached or request.kind == 'detail':
+            saved_rows = FundReturnEvidence.objects.filter(request_url=url)
+            if not cached:
+                saved_rows = saved_rows.filter(captured_at__gte=slot, captured_at__lte=utc_now())
+            saved = saved_rows.select_related('body').order_by(
                 '-captured_at','-id').first()
             if saved is not None and saved.body.availability == 'PRESENT':
                 saved.clean(); store.read(saved.body_id)
                 return saved
-        key = _request_key(url)
+        key = 'dividend-report/' + request.code + '/' + request.kind + '/' + sha256(url.encode()).hexdigest()
         def claim():
             writing()
             if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
@@ -109,7 +110,11 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
         run_short_write(finish)
         return evidence
 
-    for parent in parents:
+    last = {}
+    for attempt in FundReturnAttempt.objects.filter(request_key__startswith='dividend-report/').order_by('slot_at'):
+        last[attempt.request_key.split('/')[1]] = attempt.slot_at
+    ordered = sorted(parents, key=lambda p: (last.get(p, slot-timedelta(days=36500)), p))
+    for parent in ordered:
         check()
         detail = get(DividendEIDRequest('detail', parent))
         if detail is None:
@@ -119,22 +124,50 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
         try:
             catalog_rows = parse_report_catalogue(parent, store.read(detail.body_id), checked_on,
                                                     allowed_parents=parents)
-            versions = [row for row in catalog_rows if row['period'] == period]
-            if not versions:
-                continue
-            selected = max(versions, key=lambda row: (row['publication_date'], int(row['instance_id'])))
-            report = get(DividendEIDRequest('document', parent, offset=int(selected['instance_id'])),
-                         cached=True)
-            if report is None:
-                if getattr(reader, 'blocked', False):
-                    break
-                continue
-            rows = parse_domestic_report(parent, period, extract_report_pdf(store.read(report.body_id)),
-                                         shares=share_scope, include_benchmark=True)
-            for row in rows:
-                publish(row, selected['publication_date'], report, observed_at=utc_now(),
-                        write_guard=writing)
-                totals['published'] += 1
+            for period in periods:
+                versions = [row for row in catalog_rows if row['period'] == period]
+                if not versions:
+                    continue
+                selected = max(versions, key=lambda row: (row['publication_date'], int(row['instance_id'])))
+                report = get(DividendEIDRequest('document', parent, offset=int(selected['instance_id'])), cached=True)
+                if report is None:
+                    continue
+                from .dividend_return_models import DividendReturnObservation
+                expected_codes = {code for code, identity in share_scope.items() if identity['parent_code'] == parent}
+                saved_codes = set(DividendReturnObservation.objects.filter(
+                    period=period, evidence=report, payload__publication_date=selected['publication_date']
+                ).values_list('share_code', flat=True))
+                if saved_codes == expected_codes:
+                    # Immutable report URL/body already parsed by this release.
+                    # A later catalogue version selects another original instead.
+                    continue
+                parse_key = 'dividend-parse/' + parent + '/' + period + '/' + report.body_id
+                def claim_parse():
+                    writing()
+                    if FundReturnAttempt.objects.filter(request_key=parse_key, slot_at=slot).exists():
+                        return None
+                    return FundReturnAttempt.objects.create(request_key=parse_key, slot_at=slot, claimed_at=utc_now())
+                parsing = run_short_write(claim_parse)
+                if parsing is None:
+                    continue
+                ok = False
+                try:
+                    rows = parse_domestic_report(parent, period, extract_report_pdf(store.read(report.body_id)),
+                                                 shares=share_scope, include_benchmark=True)
+                    for row in rows:
+                        publish(row, selected['publication_date'], report, observed_at=utc_now(), write_guard=business_writing)
+                        totals['published'] += 1
+                    ok = all(row['status'] == 'AVAILABLE' for row in rows)
+                    if not ok:
+                        totals['failed'] += 1
+                except (ValueError, TypeError, KeyError, ValidationError, UnicodeError):
+                    totals['failed'] += 1
+                def parse_finish():
+                    writing()
+                    FundReturnResult.objects.create(attempt=parsing, status='SUCCEEDED' if ok else 'FAILED',
+                        reason='FUND_RETURN_DIVIDEND_REPORT_PARSED' if ok else 'FUND_RETURN_DIVIDEND_PARSE_FAILED',
+                        evidence=report, completed_at=utc_now())
+                run_short_write(parse_finish)
         except (ValueError, TypeError, KeyError, ValidationError, UnicodeError):
             totals['failed'] += 1
         if getattr(reader, 'blocked', False):

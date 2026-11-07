@@ -9,6 +9,8 @@ def dividend_return_handler(profile):
         from pam.market.evidence import BodyStore
         from pam.market.dividend_live_nav import catalog
         from pam.market.dividend_return_collection import run_collection
+        from pam.market.dividend_return_collection import selected_periods
+        from pam.market.dividend_benchmark_collection import run_collection as collect_benchmarks
         from pam.market.dividend_return_scope import require_live_setting, recheck_config
         from .calculation_closure import _fenced_context
 
@@ -23,10 +25,13 @@ def dividend_return_handler(profile):
         if not root.is_dir() or root.is_symlink():
             raise ValueError('DIVIDEND_RETURN_BODY_ROOT')
         slot = JobRun.objects.get(pk=context.ref.run_id).scheduled_slot
+        periods = selected_periods(slot)
+        benchmark = collect_benchmarks(slot=slot, periods=periods, store=BodyStore(root),
+            guard=guard, write_guard=writing) if periods else {'failed': 0}
         result = run_collection(slot=slot, parents=tuple(sorted(catalog()['parents'])),
             store=BodyStore(root), guard=guard, write_guard=writing)
         guard()
-        if result['failed']:
+        if result['failed'] or benchmark['failed']:
             raise MarketJobFailure('SOURCE_FAILED')
         return JobOutcome(True)
     return run

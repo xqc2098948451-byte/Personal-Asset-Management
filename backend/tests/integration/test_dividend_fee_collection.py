@@ -1,0 +1,308 @@
+"""Bounded scheduled fee checks preserve raw failures and durable progress."""
+from datetime import datetime, timedelta, timezone
+from hashlib import sha256
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from pam.market.http import PublicResponse
+from tests.collector.test_retention_foundation import env, market_template
+
+
+SLOT = datetime(2026, 11, 8, 10, tzinfo=timezone.utc)
+FIXTURES = Path(__file__).parents[1] / 'fixtures/dividend_fees'
+
+
+class Request:
+    """Only substitutes request admission while its separate scope is integrated."""
+    def __init__(self, kind, code, start=None, end=None, offset=0):
+        self.kind, self.code, self.start, self.end, self.offset = kind, code, start, end, offset
+
+    @property
+    def url(self):
+        if self.kind == 'summary':
+            return ('https://eid.csrc.gov.cn/fund/disclose/advanced_search_report.do'
+                    '?fixture=' + self.code + '&offset=' + str(self.offset))
+        return ('https://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do'
+                '?instanceid=' + str(self.offset))
+
+
+class Reader:
+    blocked = False
+
+    def __init__(self, rows, bodies=None):
+        self.rows, self.bodies, self.calls = rows, bodies or {}, []
+        self.fetched_at = SLOT + timedelta(seconds=30)
+
+    def get(self, request, *, guard):
+        guard()
+        self.calls.append((request.kind, request.code, request.offset))
+        body = (json.dumps(dict(iTotalRecords=len(self.rows[request.code]),
+                                aaData=self.rows[request.code][request.offset:request.offset + 20])).encode()
+                if request.kind == 'summary' else self.bodies.get(request.offset, b'%PDF-original'))
+        return PublicResponse(body, {'content-type': 'application/pdf'},
+            request.url.replace('https://', 'http://', 1), self.fetched_at)
+
+
+@pytest.fixture
+def setup_collector(env, monkeypatch):
+    from pam.market import dividend_fee_collection as collector
+    from pam.market import fund_return_store
+    from pam.market.dividend_live_nav import catalog
+
+    complete = catalog()
+    scope = dict(parents={'009051': complete['parents']['009051']},
+        shares={code: row for code, row in complete['shares'].items() if row['parent_code'] == '009051'})
+    source_kind = fund_return_store.source_kind
+    # Only the production public catalogue admission is substituted; evidence,
+    # body storage, durable attempts/results and the collector remain real.
+    monkeypatch.setattr(fund_return_store, 'source_kind', lambda url:
+        'CATALOG' if '/advanced_search_report.do?fixture=' in url else source_kind(url))
+    monkeypatch.setattr(collector, 'DividendEIDRequest', Request)
+    monkeypatch.setattr(collector, 'catalog', lambda: scope)
+    monkeypatch.setattr(collector, 'utc_now', lambda: SLOT + timedelta(seconds=30))
+    monkeypatch.setattr(collector, '_live_check', lambda: None)
+    revisions = {}
+    monkeypatch.setattr(collector, 'latest_revision', lambda kind, code, at:
+                        SimpleNamespace(payload=revisions[code]) if code in revisions else None)
+    monkeypatch.setattr(collector, 'publish_revision', lambda kind, code, payload, evidence, **kwargs:
+                        revisions.setdefault(code, payload))
+    source = json.loads((FIXTURES / 'provenance.json').read_text(encoding='utf-8'))['records'][0]
+    row = dict(source['row'], reportCode='FA010080', tableName='PDF')
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body:
+                        (FIXTURES / '009051.txt').read_text(encoding='utf-8'))
+    return collector, row, revisions
+
+
+def run(collector, env, reader, *, parents=('009051',)):
+    return collector.run_collection(slot=SLOT, parents=parents, store=env['store'],
+        guard=lambda: None, write_guard=lambda: None, transport=reader)
+
+
+def test_duplicate_slot_spends_no_more_wire_and_next_slot_reuses_immutable_pdf(env, setup_collector, monkeypatch):
+    from pam.market.fund_return_models import FundReturnAttempt, FundReturnResult, FundReturnEvidence
+    collector, row, revisions = setup_collector
+    reader = Reader({'009051': [row]})
+    result = run(collector, env, reader)
+    assert result['published'] == 1
+    assert result['failed'] == 0
+    assert revisions['009051']['comprehensive_rate'] == '0.2'
+    assert revisions['009051']['document_sha256'] == sha256(b'%PDF-original').hexdigest()
+    assert len(reader.calls) == 2
+    assert run(collector, env, reader)['attempted'] == 0
+    assert len(reader.calls) == 2
+    assert (FundReturnAttempt.objects.count(), FundReturnResult.objects.count(), FundReturnEvidence.objects.count()) == (3, 3, 2)
+    later = SLOT + timedelta(hours=1)
+    monkeypatch.setattr(collector, 'utc_now', lambda: later + timedelta(seconds=30))
+    reader.get = lambda request, guard: PublicResponse(
+        json.dumps(dict(iTotalRecords=1, aaData=[row])).encode(), {},
+        request.url.replace('https://', 'http://', 1), later + timedelta(seconds=30))
+    result = collector.run_collection(slot=later, parents=('009051',), store=env['store'],
+        guard=lambda: None, write_guard=lambda: None, transport=reader)
+    assert result['attempted'] == 1
+    assert result['published'] == 0
+    assert result['cached'] == 1
+    assert FundReturnResult.objects.filter(status='UNCHANGED').exists()
+
+
+def test_failed_pdf_parse_keeps_original_and_failure_result(env, setup_collector, monkeypatch):
+    from pam.market.fund_return_models import FundReturnResult
+    collector, row, revisions = setup_collector
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: 'unreadable official PDF')
+    result = run(collector, env, Reader({'009051': [row]}))
+    assert result['failed'] == 1
+    assert result['published'] == 0
+    assert revisions == {}
+    failed = FundReturnResult.objects.get(status='FAILED', evidence__isnull=False)
+    assert failed.evidence is not None
+    assert env['store'].read(failed.evidence.body_id) == b'%PDF-original'
+
+
+def test_newest_unreadable_pdf_cannot_publish_an_older_fee(env, setup_collector, monkeypatch):
+    collector, row, revisions = setup_collector
+    newer = dict(row, uploadInfoId=1600000, reportSendDate='2026-10-01')
+    reader = Reader({'009051': [newer, row]}, {1600000: b'%PDF-bad'})
+    parse = collector.extract_pdf
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: 'unreadable' if body == b'%PDF-bad' else parse(body))
+    result = run(collector, env, reader)
+    assert result['published'] == 0
+    assert revisions == {}
+    assert reader.calls == [('summary', '009051', 0), ('document', '009051', 1600000)]
+
+
+def test_oldest_parent_receives_next_bounded_round_after_restart(env, setup_collector, monkeypatch):
+    collector, row, revisions = setup_collector
+    complete = collector.catalog()
+    parents = ('009051', '012643', '016858')
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={code: {} for code in parents}, shares=complete['shares']))
+    monkeypatch.setattr(collector, 'MAX_PARENTS_PER_SLOT', 1)
+    reader = Reader({code: [] for code in parents})
+    run(collector, env, reader, parents=parents)
+    assert reader.calls == [('summary', '009051', 0)]
+    later = SLOT + timedelta(hours=1)
+    monkeypatch.setattr(collector, 'utc_now', lambda: later + timedelta(seconds=30))
+    reader.get = lambda request, guard: (reader.calls.append((request.kind, request.code, request.offset)) or
+        PublicResponse(b'{"iTotalRecords":0,"aaData":[]}', {},
+        request.url.replace('https://', 'http://', 1), later + timedelta(seconds=30)))
+    collector.run_collection(slot=later, parents=parents, store=env['store'],
+        guard=lambda: None, write_guard=lambda: None, transport=reader)
+    assert reader.calls[-1] == ('summary', '012643', 0)
+
+
+def test_conflicting_same_day_documents_cannot_choose_an_arbitrary_rate(env, setup_collector, monkeypatch):
+    from pam.market.fund_return_models import FundReturnResult
+    collector, row, revisions = setup_collector
+    second = dict(row, uploadInfoId=1549490)
+    reader = Reader({'009051': [row, second]}, {1549490: b'%PDF-different'})
+    original = collector.extract_pdf
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body:
+        original(body).replace('0.20%', '0.25%') if body == b'%PDF-different' else original(body))
+    result = run(collector, env, reader)
+    assert result['published'] == 0
+    assert revisions == {}
+    assert FundReturnResult.objects.filter(status='FAILED', evidence__isnull=False).count() == 2
+
+
+def test_duplicate_full_scope_slot_cannot_rotate_into_a_second_parent_batch(env, setup_collector, monkeypatch):
+    collector, _, _ = setup_collector
+    complete = collector.catalog()
+    parents = ('009051', '012643', '016858')
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={code: {} for code in parents}, shares=complete['shares']))
+    monkeypatch.setattr(collector, 'MAX_PARENTS_PER_SLOT', 1)
+    reader = Reader({code: [] for code in parents})
+    run(collector, env, reader, parents=parents)
+    result = run(collector, env, reader, parents=parents)
+    assert result['attempted'] == 0
+    assert reader.calls == [('summary', '009051', 0)]
+
+
+def test_unmeasured_fee_is_pending_without_false_parser_or_round_failure(env, setup_collector, monkeypatch):
+    from pam.market.fund_return_models import FundReturnResult
+    collector, _, revisions = setup_collector
+    from pam.market.dividend_live_nav import catalog
+    complete = catalog()
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={'021707': complete['parents']['021707']},
+        shares={code: row for code, row in complete['shares'].items() if row['parent_code'] == '021707'}))
+    source = next(row for row in json.loads((FIXTURES / 'provenance.json').read_text(
+        encoding='utf-8'))['records'] if row['code'] == '021707')
+    row = dict(source['row'], reportCode='FA010080', tableName='PDF')
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body:
+                        (FIXTURES / '021707.txt').read_text(encoding='utf-8'))
+    reader = Reader({'021707': [row]})
+    result = run(collector, env, reader, parents=('021707',))
+    assert result['published'] == 0
+    assert result['pending'] == 1
+    assert result['failed'] == 0
+    assert revisions['021707']['reason'] == 'EID_COMPREHENSIVE_NOT_MEASURED'
+    pdf = FundReturnResult.objects.get(evidence__request_url__contains='instanceid=')
+    assert pdf.status == 'UNCHANGED'
+    assert pdf.reason == 'FUND_RETURN_DIVIDEND_FEE_NOT_AVAILABLE'
+    assert pdf.evidence_id is not None
+    assert env['store'].read(pdf.evidence.body_id) == b'%PDF-original'
+    assert FundReturnResult.objects.get(attempt__request_key='dividend-fee/round').status == 'UNCHANGED'
+    assert not FundReturnResult.objects.filter(status='FAILED').exists()
+    later = SLOT + timedelta(hours=1)
+    reader.fetched_at = later + timedelta(seconds=30)
+    monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+    result = collector.run_collection(slot=later, parents=('021707',), store=env['store'],
+        guard=lambda: None, write_guard=lambda: None, transport=reader)
+    assert result['pending'] == 1
+    assert result['published'] == 0
+    assert result['failed'] == 0
+    assert result['cached'] == 1
+    assert len(revisions) == 1
+    assert not FundReturnResult.objects.filter(status='FAILED').exists()
+    assert not FundReturnResult.objects.filter(status='SUCCEEDED',
+                                               evidence__request_url__contains='instanceid=').exists()
+
+
+def test_five_rounds_give_all_67_parents_an_initial_check(env, setup_collector, monkeypatch):
+    collector, _, _ = setup_collector
+    parents = tuple(f'{number:06d}' for number in range(1, 68))
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={code: {} for code in parents}, shares={}))
+    reader = Reader({code: [] for code in parents})
+    for index in range(5):
+        slot = SLOT + timedelta(hours=index)
+        reader.fetched_at = slot + timedelta(seconds=30)
+        monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+        before = len(reader.calls)
+        result = collector.run_collection(slot=slot, parents=parents, store=env['store'],
+            guard=lambda: None, write_guard=lambda: None, transport=reader)
+        assert result['attempted'] <= 32
+        assert len(reader.calls) - before <= 14
+    assert {code for kind, code, offset in reader.calls} == set(parents)
+
+
+def test_expired_slot_never_claims_or_sends_a_request(env, setup_collector, monkeypatch):
+    from pam.market.fund_return_models import FundReturnAttempt
+    collector, row, _ = setup_collector
+    monkeypatch.setattr(collector, 'utc_now', lambda: SLOT + timedelta(minutes=15))
+    reader = Reader({'009051': [row]})
+    with pytest.raises(ValueError, match='WINDOW_EXPIRED'):
+        run(collector, env, reader)
+    assert reader.calls == []
+    assert FundReturnAttempt.objects.count() == 0
+
+
+def test_incomplete_catalog_page_is_a_parse_failure_with_original(env, setup_collector):
+    from pam.market.fund_return_models import FundReturnResult
+    collector, row, revisions = setup_collector
+    reader = Reader({'009051': [row]})
+    reader.get = lambda request, guard: PublicResponse(
+        json.dumps(dict(iTotalRecords=2, aaData=[row])).encode(), {},
+        request.url.replace('https://', 'http://', 1), SLOT + timedelta(seconds=30))
+    result = run(collector, env, reader)
+    assert result['failed'] == 1
+    assert revisions == {}
+    failed = FundReturnResult.objects.get(status='FAILED', evidence__isnull=False)
+    assert b'"iTotalRecords": 2' in env['store'].read(failed.evidence.body_id)
+
+
+def test_public_request_catalogue_and_fee_revision_integrate_without_admission_stubs(env, monkeypatch):
+    from pam.market import dividend_fee_collection as collector
+    from pam.market.dividend_live_nav import catalog
+    from pam.market.dividend_data_store import latest_revision
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.fund_return_models import FundReturnResult
+
+    complete = catalog()
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={'009051': complete['parents']['009051']},
+        shares={code: row for code, row in complete['shares'].items() if row['parent_code'] == '009051'}))
+    monkeypatch.setattr(collector, '_live_check', lambda: None)
+    monkeypatch.setattr(collector, 'utc_now', lambda: SLOT + timedelta(seconds=30))
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body:
+                        (FIXTURES / '009051.txt').read_text(encoding='utf-8'))
+    source = json.loads((FIXTURES / 'provenance.json').read_text(encoding='utf-8'))['records'][0]
+    row = dict(source['row'], reportCode='FA010080', tableName='PDF')
+    reader = Reader({'009051': [row]})
+    result = run(collector, env, reader)
+    assert result['published'] == 1
+    revision = latest_revision('FEE', '009051', SLOT + timedelta(minutes=1))
+    assert revision.payload['comprehensive_rate'] == '0.2'
+    assert revision.payload['catalog_row']['uploadInfoId'] == 1549489
+    assert revision.payload['document_sha256'] == revision.evidence.body_id
+    assert revision.payload['document_url'] == revision.evidence.request_url
+    assert env['store'].read(revision.evidence.body_id) == b'%PDF-original'
+    assert DividendDataRevision.objects.filter(kind='FEE').count() == 1
+    assert FundReturnResult.objects.filter(status='FAILED').count() == 0
+
+
+def test_request_budget_defers_incomplete_latest_group_without_publishing_partial_fees(env, setup_collector, monkeypatch):
+    from pam.market.fund_return_models import FundReturnResult
+    collector, row, revisions = setup_collector
+    monkeypatch.setattr(collector, 'MAX_REQUESTS_PER_SLOT', 2)
+    second = dict(row, uploadInfoId=1549490)
+    reader = Reader({'009051': [row, second]})
+    result = run(collector, env, reader)
+    assert result['attempted'] == 2
+    assert result['published'] == 0
+    assert revisions == {}
+    deferred = FundReturnResult.objects.get(status='FAILED', evidence__request_url__contains='instanceid=')
+    assert deferred.reason == 'FUND_RETURN_DIVIDEND_FEE_GROUP_INCOMPLETE'

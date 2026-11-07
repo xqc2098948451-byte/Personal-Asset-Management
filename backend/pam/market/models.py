@@ -911,3 +911,4 @@ from .fund_product_summary_models import (FundProductSummaryAttempt, FundProduct
     FundProductSummarySnapshot, FundProductSummaryResult)
 from .fund_return_models import FundReturnEvidence, FundReturnInput, FundReturnComparison, FundReturnAttempt, FundReturnResult
 from .dividend_return_models import DividendReturnObservation
+from .dividend_data_models import DividendDataRevision

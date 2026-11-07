@@ -35,15 +35,16 @@ def detail(parent, value='1.2345'):
 class Reader:
     blocked = False
 
-    def __init__(self, body):
+    def __init__(self, body, at=SLOT):
         self.body = body
+        self.at = at
         self.calls = 0
 
     def get(self, request, *, guard):
         guard()
         self.calls += 1
         return PublicResponse(self.body, {'content-type': 'text/html'},
-                              request.url.replace('https://', 'http://', 1), SLOT)
+                              request.url.replace('https://', 'http://', 1), self.at)
 
 
 def test_parent_fetch_publishes_exact_shares_and_preserves_conflict(env, monkeypatch):
@@ -51,6 +52,8 @@ def test_parent_fetch_publishes_exact_shares_and_preserves_conflict(env, monkeyp
     from pam.market.models import Observation, RetentionPin
 
     monkeypatch.setattr(dividend_live_scope, 'slot_parents', lambda slot: ('009051',))
+    from pam.market import dividend_live_collection
+    monkeypatch.setattr(dividend_live_collection, 'utc_now', lambda: SLOT)
     first = Reader(detail('009051'))
     outcome = run_collection(slot=SLOT, codes=new_codes(), store=env['store'],
         owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=first)
@@ -71,8 +74,10 @@ def test_parent_fetch_publishes_exact_shares_and_preserves_conflict(env, monkeyp
     backup_contract.validate_semantics(tables, cutoff, personal)
     backup_contract.validate_body_provenance(tables, env['store'].read, cutoff)
 
-    changed = Reader(detail('009051', '1.3333'))
-    outcome = run_collection(slot=SLOT, codes=new_codes(), store=env['store'],
+    later = SLOT + timedelta(hours=1)
+    monkeypatch.setattr(dividend_live_collection, 'utc_now', lambda: later)
+    changed = Reader(detail('009051', '1.3333'), at=later)
+    outcome = run_collection(slot=later, codes=new_codes(), store=env['store'],
         owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=changed)
     assert outcome['failed'] == 1
     contract = resolve_contract('009051')

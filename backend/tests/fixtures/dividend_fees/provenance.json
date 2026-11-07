@@ -1,0 +1,80 @@
+{
+  "note": "Offline extraction of official PDFs captured 2026-11-06; no snapshot values used by parser.",
+  "records": [
+    {
+      "code": "009051",
+      "document_sha256": "86262a0deefa7f9b3c0ea74f0d27d62263d2ddda93209e580070d1ad80bca485",
+      "document_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1549489",
+      "text_sha256": "77d161a7420f150b49ecf7a2ec2d8003cf3ed88020144b7e65273651d13e78ae",
+      "row": {
+        "fundCode": "009051",
+        "uploadInfoId": 1549489,
+        "reportSendDate": "2026-08-11",
+        "reportName": "易方达中证红利交易型开放式指数证券投资基金发起式联接基金（易方达中证红利ETF联接A）基金产品资料概要更新",
+        "reportCode": "FA010080",
+        "tableName": "PDF"
+      },
+      "catalog_sha256": "494d6560c80d0fe2a51e9f3b4fb18897512f70d485b2b76caea730b11ac161b2"
+    },
+    {
+      "code": "009052",
+      "document_sha256": "4cd8aabe60c2b53e14c69197699b264ace24438c1d4634fae028e9615cf90248",
+      "document_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1549482",
+      "text_sha256": "7a6ceac5bece07b3fe2860638372b7c03ae40ea62d6157dcfa8bf816f201ac6c",
+      "row": {
+        "fundCode": "009051",
+        "uploadInfoId": 1549482,
+        "reportSendDate": "2026-08-11",
+        "reportName": "易方达中证红利交易型开放式指数证券投资基金发起式联接基金（易方达中证红利ETF联接C）基金产品资料概要更新",
+        "reportCode": "FA010080",
+        "tableName": "PDF"
+      },
+      "catalog_sha256": "494d6560c80d0fe2a51e9f3b4fb18897512f70d485b2b76caea730b11ac161b2"
+    },
+    {
+      "code": "021707",
+      "document_sha256": "ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6",
+      "document_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1550527",
+      "text_sha256": "b00b93513b0fd66afb7e12800ce2fecafe07ae09e6111c862ca6cfd584c61082",
+      "row": {
+        "fundCode": "021707",
+        "uploadInfoId": 1550527,
+        "reportSendDate": "2026-08-12",
+        "reportName": "富国中证红利低波动交易型开放式指数证券投资基金发起式联接基金（A类份额）基金产品资料概要更新",
+        "reportCode": "FA010080",
+        "tableName": "PDF"
+      },
+      "catalog_sha256": "e8c990952118073f75ef184d1a09fd9448212b5817918bebb158f797bd9c4e99"
+    },
+    {
+      "code": "020456",
+      "document_sha256": "4977d498171671710915078d00cd2d31ce6f016f9ff35d0d4689255ed6a654f1",
+      "document_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1590898",
+      "text_sha256": "fd69c2fa8254220a19951736fa8188e7191710ea4aecc753b6aea5e400fb7e8f",
+      "row": {
+        "fundCode": "020456",
+        "uploadInfoId": 1590898,
+        "reportSendDate": "2026-09-30",
+        "reportName": "平安上证红利低波动指数型证券投资基金基金产品资料概要更新平安上证红利低波动指数型证券投资基金基金产品资料概要更新",
+        "reportCode": "FA010080",
+        "tableName": "PDF"
+      },
+      "catalog_sha256": "5d82574c716302b121046bf305617abd1f444ed29e49ae69a9ed361b4d60e789"
+    },
+    {
+      "code": "022144",
+      "document_sha256": "8019e85e5470cc3554e00354b9afa5fb78b1f6e93bfe411824975ee0316385da",
+      "document_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1399744",
+      "text_sha256": "ce46589edac563f6252f5802859ca7bd7d2c92f261b9b42e077e2df4faa0a6f7",
+      "row": {
+        "fundCode": "022144",
+        "uploadInfoId": 1399744,
+        "reportSendDate": "2025-12-08",
+        "reportName": "银华中证高股息策略交易型开放式指数证券投资基金发起式联接基金基金产品资料概要更新",
+        "reportCode": "FA010080",
+        "tableName": "PDF"
+      },
+      "catalog_sha256": "ce7540caf720b9aba9bf454bd1e2f077bf44b4ceadd1759f8a38a1515c199a35"
+    }
+  ]
+}
