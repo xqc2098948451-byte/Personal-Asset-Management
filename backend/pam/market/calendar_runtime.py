@@ -64,6 +64,12 @@ def _select(rows,at):
         key=(check.source_key,check.request_url,check.request_key)
         if key in seen:continue
         seen.add(key)
+        if check.status=='FAILED'and check.reason.startswith('CALENDAR_REVISION_UNRESOLVED:'):
+            _,identifier,year=check.reason.split(':')
+            if identifier not in CALENDAR_SPECS or CALENDAR_SPECS[identifier][0]!=check.source_key:
+                raise ValueError('CALENDAR_UNRESOLVED_REVISION_IDENTITY')
+            day=max(date(int(year),1,1),check.checked_at.astimezone(ZoneInfo(CALENDAR_SPECS[identifier][1])).date())
+            result.unresolved[identifier]=min(day,result.unresolved.get(identifier,day))
         if check.status=='FAILED'and check.reason=='CALENDAR_NOTICE_UNRESOLVED':
             for identifier,(source,zone)in CALENDAR_SPECS.items():
                 if source==check.source_key:

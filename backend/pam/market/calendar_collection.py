@@ -23,7 +23,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
     totals=dict(attempted=0,published=0,unchanged=0,failed=0,cached=0,pending=0)
     now=utc_now()
     if not slot<=now<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
-    touched=set();unresolved=set();checked=set();pending=[]
+    touched=set();unresolved=set();checked=set();pending=[];finished_checks=[];failed_keys=set()
     def business():
         guard();_live_check()
         if not slot<=utc_now()<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
@@ -77,9 +77,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
                 year=now.astimezone(ZoneInfo(CALENDAR_SPECS[meta['calendar_id']][1])).year
                 if meta['year']in(year,year+1):touched.add((meta['calendar_id'],meta['year']))
             if request.kind=='LIST':pending.extend(discover_documents(request,body,response.fetched_at))
-            record_check(slot_at=slot,source_key=request.source_key,url=request.url,request_key=request.request_key,
-                status='NOT_MODIFIED'if response.status==304 else'SUCCESS',checked_at=utc_now(),document=document,
-                reason='CALENDAR_SOURCE_CHECKED',write_guard=writing)
+            finished_checks.append((request,document,metadata,'NOT_MODIFIED'if response.status==304 else'SUCCESS'))
         except (ValueError,TypeError,KeyError,UnicodeError,ArithmeticError,ValidationError,httpx.HTTPError):
             reason='CALENDAR_NOTICE_UNRESOLVED'if request.kind=='NOTICE'else'CALENDAR_SOURCE_CHECK_FAILED'
             if request.kind=='NOTICE':unresolved.add(request.source_key)
@@ -100,13 +98,13 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
         get(request)
     for calendar_id,year in sorted(touched):
         if CALENDAR_SPECS[calendar_id][0]in unresolved:
-            totals['pending']+=1;continue
+            totals['pending']+=1;failed_keys.add((calendar_id,year));continue
         relevant=[]
         for document in CalendarDocument.objects.filter(source_key=CALENDAR_SPECS[calendar_id][0]).order_by('-captured_at','-id'):
             matching=[m for m in document.metadata if m['calendar_id']==calendar_id and m['year']==year]
             if matching:relevant.append((document,matching[0]))
         annuals=[pair for pair in relevant if pair[1]['kind']=='ANNUAL']
-        if not annuals:totals['pending']+=1;continue
+        if not annuals:totals['pending']+=1;failed_keys.add((calendar_id,year));continue
         annual,meta=max(annuals,key=lambda p:(p[1]['published_on']or'',p[0].captured_at))
         notices={}
         for document,value in relevant:
@@ -118,7 +116,18 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
             row=publish_revision(calendar_id,year,payload,utc_now(),writing,store=store)
             totals['published'if before is None or row.pk!=before.pk else'unchanged']+=1
         except (ValueError,TypeError,KeyError,ArithmeticError,ValidationError):
-            totals['pending']+=1
+            totals['pending']+=1;failed_keys.add((calendar_id,year))
+    # A successful HTTP response is not a successful calendar update. Delay the
+    # immutable terminal check until revision validation has completed so a
+    # conflict/missing annual cannot leave a false clean success behind.
+    for request,document,metadata,status in finished_checks:
+        failures=sorted({(m['calendar_id'],m['year'])for m in metadata}&failed_keys)
+        reason='CALENDAR_SOURCE_CHECKED'
+        if failures:
+            calendar_id,year=failures[0];status='FAILED';totals['failed']+=1
+            reason=f'CALENDAR_REVISION_UNRESOLVED:{calendar_id}:{year}'
+        record_check(slot_at=slot,source_key=request.source_key,url=request.url,request_key=request.request_key,
+            status=status,checked_at=utc_now(),document=document,reason=reason,write_guard=writing)
     from .calendar_runtime import invalidate
     invalidate()
     return totals

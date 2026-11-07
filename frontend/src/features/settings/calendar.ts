@@ -50,7 +50,8 @@ export const calendarName = (identifier: string) => ({ cn_interbank_bond: '银�
   fund_017641_subscription: '017641 基金申购', fund_019172_subscription: '019172 基金申购',
   fund_017641_extra_closures: '017641 基金附加休市', fund_019172_extra_closures: '019172 基金附加休市',
 } as Record<string, string>)[identifier] ?? identifier
-export const calendarReason = (code: string) => ({
+export const calendarReason = (code: string) => code.startsWith('CALENDAR_REVISION_UNRESOLVED:')
+  ? '官方资料存在冲突或年度依据不完整，更新尚未生效' : ({
   ANNUAL_EVIDENCE_MISSING: '年度安排尚未取得完整证据', ANNUAL_INCOMPLETE: '年度安排解析不完整',
   CALENDAR_AUTO_REFRESH_DISABLED: '自动更新未启用，使用已核验的有限覆盖版本',
   CALENDAR_RUNTIME_UNAVAILABLE: '日历运行状态无法读取', CALENDAR_STATUS_UNAVAILABLE: '更新记录无法读取，当前状态无法判断',
