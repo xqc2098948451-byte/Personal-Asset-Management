@@ -10,7 +10,7 @@ from .fund_metadata_fields import manager_name
 PARSER_VERSION = 'EID_FUND_DISCLOSURE_V2'
 
 
-def parse_metadata(parent, body):
+def parse_metadata(parent, body, *, legacy_replay=False):
     from .confirmed_funds import catalog
     data = catalog()
     if parent not in data['parents'] or type(body) is not bytes or len(body) > MAX_BYTES:
@@ -21,7 +21,7 @@ def parse_metadata(parent, body):
         key = node.attrs.get('id', '')
         # Owner stopped direct-sales eligibility collection. Keep only the
         # identity fields this product projection actually consumes.
-        if key in ('sp_fundCode','sp_fundName'):
+        if (key.startswith('sp_') if legacy_replay else key in ('sp_fundCode','sp_fundName')):
             if key in fields: raise ValueError('Duplicate current metadata field.')
             fields[key] = node.text()
     if fields.get('sp_fundCode') != parent or not fields.get('sp_fundName'):
@@ -58,11 +58,16 @@ def parse_metadata(parent, body):
             raise ValueError('Conflicting document identity/title.')
         documents[identity] = item
     if len(documents) > 2048: raise ValueError('Current document list exceeds bound.')
-    return dict(schema_version=2, kind='FUND_METADATA', parent_code=parent,
+    result = dict(schema_version=2, kind='FUND_METADATA', parent_code=parent,
         fund_id=data['parents'][parent]['fund_id'], fund_name=fields['sp_fundName'],
         manager_name=manager_name(body),
         shares=shares, documents=[documents[k] for k in sorted(documents, key=int)],
         explicit_source_fields=fields)
+    if legacy_replay:
+        # Archive-local replay only: reproduce the saved pre-manager schema,
+        # including original explicit fields. Live collection never uses this.
+        result.pop('manager_name')
+    return result
 
 
 def select_constraint_events(events, *, code, currency, on_date, channel='MANAGER_OWN_DIRECT'):

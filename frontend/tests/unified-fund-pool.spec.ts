@@ -45,4 +45,3 @@ for (const width of [1440, 390]) test(`unified pool direction, filters and sorta
   await pool.screenshot({ path: info.outputPath(`dividend-pool-${width}.png`) })
   expect(errors).toEqual([])
 })
-

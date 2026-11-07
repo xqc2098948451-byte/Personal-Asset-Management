@@ -505,6 +505,15 @@ def validate_projection_extra(projection,tables):
         raise RestoreInvalid('MARKET_LATEST omitted intent date counts differ.')
 
 
+def validate_metadata_original(row, body):
+    from pam.market.fund_disclosures import parse_metadata
+    from pam.market.fund_disclosure_store import VERSION
+    expected=dict(parse_metadata(row.parent_code,body,legacy_replay='manager_name' not in row.payload),
+        body_sha256=sha256(body).hexdigest(),parser_version=VERSION)
+    if row.payload != expected or row.evidence.body_id != expected['body_sha256']:
+        raise RestoreInvalid('Fund disclosure parsed original differs.')
+
+
 def validate_body_provenance(tables, read_body, snapshot_at):
     from .fund_returns import validate_originals as validate_return_originals
     validate_return_originals(_objects(tables),read_body)
@@ -518,9 +527,7 @@ def validate_body_provenance(tables, read_body, snapshot_at):
     validate_originals(_objects(tables),read_body)
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
     objects=_objects(tables)
-    from pam.market.fund_disclosures import parse_metadata
     from pam.market.fund_announcements import parse_announcement,extract_pdf
-    from pam.market.fund_disclosure_store import VERSION
     from pam.market.eid_transport import _HTML
     from pam.market.fund_live_collectors import validate_catalog
     from zoneinfo import ZoneInfo
@@ -528,7 +535,8 @@ def validate_body_provenance(tables, read_body, snapshot_at):
         body=read_body(row.evidence.body_id)
         if sha256(body).hexdigest()!=row.evidence.body_id:raise RestoreInvalid('Fund disclosure raw hash differs.')
         if row.kind=='METADATA':
-            expected=dict(parse_metadata(row.parent_code,body),body_sha256=row.evidence.body_id,parser_version=VERSION)
+            validate_metadata_original(row,body)
+            continue
         else:
             raw=read_body(row.catalog_evidence.body_id)
             if sha256(raw).hexdigest()!=row.catalog_evidence.body_id:raise RestoreInvalid('Fund catalog raw hash differs.')

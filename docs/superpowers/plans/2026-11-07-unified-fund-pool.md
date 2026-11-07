@@ -1,6 +1,6 @@
 # Unified Fund Pool Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** 发布用户确认的三方向统一基金池，并停止官方直销资格刷新。
 
@@ -31,9 +31,9 @@
 
 **Interfaces:** `kind=quarter|year` resolves through `target_periods(now)`; `manager_name: str|null` is additive to dividend research records. Exact current collector graph is audited before changing any qualification-related dispatch.
 
-- [ ] 写最新期选择、管理人未知及停止资格刷新但保留元数据的行为测试，运行确认 RED。
-- [ ] 以现有 API／来源字段最小实现；保留显式历史 API 向后兼容但界面不再使用。
-- [ ] 定向 API、collector、备份／角色相关测试 GREEN，记录及提交。
+- [x] 写最新期选择、管理人未知及停止资格刷新但保留元数据的行为测试，运行确认 RED。
+- [x] 以现有 API／来源字段最小实现；保留显式历史 API 向后兼容但界面不再使用。
+- [x] 定向 API、collector、备份／角色相关测试 GREEN，记录及提交。
 
 ### Task 2: 统一基金池及行为回归
 
@@ -41,10 +41,10 @@
 
 **Interfaces:** parent selects direction; US body consumes bucket and valuation context; dividend consumes the same latest-period kind and both existing benchmark modes. Shared toolbar style, numeric sort and pagination retain current safety contracts.
 
-- [ ] 写五列表头、一个筛选栏、最新期选择、双红利偏差及快速切换／缺失排序测试，运行确认 RED。
-- [ ] 提取共用境外基金池，红利列表嵌入同一基金池；删除重复栏目和资格展示。
-- [ ] 更新旧布局断言，运行受影响测试和全量前端测试、lint、typecheck、build，并做浏览器布局／交互核对。
-- [ ] 记录实际结果及既有失败，提交。
+- [x] 写五列表头、一个筛选栏、最新期选择、双红利偏差及快速切换／缺失排序测试，运行确认 RED。
+- [x] 提取共用境外基金池，红利列表嵌入同一基金池；删除重复栏目和资格展示。
+- [x] 更新旧布局断言，运行受影响测试和全量前端测试、lint、typecheck、build，并做浏览器布局／交互核对。
+- [x] 记录实际结果及既有失败，提交。
 
 ### Task 3: 审查、合并和部署
 

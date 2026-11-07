@@ -36,6 +36,10 @@ def test_manager_is_collected_from_same_profile_body_and_old_revisions_remain_va
     record=next(p for p in live_research_snapshot()['records'] if p['parent_code']=='009051')
     assert record['manager_name']=='示例基金管理有限公司'
     assert new_row.pk!=old_row.pk
+    from pam.backup.dividend_data import validate_originals
+    originals = {'market_dividenddatarevision': {str(old_row.pk): old_row, str(new_row.pk): new_row}}
+    validate_originals(originals, env['store'].read)
+    assert 'manager_name' not in old_row.payload
 
 
 def test_profile_revision_bound_to_original_deduplicates_and_updates_name(env, monkeypatch):

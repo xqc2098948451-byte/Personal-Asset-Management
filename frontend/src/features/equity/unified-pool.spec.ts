@@ -1,12 +1,24 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import EquityView from '../../views/EquityView.vue'
-import { fixtureTransport } from '../../../tests/fixtures/read'
+import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 const mountPage = () => mount(EquityView, { props: { transport: fixtureTransport() },
   global: { stubs: { ManualConfirmationDrawer: true } } })
 
 describe('unified fund pool', () => {
+  it('shows unknown when the current official metadata has no manager', async () => {
+    const pool = clone(wire.assets.pool)
+    pool.data.members = pool.data.members.filter(row => row.target_index === 'sp500' && row.currency === 'CNY').slice(0,1)
+    ;(pool.data.members[0] as unknown as Record<string,unknown>).manager_name = null
+    ;(pool.data.members[0] as unknown as Record<string,unknown>).share_name = '当前官方基金名称'
+    pool.pagination.count = 1
+    const view = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool }) } })
+    await flushPromises()
+    expect(view.get('.pool-table tbody tr td').text()).toBe('未提供')
+    expect(view.get('.pool-table tbody tr th').text()).toContain('当前官方基金名称')
+    view.unmount()
+  })
   it('shows only five US columns and one shared latest-period filter bar', async () => {
     const view = mountPage()
     await flushPromises()

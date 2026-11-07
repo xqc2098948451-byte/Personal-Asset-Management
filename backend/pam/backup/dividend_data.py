@@ -32,6 +32,8 @@ def validate_originals(objects, read_body):
         try:
             if row.kind == 'PROFILE':
                 expected = profile_from_detail(row.key, body, observed_on=observed_on)
+                if 'manager_name' not in row.payload:
+                    expected.pop('manager_name')  # Original pre-manager schema, never rewrite history.
             elif row.kind == 'FEE':
                 if evidence.body_id not in texts:
                     texts[evidence.body_id] = extract_report_pdf(body)

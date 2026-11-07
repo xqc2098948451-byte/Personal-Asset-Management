@@ -31,3 +31,11 @@ def test_pool_new_notice_body_overrides_old_limit_with_actual_source_dates(accep
     assert all(r['purchase_status']=='LIMITED'and r['limit_text']=='80'and r['source_date']=='2026-10-21'for r in targets)
     assert all(r['constraint_observation_id']==str(row.pk)for r in targets)
     assert data['constraint_source']['snapshot_version']=='FUND_LIVE_CNY_V3'
+
+
+def test_latest_missing_manager_stays_unknown_despite_archived_manager(accepted_pool,asset_browser,asset_publication):
+    before=asset_browser.get(url('equity/fund-pool')+'?limit=100').json()
+    assert next(r for r in before['data']['members'] if r['share_code']=='000834')['manager_name']
+    metadata(asset_publication,detail())
+    after=asset_browser.get(url('equity/fund-pool')+'?limit=100').json()
+    assert next(r for r in after['data']['members'] if r['share_code']=='000834')['manager_name'] is None
