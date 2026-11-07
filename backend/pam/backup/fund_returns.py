@@ -1,4 +1,6 @@
 """Report comparison projection closure; references resolve inside the archive."""
+from contextlib import contextmanager
+from datetime import datetime, timezone
 from hashlib import sha256
 from uuid import UUID
 from .restore import RestoreInvalid
@@ -9,6 +11,37 @@ TABLES={
  'market_fundreturncomparison':tuple('id index period payload payload_hash observed_at'.split()),
  'market_fundreturnattempt':tuple('id request_key slot_at claimed_at'.split()),
  'market_fundreturnresult':tuple('id attempt_id status reason evidence_id completed_at retry_at'.split())}
+
+
+@contextmanager
+def archive_policy_context(personal_tables,cutoff):
+    """Resolve policy only from paired PERSONAL SQL values; absence means legacy."""
+    from pam.config.trial_profile import strict_json
+    from pam.core.values import require_utc
+    from pam.jobs.calendar_collection_policy import KEY,validation_policy
+    require_utc(cutoff)
+    value=None
+    if personal_tables is not None and 'jobs_systemsetting' in personal_tables:
+        table=personal_tables['jobs_systemsetting']
+        if (type(table)is not dict or set(table)!={'columns','rows'} or
+                table['columns']!=['key','version','value','updated_at'] or type(table['rows'])is not list):
+            raise ValueError('ARCHIVE_COLLECTION_POLICY_SETTING')
+        found=False
+        for row in table['rows']:
+            if type(row)is not list or len(row)!=4 or type(row[0])is not str:
+                raise ValueError('ARCHIVE_COLLECTION_POLICY_SETTING')
+            if row[0]!=KEY:continue
+            if found or type(row[1])is not int or row[1]!=1 or type(row[2])is not str or type(row[3])is not str:
+                raise ValueError('ARCHIVE_COLLECTION_POLICY_SETTING')
+            found=True
+            updated=datetime.fromisoformat(row[3])
+            # Native SQLite DateTimeField values are naive UTC, as in _objects.
+            if updated.tzinfo is None:updated=updated.replace(tzinfo=timezone.utc)
+            require_utc(updated)
+            if updated>cutoff:raise ValueError('ARCHIVE_COLLECTION_POLICY_AFTER_CUTOFF')
+            value=strict_json(row[2].encode('utf-8'))
+            if type(value)is not dict:raise ValueError('ARCHIVE_COLLECTION_POLICY_SETTING')
+    with validation_policy(value):yield
 
 
 def validate_objects(objects,cutoff):

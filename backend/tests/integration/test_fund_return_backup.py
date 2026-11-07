@@ -34,9 +34,12 @@ def test_report_schema_projection_and_native_restore(env,market_template,tmp_pat
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
         assert contract.read_tables(db)==tables
     current=set(MigrationLoader(None).disk_migrations)
-    assert trusted_migrations([list(v) for v in sorted(current-{('market','0034_dividend_data_revisions'),
+    assert not trusted_migrations([list(v) for v in sorted(current-{('market','0034_dividend_data_revisions'),
         ('market','0033_dividend_return_observations')})])
+    assert trusted_migrations([list(v) for v in sorted(current-{('market','0035_trading_calendars'),
+        ('market','0034_dividend_data_revisions'),('market','0033_dividend_return_observations')})])
     assert trusted_migrations([list(v) for v in sorted(current-{('market','0032_fund_return_comparisons'),
+                                                        ('market','0035_trading_calendars'),
                                                         ('market','0034_dividend_data_revisions'),
                                                         ('market','0033_dividend_return_observations')})])
 

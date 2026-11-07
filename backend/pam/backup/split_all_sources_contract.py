@@ -370,8 +370,9 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 or any(getattr(body,k) is not None for k in TABLES['market_rawbody'][3:])): raise ValueError('Required raw unavailable')
         # Each clean method here is archive-local, with no ORM query. Related
         # objects were resolved above; the archive cannot cause a live DB read.
-        from .fund_returns import validate_objects as validate_returns
-        validate_returns(objects,cutoff)
+        from .fund_returns import validate_objects as validate_returns, archive_policy_context
+        with archive_policy_context(personal_tables,cutoff):
+            validate_returns(objects,cutoff)
         from .dividend_returns import validate_objects as validate_dividend_returns
         validate_dividend_returns(objects,cutoff)
         from .dividend_data import validate_objects as validate_dividend_data

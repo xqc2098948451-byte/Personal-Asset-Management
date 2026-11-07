@@ -3,6 +3,8 @@
 New deadlines attach only to slots on/after the frozen effective-from instant.
 Earlier attempts and disabled runtimes retain their original policy.
 """
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
@@ -21,6 +23,27 @@ KNOWN_LANES=HEAVY_LANES|REFERENCE_LANES|frozenset(('fund-nav','fund-metadata',
     'fund-announcements','dividend-nav','abc-bond','yield-curve','valuation','calendar'))
 _value=None
 _binding=None
+_LIVE_POLICY=object()
+_validation_policy=ContextVar('calendar_collection_validation_policy',default=_LIVE_POLICY)
+
+
+def _current_policy():
+    value=_validation_policy.get()
+    return _value if value is _LIVE_POLICY else value
+
+
+@contextmanager
+def validation_policy(value):
+    """Use explicit archive evidence, including legacy None, without live mutation."""
+    if value is not None:
+        try:
+            if encoded(value)!=encoded(expected_manifest(value['effective_from_utc'])):
+                raise ValueError()
+        except (TypeError,KeyError,ValueError):
+            raise ValueError('UNREVIEWED_CALENDAR_COLLECTION_POLICY')from None
+    token=_validation_policy.set(deepcopy(value))
+    try:yield
+    finally:_validation_policy.reset(token)
 
 
 def _instant(value):
@@ -56,19 +79,21 @@ def install_policy(value):
 
 
 def enabled(profile=None):
-    return _value is not None and (profile is None or
+    return _current_policy() is not None and (profile is None or
         (profile.profile_sha256,profile.rc_manifest_sha256)==(BASE_PROFILE,BASE_RC))
 
 
 def active_at(at):
     require_utc(at)
-    return enabled()and at>=_instant(_value['effective_from_utc'])
+    value=_current_policy()
+    return value is not None and at>=_instant(value['effective_from_utc'])
 
 
 def applies_on(day):
     if type(day)is not date:raise ValueError('COLLECTION_POLICY_LOCAL_DATE')
     from zoneinfo import ZoneInfo
-    return enabled()and day>=_instant(_value['effective_from_utc']).astimezone(ZoneInfo('Asia/Shanghai')).date()
+    value=_current_policy()
+    return value is not None and day>=_instant(value['effective_from_utc']).astimezone(ZoneInfo('Asia/Shanghai')).date()
 
 
 def window_seconds(lane,slot):
