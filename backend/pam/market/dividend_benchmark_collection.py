@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from pam.jobs.report_collection_schedule import SHANGHAI
+from pam.jobs.calendar_collection_policy import effective_deadline
 from .dividend_benchmarks import (MAX_BYTES, approved_codes, history_url, mappings,
                                   parse_history)
 from .fund_return_contracts import period_bounds
@@ -86,6 +87,7 @@ def _slot(slot):
 
 def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
     from .dividend_data_store import publish_revision
+    from .dividend_data_models import DividendDataRevision
     from .fund_return_models import FundReturnAttempt, FundReturnResult
 
     _slot(slot)
@@ -100,10 +102,11 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
     reader = transport or BenchmarkHTTP(periods)
     totals = dict(attempted=0, published=0, failed=0,
                   pending=sum(not r['collector_ready'] for r in mappings().values()) * len(periods))
+    until = effective_deadline('dividend-returns', slot)
 
     def check():
         guard()
-        if not slot <= utc_now() < slot + timedelta(minutes=15):
+        if not slot <= utc_now() < until:
             raise ValueError('DIVIDEND_BENCHMARK_WINDOW_EXPIRED')
 
     def writing():
@@ -138,6 +141,7 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
         totals['attempted'] += 1
         evidence = None
         succeeded = False
+        unchanged = False
         try:
             response = reader.get(request, guard=check)
             require_utc(response.fetched_at)
@@ -148,11 +152,18 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
             evidence = archive_evidence(body=response.body, url=request.url,
                 captured_at=response.fetched_at, store=store, write_guard=audit_writing)
             check()
-            payload = parse_history(response.body, code=request.code, period=request.period,
-                observed_on=response.fetched_at.astimezone(SHANGHAI).date())
-            publish_revision('BENCHMARK', request.code + ':' + request.period, payload,
-                evidence, observed_at=utc_now(), write_guard=writing)
-            totals['published'] += 1
+            saved = DividendDataRevision.objects.filter(kind='BENCHMARK',
+                key=request.code + ':' + request.period, evidence=evidence,
+                observed_at__lte=utc_now()).select_related('evidence__body').first()
+            if saved is not None:
+                saved.clean()
+                unchanged = True
+            else:
+                payload = parse_history(response.body, code=request.code, period=request.period,
+                    observed_on=response.fetched_at.astimezone(SHANGHAI).date())
+                publish_revision('BENCHMARK', request.code + ':' + request.period, payload,
+                    evidence, observed_at=utc_now(), write_guard=writing)
+                totals['published'] += 1
             succeeded = True
         except (ValueError, TypeError, KeyError, ArithmeticError, UnicodeError,
                 ValidationError, httpx.HTTPError):
@@ -161,8 +172,8 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
         def finish():
             audit_writing()
             FundReturnResult.objects.create(attempt=attempt,
-                status='SUCCEEDED' if succeeded else 'FAILED',
-                reason='FUND_RETURN_BENCHMARK_PUBLISHED' if succeeded else 'FUND_RETURN_BENCHMARK_FAILED',
+                status='UNCHANGED' if unchanged else 'SUCCEEDED' if succeeded else 'FAILED',
+                reason='FUND_RETURN_BENCHMARK_UNCHANGED' if unchanged else 'FUND_RETURN_BENCHMARK_PUBLISHED' if succeeded else 'FUND_RETURN_BENCHMARK_FAILED',
                 evidence=evidence, completed_at=utc_now())
 
         run_short_write(finish)

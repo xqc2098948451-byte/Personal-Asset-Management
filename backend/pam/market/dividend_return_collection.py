@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from pam.jobs.report_collection_schedule import report_check_due, SHANGHAI
+from pam.jobs.calendar_collection_policy import effective_deadline
 from .dividend_live_nav import DividendEIDRequest, catalog
 from .eid_transport import EIDHTTP
 from .fund_return_collection import target_periods
@@ -27,7 +28,7 @@ def selected_periods(slot):
     report_at = local.replace(hour=20).astimezone(timezone.utc)
     periods = target_periods(report_at)
     from pam.jobs.collection_schedule import dividend_report_due
-    due = list(periods) if dividend_report_due(local.date()) else []
+    due = list(periods) if dividend_report_due(local.date(),at=slot) else []
     return tuple(due)
 
 
@@ -57,10 +58,11 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
     share_scope = {code: dict(parent_code=row['parent_code'], share_class=row['share_class'],
                               target_index=row['index_code']) for code, row in catalog()['shares'].items()}
     totals = dict(periods=list(periods), attempted=0, published=0, failed=0)
+    until = effective_deadline('dividend-returns', slot)
 
     def check():
         guard(); recheck_config(); require_live_setting()
-        if not slot <= utc_now() < slot + timedelta(minutes=15):
+        if not slot <= utc_now() < until:
             raise ValueError('DIVIDEND_RETURN_WINDOW_EXPIRED')
 
     def writing():
@@ -134,12 +136,15 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
                     continue
                 from .dividend_return_models import DividendReturnObservation
                 expected_codes = {code for code, identity in share_scope.items() if identity['parent_code'] == parent}
-                saved_codes = set(DividendReturnObservation.objects.filter(
-                    period=period, evidence=report, payload__publication_date=selected['publication_date']
-                ).values_list('share_code', flat=True))
+                saved = list(DividendReturnObservation.objects.filter(
+                    period=period, evidence=report, payload__publication_date=selected['publication_date'],
+                    observed_at__lte=utc_now()).select_related('evidence__body'))
+                saved_codes = {row.share_code for row in saved}
                 if saved_codes == expected_codes:
                     # Immutable report URL/body already parsed by this release.
                     # A later catalogue version selects another original instead.
+                    for row in saved:
+                        row.clean()
                     continue
                 parse_key = 'dividend-parse/' + parent + '/' + period + '/' + report.body_id
                 def claim_parse():

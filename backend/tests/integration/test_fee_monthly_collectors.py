@@ -1,0 +1,202 @@
+"""Forward policy integration with real attempts, results and archived bytes."""
+from datetime import timedelta
+
+import pytest
+
+from tests.collector.test_retention_foundation import env, market_template
+from tests.integration.test_fund_product_summary_collection import active, Wire, run
+from tests.integration.test_dividend_fee_collection import setup_collector, Reader, SLOT
+
+
+@pytest.fixture
+def forward(monkeypatch):
+    from pam.jobs import calendar_collection_policy as calendar
+    from pam.market import fee_monthly_policy as monthly
+    real_signal = monthly.version_signal
+    monkeypatch.setattr(monthly, 'active', lambda at: True)
+    monkeypatch.setattr(calendar, 'enabled', lambda: True)
+    monkeypatch.setattr(calendar, 'active_at', lambda at: True)
+    monkeypatch.setattr(calendar, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(calendar, 'domestic_state', lambda day: 'OPEN')
+    monkeypatch.setattr(monthly, 'version_signal', lambda *a, **k:
+        dict(status='UNKNOWN', changed=None, versions={}))
+    return monthly, calendar, real_signal
+
+
+def test_fund_existing_success_skips_month_and_retries_only_next_day(active, forward):
+    _, clock = active
+    clock[0] = clock[0].replace(day=9, hour=10)
+    wire = Wire(clock)
+    assert run(active, wire)['succeeded'] == 1
+    clock[0] += timedelta(days=1)
+    result = run(active, wire)
+    assert result['attempted'] == 0
+    assert result['monthly_pending'] == 0
+    assert wire.requests == ['summary', 'document']
+
+
+def test_fund_failure_spends_day_but_next_open_18_retries(active, forward):
+    _, clock = active
+    clock[0] = clock[0].replace(day=9, hour=10)
+    wire = Wire(clock)
+    def fail(*a, **k):
+        raise ValueError('EID_SUMMARY_MISSING_OR_AMBIGUOUS')
+    assert run(active, wire, collect=fail)['failed'] == 1
+    clock[0] += timedelta(hours=1)
+    assert run(active, wire)['attempted'] == 0
+    clock[0] = clock[0].replace(day=10, hour=10)
+    assert run(active, wire)['succeeded'] == 1
+
+
+def test_fund_closed_unknown_signal_does_not_fetch_or_complete(active, forward, monkeypatch):
+    _, clock = active
+    clock[0] = clock[0].replace(day=9, hour=10)
+    monkeypatch.setattr(forward[1], 'domestic_state', lambda day: 'UNKNOWN')
+    wire = Wire(clock)
+    result = run(active, wire)
+    assert wire.requests == []
+    assert result['monitor_unknown'] == 1
+    assert result['monthly_pending'] == 1
+
+
+def test_fund_changed_version_after_success_collects_once_on_closed_day(active, forward, monkeypatch):
+    _, clock = active
+    clock[0] = clock[0].replace(day=9, hour=10)
+    wire = Wire(clock)
+    run(active, wire)
+    clock[0] += timedelta(days=1)
+    monkeypatch.setattr(forward[1], 'domestic_state', lambda day: 'CLOSED')
+    monkeypatch.setattr(forward[0], 'version_signal', lambda *a, **k:
+        dict(status='VERSION_IDENTITIES', changed='version-2', versions={}))
+    assert run(active, wire)['succeeded'] == 1
+    clock[0] += timedelta(hours=1)
+    assert run(active, wire)['attempted'] == 0
+
+
+def test_dividend_month_success_skips_pdf_and_monthly_partial_stays_pending(env, setup_collector, forward, monkeypatch):
+    collector, row, _ = setup_collector
+    reader = Reader({'009051': [row]})
+    kwargs = dict(parents=('009051',), store=env['store'], guard=lambda: None,
+                  write_guard=lambda: None, transport=reader)
+    first = collector.run_collection(slot=SLOT, **kwargs)
+    missing = len(collector.catalog()['shares']) - 1
+    assert first['monthly_pending'] == missing
+    later = SLOT + timedelta(days=1)
+    reader.fetched_at = later + timedelta(seconds=30)
+    monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+    # Fail if an already successful exact share is re-parsed on the next day.
+    original = collector.parse_fee
+    monkeypatch.setattr(collector, 'parse_fee', lambda code, *a, **k:
+        pytest.fail('successful share parsed again') if code == '009051' else original(code, *a, **k))
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: pytest.fail('completed document extracted again'))
+    result = collector.run_collection(slot=later, **kwargs)
+    assert result['monthly_pending'] == missing
+
+
+def test_dividend_forward_window_accepts_16_minutes(env, setup_collector, forward, monkeypatch):
+    collector, _, _ = setup_collector
+    monkeypatch.setattr(forward[1], 'effective_deadline', lambda lane, slot: slot + timedelta(minutes=50))
+    monkeypatch.setattr(collector, 'utc_now', lambda: SLOT + timedelta(minutes=16))
+    # Empty work proves both inner/outer guards without new network.
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(parents={}, shares={}))
+    result = collector.run_collection(slot=SLOT, parents=(), store=env['store'],
+        guard=lambda: None, write_guard=lambda: None, transport=Reader({}))
+    assert result['attempted'] == 0
+
+
+def test_regressed_dividend_document_never_completes_month(env, setup_collector, forward):
+    collector, row, revisions = setup_collector
+    revisions['009051'] = dict(publication_date='2026-10-01')
+    result = collector.run_collection(slot=SLOT,parents=('009051',),store=env['store'],
+        guard=lambda:None,write_guard=lambda:None,transport=Reader({'009051':[row]}))
+    assert result['monthly_pending'] == len(collector.catalog()['shares'])
+    assert result['failed'] > 0
+
+
+def test_bounded_dividend_batch_keeps_missing_debt_and_rotates_next_day(env, setup_collector, forward, monkeypatch):
+    collector, _, _ = setup_collector
+    identity = collector.catalog()['shares']['009051']
+    parents = ('009051','012643','016858')
+    monkeypatch.setattr(collector,'catalog',lambda:dict(parents={p:{} for p in parents},
+        shares={p:dict(identity,parent_code=p) for p in parents}))
+    monkeypatch.setattr(collector,'MAX_PARENTS_PER_SLOT',1)
+    reader = Reader({p:[] for p in parents})
+    kwargs = dict(parents=parents,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    result = collector.run_collection(slot=SLOT,**kwargs)
+    assert result['status']=='PENDING' and result['monthly_pending']==3
+    assert reader.calls == [('summary','009051',0)]
+    later = SLOT + timedelta(hours=1)
+    reader.fetched_at=later+timedelta(seconds=30)
+    monkeypatch.setattr(collector,'utc_now',lambda:reader.fetched_at)
+    assert collector.run_collection(slot=later,**kwargs)['attempted']==0
+    later = SLOT + timedelta(days=1)
+    reader.fetched_at=later+timedelta(seconds=30)
+    reader.blocked=True
+    result = collector.run_collection(slot=later,**kwargs)
+    assert reader.calls[-1] == ('summary','012643',0)
+    assert result['status']=='PENDING' and result['monthly_pending']==3
+
+
+def test_real_archived_metadata_changed_version_updates_completed_dividend_share(env, setup_collector, forward, monkeypatch):
+    from pam.market import dividend_data_store
+    from pam.market.fund_return_store import archive_evidence
+    from pam.market.dividend_live_nav import catalog
+    collector, row, _ = setup_collector
+    full = collector.catalog()
+    monkeypatch.setattr(collector,'catalog',lambda:dict(parents=full['parents'],shares={'009051':full['shares']['009051']}))
+    monkeypatch.setattr(collector,'latest_revision',dividend_data_store.latest_revision)
+    monkeypatch.setattr(collector,'publish_revision',dividend_data_store.publish_revision)
+    reader = Reader({'009051':[row]})
+    kwargs = dict(parents=('009051',),store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    assert collector.run_collection(slot=SLOT,**kwargs)['monthly_pending'] == 0
+    later = SLOT + timedelta(days=1)
+    reader.fetched_at = later + timedelta(seconds=30)
+    monkeypatch.setattr(collector,'utc_now',lambda:reader.fetched_at)
+    monkeypatch.setattr(forward[1],'domestic_state',lambda day:'CLOSED')
+    # Restore the real signal reader; this test must discover the immutable
+    # metadata archive instead of injecting a synthetic changed notification.
+    monkeypatch.setattr(forward[0],'version_signal',forward[2])
+    before = len(reader.calls)
+    assert collector.run_collection(slot=later,**kwargs)['attempted'] == 0
+    assert len(reader.calls) == before
+    later += timedelta(hours=1)
+    reader.fetched_at = later + timedelta(seconds=30)
+    fund_id = catalog()['parents']['009051']['eid_fund_id']
+    archive_evidence(body=b'<tr><td>2026-08-11</td><td><a href="instance_show_pdf_id.do?instanceid=991122">' +
+        '基金产品资料概要更新'.encode() + b'</a></td></tr>',url='http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId='+fund_id,
+        captured_at=later-timedelta(seconds=1),store=env['store'],write_guard=lambda:None)
+    reader.rows={'009051':[dict(row,uploadInfoId=991122)]}
+    result = collector.run_collection(slot=later,**kwargs)
+    assert result['published'] == 1
+    assert result['monthly_pending'] == 0
+    assert dividend_data_store.latest_revision('FEE','009051',reader.fetched_at).payload['catalog_row']['uploadInfoId']==991122
+
+
+def test_existing_month_legacy_unchanged_verification_counts_per_real_document(env, setup_collector, forward, monkeypatch):
+    from pam.market import dividend_data_store
+    from pam.market.fund_return_models import FundReturnResult
+    collector,row,_ = setup_collector
+    full=collector.catalog()
+    monkeypatch.setattr(collector,'catalog',lambda:dict(parents=full['parents'],shares={'009051':full['shares']['009051']}))
+    monkeypatch.setattr(collector,'latest_revision',dividend_data_store.latest_revision)
+    monkeypatch.setattr(collector,'publish_revision',dividend_data_store.publish_revision)
+    reader=Reader({'009051':[row]})
+    kwargs=dict(parents=('009051',),store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    # Publish in October and perform a real unchanged check in November under
+    # the legacy collector; no new FEE revision is published on that check.
+    first=SLOT.replace(month=10,day=30)
+    reader.fetched_at=first+timedelta(seconds=30)
+    monkeypatch.setattr(collector,'utc_now',lambda:reader.fetched_at)
+    monkeypatch.setattr(forward[0],'active',lambda at:False)
+    assert collector.run_collection(slot=first,**kwargs)['published']==1
+    reader.fetched_at=SLOT+timedelta(seconds=30)
+    assert collector.run_collection(slot=SLOT,**kwargs)['published']==0
+    assert FundReturnResult.objects.filter(status='UNCHANGED',reason='FUND_RETURN_DIVIDEND_FEE_PARSED').exists()
+    later=SLOT+timedelta(days=1)
+    monkeypatch.setattr(forward[0],'active',lambda at:True)
+    monkeypatch.setattr(forward[1],'active_at',lambda at:at>=later)
+    reader.fetched_at=later+timedelta(seconds=30)
+    before=len(reader.calls)
+    result=collector.run_collection(slot=later,**kwargs)
+    assert result['monthly_pending']==0
+    assert len(reader.calls)==before

@@ -32,6 +32,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         self.profile=profile
         super().__init__(**kwargs)
         self.supervisor=ProcessSupervisor(systemd=os.name=='posix');self.running={};self.due={}
+        self.running_slots={}
         self.packet=os.environ.get('PAM_COLLECTION_RUN')
         self._calendar_epoch=None
 
@@ -93,9 +94,17 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
 
     def dispatch_due(self,now):
         self.guard();self._refresh_calendar_due(now);started=[]
-        for key,slot in tuple(self.due.items()):
+        from .collection_resources import ordered_due
+        pending=ordered_due(self.due.items())
+        for key,slot in pending:
             if slot>now:continue
             lane=JOB_LANES[key];job=JobDefinition.objects.get(job_key=key)
+            from .collection_resources import can_start
+            if (eligible(lane,slot,now) and lane not in self.supervisor.active
+                    and not can_start(lane,slot,self.running_slots)):
+                # Keep the real pending slot. Do not spend an attempt, advance
+                # its next_slot, or manufacture UNCHANGED when capacity is busy.
+                continue
             following=self._next_calendar_slot(lane,max(now,slot)+timedelta(microseconds=1))
             def advance():
                 assert_fence(self.token)
@@ -115,12 +124,13 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             except RunUnavailable:continue
             until=deadline(lane,slot,scope.TRIAL_END)
             packet=dict(run_id=str(context.ref.run_id),owner=self.token.owner,generation=self.token.generation)
-            env={**os.environ,'PAM_COLLECTION_RUN':json.dumps(packet,separators=(',',':'))}
+            env={**os.environ,'PAM_COLLECTION_RUN':json.dumps(packet,separators=(',',':')),
+                'PAM_COLLECTION_SLOT':slot.isoformat()}
             try:
                 if _entry is None:raise ValueError('COLLECTION_NATIVE_ENTRY_NOT_CONFIGURED')
                 launched=self.supervisor.launch(lane,[sys.executable,'-I','-B',*_entry],until,env=env)
                 if not launched:raise ValueError('COLLECTION_WORKER_NOT_STARTED')
-                self.running[lane]=context;started.append(lane)
+                self.running[lane]=context;self.running_slots[lane]=slot;started.append(lane)
             except Exception:
                 finish_run(context,succeeded=False,error_category='JOB_ERROR')
         return tuple(started)
@@ -128,6 +138,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
     def _poll(self):
         for lane,code in self.supervisor.poll().items():
             context=self.running.pop(lane)
+            self.running_slots.pop(lane,None)
             if JobRun.objects.filter(pk=context.ref.run_id,status='RUNNING').exists():
                 finish_run(context,succeeded=False,error_category='TIMEOUT'if lane in self.supervisor.timed_out else'JOB_ERROR')
             self.supervisor.timed_out.discard(lane)

@@ -8,6 +8,7 @@ from django.core.exceptions import ValidationError
 from pam.core.values import utc_now,require_utc
 from pam.core.transactions import run_short_write
 from pam.jobs.report_collection_schedule import report_check_due,SHANGHAI
+from pam.jobs.calendar_collection_policy import effective_deadline
 from . import fund_return_scope as scope
 from .fund_return_contracts import catalog_data,share_scope,INDEX_TICKERS,period_bounds
 from .fund_return_parsers import parse_report_catalogue,parse_domestic_report,parse_us_factsheet,parse_fx_endpoint,extract_report_pdf
@@ -41,19 +42,26 @@ def public_fetch(url,guard):
         else:request=LiveEIDRequest.document(next(iter(catalog_data()['parents'])),u.query.split('=')[1])
         return EIDHTTP(scheme=u.scheme,clock=utc_now).get(request,guard=guard)
     from .http import public_addresses,PublicResponse
-    from pam.jobs.collection_context import wait_for_host
+    from pam.jobs.collection_context import wait_for_host,current
     addresses=public_addresses(u.hostname)
     if not addresses or any(not ipaddress.ip_address(a).is_global for a in addresses):raise ValueError('FUND_RETURN_DNS')
     wait_for_host(u.hostname,guard);guard();started=time.monotonic()
+    deadline=getattr(guard,'deadline',None)
+    context=current()
+    if context is not None:
+        caller_deadline=effective_deadline(context[0],context[1],context[2])
+        deadline=min(deadline,caller_deadline) if deadline is not None else caller_deadline
+    seconds=min(30.,(deadline-utc_now()).total_seconds()) if deadline is not None else 30.
+    if seconds<=0:raise ValueError('FUND_RETURN_EXPIRED')
     with httpx.Client(auth=None,cookies={},trust_env=False,follow_redirects=False,
-            timeout=httpx.Timeout(30,connect=10),limits=httpx.Limits(max_connections=1,max_keepalive_connections=0)) as client:
+            timeout=httpx.Timeout(seconds,connect=min(10.,seconds)),limits=httpx.Limits(max_connections=1,max_keepalive_connections=0)) as client:
         with client.stream('GET',url,headers={'Accept':'application/pdf,text/html','User-Agent':'PAM public report comparison/1'}) as response:
             # A Retry-After also defers to the next approved slot; never retry here.
             if response.is_redirect:raise ValueError('FUND_RETURN_REDIRECT')
             response.raise_for_status();chunks=[];size=0
             for chunk in response.iter_bytes(65536):
                 guard();size+=len(chunk)
-                if size>16*1024*1024 or time.monotonic()-started>30:raise ValueError('FUND_RETURN_RESPONSE_LIMIT')
+                if size>16*1024*1024 or time.monotonic()-started>seconds:raise ValueError('FUND_RETURN_RESPONSE_LIMIT')
                 chunks.append(chunk)
             return PublicResponse(b''.join(chunks),dict(response.headers),url,utc_now())
 
@@ -63,14 +71,17 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
     totals=dict(status='DISABLED',attempted=0,succeeded=0,failed=0)
     if not scope.enabled():return totals
     require_utc(at);require_utc(slot_at)
-    if not slot_at<=at<slot_at+timedelta(minutes=15):raise ValueError('FUND_RETURN_SLOT')
+    until=effective_deadline('fund-returns',slot_at)
+    if not slot_at<=at<until:raise ValueError('FUND_RETURN_SLOT')
     scope.require_live_setting();periods=[p for p in target_periods(slot_at) if report_check_due(slot_at,report_kind=period_bounds(p)['kind'],period_complete=period_complete(p,at))]
     if not periods:return {**totals,'status':'NOT_DUE'}
-    until=slot_at+timedelta(minutes=15);wire=fetch or public_fetch;cache={}
+    wire=fetch or public_fetch;cache={}
     def check():
         guard();scope.recheck_config();scope.require_live_setting()
         if not slot_at<=utc_now()<until:raise ValueError('FUND_RETURN_EXPIRED')
+    check.deadline=until
     def writing():write_guard();scope.require_live_setting()
+    def business_writing():check();writing()
     def get(url):
         check()
         if url in cache:return cache[url]
@@ -140,8 +151,16 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
             evidence=get(selected['source_url'])
             if evidence is None:continue
             try:
+                expected={code for code,identity in share_scope().items() if identity['parent_code']==parent}
+                saved=list(Input.objects.filter(kind='DOMESTIC',period=period,evidence=evidence,
+                    payload__publication_date=selected['publication_date'],observed_at__lte=utc_now()).select_related('evidence__body'))
+                if {row.identity for row in saved}==expected:
+                    # Includes explicit missing/ambiguous values: unchanged bytes
+                    # cannot acquire a valid return by extracting the PDF again.
+                    for row in saved:row.clean()
+                    continue
                 for row in parse_domestic_report(parent,period,extract_report_pdf(store.read(evidence.body_id))):
-                    accept_input('DOMESTIC',row['share_code'],period,dict(nav_return_pct=row['nav_return_pct'],publication_date=selected['publication_date'],reason=row['reason']),evidence,observed_at=utc_now(),write_guard=writing)
+                    accept_input('DOMESTIC',row['share_code'],period,dict(nav_return_pct=row['nav_return_pct'],publication_date=selected['publication_date'],reason=row['reason']),evidence,observed_at=utc_now(),write_guard=business_writing)
             except (ValueError,UnicodeError,ValidationError):totals['failed']+=1
     for period in periods:
         bounds=period_bounds(period)
@@ -152,15 +171,19 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
             evidence=get(url)
             if evidence is None:continue
             try:
+                saved=Input.objects.filter(kind='BENCHMARK',identity=ticker,period=period,evidence=evidence,
+                    observed_at__lte=utc_now()).select_related('evidence__body').first()
+                if saved is not None:
+                    saved.clean();continue
                 parsed=parse_us_factsheet(ticker,period,extract_report_pdf(store.read(evidence.body_id)))
-                accept_input('BENCHMARK',ticker,period,dict(nav_return_pct=parsed['nav_return_pct'],reason=parsed['reason'],as_of_date=bounds['end']),evidence,observed_at=utc_now(),write_guard=writing)
+                accept_input('BENCHMARK',ticker,period,dict(nav_return_pct=parsed['nav_return_pct'],reason=parsed['reason'],as_of_date=bounds['end']),evidence,observed_at=utc_now(),write_guard=business_writing)
             except (ValueError,UnicodeError,ValidationError):totals['failed']+=1
         for endpoint in (bounds['base'],bounds['end']):
             if Input.objects.filter(kind='FX',identity=endpoint,period=period).exists():continue
             query=urlencode(dict(startDate=(date.fromisoformat(endpoint)-timedelta(days=14)).isoformat(),endDate=endpoint,queryYN='true'))
             evidence=get('https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do?'+query)
             if evidence is None:continue
-            try:accept_input('FX',endpoint,period,parse_fx_endpoint(store.read(evidence.body_id),endpoint),evidence,observed_at=utc_now(),write_guard=writing)
+            try:accept_input('FX',endpoint,period,parse_fx_endpoint(store.read(evidence.body_id),endpoint),evidence,observed_at=utc_now(),write_guard=business_writing)
             except (ValueError,UnicodeError,ValidationError):totals['failed']+=1
-        for index in INDEX_TICKERS:check();publish_comparison(index,period,at=utc_now(),write_guard=writing)
+        for index in INDEX_TICKERS:check();publish_comparison(index,period,at=utc_now(),write_guard=business_writing)
     totals['status']='COMPLETED';return totals

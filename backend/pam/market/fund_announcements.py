@@ -30,19 +30,21 @@ def related_title(title):
 def extract_pdf(body):
     if type(body) is not bytes or not body.startswith(b'%PDF-') or len(body) > 16*1024*1024:
         raise ValueError('Bounded PDF body required.')
+    from pam.jobs.collection_pdf_admission import pdf_admission
     # A PDF is untrusted structured input. The worker has no network and on
     # Linux also has explicit CPU/address-space limits inside the existing unit.
-    try:
-        process = subprocess.run([sys.executable, '-I', '-B', str(Path(__file__).with_name('fund_pdf_worker.py'))],
-            input=body, capture_output=True, timeout=20, check=False)
-    except subprocess.TimeoutExpired as exc:
-        raise ValueError('PDF extraction timed out.') from exc
-    if process.returncode or len(process.stdout) > MAX_TEXT*4:
-        raise ValueError('PDF text unavailable or exceeds bound.')
-    try: text = process.stdout.decode('utf-8')
-    except UnicodeError: raise ValueError('Invalid extracted text.') from None
-    if not text.strip() or len(text) > MAX_TEXT: raise ValueError('Missing/bounded PDF text required.')
-    return text
+    with pdf_admission(20) as limits:
+        try:
+            process = subprocess.run([sys.executable, '-I', '-B', str(Path(__file__).with_name('fund_pdf_worker.py'))],
+                input=body, capture_output=True, check=False, **limits)
+        except subprocess.TimeoutExpired as exc:
+            raise ValueError('PDF extraction timed out.') from exc
+        if process.returncode or len(process.stdout) > MAX_TEXT*4:
+            raise ValueError('PDF text unavailable or exceeds bound.')
+        try: text = process.stdout.decode('utf-8')
+        except UnicodeError: raise ValueError('Invalid extracted text.') from None
+        if not text.strip() or len(text) > MAX_TEXT: raise ValueError('Missing/bounded PDF text required.')
+        return text
 
 
 def _day(match):

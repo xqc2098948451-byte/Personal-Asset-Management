@@ -89,6 +89,9 @@ def require_live_setting():
     if dividend_fee_scope.enabled():dividend_fee_scope.recheck_config();dividend_fee_scope.require_live_setting()
     from pam.market import calendar_scope
     if calendar_scope.enabled():calendar_scope.recheck_config();calendar_scope.require_live_setting()
+    from . import calendar_collection_policy
+    if calendar_collection_policy.enabled():
+        calendar_collection_policy.recheck_config();calendar_collection_policy.require_live_setting()
 
 
 def load_from_config(config_root,*,profile=None):
@@ -103,6 +106,8 @@ def load_from_config(config_root,*,profile=None):
         raise ValueError('COLLECTION_PROFILE_BINDING')
     from pam.config.trial_profile import strict_json
     install_scope(strict_json(raw));_binding=binding
+    from . import calendar_collection_policy
+    calendar_collection_policy.load_from_config(config_root)
 
 
 def recheck_config():
@@ -125,6 +130,8 @@ def require_setting(database):
     if dividend_fee_scope.enabled():dividend_fee_scope.require_setting(database)
     from pam.market import calendar_scope
     if calendar_scope.enabled():calendar_scope.require_setting(database)
+    from . import calendar_collection_policy
+    if calendar_collection_policy.enabled():calendar_collection_policy.require_setting(database)
 
 
 def validate_original(original):

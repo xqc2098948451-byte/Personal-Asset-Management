@@ -20,6 +20,11 @@ def run_intraday_references(*, at, guard, transport=None,feed_keys=None):
         raise ValueError('INTRADAY_SINGLE_FEED_SCOPE')
     if not scope.enabled():
         return dict(status='SKIPPED',requests=0,items=[])
+    from pam.jobs import calendar_collection_policy
+    if calendar_collection_policy.active_at(at):
+        from pam.jobs.collection_resources import maintenance_clear
+        if not maintenance_clear():
+            return dict(status='DEFERRED',requests=0,items=[],reason='REFERENCE_MAINTENANCE_NOT_CLEAR')
     run_token = uuid4()
     slot = bucket(at)
     start_mono = monotonic()

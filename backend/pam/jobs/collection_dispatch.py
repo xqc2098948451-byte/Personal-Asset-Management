@@ -29,6 +29,16 @@ class ProcessSupervisor:
                 '-p','Environment=TMPDIR=/home/pamtest/pam-wu040/data/tmp',
                 '-p','EnvironmentFile=/home/pamtest/pam-wu040/config/web.env',
                 '--setenv=PAM_COLLECTION_RUN='+env['PAM_COLLECTION_RUN'],'--',*command]
+            from .collection_resources import limits
+            # The caller supplies the exact slot below; deriving it from a
+            # lifetime-clamped deadline would give the wrong activation rule.
+            if 'PAM_COLLECTION_SLOT' in env:
+                slot=datetime.fromisoformat(env['PAM_COLLECTION_SLOT'])
+                bound=limits(lane,slot)
+                if bound is not None:
+                    marker=command.index('--')
+                    command[marker:marker]=['-p',f"MemoryMax={bound['memory_mib']}M",
+                        '-p',f"TasksMax={bound['tasks_max']}"]
         options=dict(stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
             env=env,cwd=cwd)
         if os.name=='posix':options['start_new_session']=True

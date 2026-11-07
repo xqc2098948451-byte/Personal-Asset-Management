@@ -140,6 +140,8 @@ class EIDHTTP:
         self.lock, self.blocked = self._gate['lock'], False
 
     def get(self, request, *, guard):
+        from pam.jobs.collection_context import check, remaining_seconds, wait_for_host
+        check()
         from .eid_product_transport import ProductSummaryRequest
         from .dividend_live_nav import DividendEIDRequest
         if type(request) not in (EIDRequest, LiveEIDRequest, ProductSummaryRequest, DividendEIDRequest) or not callable(guard) or self.blocked:
@@ -156,22 +158,29 @@ class EIDHTTP:
         if not addresses or any(not ipaddress.ip_address(address).is_global for address in addresses):
             raise ValueError('EID DNS must be wholly public.')
         with self.lock:
+            check()
             delay = max(0., self._gate['next'] - self.monotonic())
             if delay > 30:
                 raise ValueError('EID host budget unavailable.')
-            if delay: self.sleep(delay)
+            if delay:
+                remaining = remaining_seconds()
+                self.sleep(delay if remaining is None else min(delay, remaining))
+                check()
             guard()
-            from pam.jobs.collection_context import wait_for_host
             wait_for_host(HOST,guard)
             assert_eid_host_available(self.clock())
+            remaining = remaining_seconds()
+            timeout = httpx.Timeout(30, connect=10) if remaining is None else httpx.Timeout(
+                min(30, remaining), connect=min(10, remaining))
             self._gate['next'] = self.monotonic() + 5.1
             url = request.url.replace('https://', self.scheme + '://', 1)
             with httpx.Client(transport=self.transport, auth=None, cookies={}, trust_env=False,
-                              follow_redirects=False, timeout=httpx.Timeout(30, connect=10),
+                              follow_redirects=False, timeout=timeout,
                               limits=httpx.Limits(max_connections=1, max_keepalive_connections=0)) as client:
                 accept = ('application/pdf, text/html' if request.kind == 'document'
                           else 'text/html, application/json')
                 with client.stream('GET', url, headers={'Accept': accept}) as response:
+                    check()
                     if response.is_redirect:
                         self.blocked = True
                         defer_eid_host(self.clock(), self.clock()+timedelta(hours=1))
@@ -202,7 +211,12 @@ class EIDHTTP:
                     if mime not in allowed_mimes:
                         raise ValueError('EID MIME rejected.')
                     body = bytearray()
-                    for chunk in response.iter_bytes():
+                    chunks = response.iter_bytes()
+                    while True:
+                        check()
+                        try: chunk = next(chunks)
+                        except StopIteration: break
+                        check()
                         body.extend(chunk)
                         if len(body) > MAX_BYTES: raise ValueError('EID size exceeded.')
                     if any(token in body.lower() for token in (b'<title>waf', b'access denied', b'web application firewall')):
@@ -210,6 +224,7 @@ class EIDHTTP:
                         defer_eid_host(self.clock(), self.clock()+timedelta(hours=1))
                         raise ValueError('EID security response rejected.')
                     captured = self.clock(); require_utc(captured)
+                    check(); guard()
                     return PublicResponse(bytes(body), {'content-type': mime}, url, captured)
 
 

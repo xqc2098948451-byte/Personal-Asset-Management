@@ -1,5 +1,5 @@
 """Public input acceptance and immutable, read-only comparison projections."""
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from decimal import Decimal
 from functools import lru_cache
 from hashlib import sha256
@@ -88,16 +88,34 @@ def validate_input(row):
     if row.payload_hash!=input_hash(row.kind,row.identity,row.period,p,row.evidence):raise ValueError('FUND_RETURN_INPUT_HASH')
 
 
+def _attempt_lane(key):
+    # This shared ledger also holds ordinary NAV and dividend fee attempts.
+    # Only the existing heavy collectors' exact namespaces gain the forward window.
+    if key.startswith('dividend-fee/'):return 'dividend-fees'
+    if key.startswith(('dividend-report/','dividend-parse/','dividend-benchmark/')):return 'dividend-returns'
+    if key.startswith(('eid.csrc.gov.cn/','workplace.vanguard.com/',
+            'personal1.vanguard.com/','www.invesco.com/','www.safe.gov.cn/')):return 'fund-returns'
+    return 'fund-nav'
+
+
 def validate_attempt(row):
+    from pam.jobs.calendar_collection_policy import effective_deadline
     require_utc(row.slot_at);require_utc(row.claimed_at)
-    if not row.slot_at<=row.claimed_at<row.slot_at+timedelta(minutes=15) or re.fullmatch(r'[A-Za-z0-9:/_.-]{1,160}',row.request_key) is None:
+    if type(row.request_key)is not str or re.fullmatch(r'[A-Za-z0-9:/_.-]{1,160}',row.request_key) is None:
+        raise ValueError('FUND_RETURN_ATTEMPT')
+    if not row.slot_at<=row.claimed_at<effective_deadline(_attempt_lane(row.request_key),row.slot_at):
         raise ValueError('FUND_RETURN_ATTEMPT')
 
 
 def validate_result(row):
+    from pam.jobs.calendar_collection_policy import active_at, effective_deadline, HEAVY_LANES
     require_utc(row.completed_at);row.attempt.clean()
     if row.status not in ('SUCCEEDED','FAILED','UNCHANGED') or row.completed_at<row.attempt.claimed_at or re.fullmatch('FUND_RETURN_[A-Z0-9_]{1,48}',row.reason) is None:
         raise ValueError('FUND_RETURN_RESULT')
+    lane=_attempt_lane(row.attempt.request_key)
+    if (active_at(row.attempt.slot_at) and lane in HEAVY_LANES and row.status!='FAILED'
+            and row.completed_at>=effective_deadline(lane,row.attempt.slot_at)):
+        raise ValueError('FUND_RETURN_RESULT_DEADLINE')
     if row.evidence_id is not None:
         row.evidence.clean()
         if row.evidence.captured_at>row.completed_at:raise ValueError('FUND_RETURN_RESULT_EVIDENCE')
