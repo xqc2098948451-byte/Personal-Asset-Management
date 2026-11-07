@@ -179,3 +179,27 @@ def test_concurrent_archive_contexts_are_isolated():
         new = executor.submit(read, settings_archive())
         assert (old.result(), new.result()) == (900, 3000)
     assert not policy.enabled()
+
+
+@pytest.mark.parametrize('live,archived,valid', [
+    (None, EFFECTIVE, True),
+    (EFFECTIVE, None, False),
+    ('2026-11-10T00:00:00+00:00', EFFECTIVE, True),
+    (EFFECTIVE, '2026-11-10T00:00:00+00:00', False),
+])
+def test_product_summary_fee_claim_uses_its_archive_policy(live, archived, valid):
+    if live:
+        policy.install_policy(policy.expected_manifest(live))
+    tables = market_archive(1)
+    tables['market_fundproductsummaryattempt']['rows'] = [[
+        '3' * 32, '017641', '2026-11-09',
+        (SLOT + timedelta(minutes=20)).isoformat(), SLOT.isoformat()]]
+    tables['market_fundproductsummaryresult']['rows'] = [[
+        '4' * 32, '3' * 32, 'FAILED', 'EID_SUMMARY_UNAVAILABLE',
+        (SLOT + timedelta(minutes=60)).isoformat(), None]]
+    paired = settings_archive(archived) if archived else None
+    if valid:
+        validate(tables, paired)
+    else:
+        with pytest.raises(RestoreInvalid):
+            validate(tables, paired)

@@ -373,6 +373,10 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         from .fund_returns import validate_objects as validate_returns, archive_policy_context
         with archive_policy_context(personal_tables,cutoff):
             validate_returns(objects,cutoff)
+            # Summary evidence, snapshots and results also revalidate their
+            # fund-fees attempt; every related clean must share archive policy.
+            for table in PRODUCT_SUMMARY_TABLES:
+                for obj in objects[table].values():obj.clean()
         from .dividend_returns import validate_objects as validate_dividend_returns
         validate_dividend_returns(objects,cutoff)
         from .dividend_data import validate_objects as validate_dividend_data
@@ -382,7 +386,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         from pam.market.calendar_runtime import archive_context
         with archive_context(objects):
             for obj in objects['market_intradayreferencesnapshot'].values():obj.clean()
-        for table in (*PRODUCT_SUMMARY_TABLES,'market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
+        for table in ('market_rawmarketevidence','market_bondsourceadmission','market_bondinstrumentrevision',
             'market_bondrevisionevidence','market_bondcollectionfailure','market_bondreferencesnapshot','market_bondmetricsnapshot','market_funddisclosure','market_yieldbenchmarksnapshot','market_dailyreferencesnapshot','market_fundfeesnapshot','market_funduniversesnapshot',
             'market_funduniversemember','market_funduniverseartifact','market_funduniversevalidationwindow',
             'market_funduniversevalidationclosure','market_purchaseconstraintobservation','market_purchaseconstraintartifact',
