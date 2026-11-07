@@ -181,3 +181,23 @@ def test_current_annual_remains_in_daily_checks_after_its_listing_page_moves(env
     reader.fetch=fetch
     result=collector.run_collection(slot=instant,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
     assert reader.calls==1 and result['published']==1
+
+
+def test_rolling_us_annual_page_is_rechecked_after_known_year_expires(env,monkeypatch):
+    collector,reader=arrange(env,monkeypatch)
+    from pam.market.calendar_store import archive_document
+    from pam.market.calendar_sources import CalendarRequest,CalendarResponse
+    url='https://www.nasdaqtrader.com/Trader.aspx?id=Calendar'
+    old=metadata(calendar_id='us_nasdaq',timezone='America/New_York')
+    archive_document('nasdaq',url,json.dumps([old]).encode(),SLOT,env['store'],lambda:None,
+        {'calendar':[old],'request':CalendarRequest('nasdaq',url).identity})
+    monkeypatch.setattr(collector,'source_specs',lambda:[CalendarRequest('nasdaq',url,'ANNUAL')])
+    instant=datetime(2027,1,4,15,15,tzinfo=timezone.utc)
+    monkeypatch.setattr(collector,'utc_now',lambda:instant+timedelta(seconds=30))
+    value={**old,'year':2027,'coverage_start':'2027-01-01','coverage_end':'2027-12-31','closed_dates':['2027-01-01']}
+    def fetch(request,*,headers,guard):
+        reader.calls+=1
+        return CalendarResponse(json.dumps([value]).encode(),{},url,instant+timedelta(seconds=20),200)
+    reader.fetch=fetch
+    result=collector.run_collection(slot=instant,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
+    assert reader.calls==1 and result['published']==1

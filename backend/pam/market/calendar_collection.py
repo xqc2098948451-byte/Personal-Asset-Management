@@ -23,6 +23,8 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
     totals=dict(attempted=0,published=0,unchanged=0,failed=0,cached=0,pending=0)
     now=utc_now()
     if not slot<=now<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
+    roots=tuple(source_specs())
+    dated_seeds={r.url for r in roots if r.kind=='ANNUAL'and r.source_key in('chinamoney','sse','sge')}
     touched=set();unresolved=set();checked=set();pending=[];finished_checks=[];failed_keys=set()
     def business():
         guard();_live_check()
@@ -48,7 +50,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
         identity=(request.source_key,request.url,request.request_key)
         if identity in checked or totals['attempted']>=MAX_REQUESTS:return
         checked.add(identity)
-        if request.kind=='ANNUAL':
+        if request.kind=='ANNUAL'and request.url in dated_seeds:
             known=known_annual(request)
             if known is not None and not any(current_year(m)for m in known.metadata):return
         if request.kind=='ANNUAL'and CalendarCheck.objects.filter(source_key=request.source_key,request_url=request.url,
@@ -97,7 +99,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
             record_check(slot_at=slot,source_key=request.source_key,url=request.url,request_key=request.request_key,
                 status='FAILED',checked_at=utc_now(),reason=reason,document=document,write_guard=writing)
             totals['failed']+=1
-    for request in source_specs():get(request)
+    for request in roots:get(request)
     # Retain current/next annual pages in the daily check set even after their
     # announcement has moved off the first discovery page. No new host, slot or
     # request budget is introduced.
