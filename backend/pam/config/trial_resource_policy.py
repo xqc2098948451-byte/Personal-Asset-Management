@@ -70,6 +70,9 @@ def business_limits(profile=None):
 
 
 def process_limits(role,profile=None):
+    if role=='storage_guard' and enabled(profile):
+        from pam.jobs import calendar_collection_policy
+        if calendar_collection_policy.enabled(profile):return _process((64,20,8))
     if role=='scheduler' and enabled(profile):
         from pam.jobs import collection_scope
         if collection_scope.enabled(profile):return dict(collection_scope._value['process_limits']['scheduler'])

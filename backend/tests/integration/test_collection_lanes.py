@@ -114,3 +114,28 @@ def test_prepare_closes_expired_legacy_queue_without_recreating_interval_slots(s
         assert old.status=='SKIPPED'and old.error_category=='MISSED_SLOT'
         assert JobRun.objects.count()==1 and dict(JobDefinition.objects.values_list('pk','next_slot'))==before
     finally:runtime.close()
+
+
+def test_capacity_wait_keeps_the_unspent_persisted_slot(strategy_disk,monkeypatch):
+    from pam.jobs import collection_scope as scope,collection_worker as worker,calendar_collection_policy as policy
+    from pam.jobs.models import JobDefinition,SystemSetting,JobRun
+    from pam.jobs.lease import acquire
+    from tests.unit.test_collection_scope import baseline
+    at=datetime(2026,11,9,10,tzinfo=timezone.utc)
+    monkeypatch.setattr(policy,'_value',None)
+    policy.install_policy(policy.expected_manifest('2026-11-08T00:00:00+00:00'))
+    monkeypatch.setattr(scope,'_value',None);scope.install_scope(scope.expected_manifest(baseline()))
+    for key in ('trial-runtime',scope.KEY):SystemSetting.objects.create(key=key,version=1,value={})
+    for values in scope.expected_rows():
+        JobDefinition.objects.create(**{**values,'start_at':datetime.fromisoformat(values['start_at']),'next_slot':at})
+    monkeypatch.setattr(worker.timezone,'now',lambda:at)
+    runtime=worker.IndependentSchedulerRuntime(object(),handlers={})
+    runtime.guard=lambda:None;runtime.token=acquire('isolated-capacity')
+    runtime.due={'fund-universe-refresh':at}
+    runtime.running_slots={'fund-fees':at,'dividend-fees':at,'fund-nav':at}
+    try:
+        assert runtime.dispatch_due(at)==()
+        assert runtime.due=={'fund-universe-refresh':at}
+        assert JobDefinition.objects.get(job_key='fund-universe-refresh').next_slot==at
+        assert JobRun.objects.count()==0
+    finally:runtime.close()

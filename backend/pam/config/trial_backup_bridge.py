@@ -118,7 +118,7 @@ def control(argv, *, allowed=(0,)):
 
 
 def show(unit):
-    require(unit in (*UNITS.values(), *PAUSED, 'pam-trial.slice') or re.fullmatch(r'pam-trial-backup-worker-[0-9a-f]{32}\.scope', unit), 'FIXED_UNIT')
+    require(unit in (*UNITS.values(), *PAUSED, 'pam-trial.slice','pam-intraday-reference.service') or re.fullmatch(r'pam-trial-backup-worker-[0-9a-f]{32}\.scope', unit), 'FIXED_UNIT')
     raw = control(['/usr/bin/systemctl', '--user', 'show', unit,
         '--property=LoadState,ActiveState,MainPID,ControlGroup,Slice,DropInPaths,BindsTo,After,RuntimeMaxUSec'], allowed=(0, 4))
     return dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
@@ -142,6 +142,20 @@ def kernel(path, memory, cpu, tasks=None):
 
 def inactive():
     require(all(show(unit).get('ActiveState') == 'inactive' for unit in PAUSED), 'BACKUP_BORROWERS_NOT_PAUSED')
+    from pam.jobs.calendar_collection_policy import enabled
+    if enabled():require(show('pam-intraday-reference.service').get('ActiveState')in('inactive','failed'),
+        'BACKUP_REFERENCE_NOT_DRAINED')
+
+
+def reference_drain(profile,end):
+    """Deny new reference starts first, then let the current bounded one finish."""
+    from pam.jobs.calendar_collection_policy import enabled
+    if not enabled():return
+    deadline=time.monotonic()+180
+    while show('pam-intraday-reference.service').get('ActiveState')not in('inactive','failed'):
+        alive(profile,end)
+        require(time.monotonic()<deadline,'BACKUP_REFERENCE_DRAIN_TIMEOUT')
+        time.sleep(.5)
 
 
 def profile_and_end():
@@ -240,6 +254,8 @@ def cleanup(operation, window):
 def supervisor(mode):
     require(sys.platform == 'linux' and os.getuid() == os.geteuid() == 1006, 'BACKUP_NATIVE_UID')
     profile, end = profile_and_end()
+    # Drain time comes out of the original parent allowance, never extends it.
+    parent_deadline=time.monotonic()+615
     parent = show(UNITS[mode])
     require(parent.get('ActiveState') == 'active' and parent.get('MainPID') == str(os.getpid())
         and parent.get('ControlGroup') == group() and parent.get('Slice') == 'pam-trial.slice'
@@ -248,6 +264,7 @@ def supervisor(mode):
     slice_budget = business_limits(profile)
     kernel(group(), parent_budget['memory_mib'], parent_budget['cpu_percent'], parent_budget['tasks_max'])
     kernel(group().rsplit('/', 1)[0], slice_budget['memory_mib'], slice_budget['cpu_percent'])
+    reference_drain(profile,end)
     inactive()
     info = TMUX.lstat()
     require(stat.S_ISSOCK(info.st_mode) and info.st_uid == 1006 and not TMUX.is_symlink(), 'BACKUP_FIXED_TMUX_SOCKET')
@@ -272,7 +289,7 @@ def supervisor(mode):
         window = control(['/usr/bin/tmux', '-S', TMUX, 'new-window', '-d', '-P', '-F', '#{window_id}',
             '-n', name.removesuffix('.scope'), launch_command(mode, operation, os.getpid())]).strip()
         require(re.fullmatch('@[0-9]+', window), 'BACKUP_WINDOW_ID')
-        deadline = time.monotonic() + 615
+        deadline = parent_deadline
         while time.monotonic() < deadline:
             alive(profile, end)
             inactive()

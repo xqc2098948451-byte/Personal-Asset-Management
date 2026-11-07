@@ -27,6 +27,17 @@ def check():
     guard()
 
 
+def remaining_seconds(*,reserve=0.0):
+    """Remaining existing capability, never a new or extended authority."""
+    if type(reserve)not in(int,float) or reserve<0:raise ValueError('COLLECTION_TIME_RESERVE')
+    value=current()
+    if value is None:return None
+    check()
+    remaining=(value[2]-utc_now()).total_seconds()-reserve
+    if remaining<=0:raise ValueError('COLLECTION_WORKER_EXPIRED')
+    return remaining
+
+
 def wait_for_host(host,guard):
     value=current()
     if value is None:return
