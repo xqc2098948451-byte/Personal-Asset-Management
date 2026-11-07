@@ -2,7 +2,7 @@
 
 ## 当前交付口径
 
-`feature/a-share-dividend-research-20261106` 已完成本地实现和定向回归，尚未将本修订部署到 Linux。服务器仍以原 source002c3dea、UI95eb752、market0032、9个作业定义为准；不能将本文件中的候选功能当作现场已采集成功。
+`feature/a-share-dividend-research-20261106` 已完成实现、定向回归及 Linux 接入。实际运行代码／UI为 `f5e77c77de771f4499ef7c7fcdfc546ca9bdb4e4`，manifest `19214e667ae3365377e21cb7e0d903bececeb39ac9de005ab89a4cdc31c71329`，market0034、12个作业定义／11启用、15个逻辑通道。13:49:57北京时间恢复完成，三业务服务、五timer和唯一租约75核对通过。新来源数据尚待未来自然槽，不能把任务登记当作现场实采成功。
 
 Owner 明确要求保留两种可切换比较：按各自跟踪指数的人民币全收益比较，以及全部与共同国内红利基准比较。当前共同基准选中证红利全收益 H00922；美国基金不参与红利比较。
 
@@ -32,8 +32,16 @@ Owner 明确要求保留两种可切换比较：按各自跟踪指数的人民�
 - 独立整体审查发现5项，已集中修复并用定向回归验证：截止后业务发布、迟到基准失败收尾、较新概要失败后的旧费率状态、健康按历史数据误报完整、旧净值来源漏显示。
 - `makemigrations --check --dry-run` 无新增漂移；本机生产默认DB路径不可用提示不代表现场迁移已执行。实际0034迁移和旧库恢复由隔离文件数据库测试证明。
 
-## 部署与边界
+## 实际部署与待验
 
-部署还需要新候选原生包的文件/模型/迁移/三份scope绑定、Linux隔离图与精确切换清单审查；不能重放旧基金对比部署控制脚本。新源码尚无现场发布回执、自然来源任务回执或该版本真实加密恢复资格。当前包正在本机准备，不据此改写服务器状态。
+证据根 `D:/Asset Manage/pam-dividend-live-repair-20261107`：`deploy/graph-r2/graph-result.json` 为真实 Linux 只读克隆 RAM 图PASS，含0033/0034、模型身份、备份语义及证据闭包；没有重新全量测试、重解析所有旧原文或执行新crypto。四个实际角色预检通过，备份入口只验证loader/seal/scope，不据此获得真实加密恢复资格。
+
+首次实际切换 `deploy/switch-stage-r1/controller-result.json` 保持 completed=false：迁移、三setting／三job、七角色pin、Caddy／UI、HTTPS均成功，Owner只读探针因首次连接将DEFERRED覆写为IMMEDIATE而失败，触发保护停服。独立有限RED→GREEN证实探针缺陷后，新 `deploy/recovery-r1/controller-result.json` 于04:49:57Z完成只启动恢复；原STOP原文及FAIL保留，未重复迁移或替换数据库。停机／运行两个阶段各15个Owner GET均200，两模式×两报告期各149条PENDING；原标普／纳指比较仍67可比／43待补。探针为原生Owner身份的RequestFactory调用，不是新一次真实浏览器登录验收。
+
+`actual-runtime-final.json`／`public-verification.json` 记录15unit和固定配置／scope、新schema／12定义、原九定义保持、guard180秒、quick_check=ok／FK0、唯一租约75，以及Windows公网10HTML＋JS／CSS严格TLS200及精确SHA、匿名API403。个人规范化投影迁移前后hash相同；恢复控制器DB写入0、来源HTTP0。
+
+独立实际集成审查 `actual-integration-review.json` 通过，结论 `PASS_ACTUAL_INTEGRATION_WITH_ACCEPTANCE_LIMITS_RETAINED`，SHA `55860d9faabef9db1fbc0fbe591abc79b1dfa5d2115dfbf7a6abaec269649259`。通过的是已部署实现与恢复，不代表下面尚未发生的实采／备份／浏览器验收已完成。
+
+三项新任务首槽均为 **2026-11-08 18:00北京时间**，以后18、19、20、21、22点运行。现场 `DividendDataRevision`／`DividendReturnObservation` 仍0条，149份额净值／资料／费率／报告／基准逐项自动采集和正常持仓消费仍待实际新证据；6条基准缺口保持。该版本的下一自然日备份、独立monitor新样本和真实浏览器完整工作流另待核验。切换前04:29:12Z独立monitor的backup UNKNOWN／daily FAILED／restore OVERDUE_IDENTITY_REQUIRED／overall UNKNOWN不因本次DB或HTTPS正常而消除；旧weekly驱动因pin变化继续HOLD，不重放。
 
 保留原月窗 S=2026-10-29T16:08:51.590327Z、E=2026-11-29T16:08:51.590327Z，不延期、不关机、不增加费用，不重置原耗额/失败/保护记录。原备份失败/恢复OVERDUE、WU042待验、正式40/44及Gate5/8/9缺口不因本修复消除。

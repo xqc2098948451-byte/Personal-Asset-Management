@@ -18,3 +18,9 @@ Ruling: 合法未披露/暂未测算费率为PENDING而非运行故障；保留�
 Ruling: 6条基准身份/币种/公开历史缺口不阻塞共同H00922模式；按各自指数模式相应行保持待核验，不能称全24来源实采成功。
 
 最终集中验证：147/147后端定向、19/19前端定向、typecheck/build通过；无全量重跑，无个人金额输出/个人数据变更/主机变更/新crypto。原生产默认DB路径makemigrations警告如实记录，schema无漂移以隔离DB迁移/恢复验证为准。后续原生包/现场切换另有精确清单与独审，不混用本地PASS与现场PASS。
+
+现场后续：代码f5e77c77／manifest19214e66已接入。首个RAM图因Django日期对象用于原始JSON导出失败，保留原失败；新只读RAM原始导出连接后graph-r2实际PASS。首次switch已迁移0033/34并安装三scope／job、七角色及UI，但只读探针首次连接覆写DEFERRED为IMMEDIATE，原FAIL／STOP保持。新的独立受审start-only恢复04:49:57Z完成，未重复迁移／HTTP／crypto；三服务五timer、lease75、停机及运行阶段各15个Owner GET、Windows严格TLS／静态SHA／匿名403及DB通过，个人投影hash保持。
+
+实现任务完成不等于来源全部实采。新表0行、双模式149PENDING，三项红利任务首槽11月8日18:00，18条TR配置／6条待核验，逐条自动抓取与下一自然日备份仍待证据。原备份UNKNOWN／daily FAILED／恢复OVERDUE、WU042待验、正式40/44、S/E不变。真实浏览器完整交互未新增结论；旧weekly驱动HOLD。实际证据及精确失败／恢复边界见 implementation/DIVIDEND-LIVE-ALIGNMENT-20261107.md。
+
+最终实际集成独审PASS，JSON SHA55860d9faabef9db1fbc0fbe591abc79b1dfa5d2115dfbf7a6abaec269649259；原FAIL／STOP不改写。实施清单勾选仅表示对应实现和有限验证完成，未来自然来源／备份证据仍按上段保持待验。
