@@ -15,6 +15,27 @@ from tests.integration.test_split_encryption import fake_age
 NOW = datetime(2026, 10, 29, 9, tzinfo=timezone.utc)
 
 
+def test_market_attach_preserves_personal_collection_generation(all_sources, tmp_path, fake_age):
+    from pam.backup.split_market import restore_split_backup
+    from pam.jobs.models import SystemSetting
+    from tests.integration.test_market_backup_retirement import pair
+    e = all_sources
+    SystemSetting.objects.create(key='collection-business-generation-v1', version=7,
+        value={'generation': 19})
+    with sqlite3.connect(e['db']) as db:
+        before=db.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?',
+            ('collection-business-generation-v1',)).fetchone()
+    packages, restores = roots(tmp_path)
+    result = pair(e, packages, fake_age)
+    receipt = restore_split_backup(result, packages, restores, 'generation-preserved', owner=e['owner'])
+    with sqlite3.connect(receipt.target / 'database.sqlite3') as db:
+        assert db.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?',
+            ('collection-business-generation-v1',)).fetchone() == before
+        assert db.execute('SELECT count(*) FROM market_observation').fetchone()[0] > 0
+        assert db.execute('PRAGMA foreign_key_check').fetchone() is None
+    assert receipt.record.status == 'PASS'
+
+
 def test_all_sources_current_publication_verifies_the_manifest_schema(all_sources, tmp_path, fake_age):
     from pam.backup.retirement import publish_verified_market_current, verify_market_current
     from tests.integration.test_market_backup_retirement import pair

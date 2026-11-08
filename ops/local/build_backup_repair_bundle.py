@@ -11,7 +11,8 @@ PRIOR_SHA='90a02fe7f26c5e5d97e67b7b5325b5692b2a245f5ce72cf148cf73a18339bfbc'
 PRIOR=Path('D:/Asset Manage/pam-gold-otc-20261107/publication/source-ebb9b3b-r4/release')
 WORK=Path(__file__).resolve().parents[2]
 ALLOWED=frozenset(('backup/trial.py','backup/trial_v2.py','config/trial_backup_bridge.py',
-    'config/trial_backup_finish.py','config/trial_backup_outcome.py','calculation/amount_audit.py'))
+    'config/trial_backup_finish.py','config/trial_backup_outcome.py','calculation/amount_audit.py',
+    'backup/split_market.py'))
 
 
 def encoded(value):

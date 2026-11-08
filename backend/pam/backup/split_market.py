@@ -28,6 +28,36 @@ from .restore import RestoreInvalid, _TARGET, _regular
 from .split_restore import _load as load_personal, _read_json, _import_authorizer, _verify_history
 
 
+# Exact migration-0031 origins, not an origin prefix or archive-supplied list.
+_COLLECTION_GENERATION_TRIGGERS = frozenset(
+    f'collection_business_{table}_{event}'
+    for table in ('observation', 'sourceadmission', 'fundmetadatarevision',
+        'bondsourceadmission', 'bondinstrumentrevision', 'bondreferencesnapshot',
+        'bondmetricsnapshot', 'funddisclosure', 'yieldbenchmarksnapshot',
+        'fundproductsummarysnapshot', 'funduniversesnapshot', 'funduniversemember',
+        'funduniverseartifact', 'funduniversepublication', 'funduniversecurrent',
+        'purchaseconstraintobservation', 'purchaseconstraintartifact',
+        'bondquotesnapshot', 'bondquoteside', 'bondquotepublication',
+        'bondquotecurrent', 'activescope', 'marketsource')
+    for event in ('insert', 'update', 'delete')) | frozenset((
+        'collection_business_body_update', 'collection_business_body_delete'))
+
+
+def _market_import_authorizer(action, first, second, database, origin):
+    """Replay into a schema-verified disabled target without changing PERSONAL.
+
+    The native generation trigger's WHERE key becomes NULL (no matching row).
+    Ignoring its UPDATE columns instead would still invoke the version guard.
+    All other DML, immutable guards and schema/PRAGMA restrictions stay native.
+    This authorizer is never installed on a live application connection.
+    """
+    if (action == sqlite3.SQLITE_READ and database == 'main'
+            and first == 'jobs_systemsetting' and second == 'key'
+            and origin in _COLLECTION_GENERATION_TRIGGERS):
+        return sqlite3.SQLITE_IGNORE
+    return _import_authorizer(action, first, second, database, origin)
+
+
 def _contract_for_version(version):
     if type(version) is not int:
         raise RestoreInvalid('MARKET_LATEST schema version is invalid.')
@@ -601,6 +631,10 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
                 _write(destination, data)
                 if _hash(destination) != identity:
                     raise RestoreInvalid('MARKET_LATEST restored body readback differs.')
+            # Only after exact schema/PERSONAL hashes and the disabled, empty
+            # target were checked. Do not bump live execution-generation data
+            # while reconstructing historical market rows in this target.
+            restored.set_authorizer(_market_import_authorizer)
             with restored:
                 pending = [(table, row) for table in contract.TABLES for row in contract.records(tables, table)]
                 # Native dependency order. Parse/reference/pin logical links are
