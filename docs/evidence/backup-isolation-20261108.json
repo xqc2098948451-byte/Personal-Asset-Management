@@ -1,0 +1,188 @@
+{
+  "actual_safe_refusal_without_global_stop": true,
+  "at": "2026-11-08T08:16:46.665748+00:00",
+  "backup_manifest_sha256": "0d34c1d301872b93764d722cb64234d4b635619990bfbe2bb1e425074f6b9ac6",
+  "backup_source": "9206c95d9e545f5d54d91b006808d9cb132e1243",
+  "backup_time_envelope_seconds": {
+    "application": 1770,
+    "supervisor": 1815,
+    "unit": 1900,
+    "unit_stop": 180,
+    "worker": 1800
+  },
+  "business_manifest_sha256": "90a02fe7f26c5e5d97e67b7b5325b5692b2a245f5ce72cf148cf73a18339bfbc",
+  "business_source": "ebb9b3b8c6b0e2827a2c84b2b29f1c91dee49dbc",
+  "complete_encrypted_pair_reused": true,
+  "core_amounts": {
+    "capture_sha256": "1cb767456d34ff9efbcb376bc1b1acaeda15f9f2272468d82fa785b7c8e175fa",
+    "checked": 41,
+    "context_sha256": "b8013f430baac1d1f5f280fe9e92fe6baebbe3675b90f1235146b9a602f4975e",
+    "evidence_sha256": "7ea9e4565d11cb642a277675968b63c68fee3cb58a9ec4ef24120c855e701610",
+    "mismatched": 0,
+    "money_values_disclosed": false,
+    "personal_fact_writes": 0,
+    "run_id": "3d1cc5d9b79740b1862da02a8a77b812",
+    "unset_fields": [
+      "cashflow.monthly_income",
+      "cashflow.monthly_expense"
+    ],
+    "unverified": 2,
+    "valuation_date": "2026-11-08"
+  },
+  "daily": {
+    "completed_at": "2026-11-08T07:14:35.737442+00:00",
+    "elapsed_seconds": 1025.414235,
+    "manifest_sha256": "c20a74343f90d24a365d94beebcd5b33ecb718fe7f29986859ec073287a3f712",
+    "market_backup_id": "e121ba33-6b9e-48a6-a31a-9185fc4a4ada",
+    "market_hash": "90944bc5a8f56df46bc853248c34b845849ebeb55036e6c83dcadc09a58bb493",
+    "native_receipt_sha256": "9992fb7baa6667bc647c94474007d32a697aa499dd9fea1a136e589cace0764a",
+    "personal_backup_id": "bdd49018-1f60-4384-b7e5-622d6843f8cf",
+    "personal_hash": "6c5f5df9d59a5b1f71ae430a9bc2e7f7cfb760e0ca25572a8238a594aff8d8b3",
+    "report_sha256": "f8196bae6741427c28c80e934f0584b3579cdb5397b87899faade4312fbf53dc",
+    "snapshot_id": "bdd49018-1f60-4384-b7e5-622d6843f8cf",
+    "source_commit": "54f9435e916f2edb78beb70c69dbfd74370037cf",
+    "source_snapshot_sha256": "4e68bb98cedc31570a49833a2b8901ef037eead07033de92fe1ca150739b5c2d",
+    "started_at": "2026-11-08T06:57:30.323207+00:00",
+    "status": "BACKUP_ENCRYPTED_LOCAL_ONLY",
+    "worker_operation": "03164bb7-1665-45ec-9f48-58876fe1f76a"
+  },
+  "encrypted_restore": {
+    "checked_at": "2026-11-08T08:14:55.913189+00:00",
+    "combined_integrity_sha256": "ee344d4e43586ca23db02e6f1b1d5c306365429c245717563796ae2aec36c88c",
+    "combined_records": 8,
+    "combined_restore_id": "da506749-9984-49bd-bbb5-fe3f97ec243a",
+    "completed_daily_records": 2,
+    "market_cipher_sha256": "e82890f18bc05243c8c5cd9a65a8ba82530b58156c33e89b0f55b269fc352260",
+    "native_receipt_sha256": "0d4a19a46af23d347eaab8ae8de5f078a210057312122836996c8763c057abb0",
+    "new_successful_directories": 3,
+    "new_weekly_records": 6,
+    "personal_cipher_sha256": "d54cff63f88a1ad828a8d9947b879a5c1dbb1a058ae2904d715a3a042b2325d5",
+    "personal_integrity_sha256": "0c447e4ae6dae6f184a72596aa54d16bea96ebff6ead7861268ec3ef4e3b8533",
+    "personal_restore_id": "f8037af7-0ff5-4ed3-a1bc-d043729bef6c",
+    "status": "VERIFIED",
+    "worker_operation": "d432d3e4-759d-4609-841a-2e9aa76bd980"
+  },
+  "exercise_plan_sha256": "8771bb6bc872e5e4bf42f96662d17d5e4d00e549bf5b1ac6c56b9ae6c9be7d96",
+  "exercise_review_sha256": "6d2a34d06a7e2980a3a16f83656e4dca8fbe23af7fb14c9991e7e690fbcf2f57",
+  "formal_gate5": "BLOCKED_INDEPENDENT_COPY",
+  "formal_progress": "40/44",
+  "full_suite": false,
+  "identity_material_disclosed": false,
+  "identity_withdrawn": true,
+  "interrupted_restore_terminal_sha256": "9a9c614ed919e85c50a5c9b66b2b7546fc943ad8c1b13cb06431e31d4679b9e2",
+  "kind": "PAMBackupIsolationAmountRepairCloseoutV1",
+  "linux_shutdown": false,
+  "live": {
+    "core_active": 3,
+    "definitions": [
+      16,
+      15
+    ],
+    "evidence_sha256": "8c0b36277c66d2174fa4974736b1b4d44927bbbd6ba1ae22a4ece3e78613a2f3",
+    "foreign_key_errors": 0,
+    "http_status": 200,
+    "lifetime_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "quick_check": "ok",
+    "scheduler_lease": [
+      [
+        95,
+        "2026-11-08 08:16:40.961078",
+        "2026-11-08 08:17:10.961078"
+      ]
+    ],
+    "stop": false,
+    "strict_tls": true,
+    "timers_active": 5,
+    "tls_evidence_sha256": "fbb2876b8968f0a9c3eb929ad62ba9d4aa4d3ed1bce93de95d0ad0abb9d6b17d"
+  },
+  "manual_source_http": 0,
+  "monitor": {
+    "backup": "LOCAL_ONLY",
+    "backup_details": {
+      "copy_scope": "LOCAL_ONLY",
+      "daily_status": "CURRENT",
+      "error_category": null,
+      "last_encrypted_restore_at": "2026-11-08T08:14:55.913189+00:00",
+      "personal_points": 8,
+      "restore_status": "VERIFIED"
+    },
+    "database": "OK",
+    "database_integrity": "PASSED",
+    "lease": "CURRENT",
+    "sampled_at": "2026-11-08T08:16:10.928808+00:00",
+    "status": "UNKNOWN"
+  },
+  "next_original_daily": "2026-11-09T03:10:00+08:00",
+  "no_new_point_or_reencryption_in_resume": true,
+  "old_failures_stops_partial_files_and_spent": "RETAINED",
+  "original_E": "2026-11-29T16:08:51.590327+00:00",
+  "original_S": "2026-10-29T16:08:51.590327+00:00",
+  "original_identity_untouched": true,
+  "pending": [
+    "NEXT_ORIGINAL_NATURAL_DAILY_AND_BACKUP_CROSS_WINDOW_OBSERVATION",
+    "OLD_WEEKLY_DRIVERS_HOLD_NO_REPLAY",
+    "REAL_SOURCE_COVERAGE_AND_REMAINING_TRIAL_ACCEPTANCE",
+    "INDEPENDENT_COPY_AND_FORMAL_GATES_5_8_9"
+  ],
+  "prior_daily_caller_failed_result_sha256": "38bf4c74520fee7d22f3693dab6a333808cd4f8a46c79a363ae75b13330cec06",
+  "prior_daily_caller_failed_state_retained": true,
+  "recovery_actual_sha256": "43b13bb1300bab190b9e3b4520e933c16777aacf02646f9c51585a7dbc1e1e73",
+  "recovery_plan_sha256": "e2072eccceb2b216f58bb5c97a3745d66efc9f833a33d28dd9503e393cdf0536",
+  "restore_alias_probe_sha256": "f6e295ef1b6079a1ae71dd60937e91d12de8ba9adec62334a6c46984231119f1",
+  "restore_budget_code_review_sha256": "a5ba24b0d3f5d3920e2133aad1730407e3a0c54ab2a7957066365c4c2cfc79dd",
+  "restore_generation_code_review_sha256": "55037b03eebde7adb0c261c454e613abb12520713b9360965c8119c8764b8482",
+  "restore_generation_tests": {
+    "final": {
+      "duration_seconds": 119.88,
+      "exit_code": 0,
+      "passed": 8,
+      "paths": [
+        "tests/unit/test_market_restore_generation.py",
+        "tests/integration/test_all_source_market_backup.py::test_market_attach_preserves_personal_collection_generation",
+        "tests/integration/test_all_source_market_backup.py::test_all_sources_current_publication_verifies_the_manifest_schema"
+      ]
+    },
+    "full_suite": false,
+    "host_mutations_by_tests": false,
+    "intermediate": {
+      "failed": 1,
+      "passed": 7,
+      "reason": "Test expected compact JSON instead of original JSONField scalar bytes; changed test to compare exact source bytes."
+    },
+    "new_live_backup_points_by_tests": 0,
+    "red_integration": {
+      "duration_seconds": 76.19,
+      "failed": 1,
+      "reason": "MARKET_LATEST imported projection/PERSONAL hashes differ."
+    },
+    "red_unit": {
+      "failed_missing_function": 5,
+      "passed_original_authorizer": 1
+    },
+    "source_commit": "54f9435e916f2edb78beb70c69dbfd74370037cf"
+  },
+  "safe_refusal_actual_sha256": "2b5befc1ac1ad30bda311593ae0d4500f9b07b886388a125979a7431e59f9598",
+  "source_schedules_quotas_ram_cpu_storage_costs_and_original_lifetime_unchanged": true,
+  "status": "FIRST_PRIORITY_REPAIRS_VERIFIED_NATURAL_DAILY_PENDING",
+  "total_personal_allocations_this_repair": 2,
+  "unit_sha256": {
+    "pam-caddy.service": "1a664f23fd196ae9a47d8b7e71c0716cb183ef29b96877dcaabb25f27410babc",
+    "pam-intraday-reference.service": "97a59e16d3e5faa72c3b949591b778d0c82431dd63e675fc3946d75683edb2d9",
+    "pam-intraday-reference.timer": "97b5f1678199579754227081f63e5574f2a11b2de70a7be994659f6ed2b26f1b",
+    "pam-scheduler.service": "97126e9f93a8d296cf1c25a63e47d6776aa983991aa1929b41f77f8f754e6b1d",
+    "pam-storage-guard.service": "039e7a307cc15a3f7653b786dd7636a9523bf83a4a6f13164439fe6099c12414",
+    "pam-storage-guard.timer": "852559b19e61c635e3329431077266ab99cfa859402d06e03530be1353647d30",
+    "pam-test-expiry.service": "5894ee97236e3bfe80423aa4ecb82befdb281edcdb4399b52b115a80b0b9fb53",
+    "pam-test-expiry.timer": "2fd90dafc60d7801bdd15be1c14fcb63a2e7201e4bae688979c6cebed4ac0703",
+    "pam-trial-backup-check.service": "63b41865c14bc4305faebdf302b00ccd9387c031924e31220bdeeabdd146d1b0",
+    "pam-trial-backup-check.timer": "30118bb6abfc555e3ccfeec2da983552f91895701a3f80b18dbd8ab41593deb3",
+    "pam-trial-collection.slice": "d3adf16ee637cd399e8bfa5a2ba8d6711aa7a137617269a001ce522d016c8452",
+    "pam-trial-monitor.service": "c9855ee7d8af7708ded959f96423b796bc9712deeaaedaae696ed07132618cd9",
+    "pam-trial-monitor.timer": "ae83a9f7d7fe943a5ab194f044e1c5096c076fcb74f40586295863fe36fd753b",
+    "pam-trial-restore-check.service": "b729597778a5fb3c6dc395445214be1586a326b82c7a7c8520b947b2480f3325",
+    "pam-trial.slice": "7c07b15002583e8471df6ed82abcb8868863db2be113c50c5f6eea5181905241",
+    "pam-web.service": "b785d72a709ea6e3f28abd580d674e9c1aa981cbec6ce1d9b966bbf9c3c544f9"
+  },
+  "windows_shutdown": false,
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING"
+}

@@ -24,21 +24,25 @@
 ### Task 1: 废弃租约顺序
 **Files:** `backend/pam/backup/trial.py`、`trial_v2.py`、`backend/tests/integration/test_trial_backup_recovery.py`。
 **Interfaces:** `_quiescent(*, include_backup_lease=True)`；V2 在两项 ProcessLock 内先检查执行者，再于 storage_lock 内调用既有 `_reconcile_abandoned_lease`，然后严格 `_quiescent()`。
-- [ ] 添加真实 SQLite 回归：中断恢复、活执行者拒绝、非 RUNNING 拒绝、保留原包。
-- [ ] 先观察失败，再作最小修复；运行该文件及相关既有备份测试。
-- [ ] 提交代码和证据。
+- [x] 添加真实 SQLite 回归：中断恢复、活执行者拒绝、非 RUNNING 拒绝、保留原包。
+- [x] 先观察失败，再作最小修复；运行该文件及相关既有备份测试。
+- [x] 提交代码和证据。
 
 ### Task 2: 有证明的备份失败隔离
 **Files:** `backend/pam/config/trial_backup_bridge.py`、`trial_backup_finish.py`、新增专用终态校验模块/定向测试、两份 V2 systemd 模板。
 **Interfaces:** 结构化失败终态绑定 operation/profile/RC 和本次时间；安全退出码 75。默认/未知仍 1；仅固定类别、完整 drain、实际安全校验全部通过可降级。ExecStopPost 复核后仅恢复原 monitor/scheduler。
-- [ ] 添加失败/成功/错回执/未退出/STOP/到期负例，观察 RED。
-- [ ] 实现最小分类与恢复检查；确认旧 schema1 行为保持。
-- [ ] 定向验证并提交；精确现场 unit/source 更新另附独审计划。
+- [x] 添加失败/成功/错回执/未退出/STOP/到期负例，观察 RED。
+- [x] 实现最小分类与恢复检查；确认旧 schema1 行为保持。
+- [x] 定向验证并提交；精确现场 unit/source 更新另附独审计划。
 
 ### Task 3: 只读金额与恢复证明
 **Files:** `backend/pam/calculation/amount_audit.py`、定向单元测试；任务证据目录中的只读现场工具和实施记录。
 **Interfaces:** 审计同批输入和保存指标，返回不含金额的检查结果，拒绝非有限 Decimal、跨批混用及不完整总额。
-- [ ] 独立公式测试覆盖一致/差异/缺失；实现并运行定向测试。
-- [ ] 对真实测试账户批次只读执行，按具体差异修复，禁止覆盖旧快照。
-- [ ] 核对最近可恢复包与当前 schema；实际新目录恢复按受审精确操作执行，缺授权则留下具体待确认事项。
-- [ ] 现场可用性、监控和审计核对，更新开发状态，准确区分代码通过与实际证明。
+- [x] 独立公式测试覆盖一致/差异/缺失；实现并运行定向测试。
+- [x] 对真实测试账户批次只读执行，按具体差异修复，禁止覆盖旧快照。
+- [x] 核对最近可恢复包与当前 schema；实际新目录恢复按受审精确操作执行，缺授权则留下具体待确认事项。
+- [x] 现场可用性、监控和审计核对，更新开发状态，准确区分代码通过与实际证明。
+
+## 实施收口
+
+2026-11-08 已完成原生受限备份/恢复与独立金额核对；实际身份、保留的失败、定向验证及尚缺的自然观察详见 `docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md` 和 `docs/evidence/backup-isolation-20261108.json`。只放宽实测所需的时间余量，RAM/CPU/storage/来源额度及原S/E保持；未重跑全量、不关机，不升级正式WU/Gate。
