@@ -113,12 +113,20 @@ def conflict_status(value):
 
 
 def normalize_candidate(value, *, archive=False):
-    exact_keys(value, ("schema_version", "module", "period", "as_of", "changes", "carry_forward", "dca_changes"))
+    keys = {"schema_version", "module", "period", "as_of", "changes", "carry_forward", "dca_changes"}
+    if isinstance(value, dict) and 'cash_settlement' in value:
+        keys.add('cash_settlement')
+    exact_keys(value, keys)
     if type(value["schema_version"]) is not int or value["schema_version"] != 1:
         raise ConfirmationError()
     module_period(value["module"], value["period"])
     business_date(value["as_of"])
     result = {**value, "changes": [], "carry_forward": [], "dca_changes": []}
+    if 'cash_settlement' in value:
+        from .investment_settlement import normalize_settlement
+        if archive or value['module'] == 'cash' or len(value['changes']) != 1 or value['carry_forward'] or value['dca_changes']:
+            raise ConfirmationError('SINGLE_INVESTMENT_SETTLEMENT_REQUIRED')
+        result['cash_settlement'] = normalize_settlement(value['cash_settlement'])
     for collection in ("changes", "carry_forward", "dca_changes"):
         if not isinstance(value[collection], list) or len(value[collection]) > 100:
             raise ConfirmationError()

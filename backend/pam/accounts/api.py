@@ -93,6 +93,40 @@ def confirmation_preview(request):
     return _response(request, result, generation=result["base_generation"])
 
 
+@endpoint("POST")
+def investment_preview(request):
+    from django.db import transaction
+    from .investment_settlement import build_candidate
+    body = _body(request, {'module', 'holding_id', 'instrument_code', 'bucket', 'kind', 'quantity', 'amount', 'as_of', 'base_generation'})
+    with transaction.atomic():
+        candidate, bases = build_candidate(body, request.user)
+        result = preview(candidate=candidate, base_revisions=bases, base_generation=body['base_generation'],
+                         actor=request.user, session_key=request.session.session_key)
+    return _response(request, result, generation=result['base_generation'])
+
+
+@endpoint('GET')
+def investment_settlements(request):
+    from .models import InvestmentSettlement
+    from .funds import uuid_text
+    from pam.api.metrics import scaled_fact
+    if set(request.GET) - {'preview_id'} or any(len(request.GET.getlist(key)) != 1 for key in request.GET):
+        raise ConfirmationError()
+    selected = InvestmentSettlement.objects.filter(owner=request.user).select_related(
+        'confirmation', 'fund_revision__holding__fund', 'bond_revision__holding__instrument')
+    lookup = request.GET.get('preview_id')
+    if lookup is not None:
+        selected = selected.filter(confirmation__preview_id=uuid_text(lookup))
+    rows = list(selected.order_by('-created_at', '-pk')[:50])
+    records = []
+    for row in rows:
+        code = row.fund_revision.holding.fund.fund_code if row.fund_revision_id else row.bond_revision.holding.instrument.bond_code
+        records.append(dict(id=str(row.pk), preview_id=str(row.confirmation.preview_id), content_hash=row.confirmation.content_hash,
+            module=row.confirmation.module, instrument_code=code, as_of_date=row.confirmation.as_of_date.isoformat(), kind=row.kind,
+            **{name: scaled_fact(getattr(row, name + '_minor'), 2) for name in ('amount', 'removed_cost', 'realized_pl', 'interest')}))
+    return _response(request, dict(records=records, lookup=('FOUND' if rows else 'NOT_FOUND') if lookup is not None else None))
+
+
 def _commit_response(request, body, purpose=None):
     extra = {"purpose": purpose} if purpose else {}
     result = commit(**body, **extra, idempotency_key=request.headers.get("Idempotency-Key"),
@@ -127,6 +161,8 @@ def archive_commit(request, holding_id):
 
 
 urlpatterns = [
+    path("investments/preview/", investment_preview),
+    path("investments/settlements/", investment_settlements),
     path("manual-confirmations/context/", confirmation_context),
     path("manual-confirmations/preview/", confirmation_preview),
     path("manual-confirmations/commit/", confirmation_commit),

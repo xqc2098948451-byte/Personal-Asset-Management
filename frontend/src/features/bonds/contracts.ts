@@ -11,6 +11,7 @@ function referenceMetric(key: string, unit: string, missingReason: string) {
   }
 }
 export const bondsData = shape({ data_status: (value: unknown) => value === undefined ? null : nullable(dataStatus)(value), holdings, face_amount: metric, total_cost: metric, market_value: metric,
+  cost_xirr: referenceMetric('bond_portfolio.cost_xirr','DECIMAL_RATE','COST_BASIS_UNRESOLVED'),
   portfolio_ytm: metric, modified_duration: metric, dv01: metric,
   weighted_benchmark: referenceMetric('bond_reference.weighted_ytm', 'fraction', 'YIELD_NO_COMPLETE_BUNDLE'),
   duration_target: referenceMetric('bond_reference.duration_target', 'years', 'DURATION_BOUNDS_UNSET'), maturity_structure: unavailable,

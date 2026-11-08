@@ -22,6 +22,19 @@ def assessment(**changes):
     return assess_goal(ctx, calculate_allocation(ctx, inputs), goal(**changes))
 
 
+def test_net_asset_completion_retains_negative_but_does_not_compound_debt():
+    from pam.calculation.goals import assess_goal
+    from pam.calculation.allocation import calculate_allocation
+    from pam.calculation.context import make_metric
+    ctx,inputs=vector()
+    net=make_metric(ctx,D('-30'),'CNY',(),(),inputs={'synthetic_net':True})
+    result=assess_goal(ctx,calculate_allocation(ctx,inputs),goal(),current_assets=net)
+    assert result.current_assets.value==D('-30')
+    assert result.completion.value==D('-0.2')
+    assert result.not_evaluated_reason=='NEGATIVE_NET_ASSET_PATH'
+    assert result.path_points==()
+
+
 def test_goal_uses_personal_total_including_emergency_for_completion():
     result = assessment(target_assets=D("105"))
     assert result.current_assets.value == D("105")

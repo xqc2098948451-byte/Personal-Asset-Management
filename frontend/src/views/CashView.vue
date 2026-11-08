@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import RepaymentCoverage from '../features/finance/RepaymentCoverage.vue'
+import FinancialState from '../features/finance/FinancialState.vue'
 import { computed, ref } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
@@ -7,6 +9,7 @@ import ChartPanel from '../components/ChartPanel.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import CashflowForm from '../features/cash/CashflowForm.vue'
+import InvestmentHistory from '../features/finance/InvestmentHistory.vue'
 import { cashData } from '../features/cash/contracts'
 import { readEnvelope } from '../features/read/contracts'
 import { amount, label } from '../features/read/format'
@@ -42,11 +45,14 @@ const cashLabel = (kind: string) => kind === 'FIXED_EXPENSE' ? '每月固定支�
       <div v-else class="metric-grid"><p v-for="name in ['现金余额', '本月收入', '本月支出']" :key="name">{{ name }} <span data-metric-value>—</span></p></div>
       <p v-if="!flow || flow.state === 'UNSET'" class="read-notice">尚未校对现金基准（UNSET）。请先确认全部可用现金；未填写的收支与个人参数保持未设置。</p>
       <p v-else-if="flow.state === 'UNAVAILABLE'" class="read-notice">关联的实际投资记录尚未纳入当前估值，资产衔接暂不可评估。</p>
-      <p class="read-note">余额＝最近校对余额＋其后收入－其后支出；本月支出包括模拟定投扣款。固定支出明细是覆盖月数的分母，已记入支出的费用不再次扣减。</p>
+      <p class="read-note">余额＝最近校对余额＋其后收入－其后支出；本月支出包括模拟定投扣款及实际投资付款；投资回收本金计现金流，不等于投资收益。固定支出明细是覆盖月数的分母，已记入支出的费用不再次扣减。</p>
       <p v-if="flow?.last_check" class="read-note">最近校对 {{ flow.last_check.as_of_date }}：实际 {{ amount(flow.last_check.actual, 'CNY', 2) }}，模拟 {{ amount(flow.last_check.simulated, 'CNY', 2) }}，差额 {{ amount(flow.last_check.difference, 'CNY', 2) }}。工资到账后另记收入。</p>
       <MetricValue v-if="flow" compact label="模拟投资在途" :metric="flow.pending_investment" />
     </section>
     <CashflowForm :transport="client" @saved="page.refresh" />
+    <RepaymentCoverage :transport="client" />
+  <FinancialState :transport="client" @saved="page.refresh" />
+  <InvestmentHistory :transport="client" />
     <section class="common-card"><div class="section-heading"><h2>账户 / 存放明细</h2><button data-cash-add type="button" @click="manual?.addHolding()">添加</button></div>
       <p class="read-note">旧账户事实保留，初次现金校对不会覆盖这些记录。每月固定支出按明细汇总，不计入现金资产。</p>
       <p v-if="!visibleRows.length" class="read-empty">暂无已确认现金明细。</p>

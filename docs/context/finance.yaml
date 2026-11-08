@@ -3,21 +3,155 @@
   "kind": "finance",
   "scope": "金融任务按需读取；规则状态表示代码现状，不代表所有来源数据已成功取得或部署验收通过。",
   "rules": [
-    {"id": "captured-facts", "status": "IMPLEMENTED", "summary": "同批账户/策略/行情输入，Decimal及显式币种单位；缺少非零持仓输入时不把已知子集当全组合。GET只读持久化估值，不用新报价补算历史批次。", "refs": ["backend/pam/calculation/assessment.py", "backend/pam/calculation/context.py", "backend/pam/jobs/valuation_refresh.py"]},
-    {"id": "fund-current", "status": "IMPLEMENTED", "summary": "市值=确认份额×对应份额NAV；浮动盈亏=市值－账面成本；汇总收益率=汇总盈亏/汇总成本，零成本无定义。人工平台总市值－持仓盈亏可推算成本；运作费用已在NAV中，不重复扣。仅当前持仓，不冒充完整个人总回报。", "refs": ["backend/pam/accounts/funds.py", "backend/pam/calculation/fund_summary.py"]},
-    {"id": "reinvested-distribution", "status": "DESIGNED", "summary": "Owner通常红利再投，通过月度确认份额/市值/平台收益校对；新增份额不自动算现金收入或外部净投入。不要求独立分红流水；实际现金分红仍应按真实到账处理。", "refs": ["docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"]},
-    {"id": "allocation", "status": "IMPLEMENTED", "summary": "个人总资产含真实持仓、可用现金和明确在途归属；战略分母单独按策略选择，现金是否纳入不改变总资产。模拟待确认不生成真实份额，不充当可偿债现金。", "refs": ["backend/pam/calculation/allocation.py", "backend/pam/calculation/closure_inputs.py"]},
-    {"id": "cash-facts", "status": "IMPLEMENTED", "summary": "余额=校对起点+已记收入－已记支出；工资目前显式事件且需同日发薪前校对；模拟定投先扣现金，确认关联持仓或取消只返一次。monthly_expense含模拟扣款，不能直接当固定生活费再加定投。", "refs": ["backend/pam/accounts/cashflow.py", "backend/pam/accounts/cashflow_models.py"]},
-    {"id": "living-coverage", "status": "IMPLEMENTED", "summary": "生活费覆盖月数=可用现金余额/固定月生活开支；固定支出为0或缺失均无有效覆盖倍数，未设置不当作0。", "refs": ["backend/pam/calculation/goals.py"]},
-    {"id": "goal-net-assets", "status": "DESIGNED", "summary": "Owner 2026-11-08确认：净资产=总资产－未偿本金；目标完成度=净资产/目标资产。当前代码仍用gross personal_total，待替换。未来应还利息不混入本金存量；未知负债与明确无负债分开。", "refs": ["backend/pam/calculation/goals.py", "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"]},
-    {"id": "goal-planning", "status": "IMPLEMENTED", "summary": "现行固定年收益率、年末投入近似；年度投入应指新增外部净储蓄，不把已有现金转入定投重复算新增。未来预测和确定实现不同；负债接入后的持续投入/净资产边界待实施。", "refs": ["backend/pam/calculation/goals.py"]},
-    {"id": "bond-price", "status": "IMPLEMENTED", "summary": "份额每份面值100CNY；价格每百元面额全价。市场估值及现有风险取CLIENT_SELL，买入参考CLIENT_BUY。Owner确认买卖报价均含交易费用，三个试算模式不得再次扣费；手工总价优先于数量乘报价。", "refs": ["backend/pam/accounts/bonds.py", "backend/pam/calculation/assessment.py", "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"]},
-    {"id": "bond-metrics", "status": "IMPLEMENTED", "summary": "市场组合YTM/修正久期按已覆盖市值权重，DV01按面额缩放后求和；当前同报价日/复利频率约束。合同未调整付款日、报价T+0估算不等于实际到账日或完整现行合同；贴现兑付100属于Owner明确口径/逐券证据，不以发行价代替本金。", "refs": ["backend/pam/calculation/assessment.py", "backend/pam/calculation/bonds/"]},
-    {"id": "bond-cost-return", "status": "PARTIAL", "summary": "单只持仓成本XIRR已有；整体待实现：各批实际买入日负总成本，按合同面额的票息/本金合并求唯一XIRR，不平均单券收益率。当前仍持有组合的成本测算与卖出已实现收益分开；历史合同票息不是到账证明。", "refs": ["backend/pam/calculation/bonds/cost_xirr.py", "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"]},
-    {"id": "five-curve-benchmark", "status": "IMPLEMENTED", "summary": "国债40%/国开25%/农发行10%/进出口10%/地方AAA15%；3月/6月/1/2/3/5/7/10年权重5/5/15/15/25/20/10/5%。必须同日40点齐全，不缺项重配权。与持仓独立，加仓不改变基准；此YTM曲线不是零息贴现曲线。", "refs": ["backend/pam/market/weighted_yield.py", "backend/pam/market/yield_store.py"]},
-    {"id": "liability-forecast", "status": "DESIGNED", "summary": "仅所选现金/债券自然回款，不含股票黄金提前卖出；月初固定生活费和剩余定投预占，不重复扣已执行金额。工资只按确认假设预测，不写真实现金。同日未知到账先还后收；逾期欠款保留；本金不与债券市值重复加。", "refs": ["docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"]},
-    {"id": "temporary-bond-trial", "status": "DESIGNED", "summary": "加仓/空组合/骑乘仅临时试算，不写真实持仓或现金，不触发采集。骑乘同初始资金，余款/票息默认0%不再投；到期本金只计一次。未来价格按相应类型期限曲线/个券利差情景，五类单值不能反推曲线。多批部分卖出成本政策待落实。", "refs": ["docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"]},
-    {"id": "report-comparison", "status": "IMPLEMENTED", "summary": "人民币QDII用相同报告期国内净增长与VOO/QQQM NAV总回报经同端点汇率转换后相减，百分点差不叫统计跟踪误差。红利/黄金自身全收益基准跟踪差与共同基准相对收益分别显示；最新已取得季度/年度各一期，缺份额明确标注。", "refs": ["backend/pam/market/fund_return_bundle.py", "backend/pam/market/dividend_return_store.py", "backend/pam/market/gold_store.py"]},
-    {"id": "gold-units", "status": "PARTIAL", "summary": "当前黄金汇总会合计各基金份额；不同基金份额不是同一黄金克数或经济单位。保留逐只份额，跨基金以市值/成本/盈亏为主；真实物理克数须另有每份含金量依据。", "refs": ["backend/pam/calculation/fund_summary.py"]}
+    {
+      "id": "captured-facts",
+      "status": "IMPLEMENTED",
+      "summary": "同批账户/策略/行情输入，Decimal及显式币种单位；缺少非零持仓输入时不把已知子集当全组合。GET只读持久化估值，不用新报价补算历史批次。",
+      "refs": [
+        "backend/pam/calculation/assessment.py",
+        "backend/pam/calculation/context.py",
+        "backend/pam/jobs/valuation_refresh.py"
+      ]
+    },
+    {
+      "id": "fund-current",
+      "status": "IMPLEMENTED",
+      "summary": "市值=确认份额×对应份额NAV；浮动盈亏=市值－账面成本；汇总收益率=汇总盈亏/汇总成本，零成本无定义。人工平台总市值－持仓盈亏可推算成本；运作费用已在NAV中，不重复扣。仅当前持仓，不冒充完整个人总回报。",
+      "refs": [
+        "backend/pam/accounts/funds.py",
+        "backend/pam/calculation/fund_summary.py"
+      ]
+    },
+    {
+      "id": "reinvested-distribution",
+      "status": "DESIGNED",
+      "summary": "Owner通常红利再投，通过月度确认份额/市值/平台收益校对；新增份额不自动算现金收入或外部净投入。不要求独立分红流水；实际现金分红仍应按真实到账处理。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+      ]
+    },
+    {
+      "id": "allocation",
+      "status": "IMPLEMENTED",
+      "summary": "个人总资产含真实持仓、可用现金和明确在途归属；战略分母单独按策略选择，现金是否纳入不改变总资产。模拟待确认不生成真实份额，不充当可偿债现金。",
+      "refs": [
+        "backend/pam/calculation/allocation.py",
+        "backend/pam/calculation/closure_inputs.py"
+      ]
+    },
+    {
+      "id": "cash-facts",
+      "status": "IMPLEMENTED",
+      "summary": "余额=校对起点+已记收入－已记支出；工资目前显式事件且需同日发薪前校对；模拟定投先扣现金，确认关联持仓或取消只返一次。monthly_expense含模拟扣款，不能直接当固定生活费再加定投。",
+      "refs": [
+        "backend/pam/accounts/cashflow.py",
+        "backend/pam/accounts/cashflow_models.py"
+      ]
+    },
+    {
+      "id": "living-coverage",
+      "status": "IMPLEMENTED",
+      "summary": "生活费覆盖月数=可用现金余额/固定月生活开支；固定支出为0或缺失均无有效覆盖倍数，未设置不当作0。",
+      "refs": [
+        "backend/pam/calculation/goals.py"
+      ]
+    },
+    {
+      "id": "goal-net-assets",
+      "status": "IMPLEMENTED",
+      "summary": "本地新PERSONAL_FINANCIAL_STATE_V1捕获按总资产减未偿本金计算目标；未知本金不当零，负完成度保留，负净资产不套资产复利路径。旧捕获保持原含义，未部署。",
+      "refs": [
+        "backend/pam/calculation/goals.py",
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+      ]
+    },
+    {
+      "id": "goal-planning",
+      "status": "IMPLEMENTED",
+      "summary": "现行固定年收益率、年末投入近似；年度投入应指新增外部净储蓄，不把已有现金转入定投重复算新增。未来预测和确定实现不同；负债接入后的持续投入/净资产边界待实施。",
+      "refs": [
+        "backend/pam/calculation/goals.py"
+      ]
+    },
+    {
+      "id": "bond-price",
+      "status": "IMPLEMENTED",
+      "summary": "份额每份面值100CNY；价格每百元面额全价。市场估值及现有风险取CLIENT_SELL，买入参考CLIENT_BUY。Owner确认买卖报价均含交易费用，三个试算模式不得再次扣费；手工总价优先于数量乘报价。",
+      "refs": [
+        "backend/pam/accounts/bonds.py",
+        "backend/pam/calculation/assessment.py",
+        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
+      ]
+    },
+    {
+      "id": "bond-metrics",
+      "status": "IMPLEMENTED",
+      "summary": "市场组合YTM/修正久期按已覆盖市值权重，DV01按面额缩放后求和；当前同报价日/复利频率约束。合同未调整付款日、报价T+0估算不等于实际到账日或完整现行合同；贴现兑付100属于Owner明确口径/逐券证据，不以发行价代替本金。",
+      "refs": [
+        "backend/pam/calculation/assessment.py",
+        "backend/pam/calculation/bonds/"
+      ]
+    },
+    {
+      "id": "bond-cost-return",
+      "status": "IMPLEMENTED",
+      "summary": "本地新增当前组合各批买入成本与合同现金流合并求唯一ACT365 XIRR；缺批次/日期不补造；卖出按比例移出成本和已实现盈亏分列。保留原市场组合指标，未部署。",
+      "refs": [
+        "backend/pam/calculation/bonds/cost_xirr.py",
+        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
+      ]
+    },
+    {
+      "id": "five-curve-benchmark",
+      "status": "IMPLEMENTED",
+      "summary": "国债40%/国开25%/农发行10%/进出口10%/地方AAA15%；3月/6月/1/2/3/5/7/10年权重5/5/15/15/25/20/10/5%。必须同日40点齐全，不缺项重配权。与持仓独立，加仓不改变基准；此YTM曲线不是零息贴现曲线。",
+      "refs": [
+        "backend/pam/market/weighted_yield.py",
+        "backend/pam/market/yield_store.py"
+      ]
+    },
+    {
+      "id": "liability-forecast",
+      "status": "IMPLEMENTED",
+      "summary": "本地个人负债/预算不可变版本与同批预测；仅选现金和债券自然回款，月初生活费+剩余定投预占、未来整月预算，同日先还后收和逾期保留；新月预算须校对。预测不写现金，未部署。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+      ]
+    },
+    {
+      "id": "temporary-bond-trial",
+      "status": "IMPLEMENTED",
+      "summary": "本地ADD/EMPTY/RIDE只读临时试算；加仓/空组合使用冻结五类参考，骑乘保留市场YTM；同起始资金、余款/票息/本金0%不再投，按同日同类型期限YTM曲线/个券利差及价差情景，3月至10年内插值，不外推；双侧报价含费不重复扣，未部署。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
+      ]
+    },
+    {
+      "id": "report-comparison",
+      "status": "IMPLEMENTED",
+      "summary": "人民币QDII用相同报告期国内净增长与VOO/QQQM NAV总回报经同端点汇率转换后相减，百分点差不叫统计跟踪误差。红利/黄金自身全收益基准跟踪差与共同基准相对收益分别显示；最新已取得季度/年度各一期，缺份额明确标注。",
+      "refs": [
+        "backend/pam/market/fund_return_bundle.py",
+        "backend/pam/market/dividend_return_store.py",
+        "backend/pam/market/gold_store.py"
+      ]
+    },
+    {
+      "id": "gold-units",
+      "status": "PARTIAL",
+      "summary": "当前黄金汇总会合计各基金份额；不同基金份额不是同一黄金克数或经济单位。保留逐只份额，跨基金以市值/成本/盈亏为主；真实物理克数须另有每份含金量依据。",
+      "refs": [
+        "backend/pam/calculation/fund_summary.py"
+      ]
+    },
+    {
+      "id": "investment-settlement",
+      "status": "IMPLEMENTED",
+      "summary": "本地签名投资结算在一根短事务中写持仓、现金、收益成本和不可变证据；实际总价优先，部分卖出比例保留成本分位half-up、债券批次余数精确分配；普通人工校对不自动结算。未部署。",
+      "refs": [
+        "backend/pam/accounts/investment_settlement.py",
+        "backend/tests/api/test_investment_settlement.py"
+      ]
+    }
   ]
 }

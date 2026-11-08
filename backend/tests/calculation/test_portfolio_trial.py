@@ -1,0 +1,76 @@
+from datetime import date
+from decimal import Decimal as D
+import pytest
+
+from pam.calculation.bonds.market_metrics import ContractualBond
+from pam.calculation.bonds.portfolio_trial import portfolio_cost_return, trial_portfolio, interpolate_curve
+
+
+DAY=date(2026,1,1)
+def instrument(code='T',maturity=date(2028,1,1)):
+    terms=ContractualBond(code,DAY,maturity,D('.02'),12,tuple(date(y,1,1) for y in range(2026,maturity.year+1)),D(100))
+    return dict(code=code,terms=terms,buy=D('100.5'),sell=D('99.5'),date=DAY,curve_id='CYCC000')
+
+
+def lot(face='100',cost='100.5',settlement='2026-01-01'):
+    money=lambda v:dict(value=v,unit='CNY',scale=2)
+    return dict(settlement_date=settlement,face_amount=money(face),total_cost=money(cost))
+
+
+def data():
+    return dict(as_of=DAY,instruments={'T':instrument()},holdings=[dict(code='T',face=D(100),lots=[lot()])],
+        benchmark=D('.0218'),curve_date=DAY,curves={'CYCC000':[(D('.25'),D('.02')),(D(10),D('.02'))]})
+
+
+def request(mode='ADD',**changes):
+    return dict(mode=mode,buys=[dict(code='T',units='1',total='100.5')],sells=[],months=6,shift_bp='0',spread_multiplier='1',extra_cash='0')|changes
+
+
+def test_combined_cost_xirr_matches_cashflows_not_average_yields():
+    r=portfolio_cost_return([(instrument()['terms'],[lot()])],DAY)
+    expected=((D('2')+D('102')/(1+r))/(1+r))
+    assert abs(expected-D('100.5'))<D('0.000001')
+
+
+def test_missing_purchase_date_never_becomes_today():
+    with pytest.raises(ValueError,match='SETTLEMENT_DATE_MISSING'):
+        portfolio_cost_return([(instrument()['terms'],[lot(settlement=None)])],DAY)
+
+
+@pytest.mark.parametrize('mode', ['ADD','EMPTY'])
+def test_reference_is_fixed_in_add_and_empty_and_quote_costs_are_not_added_twice(mode):
+    result=trial_portfolio(data(),request(mode))
+    assert result['benchmark']==D('.0218')
+    assert result['after']['cost']==D('201') if mode=='ADD' else result['after']['cost']==D('100.5')
+    assert result['purchase_total']==D('100.5')
+    assert 'market_ytm' not in result['after']
+
+
+def test_manual_purchase_total_is_authoritative():
+    r=trial_portfolio(data(),request('EMPTY',buys=[dict(code='T',units='1',total='101')]))
+    assert r['after']['cost']==D('101')
+
+
+def test_riding_compares_same_capital_and_includes_bid_ask_drag_without_extra_fees():
+    r=trial_portfolio(data(),request('RIDE',sells=[dict(code='T',units='1')],extra_cash='1'))
+    assert r['cash_after']==0
+    assert r['scenario']['hold_terminal']>r['scenario']['switched_terminal']
+    assert 'market_ytm' in r['after']
+
+
+def test_matured_principal_only_once_and_cash_does_not_compound():
+    d=data();d['instruments']['T']=instrument(maturity=date(2027,1,1))
+    r=trial_portfolio(d,request('RIDE',buys=[],sells=[],months=12,extra_cash='5'))
+    assert r['scenario']['hold_terminal']==D('107')
+    assert r['scenario']['switched_terminal']==D('107')
+
+
+def test_curve_is_not_extrapolated_beyond_three_months_to_ten_years():
+    with pytest.raises(ValueError,match='CURVE_TENOR_OUTSIDE'):
+        interpolate_curve([(D('.25'),D('.02')),(D(10),D('.03'))],D('.1'))
+
+
+@pytest.mark.parametrize('changes', [dict(buys=[dict(code='T',units='-1',total='1')]),dict(mode='LIVE'),
+    dict(months=601),dict(sells=[dict(code='T',units='2')])])
+def test_invalid_or_oversold_trials_are_rejected(changes):
+    with pytest.raises(ValueError):trial_portfolio(data(),request(**(dict(mode='RIDE')|changes)))

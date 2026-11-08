@@ -1,0 +1,124 @@
+"""Bounded personal assumptions. Never a source of actual cash entries."""
+from calendar import monthrange
+from datetime import date
+from hashlib import sha256
+import json
+import re
+
+from pam.core.values import INT64_MAX
+
+POLICY = 'PERSONAL_FINANCIAL_STATE_V1'
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+
+
+def digest(value):
+    return sha256(canonical(value).encode()).hexdigest()
+
+
+def integer(value, maximum=INT64_MAX, nullable=False):
+    if value is None and nullable:
+        return value
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError('Exact nonnegative bounded integer required')
+    return value
+
+
+def normalize_financial_state(value):
+    keys = {'as_of', 'liabilities_confirmed', 'liabilities', 'include_cash', 'include_bonds',
+        'salary_minor', 'salary_day', 'salary_in_balance', 'monthly_dca_minor',
+        'remaining_dca_minor', 'remaining_dca_month'}
+    if type(value) is not dict or set(value) != keys:
+        raise ValueError('Financial state fields differ')
+    value = json.loads(canonical(value))
+    day = date.fromisoformat(value['as_of'])
+    if day.isoformat() != value['as_of']:
+        raise ValueError('Canonical date required')
+    for key in ('liabilities_confirmed','include_cash','include_bonds','salary_in_balance'):
+        if type(value[key]) is not bool:
+            raise ValueError('Explicit boolean required')
+    for key in ('salary_minor','monthly_dca_minor','remaining_dca_minor'):
+        integer(value[key], nullable=True)
+    integer(value['salary_day'],31,nullable=True)
+    if value['salary_day'] == 0:
+        raise ValueError('Salary day starts at one')
+    month = value['remaining_dca_month']
+    if month is not None and (type(month) is not str or not re.fullmatch(r'\d{4}-\d{2}',month)
+            or date.fromisoformat(month+'-01').strftime('%Y-%m') != month):
+        raise ValueError('Budget month required')
+    debts = value['liabilities']
+    if type(debts) is not list or len(debts)>50 or (not value['liabilities_confirmed'] and debts):
+        raise ValueError('Explicit bounded debt vector required')
+    seen=set(); periods=0
+    for debt in debts:
+        if type(debt) is not dict or set(debt) != {'id','name','principal_minor','payment_minor','first_due','count','paid_count'}:
+            raise ValueError('Debt fields differ')
+        if (type(debt['id']) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',debt['id'])
+                or debt['id'] in seen or type(debt['name']) is not str or not 1<=len(debt['name'])<=80):
+            raise ValueError('Unique debt identity/name required')
+        seen.add(debt['id'])
+        integer(debt['principal_minor'],nullable=True)
+        integer(debt['payment_minor'])
+        integer(debt['count'],600)
+        integer(debt['paid_count'],debt['count'])
+        if debt['count'] == 0 or debt['payment_minor'] == 0:
+            raise ValueError('Positive repayment count and amount required')
+        first=date.fromisoformat(debt['first_due'])
+        if first.isoformat()!=debt['first_due'] or abs((first.year-day.year)*12+first.month-day.month)>600:
+            raise ValueError('Repayment date exceeds horizon')
+        final=add_months(first,debt['count']-1)
+        if (final.year-day.year)*12+final.month-day.month>600:
+            raise ValueError('Repayment horizon exceeds 600 months')
+        periods+=debt['count']
+    if periods>2000:
+        raise ValueError('Repayment expansion exceeds bound')
+    value['liabilities']=sorted(debts,key=lambda d:d['id'])
+    return value
+
+
+def add_months(day, months):
+    year,month=divmod(day.year*12+day.month-1+months,12)
+    return date(year,month+1,min(day.day,monthrange(year,month+1)[1]))
+
+
+def snapshot_financial_state(owner_id, valuation_date, valuation_at):
+    from .financial_models import FinancialStateRevision
+    row=FinancialStateRevision.objects.filter(owner_id=owner_id,as_of_date__lte=valuation_date,
+        created_at__lte=valuation_at).order_by('-published_generation').first()
+    return None if row is None else dict(id=str(row.pk),payload=row.payload,content_hash=row.content_hash)
+
+
+def save_financial_state(owner, value, base_revision, base_generation, idempotency_key):
+    from .financial_models import FinancialStateRevision
+    from .errors import ConfirmationError
+    from pam.core.transactions import run_short_write, bump_generation
+    payload=normalize_financial_state(value); hashed=digest(payload)
+    if type(idempotency_key) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',idempotency_key):
+        raise ConfirmationError('INVALID_IDEMPOTENCY_KEY')
+    def mutate():
+        old=FinancialStateRevision.objects.filter(owner=owner,idempotency_key=idempotency_key).first()
+        if old:
+            if old.content_hash!=hashed or str(old.previous_revision_id or '')!=str(base_revision or ''):
+                raise ConfirmationError('IDEMPOTENCY_CONFLICT',409)
+            return old
+        latest=FinancialStateRevision.objects.filter(owner=owner).order_by('-published_generation').first()
+        if str(latest.pk if latest else '')!=str(base_revision or ''):
+            raise ConfirmationError('STALE_FINANCIAL_REVISION',409)
+        if latest and date.fromisoformat(payload['as_of'])<latest.as_of_date:
+            raise ConfirmationError('FINANCIAL_DATE_BEFORE_CURRENT')
+        generation=bump_generation(base_generation)
+        row=FinancialStateRevision.objects.create(owner=owner,previous_revision=latest,
+            payload=payload,content_hash=hashed,as_of_date=date.fromisoformat(payload['as_of']),
+            published_generation=generation,idempotency_key=idempotency_key)
+        from pam.core.audit import AuditChange
+        from pam.core.models import CoreAudit
+        from pam.core.references import EntityRef, RevisionRef
+        change=AuditChange(EntityRef('financial_state',row.pk),
+            None if latest is None else RevisionRef('financial_state_revision',latest.pk,1),
+            RevisionRef('financial_state_revision',row.pk,1),row.created_at,'CREATE' if latest is None else 'REVISE')
+        CoreAudit.objects.create(actor=owner,created_at=row.created_at,schema_version=1,
+            payload=change.canonical_json(),content_hash=change.content_hash)
+        return row
+    return run_short_write(mutate)

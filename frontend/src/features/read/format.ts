@@ -71,7 +71,7 @@ export function reason(value: string | null | undefined): string {
     NAV_DATE_MISSING: '净值日期缺失', COST_MISSING: '成本缺失', COST_ZERO: '成本为零，收益率不可评估', COST_BASIS_UNRESOLVED: '成本口径尚未确认',
     FX_MISSING: '汇率缺失', FX_UNRELIABLE: '汇率证据不可靠', FX_PAIR_MISMATCH: '汇率币种对不一致', FX_UNIT_MISMATCH: '汇率单位不一致',
     FX_DATE_MISSING: '汇率日期缺失', FX_REFERENCE_MISSING: '汇率参考依据缺失', INPUT_AFTER_VALUATION: '输入日期晚于估值日期',
-    UNIT_MISMATCH: '单位不一致', INPUT_UNRELIABLE: '输入证据不可靠', NUMERIC_RANGE: '数值超出可评估范围',
+    UNIT_MISMATCH: '单位不一致', INPUT_UNRELIABLE: '输入证据不可靠', NUMERIC_RANGE: '数值超出可评估范围', NEGATIVE_NET_ASSET_PATH: '净资产为负，未将资产复利模型用于负债预测',
     IN_TRANSIT_UNRESOLVED: '在途事实尚未确认', IN_TRANSIT_OWNER_MISSING: '在途归属缺失', IN_TRANSIT_OWNER_CONFLICT: '在途归属冲突',
     IN_TRANSIT_NOT_REPRESENTED: '在途事实未完整记录', DUPLICATE_COMPONENT: '存在重复计入项目', EQUITY_BUCKET_MISSING: '权益战略桶缺失',
     ZERO_STRATEGIC_BASE: '战略投资分母为零', ZERO_EQUITY_BASE: '权益资产分母为零', TARGET_MISSING: '目标假设缺失', TARGET_NONPOSITIVE: '目标资产值无效',

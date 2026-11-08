@@ -285,6 +285,9 @@ def preview(*, candidate, base_revisions, base_generation, actor, session_key, p
     bases = normalize_bases(base_revisions, base_generation, module=normalized["module"])
     with transaction.atomic():
         summary, high, _, _, _, _ = resolve(normalized, bases, actor, check_current=True)
+        if 'cash_settlement' in normalized:
+            from .investment_settlement import validate_settlement, public_effect
+            summary['cash_settlement'] = public_effect(validate_settlement(normalized, summary, actor, check_cash=True))
         if read_generation() != base_generation:
             from pam.core.errors import StaleGeneration
             raise StaleGeneration()
@@ -374,6 +377,10 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
         # Recheck expiry after waiting for the SQLite writer lock; no silent refresh.
         security.verify(preview_binding, binding, "account-preview-v1")
         summary, _, carry_from, identities, old_holdings, old_plans = resolve(normalized, bases, actor, check_current=True)
+        settlement = None
+        if 'cash_settlement' in normalized:
+            from .investment_settlement import validate_settlement
+            settlement = validate_settlement(normalized, summary, actor, check_cash=True)
         generation = bump_generation(base_generation)
         confirmation = AccountConfirmation.objects.create(owner=actor, module=normalized["module"], period=normalized["period"],
             as_of_date=date.fromisoformat(normalized["as_of"]), confirmed_at=utc_now(),
@@ -411,6 +418,9 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
                     source = next(item for item in normalized["changes"] if item["holding_id"] == identity)
                     capture_check(revision, old_holdings[identity], source.get("reported"))
             new_facts.append((holding.reference, old_holdings[identity], revision, change["operation"]))
+            if settlement is not None:
+                from .investment_settlement import write_settlement
+                write_settlement(confirmation, revision, settlement)
         for change in summary.get("dca_plans", []):
             identity = change.get("holding_id", change.get("plan_id"))
             old = old_plans[identity]

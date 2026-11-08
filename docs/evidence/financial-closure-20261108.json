@@ -1,0 +1,26 @@
+{
+  "as_of": "2026-11-08",
+  "implementation": "IN_PROGRESS",
+  "deployment": "NOT_DEPLOYED",
+  "synthetic_only": true,
+  "task1": {
+    "settlement_unit": 18,
+    "archive_unit": 6,
+    "api": "10 plus receipt lookup 1 passed",
+    "personal_roundtrip": "PASS includes financial state",
+    "legacy_backup_checks": "17 PASS before financial state migration; new suffix update in progress",
+    "existing_confirmation_cashflow_regression": 9,
+    "frontend": 9,
+    "typecheck": "PASS before new finance form"
+  },
+  "task2": "51 targeted goal/forecast/state API/capture PASS; PERSONAL roundtrip with capture PASS",
+  "task3": "12 pure +2 API/accepted cache tests PASS; UI1 PASS",
+  "no_full_test": true,
+  "no_shutdown": true,
+  "no_live_mutations": true,
+  "frontend_targeted": 46,
+  "typecheck": "PASS",
+  "build": "PASS",
+  "review": "PENDING",
+  "backend_combined": "RUNNING; log in local SDD ledger; not full suite"
+}

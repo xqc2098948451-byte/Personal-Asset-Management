@@ -27,6 +27,7 @@ def bonds(ctx, query):
     return dict(holdings=account_facts(ctx, 'bond'), face_amount=metric(ctx, 'bond_portfolio.face_amount'),
         total_cost=metric(ctx, 'bond_portfolio.total_cost'), market_value=metric(ctx, 'allocation.bond'),
         portfolio_ytm=metric(ctx, 'bond_portfolio.ytm', 'fraction'),
+        cost_xirr=metric(ctx,'bond_portfolio.cost_xirr','DECIMAL_RATE'),
         modified_duration=metric(ctx, 'bond_portfolio.duration', 'years'),
         weighted_benchmark=metric(ctx, 'bond_reference.weighted_ytm', 'fraction'),
         duration_target=metric(ctx, 'bond_reference.duration_target', 'years'),

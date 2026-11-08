@@ -14,6 +14,8 @@ WORKDAY_MIGRATION=('accounts','0012_dca_workday_frequency')
 FUND_CHECK_MIGRATION=('accounts','0013_fund_calculation_check')
 PURCHASE_TERMS_MIGRATION=('accounts','0014_dca_purchase_terms')
 BOND_LOTS_MIGRATION=('accounts','0015_bond_purchase_lots')
+FINANCIAL_STATE_MIGRATION=('accounts','0017_financial_state')
+INVESTMENT_SETTLEMENT_MIGRATION=('accounts','0016_investment_settlement')
 YIELD_MIGRATION=('market','0024_yield_benchmark')
 WEIGHTED_MODE_MIGRATION=('strategy','0005_weighted_benchmark_mode')
 YIELD_RUNTIME_MIGRATION=('market','0025_yield_collection')
@@ -42,7 +44,7 @@ def trusted_migrations(value):
     # Cash migrations form one chain: only remove suffixes, never leave a
     # dependent migration behind. The last good pre-0010 backup is still trusted.
     legacy_prefixes, removed_accounts = [set()], set()
-    for migration in (BOND_LOTS_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
+    for migration in (FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, BOND_LOTS_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
             CASH_KIND_MIGRATION, CASH_DETAILS_MIGRATION, DCA_MIGRATION):
         if migration in current:
             removed_accounts.add(migration)

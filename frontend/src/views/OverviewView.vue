@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import RepaymentCoverage from '../features/finance/RepaymentCoverage.vue'
 import { computed } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
@@ -60,6 +61,7 @@ const path = computed(() => {
 })
 </script>
 <template>
+  <RepaymentCoverage :transport="client" />
   <div class="read-page">
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <template v-if="state && data">

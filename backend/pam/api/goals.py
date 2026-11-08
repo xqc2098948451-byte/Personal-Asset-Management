@@ -83,7 +83,8 @@ def _from_run(owner_id, version, run, current, assumptions):
         # metadata fields are not planning inputs and are not published here.
         coverage_complete=False,
         unavailable_revisions=(), intended_attributions=())
-    goal = assess_goal(context, allocation, _goal_definition(version, assumptions))
+    goal = assess_goal(context, allocation, _goal_definition(version, assumptions),
+        current_assets=_domain_metric(rows['goal.current_assets'], context) if manifest.get('financial_state_policy') else None)
     # WU021's six persisted metrics are authoritative. The reconstructed domain
     # result supplies only path/status/basis, which WU021 does not persist.
     metrics = {}

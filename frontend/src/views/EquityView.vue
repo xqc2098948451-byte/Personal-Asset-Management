@@ -9,6 +9,7 @@ import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
+import InvestmentSettlementForm from '../features/finance/InvestmentSettlementForm.vue'
 import { equityData } from '../features/equity/contracts'
 import { displayFund } from '../features/equity/fund-names'
 import { readEnvelope } from '../features/read/contracts'
@@ -44,6 +45,7 @@ useAutoRefresh(refresh, () => page.busy.value)
 <template><div class="read-page">
   <MarketReferenceCards group="equity" :transport="client" />
   <ManualControls ref="manual" contextual module="equity" :transport="client" @saved="refresh" />
+  <InvestmentSettlementForm module="equity" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
     <section class="common-card"><h2>总览</h2><div class="metric-grid"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /></div>

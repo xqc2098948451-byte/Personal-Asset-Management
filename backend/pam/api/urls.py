@@ -11,9 +11,15 @@ from .fund_product_summary import fund_product_summary
 from .dividend_research import dividend_research
 from .dividend_returns import dividend_returns
 from .gold_pool import gold_pool
+from .finance import financial_state, coverage
+from . import bond_trial
 
 app_name = 'asset_read'
 urlpatterns = [
+    path('finance/state/', financial_state, name='financial-state'),
+    path('finance/coverage/', coverage, name='financial-coverage'),
+    path('bonds/trial/context/', bond_trial.context, name='bond-trial-context'),
+    path('bonds/trial/', bond_trial.calculate, name='bond-trial'),
     path('fund-product-summary/', fund_product_summary, name='fund-product-summary'),
     path('equity/dividend-research/', dividend_research, name='dividend-research'),
     path('equity/dividend-returns/', dividend_returns, name='dividend-returns'),
