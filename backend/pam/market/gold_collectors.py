@@ -114,6 +114,8 @@ class _Run:
 
     def finish(self, attempt, evidence, status, reason, *, retry_at=None):
         from .fund_return_models import FundReturnResult
+        if status == 'FAILED' and reason in ('FEE_PARSE_FAILED', 'REPORT_PARSE_FAILED', 'REPORT_INCOMPLETE'):
+            retry_at = retry_at or utc_now() + timedelta(hours=1)
         def save():
             self.writing()
             FundReturnResult.objects.create(attempt=attempt, evidence=evidence, status=status,
@@ -125,20 +127,29 @@ class _Run:
             self.totals['unchanged'] += 1
 
     def get(self, request, *, cached=False):
-        from .fund_return_models import FundReturnEvidence
+        from .fund_return_models import FundReturnEvidence, FundReturnResult
         self.check()
         request.__post_init__()
         url = request.url.replace('https://', 'http://', 1)
         if self.totals['attempted'] >= gold_scope.expected_manifest()['max_requests_per_slot']:
             return None
         key = 'gold-' + self.lane + '/' + request.kind + '/' + request.code + '/' + sha256(url.encode()).hexdigest()
+        if FundReturnResult.objects.filter(attempt__request_key=key, retry_at__gt=utc_now()).exists():
+            return None
         attempt = self.claim(key)
         if attempt is None:
             return None
         evidence = None
         try:
             saved = FundReturnEvidence.objects.filter(request_url=url, body__availability='PRESENT').select_related('body')
-            if not cached:
+            if cached:
+                # PRESENT proves archival, not successful parsing. Failed HTTP
+                # 200 originals remain evidence, but cannot poison this URL.
+                validated = FundReturnResult.objects.filter(attempt__request_key=key,
+                    status__in=('SUCCEEDED', 'UNCHANGED'),
+                    reason='FUND_RETURN_GOLD_' + ('FEE_PARSED' if self.lane == 'fee' else 'REPORT_PARSED'))
+                saved = saved.filter(pk__in=validated.values_list('evidence_id', flat=True))
+            else:
                 saved = saved.filter(captured_at__gte=self.slot, captured_at__lte=utc_now()) if request.kind in ('detail', 'report') else saved.none()
             versions = list(saved.order_by('-captured_at', '-id')[:2])
             if cached and len({v.body_id for v in versions}) > 1:
@@ -163,7 +174,8 @@ class _Run:
             self.check()
             return attempt, evidence, False
         except ERRORS:
-            self.finish(attempt, evidence, 'FAILED', 'FETCH_FAILED')
+            self.finish(attempt, evidence, 'FAILED', 'FETCH_FAILED',
+                        retry_at=utc_now() + timedelta(hours=1) if cached else None)
             return None
 
 
@@ -382,8 +394,8 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
 
 def run_returns(*, slot, store, guard, write_guard, transport=None):
     from .fund_return_collection import target_periods
-    from .fund_return_parsers import parse_report_catalogue, extract_report_pdf
-    from .gold_returns import parse_report
+    from .fund_return_parsers import extract_report_pdf
+    from .gold_returns import parse_report, parse_report_catalogue
     from .gold_store import identity_from_report
     from .fund_return_models import FundReturnResult
     run = _Run('report', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
@@ -505,7 +517,10 @@ def _run_benchmarks(run):
                 break
             ev = None
             try:
-                ev = FundReturnEvidence.objects.filter(request_url=url, body__availability='PRESENT').select_related('body').first()
+                validated = FundReturnResult.objects.filter(attempt__request_key=key,
+                    status__in=('SUCCEEDED', 'UNCHANGED'), reason='FUND_RETURN_GOLD_BENCHMARK_PARSED')
+                ev = FundReturnEvidence.objects.filter(request_url=url, body__availability='PRESENT',
+                    pk__in=validated.values_list('evidence_id', flat=True)).select_related('body').order_by('-captured_at', '-id').first()
                 cached = ev is not None
                 if ev is None:
                     if run.initial and run.initial.benchmark_requests>=run.initial.activity.benchmark_requests:

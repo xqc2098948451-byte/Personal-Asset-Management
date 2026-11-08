@@ -365,9 +365,15 @@ def test_missing_full_annual_class_does_not_borrow_another_share_or_quarter(env)
     assert next(r for r in result['rows'] if r['code'] == '027784')['comparison']['nav_return_pct'] is None
 
 
-def report_catalogue(instance=1609164):
-    return (f'<table><tr><td><a href="instance_show_pdf_id.do?instanceid={instance}">'
-            '易方达黄金主题2026年第三季度报告</a></td><td>2026-10-27</td></tr></table>').encode()
+def report_catalogue(instance=1609164, *, empty=False):
+    sections = []
+    for code, label in [('FB030', '季度报告'), ('FB010', '中期/年度报告')]:
+        row = ('<tr><td>暂无相关数据</td></tr>' if empty or code == 'FB010' else
+               f'<tr><td><a href="instance_show_pdf_id.do?instanceid={instance}">'
+               '易方达黄金主题2026年第三季度报告</a></td><td>2026-10-27</td></tr>')
+        sections.append(f'<table class="table_width"><tr><td>{label}<a href="advanced_search.html?queryType=1&amp;reportType={code}&amp;fundCode=161116">更多</a></td></tr>'
+                        f'<tr><td><table class="m-table3">{row}</table></td></tr></table>')
+    return ('<td id="sp_fundCode">161116</td><td id="sp_fundName">易方达黄金主题基金</td>' + ''.join(sections)).encode()
 
 
 @pytest.mark.parametrize('invalid', ['unknown_currency', 'mismatched_class_codes'])
@@ -429,7 +435,7 @@ def test_discovered_report_period_distinguishes_document_failure_from_not_disclo
                 raise RuntimeError('simulated interruption after durable discovery')
             if request.kind == 'document' and state == 'read_failed':
                 raise httpx.ConnectError('offline report fixture')
-            body = ((b'<table></table>' if state == 'not_disclosed' else report_catalogue())
+            body = ((report_catalogue(empty=True) if state == 'not_disclosed' else report_catalogue())
                     if request.kind == 'report' else b'invalid PDF original')
             return PublicResponse(body, {'content-type': 'text/html'}, request.url.replace('https:', 'http:'), SLOT)
     if state == 'interrupted_after_discovery':

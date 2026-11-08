@@ -58,7 +58,17 @@ def identity_from_report(payload, text):
     if (payload['parent_code'], payload['share_class'], payload['currency']) != (
             identity['parent_code'], identity['share_class'], 'CNY'):
         return None
-    if identity['group'] == 'gold_qdii':
+    base = identity['share_class'] == 'BASE'
+    if base:
+        # A single unclassified QDII share has no letter-class declaration.
+        # Bind both labelled codes and explicit denomination, rather than
+        # inferring CNY from the absence of a USD heading.
+        parents = re.findall(r'基金主代码[:：]?([0-9]{6})(?![0-9])', normalized)
+        shares = re.findall(r'基金交易代码[:：]?([0-9]{6})(?![0-9])', normalized)
+        if (code != '160719' or parents != [identity['parent_code']] or shares != [code]
+                or not re.search(r'本基金(?:份额以人民币计价|的?记账本位币为人民币)', normalized)):
+            return None
+    elif identity['group'] == 'gold_qdii':
         exact = set(re.findall(r'([ACDEFI])类人民币份额\(份额代码[:：]?([0-9]{6})\)', normalized))
         expected = (identity['share_class'], code)
         if (expected not in exact or any(pair != expected and (pair[0] == expected[0] or pair[1] == code) for pair in exact)):
@@ -78,12 +88,19 @@ def identity_from_report(payload, text):
     percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?)%'
     for index, stage in enumerate(stages):
         heading = section[max(0, stage.start() - 180):stage.start()]
-        labels = list(re.finditer(r'(?<![A-Za-z])([ACDEFI])(?![A-Za-z])', heading))
-        if not labels or labels[-1][1] != identity['share_class']:
-            continue
-        suffix = heading[labels[-1].end():]
-        if re.fullmatch(r'(?:类|份额|人民币|CNY|RMB|[():：/、-])*', suffix) is None:
-            continue
+        if base:
+            if (len(stages) != 1 or re.fullmatch(
+                    r'[23]\.2\.1(?:本报告期)?(?:基金)?份额净值增长率'
+                    r'(?:及其与同期业绩比较基准收益率的比较)?(?:人民币|CNY|RMB|[():：/、-])*',
+                    section[:stage.start()]) is None):
+                continue
+        else:
+            labels = list(re.finditer(r'(?<![A-Za-z])([ACDEFI])(?![A-Za-z])', heading))
+            if not labels or labels[-1][1] != identity['share_class']:
+                continue
+            suffix = heading[labels[-1].end():]
+            if re.fullmatch(r'(?:类|份额|人民币|CNY|RMB|[():：/、-])*', suffix) is None:
+                continue
         segment = section[stage.end():stages[index + 1].start() if index + 1 < len(stages) else len(section)]
         if payload['status'] != 'AVAILABLE' or any(
                 Decimal(m[1]) == Decimal(payload['nav_return_pct']) and

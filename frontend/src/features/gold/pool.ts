@@ -5,13 +5,16 @@ import labels from './code-labels.json'
 const source = nullable(shape({ url: text, captured_at: text, observed_at: text, revision_id: text, body_sha256: text }))
 const period = nullable(shape({ period: text, kind: oneOf('QUARTERLY', 'ANNUAL'), start: day, end: day, base: day }))
 const column = { status: oneOf('AVAILABLE', 'PENDING'), deviation_pp: nullable(decimal), benchmark_return_pct: nullable(decimal), benchmark_name: nullable(text), reason: nullable(text), source }
+// This official excerpt has its own nullable 20,000-character wire contract.
+const feeExcerpt = nullable((value: unknown): string =>
+  typeof value === 'string' && Array.from(value).length <= 20000 ? value : invalid())
 const row = shape({ code: text, name: text, manager: nullable(text), parent_code: text, share_class: text,
   currency: oneOf('CNY'), group: oneOf('domestic_gold', 'shanghai_gold', 'gold_qdii'),
   profile_status: oneOf('ACCEPTED', 'PENDING_CURRENCY', 'MISSING'), profile_source: source,
   identity_status: oneOf('VERIFIED', 'PENDING'), identity_source: source, identity_reason: nullable(text),
   nav: nullable(shape({ unit_nav: decimal, cumulative_nav: nullable(decimal), as_of_date: day, currency: oneOf('CNY'), source_url: text, observed_at: text, observation_id: text })), nav_reason: nullable(text),
   fees: nullable(shape({ comprehensive_rate: nullable(decimal), reason: nullable(text), publication_date: day,
-    document_url: text, document_sha256: text, legal_fee_excerpt: text, source })), fee_reason: nullable(text),
+    document_url: text, document_sha256: text, legal_fee_excerpt: feeExcerpt, source })), fee_reason: nullable(text),
   comparison: shape({ period: nullable(text), publication_date: nullable(day), nav_return_pct: nullable(decimal), unit: oneOf('PERCENTAGE_POINT'),
     report: shape({ ...column, benchmark_version: nullable(text), benchmark_changed: nullable(bool), benchmark_change_note: nullable(text) }),
     common: shape({ ...column, endpoints: nullable(shape({ code: oneOf('Au99.99'), period: text, currency: oneOf('CNY'), unit: oneOf('CNY/gram'), base_date: day, base_value: decimal, end_date: day, end_value: decimal, return_pct: decimal, base_evidence_id: text })) }) }) })

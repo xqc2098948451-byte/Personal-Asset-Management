@@ -12,6 +12,85 @@ from .gold_catalog import catalog
 BENCHMARK_PATH = '/sjzx/quotation_daily_new'
 
 
+def parse_report_catalogue(parent, body, observed_on, *, allowed_parents):
+    """Gold-only identity/structure gate before interpreting absence as disclosure."""
+    from html import escape
+    from urllib.parse import urljoin
+    from .eid_transport import _HTML, detail_signature
+    from .fund_return_parsers import parse_report_catalogue as parse, EID_PREFIX
+    if (parent not in allowed_parents or parent not in catalog()['parents']
+            or type(body) is not bytes or not 0 < len(body) <= 2 * 1024 * 1024
+            or type(observed_on) is not date):
+        raise ValueError('GOLD_REPORT_CATALOG_BODY')
+    fields = detail_signature(body)['fields']
+    if (fields.get('sp_fundCode') != parent or not fields.get('sp_fundName')
+            or not any(word in fields['sp_fundName'] for word in ('黄金', '上海金'))):
+        raise ValueError('GOLD_REPORT_CATALOG_IDENTITY')
+    root = _HTML(body).root
+    sections = {}
+    for node in root.walk():
+        if node.tag != 'a':
+            continue
+        url = urlsplit(urljoin(EID_PREFIX, node.attrs.get('href', '')))
+        if url.path != '/fund/disclose/advanced_search.html':
+            continue
+        query = parse_qs(url.query)
+        kind = query.get('reportType', [None])[0]
+        if kind not in ('FB030', 'FB010'):
+            continue
+        if (url.scheme not in ('http', 'https') or url.netloc != 'eid.csrc.gov.cn' or url.fragment
+                or query != dict(queryType=['1'], reportType=[kind], fundCode=[parent]) or kind in sections):
+            raise ValueError('GOLD_REPORT_CATALOG_SECTION_IDENTITY')
+        ancestor = node.parent
+        while ancestor and not (ancestor.tag == 'table' and 'table_width' in ancestor.attrs.get('class', '').split()):
+            ancestor = ancestor.parent
+        label = '季度报告' if kind == 'FB030' else '中期/年度报告'
+        if ancestor is None or label not in ancestor.text():
+            raise ValueError('GOLD_REPORT_CATALOG_SECTION')
+        tables = [n for n in ancestor.walk() if n.tag == 'table' and 'm-table3' in n.attrs.get('class', '').split()]
+        if len(tables) != 1:
+            raise ValueError('GOLD_REPORT_CATALOG_TABLE')
+        sections[kind] = tables[0]
+    if set(sections) != {'FB030', 'FB010'}:
+        raise ValueError('GOLD_REPORT_CATALOG_SECTIONS')
+    found = {}
+    for kind, table in sections.items():
+        links = [n for n in table.walk() if n.tag == 'a']
+        if not links:
+            if compact(table.text()) not in ('暂无相关数据', '暂无数据', '暂无相关记录'):
+                raise ValueError('GOLD_REPORT_CATALOG_EMPTY_UNVERIFIED')
+            continue
+        for link in links:
+            title = compact(link.text())
+            url = urlsplit(urljoin(EID_PREFIX, link.attrs.get('href', '')))
+            if (url.scheme not in ('http', 'https') or url.netloc != 'eid.csrc.gov.cn' or url.fragment
+                    or url.path != '/fund/disclose/instance_show_pdf_id.do'
+                    or re.fullmatch(r'instanceid=[1-9][0-9]{0,8}', url.query) is None):
+                raise ValueError('GOLD_REPORT_CATALOG_DOCUMENT')
+            tr = link.parent
+            while tr and tr is not table and tr.tag != 'tr':
+                tr = tr.parent
+            dates = set(re.findall(r'(?<![0-9])20[0-9]{2}-[0-9]{2}-[0-9]{2}(?![0-9])', tr.text() if tr else ''))
+            if len(dates) != 1 or date.fromisoformat(next(iter(dates))) > observed_on:
+                raise ValueError('GOLD_REPORT_CATALOG_DATE')
+            published = next(iter(dates))
+            full = re.search(r'20[0-9]{2}年?(?:第?[一二三四1-4]季度|年度)报告(?:[（(](?:修订|更正)版[）)])?$', title)
+            if full and not any(token in title for token in ('提示性', '摘要')):
+                row = ('<table><tr><td><a href="' + escape(link.attrs['href'], quote=True) + '">'
+                       + escape(link.text()) + '</a></td><td>' + published + '</td></tr></table>').encode()
+                parsed = parse(parent, row, observed_on, allowed_parents=allowed_parents)
+                if len(parsed) != 1 or (parsed[0]['period'].endswith('Y')) != (kind == 'FB010'):
+                    raise ValueError('GOLD_REPORT_CATALOG_ROW')
+                item = parsed[0]
+                if item['instance_id'] in found:
+                    raise ValueError('GOLD_REPORT_CATALOG_DUPLICATE')
+                found[item['instance_id']] = item
+            elif not ((kind == 'FB010' and re.search(r'20[0-9]{2}年?(?:中期|半年度)报告(?:[（(](?:修订|更正)版[）)])?$', title))
+                      or re.search(r'20[0-9]{2}年?(?:第?[一二三四1-4]季度|中期|半年度|年度)报告(?:摘要|的?提示性公告)$', title)):
+                raise ValueError('GOLD_REPORT_CATALOG_TITLE')
+    return sorted(found.values(), key=lambda r: (r['period'], r['publication_date'], r['instance_id']))
+
+
 def history_url(start, end):
     if type(start) is not date or type(end) is not date or not 0 <= (end - start).days <= 14:
         raise ValueError('GOLD_HISTORY_RANGE')

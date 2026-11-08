@@ -23,6 +23,24 @@ function mixedComparisons() {
   return raw
 }
 describe('gold pool readonly contract and presentation', () => {
+  it.each([null, '条'.repeat(16385), '条'.repeat(20000), '🟡'.repeat(20000)])('accepts the gold-only nullable bounded legal excerpt', excerpt => {
+    const raw = clone(), row = raw.rows.find(r => r.fees)!
+    row.fees!.legal_fee_excerpt = excerpt as never
+    expect(decodeGoldPool(raw).rows.find(r => r.code === row.code)!.fees!.legal_fee_excerpt).toBe(excerpt)
+  })
+  it.each(['条'.repeat(20001), 123, {}, false])('rejects invalid gold fee excerpts without broadening shared text or numbers', excerpt => {
+    const raw = clone(); raw.rows.find(r => r.fees)!.fees!.legal_fee_excerpt = excerpt as never
+    expect(() => decodeGoldPool(raw)).toThrow()
+  })
+  it('keeps valid independent comparisons visible when legal fee text is not yet verified', async () => {
+    const raw = clone(); raw.rows.find(r => r.code === '161116')!.fees!.legal_fee_excerpt = null as never
+    const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => raw as T } } })
+    await flushPromises(); await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
+    expect(w.get('tbody').text()).toContain('-0.43')
+    await w.get('tbody button').trigger('click')
+    expect(w.text()).toContain('费用条款待核验')
+    w.unmount()
+  })
   it('keeps default absolute ranking but sorts signed mixed deviations across the whole set with missing last', () => {
     const rows = decodeGoldPool(mixedComparisons()).rows
     const filters = { group: 'all', share: 'all', search: '', sort: 'report' as const, direction: 1 as const }
