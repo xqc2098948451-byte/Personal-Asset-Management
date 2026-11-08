@@ -25,8 +25,9 @@ def _context(owner_id):
     except AssetReadError as exc:
         if exc.code!='CURRENT_ASSESSMENT_UNAVAILABLE':raise
         ctx=SimpleNamespace(run_id=None,manifest=dict(accounts=[],market=[],confirmations=[]))
-    ctx.owner_id=owner_id
-    return ctx
+    # The captured asset context is frozen. Attach admission identity to a
+    # separate read adapter, preserving the exact captured manifest.
+    return SimpleNamespace(owner_id=owner_id,run_id=ctx.run_id,manifest=ctx.manifest)
 
 
 def baseline_conflicts(captured,current,captured_terms,current_terms):

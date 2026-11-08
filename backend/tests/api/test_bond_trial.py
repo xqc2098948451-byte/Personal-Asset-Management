@@ -4,6 +4,18 @@ from tests.account_fixtures import post
 from tests.calculation.test_portfolio_trial import data,request
 
 
+def test_trial_context_keeps_real_frozen_asset_context_immutable(monkeypatch):
+    from pam.api import bond_trial
+    from pam.api.common import CurrentAssetReadContext
+    frozen=CurrentAssetReadContext(run_id='captured',strategy_version_id='strategy',data_generation=1,
+        calculated_at='2026-11-08T00:00:00Z',valuation_date='2026-11-08',input_dates=[],
+        manifest=dict(accounts=[],market=[],confirmations=[]),metrics={},assessment={},confirmations={})
+    monkeypatch.setattr(CurrentAssetReadContext,'load',lambda owner:frozen)
+    adapted=bond_trial._context(1)
+    assert adapted.owner_id==1 and adapted.run_id==frozen.run_id and adapted.manifest is frozen.manifest
+    assert not hasattr(frozen,'owner_id')
+
+
 def test_trial_post_is_owner_csrf_read_only_and_binds_context(strategy_owner,strategy_browser,monkeypatch):
     from pam.api import bond_trial
     from pam.core.transactions import read_generation

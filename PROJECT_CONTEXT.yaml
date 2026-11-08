@@ -82,8 +82,8 @@
     },
     {
       "id": "finance",
-      "revision": 4,
-      "summary": "本地净资产目标、偿债覆盖、组合成本XIRR与三模式试算已实现并修复独审重要点；同日票息去重、同日负债共用缺口，旧capture保持。试算20买入行/32券/256批次、5秒协作限时/跨进程准入；未部署，现场待验。",
+      "revision": 5,
+      "summary": "金融发布已完成0016–0018原子迁移和七入口装载验证；实际Owner试算上下文发现FrozenInstanceError，保护停止。已用真实冻结上下文复现并改为独立只读适配器，6项专项通过；待受审向前恢复，不回滚schema。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -107,7 +107,8 @@
         "as_of": "2026-11-08",
         "refs": [
           "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json"
+          "docs/evidence/financial-closure-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
         ]
       }
     },
@@ -141,8 +142,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 4,
-      "summary": "本地股票/黄金/债券交易结算、现金页历史/个人预算、总览与现金偿债覆盖、债券三模式试算已接入。错误与冲突保留草稿、回执核对和安全撤回；定向交互/类型/构建核验。服务器静态版本未切换。",
+      "revision": 5,
+      "summary": "金融发布已完成0016–0018原子迁移和七入口装载验证；实际Owner试算上下文发现FrozenInstanceError，保护停止。已用真实冻结上下文复现并改为独立只读适配器，6项专项通过；待受审向前恢复，不回滚schema。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -165,7 +166,8 @@
         "as_of": "2026-11-08",
         "refs": [
           "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json"
+          "docs/evidence/financial-closure-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
         ]
       }
     },
@@ -200,8 +202,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 4,
-      "summary": "根机器索引、按需金融口径、AGENTS强制维护规则与离线校验/CI已建立。更新相关模块revision/摘要、机械生成与增量校验；工具22项定向验证。远端CI及线上状态不据本地校验推定。",
+      "revision": 5,
+      "summary": "Release attempt and forward hotfix evidence indexed; runtime deployment remains protected pending recovery. Offline generator/check only; no remote CI claim.",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -224,7 +226,8 @@
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
-          "docs/evidence/project-context-20261108.json"
+          "docs/evidence/project-context-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
         ]
       }
     }
@@ -266,7 +269,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-08",
-    "summary": "最近仓库现场证据16:16北京：3服务/5timer，market0036，41金额一致，备份LOCAL_ONLY/overall UNKNOWN；非实时健康断言。本分支已实现未部署金融功能与机器索引；实际backend ebb9b3b8、backup入口9206c95d、UI2e5bc3c。",
+    "summary": "2026-11-08金融发布迁移/FK及七入口前后装载通过；Owner试算GET暴露冻结上下文赋值错误，现保护停止。已有实际恢复计划待受审，不修改原S/E、作业、数据、备份包或WU状态。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -275,7 +278,8 @@
     "refs": [
       "docs/DEVELOPMENT_STATUS.md",
       "docs/evidence/backup-isolation-20261108.json",
-      "docs/implementation/FINANCIAL-CLOSURE-20261108.md"
+      "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
+      "docs/evidence/financial-release-20261108.json"
     ]
   },
   "open_work": [
@@ -358,11 +362,11 @@
       "strategy": "0005_weighted_benchmark_mode"
     },
     "fingerprints_lf_sha256": {
-      "backend": "06c99697619d5db5c3f8690d63958495f8c38b49a1d4545132913db0e9d720ca",
+      "backend": "7d73ae7f91cacba9a107699c4a5251c8df78452ff2aa6b1db317a15f643b7106",
       "frontend": "9454d01a38603b2a58127ce200cf753e5c53852d17eccb6bc85d1b9e6928611a",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "326f47f4f352a064f4d184042f6e0cd716c499994b64ff6cf3b8df184d041353"
+      "references": "c50786272083128863cfd740dc28277114081eaa217c8d1d73cabdabe7f430bc"
     }
   }
 }
