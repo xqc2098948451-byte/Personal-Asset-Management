@@ -103,7 +103,7 @@ def test_no_selectors(system_env, system_browser, route, query):
 
 def test_missing_evidence_and_backup_provider(system_env, system_browser):
     body = data(system_browser)
-    assert set(body) == {'database', 'scheduler', 'collectors', 'market_refresh',
+    assert set(body) == {'runtime_observation', 'database', 'scheduler', 'collectors', 'market_refresh',
         'account_confirmations', 'snapshot', 'backup_restore', 'maintenance',
         'retention_maintenance', 'storage'}
     assert body['database']['status'] == 'HEALTHY'

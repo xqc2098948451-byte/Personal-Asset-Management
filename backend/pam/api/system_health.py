@@ -26,6 +26,7 @@ _collection_evidence=ContextVar('system_collection_evidence',default=None)
 
 
 class SystemHealthDTO(TypedDict):
+    runtime_observation: dict
     database: dict
     scheduler: dict
     collectors: dict
@@ -422,7 +423,9 @@ def read_system_health(owner_id) -> SystemHealthDTO:
         reason = 'MARKET_MIGRATION_INCOMPLETE' if not market.migration_complete else (
             'MARKET_INTEGRITY_UNHEALTHY' if not market.integrity_ok else None)
         schema.update(status='DEGRADED' if reason else 'HEALTHY', reason=reason)
-    return SystemHealthDTO(database=state(summary.database, database_bytes=summary.database_bytes,
+    from .runtime_observation import read_runtime_observation
+    return SystemHealthDTO(runtime_observation=read_runtime_observation(profile),
+        database=state(summary.database, database_bytes=summary.database_bytes,
         write_elapsed_ms=summary.write_elapsed_ms, schema=schema), scheduler=_scheduler(summary),
         collectors=collectors,
         market_refresh=state('HEALTHY' if day else 'UNKNOWN', None if day else 'NO_ACCEPTED_MARKET_DATA',

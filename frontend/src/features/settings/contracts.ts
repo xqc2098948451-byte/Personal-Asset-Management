@@ -60,6 +60,16 @@ const productSummaryItem = shape({ code: text, ...stateFields, origin: oneOf('EI
 const maintenance = shape({ ...stateFields, event: nullable(oneOf('MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY')),
   release_ref: nullable(identity), occurred_at: nullable(timestamp) })
 export const healthData = shape({
+  runtime_observation: optional(shape({ status: oneOf('HEALTHY', 'UNKNOWN', 'DEGRADED', 'STOP_REQUIRED'), reason: nullable(category),
+    sampled_at: nullable(timestamp), max_age_seconds: integer, stop_requested: nullable(bool),
+    units: list(shape({ unit: oneOf('pam-web.service', 'pam-caddy.service', 'pam-scheduler.service', 'pam-storage-guard.timer',
+      'pam-trial-monitor.timer', 'pam-test-expiry.timer', 'pam-trial-backup-check.timer', 'pam-intraday-reference.timer'),
+      active: nullable(bool), failed: nullable(bool), restarts: nullable(integer) })),
+    tls_alive: oneOf('ALIVE', 'UNKNOWN'), tls_not_after: nullable(timestamp), memory_bytes: nullable(integer),
+    memory_limit_bytes: nullable(integer), free_disk_bytes: nullable(integer), quota_verified: nullable(bool),
+    database_integrity: oneOf('PASSED', 'FAILED', 'INCOMPLETE', 'UNKNOWN'),
+    backup: nullable(shape({ copy_scope: nullable(oneOf('LOCAL_ONLY')), daily_status: nullable(category), restore_status: nullable(category),
+      last_encrypted_restore_at: nullable(timestamp), personal_points: nullable(integer), error_category: nullable(category) })) })),
   database: shape({ ...stateFields, database_bytes: nullable(integer), write_elapsed_ms: nullable(value => typeof value === 'number' && value >= 0 && Number.isFinite(value) ? value : invalid()),
     schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) }),
   scheduler: shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
