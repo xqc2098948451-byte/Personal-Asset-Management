@@ -118,7 +118,7 @@ def control(argv, *, allowed=(0,)):
 
 
 def show(unit):
-    require(unit in (*UNITS.values(), *PAUSED, 'pam-trial.slice','pam-intraday-reference.service') or re.fullmatch(r'pam-trial-backup-worker-[0-9a-f]{32}\.scope', unit), 'FIXED_UNIT')
+    require(unit in (*UNITS.values(), *PAUSED, 'pam-trial.slice','pam-intraday-reference.service','pam-intraday-reference.timer') or re.fullmatch(r'pam-trial-backup-worker-[0-9a-f]{32}\.scope', unit), 'FIXED_UNIT')
     raw = control(['/usr/bin/systemctl', '--user', 'show', unit,
         '--property=LoadState,ActiveState,MainPID,ControlGroup,Slice,DropInPaths,BindsTo,After,RuntimeMaxUSec,InvocationID,ExecMainStatus'], allowed=(0, 4))
     return dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
@@ -143,8 +143,10 @@ def kernel(path, memory, cpu, tasks=None):
 def inactive():
     require(all(show(unit).get('ActiveState') == 'inactive' for unit in PAUSED), 'BACKUP_BORROWERS_NOT_PAUSED')
     from pam.jobs.calendar_collection_policy import enabled
-    if enabled():require(show('pam-intraday-reference.service').get('ActiveState')in('inactive','failed'),
-        'BACKUP_REFERENCE_NOT_DRAINED')
+    if enabled():
+        require(show('pam-intraday-reference.timer').get('ActiveState')=='inactive','BACKUP_REFERENCE_TIMER_NOT_PAUSED')
+        require(show('pam-intraday-reference.service').get('ActiveState')in('inactive','failed'),
+            'BACKUP_REFERENCE_NOT_DRAINED')
 
 
 def reference_drain(profile,end):
@@ -222,7 +224,9 @@ def worker(mode, operation, parent_pid):
         application = subprocess.run(worker_argv(mode), env=env, cwd=RELEASE / 'backend',
             stdin=subprocess.DEVNULL, capture_output=True, timeout=570)
         code = application.returncode
-        require(len(application.stdout)<=262144 and len(application.stderr)<=65536, 'BACKUP_APPLICATION_OUTPUT_BOUND')
+        # The durable compact report is capped at 4MiB. The management command
+        # emits default JSON spaces; 8MiB plus its newline covers that wire form.
+        require(len(application.stdout)<=8*1024**2+1 and len(application.stderr)<=65536, 'BACKUP_APPLICATION_OUTPUT_BOUND')
         # Private bounded diagnostics survive even when the parent later fails.
         with (out / 'application-stdout.log').open('xb') as stream:stream.write(application.stdout)
         with (out / 'application-stderr.log').open('xb') as stream:stream.write(application.stderr)

@@ -9,6 +9,40 @@ import pytest
 NOW = datetime(2026, 11, 8, tzinfo=timezone.utc)
 
 
+@pytest.mark.parametrize('size,accepted',[(665838,True),(8*1024**2+1,True),(8*1024**2+2,False)])
+def test_successful_large_report_obeys_full_report_wire_bound(tmp_path,monkeypatch,size,accepted):
+    import json
+    from pam.config import trial_backup_bridge as m
+    p=SimpleNamespace(profile_sha256='c'*64,rc_manifest_sha256='b'*64)
+    for name,value in [('worker_isolation',lambda *a:{}),('profile_and_end',lambda:(p,NOW)),
+        ('inactive',lambda:None),('output_root',lambda *a:tmp_path),('application_env',lambda:{}),('alive',lambda *a:None)]:
+        monkeypatch.setattr(m,name,value)
+    monkeypatch.setattr(m.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0,stdout=b'x'*size,stderr=b''))
+    if accepted:assert m.worker('daily',UUID(int=1),123)==0
+    else:
+        with pytest.raises(m.BridgeRejected,match='BACKUP_APPLICATION_OUTPUT_BOUND'):m.worker('daily',UUID(int=1),123)
+    assert json.loads((tmp_path/'result.json').read_bytes())['exit_code']==(0 if accepted else 1)
+
+
+def test_calendar_reference_timer_is_borrowed_without_killing_running_reference(monkeypatch):
+    from pathlib import Path
+    from pam.config import trial_backup_bridge as m
+    from pam.jobs import calendar_collection_policy as policy
+    monkeypatch.setattr(policy,'enabled',lambda:True)
+    states={n:{'ActiveState':'inactive'} for n in m.PAUSED}
+    states['pam-intraday-reference.service']={'ActiveState':'inactive'}
+    states['pam-intraday-reference.timer']={'ActiveState':'active'}
+    monkeypatch.setattr(m,'show',lambda n:states[n])
+    with pytest.raises(m.BridgeRejected,match='BACKUP_REFERENCE_TIMER_NOT_PAUSED'):m.inactive()
+    states['pam-intraday-reference.timer']['ActiveState']='inactive'
+    m.inactive()
+    root=Path(__file__).resolve().parents[3]/'ops/server'
+    for name in ('pam-trial-backup-check.v2.service.in','pam-trial-restore-check.service.in'):
+        text=(root/name).read_text();line=next(s for s in text.splitlines() if s.startswith('Conflicts='))
+        assert 'pam-intraday-reference.timer' in line.split('=',1)[1].split()
+        assert 'pam-intraday-reference.service' not in line.split('=',1)[1].split()
+
+
 def test_failure_category_comes_only_from_this_application_stderr():
     import json
     from pam.config.trial_backup_outcome import application_failure, classify_refusal

@@ -31,7 +31,10 @@ def finish_backup(service_result, *, profile_loader=_profile, exit_status=None, 
             assert_resume_safe(profile)
         elif exit_status not in (None,'0'):
             return False
-        subprocess.run(['systemctl', '--user', '--no-block', 'start', 'pam-trial-monitor.timer', 'pam-scheduler.service'],
+        from pam.jobs.calendar_collection_policy import enabled
+        borrowers=['pam-trial-monitor.timer','pam-scheduler.service']
+        if enabled():borrowers.append('pam-intraday-reference.timer')
+        subprocess.run(['systemctl', '--user', '--no-block', 'start', *borrowers],
             check=True, timeout=10, stdin=subprocess.DEVNULL)
         return True
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):

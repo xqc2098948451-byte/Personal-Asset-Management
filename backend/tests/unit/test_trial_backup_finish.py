@@ -4,9 +4,12 @@ import pytest
 
 
 @pytest.mark.parametrize('legacy_call',[False,True])
-def test_only_verified_refusal_can_resume_original_borrowers(monkeypatch,legacy_call):
+@pytest.mark.parametrize('calendar',[False,True])
+def test_only_verified_refusal_can_resume_original_borrowers(monkeypatch,legacy_call,calendar):
     from pam.config import trial_backup_finish as m
     from pam.config import trial_backup_outcome as outcomes
+    from pam.jobs import calendar_collection_policy as policy
+    monkeypatch.setattr(policy,'enabled',lambda:calendar)
     p = SimpleNamespace(schema_version=2)
     seen=[]
     monkeypatch.setattr(m,'assert_trial_operation_allowed',lambda *a,**k:None)
@@ -18,7 +21,7 @@ def test_only_verified_refusal_can_resume_original_borrowers(monkeypatch,legacy_
     kwargs={} if legacy_call else dict(exit_status='75',invocation='d'*32)
     assert m.finish_backup('success',profile_loader=lambda:p,**kwargs)
     assert seen[:3] == ['receipt','drain','safety']
-    assert seen[3] == ['systemctl','--user','--no-block','start','pam-trial-monitor.timer','pam-scheduler.service']
+    assert seen[3] == ['systemctl','--user','--no-block','start','pam-trial-monitor.timer','pam-scheduler.service']+(['pam-intraday-reference.timer'] if calendar else [])
 
 
 @pytest.mark.parametrize('failure',['receipt','drain','safety'])
