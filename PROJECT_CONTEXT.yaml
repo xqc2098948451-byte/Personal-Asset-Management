@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 4,
-      "summary": "来源/排期/额度未改；本地估值配置显式启用个人金融状态policy，旧capture保持。已接入三阶段本地金融实现，未部署、不新增采集。",
+      "revision": 5,
+      "summary": "现行64345ce后续自然估值已捕获PERSONAL_FINANCIAL_STATE_V1；16定义/15启用及来源/日历/额度未改。既有来源失败仍开放，不凭本次发布补齐来源资格。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -40,21 +40,22 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
           "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json"
+          "docs/evidence/financial-closure-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
         ]
       }
     },
     {
       "id": "holdings",
-      "revision": 4,
-      "summary": "本地签名投资结算同短事务写持仓/现金/成本/收益；总价优先、比例移出成本、失败全回滚。未知结果可同请求重试或持久化撤回封锁迟到提交，已成功不逆转。普通人工校对保留；未部署。",
+      "revision": 5,
+      "summary": "投资结算、总价成本/比例卖出、幂等与撤回已发布；PERSONAL新增三表已原子迁移且旧事实保持。Owner只读结算API验证，真实交易写入仍待用户使用验证。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -69,21 +70,22 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
           "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json"
+          "docs/evidence/financial-closure-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 6,
-      "summary": "Forward hotfix: real weighted-yield bundle uses benchmark.provenance.sources; real frozen context retained via read adapter. Seven targeted API tests pass; protected runtime awaits exact forward recovery with full Owner materialization before service start.",
+      "revision": 7,
+      "summary": "净资产目标、负债覆盖、成本XIRR和三模式试算已发布；修复冻结上下文与真实曲线provenance路径。原生8入口/资源证明、完整Owner读API及自然新policy估值通过；个人参数未设置保持未知。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -100,7 +102,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -114,8 +116,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 4,
-      "summary": "本地投资结算及负债/预算不可变单链；现金/债券自然回款、生活费/剩余定投预占、同日先还后收。本金缺失不当零，预测不写实际现金。API/捕获/合成恢复及前端定向验证，未部署。",
+      "revision": 5,
+      "summary": "负债/预算设置、现金与债券自然回款覆盖已发布，净资产减未偿本金；同日先还后收、固定支出/剩余定投预占保留。实际个人设置未提供，不制造默认负债或金额。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -129,21 +131,22 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PENDING",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
           "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json"
+          "docs/evidence/financial-closure-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 6,
-      "summary": "Forward hotfix: real weighted-yield bundle uses benchmark.provenance.sources; real frozen context retained via read adapter. Seven targeted API tests pass; protected runtime awaits exact forward recovery with full Owner materialization before service start.",
+      "revision": 7,
+      "summary": "前后端已切换64345ce；公网根和8页面、2静态资源严格TLS/哈希通过，新4API匿名403，原生Owner GET200。真实浏览器完整工作流及既有/auth/login直接GET405问题保持待验/待修。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -159,7 +162,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -173,8 +176,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 4,
-      "summary": "本地PERSONAL含投资结算、金融状态与撤回凭据；0016–0018及旧完整迁移前缀/引用链定向验证，含新表新目录合成恢复通过。未执行本轮crypto/现场恢复；实际LOCAL_ONLY/UNKNOWN保持。",
+      "revision": 5,
+      "summary": "七入口含两个备份入口统一64345ce；实际冷装载确认三项新PERSONAL表/模型/合同。复用已迁移schema18，不降级或丢事实；本次无新crypto，下一原日备份/恢复须另验。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -189,21 +192,22 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
           "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json"
+          "docs/evidence/financial-closure-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 6,
-      "summary": "Forward hotfix: real weighted-yield bundle uses benchmark.provenance.sources; real frozen context retained via read adapter. Seven targeted API tests pass; protected runtime awaits exact forward recovery with full Owner materialization before service start.",
+      "revision": 7,
+      "summary": "发布、两处现场API修复、自然估值及剩余边界已同步机器索引/金融详情/证据；离线generate/check及增量校验，不据此声称远端CI或整体验收通过。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -269,7 +273,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-08",
-    "summary": "Financial schema18 and all cold entries verified; protected after Owner API payload-path mismatch. Frozen context and actual weighted-bundle schema regressions now pass; no schema rollback, new crypto, source or trial changes.",
+    "summary": "2026-11-08 22:39北京时间金融前后端64345ce已发布；3服务/5timer、唯一generation96、DB/FK、新policy自然估值和严格公网TLS通过。备份入口已覆盖schema18，新日备份/真实用户操作待验；历史失败、LOCAL_ONLY/UNKNOWN和40/44/WU042/S/E保留。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -286,7 +290,7 @@
     {
       "id": "investment-cash-cost",
       "status": "PARTIAL",
-      "summary": "本地结算/成本/幂等与撤回、PERSONAL闭环已定向验证；尚待精确发布及实际新schema日常备份/页面验收。",
+      "summary": "已发布并完成原生只读/公网/自然估值定向核验；真实用户设置、交易/浏览器交互及首个新schema日备份仍待验证，未通过额外WU/Gate。",
       "refs": [
         "backend/pam/accounts/cashflow.py",
         "docs/context/finance.yaml"
@@ -295,7 +299,7 @@
     {
       "id": "liability-net-assets",
       "status": "PARTIAL",
-      "summary": "本地负债单链、净资产目标与偿债预测已实现；尚待发布与真实参数校对，目标子卡文案/净资产来源日期展开细节保留。",
+      "summary": "已发布并完成原生只读/公网/自然估值定向核验；真实用户设置、交易/浏览器交互及首个新schema日备份仍待验证，未通过额外WU/Gate。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
       ]
@@ -303,7 +307,7 @@
     {
       "id": "bond-trial",
       "status": "PARTIAL",
-      "summary": "本地三模式与成本XIRR、版本/资源限制已验证；尚待原web配额下受限主机检查及实际浏览器验收，不自动部署。",
+      "summary": "已发布并完成原生只读/公网/自然估值定向核验；真实用户设置、交易/浏览器交互及首个新schema日备份仍待验证，未通过额外WU/Gate。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
       ]
@@ -366,7 +370,7 @@
       "frontend": "9454d01a38603b2a58127ce200cf753e5c53852d17eccb6bc85d1b9e6928611a",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0d7c8de95f2a76a1364a7672cc3691271e5388b92cee3587f4c9e0691961dbc0"
+      "references": "0a1878eb27e04e32057751b79b6cdac1c24d317c0a2f989e58e4e7117068eac4"
     }
   }
 }

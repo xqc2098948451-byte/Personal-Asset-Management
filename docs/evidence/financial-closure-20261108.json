@@ -4,8 +4,8 @@
   "workspace": "D:/PAMDIV",
   "branch": "feature/liability-cashflow-coverage-20261108",
   "implementation": "IMPLEMENTED_LOCAL",
-  "deployment": "NOT_DEPLOYED",
-  "runtime_verification": "PENDING",
+  "deployment": "DEPLOYED",
+  "runtime_verification": "TARGETED_VERIFIED_FULL_BROWSER_AND_NEW_DAILY_PENDING",
   "implementation_checkpoint": "716475ec704d3cb7b2f3dc91fc26fff300f64a42",
   "review_fixes_revision": "commit containing this evidence; no server identity implied",
   "scope": [
@@ -172,5 +172,7 @@
       "sha256": "e80186bd933fb8e46a42e484523974ad421e0505e9aa3e0d3b3f42a6949d5302",
       "hash_basis": "LF-normalized source"
     }
-  ]
+  ],
+  "runtime_source": "64345ce0a771f5ec18bcb6b564b532fbf6ca1680",
+  "release_evidence": "docs/evidence/financial-release-20261108.json"
 }
