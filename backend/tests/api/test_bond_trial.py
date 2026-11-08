@@ -1,0 +1,122 @@
+from types import SimpleNamespace
+
+from tests.account_fixtures import post
+from tests.calculation.test_portfolio_trial import data,request
+
+
+def test_trial_context_keeps_real_frozen_asset_context_immutable(monkeypatch):
+    from pam.api import bond_trial
+    from pam.api.common import CurrentAssetReadContext
+    frozen=CurrentAssetReadContext(run_id='captured',strategy_version_id='strategy',data_generation=1,
+        calculated_at='2026-11-08T00:00:00Z',valuation_date='2026-11-08',input_dates=[],
+        manifest=dict(accounts=[],market=[],confirmations=[]),metrics={},assessment={},confirmations={})
+    monkeypatch.setattr(CurrentAssetReadContext,'load',lambda owner:frozen)
+    adapted=bond_trial._context(1)
+    assert adapted.owner_id==1 and adapted.run_id==frozen.run_id and adapted.manifest is frozen.manifest
+    assert not hasattr(frozen,'owner_id')
+
+
+def test_trial_post_is_owner_csrf_read_only_and_binds_context(strategy_owner,strategy_browser,monkeypatch):
+    from pam.api import bond_trial
+    from pam.core.transactions import read_generation
+    monkeypatch.setattr(bond_trial,'_materialize',lambda ctx:data())
+    monkeypatch.setattr(bond_trial.CurrentAssetReadContext,'load',lambda owner:SimpleNamespace(run_id='synthetic',manifest={}))
+    from contextlib import contextmanager
+    @contextmanager
+    def admitted(*args,**kwargs):yield
+    monkeypatch.setattr(bond_trial,'trial_admission',admitted)
+    before=read_generation()
+    body=dict(context_hash=bond_trial.fingerprint(data(),'synthetic'),trial=request('EMPTY'))
+    result=post(strategy_browser,'/api/v1/bonds/trial/',body,'no-mutation')
+    assert result.status_code==200,result.content
+    assert result.json()['data']['purchase_total']=='100.5'
+    assert read_generation()==before
+    body['context_hash']='wrong'
+    assert post(strategy_browser,'/api/v1/bonds/trial/',body,'unused').status_code==409
+    strategy_browser.logout()
+    assert strategy_browser.get('/api/v1/bonds/trial/context/').status_code==403
+
+
+def test_materialization_reads_accepted_sides_and_persisted_terms(all_sources):
+    from tests.integration.test_bond_metric_snapshot import publish
+    from pam.api.bond_trial import _materialize
+    publish(all_sources)
+    result=_materialize(SimpleNamespace(owner_id=all_sources['owner'].pk,run_id='synthetic',manifest=dict(market=[],accounts=[],confirmations=[])))
+    assert len(result['instruments'])==1
+    item=next(iter(result['instruments'].values()))
+    assert item['buy']>0 and item['sell']>0 and item['terms'].code==item['code']
+
+
+def test_materialization_uses_real_weighted_bundle_provenance(all_sources):
+    from decimal import Decimal
+    from tests.integration.test_bond_metric_snapshot import publish
+    from tests.market.test_yield_store import actual_bundle
+    from pam.market.yield_store import build_bundle_payload
+    from pam.api.bond_trial import _materialize
+    publish(all_sources)
+    payload=build_bundle_payload(*actual_bundle())
+    captured=dict(model='yield_benchmark_snapshot',identity='captured-yield',
+        data=dict(payload=payload,business_date=payload['business_date']))
+    ctx=SimpleNamespace(owner_id=all_sources['owner'].pk,run_id='synthetic',
+        manifest=dict(accounts=[],confirmations=[],market=[captured]))
+    result=_materialize(ctx)
+    assert result['curve_identity']=='captured-yield'
+    assert result['benchmark']==Decimal(payload['benchmark']['rate_fraction'])
+    assert set(result['curves'])=={'CYCC000','CYCC021','CYCC023','CYCC024','CYCC84A'}
+    assert all(len(points)==8 for points in result['curves'].values())
+    assert result['curves']['CYCC000'][0]==(Decimal('.25'),Decimal('.011644'))
+
+
+def test_empty_context_does_not_require_a_personal_valuation(strategy_owner,strategy_browser,monkeypatch):
+    from pam.api import bond_trial
+    from pam.api.common import AssetReadError
+    def unavailable(owner):raise AssetReadError('CURRENT_ASSESSMENT_UNAVAILABLE',503)
+    monkeypatch.setattr(bond_trial.CurrentAssetReadContext,'load',unavailable)
+    sample=data();sample.update(missing=[],holdings=[])
+    sample['instruments']['T']['name']='合成债券'
+    monkeypatch.setattr(bond_trial,'_materialize',lambda ctx:sample)
+    result=strategy_browser.get('/api/v1/bonds/trial/context/')
+    assert result.status_code==200,result.content
+
+
+def test_trial_blocks_real_facts_forward_or_captured_contract_conflict():
+    from pam.api.bond_trial import baseline_conflicts
+    assert baseline_conflicts(['old'],['new'],{}, {})==['ACTUAL_HOLDINGS_AHEAD_OF_CAPTURE']
+    assert baseline_conflicts(['same'],['same'],{'T':{'coupon':'2'}},{'T':{'coupon':'3'}})==['CONTRACT_CHANGED:T']
+
+
+def test_materialization_detects_real_holding_revision_ahead_of_capture(all_sources,publication_env):
+    from uuid import uuid4
+    from pam.api.bond_trial import _materialize
+    from pam.accounts.models import BondInstrument,BondHolding,BondHoldingRevision,AccountConfirmation
+    from pam.core.transactions import run_short_write,bump_generation
+    from tests.integration.test_bond_metric_snapshot import publish
+    from pam.market.bond_calculation_terms import term_payload
+    publish(all_sources)
+    owner=publication_env['owner']
+    def seed(previous=None):
+        confirmation=AccountConfirmation.objects.get(owner=owner,module='bond') if previous is None else AccountConfirmation.objects.create(
+            owner=owner,module='bond',period='2026-10',as_of_date=previous.as_of_date,confirmed_at=previous.created_at,
+            source_kind='USER_MANUAL',content_hash='3'*64,preview_id=uuid4(),idempotency_key='ahead',request_hash='4'*64,
+            published_generation=bump_generation(),purpose='MANUAL_CONFIRMATION_V1')
+        holding=previous.holding if previous else BondHolding.objects.create(owner=owner,
+            instrument=BondInstrument.objects.get_or_create(bond_code=all_sources['quote'].snapshot.sides.first().instrument_code)[0])
+        return BondHoldingRevision.objects.create(holding=holding,confirmation=confirmation,previous_revision=previous,
+            logical_entity_type='bond_holding',logical_entity_id=holding.pk,created_at=confirmation.confirmed_at,
+            as_of_date=confirmation.as_of_date,source_timezone='Asia/Shanghai',face_amount_minor=10000,
+            quantity_basis='DIRECT_FACE_AMOUNT',total_cost_minor=10000,operation='REVISE' if previous else 'CREATE')
+    first=run_short_write(seed)
+    ctx=SimpleNamespace(owner_id=owner.pk,run_id='synthetic',manifest=dict(market=[],accounts=[],confirmations=[]))
+    sample=_materialize(ctx);item=next(iter(sample['instruments'].values()))
+    ctx.manifest['accounts']=[dict(reference=dict(entity_type='bond_holding_revision',id=str(first.pk)),
+        entity=dict(bond_code=first.holding.instrument.bond_code),data=dict(operation='CREATE',face_amount_minor=10000,total_cost_minor=10000))]
+    ctx.manifest['market']=[dict(model='bond_metric_snapshot',data=dict(payload=dict(status='READY',terms=term_payload(item['terms']))))]
+    assert _materialize(ctx)['conflicts']==[]
+    second=run_short_write(lambda:seed(first))
+    data=_materialize(ctx)
+    assert data['actual_revisions']==[str(second.pk)]
+    assert data['conflicts']==['ACTUAL_HOLDINGS_AHEAD_OF_CAPTURE']
+
+
+from tests.integration.test_all_source_market_backup import all_sources,env,market_template,history_env
+from tests.calculation.test_publication import publication_env

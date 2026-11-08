@@ -8,6 +8,7 @@ import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
+import InvestmentSettlementForm from '../features/finance/InvestmentSettlementForm.vue'
 import { goldData } from '../features/gold/contracts'
 import { readEnvelope } from '../features/read/contracts'
 import { explain } from '../features/read/format'
@@ -32,6 +33,7 @@ useAutoRefresh(refresh, () => page.busy.value)
   <MarketReferenceCards group="gold" :transport="client" />
   <GoldFundPool ref="pool" :transport="client" @metadata="metadata = $event" />
   <ManualControls ref="manual" contextual module="gold" :transport="client" @saved="refresh" />
+  <InvestmentSettlementForm module="gold" :transport="client" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="value && data">
     <section class="common-card"><h2>持仓与估值</h2>

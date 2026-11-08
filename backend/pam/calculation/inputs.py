@@ -159,12 +159,14 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                    windows=(), data_status=None, data_status_reason=None, execution_policy=(),
                    expected_generation=None, expected_market_generation=None,
                    calculation_closure_enabled=False, yield_benchmark_id=None,
-                   nav_disclosure_policy=None):
+                   nav_disclosure_policy=None, financial_state_enabled=False):
     """Return an immutable persisted capture only after exact inputs are protected.
 
     Callers choose explicit market IDs. History queries and their boundary pins
     occur in this same writer boundary; there is no read-then-pin gap.
     """
+    if type(financial_state_enabled) is not bool:
+        raise ValueError('FINANCIAL_POLICY_BOOLEAN')
     require_utc(valuation_at)
     if type(calculation_closure_enabled) is not bool:
         raise ValueError('CALCULATION_CLOSURE_BOOLEAN')
@@ -205,6 +207,10 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         config = configuration(strategy)
         accounts = account_inputs(owner_id)
         confirmations = confirmation_inputs(owner_id)
+        if financial_state_enabled:
+            from pam.accounts.financial_state import snapshot_financial_state, POLICY as FINANCE_POLICY
+            policy_manifest.update(financial_state_policy=FINANCE_POLICY,
+                financial_state=snapshot_financial_state(owner_id,valuation_date,valuation_at),settled_bond_coupons=[])
         if calculation_closure_enabled:
             from pam.accounts.cashflow import snapshot_cashflow, pending_actual_changes
             from .closure_inputs import POLICY
@@ -232,6 +238,10 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                 else:
                     raise ValueError('CASHFLOW_RECONCILIATION_CHAIN_BOUND')
             policy_manifest['cashflow_actual_revisions'] = sorted(represented)
+            if financial_state_enabled:
+                from pam.accounts.financial_state import coupon_receipts
+                policy_manifest['settled_bond_coupons']=coupon_receipts(policy_manifest['cashflow']['events'],valuation_date,
+                    lambda identity: BondHoldingRevision.objects.filter(pk=identity,holding__owner_id=owner_id).values_list('holding__instrument__bond_code',flat=True).first())
             plans = {str(r.pk): {'fund_id': str(r.fund_id), 'module': r.module}
                 for r in DCAPlan.objects.filter(owner_id=owner_id,
                     pk__in=[r['plan_id'] for r in policy_manifest['cashflow']['events'] if r['plan_id']])}
@@ -365,6 +375,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         if calculation_closure_enabled:
             revisions += tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1)
                 for row in policy_manifest['cashflow']['events'])
+        if financial_state_enabled and policy_manifest['financial_state']:
+            revisions += (RevisionRef('financial_state_revision',UUID(policy_manifest['financial_state']['id']),1),)
         # WU011 explicitly includes market convention revisions in the revision
         # vector. The separate manifest preserves their true market classification.
         revisions += tuple(RevisionRef('bond_instrument_revision', UUID(l['identity']), 1)

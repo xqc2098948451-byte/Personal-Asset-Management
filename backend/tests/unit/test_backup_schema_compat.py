@@ -9,7 +9,8 @@ from pam.backup.schema_compat import (CASH_DETAILS_MIGRATION, DCA_MIGRATION, MET
     DAILY_REFERENCE_MIGRATION, FUND_CHECK_MIGRATION, FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION,
     PURCHASE_TERMS_MIGRATION, BOND_LOTS_MIGRATION, COLLECTION_MIGRATION,
     PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION, FUND_RETURN_MIGRATION,
-    DIVIDEND_RETURN_MIGRATION, DIVIDEND_DATA_MIGRATION, trusted_migrations)
+    DIVIDEND_RETURN_MIGRATION, DIVIDEND_DATA_MIGRATION, CALENDAR_MIGRATION,
+    GOLD_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, trusted_migrations)
 
 
 def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
@@ -22,7 +23,7 @@ def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
 
     assert trusted_migrations(manifest(current))
     # New optional suffixes must be removed before their trusted ancestors.
-    current -= {DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION, FUND_RETURN_MIGRATION, BOND_LOTS_MIGRATION, COLLECTION_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'),
+    current -= {INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION, DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION, FUND_RETURN_MIGRATION, BOND_LOTS_MIGRATION, COLLECTION_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'),
         YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION, DAILY_REFERENCE_MIGRATION,
         FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
     for missing in (set(), {FUND_DISCLOSURE_MIGRATION}, {FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION}, {FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION, REFERENCE_MIGRATION}):
@@ -49,11 +50,11 @@ def test_new_migrations_do_not_authorize_missing_guards_or_fund_schema_holes():
                     {FUND_CHECK_MIGRATION, DAILY_REFERENCE_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION,
                      YIELD_MIGRATION, YIELD_RUNTIME_MIGRATION, WEIGHTED_MODE_MIGRATION}):
         if FUND_CHECK_MIGRATION in removed:
-            removed = removed | {BOND_LOTS_MIGRATION, PURCHASE_TERMS_MIGRATION}
+            removed = removed | {INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, BOND_LOTS_MIGRATION, PURCHASE_TERMS_MIGRATION}
         if DAILY_REFERENCE_MIGRATION in removed:
             removed = removed | {FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
         if MAINLAND_REFERENCE_MIGRATION in removed or INTRADAY_REFERENCE_MIGRATION in removed:
-            removed = removed | {DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION,
+            removed = removed | {CALENDAR_MIGRATION, GOLD_MIGRATION, DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION,
                                  FUND_RETURN_MIGRATION, COLLECTION_MIGRATION, PRODUCT_SUMMARY_MIGRATION}
         assert trusted_migrations(manifest(current - removed))
     for required in (YIELD_MIGRATION, FUND_DISCLOSURE_MIGRATION, METRIC_MIGRATION, STRATEGY_V2_MIGRATION,
@@ -67,6 +68,7 @@ def test_actual_pre_cash_kind_backup_schema_remains_readable_after_cashflow_upgr
     old = json.loads((Path(__file__).parents[1] / 'fixtures' / 'backup-pre-cash-kind-migrations.json').read_text())
     current = set(MigrationLoader(None).disk_migrations)
     assert set(map(tuple, old)) == current - {
+        INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION,
         BOND_LOTS_MIGRATION, COLLECTION_MIGRATION,
         DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION,
         FUND_RETURN_MIGRATION,('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'), CASHFLOW_MIGRATION, WORKDAY_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION,
@@ -82,5 +84,13 @@ def test_bond_lots_suffix_accepts_pre_lots_schema_but_no_dependency_hole():
     migration = ('accounts', '0015_bond_purchase_lots')
     assert migration in current
     encode = lambda rows: [list(row) for row in sorted(rows)]
-    assert trusted_migrations(encode(current - {migration}))
+    assert trusted_migrations(encode(current - {migration, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION}))
     assert not trusted_migrations(encode(current - {PURCHASE_TERMS_MIGRATION}))
+
+
+def test_investment_suffix_rejects_a_hole_in_its_cash_or_lots_dependency():
+    current = set(MigrationLoader(None).disk_migrations)
+    encode = lambda rows: [list(row) for row in sorted(rows)]
+    assert trusted_migrations(encode(current - {INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION}))
+    for missing in (BOND_LOTS_MIGRATION, CASHFLOW_MIGRATION):
+        assert not trusted_migrations(encode(current - {missing}))

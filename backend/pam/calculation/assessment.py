@@ -57,6 +57,7 @@ class AssessmentCalculation:
     risk: RiskEvaluation
     rebalance_manifest: str
     cashflow_manifest: str = '{}'
+    financial_manifest: str = '{}'
 
 
 def calculate(capture):
@@ -179,7 +180,7 @@ def calculate(capture):
                 if ready:
                     cost_refs = (revision, EntityRef('bond_metric_observation', UUID(derived['identity']), 1))
                     try:
-                        cost_value = calculate_cost_xirr(from_payload(payload['terms']), data['purchase_lots'], ctx.valuation_date)
+                        cost_value = calculate_cost_xirr(from_payload(payload['terms']), data['purchase_lots'], ctx.valuation_date,ignore_zero_lots=p.get('financial_state_policy')=='PERSONAL_FINANCIAL_STATE_V1')
                         cost_reason, detail = None, None
                     except (ValueError, DecimalException) as exc:
                         detail = str(exc)
@@ -220,7 +221,7 @@ def calculate(capture):
                         metrics[key+'.cashflow.'+str(payment)]=make_metric(ctx,cash_amount,'CNY',qdates,refs,
                             inputs={'derived_snapshot':derived['identity'],'contractual_payment_date':str(payment),'unadjusted':True})
             bond_results.append(dict(value=value,face=face,cost=decimal_scaled(data['total_cost_minor'],2),
-                refs=refs,dates=qdates,payload=payload,ready=ready,key=key))
+                refs=refs,dates=qdates,payload=payload,ready=ready,key=key,lots=data.get('purchase_lots')))
             positions.append(ValuedPosition(revision, 'bond', value, 'CNY', qdates, refs, value is not None,
                 None, None, None, reason, calculation_context_hash=ctx.input_hash))
     # New captures bind this output shape into their existing version profile.
@@ -255,7 +256,33 @@ def calculate(capture):
         goal[name] = None if goal[name] is None else Decimal(goal[name])
     for name in ('target_date', 'age_reference_date'):
         goal[name] = None if goal[name] is None else date.fromisoformat(goal[name])
-    assessed_goal = assess_goal(ctx, allocation, GoalDefinition(ctx.strategy_version_ref, **goal))
+    financial={}
+    net=None
+    from pam.accounts.financial_state import POLICY as FINANCE_POLICY
+    if p.get('financial_state_policy')==FINANCE_POLICY:
+        from .liabilities import outstanding_principal, forecast_liabilities
+        snapshot=p.get('financial_state')
+        state=None if snapshot is None else snapshot['payload']
+        principal=outstanding_principal(state)
+        value=None if principal is None or allocation.personal_total.value is None else allocation.personal_total.value-Decimal(principal)/100
+        net=make_metric(ctx,value,'CNY',allocation.personal_total.input_dates,allocation.personal_total.provenance,
+            inputs={'policy':FINANCE_POLICY,'financial_state':snapshot,'gross_hash':allocation.personal_total.input_hash},
+            reason=Reason.INPUT_MISSING if value is None else None)
+        metrics['finance.net_assets']=net
+        flows=[] if all(b['ready'] for b in bond_results if b['face']) else None
+        if flows is not None:
+            from pam.market.bond_calculation_terms import from_payload
+            for bond in bond_results:
+                if bond['face']:
+                    for day,amount in from_payload(bond['payload']['terms']).cashflows:
+                        flows.append(dict(code=bond['payload']['terms']['code'],date=day.isoformat(),amount_minor=int((amount*bond['face']).quantize(Decimal('1'),rounding='ROUND_HALF_UP'))))
+        balance=cashflow.get('balance')
+        fixed=allocation.monthly_fixed_expense.value
+        financial=forecast_liabilities(state,None if balance is None else int(balance*100),
+            None if fixed is None else int(fixed*100),flows,ctx.valuation_date,settled_coupons=p.get('settled_bond_coupons',()))
+        financial.update(financial_state_id=None if snapshot is None else snapshot['id'],
+            valuation_date=ctx.valuation_date.isoformat(),cashflow_date_basis='CONTRACTUAL_UNADJUSTED_ESTIMATE')
+    assessed_goal = assess_goal(ctx, allocation, GoalDefinition(ctx.strategy_version_ref, **goal),current_assets=net)
     if closure:
         from .goals import cash_living_expense_coverage
         metrics['goal.cash_coverage_months'] = cash_living_expense_coverage(ctx,
@@ -343,6 +370,18 @@ def calculate(capture):
             metrics['bond_portfolio.'+name]=make_metric(ctx,portfolio[name],unit,bond_dates,all_bond_refs,
                 inputs={'aggregation':'WU011_FULL_COVERAGE_MARKET_VALUE_WEIGHTED','compatible_yield_basis':compatible},
                 reason=Reason.INPUT_MISSING if portfolio[name]is None else None)
+    if p.get('financial_state_policy')==FINANCE_POLICY:
+        from .bonds.portfolio_trial import portfolio_cost_return
+        from pam.market.bond_calculation_terms import from_payload
+        rate=None;cost_detail='PORTFOLIO_COST_COVERAGE_MISSING'
+        if facts_complete and all(r['ready'] for r in bond_results if r['face']):
+            try:
+                rate=portfolio_cost_return([(from_payload(r['payload']['terms']),r['lots']) for r in bond_results if r['face']],ctx.valuation_date)
+                cost_detail=None
+            except (ValueError,DecimalException) as exc:cost_detail=str(exc)
+        metrics['bond_portfolio.cost_xirr']=make_metric(ctx,rate,'DECIMAL_RATE',bond_dates,all_bond_refs,
+            inputs={'method':'MERGED_ACT365_COST_CASHFLOWS_V1','positions':[(r['key'],r['lots']) for r in bond_results],
+                'reason':cost_detail},reason=Reason.COST_BASIS_UNRESOLVED if rate is None else None)
     benchmark_metric = None
     if closure:
         bounds = (parameter('bond.duration.lower'), parameter('bond.duration.upper'))
@@ -431,4 +470,4 @@ def calculate(capture):
         funding_order=['NEW_CASH', 'COUPON_OR_MATURITY', 'EXISTING_ASSETS'], assessment_only=True,
         cashflows_received=False, intended_attributions=packed(allocation.intended_attributions)))
     return AssessmentCalculation(capture.pk, ctx, capture.input_hash, tuple(sorted(metrics.items())), tuple(rules), risk,
-        rebalance, json_text(packed(cashflow)))
+        rebalance, json_text(packed(cashflow)), json_text(financial))

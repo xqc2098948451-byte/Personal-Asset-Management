@@ -1,0 +1,36 @@
+name: Project context consistency
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  context:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Standalone targeted tests, no product dependencies
+        run: python -m unittest discover -s ops/tests -p test_project_context.py -q
+      - name: Validate structure and mechanical freshness
+        run: python ops/project_context.py check
+      - name: Validate changed module reviews
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]]; then
+            echo 'Explicit bootstrap/manual run: no predecessor context to compare; structural validation above remains required.'
+          elif git cat-file -e "$BASE_SHA:PROJECT_CONTEXT.yaml"; then
+            python ops/project_context.py check --base "$BASE_SHA"
+          else
+            git cat-file -e "$BASE_SHA^{commit}"
+            echo 'Explicit first-index publication: predecessor commit has no context; structural validation above remains required.'
+          fi

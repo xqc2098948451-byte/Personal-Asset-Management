@@ -363,7 +363,7 @@ def accepted_input_config(profile, context, *, at):
         from pam.market.yield_models import YieldBenchmarkSnapshot
         benchmark = YieldBenchmarkSnapshot.objects.filter(business_date__lte=at.astimezone(ZoneInfo('Asia/Shanghai')).date(),
             captured_at__lte=at).order_by('-business_date', '-captured_at', '-id').values_list('id', flat=True).first()
-        closure_inputs = dict(calculation_closure_enabled=True, yield_benchmark_id=benchmark)
+        closure_inputs = dict(calculation_closure_enabled=True, yield_benchmark_id=benchmark, financial_state_enabled=True)
     return dict(owner_id=profile.synthetic_owner_id, strategy_version_id=strategy.pk,
         valuation_date=at.astimezone(ZoneInfo('Asia/Shanghai')).date(), valuation_at=at,
         observation_ids=tuple(sorted(set(ids), key=str)), data_status=state,data_status_reason=reason,

@@ -169,11 +169,11 @@ class GoalAssessment:
     assumptions: GoalDefinition
 
 
-def assess_goal(context: CalculationContext, allocation: AllocationResult, goal: GoalDefinition) -> GoalAssessment:
+def assess_goal(context: CalculationContext, allocation: AllocationResult, goal: GoalDefinition, *, current_assets=None) -> GoalAssessment:
     _require_goal_strategy(context, goal)
     if not isinstance(goal, GoalDefinition) or not isinstance(allocation, AllocationResult):
         raise TypeError("Typed goal and allocation required.")
-    current, emergency = allocation.personal_total, allocation.emergency_cash
+    current, emergency = current_assets if current_assets is not None else allocation.personal_total, allocation.emergency_cash
     for source in (current, emergency):
         if source.context != context or source.unit != "CNY":
             raise ValueError("Goal needs same-context CNY personal assets and emergency cash.")
@@ -201,6 +201,8 @@ def assess_goal(context: CalculationContext, allocation: AllocationResult, goal:
     if reason is None and time.value > ZERO:
         reason = (Reason.RETURN_MISSING if goal.planning_return is None else
                   Reason.CONTRIBUTION_MISSING if goal.annual_contribution is None else None)
+    if reason is None and current.value < ZERO:
+        reason = Reason.NEGATIVE_NET_ASSET_PATH
     projected, points = None, []
     if reason is None:
         try:

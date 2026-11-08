@@ -104,7 +104,7 @@ def _prepare(calculation, capture):
                     reason=m.not_evaluated_reason, unit=m.unit, input_hash=m.input_hash) for name, m in calculation.metrics}),
             context_hash=capture.context_hash, input_hash=capture.input_hash,
             market_generation=manifest['market_generation'], windows=manifest['windows'],
-            cashflow=json.loads(calculation.cashflow_manifest)))
+            cashflow=json.loads(calculation.cashflow_manifest), financial=json.loads(calculation.financial_manifest)))
     metric_rows = [dict(metric_key=name, value=None if metric.value is None else
         json.loads(canonical_json(metric.value))['$decimal'], unit=metric.unit, state=metric.state,
         not_evaluated_reason=metric.not_evaluated_reason, as_of_date=metric.as_of_date,
@@ -226,4 +226,4 @@ class CurrentAssessmentView:
                 known_findings=a.known_findings, unknown_rules=a.unknown_rules,
                 not_applicable_rules=a.not_applicable_rules, info_items=a.info_items, current_findings=current),
             data_evaluation=a.data_evaluation, coverage=a.coverage, rebalance_assessment=a.rebalance,
-            cashflow=compact.get('cashflow', {}))
+            cashflow=compact.get('cashflow', {}), financial=compact.get('financial', {}))

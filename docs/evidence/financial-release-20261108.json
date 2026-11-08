@@ -1,0 +1,32 @@
+{
+  "kind": "FinancialReleaseVerification",
+  "as_of": "2026-11-08",
+  "deployment": "PROTECTED_PENDING_FORWARD_FIX",
+  "source": "36e9f7fb78346a4a2e77aab4c748291f94213dcf",
+  "attempted_operation": "85a582fb5f1e42bcb72466f7e45bcee8",
+  "migrations": "accounts0016-0018 APPLIED_ATOMIC",
+  "old_facts_preserved": true,
+  "quick_check": "ok",
+  "foreign_key_errors": 0,
+  "native_before": 9,
+  "native_after": 7,
+  "error": "Wrong benchmark.sources access; actual serialized sources are benchmark.provenance.sources",
+  "fix": "explicit existing provenance path; immutable read adapter retained",
+  "targeted_regression": {
+    "frozen_context_red": true,
+    "real_weighted_bundle_red": true,
+    "green_tests": 7,
+    "seconds": 43.58
+  },
+  "prior_preflight_attempts": [
+    "73bff0e33a454840bbfc8095938af821 exit75 no business transition",
+    "f426e75ece9d4ab9b2508191437cfe98 exit75 no business transition"
+  ],
+  "host_business_active": false,
+  "new_crypto": false,
+  "new_sources": false,
+  "shutdown": false,
+  "private_evidence_root": "D:\\Asset Manage\\pam-financial-release-20261108",
+  "runtime_source": "1e56ea8fc1a5258da0d7ac9cdf8e077410104460",
+  "latest_attempt": "c19d0d7eef104ce7af1cc58522ed1776"
+}

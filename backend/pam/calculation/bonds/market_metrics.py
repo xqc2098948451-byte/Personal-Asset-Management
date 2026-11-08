@@ -8,6 +8,7 @@ from calendar import monthrange
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal,localcontext
+from .budget import check_budget
 
 VERSION='CN_CONTRACTUAL_DATE_CASHFLOW_V1'
 ZERO,ONE,HUNDRED=Decimal(0),Decimal(1),Decimal(100)
@@ -81,6 +82,7 @@ def _price_and_sensitivity(mode,frequency,flows,yield_rate):
     if base<=0:raise ValueError('BOND_YIELD_DOMAIN')
     price=sensitivity=ZERO
     for time,value in flows:
+        check_budget()
         discount=base**(-time);present=value*discount
         price+=present;sensitivity+=present*time/(frequency*base)
     return price,sensitivity

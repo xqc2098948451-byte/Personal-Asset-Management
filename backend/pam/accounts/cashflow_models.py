@@ -46,7 +46,10 @@ class CashflowEvent(ImmutableModel):
             models.CheckConstraint(condition=(models.Q(kind='RECONCILE_INVESTMENT', simulation__isnull=False,
                                                        actual_revision_id__isnull=False)
                 | models.Q(kind='CANCEL_SIMULATION', simulation__isnull=False, actual_revision_id__isnull=True)
-                | ~models.Q(kind__in=('RECONCILE_INVESTMENT', 'CANCEL_SIMULATION')) & models.Q(simulation__isnull=True,
+                | models.Q(kind__in=('INVESTMENT_BUY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION'),
+                           simulation__isnull=True, actual_revision_id__isnull=False)
+                | ~models.Q(kind__in=('RECONCILE_INVESTMENT', 'CANCEL_SIMULATION', 'INVESTMENT_BUY',
+                    'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION')) & models.Q(simulation__isnull=True,
                                                                   actual_revision_id__isnull=True)),
                                    name='accounts_cashflow_reference_shape'),
         ]

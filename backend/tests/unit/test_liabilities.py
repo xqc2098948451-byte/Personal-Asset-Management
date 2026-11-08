@@ -1,0 +1,88 @@
+from datetime import date
+
+import pytest
+
+from pam.accounts.financial_state import normalize_financial_state
+from pam.calculation.liabilities import forecast_liabilities, net_asset_amount
+
+
+def state(**changes):
+    value = dict(as_of='2026-11-08', liabilities_confirmed=True, liabilities=[],
+        include_cash=True, include_bonds=True, salary_minor=100000, salary_day=15,
+        salary_in_balance=False, monthly_dca_minor=20000, remaining_dca_minor=10000,
+        remaining_dca_month='2026-11')
+    value.update(changes)
+    return normalize_financial_state(value)
+
+
+def debt(**changes):
+    value = dict(id='loan-1', name='合成贷款', principal_minor=120000,
+        payment_minor=11000, first_due='2026-11-15', count=12, paid_count=0)
+    value.update(changes)
+    return value
+
+
+def test_unset_liabilities_are_not_zero_and_net_assets_can_be_negative():
+    assert net_asset_amount(10000, None) is None
+    assert net_asset_amount(10000, state(liabilities=[debt()])) == -110000
+    assert net_asset_amount(10000, state()) == 10000
+
+
+def test_principal_is_not_sum_of_interest_inclusive_payments():
+    s = state(liabilities=[debt()])
+    assert s['liabilities'][0]['principal_minor'] == 120000
+    r = forecast_liabilities(s, 100000, 5000, [], date(2026, 11, 8))
+    assert r['outstanding_principal_minor'] == 120000
+    assert r['payments'][0]['amount_minor'] == 11000
+
+
+def test_same_day_salary_follows_repayment_and_month_start_reserves():
+    s = state(liabilities=[debt(count=1)])
+    r = forecast_liabilities(s, 20000, 5000, [], date(2026, 11, 8))
+    assert r['payments'][0]['available_before_minor'] == 5000
+    assert r['payments'][0]['shortfall_minor'] == 6000
+
+
+def test_overdue_never_disappears_and_matured_bond_not_counted_twice():
+    s = state(liabilities=[debt(first_due='2026-10-01', count=2)])
+    r = forecast_liabilities(s, 50000, 0, [{'date':'2026-11-01','amount_minor':10000}], date(2026, 11, 8))
+    assert all(p['overdue'] for p in r['payments'])
+    assert r['payments'][-1]['available_before_minor'] == 40000
+    assert r['payments'][-1]['same_day_count']==2
+
+
+def test_asset_switches_and_missing_budget_are_explicit():
+    s = state(include_cash=False, liabilities=[debt(count=1)])
+    r = forecast_liabilities(s, 900000, 0, [{'date':'2026-11-14','amount_minor':20000}], date(2026, 11, 8))
+    assert r['payments'][0]['available_before_minor'] == 10000
+    assert forecast_liabilities(state(remaining_dca_month='2026-10'), 10000, 0, [], date(2026,11,8))['state'] == 'UNKNOWN'
+    assert forecast_liabilities(state(), None, 0, [], date(2026,11,8))['state'] == 'UNKNOWN'
+
+
+def test_cross_month_reserves_salary_already_received_and_date_clamping():
+    s = state(salary_in_balance=True, salary_day=31, liabilities=[debt(first_due='2026-12-01', count=1)])
+    r = forecast_liabilities(s, 100000, 5000, [], date(2026,11,8))
+    assert r['payments'][0]['available_before_minor'] == 60000
+
+
+def test_same_day_debts_share_total_shortfall_without_id_priority():
+    s=state(salary_minor=0,monthly_dca_minor=0,remaining_dca_minor=0,
+        liabilities=[debt(id='a',count=1),debt(id='b',count=1)])
+    r=forecast_liabilities(s,11000,0,[],date(2026,11,8))
+    assert {p['shortfall_minor'] for p in r['payments']}=={11000}
+    assert {p['available_before_minor'] for p in r['payments']}=={11000}
+    assert {p['same_day_total_minor'] for p in r['payments']}=={22000}
+
+
+def test_received_coupon_is_not_added_to_available_cash_again():
+    s=state(salary_minor=0,monthly_dca_minor=0,remaining_dca_minor=0,
+        liabilities=[debt(count=1,first_due='2026-11-09')])
+    r=forecast_liabilities(s,10000,0,[dict(code='T',date='2026-11-08',amount_minor=10000)],date(2026,11,8),
+        settled_coupons=[dict(code='T',date='2026-11-08',amount_minor=10000)])
+    assert r['payments'][0]['available_before_minor']==10000
+
+
+@pytest.mark.parametrize('changes', [dict(principal_minor=True),dict(count=2001),dict(paid_count=13),dict(payment_minor=-1)])
+def test_reject_inexact_unbounded_or_invalid_schedule(changes):
+    with pytest.raises(ValueError):
+        state(liabilities=[debt(**changes)])

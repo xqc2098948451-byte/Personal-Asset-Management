@@ -1,0 +1,176 @@
+{
+  "kind": "FinancialClosureLocalVerification",
+  "as_of": "2026-11-08",
+  "workspace": "D:/PAMDIV",
+  "branch": "feature/liability-cashflow-coverage-20261108",
+  "implementation": "IMPLEMENTED_LOCAL",
+  "deployment": "NOT_DEPLOYED",
+  "runtime_verification": "PENDING",
+  "implementation_checkpoint": "716475ec704d3cb7b2f3dc91fc26fff300f64a42",
+  "review_fixes_revision": "commit containing this evidence; no server identity implied",
+  "scope": [
+    "investment settlement and proportional cost",
+    "liability cashflow and net asset goal",
+    "portfolio cost XIRR and ADD/EMPTY/RIDE trials"
+  ],
+  "targeted_backend": {
+    "result": "PASS",
+    "tests": 196,
+    "seconds": 675.62,
+    "files": [
+      "backend/tests/unit/test_investment_settlement.py",
+      "backend/tests/unit/test_investment_archive.py",
+      "backend/tests/unit/test_liabilities.py",
+      "backend/tests/unit/test_financial_chain.py",
+      "backend/tests/unit/test_bond_trial_admission.py",
+      "backend/tests/unit/test_backup_schema_compat.py",
+      "backend/tests/unit/test_calculation_closure_backup.py",
+      "backend/tests/calculation/test_goals.py",
+      "backend/tests/calculation/test_portfolio_trial.py",
+      "backend/tests/api/test_investment_settlement.py",
+      "backend/tests/api/test_financial_state.py",
+      "backend/tests/api/test_bond_trial.py",
+      "backend/tests/api/test_cashflow_commands.py",
+      "backend/tests/database/test_fund_confirmation.py",
+      "backend/tests/api/test_confirmation_challenge.py",
+      "backend/tests/integration/test_investment_personal_backup.py"
+    ]
+  },
+  "targeted_frontend": {
+    "result": "PASS",
+    "tests": 189,
+    "files": 12
+  },
+  "typecheck": "PASS",
+  "build": "PASS; existing large bundle warning retained",
+  "migration_model_drift": "PASS; no changes detected, isolated local path",
+  "context": {
+    "tests": 22,
+    "result": "PASS",
+    "generate_and_incremental_check_base": "3dcbc87; regenerated after final docs"
+  },
+  "personal_roundtrip": "PASS includes investment settlement, financial state, abandoned preview, captured financial policy, native immutable guards and FK integrity; synthetic new directory only",
+  "review": {
+    "range": "3dcbc87..716475e",
+    "independent_rounds": 1,
+    "initial": {
+      "critical": 0,
+      "important": 8,
+      "minor": 2,
+      "verdict": "fix required"
+    },
+    "one_fix_pass": true,
+    "fixes": [
+      {
+        "id": "R1",
+        "summary": "Bind already received coupons to immutable revision/code and remove duplicate forecast cash",
+        "verification": "RED to GREEN; pure forecast, real synthetic capture and archive tamper rejection"
+      },
+      {
+        "id": "R2",
+        "summary": "Same-day debts share one total funding shortfall without ID priority",
+        "verification": "RED to GREEN pure forecast"
+      },
+      {
+        "id": "R3",
+        "summary": "Reject current holdings or contracts ahead of captured trial baseline",
+        "verification": "RED to GREEN; persisted actual revision query and forward-change test PASS"
+      },
+      {
+        "id": "R4",
+        "summary": "20 buy rows, 32 nonzero codes, 256 total lots, 5 second cooperative budget and owner cross-process admission",
+        "verification": "RED to GREEN; aggregate bound, cancellation, actual child process contention and retry throttle"
+      },
+      {
+        "id": "R5",
+        "summary": "Canonical save comparison, known rejection draft preservation and local invalid-input recovery",
+        "verification": "RED to GREEN frontend, including incomplete date before send"
+      },
+      {
+        "id": "R6",
+        "summary": "Single connected financial state chain",
+        "verification": "RED to GREEN native raw insert and archive rejection"
+      },
+      {
+        "id": "R7",
+        "summary": "Exact retry or durable abandoned-preview fence; completed trades never reversed",
+        "verification": "RED to GREEN API/frontend and PERSONAL roundtrip; accounts0018"
+      },
+      {
+        "id": "R8",
+        "summary": "Market-only EMPTY mode without personal published valuation",
+        "verification": "RED to GREEN Owner API"
+      },
+      {
+        "id": "M1_RECLASSIFIED_IMPORTANT",
+        "summary": "Ignore only fully zero residual lots under new policy, preserve legacy behavior and zero-face nonzero-cost errors",
+        "verification": "RED to GREEN cost tests"
+      }
+    ],
+    "deferred_minor": "Goal subcard current-asset wording and net-asset date/provenance expansion; state hash bound, no numeric effect found",
+    "second_review": "NOT_RUN"
+  },
+  "bounded_sample": {
+    "kind": "SYNTHETIC_ONLY",
+    "positions": 32,
+    "lots": 32,
+    "years_per_bond": 8,
+    "mode": "RIDE",
+    "seconds_with_tracemalloc": 0.0676,
+    "python_traced_peak_bytes": 204665,
+    "scenario_state": "READY",
+    "database_calls": 0,
+    "source_requests": 0
+  },
+  "pending": [
+    "exact server release/backup provider pins and accounts0016-0018",
+    "real web quota worst-case and sidecar permissions; cooperative deadline does not interrupt blocked IO",
+    "actual authenticated browser/mobile/keyboard workflow",
+    "new-schema daily backup and independent copy delivery",
+    "deferred minor presentation detail"
+  ],
+  "no_full_test": true,
+  "no_shutdown": true,
+  "no_live_database_or_source_requests": true,
+  "no_crypto_or_live_restore": true,
+  "no_live_mutations": true,
+  "formal_progress": "40/44 unchanged",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "trial_start": "2026-10-29T16:08:51.590327Z",
+  "trial_end": "2026-11-29T16:08:51.590327Z",
+  "production_authorized": false,
+  "local_frontend_artifacts": [
+    {
+      "path": "frontend/dist/assets/index-CrLNOf3m.js",
+      "sha256": "90182e8d19c91c980307a3a29befad7a07647fc58f799975eb1e1cd2c9bf8e80",
+      "bytes": 2582681
+    },
+    {
+      "path": "frontend/dist/assets/index-DASSnwAI.css",
+      "sha256": "55c6daa1d285e779525ea5ec46ee1ac56851bc6e5b08cc1cebfac82bbe828f39",
+      "bytes": 400706
+    },
+    {
+      "path": "frontend/dist/index.html",
+      "sha256": "1494b1dc9c8ee92ef1a2cb3e011ff857dc09030e9d7a9f3697ae5e3aafb5da2e",
+      "bytes": 424
+    }
+  ],
+  "accounts_migration_artifacts": [
+    {
+      "path": "backend/pam/accounts/migrations/0016_investment_settlement.py",
+      "sha256": "2d691edce6fd65943f71cea2836870ef3160e06e38dda832b8dda020844ed808",
+      "hash_basis": "LF-normalized source"
+    },
+    {
+      "path": "backend/pam/accounts/migrations/0017_financial_state.py",
+      "sha256": "ea1062d3da53bce5ccece70ad649399682cfa41ddea89dde5f89b54f9deb3d60",
+      "hash_basis": "LF-normalized source"
+    },
+    {
+      "path": "backend/pam/accounts/migrations/0018_investment_resolution.py",
+      "sha256": "e80186bd933fb8e46a42e484523974ad421e0505e9aa3e0d3b3f42a6949d5302",
+      "hash_basis": "LF-normalized source"
+    }
+  ]
+}

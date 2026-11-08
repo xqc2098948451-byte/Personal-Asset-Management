@@ -14,7 +14,8 @@ from pam.calculation.context import arithmetic
 
 SCHEMA = 'cashflow-v1'
 KINDS = ('BASELINE', 'INCOME', 'EXPENSE', 'BALANCE_CHECK', 'SALARY',
-         'SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN', 'SIMULATED_INVESTMENT', 'RECONCILE_INVESTMENT', 'CANCEL_SIMULATION')
+         'SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN', 'SIMULATED_INVESTMENT', 'RECONCILE_INVESTMENT', 'CANCEL_SIMULATION',
+         'INVESTMENT_BUY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION')
 MAX_EVENTS = 10000
 
 
@@ -66,6 +67,10 @@ def _project_cashflow(snapshot, valuation_date):
         if kind not in KINDS or type(minor) is not int or not 0 <= minor <= INT64_MAX:
             raise ValueError('Invalid exact cashflow event.')
         value = Decimal(minor) / 100
+        if kind in ('INVESTMENT_BUY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION'):
+            if not row['actual_revision_id'] or row['actual_revision_id'] in actual or row['plan_id'] or row['simulation_id']:
+                raise ValueError('Unique confirmed investment revision required.')
+            actual.append(row['actual_revision_id'])
         this_month = business_date.strftime('%Y-%m') == valuation_date.strftime('%Y-%m')
         if kind in ('SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN'):
             if minor <= 0 or not row.get('plan_id') or not row.get('plan_revision_id'):
@@ -87,7 +92,7 @@ def _project_cashflow(snapshot, valuation_date):
             last_check = {'as_of_date': row['as_of_date'], 'actual': value,
                           'simulated': balance, 'difference': value - balance}
             balance, check_available = value, row['as_of_date']
-        elif kind in ('INCOME', 'SALARY'):
+        elif kind in ('INCOME', 'SALARY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION'):
             if kind == 'SALARY':
                 if check_available != row['as_of_date']:
                     raise ValueError('An unused same-day pre-salary balance check is required.')
@@ -95,7 +100,7 @@ def _project_cashflow(snapshot, valuation_date):
             balance += value
             if this_month:
                 income = (income or Decimal(0)) + value
-        elif kind in ('EXPENSE', 'SIMULATED_INVESTMENT'):
+        elif kind in ('EXPENSE', 'SIMULATED_INVESTMENT', 'INVESTMENT_BUY'):
             if kind == 'SIMULATED_INVESTMENT':
                 plan = plans.get(row.get('plan_id'))
                 if plan is None or not plan['enabled'] or not row.get('plan_revision_id') or minor <= 0:
@@ -220,6 +225,8 @@ def record_cashflow(*, owner, value, write_guard=None):
     if not isinstance(value, dict) or set(value) != required:
         raise ConfirmationError('INVALID_CASHFLOW_REQUEST')
     kind = value['kind']
+    if kind in ('INVESTMENT_BUY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION'):
+        raise ConfirmationError('INVESTMENT_CONFIRMATION_REQUIRED')
     if kind not in KINDS or type(value['base_generation']) is not int or not 0 <= value['base_generation'] <= INT64_MAX:
         raise ConfirmationError('INVALID_CASHFLOW_REQUEST')
     try:

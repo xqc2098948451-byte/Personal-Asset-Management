@@ -1,0 +1,372 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Personal-Asset-Management",
+    "purpose": "个人资产估值、采集、策略与非生产试运行；先读本索引，再按任务读取对应模块。"
+  },
+  "authority": {
+    "summary": "本文件是可校验导航及带日期摘要，不授予采集/恢复/清理/部署权限。当前Owner精确指令优先；代码、已发布基线、实际回执分别核对。历史机器地图不等于当前运行版本。",
+    "refs": [
+      "docs/PROJECT_GOVERNANCE.md",
+      "docs/DEVELOPMENT_STATUS.md",
+      "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml"
+    ]
+  },
+  "reading_order": [
+    "PROJECT_CONTEXT.yaml",
+    "AGENTS.md",
+    "docs/context/finance.yaml"
+  ],
+  "read_policy": "金融任务才读finance；按modules.refs进入相关源码/测试，状态任务读取DEVELOPMENT_STATUS最新相关段；不要默认全读历史大文件。摘要过期先查差异，不据旧值执行主机操作。",
+  "data_flow": "既定来源/官方日历 → 独立采集通道/同源节流 → 校验/不可变原文与版本入库 → 同批捕获账户/策略/行情 → 纯计算和持久化估值 → Owner API → Vue页面。刷新GET不采集、不保存。",
+  "modules": [
+    {
+      "id": "collection",
+      "revision": 4,
+      "summary": "来源/排期/额度未改；本地估值配置显式启用个人金融状态policy，旧capture保持。已接入三阶段本地金融实现，未部署、不新增采集。",
+      "source_paths": [
+        "backend/pam/jobs/",
+        "backend/pam/market/"
+      ],
+      "refs": [
+        "backend/pam/jobs/collection_schedule.py",
+        "backend/pam/jobs/collection_resources.py",
+        "backend/pam/jobs/report_collection_schedule.py",
+        "backend/pam/market/fee_monthly_policy.py",
+        "backend/pam/market/calendar_runtime.py",
+        "backend/tests/jobs/",
+        "docs/implementation/CALENDAR-BOUND-SCHEDULE-CAPACITY-20261107.md"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "PARTIAL",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
+          "docs/evidence/financial-closure-20261108.json"
+        ]
+      }
+    },
+    {
+      "id": "holdings",
+      "revision": 4,
+      "summary": "本地签名投资结算同短事务写持仓/现金/成本/收益；总价优先、比例移出成本、失败全回滚。未知结果可同请求重试或持久化撤回封锁迟到提交，已成功不逆转。普通人工校对保留；未部署。",
+      "source_paths": [
+        "backend/pam/accounts/",
+        "frontend/src/features/manual/"
+      ],
+      "refs": [
+        "backend/pam/accounts/funds.py",
+        "backend/pam/accounts/bonds.py",
+        "backend/pam/accounts/confirmation.py",
+        "backend/pam/accounts/api.py",
+        "backend/tests/database/",
+        "backend/tests/api/test_bond_purchase_lots.py"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "PARTIAL",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
+          "docs/evidence/financial-closure-20261108.json"
+        ]
+      }
+    },
+    {
+      "id": "finance",
+      "revision": 6,
+      "summary": "Forward hotfix: real weighted-yield bundle uses benchmark.provenance.sources; real frozen context retained via read adapter. Seven targeted API tests pass; protected runtime awaits exact forward recovery with full Owner materialization before service start.",
+      "source_paths": [
+        "backend/pam/calculation/",
+        "backend/pam/risk/",
+        "backend/pam/strategy/"
+      ],
+      "refs": [
+        "docs/context/finance.yaml",
+        "backend/pam/calculation/assessment.py",
+        "backend/pam/calculation/fund_summary.py",
+        "backend/pam/calculation/allocation.py",
+        "backend/pam/calculation/goals.py",
+        "backend/pam/calculation/bonds/cost_xirr.py",
+        "backend/tests/calculation/"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "PARTIAL",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
+          "docs/evidence/financial-closure-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
+        ]
+      }
+    },
+    {
+      "id": "cash-and-liabilities",
+      "revision": 4,
+      "summary": "本地投资结算及负债/预算不可变单链；现金/债券自然回款、生活费/剩余定投预占、同日先还后收。本金缺失不当零，预测不写实际现金。API/捕获/合成恢复及前端定向验证，未部署。",
+      "source_paths": [
+        "backend/pam/accounts/cashflow.py",
+        "backend/pam/accounts/cashflow_models.py",
+        "backend/pam/accounts/migrations/"
+      ],
+      "refs": [
+        "backend/pam/accounts/cashflow.py",
+        "backend/pam/calculation/closure_inputs.py",
+        "backend/tests/calculation/test_closure_inputs.py",
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "PENDING",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
+          "docs/evidence/financial-closure-20261108.json"
+        ]
+      }
+    },
+    {
+      "id": "api-ui",
+      "revision": 6,
+      "summary": "Forward hotfix: real weighted-yield bundle uses benchmark.provenance.sources; real frozen context retained via read adapter. Seven targeted API tests pass; protected runtime awaits exact forward recovery with full Owner materialization before service start.",
+      "source_paths": [
+        "backend/pam/api/",
+        "backend/pam/config/urls.py",
+        "frontend/src/"
+      ],
+      "refs": [
+        "backend/pam/api/urls.py",
+        "backend/pam/config/urls.py",
+        "frontend/src/api/client.ts",
+        "frontend/src/router/index.ts",
+        "frontend/src/views/",
+        "frontend/src/features/"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "PARTIAL",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
+          "docs/evidence/financial-closure-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
+        ]
+      }
+    },
+    {
+      "id": "backup-runtime",
+      "revision": 4,
+      "summary": "本地PERSONAL含投资结算、金融状态与撤回凭据；0016–0018及旧完整迁移前缀/引用链定向验证，含新表新目录合成恢复通过。未执行本轮crypto/现场恢复；实际LOCAL_ONLY/UNKNOWN保持。",
+      "source_paths": [
+        "backend/pam/backup/",
+        "backend/pam/config/",
+        "ops/local/"
+      ],
+      "refs": [
+        "backend/pam/backup/split_restore.py",
+        "backend/pam/config/trial_backup_outcome.py",
+        "backend/pam/config/trial_resource_policy.py",
+        "backend/tests/backup/",
+        "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "PARTIAL",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
+          "docs/evidence/financial-closure-20261108.json"
+        ]
+      }
+    },
+    {
+      "id": "context-tooling",
+      "revision": 6,
+      "summary": "Forward hotfix: real weighted-yield bundle uses benchmark.provenance.sources; real frozen context retained via read adapter. Seven targeted API tests pass; protected runtime awaits exact forward recovery with full Owner materialization before service start.",
+      "source_paths": [
+        "ops/project_context.py",
+        "ops/tests/",
+        ".github/workflows/project-context.yml",
+        "docs/context/",
+        "AGENTS.md"
+      ],
+      "refs": [
+        "ops/project_context.py",
+        "ops/tests/test_project_context.py",
+        "docs/evidence/project-context-20261108.json",
+        "docs/superpowers/specs/2026-11-08-project-context-design.md",
+        "docs/superpowers/plans/2026-11-08-project-context.md"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "PENDING",
+        "verification": "VERIFIED"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/evidence/project-context-20261108.json",
+          "docs/evidence/financial-release-20261108.json"
+        ]
+      }
+    }
+  ],
+  "collection_refs": {
+    "summary": "官方日历驱动，交易日采集、休市监测变化；来源成功缓存与月份/报告期各自绑定。QDII公共开放日结合国内/美国及基金例外，红利国内，金类按其标的日历；缺跨年/临时证据保持未知。",
+    "refs": [
+      "backend/pam/market/calendar_scope.py",
+      "backend/pam/market/trading_calendars.py",
+      "backend/pam/jobs/calendar_collection_policy.py",
+      "backend/pam/market/fund_fee_scope.py",
+      "backend/pam/market/weighted_yield.py",
+      "docs/implementation/OFFICIAL-CALENDAR-AUTO-20261107.md",
+      "docs/implementation/GOLD-OTC-COMPLETION-20261107.md"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "owner-finance-20261108",
+      "summary": "目标按净资产；偿债排除股票/黄金、自然回款、无额外储备；月初生活费与定投分开；工资预测不冒充到账；红利再投月度校对。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+      ]
+    },
+    {
+      "id": "owner-bonds-20261108",
+      "summary": "买卖报价已含费用，手工总价优先；成本XIRR为主，五类固定权重YTM独立参考；加仓/空组合/骑乘三模式临时不落真实持仓；骑乘同起始资金含价差，草图仅合成。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
+      ]
+    },
+    {
+      "id": "owner-context-20261108",
+      "summary": "索引与校验先落地；相关变更必须维护校验；随后按资金成本→偿债净资产→债券试算顺序实施，不全量重测、不关机。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-project-context-design.md"
+      ]
+    }
+  ],
+  "delivery": {
+    "as_of": "2026-11-08",
+    "summary": "Financial schema18 and all cold entries verified; protected after Owner API payload-path mismatch. Frozen context and actual weighted-bundle schema regressions now pass; no schema rollback, new crypto, source or trial changes.",
+    "formal_progress": "40/44",
+    "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+    "trial_start": "2026-10-29T16:08:51.590327Z",
+    "trial_end": "2026-11-29T16:08:51.590327Z",
+    "production_authorized": false,
+    "refs": [
+      "docs/DEVELOPMENT_STATUS.md",
+      "docs/evidence/backup-isolation-20261108.json",
+      "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
+      "docs/evidence/financial-release-20261108.json"
+    ]
+  },
+  "open_work": [
+    {
+      "id": "investment-cash-cost",
+      "status": "PARTIAL",
+      "summary": "本地结算/成本/幂等与撤回、PERSONAL闭环已定向验证；尚待精确发布及实际新schema日常备份/页面验收。",
+      "refs": [
+        "backend/pam/accounts/cashflow.py",
+        "docs/context/finance.yaml"
+      ]
+    },
+    {
+      "id": "liability-net-assets",
+      "status": "PARTIAL",
+      "summary": "本地负债单链、净资产目标与偿债预测已实现；尚待发布与真实参数校对，目标子卡文案/净资产来源日期展开细节保留。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+      ]
+    },
+    {
+      "id": "bond-trial",
+      "status": "PARTIAL",
+      "summary": "本地三模式与成本XIRR、版本/资源限制已验证；尚待原web配额下受限主机检查及实际浏览器验收，不自动部署。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
+      ]
+    },
+    {
+      "id": "natural-evidence",
+      "status": "PENDING",
+      "summary": "黄金/红利新增自然实采、完整日备份观察、独立备份副本、真实浏览器和WU042残余验收分别跟进，不能凭enabled或无报错完成Gate。",
+      "refs": [
+        "docs/DEVELOPMENT_STATUS.md"
+      ]
+    }
+  ],
+  "maintenance": {
+    "owner": "相关变更的作者/AI及评审者；机械字段由工具生成，金融决策和真实状态由人核对。",
+    "commands": [
+      "python ops/project_context.py generate",
+      "python ops/project_context.py check",
+      "python ops/project_context.py check --base <已有索引的基准提交>",
+      "python -m unittest discover -s ops/tests -p test_project_context.py -q"
+    ],
+    "update_when": "行为/公式/API/来源/排期/迁移/运行状态变化时同步模块summary、revision及证据；只格式变更也需注明复核。未实施/未部署/未验分别记录。",
+    "privacy": "只保存公开结构、脱敏摘要和证据路径；无凭据、私钥、个人金额、原始响应。"
+  },
+  "generated": {
+    "format": "JSON_SUBSET_OF_YAML_1_2",
+    "python": ">=3.13,<3.14",
+    "backend_dependencies": [
+      "Django==5.2.18",
+      "djangorestframework==3.18.3",
+      "waitress==3.0.2",
+      "httpx==0.28.1",
+      "h11==0.16.0",
+      "APScheduler==3.11.3",
+      "argon2-cffi==25.1.0",
+      "QuantLib==1.43",
+      "xlrd==2.0.2",
+      "pypdf==6.21.4"
+    ],
+    "node": ">=24.0.0 <25.0.0",
+    "frontend_dependencies": {
+      "echarts": "6.1.0",
+      "element-plus": "2.14.7",
+      "vue": "3.5.43",
+      "vue-router": "4.6.4"
+    },
+    "migrations": {
+      "accounts": "0018_investment_resolution",
+      "authentication": "0001_initial",
+      "backup": "0002_market_retirement_states",
+      "calculation": "0003_finding_calculation_current_rule_scope",
+      "core": "0002_api_mutation_receipt",
+      "history": "0006_history_guards",
+      "jobs": "0002_execution_guards",
+      "market": "0036_gold_fund_data_revisions",
+      "strategy": "0005_weighted_benchmark_mode"
+    },
+    "fingerprints_lf_sha256": {
+      "backend": "48a3b1b8649ae7093d2a6e4b3b6381708cd77c671cf6773659664aaff63607de",
+      "frontend": "9454d01a38603b2a58127ce200cf753e5c53852d17eccb6bc85d1b9e6928611a",
+      "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
+      "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
+      "references": "0d7c8de95f2a76a1364a7672cc3691271e5388b92cee3587f4c9e0691961dbc0"
+    }
+  }
+}
