@@ -34,9 +34,9 @@ TMUX = Path('/home/pamtest/wu039-phase1-testdata-linux-20261026/tmp/wu039-p1.tmu
 NETNS = 4026532223
 UNITS = {'daily': 'pam-trial-backup-check.service', 'weekly': 'pam-trial-restore-check.service'}
 PAUSED = ('pam-scheduler.service', 'pam-trial-monitor.timer', 'pam-trial-monitor.service')
-WORKER_RUNTIME_SECONDS=1200
-APPLICATION_TIMEOUT_SECONDS=1170
-SUPERVISOR_DEADLINE_SECONDS=1215
+WORKER_RUNTIME_SECONDS=1800
+APPLICATION_TIMEOUT_SECONDS=1770
+SUPERVISOR_DEADLINE_SECONDS=1815
 APP_ENV = ('DJANGO_SETTINGS_MODULE', 'PAM_ENVIRONMENT', 'PAM_TRANSPORT_MODE', 'PAM_RELEASE_ROOT',
     'PAM_DATA_ROOT', 'PAM_CONFIG_ROOT', 'PAM_DB_PATH', 'PAM_TEST_ORIGIN', 'PAM_SECRET_KEY')
 
