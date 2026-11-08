@@ -138,10 +138,16 @@ def _incremental(root: Path, document: dict, base: str) -> list[str]:
     except (ValueError, json.JSONDecodeError, UnicodeError):
         return ['BASE_UNAVAILABLE:full history and an existing base index are required']
     old_modules = {item['id']: item for item in previous.get('modules', [])}
+    current_ids = {item['id'] for item in document['modules']}
+    retired = {item['id'] for item in document.get('retired_modules', [])}
     errors = []
+    for identity in old_modules.keys() - current_ids - retired:
+        errors.append(f'MODULE_REMOVED:{identity}:explicit retirement record required')
     for module in document['modules']:
         old = old_modules.get(module['id'])
-        if old and any(_matches(path, module['source_paths']) for path in changed):
+        affected = old and (module['source_paths'] != old['source_paths'] or
+            any(_matches(path, [*old['source_paths'], *module['source_paths']]) for path in changed))
+        if affected:
             if module['revision'] <= old.get('revision', 0) or module['summary'] == old.get('summary'):
                 errors.append(f"MODULE_NOT_REVIEWED:{module['id']}:increment revision and update summary/evidence")
     return errors
@@ -158,6 +164,22 @@ def check(root: Path, document: dict, base: str | None = None) -> list[str]:
         for key in ('project', 'authority', 'delivery', 'maintenance', 'generated'):
             if not isinstance(document[key], dict) or not document[key]:
                 errors.append(f'SCHEMA:{key}')
+        for key in ('modules', 'decisions', 'open_work', 'reading_order'):
+            if not isinstance(document[key], list):
+                return [f'SCHEMA:{key} must be a list']
+        if not document['reading_order'] or document['reading_order'][0] != INDEX:
+            errors.append('SCHEMA:reading_order must start with PROJECT_CONTEXT.yaml')
+        if not document['project'].get('name') or not document['project'].get('purpose'):
+            errors.append('SCHEMA:project name/purpose')
+        for key in ('authority', 'delivery'):
+            if not _semantic_record(document[key], identity=False):
+                errors.append(f'SCHEMA:{key} summary/refs')
+        for key in ('decisions', 'retired_modules'):
+            records = document.get(key, [])
+            if not isinstance(records, list) or any(not _semantic_record(item) for item in records):
+                errors.append(f'SCHEMA:{key} records')
+        if not document['maintenance'].get('owner') or not isinstance(document['maintenance'].get('commands'), list) or not document['maintenance']['commands'] or any(not isinstance(item, str) or not item for item in document['maintenance']['commands']):
+            errors.append('SCHEMA:maintenance owner/commands')
         date.fromisoformat(document['delivery']['as_of'])
         ids = set()
         for module in document['modules']:
@@ -181,7 +203,7 @@ def check(root: Path, document: dict, base: str | None = None) -> list[str]:
                 _reference(root, ref)
             except ValueError as error:
                 errors.append(str(error))
-        for ref in document['reading_order']:
+        for ref in sorted(set(_references(document))):
             if ref.startswith('docs/context/') and ref.endswith('.yaml'):
                 detail = load_document(_reference(root, ref))
                 if detail.get('schema_version') != 1 or detail.get('kind') != 'finance' or not detail.get('rules'):
@@ -201,6 +223,13 @@ def check(root: Path, document: dict, base: str | None = None) -> list[str]:
     except (KeyError, TypeError, ValueError, AttributeError, OSError) as error:
         errors.append(f'SCHEMA:{error}')
     return errors
+
+
+def _semantic_record(value, *, identity=True):
+    return (isinstance(value, dict) and (not identity or isinstance(value.get('id'), str) and bool(value['id']))
+            and isinstance(value.get('summary'), str) and bool(value['summary'].strip())
+            and isinstance(value.get('refs'), list) and bool(value['refs'])
+            and all(isinstance(item, str) and bool(item) for item in value['refs']))
 
 
 def main() -> int:

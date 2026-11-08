@@ -1,0 +1,20 @@
+{
+  "kind": "ProjectContextTargetedVerification",
+  "date": "2026-11-08",
+  "workspace": "isolated worktree; local only",
+  "reviewed_range": "7fc80e8..c9cfaf0",
+  "independent_review": {"critical": 0, "important": 3, "minor": 0},
+  "fixes": [
+    {"finding": "module removal/rename/scope shrink bypass", "proof": "new regression tests failed before fix and passed after; explicit retirement required"},
+    {"finding": "required semantic sections/type evidence", "proof": "new invalid delivery/decisions/maintenance/reading order cases failed before fix and passed after"},
+    {"finding": "finance detail outside reading_order skipped", "proof": "invalid status/unsafe nested ref failed before fix and passed after"}
+  ],
+  "targeted_command": "python -m unittest discover -s ops/tests -p test_project_context.py -q",
+  "tests": 22,
+  "result": "PASS",
+  "context_check": "PASS",
+  "full_suite_rerun": false,
+  "product_runtime_changed": false,
+  "remote_ci_executed": false,
+  "shutdown": false
+}

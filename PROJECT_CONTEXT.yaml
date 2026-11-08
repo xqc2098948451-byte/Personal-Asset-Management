@@ -188,8 +188,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 1,
-      "summary": "JSON兼容YAML短索引，stdlib生成技术栈/迁移/聚合LF摘要，离线检查必填项/引用/证据/过期；增量base要求受影响模块更新语义及revision，不能只重生成摘要。",
+      "revision": 2,
+      "summary": "22项离线定向测试通过；独审三项已RED→GREEN修复：旧/新模块范围并集防绕过、必填语义类型、任意引用的金融详情校验。退役必须显式记录；CI配置已建立，远端执行待发生。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -200,13 +200,20 @@
       "refs": [
         "ops/project_context.py",
         "ops/tests/test_project_context.py",
+        "docs/evidence/project-context-20261108.json",
         "docs/superpowers/specs/2026-11-08-project-context-design.md",
         "docs/superpowers/plans/2026-11-08-project-context.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
         "deployment": "PENDING",
-        "verification": "PENDING"
+        "verification": "VERIFIED"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/evidence/project-context-20261108.json"
+        ]
       }
     }
   ],
@@ -340,9 +347,9 @@
     "fingerprints_lf_sha256": {
       "backend": "e6947abfa7cca323fea9d8ae3342e5e3e3cb05023bb3dad56318edb03e5c9d8b",
       "frontend": "f396144b6439a1eee7ba4282fb14650d987a290fbb6d197a3f6b243c32fb371d",
-      "tooling": "cfa188d5ae276e1b3f9c3834282c58f3c1c63cb6d315fc199dccf281ddcc66c4",
-      "rules": "1925279fff72a2cd06891710eb6855fc18d6e465919e5256e7f5e76004a6b4a0",
-      "references": "09649061db3181b75584f537b1d5f907eb85e66d2c10e488ff2fa6986bbb739f"
+      "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
+      "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
+      "references": "2edb7110b4034b46f3116db762859ed5e8f18daa76cb4e8d2691b81ed8d147fc"
     }
   }
 }

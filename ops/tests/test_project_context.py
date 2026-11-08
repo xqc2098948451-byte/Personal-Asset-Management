@@ -145,6 +145,55 @@ class ContextTests(unittest.TestCase):
         self.assertIn('GENERATED_STALE', result.stdout)
         self.assertEqual((self.root / 'PROJECT_CONTEXT.yaml').read_bytes(), before)
 
+    def test_removal_or_rename_cannot_bypass_base_review(self):
+        base = self.commit()
+        self.write('backend/pam/accounts/cash.py', 'VALUE = 2\n')
+        original = deepcopy(self.doc)
+        for action in ('remove', 'rename'):
+            with self.subTest(action=action):
+                self.doc = deepcopy(original)
+                if action == 'remove':
+                    self.doc['modules'] = []
+                else:
+                    self.doc['modules'][0]['id'] = 'renamed-cash'
+                self.doc['generated'] = self.tool.generate(self.root, self.doc)
+                self.save()
+                self.assertTrue(any('MODULE_REMOVED:cash' in e for e in self.tool.check(self.root, self.doc, base)))
+
+    def test_scope_shrinking_still_requires_old_scope_review(self):
+        base = self.commit()
+        self.write('backend/pam/accounts/cash.py', 'VALUE = 2\n')
+        self.doc['modules'][0]['source_paths'] = ['backend/pam/accounts/migrations/']
+        self.doc['generated'] = self.tool.generate(self.root, self.doc)
+        self.save()
+        self.assertTrue(any('MODULE_NOT_REVIEWED:cash' in e for e in self.tool.check(self.root, self.doc, base)))
+
+    def test_module_retirement_requires_explicit_record(self):
+        base = self.commit()
+        self.doc['modules'] = []
+        self.doc['retired_modules'] = [{'id': 'cash', 'summary': 'fixture retired after documented review', 'refs': ['docs/status.md']}]
+        self.doc['generated'] = self.tool.generate(self.root, self.doc)
+        self.save()
+        self.assertEqual(self.tool.check(self.root, self.doc, base), [])
+
+    def test_required_semantics_have_types_and_evidence(self):
+        original = deepcopy(self.doc)
+        for field, value in (('delivery', {'as_of': '2026-11-08'}), ('decisions', 'broken'), ('maintenance', {'owner': 'test'}), ('reading_order', [])):
+            with self.subTest(field=field):
+                self.doc = deepcopy(original)
+                self.doc[field] = value
+                self.doc['generated'] = self.tool.generate(self.root, self.doc)
+                self.assertTrue(self.tool.check(self.root, self.doc))
+
+    def test_finance_detail_is_validated_outside_reading_order(self):
+        self.doc['reading_order'] = ['PROJECT_CONTEXT.yaml']
+        self.doc['modules'][0]['refs'].append('docs/context/finance.yaml')
+        self.write('docs/context/finance.yaml', json.dumps({'schema_version': 1, 'kind': 'finance', 'rules': [{'id': 'bad', 'status': 'BOGUS', 'summary': 'invalid', 'refs': ['../outside']}]}))
+        self.doc['generated'] = self.tool.generate(self.root, self.doc)
+        errors = self.tool.check(self.root, self.doc)
+        self.assertTrue(any('finance rule' in e for e in errors))
+        self.assertTrue(any('REFERENCE_UNSAFE' in e for e in errors))
+
 
 if __name__ == '__main__':
     unittest.main()
