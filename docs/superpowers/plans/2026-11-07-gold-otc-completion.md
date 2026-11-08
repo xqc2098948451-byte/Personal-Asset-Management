@@ -77,12 +77,12 @@
 
 **Interfaces:** consumes Task1 goldscope及run三入口、模型与NAV合同；produces三个gold job（`gold-nav-refresh`, `gold-fee-refresh`, `gold-return-refresh`）对应独立lane，沿原唯一scheduler。新增范围纳入实际七角色图、manifest、scope和备份入口；新增profile/scope不可重写原profile、RC、S/E。
 
-- [ ] Step1 RED：gold独立通道/正确18–22/费率失败后续交易日18/报告20；普通900重3000且原slotfloor不放宽；原同源锁/PDF单进程/祖先预算；未配置QDII开放依据不得自动扣款。
-- [ ] Step2 RED：已持有新gold code能选唯一精确NAV进入估值，000307仍原来源；43条池数据不产生个人事实；旧run不读当前NAV。
-- [ ] Step3 RED：GoldData/尝试/原文的备份证据闭包；仅失败数据亦入包；旧schema包兼容；新目录离线恢复与精确重放，不执行新的加密/真实恢复资格。
-- [ ] Step4 实现最小前向接入，goldscope未安装时原13defs/12enabled/16lane行为不改。数据新鲜度不捏造披露期限，缺参数与来源故障分列。
-- [ ] Step5 跑以上有限回归及Linux隔离图/旧包兼容定向测试；规范化检查仅元数据，不输出个人金额或credentials。
-- [ ] Step6 提交自有文件与报告；完整同月真实备份仍独立PENDING，不能标PASS。
+- [x] Step1 RED：gold独立通道/正确18–22/费率失败后续交易日18/报告20；普通900重3000且原slotfloor不放宽；原同源锁/PDF单进程/祖先预算；未配置QDII开放依据不得自动扣款。
+- [x] Step2 RED：已持有新gold code能选唯一精确NAV进入估值，000307仍原来源；43条池数据不产生个人事实；旧run不读当前NAV。
+- [x] Step3 RED：GoldData/尝试/原文的备份证据闭包；仅失败数据亦入包；旧schema包兼容；新目录离线恢复与精确重放，不执行新的加密/真实恢复资格。
+- [x] Step4 实现最小前向接入，goldscope未安装时原13defs/12enabled/16lane行为不改。数据新鲜度不捏造披露期限，缺参数与来源故障分列。
+- [x] Step5 本地有限回归/旧包兼容定向测试完成；实际Linux隔离图、祖先预算及进程回收按Task4精确接入门禁验证，未提前宣称通过。规范化检查仅元数据，不输出个人金额或credentials。
+- [x] Step6 提交自有文件与报告；完整同月真实备份仍独立PENDING，不能标PASS。
 
 ## Task 4: 精确接入、一次受限初采、实际核验与仓库收尾
 
