@@ -1,0 +1,195 @@
+{
+  "actual_decoder_counts": {
+    "annual": {
+      "common_available": 0,
+      "fees_available": 0,
+      "nav_available": 1,
+      "report_available": 0,
+      "rows": 43,
+      "wire_sha256": "6a22284179fac989f470fb9f0029be9c7354d4b587820edb9c1bd18985fb9c8c"
+    },
+    "quarter": {
+      "common_available": 0,
+      "fees_available": 0,
+      "nav_available": 1,
+      "report_available": 0,
+      "rows": 43,
+      "wire_sha256": "b57e9f1b6bc640046893426e39ccc1e6737c058620d187c7608be604345af6a9"
+    }
+  },
+  "actual_result": "COMPLETE",
+  "actual_review_sha256": "85fa90e8f6a299458ef5e66d18bebea0ccec3402ad9e8782c10d17d750e8c602",
+  "actual_typescript_decoder": "PASS_LOCAL_NODE_ON_ACTUAL_OWNER_WIRE_SAVED_EVIDENCE",
+  "browser": "NO_NEW_CONCLUSION",
+  "controller_finished_at": "2026-11-08T03:41:02.024209+00:00",
+  "controller_source_http": 0,
+  "controller_sql_writes": 0,
+  "core_active": 3,
+  "crypto": false,
+  "daily_backup": "FAILED_UNCHANGED",
+  "db_integrity": "PASS",
+  "decision": "DEPLOYED_RUNTIME_RESTORED_SOURCE_COVERAGE_PENDING",
+  "definitions": 16,
+  "enabled_definitions": 15,
+  "evidence_sha256": {
+    "actual-owner-wire.json": "7cec0e40efba42e94de41ea3e7df27438eb745c032f605d139981e583b25d67c",
+    "actual-readback-20261108T034111Z.json": "f9952a81a092e91524599e42f60e45f7d4beaba0ff3186ba338a1b2e72e8bc72",
+    "actual-typescript-decoder.json": "7e3f280b08705e989f54f8c55e965f4bb07c84f2dcc25b58787e1637ac4ea0a2",
+    "before.json": "512c1ec18b5ecf60d71f0fa89c56d9acfe3cefa21e84b92ec1304c44d36106e9",
+    "external-tls.json": "5ecd24ff4a1580ca3973fc7a436fb08e01186c0a4865f89063d4c3cdb6d816b0",
+    "host-final.json": "a653b490365648a227e1114e69b4643d2597b065a119af7ca1dfb7df5a7f6b02",
+    "launch-command.json": "e5fa8d72fb583f817044d78a7cd90a5f15f22a1ca55a8d9a80f93579247752b1",
+    "launch-result.json": "d3ab48517e23099ac1ef5a0526a472a6119ac5821d01a61037c83d079b57d201",
+    "payload.json": "1780f5186f99fc5e6b80b44e4f1fcd41e9b9acaff8ccec98a3cbf2bc067ff168",
+    "plan.json": "2c051a404ef7f91da349ae0dfe53f44685eec97d6435a8235c4c4a1e6157407f",
+    "review.json": "a3d89a4fb8853fd79135aa9e716fdc4548a0da042bf545eecd4448775a65a40c",
+    "stage-result.json": "428f8b7caad87bc48cbce2bc90611e62c75d79941a539213c7fcd2eb036c38af",
+    "timer-baseline.json": "1d7dbba9f290ade1b4c231bff73d6a90bfb727944352f840340689f0ae8880ef"
+  },
+  "execution_review_sha256": "a3d89a4fb8853fd79135aa9e716fdc4548a0da042bf545eecd4448775a65a40c",
+  "external_tls": "PASS_WINDOWS_TRUSTED_SAVED_EVIDENCE",
+  "finalizer": "NONE",
+  "formal_acceptance": "40/44/WU042_UNCHANGED",
+  "full_backup": "UNKNOWN_UNCHANGED",
+  "full_suite_repeated": false,
+  "gold_jobs": [
+    {
+      "enabled": 1,
+      "job_key": "gold-fee-refresh",
+      "last_success_at": null,
+      "last_success_data_date": null,
+      "next_slot": "2026-11-08 10:00:00"
+    },
+    {
+      "enabled": 1,
+      "job_key": "gold-nav-refresh",
+      "last_success_at": null,
+      "last_success_data_date": null,
+      "next_slot": "2026-11-08 10:00:00"
+    },
+    {
+      "enabled": 1,
+      "job_key": "gold-return-refresh",
+      "last_success_at": null,
+      "last_success_data_date": null,
+      "next_slot": "2026-11-08 12:00:00"
+    }
+  ],
+  "initial_replayed": false,
+  "invocation_id": "3d992dceb77d42fcbdb2966addfb1b24",
+  "last_process_marker": "SCHEDULER_RESUMING",
+  "linux_shutdown": false,
+  "manifest_sha256": "90a02fe7f26c5e5d97e67b7b5325b5692b2a245f5ce72cf148cf73a18339bfbc",
+  "monitor": {
+    "backup": "UNKNOWN",
+    "backup_details": {
+      "copy_scope": "LOCAL_ONLY",
+      "daily_status": "FAILED",
+      "error_category": "TRIAL_SPLIT_BACKUP_FAILED",
+      "last_encrypted_restore_at": "2026-10-30T08:11:30.224332+00:00",
+      "personal_points": 7,
+      "restore_status": "OVERDUE_IDENTITY_REQUIRED"
+    },
+    "database": "OK",
+    "database_integrity": "PASSED",
+    "lease": "CURRENT",
+    "reasons": [],
+    "sampled_at": "2026-11-08T03:41:30.806941+00:00",
+    "status": "UNKNOWN",
+    "storage": {
+      "code_bytes": 4249234495,
+      "free_bytes": 26869981184,
+      "private_bytes": 3541778173
+    },
+    "tls_alive": "ALIVE",
+    "tls_not_after": "2026-11-13T17:20:04+00:00"
+  },
+  "natural_valuation": "NO_NEW_CONCLUSION",
+  "next_natural_slot": "PENDING_CALENDAR_GATED",
+  "next_original_daily": "2026-11-09T03:10:00+08:00",
+  "old_weekly_drivers": "HOLD_STALE_PINS_DO_NOT_REPLAY",
+  "original_E": "2026-11-29T16:08:51.590327+00:00",
+  "original_S": "2026-10-29T16:08:51.590327+00:00",
+  "overall": "UNKNOWN_UNCHANGED",
+  "parent_funds": 18,
+  "pending": [
+    "GOLD_REAL_SOURCE_COVERAGE",
+    "NEXT_CALENDAR_GATED_NATURAL_COLLECTION",
+    "NATURAL_VALUATION_WITH_NEW_GOLD_INPUT",
+    "NEW_SCHEMA_COMPLETE_DAILY_BACKUP",
+    "REAL_AUTHENTICATED_BROWSER_WORKFLOW",
+    "INDEPENDENT_COPY_AND_FORMAL_GATES_5_8_9"
+  ],
+  "plan_sha256": "2c051a404ef7f91da349ae0dfe53f44685eec97d6435a8235c4c4a1e6157407f",
+  "prior_initial": {
+    "benchmark_requests": 0,
+    "bytes": 3863,
+    "eid_requests": 1,
+    "once": 1,
+    "original_stderr": "UNKNOWN_NOT_RETAINED",
+    "pdfs": 0,
+    "replayed": false,
+    "status": "FAILED_SPENT_PRESERVED"
+  },
+  "resources": {
+    "parent_cpu_percent": 160,
+    "parent_memory_mib": 2560,
+    "pdf_parallelism": 1,
+    "pool_cpu_percent": 120,
+    "pool_memory_mib": 1280
+  },
+  "restore": "OVERDUE_IDENTITY_REQUIRED_UNCHANGED",
+  "scheduler_generation": 88,
+  "schema": "0036_gold_fund_data_revisions",
+  "source_commit": "ebb9b3b8c6b0e2827a2c84b2b29f1c91dee49dbc",
+  "source_coverage": {
+    "common_available": 0,
+    "fees_available": 0,
+    "gold_revisions": 0,
+    "nav_available": 1,
+    "nav_codes": [
+      "000307"
+    ],
+    "report_available": 0,
+    "rows_per_view": 43,
+    "status": "PENDING"
+  },
+  "stop": false,
+  "targeted_recovery_tests": 11,
+  "timers_active": 5,
+  "ui_files": {
+    "assets/index-CMLpwAL-.css": {
+      "sha256": "256fa2de00b04c9d4b8a7bf15feb72e396e2078f8538b142050fb9dec71051d0",
+      "size": 400706
+    },
+    "assets/index-DEXPCCZH.js": {
+      "sha256": "a0dca8d67a940dad1e2f8b345f79368aceaa285555ead9a9918749db68449e76",
+      "size": 2548185
+    },
+    "index.html": {
+      "sha256": "1e8afcd036b57481a86b963a8e583c4ce869dc125bbf07654fa4ad9e1247d417",
+      "size": 424
+    }
+  },
+  "ui_root": "/home/pamtest/pam-wu040/releases/ui-gold-funds-2e5bc3c6fbe19c05fa0aeea12d9eb9764f5f9707",
+  "unit_sha256": {
+    "pam-caddy.service": "1a664f23fd196ae9a47d8b7e71c0716cb183ef29b96877dcaabb25f27410babc",
+    "pam-intraday-reference.service": "97a59e16d3e5faa72c3b949591b778d0c82431dd63e675fc3946d75683edb2d9",
+    "pam-intraday-reference.timer": "97b5f1678199579754227081f63e5574f2a11b2de70a7be994659f6ed2b26f1b",
+    "pam-scheduler.service": "97126e9f93a8d296cf1c25a63e47d6776aa983991aa1929b41f77f8f754e6b1d",
+    "pam-storage-guard.service": "039e7a307cc15a3f7653b786dd7636a9523bf83a4a6f13164439fe6099c12414",
+    "pam-storage-guard.timer": "852559b19e61c635e3329431077266ab99cfa859402d06e03530be1353647d30",
+    "pam-test-expiry.service": "5894ee97236e3bfe80423aa4ecb82befdb281edcdb4399b52b115a80b0b9fb53",
+    "pam-test-expiry.timer": "2fd90dafc60d7801bdd15be1c14fcb63a2e7201e4bae688979c6cebed4ac0703",
+    "pam-trial-backup-check.service": "84d82a0eb352cd587ae19b15853e97097a3bdac8599eedcba808e49198a878d9",
+    "pam-trial-backup-check.timer": "30118bb6abfc555e3ccfeec2da983552f91895701a3f80b18dbd8ab41593deb3",
+    "pam-trial-collection.slice": "d3adf16ee637cd399e8bfa5a2ba8d6711aa7a137617269a001ce522d016c8452",
+    "pam-trial-monitor.service": "c9855ee7d8af7708ded959f96423b796bc9712deeaaedaae696ed07132618cd9",
+    "pam-trial-monitor.timer": "ae83a9f7d7fe943a5ab194f044e1c5096c076fcb74f40586295863fe36fd753b",
+    "pam-trial-restore-check.service": "cff832f0b2812512e996ae67bc5d4fe57c64f5dc1c02163cc57d13b83457ba47",
+    "pam-trial.slice": "7c07b15002583e8471df6ed82abcb8868863db2be113c50c5f6eea5181905241",
+    "pam-web.service": "b785d72a709ea6e3f28abd580d674e9c1aa981cbec6ce1d9b966bbf9c3c544f9"
+  },
+  "updated_at": "2026-11-08T03:46:47.528027+00:00",
+  "windows_shutdown": false
+}

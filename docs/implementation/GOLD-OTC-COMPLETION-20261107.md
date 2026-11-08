@@ -14,15 +14,39 @@
 
 ## 实际发布与来源状态
 
-最新覆盖（10:56）：第二次候选source2e5bc3c／manifest748e3bee、plan7f26e113／独审600a4b95已完成实际0036、Goldscope和16定义／15启用准入，并到达WEB_STARTING。第一个runtime preflight通过，独立observer guard返回MEASUREMENT_UNAVAILABLE，触发保护STOP和停服；初采once=0、Gold修订=0，尚无Gold来源HTTP。只读数据库quick_check通过／FK0；既有Goldscope/effective、定义及cursor不得回退或重建。精确证据在`publication/actual-2e5bc3c-r3/`，尤其startup-diagnostic.json及standalone-gold-resource-diagnostic.json。已证实独立observer缺少Gold resources绑定，角色图提前装入掩盖了缺口；下一步是新的限定启动恢复与受限初采，不能重放已失败controller。下方“未安装”只描述首次准入之前的历史。
+2026-11-08 11:41:02北京时间完成服务恢复。现运行source `ebb9b3b8c6b0e2827a2c84b2b29f1c91dee49dbc`，manifest `90a02fe7f26c5e5d97e67b7b5325b5692b2a245f5ce72cf148cf73a18339bfbc`；复用Gold前端 `2e5bc3c`，三个静态文件与已构建树一致。0036、Goldscope、三项新作业已准入，16定义／15启用；三个业务服务、五timer和唯一scheduler generation88正常，DB quick_check=ok／FK0。
 
-当前黄金功能未发布：运行库仍market0035，未安装gold scope、0036或三项新作业，未执行一次运行初采。Task4在准备具体受审控制包、七角色原生分相位验证、精确迁移/三定义准入、一次真实UTC受限初采及实际Owner wire前端解码。不得重放本地candidate-tool-probe或历史controller。
+实际Owner只读基金池的季度、年度响应均由真实前端TypeScript decoder通过，每种43行。当前覆盖为：
 
-2026-11-08 10:29首次实际预检：SOURCE候选607bd91（四项源码问题已限定复审通过）／manifest e17b29d5、plan1e6f68db／独审a6a594a2已完成create-only传输，但cold scheduler的来源决定校验失败。控制器在PREFLIGHT阶段退出，独立finalizer为NONE；原三个服务、五timer仍active，STOP=false、0035／13定义／12启用保持，未准入、未初采、未发来源HTTP。完整失败与传输工件保留在`D:/Asset Manage/pam-gold-otc-20261107/publication/actual-607bd91-r2/`，不得覆盖或重放。正在核对原生加载次序与profile模块的原RC根绑定；新候选必须重新封签、独审，不能跳过原授权校验。
+| 数据 | 当前真实可用 | 状态 |
+|---|---:|---|
+| 候选份额身份、分类和名称 | 43个 | 已配置；不代表已取得全部实时资料 |
+| 净值 | 1／43 | 仅复用原000307，其余42待自然采集及精确身份准入 |
+| 新资料修订 PROFILE/FEE/RETURN/BENCHMARK | 0条 | 真实初采未完成 |
+| 费率 | 0／43 | 待自然采集，不回退研究快照 |
+| 官方报告①−③偏差 | 0／43 | 季度、年度均待报告输入 |
+| Au99.99共同相对收益 | 0／43 | 待同期间官方边界价格及基金报告，不用CFD代替 |
 
-共同基准旧历史入口本机研究返回403，已停止该批后续请求；不能由网页可见性宣称原生获取成功。实际初采若仍拒绝，该列明确待核验，报告基准偏差独立可用。完整自然采集、新数据后的自然估值及同月完整日常备份各自独立待证据。
+Windows公网严格TLS、`/gold`及三个静态文件SHA、匿名两个Gold接口403通过；真实Owner wire前端解码通过。该证明不等同于真实登录浏览器全部交互验收。当前下一网格槽是11月8日18:00净值／费率和20:00报告，日历、月度成功与变化检查仍生效；不能仅据next_slot宣称届时会实抓、入库或补齐。
 
-原资源父2560MiB/160%、采集池1280MiB/120%、单PDF、同源5.1秒、HTTP30秒、普通900秒/重3000秒不变。初采必须单真实UTC窗口，最高EID133/SGE4/256MiB/79PDF，不重置原日机会；000307不重复。原S=2026-10-29T16:08:51.590327Z、E=2026-11-29T16:08:51.590327Z不变。
+### 实际失败与恢复证据
+
+| 尝试 | 真实结果 | 保留与边界 |
+|---|---|---|
+| r2／607bd91 | 迁移前冷启动预检失败 | 未准入、未初采；旧工件保留，不重放 |
+| r3／2e5bc3c | 0036／scope／16/15准入后，独立observer缺Gold资源而保护停止 | 准入、scope/effective及cursor保留；未重复迁移 |
+| r4／ebb9b3b | 独立cold readers、七角色、完整guard及web通过；初采子进程失败，保护停服 | once=1、1EID请求／3863字节／0PDF、FAILED终态保留；不重采或重置日机会 |
+| r5／复用ebb9b3b | 无初采、无控制SQL写、无来源HTTP的服务恢复通过 | 精确STOP原文件归档，web→只读spent审计→新scheduler fence→原timers；旧数据及失败不变 |
+
+r4的父进程捕获后未保存子进程stderr，远端具体原异常未知。已用真实initial Fence、真实`_durable_write`和disk SQLite复现：`PRAGMA synchronous=EXTRA`被authorizer拒绝，导致证据持久化callback不能执行；与现场现象一致，但不能冒充捕获到原栈。该Fence只属于已消费的一次性初始化控制器，普通scheduler不安装它；r5不含initial入口，不修改已消费工具或失败记录。
+
+r5精确plan `2c051a404ef7f91da349ae0dfe53f44685eec97d6435a8235c4c4a1e6157407f`、独审 `a3d89a4fb8853fd79135aa9e716fdc4548a0da042bf545eecd4448775a65a40c`；实际controller invocation `3d992dceb77d42fcbdb2966addfb1b24`，result COMPLETE、error=null、独立finalizer NONE。原日备份timer恢复前后服务启动时间不变，next为11月9日03:10，未补跑crypto。实际11:41:30独立monitor的DB／完整性／租约／TLS正常，backup UNKNOWN／daily FAILED／restore OVERDUE／overall UNKNOWN保持。
+
+本轮只新增11项恢复定向验证、13工具纯编译及实际服务／wire／TLS核对；此前源码、前端类型／构建和任务回归复用原始证据，未重跑全量。源码整体和限定修复复审已通过。真实来源全覆盖、后续自然估值／采集、新schema完整日备份及真实浏览器完整工作流仍未验收，Task4不能标为全部来源补齐。
+
+私有原始证据位于`D:/Asset Manage/pam-gold-otc-20261107/publication/actual-ebb9b3b-web-r5/`：actual-readback-20261108T034111Z.json、host-final.json、actual-owner-wire.json、actual-typescript-decoder.json、external-tls.json及actual-integration-review.json；r2/r3/r4失败文件不变。仓库脱敏摘要见[evidence/GOLD-OTC/20261108-publication.json](evidence/GOLD-OTC/20261108-publication.json)。
+
+原资源父2560MiB/160%、采集池1280MiB/120%、单PDF、同源5.1秒、HTTP30秒、普通900秒／重3000秒不变。唯一初采原预算EID133／SGE4／256MiB／79PDF未因失败重置或扩张。原S=2026-10-29T16:08:51.590327Z、E=2026-11-29T16:08:51.590327Z不变。
 
 ## 2026-11-08既有停服恢复
 
