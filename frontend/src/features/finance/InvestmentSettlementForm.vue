@@ -120,6 +120,34 @@ async function commit() {
     error.value = form.pending ? '结算结果尚未确认，请查询原操作结果；不会重新生成交易或重复扣款。' : explanation(cause)
   } finally { busy.value = false }
 }
+function abandoned(){
+ if(form.pending)unresolvedMutations.delete(form.pending.key)
+ form.pending=null;form.binding=null;error.value='';saved.value='原请求已安全撤回，现金和持仓未改变。';void context.refresh()
+}
+async function abandon(){
+ if(busy.value||!form.pending)return
+ const pending=form.pending,epoch=api.state.sessionEpoch;busy.value=true
+ try{
+  const receipt=record(record(await props.transport.request('/api/v1/investments/abandon/',{method:'POST',body:{preview_id:pending.preview,content_hash:pending.hash,base_generation:pending.body.base_generation},idempotencyKey:`abandon:${pending.preview}`})).data)
+  if(!alive||epoch!==api.state.sessionEpoch)return
+  if(!text(receipt.id)||receipt.preview_id!==pending.preview||receipt.content_hash!==pending.hash)return invalid()
+  if(receipt.lookup==='FOUND')complete()
+  else if(receipt.lookup==='ABANDONED')abandoned()
+  else return invalid()
+ }catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value='尚未取得成功或撤回凭据；保留原请求，请核对服务器状态。'}
+ finally{busy.value=false}
+}
+async function retry(){
+ if(busy.value||!form.pending)return
+ const pending=form.pending,epoch=api.state.sessionEpoch;busy.value=true
+ try{
+  const receipt=record(record(await props.transport.request('/api/v1/manual-confirmations/commit/',{method:'POST',body:pending.body,idempotencyKey:pending.key})).data)
+  if(!alive||epoch!==api.state.sessionEpoch)return
+  if(!text(receipt.id)||receipt.preview_id!==pending.preview||receipt.content_hash!==pending.hash)return invalid()
+  complete()
+ }catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value='原请求结果仍需核对；原幂等键和请求保持，请查询回执或安全撤回。'}
+ finally{busy.value=false}
+}
 async function resolve() {
   if (busy.value || !form.pending) return
   const pending = form.pending
@@ -132,7 +160,11 @@ async function resolve() {
     const records = list((value: unknown) => shape({ preview_id: text, content_hash: text })(value))(data.records)
     if (data.lookup === 'FOUND' && records.length === 1 && records[0]!.preview_id === pending.preview && records[0]!.content_hash === pending.hash) {
       error.value = ''; complete()
-    } else error.value = '尚未取得原操作的成功回执；保留原请求，暂不允许新增交易，请核对服务器状态。'
+    } else if(data.lookup==='ABANDONED'){
+      const proof=record(data.resolution)
+      if(text(proof.id)&&proof.preview_id===pending.preview&&proof.content_hash===pending.hash)abandoned()
+      else return invalid()
+    } else error.value = '尚未取得原操作回执；可按原请求重试，或使用安全撤回取得终结凭据。'
   } catch (cause) { if(alive&&epoch===api.state.sessionEpoch)error.value = explanation(cause) }
   finally { busy.value = false }
 }
@@ -158,5 +190,8 @@ async function resolve() {
     <button data-investment-commit type="button" :disabled="busy" @click="commit">确认持仓与现金一起结算</button>
   </div>
   <button v-if="form.pending" data-investment-resolve type="button" :disabled="busy" @click="resolve">查询原结算结果</button>
+  <button v-if="form.pending" data-investment-retry type="button" :disabled="busy" @click="retry">按原请求重试（不会新增交易）</button>
+  <p v-if="form.pending" class="read-note">安全撤回会先检查是否已成交；已成交保持不动，尚未成交时才阻止迟到请求继续执行。</p>
+  <button v-if="form.pending" data-investment-abandon type="button" :disabled="busy" @click="abandon">安全撤回尚未确认的请求</button>
   <p v-if="error" role="alert">{{ error }}</p><p v-if="saved" role="status">{{ saved }}</p>
 </details></template>

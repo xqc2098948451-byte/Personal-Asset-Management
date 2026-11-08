@@ -83,6 +83,18 @@ def add_months(day, months):
     return date(year,month+1,min(day.day,monthrange(year,month+1)[1]))
 
 
+def coupon_receipts(events,as_of,lookup_code):
+    """Exact already-received same-day coupons, bound to immutable revisions."""
+    receipts=[]
+    for event in events:
+        if event['kind']!='BOND_COUPON' or event['as_of_date']!=as_of.isoformat():continue
+        code=lookup_code(event['actual_revision_id'])
+        if code is None:raise ValueError('SETTLED_COUPON_REVISION_MISSING')
+        receipts.append(dict(event_id=event['id'],actual_revision_id=event['actual_revision_id'],
+            code=code,date=event['as_of_date'],amount_minor=event['amount_minor']))
+    return sorted(receipts,key=lambda r:r['event_id'])
+
+
 def snapshot_financial_state(owner_id, valuation_date, valuation_at):
     from .financial_models import FinancialStateRevision
     row=FinancialStateRevision.objects.filter(owner_id=owner_id,as_of_date__lte=valuation_date,

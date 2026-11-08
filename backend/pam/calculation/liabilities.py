@@ -16,7 +16,7 @@ def net_asset_amount(gross_minor,state):
     return None if gross_minor is None or principal is None else gross_minor-principal
 
 
-def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of):
+def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*,settled_coupons=()):
     if state is None:
         return dict(state='UNKNOWN',reason='FINANCIAL_STATE_UNSET',payments=[])
     state=normalize_financial_state(state)
@@ -51,17 +51,29 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of):
                 events.append((salary,1,state['salary_minor'],None,None))
         month=add_months(month,1)
     if state['include_bonds']:
+        received={}
+        for receipt in settled_coupons:
+            key=(receipt['code'],receipt['date'])
+            received[key]=received.get(key,0)+receipt['amount_minor']
         for flow in bond_cashflows:
             day=date.fromisoformat(flow['date'])
             if as_of<=day<=end:
-                events.append((day,1,flow['amount_minor'],None,None))
+                key=(flow.get('code'),flow['date'])
+                paid=min(flow['amount_minor'],received.get(key,0))
+                received[key]=received.get(key,0)-paid
+                events.append((day,1,flow['amount_minor']-paid,None,None))
     results=[]
-    for day,priority,amount,debt,due in sorted(events,key=lambda e:(e[0],e[1],e[3]['id'] if e[3] else '')):
-        if debt is None:
-            balance+=amount
-        else:
+    from itertools import groupby
+    for (day,priority),batch in groupby(sorted(events,key=lambda e:(e[0],e[1])),key=lambda e:(e[0],e[1])):
+        batch=list(batch)
+        if priority!=0:
+            balance+=sum(item[2] for item in batch)
+            continue
+        total=sum(item[2] for item in batch);gap=max(0,total-balance)
+        for _,_,amount,debt,due in sorted(batch,key=lambda e:e[3]['id']):
             results.append(dict(id=debt['id'],name=debt['name'],date=due.isoformat(),overdue=due<as_of,
-                amount_minor=amount,available_before_minor=balance,shortfall_minor=max(0,amount-balance)))
-            balance-=amount  # unpaid deficit carries forward; no imaginary loan.
+                amount_minor=amount,available_before_minor=balance,shortfall_minor=gap,
+                same_day_total_minor=total,same_day_count=len(batch)))
+        balance-=total  # One shared funding check, no ID-based payment priority.
     return dict(state='READY',reason=None,payments=results,outstanding_principal_minor=principal,
         basis='CONTRACTUAL_DATES_CONSERVATIVE_NO_REINVESTMENT')

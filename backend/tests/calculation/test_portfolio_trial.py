@@ -70,6 +70,30 @@ def test_curve_is_not_extrapolated_beyond_three_months_to_ten_years():
         interpolate_curve([(D('.25'),D('.02')),(D(10),D('.03'))],D('.1'))
 
 
+def test_design_budget_rejects_aggregate_lots_before_solving():
+    lots=[lot(face='1',cost='1')] * 128
+    with pytest.raises(ValueError,match='AGGREGATE_LOT_BOUND'):
+        portfolio_cost_return([(instrument()['terms'],lots)]*3,DAY)
+
+
+def test_deadline_can_interrupt_the_solver():
+    from pam.calculation.bonds.portfolio_trial import calculation_budget
+    with pytest.raises(ValueError,match='TRIAL_DEADLINE'):
+        with calculation_budget(seconds=0):portfolio_cost_return([(instrument()['terms'],[lot()])],DAY)
+
+
+def test_zero_residual_lot_does_not_disable_remaining_cost_yield():
+    r=portfolio_cost_return([(instrument()['terms'],[lot(face='0',cost='0'),lot()])],DAY)
+    assert r>0
+
+
+def test_zero_lot_fix_is_explicit_for_new_holding_policy_and_keeps_legacy_behavior():
+    from pam.calculation.bonds.cost_xirr import calculate_cost_xirr
+    positions=[lot(face='0',cost='0',settlement=None),lot()]
+    with pytest.raises(ValueError):calculate_cost_xirr(instrument()['terms'],positions,DAY)
+    assert calculate_cost_xirr(instrument()['terms'],positions,DAY,ignore_zero_lots=True)>0
+
+
 @pytest.mark.parametrize('changes', [dict(buys=[dict(code='T',units='-1',total='1')]),dict(mode='LIVE'),
     dict(months=601),dict(sells=[dict(code='T',units='2')])])
 def test_invalid_or_oversold_trials_are_rejected(changes):

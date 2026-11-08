@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal, localcontext
 import re
 
+from .budget import calculation_budget, check_budget, budgeted
 from .cost_xirr import purchase_cashflows, xirr
 from .market_metrics import calculate_market_metrics, price_at_yield, add_months
 
@@ -11,14 +12,18 @@ D=Decimal
 ZERO=D(0)
 
 
+@budgeted
 def portfolio_cost_return(positions,as_of):
-    if not 1<=len(positions)<=40:
+    check_budget()
+    if sum(len(lots or []) for _,lots in positions)>256:raise ValueError('AGGREGATE_LOT_BOUND')
+    if not 1<=len(positions)<=32:
         raise ValueError('PORTFOLIO_COST_COVERAGE_MISSING')
     merged={}
     with localcontext() as ctx:
         ctx.prec=50
         for terms,lots in positions:
-            for day,amount in purchase_cashflows(terms,lots,as_of):
+            for day,amount in purchase_cashflows(terms,None if lots is None else [l for l in lots if D(l['face_amount']['value']) or D(l['total_cost']['value'])],as_of):
+                check_budget()
                 merged[day]=merged.get(day,ZERO)+amount
         return xirr(tuple((day,value) for day,value in sorted(merged.items()) if value))
 
@@ -54,6 +59,7 @@ def portfolio_metrics(holdings,instruments,as_of,market=True):
         ctx.prec=50
         value=duration=dv01=weighted_yield=cost=ZERO;bases=set()
         for row in holdings:
+            check_budget()
             if not row['face']:continue
             item=instruments[row['code']]
             if item['date']!=as_of:raise ValueError('MIXED_QUOTE_DATE')
@@ -74,6 +80,7 @@ def _terminal(holdings,data,end,shift,multiplier):
     total=ZERO
     if data['curve_date']!=data['as_of']:raise ValueError('CURVE_QUOTE_DATE_MISMATCH')
     for row in holdings:
+        check_budget()
         if not row['face']:continue
         item=data['instruments'][row['code']];terms=item['terms']
         cash=sum((amount for day,amount in terms.cashflows if data['as_of']<day<=end),ZERO)
@@ -92,13 +99,14 @@ def _terminal(holdings,data,end,shift,multiplier):
     return total
 
 
+@budgeted
 def trial_portfolio(data,request):
     if type(request) is not dict or set(request)!={'mode','buys','sells','months','shift_bp','spread_multiplier','extra_cash'}:
         raise ValueError('TRIAL_FIELDS_DIFFER')
     mode=request['mode']
     if mode not in ('ADD','EMPTY','RIDE') or type(request['months']) is not int or not 1<=request['months']<=600:
         raise ValueError('TRIAL_MODE_OR_HORIZON')
-    if any(type(request[k]) is not list or len(request[k])>40 for k in ('buys','sells')):
+    if any(type(request[k]) is not list or len(request[k])>(20 if k=='buys' else 32) for k in ('buys','sells')):
         raise ValueError('TRIAL_LINE_BOUND')
     if request['sells'] and mode!='RIDE':raise ValueError('SELL_REQUIRES_RIDING')
     if type(request['shift_bp']) is not str or len(request['shift_bp'])>20 or not re.fullmatch(r'-?\d+(?:\.\d+)?',request['shift_bp']):
@@ -108,7 +116,8 @@ def trial_portfolio(data,request):
     multiplier=exact(request['spread_multiplier'],maximum=D(10))
     extra=exact(request['extra_cash'],scale=2)
     original=deepcopy(data['holdings']) if mode!='EMPTY' else []
-    if len(original)>40:raise ValueError('HOLDING_BOUND')
+    if sum(len(h['lots']) for h in original)+len(request['buys'])>256:raise ValueError('AGGREGATE_LOT_BOUND')
+    if len(original)>32:raise ValueError('HOLDING_BOUND')
     holdings=deepcopy(original);by_code={h['code']:h for h in holdings}
     proceeds=paid=ZERO
     with localcontext() as ctx:
@@ -142,12 +151,18 @@ def trial_portfolio(data,request):
                 by_code[code]=dict(code=code,face=ZERO,lots=[]);holdings.append(by_code[code])
             row=by_code[code];row['face']+=face;row['lots'].append(_lot(face,cost,data['as_of']));paid+=cost
             row['lots']=[l for l in row['lots'] if D(l['face_amount']['value'])>0]
-        if len(holdings)>40:raise ValueError('HOLDING_BOUND')
+        if len([h for h in holdings if h['face']])>32:raise ValueError('HOLDING_BOUND')
         cash=extra+proceeds-paid if mode=='RIDE' else ZERO
         if mode=='RIDE' and cash<0:raise ValueError('SCENARIO_FUNDS_INSUFFICIENT')
+        summaries={}
+        def summarize(rows):
+            import json
+            key=tuple((h['code'],str(h['face']),json.dumps(h['lots'],sort_keys=True)) for h in rows)
+            if key not in summaries:summaries[key]=portfolio_metrics(rows,data['instruments'],data['as_of'],mode=='RIDE')
+            return deepcopy(summaries[key])
         result=dict(mode=mode,as_of=data['as_of'].isoformat(),benchmark=data['benchmark'],
-            before=portfolio_metrics(original,data['instruments'],data['as_of'],mode=='RIDE'),
-            after=portfolio_metrics(holdings,data['instruments'],data['as_of'],mode=='RIDE'),
+            before=summarize(original),
+            after=summarize(holdings),
             purchase_total=paid,sale_total=proceeds,cash_after=cash,scenario=None,
             basis='FEE_INCLUSIVE_QUOTES_MANUAL_TOTAL_FIRST_ACT365_CONTRACTUAL_T0')
         if mode=='RIDE':

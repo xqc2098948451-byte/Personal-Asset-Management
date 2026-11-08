@@ -10,6 +10,7 @@ from datetime import date
 from decimal import Decimal, DecimalException, localcontext
 
 from .market_metrics import ContractualBond
+from .budget import check_budget
 
 METHOD = 'ACT_365_DECIMAL_SAFEGUARDED_NEWTON_INITIAL_0.1_V1'
 MAX_ITERATIONS = 192
@@ -19,7 +20,7 @@ UPPER = Decimal('1000000')
 TOLERANCE = Decimal('1e-24')
 
 
-def purchase_cashflows(terms, lots, as_of):
+def purchase_cashflows(terms, lots, as_of, *, ignore_zero_lots=False):
     if type(terms) is not ContractualBond or type(as_of) is not date:
         raise ValueError('COST_XIRR_INPUT_INVALID')
     if not isinstance(lots, list) or not 1 <= len(lots) <= 128:
@@ -35,7 +36,10 @@ def purchase_cashflows(terms, lots, as_of):
     with localcontext() as ctx:
         ctx.prec = 50
         merged = {}
+        if ignore_zero_lots:
+            normalized=[item for item in normalized if scaled(item['face_amount'],MONEY) or scaled(item['total_cost'],MONEY)]
         for item in normalized:
+            check_budget()
             if item['settlement_date'] is None:
                 raise ValueError('SETTLEMENT_DATE_MISSING')
             day = date.fromisoformat(item['settlement_date'])
@@ -46,6 +50,7 @@ def purchase_cashflows(terms, lots, as_of):
                 raise ValueError('PURCHASE_AMOUNT_NONPOSITIVE')
             merged[day] = merged.get(day, Decimal(0)) - cost
             for payment, amount in terms.cashflows:
+                check_budget()
                 if payment > day:
                     merged[payment] = merged.get(payment, Decimal(0)) + amount * face / 100
         return tuple((day, amount) for day, amount in sorted(merged.items()) if amount)
@@ -74,6 +79,7 @@ def _evaluate(timed, rate):
     base = 1 + rate
     value = derivative = absolute = Decimal(0)
     for years, amount in timed:
+        check_budget()
         present = amount * base ** (-years)
         value += present
         absolute += abs(present)
@@ -104,6 +110,7 @@ def xirr(flows):
                 raise ValueError('COST_XIRR_NOT_BRACKETED')
             rate = Decimal('.1')
             for _ in range(MAX_ITERATIONS):
+                check_budget()
                 residual, derivative, absolute = _evaluate(timed, rate)
                 # Both cashflow-scaled and discounted-scaled residual limits;
                 # neither massive cancellation nor tiny amounts admit a false root.
@@ -123,5 +130,5 @@ def xirr(flows):
         raise ValueError('COST_XIRR_NUMERIC_RANGE') from None
 
 
-def calculate_cost_xirr(terms, lots, as_of):
-    return xirr(purchase_cashflows(terms, lots, as_of))
+def calculate_cost_xirr(terms, lots, as_of, *, ignore_zero_lots=False):
+    return xirr(purchase_cashflows(terms, lots, as_of,ignore_zero_lots=ignore_zero_lots))

@@ -210,7 +210,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         if financial_state_enabled:
             from pam.accounts.financial_state import snapshot_financial_state, POLICY as FINANCE_POLICY
             policy_manifest.update(financial_state_policy=FINANCE_POLICY,
-                financial_state=snapshot_financial_state(owner_id,valuation_date,valuation_at))
+                financial_state=snapshot_financial_state(owner_id,valuation_date,valuation_at),settled_bond_coupons=[])
         if calculation_closure_enabled:
             from pam.accounts.cashflow import snapshot_cashflow, pending_actual_changes
             from .closure_inputs import POLICY
@@ -238,6 +238,10 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                 else:
                     raise ValueError('CASHFLOW_RECONCILIATION_CHAIN_BOUND')
             policy_manifest['cashflow_actual_revisions'] = sorted(represented)
+            if financial_state_enabled:
+                from pam.accounts.financial_state import coupon_receipts
+                policy_manifest['settled_bond_coupons']=coupon_receipts(policy_manifest['cashflow']['events'],valuation_date,
+                    lambda identity: BondHoldingRevision.objects.filter(pk=identity,holding__owner_id=owner_id).values_list('holding__instrument__bond_code',flat=True).first())
             plans = {str(r.pk): {'fund_id': str(r.fund_id), 'module': r.module}
                 for r in DCAPlan.objects.filter(owner_id=owner_id,
                     pk__in=[r['plan_id'] for r in policy_manifest['cashflow']['events'] if r['plan_id']])}

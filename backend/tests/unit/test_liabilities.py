@@ -47,7 +47,8 @@ def test_overdue_never_disappears_and_matured_bond_not_counted_twice():
     s = state(liabilities=[debt(first_due='2026-10-01', count=2)])
     r = forecast_liabilities(s, 50000, 0, [{'date':'2026-11-01','amount_minor':10000}], date(2026, 11, 8))
     assert all(p['overdue'] for p in r['payments'])
-    assert r['payments'][-1]['available_before_minor'] == 29000
+    assert r['payments'][-1]['available_before_minor'] == 40000
+    assert r['payments'][-1]['same_day_count']==2
 
 
 def test_asset_switches_and_missing_budget_are_explicit():
@@ -62,6 +63,23 @@ def test_cross_month_reserves_salary_already_received_and_date_clamping():
     s = state(salary_in_balance=True, salary_day=31, liabilities=[debt(first_due='2026-12-01', count=1)])
     r = forecast_liabilities(s, 100000, 5000, [], date(2026,11,8))
     assert r['payments'][0]['available_before_minor'] == 60000
+
+
+def test_same_day_debts_share_total_shortfall_without_id_priority():
+    s=state(salary_minor=0,monthly_dca_minor=0,remaining_dca_minor=0,
+        liabilities=[debt(id='a',count=1),debt(id='b',count=1)])
+    r=forecast_liabilities(s,11000,0,[],date(2026,11,8))
+    assert {p['shortfall_minor'] for p in r['payments']}=={11000}
+    assert {p['available_before_minor'] for p in r['payments']}=={11000}
+    assert {p['same_day_total_minor'] for p in r['payments']}=={22000}
+
+
+def test_received_coupon_is_not_added_to_available_cash_again():
+    s=state(salary_minor=0,monthly_dca_minor=0,remaining_dca_minor=0,
+        liabilities=[debt(count=1,first_due='2026-11-09')])
+    r=forecast_liabilities(s,10000,0,[dict(code='T',date='2026-11-08',amount_minor=10000)],date(2026,11,8),
+        settled_coupons=[dict(code='T',date='2026-11-08',amount_minor=10000)])
+    assert r['payments'][0]['available_before_minor']==10000
 
 
 @pytest.mark.parametrize('changes', [dict(principal_minor=True),dict(count=2001),dict(paid_count=13),dict(payment_minor=-1)])

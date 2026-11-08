@@ -180,7 +180,7 @@ def calculate(capture):
                 if ready:
                     cost_refs = (revision, EntityRef('bond_metric_observation', UUID(derived['identity']), 1))
                     try:
-                        cost_value = calculate_cost_xirr(from_payload(payload['terms']), data['purchase_lots'], ctx.valuation_date)
+                        cost_value = calculate_cost_xirr(from_payload(payload['terms']), data['purchase_lots'], ctx.valuation_date,ignore_zero_lots=p.get('financial_state_policy')=='PERSONAL_FINANCIAL_STATE_V1')
                         cost_reason, detail = None, None
                     except (ValueError, DecimalException) as exc:
                         detail = str(exc)
@@ -275,11 +275,11 @@ def calculate(capture):
             for bond in bond_results:
                 if bond['face']:
                     for day,amount in from_payload(bond['payload']['terms']).cashflows:
-                        flows.append(dict(date=day.isoformat(),amount_minor=int((amount*bond['face']).quantize(Decimal('1')))))
+                        flows.append(dict(code=bond['payload']['terms']['code'],date=day.isoformat(),amount_minor=int((amount*bond['face']).quantize(Decimal('1'),rounding='ROUND_HALF_UP'))))
         balance=cashflow.get('balance')
         fixed=allocation.monthly_fixed_expense.value
         financial=forecast_liabilities(state,None if balance is None else int(balance*100),
-            None if fixed is None else int(fixed*100),flows,ctx.valuation_date)
+            None if fixed is None else int(fixed*100),flows,ctx.valuation_date,settled_coupons=p.get('settled_bond_coupons',()))
         financial.update(financial_state_id=None if snapshot is None else snapshot['id'],
             valuation_date=ctx.valuation_date.isoformat(),cashflow_date_basis='CONTRACTUAL_UNADJUSTED_ESTIMATE')
     assessed_goal = assess_goal(ctx, allocation, GoalDefinition(ctx.strategy_version_ref, **goal),current_assets=net)

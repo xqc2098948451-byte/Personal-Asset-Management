@@ -408,4 +408,4 @@ class CashPositionRevision(ExactRevision):
 
 from .cashflow_models import CashflowEvent  # noqa: E402,F401
 from .reconciliation_models import FundCalculationCheck  # noqa: E402,F401
-from .financial_models import InvestmentSettlement, FinancialStateRevision  # noqa: E402,F401
+from .financial_models import InvestmentSettlement, FinancialStateRevision, InvestmentResolution  # noqa: E402,F401

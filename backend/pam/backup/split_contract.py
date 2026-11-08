@@ -38,6 +38,7 @@ TABLES = {
     'accounts_holding': tuple('id owner_id fund_id module bucket created_at archived_at'.split()),
     'accounts_holdingrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference holding_id confirmation_id units_scaled total_cost_minor pending_kind pending_amount_minor pending_units_scaled included_in_total_cost included_in_cash attribution conflict_status operation'.split()),
     'accounts_financialstaterevision': tuple('id owner_id previous_revision_id as_of_date payload content_hash published_generation idempotency_key created_at'.split()),
+    'accounts_investmentresolution': tuple('id owner_id preview_id content_hash base_generation published_generation created_at'.split()),
     'accounts_investmentsettlement': tuple('id owner_id confirmation_id cash_event_id fund_revision_id bond_revision_id kind amount_minor quantity_delta removed_cost_minor realized_pl_minor interest_minor created_at'.split()),
     'auth_group': tuple('id name'.split()),
     'auth_group_permissions': tuple('id group_id permission_id'.split()),
@@ -130,7 +131,7 @@ def projection(database):
     tables = {}
     for table, columns in TABLES.items():
         actual = {row[1] for row in database.execute(f'PRAGMA table_info("{table}")')}
-        if table in ('accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision') and not actual:
+        if table in ('accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution') and not actual:
             continue  # Exact historical schema; never manufacture a baseline.
         if table == 'accounts_dcaplan' and actual == set(LEGACY_DCA_COLUMNS):
             columns = LEGACY_DCA_COLUMNS
@@ -154,9 +155,9 @@ def projection(database):
 
 
 def validate_tables(tables):
-    optional = {'accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision'}
+    optional = {'accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution'}
     if (type(tables) is not dict or not set(TABLES) - optional <= set(tables) <= set(TABLES)
-            or 'accounts_cashflowevent' not in tables and (optional-{'accounts_financialstaterevision'}).intersection(tables)):
+            or 'accounts_cashflowevent' not in tables and (optional-{'accounts_financialstaterevision','accounts_investmentresolution'}).intersection(tables)):
         raise RestoreInvalid('PERSONAL table allowlist differs.')
     models = {m._meta.db_table: m for m in apps.get_models(include_auto_created=True)}
     total = 0

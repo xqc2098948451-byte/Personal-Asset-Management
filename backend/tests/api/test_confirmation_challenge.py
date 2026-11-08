@@ -140,9 +140,10 @@ def test_high_impact_challenge_tampering_and_expiry_do_not_consume_preview(strat
     assert post(strategy_browser, "/api/v1/manual-confirmations/commit/", commit_body(binding), "challenge").status_code == 201
 
 
-def test_account_route_inventory_is_exactly_five_frozen_routes():
+def test_account_route_inventory_includes_only_manual_and_settlement_routes():
     from pam.accounts.api import urlpatterns
     assert {str(pattern.pattern) for pattern in urlpatterns} == {
+        "investments/preview/", "investments/settlements/", "investments/abandon/",
         "manual-confirmations/context/", "manual-confirmations/preview/", "manual-confirmations/commit/",
         "holdings/<uuid:holding_id>/archive/preview/", "holdings/<uuid:holding_id>/archive/commit/"}
 

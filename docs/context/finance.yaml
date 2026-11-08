@@ -68,7 +68,7 @@
     {
       "id": "goal-planning",
       "status": "IMPLEMENTED",
-      "summary": "现行固定年收益率、年末投入近似；年度投入应指新增外部净储蓄，不把已有现金转入定投重复算新增。未来预测和确定实现不同；负债接入后的持续投入/净资产边界待实施。",
+      "summary": "固定年收益率、年末投入近似；年度投入指新增外部净储蓄，不把已有现金转入定投重复算新增。新policy以净资产为起点；负净资产保留完成度但不套资产复利路径。工资/偿债预测不冒充真实收入或确定实现。",
       "refs": [
         "backend/pam/calculation/goals.py"
       ]
@@ -113,7 +113,7 @@
     {
       "id": "liability-forecast",
       "status": "IMPLEMENTED",
-      "summary": "本地个人负债/预算不可变版本与同批预测；仅选现金和债券自然回款，月初生活费+剩余定投预占、未来整月预算，同日先还后收和逾期保留；新月预算须校对。预测不写现金，未部署。",
+      "summary": "本地个人负债/预算不可变单链与同批预测；仅选现金和债券自然回款，预占生活费/剩余定投、新月须校对；同日各笔共用整组缺口，先还后收，逾期保留；扣除同日真实已收票息避免重复。预测不写现金，未部署。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
       ]
@@ -121,7 +121,7 @@
     {
       "id": "temporary-bond-trial",
       "status": "IMPLEMENTED",
-      "summary": "本地ADD/EMPTY/RIDE只读临时试算；加仓/空组合使用冻结五类参考，骑乘保留市场YTM；同起始资金、余款/票息/本金0%不再投，按同日同类型期限YTM曲线/个券利差及价差情景，3月至10年内插值，不外推；双侧报价含费不重复扣，未部署。",
+      "summary": "本地ADD/EMPTY/RIDE临时试算；前两类用独立五类参考，骑乘另留市场YTM；同资金、回款0%不再投，3月至10年同日类型YTM情景，不外推/不重扣费。EMPTY不依赖个人估值，其余拦截持仓/合同版本前移。20买入行/32非零券/256批次、5秒协作限时、Owner跨进程互斥及10秒冷却；未部署。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
       ]
@@ -147,7 +147,7 @@
     {
       "id": "investment-settlement",
       "status": "IMPLEMENTED",
-      "summary": "本地签名投资结算在一根短事务中写持仓、现金、收益成本和不可变证据；实际总价优先，部分卖出比例保留成本分位half-up、债券批次余数精确分配；普通人工校对不自动结算。未部署。",
+      "summary": "本地签名投资结算同根短事务写持仓/现金/收益成本/不可变证据；总价优先，部分卖出保留成本half-up、批次精确分配；普通校对不自动结算。结果不明可原请求幂等重试，或凭持久化撤回证明封锁迟到提交；已成功不反向撤销。PERSONAL含结算/状态/撤回事实；未部署。",
       "refs": [
         "backend/pam/accounts/investment_settlement.py",
         "backend/tests/api/test_investment_settlement.py"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, watch, onBeforeUnmount } from 'vue'
-import { api } from '../../api/client'
+import { api, ApiError } from '../../api/client'
 import { useResource, problem } from '../read/resource'
 import type { ReadTransport } from '../read/resource'
 import { record, text, integer, bool, nullable, day, list, shape } from '../read/decode'
@@ -14,7 +14,7 @@ const payloadDecoder=shape({as_of:day,liabilities_confirmed:bool,liabilities:lis
 const decode=(value:unknown)=>{const row=record(value);return {id:text(row.id),payload:payloadDecoder(row.payload),content_hash:text(row.content_hash),base_generation:integer(row.base_generation)}}
 const blank=()=>({as_of:today,liabilities_confirmed:false,liabilities:[] as ReturnType<typeof debtDecoder>[],include_cash:true,include_bonds:true,
  salary_minor:null as number|null,salary_day:null as number|null,salary_in_balance:false,monthly_dca_minor:null as number|null,remaining_dca_minor:null as number|null,remaining_dca_month:today.slice(0,7) as string|null})
-const draft=reactive(blank()),accepted=ref(false),dirty=ref(false),busy=ref(false),message=ref(''),uncertain=ref(false)
+const draft=reactive(blank()),accepted=ref(false),dirty=ref(false),busy=ref(false),message=ref(''),uncertain=ref(false),conflict=ref(false)
 let generation=0,base:string|null=null,key='',alive=true
 const page=useResource(async()=>{const result=record(await props.transport.request('/api/v1/finance/state/'));return {row:result.data===null?null:decode(result.data),generation:integer(result.data_generation)}})
 watch(()=>page.value.value,value=>{if(!value||dirty.value)return;generation=value.generation;base=value.row?.id??null;Object.assign(draft,value.row?.payload??blank())})
@@ -23,7 +23,38 @@ onBeforeUnmount(()=>{alive=false})
 const minor=(value:number|null)=>value===null?'':(BigInt(value)/100n).toString()+'.'+(BigInt(value)%100n).toString().padStart(2,'0')
 function money(event:Event,set:(v:number|null)=>void){const value=(event.target as HTMLInputElement).value.trim();if(!value){set(null);return}if(!/^\d+(\.\d{1,2})?$/.test(value)){message.value='金额最多两位小数';return}const [whole,fraction='']=value.split('.');const n=BigInt(whole!)*100n+BigInt(fraction.padEnd(2,'0'));if(n>BigInt(Number.MAX_SAFE_INTEGER)){message.value='金额超出页面输入范围';return}set(Number(n));dirty.value=true;accepted.value=false}
 function add(){if(draft.liabilities.length>=50)return;draft.liabilities.push({id:crypto.randomUUID(),name:'',principal_minor:null,payment_minor:0,first_due:today,count:1,paid_count:0});dirty.value=true;accepted.value=false}
-async function save(){if(!accepted.value||busy.value||uncertain.value)return;busy.value=true;message.value='';const epoch=api.state.sessionEpoch;key=key||crypto.randomUUID();const body=structuredClone({...draft,liabilities:draft.liabilities.map(d=>({...d}))});try{const result=record(await props.transport.request('/api/v1/finance/state/',{method:'POST',body:{payload:body,base_revision:base,base_generation:generation},idempotencyKey:key}));if(!alive||epoch!==api.state.sessionEpoch)return;const saved=decode(result.data);if(JSON.stringify(saved.payload)!==JSON.stringify(payloadDecoder(body)))throw new Error('saved mismatch');base=saved.id;generation=integer(result.data_generation);dirty.value=false;accepted.value=false;key='';message.value='预测设置已保存；实际余额和持仓未改动。';emit('saved')}catch(cause){if(!alive||epoch!==api.state.sessionEpoch)return;uncertain.value=true;message.value=problem(cause)+' 保存结果待核对，请重新读取，勿重复新增。'}finally{busy.value=false}}
+function normalized(value: unknown){const result=payloadDecoder(value);result.liabilities.sort((a,b)=>a.id.localeCompare(b.id));return result}
+async function rebase(){
+  const snapshot=structuredClone({...draft,liabilities:draft.liabilities.map(d=>({...d}))})
+  dirty.value=true;await page.refresh()
+  const current=page.value.value
+  if(!current||page.error.value){message.value='未能刷新版本，草稿保留；请稍后重试。';return}
+  generation=current.generation;base=current.row?.id??null
+  Object.assign(draft,snapshot);dirty.value=true;accepted.value=false;conflict.value=false
+  uncertain.value=false;key='';message.value='已更新版本基线，输入草稿保留；请核对后重新确认。'
+}
+async function save(){
+ if(!accepted.value||busy.value||uncertain.value||conflict.value)return
+ let body:ReturnType<typeof normalized>
+ try{body=normalized(structuredClone({...draft,liabilities:draft.liabilities.map(d=>({...d}))}))}
+ catch{accepted.value=false;message.value='请检查负债、期数、金额和日期；草稿已保留，尚未发送。';return}
+ busy.value=true;message.value='';const epoch=api.state.sessionEpoch;key=key||crypto.randomUUID()
+ try{
+  const result=record(await props.transport.request('/api/v1/finance/state/',{method:'POST',body:{payload:body,base_revision:base,base_generation:generation},idempotencyKey:key}))
+  if(!alive||epoch!==api.state.sessionEpoch)return
+  const saved=decode(result.data)
+  if(JSON.stringify(normalized(saved.payload))!==JSON.stringify(body))throw new Error('saved mismatch')
+  base=saved.id;generation=integer(result.data_generation);Object.assign(draft,saved.payload)
+  dirty.value=false;accepted.value=false;key='';message.value='预测设置已保存；实际余额和持仓未改动。';emit('saved')
+ }catch(cause){
+  if(!alive||epoch!==api.state.sessionEpoch)return
+  accepted.value=false
+  if(cause instanceof ApiError&&cause.status>=400&&cause.status<500){
+   uncertain.value=false;conflict.value=cause.status===409;key=''
+   message.value=conflict.value?'资料版本已变化，未保存本次输入；请刷新基线并核对保留的草稿。':'输入未通过校验，草稿已保留。请检查负债、期数、金额、日期和明确确认项。'
+  }else{uncertain.value=true;message.value=problem(cause)+' 保存结果待核对，草稿保留，请先核对服务器当前设置。'}
+ }finally{busy.value=false}
+}
 </script>
 <template><details class="common-card"><summary>负债与偿债预测设置</summary>
  <p v-if="!page.value.value?.row">尚未设置；未知负债不会视为无负债。</p>
@@ -54,6 +85,6 @@ async function save(){if(!accepted.value||busy.value||uncertain.value)return;bus
  <p class="read-note">固定生活费沿用现金页设置；本月按整月保守预占，后续月初扣生活费和月定投。跨月后须校对剩余定投预算。</p>
  </fieldset>
  <label><input v-model="accepted" data-test="accept-finance" type="checkbox" :disabled="busy||uncertain">确认保存这些预测假设</label>
- <button data-test="save-finance" type="button" :disabled="!accepted||busy||uncertain||page.busy.value" @click="save">保存预测设置</button>
- <button v-if="uncertain" type="button" @click="dirty=false;uncertain=false;page.refresh()">核对当前已保存设置</button>
+ <button data-test="save-finance" type="button" :disabled="!accepted||busy||uncertain||conflict||page.busy.value" @click="save">保存预测设置</button>
+ <button v-if="conflict||uncertain" data-test="rebase-finance" type="button" @click="rebase">刷新基线并保留草稿（需重新确认）</button>
 </details></template>

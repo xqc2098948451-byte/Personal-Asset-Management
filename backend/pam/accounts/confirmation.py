@@ -347,6 +347,9 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
     normalized = normalize_candidate(candidate, archive=purpose == ARCHIVE)
     bases = normalize_bases(base_revisions, base_generation, module=normalized["module"])
     uuid_text(preview_id)
+    from .models import InvestmentResolution
+    if InvestmentResolution.objects.filter(preview_id=preview_id,owner=actor).exists():
+        raise ConfirmationError('PREVIEW_ABANDONED',409)
     if not isinstance(idempotency_key, str) or not KEY.fullmatch(idempotency_key):
         raise ConfirmationError("INVALID_IDEMPOTENCY_KEY")
     computed = digest(normalized)
@@ -372,6 +375,8 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
             if replay.request_hash != request_hash:
                 raise ConfirmationError("IDEMPOTENCY_CONFLICT", 409)
             return CommitResult(replay, True)
+        if InvestmentResolution.objects.filter(preview_id=preview_id).exists():
+            raise ConfirmationError('PREVIEW_ABANDONED',409)
         if AccountConfirmation.objects.filter(preview_id=preview_id).exists():
             raise ConfirmationError("PREVIEW_CONSUMED", 409)
         # Recheck expiry after waiting for the SQLite writer lock; no silent refresh.

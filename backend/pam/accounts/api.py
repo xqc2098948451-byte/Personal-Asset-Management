@@ -124,7 +124,11 @@ def investment_settlements(request):
         records.append(dict(id=str(row.pk), preview_id=str(row.confirmation.preview_id), content_hash=row.confirmation.content_hash,
             module=row.confirmation.module, instrument_code=code, as_of_date=row.confirmation.as_of_date.isoformat(), kind=row.kind,
             **{name: scaled_fact(getattr(row, name + '_minor'), 2) for name in ('amount', 'removed_cost', 'realized_pl', 'interest')}))
-    return _response(request, dict(records=records, lookup=('FOUND' if rows else 'NOT_FOUND') if lookup is not None else None))
+    from .models import InvestmentResolution
+    resolution=InvestmentResolution.objects.filter(owner=request.user,preview_id=lookup).first() if lookup is not None else None
+    state=('FOUND' if rows else 'ABANDONED' if resolution else 'NOT_FOUND') if lookup is not None else None
+    return _response(request, dict(records=records, lookup=state,resolution=None if resolution is None else
+        dict(id=str(resolution.pk),preview_id=str(resolution.preview_id),content_hash=resolution.content_hash)))
 
 
 def _commit_response(request, body, purpose=None):
@@ -160,8 +164,16 @@ def archive_commit(request, holding_id):
     return _commit_response(request, _archive_body(request, COMMIT_KEYS, holding_id), ARCHIVE)
 
 
+@endpoint('POST')
+def investment_abandon(request):
+    from .investment_settlement import abandon_investment
+    body=_body(request,{'preview_id','content_hash','base_generation'})
+    return _response(request,abandon_investment(request.user,**body))
+
+
 urlpatterns = [
     path("investments/preview/", investment_preview),
+    path("investments/abandon/", investment_abandon),
     path("investments/settlements/", investment_settlements),
     path("manual-confirmations/context/", confirmation_context),
     path("manual-confirmations/preview/", confirmation_preview),

@@ -10,6 +10,30 @@ from pam.core.values import INT64_MAX, utc_now
 from .investment_settlement import KINDS
 
 
+class InvestmentResolution(ImmutableModel):
+    """Durable preview cancellation/fence; never an inverse financial trade."""
+    id=models.UUIDField(primary_key=True,default=uuid4,editable=False)
+    owner=models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    preview_id=models.UUIDField(unique=True)
+    content_hash=models.CharField(max_length=64)
+    base_generation=models.BigIntegerField()
+    published_generation=models.BigIntegerField()
+    created_at=UTCDateTimeField(default=utc_now,editable=False)
+
+    class Meta:
+        app_label='accounts'
+        constraints=[models.CheckConstraint(condition=models.Q(base_generation__gte=0,
+            published_generation__gt=models.F('base_generation'),published_generation__lte=INT64_MAX),name='accounts_resolution_generation')]
+
+    def clean(self):
+        super().clean()
+        import re
+        if not re.fullmatch(r'[0-9a-f]{64}',self.content_hash):raise ValidationError('Resolution hash differs.')
+        from .models import AccountConfirmation
+        if AccountConfirmation.objects.filter(preview_id=self.preview_id).exists():
+            raise ValidationError('Completed preview cannot be abandoned.')
+
+
 class FinancialStateRevision(ImmutableModel):
     id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
@@ -24,7 +48,8 @@ class FinancialStateRevision(ImmutableModel):
     class Meta:
         app_label = 'accounts'
         constraints = [models.UniqueConstraint(fields=['owner','idempotency_key'], name='accounts_finance_idempotency'),
-            models.UniqueConstraint(fields=['owner','published_generation'],name='accounts_finance_generation')]
+            models.UniqueConstraint(fields=['owner','published_generation'],name='accounts_finance_generation'),
+            models.UniqueConstraint(fields=['owner'],condition=models.Q(previous_revision__isnull=True),name='accounts_finance_single_root')]
 
     def clean(self):
         super().clean()
@@ -33,6 +58,8 @@ class FinancialStateRevision(ImmutableModel):
                 or self.payload['as_of']!=self.as_of_date.isoformat()
                 or type(self.published_generation) is not int or self.published_generation<1):
             raise ValidationError('Financial state payload/generation differs.')
+        if self.previous_revision_id is None and type(self).objects.filter(owner_id=self.owner_id).exists():
+            raise ValidationError('Financial state root already exists.')
         if self.previous_revision_id and (self.previous_revision.owner_id!=self.owner_id
                 or self.previous_revision.published_generation>=self.published_generation
                 or self.previous_revision.as_of_date>self.as_of_date):

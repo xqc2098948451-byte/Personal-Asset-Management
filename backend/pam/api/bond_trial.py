@@ -1,7 +1,10 @@
 """Owner-only temporary calculations over immutable accepted quote inputs."""
 from datetime import date
 from decimal import Decimal, DecimalException
-from threading import Lock
+from types import SimpleNamespace
+from pam.calculation.bonds.admission import trial_admission
+from pam.calculation.bonds.budget import calculation_budget,check_budget
+from django.db.models import OuterRef,Exists
 
 from django.db import transaction
 
@@ -9,7 +12,7 @@ from pam.accounts.api import endpoint, _body, _response
 from pam.accounts.errors import ConfirmationError
 from pam.accounts.financial_state import digest
 from pam.calculation.bonds.portfolio_trial import trial_portfolio
-from pam.market.bond_calculation_terms import from_payload
+from pam.market.bond_calculation_terms import from_payload, term_payload
 from pam.market.bond_metric_store import current_metrics, digest as metric_digest, input_key
 from pam.market.models import BondQuoteCurrent
 from .common import CurrentAssetReadContext, AssetReadError
@@ -17,7 +20,21 @@ from .bonds import _current_quote_rows
 from .metrics import public_value
 
 CURVES={'TREASURY':'CYCC000','CDB':'CYCC021','ADBC':'CYCC023','EXIMBANK':'CYCC024','LOCAL_GOVERNMENT':'CYCC84A'}
-_lock=Lock()  # One bounded temporary calculation per web process; never a scheduler job.
+def _context(owner_id):
+    try:ctx=CurrentAssetReadContext.load(owner_id)
+    except AssetReadError as exc:
+        if exc.code!='CURRENT_ASSESSMENT_UNAVAILABLE':raise
+        ctx=SimpleNamespace(run_id=None,manifest=dict(accounts=[],market=[],confirmations=[]))
+    ctx.owner_id=owner_id
+    return ctx
+
+
+def baseline_conflicts(captured,current,captured_terms,current_terms):
+    conflicts=[]
+    if sorted(captured)!=sorted(current):conflicts.append('ACTUAL_HOLDINGS_AHEAD_OF_CAPTURE')
+    for code,terms in captured_terms.items():
+        if current_terms.get(code)!=terms:conflicts.append('CONTRACT_CHANGED:'+code)
+    return conflicts
 
 
 def _materialize(ctx):
@@ -27,6 +44,7 @@ def _materialize(ctx):
     cache=current_metrics(tuple(p.quote_id for p in pointers))
     grouped={};bindings=[]
     for quote in _current_quote_rows(pointers):
+        check_budget()
         metric=cache.get(quote.pk)
         if not metric or metric.payload['status']!='READY':continue
         if metric.payload_hash!=metric_digest(metric.payload) or metric.input_key!=input_key(quote,metric.reference):
@@ -54,12 +72,25 @@ def _materialize(ctx):
             lots=[dict(settlement_date=None,face_amount=dict(value=str(face),unit='CNY',scale=2),
                 total_cost=dict(value=str(Decimal(account['data']['total_cost_minor'])/100),unit='CNY',scale=2))]
         holdings.append(dict(code=code,face=face,lots=lots))
+    actual=[]
+    owner=getattr(ctx,'owner_id',None)
+    if owner:
+        from pam.accounts.models import BondHoldingRevision
+        newer=BondHoldingRevision.objects.filter(holding_id=OuterRef('holding_id'),confirmation__published_generation__gt=OuterRef('confirmation__published_generation'))
+        actual=[str(pk) for pk in BondHoldingRevision.objects.filter(holding__owner_id=owner).filter(~Exists(newer)).exclude(operation='ARCHIVE').values_list('pk',flat=True)[:1025]]
+        if len(actual)>1024:raise ValueError('TRIAL_HOLDING_BOUND')
+    captured=[a['reference']['id'] for a in ctx.manifest['accounts'] if a['reference']['entity_type']=='bond_holding_revision' and a['data']['operation']!='ARCHIVE']
+    captured_terms={l['data']['payload']['terms']['code']:l['data']['payload']['terms'] for l in ctx.manifest['market'] if l['model']=='bond_metric_snapshot' and l['data']['payload']['status']=='READY'}
+    current_terms={code:term_payload(value['terms']) for code,value in instruments.items()}
+    conflicts=baseline_conflicts(captured,actual,captured_terms,current_terms) if owner else []
+    for holding in holdings:
+        if holding['code'] not in captured_terms:conflicts.append('CAPTURED_CONTRACT_MISSING:'+holding['code'])
     bundles=[l for l in ctx.manifest['market'] if l['model']=='yield_benchmark_snapshot']
     bundle=bundles[0]['data'] if len(bundles)==1 else None
     curves={} if bundle is None else {s['curve_id']:sorted((Decimal(m)/12,Decimal(v)/100)
         for m,v in s['points_percent'].items()) for s in bundle['payload']['benchmark']['sources']}
     return dict(as_of=latest,instruments=instruments,holdings=holdings,missing=missing,bindings=sorted(bindings),
-        holding_revisions=sorted(identities),benchmark=None if bundle is None else Decimal(bundle['payload']['benchmark']['rate_fraction']),
+        holding_revisions=sorted(identities),actual_revisions=sorted(actual),conflicts=conflicts,benchmark=None if bundle is None else Decimal(bundle['payload']['benchmark']['rate_fraction']),
         curve_date=None if bundle is None else date.fromisoformat(bundle['business_date']),curves=curves,
         curve_identity=None if not bundles else bundles[0]['identity'])
 
@@ -67,17 +98,17 @@ def _materialize(ctx):
 def fingerprint(data,run_id):
     # Production binds exact immutable IDs; synthetic tests bind full pure input.
     return digest(dict(run_id=run_id,bindings=data.get('bindings',[]),holdings=data.get('holding_revisions',[]),
-        curve=data.get('curve_identity'),as_of=None if data['as_of'] is None else data['as_of'].isoformat()))
+        curve=data.get('curve_identity'),actual=data.get('actual_revisions',[]),conflicts=data.get('conflicts',[]),as_of=None if data['as_of'] is None else data['as_of'].isoformat()))
 
 
 @endpoint('GET')
 def context(request):
     if request.GET:raise ConfirmationError()
     try:
-        with transaction.atomic():
-            ctx=CurrentAssetReadContext.load(request.user.pk);data=_materialize(ctx)
+        with trial_admission(request.user.pk,record_attempt=False),calculation_budget(),transaction.atomic():
+            ctx=_context(request.user.pk);data=_materialize(ctx)
         return _response(request,public_value(dict(context_hash=fingerprint(data,ctx.run_id),run_id=ctx.run_id,
-            as_of=data['as_of'],benchmark=data['benchmark'],missing_holdings=data['missing'],
+            as_of=data['as_of'],benchmark=data['benchmark'],missing_holdings=data['missing']+data.get('conflicts',[]),
             instruments=[dict(code=k,name=v['name'],buy=v['buy'],sell=v['sell']) for k,v in sorted(data['instruments'].items())],
             holdings=[dict(code=h['code'],units=h['face']/100) for h in data['holdings']],
             basis='QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY')))
@@ -88,18 +119,27 @@ def context(request):
 @endpoint('POST')
 def calculate(request):
     body=_body(request,{'context_hash','trial'})
-    if not _lock.acquire(blocking=False):raise ConfirmationError('BOND_TRIAL_BUSY',429)
+    if type(body['trial']) is not dict:raise ConfirmationError('INVALID_BOND_TRIAL')
     try:
-        with transaction.atomic():
-            ctx=CurrentAssetReadContext.load(request.user.pk);data=_materialize(ctx)
+        with trial_admission(request.user.pk),calculation_budget():
+            with transaction.atomic():
+                ctx=_context(request.user.pk);data=_materialize(ctx)
+            return _calculate_bound(request,body,ctx,data)
+    except (ValueError,OSError) as exc:
+        if str(exc) in ('TRIAL_BUSY','TRIAL_RATE_LIMITED'):raise ConfirmationError(str(exc),429) from None
+        raise ConfirmationError('BOND_TRIAL_BUDGET_OR_ADMISSION_UNAVAILABLE',503) from None
+
+
+def _calculate_bound(request,body,ctx,data):
+    try:
         if body['context_hash']!=fingerprint(data,ctx.run_id):raise ConfirmationError('TRIAL_CONTEXT_CHANGED',409)
-        if data.get('missing') and body['trial'].get('mode')!='EMPTY':raise ValueError('CURRENT_HOLDING_INPUT_MISSING')
+        if (data.get('missing') or data.get('conflicts') or ctx.run_id is None) and body['trial'].get('mode')!='EMPTY':raise ValueError('CURRENT_HOLDING_INPUT_MISSING')
         result=trial_portfolio(data,body['trial'])
         return _response(request,public_value(result))
     except (ValueError,KeyError,TypeError,AssetReadError,DecimalException) as exc:
         # Fixed codes only; never disclose submitted prices/amounts or raw source content.
         allowed={'OVERSELL','SCENARIO_FUNDS_INSUFFICIENT','CURRENT_HOLDING_INPUT_MISSING','MIXED_QUOTE_DATE',
             'QUOTE_OR_TERMS_MISSING','TRIAL_MODE_OR_HORIZON','TRIAL_LINE_BOUND','CURVE_TENOR_OUTSIDE'}
+        if str(exc)=='TRIAL_DEADLINE':raise ConfirmationError('BOND_TRIAL_DEADLINE',503) from None
         code=str(exc) if str(exc) in allowed else 'INVALID_BOND_TRIAL'
         raise ConfirmationError(code) from None
-    finally:_lock.release()

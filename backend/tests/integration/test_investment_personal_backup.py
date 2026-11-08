@@ -28,6 +28,9 @@ def test_investment_receipt_and_cash_round_trip_with_native_guards(strategy_owne
     import json
     assert json.loads(calculated.financial_manifest)['state']=='UNKNOWN'
     assert json.loads(_prepare(calculated,capture)[2])['financial']['financial_state_id']
+    from pam.accounts.investment_settlement import abandon_investment
+    from uuid import uuid4
+    abandon_investment(strategy_owner,str(uuid4()),'c'*64,read_generation())
     store = BodyStore(tmp_path / 'bodies')
     packages, restores = tmp_path / 'packages', tmp_path / 'restores'
     packages.mkdir(mode=0o700); restores.mkdir(mode=0o700)
@@ -40,6 +43,7 @@ def test_investment_receipt_and_cash_round_trip_with_native_guards(strategy_owne
         assert restored.execute("SELECT kind,amount_minor FROM accounts_cashflowevent ORDER BY published_generation").fetchall() == [('BASELINE', 1000000), ('INVESTMENT_BUY', 100000)]
         assert restored.execute('SELECT count(*) FROM accounts_financialstaterevision').fetchone()==(1,)
         assert restored.execute("SELECT count(*) FROM sqlite_master WHERE type='trigger' AND name='accounts_financialstaterevision_no_update'").fetchone()==(1,)
+        assert restored.execute('SELECT count(*) FROM accounts_investmentresolution').fetchone()==(1,)
         assert restored.execute('PRAGMA foreign_key_check').fetchall() == []
         assert restored.execute("SELECT count(*) FROM sqlite_master WHERE type='trigger' AND name='accounts_cashflowevent_no_update'").fetchone() == (1,)
         assert restored.execute("SELECT count(*) FROM sqlite_master WHERE type='trigger' AND name='accounts_investmentsettlement_no_update'").fetchone() == (1,)

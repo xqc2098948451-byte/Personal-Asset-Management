@@ -81,6 +81,39 @@ describe('atomic investment settlement UI', () => {
     w.unmount()
   })
 
+  it('can retry an undelivered trade only with its original body and idempotency key',async()=>{
+    let count=0
+    const request=vi.fn(async(path:string,_options?:unknown)=>{
+      if(path.includes('/context/'))return context
+      if(path.endsWith('/preview/'))return {data:binding()}
+      if(path.includes('/settlements/'))return {data:{lookup:'NOT_FOUND',records:[]}}
+      if(++count===1)throw new Error('never reached server')
+      return {data:{id:'saved',preview_id:'preview',content_hash:'hash'}}
+    })
+    const w=mount(InvestmentSettlementForm,{props:{module:'equity',transport:{request} as ReadTransport}})
+    await fill(w);await w.get('form').trigger('submit');await flushPromises()
+    await w.get('[data-investment-commit]').trigger('click');await flushPromises()
+    await w.get('[data-investment-resolve]').trigger('click');await flushPromises()
+    await w.get('[data-investment-retry]').trigger('click');await flushPromises()
+    const commits=request.mock.calls.filter(c=>c[0].includes('/commit/'))
+    expect(commits[1]?.[1]).toEqual(commits[0]?.[1])
+    expect(w.emitted('saved')).toHaveLength(1)
+    expect(unresolvedMutations.size).toBe(0);w.unmount()
+  })
+
+  it('only releases an unknown trade after a matching durable abandonment proof',async()=>{
+    const request=vi.fn(async(path:string)=>path.includes('/context/')?context:path.endsWith('/preview/')?{data:binding()}:
+      path.endsWith('/abandon/')?{data:{id:'fence',lookup:'ABANDONED',preview_id:'preview',content_hash:'hash'}}:Promise.reject(new Error('unknown')))
+    const w=mount(InvestmentSettlementForm,{props:{module:'equity',transport:{request} as ReadTransport}})
+    await fill(w);await w.get('form').trigger('submit');await flushPromises()
+    await w.get('[data-investment-commit]').trigger('click');await flushPromises()
+    expect(unresolvedMutations.size).toBe(1)
+    await w.get('[data-investment-abandon]').trigger('click');await flushPromises()
+    expect(unresolvedMutations.size).toBe(0)
+    expect(w.text()).toContain('已安全撤回')
+    expect(w.emitted('saved')).toBeUndefined();w.unmount()
+  })
+
   it('rejects a preview whose signed total differs from the entered intention', async () => {
     const wrong = binding(); wrong.candidate.cash_settlement.amount.value = '1001'
     const request = vi.fn(async (path: string) => path.includes('/context/') ? context : { data: wrong })

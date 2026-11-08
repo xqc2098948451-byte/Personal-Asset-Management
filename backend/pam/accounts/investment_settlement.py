@@ -6,6 +6,35 @@ KINDS = ('BUY', 'SELL', 'COUPON', 'REDEMPTION')
 CASH_KINDS = ('INVESTMENT_BUY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION')
 
 
+def abandon_investment(owner,preview_id,content_hash,base_generation):
+    """Serialize with the original writer; either prove success or fence it forever."""
+    from uuid import UUID
+    import re
+    from .models import InvestmentResolution,AccountConfirmation
+    from pam.core.transactions import run_short_write,read_generation,bump_generation
+    try:identity=UUID(preview_id)
+    except (ValueError,TypeError,AttributeError):raise ConfirmationError() from None
+    if (str(identity)!=preview_id or type(content_hash) is not str or not re.fullmatch(r'[0-9a-f]{64}',content_hash)
+            or type(base_generation) is not int or not 0<=base_generation<INT64_MAX):raise ConfirmationError()
+    def proof(row,lookup):return dict(id=str(row.pk),lookup=lookup,preview_id=str(row.preview_id),content_hash=row.content_hash)
+    def mutate():
+        confirmation=AccountConfirmation.objects.filter(preview_id=identity).first()
+        if confirmation:
+            if confirmation.owner_id!=owner.pk or confirmation.content_hash!=content_hash:raise ConfirmationError('PREVIEW_OWNER_OR_HASH_DIFFERS',409)
+            return proof(confirmation,'FOUND')
+        previous=InvestmentResolution.objects.filter(preview_id=identity).first()
+        if previous:
+            if previous.owner_id!=owner.pk or previous.content_hash!=content_hash:raise ConfirmationError('PREVIEW_OWNER_OR_HASH_DIFFERS',409)
+            return proof(previous,'ABANDONED')
+        current=read_generation()
+        if base_generation>current:raise ConfirmationError('STALE_GENERATION',409)
+        generation=bump_generation(current)
+        row=InvestmentResolution.objects.create(owner=owner,preview_id=identity,content_hash=content_hash,
+            base_generation=base_generation,published_generation=generation)
+        return proof(row,'ABANDONED')
+    return run_short_write(mutate)
+
+
 def _fact(value):
     if (not isinstance(value, dict) or set(value) != {'quantity', 'cost'}
             or any(type(item) is not int or not 0 <= item <= INT64_MAX for item in value.values())):

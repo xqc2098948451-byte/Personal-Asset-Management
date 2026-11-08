@@ -13,6 +13,35 @@ def baseline(owner, amount='10000'):
     return record_cashflow(owner=owner, value=command(amount=amount))
 
 
+def test_abandon_unknown_preview_fences_any_late_original_submission(strategy_owner,strategy_browser):
+    from pam.accounts.models import InvestmentSettlement
+    from pam.core.transactions import read_generation
+    baseline(strategy_owner)
+    binding=preview(strategy_browser,purchase()).json()['data']
+    before=read_generation()
+    body={key:binding[key] for key in ('preview_id','content_hash','base_generation')}
+    stopped=post(strategy_browser,'/api/v1/investments/abandon/',body,'abandon-only')
+    assert stopped.status_code==200,stopped.content
+    assert stopped.json()['data']['lookup']=='ABANDONED'
+    assert read_generation()==before+1 and InvestmentSettlement.objects.count()==0
+    late=post(strategy_browser,'/api/v1/manual-confirmations/commit/',commit_body(binding),'old-request')
+    assert late.status_code==409
+    assert InvestmentSettlement.objects.count()==0
+
+
+def test_abandon_after_success_returns_success_proof_without_undoing_trade(strategy_owner,strategy_browser):
+    from pam.core.transactions import read_generation
+    baseline(strategy_owner)
+    accepted,binding=accept(strategy_browser,purchase(),key='already-committed')
+    before=read_generation()
+    body={key:binding[key] for key in ('preview_id','content_hash','base_generation')}
+    result=post(strategy_browser,'/api/v1/investments/abandon/',body,'do-not-undo')
+    assert result.status_code==200,result.content
+    assert result.json()['data']['lookup']=='FOUND'
+    assert result.json()['data']['id']==accepted['id']
+    assert read_generation()==before
+
+
 def purchase():
     value = candidate(dca=False, code='SYNTH-SETTLE')
     value.update(period='2026-11', as_of='2026-11-03')

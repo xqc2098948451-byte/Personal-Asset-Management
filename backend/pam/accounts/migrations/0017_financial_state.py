@@ -31,7 +31,7 @@ class Migration(migrations.Migration):
                 ('previous_revision', models.OneToOneField(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, to='accounts.financialstaterevision')),
             ],
             options={
-                'constraints': [models.UniqueConstraint(fields=('owner', 'idempotency_key'), name='accounts_finance_idempotency'), models.UniqueConstraint(fields=('owner', 'published_generation'), name='accounts_finance_generation')],
+                'constraints': [models.UniqueConstraint(fields=('owner', 'idempotency_key'), name='accounts_finance_idempotency'), models.UniqueConstraint(fields=('owner', 'published_generation'), name='accounts_finance_generation'), models.UniqueConstraint(fields=('owner',),condition=models.Q(previous_revision__isnull=True),name='accounts_finance_single_root')],
             },
         ),
         *[migrations.RunSQL(sql) for sql in immutable_sql('accounts_financialstaterevision')],

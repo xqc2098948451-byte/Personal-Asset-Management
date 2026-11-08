@@ -6,7 +6,7 @@ import { problem } from '../read/resource'
 import { shape,list,text,decimal,day,nullable,record,oneOf } from '../read/decode'
 import { amount } from '../read/format'
 const props=defineProps<{transport:ReadTransport}>()
-const contextDecoder=shape({context_hash:text,run_id:text,as_of:nullable(day),benchmark:nullable(decimal),missing_holdings:list(text),
+const contextDecoder=shape({context_hash:text,run_id:nullable(text),as_of:nullable(day),benchmark:nullable(decimal),missing_holdings:list(text),
  instruments:list(shape({code:text,name:text,buy:decimal,sell:decimal})),holdings:list(shape({code:text,units:decimal})),basis:text})
 const metrics=shape({cost:decimal,market_value:decimal,cost_xirr:nullable(decimal),cost_reason:nullable(text),duration:nullable(decimal),dv01:decimal,
  market_ytm:(value:unknown)=>value===undefined?null:nullable(decimal)(value)})
@@ -34,7 +34,7 @@ const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'D
  <template v-if="source"><p>报价日 {{ source.as_of??'尚无合格报价' }} · 五类债券加权基准 {{ amount(source.benchmark,'DECIMAL_RATE',2) }}（独立参考）</p>
  <p v-if="source.missing_holdings.length">当前持仓缺少同日报价或资料：{{ source.missing_holdings.join('、') }}。加仓和骑乘将拒绝不完整组合；空组合可选资料齐全的在售券。</p>
  <fieldset :disabled="busy"><label>试算方式 <select v-model="form.mode" data-test="trial-mode"><option value="ADD">现有持仓加仓</option><option value="EMPTY">从空组合开始</option><option value="RIDE">卖出旧券 / 买入新券骑乘比较</option></select></label>
- <button data-test="add-trial-buy" type="button" :disabled="form.buys.length>=40" @click="form.buys.push({code:'',units:'1',total:''})">添加拟买入债券</button>
+ <button data-test="add-trial-buy" type="button" :disabled="form.buys.length>=20" @click="form.buys.push({code:'',units:'1',total:''})">添加拟买入债券</button>
  <div v-for="(row,index) in form.buys" :key="index" class="read-controls">
   <label>买入债券 <select v-model="row.code" data-test="trial-code"><option value="">请选择</option><option v-for="bond in source.instruments" :key="bond.code" :value="bond.code">{{ bond.code }} · {{ bond.name }} · 买入{{ bond.buy }} / 卖出{{ bond.sell }}</option></select></label>
   <label>份额（每份面值100元）<input v-model="row.units" inputmode="decimal"></label>
@@ -42,7 +42,7 @@ const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'D
   <button type="button" @click="form.buys.splice(index,1)">移除拟买入</button>
  </div>
  <template v-if="form.mode==='RIDE'">
-  <button type="button" :disabled="form.sells.length>=40" @click="form.sells.push({code:'',units:'1'})">添加拟卖出旧券</button>
+  <button type="button" :disabled="form.sells.length>=32" @click="form.sells.push({code:'',units:'1'})">添加拟卖出旧券</button>
   <div v-for="(row,index) in form.sells" :key="index" class="read-controls"><label>卖出持仓 <select v-model="row.code"><option value="">请选择</option><option v-for="bond in source.holdings" :key="bond.code" :value="bond.code">{{ bond.code }} · 当前{{ bond.units }}份</option></select></label><label>卖出份额 <input v-model="row.units" inputmode="decimal"></label><button type="button" @click="form.sells.splice(index,1)">移除拟卖出</button></div>
   <label>额外投入（元，两条路径均计入相同初始资金）<input v-model="form.extra_cash" inputmode="decimal"></label>
   <label>持有月数 <input v-model.number="form.months" type="number" min="1" max="600"></label>

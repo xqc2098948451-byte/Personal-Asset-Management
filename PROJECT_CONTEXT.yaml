@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 3,
-      "summary": "采集排期与额度未改；本地估值配置显式启用个人金融状态新policy，旧capture仍沿用原口径。未部署、未新增来源/采集。 本轮本地实现已接入；最终定向集成和独立审查进行中，线上仍未切换。",
+      "revision": 4,
+      "summary": "来源/排期/额度未改；本地估值配置显式启用个人金融状态policy，旧capture保持。已接入三阶段本地金融实现，未部署、不新增采集。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -40,21 +40,21 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
-          "docs/DEVELOPMENT_STATUS.md",
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
           "docs/evidence/financial-closure-20261108.json"
         ]
       }
     },
     {
       "id": "holdings",
-      "revision": 3,
-      "summary": "本地新增签名投资结算入口：持仓/现金/移出成本/收益同一短事务与generation，保留普通人工校对。定向原子回滚及重放通过；未部署。个人负债/预算版本基础正在实施。 本轮本地实现已接入；最终定向集成和独立审查进行中，线上仍未切换。",
+      "revision": 4,
+      "summary": "本地签名投资结算同短事务写持仓/现金/成本/收益；总价优先、比例移出成本、失败全回滚。未知结果可同请求重试或持久化撤回封锁迟到提交，已成功不逆转。普通人工校对保留；未部署。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -69,21 +69,21 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
-          "docs/DEVELOPMENT_STATUS.md",
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
           "docs/evidence/financial-closure-20261108.json"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 3,
-      "summary": "本地实现净资产目标、偿债覆盖、组合成本XIRR与债券三模式临时比较；主金额Decimal/整数分、缺项不假零；新增policy保持旧捕获语义。模型/API/页面定向已通过，最终集成审查进行中，未部署。",
+      "revision": 4,
+      "summary": "本地净资产目标、偿债覆盖、组合成本XIRR与三模式试算已实现并修复独审重要点；同日票息去重、同日负债共用缺口，旧capture保持。试算20买入行/32券/256批次、5秒协作限时/跨进程准入；未部署，现场待验。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -100,21 +100,21 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
-          "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
           "docs/evidence/financial-closure-20261108.json"
         ]
       }
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 3,
-      "summary": "本地增加实际投资现金结算和负债/预算不可变版本；预测按现金/债券自然回款、月初预占、同日先还后收，未知与无负债分开。纯计算10/API与捕获定向通过，页面/集成继续核对，未部署。 本轮本地实现已接入；最终定向集成和独立审查进行中，线上仍未切换。",
+      "revision": 4,
+      "summary": "本地投资结算及负债/预算不可变单链；现金/债券自然回款、生活费/剩余定投预占、同日先还后收。本金缺失不当零，预测不写实际现金。API/捕获/合成恢复及前端定向验证，未部署。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -134,14 +134,15 @@
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
           "docs/evidence/financial-closure-20261108.json"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 3,
-      "summary": "本地股票/债券/黄金新增投资结算、现金页最近结算；9交互测试及类型检查通过。负债预测页面在实施，服务器静态版本未变化。 本轮本地实现已接入；最终定向集成和独立审查进行中，线上仍未切换。",
+      "revision": 4,
+      "summary": "本地股票/黄金/债券交易结算、现金页历史/个人预算、总览与现金偿债覆盖、债券三模式试算已接入。错误与冲突保留草稿、回执核对和安全撤回；定向交互/类型/构建核验。服务器静态版本未切换。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -157,21 +158,21 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
-          "docs/DEVELOPMENT_STATUS.md",
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
           "docs/evidence/financial-closure-20261108.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 3,
-      "summary": "本地PERSONAL新增投资结算和个人金融状态，合成新目录往返验证通过；旧迁移链/表依赖仍严格校验。线上LOCAL_ONLY/UNKNOWN及备份问题保持，未执行crypto或真实恢复。 本轮本地实现已接入；最终定向集成和独立审查进行中，线上仍未切换。",
+      "revision": 4,
+      "summary": "本地PERSONAL含投资结算、金融状态与撤回凭据；0016–0018及旧完整迁移前缀/引用链定向验证，含新表新目录合成恢复通过。未执行本轮crypto/现场恢复；实际LOCAL_ONLY/UNKNOWN保持。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -186,21 +187,21 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-08",
         "refs": [
-          "docs/evidence/backup-isolation-20261108.json",
+          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
           "docs/evidence/financial-closure-20261108.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 3,
-      "summary": "索引校验工具本轮无需修改；已同步金融规则、状态和实施证据，22项工具定向测试通过。增量检查覆盖重叠模块及详情引用，不证明线上已部署。",
+      "revision": 4,
+      "summary": "根机器索引、按需金融口径、AGENTS强制维护规则与离线校验/CI已建立。更新相关模块revision/摘要、机械生成与增量校验；工具22项定向验证。远端CI及线上状态不据本地校验推定。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -265,7 +266,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-08",
-    "summary": "最近仓库现场证据16:16北京：3服务/5timer，schema0036，41金额一致，备份LOCAL_ONLY/overall UNKNOWN。不是当前实时健康断言。当前分支含未部署设计/工具；实际backend ebb9b3b8、backup入口9206c95d、UI2e5bc3c。",
+    "summary": "最近仓库现场证据16:16北京：3服务/5timer，market0036，41金额一致，备份LOCAL_ONLY/overall UNKNOWN；非实时健康断言。本分支已实现未部署金融功能与机器索引；实际backend ebb9b3b8、backup入口9206c95d、UI2e5bc3c。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -273,14 +274,15 @@
     "production_authorized": false,
     "refs": [
       "docs/DEVELOPMENT_STATUS.md",
-      "docs/evidence/backup-isolation-20261108.json"
+      "docs/evidence/backup-isolation-20261108.json",
+      "docs/implementation/FINANCIAL-CLOSURE-20261108.md"
     ]
   },
   "open_work": [
     {
       "id": "investment-cash-cost",
-      "status": "DESIGNED",
-      "summary": "先补最小投资事件：买卖/回款、部分成本分配、已实现与浮动分开，原文/历史不改。",
+      "status": "PARTIAL",
+      "summary": "本地结算/成本/幂等与撤回、PERSONAL闭环已定向验证；尚待精确发布及实际新schema日常备份/页面验收。",
       "refs": [
         "backend/pam/accounts/cashflow.py",
         "docs/context/finance.yaml"
@@ -288,16 +290,16 @@
     },
     {
       "id": "liability-net-assets",
-      "status": "DESIGNED",
-      "summary": "负债本金存量、逐期应还/预测，净资产目标；真实余额与预测隔离，避免生活费/定投重复扣。",
+      "status": "PARTIAL",
+      "summary": "本地负债单链、净资产目标与偿债预测已实现；尚待发布与真实参数校对，目标子卡文案/净资产来源日期展开细节保留。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
       ]
     },
     {
       "id": "bond-trial",
-      "status": "DESIGNED",
-      "summary": "整体成本XIRR、临时加仓/空组合/骑乘；真实曲线覆盖/插值和批次成本规则需落实，不能部署草图。",
+      "status": "PARTIAL",
+      "summary": "本地三模式与成本XIRR、版本/资源限制已验证；尚待原web配额下受限主机检查及实际浏览器验收，不自动部署。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
       ]
@@ -345,7 +347,7 @@
       "vue-router": "4.6.4"
     },
     "migrations": {
-      "accounts": "0017_financial_state",
+      "accounts": "0018_investment_resolution",
       "authentication": "0001_initial",
       "backup": "0002_market_retirement_states",
       "calculation": "0003_finding_calculation_current_rule_scope",
@@ -356,11 +358,11 @@
       "strategy": "0005_weighted_benchmark_mode"
     },
     "fingerprints_lf_sha256": {
-      "backend": "a29fce8e53503111004962ea749bc394c68bd31dc6bd1137c94515d9799a0f86",
-      "frontend": "d7ba26cc24c7e0b667d58cc0a680094924390817b9838a59d3dfad64838c3c05",
+      "backend": "06c99697619d5db5c3f8690d63958495f8c38b49a1d4545132913db0e9d720ca",
+      "frontend": "9454d01a38603b2a58127ce200cf753e5c53852d17eccb6bc85d1b9e6928611a",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "b47a26cc9f245f4f1619116087d17c57b17c4dd826124bdb46490dfc6065fb4a"
+      "references": "326f47f4f352a064f4d184042f6e0cd716c499994b64ff6cf3b8df184d041353"
     }
   }
 }
