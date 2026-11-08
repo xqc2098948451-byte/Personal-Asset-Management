@@ -14,6 +14,8 @@
 
 ## 实际发布与来源状态
 
+最新覆盖（10:56）：第二次候选source2e5bc3c／manifest748e3bee、plan7f26e113／独审600a4b95已完成实际0036、Goldscope和16定义／15启用准入，并到达WEB_STARTING。第一个runtime preflight通过，独立observer guard返回MEASUREMENT_UNAVAILABLE，触发保护STOP和停服；初采once=0、Gold修订=0，尚无Gold来源HTTP。只读数据库quick_check通过／FK0；既有Goldscope/effective、定义及cursor不得回退或重建。精确证据在`publication/actual-2e5bc3c-r3/`，尤其startup-diagnostic.json及standalone-gold-resource-diagnostic.json。已证实独立observer缺少Gold resources绑定，角色图提前装入掩盖了缺口；下一步是新的限定启动恢复与受限初采，不能重放已失败controller。下方“未安装”只描述首次准入之前的历史。
+
 当前黄金功能未发布：运行库仍market0035，未安装gold scope、0036或三项新作业，未执行一次运行初采。Task4在准备具体受审控制包、七角色原生分相位验证、精确迁移/三定义准入、一次真实UTC受限初采及实际Owner wire前端解码。不得重放本地candidate-tool-probe或历史controller。
 
 2026-11-08 10:29首次实际预检：SOURCE候选607bd91（四项源码问题已限定复审通过）／manifest e17b29d5、plan1e6f68db／独审a6a594a2已完成create-only传输，但cold scheduler的来源决定校验失败。控制器在PREFLIGHT阶段退出，独立finalizer为NONE；原三个服务、五timer仍active，STOP=false、0035／13定义／12启用保持，未准入、未初采、未发来源HTTP。完整失败与传输工件保留在`D:/Asset Manage/pam-gold-otc-20261107/publication/actual-607bd91-r2/`，不得覆盖或重放。正在核对原生加载次序与profile模块的原RC根绑定；新候选必须重新封签、独审，不能跳过原授权校验。
