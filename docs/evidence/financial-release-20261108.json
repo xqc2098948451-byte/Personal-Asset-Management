@@ -1,17 +1,12 @@
 {
   "kind": "FinancialReleaseVerification",
   "as_of": "2026-11-08",
-  "deployment": "PROTECTED_PENDING_FORWARD_FIX",
-  "source": "36e9f7fb78346a4a2e77aab4c748291f94213dcf",
-  "attempted_operation": "85a582fb5f1e42bcb72466f7e45bcee8",
-  "migrations": "accounts0016-0018 APPLIED_ATOMIC",
+  "deployment": "DEPLOYED",
+  "source": "64345ce0a771f5ec18bcb6b564b532fbf6ca1680",
+  "migrations": "accounts0016-0018 APPLIED_ATOMIC_ON_R3; never replayed in forward recoveries",
   "old_facts_preserved": true,
   "quick_check": "ok",
   "foreign_key_errors": 0,
-  "native_before": 9,
-  "native_after": 7,
-  "error": "Wrong benchmark.sources access; actual serialized sources are benchmark.provenance.sources",
-  "fix": "explicit existing provenance path; immutable read adapter retained",
   "targeted_regression": {
     "frozen_context_red": true,
     "real_weighted_bundle_red": true,
@@ -22,11 +17,138 @@
     "73bff0e33a454840bbfc8095938af821 exit75 no business transition",
     "f426e75ece9d4ab9b2508191437cfe98 exit75 no business transition"
   ],
-  "host_business_active": false,
+  "host_business_active": true,
   "new_crypto": false,
   "new_sources": false,
   "shutdown": false,
   "private_evidence_root": "D:\\Asset Manage\\pam-financial-release-20261108",
-  "runtime_source": "1e56ea8fc1a5258da0d7ac9cdf8e077410104460",
-  "latest_attempt": "c19d0d7eef104ce7af1cc58522ed1776"
+  "runtime_source": "64345ce0a771f5ec18bcb6b564b532fbf6ca1680",
+  "latest_attempt": "5329cf032d0c49af8e9878095bf8e753",
+  "runtime_verification": "TARGETED_VERIFIED_FULL_BROWSER_AND_NEW_DAILY_PENDING",
+  "manifest_sha256": "11741861e77bde07436a237d40ed482432b4789e3c8cc9cec3d93894c318f4a5",
+  "release_root": "/home/pamtest/pam-wu040/releases/financial-closure-64345ce0a771f5ec18bcb6b564b532fbf6ca1680",
+  "ui_root": "/home/pamtest/pam-wu040/releases/ui-financial-closure-64345ce0a771f5ec18bcb6b564b532fbf6ca1680",
+  "operation_id": "5329cf032d0c49af8e9878095bf8e753",
+  "finished_at": "2026-11-08T14:38:24.001008+00:00",
+  "plan_sha256": "5d4e86ff220e98a09fe400d31686b0bf381a2f1c33f2a548c532c8ec826710d1",
+  "review_sha256": "641b5927dd36d06b9960c4782a375dd8cc93d7fabd95c0f33d00d837dfe56f3a",
+  "migration_old_facts_preserved": true,
+  "native_after_roles": [
+    "web",
+    "scheduler",
+    "guard",
+    "monitor",
+    "backup_supervisor",
+    "backup_worker",
+    "intraday",
+    "resources"
+  ],
+  "owner_api_statuses": {
+    "/api/v1/bonds/trial/context/": {
+      "anonymous": 403,
+      "bytes": 21082,
+      "sha256": "426bc13a08d7b631639a95f2156e8b7de9b229050403d68d0572ee54c734d38d",
+      "status": 200
+    },
+    "/api/v1/finance/coverage/": {
+      "anonymous": 403,
+      "bytes": 42526,
+      "sha256": "3ab240b2a9f647f9836285055aa8afadce56349cccd313f39fc08b67ebc24990",
+      "status": 200
+    },
+    "/api/v1/finance/state/": {
+      "anonymous": 403,
+      "bytes": 141,
+      "sha256": "e58e84cd617125c7a09bd20cd8981abefc5aee1951a02bad3b40fb4778218d19",
+      "status": 200
+    },
+    "/api/v1/investments/settlements/": {
+      "anonymous": 403,
+      "bytes": 188,
+      "sha256": "5bf017ae876e0edc7914eccf4e2c89d434d89982ad7fcbf9f3d683e5b3c3d13f",
+      "status": 200
+    }
+  },
+  "core_active": 3,
+  "timers_active": 5,
+  "scheduler_generation": 96,
+  "public_https": {
+    "strict_tls": true,
+    "html_200": 9,
+    "assets_200_exact_hash": 2,
+    "anonymous_new_api_403": 4
+  },
+  "natural_valuation": [
+    {
+      "created_at": "2026-11-08 14:38:33.925421",
+      "financial_state_policy": "PERSONAL_FINANCIAL_STATE_V1",
+      "financial_state_set": false,
+      "id": "79e708b8d9c94f8fac34c7b9910823ab",
+      "valuation_date": "2026-11-08"
+    }
+  ],
+  "db": {
+    "quick_check": "ok",
+    "foreign_key_errors": 0,
+    "definitions": 16,
+    "enabled_definitions": 15
+  },
+  "new_personal_crypto": "NOT_RUN; next original daily pending",
+  "source_http_manual": 0,
+  "full_suite_repeated": false,
+  "original_S": "2026-10-29T16:08:51.590327+00:00",
+  "original_E": "2026-11-29T16:08:51.590327+00:00",
+  "parent_resource_budget": "2560MiB/160% unchanged",
+  "unit_sha256": {
+    "pam-intraday-reference.service": "01eb03733f8668b92814a24d017a93bcec860decdc9249ace450b86afdcb783b",
+    "pam-scheduler.service": "08e58b45dd4811a7f8008777613d9c87bb80edc230d58d265a24e30aca75cad8",
+    "pam-storage-guard.service": "e2683013f89c9715cea35c42ae5a787ab357571eba748166286569e7e288ff7c",
+    "pam-trial-backup-check.service": "cfde57fdfab3c3fe5fb41720d4e1e9a0e3e21114b3350886a654eab6004739b9",
+    "pam-trial-monitor.service": "eb67afeae3de3530fedd204647290cf1e0d22b1ef010859f469f4873e0797ef0",
+    "pam-trial-restore-check.service": "b989f1dc2e8bc0af4eaad2eef23182d2bbf87962819828e86ef8208fec22c516",
+    "pam-web.service": "ee3f0a7a6451316bb82f62a31f14c85015448da04be34369079f4e2cc6dec3df"
+  },
+  "caddy_sha256": "da9dfb4aef1743f73ff7e1370e5bb9d795a0bc52bd60c0c569f5a1d36030bd06",
+  "independent_monitor": {
+    "backup": "LOCAL_ONLY",
+    "backup_details": {
+      "copy_scope": "LOCAL_ONLY",
+      "daily_status": "CURRENT",
+      "error_category": null,
+      "last_encrypted_restore_at": "2026-11-08T08:14:55.913189+00:00",
+      "personal_points": 8,
+      "restore_status": "VERIFIED"
+    },
+    "database": "OK",
+    "database_integrity": "PASSED",
+    "lease": "CURRENT",
+    "sampled_at": "2026-11-08T14:38:57.600985+00:00",
+    "status": "UNKNOWN",
+    "tls_alive": "ALIVE",
+    "tls_not_after": "2026-11-13T17:20:04+00:00"
+  },
+  "private_actual": "D:\\Asset Manage\\pam-financial-release-20261108\\r5\\actual-current.json",
+  "private_public_readback": "D:\\Asset Manage\\pam-financial-release-20261108\\r5\\public-verification.json",
+  "preserved_failures": [
+    "R1/R2 native-probe exit75 before business transition",
+    "R3 FrozenInstanceError after migration; protection retained",
+    "R4 captured curve schema mismatch; protection retained"
+  ],
+  "issues_fixed": [
+    "Frozen CurrentAssetReadContext adapted without mutation",
+    "Persisted benchmark.provenance.sources used explicitly"
+  ],
+  "pending": [
+    "actual user transaction/settings and full desktop/mobile browser workflow",
+    "first actual schema18 daily encrypted package/restore",
+    "independent backup copy and unchanged WU/Gates",
+    "preexisting direct GET /auth/login returns405; enter via root SPA URL",
+    "prior dividend NAV/return and gold NAV source failures remain open"
+  ],
+  "initial_migrating_operation": "85a582fb5f1e42bcb72466f7e45bcee8",
+  "initial_native_before": 9,
+  "initial_native_after": 7,
+  "final_native_after": 8,
+  "final_independent_readback": "D:\\Asset Manage\\pam-financial-release-20261108\\r5\\final-independent-readback.json",
+  "final_readback_at": "2026-11-08T14:41:51.944608+00:00"
 }

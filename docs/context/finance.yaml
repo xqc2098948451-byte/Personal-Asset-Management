@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "finance",
-  "scope": "Financial schema18 is preserved; frozen-context and real weighted-curve provenance adapters repaired. Seven targeted API regressions pass; runtime remains protected pending forward recovery.",
+  "scope": "金融规则已发布64345ce；自然估值捕获新policy，旧捕获保持原含义。未设置的个人参数与首个新schema日备份、真实交易/浏览器验收分别保留。",
   "rules": [
     {
       "id": "captured-facts",
@@ -59,7 +59,7 @@
     {
       "id": "goal-net-assets",
       "status": "IMPLEMENTED",
-      "summary": "本地新PERSONAL_FINANCIAL_STATE_V1捕获按总资产减未偿本金计算目标；未知本金不当零，负完成度保留，负净资产不套资产复利路径。旧捕获保持原含义，未部署。",
+      "summary": "新PERSONAL_FINANCIAL_STATE_V1捕获按总资产减未偿本金计算目标；未知本金不当零，负完成度保留，负净资产不套资产复利路径。旧捕获保持原含义，已发布；真实用户流程仍待验。",
       "refs": [
         "backend/pam/calculation/goals.py",
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
@@ -95,7 +95,7 @@
     {
       "id": "bond-cost-return",
       "status": "IMPLEMENTED",
-      "summary": "本地新增当前组合各批买入成本与合同现金流合并求唯一ACT365 XIRR；缺批次/日期不补造；卖出按比例移出成本和已实现盈亏分列。保留原市场组合指标，未部署。",
+      "summary": "新增当前组合各批买入成本与合同现金流合并求唯一ACT365 XIRR；缺批次/日期不补造；卖出按比例移出成本和已实现盈亏分列。保留原市场组合指标，已发布；真实用户流程仍待验。",
       "refs": [
         "backend/pam/calculation/bonds/cost_xirr.py",
         "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
@@ -113,7 +113,7 @@
     {
       "id": "liability-forecast",
       "status": "IMPLEMENTED",
-      "summary": "本地个人负债/预算不可变单链与同批预测；仅选现金和债券自然回款，预占生活费/剩余定投、新月须校对；同日各笔共用整组缺口，先还后收，逾期保留；扣除同日真实已收票息避免重复。预测不写现金，未部署。",
+      "summary": "个人负债/预算不可变单链与同批预测；仅选现金和债券自然回款，预占生活费/剩余定投、新月须校对；同日各笔共用整组缺口，先还后收，逾期保留；扣除同日真实已收票息避免重复。预测不写现金，已发布；真实用户流程仍待验。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
       ]
@@ -121,7 +121,7 @@
     {
       "id": "temporary-bond-trial",
       "status": "IMPLEMENTED",
-      "summary": "本地ADD/EMPTY/RIDE临时试算；前两类用独立五类参考，骑乘另留市场YTM；同资金、回款0%不再投，3月至10年同日类型YTM情景，不外推/不重扣费。EMPTY不依赖个人估值，其余拦截持仓/合同版本前移。20买入行/32非零券/256批次、5秒协作限时、Owner跨进程互斥及10秒冷却；未部署。",
+      "summary": "ADD/EMPTY/RIDE临时试算；前两类用独立五类参考，骑乘另留市场YTM；同资金、回款0%不再投，3月至10年同日类型YTM情景，不外推/不重扣费。EMPTY不依赖个人估值，其余拦截持仓/合同版本前移。20买入行/32非零券/256批次、5秒协作限时、Owner跨进程互斥及10秒冷却；已发布；真实用户流程仍待验。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
       ]
@@ -147,7 +147,7 @@
     {
       "id": "investment-settlement",
       "status": "IMPLEMENTED",
-      "summary": "本地签名投资结算同根短事务写持仓/现金/收益成本/不可变证据；总价优先，部分卖出保留成本half-up、批次精确分配；普通校对不自动结算。结果不明可原请求幂等重试，或凭持久化撤回证明封锁迟到提交；已成功不反向撤销。PERSONAL含结算/状态/撤回事实；未部署。",
+      "summary": "签名投资结算同根短事务写持仓/现金/收益成本/不可变证据；总价优先，部分卖出保留成本half-up、批次精确分配；普通校对不自动结算。结果不明可原请求幂等重试，或凭持久化撤回证明封锁迟到提交；已成功不反向撤销。PERSONAL含结算/状态/撤回事实；已发布；真实用户流程仍待验。",
       "refs": [
         "backend/pam/accounts/investment_settlement.py",
         "backend/tests/api/test_investment_settlement.py"
