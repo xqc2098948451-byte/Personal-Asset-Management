@@ -47,6 +47,26 @@ def test_materialization_reads_accepted_sides_and_persisted_terms(all_sources):
     assert item['buy']>0 and item['sell']>0 and item['terms'].code==item['code']
 
 
+def test_materialization_uses_real_weighted_bundle_provenance(all_sources):
+    from decimal import Decimal
+    from tests.integration.test_bond_metric_snapshot import publish
+    from tests.market.test_yield_store import actual_bundle
+    from pam.market.yield_store import build_bundle_payload
+    from pam.api.bond_trial import _materialize
+    publish(all_sources)
+    payload=build_bundle_payload(*actual_bundle())
+    captured=dict(model='yield_benchmark_snapshot',identity='captured-yield',
+        data=dict(payload=payload,business_date=payload['business_date']))
+    ctx=SimpleNamespace(owner_id=all_sources['owner'].pk,run_id='synthetic',
+        manifest=dict(accounts=[],confirmations=[],market=[captured]))
+    result=_materialize(ctx)
+    assert result['curve_identity']=='captured-yield'
+    assert result['benchmark']==Decimal(payload['benchmark']['rate_fraction'])
+    assert set(result['curves'])=={'CYCC000','CYCC021','CYCC023','CYCC024','CYCC84A'}
+    assert all(len(points)==8 for points in result['curves'].values())
+    assert result['curves']['CYCC000'][0]==(Decimal('.25'),Decimal('.011644'))
+
+
 def test_empty_context_does_not_require_a_personal_valuation(strategy_owner,strategy_browser,monkeypatch):
     from pam.api import bond_trial
     from pam.api.common import AssetReadError

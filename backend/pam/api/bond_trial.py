@@ -89,7 +89,7 @@ def _materialize(ctx):
     bundles=[l for l in ctx.manifest['market'] if l['model']=='yield_benchmark_snapshot']
     bundle=bundles[0]['data'] if len(bundles)==1 else None
     curves={} if bundle is None else {s['curve_id']:sorted((Decimal(m)/12,Decimal(v)/100)
-        for m,v in s['points_percent'].items()) for s in bundle['payload']['benchmark']['sources']}
+        for m,v in s['points_percent'].items()) for s in bundle['payload']['benchmark']['provenance']['sources']}
     return dict(as_of=latest,instruments=instruments,holdings=holdings,missing=missing,bindings=sorted(bindings),
         holding_revisions=sorted(identities),actual_revisions=sorted(actual),conflicts=conflicts,benchmark=None if bundle is None else Decimal(bundle['payload']['benchmark']['rate_fraction']),
         curve_date=None if bundle is None else date.fromisoformat(bundle['business_date']),curves=curves,

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "finance",
-  "scope": "金融规则以最新证据为准：0016–0018已迁移，试算上下文错误已修复但业务处于保护停止，待向前发布恢复。",
+  "scope": "Financial schema18 is preserved; frozen-context and real weighted-curve provenance adapters repaired. Seven targeted API regressions pass; runtime remains protected pending forward recovery.",
   "rules": [
     {
       "id": "captured-facts",
