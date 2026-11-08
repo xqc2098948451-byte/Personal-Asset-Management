@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "project": {
+    "name": "Personal-Asset-Management",
+    "purpose": "个人资产估值、采集、策略与非生产试运行；先读本索引，再按任务读取对应模块。"
+  },
+  "authority": {
+    "summary": "本文件是可校验导航及带日期摘要，不授予采集/恢复/清理/部署权限。当前Owner精确指令优先；代码、已发布基线、实际回执分别核对。历史机器地图不等于当前运行版本。",
+    "refs": [
+      "docs/PROJECT_GOVERNANCE.md",
+      "docs/DEVELOPMENT_STATUS.md",
+      "docs/architecture/ARCHITECTURE_MANIFEST.md",
+      "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml"
+    ]
+  },
+  "reading_order": [
+    "PROJECT_CONTEXT.yaml",
+    "AGENTS.md",
+    "docs/context/finance.yaml"
+  ],
+  "read_policy": "金融任务才读finance；按modules.refs进入相关源码/测试，状态任务读取DEVELOPMENT_STATUS最新相关段；不要默认全读历史大文件。摘要过期先查差异，不据旧值执行主机操作。",
+  "data_flow": "既定来源/官方日历 → 独立采集通道/同源节流 → 校验/不可变原文与版本入库 → 同批捕获账户/策略/行情 → 纯计算和持久化估值 → Owner API → Vue页面。刷新GET不采集、不保存。",
+  "modules": [
+    {
+      "id": "collection",
+      "revision": 1,
+      "summary": "独立有界通道；基金18–22点五轮、农行09:30–17:30九轮且资料补齐串行、参考行情开市半小时；费率月度成功一次、版本变化更新。实际排期/预算从配置读取，失败不加抓。",
+      "source_paths": [
+        "backend/pam/jobs/",
+        "backend/pam/market/"
+      ],
+      "refs": [
+        "backend/pam/jobs/collection_schedule.py",
+        "backend/pam/jobs/collection_resources.py",
+        "backend/pam/jobs/report_collection_schedule.py",
+        "backend/pam/market/fee_monthly_policy.py",
+        "backend/pam/market/calendar_runtime.py",
+        "backend/tests/jobs/",
+        "docs/implementation/CALENDAR-BOUND-SCHEDULE-CAPACITY-20261107.md"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "DEPLOYED",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/DEVELOPMENT_STATUS.md"
+        ]
+      }
+    },
+    {
+      "id": "holdings",
+      "revision": 1,
+      "summary": "Owner持仓事实走预览/确认/版本化；基金按份额、平台市值和持仓盈亏推算成本，债券每份100元面值且交易总价优先。完整投资买卖/回款/部分卖出成本衔接待实施。",
+      "source_paths": [
+        "backend/pam/accounts/",
+        "frontend/src/features/manual/"
+      ],
+      "refs": [
+        "backend/pam/accounts/funds.py",
+        "backend/pam/accounts/bonds.py",
+        "backend/pam/accounts/confirmation.py",
+        "backend/pam/accounts/api.py",
+        "backend/tests/database/",
+        "backend/tests/api/test_bond_purchase_lots.py"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "DEPLOYED",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/DEVELOPMENT_STATUS.md"
+        ]
+      }
+    },
+    {
+      "id": "finance",
+      "revision": 1,
+      "summary": "已有同批估值、成本/盈亏汇总、市场YTM/久期/DV01、单券成本XIRR；净资产目标、偿债预测和整体成本/骑乘工具仍是待实施设计，草图不是生产计算。",
+      "source_paths": [
+        "backend/pam/calculation/",
+        "backend/pam/risk/",
+        "backend/pam/strategy/"
+      ],
+      "refs": [
+        "docs/context/finance.yaml",
+        "backend/pam/calculation/assessment.py",
+        "backend/pam/calculation/fund_summary.py",
+        "backend/pam/calculation/allocation.py",
+        "backend/pam/calculation/goals.py",
+        "backend/pam/calculation/bonds/cost_xirr.py",
+        "backend/tests/calculation/"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "DEPLOYED",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md"
+        ]
+      }
+    },
+    {
+      "id": "cash-and-liabilities",
+      "revision": 1,
+      "summary": "现金支持校对/显式工资和模拟定投关联；尚无自动月工资记账。偿债只用所选现金/债券自然回款，月初预占固定生活费和剩余定投；Owner已确认长期目标按总资产减未偿本金计算，未实现。",
+      "source_paths": [
+        "backend/pam/accounts/cashflow.py",
+        "backend/pam/accounts/cashflow_models.py",
+        "backend/pam/accounts/migrations/"
+      ],
+      "refs": [
+        "backend/pam/accounts/cashflow.py",
+        "backend/pam/calculation/closure_inputs.py",
+        "backend/tests/calculation/test_closure_inputs.py",
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+      ],
+      "status": {
+        "implementation": "PARTIAL",
+        "deployment": "PARTIAL",
+        "verification": "PARTIAL"
+      }
+    },
+    {
+      "id": "api-ui",
+      "revision": 1,
+      "summary": "Django Owner隔离API与Vue8个资产/设置页面；前后端严格合同解码，行情与持仓估值分离；技术详情已简化，自动GET刷新保留草稿。新偿债/债券试算界面待实现。",
+      "source_paths": [
+        "backend/pam/api/",
+        "backend/pam/config/urls.py",
+        "frontend/src/"
+      ],
+      "refs": [
+        "backend/pam/api/urls.py",
+        "backend/pam/config/urls.py",
+        "frontend/src/api/client.ts",
+        "frontend/src/router/index.ts",
+        "frontend/src/views/",
+        "frontend/src/features/"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "DEPLOYED",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/DEVELOPMENT_STATUS.md"
+        ]
+      }
+    },
+    {
+      "id": "backup-runtime",
+      "revision": 1,
+      "summary": "PERSONAL和市场拆分备份及受限恢复，失败隔离/唯一停止；11月8日同一加密对恢复与41项金额核对已有回执。仍LOCAL_ONLY、overall UNKNOWN；下一自然备份及独立副本待验，不重放旧控制器。",
+      "source_paths": [
+        "backend/pam/backup/",
+        "backend/pam/config/",
+        "ops/local/"
+      ],
+      "refs": [
+        "backend/pam/backup/split_restore.py",
+        "backend/pam/config/trial_backup_outcome.py",
+        "backend/pam/config/trial_resource_policy.py",
+        "backend/tests/backup/",
+        "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "DEPLOYED",
+        "verification": "PARTIAL"
+      },
+      "evidence": {
+        "as_of": "2026-11-08",
+        "refs": [
+          "docs/evidence/backup-isolation-20261108.json"
+        ]
+      }
+    },
+    {
+      "id": "context-tooling",
+      "revision": 1,
+      "summary": "JSON兼容YAML短索引，stdlib生成技术栈/迁移/聚合LF摘要，离线检查必填项/引用/证据/过期；增量base要求受影响模块更新语义及revision，不能只重生成摘要。",
+      "source_paths": [
+        "ops/project_context.py",
+        "ops/tests/",
+        ".github/workflows/project-context.yml",
+        "docs/context/",
+        "AGENTS.md"
+      ],
+      "refs": [
+        "ops/project_context.py",
+        "ops/tests/test_project_context.py",
+        "docs/superpowers/specs/2026-11-08-project-context-design.md",
+        "docs/superpowers/plans/2026-11-08-project-context.md"
+      ],
+      "status": {
+        "implementation": "IMPLEMENTED",
+        "deployment": "PENDING",
+        "verification": "PENDING"
+      }
+    }
+  ],
+  "collection_refs": {
+    "summary": "官方日历驱动，交易日采集、休市监测变化；来源成功缓存与月份/报告期各自绑定。QDII公共开放日结合国内/美国及基金例外，红利国内，金类按其标的日历；缺跨年/临时证据保持未知。",
+    "refs": [
+      "backend/pam/market/calendar_scope.py",
+      "backend/pam/market/trading_calendars.py",
+      "backend/pam/jobs/calendar_collection_policy.py",
+      "backend/pam/market/fund_fee_scope.py",
+      "backend/pam/market/weighted_yield.py",
+      "docs/implementation/OFFICIAL-CALENDAR-AUTO-20261107.md",
+      "docs/implementation/GOLD-OTC-COMPLETION-20261107.md"
+    ]
+  },
+  "decisions": [
+    {
+      "id": "owner-finance-20261108",
+      "summary": "目标按净资产；偿债排除股票/黄金、自然回款、无额外储备；月初生活费与定投分开；工资预测不冒充到账；红利再投月度校对。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+      ]
+    },
+    {
+      "id": "owner-bonds-20261108",
+      "summary": "买卖报价已含费用，手工总价优先；成本XIRR为主，五类固定权重YTM独立参考；加仓/空组合/骑乘三模式临时不落真实持仓；骑乘同起始资金含价差，草图仅合成。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
+      ]
+    },
+    {
+      "id": "owner-context-20261108",
+      "summary": "索引与校验先落地；相关变更必须维护校验；随后按资金成本→偿债净资产→债券试算顺序实施，不全量重测、不关机。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-project-context-design.md"
+      ]
+    }
+  ],
+  "delivery": {
+    "as_of": "2026-11-08",
+    "summary": "最近仓库现场证据16:16北京：3服务/5timer，schema0036，41金额一致，备份LOCAL_ONLY/overall UNKNOWN。不是当前实时健康断言。当前分支含未部署设计/工具；实际backend ebb9b3b8、backup入口9206c95d、UI2e5bc3c。",
+    "formal_progress": "40/44",
+    "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+    "trial_start": "2026-10-29T16:08:51.590327Z",
+    "trial_end": "2026-11-29T16:08:51.590327Z",
+    "production_authorized": false,
+    "refs": [
+      "docs/DEVELOPMENT_STATUS.md",
+      "docs/evidence/backup-isolation-20261108.json"
+    ]
+  },
+  "open_work": [
+    {
+      "id": "investment-cash-cost",
+      "status": "DESIGNED",
+      "summary": "先补最小投资事件：买卖/回款、部分成本分配、已实现与浮动分开，原文/历史不改。",
+      "refs": [
+        "backend/pam/accounts/cashflow.py",
+        "docs/context/finance.yaml"
+      ]
+    },
+    {
+      "id": "liability-net-assets",
+      "status": "DESIGNED",
+      "summary": "负债本金存量、逐期应还/预测，净资产目标；真实余额与预测隔离，避免生活费/定投重复扣。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+      ]
+    },
+    {
+      "id": "bond-trial",
+      "status": "DESIGNED",
+      "summary": "整体成本XIRR、临时加仓/空组合/骑乘；真实曲线覆盖/插值和批次成本规则需落实，不能部署草图。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-08-bond-portfolio-trial-design.md"
+      ]
+    },
+    {
+      "id": "natural-evidence",
+      "status": "PENDING",
+      "summary": "黄金/红利新增自然实采、完整日备份观察、独立备份副本、真实浏览器和WU042残余验收分别跟进，不能凭enabled或无报错完成Gate。",
+      "refs": [
+        "docs/DEVELOPMENT_STATUS.md"
+      ]
+    }
+  ],
+  "maintenance": {
+    "owner": "相关变更的作者/AI及评审者；机械字段由工具生成，金融决策和真实状态由人核对。",
+    "commands": [
+      "python ops/project_context.py generate",
+      "python ops/project_context.py check",
+      "python ops/project_context.py check --base <已有索引的基准提交>",
+      "python -m unittest discover -s ops/tests -p test_project_context.py -q"
+    ],
+    "update_when": "行为/公式/API/来源/排期/迁移/运行状态变化时同步模块summary、revision及证据；只格式变更也需注明复核。未实施/未部署/未验分别记录。",
+    "privacy": "只保存公开结构、脱敏摘要和证据路径；无凭据、私钥、个人金额、原始响应。"
+  },
+  "generated": {
+    "format": "JSON_SUBSET_OF_YAML_1_2",
+    "python": ">=3.13,<3.14",
+    "backend_dependencies": [
+      "Django==5.2.18",
+      "djangorestframework==3.18.3",
+      "waitress==3.0.2",
+      "httpx==0.28.1",
+      "h11==0.16.0",
+      "APScheduler==3.11.3",
+      "argon2-cffi==25.1.0",
+      "QuantLib==1.43",
+      "xlrd==2.0.2",
+      "pypdf==6.21.4"
+    ],
+    "node": ">=24.0.0 <25.0.0",
+    "frontend_dependencies": {
+      "echarts": "6.1.0",
+      "element-plus": "2.14.7",
+      "vue": "3.5.43",
+      "vue-router": "4.6.4"
+    },
+    "migrations": {
+      "accounts": "0015_bond_purchase_lots",
+      "authentication": "0001_initial",
+      "backup": "0002_market_retirement_states",
+      "calculation": "0003_finding_calculation_current_rule_scope",
+      "core": "0002_api_mutation_receipt",
+      "history": "0006_history_guards",
+      "jobs": "0002_execution_guards",
+      "market": "0036_gold_fund_data_revisions",
+      "strategy": "0005_weighted_benchmark_mode"
+    },
+    "fingerprints_lf_sha256": {
+      "backend": "e6947abfa7cca323fea9d8ae3342e5e3e3cb05023bb3dad56318edb03e5c9d8b",
+      "frontend": "f396144b6439a1eee7ba4282fb14650d987a290fbb6d197a3f6b243c32fb371d",
+      "tooling": "cfa188d5ae276e1b3f9c3834282c58f3c1c63cb6d315fc199dccf281ddcc66c4",
+      "rules": "1925279fff72a2cd06891710eb6855fc18d6e465919e5256e7f5e76004a6b4a0",
+      "references": "09649061db3181b75584f537b1d5f907eb85e66d2c10e488ff2fa6986bbb739f"
+    }
+  }
+}

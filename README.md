@@ -1,3 +1,11 @@
+# 项目阅读入口
+
+AI或维护者先读[PROJECT_CONTEXT.yaml](PROJECT_CONTEXT.yaml)和[项目规则](AGENTS.md)，再按模块读取相关代码。金融口径见[finance.yaml](docs/context/finance.yaml)。相关变更必须同步更新摘要/模块revision，并运行`python ops/project_context.py generate`和`python ops/project_context.py check`；后续任务用`--base`核对增量语义复核。此工具离线、stdlib、无产品依赖，不执行全量测试或主机操作。
+
+当前开发/部署/现场证据以[开发状态](docs/DEVELOPMENT_STATUS.md)最新相关记录为准。下方按日期保留历史，不代表当前仍处于当时阶段。
+
+---
+
 # 2026-10-28 当前工作：WU041/WU042 非生产trial验收与一个月观察
 
 Owner已明确选择非生产试运行口径。治理Work `95e0a7df6afb9e43e369148a2933e96b120bf5c0` 经普通merge `a4bd6570cb8947c357a5220934315f0dd5c0a9d5` 集成，三类独立审查PASS/0，ProductV11/ArchitectureV25/PlanV22发布，FrontendV4保持。**当前仍39/44（WU001–038,WU040），WU041/WU042工程与实际trial验收未完成，一个月尚未起算。**
