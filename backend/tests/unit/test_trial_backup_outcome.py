@@ -9,6 +9,19 @@ import pytest
 NOW = datetime(2026, 11, 8, tzinfo=timezone.utc)
 
 
+def test_backup_time_envelope_covers_larger_retained_schema_without_more_memory(monkeypatch):
+    from pathlib import Path
+    from pam.config import trial_backup_bridge as m
+    monkeypatch.setattr(m,'process_limits',lambda role:{'memory_mib':1536,'cpu_percent':140,'tasks_max':32})
+    argv=m.child_argv('daily',UUID(int=1),123)
+    assert 'RuntimeMaxSec=1200' in argv
+    assert 'MemoryMax=1536M' in argv and 'CPUQuota=140%' in argv
+    assert m.APPLICATION_TIMEOUT_SECONDS==1170 and m.SUPERVISOR_DEADLINE_SECONDS==1215
+    root=Path(__file__).resolve().parents[3]/'ops/server'
+    for name in ('pam-trial-backup-check.v2.service.in','pam-trial-restore-check.service.in'):
+        assert 'RuntimeMaxSec=1300s' in (root/name).read_text()
+
+
 @pytest.mark.parametrize('size,accepted',[(665838,True),(8*1024**2+1,True),(8*1024**2+2,False)])
 def test_successful_large_report_obeys_full_report_wire_bound(tmp_path,monkeypatch,size,accepted):
     import json
@@ -17,7 +30,10 @@ def test_successful_large_report_obeys_full_report_wire_bound(tmp_path,monkeypat
     for name,value in [('worker_isolation',lambda *a:{}),('profile_and_end',lambda:(p,NOW)),
         ('inactive',lambda:None),('output_root',lambda *a:tmp_path),('application_env',lambda:{}),('alive',lambda *a:None)]:
         monkeypatch.setattr(m,name,value)
-    monkeypatch.setattr(m.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0,stdout=b'x'*size,stderr=b''))
+    def run(*a,**k):
+        assert k['timeout']==1170
+        return SimpleNamespace(returncode=0,stdout=b'x'*size,stderr=b'')
+    monkeypatch.setattr(m.subprocess,'run',run)
     if accepted:assert m.worker('daily',UUID(int=1),123)==0
     else:
         with pytest.raises(m.BridgeRejected,match='BACKUP_APPLICATION_OUTPUT_BOUND'):m.worker('daily',UUID(int=1),123)

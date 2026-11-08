@@ -34,6 +34,9 @@ TMUX = Path('/home/pamtest/wu039-phase1-testdata-linux-20261026/tmp/wu039-p1.tmu
 NETNS = 4026532223
 UNITS = {'daily': 'pam-trial-backup-check.service', 'weekly': 'pam-trial-restore-check.service'}
 PAUSED = ('pam-scheduler.service', 'pam-trial-monitor.timer', 'pam-trial-monitor.service')
+WORKER_RUNTIME_SECONDS=1200
+APPLICATION_TIMEOUT_SECONDS=1170
+SUPERVISOR_DEADLINE_SECONDS=1215
 APP_ENV = ('DJANGO_SETTINGS_MODULE', 'PAM_ENVIRONMENT', 'PAM_TRANSPORT_MODE', 'PAM_RELEASE_ROOT',
     'PAM_DATA_ROOT', 'PAM_CONFIG_ROOT', 'PAM_DB_PATH', 'PAM_TEST_ORIGIN', 'PAM_SECRET_KEY')
 
@@ -67,7 +70,7 @@ def child_argv(mode, operation, parent_pid):
     return ['/usr/bin/systemd-run', '--user', '--scope', '--quiet', '--unit=' + scope_name(operation),
         '-p', 'Slice=pam-trial.slice', '-p', 'MemoryMax=' + str(budget['memory_mib']) + 'M',
         '-p', 'CPUQuota=' + str(budget['cpu_percent']) + '%', '-p', 'TasksMax=' + str(budget['tasks_max']),
-        '-p', 'RuntimeMaxSec=600', '-p', 'BindsTo=' + UNITS[mode], '-p', 'After=' + UNITS[mode],
+        '-p', 'RuntimeMaxSec=' + str(WORKER_RUNTIME_SECONDS), '-p', 'BindsTo=' + UNITS[mode], '-p', 'After=' + UNITS[mode],
         str(PYTHON), '-I', '-B', str(RELEASE / 'backend/pam/config/trial_backup_bridge.py'),
         '--mode', mode, '--worker', '--operation', str(operation), '--supervisor-pid', str(parent_pid)]
 
@@ -222,7 +225,7 @@ def worker(mode, operation, parent_pid):
         env = application_env()
         alive(profile, end)
         application = subprocess.run(worker_argv(mode), env=env, cwd=RELEASE / 'backend',
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=570)
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=APPLICATION_TIMEOUT_SECONDS)
         code = application.returncode
         # The durable compact report is capped at 4MiB. The management command
         # emits default JSON spaces; 8MiB plus its newline covers that wire form.
@@ -271,7 +274,7 @@ def supervisor(mode, *, invocation=None):
     require(sys.platform == 'linux' and os.getuid() == os.geteuid() == 1006, 'BACKUP_NATIVE_UID')
     profile, end = profile_and_end()
     # Drain time comes out of the original parent allowance, never extends it.
-    parent_deadline=time.monotonic()+615
+    parent_deadline=time.monotonic()+SUPERVISOR_DEADLINE_SECONDS
     parent = show(UNITS[mode])
     require(parent.get('ActiveState') == 'active' and parent.get('MainPID') == str(os.getpid())
         and parent.get('ControlGroup') == group() and parent.get('Slice') == 'pam-trial.slice'
