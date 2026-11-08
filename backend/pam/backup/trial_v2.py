@@ -29,7 +29,9 @@ from .models import BackupRecord, RestoreTestRecord
 from .package import _hash, _safe_root, _reconcile_abandoned_lease
 from .restore import _regular
 from .split_market import SplitBackupResult, create_split_backup
-from .split_encryption import encrypt_split_package, restore_encrypted_personal, restore_encrypted_split
+from .split_encryption import (encrypt_split_package, restore_encrypted_personal,
+    restore_encrypted_split, _cipher_receipt)
+from .split_restore import bounded_restore_databases
 from .retirement import publish_verified_market_current, verify_market_current, retire_market_package
 from .trial import TrialBackupError, _database_binding, _quiescent, _tree_bytes, AGE_EXECUTABLE
 
@@ -208,6 +210,28 @@ def _pair(current):
         current['source_snapshot_sha256'], current['personal_hash'], current['market_hash'])
 
 
+def _existing_restore_budget(current, packages):
+    """Bound two retained targets and the maximum simultaneous scratch, not a new backup.
+
+    Four D: retained PERSONAL + COMBINED main DB + rollback + statement journal.
+    SQLite main files are capped at verified D on all five writing connections;
+    TEMP spills are memory-only. Fixed uncompressed age-v2 tar/extract scratch
+    is bounded by twice the two verified cipher sizes. Body staging is one B.
+    """
+    if current is None:
+        raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
+    files = current['target_files']
+    database_bytes = files['database.sqlite3']['size']
+    sizes = [v['size'] for k,v in files.items() if k.startswith('bodies/')]
+    if (type(database_bytes) is not int or database_bytes <= 0
+            or any(type(v) is not int or v < 0 for v in sizes)):
+        raise TrialBackupError('TRIAL_EXISTING_RESTORE_BUDGET_INVALID')
+    pair = _pair(current)
+    cipher_bytes = sum(_cipher_receipt(record, packages)[1]['cipher_size']
+        for record in (pair.personal_record, pair.market_record))
+    return database_bytes, 4 * database_bytes + 2 * cipher_bytes + sum(sizes) + 64 * 1024**2
+
+
 def _check_existing(profile, current, packages, restores, owner, identity, executable):
     assert_trial_operation_allowed(profile, operation='restore')
     result = _pair(current)
@@ -342,10 +366,21 @@ def _run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_exis
             else _recoverable_local_day_pair(packages, owner))
         # Every phase uses the same disk binding and scope check; original
         # primitives still acquire their own non-reentrant storage lock once.
-        reserve = (0 if pending else 12 * database.stat().st_size +
-            10 * sum(RawBody.objects.filter(availability='PRESENT').values_list('size', flat=True)) + 64*1024*1024)
-        _capacity(profile, packages, restores, reserve=reserve,
+        restore_bound = None
+        if verify_existing:
+            if identity is not None:
+                restore_bound, reserve = _existing_restore_budget(current, packages)
+            else:
+                # No target/decrypt, but immutable/latest reports and native
+                # output still consume bounded private disk space.
+                reserve = 64 * 1024**2
+        else:
+            reserve = (0 if pending else 12 * database.stat().st_size +
+                10 * sum(RawBody.objects.filter(availability='PRESENT').values_list('size', flat=True)) + 64*1024*1024)
+        used = _capacity(profile, packages, restores, reserve=reserve,
             new_point=not pending and not verify_existing and not (previous and previous['local_day'] == local_day()))
+        if verify_existing and used + reserve > actual_private_limit(profile):
+            raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
         status = 'EXISTING_PAIR_CHECK_ONLY' if verify_existing else 'BACKUP_ENCRYPTED_LOCAL_ONLY'
         try:
             if not verify_existing and previous and previous['local_day'] == local_day() and previous.get('current'):
@@ -385,7 +420,11 @@ def _run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_exis
             if current is None:
                 raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
             if identity is not None:
-                check = _check_existing(profile, current, packages, restores, owner, identity, executable)
+                if restore_bound is None:
+                    check = _check_existing(profile, current, packages, restores, owner, identity, executable)
+                else:
+                    with bounded_restore_databases(restore_bound):
+                        check = _check_existing(profile, current, packages, restores, owner, identity, executable)
             restore_status = ('VERIFIED' if check and timezone.now() < datetime.fromisoformat(check['checked_at']) + timedelta(seconds=profile.backup['encrypted_restore_interval_seconds'])
                 else 'OVERDUE_IDENTITY_REQUIRED' if check else 'DUE_IDENTITY_REQUIRED')
             report = dict(schema_version=2, kind='PAMTrialBackupCheckV2', operation_id=str(uuid4()),

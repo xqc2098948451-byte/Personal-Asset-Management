@@ -206,7 +206,22 @@ def test_weekly_existing_pair_does_not_add_personal_and_retains_receipt(runtime_
     identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
     identity.chmod(0o600)
     # Exercise the real V2 validator against its sole approved temporary copy.
-    checked = b.run_trial_backup_v2(p, verify_existing=True, identity_path=identity)
+    class NoNewBackupBodyBudget:
+        def filter(self, **kwargs):
+            raise AssertionError('Existing-pair restore must not budget every live RawBody.')
+    from pam.backup import split_restore,split_market
+    original_limit=split_restore.limit_restore_database;caps=[]
+    def measured_limit(db):
+        original_limit(db)
+        caps.append((db.execute('PRAGMA page_size').fetchone()[0]*db.execute('PRAGMA max_page_count').fetchone()[0],
+            db.execute('PRAGMA journal_mode').fetchone()[0],db.execute('PRAGMA temp_store').fetchone()[0]))
+    with monkeypatch.context() as only_restore:
+        only_restore.setattr(b, 'RawBody', type('OnlyExistingPair', (), {'objects':NoNewBackupBodyBudget()}))
+        only_restore.setattr(split_restore,'limit_restore_database',measured_limit)
+        only_restore.setattr(split_market,'limit_restore_database',measured_limit)
+        checked = b.run_trial_backup_v2(p, verify_existing=True, identity_path=identity)
+    assert len(caps)==5
+    assert caps==[(checked['current']['target_files']['database.sqlite3']['size'],'delete',2)]*5
     from pam.config.trial_backup_bridge import worker_argv
     assert Path(worker_argv('weekly')[-1]).as_posix().endswith('/data/trial-exercise/keys/wu042-test-identity.txt')
     assert BackupRecord.objects.count() == count
@@ -234,6 +249,37 @@ def test_verify_existing_missing_identity_is_honest(runtime_profile, fake_age):
     assert result['restore_status'] == 'DUE_IDENTITY_REQUIRED'
     assert result['last_encrypted_check'] is None
     assert BackupRecord.objects.count() == count
+
+
+@pytest.mark.parametrize('capacity_failure',['actual','free'])
+@pytest.mark.parametrize('identity_supplied',[True,False])
+def test_existing_restore_peak_refuses_before_any_decrypt(runtime_profile,fake_age,monkeypatch,capacity_failure,identity_supplied):
+    from pam.backup import trial_v2 as b
+    from pam.backup.models import BackupRecord,RestoreTestRecord
+    from pam.backup.reservation import reserved_capacity
+    from types import SimpleNamespace
+    p=runtime_profile;daily=b.run_trial_backup_v2(p)
+    packages=Path(p.backup['package_root']);restores=Path(p.backup['restore_root'])
+    _,reserve=b._existing_restore_budget(daily['current'],packages)
+    if not identity_supplied:reserve=64*1024**2
+    used=b._capacity(p,packages,restores,reserve=0)
+    identity=p.test_root/'data/trial-exercise/keys/wu042-test-identity.txt'
+    identity.parent.mkdir(parents=True,mode=0o700);identity.write_bytes(b'OFFLINE-TEST-IDENTITY');identity.chmod(0o600)
+    native=b._capacity
+    monkeypatch.setattr(b,'_capacity',lambda *a,**kw:reserved_capacity(native,*a,**kw))
+    monkeypatch.setattr(b,'_check_existing',lambda *a,**kw:(_ for _ in ()).throw(AssertionError('Must refuse before decrypt.')))
+    before=(BackupRecord.objects.count(),RestoreTestRecord.objects.count())
+    report=Path(p.monitor['report_root'])/'trial-backup-v2.json';before_report=report.read_bytes()
+    if capacity_failure=='actual':
+        monkeypatch.setattr(b,'actual_private_limit',lambda profile:used+reserve-1)
+        category='TRIAL_PRIVATE_WRITE_PEAK_CAPACITY'
+    else:
+        monkeypatch.setattr(b.shutil,'disk_usage',lambda path:SimpleNamespace(free=b.minimum_free_bytes(p)+reserve-1))
+        category='TRIAL_MINIMUM_FREE_CAPACITY'
+    with pytest.raises(b.TrialBackupError,match=category):
+        b.run_trial_backup_v2(p,verify_existing=True,identity_path=identity if identity_supplied else None)
+    assert (BackupRecord.objects.count(),RestoreTestRecord.objects.count())==before
+    assert report.read_bytes()==before_report
 
 
 def test_personal_bound_counts_components_and_never_deletes(runtime_profile, fake_age, monkeypatch):

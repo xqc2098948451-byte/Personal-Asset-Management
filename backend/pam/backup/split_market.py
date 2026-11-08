@@ -25,7 +25,8 @@ from .models import BackupLease, BackupRecord, RestoreTestRecord
 from .package import (BackupInvalid, _hash, _safe_root, _write, acquire_lease,
     _reconcile_abandoned_lease, _require_backup_publication_allowed)
 from .restore import RestoreInvalid, _TARGET, _regular
-from .split_restore import _load as load_personal, _read_json, _import_authorizer, _verify_history
+from .split_restore import (_load as load_personal, _read_json, _import_authorizer,
+    _verify_history, limit_restore_database)
 
 
 # Exact migration-0031 origins, not an origin prefix or archive-supplied list.
@@ -605,6 +606,7 @@ def _attach_latest_market_locked(market_record, package_root, restore_root, targ
                 shutil.disk_usage(root).free < 10 * 1024**3 + peak):
             raise RestoreInvalid('MARKET_LATEST attachment private/free capacity exceeded.')
         with closing(sqlite3.connect(database)) as restored:
+            limit_restore_database(restored)
             restored.execute('PRAGMA foreign_keys=ON')
             restored.execute('PRAGMA recursive_triggers=ON')
             restored.create_function('pam_market_allowed', 2, lambda operation, identity: 0)

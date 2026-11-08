@@ -4,7 +4,7 @@ Only the fixed INITIAL strategy is bootstrapped before its normal seed migration
 that migration validates it, then all remaining trusted migrations install their
 normal guards. Every other personal row is inserted with the full schema active.
 """
-from contextlib import closing
+from contextlib import closing, contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 from datetime import datetime
@@ -33,6 +33,47 @@ from .models import BackupRecord, RestoreTestRecord
 from .package import BackupInvalid, _safe_root, _write
 from .restore import (RestoreInvalid, _TARGET, _regular, _verify_history_links,
     _verify_strategy_configurations)
+
+
+_restore_database_bytes = ContextVar('restore_database_bytes', default=None)
+
+
+@contextmanager
+def bounded_restore_databases(maximum_bytes):
+    """A trial-only bound for fresh targets, never the application database."""
+    if type(maximum_bytes) is not int or maximum_bytes <= 0:
+        raise RestoreInvalid('Invalid isolated restore database bound.')
+    token = _restore_database_bytes.set(maximum_bytes)
+    try:
+        yield
+    finally:
+        _restore_database_bytes.reset(token)
+
+
+def limit_restore_database(database):
+    maximum = _restore_database_bytes.get()
+    if maximum is None:
+        return
+    page_size = database.execute('PRAGMA page_size').fetchone()[0]
+    if maximum % page_size or maximum < page_size:
+        raise RestoreInvalid('Restore database page bound is not aligned.')
+    pages = maximum // page_size
+    if database.execute('PRAGMA journal_mode').fetchone() != ('delete',):
+        raise RestoreInvalid('Bounded restore requires the normal DELETE journal.')
+    try:
+        modes = tuple(database.execute('SELECT sqlite_compileoption_used(?)',
+            (f'TEMP_STORE={n}',)).fetchone()[0] for n in range(4))
+    except sqlite3.DatabaseError as exc:
+        raise RestoreInvalid('Cannot verify restore temporary-storage compilation.') from exc
+    if modes not in ((0,1,0,0),(0,0,1,0),(0,0,0,1)):
+        raise RestoreInvalid('Restore build does not guarantee memory-only TEMP storage.')
+    # Reapply on EVERY writing connection, including trusted bootstrap. The
+    # limit is connection-local; SQLite returns current pages if already larger.
+    database.execute('PRAGMA temp_store=MEMORY')
+    actual = database.execute(f'PRAGMA max_page_count={pages}').fetchone()[0]
+    if (actual != pages or database.execute('PRAGMA page_count').fetchone()[0] > pages
+            or database.execute('PRAGMA temp_store').fetchone() != (2,)):
+        raise RestoreInvalid('Restore database exceeds its verified target bound.')
 
 
 def _read_json(path, bound):
@@ -247,6 +288,7 @@ def _bootstrap(database, tables, manifest):
     token = _migration_target.set(alias)
     try:
         wrapper.ensure_connection()
+        limit_restore_database(wrapper.connection)
         executor = MigrationExecutor(wrapper)
         executor.migrate([('strategy', '0001_initial'), ('core', '0001_initial')])
         raw = wrapper.connection
@@ -460,6 +502,7 @@ def restore_personal(personal, package_root, restore_root, target_name, *, owner
         database = staging / '.database.sqlite3.unverified'
         seed_rows = _bootstrap(database, tables, manifest)
         with closing(sqlite3.connect(database)) as restored:
+            limit_restore_database(restored)
             restored.execute('PRAGMA foreign_keys=ON')
             restored.execute('PRAGMA recursive_triggers=ON')
             restored.set_authorizer(_import_authorizer)

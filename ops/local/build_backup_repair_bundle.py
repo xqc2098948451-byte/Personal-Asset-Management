@@ -12,7 +12,7 @@ PRIOR=Path('D:/Asset Manage/pam-gold-otc-20261107/publication/source-ebb9b3b-r4/
 WORK=Path(__file__).resolve().parents[2]
 ALLOWED=frozenset(('backup/trial.py','backup/trial_v2.py','config/trial_backup_bridge.py',
     'config/trial_backup_finish.py','config/trial_backup_outcome.py','calculation/amount_audit.py',
-    'backup/split_market.py'))
+    'backup/split_market.py','backup/split_restore.py'))
 
 
 def encoded(value):
