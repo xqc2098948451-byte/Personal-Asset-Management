@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-08",
+  "implementation": "IMPLEMENTED",
+  "deployment": "PENDING",
+  "verification": "LOCAL_TARGETED_VERIFIED",
+  "scope": "READ_ONLY_MONITOR_API_AND_UI",
+  "financial_facts_changed": false,
+  "migrations_added": false,
+  "collection_schedule_changed": false,
+  "windows_shutdown": false,
+  "frontend_monitor_tests": 92,
+  "browser_tests": 7,
+  "backend_targeted_tests": 154,
+  "baseline_frontend_failures_confirmed": 6,
+  "linux_only_test_excluded_on_windows": 1,
+  "deployed_financial_predecessor": "64345ce0a771f5ec18bcb6b564b532fbf6ca1680"
+}
