@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { installReads, assertViewport, expandSections } from './read-support'
+import { installReads, assertViewport, expandSections as expandEvidence } from './read-support'
+import type { Page } from '@playwright/test'
 import { clone, wire } from './fixtures/read'
+
+async function expandSections(page: Page, titles: readonly string[]) {
+  for (const summary of await page.locator('[data-support] > summary').all()) await summary.click()
+  await expandEvidence(page, titles)
+}
 
 test('WU038 four sections, provider absent, responsive evidence and keyboard focus', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
@@ -37,7 +43,10 @@ test('WU038 retained partial progress uses frozen policy and real committed coun
   await expect(page.getByText(/UDR004-v1/).first()).toBeVisible()
   await expect(page.getByText('2024-10-20', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '检查点', exact: true })).toBeVisible()
-  await expect(page.getByText(/FENCE_LOST/).first()).toBeVisible()
+  const problem = page.locator('[data-problem-root="retention"]')
+  await problem.locator(':scope > summary').click()
+  await problem.getByText('技术依据', { exact: true }).click()
+  await expect(problem.getByText('FENCE_LOST', { exact: true })).toBeVisible()
   for (const width of [1440, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`settings-partial-retention-${width}.png`), fullPage: true }) }
 })
 test('WU038 scheduler failure, partial source and unchanged business date stay independent', async ({ page }, info) => {
@@ -56,7 +65,7 @@ test('WU038 settings fail independently and unlisted secrets never render', asyn
   const settings = clone(wire.assets.settings)
   Object.assign(settings.data, { secret_token: 'SECRET_SENTINEL', raw_path: 'C:/private/data.sqlite' })
   await installReads(page, { '/api/v1/system/settings/': settings, '/api/v1/system/health/': new Error('unavailable') })
-  await page.goto('/settings'); await expandSections(page, ["系统健康","数据源状态","人工确认状态","维护与备份"]); await expect(page.getByRole('alert')).toBeVisible()
+  await page.goto('/settings'); await expandSections(page, ["系统健康","数据源状态","人工确认状态","维护与备份"]); await expect(page.getByLabel('系统健康读取反馈').getByRole('alert')).toBeVisible()
   await expect(page.getByText(/730 天/).first()).toBeVisible()
   await expect(page.getByText('SECRET_SENTINEL')).toHaveCount(0)
   await expect(page.getByText('C:/private/data.sqlite')).toHaveCount(0)

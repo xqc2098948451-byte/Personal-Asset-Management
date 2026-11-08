@@ -42,7 +42,8 @@ export function readCalendars(value: unknown) {
   return envelope.data
 }
 export type CalendarData = Decoded<typeof data>
-export type CalendarMonitorState = { status: 'DISABLED' | 'UNKNOWN' | 'DEGRADED' | 'PARTIAL' | 'ACTIVE'; reason: string; checkedAt: string | null }
+export type CalendarMonitorState = { status: 'DISABLED' | 'UNKNOWN' | 'DEGRADED' | 'PARTIAL' | 'ACTIVE'; reason: string; checkedAt: string | null;
+  currentUnknown?: string[]; futureYears?: number[] }
 
 export const calendarName = (identifier: string) => ({ cn_interbank_bond: '银行间债券', abc_counter_bond: '银行柜台债券',
   cn_sse: '上海证券交易所', cn_sge: '上海黄金交易所', us_nyse: '纽约证券交易所', us_nasdaq: '纳斯达克',

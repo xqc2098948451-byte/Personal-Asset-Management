@@ -20,6 +20,8 @@ watchEffect(() => emit('statusChange', {
   status: resource.error.value || !update.value ? 'UNKNOWN' : update.value.status,
   reason: resource.error.value || !update.value ? 'CALENDAR_STATUS_UNAVAILABLE' : update.value.reason,
   checkedAt: update.value?.store?.last_check?.checked_at ?? null,
+  currentUnknown: resource.error.value ? [] : current.value?.groups.flatMap(group => group.calendars.filter(calendar => calendar.today.status === 'UNKNOWN').map(calendar => calendarName(calendar.identifier))) ?? [],
+  futureYears: update.value?.store?.uncovered.filter(gap => gap.year > Number(current.value?.evaluated_at.slice(0, 4))).map(gap => gap.year) ?? [],
 }))
 const summary = computed(() => {
   if (resource.error.value) return current.value ? '读取失败，保留旧视图' : '状态未获取'

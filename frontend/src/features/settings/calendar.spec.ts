@@ -140,9 +140,17 @@ describe('calendar monitoring', () => {
       '/api/v1/system/health/': health, '/api/v1/calendars/': data,
     }) } })
     wrappers.push(wrapper); await flushPromises()
-    const calendarRows = wrapper.get('[aria-label="当前运行问题"]').findAll('tbody tr')
-      .filter(row => row.text().includes('交易日历') || row.text().includes('calendar-refresh'))
+    const calendarRows = wrapper.get('[aria-label="当前运行问题"]').findAll('[data-problem-root="calendar"]')
     expect(calendarRows).toHaveLength(1)
+  })
+  it('surfaces unknown current coverage even when only annual metadata says partial', async () => {
+    const data = fixture()
+    data.data.groups[0]!.calendars[0]!.today.status = 'UNKNOWN'
+    data.data.groups[0]!.calendars[0]!.today.reason = 'OUTSIDE_CALENDAR_COVERAGE'
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/calendars/': data }) } })
+    wrappers.push(wrapper); await flushPromises()
+    expect(wrapper.get('[data-current-problems]').text()).toContain('当前开放日缺少完整依据')
+    expect(wrapper.get('[data-current-problems]').text()).toContain('资料待补')
   })
   it('includes calendars in the explicit system recheck without duplicate periodic reads', async () => {
     const transport = fixtureTransport({ '/api/v1/calendars/': fixture() })

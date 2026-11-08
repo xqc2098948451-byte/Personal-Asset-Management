@@ -13,6 +13,12 @@ def test_monthly_check_preserves_report_and_prior_forecast(strategy_browser):
     assert FundCalculationCheck.objects.count() == 1
     first = FundCalculationCheck.objects.get()
     assert first.payload['prediction']['reasons'] == ['BASELINE_MISSING_OR_UNRESOLVED']
+    response = strategy_browser.get('/api/v1/system/fund-checks/')
+    assert response.status_code == 200
+    read = response.json()['data']['rows'][0]
+    from datetime import datetime
+    assert datetime.fromisoformat(read['checked_at']) == first.created_at
+    assert read['as_of_date'] == first.payload['as_of_date']
 
     value, bases = revise(accepted, cost='1200', units='600')
     value.update(period='2026-11', as_of='2026-11-04')

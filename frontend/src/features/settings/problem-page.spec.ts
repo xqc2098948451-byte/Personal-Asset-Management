@@ -1,0 +1,40 @@
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import SettingsView from '../../views/SettingsView.vue'
+import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
+import { ApiError } from '../../api/client'
+
+describe('approved problem-first page', () => {
+  it('shows source impact once, folds every issue and support section by default, and preserves open state on read refresh', async () => {
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.collectors, { lanes: [{ lane: 'fund-nav', name: '基金净值', status: 'FAILED', reason: 'SOURCE_FETCH_FAILED',
+      scheduled_slot: '2026-11-08T02:00:00Z', next_slot: '2026-11-09T02:00:00Z', checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05' }] })
+    const transport = fixtureTransport({ '/api/v1/system/health/': health })
+    const wrapper = mount(SettingsView, { props: { transport } }); await flushPromises()
+    const list = wrapper.get('[data-current-problems]')
+    expect(list.text()).toContain('部分基金的最新净值')
+    expect(list.findAll('[data-problem-root="fund-nav"]')).toHaveLength(1)
+    expect(wrapper.findAll('details[open]')).toHaveLength(0)
+    const issue = list.get('[data-problem-root="fund-nav"]')
+    issue.element.setAttribute('open', '')
+    await wrapper.get('[data-monitor-refresh]').trigger('click'); await flushPromises()
+    expect(issue.element.hasAttribute('open')).toBe(true)
+    expect(wrapper.findAll('[data-support]')).toHaveLength(4)
+    expect(transport.calls.every(call => call.options === undefined)).toBe(true)
+    wrapper.unmount()
+  })
+  it('stops representing previous successful responses as current after a later health read fails', async () => {
+    const transport = fixtureTransport()
+    let fail = false
+    const wrapper = mount(SettingsView, { props: { transport: { request: async (path, options) => {
+      if (fail && path === '/api/v1/system/health/') throw new ApiError(503, 'SYSTEM_HEALTH_UNAVAILABLE')
+      return transport.request(path, options)
+    } } } }); await flushPromises()
+    fail = true
+    await wrapper.get('[data-monitor-refresh]').trigger('click'); await flushPromises()
+    expect(wrapper.get('[data-monitor-summary]').text()).toContain('当前运行状态无法判断')
+    expect(wrapper.get('[data-current-problems]').text()).toContain('健康资料读取失败')
+    expect(wrapper.get('[data-current-problems]').text()).not.toContain('当前已核实的项目运行正常')
+    wrapper.unmount()
+  })
+})

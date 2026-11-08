@@ -13,7 +13,7 @@ describe('WU038 typed system health/settings', () => {
       scheduled_slot: '2026-11-06T10:00:00Z', next_slot: '2026-11-06T11:00:00Z', checked_at: '2026-11-06T10:02:00Z',
       business_date: '2026-11-05', reason: null }] })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
-    expect(w.text()).toContain('独立采集计划')
+    expect(w.text()).toContain('其他采集项目')
     expect(w.text()).toContain('已检查，未变化')
     expect(w.get('[aria-label="独立采集计划"]').text()).toContain('2026-11-05')
     w.unmount()
@@ -235,6 +235,6 @@ it('separates runtime failures, valuation evidence, pending delivery and closed 
   const pending = w.get('[aria-label="待配置与待交付"]')
   expect(pending.text()).toContain('独立副本尚未交付')
   expect(pending.text()).toContain('尚无月度快照')
-  expect(w.get('.monitor-summary').text()).toContain('数据与估值待核对')
+  expect(w.get('.monitor-summary').text()).toContain('资料待补')
   w.unmount()
 })

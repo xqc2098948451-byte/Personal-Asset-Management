@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import { clone, wire } from '../../../tests/fixtures/read'
+import { healthData, readSystem } from './contracts'
+import { monitorProblems } from './problem-first'
+import { fundChecksData } from './fund-checks'
+
+function health() { return readSystem(clone(wire.assets.health), healthData) }
+const lane = (fields: Record<string, unknown> = {}) => ({ lane: 'fund-nav', name: '基金净值', status: 'FAILED',
+  reason: 'SOURCE_FETCH_FAILED', scheduled_slot: '2026-11-08T02:00:00Z', next_slot: '2026-11-09T02:00:00Z',
+  checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05', ...fields })
+describe('problem-first monitoring evidence', () => {
+  it('shows one root cause for a failed lane and its source projection, retains business/check dates separately', () => {
+    const h = health()
+    h.collectors.lanes = [lane() as never]
+    h.collectors.sources = [{ ...h.collectors.sources[0]!, identifier: 'SOURCE01', collection_source_id: 'SOURCE01',
+      status: 'FAILED', reason: 'SOURCE_FETCH_FAILED', error_category: 'SOURCE_FETCH_FAILED',
+      enabled: true, last_attempt_at: '2026-11-08T02:01:00Z' }]
+    const rows = monitorProblems({ health: h })
+    const nav = rows.problems.filter(row => row.root === 'fund-nav')
+    expect(nav).toHaveLength(1)
+    expect(nav[0]).toMatchObject({ kind: '采集异常', checkedAt: '2026-11-08T02:01:00Z', businessDate: '2026-11-05', nextCheck: '2026-11-09T02:00:00Z' })
+    expect(nav[0]!.impact).toContain('净值')
+    expect(rows.other.some(row => row.lane === 'fund-nav')).toBe(false)
+  })
+  it('separates missing report coverage from a not-due first execution and unchanged data', () => {
+    const h = health()
+    h.collectors.lanes = [lane({ lane: 'fund-returns', name: '基金报告收益', status: 'PENDING', reason: null }),
+      lane({ lane: 'gold-nav', name: '黄金基金净值', status: 'PENDING', checked_at: null, reason: null }),
+      lane({ lane: 'abc-bond', name: '债券报价', status: 'UNCHANGED', reason: null })] as never
+    const rows = monitorProblems({ health: h })
+    expect(rows.problems.find(row => row.root === 'fund-returns')?.kind).toBe('资料待补')
+    expect(rows.problems.some(row => row.root === 'gold-nav')).toBe(false)
+    expect(rows.other.map(row => row.lane)).toContain('gold-nav')
+    expect(rows.other.map(row => row.lane)).toContain('abc-bond')
+  })
+  it('does not let a newer lane success erase an independently newer failure', () => {
+    const h = health()
+    h.collectors.lanes = [lane({ status: 'UNCHANGED', reason: null })] as never
+    h.collectors.sources = [{ ...h.collectors.sources[0]!, identifier: 'SOURCE01', collection_source_id: 'SOURCE01',
+      status: 'FAILED', reason: 'SOURCE_FETCH_FAILED', error_category: 'SOURCE_FETCH_FAILED',
+      enabled: true, last_attempt_at: '2026-11-08T03:01:00Z' }]
+    expect(monitorProblems({ health: h }).problems.find(row => row.root === 'fund-nav')?.checkedAt).toBe('2026-11-08T03:01:00Z')
+  })
+  it('merges the affected fund metrics in one issue and uses the actual recorded check time', () => {
+    const metric = { expected: '3000', reported: '2998', difference: '-2', status: 'DIFFERENCE' }
+    const matched = { ...metric, difference: '0', status: 'MATCH' }
+    const checks = fundChecksData({ rule_status: 'USER_RULE_UNVERIFIED', upcoming: [], rows: [{ id: 'check-1',
+      fund_code: '017641', module: 'equity', period: '2026-11', as_of_date: '2026-11-07', checked_at: '2026-11-08T03:00:00Z',
+      comparison: { units: metric, total_cost: metric, market_value: matched, unrealized_pl: matched, unrealized_return: matched },
+      prediction: { reasons: [], applications: [] } }] })
+    const rows = monitorProblems({ health: health(), checks })
+    expect(rows.problems.filter(row => row.kind === '核验差异')).toHaveLength(1)
+    expect(rows.problems.find(row => row.kind === '核验差异')?.impact).toContain('份额、总成本')
+    expect(rows.problems.find(row => row.kind === '核验差异')?.checkedAt).toBe('2026-11-08T03:00:00Z')
+  })
+  it('missing runtime proof is unknown, not current healthy or a collection failure', () => {
+    const rows = monitorProblems({ health: health() })
+    expect(rows.problems.find(row => row.id === 'runtime-observation')?.kind).toBe('无法判断')
+  })
+  it('scheduled calendar and budget skips stay in planned waiting rather than current failures', () => {
+    const h = health()
+    h.collectors.lanes = [lane({ status: 'UNKNOWN', reason: 'SKIPPED_CALENDAR' })] as never
+    const rows = monitorProblems({ health: h })
+    expect(rows.problems.some(row => row.root === 'fund-nav')).toBe(false)
+    expect(rows.other.map(row => row.lane)).toContain('fund-nav')
+  })
+  it('an incomplete independent observation cannot establish healthy current runtime', () => {
+    const h = health()
+    h.runtime_observation = { status: 'UNKNOWN', reason: null, sampled_at: '2026-11-08T02:00:00Z', units: [],
+      tls_alive: 'ALIVE', database_integrity: 'PASSED' } as never
+    expect(monitorProblems({ health: h }).problems.some(row => row.id === 'runtime-observation' && row.kind === '无法判断')).toBe(true)
+  })
+})

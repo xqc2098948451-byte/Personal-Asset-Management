@@ -10,7 +10,8 @@ from .system import system_get
 
 def read_checks(owner_id):
     rows = FundCalculationCheck.objects.filter(holding_revision__holding__owner_id=owner_id).order_by('-created_at', '-id')[:120]
-    return dict(rule_status='USER_RULE_UNVERIFIED', rows=[dict(id=str(row.pk), **row.payload) for row in rows], upcoming=upcoming(owner_id))
+    return dict(rule_status='USER_RULE_UNVERIFIED', rows=[dict(**row.payload, id=str(row.pk),
+        checked_at=row.created_at) for row in rows], upcoming=upcoming(owner_id))
 
 
 def upcoming(owner_id, today=None):
