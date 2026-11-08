@@ -51,7 +51,7 @@ def read_runtime_observation(profile, *, now=None):
         sample = strict_json(private_bytes(path, max_bytes=65536))
         if not isinstance(sample, dict):
             raise ValueError('Object required.')
-    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError):
         result['reason'] = 'OBSERVATION_UNAVAILABLE'
         return result
     try:

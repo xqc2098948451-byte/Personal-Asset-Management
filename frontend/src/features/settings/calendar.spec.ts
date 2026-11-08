@@ -152,6 +152,15 @@ describe('calendar monitoring', () => {
     expect(wrapper.get('[data-current-problems]').text()).toContain('当前开放日缺少完整依据')
     expect(wrapper.get('[data-current-problems]').text()).toContain('资料待补')
   })
+  it('shows current coverage gaps even with automatic calendar updates disabled', async () => {
+    const data = fixture()
+    data.data.updates.status = 'DISABLED'
+    data.data.updates.reason = 'CALENDAR_AUTO_REFRESH_DISABLED'
+    data.data.groups[0]!.calendars[0]!.today.status = 'UNKNOWN'
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/calendars/': data }) } })
+    wrappers.push(wrapper); await flushPromises()
+    expect(wrapper.get('[data-current-problems]').text()).toContain('当前开放日缺少完整依据')
+  })
   it('includes calendars in the explicit system recheck without duplicate periodic reads', async () => {
     const transport = fixtureTransport({ '/api/v1/calendars/': fixture() })
     const wrapper = mount(SettingsView, { props: { transport } })

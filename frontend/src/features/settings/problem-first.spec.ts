@@ -70,4 +70,33 @@ describe('problem-first monitoring evidence', () => {
       tls_alive: 'ALIVE', database_integrity: 'PASSED' } as never
     expect(monitorProblems({ health: h }).problems.some(row => row.id === 'runtime-observation' && row.kind === '无法判断')).toBe(true)
   })
+  it('retains known service and backup failures when the verified observer overall result is unknown', () => {
+    const h = health()
+    h.runtime_observation = { status: 'UNKNOWN', reason: null, sampled_at: '2026-11-08T02:00:00Z',
+      units: [{ unit: 'pam-scheduler.service', active: false, failed: true, restarts: 1 }],
+      tls_alive: 'ALIVE', database_integrity: 'PASSED', backup: { daily_status: 'FAILED', restore_status: 'VERIFIED', error_category: 'BACKUP_FAILED' } } as never
+    const rows = monitorProblems({ health: h }).problems
+    expect(rows.find(row => row.id === 'runtime-services')?.kind).toBe('运行异常')
+    expect(rows.find(row => row.id === 'runtime-backup')?.kind).toBe('运行异常')
+    expect(rows.find(row => row.id === 'runtime-observation')?.reason).not.toBe('OBSERVATION_PROFILE_UNVERIFIED')
+  })
+  it('shows a protective stop requirement before the marker has been created', () => {
+    const h = health()
+    h.runtime_observation = { status: 'STOP_REQUIRED', reason: null, sampled_at: '2026-11-08T02:00:00Z', stop_requested: false,
+      units: ['pam-web.service', 'pam-caddy.service'].map(unit => ({ unit, active: true, failed: false, restarts: 0 })),
+      tls_alive: 'ALIVE', database_integrity: 'PASSED', backup: { daily_status: 'CURRENT', restore_status: 'VERIFIED' } } as never
+    expect(monitorProblems({ health: h }).problems.find(row => row.id === 'protective-stop')?.kind).toBe('运行异常')
+  })
+  it('preserves a known previous success when source, job and lane share the same root failure', () => {
+    const h = health()
+    h.collectors.lanes = [lane() as never]
+    h.collectors.sources = [{ ...h.collectors.sources[0]!, identifier: 'SOURCE01', collection_source_id: 'SOURCE01',
+      status: 'FAILED', reason: 'SOURCE_FETCH_FAILED', error_category: 'SOURCE_FETCH_FAILED', enabled: true,
+      last_attempt_at: '2026-11-08T02:01:00Z' }]
+    h.collectors.jobs = [{ ...h.collectors.jobs[0]!, job_key: 'fund-nav-refresh', last_success_at: '2026-11-07T02:01:00Z',
+      status: 'FAILED', error_category: 'SOURCE_FETCH_FAILED', enabled: true, last_attempt_at: '2026-11-08T02:01:00Z' }]
+    const rows = monitorProblems({ health: h }).problems.filter(row => row.root === 'fund-nav')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]?.lastSuccess).toBe('2026-11-07T02:01:00Z')
+  })
 })

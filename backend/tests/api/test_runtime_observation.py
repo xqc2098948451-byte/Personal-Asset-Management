@@ -112,3 +112,29 @@ def test_absent_profile_cannot_claim_current_services_or_stop_state():
     row = read_runtime_observation(None, now=NOW)
     assert row['status'] == 'UNKNOWN' and row['stop_requested'] is None
     assert row['reason'] == 'OBSERVATION_PROFILE_UNVERIFIED'
+
+
+def test_deep_json_is_isolated_to_observation_unknown(evidence):
+    profile, _, path, _ = evidence
+    path.write_text('{"nested":' + '[' * 10000 + '0' + ']' * 10000 + '}', encoding='utf-8')
+    assert read_runtime_observation(profile, now=NOW)['reason'] == 'OBSERVATION_UNAVAILABLE'
+
+
+from tests.api.test_system_contracts import system_env, system_browser  # noqa: E402,F401
+
+
+def test_corrupt_observer_cannot_break_the_authenticated_health_endpoint(evidence, system_browser, monkeypatch):
+    from pam.api import system_health
+    from pam.api import collection_lane_health
+    profile, _, path, _ = evidence
+    path.write_text('{"nested":' + '[' * 10000 + '0' + ']' * 10000 + '}', encoding='utf-8')
+    def capture():
+        system_health._collection_evidence.get()['profile'] = profile
+        return None
+    monkeypatch.setattr(system_health, '_confirmed_collection', capture)
+    monkeypatch.setattr(collection_lane_health, 'read_lanes', lambda *args, **kwargs: None)
+    response = system_browser.get('/api/v1/system/health/')
+    assert response.status_code == 200
+    body = response.json()['data']
+    assert body['database']['status'] == 'HEALTHY'
+    assert body['runtime_observation']['status'] == 'UNKNOWN'

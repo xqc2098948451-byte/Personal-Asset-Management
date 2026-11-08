@@ -32,7 +32,7 @@ const current = computed(() => monitorProblems({ health: health.error.value ? nu
   receivedAt: health.receivedAt.value, checks: checks.error.value ? null : checks.value.value }))
 const calendarProblem = computed<Problem | null>(() => {
   const state = calendarState.value
-  if (state.status === 'ACTIVE' && !state.currentUnknown?.length || state.status === 'DISABLED' || state.status === 'PARTIAL' && !state.currentUnknown?.length) return null
+  if (!state.currentUnknown?.length && ['ACTIVE', 'DISABLED', 'PARTIAL'].includes(state.status)) return null
   if (current.value.problems.some(row => row.root === 'calendar' && row.reason === state.reason)) return null
   return { id: 'calendar-update', root: 'calendar', kind: state.status === 'DEGRADED' ? '采集异常' : state.currentUnknown?.length ? '资料待补' : '无法判断',
     title: '交易日历需核对', source: '官方开放日历', impact: state.currentUnknown?.length ? `${state.currentUnknown.join('、')}当前开放日缺少完整依据，相关定投日期暂无法确认。` : '官方日历的当前更新状态无法核实。',

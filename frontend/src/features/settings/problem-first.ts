@@ -54,6 +54,7 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
     previous.checkedAt = checkedAt
     previous.businessDate = later(previous.businessDate, row.businessDate)
     previous.nextCheck = previous.nextCheck ?? row.nextCheck
+    previous.lastSuccess = later(previous.lastSuccess, row.lastSuccess)
     previous.technical = [...new Set([...previous.technical, ...row.technical])]
   }
   for (const row of supporting.filter(item => item.section !== 'pending' && item.section !== 'disabled')) {
@@ -76,12 +77,14 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
       lastSuccess: job?.last_success_at ?? null, nextCheck: lane.next_slot, technical: [lane.lane, lane.reason ?? lane.status] })
   }
   const observation = h?.runtime_observation
-  if (!observation || observation.reason || observation.status === 'UNKNOWN' ||
+  const verified = !!observation && !observation.reason
+  if (!verified || observation.status === 'UNKNOWN' ||
     !['pam-web.service', 'pam-caddy.service'].every(name => observation.units.some(unit => unit.unit === name && unit.active !== null && unit.failed !== null))) add({ id: 'runtime-observation', root: 'runtime-observation', kind: '无法判断',
     title: '独立运行观察暂不可用', impact: '网页、HTTPS、应用资源和备份巡检状态暂时无法核实。', source: '独立巡检',
-    reason: observation?.reason ?? 'OBSERVATION_PROFILE_UNVERIFIED', checkedAt: observation?.sampled_at ?? null,
-    businessDate: null, lastSuccess: null, nextCheck: null, technical: [observation?.reason ?? 'OBSERVATION_PROFILE_UNVERIFIED'] })
-  else {
+    reason: observation?.reason ?? (verified ? 'OBSERVATION_RESULT_INCOMPLETE' : 'OBSERVATION_PROFILE_UNVERIFIED'), checkedAt: observation?.sampled_at ?? null,
+    businessDate: null, lastSuccess: null, nextCheck: null, technical: [observation?.reason ?? (verified ? 'OBSERVATION_RESULT_INCOMPLETE' : 'OBSERVATION_PROFILE_UNVERIFIED')] })
+  // A verified but incomplete aggregate can still contain decisive failures.
+  if (verified) {
     const failed = observation.units.filter(unit => unit.failed === true || unit.active === false)
     if (failed.length || observation.tls_alive !== 'ALIVE' || observation.database_integrity !== 'PASSED') add({
       id: 'runtime-services', root: 'runtime-services', kind: failed.length || observation.database_integrity === 'FAILED' ? '运行异常' : '无法判断',
@@ -95,9 +98,11 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
       reason: backup.error_category, checkedAt: observation.sampled_at, businessDate: null, lastSuccess: backup.last_encrypted_restore_at,
       nextCheck: null, technical: [backup.daily_status ?? 'UNKNOWN', backup.restore_status ?? 'UNKNOWN'] })
   }
-  if (observation?.stop_requested) add({ id: 'protective-stop', root: 'protective-stop', kind: '运行异常',
-    title: '保护性停止已触发', impact: '需按受控流程核对原因与恢复条件，页面不会撤销停止标记。', source: '运行保护',
-    reason: 'STOP_REQUESTED', checkedAt: null, businessDate: null, lastSuccess: null, nextCheck: null, technical: ['STOP_REQUESTED'] })
+  if (observation?.stop_requested || verified && observation.status === 'STOP_REQUIRED') add({ id: 'protective-stop', root: 'protective-stop', kind: '运行异常',
+    title: observation?.stop_requested ? '保护性停止已触发' : '巡检要求保护性停止',
+    impact: observation?.stop_requested ? '需按受控流程核对原因与恢复条件，页面不会撤销停止标记。' : '独立巡检报告已达到保护条件；停止标记尚未确认，不能视为运行正常。', source: '运行保护',
+    reason: observation?.stop_requested ? 'STOP_REQUESTED' : 'STOP_REQUIRED', checkedAt: verified ? observation.sampled_at : null,
+    businessDate: null, lastSuccess: null, nextCheck: null, technical: [observation?.stop_requested ? 'STOP_REQUESTED' : 'STOP_REQUIRED'] })
   for (const row of input.checks?.rows ?? []) {
     const affected = checkFields.filter(field => row.comparison[field.key].status !== 'MATCH')
     if (!affected.length) continue
@@ -121,6 +126,7 @@ export function problemGroups(rows: readonly MonitorProblem[]) {
 
 export function problemReason(row: MonitorProblem): string {
   if (row.reason?.startsWith('OBSERVATION_')) return ({ OBSERVATION_STALE: '最近巡检记录已过期，不能作为当前正常依据。',
+    OBSERVATION_RESULT_INCOMPLETE: '已取得当前巡检记录，但部分检查尚未形成完整结论；已核实的故障仍单独列出。',
     OBSERVATION_BINDING_MISMATCH: '巡检记录与当前运行版本不匹配。', OBSERVATION_EXPIRED: '运行授权期限已过，需核对保护状态。',
     OBSERVATION_CLOCK_INVALID: '巡检时间超前，无法核实记录有效性。' } as Record<string, string>)[row.reason] ?? '未取得可验证的当前独立巡检记录。'
   return operationalReason(row.reason)
