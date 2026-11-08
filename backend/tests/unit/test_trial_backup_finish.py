@@ -1,0 +1,41 @@
+from types import SimpleNamespace
+
+import pytest
+
+
+@pytest.mark.parametrize('legacy_call',[False,True])
+def test_only_verified_refusal_can_resume_original_borrowers(monkeypatch,legacy_call):
+    from pam.config import trial_backup_finish as m
+    from pam.config import trial_backup_outcome as outcomes
+    p = SimpleNamespace(schema_version=2)
+    seen=[]
+    monkeypatch.setattr(m,'assert_trial_operation_allowed',lambda *a,**k:None)
+    monkeypatch.setattr(outcomes,'read_terminal',lambda *a,**k:seen.append('receipt') or {'mode':'daily'})
+    monkeypatch.setattr(outcomes,'assert_terminal_drained',lambda *a,**k:seen.append('drain'))
+    monkeypatch.setattr(outcomes,'assert_resume_safe',lambda *a,**k:seen.append('safety'))
+    monkeypatch.setattr(m.subprocess,'run',lambda args,**k:seen.append(args))
+    monkeypatch.setenv('EXIT_STATUS','75');monkeypatch.setenv('INVOCATION_ID','d'*32)
+    kwargs={} if legacy_call else dict(exit_status='75',invocation='d'*32)
+    assert m.finish_backup('success',profile_loader=lambda:p,**kwargs)
+    assert seen[:3] == ['receipt','drain','safety']
+    assert seen[3] == ['systemctl','--user','--no-block','start','pam-trial-monitor.timer','pam-scheduler.service']
+
+
+@pytest.mark.parametrize('failure',['receipt','drain','safety'])
+def test_invalid_refusal_never_resumes(failure,monkeypatch):
+    from pam.config import trial_backup_finish as m
+    from pam.config import trial_backup_outcome as outcomes
+    monkeypatch.setattr(m,'assert_trial_operation_allowed',lambda *a,**k:None)
+    def proof(name):
+        def check(*a,**k):
+            if name==failure:raise ValueError('synthetic unsafe')
+            return {'mode':'daily'}
+        return check
+    monkeypatch.setattr(outcomes,'read_terminal',proof('receipt'))
+    monkeypatch.setattr(outcomes,'assert_terminal_drained',proof('drain'))
+    monkeypatch.setattr(outcomes,'assert_resume_safe',proof('safety'))
+    calls=[]
+    monkeypatch.setattr(m.subprocess,'run',lambda args,**k:calls.append(args))
+    assert not m.finish_backup('success',profile_loader=lambda:SimpleNamespace(schema_version=2),
+        exit_status='75',invocation='d'*32)
+    assert calls==[]

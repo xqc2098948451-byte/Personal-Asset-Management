@@ -26,7 +26,7 @@ from pam.market.evidence import BodyStore
 from pam.market.models import RawBody
 
 from .models import BackupRecord, RestoreTestRecord
-from .package import _hash, _safe_root
+from .package import _hash, _safe_root, _reconcile_abandoned_lease
 from .restore import _regular
 from .split_market import SplitBackupResult, create_split_backup
 from .split_encryption import encrypt_split_package, restore_encrypted_personal, restore_encrypted_split
@@ -326,6 +326,14 @@ def _run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_exis
     started = timezone.now()
     report = None
     with ProcessLock(database.with_name(database.name + '.trial-backup.lock')), ProcessLock(database.with_name(database.name + '.scheduler.lock')):
+        # Both execution locks exclude a live backup/scheduler process. Check
+        # their durable ownership before taking the shared storage lock; only
+        # then can the existing abandoned-lease recovery distinguish a killed
+        # backup from an active owner. V1 keeps its original strict preflight.
+        _quiescent(include_backup_lease=False)
+        with storage_lock():
+            _quiescent(include_backup_lease=False)
+            _reconcile_abandoned_lease(packages)
         _quiescent()
         previous = _load_report(profile)
         check = verified_encrypted_history(profile, previous.get('last_encrypted_check')) if previous else None

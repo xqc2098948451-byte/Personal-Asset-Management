@@ -16,6 +16,7 @@ CPUQuota=2%
 TasksMax=8
 KillMode=control-group
 Restart=no
+SuccessExitStatus=75
 RuntimeMaxSec=650s
 TimeoutStopSec=30s
 StandardOutput=append:@DATA_ROOT@/logs/backup.log

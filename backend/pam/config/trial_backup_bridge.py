@@ -120,7 +120,7 @@ def control(argv, *, allowed=(0,)):
 def show(unit):
     require(unit in (*UNITS.values(), *PAUSED, 'pam-trial.slice','pam-intraday-reference.service') or re.fullmatch(r'pam-trial-backup-worker-[0-9a-f]{32}\.scope', unit), 'FIXED_UNIT')
     raw = control(['/usr/bin/systemctl', '--user', 'show', unit,
-        '--property=LoadState,ActiveState,MainPID,ControlGroup,Slice,DropInPaths,BindsTo,After,RuntimeMaxUSec'], allowed=(0, 4))
+        '--property=LoadState,ActiveState,MainPID,ControlGroup,Slice,DropInPaths,BindsTo,After,RuntimeMaxUSec,InvocationID,ExecMainStatus'], allowed=(0, 4))
     return dict(line.split('=', 1) for line in raw.splitlines() if '=' in line)
 
 
@@ -215,19 +215,31 @@ def worker(mode, operation, parent_pid):
     out = output_root(operation)
     atomic_private_json(out / 'worker-kernel.json', proof)
     code = 1
+    failure = None
     try:
         env = application_env()
         alive(profile, end)
-        code = subprocess.run(worker_argv(mode), env=env, cwd=RELEASE / 'backend',
-            stdin=subprocess.DEVNULL, timeout=570).returncode
+        application = subprocess.run(worker_argv(mode), env=env, cwd=RELEASE / 'backend',
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=570)
+        code = application.returncode
+        require(len(application.stdout)<=262144 and len(application.stderr)<=65536, 'BACKUP_APPLICATION_OUTPUT_BOUND')
+        # Private bounded diagnostics survive even when the parent later fails.
+        with (out / 'application-stdout.log').open('xb') as stream:stream.write(application.stdout)
+        with (out / 'application-stderr.log').open('xb') as stream:stream.write(application.stderr)
+        if code == 1:
+            from pam.config.trial_backup_outcome import application_failure
+            failure = application_failure(application.stderr, profile, operation=operation,
+                finished=datetime.now(timezone.utc))
         alive(profile, end)
     except BaseException:
         code = 1
+        failure = None  # a later authority/isolation error revokes any safe refusal
         raise
     finally:
         atomic_private_json(out / 'result.json', dict(kind='PAMTrialBackupBridgeResultV2', operation_id=str(operation),
             mode=mode, supervisor_pid=parent_pid, profile_sha256=profile.profile_sha256,
-            rc_manifest_sha256=profile.rc_manifest_sha256, exit_code=code, finished_at=datetime.now(timezone.utc).isoformat()))
+            rc_manifest_sha256=profile.rc_manifest_sha256, exit_code=code, failure=failure,
+            finished_at=datetime.now(timezone.utc).isoformat()))
     return 0 if code == 0 else 1
 
 
@@ -251,7 +263,7 @@ def cleanup(operation, window):
         control(['/usr/bin/tmux', '-S', TMUX, 'kill-window', '-t', window])
 
 
-def supervisor(mode):
+def supervisor(mode, *, invocation=None):
     require(sys.platform == 'linux' and os.getuid() == os.geteuid() == 1006, 'BACKUP_NATIVE_UID')
     profile, end = profile_and_end()
     # Drain time comes out of the original parent allowance, never extends it.
@@ -280,6 +292,8 @@ def supervisor(mode):
         parent_memory_mib=parent_budget['memory_mib'], parent_cpu_percent=parent_budget['cpu_percent']))
     window = None
     code = 1
+    worker_result = None
+    started = datetime.now(timezone.utc)
     def interrupted(_number, _frame):
         raise ValueError('BACKUP_PARENT_INTERRUPTED')
     previous = {sig: signal.signal(sig, interrupted) for sig in (signal.SIGTERM, signal.SIGINT)}
@@ -306,6 +320,7 @@ def supervisor(mode):
                     and type(result['exit_code']) is int, 'BACKUP_CHILD_RESULT_BINDING')
                 _private_bytes(out / 'worker-kernel.json')
                 code = 0 if result['exit_code'] == 0 else 1
+                worker_result = result
                 break
             time.sleep(1)
     finally:
@@ -316,6 +331,29 @@ def supervisor(mode):
             own_scope_drained=True, own_window_removed=True, finished_at=datetime.now(timezone.utc).isoformat()))
         for sig, handler in previous.items():
             signal.signal(sig, handler)
+    if code == 1 and worker_result is not None and worker_result['exit_code'] == 1 and invocation is not None:
+        # A nonzero worker result is still a failed backup. Only a fixed
+        # refusal, from this operation, after actual cleanup/safety proof can
+        # avoid OnFailure's global stop. Every unknown error remains fatal.
+        from pam.config.trial_backup_outcome import (classify_refusal, assert_resume_safe,
+            terminal_path, REFUSED_EXIT)
+        finished = datetime.now(timezone.utc)
+        category = classify_refusal(worker_result.get('failure'), profile,
+            operation=operation, started=started, finished=finished)
+        if category is not None:
+            require(parent.get('InvocationID') == invocation, 'BACKUP_INVOCATION_BINDING')
+            alive(profile,end)
+            inactive()
+            assert_resume_safe(profile)
+            receipt = terminal_path(profile,invocation)
+            require(not receipt.exists(), 'BACKUP_TERMINAL_EXISTS')
+            atomic_private_json(receipt, dict(kind='PAMTrialBackupTerminalV1', operation_id=str(operation),
+                invocation_id=invocation, mode=mode, supervisor_pid=os.getpid(),
+                scope_sha256=profile.scope_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
+                profile_sha256=profile.profile_sha256, completed_at=datetime.now(timezone.utc).isoformat(),
+                outcome='REFUSED_SAFE', worker_exit_code=1, supervisor_exit_code=REFUSED_EXIT,
+                failure_category=category, own_scope_drained=True, own_window_removed=True))
+            return REFUSED_EXIT
     return code
 
 
@@ -326,6 +364,7 @@ def main():
     parser.add_argument('--operation', type=UUID)
     parser.add_argument('--supervisor-pid', type=int)
     args = parser.parse_args()
+    invocation = os.environ.get('INVOCATION_ID') if not args.worker else None
     bridge_pid = os.environ.get('PAM_TEST_CGROUP_VIEW_PID') if args.worker else None
     os.environ.clear()
     os.environ.update(bus_env())
@@ -333,7 +372,7 @@ def main():
         os.environ['PAM_TEST_CGROUP_VIEW_PID'] = bridge_pid
     try:
         require((args.operation is not None and args.supervisor_pid is not None) == args.worker, 'FIXED_BACKUP_ROLE')
-        return worker(args.mode, args.operation, args.supervisor_pid) if args.worker else supervisor(args.mode)
+        return worker(args.mode, args.operation, args.supervisor_pid) if args.worker else supervisor(args.mode, invocation=invocation)
     except Exception as exc:
         print(json.dumps(dict(status='BACKUP_BRIDGE_FAILED',
             category=str(exc) if isinstance(exc, BridgeRejected) else type(exc).__name__)), file=sys.stderr)

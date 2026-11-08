@@ -48,12 +48,12 @@ def _database_binding(profile):
     return database
 
 
-def _quiescent():
+def _quiescent(*, include_backup_lease=True):
     # Enabled definitions are configuration. Real execution ownership must be absent.
     if (SchedulerLease.objects.filter(expires_at__gt=timezone.now()).exists()
             or JobRun.objects.filter(status='RUNNING').exists()
             or JobAttempt.objects.filter(status='RUNNING').exists()
-            or BackupLease.objects.filter(active=True).exists()):
+            or (include_backup_lease and BackupLease.objects.filter(active=True).exists())):
         raise TrialBackupError('TRIAL_EXECUTION_OWNERSHIP_ACTIVE')
 
 

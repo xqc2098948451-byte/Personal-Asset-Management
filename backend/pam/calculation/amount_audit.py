@@ -1,0 +1,172 @@
+"""Independent, read-only arithmetic audit of ONE immutable captured batch.
+
+No ORM, current-price lookup or publication. Results contain names/states only;
+the audit never repairs or substitutes missing personal facts or metrics.
+This checks monetary arithmetic, not contract validity or investment advice.
+"""
+from datetime import date
+from decimal import Decimal, DecimalException, localcontext
+from hashlib import sha256
+import json
+from uuid import UUID
+
+ZERO = Decimal(0)
+
+
+def number(value):
+    if isinstance(value,(bool,float)) or not isinstance(value,(str,int,Decimal)):
+        raise ValueError('INVALID_DECIMAL')
+    result = Decimal(value)
+    if not result.is_finite() or len(result.as_tuple().digits)>50 or abs(result.adjusted())>100:
+        raise ValueError('INVALID_DECIMAL')
+    return result
+
+
+def total(values):
+    return None if any(v is None for v in values) else sum(values,ZERO)
+
+
+def cash_book(snapshot, day):
+    """Separate event arithmetic; no use of the production projection function."""
+    balance = income = expense = None
+    pending = {}
+    for row in snapshot['events']:
+        event_day = date.fromisoformat(row['as_of_date'])
+        if event_day>day:continue
+        kind=row['kind']; amount=number(row['amount_minor'])/100
+        same_month=(event_day.year,event_day.month)==(day.year,day.month)
+        if kind in ('SIMULATION_PLAN','DISABLE_SIMULATION_PLAN'):continue
+        if kind in ('BASELINE','BALANCE_CHECK'):
+            balance=amount
+        elif balance is None:
+            return None,None,None,None
+        elif kind in ('INCOME','SALARY'):
+            balance+=amount
+            if same_month:income=(income or ZERO)+amount
+        elif kind in ('EXPENSE','SIMULATED_INVESTMENT'):
+            balance-=amount
+            if same_month:expense=(expense or ZERO)+amount
+            if kind=='SIMULATED_INVESTMENT':pending[row['id']]=amount
+        elif kind in ('RECONCILE_INVESTMENT','CANCEL_SIMULATION'):
+            source=pending.pop(row['simulation_id'])
+            if source!=amount:raise ValueError('CASH_BINDING')
+            if kind=='CANCEL_SIMULATION':
+                balance+=amount
+                if same_month:expense=(expense or ZERO)-amount
+        else:raise ValueError('CASH_KIND')
+    return balance,(sum(pending.values(),ZERO) if balance is not None else None),income,expense
+
+
+def audit_amounts(capture, metrics, *, valuation_date, batch):
+    """Return PASS/PARTIAL/MISMATCH with redacted per-formula coverage."""
+    checks=[]
+    def check(key, expected, unit='CNY'):
+        row=metrics.get(key)
+        if expected is None:
+            status,reason='UNVERIFIED','EXPECTED_INPUTS_UNAVAILABLE'
+        elif row is None or row.get('state')!='EVALUATED':
+            status,reason='MISMATCH','EXPECTED_METRIC_UNAVAILABLE'
+        else:
+            try:
+                actual=number(row['value'])
+                equal=abs(actual-expected)<=(Decimal('1e-48') if unit=='fraction' else ZERO)
+                status,reason=('PASS',None) if equal and row['unit']==unit else ('MISMATCH','VALUE_OR_UNIT_DIFFERS')
+            except (ValueError,DecimalException,KeyError,TypeError):
+                status,reason='MISMATCH','INVALID_METRIC'
+        checks.append(dict(check=key,status=status,reason=reason))
+    try:
+        canonical=json.dumps(capture,sort_keys=True,separators=(',',':'),ensure_ascii=True,allow_nan=False)
+        run=UUID(batch['run_id']).hex
+        context=json.loads(batch['context_manifest'])
+        if (sha256(canonical.encode('ascii')).hexdigest()!=batch['input_hash']
+            or sha256(batch['context_manifest'].encode('ascii')).hexdigest()!=batch['context_hash']
+            or capture['context_hash']!=batch['context_hash']
+            or valuation_date!=batch['valuation_date'] or context['valuation_date']!=valuation_date
+            or any(UUID(row['run_id']).hex!=run or row['context_hash']!=batch['context_hash'] for row in metrics.values())):
+            raise ValueError('MIXED_BATCH')
+        day=date.fromisoformat(valuation_date)
+        accounts=capture['accounts'];leaves=capture['market'];selected=capture['selected_observation_ids']
+        if len(accounts)>1024 or len(leaves)>20000 or len(metrics)>10000:raise ValueError('AUDIT_BOUND')
+        confirmed={r['module'] for r in capture['confirmations']}
+        fund={name:[] for name in ('equity','gold')};bonds=[];fixed=[]
+        with localcontext() as ctx:
+            ctx.prec=50
+            for account in accounts:
+                ref=account['reference'];kind=ref['entity_type'];data=account['data'];entity=account['entity']
+                if kind=='holding_revision':
+                    module=entity['module'];cost=number(data['total_cost_minor'])/100 if data['total_cost_minor'] is not None else None
+                    units=number(data['units_scaled'])/1000000
+                    nav=[r for r in leaves if r['model']=='observation' and r['identity'] in selected
+                        and r['data']['kind']=='nav' and r['data']['payload']['instrument']==entity['fund_code']]
+                    value=None
+                    if len(nav)==1 and not nav[0]['conflicted'] and nav[0]['data']['payload'].get('currency','CNY')=='CNY':
+                        value=units*number(nav[0]['data']['payload']['unit_nav'])
+                    # Pending ownership requires its separate proof. Do not
+                    # certify an apparently plausible settled-only aggregate.
+                    eligible=data['pending_kind']=='NONE'
+                    profit=value-cost if value is not None and cost is not None and eligible else None
+                    returned=profit/cost if profit is not None and cost else None
+                    prefix='fund.'+ref['id']
+                    check(prefix+'.market_value',value);check(prefix+'.unrealized_pl',profit)
+                    check(prefix+'.unrealized_return',returned,'fraction')
+                    fund[module].append((value if eligible else None,cost if eligible else None,profit,units))
+                elif kind=='bond_holding_revision':
+                    face=number(data['face_amount_minor'])/100;cost=number(data['total_cost_minor'])/100
+                    quotes=[r for r in leaves if r['model']=='bond_quote_side'
+                        and r['data']['instrument_code']==entity['bond_code'] and r['data']['side']=='CLIENT_SELL']
+                    value=(face*number(quotes[0]['data']['price'])/100 if len(quotes)==1
+                        and quotes[0]['data']['price_basis']=='DIRTY' else None)
+                    profit=value-cost if value is not None else None
+                    prefix='bond.'+ref['id']
+                    check(prefix+'.market_value',value);check(prefix+'.unrealized_pl',profit)
+                    check(prefix+'.unrealized_return',profit/cost if profit is not None and cost else None,'fraction')
+                    bonds.append((value,face,cost))
+                elif kind=='cash_position_revision' and data['cash_kind']=='FIXED_EXPENSE':
+                    fixed.append(number(data['amount_minor'])/100)
+            amounts={}
+            for module,rows in fund.items():
+                values,costs,profits,units=([row[i] for row in rows] for i in range(4))
+                cost=total(costs) if module in confirmed else None
+                profit=total(profits) if module in confirmed else None
+                check(module+'.total_cost',cost);check(module+'.unrealized_pl',profit)
+                check(module+'.unrealized_return',profit/cost if profit is not None and cost else None,'fraction')
+                if module=='gold':check('gold.units',total(units) if module in confirmed else None,'fund_units')
+                amounts[module]=total(values) if {'equity','gold','bond'}<=confirmed else None
+            complete={'equity','gold','bond'}<=confirmed
+            amounts['bond']=total([r[0] for r in bonds]) if complete else None
+            check('bond_portfolio.face_amount',total([r[1] for r in bonds]) if complete else None)
+            check('bond_portfolio.total_cost',total([r[2] for r in bonds]) if complete else None)
+            balance,pending,income,expense=cash_book(capture['cashflow'],day)
+            actual={row['actual_revision_id'] for row in capture['cashflow']['events']
+                if row['kind']=='RECONCILE_INVESTMENT' and date.fromisoformat(row['as_of_date'])<=day}
+            missing_actual=actual-set(capture.get('cashflow_actual_revisions',()))
+            cash_ready=(balance is not None and not missing_actual and not capture.get('cashflow_pending_actual_changes'))
+            for key,value in [('balance',balance),('pending_investment',None if missing_actual else pending),('monthly_income',income),('monthly_expense',expense)]:
+                check('cashflow.'+key,value)
+            cash_allocation=balance if complete and cash_ready else None
+            pending_allocation=pending if complete and cash_ready else None
+            check('allocation.cash_total',cash_allocation);check('allocation.pending_investment',pending_allocation)
+            monthly=total(fixed) if fixed and complete else None
+            check('allocation.monthly_fixed_expense',monthly,'CNY_PER_MONTH')
+            for module,value in amounts.items():check('allocation.'+module,value)
+            personal=total([*amounts.values(),cash_allocation,pending_allocation])
+            config=capture['strategy_configuration'];parameters=config['parameters']
+            include=parameters.get('cash.emergency.include_in_strategic_denominator',{}).get('value')
+            base=(total([*amounts.values(),pending_allocation,cash_allocation if include else ZERO])
+                if type(include) is bool and cash_allocation is not None else None)
+            check('allocation.personal_total',personal);check('allocation.strategic_base',base)
+            for module,value in amounts.items():
+                check('weight.'+module,value/base if value is not None and base else None,'fraction')
+            cash_numerator=total([pending_allocation,cash_allocation if include else ZERO]) if type(include) is bool and cash_allocation is not None else None
+            check('weight.cash',cash_numerator/base if cash_numerator is not None and base else None,'fraction')
+            check('goal.cash_coverage_months',cash_allocation/monthly if cash_allocation is not None and monthly and monthly>0 else None,'months')
+            goal=config['goal'];enabled=goal.get('enabled') is True
+            check('goal.current_assets',personal if enabled else None)
+            target=number(goal['target_assets']) if goal.get('target_assets') is not None else None
+            check('goal.completion',personal/target if enabled and personal is not None and target and target>0 else None,'fraction')
+    except (ValueError,KeyError,TypeError,DecimalException,IndexError):
+        checks.append(dict(check='audit.input_contract',status='MISMATCH',reason='INVALID_CAPTURE'))
+    counts={name:sum(r['status']==name for r in checks) for name in ('PASS','MISMATCH','UNVERIFIED')}
+    return dict(kind='PAMCoreAmountAuditV1',status='MISMATCH' if counts['MISMATCH'] else 'PARTIAL' if counts['UNVERIFIED'] else 'PASS',
+        checked=counts['PASS'],mismatched=counts['MISMATCH'],unverified=counts['UNVERIFIED'],checks=checks,
+        money_values_disclosed=False, database_writes=0, source_http=0)
