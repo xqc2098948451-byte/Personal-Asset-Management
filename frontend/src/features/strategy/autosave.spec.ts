@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { ApiClient, draftMemory } from '../../api/client'
+import { ApiClient, ApiError, draftMemory } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
 import StrategyView from '../../views/StrategyView.vue'
 import { createStrategyModel } from './model'
@@ -9,7 +9,7 @@ import { groupSwitchFields, goalFields, conservativeDefaults } from './fields'
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v))
 function server() {
   let current: any = clone(contract.current), resolveWrite: (() => void) | undefined
-  let hold = false, holdPreview = false
+  let hold = false, holdPreview = false, rejectPreview = false
   let resolvePreview: (()=>void)|undefined
   const posts: any[] = []
   const fetcher = vi.fn(async (path: any, init: RequestInit = {}) => {
@@ -19,6 +19,7 @@ function server() {
     if (url.endsWith('/current/')) return response(current)
     if (url.includes('?')) return response(contract.history)
     if (url.endsWith('/preview/')) {
+      if(rejectPreview){rejectPreview=false;throw new ApiError(409,'STALE_GENERATION')}
       if(holdPreview)await new Promise<void>(resolve=>{resolvePreview=resolve})
       const changes: any[] = []
       for (const [name, next] of Object.entries(body.candidate.parameters) as any) {
@@ -36,11 +37,42 @@ function server() {
     }
     return response({code:'NOT_FOUND'},404)
   })
-  return { client:new ApiClient(fetcher as typeof fetch), posts, pausePreview:()=>{holdPreview=true}, resumePreview:()=>{holdPreview=false;resolvePreview?.()}, hold:()=>{hold=true}, release:()=>{hold=false;resolveWrite?.()} }
+  return { client:new ApiClient(fetcher as typeof fetch), posts, conflict:()=>{rejectPreview=true},
+    remote:(name:string,value:any)=>{current.data.configuration.parameters[name].value=value;current.data.id='69461e15-41d8-4168-8d9c-184287920631';current.strategy_version_id=current.data.id;current.activation.strategy_version_id=current.data.id;current.data_generation++},
+    pausePreview:()=>{holdPreview=true}, resumePreview:()=>{holdPreview=false;resolvePreview?.()}, hold:()=>{hold=true}, release:()=>{hold=false;resolveWrite?.()} }
 }
 beforeEach(()=>{draftMemory.clear();vi.useFakeTimers()})
 afterEach(()=>vi.useRealTimers())
 describe('strategy debounce and continuous drafts',()=>{
+  it('adopts a remote version when clean and never submits stale untouched fields on the next edit',async()=>{
+    const s=server(),m=createStrategyModel(s.client);await m.load();s.remote('bond.duration.target','2');await m.load(true)
+    expect(m.dirtyCount.value).toBe(0);expect(m.state.draft!.parameters['bond.duration.target']!.value).toBe('2')
+    m.setParameter('bond.duration.lower_tolerance','0.1');await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts[0].candidate.parameters['bond.duration.target'].value).toBe('2');m.dispose()
+  })
+  it('resumes valid drafts after explicitly querying a generation conflict',async()=>{
+    const s=server(),m=createStrategyModel(s.client);await m.load();s.conflict();m.setParameter('bond.duration.target','2')
+    await vi.advanceTimersByTimeAsync(900);await flushPromises();expect(s.posts).toHaveLength(0);expect(m.state.error).toBeTruthy()
+    await m.load(true);await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts).toHaveLength(1);expect(m.state.draft!.parameters['bond.duration.target']!.value).toBe('2');m.dispose()
+  })
+  it('merges unrelated remote edits but requires re-entering a concurrently changed field',async()=>{
+    const s=server(),m=createStrategyModel(s.client);await m.load();m.setParameter('bond.duration.target','2.1')
+    s.remote('bond.duration.target','2.2');s.remote('bond.duration.lower_tolerance','0.1');await m.load(true)
+    expect(m.state.draft!.parameters['bond.duration.target']!.value).toBe('2.1')
+    expect(m.state.draft!.parameters['bond.duration.lower_tolerance']!.value).toBe('0.1')
+    await vi.advanceTimersByTimeAsync(900);await flushPromises();expect(s.posts).toHaveLength(0)
+    m.setParameter('bond.duration.target','2.1');await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts).toHaveLength(1);expect(s.posts[0].candidate.parameters['bond.duration.lower_tolerance'].value).toBe('0.1');m.dispose()
+  })
+  it('retains a concurrent-field conflict across page recreation instead of silently applying it',async()=>{
+    const s=server(),m=createStrategyModel(s.client);await m.load();m.setParameter('bond.duration.target','2.1')
+    s.remote('bond.duration.target','2.2');await m.load(true);m.dispose()
+    const restored=createStrategyModel(s.client);await restored.load();await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts).toHaveLength(0);expect(restored.state.validationErrors['bond.duration.target']).toContain('其他窗口')
+    restored.setParameter('bond.duration.target','2.2');await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(restored.dirtyCount.value).toBe(0);expect(restored.state.validationErrors['bond.duration.target']).toBeUndefined();restored.dispose()
+  })
   it('saves after 900ms, ignores unchanged values and preserves a newer draft during an in-flight save',async()=>{
     const s=server(), m=createStrategyModel(s.client)
     await m.load();m.setParameter('bond.duration.target','2')

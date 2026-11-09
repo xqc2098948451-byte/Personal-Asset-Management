@@ -141,8 +141,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 9,
-      "summary": "已实现批准浅色资产工作区：伸缩侧栏、去重复内容、顶部行情、横排持仓筛选、精简债券行情/现金流、现金校对及参数900ms有效草稿自动保存。无感GET保留草稿和筛选；History页面/接口不改。独立评审及定向验证完成，待最终集成发布。",
+      "revision": 10,
+      "summary": "已实现批准浅色资产工作区：伸缩侧栏、去重复内容、顶部行情、横排持仓筛选、精简债券行情/现金流、现金校对及参数900ms有效草稿自动保存。无感GET保留草稿和筛选；History页面/接口不改。独立评审及定向验证完成，待最终集成发布。 Auto-save now rebases untouched fields, retains concurrent-field conflicts across page recreation and resumes after an explicit generation-conflict read.",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -378,10 +378,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "9eeb0e4e44bee0dd60e00bff70f6aa7165fa1b70b38c1ee3c211618d1ca38587",
-      "frontend": "896dbd86e7aac30753af7e5e817eeb82c7aeed237df360554a1dca12f608e24b",
+      "frontend": "4ad6344c4f3c675c2b0fbe1ff35a77297304c0726f36f022f4eca3441d37413a",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "16e3cba4e52eab1070b34bed7da494ef7257d5da9a7b549aaaea109d67e79d47"
+      "references": "626248ae12e6ef7bf60ae9131cb044c231e586c16fd7c03f8a29ce5f28c4e8f9"
     }
   }
 }

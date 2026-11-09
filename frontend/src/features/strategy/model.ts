@@ -154,7 +154,7 @@ function errorText(error: unknown): string {
   }
   return '网络请求未完成；保存结果未知，请查询当前版本，不会自动重复提交。'
 }
-interface Draft { candidate: Candidate; base_version: string }
+interface Draft { candidate: Candidate; base_version: string; conflicts?: Record<string,string> }
 interface OriginalIntent {
   key: string
   body: { candidate: Candidate; base_version: string; base_generation: number; preview_id: string; content_hash: string; challenge: string }
@@ -166,11 +166,9 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     generation: 0, activationDate: '', lastReadAt: '', history: [] as Version[], detail: null as Version | null,
     count: 0, offset: 0, pending: false, preview: null as Preview | null, confirmed: false,
     saved: null as Version | null, error: '', notice: '', fieldErrors: {} as Record<string, string>,
-    validationErrors: {} as Record<string, string>,
+    validationErrors: {} as Record<string, string>, conflicts: {} as Record<string, string>,
     recovery: originalIntent !== null, recoveryReady: false })
-  const changedPaths = computed(() => {
-    if (!state.current || !state.draft) return [] as string[]
-    const before = state.current.configuration, after = state.draft
+  function differences(before: Candidate, after: Candidate) {
     const changed: string[] = []
     for (const name of [...Object.keys(parameterFields), ...Object.keys(groupSwitchFields), ...Object.keys(benchmarkFields)]) {
       const old = groupSwitchFields[name] ? before.parameters[name]?.value ?? true : before.parameters[name]?.value ?? null
@@ -181,7 +179,8 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     for (const name of Object.keys(goalFields))
       if (JSON.stringify(before.goal[name]) !== JSON.stringify(after.goal[name])) changed.push('goal.' + name)
     return changed
-  })
+  }
+  const changedPaths = computed(() => state.current && state.draft ? differences(state.current.configuration, state.draft) : [])
   const dirtyCount = computed(() => changedPaths.value.length)
   let signature = '', idempotencyKey = ''
   let validationAttempted = false
@@ -198,7 +197,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   function dispose() { disposed = true; clearTimeout(timer) }
   function validateDraft() {
     if (!state.draft) return
-    const invalid = Object.fromEntries(Object.entries(state.fieldErrors).filter(([, message]) => !!message))
+    const invalid = {...state.conflicts, ...Object.fromEntries(Object.entries(state.fieldErrors).filter(([, message]) => !!message))}
     for (const [name, spec] of Object.entries({ ...parameterFields, ...(state.draft.schema_version === 3 ? benchmarkFields : {}) })) {
       try { validValue(state.draft.parameters[name]!.value, spec) }
       catch { if (!invalid[name]) invalid[name] = fieldValueHint(spec) }
@@ -212,7 +211,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
       ? `配置校验未通过：有 ${Object.keys(state.validationErrors).length} 个字段需要修改。点击下方提示可定位；草稿已保留，未保存。` : ''
   }
   const remember = () => {
-    if (state.draft && state.current) draftMemory.set('strategy', copy({ candidate: state.draft, base_version: state.current.id }))
+    if (state.draft && state.current) draftMemory.set('strategy', copy({ candidate: state.draft, base_version: state.current.id, conflicts:state.conflicts }))
   }
   const invalidate = () => { state.preview = null; state.confirmed = false; state.saved = null; signature = ''; idempotencyKey = '' }
   const clearIntent = () => {
@@ -224,12 +223,38 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     const currentGeneration = generation(envelope.data_generation), activation = object(envelope.activation)
     assert(activation.strategy_version_id === version.id); utcTimestamp(activation.effective_at)
     const retained = draftMemory.get('strategy') as Draft | undefined
+    if(!state.current && retained?.conflicts) state.conflicts={...retained.conflicts}
+    const local = state.draft ?? (retained ? parseCandidate(retained.candidate) : null)
+    const previous = state.current?.configuration ?? version.configuration
+    const paths = local ? differences(previous, local) : []
+    const unknownBase = !state.current && retained && retained.base_version !== version.id
+    if(state.recovery && !state.draft) state.draft=local ?? copy(originalIntent?.body.candidate ?? version.configuration)
+    if (!state.recovery) {
+      const next = copy(version.configuration)
+      const keep = local && (preserve || !state.draft && retained)
+      if (keep && paths.length) {
+        if(local.schema_version === 3 && next.schema_version !== 3) {
+          next.schema_version = 3
+          for(const name of Object.keys(groupSwitchFields)) next.parameters[name] ??= {type:'boolean',unit:'boolean',value:true}
+          for(const [name,value] of Object.entries(legacyWeights)) next.parameters[name] ??= {type:'decimal',unit:'fraction',value}
+        }
+        const readValue = (c:Candidate,path:string) => path.startsWith('goal.') ? c.goal[path.slice(5)] : c.parameters[path]?.value ?? (groupSwitchFields[path] ? true : benchmarkFields[path] ? legacyWeights[path] : null)
+        for(const path of paths) {
+          const remote = readValue(version.configuration,path), desired = readValue(local,path)
+          if(JSON.stringify(remote)===JSON.stringify(desired)) delete state.conflicts[path]
+          if(JSON.stringify(remote)!==JSON.stringify(desired) && (unknownBase || JSON.stringify(remote)!==JSON.stringify(readValue(previous,path))))
+            state.conflicts[path]='其他窗口已修改此项，请重新输入要保留的值。'
+          if(path.startsWith('goal.')) next.goal[path.slice(5)]=local.goal[path.slice(5)]!
+          else next.parameters[path]=copy(local.parameters[path]!)
+        }
+      }
+      for(const path of Object.keys(state.conflicts)) if(!paths.includes(path)) delete state.conflicts[path]
+      state.draft = next
+      if(retained && !state.current && paths.length) state.notice = '当前内存草稿已保留；冲突项需要重新输入。'
+    }
     state.current = version; state.generation = currentGeneration; state.activationDate = String(activation.effective_at)
     state.lastReadAt = new Date(now()).toISOString()
-    if (!preserve || !state.draft) {
-      state.draft = retained ? parseCandidate(retained.candidate) : copy(version.configuration)
-      if (retained) state.notice = '当前内存草稿已保留，请与最新版本比较后重新预览。'
-    }
+    if(Object.keys(state.conflicts).length) validateDraft()
     remember()
   }
   async function historyRead(offset: number) {
@@ -244,7 +269,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     state.pending = true; state.error = ''; state.recoveryReady = false; invalidate()
     try { await currentRead(preserve); await historyRead(offset); state.recoveryReady = state.recovery }
     catch (error) { state.error = errorText(error) }
-    finally { state.pending = false }
+    finally { state.pending = false; if(!state.error && !state.recovery) schedule() }
   }
   async function loadHistory(offset: number) {
     if (state.pending || !Number.isSafeInteger(offset) || offset < 0) return
@@ -260,12 +285,14 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   }
   function setParameter(name: string, value: Value) {
     if (state.recovery || !state.draft || !(parameterFields[name] || benchmarkFields[name])) return
+    if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); schedule() }
     if (JSON.stringify(state.draft.parameters[name]?.value) === JSON.stringify(value)) return
     invalidate(); promote(); state.draft.parameters[name]!.value = value; remember(); schedule()
     if (validationAttempted) validateDraft()
   }
   function setGoal(name: string, value: Value) {
     if (state.recovery || !state.draft || !goalFields[name]) return
+    if(state.conflicts['goal.'+name]) { delete state.conflicts['goal.'+name]; validateDraft(); schedule() }
     if (JSON.stringify(state.draft.goal[name]) === JSON.stringify(value)) return
     invalidate(); promote(); state.draft.goal[name] = value; remember(); schedule()
     if (validationAttempted) validateDraft()
@@ -285,13 +312,14 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   }
   function setGroup(name: string, enabled: boolean) {
     if (state.recovery || !state.draft || !groupSwitchFields[name]) return
+    if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); schedule() }
     if (state.draft.parameters[name]?.value === enabled) return
     invalidate(); promote(); state.draft.parameters[name]!.value = enabled; remember(); schedule()
   }
   function discardDraft() {
     if (state.pending || state.recovery || !state.current) return
     invalidate(); state.draft = copy(state.current.configuration)
-    state.fieldErrors = {}; state.validationErrors = {}; state.error = ''; state.notice = ''
+    state.fieldErrors = {}; state.validationErrors = {}; state.conflicts = {}; state.error = ''; state.notice = ''
     validationAttempted = false
     draftMemory.delete('strategy')
   }
