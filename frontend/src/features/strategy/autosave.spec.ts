@@ -73,6 +73,14 @@ describe('strategy debounce and continuous drafts',()=>{
     restored.setParameter('bond.duration.target','2.2');await vi.advanceTimersByTimeAsync(900);await flushPromises()
     expect(restored.dirtyCount.value).toBe(0);expect(restored.state.validationErrors['bond.duration.target']).toBeUndefined();restored.dispose()
   })
+  it('never submits a valid numeric prefix after recreating an incomplete invalid draft',async()=>{
+    const s=server(),m=createStrategyModel(s.client);await m.load();m.setParameter('bond.duration.target','2.1')
+    m.fieldError('bond.duration.target','请输入完整数字。');m.dispose()
+    const restored=createStrategyModel(s.client);await restored.load();await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts).toHaveLength(0);expect(restored.state.fieldErrors['bond.duration.target']).toBeTruthy()
+    restored.fieldError('bond.duration.target','');await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts).toHaveLength(1);restored.dispose()
+  })
   it('saves after 900ms, ignores unchanged values and preserves a newer draft during an in-flight save',async()=>{
     const s=server(), m=createStrategyModel(s.client)
     await m.load();m.setParameter('bond.duration.target','2')

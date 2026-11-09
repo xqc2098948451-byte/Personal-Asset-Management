@@ -154,7 +154,7 @@ function errorText(error: unknown): string {
   }
   return '网络请求未完成；保存结果未知，请查询当前版本，不会自动重复提交。'
 }
-interface Draft { candidate: Candidate; base_version: string; conflicts?: Record<string,string> }
+interface Draft { candidate: Candidate; base_version: string; conflicts?: Record<string,string>; fieldErrors?: Record<string,string> }
 interface OriginalIntent {
   key: string
   body: { candidate: Candidate; base_version: string; base_generation: number; preview_id: string; content_hash: string; challenge: string }
@@ -211,7 +211,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
       ? `配置校验未通过：有 ${Object.keys(state.validationErrors).length} 个字段需要修改。点击下方提示可定位；草稿已保留，未保存。` : ''
   }
   const remember = () => {
-    if (state.draft && state.current) draftMemory.set('strategy', copy({ candidate: state.draft, base_version: state.current.id, conflicts:state.conflicts }))
+    if (state.draft && state.current) draftMemory.set('strategy', copy({ candidate: state.draft, base_version: state.current.id, conflicts:state.conflicts, fieldErrors:state.fieldErrors }))
   }
   const invalidate = () => { state.preview = null; state.confirmed = false; state.saved = null; signature = ''; idempotencyKey = '' }
   const clearIntent = () => {
@@ -224,6 +224,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     assert(activation.strategy_version_id === version.id); utcTimestamp(activation.effective_at)
     const retained = draftMemory.get('strategy') as Draft | undefined
     if(!state.current && retained?.conflicts) state.conflicts={...retained.conflicts}
+    if(!state.current && retained?.fieldErrors) state.fieldErrors={...retained.fieldErrors}
     const local = state.draft ?? (retained ? parseCandidate(retained.candidate) : null)
     const previous = state.current?.configuration ?? version.configuration
     const paths = local ? differences(previous, local) : []
@@ -285,21 +286,21 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   }
   function setParameter(name: string, value: Value) {
     if (state.recovery || !state.draft || !(parameterFields[name] || benchmarkFields[name])) return
-    if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); schedule() }
+    if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); remember(); schedule() }
     if (JSON.stringify(state.draft.parameters[name]?.value) === JSON.stringify(value)) return
     invalidate(); promote(); state.draft.parameters[name]!.value = value; remember(); schedule()
     if (validationAttempted) validateDraft()
   }
   function setGoal(name: string, value: Value) {
     if (state.recovery || !state.draft || !goalFields[name]) return
-    if(state.conflicts['goal.'+name]) { delete state.conflicts['goal.'+name]; validateDraft(); schedule() }
+    if(state.conflicts['goal.'+name]) { delete state.conflicts['goal.'+name]; validateDraft(); remember(); schedule() }
     if (JSON.stringify(state.draft.goal[name]) === JSON.stringify(value)) return
     invalidate(); promote(); state.draft.goal[name] = value; remember(); schedule()
     if (validationAttempted) validateDraft()
   }
   function fieldError(name: string, message: string) {
     if ((state.fieldErrors[name] ?? '') === message) return
-    invalidate(); state.fieldErrors[name] = message; schedule()
+    invalidate(); state.fieldErrors[name] = message; remember(); schedule()
     if (validationAttempted) validateDraft()
   }
   function promote() {
@@ -312,7 +313,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   }
   function setGroup(name: string, enabled: boolean) {
     if (state.recovery || !state.draft || !groupSwitchFields[name]) return
-    if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); schedule() }
+    if(state.conflicts[name]) { delete state.conflicts[name]; validateDraft(); remember(); schedule() }
     if (state.draft.parameters[name]?.value === enabled) return
     invalidate(); promote(); state.draft.parameters[name]!.value = enabled; remember(); schedule()
   }
