@@ -1,0 +1,103 @@
+{
+  "STOP": false,
+  "at": "2026-11-09T06:59:14.943631+00:00",
+  "authenticated_browser_e2e": "NOT_NEWLY_VERIFIED",
+  "core_services": 3,
+  "crypto": false,
+  "database_integrity": true,
+  "enabled_handlers": 15,
+  "evidence": {
+    "baseline_host": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\host-20261109T062136Z.json",
+      "sha256": "c173325be34d8f6d4f43d674a663c4193662b9d3961f693f5820e714b96543ad"
+    },
+    "host": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\host-20261109T065900Z.json",
+      "sha256": "b550e4c81b42f1962ff495e2e13cb5b120c92256fb7fd47b874675adde8e920b"
+    },
+    "natural_valuation": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\valuation-20261109T065843Z.json",
+      "sha256": "922bc3d8fd125cb455bf5f95c800e3a4607dd9c934c9b3dba4d7567a386611a8"
+    },
+    "original_failure": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\operation-09d7b8e1-2b2e-44ca-bca0-f64b3bac7105\\readback-20261109T065424Z.json",
+      "sha256": "c0b022e9e756bdede7f2012b5da79bff7a5901e2175cdc075115f7eb96e5ca6d"
+    },
+    "public": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\public-after-publication-20261109T065431Z.json",
+      "sha256": "69aadd50012faede311f4fc05c64d78a6d81f4b3d0ead7f670564e3724682f5a"
+    },
+    "publication_plan": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\operation-09d7b8e1-2b2e-44ca-bca0-f64b3bac7105\\plan.json",
+      "sha256": "d59307ad3a44eb3725259eea692c83d40136d0a648b294e857ce8836c085a569"
+    },
+    "publication_review": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\operation-09d7b8e1-2b2e-44ca-bca0-f64b3bac7105\\review.json",
+      "sha256": "1d58963f85c84e1a85d6d38ffe3b0b7d66302f0f84c6e8cdea9de5fb8beaf77b"
+    },
+    "recovery": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\operation-5ca89aa7-bd8e-416c-b959-b4e4fc19e24a\\readback-20261109T065400Z.json",
+      "sha256": "3e1ad611d6a49157df75fd01c1e89e62758d04599badb4d47b2b8ee6cabc31d3"
+    },
+    "recovery_plan": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\operation-5ca89aa7-bd8e-416c-b959-b4e4fc19e24a\\plan.json",
+      "sha256": "27a7281ab86e4621dadccc5bbd51712e80ef43d66d7bab09444fca7e4a3f64aa"
+    },
+    "recovery_review": {
+      "path": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\operation-5ca89aa7-bd8e-416c-b959-b4e4fc19e24a\\review.json",
+      "sha256": "8581c64338faddf2dcf11ea8cfd199cc8a13fb68816726adf64141293b8cf704"
+    }
+  },
+  "formal_progress": "40/44",
+  "history_source_unchanged": true,
+  "job_definitions": 16,
+  "kind": "AssetWorkspaceVerifiedForwardRecoveryPublication",
+  "manifest_sha256": "6fcda1ea2bcdce949915fefcf6cc95d3ee0c0b6255a723360a1a6343ee9b0c52",
+  "manual_source_http": 0,
+  "manual_valuation": 0,
+  "migration_count": 91,
+  "natural_bond_presentation_policy": true,
+  "natural_maturity_bands": 6,
+  "new_schema_natural_encrypted_backup": "NOT_NEWLY_VERIFIED",
+  "original_STOP_archived": true,
+  "original_failed_release_status": "FAILED_RETAINED",
+  "original_failure_preserved": true,
+  "original_lifetime_and_resources_preserved": true,
+  "owner_readonly_apis": 13,
+  "passed": true,
+  "publication_operation_id": "09d7b8e1-2b2e-44ca-bca0-f64b3bac7105",
+  "recovery_caddy_writes": 0,
+  "recovery_operation_id": "5ca89aa7-bd8e-416c-b959-b4e4fc19e24a",
+  "recovery_schema_writes": 0,
+  "recovery_unit_writes": 0,
+  "release_file_count": 282,
+  "role_count": 7,
+  "scope_setting_version": 2,
+  "shutdown": false,
+  "source_commit": "4d4a5ece94186f9c0aa2dcc4c7db4749837996fd",
+  "strict_public_reads": 18,
+  "timers": 5,
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "external_receipt": "D:\\Asset Manage\\pam-asset-workspace-deploy-20261109\\verified-recovery-publication-20261109T065914Z.json",
+  "local_checks": {
+    "frontend": "17 focused files / 162 passed; final strategy 5 files / 94 passed",
+    "frontend_typecheck_lint_build": "PASS",
+    "actual_vue_browser": "2 PASS; 9 responsive widths checked",
+    "actual_isolated_django_browser": "2 PASS",
+    "strategy_scope_schema_backup": "116 PASS",
+    "bond_capture": "18 PASS",
+    "source_bound_backup_compatibility": "28 PASS",
+    "natural_publication_regression": "5 PASS",
+    "deployment_preparation": "47 PASS",
+    "forward_recovery": "22 PASS",
+    "independent_probe_classifier": "4 PASS",
+    "independent_recovery_lifecycle": "12 PASS",
+    "full_suite": false
+  },
+  "notes": [
+    "Local tests, server read-only probes and natural publication are separate evidence.",
+    "Original R5 FAILED_RETAINED was not rewritten; recovery is a separate successful operation.",
+    "New schema natural encrypted backup and real authenticated HTTPS user workflows remain separately unverified.",
+    "No source collection or valuation was manually triggered; original schedule/limits/lifetime remain."
+  ]
+}

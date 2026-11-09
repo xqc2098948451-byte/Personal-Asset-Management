@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "finance",
-  "scope": "2026-11-09资产工作区与计算参数实现待发布；旧捕获保持原含义，当前真实服务器及自然备份证据另核，不从界面或本地测试推断已上线。",
+  "scope": "2026-11-09资产工作区及计算参数已部署4d4a5ece，7角色/13只读API/TLS资源/DB91通过，下一自然估值已发布BOND_PRESENTATION_V1六期限组。旧事实与捕获保持；新schema自然加密备份及真实个人HTTPS表单流程仍另待验。",
   "rules": [
     {
       "id": "captured-facts",
@@ -45,7 +45,8 @@
       "summary": "余额校对使用明确业务日期与当月工资已包含/尚未包含状态，未知不自动认作已到账；日期不早于上次且不晚于今天，跨月重置工资状态。正式原子命令建立账户修订、差额现金事件及财务状态，不改旧事实。定投模拟先扣现金，确认/取消仅处理一次；不要求另填手动收支。",
       "refs": [
         "backend/pam/accounts/cashflow.py",
-        "backend/pam/accounts/cashflow_models.py"
+        "backend/pam/accounts/cashflow_models.py",
+        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
       ]
     },
     {
@@ -53,7 +54,8 @@
       "status": "IMPLEMENTED",
       "summary": "生活费覆盖月数=可用现金余额/固定月生活开支；固定支出为0或缺失均无有效覆盖倍数，未设置不当作0。",
       "refs": [
-        "backend/pam/calculation/goals.py"
+        "backend/pam/calculation/goals.py",
+        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
       ]
     },
     {
@@ -107,7 +109,8 @@
       "summary": "策略v3冻结五类及3月/6月/1/2/3/5/7/10年权重；用户可调，每组精确100%，不自动归一。新建/显式恢复保守默认50/20/10/10/10及10/15/25/25/15/5/3/2；旧v1/v2沿用40/25/10/10/15与5/5/15/15/25/20/10/5。非零权重必须同日点齐，缺项不重配权；基准独立于持仓，非零息贴现曲线。",
       "refs": [
         "backend/pam/market/weighted_yield.py",
-        "backend/pam/market/yield_store.py"
+        "backend/pam/market/yield_store.py",
+        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
       ]
     },
     {
@@ -159,7 +162,8 @@
       "summary": "新捕获BOND_PRESENTATION_V1保存ACT365上界包含六期限区间1/3/5/7/10/以上，按市值计占比；零面额不污染覆盖，非零缺失不以子集代替。久期贡献=市值权重×修正久期；风险占比用已有双向重定价DV01/组合DV01。普通与独立token去重均先查policy，下一自然任务新捕获一次后去重，不改旧批次；GET只读结果。",
       "refs": [
         "backend/pam/calculation/bonds/presentation.py",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
+        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
       ]
     },
     {
@@ -169,7 +173,8 @@
       "refs": [
         "backend/pam/accounts/dca_schedule.py",
         "backend/pam/market/calendar_runtime.py",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
+        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
       ]
     },
     {
@@ -179,7 +184,8 @@
       "refs": [
         "backend/pam/strategy/schema.py",
         "frontend/src/features/strategy/model.ts",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
+        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
       ]
     }
   ]

@@ -1,3 +1,5 @@
+> 2026-11-09：批准资产工作区已部署 `4d4a5ece`；7角色同manifest、DB91/scope2、3core/5timer/租约、13个Owner只读API/匿名403及公网TLS18路径/静态哈希通过。原自然估值已生成BOND_PRESENTATION_V1六期限组与风险贡献，旧捕获不回填，History页面/功能/API不改。原R5探针误报停服与STOP完整保留，经独立向前恢复完成；新schema自然加密备份与真实个人HTTPS交互仍另待。未重跑全量、未手动触发来源或估值、未关机，40/44/WU042/S/E不变。[实际发布证据](evidence/asset-workspace-release-20261109.json)。
+
 > 2026-11-08 22:39北京时间：金融前后端已发布服务器 `64345ce`。3业务服务/5timer、DB完整性/FK、新4API原生Owner读和匿名403、公网根/8页面/2静态严格TLS与哈希均通过；原自然槽已生成新PERSONAL_FINANCIAL_STATE_V1估值。0016–0018迁移保留旧事实，两个备份入口已前移；新schema日备份、个人设置/交易及真实浏览器仍待验。保留两处现场API故障及保护历史，已向前修复；未重跑全量、未关机，WU/Gate/S/E不变。[发布证据](evidence/financial-release-20261108.json)。
 
 > 2026-11-08 本地金融功能已实现，最终定向验证见[脱敏证据](evidence/financial-closure-20261108.json)：项目索引与强制维护规则、投资结算/现金成本、负债覆盖/净资产目标、债券成本XIRR及加仓/空组合/骑乘试算。独审重要问题已按同一轮修复；尚未发布服务器，真实主机/浏览器及新schema日常备份待验。WU/Gate/月窗不变；未重跑全量、未关机。[实现及发布边界](implementation/FINANCIAL-CLOSURE-20261108.md)。
