@@ -54,6 +54,32 @@ def synthetic_batch():
             for offset, code in enumerate(CODES)]
 
 
+def test_strategy_weights_change_result_and_bind_provenance_without_mutating_old_result():
+    from pam.market.weighted_yield import calculate_weighted_benchmark
+    curves = synthetic_batch()
+    old = calculate_weighted_benchmark(curves)
+    categories = dict(zip(CODES, map(Decimal, ('.5','.2','.1','.1','.1'))))
+    tenors = dict(zip((3,6,12,24,36,60,84,120), map(Decimal, ('.1','.15','.25','.25','.15','.05','.03','.02'))))
+    new = calculate_weighted_benchmark(curves, curve_weights=categories, tenor_weights=tenors)
+    assert new.rate_fraction == Decimal('.0467')
+    assert new.source_hash != old.source_hash
+    assert old.rate_fraction == Decimal('.061')
+    assert new.provenance['curve_weights']['CYCC000'] == '0.5'
+    categories['CYCC000'] = Decimal('.6')
+    assert new.provenance['curve_weights']['CYCC000'] == '0.5'
+    with pytest.raises(ValueError, match='WEIGHT'):
+        calculate_weighted_benchmark(curves, curve_weights=categories, tenor_weights=tenors)
+
+
+def test_only_zero_weight_curve_may_be_missing_without_redistribution():
+    from pam.market.weighted_yield import calculate_weighted_benchmark
+    weights = dict(zip(CODES, map(Decimal, ('.5','.2','.1','.2','0'))))
+    assert calculate_weighted_benchmark(synthetic_batch()[:-1], curve_weights=weights).rate_fraction == Decimal('.0575')
+    weights[CODES[-1]] = Decimal('.1'); weights[CODES[0]] = Decimal('.4')
+    with pytest.raises(ValueError, match='COMPLETE'):
+        calculate_weighted_benchmark(synthetic_batch()[:-1], curve_weights=weights)
+
+
 def test_actual_official_capture_joins_by_xid_and_preserves_percent_and_fraction():
     raw = (FIXTURES / "CYCC000-20261102.json").read_bytes()
     manifest = json.loads((FIXTURES / "CYCC000-20261102.manifest.json").read_text(encoding="utf-8"))
@@ -240,3 +266,20 @@ def test_calculation_revalidates_reconstructed_inputs():
     curves[0] = replace(curves[0], points=curves[0].points[:-1])
     with pytest.raises(ValueError, match="TENOR"):
         calculate_weighted_benchmark(curves)
+
+
+
+def test_reweighting_frozen_capture_uses_its_strategy_and_keeps_legacy_bundle_unchanged():
+    from copy import deepcopy
+    from pam.market.weighted_yield import benchmark_for_strategy, calculate_weighted_benchmark
+    from tests.unit.test_strategy_schema import configured_candidate
+    curves = synthetic_batch()
+    payload = {'business_date': str(DAY), 'benchmark': calculate_weighted_benchmark(curves).payload(),
+        'captures': [{'request_url': curve.request_url, 'raw_body': synthetic_body(tuple(str(value + offset) for value in range(1,9))).decode(), 'parsed': curve.payload()} for offset,curve in enumerate(curves)]}
+    before = deepcopy(payload)
+    config = configured_candidate()
+    new = benchmark_for_strategy(payload, config['parameters'])
+    assert Decimal(new['rate_fraction']) == Decimal('.0467')
+    assert new['version'] == 'STRATEGY_CLOSING_YTM_V2'
+    assert benchmark_for_strategy(payload, {}) == before['benchmark']
+    assert payload == before

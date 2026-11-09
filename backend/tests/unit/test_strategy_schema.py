@@ -13,6 +13,37 @@ def normalize(value):
     return normalize_candidate(value)
 
 
+def configured_candidate():
+    from pam.strategy.schema import GROUP_SWITCHES
+    value = candidate()
+    value['schema_version'] = 3
+    value['parameters'].update({key: {'type': 'boolean', 'unit': 'boolean', 'value': True} for key in GROUP_SWITCHES})
+    for group, weights in [('curve', {'CYCC000': '.5', 'CYCC021': '.2', 'CYCC023': '.1', 'CYCC024': '.1', 'CYCC84A': '.1'}), ('tenor', {'3': '.1', '6': '.15', '12': '.25', '24': '.25', '36': '.15', '60': '.05', '84': '.03', '120': '.02'})]:
+        value['parameters'].update({f'bond.benchmark.{group}.{key}': {'type':'decimal', 'unit':'fraction', 'value': str(Decimal(weight))} for key, weight in weights.items()})
+    return value
+
+
+def test_v3_duration_explicit_target_with_limits_and_frozen_weight_groups():
+    value = configured_candidate()
+    for part, number in [('target', '2.2'), ('lower', '1'), ('upper', '3')]:
+        value['parameters'][f'bond.duration.{part}']['value'] = number
+    assert normalize(value)['parameters']['bond.duration.target']['value'] == '2.2'
+    value['parameters']['bond.duration.target']['value'] = '3.1'
+    with pytest.raises(ValueError, match='target'):
+        normalize(value)
+
+
+def test_v3_weights_must_balance_without_normalization_and_old_hash_unchanged():
+    from pam.strategy.schema import content_hash
+    old = normalize(candidate()); before = content_hash(old)
+    value = configured_candidate()
+    assert normalize(value)['schema_version'] == 3
+    value['parameters']['bond.benchmark.curve.CYCC000']['value'] = '0.51'
+    with pytest.raises(ValueError, match='weight'):
+        normalize(value)
+    assert content_hash(normalize(candidate())) == before
+
+
 def test_v2_group_switches_are_closed_and_versioned_without_changing_v1_hash():
     from pam.strategy.schema import GROUP_SWITCHES, content_hash, change_summary
     old = normalize(candidate())

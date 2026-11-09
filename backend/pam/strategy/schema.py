@@ -10,7 +10,9 @@ from types import MappingProxyType
 
 from pam.core.values import DecimalValue, ValueUnit, require_identifier
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+BENCHMARK_CURVES = ('CYCC000', 'CYCC021', 'CYCC023', 'CYCC024', 'CYCC84A')
+BENCHMARK_TENORS = (3, 6, 12, 24, 36, 60, 84, 120)
 GROUP_SWITCHES = (
     'settings.allocation.enabled', 'settings.equity.enabled',
     'settings.bond.enabled', 'settings.cash.enabled', 'settings.rebalance.enabled',
@@ -72,8 +74,12 @@ def _registry():
 
 
 PARAMETER_REGISTRY_V1 = _registry()
-PARAMETER_REGISTRY = MappingProxyType({**PARAMETER_REGISTRY_V1,
+PARAMETER_REGISTRY_V2 = MappingProxyType({**PARAMETER_REGISTRY_V1,
     **{key: ParameterSpec('boolean', 'boolean', nullable=False) for key in GROUP_SWITCHES}})
+PARAMETER_REGISTRY = MappingProxyType({**PARAMETER_REGISTRY_V2,
+    **{f'bond.benchmark.{group}.{key}': ParameterSpec('decimal', 'fraction', nullable=False,
+        scale=FRACTION_SCALE, minimum=0, maximum=10**6)
+       for group, keys in (('curve', BENCHMARK_CURVES), ('tenor', BENCHMARK_TENORS)) for key in keys}})
 GOAL_REGISTRY = MappingProxyType({
     "enabled": ParameterSpec("boolean", "boolean", nullable=False),
     "target_age": ParameterSpec("integer", "years", minimum=1, maximum=150),
@@ -190,10 +196,18 @@ def _validate_groups(values):
             raise ValueError("Infeasible allocation intervals.")
 
 
-def _validate_controls(values):
+def _validate_controls(values, version):
     _interval(values, "bond.duration", "years")
-    if values["bond.duration.target"] is not None and values["bond.duration.lower"] is not None:
-        raise ValueError("Choose duration target or interval.")
+    target, lower, upper = (values['bond.duration.' + key] for key in ('target', 'lower', 'upper'))
+    if target is not None and lower is not None:
+        if version < 3:
+            raise ValueError("Choose duration target or interval.")
+        if not _scaled(lower, 'years') <= _scaled(target, 'years') <= _scaled(upper, 'years'):
+            raise ValueError('Duration target must be inside limits.')
+    if version >= 3:
+        for group, keys in (('curve', BENCHMARK_CURVES), ('tenor', BENCHMARK_TENORS)):
+            if sum(_scaled(values[f'bond.benchmark.{group}.{key}'], 'fraction') for key in keys) != 10**6:
+                raise ValueError('Benchmark weights must total 100%.')
     mode = values["bond.ytm.mode"]
     _interval(values, "bond.ytm", "fraction", required=mode == "FIXED_RANGE")
     _interval(values, "bond.ytm.reference.maturity", "years", separator="_")
@@ -228,14 +242,14 @@ def _validate_controls(values):
 def normalize_candidate(value):
     _exact_keys(value, {"schema_version", "parameters", "goal"})
     version = value["schema_version"]
-    if type(version) is not int or version not in (1, SCHEMA_VERSION):
+    if type(version) is not int or version not in (1, 2, SCHEMA_VERSION):
         raise ValueError("Unsupported strategy schema.")
-    registry = PARAMETER_REGISTRY_V1 if version == 1 else PARAMETER_REGISTRY
+    registry = {1: PARAMETER_REGISTRY_V1, 2: PARAMETER_REGISTRY_V2, 3: PARAMETER_REGISTRY}[version]
     _exact_keys(value["parameters"], registry)
     parameters = {key: normalize_parameter(key, value["parameters"][key]) for key in sorted(registry)}
     values = {key: entry["value"] for key, entry in parameters.items()}
     _validate_groups(values)
-    _validate_controls(values)
+    _validate_controls(values, version)
     return {"schema_version": version, "parameters": parameters, "goal": normalize_goal(value["goal"])}
 
 
@@ -246,8 +260,9 @@ def content_hash(normalized):
 def change_summary(old, new):
     changes = []
     for key, spec in PARAMETER_REGISTRY.items():
-        before = old["parameters"].get(key, {"value": True})["value"]
-        after = new["parameters"].get(key, {"value": True})["value"]
+        fallback = True if key in GROUP_SWITCHES else None
+        before = old["parameters"].get(key, {"value": fallback})["value"]
+        after = new["parameters"].get(key, {"value": fallback})["value"]
         if before != after:
             changes.append({"path": key, "old": before, "new": after, "type": spec.type, "unit": spec.unit})
     for key, spec in GOAL_REGISTRY.items():

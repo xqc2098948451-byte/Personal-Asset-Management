@@ -1,4 +1,4 @@
-"""UDR-015 fixed-weight closing YTM, calculated only from captured inputs.
+"""Closing YTM with legacy or strategy-captured weights and immutable inputs.
 
 No network, database, interpolation, date fallback or source registration lives
 here. The official JSON/XML response does not echo the requested curve/date;
@@ -218,14 +218,17 @@ class WeightedBenchmark:
     rate_fraction: Decimal
     curve_rates: tuple[tuple[str, Decimal], ...]
     curves: tuple[ClosingCurve, ...]
+    curve_weights: tuple = CURVE_WEIGHTS
+    tenor_weights: tuple = TENOR_WEIGHTS
+    calculation_version: str = VERSION
 
     @property
     def provenance(self):
-        return {"version": VERSION, "decision": "UDR-015", "source_page": SOURCE_PAGE,
+        return {"version": self.calculation_version, "decision": "UDR-015", "source_page": SOURCE_PAGE,
             "yield_kind": YIELD_KIND, "identity_binding": IDENTITY_BINDING,
-            "business_date": self.business_date.isoformat(), "point_count": 40,
-            "curve_weights": {code: str(weight) for code, weight in CURVE_WEIGHTS},
-            "tenor_weights": {str(months): str(weight) for months, weight in TENOR_WEIGHTS},
+            "business_date": self.business_date.isoformat(), "point_count": len(self.curves) * 8,
+            "curve_weights": {code: str(weight) for code, weight in self.curve_weights},
+            "tenor_weights": {str(months): str(weight) for months, weight in self.tenor_weights},
             "sources": [{"curve_id": curve.curve_id, "body_sha256": curve.source_hash,
                 "request_url": curve.request_url, "source_unit": curve.source_unit,
                 "points_percent": {str(p.months): str(p.source_percent) for p in curve.points}}
@@ -236,17 +239,37 @@ class WeightedBenchmark:
         return sha256(_canonical(self.provenance).encode("utf-8")).hexdigest()
 
     def payload(self):
-        return {"version": VERSION, "business_date": self.business_date.isoformat(),
+        return {"version": self.calculation_version, "business_date": self.business_date.isoformat(),
             "rate_fraction": str(self.rate_fraction), "yield_kind": YIELD_KIND,
             "rate_unit": "FRACTION", "source_unit": "PERCENT",
             "curve_rates_fraction": {code: str(rate) for code, rate in self.curve_rates},
             "provenance": self.provenance, "source_hash": self.source_hash}
 
 
-def calculate_weighted_benchmark(curves):
-    """Require five distinct approved curves and all 40 points on the same date."""
+CONFIGURABLE_VERSION = 'STRATEGY_CLOSING_YTM_V2'
+
+
+def _weights(value, legacy):
+    if value is None:
+        return legacy
+    if type(value) is not dict or set(value) != {key for key, _ in legacy}:
+        raise ValueError('BENCHMARK_WEIGHT_KEYS')
+    result = tuple((key, value[key]) for key, _ in legacy)
+    if any(type(weight) is not Decimal or not weight.is_finite() or not 0 <= weight <= 1
+           or not -6 <= weight.as_tuple().exponent <= 6 or len(str(weight)) > 32 for _, weight in result):
+        raise ValueError('BENCHMARK_WEIGHT_VALUE')
+    # Integer arithmetic also avoids caller Decimal context rounding.
+    if sum(int(''.join(map(str, weight.as_tuple().digits))) * 10 ** (6 + weight.as_tuple().exponent) for _, weight in result) != 1000000:
+        raise ValueError('BENCHMARK_WEIGHT_TOTAL')
+    return result
+
+
+def calculate_weighted_benchmark(curves, *, curve_weights=None, tenor_weights=None):
+    """Require every positive-weight curve on one date; never redistribute missing weights."""
+    configured = curve_weights is not None or tenor_weights is not None
+    curve_weights, tenor_weights = _weights(curve_weights, CURVE_WEIGHTS), _weights(tenor_weights, TENOR_WEIGHTS)
     curves = tuple(islice(curves, 6))
-    if len(curves) != 5 or any(type(curve) is not ClosingCurve for curve in curves):
+    if not 1 <= len(curves) <= 5 or any(type(curve) is not ClosingCurve for curve in curves):
         raise ValueError("CURVE_BATCH_COMPLETE_REQUIRED")
     by_code = {}
     for curve in curves:
@@ -254,18 +277,30 @@ def calculate_weighted_benchmark(curves):
         if curve.curve_id in by_code:
             raise ValueError("CURVE_BATCH_DUPLICATE")
         by_code[curve.curve_id] = curve
-    if set(by_code) != {code for code, _ in CURVE_WEIGHTS}:
+    if not {code for code, weight in curve_weights if weight > 0} <= set(by_code):
         raise ValueError("CURVE_BATCH_COMPLETE_REQUIRED")
     if len({curve.business_date for curve in curves}) != 1:
         raise ValueError("CURVE_BATCH_DATE_MISMATCH")
-    ordered = tuple(by_code[code] for code, _ in CURVE_WEIGHTS)
+    ordered = tuple(by_code[code] for code, _ in curve_weights if code in by_code)
     # Bounded decimal inputs + at most two .01-scale weights fit exactly in 48
     # digits, regardless of a caller's global Decimal precision or rounding mode.
     with localcontext() as context:
         context.prec = 48
         rates = tuple((curve.curve_id, sum((weight * point.rate_fraction
-            for point, (_, weight) in zip(curve.points, TENOR_WEIGHTS)), Decimal(0)))
+            for point, (_, weight) in zip(curve.points, tenor_weights)), Decimal(0)))
             for curve in ordered)
-        benchmark = sum((weight * rate for (_, weight), (_, rate)
-                         in zip(CURVE_WEIGHTS, rates)), Decimal(0))
-    return WeightedBenchmark(ordered[0].business_date, benchmark, rates, ordered)
+        benchmark = sum((dict(curve_weights)[code] * rate for code, rate in rates), Decimal(0))
+    return WeightedBenchmark(ordered[0].business_date, benchmark, rates, ordered, curve_weights, tenor_weights,
+        CONFIGURABLE_VERSION if configured else VERSION)
+
+
+def benchmark_for_strategy(payload, parameters):
+    """Reweight immutable captured curves, never rewrite the public bundle."""
+    if 'bond.benchmark.curve.CYCC000' not in parameters:
+        return payload['benchmark']
+    curves = [parse_closing_curve(item['raw_body'].encode('utf-8'), item['parsed']['curve_id'],
+        date.fromisoformat(payload['business_date']), request_url=item['request_url']) for item in payload['captures']]
+    groups = {}
+    for group, legacy in (('curve', CURVE_WEIGHTS), ('tenor', TENOR_WEIGHTS)):
+        groups[group] = {key: Decimal(parameters[f'bond.benchmark.{group}.{key}']['value']) for key, _ in legacy}
+    return calculate_weighted_benchmark(curves, curve_weights=groups['curve'], tenor_weights=groups['tenor']).payload()

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { ApiClient, draftMemory } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
 import { createStrategyModel, parseVersion } from './model'
+import { benchmarkFields } from './fields'
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 const response = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status })
 const changed = { path: 'allocation.equity.upper', old: '0.65', new: '0.6', type: 'decimal', unit: 'fraction' }
@@ -50,7 +51,7 @@ function harness(options: { mutatePreview?: (data: any) => void; failure?: strin
       const data = { preview_id: '911cd1ce-d90f-4505-9c38-a25911194664', content_hash: 'a'.repeat(64),
         candidate: body.candidate, base_version: body.base_version, base_generation: body.base_generation,
         expires_at: 2000000000, challenge: 'synthetic-only-original-challenge',
-        change_summary: { kind: 'USER_CHANGE', changes: [clone(changed)] } }
+        change_summary: { kind: 'USER_CHANGE', changes: [clone(changed), ...Object.entries(benchmarkFields).filter(([name])=>!current.data.configuration.parameters[name as keyof typeof current.data.configuration.parameters]).map(([name,spec])=>({path:name,old:null,new:body.candidate.parameters[name].value,type:spec.type,unit:spec.unit}))] } }
       options.mutatePreview?.(data); previews.push(clone(data)); return response({ data })
     }
     if (init.method === 'POST') {

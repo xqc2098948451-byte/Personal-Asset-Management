@@ -63,9 +63,14 @@ export function crossFieldErrors(candidate: Candidate, invalid: Record<string, s
     }
   }
   interval('bond.duration.lower', 'bond.duration.upper')
-  if (has('bond.duration.target') && has('bond.duration.lower')) {
-    add(['bond.duration.target', 'bond.duration.lower', 'bond.duration.upper'],
-      '修正久期目标与上下限必须二选一：保留目标时清空上下限，使用区间时清空目标。')
+  if (has('bond.duration.target') && has('bond.duration.lower') && has('bond.duration.upper') && valid('bond.duration.target','bond.duration.lower','bond.duration.upper')) {
+    if (scaled('bond.duration.target') < scaled('bond.duration.lower') || scaled('bond.duration.target') > scaled('bond.duration.upper'))
+      add(['bond.duration.target','bond.duration.lower','bond.duration.upper'],'目标久期须位于上下限范围内。')
+  }
+  if (candidate.schema_version === 3) for (const group of ['curve','tenor']) {
+    const keys=Object.keys(candidate.parameters).filter(key=>key.startsWith(`bond.benchmark.${group}.`))
+    if (valid(...keys) && keys.every(has) && keys.reduce((sum,key)=>sum+scaled(key),0n)!==1000000n)
+      add(keys,'本组权重须合计100%，不会自动归一。')
   }
   const mode = value('bond.ytm.mode')
   const fixed = ['bond.ytm.lower', 'bond.ytm.upper']
@@ -80,7 +85,7 @@ export function crossFieldErrors(candidate: Candidate, invalid: Record<string, s
       : mode === 'WEIGHTED_BENCHMARK' ? [...fixed, ...reference] : reference
     const conflicts = inactive.filter(has)
     if (conflicts.length) add(['bond.ytm.mode', ...conflicts], mode === 'WEIGHTED_BENCHMARK'
-      ? '加权基准使用已确认的固定权重，请清空旧固定上下限和旧参考参数；容忍值可保持未设置。'
+      ? '加权基准使用当前策略权重，请清空旧固定上下限和旧参考参数；容忍值可保持未设置。'
       : mode === 'FIXED_RANGE' ? '固定区间模式不使用旧参考参数，请清除这些参数。'
         : 'YTM未配置或已禁用，请清空YTM上下限、容忍值和参考样本字段，或选择需要的控制模式。')
   }

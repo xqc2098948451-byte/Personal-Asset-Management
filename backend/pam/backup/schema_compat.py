@@ -9,6 +9,7 @@ CASH_KIND_MIGRATION=('accounts','0010_remove_cashposition_accounts_cash_kind_and
 METRIC_MIGRATION=('market','0022_bond_metric_snapshot')
 FUND_DISCLOSURE_MIGRATION=('market','0023_fund_live_disclosure')
 STRATEGY_V2_MIGRATION=('strategy','0004_strategy_group_switches')
+STRATEGY_WEIGHTS_MIGRATION=('strategy','0006_strategy_benchmark_weights')
 CASHFLOW_MIGRATION=('accounts','0011_cashflow_events')
 WORKDAY_MIGRATION=('accounts','0012_dca_workday_frequency')
 FUND_CHECK_MIGRATION=('accounts','0013_fund_calculation_check')
@@ -50,8 +51,9 @@ def trusted_migrations(value):
         if migration in current:
             removed_accounts.add(migration)
             legacy_prefixes.append(set(removed_accounts))
-    strategy_prefixes = (set(), {WEIGHTED_MODE_MIGRATION} & current,
-        {WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION} & current)
+    strategy_prefixes = (set(), {STRATEGY_WEIGHTS_MIGRATION} & current,
+        {STRATEGY_WEIGHTS_MIGRATION, WEIGHTED_MODE_MIGRATION} & current,
+        {STRATEGY_WEIGHTS_MIGRATION, WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION} & current)
     return any(recorded == prefix - removed - strategy_removed for prefix in prefixes
         for removed in legacy_prefixes for strategy_removed in strategy_prefixes)
 

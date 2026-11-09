@@ -4,7 +4,7 @@ from pathlib import Path
 from django.db.migrations.loader import MigrationLoader
 
 from pam.backup.schema_compat import (CASH_DETAILS_MIGRATION, DCA_MIGRATION, METRIC_MIGRATION,
-    REFERENCE_MIGRATION, STRATEGY_V2_MIGRATION, FUND_DISCLOSURE_MIGRATION, CASHFLOW_MIGRATION,
+    REFERENCE_MIGRATION, STRATEGY_V2_MIGRATION, STRATEGY_WEIGHTS_MIGRATION, FUND_DISCLOSURE_MIGRATION, CASHFLOW_MIGRATION,
     YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION, WORKDAY_MIGRATION,
     DAILY_REFERENCE_MIGRATION, FUND_CHECK_MIGRATION, FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION,
     PURCHASE_TERMS_MIGRATION, BOND_LOTS_MIGRATION, COLLECTION_MIGRATION,
@@ -24,7 +24,7 @@ def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
     assert trusted_migrations(manifest(current))
     # New optional suffixes must be removed before their trusted ancestors.
     current -= {INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION, DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION, FUND_RETURN_MIGRATION, BOND_LOTS_MIGRATION, COLLECTION_MIGRATION, PURCHASE_TERMS_MIGRATION, FUND_CHECK_MIGRATION, WORKDAY_MIGRATION, CASHFLOW_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'),
-        YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION, DAILY_REFERENCE_MIGRATION,
+        YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, STRATEGY_WEIGHTS_MIGRATION, YIELD_RUNTIME_MIGRATION, DAILY_REFERENCE_MIGRATION,
         FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
     for missing in (set(), {FUND_DISCLOSURE_MIGRATION}, {FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION}, {FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION, REFERENCE_MIGRATION}):
         assert trusted_migrations(manifest(current - missing))
@@ -56,6 +56,8 @@ def test_new_migrations_do_not_authorize_missing_guards_or_fund_schema_holes():
         if MAINLAND_REFERENCE_MIGRATION in removed or INTRADAY_REFERENCE_MIGRATION in removed:
             removed = removed | {CALENDAR_MIGRATION, GOLD_MIGRATION, DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION,
                                  FUND_RETURN_MIGRATION, COLLECTION_MIGRATION, PRODUCT_SUMMARY_MIGRATION}
+        if WEIGHTED_MODE_MIGRATION in removed:
+            removed = removed | {STRATEGY_WEIGHTS_MIGRATION}
         assert trusted_migrations(manifest(current - removed))
     for required in (YIELD_MIGRATION, FUND_DISCLOSURE_MIGRATION, METRIC_MIGRATION, STRATEGY_V2_MIGRATION,
                      FUND_CHECK_MIGRATION, MAINLAND_REFERENCE_MIGRATION, WORKDAY_MIGRATION, FUND_FEE_MIGRATION, CASHFLOW_MIGRATION, CASH_DETAILS_MIGRATION, ('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more')):
@@ -72,7 +74,7 @@ def test_actual_pre_cash_kind_backup_schema_remains_readable_after_cashflow_upgr
         BOND_LOTS_MIGRATION, COLLECTION_MIGRATION,
         DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION,
         FUND_RETURN_MIGRATION,('accounts', '0010_remove_cashposition_accounts_cash_kind_and_more'), CASHFLOW_MIGRATION, WORKDAY_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION,
-        YIELD_MIGRATION, YIELD_RUNTIME_MIGRATION, WEIGHTED_MODE_MIGRATION, DAILY_REFERENCE_MIGRATION,
+        YIELD_MIGRATION, YIELD_RUNTIME_MIGRATION, WEIGHTED_MODE_MIGRATION, STRATEGY_WEIGHTS_MIGRATION, DAILY_REFERENCE_MIGRATION,
         FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION, PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION}
     assert trusted_migrations(old)
     assert not trusted_migrations(sorted(old + [['accounts', 'unreviewed_migration']]))
@@ -94,3 +96,14 @@ def test_investment_suffix_rejects_a_hole_in_its_cash_or_lots_dependency():
     assert trusted_migrations(encode(current - {INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION}))
     for missing in (BOND_LOTS_MIGRATION, CASHFLOW_MIGRATION):
         assert not trusted_migrations(encode(current - {missing}))
+
+
+def test_strategy_weight_migration_only_allows_exact_strategy_suffixes():
+    current = set(MigrationLoader(None).disk_migrations)
+    weights = ('strategy', '0006_strategy_benchmark_weights')
+    encode = lambda rows: [list(row) for row in sorted(rows)]
+    assert trusted_migrations(encode(current - {weights}))
+    assert trusted_migrations(encode(current - {weights, WEIGHTED_MODE_MIGRATION}))
+    assert trusted_migrations(encode(current - {weights, WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION}))
+    for ancestor in (WEIGHTED_MODE_MIGRATION, STRATEGY_V2_MIGRATION, ('strategy','0003_immutable_guards')):
+        assert not trusted_migrations(encode(current - {ancestor}))

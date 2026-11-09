@@ -9,16 +9,17 @@ from tests.collector.test_fund_disclosures import detail
 def test_current_disclosures_and_originals_restore_through_existing_split_package(all_sources,tmp_path,monkeypatch):
     from pam.backup.split_market import create_split_backup,restore_split_backup
     e=all_sources; meta=metadata(e,detail()); ann=announcement(e)
-    from copy import deepcopy
     from django.conf import settings
     from pam.core.transactions import read_generation
-    from pam.strategy.schema import GROUP_SWITCHES
-    from pam.strategy.service import configuration,current_activation,preview,create_version
+    from tests.unit.test_strategy_schema import configured_candidate
+    from pam.strategy.service import current_activation,preview,create_version
     monkeypatch.setattr(settings,'PAM_AUTH_KEY_CONFIGURED',True)
     e['owner'].username='owner';e['owner'].save(update_fields=['username'])
     base=current_activation().strategy_version
-    candidate=deepcopy(configuration(base));candidate['schema_version']=2
-    candidate['parameters'].update({name:dict(type='boolean',unit='boolean',value=True)for name in GROUP_SWITCHES})
+    candidate=configured_candidate()
+    candidate['parameters']['bond.duration.target']['value']='2.4'
+    candidate['parameters']['bond.duration.lower']['value']='1'
+    candidate['parameters']['bond.duration.upper']['value']='3'
     proposed=preview(candidate=candidate,base_version=str(base.pk),base_generation=read_generation(),actor=e['owner'],session_key='split-v2')
     version=create_version(candidate=proposed['candidate'],base_version=proposed['base_version'],
         base_generation=proposed['base_generation'],preview_id=proposed['preview_id'],content_hash=proposed['content_hash'],
@@ -30,7 +31,7 @@ def test_current_disclosures_and_originals_restore_through_existing_split_packag
         assert raw.execute('PRAGMA foreign_keys').fetchone()==(1,)
         result=original(editor,model,*args,**kwargs)
         assert raw.execute('PRAGMA foreign_keys').fetchone()==(1,)
-        if 'strategy_version_schema_v1_v2'in{c.name for c in model._meta.constraints}:checked.append(True)
+        if {c.name for c in model._meta.constraints} & {'strategy_version_schema_v1_v2','strategy_version_schema_v1_v2_v3'}:checked.append(True)
         return result
     monkeypatch.setattr(_ForeignKeysOnSchemaEditor,'_remake_table',guarded)
     packages,restores=roots(tmp_path)
@@ -39,10 +40,11 @@ def test_current_disclosures_and_originals_restore_through_existing_split_packag
     assert len(payload['tables']['market_funddisclosure']['rows'])==2
     receipt=restore_split_backup(result,packages,restores,'with-fund-disclosures',owner=e['owner'])
     assert receipt.status=='PASS'
-    assert checked==[True]
+    assert checked==[True,True]
     with sqlite3.connect(receipt.target/'database.sqlite3')as db:
         assert db.execute('SELECT count(*) FROM market_funddisclosure').fetchone()==(2,)
-        assert db.execute('SELECT schema_version FROM strategy_strategyversion WHERE id=?',(version.pk.hex,)).fetchone()==(2,)
+        assert db.execute('SELECT schema_version FROM strategy_strategyversion WHERE id=?',(version.pk.hex,)).fetchone()==(3,)
+        assert db.execute("SELECT canonical_value FROM strategy_strategyparameter WHERE strategy_version_id=? AND key='bond.benchmark.curve.CYCC000'",(version.pk.hex,)).fetchone()==('"0.5"',)
         assert db.execute('PRAGMA foreign_key_check').fetchall()==[]
 
 

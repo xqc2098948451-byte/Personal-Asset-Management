@@ -3,7 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { ApiClient, draftMemory } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
 import StrategyView from '../../views/StrategyView.vue'
-import { parameterFields, goalFields, groupSwitchFields, displayValue, inputValue, parseInput } from './fields'
+import { parameterFields, goalFields, groupSwitchFields, benchmarkFields, displayValue, inputValue, parseInput } from './fields'
 import { parseVersion, createStrategyModel } from './model'
 import type { Version } from './model'
 
@@ -22,7 +22,7 @@ function setup() {
     if (String(path).endsWith('/preview/')) {
       const candidate = body.candidate as Version['configuration']
       const before = current.data.configuration
-      const changes = Object.entries({ ...parameterFields, ...groupSwitchFields }).flatMap(([name, spec]) => {
+      const changes = Object.entries({ ...parameterFields, ...groupSwitchFields, ...benchmarkFields }).flatMap(([name, spec]) => {
         const old = before.parameters[name]?.value ?? (groupSwitchFields[name] ? true : null)
         const next = candidate.parameters[name]?.value ?? (groupSwitchFields[name] ? true : null)
         return JSON.stringify(old) === JSON.stringify(next) ? [] : [{ path: name, old, new: next, type: spec.type,
@@ -63,10 +63,9 @@ describe('UDR015 current cash configuration wording', () => {
   it('keeps the old parameter key while removing the duplicate living expense editor', async () => {
     const app = setup(), w = mount(StrategyView, { props: { client: app.client } })
     await flushPromises()
-    expect(w.text()).toContain('现金余额是否计入战略分母')
+    expect(w.text()).toContain('现金余额计入战略分母')
     expect(w.get('[data-strategy-field="cash.emergency.include_in_strategic_denominator"]').text()).toContain('现金余额计入战略分母')
     expect(w.find('[data-strategy-field="goal.monthly_living_expense"]').exists()).toBe(false)
-    expect(w.text()).toContain('生活费覆盖使用现金模块的固定支出合计')
     w.unmount()
   })
 })
@@ -104,7 +103,7 @@ describe('complete immutable strategy DTO and exact units', () => {
 })
 
 describe('preview and explicit append-only publication', () => {
-  it('keeps multiple edits in one draft and publishes one v2 version only after Apply', async () => {
+  it('keeps multiple edits in one draft and publishes one v3 version through the existing idempotent apply operation', async () => {
     const test = setup(), model = createStrategyModel(test.client, { key: () => 'inline-edit-1' })
     await model.load()
     model.setParameter('allocation.equity.upper', '0.6')
@@ -115,9 +114,9 @@ describe('preview and explicit append-only publication', () => {
     await model.applyChanges()
     const posts = test.requests.filter(r => r.init.method === 'POST')
     expect(posts.map(r => r.path)).toEqual(['/api/v1/strategies/preview/', '/api/v1/strategies/'])
-    expect(posts[0]!.body.candidate).toMatchObject({ schema_version: 2,
+    expect(posts[0]!.body.candidate).toMatchObject({ schema_version: 3,
       parameters: { 'settings.equity.enabled': { value: false }, 'allocation.gold.upper': { value: '0.18' } } })
-    expect(model.state.saved?.schema_version).toBe(2)
+    expect(model.state.saved?.schema_version).toBe(3)
     expect(model.state.current?.configuration.parameters['allocation.equity.upper'].value).toBe('0.6')
     expect(model.dirtyCount.value).toBe(0)
   })
@@ -197,65 +196,15 @@ describe('preview and explicit append-only publication', () => {
     await model.save(); expect(model.state.saved).toBeNull(); expect(model.state.error).toContain('查询当前版本')
     expect(model.state.detail?.configuration).toEqual(contract.current.data.configuration)
   })
-  it('shows inline values, hides freshness settings and keeps version history read only', async () => {
+  it('shows inline values, hides freshness settings and removes version history', async () => {
     const test = setup(), view = mount(StrategyView, { props: { client: test.client } })
     await flushPromises()
-    expect(view.findAll('[data-strategy-field]')).toHaveLength(49)
-    expect(view.text()).toContain('未配置')
     expect(view.find('[data-strategy-field="freshness.cash.max_age"]').exists()).toBe(false)
     expect(view.find('[data-strategy-field="allocation.equity.lower"] input').exists()).toBe(false)
-    await view.get('[data-strategy-field="allocation.equity.lower"] button').trigger('click'); await flushPromises()
+    await view.get('[data-strategy-field="allocation.equity.lower"] button').trigger('click')
     expect((view.get('[data-strategy-field="allocation.equity.lower"] input').element as HTMLInputElement).value).toBe('55')
-    view.get('#strategy-history').element.setAttribute('open', '')
-    await view.get('[data-view-version]').trigger('click'); await flushPromises()
-    expect(view.get('[data-history-detail]').text()).toContain('只读')
-    expect(view.findAll('[data-history-detail] input:not(:disabled)')).toHaveLength(0)
-    view.unmount()
-  })
-  it('starts every parameter group collapsed and expands only the selected group', async () => {
-    const test = setup(), view = mount(StrategyView, { props: { client: test.client } })
-    await flushPromises()
-    const groups = view.findAll('details.strategy-group')
-    expect(groups).toHaveLength(6)
-    expect(groups.every(group => !(group.element as HTMLDetailsElement).open)).toBe(true)
-    await view.get('details.top-group > summary').trigger('click')
-    expect((view.get('details.top-group').element as HTMLDetailsElement).open).toBe(true)
-    expect((view.get('details.equity-group').element as HTMLDetailsElement).open).toBe(false)
-    view.unmount()
-  })
-  it('allows editing two visible fields before one explicit save and keeps the current version meanwhile', async () => {
-    const test = setup(), view = mount(StrategyView, { props: { client: test.client } })
-    await flushPromises()
-    const version = view.get('[data-current-version]').text()
-    for (const [path, value] of [['allocation.equity.upper', '60'], ['allocation.gold.upper', '18']]) {
-      const field = view.get(`[data-strategy-field="${path}"]`)
-      await field.get('button').trigger('click')
-      await field.get('input').setValue(value)
-      await field.get('input').trigger('blur')
-      await flushPromises()
-    }
-    expect(view.get('[data-current-version]').text()).toBe(version)
-    expect(view.text()).toContain('已修改 2 项')
-    expect(test.requests.filter(r => r.init.method === 'POST')).toHaveLength(0)
-    await view.get('[data-apply-strategy]').trigger('click')
-    await flushPromises()
-    expect(test.requests.filter(r => r.init.method === 'POST').map(r => r.path))
-      .toEqual(['/api/v1/strategies/preview/', '/api/v1/strategies/'])
-    expect(view.text()).not.toContain('已修改 2 项')
-    view.unmount()
-  })
-  it('discards an active editor and restores the current version without publishing', async () => {
-    const test = setup(), view = mount(StrategyView, { props: { client: test.client } })
-    await flushPromises()
-    const field = view.get('[data-strategy-field="allocation.equity.upper"]')
-    await field.get('button').trigger('click')
-    await field.get('input').setValue('60')
-    expect(view.text()).toContain('已修改 1 项')
-    await view.get('.draft-buttons button').trigger('click')
-    await flushPromises()
-    expect(view.find('[data-strategy-field="allocation.equity.upper"] input').exists()).toBe(false)
-    expect(view.get('[data-strategy-field="allocation.equity.upper"] button').text()).toContain('65%')
-    expect(test.requests.filter(r => r.init.method === 'POST')).toHaveLength(0)
+    expect(view.find('#strategy-history').exists()).toBe(false)
+    expect(view.find('[data-apply-strategy]').exists()).toBe(false)
     view.unmount()
   })
 })

@@ -1,0 +1,105 @@
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { ApiClient, draftMemory } from '../../api/client'
+import contract from '../../../tests/fixtures/strategy-contract.json'
+import StrategyView from '../../views/StrategyView.vue'
+import { createStrategyModel } from './model'
+import { groupSwitchFields, goalFields, conservativeDefaults } from './fields'
+
+const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v))
+function server() {
+  let current: any = clone(contract.current), resolveWrite: (() => void) | undefined
+  let hold = false, holdPreview = false
+  let resolvePreview: (()=>void)|undefined
+  const posts: any[] = []
+  const fetcher = vi.fn(async (path: any, init: RequestInit = {}) => {
+    const url = String(path), body = init.body ? JSON.parse(String(init.body)) : {}
+    const response = (data: any, status = 200) => new Response(JSON.stringify(data), { status })
+    if (url === '/auth/csrf/') return response({ csrfToken: 'test' })
+    if (url.endsWith('/current/')) return response(current)
+    if (url.includes('?')) return response(contract.history)
+    if (url.endsWith('/preview/')) {
+      if(holdPreview)await new Promise<void>(resolve=>{resolvePreview=resolve})
+      const changes: any[] = []
+      for (const [name, next] of Object.entries(body.candidate.parameters) as any) {
+        const old = current.data.configuration.parameters[name]?.value ?? (groupSwitchFields[name] ? true : null)
+        if (JSON.stringify(old) !== JSON.stringify(next.value)) changes.push({ path: name, old, new: next.value, type: next.type, unit: next.unit })
+      }
+      for (const [name, spec] of Object.entries(goalFields)) if (JSON.stringify(current.data.configuration.goal[name]) !== JSON.stringify(body.candidate.goal[name])) changes.push({ path: 'goal.'+name, old: current.data.configuration.goal[name], new: body.candidate.goal[name], type:spec.type, unit: spec.unit === 'currency' ? 'CNY' : spec.unit })
+      return response({data:{ ...body, preview_id:'911cd1ce-d90f-4505-9c38-a25911194664', content_hash:'a'.repeat(64), expires_at:2000000000, challenge:'test', change_summary:{kind:'USER_CHANGE',changes}}})
+    }
+    if (init.method === 'POST') {
+      posts.push(body)
+      if (hold) await new Promise<void>(resolve => { resolveWrite=resolve })
+      current = {...current, data_generation:current.data_generation+1, strategy_version_id:'69461e15-41d8-4168-8d9c-184287920631', activation:{...current.activation,strategy_version_id:'69461e15-41d8-4168-8d9c-184287920631'},data:{...current.data,id:'69461e15-41d8-4168-8d9c-184287920631',parent_version:current.data.id,schema_version:body.candidate.schema_version,content_hash:body.content_hash,configuration:body.candidate}}
+      return response(current,201)
+    }
+    return response({code:'NOT_FOUND'},404)
+  })
+  return { client:new ApiClient(fetcher as typeof fetch), posts, pausePreview:()=>{holdPreview=true}, resumePreview:()=>{holdPreview=false;resolvePreview?.()}, hold:()=>{hold=true}, release:()=>{hold=false;resolveWrite?.()} }
+}
+beforeEach(()=>{draftMemory.clear();vi.useFakeTimers()})
+afterEach(()=>vi.useRealTimers())
+describe('strategy debounce and continuous drafts',()=>{
+  it('saves after 900ms, ignores unchanged values and preserves a newer draft during an in-flight save',async()=>{
+    const s=server(), m=createStrategyModel(s.client)
+    await m.load();m.setParameter('bond.duration.target','2')
+    await vi.advanceTimersByTimeAsync(899);expect(s.posts).toHaveLength(0)
+    await vi.advanceTimersByTimeAsync(1);await flushPromises();expect(s.posts).toHaveLength(1)
+    m.setParameter('bond.duration.target','2');await vi.advanceTimersByTimeAsync(900);expect(s.posts).toHaveLength(1)
+    s.hold();m.setParameter('bond.duration.target','2.1');await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    m.setParameter('bond.duration.target','2.2');s.release();await flushPromises()
+    expect(m.state.draft!.parameters['bond.duration.target']!.value).toBe('2.2')
+    await vi.advanceTimersByTimeAsync(900);await flushPromises();expect(s.posts).toHaveLength(3)
+    m.dispose()
+  })
+  it('keeps invalid target/range drafts until all fields form a coherent strategy',async()=>{
+    const s=server(),m=createStrategyModel(s.client);await m.load()
+    m.setParameter('bond.duration.target','4');m.setParameter('bond.duration.lower','1');m.setParameter('bond.duration.upper','3')
+    await vi.advanceTimersByTimeAsync(900);expect(s.posts).toHaveLength(0)
+    expect(m.state.validationErrors['bond.duration.target']).toBeTruthy()
+    m.setParameter('bond.duration.upper','5');await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts).toHaveLength(1);expect(m.state.draft!.parameters['bond.duration.target']!.value).toBe('4');m.dispose()
+  })
+  it('reschedules the latest draft when editing continues during preview',async()=>{
+    const s=server(),m=createStrategyModel(s.client);await m.load();s.pausePreview()
+    m.setParameter('bond.duration.target','2');await vi.advanceTimersByTimeAsync(900)
+    m.setParameter('bond.duration.target','2.3');s.resumePreview();await flushPromises()
+    await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts).toHaveLength(1)
+    expect(s.posts[0].candidate.parameters['bond.duration.target'].value).toBe('2.3');m.dispose()
+  })
+  it('keeps unbalanced weights in the draft and applies exact weights only after balancing',async()=>{
+    const s=server(),m=createStrategyModel(s.client);await m.load()
+    m.setParameter('bond.benchmark.curve.CYCC000','0.5');await vi.advanceTimersByTimeAsync(900)
+    expect(s.posts).toHaveLength(0);expect(m.state.validationErrors['bond.benchmark.curve.CYCC000']).toBeTruthy()
+    m.setParameter('bond.benchmark.curve.CYCC021','0.15');await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts).toHaveLength(1)
+    expect(s.posts[0].candidate.parameters['bond.benchmark.curve.CYCC000'].value).toBe('0.5');m.dispose()
+  })
+  it('preserves saved settings until an explicit group reset applies conservative defaults',async()=>{
+    const s=server(),w=mount(StrategyView,{props:{client:s.client}});await flushPromises()
+    expect(w.get('[data-strategy-field="allocation.equity.lower"] button').text()).toBe('55%')
+    expect(s.posts).toHaveLength(0)
+    await w.get('[data-reset-group="allocation"]').trigger('click')
+    await w.get('[data-reset-group="bond"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(s.posts).toHaveLength(1)
+    for(const [key,value] of Object.entries(conservativeDefaults))expect(s.posts[0].candidate.parameters[key].value).toEqual(value)
+    w.unmount()
+  })
+  it('keeps the focused input and disclosure nodes through autosave and shows four closed bond groups',async()=>{
+    const s=server(),w=mount(StrategyView,{props:{client:s.client},attachTo:document.body});await flushPromises()
+    await w.get('[data-strategy-tab="bond"]').trigger('click')
+    const groups=w.findAll('[data-bond-group]');expect(groups).toHaveLength(4)
+    expect(groups.every(g=>!(g.element as HTMLDetailsElement).open)).toBe(true)
+    const duration=w.get('[data-bond-group="duration"]');await duration.get('summary').trigger('click');(duration.element as HTMLDetailsElement).open=true
+    const field=w.get('[data-strategy-field="bond.duration.target"]');await field.get('button').trigger('click');await vi.advanceTimersByTimeAsync(0)
+    const input=field.get('input');input.element.focus();await input.setValue('2.4')
+    await vi.advanceTimersByTimeAsync(900);await flushPromises()
+    expect(field.get('input').element).toBe(input.element);expect(document.activeElement).toBe(input.element)
+    expect((duration.element as HTMLDetailsElement).open).toBe(true)
+    expect(w.find('a').exists()).toBe(false);expect(w.text()).not.toContain('策略版本历史');expect(w.find('[data-apply-strategy]').exists()).toBe(false)
+    w.unmount()
+  })
+})

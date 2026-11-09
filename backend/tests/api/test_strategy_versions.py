@@ -162,3 +162,23 @@ def test_no_independent_goal_write_or_trade_route(strategy_browser):
 def test_invalid_pagination_rejected(strategy_browser, query):
     response = strategy_browser.get("/api/v1/strategies/?" + query)
     assert response.status_code == 400
+
+
+def test_v3_weights_and_independent_duration_publish_once_and_leave_old_snapshot_exact(strategy_browser):
+    from tests.unit.test_strategy_schema import configured_candidate
+    browser = strategy_browser
+    old = browser.get('/api/v1/strategies/current/').json()
+    value = configured_candidate()
+    for key, number in {'target':'2.4', 'lower':'1', 'upper':'3'}.items():
+        value['parameters']['bond.duration.' + key]['value'] = number
+    request = {'candidate': value, 'base_version': old['strategy_version_id'], 'base_generation': old['data_generation']}
+    preview = post(browser, '/api/v1/strategies/preview/', request)
+    assert preview.status_code == 200, preview.content
+    body = {key: preview.json()['data'][key] for key in ('candidate','base_version','base_generation','preview_id','content_hash','challenge')}
+    saved = post(browser, '/api/v1/strategies/', body, 'v3-configurable-weights')
+    assert saved.status_code == 201, saved.content
+    data = saved.json()['data']
+    assert data['configuration']['parameters']['bond.duration.target']['value'] == '2.4'
+    assert data['configuration']['parameters']['bond.benchmark.curve.CYCC000']['value'] == '0.5'
+    assert post(browser, '/api/v1/strategies/', body, 'v3-configurable-weights').json()['data']['id'] == data['id']
+    assert browser.get('/api/v1/strategies/' + old['strategy_version_id'] + '/').json()['data'] == old['data']

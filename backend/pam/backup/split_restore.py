@@ -213,20 +213,24 @@ class _ForeignKeysOnSchemaEditor(DatabaseSchemaEditor):
         return BaseDatabaseSchemaEditor.__enter__(self)
 
     def _remake_table(self, model, *args, **kwargs):
-        # Strategy0004 rebuilds its parent table after dropping its frozen
+        # Strategy0004/0006 rebuild their parent table after dropping frozen
         # guards. SQLite remembers a deferred FK violation on DROP even when
         # that parent is recreated. Only this fresh bootstrap may move the
         # already-validated fixed INITIAL children around that trusted remake.
         seed = getattr(self.connection, '_personal_initial_seed', None)
         current_constraints = {c.name for c in model._meta.constraints}
-        if (seed is None or model._meta.db_table != 'strategy_strategyversion'
-                or 'strategy_version_schema_v1_v2' not in current_constraints):
+        remake = ('0004_strategy_group_switches' if 'strategy_version_schema_v1_v2' in current_constraints
+            else '0006_strategy_benchmark_weights' if 'strategy_version_schema_v1_v2_v3' in current_constraints else None)
+        if (seed is None or model._meta.db_table != 'strategy_strategyversion' or remake is None):
             return super()._remake_table(model, *args, **kwargs)
         raw = self.connection.connection
         if (args or kwargs or not self.connection.in_atomic_block
                 or raw.execute('PRAGMA foreign_keys').fetchone() != (1,)
                 or raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name='0003_immutable_guards'").fetchone() != (1,)
-                or raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name='0004_strategy_group_switches'").fetchone()):
+                or raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name=?", (remake,)).fetchone()
+                or (remake == '0004_strategy_group_switches' and raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name='0005_weighted_benchmark_mode'").fetchone())
+                or (remake == '0006_strategy_benchmark_weights' and any(raw.execute("SELECT 1 FROM django_migrations WHERE app='strategy' AND name=?", (required,)).fetchone() != (1,)
+                    for required in ('0004_strategy_group_switches', '0005_weighted_benchmark_mode')))):
             raise RestoreInvalid('PERSONAL fixed INITIAL remake context differs.')
         children = ('strategy_strategyparameter', 'strategy_goaldefinition', 'strategy_strategyactivation')
         for table, expected in seed.items():

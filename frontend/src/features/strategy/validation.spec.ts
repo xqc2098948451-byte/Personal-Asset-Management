@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ApiClient, draftMemory } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
@@ -26,14 +26,14 @@ const issues = (model: ReturnType<typeof createStrategyModel>) =>
 beforeEach(() => draftMemory.clear())
 
 describe('strategy validation explains the rejected fields without changing the draft', () => {
-  it('identifies the duration target/range conflict shown in the report before any preview request', async () => {
+  it('identifies an explicit duration target outside the configured range before any preview request', async () => {
     const h = setup(); await h.model.load()
-    h.model.setParameter('bond.duration.target', '2.5')
+    h.model.setParameter('bond.duration.target', '5')
     h.model.setParameter('bond.duration.lower', '1')
     h.model.setParameter('bond.duration.upper', '4')
     const before = clone(h.model.state.draft)
     await h.model.previewChanges()
-    expect(issues(h.model)['bond.duration.target']).toContain('二选一')
+    expect(issues(h.model)['bond.duration.target']).toContain('范围内')
     expect(issues(h.model)['bond.duration.lower']).toBeTruthy()
     expect(issues(h.model)['bond.duration.upper']).toBeTruthy()
     expect(h.posts).not.toContain('/api/v1/strategies/')
@@ -121,6 +121,7 @@ describe('strategy validation explains the rejected fields without changing the 
   })
 
   it('shows field links, opens the offending group, focuses its control and clears repaired errors', async () => {
+    vi.useFakeTimers()
     const h = setup(), view = mount(StrategyView, { props: { client: h.client }, attachTo: document.body })
     await flushPromises()
     const open = async (name: string) => {
@@ -132,17 +133,17 @@ describe('strategy validation explains the rejected fields without changing the 
     await open('bond.duration.target')
     const group = field('bond.duration.target').element.closest('details')!
     group.open = true
-    await field('bond.duration.target').setValue('2.5')
+    await field('bond.duration.target').setValue('5')
     await open('bond.duration.lower')
     await field('bond.duration.lower').setValue('1')
     await open('bond.duration.upper')
     await field('bond.duration.upper').setValue('4')
     group.open = false
     await field('bond.duration.upper').trigger('blur'); await flushPromises()
-    await view.get('[data-apply-strategy]').trigger('click'); await flushPromises()
+    await vi.advanceTimersByTimeAsync(900); await flushPromises()
     expect(view.get('[data-validation-summary]').text()).toContain('修正久期')
-    expect(view.get('[data-validation-summary]').text()).toContain('二选一')
-    expect((field('bond.duration.target').element as HTMLInputElement).value).toBe('2.5')
+    expect(view.get('[data-validation-summary]').text()).toContain('范围内')
+    expect((field('bond.duration.target').element as HTMLInputElement).value).toBe('5')
     expect(h.posts).not.toContain('/api/v1/strategies/')
     group.open = false
     const target = view.findAll('[data-validation-summary] button').find(button => button.text().includes('修正久期 下限'))!
@@ -156,6 +157,6 @@ describe('strategy validation explains the rejected fields without changing the 
     await field('bond.duration.target').setValue('')
     expect(view.find('[data-validation-summary]').exists()).toBe(false)
     expect(field('bond.duration.lower').attributes('aria-invalid')).toBe('false')
-    view.unmount()
+    view.unmount(); vi.useRealTimers()
   })
 })

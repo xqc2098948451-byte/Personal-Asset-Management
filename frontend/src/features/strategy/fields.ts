@@ -1,4 +1,4 @@
-/** Closed WU-004 schema v1 metadata, with no runtime target/default values. */
+/** Exact versioned field metadata; defaults apply only to explicit group resets. */
 export type Value = string | number | boolean | string[] | number[] | null
 export type FieldType = 'decimal' | 'integer' | 'boolean' | 'enum' | 'currency' | 'enum_list' | 'integer_list' | 'identifier' | 'date'
 export interface FieldSpec {
@@ -56,6 +56,26 @@ for (const [scope, label] of Object.entries({ equity_market: '股票市场', gol
 parameterFields['freshness.qdii_nav.disclosure_reference'] = spec('identifier', 'disclosure_rule_id', 'QDII 披露周期规则版本', '数据新鲜度')
 parameterFields['rebalance.interval_months'] = spec('integer', 'months', '再平衡间隔', '再平衡', { nullable: false, minimum: 1, maximum: 12 })
 parameterFields['rebalance.months'] = spec('integer_list', 'month_of_year', '再平衡月份（逗号分隔）', '再平衡', { nullable: false, minimum: 1, maximum: 12 })
+
+export const benchmarkFields: Record<string, FieldSpec> = {}
+export const curveLabels: Record<string, string> = { CYCC000: '国债', CYCC021: '国开债', CYCC023: '农发行债', CYCC024: '进出口银行债', CYCC84A: '地方政府债 AAA' }
+export const tenorLabels: Record<string, string> = { '3':'3个月', '6':'6个月', '12':'1年', '24':'2年', '36':'3年', '60':'5年', '84':'7年', '120':'10年' }
+for (const [group, labels] of Object.entries({ curve: curveLabels, tenor: tenorLabels }))
+  for (const [key, label] of Object.entries(labels)) benchmarkFields[`bond.benchmark.${group}.${key}`] = spec('decimal', 'fraction', label, '债券基准', { ...fraction, nullable:false })
+export const legacyWeights: Record<string, string> = Object.fromEntries([
+  ...Object.keys(curveLabels).map((key,i)=>[`bond.benchmark.curve.${key}`, ['0.4','0.25','0.1','0.1','0.15'][i]!]),
+  ...['3','6','12','24','36','60','84','120'].map((key,i)=>[`bond.benchmark.tenor.${key}`, ['0.05','0.05','0.15','0.15','0.25','0.2','0.1','0.05'][i]!]),
+])
+export const conservativeDefaults: Record<string, Value> = {
+  ...Object.fromEntries(Object.entries({ allocation:{equity:['0.2','0.3'],bond:['0.5','0.6'],gold:['0','0.1'],investment_cash:['0.1','0.2']},equity:{sp500:['0.45','0.55'],nasdaq100:['0.1','0.2'],china_low_vol_dividend:['0.3','0.4']} }).flatMap(([group,buckets])=>Object.entries(buckets).flatMap(([bucket,bounds])=>[
+    [`${group}.${bucket}.lower`,bounds[0]], [`${group}.${bucket}.upper`,bounds[1]], [`${group}.${bucket}.lower_tolerance`,group==='allocation'?'0.02':'0.03'], [`${group}.${bucket}.upper_tolerance`,group==='allocation'?'0.02':'0.03'],
+  ]))),
+  'cash.emergency.include_in_strategic_denominator':true,
+  'bond.duration.target':'2', 'bond.duration.lower':'1', 'bond.duration.upper':'3', 'bond.duration.lower_tolerance':'0.25', 'bond.duration.upper_tolerance':'0.25',
+  'bond.ytm.mode':'WEIGHTED_BENCHMARK', 'bond.ytm.lower':null,'bond.ytm.upper':null,'bond.ytm.lower_tolerance':'0.002','bond.ytm.upper_tolerance':'0.002',
+  ...Object.fromEntries(Object.keys(curveLabels).map((key,i)=>[`bond.benchmark.curve.${key}`,['0.5','0.2','0.1','0.1','0.1'][i]!])),
+  ...Object.fromEntries(['3','6','12','24','36','60','84','120'].map((key,i)=>[`bond.benchmark.tenor.${key}`,['0.1','0.15','0.25','0.25','0.15','0.05','0.03','0.02'][i]!])),
+}
 
 export const goalFields: Record<string, FieldSpec> = {
   enabled: spec('boolean', 'boolean', '启用目标', '目标', { nullable: false }),
