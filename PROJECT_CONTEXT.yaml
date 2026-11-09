@@ -66,8 +66,8 @@
     },
     {
       "id": "holdings",
-      "revision": 7,
-      "summary": "已部署浅色工作区与正式持仓校对；股票/黄金无手动交易入口及持仓净值/费率，轻量添加与分类筛选上线。日期现金校对和既有不可变结算保留。History页面/功能/接口源码与基准相同；真实用户写入流程仍待验。",
+      "revision": 8,
+      "summary": "体验修复本地完成：无估值仍可正式添加，异常不冒充空账户；保存回执按用户/确认id/发布代次保留，足够新捕获后撤下。预览与类别用词精简，History未改；本轮静态发布待独审与现场核验。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -81,25 +81,27 @@
         "backend/tests/api/test_bond_purchase_lots.py",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-09",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 10,
-      "summary": "策略v3自定义五类/期限权重、独立目标久期和保守显式默认已部署，旧版本/哈希冻结。自然估值已新捕获六期限组、市值加权久期贡献和重定价DV01风险占比；旧捕获不回填，未知非零输入不以子集代替。",
+      "revision": 11,
+      "summary": "金融计算规则和后端实现未改；本轮复核UI只调整输入保存、冲突恢复和试算原因表达。不会用前端新输入重算旧捕获，来源未知和整体成本/风险边界保留；真实用户金融提交仍另待验。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -115,7 +117,8 @@
         "backend/tests/calculation/",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -126,14 +129,15 @@
         "as_of": "2026-11-09",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 7,
-      "summary": "正式日期多账户余额校对、工资包含状态及固定支出分单位展示已部署，覆盖按全部可用余额/固定月支出。定投预算由现有计划和冻结日历派生，每日关闭日累积至开放日；原子不可变事实/幂等保护保留，真实个人表单仍待验。",
+      "revision": 8,
+      "summary": "本地修复收入900ms批量自动保存、当前组真实状态/会话草稿、双向CAS冲突合并及未知请求原键重试。现金校对焦点/错误/安全关闭和双口径提示通过；不改账户/账本事实或覆盖公式，本轮发布待验。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -146,25 +150,27 @@
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-09",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 12,
-      "summary": "批准浅色资产工作区已部署并核对TLS18路径/静态哈希、7角色原生加载和13个Owner只读API/匿名403。伸缩侧栏、顶部行情、去重复、横排筛选及900ms参数自动保存上线；History内容/功能/API未改，完整真实登录交互未新验。",
+      "revision": 13,
+      "summary": "公网登录只读走查后修复canonical /login、首次录入/待估值回执、参数保存、校对无障碍、390/768溢出与监控处理指引。287定向+5浏览器通过，lint/类型/build通过；后端/History未改，静态部署待验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -181,18 +187,20 @@
         "backend/pam/api/runtime_observation.py",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-09",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     },
@@ -231,8 +239,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 9,
-      "summary": "已将本轮实现、R5保护失败、独立向前恢复、线上TLS/API和自然估值证据分开维护；所有相关模块摘要/金融口径已按实际发布复核。工具实现不变，运行generate/check及基准d106234增量检查。",
+      "revision": 10,
+      "summary": "索引工具未改；本轮记录产品走查、本地287定向/5浏览器与前端待发布状态，金融事实和现场验证分开。运行generate/check及任务初始0ef05b2增量检查，不以本地通过替代上线。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -248,7 +256,8 @@
         "docs/superpowers/plans/2026-11-08-project-context.md",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -259,7 +268,8 @@
         "as_of": "2026-11-09",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     }
@@ -303,6 +313,13 @@
       "summary": "实施本聊天批准的浅色工作区重排；仅影响计算的全局参数集中，业务事实留在资产页；参数有效草稿自动保存，保守默认不覆盖旧值，历史报告不改；完成后串行推送服务器并保持电脑开机。",
       "refs": [
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
+      ]
+    },
+    {
+      "id": "owner-product-experience-repair-20261109",
+      "summary": "按体验走查结果修复并发布；建立公网入口后由用户登录，公网只读；测试写入隔离合成账户。History不改、不关机、不全量重测。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-09-product-experience-repair.md"
       ]
     }
   ],
@@ -362,6 +379,14 @@
       "refs": [
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ]
+    },
+    {
+      "id": "product-experience-release",
+      "status": "PENDING",
+      "summary": "本地实现与定向/浏览器验证通过；独立审查、串行main推送、受审静态发布和同状态公网复验待完成，不操作不同manifest运行角色。",
+      "refs": [
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+      ]
     }
   ],
   "maintenance": {
@@ -410,10 +435,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "6c21e38fae2fd8beb1b7cb1098c7775174d041b24f61fb62a762bb247295e208",
-      "frontend": "8b02bd662ccf27d887f4fe722cde627d1e7ff89d3a68d1f3ea4ce3572434029b",
+      "frontend": "71634a98e6cbf17b629c966aa08fa5cf3d69182a5b37d2f5e670eccd4b7596d0",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "62cf35ed30d159e5533c8b48e63bbb13a11e941e3f4c013d1766d40cfbfa0ca0"
+      "references": "bd6bf1bf2d0a7fb5d95a7b0baeed092f0d8f0d542afe7cb4b4262be547603591"
     }
   }
 }

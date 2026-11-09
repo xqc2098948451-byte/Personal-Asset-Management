@@ -1,0 +1,46 @@
+import { expect,test } from '@playwright/test'
+import { installReads } from './read-support'
+
+const context={schema_version:'cash-calibration-context-v1',data_generation:4,data:{today:'2026-11-09',last_calibration_date:'2026-11-01',salary_day:15,salary_in_balance:null,salary_balance_month:null,cash_positions:[{position_id:'synthetic-account',revision_id:'synthetic-revision',cash_kind:'INVESTMENT',storage_label:'合成校对账户',as_of_date:'2026-11-01',amount:{value:'100',unit:'CNY',scale:2}}]}}
+
+test('cash calibration isolates keyboard focus and safely returns to its entry at mobile width',async({page})=>{
+ await page.setViewportSize({width:390,height:844})
+ await installReads(page,{'/api/v1/cash/calibration-context/':context});await page.goto('/cash')
+ const entry=page.getByRole('button',{name:'余额校对',exact:true});await entry.click()
+ const dialog=page.getByRole('dialog',{name:'余额校对'}),date=dialog.locator('input[type=date]'),amount=dialog.locator('[data-account-amount]'),close=dialog.getByRole('button',{name:'关闭',exact:true})
+ await expect(date).toBeFocused()
+ expect(await entry.evaluate(element=>!!element.closest('[inert]'))).toBe(true)
+ await close.focus();await page.keyboard.press('Shift+Tab');await expect(amount).toBeFocused()
+ await page.keyboard.press('Tab');await expect(close).toBeFocused()
+ for(let index=0;index<12;index++){
+  await page.keyboard.press('Tab')
+  expect(await dialog.evaluate(element=>element.contains(document.activeElement))).toBe(true)
+ }
+ for(const [raw,reason] of [['-1','不能为负数'],['1.234','最多保留两位小数']]){
+  await amount.fill(raw!);await expect(amount).toHaveAttribute('aria-invalid','true')
+  const id=await amount.getAttribute('aria-describedby');await expect(page.locator(`[id="${id}"]`)).toContainText(reason!)
+  await expect(amount).toHaveValue(raw!)
+ }
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+ await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await expect(entry).toBeFocused()
+ expect(await entry.evaluate(element=>!!element.closest('[inert]'))).toBe(false)
+})
+
+test('cash calibration blocks Escape for an unknown result and retries the exact request',async({page})=>{
+ await installReads(page,{'/api/v1/cash/calibration-context/':context})
+ const posts:{body:string|null;key:string|undefined}[]=[]
+ await page.route('**/api/v1/cash/calibration/',async route=>{
+  posts.push({body:route.request().postData(),key:route.request().headers()['idempotency-key']})
+  if(posts.length===1){await route.fulfill({status:503,json:{code:'UNKNOWN_RESULT'}});return}
+  await route.fulfill({status:201,json:{schema_version:'cash-calibration-v1',data_generation:5,data:{confirmation_id:'synthetic-calibration',generation:5,as_of_date:'2026-11-09',salary_in_balance:false}}})
+ })
+ await page.goto('/cash');await page.getByRole('button',{name:'余额校对',exact:true}).click()
+ const dialog=page.getByRole('dialog',{name:'余额校对'})
+ await dialog.getByLabel('未到账',{exact:true}).check();await dialog.locator('[data-account-amount]').fill('222.22')
+ await dialog.getByRole('button',{name:'确认校对',exact:true}).click()
+ await expect(dialog.getByRole('status')).toContainText('保存结果待核对')
+ await page.keyboard.press('Escape');await expect(dialog).toBeVisible();await expect(dialog.getByRole('button',{name:'关闭',exact:true})).toBeDisabled()
+ await dialog.getByRole('button',{name:'重试原请求',exact:true}).click();await expect(dialog.getByRole('status')).toContainText('已保存各账户余额')
+ expect(posts).toHaveLength(2);expect(posts[1]).toEqual(posts[0])
+ await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0)
+})

@@ -241,7 +241,7 @@ for (const module of ['equity', 'gold', 'bond', 'cash'] as const) test(`${module
   } else if (module === 'cash') {
     await page.getByRole('button', { name: '改为编辑', exact: true }).click()
     await page.getByLabel('计划用途').selectOption('equity')
-    await page.getByLabel('用途权益桶').selectOption('nasdaq100')
+    await page.getByLabel('用途基金类别').selectOption('nasdaq100')
     await expect(page.getByText(/待配置资金仍计入现金/)).toBeVisible()
     await expect(page.getByRole('button', { name: '归档', exact: true })).toHaveCount(0)
   }

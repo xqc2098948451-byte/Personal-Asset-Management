@@ -5,6 +5,7 @@ import type { ReadTransport } from '../read/resource'
 import { problem } from '../read/resource'
 import { shape,list,text,decimal,day,nullable,record,oneOf } from '../read/decode'
 import { amount } from '../read/format'
+import { trialReason } from './trial-reasons'
 const props=defineProps<{transport:ReadTransport}>()
 const contextDecoder=shape({context_hash:text,run_id:nullable(text),as_of:nullable(day),benchmark:nullable(decimal),missing_holdings:list(text),
  instruments:list(shape({code:text,name:text,buy:decimal,sell:decimal})),holdings:list(shape({code:text,units:decimal})),basis:text})
@@ -32,7 +33,7 @@ const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'D
  <button data-test="load-trial" type="button" :disabled="busy" @click="load">载入试算资料</button>
  <p v-if="error" role="alert">{{ error }}</p>
  <template v-if="source"><p>报价日 {{ source.as_of??'尚无合格报价' }} · 五类债券加权基准 {{ amount(source.benchmark,'DECIMAL_RATE',2) }}（独立参考）</p>
- <p v-if="source.missing_holdings.length">当前持仓缺少同日报价或资料：{{ source.missing_holdings.join('、') }}。加仓和骑乘将拒绝不完整组合；空组合可选资料齐全的在售券。</p>
+ <div v-if="source.missing_holdings.length"><p v-for="item in source.missing_holdings" :key="item">{{ trialReason(item) }}</p><p class="read-note">可先从空组合选择资料齐全的债券试算；加仓与骑乘需等待持仓资料完整。</p><details><summary>技术依据</summary>{{ source.missing_holdings.join('；') }}</details></div>
  <fieldset :disabled="busy"><label>试算方式 <select v-model="form.mode" data-test="trial-mode"><option value="ADD">现有持仓加仓</option><option value="EMPTY">从空组合开始</option><option value="RIDE">卖出旧券 / 买入新券骑乘比较</option></select></label>
  <button data-test="add-trial-buy" type="button" :disabled="form.buys.length>=20" @click="form.buys.push({code:'',units:'1',total:''})">添加拟买入债券</button>
  <div v-for="(row,index) in form.buys" :key="index" class="read-controls">
@@ -56,10 +57,10 @@ const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'D
  <section v-if="result"><h3>调整前后 · 债券组合</h3><p>五类债券加权基准YTM {{ amount(result.benchmark,'DECIMAL_RATE',2) }}，不随试算变化。</p>
  <div class="table-scroll"><table><thead><tr><th>指标</th><th>调整前</th><th>调整后</th></tr></thead><tbody><tr v-for="field in fields" :key="field.key"><td>{{ field.label }}</td><td>{{ amount(result.before[field.key],field.unit,2) }}</td><td>{{ amount(result.after[field.key],field.unit,2) }}</td></tr>
  <tr v-if="result.mode==='RIDE'"><td>市场组合YTM</td><td>{{ amount(result.before.market_ytm,'DECIMAL_RATE',2) }}</td><td>{{ amount(result.after.market_ytm,'DECIMAL_RATE',2) }}</td></tr></tbody></table></div>
- <p v-if="result.after.cost_reason">成本收益率不可评估：{{ result.after.cost_reason }}，需要逐批实际买入日期、实付成本和完整合同现金流。</p>
+ <p v-if="result.after.cost_reason">成本收益率不可评估：{{ trialReason(result.after.cost_reason) }}</p>
  <p>拟买入总支出 {{ amount(result.purchase_total,'CNY',2) }}；拟卖出实收 {{ amount(result.sale_total,'CNY',2) }}；保留现金 {{ amount(result.cash_after,'CNY',2) }}。</p>
  <template v-if="result.scenario"><h3>持有至 {{ result.scenario.end }} 的情景比较</h3>
- <p v-if="result.scenario.state!=='READY'">情景不可评估：{{ result.scenario.reason }}。请核对同日曲线、剩余期限和合同资料。</p>
+ <p v-if="result.scenario.state!=='READY'">情景不可评估：{{ trialReason(result.scenario.reason) }}</p>
  <div v-else class="table-scroll"><table><thead><tr><th>路径</th><th>期末合计</th><th>同起始资金净收益率</th></tr></thead><tbody><tr><td>继续持有</td><td>{{ amount(result.scenario.hold_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.hold_net_return,'fraction',2) }}</td></tr><tr><td>卖旧买新</td><td>{{ amount(result.scenario.switched_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.switched_net_return,'fraction',2) }}</td></tr></tbody></table><p>调仓相对收益差 {{ amount(result.scenario.excess_profit,'CNY',2) }}。</p></div>
  </template>
  </section>

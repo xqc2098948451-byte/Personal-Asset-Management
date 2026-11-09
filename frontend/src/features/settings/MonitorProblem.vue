@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { MonitorProblem } from './problem-first'
-import { problemReason, monitorCadence } from './problem-first'
+import { problemReason, monitorCadence, problemGuidance } from './problem-first'
 import { checkFields, checkReasons, checkStatus } from './fund-checks'
 import { amount } from '../read/format'
 import { when, present } from './format'
 const props = defineProps<{ problem: MonitorProblem }>()
 const fields = computed(() => props.problem.check ? checkFields.filter(field => props.problem.check!.comparison[field.key].status !== 'MATCH') : [])
+const guidance = computed(() => problemGuidance(props.problem))
 </script>
 <template>
   <details class="monitor-problem" :data-problem-root="problem.root">
@@ -36,7 +37,10 @@ const fields = computed(() => props.problem.check ? checkFields.filter(field => 
         <dt>目前怎么展示</dt><dd>保留此前已接纳的有效资料；缺失或无法核实的指标保留未知，不以本次读取时间替代业务日期。</dd>
         <dt>最近有效业务日期</dt><dd>{{ present(problem.businessDate) }}</dd>
         <dt>上次成功</dt><dd>{{ when(problem.lastSuccess) }}</dd>
-        <dt>下一计划检查</dt><dd>{{ when(problem.nextCheck) }}</dd></dl>
+        <dt>下一计划检查</dt><dd>{{ when(problem.nextCheck) }}</dd>
+        <dt>由谁处理</dt><dd>{{ guidance.owner }}</dd>
+        <dt>下一步</dt><dd>{{ guidance.next }}</dd>
+        <dt>如何确认恢复</dt><dd>{{ guidance.recovery }}</dd></dl>
       <details class="monitor-technical"><summary>技术依据</summary><p>观察时间：{{ when(problem.checkedAt) }}</p><p v-for="value in problem.technical" :key="value">{{ value }}</p></details>
     </div>
   </details>

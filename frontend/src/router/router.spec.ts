@@ -7,7 +7,7 @@ describe('frozen navigation and server session boundary', () => {
   it('has the eight navigation routes and redirects the retired risk page', async () => {
     expect(navigation.map(item => [item.path, item.label])).toEqual([
       ['/overview', '总览'], ['/equity', '股票'], ['/bonds', '债券'], ['/gold', '黄金'],
-      ['/cash', '现金'], ['/strategy', '策略设置'], ['/history', '历史报告'], ['/settings', '系统监控'],
+      ['/cash', '现金'], ['/strategy', '计算参数'], ['/history', '历史报告'], ['/settings', '系统监控'],
     ])
     expect(nextRoute('https://example.com')).toBe('/overview')
     expect(nextRoute('//example.com')).toBe('/overview')
@@ -23,13 +23,22 @@ describe('frozen navigation and server session boundary', () => {
     const client = new ApiClient(fetcher)
     const router = createAppRouter(createMemoryHistory(), client)
     await router.push('/bonds')
-    expect(router.currentRoute.value.path).toBe('/auth/login')
+    expect(router.currentRoute.value.path).toBe('/login')
     expect(router.currentRoute.value.query.next).toBe('/bonds')
     await router.push('/overview')
     expect(router.currentRoute.value.path).toBe('/overview')
     await router.push('/cash')
-    expect(router.currentRoute.value.path).toBe('/auth/login')
+    expect(router.currentRoute.value.path).toBe('/login')
     expect(client.state.expired).toBe(true)
     expect(fetcher).toHaveBeenCalledTimes(3)
+  })
+  it('uses a refreshable SPA login URL outside the backend auth prefix', async () => {
+    const client = new ApiClient(vi.fn())
+    const router = createAppRouter(createMemoryHistory(), client)
+    await router.push('/login')
+    expect(router.currentRoute.value.name).toBe('login')
+    await router.push('/auth/login?next=/cash')
+    expect(router.currentRoute.value.path).toBe('/login')
+    expect(router.currentRoute.value.query.next).toBe('/cash')
   })
 })

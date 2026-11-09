@@ -67,7 +67,7 @@ describe('fund holding display precision and names', () => {
     const plan = dca({ ...wire.assets.equity.data.dca_plans[0]!, frequency_kind: 'WORKDAY' })
     const w = mount(DcaTable, { props: { rows: [plan], holdings: [] } })
     expect(w.get('table').classes()).toContain('dca-table')
-    expect(w.get('tbody .dca-frequency-column').text()).toBe('每个工作日')
+    expect(w.get('tbody .dca-frequency-column').text()).toBe('每个申购开放日')
     w.unmount()
   })
 })

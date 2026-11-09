@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clone, wire } from '../../../tests/fixtures/read'
 import { healthData, readSystem } from './contracts'
-import { monitorProblems } from './problem-first'
+import { monitorProblems, monitorCadence, problemGuidance } from './problem-first'
 import { fundChecksData } from './fund-checks'
 
 function health() { return readSystem(clone(wire.assets.health), healthData) }
@@ -9,6 +9,26 @@ const lane = (fields: Record<string, unknown> = {}) => ({ lane: 'fund-nav', name
   reason: 'SOURCE_FETCH_FAILED', scheduled_slot: '2026-11-08T02:00:00Z', next_slot: '2026-11-09T02:00:00Z',
   checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05', ...fields })
 describe('problem-first monitoring evidence', () => {
+  it('classifies gold and dividend jobs by source, merges lane evidence, and gives actionable next steps', () => {
+    const h = health()
+    h.collectors.jobs = [{ ...h.collectors.jobs[0]!, job_key: 'dividend-nav-refresh', status: 'FAILED',
+      enabled: true, error_category: 'JOB_ERROR', last_attempt_at: '2026-11-08T02:01:00Z' }]
+    h.collectors.lanes = [lane({ lane: 'dividend-nav', name: '红利净值', reason: 'SOURCE_FETCH_FAILED' }) as never]
+    const rows = monitorProblems({ health: h }).problems.filter(row => row.root === 'dividend-nav')
+    expect(rows).toHaveLength(1)
+    expect(rows[0]!.kind).toBe('采集异常')
+    expect(rows[0]!.technical.join(' ')).toContain('JOB_ERROR')
+    expect(rows[0]!.technical.join(' ')).toContain('SOURCE_FETCH_FAILED')
+    expect(rows[0]!.reason).toBe('SOURCE_FETCH_FAILED')
+    expect(monitorCadence(rows[0]!.root).tier).toBe('开放日披露')
+    const guidance = problemGuidance(rows[0]!)
+    expect(guidance.owner).toContain('维护者')
+    expect(guidance.next).toContain('重新读取')
+    expect(guidance.recovery).toContain('成功')
+  })
+  it('does not manufacture an observer failure before health has loaded', () => {
+    expect(monitorProblems({ health: null }).problems).toEqual([])
+  })
   it('shows one root cause for a failed lane and its source projection, retains business/check dates separately', () => {
     const h = health()
     h.collectors.lanes = [lane() as never]

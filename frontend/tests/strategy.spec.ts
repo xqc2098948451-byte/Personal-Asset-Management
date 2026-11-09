@@ -65,6 +65,45 @@ async function current(page: import('@playwright/test').Page) {
   expect(response.ok()).toBe(true)
   return (await response.json()).data
 }
+
+test('income assumptions autosave through the real API and survive leaving and returning', async ({ page }, info) => {
+  await page.locator('[data-strategy-tab="income"]').click()
+  const card = page.locator('.income-assumptions')
+  await expect(card.locator('[data-income-status]')).toContainText('已读取')
+  const salary = card.getByLabel('预计月工资（元）'), salaryDay = card.getByLabel('每月发薪日')
+  await salary.fill('12000')
+  await salaryDay.fill('10')
+  await expect(salaryDay).toBeFocused()
+  await expect(card.locator('[data-income-status]')).toContainText('已自动保存')
+  const response = await page.request.get('/api/v1/finance/state/')
+  expect(response.ok()).toBe(true)
+  const saved = (await response.json()).data.payload
+  expect(saved.salary_minor).toBe(1200000)
+  expect(saved.salary_day).toBe(10)
+  expect(saved.liabilities_confirmed).toBe(false)
+  await page.getByRole('link', { name: /现金/ }).click()
+  await page.getByRole('link', { name: /计算参数/ }).click()
+  await page.locator('[data-strategy-tab="income"]').click()
+  await expect(salary).toHaveValue('12000.00')
+  await expect(salaryDay).toHaveValue('10')
+  await expect(page.locator('.strategy-status')).toContainText('收入假设已读取')
+  await page.route('**/api/v1/finance/state/', route => route.request().method() === 'POST'
+    ? route.fulfill({ status: 503, json: { code: 'UNKNOWN_RESULT' } }) : route.continue())
+  await salary.fill('13000')
+  await expect(card.locator('[data-income-status]')).toContainText('保存结果待确认')
+  const warning = page.waitForEvent('dialog')
+  // A cancelled reload has no load event; bound the navigation wait separately.
+  const reload = page.reload({ waitUntil: 'commit', timeout: 1500 }).catch(() => null)
+  const dialog = await warning
+  expect(dialog.type()).toBe('beforeunload')
+  await dialog.dismiss()
+  await reload
+  await expect(salary).toHaveValue('13000')
+  await page.unroute('**/api/v1/finance/state/')
+  await card.getByRole('button', { name: '按原请求重试', exact: true }).click()
+  await expect(card.locator('[data-income-status]')).toContainText('已自动保存')
+  await page.screenshot({ path: info.outputPath('income-autosaved-real-api.png'), fullPage: true })
+})
 async function versionCount(page: import('@playwright/test').Page) {
   const response = await page.request.get('/api/v1/strategies/?limit=20&offset=0')
   expect(response.ok()).toBe(true)

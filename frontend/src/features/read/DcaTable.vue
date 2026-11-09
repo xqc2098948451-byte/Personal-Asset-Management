@@ -9,7 +9,7 @@ import { quotePurchase } from '../manual/purchase'
 const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean }>()
 const goldIdentity = useGoldIdentity()
 const frequency=ref('ALL'),purchaseChannel=ref('ALL')
-const frequencies=[['ALL','全部'],['DAILY','每日（自然日）'],['WORKDAY','每个开放日'],['WEEKLY','每周'],['MONTHLY','每月']]
+const frequencies=[['ALL','全部'],['DAILY','每日（自然日）'],['WORKDAY','每个申购开放日'],['WEEKLY','每周'],['MONTHLY','每月']]
 const channels=[['ALL','全部渠道'],['OFFICIAL_DIRECT','官方直销'],['THIRD_PARTY','第三方']]
 const filteredRows=computed(()=>props.rows.filter(row=>(frequency.value==='ALL'||row.frequency_kind===frequency.value)
   &&(purchaseChannel.value==='ALL'||purchaseChannel.value==='OFFICIAL_DIRECT'&&row.purchase_terms?.channel==='MANAGER_OWN_DIRECT'
@@ -32,7 +32,7 @@ function fee(row: Dca): string {
   <p v-if="!filteredRows.length" class="read-empty">暂无符合筛选的定投计划。</p>
   <div v-else class="table-scroll" tabindex="0" aria-label="当前定投计划"><table class="dca-table"><thead><tr><th>基金</th><th class="numeric dca-amount-column">计划金额</th><th class="dca-frequency-column">频率</th><th>计划状态</th><th>生效日期</th><th v-if="editable">操作</th></tr></thead><tbody>
     <tr v-for="row in filteredRows" :key="row.plan_id"><th scope="row">{{ code(row) ?? row.plan_id }}<small>{{ goldIdentity(code(row))?.name ?? holdingFundName(code(row)) }}</small><small v-if="goldIdentity(code(row))">{{ goldIdentity(code(row))?.category }}</small><GoldNameSource :code="code(row)" /><small>{{ channel(row) }}</small></th>
-      <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit) }}<small>{{ fee(row) }}</small></td><td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个开放日':label(row.frequency_kind) }}</td><td>{{ row.active ? '计划启用' : '计划停用' }}</td><td>{{ row.effective_date }}</td>
+      <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit) }}<small>{{ fee(row) }}</small></td><td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td><td>{{ row.active ? '计划启用' : '计划停用' }}</td><td>{{ row.effective_date }}</td>
       <td v-if="editable"><button type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button></td></tr>
   </tbody></table></div>
 </template>

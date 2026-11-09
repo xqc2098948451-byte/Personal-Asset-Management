@@ -29,7 +29,8 @@ export function nextRoute(value: unknown): string {
 
 export function createAppRouter(history: RouterHistory = createWebHistory(), client: ApiClient = api) {
   const router = createRouter({ history, routes: [
-    { path: '/auth/login', name: 'login', component: LoginView },
+    { path: '/login', name: 'login', component: LoginView },
+    { path: '/auth/login', redirect: to => ({ name: 'login', query: to.query }) },
     { path: '/risk', redirect: '/overview' },
     { path: '/', component: AppShell, children: [
       { path: '', redirect: '/overview' },

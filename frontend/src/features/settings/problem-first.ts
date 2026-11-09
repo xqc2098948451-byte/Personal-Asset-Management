@@ -18,6 +18,9 @@ const sourceRoots: Record<string, string> = { SOURCE01: 'fund-nav', SOURCE02: 'f
   SOURCE05: 'abc-bond', SOURCE06: 'bond-contract', EID_PRODUCT_SUMMARIES: 'fund-fees',
   'fund-nav-refresh': 'fund-nav', 'fund-universe-refresh': 'fund-metadata', 'purchase-constraint-refresh': 'fund-announcements',
   'bond-quote-refresh': 'abc-bond', 'bond-contract-refresh': 'bond-contract', 'fund-product-summary-refresh': 'fund-fees',
+  'dividend-nav-refresh': 'dividend-nav', 'gold-nav-refresh': 'gold-nav',
+  'fund-return-refresh': 'fund-returns', 'dividend-return-refresh': 'dividend-returns', 'gold-return-refresh': 'gold-returns',
+  'dividend-product-summary-refresh': 'dividend-fees', 'gold-product-summary-refresh': 'gold-fees',
   'calendar-refresh': 'calendar', 'yield-curve-refresh': 'yield-curve', 'valuation-risk-refresh': 'valuation' }
 const impacts: Record<string, string> = {
   'fund-nav': '部分基金的最新净值、市值与收益暂时无法更新。', 'gold-nav': '黄金基金净值、市值与收益暂时无法更新。',
@@ -57,11 +60,14 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
   const pending = supporting.filter(row => row.section === 'pending' || row.section === 'disabled')
   function add(row: MonitorProblem) {
     const previous = problems.find(item => item.root === row.root && (item.reason === row.reason ||
+      (row.kind === '采集异常' && item.kind === '采集异常' && (item.reason === 'JOB_ERROR' || row.reason === 'JOB_ERROR')) ||
       item.reason?.includes('COVERAGE_INCOMPLETE') || row.reason?.includes('COVERAGE_INCOMPLETE')))
     if (!previous) { problems.push(row); return }
     // Same root/cause: retain worst state and real newest attempt, combine effects.
     const checkedAt = later(previous.checkedAt, row.checkedAt)
-    if (rank[row.kind] > rank[previous.kind]) Object.assign(previous, { kind: row.kind, title: row.title, reason: row.reason })
+    if (rank[row.kind] > rank[previous.kind] || rank[row.kind] === rank[previous.kind] &&
+      previous.reason === 'JOB_ERROR' && row.reason && row.reason !== 'JOB_ERROR')
+      Object.assign(previous, { kind: row.kind, title: row.title, reason: row.reason })
     previous.checkedAt = checkedAt
     previous.businessDate = later(previous.businessDate, row.businessDate)
     previous.nextCheck = previous.nextCheck ?? row.nextCheck
@@ -89,8 +95,8 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
   }
   const observation = h?.runtime_observation
   const verified = !!observation && !observation.reason
-  if (!verified || observation.status === 'UNKNOWN' ||
-    !['pam-web.service', 'pam-caddy.service'].every(name => observation.units.some(unit => unit.unit === name && unit.active !== null && unit.failed !== null))) add({ id: 'runtime-observation', root: 'runtime-observation', kind: '无法判断',
+  if (h && (!verified || observation?.status === 'UNKNOWN' ||
+    !['pam-web.service', 'pam-caddy.service'].every(name => observation?.units.some(unit => unit.unit === name && unit.active !== null && unit.failed !== null)))) add({ id: 'runtime-observation', root: 'runtime-observation', kind: '无法判断',
     title: '独立运行观察暂不可用', impact: '网页、HTTPS、应用资源和备份巡检状态暂时无法核实。', source: '独立巡检',
     reason: observation?.reason ?? (verified ? 'OBSERVATION_RESULT_INCOMPLETE' : 'OBSERVATION_PROFILE_UNVERIFIED'), checkedAt: observation?.sampled_at ?? null,
     businessDate: null, lastSuccess: null, nextCheck: null, technical: [observation?.reason ?? (verified ? 'OBSERVATION_RESULT_INCOMPLETE' : 'OBSERVATION_PROFILE_UNVERIFIED')] })
@@ -142,4 +148,24 @@ export function problemReason(row: MonitorProblem): string {
     OBSERVATION_BINDING_MISMATCH: '巡检记录与当前运行版本不匹配。', OBSERVATION_EXPIRED: '运行授权期限已过，需核对保护状态。',
     OBSERVATION_CLOCK_INVALID: '巡检时间超前，无法核实记录有效性。' } as Record<string, string>)[row.reason] ?? '未取得可验证的当前独立巡检记录。'
   return operationalReason(row.reason)
+}
+
+export function problemGuidance(row: MonitorProblem) {
+  if (row.check) return { owner: '使用者核对持仓；计算差异交由维护者排查。',
+    next: '对照交易渠道的份额、申购费用及分红信息；有误时在持仓中修改。不要为了消除差异改成预测值。',
+    recovery: '下次保存后查看新的核验结果；旧核验记录保留。' }
+  if (row.root.startsWith('read:')) return { owner: '使用者可重试读取，持续失败由系统维护者处理。',
+    next: '重新读取监控；若登录已失效，重新登录后再试。重复失败时提供本项技术依据。',
+    recovery: '读取成功并取得新的观察时间后，再核对当前结论。' }
+  if (row.root === 'protective-stop' || ['runtime-services', 'runtime-observation', 'backup'].includes(row.root)) return {
+    owner: '系统维护者处理。', next: '将技术依据交给维护者核对服务、备份与运行记录；保护停止只能按受控恢复流程处理。重新读取不会重启服务或撤销保护。',
+    recovery: '取得新的成功巡检或备份验证记录，且停止状态已按流程核实后确认恢复。' }
+  if (row.root.startsWith('account:')) return { owner: '使用者核对相应资产事实。',
+    next: '在相应资产页补录或校对份额、成本及日期；不要重复添加已保存的记录。',
+    recovery: '新估值发布后重新读取，确认相关指标已有完整依据。' }
+  const collection = row.kind === '采集异常' || monitorCadence(row.root).priority < 4
+  return { owner: collection ? '系统维护者核对采集任务与来源资料。' : '系统维护者核对计算输入与运行记录。',
+    next: collection ? '先查看当前原因和下一计划。内容未变化无需补录；检查失败需由维护者排查连接、解析或资料缺口。重新读取只查看结果，不会重新采集。' :
+      '提供本项技术依据给维护者；已有数据继续保留，缺失数据不能通过重复刷新补齐。',
+    recovery: '下一次计划检查成功后重新读取，核对来源覆盖和业务日期；仅任务成功不代表全部资料已齐全。' }
 }

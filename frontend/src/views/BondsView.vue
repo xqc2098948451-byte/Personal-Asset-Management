@@ -59,9 +59,13 @@ function total(rows:{amount:{value:string|null}}[]){
 useAutoRefresh(page.refresh,()=>page.busy.value)
 </script>
 <template><div class="read-page asset-page">
- <ManualControls ref="manual" contextual module="bond" :transport="client" @saved="page.refresh" />
+ <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="page.refresh" />
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
  <AssetTabs v-model="tab" :items="tabs" />
+ <section v-if="!data && tab==='holdings'" class="common-card" role="tabpanel" aria-label="持仓">
+  <div class="read-card-heading"><h2>持仓债券</h2><button class="add-entry" type="button" @click="manual?.addHolding()">＋ 添加持仓</button></div>
+  <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
+ </section>
  <template v-if="data">
  <div v-show="tab==='holdings'" role="tabpanel" aria-label="持仓">
   <section class="common-card">

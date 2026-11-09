@@ -1,7 +1,10 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import FinancialState from './FinancialState.vue'
-import { ApiError } from '../../api/client'
+import { ApiError, draftMemory, unresolvedMutations } from '../../api/client'
+import type { ManualTransport } from '../manual/types'
+
+beforeEach(()=>{draftMemory.clear();unresolvedMutations.clear()})
 
 describe('personal financial assumptions', () => {
   it('rejects an incomplete local date without sending or locking the draft',async()=>{
@@ -47,6 +50,31 @@ describe('personal financial assumptions', () => {
     expect(request.mock.calls.every(c=>c[1]===undefined)).toBe(true)
     wrapper.unmount()
   })
+  it('retains an unresolved liability request across leaving and only retries its original body and key',async()=>{
+    const submitted:Array<{body:unknown;key:string|undefined}>=[]
+    const request:ManualTransport['request']=async (_url,options)=>{
+      if(options?.method==='POST'){
+        submitted.push({body:structuredClone(options.body),key:options.idempotencyKey})
+        if(submitted.length===1)throw new Error('response lost')
+        return {data:{id:'saved',payload:(options.body as {payload:unknown}).payload,content_hash:'hash',base_generation:3},data_generation:3} as never
+      }
+      return {data:null,data_generation:2} as never
+    }
+    const first=mount(FinancialState,{props:{transport:{request}}});await flushPromises()
+    await first.get('[data-test="accept-finance"]').setValue(true)
+    await first.get('[data-test="save-finance"]').trigger('click');await flushPromises()
+    expect(first.find('[data-test="rebase-finance"]').exists()).toBe(false)
+    expect(unresolvedMutations.size).toBe(1)
+    first.unmount()
+    const second=mount(FinancialState,{props:{transport:{request}}});await flushPromises()
+    expect(second.get('fieldset').attributes('disabled')).toBeDefined()
+    await second.get('[data-test="retry-finance"]').trigger('click');await flushPromises()
+    expect(submitted).toHaveLength(2)
+    expect(submitted[1]).toEqual(submitted[0])
+    expect(unresolvedMutations.size).toBe(0)
+    expect(second.text()).toContain('预测设置已保存')
+    second.unmount()
+  })
   it('does not create cash entries and requires a confirmation before saving assumptions',async()=>{
     const request=vi.fn().mockResolvedValue({data:null,data_generation:2})
     const wrapper=mount(FinancialState,{props:{transport:{request}}})
@@ -59,6 +87,29 @@ describe('personal financial assumptions', () => {
     expect(request.mock.calls[1]?.[0]).toBe('/api/v1/finance/state/')
     expect(JSON.stringify(request.mock.calls)).not.toContain('cash/commands')
     expect(wrapper.text()).toContain('预测设置已保存')
+    wrapper.unmount()
+  })
+  it('keeps concurrently saved income when rebasing an explicitly confirmed liability draft',async()=>{
+    const payload={as_of:'2026-11-09',liabilities_confirmed:false,liabilities:[],include_cash:true,include_bonds:true,
+      salary_minor:10000,salary_day:10,salary_in_balance:null,salary_balance_month:null,monthly_dca_minor:null,remaining_dca_minor:null,remaining_dca_month:'2026-11'}
+    let reads=0,posts=0
+    const submitted:unknown[]=[]
+    const request:ManualTransport['request']=async(_url,options)=>{
+      if(options?.method==='POST'){
+        submitted.push(options.body);if(++posts===1)throw new ApiError(409,'STALE_FINANCIAL_REVISION')
+        return {data:{id:'saved',payload:(options.body as {payload:unknown}).payload,content_hash:'h',base_generation:4},data_generation:4} as never
+      }
+      const later=++reads>1
+      return {data:{id:later?'income-saved':'initial',payload:{...payload,salary_minor:later?20000:10000},content_hash:'h',base_generation:later?3:2},data_generation:later?3:2} as never
+    }
+    const wrapper=mount(FinancialState,{props:{transport:{request}}});await flushPromises()
+    await wrapper.get('[data-test="debts-confirmed"]').setValue(true)
+    await wrapper.get('[data-test="accept-finance"]').setValue(true)
+    await wrapper.get('[data-test="save-finance"]').trigger('click');await flushPromises()
+    await wrapper.get('[data-test="rebase-finance"]').trigger('click');await flushPromises()
+    await wrapper.get('[data-test="accept-finance"]').setValue(true)
+    await wrapper.get('[data-test="save-finance"]').trigger('click');await flushPromises()
+    expect(submitted[1]).toMatchObject({payload:{salary_minor:20000,liabilities_confirmed:true},base_revision:'income-saved',base_generation:3})
     wrapper.unmount()
   })
 })
