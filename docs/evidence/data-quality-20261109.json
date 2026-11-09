@@ -1,0 +1,594 @@
+{
+  "schema_version": 1,
+  "kind": "READ_ONLY_SOURCE_DATA_QUALITY_RERATING",
+  "as_of": "2026-11-09T09:55:17.861343+00:00",
+  "business_timezone": "Asia/Shanghai",
+  "snapshot_window": "2026-11-09 17:47–17:55 Asia/Shanghai",
+  "assessment_scope": "CURRENT_AS_OF_CUTOFF_NOT_FULL_NATURAL_DAY_ACCEPTANCE",
+  "full_natural_day_complete": false,
+  "baseline_commit": "040802352c2b78d291c3f368c80261307cedbdf3",
+  "previous_report": "docs/evidence/data-quality-20261108.json",
+  "deployed_source": "4d4a5ece94186f9c0aa2dcc4c7db4749837996fd",
+  "manifest_sha256": "6fcda1ea2bcdce949915fefcf6cc95d3ee0c0b6255a723360a1a6343ee9b0c52",
+  "overall_grade": "C",
+  "criteria_unchanged": true,
+  "ratings": [
+    {
+      "id": "fund-nav",
+      "dataset": "原有及扩展人民币基金净值",
+      "source": "基金公司官网＋证监会EID",
+      "authority": "A",
+      "usability": "B",
+      "finding": "58/58有净值；55份额业务日11-05，3份额11-06；不能由日历推定QDII净值披露截止。",
+      "previous_usability": "B",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "fund-metadata",
+      "dataset": "标普/纳指基金基础资料",
+      "source": "证监会EID",
+      "authority": "A",
+      "usability": "B",
+      "finding": "23主基金、55份额已有动态资料；1份额名称缺失。资料观察时间不等于公告生效时间。",
+      "previous_usability": "B",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "purchase-constraints",
+      "dataset": "标普/纳指申购状态及限额",
+      "source": "EID公告＋已验旧基线",
+      "authority": "A",
+      "usability": "C",
+      "finding": "55份额旧基线检查日10-19；另有3份新公告解析成7份额规则，前端支持覆盖。其余当前状态未证明全面更新。",
+      "previous_usability": "C",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "official-operating-fees",
+      "dataset": "官方综合运作费率",
+      "source": "EID产品资料概要",
+      "authority": "A",
+      "usability": "B",
+      "finding": "58/58有概要；57/58有综合运作费率，021707仍未知；费用含净值内。",
+      "previous_usability": "B",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "transaction-fees",
+      "dataset": "申购、赎回分档和费率展示完整性",
+      "source": "EID产品资料概要",
+      "authority": "A",
+      "usability": "C",
+      "finding": "52/58申购费率规则明确，6份额不明确；当前官方概要结构没有结构化赎回分档，前端主要显示综合运作费率。旧天天基金表不代表当前展示来源。",
+      "previous_usability": "C",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "domestic-period-reports",
+      "dataset": "国内季度/年度收益报告",
+      "source": "证监会EID",
+      "authority": "A",
+      "usability": "B",
+      "finding": "55份额×2报告期共110个输入；2025年纳指2份额缺完整期间收益；不能视作0或必然解析失败。",
+      "previous_usability": "B",
+      "new_cycle": "NOT_ESTABLISHED_BY_CONFIGURATION_OR_OLD_RECORDS"
+    },
+    {
+      "id": "voo-benchmark",
+      "dataset": "VOO季度/年度NAV总回报",
+      "source": "Vanguard官方资料",
+      "authority": "A",
+      "usability": "B",
+      "finding": "2025Y、2026Q3均有合格输入；标普14/14每期可比较。后续自动采集尚无成功自然周期证明。",
+      "previous_usability": "B",
+      "new_cycle": "NOT_ESTABLISHED_BY_CONFIGURATION_OR_OLD_RECORDS"
+    },
+    {
+      "id": "qqqm-benchmark",
+      "dataset": "QQQM季度/年度NAV总回报",
+      "source": "Invesco官方资料",
+      "authority": "A",
+      "usability": "D",
+      "finding": "2026Q3缺合格NAV总回报，41/41季度偏差PENDING；2025Y可比较39/41。D针对当前季度用途，不否定已取得年度数据。",
+      "previous_usability": "D",
+      "new_cycle": "NOT_ESTABLISHED_BY_CONFIGURATION_OR_OLD_RECORDS"
+    },
+    {
+      "id": "fx-period-endpoints",
+      "dataset": "报告期人民币/美元换算",
+      "source": "国家外汇管理局公开汇率",
+      "authority": "A",
+      "usability": "B",
+      "finding": "4个期端汇率输入已入库。属统一参考汇率，不能当实际换汇成交汇率；后续自动更新待证。",
+      "previous_usability": "B",
+      "new_cycle": "NOT_ESTABLISHED_BY_CONFIGURATION_OR_OLD_RECORDS"
+    },
+    {
+      "id": "dividend-nav",
+      "dataset": "新增红利基金净值",
+      "source": "证监会EID",
+      "authority": "A",
+      "usability": "D",
+      "finding": "新增0/147；昨日335条通用失败记录。抽样3份原始HTML有8条份额净值，当前同逻辑三段纯解析全部通过；后续校验/入库/运行集成未闭环，不能据通用错误说上游无数据。今晚自然轮次待验。",
+      "previous_usability": "D",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "dividend-metadata-fees",
+      "dataset": "红利动态资料及费率",
+      "source": "证监会EID",
+      "authority": "A",
+      "usability": "D",
+      "finding": "专用资料修订表0条；费率轮次成功不等于实际费率入库。红利不要求申购/限额，未将其列缺陷。",
+      "previous_usability": "D",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "dividend-return-benchmarks",
+      "dataset": "红利报告和各自/共同全收益基准",
+      "source": "EID＋中证指数",
+      "authority": "A",
+      "usability": "D",
+      "finding": "实际红利收益观察0、资料修订0；配置/研究目录不能代替已采集的期间基准。",
+      "previous_usability": "D",
+      "new_cycle": "NOT_ESTABLISHED_BY_CONFIGURATION_OR_OLD_RECORDS"
+    },
+    {
+      "id": "gold-otc-nav",
+      "dataset": "黄金场外基金净值扩展",
+      "source": "证监会EID＋原000307官网",
+      "authority": "A",
+      "usability": "D",
+      "finding": "仍1/43，仅000307；42新增0/42。昨日5轮JOB_ERROR没有精确错误栈；今晚自然轮次尚未开始，不能判定官方无数据。",
+      "previous_usability": "D",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "gold-otc-documents",
+      "dataset": "黄金分类资料、费率、报告双偏差",
+      "source": "EID＋上金所历史行情",
+      "authority": "A",
+      "usability": "D",
+      "finding": "黄金专用修订0；季度/年度、各自及共同Au99.99比较未形成真实数据闭环。",
+      "previous_usability": "D",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "abc-quotes",
+      "dataset": "农行双侧债券报价",
+      "source": "中国债券信息网农行报价",
+      "authority": "A",
+      "usability": "D",
+      "finding": "今日09:30–17:30九槽：8次失败（6次CDP_TIMEOUT、2次SOURCE_CAPTURE_FAILED），1次MISSED_SLOT；8份回执报价响应0/发布0。现存226只11-06、3只11-02，仅作历史参考C。",
+      "previous_usability": "C",
+      "new_cycle": "DAY_WINDOW_COMPLETE_FAILED"
+    },
+    {
+      "id": "bond-reference",
+      "dataset": "按报价代码补齐债券基础资料",
+      "source": "中国债券信息网官方详情",
+      "authority": "A",
+      "usability": "B",
+      "finding": "当前229/229有基础资料；完整现行合同效力仍UNKNOWN；正式合同修订仅7代码。B只适用于参考基础资料。",
+      "previous_usability": "B",
+      "new_cycle": "NOT_ESTABLISHED_BY_CONFIGURATION_OR_OLD_RECORDS"
+    },
+    {
+      "id": "bond-derived-metrics",
+      "dataset": "债券YTM、久期、DV01估算输入链",
+      "source": "银行报价＋官方基础资料＋本地模型",
+      "authority": "A（原始来源）",
+      "usability": "B",
+      "finding": "最新458/458指标READY；合同未调整付息日、T+0估算。不是官方收益率或实际结算保证。",
+      "previous_usability": "B",
+      "new_cycle": "NOT_ESTABLISHED_BY_CONFIGURATION_OR_OLD_RECORDS"
+    },
+    {
+      "id": "weighted-yield",
+      "dataset": "五类债券加权基准YTM",
+      "source": "中国货币网收盘收益率曲线",
+      "authority": "A",
+      "usability": "D",
+      "finding": "仅11-03快照；11-06自然采集YIELD_TRANSPORT_REJECTED，无成功自然采集证明。D为当前基准，历史快照可追溯。",
+      "previous_usability": "D",
+      "new_cycle": "TODAY_EVENING_PENDING_AT_CUTOFF"
+    },
+    {
+      "id": "sp500-reference",
+      "dataset": "标普500盘中参考行情",
+      "source": "东方财富",
+      "authority": "B",
+      "usability": "B",
+      "finding": "仍为11-06美东交易日快照；截至北京时间17:55今日美股常规盘未开，不计为今日漏采，交易时段表现待验。",
+      "previous_usability": "B",
+      "new_cycle": "US_SESSION_NOT_OPEN_AT_CUTOFF"
+    },
+    {
+      "id": "nasdaq-reference",
+      "dataset": "纳指100盘中参考行情",
+      "source": "东方财富",
+      "authority": "B",
+      "usability": "B",
+      "finding": "仍为11-06美东交易日快照；截至北京时间17:55今日美股常规盘未开，不计为今日漏采，QQQM季度基准仍须单独取得。",
+      "previous_usability": "B",
+      "new_cycle": "US_SESSION_NOT_OPEN_AT_CUTOFF"
+    },
+    {
+      "id": "sge-intraday",
+      "dataset": "国内Au99.99延时行情",
+      "source": "上海黄金交易所",
+      "authority": "A",
+      "usability": "B",
+      "finding": "今日13次真实发布、1次解析失败；最新入库15:30北京时间，页面业务日期11-09。当前延时参考可用，旧9点失败保留。日粒度不能冒充精确时刻或日收盘。",
+      "previous_usability": "B",
+      "new_cycle": "NEW_DATA_PUBLISHED"
+    },
+    {
+      "id": "xau-cfd-reference",
+      "dataset": "国际黄金CFD参考行情",
+      "source": "新浪伦敦金CFD",
+      "authority": "B",
+      "usability": "C",
+      "finding": "今日22次发布、1次未变化，最新来源时刻17:30北京时间；CFD参考链持续更新，维持C的参考用途限制，不将已授权CFD品种算作采集失败。",
+      "previous_usability": "C",
+      "new_cycle": "NEW_DATA_PUBLISHED"
+    },
+    {
+      "id": "sge-history-benchmark",
+      "dataset": "黄金共同基准历史收盘链",
+      "source": "上金所Au99.99日行情",
+      "authority": "A",
+      "usability": "D",
+      "finding": "上游官方历史页面存在；黄金专用期间比较实际无数据，不能拿延时行情或CFD替代。",
+      "previous_usability": "D",
+      "new_cycle": "NOT_ESTABLISHED_BY_CONFIGURATION_OR_OLD_RECORDS"
+    },
+    {
+      "id": "official-calendars",
+      "dataset": "官方年度/临时休市及基金例外日历",
+      "source": "上交所、上金所、中国货币网、NYSE、Nasdaq、摩根",
+      "authority": "A",
+      "usability": "B",
+      "finding": "9份年度修订保持，今天整点15分自然检查持续成功。2027仅NYSE已入库，其他7份及基金专属例外扩展限制维持；检查成功不等于全部未来年份齐备。",
+      "previous_usability": "B",
+      "new_cycle": "NATURAL_CHECKS_SUCCEEDED"
+    }
+  ],
+  "attribution": [
+    {
+      "dataset": "abc-quotes",
+      "classification": "COLLECTION_PATH_FAILURE_BOUNDARY",
+      "confidence": "CONFIRMED_BOUNDARY_NOT_EXACT_CAUSE",
+      "evidence": "6次浏览器CDP超时；8份报价回执received=0,published=0；官方报价请求未取得合格响应。",
+      "not_proven": "不能据此认定中国债券信息网未更新或报价内容错误；CDP具体命令/网络/页面因素未区分。"
+    },
+    {
+      "dataset": "dividend-nav",
+      "classification": "POST_PARSE_VALIDATION_OR_PUBLICATION_OR_RUNTIME",
+      "confidence": "THREE_RETAINED_SAMPLES_ONLY",
+      "evidence": "3原文hash匹配，8份额有11-06净值；parse_detail/exact_navs/profile_from_detail均PASS，0HTTP/0数据库连接/0发布。",
+      "not_proven": "不将3样本推广为147份额全部解析正常；精确失败校验/入库位置与真实现场原栈仍未取得。"
+    },
+    {
+      "dataset": "gold-otc-nav",
+      "classification": "UNRESOLVED_INTEGRATION_FAILURE",
+      "confidence": "INSUFFICIENT_FAILURE_DETAIL",
+      "evidence": "专用资料表0，新增净值0；历史JOB_ERROR未提供可重放精确栈；今日晚间待执行。",
+      "not_proven": "不能归因于官方数据缺失，也不能照搬一次性初采Fence问题解释正常worker。"
+    },
+    {
+      "dataset": "weighted-yield",
+      "classification": "TRANSPORT_REJECTION_UNRESOLVED",
+      "confidence": "FAILURE_STAGE_ONLY",
+      "evidence": "11-06 YIELD_TRANSPORT_REJECTED；最新持久化日期11-03；今日18点前未到本轮。",
+      "not_proven": "未取得足够HTTP状态/原文区分源端拒绝、本地策略或请求实现。"
+    },
+    {
+      "dataset": "qqqm-benchmark",
+      "classification": "QUALIFIED_INPUT_MISSING",
+      "confidence": "CONFIRMED_MISSING_INPUT_ONLY",
+      "evidence": "2026Q3合格NAV总回报缺失，41项PENDING。",
+      "not_proven": "未证明Invesco没有数据、也未证明所有获取渠道不可用。"
+    },
+    {
+      "dataset": "frontend",
+      "classification": "NOT_ONLY_DISPLAY_PROBLEM",
+      "confidence": "EMPTY_PERSISTED_TABLES_CONFIRMED",
+      "evidence": "新UI已发布，但红利/黄金专用表仍0；这部分空项有后端数据缺口。",
+      "not_proven": "本次未完成登录浏览器E2E，不能排除另有展示/字段对齐问题。"
+    }
+  ],
+  "facts": {
+    "main_nav_expected": 58,
+    "main_nav_present": 58,
+    "nav_business_dates": {
+      "2026-11-05": 55,
+      "2026-11-06": 3
+    },
+    "dividend_expected": 147,
+    "dividend_present": 0,
+    "gold_expected": 43,
+    "gold_present": 1,
+    "bond_today_status_counts": {
+      "FAILED": 8,
+      "SKIPPED": 1
+    },
+    "bond_today_error_counts": {
+      "SOURCE05_CDP_TIMEOUT": 6,
+      "SOURCE_CAPTURE_FAILED": 2,
+      "MISSED_SLOT": 1
+    },
+    "bond_receipts_received": 0,
+    "bond_current_dates": [
+      [
+        "2026-11-06",
+        1,
+        452,
+        226,
+        "2026-11-06 03:00:13.494122"
+      ],
+      [
+        "2026-11-02",
+        1,
+        6,
+        3,
+        "2026-11-02 03:00:54.900657"
+      ]
+    ],
+    "latest_metric_status_counts": {
+      "READY": 458
+    },
+    "intraday_today": [
+      [
+        "SGE_AU9999",
+        "FAILED",
+        "INTRADAY_PARSE_FAILED",
+        1,
+        "2026-11-09 01:00:19.477067"
+      ],
+      [
+        "SGE_AU9999",
+        "SUCCEEDED",
+        "INTRADAY_PUBLISHED",
+        13,
+        "2026-11-09 07:30:19.159154"
+      ],
+      [
+        "XAU_CFD",
+        "SUCCEEDED",
+        "INTRADAY_PUBLISHED",
+        22,
+        "2026-11-09 09:30:17.077132"
+      ],
+      [
+        "XAU_CFD",
+        "SUCCEEDED",
+        "INTRADAY_UNCHANGED",
+        1,
+        "2026-11-08 23:00:14.857579"
+      ]
+    ],
+    "latest_intraday": {
+      "NASDAQ100": {
+        "captured_at": "2026-11-06 19:00:18.068501",
+        "metadata": {
+          "delayed": false,
+          "feed_key": "NASDAQ100",
+          "source_at": "2026-11-06T19:00:17+00:00",
+          "source_date": "2026-11-06",
+          "unit": "POINTS",
+          "version": "INTRADAY_MARKET_REFERENCE_V1"
+        },
+        "source_url": "https://push2.eastmoney.com/api/qt/stock/get?secid=100.NDX100&fields=f43,f44,f45,f46,f47,f48,f57,f58,f59,f60,f86,f169,f170"
+      },
+      "SGE_AU9999": {
+        "captured_at": "2026-11-09 07:30:18.972809",
+        "metadata": {
+          "delayed": true,
+          "feed_key": "SGE_AU9999",
+          "source_at": null,
+          "source_date": "2026-11-09",
+          "unit": "CNY_PER_GRAM",
+          "version": "INTRADAY_MARKET_REFERENCE_V1"
+        },
+        "source_url": "https://www.sge.com.cn/sjzx/yshqbg"
+      },
+      "SP500": {
+        "captured_at": "2026-11-06 19:00:24.457709",
+        "metadata": {
+          "delayed": false,
+          "feed_key": "SP500",
+          "source_at": "2026-11-06T19:00:07+00:00",
+          "source_date": "2026-11-06",
+          "unit": "POINTS",
+          "version": "INTRADAY_MARKET_REFERENCE_V1"
+        },
+        "source_url": "https://push2.eastmoney.com/api/qt/stock/get?secid=100.SPX&fields=f43,f44,f45,f46,f47,f48,f57,f58,f59,f60,f86,f169,f170"
+      },
+      "XAU_CFD": {
+        "captured_at": "2026-11-09 09:30:17.043131",
+        "metadata": {
+          "delayed": false,
+          "feed_key": "XAU_CFD",
+          "source_at": "2026-11-09T09:30:00+00:00",
+          "source_date": "2026-11-09",
+          "unit": "USD_PER_TROY_OUNCE",
+          "version": "INTRADAY_MARKET_REFERENCE_V1"
+        },
+        "source_url": "https://hq.sinajs.cn/?list=hf_XAU"
+      }
+    },
+    "yield_snapshots": [
+      [
+        "2026-11-03",
+        "2026-11-03 13:25:10.584625"
+      ]
+    ],
+    "report_comparisons": [
+      {
+        "benchmark_usd_present": true,
+        "index": "NASDAQ100",
+        "observed_at": "2026-11-06 15:00:10.752996",
+        "period": "2025Y",
+        "reason_counts": {
+          "FULL_PERIOD_RETURN_MISSING": 2,
+          "None": 39
+        },
+        "row_count": 41,
+        "row_keys": [
+          "benchmark_cny_return_pct",
+          "code",
+          "deviation_pp",
+          "domestic_return_pct",
+          "name",
+          "publication_date",
+          "reason",
+          "share_class",
+          "source_url",
+          "status"
+        ],
+        "states": {
+          "AVAILABLE": 39,
+          "PENDING": 2
+        },
+        "ticker": "QQQM"
+      },
+      {
+        "benchmark_usd_present": false,
+        "index": "NASDAQ100",
+        "observed_at": "2026-11-06 15:00:10.752996",
+        "period": "2026Q3",
+        "reason_counts": {
+          "BENCHMARK_PERIOD_RETURN_MISSING": 41
+        },
+        "row_count": 41,
+        "row_keys": [
+          "benchmark_cny_return_pct",
+          "code",
+          "deviation_pp",
+          "domestic_return_pct",
+          "name",
+          "publication_date",
+          "reason",
+          "share_class",
+          "source_url",
+          "status"
+        ],
+        "states": {
+          "PENDING": 41
+        },
+        "ticker": "QQQM"
+      },
+      {
+        "benchmark_usd_present": true,
+        "index": "SP500",
+        "observed_at": "2026-11-06 15:00:10.752996",
+        "period": "2025Y",
+        "reason_counts": {
+          "None": 14
+        },
+        "row_count": 14,
+        "row_keys": [
+          "benchmark_cny_return_pct",
+          "code",
+          "deviation_pp",
+          "domestic_return_pct",
+          "name",
+          "publication_date",
+          "reason",
+          "share_class",
+          "source_url",
+          "status"
+        ],
+        "states": {
+          "AVAILABLE": 14
+        },
+        "ticker": "VOO"
+      },
+      {
+        "benchmark_usd_present": true,
+        "index": "SP500",
+        "observed_at": "2026-11-06 15:00:10.752996",
+        "period": "2026Q3",
+        "reason_counts": {
+          "None": 14
+        },
+        "row_count": 14,
+        "row_keys": [
+          "benchmark_cny_return_pct",
+          "code",
+          "deviation_pp",
+          "domestic_return_pct",
+          "name",
+          "publication_date",
+          "reason",
+          "share_class",
+          "source_url",
+          "status"
+        ],
+        "states": {
+          "AVAILABLE": 14
+        },
+        "ticker": "VOO"
+      }
+    ],
+    "calendar_revision_count": 9,
+    "summary_count": [
+      [
+        58,
+        58,
+        "2026-11-06 10:11:29.932636"
+      ]
+    ],
+    "metadata": {
+      "missing_names": 1,
+      "parents": 23,
+      "shares": 55
+    },
+    "monitor_database": "OK",
+    "monitor_integrity": "PASSED",
+    "monitor_lease": "CURRENT"
+  },
+  "boundaries": {
+    "new_source_http": 0,
+    "host_mutations": 0,
+    "db_writes": 0,
+    "full_tests": 0,
+    "offline_samples": 3,
+    "offline_sql_connections": 0,
+    "offline_publications": 0,
+    "personal_amounts_read": false,
+    "authenticated_browser_e2e": false,
+    "upstream_live_reprobe": false
+  },
+  "evidence": [
+    {
+      "path": "D:\\Asset Manage\\pam-data-quality-rerating-20261109\\inventory.json",
+      "sha256": "db68bb42bcdfc69fb0e869fcfe4f1ac12ddba2726198b4342289ee435a7f45c9"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-data-quality-rerating-20261109\\details.json",
+      "sha256": "a707b90251b140b055fafb2acd2b86268aca6bb5d315c3d83b32635ba5bc90df"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-data-quality-rerating-20261109\\extra.json",
+      "sha256": "f860081d1d0eca13bce4087dbdf441b139a0c6dd6f779226798ae120e1dbb6df"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-data-quality-rerating-20261109\\observe.json",
+      "sha256": "cbdab743f7dfa8f4e3f725b9156a465ac0ee6ec56eed96aefedc5b20cb3090af"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-data-quality-rerating-20261109\\cause-summary.json",
+      "sha256": "3ab569ed5dcd7f58373ef9235f5f1aa7a40be1c589fcb2dda338d26faf4ab390"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-data-quality-rerating-20261109\\quote_receipts.json",
+      "sha256": "77573b84b9886fb6839875dc43e79ac914a91342b716917df668f6358524dce0"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-data-quality-rerating-20261109\\public-sample-replay.json",
+      "sha256": "dc4d7a4c287fe67892b0006ad298c770621bf2c3460c8fa93da7e4338593acba"
+    }
+  ]
+}

@@ -1,0 +1,496 @@
+{
+  "schema_version": 1,
+  "kind": "READ_ONLY_SOURCE_DATA_QUALITY_AUDIT",
+  "as_of": "2026-11-08T15:27:55.051763+00:00",
+  "baseline_commit": "040802352c2b78d291c3f368c80261307cedbdf3",
+  "deployed_source": "64345ce0a771f5ec18bcb6b564b532fbf6ca1680",
+  "overall_grade": "C",
+  "grade_is": "project_engineering_fit_for_purpose_not_credit_rating",
+  "scope": {
+    "source_http_requests": 0,
+    "database_writes": 0,
+    "host_mutations": 0,
+    "full_tests": 0,
+    "personal_amounts_read": false,
+    "actual_browser_validation_added": false,
+    "source_bodies_dumped": false
+  },
+  "dimensions": [
+    "completeness",
+    "uniqueness",
+    "consistency",
+    "timeliness",
+    "validity",
+    "accuracy_and_provenance"
+  ],
+  "limitations": [
+    "No independent second-source price/NAV reconciliation this audit.",
+    "RawBody PRESENT is database metadata, not a fresh full filesystem or restore verification.",
+    "Latest production metadata collected in separate bounded read-only snapshots; not one atomic system snapshot.",
+    "Generic JOB_ERROR/PARSE_FAILED cannot establish exact remote root cause.",
+    "Ratings do not admit formal source gates, extend trial, or authorize repairs."
+  ],
+  "facts": {
+    "main_nav": {
+      "expected": 58,
+      "covered": 58,
+      "business_date_counts": {
+        "2026-11-05": 55,
+        "2026-11-06": 3
+      }
+    },
+    "dividend_nav": {
+      "expected": 147,
+      "covered": 0
+    },
+    "gold_nav": {
+      "expected": 43,
+      "covered": 1,
+      "new_expected": 42,
+      "new_covered": 0
+    },
+    "metadata": {
+      "missing_names": 1,
+      "parents": 23,
+      "shares": 55
+    },
+    "dynamic_announcement_documents": 3,
+    "dynamic_announcement_share_rules": 7,
+    "summaries": {
+      "expected": 58,
+      "covered": 58,
+      "comprehensive_present": 57,
+      "subscription_explicit": 52
+    },
+    "current_bond_metrics": {
+      "sides": 458,
+      "ready": 458,
+      "codes": 229,
+      "older_business_date_codes": [
+        "2371353",
+        "269948",
+        "269963"
+      ]
+    },
+    "yield_snapshot_business_dates": [
+      "2026-11-03"
+    ],
+    "report_comparisons": [
+      {
+        "benchmark_usd_present": true,
+        "index": "NASDAQ100",
+        "observed_at": "2026-11-06 15:00:10.752996",
+        "period": "2025Y",
+        "reason_counts": {
+          "FULL_PERIOD_RETURN_MISSING": 2,
+          "None": 39
+        },
+        "row_count": 41,
+        "row_keys": [
+          "benchmark_cny_return_pct",
+          "code",
+          "deviation_pp",
+          "domestic_return_pct",
+          "name",
+          "publication_date",
+          "reason",
+          "share_class",
+          "source_url",
+          "status"
+        ],
+        "states": {
+          "AVAILABLE": 39,
+          "PENDING": 2
+        },
+        "ticker": "QQQM"
+      },
+      {
+        "benchmark_usd_present": false,
+        "index": "NASDAQ100",
+        "observed_at": "2026-11-06 15:00:10.752996",
+        "period": "2026Q3",
+        "reason_counts": {
+          "BENCHMARK_PERIOD_RETURN_MISSING": 41
+        },
+        "row_count": 41,
+        "row_keys": [
+          "benchmark_cny_return_pct",
+          "code",
+          "deviation_pp",
+          "domestic_return_pct",
+          "name",
+          "publication_date",
+          "reason",
+          "share_class",
+          "source_url",
+          "status"
+        ],
+        "states": {
+          "PENDING": 41
+        },
+        "ticker": "QQQM"
+      },
+      {
+        "benchmark_usd_present": true,
+        "index": "SP500",
+        "observed_at": "2026-11-06 15:00:10.752996",
+        "period": "2025Y",
+        "reason_counts": {
+          "None": 14
+        },
+        "row_count": 14,
+        "row_keys": [
+          "benchmark_cny_return_pct",
+          "code",
+          "deviation_pp",
+          "domestic_return_pct",
+          "name",
+          "publication_date",
+          "reason",
+          "share_class",
+          "source_url",
+          "status"
+        ],
+        "states": {
+          "AVAILABLE": 14
+        },
+        "ticker": "VOO"
+      },
+      {
+        "benchmark_usd_present": true,
+        "index": "SP500",
+        "observed_at": "2026-11-06 15:00:10.752996",
+        "period": "2026Q3",
+        "reason_counts": {
+          "None": 14
+        },
+        "row_count": 14,
+        "row_keys": [
+          "benchmark_cny_return_pct",
+          "code",
+          "deviation_pp",
+          "domestic_return_pct",
+          "name",
+          "publication_date",
+          "reason",
+          "share_class",
+          "source_url",
+          "status"
+        ],
+        "states": {
+          "AVAILABLE": 14
+        },
+        "ticker": "VOO"
+      }
+    ],
+    "calendar_revisions": [
+      {
+        "closed_count": 39,
+        "complete": true,
+        "early_close_count": 0,
+        "end": "2026-12-31",
+        "id": "abc_counter_bond",
+        "observed_at": "2026-11-07 07:53:04.672879",
+        "start": "2026-01-01",
+        "year": 2026
+      },
+      {
+        "closed_count": 33,
+        "complete": true,
+        "early_close_count": 0,
+        "end": "2026-12-31",
+        "id": "cn_interbank_bond",
+        "observed_at": "2026-11-07 07:53:04.672879",
+        "start": "2026-01-01",
+        "year": 2026
+      },
+      {
+        "closed_count": 39,
+        "complete": true,
+        "early_close_count": 0,
+        "end": "2026-12-31",
+        "id": "cn_sge",
+        "observed_at": "2026-11-07 07:53:04.672879",
+        "start": "2026-01-01",
+        "year": 2026
+      },
+      {
+        "closed_count": 39,
+        "complete": true,
+        "early_close_count": 0,
+        "end": "2026-12-31",
+        "id": "cn_sse",
+        "observed_at": "2026-11-07 07:53:04.672879",
+        "start": "2026-01-01",
+        "year": 2026
+      },
+      {
+        "closed_count": 7,
+        "complete": true,
+        "early_close_count": 0,
+        "end": "2026-12-31",
+        "id": "fund_017641_extra_closures",
+        "observed_at": "2026-11-07 07:53:04.672879",
+        "start": "2026-01-01",
+        "year": 2026
+      },
+      {
+        "closed_count": 7,
+        "complete": true,
+        "early_close_count": 0,
+        "end": "2026-12-31",
+        "id": "fund_019172_extra_closures",
+        "observed_at": "2026-11-07 07:55:43.866011",
+        "start": "2026-01-01",
+        "year": 2026
+      },
+      {
+        "closed_count": 10,
+        "complete": true,
+        "early_close_count": 2,
+        "end": "2026-12-31",
+        "id": "us_nasdaq",
+        "observed_at": "2026-11-07 07:53:04.672879",
+        "start": "2026-01-01",
+        "year": 2026
+      },
+      {
+        "closed_count": 10,
+        "complete": true,
+        "early_close_count": 2,
+        "end": "2026-12-31",
+        "id": "us_nyse",
+        "observed_at": "2026-11-07 07:53:04.672879",
+        "start": "2026-01-01",
+        "year": 2026
+      },
+      {
+        "closed_count": 10,
+        "complete": true,
+        "early_close_count": 1,
+        "end": "2027-12-31",
+        "id": "us_nyse",
+        "observed_at": "2026-11-07 07:53:04.672879",
+        "start": "2027-01-01",
+        "year": 2027
+      }
+    ],
+    "disclosure_payload_hashes": {
+      "checked": 149,
+      "mismatches": 0
+    },
+    "missing_nav_evidence": 0
+  },
+  "ratings": [
+    {
+      "id": "fund-nav",
+      "dataset": "原有及扩展人民币基金净值",
+      "source": "基金公司官网＋证监会EID",
+      "authority": "A",
+      "usability": "B",
+      "finding": "58/58有净值；55份额业务日11-05，3份额11-06；不能由日历推定QDII净值披露截止。"
+    },
+    {
+      "id": "fund-metadata",
+      "dataset": "标普/纳指基金基础资料",
+      "source": "证监会EID",
+      "authority": "A",
+      "usability": "B",
+      "finding": "23主基金、55份额已有动态资料；1份额名称缺失。资料观察时间不等于公告生效时间。"
+    },
+    {
+      "id": "purchase-constraints",
+      "dataset": "标普/纳指申购状态及限额",
+      "source": "EID公告＋已验旧基线",
+      "authority": "A",
+      "usability": "C",
+      "finding": "55份额旧基线检查日10-19；另有3份新公告解析成7份额规则，前端支持覆盖。其余当前状态未证明全面更新。"
+    },
+    {
+      "id": "official-operating-fees",
+      "dataset": "官方综合运作费率",
+      "source": "EID产品资料概要",
+      "authority": "A",
+      "usability": "B",
+      "finding": "58/58有概要；57/58有综合运作费率，021707仍未知；费用含净值内。"
+    },
+    {
+      "id": "transaction-fees",
+      "dataset": "申购、赎回分档和费率展示完整性",
+      "source": "EID产品资料概要",
+      "authority": "A",
+      "usability": "C",
+      "finding": "52/58申购费率规则明确，6份额不明确；当前官方概要结构没有结构化赎回分档，前端主要显示综合运作费率。旧天天基金表不代表当前展示来源。"
+    },
+    {
+      "id": "domestic-period-reports",
+      "dataset": "国内季度/年度收益报告",
+      "source": "证监会EID",
+      "authority": "A",
+      "usability": "B",
+      "finding": "55份额×2报告期共110个输入；2025年纳指2份额缺完整期间收益；不能视作0或必然解析失败。"
+    },
+    {
+      "id": "voo-benchmark",
+      "dataset": "VOO季度/年度NAV总回报",
+      "source": "Vanguard官方资料",
+      "authority": "A",
+      "usability": "B",
+      "finding": "2025Y、2026Q3均有合格输入；标普14/14每期可比较。后续自动采集尚无成功自然周期证明。"
+    },
+    {
+      "id": "qqqm-benchmark",
+      "dataset": "QQQM季度/年度NAV总回报",
+      "source": "Invesco官方资料",
+      "authority": "A",
+      "usability": "D",
+      "finding": "2026Q3缺合格NAV总回报，41/41季度偏差PENDING；2025Y可比较39/41。D针对当前季度用途，不否定已取得年度数据。"
+    },
+    {
+      "id": "fx-period-endpoints",
+      "dataset": "报告期人民币/美元换算",
+      "source": "国家外汇管理局公开汇率",
+      "authority": "A",
+      "usability": "B",
+      "finding": "4个期端汇率输入已入库。属统一参考汇率，不能当实际换汇成交汇率；后续自动更新待证。"
+    },
+    {
+      "id": "dividend-nav",
+      "dataset": "新增红利基金净值",
+      "source": "证监会EID",
+      "authority": "A",
+      "usability": "D",
+      "finding": "实际0/147；新增净值作业5次失败，无成功记录。"
+    },
+    {
+      "id": "dividend-metadata-fees",
+      "dataset": "红利动态资料及费率",
+      "source": "证监会EID",
+      "authority": "A",
+      "usability": "D",
+      "finding": "专用资料修订表0条；费率轮次成功不等于实际费率入库。红利不要求申购/限额，未将其列缺陷。"
+    },
+    {
+      "id": "dividend-return-benchmarks",
+      "dataset": "红利报告和各自/共同全收益基准",
+      "source": "EID＋中证指数",
+      "authority": "A",
+      "usability": "D",
+      "finding": "实际红利收益观察0、资料修订0；配置/研究目录不能代替已采集的期间基准。"
+    },
+    {
+      "id": "gold-otc-nav",
+      "dataset": "黄金场外基金净值扩展",
+      "source": "证监会EID＋原000307官网",
+      "authority": "A",
+      "usability": "D",
+      "finding": "43份额仅1份额000307已有值，42新增份额0；新净值作业5次失败。原000307可按原链B级使用。"
+    },
+    {
+      "id": "gold-otc-documents",
+      "dataset": "黄金分类资料、费率、报告双偏差",
+      "source": "EID＋上金所历史行情",
+      "authority": "A",
+      "usability": "D",
+      "finding": "黄金专用修订0；季度/年度、各自及共同Au99.99比较未形成真实数据闭环。"
+    },
+    {
+      "id": "abc-quotes",
+      "dataset": "农行双侧债券报价",
+      "source": "中国债券信息网农行报价",
+      "authority": "A",
+      "usability": "C",
+      "finding": "229只/458侧；226只452侧为11-06，3只6侧仍11-02；最新两槽超时，不能称全量同日或调度稳定。"
+    },
+    {
+      "id": "bond-reference",
+      "dataset": "按报价代码补齐债券基础资料",
+      "source": "中国债券信息网官方详情",
+      "authority": "A",
+      "usability": "B",
+      "finding": "当前229/229有基础资料；完整现行合同效力仍UNKNOWN；正式合同修订仅7代码。B只适用于参考基础资料。"
+    },
+    {
+      "id": "bond-derived-metrics",
+      "dataset": "债券YTM、久期、DV01估算输入链",
+      "source": "银行报价＋官方基础资料＋本地模型",
+      "authority": "A（原始来源）",
+      "usability": "B",
+      "finding": "最新458/458指标READY；合同未调整付息日、T+0估算。不是官方收益率或实际结算保证。"
+    },
+    {
+      "id": "weighted-yield",
+      "dataset": "五类债券加权基准YTM",
+      "source": "中国货币网收盘收益率曲线",
+      "authority": "A",
+      "usability": "D",
+      "finding": "仅11-03快照；11-06自然采集YIELD_TRANSPORT_REJECTED，无成功自然采集证明。D为当前基准，历史快照可追溯。"
+    },
+    {
+      "id": "sp500-reference",
+      "dataset": "标普500盘中参考行情",
+      "source": "东方财富",
+      "authority": "B",
+      "usability": "B",
+      "finding": "有9份快照；最近来源时间11-06 19:00:07Z，仅作参考，不是基金估值或基金总回报。"
+    },
+    {
+      "id": "nasdaq-reference",
+      "dataset": "纳指100盘中参考行情",
+      "source": "东方财富",
+      "authority": "B",
+      "usability": "B",
+      "finding": "有9份快照；最近来源时间11-06 19:00:17Z，仅作参考，不是QQQM季度NAV总回报。"
+    },
+    {
+      "id": "sge-intraday",
+      "dataset": "国内Au99.99延时行情",
+      "source": "上海黄金交易所",
+      "authority": "A",
+      "usability": "B",
+      "finding": "有15份快照；延时且只有日粒度，无精确来源时刻；最近页面日期11-07，需区分自然日/交易业务日，不当正式日收盘。"
+    },
+    {
+      "id": "xau-cfd-reference",
+      "dataset": "国际黄金CFD参考行情",
+      "source": "新浪伦敦金CFD",
+      "authority": "B",
+      "usability": "C",
+      "finding": "28份快照；最新来源时刻11-06 19:00Z，上海自然日11-07。非LBMA、非可成交实物现货、非基金净值。"
+    },
+    {
+      "id": "sge-history-benchmark",
+      "dataset": "黄金共同基准历史收盘链",
+      "source": "上金所Au99.99日行情",
+      "authority": "A",
+      "usability": "D",
+      "finding": "上游官方历史页面存在；黄金专用期间比较实际无数据，不能拿延时行情或CFD替代。"
+    },
+    {
+      "id": "official-calendars",
+      "dataset": "官方年度/临时休市及基金例外日历",
+      "source": "上交所、上金所、中国货币网、NYSE、Nasdaq、摩根",
+      "authority": "A",
+      "usability": "B",
+      "finding": "8份2026覆盖＋NYSE2027共9份修订；当前检查成功。跨年其它7份未入库、基金专属例外仅2只，扩展覆盖为C。"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "D:\\Asset Manage\\pam-data-quality-audit-20261108\\schema_probe.json",
+      "sha256": "cb6f0756161d007f300b86b53dc923e171c84d1ca3c387fe9571fda316fe2152"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-data-quality-audit-20261108\\inventory.json",
+      "sha256": "3cf4bcf220da14eb04fddf80866a293825013ed1b794465be891d4241afcd670"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-data-quality-audit-20261108\\details.json",
+      "sha256": "d0ce3c0e825374227971b478d4b85542c4dc083b72d52c0b2bb36c21398bbd9e"
+    },
+    {
+      "file": "D:\\Asset Manage\\pam-data-quality-audit-20261108\\extra.json",
+      "sha256": "b7cdb493019a70525b299877b1202d5e4080eb69cca472ee18bf76d4307a5333"
+    }
+  ]
+}
