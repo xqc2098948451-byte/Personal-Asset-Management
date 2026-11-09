@@ -11,9 +11,9 @@ afterEach(() => { api.state.authenticated = null })
 const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { transport }, global: { stubs: { ManualConfirmationDrawer: true, ChartPanel: true } } })
 
 describe('WU035 monthly cash facts', () => {
-  it('shows the UDR015 three columns with explicit unset baseline and preserves old fact rows', async () => {
+  it('shows separate cash and fixed-expense totals with calibration and preserved fact rows', async () => {
     const w = mount(CashView, options()); await flushPromises()
-    for (const text of ['现金余额', '本月收入', '本月支出', '账户 / 存放明细', '计划用途', '生活费覆盖月数', '3000', '1000', '尚未校对现金基准']) expect(w.text()).toContain(text)
+    for (const text of ['现金余额', '可用现金合计', '固定支出', '账户 / 存放明细', '计划用途', '生活费覆盖月数', '3000', '1000', '尚未校对现金基准']) expect(w.text()).toContain(text)
     expect(w.findAll('[data-metric-value]')[0]!.text()).toBe('—')
     expect(w.text()).toContain('账户 / 存放'); expect(w.text()).not.toContain('应急现金')
     expect(w.text()).not.toContain('人工确认日期')
@@ -108,7 +108,7 @@ describe('WU035 monthly cash facts', () => {
     const controls = w.getComponent(ManualControls)
     expect(controls.props('module')).toBe('cash')
     expect(controls.props('contextual')).toBe(true)
-    expect(w.find('.read-actions').exists()).toBe(false)
+    expect(controls.find('.read-actions').exists()).toBe(false)
     expect(w.text()).not.toContain('人工确认日期')
     await w.get('[data-cash-add]').trigger('click')
     expect(controls.getComponent({ name: 'ManualConfirmationDrawer' }).props('initialAction')).toEqual({ kind: 'holding-add' })
@@ -126,7 +126,7 @@ describe('WU035 monthly cash facts', () => {
     expect(w.get('[aria-label="现金分类与存放明细"]').text()).toContain('招商银行活期')
     w.unmount()
   })
-  it('shows only the funded cash entry after an atomic merge clears the other entry', async () => {
+  it('retains the cleared zero-balance account after an atomic merge', async () => {
     const cash = clone(wire.assets.cash)
     const retained = cash.data.categories[1]!
     Object.assign(retained, { classification: 'INVESTMENT', amount: '6000.00', planned_use: null, intended_asset: null })
@@ -135,9 +135,9 @@ describe('WU035 monthly cash facts', () => {
     cash.data.categories.push(cleared)
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
     const table = w.get('[aria-label="现金分类与存放明细"]')
-    expect(table.findAll('tbody tr').filter(row => row.text().includes('现金余额'))).toHaveLength(2)
+    expect(table.findAll('tbody tr').filter(row => row.text().includes('现金余额'))).toHaveLength(3)
     expect(table.text()).toContain('6000.00 元')
-    expect(table.text()).not.toContain('债券')
+    expect(table.text()).toContain('0.00 元')
     w.unmount()
   })
   it('shows monthly fixed expenses only in account details without adding them to cash assets', async () => {

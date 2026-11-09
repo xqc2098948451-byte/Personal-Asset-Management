@@ -43,10 +43,23 @@ def eligible_plans(projection, plans, day):
     return due
 
 
+def permission_reason(plan, constraint):
+    if constraint is None or constraint['state']!='NORMAL' or constraint.get('limit_text') is not None:
+        return 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'
+    terms=plan.get('purchase_terms')
+    if terms is None:return 'DCA_FEE_REQUIRES_REVIEW'
+    channel=constraint.get('channel')
+    broad=('ALL_CHANNELS','ALL_CHANNELS_INCLUDING_MANAGER_DIRECT')
+    if channel not in broad and channel!=terms['channel']:
+        return 'DCA_PURCHASE_CHANNEL_REQUIRES_REVIEW'
+    return None
+
+
 def process_due_simulations(owner, context, *, at, guard):
     """No setup means no cash writes. Changed plans require a fresh explicit opt-in.
 
-    Closed or unknown subscription days are skipped; past days are not backfilled.
+    Closed days accrue original natural amounts; unknown days remain unresolved.
+    The immutable source range is consumed only by a successful application.
     Unknown/suspended/limited purchase permission requires manual review and never
     silently reduces the plan amount. Event writes share the job's fencing check.
     """
@@ -82,12 +95,27 @@ def process_due_simulations(owner, context, *, at, guard):
     def write_guard():
         _check_context(context)
         require_live_setting()
-    for plan in eligible_plans(projected, plans, day):
+    from pam.accounts.dca_schedule import plan_histories, simulation_schedule
+    histories=plan_histories(owner.pk,captured_at=at)
+    enabled={p['plan_id']:p for p in projected['simulation_plans'] if p['enabled']}
+    for plan in plans:
+        selected=enabled.get(plan['plan_id'])
+        if not plan['active'] or selected is None or selected['plan_revision_id']!=plan['revision_id']:
+            continue
         if (plan['plan_id'],day.isoformat()) in spent:
             continue
+        history=histories.get(plan['plan_id'])
+        schedule=simulation_schedule(history,snapshot['events'],day) if history else None
+        if schedule is None or schedule['state']!='READY':
+            skipped.append({'plan_id':plan['plan_id'],'reason':'DCA_CALENDAR_UNKNOWN'})
+            continue
+        if not any(row['date']==day.isoformat() for row in schedule['applications']):
+            continue
         constraint = by_code.get(plan['code'])
-        if current is None or current['valuation_date'] != day.isoformat() or constraint is None or constraint['state'] != 'NORMAL':
-            skipped.append({'plan_id':plan['plan_id'], 'reason':'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'})
+        reason=permission_reason(plan,constraint)
+        if current is None or current['valuation_date'] != day.isoformat():reason='DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'
+        if reason:
+            skipped.append({'plan_id':plan['plan_id'], 'reason':reason})
             continue
         guard()
         try:

@@ -86,3 +86,18 @@ def test_received_coupon_is_not_added_to_available_cash_again():
 def test_reject_inexact_unbounded_or_invalid_schedule(changes):
     with pytest.raises(ValueError):
         state(liabilities=[debt(**changes)])
+
+def test_payroll_arrival_requires_explicit_same_month_status_and_derived_budget_overrides_manual():
+    s=state(salary_balance_month='2026-10',salary_in_balance=True,liabilities=[debt(count=1)])
+    assert forecast_liabilities(s,100000,0,[],date(2026,11,8))['state']=='UNKNOWN'
+    s=state(salary_balance_month='2026-11',salary_in_balance=False,liabilities=[debt(count=1)],monthly_dca_minor=999999,remaining_dca_minor=999999)
+    budget=dict(months={'2026-11':dict(application_minor=1000,remaining_minor=500)})
+    result=forecast_liabilities(s,100000,0,[],date(2026,11,8),dca_budget=budget)
+    assert result['state']=='READY'
+    assert result['payments'][0]['available_before_minor']==99500
+
+def test_new_budget_capture_does_not_reuse_legacy_undated_salary_arrival_flag():
+    s=state(liabilities=[debt(count=1)])
+    assert forecast_liabilities(s,100000,0,[],date(2026,11,8))['state']=='READY'
+    budget=dict(months={'2026-11':dict(application_minor=0,remaining_minor=0)})
+    assert forecast_liabilities(s,100000,0,[],date(2026,11,8),dca_budget=budget)['reason']=='CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED'

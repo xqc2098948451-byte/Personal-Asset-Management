@@ -24,10 +24,11 @@ def simulation_env(strategy_owner, strategy_browser, monkeypatch):
     from pam.jobs.scheduler import begin_run, set_setting
     from pam.market import calculation_closure_scope as scope
 
+    monkeypatch.setattr('pam.accounts.confirmation.utc_now',lambda:AT)
     value = candidate(code='017641')
     value.update(period='2026-11', as_of=DAY.isoformat())
     value['dca_changes'][0].update(amount=money('100'), frequency={'schema_version': 1, 'kind': 'DAILY'},
-                                   effective_date=DAY.isoformat())
+                                   effective_date=DAY.isoformat(),purchase_terms=dict(schema_version=1,channel='MANAGER_OWN_DIRECT',fee_amount='0'))
     accepted, _ = accept(strategy_browser, value)
     # Freeze only event creation and operational clocks, so the explicit capture
     # cutoff includes these synthetic commands without depending on wall time.
@@ -37,6 +38,7 @@ def simulation_env(strategy_owner, strategy_browser, monkeypatch):
     manifest = scope.expected_manifest()
     scope.install_scope(manifest)
     set_setting(scope.SETTING_KEY, manifest)
+    set_setting(scope.SETTING_KEY, manifest, expected_version=1)
     token = acquire('cash-simulation-test')
     definition = JobDefinition.objects.create(job_key='valuation-risk-refresh', handler_key='fixture',
         start_at=AT, interval_seconds=60)
@@ -45,7 +47,7 @@ def simulation_env(strategy_owner, strategy_browser, monkeypatch):
     def current(view):
         assert view.owner_id == strategy_owner.pk
         return {'valuation_date': DAY.isoformat(), 'rebalance_assessment': {
-            'execution_constraints': [{'code': '017641', 'state': 'NORMAL'}]}}
+            'execution_constraints': [{'code': '017641', 'state': 'NORMAL', 'channel':'ALL_CHANNELS'}]}}
 
     monkeypatch.setattr(CurrentAssessmentView, 'get', current)
     return dict(owner=strategy_owner, browser=strategy_browser, accepted=accepted,
@@ -91,7 +93,7 @@ def test_current_open_day_requires_exact_plan_opt_in_and_deducts_only_once(simul
     change, bases = revise(e['accepted'], dca=True)
     change.update(period='2026-11', as_of=DAY.isoformat())
     change['dca_changes'][0].update(amount=money('200'), frequency={'schema_version': 1, 'kind': 'DAILY'},
-        active=True, effective_date=DAY.isoformat())
+        active=True, effective_date=DAY.isoformat(),purchase_terms=dict(schema_version=1,channel='MANAGER_OWN_DIRECT',fee_amount='0'))
     accepted, _ = accept(e['browser'], change, bases, key='revised-confirmed-plan')
     before = financial_rows()
     assert process_due_simulations(e['owner'], e['context'], at=AT, guard=lambda: None)['recorded'] == 0

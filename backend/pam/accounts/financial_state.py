@@ -30,15 +30,21 @@ def normalize_financial_state(value):
     keys = {'as_of', 'liabilities_confirmed', 'liabilities', 'include_cash', 'include_bonds',
         'salary_minor', 'salary_day', 'salary_in_balance', 'monthly_dca_minor',
         'remaining_dca_minor', 'remaining_dca_month'}
-    if type(value) is not dict or set(value) != keys:
+    if type(value) is not dict or set(value) not in (keys,keys|{'salary_balance_month'}):
         raise ValueError('Financial state fields differ')
     value = json.loads(canonical(value))
     day = date.fromisoformat(value['as_of'])
     if day.isoformat() != value['as_of']:
         raise ValueError('Canonical date required')
-    for key in ('liabilities_confirmed','include_cash','include_bonds','salary_in_balance'):
+    for key in ('liabilities_confirmed','include_cash','include_bonds'):
         if type(value[key]) is not bool:
             raise ValueError('Explicit boolean required')
+    if type(value['salary_in_balance']) is not bool and not ('salary_balance_month' in value and value['salary_in_balance'] is None):
+        raise ValueError('Explicit monthly salary status required')
+    if 'salary_balance_month' in value:
+        salary_month=value['salary_balance_month']
+        if salary_month is not None and (type(salary_month) is not str or not re.fullmatch(r'\d{4}-\d{2}',salary_month) or date.fromisoformat(salary_month+'-01').strftime('%Y-%m')!=salary_month):
+            raise ValueError('Salary balance month required')
     for key in ('salary_minor','monthly_dca_minor','remaining_dca_minor'):
         integer(value[key], nullable=True)
     integer(value['salary_day'],31,nullable=True)

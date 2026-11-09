@@ -211,6 +211,15 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             from pam.accounts.financial_state import snapshot_financial_state, POLICY as FINANCE_POLICY
             policy_manifest.update(financial_state_policy=FINANCE_POLICY,
                 financial_state=snapshot_financial_state(owner_id,valuation_date,valuation_at),settled_bond_coupons=[])
+            from pam.accounts.cashflow import snapshot_cashflow
+            from pam.accounts.dca_schedule import capture_budget
+            from pam.accounts.financial_state import add_months
+            captured_state=policy_manifest['financial_state']
+            debts=[] if captured_state is None else captured_state['payload']['liabilities']
+            horizon=max([valuation_date]+[add_months(date.fromisoformat(d['first_due']),d['count']-1) for d in debts])
+            policy_manifest['dca_budget']=capture_budget(owner_id,valuation_date,captured_at=valuation_at,
+                events=snapshot_cashflow(owner_id,valuation_date,valuation_at=valuation_at)['events'],end=horizon)
+            policy_manifest['bond_presentation_policy']='BOND_PRESENTATION_V1'
         if calculation_closure_enabled:
             from pam.accounts.cashflow import snapshot_cashflow, pending_actual_changes
             from .closure_inputs import POLICY

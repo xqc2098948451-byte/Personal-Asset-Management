@@ -94,3 +94,38 @@ def command_context(request):
             enabled_plan_ids=enabled_ids, pending_simulation_ids=sorted(map(str, pending)))))
     response['Cache-Control'] = 'no-store'
     return response
+
+
+@endpoint('POST')
+def calibrate(request):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from pam.accounts.cash_calibration import calibrate as save_calibration
+    keys={'as_of_date','salary_in_balance','accounts','base_generation','idempotency_key'}
+    result=save_calibration(request.user,_body(request,keys),today=datetime.now(ZoneInfo('Asia/Shanghai')).date())
+    response=JsonResponse(dict(schema_version='cash-calibration-v1',data=result,data_generation=result['generation'],request_id=request.request_id),status=201)
+    response['Cache-Control']='no-store'
+    return response
+
+
+@endpoint('GET')
+def calibration_context(request):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from pam.accounts.cash import context
+    from pam.accounts.models import FinancialStateRevision,CashflowEvent
+    from pam.accounts.errors import ConfirmationError
+    if request.GET:raise ConfirmationError()
+    today=datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    with transaction.atomic():
+        data=context(period=today.strftime('%Y-%m'),actor=request.user)
+        financial=FinancialStateRevision.objects.filter(owner=request.user).order_by('-published_generation').first()
+        payload=financial.payload if financial else {}
+        latest=CashflowEvent.objects.filter(owner=request.user).order_by('-published_generation').first()
+        last=max([p['as_of_date'] for p in data['cash_positions'] if p['cash_kind']!='FIXED_EXPENSE']+[latest.as_of_date.isoformat() if latest else '0001-01-01'])
+        data.update(today=today.isoformat(),last_calibration_date=last if last!='0001-01-01' else None,salary_day=payload.get('salary_day'),
+            salary_in_balance=payload.get('salary_in_balance') if payload.get('salary_balance_month')==today.strftime('%Y-%m') else None,
+            salary_balance_month=payload.get('salary_balance_month'))
+    response=JsonResponse(dict(schema_version='cash-calibration-context-v1',data=data,data_generation=data['data_generation'],request_id=request.request_id))
+    response['Cache-Control']='no-store'
+    return response

@@ -18,9 +18,9 @@ const enabledPlanIds = computed(() => current.value?.data.enabled_plan_ids ?? []
 const pendingIds = computed(() => current.value?.data.pending_simulation_ids ?? [])
 type Pending = { key: string; body: Record<string, unknown> }
 type Draft = { kind: string; day: string; amount: string; label: string; simulation: string; actual: string; plan: string; pending: Pending | null }
-const memoryKey = 'cashflow-input-v1'
+const memoryKey = 'cashflow-simulation-v2'
 const form = reactive((draftMemory.get(memoryKey) as Draft | undefined) ?? {
-  kind: 'BASELINE', day: '', amount: '', label: '', simulation: '', actual: '', plan: '', pending: null,
+  kind: 'SIMULATION_PLAN', day: new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()), amount: '', label: '', simulation: '', actual: '', plan: '', pending: null,
 })
 draftMemory.set(memoryKey, form)
 const busy = ref(false), error = ref(''), saved = ref('')
@@ -76,18 +76,13 @@ async function submit() {
 </script>
 
 <template>
-  <section class="common-card manual-form-panel"><h2>现金校对与收支记录</h2>
-    <p class="read-note">首次填写全部可用现金作为基准；每次工资到账前先记录实际余额校对，再记录工资收入。日期和金额均由你明确填写。</p>
+  <section class="common-card manual-form-panel"><h2>定投模拟与实际关联</h2>
+    <p class="read-note">模拟扣款使用既有定投计划与基金开放日历；实际到账与余额请在账户明细中校对。</p>
     <p v-if="commands.error.value" role="alert">现金录入资料读取失败：{{ commands.error.value }}</p>
     <button data-cash-context-refresh type="button" :disabled="busy || commands.busy.value" @click="commands.refresh">{{ commands.busy.value ? '正在读取录入资料' : '重新读取录入资料' }}</button>
-    <form aria-label="现金收支录入" @submit.prevent="submit">
+    <form aria-label="定投模拟与关联" @submit.prevent="submit">
       <fieldset class="manual-fields" :disabled="busy || commands.busy.value || !!form.pending"><legend>新增不可变记录</legend>
         <label>记录类型<select v-model="form.kind" aria-label="现金记录类型">
-          <option value="BASELINE" :disabled="configured">首次现金基准</option>
-          <option value="BALANCE_CHECK" :disabled="!configured">工资前余额校对</option>
-          <option value="INCOME" :disabled="!configured">收入</option>
-          <option value="SALARY" :disabled="!configured">工资收入（需当日先校对）</option>
-          <option value="EXPENSE" :disabled="!configured">支出</option>
           <option value="SIMULATION_PLAN" :disabled="!plans.length">启用既有定投计划的模拟扣款</option>
           <option value="DISABLE_SIMULATION_PLAN" :disabled="!enabledPlanIds.length">停用计划的模拟扣款</option>
           <option value="SIMULATED_INVESTMENT" :disabled="!configured || !enabledPlanIds.length">按既有计划记录一次模拟</option>
@@ -96,7 +91,7 @@ async function submit() {
         </select></label>
         <label>业务日期<input v-model="form.day" type="date" aria-label="业务日期" required></label>
         <label v-if="planKind">既有定投计划<select v-model="form.plan" aria-label="既有定投计划" required><option value="" disabled>请选择已确认计划</option><option v-for="plan in plans" :key="plan.plan_id" :value="plan.plan_id">{{ plan.fund_code || plan.plan_id }} · {{ plan.amount }} 元 · {{ label(plan.frequency_kind) }}</option></select></label>
-        <label v-if="!derivedAmount">金额（元）<input v-model="form.amount" aria-label="金额（元）" inputmode="decimal" required></label>
+
         <template v-if="terminal">
           <label>待确认模拟记录<select v-model="form.simulation" aria-label="待确认模拟记录" required><option value="" disabled>请选择</option><option v-for="id in pendingIds" :key="id" :value="id">{{ id }}</option></select></label>
           <label v-if="form.kind === 'RECONCILE_INVESTMENT'">实际持仓修订编号<input v-model="form.actual" aria-label="实际持仓修订编号" required></label>

@@ -56,6 +56,7 @@ def test_explicit_simulation_is_separate_from_actual_holdings_and_one_per_date(s
     value = candidate(code='017641')
     value.update(period='2026-11', as_of='2026-11-03')
     value['dca_changes'][0]['amount'] = money('100')
+    value['dca_changes'][0]['purchase_terms'] = dict(schema_version=1,channel='MANAGER_OWN_DIRECT',fee_amount='0')
     accepted, _ = accept(strategy_browser, value)
     plan_id = accepted['dca_plans'][0]['plan_id']
     holdings_before = HoldingRevision.objects.count()
@@ -91,6 +92,7 @@ def test_actual_settlement_requires_a_later_confirmed_matching_cost_increment(st
     value.update(period='2026-11', as_of='2026-11-03')
     value['changes'][0]['total_cost'] = money('100')
     value['dca_changes'][0]['amount'] = money('100')
+    value['dca_changes'][0]['purchase_terms'] = dict(schema_version=1,channel='MANAGER_OWN_DIRECT',fee_amount='0')
     original, _ = accept(strategy_browser, value)
     plan_id = original['dca_plans'][0]['plan_id']
     record_cashflow(owner=strategy_owner, value=command(generation=1))
@@ -148,3 +150,48 @@ def test_manual_simulation_rejects_new_plan_revision_without_reenable(strategy_b
         record_cashflow(owner=strategy_owner, value=command('SIMULATED_INVESTMENT', None,
             generation=read_generation(), key='changed-plan-simulation', plan_id=plan_id))
     assert (CashflowEvent.objects.count(), read_generation()) == before
+
+def test_daily_simulation_accumulates_closed_days_once_and_keeps_origin_range(strategy_owner,strategy_browser):
+    from pam.accounts.cashflow import record_cashflow
+    from tests.account_fixtures import accept,candidate
+    value=candidate(code='017641');value.update(period='2026-11',as_of='2026-11-06')
+    value['dca_changes'][0].update(amount=money('100'),frequency={'schema_version':1,'kind':'DAILY'},effective_date='2026-11-06',
+        purchase_terms={'schema_version':1,'channel':'MANAGER_OWN_DIRECT','fee_amount':'0'})
+    accepted,_=accept(strategy_browser,value)
+    plan=accepted['dca_plans'][0]['plan_id']
+    record_cashflow(owner=strategy_owner,value=command(generation=1,as_of_date='2026-11-06'))
+    record_cashflow(owner=strategy_owner,value=command('SIMULATION_PLAN',None,generation=2,key='enable-accrual',plan_id=plan,as_of_date='2026-11-06'))
+    first=record_cashflow(owner=strategy_owner,value=command('SIMULATED_INVESTMENT',None,generation=3,key='friday-accrual',plan_id=plan,as_of_date='2026-11-06'))
+    request=command('SIMULATED_INVESTMENT',None,generation=4,key='monday-accrual',plan_id=plan,as_of_date='2026-11-09')
+    monday=record_cashflow(owner=strategy_owner,value=request)
+    assert first['amount_minor']==10000
+    assert monday['amount_minor']==30000
+    assert '2026-11-07' in monday['label'] and '2026-11-09' in monday['label']
+    assert record_cashflow(owner=strategy_owner,value=request)==monday
+
+    from pam.backup.split_contract import projection
+    from pam.backup.calculation_closure import validate_personal_closure
+    from pam.backup.restore import RestoreInvalid
+    import sqlite3,json
+    from uuid import uuid4
+    with sqlite3.connect(connection.settings_dict['NAME']) as native:tables=projection(native)
+    validate_personal_closure(tables)
+    table=tables['accounts_cashflowevent'];columns=table['columns']
+    row=next(r for r in table['rows'] if r[columns.index('id')]==monday['id'].replace('-',''))
+    origins=json.loads(row[columns.index('label')][5:]);origins[0][0]=str(uuid4())
+    row[columns.index('label')]='DCA1:'+json.dumps(origins,separators=(',',':'))
+    with pytest.raises(RestoreInvalid):validate_personal_closure(tables)
+
+def test_unknown_purchase_fee_preserves_all_cash_and_original_natural_dates(strategy_owner,strategy_browser):
+    from pam.accounts.cashflow import record_cashflow
+    from pam.accounts.errors import ConfirmationError
+    from pam.accounts.models import CashflowEvent
+    from tests.account_fixtures import accept,candidate
+    value=candidate(code='017641');value.update(period='2026-11',as_of='2026-11-03')
+    value['dca_changes'][0].update(frequency={'schema_version':1,'kind':'DAILY'},effective_date='2026-11-03')
+    accepted,_=accept(strategy_browser,value);plan=accepted['dca_plans'][0]['plan_id']
+    record_cashflow(owner=strategy_owner,value=command(generation=1))
+    record_cashflow(owner=strategy_owner,value=command('SIMULATION_PLAN',None,generation=2,key='unknown-fee-enable',plan_id=plan))
+    with pytest.raises(ConfirmationError,match='DCA_FEE_REQUIRES_REVIEW'):
+        record_cashflow(owner=strategy_owner,value=command('SIMULATED_INVESTMENT',None,generation=3,key='unknown-fee-apply',plan_id=plan))
+    assert CashflowEvent.objects.count()==2

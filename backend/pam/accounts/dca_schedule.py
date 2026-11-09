@@ -1,0 +1,196 @@
+"""One pure dated accrual/application projection for budget, simulation and checks.
+
+Original natural dates retain the immutable revision that formed the amount.
+Only reviewed OPEN days release accumulated applications; unknown evidence is
+retained and blocks a later guessed execution. No weekday or fee fallback.
+"""
+from datetime import date, timedelta
+from decimal import Decimal
+from pam.core.values import INT64_MAX
+
+POLICY = 'DCA_NATURAL_ACCRUAL_V1'
+
+
+def revision_fact(row):
+    return dict(revision_id=str(row.pk),as_of_date=row.as_of_date.isoformat(),
+        effective_date=row.effective_date.isoformat(),active=row.active,amount_minor=row.amount_minor,
+        frequency_kind=row.frequency_kind,purchase_terms=row.purchase_terms)
+
+
+def project_schedule(revisions, start, end, calendar_status, *, enabled=None, execute_on=None):
+    from pam.jobs.cash_simulation import due_on
+    from .dca_purchase import purchase_quote
+    if type(start) is not date or type(end) is not date or end<start or (end-start).days>18600 or len(revisions)>4096:
+        raise ValueError('Bounded explicit DCA window required.')
+    applications, carry, unresolved, reasons, accrued = [], [], [], set(), {}
+    selected = None
+    for offset in range((end-start).days+1):
+        day=start+timedelta(days=offset)
+        eligible=[row for row in revisions if date.fromisoformat(row['as_of_date'])<=day]
+        if eligible:selected=eligible[-1]
+        if selected is None:continue
+        status=calendar_status(day)
+        if status not in ('OPEN','CLOSED','UNKNOWN'):raise ValueError('Explicit calendar status required.')
+        effective=date.fromisoformat(selected['effective_date'])
+        active=selected['active'] and selected['amount_minor']>0 and day>=effective
+        if enabled is not None:active=active and enabled(day,selected['revision_id'])
+        due=active and due_on(selected['frequency_kind'],effective,day,subscription_status=status)
+        if active and status=='UNKNOWN' and (due or selected['frequency_kind']=='WORKDAY'):
+            reasons.add('DCA_CALENDAR_UNKNOWN')
+            unresolved.append(dict(date=day.isoformat(),revision_id=selected['revision_id'],amount_minor=selected['amount_minor'],reason='DCA_CALENDAR_UNKNOWN'))
+        if due:
+            source=dict(date=day.isoformat(),revision_id=selected['revision_id'],amount_minor=selected['amount_minor'])
+            carry.append(source)
+            month=day.strftime('%Y-%m');accrued[month]=accrued.get(month,0)+selected['amount_minor']
+            if accrued[month]>INT64_MAX:raise ValueError('DCA amount exceeds exact bound.')
+        if status=='OPEN' and carry and not reasons and (execute_on is None or execute_on(day)):
+            gross=sum(row['amount_minor'] for row in carry)
+            if gross>INT64_MAX:raise ValueError('DCA amount exceeds exact bound.')
+            quote=purchase_quote(format(Decimal(gross)/100,'f'),selected.get('purchase_terms'))
+            application=dict(date=day.isoformat(),amount_minor=gross,revision_id=selected['revision_id'],
+                origins=carry,quote=quote,purchase_terms=selected.get('purchase_terms'))
+            applications.append(application)
+            carry=[]
+    if carry:unresolved.extend(dict(row,reason='DCA_CALENDAR_UNKNOWN' if reasons else 'DCA_NEXT_OPEN_PENDING') for row in carry)
+    return dict(policy=POLICY,state='UNKNOWN' if reasons else 'READY',applications=applications,
+        accrued_by_month=accrued,unresolved=unresolved,reasons=sorted(reasons))
+
+
+def plan_histories(owner_id, *, captured_at=None):
+    """Capture immutable histories, never use a later plan to rewrite old dates."""
+    from .models import DCAPlanRevision
+    rows=DCAPlanRevision.objects.filter(plan__owner_id=owner_id).select_related('plan__fund','plan__holding','confirmation').order_by('confirmation__published_generation')
+    if captured_at is not None:rows=rows.filter(created_at__lte=captured_at)
+    histories={}
+    for row in rows[:4097]:
+        plan=row.plan
+        group=histories.setdefault(str(plan.pk),dict(plan_id=str(plan.pk),module=plan.module,code=plan.fund.fund_code,
+            bucket=plan.holding.bucket if plan.holding_id else None,revisions=[]))
+        fact=revision_fact(row)
+        if plan.holding_id and plan.holding.archived_at is not None and (captured_at is None or plan.holding.archived_at<=captured_at):
+            # Archive writes its own inactive revision. Keep earlier accrual intact.
+            if row.created_at>=plan.holding.archived_at:fact['active']=False
+        group['revisions'].append(fact)
+    if sum(len(p['revisions']) for p in histories.values())>4096:raise ValueError('DCA history exceeds bound.')
+    return histories
+
+
+def simulation_schedule(plan, events, end, *, calendar_status=None):
+    from pam.market.trading_calendars import evaluate_dca_subscription
+    signals=[r for r in events if r['plan_id']==plan['plan_id'] and r['kind'] in ('SIMULATION_PLAN','DISABLE_SIMULATION_PLAN')]
+    if not signals:return None
+    start=date.fromisoformat(signals[0]['as_of_date'])
+    def enabled(day,revision):
+        eligible=[r for r in signals if date.fromisoformat(r['as_of_date'])<=day]
+        return bool(eligible and eligible[-1]['kind']=='SIMULATION_PLAN' and eligible[-1]['plan_revision_id']==revision)
+    return project_schedule(plan['revisions'],start,end,
+        (calendar_status or (lambda day:evaluate_dca_subscription(plan['module'],plan['code'],plan['bucket'],day).status)),enabled=enabled,
+        execute_on=lambda day:day==end or any(r['kind']=='SIMULATED_INVESTMENT' and r['plan_id']==plan['plan_id'] and r['as_of_date']==day.isoformat() for r in events))
+
+
+def source_label(application):
+    """Compact immutable source ranges; never silently truncate provenance."""
+    import json
+    ranges=[]
+    for row in application['origins']:
+        if ranges and ranges[-1][0]==row['revision_id'] and ranges[-1][3]==row['amount_minor'] and date.fromisoformat(row['date'])==date.fromisoformat(ranges[-1][2])+timedelta(days=1):
+            ranges[-1][2]=row['date']
+        else:ranges.append([row['revision_id'],row['date'],row['date'],row['amount_minor']])
+    value='DCA1:'+json.dumps(ranges,separators=(',',':'))
+    if len(value)>160:raise ValueError('DCA_SOURCE_REVIEW_REQUIRED')
+    return value
+
+
+def project_budget(plans, as_of, end, events, calendar_status):
+    """Calendar-aware amounts from real plans. Manual budget fields are ignored.
+
+    Accrual and application month are separate. Remaining reserves current-day
+    and future applications plus any not-yet-open carry, once; a simulated
+    application already debited today is excluded from the remaining reserve.
+    """
+    from calendar import monthrange
+    from .financial_state import add_months
+    first=as_of.replace(day=1)
+    start=add_months(first,-1)
+    end=end.replace(day=monthrange(end.year,end.month)[1])
+    months={}
+    month=first
+    while month<=end:
+        months[month.strftime('%Y-%m')]=dict(accrued_minor=0,application_minor=0,remaining_minor=0,state='READY',reasons=[])
+        month=add_months(month,1)
+    unresolved=[]
+    prepaid={}
+    for plan in plans:
+        result=project_schedule(plan['revisions'],start,end,lambda day:calendar_status(plan,day))
+        simulated={r['as_of_date'] for r in events if r['kind']=='SIMULATED_INVESTMENT' and r['plan_id']==plan['plan_id']}
+        for month,amount in result['accrued_by_month'].items():
+            if month in months:months[month]['accrued_minor']+=amount
+        for row in result['applications']:
+            month=row['date'][:7]
+            if month not in months:continue
+            if months[month]['application_minor'] is not None:months[month]['application_minor']+=row['amount_minor']
+            if months[month]['remaining_minor'] is not None and row['date']>=as_of.isoformat() and row['date'] not in simulated:months[month]['remaining_minor']+=row['amount_minor']
+        signals=[r for r in events if r['plan_id']==plan['plan_id'] and r['kind'] in ('SIMULATION_PLAN','DISABLE_SIMULATION_PLAN')]
+        if signals:
+            pending=simulation_schedule(plan,events,as_of,calendar_status=lambda day:calendar_status(plan,day))
+            origins=[origin for row in pending['applications'] if row['date']==as_of.isoformat() and row['date'] not in simulated for origin in row['origins']]
+            origins.extend(r for r in pending['unresolved'] if r['reason']=='DCA_NEXT_OPEN_PENDING')
+            pending_ids={(r['revision_id'],r['date']) for r in origins}
+            old_reserve=sum(source['amount_minor'] for row in result['applications'] if row['date']>=as_of.isoformat()
+                and row['date'][:7]==as_of.strftime('%Y-%m') and row['date'] not in simulated for source in row['origins'] if source['date']<=as_of.isoformat())
+            old_reserve+=sum(row['amount_minor'] for row in result['unresolved'] if row['reason']=='DCA_NEXT_OPEN_PENDING' and row['date']<=as_of.isoformat() and row['date'][:7]==as_of.strftime('%Y-%m'))
+            current=months[as_of.strftime('%Y-%m')]
+            if pending['state']=='UNKNOWN':
+                current.update(state='UNKNOWN',application_minor=None,remaining_minor=None,reasons=pending['reasons'])
+            elif current['remaining_minor'] is not None:
+                current['remaining_minor']+=sum(r['amount_minor'] for r in origins)-old_reserve
+                for row in result['applications']:
+                    if row['date'][:7]>as_of.strftime('%Y-%m'):
+                        key=row['date'][:7]
+                        prepaid[key]=prepaid.get(key,0)+sum(r['amount_minor'] for r in row['origins'] if (r['revision_id'],r['date']) in pending_ids)
+        for row in result['unresolved']:
+            if row['date'][:7] not in months:continue
+            unresolved.append(dict(row,plan_id=plan['plan_id']))
+            target=months[row['date'][:7]]
+            if row['reason']=='DCA_CALENDAR_UNKNOWN':
+                target.update(state='UNKNOWN',application_minor=None,remaining_minor=None)
+                target['reasons']=['DCA_CALENDAR_UNKNOWN']
+            elif target['remaining_minor'] is not None:
+                # End-of-window carry is reserved once in its source month.
+                target['remaining_minor']+=row['amount_minor']
+        if result['state']=='UNKNOWN':
+            unknown_month=min(r['date'][:7] for r in result['unresolved'] if r['reason']=='DCA_CALENDAR_UNKNOWN')
+            for key,target in months.items():
+                if key<unknown_month:continue
+                target.update(state='UNKNOWN',application_minor=None,remaining_minor=None,reasons=result['reasons'])
+    for key,row in months.items():
+        row['reserve_minor']=None if row['application_minor'] is None else row['application_minor']-prepaid.get(key,0)
+        if any(value is not None and not 0<=value<=INT64_MAX for field,value in row.items() if field.endswith('_minor')):
+            raise ValueError('DCA budget exceeds exact nonnegative bounds.')
+    return dict(policy=POLICY,as_of=as_of.isoformat(),months=months,unresolved=unresolved)
+
+
+def capture_budget(owner_id, as_of, *, captured_at=None, events=(), end=None):
+    from calendar import monthrange
+    from pam.market.trading_calendars import evaluate_dca_subscription
+    if end is None:end=as_of.replace(day=monthrange(as_of.year,as_of.month)[1])
+    plans=list(plan_histories(owner_id,captured_at=captured_at).values())
+    from pam.market.calendar_runtime import snapshot_context
+    with snapshot_context(captured_at):
+        return project_budget(plans,as_of,end,events,
+            lambda plan,day:evaluate_dca_subscription(plan['module'],plan['code'],plan['bucket'],day).status)
+
+
+def source_dates(label, amount_minor):
+    import json
+    if not isinstance(label,str) or not label.startswith('DCA1:'):return None
+    rows=json.loads(label[5:]);sources=[]
+    if not isinstance(rows,list) or not rows:raise ValueError('DCA source ranges required.')
+    for revision,start,end,minor in rows:
+        from uuid import UUID
+        if str(UUID(revision))!=revision or type(minor) is not int or minor<=0:raise ValueError('Invalid DCA sources.')
+        first,last=date.fromisoformat(start),date.fromisoformat(end)
+        if last<first or (last-first).days>18600:raise ValueError('Invalid DCA source dates.')
+        sources.extend((revision,(first+timedelta(days=n)).isoformat(),minor) for n in range((last-first).days+1))
+    if sum(r[2] for r in sources)!=amount_minor or len({r[1] for r in sources})!=len(sources):raise ValueError('DCA source total differs.')
+    return sources

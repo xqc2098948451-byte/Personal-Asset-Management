@@ -31,7 +31,7 @@ def test_financial_state_capture_is_opt_in_and_immutable_at_valuation_cutoff(str
     from pam.core.transactions import read_generation
     row=save_financial_state(strategy_owner,state(),None,read_generation(),'test-state')
     capture=capture_inputs(owner_id=strategy_owner.pk,strategy_version_id=StrategyVersion.objects.get(source='INITIAL').pk,owners=OwnerRegistry(),valuation_date=date(2026,11,8),
-        valuation_at=datetime(2026,11,8,23,0,tzinfo=timezone.utc),financial_state_enabled=True,data_status='FRESH')
+        valuation_at=datetime.now(timezone.utc),financial_state_enabled=True,data_status='FRESH')
     import json
     p=json.loads(capture.manifest)
     assert p['financial_state']['id']==str(row.pk)
@@ -61,7 +61,7 @@ def test_real_coupon_capture_and_archive_bind_the_settled_bond_code(strategy_own
     result=post(strategy_browser,'/api/v1/manual-confirmations/commit/',commit_body(binding),'coupon-received')
     assert result.status_code==201,result.content
     capture=capture_inputs(owner_id=strategy_owner.pk,strategy_version_id=StrategyVersion.objects.get(source='INITIAL').pk,
-        owners=OwnerRegistry(),valuation_date=date(2026,11,3),valuation_at=datetime(2026,11,8,23,tzinfo=timezone.utc),
+        owners=OwnerRegistry(),valuation_date=date(2026,11,3),valuation_at=datetime.now(timezone.utc),
         data_status='FRESH',calculation_closure_enabled=True,financial_state_enabled=True)
     manifest=json.loads(capture.manifest)
     assert manifest['settled_bond_coupons'][0]['code']=='250420'

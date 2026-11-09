@@ -36,6 +36,7 @@ def _project_cashflow(snapshot, valuation_date):
     plans = {}
     pending, reconciled, actual, seen, simulation_dates = {}, set(), [], set(), set()
     previous_date, previous_generation = None, 0
+    accrued_sources = set()
     fields = {'id', 'kind', 'as_of_date', 'amount_minor', 'label', 'simulation_id',
               'actual_revision_id', 'plan_id', 'plan_revision_id', 'generation'}
     for row in events:
@@ -105,7 +106,15 @@ def _project_cashflow(snapshot, valuation_date):
                 plan = plans.get(row.get('plan_id'))
                 if plan is None or not plan['enabled'] or not row.get('plan_revision_id') or minor <= 0:
                     raise ValueError('Simulation plan is unset or disabled.')
-                if plan['plan_revision_id'] != row['plan_revision_id'] or plan['amount'] != value:
+                from .dca_schedule import source_dates
+                sources = source_dates(row['label'], minor)
+                if sources:
+                    for revision, original_day, original_minor in sources:
+                        identity = (row['plan_id'], original_day)
+                        if original_day > row['as_of_date'] or identity in accrued_sources:
+                            raise ValueError('DCA natural date already consumed or future.')
+                        accrued_sources.add(identity)
+                if plan['plan_revision_id'] != row['plan_revision_id'] or (sources is None and plan['amount'] != value):
                     raise ValueError('Simulation plan revision or amount requires explicit reenable.')
                 simulation_date = (row['plan_id'], row['as_of_date'])
                 if simulation_date in simulation_dates:
@@ -281,6 +290,27 @@ def record_cashflow(*, owner, value, write_guard=None):
                     for plan in projected['simulation_plans']):
                 raise ConfirmationError('CASH_SIMULATION_UNSET', 409)
             _require_calendar(selected_plan.plan, business_date)
+            from .dca_schedule import plan_histories, simulation_schedule, source_label
+            history = plan_histories(owner.pk).get(plan_id)
+            schedule = simulation_schedule(history, snapshot['events'], business_date) if history else None
+            applications = [r for r in (schedule or {}).get('applications', []) if r['date'] == business_date.isoformat()]
+            if not applications and selected_plan.frequency_kind != 'DAILY' and schedule and schedule['state'] == 'READY':
+                # Preserve the explicit one-off simulation command for existing
+                # weekly/monthly plans; automated jobs still use their due dates.
+                from .dca_purchase import purchase_quote
+                quote=purchase_quote(format(Decimal(selected_plan.amount_minor)/100,'f'),selected_plan.purchase_terms)
+                applications = [dict(amount_minor=selected_plan.amount_minor,quote=quote,origins=[dict(
+                    revision_id=str(selected_plan.pk),date=business_date.isoformat(),amount_minor=selected_plan.amount_minor)])]
+            if schedule is None or schedule['state'] != 'READY' or len(applications) != 1:
+                raise ConfirmationError('DCA_SCHEDULE_REQUIRES_REVIEW', 409)
+            application = applications[0]
+            if application['quote'] is None:
+                raise ConfirmationError('DCA_FEE_REQUIRES_REVIEW', 409)
+            event_amount = application['amount_minor']
+            try:
+                event_label = source_label(application)
+            except ValueError:
+                raise ConfirmationError('DCA_SOURCE_REVIEW_REQUIRED', 409) from None
         if terminal:
             source = next((row for row in snapshot['events'] if row['id'] == simulation), None)
             if source is None or source['kind'] != 'SIMULATED_INVESTMENT':
@@ -291,7 +321,7 @@ def record_cashflow(*, owner, value, write_guard=None):
             from .models import DCAPlanRevision
             selected_plan = DCAPlanRevision.objects.get(pk=source['plan_revision_id'], plan__owner=owner)
         row = CashflowEvent(id=uuid4(), owner=owner, kind=kind, as_of_date=business_date,
-            amount_minor=event_amount, label=label, simulation_id=simulation, actual_revision_id=actual,
+            amount_minor=event_amount, label=event_label if kind == 'SIMULATED_INVESTMENT' else label, simulation_id=simulation, actual_revision_id=actual,
             plan=selected_plan.plan if selected_plan else None, plan_revision=selected_plan,
             idempotency_key=key, request_hash=request_hash,
             published_generation=value['base_generation'] + 1)

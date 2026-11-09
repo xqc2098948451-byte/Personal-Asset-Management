@@ -16,11 +16,20 @@ def net_asset_amount(gross_minor,state):
     return None if gross_minor is None or principal is None else gross_minor-principal
 
 
-def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*,settled_coupons=()):
+def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*,settled_coupons=(),dca_budget=None):
     if state is None:
         return dict(state='UNKNOWN',reason='FINANCIAL_STATE_UNSET',payments=[])
     state=normalize_financial_state(state)
     principal=outstanding_principal(state)
+    if ('salary_balance_month' in state or dca_budget is not None) and state['include_cash'] and state['salary_minor'] != 0 and (
+            state.get('salary_balance_month') != as_of.strftime('%Y-%m') or state['salary_in_balance'] is None):
+        return dict(state='UNKNOWN',reason='CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED',payments=[],outstanding_principal_minor=principal)
+    # Old captures keep their original manual-budget meaning. New captures bind
+    # an authoritative plan/calendar projection and never consult those fields.
+    if dca_budget is not None:
+        current=dca_budget['months'].get(as_of.strftime('%Y-%m'),{})
+        state={**state,'monthly_dca_minor':current.get('application_minor'),
+            'remaining_dca_minor':current.get('remaining_minor'),'remaining_dca_month':as_of.strftime('%Y-%m')}
     missing=(principal is None or fixed_expense is None or state['monthly_dca_minor'] is None
         or state['remaining_dca_minor'] is None or state['remaining_dca_month']!=as_of.strftime('%Y-%m')
         or (state['include_cash'] and (cash_balance is None or state['salary_minor'] is None or state['salary_day'] is None))
@@ -43,10 +52,14 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*
     month=as_of.replace(day=1)
     while month<=end:
         if month>as_of:
-            events.append((month,-1,-fixed_expense-state['monthly_dca_minor'],None,None))
+            budget=state['monthly_dca_minor'] if dca_budget is None else dca_budget['months'].get(month.strftime('%Y-%m'),{}).get('reserve_minor',dca_budget['months'].get(month.strftime('%Y-%m'),{}).get('application_minor'))
+            if budget is None:return dict(state='UNKNOWN',reason='DCA_CALENDAR_BUDGET_UNKNOWN',payments=[],outstanding_principal_minor=principal)
+            events.append((month,-1,-fixed_expense-budget,None,None))
         if state['include_cash']:
             salary=add_months(date(month.year,month.month,1),0).replace(day=min(state['salary_day'],
                 __import__('calendar').monthrange(month.year,month.month)[1]))
+            if 'salary_balance_month' in state and month==as_of.replace(day=1) and not state['salary_in_balance']:
+                salary=max(salary,as_of)
             if salary>=as_of and not (month==as_of.replace(day=1) and state['salary_in_balance']):
                 events.append((salary,1,state['salary_minor'],None,None))
         month=add_months(month,1)

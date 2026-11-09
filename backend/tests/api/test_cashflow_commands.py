@@ -61,6 +61,7 @@ def test_command_context_tracks_current_plan_opt_in_and_unclosed_simulation_ids(
     from tests.account_fixtures import accept, candidate, revise
     from pam.core.transactions import read_generation
     value = candidate(code='017641')
+    value['dca_changes'][0]['purchase_terms'] = dict(schema_version=1,channel='MANAGER_OWN_DIRECT',fee_amount='0')
     value.update(period='2026-11', as_of='2026-11-03')
     accepted, _ = accept(strategy_browser, value)
     plan_id = accepted['dca_plans'][0]['plan_id']

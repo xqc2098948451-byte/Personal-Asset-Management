@@ -14,8 +14,22 @@ def serialize(row):
 def state(request):
     if request.GET:
         raise ConfirmationError()
-    row=FinancialStateRevision.objects.filter(owner=request.user).order_by('-published_generation').first()
-    return _response(request,serialize(row))
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from pam.accounts.dca_schedule import capture_budget
+    from pam.accounts.cashflow import snapshot_cashflow
+    day=datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    from django.db import transaction
+    from pam.accounts.models import CashPosition,CashPositionRevision
+    from pam.accounts.confirmation import current_revision
+    with transaction.atomic():
+        row=FinancialStateRevision.objects.filter(owner=request.user).order_by('-published_generation').first()
+        fixed=[]
+        for position in CashPosition.objects.filter(owner=request.user):
+            revision=current_revision(position,CashPositionRevision,'position')
+            if revision and revision.cash_kind=='FIXED_EXPENSE':fixed.append(revision.amount_minor)
+        return _response(request,serialize(row),dca_budget=capture_budget(request.user.pk,day,events=snapshot_cashflow(request.user.pk,day)['events']),
+            monthly_fixed_expense_minor=sum(fixed) if fixed else None)
 
 
 @endpoint('POST')

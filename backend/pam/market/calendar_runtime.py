@@ -12,9 +12,25 @@ _cache=None
 _loaded_at=None
 _last_error=None
 _archive=ContextVar('official_calendar_archive',default=None)
+_snapshot_at=ContextVar('official_calendar_snapshot_at',default=None)
+_snapshot_calendars=ContextVar('official_calendar_snapshot_calendars',default=None)
 
 
 class Snapshot(list):pass
+
+
+@contextmanager
+def snapshot_context(at):
+    """Bind nested fund/calendar reads to one immutable valuation cutoff."""
+    if at is not None:
+        from pam.core.values import require_utc
+        require_utc(at)
+    token=_snapshot_at.set(at)
+    cache_token=_snapshot_calendars.set({})
+    try:yield
+    finally:
+        _snapshot_calendars.reset(cache_token)
+        _snapshot_at.reset(token)
 
 
 @contextmanager
@@ -147,6 +163,15 @@ def _base(identifier, rows):
 
 
 def resolve(identifier,*,at=None,fresh=False):
+    if at is None:at=_snapshot_at.get()
+    cache=_snapshot_calendars.get()
+    if cache is None or fresh:return _resolve(identifier,at=at,fresh=fresh)
+    key=(identifier,at)
+    if key not in cache:cache[key]=_resolve(identifier,at=at,fresh=False)
+    return cache[key]
+
+
+def _resolve(identifier,*,at=None,fresh=False):
     from .trading_calendars import CALENDARS,intersect_calendars
     if not enabled():return CALENDARS.get(identifier)
     if at is not None:

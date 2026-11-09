@@ -108,3 +108,12 @@ def test_historical_sge_night_payload_replays_after_later_emergency_closure(monk
     monkeypatch.setattr(runtime,'read_revisions',lambda at:(_ for _ in()).throw(AssertionError('LIVE_ORM_FORBIDDEN')))
     with runtime.archive_context({'market_calendarrevision':{},'market_calendardocument':{},'market_calendarcheck':{}}):
         validate_snapshot(SimpleNamespace(feed_key='SGE_AU9999',captured_at=captured,payload=payload,payload_hash=digest(payload)))
+
+def test_snapshot_context_keeps_later_calendar_notice_out_of_historical_budget(monkeypatch):
+    old=revision('cn_sse',2026)
+    newer=revision('cn_sse',2026,closed=['2026-11-09'])
+    newer.observed_at=datetime(2026,11,9,tzinfo=timezone.utc)
+    runtime=activate(monkeypatch,[newer,old])
+    with runtime.snapshot_context(datetime(2026,11,8,tzinfo=timezone.utc)):
+        assert calendars.evaluate_calendar('cn_sse_fund_subscription',date(2026,11,9)).status=='OPEN'
+    assert calendars.evaluate_calendar('cn_sse_fund_subscription',date(2026,11,9)).status=='CLOSED'

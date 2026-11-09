@@ -23,7 +23,8 @@ def expected_manifest():
         tenor_weights={str(key):str(value) for key,value in TENOR_WEIGHTS},
         yield_host='www.chinamoney.com.cn', yield_request_budget=6, yield_batches_per_local_day=1,
         yield_window='17:15:00-19:00:00 Asia/Shanghai', yield_existing_job='bond-contract-refresh',
-        cash_existing_job='valuation-risk-refresh', personal_inputs='UNSET_UNTIL_EXPLICIT_OWNER_ENTRY',
+        cash_existing_job='valuation-risk-refresh',dca_schedule_policy='DCA_NATURAL_ACCRUAL_V1',
+        cash_calibration_policy='DATED_ACCOUNT_BALANCE_EXPLICIT_MONTHLY_SALARY_V1', personal_inputs='UNSET_UNTIL_EXPLICIT_OWNER_ENTRY',
         original_profile_jobs_budgets_month_and_failures_preserved=True)
 
 

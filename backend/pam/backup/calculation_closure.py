@@ -76,6 +76,7 @@ def validate_personal_closure(tables):
         owners = {row['id'] for row in _records(tables, 'auth_user')}
         plans = {row['id']: row for row in _records(tables, 'accounts_dcaplan')}
         plan_revisions = {row['revision_id']: row for row in _records(tables, 'accounts_dcaplanrevision')}
+        confirmations = {row['id']: row for row in _records(tables, 'accounts_accountconfirmation')}
         events = {}
         state_rows = _records(tables, 'core_systemstate')
         maximum_generation = state_rows[0]['data_generation'] if len(state_rows) == 1 else -1
@@ -117,6 +118,17 @@ def validate_personal_closure(tables):
                     raise ValueError('Cashflow plan closure missing')
                 CashflowEvent._meta.get_field('plan').set_cached_value(obj, SimpleNamespace(owner_id=plan['owner_id']))
                 CashflowEvent._meta.get_field('plan_revision').set_cached_value(obj, SimpleNamespace(plan_id=UUID(revision['plan_id'])))
+                if obj.kind=='SIMULATED_INVESTMENT':
+                    from pam.accounts.dca_schedule import source_dates
+                    sources=source_dates(obj.label,obj.amount_minor)
+                    for source_id,source_day,amount in sources or ():
+                        source=plan_revisions.get(UUID(source_id).hex)
+                        if (source is None or source['plan_id']!=row['plan_id'] or not source['active']
+                                or source['amount_minor']!=amount or source['as_of_date']>source_day
+                                or source['effective_date']>source_day
+                                or confirmations.get(source['confirmation_id'],{}).get('published_generation',maximum_generation)>=obj.published_generation):
+                            raise ValueError('DCA original natural date/revision amount differs')
+
             obj.clean()
             by_owner[obj.owner_id].append(obj)
         for owner, values in by_owner.items():

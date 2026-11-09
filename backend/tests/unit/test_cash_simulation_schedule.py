@@ -46,3 +46,11 @@ def test_workday_plan_uses_its_fund_subscription_calendar(module, code, bucket, 
         'frequency_kind': 'WORKDAY', 'effective_date': '2026-01-01',
         'module': module, 'code': code, 'bucket': bucket}]
     assert bool(eligible_plans(projected, plans, day)) is expected
+
+def test_simulation_permission_must_match_purchase_channel_and_never_clip_limits():
+    from pam.jobs.cash_simulation import permission_reason
+    direct=dict(purchase_terms={'channel':'MANAGER_OWN_DIRECT'})
+    other=dict(purchase_terms={'channel':'OTHER'})
+    assert permission_reason(direct,dict(state='NORMAL',channel='ALL_CHANNELS')) is None
+    assert permission_reason(other,dict(state='NORMAL',channel='MANAGER_OWN_DIRECT'))=='DCA_PURCHASE_CHANNEL_REQUIRES_REVIEW'
+    assert permission_reason(direct,dict(state='CONSTRAINED',channel='ALL_CHANNELS',limit_text='100'))=='DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'

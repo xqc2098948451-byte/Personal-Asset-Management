@@ -146,7 +146,6 @@ def capture_check(revision, baseline, report):
         if len(history) > 4096:
             unknown_calendar = True
         elif history and (revision.as_of_date - day).days <= 366:
-            from pam.jobs.cash_simulation import due_on
             from pam.market.trading_calendars import evaluate_dca_subscription
             earliest = min(max(row.as_of_date, row.effective_date) for row in history)
             # Carry applications whose confirmation falls after the baseline,
@@ -166,27 +165,15 @@ def capture_check(revision, baseline, report):
                 day -= timedelta(days=1)
             if remaining and day >= earliest:
                 unknown_calendar = True
-            while day < revision.as_of_date:
-                day += timedelta(days=1)
-                eligible = [row for row in history if row.as_of_date <= day]
-                if not eligible:
-                    continue
-                selected = eligible[-1]
-                if not selected.active or not selected.amount_minor or selected.effective_date > day:
-                    continue
-                decision = evaluate_dca_subscription(holding.module, holding.fund.fund_code, holding.bucket, day)
-                due = due_on(selected.frequency_kind, selected.effective_date, day, subscription_status=decision.status)
-                if decision.status == 'UNKNOWN' and (due or selected.frequency_kind == 'WORKDAY'):
-                    unknown_calendar = True
-                if decision.status == 'OPEN' and due:
-                    from .dca_purchase import purchase_quote
-                    # Owner-selected estimate: the latest summary saved with
-                    # this plan may also price applications before publication.
-                    quote=purchase_quote(format(Decimal(selected.amount_minor)/100,'f'),selected.purchase_terms)
-                    applications.append(dict(date=day.isoformat(), amount=str(Decimal(selected.amount_minor) / 100),
-                        plan_revision_id=str(selected.pk),purchase_terms=selected.purchase_terms,
-                        fee=None if quote is None else dict(kind=quote['kind'],
-                            value=quote['value'] if quote['kind']=='RATE' else quote['fee'])))
+            from .dca_schedule import project_schedule, revision_fact
+            schedule=project_schedule([revision_fact(row) for row in history],day+timedelta(days=1),revision.as_of_date,
+                lambda on:evaluate_dca_subscription(holding.module,holding.fund.fund_code,holding.bucket,on).status)
+            unknown_calendar=unknown_calendar or schedule['state']=='UNKNOWN'
+            for item in schedule['applications']:
+                quote=item['quote']
+                applications.append(dict(date=item['date'],amount=format(Decimal(item['amount_minor'])/100,'f'),
+                    plan_revision_id=item['revision_id'],origins=item['origins'],purchase_terms=item['purchase_terms'],
+                    fee=None if quote is None else dict(kind=quote['kind'],value=quote['value'] if quote['kind']=='RATE' else quote['fee'])))
         # Each application keeps its selected revision's fee. Later channel or
         # fee edits never retrospectively price a previous month's applications.
         prediction = forecast(module=holding.module, code=holding.fund.fund_code, bucket=holding.bucket,
