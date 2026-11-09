@@ -66,8 +66,8 @@
     },
     {
       "id": "holdings",
-      "revision": 8,
-      "summary": "体验修复本地完成：无估值仍可正式添加，异常不冒充空账户；保存回执按用户/确认id/发布代次保留，足够新捕获后撤下。预览与类别用词精简，History未改；本轮静态发布待独审与现场核验。",
+      "revision": 9,
+      "summary": "体验修复01bd44c已静态发布：无估值仍可添加，异常不冒充空账户；待估值回执按用户/确认id/代次保留。公网已读验添加/筛选，正式写入仅隔离测试，History不改。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -86,7 +86,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -100,8 +100,8 @@
     },
     {
       "id": "finance",
-      "revision": 11,
-      "summary": "金融计算规则和后端实现未改；本轮复核UI只调整输入保存、冲突恢复和试算原因表达。不会用前端新输入重算旧捕获，来源未知和整体成本/风险边界保留；真实用户金融提交仍另待验。",
+      "revision": 12,
+      "summary": "金融后端、公式和捕获未改；体验UI01bd44c已发布并只读复验保存状态、试算资料与业务原因表达。真实个人金融提交未测试，来源未知、整体成本和风险边界保留。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -136,8 +136,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 8,
-      "summary": "本地修复收入900ms批量自动保存、当前组真实状态/会话草稿、双向CAS冲突合并及未知请求原键重试。现金校对焦点/错误/安全关闭和双口径提示通过；不改账户/账本事实或覆盖公式，本轮发布待验。",
+      "revision": 9,
+      "summary": "体验UI01bd44c已发布：收入900ms批量自动保存、组内状态/会话草稿、双向CAS及未知原键重试；现金校对焦点/Escape/回焦与双口径提示公网只读通过。真实写入仅隔离测试，公式不改。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -155,7 +155,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -169,8 +169,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 13,
-      "summary": "公网登录只读走查后修复canonical /login、首次录入/待估值回执、参数保存、校对无障碍、390/768溢出与监控处理指引。287定向+5浏览器通过，lint/类型/build通过；后端/History未改，静态部署待验。",
+      "revision": 14,
+      "summary": "01bd44c静态UI已发布；287定向+5隔离浏览器及lint/类型/build通过。公网20路径TLS/哈希与认证保护、已登录主要页、390/768及校对键盘复验通过；后端和History未改，来源/备份缺项保留。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -192,7 +192,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -206,8 +206,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 8,
-      "summary": "11-09限定发布发生约15分钟保护中断，已由SQLite自身pager恢复未提交日志并前向恢复3core/5timer、lease101；无备份导入/crypto/手删journal，旧STOP与失败保留。原到期timer恢复为11-29 16:08:51.590327Z。监测DB OK但overall/backup仍UNKNOWN，日常加密备份/独立副本及正式Gate未新增通过。",
+      "revision": 9,
+      "summary": "11-09早前保护恢复与旧STOP/失败保留，3core/5timer及lease101、DB完整性正常，S/E不变。晚间体验UI仅切Caddy静态root；一次切换失败已退回原站并保留三次Caddy重启，新UUID发布成功。backend/备份/UNKNOWN及Gate边界不改。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -233,14 +233,15 @@
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/abc-dividend-repair-20261109.json"
+          "docs/evidence/abc-dividend-repair-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 10,
-      "summary": "索引工具未改；本轮记录产品走查、本地287定向/5浏览器与前端待发布状态，金融事实和现场验证分开。运行generate/check及任务初始0ef05b2增量检查，不以本地通过替代上线。",
+      "revision": 11,
+      "summary": "索引工具未改；本轮分别记录实现、本地287定向/5浏览器、01bd44c静态部署及公网只读证据，保留失败链和混合后端版本。运行generate/check及0ef05b2增量检查，不将UI通过替代来源/金融提交验收。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -261,7 +262,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PENDING",
+        "deployment": "DEPLOYED",
         "verification": "VERIFIED"
       },
       "evidence": {
@@ -324,8 +325,8 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-08",
-    "summary": "2026-11-08 22:39北京时间金融前后端64345ce已发布；3服务/5timer、唯一generation96、DB/FK、新policy自然估值和严格公网TLS通过。备份入口已覆盖schema18，新日备份/真实用户操作待验；历史失败、LOCAL_ONLY/UNKNOWN和40/44/WU042/S/E保留。",
+    "as_of": "2026-11-09",
+    "summary": "体验前端01bd44c已静态发布并通过20公网TLS/资源/认证路径及已登录只读复验；web等保留4d4a5ece、scheduler保留8aaba7f4不同manifest。3core/5timer/lease101/DB检查正常；旧失败、备份UNKNOWN、40/44/WU042与S/E保持，未新增Gate通过。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -335,7 +336,9 @@
       "docs/DEVELOPMENT_STATUS.md",
       "docs/evidence/backup-isolation-20261108.json",
       "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-      "docs/evidence/financial-release-20261108.json"
+      "docs/evidence/financial-release-20261108.json",
+      "docs/evidence/product-experience-repair-20261109.json",
+      "docs/evidence/abc-dividend-repair-20261109.json"
     ]
   },
   "open_work": [
@@ -374,16 +377,16 @@
     },
     {
       "id": "asset-workspace-release",
-      "status": "PENDING",
-      "summary": "实现和本地定向核验进行中；最终集成、main推送、七角色manifest/策略0006与scope CAS、静态资源、自然估值及真实服务核验尚待，不能以本地通过替代发布。",
+      "status": "PARTIAL",
+      "summary": "此前4d4a5ece工作区与策略0006已按实际回执部署，六期限组由自然估值捕获；后续scheduler独立到8aaba7f4，体验静态前端到01bd44c。新schema日备份与真实个人操作验收仍待，旧失败不清除。",
       "refs": [
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ]
     },
     {
       "id": "product-experience-release",
-      "status": "PENDING",
-      "summary": "本地实现与定向/浏览器验证通过；独立审查、串行main推送、受审静态发布和同状态公网复验待完成，不操作不同manifest运行角色。",
+      "status": "DEPLOYED",
+      "summary": "体验前端01bd44c普通推送main并仅切静态root；287定向/5隔离浏览器、独审、20公网路径和已登录只读复验已完成。真实个人金融写入未测试；既有来源/备份问题保留。",
       "refs": [
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ]
@@ -438,7 +441,7 @@
       "frontend": "71634a98e6cbf17b629c966aa08fa5cf3d69182a5b37d2f5e670eccd4b7596d0",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "bd6bf1bf2d0a7fb5d95a7b0baeed092f0d8f0d542afe7cb4b4262be547603591"
+      "references": "88ed5a77ab1af3f3104338ed987c937a200beb7098b90fc0954d863a0c7f1c43"
     }
   }
 }
