@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 10,
-      "summary": "11-09农行/红利限定修复：原生离线证实48线程令Page.enable超时，96线程峰值73且无pids拒绝，ABC单lane调整96、父池不变；红利保存内误调用完整guard产生嵌套短事务，已分离事务外完整检查与事务内窗口/fence。25项定向通过；修复尚未发布、真实采集入库仍待验。旧失败/S/E保持。",
+      "revision": 11,
+      "summary": "仅scheduler前向部署8aaba/fea：ABC线程上限48→96，原生离线renderer通过；真实报价待11月10日09:30合法槽。红利事务guard修复，19点自然已30父组成功/31资料/72新份额NAV（业务11月6日），整轮19:15截止TIMEOUT及1通用解析失败保留，未全覆盖147份额。其它范围/排期不变。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -39,7 +39,8 @@
         "docs/implementation/CALENDAR-BOUND-SCHEDULE-CAPACITY-20261107.md",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -197,8 +198,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 7,
-      "summary": "策略0006/scope1→2已原子迁移，7角色共用4d4a5ece/6fcda1ea manifest，DB91及完整性/FK0通过；3core/5timer/租约交接恢复。原R5探针误报保护与STOP保留，独立forward恢复成功；新schema自然日加密备份另待，原S/E/资源不变。",
+      "revision": 8,
+      "summary": "11-09限定发布发生约15分钟保护中断，已由SQLite自身pager恢复未提交日志并前向恢复3core/5timer、lease101；无备份导入/crypto/手删journal，旧STOP与失败保留。原到期timer恢复为11-29 16:08:51.590327Z。监测DB OK但overall/backup仍UNKNOWN，日常加密备份/独立副本及正式Gate未新增通过。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -223,7 +224,8 @@
         "as_of": "2026-11-09",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/abc-dividend-repair-20261109.json"
         ]
       }
     },
@@ -411,7 +413,7 @@
       "frontend": "8b02bd662ccf27d887f4fe722cde627d1e7ff89d3a68d1f3ea4ce3572434029b",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "07937f09efdb2f8b6b082dadc29b2c19127af3b33ad44c5d8c49e93d2eb855ff"
+      "references": "62cf35ed30d159e5533c8b48e63bbb13a11e941e3f4c013d1766d40cfbfa0ca0"
     }
   }
 }

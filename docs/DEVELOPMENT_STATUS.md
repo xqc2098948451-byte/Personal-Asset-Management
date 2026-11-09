@@ -3191,3 +3191,13 @@ SOURCE closure wave5 (2026-10-14): from reviewed main03a6fe7, [增补与门槛](
 - 定向25项通过；三个保留EID原文在隔离迁移库可发布3资料/8 NAV，未发HTTP。不能据此声称现场修复完成。
 - 部署及实际来源验证待本次精确清单独审；不全量测试、不关机、不清失败、不改来源/日常排期/预算/原月窗。正式40/44与WU042状态保持。
 - 证据：[限定修复回执](evidence/abc-dividend-repair-20261109.json)、[执行计划](superpowers/plans/2026-11-09-abc-dividend-collection-repair.md)。
+
+
+### 2026-11-09 19:17 农行/红利修复已发布，真实验收部分完成
+
+- scheduler已前向到`8aaba7f4/fea0ce28`；其它角色与UI保持`4d4a5ece/6fcda1ea`，16定义/15启用、91迁移不变。
+- 红利19点自然轮次已有30父组成功、31资料和72个新份额NAV入库，业务日期11月6日。恢复后19:05才开始，19:15截止整轮FAILED/TIMEOUT；1父组PARSE_FAILED的保留原文资料/NAV离线解析通过，原捕获异常未留具体原因，不能认定来源格式故障。147份额仍未全覆盖，后续遵守原排期。
+- 农行48→96线程修复已发布并通过原生离线renderer验证；未越过09:30–17:30排期强抓，11月10日09:30真实调度仍待核验。旧当日8次NETWORK及1漏槽保留。
+- 发布发生约15分钟保护中断，已由受限SQLite自身pager恢复及独审前向恢复处理；没有备份导入/crypto/手删journal。旧失败/STOP保留，3core/5timer、真实lease101、完整性/外键和HTTPS均已核验恢复。
+- 25项定向测试及受限现场证明通过；无全量测试、无关机。正式40/44、WU042 IN_TRIAL_ACCEPTANCE_PENDING和原S/E保持，overall/backup UNKNOWN及其它未闭环项不自动改变。
+- 详情：[修复与恢复记录](implementation/ABC-DIVIDEND-REPAIR-20261109.md)、[证据摘要](evidence/abc-dividend-repair-20261109.json)。
