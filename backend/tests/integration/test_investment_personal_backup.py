@@ -21,8 +21,10 @@ def test_investment_receipt_and_cash_round_trip_with_native_guards(strategy_owne
     from pam.market.retention import OwnerRegistry
     from pam.strategy.models import StrategyVersion
     from datetime import date,datetime,timezone
+    # Capture after the revision is written; a past cutoff correctly excludes it.
+    captured_at = datetime.now(timezone.utc)
     capture=capture_inputs(owner_id=strategy_owner.pk,strategy_version_id=StrategyVersion.objects.get(source='INITIAL').pk,
-        owners=OwnerRegistry(),valuation_date=date(2026,11,8),valuation_at=datetime(2026,11,8,23,tzinfo=timezone.utc),
+        owners=OwnerRegistry(),valuation_date=date(2026,11,8),valuation_at=captured_at,
         data_status='FRESH',calculation_closure_enabled=True,financial_state_enabled=True)
     calculated=calculate(capture)
     import json
