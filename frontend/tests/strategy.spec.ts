@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 import { spawn, spawnSync, execFileSync } from 'node:child_process'
 import type { ChildProcess } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
+import { createServer } from 'node:net'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -17,6 +18,12 @@ function runPython(code: string) {
   expect(result.status, result.stderr).toBe(0)
 }
 test.beforeAll(async () => {
+  // Fail before touching the scratch fixture if the fixed proxy target is busy.
+  await new Promise<void>((resolve, reject) => {
+    const probe = createServer()
+    probe.once('error', () => reject(new Error('Port 8000 is occupied; no existing process was stopped.')))
+    probe.listen(8000, '127.0.0.1', () => probe.close(() => resolve()))
+  })
   const directory = path.join(root, 'ops/local/.artifacts', `strategy-inline-${randomUUID()}`)
   mkdirSync(directory, { recursive: true })
   env = { ...process.env, DJANGO_SETTINGS_MODULE: 'pam.config.settings', PAM_ENVIRONMENT: 'test',
@@ -49,45 +56,115 @@ test.beforeEach(async ({ page }) => {
   await page.getByLabel('密码', { exact: true }).fill(password)
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page).toHaveURL(/\/strategy$/)
-  await expect(page.locator('[data-strategy-field]')).toHaveCount(55)
+  await expect(page.locator('[data-current-version]')).toBeVisible()
+  await expect(page.locator('[data-strategy-tab="allocation"]')).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('group switch and inline number publish together, old version remains read only', async ({ page }, info) => {
-  const before = (await (await page.request.get('/api/v1/strategies/current/')).json()).data
-  await expect(page.getByRole('heading', { name: '启用设置' })).toBeVisible()
-  await expect(page.getByText('数据新鲜度', { exact: true })).toHaveCount(0)
-  await page.locator('.toggle-row').filter({ hasText: '股票子类区间' }).getByRole('checkbox').uncheck()
-  const field = page.locator('[data-strategy-field="allocation.equity.upper"]')
-  await field.getByRole('button', { name: /修改股票 上限/ }).click()
-  await field.getByRole('textbox').fill('60')
-  await field.getByRole('textbox').blur()
-  await expect(page.getByText('已修改 2 项，尚未应用')).toBeVisible()
-  expect((await (await page.request.get('/api/v1/strategies/current/')).json()).data.id).toBe(before.id)
-  await page.getByRole('button', { name: '保存并应用全部修改' }).click()
-  await expect.poll(async () => (await (await page.request.get('/api/v1/strategies/current/')).json()).data.id).not.toBe(before.id)
-  const saved = (await (await page.request.get('/api/v1/strategies/current/')).json()).data
-  expect(saved.schema_version).toBe(2)
-  expect(saved.configuration.parameters['settings.equity.enabled']?.value).toBe(false)
-  expect(saved.configuration.parameters['allocation.equity.upper'].value).toBe('0.6')
+async function current(page: import('@playwright/test').Page) {
+  const response = await page.request.get('/api/v1/strategies/current/')
+  expect(response.ok()).toBe(true)
+  return (await response.json()).data
+}
+async function versionCount(page: import('@playwright/test').Page) {
+  const response = await page.request.get('/api/v1/strategies/?limit=20&offset=0')
+  expect(response.ok()).toBe(true)
+  return (await response.json()).pagination.count as number
+}
+async function edit(page: import('@playwright/test').Page, name: string, text: string) {
+  const field = page.locator(`[data-strategy-field="${name}"]`)
+  const editor = field.getByRole('textbox')
+  if (!await editor.count()) await field.getByRole('button').click()
+  await editor.fill(text)
+  return editor
+}
+function writes(page: import('@playwright/test').Page) {
+  const requests: { path: string; body: unknown }[] = []
+  page.on('request', request => {
+    const pathname = new URL(request.url()).pathname
+    if (request.method() === 'POST' && pathname.startsWith('/api/v1/strategies/'))
+      requests.push({ path: pathname, body: request.postDataJSON() })
+  })
+  return requests
+}
+
+test('continuous edits autosave one real schema3 version and preserve focused DOM and disclosure', async ({ page }, info) => {
+  const before = await current(page), count = await versionCount(page), sent = writes(page)
+  await expect(page.getByText('策略版本历史（只读）')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '保存并应用全部修改' })).toHaveCount(0)
+  await page.locator('[data-strategy-tab="bond"]').click()
+  const duration = page.locator('[data-bond-group="duration"]')
+  await expect(duration).not.toHaveAttribute('open', '')
+  await duration.locator('summary').click()
+  await edit(page, 'bond.duration.target', '2.4')
+  await edit(page, 'bond.duration.lower', '1')
+  const input = await edit(page, 'bond.duration.upper', '3')
+  const originalInput = await input.elementHandle()
+  const originalDisclosure = await duration.elementHandle()
+  const scroll = await page.evaluate(() => window.scrollY)
+  await expect(input).toBeFocused()
+  // The browser exercises the real 900ms debounce; the API must still be unchanged mid-window.
+  await page.waitForTimeout(500)
+  expect(sent).toHaveLength(0)
+  expect((await current(page)).id).toBe(before.id)
+  await page.waitForTimeout(500)
+  await expect.poll(async () => (await current(page)).id).not.toBe(before.id)
+  await expect(page.locator('.strategy-status')).toContainText('已自动保存')
+  const saved = await current(page)
+  expect(saved.schema_version).toBe(3)
   expect(saved.parent_version).toBe(before.id)
-  await expect(field.getByRole('button', { name: /修改股票 上限/ })).toContainText('60%')
-  const old = (await (await page.request.get(`/api/v1/strategies/${before.id}/`)).json()).data
-  expect(old).toEqual(before)
-  await page.getByText('策略版本历史（只读）').click()
-  await page.getByRole('button', { name: '查看版本 ' + before.id }).click()
-  await expect(page.locator('[data-history-detail]')).toContainText('65%')
-  await page.screenshot({ path: info.outputPath('strategy-inline-saved.png'), fullPage: true })
+  for (const [part, value] of Object.entries({ target: '2.4', lower: '1', upper: '3' }))
+    expect(saved.configuration.parameters[`bond.duration.${part}`].value).toBe(value)
+  expect(await versionCount(page)).toBe(count + 1)
+  expect(sent.map(request => request.path)).toEqual(['/api/v1/strategies/preview/', '/api/v1/strategies/'])
+  await expect(input).toHaveValue('3')
+  await expect(input).toBeFocused()
+  expect(await input.evaluate((node, old) => node === old, originalInput)).toBe(true)
+  expect(await duration.evaluate((node, old) => node === old, originalDisclosure)).toBe(true)
+  await expect(duration).toHaveAttribute('open', '')
+  expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
+  const oldResponse = await page.request.get(`/api/v1/strategies/${before.id}/`)
+  expect(oldResponse.ok()).toBe(true)
+  expect((await oldResponse.json()).data).toEqual(before)
+  await page.screenshot({ path: info.outputPath('strategy-autosaved-schema3.png'), fullPage: true })
 })
 
-test('invalid paired values remain on the page and do not publish', async ({ page }) => {
-  const before = (await (await page.request.get('/api/v1/strategies/current/')).json()).data
-  const field = page.locator('[data-strategy-field="allocation.equity.lower"]')
-  await field.getByRole('button', { name: /修改股票 下限/ }).click()
-  await field.getByRole('textbox').fill('70')
-  await field.getByRole('textbox').blur()
-  await page.getByRole('button', { name: '保存并应用全部修改' }).click()
-  await expect(page.locator('.error-message')).toContainText('下限不能高于上限')
-  const after = (await (await page.request.get('/api/v1/strategies/current/')).json()).data
-  expect(after.id).toBe(before.id)
-  await expect(field.getByRole('textbox')).toHaveValue('70')
+test('invalid paired limits remain an unpublished draft and save after the entire interval is repaired', async ({ page }, info) => {
+  const before = await current(page), count = await versionCount(page), sent = writes(page)
+  await page.locator('[data-strategy-tab="bond"]').click()
+  const duration = page.locator('[data-bond-group="duration"]')
+  await duration.locator('summary').click()
+  // Establish the paired values locally so this case also works when selected on its own.
+  await edit(page, 'bond.duration.upper', '3')
+  await edit(page, 'bond.duration.target', '2.4')
+  const lower = await edit(page, 'bond.duration.lower', '4')
+  await page.waitForTimeout(1100)
+  await expect(page.locator('.strategy-status')).toContainText('需检查输入')
+  await expect(page.locator('[data-validation-summary]')).toContainText('下限不能高于上限')
+  await expect(lower).toHaveValue('4')
+  await expect(lower).toBeFocused()
+  expect((await current(page)).id).toBe(before.id)
+  expect(await versionCount(page)).toBe(count)
+  expect(sent).toHaveLength(0)
+  await duration.locator('summary').click()
+  await expect(duration.locator('summary')).toContainText('需检查输入')
+  await duration.locator('summary').click()
+  await expect(lower).toHaveValue('4')
+  await edit(page, 'bond.duration.target', '5')
+  const upper = await edit(page, 'bond.duration.upper', '6')
+  const focused = await upper.elementHandle()
+  await page.waitForTimeout(1100)
+  await expect.poll(async () => (await current(page)).id).not.toBe(before.id)
+  const saved = await current(page)
+  expect(saved.schema_version).toBe(3)
+  for (const [part, value] of Object.entries({ target: '5', lower: '4', upper: '6' }))
+    expect(saved.configuration.parameters[`bond.duration.${part}`].value).toBe(value)
+  await expect(page.locator('.strategy-status')).toContainText('已自动保存')
+  await expect(page.locator('[data-validation-summary]')).toHaveCount(0)
+  await expect(upper).toBeFocused()
+  expect(await upper.evaluate((node, old) => node === old, focused)).toBe(true)
+  await expect(duration).toHaveAttribute('open', '')
+  expect(await versionCount(page)).toBe(count + 1)
+  expect(sent.map(request => request.path)).toEqual(['/api/v1/strategies/preview/', '/api/v1/strategies/'])
+  expect((await (await page.request.get(`/api/v1/strategies/${before.id}/`)).json()).data).toEqual(before)
+  await page.screenshot({ path: info.outputPath('strategy-repaired-paired-draft.png'), fullPage: true })
 })
