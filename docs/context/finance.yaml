@@ -156,7 +156,7 @@
     {
       "id": "bond-presentation-v1",
       "status": "IMPLEMENTED",
-      "summary": "新捕获BOND_PRESENTATION_V1保存ACT365上界包含六期限区间1/3/5/7/10/以上，按市值计占比；零面额不污染覆盖，非零缺失不以子集代替。久期贡献=市值权重×修正久期；风险占比用已有双向重定价DV01/组合DV01，不另造近似评分；GET只读捕获结果。",
+      "summary": "新捕获BOND_PRESENTATION_V1保存ACT365上界包含六期限区间1/3/5/7/10/以上，按市值计占比；零面额不污染覆盖，非零缺失不以子集代替。久期贡献=市值权重×修正久期；风险占比用已有双向重定价DV01/组合DV01。普通与独立token去重均先查policy，下一自然任务新捕获一次后去重，不改旧批次；GET只读结果。",
       "refs": [
         "backend/pam/calculation/bonds/presentation.py",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"

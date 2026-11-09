@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 6,
-      "summary": "新增按估值时点冻结申购日历的每日累计定投排期；保留原16定义/15启用、来源资格及采集排期。监控按交易日/开放日/事件资料/季度年报区分，不因资料无更新伪报异常；实现待发布。",
+      "revision": 7,
+      "summary": "新增按估值时点冻结申购日历的每日累计定投排期；保留16定义/15启用与原采集排期。估值去重先核对新展示policy，旧捕获即使业务token相同也由下一自然任务新捕获一次，其后正常去重，不改旧批次。监控按交易日/开放日/事件资料/季度年报分级；实现待发布。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -82,8 +82,8 @@
     },
     {
       "id": "finance",
-      "revision": 8,
-      "summary": "新增策略v3捕获自定义五类/期限权重、独立目标久期和保守显式默认；旧配置/哈希冻结不重算。新增六组期限、市值加权久期贡献/重定价DV01风险占比；零敞口剔除，非零未知不以子集代替组合；实现待发布。",
+      "revision": 9,
+      "summary": "新增策略v3自定义五类/期限权重、独立目标久期与保守显式默认；旧配置/哈希冻结不重算。六组期限、市值加权久期贡献/重定价DV01风险占比由新policy捕获；旧输出由下一自然任务新捕获一次后正常去重，零敞口剔除、未知不以子集代替；实现待发布。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -377,11 +377,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "9eeb0e4e44bee0dd60e00bff70f6aa7165fa1b70b38c1ee3c211618d1ca38587",
+      "backend": "a28344c3f594d54b91a74ead6ee4f542b4c6340ab3aee70870ac721afc89801d",
       "frontend": "8b02bd662ccf27d887f4fe722cde627d1e7ff89d3a68d1f3ea4ce3572434029b",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "eba3e6ec29bd574dae9d6f3bf274b157a665aaee23c7c0c4e39d7669fb3ebafe"
+      "references": "94b6b84fa81c64c156af985654b79f8d9328a2b0e4e48cc7c247da3e69376083"
     }
   }
 }

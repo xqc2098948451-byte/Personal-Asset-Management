@@ -373,16 +373,22 @@ def accepted_input_config(profile, context, *, at):
 
 
 def _same_inputs(owner_id, config):
-    from .collection_scope import enabled
-    if enabled():
-        from .collection_inputs import same
-        return same(config)
     from pam.calculation.models import CurrentAssessment
     pointer = CurrentAssessment.objects.select_related('assessment__run').filter(owner_id=owner_id).first()
     if pointer is None:
         return False
     run = pointer.assessment.run
     manifest = json.loads(run.input_manifest)
+    if config.get('financial_state_enabled'):
+        from pam.calculation.bonds.presentation import POLICY as presentation_policy
+        # A code-policy change is not a market/account generation change. Do
+        # not let a matching business token preserve a pre-policy output run.
+        if manifest.get('bond_presentation_policy') != presentation_policy:
+            return False
+    from .collection_scope import enabled
+    if enabled():
+        from .collection_inputs import same
+        return same(config)
     from pam.calculation.bonds.market_metrics import VERSION as bond_policy
     expected_policy=bond_policy if config.get('bond_metrics_enabled',False)else None
     from pam.calculation.closure_inputs import POLICY
