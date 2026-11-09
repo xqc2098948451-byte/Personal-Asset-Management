@@ -18,7 +18,7 @@ export const navigation = [
   { path: '/bonds', label: '债券', component: BondsView },
   { path: '/gold', label: '黄金', component: GoldView },
   { path: '/cash', label: '现金', component: CashView },
-  { path: '/strategy', label: '策略设置', component: StrategyView },
+  { path: '/strategy', label: '计算参数', component: StrategyView },
   { path: '/history', label: '历史报告', component: HistoryView },
   { path: '/settings', label: '系统监控', component: SettingsView },
 ] as const

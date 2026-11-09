@@ -23,7 +23,8 @@ export function holding(value: unknown) {
     ytm: base.module === 'bond' ? metric(input.ytm) : null,
     cost_xirr: base.module === 'bond' && input.cost_xirr != null ? metric(input.cost_xirr) : null,
     modified_duration: base.module === 'bond' ? metric(input.modified_duration) : null,
-    dv01: base.module === 'bond' ? metric(input.dv01) : null }
+    dv01: base.module === 'bond' ? metric(input.dv01) : null,
+    bond_type: base.module === 'bond' && input.bond_type !== undefined ? nullable(text)(input.bond_type) : null }
 }
 export type Holding = ReturnType<typeof holding>
 const dcaBase = shape({ holding_id: nullable(text), plan_id: text, revision_id: text, amount: decimal, unit: text,

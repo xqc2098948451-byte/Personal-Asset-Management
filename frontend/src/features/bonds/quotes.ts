@@ -49,7 +49,8 @@ export function filterQuotes(rows: Quote[], type: string, term: string, sort: st
     const years = remainingYears(row.remaining_maturity)
     const matches = term === 'ALL' || (term === 'UNKNOWN' ? years === null : years !== null && (
       term === 'UP_TO_ONE' ? years <= 1 : term === 'ONE_TO_THREE' ? years > 1 && years <= 3 :
-        term === 'THREE_TO_FIVE' ? years > 3 && years <= 5 : term === 'FIVE_TO_TEN' ? years > 5 && years <= 10 : years > 10))
+        term === 'THREE_TO_FIVE' ? years > 3 && years <= 5 : term === 'FIVE_TO_SEVEN' ? years > 5 && years <= 7 :
+          term === 'SEVEN_TO_TEN' ? years > 7 && years <= 10 : term === 'FIVE_TO_TEN' ? years > 5 && years <= 10 : years > 10))
     return (type === 'ALL' || row.type === type) && matches
   })
   return selected.sort((a, b) => {

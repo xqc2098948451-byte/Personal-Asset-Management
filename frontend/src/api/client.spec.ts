@@ -7,6 +7,17 @@ function response(value: unknown, status = 200) { return new Response(JSON.strin
 }) }
 
 describe('same-origin authentication and recoverable memory', () => {
+  it('coalesces identical in-flight reads and releases the entry after completion', async () => {
+    let release!: (value: Response) => void
+    const fetcher = vi.fn(() => new Promise<Response>(resolve => { release = resolve }))
+    const client = new ApiClient(fetcher)
+    const first = client.request('/api/v1/overview/'), second = client.request('/api/v1/overview/')
+    expect(fetcher).toHaveBeenCalledTimes(1)
+    release(response({ value: 'read' })); expect(await first).toEqual(await second)
+    const third = client.request('/api/v1/overview/')
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    release(response({ value: 'new' })); expect(await third).toEqual({ value: 'new' })
+  })
   it('keeps an unresolved history mutation recoverable before allowing explicit logout', async () => {
     const pending = (lifecycle as unknown as { unresolvedMutations?: Set<string> }).unresolvedMutations
     const fetcher = vi.fn().mockResolvedValueOnce(response({ csrfToken: 'test-token' })).mockResolvedValueOnce(response({ authenticated: false }))

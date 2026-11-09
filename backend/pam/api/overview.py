@@ -26,6 +26,8 @@ def overview(ctx, query):
         ('emergency_cash', 'emergency_cash'), ('investment_cash', 'active_cash'),
         ('pending_allocation_cash', 'pending_cash'))}
     data.update(nav_disclosure_policy=ctx.manifest.get('nav_disclosure_policy'),
+        net_assets=metric(ctx, 'finance.net_assets'),
+        target_ranges={k: ctx.target('allocation.' + ('investment_cash' if k == 'cash' else k)) for k in ('equity', 'bond', 'gold', 'cash')},
         cash_total=metric(ctx, 'allocation.cash_total'),
         cash_balance=metric(ctx, 'cashflow.balance'), pending_investment=metric(ctx, 'cashflow.pending_investment'),
         top_level_weights={k: metric(ctx, 'weight.' + k, 'fraction') for k in ('equity', 'bond', 'gold', 'cash')},

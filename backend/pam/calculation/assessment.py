@@ -279,7 +279,7 @@ def calculate(capture):
         balance=cashflow.get('balance')
         fixed=allocation.monthly_fixed_expense.value
         financial=forecast_liabilities(state,None if balance is None else int(balance*100),
-            None if fixed is None else int(fixed*100),flows,ctx.valuation_date,settled_coupons=p.get('settled_bond_coupons',()))
+            None if fixed is None else int(fixed*100),flows,ctx.valuation_date,settled_coupons=p.get('settled_bond_coupons',()),dca_budget=p.get('dca_budget'))
         financial.update(financial_state_id=None if snapshot is None else snapshot['id'],
             valuation_date=ctx.valuation_date.isoformat(),cashflow_date_basis='CONTRACTUAL_UNADJUSTED_ESTIMATE')
     assessed_goal = assess_goal(ctx, allocation, GoalDefinition(ctx.strategy_version_ref, **goal),current_assets=net)
@@ -353,17 +353,18 @@ def calculate(capture):
     all_bond_refs=tuple({ref for r in bond_results for ref in r['refs']})
     facts_complete=any(c['module']=='bond'for c in p['confirmations'])
     bond_complete=facts_complete and bool(bond_results)
-    all_ready=bond_complete and all(r['ready']and r['value']is not None for r in bond_results)
+    contributing_bonds = [r for r in bond_results if r['face'] > 0] if p.get('bond_presentation_policy') == 'BOND_PRESENTATION_V1' else bond_results
+    all_ready=bond_complete and all(r['ready']and r['value']is not None for r in contributing_bonds)
     bases={(r['payload']['metrics']['compounding'],r['payload']['metrics']['frequency'],r['payload']['quote_date'])
-        for r in bond_results if r['ready']}
+        for r in contributing_bonds if r['ready']}
     compatible=len(bases)<=1
     portfolio={}
     if derived_mode:
         with arithmetic():
-            total=sum((r['value']for r in bond_results),Decimal(0))if all_ready else None
+            total=sum((r['value']for r in contributing_bonds),Decimal(0))if all_ready else None
             for name,field in (('ytm','ytm'),('duration','modified_duration')):
-                portfolio[name]=sum((r['value']*Decimal(r['payload']['metrics'][field])for r in bond_results),Decimal(0))/total if total and compatible else None
-            portfolio['dv01']=sum((Decimal(r['payload']['metrics']['dv01_per_100'])*r['face']/100 for r in bond_results),Decimal(0))if all_ready and compatible else None
+                portfolio[name]=sum((r['value']*Decimal(r['payload']['metrics'][field])for r in contributing_bonds),Decimal(0))/total if total and compatible else None
+            portfolio['dv01']=sum((Decimal(r['payload']['metrics']['dv01_per_100'])*r['face']/100 for r in contributing_bonds),Decimal(0))if all_ready and compatible else None
             portfolio['face_amount']=sum((r['face']for r in bond_results),Decimal(0))if facts_complete else None
             portfolio['total_cost']=sum((r['cost']for r in bond_results),Decimal(0))if facts_complete else None
         for name,unit in (('dv01','CNY_PER_1BP'),('face_amount','CNY'),('total_cost','CNY')):
@@ -382,23 +383,45 @@ def calculate(capture):
         metrics['bond_portfolio.cost_xirr']=make_metric(ctx,rate,'DECIMAL_RATE',bond_dates,all_bond_refs,
             inputs={'method':'MERGED_ACT365_COST_CASHFLOWS_V1','positions':[(r['key'],r['lots']) for r in bond_results],
                 'reason':cost_detail},reason=Reason.COST_BASIS_UNRESOLVED if rate is None else None)
+    from .bonds.presentation import POLICY as PRESENTATION_POLICY, summarize
+    if p.get('bond_presentation_policy') == PRESENTATION_POLICY:
+        from pam.market.bond_calculation_terms import from_payload
+        rows = [dict(key=r['key'], value=r['value'], face=r['face'],
+            maturity=from_payload(r['payload']['terms']).maturity if r['ready'] else None,
+            duration=metrics[r['key']+'.duration'].value, dv01=metrics[r['key']+'.dv01'].value) for r in bond_results]
+        display = summarize(rows, ctx.valuation_date)
+        for band, proportion in display['bands']:
+            metrics['bond_portfolio.maturity.'+band] = make_metric(ctx, proportion if facts_complete else None,
+                'fraction', bond_dates, all_bond_refs, inputs={'policy': PRESENTATION_POLICY, 'band': band,
+                    'day_count': 'ACT/365', 'upper_inclusive': True},
+                reason=None if facts_complete and proportion is not None else Reason.INPUT_MISSING)
+        for key, parts in display['positions'].items():
+            for suffix, proportion in parts.items():
+                metrics[key+'.'+suffix] = make_metric(ctx, proportion if facts_complete else None,
+                    'years' if suffix == 'duration_contribution' else 'fraction', bond_dates, all_bond_refs,
+                    inputs={'policy': PRESENTATION_POLICY, 'holding_metric': key, 'full_portfolio': True},
+                    reason=None if facts_complete and proportion is not None else Reason.INPUT_MISSING)
     benchmark_metric = None
     if closure:
         bounds = (parameter('bond.duration.lower'), parameter('bond.duration.upper'))
         with arithmetic():
-            target_duration = sum(bounds) / 2 if all(v is not None for v in bounds) else parameter('bond.duration.target')
+            target_duration = parameter('bond.duration.target')
+            if target_duration is None and all(v is not None for v in bounds):
+                target_duration = sum(bounds) / 2
         metrics['bond_reference.duration_target'] = make_metric(ctx, target_duration, 'years', (), (),
             inputs={'policy': POLICY, 'lower': bounds[0], 'upper': bounds[1], 'explicit_target': parameter('bond.duration.target')},
             reason=Reason.TARGET_MISSING if target_duration is None else None)
         bundles = [l for l in leaves if l['model'] == 'yield_benchmark_snapshot']
         bundle = bundles[0] if len(bundles) == 1 else None
         bref = EntityRef('yield_benchmark_observation', UUID(bundle['identity']), 1) if bundle else None
+        from pam.market.weighted_yield import benchmark_for_strategy
+        weighted_payload = benchmark_for_strategy(bundle['data']['payload'], parameters) if bundle else None
         benchmark_metric = make_metric(ctx,
-            Decimal(bundle['data']['payload']['benchmark']['rate_fraction']) if bundle else None, 'fraction',
+            Decimal(weighted_payload['rate_fraction']) if weighted_payload else None, 'fraction',
             (InputDate('market', bref, date.fromisoformat(bundle['data']['business_date'])),) if bundle else (),
             (bref,) if bundle else (), inputs={'policy': POLICY, 'snapshot_id': bundle['identity'] if bundle else None,
                 'payload_hash': bundle['data']['payload_hash'] if bundle else None,
-                'benchmark': bundle['data']['payload']['benchmark'] if bundle else None},
+                'benchmark': weighted_payload},
             reason=Reason.INPUT_MISSING if bundle is None else None)
         metrics['bond_reference.weighted_ytm'] = benchmark_metric
     for name, unit, domain, prefix in (('duration', 'years', RiskDomain.BOND_DURATION, 'bond.duration'),

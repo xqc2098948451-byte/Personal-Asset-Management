@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 5,
-      "summary": "现行64345ce后续自然估值已捕获PERSONAL_FINANCIAL_STATE_V1；16定义/15启用及来源/日历/额度未改。既有来源失败仍开放，不凭本次发布补齐来源资格。",
+      "revision": 6,
+      "summary": "新增按估值时点冻结申购日历的每日累计定投排期；保留原16定义/15启用、来源资格及采集排期。监控按交易日/开放日/事件资料/季度年报区分，不因资料无更新伪报异常；实现待发布。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -36,7 +36,8 @@
         "backend/pam/market/fee_monthly_policy.py",
         "backend/pam/market/calendar_runtime.py",
         "backend/tests/jobs/",
-        "docs/implementation/CALENDAR-BOUND-SCHEDULE-CAPACITY-20261107.md"
+        "docs/implementation/CALENDAR-BOUND-SCHEDULE-CAPACITY-20261107.md",
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -44,18 +45,16 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-08",
+        "as_of": "2026-11-09",
         "refs": [
-          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json",
-          "docs/evidence/financial-release-20261108.json"
+          "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
         ]
       }
     },
     {
       "id": "holdings",
-      "revision": 5,
-      "summary": "投资结算、总价成本/比例卖出、幂等与撤回已发布；PERSONAL新增三表已原子迁移且旧事实保持。Owner只读结算API验证，真实交易写入仍待用户使用验证。",
+      "revision": 6,
+      "summary": "股票/黄金移除手动交易前端入口及持仓净值/费率，正式持仓校对和已有不可变结算服务保留；持仓表列宽、同批债券类型及轻量添加已适配。History不改；实现待发布。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -66,7 +65,8 @@
         "backend/pam/accounts/confirmation.py",
         "backend/pam/accounts/api.py",
         "backend/tests/database/",
-        "backend/tests/api/test_bond_purchase_lots.py"
+        "backend/tests/api/test_bond_purchase_lots.py",
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -74,18 +74,16 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-08",
+        "as_of": "2026-11-09",
         "refs": [
-          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json",
-          "docs/evidence/financial-release-20261108.json"
+          "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 7,
-      "summary": "净资产目标、负债覆盖、成本XIRR和三模式试算已发布；修复冻结上下文与真实曲线provenance路径。原生8入口/资源证明、完整Owner读API及自然新policy估值通过；个人参数未设置保持未知。",
+      "revision": 8,
+      "summary": "新增策略v3捕获自定义五类/期限权重、独立目标久期和保守显式默认；旧配置/哈希冻结不重算。新增六组期限、市值加权久期贡献/重定价DV01风险占比；零敞口剔除，非零未知不以子集代替组合；实现待发布。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -98,7 +96,8 @@
         "backend/pam/calculation/allocation.py",
         "backend/pam/calculation/goals.py",
         "backend/pam/calculation/bonds/cost_xirr.py",
-        "backend/tests/calculation/"
+        "backend/tests/calculation/",
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -106,18 +105,16 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-08",
+        "as_of": "2026-11-09",
         "refs": [
-          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json",
-          "docs/evidence/financial-release-20261108.json"
+          "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
         ]
       }
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 5,
-      "summary": "负债/预算设置、现金与债券自然回款覆盖已发布，净资产减未偿本金；同日先还后收、固定支出/剩余定投预占保留。实际个人设置未提供，不制造默认负债或金额。",
+      "revision": 6,
+      "summary": "新增正式日期余额校对及当月工资包含状态，原子不可变账户修订/现金事件/状态；多账户余额与固定支出分单位，覆盖=全部可用余额/每月固定支出。预算依现有计划和冻结日历派生，每日关闭日累积至开放日合并费率；实现待发布。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -127,7 +124,8 @@
         "backend/pam/accounts/cashflow.py",
         "backend/pam/calculation/closure_inputs.py",
         "backend/tests/calculation/test_closure_inputs.py",
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -135,18 +133,16 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-08",
+        "as_of": "2026-11-09",
         "refs": [
-          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json",
-          "docs/evidence/financial-release-20261108.json"
+          "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 8,
-      "summary": "已实现问题优先的只读系统监控：按真实检查日期和类别合并来源问题，核验差异集中展示，详情及支持区默认收起；新增有界独立巡检投影，过期或绑定失配保留未知。保留已上线金融功能，监控发布待现场核验。",
+      "revision": 9,
+      "summary": "已实现批准浅色资产工作区：伸缩侧栏、去重复内容、顶部行情、横排持仓筛选、精简债券行情/现金流、现金校对及参数900ms有效草稿自动保存。无感GET保留草稿和筛选；History页面/接口不改。独立评审及定向验证完成，待最终集成发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -160,7 +156,8 @@
         "frontend/src/views/",
         "frontend/src/features/",
         "frontend/src/features/settings/problem-first.ts",
-        "backend/pam/api/runtime_observation.py"
+        "backend/pam/api/runtime_observation.py",
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -168,17 +165,16 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-08",
+        "as_of": "2026-11-09",
         "refs": [
-          "docs/implementation/PROBLEM-FIRST-MONITOR-20261108.md",
-          "docs/evidence/problem-first-monitor-20261108.json"
+          "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 5,
-      "summary": "七入口含两个备份入口统一64345ce；实际冷装载确认三项新PERSONAL表/模型/合同。复用已迁移schema18，不降级或丢事实；本次无新crypto，下一原日备份/恢复须另验。",
+      "revision": 6,
+      "summary": "策略0006扩展v3约束并保留旧受信备份迁移前缀；校验新增DCA捕获来源/计划对应。精确closure setting version1→2 CAS及七角色同图更新需串行受审；本地schema迁移回滚演练通过，真实新schema日备份证据另待。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -189,7 +185,8 @@
         "backend/pam/config/trial_backup_outcome.py",
         "backend/pam/config/trial_resource_policy.py",
         "backend/tests/backup/",
-        "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md"
+        "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -197,18 +194,16 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-08",
+        "as_of": "2026-11-09",
         "refs": [
-          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json",
-          "docs/evidence/financial-release-20261108.json"
+          "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 7,
-      "summary": "发布、两处现场API修复、自然估值及剩余边界已同步机器索引/金融详情/证据；离线generate/check及增量校验，不据此声称远端CI或整体验收通过。",
+      "revision": 8,
+      "summary": "已复核本轮资产工作区/现金日历/策略v3与备份兼容的索引范围，金融口径及发布未完成状态分别维护；工具实现不变，仅运行generate/check及任务基准增量校验。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -221,7 +216,8 @@
         "ops/tests/test_project_context.py",
         "docs/evidence/project-context-20261108.json",
         "docs/superpowers/specs/2026-11-08-project-context-design.md",
-        "docs/superpowers/plans/2026-11-08-project-context.md"
+        "docs/superpowers/plans/2026-11-08-project-context.md",
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -229,10 +225,9 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-08",
+        "as_of": "2026-11-09",
         "refs": [
-          "docs/evidence/project-context-20261108.json",
-          "docs/evidence/financial-release-20261108.json"
+          "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
         ]
       }
     }
@@ -269,6 +264,13 @@
       "summary": "索引与校验先落地；相关变更必须维护校验；随后按资金成本→偿债净资产→债券试算顺序实施，不全量重测、不关机。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-project-context-design.md"
+      ]
+    },
+    {
+      "id": "owner-asset-workspace-20261109",
+      "summary": "实施本聊天批准的浅色工作区重排；仅影响计算的全局参数集中，业务事实留在资产页；参数有效草稿自动保存，保守默认不覆盖旧值，历史报告不改；完成后串行推送服务器并保持电脑开机。",
+      "refs": [
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ]
     }
   ],
@@ -320,6 +322,14 @@
       "refs": [
         "docs/DEVELOPMENT_STATUS.md"
       ]
+    },
+    {
+      "id": "asset-workspace-release",
+      "status": "PENDING",
+      "summary": "实现和本地定向核验进行中；最终集成、main推送、七角色manifest/策略0006与scope CAS、静态资源、自然估值及真实服务核验尚待，不能以本地通过替代发布。",
+      "refs": [
+        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
+      ]
     }
   ],
   "maintenance": {
@@ -364,14 +374,14 @@
       "history": "0006_history_guards",
       "jobs": "0002_execution_guards",
       "market": "0036_gold_fund_data_revisions",
-      "strategy": "0005_weighted_benchmark_mode"
+      "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "aa11bee0e5d02240427a2ce94ba12675092ba3dda05f49e9a621e391bc989607",
-      "frontend": "652e26a02ff43cb65d2cd88f06c0b405a7a842c9454279e19ef1d9308cf89843",
+      "backend": "9eeb0e4e44bee0dd60e00bff70f6aa7165fa1b70b38c1ee3c211618d1ca38587",
+      "frontend": "896dbd86e7aac30753af7e5e817eeb82c7aeed237df360554a1dca12f608e24b",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "234035afc1550edeacd1df3198d7dd303bb786e49df9ec9cf4da999ae6c6d163"
+      "references": "16e3cba4e52eab1070b34bed7da494ef7257d5da9a7b549aaaea109d67e79d47"
     }
   }
 }

@@ -15,13 +15,13 @@ const pages = [
 ] as const
 
 function card(wrapper: ReturnType<typeof mount>, title: string) {
-  const found = wrapper.findAll('section.common-card').find(section => section.find('h2').text() === title)
+  const found = wrapper.findAll('section.common-card').find(section => section.find('h2').exists() && section.find('h2').text().startsWith(title))
   expect(found, `Missing card ${title}`).toBeDefined()
   return found!
 }
 
 function button(wrapper: ReturnType<typeof mount> | DOMWrapper<Element>, name: string) {
-  const found = wrapper.findAll('button').find(item => item.text() === name)
+  const found = wrapper.findAll('button').find(item => item.text().includes(name))
   expect(found, `Missing button ${name}`).toBeDefined()
   return found!
 }
@@ -41,7 +41,7 @@ describe('contextual asset actions', () => {
     await flushPromises()
     expect(wrapper.findAll('button').some(item => item.text() === '人工确认')).toBe(false)
     const holdings = card(wrapper, page.title)
-    await button(holdings, '添加').trigger('click')
+    await button(holdings, '添加持仓').trigger('click')
     expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-add' })
     await button(holdings.find('tbody tr'), '修改').trigger('click')
     expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-edit', holdingId: page.id })
@@ -49,7 +49,7 @@ describe('contextual asset actions', () => {
   })
 
   it('equity and gold expose DCA add, while existing plans expose row edit', async () => {
-    for (const [view, title] of [[EquityView, '定投状态'], [GoldView, '定投计划']] as const) {
+    for (const [view, title] of [[EquityView, '定投计划'], [GoldView, '定投计划']] as const) {
       const wrapper = mount(view, { props: { transport: fixtureTransport() }, global: { stubs } })
       await flushPromises()
       const plans = card(wrapper, title)
@@ -74,7 +74,7 @@ describe('contextual asset actions', () => {
       const header = holdings.findAll('thead th').find(item => item.text() === title)
       expect(header?.classes()).toContain('numeric')
     }
-    const dca = card(wrapper, '定投状态')
+    const dca = card(wrapper, '定投计划')
     expect(dca.findAll('thead th').find(item => item.text() === '计划金额')?.classes()).toContain('numeric')
     wrapper.unmount()
   })

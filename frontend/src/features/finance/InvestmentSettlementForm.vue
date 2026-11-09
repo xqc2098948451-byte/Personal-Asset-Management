@@ -134,7 +134,7 @@ async function abandon(){
   if(receipt.lookup==='FOUND')complete()
   else if(receipt.lookup==='ABANDONED')abandoned()
   else return invalid()
- }catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value='尚未取得成功或撤回凭据；保留原请求，请核对服务器状态。'}
+ }catch{if(alive&&epoch===api.state.sessionEpoch)error.value='尚未取得成功或撤回凭据；保留原请求，请核对服务器状态。'}
  finally{busy.value=false}
 }
 async function retry(){
@@ -145,7 +145,7 @@ async function retry(){
   if(!alive||epoch!==api.state.sessionEpoch)return
   if(!text(receipt.id)||receipt.preview_id!==pending.preview||receipt.content_hash!==pending.hash)return invalid()
   complete()
- }catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value='原请求结果仍需核对；原幂等键和请求保持，请查询回执或安全撤回。'}
+ }catch{if(alive&&epoch===api.state.sessionEpoch)error.value='原请求结果仍需核对；原幂等键和请求保持，请查询回执或安全撤回。'}
  finally{busy.value=false}
 }
 async function resolve() {

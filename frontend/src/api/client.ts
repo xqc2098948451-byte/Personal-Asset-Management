@@ -23,6 +23,8 @@ export class ApiClient {
   readonly state = reactive({ authenticated: null as boolean | null, expired: false, sessionEpoch: 0 })
   private csrfToken: string | null = null
   private lastUsername: string | null = null
+  private reads = new Map<string, Promise<unknown>>()
+  private readEpoch = 0
 
   constructor(private readonly fetcher: typeof fetch = (...args) => fetch(...args),
     private readonly expired: () => void = () => {}) {}
@@ -38,6 +40,20 @@ export class ApiClient {
         || !/^[A-Za-z0-9._:-]{1,128}$/.test(options.idempotencyKey))) {
       throw new TypeError('A validated write idempotency key is required.')
     }
+    if (method === 'POST') {
+      this.readEpoch++; this.reads.clear()
+      return this.send<T>(path, options)
+    }
+    const key = `${this.state.sessionEpoch}:${this.readEpoch}:${path}`
+    const existing = this.reads.get(key)
+    if (existing) return existing as Promise<T>
+    const pending = this.send<T>(path, options)
+    this.reads.set(key, pending)
+    try { return await pending } finally { if (this.reads.get(key) === pending) this.reads.delete(key) }
+  }
+
+  private async send<T>(path: string, options: RequestOptions): Promise<T> {
+    const method = options.method ?? 'GET'
     const headers: Record<string, string> = { Accept: 'application/json' }
     if (options.idempotencyKey !== undefined) headers['Idempotency-Key'] = options.idempotencyKey
     if (method === 'POST') {

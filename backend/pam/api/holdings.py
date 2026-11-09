@@ -73,6 +73,9 @@ def account_facts(ctx, module=None):
         if kind == 'holding_revision':
             row['nav'] = nav_for(ctx, entity['fund_code'])
         if kind == 'bond_holding_revision':
+            sides=[l for l in ctx.manifest['market'] if l['model']=='bond_quote_side'
+                and l['data']['instrument_code']==entity['bond_code'] and l['data']['side']=='CLIENT_SELL']
+            row['bond_type']=sides[0]['data'].get('category') if len(sides)==1 else None
             row.update(ytm=metric(ctx, prefix + '.ytm', 'DECIMAL_RATE'),
                 cost_xirr=metric(ctx, prefix + '.cost_xirr', 'DECIMAL_RATE'),
                 modified_duration=metric(ctx, prefix + '.duration', 'YEARS'),

@@ -69,7 +69,7 @@ useAutoRefresh(refresh, () => busy.value)
 <template>
   <div class="read-page settings-page monitor-page">
     <section class="common-card monitor-summary" data-monitor-summary>
-      <div class="read-card-heading"><h2>系统监控</h2><button data-monitor-refresh type="button" :disabled="busy" @click="recheck">{{ busy ? '正在读取' : '重新检查' }}</button></div>
+      <div class="read-card-heading"><h2 class="sr-only">运行状态</h2><button data-monitor-refresh type="button" :disabled="busy" @click="recheck">{{ busy ? '正在读取' : '重新检查' }}</button></div>
       <div class="monitor-status-line"><span class="monitor-dot" :data-tone="unavailable ? 'unknown' : problems.length ? 'warn' : 'good'"></span><strong>{{ summaryTitle }}</strong><span class="monitor-web">网页：{{ webStatus }}</span></div>
       <p class="monitor-intro">{{ unavailable ? '监控资料未完整取得，不将上次正常记录当成当前状态。' : problems.length ? '部分数据或运行依据需要核对；此前已接纳的有效资料继续保留。' : '未发现当前异常；计划等待、待配置和已关闭项目单独查看。' }}</p>
       <div class="monitor-stats"><div v-for="kind in statKinds" :key="kind"><span>{{ kind }}</span><strong>{{ unavailable ? '—' : problems.filter(row => row.kind === kind).length }}</strong></div>

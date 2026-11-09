@@ -35,6 +35,17 @@ const waits = new Set(['SKIPPED_CALENDAR', 'SKIPPED_BUDGET', 'SOURCE_BUDGET', 'S
   'SOURCE06_UPSTREAM_BACKOFF', 'SOURCE06_REFERENCES_ALREADY_PRESENT', 'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'MISSED_SLOT'])
 const rank: Record<ProblemKind, number> = { 运行异常: 5, 采集异常: 4, 核验差异: 3, 无法判断: 2, 资料待补: 1 }
 const collectionName = (root: string) => impacts[root] ?? '该来源的最新参考行情暂时无法更新；其他独立来源不受此项判断影响。'
+export function monitorCadence(root: string) {
+  if (['abc-bond', 'yield-curve', 'SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'].includes(root)) return {
+    tier: '交易日重点', standard: '按对应市场日历与采集窗口检查；休市不要求产生新行情。', priority: 0 }
+  if (['fund-nav', 'gold-nav', 'dividend-nav'].includes(root)) return {
+    tier: '开放日披露', standard: '按基金开放日及已核实的披露安排检查；检查成功但未披露新净值不等于采集失败。', priority: 1 }
+  if (root.endsWith('returns') || root === 'fund-returns') return {
+    tier: '季度 / 年度', standard: '只核对最近完整季度或年度的正式报告；不要求每个交易日有新报告。', priority: 3 }
+  if (root.includes('fees') || ['fund-metadata', 'bond-contract', 'calendar', 'fund-announcements'].includes(root)) return {
+    tier: '资料变更', standard: '按计划检查新版本，沿用已接纳的有效资料；内容未变化不属于异常。', priority: 2 }
+  return { tier: '运行 / 业务', standard: '按对应运行计划或业务事实核对。', priority: 4 }
+}
 const later = (a: string | null, b: string | null) => a && (!b || Date.parse(a) > Date.parse(b)) ? a : b
 const rootFor = (id: string, source: string) => sourceRoots[id.split(':').slice(1).join(':')] ??
   Object.entries(sourceRoots).find(([key]) => source.includes(key))?.[1] ?? id
@@ -121,7 +132,8 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
 export function problemGroups(rows: readonly MonitorProblem[]) {
   const days = [...new Set(rows.map(row => checkDay(row.checkedAt)))].sort((a, b) => a === '检查日期未知' ? 1 : b === '检查日期未知' ? -1 : b.localeCompare(a))
   return days.map(day => ({ day, categories: (['运行异常', '采集异常', '资料待补', '核验差异', '无法判断'] as const)
-    .map(kind => ({ kind, rows: rows.filter(row => checkDay(row.checkedAt) === day && row.kind === kind) })).filter(group => group.rows.length) }))
+    .map(kind => ({ kind, rows: rows.filter(row => checkDay(row.checkedAt) === day && row.kind === kind)
+      .sort((a,b)=>monitorCadence(a.root).priority-monitorCadence(b.root).priority) })).filter(group => group.rows.length) }))
 }
 
 export function problemReason(row: MonitorProblem): string {

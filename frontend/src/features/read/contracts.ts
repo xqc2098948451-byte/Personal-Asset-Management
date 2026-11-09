@@ -43,6 +43,8 @@ export function sameRun(a: Pick<Envelope<unknown>, 'run_id' | 'strategy_version_
 }
 export const unavailable = shape({ value: nullable(decimal), state: oneOf('NOT_EVALUATED'), reason: text })
 export const overviewData = shape({ personal_total: metric, strategic_base: metric, equity: metric, bond: metric, gold: metric,
+  net_assets: value => value === undefined ? null : metric(value),
+  target_ranges: value => value === undefined ? {} : dictionary(target)(value),
   nav_disclosure_policy: value => value === undefined ? null : nullable(oneOf('nav-disclosure-not-assessed-v1'))(value),
   cash_balance: value => value === undefined ? null : metric(value),
   pending_investment: value => value === undefined ? null : metric(value),

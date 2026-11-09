@@ -24,7 +24,13 @@ def _current_quote_rows(pointers):
 
 @asset_get()
 def bonds(ctx, query):
-    return dict(holdings=account_facts(ctx, 'bond'), face_amount=metric(ctx, 'bond_portfolio.face_amount'),
+    holdings=account_facts(ctx, 'bond')
+    from pam.calculation.bonds.presentation import BANDS
+    presentation=dict(bands=[dict(key=key, proportion=metric(ctx,'bond_portfolio.maturity.'+key,'fraction'))
+        for key,_ in BANDS], positions=[dict(holding_id=row['holding_id'],code=row['asset_code'],
+            duration_contribution=metric(ctx,'bond.'+row['revision_id']+'.duration_contribution','years'),
+            dv01=row['dv01'],risk_share=metric(ctx,'bond.'+row['revision_id']+'.risk_share','fraction')) for row in holdings])
+    return dict(holdings=holdings, presentation=presentation, face_amount=metric(ctx, 'bond_portfolio.face_amount'),
         total_cost=metric(ctx, 'bond_portfolio.total_cost'), market_value=metric(ctx, 'allocation.bond'),
         portfolio_ytm=metric(ctx, 'bond_portfolio.ytm', 'fraction'),
         cost_xirr=metric(ctx,'bond_portfolio.cost_xirr','DECIMAL_RATE'),

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { MonitorProblem } from './problem-first'
-import { problemReason } from './problem-first'
+import { problemReason, monitorCadence } from './problem-first'
 import { checkFields, checkReasons, checkStatus } from './fund-checks'
 import { amount } from '../read/format'
 import { when, present } from './format'
@@ -13,7 +13,7 @@ const fields = computed(() => props.problem.check ? checkFields.filter(field => 
     <summary>
       <span class="problem-tag" :data-tone="['采集异常', '运行异常'].includes(problem.kind) ? 'bad' : 'warn'">{{ problem.kind }}</span>
       <span class="problem-text"><strong>{{ problem.title }}</strong><span>{{ problem.impact }}</span>
-        <small>{{ problem.source }} · {{ problem.checkedAt ? `检查 ${when(problem.checkedAt)}` : '检查时间未提供' }}</small></span>
+        <small>{{ monitorCadence(problem.root).tier }} · {{ problem.source }} · {{ problem.checkedAt ? `检查 ${when(problem.checkedAt)}` : '检查时间未提供' }}</small></span>
       <span class="disclosure-hint" aria-hidden="true"><span class="closed-hint">详情</span><span class="open-hint">收起</span> <span class="chevron">⌄</span></span>
     </summary>
     <div class="problem-body">
@@ -31,7 +31,7 @@ const fields = computed(() => props.problem.check ? checkFields.filter(field => 
           <dt>继续核验</dt><dd>下次保存持仓时生成新记录，已有预测和差异保留。月度一致不代表 T+1 / T+2 已经单笔验证。</dd>
           <dt>持仓事实日期</dt><dd>{{ problem.businessDate }}</dd></dl>
       </template>
-      <dl v-else class="monitor-facts"><dt>当前原因</dt><dd>{{ problemReason(problem) }}</dd>
+      <dl v-else class="monitor-facts"><dt>更新标准</dt><dd>{{ monitorCadence(problem.root).standard }}</dd><dt>当前原因</dt><dd>{{ problemReason(problem) }}</dd>
         <dt>影响范围</dt><dd>{{ problem.impact }}</dd>
         <dt>目前怎么展示</dt><dd>保留此前已接纳的有效资料；缺失或无法核实的指标保留未知，不以本次读取时间替代业务日期。</dd>
         <dt>最近有效业务日期</dt><dd>{{ present(problem.businessDate) }}</dd>

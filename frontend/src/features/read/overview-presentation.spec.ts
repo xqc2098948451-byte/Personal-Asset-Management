@@ -1,16 +1,16 @@
-import { mount, flushPromises } from '@vue/test-utils'
+import { mount, flushPromises, RouterLinkStub } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import OverviewView from '../../views/OverviewView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
-const stubs = { ChartPanel: true }
+const stubs = { ChartPanel: true, RouterLink: RouterLinkStub }
 describe('overview attention and compact presentation', () => {
   it('shows the explicit omitted disclosure check without blocking values or adding an alarm', async () => {
     const overview = clone(wire.assets.overview)
     Object.assign(overview.data, { nav_disclosure_policy: 'nav-disclosure-not-assessed-v1' })
     const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs } }); await flushPromises()
-    expect(w.text()).toContain('基金净值沿用已披露数据及真实日期，不判断披露是否逾期。')
-    expect(w.findAll('[data-metric-value]').some(node => node.text() === '1000.00')).toBe(true)
+    expect(w.find('[data-nav-disclosure-note]').exists()).toBe(false)
+    expect(w.findAllComponents({name:'MetricValue'}).find(c=>c.props('label')==='总资产')?.props('metric').value).toBe(wire.assets.overview.data.personal_total.value)
     expect(w.find('[data-nav-disclosure-note][role="alert"]').exists()).toBe(false)
     w.unmount()
   })
@@ -25,7 +25,7 @@ describe('overview attention and compact presentation', () => {
     expect(titles.indexOf('当前需注意事项') + 1).toBe(titles.indexOf('战略配置'))
     expect(w.findAll('.metric-value .data-date')).toHaveLength(0)
     expect(w.findAll('.metric-value details')).toHaveLength(0)
-    expect(w.findAll('[data-metric-value]').some(node => node.text() === '1000.00')).toBe(true)
+    expect(w.findAllComponents({name:'MetricValue'}).find(c=>c.props('label')==='总资产')?.props('metric').value).toBe(wire.assets.overview.data.personal_total.value)
     expect(w.text()).not.toContain('数据日期')
     w.unmount()
   })
@@ -56,7 +56,7 @@ describe('overview attention and compact presentation', () => {
     const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs } }); await flushPromises()
     const rows = w.get('.attention-card').findAll('tbody tr')
     expect(rows.map(row => row.findAll('td')[3]!.text())).toEqual([
-      '高于目标上限，需人工检查', '低于目标下限，需关注', '高于目标上限，需人工检查',
+      '偏高，超出上限 12.00 %，需人工检查', '偏低，距下限 14.05 %，需关注', '偏高，超出上限 2.80 年，需人工检查',
     ])
     w.unmount()
   })
@@ -69,7 +69,7 @@ describe('overview attention and compact presentation', () => {
     const goalChart = charts.find(chart => chart.props('chart').title === '目标假设路径')!
     expect(goalChart.props('chart').dates).toEqual(['距估值 0 年', '距估值 10 年'])
     expect(goalChart.props('showDataTable')).toBe(false)
-    expect(charts.find(chart => chart.props('chart').title === '总资产月度变化')!.props('showDataTable')).toBe(true)
+    expect(charts.find(chart => chart.props('chart').title === '总资产月度变化')!.props('showDataTable')).toBe(false)
     w.unmount()
   })
 })

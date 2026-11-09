@@ -21,7 +21,10 @@ export function useResource<T>(loader: () => Promise<T>) {
     try {
       const next = await loader()
       if (own !== generation || session !== api.state.sessionEpoch) return
-      value.value = next; receivedAt.value = new Date().toISOString()
+      // Read contracts are JSON-only. Retain object identity on an unchanged
+      // snapshot so mounted tables, chart tooltips and drafts stay undisturbed.
+      if (JSON.stringify(value.value) !== JSON.stringify(next)) value.value = next
+      receivedAt.value = new Date().toISOString()
     } catch (cause) {
       if (own === generation && session === api.state.sessionEpoch) error.value = problem(cause)
     } finally { if (own === generation) busy.value = false }
