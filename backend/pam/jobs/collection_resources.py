@@ -24,7 +24,9 @@ def limits(lane,slot):
     # Ordinary announcement windows still contain an isolated PDF child; its
     # memory reservation must include both the Django caller and the parser.
     memory=512 if lane in HEAVY else 384 if lane=='fund-announcements' else 192
-    return dict(memory_mib=memory,tasks_max=48 if lane=='abc-bond'else 16)
+    # Chrome's isolated renderer reached 73 tasks in the native offline proof;
+    # 48 prevented Page.enable. This stays inside the existing 160-task pool.
+    return dict(memory_mib=memory,tasks_max=96 if lane=='abc-bond'else 16)
 
 
 def can_start(lane,slot,running):

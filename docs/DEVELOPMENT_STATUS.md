@@ -3182,3 +3182,12 @@ SOURCE closure wave5 (2026-10-14): from reviewed main03a6fe7, [增补与门槛](
 2026-10-14 governance publication — ACR-009: `ARCHITECTURE_BASELINE_V10` frozen/published; Work `9d074f00ceee4c353837ae109ce8a10dbe75d3d1` independently reviewed PASS / zero material findings, receipt SHA256 `765965bbec28f155d084fa65402c5fdafe2a5209e8ee26442da7d4c0aac98ad5`. New rule applies only after all affected governance stages integrate. SOURCE-02/SOURCE-05 NOT_PASS; WU-014/016/017/020 not implemented; 031..038 formal Figma HOLD; scheduler/cleanup DISABLED; Release/Deployment NOT_PASSED; Gate8/Gate9 UNCLAIMED.
 
 2026-10-14 governance publication — IPCR-006: `IMPLEMENTATION_PLAN_V7` frozen/published; Work `5ec8b4cab7e04aeabacbb6048b6bad2ae904763b` independently reviewed PASS / zero material findings, receipt SHA256 `5d7356ac9ff4d43fcf91fd9b9ed1190f16ce6ac14f535e93892e879af2a68655`. New rule applies only after all affected governance stages integrate. SOURCE-02/SOURCE-05 NOT_PASS; WU-014/016/017/020 not implemented; 031..038 formal Figma HOLD; scheduler/cleanup DISABLED; Release/Deployment NOT_PASSED; Gate8/Gate9 UNCLAIMED.
+
+
+### 2026-11-09 农行报价/红利入库限定修复（实现完成，现场待发布）
+
+- 农行：0 HTTP 的原生浏览器对比复现48 tasks下Page.enable超时、pids拒绝31次；96 tasks通过、峰值73，内存约109MiB且无OOM。只前向调整ABC单lane为96 tasks，既有512MiB及collection父池1280MiB/120%/160 tasks不变。
+- 红利：完整wire guard在资料保存事务内再次开启短事务，导致解析成功后发布失败。完整检查移至保存前，事务内仍校验窗口、数据库fence/版本和live setting；过期/撤销写入拒绝测试通过。
+- 定向25项通过；三个保留EID原文在隔离迁移库可发布3资料/8 NAV，未发HTTP。不能据此声称现场修复完成。
+- 部署及实际来源验证待本次精确清单独审；不全量测试、不关机、不清失败、不改来源/日常排期/预算/原月窗。正式40/44与WU042状态保持。
+- 证据：[限定修复回执](evidence/abc-dividend-repair-20261109.json)、[执行计划](superpowers/plans/2026-11-09-abc-dividend-collection-repair.md)。

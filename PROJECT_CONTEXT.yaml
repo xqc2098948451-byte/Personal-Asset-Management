@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 9,
-      "summary": "11-09 17:55只读复评：现行4d4a5ece/6fcda1ea，整体C；农行九槽8失败1漏槽、今日新报价D，黄金参考有新发布。红利3份存档8净值纯解析通过但仍0/147，黄金1/43；晚间轮次未纳入，源端与集成归因按证据分开。未补抓/修复/改额。",
+      "revision": 10,
+      "summary": "11-09农行/红利限定修复：原生离线证实48线程令Page.enable超时，96线程峰值73且无pids拒绝，ABC单lane调整96、父池不变；红利保存内误调用完整guard产生嵌套短事务，已分离事务外完整检查与事务内窗口/fence。25项定向通过；修复尚未发布、真实采集入库仍待验。旧失败/S/E保持。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -57,7 +57,9 @@
           "docs/audits/DATA-QUALITY-20261108.md",
           "docs/evidence/data-quality-20261108.json",
           "docs/audits/DATA-QUALITY-20261109.md",
-          "docs/evidence/data-quality-20261109.json"
+          "docs/evidence/data-quality-20261109.json",
+          "docs/evidence/abc-dividend-repair-20261109.json",
+          "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md"
         ]
       }
     },
@@ -405,11 +407,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "a28344c3f594d54b91a74ead6ee4f542b4c6340ab3aee70870ac721afc89801d",
+      "backend": "6c21e38fae2fd8beb1b7cb1098c7775174d041b24f61fb62a762bb247295e208",
       "frontend": "8b02bd662ccf27d887f4fe722cde627d1e7ff89d3a68d1f3ea4ce3572434029b",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "1deae85ced69a5cbe58c3ee8e70946b66365623414a01fd97d23783311ea56b2"
+      "references": "07937f09efdb2f8b6b082dadc29b2c19127af3b33ad44c5d8c49e93d2eb855ff"
     }
   }
 }

@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-11-09",
+  "kind": "ABCDividendCollectionRepair",
+  "implementation": "IMPLEMENTED_TARGETED_TESTED",
+  "deployment": "PENDING_EXACT_REVIEW",
+  "source_verification": "PENDING",
+  "scope": [
+    "ABC0002 quotes",
+    "existing admitted dividend NAV/profile"
+  ],
+  "root_causes": {
+    "abc": "48-task cgroup prevents renderer Page.enable",
+    "dividend": "full wire guard nested inside controlled publication transaction"
+  },
+  "offline_renderer": {
+    "48": {
+      "cgroup": {
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "memory.peak": "101068800\n",
+        "pids.events": "max 31\n",
+        "pids.peak": "48\n"
+      },
+      "commands": [
+        "Browser.getVersion",
+        "Target.createBrowserContext",
+        "Browser.setDownloadBehavior",
+        "Target.createTarget",
+        "Target.attachToTarget"
+      ],
+      "diagnostic_thread_failed": false,
+      "error": "QuoteCaptureRejected",
+      "kind": "ABCOfflineCDPStartupDiagnosis",
+      "passed": false,
+      "publication": 0,
+      "reason": "CDP_TIMEOUT",
+      "source_http": 0,
+      "sql_writes": 0,
+      "stage": "Page.enable",
+      "stderr_bytes_retained": 5400,
+      "stderr_flags": {
+        "oom": false,
+        "permission_denied": false,
+        "sandbox_failed": false,
+        "thread_creation_failed": true
+      }
+    },
+    "96": {
+      "cgroup": {
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\n",
+        "memory.peak": "114237440\n",
+        "pids.events": "max 0\n",
+        "pids.peak": "73\n"
+      },
+      "commands": [
+        "Browser.getVersion",
+        "Target.createBrowserContext",
+        "Browser.setDownloadBehavior",
+        "Target.createTarget",
+        "Target.attachToTarget",
+        "Page.enable",
+        "Runtime.enable",
+        "Network.enable",
+        "Fetch.enable",
+        "Runtime.evaluate"
+      ],
+      "diagnostic_thread_failed": false,
+      "kind": "ABCOfflineCDPStartupDiagnosis",
+      "passed": true,
+      "publication": 0,
+      "source_http": 0,
+      "sql_writes": 0,
+      "stage": "Runtime.evaluate",
+      "stderr_bytes_retained": 1489,
+      "stderr_flags": {
+        "oom": false,
+        "permission_denied": false,
+        "sandbox_failed": false,
+        "thread_creation_failed": false
+      }
+    }
+  },
+  "targeted_tests": {
+    "passed": 25,
+    "full_suite": false
+  },
+  "live_source_http": 0,
+  "live_database_writes": 0,
+  "original_failures_preserved": true,
+  "original_S": "2026-10-29T16:08:51.590327Z",
+  "original_E": "2026-11-29T16:08:51.590327Z",
+  "private_evidence": [
+    {
+      "path": "D:\\Asset Manage\\pam-abc-dividend-repair-20261109\\native-readonly.json",
+      "sha256": "c87c160926bb44a00115c2962386f7cb92bb1cd095f7af5a27e7c3037700659f"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-abc-dividend-repair-20261109\\abc-offline-r1d.json",
+      "sha256": "dbfabd3ba9bdcfb88a1aa12e52c367d50e19fabf4a55b565eaf111ed23076535"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-abc-dividend-repair-20261109\\abc-renderer-r48.json",
+      "sha256": "481f24719fecfc34c3af63a9398a1977b67ec2c2bf8264331d732773eb14bf63"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-abc-dividend-repair-20261109\\abc-renderer-r96.json",
+      "sha256": "96131431657d82395d8feda28afd76d277c621e9c6a32a63e626acf94a7430f2"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-abc-dividend-repair-20261109\\review-offline.json",
+      "sha256": "4176b4a33d530670b6a0cd39a9f65050268986c34592f15006b573527fbcabae"
+    },
+    {
+      "path": "D:\\Asset Manage\\pam-abc-dividend-repair-20261109\\review-renderer.json",
+      "sha256": "ca570973bc676ae05f9df3047ff8cb7aeac6062a47209e845ff7bb5ca9a0521d"
+    }
+  ]
+}

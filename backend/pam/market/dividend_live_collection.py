@@ -73,12 +73,18 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
     manager = FundNAVAdapter(store, owners, validation_mode='NORMAL_V2')
     today = slot.astimezone(ZoneInfo('Asia/Shanghai')).date()
     totals = dict(attempted=0, accepted=0, failed=0, skipped_overlap=0, newest=None)
-    def check():
-        guard()
+    def check_window():
         if not slot <= utc_now() < slot + timedelta(minutes=15):
             raise ValueError('DIVIDEND_NAV_WINDOW_EXPIRED')
+
+    def check():
+        guard()
+        check_window()
+
     def business_writing():
-        check()
+        # The job's wire guard owns an outermost short transaction and reads
+        # private config files. Only pure time and DB fencing belong in save().
+        check_window()
         write_guard()
 
     parents = slot_parents(slot)
@@ -113,6 +119,7 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
             evidence = archive_evidence(body=response.body, url=response.url,
                 captured_at=response.fetched_at, store=store, write_guard=write_guard)
             payload = profile_from_detail(parent, response.body, observed_on=today)
+            check()
             publish_revision('PROFILE', parent, payload, evidence, observed_at=utc_now(), write_guard=business_writing)
             navs = exact_navs(parent, response.body, observed_on=today)
             if not navs:
@@ -121,6 +128,7 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
                 if code not in codes:
                     totals['skipped_overlap'] += 1
                     continue
+                check()
                 row, status = publish_nav(code, nav, response.body, response, store=store,
                                           manager=manager, write_guard=business_writing)
                 if status != 'ACCEPTED':

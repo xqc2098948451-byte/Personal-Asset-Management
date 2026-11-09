@@ -2,6 +2,7 @@
 from datetime import datetime, timezone
 from datetime import timedelta
 import sqlite3
+import pytest
 
 from pam.backup import split_all_sources_contract as backup_contract
 from pam.backup.split_contract import projection as personal_projection
@@ -83,3 +84,69 @@ def test_parent_fetch_publishes_exact_shares_and_preserves_conflict(env, monkeyp
     contract = resolve_contract('009051')
     row = Observation.objects.get(source__identifier=contract.spec.identifier, payload__unit_nav='1.2345')
     assert select_latest(row.source_id, contract.key).status == 'CONFLICT'
+
+
+def test_publication_keeps_wire_guard_outside_short_write(env, monkeypatch):
+    """The real job's wire guard checks its fence in an outermost short write."""
+    from django.db import connection
+    from pam.core.transactions import run_short_write, require_short_write_transaction
+    from pam.market import dividend_live_collection, dividend_live_scope
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.fund_return_models import FundReturnResult
+    from pam.market.models import Observation
+
+    monkeypatch.setattr(dividend_live_scope, 'slot_parents', lambda slot: ('009051',))
+    monkeypatch.setattr(dividend_live_collection, 'utc_now', lambda: SLOT)
+    checks = []
+
+    def wire_guard():
+        assert not connection.in_atomic_block, 'Wire checks must precede publication.'
+        run_short_write(lambda: checks.append('wire'))
+
+    def writing():
+        require_short_write_transaction()
+        checks.append('write')
+
+    outcome = run_collection(slot=SLOT, codes=new_codes(), store=env['store'],
+        owners=env['owners'], guard=wire_guard, write_guard=writing,
+        transport=Reader(detail('009051')))
+    assert outcome['failed'] == 0 and outcome['accepted'] == 3
+    assert DividendDataRevision.objects.filter(kind='PROFILE').count() == 1
+    assert Observation.objects.count() == 3
+    assert FundReturnResult.objects.get().status == 'SUCCEEDED'
+    assert 'wire' in checks and 'write' in checks
+
+
+@pytest.mark.parametrize('failure', ('expired', 'fence_lost'))
+def test_profile_save_rechecks_window_and_database_fence(env, monkeypatch, failure):
+    from pam.market import dividend_live_collection as c, dividend_live_scope, dividend_data_store as d
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.models import Observation
+
+    monkeypatch.setattr(dividend_live_scope, 'slot_parents', lambda slot: ('009051',))
+    clock, revoked = [SLOT], [False]
+    monkeypatch.setattr(c, 'utc_now', lambda: clock[0])
+    publish = d.publish_revision
+
+    def change_after_precheck(*args, **kwargs):
+        if failure == 'expired':
+            clock[0] = SLOT + timedelta(minutes=15)
+        else:
+            revoked[0] = True
+        return publish(*args, **kwargs)
+
+    def writing():
+        if revoked[0]:
+            raise ValueError('TEST_DATABASE_FENCE_LOST')
+
+    monkeypatch.setattr(d, 'publish_revision', change_after_precheck)
+    run = lambda: run_collection(slot=SLOT, codes=new_codes(), store=env['store'],
+        owners=env['owners'], guard=lambda: None, write_guard=writing,
+        transport=Reader(detail('009051')))
+    if failure == 'fence_lost':
+        with pytest.raises(ValueError, match='TEST_DATABASE_FENCE_LOST'):
+            run()
+    else:
+        assert run()['failed'] == 1
+    assert not DividendDataRevision.objects.exists()
+    assert not Observation.objects.exists()

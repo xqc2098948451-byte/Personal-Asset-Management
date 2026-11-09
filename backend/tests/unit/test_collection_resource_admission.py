@@ -21,6 +21,20 @@ def test_pool_reserves_actual_per_child_caps(active):
     assert not can_start('fund-metadata',active,{'fund-fees':active,'dividend-fees':active,'fund-nav':active})
 
 
+def test_abc_renderer_has_headroom_without_expanding_collection_pool(active):
+    # Native offline renderer proof: 48 tasks exhausts pids and Page.enable
+    # times out; 96 passes with a 73-task peak and no pids/memory rejections.
+    from pam.jobs.collection_resources import limits, POOL_MIB
+    bound = limits('abc-bond', active)
+    assert 73 < bound['tasks_max'] <= 96
+    assert bound['memory_mib'] == 512 and POOL_MIB == 1280
+    # The largest memory-admissible ordinary combination still fits the
+    # unchanged 160-task parent (ABC plus four 192MiB / 16-task workers).
+    ordinary = limits('fund-nav', active)
+    assert bound['memory_mib'] + 4 * ordinary['memory_mib'] == POOL_MIB
+    assert bound['tasks_max'] + 4 * ordinary['tasks_max'] <= 160
+
+
 def test_disabled_or_old_slot_keeps_original_launch(monkeypatch,active):
     from pam.jobs.collection_resources import can_start,limits
     old=datetime(2026,11,7,10,tzinfo=timezone.utc)
