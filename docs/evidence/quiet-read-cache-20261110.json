@@ -2,8 +2,8 @@
   "as_of": "2026-11-10",
   "baseline": "31ca505dc3c75c0f789e69ea34117422099b79b5",
   "implementation": "IMPLEMENTED",
-  "deployment": "NOT_DEPLOYED_THIS_CHANGE",
-  "verification": "LOCAL_TARGETED_AND_ISOLATED_BROWSER",
+  "deployment": "DEPLOYED_STATIC_ONLY",
+  "verification": "MERGED_TARGETED_ISOLATED_BROWSER_AND_PUBLIC_READ_ONLY",
   "scope": [
     "shared GET/resource/refresh",
     "overview",
@@ -20,7 +20,7 @@
     "backend APIs",
     "collectors and schedules",
     "production account facts",
-    "server configuration"
+    "backend services, timers, resources, source and security configuration; Caddy static root is the sole config change"
   ],
   "cache": {
     "storage": "memory only, decoded DTOs",
@@ -85,10 +85,11 @@
   },
   "limits": [
     "no full suite rerun",
-    "no production latency measurement or live account changes",
     "first visit/full document reload still reads from server",
     "existing legacy matrix failures retained",
-    "existing large bundle warning remains"
+    "existing large bundle warning remains",
+    "online read-only browser is not a worst-case latency or server failure simulation",
+    "pre-deploy snapshot alias refreshed after execution; original hash retained in sealed plan/review"
   ],
   "integration": {
     "main_baseline": "2b0375059cff998b80275e7f1a9b4888c2b5b07e",
@@ -101,5 +102,99 @@
     "backend_diff_vs_latest_main": false,
     "history_diff_vs_latest_main": false,
     "raw_local": "ops/local/.artifacts/quiet-reads-merged-unit.json"
+  },
+  "release": {
+    "source_commit": "06df3646d394337d0016b87d7422d26b292c637b",
+    "feature_commit": "54d99dd13149382238eb58990bd13c3cbfad8b8d",
+    "operation_id": "dbfaf562-e159-473f-80f1-f78dedc15945",
+    "deployed_at": "2026-11-10T14:36:31.103167+00:00",
+    "verified_at": "2026-11-10T14:43:22.066798+00:00",
+    "scope": "STATIC_UI_ROOT_ONLY_WITH_CADDY_RESTART",
+    "private_receipts_directory": "D:\\Asset Manage\\pam-quiet-read-release-20261110\\r1",
+    "origin_main_source_verified": true,
+    "forced_push": false,
+    "plan_sha256": "90bbf7d21282dcd70e09272693c2e6aae61566cb1a8a2e6f2e02ec44721f61fd",
+    "controller_sha256": "65db3d7c5f7c458f77e2a18c42f8d194d50df04fcc421a713a5a9f345fb64c39",
+    "ui_files": {
+      "assets/index-BW34ya3r.js": {
+        "sha256": "470a6a4bc78210c67e8bf766638d8438abaf974753fd176e72f106c2ef50daee",
+        "size": 2636551
+      },
+      "assets/index-VWZ3fYef.css": {
+        "sha256": "56a5e597cc421ab8616ffb00c17bf41de618246551e138163d930a0467dd96c1",
+        "size": 411596
+      },
+      "index.html": {
+        "sha256": "4209be05bea687a4769a9de126f0767ed65adc8a96cd5d7c49da1d26b2a12455",
+        "size": 424
+      }
+    },
+    "caddy_after_sha256": "1d827822c2484ae9fadc3ee2ca4fd657b0f13cc7df59186b755ec1a7b0076888",
+    "receipt_hashes": {
+      "review.json": "4648d6778eb87bb8d9a34e21807c6442f8b1aa195daa4c2716fcde5a10750cc0",
+      "supplemental-review.json": "398e3997513590c81757181699d6ac58ace9b509c39d5a7001513513aa58e56c",
+      "claim.json": "7a2468a963ef61868931800af1c8e961903aaf4f9e2f3c96e4c80ecdf5c680b9",
+      "verified-result.json": "a9238895722851835e671a9b09dccbc6bcf0a8881f2dbac9ced636ddc4ea70d8",
+      "public-verification.json": "9335eca40dda09d84cb577416f2f9291f848952b55ece849b13ff706e4870169",
+      "controller-invocation.json": "a9b43cfadf8353b231b811b015b2840fdf2c344d7e3c4ee3aeba96da8e83918b",
+      "snapshot-after.json": "ccdff40b8221467fd0d0154fe027ab5d0d51d549b7c503ac09f4e8b8bd45558a"
+    },
+    "independent_review": "APPROVED_EXACT_UX_STATIC_ONLY",
+    "control_tests_passed": 64,
+    "gc_receipt_tests_passed": 10,
+    "controller_completion": "EXACT_INVOCATION_EXECUTE_DONE_FINALIZER_NONE_COMPLETE_RESOURCE_END_AND_QUIESCENCE",
+    "controller_invocation_id": "f72263cf14fc4cb4990aecd0766f51be",
+    "loaded_invocation_observed": false,
+    "historical_exit_status_directly_observed": false,
+    "initial_loaded_capture": "UNIT_ALREADY_GARBAGE_COLLECTED_NO_RECEIPT_WRITTEN",
+    "supplemental_capture": "READ_ONLY_JOURNAL_EXACT_SINGLE_INVOCATION",
+    "baseline_snapshot_archive": {
+      "at": "2026-11-10T14:31:16.734345+00:00",
+      "sha256": "8a7dccb1a3217eb201d90c331d9903c83b689f2b162ab911bfae027fc9b05936",
+      "raw_before_snapshot_retained": false,
+      "note": "capture.py refreshed snapshot-latest alias after deployment; original hash and prior independent review retained; new snapshot saved separately as snapshot-after.json. This does not replace the fresh controller preflight or exact sealed plan."
+    },
+    "core_services_running": true,
+    "timers_unchanged": 5,
+    "lease_generation": 109,
+    "database_quick_check": "ok",
+    "foreign_key_errors": 0,
+    "STOP_present": false,
+    "backend_pids_and_invocations_unchanged": true,
+    "preserved_role_sources": {
+      "web_and_other_five": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
+      "scheduler": "736cd306e4877fab9d281ab1e09b5483a37b98fe"
+    },
+    "strict_tls_public_paths": 20,
+    "anonymous_owner_api_status": 403,
+    "authenticated_browser": {
+      "mode": "READ_ONLY_EXISTING_USER_SUPPLIED_LOGIN",
+      "pages": [
+        "overview",
+        "equity",
+        "bonds",
+        "gold",
+        "cash"
+      ],
+      "pool_switches": [
+        "SP500",
+        "NASDAQ100"
+      ],
+      "previously_read_holdings_visible_on_return": true,
+      "public_pool_loaded": true,
+      "financial_writes": 0,
+      "network_counts_and_precise_latency_measured": false,
+      "server_failure_simulation": false
+    },
+    "database_writes_by_release": 0,
+    "source_http_by_release": 0,
+    "backend_restarts": 0,
+    "coordination_released": true,
+    "shutdown": false,
+    "old_source_and_backup_failures": "PRESERVED",
+    "formal_progress": "40/44",
+    "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+    "S": "2026-10-29T16:08:51.590327Z",
+    "E": "2026-11-29T16:08:51.590327Z"
   }
 }

@@ -179,8 +179,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 26,
-      "summary": "全页面无感读取已本地实现并集成最新农行诊断：会话内资源缓存、GET超时、失败保留/重试与写后补读；辅助数据不阻塞主体，监控返回即核对。定向/浏览器待合并后复核，本轮尚未发布；保留线上web8ffe/scheduler736，History和金融规则不改。",
+      "revision": 27,
+      "summary": "全页面无感读取已静态发布06df364：会话资源缓存、GET超时/失败保留重试、写后补读与辅助读取隔离。125定向/4浏览器及独审、20公网TLS/哈希/登录五页复验通过；web8ffe/scheduler736保持，History/金融规则不改。原来源/备份及旧测试问题保留。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -212,7 +212,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -519,7 +519,7 @@
       "frontend": "5b2040d360be09d4691c638c9fc844c5e091a6aa9ecad12b81d1493d6e524d63",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "6b72de9b74a43c44b6edcfaba7b11e9d1af43bccfb49458e9e36289ec1bdca38"
+      "references": "38afb10c5424858540e8b1ca69e24ee7addb61118997ded907f99339b7f3f13e"
     }
   }
 }
