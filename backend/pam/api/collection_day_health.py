@@ -1,0 +1,107 @@
+"""Read-only today's schedule projection; never starts jobs or invents freshness.
+
+Window phase and latest attempt outcome are independent: a failed previous
+attempt remains visible while the next attempt's window is still pending.
+"""
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
+from django.db import DatabaseError
+
+from pam.core.values import require_utc
+from pam.jobs import collection_schedule as schedule
+from pam.jobs.collection_scope import TRIAL_END
+from pam.market.trading_calendars import evaluate_calendar
+
+
+def _calendar_known(lane, day):
+    calendar = {'abc-bond': 'abc_counter_bond', 'yield-curve': 'cn_interbank_bond',
+                'dividend-nav': 'cn_sse_fund_subscription', 'dividend-fees': 'cn_sse_fund_subscription'}
+    if lane in calendar:
+        return evaluate_calendar(calendar[lane], day).status != 'UNKNOWN'
+    if lane in ('SP500', 'NASDAQ100'):
+        key = 'us_nyse' if lane == 'SP500' else 'us_nasdaq'
+        start = datetime.combine(day, time(), schedule.SHANGHAI)
+        dates = {at.astimezone(ZoneInfo('America/New_York')).date()
+                 for at in (start, start + timedelta(days=1, microseconds=-1))}
+        return all(evaluate_calendar(key, value).status != 'UNKNOWN' for value in dates)
+    if lane == 'SGE_AU9999':
+        # Night sessions may carry the previous/next trading business day.
+        previous, following = day - timedelta(days=1), day + timedelta(days=1)
+        while following.weekday() >= 5:
+            following += timedelta(days=1)
+        return all(evaluate_calendar('cn_sge', value).status != 'UNKNOWN'
+                   for value in (previous, day, following))
+    return True
+
+
+def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None):
+    require_utc(at)
+    day = at.astimezone(schedule.SHANGHAI).date()
+    value = dict(date=day, evaluated_at=at, phase='UNKNOWN', status='UNKNOWN',
+                 window_start=None, window_end=None, next_start=None,
+                 continuing=False, reason=None, unresolved=unresolved)
+    if enabled is None:
+        return {**value, 'reason': 'TODAY_DEFINITION_UNAVAILABLE'}
+    if not enabled or at >= TRIAL_END:
+        return {**value, 'phase': 'DISABLED', 'status': 'DISABLED',
+                'reason': 'TODAY_DISABLED' if not enabled else 'COLLECTION_AUTHORIZATION_ENDED'}
+    lane = row['lane']
+    def instant(value):
+        if value is None:return None
+        value=datetime.fromisoformat(value) if isinstance(value,str) else value
+        require_utc(value)
+        return value
+    try:
+        checked=instant(row.get('checked_at'))
+        scheduled=instant(row.get('scheduled_slot'))
+        stamp=instant(unresolved.get('checked_at') or unresolved.get('scheduled_slot')) if unresolved else checked or scheduled
+    except (ValueError,TypeError,AttributeError):
+        return {**value,'reason':'TODAY_SCHEDULE_UNAVAILABLE'}
+    failed = row['status'] == 'FAILED'
+    incomplete = row['status'] in ('PENDING', 'UNKNOWN') and bool(row.get('reason'))
+    recovery_unknown=unresolved and unresolved.get('recovery_status')=='UNKNOWN'
+    value['continuing'] = bool(not recovery_unknown and (failed or incomplete or unresolved) and stamp and
+        stamp.astimezone(schedule.SHANGHAI).date() < day)
+    try:
+        if not _calendar_known(lane, day):
+            return {**value, 'reason': 'TODAY_CALENDAR_UNAVAILABLE'}
+        midnight = datetime.combine(day, time(), schedule.SHANGHAI)
+        previous = schedule.slots(lane, day - timedelta(days=1))[-1:]
+        carry = tuple(slot for slot in previous if schedule.deadline(lane, slot, TRIAL_END) > midnight)
+        windows = [(slot, schedule.deadline(lane, slot, TRIAL_END)) for slot in carry + schedule.slots(lane, day)
+                   if (start_at is None or slot >= start_at) and slot < TRIAL_END]
+    except (DatabaseError, ValueError, TypeError, KeyError):
+        return {**value, 'reason': 'TODAY_SCHEDULE_UNAVAILABLE'}
+    if not windows:
+        return {**value, 'phase': 'NOT_DUE', 'status': 'FAILED' if failed else 'NOT_DUE'}
+    due = [(start, end) for start, end in windows if start <= at]
+    value['next_start'] = next((start for start, _ in windows if start > at), None)
+    if not due:
+        return {**value, 'phase': 'BEFORE', 'status': 'FAILED' if failed else 'WAITING',
+                'window_start': windows[0][0], 'window_end': windows[0][1]}
+    start, end = due[-1]
+    value.update(window_start=start, window_end=end,
+                 phase='WITHIN' if at < end else 'BETWEEN' if value['next_start'] else 'AFTER')
+    same_slot = scheduled == start
+    if run is not None and run.scheduled_slot == start:
+        if run.status == 'FAILED':
+            status = 'FAILED'
+            value['reason'] = getattr(run, 'error_category', None) or 'TODAY_ATTEMPT_FAILED'
+        elif run.status == 'SUCCEEDED' and run.finished_at and run.finished_at <= at:
+            status = 'COMPLETED'
+        elif at >= end:
+            status = 'OVERDUE'
+        else:
+            status = 'RUNNING' if run.status == 'RUNNING' else 'WAITING'
+    elif same_slot and row['status'] in ('CHANGED', 'UNCHANGED') and checked and checked <= at:
+        status = 'COMPLETED'
+    elif failed:
+        status = 'FAILED'
+    elif at >= end:
+        status = 'OVERDUE'
+    else:
+        status = 'WAITING'
+    value['status'] = status
+    if status == 'OVERDUE':
+        value['reason'] = 'TODAY_WINDOW_MISSED'
+    return value

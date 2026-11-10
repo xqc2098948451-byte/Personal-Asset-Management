@@ -13,12 +13,16 @@ from pam.market.fund_product_summary_models import (FundProductSummaryAttempt as
     FundProductSummaryEvidence as Evidence,FundProductSummaryResult as Result)
 
 
-def product_summary_health(*,at):
+def product_summary_health(*,at,read_progress=True):
     require_utc(at);scope.require_live_setting()
     local=at.astimezone(SHANGHAI)
     from pam.jobs.collection_scope import enabled as independent_enabled
     independent=independent_enabled()
     due=local.date()-timedelta(days=local.hour<(18 if independent else 10))
+    from pam.market import fee_monthly_policy as monthly
+    # Mutable progress describes now. Historical recovery must be established
+    # exclusively by share-bound successful results completed by that instant.
+    monthly_items=(monthly.Progress('fund-fees',at,None).read()['items'] if read_progress else {}) if monthly.active(at) else None
     recent_attempt=Attempt.objects.filter(code=OuterRef('code'),claimed_at__lte=at).order_by('-claimed_at','-id')
     attempts={row.code:row for row in Attempt.objects.filter(pk=Subquery(recent_attempt.values('pk')[:1]))}
     outcomes={row.attempt_id:row for row in Result.objects.filter(attempt_id__in=[row.pk for row in attempts.values()],completed_at__lte=at)}
@@ -35,11 +39,16 @@ def product_summary_health(*,at):
         behind_seed=bool(success and packaged and packaged['publication_date']>success.snapshot.payload['publication_date'])
         selected=success if not behind_seed else None
         value=selected.snapshot.payload if selected else packaged
+        progress=(monthly_items or {}).get(code,{})
+        month_complete=not progress.get('debt',False) and (progress.get('month')==local.strftime('%Y-%m') or
+            selected is not None and selected.completed_at.astimezone(SHANGHAI).strftime('%Y-%m')==local.strftime('%Y-%m'))
+        freshness=('EID_SUMMARY_MONTHLY_CHECK_PENDING' if not month_complete else None) if monthly_items is not None else (
+            'EID_SUMMARY_DAILY_CHECK_OVERDUE' if selected and selected.completed_at.astimezone(SHANGHAI).date()<due else None)
         reason=('EID_SUMMARY_ATTEMPT_INCOMPLETE' if outcome is None else outcome.reason if outcome.status=='FAILED' else None) if attempt else None
         if reason is None:
             reason='EID_PRODUCT_SUMMARY_DB_BEHIND_VERIFIED_SEED' if behind_seed else (
                 ('EID_PRODUCT_SUMMARY_SEED_ONLY' if value else 'EID_PRODUCT_SUMMARY_NOT_COLLECTED') if selected is None else (
-                'EID_SUMMARY_DAILY_CHECK_OVERDUE' if selected.completed_at.astimezone(SHANGHAI).date()<due else None))
+                freshness))
         rate=value.get('comprehensive_rate') if value else None
         comprehensive_reason=(value.get('comprehensive_rate_reason') if value else None) or ('EID_COMPREHENSIVE_UNKNOWN' if rate is None else None)
         subscription_reason=((value.get('subscription_reason') or None) if value else None) or (

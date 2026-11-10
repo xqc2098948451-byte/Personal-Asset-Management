@@ -285,6 +285,34 @@ def test_source_health_includes_official_summary_problem_row(active,monkeypatch)
     assert row['last_success_data_date'] is None
 
 
+def test_monthly_summary_is_not_daily_overdue_but_failure_and_month_debt_remain(active, monkeypatch):
+    from pam.api.fund_product_summary_health import product_summary_health
+    from pam.market import fee_monthly_policy as monthly
+    run(active, Wire(active[1]))
+    monkeypatch.setattr(monthly, 'active', lambda *_: True)
+    later=AT+timedelta(days=3, hours=12)
+    item=next(r for r in product_summary_health(at=later)['items'] if r['code']==CODE)
+    assert item['status']=='HEALTHY' and item['reason'] is None
+    assert item['checked_at']==AT.isoformat()
+    item=next(r for r in product_summary_health(at=later.replace(month=12))['items'] if r['code']==CODE)
+    assert item['reason']=='EID_SUMMARY_MONTHLY_CHECK_PENDING'
+    # Current mutable bookkeeping cannot certify a past complete recovery.
+    with monkeypatch.context() as m:
+        m.setattr(monthly.Progress,'read',lambda *_:{'schema':1,'items':{CODE:{'month':'2026-12','debt':False}}})
+        item=next(r for r in product_summary_health(at=later.replace(month=12),read_progress=False)['items'] if r['code']==CODE)
+        assert item['reason']=='EID_SUMMARY_MONTHLY_CHECK_PENDING'
+        m.setattr(monthly.Progress,'read',lambda *_:{'schema':1,'items':{CODE:{'month':'2026-11','debt':True}}})
+        item=next(r for r in product_summary_health(at=later,read_progress=False)['items'] if r['code']==CODE)
+        assert item['status']=='HEALTHY' and item['checked_at']==AT.isoformat()
+    active[1][0]+=timedelta(days=1)
+    def failed(*args, **kwargs): raise ValueError('EID_SUMMARY_CATALOG_INCOMPLETE')
+    with monkeypatch.context() as m:
+        m.setattr(monthly, 'active', lambda *_: False)
+        run(active, Wire(active[1]), collect=failed)
+    item=next(r for r in product_summary_health(at=later)['items'] if r['code']==CODE)
+    assert item['status']=='DEGRADED' and item['reason']=='EID_SUMMARY_CATALOG_INCOMPLETE'
+
+
 def test_failed_html_document_is_retained_but_retried_on_next_natural_day(active):
     from pathlib import Path
     from pam.market.eid_product_summaries import verified_summary

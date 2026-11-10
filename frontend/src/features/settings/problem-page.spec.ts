@@ -5,6 +5,25 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import { ApiError } from '../../api/client'
 
 describe('approved problem-first page', () => {
+  it('shows today and window position without historical date headings, and keeps waiting folded', async () => {
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.collectors, { lanes: [{ lane: 'fund-nav', name: '基金净值', status: 'FAILED', reason: 'SOURCE_FETCH_FAILED',
+      scheduled_slot: '2026-11-09T10:00:00Z', next_slot: '2026-11-10T10:00:00Z', checked_at: '2026-11-09T10:01:00Z', business_date: '2026-11-06',
+      today: { date: '2026-11-10', evaluated_at: '2026-11-10T09:00:00Z', phase: 'BEFORE', status: 'FAILED',
+        window_start: '2026-11-10T10:00:00Z', window_end: '2026-11-10T10:15:00Z', next_start: '2026-11-10T10:00:00Z', continuing: true, reason: null } }] })
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
+    await flushPromises()
+    const list = wrapper.get('[data-current-problems]')
+    expect(list.get('h2').text()).toContain('今日需关注')
+    expect(list.text()).toContain('2026-11-10')
+    expect(list.findAll('.monitor-day')).toHaveLength(0)
+    const issue = list.get('[data-problem-root="fund-nav"]')
+    expect(issue.get('summary').text()).toContain('窗口外 · 待开始')
+    expect(issue.get('summary').text()).toContain('持续未恢复')
+    expect(issue.get('summary').text()).toContain('2026-11-09')
+    expect(wrapper.findAll('details[open]')).toHaveLength(0)
+    wrapper.unmount()
+  })
   it('shows source impact once, folds every issue and support section by default, and preserves open state on read refresh', async () => {
     const health = clone(wire.assets.health)
     Object.assign(health.data.collectors, { lanes: [{ lane: 'fund-nav', name: '基金净值', status: 'FAILED', reason: 'SOURCE_FETCH_FAILED',

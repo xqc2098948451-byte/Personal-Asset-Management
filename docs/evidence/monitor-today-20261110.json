@@ -1,0 +1,196 @@
+{
+  "as_of": "2026-11-10",
+  "task_baseline": "6d037ac492f966fb8604d0d35ffacd7a25e2b505",
+  "implementation": "IMPLEMENTED",
+  "deployment": "DEPLOYED",
+  "verification": "PUBLIC_TARGETED_VERIFIED_NATURAL_BOUNDARIES_PARTIAL",
+  "scope": "READ_ONLY_TODAY_WINDOW_PROJECTION_AND_MONITOR_UI",
+  "day_basis": "Asia/Shanghai at one backend evaluated_at",
+  "window_basis": "Existing collection_schedule.slots/deadline; start inclusive, end exclusive",
+  "phases": [
+    "BEFORE",
+    "WITHIN",
+    "BETWEEN",
+    "AFTER",
+    "NOT_DUE",
+    "UNKNOWN",
+    "DISABLED"
+  ],
+  "problem_order": [
+    "运行异常",
+    "采集异常",
+    "核验差异",
+    "无法判断",
+    "资料待补"
+  ],
+  "history_date_groups": false,
+  "fault_evidence_dates_preserved": true,
+  "low_frequency_policy": "Existing month/debt and report schedule; no invented daily publication obligation",
+  "recovery_basis": {
+    "current_complete_coverage": "CURRENT_HEALTHY",
+    "immutable_historical_full_coverage": "VERIFIED_RECOVERY_BOUNDARY",
+    "ambiguous_forward_dividend_document": "UNKNOWN_RECOVERY_KEEP_ORIGINAL_FAILURE_TIME",
+    "partial_or_noop_job_alone_clears_lane": false,
+    "new_failure_after_uncertain_boundary": "ACTUAL_FAILURE"
+  },
+  "tests": {
+    "backend_core_passed": 30,
+    "backend_adjacent_passed": 20,
+    "backend_unique_targeted_passed": 50,
+    "frontend_monitor_files": 8,
+    "frontend_monitor_passed": 103,
+    "playwright_passed": 3,
+    "viewport_widths": [
+      320,
+      390,
+      736,
+      1024,
+      1440
+    ],
+    "keyboard_and_focus": "PASSED",
+    "refresh_preserves_open_details": "PASSED_CONFIRMED_SOURCE_FAILED_TO_RUNNING",
+    "failed_read_retry_state": "PASSED",
+    "isolated_browser_api_writes": 0,
+    "eslint": "PASSED",
+    "typecheck": "PASSED",
+    "production_build": "PASSED_WITH_EXISTING_LARGE_CHUNK_WARNING",
+    "project_context_generate": "PASSED",
+    "project_context_check": "PASSED",
+    "project_context_check_base": "PASSED_6d037ac492f966fb8604d0d35ffacd7a25e2b505",
+    "full_suite_run": false,
+    "project_context_release_check_base": "702a00b445aa33ef739c04d4da880b928b543dcf"
+  },
+  "independent_review": {
+    "important_remaining": 0,
+    "corrected": [
+      "RUNNING_OLD_FAILURE",
+      "UNADMITTED_REFERENCE_OVERDUE",
+      "MONTHLY_FEE_NOOP_DAILY_OVERDUE",
+      "ISO_RECEIPT_TIME",
+      "CROSS_DAY_FAILURE_CHAIN",
+      "PARTIAL_FEE_SUCCESS",
+      "RECOVERED_FAILURE_REVIVAL",
+      "AMBIGUOUS_FORWARD_DOCUMENT"
+    ],
+    "limit": "Live limited-CPU 19-lane projection 11.057s; historical candidate growth worst case not proven. Later RUNNING may fall back to parent error details; no failure falsely cleared.",
+    "actual_integration": "NO_P0_P1; separate exact release and actual integration review"
+  },
+  "private_synthetic_screenshots": {
+    "directory": "D:/Asset Manage/pam-monitor-today-20261110",
+    "monitor-today-desktop.png": "ed4fad255968fb4a2461f9a82201e7481580b20a13d0a298ef311323d48f16d9",
+    "monitor-today-mobile.png": "f749728f794a69677a67230aa1420e7014b928d04dc2e85c230ae81234f3f7ae"
+  },
+  "local_build_sha256": {
+    "index.html": "696a8d6d86a77f772ecd9ffe74d00b802be5264b3742bd4c8fa127f043d6bd11",
+    "assets/index-Csf1eGdu.css": "7ca39dbbcec3c60bb56cc47af800d95bfd11679be9e9a78c027423d00f74a0d3",
+    "assets/index-iMAOb960.js": "da2387176e6ebfc01284375574af6bd9476e85b67ca582f06ed582bcdf7aa74d"
+  },
+  "readonly_server_snapshot": {
+    "at": "2026-11-10T01:39:17.781502+00:00",
+    "private_file": "D:/Asset Manage/pam-monitor-today-20261110/snapshot-latest.json",
+    "core_services_active": true,
+    "STOP_present": false,
+    "active_runs": 0,
+    "active_backup_leases": 0,
+    "database_quick_check": "OK",
+    "foreign_key_errors": 0,
+    "historical_read_only_observation_not_release_receipt": true
+  },
+  "history_source_changed": false,
+  "financial_formula_changed": false,
+  "database_migration_added": false,
+  "source_http": 0,
+  "public_account_writes": 0,
+  "host_mutations": "EXACT_REVIEWED_WEB_UNIT_AND_CADDY_STATIC_ROOT; temporary drain/pause/restart under controller",
+  "shutdown": false,
+  "remote_push_performed": true,
+  "prior_static_release_unchanged": false,
+  "release_requirement": "EXACT_REVIEWED_WEB_RUNTIME_AND_UI_RELEASE_COMPLETED; other six role pins preserved",
+  "refs": [
+    "docs/implementation/MONITOR-TODAY-20261110.md",
+    "docs/superpowers/plans/2026-11-10-monitor-today-windows.md",
+    "docs/evidence/monitor-priority-20261110.json"
+  ],
+  "prior_static_release_superseded": "09201adb0a7d41e94782a3034543b7f765b33223",
+  "release_task_baseline": "702a00b445aa33ef739c04d4da880b928b543dcf",
+  "integration_tests": {
+    "backend_targeted_passed": 87,
+    "frontend_targeted_passed": 106,
+    "playwright_passed": 3,
+    "private_release_controls_passed": 10,
+    "synthetic_crashjournal_query_only_pager": "PASSED",
+    "typecheck": "PASSED",
+    "production_build": "PASSED_WITH_EXISTING_LARGE_CHUNK_WARNING",
+    "full_suite_run": false
+  },
+  "actual_release": {
+    "at": "2026-11-10T02:58:07.750439+00:00",
+    "source_commit": "9a15a15aeef0a44e73388074d7f199681b264cf7",
+    "manifest_sha256": "7f1509c30b89116f7feb5626a273ea34af6436f73c16f9bbd821034b507acea3",
+    "operation_id": "6a0b7323-6ba9-44ff-9d88-fb1cb1851ad6",
+    "controller_complete": true,
+    "invocation_id": "3e08125f12f0481c9c9e85e3f2bc9f7c",
+    "exact_execute_then_finalizer_then_resources": true,
+    "unit_quiescent": true,
+    "roles_changed": [
+      "pam-web.service"
+    ],
+    "other_roles_pins_preserved": true,
+    "core_active": 3,
+    "timers_active": 5,
+    "scheduler_generation": 104,
+    "STOP": false,
+    "db_quick_check": "ok",
+    "foreign_key_errors": 0,
+    "runtime_files": 287,
+    "ui_files": 3,
+    "source_http": 0,
+    "application_dml": 0,
+    "history_changed": false,
+    "completed_at": "2026-11-10T02:50:44.285187+00:00",
+    "private_evidence": "D:\\Asset Manage\\pam-monitor-today-release-20261110\\r1\\operation-6a0b7323-6ba9-44ff-9d88-fb1cb1851ad6",
+    "runtime_root": "/home/pamtest/pam-wu040/releases/asset-workspace-9a15a15aeef0a44e73388074d7f199681b264cf7",
+    "ui_root": "/home/pamtest/pam-wu040/releases/ui-asset-workspace-9a15a15aeef0a44e73388074d7f199681b264cf7",
+    "Caddyfile_sha256": "8a50274584ca766b0c704f26bc88ef9379256e95a701b306e77656d664c741e7",
+    "ui_files_sha256": {
+      "assets/index-C7KGWylz.js": {
+        "sha256": "c4256a2687dd921b0153b5efdc09c9888d6c9781a8fa7193f44dc86fb4579f9c",
+        "size": 2626687
+      },
+      "assets/index-Csf1eGdu.css": {
+        "sha256": "7ca39dbbcec3c60bb56cc47af800d95bfd11679be9e9a78c027423d00f74a0d3",
+        "size": 411184
+      },
+      "index.html": {
+        "sha256": "fcfcfa10ee36ed903d0f7101d38aebe87020deb140c7e295ca2aa74f1d087a89",
+        "size": 424
+      }
+    },
+    "other_roles_source": "13b9171",
+    "other_roles_manifest_prefix": "e78041a2",
+    "plan_sha256": "3f7a0f790ec76a05dc87f031e6600ac92eb982dc367dae3e2ddb78f118507339",
+    "exact_review_sha256": "cb4a1d90a50ee6830b5e525c125925e7c5e55e97d0e7dcd75b97cd08abf5d7d7",
+    "public_TLS_static_auth_paths": 20,
+    "public_owner_anonymous_status": 403,
+    "public_browser": "EXISTING_USER_SESSION_READ_ONLY",
+    "browser_screenshot": "D:\\Asset Manage\\pam-monitor-today-release-20261110\\r1\\live-monitor-narrow.jpg",
+    "browser_screenshot_sha256": "dfa504cab0b6d762b53ae01103610597794bb7ce9798b6a716a5acbd15e7ec65",
+    "browser_viewport": [
+      526,
+      848
+    ],
+    "browser_interaction_observed_by": "PRIMARY_AGENT_CUA",
+    "screenshot_review": "INDEPENDENT_REVIEWER",
+    "quiet_refresh_details": "RETAINED",
+    "live_forced_clock_boundaries": false,
+    "native_lanes": 19,
+    "native_projection_seconds": 11.057,
+    "native_probe_cpu_quota_percent": 60,
+    "review_sha256": "5eccc146092b431314c006761c653a077d741385e372ad519a62c0f571ddb2ba",
+    "receipt_sha256": {
+      "verified-result.json": "844c7d96af082055b8e3e733d8965e92fca99a8e306a5a344c01b3200dc95ce2",
+      "public-verification.json": "7789edf533f445fce8f32670597834abfdc81ef52b443056d5ff7bd140a24014",
+      "browser-readback.json": "65bab77ec831b6776baba9e8d8bf98f0436626629cf7cabb28acfa690d322b48"
+    }
+  }
+}

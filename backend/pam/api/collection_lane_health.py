@@ -91,7 +91,80 @@ def _calendar_result(row, run):
         row.update(status='UNKNOWN', reason='CALENDAR_CHECKS_UNAVAILABLE', checked_at=None)
 
 
-def read_lanes(profile,*,reports=None):
+def _unresolved_failure(lane, terminal, report=None):
+    """Preserve the failure's real source check time when that proof exists."""
+    value=dict(checked_at=terminal.finished_at,scheduled_slot=terminal.scheduled_slot,
+        reason=terminal.error_category or 'JOB_ERROR')
+    if report and report['run_id']==str(terminal.pk):
+        value['checked_at']=report['checked_at']
+    if lane=='calendar' or lane.startswith('gold-'):
+        observed=dict(lane=lane,status='FAILED',reason=value['reason'],checked_at=None,business_date=None)
+        (_calendar_result if lane=='calendar' else _gold_result)(observed,terminal)
+        value.update(checked_at=observed['checked_at'] or value['checked_at'],reason=observed['reason'])
+    elif lane.startswith('dividend-'):
+        from pam.market.fund_return_models import FundReturnResult
+        prefix={'dividend-nav':'dividend-nav/','dividend-fees':'dividend-fee/',
+                'dividend-returns':'dividend-report/'}[lane]
+        failed=FundReturnResult.objects.filter(attempt__slot_at=terminal.scheduled_slot,
+            attempt__request_key__startswith=prefix,status='FAILED',completed_at__lte=terminal.finished_at).order_by('-completed_at','-id').first()
+        if failed:value.update(checked_at=failed.completed_at,reason=failed.reason)
+    return value
+
+
+def _dividend_fee_month_complete(current,at,*,read_progress=True,allow_forward_documents=False):
+    from pam.market import fee_monthly_policy as monthly
+    if not monthly.active(at):return True
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.fund_return_models import FundReturnResult
+    items=monthly.Progress('dividend-fees',at,None).read()['items'] if read_progress else {}
+    month=at.astimezone(monthly.SHANGHAI).strftime('%Y-%m')
+    verified={}
+    for revision in DividendDataRevision.objects.filter(kind='FEE',observed_at__lte=at).order_by('-observed_at'):
+        if revision.key not in verified and revision.payload.get('comprehensive_rate') is not None:
+            verified[revision.key]=revision.observed_at
+    documents={}
+    for result in FundReturnResult.objects.filter(attempt__request_key__startswith='dividend-fee/document/',
+            status__in=('SUCCEEDED','UNCHANGED'),reason='FUND_RETURN_DIVIDEND_FEE_PARSED',completed_at__lte=at,
+            evidence__isnull=False).select_related('attempt','evidence').order_by('-completed_at'):
+        if allow_forward_documents or not monthly.calendar.active_at(result.attempt.slot_at):
+            key=(result.attempt.request_key.split('/')[2],result.evidence.request_url,result.evidence.body_id)
+            documents.setdefault(key,result.completed_at)
+    for code,payload in current.items():
+        state=items.get(code,{})
+        document_key=(payload.get('catalog_row',{}).get('fundCode'),payload.get('document_url'),payload.get('document_sha256'))
+        checked=max(filter(None,(verified.get(code),documents.get(document_key))),default=None)
+        if state.get('debt') or not (state.get('month')==month or
+                checked and checked.astimezone(monthly.SHANGHAI).strftime('%Y-%m')==month):return False
+    return bool(current)
+
+
+def _fee_recovery(lane,terminals,first_fault):
+    """Find complete historical recovery, never a partial/no-op job alone.
+
+    Rebuild at each successful boundary, excluding future receipts and mutable
+    month/debt state. A new attempt cannot resurrect an already cleared fault.
+    """
+    candidates=terminals.filter(status='SUCCEEDED',scheduled_slot__gt=first_fault.scheduled_slot).order_by('-scheduled_slot','-id')
+    uncertain=None
+    for candidate in candidates:
+        if lane=='fund-fees':
+            from .fund_product_summary_health import product_summary_health
+            complete=product_summary_health(at=candidate.finished_at,read_progress=False)['status']=='HEALTHY'
+        else:
+            from pam.market.dividend_data_store import current_fee_payloads
+            current=current_fee_payloads(candidate.finished_at)
+            covered=len(current)==149 and all(r['comprehensive_rate'] is not None for r in current.values())
+            complete=covered and _dividend_fee_month_complete(current,candidate.finished_at,read_progress=False)
+            # Forward PARSED receipts bind a document, not the processed share
+            # subset. They can make historical recovery uncertain, never prove it.
+            if covered and not complete and uncertain is None and _dividend_fee_month_complete(
+                    current,candidate.finished_at,read_progress=False,allow_forward_documents=True):
+                uncertain=candidate
+        if complete:return candidate,uncertain
+    return None,uncertain
+
+
+def read_lanes(profile,*,reports=None,at=None):
     from pam.jobs import collection_scope
     if not collection_scope.enabled(profile):return None
     from pam.jobs.models import JobDefinition,JobRun
@@ -102,6 +175,8 @@ def read_lanes(profile,*,reports=None):
     root=profile.data_root/'source-collection'
     if reports is None:reports=read_collection_reports(profile)if root.exists()else{}
     sources={'fund-nav':'SOURCE01','fund-metadata':'SOURCE02','fund-announcements':'SOURCE04','abc-bond':'SOURCE05'}
+    from .collection_day_health import day_state
+    at=at or timezone.now()
     rows=[]
     for job,lane in collection_scope.active_lanes().items():
         definition=JobDefinition.objects.filter(job_key=job).first()
@@ -130,6 +205,18 @@ def read_lanes(profile,*,reports=None):
                 if latest:
                     from pam.market.fund_data_status import outcome_health
                     row.update(checked_at=latest.completed_at,**outcome_health(list(results.order_by('-completed_at').values('status','reason'))))
+                else:
+                    from pam.jobs.models import JobBatch
+                    if JobBatch.objects.filter(run=run,batch_key='official-product-summary-daily',
+                            checkpoint__source='EID_PRODUCT_SUMMARIES',checkpoint__attempted=0,checkpoint__succeeded=0).exists():
+                        row.update(status='UNCHANGED',checked_at=run.finished_at)
+                if row['status'] in ('CHANGED','UNCHANGED'):
+                    from .fund_product_summary_health import product_summary_health
+                    coverage=product_summary_health(at=run.finished_at)
+                    if coverage['status']!='HEALTHY':
+                        row.update(status=
+                            'FAILED' if coverage['reason']=='EID_SUMMARY_COLLECTION_FAILED' else 'PENDING',
+                            checked_at=run.finished_at,reason=coverage['reason'])
             if lane=='yield-curve' and run.status=='SUCCEEDED':
                 result=YieldCollectionResult.objects.filter(completed_at__gte=run.started_at).select_related('snapshot').order_by('-completed_at').first()
                 if result:row.update(status='CHANGED'if result.status=='SUCCEEDED'else'UNCHANGED',
@@ -165,7 +252,8 @@ def read_lanes(profile,*,reports=None):
                 if checked:row['checked_at']=checked
                 if results.filter(status='FAILED').exists():
                     row.update(status='FAILED',reason=results.filter(status='FAILED').order_by('-completed_at').first().reason)
-                elif run.status=='SUCCEEDED' and checked:
+                elif run.status=='SUCCEEDED':
+                    row['checked_at']=checked or run.finished_at
                     changed=False
                     if lane=='dividend-nav':
                         from datetime import date
@@ -182,6 +270,7 @@ def read_lanes(profile,*,reports=None):
                         from pam.market.dividend_data_store import current_fee_payloads
                         current=current_fee_payloads(run.finished_at)
                         complete=len(current)==149 and all(r['comprehensive_rate']is not None for r in current.values())
+                        complete=complete and _dividend_fee_month_complete(current,run.finished_at)
                         changed=DividendDataRevision.objects.filter(kind='FEE',observed_at__gte=run.started_at).exists()
                     else:
                         from pam.market.dividend_return_store import build_comparisons
@@ -216,6 +305,35 @@ def read_lanes(profile,*,reports=None):
                         row.update(status='UNCHANGED'if diagnostic['update_state']in('NO_RECORDS','UNCHANGED')else'CHANGED',
                             reason=diagnostic['reason'])
                 elif diagnostic['reason']=='SOURCE05_DIAGNOSTIC_INVALID':row.update(status='UNKNOWN',reason=diagnostic['reason'])
+        scheduled=JobRun.objects.filter(definition=definition,scheduled_slot__lte=at).order_by('-scheduled_slot','-id').first() if definition else None
+        unresolved=None
+        if run and row['status'] not in ('CHANGED','UNCHANGED') and (run.status!='SUCCEEDED' or lane in ('fund-fees','dividend-fees')):
+            terminals=JobRun.objects.filter(definition=definition,finished_at__lte=at)
+            faults=terminals.filter(status='FAILED')
+            first_fault=faults.order_by('scheduled_slot','id').first()
+            # A completed fee job can cover a subset, including zero shares.
+            # Recovery needs complete, timestamp-bound share evidence.
+            uncertain=None
+            if lane in ('fund-fees','dividend-fees'):
+                restored,uncertain=_fee_recovery(lane,terminals,first_fault) if first_fault else (None,None)
+            else:restored=terminals.filter(status='SUCCEEDED').order_by('-scheduled_slot','-id').first()
+            if restored:faults=faults.filter(scheduled_slot__gt=restored.scheduled_slot)
+            current_faults=faults.filter(scheduled_slot__gt=uncertain.scheduled_slot) if uncertain else faults
+            terminal=current_faults.order_by('scheduled_slot','id').first()
+            recovery_unknown=terminal is None and uncertain is not None
+            if recovery_unknown:terminal=faults.order_by('scheduled_slot','id').first()
+            if terminal:
+                unresolved=_unresolved_failure(lane,terminal,reports.get(sources.get(lane)))
+                if recovery_unknown and row['status']=='FAILED' and run.scheduled_slot>uncertain.scheduled_slot:
+                    unresolved=dict(checked_at=row['checked_at'],scheduled_slot=run.scheduled_slot,reason=row['reason'])
+                    recovery_unknown=False
+                if recovery_unknown:
+                    unresolved['recovery_status']='UNKNOWN'
+                    if row['status']=='PENDING':row['reason']='FEE_RECOVERY_TIME_UNVERIFIED'
+                elif lane in ('fund-fees','dividend-fees') and row['status']=='PENDING':
+                    row.update(status='FAILED',reason=unresolved['reason'],checked_at=unresolved['checked_at'])
+        row['today']=day_state(row,at=at,enabled=getattr(definition,'enabled',None),
+            start_at=getattr(definition,'start_at',None),run=scheduled,unresolved=unresolved)
         rows.append(row)
     for lane in REFERENCE_LANES:
         attempt=IntradayReferenceAttempt.objects.filter(feed_key=lane).order_by('-claimed_at').first()
@@ -224,4 +342,17 @@ def read_lanes(profile,*,reports=None):
             scheduled_slot=attempt.slot_at if attempt else None,next_slot=None,checked_at=result.completed_at if result else None,
             business_date=result.snapshot.payload['parsed']['source_date']if result and result.snapshot else None,
             reason=result.reason if result and result.status=='FAILED'else None))
+    for row in rows:
+        if row['lane'] in REFERENCE_LANES:
+            from pam.market import intraday_reference_scope
+            unresolved=None
+            if intraday_reference_scope.enabled() and row['status'] not in ('CHANGED','UNCHANGED'):
+                results=IntradayReferenceResult.objects.filter(attempt__feed_key=row['lane'],completed_at__lte=at)
+                restored=results.filter(status='SUCCEEDED').order_by('-completed_at','-id').first()
+                faults=results.filter(status='FAILED')
+                if restored:faults=faults.filter(completed_at__gt=restored.completed_at)
+                terminal=faults.select_related('attempt').order_by('completed_at','id').first()
+                if terminal:
+                    unresolved=dict(checked_at=terminal.completed_at,scheduled_slot=terminal.attempt.slot_at,reason=terminal.reason)
+            row['today']=day_state(row,at=at,enabled=intraday_reference_scope.enabled(),unresolved=unresolved)
     return rows
