@@ -33,7 +33,7 @@ def document_url(instance_id):
     return 'http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=' + instance_id
 
 
-def catalog_page(code, body, *, observed_on):
+def catalog_page(code, body, *, observed_on, report_types=None):
     if code not in fee_codes() or type(body) is not bytes or len(body) > 2*1024*1024 or type(observed_on) is not date:
         raise ValueError('EID_SUMMARY_CATALOG_BOUND')
     payload = json.loads(body)
@@ -41,9 +41,11 @@ def catalog_page(code, body, *, observed_on):
     if type(total) is not int or not 0 <= total <= 400 or type(rows) is not list or len(rows) > 20:
         raise ValueError('EID_SUMMARY_CATALOG_SHAPE')
     identities = set()
+    allowed={REPORT_TYPE} if report_types is None else report_types
+    if allowed not in ({REPORT_TYPE},{'FA010010','FA010020','FA010030','FA010040'}):raise ValueError('EID_SUMMARY_CATALOG_IDENTITY')
     for row in rows:
-        if (type(row) is not dict or row.get('fundCode') != code or row.get('reportCode') != REPORT_TYPE
-                or row.get('tableName') != 'PDF' or '产品资料概要' not in row.get('reportName', '')
+        if (type(row) is not dict or row.get('fundCode') != code or row.get('reportCode') not in allowed
+                or row.get('tableName') != 'PDF' or ('产品资料概要' if report_types is None else '招募说明书') not in row.get('reportName', '')
                 or type(row.get('uploadInfoId')) is not int):
             raise ValueError('EID_SUMMARY_CATALOG_IDENTITY')
         document_url(str(row['uploadInfoId']))

@@ -79,3 +79,22 @@ def test_publisher_checks_raw_bytes_against_retained_evidence(env):
         request_path=spec.paths[0],parser_version=mod.VERSION)
     with pytest.raises(ValueError):
         mod.publish_metadata('000834',detail(document=456),evidence=ev,owners=env['owners'])
+
+
+def test_same_raw_body_can_publish_corrected_metadata_after_parser_fix(env,monkeypatch):
+    from pam.market.registry import register_source
+    from pam.market.evidence import archive
+    from pam.jobs import collection_context
+    mod=store();parent='160213'
+    body="<td id='sp_fundCode'>160213</td><td id='sp_fundName'>国泰纳斯达克100指数(QDII)</td>".encode()
+    spec=mod.live_spec('METADATA',parent);source=register_source(spec)
+    def capture(at):return archive(source,env['store'],body,fetched_at=at,mime_type='text/html',request_path=spec.paths[0],parser_version=mod.VERSION)
+    parse=mod.parse_metadata
+    with monkeypatch.context() as old:
+        old.setattr(mod,'parse_metadata',lambda p,b:parse(p,b,legacy_replay=True))
+        before=mod.publish_metadata(parent,body,evidence=capture(NOW),owners=env['owners'])
+    monkeypatch.setattr(collection_context,'current',lambda:('fund-metadata',NOW,None))
+    after=mod.publish_metadata(parent,body,evidence=capture(NOW+timedelta(minutes=1)),owners=env['owners'])
+    assert before.pk!=after.pk
+    assert before.payload['shares'][parent]['share_name'] is None
+    assert after.payload['shares'][parent]['share_name']=='国泰纳斯达克100指数(QDII)'

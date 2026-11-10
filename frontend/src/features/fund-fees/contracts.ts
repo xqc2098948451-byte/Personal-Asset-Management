@@ -60,5 +60,11 @@ export function decodeProductSummary(value: unknown, code: string) {
   const envelope = record(value), data = record(envelope.data)
   if (envelope.schema_version !== 'fund-product-summary-v1' || data.code !== code
     || data.issue !== null && typeof data.issue !== 'string') return invalid()
-  return { code, summary: data.summary === null ? null : decodeOfficialSummary(data.summary, code), issue: data.issue as string | null }
+  let diagnostic:null|{category:string;reason:string;message:string}=null
+  if(data.diagnostic!==undefined&&data.diagnostic!==null){
+    const d=record(data.diagnostic),category=text(d.category)
+    if(!['TECHNICAL','RESTRICTED','DEFERRED','SOURCE_ERROR','NOT_DISCLOSED','NOT_COLLECTED','UNCONFIRMED'].includes(category))return invalid()
+    diagnostic={category,reason:text(d.reason),message:text(d.message)}
+  }
+  return { code, summary: data.summary === null ? null : decodeOfficialSummary(data.summary, code), issue: data.issue as string | null,diagnostic }
 }

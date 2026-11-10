@@ -202,8 +202,8 @@ def read_lanes(profile,*,reports=None,at=None):
                 results=FundProductSummaryResult.objects.filter(attempt__slot_at=run.scheduled_slot)
                 latest=results.order_by('-completed_at').first()
                 if latest:
-                    row.update(checked_at=latest.completed_at,
-                        status='CHANGED'if results.filter(reason='EID_SUMMARY_PUBLISHED').exists()else'UNCHANGED')
+                    from pam.market.fund_data_status import outcome_health
+                    row.update(checked_at=latest.completed_at,**outcome_health(list(results.order_by('-completed_at').values('status','reason'))))
                 else:
                     from pam.jobs.models import JobBatch
                     if JobBatch.objects.filter(run=run,batch_key='official-product-summary-daily',
@@ -227,13 +227,16 @@ def read_lanes(profile,*,reports=None,at=None):
                     row.update(status='UNCHANGED',checked_at=run.finished_at)
                 elif batches.exists():row.update(status='CHANGED',checked_at=run.finished_at)
             if lane=='fund-returns' and run.status=='SUCCEEDED':
-                from pam.market.fund_return_models import FundReturnComparison
+                from pam.market.fund_return_models import FundReturnComparison,FundReturnResult
                 snapshot=FundReturnComparison.objects.order_by('-observed_at','-id').first()
                 row.update(status='PENDING' if snapshot is None or any(r['status']=='PENDING' for r in snapshot.payload['rows']) else
                     'CHANGED' if snapshot.observed_at>=run.started_at else 'UNCHANGED',checked_at=run.finished_at)
                 if snapshot and any(r['domestic_return_pct'] is not None for r in snapshot.payload['rows']):
                     from datetime import date
                     row['business_date']=date.fromisoformat(snapshot.payload['bounds']['end'])
+                failure=FundReturnResult.objects.filter(attempt__slot_at=run.scheduled_slot,status='FAILED',
+                    attempt__request_key__regex=r'^(eid\.csrc\.gov\.cn|workplace\.vanguard\.com|personal1\.vanguard\.com|www\.invesco\.com|dng-api\.invesco\.com|www\.safe\.gov\.cn)/').order_by('-completed_at').first()
+                if failure:row.update(status='FAILED',reason=failure.reason,checked_at=failure.completed_at)
             if lane in ('dividend-nav','dividend-fees','dividend-returns'):
                 from django.db.models import Max
                 from pam.market.fund_return_models import FundReturnResult
@@ -281,6 +284,16 @@ def read_lanes(profile,*,reports=None,at=None):
                         reason=None if complete else{'dividend-nav':'DIVIDEND_NAV_COVERAGE_INCOMPLETE',
                             'dividend-fees':'DIVIDEND_FEE_COVERAGE_INCOMPLETE',
                             'dividend-returns':'DIVIDEND_COMPARISON_COVERAGE_INCOMPLETE'}[lane])
+            # Handler SOURCE_FAILED still has durable per-input results. Read
+            # them even when the parent job failed, rather than hide the cause.
+            if run.status in ('FAILED','SUCCEEDED') and lane in ('fund-fees','fund-returns'):
+                if lane=='fund-fees':
+                    detailed=FundProductSummaryResult.objects.filter(attempt__slot_at=run.scheduled_slot,status='FAILED').order_by('-completed_at').first()
+                else:
+                    from pam.market.fund_return_models import FundReturnResult
+                    detailed=FundReturnResult.objects.filter(attempt__slot_at=run.scheduled_slot,status='FAILED',
+                        attempt__request_key__regex=r'^(eid\.csrc\.gov\.cn|workplace\.vanguard\.com|personal1\.vanguard\.com|www\.invesco\.com|dng-api\.invesco\.com|www\.safe\.gov\.cn)/').order_by('-completed_at').first()
+                if detailed:row.update(status='FAILED',reason=detailed.reason,checked_at=detailed.completed_at)
         scheduled=JobRun.objects.filter(definition=definition,scheduled_slot__lte=at).order_by('-scheduled_slot','-id').first() if definition else None
         unresolved=None
         if run and row['status'] not in ('CHANGED','UNCHANGED') and (run.status!='SUCCEEDED' or lane in ('fund-fees','dividend-fees')):

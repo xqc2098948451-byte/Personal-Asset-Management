@@ -131,6 +131,8 @@ def fund_pool(ctx, query):
             coverage='PARTIAL_OR_UNAVAILABLE' if any(r.payload['parse_status']=='PENDING' for r in disclosures) else 'COMPLETE',
             coverage_basis='IMMUTABLE_V1_AND_CURRENT_NOTICE_RECORDS')
     data['display_scope'] = 'CNY_ONLY'
+    from pam.market.fund_data_status import latest_catalog_checks
+    catalogue_checks=latest_catalog_checks()
     rows = []
     for member in snapshot.members.order_by('share_code'):
         if member.currency != 'CNY': continue
@@ -172,6 +174,7 @@ def fund_pool(ctx, query):
         current_metadata_row = metadata.get(member.parent_code)
         share_metadata = current_metadata_row.payload['shares'].get(member.share_code) if current_metadata_row else None
         row.update(share_name=share_metadata['share_name'] if share_metadata else None,
+            catalog_check=catalogue_checks.get(member.share_code),
             manager_name=current_metadata_row.payload.get('manager_name') if current_metadata_row else row['manager_name'],
             fund_name=current_metadata_row.payload['fund_name'] if current_metadata_row else None,
             metadata_identity=str(current_metadata_row.pk) if current_metadata_row else None,

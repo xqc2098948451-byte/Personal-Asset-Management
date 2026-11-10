@@ -36,8 +36,12 @@ def parse_metadata(parent, body, *, legacy_replay=False):
         title = binding['title'] if binding else None
         name = re.sub(r'^净值日报', '', title) if title else None
         name = re.sub(r'[\(（]' + code + r'[\)）]\s*更多\s*$', '', name).strip() if name else None
+        parent_name = (not legacy_replay and not binding and code == parent
+            and [c for c in data['parents'][parent]['share_codes'] if data['shares'][c]['currency']=='CNY'] == [code])
+        if parent_name:
+            name = fields['sp_fundName']
         shares[code] = dict(share_name=name, share_class=row['share_class'], currency=row['currency'],
-            identity_basis='EXACT_CODE_CURRENT_DETAIL' if binding else 'FROZEN_LEGAL_IDENTITY',
+            identity_basis='EXACT_CODE_CURRENT_DETAIL' if binding else 'EXACT_CODE_CURRENT_PARENT_NAME' if parent_name else 'FROZEN_LEGAL_IDENTITY',
             classification=binding['classification'] if binding else None)
     documents = {}
     for link in tree.walk():

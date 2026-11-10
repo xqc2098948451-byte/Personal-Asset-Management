@@ -6,7 +6,7 @@ export type ReturnRow={code:string;name:string;share_class:string;domestic_retur
 type Fx={date:string;cny_per_usd:string}
 export type Returns={index:Index;period:string|null;periods:string[];snapshot_id:string|null;captured_at:string|null;ticker:'VOO'|'QQQM';
   bounds:{kind:'QUARTERLY'|'ANNUAL';start:string;end:string;base:string}|null;benchmark_usd_return_pct:string|null;fx_start:Fx|null;fx_end:Fx|null;rows:ReturnRow[]}
-const reasons=new Set(['DOMESTIC_REPORT_MISSING','FULL_PERIOD_RETURN_MISSING','AMBIGUOUS_REPORT_TABLE','BENCHMARK_PERIOD_RETURN_MISSING','FX_ENDPOINT_MISSING'])
+const reasons=new Set(['DOMESTIC_REPORT_MISSING','FULL_PERIOD_RETURN_MISSING','AMBIGUOUS_REPORT_TABLE','BENCHMARK_PERIOD_RETURN_MISSING','FX_ENDPOINT_MISSING','REPORT_PERIOD_NOT_COVERED','REPORT_TABLE_LAYOUT_UNSUPPORTED'])
 const period=(value:unknown)=>{const s=text(value);if(!/^20\d{2}(Q[1-4]|Y)$/.test(s))return invalid();return s}
 function decimal(value:unknown):string|null {
   if(value===null)return null

@@ -13,6 +13,7 @@ from .daily_reference_store import SHANGHAI
 from .eid_transport import EIDHTTP
 from .eid_product_collection import collect_product_summary
 from .eid_product_summaries import summary_identities
+from .fund_fee_supplement import REVISION
 from .fund_announcements import extract_pdf
 from .fund_fee_contracts import fee_codes
 from .fund_product_summary_store import (archive_response,digest,register_history_owner,
@@ -42,6 +43,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     progress=monthly.Progress('fund-fees',monthly_slot,lambda: writing()) if monthly.active(monthly_slot) else None
     signals={}
     successes={}
+    refresh={}
     if progress:
         from .confirmed_funds import catalog
         totals.update(monthly_pending=0,monitor_unknown=0)
@@ -50,6 +52,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                 'snapshot__document').order_by('-completed_at','-id')
             valid=next((row for row in accepted if row.snapshot.payload.get('comprehensive_rate') is not None),None)
             successes[code]=valid.completed_at if valid else None
+            refresh[code]=bool(valid and valid.snapshot.payload.get('parser_revision')!=REVISION)
             parent=catalog()['shares'].get(code,{}).get('parent_code',code)
             if parent not in signals:
                 history=Result.objects.filter(status='SUCCEEDED',completed_at__lte=at,
@@ -90,7 +93,8 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
         if progress:
             previous_attempt=Attempt.objects.filter(code=code,claimed_at__lte=at).order_by('-claimed_at').first()
             if not progress.due(code,success_at=successes[code],
-                    last_attempt_at=previous_attempt.claimed_at if previous_attempt else None,changed=changed):continue
+                    last_attempt_at=previous_attempt.claimed_at if previous_attempt else None,changed=changed,
+                    require_refresh=refresh[code]):continue
         try: assert_eid_host_available(utc_now())
         except BudgetUnavailable:
             totals['status']='DEFERRED';break
@@ -114,10 +118,12 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                     snapshot__payload__publication_date=row['reportSendDate'],
                     snapshot__payload__title=row['reportName']).select_related('snapshot').order_by('-completed_at','-id').first()
                 if cached:
-                    cached.snapshot.clean();return deepcopy(cached.snapshot.payload)
+                    cached.snapshot.clean()
+                    if cached.snapshot.payload.get('parser_revision')==REVISION:
+                        return deepcopy(cached.snapshot.payload)
             def get(self,request,*,guard):
                 check();guard()
-                if slot and request.kind=='summary' and request.url in catalog_cache:
+                if slot and request.kind in ('summary','prospectus') and request.url in catalog_cache:
                     return catalog_cache[request.url]
                 if request.kind=='document':
                     history=Evidence.objects.filter(kind='document',request_url__in=(request.url,request.url.replace('https://','http://',1)))
@@ -126,9 +132,12 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                     cached=accepted or history.select_related('body','attempt').order_by('-captured_at','-id').first()
                     if cached:
                         body=store.read(cached.body_id);check()
+                        supplement_known=Result.objects.filter(status='SUCCEEDED',
+                            snapshot__payload__subscription_evidence__body_sha256=cached.body_id,
+                            snapshot__payload__subscription_evidence__source_url=cached.request_url.replace('https://','http://',1)).exists()
                         if accepted is None and cached.body_id not in recognized:
                             recognized[cached.body_id]=_recognized_document(body)
-                        if accepted is not None or recognized[cached.body_id]:
+                        if accepted is not None or supplement_known or body.startswith(b'%PDF-') or recognized[cached.body_id]:
                             documents.append(cached)
                             return SimpleNamespace(body=body,url=cached.request_url,fetched_at=cached.captured_at,
                                 headers={'content-type':cached.mime_type})
@@ -138,7 +147,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                     raise ValueError('EID_SUMMARY_RESPONSE_CAPTURE_BINDING')
                 evidence=archive_response(attempt,request,response,store=store,write_guard=writing)
                 if progress and request.kind=='summary':progress.remember_versions(request.code,response.body)
-                if slot and request.kind=='summary':catalog_cache[request.url]=response
+                if slot and request.kind in ('summary','prospectus'):catalog_cache[request.url]=response
                 if request.kind=='document':documents.append(evidence)
                 return response
         payload=None;reason='EID_SUMMARY_COLLECTION_FAILED'
@@ -156,8 +165,8 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
             candidate.full_clean(validate_unique=False)
         except (ValueError,KeyError,TypeError,ValidationError,httpx.HTTPError,ArithmeticError) as exc:
             check();payload=None
-            text=str(exc)
-            if re.fullmatch(r'EID_SUMMARY_[A-Z0-9_]{1,52}',text):reason=text
+            from .fund_data_status import failure_code
+            reason=failure_code(exc,'EID_SUMMARY')
         def finish():
             writing()
             unchanged=False
@@ -186,6 +195,8 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
         totals['attempted']+=1;totals['succeeded' if result.status=='SUCCEEDED' else 'failed']+=1
         totals['items'].append(dict(code=code,status=result.status,reason=result.reason))
     if progress:
-        totals['monthly_pending']=sum(not progress.complete(code,success_at=successes[code]) for code in targets)
+        completed={r['code'] for r in totals['items'] if r['status']=='SUCCEEDED'}
+        totals['monthly_pending']=sum(not progress.complete(code,success_at=successes[code],
+            require_refresh=refresh[code] and code not in completed) for code in targets)
         if totals['monthly_pending']:totals['status']='PENDING'
     return totals

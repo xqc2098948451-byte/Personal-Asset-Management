@@ -16,6 +16,18 @@ const messages: Record<string, string> = {
   EID_COMPREHENSIVE_UNKNOWN: '基金运作综合费率尚未测算或无法提供',
   EID_COMPREHENSIVE_NOT_MEASURED: '官方资料注明基金运作综合费率暂无测算',
   EID_SUMMARY_PURCHASE_NOT_EXPLICIT: '最新资料概要未明确普通个人申购收费标准',
+  EID_SUMMARY_PROSPECTUS_NOT_DISCLOSED: '本轮完整官方目录没有可采用的招募说明书，不推断收费为0',
+  EID_SUMMARY_SUBSCRIPTION_CLAUSE_UNSUPPORTED: '招募说明书已取得，申购条款尚未成功解析',
+  EID_SUMMARY_PDF_TIMEOUT: '官方原文解析超时，属于技术问题，不代表没有资料',
+  EID_SUMMARY_PDF_UNAVAILABLE: '官方PDF尚未成功解析，属于技术问题',
+  EID_SUMMARY_NETWORK_TIMEOUT: '官方来源连接超时，等待下一合法采集计划',
+  EID_SUMMARY_NETWORK_TRANSPORT: '官方来源网络连接失败',
+  EID_SUMMARY_HTTP_403: '官方来源拒绝访问，不能判断为没有资料',
+  EID_SUMMARY_HTTP_429: '官方来源限流，等待下一合法采集计划',
+  EID_SUMMARY_VALIDATION_FAILED: '官方资料采集或校验未完成，属于技术问题',
+  FUND_RETURN_TABLE_LAYOUT_UNSUPPORTED: '报告已取得，但份额收益表尚未成功解析',
+  FUND_RETURN_NETWORK_TIMEOUT: '报告或基准来源网络超时',
+  FUND_RETURN_GROWTH_ENDPOINT: '官方基准已取得，但缺少精确期间端点，不使用相邻日期替代',
   EID_SUMMARY_SUBSCRIPTION_UNKNOWN: '普通个人申购收费标准尚未核实',
   EID_SUMMARY_CATALOG_REGRESSION: '官方目录返回较旧资料，已保留较新已核对版本',
   EID_PRODUCT_SUMMARY_DB_BEHIND_VERIFIED_SEED: '自动采集记录早于已核对版本，暂沿用较新资料',
@@ -85,8 +97,17 @@ const messages: Record<string, string> = {
   MISSED_SLOT: '已错过计划槽位，按既定策略跳过', SKIPPED_CALENDAR: '当前不在允许采集的日期或时间范围',
   SKIPPED_BUDGET: '本次采集预算不足，已跳过', FENCE_LOST: '作业执行权已失效，保留已提交进度',
 }
+function acquisitionReason(code:string):string|null {
+  if(!/^(EID_SUMMARY|EID_NOTICE|FUND_RETURN)_/.test(code))return null
+  if(/HTTP_(401|403|405|412)$/.test(code))return '来源限制或拒绝访问，不代表没有资料'
+  if(/HTTP_429$|BUDGET|BACKOFF|EXPIRED/.test(code))return '受限流、额度或时间窗口限制，等待下一合法计划'
+  if(/HTTP_5\d\d$/.test(code))return '来源服务暂时异常，不代表没有资料'
+  if(/NETWORK|FETCH|TRANSPORT/.test(code))return '来源网络获取失败，属于技术问题'
+  if(/PDF/.test(code))return 'PDF获取或解析未完成，属于技术问题'
+  return '资料解析或校验未完成，不能判断为官方没有资料'
+}
 export const operationalReason = (value: string | null | undefined) => value ? [...new Set(value.split(';').map(part => {
   const token = part.trim().replace(/^(?:current|metric|configuration):/, '')
-  return messages[token] ?? reason(token)
+  return messages[token] ?? acquisitionReason(token) ?? reason(token)
 }))].join('；') : reason(value)
 export const operationalLabel = (value: string | null | undefined) => value && messages[value] ? messages[value] : label(value)

@@ -11,10 +11,12 @@ from pam.core.values import require_utc
 from .fund_return_contracts import VERSION,INDEX_TICKERS,share_scope,period_bounds,decimal,calculate_comparison
 
 OWNER='FUND_RETURN_HISTORY'
+QQQM_GROWTH_URL='https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46138G649/performance/rolling?idType=cusip&variationType=10Y&productType=ETF'
 US_URLS={
     'https://workplace.vanguard.com/assets/corp/fund_communications/pdf_publish/us-products/fact-sheet/F0968.pdf',
     'https://personal1.vanguard.com/pub/Pdf/p968.pdf',
-    'https://www.invesco.com/us-rest/contentdetail?contentId=5b4d8e58e0737710VgnVCM1000006e36b50aRCRD&dnsName=us'}
+    'https://www.invesco.com/us-rest/contentdetail?contentId=5b4d8e58e0737710VgnVCM1000006e36b50aRCRD&dnsName=us',
+    QQQM_GROWTH_URL}
 SAFE_PATH='/AppStructured/hlw/RMBQuery.do'
 
 
@@ -88,7 +90,7 @@ def validate_input(row):
             published=date.fromisoformat(p['publication_date'])
             if not date.fromisoformat(bounds['end'])<=published<=row.observed_at.date():raise ValueError('FUND_RETURN_PUBLICATION_DATE')
         if p['nav_return_pct'] is None:
-            if p.get('reason') not in ('FULL_PERIOD_RETURN_MISSING','AMBIGUOUS_REPORT_TABLE','BENCHMARK_PERIOD_RETURN_MISSING'):raise ValueError('FUND_RETURN_MISSING_REASON')
+            if p.get('reason') not in ('FULL_PERIOD_RETURN_MISSING','AMBIGUOUS_REPORT_TABLE','BENCHMARK_PERIOD_RETURN_MISSING','REPORT_PERIOD_NOT_COVERED','REPORT_TABLE_LAYOUT_UNSUPPORTED'):raise ValueError('FUND_RETURN_MISSING_REASON')
         else:
             decimal(p['nav_return_pct'],lower=Decimal(-100),upper=Decimal(10000))
             if p.get('reason') is not None:raise ValueError('FUND_RETURN_AVAILABLE_REASON')
@@ -104,7 +106,7 @@ def _attempt_lane(key):
     if key.startswith('dividend-fee/'):return 'dividend-fees'
     if key.startswith(('dividend-report/','dividend-parse/','dividend-benchmark/')):return 'dividend-returns'
     if key.startswith(('eid.csrc.gov.cn/','workplace.vanguard.com/',
-            'personal1.vanguard.com/','www.invesco.com/','www.safe.gov.cn/')):return 'fund-returns'
+            'personal1.vanguard.com/','www.invesco.com/','dng-api.invesco.com/','www.safe.gov.cn/')):return 'fund-returns'
     return 'fund-nav'
 
 

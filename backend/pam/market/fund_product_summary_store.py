@@ -66,6 +66,17 @@ def validate_snapshot(row):
             or not Decimal(0) <= Decimal(rate) <= Decimal(100)):
         raise ValueError('EID_SUMMARY_OPERATING_RATE')
     tiers=value.get('subscription')
+    supplement=value.get('subscription_evidence')
+    if supplement is not None:
+        from .fund_product_summary_models import FundProductSummaryEvidence as Evidence
+        if (type(supplement)is not dict or set(supplement)!={'source_url','body_sha256','publication_date','title','method'}
+                or supplement['method']!='EXPLICIT_PROSPECTUS_ZERO_V1'
+                or tiers!=[dict(lower='0',upper=None,kind='RATE',value='0')]
+                or date.fromisoformat(supplement['publication_date'])>checked
+                or not Evidence.objects.filter(kind='document',request_url__in=(supplement['source_url'],
+                    supplement['source_url'].replace('http://','https://',1)),body_id=supplement['body_sha256'],
+                    captured_at__lte=row.observed_at).exists()):
+            raise ValueError('EID_SUMMARY_SUPPLEMENT_EVIDENCE')
     if tiers is not None:
         if tiers == []:
             if not value.get('subscription_reason'):raise ValueError('EID_SUMMARY_UNKNOWN_SUBSCRIPTION_REASON')
@@ -200,7 +211,10 @@ def read_product_summary(code,*,at):
     value=selected.snapshot.payload if selected else packaged
     provenance=dict(origin='EID_STORED' if selected else 'VERIFIED_PACKAGED' if value else 'UNAVAILABLE',
         snapshot_id=str(selected.snapshot_id) if selected else None,verified_on=value.get('verified_on') if value else None)
-    return dict(code=code,summary=value,provenance=provenance,
+    from .fund_data_status import diagnostic
+    detail=diagnostic(issue) if issue else (diagnostic(value.get('subscription_reason'))
+        if value and not value.get('subscription') else diagnostic('EID_PRODUCT_SUMMARY_NOT_COLLECTED') if value is None else None)
+    return dict(code=code,summary=value,provenance=provenance,diagnostic=detail,
         issue=issue or ('EID_PRODUCT_SUMMARY_DB_BEHIND_VERIFIED_SEED' if behind_seed else
             None if selected else 'EID_PRODUCT_SUMMARY_SEED_ONLY' if value else 'EID_PRODUCT_SUMMARY_NOT_COLLECTED'),
         last_attempt_at=attempt.claimed_at.isoformat() if attempt else None,

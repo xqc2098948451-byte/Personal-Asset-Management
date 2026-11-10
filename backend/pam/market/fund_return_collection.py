@@ -11,8 +11,8 @@ from pam.jobs.report_collection_schedule import report_check_due,SHANGHAI
 from pam.jobs.calendar_collection_policy import effective_deadline
 from . import fund_return_scope as scope
 from .fund_return_contracts import catalog_data,share_scope,INDEX_TICKERS,period_bounds
-from .fund_return_parsers import parse_report_catalogue,parse_domestic_report,parse_us_factsheet,parse_fx_endpoint,extract_report_pdf
-from .fund_return_store import US_URLS,source_kind,archive_evidence,accept_input,publish_comparison
+from .fund_return_parsers import parse_report_catalogue,parse_domestic_report,parse_us_factsheet,parse_fx_endpoint,extract_report_pdf,parse_qqqm_growth
+from .fund_return_store import US_URLS,QQQM_GROWTH_URL,source_kind,archive_evidence,accept_input,publish_comparison
 
 
 def target_periods(at):
@@ -25,7 +25,8 @@ def period_complete(period,at):
     bounds=period_bounds(period);latest={}
     for r in FundReturnInput.objects.filter(period=period,observed_at__lte=at).order_by('-observed_at','-id'):
         latest.setdefault((r.kind,r.identity),r.payload)
-    return all(latest.get((kind,key),{}).get('nav_return_pct') is not None for kind,keys in (
+    return all((latest.get((kind,key),{}).get('nav_return_pct') is not None or
+        kind=='DOMESTIC' and latest.get((kind,key),{}).get('reason')=='REPORT_PERIOD_NOT_COVERED') for kind,keys in (
         ('DOMESTIC',share_scope()),('BENCHMARK',INDEX_TICKERS.values())) for key in keys) and all(('FX',day) in latest for day in (bounds['base'],bounds['end']))
 
 
@@ -72,7 +73,7 @@ def public_fetch(url,guard):
 
 def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
     from .fund_return_models import FundReturnAttempt as Attempt,FundReturnResult as Result,FundReturnEvidence as Evidence,FundReturnInput as Input
-    totals=dict(status='DISABLED',attempted=0,succeeded=0,failed=0)
+    totals=dict(status='DISABLED',attempted=0,succeeded=0,failed=0,issues=[])
     if not scope.enabled():return totals
     require_utc(at);require_utc(slot_at)
     until=effective_deadline('fund-returns',slot_at)
@@ -84,8 +85,24 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
         guard();scope.recheck_config();scope.require_live_setting()
         if not slot_at<=utc_now()<until:raise ValueError('FUND_RETURN_EXPIRED')
     check.deadline=until
-    def writing():write_guard();scope.require_live_setting()
-    def business_writing():check();writing()
+    def writing():
+        write_guard();scope.require_live_setting()
+        if not slot_at<=utc_now()<until:raise ValueError('FUND_RETURN_EXPIRED')
+    # Full wire admission owns a transaction. Inside the short publication
+    # transaction only recheck the pure window, live scope and fenced write guard.
+    def business_writing():writing()
+    def parsed_result(identity,period,evidence,exc=None):
+        from .fund_data_status import failure_code,diagnostic
+        key='eid.csrc.gov.cn/parse/'+identity+'/'+period
+        reason=failure_code(exc,'FUND_RETURN') if exc is not None else 'FUND_RETURN_PARSE_ACCEPTED'
+        check()
+        def save():
+            writing()
+            attempt,created=Attempt.objects.get_or_create(request_key=key,slot_at=slot_at,defaults=dict(claimed_at=utc_now()))
+            if created:Result.objects.create(attempt=attempt,status='FAILED' if exc is not None else 'SUCCEEDED',
+                reason=reason,evidence=evidence,completed_at=utc_now())
+        run_short_write(save)
+        if exc is not None:totals['issues'].append(dict(identity=identity,period=period,**diagnostic(reason)))
     def get(url):
         check()
         if url in cache:return cache[url]
@@ -124,13 +141,15 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
             return Attempt.objects.create(request_key=key,slot_at=slot_at,claimed_at=utc_now())
         attempt=run_short_write(claim)
         if attempt is None:cache[url]=None;return None
-        totals['attempted']+=1;evidence=None;retry_at=None
+        totals['attempted']+=1;evidence=None;retry_at=None;failure='FUND_RETURN_FETCH_FAILED'
         try:
             check();response=wire(url,check);check()
             if response.url!=url or not attempt.claimed_at<=response.fetched_at<=utc_now():raise ValueError('FUND_RETURN_RESPONSE_BINDING')
             evidence=archive_evidence(body=response.body,url=url,captured_at=response.fetched_at,store=store,write_guard=writing)
             totals['succeeded']+=1
         except (ValueError,TypeError,KeyError,httpx.HTTPError,ValidationError) as exc:
+            from .fund_data_status import failure_code
+            failure=failure_code(exc,'FUND_RETURN')
             totals['failed']+=1
             if isinstance(exc,httpx.HTTPStatusError):
                 header=exc.response.headers.get('Retry-After','')
@@ -140,14 +159,15 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
                 except (ValueError,TypeError,OverflowError):retry_at=None
         def finish():
             writing();Result.objects.create(attempt=attempt,status='SUCCEEDED' if evidence else 'FAILED',
-                reason='FUND_RETURN_RAW_CAPTURED' if evidence else 'FUND_RETURN_FETCH_FAILED',evidence=evidence,completed_at=utc_now(),retry_at=retry_at)
+                reason='FUND_RETURN_RAW_CAPTURED' if evidence else failure,evidence=evidence,completed_at=utc_now(),retry_at=retry_at)
         run_short_write(finish);cache[url]=evidence;return evidence
     parents=sorted({r['parent_code'] for r in share_scope().values()})
     for parent in parents:
         catalog=get('http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId='+catalog_data()['parents'][parent]['fund_id'])
         if catalog is None:continue
         try:reports=parse_report_catalogue(parent,store.read(catalog.body_id),at.astimezone(SHANGHAI).date())
-        except (ValueError,UnicodeError):totals['failed']+=1;continue
+        except (ValueError,UnicodeError) as exc:
+            totals['failed']+=1;parsed_result(parent,'catalog',catalog,exc);continue
         for period in periods:
             versions=[r for r in reports if r['period']==period]
             if not versions:continue
@@ -156,22 +176,32 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
             if evidence is None:continue
             try:
                 expected={code for code,identity in share_scope().items() if identity['parent_code']==parent}
-                saved=list(Input.objects.filter(kind='DOMESTIC',period=period,evidence=evidence,
-                    payload__publication_date=selected['publication_date'],observed_at__lte=utc_now()).select_related('evidence__body'))
-                if {row.identity for row in saved}==expected:
-                    # Includes explicit missing/ambiguous values: unchanged bytes
-                    # cannot acquire a valid return by extracting the PDF again.
+                history=Input.objects.filter(kind='DOMESTIC',period=period,evidence=evidence,
+                    payload__publication_date=selected['publication_date'],observed_at__lte=utc_now()).select_related('evidence__body').order_by('-observed_at','-id')
+                newest={}
+                for old in history:newest.setdefault(old.identity,old)
+                saved=list(newest.values())
+                if set(newest)==expected and all(row.payload.get('nav_return_pct') is not None or
+                        row.payload.get('reason')=='REPORT_PERIOD_NOT_COVERED' for row in saved):
+                    # Proven absence can finish this period; technical unknowns
+                    # retry parsing retained bytes at the next legal report slot.
                     for row in saved:row.clean()
                     continue
-                for row in parse_domestic_report(parent,period,extract_report_pdf(store.read(evidence.body_id))):
+                parsed_rows=parse_domestic_report(parent,period,extract_report_pdf(store.read(evidence.body_id)))
+                for row in parsed_rows:
+                    check()
                     accept_input('DOMESTIC',row['share_code'],period,dict(nav_return_pct=row['nav_return_pct'],publication_date=selected['publication_date'],reason=row['reason']),evidence,observed_at=utc_now(),write_guard=business_writing)
-            except (ValueError,UnicodeError,ValidationError):totals['failed']+=1
+                unsupported=any(row['reason'] in ('REPORT_TABLE_LAYOUT_UNSUPPORTED','AMBIGUOUS_REPORT_TABLE') for row in parsed_rows)
+                if unsupported:totals['failed']+=1
+                parsed_result(parent,period,evidence,ValueError('FUND_RETURN_TABLE_LAYOUT_UNSUPPORTED') if unsupported else None)
+            except (ValueError,UnicodeError,ValidationError) as exc:
+                totals['failed']+=1;parsed_result(parent,period,evidence,exc)
     for period in periods:
         bounds=period_bounds(period)
         for ticker in INDEX_TICKERS.values():
             latest=Input.objects.filter(kind='BENCHMARK',identity=ticker,period=period).order_by('-observed_at','-id').first()
             if latest and latest.payload['nav_return_pct'] is not None:continue
-            url=next(u for u in US_URLS if ('invesco' in u if ticker=='QQQM' else 'p968.pdf' in u if period.endswith('Y') else 'F0968.pdf' in u))
+            url=QQQM_GROWTH_URL if ticker=='QQQM' and not period.endswith('Y') else next(u for u in US_URLS if ('/us-rest/' in u if ticker=='QQQM' else 'p968.pdf' in u if period.endswith('Y') else 'F0968.pdf' in u))
             evidence=get(url)
             if evidence is None:continue
             try:
@@ -179,15 +209,25 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
                     observed_at__lte=utc_now()).select_related('evidence__body').first()
                 if saved is not None:
                     saved.clean();continue
-                parsed=parse_us_factsheet(ticker,period,extract_report_pdf(store.read(evidence.body_id)))
+                if url==QQQM_GROWTH_URL:
+                    import json
+                    from decimal import Decimal
+                    parsed=parse_qqqm_growth(period,json.loads(store.read(evidence.body_id),parse_float=Decimal),observed_on=at.date())
+                else:parsed=parse_us_factsheet(ticker,period,extract_report_pdf(store.read(evidence.body_id)))
+                check()
                 accept_input('BENCHMARK',ticker,period,dict(nav_return_pct=parsed['nav_return_pct'],reason=parsed['reason'],as_of_date=bounds['end']),evidence,observed_at=utc_now(),write_guard=business_writing)
-            except (ValueError,UnicodeError,ValidationError):totals['failed']+=1
+                parsed_result(ticker,period,evidence)
+            except (ValueError,UnicodeError,ValidationError) as exc:
+                totals['failed']+=1;parsed_result(ticker,period,evidence,exc)
         for endpoint in (bounds['base'],bounds['end']):
             if Input.objects.filter(kind='FX',identity=endpoint,period=period).exists():continue
             query=urlencode(dict(startDate=(date.fromisoformat(endpoint)-timedelta(days=14)).isoformat(),endDate=endpoint,queryYN='true'))
             evidence=get('https://www.safe.gov.cn/AppStructured/hlw/RMBQuery.do?'+query)
             if evidence is None:continue
-            try:accept_input('FX',endpoint,period,parse_fx_endpoint(store.read(evidence.body_id),endpoint),evidence,observed_at=utc_now(),write_guard=business_writing)
-            except (ValueError,UnicodeError,ValidationError):totals['failed']+=1
+            try:
+                parsed=parse_fx_endpoint(store.read(evidence.body_id),endpoint);check()
+                accept_input('FX',endpoint,period,parsed,evidence,observed_at=utc_now(),write_guard=business_writing)
+            except (ValueError,UnicodeError,ValidationError) as exc:
+                totals['failed']+=1;parsed_result(endpoint,period,evidence,exc)
         for index in INDEX_TICKERS:check();publish_comparison(index,period,at=utc_now(),write_guard=business_writing)
     totals['status']='COMPLETED';return totals

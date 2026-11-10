@@ -96,7 +96,9 @@ def _publish(kind, parent, payload, *, evidence, owners, catalog_evidence=None, 
         from pam.jobs.collection_context import current as worker_context
         if current and kind=='METADATA' and worker_context() is not None:
             from .source_check import compare
-            decision=compare({'raw_sha256':current.evidence.body_id,'business':current.payload},
+            # Already parsed above: equal bytes can acquire corrected semantics
+            # after a parser repair. Compare business values, not the raw fast path.
+            decision=compare({'raw_sha256':None,'business':current.payload},
                 {'status':200,'raw_sha256':evidence.body_id},lambda _:payload)
             if decision.status=='UNCHANGED':current.clean();return current
         if current and current.payload_hash == digest:
@@ -124,11 +126,15 @@ def publish_metadata(parent, body, *, evidence, owners, commit=None):
 def publish_announcement(parent, body, catalog_row, *, evidence, catalog_evidence, owners, commit=None):
     if sha256(body).hexdigest() != evidence.body_id: raise ValueError('Retained announcement body differs.')
     from .eid_transport import _HTML
+    extraction_issue=None
     try: text = extract_pdf(body) if evidence.mime_type == 'application/pdf' else _HTML(body).root.text()
-    except ValueError: text = ''
+    except ValueError as exc:
+        from .fund_data_status import failure_code
+        text='';extraction_issue=failure_code(exc,'EID_NOTICE')
     parsed = parse_announcement(parent,title=catalog_row['reportName'],text=text,
         source_date=catalog_row['reportSendDate'],instance_id=str(catalog_row['uploadInfoId']),
         body_sha256=evidence.body_id,observed_on=evidence.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date())
+    if extraction_issue and parsed['parse_status']=='PENDING':parsed['reason']=extraction_issue
     parsed['catalog_row_sha256'] = sha256(canonical(catalog_row).encode()).hexdigest()
     return _publish('ANNOUNCEMENT',parent,parsed,evidence=evidence,catalog_evidence=catalog_evidence,owners=owners,commit=commit)
 

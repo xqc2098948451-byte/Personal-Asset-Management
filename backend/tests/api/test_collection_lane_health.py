@@ -140,11 +140,15 @@ def test_successful_fee_noop_uses_committed_job_proof_without_claiming_new_sourc
     assert row['status']=='FAILED'
     assert row['reason']=='EID_SUMMARY_COLLECTION_FAILED'
     # Even a real per-share result is not complete lane recovery.
-    from unittest.mock import patch
+    from unittest.mock import MagicMock, patch
     from pam.market.fund_product_summary_models import FundProductSummaryResult
     with patch.object(FundProductSummaryResult.objects,'filter') as results:
-        results.return_value.order_by.return_value.first.return_value=SimpleNamespace(completed_at=run.finished_at)
-        results.return_value.filter.return_value.exists.return_value=True
+        successful=MagicMock()
+        successful.order_by.return_value.first.return_value=SimpleNamespace(completed_at=run.finished_at)
+        successful.order_by.return_value.values.return_value=[dict(status='SUCCEEDED',reason='EID_SUMMARY_PUBLISHED')]
+        failed=MagicMock()
+        failed.order_by.return_value.first.return_value=None
+        results.side_effect=lambda **kwargs: failed if kwargs.get('status')=='FAILED' else successful
         row=read_lanes(SimpleNamespace(data_root=tmp_path),reports={},at=slot+timedelta(minutes=2))[0]
     assert row['status']=='FAILED' and row['reason']=='EID_SUMMARY_COLLECTION_FAILED'
 

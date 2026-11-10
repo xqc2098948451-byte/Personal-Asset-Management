@@ -43,3 +43,28 @@ def test_lane_health_remains_readable_before_and_after_optional_enable(env,monke
     after=read_lanes(profile,reports={})
     assert len(after)==12
     assert next(r for r in after if r['lane']=='fund-returns')['status']=='PENDING'
+
+
+@pytest.mark.parametrize('lane',('fund-returns','fund-fees'))
+def test_failed_handler_retains_specific_input_failure_in_monitor(env,monkeypatch,lane):
+    from types import SimpleNamespace
+    from pam.jobs import collection_scope
+    from pam.jobs.models import JobDefinition,JobRun
+    from pam.api.collection_lane_health import read_lanes
+    monkeypatch.setattr(collection_scope,'enabled',lambda profile:True)
+    monkeypatch.setattr(collection_scope,'active_lanes',lambda:{'fixture-job':lane})
+    definition=JobDefinition.objects.create(job_key='fixture-job',handler_key='fixture-job',start_at=SUNDAY,interval_seconds=3600)
+    JobRun.objects.create(definition=definition,scheduled_slot=SUNDAY,status='FAILED',started_at=SUNDAY,finished_at=SUNDAY,
+        config_version=1,error_category='SOURCE_FAILED')
+    if lane=='fund-returns':
+        from pam.market.fund_return_models import FundReturnAttempt,FundReturnResult
+        attempt=FundReturnAttempt.objects.create(request_key='www.invesco.com/proof/x',slot_at=SUNDAY,claimed_at=SUNDAY)
+        FundReturnResult.objects.create(attempt=attempt,status='FAILED',reason='FUND_RETURN_NETWORK_TIMEOUT',completed_at=SUNDAY)
+        reason='FUND_RETURN_NETWORK_TIMEOUT'
+    else:
+        from pam.market.fund_product_summary_models import FundProductSummaryAttempt,FundProductSummaryResult
+        attempt=FundProductSummaryAttempt.objects.create(code='017641',local_date=SUNDAY.date(),slot_at=SUNDAY,claimed_at=SUNDAY)
+        FundProductSummaryResult.objects.create(attempt=attempt,status='FAILED',reason='EID_SUMMARY_HTTP_403',completed_at=SUNDAY)
+        reason='EID_SUMMARY_HTTP_403'
+    row=read_lanes(SimpleNamespace(data_root=env['db'].parent),reports={})[0]
+    assert row['status']=='FAILED' and row['reason']==reason

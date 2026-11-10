@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 11,
-      "summary": "仅scheduler前向部署8aaba/fea：ABC线程上限48→96，原生离线renderer通过；真实报价待11月10日09:30合法槽。红利事务guard修复，19点自然已30父组成功/31资料/72新份额NAV（业务11月6日），整轮19:15截止TIMEOUT及1通用解析失败保留，未全覆盖147份额。其它范围/排期不变。",
+      "revision": 14,
+      "summary": "基金修复source13b9171/e78041a2已部署，原生15handler及DB/服务核验通过；160213名称、六费率招募书、QQQM NAV和缺口分类仍待合法自然采集入库。55CNY及原额度/排期/失败/S/E保持，ABC UI_TIMEOUT与backup UNKNOWN未解决。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -40,7 +40,8 @@
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md"
+        "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md",
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -48,7 +49,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-10",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
@@ -60,7 +61,8 @@
           "docs/audits/DATA-QUALITY-20261109.md",
           "docs/evidence/data-quality-20261109.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
-          "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md"
+          "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md",
+          "docs/evidence/fund-data-automation-repair-20261110.json"
         ]
       }
     },
@@ -169,8 +171,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 17,
-      "summary": "当天监控只读投影已本地实现：复用真实槽/截止，问题优先且不按旧日期分组；月度费率不套每日过期，跨日故障/恢复及未知三态保留真实时间。50后台/103监控/3浏览器及lint/类型/build通过，独审重要项清零；尚未推送部署，History不改。此前09201ad静态发布保持。",
+      "revision": 19,
+      "summary": "合并最新基金自动采集修复与当天监控只读投影：复用真实窗口、问题优先、月度费率按真实频率判断、跨日恢复三态保留原时间。本地定向验证通过；新合并包待部署，History不改。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -193,7 +195,8 @@
         "backend/pam/api/collection_day_health.py",
         "frontend/src/features/settings/today.ts",
         "docs/implementation/MONITOR-TODAY-20261110.md",
-        "docs/evidence/monitor-today-20261110.json"
+        "docs/evidence/monitor-today-20261110.json",
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -208,7 +211,8 @@
           "docs/evidence/product-experience-repair-20261109.json",
           "docs/evidence/monitor-priority-20261110.json",
           "docs/implementation/MONITOR-TODAY-20261110.md",
-          "docs/evidence/monitor-today-20261110.json"
+          "docs/evidence/monitor-today-20261110.json",
+          "docs/evidence/fund-data-automation-repair-20261110.json"
         ]
       }
     },
@@ -249,8 +253,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 11,
-      "summary": "索引工具未改；本轮分别记录实现、本地287定向/5浏览器、01bd44c静态部署及公网只读证据，保留失败链和混合后端版本。运行generate/check及0ef05b2增量检查，不将UI通过替代来源/金融提交验收。",
+      "revision": 13,
+      "summary": "已同步本次基金实际发布、来源缺口分类及自然采集待验；保留前端和旧失败证据。工具规则未改，机械索引通过不等于来源验收/生产授权。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -267,7 +271,8 @@
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -275,11 +280,12 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-10",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json"
+          "docs/evidence/product-experience-repair-20261109.json",
+          "docs/evidence/fund-data-automation-repair-20261110.json"
         ]
       }
     }
@@ -479,11 +485,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "4a404805d771f6dec804f3ee67a72d95189c1003972e3df140ff95bb619246e0",
-      "frontend": "8f3897a316b60b297c818708a524af1fc7807cd41f9713f84dafe204f40c7482",
+      "backend": "2aeccbbe0c487b16566ee902b6336837892e01be3632e8ed7b0872a043f4baf4",
+      "frontend": "9f8626a086f09b2c410712cf219f56f83dda45fc87f4faa38b5bd3cb78510f94",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "5926b6212e54e820a330dae863a2c24d6f400baea860353fc283c501e3643f72"
+      "references": "cc6a88c857a50d9fb2ac38c780904a6e6f9e219ca52410bb6f985645a497ff3b"
     }
   }
 }
