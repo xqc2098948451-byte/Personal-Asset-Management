@@ -1,7 +1,7 @@
 {
   "kind": "ABCDateSelectionFix",
-  "recorded_at": "2026-11-10T05:51:28.871653+00:00",
-  "stage": "ORPHANS_ISOLATED_SCHEDULER_GUARD_BUSY_STOP_RECOVERY_PENDING",
+  "recorded_at": "2026-11-10T06:13:50.864116+00:00",
+  "stage": "RECOVERED_90S_NATURAL_COLLECTION_PENDING",
   "base_commit": "15bfbf0ab7319c6a89db263f05f88913d30030f4",
   "root_cause": "BARE_CHINESE_MONTH_REJECTED_AND_CLOCK_FIELDS_INCLUDED",
   "observed_header": [
@@ -45,16 +45,16 @@
   "S": "2026-10-29T16:08:51.590327Z",
   "E": "2026-11-29T16:08:51.590327Z",
   "private_evidence_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110",
-  "natural_collection_acceptance": "FAILED_0530_RAW_ARCHIVE",
-  "live_scheduler_source": "128928c208c11d03a67351d8df42e632816fb3aa",
-  "live_scheduler_manifest": "f6944078c744ef152591f28e2ebdf3670de9b742529a26db3f6de5efe68054ee",
+  "natural_collection_acceptance": "PENDING_ORIGINAL_0630_0730",
+  "live_scheduler_source": "21811a9a821756c4dbd3dfe55dcf21ac0b2aae56",
+  "live_scheduler_manifest": "c8e15e11c2024c784ab1ab2e942ef03be9d44fcb87dcc8758983a85632eb754c",
   "other_six_roles_and_ui_source": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
   "deployment_operation": "5f7865bd-2cc1-47e0-9b01-b2da7e22964d",
   "actual_integration_review": "PASS_NO_P1_P2",
-  "scheduler_generation": 106,
+  "scheduler_generation": 108,
   "natural_slots": [
-    "2026-11-10T05:30:00Z",
-    "2026-11-10T06:30:00Z"
+    "2026-11-10T06:30:00Z",
+    "2026-11-10T07:30:00Z"
   ],
   "natural_0530": {
     "run_id": "134436ef-e859-443b-8b36-181c7bd6f934",
@@ -78,7 +78,7 @@
     "private_originals_retained": true
   },
   "typed_storage_diagnostics": {
-    "stage": "IMPLEMENTED_NOT_DEPLOYED",
+    "stage": "DEPLOYED",
     "targeted_passed": 60,
     "red_failed": 3,
     "unknown_text_kept_private": true
@@ -103,7 +103,7 @@
     "source_accepted": false
   },
   "guard_retry": {
-    "stage": "IMPLEMENTED_NOT_DEPLOYED",
+    "stage": "DEPLOYED_NATIVE_GUARD_VERIFIED",
     "max_read_attempts": 3,
     "recheck_all_rules": true,
     "fresh_time_each_attempt": true,
@@ -111,5 +111,47 @@
     "nonlock_and_policy_errors_fail_closed": true,
     "targeted_passed": 68,
     "real_temporary_sqlite_contention_verified": true
+  },
+  "current_runtime": {
+    "stage": "RECOVERED_90S_NATURAL_COLLECTION_PENDING",
+    "recorded_at": "2026-11-10T06:10:17.421682+00:00",
+    "operation_id": "a0aeaa2c-a7fa-4e99-87a1-b1e7ec88f7f6",
+    "source_commit": "21811a9a821756c4dbd3dfe55dcf21ac0b2aae56",
+    "manifest_sha256": "c8e15e11c2024c784ab1ab2e942ef03be9d44fcb87dcc8758983a85632eb754c",
+    "release_root": "/home/pamtest/pam-wu040/releases/asset-workspace-21811a9a821756c4dbd3dfe55dcf21ac0b2aae56",
+    "scheduler_generation": 108,
+    "changed_roles": [
+      "scheduler"
+    ],
+    "other_six_roles_and_ui_source": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
+    "initial_stop_archived_once": true,
+    "initial_stop_sha256": "46314d1457970f5bbd5f652492dda9fb93d603db446fd93dbcc2bb1615e843fa",
+    "recovery_stability_seconds": 90,
+    "new_stop": false,
+    "core_active": 3,
+    "timers_active": 5,
+    "db": "OK",
+    "fk_errors": 0,
+    "orphan_files_isolated": 2,
+    "orphan_bytes_retained": 17489,
+    "deleted_files": 0,
+    "extra_source_http": 0,
+    "application_dml_by_repairs": 0,
+    "actual_integration_review_sha256": "5e01ba11a6aaa05291c5f84fae9d93a81e099377523d6b90915ba5b696ef5783",
+    "natural_slots": [
+      "2026-11-10T06:30:00Z",
+      "2026-11-10T07:30:00Z"
+    ],
+    "original_0530_failed": true,
+    "R2_post_start_stop_failed": true,
+    "private_evidence_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110",
+    "private_recovery_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110\\guard-recovery",
+    "backup": "EXISTING_UNKNOWN_DAILY_FAILED_RETAINED",
+    "old_weekly_drivers": "HOLD_STALE_PINS",
+    "formal_progress": "40/44",
+    "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+    "S": "2026-10-29T16:08:51.590327Z",
+    "E": "2026-11-29T16:08:51.590327Z",
+    "shutdown": false
   }
 }

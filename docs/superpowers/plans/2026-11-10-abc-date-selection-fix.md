@@ -60,6 +60,15 @@ Files: `backend/pam/market/quote_navigation.py`、`backend/tests/collector/test_
 - [x] 13:30原槽真实响应226条，日期修复已生效；RAW_ARCHIVE整轮FAILED保留。
 - [x] 不重抓，调用生产只读_audit_locked确认仅2个历史UNTRACKED文件，无缺失PRESENT或权限异常。
 - [x] 闭集存储/锁typed诊断RED/GREEN，60项相关定向通过，源码独审。
-- [ ] 新精确独审操作在既有storage_lock内验证0引用/内容SHA、同盘noreplace/fsync隔离保留两文件；不删除、publish/reconcile或DML。
-- [ ] 只前移scheduler安全分类；其余角色/UI保留。
+- [x] 新精确独审操作在既有storage_lock内验证0引用/内容SHA、同盘noreplace/fsync隔离保留两文件；不删除、publish/reconcile或DML。
+- [x] 只前移scheduler安全分类；其余角色/UI保留。
 - [ ] 观察后续原合法槽真实正式入库、再观察一轮，校验API/前端投影，记录实际局限。
+
+
+### Task 6: 准入只读锁竞争与精确保护恢复
+
+- [x] 保留R2控制器DONE后实际scheduler读锁退出/STOP，按运行结果失败记账。
+- [x] guard全只读边界真实SQLite_BUSY/LOCKED最多3次重检，68相关定向含实际临时独占锁/STOP/到期变化，独立源码审查。
+- [x] R3仅初始STOP完整身份归档一次，停态native15handler/实际guard/生产bodyaudit、只scheduler包前移、3core5timer/新lease108/90秒/独审实际通过；新STOP始终保留。
+- [ ] 后续14:30/15:30两个原自然轮次的正式publication/业务日/当前报价确认。
+- [ ] 安全空档中的真实web首屏只读DTO与前端解码；不声称登录HTTPS完整E2E。

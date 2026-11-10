@@ -22,3 +22,6 @@ Owner要求专业修复、发布并观察真实调度，不全量、不关机。
 
 
 两精确孤立文件于05:43:19UTC同盘原子隔离，全部17489B及inode/hash保留，0删除/DML/HTTP，独审实际通过、原文audit空issues。诊断包bd5670f/3f29ce62随后仅scheduler前移；controller05:47:09 DONE，但scheduler05:47:03在只读准入guard→calculation_closure_scope.require_live_setting查询SystemSetting遇真实sqlite/django database is locked退出1，OnFailure产生SYSTEMD_STOP_REQUESTED并停止3core。此结果不能视为整体验收通过。STOP SHA46314d1457970f5bbd5f652492dda9fb93d603db446fd93dbcc2bb1615e843fa保留。最小修复仅对guard完整只读边界真实SQLite_BUSY/LOCKED外层最多3次重核、重新取时间/关闭旧连接，atomic内、非锁和规则错误立即失败；RED2失败、65项相关定向通过，尚未发布或恢复。
+
+
+R3恢复实际06:04:53UTC完成：只归档精确初始STOP一次（完整identity保留），新STOP绝不撤回；scheduler21811a9/c8e15e11、其他6角色/UI8ffe420不变。实际guard完整校验、生产bodyaudit、15handler/1变更模块均通过，3core/5timer、lease108、DBok/FK0、90秒跨心跳检查与末次慢检查后的健康再采样通过，独立收尾NONE_COMPLETE/controller inactive0/STOPfalse。后续独立基线06:06:56仍正常，原自然valuation06:03成功；保护期间MISSED_SLOT保留不补。HTTPS200/TLS且旧index55dcc哈希匹配、匿名API403。相关68定向含真实SQLite锁竞争通过。只读当前前台观察14:30/15:30两个原槽；原13:30FAILED与R2晚STOP保留，不把恢复完成等同报价入库成功。备份仍UNKNOWN/dailyFAILED；正式40/44、WU042与S/E保持。
