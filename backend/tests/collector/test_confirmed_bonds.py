@@ -219,7 +219,7 @@ def test_legacy_adapter_invalid_date_still_rejects_before_any_wire(tmp_path, mon
     assert not calls
 
 
-def test_failure_after_browser_post_reports_actual_attempt_and_preserves_last_good():
+def test_failure_after_browser_post_reports_actual_attempt_and_preserves_last_good(tmp_path):
     from types import SimpleNamespace
     from pam.market.confirmed_bonds import ConfirmedBondCollectors
     from pam.jobs.market_refresh import MarketJobFailure
@@ -230,6 +230,8 @@ def test_failure_after_browser_post_reports_actual_attempt_and_preserves_last_go
     collector.clock=lambda:datetime(2026,10,30,1,tzinfo=timezone.utc)
     collector._start=lambda _:None;collector._done=lambda *args:False
     collector._scope=lambda *args:None
+    from pam.market.quote_diagnostics import QuoteDiagnostics
+    collector._diagnostic=lambda ctx:QuoteDiagnostics(tmp_path,str(ctx.ref.run_id),1,collector.clock(),clock=collector.clock)
     collector.quote_capture=Capture()
     saved=[];reports=[]
     collector.quote_store=SimpleNamespace(failed_refresh=lambda **kwargs:saved.append(True))
@@ -315,7 +317,7 @@ def test_contract_daily_budget_skip_reports_no_wire_or_new_business_date():
     assert reports[0]['business_dates']==[]
 
 
-def test_quote_daily_budget_skip_never_records_failed_refresh():
+def test_quote_daily_budget_skip_never_records_failed_refresh(tmp_path):
     from types import SimpleNamespace
     from pam.market.confirmed_bonds import ConfirmedBondCollectors
     from pam.market.source_policy import PolicyRejected
@@ -326,6 +328,8 @@ def test_quote_daily_budget_skip_never_records_failed_refresh():
     collector.clock=lambda:datetime(2026,10,30,1,tzinfo=timezone.utc)
     collector._start=lambda _:None;collector._done=lambda *args:False
     collector._scope=lambda *args:None;collector.quote_capture=Capture()
+    from pam.market.quote_diagnostics import QuoteDiagnostics
+    collector._diagnostic=lambda ctx:QuoteDiagnostics(tmp_path,str(ctx.ref.run_id),1,collector.clock(),clock=collector.clock)
     collector.quote_store=SimpleNamespace(failed_refresh=lambda **kwargs:pytest.fail('no wire occurred'))
     reports=[];collector.reporter=lambda ctx,report:reports.append(report)
     context=SimpleNamespace(ref=SimpleNamespace(run_id=uuid4(),attempt=1))

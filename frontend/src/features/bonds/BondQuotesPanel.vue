@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useAutoRefresh } from '../read/auto-refresh'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
+import QuoteDiagnostic from './QuoteDiagnostic.vue'
 import { bondTypes, bondTypeName, filterQuotes, readQuotes } from './quotes'
 import { amount, fixedDecimal, reason, percent } from '../read/format'
 import { useResource, type ReadTransport } from '../read/resource'
@@ -18,6 +19,7 @@ useAutoRefresh(quotes.refresh,()=>quotes.busy.value)
 </script>
 <template>
     <section class="common-card"><h2 class="sr-only">行情</h2>
+      <QuoteDiagnostic :transport="props.transport" />
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
       <template v-if="quoteValue">
         <div class="read-actions quote-filters" role="group" aria-label="债券报价筛选">

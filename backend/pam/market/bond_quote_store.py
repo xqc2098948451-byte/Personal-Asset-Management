@@ -273,6 +273,38 @@ class BondQuoteStore:
                 _durable_write(save, _commit=_commit)
         return PublicationResult(None,'FETCH_FAILED_NO_NEW_QUOTE')
 
+    def record_empty(self, captured, *, created_at, _commit=None):
+        from .quote_capture import MatchedEmptyQuoteCapture
+        if type(captured)is not MatchedEmptyQuoteCapture:raise ValueError('TYPED_CAPTURE_REQUIRED')
+        require_utc(created_at)
+        if captured.candidate.captured_at>created_at:raise ValueError('FUTURE_CAPTURE')
+        day=captured.validate(created_at.astimezone(BEIJING).date())
+        with storage_lock():
+            evidence=verify_stored_candidate(captured.candidate,self.store)
+            result=PublicationResult(None,'NO_NEW_QUOTE_FOR_QUERY_CONTEXT',changed=False)
+            def save():
+                validate_evidence(evidence,day)
+                self._record_refresh(evidence.source,result,created_at,evidence=evidence,request_day=day)
+                return result
+            return _durable_write(save,**({'_commit':_commit}if _commit else{}))
+
+    def update_state(self, candidate, *, date_binding, created_at, timezone_policy=None):
+        """Diagnostic comparison of the complete same-bank set, including same-day changes."""
+        verify_stored_candidate(candidate,self.store)
+        normalized=normalize(candidate,date_binding=date_binding,
+            observed_on=created_at.astimezone(BEIJING).date(),timezone_policy=timezone_policy)
+        if not normalized.sides:return 'UNKNOWN'
+        old=BondQuoteSnapshot.objects.filter(source__identifier=SOURCE_BINDING[0],
+            source__version=SOURCE_BINDING[1],bondquotepublication__isnull=False).order_by('-created_at','-id').first()
+        if old is None:return 'CHANGED'
+        validate_complete(old)
+        fields=('instrument_code','bond_name','source_bond_type','category','side','price','coupon',
+            'remaining_maturity','original_tenor','raw_quote_time')
+        projected=lambda rows:sorted((tuple(p[k]for k in fields)for p in rows),key=lambda p:(p[0],p[4]))
+        return 'UNCHANGED'if(old.quote_date==normalized.quote_date and
+            projected(old.manifest['sides'])==projected([s.payload()for s in normalized.sides]) and
+            old.manifest['exclusions']==[list(e)for e in normalized.exclusions])else'CHANGED'
+
     def publish(self, candidate, *, date_binding, timezone_policy=None, created_at=None, _commit=None):
         created_at = created_at or utc_now()
         require_utc(created_at)

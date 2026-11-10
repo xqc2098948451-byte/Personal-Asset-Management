@@ -127,6 +127,49 @@ class MatchedQuoteCapture:
 
 
 @dataclass(frozen=True, slots=True)
+class EmptyQuoteUIEvidence:
+    query_identity: str
+    response_identity: str
+    page_url: str
+    selected_date: str
+    trader_code: str
+    raw_sha256: str
+    captured_at: datetime
+    row_count: int
+    network_request_id: str
+    fetch_request_id: str
+    bank_selected: bool
+
+    def payload(self):
+        from .contracts import canonical
+        value=dict(schema_version=2,kind='VERIFIED_EMPTY_QUERY',**asdict(self))
+        value['captured_at']=self.captured_at.isoformat()
+        return dict(value,sha256=sha256(canonical(value).encode()).hexdigest())
+
+
+@dataclass(frozen=True, slots=True)
+class MatchedEmptyQuoteCapture:
+    candidate: object
+    ui_evidence: EmptyQuoteUIEvidence
+
+    def validate(self,observed_on):
+        from .adapters.chinabond_abc import ChinaBondQuoteCandidate
+        from pam.core.values import require_utc
+        c,u=self.candidate,self.ui_evidence
+        if (type(c)is not ChinaBondQuoteCandidate or type(u)is not EmptyQuoteUIEvidence
+                or type(c.rows)is not tuple or c.rows or u.row_count!=0 or type(u.row_count)is not int
+                or (c.source_id,c.profile_id,c.profile_version,c.validator_version)!=('SOURCE05','CHINABOND_ABC_0002','1','S05-REAL-OBSERVED-STRICT-v2')
+                or u.page_url!=OFFICIAL_UI_URL or u.trader_code!='0002' or u.bank_selected is not True
+                or u.selected_date!=c.request_context_date or u.raw_sha256!=c.raw_sha256 or u.captured_at!=c.captured_at
+                or not u.query_identity or u.response_identity!=u.query_identity
+                or any(type(v)is not str or re.fullmatch(r'[A-Za-z0-9_.:-]{1,128}',v)is None for v in(u.query_identity,u.network_request_id,u.fetch_request_id))):
+            raise QuoteCaptureRejected('EMPTY_QUERY_BINDING')
+        require_utc(c.captured_at);day=date.fromisoformat(u.selected_date)
+        if type(observed_on)is not date or day>observed_on or day>c.captured_at.astimezone(BEIJING).date():raise QuoteCaptureRejected('EMPTY_QUERY_BINDING')
+        return day
+
+
+@dataclass(frozen=True, slots=True)
 class CapturedQuoteResponse:
     response: WireResponse
     ui_evidence: QuoteUIEvidence
@@ -245,15 +288,21 @@ class SandboxedQuoteCapture:
             raise QuoteCaptureRejected('CAPTURE_CONTEXT')
         if not self.binary.is_file(): raise QuoteCaptureRejected('BROWSER_UNAVAILABLE')
         request_guard()
+        hook=getattr(self,'diagnostic_hook',None)
+        if hook:hook('BROWSER_START')
         captured=self.transport.request_captured('CHINABOND_ABC_0002', quotation_date=quotation_date.isoformat(),
             capture=lambda before_send:self._browser(quotation_date,before_send), request_guard=request_guard)
         from .adapters.chinabond_abc import ChinaBondABCAdapter
         from .bond_quotes import DateBindingEvidence
         # This adapter call archives THIS response; it never invokes fetch().
         request_guard()
+        if hook:hook('RAW_ARCHIVE')
         candidate=ChinaBondABCAdapter(self.transport,self.store).accept_captured(
             captured.response,quotation_date=quotation_date.isoformat())
         ui=captured.ui_evidence
+        if hook:hook('CANDIDATE_VALIDATION',evidence_id=str(candidate.raw_evidence_id),raw_sha256=candidate.raw_sha256,row_count=len(candidate.rows))
+        if type(ui)is EmptyQuoteUIEvidence:
+            result=MatchedEmptyQuoteCapture(candidate,ui);result.validate(quotation_date);return result
         binding=DateBindingEvidence(quotation_date,quotation_date,ui.query_identity,ui.query_identity,
             ui.response_identity,candidate.raw_evidence_id,candidate.raw_sha256,candidate.validator_version,
             True,'CONFLICT_FREE')
@@ -288,7 +337,7 @@ class SandboxedQuoteCapture:
 
 class _BrowserCapture:
     """Finite UI actions and event handling; fake CDP is injectable in pure tests."""
-    def __init__(self, client, day, before_send, *, on_response=None):
+    def __init__(self, client, day, before_send, *, on_response=None,on_progress=None):
         self.client,self.day,self.before_send=client,day,before_send
         self.session=None
         self.selected=False
@@ -300,6 +349,7 @@ class _BrowserCapture:
         self.feedback=()
         self.on_response=on_response
         self.wire_deadline=None
+        self.diagnostic_hook=on_progress
 
     def command(self, method, params=None):
         timeout=10
@@ -332,6 +382,12 @@ class _BrowserCapture:
             if self.total_bytes>12*1024*1024: raise QuoteCaptureRejected('PAGE_BYTE_BUDGET')
         elif method=='Network.loadingFinished':
             if p.get('requestId')==self.network_id:self.completed=True
+        elif method=='Network.loadingFailed'and p.get('requestId')==self.network_id:
+            code={'net::ERR_NAME_NOT_RESOLVED':'DNS','net::ERR_CONNECTION_TIMED_OUT':'CONNECT_TIMEOUT',
+                'net::ERR_CONNECTION_REFUSED':'CONNECT','net::ERR_CONNECTION_RESET':'CONNECT',
+                'net::ERR_CERT_AUTHORITY_INVALID':'TLS_VERIFY','net::ERR_CERT_DATE_INVALID':'TLS_VERIFY',
+                'net::ERR_SSL_PROTOCOL_ERROR':'TLS'}.get(p.get('errorText'),'NETWORK')
+            raise QuoteCaptureRejected(code)
         elif method=='Fetch.authRequired':
             self.command('Fetch.continueWithAuth',dict(requestId=p['requestId'],authChallengeResponse={'response':'CancelAuth'}))
             raise QuoteCaptureRejected('ANONYMOUS_AUTH_REQUIRED')
@@ -339,6 +395,8 @@ class _BrowserCapture:
             self.paused(p)
 
     def response_bytes(self, identity):
+        from .quote_navigation import progress
+        progress(self,'RESPONSE_BODY',response_received=True)
         handle=self.command('Fetch.takeResponseBodyAsStream',{'requestId':identity})['stream']
         value=bytearray()
         try:
@@ -366,6 +424,8 @@ class _BrowserCapture:
                 raise QuoteCaptureRejected('BROWSER_REDIRECT_DENIED')
             headers=p.get('responseHeaders',[])
             if request.get('url')==QUOTE_URL and identity==self.request_id:
+                from .quote_navigation import progress
+                progress(self,'RESPONSE_BODY',response_received=True,http_status=status)
                 if (type(status) is not int or not 200<=status<600 or len(headers)>100
                         or sum(len(h['name'])+len(h['value']) for h in headers)>16384):
                     raise QuoteCaptureRejected('QUOTE_RESPONSE_HEADERS')
@@ -391,11 +451,13 @@ class _BrowserCapture:
                     raise QuoteCaptureRejected('QUOTE_HTTP_STATUS',
                         http_failure=CapturedQuoteHTTPFailure(response,self.feedback,safe_headers))
                 from .source05_security import validate_source05_response
+                progress(self,'SCHEMA')
                 verdict=validate_source05_response(raw,endpoint=QUOTE_URL,method='POST',
                     request=json.loads(profile.request_body(self.day.isoformat())),mime=mime[0],schema_version=profile.validator_binding)
                 if not verdict.accepted: raise QuoteCaptureRejected('QUOTE_SCHEMA_SECURITY')
                 self.response=WireResponse(profile.profile_id,profile.version,profile.validator_binding,status,
                     raw,mime[0],sha256(raw).hexdigest(),datetime.now(timezone.utc))
+                progress(self,'UI_BINDING',raw_sha256=self.response.sha256,row_count=len(_json(raw)['cashBondList']))
                 forward_body=raw
             # No upstream cookie survives even within the disposable context.
             clean=[h for h in headers if h['name'].lower() not in {'set-cookie','set-cookie2'}]
@@ -429,9 +491,12 @@ class _BrowserCapture:
             params=dict(requestId=identity,postData=base64.b64encode(exact).decode(),headers=headers)
             # Persisted reservation/claim already exist. Fresh scope/time check
             # is adjacent to the sole command that releases this actual POST.
-            self.before_send()
+            from .quote_navigation import progress
+            progress(self,'WAIT_RESPONSE')
             self.wire_deadline=time.monotonic()+registered_profile('CHINABOND_ABC_0002').total_timeout
+            self.before_send()
             self.command('Fetch.continueRequest',params)
+            progress(self,getattr(self,'diagnostic_phase','WAIT_RESPONSE'),request_sent=True)
             return
         from urllib.parse import urlsplit
         url=urlsplit(request.get('url',''))

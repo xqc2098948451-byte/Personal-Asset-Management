@@ -3,6 +3,7 @@ from django.urls import path
 from . import overview, holdings, equity, bonds, gold, cash, risk, goals, history
 from . import history_mutations
 from . import system, bond_market, calendars
+from . import quote_diagnostic
 from .daily_references import daily_references
 from . import fund_checks
 from .fund_fees import fund_fees
@@ -44,6 +45,7 @@ urlpatterns = [
     path('bonds/', bonds.bonds, name='bonds'),
     path('bonds/market-data/', bond_market.market_data, name='bond-market-data'),
     path('bonds/quotes/', bonds.quotes, name='bond-quotes'),
+    path('bonds/quote-diagnostic/', quote_diagnostic.diagnostic, name='bond-quote-diagnostic'),
     path('bonds/cashflows/', bonds.cashflows, name='bond-cashflows'),
     path('gold/', gold.gold, name='gold'),
     path('gold/fund-pool/', gold_pool, name='gold-fund-pool'),

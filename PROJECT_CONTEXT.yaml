@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 14,
-      "summary": "基金修复source13b9171/e78041a2已部署，原生15handler及DB/服务核验通过；160213名称、六费率招募书、QQQM NAV和缺口分类仍待合法自然采集入库。55CNY及原额度/排期/失败/S/E保持，ABC UI_TIMEOUT与backup UNKNOWN未解决。",
+      "revision": 15,
+      "summary": "农行报价诊断测试版已实现：更新事实与执行结果分离，严格同银行日期空结果、同日语义比较、按轮次有界脱敏进度/终态日志；49后端/32前端定向通过，Linux物理存储与现场原自然槽待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -41,7 +41,8 @@
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
         "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md",
-        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
+        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -171,8 +172,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 18,
-      "summary": "保留09201ad监控优先/01bd44c体验；基金目录复核时间、费率和收益缺口原因已上线。17公网TLS/hash/匿名边界与真实公开资料投影解码通过，新增自然数据和完整登录工作流仍待验。",
+      "revision": 19,
+      "summary": "农行诊断Owner只读API与债券页、监控细因对齐；不覆盖旧有效报价/日期，不显示原始响应或个人金额；类型/build及定向验证，尚待实际发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -192,7 +193,8 @@
         "docs/evidence/asset-workspace-release-20261109.json",
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
         "docs/evidence/monitor-priority-20261110.json",
-        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
+        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -462,11 +464,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "6eb2002c6586e3cd2a9a00bf729b150458dfd37cbd248fc9851c1927db6f5038",
-      "frontend": "89f7bbbe1a4ac2367a45747521c8d57098539a32a9756afa2911e20c2ec31904",
+      "backend": "594721c93199ad8e505e38bb3f22c12b12fbd14f484d3b9f4fa42e556359f1d4",
+      "frontend": "6128339919c534bbdeaba3a84e28af05bdc767710526eea9c299f5b1d110e315",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0f2ebdc22c25af4a42c7f5779236f72dca94e67628181c1b66dfcccfa3815e26"
+      "references": "82742616e6c47306bc48822e466474f01e0dfa6a490fb06fea02f87741e3aa0d"
     }
   }
 }

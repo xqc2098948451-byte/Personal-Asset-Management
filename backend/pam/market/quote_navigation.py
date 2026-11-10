@@ -9,6 +9,19 @@ import re
 import time
 
 
+def progress(runner,phase,**values):
+    runner.diagnostic_phase=phase
+    hook=getattr(runner,'diagnostic_hook',None)
+    if hook:hook(phase,**values)
+
+
+def empty_query_matches(state,raw,day):
+    from .quote_capture import OFFICIAL_UI_URL
+    return (type(state)is dict and type(raw)is dict and raw.get('cashBondList')==[]
+            and state.get('url')==OFFICIAL_UI_URL and state.get('bank_selected')is True
+            and state.get('date_value')==day.isoformat() and state.get('rows')==[])
+
+
 def visible_control_point(self, selector):
     # A styled radio can be hidden while its associated label is the UI control.
     return self.evaluate('''(()=>{const n=document.querySelector('''+json.dumps(selector)+''');
@@ -81,6 +94,7 @@ def pumping_command(self, method, params=None, *, session=None, timeout=10):
 def capture_browser(self, day, before_send):
     # Lazy imports retain the exact frozen candidate/response class identities.
     from .quote_capture import _BrowserCapture, QuoteCaptureRejected, CapturedQuoteResponse
+    progress(self,'DNS')
     client = self.cdp_factory(self.binary, temporary_root=self._profile_parent())
     def actual_send():
         before_send()
@@ -91,7 +105,7 @@ def capture_browser(self, day, before_send):
         point = visible_control_point
         calendar_point = calendar_control_point
         run = capture_run
-    runner = NavigationBrowserCapture(client, day, actual_send, on_response=received)
+    runner = NavigationBrowserCapture(client, day, actual_send, on_response=received,on_progress=getattr(self,'diagnostic_hook',None))
     client.event_handler = runner.handle
     self.last_failure = None
     try:
@@ -100,6 +114,9 @@ def capture_browser(self, day, before_send):
         except QuoteCaptureRejected as error:
             self.last_failure = dict(reason=str(error) if re.fullmatch('[A-Z][A-Z0-9_]{0,95}', str(error)) else 'CAPTURE_REJECTED',
                                      last_cdp_method=getattr(client, 'last_command_method', None))
+            status=getattr(getattr(error,'http_failure',None),'response',None)
+            status=getattr(status,'status',None)
+            if type(status)is int:self.last_failure['http_status']=status
             if runner.response is not None:
                 error.completed_capture = CapturedQuoteResponse(runner.response, None, runner.feedback)
             raise
@@ -124,6 +141,7 @@ def make_navigation_capture(store, *, binary, transport=None):
 
 def capture_run(self):
     from .quote_capture import OFFICIAL_UI_URL, QuoteCaptureRejected, QuoteUIEvidence, CapturedQuoteResponse, _json
+    progress(self,'CDP_SETUP')
     agent=self.client.command('Browser.getVersion').get('userAgent')
     if not isinstance(agent,str) or not 0<len(agent)<=1024:
         raise QuoteCaptureRejected('BROWSER_AGENT_UNAVAILABLE')
@@ -137,9 +155,10 @@ def capture_run(self):
             ('Emulation.setTimezoneOverride',{'timezoneId':'Asia/Shanghai'}),
             ('Fetch.enable',dict(patterns=[{'urlPattern':'*','requestStage':stage} for stage in ('Request','Response')],handleAuthRequests=True))]:
         self.command(method,params)
-    self.command('Page.navigate',{'url':OFFICIAL_UI_URL})
+    progress(self,'NAVIGATE');self.command('Page.navigate',{'url':OFFICIAL_UI_URL})
     deadline=time.monotonic()+60
     stage='bank';last_poll=0
+    progress(self,'BANK_SELECT')
     while time.monotonic()<deadline:
         if self.wire_deadline is not None and time.monotonic()>self.wire_deadline:
             raise QuoteCaptureRejected('QUOTE_WIRE_TIMEOUT')
@@ -150,21 +169,28 @@ def capture_run(self):
         last_poll=time.monotonic()
         if stage=='bank':
             point=self.point('#Banks0002')
-            if point:self.click(point);stage='calendar'
+            if point:self.click(point);stage='calendar';progress(self,'DATE_SELECT')
         elif stage=='calendar':
             point=self.point('#dateselect')
-            if point:self.click(point);stage='day'
+            if point:self.click(point);stage='day';progress(self,'DATE_PICK')
         elif stage=='day':
             point=self.calendar_point()
-            if point:self.selected=True;self.click(point);stage='response'
+            if point:self.selected=True;self.click(point);stage='response';progress(self,'WAIT_RESPONSE')
         elif self.response is not None and self.completed:
             state=self.evaluate(r'''(()=>{const titles=[...document.querySelectorAll('body b')]
               .map(n=>n.textContent.replace(/\s+/g,''))
               .filter(s=>/^农业银行\d{4}年\d{1,2}月\d{1,2}日柜台流通式债券报价（现券买卖）$/.test(s));
               const rows=[...document.querySelectorAll('#xqmmbody > tr')].map(n=>[...n.cells].map(c=>c.textContent.trim()))
-                .filter(r=>r.length>=10);return{url:location.href,titles,rows}})()''')
+                .filter(r=>r.length>=10);return{url:location.href,titles,rows,
+                  bank_selected:document.querySelector('#Banks0002')?.checked===true,
+                  date_value:document.querySelector('#dateselect')?.value}})()''')
             raw=_json(self.response.body)
             rows=state['rows']
+            if empty_query_matches(state,raw,self.day):
+                from .quote_capture import EmptyQuoteUIEvidence
+                progress(self,'UI_BINDING',query_verified=True)
+                ui=EmptyQuoteUIEvidence(self.query_identity,self.query_identity,state['url'],self.day.isoformat(),'0002',self.response.sha256,self.response.captured_at,0,self.network_id,self.request_id,True)
+                return CapturedQuoteResponse(self.response,ui,self.feedback)
             if (len(state['titles'])!=1 or state['url']!=OFFICIAL_UI_URL
                     or [r[1] for r in rows]!=[r['bondCode'] for r in raw['cashBondList']]
                     or any(r[0]!='农业银行' for r in rows)):
@@ -172,6 +198,7 @@ def capture_run(self):
             ui=QuoteUIEvidence(self.query_identity,self.query_identity,state['url'],state['titles'][0],
                 self.day.isoformat(),'0002',self.response.sha256,self.response.captured_at,len(rows),
                 network_request_id=self.network_id,fetch_request_id=self.request_id)
+            progress(self,'UI_BINDING',query_verified=True)
             # The typed candidate/evidence binding is created only after
             # strict validation and durable archive of this exact response.
             return CapturedQuoteResponse(self.response,ui,self.feedback)
