@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 24,
-      "summary": "农行日期修复实效已证，原文2历史孤立文件已精确可逆隔离、生产audit通过；13:30仍FAILED保留。后续诊断包bd5670f启动后guard只读SQLite_BUSY触发整站STOP，不能按controller DONE计服务成功。只读guard完整重核最大3次本地65定向通过，限定保留STOP恢复待执行；自然入库仍待验。",
+      "revision": 25,
+      "summary": "农行日期修复实效已证，原文2历史孤立文件已精确可逆隔离、生产audit通过；13:30仍FAILED保留。后续诊断包bd5670f启动后guard只读SQLite_BUSY触发整站STOP，不能按controller DONE计服务成功。只读guard完整重核最大3次本地68定向（含真实临时SQLite锁竞争）通过，限定保留STOP恢复待执行；自然入库仍待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -512,7 +512,7 @@
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "046e45cd360abd99e2619e2c2d39ad8d696faee70b921de024e73855060e46b3"
+      "references": "a5884557c7df63a1cfb39f2bbccb5311d69d07f011e9252f4ce9dbcd3b072a84"
     }
   }
 }
