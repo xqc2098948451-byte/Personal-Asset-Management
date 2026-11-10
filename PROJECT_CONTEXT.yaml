@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 33,
-      "summary": "11-11本地修复黄金扩展和红利费率事务嵌套、黄金报告缺项映射及红利净值短锁。旧失败保留，现行部署未变，新修复待发布和原排期验收。",
+      "revision": 34,
+      "summary": "11-11黄金/红利修复包已备，未部署。原03:10日备份失败触发STOP，旧服务停止；数据库只读检查通过，待限定恢复及原排期验收。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -523,7 +523,7 @@
       "frontend": "5b2040d360be09d4691c638c9fc844c5e091a6aa9ecad12b81d1493d6e524d63",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "00552d9af7203537b9f0b182f8932f157c8b77592288a82ec0a86d7f795cc40d"
+      "references": "f1e5a824fefa88b833ce85512beb9f7d7e750711c551a8311cfb91182b6a0635"
     }
   }
 }
