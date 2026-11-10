@@ -109,6 +109,7 @@
     "fresh_time_each_attempt": true,
     "not_a_mutation_retry": true,
     "nonlock_and_policy_errors_fail_closed": true,
-    "targeted_passed": 65
+    "targeted_passed": 68,
+    "real_temporary_sqlite_contention_verified": true
   }
 }

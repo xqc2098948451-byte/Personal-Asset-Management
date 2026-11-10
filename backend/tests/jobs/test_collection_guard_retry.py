@@ -1,5 +1,6 @@
 """Only read-only admission guards may retry transient SQLite contention."""
 from types import SimpleNamespace
+from contextlib import closing
 from datetime import datetime,timezone,timedelta
 import sqlite3
 import pytest
@@ -45,3 +46,30 @@ def test_guard_never_retries_or_closes_an_existing_transaction(monkeypatch):
  runtime,events=setup_guard(monkeypatch,[lock()],atomic=True)
  with pytest.raises(OperationalError):runtime.guard()
  assert events.count('setting')==1 and 'close'not in events
+
+def test_guard_recovers_from_real_temporary_sqlite_exclusive_lock(monkeypatch,tmp_path):
+ from pam.jobs import collection_worker as w
+ database=tmp_path/'guard.sqlite3';writer=sqlite3.connect(database)
+ writer.execute('CREATE TABLE policy(value TEXT)');writer.execute("INSERT INTO policy VALUES('approved')");writer.commit();writer.execute('BEGIN EXCLUSIVE')
+ runtime,events=setup_guard(monkeypatch,[])
+ def read():
+  events.append('real-read')
+  try:
+   with closing(sqlite3.connect(database,timeout=.01))as reader:assert reader.execute('SELECT value FROM policy').fetchone()==('approved',)
+  except sqlite3.OperationalError as cause:raise OperationalError('read busy')from cause
+ def release(delay):events.append('released');writer.rollback()
+ monkeypatch.setattr(w.scope,'require_live_setting',read);monkeypatch.setattr(w.time,'sleep',release)
+ try:runtime.guard()
+ finally:writer.close()
+ assert events.count('real-read')==2 and events.count('close')==1 and events.count('definitions')==1
+
+@pytest.mark.parametrize('policy_error',['STOP_REQUESTED','LIFETIME_EXPIRED'])
+def test_changed_stop_or_expiry_during_busy_retry_is_not_ignored(monkeypatch,policy_error):
+ from pam.jobs import trial_runtime as t
+ runtime,events=setup_guard(monkeypatch,[lock()]);calls=[]
+ def metric(profile,at):
+  calls.append(at)
+  if len(calls)>1:raise ValueError(policy_error)
+ monkeypatch.setattr(t,'_metric_progress_scope',metric)
+ with pytest.raises(ValueError,match=policy_error):runtime.guard()
+ assert len(calls)==2 and calls[1]>calls[0]and events.count('setting')==1 and events.count('close')==1
