@@ -53,3 +53,13 @@ Files: `backend/pam/market/quote_navigation.py`、`backend/tests/collector/test_
 - [ ] 核报价请求/响应及完整校验、正式publication、业务日11-10推进、当前报价与Owner只读API实际解码；历史失败保留。
 - [ ] 再观察下一原轮次确认稳定成功/真实UNCHANGED；若仍失败按新阶段证据继续定位，不凭进程正常结案。
 - [ ] 推送main并更新项目进度、PROJECT_CONTEXT、私有账本和当前override；40/44/WU042/Gates/S/E不变。
+
+
+### Task 5: 自然轮发现的实际存储阻断
+
+- [x] 13:30原槽真实响应226条，日期修复已生效；RAW_ARCHIVE整轮FAILED保留。
+- [x] 不重抓，调用生产只读_audit_locked确认仅2个历史UNTRACKED文件，无缺失PRESENT或权限异常。
+- [x] 闭集存储/锁typed诊断RED/GREEN，60项相关定向通过，源码独审。
+- [ ] 新精确独审操作在既有storage_lock内验证0引用/内容SHA、同盘noreplace/fsync隔离保留两文件；不删除、publish/reconcile或DML。
+- [ ] 只前移scheduler安全分类；其余角色/UI保留。
+- [ ] 观察后续原合法槽真实正式入库、再观察一轮，校验API/前端投影，记录实际局限。

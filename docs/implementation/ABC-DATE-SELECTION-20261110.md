@@ -16,3 +16,6 @@ Owner要求专业修复、发布并观察真实调度，不全量、不关机。
 
 
 实际发布：operation5f7865bd-2cc1-47e0-9b01-b2da7e22964d，05:22:46UTC completed/DONE、独立收尾NONE_COMPLETE、controller inactive0、STOPfalse。原生15handler实际闭包通过（0来源HTTP/0应用DML）；仅scheduler unit变更，租约106，3core/5timer/DBok/FK0、定义/设置/结构/预算/其他角色/UI/Caddy均保持，独立实际集成审查通过。监控overall/backup UNKNOWN及旧daily FAILED原样保留。只读观察13:30/14:30两个原槽，不手工加抓；当前仍DEPLOYED_NATURAL_COLLECTION_PENDING。
+
+
+13:30原自然槽（run134436ef/attempt1/gen106）选择日期用时约0.12秒、取得200响应226条并核验查询绑定，说明DATE_PICK修复生效；RAW_ARCHIVE失败，正式publication0、当前报价仍11-06，整轮FAILED不可计成功。实际生产_audit_locked只返回两项UNTRACKED_BODY_INTEGRITY_FAILURE（两历史文件合计17489B）；目标原文以PREPARED保留，没有RawMarketEvidence，未重放publish/reconcile。补充BODY_ROOT_INTEGRITY_STOP/BODY_COORDINATION_BUSY/PersistenceBusy安全分类，RED3失败、修后五相关文件60PASS、源码独审无P1/P2，本地未发布。精确两文件同盘可逆quarantine待独审执行；不删除、不放宽全局审计、不改库/原失败/来源额度。

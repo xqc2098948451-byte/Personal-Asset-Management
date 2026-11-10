@@ -86,6 +86,36 @@ def test_raw_archive_database_lock_retains_safe_typed_reason(monkeypatch):
  with pytest.raises(ValueError)as error:adapter.accept_captured(None,quotation_date='2026-11-10')
  assert classify_failure(error.value)['reason']=='SOURCE05_DB_LOCKED'
 
+@pytest.mark.parametrize('cause,code',[
+ ('BODY_ROOT_INTEGRITY_STOP','BODY_ROOT_INTEGRITY_STOP'),
+ ('BODY_COORDINATION_BUSY','BODY_COORDINATION_BUSY'),
+ ('PERSISTENCE_BUSY','DB_LOCKED'),
+])
+def test_raw_archive_closed_storage_failures_are_distinct(monkeypatch,cause,code):
+ from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter
+ from pam.market import source05_evidence
+ from pam.market.quote_diagnostics import classify_failure
+ from pam.core.errors import PersistenceBusy
+ def rejected(*args,**kwargs):
+  if cause=='PERSISTENCE_BUSY':raise PersistenceBusy()
+  raise ValueError(cause)
+ monkeypatch.setattr(source05_evidence,'store_source05',rejected)
+ adapter=ChinaBondABCAdapter.__new__(ChinaBondABCAdapter);adapter._store=None
+ with pytest.raises(ValueError)as error:adapter.accept_captured(None,quotation_date='2026-11-10')
+ result=classify_failure(error.value)
+ assert result==dict(reason='SOURCE05_'+code,failure_category='STORAGE',failure_domain='LOCAL')
+
+def test_raw_archive_unknown_exception_text_stays_private(monkeypatch):
+ from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter
+ from pam.market import source05_evidence
+ from pam.market.quote_diagnostics import classify_failure
+ def rejected(*args,**kwargs):raise ValueError('untrusted private detail')
+ monkeypatch.setattr(source05_evidence,'store_source05',rejected)
+ adapter=ChinaBondABCAdapter.__new__(ChinaBondABCAdapter);adapter._store=None
+ with pytest.raises(ValueError)as error:adapter.accept_captured(None,quotation_date='2026-11-10')
+ assert str(error.value)=='SOURCE05_ADAPTER_FAILED'
+ assert classify_failure(error.value)['reason']=='SOURCE05_ADAPTER_FAILED'
+
 def test_capture_failure_preserves_specific_cause_and_last_stage(tmp_path):
  from pam.market.confirmed_bonds import ConfirmedBondCollectors
  from pam.jobs.market_refresh import MarketJobFailure

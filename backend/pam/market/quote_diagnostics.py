@@ -48,7 +48,7 @@ def validate(value):
 
 def classify_failure(exc):
  typed=getattr(exc,'diagnostic_code',None)
- if typed in('DB_LOCKED','DATABASE_ERROR','STORAGE_FULL','FILE_IO'):
+ if typed in('DB_LOCKED','DATABASE_ERROR','STORAGE_FULL','FILE_IO','BODY_ROOT_INTEGRITY_STOP','BODY_COORDINATION_BUSY'):
   return dict(reason='SOURCE05_'+typed,failure_category='STORAGE',failure_domain='LOCAL')
  status=getattr(getattr(exc,'http_failure',None),'response',None);status=getattr(status,'status',None)
  if type(status)is int and 400<=status<600:

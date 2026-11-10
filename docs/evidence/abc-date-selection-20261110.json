@@ -1,7 +1,7 @@
 {
   "kind": "ABCDateSelectionFix",
-  "recorded_at": "2026-11-10T05:27:31.429910+00:00",
-  "stage": "DEPLOYED_NATURAL_COLLECTION_PENDING",
+  "recorded_at": "2026-11-10T05:40:38.370012+00:00",
+  "stage": "DEPLOYED_DATE_FIXED_STORAGE_BLOCK_FOUND",
   "base_commit": "15bfbf0ab7319c6a89db263f05f88913d30030f4",
   "root_cause": "BARE_CHINESE_MONTH_REJECTED_AND_CLOCK_FIELDS_INCLUDED",
   "observed_header": [
@@ -45,7 +45,7 @@
   "S": "2026-10-29T16:08:51.590327Z",
   "E": "2026-11-29T16:08:51.590327Z",
   "private_evidence_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110",
-  "natural_collection_acceptance": "PENDING",
+  "natural_collection_acceptance": "FAILED_0530_RAW_ARCHIVE",
   "live_scheduler_source": "128928c208c11d03a67351d8df42e632816fb3aa",
   "live_scheduler_manifest": "f6944078c744ef152591f28e2ebdf3670de9b742529a26db3f6de5efe68054ee",
   "other_six_roles_and_ui_source": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
@@ -55,5 +55,33 @@
   "natural_slots": [
     "2026-11-10T05:30:00Z",
     "2026-11-10T06:30:00Z"
-  ]
+  ],
+  "natural_0530": {
+    "run_id": "134436ef-e859-443b-8b36-181c7bd6f934",
+    "attempt": 1,
+    "generation": 106,
+    "job_status": "FAILED",
+    "phase": "RAW_ARCHIVE",
+    "date_selection_fixed": true,
+    "query_verified": true,
+    "http_status": 200,
+    "source_rows": 226,
+    "quote_business_date_in_inventory": "2026-11-06",
+    "publication_count": 0
+  },
+  "storage_audit": {
+    "ok": false,
+    "untracked_files": 2,
+    "missing_present": 0,
+    "unsafe_files": 0,
+    "unexpected_paths": 0,
+    "private_originals_retained": true
+  },
+  "typed_storage_diagnostics": {
+    "stage": "IMPLEMENTED_NOT_DEPLOYED",
+    "targeted_passed": 60,
+    "red_failed": 3,
+    "unknown_text_kept_private": true
+  },
+  "orphan_quarantine": "PLANNED_NOT_EXECUTED"
 }
