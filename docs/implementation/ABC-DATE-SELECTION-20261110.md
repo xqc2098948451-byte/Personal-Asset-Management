@@ -31,3 +31,6 @@ R3恢复实际06:04:53UTC完成：只归档精确初始STOP一次（完整identi
 
 
 worker键修复已在新f3a5b4f0操作于06:49:56UTC完成：仅scheduler736cd30/187f3af4，实际collector.quote_store.publish方法与候选文件同一，native15handler/guard/bodyaudit通过；13样本114.8秒，末次slowDB后健康复核，lease109/3core5timer/DBok/FK0/STOPfalse及finalizer NONE_COMPLETE/controller inactive0、HTTPS200/TLS/旧UI55dcc通过，独审实际集成通过并已登记新角色、释放协调窗口。当前前台等待15:30/16:30原自然轮，真实commit_batch/publication/业务日/当前首屏解码仍PENDING；不手工抓取/重放，旧失败和备份UNKNOWN保持。
+
+
+15:30原槽12ed5599/gen109/attempt1整轮SUCCEEDED，226只/452侧正式303d2f9e snapshot/e7cfd0b4 publication，87ede7bc原文，业务日11-10。当前231只含5旧fallback不假更新。真实现行web8ffe serializer在安全空档物理RO/4秒硬限单首屏2.017秒、首屏50/50当日与前端actual TS解码PASS；不声称全分页或已登录HTTPS E2E。16:30原自然槽前台等待中，不提前两轮通过，旧失败/备份UNKNOWN保持。

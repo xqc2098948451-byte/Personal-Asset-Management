@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 28,
-      "summary": "农行worker发布键缺陷已仅scheduler736cd30/187f3af4上线，固定DIRTY/CNY/100而不改manifest；132相关/实际publish新包封签及guard/bodyaudit/90秒稳定/独审通过，3core5timer/lease109/DBok/HTTPS200。15:30/16:30原自然正式入库及API仍待验，14:30原文226行后PUBLISH失败与所有历史失败保留；6角色/UI8ffe、备份UNKNOWN、S/E保持。",
+      "revision": 29,
+      "summary": "农行15:30原自然槽12ed5599/gen109整轮成功：226只/452侧正式发布，业务日11-10，库存231含5旧fallback。真实web首屏50/50当日与前端解码通过（非登录HTTPS全E2E），16:30原槽待观察。仅scheduler736/187f修worker固定单位键，132相关/原生封签/90秒/独审通过，6角色UI8ffe不变；旧失败、备份UNKNOWN、40/44/WU042/S/E保持。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -512,7 +512,7 @@
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "d809eeaf26d6eb8d1f1c27073557fb4743be0b3eead388586317847402ef9893"
+      "references": "d9f1a2b69f4334d5e89fa1563d301be77225975e29e68a1f2710d048c71a0a30"
     }
   }
 }

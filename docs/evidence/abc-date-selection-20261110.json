@@ -1,7 +1,7 @@
 {
   "kind": "ABCDateSelectionFix",
-  "recorded_at": "2026-11-10T06:53:20.823613+00:00",
-  "stage": "DEPLOYED_90S_NATURAL_COLLECTION_PENDING",
+  "recorded_at": "2026-11-10T07:41:54.622619+00:00",
+  "stage": "FIRST_NATURAL_PUBLICATION_UI_CONTRACT_VERIFIED_SECOND_PENDING",
   "base_commit": "15bfbf0ab7319c6a89db263f05f88913d30030f4",
   "root_cause": "BARE_CHINESE_MONTH_REJECTED_AND_CLOCK_FIELDS_INCLUDED",
   "observed_header": [
@@ -45,7 +45,7 @@
   "S": "2026-10-29T16:08:51.590327Z",
   "E": "2026-11-29T16:08:51.590327Z",
   "private_evidence_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110",
-  "natural_collection_acceptance": "PENDING_ORIGINAL_0730_0830",
+  "natural_collection_acceptance": "FIRST_0730_PASS_SECOND_0830_PENDING",
   "live_scheduler_source": "736cd306e4877fab9d281ab1e09b5483a37b98fe",
   "live_scheduler_manifest": "187f3af4ed766716278cf3d2abfacf7f104f7779ce0ab39d0f5f4cf5f8ec354e",
   "other_six_roles_and_ui_source": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
@@ -113,8 +113,8 @@
     "real_temporary_sqlite_contention_verified": true
   },
   "current_runtime": {
-    "stage": "DEPLOYED_90S_NATURAL_COLLECTION_PENDING",
-    "recorded_at": "2026-11-10T06:52:35.125484+00:00",
+    "stage": "FIRST_NATURAL_PUBLICATION_UI_CONTRACT_VERIFIED_SECOND_PENDING",
+    "recorded_at": "2026-11-10T07:41:27.212131+00:00",
     "operation_id": "f3a5b4f0-dc0f-4894-955d-13d60a07ce1c",
     "source_commit": "736cd306e4877fab9d281ab1e09b5483a37b98fe",
     "manifest_sha256": "187f3af4ed766716278cf3d2abfacf7f104f7779ce0ab39d0f5f4cf5f8ec354e",
@@ -150,7 +150,56 @@
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "S": "2026-10-29T16:08:51.590327Z",
     "E": "2026-11-29T16:08:51.590327Z",
-    "shutdown": false
+    "shutdown": false,
+    "natural_0730": {
+      "run": {
+        "id": "12ed559904654734b9d239bc501a403b",
+        "status": "SUCCEEDED",
+        "attempt": 1,
+        "slot": "2026-11-10 07:30:00",
+        "started_at": "2026-11-10 07:30:00.146117",
+        "finished_at": "2026-11-10 07:30:40.611699",
+        "error_category": "",
+        "generation": 109
+      },
+      "quote_date": "2026-11-10",
+      "bond_count": 226,
+      "side_count": 452,
+      "publication_id": "e7cfd0b4dda24e9ebeeb6a090e3ac3ed",
+      "snapshot_id": "303d2f9e404843e1b218e24554d2e0b1",
+      "receipt_sha256": "e5c392226261695db5a51ea739a191a93dd375a01b5682920a9a9424da583810"
+    },
+    "api_first_page": {
+      "passed": true,
+      "slot": "0730",
+      "first_page_rows": 50,
+      "full_inventory_count": 231,
+      "today_quote_rows": 50,
+      "prior_quote_rows": 0,
+      "diagnostic_outcome": "SUCCEEDED",
+      "update_state": "CHANGED",
+      "pages": 1,
+      "elapsed_seconds": 2.017,
+      "max_read_transaction_seconds": 4,
+      "source_http": 0,
+      "application_dml": 0,
+      "authenticated_https_browser": "NOT_PERFORMED_PROCESS_LOCAL_WEB_SERIALIZER"
+    },
+    "frontend_decoder": {
+      "passed": true,
+      "slot": "0730",
+      "first_page_rows": 50,
+      "full_inventory_count": 231,
+      "today_quote_rows": 50,
+      "prior_quote_rows": 0,
+      "diagnostic_outcome": "SUCCEEDED",
+      "update_state": "CHANGED",
+      "network_requests": 0,
+      "personal_amounts_exported": false,
+      "full_pagination_or_authenticated_https": "NOT_CLAIMED"
+    },
+    "second_original_slot_utc": "2026-11-10T08:30:00Z",
+    "foreground_session": 42050
   },
   "natural_0630": {
     "quote_acceptance": false,
@@ -172,8 +221,55 @@
     "red_failed": 2,
     "targeted_passed": 132,
     "scope": "FIXED_DIRTY_CNY_100_ONLY_FOR_CURRENT_IDENTITY_NO_MANIFEST_CHANGE",
-    "stage": "DEPLOYED_NATIVE_METHOD_BINDING_VERIFIED_PUBLICATION_PENDING",
+    "stage": "DEPLOYED_FIRST_REAL_WORKER_PUBLICATION_VERIFIED_SECOND_PENDING",
     "pure_branch_test": "NOT_REAL_COMMIT_BATCH_INTEGRATION",
     "private_receipt_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110\\guard-recovery\\operation-a0aeaa2c-a7fa-4e99-87a1-b1e7ec88f7f6"
+  },
+  "natural_0730": {
+    "run": {
+      "id": "12ed559904654734b9d239bc501a403b",
+      "status": "SUCCEEDED",
+      "attempt": 1,
+      "slot": "2026-11-10 07:30:00",
+      "started_at": "2026-11-10 07:30:00.146117",
+      "finished_at": "2026-11-10 07:30:40.611699",
+      "error_category": "",
+      "generation": 109
+    },
+    "quote_date": "2026-11-10",
+    "bond_count": 226,
+    "side_count": 452,
+    "publication_id": "e7cfd0b4dda24e9ebeeb6a090e3ac3ed",
+    "snapshot_id": "303d2f9e404843e1b218e24554d2e0b1",
+    "receipt_sha256": "e5c392226261695db5a51ea739a191a93dd375a01b5682920a9a9424da583810"
+  },
+  "first_page_projection": {
+    "passed": true,
+    "slot": "0730",
+    "first_page_rows": 50,
+    "full_inventory_count": 231,
+    "today_quote_rows": 50,
+    "prior_quote_rows": 0,
+    "diagnostic_outcome": "SUCCEEDED",
+    "update_state": "CHANGED",
+    "pages": 1,
+    "elapsed_seconds": 2.017,
+    "max_read_transaction_seconds": 4,
+    "source_http": 0,
+    "application_dml": 0,
+    "authenticated_https_browser": "NOT_PERFORMED_PROCESS_LOCAL_WEB_SERIALIZER"
+  },
+  "frontend_decoder": {
+    "passed": true,
+    "slot": "0730",
+    "first_page_rows": 50,
+    "full_inventory_count": 231,
+    "today_quote_rows": 50,
+    "prior_quote_rows": 0,
+    "diagnostic_outcome": "SUCCEEDED",
+    "update_state": "CHANGED",
+    "network_requests": 0,
+    "personal_amounts_exported": false,
+    "full_pagination_or_authenticated_https": "NOT_CLAIMED"
   }
 }
