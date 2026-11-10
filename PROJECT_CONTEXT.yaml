@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 26,
-      "summary": "农行三层问题已修并恢复：裸中文月份、2历史孤立原文精确可逆隔离、只读准入SQLite锁最多3次全规则重检。仅scheduler21811a9/c8e15e11，6角色/UI8ffe保留；68定向/现场guard+bodyaudit/90秒与独审通过，3core5timer/lease108/DBok/HTTPS200。14:30及15:30原自然采集仍待验；13:30失败、R2晚STOP与备份UNKNOWN保留，不全量/不关机。",
+      "revision": 27,
+      "summary": "农行14:30原槽取得226行且原文入库，正式发布仍失败：真worker语义键误读payload未包含的price_basis/currency/face_unit。本地最小修复只用已限定DIRTY/CNY/100构造键，不改manifest；RED2/132相关PASS、独审无P1/P2，尚待只scheduler发布和后续两原自然槽。当前线上仍21811a9/lease108，旧失败/备份UNKNOWN与S/E保持。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -508,11 +508,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "2f957a1d9a4f45ed33920929c55203338427a5e0c90e80c82e8efd8d548560cc",
+      "backend": "af259f49c8d8afb234097b74b1b5568023db971d31a318afc14c4e04a231ed08",
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "367af65291efb271bcc3a295d6fe2c2b356ce419f905ee3d318a3a5d927451d6"
+      "references": "b7da87f1774c42b5772a1e0aaab46545e28ed2568781b8f7c914119397812c23"
     }
   }
 }

@@ -72,3 +72,11 @@ Files: `backend/pam/market/quote_navigation.py`、`backend/tests/collector/test_
 - [x] R3仅初始STOP完整身份归档一次，停态native15handler/实际guard/生产bodyaudit、只scheduler包前移、3core5timer/新lease108/90秒/独审实际通过；新STOP始终保留。
 - [ ] 后续14:30/15:30两个原自然轮次的正式publication/业务日/当前报价确认。
 - [ ] 安全空档中的真实web首屏只读DTO与前端解码；不声称登录HTTPS完整E2E。
+
+
+### Task 7: 原自然轮发现worker发布语义键错误
+
+- [x] 14:30原失败保留；226条/原文真实落库，PUBLISH无正式snapshot。
+- [x] 独审定位price_basis KeyError，RED2/132定向，固定单位只用于worker键且不改manifest。
+- [ ] 新UUID仅scheduler包发布，实际collector.quote_store.publish方法封签，90秒跨心跳及末次DB后健康复核。
+- [ ] 后续两个原合法槽正式publication/业务日推进、真实首屏DTO与解码，旧失败不重写。

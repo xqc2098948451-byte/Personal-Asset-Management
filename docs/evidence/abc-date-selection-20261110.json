@@ -1,7 +1,7 @@
 {
   "kind": "ABCDateSelectionFix",
   "recorded_at": "2026-11-10T06:13:50.864116+00:00",
-  "stage": "RECOVERED_90S_NATURAL_COLLECTION_PENDING",
+  "stage": "PUBLICATION_WORKER_KEY_FIXED_LOCAL_NOT_YET_DEPLOYED",
   "base_commit": "15bfbf0ab7319c6a89db263f05f88913d30030f4",
   "root_cause": "BARE_CHINESE_MONTH_REJECTED_AND_CLOCK_FIELDS_INCLUDED",
   "observed_header": [
@@ -153,5 +153,29 @@
     "S": "2026-10-29T16:08:51.590327Z",
     "E": "2026-11-29T16:08:51.590327Z",
     "shutdown": false
+  },
+  "natural_0630": {
+    "quote_acceptance": false,
+    "job_run": "105fdc0f-d2a2-417b-a7e9-96b9ae281707",
+    "generation": 108,
+    "response_rows": 226,
+    "http_status": 200,
+    "raw_archived": true,
+    "phase": "PUBLISH",
+    "reason": "SOURCE05_UNCLASSIFIED",
+    "formal_publications": 0,
+    "old_quotes_retained": true,
+    "evidence_sha256": "af06a195a661460c3fe19859cfe7dd46aa9fa171bda66b38c4ce23d32944fd15"
+  },
+  "worker_publication_fix": {
+    "root_cause": "WORKER_SEMANTIC_KEY_READS_MODEL_DEFAULT_UNITS_FROM_NORMALIZED_PAYLOAD",
+    "root_exception": "KeyError(price_basis)",
+    "changed_file": "backend/pam/market/bond_quote_store.py",
+    "red_failed": 2,
+    "targeted_passed": 132,
+    "scope": "FIXED_DIRTY_CNY_100_ONLY_FOR_CURRENT_IDENTITY_NO_MANIFEST_CHANGE",
+    "stage": "LOCAL_PASS_NOT_NATIVE_PUBLICATION",
+    "pure_branch_test": "NOT_REAL_COMMIT_BATCH_INTEGRATION",
+    "private_receipt_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110\\guard-recovery\\operation-a0aeaa2c-a7fa-4e99-87a1-b1e7ec88f7f6"
   }
 }
