@@ -2,10 +2,10 @@
   "schema_version": 1,
   "project": {
     "name": "Personal-Asset-Management",
-    "purpose": "个人资产估值、采集、策略与非生产试运行；先读本索引，再按任务读取对应模块。"
+    "purpose": "个人资产估值、采集、策略与非生产试运行；按模块读取。"
   },
   "authority": {
-    "summary": "本文件是可校验导航及带日期摘要，不授予采集/恢复/清理/部署权限。当前Owner精确指令优先；代码、已发布基线、实际回执分别核对。历史机器地图不等于当前运行版本。",
+    "summary": "本索引仅作导航，不授予采集/恢复/清理/部署权限。Owner精确指令优先；代码、基线、现场回执分别核对，历史地图不代表当前部署。",
     "refs": [
       "docs/PROJECT_GOVERNANCE.md",
       "docs/DEVELOPMENT_STATUS.md",
@@ -18,13 +18,13 @@
     "AGENTS.md",
     "docs/context/finance.yaml"
   ],
-  "read_policy": "金融任务才读finance；按modules.refs进入相关源码/测试，状态任务读取DEVELOPMENT_STATUS最新相关段；不要默认全读历史大文件。摘要过期先查差异，不据旧值执行主机操作。",
-  "data_flow": "既定来源/官方日历 → 独立采集通道/同源节流 → 校验/不可变原文与版本入库 → 同批捕获账户/策略/行情 → 纯计算和持久化估值 → Owner API → Vue页面。刷新GET不采集、不保存。",
+  "read_policy": "金融任务读finance；按模块refs查源码/测试，状态读DEVELOPMENT_STATUS最新段。过期摘要先核差异，不执行旧命令。",
+  "data_flow": "来源/日历→独立采集与节流→校验/不可变原文版本→捕获同批账户/策略/行情→纯计算/持久化估值→Owner API/Vue；GET不采集或保存。",
   "modules": [
     {
       "id": "collection",
-      "revision": 31,
-      "summary": "11-10原18点3成功6失败：资料/申购限制/曲线成功，净值/费率DB_LOCKED或JOB_ERROR；四参考行情近期入库正常。只读观察，部分入库和旧失败保留。",
+      "revision": 32,
+      "summary": "11-10排期已收尾：黄金扩展五轮失败，红利22点净值成功/费率仍缺；原基金末轮28新30未变。锁库/中断机会与旧失败保留；只读观察，非全成功。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -48,7 +48,8 @@
         "docs/implementation/ABC-DATE-SELECTION-20261110.md",
         "docs/evidence/abc-date-selection-20261110.json",
         "backend/tests/collector/test_quote_calendar.py",
-        "docs/implementation/OTHER-COLLECTION-OBSERVATION-20261110.md"
+        "docs/implementation/OTHER-COLLECTION-OBSERVATION-20261110.md",
+        "docs/implementation/COLLECTION-DAY-CLOSE-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -70,7 +71,8 @@
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md",
           "docs/evidence/fund-data-automation-repair-20261110.json",
-          "docs/evidence/other-collection-observation-20261110.json"
+          "docs/evidence/other-collection-observation-20261110.json",
+          "docs/evidence/collection-day-close-20261110.json"
         ]
       }
     },
@@ -231,8 +233,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 13,
-      "summary": "仅scheduler前移736/187f，其余6角色/UI8ffe；3core5timer/lease109。备份角色未改或执行新crypto/恢复，dailyFAILED/UNKNOWN/LOCAL_ONLY及旧weekly HOLD保持。",
+      "revision": 14,
+      "summary": "后端web8ffe/scheduler736、lease109保持；另一聊天仅静态UI06df发布。3core正常；备份角色及原crypto未动，dailyFAILED/UNKNOWN/LOCAL_ONLY、旧weekly HOLD保留。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -270,8 +272,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 15,
-      "summary": "同步原18点采集观察；索引工具未改，不替代来源验收或授权。",
+      "revision": 16,
+      "summary": "同步11-10排期收尾及黄金/红利缺口；索引工具未改，观察不替代来源验收或授权。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -308,7 +310,7 @@
     }
   ],
   "collection_refs": {
-    "summary": "官方日历驱动，交易日采集、休市监测变化；来源成功缓存与月份/报告期各自绑定。QDII公共开放日结合国内/美国及基金例外，红利国内，金类按其标的日历；缺跨年/临时证据保持未知。",
+    "summary": "官方日历驱动，交易日采集、休市仅监测变化；缓存按月份/报告期绑定。QDII结合中美及基金例外，红利国内，黄金按标的；缺证据保持未知。",
     "refs": [
       "backend/pam/market/calendar_scope.py",
       "backend/pam/market/trading_calendars.py",
@@ -372,7 +374,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-10",
-    "summary": "11-10农行已验收；18点3成功6失败，六费率补证待验；四参考行情近期入库正常。40/44/WU042/备份UNKNOWN/S/E保持。",
+    "summary": "11-10排期收尾非全成功：黄金扩展失败、红利费率及锁库缺口保留；40/44/WU042/备份UNKNOWN/S/E不变。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -430,7 +432,7 @@
     {
       "id": "asset-workspace-release",
       "status": "PARTIAL",
-      "summary": "此前4d4a5ece工作区与策略0006已按实际回执部署，六期限组由自然估值捕获；后续scheduler独立到8aaba7f4，体验静态前端到01bd44c。新schema日备份与真实个人操作验收仍待，旧失败不清除。",
+      "summary": "4d4a5ece工作区/策略0006已部署，六期限组已自然捕获；后续身份见协调最新override。新schema日备份/真实个人操作待验，旧失败保留。",
       "refs": [
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ]
@@ -438,7 +440,7 @@
     {
       "id": "product-experience-release",
       "status": "DEPLOYED",
-      "summary": "体验前端01bd44c普通推送main并仅切静态root；287定向/5隔离浏览器、独审、20公网路径和已登录只读复验已完成。真实个人金融写入未测试；既有来源/备份问题保留。",
+      "summary": "体验前端01bd44c已推送/静态发布；287定向、5隔离浏览器、独审及20公网/登录只读已验；个人金融写入未测，来源/备份问题保留。",
       "refs": [
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ]
@@ -446,7 +448,7 @@
     {
       "id": "monitor-priority-release",
       "status": "DEPLOYED",
-      "summary": "11-10监控问题优先09201ad普通推送main并静态发布；95定向/3隔离浏览器、64发布控制及独审通过，20公网路径/资源和登录只读顺序已验，协调窗口已释放。来源与备份故障本轮未修，不关机。",
+      "summary": "11-10问题优先09201ad已推送/静态发布；95定向、3浏览器、64控制及独审、20公网/登录只读已验；窗口释放，来源/备份未修。",
       "refs": [
         "docs/evidence/monitor-priority-20261110.json"
       ]
@@ -454,7 +456,7 @@
     {
       "id": "monitor-today-release",
       "status": "DEPLOYED",
-      "summary": "当天监控已普通推送main并精确发布web与UI，独立集成/公网/登录只读通过；最坏历史扫描耗时与所有自然窗口边界待验。原故障和备份UNKNOWN保留，History未改、不关机。",
+      "summary": "当天监控已推送并发布web/UI，独审、公网/登录只读已验；历史扫描耗时/自然窗口边界待验，原故障/备份UNKNOWN保留，History不改。",
       "refs": [
         "docs/implementation/MONITOR-TODAY-20261110.md",
         "docs/evidence/monitor-today-20261110.json"
@@ -519,7 +521,7 @@
       "frontend": "5b2040d360be09d4691c638c9fc844c5e091a6aa9ecad12b81d1493d6e524d63",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "38afb10c5424858540e8b1ca69e24ee7addb61118997ded907f99339b7f3f13e"
+      "references": "498c2f38588f5b9f4d9c249c39f696d3a12a0ba408ba314d6ab7d2848375f056"
     }
   }
 }

@@ -1,3 +1,5 @@
+> 2026-11-11：11月10日排期只读观察已收尾，非全部成功。黄金扩展净值五轮JOB_ERROR、资料/费率无新增；红利22点67母基金成功，142份额11-10、5份额已复核仍11-09，费率覆盖仍缺。原基金22点28更新/30未变；日历24轮成功、末槽估值23:58成功。18/21点锁库、其它旧失败和3笔中断机会保留；备份UNKNOWN、40/44/WU042/S/E不变。观察不加抓/部署/全量/关机；另聊天静态UI06df发布单独记账。[收尾报告](implementation/COLLECTION-DAY-CLOSE-20261110.md) · [证据](evidence/collection-day-close-20261110.json)。
+
 > 2026-11-10 22:43北京时间：全页面无感读取优化已发布source`06df364`，仅静态UI/Caddy切换；web8ffe/scheduler736保持。合并后125定向/4隔离浏览器、64控制/10回执测试及独审通过；20公网TLS/哈希、既有登录五资产页/基金池、后端身份/七manifest/3core/5timer/lease109/DBok/FK0/STOPfalse已验。精确journal证明已GC控制器完成，未推测历史exit；预部署快照别名刷新限制保留。History未改、不全量、不关机；旧10项pages基线失败、来源/备份问题及40/44/WU042/S/E保持，窗口已释放。[实施](implementation/QUIET-READ-CACHE-20261110.md) · [证据](evidence/quiet-read-cache-20261110.json)。
 
 > 2026-11-10：全页面无感读取优化已本地完成，尚未发布。展示 DTO 会话内按资源缓存、GET 超时与失败恢复、写入失效补读、编辑暂停轮询；总览/现金的月度趋势和债券现金流独立读取。18文件122项定向、4条隔离浏览器、lint/typecheck/build及独审通过；旧pages矩阵在基线与当前均34通过/10失败，未全量重跑。金融写入依据/后端/历史报告源码与流程保持；未操作服务器或关机。[实施](implementation/QUIET-READ-CACHE-20261110.md) · [证据](evidence/quiet-read-cache-20261110.json)。
