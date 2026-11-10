@@ -1,0 +1,650 @@
+{
+  "kind": "OtherCollectionReadonlyObservation",
+  "as_of": "2026-11-10T10:14:49.129420+00:00",
+  "scope": "EXISTING_REFERENCE_FEEDS_AND_FIRST_ORIGINAL_1800_COLLECTION_CYCLE",
+  "observation_started_at": "2026-11-10T08:50:58.500251+00:00",
+  "scheduled_slot_utc": "2026-11-10T10:00:00Z",
+  "timezone": "Asia/Shanghai",
+  "scheduler_source": "736cd306e4877fab9d281ab1e09b5483a37b98fe",
+  "generation": 109,
+  "other_roles_source": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
+  "jobs": {
+    "fund-nav-refresh": {
+      "id": "fc2b9e4114174f8d843c712ed8e5db1c",
+      "status": "FAILED",
+      "attempt": 1,
+      "scheduled_slot": "2026-11-10 10:00:00",
+      "started_at": "2026-11-10 10:00:00.114740",
+      "finished_at": "2026-11-10 10:11:13.426128",
+      "error_category": "DB_LOCKED",
+      "generation": 109,
+      "batch_count": 42,
+      "receipt_batches": []
+    },
+    "fund-universe-refresh": {
+      "id": "44bba4d015144ebe8d9465194a162799",
+      "status": "SUCCEEDED",
+      "attempt": 1,
+      "scheduled_slot": "2026-11-10 10:00:00",
+      "started_at": "2026-11-10 10:00:00.172015",
+      "finished_at": "2026-11-10 10:08:21.585492",
+      "error_category": "",
+      "generation": 109,
+      "batch_count": 25,
+      "receipt_batches": [],
+      "source_report": {
+        "status": "PUBLISHED",
+        "attempted_at": "2026-11-10T10:00:26.591663+00:00",
+        "checked_at": "2026-11-10T10:08:16.032653+00:00",
+        "captured_at": "2026-11-10T10:08:15.207274+00:00",
+        "business_dates": [],
+        "counts": {
+          "failed": 0,
+          "published": 8,
+          "received": 23,
+          "requested": 23
+        },
+        "reason": "ORIGINAL_FACT_DATES_RETAINED",
+        "sha256": "d5b0718b040ac7ef70bf518ae60c1b183e6c8b31678955c695fd0dc7db64d2f1",
+        "evidence_count": 23,
+        "publication_count": 23,
+        "item_outcomes": [
+          [
+            "UNCHANGED_RECONFIRMED",
+            "",
+            47
+          ],
+          [
+            "PUBLISHED",
+            "",
+            8
+          ]
+        ]
+      }
+    },
+    "purchase-constraint-refresh": {
+      "id": "268ec324cbd6484ab08aab4a38c67ab5",
+      "status": "SUCCEEDED",
+      "attempt": 1,
+      "scheduled_slot": "2026-11-10 10:00:00",
+      "started_at": "2026-11-10 10:00:00.242024",
+      "finished_at": "2026-11-10 10:08:47.332724",
+      "error_category": "",
+      "generation": 109,
+      "batch_count": 4,
+      "receipt_batches": [],
+      "source_report": {
+        "status": "UNCHANGED_RECONFIRMED",
+        "attempted_at": "2026-11-10T10:00:29.211502+00:00",
+        "checked_at": "2026-11-10T10:08:32.633817+00:00",
+        "captured_at": "2026-11-10T10:08:31.136088+00:00",
+        "business_dates": [],
+        "counts": {
+          "failed": 0,
+          "published": 0,
+          "received": 23,
+          "requested": 23
+        },
+        "reason": "ORIGINAL_FACT_DATES_RETAINED",
+        "sha256": "a06b65d23f9c1ad9e64d8ddbf7a217de3997e872355c43059433f5b94858b5f2",
+        "evidence_count": 23,
+        "publication_count": 58,
+        "item_outcomes": [
+          [
+            "UNCHANGED_RECONFIRMED",
+            "ORIGINAL_FACT_DATES_RETAINED",
+            55
+          ]
+        ]
+      }
+    },
+    "fund-product-summary-refresh": {
+      "id": "755fe589ba734c42b860399012e3a258",
+      "status": "FAILED",
+      "attempt": 1,
+      "scheduled_slot": "2026-11-10 10:00:00",
+      "started_at": "2026-11-10 10:08:22.637716",
+      "finished_at": "2026-11-10 10:11:13.468945",
+      "error_category": "DB_LOCKED",
+      "generation": 109,
+      "batch_count": 0,
+      "receipt_batches": []
+    },
+    "dividend-nav-refresh": {
+      "id": "7c0ca8f11c7b42898738dc03d3948296",
+      "status": "FAILED",
+      "attempt": 1,
+      "scheduled_slot": "2026-11-10 10:00:00",
+      "started_at": "2026-11-10 10:00:00.450338",
+      "finished_at": "2026-11-10 10:11:10.354938",
+      "error_category": "DB_LOCKED",
+      "generation": 109,
+      "batch_count": 0,
+      "receipt_batches": []
+    },
+    "dividend-fee-refresh": {
+      "id": "a86808c6043c491284002888a8ac5740",
+      "status": "FAILED",
+      "attempt": 1,
+      "scheduled_slot": "2026-11-10 10:00:00",
+      "started_at": "2026-11-10 10:11:13.523097",
+      "finished_at": "2026-11-10 10:11:32.566036",
+      "error_category": "JOB_ERROR",
+      "generation": 109,
+      "batch_count": 0,
+      "receipt_batches": []
+    },
+    "gold-nav-refresh": {
+      "id": "0190def7b4c64f5390e86208de4ec7ca",
+      "status": "FAILED",
+      "attempt": 1,
+      "scheduled_slot": "2026-11-10 10:00:00",
+      "started_at": "2026-11-10 10:01:08.336041",
+      "finished_at": "2026-11-10 10:01:19.603307",
+      "error_category": "JOB_ERROR",
+      "generation": 109,
+      "batch_count": 0,
+      "receipt_batches": []
+    },
+    "gold-fee-refresh": {
+      "id": "bdf1a7f1af344040a6e0694d5504a66f",
+      "status": "FAILED",
+      "attempt": 1,
+      "scheduled_slot": "2026-11-10 10:00:00",
+      "started_at": "2026-11-10 10:11:17.476415",
+      "finished_at": "2026-11-10 10:11:31.810023",
+      "error_category": "JOB_ERROR",
+      "generation": 109,
+      "batch_count": 0,
+      "receipt_batches": []
+    },
+    "yield-curve-refresh": {
+      "id": "ad06ce672c3645cba78ff111153387c4",
+      "status": "SUCCEEDED",
+      "attempt": 1,
+      "scheduled_slot": "2026-11-10 10:00:00",
+      "started_at": "2026-11-10 10:00:00.343796",
+      "finished_at": "2026-11-10 10:01:07.127032",
+      "error_category": "",
+      "generation": 109,
+      "batch_count": 0,
+      "receipt_batches": []
+    }
+  },
+  "cycle_counts": {
+    "succeeded": 3,
+    "failed": 6
+  },
+  "reference_feeds": {
+    "SP500": {
+      "latest_attempt": {
+        "attempt_id": "9b82792d48fb4341a797f0f468054be0",
+        "slot_at": "2026-11-09 21:00:00",
+        "claimed_at": "2026-11-09 21:00:21.623125",
+        "status": "SUCCEEDED",
+        "reason": "INTRADAY_PUBLISHED",
+        "completed_at": "2026-11-09 21:00:22.735499",
+        "snapshot_id": "567e793cec18408a9b23726733f4bdd9"
+      },
+      "latest_snapshot": {
+        "id": "567e793cec18408a9b23726733f4bdd9",
+        "captured_at": "2026-11-09 21:00:22.637666",
+        "payload_sha256": "ded44b49c93a31fa83771defc14237e2072e9147bbac201062bb3748ed5b4932",
+        "parsed": {
+          "feed_key": "SP500",
+          "source_date": "2026-11-09",
+          "source_at": "2026-11-09T20:59:45+00:00",
+          "unit": "POINTS"
+        },
+        "payload_keys": [
+          "body_base64",
+          "body_sha256",
+          "captured_at",
+          "parsed",
+          "source_url",
+          "version"
+        ]
+      },
+      "today_outcomes": [
+        [
+          "SUCCEEDED",
+          "INTRADAY_PUBLISHED",
+          10
+        ]
+      ]
+    },
+    "NASDAQ100": {
+      "latest_attempt": {
+        "attempt_id": "d1c559fd1d28426ba9a534f5e101bd9a",
+        "slot_at": "2026-11-09 21:00:00",
+        "claimed_at": "2026-11-09 21:00:31.531178",
+        "status": "SUCCEEDED",
+        "reason": "INTRADAY_PUBLISHED",
+        "completed_at": "2026-11-09 21:00:32.135012",
+        "snapshot_id": "c341ec0375e74c6f9e062453b293d937"
+      },
+      "latest_snapshot": {
+        "id": "c341ec0375e74c6f9e062453b293d937",
+        "captured_at": "2026-11-09 21:00:32.125359",
+        "payload_sha256": "e8eac116d838c64f4788d5b5960c4c15ef36b5dcefde9095ed800a3b07df068c",
+        "parsed": {
+          "feed_key": "NASDAQ100",
+          "source_date": "2026-11-09",
+          "source_at": "2026-11-09T21:00:00+00:00",
+          "unit": "POINTS"
+        },
+        "payload_keys": [
+          "body_base64",
+          "body_sha256",
+          "captured_at",
+          "parsed",
+          "source_url",
+          "version"
+        ]
+      },
+      "today_outcomes": [
+        [
+          "SUCCEEDED",
+          "INTRADAY_PUBLISHED",
+          11
+        ]
+      ]
+    },
+    "SGE_AU9999": {
+      "latest_attempt": {
+        "attempt_id": "47bc1a2c68ee407ebdd8cd24448c9247",
+        "slot_at": "2026-11-10 07:30:00",
+        "claimed_at": "2026-11-10 07:30:25.678076",
+        "status": "SUCCEEDED",
+        "reason": "INTRADAY_PUBLISHED",
+        "completed_at": "2026-11-10 07:30:29.516831",
+        "snapshot_id": "070c0bbaf77742feb0e28d04af2cd55b"
+      },
+      "latest_snapshot": {
+        "id": "070c0bbaf77742feb0e28d04af2cd55b",
+        "captured_at": "2026-11-10 07:30:26.454847",
+        "payload_sha256": "656fef24bf218859feb4aff07aac790ac062afb24edc80ceeddecd7a7440ac97",
+        "parsed": {
+          "feed_key": "SGE_AU9999",
+          "source_date": "2026-11-10",
+          "source_at": null,
+          "unit": "CNY_PER_GRAM"
+        },
+        "payload_keys": [
+          "body_base64",
+          "body_sha256",
+          "captured_at",
+          "parsed",
+          "source_url",
+          "version"
+        ]
+      },
+      "today_outcomes": [
+        [
+          "SUCCEEDED",
+          "INTRADAY_PUBLISHED",
+          15
+        ],
+        [
+          "SUCCEEDED",
+          "INTRADAY_UNCHANGED",
+          5
+        ]
+      ]
+    },
+    "XAU_CFD": {
+      "latest_attempt": {
+        "attempt_id": "7203302be89741da885a0c34a74ba793",
+        "slot_at": "2026-11-10 10:00:00",
+        "claimed_at": "2026-11-10 10:00:19.334385",
+        "status": "SUCCEEDED",
+        "reason": "INTRADAY_PUBLISHED",
+        "completed_at": "2026-11-10 10:00:19.781612",
+        "snapshot_id": "4a198dc6b41f4344aa704eef6c108019"
+      },
+      "latest_snapshot": {
+        "id": "4a198dc6b41f4344aa704eef6c108019",
+        "captured_at": "2026-11-10 10:00:19.758960",
+        "payload_sha256": "6110825ad3443e850eda53fd82f2ec856d71ac5edf7eaa97809c9b85ddc87fad",
+        "parsed": {
+          "feed_key": "XAU_CFD",
+          "source_date": "2026-11-10",
+          "source_at": "2026-11-10T10:00:00+00:00",
+          "unit": "USD_PER_TROY_OUNCE"
+        },
+        "payload_keys": [
+          "body_base64",
+          "body_sha256",
+          "captured_at",
+          "parsed",
+          "source_url",
+          "version"
+        ]
+      },
+      "today_outcomes": [
+        [
+          "SUCCEEDED",
+          "INTRADAY_PUBLISHED",
+          35
+        ],
+        [
+          "SUCCEEDED",
+          "INTRADAY_UNCHANGED",
+          2
+        ]
+      ]
+    }
+  },
+  "reference_services": {
+    "pam-web.service": "active",
+    "pam-scheduler.service": "active",
+    "pam-caddy.service": "active",
+    "pam-intraday-reference.timer": "active"
+  },
+  "yield_latest": [
+    "2026-11-10",
+    "2026-11-10 10:00:27.619529",
+    "SUCCEEDED",
+    "YIELD_COMPLETE",
+    6,
+    "2026-11-10 10:01:05.216536",
+    "2026-11-10",
+    "2026-11-10 10:01:04.830948"
+  ],
+  "partial_publications": {
+    "cny_nav_dates_advanced": 0,
+    "dividend_nav_dates_advanced": 0
+  },
+  "gold_extension_revision_groups": [],
+  "gold_1800_durable_opportunities": [],
+  "dividend_fee_1800": [
+    [
+      "2026-11-10 10:11:27.382939",
+      "FAILED",
+      "FUND_RETURN_DIVIDEND_FEE_ROUND_FAILED",
+      "2026-11-10 10:11:32.551069"
+    ]
+  ],
+  "fee_repair_targets": {
+    "012752": {
+      "snapshot": {
+        "id": "c701d75ffd624e16a8cbaa258d0beb47",
+        "observed_at": "2026-11-06 10:02:43.417444",
+        "payload_sha256": "a8d900de7643f6a6c6261f46bfe0af1b21a24c8314720435e2b2dc2ec3359169",
+        "parser_version": "EID_PRODUCT_SUMMARY_V1",
+        "subscription_tier_count": 0,
+        "subscription_reason": "EID_SUMMARY_PURCHASE_NOT_EXPLICIT",
+        "supplement_method": null,
+        "supplement_publication_date": null,
+        "supplement_body_sha256": null,
+        "comprehensive_rate_present": true
+      },
+      "latest_result": [
+        "2026-11-07 12:06:56.488952",
+        "SUCCEEDED",
+        "EID_SUMMARY_UNCHANGED",
+        "2026-11-07 12:07:05.620838"
+      ]
+    },
+    "023422": {
+      "snapshot": {
+        "id": "8e6413922d9845c1879533dd407a2276",
+        "observed_at": "2026-11-06 10:10:47.883809",
+        "payload_sha256": "9813dfb126d40e62cd2090d187a5b6bda89ebfee66318ed5f228280a906a98b0",
+        "parser_version": "EID_PRODUCT_SUMMARY_V1",
+        "subscription_tier_count": 0,
+        "subscription_reason": "EID_SUMMARY_PURCHASE_NOT_EXPLICIT",
+        "supplement_method": null,
+        "supplement_publication_date": null,
+        "supplement_body_sha256": null,
+        "comprehensive_rate_present": true
+      },
+      "latest_result": [
+        "2026-11-07 12:09:50.901721",
+        "SUCCEEDED",
+        "EID_SUMMARY_UNCHANGED",
+        "2026-11-07 12:09:54.746739"
+      ]
+    },
+    "014978": {
+      "snapshot": {
+        "id": "0845dde9f5224b0d9ac3b84f97da387f",
+        "observed_at": "2026-11-06 10:04:06.620167",
+        "payload_sha256": "f16182be1ad86596b5e03c3c1441cac819e286c3f7a6fc1f6f37b2c19ff1f56b",
+        "parser_version": "EID_PRODUCT_SUMMARY_V1",
+        "subscription_tier_count": 0,
+        "subscription_reason": "EID_SUMMARY_PURCHASE_NOT_EXPLICIT",
+        "supplement_method": null,
+        "supplement_publication_date": null,
+        "supplement_body_sha256": null,
+        "comprehensive_rate_present": true
+      },
+      "latest_result": [
+        "2026-11-07 12:07:25.017127",
+        "SUCCEEDED",
+        "EID_SUMMARY_UNCHANGED",
+        "2026-11-07 12:07:35.219386"
+      ]
+    },
+    "016533": {
+      "snapshot": {
+        "id": "303b5cf86a5b4e07a59473e7ffcdd3c3",
+        "observed_at": "2026-11-06 10:06:02.188592",
+        "payload_sha256": "ac90d269c55aae3ca3e2144f372ba762791350e08c1c4d3512480f262752390e",
+        "parser_version": "EID_PRODUCT_SUMMARY_V1",
+        "subscription_tier_count": 0,
+        "subscription_reason": "EID_SUMMARY_PURCHASE_NOT_EXPLICIT",
+        "supplement_method": null,
+        "supplement_publication_date": null,
+        "supplement_body_sha256": null,
+        "comprehensive_rate_present": true
+      },
+      "latest_result": [
+        "2026-11-07 12:08:18.920398",
+        "SUCCEEDED",
+        "EID_SUMMARY_UNCHANGED",
+        "2026-11-07 12:08:24.347650"
+      ]
+    },
+    "021838": {
+      "snapshot": {
+        "id": "200f78b19c0640e481d8d8dbe4f7e94c",
+        "observed_at": "2026-11-06 10:10:34.781513",
+        "payload_sha256": "8071addfaf256080f5365391781d0f23d4b357bd836ac876016b16fbd47e8a12",
+        "parser_version": "EID_PRODUCT_SUMMARY_V1",
+        "subscription_tier_count": 0,
+        "subscription_reason": "EID_SUMMARY_PURCHASE_NOT_EXPLICIT",
+        "supplement_method": null,
+        "supplement_publication_date": null,
+        "supplement_body_sha256": null,
+        "comprehensive_rate_present": true
+      },
+      "latest_result": [
+        "2026-11-07 12:09:46.905682",
+        "SUCCEEDED",
+        "EID_SUMMARY_UNCHANGED",
+        "2026-11-07 12:09:50.684021"
+      ]
+    },
+    "019737": {
+      "snapshot": {
+        "id": "0e65d992856a4f009dbbf01205eeb355",
+        "observed_at": "2026-11-06 10:09:43.739151",
+        "payload_sha256": "f272180126f066c0a8c079cff87985b0e1143ae23c43bf5aed1d75adbb5cd6e8",
+        "parser_version": "EID_PRODUCT_SUMMARY_V1",
+        "subscription_tier_count": 0,
+        "subscription_reason": "EID_SUMMARY_PURCHASE_NOT_EXPLICIT",
+        "supplement_method": null,
+        "supplement_publication_date": null,
+        "supplement_body_sha256": null,
+        "comprehensive_rate_present": true
+      },
+      "latest_result": [
+        "2026-11-07 11:08:18.545297",
+        "SUCCEEDED",
+        "EID_SUMMARY_UNCHANGED",
+        "2026-11-07 11:08:19.920590"
+      ]
+    }
+  },
+  "new_fee_supplements_verified": 0,
+  "post_cycle_valuation": {
+    "id": "33a94eec435a4b1eb82c1cdda0bcef6e",
+    "status": "SUCCEEDED",
+    "attempt": 1,
+    "scheduled_slot": "2026-11-10 10:13:25.531503",
+    "started_at": "2026-11-10 10:13:25.979812",
+    "finished_at": "2026-11-10 10:13:36.285613",
+    "error_category": "",
+    "generation": 109
+  },
+  "independent_monitor": {
+    "sampled_at": "2026-11-10T10:14:14.329310+00:00",
+    "status": "UNKNOWN",
+    "database": "OK",
+    "database_integrity": "PASSED",
+    "lease": "CURRENT",
+    "backup": "UNKNOWN",
+    "tls_alive": "ALIVE",
+    "reasons": []
+  },
+  "STOP": false,
+  "resources_after_cycle": {
+    "pam-trial.slice": {
+      "MemoryCurrent": "1476550656",
+      "CPUUsageNSec": "65895217269000",
+      "TasksCurrent": "14",
+      "MemoryMax": "2684354560",
+      "TasksMax": "160",
+      "ActiveState": "active",
+      "memory_events": {
+        "low": "0",
+        "high": "0",
+        "max": "10738",
+        "oom": "0",
+        "oom_kill": "0",
+        "oom_group_kill": "0"
+      }
+    },
+    "pam-trial-collection.slice": {
+      "MemoryCurrent": "[not set]",
+      "CPUUsageNSec": "10104905000",
+      "TasksCurrent": "[not set]",
+      "MemoryMax": "1342177280",
+      "TasksMax": "160",
+      "ActiveState": "inactive"
+    }
+  },
+  "backup_active_samples": [
+    [
+      "collections-20261110T085321Z.json",
+      0
+    ],
+    [
+      "collections-20261110T101220Z.json",
+      0
+    ],
+    [
+      "collections-20261110T101449Z.json",
+      0
+    ],
+    [
+      "collections-20261110T094005Z.json",
+      0
+    ],
+    [
+      "collections-20261110T093044Z.json",
+      0
+    ]
+  ],
+  "backup_overlap": {
+    "active_lease": 0,
+    "historic_unfinished_records": [
+      [
+        "RUNNING",
+        "2026-11-08 05:28:58.339238",
+        null,
+        ""
+      ],
+      [
+        "RUNNING",
+        "2026-11-06 19:11:19.470474",
+        null,
+        ""
+      ],
+      [
+        "RUNNING",
+        "2026-11-06 19:11:19.462541",
+        null,
+        ""
+      ]
+    ],
+    "restore_intervals": [],
+    "cause": "NOT_ESTABLISHED_NO_ACTIVE_LEASE_IN_SAMPLES_OLD_RUNNING_ROWS_NOT_LIVE_PROOF"
+  },
+  "reports_next_utc": {
+    "fund-return-refresh": "2026-11-15 12:00:00",
+    "dividend-return-refresh": "2026-11-15 10:00:00",
+    "gold-return-refresh": "2026-11-15 12:00:00"
+  },
+  "observer_source_http": 0,
+  "observer_application_dml": 0,
+  "manual_source_retry": 0,
+  "new_jobs": 0,
+  "source_scope_change": false,
+  "runtime_change": false,
+  "full_suite": false,
+  "shutdown": false,
+  "formal_progress": "40/44",
+  "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "S": "2026-10-29T16:08:51.590327Z",
+  "E": "2026-11-29T16:08:51.590327Z",
+  "private_root": "D:\\Asset Manage\\pam-other-collection-monitor-20261110",
+  "receipts": {
+    "collections-20261110T085321Z.json": {
+      "sha256": "6b723d8a94061ed03663537da57fc7899551ba84f464753f1959bfdade72067d",
+      "bytes": 58055
+    },
+    "collections-20261110T101220Z.json": {
+      "sha256": "8ef9cacc4ec78aeb10466c23c44de17f1c3968675c4bf128e88a9d670201c160",
+      "bytes": 58825
+    },
+    "collections-20261110T101449Z.json": {
+      "sha256": "8e75d47324edaa1c5501b647587d8208c176164bb16239dd74031723b00ac44f",
+      "bytes": 58818
+    },
+    "references-20261110T101316Z.json": {
+      "sha256": "bf9ca4285cda6a3ecfb183fac3f90958b2c20e716d9ce83b79ccd20e9323fe57",
+      "bytes": 14602
+    },
+    "fee-targets-20261110T090250Z.json": {
+      "sha256": "7a423fbb569a4cee1f8397467db96721e63a4529cb9352ab76fd1c041c8cbb26",
+      "bytes": 4791
+    },
+    "fee-targets-20261110T101328Z.json": {
+      "sha256": "bc15edcde032a2ce9a7fc8505124bf52ebe213e7c0a55b647b3f91399d10f021",
+      "bytes": 4791
+    },
+    "overlap-20261110T101407Z.json": {
+      "sha256": "7466d22253af9e38fe5229d77c0bd1eff751c90bed335678ae7912b93cdf22b9",
+      "bytes": 1204
+    },
+    "collections-20261110T094005Z.json": {
+      "sha256": "70d432b64495eb21dc1e90afd315d6653c1834f404bc4de073cbdcebfce33618",
+      "bytes": 59874
+    },
+    "collections-20261110T093044Z.json": {
+      "sha256": "9fb69b3e471f4ec007a63f59a3b44eb27f37fe9e28ed294c90c1881a378cb90e",
+      "bytes": 59181
+    }
+  },
+  "limitations": [
+    "Read-only metadata, not authenticated frontend E2E or complete reference-slot coverage.",
+    "Three DB_LOCKED failures confirm persistence contention; exact holder not established.",
+    "JOB_ERROR does not establish upstream missing information; gold has no new durable request opportunities.",
+    "Yield success is this original Nov10 cycle, not proof the historical failure root cause was fixed.",
+    "Partial publications remain valid but do not turn a failed whole job into success.",
+    "Six fee repair supplements remain unverified in production; report jobs next due Nov15.",
+    "Backup overall UNKNOWN/daily FAILED and old unfinished RUNNING records retained; no crypto/recovery."
+  ]
+}

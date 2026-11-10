@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 30,
-      "summary": "农行修复经15:30/16:30原自然轮通过：226/452与220/440正式发布，11-10；两首屏50/50及解码通过。仅scheduler736/187f、lease109，132定向；6角色UI8ffe、旧失败/备份UNKNOWN、40/44/WU042/S/E保持。",
+      "revision": 31,
+      "summary": "11-10原18点3成功6失败：资料/申购限制/曲线成功，净值/费率DB_LOCKED或JOB_ERROR；四参考行情近期入库正常。只读观察，部分入库和旧失败保留。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -47,7 +47,8 @@
         "docs/superpowers/plans/2026-11-10-abc-date-selection-fix.md",
         "docs/implementation/ABC-DATE-SELECTION-20261110.md",
         "docs/evidence/abc-date-selection-20261110.json",
-        "backend/tests/collector/test_quote_calendar.py"
+        "backend/tests/collector/test_quote_calendar.py",
+        "docs/implementation/OTHER-COLLECTION-OBSERVATION-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -68,7 +69,8 @@
           "docs/evidence/data-quality-20261109.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md",
-          "docs/evidence/fund-data-automation-repair-20261110.json"
+          "docs/evidence/fund-data-automation-repair-20261110.json",
+          "docs/evidence/other-collection-observation-20261110.json"
         ]
       }
     },
@@ -265,8 +267,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 14,
-      "summary": "本次同步农行两原自然轮、运行角色与待办；工具/规则未改，机械索引不替代来源验收或生产授权。",
+      "revision": 15,
+      "summary": "同步原18点采集观察；索引工具未改，不替代来源验收或授权。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -367,7 +369,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-10",
-    "summary": "农行本次修复已两轮验收：15:30为226只/452侧，16:30为220只/440侧，11-10正式报价及两首屏解码通过。仅scheduler736/187f、6角色UI8ffe；旧失败/备份UNKNOWN、40/44/WU042与原S/E保持。",
+    "summary": "11-10农行已验收；18点3成功6失败，六费率补证待验；四参考行情近期入库正常。40/44/WU042/备份UNKNOWN/S/E保持。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -514,7 +516,7 @@
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "24176eadd8168a42e05ca9ddc1e9a0980378e3c42db9c466b9db39e7c6cd02ad"
+      "references": "cda3f65515e4e729ecd605b72a926e5f82522a51f4f38dac30bd4521aaf5edb5"
     }
   }
 }

@@ -1,3 +1,9 @@
+# 2026-11-10 18点其他通道观察：3成功、6失败
+
+四参考行情最近自然采集/入库正常，伦敦金CFD18:00再次成功。原18点九条中，资料（55份额/8更新）、申购限制（55未变化）及五类曲线（11-10/6请求）成功；原净值/概要费率/红利净值DB_LOCKED，红利费率/黄金扩展净值及费率JOB_ERROR。部分入库保留，六费率补证仍0/6，整轮失败不改成功。18:13估值成功，18:14独立DB/完整性/租约/TLS正常、STOPfalse；未见活跃备份租约或OOM，确切持锁方待定位，历史备份UNKNOWN/dailyFAILED保持。本轮仅只读，未加抓、重试、改排期/资源、部署、全量或关机；40/44/WU042/S/E不变。[完整观察和边界](implementation/OTHER-COLLECTION-OBSERVATION-20261110.md)。
+
+---
+
 # 2026-11-10 农行报价修复已发布并通过两原自然轮验收
 
 15:30为226只/452侧，16:30为220只/440侧，均整轮SUCCEEDED/CHANGED/PUBLISHED、业务日11-10。两次真实web首屏50/50当日和前端解码通过；当前231库存含220新轮、6本日上一轮及5只更早报价，日期保留。仅scheduler736cd30/187f3af4、lease109，其他六角色/UI8ffe不变；132相关、原生封签/90秒稳定、最终独立审查通过。最终3core5timer/DBok/FK0/STOPfalse、HTTPS200/TLS，08:34独立monitor与08:33自然估值正常。未全分页/登录HTTPS E2E，未现场自然UNCHANGED。原失败与备份UNKNOWN/dailyFAILED保持；正式40/44/WU042及S/E不变，不全量、不关机、不加抓。详见[验收记录](implementation/ABC-DATE-SELECTION-20261110.md)。
