@@ -171,8 +171,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 19,
-      "summary": "合并最新基金自动采集修复与当天监控只读投影：复用真实窗口、问题优先、月度费率按真实频率判断、跨日恢复三态保留原时间。本地定向验证通过；新合并包待部署，History不改。",
+      "revision": 20,
+      "summary": "当天监控9a15a15/7f1509c3已发布：真实窗口、问题优先与跨日未恢复保留；20公网路径和登录窄视口/刷新复验通过。87后台/106前端/3浏览器定向及独审通过；最坏扫描性能/自然边界待验，History不改。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -200,7 +200,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PENDING",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -218,8 +218,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 10,
-      "summary": "11-10仅监控UI静态root切换，精确独审/64控制测试及真实同Invocation完成证据通过；3core/5timer、原7角色manifest和资源封签、租约102保持，STOP不存在。备份UNKNOWN/既有失败/试运行期限与40/44、WU042边界不变。",
+      "revision": 11,
+      "summary": "11-10当天监控仅web入口前移9a15a15/7f1509c3，Caddy切静态root；其它六角色13b9171/e78041a2保持。精确完成/3core/5timer/lease104/DB与STOPfalse已核，旧失败/备份UNKNOWN及40/44/WU042/S/E不变。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -233,7 +233,8 @@
         "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/MONITOR-TODAY-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -247,7 +248,8 @@
           "docs/evidence/asset-workspace-release-20261109.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/product-experience-repair-20261109.json",
-          "docs/evidence/monitor-priority-20261110.json"
+          "docs/evidence/monitor-priority-20261110.json",
+          "docs/evidence/monitor-today-20261110.json"
         ]
       }
     },
@@ -355,7 +357,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-10",
-    "summary": "前版问题优先09201ad于11-10静态发布及公网复验保持；新增当天窗口/API只读健康投影已本地验证，尚未推送部署。原混合manifest、旧失败、备份UNKNOWN、40/44/WU042及S/E不变。",
+    "summary": "11-10当天监控9a15a15/7f1509c3仅web及UI已发布，20公网路径和登录只读复验通过；其它六角色13b9171/e78041a2保持。旧采集/备份失败、自然验收缺口与40/44/WU042/S/E不变。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -432,8 +434,8 @@
     },
     {
       "id": "monitor-today-release",
-      "status": "PENDING",
-      "summary": "当天监控本地实现和定向验证已完成；新增后端健康API尚未推送部署。发布须按现场web manifest与UI精确独审，不能复用此前静态控制器；现场最坏查询耗时待验。",
+      "status": "DEPLOYED",
+      "summary": "当天监控已普通推送main并精确发布web与UI，独立集成/公网/登录只读通过；最坏历史扫描耗时与所有自然窗口边界待验。原故障和备份UNKNOWN保留，History未改、不关机。",
       "refs": [
         "docs/implementation/MONITOR-TODAY-20261110.md",
         "docs/evidence/monitor-today-20261110.json"
@@ -489,7 +491,7 @@
       "frontend": "9f8626a086f09b2c410712cf219f56f83dda45fc87f4faa38b5bd3cb78510f94",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "cc6a88c857a50d9fb2ac38c780904a6e6f9e219ca52410bb6f985645a497ff3b"
+      "references": "f065d79c6ca373e15c2a4c3620f60d9fb09db7dff718e1f9a3a5761f8a85d160"
     }
   }
 }
