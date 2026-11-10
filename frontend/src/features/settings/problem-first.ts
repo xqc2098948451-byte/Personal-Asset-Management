@@ -1,7 +1,7 @@
 import type { Health, Settings } from './contracts'
 import type { FundCheck, FundChecksData } from './fund-checks'
 import { checkFields } from './fund-checks'
-import { currentIssues, checkDay } from './monitoring'
+import { currentIssues } from './monitoring'
 import type { Decoded } from '../read/decode'
 import { currentData } from '../risk/contracts'
 import { operationalReason } from './format'
@@ -10,7 +10,7 @@ export type ProblemKind = '采集异常' | '资料待补' | '核验差异' | '�
 export interface MonitorProblem {
   id: string; root: string; kind: ProblemKind; title: string; impact: string; source: string
   reason: string | null; checkedAt: string | null; businessDate: string | null
-  lastSuccess: string | null; nextCheck: string | null; technical: string[]; check?: FundCheck
+  lastSuccess: string | null; nextCheck: string | null; technical: string[]; check?: FundCheck; today?: NonNullable<Lane['today']>
 }
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
 type Risk = Decoded<typeof currentData>
@@ -21,6 +21,7 @@ const sourceRoots: Record<string, string> = { SOURCE01: 'fund-nav', SOURCE02: 'f
   'dividend-nav-refresh': 'dividend-nav', 'gold-nav-refresh': 'gold-nav',
   'fund-return-refresh': 'fund-returns', 'dividend-return-refresh': 'dividend-returns', 'gold-return-refresh': 'gold-returns',
   'dividend-product-summary-refresh': 'dividend-fees', 'gold-product-summary-refresh': 'gold-fees',
+  'dividend-fee-refresh': 'dividend-fees', 'gold-fee-refresh': 'gold-fees',
   'calendar-refresh': 'calendar', 'yield-curve-refresh': 'yield-curve', 'valuation-risk-refresh': 'valuation' }
 const impacts: Record<string, string> = {
   'fund-nav': '部分基金的最新净值、市值与收益暂时无法更新。', 'gold-nav': '黄金基金净值、市值与收益暂时无法更新。',
@@ -77,7 +78,8 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
   for (const row of supporting.filter(item => item.section !== 'pending' && item.section !== 'disabled')) {
     const root = rootFor(row.id, row.source)
     const isSource = row.category === '数据源' || !!sourceRoots[row.source.replace('采集作业 ', '')]
-    add({ id: row.id, root, kind: row.status === '异常' ? isSource ? '采集异常' : '运行异常' :
+    const feeCoverage = root === 'fund-fees' && ['EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE', 'EID_SUMMARY_MONTHLY_CHECK_PENDING'].includes(row.detail ?? '')
+    add({ id: row.id, root, kind: feeCoverage ? '资料待补' : row.status === '异常' ? isSource ? '采集异常' : '运行异常' :
       row.category === '运行服务' ? '无法判断' : '资料待补', title: row.source, source: row.source,
       impact: isSource ? collectionName(root) : row.category === '估值与账户' ? '相关账户指标或规则评估所需依据暂不完整。' : '此项运行证据需核对。',
       reason: row.detail, checkedAt: row.checkedAt, businessDate: row.businessDate, lastSuccess: null, nextCheck: null, technical: [row.id, row.detail ?? 'UNKNOWN'] })
@@ -139,15 +141,18 @@ export function problemGroups(rows: readonly MonitorProblem[]) {
   return (Object.keys(rank) as ProblemKind[]).sort((a, b) => rank[b] - rank[a]).flatMap(kind => {
     const selected = rows.filter(row => row.kind === kind)
     if (!selected.length) return []
-    const days = [...new Set(selected.map(row => checkDay(row.checkedAt)))].sort((a, b) =>
-      a === b ? 0 : a === '检查日期未知' ? 1 : b === '检查日期未知' ? -1 : b.localeCompare(a))
-    return [{ kind, count: selected.length, days: days.map(day => ({ day, rows: selected
-      .filter(row => checkDay(row.checkedAt) === day)
-      .sort((a, b) => monitorCadence(a.root).priority - monitorCadence(b.root).priority) })) }]
+    return [{ kind, count: selected.length, rows: selected.sort((a, b) =>
+      monitorCadence(a.root).priority - monitorCadence(b.root).priority ||
+      (b.checkedAt ? Date.parse(b.checkedAt) : 0) - (a.checkedAt ? Date.parse(a.checkedAt) : 0)) }]
   })
 }
 
 export function problemReason(row: MonitorProblem): string {
+  if (row.reason?.startsWith('TODAY_')) return ({ TODAY_WINDOW_MISSED: '本轮采集窗口已结束，尚无成功检查结果；不会把此前的检查时间记作本轮完成时间。',
+    TODAY_CALENDAR_UNAVAILABLE: '今天所需的市场日历覆盖不完整，无法判断是否应更新。',
+    TODAY_DEFINITION_UNAVAILABLE: '当前作业定义未取得，无法核对启用状态与窗口。',
+    TODAY_SCHEDULE_UNAVAILABLE: '当前排期或截止依据不可用，需核对后台配置。',
+    TODAY_ATTEMPT_FAILED: '本轮任务已记录失败，需核对实际任务结果。' } as Record<string, string>)[row.reason] ?? operationalReason(row.reason)
   if (row.reason?.startsWith('OBSERVATION_')) return ({ OBSERVATION_STALE: '最近巡检记录已过期，不能作为当前正常依据。',
     OBSERVATION_RESULT_INCOMPLETE: '已取得当前巡检记录，但部分检查尚未形成完整结论；已核实的故障仍单独列出。',
     OBSERVATION_BINDING_MISMATCH: '巡检记录与当前运行版本不匹配。', OBSERVATION_EXPIRED: '运行授权期限已过，需核对保护状态。',

@@ -11,6 +11,7 @@ import { amount } from '../features/read/format'
 import { healthData, settingsData, readSystem } from '../features/settings/contracts'
 import { fundChecksData } from '../features/settings/fund-checks'
 import { monitorProblems, problemGroups } from '../features/settings/problem-first'
+import { todayProblems, laneWindow } from '../features/settings/today'
 import type { MonitorProblem as Problem } from '../features/settings/problem-first'
 import MonitorProblem from '../features/settings/MonitorProblem.vue'
 import MonitorDiagnostics from '../features/settings/MonitorDiagnostics.vue'
@@ -46,12 +47,15 @@ const readFailures = computed(() => ([{ key: 'health', title: '健康资料读�
     source: '监控读取', impact: '本次读取未成功，上次记录仅作历史依据，不能代表当前正常。', reason: null,
     checkedAt: null, businessDate: null, nextCheck: null, lastSuccess: row.resource.receivedAt.value, technical: [row.key],
   })))
-const problems = computed(() => [...current.value.problems.filter(row => !(health.error.value && row.id === 'runtime-observation')),
-  ...(calendarProblem.value ? [calendarProblem.value] : []), ...readFailures.value])
+const problems = computed(() => todayProblems([...current.value.problems.filter(row => !(health.error.value && row.id === 'runtime-observation')),
+  ...(calendarProblem.value ? [calendarProblem.value] : []), ...readFailures.value], health.error.value ? null : h.value))
+const dayObservation = computed(() => health.error.value ? null : h.value?.collectors.lanes?.find(lane => lane.today)?.today)
+const otherLanes = computed(() => (health.error.value ? [] : h.value?.collectors.lanes ?? []).filter(lane => !problems.value.some(row => row.root === lane.lane)))
 const groups = computed(() => problemGroups(problems.value))
 const pending = computed(() => current.value.pending)
 const busy = computed(() => health.busy.value || settings.busy.value || risk.busy.value || checks.busy.value)
-const unavailable = computed(() => !!readFailures.value.length || !h.value || !checks.value.value || !risk.value.value)
+const unavailable = computed(() => !!readFailures.value.length || !h.value || !checks.value.value || !risk.value.value ||
+  !h.value.collectors.lanes?.length || h.value.collectors.lanes.some(lane => !lane.today || lane.today.phase === 'UNKNOWN'))
 const summaryTitle = computed(() => unavailable.value ? '当前运行状态无法判断' : problems.value.length ? `有 ${problems.value.length} 项需要关注` : '当前已核实的项目运行正常')
 const observation = computed(() => health.error.value ? null : h.value?.runtime_observation)
 const observed = computed(() => !!observation.value && !observation.value.reason)
@@ -59,7 +63,6 @@ const web = computed(() => observed.value && observation.value?.units.find(row =
 const webStatus = computed(() => !web.value || web.value.active === null ? '无法判断' : web.value.active && !web.value.failed ? '服务可用' : '需要核对')
 const statKinds = ['采集异常', '资料待补', '核验差异'] as const
 const bytes = (value: number | null | undefined) => value == null ? '未提供' : value >= 1024 ** 3 ? `${(value / 1024 ** 3).toFixed(2)} GB` : `${(value / 1024 ** 2).toFixed(2)} MB`
-const laneState = (value: string) => ({ PENDING: '等待计划检查', RUNNING: '检查中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', FAILED: '检查失败', UNKNOWN: '结果待核实' } as Record<string, string>)[value] ?? '无法判断'
 const unitName = (name: string) => ({ 'pam-web.service': '网页服务', 'pam-caddy.service': 'HTTPS 入口', 'pam-scheduler.service': '调度服务',
   'pam-storage-guard.timer': '存储保护', 'pam-trial-monitor.timer': '独立巡检', 'pam-test-expiry.timer': '到期保护',
   'pam-trial-backup-check.timer': '备份检查计划', 'pam-intraday-reference.timer': '盘中行情计划' } as Record<string, string>)[name] ?? name
@@ -70,12 +73,12 @@ useAutoRefresh(refresh, () => busy.value)
 <template>
   <div class="read-page settings-page monitor-page">
     <section class="common-card monitor-current" data-current-problems aria-label="当前运行问题">
-      <div class="read-card-heading"><h2>当前问题 <span class="count-note">{{ unavailable ? '· 部分状态未知' : `· ${problems.length}` }}</span></h2>
+      <div class="read-card-heading"><h2>今日需关注 <span class="count-note">{{ unavailable ? '· 部分状态未知' : `· ${problems.length}` }}</span></h2>
         <button data-monitor-refresh type="button" :disabled="busy" @click="recheck">{{ busy ? '正在读取' : '重新读取' }}</button></div>
+      <p class="read-note" data-monitor-day>{{ dayObservation ? `${dayObservation.date}（北京时间） · 评估 ${when(dayObservation.evaluated_at)}` : '当天窗口依据尚未取得' }}</p>
       <p v-if="!problems.length" class="read-empty">{{ busy ? '正在读取监控资料…' : unavailable ? '尚未取得完整监控资料，请重新读取。' : '当前没有需要关注的问题。' }}</p>
       <div v-for="category in groups" :key="category.kind" class="monitor-category"><h3>{{ category.kind }} <span>{{ category.count }} 项</span></h3>
-        <div v-for="group in category.days" :key="group.day" class="monitor-day"><h4>{{ group.day }}</h4>
-          <MonitorProblem v-for="problem in group.rows" :key="problem.id" :problem="problem" /></div>
+        <MonitorProblem v-for="problem in category.rows" :key="problem.id" :problem="problem" />
       </div>
     </section>
     <section class="common-card monitor-summary" data-monitor-summary>
@@ -91,8 +94,8 @@ useAutoRefresh(refresh, () => busy.value)
     </section>
     <details class="common-card monitor-support" data-support><summary><span><strong>其他采集项目</strong><small>查看已核实的正常项目与计划等待</small></span><span class="chevron" aria-hidden="true">⌄</span></summary><div class="support-body">
       <p v-if="health.error.value" class="read-note">以下为上次成功读取的诊断依据，当前采集状态无法判断。</p>
-      <div v-if="current.other.length" class="table-scroll" tabindex="0" aria-label="独立采集计划"><table><thead><tr><th>采集项目</th><th>当前结果</th><th>最近检查</th><th>来源业务日期</th><th>下一计划</th></tr></thead><tbody>
-        <tr v-for="lane in current.other" :key="lane.lane"><th scope="row">{{ lane.name }}</th><td>{{ laneState(lane.status) }}<small v-if="lane.reason">{{ operationalReason(lane.reason) }}</small></td><td>{{ when(lane.checked_at) }}</td><td>{{ present(lane.business_date) }}</td><td>{{ when(lane.next_slot) }}</td></tr>
+      <div v-if="otherLanes.length" class="table-scroll" tabindex="0" aria-label="独立采集计划"><table><thead><tr><th>采集项目</th><th>今日窗口与结果</th><th>本轮窗口</th><th>最近实际检查</th><th>下一计划</th></tr></thead><tbody>
+        <tr v-for="lane in otherLanes" :key="lane.lane"><th scope="row">{{ lane.name }}</th><td>{{ laneWindow(lane) }}<small v-if="lane.reason">{{ operationalReason(lane.reason) }}</small></td><td>{{ lane.today?.window_start ? `${when(lane.today.window_start)} 至 ${when(lane.today.window_end)}` : '—' }}</td><td>{{ when(lane.checked_at) }}<small>{{ lane.status === 'UNCHANGED' ? '已检查，未变化' : lane.status === 'CHANGED' ? '数据已更新' : '尚无成功检查' }} · 来源日期 {{ present(lane.business_date) }}</small></td><td>{{ when(lane.today?.next_start ?? lane.next_slot) }}</td></tr>
       </tbody></table></div><p v-else class="read-note">没有其他已取得状态的采集项目。</p>
       <p class="read-note">检查后未变化不等于失败；业务日期保持来源原值。未到计划时间不显示为采集故障。</p>
       <details v-if="checks.value.value" class="monitor-inline"><summary>基金核验与预计申请</summary>
@@ -143,7 +146,6 @@ useAutoRefresh(refresh, () => busy.value)
 .count-note { font-size: 14px; color: var(--pam-muted); font-weight: 400; }
 .monitor-category { margin-top: 26px; }.monitor-category > h3 { font-size: 14px; font-weight: 600; padding-bottom: 13px; border-bottom: 1px solid var(--pam-border); }
 .monitor-category > h3 span { font-size: 12px; color: var(--pam-muted); font-weight: 400; margin-left: 8px; }
-.monitor-day > h4 { font-size: 12px; font-weight: 500; margin: 20px 0 0; color: var(--pam-muted); }
 .monitor-support { padding: 0; }.monitor-support > summary { padding: 25px 30px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 summary::-webkit-details-marker { display: none; }.monitor-support > summary strong { color: var(--pam-ink); display: block; font-size: 16px; font-weight: 650; }.monitor-support > summary small { display: block; color: var(--pam-muted); margin-top: 8px; font-size: 12px; line-height: 1.5; }
 .chevron { display: inline-block; color: var(--pam-muted); }.monitor-support[open] > summary > .chevron { transform: rotate(180deg); }.support-body { padding: 0 30px 25px; font-size: 13px; overflow-wrap: anywhere; }

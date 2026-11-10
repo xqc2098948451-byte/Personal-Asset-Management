@@ -5,6 +5,7 @@ import { problemReason, monitorCadence, problemGuidance } from './problem-first'
 import { checkFields, checkReasons, checkStatus } from './fund-checks'
 import { amount } from '../read/format'
 import { when, present } from './format'
+import { windowLabel } from './today'
 const props = defineProps<{ problem: MonitorProblem }>()
 const fields = computed(() => props.problem.check ? checkFields.filter(field => props.problem.check!.comparison[field.key].status !== 'MATCH') : [])
 const guidance = computed(() => problemGuidance(props.problem))
@@ -14,10 +15,12 @@ const guidance = computed(() => problemGuidance(props.problem))
     <summary>
       <span class="problem-tag" :data-tone="['采集异常', '运行异常'].includes(problem.kind) ? 'bad' : 'warn'">{{ problem.kind }}</span>
       <span class="problem-text"><strong>{{ problem.title }}</strong><span>{{ problem.impact }}</span>
+        <small v-if="problem.today" class="window-state">{{ windowLabel(problem.today, problem.reason) }}<b v-if="problem.today.continuing"> · 持续未恢复</b></small>
         <small>{{ monitorCadence(problem.root).tier }} · {{ problem.source }} · {{ problem.checkedAt ? `检查 ${when(problem.checkedAt)}` : '检查时间未提供' }}</small></span>
       <span class="disclosure-hint" aria-hidden="true"><span class="closed-hint">详情</span><span class="open-hint">收起</span> <span class="chevron">⌄</span></span>
     </summary>
     <div class="problem-body">
+      <dl v-if="problem.today?.window_start" class="monitor-facts window-facts"><dt>本轮窗口</dt><dd>{{ when(problem.today.window_start) }} 至 {{ when(problem.today.window_end) }}</dd></dl>
       <template v-if="problem.check">
         <div class="table-scroll" tabindex="0" aria-label="基金核验差异"><table><thead><tr><th>指标</th><th class="numeric">系统预测</th><th class="numeric">人工确认</th><th class="numeric">差额（人工 − 系统）</th><th>结果</th></tr></thead><tbody>
           <tr v-for="field in fields" :key="field.key"><th scope="row">{{ field.title }}</th>
@@ -64,6 +67,7 @@ summary::-webkit-details-marker { display: none; }
 .problem-body { margin: 0 0 22px 108px; padding: 18px 22px; border: 1px solid var(--pam-border); border-radius: 5px; background: var(--pam-bg, #f8f7f4); font-size: 13px; overflow-wrap: anywhere; }
 .monitor-facts { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px 22px; line-height: 1.75; margin: 0; }
 .monitor-facts dt { color: var(--pam-muted); }.monitor-facts dd { margin: 0; }
+.window-facts { margin-bottom: 12px; }.window-state b { color: #936012; font-weight: 600; }
 .monitor-technical { border-top: 1px solid var(--pam-border); padding-top: 14px; margin-top: 16px; color: var(--pam-muted); }.monitor-technical summary { cursor: pointer; }.monitor-technical p { margin: 8px 0; }
 table { min-width: 620px; }
 @media(max-width: 700px) { .monitor-problem > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 18px 0; }.problem-tag { grid-column: 1; }.problem-text { grid-column: 1 / -1; grid-row: 2; }.disclosure-hint { grid-column: 2; grid-row: 1; }.problem-body { margin-left: 0; padding: 15px; }.monitor-facts { grid-template-columns: 1fr; gap: 3px; }.monitor-facts dd { margin-bottom: 9px; } }

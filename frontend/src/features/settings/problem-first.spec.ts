@@ -9,7 +9,7 @@ const lane = (fields: Record<string, unknown> = {}) => ({ lane: 'fund-nav', name
   reason: 'SOURCE_FETCH_FAILED', scheduled_slot: '2026-11-08T02:00:00Z', next_slot: '2026-11-09T02:00:00Z',
   checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05', ...fields })
 describe('problem-first monitoring evidence', () => {
-  it('puts older confirmed failures before newer missing evidence, keeping dates within each severity', () => {
+  it('puts confirmed failures before missing evidence and trading-day sources first without date groups', () => {
     const problem = (id: string, kind: MonitorProblem['kind'], checkedAt: string | null, root = id): MonitorProblem => ({
       id, root, kind, checkedAt, title: id, source: id, impact: '', reason: null, businessDate: null,
       lastSuccess: null, nextCheck: null, technical: [],
@@ -22,8 +22,8 @@ describe('problem-first monitoring evidence', () => {
     const original = [...rows]
     const groups = problemGroups(rows)
     expect(groups.map(group => group.kind)).toEqual(['运行异常', '采集异常', '核验差异', '无法判断', '资料待补'])
-    const ids = groups.flatMap(group => group.days.flatMap(day => day.rows.map(row => row.id)))
-    expect(ids).toEqual(['old-service', 'new-report', 'old-quote', 'difference', 'unknown', 'new-document'])
+    const ids = groups.flatMap(group => group.rows.map(row => row.id))
+    expect(ids).toEqual(['old-service', 'old-quote', 'new-report', 'difference', 'unknown', 'new-document'])
     expect(rows).toEqual(original)
   })
   it('classifies gold and dividend jobs by source, merges lane evidence, and gives actionable next steps', () => {
@@ -45,6 +45,14 @@ describe('problem-first monitoring evidence', () => {
   })
   it('does not manufacture an observer failure before health has loaded', () => {
     expect(monitorProblems({ health: null }).problems).toEqual([])
+  })
+  it('keeps incomplete monthly fee evidence separate from an actual collection failure', () => {
+    const h = health()
+    h.collectors.sources = [{ ...h.collectors.sources[0]!, identifier: 'EID_PRODUCT_SUMMARIES', collection_source_id: 'EID_PRODUCT_SUMMARIES',
+      enabled: true, status: 'PARTIAL', reason: 'EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE', error_category: null }]
+    expect(monitorProblems({ health: h }).problems.find(row => row.root === 'fund-fees')?.kind).toBe('资料待补')
+    h.collectors.sources[0]!.reason = 'EID_SUMMARY_COLLECTION_FAILED'
+    expect(monitorProblems({ health: h }).problems.find(row => row.root === 'fund-fees')?.kind).toBe('采集异常')
   })
   it('shows one root cause for a failed lane and its source projection, retains business/check dates separately', () => {
     const h = health()

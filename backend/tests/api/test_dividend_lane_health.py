@@ -52,6 +52,9 @@ def test_historical_fees_cannot_hide_a_latest_unknown_fee(env, tmp_path, monkeyp
             patch.object(DividendDataRevision.objects, 'filter') as history:
         definitions.return_value.first.return_value = SimpleNamespace(next_slot=SLOT+timedelta(hours=1))
         runs.return_value.order_by.return_value.first.return_value = run
+        runs.return_value.filter.return_value.order_by.return_value.first.return_value = None
+        runs.return_value.filter.return_value.exclude.return_value.exclude.return_value.order_by.return_value.first.return_value = None
+        runs.return_value.filter.return_value.exclude.return_value.exclude.return_value.filter.return_value.order_by.return_value.first.return_value = None
         history.return_value.values.return_value.distinct.return_value.count.return_value = 149
         history.return_value.exists.return_value = False
         result = read_lanes(SimpleNamespace(data_root=tmp_path), reports={})

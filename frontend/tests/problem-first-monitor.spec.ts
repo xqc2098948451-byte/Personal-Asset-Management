@@ -2,14 +2,24 @@ import { test, expect } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
 import { clone, wire } from './fixtures/read'
 
+const today = (failure = false) => ({ date: '2026-11-10', evaluated_at: '2026-11-10T09:00:00Z', phase: 'BEFORE',
+  status: failure ? 'FAILED' : 'WAITING', window_start: '2026-11-10T10:00:00Z', window_end: '2026-11-10T10:15:00Z',
+  next_start: '2026-11-10T10:00:00Z', continuing: failure, reason: null })
+const confirmed = (running = false) => ({ status: running ? 'RUNNING' : 'PARTIAL', reason: running ? 'COLLECTION_RUNNING' : 'COLLECTION_COVERAGE_INCOMPLETE',
+  sources: [{ source_id: 'SOURCE01', status: running ? 'RUNNING' : 'FAILED', reason: running ? null : 'SOURCE_FETCH_FAILED',
+    scope: 'FUND_CNY_NAV', expected_count: 58, enabled: true, enabled_at: null,
+    last_attempt_at: running ? '2026-11-10T10:00:00Z' : '2026-11-08T02:00:00Z', checked_at: running ? null : '2026-11-08T02:01:00Z',
+    captured_at: null, last_outcome: running ? null : 'FAILED', business_dates: ['2026-11-05'], item_count: 58,
+    counts: null, publication_count: 0, item_status_counts: null, timezone: 'Asia/Shanghai', active_start: null,
+    active_end: null, min_interval_seconds: null, max_opportunities_per_day: null }] })
 function fixtures(failure = true) {
   const health = clone(wire.assets.health), risk = clone(wire.assets.risk)
   Object.assign(health.data.scheduler, { status: 'HEALTHY', reason: null })
-  Object.assign(health.data.collectors, { sources: [], jobs: [], confirmed_collection: null, lanes: failure ? [{
+  Object.assign(health.data.collectors, { sources: [], jobs: [], confirmed_collection: failure ? confirmed() : null, lanes: failure ? [{
     lane: 'fund-nav', name: '基金净值', status: 'FAILED', reason: 'SOURCE_FETCH_FAILED', scheduled_slot: '2026-11-08T02:00:00Z',
-    next_slot: '2026-11-09T02:00:00Z', checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05',
+    next_slot: '2026-11-09T02:00:00Z', checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05', today: today(true),
   }] : [{ lane: 'fund-nav', name: '基金净值', status: 'UNCHANGED', reason: null, scheduled_slot: null,
-    next_slot: '2026-11-09T02:00:00Z', checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05' }] })
+    next_slot: '2026-11-09T02:00:00Z', checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05', today: today() }] })
   Object.assign(health.data, { runtime_observation: { status: 'HEALTHY', reason: null, sampled_at: '2026-11-08T02:01:00Z',
     max_age_seconds: 660, stop_requested: false, units: ['pam-web.service', 'pam-caddy.service', 'pam-scheduler.service'].map(unit => ({ unit, active: true, failed: false, restarts: 0 })),
     tls_alive: 'ALIVE', tls_not_after: '2026-12-01T00:00:00Z', memory_bytes: 104857600, memory_limit_bytes: 536870912,
@@ -30,6 +40,10 @@ test('problem-first layout folds details, preserves disclosure on reread, and fi
   page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') writes.push(request.method()) })
   await installReads(page, fixtures()); await page.goto('/settings')
   await expect(page.locator('[data-problem-root="fund-nav"]')).toHaveCount(1)
+  await expect(page.locator('[data-monitor-day]')).toContainText('2026-11-10')
+  await expect(page.locator('[data-problem-root="fund-nav"] > summary')).toContainText('窗口外 · 待开始')
+  await expect(page.locator('[data-problem-root="fund-nav"] > summary')).toContainText('持续未恢复')
+  await expect(page.locator('.monitor-day')).toHaveCount(0)
   await expect(page.locator('details[open]')).toHaveCount(0)
   for (const width of [1440, 1024, 736, 390, 320]) {
     await assertViewport(page, width)
@@ -44,6 +58,19 @@ test('problem-first layout folds details, preserves disclosure on reread, and fi
   await page.locator('[data-monitor-refresh]').click()
   await expect(page.locator('[data-monitor-refresh]')).toBeEnabled()
   await expect(issue).toHaveAttribute('open', '')
+  const running = fixtures()['/api/v1/system/health/']
+  Object.assign(running.data.collectors, { confirmed_collection: confirmed(true) })
+  Object.assign(running.data.collectors.lanes[0], { status: 'RUNNING', reason: null,
+    scheduled_slot: '2026-11-10T10:00:00Z', checked_at: null,
+    today: { ...today(true), phase: 'WITHIN', status: 'RUNNING', unresolved: {
+      scheduled_slot: '2026-11-08T02:00:00Z', checked_at: '2026-11-08T02:01:00Z', reason: 'SOURCE_FETCH_FAILED' } } })
+  await page.route('**/api/v1/system/health/', route => route.fulfill({ json: running }))
+  await page.locator('[data-monitor-refresh]').click()
+  await expect(page.locator('[data-monitor-refresh]')).toBeEnabled()
+  await expect(issue).toHaveAttribute('open', '')
+  await expect(issue.locator(':scope > summary')).toContainText('采集中')
+  await expect(issue.locator(':scope > summary')).toContainText('持续未恢复')
+  await expect(issue.locator(':scope > summary')).toContainText('2026-11-08 10:01:00')
   await assertViewport(page, 390)
   await page.screenshot({ path: info.outputPath('monitor-open-mobile.png'), fullPage: true })
   expect(errors).toEqual([]); expect(writes).toEqual([])
@@ -63,7 +90,7 @@ test('older failures remain above newer missing documents on the first screen', 
   reads['/api/v1/system/health/'].data.runtime_observation.backup.daily_status = 'FAILED'
   reads['/api/v1/system/health/'].data.collectors.lanes.push({
     lane: 'fund-fees', name: '基金资料概要', status: 'PENDING', reason: 'COVERAGE_INCOMPLETE',
-    scheduled_slot: null, next_slot: '2026-11-11T02:00:00Z', checked_at: '2026-11-10T02:00:00Z', business_date: null,
+    scheduled_slot: null, next_slot: '2026-11-11T02:00:00Z', checked_at: '2026-11-10T02:00:00Z', business_date: null, today: today(),
   })
   await installReads(page, reads); await page.goto('/settings')
   const issues = page.locator('[data-current-problems] [data-problem-root]')

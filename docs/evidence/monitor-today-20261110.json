@@ -1,0 +1,79 @@
+{
+  "as_of": "2026-11-10",
+  "task_baseline": "6d037ac492f966fb8604d0d35ffacd7a25e2b505",
+  "implementation": "IMPLEMENTED",
+  "deployment": "PENDING",
+  "verification": "LOCAL_TARGETED_VERIFIED_PUBLIC_PENDING",
+  "scope": "READ_ONLY_TODAY_WINDOW_PROJECTION_AND_MONITOR_UI",
+  "day_basis": "Asia/Shanghai at one backend evaluated_at",
+  "window_basis": "Existing collection_schedule.slots/deadline; start inclusive, end exclusive",
+  "phases": ["BEFORE", "WITHIN", "BETWEEN", "AFTER", "NOT_DUE", "UNKNOWN", "DISABLED"],
+  "problem_order": ["运行异常", "采集异常", "核验差异", "无法判断", "资料待补"],
+  "history_date_groups": false,
+  "fault_evidence_dates_preserved": true,
+  "low_frequency_policy": "Existing month/debt and report schedule; no invented daily publication obligation",
+  "recovery_basis": {
+    "current_complete_coverage": "CURRENT_HEALTHY",
+    "immutable_historical_full_coverage": "VERIFIED_RECOVERY_BOUNDARY",
+    "ambiguous_forward_dividend_document": "UNKNOWN_RECOVERY_KEEP_ORIGINAL_FAILURE_TIME",
+    "partial_or_noop_job_alone_clears_lane": false,
+    "new_failure_after_uncertain_boundary": "ACTUAL_FAILURE"
+  },
+  "tests": {
+    "backend_core_passed": 30,
+    "backend_adjacent_passed": 20,
+    "backend_unique_targeted_passed": 50,
+    "frontend_monitor_files": 8,
+    "frontend_monitor_passed": 103,
+    "playwright_passed": 3,
+    "viewport_widths": [320, 390, 736, 1024, 1440],
+    "keyboard_and_focus": "PASSED",
+    "refresh_preserves_open_details": "PASSED_CONFIRMED_SOURCE_FAILED_TO_RUNNING",
+    "failed_read_retry_state": "PASSED",
+    "isolated_browser_api_writes": 0,
+    "eslint": "PASSED",
+    "typecheck": "PASSED",
+    "production_build": "PASSED_WITH_EXISTING_LARGE_CHUNK_WARNING",
+    "project_context_generate": "PASSED",
+    "project_context_check": "PASSED",
+    "project_context_check_base": "PASSED_6d037ac492f966fb8604d0d35ffacd7a25e2b505",
+    "full_suite_run": false
+  },
+  "independent_review": {
+    "important_remaining": 0,
+    "corrected": ["RUNNING_OLD_FAILURE", "UNADMITTED_REFERENCE_OVERDUE", "MONTHLY_FEE_NOOP_DAILY_OVERDUE", "ISO_RECEIPT_TIME", "CROSS_DAY_FAILURE_CHAIN", "PARTIAL_FEE_SUCCESS", "RECOVERED_FAILURE_REVIVAL", "AMBIGUOUS_FORWARD_DOCUMENT"],
+    "limit": "Historical recovery query cost grows with candidate slots; no live worst-case timing verification"
+  },
+  "private_synthetic_screenshots": {
+    "directory": "D:/Asset Manage/pam-monitor-today-20261110",
+    "monitor-today-desktop.png": "ed4fad255968fb4a2461f9a82201e7481580b20a13d0a298ef311323d48f16d9",
+    "monitor-today-mobile.png": "f749728f794a69677a67230aa1420e7014b928d04dc2e85c230ae81234f3f7ae"
+  },
+  "local_build_sha256": {
+    "index.html": "696a8d6d86a77f772ecd9ffe74d00b802be5264b3742bd4c8fa127f043d6bd11",
+    "assets/index-Csf1eGdu.css": "7ca39dbbcec3c60bb56cc47af800d95bfd11679be9e9a78c027423d00f74a0d3",
+    "assets/index-iMAOb960.js": "da2387176e6ebfc01284375574af6bd9476e85b67ca582f06ed582bcdf7aa74d"
+  },
+  "readonly_server_snapshot": {
+    "at": "2026-11-10T01:39:17.781502+00:00",
+    "private_file": "D:/Asset Manage/pam-monitor-today-20261110/snapshot-latest.json",
+    "core_services_active": true,
+    "STOP_present": false,
+    "active_runs": 0,
+    "active_backup_leases": 0,
+    "database_quick_check": "OK",
+    "foreign_key_errors": 0,
+    "historical_read_only_observation_not_release_receipt": true
+  },
+  "history_source_changed": false,
+  "financial_formula_changed": false,
+  "database_migration_added": false,
+  "source_http": 0,
+  "public_account_writes": 0,
+  "host_mutations": 0,
+  "shutdown": false,
+  "remote_push_performed": false,
+  "prior_static_release_unchanged": "09201adb0a7d41e94782a3034543b7f765b33223",
+  "release_requirement": "NEW_EXACT_REVIEWED_WEB_RUNTIME_AND_UI_RELEASE_NOT_PRIOR_STATIC_ONLY_CONTROLLER",
+  "refs": ["docs/implementation/MONITOR-TODAY-20261110.md", "docs/superpowers/plans/2026-11-10-monitor-today-windows.md", "docs/evidence/monitor-priority-20261110.json"]
+}

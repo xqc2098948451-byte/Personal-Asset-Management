@@ -1,0 +1,107 @@
+from datetime import date, datetime, timedelta, timezone
+from types import SimpleNamespace
+
+import pytest
+
+from pam.api.collection_day_health import day_state
+
+
+def utc(value):
+    return datetime.fromisoformat(value).astimezone(timezone.utc)
+
+
+def row(**changes):
+    return dict(lane='fund-nav', status='PENDING', scheduled_slot=None,
+                checked_at=None, reason=None, **changes)
+
+
+@pytest.mark.parametrize('at,phase,status', [
+    ('2026-11-10T17:59:59+08:00', 'BEFORE', 'WAITING'),
+    ('2026-11-10T18:00:00+08:00', 'WITHIN', 'WAITING'),
+    ('2026-11-10T18:14:59+08:00', 'WITHIN', 'WAITING'),
+    ('2026-11-10T18:15:00+08:00', 'BETWEEN', 'OVERDUE'),
+    ('2026-11-10T19:00:00+08:00', 'WITHIN', 'WAITING'),
+    ('2026-11-10T22:15:00+08:00', 'AFTER', 'OVERDUE'),
+])
+def test_actual_slot_boundaries(at, phase, status):
+    value = day_state(row(), at=utc(at))
+    assert value['date'] == date(2026, 11, 10)
+    assert (value['phase'], value['status']) == (phase, status)
+
+
+def test_successful_unchanged_check_is_completed_not_stale_by_business_date():
+    slot = utc('2026-11-10T18:00:00+08:00')
+    value = day_state({**row(), 'status': 'UNCHANGED', 'scheduled_slot': slot,
+        'checked_at': slot}, at=utc('2026-11-10T18:16:00+08:00'),
+        run=SimpleNamespace(status='SUCCEEDED', scheduled_slot=slot, finished_at=slot))
+    assert (value['phase'], value['status']) == ('BETWEEN', 'COMPLETED')
+
+
+def test_old_success_is_not_todays_success_and_old_failure_is_continuing():
+    old = utc('2026-11-09T22:00:00+08:00')
+    at = utc('2026-11-10T17:00:00+08:00')
+    success = day_state({**row(), 'status': 'UNCHANGED', 'scheduled_slot': old, 'checked_at': old}, at=at)
+    failed = day_state({**row(), 'status': 'FAILED', 'scheduled_slot': old, 'checked_at': old}, at=at)
+    assert success['status'] == 'WAITING'
+    assert failed['continuing'] is True
+    assert failed['status'] == 'FAILED'
+    assert failed['evaluated_at'] == at
+
+
+def test_running_after_deadline_is_overdue_not_still_collecting():
+    slot = utc('2026-11-10T18:00:00+08:00')
+    value = day_state(row(), at=utc('2026-11-10T18:15:00+08:00'),
+        run=SimpleNamespace(status='RUNNING', scheduled_slot=slot, finished_at=None))
+    assert value['status'] == 'OVERDUE'
+
+
+def test_unstarted_slot_failed_is_still_an_actual_failure():
+    slot = utc('2026-11-10T18:00:00+08:00')
+    value = day_state(row(), at=utc('2026-11-10T18:01:00+08:00'),
+        run=SimpleNamespace(status='FAILED', scheduled_slot=slot, finished_at=slot))
+    assert value['status'] == 'FAILED'
+
+
+def test_holiday_and_missing_calendar_are_distinct(monkeypatch):
+    from pam.api import collection_day_health as health
+    monkeypatch.setattr(health, 'evaluate_calendar', lambda *args: SimpleNamespace(status='CLOSED'))
+    value = day_state({**row(), 'lane': 'abc-bond'}, at=utc('2026-11-08T12:00:00+08:00'))
+    assert value['phase'] == 'NOT_DUE'
+    monkeypatch.setattr(health, 'evaluate_calendar', lambda *args: SimpleNamespace(status='UNKNOWN'))
+    value = day_state({**row(), 'lane': 'abc-bond'}, at=utc('2026-11-08T12:00:00+08:00'))
+    assert (value['phase'], value['status']) == ('UNKNOWN', 'UNKNOWN')
+
+
+def test_quarterly_reports_have_no_daily_new_publication_obligation():
+    value = day_state({**row(), 'lane': 'fund-returns'}, at=utc('2026-11-10T20:01:00+08:00'))
+    assert (value['phase'], value['status']) == ('NOT_DUE', 'NOT_DUE')
+
+
+def test_disabled_or_expired_schedule_does_not_claim_overdue():
+    assert day_state(row(), at=utc('2026-11-10T23:00:00+08:00'), enabled=False)['status'] == 'DISABLED'
+    assert day_state(row(), at=utc('2026-12-01T23:00:00+08:00'))['status'] == 'DISABLED'
+
+
+def test_beijing_day_and_no_premature_slot_before_definition_start():
+    value = day_state(row(), at=utc('2026-11-09T16:01:00Z'),
+        start_at=utc('2026-11-10T20:00:00+08:00'))
+    assert value['date'] == date(2026, 11, 10)
+    assert value['next_start'] == utc('2026-11-10T20:00:00+08:00')
+
+
+def test_reference_schedule_uses_market_session_across_local_midnight():
+    value = day_state({**row(), 'lane': 'SP500'}, at=utc('2026-11-10T00:00:00+08:00'))
+    assert value['phase'] == 'WITHIN'
+    assert value['window_start'] == utc('2026-11-10T00:00:00+08:00')
+
+
+def test_previous_day_window_still_open_after_midnight():
+    value = day_state({**row(), 'lane': 'valuation'}, at=utc('2026-11-10T00:00:10+08:00'))
+    assert value['phase'] == 'WITHIN'
+    assert value['window_start'] == utc('2026-11-09T23:58:25.531503+08:00')
+
+
+def test_no_slot_has_an_end_past_authorized_trial_end():
+    from pam.jobs.collection_scope import TRIAL_END
+    value = day_state({**row(), 'lane': 'valuation'}, at=TRIAL_END - timedelta(seconds=5))
+    assert value['window_end'] <= TRIAL_END
