@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 16,
-      "summary": "农行报价诊断测试版已实现：更新事实与执行结果分离，严格同银行日期空结果、同日语义比较、按轮次有界脱敏进度/终态日志；49后端/32前端定向通过，Linux物理存储与现场原自然槽待验。已合并最新当天监控31ca505，保留其窗口及未恢复故障投影；现场发布待验。",
+      "revision": 17,
+      "summary": "农行报价诊断测试版已实现：更新事实与执行结果分离，严格同银行日期空结果、同日语义比较、按轮次有界脱敏进度/终态日志；82后端/52前端定向通过，Linux物理存储与现场原自然槽待验。已合并最新当天监控31ca505，保留其窗口及未恢复故障投影；现场发布待验。独审所列细因、缺日志、空结果证明问题已修复；原生验证待。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -172,8 +172,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 21,
-      "summary": "农行诊断Owner只读API与债券页、监控细因对齐；不覆盖旧有效报价/日期，不显示原始响应或个人金额；类型/build及定向验证，尚待实际发布。已合并最新当天监控31ca505，保留其窗口及未恢复故障投影；现场发布待验。",
+      "revision": 22,
+      "summary": "农行诊断Owner只读API与债券页、监控细因对齐；不覆盖旧有效报价/日期，不显示原始响应或个人金额；类型/build及定向验证，尚待实际发布。已合并最新当天监控31ca505，保留其窗口及未恢复故障投影；现场发布待验。独审所列细因、缺日志、空结果证明问题已修复；原生验证待。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -489,11 +489,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "2cb1b77fb88e7ba2fd46f2061e9359ba26c8e85da2c69ae5a4a4d3e492fb1bd2",
+      "backend": "9177a2604f1f4d12b87b0eb0925c6dcad63e172cea867fe363671018bb274fe7",
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "a27ae90d0af5e8b73a25bb5b6d9a385c7174d79e4d4421611d20004afb7e9731"
+      "references": "227629354399f984be26595db5e33f1d9bb8628c5a1cac420a3068ef59c7bd7e"
     }
   }
 }
