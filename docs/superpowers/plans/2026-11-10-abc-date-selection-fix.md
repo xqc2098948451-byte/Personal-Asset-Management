@@ -78,5 +78,5 @@ Files: `backend/pam/market/quote_navigation.py`、`backend/tests/collector/test_
 
 - [x] 14:30原失败保留；226条/原文真实落库，PUBLISH无正式snapshot。
 - [x] 独审定位price_basis KeyError，RED2/132定向，固定单位只用于worker键且不改manifest。
-- [ ] 新UUID仅scheduler包发布，实际collector.quote_store.publish方法封签，90秒跨心跳及末次DB后健康复核。
+- [x] 新UUID仅scheduler包发布，实际collector.quote_store.publish方法封签，90秒跨心跳及末次DB后健康复核。
 - [ ] 后续两个原合法槽正式publication/业务日推进、真实首屏DTO与解码，旧失败不重写。

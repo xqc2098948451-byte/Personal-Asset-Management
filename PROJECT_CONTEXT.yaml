@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 27,
-      "summary": "农行14:30原槽取得226行且原文入库，正式发布仍失败：真worker语义键误读payload未包含的price_basis/currency/face_unit。本地最小修复只用已限定DIRTY/CNY/100构造键，不改manifest；RED2/132相关PASS、独审无P1/P2，尚待只scheduler发布和后续两原自然槽。当前线上仍21811a9/lease108，旧失败/备份UNKNOWN与S/E保持。",
+      "revision": 28,
+      "summary": "农行worker发布键缺陷已仅scheduler736cd30/187f3af4上线，固定DIRTY/CNY/100而不改manifest；132相关/实际publish新包封签及guard/bodyaudit/90秒稳定/独审通过，3core5timer/lease109/DBok/HTTPS200。15:30/16:30原自然正式入库及API仍待验，14:30原文226行后PUBLISH失败与所有历史失败保留；6角色/UI8ffe、备份UNKNOWN、S/E保持。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -512,7 +512,7 @@
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "b7da87f1774c42b5772a1e0aaab46545e28ed2568781b8f7c914119397812c23"
+      "references": "d809eeaf26d6eb8d1f1c27073557fb4743be0b3eead388586317847402ef9893"
     }
   }
 }

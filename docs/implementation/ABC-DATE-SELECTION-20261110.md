@@ -28,3 +28,6 @@ R3恢复实际06:04:53UTC完成：只归档精确初始STOP一次（完整identi
 
 
 14:30原槽105fdc0f/gen108取得226条，RAW_ARCHIVE真实成功，5ab6659b原文证据已落库；PUBLISH约0.86秒内失败，正式snapshot/batch均0，STOPfalse。独立静态与本地RED2例确认：真worker分支构造语义键，误从NormalizedSide.payload取模型默认price_basis/currency/face_unit，触发KeyError(price_basis)。修复仅以已规范化固定DIRTY/CNY/100构造该键，保留不可变manifest/字段/发布校验；新增真实worker_context的纯分支测试覆盖首发前边界和同集复用，132相关PASS、独审无P1/P2。此为本地分支证明，非真实commit_batch集成；尚未发布该修复。未运行新prewriter主机探针、未补抓或重放publication。
+
+
+worker键修复已在新f3a5b4f0操作于06:49:56UTC完成：仅scheduler736cd30/187f3af4，实际collector.quote_store.publish方法与候选文件同一，native15handler/guard/bodyaudit通过；13样本114.8秒，末次slowDB后健康复核，lease109/3core5timer/DBok/FK0/STOPfalse及finalizer NONE_COMPLETE/controller inactive0、HTTPS200/TLS/旧UI55dcc通过，独审实际集成通过并已登记新角色、释放协调窗口。当前前台等待15:30/16:30原自然轮，真实commit_batch/publication/业务日/当前首屏解码仍PENDING；不手工抓取/重放，旧失败和备份UNKNOWN保持。

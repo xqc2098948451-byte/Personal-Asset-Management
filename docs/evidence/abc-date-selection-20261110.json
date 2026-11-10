@@ -1,7 +1,7 @@
 {
   "kind": "ABCDateSelectionFix",
-  "recorded_at": "2026-11-10T06:13:50.864116+00:00",
-  "stage": "PUBLICATION_WORKER_KEY_FIXED_LOCAL_NOT_YET_DEPLOYED",
+  "recorded_at": "2026-11-10T06:53:20.823613+00:00",
+  "stage": "DEPLOYED_90S_NATURAL_COLLECTION_PENDING",
   "base_commit": "15bfbf0ab7319c6a89db263f05f88913d30030f4",
   "root_cause": "BARE_CHINESE_MONTH_REJECTED_AND_CLOCK_FIELDS_INCLUDED",
   "observed_header": [
@@ -45,16 +45,16 @@
   "S": "2026-10-29T16:08:51.590327Z",
   "E": "2026-11-29T16:08:51.590327Z",
   "private_evidence_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110",
-  "natural_collection_acceptance": "PENDING_ORIGINAL_0630_0730",
-  "live_scheduler_source": "21811a9a821756c4dbd3dfe55dcf21ac0b2aae56",
-  "live_scheduler_manifest": "c8e15e11c2024c784ab1ab2e942ef03be9d44fcb87dcc8758983a85632eb754c",
+  "natural_collection_acceptance": "PENDING_ORIGINAL_0730_0830",
+  "live_scheduler_source": "736cd306e4877fab9d281ab1e09b5483a37b98fe",
+  "live_scheduler_manifest": "187f3af4ed766716278cf3d2abfacf7f104f7779ce0ab39d0f5f4cf5f8ec354e",
   "other_six_roles_and_ui_source": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
   "deployment_operation": "5f7865bd-2cc1-47e0-9b01-b2da7e22964d",
   "actual_integration_review": "PASS_NO_P1_P2",
-  "scheduler_generation": 108,
+  "scheduler_generation": 109,
   "natural_slots": [
-    "2026-11-10T06:30:00Z",
-    "2026-11-10T07:30:00Z"
+    "2026-11-10T07:30:00Z",
+    "2026-11-10T08:30:00Z"
   ],
   "natural_0530": {
     "run_id": "134436ef-e859-443b-8b36-181c7bd6f934",
@@ -113,39 +113,37 @@
     "real_temporary_sqlite_contention_verified": true
   },
   "current_runtime": {
-    "stage": "RECOVERED_90S_NATURAL_COLLECTION_PENDING",
-    "recorded_at": "2026-11-10T06:10:17.421682+00:00",
-    "operation_id": "a0aeaa2c-a7fa-4e99-87a1-b1e7ec88f7f6",
-    "source_commit": "21811a9a821756c4dbd3dfe55dcf21ac0b2aae56",
-    "manifest_sha256": "c8e15e11c2024c784ab1ab2e942ef03be9d44fcb87dcc8758983a85632eb754c",
-    "release_root": "/home/pamtest/pam-wu040/releases/asset-workspace-21811a9a821756c4dbd3dfe55dcf21ac0b2aae56",
-    "scheduler_generation": 108,
+    "stage": "DEPLOYED_90S_NATURAL_COLLECTION_PENDING",
+    "recorded_at": "2026-11-10T06:52:35.125484+00:00",
+    "operation_id": "f3a5b4f0-dc0f-4894-955d-13d60a07ce1c",
+    "source_commit": "736cd306e4877fab9d281ab1e09b5483a37b98fe",
+    "manifest_sha256": "187f3af4ed766716278cf3d2abfacf7f104f7779ce0ab39d0f5f4cf5f8ec354e",
+    "release_root": "/home/pamtest/pam-wu040/releases/asset-workspace-736cd306e4877fab9d281ab1e09b5483a37b98fe",
+    "scheduler_generation": 109,
     "changed_roles": [
       "scheduler"
     ],
     "other_six_roles_and_ui_source": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
-    "initial_stop_archived_once": true,
-    "initial_stop_sha256": "46314d1457970f5bbd5f652492dda9fb93d603db446fd93dbcc2bb1615e843fa",
-    "recovery_stability_seconds": 90,
+    "stability_seconds": 90,
     "new_stop": false,
     "core_active": 3,
     "timers_active": 5,
     "db": "OK",
     "fk_errors": 0,
-    "orphan_files_isolated": 2,
-    "orphan_bytes_retained": 17489,
-    "deleted_files": 0,
+    "local_targeted_passed": 132,
+    "local_test_limit": "PURE_BRANCH_AND_RELATED_NOT_NATIVE_PUBLICATION",
     "extra_source_http": 0,
     "application_dml_by_repairs": 0,
-    "actual_integration_review_sha256": "5e01ba11a6aaa05291c5f84fae9d93a81e099377523d6b90915ba5b696ef5783",
+    "actual_integration_review_sha256": "4346c0ef62cb196bee8b0bc718034d87f347ff1b3ab9da4caa0fec1c41e7d936",
     "natural_slots": [
-      "2026-11-10T06:30:00Z",
-      "2026-11-10T07:30:00Z"
+      "2026-11-10T07:30:00Z",
+      "2026-11-10T08:30:00Z"
     ],
     "original_0530_failed": true,
+    "original_0630_failed": true,
     "R2_post_start_stop_failed": true,
     "private_evidence_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110",
-    "private_recovery_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110\\guard-recovery",
+    "private_release_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110\\publication-repair",
     "backup": "EXISTING_UNKNOWN_DAILY_FAILED_RETAINED",
     "old_weekly_drivers": "HOLD_STALE_PINS",
     "formal_progress": "40/44",
@@ -174,7 +172,7 @@
     "red_failed": 2,
     "targeted_passed": 132,
     "scope": "FIXED_DIRTY_CNY_100_ONLY_FOR_CURRENT_IDENTITY_NO_MANIFEST_CHANGE",
-    "stage": "LOCAL_PASS_NOT_NATIVE_PUBLICATION",
+    "stage": "DEPLOYED_NATIVE_METHOD_BINDING_VERIFIED_PUBLICATION_PENDING",
     "pure_branch_test": "NOT_REAL_COMMIT_BATCH_INTEGRATION",
     "private_receipt_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110\\guard-recovery\\operation-a0aeaa2c-a7fa-4e99-87a1-b1e7ec88f7f6"
   }
