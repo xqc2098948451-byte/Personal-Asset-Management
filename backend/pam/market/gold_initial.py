@@ -114,6 +114,13 @@ def attempt_deadline(slot):
     return activity.deadline if activity is not None and slot==activity.start else None
 
 
+def require_live_setting(activity):
+    from pam.jobs.models import SystemSetting
+    row=SystemSetting.objects.filter(pk=KEY).first()
+    if row is None or row.version!=1 or encoded(row.value)!=encoded(activity.manifest()):
+        raise ValueError('GOLD_INITIAL_SETTING')
+
+
 def run_initial(activity,*,store,owners,guard,write_guard,transport=None):
     """Caller supplies reviewed stop/fence/authority guards; all three collectors share one budget."""
     from pam.jobs.models import SystemSetting
@@ -123,20 +130,20 @@ def run_initial(activity,*,store,owners,guard,write_guard,transport=None):
     if type(activity)is not InitialActivity or current()is not None or not callable(guard)or not callable(write_guard):
         raise ValueError('GOLD_INITIAL_CONTEXT')
     activity.__post_init__()
-    def check():
-        guard();gold_scope.recheck_config();gold_scope.require_live_setting()
-        row=SystemSetting.objects.filter(pk=KEY).first()
-        if row is None or row.version!=1 or encoded(row.value)!=encoded(activity.manifest()):
-            raise ValueError('GOLD_INITIAL_SETTING')
+    def check_window():
         if not gold_scope.active_at(activity.start) or not activity.start<=utc_now()<activity.deadline:
             raise ValueError('GOLD_INITIAL_EXPIRED')
+    def check():
+        guard();gold_scope.recheck_config();gold_scope.require_live_setting()
+        require_live_setting(activity);check_window()
     def claim():
-        check();write_guard()
+        write_guard();gold_scope.require_live_setting();require_live_setting(activity);check_window()
         if FundReturnAttempt.objects.filter(request_key='gold-initial/once').exists():
             raise ValueError('GOLD_INITIAL_SPENT')
         return FundReturnAttempt.objects.create(request_key='gold-initial/once',slot_at=activity.start,claimed_at=utc_now())
     # Check spent first even after expiry; a changed reviewed manifest cannot create a second attempt.
     if FundReturnAttempt.objects.filter(request_key='gold-initial/once').exists():raise ValueError('GOLD_INITIAL_SPENT')
+    check()
     attempt=run_short_write(claim)
     budget=Budget(activity);token=_current.set(budget)
     results={};reason=None

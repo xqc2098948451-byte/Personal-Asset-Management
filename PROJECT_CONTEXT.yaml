@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 32,
-      "summary": "11-10排期已收尾：黄金扩展五轮失败，红利22点净值成功/费率仍缺；原基金末轮28新30未变。锁库/中断机会与旧失败保留；只读观察，非全成功。",
+      "revision": 33,
+      "summary": "11-11本地修复黄金扩展和红利费率事务嵌套、黄金报告缺项映射及红利净值短锁。旧失败保留，现行部署未变，新修复待发布和原排期验收。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -49,7 +49,8 @@
         "docs/evidence/abc-date-selection-20261110.json",
         "backend/tests/collector/test_quote_calendar.py",
         "docs/implementation/OTHER-COLLECTION-OBSERVATION-20261110.md",
-        "docs/implementation/COLLECTION-DAY-CLOSE-20261110.md"
+        "docs/implementation/COLLECTION-DAY-CLOSE-20261110.md",
+        "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -57,7 +58,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-10",
+        "as_of": "2026-11-11",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
@@ -72,7 +73,8 @@
           "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md",
           "docs/evidence/fund-data-automation-repair-20261110.json",
           "docs/evidence/other-collection-observation-20261110.json",
-          "docs/evidence/collection-day-close-20261110.json"
+          "docs/evidence/collection-day-close-20261110.json",
+          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md"
         ]
       }
     },
@@ -517,11 +519,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "af259f49c8d8afb234097b74b1b5568023db971d31a318afc14c4e04a231ed08",
+      "backend": "3ac91d4a38c4778aea557fe72abba275c98d6fca253c71167f9f3dc91be180d6",
       "frontend": "5b2040d360be09d4691c638c9fc844c5e091a6aa9ecad12b81d1493d6e524d63",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "498c2f38588f5b9f4d9c249c39f696d3a12a0ba408ba314d6ab7d2848375f056"
+      "references": "00552d9af7203537b9f0b182f8932f157c8b77592288a82ec0a86d7f795cc40d"
     }
   }
 }

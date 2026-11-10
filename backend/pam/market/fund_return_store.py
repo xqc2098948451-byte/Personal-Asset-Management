@@ -182,7 +182,7 @@ def validate_comparison(row):
         raise ValueError('FUND_RETURN_COMPARISON_HASH')
 
 
-def archive_evidence(*,body,url,captured_at,store,write_guard):
+def archive_evidence(*,body,url,captured_at,store,write_guard,_commit=None):
     from .body_intents import storage_lock,_durable_write
     from .models import RawBody,ProtectionOwner
     from .retention import _pin_body
@@ -203,7 +203,7 @@ def archive_evidence(*,body,url,captured_at,store,write_guard):
                 _pin_body(OWNER,'FUND_RETURN:'+str(evidence.pk),identity,pin_class='SOURCE_VALIDATION',
                     reason='Fund return historical source evidence',durable=True,group=uuid4())
             return evidence
-        return _durable_write(save)
+        return _durable_write(save, _commit=_commit)
 
 
 def accept_input(kind,identity,period,payload,evidence,*,observed_at,write_guard=lambda:None):

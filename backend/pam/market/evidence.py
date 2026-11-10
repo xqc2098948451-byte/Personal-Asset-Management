@@ -225,16 +225,19 @@ class BodyStore:
         self.path(identity).unlink()
 
 
-def archive(source, store, body, *, fetched_at, mime_type, request_path, parser_version, as_of_date=None):
+def archive(source, store, body, *, fetched_at, mime_type, request_path, parser_version, as_of_date=None,
+            write_guard=None, _commit=None):
     from .body_intents import storage_lock
     if connection.in_atomic_block:
         raise ValueError('Evidence staging requires execution outside a transaction.')
     with storage_lock():
         return _archive_locked(source, store, body, fetched_at=fetched_at, mime_type=mime_type,
-            request_path=request_path, parser_version=parser_version, as_of_date=as_of_date)
+            request_path=request_path, parser_version=parser_version, as_of_date=as_of_date,
+            write_guard=write_guard, _commit=_commit)
 
 
-def _archive_locked(source, store, body, *, fetched_at, mime_type, request_path, parser_version, as_of_date):
+def _archive_locked(source, store, body, *, fetched_at, mime_type, request_path, parser_version, as_of_date,
+                    write_guard, _commit):
     from .guards import _permit
     require_utc(fetched_at)
     spec = source.spec
@@ -252,6 +255,8 @@ def _archive_locked(source, store, body, *, fetched_at, mime_type, request_path,
         raise ValueError("Evidence staging readback mismatch.")
 
     def save():
+        if write_guard is not None:
+            write_guard()
         current = RawBody.objects.filter(pk=identity).first()
         if current and current.availability == "PRUNING":
             raise ValueError("Concurrent prune intent blocks body publication.")
@@ -265,4 +270,4 @@ def _archive_locked(source, store, body, *, fetched_at, mime_type, request_path,
         return RawMarketEvidence.objects.create(source=source, body_id=identity, content_hash=identity,
             fetched_at=fetched_at, as_of_date=as_of_date, mime_type=mime_type, size=len(body),
             request_path=request_path, parser_version=parser_version)
-    return run_short_write(save)
+    return (_commit or run_short_write)(save)

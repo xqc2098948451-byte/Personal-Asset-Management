@@ -93,20 +93,20 @@ def validate_revision(row):
         raise ValueError('DIVIDEND_DATA_HASH')
 
 
-def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=lambda: None):
+def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=lambda: None, _commit=None):
     from pam.core.transactions import run_short_write
     from .dividend_data_models import DividendDataRevision
-    row = DividendDataRevision(kind=kind, key=key, payload=payload, evidence=evidence,
+    fields = dict(kind=kind, key=key, payload=payload, evidence=evidence,
         payload_hash=revision_hash(kind, key, payload, evidence), observed_at=observed_at)
-    row.clean()
+    DividendDataRevision(**fields).clean()
     def save():
         write_guard()
-        existing = DividendDataRevision.objects.filter(payload_hash=row.payload_hash).first()
+        existing = DividendDataRevision.objects.filter(payload_hash=fields['payload_hash']).first()
         if existing is not None:
             return existing
-        row.save()
-        return row
-    return run_short_write(save)
+        # A rolled-back save can leave a model instance marked as persisted.
+        return DividendDataRevision.objects.create(**fields)
+    return (_commit or run_short_write)(save)
 
 
 def latest_revision(kind, key, at):

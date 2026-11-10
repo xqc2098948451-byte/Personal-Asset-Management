@@ -92,6 +92,7 @@ def setup_collection(monkeypatch, parent):
 
 
 def test_nav_success_reuses_original_000307_source_and_same_date_conflicts(env, monkeypatch):
+    from pam.core.transactions import require_short_write_transaction, run_short_write
     from pam.market.gold_collectors import run_nav
     from pam.market.gold_store import pool
     from pam.market.models import MarketSource
@@ -110,7 +111,9 @@ def test_nav_success_reuses_original_000307_source_and_same_date_conflicts(env, 
         def get(self, request, *, guard):
             guard()
             return PublicResponse(body, {'content-type': 'text/html'}, request.url.replace('https:', 'http:'), SLOT)
-    result = run_nav(slot=SLOT, store=env['store'], owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    result = run_nav(slot=SLOT, store=env['store'], owners=env['owners'],
+                     guard=lambda: run_short_write(lambda: None),
+                     write_guard=require_short_write_transaction, transport=Reader())
     assert result['failed'] == 0 and result['accepted'] == 1
     assert not MarketSource.objects.filter(identifier='official-gold-nav-000307').exists()
     actual = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == '002963')
@@ -118,6 +121,7 @@ def test_nav_success_reuses_original_000307_source_and_same_date_conflicts(env, 
 
 
 def test_report_collector_actual_pdf_and_common_benchmark_failure_are_independent(env, monkeypatch):
+    from pam.core.transactions import require_short_write_transaction, run_short_write
     from pam.market.gold_collectors import run_returns
     from pam.market.gold_store import pool
     from pam.market.http import PublicResponse
@@ -134,7 +138,8 @@ def test_report_collector_actual_pdf_and_common_benchmark_failure_are_independen
                     else (FIXTURES / '1609164.pdf').read_bytes())
             return PublicResponse(body, {'content-type': 'text/html' if request.kind == 'report' else 'application/pdf'},
                                   request.url.replace('https:', 'http:'), SLOT)
-    result = run_returns(slot=SLOT, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    result = run_returns(slot=SLOT, store=env['store'], guard=lambda: run_short_write(lambda: None),
+                         write_guard=require_short_write_transaction, transport=Reader())
     assert result['published'] >= 2
     row = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == '161116')
     assert row['comparison']['report']['deviation_pp'] == '-0.43'
@@ -145,6 +150,7 @@ def test_report_collector_actual_pdf_and_common_benchmark_failure_are_independen
 
 
 def test_fee_collector_real_pdf_month_success_and_same_day_failure_cap(env, monkeypatch):
+    from pam.core.transactions import require_short_write_transaction, run_short_write
     from pam.market.gold_collectors import run_fees
     from pam.market.gold_store import pool
     from pam.market.http import PublicResponse
@@ -160,7 +166,8 @@ def test_fee_collector_real_pdf_month_success_and_same_day_failure_cap(env, monk
             body = json.dumps(dict(iTotalRecords=2, aaData=entries)).encode() if request.kind == 'summary' else (FIXTURES / f'{request.offset}.pdf').read_bytes()
             return PublicResponse(body, {'content-type': 'application/json' if request.kind == 'summary' else 'application/pdf'},
                                   request.url.replace('https:', 'http:'), SLOT)
-    result = run_fees(slot=SLOT, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    result = run_fees(slot=SLOT, store=env['store'], guard=lambda: run_short_write(lambda: None),
+                      write_guard=require_short_write_transaction, transport=Reader())
     assert result['failed'] == 0 and result['published'] == 2
     row = next(r for r in pool('annual', at=SLOT)['rows'] if r['code'] == '161116')
     assert row['fees']['comprehensive_rate'] == '1.24'
@@ -348,21 +355,33 @@ def test_market_migration_state_matches_models_on_valid_isolated_database(env, c
         assert len(cursor.fetchall()) == 4
 
 
-def test_missing_full_annual_class_does_not_borrow_another_share_or_quarter(env):
+@pytest.mark.parametrize('inception_only, reason', (
+    (False, 'AMBIGUOUS_REPORT_TABLE'), (True, 'FULL_PERIOD_RETURN_MISSING')))
+def test_missing_full_annual_class_does_not_borrow_another_share_or_quarter(env, monkeypatch, inception_only, reason):
     from pam.market.gold_returns import parse_report
-    from pam.market.gold_store import publish_revision, pool
-    text = report_text('2025Y').split('C类人民币 阶段')[0] + '3.2.2其他'
+    from pam.market.gold_store import publish_revision, pool, replay_revision
+    text = report_text('2025Y')
+    if inception_only:
+        text = text.replace('C类人民币 阶段 过去一年', 'C类人民币 阶段 自基金合同生效起至今')
+    else:
+        text = text.split('C类人民币 阶段')[0] + '3.2.2其他'
     rows = parse_report('161116', '2025Y', text, publication_date='2026-03-31')
-    original = evidence(env)
+    original = evidence(env, body=text.encode())
     for row in rows:
         publish_revision('RETURN', row['share_code'] + ':2025Y', row, original, observed_at=SLOT)
     result = pool('annual', at=SLOT)
     assert result['periods']['annual']['period'] == '2025Y'
     assert result['periods']['quarter'] is None
     c = next(r for r in result['rows'] if r['code'] == '007976')
-    assert c['comparison']['report']['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+    assert c['comparison']['report']['reason'] == reason
     assert c['comparison']['nav_return_pct'] is None
     assert next(r for r in result['rows'] if r['code'] == '027784')['comparison']['nav_return_pct'] is None
+    if not inception_only:
+        legacy = dict(next(row for row in rows if row['share_code'] == '007976'),
+                      reason='FULL_PERIOD_RETURN_MISSING')
+        old = publish_revision('RETURN', '007976:2025Y', legacy, original, observed_at=SLOT)
+        monkeypatch.setattr('pam.market.fund_return_parsers.extract_report_pdf', bytes.decode)
+        assert replay_revision(old, env['store'].read) == legacy
 
 
 def report_catalogue(instance=1609164, *, empty=False):

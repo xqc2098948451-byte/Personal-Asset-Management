@@ -286,7 +286,11 @@ def replay_revision(row, read_body, *, texts=None):
     elif row.kind == 'FEE':
         expected = parse_fee(row.key, text(), row=p['catalog_row'], body_sha256=evidence.body_id)
     elif row.kind == 'RETURN':
-        values = parse_report(p['parent_code'], p['period'], text(True), publication_date=p['publication_date'])
+        # Old immutable rows used the missing-period reason for unmatched
+        # tables. Replay that exact historical encoding while still checking
+        # all original fields and distinguishing truly ambiguous tables.
+        values = parse_report(p['parent_code'], p['period'], text(True), publication_date=p['publication_date'],
+            _legacy_missing_reason=p['status'] == 'PENDING' and p['reason'] == 'FULL_PERIOD_RETURN_MISSING')
         expected = next(v for v in values if v['share_code'] == p['share_code'])
     elif row.kind == 'BENCHMARK':
         from .fund_return_models import FundReturnEvidence

@@ -258,6 +258,7 @@ def test_monitor_reads_all_installed_definitions_without_phantom_jobs(env,monkey
 
 
 def test_initial_report_identity_then_nav_survives_independent_sge_failure(env,monkeypatch):
+    from pam.core.transactions import require_short_write_transaction, run_short_write
     from pam.market import gold_scope,gold_collectors,gold_initial
     from pam.jobs.models import SystemSetting
     from pam.market.http import PublicResponse
@@ -267,8 +268,10 @@ def test_initial_report_identity_then_nav_survives_independent_sge_failure(env,m
     start=datetime(2026,11,9,7,17,23,tzinfo=timezone.utc)
     a=gold_initial.InitialActivity(start,start+timedelta(seconds=3000),('161116',),8,1,16*1024*1024,2,'a'*64)
     monkeypatch.setattr(gold_scope,'_value',gold_scope.expected_manifest())
-    SystemSetting.objects.create(key=gold_scope.KEY,version=1,value=gold_scope._value)
-    SystemSetting.objects.create(key=gold_initial.KEY,version=1,value=a.manifest())
+    with monkeypatch.context() as settings_clock:
+        settings_clock.setattr('django.utils.timezone.now', lambda: start)
+        SystemSetting.objects.create(key=gold_scope.KEY,version=1,value=gold_scope._value)
+        SystemSetting.objects.create(key=gold_initial.KEY,version=1,value=a.manifest())
     now=start
     for target in (gold_collectors,gold_initial):monkeypatch.setattr(target,'utc_now',lambda:now)
     monkeypatch.setattr('pam.jobs.collection_context.utc_now',lambda:now)
@@ -288,7 +291,8 @@ def test_initial_report_identity_then_nav_survives_independent_sge_failure(env,m
             elif request.kind=='document':body=(FIXTURES/'1609164.pdf').read_bytes()
             else:body=(FIXTURES/'161116.html').read_bytes()
             return PublicResponse(body,{'content-type':'application/pdf' if request.kind=='document' else 'text/html'},request.url.replace('https:','http:'),now)
-    result=gold_initial.run_initial(a,store=env['store'],owners=env['owners'],guard=lambda:None,write_guard=lambda:None,transport=Reader())
+    result=gold_initial.run_initial(a,store=env['store'],owners=env['owners'],
+        guard=lambda:run_short_write(lambda:None),write_guard=require_short_write_transaction,transport=Reader())
     assert result['results']['fees']['published']==0
     assert result['results']['returns']['published']==1
     assert result['results']['returns']['failed']>=1
@@ -321,12 +325,14 @@ def test_initial_report_identity_then_nav_survives_independent_sge_failure(env,m
 @pytest.mark.parametrize('initial_first',[False,True])
 def test_initial_and_normal_fee_claim_share_atomic_parent_local_day(env,monkeypatch,initial_first):
     from pam.market import gold_collectors,gold_initial
+    from pam.jobs.models import SystemSetting
     from pam.market.fund_return_models import FundReturnAttempt
     from tests.integration.test_gold_data import setup_collection
     setup_collection(monkeypatch,'160719')
     normal_slot=datetime(2026,11,9,10,tzinfo=timezone.utc)
     start=normal_slot+timedelta(seconds=1)
     activity=gold_initial.InitialActivity(start,start+timedelta(seconds=3000),('160719',),1,0,1024,0,'a'*64)
+    SystemSetting.objects.create(key=gold_initial.KEY,version=1,value=activity.manifest())
     monkeypatch.setattr(gold_collectors,'utc_now',lambda:start)
     args=dict(store=env['store'],guard=lambda:None,write_guard=lambda:None)
     normal=gold_collectors._Run('fee',slot=normal_slot,**args)

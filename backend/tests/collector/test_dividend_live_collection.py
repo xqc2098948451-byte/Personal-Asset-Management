@@ -117,6 +117,123 @@ def test_publication_keeps_wire_guard_outside_short_write(env, monkeypatch):
     assert 'wire' in checks and 'write' in checks
 
 
+@pytest.mark.parametrize('phase', ('begin', 'commit'))
+def test_transient_sqlite_lock_after_response_retries_save_without_refetch(env, monkeypatch, phase):
+    from django.db import OperationalError, connection
+    from pam.market import dividend_data_store, dividend_live_collection, dividend_live_scope
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.fund_return_models import FundReturnAttempt, FundReturnResult
+    from pam.market.models import Observation
+
+    monkeypatch.setattr(dividend_live_scope, 'slot_parents', lambda slot: ('009051',))
+    monkeypatch.setattr(dividend_live_collection, 'utc_now', lambda: SLOT)
+    holder = sqlite3.connect(env['db'])
+    lock_errors = []
+
+    class LockedResponse(Reader):
+        def get(self, request, *, guard):
+            response = super().get(request, guard=guard)
+            if phase == 'begin':
+                holder.execute('BEGIN IMMEDIATE')
+            return response
+
+    def release_after_busy(execute, sql, params, many, context):
+        try:
+            return execute(sql, params, many, context)
+        except OperationalError as exc:
+            if holder.in_transaction and sql == 'BEGIN IMMEDIATE':
+                lock_errors.append(exc.__cause__.sqlite_errorcode)
+                holder.rollback()
+            raise
+
+    if phase == 'commit':
+        publish = dividend_data_store.publish_revision
+        commit = connection.commit
+
+        def hold_shared_read(*args, **kwargs):
+            holder.execute('BEGIN')
+            holder.execute('SELECT id FROM market_dividenddatarevision').fetchone()
+            return publish(*args, **kwargs)
+
+        def release_after_commit_busy():
+            try:
+                return commit()
+            except OperationalError as exc:
+                if holder.in_transaction:
+                    lock_errors.append(exc.__cause__.sqlite_errorcode)
+                    holder.rollback()
+                raise
+
+        monkeypatch.setattr(dividend_data_store, 'publish_revision', hold_shared_read)
+        monkeypatch.setattr(connection, 'commit', release_after_commit_busy)
+
+    reader = LockedResponse(detail('009051'))
+    with connection.cursor() as cursor:
+        previous_timeout = cursor.execute('PRAGMA busy_timeout').fetchone()[0]
+        cursor.execute('PRAGMA busy_timeout=5')
+    try:
+        with connection.execute_wrapper(release_after_busy):
+            outcome = run_collection(slot=SLOT, codes=new_codes(), store=env['store'],
+                owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=reader)
+    finally:
+        holder.close()
+        with connection.cursor() as cursor:
+            cursor.execute(f'PRAGMA busy_timeout={previous_timeout}')
+    assert lock_errors == [sqlite3.SQLITE_BUSY]
+    assert outcome['accepted'] == 3 and outcome['failed'] == 0
+    assert reader.calls == FundReturnAttempt.objects.count() == FundReturnResult.objects.count() == 1
+    assert FundReturnResult.objects.get().status == 'SUCCEEDED'
+    assert Observation.objects.count() == 3
+    assert DividendDataRevision.objects.filter(kind='PROFILE').count() == 1
+
+
+def test_nav_evidence_save_rechecks_fence_after_database_contention(env, monkeypatch):
+    from django.db import OperationalError, connection
+    from pam.market import dividend_live_collection as collector, dividend_live_scope
+    from pam.market.fund_return_models import FundReturnEvidence
+    from pam.market.models import Observation, RawMarketEvidence
+
+    monkeypatch.setattr(dividend_live_scope, 'slot_parents', lambda slot: ('009051',))
+    monkeypatch.setattr(collector, 'utc_now', lambda: SLOT)
+    holder = sqlite3.connect(env['db'])
+    archive, revoked = collector.archive, False
+
+    def hold_before_archive(*args, **kwargs):
+        holder.execute('BEGIN IMMEDIATE')
+        return archive(*args, **kwargs)
+
+    def revoke_after_busy(execute, sql, params, many, context):
+        nonlocal revoked
+        try:
+            return execute(sql, params, many, context)
+        except OperationalError as exc:
+            if holder.in_transaction and sql == 'BEGIN IMMEDIATE':
+                assert exc.__cause__.sqlite_errorcode == sqlite3.SQLITE_BUSY
+                holder.rollback()
+                revoked = True
+            raise
+
+    def writing():
+        if revoked:
+            raise ValueError('TEST_DATABASE_FENCE_LOST')
+
+    monkeypatch.setattr(collector, 'archive', hold_before_archive)
+    reader = Reader(detail('009051'))
+    with connection.cursor() as cursor:
+        previous_timeout = cursor.execute('PRAGMA busy_timeout').fetchone()[0]
+        cursor.execute('PRAGMA busy_timeout=5')
+    try:
+        with connection.execute_wrapper(revoke_after_busy), pytest.raises(ValueError, match='TEST_DATABASE_FENCE_LOST'):
+            run_collection(slot=SLOT, codes=new_codes(), store=env['store'], owners=env['owners'],
+                guard=lambda: None, write_guard=writing, transport=reader)
+    finally:
+        holder.close()
+        with connection.cursor() as cursor:
+            cursor.execute(f'PRAGMA busy_timeout={previous_timeout}')
+    assert revoked and reader.calls == FundReturnEvidence.objects.count() == 1
+    assert not RawMarketEvidence.objects.exists() and not Observation.objects.exists()
+
+
 @pytest.mark.parametrize('failure', ('expired', 'fence_lost'))
 def test_profile_save_rechecks_window_and_database_fence(env, monkeypatch, failure):
     from pam.market import dividend_live_collection as c, dividend_live_scope, dividend_data_store as d

@@ -22,7 +22,7 @@ from .eid_transport import EIDHTTP
 from .fund_announcements import extract_pdf
 from .fund_return_store import archive_evidence
 from pam.jobs.calendar_collection_policy import effective_deadline
-from . import fee_monthly_policy as monthly
+from . import dividend_fee_scope, fee_monthly_policy as monthly
 
 
 MAX_PARENTS_PER_SLOT = 14
@@ -44,9 +44,8 @@ def publish_revision(kind, key, payload, evidence, **kwargs):
 
 
 def _live_check():
-    from .dividend_fee_scope import require_live_setting, recheck_config
-    recheck_config()
-    require_live_setting()
+    dividend_fee_scope.recheck_config()
+    dividend_fee_scope.require_live_setting()
 
 
 def _request_key(request):
@@ -128,6 +127,9 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
         _live_check()
         if progress:
             monthly.calendar.recheck_config();monthly.calendar.require_live_setting()
+        check_window()
+
+    def check_window():
         if not slot <= utc_now() < effective_deadline('dividend-fees', slot):
             raise ValueError('DIVIDEND_FEE_WINDOW_EXPIRED')
 
@@ -140,15 +142,22 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
 
     def writing():
         write_guard()
-        _live_check()
+        dividend_fee_scope.require_live_setting()
+
     def business_writing():
-        check()
+        check_window()
         writing()
+        if progress:
+            monthly.calendar.require_live_setting()
 
     def finish(attempt, evidence, *, status, reason):
+        business = progress is not None and status != 'FAILED'
+        if business:
+            check()
+        else:
+            _live_check()
         def save():
-            if progress and status != 'FAILED':check()
-            writing()
+            (business_writing if business else writing)()
             FundReturnResult.objects.create(attempt=attempt, evidence=evidence,
                 status=status, reason='FUND_RETURN_' + reason, completed_at=utc_now())
         run_short_write(save)
@@ -161,7 +170,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
         # A duplicate invocation consumes neither another request nor a new
         # cached parse. The unique slot claim also closes concurrent overlap.
         def claim():
-            writing()
+            business_writing()
             if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
                 return None
             return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=utc_now())
@@ -192,6 +201,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                 raise ValueError('DIVIDEND_FEE_RESPONSE_BINDING')
             # Capture before interpretation, including unreadable PDFs and
             # malformed catalogues. Failed parsing keeps the evidence FK.
+            _live_check()
             evidence = archive_evidence(body=response.body, url=url,
                 captured_at=response.fetched_at, store=store, write_guard=writing)
             return attempt, evidence, False
@@ -222,8 +232,10 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
         if FundReturnAttempt.objects.filter(request_key__startswith=PREFIX + 'summary/' + parent + '/',
                                              slot_at=slot).exists():
             continue
-        if progress and not progress.claim(sorted(due_codes[parent]),changed=signals[parent]['changed']):
-            continue
+        if progress:
+            check()
+            if not progress.claim(sorted(due_codes[parent]),changed=signals[parent]['changed']):
+                continue
         item = get(DividendEIDRequest('summary', parent, start=checked_on - timedelta(days=366),
                                      end=checked_on, offset=0))
         if item is not None:
@@ -236,7 +248,9 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                 finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_CATALOG_INVALID')
             else:
                 finish(attempt, evidence, status='SUCCEEDED', reason='DIVIDEND_FEE_CATALOG_PARSED')
-                if progress:progress.remember_versions(parent,store.read(evidence.body_id))
+                if progress:
+                    check()
+                    progress.remember_versions(parent,store.read(evidence.body_id))
                 catalogs.append((parent, total, rows))
         if getattr(reader, 'blocked', False):
             return final_totals()
@@ -262,7 +276,9 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                 break
             else:
                 finish(attempt, evidence, status='SUCCEEDED', reason='DIVIDEND_FEE_CATALOG_PARSED')
-                if progress:progress.remember_versions(parent,store.read(evidence.body_id))
+                if progress:
+                    check()
+                    progress.remember_versions(parent,store.read(evidence.body_id))
         if not complete or len(rows) != total:
             continue
         needed = due_codes[parent] if progress else {code for code, identity in scope['shares'].items() if identity['parent_code'] == parent}
@@ -311,13 +327,14 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                         raise ValueError('DIVIDEND_FEE_CATALOG_REGRESSION')
                     if previous is None or previous.payload != fee:
                         if previous is None or previous.payload['publication_date'] <= fee['publication_date']:
-                            business_writing()
+                            check()
                             publish_revision('FEE', code, fee, evidence, observed_at=utc_now(), write_guard=business_writing)
                             if fee['comprehensive_rate'] is not None:
                                 totals['published'] += 1
                     if fee['comprehensive_rate'] is None:
                         totals['pending'] += 1
                     elif progress:
+                        check()
                         progress.succeed(code,document_url=evidence.request_url,
                             document_codes=document_shares[evidence.body_id])
                     resolved.add(code)
@@ -357,10 +374,12 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
 
     def writing():
         write_guard()
-        _live_check()
+        dividend_fee_scope.require_live_setting()
 
     def claim():
         writing()
+        if not slot <= utc_now() < effective_deadline('dividend-fees', slot):
+            raise ValueError('DIVIDEND_FEE_WINDOW_EXPIRED')
         key = PREFIX + 'round'
         if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
             return None
@@ -378,6 +397,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
         # UNCHANGED means a completed checking opportunity, never proof that
         # every scoped share now has an available numerical fee.
         failed = totals is None or totals['failed'] > 0
+        _live_check()
         def save():
             writing()
             FundReturnResult.objects.create(attempt=attempt, completed_at=utc_now(),

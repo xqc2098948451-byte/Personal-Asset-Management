@@ -104,6 +104,25 @@ def test_dividend_forward_window_accepts_16_minutes(env, setup_collector, forwar
     assert result['attempted'] == 0
 
 
+def test_dividend_monthly_fee_publishes_under_scheduler_wire_fence(env, setup_collector, forward, monkeypatch):
+    from pam.core.transactions import require_short_write_transaction, run_short_write
+    from pam.market import dividend_data_store
+    from pam.market.fund_return_models import FundReturnResult
+
+    collector, row, _ = setup_collector
+    monkeypatch.setattr(collector, 'publish_revision', dividend_data_store.publish_revision)
+    monkeypatch.setattr(collector, 'latest_revision', dividend_data_store.latest_revision)
+    reader = Reader({'009051': [row]})
+    result = collector.run_collection(slot=SLOT, parents=('009051',), store=env['store'],
+        guard=lambda: run_short_write(lambda: None), write_guard=require_short_write_transaction,
+        transport=reader)
+    fee = dividend_data_store.latest_revision('FEE', '009051', reader.fetched_at)
+    assert result['published'] == 1 and result['failed'] == 0
+    assert result['monthly_pending'] == len(collector.catalog()['shares']) - 1
+    assert fee.payload['comprehensive_rate'] == '0.2'
+    assert FundReturnResult.objects.filter(reason='FUND_RETURN_DIVIDEND_FEE_PARSED').exists()
+
+
 def test_regressed_dividend_document_never_completes_month(env, setup_collector, forward):
     collector, row, revisions = setup_collector
     revisions['009051'] = dict(publication_date='2026-10-01')

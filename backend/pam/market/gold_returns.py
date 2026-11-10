@@ -174,7 +174,7 @@ def make_return_payload(row, publication_date, metadata):
         publication_date=publication_date, **metadata)
 
 
-def parse_report(parent, period, text, *, publication_date):
+def parse_report(parent, period, text, *, publication_date, _legacy_missing_reason=False):
     value = compact(text)
     if any(token in value[:2500] for token in ('报告摘要', '提示性公告')):
         raise ValueError('GOLD_FULL_REPORT_REQUIRED')
@@ -190,6 +190,13 @@ def parse_report(parent, period, text, *, publication_date):
     scope = {code: dict(row, target_index='GOLD') for code, row in catalog()['shares'].items()}
     metadata = benchmark_metadata(text, period)
     rows = parse_domestic_report(parent, period, text, shares=scope, include_benchmark=True)
+    # Translate shared parser diagnostics to the existing gold API contract.
+    # An unrecognized table is not evidence of a short reporting period.
+    reasons = {'REPORT_PERIOD_NOT_COVERED': 'FULL_PERIOD_RETURN_MISSING',
+               'REPORT_TABLE_LAYOUT_UNSUPPORTED': ('FULL_PERIOD_RETURN_MISSING'
+                   if _legacy_missing_reason else 'AMBIGUOUS_REPORT_TABLE')}
+    for row in rows:
+        row['reason'] = reasons.get(row['reason'], row['reason'])
     return [make_return_payload(row, publication_date, metadata) for row in rows]
 
 

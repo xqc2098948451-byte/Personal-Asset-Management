@@ -18,16 +18,22 @@ from .observations import select_latest
 from .registry import register_source
 
 
+def _save_with_lock_retry(callback):
+    # Retry a fully rolled-back database write once. HTTP, parsing and body
+    # staging stay outside these callbacks; a committed slot claim is never repeated.
+    return run_short_write(callback, idempotent=True, max_attempts=2)
+
+
 def publish_nav(code, nav, body, response, *, store, manager, write_guard):
     """One source observation per exact share; a changed same-day value stays a conflict."""
     contract = resolve_contract(code)
     if (nav.instrument, nav.share_class, nav.currency) != (code, contract.share_class, 'CNY'):
         raise ValueError('DIVIDEND_NAV_IDENTITY')
-    source = run_short_write(lambda: (write_guard(), register_source(contract.spec))[1])
+    source = _save_with_lock_retry(lambda: (write_guard(), register_source(contract.spec))[1])
     evidence = archive(source, store, body, fetched_at=response.fetched_at,
                        mime_type=response.headers['content-type'],
                        request_path=contract.spec.paths[0], parser_version=PARSER,
-                       as_of_date=nav.as_of_date)
+                       as_of_date=nav.as_of_date, write_guard=write_guard, _commit=_save_with_lock_retry)
     digest = sha256(canonical(nav.payload()).encode()).hexdigest()
 
     def save():
@@ -54,7 +60,7 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
             validation_status='NOT_VALIDATED')
         return row, selection.status
 
-    return run_short_write(save)
+    return _save_with_lock_retry(save)
 
 
 def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=None):
@@ -98,11 +104,11 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
         request = DividendEIDRequest('detail', parent)
         key = 'dividend-nav/' + parent
         def claim():
-            write_guard()
+            business_writing()
             if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
                 return None
             return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=utc_now())
-        attempt = run_short_write(claim)
+        attempt = _save_with_lock_retry(claim)
         if attempt is None:
             continue
         totals['attempted'] += 1
@@ -117,10 +123,12 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
             if not attempt.claimed_at <= response.fetched_at <= utc_now():
                 raise ValueError('DIVIDEND_NAV_RESPONSE_TIME')
             evidence = archive_evidence(body=response.body, url=response.url,
-                captured_at=response.fetched_at, store=store, write_guard=write_guard)
+                captured_at=response.fetched_at, store=store, write_guard=write_guard,
+                _commit=_save_with_lock_retry)
             payload = profile_from_detail(parent, response.body, observed_on=today)
             check()
-            publish_revision('PROFILE', parent, payload, evidence, observed_at=utc_now(), write_guard=business_writing)
+            publish_revision('PROFILE', parent, payload, evidence, observed_at=utc_now(),
+                             write_guard=business_writing, _commit=_save_with_lock_retry)
             navs = exact_navs(parent, response.body, observed_on=today)
             if not navs:
                 raise ValueError('DIVIDEND_NAV_PARENT_EMPTY')
@@ -147,7 +155,7 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
                       else 'FUND_RETURN_DIVIDEND_NAV_ACCEPTED')
             FundReturnResult.objects.create(attempt=attempt, status='FAILED' if failure else 'SUCCEEDED',
                 reason=reason, evidence=evidence, completed_at=utc_now())
-        run_short_write(finish)
+        _save_with_lock_retry(finish)
         if getattr(reader, 'blocked', False):
             break
     return totals

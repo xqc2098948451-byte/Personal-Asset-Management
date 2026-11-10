@@ -75,6 +75,9 @@ class _Run:
         self.guard()
         gold_scope.recheck_config()
         gold_scope.require_live_setting()
+        self.check_window()
+
+    def check_window(self):
         if not self.slot <= utc_now() < self.until:
             raise ValueError('GOLD_WINDOW_EXPIRED')
 
@@ -83,8 +86,18 @@ class _Run:
         gold_scope.require_live_setting()
 
     def business_writing(self):
-        self.check()
+        # The wire guard starts its own fenced transaction. Recheck only
+        # time and database authority after acquiring the writer lock.
+        self.check_window()
         self.writing()
+        if self.initial:
+            from .gold_initial import require_live_setting
+            require_live_setting(self.initial.activity)
+
+    def publish_revision(self, kind, key, payload, evidence):
+        self.check()
+        return publish_revision(kind, key, payload, evidence, observed_at=utc_now(),
+                                write_guard=self.business_writing)
 
     def ordered(self):
         from .fund_return_models import FundReturnAttempt
@@ -96,6 +109,7 @@ class _Run:
 
     def claim(self, key):
         from .fund_return_models import FundReturnAttempt
+        self.check()
         def save():
             self.business_writing()
             attempts = FundReturnAttempt.objects.filter(request_key=key)
@@ -243,7 +257,7 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
                 profile = profile_from_detail(parent, body, observed_on=run.today)
                 previous = latest_revision('PROFILE', parent, utc_now())
                 changed = previous is None or previous.payload != profile
-                publish_revision('PROFILE', parent, profile, evidence, observed_at=utc_now(), write_guard=run.business_writing)
+                run.publish_revision('PROFILE', parent, profile, evidence)
                 navs = exact_navs(parent, body, observed_on=run.today)
                 if not navs:
                     raise ValueError('GOLD_NAV_PARENT_EMPTY')
@@ -261,6 +275,7 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
                             source__version=contract.spec.version, semantic_key=contract.key, as_of_date=nav.as_of_date,
                             payload_hash=sha256(canonical(nav.payload()).encode()).hexdigest()).exists():
                         changed = True
+                    run.check()
                     row, status = publish_nav(code, nav, body, response, store=store, manager=manager, write_guard=run.business_writing)
                     if status != 'ACCEPTED':
                         raise ValueError('GOLD_NAV_CONFLICT')
@@ -374,9 +389,9 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                         continue
                     for code in sorted(matching):
                         identity = identity_from_summary(code, text, row=entry)
-                        publish_revision('PROFILE', 'share:' + code, identity, evidence, observed_at=utc_now(), write_guard=run.business_writing)
+                        run.publish_revision('PROFILE', 'share:' + code, identity, evidence)
                         payload = parse_fee(code, text, row=entry, body_sha256=evidence.body_id)
-                        publish_revision('FEE', code, payload, evidence, observed_at=utc_now(), write_guard=run.business_writing)
+                        run.publish_revision('FEE', code, payload, evidence)
                         run.totals['published'] += 1
                     pending -= matching
                     run.finish(attempt, evidence, 'UNCHANGED' if cached else 'SUCCEEDED', 'FEE_PARSED')
@@ -466,10 +481,8 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
                             identity_failed = True
                             run.totals['identity_pending'] += 1
                             continue
-                        publish_revision('PROFILE', 'share:' + payload['share_code'], identity, report,
-                                         observed_at=utc_now(), write_guard=run.business_writing)
-                        publish_revision('RETURN', payload['share_code'] + ':' + period, payload, report,
-                                         observed_at=utc_now(), write_guard=run.business_writing)
+                        run.publish_revision('PROFILE', 'share:' + payload['share_code'], identity, report)
+                        run.publish_revision('RETURN', payload['share_code'] + ':' + period, payload, report)
                         run.totals['published'] += 1
                     ok = not identity_failed and any(p['status'] == 'AVAILABLE' for p in payloads)
                     run.finish(parsing, report, ('UNCHANGED' if cached else 'SUCCEEDED') if ok else 'FAILED',
@@ -554,5 +567,4 @@ def _run_benchmarks(run):
             payload = benchmark_payload(period, base_date=first['date'], base_value=first['value'],
                                         end_date=last['date'], end_value=last['value'])
             payload['base_evidence_id'] = str(base.pk)
-            publish_revision('BENCHMARK', 'Au99.99:' + period, payload, final,
-                             observed_at=utc_now(), write_guard=run.business_writing)
+            run.publish_revision('BENCHMARK', 'Au99.99:' + period, payload, final)

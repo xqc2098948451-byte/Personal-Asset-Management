@@ -63,7 +63,7 @@ def setup_collector(env, monkeypatch):
     monkeypatch.setattr(collector, 'DividendEIDRequest', Request)
     monkeypatch.setattr(collector, 'catalog', lambda: scope)
     monkeypatch.setattr(collector, 'utc_now', lambda: SLOT + timedelta(seconds=30))
-    monkeypatch.setattr(collector, '_live_check', lambda: None)
+    monkeypatch.setattr(collector.dividend_fee_scope, 'require_live_setting', lambda: None)
     revisions = {}
     monkeypatch.setattr(collector, 'latest_revision', lambda kind, code, at:
                         SimpleNamespace(payload=revisions[code]) if code in revisions else None)
@@ -275,7 +275,7 @@ def test_public_request_catalogue_and_fee_revision_integrate_without_admission_s
     monkeypatch.setattr(collector, 'catalog', lambda: dict(
         parents={'009051': complete['parents']['009051']},
         shares={code: row for code, row in complete['shares'].items() if row['parent_code'] == '009051'}))
-    monkeypatch.setattr(collector, '_live_check', lambda: None)
+    monkeypatch.setattr(collector.dividend_fee_scope, 'require_live_setting', lambda: None)
     monkeypatch.setattr(collector, 'utc_now', lambda: SLOT + timedelta(seconds=30))
     monkeypatch.setattr(collector, 'extract_pdf', lambda body:
                         (FIXTURES / '009051.txt').read_text(encoding='utf-8'))
