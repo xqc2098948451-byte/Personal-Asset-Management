@@ -169,8 +169,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 15,
-      "summary": "11-10监控问题优先本地完成：当前问题置顶，先按问题级别、再按日期分组，正常/等待默认收起。95定向/3浏览器、定向lint/类型/build通过；本次未部署，既有01bd44c线上证据仍截止11-09，History/后端不改。",
+      "revision": 16,
+      "summary": "11-10监控问题优先09201ad已静态发布：当前问题置顶，级别优先/同类日期倒序，正常等待默认收起。95定向/3浏览器及64发布控制通过；20公网路径/资源与登录只读顺序复验通过，History/后端不改，来源问题保留。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -188,11 +188,12 @@
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
+        "docs/evidence/monitor-priority-20261110.json"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PENDING",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -207,8 +208,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 9,
-      "summary": "11-09早前保护恢复与旧STOP/失败保留，3core/5timer及lease101、DB完整性正常，S/E不变。晚间体验UI仅切Caddy静态root；一次切换失败已退回原站并保留三次Caddy重启，新UUID发布成功。backend/备份/UNKNOWN及Gate边界不改。",
+      "revision": 10,
+      "summary": "11-10仅监控UI静态root切换，精确独审/64控制测试及真实同Invocation完成证据通过；3core/5timer、原7角色manifest和资源封签、租约102保持，STOP不存在。备份UNKNOWN/既有失败/试运行期限与40/44、WU042边界不变。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -230,12 +231,13 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-10",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json"
+          "docs/evidence/product-experience-repair-20261109.json",
+          "docs/evidence/monitor-priority-20261110.json"
         ]
       }
     },
@@ -326,15 +328,15 @@
     },
     {
       "id": "owner-monitor-priority-20261110",
-      "summary": "监控有问题的信息提前展示；当前问题位于运行概况前，问题级别优先，同类保留日期分组。仅本地前端排序，本轮未部署或更改来源状态。",
+      "summary": "监控问题先展示，级别优先、同类日期分组；后续明确授权发布，11-10仅静态切换已完成公网只读复验。未改变来源状态认定或采集，History不改。",
       "refs": [
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ]
     }
   ],
   "delivery": {
-    "as_of": "2026-11-09",
-    "summary": "体验前端01bd44c已静态发布并通过20公网TLS/资源/认证路径及已登录只读复验；web等保留4d4a5ece、scheduler保留8aaba7f4不同manifest。3core/5timer/lease101/DB检查正常；旧失败、备份UNKNOWN、40/44/WU042与S/E保持，未新增Gate通过。",
+    "as_of": "2026-11-10",
+    "summary": "监控前端09201ad于11-10静态发布，20公网TLS/资源和已登录问题排序复验通过；仅重启Caddy，web保留4d4a5ece、scheduler8aaba7f4不同manifest。3core/5timer/租约102与STOP无触发已验；旧失败、备份UNKNOWN、40/44/WU042和S/E保持。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -346,7 +348,8 @@
       "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
       "docs/evidence/financial-release-20261108.json",
       "docs/evidence/product-experience-repair-20261109.json",
-      "docs/evidence/abc-dividend-repair-20261109.json"
+      "docs/evidence/abc-dividend-repair-20261109.json",
+      "docs/evidence/monitor-priority-20261110.json"
     ]
   },
   "open_work": [
@@ -401,8 +404,8 @@
     },
     {
       "id": "monitor-priority-release",
-      "status": "PENDING",
-      "summary": "11-10监控问题优先改动已本地验证，尚未部署；实际线上来源状态未在本轮重验。",
+      "status": "DEPLOYED",
+      "summary": "11-10监控问题优先09201ad普通推送main并静态发布；95定向/3隔离浏览器、64发布控制及独审通过，20公网路径/资源和登录只读顺序已验，协调窗口已释放。来源与备份故障本轮未修，不关机。",
       "refs": [
         "docs/evidence/monitor-priority-20261110.json"
       ]
@@ -457,7 +460,7 @@
       "frontend": "4932d2dafaa5a8f865319433f8d2da796213d6ab1568b51a705fc95be80a9479",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "a5606cfc2973069eb1b98c47b60e650159c097ea01bab0ad5ae0f98eb5bf6bff"
+      "references": "06991d6ed0de66dce63149ee6a99b51165b89fdefa25e9382e23d82dee7e7cf4"
     }
   }
 }
