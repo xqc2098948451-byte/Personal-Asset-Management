@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 19,
-      "summary": "农行诊断source8ffe420/b2c3e9dc已发布，12:30原自然槽现场验证日志/准确分类通过；实采仍DATE_PICK界面超时且未发送报价查询，更新UNKNOWN，不能称无新信息。仅ABC测试版，不扩其它来源/额度；旧报价保留。",
+      "revision": 20,
+      "summary": "农行诊断source8ffe420/b2c3e9dc已发布且原12:30轮诊断验证通过；Owner截图证实11-10报价已发布、可见报价时间11:23:27。采集器自身仍DATE_PICK超时/未发查询，自动核验UNKNOWN；故障在采集端，不归因上游未发布。其它来源/额度不扩。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -363,7 +363,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-10",
-    "summary": "11-10农行诊断测试版七角色及UI同8ffe420/b2c3e9dc已发布，12:30自然失败轮次诊断/API/解码通过；实际报价仍日期选择超时，未发送查询。3core/5timer/lease105/DB正常；旧采集/备份缺口与40/44/WU042/S/E保持。",
+    "summary": "农行诊断试点七角色及UI8ffe420/b2c3e9dc已发布、12:30现场诊断/API/解码通过；Owner截图确认上游11-10报价已发布，采集仍DATE_PICK超时/未发查询。原3core/5timer/lease105/DB、旧来源/备份缺口及40/44/WU042/S/E保持。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -452,7 +452,7 @@
     {
       "id": "abc-quote-source-date-pick",
       "status": "PARTIAL",
-      "summary": "诊断试点已发布且原自然槽现场验证；QUOTE采集仍在DATE_PICK超时，新信息有无未知。后续仅针对日期选择技术问题修复，不扩其它采集器、不追加请求。",
+      "summary": "Owner截图确认11-10农行已发布报价；采集器自身仍日期选择超时且未发送查询，自动核验UNKNOWN。待取得当前日期控件的定向证据并修复；不把外部截图伪装成自动采集成功，不追加请求或推广其它来源。",
       "refs": [
         "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
         "docs/evidence/abc-quote-diagnostics-20261110.json"
@@ -508,7 +508,7 @@
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "21df1d90480f5184fa9659435e6444f353c9a1b2835da46468790c0360d7631a"
+      "references": "f64e95644417a0676496286884912dd3a81b8a7cc04ee2ebeded332208e00639"
     }
   }
 }

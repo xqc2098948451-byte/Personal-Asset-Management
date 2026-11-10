@@ -70,5 +70,21 @@
     "receipt_sha256": "78bb65c9362d561b34edac1f431e17944628b7ca27f456431a3b2768ea2074d1",
     "api_receipt_sha256": "0536c7d9d24262e0910ef93b288b6ac2fb2f05c01a5c091e5c033ca8fec8d2ee",
     "decoder_receipt_sha256": "28c96e71ca5fc48a9db4fcf47fc3fe5c8f04d3d0a8c21f5785199fe317495434"
+  },
+  "owner_publication_confirmation": {
+    "recorded_at": "2026-11-10T04:39:20.061008+00:00",
+    "evidence_type": "OWNER_PROVIDED_PUBLIC_PAGE_SCREENSHOT",
+    "screenshot_sha256": "86988bfe3700d44c9bb1151668d6b7ea59b2307acde927e780f00eedb00f4f84",
+    "page_url": "https://www.chinabond.com.cn/xxwsy/gtyw/gtyw_ltszq/ltszq_xqbj/",
+    "bank_code": "0002",
+    "quote_business_date": "2026-11-10",
+    "visible_quote_time": "11:23:27",
+    "first_publication_at": null,
+    "publication_observation": "VISIBLE_QUOTES_EXIST",
+    "collector_update_state": "UNKNOWN",
+    "collector_failure": "DATE_PICK_UI_TIMEOUT",
+    "independently_fetched": false,
+    "additional_source_requests": 0,
+    "statement": "Upstream publication is externally confirmed; the failed collector did not establish its own query/response evidence. No automatic run is reclassified."
   }
 }
