@@ -49,10 +49,10 @@ Files: `backend/pam/market/quote_navigation.py`、`backend/tests/collector/test_
 
 ### Task 4: 发布后当前任务内观察
 
-- [ ] 只读观察发布后的原合法ABC槽，不另建自动化、不手工补槽；核同一次run/attempt/slot。
-- [ ] 核报价请求/响应及完整校验、正式publication、业务日11-10推进、当前报价与Owner只读API实际解码；历史失败保留。
-- [ ] 再观察下一原轮次确认稳定成功/真实UNCHANGED；若仍失败按新阶段证据继续定位，不凭进程正常结案。
-- [ ] 推送main并更新项目进度、PROJECT_CONTEXT、私有账本和当前override；40/44/WU042/Gates/S/E不变。
+- [x] 只读观察发布后的原合法ABC槽，不另建自动化、不手工补槽；核同一次run/attempt/slot。
+- [x] 核报价请求/响应及完整校验、正式publication、业务日11-10推进、当前报价与Owner只读API实际解码；历史失败保留。
+- [x] 再观察下一原轮次确认稳定成功/真实UNCHANGED；若仍失败按新阶段证据继续定位，不凭进程正常结案。
+- [x] 推送main并更新项目进度、PROJECT_CONTEXT、私有账本和当前override；40/44/WU042/Gates/S/E不变。
 
 
 ### Task 5: 自然轮发现的实际存储阻断
@@ -62,7 +62,7 @@ Files: `backend/pam/market/quote_navigation.py`、`backend/tests/collector/test_
 - [x] 闭集存储/锁typed诊断RED/GREEN，60项相关定向通过，源码独审。
 - [x] 新精确独审操作在既有storage_lock内验证0引用/内容SHA、同盘noreplace/fsync隔离保留两文件；不删除、publish/reconcile或DML。
 - [x] 只前移scheduler安全分类；其余角色/UI保留。
-- [ ] 观察后续原合法槽真实正式入库、再观察一轮，校验API/前端投影，记录实际局限。
+- [x] 观察后续原合法槽真实正式入库、再观察一轮，校验API/前端投影，记录实际局限。
 
 
 ### Task 6: 准入只读锁竞争与精确保护恢复
@@ -70,8 +70,8 @@ Files: `backend/pam/market/quote_navigation.py`、`backend/tests/collector/test_
 - [x] 保留R2控制器DONE后实际scheduler读锁退出/STOP，按运行结果失败记账。
 - [x] guard全只读边界真实SQLite_BUSY/LOCKED最多3次重检，68相关定向含实际临时独占锁/STOP/到期变化，独立源码审查。
 - [x] R3仅初始STOP完整身份归档一次，停态native15handler/实际guard/生产bodyaudit、只scheduler包前移、3core5timer/新lease108/90秒/独审实际通过；新STOP始终保留。
-- [ ] 后续14:30/15:30两个原自然轮次的正式publication/业务日/当前报价确认。
-- [ ] 安全空档中的真实web首屏只读DTO与前端解码；不声称登录HTTPS完整E2E。
+- [x] 14:30真实PUBLISH失败保留；修复后15:30/16:30两个原自然轮的正式publication/业务日/当前报价通过。
+- [x] 安全空档中的真实web首屏只读DTO与前端解码；不声称登录HTTPS完整E2E。
 
 
 ### Task 7: 原自然轮发现worker发布语义键错误
@@ -79,4 +79,7 @@ Files: `backend/pam/market/quote_navigation.py`、`backend/tests/collector/test_
 - [x] 14:30原失败保留；226条/原文真实落库，PUBLISH无正式snapshot。
 - [x] 独审定位price_basis KeyError，RED2/132定向，固定单位只用于worker键且不改manifest。
 - [x] 新UUID仅scheduler包发布，实际collector.quote_store.publish方法封签，90秒跨心跳及末次DB后健康复核。
-- [ ] 后续两个原合法槽正式publication/业务日推进、真实首屏DTO与解码，旧失败不重写。
+- [x] 后续两个原合法槽正式publication/业务日推进、真实首屏DTO与解码，旧失败不重写。
+
+
+最终验收以736修复后的15:30/16:30两个原自然槽为准，先前13:30/14:30失败保留；未移动作业槽/额度或S/E。132相关定向、两正式入库与两实际首屏解码通过，完整浏览器/自然UNCHANGED/备份和正式WU/Gate不在本次通过结论内。

@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 29,
-      "summary": "农行15:30原自然槽12ed5599/gen109整轮成功：226只/452侧正式发布，业务日11-10，库存231含5旧fallback。真实web首屏50/50当日与前端解码通过（非登录HTTPS全E2E），16:30原槽待观察。仅scheduler736/187f修worker固定单位键，132相关/原生封签/90秒/独审通过，6角色UI8ffe不变；旧失败、备份UNKNOWN、40/44/WU042/S/E保持。",
+      "revision": 30,
+      "summary": "农行修复经15:30/16:30原自然轮通过：226/452与220/440正式发布，11-10；两首屏50/50及解码通过。仅scheduler736/187f、lease109，132定向；6角色UI8ffe、旧失败/备份UNKNOWN、40/44/WU042/S/E保持。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -177,8 +177,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 24,
-      "summary": "农行Owner只读诊断API、债券页与监控细因已发布；原12:30失败轮次的run/attempt/slot/查询日及实际TypeScript解码均通过。明确显示更新未知＋采集失败/日期选择超时；最新监控保留，其它来源和真实完整浏览器验收仍待。",
+      "revision": 25,
+      "summary": "web/UI保持8ffe。农行两成功run诊断及真实只读首屏/前端解码通过（50/50当日，2.017/2.068秒）；无静态改动。未全分页/登录HTTPS E2E，其它来源问题保留。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -226,8 +226,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 12,
-      "summary": "七运行角色同source8ffe420/b2c3e9dc前移，3core/5timer/lease105/DB核验通过；未运行新备份/crypto/恢复或修改资源、S/E，旧weekly pins仍HOLD，备份UNKNOWN及新schema自然备份待验保持。",
+      "revision": 13,
+      "summary": "仅scheduler前移736/187f，其余6角色/UI8ffe；3core5timer/lease109。备份角色未改或执行新crypto/恢复，dailyFAILED/UNKNOWN/LOCAL_ONLY及旧weekly HOLD保持。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -265,8 +265,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 13,
-      "summary": "已同步本次基金实际发布、来源缺口分类及自然采集待验；保留前端和旧失败证据。工具规则未改，机械索引通过不等于来源验收/生产授权。",
+      "revision": 14,
+      "summary": "本次同步农行两原自然轮、运行角色与待办；工具/规则未改，机械索引不替代来源验收或生产授权。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -367,7 +367,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-10",
-    "summary": "农行诊断试点七角色及UI8ffe420/b2c3e9dc已发布、12:30现场诊断/API/解码通过；Owner截图确认上游11-10报价已发布，采集仍DATE_PICK超时/未发查询。原3core/5timer/lease105/DB、旧来源/备份缺口及40/44/WU042/S/E保持。",
+    "summary": "农行本次修复已两轮验收：15:30为226只/452侧，16:30为220只/440侧，11-10正式报价及两首屏解码通过。仅scheduler736/187f、6角色UI8ffe；旧失败/备份UNKNOWN、40/44/WU042与原S/E保持。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -383,7 +383,9 @@
       "docs/evidence/monitor-priority-20261110.json",
       "docs/evidence/monitor-today-20261110.json",
       "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
-      "docs/evidence/abc-quote-diagnostics-20261110.json"
+      "docs/evidence/abc-quote-diagnostics-20261110.json",
+      "docs/implementation/ABC-DATE-SELECTION-20261110.md",
+      "docs/evidence/abc-date-selection-20261110.json"
     ]
   },
   "open_work": [
@@ -455,11 +457,11 @@
     },
     {
       "id": "abc-quote-source-date-pick",
-      "status": "PARTIAL",
-      "summary": "已实证裸中文月份/时钟误配并完成本地最小修复与56定向、离线浏览器；真实查询接口未变。scheduler发布及后续原自然报价/入库/读取仍待，不把本地通过当新报价成功。",
+      "status": "VERIFIED",
+      "summary": "日期控件、原文审计隔离、准入读锁及worker语义键均已处理；132定向、两原自然正式发布/首屏解码通过。旧失败和备份问题保留，未全分页或登录HTTPS E2E。",
       "refs": [
-        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
-        "docs/evidence/abc-quote-diagnostics-20261110.json"
+        "docs/implementation/ABC-DATE-SELECTION-20261110.md",
+        "docs/evidence/abc-date-selection-20261110.json"
       ]
     }
   ],
@@ -512,7 +514,7 @@
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "d9f1a2b69f4334d5e89fa1563d301be77225975e29e68a1f2710d048c71a0a30"
+      "references": "24176eadd8168a42e05ca9ddc1e9a0980378e3c42db9c466b9db39e7c6cd02ad"
     }
   }
 }
