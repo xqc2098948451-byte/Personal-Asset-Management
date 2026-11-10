@@ -51,6 +51,10 @@ def system_get(reader, component):
                 response['Allow'] = 'GET'
                 return response
             validated_query(request, set(), False)
+            from .display_snapshot_response import cached_response
+            cached = cached_response(request, {})
+            if cached is not None:
+                return cached
             with operational_read():
                 body = public_value(reader(request.user.pk))
             response = JsonResponse(dict(data=body, schema_version=SYSTEM_READ_SCHEMA_VERSION,
@@ -62,6 +66,7 @@ def system_get(reader, component):
         except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError,
                 KeyError, PersistenceError):
             return error(request, 'SYSTEM_' + component + '_UNAVAILABLE', 'System information unavailable.', 503)
+    view._display_system_reader = reader
     return view
 
 

@@ -1,3 +1,5 @@
+> 2026-11-11：三范围持久展示快照已本地实现，尚未推送或部署；core0003、后台独立生成器、账号/公共引用隔离、条件GET与监控有效期已完成。222后端/39前端/6隔离浏览器及lint/typecheck/build、Django检查和独审通过；Windows扩展报价两测试受POSIX存储限定，Linux复验待办。开关默认关闭，需精确迁移/角色封签/三范围任务启用及真实跨登录性能验收。History/公式/真实账户不改，旧来源/备份/40/44/WU042/S/E不重标；不全量、不关机。[实施](implementation/DISPLAY-SNAPSHOTS-20261111.md) · [证据](evidence/display-snapshots-20261111.json)。
+
 > 2026-11-10 22:43北京时间：全页面无感读取优化已发布source`06df364`，仅静态UI/Caddy切换；web8ffe/scheduler736保持。合并后125定向/4隔离浏览器、64控制/10回执测试及独审通过；20公网TLS/哈希、既有登录五资产页/基金池、后端身份/七manifest/3core/5timer/lease109/DBok/FK0/STOPfalse已验。精确journal证明已GC控制器完成，未推测历史exit；预部署快照别名刷新限制保留。History未改、不全量、不关机；旧10项pages基线失败、来源/备份问题及40/44/WU042/S/E保持，窗口已释放。[实施](implementation/QUIET-READ-CACHE-20261110.md) · [证据](evidence/quiet-read-cache-20261110.json)。
 
 > 2026-11-10：全页面无感读取优化已本地完成，尚未发布。展示 DTO 会话内按资源缓存、GET 超时与失败恢复、写入失效补读、编辑暂停轮询；总览/现金的月度趋势和债券现金流独立读取。18文件122项定向、4条隔离浏览器、lint/typecheck/build及独审通过；旧pages矩阵在基线与当前均34通过/10失败，未全量重跑。金融写入依据/后端/历史报告源码与流程保持；未操作服务器或关机。[实施](implementation/QUIET-READ-CACHE-20261110.md) · [证据](evidence/quiet-read-cache-20261110.json)。

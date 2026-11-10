@@ -19,7 +19,7 @@
     "docs/context/finance.yaml"
   ],
   "read_policy": "金融任务才读finance；按modules.refs进入相关源码/测试，状态任务读取DEVELOPMENT_STATUS最新相关段；不要默认全读历史大文件。摘要过期先查差异，不据旧值执行主机操作。",
-  "data_flow": "既定来源/官方日历 → 独立采集通道/同源节流 → 校验/不可变原文与版本入库 → 同批捕获账户/策略/行情 → 纯计算和持久化估值 → Owner API → Vue页面。刷新GET不采集、不保存。",
+  "data_flow": "既定来源/日历 → 采集校验与不可变发布 → 同批账户/策略/行情捕获 → 持久估值 → 三范围后台展示快照（本地待启用） → 授权GET/条件读取 → Vue无感更新；GET不采集/保存，命令依据另行实时校验。",
   "modules": [
     {
       "id": "collection",
@@ -110,8 +110,8 @@
     },
     {
       "id": "finance",
-      "revision": 12,
-      "summary": "金融后端、公式和捕获未改；体验UI01bd44c已发布并只读复验保存状态、试算资料与业务原因表达。真实个人金融提交未测试，来源未知、整体成本和风险边界保留。",
+      "revision": 13,
+      "summary": "11-11复核展示快照：公式、正式捕获与账户事实未改；公共行情不拼入旧估值，写命令不以展示为依据。资产一致性/合同定向通过；历史金融部署证据保留，真实操作与来源缺口不重标。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -128,7 +128,8 @@
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
+        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -136,11 +137,12 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-11",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json"
+          "docs/evidence/product-experience-repair-20261109.json",
+          "docs/evidence/display-snapshots-20261111.json"
         ]
       }
     },
@@ -179,60 +181,38 @@
     },
     {
       "id": "api-ui",
-      "revision": 27,
-      "summary": "全页面无感读取已静态发布06df364：会话资源缓存、GET超时/失败保留重试、写后补读与辅助读取隔离。125定向/4浏览器及独审、20公网TLS/哈希/登录五页复验通过；web8ffe/scheduler736保持，History/金融规则不改。原来源/备份及旧测试问题保留。",
+      "revision": 28,
+      "summary": "11-11本地完成三范围持久展示快照、账号绑定与条件GET；监控过期/窗口/心跳失效不报当前正常。222后端/39前端/6浏览器及独审通过；未部署，开关默认关。既有06df静态发布与历史证据见详情，History/公式不改。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
-        "frontend/src/"
+        "frontend/src/",
+        "backend/pam/core/"
       ],
       "refs": [
         "backend/pam/api/urls.py",
         "backend/pam/config/urls.py",
         "frontend/src/api/client.ts",
-        "frontend/src/router/index.ts",
         "frontend/src/views/",
-        "frontend/src/features/",
-        "frontend/src/features/settings/problem-first.ts",
-        "backend/pam/api/runtime_observation.py",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
-        "docs/evidence/monitor-priority-20261110.json",
-        "backend/pam/api/collection_day_health.py",
-        "frontend/src/features/settings/today.ts",
-        "docs/implementation/MONITOR-TODAY-20261110.md",
-        "docs/evidence/monitor-today-20261110.json",
-        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
-        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
-        "docs/evidence/abc-quote-diagnostics-20261110.json",
-        "docs/implementation/QUIET-READ-CACHE-20261110.md",
-        "docs/superpowers/plans/2026-11-10-quiet-read-cache.md"
+        "docs/context/display-snapshots.yaml",
+        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PENDING",
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-10",
+        "as_of": "2026-11-11",
         "refs": [
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json",
-          "docs/evidence/monitor-priority-20261110.json",
-          "docs/implementation/MONITOR-TODAY-20261110.md",
-          "docs/evidence/monitor-today-20261110.json",
-          "docs/evidence/fund-data-automation-repair-20261110.json",
-          "docs/evidence/quiet-read-cache-20261110.json"
+          "docs/evidence/display-snapshots-20261111.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 13,
-      "summary": "仅scheduler前移736/187f，其余6角色/UI8ffe；3core5timer/lease109。备份角色未改或执行新crypto/恢复，dailyFAILED/UNKNOWN/LOCAL_ONLY及旧weekly HOLD保持。",
+      "revision": 14,
+      "summary": "11-11仅本地新增默认关闭的展示快照开关及core0003；主机/备份/角色封签未操作。此前scheduler736/187f及其余角色记录保留；dailyFAILED/UNKNOWN/LOCAL_ONLY、weeklyHOLD未重验或重标。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -257,21 +237,22 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-10",
+        "as_of": "2026-11-11",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/product-experience-repair-20261109.json",
           "docs/evidence/monitor-priority-20261110.json",
-          "docs/evidence/monitor-today-20261110.json"
+          "docs/evidence/monitor-today-20261110.json",
+          "docs/evidence/display-snapshots-20261111.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 15,
-      "summary": "同步原18点采集观察；索引工具未改，不替代来源验收或授权。",
+      "revision": 16,
+      "summary": "11-11同步展示快照金融边界与本地证据；api-ui历史详情拆入按需索引，source_paths仅扩展core未缩窄；索引工具未改，不替代部署/现场验收。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -297,12 +278,13 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-10",
+        "as_of": "2026-11-11",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
           "docs/evidence/product-experience-repair-20261109.json",
-          "docs/evidence/fund-data-automation-repair-20261110.json"
+          "docs/evidence/fund-data-automation-repair-20261110.json",
+          "docs/evidence/display-snapshots-20261111.json"
         ]
       }
     }
@@ -371,8 +353,8 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-10",
-    "summary": "11-10农行已验收；18点3成功6失败，六费率补证待验；四参考行情近期入库正常。40/44/WU042/备份UNKNOWN/S/E保持。",
+    "as_of": "2026-11-11",
+    "summary": "展示快照本地222/39/6定向通过，未部署；11-10来源/备份失败与40/44/WU042/S/E保持，无本轮现场状态刷新。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -390,7 +372,8 @@
       "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
       "docs/evidence/abc-quote-diagnostics-20261110.json",
       "docs/implementation/ABC-DATE-SELECTION-20261110.md",
-      "docs/evidence/abc-date-selection-20261110.json"
+      "docs/evidence/abc-date-selection-20261110.json",
+      "docs/evidence/display-snapshots-20261111.json"
     ]
   },
   "open_work": [
@@ -468,6 +451,15 @@
         "docs/implementation/ABC-DATE-SELECTION-20261110.md",
         "docs/evidence/abc-date-selection-20261110.json"
       ]
+    },
+    {
+      "id": "display-snapshot-activation",
+      "status": "PENDING",
+      "summary": "core0003迁移、相关角色封签和三范围独立生成器待精确发布；Linux报价两测试及真实登录性能/资源/重启待验，不能用本地测试代替上线。",
+      "refs": [
+        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
+        "docs/evidence/display-snapshots-20261111.json"
+      ]
     }
   ],
   "maintenance": {
@@ -508,18 +500,18 @@
       "authentication": "0001_initial",
       "backup": "0002_market_retirement_states",
       "calculation": "0003_finding_calculation_current_rule_scope",
-      "core": "0002_api_mutation_receipt",
+      "core": "0003_display_snapshots",
       "history": "0006_history_guards",
       "jobs": "0002_execution_guards",
       "market": "0036_gold_fund_data_revisions",
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "af259f49c8d8afb234097b74b1b5568023db971d31a318afc14c4e04a231ed08",
-      "frontend": "5b2040d360be09d4691c638c9fc844c5e091a6aa9ecad12b81d1493d6e524d63",
+      "backend": "25d3583176bb58780add645d161b8ba3f68ce5ee07c310c71604ddae2b4fa000",
+      "frontend": "0eca1373c8ec625d4c8884f923a2bbe87032bb5ef788ee1ea6eb2348aa3a0677",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "38afb10c5424858540e8b1ca69e24ee7addb61118997ded907f99339b7f3f13e"
+      "references": "089192c9d08fc71e1705a069c015caa35670a8d8147a7c6e4dd9022691bf981c"
     }
   }
 }

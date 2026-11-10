@@ -1,0 +1,69 @@
+"""Read committed authorities into disposable UI projections, off the GET path."""
+from collections import Counter
+
+from django.urls import resolve
+
+from pam.authentication.owner import get_owner
+from .display_snapshot_registry import queries, specs
+from .display_snapshots import enabled, refresh_one
+from .metrics import public_value
+
+
+class PublicContext:
+    manifest = {'selected_observation_ids': []}
+
+    def used(self, model, identity):
+        return False
+
+
+def build(spec, owner_id, query):
+    from .system import operational_read
+    if spec.path == '/_display/account-health/':
+        from .system_health import account_health
+        with operational_read():
+            return dict(data=public_value(account_health(owner_id)))
+    if spec.path == '/api/v1/system/health/':
+        from .system import operational_read, SYSTEM_READ_SCHEMA_VERSION
+        from .system_health import read_system_health
+        with operational_read():
+            data = read_system_health(None, include_account=False)
+        return dict(data=public_value(data), schema_version=SYSTEM_READ_SCHEMA_VERSION)
+    view = resolve(spec.path).func
+    query = {**query, **({'limit': 10000, 'offset': 0} if spec.page_field else {})}
+    if spec.mixed:
+        with operational_read():
+            data, pagination = view._display_serializer(PublicContext(), query)
+        if pagination and pagination['count'] > query['limit']:
+            raise ValueError('DISPLAY_ROWS_EXCEEDED')
+        return dict(data=public_value(data), pagination=pagination)
+    if hasattr(view, '_display_system_reader'):
+        from .system import operational_read, SYSTEM_READ_SCHEMA_VERSION
+        with operational_read():
+            data = view._display_system_reader(owner_id)
+        return dict(data=public_value(data), schema_version=SYSTEM_READ_SCHEMA_VERSION)
+    # Immutable captured rows plus source-token CAS permit short autocommit
+    # reads; never hold SQLite's IMMEDIATE writer reservation during projection.
+    with operational_read():
+        body = public_value(view._display_reader(owner_id, query))
+    if spec.page_field and body.get('pagination', {}).get('count', 0) > query['limit']:
+        raise ValueError('DISPLAY_ROWS_EXCEEDED')
+    return body
+
+
+def refresh_round(*, scopes=None):
+    """Finite keys only. Failures remain closed and do not stop sibling resources."""
+    if not enabled():
+        return {'DISABLED': 1}
+    owner = get_owner()
+    outcomes = Counter()
+    # Monitoring first; public resources never need an account to exist.
+    ordered = sorted(specs(), key=lambda s: (s.scope != 'SYSTEM', s.scope == 'ACCOUNT'))
+    for spec in ordered:
+        if scopes and spec.scope not in scopes or spec.scope == 'ACCOUNT' and owner is None:
+            continue
+        for query in queries(spec):
+            try:
+                outcomes[refresh_one(spec, owner.pk if spec.scope == 'ACCOUNT' else None, query)] += 1
+            except Exception:
+                outcomes['WORKER_UNAVAILABLE'] += 1
+    return dict(outcomes)

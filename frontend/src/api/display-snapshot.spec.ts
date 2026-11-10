@@ -1,0 +1,52 @@
+import { describe, expect, it, vi } from 'vitest'
+import { ApiClient } from './client'
+
+const snapshot = { data: { example: 'ready' }, display_snapshot: { schema_version: 1, scope: 'PUBLIC',
+  state: 'CURRENT', generated_at: '2026-11-10T10:00:00Z', valid_until: '2026-11-10T10:01:00Z', version: 'test', reason: null } }
+const ready = () => new Response(JSON.stringify(snapshot), { status: 200, headers: { ETag: '"version1"' } })
+
+describe('conditional display reads', () => {
+  it('reuses an exact same-session body on 304 without parsing an empty response', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(ready()).mockResolvedValueOnce(new Response(null, { status: 304 }))
+    const client = new ApiClient(fetcher)
+    expect(await client.request('/api/v1/market-references/')).toEqual(snapshot)
+    expect(await client.request('/api/v1/market-references/')).toEqual(snapshot)
+    expect(fetcher.mock.calls[1][1].headers['If-None-Match']).toBe('"version1"')
+  })
+  it('does not share bodies across paths or after a session epoch change', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(ready()).mockResolvedValueOnce(ready())
+      .mockResolvedValueOnce(new Response(null, { status: 304 }))
+    const client = new ApiClient(fetcher)
+    await client.request('/api/v1/market-references/')
+    await client.request('/api/v1/gold/fund-pool/')
+    expect(fetcher.mock.calls[1][1].headers['If-None-Match']).toBeUndefined()
+    client.state.sessionEpoch++
+    await expect(client.request('/api/v1/market-references/')).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+    expect(fetcher.mock.calls[2][1].headers['If-None-Match']).toBeUndefined()
+  })
+  it('never caches command context or history even if a server sends an ETag', async () => {
+    for (const path of ['/api/v1/finance/state/', '/api/v1/cash/calibration-context/', '/api/v1/history/']) {
+      const fetcher = vi.fn().mockImplementation(async () => ready())
+      const client = new ApiClient(fetcher)
+      await client.request(path); await client.request(path)
+      expect(fetcher.mock.calls[1]?.[1]?.headers['If-None-Match']).toBeUndefined()
+    }
+  })
+  it('rejects a pre-write 304 and does not reuse it after a mutation', async () => {
+    let resolve!: (response: Response) => void, count = 0
+    const fetcher = vi.fn(async (path, init) => {
+      if (path === '/auth/csrf/') return new Response(JSON.stringify({ csrfToken: 'test-token' }))
+      if (init?.method === 'POST') return new Response(JSON.stringify({ saved: true }))
+      count++
+      return count === 2 ? await new Promise<Response>(done => { resolve = done }) : ready()
+    })
+    const client = new ApiClient(fetcher)
+    await client.request('/api/v1/equity/')
+    const pending = client.request('/api/v1/equity/')
+    await client.request('/api/v1/manual/preview/', { method: 'POST' })
+    resolve(new Response(null, { status: 304 }))
+    await expect(pending).rejects.toMatchObject({ code: 'INVALID_RESPONSE' })
+    await client.request('/api/v1/equity/')
+    expect(fetcher.mock.calls.at(-1)?.[1]?.headers).not.toHaveProperty('If-None-Match')
+  })
+})

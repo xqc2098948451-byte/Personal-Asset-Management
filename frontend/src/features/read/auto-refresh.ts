@@ -2,7 +2,7 @@ import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { api } from '../../api/client'
 
 /** Reads only. The view owns initial loading and any draft/preview exclusion. */
-export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => boolean) {
+export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => boolean, intervalMs = 60_000) {
   const epoch = api.state.sessionEpoch
   let timer: ReturnType<typeof setTimeout> | undefined
   let disposed = false, running = false, lastAttempt = Date.now()
@@ -13,7 +13,7 @@ export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => b
   function cancel() { if (timer !== undefined) clearTimeout(timer); timer = undefined }
   function schedule() {
     cancel()
-    if (available()) timer = setTimeout(() => { void update() }, 60_000)
+    if (available()) timer = setTimeout(() => { void update() }, intervalMs)
   }
   async function update() {
     cancel()

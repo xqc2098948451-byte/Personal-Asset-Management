@@ -111,3 +111,9 @@ REST_FRAMEWORK = {
 }
 USE_TZ = True
 TIME_ZONE = "Asia/Shanghai"
+
+# Requires core.0003 and an independently supervised display snapshot worker.
+_display_snapshots = os.environ.get('PAM_DISPLAY_SNAPSHOTS_ENABLED', 'false')
+if _display_snapshots not in {'true', 'false'}:
+    raise ImproperlyConfigured('PAM_DISPLAY_SNAPSHOTS_ENABLED must be true or false.')
+PAM_DISPLAY_SNAPSHOTS_ENABLED = _display_snapshots == 'true'

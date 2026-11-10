@@ -36,7 +36,7 @@ def _category(value):
 def read_runtime_observation(profile, *, now=None):
     now = now or timezone.now()
     result = dict(status='UNKNOWN', reason='OBSERVATION_PROFILE_UNVERIFIED', sampled_at=None,
-        max_age_seconds=660, stop_requested=None, units=[], tls_alive='UNKNOWN', tls_not_after=None,
+        max_age_seconds=660, valid_until=None, stop_requested=None, units=[], tls_alive='UNKNOWN', tls_not_after=None,
         memory_bytes=None, memory_limit_bytes=None, free_disk_bytes=None, quota_verified=None,
         database_integrity='UNKNOWN', backup=None)
     if profile is None:
@@ -73,6 +73,7 @@ def read_runtime_observation(profile, *, now=None):
         if _instant(sample.get('expires_at')) <= now:
             result['reason'] = 'OBSERVATION_EXPIRED'
             return result
+        result['valid_until'] = min(at + timedelta(seconds=660), _instant(sample['expires_at'])).isoformat()
         if sample.get('status') not in ('HEALTHY', 'UNKNOWN', 'DEGRADED', 'STOP_REQUIRED'):
             raise ValueError('Observation state invalid.')
         units = sample.get('units')

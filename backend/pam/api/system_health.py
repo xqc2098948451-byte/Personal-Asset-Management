@@ -391,7 +391,7 @@ def maintenance(*, releases_only=False):
         occurred_at=row.occurred_at if row else None)
 
 
-def read_system_health(owner_id) -> SystemHealthDTO:
+def read_system_health(owner_id, *, include_account=True) -> SystemHealthDTO:
     summary = job_health.read_health()
     if summary.database not in {'HEALTHY'}:
         raise ValueError('Database evidence unavailable.')
@@ -424,11 +424,62 @@ def read_system_health(owner_id) -> SystemHealthDTO:
             'MARKET_INTEGRITY_UNHEALTHY' if not market.integrity_ok else None)
         schema.update(status='DEGRADED' if reason else 'HEALTHY', reason=reason)
     from .runtime_observation import read_runtime_observation
-    return SystemHealthDTO(runtime_observation=read_runtime_observation(profile),
+    result = SystemHealthDTO(runtime_observation=read_runtime_observation(profile),
         database=state(summary.database, database_bytes=summary.database_bytes,
         write_elapsed_ms=summary.write_elapsed_ms, schema=schema), scheduler=_scheduler(summary),
         collectors=collectors,
         market_refresh=state('HEALTHY' if day else 'UNKNOWN', None if day else 'NO_ACCEPTED_MARKET_DATA',
-            last_success_data_date=day), account_confirmations=_confirmations(owner_id), snapshot=_snapshot(owner_id),
-        backup_restore=backup_health(owner_id), maintenance=maintenance(), retention_maintenance=retention_health(),
+            last_success_data_date=day), maintenance=maintenance(), retention_maintenance=retention_health(),
         storage=storage_health(summary.database_bytes))
+    if include_account:
+        result.update(account_health(owner_id))
+    else:
+        result['_display_runtime_binding'] = runtime_binding(profile)
+    return result
+
+
+def account_health(owner_id):
+    return dict(account_confirmations=_confirmations(owner_id), snapshot=_snapshot(owner_id),
+        backup_restore=backup_health(owner_id))
+
+
+def runtime_binding(profile):
+    """Private cache metadata, never an API field or a replacement admission."""
+    if profile is None:
+        return None
+    return dict(config_root=str(profile.config_root), data_root=str(profile.data_root),
+        db_path=str(profile.db_path), report_root=str(profile.monitor['report_root']),
+        scope_sha256=profile.scope_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
+        profile_sha256=profile.profile_sha256)
+
+
+def runtime_profile(binding):
+    """Check fixed paths/profile identity; full code seals run in the worker.
+
+    A missing/changed binding produces UNKNOWN. A page read never walks or
+    hashes the release tree, invokes the observer, or samples service controls.
+    """
+    if not isinstance(binding, dict):
+        return None
+    from hashlib import sha256
+    from types import SimpleNamespace
+    from pam.config.trial_profile import private_bytes
+    try:
+        root = Path(os.environ.get('PAM_CONFIG_ROOT', ''))
+        if (root.resolve() != Path(binding['config_root']).resolve()
+                or Path(settings.DATABASES['default']['NAME']).resolve() != Path(binding['db_path']).resolve()
+                or Path(os.environ.get('PAM_DATA_ROOT', '')).resolve() != Path(binding['data_root']).resolve()
+                or sha256(private_bytes(root / 'trial-profile.json', max_bytes=65536)).hexdigest() != binding['profile_sha256']):
+            return None
+        return SimpleNamespace(config_root=root, monitor={'report_root': binding['report_root']},
+            scope_sha256=binding['scope_sha256'], rc_manifest_sha256=binding['rc_manifest_sha256'])
+    except (OSError, KeyError, TypeError, ValueError):
+        return None
+
+
+def live_health_overlay(binding=None):
+    """Cheap safety observations are never frozen into a healthy cache hit."""
+    from .runtime_observation import read_runtime_observation
+    summary = job_health.read_health()
+    return dict(scheduler=_scheduler(summary),
+        runtime_observation=read_runtime_observation(runtime_profile(binding)))

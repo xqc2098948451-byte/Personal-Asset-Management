@@ -149,6 +149,10 @@ def owner_get(*, selectors=(), paginated=False):
             try:
                 allowed = set(selectors) | ({'limit', 'offset'} if paginated else set())
                 query = validated_query(request, allowed, paginated)
+                from .display_snapshot_response import cached_response
+                cached = cached_response(request, query)
+                if cached is not None:
+                    return cached
                 # SQLite's existing transaction policy is retained. All reads,
                 # including public current-source pointers, finish in this snapshot.
                 with transaction.atomic():
@@ -161,6 +165,7 @@ def owner_get(*, selectors=(), paginated=False):
                 return error(request, exc.code, 'Asset request rejected.', exc.status)
             except (DatabaseError, ObjectDoesNotExist, ValidationError, ValueError, TypeError, KeyError, DecimalException, PersistenceError):
                 return error(request, 'CURRENT_ASSESSMENT_UNAVAILABLE', 'Current assessment unavailable.', 503)
+        view._display_reader = reader
         return view
     return decorate
 
@@ -178,5 +183,6 @@ def asset_get(*, selectors=(), paginated=False):
             return body
         view = owner_get(selectors=selectors, paginated=paginated)(reader)
         view.__wrapped__ = serializer
+        view._display_serializer = serializer
         return view
     return decorate
