@@ -71,6 +71,21 @@ def test_corrupt_and_wrong_slot_are_not_reused(tmp_path):
  value=json.loads(path.read_bytes());value['outcome']='SUCCEEDED';path.write_text(json.dumps(value))
  with pytest.raises(ValueError,match='DIAGNOSTIC_BINDING'):read_diagnostic(tmp_path,run,1)
 
+def test_observed_response_cannot_be_erased_by_later_failure(tmp_path):
+ r,_=recorder(tmp_path);r.stage('RESPONSE_BODY',request_sent=True,response_received=True,http_status=200)
+ r.stage('RESPONSE_BODY',request_sent=False,response_received=False)
+ assert r.value['request_sent'] and r.value['response_received']
+
+def test_raw_archive_database_lock_retains_safe_typed_reason(monkeypatch):
+ from pam.market.adapters.chinabond_abc import ChinaBondABCAdapter
+ from pam.market import source05_evidence
+ from pam.market.quote_diagnostics import classify_failure
+ def locked(*args,**kwargs):raise sqlite3.OperationalError('database is locked')
+ monkeypatch.setattr(source05_evidence,'store_source05',locked)
+ adapter=ChinaBondABCAdapter.__new__(ChinaBondABCAdapter);adapter._store=None
+ with pytest.raises(ValueError)as error:adapter.accept_captured(None,quotation_date='2026-11-10')
+ assert classify_failure(error.value)['reason']=='SOURCE05_DB_LOCKED'
+
 def test_capture_failure_preserves_specific_cause_and_last_stage(tmp_path):
  from pam.market.confirmed_bonds import ConfirmedBondCollectors
  from pam.jobs.market_refresh import MarketJobFailure

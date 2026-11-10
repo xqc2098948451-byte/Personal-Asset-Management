@@ -95,7 +95,13 @@ def capture_browser(self, day, before_send):
     # Lazy imports retain the exact frozen candidate/response class identities.
     from .quote_capture import _BrowserCapture, QuoteCaptureRejected, CapturedQuoteResponse
     progress(self,'DNS')
-    client = self.cdp_factory(self.binary, temporary_root=self._profile_parent())
+    self.last_failure=None
+    try:
+        client = self.cdp_factory(self.binary, temporary_root=self._profile_parent())
+    except Exception as error:
+        from .quote_diagnostics import SAFE_CODES
+        self.last_failure=dict(reason=str(error)if str(error)in SAFE_CODES else'SETUP_UNKNOWN')
+        raise
     def actual_send():
         before_send()
         self.attempted = True

@@ -10,6 +10,7 @@ PHASES=frozenset('ADMISSION BROWSER_START DNS CDP_SETUP NAVIGATE BANK_SELECT DAT
 UPDATES=frozenset(('UNKNOWN','NO_RECORDS','UNCHANGED','CHANGED'))
 OUTCOMES=frozenset(('RUNNING','SUCCEEDED','FAILED','DEFERRED','PARTIAL'))
 SAFE_CODES=frozenset('BROWSER_UNAVAILABLE BROWSER_LINUX_REQUIRED BROWSER_LAUNCH_FAILED BROWSER_AGENT_UNAVAILABLE BROWSER_RESPONSE_FAILED BROWSER_REDIRECT_DENIED CDP_TIMEOUT CDP_CLOSED CDP_SIZE CDP_EVENT_LIMIT CDP_COMMAND_REJECTED UI_CAPTURE_TIMEOUT UI_CONTROL_UNAVAILABLE UI_OBSERVATION_FAILED UI_XHR_BINDING UI_XHR_IDENTITY QUOTE_WIRE_TIMEOUT QUOTE_STREAM_EMPTY QUOTE_STREAM_SIZE QUOTE_SIZE QUOTE_TRUNCATED QUOTE_RESPONSE_HEADERS QUOTE_ENCODING QUOTE_MIME QUOTE_FRAMING QUOTE_SCHEMA_SECURITY QUOTE_REQUEST_SCOPE QUOTE_HTTP_STATUS XHR_IDENTITY_UNAVAILABLE ANONYMOUS_AUTH_REQUIRED PAGE_REQUEST_BUDGET PAGE_BYTE_BUDGET CAPTURE_BINDING PROFILE_REQUEST NETWORK DNS DNS_TIMEOUT DNS_REJECTED CONNECT CONNECT_TIMEOUT TLS TLS_TIMEOUT TLS_VERIFY TIME COMPLETION CLOSE_UNKNOWN VALIDATION SOURCE05_CANDIDATE_BINDING_FAILED DATE_BINDING_NOT_ACCEPTED FUTURE_QUOTE_DATE QUOTE_DAY_SCOPE TYPED_CAPTURE_REQUIRED QUOTE_CURRENT_CANNOT_REWIND'.split())
+SAFE_CODES=SAFE_CODES|frozenset('DNS_TIME DNS_BUSY DNS_PEER TLS_TRUST TLS_POLICY EMPTY_QUERY_BINDING SOURCE05_ADAPTER_FAILED SETUP_UNKNOWN'.split())
 
 def encoded(v):return json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode()
 def require(v,code):
@@ -46,6 +47,9 @@ def validate(value):
  return value
 
 def classify_failure(exc):
+ typed=getattr(exc,'diagnostic_code',None)
+ if typed in('DB_LOCKED','DATABASE_ERROR','STORAGE_FULL','FILE_IO'):
+  return dict(reason='SOURCE05_'+typed,failure_category='STORAGE',failure_domain='LOCAL')
  status=getattr(getattr(exc,'http_failure',None),'response',None);status=getattr(status,'status',None)
  if type(status)is int and 400<=status<600:
   category='POLICY'if status==429 else'ACCESS'if status in(401,403,405,412)else'SOURCE'if status>=500 else'RESPONSE'
@@ -54,7 +58,7 @@ def classify_failure(exc):
   code='DB_LOCKED'if str(exc).lower()in('database is locked','database table is locked')else'DATABASE_ERROR'
   return dict(reason='SOURCE05_'+code,failure_category='STORAGE',failure_domain='LOCAL')
  code=str(exc)if str(exc)in SAFE_CODES else'UNCLASSIFIED'
- category='NETWORK'if code in('NETWORK','DNS','DNS_TIMEOUT','DNS_REJECTED','CONNECT','CONNECT_TIMEOUT','TLS','TLS_TIMEOUT','TLS_VERIFY','QUOTE_WIRE_TIMEOUT')else'BROWSER'if code.startswith(('BROWSER','CDP'))or code=='CLOSE_UNKNOWN'else'UI'if code.startswith('UI_')else'VALIDATION'if code in('VALIDATION','CAPTURE_BINDING','DATE_BINDING_NOT_ACCEPTED','TYPED_CAPTURE_REQUIRED','QUOTE_DAY_SCOPE','SOURCE05_CANDIDATE_BINDING_FAILED')else'RESPONSE'if code.startswith(('QUOTE_','XHR_'))else'POLICY'if code.startswith('PAGE_')else'UNKNOWN'
+ category='NETWORK'if code.startswith(('DNS','TLS','CONNECT'))or code in('NETWORK','QUOTE_WIRE_TIMEOUT')else'BROWSER'if code.startswith(('BROWSER','CDP'))or code=='CLOSE_UNKNOWN'else'UI'if code.startswith('UI_')else'VALIDATION'if code in('VALIDATION','CAPTURE_BINDING','DATE_BINDING_NOT_ACCEPTED','TYPED_CAPTURE_REQUIRED','QUOTE_DAY_SCOPE','SOURCE05_CANDIDATE_BINDING_FAILED','EMPTY_QUERY_BINDING','SOURCE05_ADAPTER_FAILED')else'RESPONSE'if code.startswith(('QUOTE_','XHR_'))else'POLICY'if code.startswith('PAGE_')else'UNKNOWN'
  return dict(reason=code if code.startswith('SOURCE05_')else'SOURCE05_'+code,failure_category=category,failure_domain='LOCAL'if code in('BROWSER_UNAVAILABLE','BROWSER_LINUX_REQUIRED','BROWSER_LAUNCH_FAILED')else'UNKNOWN')
 
 class QuoteDiagnostics:
@@ -89,7 +93,7 @@ class QuoteDiagnostics:
    elif key=='raw_sha256':require(type(value)is str and re.fullmatch('[0-9a-f]{64}',value),'DIAGNOSTIC_FIELD')
    elif key=='evidence_id':require(str(UUID(str(value)))==str(value),'DIAGNOSTIC_FIELD');value=str(value)
    elif key=='update_state':require(value in UPDATES,'DIAGNOSTIC_FIELD')
-   self.value[key]=value
+   self.value[key]=(value or self.value[key])if key in('request_sent','response_received','query_verified')else value
   now=self.clock();self.value.update(phase=phase,updated_at=stamp(now))
   if not self.value['events']or self.value['events'][-1]['phase']!=phase:
    require(len(self.value['events'])<32,'DIAGNOSTIC_EVENT_LIMIT')

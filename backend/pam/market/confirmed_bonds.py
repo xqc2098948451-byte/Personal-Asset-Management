@@ -239,7 +239,7 @@ class ConfirmedBondCollectors:
             if type(captured)is MatchedEmptyQuoteCapture:
                 diagnostic.stage('PUBLISH')
                 result=self.quote_store.record_empty(captured,created_at=self.clock(),
-                    _commit=self._writer(context,key,'SOURCE05','bond_quote'))
+                    _commit=self._writer(context,key,'SOURCE05','bond_quote',quote_capture=captured.ui_evidence.payload()))
                 self._report(context,'SOURCE05','SKIPPED',started=started,
                     counts=dict(requested=1,received=1,published=0,failed=0),
                     evidence_refs=[captured.candidate.raw_evidence_id],captured_at=captured.candidate.captured_at,

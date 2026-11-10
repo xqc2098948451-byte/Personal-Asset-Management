@@ -302,9 +302,9 @@ def read_lanes(profile,*,reports=None,at=None):
                     row.update(checked_at=diagnostic['checked_at'])
                     if diagnostic['outcome']in('FAILED','PARTIAL'):row.update(status='FAILED',reason=diagnostic['reason'])
                     elif diagnostic['outcome']=='SUCCEEDED':
-                        row.update(status='UNCHANGED'if diagnostic['update_state']in('NO_RECORDS','UNCHANGED')else'CHANGED',
+                        row.update(status={'NO_RECORDS':'UNCHANGED','UNCHANGED':'UNCHANGED','CHANGED':'CHANGED'}.get(diagnostic['update_state'],'PENDING'),
                             reason=diagnostic['reason'])
-                elif diagnostic['reason']=='SOURCE05_DIAGNOSTIC_INVALID':row.update(status='UNKNOWN',reason=diagnostic['reason'])
+                elif diagnostic['reason']in('SOURCE05_DIAGNOSTIC_INVALID','SOURCE05_NOT_OBSERVED'):row.update(status='UNKNOWN',reason=diagnostic['reason'])
         scheduled=JobRun.objects.filter(definition=definition,scheduled_slot__lte=at).order_by('-scheduled_slot','-id').first() if definition else None
         unresolved=None
         if run and row['status'] not in ('CHANGED','UNCHANGED') and (run.status!='SUCCEEDED' or lane in ('fund-fees','dividend-fees')):
