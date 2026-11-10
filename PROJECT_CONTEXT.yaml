@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 17,
-      "summary": "农行报价诊断测试版已实现：更新事实与执行结果分离，严格同银行日期空结果、同日语义比较、按轮次有界脱敏进度/终态日志；82后端/52前端定向通过，Linux物理存储与现场原自然槽待验。已合并最新当天监控31ca505，保留其窗口及未恢复故障投影；现场发布待验。独审所列细因、缺日志、空结果证明问题已修复；原生验证待。",
+      "revision": 18,
+      "summary": "农行诊断source8ffe420/b2c3e9dc已发布：严格空查询、同日完整内容比较、更新与结果分离及有界脱敏日志；82相关后端＋1入口/2隔离Linux及真实绑定通过。12:30原自然槽待验，不扩其它来源或额度。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -42,7 +42,8 @@
         "docs/evidence/asset-workspace-release-20261109.json",
         "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
-        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md"
+        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
+        "docs/evidence/abc-quote-diagnostics-20261110.json"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -172,8 +173,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 22,
-      "summary": "农行诊断Owner只读API与债券页、监控细因对齐；不覆盖旧有效报价/日期，不显示原始响应或个人金额；类型/build及定向验证，尚待实际发布。已合并最新当天监控31ca505，保留其窗口及未恢复故障投影；现场发布待验。独审所列细因、缺日志、空结果证明问题已修复；原生验证待。",
+      "revision": 23,
+      "summary": "农行Owner只读诊断API、债券页与监控细因已发布；旧11:30缺日志保持UNKNOWN。52前端/type/build/lint、16公网路径/实际解码/独立集成通过；最新当天监控保留，真实新自然槽待验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -198,7 +199,8 @@
         "docs/implementation/MONITOR-TODAY-20261110.md",
         "docs/evidence/monitor-today-20261110.json",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
-        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md"
+        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
+        "docs/evidence/abc-quote-diagnostics-20261110.json"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -220,8 +222,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 11,
-      "summary": "11-10当天监控仅web入口前移9a15a15/7f1509c3，Caddy切静态root；其它六角色13b9171/e78041a2保持。精确完成/3core/5timer/lease104/DB与STOPfalse已核，旧失败/备份UNKNOWN及40/44/WU042/S/E不变。",
+      "revision": 12,
+      "summary": "七运行角色同source8ffe420/b2c3e9dc前移，3core/5timer/lease105/DB核验通过；未运行新备份/crypto/恢复或修改资源、S/E，旧weekly pins仍HOLD，备份UNKNOWN及新schema自然备份待验保持。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -236,7 +238,9 @@
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/MONITOR-TODAY-20261110.md"
+        "docs/implementation/MONITOR-TODAY-20261110.md",
+        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
+        "docs/evidence/abc-quote-diagnostics-20261110.json"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -493,7 +497,7 @@
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "227629354399f984be26595db5e33f1d9bb8628c5a1cac420a3068ef59c7bd7e"
+      "references": "e124fa07c15581de3bc394743dfb4942d4de82795a3b1df97f90c550ce84eec1"
     }
   }
 }
