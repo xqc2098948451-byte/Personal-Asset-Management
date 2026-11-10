@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 23,
-      "summary": "农行日期控件128928c已发布，13:30原槽选日/200响应226条通过，但RAW_ARCHIVE因2个未登记历史body触发全局完整性阻断，仍未入库。保持审计，准备精确可逆隔离；补充闭集存储/锁分类本地60定向通过、未发布。不得将日期修复或进程正常称为采集闭环。",
+      "revision": 24,
+      "summary": "农行日期修复实效已证，原文2历史孤立文件已精确可逆隔离、生产audit通过；13:30仍FAILED保留。后续诊断包bd5670f启动后guard只读SQLite_BUSY触发整站STOP，不能按controller DONE计服务成功。只读guard完整重核最大3次本地65定向通过，限定保留STOP恢复待执行；自然入库仍待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -508,11 +508,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "a06521121bf53982543a545b84ba378f86616cb2f2c84600bb245a9251965564",
+      "backend": "2f957a1d9a4f45ed33920929c55203338427a5e0c90e80c82e8efd8d548560cc",
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "d3a1946c6c4c95e2071a81622cff07c704887e193954c264440a3297d27b8043"
+      "references": "046e45cd360abd99e2619e2c2d39ad8d696faee70b921de024e73855060e46b3"
     }
   }
 }

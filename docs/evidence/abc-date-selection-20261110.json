@@ -1,7 +1,7 @@
 {
   "kind": "ABCDateSelectionFix",
-  "recorded_at": "2026-11-10T05:40:38.370012+00:00",
-  "stage": "DEPLOYED_DATE_FIXED_STORAGE_BLOCK_FOUND",
+  "recorded_at": "2026-11-10T05:51:28.871653+00:00",
+  "stage": "ORPHANS_ISOLATED_SCHEDULER_GUARD_BUSY_STOP_RECOVERY_PENDING",
   "base_commit": "15bfbf0ab7319c6a89db263f05f88913d30030f4",
   "root_cause": "BARE_CHINESE_MONTH_REJECTED_AND_CLOCK_FIELDS_INCLUDED",
   "observed_header": [
@@ -83,5 +83,32 @@
     "red_failed": 3,
     "unknown_text_kept_private": true
   },
-  "orphan_quarantine": "PLANNED_NOT_EXECUTED"
+  "orphan_quarantine": {
+    "completed": true,
+    "files": 2,
+    "bytes_retained": 17489,
+    "deleted": 0,
+    "after_audit": "PASS",
+    "db_writes": 0,
+    "source_http": 0,
+    "operation_id": "6751c4da-597d-4e85-b864-022e409f7c38"
+  },
+  "scheduler_storage_diagnostic_source": "bd5670f4d9d08bfc65d62c254aaef562f6338577",
+  "storage_diagnostic_deployment": {
+    "controller_completed": true,
+    "generation": 107,
+    "later_runtime_failure": "SQLITE_BUSY_IN_READ_ONLY_ADMISSION_GUARD",
+    "global_stop": true,
+    "stop_sha256": "46314d1457970f5bbd5f652492dda9fb93d603db446fd93dbcc2bb1615e843fa",
+    "source_accepted": false
+  },
+  "guard_retry": {
+    "stage": "IMPLEMENTED_NOT_DEPLOYED",
+    "max_read_attempts": 3,
+    "recheck_all_rules": true,
+    "fresh_time_each_attempt": true,
+    "not_a_mutation_retry": true,
+    "nonlock_and_policy_errors_fail_closed": true,
+    "targeted_passed": 65
+  }
 }

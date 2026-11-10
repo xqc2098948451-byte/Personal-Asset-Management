@@ -19,3 +19,6 @@ Owner要求专业修复、发布并观察真实调度，不全量、不关机。
 
 
 13:30原自然槽（run134436ef/attempt1/gen106）选择日期用时约0.12秒、取得200响应226条并核验查询绑定，说明DATE_PICK修复生效；RAW_ARCHIVE失败，正式publication0、当前报价仍11-06，整轮FAILED不可计成功。实际生产_audit_locked只返回两项UNTRACKED_BODY_INTEGRITY_FAILURE（两历史文件合计17489B）；目标原文以PREPARED保留，没有RawMarketEvidence，未重放publish/reconcile。补充BODY_ROOT_INTEGRITY_STOP/BODY_COORDINATION_BUSY/PersistenceBusy安全分类，RED3失败、修后五相关文件60PASS、源码独审无P1/P2，本地未发布。精确两文件同盘可逆quarantine待独审执行；不删除、不放宽全局审计、不改库/原失败/来源额度。
+
+
+两精确孤立文件于05:43:19UTC同盘原子隔离，全部17489B及inode/hash保留，0删除/DML/HTTP，独审实际通过、原文audit空issues。诊断包bd5670f/3f29ce62随后仅scheduler前移；controller05:47:09 DONE，但scheduler05:47:03在只读准入guard→calculation_closure_scope.require_live_setting查询SystemSetting遇真实sqlite/django database is locked退出1，OnFailure产生SYSTEMD_STOP_REQUESTED并停止3core。此结果不能视为整体验收通过。STOP SHA46314d1457970f5bbd5f652492dda9fb93d603db446fd93dbcc2bb1615e843fa保留。最小修复仅对guard完整只读边界真实SQLite_BUSY/LOCKED外层最多3次重核、重新取时间/关闭旧连接，atomic内、非锁和规则错误立即失败；RED2失败、65项相关定向通过，尚未发布或恢复。

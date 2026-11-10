@@ -1,8 +1,8 @@
 """One lease owner supervises isolated, fenced job attempts; no global work queue."""
 from datetime import timedelta
-import json,os,sys,threading
+import json,os,sys,threading,time
 from uuid import UUID
-from django.db import connection,connections
+from django.db import connection,connections,OperationalError
 from django.utils import timezone
 
 from pam.core.transactions import run_short_write
@@ -69,8 +69,19 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
 
     def guard(self):
         from .trial_runtime import _metric_progress_scope,validate_trial_definitions
-        _metric_progress_scope(self.profile,at=timezone.now())
-        scope.recheck_config();scope.require_live_setting();validate_trial_definitions(self.profile)
+        from pam.core.transactions import _is_lock_error
+        # These checks only read policy. Retry the entire boundary on SQLite
+        # contention; never retry mutations or accept unverified admission.
+        for attempt in range(3):
+            try:
+                _metric_progress_scope(self.profile,at=timezone.now())
+                scope.recheck_config();scope.require_live_setting();validate_trial_definitions(self.profile)
+                return
+            except OperationalError as exc:
+                if connection.in_atomic_block or not _is_lock_error(exc) or attempt==2:
+                    raise
+                connection.close()
+                time.sleep(.05)
 
     def prepare(self):
         self.guard()
