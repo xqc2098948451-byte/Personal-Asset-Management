@@ -1,7 +1,7 @@
 {
   "kind": "FundDataAutomationRepair",
   "as_of": "2026-11-10",
-  "stage": "IMPLEMENTED_NOT_DEPLOYED",
+  "stage": "DEPLOYED_NATURAL_COLLECTION_PENDING",
   "base": "5b11ff0c3d0e59b373125cac26bdefa1cd41d931",
   "scope": {
     "parents": 23,
@@ -112,7 +112,9 @@
   ],
   "independent_review": {
     "findings": 6,
-    "status": "ONE_FIX_PASS_TARGETED_VERIFICATION"
+    "status": "ONE_FIX_PASS_TARGETED_VERIFICATION",
+    "deployment": "NO_REMAINING_P1_P2",
+    "actual_integration": "DEPLOYED_WITH_NATURAL_COLLECTION_PENDING"
   },
   "verification": {
     "full_suite": false,
@@ -122,7 +124,14 @@
     "monitor_failed_parent_regressions": 2,
     "frontend": 13,
     "typecheck": true,
-    "build": true
+    "build": true,
+    "backend_final_selected": 49,
+    "frontend_after_merge": 59,
+    "public_tls_static_auth_paths": 17,
+    "actual_typescript_decoder": true,
+    "native_graph": true,
+    "controller_completed": true,
+    "db_quick_check": "ok"
   },
   "trial": {
     "formal": "40/44",
@@ -130,8 +139,62 @@
     "S": "2026-10-29T16:08:51.590327Z",
     "E": "2026-11-29T16:08:51.590327Z"
   },
-  "live_mutations": 0,
+  "live_mutations": "SEVEN_ROLE_PINS_AND_UI_CADDY_ROOT_ONLY_NO_SCHEMA_OR_APPLICATION_DML",
   "new_fees": false,
   "shutdown": false,
-  "private_evidence_root": "D:\\Asset Manage\\pam-fund-data-repair-20261110"
+  "private_evidence_root": "D:\\Asset Manage\\pam-fund-data-repair-20261110",
+  "runtime_source": "13b917187c940a4d7e2e9652c00b5ed92650f125",
+  "runtime_manifest_sha256": "e78041a22d9e5b2c6ea37e1e561459f6bf8b75625e7d7969f99ff741dd143f57",
+  "operation_id": "014d9707-32a6-4371-8655-fabf028dbc36",
+  "merged_frontend": "09201adb0a7d41e94782a3034543b7f765b33223",
+  "deployment": {
+    "finished_at": "2026-11-10T02:29:15.659073+00:00",
+    "core_active": 3,
+    "timers_active": 5,
+    "scheduler_generation": 103,
+    "STOP": false,
+    "manual_source_http": 0,
+    "application_dml": 0,
+    "schema_writes": 0,
+    "setting_writes": 0,
+    "job_definition_writes": 0,
+    "crypto": false,
+    "ui_caddy_change": "ROOT_ONLY_ADMIN_OFF_UNCHANGED",
+    "normal_pager": {
+      "application_dml": 0,
+      "backup_restore": false,
+      "engine_recovery_may_write_pages": true,
+      "existing_database": true,
+      "journal_present_before": false,
+      "passed": true,
+      "schema_changes": 0
+    },
+    "unit_sha256": {
+      "pam-intraday-reference.service": "2e6bd714d3a1645a74400b86bc12b3de5a694639d6b2d4ae983b6b709ace5371",
+      "pam-scheduler.service": "8ad4189ad74b81d6e5f9ebf705c7d3afc48f21dce59d6e3e4d6e93e7b4713c2b",
+      "pam-storage-guard.service": "06e76dc5be48ff3101eba5dd259f4cb6cbeb19d741cb5926e4d3a2691b668a68",
+      "pam-trial-backup-check.service": "3630f4a52950b76afa7e084f9d8a339d056a133a93bca9ab189c3f4cadc9a5e6",
+      "pam-trial-monitor.service": "478a9f6de2601508c011d04b4d21f4048b0b785eeddb172d6b4dd18fe1674139",
+      "pam-trial-restore-check.service": "0dcc4cb53bc8055b1ffd12af7f9bc9591e29bfd7aaa65d14060596897d5d09ac",
+      "pam-web.service": "e47bfe0ff4814302dc6ba9fc9f119e626b71f38599bf1ef4257c51edd933dec0"
+    },
+    "Caddyfile_sha256": "8f3bc30471cab4235ce1ec8763afd67aa86b6a6c0012af97ac4d31d24702c369"
+  },
+  "natural_acceptance": {
+    "status": "PENDING",
+    "metadata_fees_next": "2026-11-10T18:00:00+08:00",
+    "report_next": "2026-11-15T20:00:00+08:00",
+    "manual_backfill": false,
+    "history_rewritten": false,
+    "backup_monitor": "UNKNOWN_RETAINED",
+    "abc_quote": "2026-11-10 10:30 SOURCE05_UI_TIMEOUT_REMAINS_OPEN_OUTSIDE_THIS_FUND_FIX"
+  },
+  "actual_evidence": {
+    "plan.json": "073ba6f5ddaf28bd1fc7d7b476349a40e9739c0211a2661082f0f78f3b399596",
+    "review.json": "68a0290e8d4d8960c983c934701efdffc46db9b076fc4c08915eb89759bc7f58",
+    "public-readback.json": "e58d8660255f2fbfe4cb45a9764266974bc0ba7545b5a09fbf6ee97edfa4fd59",
+    "actual-typescript-decoder.json": "a233b9e77e5c616027e14048d5d993d6349529adcb61db2bbc9b95b3e88044bb",
+    "readback-022922.json": "f234a2f28e7f6f70ce4dba21fe74530eee87a3e8e64f54e83de2a9c29d200600",
+    "actual-integration-review.json": "dda82969ba91ff94d2af71db146ac56388523a6b6cac8939235dbf9c7d2fb7dd"
+  }
 }

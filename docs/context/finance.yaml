@@ -192,7 +192,7 @@
     {
       "id": "official-fund-comparison-evidence",
       "status": "IMPLEMENTED",
-      "summary": "基金同期间比较保持分红再投NAV总回报。QQQM可用官方USD Growth of 10K精确端点比率计算，不用市场价/指数/YTD替代；国内报告完整期间缺失须有已识别完整表及成立以来行证据，版式失败不能称未披露。普通个人零申购费须明确无条件条款，不能按C/I/D或删除客户条件推断。尚未发布本次修复。",
+      "summary": "基金同期间比较保持分红再投NAV总回报。QQQM可用官方USD Growth of 10K精确端点比率计算，不用市场价/指数/YTD替代；国内报告完整期间缺失须有已识别完整表及成立以来行证据，版式失败不能称未披露。普通个人零申购费须明确无条件条款，不能按C/I/D或删除客户条件推断。修复已发布，QQQM新输入及国内原因更新仍待合法自然采集。",
       "refs": [
         "backend/pam/market/fund_return_parsers.py",
         "backend/pam/market/fund_fee_supplement.py",

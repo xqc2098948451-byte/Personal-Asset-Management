@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 13,
-      "summary": "基金修复实现/真实原文离线验证通过，尚未发布：160213名称同原文重解析、六份额官方招募书零申购费补证及月度缓存修订、QQQM官方NAV端点季度总回报、缺期间/技术失败分类。保留55CNY、原额度/排期/失败/S/E，不把离线PASS当自然入库。",
+      "revision": 14,
+      "summary": "基金修复source13b9171/e78041a2已部署，原生15handler及DB/服务核验通过；160213名称、六费率招募书、QQQM NAV和缺口分类仍待合法自然采集入库。55CNY及原额度/排期/失败/S/E保持，ABC UI_TIMEOUT与backup UNKNOWN未解决。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -171,8 +171,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 17,
-      "summary": "保留已发布09201ad监控问题优先与01bd44c体验修复；合入基金目录最近复核、费率和收益缺口分类，FAILED任务细因可见。基金修复尚未发布，不把旧界面通过视为本次现场通过。",
+      "revision": 18,
+      "summary": "保留09201ad监控优先/01bd44c体验；基金目录复核时间、费率和收益缺口原因已上线。17公网TLS/hash/匿名边界与真实公开资料投影解码通过，新增自然数据和完整登录工作流仍待验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -247,8 +247,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 12,
-      "summary": "合并并保留11-09/10前端已发布证据及本次基金自动采集修复索引；维护工具不变，generate/check及增量校验不替代实际来源与发布验收。",
+      "revision": 13,
+      "summary": "已同步本次基金实际发布、来源缺口分类及自然采集待验；保留前端和旧失败证据。工具规则未改，机械索引通过不等于来源验收/生产授权。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -466,7 +466,7 @@
       "frontend": "89f7bbbe1a4ac2367a45747521c8d57098539a32a9756afa2911e20c2ec31904",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "d5a54b9cf0e013ba9b2a9d8a70abe912a5120fcbb612f332e40afa389ee1b93e"
+      "references": "0f2ebdc22c25af4a42c7f5779236f72dca94e67628181c1b66dfcccfa3815e26"
     }
   }
 }

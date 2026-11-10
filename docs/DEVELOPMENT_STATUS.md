@@ -1,3 +1,5 @@
+> 2026-11-10 10:29北京时间：基金自动采集修复已发布source13b9171/manifeste78041a2，保留最新09201ad前端。七角色/3core/5timer/lease103、DB、17公网路径和实际公开资料TypeScript解码通过。160213名称、6份额免申购费补证、QQQM季度NAV链路及精确缺口分类已部署；18点基金槽与11月15日20点报告槽自然入库仍PENDING，不冒充已补齐。未新源HTTP/业务DML/迁移/crypto，不全量、不关机；ABC自然UI_TIMEOUT及备份UNKNOWN保持开放，40/44/WU042/S/E不变。[实施](implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md) · [证据](evidence/fund-data-automation-repair-20261110.json)。
+
 > 2026-11-10：基金补齐已实现并完成真实公开原文离线验证，**本次尚未发布**。23父/55人民币目录无遗漏；160213名称、6份额官方免申购费补证、QQQM季度NAV总回报路径和入库事务guard已修复；2年度项确认未覆盖完整期间。区分资料未明确、技术失败、访问/限流及未采集；公告55份额已复核，新公告只涉及部分不等于其余漏采。独审6项实质问题已逐项修复并定向验证，原失败和自然验收缺口保留。不重跑全量、不关机，40/44、WU042及S/E不变。[实现与边界](implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md) · [脱敏证据](evidence/fund-data-automation-repair-20261110.json)。
 
 > 2026-11-10 09:13：监控问题优先前端09201ad已静态发布。95监控定向/3隔离浏览器、64发布控制及独审通过；20公网TLS/资源和登录只读顺序复验通过。当前问题在运行概况前，正常/等待默认收起。后端/History不改、个人财务无写入；旧来源/备份问题与试运行保护保留，无全量重跑或关机。[发布证据](evidence/monitor-priority-20261110.json)。
