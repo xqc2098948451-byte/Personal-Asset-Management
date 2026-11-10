@@ -39,12 +39,14 @@ def calendar_control_point(self):
     return self.evaluate('''(()=>{for(const f of document.querySelectorAll('iframe')){
       const fr=f.getBoundingClientRect();if(!fr.width||!fr.height)continue;
       let d;try{d=f.contentDocument}catch(e){continue}if(!d)continue;
-      const vals=[...d.querySelectorAll('input')].map(n=>String(n.value).trim());
-      const named={'一月':1,'二月':2,'三月':3,'四月':4,'五月':5,'六月':6,
-        '七月':7,'八月':8,'九月':9,'十月':10,'十一月':11,'十二月':12};
-      const month=v=>named[v]||(/^\\d{1,2}月?$/.test(v)?Number(v.replace(/月$/,'')):NaN);
-      if(!vals.some(v=>v==='''+json.dumps(str(self.day.year))+'''||v==='''+json.dumps(str(self.day.year)+'年')+''')||
-         !vals.some(v=>month(v)==='''+str(self.day.month)+'''))continue;
+      // The observed My97 header has month/year first, followed by clock
+      // inputs. A minute/second must never supply a missing month match.
+      const vals=[...d.querySelectorAll('input')].slice(0,2).map(n=>String(n.value).trim());
+      const named={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,
+        '七':7,'八':8,'九':9,'十':10,'十一':11,'十二':12};
+      const month=v=>named[v.replace(/月$/,'')]||(/^\\d{1,2}月?$/.test(v)?Number(v.replace(/月$/,'')):NaN);
+      if(vals.length!==2||vals.filter(v=>v==='''+json.dumps(str(self.day.year))+'''||v==='''+json.dumps(str(self.day.year)+'年')+''').length!==1||
+         vals.filter(v=>month(v)==='''+str(self.day.month)+''').length!==1)continue;
       const cells=[...d.querySelectorAll('td.Wday,td.Wwday,td.Wtoday,td.Wselday')]
         .filter(n=>n.textContent.trim()==='''+json.dumps(str(self.day.day))+'''&&
           !/other|invalid|disabled/i.test(n.className));

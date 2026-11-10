@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 20,
-      "summary": "农行诊断source8ffe420/b2c3e9dc已发布且原12:30轮诊断验证通过；Owner截图证实11-10报价已发布、可见报价时间11:23:27。采集器自身仍DATE_PICK超时/未发查询，自动核验UNKNOWN；故障在采集端，不归因上游未发布。其它来源/额度不扩。",
+      "revision": 21,
+      "summary": "农行日期选择根因已实证：头部裸中文“十一”被拒、旧扫描可误用时钟。最小修复本地56定向/真实离线DOM通过，官网实际报价接口/字段未变；尚未发布，线上仍8ffe420/b2c3e9dc。仅拟前移scheduler，原排期/额度和其它来源不改。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -43,7 +43,11 @@
         "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
         "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
-        "docs/evidence/abc-quote-diagnostics-20261110.json"
+        "docs/evidence/abc-quote-diagnostics-20261110.json",
+        "docs/superpowers/plans/2026-11-10-abc-date-selection-fix.md",
+        "docs/implementation/ABC-DATE-SELECTION-20261110.md",
+        "docs/evidence/abc-date-selection-20261110.json",
+        "backend/tests/collector/test_quote_calendar.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -452,7 +456,7 @@
     {
       "id": "abc-quote-source-date-pick",
       "status": "PARTIAL",
-      "summary": "Owner截图确认11-10农行已发布报价；采集器自身仍日期选择超时且未发送查询，自动核验UNKNOWN。待取得当前日期控件的定向证据并修复；不把外部截图伪装成自动采集成功，不追加请求或推广其它来源。",
+      "summary": "已实证裸中文月份/时钟误配并完成本地最小修复与56定向、离线浏览器；真实查询接口未变。scheduler发布及后续原自然报价/入库/读取仍待，不把本地通过当新报价成功。",
       "refs": [
         "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
         "docs/evidence/abc-quote-diagnostics-20261110.json"
@@ -504,11 +508,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "52673e8b30548c03a49245d120e284f9ffc7a4aab3e97876c5669eba87d23a51",
+      "backend": "6372d5778bb2a6af8ef15cb10fd1b6381d98cd192892776abd5f24c5a5c329d8",
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "f64e95644417a0676496286884912dd3a81b8a7cc04ee2ebeded332208e00639"
+      "references": "e48acae325334efbacddecf4b1b3dbbac57b49a397151a178923a26d3ccabd91"
     }
   }
 }

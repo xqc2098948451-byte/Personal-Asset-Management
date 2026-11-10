@@ -1,3 +1,5 @@
+> 2026-11-10 农行日期修复本地完成、尚未发布：真实零POST观察确认日历裸中文“十一”导致匹配失败，并发现时钟字段误配风险；最小header修复56项定向及离线真实DOM通过。官网queryByForm接口和7字段未变，不扩权限。线上仍8ffe420/b2c3e9dc，拟仅切scheduler后观察原自然报价、入库和读取；不全量、不关机、不新crypto，WU/Gates/S/E保持。[实施](implementation/ABC-DATE-SELECTION-20261110.md) · [证据](evidence/abc-date-selection-20261110.json)。
+
 > 2026-11-10 Owner截图补证：中债网农业银行2026-11-10报价表已显示数据，可见报价时间11:23:27（不等于首次发布时间）。因此今日数据已发布，12:30失败属于采集端日期选择界面超时；采集器未发送查询，其自动核验仍UNKNOWN，不能归因官网未发布。截图不冒充系统自动采集/入库成功。现有日志定位到DATE_PICK，当前控件未加载/未打开/日期格匹配等更细机制尚未证实；本次只做代码/既有证据核对及补记，无额外来源请求或主机变更。[证据](evidence/abc-quote-diagnostics-20261110.json)。
 
 > 2026-11-10 12:32北京时间：农行报价诊断测试版已发布并完成一次原12:30自然槽受限验证。新日志、只读API和实际前端解码均通过；现场准确定位DATE_PICK选择查询日期超时，报价查询未发送，更新状态UNKNOWN＋采集FAILED。不能据此认定官网无新信息；新报价仍未取得，库存229只/458侧最新业务日仍11-06。3core/5timer/lease105、DBok/STOPfalse保持。诊断试点完成，报价技术故障继续开放；未追加来源请求、不扩其它采集器、不全量、不关机，WU/Gates/S/E及旧备份问题不变。[实施与剩余问题](implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md) · [证据](evidence/abc-quote-diagnostics-20261110.json)。
