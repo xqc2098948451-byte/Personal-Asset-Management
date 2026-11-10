@@ -136,10 +136,15 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
 }
 
 export function problemGroups(rows: readonly MonitorProblem[]) {
-  const days = [...new Set(rows.map(row => checkDay(row.checkedAt)))].sort((a, b) => a === '检查日期未知' ? 1 : b === '检查日期未知' ? -1 : b.localeCompare(a))
-  return days.map(day => ({ day, categories: (['运行异常', '采集异常', '资料待补', '核验差异', '无法判断'] as const)
-    .map(kind => ({ kind, rows: rows.filter(row => checkDay(row.checkedAt) === day && row.kind === kind)
-      .sort((a,b)=>monitorCadence(a.root).priority-monitorCadence(b.root).priority) })).filter(group => group.rows.length) }))
+  return (Object.keys(rank) as ProblemKind[]).sort((a, b) => rank[b] - rank[a]).flatMap(kind => {
+    const selected = rows.filter(row => row.kind === kind)
+    if (!selected.length) return []
+    const days = [...new Set(selected.map(row => checkDay(row.checkedAt)))].sort((a, b) =>
+      a === b ? 0 : a === '检查日期未知' ? 1 : b === '检查日期未知' ? -1 : b.localeCompare(a))
+    return [{ kind, count: selected.length, days: days.map(day => ({ day, rows: selected
+      .filter(row => checkDay(row.checkedAt) === day)
+      .sort((a, b) => monitorCadence(a.root).priority - monitorCadence(b.root).priority) })) }]
+  })
 }
 
 export function problemReason(row: MonitorProblem): string {

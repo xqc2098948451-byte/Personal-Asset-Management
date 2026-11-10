@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clone, wire } from '../../../tests/fixtures/read'
 import { healthData, readSystem } from './contracts'
-import { monitorProblems, monitorCadence, problemGuidance } from './problem-first'
+import { monitorProblems, monitorCadence, problemGuidance, problemGroups, type MonitorProblem } from './problem-first'
 import { fundChecksData } from './fund-checks'
 
 function health() { return readSystem(clone(wire.assets.health), healthData) }
@@ -9,6 +9,23 @@ const lane = (fields: Record<string, unknown> = {}) => ({ lane: 'fund-nav', name
   reason: 'SOURCE_FETCH_FAILED', scheduled_slot: '2026-11-08T02:00:00Z', next_slot: '2026-11-09T02:00:00Z',
   checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05', ...fields })
 describe('problem-first monitoring evidence', () => {
+  it('puts older confirmed failures before newer missing evidence, keeping dates within each severity', () => {
+    const problem = (id: string, kind: MonitorProblem['kind'], checkedAt: string | null, root = id): MonitorProblem => ({
+      id, root, kind, checkedAt, title: id, source: id, impact: '', reason: null, businessDate: null,
+      lastSuccess: null, nextCheck: null, technical: [],
+    })
+    const rows = [problem('new-document', '资料待补', '2026-11-10T02:00:00Z', 'fund-fees'),
+      problem('old-service', '运行异常', '2026-11-08T02:00:00Z'),
+      problem('old-quote', '采集异常', '2026-11-08T02:00:00Z', 'abc-bond'),
+      problem('new-report', '采集异常', '2026-11-09T02:00:00Z', 'fund-returns'),
+      problem('unknown', '无法判断', null), problem('difference', '核验差异', '2026-11-09T02:00:00Z')]
+    const original = [...rows]
+    const groups = problemGroups(rows)
+    expect(groups.map(group => group.kind)).toEqual(['运行异常', '采集异常', '核验差异', '无法判断', '资料待补'])
+    const ids = groups.flatMap(group => group.days.flatMap(day => day.rows.map(row => row.id)))
+    expect(ids).toEqual(['old-service', 'new-report', 'old-quote', 'difference', 'unknown', 'new-document'])
+    expect(rows).toEqual(original)
+  })
   it('classifies gold and dividend jobs by source, merges lane evidence, and gives actionable next steps', () => {
     const h = health()
     h.collectors.jobs = [{ ...h.collectors.jobs[0]!, job_key: 'dividend-nav-refresh', status: 'FAILED',

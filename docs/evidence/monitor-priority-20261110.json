@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-11-10",
+  "task_baseline": "b9072aaf716cd92cbfe69a14ed924035dfefae2f",
+  "implementation": "IMPLEMENTED",
+  "deployment": "PENDING",
+  "verification": "LOCAL_VERIFIED",
+  "scope": "MONITOR_FRONTEND_ORDER_ONLY",
+  "problem_order": ["运行异常", "采集异常", "核验差异", "无法判断", "资料待补"],
+  "date_grouping": "WITHIN_KIND_NEWEST_FIRST_UNKNOWN_LAST",
+  "tests": {
+    "monitoring_files": 7,
+    "monitoring_passed": 95,
+    "browser_passed": 3,
+    "viewport_widths": [320, 390, 736, 1024, 1440],
+    "targeted_eslint": "PASSED",
+    "typecheck": "PASSED",
+    "production_build": "PASSED_WITH_EXISTING_LARGE_CHUNK_WARNING",
+    "full_suite_run": false
+  },
+  "history_source_changed": false,
+  "backend_source_changed": false,
+  "public_account_writes": false,
+  "host_mutation": false,
+  "shutdown": false,
+  "private_synthetic_screenshots": {
+    "directory": "D:/Asset Manage/pam-monitor-priority-20261110",
+    "monitor-priority-desktop.png": "747425ae735cf33aec84b229903eec2d2298810dfa6624c7bdb0fc5abc8ff07e",
+    "monitor-priority-mobile.png": "88b9a3c683f810379c5c76b0df2ae50e7211684eac392fa7690b3c0d3b9e47b5"
+  },
+  "refs": ["docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"]
+}

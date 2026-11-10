@@ -165,7 +165,7 @@ describe('calendar monitoring', () => {
     const transport = fixtureTransport({ '/api/v1/calendars/': fixture() })
     const wrapper = mount(SettingsView, { props: { transport } })
     wrappers.push(wrapper); await flushPromises()
-    await wrapper.findAll('button').find(button => button.text() === '重新检查')!.trigger('click')
+    await wrapper.get('[data-monitor-refresh]').trigger('click')
     await flushPromises()
     expect(transport.calls.filter(call => call.path === '/api/v1/calendars/')).toHaveLength(2)
     await vi.advanceTimersByTimeAsync(60_000); await flushPromises()

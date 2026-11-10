@@ -169,8 +169,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 14,
-      "summary": "01bd44c静态UI已发布；287定向+5隔离浏览器及lint/类型/build通过。公网20路径TLS/哈希与认证保护、已登录主要页、390/768及校对键盘复验通过；后端和History未改，来源/备份缺项保留。",
+      "revision": 15,
+      "summary": "11-10监控问题优先本地完成：当前问题置顶，先按问题级别、再按日期分组，正常/等待默认收起。95定向/3浏览器、定向lint/类型/build通过；本次未部署，既有01bd44c线上证据仍截止11-09，History/后端不改。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -192,15 +192,16 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PENDING",
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-10",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json"
+          "docs/evidence/product-experience-repair-20261109.json",
+          "docs/evidence/monitor-priority-20261110.json"
         ]
       }
     },
@@ -322,6 +323,13 @@
       "refs": [
         "docs/superpowers/specs/2026-11-09-product-experience-repair.md"
       ]
+    },
+    {
+      "id": "owner-monitor-priority-20261110",
+      "summary": "监控有问题的信息提前展示；当前问题位于运行概况前，问题级别优先，同类保留日期分组。仅本地前端排序，本轮未部署或更改来源状态。",
+      "refs": [
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+      ]
     }
   ],
   "delivery": {
@@ -390,6 +398,14 @@
       "refs": [
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ]
+    },
+    {
+      "id": "monitor-priority-release",
+      "status": "PENDING",
+      "summary": "11-10监控问题优先改动已本地验证，尚未部署；实际线上来源状态未在本轮重验。",
+      "refs": [
+        "docs/evidence/monitor-priority-20261110.json"
+      ]
     }
   ],
   "maintenance": {
@@ -438,10 +454,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "6c21e38fae2fd8beb1b7cb1098c7775174d041b24f61fb62a762bb247295e208",
-      "frontend": "71634a98e6cbf17b629c966aa08fa5cf3d69182a5b37d2f5e670eccd4b7596d0",
+      "frontend": "4932d2dafaa5a8f865319433f8d2da796213d6ab1568b51a705fc95be80a9479",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "88ed5a77ab1af3f3104338ed987c937a200beb7098b90fc0954d863a0c7f1c43"
+      "references": "a5606cfc2973069eb1b98c47b60e650159c097ea01bab0ad5ae0f98eb5bf6bff"
     }
   }
 }

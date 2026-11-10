@@ -12,6 +12,8 @@ describe('approved problem-first page', () => {
     const transport = fixtureTransport({ '/api/v1/system/health/': health })
     const wrapper = mount(SettingsView, { props: { transport } }); await flushPromises()
     const list = wrapper.get('[data-current-problems]')
+    expect(wrapper.get('.monitor-page').element.firstElementChild).toBe(list.element)
+    expect(list.find('[data-monitor-refresh]').exists()).toBe(true)
     expect(list.text()).toContain('部分基金的最新净值')
     expect(list.findAll('[data-problem-root="fund-nav"]')).toHaveLength(1)
     expect(wrapper.findAll('details[open]')).toHaveLength(0)
