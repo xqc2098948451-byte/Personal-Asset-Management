@@ -24,3 +24,11 @@ source `8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e` / manifest `b2c3e9dcb223771080
 诊断进度与终态各≤16KiB，两份合计最多32KiB/轮；按9轮/日31日约8.8MiB，不新增自动清理。原计划“每轮16KiB”按文件上限修正，仍在既有存储预算内。
 
 实现/部署/来源验收分别见[脱敏证据](../evidence/abc-quote-diagnostics-20261110.json)。
+
+## 原12:30自然槽现场验证
+
+2026-11-10原12:30槽、attempt1、generation105实际运行一次，约69秒后JobRun为FAILED/SOURCE05_UI_TIMEOUT。诊断记录从ADMISSION、BROWSER_START、DNS、CDP_SETUP、NAVIGATE、BANK_SELECT、DATE_SELECT推进至DATE_PICK，终态SOURCE05_UI_CAPTURE_TIMEOUT。报价查询request_sent=false、response_received=false、query_verified=false，因此更新状态为UNKNOWN；不声称官网未发布/没有新信息，也未确认更深层的控件故障原因。
+
+同轮API与原始诊断、SQL JobRun的run/attempt/UTC槽和查询日已交叉核对，实际前端TypeScript解码通过。仅1个原定采集机会，无额外HTTP/重试；旧229只458侧报价保留，最新报价业务日仍2026-11-06。只读观察无业务DML。最终3服务/5timer、租约105、DBok、STOPfalse，原估值自然槽持续成功；独立monitor仍UNKNOWN，备份原失败保持。
+
+**本次完成的是农行诊断试点的实现、发布和现场验证；新报价获取仍失败。** 下一切入点为日期选择控件/页面交互，未在本任务额外抓取或扩大修复范围。其它采集器不推广；其它WU、正式Gate和试运行月窗不变。

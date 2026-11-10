@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 18,
-      "summary": "农行诊断source8ffe420/b2c3e9dc已发布：严格空查询、同日完整内容比较、更新与结果分离及有界脱敏日志；82相关后端＋1入口/2隔离Linux及真实绑定通过。12:30原自然槽待验，不扩其它来源或额度。",
+      "revision": 19,
+      "summary": "农行诊断source8ffe420/b2c3e9dc已发布，12:30原自然槽现场验证日志/准确分类通过；实采仍DATE_PICK界面超时且未发送报价查询，更新UNKNOWN，不能称无新信息。仅ABC测试版，不扩其它来源/额度；旧报价保留。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -173,8 +173,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 23,
-      "summary": "农行Owner只读诊断API、债券页与监控细因已发布；旧11:30缺日志保持UNKNOWN。52前端/type/build/lint、16公网路径/实际解码/独立集成通过；最新当天监控保留，真实新自然槽待验。",
+      "revision": 24,
+      "summary": "农行Owner只读诊断API、债券页与监控细因已发布；原12:30失败轮次的run/attempt/slot/查询日及实际TypeScript解码均通过。明确显示更新未知＋采集失败/日期选择超时；最新监控保留，其它来源和真实完整浏览器验收仍待。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -363,7 +363,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-10",
-    "summary": "11-10当天监控9a15a15/7f1509c3仅web及UI已发布，20公网路径和登录只读复验通过；其它六角色13b9171/e78041a2保持。旧采集/备份失败、自然验收缺口与40/44/WU042/S/E不变。",
+    "summary": "11-10农行诊断测试版七角色及UI同8ffe420/b2c3e9dc已发布，12:30自然失败轮次诊断/API/解码通过；实际报价仍日期选择超时，未发送查询。3core/5timer/lease105/DB正常；旧采集/备份缺口与40/44/WU042/S/E保持。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -377,7 +377,9 @@
       "docs/evidence/product-experience-repair-20261109.json",
       "docs/evidence/abc-dividend-repair-20261109.json",
       "docs/evidence/monitor-priority-20261110.json",
-      "docs/evidence/monitor-today-20261110.json"
+      "docs/evidence/monitor-today-20261110.json",
+      "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
+      "docs/evidence/abc-quote-diagnostics-20261110.json"
     ]
   },
   "open_work": [
@@ -446,6 +448,15 @@
         "docs/implementation/MONITOR-TODAY-20261110.md",
         "docs/evidence/monitor-today-20261110.json"
       ]
+    },
+    {
+      "id": "abc-quote-source-date-pick",
+      "status": "PARTIAL",
+      "summary": "诊断试点已发布且原自然槽现场验证；QUOTE采集仍在DATE_PICK超时，新信息有无未知。后续仅针对日期选择技术问题修复，不扩其它采集器、不追加请求。",
+      "refs": [
+        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
+        "docs/evidence/abc-quote-diagnostics-20261110.json"
+      ]
     }
   ],
   "maintenance": {
@@ -497,7 +508,7 @@
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "e124fa07c15581de3bc394743dfb4942d4de82795a3b1df97f90c550ce84eec1"
+      "references": "21df1d90480f5184fa9659435e6444f353c9a1b2835da46468790c0360d7631a"
     }
   }
 }
