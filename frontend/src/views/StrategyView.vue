@@ -12,6 +12,7 @@ const props = defineProps<{ client?: ApiClient }>()
 const model = createStrategyModel(props.client ?? api), state = model.state
 const tab = ref('allocation')
 const incomeVisited = ref(false)
+const incomeStatus = ref('正在读取收入假设…')
 watch(tab, value=>{ if(value==='income')incomeVisited.value=true })
 const tabs = { allocation:'配置目标', bond:'债券控制', goals:'长期目标', income:'收入假设' }
 const groups = { allocation:'资产配置目标', equity:'股票子类配置', bond:'债券控制', cash:'现金口径', rebalance:'再平衡检查' }
@@ -62,7 +63,7 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
 
 <template>
   <section class="strategy-page">
-    <div class="strategy-status" role="status"><span>{{ status }}</span><small v-if="state.current" data-current-version>生效版本 {{ state.current.id.slice(0,8) }} · {{ state.activationDate.slice(0,10) }}</small></div>
+    <div class="strategy-status" role="status"><span>{{ tab==='income' ? incomeStatus : status }}</span><small v-if="state.current && tab!=='income'" data-current-version>生效版本 {{ state.current.id.slice(0,8) }} · {{ state.activationDate.slice(0,10) }}</small></div>
     <div v-if="state.error" class="error-message" role="alert">{{ state.error }} <button :disabled="state.pending" @click="model.load(true)">查询当前参数</button></div>
     <p v-if="state.notice" class="session-message">{{ state.notice }}</p>
     <div v-if="state.recovery" class="common-card"><p>上次保存结果待确认，草稿和原请求已保留。</p><button :disabled="state.pending" @click="model.load(true)">查询当前版本</button><button :disabled="state.pending||!state.recoveryReady" @click="model.retryOriginal()">按原请求重试</button></div>
@@ -81,7 +82,7 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
         <details v-for="group in bondGroups" v-show="!['curve','tenor'].includes(group.id)||mode==='WEIGHTED_BENCHMARK'" :key="group.id" class="common-card bond-disclosure" :data-bond-group="group.id"><summary><strong>{{ group.title }}</strong><span>{{ group.summary }}</span><span v-if="group.names.some(name=>errors[name])" class="field-error">需检查输入</span></summary><div class="fields"><FieldControl v-for="name in group.names" :key="name" :name="name" :spec="specs[name]!" :value="value(name)" :error="errors[name]" :disabled="state.recovery||!enabled('bond')" @change="change(name,$event)" @error="model.fieldError(name,$event)" /></div></details>
       </div>
       <section v-show="tab==='goals'" class="common-card"><div class="section-head"><h2>长期目标</h2><label><input type="checkbox" :checked="state.draft.goal.enabled===true" :disabled="state.recovery" @change="model.setGoal('enabled',($event.target as HTMLInputElement).checked)">启用</label></div><div class="fields"><FieldControl v-for="[name,spec] in Object.entries(goalFields).filter(([name])=>!['enabled','monthly_living_expense'].includes(name))" :key="name" :name="'goal.'+name" :spec="spec" :value="state.draft.goal[name]!" :error="errors['goal.'+name]" :disabled="state.recovery||!state.draft.goal.enabled" @change="model.setGoal(name,$event)" @error="model.fieldError('goal.'+name,$event)" /></div></section>
-      <div v-show="tab==='income'"><FinancialState v-if="incomeVisited" :transport="props.client??api" section="assumptions" /></div>
+      <div v-show="tab==='income'"><FinancialState v-if="incomeVisited" :transport="props.client??api" section="assumptions" @assumption-status="incomeStatus=$event" /></div>
       <ul v-if="Object.keys(errors).length" class="validation-summary" data-validation-summary><li v-for="(message,path) in errors" :key="path"><button :data-error-field="path" @click="focusField(path)">{{ (path.startsWith('goal.')?goalFields[path.slice(5)]:specs[path])?.label }}：{{ message }}</button></li></ul>
     </div>
   </section>

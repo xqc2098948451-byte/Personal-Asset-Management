@@ -32,7 +32,7 @@ function setup(module: 'equity' | 'gold' | 'bond' = 'equity') {
 async function addFund(h: ReturnType<typeof setup>, value: string, profit: string) {
   await flushPromises(); await h.button('新增基金事实').trigger('click')
   await h.input('基金代码').setValue('TESTENTRY')
-  if (h.view.find('select[aria-label="权益桶"]').exists()) await h.view.get('select[aria-label="权益桶"]').setValue('sp500')
+  if (h.view.find('select[aria-label="基金类别"]').exists()) await h.view.get('select[aria-label="基金类别"]').setValue('sp500')
   await h.input('已持有份额（份）').setValue('12.5')
   await h.input('当前市值（元）').setValue(value)
   await h.input('浮动盈亏（元，可为负）').setValue(profit)
@@ -100,6 +100,8 @@ describe('new holding entry uses reported amounts instead of requiring an undisp
     await h.button('确认保存').trigger('click'); await flushPromises()
     const saved = h.request.mock.calls.find(([path]) => path.endsWith('/commit/'))![1]!.body as { candidate: ManualCandidate }
     expect(saved.candidate.changes[0]).toMatchObject({ total_cost: { value: '10012.35' } })
+    expect(h.view.emitted('recorded')?.[0]?.[0]).toMatchObject({ id, module: 'bond', period: '2026-10',
+      published_generation: 4, description: expect.stringContaining('BONDENTRY') })
   })
 
   it('requires valid reference price and exactly representable face amount without rewriting the trade total', async () => {

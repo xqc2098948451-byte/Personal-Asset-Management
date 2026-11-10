@@ -5,19 +5,19 @@ import type { PurchaseTerms } from '../fund-fees/contracts'
 import { quotePurchase } from './purchase'
 const props = defineProps<{ preview?: ConfirmationPreview | null; summary?: ChangeSummary; title?: string; labels?: Record<string, string> }>()
 const names: Record<string, string> = { units: '已持有份额', total_cost: '总成本', amount: '金额',
-  fund_code: '基金代码', bond_code: '债券代码', bucket: '权益桶', module: '模块', archived: '归档状态',
+  fund_code: '基金代码', bond_code: '债券代码', bucket: '基金类别',
   'quantity.basis': '余额计量方式', 'quantity.face_amount': '债券面额', 'quantity.original_units': '债券原始份数',
   'quantity.face_value_per_unit': '每份面值', 'quantity.unit_source.kind': '单位来源',
   'in_transit.kind': '在途资料', 'in_transit.value': '在途值', 'in_transit.included_in_total_cost': '在途是否已含总成本',
   'in_transit.included_in_cash': '在途是否已含现金', 'in_transit.attribution': '在途计价归属',
-  currency: '币种', cash_kind: '业务类型', storage_label: '账户 / 存放', planned_use: '计划用途', conflict_status: '资料明确程度', 'intended_asset.asset_class': '计划用途', 'intended_asset.equity_bucket': '用途权益桶',
+  currency: '币种', cash_kind: '业务类型', storage_label: '账户 / 存放', planned_use: '计划用途', 'intended_asset.asset_class': '计划用途', 'intended_asset.equity_bucket': '用途基金类别',
   active: '计划启用', effective_date: '计划生效日期', 'frequency.kind': '当前定投频率', as_of_date: '事实截至日期',
   'purchase_terms.channel': '申购渠道', 'purchase_terms.discount': '渠道折扣', purchase_fee: '实际申购费', purchase_net: '净申购金额' }
 const words: Record<string, string> = { equity: '股票', gold: '黄金', bond: '债券', cash: '现金',
-  sp500: '标普 500', nasdaq100: '纳斯达克 100', china_low_vol_dividend: '中国低波红利',
+  sp500: '标普 500', nasdaq100: '纳斯达克 100', china_low_vol_dividend: 'A股红利',
   NONE: '无', AMOUNT: '金额', UNITS: '份额', YES: '是', NO: '否', UNKNOWN: '未知', CONFLICT: '冲突',
   HOLDING: '持仓', CASH: '现金', DIRECT_FACE_AMOUNT: '直接面额', UNITS_CONVERSION: '手工份数换算',
-  USER_MANUAL: '用户手工确认', DAILY: '每日', WORKDAY: '每个工作日', WEEKLY: '每周', MONTHLY: '每月', CLEAR: '已明确',
+  USER_MANUAL: '用户手工确认', DAILY: '每日（自然日）', WORKDAY: '每个申购开放日', WEEKLY: '每周', MONTHLY: '每月', CLEAR: '已明确',
   EMERGENCY: '现金余额（旧记录）', INVESTMENT: '现金余额', PENDING_ALLOCATION: '待分配现金（旧记录）', FIXED_EXPENSE: '固定支出' }
 function flatten(value: unknown, prefix = '', result: Record<string, string> = {}): Record<string, string> {
   if (value === null || value === undefined) { if (prefix) result[prefix] = '未提供'; return result }
@@ -56,7 +56,10 @@ const groups = computed(() => Object.entries(props.preview?.change_summary ?? pr
   const old = kind === 'dca_plans' ? planValues(entry.old) : flatten(entry.old), next = kind === 'dca_plans' ? planValues(entry.new) : flatten(entry.new)
   return { id: entry.holding_id ?? entry.plan_id ?? entry.position_id, kind: kind === 'dca_plans' ? '当前定投计划' : kind === 'cash_positions' ? '现金事实' : '持仓事实',
     carried: entry.carry_forward, archived: entry.operation === 'ARCHIVE',
-    rows: [...new Set([...Object.keys(old), ...Object.keys(next)])].map(key => ({ key,
+    rows: [...new Set([...Object.keys(old), ...Object.keys(next)])]
+      .filter(key => (Object.hasOwn(names, key) || /^purchase_lots\.\d+\.(settlement_date|face_amount|total_cost)$/.test(key))
+        && !(key === 'bucket' && (props.preview?.candidate.module === 'gold' || entry.new?.module === 'gold' || entry.old?.module === 'gold')))
+      .map(key => ({ key,
       name: key.startsWith('purchase_lots.') ? `买入批次${Number(key.split('.')[1]) + 1} · ${{ settlement_date: '真实结算日（未提供表示未知）', face_amount: '面额', total_cost: '实付成本' }[key.split('.')[2]!] ?? key}` : names[key] ?? key, old: old[key] ?? '无原记录', next: next[key] ?? '未提供' })) }
 })))
 </script>

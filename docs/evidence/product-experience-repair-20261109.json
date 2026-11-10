@@ -1,0 +1,226 @@
+{
+  "as_of": "2026-11-09",
+  "task_baseline": "0ef05b2568a4e8c68683c062ca05534e29f12360",
+  "integration_base": "5b11ff0c3d0e59b373125cac26bdefa1cd41d931",
+  "implementation": "IMPLEMENTED",
+  "deployment": "DEPLOYED",
+  "verification": "PARTIAL",
+  "tests": {
+    "targeted_frontend": {
+      "files": 28,
+      "passed": 287
+    },
+    "browser": {
+      "passed": 5,
+      "income_uses_isolated_real_backend": true,
+      "unknown_income_reload_warning": "PASSED"
+    },
+    "eslint": "PASSED",
+    "typecheck": "PASSED",
+    "production_build": "PASSED",
+    "full_suite_run": false
+  },
+  "review": "APPROVED_NO_REMAINING_FINDINGS",
+  "history_source_changed": false,
+  "backend_source_changed": false,
+  "public_account_writes": false,
+  "shutdown": false,
+  "private_evidence": "D:/Asset Manage/pam-product-experience-audit-20261109",
+  "refs": [
+    "docs/audits/PRODUCT-EXPERIENCE-20261109.md",
+    "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+  ],
+  "release": {
+    "deployed_at_utc": "2026-11-09T13:44:30.577699+00:00",
+    "verified_at_utc": "2026-11-09T13:54:31.598350+00:00",
+    "source_commit": "01bd44c786cd6054647e9bf0b96c7e6a47810708",
+    "operation_id": "db8c9906-eeaa-473e-ac8b-9b0c75e87df1",
+    "scope": "FRONTEND_STATIC_ONLY",
+    "active_static_root": "/home/pamtest/pam-wu040/releases/ui-ux-01bd44c786cd6054647e9bf0b96c7e6a47810708-db8c9906eeaa",
+    "caddy_config_sha256": "e375ac5b967b34b39bf1890b5a6db4ee979478af31161516e3c9819f79f60746",
+    "sealed_files": {
+      "plan.json": "2cac9f25682f55dd47b557dceb1306b6889a449fd7fa4352e8a8237acb59fe5f",
+      "review.json": "4def2c4203cef3d9b727d03175d73d6f94e502db97324dd3ad451ed79a69542c",
+      "claim.json": "8cd63b44d053d7976816d9e690510a6e50163de98fb25739dbdf7cf76cdb30f8",
+      "ui_release.py": "6dc3e8438d45c7c29fde7376ee11c74f10f490d76bd505459546046ea64e37a2",
+      "stage_launch.py": "52c1ba14210a9282d8796123a84e77a08decae1da2ee29295d52c31dadf6c9b0",
+      "source-receipt.json": "c353ef0c097f03daa0d1d55fc85ca2a9b665a7ec352d378407e5041deff3f01a",
+      "payload.json": "09f7aa6590577d28c0d596f5605cde4cb5f7fe03dc850a8e577f7f51f5b7b446",
+      "post_verify.py": "416f4edd8eb2634d0d6458ccb3a4d3f812c77ceab580583ff75b41e0bddf829a",
+      "verify_public.py": "5564c011c513757dfa7eb21a54f5bc89e7b34e65824ad541df800ea2b5a55ac7",
+      "verified-result.json": "2c2f6c777a9aa155b01615f03deed810676c74ee95c5403f57d9495361832dba",
+      "public-verification.json": "4e24773b05f313f9d9f610dd9232b7d44032c8c5ec82a36dc7692f4aafae298a"
+    },
+    "static_files": {
+      "assets/index-BKWV1R5q.css": {
+        "sha256": "c14359e3e21706a6dff0355f8b2e15f781afcbee5c8f4047b22a34e0b838623f",
+        "size": 411154
+      },
+      "assets/index-CxOgTvYv.js": {
+        "sha256": "b5829f09238cb788a5bafe61d36f57c5c057b6c0fc43ddfe29d3579828658c44",
+        "size": 2618899
+      },
+      "index.html": {
+        "sha256": "6d13fbd067f6b9dcf46141bc4c5a8bb956db1b078a38af27728b0e6346b78fe4",
+        "size": 424
+      }
+    },
+    "public": {
+      "strict_tls": true,
+      "paths": 20,
+      "spa_documents": 9,
+      "static_files": 3,
+      "anonymous_api_403": 7,
+      "alive_200": true,
+      "redirects_accepted": false
+    },
+    "runtime": {
+      "web_and_scheduler_identities_unchanged": true,
+      "mixed_runtime_manifests_preserved": true,
+      "lease_generation": 101,
+      "core_services_active": 3,
+      "timers_active": 5,
+      "database_quick_check": "ok",
+      "foreign_key_errors": 0,
+      "STOP_REQUESTED": false,
+      "backend_restarts": 0,
+      "database_writes": 0,
+      "source_http": 0,
+      "timers_changed": 0
+    },
+    "runtime_sources": {
+      "web_and_other_roles": "4d4a5ece94186f9c0aa2dcc4c7db4749837996fd",
+      "scheduler": "8aaba7f4745343b71e06618ddcdd273e8af243af"
+    },
+    "controller_completion": {
+      "phase": "DONE",
+      "completed": true,
+      "finalizer": "NONE_COMPLETE",
+      "unit_garbage_collected": true,
+      "proof": "EXACT_EXECUTE_AND_FINALIZER_STDOUT_THEN_SAME_INVOCATION_RESOURCE_END_PLUS_QUIESCENCE",
+      "historical_exit_status_directly_observed": false,
+      "gc_rule_sha256": "a172f7a747827caf07b3a75d71daaf84ba053ade10f7a354ddddb59d5eb95381",
+      "raw_journal_sha256": "0453faed47efef139b1e2c4899c859c5039827908ed7f5e661bb20dd41c1cb17"
+    },
+    "coordination": {
+      "state": "COMPLETE",
+      "window": "RELEASED",
+      "sha256": "1283cea9878cda91cc13c51ef69ac23a609d5db3350e1f21c2c7db0ff22854bf"
+    },
+    "release_control_tests": {
+      "passed": 50,
+      "r4_closure_tests": 8,
+      "gc_proof_tests": 12,
+      "full_suite": false
+    },
+    "prior_attempts_preserved": [
+      {
+        "attempt": 1,
+        "path": "D:/Asset Manage/pam-ux-ui-release-20261109/abort-before-execute.json",
+        "sha256": "ce71db997a40801b0d70501bb44510622615d11e59c3c51d3c1883098f9f7916",
+        "state": "ABORTED_BEFORE_EXECUTE"
+      },
+      {
+        "attempt": 2,
+        "path": "D:/Asset Manage/pam-ux-ui-release-20261109/r2/abort-before-execute.json",
+        "sha256": "9aaf9c83470631021f5f4b2b36e8915e37fc1cc3879c6471005b673e7275d26d",
+        "state": "ABORTED_BEFORE_EXECUTE"
+      },
+      {
+        "attempt": 3,
+        "path": "D:/Asset Manage/pam-ux-ui-release-20261109/r3/failed-before-switch-closure.json",
+        "sha256": "ad01d00e63be00731a97d339eed578aabd0ea547fab7b0085b072ca0b792eb8f",
+        "state": "FAILED_BEFORE_SWITCH"
+      },
+      {
+        "attempt": 4,
+        "path": "D:/Asset Manage/pam-ux-ui-release-20261109/r4/after-switch-rolled-back-closure.json",
+        "sha256": "691a5ea89f338d8eac793f7212e05d579c726da5d6590dc95fea49b774a42aed",
+        "state": "FAILED_AFTER_SWITCH_ROLLED_BACK"
+      }
+    ],
+    "r4_limitations": [
+      "SWITCHED state, original error, rollback_error and finalizer exit 1 retained",
+      "Original root/config restored and strict public old bytes verified before release",
+      "Three Caddy restarts from switch/rollback/finalizer retained",
+      "Non-dumpable proc exe and ss listener PID unavailable; no direct process-image or socket-PID verification claimed"
+    ],
+    "private_evidence": "D:/Asset Manage/pam-ux-ui-release-20261109/r5"
+  },
+  "public_ux": {
+    "evidence_sha256": "f5dbaee72d0727f263ed3488372439f220c415d02b624ab3cb1228558fda29b5",
+    "authenticated_read_only": true,
+    "financial_submissions": 0,
+    "history_opened": false,
+    "viewport_checks": {
+      "overview": [
+        {
+          "viewport": 390,
+          "document": 375
+        },
+        {
+          "viewport": 768,
+          "document": 753
+        }
+      ],
+      "strategy": [
+        {
+          "viewport": 390,
+          "document": 375
+        },
+        {
+          "viewport": 768,
+          "document": 768
+        }
+      ]
+    },
+    "calibration": {
+      "initial_focus": true,
+      "tab_retained_in_dialog": true,
+      "background_inert": true,
+      "escape_closed": true,
+      "focus_returned": true,
+      "submitted": false
+    },
+    "monitor": {
+      "next_action": true,
+      "responsibility": true,
+      "recovery_criteria": true,
+      "source_failures_retained": true
+    },
+    "assets": {
+      "equity_add_open_cancel": true,
+      "dividend_filter": true,
+      "dca_filters": true,
+      "gold_pool_is_gold": true,
+      "bonds_loaded": true,
+      "trial_context_loaded_without_calculate": true
+    },
+    "income_group_status": "READ_WITHOUT_EDIT",
+    "canonical_login": "Public strict TLS document/hash verified; anonymous form reload verified in isolated local browser only; existing public login preserved",
+    "screenshot_sha256": {
+      "49-public-overview-390-after.png": "4c4e7786830bed4d3df94260e82c2512682f0ee5423a340f10ae98d99d856cfd",
+      "50-public-overview-768-after.png": "3663b7d2ab543db58341be8743e21717fc4df2236417daf982358ece7d770037",
+      "51-public-strategy-390-after.png": "44c199dee247396e40b5e0c7ab6f5c14544a0ae7359a114b7c7325ba801d0855",
+      "52-public-income-768-readonly.png": "20565a0decea2bbffbfc03fe8764d1028b973af6192432dfa67256dfd48bc54d",
+      "53-public-cash-basis-after.png": "bbb372e99aa9e61d953b5e7e588cf1e8ed1ec99ca0c1f9d5f0dd1d3d41c8bff7",
+      "54-public-calibration-focus-after.png": "f3ed2fd567437afca54e9bc150c78cfbf1f65699667c83795a61d8b425e0851d",
+      "55-public-monitor-next-action-after.png": "6214c255ea0135a985f5555f7dd744d69ae28a2a4e33f19f40c2283059125f93",
+      "56-public-monitor-expanded-after.png": "6f542281cebaa716e3adf0ea0e1aa0eb2e2c73078c2016431f9554c617518371",
+      "57-public-equity-after.png": "bece4617f53058ce8894cea0f3f016c34a873598caed4ce66a2ed9e4e665322b",
+      "58-public-add-holding-after.png": "e8533edb98da2560b37d1291405d4d8996a6cf754606e93ecf899b3e0f7b1be2",
+      "59-public-equity-dca-after.png": "cfc91ed4c9afdc6374968f62262705737058d7e20e780a5c873f81189fe7e51c",
+      "60-public-gold-pool-after.png": "acba3c2755332d3c2defaf57c513e1b236dc62568164a0264fc71305595af5c7",
+      "61-public-bonds-holdings-after.png": "73df56d0549eb9399d5897d14a8faff66dcd550b671b0e53e835b75c90af20a4",
+      "62-public-trial-reasons-after.png": "93856befb915b092f3a68563ea5147a29976debbb9112d47f6878b928479facd",
+      "63-public-bonds-browser-viewport.png": "93856befb915b092f3a68563ea5147a29976debbb9112d47f6878b928479facd",
+      "64-public-equity-full-viewport.png": "806125ee77789f597d243e9e0c511581c21171f953d37ff293bb06474de25779",
+      "65-public-overview-full-viewport.png": "40ce8bef5b803205743564de3ebd777b8deb8e15d0ba7aeb1c3e28b265311a0b"
+    }
+  },
+  "remaining_limits": [
+    "No public financial test submissions; isolated real backend tests do not prove real personal financial writes",
+    "Source gaps, backup UNKNOWN, trial markers and prior failures retained",
+    "No new formal WU/Gate acceptance; no shutdown or full-suite run"
+  ]
+}

@@ -27,7 +27,7 @@ describe('WU035 monthly cash facts', () => {
   it('renders absent intended use without turning pending cash into another asset', async () => {
     const cash = clone(wire.assets.cash); cash.data.categories[1]!.intended_asset = null
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.text()).toContain('计划用途未填写'); expect(w.text()).toContain('旧账户事实保留')
+    expect(w.text()).toContain('计划用途未填写'); expect(w.text()).toContain('账户金额为最近录入或校对的快照')
     expect(w.text()).not.toContain('intended asset'); w.unmount()
   })
   it.each(['FRESH', 'STALE', 'MISSING', 'CONFLICT'])('keeps %s diagnostics out of the cash page', async status => {

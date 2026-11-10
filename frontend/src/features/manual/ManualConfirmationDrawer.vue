@@ -8,6 +8,7 @@ import DcaPurchaseFields from './DcaPurchaseFields.vue'
 import { quotePurchase } from './purchase'
 import { ManualSession } from './state'
 import type { PendingManualOperation } from './state'
+import type { FactReceipt } from '../read/pending-receipts'
 import { copy, dcaIdentity, facts, identity } from './types'
 import type { CashKind, ChangeSummary, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
 import './manual.css'
@@ -17,7 +18,7 @@ const goldIdentity = useGoldIdentity()
 const props = defineProps<{ modelValue: boolean; module: ManualModule; period: string; asOf?: string;
   archiveHoldingId?: string; initialAction?: ManualAction; showPeriodSelector?: boolean; transport: ManualTransport }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; 'update:period': [value: string];
-  saved: [id: string]; 'archive-request': [holdingId: string]; 'resume-pending': [operation: PendingManualOperation] }>()
+  saved: [id: string]; recorded: [receipt: FactReceipt]; 'archive-request': [holdingId: string]; 'resume-pending': [operation: PendingManualOperation] }>()
 const session = shallowRef<ManualSession | null>(null)
 const selectedDcaHolding = ref('')
 const blockedAction = ref(false)
@@ -128,7 +129,14 @@ watch(() => [props.modelValue, props.module, props.period, props.archiveHoldingI
   }
   seedAction(next)
 }, { immediate: true })
-watch(() => state.value?.saved?.id, id => { if (id) emit('saved', id) })
+watch(() => state.value?.saved?.id, id => {
+  const saved = state.value?.saved
+  if (!id || !saved || !state.value) return
+  const affected = [...state.value.draft.changes.map(change => labels.value[identity(change)] ?? identity(change)),
+    ...state.value.draft.dca_changes.map(plan => labels.value[dcaIdentity(plan)] ?? dcaCode(plan))].filter(Boolean)
+  emit('recorded', { ...saved, description: `${drawerTitle.value}${affected.length ? ` · ${[...new Set(affected)].join('、')}` : ''}` })
+  emit('saved', id)
+})
 function rowId(row: Fact) { return row.holding_id ?? row.position_id ?? '' }
 function rowTitle(row: Fact) { return String(row.fund_code ?? row.bond_code ?? cashNames[row.cash_kind as CashKind] ?? rowId(row)) }
 const drawerTitle = computed(() => {
@@ -269,7 +277,7 @@ function dcaCode(plan: DcaChange): string {
               <GoldNameSource v-if="module === 'gold'" :code="dcaCode(plan)" />
               <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" inputmode="decimal" required @input="session.changed()"></label>
               <DcaPurchaseFields :plan="plan" :code="dcaCode(plan)" :transport="transport" @edited="session.changed()" />
-              <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed()"><option value="DAILY">每日</option><option value="WORKDAY">每个工作日（按基金申购开放日）</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
+              <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed()"><option value="DAILY">每日（自然日）</option><option value="WORKDAY">每个申购开放日</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
               <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed()"></label>
               <label><input v-model="plan.active" type="checkbox" aria-label="启用当前定投计划" @change="session.changed()">启用当前定投计划</label>
             </section>

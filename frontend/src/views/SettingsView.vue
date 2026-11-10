@@ -32,6 +32,7 @@ const current = computed(() => monitorProblems({ health: health.error.value ? nu
   receivedAt: health.receivedAt.value, checks: checks.error.value ? null : checks.value.value }))
 const calendarProblem = computed<Problem | null>(() => {
   const state = calendarState.value
+  if (state.reason === 'CALENDAR_STATUS_UNAVAILABLE' && !state.checkedAt && !h.value) return null
   if (!state.currentUnknown?.length && ['ACTIVE', 'DISABLED', 'PARTIAL'].includes(state.status)) return null
   if (current.value.problems.some(row => row.root === 'calendar' && row.reason === state.reason)) return null
   return { id: 'calendar-update', root: 'calendar', kind: state.status === 'DEGRADED' ? '采集异常' : state.currentUnknown?.length ? '资料待补' : '无法判断',
@@ -68,8 +69,17 @@ useAutoRefresh(refresh, () => busy.value)
 </script>
 <template>
   <div class="read-page settings-page monitor-page">
+    <section class="common-card monitor-current" data-current-problems aria-label="当前运行问题">
+      <div class="read-card-heading"><h2>当前问题 <span class="count-note">{{ unavailable ? '· 部分状态未知' : `· ${problems.length}` }}</span></h2>
+        <button data-monitor-refresh type="button" :disabled="busy" @click="recheck">{{ busy ? '正在读取' : '重新读取' }}</button></div>
+      <p v-if="!problems.length" class="read-empty">{{ busy ? '正在读取监控资料…' : unavailable ? '尚未取得完整监控资料，请重新读取。' : '当前没有需要关注的问题。' }}</p>
+      <div v-for="category in groups" :key="category.kind" class="monitor-category"><h3>{{ category.kind }} <span>{{ category.count }} 项</span></h3>
+        <div v-for="group in category.days" :key="group.day" class="monitor-day"><h4>{{ group.day }}</h4>
+          <MonitorProblem v-for="problem in group.rows" :key="problem.id" :problem="problem" /></div>
+      </div>
+    </section>
     <section class="common-card monitor-summary" data-monitor-summary>
-      <div class="read-card-heading"><h2 class="sr-only">运行状态</h2><button data-monitor-refresh type="button" :disabled="busy" @click="recheck">{{ busy ? '正在读取' : '重新检查' }}</button></div>
+      <h2>运行概况</h2>
       <div class="monitor-status-line"><span class="monitor-dot" :data-tone="unavailable ? 'unknown' : problems.length ? 'warn' : 'good'"></span><strong>{{ summaryTitle }}</strong><span class="monitor-web">网页：{{ webStatus }}</span></div>
       <p class="monitor-intro">{{ unavailable ? '监控资料未完整取得，不将上次正常记录当成当前状态。' : problems.length ? '部分数据或运行依据需要核对；此前已接纳的有效资料继续保留。' : '未发现当前异常；计划等待、待配置和已关闭项目单独查看。' }}</p>
       <div class="monitor-stats"><div v-for="kind in statKinds" :key="kind"><span>{{ kind }}</span><strong>{{ unavailable ? '—' : problems.filter(row => row.kind === kind).length }}</strong></div>
@@ -78,13 +88,6 @@ useAutoRefresh(refresh, () => busy.value)
       <div aria-label="允许设置读取反馈"><ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!s" :received-at="settings.receivedAt.value" @retry="settings.refresh" /></div>
       <ResourceFeedback :busy="risk.busy.value" :error="risk.error.value" :has-value="!!risk.value.value" :received-at="risk.receivedAt.value" @retry="risk.refresh" />
       <ResourceFeedback :busy="checks.busy.value" :error="checks.error.value" :has-value="!!checks.value.value" :received-at="checks.receivedAt.value" @retry="checks.refresh" />
-    </section>
-    <section class="common-card monitor-current" data-current-problems aria-label="当前运行问题"><h2>当前问题 <span class="count-note">{{ unavailable ? '· 部分状态未知' : `· ${problems.length}` }}</span></h2>
-      <p v-if="!problems.length && !unavailable" class="read-empty">当前没有需要关注的问题。</p>
-      <div v-for="group in groups" :key="group.day" class="monitor-day"><h3>{{ group.day }}</h3>
-        <div v-for="category in group.categories" :key="category.kind" class="monitor-category"><h4>{{ category.kind }} <span>{{ category.rows.length }} 项</span></h4>
-          <MonitorProblem v-for="problem in category.rows" :key="problem.id" :problem="problem" /></div>
-      </div>
     </section>
     <details class="common-card monitor-support" data-support><summary><span><strong>其他采集项目</strong><small>查看已核实的正常项目与计划等待</small></span><span class="chevron" aria-hidden="true">⌄</span></summary><div class="support-body">
       <p v-if="health.error.value" class="read-note">以下为上次成功读取的诊断依据，当前采集状态无法判断。</p>
@@ -138,8 +141,9 @@ useAutoRefresh(refresh, () => busy.value)
 .monitor-last-read strong { font-size: 13px; font-weight: 500; line-height: 1.8; overflow-wrap: anywhere; }
 .monitor-feedback:empty { display: none; }
 .count-note { font-size: 14px; color: var(--pam-muted); font-weight: 400; }
-.monitor-day { margin-top: 26px; }.monitor-day > h3 { font-size: 12px; font-weight: 500; color: var(--pam-muted); padding-bottom: 13px; border-bottom: 1px solid var(--pam-border); }
-.monitor-category > h4 { font-size: 12px; font-weight: 600; margin: 20px 0 0; color: var(--pam-muted); }.monitor-category > h4 span { font-weight: 400; margin-left: 8px; }
+.monitor-category { margin-top: 26px; }.monitor-category > h3 { font-size: 14px; font-weight: 600; padding-bottom: 13px; border-bottom: 1px solid var(--pam-border); }
+.monitor-category > h3 span { font-size: 12px; color: var(--pam-muted); font-weight: 400; margin-left: 8px; }
+.monitor-day > h4 { font-size: 12px; font-weight: 500; margin: 20px 0 0; color: var(--pam-muted); }
 .monitor-support { padding: 0; }.monitor-support > summary { padding: 25px 30px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
 summary::-webkit-details-marker { display: none; }.monitor-support > summary strong { color: var(--pam-ink); display: block; font-size: 16px; font-weight: 650; }.monitor-support > summary small { display: block; color: var(--pam-muted); margin-top: 8px; font-size: 12px; line-height: 1.5; }
 .chevron { display: inline-block; color: var(--pam-muted); }.monitor-support[open] > summary > .chevron { transform: rotate(180deg); }.support-body { padding: 0 30px 25px; font-size: 13px; overflow-wrap: anywhere; }

@@ -74,8 +74,8 @@ function cashCategory(event: Event) {
       <label v-if="change.operation === 'CREATE'">基金代码<input v-model="change.fund_code" aria-label="基金代码" required maxlength="32" @input="emit('edited')"></label>
       <p v-if="module === 'gold' && 'fund_code' in change" class="manual-note">{{ goldIdentity(change.fund_code)?.name ?? '名称未提供' }} · {{ goldIdentity(change.fund_code)?.category ?? '分类待核验' }}</p>
       <GoldNameSource v-if="module === 'gold' && 'fund_code' in change" :code="change.fund_code" />
-      <label v-if="change.operation === 'CREATE' && module === 'equity'">权益桶<select v-model="change.bucket" aria-label="权益桶" required @change="emit('edited')">
-        <option :value="null" disabled>请选择</option><option value="sp500">标普 500</option><option value="nasdaq100">纳斯达克 100</option><option value="china_low_vol_dividend">中国低波红利</option></select></label>
+      <label v-if="change.operation === 'CREATE' && module === 'equity'">基金类别<select v-model="change.bucket" aria-label="基金类别" required @change="emit('edited')">
+        <option :value="null" disabled>请选择</option><option value="sp500">标普 500</option><option value="nasdaq100">纳斯达克 100</option><option value="china_low_vol_dividend">A股红利</option></select></label>
       <label>已持有份额（份）<input v-model="change.units.value" aria-label="已持有份额（份）" :aria-invalid="!!errors.units" inputmode="decimal" required @input="emit('edited')"></label>
       <template v-if="entry?.kind === 'FUND_REPORTED_VALUE'">
         <label>当前市值（元）<input v-model="entry.reportedValue" aria-label="当前市值（元）" :aria-invalid="!!errors.reportedValue" inputmode="decimal" required @input="emit('edited')"></label>
@@ -151,7 +151,7 @@ function cashCategory(event: Event) {
       </template>
       <template v-if="(change.cash_kind ?? cashKind) === 'PENDING_ALLOCATION'">
         <label>计划用途<select :value="change.intended_asset?.asset_class ?? ''" aria-label="计划用途" @change="intended"><option value="">尚未明确</option><option value="equity">股票</option><option value="bond">债券</option><option value="gold">黄金</option></select></label>
-        <label v-if="change.intended_asset?.asset_class === 'equity'">用途权益桶<select v-model="change.intended_asset.equity_bucket" aria-label="用途权益桶" required @change="emit('edited')"><option :value="null" disabled>请选择</option><option value="sp500">标普 500</option><option value="nasdaq100">纳斯达克 100</option><option value="china_low_vol_dividend">中国低波红利</option></select></label>
+        <label v-if="change.intended_asset?.asset_class === 'equity'">用途基金类别<select v-model="change.intended_asset.equity_bucket" aria-label="用途基金类别" required @change="emit('edited')"><option :value="null" disabled>请选择</option><option value="sp500">标普 500</option><option value="nasdaq100">纳斯达克 100</option><option value="china_low_vol_dividend">A股红利</option></select></label>
         <p class="manual-note">待配置资金仍计入现金。计划用途不形成持仓或资金划转。</p>
       </template>
     </template>

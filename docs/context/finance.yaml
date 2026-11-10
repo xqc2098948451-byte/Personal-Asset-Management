@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "finance",
-  "scope": "2026-11-09资产工作区及计算参数已部署4d4a5ece，7角色/13只读API/TLS资源/DB91通过，下一自然估值已发布BOND_PRESENTATION_V1六期限组。旧事实与捕获保持；新schema自然加密备份及真实个人HTTPS表单流程仍另待验。",
+  "scope": "此前资产工作区后端4d4a5ece已发布；scheduler独立前向至8aaba7f4。本轮体验静态UI01bd44c于11-09发布，20公网路径及已登录只读复验通过；后端/公式/来源/旧捕获不改。收入/负债各自字段冲突恢复，未知提交原键重试；写入仅隔离测试，真实个人金融与新schema自然备份验收仍待。",
   "rules": [
     {
       "id": "captured-facts",
@@ -42,11 +42,12 @@
     {
       "id": "cash-facts",
       "status": "IMPLEMENTED",
-      "summary": "余额校对使用明确业务日期与当月工资已包含/尚未包含状态，未知不自动认作已到账；日期不早于上次且不晚于今天，跨月重置工资状态。正式原子命令建立账户修订、差额现金事件及财务状态，不改旧事实。定投模拟先扣现金，确认/取消仅处理一次；不要求另填手动收支。",
+      "summary": "余额校对使用明确业务日期与当月工资已包含/尚未包含状态，未知不自动认作已到账；日期不早于上次且不晚于今天，跨月重置工资状态。正式原子命令建立账户修订、差额现金事件及财务状态，不改旧事实。定投模拟先扣现金，确认/取消仅处理一次；不要求另填手动收支。 UI会区分账户校对快照与账本可用现金；差异只提示完整校对，不自动摊分或改历史。",
       "refs": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
+        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ]
     },
     {

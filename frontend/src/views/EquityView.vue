@@ -44,20 +44,28 @@ useAutoRefresh(refresh, () => page.busy.value)
   <MarketReferenceCards group="equity" :transport="client" />
   <section v-if="data" class="equity-allocation-wrap"><section class="common-card equity-allocation"><h2>股票分类占比与目标</h2>
 <div class="table-scroll"><table><thead><tr><th>股票子类</th><th class="numeric">当前比例</th><th class="numeric">目标范围</th></tr></thead><tbody>
-<tr v-for="name in ['sp500', 'nasdaq100', 'china_low_vol_dividend']" :key="name"><th scope="row">{{ label(name) }}</th><td class="numeric">{{ amount(data.bucket_weights[name]?.value, 'fraction', 2) }}</td><td class="numeric">{{ data.target_ranges[name] ? explain(data.target_ranges[name]!, 'fraction') : '未设置' }}</td></tr>
+<tr v-for="name in ['sp500', 'nasdaq100', 'china_low_vol_dividend']" :key="name"><th scope="row">{{ holdingBuckets.find(item => item.value === name)?.name ?? label(name) }}</th><td class="numeric">{{ amount(data.bucket_weights[name]?.value, 'fraction', 2) }}</td><td class="numeric">{{ data.target_ranges[name] ? explain(data.target_ranges[name]!, 'fraction') : '未设置' }}</td></tr>
 </tbody></table></div></section></section>
   <AssetTabs v-model="tab" :items="tabs" />
-  <ManualControls ref="manual" contextual module="equity" :transport="client" @saved="refresh" />
+  <ManualControls ref="manual" contextual module="equity" :transport="client" :assessment="value" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
+  <section v-if="!data && tab === 'holdings'" role="tabpanel" data-panel="holdings" class="common-card">
+    <div class="read-card-heading"><h2>持仓基金</h2><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()">＋ 添加持仓</button></div>
+    <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
+  </section>
+  <section v-if="!data && tab === 'dca'" role="tabpanel" data-panel="dca" class="common-card">
+    <div class="read-card-heading"><h2>定投计划</h2><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></div>
+    <p class="read-note">可先录入定投计划，列表在取得可用估值后展示。</p>
+  </section>
   <template v-if="value && data">
     <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
     <section v-if="cnyHoldings.length > 1" class="common-card"><div class="metric-grid four"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
     <section class="common-card"><div class="read-card-heading"><h2>持仓基金</h2><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()">＋ 添加持仓</button></div>
-      <div class="read-actions filter-choices" role="group" aria-label="持仓基金战略桶筛选">
+      <div class="read-actions filter-choices" role="group" aria-label="持仓基金类别筛选">
         <span>基金类别</span><button v-for="option in holdingBuckets" :key="option.value" type="button" :aria-pressed="holdingBucket === option.value" @click="holdingBucket = option.value">{{ option.name }}</button>
 <label v-if="holdingBucket === 'china_low_vol_dividend'">跟踪指数 <select v-model="holdingIndex" aria-label="红利持仓跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="item in indexOptions" :key="item.index_code" :value="item.index_code">{{ item.index_name }}</option><option value="UNKNOWN">指数待核验</option></select></label>
       </div>
-      <p v-if="data.holdings.length && !filteredHoldings.length" class="read-empty">该战略桶暂无持仓。</p>
+      <p v-if="data.holdings.length && !filteredHoldings.length" class="read-empty">该基金类别暂无持仓。</p>
       <HoldingsTable v-else compact editable hide-classification hide-archive :transport="client" :rows="visibleHoldings" @edit="manual?.editHolding($event)" />
       <div v-if="filteredHoldings.length > pageSize" class="read-actions" aria-label="持仓基金分页">
         <button type="button" :disabled="holdingOffset === 0" @click="holdingOffset -= pageSize">上一页</button>

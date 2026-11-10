@@ -23,7 +23,7 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 12,
+      "revision": 13,
       "summary": "基金修复实现/真实原文离线验证通过，尚未发布：160213名称同原文重解析、六份额官方招募书零申购费补证及月度缓存修订、QQQM官方NAV端点季度总回报、缺期间/技术失败分类。保留55CNY、原额度/排期/失败/S/E，不把离线PASS当自然入库。",
       "source_paths": [
         "backend/pam/jobs/",
@@ -68,8 +68,8 @@
     },
     {
       "id": "holdings",
-      "revision": 7,
-      "summary": "已部署浅色工作区与正式持仓校对；股票/黄金无手动交易入口及持仓净值/费率，轻量添加与分类筛选上线。日期现金校对和既有不可变结算保留。History页面/功能/接口源码与基准相同；真实用户写入流程仍待验。",
+      "revision": 9,
+      "summary": "体验修复01bd44c已静态发布：无估值仍可添加，异常不冒充空账户；待估值回执按用户/确认id/代次保留。公网已读验添加/筛选，正式写入仅隔离测试，History不改。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -83,7 +83,8 @@
         "backend/tests/api/test_bond_purchase_lots.py",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -94,14 +95,15 @@
         "as_of": "2026-11-09",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 10,
-      "summary": "策略v3自定义五类/期限权重、独立目标久期和保守显式默认已部署，旧版本/哈希冻结。自然估值已新捕获六期限组、市值加权久期贡献和重定价DV01风险占比；旧捕获不回填，未知非零输入不以子集代替。",
+      "revision": 12,
+      "summary": "金融后端、公式和捕获未改；体验UI01bd44c已发布并只读复验保存状态、试算资料与业务原因表达。真实个人金融提交未测试，来源未知、整体成本和风险边界保留。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -117,7 +119,8 @@
         "backend/tests/calculation/",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -128,14 +131,15 @@
         "as_of": "2026-11-09",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 7,
-      "summary": "正式日期多账户余额校对、工资包含状态及固定支出分单位展示已部署，覆盖按全部可用余额/固定月支出。定投预算由现有计划和冻结日历派生，每日关闭日累积至开放日；原子不可变事实/幂等保护保留，真实个人表单仍待验。",
+      "revision": 9,
+      "summary": "体验UI01bd44c已发布：收入900ms批量自动保存、组内状态/会话草稿、双向CAS及未知原键重试；现金校对焦点/Escape/回焦与双口径提示公网只读通过。真实写入仅隔离测试，公式不改。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -148,7 +152,8 @@
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -159,14 +164,15 @@
         "as_of": "2026-11-09",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 13,
-      "summary": "基金页面增加最近公告目录复核（独立于原公告日期）、收益缺口与费率采集原因；监控真实FAILED任务可展示细分结果，区分技术/限流/来源服务/资料未披露。实现与构建已验证，尚未发布本次界面。",
+      "revision": 17,
+      "summary": "保留已发布09201ad监控问题优先与01bd44c体验修复；合入基金目录最近复核、费率和收益缺口分类，FAILED任务细因可见。基金修复尚未发布，不把旧界面通过视为本次现场通过。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -184,6 +190,8 @@
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
+        "docs/evidence/monitor-priority-20261110.json",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ],
       "status": {
@@ -196,14 +204,16 @@
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json",
+          "docs/evidence/monitor-priority-20261110.json",
           "docs/evidence/fund-data-automation-repair-20261110.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 8,
-      "summary": "11-09限定发布发生约15分钟保护中断，已由SQLite自身pager恢复未提交日志并前向恢复3core/5timer、lease101；无备份导入/crypto/手删journal，旧STOP与失败保留。原到期timer恢复为11-29 16:08:51.590327Z。监测DB OK但overall/backup仍UNKNOWN，日常加密备份/独立副本及正式Gate未新增通过。",
+      "revision": 10,
+      "summary": "11-10仅监控UI静态root切换，精确独审/64控制测试及真实同Invocation完成证据通过；3core/5timer、原7角色manifest和资源封签、租约102保持，STOP不存在。备份UNKNOWN/既有失败/试运行期限与40/44、WU042边界不变。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -225,18 +235,20 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-10",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/abc-dividend-repair-20261109.json"
+          "docs/evidence/abc-dividend-repair-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json",
+          "docs/evidence/monitor-priority-20261110.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 10,
-      "summary": "本轮补充基金官方费率证据、QQQM NAV端点总回报及缺口分类的索引入口；索引工具和维护规则不变，机械校验不替代实际来源/发布验收。",
+      "revision": 12,
+      "summary": "合并并保留11-09/10前端已发布证据及本次基金自动采集修复索引；维护工具不变，generate/check及增量校验不替代实际来源与发布验收。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -253,11 +265,12 @@
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PENDING",
+        "deployment": "DEPLOYED",
         "verification": "VERIFIED"
       },
       "evidence": {
@@ -265,6 +278,7 @@
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/product-experience-repair-20261109.json",
           "docs/evidence/fund-data-automation-repair-20261110.json"
         ]
       }
@@ -310,11 +324,25 @@
       "refs": [
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
       ]
+    },
+    {
+      "id": "owner-product-experience-repair-20261109",
+      "summary": "按体验走查结果修复并发布；建立公网入口后由用户登录，公网只读；测试写入隔离合成账户。History不改、不关机、不全量重测。",
+      "refs": [
+        "docs/superpowers/specs/2026-11-09-product-experience-repair.md"
+      ]
+    },
+    {
+      "id": "owner-monitor-priority-20261110",
+      "summary": "监控问题先展示，级别优先、同类日期分组；后续明确授权发布，11-10仅静态切换已完成公网只读复验。未改变来源状态认定或采集，History不改。",
+      "refs": [
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+      ]
     }
   ],
   "delivery": {
-    "as_of": "2026-11-08",
-    "summary": "2026-11-08 22:39北京时间金融前后端64345ce已发布；3服务/5timer、唯一generation96、DB/FK、新policy自然估值和严格公网TLS通过。备份入口已覆盖schema18，新日备份/真实用户操作待验；历史失败、LOCAL_ONLY/UNKNOWN和40/44/WU042/S/E保留。",
+    "as_of": "2026-11-10",
+    "summary": "监控前端09201ad于11-10静态发布，20公网TLS/资源和已登录问题排序复验通过；仅重启Caddy，web保留4d4a5ece、scheduler8aaba7f4不同manifest。3core/5timer/租约102与STOP无触发已验；旧失败、备份UNKNOWN、40/44/WU042和S/E保持。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -324,7 +352,10 @@
       "docs/DEVELOPMENT_STATUS.md",
       "docs/evidence/backup-isolation-20261108.json",
       "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-      "docs/evidence/financial-release-20261108.json"
+      "docs/evidence/financial-release-20261108.json",
+      "docs/evidence/product-experience-repair-20261109.json",
+      "docs/evidence/abc-dividend-repair-20261109.json",
+      "docs/evidence/monitor-priority-20261110.json"
     ]
   },
   "open_work": [
@@ -363,10 +394,26 @@
     },
     {
       "id": "asset-workspace-release",
-      "status": "PENDING",
-      "summary": "实现和本地定向核验进行中；最终集成、main推送、七角色manifest/策略0006与scope CAS、静态资源、自然估值及真实服务核验尚待，不能以本地通过替代发布。",
+      "status": "PARTIAL",
+      "summary": "此前4d4a5ece工作区与策略0006已按实际回执部署，六期限组由自然估值捕获；后续scheduler独立到8aaba7f4，体验静态前端到01bd44c。新schema日备份与真实个人操作验收仍待，旧失败不清除。",
       "refs": [
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
+      ]
+    },
+    {
+      "id": "product-experience-release",
+      "status": "DEPLOYED",
+      "summary": "体验前端01bd44c普通推送main并仅切静态root；287定向/5隔离浏览器、独审、20公网路径和已登录只读复验已完成。真实个人金融写入未测试；既有来源/备份问题保留。",
+      "refs": [
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+      ]
+    },
+    {
+      "id": "monitor-priority-release",
+      "status": "DEPLOYED",
+      "summary": "11-10监控问题优先09201ad普通推送main并静态发布；95定向/3隔离浏览器、64发布控制及独审通过，20公网路径/资源和登录只读顺序已验，协调窗口已释放。来源与备份故障本轮未修，不关机。",
+      "refs": [
+        "docs/evidence/monitor-priority-20261110.json"
       ]
     }
   ],
@@ -416,10 +463,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "6eb2002c6586e3cd2a9a00bf729b150458dfd37cbd248fc9851c1927db6f5038",
-      "frontend": "3b0cf4089cc78bb24330c319daed4e1a757b7b24ccdf34d9909af4295542d15f",
+      "frontend": "89f7bbbe1a4ac2367a45747521c8d57098539a32a9756afa2911e20c2ec31904",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0d6d80535dd4120491350e83ea2f0c9f0befcd14a442f9dfab51267d829f7e3e"
+      "references": "d5a54b9cf0e013ba9b2a9d8a70abe912a5120fcbb612f332e40afa389ee1b93e"
     }
   }
 }

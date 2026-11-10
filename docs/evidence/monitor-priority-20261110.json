@@ -1,0 +1,132 @@
+{
+  "as_of": "2026-11-10",
+  "task_baseline": "b9072aaf716cd92cbfe69a14ed924035dfefae2f",
+  "implementation": "IMPLEMENTED",
+  "deployment": "DEPLOYED",
+  "verification": "LOCAL_AND_PUBLIC_READ_ONLY_VERIFIED",
+  "scope": "MONITOR_FRONTEND_ORDER_ONLY",
+  "problem_order": [
+    "运行异常",
+    "采集异常",
+    "核验差异",
+    "无法判断",
+    "资料待补"
+  ],
+  "date_grouping": "WITHIN_KIND_NEWEST_FIRST_UNKNOWN_LAST",
+  "tests": {
+    "monitoring_files": 7,
+    "monitoring_passed": 95,
+    "browser_passed": 3,
+    "viewport_widths": [
+      320,
+      390,
+      736,
+      1024,
+      1440
+    ],
+    "targeted_eslint": "PASSED",
+    "typecheck": "PASSED",
+    "production_build": "PASSED_WITH_EXISTING_LARGE_CHUNK_WARNING",
+    "full_suite_run": false
+  },
+  "history_source_changed": false,
+  "backend_source_changed": false,
+  "public_account_writes": false,
+  "host_mutation": true,
+  "shutdown": false,
+  "private_synthetic_screenshots": {
+    "directory": "D:/Asset Manage/pam-monitor-priority-20261110",
+    "monitor-priority-desktop.png": "747425ae735cf33aec84b229903eec2d2298810dfa6624c7bdb0fc5abc8ff07e",
+    "monitor-priority-mobile.png": "88b9a3c683f810379c5c76b0df2ae50e7211684eac392fa7690b3c0d3b9e47b5"
+  },
+  "refs": [
+    "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+  ],
+  "release": {
+    "source_commit": "09201adb0a7d41e94782a3034543b7f765b33223",
+    "operation_id": "d85462a1-7024-48af-b0b3-874866c89b5d",
+    "deployed_at": "2026-11-10T01:13:12.666472+00:00",
+    "verified_at": "2026-11-10T01:13:37.880544+00:00",
+    "scope": "STATIC_UI_ROOT_ONLY_WITH_CADDY_RESTART",
+    "origin_main_source_verified": true,
+    "forced_push": false,
+    "private_receipts_directory": "D:/Asset Manage/pam-monitor-priority-release-20261110/r1",
+    "plan_sha256": "2409393b6eb0c477653ecdb544dc0ab1d49a24e97c01ad3e8ef22028b1a84958",
+    "controller_sha256": "f416826e5770d6d6af86e6c7df32421f13b073bbded328cf3610056a0c87f4f4",
+    "receipt_hashes": {
+      "review.json": "16678521e2fdfcecffdf509052fa5f6242e56f5e3e0e4eb0cef7388fc9c2364a",
+      "claim.json": "ece86b996484ab5c879c686236c27fd0d04c399f297b29e5821df0399420e38a",
+      "verified-result.json": "46a146e3b62f839fddb9f954713bc7d963d29827fe5bf792cc5943710d5fb616",
+      "public-verification.json": "d24fd0708e6d269fb7ab47e6637667ea2eb9b8797b932a0965278ededc61ab8f",
+      "controller-invocation.json": "d9b6922243d80372c838a5a3afc919f92e6db732541ea596b7bb50f4f1afd96b"
+    },
+    "ui_files": {
+      "assets/index-C3aruHFf.css": {
+        "sha256": "6d7469a3f33e9de41d27b355ae815f5c5063bdb924b8b081f8df49906ea08bc4",
+        "size": 411174
+      },
+      "assets/index-CalnxsNf.js": {
+        "sha256": "96a66fbcaa68101b958d023528a85d8a9b9a9b31c1f00674405373e3e621669d",
+        "size": 2618985
+      },
+      "index.html": {
+        "sha256": "ef1ccf10bb7839d5997c682243f2194d73b7be41e9dddbbfe2ac1e0c26f72dab",
+        "size": 424
+      }
+    },
+    "offline_control_tests_passed": 64,
+    "independent_review": "APPROVED_EXACT_UX_STATIC_ONLY",
+    "review_preexecution_corrections": [
+      "EXACT_CURRENT_OLD_UI_ROOT_PIN",
+      "LOADED_UNIT_INVOCATION_ID_BINDING"
+    ],
+    "strict_public_tls_paths_verified": 20,
+    "spa_document_cache": "no-store",
+    "anonymous_api_expected_status": 403,
+    "backend_pids_and_invocations_unchanged": true,
+    "mixed_role_manifests_preserved": true,
+    "web_runtime_source": "4d4a5ece94186f9c0aa2dcc4c7db4749837996fd",
+    "scheduler_runtime_source": "8aaba7f4",
+    "resource_lease_generation_at_switch": 102,
+    "core_services_running": true,
+    "timers_unchanged": 5,
+    "controller_completion": "EXACT_INVOCATION_DONE_NONE_COMPLETE_RESOURCE_END_AND_CURRENT_QUIESCENCE",
+    "controller_invocation_id": "8c5035f78500462e82406c5bbd31494c",
+    "direct_historical_exit_status_observed": false,
+    "STOP_present": false,
+    "database_writes": 0,
+    "backend_restarts": 0,
+    "source_http": 0,
+    "timers_changed": 0,
+    "coordination_released": true,
+    "prior_failures_and_trial_lifetime_preserved": true,
+    "authenticated_browser": {
+      "page": "/settings",
+      "mode": "READ_ONLY",
+      "current_issues_before_runtime_summary": true,
+      "displayed_kinds_in_order": [
+        "运行异常",
+        "采集异常",
+        "无法判断",
+        "资料待补"
+      ],
+      "kind_without_current_issue_not_rendered": [
+        "核验差异"
+      ],
+      "within_kind_dates_descending": true,
+      "normal_wait_runtime_backup_config_default_closed": true,
+      "loaded_assets_match_package": true,
+      "whole_page_horizontal_overflow": false,
+      "viewport": "EXISTING_DEFAULT_NO_OVERRIDE",
+      "financial_writes": false,
+      "private_screenshot": "online-monitor-first-screen.png",
+      "screenshot_sha256": "9c6f2dffcda054f4755a258136e1d58cec944bb15cc4003d3804f4f43da3dfde",
+      "screenshot_captured_at": "2026-11-10T01:14:34.269744+00:00"
+    },
+    "limits": [
+      "SOURCE_AND_BACKUP_PROBLEMS_NOT_REPAIRED_BY_UI_RELEASE",
+      "NO_NEW_FULL_SUITE_OR_FINANCIAL_WRITES",
+      "NO_NEW_GATE_OR_WU_ACCEPTANCE"
+    ]
+  }
+}

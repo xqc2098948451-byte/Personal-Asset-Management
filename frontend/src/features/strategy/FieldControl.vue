@@ -47,3 +47,8 @@ function multi(event: Event) {
     </small>
   </div>
 </template>
+
+<style scoped>
+.strategy-field { position: relative; min-width: 0; }
+.visually-hidden { position: absolute; left: 0; top: 0; clip-path: inset(50%); }
+</style>
