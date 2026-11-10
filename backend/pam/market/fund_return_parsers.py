@@ -88,7 +88,7 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
         # Remove only a bounded, same-period report header between those parts.
         header = year + r'年第?[' + q + cn + r']季度报告[0-9]{1,3}'
         section = re.sub(r'过去三个[^%]{0,160}?' + header + r'月', '过去三个月', section)
-    previous=0; current_class=None; currency=None; matches={}
+    previous=0; current_class=None; currency=None; matches={}; identified=set();inception=set();unparsed=set()
     for m in row_re.finditer(section):
         between = section[previous:m.start()]
         if '阶段' in between:
@@ -97,6 +97,10 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
             current_class = letters[-1] if letters else next(iter(expected)) if len(expected)==1 else None
             currency = 'USD' if any(v in heading for v in ('美元','美钞','美汇','USD')) else 'CNY'
         previous=m.end()
+        if currency == 'CNY' and current_class in expected and expected[current_class][0] in body_codes:
+            current_code=expected[current_class][0];identified.add(current_code)
+            if m[1]=='自基金合同生效起至今':inception.add(current_code)
+            if '过去' in between or '自基金合同生效起至今' in between:unparsed.add(current_code)
         if (m[1] != stage and not (stage == '过去三个月' and m[1] == '过去三个')
                 or currency != 'CNY' or current_class not in expected):
             continue
@@ -106,13 +110,15 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
         if abs(values[0]-values[2]-values[4]) > Decimal('.011') or abs(values[1]-values[3]-values[5]) > Decimal('.011'):
             raise ValueError('FUND_RETURN_TABLE_ARITHMETIC')
         matches.setdefault(code,[]).append((format(values[0],'f'),format(values[2],'f')))
+    if current_class in expected and ('过去' in section[previous:] or '自基金合同生效起至今' in section[previous:]):
+        unparsed.add(expected[current_class][0])
     rows=[]
     for share_class,(code,identity) in expected.items():
         available = len(matches.get(code,[]))==1
         row=dict(share_code=code,share_class=share_class,parent_code=parent,index=identity['target_index'],
             currency='CNY',period=period,status='AVAILABLE' if available else 'PENDING',
             nav_return_pct=matches[code][0][0] if available else None,
-            reason=None if available else 'FULL_PERIOD_RETURN_MISSING' if not matches.get(code) else 'AMBIGUOUS_REPORT_TABLE')
+            reason=None if available else ('REPORT_PERIOD_NOT_COVERED' if code in identified & inception and code not in unparsed else 'REPORT_TABLE_LAYOUT_UNSUPPORTED') if not matches.get(code) else 'AMBIGUOUS_REPORT_TABLE')
         if include_benchmark:
             row['benchmark_return_pct']=matches[code][0][1] if available else None
         rows.append(row)
@@ -164,6 +170,44 @@ def parse_us_factsheet(ticker, period, text):
         return dict(ticker=ticker,period=period,status='PENDING',nav_return_pct=None,reason='BENCHMARK_PERIOD_RETURN_MISSING')
     decimal(value,lower=Decimal(-100),upper=Decimal(10000))
     return dict(ticker=ticker,period=period,status='AVAILABLE',nav_return_pct=value,reason=None)
+
+
+def parse_qqqm_growth(period,value,*,observed_on=None):
+    try:return _parse_qqqm_growth(period,value,observed_on=observed_on)
+    except (KeyError,TypeError,AttributeError,ArithmeticError,IndexError) as exc:
+        raise ValueError('FUND_RETURN_GROWTH_SHAPE') from exc
+
+
+def _parse_qqqm_growth(period,value,*,observed_on):
+    """Official NAV growth-of-10K total-return series, exact calendar endpoints."""
+    from decimal import localcontext
+    bounds=period_bounds(period)
+    if (type(value) is not dict or value.get('cusip')!='46138G649'
+            or value.get('currency')!='USD' or value.get('performanceName')!='growthOf10K'
+            or value.get('baseline')!=10000 or value.get('timePeriod')!='10Y'
+            or value.get('inceptionDate')!='2020-10-13'):
+        raise ValueError('FUND_RETURN_GROWTH_IDENTITY')
+    end=date.fromisoformat(value['effectiveDate'])
+    if observed_on is not None and end>observed_on:raise ValueError('FUND_RETURN_GROWTH_ENDPOINT')
+    if end<date.fromisoformat(bounds['end']):raise ValueError('FUND_RETURN_GROWTH_ENDPOINT')
+    series=value.get('lineChartData')
+    if type(series) is not list or not 1<=len(series)<=8:raise ValueError('FUND_RETURN_GROWTH_SHAPE')
+    nav=[r for r in series if r.get('type')=='Shareclass' and r.get('label')=='Invesco NASDAQ 100 ETF']
+    if len(nav)!=1 or type(nav[0].get('data')) is not list or not 1<=len(nav[0]['data'])<=2048:
+        raise ValueError('FUND_RETURN_GROWTH_SHAPE')
+    points={}
+    for row in nav[0]['data']:
+        day=date.fromisoformat(row['date'])
+        if day>end or row['date'] in points:raise ValueError('FUND_RETURN_GROWTH_ENDPOINT')
+        n=decimal(str(row['value']),lower=Decimal('.000001'),upper=Decimal(1_000_000_000))
+        r=decimal(str(row['returnPercent']),lower=Decimal(-100),upper=Decimal(10_000_000))
+        if abs((n/10000-1)*100-r)>Decimal('.00001'):raise ValueError('FUND_RETURN_GROWTH_ARITHMETIC')
+        points[row['date']]=n
+    if not {bounds['base'],bounds['end']}<=points.keys():raise ValueError('FUND_RETURN_GROWTH_ENDPOINT')
+    with localcontext() as context:
+        context.prec=34
+        result=((points[bounds['end']]/points[bounds['base']]-1)*100).quantize(Decimal('.000000000001'))
+    return dict(ticker='QQQM',period=period,status='AVAILABLE',nav_return_pct=format(result.normalize(),'f'),reason=None)
 
 
 def parse_fx_endpoint(body, endpoint):

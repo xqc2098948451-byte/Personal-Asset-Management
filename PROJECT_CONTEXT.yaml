@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 11,
-      "summary": "仅scheduler前向部署8aaba/fea：ABC线程上限48→96，原生离线renderer通过；真实报价待11月10日09:30合法槽。红利事务guard修复，19点自然已30父组成功/31资料/72新份额NAV（业务11月6日），整轮19:15截止TIMEOUT及1通用解析失败保留，未全覆盖147份额。其它范围/排期不变。",
+      "revision": 12,
+      "summary": "基金修复实现/真实原文离线验证通过，尚未发布：160213名称同原文重解析、六份额官方招募书零申购费补证及月度缓存修订、QQQM官方NAV端点季度总回报、缺期间/技术失败分类。保留55CNY、原额度/排期/失败/S/E，不把离线PASS当自然入库。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -40,7 +40,8 @@
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md"
+        "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md",
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -48,7 +49,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-10",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
@@ -60,7 +61,8 @@
           "docs/audits/DATA-QUALITY-20261109.md",
           "docs/evidence/data-quality-20261109.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
-          "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md"
+          "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md",
+          "docs/evidence/fund-data-automation-repair-20261110.json"
         ]
       }
     },
@@ -163,8 +165,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 12,
-      "summary": "批准浅色资产工作区已部署并核对TLS18路径/静态哈希、7角色原生加载和13个Owner只读API/匿名403。伸缩侧栏、顶部行情、去重复、横排筛选及900ms参数自动保存上线；History内容/功能/API未改，完整真实登录交互未新验。",
+      "revision": 13,
+      "summary": "基金页面增加最近公告目录复核（独立于原公告日期）、收益缺口与费率采集原因；监控真实FAILED任务可展示细分结果，区分技术/限流/来源服务/资料未披露。实现与构建已验证，尚未发布本次界面。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -181,7 +183,8 @@
         "backend/pam/api/runtime_observation.py",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -189,10 +192,11 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-10",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/fund-data-automation-repair-20261110.json"
         ]
       }
     },
@@ -231,8 +235,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 9,
-      "summary": "已将本轮实现、R5保护失败、独立向前恢复、线上TLS/API和自然估值证据分开维护；所有相关模块摘要/金融口径已按实际发布复核。工具实现不变，运行generate/check及基准d106234增量检查。",
+      "revision": 10,
+      "summary": "本轮补充基金官方费率证据、QQQM NAV端点总回报及缺口分类的索引入口；索引工具和维护规则不变，机械校验不替代实际来源/发布验收。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -248,7 +252,8 @@
         "docs/superpowers/plans/2026-11-08-project-context.md",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json"
+        "docs/evidence/asset-workspace-release-20261109.json",
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -256,10 +261,11 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-10",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json"
+          "docs/evidence/asset-workspace-release-20261109.json",
+          "docs/evidence/fund-data-automation-repair-20261110.json"
         ]
       }
     }
@@ -409,11 +415,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "6c21e38fae2fd8beb1b7cb1098c7775174d041b24f61fb62a762bb247295e208",
-      "frontend": "8b02bd662ccf27d887f4fe722cde627d1e7ff89d3a68d1f3ea4ce3572434029b",
+      "backend": "6eb2002c6586e3cd2a9a00bf729b150458dfd37cbd248fc9851c1927db6f5038",
+      "frontend": "3b0cf4089cc78bb24330c319daed4e1a757b7b24ccdf34d9909af4295542d15f",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "62cf35ed30d159e5533c8b48e63bbb13a11e941e3f4c013d1766d40cfbfa0ca0"
+      "references": "0d6d80535dd4120491350e83ea2f0c9f0befcd14a442f9dfab51267d829f7e3e"
     }
   }
 }

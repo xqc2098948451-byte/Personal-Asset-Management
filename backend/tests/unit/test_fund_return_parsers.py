@@ -33,7 +33,7 @@ def test_missing_full_year_is_not_inception_return():
     text+='3.2.2累计净值'
     rows=parse_domestic_report('000834','2025Y',text)
     assert all(r['nav_return_pct'] is None for r in rows)
-    assert all(r['reason']=='FULL_PERIOD_RETURN_MISSING' for r in rows)
+    assert {r['share_code']:r['reason'] for r in rows}=={'000834':'REPORT_PERIOD_NOT_COVERED','008971':'REPORT_TABLE_LAYOUT_UNSUPPORTED'}
 
 
 def test_wrong_period_and_parent_are_rejected():

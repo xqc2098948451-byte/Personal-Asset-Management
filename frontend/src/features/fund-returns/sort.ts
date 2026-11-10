@@ -21,5 +21,6 @@ export function percent(value:string|null,signed=false):string {
   const v=Number(value),result=v.toFixed(2)
   return (signed&&v>0?'+':'')+(result==='-0.00'?'0.00':result)
 }
-export const reasonText:Record<string,string>={DOMESTIC_REPORT_MISSING:'尚未取得本期报告',FULL_PERIOD_RETURN_MISSING:'本份额未披露完整期间收益',
+export const reasonText:Record<string,string>={DOMESTIC_REPORT_MISSING:'尚未取得本期报告，不能判断为官方未披露',FULL_PERIOD_RETURN_MISSING:'完整期间收益尚未核实',
+  REPORT_PERIOD_NOT_COVERED:'报告未覆盖本份额完整期间收益',REPORT_TABLE_LAYOUT_UNSUPPORTED:'报告已取得，份额收益表尚未成功解析',
   AMBIGUOUS_REPORT_TABLE:'报告中的份额收益尚待核对',BENCHMARK_PERIOD_RETURN_MISSING:'美国基准未取得合格的本期NAV总回报',FX_ENDPOINT_MISSING:'缺少期间端点汇率'}

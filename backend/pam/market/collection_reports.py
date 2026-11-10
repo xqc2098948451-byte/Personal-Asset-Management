@@ -386,10 +386,12 @@ def write_collection_report(profile, context, report):
     return report
 
 
-def read_collection_reports(profile):
+def read_collection_reports(profile,*,sources=None):
     result = {}
     root = _directory(profile)
-    for source in sorted(SOURCES):
+    selected=SOURCES if sources is None else sources
+    if not set(selected)<=set(SOURCES):raise ValueError('Unknown collection source.')
+    for source in sorted(selected):
         pointer = root / source / 'latest.json'
         if not pointer.exists(): continue
         if pointer.parent.is_symlink(): raise ValueError('Source directory symlink rejected.')

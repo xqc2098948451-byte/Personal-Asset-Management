@@ -1,0 +1,137 @@
+{
+  "kind": "FundDataAutomationRepair",
+  "as_of": "2026-11-10",
+  "stage": "IMPLEMENTED_NOT_DEPLOYED",
+  "base": "5b11ff0c3d0e59b373125cac26bdefa1cd41d931",
+  "scope": {
+    "parents": 23,
+    "cny_shares": 55,
+    "excluded_usd_shares": 24
+  },
+  "offline_proof": {
+    "kind": "OfflineRetainedPublicBodyProof",
+    "subscription": {
+      "012752": {
+        "lower": "0",
+        "upper": null,
+        "kind": "RATE",
+        "value": "0"
+      },
+      "023422": {
+        "lower": "0",
+        "upper": null,
+        "kind": "RATE",
+        "value": "0"
+      },
+      "014978": {
+        "lower": "0",
+        "upper": null,
+        "kind": "RATE",
+        "value": "0"
+      },
+      "016533": {
+        "lower": "0",
+        "upper": null,
+        "kind": "RATE",
+        "value": "0"
+      },
+      "021838": {
+        "lower": "0",
+        "upper": null,
+        "kind": "RATE",
+        "value": "0"
+      },
+      "019737": {
+        "lower": "0",
+        "upper": null,
+        "kind": "RATE",
+        "value": "0"
+      }
+    },
+    "annual": {
+      "023422": {
+        "share_code": "023422",
+        "share_class": "D",
+        "parent_code": "539001",
+        "index": "NASDAQ100",
+        "currency": "CNY",
+        "period": "2025Y",
+        "status": "PENDING",
+        "nav_return_pct": null,
+        "reason": "REPORT_PERIOD_NOT_COVERED"
+      },
+      "024237": {
+        "share_code": "024237",
+        "share_class": "I",
+        "parent_code": "016055",
+        "index": "NASDAQ100",
+        "currency": "CNY",
+        "period": "2025Y",
+        "status": "PENDING",
+        "nav_return_pct": null,
+        "reason": "REPORT_PERIOD_NOT_COVERED"
+      }
+    },
+    "benchmark": {
+      "ticker": "QQQM",
+      "period": "2026Q3",
+      "status": "AVAILABLE",
+      "nav_return_pct": "0.524449961714",
+      "reason": null
+    },
+    "production_writes": 0,
+    "http": 0,
+    "sqlite": 0,
+    "scope": "55_CNY_ONLY"
+  },
+  "prospectuses": [
+    {
+      "instance_id": "1580202",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1580202",
+      "sha256": "d5e5a2859370494d135ee0f9bab59c0f6bf9b0200ebdb97dd5516112e19ca063",
+      "bytes": 754937
+    },
+    {
+      "instance_id": "1549143",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1549143",
+      "sha256": "433cfd1c3189503b2ec8fef2690e36bac76c99dfa71f035d492125e03d34f690",
+      "bytes": 2411451
+    },
+    {
+      "instance_id": "1445514",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1445514",
+      "sha256": "e8d918054e8c8e34f4e48defc05a16163862b6fd12c4da60b87b73be642c7be0",
+      "bytes": 1015971
+    },
+    {
+      "instance_id": "1547100",
+      "url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1547100",
+      "sha256": "214df15ce20cf5256b401575e2e2fda4ed5542b07c2650586f22858cdfcc6ad5",
+      "bytes": 2499588
+    }
+  ],
+  "independent_review": {
+    "findings": 6,
+    "status": "ONE_FIX_PASS_TARGETED_VERIFICATION"
+  },
+  "verification": {
+    "full_suite": false,
+    "backend_initial": 95,
+    "backend_followup": 63,
+    "backend_pure_regressions": 28,
+    "monitor_failed_parent_regressions": 2,
+    "frontend": 13,
+    "typecheck": true,
+    "build": true
+  },
+  "trial": {
+    "formal": "40/44",
+    "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
+    "S": "2026-10-29T16:08:51.590327Z",
+    "E": "2026-11-29T16:08:51.590327Z"
+  },
+  "live_mutations": 0,
+  "new_fees": false,
+  "shutdown": false,
+  "private_evidence_root": "D:\\Asset Manage\\pam-fund-data-repair-20261110"
+}

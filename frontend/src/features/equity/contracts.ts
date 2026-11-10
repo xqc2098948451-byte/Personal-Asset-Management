@@ -11,6 +11,7 @@ const candidateNav = shape({ status: oneOf('ACCEPTED', 'MISSING', 'NOT_AVAILABLE
 const optionalCandidateNav = (value: unknown) => value === undefined || value === null ? null : candidateNav(value)
 export const poolMember = shape({ share_code: text, parent_code: text, share_class: text, currency: text, candidate_nav: optionalCandidateNav,
   share_name: (value: unknown) => value === undefined ? null : nullable(text)(value),
+  catalog_check: (value:unknown) => value === undefined || value === null ? null : shape({status:text,reason:nullable(text),checked_at:nullable(text),attempted_at:nullable(text)})(value),
   target_index: text, manager_name: nullable(text), business_state: text, direct_sales_eligibility: text,
   direct_sales_evidence_basis: text, availability_evidence_basis: text, policy_id: nullable(text), policy_version: nullable(text),
   policy_effective_date: nullable(day), official_source_claim: bool, purchase_status: nullable(text), limit_text: nullable(text),

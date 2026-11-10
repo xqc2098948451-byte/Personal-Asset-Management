@@ -61,4 +61,10 @@ def collect_product_summary(code, *, client, guard, observed_on, extract=extract
         matches.append(parsed)
     if len(matches) != 1:
         raise ValueError('EID_SUMMARY_MISSING_OR_AMBIGUOUS')
-    return matches[0], evidence
+    from .fund_fee_supplement import supplement,REVISION
+    value=matches[0]
+    # Supplement only a missing subscription clause; the main summary remains
+    # the source of its comprehensive operating rate.
+    value=supplement(value,client=client,guard=guard,observed_on=observed_on)
+    value['parser_revision']=REVISION
+    return value, evidence

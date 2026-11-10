@@ -23,3 +23,13 @@ it('does not present an unmeasured printed comprehensive rate as confirmed',asyn
   expect(wrapper.text()).not.toContain('0.29%')
   wrapper.unmount()
 })
+
+it('explains a technical acquisition failure without calling it source absence',async()=>{
+  const wrapper=mount(FundFeeDetails,{props:{code:'017641',transport:{async request<T=unknown>():Promise<T>{return {
+    schema_version:'fund-product-summary-v1',data:{code:'017641',summary:summaryFixture(),issue:'EID_SUMMARY_PDF_TIMEOUT',
+      diagnostic:{category:'TECHNICAL',reason:'EID_SUMMARY_PDF_TIMEOUT',message:'原文已取得，PDF解析超时；不代表没有资料。'}}} as T}}}})
+  await wrapper.get('button').trigger('click');await flushPromises()
+  expect(wrapper.text()).toContain('PDF解析超时')
+  expect(wrapper.text()).toContain('不代表没有资料')
+  wrapper.unmount()
+})

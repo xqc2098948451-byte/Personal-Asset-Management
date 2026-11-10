@@ -38,7 +38,7 @@ def active(env, monkeypatch):
 
 
 def summary(day='2026-11-06', rate='0.66'):
-    return dict(version='EID_PRODUCT_SUMMARY_V1', code=CODE, currency='CNY', customer='ORDINARY',
+    return dict(version='EID_PRODUCT_SUMMARY_V1', parser_revision='EID_FEE_PARSE_V2',code=CODE, currency='CNY', customer='ORDINARY',
         source_name='中国证监会基金电子披露网站', source_url=URL,
         publication_date='2026-11-01', title='基金产品资料概要', body_sha256=sha256(PDF).hexdigest(),
         subscription=[dict(lower='0', upper=None, kind='RATE', value='0.012')],
@@ -118,6 +118,18 @@ def test_failure_keeps_last_success_and_spends_day(active):
     assert value['issue'] == 'EID_SUMMARY_MISSING_OR_AMBIGUOUS'
     assert value['last_checked_at'] == AT.isoformat()
     assert value['last_attempt_at'] == clock[0].isoformat()
+
+
+def test_retained_pdf_after_parse_failure_is_reparsed_without_redownload(active):
+    _,clock=active;wire=Wire(clock)
+    def failed(code,*,client,guard,observed_on):
+        from pam.market.eid_product_transport import ProductSummaryRequest
+        client.get(ProductSummaryRequest('document',code,offset=9001),guard=guard)
+        raise ValueError('EID_SUMMARY_SUBSCRIPTION_CLAUSE_UNSUPPORTED')
+    assert run(active,wire,collect=failed)['failed']==1
+    clock[0]+=timedelta(days=1)
+    assert run(active,wire,collect=failed)['failed']==1
+    assert wire.requests==['document']
 
 
 def test_revocation_leaves_spent_attempt_and_never_publishes(active):

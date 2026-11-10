@@ -39,6 +39,16 @@ def test_success_is_per_share_and_month(policy):
     assert policy.Progress('fund-fees', slot(1, month=12), lambda: None).due('017641')
 
 
+def test_parser_upgrade_does_not_fake_source_change_or_repeat_same_day(policy):
+    old=policy.Progress('fund-fees',slot(),lambda:None)
+    old.claim(['016533']);old.succeed('016533')
+    today=policy.Progress('fund-fees',slot(10),lambda:None)
+    assert today.due('016533',require_refresh=True)
+    assert not policy.Progress('fund-fees',slot(10,11),lambda:None).due('016533',require_refresh=True)
+    assert today.claim(['016533'])
+    assert not today.due('016533',require_refresh=True)
+
+
 def test_existing_real_success_counts_but_old_snapshot_does_not(policy):
     progress = policy.Progress('fund-fees', slot(), lambda: None)
     assert not progress.due('017641', success_at=slot(6))

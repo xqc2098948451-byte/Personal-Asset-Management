@@ -61,18 +61,19 @@ class Progress:
             return save()
         return run_short_write(save)
 
-    def complete(self, code, *, success_at=None):
+    def complete(self, code, *, success_at=None, require_refresh=False):
+        if require_refresh:return False
         row = self.read()['items'].get(code, {})
         existing = success_at is not None and success_at.astimezone(SHANGHAI).strftime('%Y-%m') == self.month
         return not row.get('debt', False) and (row.get('month') == self.month or existing)
 
-    def due(self, code, *, success_at=None, last_attempt_at=None, changed=None):
+    def due(self, code, *, success_at=None, last_attempt_at=None, changed=None, require_refresh=False):
         row = self.read()['items'].get(code, {})
         if row.get('debt') and row.get('attempt_day') == self.day:
             return False
         if changed and row.get('signal') != changed:
             return True
-        if self.complete(code, success_at=success_at):
+        if self.complete(code, success_at=success_at,require_refresh=require_refresh):
             return False
         last_day = last_attempt_at.astimezone(SHANGHAI).date().isoformat() if last_attempt_at else None
         return (self.local.hour == 18 and self.local.minute == 0

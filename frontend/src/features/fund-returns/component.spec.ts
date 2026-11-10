@@ -38,7 +38,7 @@ describe('actual persisted comparison contract and screen',()=>{
     await view.get('[aria-label="基金池申购状态"]').setValue('ALL')
     await view.get('[aria-label="基金池指数范围"]').findAll('button')[1]!.trigger('click');await flushPromises()
     expect(table.findAll('tbody tr')).toHaveLength(10)
-    expect(view.get('td.pool-return-column').text()).toBe('—')
+    expect(view.get('td.pool-return-column').text()).toContain('—美国基准未取得合格的本期NAV总回报')
     expect(view.get('.fund-pool-benchmark').text()).toContain('QQQM')
     await view.get('select[aria-label="基金池偏差数据"]').setValue('year');await flushPromises()
     expect(view.findAll('td.pool-return-column').some(cell=>cell.text()!=='—')).toBe(true)

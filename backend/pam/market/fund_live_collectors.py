@@ -257,6 +257,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 items.extend(self._item(c,'FAILED'if c in pending_codes else'PUBLISHED'if c in changed_codes else'UNCHANGED_RECONFIRMED',
                     evidence=captured,refs=parent_refs,reason='RELATED_NOTICE_PARSE_PENDING'if c in pending_codes else
                     'ORIGINAL_FACT_DATES_RETAINED')for c in cny_codes(parent))
-            except ERRORS:
-                items.extend(self._item(c,'FAILED',refs=parent_refs,reason='CATALOG_OR_ANNOUNCEMENT_FAILED')for c in cny_codes(parent))
+            except ERRORS as exc:
+                from .fund_data_status import failure_code
+                items.extend(self._item(c,'FAILED',refs=parent_refs,reason=failure_code(exc,'EID_NOTICE'))for c in cny_codes(parent))
         return self._finish(context,'SOURCE04',started,items,evidence,refs,requested=self.wire_requested,received=self.wire_received)

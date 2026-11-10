@@ -6,10 +6,11 @@ import { useResource, problem, type ReadTransport } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
 import { sameRun } from '../read/contracts'
 import { label } from '../read/format'
+import { when } from '../settings/format'
 import { readPool, filterPool } from './pool'
 import { createPoolFeeReader, sortPoolByFee, type FeeOrder } from './fee-sort'
 import { decodeReturns, type Index } from '../fund-returns/contracts'
-import { sortPoolByDeviation, percent, type PoolOrder } from '../fund-returns/sort'
+import { sortPoolByDeviation, percent, reasonText, type PoolOrder } from '../fund-returns/sort'
 import { fundName } from './fund-names'
 import { purchaseLimit } from './purchase-limit'
 import { periodLabel, type ReturnKind } from './pool-presentation'
@@ -99,7 +100,7 @@ function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSel
           <th class="numeric pool-fee-column" :aria-sort="feeOrder === 'ASC' ? 'ascending' : feeOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按基金运作综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="feeOrder = feeOrder === 'ASC' ? 'DESC' : 'ASC'">基金运作综合费率<span aria-hidden="true">{{ feeOrder === 'ASC' ? '↑' : feeOrder === 'DESC' ? '↓' : '↕' }}</span></button><small>% / 年</small></th>
           <th class="numeric pool-return-column" :aria-sort="returnOrder === 'ASC' ? 'ascending' : returnOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按收益偏差${returnOrder === 'ASC' ? '降序' : '升序'}排序`" @click="returnOrder = returnOrder === 'ASC' ? 'DESC' : 'ASC'">收益偏差<span aria-hidden="true">{{ returnOrder === 'ASC' ? '↑' : returnOrder === 'DESC' ? '↓' : '↕' }}</span></button><small>百分点</small></th>
           <th class="purchase-column">当前申购状态 / 限额</th></tr></thead>
-        <tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_code }}<small class="fund-name">{{ fundName(row) }}</small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric pool-fee-column">{{ feeText(row.share_code) }}</td><td class="numeric pool-return-column">{{ percent(returnRows.get(row.share_code)?.deviation_pp ?? null, true) }}</td><td class="purchase-column">{{ label(row.purchase_status) }}<small>{{ purchaseLimit(row) }}</small></td></tr></tbody>
+        <tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_code }}<small class="fund-name">{{ fundName(row) }}</small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric pool-fee-column">{{ feeText(row.share_code) }}</td><td class="numeric pool-return-column">{{ percent(returnRows.get(row.share_code)?.deviation_pp ?? null, true) }}<small v-if="returnRows.get(row.share_code)?.reason">{{ reasonText[returnRows.get(row.share_code)!.reason!] ?? '收益输入尚未核实' }}</small></td><td class="purchase-column">{{ label(row.purchase_status) }}<small>{{ purchaseLimit(row) }}</small><small v-if="row.catalog_check?.checked_at">公告目录复核 {{ when(row.catalog_check.checked_at) }}{{ row.catalog_check.status === 'UNCHANGED_RECONFIRMED' ? ' · 未变化' : '' }}</small><small v-else>最近公告目录复核尚未确认</small></td></tr></tbody>
       </table></div>
       <div v-if="filtered.length" class="read-actions" aria-label="基金池分页"><button type="button" :disabled="offset === 0" @click="offset -= pageSize">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filtered.length }} 份额</span><button type="button" :disabled="offset + pageSize >= filtered.length" @click="offset += pageSize">下一页</button></div>
     </template>
