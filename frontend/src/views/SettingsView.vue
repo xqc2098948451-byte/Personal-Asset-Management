@@ -21,10 +21,10 @@ import { calendarReason } from '../features/settings/calendar'
 import { when, present, operationalReason } from '../features/settings/format'
 const props = defineProps<{ transport?: ReadTransport }>()
 const client = props.transport ?? api
-const health = useResource(async () => readSystem(await client.request('/api/v1/system/health/'), healthData))
-const settings = useResource(async () => readSystem(await client.request('/api/v1/system/settings/'), settingsData))
-const risk = useResource(async () => readEnvelope(await client.request('/api/v1/risk/'), 'risk-goal-read-v1', currentData))
-const checks = useResource(async () => readSystem(await client.request('/api/v1/system/fund-checks/'), fundChecksData))
+const health = useResource(async () => readSystem(await client.request('/api/v1/system/health/'), healthData), { key: 'monitor:health', transport: client, freshForMs: 0 })
+const settings = useResource(async () => readSystem(await client.request('/api/v1/system/settings/'), settingsData), { key: 'monitor:settings', transport: client, freshForMs: 0 })
+const risk = useResource(async () => readEnvelope(await client.request('/api/v1/risk/'), 'risk-goal-read-v1', currentData), { key: 'monitor:risk', transport: client, freshForMs: 0 })
+const checks = useResource(async () => readSystem(await client.request('/api/v1/system/fund-checks/'), fundChecksData), { key: 'monitor:fund-checks', transport: client, freshForMs: 0 })
 const h = computed(() => health.value.value), s = computed(() => settings.value.value)
 const calendarStatus = ref<InstanceType<typeof CalendarStatus> | null>(null)
 const calendarState = ref<CalendarMonitorState>({ status: 'UNKNOWN', reason: 'CALENDAR_STATUS_UNAVAILABLE', checkedAt: null })
@@ -56,7 +56,7 @@ const pending = computed(() => current.value.pending)
 const busy = computed(() => health.busy.value || settings.busy.value || risk.busy.value || checks.busy.value)
 const unavailable = computed(() => !!readFailures.value.length || !h.value || !checks.value.value || !risk.value.value ||
   !h.value.collectors.lanes?.length || h.value.collectors.lanes.some(lane => !lane.today || lane.today.phase === 'UNKNOWN'))
-const summaryTitle = computed(() => unavailable.value ? '当前运行状态无法判断' : problems.value.length ? `有 ${problems.value.length} 项需要关注` : '当前已核实的项目运行正常')
+const summaryTitle = computed(() => busy.value ? '正在核对当前运行状态' : unavailable.value ? '当前运行状态无法判断' : problems.value.length ? `有 ${problems.value.length} 项需要关注` : '当前已核实的项目运行正常')
 const observation = computed(() => health.error.value ? null : h.value?.runtime_observation)
 const observed = computed(() => !!observation.value && !observation.value.reason)
 const web = computed(() => observed.value && observation.value?.units.find(row => row.unit === 'pam-web.service'))

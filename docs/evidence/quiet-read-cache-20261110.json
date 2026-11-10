@@ -1,0 +1,24 @@
+{
+  "as_of": "2026-11-10",
+  "baseline": "31ca505dc3c75c0f789e69ea34117422099b79b5",
+  "implementation": "IMPLEMENTED",
+  "deployment": "NOT_DEPLOYED_THIS_CHANGE",
+  "verification": "LOCAL_TARGETED_AND_ISOLATED_BROWSER",
+  "scope": ["shared GET/resource/refresh", "overview", "equity", "bonds", "gold", "cash", "monitoring", "display-only supporting panels"],
+  "unchanged": ["history report source and flows", "financial formulas", "backend APIs", "collectors and schedules", "production account facts", "server configuration"],
+  "cache": {"storage": "memory only, decoded DTOs", "fresh_ms": 30000, "retention_ms": 300000, "max_entries_per_transport": 80, "monitor_revalidates_on_mount": true, "invalidates_on_session_and_write": true},
+  "read_timeout_ms": 30000,
+  "financial_post_auto_retry": false,
+  "unit": {"files": 18, "passed": 122, "failed": 0, "raw_local": "ops/local/.artifacts/quiet-reads-unit-final.json"},
+  "legacy_matrix": {"file": "frontend/src/features/read/pages.spec.ts", "baseline_passed": 34, "baseline_failed": 10, "current_passed": 34, "current_failed": 10, "same_failed_cases": true, "raw_local": ["ops/local/.artifacts/quiet-pages-baseline.json", "ops/local/.artifacts/quiet-pages-current.json"]},
+  "browser": {"file": "frontend/tests/quiet-reads.spec.ts", "passed": 4, "failed": 0, "fixtures": "isolated synthetic DTOs", "checks": ["five asset routes return without document reload or repeated main GET", "US indexes and quarter/year restore separately", "gold report kinds restore separately", "cash timeout retains display/filter and explicit retry recovers", "390px document fits"]},
+  "screenshots_local": [
+    "frontend/test-results/quiet-reads-all-five-asset-59be6-n-without-a-document-reload-app/asset-return.png",
+    "frontend/test-results/quiet-reads-US-index-and-q-ec9f6-keep-numeric-columns-stable-app/pool-revisit.png",
+    "frontend/test-results/quiet-reads-cash-keeps-its-bb066--read-and-explicit-recovery-app/cash-timeout-retained.png",
+    "frontend/test-results/quiet-reads-cash-keeps-its-bb066--read-and-explicit-recovery-app/cash-recovered-mobile.png"
+  ],
+  "review": {"important_found": 1, "important_resolved": 1, "remaining_critical_or_important": 0, "recheck_passed": 13},
+  "checks": {"lint": "PASS", "typecheck": "PASS", "build": "PASS", "context_generate": "PASS", "context_check": "PASS", "context_check_base": "PASS"},
+  "limits": ["no full suite rerun", "no production latency measurement or live account changes", "first visit/full document reload still reads from server", "existing legacy matrix failures retained", "existing large bundle warning remains"]
+}

@@ -13,7 +13,6 @@ import { bool, shape } from '../features/read/decode'
 import { amount, explain, fixedDecimal, label, reason } from '../features/read/format'
 import { intervalPosition } from '../features/read/interval'
 import { loadMonthly, monthlyChart } from '../features/read/monthly'
-import type { MonthlyPoint } from '../features/read/monthly'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>()
@@ -21,8 +20,7 @@ const client = props.transport ?? api
 const page = useResource(async () => {
   const overview = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1', overviewData)
   let goal: Envelope<Goal> | null, goalProblem = '', denominator: boolean | null = null, denominatorProblem = ''
-  let monthly: { points: MonthlyPoint[]; partial: boolean } = { points: [], partial: false }, historyProblem = ''
-  const results = await Promise.allSettled([client.request('/api/v1/goals/'), client.request('/api/v1/cash/'), loadMonthly(client)])
+  const results = await Promise.allSettled([client.request('/api/v1/goals/'), client.request('/api/v1/cash/')])
   try { if (results[0].status === 'rejected') throw results[0].reason
     goal = readEnvelope(results[0].value, 'risk-goal-read-v1', goalData); sameRun(overview, goal)
   } catch (cause) { goal = null; goalProblem = problem(cause) }
@@ -30,12 +28,12 @@ const page = useResource(async () => {
     const cash = readEnvelope(results[1].value, 'asset-read-v1', shape({ emergency_in_strategic_denominator: bool })); sameRun(overview, cash)
     denominator = cash.data.emergency_in_strategic_denominator
   } catch (cause) { denominatorProblem = problem(cause) }
-  if (results[2].status === 'fulfilled') monthly = results[2].value
-  else historyProblem = problem(results[2].reason)
-  return { overview, goal, goalProblem, denominator, denominatorProblem, monthly, historyProblem }
-})
-const state = computed(() => page.value.value), data = computed(() => state.value?.overview.data)
-useAutoRefresh(page.refresh, () => page.busy.value)
+  return { overview, goal, goalProblem, denominator, denominatorProblem }
+}, { key: 'overview:summary', transport: client })
+const history = useResource(() => loadMonthly(client), { key: 'assets:monthly-trend', transport: client })
+const state = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false }, historyProblem: history.error.value } : null)
+const data = computed(() => state.value?.overview.data)
+useAutoRefresh(() => Promise.all([page.refresh(), history.refresh()]), () => page.busy.value || history.busy.value)
 const allocations = computed(() => data.value ? [
   { key: 'equity', name: '股票', value: data.value.equity, weight: data.value.top_level_weights.equity },
   { key: 'bond', name: '债券', value: data.value.bond, weight: data.value.top_level_weights.bond },
@@ -50,7 +48,7 @@ function attentionHint(row: Finding): string {
   if (!position || position.direction === 'WITHIN') return reason(row.reason)
   return `${position.direction === 'HIGH' ? '偏高，超出上限 ' + amount(position.distance, row.definition.unit, 2) : '偏低，距下限 ' + amount(position.distance, row.definition.unit, 2)}，${row.status === 'RED' ? '需人工检查' : '需关注'}`
 }
-const trend = computed(() => monthlyChart(state.value?.monthly.points ?? [], [{ key: 'allocation.personal_total', name: '总资产' }], '总资产月度变化'))
+const trend = computed(() => monthlyChart(history.value.value?.points ?? [], [{ key: 'allocation.personal_total', name: '总资产' }], '总资产月度变化'))
 const path = computed(() => {
   const goal = state.value?.goal
   return { title: '目标假设路径', description: '服务端规划假设路径，不代表保证收益或交易建议。', unit: '元',
@@ -82,8 +80,10 @@ const path = computed(() => {
     <div class="overview-charts">
       <ChartPanel v-if="state.goal?.data.path_points.length" :chart="path" :show-data-table="false" />
       <section v-else class="common-card"><h2>目标假设路径</h2><p class="read-empty">目标路径暂不可评估。</p></section>
-      <ChartPanel v-if="state.monthly.points.length && !state.historyProblem" :chart="trend" :show-data-table="false" />
-      <section v-else class="common-card"><h2>总资产月度变化</h2><p :role="state.historyProblem ? 'alert' : undefined">{{ state.historyProblem || '尚无月度原始快照。' }}</p></section>
+      <div><ResourceFeedback :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
+        <ChartPanel v-if="state.monthly.points.length" :chart="trend" :show-data-table="false" />
+        <section v-else class="common-card"><h2>总资产月度变化</h2><p v-if="!history.busy.value && !history.error.value">尚无月度原始快照。</p></section>
+      </div>
     </div>
     <p v-if="state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
   </template>

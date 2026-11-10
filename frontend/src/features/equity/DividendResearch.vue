@@ -12,7 +12,7 @@ import { periodLabel, type ReturnKind } from './pool-presentation'
 const props = defineProps<{ transport?: ReadTransport; kind?: ReturnKind }>()
 const emit = defineEmits<{ 'update:kind': [value: ReturnKind] }>()
 const client = props.transport ?? api
-const page = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')))
+const page = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')), { key: 'equity:dividend-research', transport: client })
 const selectedGroup = ref('ALL'), selectedIndex = ref('ALL'), offset = ref(0), pageSize = 10
 const feeOrder = ref<FeeOrder>('DEFAULT'), deviationOrder = ref<FeeOrder>('DEFAULT'), relativeOrder = ref<FeeOrder>('DEFAULT')
 const returnKind = ref<ReturnKind>(props.kind ?? 'quarter')
@@ -22,8 +22,8 @@ async function readReturns(mode: DividendBenchmarkMode) {
   if (data.bounds.kind !== (kind === 'quarter' ? 'QUARTERLY' : 'ANNUAL')) throw new Error('INVALID_RESPONSE')
   return { kind, data }
 }
-const tracked = useResource(() => readReturns('TRACKED_TOTAL_RETURN'))
-const common = useResource(() => readReturns('COMMON_TOTAL_RETURN'))
+const tracked = useResource(() => readReturns('TRACKED_TOTAL_RETURN'), { key: () => `dividend:tracked:${returnKind.value}`, transport: client })
+const common = useResource(() => readReturns('COMMON_TOTAL_RETURN'), { key: () => `dividend:common:${returnKind.value}`, transport: client })
 const trackedData = computed(() => tracked.value.value?.kind === returnKind.value ? tracked.value.value.data : null)
 const commonData = computed(() => common.value.value?.kind === returnKind.value ? common.value.value.data : null)
 const periodMismatch = computed(() => !!trackedData.value && !!commonData.value && trackedData.value.period !== commonData.value.period)
@@ -52,7 +52,7 @@ const sorted = computed(() => {
 })
 const visible = computed(() => sorted.value.slice(offset.value, offset.value + pageSize))
 watch(() => props.kind, kind => { if (kind) returnKind.value = kind })
-watch(returnKind, kind => { emit('update:kind', kind); void tracked.refresh(); void common.refresh() })
+watch(returnKind, kind => { emit('update:kind', kind) })
 watch(selectedGroup, () => { if (!indexes.value.some(method => method.index_code === selectedIndex.value)) selectedIndex.value = 'ALL' })
 watch([selectedGroup, selectedIndex, feeOrder, deviationOrder, relativeOrder, returnKind], () => { offset.value = 0 })
 watch(sorted, members => { if (offset.value >= members.length) offset.value = 0 })
@@ -76,7 +76,7 @@ function numberText(value: string | null | undefined, signed = false) {
       <label>偏差数据<select v-model="returnKind" aria-label="基金池偏差数据"><option value="quarter">最近完整季度</option><option value="year">最近完整年度</option></select></label>
       <label>跟踪指数<select v-model="selectedIndex" aria-label="红利跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="index in indexes" :key="index.index_code" :value="index.index_code">{{ index.index_code }} {{ index.index_name }}</option></select></label>
       <label>指数编制规则<select v-model="selectedGroup" aria-label="红利编制规则组"><option value="ALL">全部保留组</option><option v-for="group in groups" :key="group" :value="group">{{ group }}</option></select></label>
-      <div class="fund-pool-filter-summary" role="status"><span>{{ periodLabel(periodMismatch ? null : (trackedData ?? commonData)?.period) }}</span><small>筛选结果 {{ filtered.length }} / {{ rows.length }} 份额</small></div>
+      <div class="fund-pool-filter-summary" role="status"><span>{{ periodLabel(periodMismatch ? null : (trackedData ?? commonData)?.period) }}</span><small v-if="page.value.value">筛选结果 {{ filtered.length }} / {{ rows.length }} 份额</small><small v-else>{{ page.error.value ? '份额数量暂不可用' : '正在读取份额…' }}</small></div>
     </div>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!page.value.value" :received-at="page.receivedAt.value" @retry="page.refresh" />
     <ResourceFeedback :busy="tracked.busy.value" :error="tracked.error.value" :has-value="!!trackedData" :received-at="tracked.receivedAt.value" @retry="tracked.refresh" />

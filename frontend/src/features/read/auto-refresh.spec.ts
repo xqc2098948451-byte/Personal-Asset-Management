@@ -21,7 +21,7 @@ function setup(load?: () => Promise<unknown>) {
     if (path === '/api/v1/cash/') { reads++; return (load ? await load() : clone(data)) as T }
     return fallback.request<T>(path)
   } }
-  const wrapper = mount(CashView, { props: { transport }, global: { stubs: { ChartPanel: true, ManualConfirmationDrawer: true } } })
+  const wrapper = mount(CashView, { props: { transport }, global: { stubs: { ChartPanel: true, ManualConfirmationDrawer: true, CashflowForm: true, InvestmentHistory: true, FinancialState: true, RepaymentCoverage: true } } })
   mounted.push(wrapper)
   return { wrapper, data, reads: () => reads }
 }
@@ -43,7 +43,7 @@ describe('automatic page reads', () => {
     } }
     const w = mount(EquityView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } }); mounted.push(w)
     await flushPromises()
-    const pool = w.findAll('section.common-card').find(section => section.find('h2').text() === '基金池')!
+    const pool = w.findAll('section.common-card').find(section => section.find('h2').exists() && section.find('h2').text() === '基金池')!
     await pool.findAll('button').find(b => b.text() === '下一页')!.trigger('click')
     expect(w.text()).toContain('第 2 页')
     updating = true; await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
@@ -54,7 +54,7 @@ describe('automatic page reads', () => {
   })
   it('updates cash periodically without showing source dates or a manual reload button', async () => {
     const { wrapper, data, reads } = setup(); await flushPromises()
-    data.data.investment_cash.value = '123.45'
+    data.data.categories[0]!.amount = '123.45'
     await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
     expect(wrapper.text()).toContain('123.45')
     expect(reads()).toBe(2)
@@ -98,5 +98,13 @@ describe('automatic page reads', () => {
     expect(wrapper.find('[data-metric-value]')?.text()).toBe(before)
     fail = false; await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
     expect(wrapper.find('[role="alert"]').exists()).toBe(false)
+  })
+  it('does not refresh while a user is typing in an editor, then resumes after leaving it', async () => {
+    const { reads } = setup(); await flushPromises()
+    const input = document.createElement('input'); document.body.append(input); input.focus()
+    try {
+      await vi.advanceTimersByTimeAsync(60_000); await flushPromises(); expect(reads()).toBe(1)
+      input.blur(); await vi.advanceTimersByTimeAsync(60_000); await flushPromises(); expect(reads()).toBe(2)
+    } finally { input.remove() }
   })
 })

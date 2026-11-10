@@ -171,8 +171,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 20,
-      "summary": "当天监控9a15a15/7f1509c3已发布：真实窗口、问题优先与跨日未恢复保留；20公网路径和登录窄视口/刷新复验通过。87后台/106前端/3浏览器定向及独审通过；最坏扫描性能/自然边界待验，History不改。",
+      "revision": 21,
+      "summary": "全页面无感读取已本地实现：会话内按资源缓存、GET超时、失败保留与重试、写入失效补读；辅助记录不阻塞主体，监控返回即核对。定向/隔离浏览器及独审通过，本轮未发布；线上仍为当天监控既有基线，History/金融规则不改。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -196,11 +196,13 @@
         "frontend/src/features/settings/today.ts",
         "docs/implementation/MONITOR-TODAY-20261110.md",
         "docs/evidence/monitor-today-20261110.json",
-        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
+        "docs/implementation/QUIET-READ-CACHE-20261110.md",
+        "docs/superpowers/plans/2026-11-10-quiet-read-cache.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -212,7 +214,8 @@
           "docs/evidence/monitor-priority-20261110.json",
           "docs/implementation/MONITOR-TODAY-20261110.md",
           "docs/evidence/monitor-today-20261110.json",
-          "docs/evidence/fund-data-automation-repair-20261110.json"
+          "docs/evidence/fund-data-automation-repair-20261110.json",
+          "docs/evidence/quiet-read-cache-20261110.json"
         ]
       }
     },
@@ -488,10 +491,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "2aeccbbe0c487b16566ee902b6336837892e01be3632e8ed7b0872a043f4baf4",
-      "frontend": "9f8626a086f09b2c410712cf219f56f83dda45fc87f4faa38b5bd3cb78510f94",
+      "frontend": "7e33eeaf905d965694bd12081c2eda392a72958f621b2c489e095c20f3798a6c",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "f065d79c6ca373e15c2a4c3620f60d9fb09db7dff718e1f9a3a5761f8a85d160"
+      "references": "c06c39515b41662ff509cb8027d1721927a25a16c8680c765c29856b0a72b82f"
     }
   }
 }

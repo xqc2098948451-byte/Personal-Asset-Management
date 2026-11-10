@@ -25,6 +25,8 @@ export class ApiClient {
   private lastUsername: string | null = null
   private reads = new Map<string, Promise<unknown>>()
   private readEpoch = 0
+  /** Decoded display caches must also invalidate reads taken during a write. */
+  get readVersion(): string { return `${this.state.sessionEpoch}:${this.readEpoch}` }
 
   constructor(private readonly fetcher: typeof fetch = (...args) => fetch(...args),
     private readonly expired: () => void = () => {}) {}
@@ -42,7 +44,8 @@ export class ApiClient {
     }
     if (method === 'POST') {
       this.readEpoch++; this.reads.clear()
-      return this.send<T>(path, options)
+      try { return await this.send<T>(path, options) }
+      finally { this.readEpoch++; this.reads.clear() }
     }
     const key = `${this.state.sessionEpoch}:${this.readEpoch}:${path}`
     const existing = this.reads.get(key)
@@ -67,22 +70,38 @@ export class ApiClient {
       headers['X-CSRFToken'] = this.csrfToken
       headers['Content-Type'] = 'application/json'
     }
-    const response = await this.fetcher(path, { method, headers, credentials: 'same-origin',
-      cache: 'no-store', redirect: 'error', body: method === 'POST' ? JSON.stringify(options.body ?? {}) : undefined })
-    let value: unknown
-    try { value = await response.json() } catch { throw new ApiError(response.status, 'INVALID_RESPONSE') }
-    if (!response.ok) {
-      const details = record(value)
-      const code = typeof details.code === 'string' && details.code.length <= 128 ? details.code : 'REQUEST_REJECTED'
-      if (response.status === 403 && code === 'CSRF_FAILED') this.csrfToken = null
-      if (response.status === 403 && expiredCodes.has(code)) {
-        this.state.sessionEpoch += 1
-        this.state.authenticated = false; this.state.expired = code === 'SESSION_EXPIRED'
-        this.csrfToken = null; this.expired()
+    const controller = method === 'GET' ? new AbortController() : null
+    const session = this.state.sessionEpoch
+    let timedOut = false
+    const read = async () => {
+      const response = await this.fetcher(path, { method, headers, credentials: 'same-origin',
+        cache: 'no-store', redirect: 'error', signal: controller?.signal,
+        body: method === 'POST' ? JSON.stringify(options.body ?? {}) : undefined })
+      let value: unknown
+      try { value = await response.json() } catch { throw new ApiError(response.status, 'INVALID_RESPONSE') }
+      if (timedOut) throw new ApiError(0, 'READ_TIMEOUT')
+      if (!response.ok) {
+        const details = record(value)
+        const code = typeof details.code === 'string' && details.code.length <= 128 ? details.code : 'REQUEST_REJECTED'
+        if (response.status === 403 && code === 'CSRF_FAILED') this.csrfToken = null
+        if (response.status === 403 && expiredCodes.has(code) && session === this.state.sessionEpoch) {
+          this.state.sessionEpoch += 1
+          this.state.authenticated = false; this.state.expired = code === 'SESSION_EXPIRED'
+          this.csrfToken = null; this.expired()
+        }
+        throw new ApiError(response.status, code, typeof details.request_id === 'string' ? details.request_id : null)
       }
-      throw new ApiError(response.status, code, typeof details.request_id === 'string' ? details.request_id : null)
+      return value as T
     }
-    return value as T
+    // A financial POST may have committed even if its response is lost. Preserve
+    // its existing recovery contract; only display GETs have this deadline.
+    if (!controller) return read()
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => { timedOut = true; reject(new ApiError(0, 'READ_TIMEOUT')); controller.abort() }, 30_000)
+    })
+    try { return await Promise.race([read(), timeout]) }
+    finally { clearTimeout(timer) }
   }
 
   async checkSession(): Promise<boolean> {

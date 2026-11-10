@@ -19,9 +19,10 @@ const props=defineProps<{transport?:ReadTransport}>(), client=props.transport??a
 const manual=ref<InstanceType<typeof ManualControls>>()
 const tab=ref('holdings'),holdingType=ref('ALL')
 const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'},{value:'cashflows',name:'现金流'}]
-async function loadSnapshot(){
-  const bond=readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondsData)
-  try {
+const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondsData), { key: 'bonds:overview', transport: client })
+const flow=useResource(async()=>{
+  const bond=page.value.value
+  if(!bond)return null
   const raw=await client.request('/api/v1/bonds/cashflows/?limit=50&offset=0')
   const first=readEnvelope(raw,'asset-read-v1',cashflowsData), pages=pagination(record(raw).pagination)
   sameRun(bond,first)
@@ -35,10 +36,14 @@ async function loadSnapshot(){
     rows.push(...next.data.cashflows)
   }
   if(rows.length!==pages.count)throw new Error('INVALID_CASHFLOW_PAGE')
-  return {...bond,data:{...bond.data,flowProblem:'',flows:{...first.data,cashflows:rows}}}
-  } catch(cause) { return {...bond,data:{...bond.data,flowProblem:problem(cause),flows:null}} }
-}
-const page=useResource(loadSnapshot), data=computed(()=>page.value.value?.data)
+  return {...first,data:{...first.data,cashflows:rows}}
+}, { key: () => page.value.value ? `bonds:cashflows:${page.value.value.run_id}:${page.value.value.data_generation}` : '', transport: client })
+const data=computed(()=>{
+  if(!page.value.value)return undefined
+  let flows=flow.value.value?.data??null,flowProblem=flow.error.value
+  if(flow.value.value)try{sameRun(page.value.value,flow.value.value)}catch(cause){flows=null;flowProblem=problem(cause)}
+  return {...page.value.value.data,flows,flowProblem}
+})
 const visibleHoldings=computed(()=>(data.value?.holdings??[]).filter(r=>holdingType.value==='ALL'||(holdingType.value==='UNKNOWN'?!r.bond_type:r.bond_type===holdingType.value)))
 const bandNames:Record<string,string>={UP_TO_ONE:'1年及以内',ONE_TO_THREE:'1–3年',THREE_TO_FIVE:'3–5年',FIVE_TO_SEVEN:'5–7年',SEVEN_TO_TEN:'7–10年',OVER_TEN:'10年以上'}
 const bands=computed(()=>data.value?.presentation?.bands??[])
@@ -56,7 +61,7 @@ function total(rows:{amount:{value:string|null}}[]){
  const digits=(sum<0n?-sum:sum).toString().padStart(scale+1,'0')
  return amount(`${sum<0n?'-':''}${scale?digits.slice(0,-scale)+'.'+digits.slice(-scale):digits}`,'CNY',2)
 }
-useAutoRefresh(page.refresh,()=>page.busy.value)
+useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.refresh()},()=>page.busy.value||flow.busy.value)
 </script>
 <template><div class="read-page asset-page">
  <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="page.refresh" />
@@ -81,8 +86,8 @@ useAutoRefresh(page.refresh,()=>page.busy.value)
    <HoldingsTable compact editable hide-archive :rows="visibleHoldings" bond @edit="manual?.editHolding($event)"/>
   </section>
  </div>
- <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><h2>未来现金流</h2><p class="read-note">合同票息及本金计划，尚未到账。</p><p v-if="data.flowProblem" role="alert">{{data.flowProblem}}</p><p v-if="!data.flows||data.flows.coverage!=='FULL'" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>
-  <ol class="compact-cashflow" aria-label="未来合同现金流时间轴"><li v-for="g in groups" :key="g.date"><details><summary><time :datetime="g.date">{{g.date}}</time><span>{{g.rows.length}} 只债券</span><strong>{{total(g.rows)}}</strong></summary><div v-for="r in g.rows" :key="r.instrument_code" class="cashflow-detail"><span>{{r.instrument_code}}</span><span>{{amount(r.amount.value,'CNY',2)}}</span></div></details></li></ol><p v-if="!groups.length" class="read-empty">当前批次没有未来现金流计划。</p>
+ <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><h2>未来现金流</h2><p class="read-note">合同票息及本金计划，尚未到账。</p><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>
+ <ol class="compact-cashflow" aria-label="未来合同现金流时间轴"><li v-for="g in groups" :key="g.date"><details><summary><time :datetime="g.date">{{g.date}}</time><span>{{g.rows.length}} 只债券</span><strong>{{total(g.rows)}}</strong></summary><div v-for="r in g.rows" :key="r.instrument_code" class="cashflow-detail"><span>{{r.instrument_code}}</span><span>{{amount(r.amount.value,'CNY',2)}}</span></div></details></li></ol><p v-if="data.flows && !groups.length && !flow.busy.value && !data.flowProblem" class="read-empty">当前批次没有未来现金流计划。</p>
  </section>
  </template>
  <BondQuotesPanel v-show="tab==='quotes'" :transport="client" role="tabpanel" aria-label="行情"/>

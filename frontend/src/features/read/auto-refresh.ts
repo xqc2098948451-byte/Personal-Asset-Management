@@ -8,6 +8,8 @@ export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => b
   let disposed = false, running = false, lastAttempt = Date.now()
   const available = () => !disposed && api.state.sessionEpoch === epoch && api.state.authenticated !== false
     && document.visibilityState === 'visible' && navigator.onLine
+  const editing = () => document.activeElement instanceof HTMLElement
+    && (document.activeElement.matches('input,textarea,select') || document.activeElement.isContentEditable)
   function cancel() { if (timer !== undefined) clearTimeout(timer); timer = undefined }
   function schedule() {
     cancel()
@@ -16,7 +18,7 @@ export function useAutoRefresh(refresh: () => Promise<unknown>, blocked: () => b
   async function update() {
     cancel()
     if (!available() || running) return
-    if (blocked()) { schedule(); return }
+    if (blocked() || editing()) { schedule(); return }
     running = true; lastAttempt = Date.now()
     try { await refresh() }
     finally { running = false; schedule() }

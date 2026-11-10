@@ -3,12 +3,13 @@ import { computed } from 'vue'
 import { api } from '../api/client'
 import { useResource,type ReadTransport } from '../features/read/resource'
 import { decodeProductSummary } from '../features/fund-fees/contracts'
+import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 const props=defineProps<{code:string;transport?:ReadTransport}>()
-const page=useResource(async()=>decodeProductSummary(await (props.transport??api).request(`/api/v1/fund-product-summary/?code=${encodeURIComponent(props.code)}`),props.code))
+const page=useResource(async()=>decodeProductSummary(await (props.transport??api).request(`/api/v1/fund-product-summary/?code=${encodeURIComponent(props.code)}`),props.code), { key: () => `fund:fee:${props.code}`, transport: props.transport??api })
 const s=computed(()=>page.value.value?.summary)
 </script>
 <template><div class="fund-fee-body">
-  <p v-if="page.error.value" role="status">{{page.error.value}}</p><p v-else-if="page.busy.value">正在读取官方产品资料概要…</p>
+  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!page.value.value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <template v-if="s"><h4>基金运作综合费率</h4>
     <p>{{s.comprehensive_rate != null ? `${s.comprehensive_rate}% / 年` : '尚未测算或无法提供'}}</p>
     <p class="read-note">运作费用已包含在净值中，不重复扣除。</p>

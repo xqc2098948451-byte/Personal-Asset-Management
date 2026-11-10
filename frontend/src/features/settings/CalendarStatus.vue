@@ -11,7 +11,7 @@ import { when } from './format'
 
 const props = defineProps<{ transport?: ReadTransport }>()
 const emit = defineEmits<{ statusChange: [state: CalendarMonitorState] }>()
-const resource = useResource(async () => readCalendars(await (props.transport ?? api).request('/api/v1/calendars/')))
+const resource = useResource(async () => readCalendars(await (props.transport ?? api).request('/api/v1/calendars/')), { key: 'monitor:calendars', transport: props.transport ?? api, freshForMs: 0 })
 useAutoRefresh(resource.refresh, () => resource.busy.value)
 defineExpose({ refresh: resource.refresh })
 const current = computed(() => resource.value.value)

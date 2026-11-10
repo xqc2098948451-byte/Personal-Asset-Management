@@ -23,7 +23,7 @@ const manual = ref<InstanceType<typeof ManualControls>>()
 const pool = ref<InstanceType<typeof GoldFundPool>>()
 const metadata = shallowRef<GoldPool | null>(null)
 provide(goldMetadata, metadata)
-const page = useResource(async () => readEnvelope(await client.request('/api/v1/gold/'), 'asset-read-v1', goldData))
+const page = useResource(async () => readEnvelope(await client.request('/api/v1/gold/'), 'asset-read-v1', goldData), { key: 'gold:overview', transport: client })
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
 async function refresh() { await Promise.all([page.refresh(), pool.value?.refresh()]) }
 useAutoRefresh(refresh, () => page.busy.value)

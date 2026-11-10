@@ -1,3 +1,5 @@
+> 2026-11-10：全页面无感读取优化已本地完成，尚未发布。展示 DTO 会话内按资源缓存、GET 超时与失败恢复、写入失效补读、编辑暂停轮询；总览/现金的月度趋势和债券现金流独立读取。18文件122项定向、4条隔离浏览器、lint/typecheck/build及独审通过；旧pages矩阵在基线与当前均34通过/10失败，未全量重跑。金融写入依据/后端/历史报告源码与流程保持；未操作服务器或关机。[实施](implementation/QUIET-READ-CACHE-20261110.md) · [证据](evidence/quiet-read-cache-20261110.json)。
+
 > 2026-11-10 10:58北京时间：当天监控已发布合并source`9a15a15`／web manifest`7f1509c3`与前端，其它六角色保留`13b9171/e78041a2`。87后台／106前端定向、3浏览器、10发布控制及独审通过；同Invocation完成、287运行／3静态哈希、3core／5timer／lease104、DBok/FK0/STOPfalse与20公网路径已验。既有登录窄视口复验当天/窗口外/旧故障真实时间与详情保持；自然窗口内/截止后边界、最坏历史扫描性能仍待。原采集/备份失败和40/44/WU042/S/E保留，History未改，不全量、不关机。[实施](implementation/MONITOR-TODAY-20261110.md) · [证据](evidence/monitor-today-20261110.json)。
 
 > 2026-11-10 10:29北京时间：基金自动采集修复已发布source13b9171/manifeste78041a2，保留最新09201ad前端。七角色/3core/5timer/lease103、DB、17公网路径和实际公开资料TypeScript解码通过。160213名称、6份额免申购费补证、QQQM季度NAV链路及精确缺口分类已部署；18点基金槽与11月15日20点报告槽自然入库仍PENDING，不冒充已补齐。未新源HTTP/业务DML/迁移/crypto，不全量、不关机；ABC自然UI_TIMEOUT及备份UNKNOWN保持开放，40/44/WU042/S/E不变。[实施](implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md) · [证据](evidence/fund-data-automation-repair-20261110.json)。

@@ -19,9 +19,9 @@ import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const manual = ref<InstanceType<typeof ManualControls>>()
-const page = useResource(async () => readEnvelope(await client.request('/api/v1/equity/'), 'asset-read-v1', equityData))
+const page = useResource(async () => readEnvelope(await client.request('/api/v1/equity/'), 'asset-read-v1', equityData), { key: 'equity:overview', transport: client })
 const tab = ref('holdings'), tabs = [{value:'holdings',name:'持仓'}, {value:'dca',name:'定投计划'}, {value:'pool',name:'基金池'}]
-const identities = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')))
+const identities = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')), { key: 'equity:dividend-research', transport: client })
 const holdingIndex = ref('ALL')
 const indexByCode = computed(() => new Map((identities.value.value?.records ?? []).flatMap(row => row.shares.map(share => [share.code, row.index_code] as const))))
 const indexOptions = computed(() => (identities.value.value?.methods ?? []).filter(row => cnyHoldings.value.some(h => indexByCode.value.get(h.asset_code ?? '') === row.index_code)))

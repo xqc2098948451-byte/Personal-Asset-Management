@@ -18,18 +18,18 @@ import { readEnvelope } from '../features/read/contracts'
 import { amount, label } from '../features/read/format'
 import { loadMonthly, monthlyChart } from '../features/read/monthly'
 import type { MonthlyPoint } from '../features/read/monthly'
-import { problem, useResource } from '../features/read/resource'
+import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const page = useResource(async () => {
   const cash = readEnvelope(await client.request('/api/v1/cash/'), 'asset-read-v1', cashData)
-  let monthly: { points: MonthlyPoint[]; partial: boolean } = { points: [], partial: false }, historyProblem = ''
-  try { monthly = await loadMonthly(client) } catch (cause) { historyProblem = problem(cause) }
-  return { cash, monthly, historyProblem }
-})
-const value = computed(() => page.value.value), data = computed(() => value.value?.cash.data)
-useAutoRefresh(page.refresh, () => page.busy.value)
+  return { cash }
+}, { key: 'cash:overview', transport: client })
+const history = useResource(() => loadMonthly(client), { key: 'assets:monthly-trend', transport: client })
+const value = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false }, historyProblem: history.error.value } : null)
+const data = computed(() => value.value?.cash.data)
+useAutoRefresh(() => Promise.all([page.refresh(), history.refresh()]), () => page.busy.value || history.busy.value)
 const activeTab=ref('accounts'),accountFilter=ref('ALL'),calibrating=ref(false)
 const visibleRows = computed(() => data.value?.categories.filter(row=>accountFilter.value==='ALL'||(accountFilter.value==='EXPENSE')===(row.classification==='FIXED_EXPENSE')) ?? [])
 const tabs=[{value:'accounts',name:'账户明细'},{value:'dca',name:'定投核验'},{value:'liabilities',name:'负债覆盖'}]
@@ -74,9 +74,9 @@ const cashLabel = (kind: string) => kind === 'FIXED_EXPENSE' ? '每月固定支�
       <p class="read-note">覆盖月数＝全部可用现金余额 ÷ 每月固定支出合计；两项均来自现金模块。固定支出未填写或合计为零时不可计算。</p>
     </section>
     <details class="common-card"><summary>月度余额与收支趋势</summary><p class="read-note">按已保存的月度快照展示；不使用当前余额回填历史。</p>
-      <p v-if="value.historyProblem" role="alert">历史暂不可用：{{ value.historyProblem }}</p>
-      <p v-else-if="!value.monthly.points.length" class="read-empty">尚无月度原始快照。</p>
-      <template v-else><ChartPanel :chart="trend" /><p v-if="value.monthly.partial" role="status" class="read-notice">历史部分可用，失败月份保留空段；当前最多读取最近一百份历史索引。</p>
+      <ResourceFeedback :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
+      <p v-if="!history.busy.value && !history.error.value && !value.monthly.points.length" class="read-empty">尚无月度原始快照。</p>
+      <template v-if="value.monthly.points.length"><ChartPanel :chart="trend" /><p v-if="value.monthly.partial" role="status" class="read-notice">历史部分可用，失败月份保留空段；当前最多读取最近一百份历史索引。</p>
         <div class="table-scroll" tabindex="0" aria-label="现金逐月余额"><table><thead><tr><th>月份</th><th>余额</th><th>收入</th><th>支出</th></tr></thead><tbody>
           <tr v-for="row in historicPoints" :key="row.period"><th scope="row">{{ row.period }}</th><td v-for="item in series" :key="item.key" class="numeric">{{ amount(row.values[item.key], 'CNY', 2) }}</td></tr>
         </tbody></table></div>

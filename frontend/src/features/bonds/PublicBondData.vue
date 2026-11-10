@@ -16,7 +16,7 @@ const source = shape({ source_id: oneOf('SOURCE05', 'SOURCE06'), enabled: nullab
   finished_at: nullable(text), last_success_at: nullable(text), error_category: nullable(text) })
 const decode = shape({ schema_version: oneOf('bond-market-read-v1'), observed_at: text,
   data: shape({ contracts: list(contract), quote_count: integer, sources: list(source) }) })
-const resource = useResource(async () => decode(await props.transport.request('/api/v1/bonds/market-data/')))
+const resource = useResource(async () => decode(await props.transport.request('/api/v1/bonds/market-data/')), { key: 'bonds:public-data', transport: props.transport })
 const data = computed(() => resource.value.value?.data)
 const categories: Record<string, string> = { TREASURY: '国债', LOCAL_GOVERNMENT: '地方政府债', CDB: '国家开发银行债', ADBC: '农业发展银行债', EXIMBANK: '进出口银行债' }
 const statuses: Record<string, string> = { PUBLISHED: '资料已入库', UNCHANGED_RECONFIRMED: '原资料已重新核对', ARCHIVED_ACCEPTED: '已有归档资料', PARTIAL: '部分完成', FAILED: '采集失败', SKIPPED: '本次跳过，已采集资料仍保留', UNKNOWN: '采集结果未知', QUEUED: '等待执行', RUNNING: '采集中', SUCCEEDED: '作业结束（可能跳过）', NO_ATTEMPT: '暂无执行记录' }

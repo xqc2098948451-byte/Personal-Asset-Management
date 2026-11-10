@@ -10,7 +10,7 @@ import { readSystem } from './contracts'
 import { amount, label } from '../read/format'
 
 const props = defineProps<{ transport?: ReadTransport }>()
-const resource = useResource(async () => readSystem(await (props.transport ?? api).request('/api/v1/system/fund-checks/'), fundChecksData))
+const resource = useResource(async () => readSystem(await (props.transport ?? api).request('/api/v1/system/fund-checks/'), fundChecksData), { key: 'monitor:fund-checks', transport: props.transport ?? api, freshForMs: 0 })
 defineExpose({ refresh: resource.refresh })
 useAutoRefresh(resource.refresh, () => resource.busy.value)
 const rows = computed(() => resource.value.value?.rows ?? [])

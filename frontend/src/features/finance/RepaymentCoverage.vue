@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import MetricValue from '../../components/MetricValue.vue'
+import ResourceFeedback from '../read/ResourceFeedback.vue'
 import type { ReadTransport } from '../read/resource'
 import { useResource } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
@@ -10,13 +11,13 @@ const props=defineProps<{transport:ReadTransport}>()
 const signed=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)?v:invalid()
 const payment=shape({id:text,name:text,date:day,overdue:bool,amount_minor:integer,available_before_minor:signed,shortfall_minor:integer,same_day_total_minor:integer,same_day_count:integer})
 const decoder=shape({net_assets:metric,forecast:(value:unknown)=>{const row=record(value);return {state:text(row.state),reason:nullable(text)(row.reason),payments:list(payment)(row.payments)}}})
-const page=useResource(async()=>readEnvelope(await props.transport.request('/api/v1/finance/coverage/'),'asset-read-v1',decoder))
+const page=useResource(async()=>readEnvelope(await props.transport.request('/api/v1/finance/coverage/'),'asset-read-v1',decoder), { key: 'finance:coverage', transport: props.transport })
 useAutoRefresh(page.refresh,()=>page.busy.value)
 const data=computed(()=>page.value.value?.data)
 function money(n:number){const sign=n<0?'-':'';const a=BigInt(n<0?-n:n);return sign+(a/100n).toString()+'.'+(a%100n).toString().padStart(2,'0')+' 元'}
 </script>
 <template><section class="common-card"><h2>净资产与偿债覆盖</h2>
- <p v-if="page.error.value" role="alert">{{ page.error.value }}</p>
+ <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
  <template v-if="data"><MetricValue label="净资产（扣除未偿本金）" :metric="data.net_assets" />
  <p v-if="data.forecast.reason==='CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED'">请先在余额校对中明确选择本月工资实际到账状态，再评估偿债覆盖。</p>
  <p v-else-if="data.forecast.state!=='READY'">偿债预测尚不能评估：请核对现金余额、固定生活费、负债、工资、定投计划与日历和债券资料；新设置须等待下一估值批次。</p>

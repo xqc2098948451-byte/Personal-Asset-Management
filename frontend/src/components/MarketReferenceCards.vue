@@ -8,7 +8,7 @@ import { decodeReferences } from '../features/market-references/contracts'
 
 const props = defineProps<{ group: 'equity' | 'gold'; transport?: ReadTransport }>()
 const client = props.transport ?? api
-const page = useResource(async () => decodeReferences(await client.request('/api/v1/market-references/')))
+const page = useResource(async () => decodeReferences(await client.request('/api/v1/market-references/')), { key: 'market:references', transport: client })
 const rows = computed(() => page.value.value?.items.filter(row => row.group === props.group) ?? [])
 useAutoRefresh(page.refresh, () => page.busy.value)
 const units = { POINTS: '点', CNY_PER_GRAM: '元/克', USD_PER_TROY_OUNCE: '美元/金衡盎司' }

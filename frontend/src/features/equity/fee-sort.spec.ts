@@ -98,7 +98,7 @@ describe('fund pool comprehensive annual fee sorting', () => {
     const transport = transportWithFees(); transport.failed.add('500000')
     const w = mountPool(transport); await flushPromises()
     expect(w.get('.pool-table tbody tr td.pool-fee-column').text()).toBe('—')
-    expect(w.text()).toContain('部分费率读取失败，缺失值保留为空。')
+    expect(w.text()).toContain('部分费率读取失败；已有费率保留，缺失值为空。')
     await toggleSort(w); await toggleSort(w); await flushPromises()
     expect(codes(w)[0]).toBe('500001')
     expect(w.text()).toContain('部分费率读取失败')

@@ -7,7 +7,7 @@ import { amount, fixedDecimal, reason, percent } from '../read/format'
 import { useResource, type ReadTransport } from '../read/resource'
 const props=defineProps<{transport:ReadTransport}>()
 const offset=ref(0), selectedType=ref('ALL'), selectedTerm=ref('ALL'), selectedSort=ref('CODE'), pageSize=10
-const quotes=useResource(()=>readQuotes(props.transport))
+const quotes=useResource(()=>readQuotes(props.transport), { key: 'bonds:quotes', transport: props.transport })
 const quoteValue=computed(()=>quotes.value.value)
 const filteredQuotes=computed(()=>filterQuotes(quoteValue.value?.data??[],selectedType.value,selectedTerm.value,selectedSort.value))
 const visibleQuotes=computed(()=>filteredQuotes.value.slice(offset.value,offset.value+pageSize))
