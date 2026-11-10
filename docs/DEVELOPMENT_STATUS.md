@@ -1,3 +1,11 @@
+# 2026-11-10 农行日期控件修复已发布，自然采集待验
+
+仅scheduler128928c/f6944078前移，05:22:46UTC实际完成；56定向/精确离线DOM、15handler原生闭包及独立实际集成通过，3core/5timer/lease106/DBok。其余六角色/UI/Caddy、排期/额度/设置/结构不变。只读跟踪13:30/14:30原自然槽；不以发布完成替代当日报价成功。备份UNKNOWN/daily FAILED和旧失败保留。正式40/44、WU042 IN_TRIAL_ACCEPTANCE_PENDING及S/E保持。
+
+详见[实施记录](implementation/ABC-DATE-SELECTION-20261110.md)与[脱敏证据](evidence/abc-date-selection-20261110.json)。
+
+---
+
 > 2026-11-10 农行日期修复本地完成、尚未发布：真实零POST观察确认日历裸中文“十一”导致匹配失败，并发现时钟字段误配风险；最小header修复56项定向及离线真实DOM通过。官网queryByForm接口和7字段未变，不扩权限。线上仍8ffe420/b2c3e9dc，拟仅切scheduler后观察原自然报价、入库和读取；不全量、不关机、不新crypto，WU/Gates/S/E保持。[实施](implementation/ABC-DATE-SELECTION-20261110.md) · [证据](evidence/abc-date-selection-20261110.json)。
 
 > 2026-11-10 Owner截图补证：中债网农业银行2026-11-10报价表已显示数据，可见报价时间11:23:27（不等于首次发布时间）。因此今日数据已发布，12:30失败属于采集端日期选择界面超时；采集器未发送查询，其自动核验仍UNKNOWN，不能归因官网未发布。截图不冒充系统自动采集/入库成功。现有日志定位到DATE_PICK，当前控件未加载/未打开/日期格匹配等更细机制尚未证实；本次只做代码/既有证据核对及补记，无额外来源请求或主机变更。[证据](evidence/abc-quote-diagnostics-20261110.json)。

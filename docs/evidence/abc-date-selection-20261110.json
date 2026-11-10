@@ -1,9 +1,8 @@
 {
   "kind": "ABCDateSelectionFix",
-  "recorded_at": "2026-11-10T05:12:34.059256+00:00",
-  "stage": "IMPLEMENTED_NOT_DEPLOYED",
+  "recorded_at": "2026-11-10T05:27:31.429910+00:00",
+  "stage": "DEPLOYED_NATURAL_COLLECTION_PENDING",
   "base_commit": "15bfbf0ab7319c6a89db263f05f88913d30030f4",
-  "live_source": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
   "root_cause": "BARE_CHINESE_MONTH_REJECTED_AND_CLOCK_FIELDS_INCLUDED",
   "observed_header": [
     "十一",
@@ -21,7 +20,7 @@
   "targeted_skipped": 0,
   "offline_dom": {
     "passed": true,
-    "current_sha256": "b0826a926ac0cd5e048c6906566695ebcb6c6d02619bc0b64fa3a2c8b3f786b5",
+    "current_sha256": "f951de2d1e962bb17ab828a75e4b64676ad748fe6033fc3eeb312922bc11ae26",
     "observed_dom_reproduced": true,
     "old_bare_month_rejected": true,
     "new_correct_day_clicked": true,
@@ -46,5 +45,15 @@
   "S": "2026-10-29T16:08:51.590327Z",
   "E": "2026-11-29T16:08:51.590327Z",
   "private_evidence_root": "D:\\Asset Manage\\pam-abc-date-fix-20261110",
-  "natural_collection_acceptance": "PENDING"
+  "natural_collection_acceptance": "PENDING",
+  "live_scheduler_source": "128928c208c11d03a67351d8df42e632816fb3aa",
+  "live_scheduler_manifest": "f6944078c744ef152591f28e2ebdf3670de9b742529a26db3f6de5efe68054ee",
+  "other_six_roles_and_ui_source": "8ffe4205b32e4e5489ae4e1498e6c8bfe7f0cc2e",
+  "deployment_operation": "5f7865bd-2cc1-47e0-9b01-b2da7e22964d",
+  "actual_integration_review": "PASS_NO_P1_P2",
+  "scheduler_generation": 106,
+  "natural_slots": [
+    "2026-11-10T05:30:00Z",
+    "2026-11-10T06:30:00Z"
+  ]
 }

@@ -42,10 +42,10 @@ Files: `backend/pam/market/quote_navigation.py`、`backend/tests/collector/test_
 
 ### Task 3: 精确scheduler发布
 
-- [ ] 同已核8ffe420包逐字复用未变文件，只更新导航文件与source/manifest；scope/entry/资源不改，提交索引与进度。
-- [ ] 新操作与新UUID独审后create-only staging，原生实际handler闭包及helper内容验证；不执行旧controller。
-- [ ] 暂停原维护timer、自然drain并fence当前scheduler，切换仅该unit；按实际旧租约到期启动，恢复原timer，核DB与服务。
-- [ ] 任一不明失败保留证据并按独审精确收尾，不擅自撤STOP或补抓。
+- [x] 同已核8ffe420包逐字复用未变文件，只更新导航文件与source/manifest；scope/entry/资源不改，提交索引与进度。
+- [x] 新操作与新UUID独审后create-only staging，原生实际handler闭包及helper内容验证；不执行旧controller。
+- [x] 暂停原维护timer、自然drain并fence当前scheduler，切换仅该unit；按实际旧租约到期启动，恢复原timer，核DB与服务。
+- [x] 任一不明失败保留证据并按独审精确收尾，不擅自撤STOP或补抓。
 
 ### Task 4: 发布后当前任务内观察
 

@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 21,
-      "summary": "农行日期选择根因已实证：头部裸中文“十一”被拒、旧扫描可误用时钟。最小修复本地56定向/真实离线DOM通过，官网实际报价接口/字段未变；尚未发布，线上仍8ffe420/b2c3e9dc。仅拟前移scheduler，原排期/额度和其它来源不改。",
+      "revision": 22,
+      "summary": "农行裸中文月份/时钟误配最小修复已实际发布，仅scheduler128928c/f6944078，其余六角色/UI8ffe420/b2c3保留；56定向、精确离线DOM及独立实际集成通过。仍待13:30/14:30原自然槽验证当日报价/入库，不加抓、不改排期/额度/原失败。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -512,7 +512,7 @@
       "frontend": "18c466ed4af620d52d6b1d05d93a65c6667eb53ba33f555ccb3854abad29d801",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "e48acae325334efbacddecf4b1b3dbbac57b49a397151a178923a26d3ccabd91"
+      "references": "497cc557e10d411b66319ea87dbbd8d959ba4e4cf4b0ededc10f349e9b923a49"
     }
   }
 }
