@@ -1,5 +1,69 @@
 > 2026-11-10：全页面无感读取优化已本地完成，尚未发布。展示 DTO 会话内按资源缓存、GET 超时与失败恢复、写入失效补读、编辑暂停轮询；总览/现金的月度趋势和债券现金流独立读取。18文件122项定向、4条隔离浏览器、lint/typecheck/build及独审通过；旧pages矩阵在基线与当前均34通过/10失败，未全量重跑。金融写入依据/后端/历史报告源码与流程保持；未操作服务器或关机。[实施](implementation/QUIET-READ-CACHE-20261110.md) · [证据](evidence/quiet-read-cache-20261110.json)。
 
+# 2026-11-10 18点其他通道观察：3成功、6失败
+
+四参考行情最近自然采集/入库正常，伦敦金CFD18:00再次成功。原18点九条中，资料（55份额/8更新）、申购限制（55未变化）及五类曲线（11-10/6请求）成功；原净值/概要费率/红利净值DB_LOCKED，红利费率/黄金扩展净值及费率JOB_ERROR。部分入库保留，六费率补证仍0/6，整轮失败不改成功。18:13估值成功，18:14独立DB/完整性/租约/TLS正常、STOPfalse；未见活跃备份租约或OOM，确切持锁方待定位，历史备份UNKNOWN/dailyFAILED保持。本轮仅只读，未加抓、重试、改排期/资源、部署、全量或关机；40/44/WU042/S/E不变。[完整观察和边界](implementation/OTHER-COLLECTION-OBSERVATION-20261110.md)。
+
+---
+
+# 2026-11-10 农行报价修复已发布并通过两原自然轮验收
+
+15:30为226只/452侧，16:30为220只/440侧，均整轮SUCCEEDED/CHANGED/PUBLISHED、业务日11-10。两次真实web首屏50/50当日和前端解码通过；当前231库存含220新轮、6本日上一轮及5只更早报价，日期保留。仅scheduler736cd30/187f3af4、lease109，其他六角色/UI8ffe不变；132相关、原生封签/90秒稳定、最终独立审查通过。最终3core5timer/DBok/FK0/STOPfalse、HTTPS200/TLS，08:34独立monitor与08:33自然估值正常。未全分页/登录HTTPS E2E，未现场自然UNCHANGED。原失败与备份UNKNOWN/dailyFAILED保持；正式40/44/WU042及S/E不变，不全量、不关机、不加抓。详见[验收记录](implementation/ABC-DATE-SELECTION-20261110.md)。
+
+---
+
+# 2026-11-10 农行当日自然报价已入库，第二轮观察中
+
+15:30原槽12ed5599/gen109整轮成功，226只/452侧正式发布、业务日期11-10；库存231只含5只旧fallback，日期保留。真实web首屏50/50当日与前端解码通过，尚未做登录HTTPS全E2E。16:30原槽继续前台观察。仅scheduler736/187f上线，其他6角色/UI8ffe保持；132相关、原生封签及90秒稳定通过。旧失败、备份UNKNOWN/dailyFAILED、正式40/44/WU042及S/E保持，不全量、不关机、不加抓。
+
+---
+
+# 2026-11-10 农行worker发布修复已上线，原自然入库待验
+
+仅scheduler736cd30/187f3af4已上线，其他6角色/UI8ffe保留。132相关定向、实际publish方法新包封签、guard/bodyaudit、114.8秒心跳稳定与独审通过，3core5timer/lease109/DBok/FK0/STOPfalse、HTTPS200/TLS正常。15:30/16:30原自然槽的正式入库、当日报价和首屏解码仍待验；14:30取得226行原文后PUBLISH失败与全部旧失败保持。备份UNKNOWN/dailyFAILED、正式40/44/WU042及S/E不变；不全量、不关机、不加抓。
+
+---
+
+# 2026-11-10 农行已取当日原文，worker发布键修复待上线
+
+14:30原自然槽取得226行并保存原文，但正式发布失败，页面仍保留旧报价。原因已定位为真worker分支读取规范化payload中不存在的固定单位键；最小修复本地132相关PASS，尚未部署及完成现场正式入库验证。当前线上scheduler仍21811a9/lease108，网页/服务恢复状态不代表报价验收通过。旧失败、备份UNKNOWN/dailyFAILED、40/44/WU042及S/E保持；不全量、不关机、不补抓。
+
+---
+
+# 2026-11-10 农行修复已恢复网页，原自然采集待验
+
+R3实际06:04:53UTC完成，初始停止记录归档保留；scheduler21811a9/c8e15e11，其他6角色/UI保持8ffe420。68相关定向、现场完整guard/bodyaudit、90秒稳定与独审通过，3core/5timer/lease108/DBok/FK0/STOPfalse，公网HTTPS200/TLS及旧静态页哈希通过。正在当前任务只读观察14:30/15:30两个原槽，尚未取得本轮正式报价入库验收。两历史孤立文件17489B隔离保留无删除，13:30失败与R2晚STOP不改成功，备份UNKNOWN/dailyFAILED及其他来源缺口保持。无全量/关机/加抓/延期；正式40/44/WU042及S/E不变。详见[证据](evidence/abc-date-selection-20261110.json)。
+
+---
+
+# 2026-11-10 农行存储阻断已解除，准入读锁保护停止待恢复
+
+两历史孤立文件已精确隔离保留、生产audit通过；随后scheduler诊断版本启动后遇只读配置查询SQLite_BUSY退出，触发SYSTEMD_STOP_REQUESTED，3core已停止。控制器DONE不代表服务持续健康。已补guard完整只读边界最多3次重核，65项相关定向通过；保留STOP的限定恢复待独审执行。13:30失败、未正式取得11-10报价的事实保持。无全量/关机，正式40/44、WU042及S/E保持。
+
+---
+
+# 2026-11-10 农行自然验证发现存储阻断，继续修复
+
+13:30原槽已取200响应226条，日期控件修复生效；但全局原文审计发现2个未登记历史文件，RAW_ARCHIVE失败，仍无当日报价正式入库。已准备精确可逆隔离方案与闭集存储/锁分类（本地60定向通过）；均未执行/发布，失败保留，不加抓、不放宽审计。正式40/44、WU042及原S/E保持。详见[证据](evidence/abc-date-selection-20261110.json)。
+
+---
+
+# 2026-11-10 农行日期控件修复已发布，自然采集待验
+
+仅scheduler128928c/f6944078前移，05:22:46UTC实际完成；56定向/精确离线DOM、15handler原生闭包及独立实际集成通过，3core/5timer/lease106/DBok。其余六角色/UI/Caddy、排期/额度/设置/结构不变。只读跟踪13:30/14:30原自然槽；不以发布完成替代当日报价成功。备份UNKNOWN/daily FAILED和旧失败保留。正式40/44、WU042 IN_TRIAL_ACCEPTANCE_PENDING及S/E保持。
+
+详见[实施记录](implementation/ABC-DATE-SELECTION-20261110.md)与[脱敏证据](evidence/abc-date-selection-20261110.json)。
+
+---
+
+> 2026-11-10 农行日期修复本地完成、尚未发布：真实零POST观察确认日历裸中文“十一”导致匹配失败，并发现时钟字段误配风险；最小header修复56项定向及离线真实DOM通过。官网queryByForm接口和7字段未变，不扩权限。线上仍8ffe420/b2c3e9dc，拟仅切scheduler后观察原自然报价、入库和读取；不全量、不关机、不新crypto，WU/Gates/S/E保持。[实施](implementation/ABC-DATE-SELECTION-20261110.md) · [证据](evidence/abc-date-selection-20261110.json)。
+
+> 2026-11-10 Owner截图补证：中债网农业银行2026-11-10报价表已显示数据，可见报价时间11:23:27（不等于首次发布时间）。因此今日数据已发布，12:30失败属于采集端日期选择界面超时；采集器未发送查询，其自动核验仍UNKNOWN，不能归因官网未发布。截图不冒充系统自动采集/入库成功。现有日志定位到DATE_PICK，当前控件未加载/未打开/日期格匹配等更细机制尚未证实；本次只做代码/既有证据核对及补记，无额外来源请求或主机变更。[证据](evidence/abc-quote-diagnostics-20261110.json)。
+
+> 2026-11-10 12:32北京时间：农行报价诊断测试版已发布并完成一次原12:30自然槽受限验证。新日志、只读API和实际前端解码均通过；现场准确定位DATE_PICK选择查询日期超时，报价查询未发送，更新状态UNKNOWN＋采集FAILED。不能据此认定官网无新信息；新报价仍未取得，库存229只/458侧最新业务日仍11-06。3core/5timer/lease105、DBok/STOPfalse保持。诊断试点完成，报价技术故障继续开放；未追加来源请求、不扩其它采集器、不全量、不关机，WU/Gates/S/E及旧备份问题不变。[实施与剩余问题](implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md) · [证据](evidence/abc-quote-diagnostics-20261110.json)。
+
+> 2026-11-10 11:42北京时间：农行报价诊断测试版source8ffe420/manifestb2c3e9dc已发布，旧sealed验证后显式绑定当前捕获器。区分更新事实与执行结果、空结果/重复/未知/失败及细因，按轮次保留有界诊断。82后端＋1入口、52前端、2隔离Linux及原生实际绑定、3core/5timer/lease105/DB、16条公网路径和独立集成通过。原临时测试上下文失败保留且未切业务；12:30自然来源验收仍待，不补抓、不冒充新报价成功。未全量、未关机、未新crypto/迁移/设置/作业；40/44/WU042/S/E及其它来源/备份缺口保持。[实现与发布](implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md) · [证据](evidence/abc-quote-diagnostics-20261110.json)。
+
 > 2026-11-10 10:58北京时间：当天监控已发布合并source`9a15a15`／web manifest`7f1509c3`与前端，其它六角色保留`13b9171/e78041a2`。87后台／106前端定向、3浏览器、10发布控制及独审通过；同Invocation完成、287运行／3静态哈希、3core／5timer／lease104、DBok/FK0/STOPfalse与20公网路径已验。既有登录窄视口复验当天/窗口外/旧故障真实时间与详情保持；自然窗口内/截止后边界、最坏历史扫描性能仍待。原采集/备份失败和40/44/WU042/S/E保留，History未改，不全量、不关机。[实施](implementation/MONITOR-TODAY-20261110.md) · [证据](evidence/monitor-today-20261110.json)。
 
 > 2026-11-10 10:29北京时间：基金自动采集修复已发布source13b9171/manifeste78041a2，保留最新09201ad前端。七角色/3core/5timer/lease103、DB、17公网路径和实际公开资料TypeScript解码通过。160213名称、6份额免申购费补证、QQQM季度NAV链路及精确缺口分类已部署；18点基金槽与11月15日20点报告槽自然入库仍PENDING，不冒充已补齐。未新源HTTP/业务DML/迁移/crypto，不全量、不关机；ABC自然UI_TIMEOUT及备份UNKNOWN保持开放，40/44/WU042/S/E不变。[实施](implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md) · [证据](evidence/fund-data-automation-repair-20261110.json)。

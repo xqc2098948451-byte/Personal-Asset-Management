@@ -1,4 +1,5 @@
 import { label, reason } from '../read/format'
+import { diagnosticReason } from '../bonds/diagnostic'
 export const present = (value: string | number | null | undefined, unit = '') => value == null ? '未提供' : `${value}${unit ? ` ${unit}` : ''}`
 export const yes = (value: boolean | null | undefined) => value == null ? '未知' : value ? '是' : '否'
 export const when = (value: string | null | undefined) => value == null ? '未提供' : `${new Intl.DateTimeFormat('sv-SE', {
@@ -108,6 +109,6 @@ function acquisitionReason(code:string):string|null {
 }
 export const operationalReason = (value: string | null | undefined) => value ? [...new Set(value.split(';').map(part => {
   const token = part.trim().replace(/^(?:current|metric|configuration):/, '')
-  return messages[token] ?? acquisitionReason(token) ?? reason(token)
+  return messages[token] ?? (token.startsWith('SOURCE05_') ? diagnosticReason(token) : null) ?? acquisitionReason(token) ?? reason(token)
 }))].join('；') : reason(value)
 export const operationalLabel = (value: string | null | undefined) => value && messages[value] ? messages[value] : label(value)

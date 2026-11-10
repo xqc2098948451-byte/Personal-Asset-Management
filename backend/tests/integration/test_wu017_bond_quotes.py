@@ -65,6 +65,23 @@ def publish(env, **kwargs):
     return feature().BondQuoteStore(env['store'], env['owners']).publish(c, date_binding=binding,
         created_at=c.captured_at)
 
+def test_explicit_empty_query_preserves_current_quotes(env):
+ from pam.market.quote_capture import EmptyQuoteUIEvidence,MatchedEmptyQuoteCapture,OFFICIAL_UI_URL
+ original=publish(env)
+ candidate,_=admitted(env,count=0)
+ ui=EmptyQuoteUIEvidence('q-empty','q-empty',OFFICIAL_UI_URL,DAY.isoformat(),'0002',candidate.raw_sha256,candidate.captured_at,0,'network-empty','fetch-empty',True)
+ result=feature().BondQuoteStore(env['store'],env['owners']).record_empty(MatchedEmptyQuoteCapture(candidate,ui),created_at=NOW)
+ from pam.market.models import BondQuoteCurrent
+ assert result.snapshot is None and result.outcome=='NO_NEW_QUOTE_FOR_QUERY_CONTEXT'
+ assert set(BondQuoteCurrent.objects.values_list('quote__snapshot_id',flat=True))=={original.snapshot.pk}
+
+def test_quote_diagnostic_semantic_comparison_catches_same_day_price_change(env):
+ store=feature().BondQuoteStore(env['store'],env['owners']);publish(env)
+ candidate,binding=admitted(env)
+ assert store.update_state(candidate,date_binding=binding,created_at=NOW)=='UNCHANGED'
+ changed,binding=admitted(env,buy='101.26')
+ assert store.update_state(changed,date_binding=binding,created_at=NOW)=='CHANGED'
+
 
 def test_atomic_snapshot_two_sides_and_body_pin(env):
     result = publish(env)

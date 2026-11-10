@@ -193,7 +193,8 @@ def read_lanes(profile,*,reports=None,at=None):
                     row['status']='CHANGED'if report['counts']['published']else'UNCHANGED'
                 if lane=='abc-bond':
                     reference=reports.get('SOURCE06')
-                    if not reference or reference['run_id']!=str(run.pk):row['reason']='REFERENCE_PHASE_NOT_OBSERVED'
+                    if run.status=='SUCCEEDED'and not row['reason']and(not reference or reference['run_id']!=str(run.pk)):
+                        row['reason']='REFERENCE_PHASE_NOT_OBSERVED'
             if lane=='calendar':
                 _calendar_result(row, run)
             if lane.startswith('gold-'):
@@ -294,6 +295,16 @@ def read_lanes(profile,*,reports=None,at=None):
                     detailed=FundReturnResult.objects.filter(attempt__slot_at=run.scheduled_slot,status='FAILED',
                         attempt__request_key__regex=r'^(eid\.csrc\.gov\.cn|workplace\.vanguard\.com|personal1\.vanguard\.com|www\.invesco\.com|dng-api\.invesco\.com|www\.safe\.gov\.cn)/').order_by('-completed_at').first()
                 if detailed:row.update(status='FAILED',reason=detailed.reason,checked_at=detailed.completed_at)
+            if lane=='abc-bond':
+                from .quote_diagnostic import for_run
+                diagnostic=for_run(profile.data_root,run)
+                if diagnostic['checked_at']:
+                    row.update(checked_at=diagnostic['checked_at'])
+                    if diagnostic['outcome']in('FAILED','PARTIAL'):row.update(status='FAILED',reason=diagnostic['reason'])
+                    elif diagnostic['outcome']=='SUCCEEDED':
+                        row.update(status={'NO_RECORDS':'UNCHANGED','UNCHANGED':'UNCHANGED','CHANGED':'CHANGED'}.get(diagnostic['update_state'],'PENDING'),
+                            reason=diagnostic['reason'])
+                elif diagnostic['reason']in('SOURCE05_DIAGNOSTIC_INVALID','SOURCE05_NOT_OBSERVED'):row.update(status='UNKNOWN',reason=diagnostic['reason'])
         scheduled=JobRun.objects.filter(definition=definition,scheduled_slot__lte=at).order_by('-scheduled_slot','-id').first() if definition else None
         unresolved=None
         if run and row['status'] not in ('CHANGED','UNCHANGED') and (run.status!='SUCCEEDED' or lane in ('fund-fees','dividend-fees')):

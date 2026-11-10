@@ -4,6 +4,23 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from pam.api.collection_lane_health import read_lanes
 
+def test_abc_missing_diagnostic_or_no_accepted_sides_cannot_claim_changed(strategy_disk,tmp_path,monkeypatch):
+    from datetime import datetime,timezone
+    from pam.jobs import collection_scope
+    from pam.jobs.models import JobDefinition,JobRun
+    from pam.api import quote_diagnostic
+    monkeypatch.setattr(collection_scope,'enabled',lambda *_:True)
+    monkeypatch.setattr(collection_scope,'active_lanes',lambda:{'bond-quote-refresh':'abc-bond'})
+    slot=datetime(2026,11,10,3,30,tzinfo=timezone.utc)
+    definition=JobDefinition.objects.create(job_key='bond-quote-refresh',handler_key='bond-quote-refresh',start_at=slot,interval_seconds=3600)
+    run=JobRun.objects.create(definition=definition,scheduled_slot=slot,config_version=1,status='SUCCEEDED',attempt=1,started_at=slot,finished_at=slot)
+    report=dict(run_id=str(run.pk),checked_at=slot.isoformat(),business_dates=['2026-11-10'],status='PUBLISHED',counts={'published':1})
+    row=read_lanes(SimpleNamespace(data_root=tmp_path),reports={'SOURCE05':report},at=slot)[0]
+    assert row['status']=='UNKNOWN' and row['reason']=='SOURCE05_NOT_OBSERVED'
+    monkeypatch.setattr(quote_diagnostic,'for_run',lambda *a:dict(checked_at=slot.isoformat(),outcome='SUCCEEDED',update_state='UNKNOWN',reason='SOURCE05_NO_ACCEPTED_SIDES'))
+    row=read_lanes(SimpleNamespace(data_root=tmp_path),reports={'SOURCE05':report},at=slot)[0]
+    assert row['status']=='PENDING' and row['reason']=='SOURCE05_NO_ACCEPTED_SIDES'
+
 
 def test_pending_lanes_are_read_only_and_do_not_claim_source_success(strategy_disk,tmp_path,monkeypatch):
     from pam.jobs import collection_scope

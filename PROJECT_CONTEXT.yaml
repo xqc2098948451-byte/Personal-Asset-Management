@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 14,
-      "summary": "基金修复source13b9171/e78041a2已部署，原生15handler及DB/服务核验通过；160213名称、六费率招募书、QQQM NAV和缺口分类仍待合法自然采集入库。55CNY及原额度/排期/失败/S/E保持，ABC UI_TIMEOUT与backup UNKNOWN未解决。",
+      "revision": 31,
+      "summary": "11-10原18点3成功6失败：资料/申购限制/曲线成功，净值/费率DB_LOCKED或JOB_ERROR；四参考行情近期入库正常。只读观察，部分入库和旧失败保留。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -41,7 +41,14 @@
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
         "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md",
-        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
+        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
+        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
+        "docs/evidence/abc-quote-diagnostics-20261110.json",
+        "docs/superpowers/plans/2026-11-10-abc-date-selection-fix.md",
+        "docs/implementation/ABC-DATE-SELECTION-20261110.md",
+        "docs/evidence/abc-date-selection-20261110.json",
+        "backend/tests/collector/test_quote_calendar.py",
+        "docs/implementation/OTHER-COLLECTION-OBSERVATION-20261110.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -62,7 +69,8 @@
           "docs/evidence/data-quality-20261109.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md",
-          "docs/evidence/fund-data-automation-repair-20261110.json"
+          "docs/evidence/fund-data-automation-repair-20261110.json",
+          "docs/evidence/other-collection-observation-20261110.json"
         ]
       }
     },
@@ -171,8 +179,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 21,
-      "summary": "全页面无感读取已本地实现：会话内按资源缓存、GET超时、失败保留与重试、写入失效补读；辅助记录不阻塞主体，监控返回即核对。定向/隔离浏览器及独审通过，本轮未发布；线上仍为当天监控既有基线，History/金融规则不改。",
+      "revision": 26,
+      "summary": "全页面无感读取已本地实现并集成最新农行诊断：会话内资源缓存、GET超时、失败保留/重试与写后补读；辅助数据不阻塞主体，监控返回即核对。定向/浏览器待合并后复核，本轮尚未发布；保留线上web8ffe/scheduler736，History和金融规则不改。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -197,6 +205,8 @@
         "docs/implementation/MONITOR-TODAY-20261110.md",
         "docs/evidence/monitor-today-20261110.json",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
+        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
+        "docs/evidence/abc-quote-diagnostics-20261110.json",
         "docs/implementation/QUIET-READ-CACHE-20261110.md",
         "docs/superpowers/plans/2026-11-10-quiet-read-cache.md"
       ],
@@ -221,8 +231,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 11,
-      "summary": "11-10当天监控仅web入口前移9a15a15/7f1509c3，Caddy切静态root；其它六角色13b9171/e78041a2保持。精确完成/3core/5timer/lease104/DB与STOPfalse已核，旧失败/备份UNKNOWN及40/44/WU042/S/E不变。",
+      "revision": 13,
+      "summary": "仅scheduler前移736/187f，其余6角色/UI8ffe；3core5timer/lease109。备份角色未改或执行新crypto/恢复，dailyFAILED/UNKNOWN/LOCAL_ONLY及旧weekly HOLD保持。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -237,7 +247,9 @@
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/MONITOR-TODAY-20261110.md"
+        "docs/implementation/MONITOR-TODAY-20261110.md",
+        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
+        "docs/evidence/abc-quote-diagnostics-20261110.json"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -258,8 +270,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 13,
-      "summary": "已同步本次基金实际发布、来源缺口分类及自然采集待验；保留前端和旧失败证据。工具规则未改，机械索引通过不等于来源验收/生产授权。",
+      "revision": 15,
+      "summary": "同步原18点采集观察；索引工具未改，不替代来源验收或授权。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -360,7 +372,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-10",
-    "summary": "11-10当天监控9a15a15/7f1509c3仅web及UI已发布，20公网路径和登录只读复验通过；其它六角色13b9171/e78041a2保持。旧采集/备份失败、自然验收缺口与40/44/WU042/S/E不变。",
+    "summary": "11-10农行已验收；18点3成功6失败，六费率补证待验；四参考行情近期入库正常。40/44/WU042/备份UNKNOWN/S/E保持。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -374,7 +386,11 @@
       "docs/evidence/product-experience-repair-20261109.json",
       "docs/evidence/abc-dividend-repair-20261109.json",
       "docs/evidence/monitor-priority-20261110.json",
-      "docs/evidence/monitor-today-20261110.json"
+      "docs/evidence/monitor-today-20261110.json",
+      "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
+      "docs/evidence/abc-quote-diagnostics-20261110.json",
+      "docs/implementation/ABC-DATE-SELECTION-20261110.md",
+      "docs/evidence/abc-date-selection-20261110.json"
     ]
   },
   "open_work": [
@@ -443,6 +459,15 @@
         "docs/implementation/MONITOR-TODAY-20261110.md",
         "docs/evidence/monitor-today-20261110.json"
       ]
+    },
+    {
+      "id": "abc-quote-source-date-pick",
+      "status": "VERIFIED",
+      "summary": "日期控件、原文审计隔离、准入读锁及worker语义键均已处理；132定向、两原自然正式发布/首屏解码通过。旧失败和备份问题保留，未全分页或登录HTTPS E2E。",
+      "refs": [
+        "docs/implementation/ABC-DATE-SELECTION-20261110.md",
+        "docs/evidence/abc-date-selection-20261110.json"
+      ]
     }
   ],
   "maintenance": {
@@ -490,11 +515,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "2aeccbbe0c487b16566ee902b6336837892e01be3632e8ed7b0872a043f4baf4",
-      "frontend": "7e33eeaf905d965694bd12081c2eda392a72958f621b2c489e095c20f3798a6c",
+      "backend": "af259f49c8d8afb234097b74b1b5568023db971d31a318afc14c4e04a231ed08",
+      "frontend": "5b2040d360be09d4691c638c9fc844c5e091a6aa9ecad12b81d1493d6e524d63",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "c06c39515b41662ff509cb8027d1721927a25a16c8680c765c29856b0a72b82f"
+      "references": "6b72de9b74a43c44b6edcfaba7b11e9d1af43bccfb49458e9e36289ec1bdca38"
     }
   }
 }

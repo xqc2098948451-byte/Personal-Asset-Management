@@ -154,7 +154,19 @@ class ChinaBondABCAdapter:
             return ChinaBondQuoteCandidate(profile.source_id, profile.profile_id, profile.version,
                 profile.validator_binding, evidence.pk, evidence.content_hash, quotation_date,
                 evidence.fetched_at, rows)
-        except Exception:
+        except Exception as cause:
             # Neither arbitrary exception strings nor raw source structures escape
             # this boundary. No fallback, partial candidate or empty fake success.
-            raise ChinaBondAdapterRejected('SOURCE05_ADAPTER_FAILED') from None
+            error=ChinaBondAdapterRejected('SOURCE05_ADAPTER_FAILED')
+            import sqlite3,errno
+            from django.db import DatabaseError
+            from pam.core.errors import PersistenceBusy
+            if isinstance(cause,PersistenceBusy):
+                error.diagnostic_code='DB_LOCKED'
+            elif type(cause)is ValueError and str(cause)in('BODY_ROOT_INTEGRITY_STOP','BODY_COORDINATION_BUSY'):
+                error.diagnostic_code=str(cause)
+            elif isinstance(cause,(sqlite3.Error,DatabaseError)):
+                error.diagnostic_code='DB_LOCKED'if str(cause).lower()in('database is locked','database table is locked')else'DATABASE_ERROR'
+            elif isinstance(cause,OSError):
+                error.diagnostic_code='STORAGE_FULL'if cause.errno in(errno.ENOSPC,errno.EDQUOT)else'FILE_IO'
+            raise error from None
