@@ -44,11 +44,13 @@ weekly-r6精确plan `8771bb6bc872e5e4bf42f96662d17d5e4d00e549bf5b1ac6c56b9ae6c9b
 
 ## 备份诊断日志
 
-2026-11-11 本地实现，待发布与自然排期验证。排查某次备份时，先从 `data/logs/backup.log` 找 `BACKUP_RUN_STARTED` 和 `BACKUP_RUN_FINISHED`，用 `operation_id` 定位 `data/trial-reports/backup-native-<去掉连字符的运行编号>/`。汇总包含 UTC 时间、日常备份或恢复检查、结果、退出码与耗时。
+排查某次备份时，先从 `data/logs/backup.log` 找 `BACKUP_RUN_STARTED` 和 `BACKUP_RUN_FINISHED`，用 `operation_id` 定位 `data/trial-reports/backup-native-<去掉连字符的运行编号>/`。汇总包含 UTC 时间、日常备份或恢复检查、结果、退出码与耗时。
 
 - `application-stderr.log` 中以 `PAM_BACKUP_DIAGNOSTIC` 开头的行记录执行过的阶段和各阶段耗时。失败时还记录异常类型链、适用的 SQLite 错误编号或系统错误编号，以及项目代码模块和行号。阶段涵盖执行锁、既有备份检查、容量预检、分包、加密、验证发布、恢复校验及回执写入。
 - `result.json` 的 `diagnostic` 提供子进程启动、运行、保存日志和重新校验授权的阶段，超时标为 `BACKUP_APPLICATION_TIMEOUT`。汇总显示未收到子进程回执时，进一步对照 `supervisor-result.json` 与 systemd 服务日志。
 
 新增诊断只记录固定字段和代码元数据。现有成功回执、失败分类、退出码和保护停服判定继续使用原有格式。11 月 11 日 03:10 失败没有这些新增字段，底层根因仍待查。
 
-备份定向回归 74 项通过。另有 1 条基线测试仍断言 600 秒，而基线的子进程上限为 1800 秒。该条未计入通过数。隔离测试使用模拟加密和监督进程，现场仍待验。
+备份定向回归 74 项通过。另有 1 条基线测试仍断言 600 秒，而基线的子进程上限为 1800 秒。该条未计入通过数。隔离测试使用模拟加密和监督进程。
+
+2026-11-11 10:52:11（北京时间），`83a98015cd821c99a12e4a416f9f529d97d13c5e` 已实际切换日备份与恢复检查的 `ExecStart`。操作 `27afb03b-5095-4558-913d-ac5a502a2898` 的清单为 `3b171f243aa9cefc50a87ab90c3f13ef3a030efe9149e3a3acb4a83c08478a30`。此前一次只读探针发现旧恢复模块按相对路径加载失败，当时两个入口仍使用原配置。修正路径后，日备份入口、恢复检查入口和应用加载三个只读探针通过。独立读回核对原服务进程身份、调度租约 110、五个定时器、原备份失败回执和 HTTPS 200。下次日备份为北京时间 11 月 12 日 03:10，新增日志待自然运行确认。现场回执为 `D:/Asset Manage/pam-backup-diagnostics-release-20261111/operation-27afb03b-5095-4558-913d-ac5a502a2898/deployed.json`。

@@ -236,8 +236,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 16,
-      "summary": "11-11备份细化日志已本地实现，待部署。线上5fcad98，原日备份失败根因待查，下次11-12 03:10；旧weekly HOLD。",
+      "revision": 17,
+      "summary": "11-11备份/恢复入口已发布83a9801，三只读探针通过。原失败保留，新增日志待自然备份，下一次11-12 03:10；旧weekly HOLD。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -527,7 +527,7 @@
       "frontend": "5b2040d360be09d4691c638c9fc844c5e091a6aa9ecad12b81d1493d6e524d63",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0d102dcd3934edd442528bf9dc23b8304c3305a6c98d3d204f53d29163e88ddd"
+      "references": "dee06e404a873e19d99d6e9fb583888d52d145366027bffb5285f70c78969248"
     }
   }
 }
