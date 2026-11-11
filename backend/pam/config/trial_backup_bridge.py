@@ -221,12 +221,17 @@ def worker(mode, operation, parent_pid):
     atomic_private_json(out / 'worker-kernel.json', proof)
     code = 1
     failure = None
+    started = time.monotonic()
+    phase = 'PREPARE_APPLICATION'
+    category = None
     try:
         env = application_env()
         alive(profile, end)
+        phase = 'RUN_APPLICATION'
         application = subprocess.run(worker_argv(mode), env=env, cwd=RELEASE / 'backend',
             stdin=subprocess.DEVNULL, capture_output=True, timeout=APPLICATION_TIMEOUT_SECONDS)
         code = application.returncode
+        phase = 'SAVE_APPLICATION_LOGS'
         # The durable compact report is capped at 4MiB. The management command
         # emits default JSON spaces; 8MiB plus its newline covers that wire form.
         require(len(application.stdout)<=8*1024**2+1 and len(application.stderr)<=65536, 'BACKUP_APPLICATION_OUTPUT_BOUND')
@@ -237,16 +242,27 @@ def worker(mode, operation, parent_pid):
             from pam.config.trial_backup_outcome import application_failure
             failure = application_failure(application.stderr, profile, operation=operation,
                 finished=datetime.now(timezone.utc))
+        phase = 'RECHECK_AUTHORITY'
         alive(profile, end)
-    except BaseException:
+        phase = 'RUN_APPLICATION' if code else 'COMPLETE'
+        if code:
+            category = failure['category'] if failure else 'BACKUP_APPLICATION_FAILED'
+    except BaseException as exc:
         code = 1
         failure = None  # a later authority/isolation error revokes any safe refusal
+        if isinstance(exc, subprocess.TimeoutExpired) and phase == 'RUN_APPLICATION':
+            category = 'BACKUP_APPLICATION_TIMEOUT'
+        elif isinstance(exc, BridgeRejected):
+            category = str(exc)  # BridgeRejected is reserved for fixed guard codes.
+        else:
+            category = 'BACKUP_WORKER_ERROR'
         raise
     finally:
         atomic_private_json(out / 'result.json', dict(kind='PAMTrialBackupBridgeResultV2', operation_id=str(operation),
             mode=mode, supervisor_pid=parent_pid, profile_sha256=profile.profile_sha256,
             rc_manifest_sha256=profile.rc_manifest_sha256, exit_code=code, failure=failure,
-            finished_at=datetime.now(timezone.utc).isoformat()))
+            finished_at=datetime.now(timezone.utc).isoformat(), diagnostic=dict(phase=phase,
+                category=category, elapsed_ms=int((time.monotonic() - started) * 1000))))
     return 0 if code == 0 else 1
 
 
@@ -268,6 +284,15 @@ def cleanup(operation, window):
     require(len(matches) <= 1 and (not matches or matches == [window]), 'BACKUP_OWN_WINDOW_IDENTITY')
     if matches:
         control(['/usr/bin/tmux', '-S', TMUX, 'kill-window', '-t', window])
+
+
+def log_supervisor(status, mode, operation, **fields):
+    try:
+        print(json.dumps(dict(status=status, mode=mode, operation_id=str(operation),
+            at=datetime.now(timezone.utc).isoformat(), **fields), separators=(',', ':')), flush=True)
+    except (OSError, ValueError):
+        # Systemd already owns the service outcome if the summary stream fails.
+        pass
 
 
 def supervisor(mode, *, invocation=None):
@@ -301,6 +326,8 @@ def supervisor(mode, *, invocation=None):
     code = 1
     worker_result = None
     started = datetime.now(timezone.utc)
+    started_clock = time.monotonic()
+    log_supervisor('BACKUP_RUN_STARTED', mode, operation)
     def interrupted(_number, _frame):
         raise ValueError('BACKUP_PARENT_INTERRUPTED')
     previous = {sig: signal.signal(sig, interrupted) for sig in (signal.SIGTERM, signal.SIGINT)}
@@ -360,7 +387,12 @@ def supervisor(mode, *, invocation=None):
                 profile_sha256=profile.profile_sha256, completed_at=datetime.now(timezone.utc).isoformat(),
                 outcome='REFUSED_SAFE', worker_exit_code=1, supervisor_exit_code=REFUSED_EXIT,
                 failure_category=category, own_scope_drained=True, own_window_removed=True))
+            log_supervisor('BACKUP_RUN_FINISHED', mode, operation, outcome='REFUSED_SAFE', exit_code=REFUSED_EXIT,
+                category=category, elapsed_ms=int((time.monotonic() - started_clock) * 1000))
             return REFUSED_EXIT
+    outcome = 'SUCCEEDED' if code == 0 else 'FAILED'
+    log_supervisor('BACKUP_RUN_FINISHED', mode, operation, outcome=outcome, exit_code=code,
+        worker_result_received=worker_result is not None, elapsed_ms=int((time.monotonic() - started_clock) * 1000))
     return code
 
 

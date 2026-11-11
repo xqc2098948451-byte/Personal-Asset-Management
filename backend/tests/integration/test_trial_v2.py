@@ -295,6 +295,64 @@ def test_personal_bound_counts_components_and_never_deletes(runtime_profile, fak
     assert BackupRecord.objects.get(pk=good['current']['personal_backup_id']).status == 'READY'
 
 
+def test_daily_backup_command_keeps_failure_stage_and_safe_cause(runtime_profile, fake_age, monkeypatch, capsys):
+    from io import StringIO
+    import sqlite3
+
+    from django.core.management import CommandError, call_command
+
+    from pam.backup import trial_v2 as backup
+    from pam.backup.models import BackupRecord
+    from pam.config.trial_backup_outcome import application_failure
+    from pam.jobs.management.commands import trial_backup_check as command
+
+    profile = runtime_profile
+    monkeypatch.setattr(command, 'load_trial_profile', lambda *args: profile)
+    stderr = StringIO()
+
+    def fail_capacity(*args, **kwargs):
+        cause = sqlite3.OperationalError('private SQL and input values')
+        cause.sqlite_errorcode = sqlite3.SQLITE_BUSY
+        raise ValueError('private backup location') from cause
+
+    monkeypatch.setattr(backup, '_capacity', fail_capacity)
+    with pytest.raises(CommandError, match='TRIAL_BACKUP_CHECK_FAILED'):
+        call_command('trial_backup_check', trial_profile=str(profile.config_root / 'trial-profile.json'), stderr=stderr)
+
+    output = capsys.readouterr().err + stderr.getvalue()
+    lines = output.splitlines()
+    prefix = 'PAM_BACKUP_DIAGNOSTIC '
+    detail = json.loads(next(line.removeprefix(prefix) for line in lines if line.startswith(prefix)))
+    assert detail['outcome'] == 'FAILED'
+    assert detail['phase'] == 'CAPACITY_PREFLIGHT'
+    assert detail['elapsed_ms'] >= 0
+    assert detail['errors'][-1]['type'] == 'OperationalError'
+    assert detail['errors'][-1]['sqlite_errorcode'] == sqlite3.SQLITE_BUSY
+    assert 'private' not in output
+    assert not BackupRecord.objects.exists()
+    assert application_failure(output.encode(), profile, operation='test', finished=datetime.now(timezone.utc)) is None
+    failure = Path(profile.monitor['report_root']) / 'trial-backup-v2-failure.json'
+    assert json.loads(failure.read_bytes())['category'] == 'TRIAL_SPLIT_BACKUP_FAILED'
+
+
+def test_successful_daily_backup_emits_phase_timings(runtime_profile, fake_age, capsys):
+    from pam.backup import trial_v2 as backup
+
+    report = backup.run_trial_backup_v2(runtime_profile)
+
+    assert report['status'] == 'BACKUP_ENCRYPTED_LOCAL_ONLY'
+    prefix = 'PAM_BACKUP_DIAGNOSTIC '
+    detail, = [json.loads(line.removeprefix(prefix)) for line in capsys.readouterr().err.splitlines()
+        if line.startswith(prefix)]
+    assert detail['outcome'] == 'SUCCEEDED'
+    assert detail['phase'] == 'WRITE_RECEIPTS'
+    assert detail['errors'] == []
+    assert all(item['duration_ms'] >= 0 for item in detail['phases'])
+    phases = [item['phase'] for item in detail['phases']]
+    assert phases.index('CREATE_SPLIT_BACKUP') < phases.index('ENCRYPT_PERSONAL') < phases.index('ENCRYPT_MARKET')
+    assert phases.index('ENCRYPT_MARKET') < phases.index('VERIFY_AND_PUBLISH') < phases.index('WRITE_RECEIPTS')
+
+
 def test_backup_failure_or_expiry_cannot_resume_scheduler(monkeypatch):
     from pam.config import trial_backup_finish as m
     calls = []

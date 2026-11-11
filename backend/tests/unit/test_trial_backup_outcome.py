@@ -67,13 +67,107 @@ def test_failure_category_comes_only_from_this_application_stderr():
     wire=dict(schema_version=1,kind='PAMTrialBackupCheckFailure',status='FAILED',
         category='TRIAL_PERSONAL_POINT_CAPACITY',copy_scope='LOCAL_ONLY',
         failure_domain='NO_INDEPENDENT_FAILURE_DOMAIN',formal_gate5='BLOCKED_INDEPENDENT_COPY')
-    raw=json.dumps(wire).encode()+b'\nCommandError: TRIAL_BACKUP_CHECK_FAILED\n'
+    raw=(b'PAM_BACKUP_DIAGNOSTIC {"outcome":"FAILED","phase":"CAPACITY_PREFLIGHT"}\n'
+        +json.dumps(wire).encode()+b'\nCommandError: TRIAL_BACKUP_CHECK_FAILED\n')
     failure=application_failure(raw,p,operation=operation,finished=NOW)
     assert classify_refusal(failure,p,operation=operation,started=NOW,finished=NOW)==wire['category']
     assert failure['operation_id']==str(operation) and failure['profile_sha256']==p.profile_sha256
     for unsafe in [b'unknown exception',raw+raw,b'x'*65537,
         json.dumps(dict(wire,category='TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')).encode()]:
         assert application_failure(unsafe,p,operation=operation,finished=NOW) is None
+
+
+def test_worker_timeout_records_stage_without_captured_output(tmp_path, monkeypatch):
+    import json
+    from subprocess import TimeoutExpired
+
+    from pam.config import trial_backup_bridge as bridge
+
+    profile = SimpleNamespace(profile_sha256='c'*64, rc_manifest_sha256='b'*64)
+    monkeypatch.setattr(bridge, 'worker_isolation', lambda *args: {})
+    monkeypatch.setattr(bridge, 'profile_and_end', lambda: (profile, NOW))
+    monkeypatch.setattr(bridge, 'inactive', lambda: None)
+    monkeypatch.setattr(bridge, 'output_root', lambda *args: tmp_path)
+    monkeypatch.setattr(bridge, 'application_env', lambda: {})
+    monkeypatch.setattr(bridge, 'alive', lambda *args: None)
+
+    def timeout(*args, **kwargs):
+        raise TimeoutExpired(['private argv'], 1770, output=b'private stdout', stderr=b'private stderr')
+
+    monkeypatch.setattr(bridge.subprocess, 'run', timeout)
+    with pytest.raises(TimeoutExpired):
+        bridge.worker('daily', UUID(int=1), 123)
+
+    raw = (tmp_path / 'result.json').read_text(encoding='utf-8')
+    result = json.loads(raw)
+    assert result['exit_code'] == 1 and result['failure'] is None
+    assert result['diagnostic']['phase'] == 'RUN_APPLICATION'
+    assert result['diagnostic']['category'] == 'BACKUP_APPLICATION_TIMEOUT'
+    assert result['diagnostic']['elapsed_ms'] >= 0
+    assert 'private' not in raw
+
+
+def test_supervisor_summary_correlates_failed_worker_and_cleanup(tmp_path, monkeypatch, capsys):
+    import json
+
+    from pam.config import trial_backup_bridge as bridge
+
+    operation = UUID(int=1)
+    profile = SimpleNamespace(profile_sha256='c'*64, rc_manifest_sha256='b'*64)
+    group = '/user.slice/pam-trial.slice/backup.service'
+    parent = {'ActiveState': 'active', 'MainPID': '123', 'ControlGroup': group,
+        'Slice': 'pam-trial.slice', 'DropInPaths': ''}
+    monkeypatch.setattr(bridge.os, 'getuid', lambda: 1006, raising=False)
+    monkeypatch.setattr(bridge.os, 'geteuid', lambda: 1006, raising=False)
+    monkeypatch.setattr(bridge.os, 'getpid', lambda: 123)
+    monkeypatch.setattr(bridge.sys, 'platform', 'linux')
+    monkeypatch.setattr(bridge, 'profile_and_end', lambda: (profile, NOW))
+    monkeypatch.setattr(bridge, 'show', lambda unit: parent if unit == bridge.UNITS['daily'] else {'LoadState': 'not-found'})
+    monkeypatch.setattr(bridge, 'group', lambda: group)
+    monkeypatch.setattr(bridge, 'kernel', lambda *args: None)
+    monkeypatch.setattr(bridge, 'business_limits', lambda *args: {'memory_mib': 200, 'cpu_percent': 50})
+    monkeypatch.setattr(bridge, 'reference_drain', lambda *args: None)
+    monkeypatch.setattr(bridge, 'inactive', lambda: None)
+    monkeypatch.setattr(bridge, 'alive', lambda *args: None)
+    monkeypatch.setattr(bridge, 'launch_command', lambda *args: 'fixed-test-command')
+    monkeypatch.setattr(bridge, 'uuid4', lambda: operation)
+    monkeypatch.setattr(bridge, 'output_root', lambda *args: tmp_path / 'attempt')
+    monkeypatch.setattr(bridge.stat, 'S_ISSOCK', lambda mode: True)
+    monkeypatch.setattr(bridge, 'TMUX', SimpleNamespace(lstat=lambda: SimpleNamespace(st_mode=0, st_uid=1006),
+        is_symlink=lambda: False))
+    path = bridge.Path
+
+    def fake_proc_path(*parts):
+        value = '/'.join(parts)
+        if value.startswith('/proc/'):
+            inode = bridge.NETNS + 1 if value.startswith('/proc/self') else bridge.NETNS
+            return SimpleNamespace(stat=lambda: SimpleNamespace(st_uid=1006, st_ino=inode))
+        return path(*parts)
+
+    monkeypatch.setattr(bridge, 'Path', fake_proc_path)
+
+    def control(args):
+        if 'display-message' in args:
+            return '123'
+        output = tmp_path / 'attempt'
+        (output / 'worker-kernel.json').write_text('{}', encoding='utf-8')
+        (output / 'result.json').write_text(json.dumps(dict(operation_id=str(operation),
+            mode='daily', supervisor_pid=123, profile_sha256=profile.profile_sha256,
+            rc_manifest_sha256=profile.rc_manifest_sha256, exit_code=1,
+            diagnostic={'untrusted_text': 'private worker data'})), encoding='utf-8')
+        return '@1'
+
+    drained = []
+    monkeypatch.setattr(bridge, 'control', control)
+    monkeypatch.setattr(bridge, 'cleanup', lambda run, window: drained.append((run, window)))
+    assert bridge.supervisor('daily') == 1
+    assert drained == [(operation, '@1')]
+    output = capsys.readouterr().out
+    started, finished = [json.loads(line) for line in output.splitlines()]
+    assert started['status'] == 'BACKUP_RUN_STARTED' and finished['status'] == 'BACKUP_RUN_FINISHED'
+    assert started['operation_id'] == finished['operation_id'] == str(operation)
+    assert finished['worker_result_received'] is True and finished['outcome'] == 'FAILED'
+    assert 'private' not in output
 
 
 def test_later_worker_authority_failure_revokes_safe_refusal(tmp_path,monkeypatch):

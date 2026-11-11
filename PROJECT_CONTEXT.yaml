@@ -236,8 +236,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 15,
-      "summary": "11-11后端5fcad98，3服务/5定时器、lease110复验通过。日备份失败已留档，根因待查，下次11-12 03:10。旧weekly HOLD。",
+      "revision": 16,
+      "summary": "11-11备份细化日志已本地实现，待部署。线上5fcad98，原日备份失败根因待查，下次11-12 03:10；旧weekly HOLD。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -245,6 +245,8 @@
       ],
       "refs": [
         "backend/pam/backup/split_restore.py",
+        "backend/pam/backup/trial_v2.py",
+        "backend/pam/config/trial_backup_bridge.py",
         "backend/pam/config/trial_backup_outcome.py",
         "backend/pam/config/trial_resource_policy.py",
         "backend/tests/backup/",
@@ -521,11 +523,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "3ac91d4a38c4778aea557fe72abba275c98d6fca253c71167f9f3dc91be180d6",
+      "backend": "8a73037da49c6e9a9b52f9114ea08b92a5f69fd4ba7be14a7f151cec6ee00c24",
       "frontend": "5b2040d360be09d4691c638c9fc844c5e091a6aa9ecad12b81d1493d6e524d63",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "7d72b62425e13cdd5031747c8a13d2c4a6ae95eac6c96a60c04a24e865968729"
+      "references": "0d102dcd3934edd442528bf9dc23b8304c3305a6c98d3d204f53d29163e88ddd"
     }
   }
 }
