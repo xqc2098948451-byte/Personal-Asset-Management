@@ -5,17 +5,19 @@ from urllib.parse import parse_qs, urlsplit
 
 from pam.core.values import require_utc
 from .dividend_catalog import identity_scope
+from .fund_metadata_fields import MANAGER_PARSER_VERSION, manager_name
 from .fund_return_store import digest, source_kind
 
 
-def profile_from_detail(parent, body, *, observed_on):
+def profile_from_detail(parent, body, *, observed_on, legacy_manager=False):
     from .dividend_live_nav import catalog, parse_detail, exact_navs
-    from .fund_metadata_fields import manager_name
     identity = catalog()['parents'][parent]
     # Verify exact approved share identities; display names may change.
     exact_navs(parent, body, observed_on=observed_on)
     value = parse_detail(body, parent=parent, fund_id=identity['eid_fund_id'], observed_on=observed_on)
-    value['manager_name'] = manager_name(body)
+    value['manager_name'] = manager_name(body, legacy=legacy_manager)
+    if not legacy_manager:
+        value['manager_parser_version'] = MANAGER_PARSER_VERSION
     expected = {code for code, row in catalog()['shares'].items() if row['parent_code'] == parent}
     value['unadmitted_share_codes'] = sorted(s['code'] for s in value['shares'] if s['code'] not in expected)
     value['shares'] = [{k: s[k] for k in ('code', 'share_name', 'classification')}
@@ -37,12 +39,14 @@ def validate_revision(row):
     p = row.payload
     kind = source_kind(row.evidence.request_url)
     if row.kind == 'PROFILE':
+        fields = {'parent_code', 'eid_fund_id', 'fund_name', 'shares', 'unadmitted_share_codes'}
+        manager_fields = fields | {'manager_name'}
         if (kind != 'CATALOG' or row.key not in data['parents']
                 or p['parent_code'] != row.key
                 or p['eid_fund_id'] != data['parents'][row.key]['eid_fund_id']
                 or parse_qs(urlsplit(row.evidence.request_url).query) != {'fundId': [p['eid_fund_id']]}
-                or set(p) not in ({'parent_code', 'eid_fund_id', 'fund_name', 'shares', 'unadmitted_share_codes'},
-                    {'parent_code', 'eid_fund_id', 'fund_name', 'shares', 'unadmitted_share_codes', 'manager_name'})
+                or set(p) not in (fields, manager_fields, manager_fields | {'manager_parser_version'})
+                or ('manager_parser_version' in p and p['manager_parser_version'] != MANAGER_PARSER_VERSION)
                 or p.get('manager_name') is not None and
                     (type(p['manager_name']) is not str or not p['manager_name'].strip() or len(p['manager_name'])>256)
                 or not p['fund_name']):

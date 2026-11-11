@@ -31,7 +31,8 @@ def validate_originals(objects, read_body):
         observed_on = evidence.captured_at.astimezone(ZoneInfo('Asia/Shanghai')).date()
         try:
             if row.kind == 'PROFILE':
-                expected = profile_from_detail(row.key, body, observed_on=observed_on)
+                expected = profile_from_detail(row.key, body, observed_on=observed_on,
+                    legacy_manager='manager_parser_version' not in row.payload)
                 if 'manager_name' not in row.payload:
                     expected.pop('manager_name')  # Original pre-manager schema, never rewrite history.
             elif row.kind == 'FEE':

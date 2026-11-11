@@ -12,6 +12,7 @@ from .contracts import canonical
 from .eid_transport import HOST, DETAIL_PATH, FC_PATH, MAX_BYTES
 from .fund_announcements import DOCUMENT_PATH, PARSER_VERSION as ANN_PARSER, parse_announcement, extract_pdf
 from .fund_disclosures import parse_metadata, select_constraint_events
+from .fund_metadata_fields import MANAGER_PARSER_VERSION
 from .registry import SourceSpec
 
 VERSION = 'FUND_LIVE_CNY_V3'
@@ -47,7 +48,10 @@ def validate_record(row):
     if row.kind == 'METADATA':
         if (row.catalog_evidence_id is not None or row.document_id is not None or row.source_date is not None
             or p['kind'] != 'FUND_METADATA' or p['parser_version'] != VERSION or set(p['shares']) != expected
-            or p['schema_version'] != 2 or not p['fund_name']): raise ValueError('Exact CNY metadata identity mismatch.')
+            or p['schema_version'] != 2 or not p['fund_name']
+            or ('manager_parser_version' in p and
+                (p['manager_parser_version'] != MANAGER_PARSER_VERSION or 'manager_name' not in p))):
+            raise ValueError('Exact CNY metadata identity mismatch.')
         for code, share in p['shares'].items():
             original = catalog()['shares'][code]
             if (share['currency'], share['share_class']) != ('CNY',original['share_class']):

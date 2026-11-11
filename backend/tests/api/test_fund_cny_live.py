@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from tests.api.test_asset_sources import accepted_pool
 from tests.api.test_asset_contracts import url
 from tests.collector.test_fund_disclosure_store import metadata
@@ -39,3 +39,25 @@ def test_latest_missing_manager_stays_unknown_despite_archived_manager(accepted_
     metadata(asset_publication,detail())
     after=asset_browser.get(url('equity/fund-pool')+'?limit=100').json()
     assert next(r for r in after['data']['members'] if r['share_code']=='000834')['manager_name'] is None
+
+
+def test_pool_reads_reparsed_management_company_and_old_original_still_replays(
+    accepted_pool, asset_browser, asset_publication, monkeypatch,
+):
+    from pam.backup.split_all_sources_contract import validate_metadata_original
+    from pam.market import fund_disclosure_store, fund_disclosures
+    from tests.collector.test_fund_disclosure_store import NOW
+
+    body = detail() + ('<table><tr><td>基金管理人</td><td>示例基金管理有限公司</td>'
+        '<td>基金托管人</td><td>示例银行</td></tr></table>').encode()
+    with monkeypatch.context() as old_parser:
+        old_parser.setattr(fund_disclosure_store, 'parse_metadata',
+            lambda parent, raw: fund_disclosures.parse_metadata(parent, raw, legacy_manager=True))
+        previous = metadata(asset_publication, body)
+    assert previous.payload['manager_name'] is None
+    current = metadata(asset_publication, body, NOW + timedelta(seconds=1))
+    assert current.pk != previous.pk
+    validate_metadata_original(previous, body)
+    validate_metadata_original(current, body)
+    after = asset_browser.get(url('equity/fund-pool') + '?limit=100').json()
+    assert next(r for r in after['data']['members'] if r['share_code'] == '000834')['manager_name'] == '示例基金管理有限公司'

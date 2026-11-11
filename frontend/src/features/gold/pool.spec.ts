@@ -36,6 +36,7 @@ describe('gold pool readonly contract and presentation', () => {
     const raw = clone(); raw.rows.find(r => r.code === '161116')!.fees!.legal_fee_excerpt = null as never
     const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => raw as T } } })
     await flushPromises(); await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
+    expect(w.findAll('thead th')[1]!.text()).toBe('管理公司')
     expect(w.get('tbody').text()).toContain('-0.43')
     await w.get('tbody button').trigger('click')
     expect(w.text()).toContain('费用条款待核验')

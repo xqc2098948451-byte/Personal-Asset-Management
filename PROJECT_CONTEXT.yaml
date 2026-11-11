@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 35,
-      "summary": "11-11黄金/红利修复5fcad98已发布，现场只读探针通过，待原排期采集入库验收。原备份失败记录保留。",
+      "revision": 36,
+      "summary": "11-11黄金/红利修复5fcad98已发布。标普/纳指、A股红利和黄金共用的EID管理公司解析已本地修复，支持原文同一行的多个字段，待发布和自然入库验证。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -34,6 +34,7 @@
         "backend/pam/jobs/collection_resources.py",
         "backend/pam/jobs/report_collection_schedule.py",
         "backend/pam/market/fee_monthly_policy.py",
+        "backend/pam/market/fund_metadata_fields.py",
         "backend/pam/market/calendar_runtime.py",
         "backend/tests/jobs/",
         "docs/implementation/CALENDAR-BOUND-SCHEDULE-CAPACITY-20261107.md",
@@ -183,8 +184,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 28,
-      "summary": "前端06df364支持会话缓存、失败保留和写后补读。11-11后端5fcad98已恢复，20项公网TLS/哈希通过，登录流程沿用前次静态发布证据。",
+      "revision": 29,
+      "summary": "线上前端06df364和后端5fcad98已核验。标普/纳指、A股红利和黄金基金池本地统一显示管理公司，继续读取各自接口的官方字段，尚待发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -198,6 +199,9 @@
         "frontend/src/views/",
         "frontend/src/features/",
         "frontend/src/features/settings/problem-first.ts",
+        "frontend/src/features/equity/UsFundPool.vue",
+        "frontend/src/features/equity/DividendResearch.vue",
+        "frontend/src/features/gold/GoldFundPool.vue",
         "backend/pam/api/runtime_observation.py",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
@@ -236,8 +240,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 17,
-      "summary": "11-11备份/恢复入口已发布83a9801，三只读探针通过。原失败保留，新增日志待自然备份，下一次11-12 03:10；旧weekly HOLD。",
+      "revision": 18,
+      "summary": "11-11备份/恢复入口已发布83a9801，原失败保留，新增日志待自然备份。EID管理公司解析版本随新资料保存，旧标普/纳指、红利、黄金资料按原解析规则校验备份，兼容修复待发布。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -245,6 +249,8 @@
       ],
       "refs": [
         "backend/pam/backup/split_restore.py",
+        "backend/pam/backup/split_all_sources_contract.py",
+        "backend/pam/backup/dividend_data.py",
         "backend/pam/backup/trial_v2.py",
         "backend/pam/config/trial_backup_bridge.py",
         "backend/pam/config/trial_backup_outcome.py",
@@ -523,11 +529,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "8a73037da49c6e9a9b52f9114ea08b92a5f69fd4ba7be14a7f151cec6ee00c24",
-      "frontend": "5b2040d360be09d4691c638c9fc844c5e091a6aa9ecad12b81d1493d6e524d63",
+      "backend": "593700a33e3129f9c4ff9ddf46a55c6def64e09c55b4fd6e073b71e34f2bb453",
+      "frontend": "3d6ddaec2eee5b8846024227a1796cac0449d87c80159dceaf3ead2660b76413",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "dee06e404a873e19d99d6e9fb583888d52d145366027bffb5285f70c78969248"
+      "references": "bc6f5f9beb06d7434855a949ec09f22dd31675159e2f2bedf36095620e36df43"
     }
   }
 }

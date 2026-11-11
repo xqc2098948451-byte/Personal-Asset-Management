@@ -522,9 +522,11 @@ def test_profile_a_b_a_reversion_uses_forward_revision_even_when_a_original_is_i
                                 captured_at=SLOT, store=env['store'], write_guard=lambda: None)
     original = archive(body)
     a = profile_from_detail('160719', body, observed_on=SLOT.date())
+    legacy = profile_from_detail('160719', body, observed_on=SLOT.date(), legacy_manager=True)
+    assert legacy['manager_name'] is None
     # Keep a literal v1 row: forward hashes must not invalidate its old clean/replay.
-    first = GoldFundDataRevision(kind='PROFILE', key='160719', payload=a, evidence=original,
-        observed_at=SLOT, payload_hash=revision_hash('PROFILE', '160719', a, original))
+    first = GoldFundDataRevision(kind='PROFILE', key='160719', payload=legacy, evidence=original,
+        observed_at=SLOT, payload_hash=revision_hash('PROFILE', '160719', legacy, original))
     first.save()
     b = profile_from_detail('160719', changed_body, observed_on=SLOT.date())
     publish_revision('PROFILE', '160719', b, archive(changed_body), observed_at=SLOT + timedelta(seconds=1))
@@ -532,7 +534,9 @@ def test_profile_a_b_a_reversion_uses_forward_revision_even_when_a_original_is_i
     assert final.pk != first.pk
     assert final.evidence_id == first.evidence_id
     assert GoldFundDataRevision.objects.filter(kind='PROFILE', key='160719').count() == 3
-    assert next(r for r in pool('quarter', at=SLOT + timedelta(seconds=2))['rows'] if r['code'] == '160719')['name'] == a['fund_name']
+    current = next(r for r in pool('quarter', at=SLOT + timedelta(seconds=2))['rows'] if r['code'] == '160719')
+    assert current['name'] == a['fund_name']
+    assert current['manager'] == '嘉实基金管理有限公司'
     first.clean()
-    assert replay_revision(first, env['store'].read) == a
+    assert replay_revision(first, env['store'].read) == legacy
     assert replay_revision(final, env['store'].read) == a

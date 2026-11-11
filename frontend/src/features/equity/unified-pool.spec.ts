@@ -23,7 +23,7 @@ describe('unified fund pool', () => {
     const view = mountPage()
     await flushPromises()
     expect(view.get('.pool-table thead').findAll('th').map(node => node.text().replace(/[↕↑↓]/g, '').trim()))
-      .toEqual(['基金代码 / 基金名称', '管理人', '基金运作综合费率% / 年', '收益偏差百分点', '当前申购状态 / 限额'])
+      .toEqual(['基金代码 / 基金名称', '管理公司', '基金运作综合费率% / 年', '收益偏差百分点', '当前申购状态 / 限额'])
     expect(view.findAll('[aria-label="基金池筛选"]')).toHaveLength(1)
     expect(view.get('[aria-label="基金池偏差数据"]').findAll('option').map(node => node.text()))
       .toEqual(['最近完整季度', '最近完整年度'])

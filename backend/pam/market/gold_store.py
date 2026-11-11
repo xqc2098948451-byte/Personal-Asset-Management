@@ -8,6 +8,7 @@ from contextvars import ContextVar
 from uuid import UUID
 
 from pam.core.values import require_utc, utc_now
+from .fund_metadata_fields import MANAGER_PARSER_VERSION
 from .fund_return_contracts import period_bounds, decimal, number_text
 from .fund_return_store import digest, source_kind
 from .gold_catalog import catalog, GROUPS
@@ -30,9 +31,11 @@ def _base_evidence(identity):
     return FundReturnEvidence.objects.select_related('body').filter(pk=identity).first()
 
 
-def profile_from_detail(parent, body, *, observed_on):
+def profile_from_detail(parent, body, *, observed_on, legacy_manager=False):
     from .gold_nav import parse_detail
-    result = parse_detail(parent, body, observed_on=observed_on)
+    result = parse_detail(parent, body, observed_on=observed_on, legacy_manager=legacy_manager)
+    if not legacy_manager:
+        result['manager_parser_version'] = MANAGER_PARSER_VERSION
     result['shares'] = [{k: s[k] for k in ('code', 'share_name', 'classification')} for s in result['shares']]
     return result
 
@@ -161,8 +164,10 @@ def validate_revision(row):
         else:
             raise ValueError('GOLD_IDENTITY_SOURCE_TYPE')
     elif row.kind == 'PROFILE':
+        fields = {'parent_code', 'eid_fund_id', 'fund_name', 'manager_name', 'shares'}
         if (row.key not in scope['parents'] or source != 'CATALOG'
-                or set(p) != {'parent_code', 'eid_fund_id', 'fund_name', 'manager_name', 'shares'}
+                or set(p) not in (fields, fields | {'manager_parser_version'})
+                or ('manager_parser_version' in p and p['manager_parser_version'] != MANAGER_PARSER_VERSION)
                 or p['parent_code'] != row.key or p['eid_fund_id'] != scope['parents'][row.key]['eid_fund_id']
                 or parse_qs(urlsplit(row.evidence.request_url).query) != {'fundId': [p['eid_fund_id']]}
                 or type(p['fund_name']) is not str or not 0 < len(p['fund_name']) <= 512
@@ -282,7 +287,8 @@ def replay_revision(row, read_body, *, texts=None):
             values = parse_report(p['parent_code'], p['report_period'], report_text, publication_date=p['publication_date'])
             expected = identity_from_report(next(v for v in values if v['share_code'] == p['code']), report_text)
     elif row.kind == 'PROFILE':
-        expected = profile_from_detail(row.key, body, observed_on=observed_on)
+        expected = profile_from_detail(row.key, body, observed_on=observed_on,
+            legacy_manager='manager_parser_version' not in p)
     elif row.kind == 'FEE':
         expected = parse_fee(row.key, text(), row=p['catalog_row'], body_sha256=evidence.body_id)
     elif row.kind == 'RETURN':

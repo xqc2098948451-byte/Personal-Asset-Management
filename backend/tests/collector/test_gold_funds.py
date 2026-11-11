@@ -9,6 +9,16 @@ FIXTURES = Path(__file__).parents[1] / 'fixtures' / 'gold'
 DAY = date(2026, 11, 7)
 
 
+@pytest.mark.parametrize(('parent', 'company'), [
+    ('000307', '易方达基金管理有限公司'),
+    ('160719', '嘉实基金管理有限公司'),
+])
+def test_gold_official_detail_reads_management_company_from_paired_row(parent, company):
+    from pam.market.gold_store import profile_from_detail
+    profile = profile_from_detail(parent, (FIXTURES / f'{parent}.html').read_bytes(), observed_on=DAY)
+    assert profile['manager_name'] == company
+
+
 def test_real_domestic_placeholder_columns_are_not_funds():
     from pam.market.gold_nav import exact_navs
     result = exact_navs('000216', (FIXTURES / '000216.html').read_bytes(), observed_on=DAY)

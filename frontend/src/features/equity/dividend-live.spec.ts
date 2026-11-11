@@ -60,6 +60,7 @@ it('shows five columns with both deviations, official manager and unknown placeh
   const { wrapper: w, calls } = setup(); await flushPromises()
   expect(calls).toHaveLength(3)
   expect(w.findAll('thead th')).toHaveLength(5)
+  expect(w.findAll('thead th')[1]!.text()).toBe('管理公司')
   const cells = w.get('tbody tr').findAll('td').map(cell => cell.text())
   expect(cells).toEqual(['官方管理人', '0.30', '+1.45', '+3.36'])
   expect(w.findAll('tbody tr')[1]!.findAll('td').map(cell => cell.text())).toEqual(['官方管理人', '—', '—', '—'])

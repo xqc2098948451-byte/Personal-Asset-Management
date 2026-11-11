@@ -22,24 +22,27 @@ def test_operational_api_without_collection_does_not_leak_research_values(env):
 def test_manager_is_collected_from_same_profile_body_and_old_revisions_remain_valid(env,monkeypatch):
     from pam.market.dividend_data_store import profile_from_detail,publish_revision
     monkeypatch.setattr('django.utils.timezone.now',lambda:SLOT)
-    body=detail('009051')+('<table><tr><td>基金管理人</td><td>示例基金管理有限公司</td></tr></table>').encode()
+    body=detail('009051')+('<table><tr><td>基金管理人</td><td>示例基金管理有限公司</td>'
+        '<td>基金托管人</td><td>示例银行</td></tr></table>').encode()
     evidence=archive_evidence(body=body,
         url='http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=7756',
         captured_at=SLOT,store=env['store'],write_guard=lambda:None)
     payload=profile_from_detail('009051',body,observed_on=SLOT.date())
     assert payload.get('manager_name')=='示例基金管理有限公司'
-    old=dict(payload);old.pop('manager_name')
-    old_row=publish_revision('PROFILE','009051',old,evidence,observed_at=SLOT)
-    old_row.clean()
-    new_row=publish_revision('PROFILE','009051',payload,evidence,observed_at=SLOT+timedelta(seconds=1))
-    monkeypatch.setattr('django.utils.timezone.now',lambda:SLOT+timedelta(seconds=2))
+    old=profile_from_detail('009051',body,observed_on=SLOT.date(),legacy_manager=True)
+    assert old['manager_name'] is None
+    oldest=dict(old);oldest.pop('manager_name')
+    oldest_row=publish_revision('PROFILE','009051',oldest,evidence,observed_at=SLOT)
+    old_row=publish_revision('PROFILE','009051',old,evidence,observed_at=SLOT+timedelta(seconds=1))
+    new_row=publish_revision('PROFILE','009051',payload,evidence,observed_at=SLOT+timedelta(seconds=2))
+    monkeypatch.setattr('django.utils.timezone.now',lambda:SLOT+timedelta(seconds=3))
     record=next(p for p in live_research_snapshot()['records'] if p['parent_code']=='009051')
     assert record['manager_name']=='示例基金管理有限公司'
     assert new_row.pk!=old_row.pk
     from pam.backup.dividend_data import validate_originals
-    originals = {'market_dividenddatarevision': {str(old_row.pk): old_row, str(new_row.pk): new_row}}
+    originals = {'market_dividenddatarevision': {str(row.pk): row for row in (oldest_row, old_row, new_row)}}
     validate_originals(originals, env['store'].read)
-    assert 'manager_name' not in old_row.payload
+    assert 'manager_name' not in oldest_row.payload
 
 
 def test_profile_revision_bound_to_original_deduplicates_and_updates_name(env, monkeypatch):

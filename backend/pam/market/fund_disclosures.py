@@ -5,12 +5,12 @@ from urllib.parse import parse_qs, urljoin, urlsplit
 
 from .eid_transport import HOST, MAX_BYTES, _HTML
 from .fund_live_nav import parse_detail_bindings
-from .fund_metadata_fields import manager_name
+from .fund_metadata_fields import MANAGER_PARSER_VERSION, manager_name
 
 PARSER_VERSION = 'EID_FUND_DISCLOSURE_V2'
 
 
-def parse_metadata(parent, body, *, legacy_replay=False):
+def parse_metadata(parent, body, *, legacy_replay=False, legacy_manager=False):
     from .confirmed_funds import catalog
     data = catalog()
     if parent not in data['parents'] or type(body) is not bytes or len(body) > MAX_BYTES:
@@ -64,13 +64,15 @@ def parse_metadata(parent, body, *, legacy_replay=False):
     if len(documents) > 2048: raise ValueError('Current document list exceeds bound.')
     result = dict(schema_version=2, kind='FUND_METADATA', parent_code=parent,
         fund_id=data['parents'][parent]['fund_id'], fund_name=fields['sp_fundName'],
-        manager_name=manager_name(body),
+        manager_name=manager_name(body, legacy=legacy_manager),
         shares=shares, documents=[documents[k] for k in sorted(documents, key=int)],
         explicit_source_fields=fields)
     if legacy_replay:
         # Archive-local replay only: reproduce the saved pre-manager schema,
         # including original explicit fields. Live collection never uses this.
         result.pop('manager_name')
+    elif not legacy_manager:
+        result['manager_parser_version'] = MANAGER_PARSER_VERSION
     return result
 
 

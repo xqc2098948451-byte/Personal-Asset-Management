@@ -521,7 +521,8 @@ def validate_projection_extra(projection,tables):
 def validate_metadata_original(row, body):
     from pam.market.fund_disclosures import parse_metadata
     from pam.market.fund_disclosure_store import VERSION
-    expected=dict(parse_metadata(row.parent_code,body,legacy_replay='manager_name' not in row.payload),
+    expected=dict(parse_metadata(row.parent_code, body, legacy_replay='manager_name' not in row.payload,
+        legacy_manager='manager_parser_version' not in row.payload),
         body_sha256=sha256(body).hexdigest(),parser_version=VERSION)
     if row.payload != expected or row.evidence.body_id != expected['body_sha256']:
         raise RestoreInvalid('Fund disclosure parsed original differs.')

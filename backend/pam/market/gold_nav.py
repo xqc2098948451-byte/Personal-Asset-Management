@@ -134,7 +134,7 @@ def _section_nav(section, code, identity, observed_on):
     return rows[max(rows)] if rows else None
 
 
-def parse_detail(parent, body, *, observed_on):
+def parse_detail(parent, body, *, observed_on, legacy_manager=False):
     scope = catalog()
     if parent not in scope['parents'] or type(body) is not bytes or not 0 < len(body) <= MAX_BYTES or type(observed_on) is not date:
         raise ValueError('GOLD_DETAIL_SCOPE')
@@ -176,7 +176,7 @@ def parse_detail(parent, body, *, observed_on):
         raise ValueError('GOLD_SHARE_SET_CHANGED')
     from .fund_metadata_fields import manager_name
     return dict(parent_code=parent, eid_fund_id=scope['parents'][parent]['eid_fund_id'],
-                fund_name=fields['sp_fundName'], manager_name=manager_name(body), shares=list(found.values()))
+                fund_name=fields['sp_fundName'], manager_name=manager_name(body, legacy=legacy_manager), shares=list(found.values()))
 
 
 def exact_navs(parent, body, *, observed_on):

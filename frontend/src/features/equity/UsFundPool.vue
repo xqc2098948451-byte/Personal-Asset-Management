@@ -95,7 +95,7 @@ function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSel
       <p v-else-if="!filtered.length" class="read-empty">当前筛选条件下暂无份额。</p>
       <div v-else class="table-scroll" tabindex="0" aria-label="基金池份额"><table class="pool-table unified-pool-table">
         <colgroup><col style="width:30%"><col style="width:18%"><col style="width:17%"><col style="width:17%"><col style="width:18%"></colgroup>
-        <thead><tr><th>基金代码 / 基金名称</th><th>管理人</th>
+        <thead><tr><th>基金代码 / 基金名称</th><th>管理公司</th>
           <th class="numeric pool-fee-column" :aria-sort="feeOrder === 'ASC' ? 'ascending' : feeOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按基金运作综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="feeOrder = feeOrder === 'ASC' ? 'DESC' : 'ASC'">基金运作综合费率<span aria-hidden="true">{{ feeOrder === 'ASC' ? '↑' : feeOrder === 'DESC' ? '↓' : '↕' }}</span></button><small>% / 年</small></th>
           <th class="numeric pool-return-column" :aria-sort="returnOrder === 'ASC' ? 'ascending' : returnOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按收益偏差${returnOrder === 'ASC' ? '降序' : '升序'}排序`" @click="returnOrder = returnOrder === 'ASC' ? 'DESC' : 'ASC'">收益偏差<span aria-hidden="true">{{ returnOrder === 'ASC' ? '↑' : returnOrder === 'DESC' ? '↓' : '↕' }}</span></button><small>百分点</small></th>
           <th class="purchase-column">当前申购状态 / 限额</th></tr></thead>

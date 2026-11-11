@@ -19,6 +19,14 @@ def test_ambiguous_manager_is_unknown_instead_of_inferred_from_fund_name():
     assert api().parse_metadata('000834',body).get('manager_name') is None
 
 
+def test_eid_paired_detail_fields_extract_manager_without_using_custodian():
+    body = detail() + ('<table><tr><td>基金托管人</td><td>示例银行</td>'
+        '<td>基金管理人</td><td>示例基金管理有限公司</td></tr></table>').encode()
+    assert api().parse_metadata('000834', body)['manager_name'] == '示例基金管理有限公司'
+    conflicting = body + ('<table><tr><td>基金管理人名称</td><td>另一家公司</td></tr></table>').encode()
+    assert api().parse_metadata('000834', conflicting)['manager_name'] is None
+
+
 def api():
     return importlib.import_module('pam.market.fund_disclosures')
 

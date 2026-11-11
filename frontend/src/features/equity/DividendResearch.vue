@@ -85,7 +85,7 @@ function numberText(value: string | null | undefined, signed = false) {
     <template v-if="page.value.value">
       <div v-if="visible.length" class="table-scroll" tabindex="0" aria-label="A股红利指数场外份额"><table class="pool-table unified-pool-table">
         <colgroup><col style="width:30%"><col style="width:18%"><col style="width:18%"><col style="width:17%"><col style="width:17%"></colgroup>
-        <thead><tr><th>基金代码 / 基金名称</th><th>管理人</th>
+        <thead><tr><th>基金代码 / 基金名称</th><th>管理公司</th>
           <th class="numeric pool-fee-column" :aria-sort="ariaSort(feeOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按基金运作综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('fee')">基金运作综合费率<span aria-hidden="true">{{ arrow(feeOrder) }}</span></button><small>% / 年</small></th>
           <th class="numeric" :aria-sort="ariaSort(deviationOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按跟踪偏差${deviationOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('tracked')">跟踪偏差<span aria-hidden="true">{{ arrow(deviationOrder) }}</span></button><small>百分点</small></th>
           <th class="numeric" :aria-sort="ariaSort(relativeOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按相对收益${relativeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('common')">相对收益<span aria-hidden="true">{{ arrow(relativeOrder) }}</span></button><small>百分点 · H00922</small></th>
