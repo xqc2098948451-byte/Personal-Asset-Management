@@ -1,0 +1,69 @@
+{
+  "source_commit": "0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d",
+  "verified_at": "2026-11-11T04:35:30.341572+00:00",
+  "runtime_sha256": "947331a22ad51ed3845b474d7700d478cccd0fe1c1578aaa327c570ed500c5ed",
+  "backup_sha256": "dea29730617d2da9f97f1a1efba9a0d4a2ef5201a6edcc532854dde7f7443bbe",
+  "public_hashes": {
+    "/equity": "64641a38798831ec95a6dd3ecd36d563a0facf0bf14b93d5a900ec5914260066",
+    "/gold": "64641a38798831ec95a6dd3ecd36d563a0facf0bf14b93d5a900ec5914260066",
+    "/assets/index-C99K17DC.js": "bed7f2b07317a8c7f84bf66ac2821163a13f6e35ae42e0b67bd07ca24fa06c35",
+    "/assets/index-wRAUX0_C.css": "1284aec885d4dba2efb78882f4a0015180430034ba85dd4fe6c7a6831b950724",
+    "/index.html": "64641a38798831ec95a6dd3ecd36d563a0facf0bf14b93d5a900ec5914260066"
+  },
+  "native_get": {
+    "/api/v1/equity/dividend-research/": {
+      "cache": "CURRENT",
+      "company_count": 0,
+      "conditional": 304,
+      "rows": 74,
+      "status": 200
+    },
+    "/api/v1/equity/fund-pool/?bucket=nasdaq100&limit=100": {
+      "cache": "CURRENT",
+      "company_count": 0,
+      "conditional": 304,
+      "rows": 41,
+      "status": 200
+    },
+    "/api/v1/equity/fund-pool/?bucket=sp500&limit=100": {
+      "cache": "CURRENT",
+      "company_count": 0,
+      "conditional": 304,
+      "rows": 14,
+      "status": 200
+    },
+    "/api/v1/gold/fund-pool/?kind=quarter": {
+      "cache": "CURRENT",
+      "company_count": 0,
+      "conditional": 304,
+      "rows": 43,
+      "status": 200
+    },
+    "/api/v1/system/health/": {
+      "cache": "STALE",
+      "reason": "DISPLAY_SAFETY_EVIDENCE_EXPIRED",
+      "status": 200
+    }
+  },
+  "database": "OK",
+  "foreign_key_errors": 0,
+  "scheduler_generation": 115,
+  "active_units": 11,
+  "migrations_applied": 0,
+  "backup_entry_probes": 3,
+  "manager_profiles_v2_at_cutover": [
+    0,
+    0,
+    0
+  ],
+  "natural_collection_pending": true,
+  "previous_attempts": [
+    "NO_IDLE_BOUNDARY_BEFORE_CUTOVER",
+    "STALE_HEALTH_PROBE_PREDECESSOR_VERIFIED"
+  ],
+  "targeted_checks_after_merge": {
+    "backend": 45,
+    "frontend": 37,
+    "frontend_build": "PASS"
+  }
+}

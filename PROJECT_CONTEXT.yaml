@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 36,
-      "summary": "11-11黄金/红利修复5fcad98已发布。标普/纳指、A股红利和黄金共用的EID管理公司解析已本地修复，支持原文同一行的多个字段，待发布和自然入库验证。",
+      "revision": 37,
+      "summary": "管理公司解析 0e994b1 已发布，读取EID标签对；标普/纳指、红利、黄金管理公司值待原排期成功入库。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/market/"
@@ -75,7 +75,8 @@
           "docs/evidence/fund-data-automation-repair-20261110.json",
           "docs/evidence/other-collection-observation-20261110.json",
           "docs/evidence/collection-day-close-20261110.json",
-          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md"
+          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
+          "docs/evidence/manager-company-release-20261111.json"
         ]
       }
     },
@@ -184,8 +185,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 30,
-      "summary": "线上5e6724e已启用三范围展示快照并通过现场条件GET。管理公司列和EID修复已合并，待新发布。",
+      "revision": 31,
+      "summary": "0e994b1 已发布管理公司列。股票/黄金HTTPS及4个授权基金池读验通过，快照和历史读行为保持。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -233,14 +234,15 @@
           "docs/evidence/fund-data-automation-repair-20261110.json",
           "docs/evidence/quiet-read-cache-20261110.json",
           "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
-          "docs/evidence/display-snapshots-20261111.json"
+          "docs/evidence/display-snapshots-20261111.json",
+          "docs/evidence/manager-company-release-20261111.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 19,
-      "summary": "线上5e6724e同时保留备份诊断与core0003兼容。新管理公司解析按版本回放新旧资料，待发布。",
+      "revision": 20,
+      "summary": "0e994b1 新旧管理公司资料按解析版本回放，备份入口3项只读探针通过，真实日备份仍待原排期。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -276,7 +278,8 @@
           "docs/evidence/product-experience-repair-20261109.json",
           "docs/evidence/monitor-priority-20261110.json",
           "docs/evidence/monitor-today-20261110.json",
-          "docs/evidence/display-snapshots-20261111.json"
+          "docs/evidence/display-snapshots-20261111.json",
+          "docs/evidence/manager-company-release-20261111.json"
         ]
       }
     },
@@ -383,7 +386,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-11",
-    "summary": "11-11展示快照已上线，管理公司修复待发布，试运行验收继续。",
+    "summary": "管理公司修复 0e994b1 已发布，4个基金池授权读取通过，管理公司自然入库和试运行验收仍待。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -530,7 +533,7 @@
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "ebada6caacc7cddd40b996bc6552b110c604be44ae2f68d08256ae366372fbb5"
+      "references": "2f33f8cfa2b64f48d503ca7b3abb16991dc4507c16dc022d6e4cb2b994d71bf4"
     }
   }
 }
