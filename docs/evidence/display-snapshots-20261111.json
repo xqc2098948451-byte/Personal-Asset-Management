@@ -1,0 +1,77 @@
+{
+  "as_of": "2026-11-11",
+  "baseline": "dd3a6b25e6cfa86d1f030df3ddad26a686366e80",
+  "implementation": "IMPLEMENTED",
+  "deployment": "NOT_DEPLOYED",
+  "feature_flag": "PAM_DISPLAY_SNAPSHOTS_ENABLED defaults false",
+  "verification": "LOCAL_TARGETED_AND_SYNTHETIC_BROWSER_ONLY",
+  "tests": {
+    "backend": {
+      "passed": 222,
+      "seconds": 74.53,
+      "files": [
+        "test_display_snapshots.py",
+        "test_runtime_observation.py",
+        "test_system_contracts.py",
+        "test_asset_auth_errors.py",
+        "test_asset_run_consistency.py",
+        "test_system_read_regressions.py",
+        "test_daily_references.py"
+      ]
+    },
+    "frontend": {
+      "files": 8,
+      "passed": 39
+    },
+    "browser": {
+      "passed": 6,
+      "seconds": 8.4
+    },
+    "lint": "PASS",
+    "typecheck": "PASS via build",
+    "build": "PASS",
+    "django_checks": "PASS; no ungenerated migration"
+  },
+  "limitations": [
+    "Two expanded test_asset_sources quote tests require POSIX V19 physical storage; failed on Windows, storage code unchanged, not bypassed; Linux rerun pending.",
+    "No server migration, role seal, worker activation, feature enable, public request, production account write or live performance measurement.",
+    "First resource without a published snapshot retains original read-only cold path.",
+    "Existing source and backup failures remain unresolved."
+  ],
+  "consistency": [
+    "ACCOUNT owner partition; public annotations rebound to exact captured context",
+    "GET no projection writes; original auth preserved",
+    "query_only autocommit builds; short CAS publication and rollback-aware epoch",
+    "Live STOP/heartbeat/observer and private expiry bound monitor validity; stale/error never 304",
+    "Loop requires one scope; SYSTEM independently supervised; 30-second failed-build backoff"
+  ],
+  "review": "Independent final read-only review: no remaining P0/P1/P2 identified; local only",
+  "assets": {
+    "index-0JorOPin.css": {
+      "bytes": 411596,
+      "sha256": "fe2e9afe1b7bfc4977d6b2cc167bed61730266a63cb3faaba30c2593e56d8fb3"
+    },
+    "index-_Iqc1_Gk.js": {
+      "bytes": 2640435,
+      "sha256": "f94373ce77e6408c4e1aaf431839794c757c823d76400d6d7bf245b382ce0140"
+    }
+  },
+  "screenshots": [
+    "docs/evidence/display-snapshots/expired-projection-stop.png",
+    "docs/evidence/display-snapshots/legacy-aged-out.png"
+  ],
+  "unchanged": [
+    "history report source and flows",
+    "financial formulas and commands",
+    "production financial facts",
+    "source collection schedules and permissions",
+    "server and OS power state"
+  ],
+  "refs": [
+    "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
+    "docs/superpowers/specs/2026-11-10-display-snapshots-design.md",
+    "docs/superpowers/plans/2026-11-10-display-snapshots.md"
+  ],
+  "project_context": "generate/check/check --base dd3a6b25e6cfa86d1f030df3ddad26a686366e80 PASS (offline only)",
+  "command_registration": "manage.py help refresh_display_snapshots PASS; generator not invoked against a real database"
+}

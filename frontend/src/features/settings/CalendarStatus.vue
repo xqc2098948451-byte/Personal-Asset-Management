@@ -4,6 +4,7 @@ import { api } from '../../api/client'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
 import { useAutoRefresh } from '../read/auto-refresh'
 import { useResource } from '../read/resource'
+import { useDisplaySnapshotReader } from '../read/display-snapshot'
 import type { ReadTransport } from '../read/resource'
 import { calendarName, calendarReason, readCalendars } from './calendar'
 import type { CalendarMonitorState } from './calendar'
@@ -11,14 +12,16 @@ import { when } from './format'
 
 const props = defineProps<{ transport?: ReadTransport }>()
 const emit = defineEmits<{ statusChange: [state: CalendarMonitorState] }>()
-const resource = useResource(async () => readCalendars(await (props.transport ?? api).request('/api/v1/calendars/')), { key: 'monitor:calendars', transport: props.transport ?? api, freshForMs: 0 })
+const display = useDisplaySnapshotReader(props.transport ?? api)
+const stale = computed(() => !display.current('/api/v1/calendars/'))
+const resource = useResource(() => display.read('/api/v1/calendars/', readCalendars), { key: 'monitor:calendars', transport: props.transport ?? api, freshForMs: 0 })
 useAutoRefresh(resource.refresh, () => resource.busy.value)
 defineExpose({ refresh: resource.refresh })
 const current = computed(() => resource.value.value)
 const update = computed(() => current.value?.updates)
 watchEffect(() => emit('statusChange', {
-  status: resource.error.value || !update.value ? 'UNKNOWN' : update.value.status,
-  reason: resource.error.value || !update.value ? 'CALENDAR_STATUS_UNAVAILABLE' : update.value.reason,
+  status: stale.value || resource.error.value || !update.value ? 'UNKNOWN' : update.value.status,
+  reason: stale.value || resource.error.value || !update.value ? 'CALENDAR_STATUS_UNAVAILABLE' : update.value.reason,
   checkedAt: update.value?.store?.last_check?.checked_at ?? null,
   currentUnknown: resource.error.value ? [] : current.value?.groups.flatMap(group => group.calendars.filter(calendar => calendar.today.status === 'UNKNOWN').map(calendar => calendarName(calendar.identifier))) ?? [],
   futureYears: update.value?.store?.uncovered.filter(gap => gap.year > Number(current.value?.evaluated_at.slice(0, 4))).map(gap => gap.year) ?? [],
@@ -26,6 +29,7 @@ watchEffect(() => emit('statusChange', {
 const summary = computed(() => {
   if (resource.error.value) return current.value ? '读取失败，保留旧视图' : '状态未获取'
   if (!current.value) return '状态未获取'
+  if (stale.value) return '快照更新中，当前状态未知'
   return ({ DISABLED: '自动更新未启用', UNKNOWN: '状态无法判断', DEGRADED: '需核对', PARTIAL: '部分年份待核验', ACTIVE: '已发布版本生效' })[update.value?.status ?? 'UNKNOWN']
 })
 const checks = computed(() => update.value?.store?.checks ?? [])
@@ -37,7 +41,7 @@ const checkStatus = (value: string) => ({ ATTEMPT: '检查尚未完成', SUCCESS
   <details class="common-card collapsible-section" data-calendar-status>
     <summary><h2>交易日历 · {{ summary }}</h2></summary>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
-    <p v-if="!current || resource.error.value" role="status">当前日历更新状态无法判断；已有覆盖与版本仅表示上次成功读取的依据。</p>
+    <p v-if="stale || !current || resource.error.value" role="status">当前日历更新状态无法判断；已有覆盖与版本仅表示上次成功读取的依据。</p>
     <template v-if="current">
       <p class="read-note">日历开放不代表基金净值已披露，也不代表基金申购状态或金额限制已确认。页面每分钟读取一次状态。</p>
       <p>{{ calendarReason(update?.reason ?? 'CALENDAR_RUNTIME_UNAVAILABLE') }}</p>

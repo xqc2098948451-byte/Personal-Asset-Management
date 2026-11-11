@@ -4,6 +4,7 @@ from pathlib import Path
 from django.db.migrations.loader import MigrationLoader
 
 from pam.backup.schema_compat import (CASH_DETAILS_MIGRATION, DCA_MIGRATION, METRIC_MIGRATION,
+    DISPLAY_SNAPSHOT_MIGRATION,
     REFERENCE_MIGRATION, STRATEGY_V2_MIGRATION, STRATEGY_WEIGHTS_MIGRATION, FUND_DISCLOSURE_MIGRATION, CASHFLOW_MIGRATION,
     YIELD_MIGRATION, WEIGHTED_MODE_MIGRATION, YIELD_RUNTIME_MIGRATION, WORKDAY_MIGRATION,
     DAILY_REFERENCE_MIGRATION, FUND_CHECK_MIGRATION, FUND_FEE_MIGRATION, MAINLAND_REFERENCE_MIGRATION,
@@ -11,6 +12,23 @@ from pam.backup.schema_compat import (CASH_DETAILS_MIGRATION, DCA_MIGRATION, MET
     PRODUCT_SUMMARY_MIGRATION, INTRADAY_REFERENCE_MIGRATION, FUND_RETURN_MIGRATION,
     DIVIDEND_RETURN_MIGRATION, DIVIDEND_DATA_MIGRATION, CALENDAR_MIGRATION,
     GOLD_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, trusted_migrations)
+
+
+def test_display_snapshots_preserve_previous_backup_graphs():
+    current = set(MigrationLoader(None).disk_migrations)
+    assert DISPLAY_SNAPSHOT_MIGRATION in current
+
+    def manifest(rows):
+        return [list(row) for row in sorted(rows)]
+
+    previous = current - {DISPLAY_SNAPSHOT_MIGRATION}
+    assert trusted_migrations(manifest(current))
+    assert trusted_migrations(manifest(previous))
+    assert trusted_migrations(manifest(previous - {GOLD_MIGRATION}))
+    required = ('core', '0002_api_mutation_receipt')
+    assert required in previous
+    assert not trusted_migrations(manifest(previous - {required}))
+    assert not trusted_migrations(manifest(previous | {('core', '0003_unknown')}))
 
 
 def test_trusted_backup_prefixes_preserve_dca_and_bond_history():
@@ -70,6 +88,7 @@ def test_actual_pre_cash_kind_backup_schema_remains_readable_after_cashflow_upgr
     old = json.loads((Path(__file__).parents[1] / 'fixtures' / 'backup-pre-cash-kind-migrations.json').read_text())
     current = set(MigrationLoader(None).disk_migrations)
     assert set(map(tuple, old)) == current - {
+        DISPLAY_SNAPSHOT_MIGRATION,
         INVESTMENT_RESOLUTION_MIGRATION, FINANCIAL_STATE_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, CALENDAR_MIGRATION, GOLD_MIGRATION,
         BOND_LOTS_MIGRATION, COLLECTION_MIGRATION,
         DIVIDEND_DATA_MIGRATION, DIVIDEND_RETURN_MIGRATION,

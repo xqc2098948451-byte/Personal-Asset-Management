@@ -85,6 +85,35 @@ class SystemState(models.Model):
         ]
 
 
+class DisplayEpoch(models.Model):
+    """Rebuildable display invalidation only; never a financial generation."""
+    scope = models.CharField(primary_key=True, max_length=8)
+    revision = models.PositiveBigIntegerField(default=0)
+
+
+class DisplaySnapshot(models.Model):
+    """Mutable, disposable JSON projection; authoritative records remain separate."""
+    key = models.CharField(primary_key=True, max_length=64)
+    scope = models.CharField(max_length=8)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE)
+    resource = models.CharField(max_length=128)
+    query = models.JSONField(default=dict)
+    schema = models.PositiveSmallIntegerField(default=1)
+    payload = models.JSONField(null=True)
+    content_hash = models.CharField(max_length=64, blank=True)
+    source_token = models.CharField(max_length=64, blank=True)
+    generated_at = UTCDateTimeField(null=True)
+    error_code = models.CharField(max_length=40, blank=True)
+    build_token = models.UUIDField(null=True)
+    building_until = UTCDateTimeField(null=True)
+    retry_after = UTCDateTimeField(null=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=(
+            models.Q(scope='ACCOUNT', owner__isnull=False) |
+            models.Q(scope__in=('PUBLIC', 'SYSTEM'), owner__isnull=True)), name='display_snapshot_scope_owner')]
+
+
 class AcceptedRevision(ImmutableModel):
     """Concrete models must define a UUID logical entity FK (PROTECT/RESTRICT) and install triggers.
 

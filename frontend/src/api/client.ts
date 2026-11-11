@@ -24,6 +24,7 @@ export class ApiClient {
   private csrfToken: string | null = null
   private lastUsername: string | null = null
   private reads = new Map<string, Promise<unknown>>()
+  private conditional = new Map<string, { etag: string; value: unknown; size: number }>()
   private readEpoch = 0
   /** Decoded display caches must also invalidate reads taken during a write. */
   get readVersion(): string { return `${this.state.sessionEpoch}:${this.readEpoch}` }
@@ -43,9 +44,9 @@ export class ApiClient {
       throw new TypeError('A validated write idempotency key is required.')
     }
     if (method === 'POST') {
-      this.readEpoch++; this.reads.clear()
+      this.readEpoch++; this.reads.clear(); this.conditional.clear()
       try { return await this.send<T>(path, options) }
-      finally { this.readEpoch++; this.reads.clear() }
+      finally { this.readEpoch++; this.reads.clear(); this.conditional.clear() }
     }
     const key = `${this.state.sessionEpoch}:${this.readEpoch}:${path}`
     const existing = this.reads.get(key)
@@ -72,11 +73,22 @@ export class ApiClient {
     }
     const controller = method === 'GET' ? new AbortController() : null
     const session = this.state.sessionEpoch
+    const version = this.readVersion
+    const cacheKey = `${version}:${path}`
+    const mayCache = method === 'GET' && /^\/api\/v1\//.test(path)
+      && !/\/(?:history|auth)\//.test(path)
+      && !/\/(?:state|context|command-context|calibration-context|trial)\//.test(path)
+    const prior = mayCache ? this.conditional.get(cacheKey) : undefined
+    if (prior) headers['If-None-Match'] = prior.etag
     let timedOut = false
     const read = async () => {
       const response = await this.fetcher(path, { method, headers, credentials: 'same-origin',
         cache: 'no-store', redirect: 'error', signal: controller?.signal,
         body: method === 'POST' ? JSON.stringify(options.body ?? {}) : undefined })
+      if (response.status === 304) {
+        if (!prior || timedOut || version !== this.readVersion) throw new ApiError(304, 'INVALID_RESPONSE')
+        return structuredClone(prior.value) as T
+      }
       let value: unknown
       try { value = await response.json() } catch { throw new ApiError(response.status, 'INVALID_RESPONSE') }
       if (timedOut) throw new ApiError(0, 'READ_TIMEOUT')
@@ -87,9 +99,20 @@ export class ApiClient {
         if (response.status === 403 && expiredCodes.has(code) && session === this.state.sessionEpoch) {
           this.state.sessionEpoch += 1
           this.state.authenticated = false; this.state.expired = code === 'SESSION_EXPIRED'
+          this.conditional.clear()
           this.csrfToken = null; this.expired()
         }
         throw new ApiError(response.status, code, typeof details.request_id === 'string' ? details.request_id : null)
+      }
+      const etag = response.headers.get('ETag')
+      if (mayCache && etag && etag.length <= 128 && record(value).display_snapshot
+          && version === this.readVersion && !timedOut) {
+        const size = JSON.stringify(value).length * 2
+        this.conditional.delete(cacheKey)
+        if (size <= 8 * 1024 * 1024) this.conditional.set(cacheKey, { etag, value: structuredClone(value), size })
+        while (this.conditional.size > 80 || [...this.conditional.values()].reduce((sum, entry) => sum + entry.size, 0) > 8 * 1024 * 1024) {
+          this.conditional.delete(this.conditional.keys().next().value!)
+        }
       }
       return value as T
     }
@@ -123,6 +146,7 @@ export class ApiClient {
     if (this.lastUsername !== null && this.lastUsername !== username) draftMemory.clear()
     this.lastUsername = username
     this.state.sessionEpoch += 1
+    this.conditional.clear()
     this.state.authenticated = true; this.state.expired = false
   }
 
@@ -131,6 +155,7 @@ export class ApiClient {
     const result = record(await this.request('/auth/logout/', { method: 'POST' }))
     if (result.authenticated !== false) throw new ApiError(0, 'INVALID_RESPONSE')
     this.state.sessionEpoch += 1
+    this.conditional.clear()
     this.state.authenticated = false; this.state.expired = false
     this.csrfToken = null; draftMemory.clear()
   }

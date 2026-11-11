@@ -114,7 +114,7 @@ def test_settings_allowlist_and_secret_sentinels(system_env, system_browser):
     assert not {'strategy', 'risk_tolerance', 'goals', 'freshness', 'value'} & result.keys()
     assert result['software_release']['status'] == 'UNKNOWN'
     assert result['data_versions']['market_data_generation'] is not None
-    assert result['data_versions']['applied_migrations']['core'] == '0002_api_mutation_receipt'
+    assert result['data_versions']['applied_migrations']['core'] == '0003_display_snapshots'
 
 
 @pytest.mark.parametrize('value', [True, '23', -1, 0, 1001])

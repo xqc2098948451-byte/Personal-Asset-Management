@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "finance",
-  "scope": "此前资产工作区后端4d4a5ece已发布；scheduler独立前向至8aaba7f4。本轮体验静态UI01bd44c于11-09发布，20公网路径及已登录只读复验通过；后端/公式/来源/旧捕获不改。收入/负债各自字段冲突恢复，未知提交原键重试；写入仅隔离测试，真实个人金融与新schema自然备份验收仍待。",
+  "scope": "此前资产工作区后端4d4a5ece已发布；scheduler独立前向至8aaba7f4。本轮体验静态UI01bd44c于11-09发布，20公网路径及已登录只读复验通过；后端/公式/来源/旧捕获不改。收入/负债各自字段冲突恢复，未知提交原键重试；写入仅隔离测试，真实个人金融与新schema自然备份验收仍待。 11-11本轮仅新增展示读模型，公式/真实账户事实/历史报告不改，未部署，跨登录与账号隔离仅隔离测试。",
   "rules": [
     {
       "id": "captured-facts",
@@ -197,6 +197,17 @@
         "backend/pam/market/fund_return_parsers.py",
         "backend/pam/market/fund_fee_supplement.py",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
+      ]
+    },
+    {
+      "id": "display-projection-authority",
+      "status": "IMPLEMENTED",
+      "summary": "展示JSON可重建且非金融权威；账户沿用同批估值run/策略/代次，公共底稿只重新绑定引用注释。命令/预览依据不缓存，历史不回填。过期展示不改变来源采集结果；系统健康需合并实时保护观察，缺失保留未知。仅本地实现、开关默认关。",
+      "refs": [
+        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
+        "backend/pam/api/display_snapshot_response.py",
+        "backend/pam/api/display_snapshot_registry.py",
+        "backend/tests/api/test_display_snapshots.py"
       ]
     }
   ]

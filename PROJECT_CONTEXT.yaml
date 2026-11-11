@@ -19,7 +19,7 @@
     "docs/context/finance.yaml"
   ],
   "read_policy": "金融任务读finance；按模块refs查源码/测试，状态读DEVELOPMENT_STATUS最新段。过期摘要先核差异，不执行旧命令。",
-  "data_flow": "来源/日历→独立采集与节流→校验/不可变原文版本→捕获同批账户/策略/行情→纯计算/持久化估值→Owner API/Vue；GET不采集或保存。",
+  "data_flow": "既定来源/日历 → 采集校验与不可变发布 → 同批账户/策略/行情捕获 → 持久估值 → 三范围后台展示快照 → 授权GET/条件读取 → Vue无感更新；GET不采集/保存，命令依据另行实时校验。",
   "modules": [
     {
       "id": "collection",
@@ -184,12 +184,13 @@
     },
     {
       "id": "api-ui",
-      "revision": 29,
-      "summary": "线上前端06df364和后端5fcad98已核验。标普/纳指、A股红利和黄金基金池本地统一显示管理公司，继续读取各自接口的官方字段，尚待发布。",
+      "revision": 30,
+      "summary": "线上5e6724e已启用三范围展示快照并通过现场条件GET。管理公司列和EID修复已合并，待新发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
-        "frontend/src/"
+        "frontend/src/",
+        "backend/pam/core/"
       ],
       "refs": [
         "backend/pam/api/urls.py",
@@ -204,19 +205,16 @@
         "frontend/src/features/gold/GoldFundPool.vue",
         "backend/pam/api/runtime_observation.py",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json",
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
-        "docs/evidence/monitor-priority-20261110.json",
         "backend/pam/api/collection_day_health.py",
         "frontend/src/features/settings/today.ts",
-        "docs/implementation/MONITOR-TODAY-20261110.md",
-        "docs/evidence/monitor-today-20261110.json",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
         "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
         "docs/evidence/abc-quote-diagnostics-20261110.json",
         "docs/implementation/QUIET-READ-CACHE-20261110.md",
-        "docs/superpowers/plans/2026-11-10-quiet-read-cache.md"
+        "docs/superpowers/plans/2026-11-10-quiet-read-cache.md",
+        "docs/context/display-snapshots.yaml",
+        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -234,14 +232,15 @@
           "docs/evidence/monitor-today-20261110.json",
           "docs/evidence/fund-data-automation-repair-20261110.json",
           "docs/evidence/quiet-read-cache-20261110.json",
-          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md"
+          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
+          "docs/evidence/display-snapshots-20261111.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 18,
-      "summary": "11-11备份/恢复入口已发布83a9801，原失败保留，新增日志待自然备份。EID管理公司解析版本随新资料保存，旧标普/纳指、红利、黄金资料按原解析规则校验备份，兼容修复待发布。",
+      "revision": 19,
+      "summary": "线上5e6724e同时保留备份诊断与core0003兼容。新管理公司解析按版本回放新旧资料，待发布。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -258,8 +257,6 @@
         "backend/tests/backup/",
         "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json",
         "docs/implementation/MONITOR-TODAY-20261110.md",
         "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
         "docs/evidence/abc-quote-diagnostics-20261110.json"
@@ -278,14 +275,15 @@
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/product-experience-repair-20261109.json",
           "docs/evidence/monitor-priority-20261110.json",
-          "docs/evidence/monitor-today-20261110.json"
+          "docs/evidence/monitor-today-20261110.json",
+          "docs/evidence/display-snapshots-20261111.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 16,
-      "summary": "同步11-10排期收尾及黄金/红利缺口；索引工具未改，观察不替代来源验收或授权。",
+      "revision": 17,
+      "summary": "同步展示快照、备份兼容及管理公司修复。索引工具未改。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -300,8 +298,6 @@
         "docs/superpowers/specs/2026-11-08-project-context-design.md",
         "docs/superpowers/plans/2026-11-08-project-context.md",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json",
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
         "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
       ],
@@ -316,7 +312,8 @@
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
           "docs/evidence/product-experience-repair-20261109.json",
-          "docs/evidence/fund-data-automation-repair-20261110.json"
+          "docs/evidence/fund-data-automation-repair-20261110.json",
+          "docs/evidence/display-snapshots-20261111.json"
         ]
       }
     }
@@ -386,7 +383,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-11",
-    "summary": "11-11黄金/红利修复已发布，服务已恢复。原排期入库验收、日备份失败根因及WU042仍待核对。",
+    "summary": "11-11展示快照已上线，管理公司修复待发布，试运行验收继续。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -522,18 +519,18 @@
       "authentication": "0001_initial",
       "backup": "0002_market_retirement_states",
       "calculation": "0003_finding_calculation_current_rule_scope",
-      "core": "0002_api_mutation_receipt",
+      "core": "0003_display_snapshots",
       "history": "0006_history_guards",
       "jobs": "0002_execution_guards",
       "market": "0036_gold_fund_data_revisions",
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "593700a33e3129f9c4ff9ddf46a55c6def64e09c55b4fd6e073b71e34f2bb453",
-      "frontend": "3d6ddaec2eee5b8846024227a1796cac0449d87c80159dceaf3ead2660b76413",
+      "backend": "530eaed48aa057c962cc02b13fab5285bf5393a72820d81681dcc66a4f0f4ed2",
+      "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "bc6f5f9beb06d7434855a949ec09f22dd31675159e2f2bedf36095620e36df43"
+      "references": "ebada6caacc7cddd40b996bc6552b110c604be44ae2f68d08256ae366372fbb5"
     }
   }
 }
