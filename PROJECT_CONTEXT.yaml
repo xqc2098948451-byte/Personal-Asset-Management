@@ -211,8 +211,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 14,
-      "summary": "11-11仅本地新增默认关闭的展示快照开关及core0003；主机/备份/角色封签未操作。此前scheduler736/187f及其余角色记录保留；dailyFAILED/UNKNOWN/LOCAL_ONLY、weeklyHOLD未重验或重标。",
+      "revision": 15,
+      "summary": "11-11备份 schema 识别展示快照 core0003 与既有可信迁移图；展示记录不进分包白名单。上线需同步迁移读取与备份入口。历史失败保留。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -507,7 +507,7 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "25d3583176bb58780add645d161b8ba3f68ce5ee07c310c71604ddae2b4fa000",
+      "backend": "bec57a99b312dab7f5cc7be86cb527f5adf3e3eb04eb33e5610f403db06a4838",
       "frontend": "0eca1373c8ec625d4c8884f923a2bbe87032bb5ef788ee1ea6eb2348aa3a0677",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",

@@ -32,6 +32,7 @@ DIVIDEND_DATA_MIGRATION=('market','0034_dividend_data_revisions')
 CALENDAR_MIGRATION=('market','0035_trading_calendars')
 GOLD_MIGRATION=('market','0036_gold_fund_data_revisions')
 INTRADAY_REFERENCE_MIGRATION=('market','0029_intraday_references')
+DISPLAY_SNAPSHOT_MIGRATION=('core','0003_display_snapshots')
 
 def trusted_migrations(value):
     current=set(MigrationLoader(None).disk_migrations)
@@ -39,6 +40,10 @@ def trusted_migrations(value):
         return False
     recorded={tuple(x)for x in value}
     if value!=[list(x)for x in sorted(recorded)]:return False
+    # Display snapshots are disposable and their schema is independent of the
+    # business migration chains. Older archives may predate the cache tables.
+    if DISPLAY_SNAPSHOT_MIGRATION not in recorded:
+        current.discard(DISPLAY_SNAPSHOT_MIGRATION)
     prefixes=[current];removed_market=set()
     for migration in (GOLD_MIGRATION,CALENDAR_MIGRATION,DIVIDEND_DATA_MIGRATION,DIVIDEND_RETURN_MIGRATION,FUND_RETURN_MIGRATION,COLLECTION_MIGRATION,PRODUCT_SUMMARY_MIGRATION,INTRADAY_REFERENCE_MIGRATION,MAINLAND_REFERENCE_MIGRATION,FUND_FEE_MIGRATION,DAILY_REFERENCE_MIGRATION,YIELD_RUNTIME_MIGRATION,YIELD_MIGRATION,FUND_DISCLOSURE_MIGRATION,METRIC_MIGRATION,REFERENCE_MIGRATION):
         if migration in current:
