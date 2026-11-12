@@ -267,7 +267,9 @@ def test_close_uncertainty_retains_spent_receipt_without_further_db_write(strate
     assert YieldCollectionResult.objects.count() == 0
 
 
-def test_a_stopped_monotonic_clock_cannot_wait_forever_between_requests(strategy_disk, runtime, monkeypatch):
+def test_a_stopped_monotonic_clock_cannot_wait_forever_between_requests(strategy_disk, runtime, monkeypatch, tmp_path):
+    from pam.jobs.collection_diagnostics import collection_trace, read_events
+
     module, clock = runtime
     sleeps = []
     def broken_sleep(seconds):
@@ -276,9 +278,66 @@ def test_a_stopped_monotonic_clock_cannot_wait_forever_between_requests(strategy
             raise AssertionError("would wait forever")
     monkeypatch.setattr(module, "sleep", broken_sleep)
     transport = Captures(clock)
-    result = module.run_daily_yield_collection(at=AT, guard=lambda: None, write_guard=lambda: None, transport=transport)
+    with collection_trace(tmp_path, "yield-curve", AT):
+        result = module.run_daily_yield_collection(
+            at=AT, guard=lambda: None, write_guard=lambda: None, transport=transport)
     assert result["status"] == "FAILED" and len(transport.calls) == 1
     assert len(sleeps) <= 11
+    failures = read_events(tmp_path, AT.date(), lane="yield-curve", item="CYCC000", failures=True)
+    assert any(row["phase"] == "request_interval" and row["code"] == "YIELD_CLOCK_NOT_PROGRESSING"
+               for row in failures)
+
+
+def test_last_curve_wait_can_expire_during_guard(strategy_disk, runtime, monkeypatch):
+    from pam.market.yield_models import YieldWireReceipt
+
+    module, clock = runtime
+    transport = Captures(clock)
+    sleeps = []
+
+    def sleep(seconds):
+        sleeps.append(seconds)
+        if seconds < 0:
+            raise ValueError("sleep length must be non-negative")
+        clock.advance(seconds)
+
+    def slow_guard():
+        if len(transport.calls) == 5 and 4.5 <= clock.mono - (transport.calls[-1][2] + .2) < 5:
+            clock.advance(.75)
+
+    monkeypatch.setattr(module, "sleep", sleep)
+    result = module.run_daily_yield_collection(
+        at=AT, guard=slow_guard, write_guard=lambda: None, transport=transport)
+
+    assert all(delay >= 0 for delay in sleeps), (sleeps, result)
+    assert result["status"] == "SUCCEEDED" and result["requests"] == 6
+    assert YieldWireReceipt.objects.count() == 6
+
+
+def test_last_curve_guard_rejection_retains_condition_and_request(strategy_disk, runtime, tmp_path):
+    from uuid import uuid4
+
+    from pam.jobs.collection_diagnostics import collection_trace, read_events
+    from pam.market.yield_models import YieldWireReceipt
+
+    module, clock = runtime
+    transport = Captures(clock)
+    run = uuid4()
+
+    def guard():
+        if len(transport.calls) == 5 and clock.mono - transport.calls[-1][2] >= 1:
+            raise ValueError("Independent collection callback window expired.")
+
+    with collection_trace(tmp_path, "yield-curve", AT, run, 1):
+        result = module.run_daily_yield_collection(
+            at=AT, guard=guard, write_guard=lambda: None, transport=transport)
+
+    assert result["status"] == "FAILED" and YieldWireReceipt.objects.count() == 5
+    assert len(transport.calls) == 5
+    failures = read_events(tmp_path, AT.date(), lane="yield-curve", run_id=run, item="CYCC84A", failures=True)
+    assert any(row["phase"] == "request_guard" and row["code"] == "YIELD_CALLBACK_WINDOW_EXPIRED"
+               and row["request"] == 6 for row in failures)
+    assert all("Independent collection callback window expired." not in json.dumps(row) for row in failures)
 
 
 def test_collection_ledgers_remain_valid_after_completion_and_sql_immutable(strategy_disk, runtime):

@@ -27,6 +27,7 @@ PHASES = frozenset({
     "schedule", "dispatch", "worker", "process", "handler", "queue", "budget", "dns", "connect",
     "wire", "send", "headers", "receive", "parse", "validate", "update", "persist", "publish", "finish",
     "transaction_begin", "transaction_write", "transaction_commit", "protection",
+    "request_guard", "request_binding", "request_interval", "request_reserve",
 })
 STATES = frozenset({
     "START", "OK", "WAIT", "RETRY", "SKIPPED", "UNCHANGED", "EMPTY", "PUBLISHED",

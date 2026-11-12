@@ -40,7 +40,7 @@ def test_six_exact_public_posts_publish_complete_bundle_once_per_capture_day(str
     from pam.market.yield_store import METADATA_URL
     from pam.market.models import YieldBenchmarkSnapshot
     transport = CapturedTransport()
-    result = collect_benchmark(transport, at=AT)
+    result = collect_benchmark(transport, at=AT, clock=lambda: AT)
     assert result["status"] == "PUBLISHED" and result["requests"] == 6
     assert result["business_date"] == "2026-11-02"
     assert transport.calls[0] == (METADATA_URL, "POST", 25)

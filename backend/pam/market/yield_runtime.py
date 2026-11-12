@@ -4,6 +4,7 @@ Invocation requires the caller's live scope and DB lease guards. Importing this
 module registers no source or job and sends nothing. SOURCE03 admission and the
 other official-source budgets are deliberately independent of these records.
 """
+from contextlib import contextmanager
 from datetime import date, time as wall_time
 from time import monotonic, sleep
 from types import SimpleNamespace
@@ -13,7 +14,7 @@ import h11
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
-from pam.jobs.collection_diagnostics import record, response_status, stage
+from pam.jobs.collection_diagnostics import error_code, record, response_status, source_result, stage
 from .official_network import TransportRejected, _resolve_public, _connect_tls, _remaining
 from .official_transport import _receive
 from .source_policy import ClockSample
@@ -30,6 +31,43 @@ HOST_INTERVAL = 5
 _REASONS = {"YIELD_COMPLETE", "YIELD_COLLECTION_FAILED", "YIELD_TRANSPORT_REJECTED",
     "YIELD_SCOPE_OR_WINDOW_REVOKED", "YIELD_METADATA_INVALID", "YIELD_CAPTURE_DAY_ALREADY_SUCCEEDED",
     "YIELD_BUSINESS_DATE_ALREADY_PRESENT"}
+# Only these fixed internal messages may be translated into diagnostic codes.
+_REQUEST_REASONS = {
+    "Independent collection callback window expired.": "YIELD_CALLBACK_WINDOW_EXPIRED",
+    "COLLECTION_WORKER_EXPIRED": "YIELD_WORKER_WINDOW_EXPIRED",
+    "Trial STOP requested.": "YIELD_TRIAL_STOP_REQUESTED",
+    "Trial profile changed during operation.": "YIELD_TRIAL_PROFILE_CHANGED",
+    "Trial callback configuration differs.": "YIELD_CALLBACK_CONFIGURATION_CHANGED",
+    "Run is outside the admitted trial handler set.": "YIELD_CALLBACK_HANDLER_NOT_ADMITTED",
+    "COLLECTION_CONFIG_REMOVED": "YIELD_COLLECTION_CONFIG_REMOVED",
+    "COLLECTION_CONFIG_CHANGED": "YIELD_COLLECTION_CONFIG_CHANGED",
+    "COLLECTION_SETTING_MISMATCH": "YIELD_COLLECTION_SETTING_MISMATCH",
+    "COLLECTION_DEFINITION_MISMATCH": "YIELD_COLLECTION_DEFINITION_MISMATCH",
+    "CALCULATION_CLOSURE_SETTING_MISMATCH": "YIELD_CALCULATION_SETTING_MISMATCH",
+    "INVALID_YIELD_PREPAID_WIRE": "YIELD_PREPAID_WIRE_CONSTRAINT",
+    "CLOCK": "YIELD_CLOCK_SAMPLE_INVALID",
+    "YIELD_CLOCK_NOT_PROGRESSING": "YIELD_CLOCK_NOT_PROGRESSING",
+    "YIELD_WALL_CLOCK_REVERSED": "YIELD_WALL_CLOCK_REVERSED",
+    "YIELD_MONOTONIC_CLOCK_REVERSED": "YIELD_MONOTONIC_CLOCK_REVERSED",
+    "YIELD_BUSINESS_DAY_CHANGED": "YIELD_BUSINESS_DAY_CHANGED",
+    "YIELD_OUTSIDE_COLLECTION_WINDOW": "YIELD_OUTSIDE_COLLECTION_WINDOW",
+    "YIELD_CALENDAR_NOT_OPEN": "YIELD_CALENDAR_NOT_OPEN",
+}
+_REQUEST_ERROR_TYPES = {
+    "FenceLost": "FENCE_LOST", "VersionChanged": "VERSION_CHANGED", "RunUnavailable": "RUN_UNAVAILABLE",
+}
+
+
+@contextmanager
+def _request_check(phase, fallback):
+    try:
+        yield
+    except Exception as exc:
+        reason = _REQUEST_REASONS.get(str(exc))
+        if reason is None:
+            reason = _REQUEST_ERROR_TYPES.get(type(exc).__name__) or error_code(exc, default=fallback)
+        source_result(None, phase, "FAILED", reason)
+        raise
 
 
 def _window(at):
@@ -195,39 +233,52 @@ def run_daily_yield_collection(*, at, guard, write_guard, transport=None):
 
     def checked_guard():
         nonlocal highest, highest_mono
-        guard()
-        sample = ClockSample(utc_now(), monotonic()).validate()
-        now = sample.utc
-        if (now < highest or sample.mono < highest_mono
-                or now.astimezone(SHANGHAI).date() != day or _window(now)):
-            raise ValueError("YIELD_SCOPE_OR_WINDOW_REVOKED")
-        highest = now
-        highest_mono = sample.mono
+        with _request_check("request_guard", "YIELD_REQUEST_GUARD_REJECTED"):
+            guard()
+            sample = ClockSample(utc_now(), monotonic()).validate()
+            now = sample.utc
+            if now < highest:
+                raise ValueError("YIELD_WALL_CLOCK_REVERSED")
+            if sample.mono < highest_mono:
+                raise ValueError("YIELD_MONOTONIC_CLOCK_REVERSED")
+            if now.astimezone(SHANGHAI).date() != day:
+                raise ValueError("YIELD_BUSINESS_DAY_CHANGED")
+            reason = _window(now)
+            if reason:
+                raise ValueError(reason)
+            highest = now
+            highest_mono = sample.mono
 
     wire_transport = transport if transport is not None else BoundedYieldTransport(guard=checked_guard)
 
     def fetch(url, *, method, timeout):
         nonlocal sequence, last_closed
         checked_guard()
-        _url(url)
+        with _request_check("request_binding", "YIELD_REQUEST_URL_REJECTED"):
+            _url(url)
         if last_closed is not None:
             until = last_closed + HOST_INTERVAL
             waits = 0
-            while monotonic() < until:
-                checked_guard()
-                waits += 1
-                if waits > 11:
-                    raise ValueError("YIELD_CLOCK_NOT_PROGRESSING")
-                sleep(min(.5, until - monotonic()))
+            with _request_check("request_interval", "YIELD_REQUEST_INTERVAL_FAILED"):
+                while monotonic() < until:
+                    checked_guard()
+                    remaining = until - monotonic()
+                    if remaining <= 0:
+                        break
+                    waits += 1
+                    if waits > 11:
+                        raise ValueError("YIELD_CLOCK_NOT_PROGRESSING")
+                    sleep(min(.5, remaining))
         checked_guard()
         next_sequence = sequence + 1
         def reserve_wire():
             write_guard()
-            if _window(utc_now()):
-                raise ValueError("YIELD_SCOPE_OR_WINDOW_REVOKED")
+            reason = _window(utc_now())
+            if reason:
+                raise ValueError(reason)
             return YieldWireReceipt.objects.create(attempt=attempt, sequence=next_sequence,
                 request_url=url, claimed_at=utc_now())
-        with stage('budget'):
+        with _request_check("request_reserve", "YIELD_REQUEST_RESERVATION_FAILED"), stage("budget"):
             run_short_write(reserve_wire)
         sequence = next_sequence
         checked_guard()
