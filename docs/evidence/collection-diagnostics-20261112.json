@@ -40,6 +40,22 @@
   },
   "host_readback_sha256": "35b9e23d5d0797867037a23f86896efefc2c334817eb100299f48ac645508d13",
   "natural_readback_sha256": "406ae742809e2e0d608480337bcef61dae00e3f1f90799720bc12d042f975eb7",
+  "later_stop_and_yield_candidate": {
+    "stop_at": "2026-11-12T18:58:38.678247+08:00",
+    "service": "pam-storage-guard.service",
+    "phase": "capacity",
+    "reason": "MEASUREMENT_UNAVAILABLE",
+    "error_code": "IO",
+    "stop_preserved": true,
+    "site_active": false,
+    "readonly_capacity": "PASS",
+    "readonly_db_integrity": "PASS",
+    "source": "b2c191136bb4d0055ad38845714cb7de531f7cca",
+    "candidate_sha256": "fc68dda8ec601fe7a2d3128d81b02762b33c8e12fb59d4c28fdb3c90294d8dfc",
+    "verified_files": 309,
+    "activation": "PENDING_NEW_STOP_RECOVERY",
+    "next_yield_slot_at_readback": "2026-11-13T18:00:00+08:00"
+  },
   "stop_evidence": {
     "observed_at": "2026-11-11T22:12:39+08:00",
     "service": "pam-storage-guard.service",

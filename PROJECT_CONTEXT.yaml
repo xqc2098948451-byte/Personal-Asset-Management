@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 40,
-      "summary": "采集诊断5cee645在线。收益率曲线第六请求发送前中止，隔离复现等待检查跨截止点导致负休眠；本地修复并细分条件日志，尚未发布或补抓。日备份定时器暂缓恢复。",
+      "revision": 41,
+      "summary": "曲线修复b2c1911候选已校验。11月12日18:58容量扫描I/O触发停服，待限定恢复。曲线下一排期11月13日18:00。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -540,7 +540,7 @@
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "fc89aebbc8082c304a53e2f88db28b4f2805443eec88db36f784f0cd4c467757"
+      "references": "5ded37454e2ee9d61bce18982b2d6b8ba47c34e6a581348abe8903cd5d3c0a5e"
     }
   }
 }
