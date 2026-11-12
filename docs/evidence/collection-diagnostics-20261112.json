@@ -56,6 +56,26 @@
     "activation": "PENDING_NEW_STOP_RECOVERY",
     "next_yield_slot_at_readback": "2026-11-13T18:00:00+08:00"
   },
+  "yield_activation_attempt": {
+    "source": "b2c191136bb4d0055ad38845714cb7de531f7cca",
+    "native_graph": "PASS",
+    "scheduler_unit_configured": true,
+    "previous_stop_archived": true,
+    "outcome": "ACTIVATION_FAILED_NEW_STOP",
+    "new_stop_at": "2026-11-12T19:52:52.409012+08:00",
+    "new_stop_preserved": true,
+    "scheduler_failure": "SQLITE_CONNECTION_INIT_LOCK",
+    "sqlite_journal_mode": "delete",
+    "exclusive_writer_simulation": "SQLITE_BUSY_DURING_FUNCTION_REGISTRATION",
+    "live_lock_holder": "UNKNOWN",
+    "readonly_db_integrity": "PASS",
+    "site_active": false,
+    "backup_timer": "HELD",
+    "yield_attempts_2026_11_12": 1,
+    "next_yield_slot_at_readback": "2026-11-13T18:00:00+08:00",
+    "natural_yield_verification": "PENDING_RUNTIME_RECOVERY",
+    "host_readback_sha256": "30683432648f357e79c8bc95b86a040823be37811d7c6c9f8728d140413cf9d4"
+  },
   "stop_evidence": {
     "observed_at": "2026-11-11T22:12:39+08:00",
     "service": "pam-storage-guard.service",
