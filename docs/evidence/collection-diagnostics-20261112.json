@@ -5,13 +5,46 @@
   "host_artifact_verified_files": 309,
   "local_collection_regression_passed": 165,
   "isolated_linux_sqlite_trace": "PASS",
-  "deployment": "STAGED_STOP_RETAINED",
-  "site_active": false,
-  "natural_slot_verification": "PENDING",
+  "deployment": "DEPLOYED_FIRST_NATURAL_DIAGNOSTIC_VERIFIED",
+  "activated_at": "2026-11-12T01:31:14.893957+00:00",
+  "site_active": true,
+  "https_status": {"/": 200, "/equity": 200, "/bonds": 200, "/settings": 200},
+  "tls_verified": true,
+  "native_graph": "PASS",
+  "active_services": 3,
+  "active_timers": 4,
+  "backup_timer": "HELD_TO_AVOID_PERSISTENT_CATCHUP",
+  "last_backup_trigger": "2026-11-11T03:10:00+08:00",
+  "db_integrity": "PASS",
+  "lease_generation": 116,
+  "stable_seconds": 90,
+  "activation_preflight_attempts": [
+    {"result": "KeyError", "stop_archived": false, "finding": "timer_has_no_main_or_control_pid_property"},
+    {"result": "OperationalError", "stop_archived": false, "finding": "bounded_read_only_integrity_check_failed_before_activation"}
+  ],
+  "natural_slot_verification": {
+    "slot": "2026-11-12T09:30:00+08:00",
+    "lane": "abc-bond",
+    "job": "SUCCEEDED",
+    "source05": "NO_RECORDS",
+    "http_status": 200,
+    "verified_query": true,
+    "source_rows": 0,
+    "new_quote_publication": false,
+    "events_by_slot": 16,
+    "events_by_run": 14,
+    "systemd_journal_events": 3,
+    "common_reason_label": "UNCLASSIFIED",
+    "failed_item_live_verification": "PENDING_NO_FAILED_ITEM_IN_SAMPLE",
+    "other_lanes": "PENDING"
+  },
+  "host_readback_sha256": "35b9e23d5d0797867037a23f86896efefc2c334817eb100299f48ac645508d13",
+  "natural_readback_sha256": "406ae742809e2e0d608480337bcef61dae00e3f1f90799720bc12d042f975eb7",
   "stop_evidence": {
     "observed_at": "2026-11-11T22:12:39+08:00",
     "service": "pam-storage-guard.service",
     "phase": "gold_scope.require_setting",
-    "reason": "DB_LOCKED"
+    "reason": "DB_LOCKED",
+    "archived": true
   }
 }

@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 38,
-      "summary": "采集诊断候选5cee645已上传并通过309文件校验及隔离Linux锁查询。保护停止仍有效，运行切换和自然槽验证待完成。",
+      "revision": 39,
+      "summary": "采集诊断5cee645已上线，原保护记录归档。农行09:30自然轮次验证按槽/作业/日志关联，专用回执证实HTTP 200空结果；通用事件具体原因为UNCLASSIFIED。其余通道现场待验证，日备份定时器暂缓恢复。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -63,8 +63,9 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-11",
+        "as_of": "2026-11-12",
         "refs": [
+          "docs/evidence/collection-diagnostics-20261112.json",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
           "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
@@ -537,7 +538,7 @@
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "5191e9511245d91d97df68d942342dbe01b0006fb654967a34874bcc97ecab9a"
+      "references": "6735a36d6562c3fa537f93d375555d99e3a1f50fa6dc3a963037609080132900"
     }
   }
 }
