@@ -1,4 +1,5 @@
 """One lease owner supervises isolated, fenced job attempts; no global work queue."""
+from contextlib import nullcontext
 from datetime import timedelta
 import json,os,sys,threading,time
 from uuid import UUID
@@ -34,6 +35,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         super().__init__(**kwargs)
         self.supervisor=ProcessSupervisor(systemd=os.name=='posix');self.running={};self.due={}
         self.running_slots={}
+        self._finished_workers = {}
         self._diagnostic_waits=set()
         self.packet=os.environ.get('PAM_COLLECTION_RUN')
         self._calendar_epoch=None
@@ -112,6 +114,8 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         for key,slot in pending:
             if slot>now:continue
             lane=JOB_LANES[key];job=JobDefinition.objects.get(job_key=key)
+            if lane in self._finished_workers:
+                continue
             from .collection_resources import can_start
             if (eligible(lane,slot,now) and lane not in self.supervisor.active
                     and not can_start(lane,slot,self.running_slots)):
@@ -126,28 +130,31 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             following=self._next_calendar_slot(lane,max(now,slot)+timedelta(microseconds=1))
             def advance():
                 assert_fence(self.token)
-                if JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,enabled=True).update(next_slot=following)!=1:
+                if JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,enabled=True,
+                                                next_slot=job.next_slot).update(next_slot=following)!=1:
                     raise ValueError('COLLECTION_DEFINITION_MOVED')
-            with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
-                with stage('schedule'):
-                    run_short_write(advance,idempotent=True,max_attempts=3)
-            if following is None:self.due.pop(key,None)
-            else:self.due[key]=following
-            if lane in self.supervisor.active or not eligible(lane,slot,now):
+            context = None
+            if lane in self.running or lane in self.supervisor.active or not eligible(lane,slot,now):
                 def skip():
-                    assert_fence(self.token)
+                    advance()
                     JobRun.objects.get_or_create(definition=job,scheduled_slot=slot,defaults=dict(
                         config_version=job.config_version,version_bindings=job.version_bindings,status='SKIPPED',
                         finished_at=now,error_category='MISSED_SLOT'))
                 with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
-                    run_short_write(skip,idempotent=True,max_attempts=3)
+                    with stage('schedule'):
+                        run_short_write(skip,idempotent=True,max_attempts=3)
                     record('schedule','SKIPPED',code='MISSED_SLOT')
+            else:
+                with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
+                    with stage('schedule'):
+                        try:
+                            context=begin_run(job.pk,slot,self.token,check_schedule=False,advance_slot=advance)
+                        except RunUnavailable:
+                            run_short_write(advance,idempotent=True,max_attempts=3)
+            if following is None:self.due.pop(key,None)
+            else:self.due[key]=following
+            if context is None:
                 continue
-            with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
-                try:
-                    context=begin_run(job.pk,slot,self.token,check_schedule=False)
-                except RunUnavailable:
-                    continue
             until=deadline(lane,slot,scope.TRIAL_END)
             packet=dict(run_id=str(context.ref.run_id),owner=self.token.owner,generation=self.token.generation)
             env={**os.environ,'PAM_COLLECTION_RUN':json.dumps(packet,separators=(',',':')),
@@ -161,22 +168,41 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                         if not launched:raise ValueError('COLLECTION_WORKER_NOT_STARTED')
                     self.running[lane]=context;self.running_slots[lane]=slot;started.append(lane)
                 except Exception:
-                    finish_run(context,succeeded=False,error_category='JOB_ERROR')
+                    self.running[lane]=context
+                    self.running_slots[lane]=slot
+                    self._finished_workers[lane]=(False, False)
         return tuple(started)
 
     def _poll(self):
         for lane,code in self.supervisor.poll().items():
-            context=self.running.pop(lane)
-            slot=self.running_slots.pop(lane)
+            context=self.running[lane]
+            slot=self.running_slots[lane]
             timed_out=lane in self.supervisor.timed_out
+            self._finished_workers[lane]=(timed_out, False)
+            self.supervisor.timed_out.discard(lane)
             with collection_trace(getattr(self.profile,'data_root',None),lane,slot,context.ref.run_id,
                                   context.ref.attempt,origin='scheduler'):
                 record('process','FAILED' if code or timed_out else 'OK',
                        code='TIMEOUT' if timed_out else 'WORKER_EXIT')
-                if JobRun.objects.filter(pk=context.ref.run_id,status='RUNNING').exists():
-                    with stage('finish'):
+        for lane,(timed_out,waiting) in tuple(self._finished_workers.items()):
+            context=self.running[lane]
+            def trace():
+                return collection_trace(getattr(self.profile,'data_root',None),lane,self.running_slots[lane],
+                                        context.ref.run_id,context.ref.attempt,origin='scheduler')
+            with nullcontext() if waiting else trace():
+                try:
+                    if JobRun.objects.filter(pk=context.ref.run_id,status='RUNNING').exists():
                         finish_run(context,succeeded=False,error_category='TIMEOUT'if timed_out else'JOB_ERROR')
-            self.supervisor.timed_out.discard(lane)
+                except Exception as exc:
+                    if error_code(exc) != 'DB_LOCKED':
+                        raise
+                    if not waiting:
+                        record('persist','RETRY',code='DB_LOCKED')
+                        self._finished_workers[lane]=(timed_out, True)
+                    continue
+            with trace():
+                record('finish','OK')
+            del self._finished_workers[lane], self.running[lane], self.running_slots[lane]
 
     def run_worker(self):
         packet=json.loads(self.packet)
@@ -226,7 +252,16 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         self._heartbeat_thread.start()
         try:
             while not self._stop.is_set():
-                self._poll();self.dispatch_due(timezone.now());self._stop.wait(.5)
+                self._poll()
+                try:
+                    self.dispatch_due(timezone.now())
+                except Exception as exc:
+                    if error_code(exc) != 'DB_LOCKED':
+                        raise
+                    from .health import log_event
+                    log_event(self.logger, 'scheduler_write_failed', status='DEFERRED', error_category='DB_LOCKED')
+                    self._stop.wait(2)
+                self._stop.wait(.5)
         finally:self.close()
 
     def close(self):

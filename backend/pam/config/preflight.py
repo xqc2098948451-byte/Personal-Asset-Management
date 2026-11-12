@@ -1,10 +1,12 @@
 """Read-only startup gate for the WU-040 isolated test database."""
 
 import argparse
+from contextlib import closing
 import os
 from pathlib import Path
 import sqlite3
 import sys
+from time import sleep
 from urllib.parse import quote
 
 
@@ -14,11 +16,36 @@ def check_private_file(path, *, directory=False):
         raise ValueError(f"Private {'directory' if directory else 'file'} owner/mode rejected: {path.name}")
 
 
+def retry_read_probe(probe, *, phase):
+    """Retry only transient SQLite contention at an explicitly read-only boundary."""
+    from pam.jobs.collection_diagnostics import error_code
+
+    for attempt in range(3):
+        try:
+            result = probe()
+        except Exception as exc:
+            if error_code(exc) != 'DB_LOCKED':
+                raise
+            state = 'RETRY' if attempt < 2 else 'FAILED'
+            print(f'PAM startup phase={phase} state={state} code=DB_LOCKED attempt={attempt + 1}', flush=True)
+            if attempt == 2:
+                raise
+            sleep(0.25 * (attempt + 1))
+        else:
+            if attempt:
+                print(f'PAM startup phase={phase} state=RECOVERED attempt={attempt + 1}', flush=True)
+            return result
+
+
 def verify_database(db):
+    return retry_read_probe(lambda: _verify_database(db), phase='database_preflight')
+
+
+def _verify_database(db):
     # mode=ro prevents an empty or stale path from becoming a new DB at startup.
     uri = "file:" + quote(db.as_posix(), safe="/:") + "?mode=ro"
     try:
-        with sqlite3.connect(uri, uri=True, timeout=1) as conn:
+        with closing(sqlite3.connect(uri, uri=True, timeout=1)) as conn:
             conn.execute("PRAGMA foreign_keys=ON")
             if conn.execute("PRAGMA journal_mode").fetchone()[0].lower() != "delete":
                 raise ValueError("SQLite journal mode must be DELETE.")

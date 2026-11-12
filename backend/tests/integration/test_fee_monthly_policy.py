@@ -115,6 +115,27 @@ def test_unrelated_or_absent_metadata_versions_are_unknown(policy, env):
         status='UNKNOWN',changed=None,versions={})
 
 
+def test_explicit_fee_detail_scope_does_not_load_other_fund_catalogues(policy, env, monkeypatch):
+    from pam.market import dividend_live_nav, gold_catalog
+    from pam.market.fund_return_store import archive_evidence
+
+    parent = '000216'
+    fund_id = gold_catalog.catalog()['parents'][parent]['eid_fund_id']
+
+    def unavailable():
+        raise AssertionError('Gold fee checks must not load the dividend catalogue')
+
+    monkeypatch.setattr(dividend_live_nav, 'catalog', unavailable)
+    archive_evidence(body=('<tr><td>2026-11-09</td><td><a href="instance_show_pdf_id.do?instanceid=991122">'
+        '基金产品资料概要更新</a></td></tr>').encode(),
+        url='http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=' + fund_id,
+        captured_at=slot(), store=env['store'], write_guard=lambda: None)
+    signal = policy.version_signal(parent, detail_fund_id=fund_id, at=slot(), store=env['store'],
+                                   publication_floor='2026-10-01')
+    assert signal['status'] == 'VERSION_IDENTITIES'
+    assert signal['changed']
+
+
 def test_same_directory_signal_does_not_change_when_partial_success_advances(policy, env):
     from pam.market.fund_return_store import archive_evidence
     from pam.market.dividend_live_nav import catalog

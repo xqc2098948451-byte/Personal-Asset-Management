@@ -12,6 +12,8 @@ from . import gold_scope
 from .gold_catalog import catalog
 from .gold_nav import GoldEIDRequest, exact_navs, resolve_contract, PARSER
 from .gold_store import profile_from_detail, publish_revision, latest_revision
+from .eid_fee_document import catalog_page as fee_catalog_page, fee_payload, publication_date, validate_fee_document
+from .eid_product_summaries import comprehensive_fee
 from .eid_transport import EIDHTTP
 from .fund_return_store import archive_evidence
 
@@ -20,10 +22,17 @@ ERRORS = (ValueError, TypeError, KeyError, UnicodeError, ArithmeticError, Valida
 
 
 def parse_fee(code, text, *, row, body_sha256):
-    from .dividend_fee_parser import parse_fee as parse
-    if (code, 'CNY') not in summary_identities(text):
+    shares = catalog()['shares']
+    identities = summary_identities(text)
+    if (code, 'CNY') not in identities:
         raise ValueError('GOLD_FEE_EXACT_CURRENCY')
-    return parse(code, text, row=row, body_sha256=body_sha256, shares=catalog()['shares'])
+    source = validate_fee_document(code, row, body_sha256, shares=shares, prefix='GOLD_FEE')
+    publication = publication_date(text)
+    if date.fromisoformat(row['reportSendDate']).isoformat() != publication:
+        raise ValueError('GOLD_FEE_PUBLICATION_DATE')
+    comprehensive = comprehensive_fee(text, code=code, shares=shares)
+    return fee_payload(text, identities=identities, row=row, source=source, body_sha256=body_sha256,
+                       publication=publication, comprehensive=comprehensive)
 
 
 def summary_identities(text):
@@ -44,6 +53,9 @@ def summary_identities(text):
             raise ValueError('GOLD_SUMMARY_CODE_SCOPE')
         title = header.split('本概要', 1)[0]
         classes = set(re.findall(r'([ACDEFI])(?:类份额|\((?:人民币|美元|港币)份额\)|基金产品资料概要)', title))
+        # Domestic summaries can put the share class inside the fund-name parentheses.
+        # A Latin word ending in I (such as QDII) supplies no class identity.
+        classes.update(re.findall(r'(?<![A-Za-z0-9])([ACDEFI])\)基金产品资料概要', title))
         expected = scope[code]['share_class']
         if (expected == 'BASE' and classes or expected != 'BASE' and classes != {expected}):
             raise ValueError('GOLD_SUMMARY_EXACT_CLASS')
@@ -301,7 +313,6 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
 
 def run_fees(*, slot, store, guard, write_guard, transport=None):
     from .fund_return_models import FundReturnAttempt, FundReturnResult
-    from .dividend_fee_collection import _catalog_page
     from .fund_announcements import extract_pdf
     from .gold_store import identity_from_summary
     run = _Run('fee', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
@@ -324,7 +335,8 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
         from .fee_monthly_policy import version_signal
         known={row.evidence.request_url:row.payload['publication_date']for row in good.values()if row}
         signal=version_signal(parent,at=utc_now(),store=store,known_urls=known,known_versions=known,
-                              publication_floor=month_start.astimezone(SHANGHAI).date().isoformat())
+                              publication_floor=month_start.astimezone(SHANGHAI).date().isoformat(),
+                              detail_fund_id=scope['parents'][parent].get('eid_fund_id'))
         signal_key='gold-fee/version/'+parent+'/'+signal['changed'] if signal['changed'] else None
         changed=signal_key is not None and not FundReturnAttempt.objects.filter(request_key=signal_key).exists()
         last_attempt=FundReturnAttempt.objects.filter(request_key='gold-fee/opportunity/'+parent,
@@ -355,7 +367,7 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                     break
                 attempt, evidence, cached = item
                 try:
-                    total, page = _catalog_page(parent, store.read(evidence.body_id), checked_on=run.today)
+                    total, page = fee_catalog_page(parent, store.read(evidence.body_id), checked_on=run.today)
                     rows.extend(page)
                     run.finish(attempt, evidence, 'SUCCEEDED', 'FEE_CATALOG_PARSED')
                 except ERRORS:

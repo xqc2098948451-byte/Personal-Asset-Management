@@ -69,13 +69,31 @@ def test_storage_guard_measurement_failure_requests_full_stop(monkeypatch, tmp_p
     assert calls == [['systemctl', '--user', '--no-block', 'start', 'pam-test-expiry.service']]
 
 
+def test_storage_guard_rechecks_one_disappearing_entry(monkeypatch, tmp_path):
+    from pam.config import lifetime, storage_guard
+    from unittest.mock import Mock
+
+    monkeypatch.setattr('sys.argv', ['guard', '--root', str(tmp_path)])
+    monkeypatch.setattr(lifetime, 'validate_lifetime', lambda *args: None)
+    scan = Mock(side_effect=[FileNotFoundError(), 0])
+    monkeypatch.setattr(storage_guard, 'approved_code_bytes', scan)
+    monkeypatch.setattr(storage_guard, 'directory_bytes', lambda path: 0)
+    monkeypatch.setattr(storage_guard, 'budget_allowed', lambda **kw: True)
+    stop = Mock()
+    monkeypatch.setattr(storage_guard.subprocess, 'run', stop)
+    assert storage_guard.main() == 0
+    assert scan.call_count == 2
+    stop.assert_not_called()
+
+
 def test_stop_actor_covers_every_service_and_timer_without_stopping_itself():
     import shlex
     server = Path(__file__).resolve().parents[3] / 'ops/server'
     command = next(line for line in (server/'trial-stop.sh').read_text().splitlines() if line.startswith('exec '))
     targets = set(shlex.split(command)[4:])
     assert targets == {'pam-web.service','pam-caddy.service','pam-scheduler.service','pam-trial-backup-check.service',
-        'pam-storage-guard.service','pam-storage-guard.timer','pam-trial-monitor.service','pam-trial-monitor.timer','pam-test-expiry.timer'}
+        'pam-storage-guard.service','pam-storage-guard.timer','pam-trial-monitor.service','pam-trial-monitor.timer',
+        'pam-trial-backup-check.timer','pam-trial-restore-check.service','pam-test-expiry.timer'}
     assert 'pam-test-expiry.service' not in targets
     from pam.config.trial_operator import STOP_UNITS
-    assert targets==set(STOP_UNITS)
+    assert targets == set(STOP_UNITS) | {'pam-trial-backup-check.timer', 'pam-trial-restore-check.service'}

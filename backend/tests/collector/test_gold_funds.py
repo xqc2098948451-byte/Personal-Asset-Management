@@ -216,6 +216,28 @@ def test_summary_exact_code_with_wrong_named_class_cannot_admit_currency():
         identity_from_summary('161116', wrong, row=row)
 
 
+def test_gold_fee_parser_accepts_class_at_end_of_title_independently(monkeypatch):
+    from pam.market import dividend_fee_parser, gold_collectors
+
+    def unavailable(*args, **kwargs):
+        raise AssertionError('Gold must not depend on the dividend fee parser')
+
+    monkeypatch.setattr(dividend_fee_parser, 'parse_fee', unavailable)
+    text = ('黄金基金（黄金ETF联接A）基金产品资料概要更新\n'
+            '黄金基金（黄金ETF联接A）基金产品资料概要更新\n'
+            '送出日期：2026年8月21日\n本概要提供本基金的重要信息。\n'
+            '一、产品概况 下属基金代码 000216 交易币种 人民币\n'
+            '二、投资信息\n三、基金运作综合费用测算 基金运作综合费率（年化）0.65%\n'
+            '四、风险揭示')
+    row = dict(fundCode='000216', uploadInfoId=1554168, reportSendDate='2026-08-21',
+               reportName='黄金基金产品资料概要更新')
+    assert gold_collectors.parse_fee('000216', text, row=row, body_sha256='a' * 64)['comprehensive_rate'] == '0.65'
+    with pytest.raises(ValueError, match='GOLD_SUMMARY_EXACT_CLASS'):
+        gold_collectors.summary_identities(text.replace('联接A）', '联接C）', 1))
+    with pytest.raises(ValueError, match='GOLD_SUMMARY_EXACT_CLASS'):
+        gold_collectors.summary_identities(text.replace('联接A）', '（QDII）'))
+
+
 def test_full_report_parser_rejects_summary_even_with_performance_table():
     from pam.market.gold_returns import parse_report
     text = report_text().replace('2026年第三季度报告', '2026年第三季度报告摘要')

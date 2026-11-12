@@ -1,5 +1,6 @@
 """Bounded collection evidence, independent of Django, SQLite and the network."""
 import argparse
+from collections import Counter
 from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import date, datetime, timedelta, timezone
@@ -8,6 +9,7 @@ from itertools import count as sequence_counter
 import os
 from pathlib import Path
 import re
+import socket
 import sqlite3
 import stat
 from time import monotonic
@@ -60,7 +62,7 @@ def collection_trace(data_root, lane, slot, run_id=None, attempt=None, *, origin
     identity = None
     if data_root is not None and LANE.fullmatch(lane) and slot.utcoffset() is not None and origin in ("worker", "scheduler", "service"):
         run = str(UUID(str(run_id))) if run_id is not None else None
-        identity = (Path(data_root), lane, slot, run, attempt, origin, sequence_counter(1), set())
+        identity = (Path(data_root), lane, slot, run, attempt, origin, sequence_counter(1), Counter())
     token = _trace.set(identity)
     try:
         yield
@@ -147,8 +149,6 @@ def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=
         suffix, limit = "failures", MAX_FILE_BYTES // 4
     else:
         suffix, limit = "progress", MAX_FILE_BYTES * 11 // 16
-    if suffix in saturated:
-        return
     now = datetime.now(timezone.utc)
     event = dict(at=now.isoformat(), slot=slot.isoformat(), lane=lane, origin=origin,
                  phase=phase, state=state)
@@ -170,18 +170,48 @@ def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=
     if type(business_date) is date:
         event["business_date"] = business_date.isoformat()
     path = root / "source-collection" / "diagnostics" / slot.astimezone(SHANGHAI).date().isoformat()
+    if saturated[suffix]:
+        _journal_fallback(event, suffix, saturated, 'EVIDENCE_LIMIT')
+        return
     try:
         if any(part.is_symlink() for part in (path, *path.parents)):
+            _journal_fallback(event, suffix, saturated, 'DIAGNOSTIC_PATH_REJECTED')
             return
         path.mkdir(mode=0o700, parents=True, exist_ok=True)
         target = path / f"{lane}-{origin}-{suffix}.jsonl"
         if not _append(target, event, limit):
-            saturated.add(suffix)
-            event.update(state="UNKNOWN", code="EVIDENCE_LIMIT")
-            _append(path / f"{lane}-{origin}-limit.jsonl", event, 4096)
-    except OSError:
-        # Collection and protection keep their original behavior if evidence cannot be written.
+            saturated[suffix] = 1
+            _journal_fallback(event, suffix, saturated, 'EVIDENCE_LIMIT')
+            limit_event = dict(event, state='UNKNOWN', code='EVIDENCE_LIMIT')
+            _append(path / f"{lane}-{origin}-limit.jsonl", limit_event, 4096)
+    except OSError as exc:
+        _journal_fallback(event, suffix, saturated, 'DIAGNOSTIC_FILE_IO', exc.errno)
+
+
+def _journal_fallback(event, suffix, counts, reason, error_number=None):
+    key = ('journal', suffix)
+    limit = 32 if suffix == 'failures' else 1
+    if counts[key] >= limit:
         return
+    counts[key] += 1
+    entry = dict(event, diagnostic_sink_error=reason)
+    if type(error_number) is int and 0 < error_number < 4096:
+        entry['diagnostic_errno'] = error_number
+    _send_journal(entry)
+
+
+def _send_journal(entry):
+    # The scheduler discards the worker's stderr. Use journald's local socket directly.
+    if os.name != 'posix':
+        return
+    payload = ('SYSLOG_IDENTIFIER=pam-collection-diagnostics\nPRIORITY=4\nMESSAGE=' +
+               json.dumps(entry, separators=(',', ':')) + '\n').encode('ascii')
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as journal:
+            journal.setblocking(False)
+            journal.sendto(payload, '/run/systemd/journal/socket')
+    except OSError:
+        pass
 
 
 def _append(target, event, limit):

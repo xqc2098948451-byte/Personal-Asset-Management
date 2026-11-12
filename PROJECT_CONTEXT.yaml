@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 43,
-      "summary": "19:52停服记录已归档。曲线候选b2c1911分步启动后自然估值成功，账户快照查询锁导致稳定检查失败和20:55新保护停服。曲线11月13日18:00自然验证待恢复。",
+      "revision": 45,
+      "summary": "红利与黄金费率拆分，采集锁隔离和诊断备用通道待发布。曲线待自然验收。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -61,7 +61,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -192,8 +192,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 32,
-      "summary": "采集诊断提供私有主机查询。网页仍为0e994b1，现处保护停止。诊断通过服务和轮次标识关联systemd，不新增页面读取或写入入口。",
+      "revision": 33,
+      "summary": "账户快照遇锁推迟本轮，公开快照独立。网页仍为0e994b1，待现场恢复。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -248,8 +248,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 21,
-      "summary": "存储保护本地新增阶段及错误码日志。11月11日晚因SQLite锁触发保护停止，现场守卫仍运行旧代码，日备份实测待证。",
+      "revision": 22,
+      "summary": "存储扫描目录项消失可复查一次。完整性保护与试运行到期保持，日备份待验。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -536,11 +536,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "e2d7f36e4978855b175553b2e240546219d1482ea95b54a02d1440f1c2234f89",
+      "backend": "bc4cd10a8bff016343b766cd5dabcd809c865bce5fe41c7609e67ca9ae1c7104",
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "651e264e311f5ee2c208f71165262cf37d79dc02c2b43befcf353589f30d4987"
+      "references": "73fde22479d3fe8dbe7623be6f2d71075206178a47b3716a2aae14d080184ab9"
     }
   }
 }

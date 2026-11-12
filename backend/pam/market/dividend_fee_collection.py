@@ -7,7 +7,6 @@ bytes. A fetched body is not a parsed fee success.
 from datetime import date, datetime, timedelta, timezone
 from hashlib import sha256
 from itertools import groupby
-import json
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -16,8 +15,9 @@ from django.core.exceptions import ValidationError
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from .dividend_live_nav import DividendEIDRequest, catalog
-from .dividend_fee_parser import parse_fee
-from .eid_product_summaries import document_url, summary_identities
+from .dividend_fee_parser import parse_fee, summary_identities
+from .eid_fee_document import catalog_page
+from .eid_product_summaries import document_url
 from .eid_transport import EIDHTTP
 from .fund_announcements import extract_pdf
 from .fund_return_store import archive_evidence
@@ -53,28 +53,6 @@ def _request_key(request):
         request.url.replace('https://', 'http://', 1).encode()).hexdigest()
 
 
-def _catalog_page(parent, body, *, checked_on):
-    if type(body) is not bytes or not 0 < len(body) <= 2 * 1024 * 1024:
-        raise ValueError('DIVIDEND_FEE_CATALOG_BOUND')
-    payload = json.loads(body)
-    total, rows = payload.get('iTotalRecords'), payload.get('aaData')
-    if type(total) is not int or not 0 <= total <= 400 or type(rows) is not list or len(rows) > 20:
-        raise ValueError('DIVIDEND_FEE_CATALOG_SHAPE')
-    seen = set()
-    for row in rows:
-        if (type(row) is not dict or row.get('fundCode') != parent
-                or row.get('reportCode') != 'FA010080' or row.get('tableName') != 'PDF'
-                or type(row.get('reportName')) is not str or '产品资料概要' not in row['reportName']
-                or type(row.get('uploadInfoId')) is not int):
-            raise ValueError('DIVIDEND_FEE_CATALOG_IDENTITY')
-        document_url(str(row['uploadInfoId']))
-        published = date.fromisoformat(row['reportSendDate'])
-        if not checked_on - timedelta(days=366) <= published <= checked_on or row['uploadInfoId'] in seen:
-            raise ValueError('DIVIDEND_FEE_CATALOG_DATE_OR_DUPLICATE')
-        seen.add(row['uploadInfoId'])
-    return total, rows
-
-
 def _run_collection(*, slot, parents, store, guard, write_guard, transport=None):
     from .fund_return_models import FundReturnAttempt, FundReturnResult, FundReturnEvidence
 
@@ -101,7 +79,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
             versions.update(progress.known_versions(parent))
             floor = accepted.order_by('payload__publication_date').values_list('payload__publication_date',flat=True).first()
             signals[parent] = monthly.version_signal(parent,at=slot,store=store,known_urls=urls,
-                known_versions=versions,publication_floor=floor)
+                known_versions=versions,publication_floor=floor,detail_fund_id=scope['parents'][parent].get('eid_fund_id'))
             if signals[parent]['status']=='UNKNOWN':totals['monitor_unknown']+=1
             for code in codes:
                 success = accepted.filter(key=code).order_by('-payload__publication_date','-observed_at').first()
@@ -245,7 +223,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
         if item is not None:
             attempt, evidence, _ = item
             try:
-                total, rows = _catalog_page(parent, store.read(evidence.body_id), checked_on=checked_on)
+                total, rows = catalog_page(parent, store.read(evidence.body_id), checked_on=checked_on)
                 if len(rows) != min(total, 20):
                     raise ValueError('DIVIDEND_FEE_CATALOG_INCOMPLETE')
             except ERRORS:
@@ -269,7 +247,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                 break
             attempt, evidence, _ = item
             try:
-                count, page = _catalog_page(parent, store.read(evidence.body_id), checked_on=checked_on)
+                count, page = catalog_page(parent, store.read(evidence.body_id), checked_on=checked_on)
                 if (count != total or len(page) != min(20, total - offset)
                         or {r['uploadInfoId'] for r in rows} & {r['uploadInfoId'] for r in page}):
                     raise ValueError('DIVIDEND_FEE_CATALOG_CHANGED')

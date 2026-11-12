@@ -161,7 +161,11 @@ def _versions(body, parent, observed_on):
     return found
 
 
-def version_signal(parent, *, at, store, known_urls=(), known_versions=None, publication_floor=None):
+_LOOKUP_DETAIL_FUND_ID = object()
+
+
+def version_signal(parent, *, at, store, known_urls=(), known_versions=None, publication_floor=None,
+                   detail_fund_id=_LOOKUP_DETAIL_FUND_ID):
     """Reuse source archives. No network call or PDF parse is performed here.
 
     General metadata may omit fee links, so an empty result is explicitly
@@ -176,12 +180,15 @@ def version_signal(parent, *, at, store, known_urls=(), known_versions=None, pub
     archived = [(row.fetched_at, row.body_id) for row in sources]
     # Dividend PROFILE evidence and report-detail evidence already retain the
     # exact fundId URL. No new directory fetch is introduced by this reader.
-    from .confirmed_funds import catalog as fund_catalog
-    from .dividend_live_nav import catalog as dividend_catalog
-    from .gold_catalog import catalog as gold_catalog
-    identity = fund_catalog()['parents'].get(parent) or dividend_catalog()['parents'].get(parent) or gold_catalog()['parents'].get(parent)
-    fund_id = identity.get('fund_id', identity.get('eid_fund_id')) if identity else None
-    details = ['http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=' + str(fund_id)] if fund_id else []
+    if detail_fund_id is _LOOKUP_DETAIL_FUND_ID:
+        from .confirmed_funds import catalog as fund_catalog
+        from .dividend_live_nav import catalog as dividend_catalog
+        from .gold_catalog import catalog as gold_catalog
+        identity = (fund_catalog()['parents'].get(parent) or dividend_catalog()['parents'].get(parent)
+                    or gold_catalog()['parents'].get(parent))
+        detail_fund_id = identity.get('fund_id', identity.get('eid_fund_id')) if identity else None
+    details = (['http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=' + str(detail_fund_id)]
+               if detail_fund_id else [])
     for row in FundReturnEvidence.objects.filter(request_url__in=details,
             captured_at__lte=at, body__availability='PRESENT').order_by('-captured_at', '-id')[:2]:
         archived.append((row.captured_at, row.body_id))

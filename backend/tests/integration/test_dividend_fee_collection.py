@@ -120,6 +120,28 @@ def test_failed_pdf_parse_keeps_original_and_failure_result(env, setup_collector
     assert env['store'].read(failed.evidence.body_id) == b'%PDF-original'
 
 
+def test_single_class_dividend_document_uses_dividend_share_scope(env, setup_collector, monkeypatch):
+    collector, row, revisions = setup_collector
+    from pam.market.dividend_live_nav import catalog
+
+    parent = '020156'
+    scope = catalog()
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={parent: scope['parents'][parent]},
+        shares={code: share for code, share in scope['shares'].items() if share['parent_code'] == parent}))
+    _, fees = (FIXTURES / '009051.txt').read_text(encoding='utf-8').split('基金销售相关费用', 1)
+    text = ('红利指数联接基金（A类份额）基金产品资料概要更新\n'
+            '送出日期：2026年8月11日\n本概要提供本基金的重要信息。\n'
+            '一、产品概况 基金代码 020156 交易币种 人民币\n'
+            '二、投资信息\n三、基金销售相关费用' + fees)
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: text)
+    reader = Reader({parent: [dict(row, fundCode=parent, reportName='红利指数联接基金产品资料概要')]})
+    result = run(collector, env, reader, parents=(parent,))
+    assert result['failed'] == 0
+    assert result['published'] == 1
+    assert {code: fee['comprehensive_rate'] for code, fee in revisions.items()} == {parent: '0.2'}
+
+
 def test_newest_unreadable_pdf_cannot_publish_an_older_fee(env, setup_collector, monkeypatch):
     collector, row, revisions = setup_collector
     newer = dict(row, uploadInfoId=1600000, reportSendDate='2026-10-01')

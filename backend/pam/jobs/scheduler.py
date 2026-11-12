@@ -132,7 +132,8 @@ def _check_context(context, *, versions=True):
     return run
 
 
-def begin_run(definition_id, scheduled_slot, token, *, versions=None, check_schedule=False, startup=False):
+def begin_run(definition_id, scheduled_slot, token, *, versions=None, check_schedule=False, startup=False,
+              advance_slot=None):
     if timezone.is_naive(scheduled_slot):
         raise ValueError("Scheduled slot must have a timezone.")
     if type(check_schedule) is not bool or type(startup) is not bool:
@@ -167,6 +168,8 @@ def begin_run(definition_id, scheduled_slot, token, *, versions=None, check_sche
         run.started_at, run.finished_at, run.error_category = now, None, ""
         run.save(update_fields=["attempt", "status", "owner", "fencing_generation", "started_at", "finished_at", "error_category"])
         JobAttempt.objects.create(run=run, number=run.attempt, owner=token.owner, fencing_generation=token.generation, started_at=now)
+        if advance_slot is not None:
+            advance_slot()
         assert_fence(token)
         return JobContext(JobRunRef(run.id, run.attempt), token, run.config_version, dict(bindings), _json(run.checkpoint), config)
     return run_short_write(begin, idempotent=True, max_attempts=3)
@@ -368,14 +371,22 @@ class SchedulerRuntime:
 
     def _heartbeat(self):
         from .health import log_event
+        from time import monotonic
         close_old_connections()
+        last_success = monotonic()
         try:
             while not self._stop.wait(self.heartbeat_seconds):
                 try:
+                    started = monotonic()
                     self.storage.write(lambda: heartbeat(self.token, ttl_seconds=self.ttl_seconds,
                         status="HEALTHY" if self.storage.category == "HEALTHY" else "DEGRADED"))
+                    last_success = started
                 except Exception as exc:
-                    log_event(self.logger, "heartbeat_failed", error_category=self.storage.classify(exc))
+                    category = self.storage.classify(exc)
+                    if category == 'DB_LOCKED' and monotonic() + self.heartbeat_seconds < last_success + self.ttl_seconds:
+                        log_event(self.logger, 'heartbeat_failed', error_category=category, status='DEFERRED')
+                        continue
+                    log_event(self.logger, "heartbeat_failed", error_category=category)
                     self._stop.set()
                     if self.scheduler.running:
                         self.scheduler.shutdown(wait=False)

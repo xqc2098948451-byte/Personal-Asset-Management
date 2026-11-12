@@ -6,10 +6,11 @@ from contextvars import ContextVar
 
 from django.db import connections, transaction, OperationalError
 from django.db.models import F
+from pam.jobs.collection_context import current as collection_worker_context
 from pam.jobs.collection_diagnostics import enabled as diagnostics_enabled, error_code, record
 
 from .errors import GenerationOverflow, PersistenceBusy, PersistenceError, StaleGeneration
-from .values import INT64_MAX
+from .values import INT64_MAX, utc_now
 
 MAX_WRITE_ATTEMPTS = 3
 _short_write_root = ContextVar('core_short_write_root', default=None)
@@ -85,13 +86,18 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
             return result
         except OperationalError as exc:
             locked = _is_lock_error(exc)
+            retry = locked and attempt + 1 < max_attempts
+            if retry and (worker := collection_worker_context()) is not None:
+                remaining = (worker[2] - utc_now()).total_seconds()
+                timeout = conn.settings_dict.get('OPTIONS', {}).get('timeout', 5)
+                retry = remaining > timeout + retry_delay
             if tracing:
-                record(phase, "RETRY" if locked and attempt + 1 < max_attempts else "FAILED",
+                record(phase, "RETRY" if retry else "FAILED",
                        code=error_code(exc), elapsed_ms=int((time.monotonic() - started) * 1000),
                        sqlite_code=getattr(exc.__cause__, "sqlite_errorcode", None), retry=attempt)
             if not locked:
                 raise
-            if attempt + 1 == max_attempts:
+            if not retry:
                 raise PersistenceBusy() from None
             time.sleep(retry_delay)
         except Exception as exc:

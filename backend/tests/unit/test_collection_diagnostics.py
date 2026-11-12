@@ -49,6 +49,29 @@ def test_diagnostic_write_failure_does_not_interrupt_collection(tmp_path):
         assert diagnostics.record("parse", "FAILED", code="VALIDATION") is None
 
 
+def test_failed_diagnostic_sink_emits_bounded_sanitized_journal(tmp_path, monkeypatch):
+    from errno import ENOSPC
+    from unittest.mock import Mock
+
+    run_id = uuid4()
+    journal = Mock()
+    monkeypatch.setattr(diagnostics, '_send_journal', journal, raising=False)
+
+    def full(*args):
+        raise OSError(ENOSPC, 'private path')
+
+    monkeypatch.setattr(diagnostics, '_append', full)
+    with diagnostics.collection_trace(tmp_path, 'gold-fees', SLOT, run_id, 1):
+        for _ in range(100):
+            diagnostics.record('persist', 'FAILED', code='DB_LOCKED')
+        diagnostics.record('finish', 'FAILED', code='RECEIPT_WRITE')
+    assert 1 < journal.call_count <= 33
+    first = journal.call_args_list[0].args[0]
+    assert first['run_id'] == str(run_id) and first['code'] == 'DB_LOCKED'
+    assert first['diagnostic_errno'] == ENOSPC and 'private path' not in str(first)
+    assert journal.call_args.args[0]['phase'] == 'finish'
+
+
 def test_progress_quota_preserves_failure_capacity_and_matches_local_slot(tmp_path, monkeypatch):
     monkeypatch.setattr(diagnostics, "MAX_FILE_BYTES", 4096)
     run_id = uuid4()
@@ -84,6 +107,31 @@ def test_real_sqlite_begin_lock_has_independent_evidence(strategy_disk, tmp_path
         connection.connection.execute("PRAGMA busy_timeout=5000")
 
 
+def test_collection_lock_retry_does_not_run_past_worker_window(strategy_disk, monkeypatch):
+    from datetime import timedelta
+    from django.db import connection
+    from pam.core import transactions
+    from pam.core.errors import PersistenceBusy
+    from pam.jobs.collection_context import worker_context
+    from unittest.mock import Mock
+
+    connection.ensure_connection()
+    connection.connection.execute('PRAGMA busy_timeout=10')
+    blocker = sqlite3.connect(connection.settings_dict['NAME'])
+    waiting = Mock()
+    monkeypatch.setattr(transactions.time, 'sleep', waiting)
+    try:
+        blocker.execute('BEGIN IMMEDIATE')
+        now = datetime.now(timezone.utc)
+        with worker_context('yield-curve', now, now + timedelta(seconds=1), lambda: None):
+            with pytest.raises(PersistenceBusy):
+                transactions.run_short_write(lambda: None, idempotent=True, max_attempts=3)
+        waiting.assert_not_called()
+    finally:
+        blocker.close()
+        connection.connection.execute('PRAGMA busy_timeout=5000')
+
+
 def test_guard_bootstrap_logs_safe_phase_and_preserves_stop_error(capsys):
     from pam.config.storage_guard import guard_bootstrap
 
@@ -97,3 +145,21 @@ def test_guard_bootstrap_logs_safe_phase_and_preserves_stop_error(capsys):
         "allowed": False, "reason": "GUARD_BOOTSTRAP_FAILED",
         "phase": "gold_scope_read", "error_code": "DB_LOCKED",
     }
+
+
+def test_read_only_startup_probe_retries_only_sqlite_contention(monkeypatch):
+    from pam.config import preflight
+    from unittest.mock import Mock
+
+    lock = sqlite3.OperationalError('private path')
+    lock.sqlite_errorcode = sqlite3.SQLITE_BUSY
+    read = Mock(side_effect=[lock, 42])
+    wait = Mock()
+    monkeypatch.setattr(preflight, 'sleep', wait, raising=False)
+    assert preflight.retry_read_probe(read, phase='test_probe') == 42
+    assert read.call_count == 2 and wait.call_count == 1
+    read.reset_mock(side_effect=True)
+    read.side_effect = ValueError('identity mismatch')
+    with pytest.raises(ValueError, match='identity mismatch'):
+        preflight.retry_read_probe(read, phase='test_probe')
+    assert read.call_count == 1

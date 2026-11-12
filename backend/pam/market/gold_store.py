@@ -42,10 +42,10 @@ def profile_from_detail(parent, body, *, observed_on, legacy_manager=False):
 
 def identity_from_summary(code, text, *, row):
     from .gold_collectors import summary_identities
-    from .dividend_fee_parser import _publication
+    from .eid_fee_document import publication_date
     identity = catalog()['shares'].get(code)
     if (identity is None or (code, 'CNY') not in summary_identities(text)
-            or row['fundCode'] != identity['parent_code'] or row['reportSendDate'] != _publication(text)):
+            or row['fundCode'] != identity['parent_code'] or row['reportSendDate'] != publication_date(text)):
         raise ValueError('GOLD_CURRENCY_IDENTITY')
     return dict(profile_type='SHARE_IDENTITY', code=code, parent_code=identity['parent_code'],
                 share_class=identity['share_class'], currency='CNY', source_type='SUMMARY',

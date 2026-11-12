@@ -1,9 +1,11 @@
 """Read committed authorities into disposable UI projections, off the GET path."""
 from collections import Counter
 
+from django.db import OperationalError
 from django.urls import resolve
 
 from pam.authentication.owner import get_owner
+from pam.jobs.collection_diagnostics import error_code
 from .display_snapshot_registry import queries, specs
 from .display_snapshots import enabled, refresh_one
 from .metrics import public_value
@@ -54,8 +56,15 @@ def refresh_round(*, scopes=None):
     """Finite keys only. Failures remain closed and do not stop sibling resources."""
     if not enabled():
         return {'DISABLED': 1}
-    owner = get_owner()
     outcomes = Counter()
+    owner = None
+    if not scopes or 'ACCOUNT' in scopes:
+        try:
+            owner = get_owner()
+        except OperationalError as exc:
+            if error_code(exc) != 'DB_LOCKED':
+                raise
+            outcomes['DB_LOCKED'] += 1
     # Monitoring first; public resources never need an account to exist.
     ordered = sorted(specs(), key=lambda s: (s.scope != 'SYSTEM', s.scope == 'ACCOUNT'))
     for spec in ordered:
@@ -64,6 +73,7 @@ def refresh_round(*, scopes=None):
         for query in queries(spec):
             try:
                 outcomes[refresh_one(spec, owner.pk if spec.scope == 'ACCOUNT' else None, query)] += 1
-            except Exception:
-                outcomes['WORKER_UNAVAILABLE'] += 1
+            except Exception as exc:
+                outcome = 'DB_LOCKED' if error_code(exc) == 'DB_LOCKED' else 'WORKER_UNAVAILABLE'
+                outcomes[outcome] += 1
     return dict(outcomes)

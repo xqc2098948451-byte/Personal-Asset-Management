@@ -7,6 +7,24 @@ from django.test import Client
 from django.utils import timezone
 
 
+def test_refresh_round_isolates_locked_owner_lookup(settings, monkeypatch):
+    import sqlite3
+    from django.db import OperationalError
+    from pam.api import display_snapshot_worker as worker
+
+    settings.PAM_DISPLAY_SNAPSHOTS_ENABLED = True
+    native = sqlite3.OperationalError('synthetic lock')
+    native.sqlite_errorcode = sqlite3.SQLITE_BUSY
+
+    def locked():
+        raise OperationalError('synthetic lock') from native
+
+    monkeypatch.setattr(worker, 'get_owner', locked)
+    monkeypatch.setattr(worker, 'specs', lambda: [])
+    assert worker.refresh_round(scopes=['ACCOUNT']) == {'DB_LOCKED': 1}
+    assert worker.refresh_round(scopes=['PUBLIC']) == {}
+
+
 @pytest.fixture
 def snapshots(asset_env, settings):
     settings.PAM_DISPLAY_SNAPSHOTS_ENABLED = True

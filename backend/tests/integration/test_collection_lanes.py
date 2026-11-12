@@ -66,6 +66,46 @@ def test_early_worker_error_is_not_reported_as_timeout():
         assert done=={'valuation':1}and not supervisor.timed_out
 
 
+def test_scheduler_retains_completed_worker_while_result_write_is_locked(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from uuid import uuid4
+    from pam.core.errors import PersistenceBusy
+    from pam.jobs import collection_worker as worker
+
+    runtime = worker.IndependentSchedulerRuntime(object(), handlers={})
+    lane = 'valuation'
+    context = SimpleNamespace(ref=SimpleNamespace(run_id=uuid4(), attempt=1))
+    runtime.running[lane] = context
+    runtime.running_slots[lane] = datetime.now(timezone.utc)
+    runtime.supervisor.poll = Mock(side_effect=[{lane: 1}, {}])
+    monkeypatch.setattr(worker.JobRun.objects, 'filter', lambda **kwargs: SimpleNamespace(exists=lambda: True))
+    finish = Mock(side_effect=[PersistenceBusy(), None])
+    monkeypatch.setattr(worker, 'finish_run', finish)
+
+    runtime._poll()
+    assert runtime.running[lane] is context
+    runtime._poll()
+    assert lane not in runtime.running
+    assert finish.call_count == 2
+
+
+def test_heartbeat_retries_lock_inside_existing_lease(monkeypatch):
+    from unittest.mock import Mock
+    from pam.core.errors import PersistenceBusy
+    from pam.jobs import scheduler
+
+    runtime = scheduler.SchedulerRuntime()
+    runtime.token = object()
+    runtime._stop = Mock()
+    runtime._stop.wait.side_effect = [False, False, True]
+    beat = Mock(side_effect=[PersistenceBusy(), None])
+    monkeypatch.setattr(scheduler, 'heartbeat', beat)
+    runtime._heartbeat()
+    assert beat.call_count == 2
+    runtime._stop.set.assert_not_called()
+
+
 def test_real_fenced_dispatch_starts_two_jobs_without_calling_collectors(strategy_disk,monkeypatch):
     from pam.jobs import collection_scope as scope,collection_worker as worker
     from pam.jobs.models import JobDefinition,SystemSetting,JobRun

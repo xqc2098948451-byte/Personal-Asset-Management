@@ -5,6 +5,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+from time import sleep
 import shutil
 import subprocess
 import sys
@@ -50,6 +51,19 @@ def approved_code_bytes(root):
     return total
 
 
+def measure_capacity(root):
+    for attempt in range(2):
+        try:
+            code = approved_code_bytes(root)
+            private = sum(directory_bytes(root / part) for part in ('data', 'config', 'secrets'))
+            return dict(code_bytes=code, private_bytes=private, free_bytes=shutil.disk_usage(root).free)
+        except FileNotFoundError:
+            if attempt:
+                raise
+            print('{"phase":"capacity","state":"RETRY","reason":"ENTRY_DISAPPEARED"}', flush=True)
+            sleep(0.1)
+
+
 @contextmanager
 def guard_bootstrap(phase):
     """Report observer prechecks while preserving the original stop decision."""
@@ -77,11 +91,9 @@ def main():
         from .lifetime import validate_lifetime
         validate_lifetime(root / 'config', root)
         phase = "capacity"
-        code = approved_code_bytes(root)
-        private = sum(directory_bytes(root / part) for part in ("data", "config", "secrets"))
-        free = shutil.disk_usage(root).free
-        allowed = budget_allowed(code, private, free)
-        report = dict(code_bytes=code, private_bytes=private, free_bytes=free, allowed=allowed, phase=phase)
+        capacity = measure_capacity(root)
+        allowed = budget_allowed(**capacity)
+        report = dict(**capacity, allowed=allowed, phase=phase)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         allowed = False
         report = dict(allowed=False, reason="MEASUREMENT_UNAVAILABLE", phase=phase, error_code=error_code(exc))
