@@ -104,6 +104,8 @@ def test_heartbeat_retries_lock_inside_existing_lease(monkeypatch):
     runtime._heartbeat()
     assert beat.call_count == 2
     runtime._stop.set.assert_not_called()
+    assert beat.call_args.kwargs['status'] == 'HEALTHY'
+    assert runtime.storage.category == 'HEALTHY'
 
 
 def test_real_fenced_dispatch_starts_two_jobs_without_calling_collectors(strategy_disk,monkeypatch):

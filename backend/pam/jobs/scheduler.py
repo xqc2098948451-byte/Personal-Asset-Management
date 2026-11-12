@@ -374,16 +374,22 @@ class SchedulerRuntime:
         from time import monotonic
         close_old_connections()
         last_success = monotonic()
+        retrying_lock = False
         try:
             while not self._stop.wait(self.heartbeat_seconds):
                 try:
                     started = monotonic()
+                    recovering = retrying_lock and self.storage.category == 'DB_LOCKED'
                     self.storage.write(lambda: heartbeat(self.token, ttl_seconds=self.ttl_seconds,
-                        status="HEALTHY" if self.storage.category == "HEALTHY" else "DEGRADED"))
+                        status="HEALTHY" if recovering or self.storage.category == "HEALTHY" else "DEGRADED"))
+                    if recovering and self.storage.category == 'DB_LOCKED':
+                        self.storage.category = 'HEALTHY'
+                    retrying_lock = False
                     last_success = started
                 except Exception as exc:
                     category = self.storage.classify(exc)
                     if category == 'DB_LOCKED' and monotonic() + self.heartbeat_seconds < last_success + self.ttl_seconds:
+                        retrying_lock = True
                         log_event(self.logger, 'heartbeat_failed', error_category=category, status='DEFERRED')
                         continue
                     log_event(self.logger, "heartbeat_failed", error_category=category)
