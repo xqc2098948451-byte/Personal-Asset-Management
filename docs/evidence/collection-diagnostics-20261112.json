@@ -1,0 +1,17 @@
+{
+  "source": "5cee645d5ec0ec43adfed2e3f2dae3626d276a76",
+  "candidate_manifest_sha256": "cf5c512a2abc35d2eb2afec51b413febb0e69bb35a2947f1ff0f561644cf682a",
+  "candidate_archive_sha256": "fbbb63d48b5c0e6ca863cec051ecec6f02b6b7e3983379e20ed030485ebd3e37",
+  "host_artifact_verified_files": 309,
+  "local_collection_regression_passed": 165,
+  "isolated_linux_sqlite_trace": "PASS",
+  "deployment": "STAGED_STOP_RETAINED",
+  "site_active": false,
+  "natural_slot_verification": "PENDING",
+  "stop_evidence": {
+    "observed_at": "2026-11-11T22:12:39+08:00",
+    "service": "pam-storage-guard.service",
+    "phase": "gold_scope.require_setting",
+    "reason": "DB_LOCKED"
+  }
+}

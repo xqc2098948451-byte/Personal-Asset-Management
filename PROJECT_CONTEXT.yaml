@@ -24,7 +24,7 @@
     {
       "id": "collection",
       "revision": 38,
-      "summary": "本地采集诊断贯通调度、队列、事务与来源回执，支持按北京自然日、计划槽、作业或失败项查询。服务器仍处保护停止，新诊断待发布和现场验证。",
+      "summary": "采集诊断候选5cee645已上传并通过309文件校验及隔离Linux锁查询。保护停止仍有效，运行切换和自然槽验证待完成。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -34,6 +34,7 @@
         "backend/pam/jobs/collection_schedule.py",
         "backend/pam/jobs/collection_diagnostics.py",
         "docs/implementation/COLLECTION-DIAGNOSTICS-20261112.md",
+        "docs/evidence/collection-diagnostics-20261112.json",
         "backend/pam/jobs/collection_resources.py",
         "backend/pam/jobs/report_collection_schedule.py",
         "backend/pam/market/fee_monthly_policy.py",
@@ -536,7 +537,7 @@
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "e2c0cadce639b458663447411f202c488b38fc894f26dc4f7d3b210329fb05f7"
+      "references": "5191e9511245d91d97df68d942342dbe01b0006fb654967a34874bcc97ecab9a"
     }
   }
 }
