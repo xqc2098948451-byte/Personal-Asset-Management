@@ -140,7 +140,13 @@ class EIDHTTP:
         self.lock, self.blocked = self._gate['lock'], False
 
     def get(self, request, *, guard):
+        from pam.jobs.collection_diagnostics import request as diagnostic_request, stage
+        with diagnostic_request(getattr(request, 'code', None)), stage('wire'):
+            return self._get(request, guard=guard)
+
+    def _get(self, request, *, guard):
         from pam.jobs.collection_context import check, remaining_seconds, wait_for_host
+        from pam.jobs.collection_diagnostics import record, response_status, stage
         check()
         from .eid_product_transport import ProductSummaryRequest
         from .dividend_live_nav import DividendEIDRequest
@@ -155,9 +161,10 @@ class EIDHTTP:
         assert_eid_host_available(now)
         if request.end is not None and request.end > now.astimezone(ZoneInfo('Asia/Shanghai')).date():
             raise ValueError('EID future request date rejected.')
-        addresses = self.resolve_host(HOST)
-        if not addresses or any(not ipaddress.ip_address(address).is_global for address in addresses):
-            raise ValueError('EID DNS must be wholly public.')
+        with stage('dns', default_error='DNS'):
+            addresses = self.resolve_host(HOST)
+            if not addresses or any(not ipaddress.ip_address(address).is_global for address in addresses):
+                raise ValueError('EID DNS must be wholly public.')
         with self.lock:
             check()
             delay = max(0., self._gate['next'] - self.monotonic())
@@ -169,6 +176,7 @@ class EIDHTTP:
                 check()
             guard()
             wait_for_host(HOST,guard)
+            record('send', 'START')
             assert_eid_host_available(self.clock())
             remaining = remaining_seconds()
             timeout = httpx.Timeout(30, connect=10) if remaining is None else httpx.Timeout(
@@ -181,6 +189,7 @@ class EIDHTTP:
                 accept = ('application/pdf, text/html' if request.kind == 'document'
                           else 'text/html, application/json')
                 with client.stream('GET', url, headers={'Accept': accept}) as response:
+                    response_status(response.status_code)
                     check()
                     if response.is_redirect:
                         self.blocked = True
@@ -230,6 +239,7 @@ class EIDHTTP:
                         raise ValueError('EID security response rejected.')
                     captured = self.clock(); require_utc(captured)
                     check(); guard()
+                    record('receive', 'OK')
                     return PublicResponse(bytes(body), {'content-type': mime}, url, captured)
 
 

@@ -6,6 +6,7 @@ from contextvars import ContextVar
 
 from django.db import connections, transaction, OperationalError
 from django.db.models import F
+from pam.jobs.collection_diagnostics import enabled as diagnostics_enabled, error_code, record
 
 from .errors import GenerationOverflow, PersistenceBusy, PersistenceError, StaleGeneration
 from .values import INT64_MAX
@@ -61,24 +62,43 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
         raise ValueError("Core requires disk SQLite.")
     if conn.settings_dict.get("OPTIONS", {}).get("transaction_mode") != "IMMEDIATE":
         raise ValueError("Core requires BEGIN IMMEDIATE.")
+    tracing = diagnostics_enabled()
     for attempt in range(max_attempts):
+        phase = "transaction_begin"
+        started = time.monotonic() if tracing else 0
         try:
             with transaction.atomic(using=using, durable=True):
+                phase = "transaction_write"
                 marker = _short_write_root.set((conn, conn.atomic_blocks[0]))
                 try:
                     result = mutation()
                     if conn.run_on_commit:
                         # Reject before commit: hook exceptions occur after durability.
                         raise ValueError("Short write callbacks must not schedule commit hooks.")
-                    return result
                 finally:
                     _short_write_root.reset(marker)
+                phase = "transaction_commit"
+            if tracing:
+                elapsed = int((time.monotonic() - started) * 1000)
+                if elapsed >= 250:
+                    record(phase, "OK", elapsed_ms=elapsed, retry=attempt)
+            return result
         except OperationalError as exc:
-            if not _is_lock_error(exc):
+            locked = _is_lock_error(exc)
+            if tracing:
+                record(phase, "RETRY" if locked and attempt + 1 < max_attempts else "FAILED",
+                       code=error_code(exc), elapsed_ms=int((time.monotonic() - started) * 1000),
+                       sqlite_code=getattr(exc.__cause__, "sqlite_errorcode", None), retry=attempt)
+            if not locked:
                 raise
             if attempt + 1 == max_attempts:
                 raise PersistenceBusy() from None
             time.sleep(retry_delay)
+        except Exception as exc:
+            if tracing:
+                record(phase, "FAILED", code=error_code(exc),
+                       elapsed_ms=int((time.monotonic() - started) * 1000), retry=attempt)
+            raise
 
 
 def read_generation(*, using="default"):

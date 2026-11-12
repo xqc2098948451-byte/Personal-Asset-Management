@@ -1,6 +1,7 @@
 """Monitor the approved WU040 storage budget; stop only, never remove data."""
 
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
@@ -49,26 +50,46 @@ def approved_code_bytes(root):
     return total
 
 
+@contextmanager
+def guard_bootstrap(phase):
+    """Report observer prechecks while preserving the original stop decision."""
+    from pam.jobs.collection_diagnostics import error_code
+
+    try:
+        yield
+    except Exception as exc:
+        print(json.dumps(dict(allowed=False, reason="GUARD_BOOTSTRAP_FAILED", phase=phase,
+                              error_code=error_code(exc)), separators=(",", ":")), flush=True)
+        raise
+
+
 def main():
+    from pam.jobs.collection_diagnostics import error_code
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True)
     parser.add_argument("--check-only", action="store_true")
     args = parser.parse_args()
+    phase = "lifetime"
     try:
         root = Path(args.root)
         if not root.is_absolute() or root.is_symlink():
             raise ValueError("Absolute real test root required.")
         from .lifetime import validate_lifetime
         validate_lifetime(root / 'config', root)
+        phase = "capacity"
         code = approved_code_bytes(root)
         private = sum(directory_bytes(root / part) for part in ("data", "config", "secrets"))
         free = shutil.disk_usage(root).free
         allowed = budget_allowed(code, private, free)
-        report = dict(code_bytes=code, private_bytes=private, free_bytes=free, allowed=allowed)
-    except (OSError, ValueError, TypeError, KeyError):
+        report = dict(code_bytes=code, private_bytes=private, free_bytes=free, allowed=allowed, phase=phase)
+    except (OSError, ValueError, TypeError, KeyError) as exc:
         allowed = False
-        report = dict(allowed=False, reason="MEASUREMENT_UNAVAILABLE")
-    print(json.dumps(report, separators=(",", ":")))
+        report = dict(allowed=False, reason="MEASUREMENT_UNAVAILABLE", phase=phase, error_code=error_code(exc))
+    except Exception as exc:
+        print(json.dumps(dict(allowed=False, reason="GUARD_EXCEPTION", phase=phase,
+                              error_code=error_code(exc)), separators=(",", ":")), flush=True)
+        raise
+    print(json.dumps(report, separators=(",", ":")), flush=True)
     if not allowed:
         if not args.check_only:
             # Nonblocking: the emergency actor stops this guard as part of the

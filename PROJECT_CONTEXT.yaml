@@ -23,14 +23,17 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 37,
-      "summary": "管理公司解析 0e994b1 已发布，读取EID标签对；标普/纳指、红利、黄金管理公司值待原排期成功入库。",
+      "revision": 38,
+      "summary": "本地采集诊断贯通调度、队列、事务与来源回执，支持按北京自然日、计划槽、作业或失败项查询。服务器仍处保护停止，新诊断待发布和现场验证。",
       "source_paths": [
         "backend/pam/jobs/",
+        "backend/pam/core/transactions.py",
         "backend/pam/market/"
       ],
       "refs": [
         "backend/pam/jobs/collection_schedule.py",
+        "backend/pam/jobs/collection_diagnostics.py",
+        "docs/implementation/COLLECTION-DIAGNOSTICS-20261112.md",
         "backend/pam/jobs/collection_resources.py",
         "backend/pam/jobs/report_collection_schedule.py",
         "backend/pam/market/fee_monthly_policy.py",
@@ -185,8 +188,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 31,
-      "summary": "0e994b1 已发布管理公司列。股票/黄金HTTPS及4个授权基金池读验通过，快照和历史读行为保持。",
+      "revision": 32,
+      "summary": "采集诊断提供私有主机查询。网页仍为0e994b1，现处保护停止。诊断通过服务和轮次标识关联systemd，不新增页面读取或写入入口。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -241,8 +244,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 20,
-      "summary": "0e994b1 新旧管理公司资料按解析版本回放，备份入口3项只读探针通过，真实日备份仍待原排期。",
+      "revision": 21,
+      "summary": "存储保护本地新增阶段及错误码日志。11月11日晚因SQLite锁触发保护停止，现场守卫仍运行旧代码，日备份实测待证。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -529,11 +532,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "530eaed48aa057c962cc02b13fab5285bf5393a72820d81681dcc66a4f0f4ed2",
+      "backend": "4e96f42ebd9d406a149eb572a9431a01d55104146adb4ccf19c381e57f5e46b4",
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "2f33f8cfa2b64f48d503ca7b3abb16991dc4507c16dc022d6e4cb2b994d71bf4"
+      "references": "e2c0cadce639b458663447411f202c488b38fc894f26dc4f7d3b210329fb05f7"
     }
   }
 }

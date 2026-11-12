@@ -66,9 +66,12 @@ def run_worker(profile, *, verify):
             return _parallel(profile,verify,root)
         if feed:
             from pam.jobs.collection_context import worker_context
+            from pam.jobs.collection_diagnostics import collection_trace, stage
             from .intraday_reference_contracts import bucket
             at=utc_now()
-            with worker_context(feed,bucket(at),min(at+timedelta(seconds=165),collection_scope.TRIAL_END),guard):
+            slot=bucket(at)
+            with worker_context(feed,slot,min(at+timedelta(seconds=165),collection_scope.TRIAL_END),guard), \
+                    collection_trace(profile.data_root,feed,slot,origin='service'), stage('handler'):
                 result=run_intraday_references(at=at,guard=guard,feed_keys=(feed,))
         else:result=run_intraday_references(at=utc_now(),guard=guard)
         result['checked_at']=utc_now().isoformat()

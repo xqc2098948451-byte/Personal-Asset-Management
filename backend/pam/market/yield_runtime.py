@@ -13,6 +13,7 @@ import h11
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
+from pam.jobs.collection_diagnostics import record, response_status, stage
 from .official_network import TransportRejected, _resolve_public, _connect_tls, _remaining
 from .official_transport import _receive
 from .source_policy import ClockSample
@@ -83,13 +84,19 @@ class BoundedYieldTransport:
         tls = None
         try:
             self.guard()
-            selected = _resolve_public(profile, deadline, sample)
-            tls = _connect_tls(profile, selected, deadline, sample)
+            with stage('dns', default_error='DNS'):
+                selected = _resolve_public(profile, deadline, sample)
+            with stage('connect', default_error='CONNECT'):
+                tls = _connect_tls(profile, selected, deadline, sample)
             tls.settimeout(_remaining(deadline, sample, 10))
+            record('send', 'START')
             self.guard()
             _remaining(deadline, sample, 10)
             tls.sendall(wire)
-            status, body, mime, feedback = _receive(tls, protocol, profile, deadline, sample)
+            record('send', 'OK')
+            with stage('receive', default_error='RESPONSE_FORMAT'):
+                status, body, mime, feedback = _receive(tls, protocol, profile, deadline, sample)
+            response_status(status)
             if feedback:
                 from pam.jobs.collection_context import current
                 if current() is not None:
@@ -220,7 +227,8 @@ def run_daily_yield_collection(*, at, guard, write_guard, transport=None):
                 raise ValueError("YIELD_SCOPE_OR_WINDOW_REVOKED")
             return YieldWireReceipt.objects.create(attempt=attempt, sequence=next_sequence,
                 request_url=url, claimed_at=utc_now())
-        run_short_write(reserve_wire)
+        with stage('budget'):
+            run_short_write(reserve_wire)
         sequence = next_sequence
         checked_guard()
         body = wire_transport(url, method=method, timeout=timeout)

@@ -151,6 +151,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
             monthly.calendar.require_live_setting()
 
     def finish(attempt, evidence, *, status, reason):
+        from pam.jobs.collection_diagnostics import source_result
         business = progress is not None and status != 'FAILED'
         if business:
             check()
@@ -161,6 +162,9 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
             FundReturnResult.objects.create(attempt=attempt, evidence=evidence,
                 status=status, reason='FUND_RETURN_' + reason, completed_at=utc_now())
         run_short_write(save)
+        parts = attempt.request_key.split('/')
+        source_result(parts[2] if len(parts) > 2 else None, 'update',
+                      'OK' if status == 'SUCCEEDED' else status, 'FUND_RETURN_' + reason)
         if status == 'FAILED':
             totals['failed'] += 1
 

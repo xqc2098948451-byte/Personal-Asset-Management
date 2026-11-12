@@ -296,7 +296,15 @@ def record_check(*, slot_at, source_key, url, status, checked_at, reason='', doc
             raise ValueError('CALENDAR_CHECK_TERMINAL_CONFLICT')
         candidate.save()
         return (candidate, True) if return_created else candidate
-    return run_short_write(save)
+    result = run_short_write(save)
+    from pam.jobs.collection_diagnostics import source_result
+    if status == 'ATTEMPT':
+        if return_created and result[1]:
+            source_result(source_key, 'budget', 'OK')
+    else:
+        state = {'SUCCESS':'OK', 'NOT_MODIFIED':'UNCHANGED', 'FAILED':'FAILED'}.get(status,'UNKNOWN')
+        source_result(source_key, 'update', state, reason or None)
+    return result
 
 
 def _check_status(row):

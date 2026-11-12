@@ -42,4 +42,6 @@ def wait_for_host(host,guard):
     value=current()
     if value is None:return
     from pam.market.host_admission import wait_for_turn
-    check();wait_for_turn(host,value[2],lambda:(check(),guard()))
+    from .collection_diagnostics import stage
+    with stage('queue'):
+        check();wait_for_turn(host,value[2],lambda:(check(),guard()))

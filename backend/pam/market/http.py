@@ -53,20 +53,28 @@ class PublicHTTP:
             self._wait(delay)
 
     def get(self, identifier, path):
+        from pam.jobs.collection_diagnostics import request, stage
+        with request(), stage('wire'):
+            return self._get(identifier, path)
+
+    def _get(self, identifier, path):
         from pam.jobs.collection_context import check, remaining_seconds, wait_for_host
+        from pam.jobs.collection_diagnostics import record, response_status, stage
         check()
         spec = self.registry.specs[identifier]
         url = f"https://{spec.host}{path}"
         self.registry.resolve(identifier, url)
-        addresses = self.resolve_host(spec.host)
-        if not addresses or any(not ipaddress.ip_address(address).is_global for address in addresses):
-            raise ValueError("Source DNS is not wholly public.")
+        with stage('dns', default_error='DNS'):
+            addresses = self.resolve_host(spec.host)
+            if not addresses or any(not ipaddress.ip_address(address).is_global for address in addresses):
+                raise ValueError("Source DNS is not wholly public.")
         for attempt in range(self.max_attempts):
             check()
             self._budget(spec)
             if self.request_guard is not None:
                 self.request_guard()
             wait_for_host(spec.host,self.request_guard or (lambda:None))
+            record('send', 'START', retry=attempt)
             remaining = remaining_seconds()
             timeout = httpx.Timeout(10, connect=5) if remaining is None else httpx.Timeout(
                 min(10, remaining), connect=min(5, remaining))
@@ -76,6 +84,7 @@ class PublicHTTP:
                                   follow_redirects=False, timeout=timeout,
                                   limits=httpx.Limits(max_connections=1, max_keepalive_connections=0)) as client:
                     with client.stream("GET", url, headers={"Accept": ", ".join(spec.mime_types)}) as response:
+                        response_status(response.status_code)
                         check()
                         if response.is_redirect:
                             raise ValueError("Redirect requires separate source review.")
@@ -109,6 +118,7 @@ class PublicHTTP:
                         check()
                         if self.request_guard is not None:
                             self.request_guard()
+                        record('receive', 'OK')
                         return PublicResponse(bytes(body), {"content-type": mime}, url, datetime.now(timezone.utc))
             except (httpx.TimeoutException, httpx.NetworkError):
                 if attempt + 1 == self.max_attempts:

@@ -13,6 +13,7 @@ from .daily_reference_runtime import BoundedReferenceTransport, _retry
 
 
 def run_intraday_references(*, at, guard, transport=None,feed_keys=None):
+    from pam.jobs.collection_diagnostics import request_item, source_result, stage
     from .intraday_reference_models import IntradayReferenceAttempt as Attempt, IntradayReferenceSnapshot as Snapshot, IntradayReferenceResult as Result
     require_utc(at)
     known={row['key']for row in feed_catalog()}
@@ -98,7 +99,8 @@ def run_intraday_references(*, at, guard, transport=None,feed_keys=None):
             continue  # Prepaid, never refund a closed/expired opportunity.
         response=None
         try:
-            response=wire(key,attempt.request_url)
+            with request_item(key), stage('receive', default_error='NETWORK'):
+                response=wire(key,attempt.request_url)
         except Exception:
             check()  # Revocation must not be converted to a source failure.
         captured=check()
@@ -151,4 +153,7 @@ def run_intraday_references(*, at, guard, transport=None,feed_keys=None):
             outcomes.append(dict(key=key,status='UNKNOWN',reason='INTRADAY_DATABASE_BUSY'))
             continue
         outcomes.append(dict(key=key,status=result.status,reason=result.reason))
+        state = ('UNCHANGED' if result.reason == 'INTRADAY_UNCHANGED' else
+                 'PUBLISHED' if result.status == 'SUCCEEDED' else 'FAILED')
+        source_result(key, 'update', state, result.reason)
     return dict(status='COMPLETED',requests=requests,items=outcomes)

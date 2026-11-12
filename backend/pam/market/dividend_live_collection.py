@@ -137,8 +137,12 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
                     totals['skipped_overlap'] += 1
                     continue
                 check()
-                row, status = publish_nav(code, nav, response.body, response, store=store,
-                                          manager=manager, write_guard=business_writing)
+                from pam.jobs.collection_diagnostics import record, request_item, stage
+                with request_item(code), stage('persist'):
+                    row, status = publish_nav(code, nav, response.body, response, store=store,
+                                              manager=manager, write_guard=business_writing)
+                    if status == 'ACCEPTED':
+                        record('persist', 'OK', count=1, business_date=row.as_of_date)
                 if status != 'ACCEPTED':
                     raise ValueError('DIVIDEND_NAV_CONFLICT')
                 totals['accepted'] += 1
@@ -147,15 +151,17 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
         except (ValueError, TypeError, KeyError, ValidationError, httpx.HTTPError) as exc:
             failure = str(exc)
             totals['failed'] += 1
-        def finish():
-            write_guard()
-            reason = ('FUND_RETURN_DIVIDEND_NAV_CONFLICT' if failure and 'CONFLICT' in failure
+        reason = ('FUND_RETURN_DIVIDEND_NAV_CONFLICT' if failure and 'CONFLICT' in failure
                       else 'FUND_RETURN_DIVIDEND_PARSE_FAILED' if evidence and failure
                       else 'FUND_RETURN_DIVIDEND_FETCH_FAILED' if failure
                       else 'FUND_RETURN_DIVIDEND_NAV_ACCEPTED')
+        def finish():
+            write_guard()
             FundReturnResult.objects.create(attempt=attempt, status='FAILED' if failure else 'SUCCEEDED',
                 reason=reason, evidence=evidence, completed_at=utc_now())
         _save_with_lock_retry(finish)
+        from pam.jobs.collection_diagnostics import source_result
+        source_result(parent, 'update', 'FAILED' if failure else 'OK', reason)
         if getattr(reader, 'blocked', False):
             break
     return totals

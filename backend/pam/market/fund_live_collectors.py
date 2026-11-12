@@ -137,6 +137,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         return row,not before.rows or any(r.payload_hash!=row.payload_hash or r.as_of_date!=row.as_of_date for r in before.rows)
 
     def nav(self, context):
+        from pam.jobs.collection_diagnostics import request_item, source_result, stage
         codes=context.config.get('codes')
         if type(codes)is not list or tuple(sorted(codes))!=tuple(c.code for c in nav_targets()):
             raise ValueError('Exact58 CNY codes required before any wire request.')
@@ -153,8 +154,9 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             try:
                 if code in NAV_CONTRACTS:
                     manager_requested+=1
-                    result=self.manager.refresh(code,now=self.clock(),_commit=lambda operation,data_date=None,c=code:
-                        self._batch(context,'nav:'+c,'SOURCE01',operation,day=data_date))
+                    with request_item(code):
+                        result=self.manager.refresh(code,now=self.clock(),_commit=lambda operation,data_date=None,c=code:
+                            self._batch(context,'nav:'+c,'SOURCE01',operation,day=data_date))
                     if result.reason=='REFRESH_FAILED'or result.status=='CONFLICT':raise ValueError('MANAGER_NAV_FAILED')
                     manager_received+=1
                     evs=list(RawMarketEvidence.objects.filter(evidenceparse__observation_identity__in=[r.pk for r in result.rows],fetched_at__gte=started))
@@ -167,14 +169,16 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 if code not in confirmed_nav_codes()and contract.metadata['route']=='DETAIL_HTML':
                     request,response=detail_request,detail
                     source=run_short_write(lambda:register_source(contract.spec))
-                    nav=parse_live_nav(contract,response.body,observed_on=day).nav
+                    with request_item(code), stage('parse', default_error='VALIDATION'):
+                        nav=parse_live_nav(contract,response.body,observed_on=day).nav
                 else:
                     request=LiveEIDRequest.nav(code,day-timedelta(days=30),day)
                     source,response=self._fetch(context,request)
                     raw=self._archive(source,response,request);evidence.append(raw)
-                    nav=(parse_eid_nav(code,response.body,start=request.start,end=request.end,observed_on=day)
-                         if code in confirmed_nav_codes()else parse_live_nav(contract,response.body,observed_on=day).nav)
-                    if not request.start<=nav.as_of_date<=request.end:raise ValueError('NAV_OUTSIDE_REQUEST')
+                    with request_item(code), stage('parse', default_error='VALIDATION'):
+                        nav=(parse_eid_nav(code,response.body,start=request.start,end=request.end,observed_on=day)
+                             if code in confirmed_nav_codes()else parse_live_nav(contract,response.body,observed_on=day).nav)
+                        if not request.start<=nav.as_of_date<=request.end:raise ValueError('NAV_OUTSIDE_REQUEST')
                 if code in confirmed_nav_codes():_detail_nav(code,detail.body,nav)
                 ev=self._archive(source,response,request,day=nav.as_of_date);evidence.append(ev)
                 row,changed=self._publish_nav(context,contract,nav,source,ev)
@@ -182,6 +186,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                 items.append(self._item(code,'PUBLISHED'if changed else'UNCHANGED_RECONFIRMED',day=nav.as_of_date,
                     evidence=(ev,detail_ev),refs=current_refs))
             except ERRORS:
+                source_result(code, 'update', 'FAILED', 'EXACT_CNY_NAV_VALIDATION_FAILED')
                 items.append(self._item(code,'FAILED',reason='EXACT_CNY_NAV_VALIDATION_FAILED'))
         return self._finish(context,'SOURCE01',started,items,evidence,refs,
             requested=self.wire_requested+manager_requested,received=self.wire_received+manager_received)

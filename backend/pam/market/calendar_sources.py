@@ -139,6 +139,12 @@ class CalendarTransport:
         self.next={};self.blocked=set()
 
     def fetch(self,request,*,headers,guard):
+        from pam.jobs.collection_diagnostics import request as diagnostic_request, stage
+        with diagnostic_request(getattr(request, 'source_key', None)), stage('wire'):
+            return self._fetch(request, headers=headers, guard=guard)
+
+    def _fetch(self,request,*,headers,guard):
+        from pam.jobs.collection_diagnostics import record, response_status
         if type(request)is not CalendarRequest:raise ValueError('CALENDAR_TYPED_REQUEST')
         host=urlsplit(request.url).hostname
         if host in self.blocked:raise ValueError('CALENDAR_HOST_BACKOFF')
@@ -158,8 +164,11 @@ class CalendarTransport:
             raise ValueError('CALENDAR_CONDITIONAL_HEADERS')
         with httpx.Client(transport=self.transport,trust_env=False,auth=None,cookies={},follow_redirects=False,
                 timeout=httpx.Timeout(25,connect=10),limits=httpx.Limits(max_connections=1,max_keepalive_connections=0))as client:
+            record('send','START')
+            guard()
             with client.stream(request.method,request.url,data=request.data if request.method=='POST'else None,
                     headers={'User-Agent':'Mozilla/5.0 (PAM calendar public monitoring)',**headers})as response:
+                response_status(response.status_code)
                 if response.status_code in(429,503):
                     self.blocked.add(host)
                     raise ValueError('CALENDAR_RETRY_AFTER_NEXT_SLOT')
@@ -169,5 +178,6 @@ class CalendarTransport:
                 for chunk in response.iter_bytes():
                     guard();body.extend(chunk)
                     if len(body)>MAX_DOCUMENT_BYTES:raise ValueError('CALENDAR_RESPONSE_SIZE')
+                record('receive','OK')
                 return CalendarResponse(bytes(body),{k:response.headers[k]for k in('etag','last-modified','content-type')
                     if k in response.headers},str(response.url),datetime.now(timezone.utc),response.status_code)

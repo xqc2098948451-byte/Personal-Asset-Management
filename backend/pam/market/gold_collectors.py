@@ -128,6 +128,7 @@ class _Run:
 
     def finish(self, attempt, evidence, status, reason, *, retry_at=None):
         from .fund_return_models import FundReturnResult
+        from pam.jobs.collection_diagnostics import source_result
         if status == 'FAILED' and reason in ('FEE_PARSE_FAILED', 'REPORT_PARSE_FAILED', 'REPORT_INCOMPLETE'):
             retry_at = retry_at or utc_now() + timedelta(hours=1)
         def save():
@@ -135,6 +136,9 @@ class _Run:
             FundReturnResult.objects.create(attempt=attempt, evidence=evidence, status=status,
                 reason='FUND_RETURN_GOLD_' + reason, completed_at=utc_now(), retry_at=retry_at)
         run_short_write(save)
+        parts = attempt.request_key.split('/')
+        source_result(parts[2] if len(parts) > 2 else None, 'update',
+                      'OK' if status == 'SUCCEEDED' else status, 'FUND_RETURN_GOLD_' + reason)
         if status == 'FAILED':
             self.totals['failed'] += 1
         elif status == 'UNCHANGED':
@@ -268,6 +272,8 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
                         continue
                     from .gold_store import currency_verified
                     if not currency_verified(code, at=utc_now()):
+                        from pam.jobs.collection_diagnostics import source_result
+                        source_result(code, 'validate', 'FAILED', 'FUND_RETURN_GOLD_CURRENCY_IDENTITY_PENDING')
                         run.totals['identity_pending'] += 1
                         continue
                     contract = resolve_contract(code)
@@ -279,6 +285,8 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
                     row, status = publish_nav(code, nav, body, response, store=store, manager=manager, write_guard=run.business_writing)
                     if status != 'ACCEPTED':
                         raise ValueError('GOLD_NAV_CONFLICT')
+                    from pam.jobs.collection_diagnostics import source_result
+                    source_result(code, 'persist', 'OK', 'FUND_RETURN_GOLD_NAV_PARSED', business_date=row.as_of_date)
                     run.totals['accepted'] += 1
                 unchanged = not changed
                 pending = any(code != '000307' and not currency_verified(code, at=utc_now()) for code in navs)

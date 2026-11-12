@@ -21,6 +21,7 @@ class BoundedReferenceTransport:
         self.spec_for = spec_for
 
     def __call__(self, key, url):
+        from pam.jobs.collection_diagnostics import record, response_status, stage
         spec = self.spec_for(key)
         if url not in (f"https://{spec.host}{path}" for path in spec.paths):
             raise ValueError("REFERENCE_REQUEST_REJECTED")
@@ -41,12 +42,17 @@ class BoundedReferenceTransport:
         tls = None
         try:
             self.guard()
-            selected = _resolve_public(profile, deadline, sample)
-            tls = _connect_tls(profile, selected, deadline, sample)
+            with stage('dns', default_error='DNS'):
+                selected = _resolve_public(profile, deadline, sample)
+            with stage('connect', default_error='CONNECT'):
+                tls = _connect_tls(profile, selected, deadline, sample)
             tls.settimeout(_remaining(deadline, sample, 10))
+            record('send', 'START')
             self.guard()
             tls.sendall(wire)
+            record('send', 'OK')
             status, body, mime, feedback = _receive(tls, protocol, profile, deadline, sample)
+            response_status(status)
             self.guard()
             return dict(status=status, body=body, mime=mime, feedback=feedback)
         finally:

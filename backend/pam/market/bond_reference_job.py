@@ -194,6 +194,7 @@ def collect_references(collector,context):
         collector._scope(context,'publication')
         source=register_source(code)
         try:
+            from pam.jobs.collection_diagnostics import request_item, stage
             guard();response=client.fetch(code);received+=1
             collector._scope(context,'publication')
             def commit(operation):
@@ -203,7 +204,8 @@ def collect_references(collector,context):
                     return BatchResult(candidates=1,accepted=1)
                 commit_batch(context,key,dict(source_id='SOURCE06',kind='bond_reference',code=code),mutate)
                 return result[0]
-            row=store.publish(code,response,commit=commit,stage_guard=lambda:collector._scope(context,'publication'))
+            with request_item(code), stage('persist'):
+                row=store.publish(code,response,commit=commit,stage_guard=lambda:collector._scope(context,'publication'))
             ref=dict(kind='bond_reference',id=str(row.pk));refs.append(ref);evidence.append(str(row.evidence_id))
             items.append(dict(code=code,status='PUBLISHED',business_date=None,evidence_refs=[str(row.evidence_id)],publication_refs=[ref],reason='OBSERVED_REFERENCE_ONLY'))
             consecutive_failures=0

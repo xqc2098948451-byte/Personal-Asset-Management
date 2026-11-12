@@ -1,0 +1,297 @@
+"""Bounded collection evidence, independent of Django, SQLite and the network."""
+import argparse
+from contextlib import contextmanager
+from contextvars import ContextVar
+from datetime import date, datetime, timedelta, timezone
+import json
+from itertools import count as sequence_counter
+import os
+from pathlib import Path
+import re
+import sqlite3
+import stat
+from time import monotonic
+from uuid import UUID
+
+
+SHANGHAI = timezone(timedelta(hours=8))
+MAX_FILE_BYTES = 256 * 1024
+MAX_LINE_BYTES = 1024
+LANE = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,40}")
+FILE_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,40}-(?:worker|scheduler|service)-(?:progress|failures|terminal|limit)\.jsonl")
+ITEM = re.compile(
+    r"(?:[0-9]{5,12}|CYCC[A-Z0-9]{3}|(?:request|document|curve|bond|calendar|feed)-[0-9]{1,5}"
+    r"|METADATA|SP500|NASDAQ100|SGE_AU9999|XAU_CFD|chinamoney|sse|sge|nyse|nasdaq|cifm|VOO|QQQM)"
+)
+PHASES = frozenset({
+    "schedule", "dispatch", "worker", "process", "handler", "queue", "budget", "dns", "connect",
+    "wire", "send", "headers", "receive", "parse", "validate", "update", "persist", "publish", "finish",
+    "transaction_begin", "transaction_write", "transaction_commit", "protection",
+})
+STATES = frozenset({
+    "START", "OK", "WAIT", "RETRY", "SKIPPED", "UNCHANGED", "EMPTY", "PUBLISHED",
+    "PARTIAL", "FAILED", "INTERRUPTED", "UNKNOWN",
+})
+FAILURES = {"FAILED", "PARTIAL", "INTERRUPTED", "UNKNOWN", "RETRY"}
+CODES = frozenset({
+    "UNCLASSIFIED", "VALIDATION", "HTTP_STATUS", "HTTP_LIMIT", "HTTP_SERVER", "NETWORK",
+    "TIMEOUT", "IO", "DB_LOCKED", "DATABASE_ERROR", "RESOURCE_WAIT", "MISSED_SLOT",
+    "WORKER_LAUNCH", "WORKER_EXIT", "SCHEDULER_STOP", "JOB_ERROR", "SOURCE_FAILED",
+    "REPORT_MISSING", "RECEIPT_WRITE", "BUDGET_DENIED", "CLOCK_OR_WINDOW", "DNS",
+    "TLS", "CONNECT", "RESPONSE_SIZE", "RESPONSE_FORMAT", "SOURCE_NOT_UPDATED",
+    "PUBLISH_INCOMPLETE", "EID_DOCUMENT", "CALENDAR_FORMAT", "CURRENCY_IDENTITY",
+    "DISK_FULL", "DB_IO_ERROR", "DB_ERROR", "IO_ERROR", "FENCE_LOST", "VERSION_CHANGED",
+    "INCOMPLETE", "RUN_UNAVAILABLE",
+    "EVIDENCE_LIMIT",
+})
+SOURCE_REASONS = re.compile(
+    r"(?:FUND_RETURN_|EID_SUMMARY_|CALENDAR_|INTRADAY_|YIELD_|EXACT_CNY_NAV_|"
+    r"CURRENT_METADATA_|SOURCE0[12456]_|BOND_REFERENCE_)[A-Z0-9_]{1,72}"
+)
+_trace = ContextVar("collection_diagnostic_trace", default=None)
+_item = ContextVar("collection_diagnostic_item", default=None)
+_operation = ContextVar("collection_diagnostic_operation", default=None)
+_sequence = ContextVar("collection_diagnostic_sequence", default=None)
+
+
+@contextmanager
+def collection_trace(data_root, lane, slot, run_id=None, attempt=None, *, origin="worker"):
+    identity = None
+    if data_root is not None and LANE.fullmatch(lane) and slot.utcoffset() is not None and origin in ("worker", "scheduler", "service"):
+        run = str(UUID(str(run_id))) if run_id is not None else None
+        identity = (Path(data_root), lane, slot, run, attempt, origin, sequence_counter(1), set())
+    token = _trace.set(identity)
+    try:
+        yield
+    finally:
+        _trace.reset(token)
+
+
+@contextmanager
+def request_item(item):
+    token = _item.set(item if isinstance(item, str) and ITEM.fullmatch(item) else _item.get())
+    try:
+        yield
+    finally:
+        _item.reset(token)
+
+
+@contextmanager
+def request(item=None):
+    trace = _trace.get()
+    if trace is None:
+        yield
+        return
+    token = _sequence.set(next(trace[-2]))
+    try:
+        with request_item(item):
+            yield
+    finally:
+        _sequence.reset(token)
+
+
+def enabled():
+    return _trace.get() is not None
+
+
+def error_code(exc, *, default="UNCLASSIFIED"):
+    for error in (exc, exc.__cause__):
+        number = getattr(error, "sqlite_errorcode", None)
+        if type(number) is int and number & 0xFF in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+            return "DB_LOCKED"
+    name = type(exc).__name__
+    if name in ("ConnectTimeout", "ReadTimeout", "WriteTimeout", "PoolTimeout"):
+        return "TIMEOUT"
+    if name in ("ConnectError", "ReadError", "WriteError", "RemoteProtocolError"):
+        return "NETWORK"
+    if name == "PersistenceBusy":
+        return "DB_LOCKED"
+    if isinstance(exc, TimeoutError):
+        return "TIMEOUT"
+    if name in ("OperationalError", "DatabaseError", "PersistenceError"):
+        return "DATABASE_ERROR"
+    if isinstance(exc, OSError):
+        return default if default in ("DNS", "TLS", "CONNECT", "NETWORK") else "IO"
+    return default
+
+
+def response_status(status):
+    if status == 429:
+        code = "HTTP_LIMIT"
+    elif status >= 500:
+        code = "HTTP_SERVER"
+    elif status >= 400:
+        code = "HTTP_STATUS"
+    else:
+        code = None
+    record("headers", "FAILED" if code else "OK", code=code, http_status=status)
+
+
+def source_result(item, phase, state, reason=None, *, count=None, business_date=None):
+    # Only use canonical adapter/result codes here. Never pass exception text.
+    with request_item(item):
+        record(phase, state, code=reason, count=count, business_date=business_date,
+               _source_reason=True)
+
+
+def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=None,
+           sqlite_code=None, retry=None, business_date=None, _source_reason=False):
+    identity = _trace.get()
+    if identity is None or phase not in PHASES or state not in STATES:
+        return
+    root, lane, slot, run_id, attempt, origin, _, saturated = identity
+    if phase in ("worker", "process", "finish") and state != "START":
+        suffix, limit = "terminal", MAX_FILE_BYTES // 16
+    elif state in FAILURES:
+        suffix, limit = "failures", MAX_FILE_BYTES // 4
+    else:
+        suffix, limit = "progress", MAX_FILE_BYTES * 11 // 16
+    if suffix in saturated:
+        return
+    now = datetime.now(timezone.utc)
+    event = dict(at=now.isoformat(), slot=slot.isoformat(), lane=lane, origin=origin,
+                 phase=phase, state=state)
+    if run_id is not None:
+        event.update(run_id=run_id, attempt=attempt)
+    if _item.get() is not None:
+        event["item"] = _item.get()
+    if _sequence.get() is not None:
+        event["request"] = _sequence.get()
+    if phase.startswith("transaction_") and _operation.get() is not None:
+        event["operation"] = _operation.get()
+    if code is not None:
+        safe = isinstance(code, str) and (code in CODES or (_source_reason and SOURCE_REASONS.fullmatch(code)))
+        event["code"] = code if safe else "UNCLASSIFIED"
+    for key, value in (("elapsed_ms", elapsed_ms), ("count", count), ("http_status", http_status),
+                       ("sqlite_code", sqlite_code), ("retry", retry)):
+        if type(value) is int and 0 <= value <= 2**31 - 1:
+            event[key] = value
+    if type(business_date) is date:
+        event["business_date"] = business_date.isoformat()
+    path = root / "source-collection" / "diagnostics" / slot.astimezone(SHANGHAI).date().isoformat()
+    try:
+        if any(part.is_symlink() for part in (path, *path.parents)):
+            return
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        target = path / f"{lane}-{origin}-{suffix}.jsonl"
+        if not _append(target, event, limit):
+            saturated.add(suffix)
+            event.update(state="UNKNOWN", code="EVIDENCE_LIMIT")
+            _append(path / f"{lane}-{origin}-limit.jsonl", event, 4096)
+    except OSError:
+        # Collection and protection keep their original behavior if evidence cannot be written.
+        return
+
+
+def _append(target, event, limit):
+    if target.is_symlink():
+        return False
+    line = (json.dumps(event, separators=(",", ":")) + "\n").encode("ascii")
+    if len(line) > MAX_LINE_BYTES:
+        return False
+    flags = os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(target, flags, 0o600)
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size + len(line) > limit:
+            return False
+        return os.write(fd, line) == len(line)
+    finally:
+        os.close(fd)
+
+
+@contextmanager
+def stage(phase, *, default_error="UNCLASSIFIED"):
+    if not enabled():
+        yield
+        return
+    started = monotonic()
+    record(phase, "START")
+    token = _operation.set(phase)
+    try:
+        yield
+    except Exception as exc:
+        record(phase, "FAILED", code=error_code(exc, default=default_error),
+               elapsed_ms=int((monotonic() - started) * 1000))
+        raise
+    else:
+        record(phase, "OK", elapsed_ms=int((monotonic() - started) * 1000))
+    finally:
+        _operation.reset(token)
+
+
+def read_events(data_root, day, *, lane=None, slot=None, run_id=None, item=None, failures=False):
+    if type(day) is not date or (lane is not None and not LANE.fullmatch(lane)):
+        raise ValueError("Invalid diagnostics day or lane")
+    if item is not None and not ITEM.fullmatch(item):
+        raise ValueError("Invalid diagnostics item")
+    if slot is not None and slot.utcoffset() is None:
+        raise ValueError("Diagnostics slot requires a timezone")
+    path = Path(data_root) / "source-collection" / "diagnostics" / day.isoformat()
+    if any(part.is_symlink() for part in (path, *path.parents)):
+        return []
+    matches = []
+    for file in sorted(path.glob("*.jsonl")):
+        if not FILE_NAME.fullmatch(file.name) or file.is_symlink() or not file.is_file():
+            continue
+        with file.open("rb") as stream:
+            raw = stream.read(MAX_FILE_BYTES)
+        for line in raw.splitlines(keepends=True):
+            if not line.endswith(b"\n") or len(line) > MAX_LINE_BYTES:
+                continue
+            try:
+                row = json.loads(line)
+            except (ValueError, UnicodeError):
+                continue
+            try:
+                if (not isinstance(row, dict) or row.get("phase") not in PHASES or row.get("state") not in STATES
+                        or not isinstance(row.get("at"), str) or (lane is not None and row.get("lane") != lane)
+                        or (run_id is not None and row.get("run_id") != str(run_id))
+                        or (item is not None and row.get("item") != item)
+                        or (failures and row["state"] not in FAILURES)):
+                    continue
+                observed = datetime.fromisoformat(row["at"])
+                scheduled = datetime.fromisoformat(row["slot"])
+                if (observed.utcoffset() is None or scheduled.utcoffset() is None
+                        or scheduled.astimezone(SHANGHAI).date() != day or (slot is not None and slot != scheduled)
+                        or not LANE.fullmatch(row["lane"]) or row["origin"] not in ("worker", "scheduler", "service")):
+                    continue
+                result = {key: row[key] for key in ("at", "slot", "lane", "origin", "phase", "state")}
+                if "run_id" in row:
+                    result["run_id"] = str(UUID(row["run_id"]))
+                    if row["origin"] != "service" and re.fullmatch(r"[a-z][a-z0-9-]{0,40}", row["lane"]):
+                        result["systemd_unit"] = f'pam-collection-{row["lane"]}-{UUID(row["run_id"]).hex}.service'
+                if ITEM.fullmatch(row.get("item", "")):
+                    result["item"] = row["item"]
+                if row.get("operation") in PHASES:
+                    result["operation"] = row["operation"]
+                if isinstance(row.get("code"), str) and (row["code"] in CODES or SOURCE_REASONS.fullmatch(row["code"])):
+                    result["code"] = row["code"]
+                if "business_date" in row:
+                    result["business_date"] = date.fromisoformat(row["business_date"]).isoformat()
+                for key in ("attempt", "request", "elapsed_ms", "count", "http_status", "sqlite_code", "retry"):
+                    if type(row.get(key)) is int and 0 <= row[key] <= 2**31 - 1:
+                        result[key] = row[key]
+            except (ValueError, TypeError, KeyError, AttributeError):
+                continue
+            matches.append(result)
+    return sorted(matches, key=lambda row: row["at"])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-root", type=Path, required=True)
+    parser.add_argument("--day", type=date.fromisoformat, required=True)
+    parser.add_argument("--lane")
+    parser.add_argument("--slot", type=datetime.fromisoformat)
+    parser.add_argument("--run", type=UUID)
+    parser.add_argument("--item")
+    parser.add_argument("--failures", action="store_true")
+    args = parser.parse_args()
+    for row in read_events(args.data_root, args.day, lane=args.lane, slot=args.slot, run_id=args.run,
+                           item=args.item, failures=args.failures):
+        print(json.dumps(row, separators=(",", ":")))
+
+
+if __name__ == "__main__":
+    main()

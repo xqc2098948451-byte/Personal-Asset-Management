@@ -153,6 +153,11 @@ class ReferenceHTTP:
         return attempts.count()<policy.max_opportunities_per_day and not attempts.filter(
             local_hour=sample.utc.astimezone(ZoneInfo('Asia/Shanghai')).hour).exists()
     def fetch(self,code):
+        from pam.jobs.collection_diagnostics import request, stage
+        with request(code), stage('wire'):
+            return self._fetch(code)
+
+    def _fetch(self,code):
         from .source_policy import PolicyRejected
         from .official_profiles import reference_profile
         from .official_network import TransportRejected
@@ -169,6 +174,8 @@ class ReferenceHTTP:
             if str(exc)!='DEBT':raise
             self.sleep(5);attempt=self.coordinator.acquire_one_shot(profile.profile_id)
         claim=self.coordinator._claim_send(attempt)
+        from pam.jobs.collection_diagnostics import record, response_status
+        record('budget','OK')
         wire=None;feedback=();outcome='NETWORK'
         def before_wire():
             nonlocal wire
@@ -179,7 +186,9 @@ class ReferenceHTTP:
             feedback=None
         self.requested+=1;self.next_at=self.monotonic()+5
         try:
+            record('send','START')
             status,body,mime,feedback,stamp=self.exchange(code,before_wire,mark_sent)
+            response_status(status)
             if feedback:
                 from pam.jobs.collection_context import current
                 if current() is not None:

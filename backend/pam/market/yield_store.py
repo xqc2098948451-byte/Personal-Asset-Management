@@ -66,7 +66,7 @@ def _raw(body):
     return {"raw_body": body.decode("utf-8"), "body_sha256": sha256(body).hexdigest()}
 
 
-def build_bundle_payload(metadata_body, captures):
+def build_bundle_payload(metadata_body, captures, *, trace=False):
     """Bind source metadata date to all five exact URLs and original raw bytes."""
     business_date = parse_metadata(metadata_body)
     captures = tuple(islice(captures, 6))
@@ -81,7 +81,12 @@ def build_bundle_payload(metadata_body, captures):
             raise ValueError("YIELD_CAPTURE_URL_INVALID")
         pairs = parse_qsl(urlsplit(url).query, keep_blank_values=True)
         code = dict(pairs).get("bondType")
-        curve = parse_closing_curve(body, code, business_date, request_url=url)
+        if trace:
+            from pam.jobs.collection_diagnostics import request_item, stage
+            with request_item(code), stage('parse', default_error='VALIDATION'):
+                curve = parse_closing_curve(body, code, business_date, request_url=url)
+        else:
+            curve = parse_closing_curve(body, code, business_date, request_url=url)
         parsed.append(curve)
         by_code[code] = {"request_url": url, "request_method": "POST", **_raw(body), "parsed": curve.payload()}
     benchmark = calculate_weighted_benchmark(parsed)
@@ -113,7 +118,9 @@ def validate_snapshot(row):
 def publish_bundle(metadata_body, captures, *, captured_at, guard=lambda: None, write_guard=lambda: None):
     """Parse before the DB boundary; one immutable insert bumps market generation."""
     from .yield_models import YieldBenchmarkSnapshot
-    payload = build_bundle_payload(metadata_body, captures)
+    from pam.jobs.collection_diagnostics import stage
+    with stage('validate', default_error='VALIDATION'):
+        payload = build_bundle_payload(metadata_body, captures, trace=True)
     business_date = date.fromisoformat(payload["business_date"])
     _knowledge_date(business_date, captured_at)
     identity = digest(payload)
@@ -127,7 +134,8 @@ def publish_bundle(metadata_body, captures, *, captured_at, guard=lambda: None, 
             return existing
         return YieldBenchmarkSnapshot.objects.create(business_date=business_date, payload=payload,
             payload_hash=identity, captured_at=captured_at)
-    return run_short_write(save)
+    with stage('persist'):
+        return run_short_write(save)
 
 
 def current_benchmark(on_date):

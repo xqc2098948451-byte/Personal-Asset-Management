@@ -174,6 +174,7 @@ class ConfirmedBondCollectors:
 
     def _writer(self, context, key, source_id, kind, *, quote_capture=None):
         def write(operation, *, data_date=None):
+            from pam.jobs.collection_diagnostics import record, stage
             self._scope(context,'publication')
             result=[]
             def mutation():
@@ -183,7 +184,10 @@ class ConfirmedBondCollectors:
                 return BatchResult(candidates=count,accepted=count,skipped=int(count==0))
             checkpoint=dict(source_id=source_id,kind=kind,data_date=data_date.isoformat() if data_date else None)
             if quote_capture is not None:checkpoint['quote_capture']=quote_capture
-            commit_batch(context,key,checkpoint,mutation)
+            with stage('persist'):
+                commit_batch(context,key,checkpoint,mutation)
+            if result:
+                record('persist','OK',business_date=data_date)
             return result[0] if result else None
         return write
 

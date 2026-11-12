@@ -44,9 +44,13 @@ def public_fetch(url,guard):
         return EIDHTTP(scheme=u.scheme,clock=utc_now).get(request,guard=guard)
     from .http import public_addresses,PublicResponse
     from pam.jobs.collection_context import wait_for_host,current
-    addresses=public_addresses(u.hostname)
-    if not addresses or any(not ipaddress.ip_address(a).is_global for a in addresses):raise ValueError('FUND_RETURN_DNS')
-    wait_for_host(u.hostname,guard);guard();started=time.monotonic()
+    from pam.jobs.collection_diagnostics import record, response_status, stage
+    with stage('dns', default_error='DNS'):
+        addresses=public_addresses(u.hostname)
+        if not addresses or any(not ipaddress.ip_address(a).is_global for a in addresses):raise ValueError('FUND_RETURN_DNS')
+    wait_for_host(u.hostname,guard)
+    record('send','START')
+    guard();started=time.monotonic()
     deadline=getattr(guard,'deadline',None)
     context=current()
     if context is not None:
@@ -57,6 +61,7 @@ def public_fetch(url,guard):
     with httpx.Client(auth=None,cookies={},trust_env=False,follow_redirects=False,
             timeout=httpx.Timeout(seconds,connect=min(10.,seconds)),limits=httpx.Limits(max_connections=1,max_keepalive_connections=0)) as client:
         with client.stream('GET',url,headers={'Accept':'application/pdf,text/html','User-Agent':'PAM public report comparison/1'}) as response:
+            response_status(response.status_code)
             # A Retry-After also defers to the next approved slot; never retry here.
             if response.is_redirect:raise ValueError('FUND_RETURN_REDIRECT')
             response.raise_for_status();chunks=[];size=0
@@ -93,6 +98,7 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
     def business_writing():writing()
     def parsed_result(identity,period,evidence,exc=None):
         from .fund_data_status import failure_code,diagnostic
+        from pam.jobs.collection_diagnostics import source_result
         key='eid.csrc.gov.cn/parse/'+identity+'/'+period
         reason=failure_code(exc,'FUND_RETURN') if exc is not None else 'FUND_RETURN_PARSE_ACCEPTED'
         check()
@@ -102,6 +108,7 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
             if created:Result.objects.create(attempt=attempt,status='FAILED' if exc is not None else 'SUCCEEDED',
                 reason=reason,evidence=evidence,completed_at=utc_now())
         run_short_write(save)
+        source_result(identity, 'parse', 'FAILED' if exc is not None else 'OK', reason)
         if exc is not None:totals['issues'].append(dict(identity=identity,period=period,**diagnostic(reason)))
     def get(url):
         check()

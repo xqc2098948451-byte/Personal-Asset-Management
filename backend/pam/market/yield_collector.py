@@ -8,6 +8,7 @@ from datetime import datetime, time, timedelta, timezone
 from urllib.parse import urlencode
 
 from pam.core.values import require_utc, utc_now
+from pam.jobs.collection_diagnostics import request, source_result, stage
 from .weighted_yield import CURVE_WEIGHTS, SOURCE_ENDPOINT
 from .yield_store import METADATA_URL, SHANGHAI, parse_metadata, publish_bundle
 
@@ -36,13 +37,17 @@ def collect_benchmark(transport, *, at, guard=lambda: None, write_guard=lambda: 
         guard()
         return raw
 
-    metadata = fetch(METADATA_URL)
-    business_date = parse_metadata(metadata)
+    with request('METADATA'):
+        metadata = fetch(METADATA_URL)
+        with stage('parse', default_error='VALIDATION'):
+            business_date = parse_metadata(metadata)
     if business_date > local.date():
         raise ValueError("YIELD_METADATA_FUTURE_DATE")
     existing = YieldBenchmarkSnapshot.objects.filter(business_date=business_date).order_by("-captured_at", "-id").first()
     if existing is not None:
         existing.clean()
+        source_result('METADATA', 'update', 'UNCHANGED', 'YIELD_BUSINESS_DATE_ALREADY_PRESENT',
+                      business_date=business_date)
         return {"status": "SKIPPED", "reason": "YIELD_BUSINESS_DATE_ALREADY_PRESENT", "requests": requests,
                 "business_date": business_date.isoformat()}
     captures = []
@@ -50,8 +55,10 @@ def collect_benchmark(transport, *, at, guard=lambda: None, write_guard=lambda: 
         query = urlencode({"lang": "CN", "bondType": code, "interestRateDate": business_date.isoformat(),
                            "maturityYield": "1", "currentYield": "", "futureYield": ""})
         url = SOURCE_ENDPOINT + "?" + query
-        captures.append((url, fetch(url)))
+        with request(code):
+            captures.append((url, fetch(url)))
     completed_at = (clock or utc_now)()
     row = publish_bundle(metadata, captures, captured_at=completed_at, guard=guard, write_guard=write_guard)
+    source_result(None, 'publish', 'PUBLISHED', 'YIELD_COMPLETE', count=1, business_date=row.business_date)
     return {"status": "PUBLISHED", "reason": None, "requests": requests,
             "snapshot_id": str(row.pk), "business_date": row.business_date.isoformat()}

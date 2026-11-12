@@ -215,13 +215,21 @@ class ConfirmedFundCollectors:
         return evidence
 
     def _batch(self, context, key, source_id, operation, *, count=1, day=None, refs=(), status=None):
+        from pam.jobs.collection_diagnostics import record, request_item, stage
         self.scope_checker(context, 'publication')
         values = []
         def save():
             value = operation(); values.append(value)
             return BatchResult(candidates=count, accepted=count, skipped=int(count == 0))
-        commit_batch(context, key, dict(source_id=source_id, data_date=day.isoformat() if day else None,
-            catalog_sha256=CATALOG_SHA256, publication_refs=list(refs), status=status), save)
+        checkpoint = dict(source_id=source_id, data_date=day.isoformat() if day else None,
+                          catalog_sha256=CATALOG_SHA256, publication_refs=list(refs), status=status)
+        if count:
+            with request_item(key.partition(':')[2]), stage('persist'):
+                commit_batch(context, key, checkpoint, save)
+                if values:
+                    record('persist', 'OK', count=count, business_date=day)
+        else:
+            commit_batch(context, key, checkpoint, save)
         return values[0] if values else None
 
     def _witness(self, context, source_id, refs):

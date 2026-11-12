@@ -110,6 +110,9 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
                 reason='FUND_RETURN_RAW_CAPTURED' if evidence else 'FUND_RETURN_FETCH_FAILED',
                 evidence=evidence, completed_at=utc_now())
         run_short_write(finish)
+        from pam.jobs.collection_diagnostics import source_result
+        source_result(request.code, 'receive', 'OK' if evidence else 'FAILED',
+                      'FUND_RETURN_RAW_CAPTURED' if evidence else 'FUND_RETURN_FETCH_FAILED')
         return evidence
 
     last = {}

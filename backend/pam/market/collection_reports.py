@@ -383,6 +383,13 @@ def write_collection_report(profile, context, report):
     temporary = directory / ('.latest-' + uuid4().hex)
     _write_new(temporary, latest)
     os.replace(temporary, directory / 'latest.json')
+    from pam.jobs.collection_diagnostics import source_result
+    state = {'ARCHIVED_ACCEPTED':'OK', 'UNCHANGED_RECONFIRMED':'UNCHANGED'}.get(report['status'], report['status'])
+    source_result(None, 'publish', state, report['reason'] or None, count=report['counts']['published'],
+                  business_date=date.fromisoformat(report['business_dates'][-1]) if report['business_dates'] else None)
+    for item in report['items']:
+        if item['status'] in ('FAILED', 'PARTIAL'):
+            source_result(item['code'], 'update', item['status'], item['reason'] or 'VALIDATION')
     return report
 
 

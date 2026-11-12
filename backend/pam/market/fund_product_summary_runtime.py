@@ -192,6 +192,10 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
             return result
         check()
         result=run_short_write(finish)
+        from pam.jobs.collection_diagnostics import source_result
+        state = ('UNCHANGED' if result.reason == 'EID_SUMMARY_UNCHANGED' else 'PUBLISHED'
+                 if result.status == 'SUCCEEDED' else 'FAILED')
+        source_result(code, 'update', state, result.reason)
         totals['attempted']+=1;totals['succeeded' if result.status=='SUCCEEDED' else 'failed']+=1
         totals['items'].append(dict(code=code,status=result.status,reason=result.reason))
     if progress:
