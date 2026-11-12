@@ -13,6 +13,8 @@
   "sqlite_journal_mode": "delete",
   "public_https_verified": ["/", "/equity", "/gold", "/settings"],
   "journal_synthetic_fallback": "PASS",
+  "post_cutover_natural_valuation_slots": ["2026-11-12T21:53:25+08:00", "2026-11-12T21:58:25+08:00"],
+  "post_cutover_natural_valuation_status": "SUCCEEDED",
   "daily_backup_timer": "HELD",
   "natural_dividend_and_gold_fee_validation": "PENDING",
   "next_curve_slot": "2026-11-13T18:00:00+08:00",
