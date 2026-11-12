@@ -1,0 +1,22 @@
+{
+  "as_of": "2026-11-12T21:57:58+08:00",
+  "source_commit": "beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+  "manifest_sha256": "23bd69a4d60728cc4a1f897b9e30b78078b0cca63345036fb295eac66d3f196b",
+  "cutover_plan_sha256": "9510bed32ee89358558051caf051fcdd120685e166db7cd9ad25376fac8888b1",
+  "server_files_verified": 312,
+  "native_modules_verified_without_application_db_or_source": 13,
+  "archived_stop_inode": 698566,
+  "archived_stop_sha256": "46314d1457970f5bbd5f652492dda9fb93d603db446fd93dbcc2bb1615e843fa",
+  "cutover_observation_seconds": 125,
+  "scheduler_lease_generation": 119,
+  "database_integrity": "PASS",
+  "sqlite_journal_mode": "delete",
+  "public_https_verified": ["/", "/equity", "/gold", "/settings"],
+  "journal_synthetic_fallback": "PASS",
+  "daily_backup_timer": "HELD",
+  "natural_dividend_and_gold_fee_validation": "PENDING",
+  "next_curve_slot": "2026-11-13T18:00:00+08:00",
+  "formal_progress": "40/44",
+  "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
+  "readback_sha256": "2333dba94d53ebae04a49f5e2c56e149b0f7cd84947ca4d07911ba9bd6426ff0"
+}

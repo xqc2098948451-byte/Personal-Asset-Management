@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 45,
-      "summary": "红利与黄金费率拆分，采集锁隔离和诊断备用通道待发布。曲线待自然验收。",
+      "revision": 46,
+      "summary": "beb9f24已部署采集锁隔离和费率拆分，journal实测通过；自然轮待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -192,8 +192,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 33,
-      "summary": "账户快照遇锁推迟本轮，公开快照独立。网页仍为0e994b1，待现场恢复。",
+      "revision": 34,
+      "summary": "账户快照锁隔离已部署，网页恢复并通过四条HTTPS回读。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -248,8 +248,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 22,
-      "summary": "存储扫描目录项消失可复查一次。完整性保护与试运行到期保持，日备份待验。",
+      "revision": 23,
+      "summary": "存储扫描暂态复查已部署，日备份仍暂缓，硬保护和到期有效。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -540,7 +540,7 @@
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "73fde22479d3fe8dbe7623be6f2d71075206178a47b3716a2aae14d080184ab9"
+      "references": "fab5cafb3a02f6ccf0dc071afe6da075867dfc3a37b1dee17685e62acb3d7215"
     }
   }
 }
