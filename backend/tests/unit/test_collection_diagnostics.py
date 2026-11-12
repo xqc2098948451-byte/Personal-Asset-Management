@@ -148,18 +148,18 @@ def test_guard_bootstrap_logs_safe_phase_and_preserves_stop_error(capsys):
 
 
 def test_read_only_startup_probe_retries_only_sqlite_contention(monkeypatch):
-    from pam.config import preflight
+    from pam.config import sqlite_probe
     from unittest.mock import Mock
 
     lock = sqlite3.OperationalError('private path')
     lock.sqlite_errorcode = sqlite3.SQLITE_BUSY
     read = Mock(side_effect=[lock, 42])
     wait = Mock()
-    monkeypatch.setattr(preflight, 'sleep', wait, raising=False)
-    assert preflight.retry_read_probe(read, phase='test_probe') == 42
+    monkeypatch.setattr(sqlite_probe, 'sleep', wait)
+    assert sqlite_probe.retry_read_probe(read, phase='test_probe') == 42
     assert read.call_count == 2 and wait.call_count == 1
     read.reset_mock(side_effect=True)
     read.side_effect = ValueError('identity mismatch')
     with pytest.raises(ValueError, match='identity mismatch'):
-        preflight.retry_read_probe(read, phase='test_probe')
+        sqlite_probe.retry_read_probe(read, phase='test_probe')
     assert read.call_count == 1
