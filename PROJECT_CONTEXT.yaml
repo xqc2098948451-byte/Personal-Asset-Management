@@ -250,14 +250,15 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 23,
-      "summary": "存储扫描暂态复查已部署，日备份仍暂缓，硬保护和到期有效。",
+      "revision": 24,
+      "summary": "存储保护已部署，日备份暂缓。PostgreSQL 本机演练通过，业务运行与加密备份待适配。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
         "ops/local/"
       ],
       "refs": [
+        "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
         "backend/pam/backup/split_restore.py",
         "backend/pam/backup/split_all_sources_contract.py",
         "backend/pam/backup/dividend_data.py",
@@ -266,11 +267,7 @@
         "backend/pam/config/trial_backup_outcome.py",
         "backend/pam/config/trial_resource_policy.py",
         "backend/tests/backup/",
-        "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/MONITOR-TODAY-20261110.md",
-        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
-        "docs/evidence/abc-quote-diagnostics-20261110.json"
+        "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -418,6 +415,14 @@
   },
   "open_work": [
     {
+      "id": "postgresql-migration",
+      "status": "PARTIAL",
+      "summary": "合成库演练通过，业务、备份和回退待验证。",
+      "refs": [
+        "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md"
+      ]
+    },
+    {
       "id": "investment-cash-cost",
       "status": "PARTIAL",
       "summary": "已发布并完成原生只读/公网/自然估值定向核验；真实用户设置、交易/浏览器交互及首个新schema日备份仍待验证，未通过额外WU/Gate。",
@@ -540,9 +545,9 @@
     "fingerprints_lf_sha256": {
       "backend": "39c1e18c6e631abb2ceb2dd3c297e9ea5ce9fceab0319b59b607823b188c26da",
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
-      "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
+      "tooling": "deff6d11b2fcfec40d3735dab786c36ea0c3b9aa2a6330f4219468e3ef8d89d9",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "94b05968681d385d7d6530c8ad1b63df3aa81c96d242c1afec2951de7d0c2a7b"
+      "references": "1daafdcc581d1289141d7c342a7fcc2b42a4952c85e665be4b0fd3efc8df9816"
     }
   }
 }

@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-13",
+  "timezone": "Asia/Shanghai",
+  "baseline": "a1a02690fe32cba6c0db82efa8e8aa5bc62d7438",
+  "scope": "local_loopback_synthetic",
+  "postgresql": "16.15",
+  "psycopg": "3.3.9",
+  "native_migrate": {
+    "exit_code": 1,
+    "migration": "core.0001_initial",
+    "failure": "syntax error at or near typeof"
+  },
+  "data": {
+    "tables": 134,
+    "nonempty_tables": 39,
+    "rows": 829,
+    "full_model_field_comparison": "PASS",
+    "json_null_precision_and_sequence_high_water": "PASS",
+    "rejected_inputs": ["invalid_boolean", "duplicate_json_object_key", "missing_migration_ancestor"],
+    "retry_after_rejection": "PASS"
+  },
+  "guards": {
+    "sqlite_trigger_inventory": 684,
+    "translated_immutable_record_update_delete": 198,
+    "translated_scheduler": 13,
+    "holding_and_valuation_mutation_rejections_on_restored_db": 4,
+    "scheduler_valid_transitions_on_restored_db": 5,
+    "scheduler_invalid_transitions_on_restored_db": 8,
+    "scheduler_bigint_limit_heartbeat_and_cursor": "PASS",
+    "tampered_immutability_function_detected": true
+  },
+  "native_dump_restore": {
+    "row_sequence_and_translated_trigger_reconciliation": "PASS",
+    "restored_to_independent_local_database": true,
+    "column_metadata_count": 1116,
+    "declarative_constraint_metadata_count": 581,
+    "index_metadata_count": 468,
+    "sequence_count": 8
+  },
+  "same_asset_get_responses": 9,
+  "engine_concurrency": {
+    "independent_row_commit_while_other_transaction_open": true,
+    "same_row_lock_timeout_sqlstate": "55P03",
+    "same_row_retry_after_commit": true,
+    "unlocked_read_allows_concurrent_generation_bump": true,
+    "row_lock_fences_concurrent_generation_bump": true
+  },
+  "sqlite_focused_regression": {
+    "first_run_passed": 87,
+    "baseline_failure_reproduced": 1,
+    "corrected_baseline_assertion_rerun_passed": 1
+  },
+  "application_write_verified": false,
+  "application_backup_restore_verified": false,
+  "server_deployed": false
+}
