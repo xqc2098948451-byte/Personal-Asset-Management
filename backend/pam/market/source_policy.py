@@ -154,19 +154,25 @@ def _save(state):
 
 
 def _boundary(callback):
-    if connection.in_atomic_block or not Path(str(connection.settings_dict['NAME'])).is_file():
+    if connection.in_atomic_block:
         raise PolicyRejected('PERSISTENCE')
     try:
-        with connection.cursor() as cursor:
-            cursor.execute('PRAGMA synchronous=EXTRA')
-            cursor.execute('PRAGMA synchronous')
-            sync = cursor.fetchone()[0]
-            cursor.execute('PRAGMA journal_mode')
-            journal = cursor.fetchone()[0]
-            cursor.execute('PRAGMA foreign_keys')
-            fk = cursor.fetchone()[0]
-        if sync != 3 or journal.lower() != 'delete' or fk != 1:
-            raise PolicyRejected('PERSISTENCE')
+        if connection.vendor == 'postgresql':
+            from .postgresql import validate_durable_connection
+            validate_durable_connection(connection)
+        else:
+            if not Path(str(connection.settings_dict['NAME'])).is_file():
+                raise PolicyRejected('PERSISTENCE')
+            with connection.cursor() as cursor:
+                cursor.execute('PRAGMA synchronous=EXTRA')
+                cursor.execute('PRAGMA synchronous')
+                sync = cursor.fetchone()[0]
+                cursor.execute('PRAGMA journal_mode')
+                journal = cursor.fetchone()[0]
+                cursor.execute('PRAGMA foreign_keys')
+                fk = cursor.fetchone()[0]
+            if sync != 3 or journal.lower() != 'delete' or fk != 1:
+                raise PolicyRejected('PERSISTENCE')
         # No post-commit hook or network operation: capability is returned only
         # after this outermost DB-only transaction confirms a durable commit.
         return run_short_write(callback)

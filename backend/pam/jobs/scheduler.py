@@ -15,7 +15,8 @@ from django.utils import timezone
 
 from pam.core.transactions import run_short_write
 from pam.core.values import INT64_MAX
-from .lease import FencingToken, LeaseUnavailable, ProcessLock, acquire, assert_fence, heartbeat, identifier, release
+from .lease import (FencingToken, LeaseUnavailable, ProcessLock, acquire, assert_fence, heartbeat,
+                    identifier, release, require_scheduler_enabled)
 from .models import JobAttempt, JobBatch, JobDefinition, JobRun, SystemSetting
 
 
@@ -323,6 +324,14 @@ def reconcile_pending(definition_id, token, *, startup=False, run_id=None):
     return run_short_write(reconcile, idempotent=True, max_attempts=3)
 
 
+def verify_scheduler_database():
+    require_scheduler_enabled()
+    if connections['default'].vendor == 'postgresql':
+        from pam.config.postgresql_preflight import verify_local_database
+
+        verify_local_database()
+
+
 class SchedulerRuntime:
     """No listeners or web hooks. Handlers are explicitly registered reviewed code."""
     def __init__(self, *, handlers=None, ttl_seconds=30, heartbeat_seconds=5, log_path=None):
@@ -344,12 +353,13 @@ class SchedulerRuntime:
     def prepare(self):
         from .health import log_event
         from pathlib import Path
-        database = connections["default"].settings_dict["NAME"]
-        if (Path(database).absolute().parent / "RESTORE_DISABLED.json").exists():
+        verify_scheduler_database()
+        db = connections["default"]
+        if db.vendor == "sqlite" and (Path(db.settings_dict["NAME"]).absolute().parent / "RESTORE_DISABLED.json").exists():
             raise LeaseUnavailable("An isolated restore cannot run scheduled jobs.")
         # DB must exist and migrations must have been explicitly applied by the
         # operator; startup never creates/migrates a database.
-        self._lock = ProcessLock.for_database(database)
+        self._lock = ProcessLock.for_connection(db)
         self._lock.__enter__()
         try:
             self.token = self.storage.write(lambda: acquire(uuid.uuid4().hex, ttl_seconds=self.ttl_seconds))
@@ -437,8 +447,8 @@ class SchedulerRuntime:
             context = self.storage.write(lambda: begin_run(job.id, run.scheduled_slot, self.token,
                 versions=run.version_bindings, check_schedule=True, startup=startup))
         except (VersionChanged, RunUnavailable) as exc:
-            # An operator may advance versions between the selection and BEGIN
-            # IMMEDIATE. Recheck this exact still-pending run under the fence;
+            # An operator may advance versions before the writer lock is acquired.
+            # Recheck this exact still-pending run under the fence;
             # earlier valid rows must not hide it behind a bounded page.
             # Persist recovery refusal and defer to the next tick;
             # one obsolete run must not terminate the entire startup process.

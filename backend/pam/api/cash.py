@@ -5,7 +5,7 @@ from .metrics import metric
 from pam.accounts.api import _body, endpoint
 from pam.accounts.cashflow import record_cashflow
 from django.http import JsonResponse
-from django.db import transaction
+from pam.core.transactions import read_transaction
 
 
 @asset_get()
@@ -56,7 +56,7 @@ def command_context(request):
     from .metrics import scaled_fact
     if request.GET:
         raise ConfirmationError()
-    with transaction.atomic():
+    with read_transaction():
         events = list(CashflowEvent.objects.filter(owner=request.user).order_by('published_generation')
             .values('id', 'kind', 'simulation_id', 'plan_id', 'plan_revision_id')[:MAX_EVENTS + 1])
         if len(events) > MAX_EVENTS:
@@ -117,7 +117,7 @@ def calibration_context(request):
     from pam.accounts.errors import ConfirmationError
     if request.GET:raise ConfirmationError()
     today=datetime.now(ZoneInfo('Asia/Shanghai')).date()
-    with transaction.atomic():
+    with read_transaction():
         data=context(period=today.strftime('%Y-%m'),actor=request.user)
         financial=FinancialStateRevision.objects.filter(owner=request.user).order_by('-published_generation').first()
         payload=financial.payload if financial else {}

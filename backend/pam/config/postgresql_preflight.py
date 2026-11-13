@@ -1,0 +1,72 @@
+"""Verify the local PostgreSQL schema before running migrated business paths."""
+
+from django.db import connection, transaction
+from django.db.migrations.loader import MigrationLoader
+
+from pam.market.postgresql import validate_durable_connection, verify_market_capability_function
+
+
+def verify_local_database():
+    from pam.core.postgresql_guards import verify_postgresql_guards
+
+    if connection.vendor != "postgresql" or connection.in_atomic_block:
+        raise ValueError("The PostgreSQL preflight requires a fresh PostgreSQL transaction.")
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            cursor.execute("""
+                SELECT host(inet_server_addr()), inet_server_port(), current_database(),
+                       current_user, current_setting('server_version_num')::integer, pg_is_in_recovery()
+            """)
+            address, port, name, user, version, standby = cursor.fetchone()
+            if (address != "127.0.0.1" or port != int(connection.settings_dict["PORT"])
+                    or name != connection.settings_dict["NAME"] or user != connection.settings_dict["USER"]
+                    or version < 160000 or standby):
+                raise ValueError("The PostgreSQL rehearsal database identity differs.")
+            cursor.execute("""
+                SELECT NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls),
+                       NOT EXISTS (SELECT 1 FROM pg_auth_members WHERE member=r.oid),
+                       NOT has_schema_privilege(current_user, 'public', 'CREATE'),
+                       NOT has_schema_privilege(current_user, 'pam_private', 'USAGE'),
+                       NOT pg_has_role(current_user, d.datdba, 'MEMBER'),
+                       NOT has_database_privilege(current_user, current_database(), 'CREATE'),
+                       NOT has_database_privilege(current_user, current_database(), 'TEMP'),
+                       NOT EXISTS (
+                           SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                           WHERE n.nspname='public' AND c.relkind IN ('r','p')
+                             AND (pg_has_role(current_user, c.relowner, 'MEMBER')
+                                  OR has_table_privilege(current_user, c.oid, 'TRUNCATE,TRIGGER'))
+                       ),
+                       NOT EXISTS (
+                           SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                           WHERE n.nspname='public' AND c.relkind='S'
+                             AND (c.relowner=r.oid OR has_sequence_privilege(current_user, c.oid, 'UPDATE'))
+                       ),
+                       NOT EXISTS (
+                           SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
+                           WHERE n.nspname IN ('public','pam_private') AND p.proowner=r.oid
+                       )
+                FROM pg_roles r CROSS JOIN pg_database d
+                WHERE r.rolname=current_user AND d.datname=current_database()
+            """)
+            if cursor.fetchone() != (True,) * 10:
+                raise ValueError("The PostgreSQL application role can alter its protection boundary.")
+            cursor.execute("""
+                SELECT conname FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace
+                WHERE n.nspname='public' AND NOT convalidated LIMIT 1
+            """)
+            if cursor.fetchone() is not None:
+                raise ValueError("Unvalidated PostgreSQL constraint.")
+        loader = MigrationLoader(connection)
+        loader.check_consistent_history(connection)
+        if loader.applied_migrations.keys() != loader.disk_migrations.keys():
+            raise ValueError("The PostgreSQL migration history differs from the local code.")
+        expected = {
+            model._meta.db_table for model in loader.project_state().apps.get_models(include_auto_created=True)
+            if model._meta.can_migrate(connection)
+        } | {"django_migrations"}
+        if set(connection.introspection.table_names()) != expected:
+            raise ValueError("The PostgreSQL table inventory differs from the migration graph.")
+        validate_durable_connection(connection)
+        verify_market_capability_function(connection)
+        return verify_postgresql_guards(connection)

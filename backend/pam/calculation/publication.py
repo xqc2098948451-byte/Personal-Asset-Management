@@ -79,7 +79,7 @@ def _check_generations(capture, manifest):
 
 
 def _prepare(calculation, capture):
-    """Serialization/hash preparation is outside the SQLite writer boundary."""
+    """Serialization/hash preparation is outside the database writer boundary."""
     identity = uuid4()
     manifest = json.loads(capture.manifest)
     risk = calculation.risk
@@ -135,6 +135,9 @@ def publish(calculation, *, owners, job_context=None):
     replayed = False
     def write():
         nonlocal previous_capture, published, replayed
+        # commit_batch can retry a rolled-back callback. Derive these from the
+        # current attempt before recording any post-commit protection work.
+        previous_capture, published, replayed = None, None, False
         if job_context is not None:
             _check_context(job_context)
         _check_generations(capture, manifest)
@@ -184,13 +187,14 @@ def publish(calculation, *, owners, job_context=None):
     else:
         commit_batch(job_context, 'valuation-' + capture.input_hash,
             {'input_hash': capture.input_hash, 'context_hash': capture.context_hash}, write)
-        if published is None:
-            published = ValuationRun.objects.get(owner_id=capture.owner_id, input_hash=capture.input_hash,
-                context_hash=capture.context_hash, data_generation=capture.generation)
-            replayed = True
-            if published.capture_id != capture.pk:
-                run_short_write(lambda: CaptureClosure.objects.get_or_create(capture=capture,
-                    defaults={'reason': 'IDEMPOTENT_JOB_BATCH_DUPLICATE'}))
+        committed = ValuationRun.objects.get(owner_id=capture.owner_id,
+            strategy_version_id=capture.strategy_version_id, data_generation=capture.generation,
+            valuation_date=capture.valuation_date, context_hash=capture.context_hash, input_hash=capture.input_hash)
+        if published is None or published.pk != committed.pk:
+            previous_capture, published, replayed = None, committed, True
+        if replayed and published.capture_id != capture.pk and not CaptureClosure.objects.filter(capture=capture).exists():
+            run_short_write(lambda: CaptureClosure.objects.get_or_create(capture=capture,
+                defaults={'reason': 'IDEMPOTENT_JOB_BATCH_DUPLICATE'}))
     # This code is reached only after the root publication/checkpoint committed.
     # Release failures retain excess protection and cannot undo durable history.
     pending = False

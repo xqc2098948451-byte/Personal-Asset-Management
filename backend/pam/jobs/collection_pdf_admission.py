@@ -27,6 +27,14 @@ def _lock_path(database):
     return path.with_name(path.name + '.collection-pdf.lock')
 
 
+def _connection_lock_path(connection):
+    if connection.vendor == 'postgresql':
+        from .postgresql_runtime import collection_data_root
+
+        return collection_data_root() / '.collection-pdf.lock'
+    return _lock_path(connection.settings_dict['NAME'])
+
+
 @contextmanager
 def _process_lock(path):
     """ProcessLock's nonblocking byte/flock pattern, with safe file opening."""
@@ -82,7 +90,7 @@ def pdf_admission(timeout):
     check()
     if connection.in_atomic_block:
         raise ValueError('COLLECTION_PDF_TRANSACTION')
-    path = _lock_path(connection.settings_dict['NAME'])
+    path = _connection_lock_path(connection)
     while True:
         check()
         with _process_lock(path) as acquired:

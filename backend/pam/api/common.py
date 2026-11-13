@@ -6,7 +6,7 @@ import json
 import re
 
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError
 from django.http import JsonResponse
 
 from pam.accounts.models import AccountConfirmation
@@ -15,6 +15,7 @@ from pam.authentication.owner import is_owner
 from pam.calculation.models import ValuationRun
 from pam.calculation.publication import CurrentAssessmentView
 from pam.core.errors import PersistenceError
+from pam.core.transactions import read_transaction
 from .metrics import ASSET_READ_SCHEMA_VERSION, public_value
 
 
@@ -38,7 +39,7 @@ class CurrentAssetReadContext:
 
     @classmethod
     def load(cls, owner_id):
-        """Caller holds transaction.atomic through all materialization/serialization."""
+        """Caller holds one read snapshot through all materialization/serialization."""
         view = CurrentAssessmentView(owner_id).get()
         if view is None:
             raise AssetReadError('CURRENT_ASSESSMENT_UNAVAILABLE', 503)
@@ -153,9 +154,7 @@ def owner_get(*, selectors=(), paginated=False):
                 cached = cached_response(request, query)
                 if cached is not None:
                     return cached
-                # SQLite's existing transaction policy is retained. All reads,
-                # including public current-source pointers, finish in this snapshot.
-                with transaction.atomic():
+                with read_transaction():
                     body = reader(request.user.pk, query)
                 body['request_id'] = request.request_id
                 response = JsonResponse(body)

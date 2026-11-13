@@ -10,7 +10,7 @@ from django.views.decorators.csrf import csrf_protect
 from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.core.errors import PersistenceError, StaleGeneration
-from pam.core.transactions import read_generation
+from pam.core.transactions import read_generation, read_transaction
 from pam.strategy.service import current_activation
 from .confirmation import ARCHIVE, commit, context, preview, serialize_confirmation
 from .errors import ConfirmationError
@@ -95,10 +95,9 @@ def confirmation_preview(request):
 
 @endpoint("POST")
 def investment_preview(request):
-    from django.db import transaction
     from .investment_settlement import build_candidate
     body = _body(request, {'module', 'holding_id', 'instrument_code', 'bucket', 'kind', 'quantity', 'amount', 'as_of', 'base_generation'})
-    with transaction.atomic():
+    with read_transaction():
         candidate, bases = build_candidate(body, request.user)
         result = preview(candidate=candidate, base_revisions=bases, base_generation=body['base_generation'],
                          actor=request.user, session_key=request.session.session_key)

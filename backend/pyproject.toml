@@ -21,6 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+postgresql = ["psycopg[binary]==3.3.9"]
 test = [
     "pytest==9.1.1",
     "pytest-django==4.14.0",
@@ -31,6 +32,7 @@ include = ["pam*"]
 
 [tool.setuptools.package-data]
 "pam.market" = ["data/*.json"]
+"pam.core" = ["data/*.json"]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "pam.config.settings"

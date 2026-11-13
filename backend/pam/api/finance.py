@@ -3,6 +3,7 @@ from pam.accounts.api import endpoint, _body, _response
 from pam.accounts.errors import ConfirmationError
 from pam.accounts.financial_state import save_financial_state
 from pam.accounts.financial_models import FinancialStateRevision
+from pam.core.transactions import read_transaction
 
 
 def serialize(row):
@@ -19,10 +20,9 @@ def state(request):
     from pam.accounts.dca_schedule import capture_budget
     from pam.accounts.cashflow import snapshot_cashflow
     day=datetime.now(ZoneInfo('Asia/Shanghai')).date()
-    from django.db import transaction
     from pam.accounts.models import CashPosition,CashPositionRevision
     from pam.accounts.confirmation import current_revision
-    with transaction.atomic():
+    with read_transaction():
         row=FinancialStateRevision.objects.filter(owner=request.user).order_by('-published_generation').first()
         fixed=[]
         for position in CashPosition.objects.filter(owner=request.user):

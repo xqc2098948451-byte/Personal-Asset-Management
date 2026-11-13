@@ -2,9 +2,10 @@
 from copy import deepcopy
 from datetime import datetime, timedelta
 
-from django.db import transaction
 from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
+
+from pam.core.transactions import read_transaction
 
 from .display_snapshot_registry import get_spec, resolve_spec
 from .display_snapshots import digest, enabled, read_snapshot
@@ -49,7 +50,7 @@ def cached_response(request, query):
     metadata = dict(found.metadata)
     if spec.mixed:
         from .common import CurrentAssetReadContext
-        with transaction.atomic():
+        with read_transaction():
             ctx = CurrentAssetReadContext.load(request.user.pk)
             data = bind_public(body['data'], ctx, spec.mixed)
             body = {**body, **ctx.envelope(data)}

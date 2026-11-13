@@ -5,7 +5,7 @@ import json
 import re
 
 from django.core.exceptions import RequestDataTooBig, ValidationError
-from django.db import IntegrityError, OperationalError, transaction
+from django.db import IntegrityError, OperationalError
 from django.http import JsonResponse
 from django.urls import path
 from django.views.decorators.csrf import csrf_protect
@@ -13,7 +13,7 @@ from django.views.decorators.csrf import csrf_protect
 from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.core.errors import PersistenceError, StaleGeneration
-from pam.core.transactions import read_generation
+from pam.core.transactions import read_generation, read_transaction
 from .errors import StrategyError
 from .models import StrategyVersion
 from .service import (create_version, current_activation, preview, serialize_activation,
@@ -106,7 +106,7 @@ def strategies(request):
     if not 1 <= limit <= 100:
         raise StrategyError("INVALID_REQUEST")
     # A short consistent DB read snapshot; no generation or domain records are changed.
-    with transaction.atomic():
+    with read_transaction():
         versions = StrategyVersion.objects.select_related("goal").prefetch_related("parameters", "activations")
         data = [serialize_version(version) for version in versions[offset:offset + limit]]
         return _response(request, data, generation=read_generation(),
@@ -115,7 +115,7 @@ def strategies(request):
 
 @endpoint("GET")
 def strategy_current(request):
-    with transaction.atomic():
+    with read_transaction():
         activation = current_activation()
         return _response(request, serialize_version(activation.strategy_version),
             strategy_version_id=activation.strategy_version_id, generation=read_generation(),
@@ -124,7 +124,7 @@ def strategy_current(request):
 
 @endpoint("GET")
 def strategy_detail(request, version_id):
-    with transaction.atomic():
+    with read_transaction():
         try:
             version = StrategyVersion.objects.get(pk=version_id)
         except StrategyVersion.DoesNotExist:

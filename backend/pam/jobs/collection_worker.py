@@ -15,7 +15,7 @@ from .collection_dispatch import ProcessSupervisor
 from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
 from .models import JobDefinition,JobRun
 from .scheduler import (SchedulerRuntime,JobContext,JobRunRef,JobOutcome,begin_run,
-    finish_run,recover_interrupted,reconcile_pending,_check_context,RunUnavailable)
+    finish_run,recover_interrupted,reconcile_pending,_check_context,RunUnavailable,verify_scheduler_database)
 
 _entry=None
 
@@ -74,7 +74,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
     def guard(self):
         from .trial_runtime import _metric_progress_scope,validate_trial_definitions
         from pam.core.transactions import _is_lock_error
-        # These checks only read policy. Retry the entire boundary on SQLite
+        # These checks only read policy. Retry the entire boundary on database
         # contention; never retry mutations or accept unverified admission.
         for attempt in range(3):
             try:
@@ -88,10 +88,11 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 time.sleep(.05)
 
     def prepare(self):
+        verify_scheduler_database()
         self.guard()
         expected={r['job_key']for r in scope.expected_rows()if r['enabled']}
         if set(self.handlers)!=expected:raise ValueError('COLLECTION_HANDLER_SET')
-        self._lock=ProcessLock.for_database(connection.settings_dict['NAME']);self._lock.__enter__()
+        self._lock=ProcessLock.for_connection(connection);self._lock.__enter__()
         try:
             self.token=acquire(__import__('uuid').uuid4().hex,ttl_seconds=self.ttl_seconds)
             heartbeat(self.token,ttl_seconds=self.ttl_seconds)
@@ -205,6 +206,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             del self._finished_workers[lane], self.running[lane], self.running_slots[lane]
 
     def run_worker(self):
+        verify_scheduler_database()
         packet=json.loads(self.packet)
         if set(packet)!={'run_id','owner','generation'}or type(packet['owner'])is not str or type(packet['generation'])is not int:
             raise ValueError('COLLECTION_WORKER_PACKET')

@@ -5,11 +5,10 @@ from datetime import date
 import hmac
 from uuid import UUID, uuid4
 
-from django.db import transaction
 from pam.authentication.owner import is_owner
 from pam.core.audit import record_audit
 from pam.core.references import EntityRef
-from pam.core.transactions import bump_generation, read_generation, run_short_write
+from pam.core.transactions import bump_generation, read_generation, read_transaction, run_short_write
 from pam.core.values import utc_now, utc_text
 from . import challenge, bonds, cash
 from .errors import ConfirmationError
@@ -95,7 +94,7 @@ def context(*, module, period, actor):
     module_period(module, period)
     if not is_owner(actor):
         raise ConfirmationError("OWNER_REQUIRED", 403)
-    with transaction.atomic():
+    with read_transaction():
         if module == "cash":
             return cash.context(period=period, actor=actor)
         is_bond = module == "bond"
@@ -283,7 +282,7 @@ def _binding(candidate, bases, generation, preview_id, content_hash, high, actor
 def preview(*, candidate, base_revisions, base_generation, actor, session_key, purpose=MANUAL):
     normalized = normalize_candidate(candidate, archive=purpose == ARCHIVE)
     bases = normalize_bases(base_revisions, base_generation, module=normalized["module"])
-    with transaction.atomic():
+    with read_transaction():
         summary, high, _, _, _, _ = resolve(normalized, bases, actor, check_current=True)
         if 'cash_settlement' in normalized:
             from .investment_settlement import validate_settlement, public_effect

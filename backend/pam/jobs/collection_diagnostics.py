@@ -99,6 +99,8 @@ def enabled():
 
 def error_code(exc, *, default="UNCLASSIFIED"):
     for error in (exc, exc.__cause__):
+        if getattr(error, "sqlstate", None) in {"55P03", "40P01", "40001"}:
+            return "DB_LOCKED"
         number = getattr(error, "sqlite_errorcode", None)
         if type(number) is int and number & 0xFF in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
             return "DB_LOCKED"

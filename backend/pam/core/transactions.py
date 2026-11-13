@@ -2,6 +2,7 @@
 
 import sqlite3
 import time
+from contextlib import contextmanager
 from contextvars import ContextVar
 
 from django.db import connections, transaction, OperationalError
@@ -13,6 +14,7 @@ from .errors import GenerationOverflow, PersistenceBusy, PersistenceError, Stale
 from .values import INT64_MAX, utc_now
 
 MAX_WRITE_ATTEMPTS = 3
+POSTGRESQL_LOCK_TIMEOUT_SECONDS = 5
 _short_write_root = ContextVar('core_short_write_root', default=None)
 
 
@@ -36,17 +38,48 @@ def _validate_generation(expected):
 
 
 def _is_lock_error(error):
-    code = getattr(error.__cause__, "sqlite_errorcode", None)
+    cause = error.__cause__
+    if getattr(cause, "sqlstate", None) in {"55P03", "40P01", "40001"}:
+        return True
+    code = getattr(cause, "sqlite_errorcode", None)
     return code is not None and (code & 0xFF) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}
 
 
+def lock_transaction_writes(*, using="default"):
+    """Obtain the PostgreSQL writer lock before the first business read or write."""
+    conn = _connection(using)
+    if not conn.in_atomic_block:
+        raise ValueError("Writer locking requires an active transaction.")
+    if conn.vendor == "postgresql" and _short_write_root.get() != (conn, conn.atomic_blocks[0]):
+        from .postgresql_guards import lock_postgresql_guard_writes
+
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT pg_catalog.set_config('lock_timeout', %s, true)",
+                           [f"{POSTGRESQL_LOCK_TIMEOUT_SECONDS}s"])
+        lock_postgresql_guard_writes(conn)
+
+
+@contextmanager
+def read_transaction(*, using="default"):
+    """Keep multi-query reads on one snapshot; nested reads inherit their transaction."""
+    conn = _connection(using)
+    root = not conn.in_atomic_block and conn.get_autocommit()
+    with transaction.atomic(using=using):
+        if root and conn.vendor == "postgresql":
+            with conn.cursor() as cursor:
+                cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
+        yield
+
+
 def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0.01, using="default"):
-    """Root BEGIN IMMEDIATE transaction, rollback before retry, at most 3 attempts.
+    """Serialize root business writes and roll back before a bounded retry.
 
     A retry opt-in is an assertion by the caller that the callback is DB-only and
     replay-safe after a full rollback. Commit hooks are prohibited: execute follow-up
     work after this function returns. No retry on CAS/validation/non-lock errors.
-    Each attempt uses the configured busy timeout (5s by default); delay <= 0.1s.
+    SQLite uses BEGIN IMMEDIATE. PostgreSQL acquires the guard transaction lock
+    before any business reads, including read-then-write and absent-row checks.
+    Each attempt bounds lock waiting (5s by default); delay <= 0.1s.
     Persist business idempotency keys in the owning WU; this is not request deduplication.
     """
     conn = _connection(using)
@@ -58,17 +91,27 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
         raise ValueError("Retry requires explicit idempotent mutation.")
     if type(retry_delay) not in {int, float} or not 0 <= retry_delay <= 0.1:
         raise ValueError("Invalid bounded retry delay.")
-    name = str(conn.settings_dict["NAME"])
-    if conn.vendor != "sqlite" or name == ":memory:" or "mode=memory" in name:
-        raise ValueError("Core requires disk SQLite.")
-    if conn.settings_dict.get("OPTIONS", {}).get("transaction_mode") != "IMMEDIATE":
-        raise ValueError("Core requires BEGIN IMMEDIATE.")
+    if conn.vendor == "sqlite":
+        name = str(conn.settings_dict["NAME"])
+        options = conn.settings_dict.get("OPTIONS", {})
+        if name == ":memory:" or "mode=memory" in name:
+            raise ValueError("Core requires disk SQLite.")
+        if options.get("transaction_mode") != "IMMEDIATE":
+            raise ValueError("Core requires BEGIN IMMEDIATE.")
+        lock_timeout = options.get("timeout", 5)
+    elif conn.vendor == "postgresql":
+        lock_timeout = POSTGRESQL_LOCK_TIMEOUT_SECONDS
+    else:
+        raise ValueError("Unsupported core database backend.")
     tracing = diagnostics_enabled()
     for attempt in range(max_attempts):
         phase = "transaction_begin"
         started = time.monotonic() if tracing else 0
         try:
+            if not conn.get_autocommit():
+                raise ValueError("Short write requires an outermost transaction boundary.")
             with transaction.atomic(using=using, durable=True):
+                lock_transaction_writes(using=using)
                 phase = "transaction_write"
                 marker = _short_write_root.set((conn, conn.atomic_blocks[0]))
                 try:
@@ -89,11 +132,11 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
             retry = locked and attempt + 1 < max_attempts
             if retry and (worker := collection_worker_context()) is not None:
                 remaining = (worker[2] - utc_now()).total_seconds()
-                timeout = conn.settings_dict.get('OPTIONS', {}).get('timeout', 5)
-                retry = remaining > timeout + retry_delay
+                retry = remaining > lock_timeout + retry_delay
             if tracing:
                 record(phase, "RETRY" if retry else "FAILED",
-                       code=error_code(exc), elapsed_ms=int((time.monotonic() - started) * 1000),
+                       code="DB_LOCKED" if locked else error_code(exc),
+                       elapsed_ms=int((time.monotonic() - started) * 1000),
                        sqlite_code=getattr(exc.__cause__, "sqlite_errorcode", None), retry=attempt)
             if not locked:
                 raise
@@ -122,6 +165,7 @@ def compare_generation(expected, *, using="default"):
     _validate_generation(expected)
     if not _connection(using).in_atomic_block:
         raise ValueError("Generation comparison requires the saving transaction.")
+    lock_transaction_writes(using=using)
     if read_generation(using=using) != expected:
         raise StaleGeneration()
 
@@ -132,6 +176,7 @@ def bump_generation(expected=None, *, using="default"):
         _validate_generation(expected)
 
     def bump():
+        lock_transaction_writes(using=using)
         rows = SystemState.objects.using(using).filter(pk=SYSTEM_STATE_ID, data_generation__lt=INT64_MAX)
         if expected is not None:
             rows = rows.filter(data_generation=expected)

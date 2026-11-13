@@ -483,15 +483,17 @@ class RetentionService:
         if not self._matches(decision, fresh):
             return False
         identity = UUID(decision.identity).hex
+        sql_identity = UUID(decision.identity) if connection.vendor == 'postgresql' else identity
         references = list(BodyReference.objects.filter(observation_id=decision.identity).values_list("id", flat=True))
         with _permit(("observation", identity), *(("reference", ref.hex) for ref in references)):
             with connection.cursor() as cursor:
-                cursor.execute("DELETE FROM market_bodyreference WHERE observation_id=%s", [identity])
-                cursor.execute("DELETE FROM market_observation WHERE id=%s", [identity])
+                cursor.execute("DELETE FROM market_bodyreference WHERE observation_id=%s", [sql_identity])
+                cursor.execute("DELETE FROM market_observation WHERE id=%s", [sql_identity])
                 deleted = cursor.rowcount == 1
-                cursor.execute("PRAGMA foreign_key_check")
-                if cursor.fetchall():
-                    raise ValueError("Retention produced a foreign-key integrity failure.")
+                if connection.vendor == 'sqlite':
+                    cursor.execute("PRAGMA foreign_key_check")
+                    if cursor.fetchall():
+                        raise ValueError("Retention produced a foreign-key integrity failure.")
         return deleted
 
     def prune_body(self, decision):
@@ -605,10 +607,14 @@ class RetentionService:
             raise ValueError("Body finalization requires the publishing transaction.")
         if not isinstance(receipt, PreparedBodyPrune) or self._active_prunes.get(id(receipt)) is not receipt:
             raise ValueError("An active service-issued prune receipt is required.")
-        with connection.cursor() as cursor:
-            cursor.execute('PRAGMA synchronous')
-            if cursor.fetchone()[0] != 3:
-                raise ValueError('Durable body finalization requires synchronous EXTRA.')
+        if connection.vendor == 'postgresql':
+            from .postgresql import validate_durable_connection
+            validate_durable_connection(connection)
+        else:
+            with connection.cursor() as cursor:
+                cursor.execute('PRAGMA synchronous')
+                if cursor.fetchone()[0] != 3:
+                    raise ValueError('Durable body finalization requires synchronous EXTRA.')
         body = RawBody.objects.get(pk=receipt.body_hash)
         if self._receipt(body) != receipt or body.availability != "PRUNING":
             raise ValueError("Body intent fencing mismatch.")

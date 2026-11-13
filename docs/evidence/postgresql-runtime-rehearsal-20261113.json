@@ -1,0 +1,68 @@
+{
+  "recorded_on": "2026-11-13",
+  "scope": "local_synthetic_rehearsal",
+  "base_commit": "875069f",
+  "postgresql_version": "16.15",
+  "sqlite_copy": {
+    "tables": 134,
+    "rows": 829,
+    "migration_history_verified": true
+  },
+  "protection": {
+    "sqlite_rules": 684,
+    "prepared_predicates": 324,
+    "postgresql_triggers": 919,
+    "least_privilege_startup": "PASS",
+    "catalog_tamper_detection": "PASS",
+    "concurrent_same_host_cooldown": "PASS"
+  },
+  "business": {
+    "holding_commit_and_replay": "PASS",
+    "valuation_publish_replay_and_stale_rejection": "PASS",
+    "system_health_read": "PASS",
+    "fund_nav_adapter_scheduler_mock_http": "PASS",
+    "single_checkpoint_and_source_attempt": "PASS",
+    "competing_scheduler_and_stale_fence_rejected": "PASS",
+    "source_budget_duplicate_reservation_rejected": "PASS",
+    "business_write_isolation": "serialized",
+    "real_source_requests": 0
+  },
+  "encrypted_restore": {
+    "state": "VERIFIED",
+    "target": "independent_empty_local_database",
+    "tables": 136,
+    "rows": 1020,
+    "columns": 1122,
+    "constraints": 585,
+    "indexes": 470,
+    "functions": 287,
+    "triggers": 919,
+    "sequences": 9,
+    "object_permission_rows": 2104,
+    "evidence_bodies": 2,
+    "application_readback": "PASS",
+    "application_write_denied_after_readonly_grant": "PASS",
+    "scheduler_disabled": "PASS"
+  },
+  "rollback": {
+    "before_postgresql_write_admission": "SQLITE_ROLLBACK_ELIGIBLE",
+    "application_connect_before_admission": "DENIED",
+    "connect_grant_and_durable_receipt": "SAME_TRANSACTION",
+    "frozen_sqlite_business_readback": "PASS",
+    "after_postgresql_writes": "POSTGRESQL_RECONCILIATION_REQUIRED"
+  },
+  "targeted_tests": {
+    "postgresql_business": 9,
+    "postgresql_guard_file": 5,
+    "guard_and_sqlite_persistence_group": 47,
+    "sqlite_business_group": 127,
+    "encrypted_backup": 4
+  },
+  "server": {
+    "read_only_observed": true,
+    "web_caddy_scheduler": "ACTIVE",
+    "postgresql_16_standard_binary_present": false,
+    "existing_ssh_role_can_install_system_packages": false,
+    "cutover": "PENDING"
+  }
+}

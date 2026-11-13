@@ -1,4 +1,4 @@
-"""Canonical host lock plus SQLite CAS lease and monotonically increasing fencing."""
+"""Scheduler process lock, durable CAS lease and monotonically increasing fencing."""
 
 from dataclasses import dataclass
 from datetime import timedelta
@@ -6,13 +6,16 @@ import os
 from pathlib import Path
 import re
 
+from django.conf import settings
 from django.db import connection
 from django.db.models import F
 from django.utils import timezone
 
-from pam.core.transactions import run_short_write
+from pam.core.transactions import lock_transaction_writes, run_short_write
 from pam.core.values import INT64_MAX
 from .models import SchedulerLease, SchedulerHeartbeat
+
+POSTGRESQL_SCHEDULER_LOCK = 734091729156225714
 
 
 class LeaseUnavailable(RuntimeError):
@@ -44,6 +47,7 @@ class FencingToken:
 def assert_fence(token):
     if not connection.in_atomic_block:
         raise ValueError("Fencing must be checked in the publishing transaction.")
+    lock_transaction_writes()
     if not isinstance(token, FencingToken) or not SchedulerLease.objects.filter(
             pk=1, owner=token.owner, generation=token.generation, expires_at__gt=timezone.now()).exists():
         raise FenceLost("Scheduler fence is no longer valid.")
@@ -86,6 +90,11 @@ def release(token):
     return run_short_write(relinquish, idempotent=True, max_attempts=3)
 
 
+def require_scheduler_enabled():
+    if connection.vendor == "postgresql" and getattr(settings, "PAM_PG_SCHEDULER_ENABLED", False) is not True:
+        raise LeaseUnavailable("PostgreSQL scheduler requires explicit local rehearsal admission.")
+
+
 class ProcessLock:
     """OS-held byte/flock lock; a killed process releases it without deleting history."""
     def __init__(self, path):
@@ -96,6 +105,12 @@ class ProcessLock:
     def for_database(cls, database):
         database = Path(database).resolve(strict=True)
         return cls(database.with_name(database.name + ".scheduler.lock"))
+
+    @classmethod
+    def for_connection(cls, db):
+        if db.vendor == "postgresql":
+            return _PostgreSQLProcessLock(db)
+        return cls.for_database(db.settings_dict["NAME"])
 
     def __enter__(self):
         if self._file is not None:
@@ -130,3 +145,32 @@ class ProcessLock:
                 fcntl.flock(self._file.fileno(), fcntl.LOCK_UN)
             self._file.close()
             self._file = None
+
+
+class _PostgreSQLProcessLock:
+    """Hold a DB-scoped session lock on a dedicated connection outside the ORM."""
+    def __init__(self, db):
+        self._db = db
+        self._session = None
+
+    def __enter__(self):
+        if self._session is not None:
+            raise LeaseUnavailable("Process lock is already held.")
+        with self._db.wrap_database_errors:
+            session = self._db.Database.connect(**self._db.get_connection_params())
+        try:
+            session.autocommit = True
+            with self._db.wrap_database_errors, session.cursor() as cursor:
+                cursor.execute("SELECT pg_catalog.pg_try_advisory_lock(%s)", (POSTGRESQL_SCHEDULER_LOCK,))
+                if not cursor.fetchone()[0]:
+                    raise LeaseUnavailable("Another scheduler holds the process lock.")
+        except BaseException:
+            session.close()
+            raise
+        self._session = session
+        return self
+
+    def __exit__(self, *args):
+        if self._session is not None:
+            self._session.close()
+            self._session = None

@@ -39,6 +39,13 @@ class StorageHealth:
             return error.category
         if isinstance(error, PersistenceBusy):
             return "DB_LOCKED"
+        sqlstate = getattr(error.__cause__, "sqlstate", None)
+        if sqlstate in {"55P03", "40P01", "40001"}:
+            return "DB_LOCKED"
+        if sqlstate == "53100":
+            return "DISK_FULL"
+        if sqlstate in {"25006", "42501", "58030"}:
+            return "DB_IO_ERROR"
         code = getattr(error.__cause__, "sqlite_errorcode", None)
         if code is not None:
             code &= 0xFF
@@ -114,10 +121,15 @@ def read_health(*, storage=None, heartbeat_deadline_seconds=15):
             "error_category": latest.error_category or None, "counts": latest.result or None,
             "checkpoint": latest.checkpoint or None, "version_bindings": latest.version_bindings,
         }
-        try:
-            size = Path(connection.settings_dict["NAME"]).stat().st_size
-        except OSError:
-            size = None
+        if connection.vendor == 'postgresql':
+            with connection.cursor() as cursor:
+                cursor.execute("SELECT pg_database_size(current_database())")
+                size = cursor.fetchone()[0]
+        else:
+            try:
+                size = Path(connection.settings_dict["NAME"]).stat().st_size
+            except OSError:
+                size = None
         return HealthSummary(storage.category, scheduler,
             "UNKNOWN" if latest is None else ("WARNING" if latest.status == "FAILED" else latest.status),
             None if maintenance is None else {"event": maintenance.event, "release_ref": maintenance.release_ref,

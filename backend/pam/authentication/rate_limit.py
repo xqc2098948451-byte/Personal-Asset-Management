@@ -1,4 +1,4 @@
-"""SQLite-persisted owner-account and REMOTE_ADDR limits, serialized across processes."""
+"""Database-persisted owner-account and REMOTE_ADDR limits, serialized across processes."""
 
 from datetime import timedelta
 import math
@@ -11,6 +11,7 @@ from django.views.decorators.debug import sensitive_variables
 
 from pam.authentication.models import LoginAttempt
 from pam.authentication.owner import is_owner
+from pam.core.transactions import lock_transaction_writes
 
 
 @sensitive_variables("password")
@@ -21,6 +22,7 @@ def authenticate_attempt(request, username, password, current):
     dimensions = [("account", "owner", settings.PAM_LOGIN_ACCOUNT_LIMIT),
                   ("ip", source_key, settings.PAM_LOGIN_IP_LIMIT)]
     with transaction.atomic():
+        lock_transaction_writes()
         # Keep only useful IP records. Never prune an active cooldown, even with long overrides.
         retention = current - timedelta(seconds=max(86400, settings.PAM_LOGIN_FAILURE_WINDOW_SECONDS))
         LoginAttempt.objects.filter(dimension="ip", last_attempt_at__lt=retention).filter(
@@ -44,8 +46,7 @@ def authenticate_attempt(request, username, password, current):
                 bucket.save(update_fields=["failures", "cooldown_until"])
             buckets.append((bucket, limit))
 
-        # Argon2 stays inside BEGIN IMMEDIATE: attempts cannot concurrently pass a stale threshold.
-        # This is deliberately simple for one owner, with a bounded SQLite busy timeout.
+        # Keep Argon2 inside the writer boundary so concurrent attempts cannot pass a stale threshold.
         user = authenticate(request=request, username=username, password=password)
         accepted = user is not None and is_owner(user)
         for bucket, limit in buckets:

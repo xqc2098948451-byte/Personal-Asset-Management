@@ -11,6 +11,8 @@ from django.core.exceptions import ValidationError
 from django.core.management.base import CommandError
 from django.db import OperationalError, transaction
 
+from pam.core.transactions import lock_transaction_writes
+
 OWNER_USERNAME = "owner"
 
 
@@ -53,8 +55,8 @@ def change_owner_password(*, create):
         raise CommandError("Password does not meet the configured policy.") from exc
     candidate.set_password(password)
     try:
-        # SQLite BEGIN IMMEDIATE serializes the existence recheck and write, including processes.
         with transaction.atomic():
+            lock_transaction_writes()
             if create:
                 if user_model.objects.exists():
                     raise CommandError("Owner bootstrap requires an empty user store.")

@@ -146,7 +146,7 @@ def sqlite_inventory(source, models):
             raise ValueError("SQLite fixture failed integrity_check")
         if cursor.execute("PRAGMA foreign_key_check").fetchone() is not None:
             raise ValueError("SQLite fixture has foreign key errors")
-        cursor.execute("SELECT tbl_name, name, sql FROM sqlite_master WHERE type = 'trigger' ORDER BY 1, 2")
+        cursor.execute("SELECT tbl_name, name, sql FROM sqlite_master WHERE type = 'trigger' ORDER BY rowid DESC")
         triggers = cursor.fetchall()
     return triggers
 
@@ -294,10 +294,63 @@ def check_sequences(source, target, models, verify_only):
                 raise ValueError(f"Rehearsal sequence reconciliation failed: {table}")
 
 
-def copy_and_reconcile(source, models, target, triggers, verify_only):
+def transfer_migration_history(source, target, verify_only):
+    from django.db.migrations.recorder import MigrationRecorder
+
+    old = MigrationRecorder(source)
+    new = MigrationRecorder(target)
+    fields = ("id", "app", "name", "applied")
+    baseline = list(old.migration_qs.order_by("id").values_list(*fields))
+    if not verify_only:
+        new.ensure_schema()
+        new.migration_qs.bulk_create(new.Migration(**dict(zip(fields, row, strict=True))) for row in baseline)
+        with target.cursor() as cursor:
+            cursor.execute(
+                "SELECT setval(pg_get_serial_sequence('public.django_migrations','id'), %s, true)",
+                [baseline[-1][0]],
+            )
+    if list(new.migration_qs.order_by("id").values_list(*fields)) != baseline:
+        raise ValueError("Rehearsal migration history differs.")
+
+
+def configure_runtime_role(target):
+    from psycopg import sql
+
+    name = os.environ["PAM_PG_RUNTIME_ROLE"]
+    if not re.fullmatch(r"pam_rehearsal_[a-z0-9_]{1,32}", name):
+        raise ValueError("Unexpected rehearsal runtime role name.")
+    role = sql.Identifier(name)
+    database = sql.Identifier(target.settings_dict["NAME"])
+    with target.cursor() as cursor:
+        cursor.execute("""
+            SELECT rolcanlogin AND NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls),
+                   NOT pg_has_role(r.oid, d.datdba, 'MEMBER')
+            FROM pg_roles r CROSS JOIN pg_database d WHERE r.rolname=%s AND d.datname=current_database()
+        """, [name])
+        if cursor.fetchone() != (True, True):
+            raise ValueError("Unexpected rehearsal runtime role privileges.")
+        for command in (
+            sql.SQL("REVOKE CONNECT, TEMP ON DATABASE {} FROM PUBLIC").format(database),
+            sql.SQL("REVOKE CONNECT, TEMP ON DATABASE {} FROM {}").format(database, role),
+            sql.SQL("REVOKE CREATE ON SCHEMA public FROM PUBLIC"),
+            sql.SQL("GRANT USAGE ON SCHEMA public TO {}").format(role),
+            sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO {}").format(role),
+            sql.SQL("REVOKE INSERT, UPDATE, DELETE ON public.django_migrations FROM {}").format(role),
+            sql.SQL("GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO {}").format(role),
+            sql.SQL("REVOKE ALL ON public.django_migrations_id_seq FROM {}").format(role),
+        ):
+            cursor.execute(command)
+        cursor.execute("SELECT has_database_privilege(%s, current_database(), 'CONNECT')", [name])
+        if cursor.fetchone() != (False,):
+            raise ValueError("Unexpected rehearsal runtime role connection before write admission.")
+
+
+def copy_and_reconcile(source, models, target, triggers, verify_only, runtime=False):
     from django.db import transaction
 
     expected_tables = {model._meta.db_table for model in models}
+    if runtime:
+        expected_tables.add("django_migrations")
     with transaction.atomic(using="rehearsal"):
         if verify_only:
             with target.cursor() as cursor:
@@ -316,6 +369,22 @@ def copy_and_reconcile(source, models, target, triggers, verify_only):
             target.check_constraints()
         counts = reconcile(models)
         check_sequences(source, target, models, verify_only)
+        if runtime:
+            from pam.core.postgresql_guards import install_postgresql_guards, verify_postgresql_guards
+            from pam.market.postgresql import install_market_capability_function, verify_market_capability_function
+
+            if verify_only:
+                verify_market_capability_function(target)
+            else:
+                install_market_capability_function(target)
+            apply_guards = verify_postgresql_guards if verify_only else install_postgresql_guards
+            guard_count = apply_guards(target, source_triggers=triggers)
+            if guard_count != len(triggers):
+                raise ValueError("Rehearsal full protection inventory differs.")
+            transfer_migration_history(source, target, verify_only)
+            if not verify_only:
+                configure_runtime_role(target)
+            return counts, guard_count, None
         guards = tuple(unconditional_immutability(triggers))
         verify_immutability(target, guards, verify_only)
         jobs = scheduler_guards(target, triggers, verify_only)
@@ -333,7 +402,7 @@ def reconcile(models):
     return counts
 
 
-def rehearse(source_path, name, port, verify_only):
+def rehearse(source_path, name, port, verify_only, runtime=False):
     import django
     from django.conf import settings
 
@@ -345,6 +414,8 @@ def rehearse(source_path, name, port, verify_only):
     os.environ.pop("PAM_AUTH_DB_PATH", None)
     os.environ["PAM_DB_PATH"] = source_path.as_uri() + "?mode=ro"
     settings.DATABASES["default"]["OPTIONS"] = {"init_command": "PRAGMA query_only=ON;"}
+    if runtime:
+        settings.PAM_PG_CAPABILITY_KEY = os.environ["PAM_PG_CAPABILITY_KEY"]
     settings.DATABASES["rehearsal"] = deepcopy(settings.DATABASES["default"])
     settings.DATABASES["rehearsal"].update(
         ENGINE="django.db.backends.postgresql",
@@ -368,10 +439,10 @@ def rehearse(source_path, name, port, verify_only):
         if cursor.fetchone() != ("127.0.0.1", name, "pam_lab"):
             raise ValueError("Unexpected rehearsal database identity")
     with transaction.atomic(using="default"):
-        return rehearse_snapshot(source, target, verify_only)
+        return rehearse_snapshot(source, target, verify_only, runtime)
 
 
-def rehearse_snapshot(source, target, verify_only):
+def rehearse_snapshot(source, target, verify_only, runtime=False):
     from django.db.migrations.loader import MigrationLoader
 
     model_state = MigrationLoader(source).project_state()
@@ -381,15 +452,16 @@ def rehearse_snapshot(source, target, verify_only):
         key=lambda model: model._meta.db_table,
     )
     triggers = sqlite_inventory(source, models)
-    counts, immutable_guards, job_guards = copy_and_reconcile(source, models, target, triggers, verify_only)
+    counts, guard_count, job_guards = copy_and_reconcile(source, models, target, triggers, verify_only, runtime)
     return {
         "kind": "synthetic_restore_reconciliation" if verify_only else "synthetic_data_copy",
         "tables": len(counts),
         "rows": sum(counts.values()),
         "nonempty_tables": sum(count > 0 for count in counts.values()),
         "per_table_rows": counts,
-        "translated_immutable_record_update_delete_triggers": immutable_guards,
+        "translated_immutable_record_update_delete_triggers": None if runtime else guard_count,
         "translated_scheduler_triggers": job_guards,
+        "full_protection_catalog_count": guard_count if runtime else None,
         "source_sqlite_triggers": len(triggers),
         "runtime_compatibility_verified": False,
         "sqlite_trigger_inventory": [{"table": table, "name": name} for table, name, _ in triggers],
@@ -401,12 +473,13 @@ def main():
     parser.add_argument("sqlite_fixture", type=Path)
     parser.add_argument("postgres_database")
     parser.add_argument("--verify-only", action="store_true")
+    parser.add_argument("--runtime", action="store_true", help="Install and verify the complete runtime guard catalog.")
     args = parser.parse_args()
     if not re.fullmatch(r"pam_rehearsal_[a-z0-9_]{1,32}", args.postgres_database):
         parser.error("PostgreSQL database must have a pam_rehearsal_ name")
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
     try:
-        result = rehearse(args.sqlite_fixture, args.postgres_database, 55432, args.verify_only)
+        result = rehearse(args.sqlite_fixture, args.postgres_database, 55432, args.verify_only, args.runtime)
     except Exception as error:
         # PostgreSQL constraint details can include row data. Only report sanitized metadata.
         detail = str(error) if type(error) is ValueError and str(error).startswith((

@@ -113,6 +113,10 @@ def _expected(profile):
 
 
 def _database(profile):
+    if connection.vendor == 'postgresql':
+        from .postgresql_runtime import verify_trial_database
+
+        return verify_trial_database(profile)
     if Path(connection.settings_dict['NAME']).absolute() != profile.db_path:
         raise ValueError('Trial database binding differs.')
 
@@ -123,6 +127,8 @@ def validate_trial_definitions(profile, *, require_enabled=True):
     if is_all_confirmed(profile):
         validate_confirmed_source_database(profile)
     elif getattr(profile, 'schema_version', 1) == 2:
+        if connection.vendor == 'postgresql':
+            raise ValueError('PostgreSQL trial requires the confirmed-source activation binding.')
         from pam.config.trial_v2 import validate_carry_database
         validate_carry_database(profile)
     expected = _expected(profile)
@@ -699,8 +705,12 @@ def validate_confirmed_source_database(profile):
     from pam.market.fund_live_scope import enabled,effective_job,require_setting
     expected_rows=value['job_definitions']
     if enabled(profile):
-        from django.db import connection
-        require_setting(connection.connection)
+        if connection.vendor == 'postgresql':
+            from pam.market.fund_live_scope import require_live_setting
+
+            require_live_setting()
+        else:
+            require_setting(connection.connection)
         expected_rows=[effective_job(profile,item)for item in expected_rows]
     actual_rows=snapshot_trial_definitions(static=True)
     from pam.market import fund_product_summary_scope as product_scope
@@ -720,6 +730,8 @@ def validate_confirmed_source_database(profile):
 
 
 def _validate_predecessor_database(profile):
+    if connection.vendor == 'postgresql':
+        raise ValueError('PostgreSQL trial requires the confirmed-source activation binding.')
     from pam.config.trial_v2 import validate_carry_database
     return validate_carry_database(profile,predecessor=True)
 

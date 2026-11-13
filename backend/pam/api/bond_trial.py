@@ -6,7 +6,7 @@ from pam.calculation.bonds.admission import trial_admission
 from pam.calculation.bonds.budget import calculation_budget,check_budget
 from django.db.models import OuterRef,Exists
 
-from django.db import transaction
+from pam.core.transactions import read_transaction
 
 from pam.accounts.api import endpoint, _body, _response
 from pam.accounts.errors import ConfirmationError
@@ -108,7 +108,7 @@ def fingerprint(data,run_id):
 def context(request):
     if request.GET:raise ConfirmationError()
     try:
-        with trial_admission(request.user.pk,record_attempt=False),calculation_budget(),transaction.atomic():
+        with trial_admission(request.user.pk,record_attempt=False),calculation_budget(),read_transaction():
             ctx=_context(request.user.pk);data=_materialize(ctx)
         return _response(request,public_value(dict(context_hash=fingerprint(data,ctx.run_id),run_id=ctx.run_id,
             as_of=data['as_of'],benchmark=data['benchmark'],missing_holdings=data['missing']+data.get('conflicts',[]),
@@ -125,7 +125,7 @@ def calculate(request):
     if type(body['trial']) is not dict:raise ConfirmationError('INVALID_BOND_TRIAL')
     try:
         with trial_admission(request.user.pk),calculation_budget():
-            with transaction.atomic():
+            with read_transaction():
                 ctx=_context(request.user.pk);data=_materialize(ctx)
             return _calculate_bound(request,body,ctx,data)
     except (ValueError,OSError) as exc:

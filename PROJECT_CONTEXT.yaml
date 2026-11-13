@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 49,
-      "summary": "4656f54已上线独立行情服务，备份历史失败保留，上海金与伦敦金CFD自然入库，标普纳指待美盘。新费率入库待验。",
+      "revision": 50,
+      "summary": "4656f54已部署独立行情，备份历史失败保留。本机PostgreSQL净值作业通过，Linux独立调度待接。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -91,8 +91,8 @@
     },
     {
       "id": "holdings",
-      "revision": 9,
-      "summary": "体验修复01bd44c已静态发布：无估值仍可添加，异常不冒充空账户；待估值回执按用户/确认id/代次保留。公网已读验添加/筛选，正式写入仅隔离测试，History不改。",
+      "revision": 10,
+      "summary": "01bd44c已发布持仓体验。本机PostgreSQL提交、幂等、审计和代次通过。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -115,7 +115,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-13",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
@@ -125,8 +125,8 @@
     },
     {
       "id": "finance",
-      "revision": 12,
-      "summary": "金融后端、公式和捕获未改；体验UI01bd44c已发布并只读复验保存状态、试算资料与业务原因表达。真实个人金融提交未测试，来源未知、整体成本和风险边界保留。",
+      "revision": 13,
+      "summary": "01bd44c已发布体验。本机PostgreSQL估值发布、重放和陈旧拒绝通过，沿用原公式。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -151,7 +151,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-13",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
@@ -194,8 +194,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 34,
-      "summary": "账户快照锁隔离已部署，网页恢复并通过四条HTTPS回读。",
+      "revision": 35,
+      "summary": "账户快照锁隔离已部署。本机PostgreSQL一致只读和系统健康GET通过。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -232,7 +232,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-11",
+        "as_of": "2026-11-13",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
@@ -250,8 +250,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 24,
-      "summary": "存储保护已部署，日备份暂缓。PostgreSQL 本机演练通过，业务运行与加密备份待适配。",
+      "revision": 25,
+      "summary": "存储保护已部署、日备份暂缓。本机PostgreSQL加密恢复和回退条件通过，服务器分包待接。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -275,7 +275,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-11",
+        "as_of": "2026-11-13",
         "refs": [
           "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
@@ -291,8 +291,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 17,
-      "summary": "同步展示快照、备份兼容及管理公司修复。索引工具未改。",
+      "revision": 18,
+      "summary": "同步本机PostgreSQL验收、备份验证入口和服务器试切待办。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -316,7 +316,7 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-10",
+        "as_of": "2026-11-13",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
@@ -417,9 +417,10 @@
     {
       "id": "postgresql-migration",
       "status": "PARTIAL",
-      "summary": "合成库演练通过，业务、备份和回退待验证。",
+      "summary": "本机保护、业务、加密恢复和回退定向通过。待接Linux启动、监控、分包备份后试切。",
       "refs": [
-        "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md"
+        "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
+        "docs/evidence/postgresql-runtime-rehearsal-20261113.json"
       ]
     },
     {
@@ -543,11 +544,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "39c1e18c6e631abb2ceb2dd3c297e9ea5ce9fceab0319b59b607823b188c26da",
+      "backend": "6b2b95ee506fab0d4946cc16e60c81a104dd505959d1e4c33676beddf510b3c8",
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
-      "tooling": "deff6d11b2fcfec40d3735dab786c36ea0c3b9aa2a6330f4219468e3ef8d89d9",
+      "tooling": "f62eedf68012ef4b16da1f2187309c2fd3fee83162e64a72f955df0436226e4b",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "1daafdcc581d1289141d7c342a7fcc2b42a4952c85e665be4b0fd3efc8df9816"
+      "references": "735f9a84c77d2e2266ec7444e9d036504d6a53172b2f60b2dbf1d375d0ac1cd1"
     }
   }
 }

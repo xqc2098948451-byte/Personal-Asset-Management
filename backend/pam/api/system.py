@@ -26,8 +26,26 @@ def operational_read():
     between statements must not reserve the writer or block heartbeat commits.
     Restore this thread's connection mode before session middleware can write.
     """
-    if connection.vendor != 'sqlite' or connection.in_atomic_block:
-        raise ValueError('Operational reads require SQLite autocommit.')
+    if connection.in_atomic_block or not connection.get_autocommit():
+        raise ValueError('Operational reads require autocommit.')
+    if connection.vendor == 'postgresql':
+        with connection.cursor() as cursor:
+            cursor.execute("SHOW default_transaction_read_only")
+            previous = cursor.fetchone()[0]
+            cursor.execute("SET default_transaction_read_only = on")
+        try:
+            yield
+        finally:
+            try:
+                with connection.cursor() as cursor:
+                    cursor.execute("SET default_transaction_read_only = on" if previous == "on"
+                                   else "SET default_transaction_read_only = off")
+            except DatabaseError:
+                connection.close()
+                raise
+        return
+    if connection.vendor != 'sqlite':
+        raise ValueError('Unsupported operational database.')
     with connection.cursor() as cursor:
         previous = cursor.execute('PRAGMA query_only').fetchone()[0]
         cursor.execute('PRAGMA query_only=ON')

@@ -30,20 +30,25 @@ def _durable_write(callback, *, _commit=None):
     DELETE journal requires EXTRA to sync the journal directory after unlink.
     Reapply on every entry because reconnecting resets connection-local PRAGMAs.
     """
-    name = str(connection.settings_dict['NAME'])
-    if (connection.in_atomic_block or connection.vendor != 'sqlite'
-            or name == ':memory:' or 'mode=memory' in name):
+    if connection.in_atomic_block:
         raise ValueError('DURABLE_BODY_DB_UNPROVEN')
-    with connection.cursor() as cursor:
-        cursor.execute('PRAGMA synchronous=EXTRA')
-        cursor.execute('PRAGMA synchronous')
-        sync = cursor.fetchone()[0]
-        cursor.execute('PRAGMA journal_mode')
-        journal = cursor.fetchone()[0]
-        cursor.execute('PRAGMA foreign_keys')
-        foreign_keys = cursor.fetchone()[0]
-    if sync != 3 or journal.lower() != 'delete' or foreign_keys != 1:
-        raise ValueError('DURABLE_BODY_DB_UNPROVEN')
+    if connection.vendor == 'postgresql':
+        from .postgresql import validate_durable_connection
+        validate_durable_connection(connection)
+    else:
+        name = str(connection.settings_dict['NAME'])
+        if connection.vendor != 'sqlite' or name == ':memory:' or 'mode=memory' in name:
+            raise ValueError('DURABLE_BODY_DB_UNPROVEN')
+        with connection.cursor() as cursor:
+            cursor.execute('PRAGMA synchronous=EXTRA')
+            cursor.execute('PRAGMA synchronous')
+            sync = cursor.fetchone()[0]
+            cursor.execute('PRAGMA journal_mode')
+            journal = cursor.fetchone()[0]
+            cursor.execute('PRAGMA foreign_keys')
+            foreign_keys = cursor.fetchone()[0]
+        if sync != 3 or journal.lower() != 'delete' or foreign_keys != 1:
+            raise ValueError('DURABLE_BODY_DB_UNPROVEN')
     @wraps(callback)
     def checked():
         if not connection.in_atomic_block:
@@ -61,6 +66,11 @@ def storage_lock():
     Windows development uses one durable sidecar byte lock for the same
     configured database. All callers of this primitive share the boundary.
     """
+    if connection.vendor == 'postgresql':
+        from .postgresql import lock_body_storage
+        with lock_body_storage(connection):
+            yield
+        return
     name = str(connection.settings_dict['NAME'])
     if connection.in_atomic_block or name == ':memory:' or 'mode=memory' in name:
         raise ValueError('Body coordination requires configured disk SQLite outside a transaction.')
@@ -162,8 +172,9 @@ def _prepare_verified(values, *, intent_id=None):
 def _transition(intent,state,reason):
     def save():
         with _permit(('write_intent',intent.pk.hex)),connection.cursor() as cursor:
+            identity = intent.pk if connection.vendor == 'postgresql' else intent.pk.hex
             cursor.execute('UPDATE market_rawbodywriteintent SET state=%s,reconciliation_reason=%s '
-                           'WHERE id=%s AND state=%s',[state,reason,intent.pk.hex,'PREPARED'])
+                           'WHERE id=%s AND state=%s',[state,reason,identity,'PREPARED'])
             if cursor.rowcount != 1:raise ValueError('Write-intent transition conflict.')
     _durable_write(save)
     intent.refresh_from_db()
@@ -200,8 +211,9 @@ def _published(intent,store):
 def _mark_published(intent,evidence,reason):
     with _permit(('write_intent',intent.pk.hex)),connection.cursor() as cursor:
         # Linkage and state are a single SQL statement, with no crash gap between.
+        identities = (evidence.pk, intent.pk) if connection.vendor == 'postgresql' else (evidence.pk.hex, intent.pk.hex)
         cursor.execute('UPDATE market_rawbodywriteintent SET published_evidence_id=%s,state=%s,reconciliation_reason=%s '
-                       'WHERE id=%s AND state=%s',[evidence.pk.hex,'PUBLISHED',reason,intent.pk.hex,'PREPARED'])
+                       'WHERE id=%s AND state=%s',[identities[0],'PUBLISHED',reason,identities[1],'PREPARED'])
         if cursor.rowcount != 1:raise ValueError('Write-intent publication conflict.')
 
 

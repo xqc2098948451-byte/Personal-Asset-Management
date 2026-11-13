@@ -76,3 +76,11 @@ def require_setting(database):
     row=database.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?',('fund-live-cny',)).fetchone()
     if row is None or row[0]!=1 or encoded(json.loads(row[1]))!=_sealed:
         raise ValueError('Exact forward fund-scope version binding missing.')
+
+
+def require_live_setting():
+    from pam.jobs.models import SystemSetting
+
+    row = SystemSetting.objects.filter(pk='fund-live-cny', version=1).first()
+    if row is None or encoded(row.value) != _sealed:
+        raise ValueError('Exact forward fund-scope version binding missing.')

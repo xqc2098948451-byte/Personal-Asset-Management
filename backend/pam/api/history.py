@@ -5,7 +5,7 @@ import json
 import re
 
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_protect
 
@@ -13,6 +13,7 @@ from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
 from pam.core.errors import PersistenceBusy, PersistenceError
 from pam.core.idempotency import IdempotencyConflict, IntegrityFailure
+from pam.core.transactions import read_transaction
 from pam.history.amendments import AmendmentConflict
 from pam.history.models import MonthlySnapshot, HistoricalReport
 from pam.history.views import HistoryView
@@ -113,7 +114,7 @@ def read_view(kind, identity, owner_id, **kwargs):
 @endpoint('GET')
 def history_list(request):
     q = query(request)
-    with transaction.atomic():
+    with read_transaction():
         rows = [('SNAPSHOT', r, r.period) for r in MonthlySnapshot.objects.filter(owner=request.user)]
         rows += [('REPORT', r, r.report_end_period) for r in HistoricalReport.objects.filter(owner=request.user)]
         rows.sort(key=lambda v: (-int(v[2].replace('-', '')), v[0], str(v[1].pk)))
@@ -128,7 +129,7 @@ def history_list(request):
 
 def detail(request, identity, kind):
     q = query(request, detail=True)
-    with transaction.atomic():
+    with read_transaction():
         row = owned(kind, identity, request.user.pk)
         view = read_view(kind, identity, request.user.pk, mode=q['mode'])
         data = asdict(view)

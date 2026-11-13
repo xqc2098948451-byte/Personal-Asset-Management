@@ -1,0 +1,529 @@
+"""PostgreSQL equivalents of the final SQLite application trigger inventory."""
+
+from dataclasses import dataclass
+from functools import lru_cache
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+
+
+GUARD_WRITE_LOCK = 734091729156225713
+SOURCE_DIGEST = "b8764a27dbe686583782d552896535d9344b2fe95ac8a36a790a3ac8ce85a3ef"
+SOURCE_FILE = Path(__file__).with_name("data") / "postgresql_sqlite_guards_v1.json"
+ORDER_DIGEST = "0bbd0a9899c97c13ab0f7bf89c2ca647486b938cad81592555aadecc3151e90f"
+ORDER_FILE = SOURCE_FILE.with_name("postgresql_sqlite_trigger_order_v1.json")
+IDENTIFIER = r"[a-z][a-z0-9_]{0,62}"
+QUOTED_IDENTIFIER = rf'"?{IDENTIFIER}"?'
+STRING = r"'(?:[^']|'')*'"
+NORMALIZE_SOURCE = re.compile(rf"{STRING}|--[^\r\n]*|\s+")
+TRIGGER = re.compile(
+    rf"CREATE TRIGGER (?P<name>{QUOTED_IDENTIFIER}) (?P<timing>BEFORE|AFTER) "
+    rf"(?P<event>INSERT|UPDATE|DELETE)(?: OF (?P<column>{IDENTIFIER}))? "
+    rf"ON (?P<table>{QUOTED_IDENTIFIER})(?: WHEN (?P<predicate>.*?))? "
+    r"BEGIN (?P<body>.*) END;?"
+)
+RAISE = re.compile(rf"SELECT RAISE\(ABORT,\s*(?P<message>{STRING})\)")
+CONDITIONAL_RAISE = re.compile(rf"SELECT CASE WHEN (?P<predicate>.*) THEN RAISE\(ABORT,\s*(?P<message>{STRING})\) END")
+RECURSION_CHECK = re.compile(r"\(SELECT recursive_triggers FROM pragma_recursive_triggers\)\s*!=\s*1")
+BUSINESS_GENERATION = re.compile(
+    r"UPDATE jobs_systemsetting SET version=version\+1,\s*value=json_set\(value,\s*'\$\.generation',\s*"
+    r"json_extract\(value,\s*'\$\.generation'\)\s*\+\s*1\) WHERE key='collection-business-generation-v1'"
+)
+MARKET_GENERATION = re.compile(
+    r"UPDATE market_marketstate SET (?P<column>data_generation|protection_generation)=(?P=column)\+1 WHERE id=1"
+)
+EVENT_TYPES = {"INSERT": 4, "DELETE": 8, "UPDATE": 16}
+# The in-flight policy guard reads this mutable table, which has no source trigger of its own.
+GUARD_DEPENDENCIES = {"market_sourcerefreshattempt"}
+
+
+def lock_postgresql_guard_writes(connection):
+    """Serialize protected writes before an application transaction takes a snapshot."""
+    if connection.vendor == "sqlite":
+        return
+    if connection.vendor != "postgresql" or connection.get_autocommit():
+        raise ValueError("PostgreSQL guard writes require an explicit transaction")
+    with connection.cursor() as cursor:
+        cursor.execute("SHOW transaction_isolation")
+        if cursor.fetchone() != ("read committed",):
+            raise ValueError("PostgreSQL guard writes require READ COMMITTED")
+        cursor.execute("SELECT pg_catalog.pg_advisory_xact_lock(%s)", [GUARD_WRITE_LOCK])
+
+
+@dataclass(frozen=True)
+class Guard:
+    table: str
+    name: str
+    timing: str
+    event: str
+    column: str | None
+    predicates: tuple[str, ...]
+    body: str
+
+    @property
+    def trigger_name(self):
+        # PostgreSQL fires peer triggers alphabetically. Keep the migration's SQLite order.
+        name = f"g{_source_order()[self.name]:03d}_{self.name}"
+        if len(name) > 63:
+            raise ValueError(f"Rehearsal PostgreSQL guard identifier is too long: {self.name}")
+        return name
+
+    @property
+    def function(self):
+        return "pam_guard_rule_" + sha256(self.body.encode()).hexdigest()[:24]
+
+    @property
+    def event_type(self):
+        return EVENT_TYPES[self.event] | 1 | (2 if self.timing == "BEFORE" else 0)
+
+
+@dataclass(frozen=True)
+class Function:
+    name: str
+    arguments: str
+    result: str
+    body: str
+    language: str = "plpgsql"
+    volatility: str = "VOLATILE"
+
+
+def _sql_function(name, arguments, result, body):
+    return Function("pam_guard_" + name, arguments, result, body, "sql", "IMMUTABLE")
+
+
+LOCK_FUNCTION = Function("pam_guard_write_lock", "", "trigger", f"""BEGIN
+    IF current_setting('transaction_isolation') <> 'read committed' THEN
+        RAISE EXCEPTION USING ERRCODE = '25001', MESSAGE = 'PostgreSQL guard writes require READ COMMITTED';
+    END IF;
+    PERFORM pg_advisory_xact_lock({GUARD_WRITE_LOCK});
+    RETURN NULL;
+END;""")
+TRUNCATE_FUNCTION = Function("pam_guard_no_truncate", "", "trigger", """BEGIN
+    RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = 'PROTECTED_TABLE_TRUNCATE';
+END;""")
+SUPPORT_FUNCTIONS = (
+    LOCK_FUNCTION,
+    TRUNCATE_FUNCTION,
+    _sql_function("identity", "item anyelement", "text", """
+        SELECT CASE WHEN pg_typeof(item) = 'uuid'::regtype THEN replace(item::text, '-', '') ELSE item::text END
+    """),
+    _sql_function("typeof", "item anyelement", "text", """
+        SELECT CASE WHEN item IS NULL THEN 'null'
+            WHEN pg_typeof(item) IN ('smallint'::regtype, 'integer'::regtype, 'bigint'::regtype, 'boolean'::regtype) THEN 'integer'
+            WHEN pg_typeof(item) IN ('text'::regtype, 'varchar'::regtype, 'uuid'::regtype,
+                'date'::regtype, 'timestamp with time zone'::regtype, 'timestamp without time zone'::regtype) THEN 'text'
+            WHEN pg_typeof(item) = 'bytea'::regtype THEN 'blob'
+            ELSE 'real' END
+    """),
+    _sql_function("substr", "value text, start_at integer, take integer", "text", """
+        SELECT substr(value, CASE WHEN start_at < 0 THEN greatest(1, length(value) + start_at + 1) ELSE start_at END, take)
+    """),
+    _sql_function("substr", "value text, start_at integer", "text", """
+        SELECT substr(value, CASE WHEN start_at < 0 THEN greatest(1, length(value) + start_at + 1) ELSE start_at END)
+    """),
+    _sql_function("instr", "value text, needle text", "integer", "SELECT strpos(value, needle)"),
+    _sql_function("json_quote", "value text", "text", "SELECT coalesce(to_json(value)::text, 'null')"),
+    _sql_function("json_type", "value json", "text", """
+        SELECT CASE json_typeof(value)
+            WHEN 'string' THEN 'text'
+            WHEN 'boolean' THEN value::text
+            WHEN 'number' THEN CASE WHEN value::text ~ '^-?[0-9]+$' THEN 'integer' ELSE 'real' END
+            ELSE json_typeof(value) END
+    """),
+    _sql_function("json_integer_range", "value json", "text", """
+        SELECT CASE WHEN public.pam_guard_json_type(value) = 'integer'
+                    AND (value::text)::numeric BETWEEN -9223372036854775808 AND 9223372036854775807
+               THEN 'integer' ELSE 'real' END
+    """),
+    _sql_function("json_number", "value json", "numeric", """
+        SELECT CASE WHEN json_typeof(value) = 'number' THEN (value::text)::numeric END
+    """),
+    _sql_function("json_text", "value json", "text", """
+        SELECT CASE WHEN json_typeof(value) = 'string' THEN value #>> '{}' END
+    """),
+    _sql_function("json_each", "document json", "TABLE(key text, value text, type text, raw_value json, ordinal bigint)", """
+        SELECT entry.key, entry.value #>> '{}', public.pam_guard_json_type(entry.value),
+               entry.value, entry.ordinal
+        FROM json_each(CASE WHEN json_typeof($1) = 'object' THEN $1 ELSE '{}'::json END)
+             WITH ORDINALITY AS entry(key, value, ordinal)
+        UNION ALL
+        SELECT (entry.ordinal - 1)::text, entry.value #>> '{}',
+               public.pam_guard_json_type(entry.value), entry.value, entry.ordinal
+        FROM json_array_elements(CASE WHEN json_typeof($1) = 'array' THEN $1 ELSE '[]'::json END)
+             WITH ORDINALITY AS entry(value, ordinal)
+        UNION ALL
+        SELECT NULL, $1 #>> '{}', public.pam_guard_json_type($1), $1, 1::bigint
+        WHERE json_typeof($1) NOT IN ('object', 'array')
+    """),
+    _sql_function("json_array_length", "value json", "integer", """
+        SELECT CASE WHEN value IS NULL THEN NULL
+                    WHEN json_typeof(value) = 'array' THEN json_array_length(value) ELSE 0 END
+    """),
+    _sql_function("json_compact", "value text", "text", r"""
+        SELECT string_agg(parts[1], '' ORDER BY ordinal)
+        FROM regexp_matches(value, '"(?:[^"\\]|\\.)*"|[^[:space:]]', 'g')
+             WITH ORDINALITY AS tokens(parts, ordinal)
+    """),
+    Function("pam_guard_datetime", "value text", "timestamptz", """BEGIN
+        IF value IS NULL OR value !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T][0-9]{2}:[0-9]{2})?' THEN
+            RETURN NULL;
+        END IF;
+        RETURN value::timestamptz;
+    EXCEPTION WHEN invalid_datetime_format OR datetime_field_overflow THEN
+        RETURN NULL;
+    END;""", volatility="STABLE"),
+    _sql_function("julianday", "value timestamptz", "double precision", """
+        SELECT 2440587.5 + round(extract(epoch FROM value) * 1000) / 86400000
+    """),
+    Function("pam_guard_julianday", "value text", "double precision", """
+        SELECT public.pam_guard_julianday(public.pam_guard_datetime(value))
+    """, "sql", "STABLE"),
+    Function("pam_guard_utc_text", "value timestamptz", "text", """
+        SELECT to_char(value AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS') ||
+          CASE WHEN extract(microseconds FROM value)::int % 1000000 = 0 THEN ''
+               ELSE to_char(value AT TIME ZONE 'UTC', '.US') END
+        WHERE isfinite(value) AND extract(year FROM value AT TIME ZONE 'UTC') BETWEEN 1 AND 9999
+    """, "sql", "STABLE"),
+    Function("pam_guard_strftime", "pattern text, value timestamptz", "text", """
+        SELECT to_char(value AT TIME ZONE 'UTC', 'MI:SS') WHERE pattern = '%M:%S' AND isfinite(value)
+    """, "sql", "STABLE"),
+    Function("pam_guard_strftime", "pattern text, value timestamptz, offset_spec text", "text", """
+        SELECT to_char(value AT TIME ZONE INTERVAL '+08:00', 'HH24:MI:SS')
+        WHERE pattern = '%H:%M:%S' AND offset_spec = '+8 hours' AND isfinite(value)
+    """, "sql", "STABLE"),
+    Function("pam_guard_strftime", "pattern text, value text, offset_spec text", "text", """
+        SELECT to_char(public.pam_guard_datetime(value) AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+        WHERE pattern = '%Y-%m-%d %H:%M:%S' AND offset_spec = '+0 seconds'
+    """, "sql", "STABLE"),
+)
+
+
+def _normal_source(statement):
+    return NORMALIZE_SOURCE.sub(lambda match: match[0] if match[0].startswith("'") else " ", statement).strip()
+
+
+@lru_cache(maxsize=1)
+def _sealed_source():
+    with SOURCE_FILE.open(encoding="utf-8") as source:
+        rows = tuple(tuple(row) for row in json.load(source))
+    if _digest(rows) != SOURCE_DIGEST:
+        raise ValueError("Rehearsal PostgreSQL guard manifest differs")
+    return rows
+
+
+def _digest(rows):
+    return sha256(json.dumps(rows, separators=(",", ":")).encode()).hexdigest()
+
+
+@lru_cache(maxsize=1)
+def _source_order():
+    with ORDER_FILE.open(encoding="utf-8") as source:
+        names = json.load(source)
+    if _digest(names) != ORDER_DIGEST or set(names) != {name for _, name, _ in _source_guards()}:
+        raise ValueError("Rehearsal PostgreSQL guard order manifest differs")
+    return {name: order for order, name in enumerate(names)}
+
+
+def _source_guards(source_triggers=None):
+    expected = _sealed_source()
+    if source_triggers is not None:
+        actual = tuple(sorted((table, name, _normal_source(sql)) for table, name, sql in source_triggers))
+        if actual != expected:
+            raise ValueError("Rehearsal SQLite source trigger inventory differs")
+        if [name for _, name, _ in source_triggers] != list(_source_order()):
+            raise ValueError("Rehearsal SQLite source trigger order differs")
+    return expected
+
+
+def _glob_regex(pattern):
+    """All current SQLite glob patterns are literals using *, ?, or a character class."""
+    parts = []
+    for match in re.finditer(r"\[[^]]+\]|.", pattern):
+        token = match[0]
+        if token.startswith("["):
+            parts.append(token)
+        elif token in {"*", "?"}:
+            parts.append(".*" if token == "*" else ".")
+        else:
+            parts.append(re.escape(token))
+    return "^" + "".join(parts) + "$"
+
+
+def _rewrite_json_calls(predicate):
+    # The sealed inventory calls these functions with a single column and optional literal path.
+    call = re.compile(
+        r"\b(?P<func>json_extract|json_type|json_each|json_array_length)\("
+        rf"(?P<column>(?:[A-Za-z][A-Za-z0-9_]*\.)?{IDENTIFIER})(?:,\s*(?P<path>{STRING}))?\)"
+    )
+
+    def rewrite(match):
+        kind, column, path = match.group("func", "column", "path")
+        segments = []
+        if path:
+            remaining = path[2:-1]
+            while remaining:
+                part = re.match(r'\.(?:"([^"]+)"|([a-zA-Z0-9_]+))|\[(\d+)\]', remaining)
+                if part is None:
+                    raise ValueError("Rehearsal unsupported PostgreSQL guard JSON path")
+                segments.append(next(value for value in part.groups() if value is not None))
+                remaining = remaining[part.end():]
+        keys = ", ".join("'" + segment.replace("'", "''") + "'" for segment in segments)
+        data = f"(({column})::json #> ARRAY[{keys}]::text[])" if segments else f"({column})::json"
+        if kind == "json_extract":
+            following = predicate[match.end():]
+            # SQLite JSON scalars are dynamically typed. Only these comparisons use numbers.
+            numeric = re.match(r"\s*(?:IS DISTINCT FROM\s+\d|<\s*\d|BETWEEN\s+\d)", following) or path == "'$.max_bytes'"
+            helper = "json_number" if numeric else "json_text"
+            if path in {"'$.provenance'", "'$.date_binding'"}:
+                return f"({data})::jsonb"
+            return f"public.pam_guard_{helper}({data})"
+        return f"public.pam_guard_{kind}({data})"
+
+    return call.sub(rewrite, predicate)
+
+
+def _predicate(statement, name):
+    statement = RECURSION_CHECK.sub("FALSE", statement)
+    # PostgreSQL stores these columns as boolean and these CASE arms must be boolean.
+    statement = re.sub(
+        r"\b((?:[a-z]+\.)?(?:active|enabled|durable|initial))(?=\s*(?:NOT IN \(0,\s*1\)|=\s*[01]\b))",
+        r"(\1)::int", statement, flags=re.IGNORECASE,
+    )
+    if name in {"accounts_bond_conversion_guard", "strategy_parameter_schema_guard"}:
+        statement = re.sub(r"\b(THEN|ELSE) 1\b", r"\1 TRUE", statement)
+    if name.startswith("jobs_"):
+        statement = re.sub(r"OLD\.(generation|version|config_version) \+ 1", r"OLD.\1::numeric + 1", statement)
+    statement = re.sub(r"\b(old|new)(?=[. ])", r"row_\1", statement)
+
+    statement = re.sub(r"\bIS(?! (?:NOT )?NULL\b)( NOT)? ",
+                       lambda match: "IS DISTINCT FROM " if match[1] else "IS NOT DISTINCT FROM ", statement)
+    statement = re.sub(r"\b(NOT )?GLOB '([^']*)'",
+                       lambda match: ("!~" if match[1] else "~") + " ('" + _glob_regex(match[2]) + "' COLLATE \"C\")",
+                       statement)
+    statement = re.sub(r"\bNOT LIKE\b", "NOT ILIKE", statement)
+    statement = re.sub(r"\blength\(CAST\(([^()]+) AS BLOB\)\)", r"octet_length((\1)::text)", statement)
+    statement = re.sub(r"\bAS REAL\b", "AS double precision", statement)
+    statement = re.sub(r"\btypeof\((\w+\.\w+)\)", r"public.pam_guard_typeof(\1)", statement)
+    statement = statement.replace("typeof(json_extract(ref.value, '$.version'))",
+                                  "public.pam_guard_json_integer_range((ref.value::json #> ARRAY['version']))")
+    if name == "core_coreaudit_payload_guard":
+        statement = statement.replace("json_extract(ref.value, '$.version') < 1",
+                                      "public.pam_guard_json_number(ref.value::json #> ARRAY['version']) < 1")
+
+    statement = _rewrite_json_calls(statement)
+    statement = re.sub(r"\bjson\((\w+\.\w+)\)", r"public.pam_guard_json_compact((\1)::text)", statement)
+    statement = re.sub(r"\bjson_valid\((\w+\.\w+)\)\s*!=\s*1\b", r"((\1)::text IS NOT JSON)", statement)
+    statement = re.sub(r"\bjson_valid\((\w+\.\w+)\)", r"((\1)::text IS JSON)", statement)
+    statement = re.sub(r"\bjson_quote\(", "public.pam_guard_json_quote(", statement)
+    statement = re.sub(r"\b(substr|instr|julianday|datetime)\(", r"public.pam_guard_\1(", statement)
+    statement = re.sub(r"\bstrftime\(", "public.pam_guard_strftime(", statement)
+    statement = re.sub(r"\b(date|time)\((\w+\.\w+),\s*'\+8 hours'\)",
+                       r"((\2 AT TIME ZONE INTERVAL '+08:00')::\1)", statement)
+    # SQLite time() discards fractional seconds and compares canonical HH:MM:SS text.
+    statement = re.sub(r"\(\((\w+\.\w+) AT TIME ZONE INTERVAL '\+08:00'\)::time\)",
+                       r"to_char(\1 AT TIME ZONE INTERVAL '+08:00', 'HH24:MI:SS')", statement)
+    statement = re.sub(r"\bdate\((NEW\.quote_date)\)", r"(CASE WHEN isfinite(\1) THEN \1::text END)", statement)
+
+    if name == "core_api_receipt_insert_guard":
+        statement = re.sub(r"\bNEW\.(id|result_id)\b", r"replace(NEW.\1::text, '-', '')", statement)
+        if "NEW.created_at" in statement:
+            statement = statement.replace("NEW.created_at", "public.pam_guard_utc_text(NEW.created_at)")
+            statement = "public.pam_guard_utc_text(NEW.created_at) IS NULL OR " + statement
+    if name == "intraday_attempt_binding":
+        statement = re.sub(r"\bNEW\.token\b", "public.pam_guard_identity(NEW.token)", statement)
+    if name == "strategy_parameter_schema_guard":
+        statement = statement.replace("value NOT BETWEEN 1 AND 12", "public.pam_guard_json_number(raw_value) NOT BETWEEN 1 AND 12")
+        statement = statement.replace("a.key<b.key WHERE a.value>b.value", "a.ordinal<b.ordinal WHERE public.pam_guard_json_number(a.raw_value)>public.pam_guard_json_number(b.raw_value)")
+        statement = statement.replace("count(DISTINCT value)", "count(DISTINCT public.pam_guard_json_number(raw_value))")
+    if name in {"market_bond_quote_side_guard", "market_bond_quote_snapshot_guard"}:
+        statement = re.sub(r"public\.pam_guard_json_compact\(\((NEW\.(?:field_provenance|date_binding))\)::text\)", r"\1::jsonb", statement)
+
+    # Preserve SQLite's UUID spelling only where a UUID is passed to a text operation.
+    statement = re.sub(r"(public\.pam_guard_substr\()(NEW\.(?:quote_id|raw_evidence_id))(?=,)",
+                       r"\1replace(\2::text, '-', '')", statement)
+    statement = re.sub(r"\bpam_market_allowed\((" + STRING + r"),\s*([\w.\"]+)\)",
+                       r"public.pam_market_allowed(\1, public.pam_guard_identity(\2))", statement)
+    statement = re.sub(r"\breplace\((p\.reference),\s*'-',\s*''\)", r"replace(\1::text,'-','')", statement)
+    statement = re.sub(r"\b((?:q|e)\.id|\bid)\s*=\s*(replace\((?:i\.value|NEW\.target_identity),'-',''\))",
+                       r"public.pam_guard_identity(\1)=\2", statement)
+    statement = re.sub(r"(replace\(public\.pam_guard_json_text\([^]]*\][^,]*\),'-',''\))\s*(=|IS NOT DISTINCT FROM)\s*(NEW\.(?:id|maturity_revision_id)|e\.id)",
+                       r"\1 \2 public.pam_guard_identity(\3)", statement)
+    statement = re.sub(r"(replace\(p\.reference::text,'-',''\)=)(NEW\.snapshot_id|s\.id)",
+                       r"\1public.pam_guard_identity(\2)", statement)
+
+    text_bindings = {
+        "market_bond_revision_provenance": ("document_date",),
+        "market_bond_quote_side_guard": ("maturity_date",),
+        "market_bond_quote_snapshot_guard": ("quote_date",),
+        "daily_reference_snapshot_binding": ("business_date",),
+        "market_purchase_fact_origin": ("source_id",),
+        "market_universe_staged": ("assessment_cutoff", "publication_version_date"),
+        "market_yieldbenchmarksnapshot_binding": ("business_date",),
+    }
+    for column in text_bindings.get(name, ()):
+        statement = re.sub(rf"(IS (?:NOT )?DISTINCT FROM NEW\.{column})\b", r"\1::text", statement)
+    if name == "market_bond_quote_side_guard":
+        statement = re.sub(r"(=\s*NEW\.maturity_date)\b", r"\1::text", statement)
+    if name == "product_summary_snapshot_binding":
+        statement = statement.replace("((NEW.observed_at AT TIME ZONE INTERVAL '+08:00')::date)",
+                                      "((NEW.observed_at AT TIME ZONE INTERVAL '+08:00')::date)::text")
+    statement = re.sub(r'(\b(?:FROM|JOIN)\s+)("?(?:accounts|calculation|core|history|jobs|market|strategy)_[a-z0-9_]+"?)',
+                       r"\1public.\2", statement)
+    return statement
+
+
+def _raise(message):
+    return f"RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = {message};"
+
+
+def _compile(table, name, statement):
+    match = TRIGGER.fullmatch(statement)
+    if match is None or (match["table"].strip('"'), match["name"].strip('"')) != (table, name):
+        raise ValueError(f"Rehearsal unsupported PostgreSQL guard statement: {name}")
+    statements = match["body"].removesuffix(";").split("; ")
+    predicates = []
+    code = []
+    for command in map(str.strip, statements):
+        if condition := CONDITIONAL_RAISE.fullmatch(command):
+            sql = _predicate(condition["predicate"], name)
+            predicates.append(sql)
+            code.append(f"IF ({sql}) THEN {_raise(condition['message'])} END IF;")
+        elif rejection := RAISE.fullmatch(command):
+            code.append(_raise(rejection["message"]))
+        elif BUSINESS_GENERATION.fullmatch(command):
+            code.append("UPDATE public.jobs_systemsetting SET version = version + 1, "
+                        "value = jsonb_set(value, '{generation}', "
+                        "to_jsonb((value->>'generation')::bigint + 1)) "
+                        "WHERE key = 'collection-business-generation-v1';")
+        elif update := MARKET_GENERATION.fullmatch(command):
+            column = update["column"]
+            code.append(f"UPDATE public.market_marketstate SET {column} = {column} + 1 WHERE id = 1;")
+        else:
+            raise ValueError(f"Rehearsal unsupported PostgreSQL guard body: {name}")
+    if match["predicate"]:
+        sql = _predicate(match["predicate"], name)
+        predicates.append(sql)
+        code = [f"IF ({sql}) THEN", *code, "END IF;"]
+    code.append("RETURN OLD;" if match["event"] == "DELETE" else "RETURN NEW;")
+    body = "\n".join(("BEGIN", *code, "END;"))
+    return Guard(table, name, match["timing"], match["event"], match["column"], tuple(predicates), body)
+
+
+@lru_cache(maxsize=1)
+def _compiled_guards():
+    return tuple(_compile(*row) for row in _source_guards())
+
+
+def _functions(guards):
+    functions = {Function(guard.function, "", "trigger", guard.body) for guard in guards}
+    # SQL functions resolve their callees on definition. The compactor is used by json_text.
+    support = sorted(SUPPORT_FUNCTIONS, key=lambda function: function.name != "pam_guard_json_compact")
+    return (*support, *sorted(functions, key=lambda function: function.name))
+
+
+def _trigger_inventory(guards):
+    inventory = {(guard.table, guard.trigger_name): (guard.event_type, guard.column or "", guard.function)
+                 for guard in guards}
+    guarded_tables = {guard.table for guard in guards}
+    for table in guarded_tables | GUARD_DEPENDENCIES:
+        inventory[table, "pam_guard_serialize_writes"] = (30, "", LOCK_FUNCTION.name)
+    for table in guarded_tables:
+        inventory[table, "pam_guard_reject_truncate"] = (34, "", TRUNCATE_FUNCTION.name)
+    return inventory
+
+
+def _validate_predicates(cursor, guard):
+    if not guard.predicates:
+        return
+    table = f'public."{guard.table}"'
+    aliases = f"(SELECT ($1::{table}).*) AS old, (SELECT ($2::{table}).*) AS new"
+    for predicate in guard.predicates:
+        try:
+            cursor.execute(f"PREPARE pam_guard_predicate ({table}, {table}) AS "
+                           f"SELECT CASE WHEN ({predicate}) THEN TRUE ELSE FALSE END FROM {aliases}")
+        except Exception as error:
+            raise ValueError(f"Rehearsal PostgreSQL guard predicate rejected: {guard.name}") from error
+        cursor.execute("DEALLOCATE pam_guard_predicate")
+
+
+def install_postgresql_guards(connection, source_triggers=None):
+    """Install a sealed rule set in the current transaction, or fail without partial DDL."""
+    from django.db import transaction
+
+    _source_guards(source_triggers)
+    if connection.vendor != "postgresql":
+        raise ValueError("Rehearsal guards require PostgreSQL")
+    guards = _compiled_guards()
+    with transaction.atomic(using=connection.alias):
+        with connection.cursor() as cursor:
+            for function in _functions(guards):
+                cursor.execute(f"CREATE FUNCTION public.{function.name}({function.arguments}) "
+                               f"RETURNS {function.result} LANGUAGE {function.language} {function.volatility} "
+                               "SET search_path TO pg_catalog, public, pg_temp SET TimeZone TO 'UTC' SET DateStyle TO 'ISO, YMD' "
+                               f"AS $pam_guard${function.body}$pam_guard$")
+            for guard in guards:
+                _validate_predicates(cursor, guard)
+                event = guard.event + (f' OF "{guard.column}"' if guard.column else "")
+                cursor.execute(f'CREATE TRIGGER "{guard.trigger_name}" {guard.timing} {event} ON public."{guard.table}" '
+                               f"FOR EACH ROW EXECUTE FUNCTION public.{guard.function}()")
+            guarded_tables = {guard.table for guard in guards}
+            for table in sorted(guarded_tables | GUARD_DEPENDENCIES):
+                cursor.execute(f'CREATE TRIGGER pam_guard_serialize_writes BEFORE INSERT OR UPDATE OR DELETE ON public."{table}" '
+                               f"FOR EACH STATEMENT EXECUTE FUNCTION public.{LOCK_FUNCTION.name}()")
+            for table in sorted(guarded_tables):
+                cursor.execute(f'CREATE TRIGGER pam_guard_reject_truncate BEFORE TRUNCATE ON public."{table}" '
+                               f"FOR EACH STATEMENT EXECUTE FUNCTION public.{TRUNCATE_FUNCTION.name}()")
+        return verify_postgresql_guards(connection)
+
+
+def verify_postgresql_guards(connection, source_triggers=None):
+    """Verify exact trigger activation, functions and helper definitions through PostgreSQL catalogs."""
+    _source_guards(source_triggers)
+    if connection.vendor != "postgresql":
+        raise ValueError("Rehearsal guards require PostgreSQL")
+    guards = _compiled_guards()
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT c.relname, t.tgname, t.tgtype, coalesce(a.attname, ''), p.proname,
+                   t.tgenabled, t.tgqual IS NULL, t.tgnargs, p.pronargs, pn.nspname,
+                   cardinality(t.tgattr::smallint[]), t.tgconstraint
+            FROM pg_catalog.pg_trigger t
+            JOIN pg_catalog.pg_class c ON c.oid = t.tgrelid
+            JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+            JOIN pg_catalog.pg_proc p ON p.oid = t.tgfoid
+            JOIN pg_catalog.pg_namespace pn ON pn.oid = p.pronamespace
+            LEFT JOIN pg_catalog.pg_attribute a ON a.attrelid = c.oid AND a.attnum = t.tgattr[0]
+            WHERE n.nspname = 'public' AND NOT t.tgisinternal
+        """)
+        found = cursor.fetchall()
+        actual = {(table, name): (kind, column, function)
+                  for table, name, kind, column, function, *flags in found
+                  if flags == ["O", True, 0, 0, "public", int(bool(column)), 0]}
+        if len(actual) != len(found) or actual != _trigger_inventory(guards):
+            raise ValueError("Rehearsal PostgreSQL trigger activation or inventory differs")
+        cursor.execute("""
+            SELECT p.proname, pg_catalog.pg_get_function_identity_arguments(p.oid),
+                   pg_catalog.pg_get_function_result(p.oid), p.prosrc, l.lanname, p.provolatile,
+                   p.prosecdef, p.proisstrict, p.proconfig, p.prokind, p.proparallel, p.proleakproof
+            FROM pg_catalog.pg_proc p
+            JOIN pg_catalog.pg_namespace n ON n.oid = p.pronamespace
+            JOIN pg_catalog.pg_language l ON l.oid = p.prolang
+            WHERE n.nspname = 'public' AND left(p.proname, 10) = 'pam_guard_'
+        """)
+        found_functions = cursor.fetchall()
+        actual_functions = {
+            (name, arguments, result, body, language, volatility)
+            for name, arguments, result, body, language, volatility, security, strict, config, kind, parallel, leakproof
+            in found_functions
+            if not security and not strict and not leakproof and kind == "f" and parallel == "u"
+            and config == ["search_path=pg_catalog, public, pg_temp", "TimeZone=UTC", "DateStyle=ISO, YMD"]
+        }
+        volatility_code = {"VOLATILE": "v", "IMMUTABLE": "i", "STABLE": "s"}
+        expected_functions = {(function.name, function.arguments.replace("timestamptz", "timestamp with time zone"),
+                               function.result.replace("timestamptz", "timestamp with time zone"), function.body,
+                               function.language, volatility_code[function.volatility])
+                              for function in _functions(guards)}
+        if len(actual_functions) != len(found_functions) or actual_functions != expected_functions:
+            raise ValueError("Rehearsal PostgreSQL guard function differs")
+    return len(guards)

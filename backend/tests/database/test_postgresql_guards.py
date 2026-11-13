@@ -1,0 +1,116 @@
+import os
+from threading import Event, Thread
+from uuid import uuid4
+
+import pytest
+
+
+def test_postgresql_guard_inventory_rejects_changed_sqlite_source():
+    from pam.core.postgresql_guards import _source_guards
+
+    guards = _source_guards()
+    assert len(guards) == 684
+    with pytest.raises(ValueError, match="source trigger inventory differs"):
+        _source_guards(guards[:-1])
+    with pytest.raises(ValueError, match="source trigger inventory differs"):
+        _source_guards((*guards[:-1], (*guards[-1][:2], guards[-1][2] + " SELECT 1")))
+
+
+def test_postgresql_guard_inventory_rejects_different_sqlite_order(monkeypatch):
+    from pam.core import postgresql_guards as guards
+
+    ordered = tuple(sorted(guards._source_guards(), key=lambda guard: guards._source_order()[guard[1]]))
+    monkeypatch.setattr(guards, "_normal_source", lambda sql: sql)
+    assert guards._source_guards(ordered) == guards._source_guards()
+    with pytest.raises(ValueError, match="source trigger order differs"):
+        guards._source_guards(tuple(reversed(ordered)))
+
+
+def test_postgresql_guard_inventory_preserves_distinct_delete_authorization():
+    from pam.core.postgresql_guards import _compiled_guards
+
+    guards = {guard.name: guard for guard in _compiled_guards()}
+    restricted = guards["market_bodyreference_no_delete"]
+    assert (restricted.table, restricted.timing, restricted.event) == (
+        "market_bodyreference", "BEFORE", "DELETE"
+    )
+    assert "pam_market_allowed('reference'," in restricted.body
+    assert "RETENTION_ONLY_DELETE" in restricted.body
+    assert "RETURN OLD" in restricted.body
+    assert "RETENTION_ONLY_DELETE" not in guards["core_coreaudit_no_delete"].body
+
+
+@pytest.fixture
+def postgresql_lab():
+    name = os.environ.get("PAM_TEST_POSTGRESQL_GUARD_DB")
+    if not name:
+        pytest.skip("Set PAM_TEST_POSTGRESQL_GUARD_DB to a prepared loopback guard rehearsal database")
+    if not name.startswith("pam_rehearsal_guard_"):
+        pytest.fail("Use a dedicated PostgreSQL guard rehearsal database")
+    import psycopg
+
+    def open_lab():
+        connection = psycopg.connect(
+            host="127.0.0.1", port=55432, dbname=name, user="pam_lab", connect_timeout=5,
+            autocommit=True,
+        )
+        identity = connection.execute("SELECT host(inet_server_addr()), current_database(), current_user").fetchone()
+        if identity != ("127.0.0.1", name, "pam_lab"):
+            connection.close()
+            pytest.fail("Unexpected PostgreSQL guard rehearsal database identity")
+        return connection
+
+    return open_lab
+
+
+def test_postgresql_immutable_evidence_rejects_truncate(postgresql_lab):
+    from psycopg.errors import CheckViolation
+
+    with postgresql_lab() as connection:
+        with connection.transaction(force_rollback=True):
+            with pytest.raises(CheckViolation, match="PROTECTED_TABLE_TRUNCATE"):
+                connection.execute("TRUNCATE core_apimutationreceipt")
+
+
+def test_postgresql_cross_feed_cooldown_rechecks_after_writer_commits(postgresql_lab):
+    import psycopg
+
+    statement = """
+        INSERT INTO market_intradayreferenceattempt (id, feed_key, slot_at, claimed_at, token, host, request_url)
+        VALUES (%s, %s, %s, %s, %s, %s, 'https://guard-lab.test/')
+    """
+    # Each explicit run uses a fresh host and slot in its dedicated disposable fixture.
+    # The first valid attempt must commit for the competing transaction to observe it.
+    host = f"guard-{uuid4().hex}.test"
+    from datetime import datetime, timedelta, timezone
+
+    with postgresql_lab() as first, postgresql_lab() as second:
+        last = first.execute("SELECT max(slot_at) FROM market_intradayreferenceattempt").fetchone()[0]
+        now = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
+        slot = max(now, last + timedelta(hours=1)) if last else now
+        def parameters(feed, delay):
+            return uuid4(), feed, slot, slot + timedelta(seconds=delay), uuid4(), host
+
+        started, finished = Event(), Event()
+        competing_error = []
+        second.execute("SET statement_timeout TO '4s'")
+
+        def competing_attempt():
+            started.set()
+            try:
+                second.execute(statement, parameters("NASDAQ100", 5))
+            except psycopg.Error as error:
+                competing_error.append((error.sqlstate, error.diag.message_primary))
+            finally:
+                finished.set()
+
+        with first.transaction():
+            first.execute(statement, parameters("SP500", 0))
+            competitor = Thread(target=competing_attempt)
+            competitor.start()
+            assert started.wait(2)
+            assert not finished.wait(0.15)
+        competitor.join(5)
+        assert not competitor.is_alive()
+        assert competing_error == [("23514", "INVALID_INTRADAY_ATTEMPT")]
+        first.execute(statement, parameters("XAU_CFD", 35))

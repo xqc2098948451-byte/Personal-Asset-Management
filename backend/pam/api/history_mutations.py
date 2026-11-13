@@ -6,13 +6,13 @@ from uuid import UUID
 
 from django.core import signing
 from django.core.exceptions import ObjectDoesNotExist, RequestDataTooBig, ValidationError
-from django.db import transaction
 from django.utils.crypto import salted_hmac
 
 from pam.calculation.context import digest
 from pam.core.idempotency import (REQUEST_SCHEMA, MutationResult, IntegrityFailure,
     canonical_request_hash, execute_idempotent_mutation, validate_idempotency_key)
 from pam.core.models import API_SHA256
+from pam.core.transactions import read_transaction
 from pam.core.values import require_utc, utc_now
 from pam.history import amendments as domain
 from .history import HistoryAPIError, endpoint, owned, response
@@ -162,7 +162,7 @@ def _preview(request, identity, kind):
     if request.GET:
         raise HistoryAPIError()
     req = correction_request(body(request), kind)
-    with transaction.atomic():
+    with read_transaction():
         original = owned(kind, identity, request.user.pk)
         try:
             p = _build(request.user.pk, kind, identity, req)
