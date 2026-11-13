@@ -1,0 +1,26 @@
+{
+  "deployed_at": "2026-11-13T08:48:06+08:00",
+  "previous_reference_source_commit": "5cee645d5ec0ec43adfed2e3f2dae3626d276a76",
+  "source_commit": "4656f549afafaa31f2181aae0db3d35d47fdffeb",
+  "manifest_sha256": "c1352758ce18412caecb65495075ff4a7786acacf7e951689d1f9b3bff8ec224",
+  "reference_unit_sha256": "9f5f4753134c3a2568754aad8a6e3ab9ceb4b8838f8cdee5e6cfb0e8cef89efb",
+  "verified_files": 309,
+  "native_graph_without_network_or_database": "PASS",
+  "changed_runtime_module": "jobs/collection_resources.py",
+  "core_invocations_retained": true,
+  "scheduler_lease_generation": 119,
+  "backup_failure_retained": {
+    "state": "failed",
+    "exited_at": "2026-11-11T03:11:56+08:00",
+    "main_pid": 0,
+    "control_pid": 0
+  },
+  "focused_tests_passed": 59,
+  "baseline_test_failure_reproduced": "test_current_display_quote_backup_and_all_trusted_prior_prefixes",
+  "natural_slots": {
+    "SGE_AU9999": {"first_expected_slot": "2026-11-13T09:00:00+08:00", "verification": "PUBLISHED", "business_date": "2026-11-13", "completed_at": "2026-11-13T09:00:27.650950+08:00"},
+    "XAU_CFD": {"first_expected_slot": "2026-11-13T09:00:00+08:00", "verification": "PUBLISHED", "business_date": "2026-11-13", "completed_at": "2026-11-13T09:00:24.336845+08:00"},
+    "SP500": {"first_expected_slot": "2026-11-13T22:30:00+08:00", "verification": "PENDING"},
+    "NASDAQ100": {"first_expected_slot": "2026-11-13T22:30:00+08:00", "verification": "PENDING"}
+  }
+}

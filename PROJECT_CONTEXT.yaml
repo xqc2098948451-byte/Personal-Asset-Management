@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 48,
-      "summary": "参考行情区分维护正在执行和已退出的历史失败。采集锁隔离和费率拆分已上线，新费率入库待验。",
+      "revision": 49,
+      "summary": "4656f54已上线独立行情服务，备份历史失败保留，上海金与伦敦金CFD自然入库，标普纳指待美盘。新费率入库待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -65,8 +65,9 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-12",
+        "as_of": "2026-11-13",
         "refs": [
+          "docs/evidence/reference-maintenance-release-20261113.json",
           "docs/evidence/runtime-isolation-release-20261112.json",
           "docs/evidence/collection-diagnostics-20261112.json",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
@@ -541,7 +542,7 @@
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "a90d326455936d881200c6015da169fedc240791da2c68b22d79aaa51989e841",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "88578c605b79d26024043b9cc52c4ca8d583fa1119d1a67b7770705526b57d95"
+      "references": "94b05968681d385d7d6530c8ad1b63df3aa81c96d242c1afec2951de7d0c2a7b"
     }
   }
 }
