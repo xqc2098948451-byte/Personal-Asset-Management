@@ -30,9 +30,6 @@ def runtime_source(source: bytes, *, role: str, added_paths: set[str]) -> bytes:
                         "        package = importlib.import_module('pam.' + name)\n"
                         '        if str(here/name) not in package.__path__:\n'
                         '            package.__path__.insert(0,str(here/name))\n')
-    code = replace_once(code, "('pam.accounts','accounts'),('pam.history','history'),('pam.strategy','strategy'),('pam.core','core')",
-                        "('pam.accounts','accounts'),('pam.history','history'),('pam.strategy','strategy'),"
-                        "('pam.core','core'),('pam.authentication','authentication')")
     sqlite_scope_open = "with closing(sqlite3.connect('file:'+str(ROOT/'data/sqlite/pam-test.sqlite3')+'?mode=ro',uri=True,timeout=2))as db:"
     if code.count(sqlite_scope_open) != 2 or code.count('        import sqlite3\n        from contextlib import closing\n') != 2:
         raise ValueError('PostgreSQL native scope reader anchors differ.')

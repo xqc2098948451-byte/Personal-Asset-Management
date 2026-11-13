@@ -62,7 +62,8 @@ def systemctl(*arguments):
 def private_bytes():
     from pam.config.storage_guard import directory_bytes
 
-    return sum(directory_bytes(SITE / name) for name in ("data", "config", "secrets"))
+    data_bytes = directory_bytes(SITE / "data", allowed_socket=SOCKET / ".s.PGSQL.55432")
+    return data_bytes + sum(directory_bytes(SITE / name) for name in ("config", "secrets"))
 
 
 def check_capacity(reserve):
@@ -89,6 +90,28 @@ def check_live():
         state = systemctl("show", unit, "--property=ActiveState", "--value")
         require(state in {"inactive", "failed"}, "TRIAL_MAINTENANCE_ACTIVE")
     require(not (SOCKET / ".s.PGSQL.55432").exists(), "LIVE_POSTGRESQL_SOCKET_PRESENT")
+
+
+def check_frozen():
+    check_lifetime()
+    require(guarded_file(SOURCE, private=True).stat().st_mode & 0o222 == 0, "SQLITE_NOT_FROZEN")
+    for unit in ("pam-web.service", "pam-caddy.service", "pam-scheduler.service",
+                 "pam-intraday-reference.service", "pam-intraday-reference.timer",
+                 "pam-display-account.service", "pam-display-public.service", "pam-display-system.service",
+                 "pam-trial-backup-check.service", "pam-trial-restore-check.service", "pam-trial-collection.slice"):
+        require(systemctl("show", unit, "--property=ActiveState", "--value") in {"inactive", "failed"},
+                "SQLITE_WRITER_ACTIVE")
+    require(systemctl("is-active", "pam-test-expiry.timer") == "active", "TRIAL_EXPIRY_NOT_ARMED")
+
+
+def check_paused_for_estimate():
+    check_lifetime()
+    for unit in ("pam-scheduler.service", "pam-intraday-reference.service", "pam-intraday-reference.timer",
+                 "pam-trial-collection.slice", "pam-trial-backup-check.service",
+                 "pam-trial-restore-check.service"):
+        require(systemctl("show", unit, "--property=ActiveState", "--value") in {"inactive", "failed"},
+                "COLLECTION_OR_MAINTENANCE_ACTIVE")
+    require(systemctl("is-active", "pam-test-expiry.timer") == "active", "TRIAL_EXPIRY_NOT_ARMED")
 
 
 def write_private(path, value):
@@ -226,7 +249,45 @@ def import_snapshot(log):
     return result
 
 
-def check_recovery(log):
+def copy_frozen(log):
+    from psycopg import sql
+    from ops.local.postgresql_backup import admission_receipt, hash_file, json_bytes, runtime_role_state, write_file
+    from ops.local.rehearse_postgresql import rehearse
+
+    receipt_path = PRIVATE / "frozen-copy.json"
+    require(not receipt_path.exists(), "FROZEN_COPY_ALREADY_RECORDED")
+    require((PRIVATE / "original-intents-reconciled.json").is_file(), "ORIGINAL_EVIDENCE_PENDING")
+    with log.stage("pin_frozen_sqlite"):
+        digest = hash_file(SOURCE)
+        check_capacity(150 * MIB)
+    with log.stage("replace_only_unadmitted_rehearsal_database"):
+        with connect(DATABASE) as old:
+            require(not runtime_role_state(old, ROLE)[1] and admission_receipt(old) is None,
+                    "PREMATURE_WRITE_ADMISSION")
+        with connect() as operator:
+            operator.execute(sql.SQL("DROP DATABASE {}").format(sql.Identifier(DATABASE)))
+            operator.execute(sql.SQL("CREATE DATABASE {} TEMPLATE template0").format(sql.Identifier(DATABASE)))
+            operator.execute(sql.SQL("REVOKE CONNECT,TEMP ON DATABASE {} FROM PUBLIC").format(
+                sql.Identifier(DATABASE)))
+    os.environ["PAM_PG_RUNTIME_ROLE"] = ROLE
+    os.environ["PAM_PG_CAPABILITY_KEY"] = private_value("capability.private")
+    with log.stage("copy_frozen_sqlite_and_reconcile"):
+        migrated = rehearse(SOURCE, DATABASE, 55432, False, True, source_kind="site_frozen",
+                            progress=stage_progress())
+    with log.stage("verify_frozen_rollback_boundary"):
+        check_frozen()
+        require(hash_file(SOURCE) == digest, "FROZEN_SQLITE_CHANGED")
+        with connect(DATABASE) as database:
+            require(admission_receipt(database) is None and not runtime_role_state(database, ROLE)[1],
+                    "PREMATURE_WRITE_ADMISSION")
+        result = {"state": "FROZEN_SQLITE_RECONCILED", "tables": migrated["tables"], "rows": migrated["rows"],
+                  "guard_catalog": migrated["full_protection_catalog_count"], "sqlite_sha256": digest,
+                  "pg_runtime_connect": False}
+        write_file(receipt_path, json_bytes(result))
+    return result
+
+
+def check_recovery(log, *, frozen=False):
     """Recover the database from ciphertext and independently verify the referenced body store."""
     from time import monotonic, sleep
     from psycopg import sql
@@ -235,14 +296,18 @@ def check_recovery(log):
         hash_file, inventory, json_bytes, runtime_role_state, snapshot, write_file,
     )
 
-    proof = PRIVATE / "database-recovery-proof"
+    proof = PRIVATE / ("frozen-database-recovery" if frozen else "database-recovery-proof")
     age = PACKAGES / "usr/bin/age"
     age_keygen = PACKAGES / "usr/bin/age-keygen"
     cipher = proof / "database.dump.age"
     key = proof / "temporary-identity"
     body_root = SITE / "data/raw-bodies"
-    baseline = json.loads(guarded_file(PROOF / "reconciliation.json", private=True).read_bytes())
-    require(baseline["state"] == "SITE_SNAPSHOT_RECONCILED", "MIGRATION_RECEIPT")
+    baseline = json.loads(guarded_file(PRIVATE / "frozen-copy.json" if frozen else
+                                       PROOF / "reconciliation.json", private=True).read_bytes())
+    require(baseline["state"] == ("FROZEN_SQLITE_RECONCILED" if frozen else "SITE_SNAPSHOT_RECONCILED"),
+            "MIGRATION_RECEIPT")
+    if frozen:
+        require(hash_file(SOURCE) == baseline["sqlite_sha256"], "FROZEN_SQLITE_CHANGED")
     with log.stage("restore_capacity"):
         capacity = check_capacity(252 * MIB)
         require(not proof.exists() and not proof.is_symlink(), "RECOVERY_PROOF_EXISTS")
@@ -346,7 +411,8 @@ def check_recovery(log):
         result = {"state": "REAL_DATABASE_RECOVERY_VERIFIED", "tables": state["tables"], "rows": state["rows"],
                   "cipher_bytes": cipher.stat().st_size, "cipher_sha256": cipher_hash,
                   "local_bodies_verified": len(bodies), "remaining_budget_before_operation": PRIVATE_LIMIT - capacity["private_bytes"],
-                  "daily_split_recovery": False, "live_backend": "sqlite"}
+                  "daily_split_recovery": False, "live_backend": "sqlite",
+                  "frozen_source_sha256": baseline.get("sqlite_sha256")}
         write_file(proof / "recovery.json", json_bytes(result))
         return result
     finally:
@@ -391,10 +457,19 @@ def estimate_split(log):
             source, cutoff.isoformat(), account, SimpleNamespace(data_root=SITE / "data"),
         )
         bodies = contract.records(market, "market_rawbody")
+        personal_bytes = len(personal.canonical(account))
+        market_bytes = len(personal.canonical(market))
+        body_bytes = sum(body["size"] for body in bodies)
+        capacity = check_capacity(0)
+        minimum_write_bytes = personal_bytes + market_bytes + body_bytes
+        available_bytes = min(PRIVATE_LIMIT - capacity["private_bytes"], capacity["free_bytes"] - FREE_LIMIT)
         return {
-            "state": "SPLIT_PROJECTION_MEASURED", "personal_json_bytes": len(personal.canonical(account)),
-            "market_json_bytes": len(personal.canonical(market)), "referenced_bodies": len(bodies),
-            "referenced_body_bytes": sum(body["size"] for body in bodies),
+            "state": "SPLIT_PROJECTION_MEASURED", "personal_json_bytes": personal_bytes,
+            "market_json_bytes": market_bytes, "referenced_bodies": len(bodies),
+            "referenced_body_bytes": body_bytes, "personal_format_limit_bytes": personal.MAX_PERSONAL_BYTES,
+            "minimum_plaintext_write_bytes": minimum_write_bytes, "available_write_bytes": available_bytes,
+            "personal_format_lower_bound_exceeds_limit": personal_bytes > personal.MAX_PERSONAL_BYTES,
+            "plaintext_lower_bound_exceeds_capacity": minimum_write_bytes > available_bytes,
         }
 
 
@@ -431,15 +506,21 @@ def main():
     from pam.core.postgresql_diagnostics import Diagnostic, database_sqlstate
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("prepare", "import", "recovery", "estimate"))
+    parser.add_argument("operation", choices=("prepare", "import", "recovery", "estimate", "freeze-copy", "freeze-recovery"))
     args = parser.parse_args()
     log = Diagnostic("site_rehearsal", "systemd")
     try:
         with log.stage("original_site_preflight"):
             require(os.getuid() == 1006, "UNEXPECTED_OPERATOR")
-            check_live()
+            if args.operation.startswith("freeze-"):
+                check_frozen()
+            elif args.operation == "estimate":
+                check_paused_for_estimate()
+            else:
+                check_live()
         actions = {"prepare": prepare, "import": import_snapshot, "recovery": check_recovery,
-                   "estimate": estimate_split}
+                   "estimate": estimate_split, "freeze-copy": copy_frozen,
+                   "freeze-recovery": lambda log: check_recovery(log, frozen=True)}
         result = actions[args.operation](log)
     except Exception as error:
         code = str(error) if type(error) is ValueError else ""

@@ -415,7 +415,10 @@ def rehearse(source_path, name, port, verify_only, runtime=False, *, source_kind
     from django.conf import settings
 
     source_path = source_path.resolve(strict=True)
-    if not source_path.is_file() or not source_path.name.endswith(".scratch.sqlite3"):
+    frozen_site = (source_kind == "site_frozen" and os.name == "posix" and os.getuid() == 1006
+                   and source_path == Path("/home/pamtest/pam-wu040/data/sqlite/pam-test.sqlite3")
+                   and source_path.stat().st_mode & 0o222 == 0)
+    if not source_path.is_file() or not (source_path.name.endswith(".scratch.sqlite3") or frozen_site):
         raise ValueError("Supply the isolated synthetic .scratch.sqlite3 fixture")
     os.environ["DJANGO_SETTINGS_MODULE"] = "pam.config.settings"
     os.environ["PAM_ENVIRONMENT"] = "test"

@@ -12,9 +12,9 @@ def observer_source(source: bytes) -> bytes:
     source = _replace(source,
         b"(('pam.config','config'),('pam.market','market'),('pam.jobs','jobs')):",
         b"(('pam.config','config'),('pam.market','market'),('pam.jobs','jobs'),('pam.core','core')):")
-    source = _replace(source, b'    from pam.config.storage_guard import guard_bootstrap\n',
-        b'    from pam.config.storage_guard import guard_bootstrap\n'
-        b'    from pam.config.postgresql_production import read_production_scope_settings\n')
+    source = _replace(source, b'    from pam.market import gold_runtime, gold_scope\n',
+        b'    from pam.config.postgresql_production import read_production_scope_settings\n'
+        b'    from pam.market import gold_runtime, gold_scope\n')
     for alias in (b'gold_db', b'db'):
         old = (b"with closing(sqlite3.connect('file:'+str(runtime.ROOT/'data/sqlite/pam-test.sqlite3')"
                b"+'?mode=ro',uri=True,timeout=2))" + (b' as ' if alias == b'gold_db' else b'as ') + alias + b':')

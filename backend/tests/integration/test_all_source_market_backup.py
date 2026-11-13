@@ -304,6 +304,33 @@ def test_failed_eid_raw_receipt_without_observation_stays_undated(history_env):
     c.validate_body_provenance(tables,e['store'].read,NOW.isoformat())
 
 
+def test_historical_nav_receipt_retains_its_parse_and_observation(history_env):
+    from pam.backup import split_all_sources_contract as contract, split_contract as personal
+    from pam.market.evidence import archive
+    from pam.market.observations import accept, record_attempt
+
+    env = history_env
+    day = date(2026, 10, 26)
+    historical = nav(env, '000307', day)
+    original = historical.evidence
+    repeated = archive(original.source, env['store'], env['store'].read(original.body_id) + b'\n',
+        fetched_at=NOW, mime_type=original.mime_type, request_path=original.request_path,
+        parser_version=original.parser_version, as_of_date=day)
+    typed = env['c'].NAV('000307', 'A', 'CNY', day, env['c'].Decimal('1'), env['c'].Decimal('2'))
+    assert accept(original.source, repeated, typed, observed_on=NOW.date()).pk == historical.pk
+    record_attempt(original.source, access_success=True, evidence=repeated)
+    latest = nav(env, '000307', date(2026, 10, 28))
+
+    with sqlite3.connect(env['db']) as db:
+        tables, *_ = contract.select_projection(db, NOW.isoformat(), personal.projection(db),
+            report_dependencies={'evidence_ids': [str(repeated.pk)], 'publication_refs': []})
+
+    assert {row['id'] for row in contract.records(tables, 'market_observation')} == {historical.pk.hex, latest.pk.hex}
+    assert any(row['evidence_id'] == repeated.pk.hex and row['observation_identity'] == historical.pk.hex
+        for row in contract.records(tables, 'market_evidenceparse'))
+    contract.validate_body_provenance(tables, env['store'].read, NOW.isoformat())
+
+
 def test_quote_maturity_revision_and_enrichment_relation_restore_with_exact_raw_fk(history_env,tmp_path):
     from tests.collector.test_bond_contracts import publish as bond_publish
     from pam.market.bond_quotes import CATEGORIES

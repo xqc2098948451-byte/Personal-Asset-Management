@@ -1,0 +1,72 @@
+{
+  "checked_at": "2026-11-13T11:53:00+08:00",
+  "environment": "EXISTING_NONPRODUCTION_TRIAL",
+  "collection": {
+    "scheduler": "inactive",
+    "intraday_reference_service": "inactive",
+    "intraday_reference_timer": "inactive",
+    "collection_slice": "inactive",
+    "systemd_pause_conditions": 3,
+    "natural_postgresql_ingest": "PENDING"
+  },
+  "original_evidence": {
+    "published_intents_reconciled": 2,
+    "source_requests": 0,
+    "quote_publications": 0,
+    "private_receipt": "data/postgresql-16.15/original-intents-reconciled.json"
+  },
+  "frozen_migration": {
+    "state": "FROZEN_SQLITE_RECONCILED",
+    "tables": 134,
+    "rows": 89049,
+    "source_protection_rules": 684,
+    "sqlite_sha256": "12ecbe4e052d8ea63e1d81862ca0f968a06cc296cfcc103fa22c50a509dc56dd",
+    "runtime_connect_admitted": false,
+    "private_receipt": "data/postgresql-16.15/frozen-copy.json"
+  },
+  "native_recovery": {
+    "state": "REAL_DATABASE_RECOVERY_VERIFIED",
+    "tables": 136,
+    "rows": 89142,
+    "local_bodies_verified": 2383,
+    "cipher_bytes": 22631491,
+    "cipher_sha256": "f292d813fd0af4833e85a0b0346cbae9f5211324a163b16c535cd2e6243b66f2",
+    "temporary_proof_identity_removed": true,
+    "private_receipt": "data/postgresql-16.15/frozen-database-recovery/recovery.json"
+  },
+  "prewrite_rollback": {
+    "state": "ORIGINAL_SQLITE_WEB_RESTARTED",
+    "sqlite_hash_verified_after_restart": true,
+    "postgresql_writes_admitted": false
+  },
+  "daily_split": {
+    "state": "BLOCKED_BEFORE_PACKAGE_WRITE",
+    "original_projection_failure": "MARKET_LATEST validation audit differs.",
+    "candidate_projection": "PASS_READ_ONLY",
+    "journal_operation_id": "b16b483df390445da2f68888d9225a2c",
+    "candidate_projection_elapsed_ms": 85204,
+    "personal_projection_json_bytes": 170967231,
+    "personal_json_format_limit_bytes": 134217728,
+    "market_projection_json_bytes": 48893949,
+    "referenced_body_count": 1944,
+    "referenced_body_bytes": 264119803,
+    "minimum_split_input_bytes_excluding_manifests_and_encryption": 483980983,
+    "daily_backup_timer": "inactive",
+    "new_daily_pair_created": false,
+    "daily_pair_restore_verified": false
+  },
+  "second_protection_stop": {
+    "occurred_at": "2026-11-13T11:47:06.348566801+08:00",
+    "observed_reason": "MEASUREMENT_UNAVAILABLE",
+    "old_guard_socket_rejection_reproduced": true,
+    "approved_private_limit_bytes": 6442450944,
+    "private_bytes_after_isolated_database_stopped": 6132989110,
+    "original_record_archived_with_owner_authorization": true,
+    "original_sqlite_integrity": "PASS",
+    "original_sqlite_foreign_keys": "PASS",
+    "original_https_overview_status": 200,
+    "private_receipt": "data/postgresql-16.15/incident-20261113-1147/recovery.json"
+  },
+  "live_postgresql_cutover": "PENDING_DAILY_SPLIT_AND_SERVICE_ACTIVATION",
+  "live_backend": "sqlite"
+}

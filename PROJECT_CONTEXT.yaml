@@ -5,7 +5,7 @@
     "purpose": "个人资产估值、采集、策略与非生产试运行；按模块读取。"
   },
   "authority": {
-    "summary": "本索引仅作导航，不授予采集/恢复/清理/部署权限。Owner精确指令优先；代码、基线、现场回执分别核对，历史地图不代表当前部署。",
+    "summary": "索引只作导航。按 Owner 指令核对代码、基线和现场回执。",
     "refs": [
       "docs/PROJECT_GOVERNANCE.md",
       "docs/DEVELOPMENT_STATUS.md",
@@ -18,13 +18,13 @@
     "AGENTS.md",
     "docs/context/finance.yaml"
   ],
-  "read_policy": "金融任务读finance；按模块refs查源码/测试，状态读DEVELOPMENT_STATUS最新段。过期摘要先核差异，不执行旧命令。",
-  "data_flow": "既定来源/日历 → 采集校验与不可变发布 → 同批账户/策略/行情捕获 → 持久估值 → 三范围后台展示快照 → 授权GET/条件读取 → Vue无感更新；GET不采集/保存，命令依据另行实时校验。",
+  "read_policy": "金融任务读 finance。按模块查源码、测试和最新进度，核对旧记录。",
+  "data_flow": "来源与日历 → 校验发布 → 同批输入 → 估值 → 展示快照 → GET → Vue。写入另行校验。",
   "modules": [
     {
       "id": "collection",
-      "revision": 52,
-      "summary": "现网SQLite；PG独立worker及行情已接入候选，真实自然入库待切换。",
+      "revision": 53,
+      "summary": "现网 SQLite，主调度和独立行情暂停。PG 自然入库待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -250,8 +250,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 27,
-      "summary": "PG真实快照已对账；分包适配本地验证，原生恢复因2笔原文意图待闭合。",
+      "revision": 28,
+      "summary": "真实冻结迁移、PG原生加密恢复和写入前回退已验。分包筛选已修复历史净值关联，格式与存储容量仍阻断。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -262,6 +262,7 @@
       ],
       "refs": [
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
+        "docs/evidence/postgresql-site-frozen-proof-20261113.json",
         "backend/pam/backup/split_restore.py",
         "backend/pam/backup/split_all_sources_contract.py",
         "backend/pam/backup/dividend_data.py",
@@ -420,11 +421,12 @@
     {
       "id": "postgresql-migration",
       "status": "PARTIAL",
-      "summary": "真实隔离迁移已对账。两笔原文意图阻断恢复，原站SQLite已恢复，试切待验。",
+      "summary": "冻结迁移、原生加密恢复及写入前回退已验。SQLite网页已恢复，采集暂停。日常分包验证和原站切换待完成。",
       "refs": [
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
         "docs/evidence/postgresql-server-rehearsal-20261113.json",
-        "docs/evidence/postgresql-site-preflight-20261113.json"
+        "docs/evidence/postgresql-site-preflight-20261113.json",
+        "docs/evidence/postgresql-site-frozen-proof-20261113.json"
       ]
     },
     {
@@ -548,11 +550,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "61d591b5490dbd69d3835a74af0be34712bc8a2462ebc0eb271c0a3f04877663",
+      "backend": "88e2b5acf8994d2988a67b617db5f26e080cbe27243daef6ca3289c54ec5ca4d",
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
-      "tooling": "65df0d62c7db68beb549798170831699c9a42e9f3991053f1f39ed2e95c07901",
+      "tooling": "544e428fc6e7e7580d1076d7f1d074a02f2440cd4de2e6c8620fc80226cfeab7",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "4a840439d1439a9fd8bacfd89e036c5bfe6e0cd97a3a39af8803699e6a5393c9"
+      "references": "1acc8ca8de44eec26bbc098659fb9820573b4674dad637762fa9ef4d0d758893"
     }
   }
 }

@@ -230,10 +230,10 @@ def _nav_tables(tables):
     return selected
 
 
-def _owner_supported(owner, reference, tables, personal_tables):
+def _owner_supported(owner, reference, tables, personal_tables, nav_tables):
     def has(table, field, value): return any(r[field] == value for r in records(tables,table))
     if owner not in NEW_OWNERS:
-        return legacy._owner_reference_supported(owner,reference,_nav_tables(tables),personal_tables)
+        return legacy._owner_reference_supported(owner,reference,nav_tables,personal_tables)
     if owner=='wu014-fund-universe':
         kind, sep, identity = reference.partition(':')
         if not sep: return False
@@ -325,10 +325,11 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         cutoff=datetime.fromisoformat(snapshot_at)
         if cutoff.tzinfo is None: raise ValueError('Snapshot time lacks timezone')
         objects=_objects(tables)
-        legacy.validate_semantics(_nav_tables(tables),snapshot_at,personal_tables)
+        nav_tables = _nav_tables(tables)
+        legacy.validate_semantics(nav_tables,snapshot_at,personal_tables)
         from pam.market.registry import source05_raw_evidence_spec
         from pam.market.bond_conventions import DOCUMENTS
-        nav_sources={r['id'] for r in records(_nav_tables(tables),'market_marketsource')}
+        nav_sources={r['id'] for r in records(nav_tables,'market_marketsource')}
         for source in objects['market_marketsource'].values():
             if source.pk.hex in nav_sources: continue
             if source.identifier.startswith('eid-live-'):
@@ -473,7 +474,7 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
             if not pins or not release.reason.strip() or any(p.owner_id!=release.owner_id for p in pins):
                 raise ValueError('Historical protection release differs')
         for pin in records(tables,'market_retentionpin'):
-            if pin['policy_version'] not in policies or pin['pin_class'] not in PIN_CLASSES or not _owner_supported(pin['owner_id'],pin['reference'],tables,personal_tables):
+            if pin['policy_version'] not in policies or pin['pin_class'] not in PIN_CLASSES or not _owner_supported(pin['owner_id'],pin['reference'],tables,personal_tables,nav_tables):
                 raise ValueError('Unknown protection owner/reference')
             if pin['target_kind']=='body':
                 if pin['target_identity'] not in objects['market_rawbody']: raise ValueError('Protected body missing')
@@ -642,8 +643,9 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
     if any(r['availability']=='PRUNING' for r in rows['market_rawbody']): raise RestoreInvalid('MARKET_LATEST unreconciled pruning.')
     released={r[0] for r in audit['market_pinrelease']['rows']}
     active_pins=[p for p in rows['market_retentionpin'] if p['group'] not in released]
+    nav_tables = _nav_tables(all_tables)
     for pin in active_pins:
-        if not _owner_supported(pin['owner_id'],pin['reference'],all_tables,personal_tables):
+        if not _owner_supported(pin['owner_id'],pin['reference'],all_tables,personal_tables,nav_tables):
             raise RestoreInvalid('MARKET_LATEST unknown active protection owner/reference.')
     selected={t:set() for t in TABLES}
     index={t:{r[TABLES[t][0]]:r for r in values} for t,values in rows.items()}
@@ -774,8 +776,16 @@ def select_projection(database, snapshot_at, personal_tables, *, report_dependen
         for t,field in (('market_observation','evidence_id'),('market_bondinstrumentrevision','evidence_id'),('market_bondreferencesnapshot','evidence_id'),('market_funddisclosure','evidence_id'),('market_bondquotesnapshot','raw_evidence_id'),('market_bondrevisionevidence','evidence_id'),('market_sourcevalidationrecord','evidence_id')):
             for r in rows[t]:
                 if r[field] in ev: take(t,r)
-        for r in rows['market_evidenceparse']:
-            if r['evidence_id'] in ev and r['observation_identity'] in selected['market_observation']: take('market_evidenceparse',r)
+        for parse in rows['market_evidenceparse']:
+            if parse['evidence_id'] not in ev:
+                continue
+            # Repeated captures may parse to an older accepted NAV whose
+            # original evidence differs from the retained capture.
+            observation = parse['observation_identity']
+            if observation not in index['market_observation']:
+                raise RestoreInvalid('MARKET_LATEST retained parse observation missing.')
+            selected['market_observation'].add(observation)
+            take('market_evidenceparse', parse)
         for r in rows['market_bodyreference']: take('market_bodyreference',r)
         universe=selected['market_funduniversesnapshot']
         for t in ('market_funduniversemember','market_funduniverseartifact','market_funduniversepublication'):
