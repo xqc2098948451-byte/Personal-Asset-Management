@@ -44,11 +44,38 @@ def test_disabled_or_old_slot_keeps_original_launch(monkeypatch,active):
     assert limits('fund-fees',active) is None
 
 
-def test_backup_active_or_unknown_blocks_forward_reference(active):
+@pytest.mark.parametrize(('backup_state', 'restore_state', 'main_pid', 'control_pid', 'expected'), [
+    ('inactive', 'inactive', 0, 0, True),
+    ('failed', 'inactive', 0, 0, True),
+    ('inactive', 'failed', 0, 0, True),
+    ('active', 'inactive', 41, 0, False),
+    ('inactive', 'activating', 0, 0, False),
+    ('deactivating', 'inactive', 0, 0, False),
+    ('failed', 'inactive', 41, 0, False),
+    ('failed', 'inactive', 0, 41, False),
+])
+def test_reference_admission_checks_live_maintenance(backup_state, restore_state, main_pid, control_pid, expected):
+    from subprocess import CompletedProcess
     from pam.jobs.collection_resources import maintenance_clear
-    assert not maintenance_clear(run=lambda *a,**k: type('R',(),{'returncode':0,'stdout':'active\ninactive\n'})())
-    assert maintenance_clear(run=lambda *a,**k: type('R',(),{'returncode':3,'stdout':'inactive\ninactive\n'})())
-    assert not maintenance_clear(run=lambda *a,**k: type('R',(),{'returncode':1,'stdout':''})())
+
+    def show(command, **kwargs):
+        assert command[2] == 'show'
+        rows = [f'Id={unit}\nLoadState=loaded\nActiveState={state}\nMainPID={pid}\nControlPID={control}\n'
+                for unit, state, pid, control in (
+                    ('pam-trial-backup-check.service', backup_state, main_pid, control_pid),
+                    ('pam-trial-restore-check.service', restore_state, 0, 0),
+                )]
+        return CompletedProcess(command, 0, '\n'.join(rows))
+
+    assert maintenance_clear(run=show) is expected
+
+
+@pytest.mark.parametrize(('code', 'stdout'), [(1, ''), (0, ''), (0, 'ActiveState=inactive\n')])
+def test_reference_admission_defers_if_live_state_cannot_be_read(code, stdout):
+    from subprocess import CompletedProcess
+    from pam.jobs.collection_resources import maintenance_clear
+
+    assert not maintenance_clear(run=lambda command, **kwargs: CompletedProcess(command, code, stdout))
 
 
 def test_guard_forward_overlay_does_not_rewrite_legacy_manifest(active,monkeypatch):

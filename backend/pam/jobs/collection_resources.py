@@ -42,10 +42,28 @@ def can_start(lane,slot,running):
 
 
 def maintenance_clear(*,run=subprocess.run):
-    """Unknown or active maintenance denies a new reference opportunity."""
+    """Allow reference work after both maintenance services have exited."""
+    units = ('pam-trial-backup-check.service', 'pam-trial-restore-check.service')
     try:
-        result=run(['/usr/bin/systemctl','--user','is-active',
-            'pam-trial-backup-check.service','pam-trial-restore-check.service'],
+        result = run(['/usr/bin/systemctl', '--user', 'show',
+            '--property=Id,LoadState,ActiveState,MainPID,ControlPID', *units],
             capture_output=True,text=True,timeout=2)
-    except (OSError,subprocess.SubprocessError):return False
-    return result.returncode in(0,3) and result.stdout.splitlines()==['inactive','inactive']
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if result.returncode != 0:
+        return False
+
+    states = {}
+    for block in result.stdout.strip().split('\n\n'):
+        properties = dict(line.split('=', 1) for line in block.splitlines() if '=' in line)
+        unit = properties.get('Id')
+        if unit in states:
+            return False
+        states[unit] = properties
+
+    return states.keys() == set(units) and all(
+        properties.get('LoadState') == 'loaded'
+        and properties.get('ActiveState') in ('inactive', 'failed')
+        and properties.get('MainPID') == properties.get('ControlPID') == '0'
+        for properties in states.values()
+    )

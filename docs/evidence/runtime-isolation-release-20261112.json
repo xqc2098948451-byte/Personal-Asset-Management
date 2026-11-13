@@ -17,6 +17,23 @@
   "post_cutover_natural_valuation_status": "SUCCEEDED",
   "daily_backup_timer": "HELD",
   "natural_dividend_and_gold_fee_validation": "PENDING",
+  "post_cutover_readback": {
+    "checked_at": "2026-11-12T23:17:59+08:00",
+    "scheduler_lease_generation": 119,
+    "new_stop_present": false,
+    "https_status": 200,
+    "readback_sha256": "aed53c717f0ee996f0db303c04a2ba48ccdb365ca65efa4ebf2495b9892e985a"
+  },
+  "natural_fee_slot_observation": {
+    "slot": "2026-11-12T22:00:00+08:00",
+    "dividend_parent_status": "SUCCEEDED",
+    "dividend_round_receipt_status": "UNCHANGED",
+    "dividend_item_receipts": 0,
+    "gold_parent_status": "SUCCEEDED",
+    "gold_item_receipts": 0,
+    "new_fee_publication": "UNVERIFIED",
+    "readback_sha256": "6aa55c0c62a916ef838c326f60eec3a598594e157db8039aab5d62aa5b3abdb2"
+  },
   "next_curve_slot": "2026-11-13T18:00:00+08:00",
   "formal_progress": "40/44",
   "wu042": "IN_TRIAL_ACCEPTANCE_PENDING",
