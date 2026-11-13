@@ -1,0 +1,54 @@
+{
+  "checked_at": "2026-11-13T11:24:01+08:00",
+  "environment": "EXISTING_NONPRODUCTION_TRIAL",
+  "live_backend": "sqlite",
+  "real_migration": {
+    "state": "ISOLATED_SNAPSHOT_RECONCILED",
+    "business_tables": 134,
+    "business_rows": 88972,
+    "source_protection_rules": 684,
+    "postgresql_runtime_connect_granted": false,
+    "journal_operation_id": "54c9db48e1764b3586c46be5d4e0e105",
+    "snapshot_elapsed_ms": 12702,
+    "copy_and_compare_elapsed_ms": 157480,
+    "rollback_boundary_check_elapsed_ms": 27149,
+    "stage_unit": "pam-postgresql-stage-copy-20261113.service",
+    "private_receipt": "data/postgresql-16.15/initial-proof/reconciliation.json"
+  },
+  "protection_stop": {
+    "occurred_at": "2026-11-13T11:07:08.991439496+08:00",
+    "reason": "BUDGET_EXCEEDED",
+    "private_peak_observed_bytes": 6511050200,
+    "private_limit_bytes": 6442450944,
+    "original_record_archived_with_owner_authorization": true,
+    "snapshot_lossless_verified": true,
+    "compressed_snapshot_bytes": 20580551,
+    "private_bytes_before_sqlite_restart": 6109890054,
+    "sqlite_integrity": "PASS",
+    "sqlite_foreign_keys": "PASS",
+    "https_overview_status": 200,
+    "daily_backup_timer_resumed": false
+  },
+  "real_native_recovery": {
+    "state": "BLOCKED_BEFORE_DUMP",
+    "nonterminal_evidence_write_intents": 2,
+    "original_payload_size_and_hash_verified": 2,
+    "matching_publication_records_for_those_intents": 0,
+    "protected_references_missing": 0,
+    "protected_pins_missing": 0,
+    "writes_to_intents": 0,
+    "journal_operation_id": "2ba6a4f041884939bfaba41a15777612",
+    "stage_unit": "pam-postgresql-stage-recovery-20261113.service"
+  },
+  "daily_split_capacity_probe": {
+    "state": "READ_ONLY_TIMEOUT",
+    "runtime_limit_seconds": 120,
+    "memory_peak_mib": 261.7,
+    "swap_peak_mib": 154.0,
+    "encrypted_pack_written": false,
+    "journal_operation_id": "3e6e4b23a41a458fa55b19205d6d805f",
+    "stage_unit": "pam-postgresql-stage-estimate-20261113.service"
+  },
+  "live_postgresql_cutover": "NOT_STARTED",
+  "natural_postgresql_collection": "PENDING_CUTOVER"
+}

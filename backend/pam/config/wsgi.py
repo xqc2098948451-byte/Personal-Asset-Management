@@ -9,3 +9,7 @@ if settings.SETTINGS_MODULE == "pam.config.postgresql_settings":
     from .postgresql_preflight import verify_local_database
 
     verify_local_database()
+elif getattr(settings, 'PAM_PG_PRODUCTION', False):
+    from .postgresql_preflight import verify_limited_database
+
+    verify_limited_database()

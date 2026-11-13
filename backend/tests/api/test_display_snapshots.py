@@ -25,6 +25,17 @@ def test_refresh_round_isolates_locked_owner_lookup(settings, monkeypatch):
     assert worker.refresh_round(scopes=['PUBLIC']) == {}
 
 
+def test_postgresql_display_projection_ignores_imported_sqlite_cache_key(monkeypatch):
+    from pam.api import display_snapshots
+    from pam.api.display_snapshot_registry import get_spec
+
+    route = get_spec('/api/v1/market-references/')
+    sqlite_key, _, _ = display_snapshots.identity(route, None, {})
+    monkeypatch.setattr(display_snapshots.connection, 'vendor', 'postgresql')
+    postgres_key, _, _ = display_snapshots.identity(route, None, {})
+    assert sqlite_key != postgres_key
+
+
 @pytest.fixture
 def snapshots(asset_env, settings):
     settings.PAM_DISPLAY_SNAPSHOTS_ENABLED = True

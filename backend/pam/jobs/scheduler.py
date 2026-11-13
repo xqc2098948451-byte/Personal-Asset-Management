@@ -9,6 +9,7 @@ import uuid
 from apscheduler.executors.pool import ThreadPoolExecutor
 from apscheduler.jobstores.memory import MemoryJobStore
 from apscheduler.schedulers.blocking import BlockingScheduler
+from django.conf import settings
 from django.db import close_old_connections, connections
 from django.db.models import Q
 from django.utils import timezone
@@ -326,12 +327,13 @@ def reconcile_pending(definition_id, token, *, startup=False, run_id=None):
 
 def verify_scheduler_database(*, component="scheduler"):
     if connections['default'].vendor == 'postgresql':
-        from pam.config.postgresql_preflight import verify_local_database
+        from pam.config.postgresql_preflight import verify_limited_database, verify_local_database
         from pam.core.postgresql_diagnostics import Diagnostic
 
         with Diagnostic("scheduler", component).stage("admission"):
             require_scheduler_enabled()
-        verify_local_database(component=component)
+        check = verify_limited_database if getattr(settings, 'PAM_PG_PRODUCTION', False) else verify_local_database
+        check(component=component)
     else:
         require_scheduler_enabled()
 

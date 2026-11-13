@@ -47,3 +47,12 @@
 ## 复跑入口
 
 从仓库根目录运行 `python ops/local/rehearse_postgresql.py <合成输入.scratch.sqlite3> <pam_rehearsal_空目标库>`。环境应使用项目 Python 和 psycopg，并通过现有本机私有凭据注入 `PGPASSWORD`。输入由 `backend/tests/api/test_asset_contracts.py::test_overview_exports_finding_summary_without_internal_manifests` 的合成测试库取得，演练生成 PostgreSQL 表结构与脱敏盘点。备份恢复到另一座本机空库后，同一命令加 `--verify-only` 对照数据、序列和已迁移触发器。恢复约束和索引另以 PostgreSQL 目录查询核对。
+## 原站切换前
+
+真实在线快照已在同一主机逐表对账。复制 134 张业务表和 88,972 行，核对 684 条原 SQLite 保护规则。应用角色仍无目标库连接权。快照是在线采样，正式切换需要在停止 SQLite 写入后重新对账。
+
+11:07 私有存储保护触发，峰值 6,511,050,200 字节。迁移估算遗漏了实际瞬时占用。演练快照无损压缩后，按 Owner 授权归档停止原件并恢复原站。当前 SQLite 完整性和外键通过，HTTPS 返回 200。隔离复制代码已补充导入进度、原试运行截止和容量余量检查。
+
+原生恢复预检查发现两笔 SOURCE05 原文写入意图仍为 PREPARED。两个文件大小与哈希均匹配，但对应采集的发布记录尚未形成。保留原记录，先完成原文意图核对，再验证真实加密恢复和回退。还需现场演练 PostgreSQL 连接放行、原到期和保护停止对全部写入进程的联动，以及备份峰值与正常轮次。
+
+现有分包合同的合成数据演练已通过 age 加密及新目录恢复。真实快照的只读分包估算在 120 秒达到执行上限，内存峰值 261.7 MiB，交换空间峰值 154.0 MiB。该次未写出分包，也未完成真实容量验证。实际结果和失败轮次见[现场回执](../evidence/postgresql-site-preflight-20261113.json)。

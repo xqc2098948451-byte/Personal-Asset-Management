@@ -31,6 +31,11 @@ class BackupInvalid(RuntimeError):
     pass
 
 
+def publication_database_path():
+    path = settings.PAM_DB_PATH if connection.vendor == 'postgresql' else connection.settings_dict['NAME']
+    return Path(str(path)).absolute()
+
+
 def _require_backup_publication_allowed(source):
     """Only proven marker absence permits publication, regardless of format.
 

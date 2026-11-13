@@ -84,7 +84,12 @@ def identity(spec, owner_id, query):
     owner_id = owner_id if spec.scope == 'ACCOUNT' else None
     if spec.scope == 'ACCOUNT' and (type(owner_id) is not int or owner_id <= 0):
         raise ValueError('DISPLAY_OWNER_REQUIRED')
-    return digest([SCHEMA, spec.path, spec.scope, owner_id, normalized]), owner_id, normalized
+    parts = [SCHEMA, spec.path, spec.scope, owner_id, normalized]
+    if connection.vendor == 'postgresql':
+        # Imported SQLite projections retain their old keys. Each PostgreSQL
+        # projection is built from the authorities in its current database.
+        parts += [connection.vendor, connection.settings_dict['NAME']]
+    return digest(parts), owner_id, normalized
 
 
 @dataclass(frozen=True)

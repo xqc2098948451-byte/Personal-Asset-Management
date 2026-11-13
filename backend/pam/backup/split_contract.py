@@ -9,9 +9,11 @@ is part of PERSONAL. A future schema needs an explicit contract revision.
 import hashlib
 import json
 import re
+from sqlite3 import Connection as SQLiteConnection
 
 from django.apps import apps
 from django.db import connection
+from django.db.models import BooleanField
 
 from .restore import RestoreInvalid
 
@@ -124,13 +126,32 @@ def schema_hash(database):
 
 
 def migrations(database):
-    return [list(row) for row in database.execute('SELECT app,name FROM django_migrations ORDER BY app,name')]
+    return sorted(list(row) for row in table_rows(database, 'django_migrations', ('app', 'name'), MAX_TABLE_ROWS))
+
+
+def table_columns_in(database, table):
+    if isinstance(database, SQLiteConnection):
+        return {row[1] for row in database.execute(f'PRAGMA table_info("{table}")')}
+    return database.table_columns(table)
+
+
+def table_rows(database, table, columns, limit):
+    if isinstance(database, SQLiteConnection):
+        quoted = ','.join(f'"{column}"' for column in columns)
+        return database.execute(f'SELECT {quoted} FROM "{table}" LIMIT ?', (limit,))
+    return database.table_rows(table, columns, limit)
+
+
+def table_has_rows(database, table):
+    if isinstance(database, SQLiteConnection):
+        return database.execute(f'SELECT 1 FROM "{table}" LIMIT 1').fetchone() is not None
+    return database.table_has_rows(table)
 
 
 def projection(database):
     tables = {}
     for table, columns in TABLES.items():
-        actual = {row[1] for row in database.execute(f'PRAGMA table_info("{table}")')}
+        actual = table_columns_in(database, table)
         if table in ('accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution') and not actual:
             continue  # Exact historical schema; never manufacture a baseline.
         if table == 'accounts_dcaplan' and actual == set(LEGACY_DCA_COLUMNS):
@@ -145,9 +166,7 @@ def projection(database):
                     columns = older_columns
         if actual != set(columns):
             raise RestoreInvalid('PERSONAL schema columns are incompatible.')
-        quoted = ','.join('"' + name + '"' for name in columns)
-        rows = [list(row) for row in database.execute(f'SELECT {quoted} FROM "{table}" LIMIT ?',
-            (MAX_TABLE_ROWS + 1,))]
+        rows = [list(row) for row in table_rows(database, table, columns, MAX_TABLE_ROWS + 1)]
         rows.sort(key=canonical)
         tables[table] = dict(columns=list(columns), rows=rows)
     validate_tables(tables)
@@ -179,7 +198,7 @@ def validate_tables(tables):
                 raise RestoreInvalid('PERSONAL row shape differs.')
             for column, cell in zip(columns, row, strict=True):
                 field = fields[column]
-                kind = field.db_type(connection).lower()
+                kind = 'bool' if isinstance(field, BooleanField) else field.db_type(connection).lower()
                 if cell is None:
                     if not field.null:
                         raise RestoreInvalid('PERSONAL required scalar is missing.')

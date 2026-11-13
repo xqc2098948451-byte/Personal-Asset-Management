@@ -108,6 +108,25 @@ def test_live_stop_is_reported_even_when_observation_is_stale(evidence):
     assert 'PRIVATE_REASON' not in json.dumps(row)
 
 
+def test_postgresql_observation_never_reuses_the_sqlite_health_receipt(evidence, monkeypatch):
+    profile, record, _, save = evidence
+    monkeypatch.setenv('PAM_DATABASE_BACKEND', 'postgresql')
+    (profile.config_root / 'postgresql-runtime.json').touch()
+    assert read_runtime_observation(profile, now=NOW)['reason'] == 'OBSERVATION_BINDING_MISMATCH'
+    record.update(database_backend='postgresql')
+    save()
+    assert read_runtime_observation(profile, now=NOW)['database_integrity'] == 'UNKNOWN'
+    record.update(database_integrity_basis='POSTGRESQL_WAL_AND_CATALOG')
+    record['units']['pam-postgresql.service'] = {'active': True, 'failed': False, 'restarts': 0}
+    save()
+    row = read_runtime_observation(profile, now=NOW)
+    assert row['status'] == 'HEALTHY'
+    assert row['database_integrity'] == 'PASSED'
+    assert row['database_integrity_basis'] == 'POSTGRESQL_WAL_AND_CATALOG'
+    assert row['database_service'] == {'active': True, 'failed': False, 'restarts': 0}
+    assert all(unit['unit'] != 'pam-postgresql.service' for unit in row['units'])
+
+
 def test_absent_profile_cannot_claim_current_services_or_stop_state():
     row = read_runtime_observation(None, now=NOW)
     assert row['status'] == 'UNKNOWN' and row['stop_requested'] is None

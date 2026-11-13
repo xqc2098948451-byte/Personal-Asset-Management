@@ -35,6 +35,18 @@
         "INTEGRITY_FAILED"
       ]
     },
+    "database_backend": {
+      "const": "postgresql"
+    },
+    "database_integrity": {
+      "enum": ["PASSED", "FAILED", "INCOMPLETE"]
+    },
+    "database_integrity_reason": {
+      "enum": [null, "INTEGRITY_CHECK_INCOMPLETE", "INTEGRITY_CHECK_UNAVAILABLE"]
+    },
+    "database_integrity_basis": {
+      "const": "POSTGRESQL_WAL_AND_CATALOG"
+    },
     "notification": {
       "const": "NOT_CONFIGURED"
     },
@@ -47,6 +59,15 @@
     "units": {
       "type": "object",
       "properties": {
+        "pam-postgresql.service": {
+          "$ref": "#/properties/units/properties/pam-web.service"
+        },
+        "pam-trial-backup-check.timer": {
+          "$ref": "#/properties/units/properties/pam-web.service"
+        },
+        "pam-intraday-reference.timer": {
+          "$ref": "#/properties/units/properties/pam-web.service"
+        },
         "pam-web.service": {
           "type": "object",
           "properties": {
@@ -324,9 +345,21 @@
           "key": {
             "enum": [
               "fund-nav-refresh",
+              "fund-universe-refresh",
+              "purchase-constraint-refresh",
+              "fund-product-summary-refresh",
+              "dividend-nav-refresh",
+              "dividend-fee-refresh",
               "bond-contract-refresh",
               "bond-quote-refresh",
+              "yield-curve-refresh",
               "valuation-risk-refresh",
+              "fund-return-refresh",
+              "dividend-return-refresh",
+              "calendar-refresh",
+              "gold-nav-refresh",
+              "gold-fee-refresh",
+              "gold-return-refresh",
               "monthly-snapshot"
             ]
           },
@@ -856,12 +889,28 @@
         }
       ]
     },
+    "backup_details": {
+      "type": "object",
+      "properties": {
+        "copy_scope": {"const": "LOCAL_ONLY"},
+        "daily_status": {"enum": ["UNKNOWN", "CURRENT", "OVERDUE", "FAILED"]},
+        "restore_status": {"enum": ["UNKNOWN", "DUE_IDENTITY_REQUIRED", "VERIFIED", "OVERDUE_IDENTITY_REQUIRED"]},
+        "last_encrypted_restore_at": {"type": ["string", "null"], "format": "date-time"},
+        "personal_points": {"type": ["integer", "null"], "minimum": 1, "maximum": 32},
+        "error_category": {"enum": [null, "TRIAL_SPLIT_BACKUP_FAILED"]}
+      },
+      "required": ["copy_scope", "daily_status", "restore_status", "last_encrypted_restore_at", "personal_points", "error_category"],
+      "additionalProperties": false
+    },
     "reasons": {
       "type": "array",
       "items": {
         "enum": [
           "SYSTEM_UNAVAILABLE",
           "DATABASE_UNAVAILABLE",
+          "INTEGRITY_CHECK_INCOMPLETE",
+          "INTEGRITY_CHECK_UNAVAILABLE",
+          "SCHEDULER_EVIDENCE_UNAVAILABLE",
           "UNAUTHORIZED_JOB",
           "EXPIRED",
           "LIFETIME_UNKNOWN",

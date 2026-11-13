@@ -60,6 +60,12 @@ def read_runtime_observation(profile, *, now=None):
         if sample.get('scope_sha256') != profile.scope_sha256 or sample.get('rc_manifest_sha256') != profile.rc_manifest_sha256:
             result['reason'] = 'OBSERVATION_BINDING_MISMATCH'
             return result
+        from pam.config.postgresql_production import production_postgresql_selected
+
+        backend = 'postgresql' if production_postgresql_selected(profile.config_root) else None
+        if sample.get('database_backend') != backend or (backend is None and 'database_backend' in sample):
+            result['reason'] = 'OBSERVATION_BINDING_MISMATCH'
+            return result
         at = _instant(sample.get('sampled_at'))
         result['sampled_at'] = at.isoformat()
         # Two five-minute observation slots plus one minute scheduling grace.
@@ -105,6 +111,15 @@ def read_runtime_observation(profile, *, now=None):
             quota_verified=resources.get('quota_verified') if type(resources.get('quota_verified')) is bool else None,
             database_integrity=sample.get('database_integrity') if sample.get('database_integrity') in ('PASSED', 'FAILED', 'INCOMPLETE') else 'UNKNOWN',
             backup=safe_backup)
+        if backend == 'postgresql':
+            result['database_integrity_basis'] = ('POSTGRESQL_WAL_AND_CATALOG'
+                if sample.get('database_integrity_basis') == 'POSTGRESQL_WAL_AND_CATALOG' else None)
+            database_unit = units.get('pam-postgresql.service')
+            result['database_service'] = (dict(active=database_unit.get('active') if type(database_unit.get('active')) is bool else None,
+                failed=database_unit.get('failed') if type(database_unit.get('failed')) is bool else None,
+                restarts=_count(database_unit.get('restarts'))) if isinstance(database_unit, dict) else None)
+            if result['database_integrity_basis'] is None and result['database_integrity'] == 'PASSED':
+                result.update(status='UNKNOWN', database_integrity='UNKNOWN', reason='OBSERVATION_INVALID')
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
         result['reason'] = 'OBSERVATION_INVALID'
     return result

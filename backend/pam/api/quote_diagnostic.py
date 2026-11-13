@@ -33,7 +33,9 @@ def for_run(root,run):
 def diagnostic(owner_id,query):
     root=os.environ.get('PAM_DATA_ROOT')
     run=JobRun.objects.filter(definition__job_key='bond-quote-refresh').order_by('-scheduled_slot','-id').first()
-    if root is None or Path(settings.DATABASES['default']['NAME']).resolve()!=Path(root).resolve()/'sqlite/pam-test.sqlite3':
+    database = (settings.PAM_DB_PATH if getattr(settings, 'PAM_PG_PRODUCTION', False)
+                else settings.DATABASES['default']['NAME'])
+    if root is None or Path(database).resolve()!=Path(root).resolve()/'sqlite/pam-test.sqlite3':
         data=for_run(Path('.'),None);data['reason']='SOURCE05_DIAGNOSTIC_ROOT_UNAVAILABLE'
     else:data=for_run(root,run)
     return dict(schema_version='abc-quote-diagnostic-v1',data=data)

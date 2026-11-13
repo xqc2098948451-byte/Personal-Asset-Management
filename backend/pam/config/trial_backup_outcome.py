@@ -4,14 +4,13 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 import re
-import shutil
 import sqlite3
 import stat
 from urllib.parse import quote
 from uuid import UUID
 
 from .trial_profile import assert_trial_operation_allowed, private_bytes, strict_json
-from .storage_guard import approved_code_bytes, directory_bytes, budget_allowed
+from .storage_guard import measure_capacity, budget_allowed
 
 REFUSED_EXIT = 75
 SAFE_REFUSALS = frozenset(('TRIAL_PERSONAL_POINT_CAPACITY', 'TRIAL_MARKET_REPLACEMENT_CAPACITY',
@@ -40,7 +39,17 @@ def application_failure(stderr, profile, *, operation, finished):
     """Bind the fixed error emitted by OUR command, never a shared pointer."""
     if len(stderr)>65536:return None
     try:
-        values=[strict_json(line) for line in stderr.splitlines() if line.startswith(b'{')]
+        # Backup preflight also emits the existing, closed PostgreSQL event
+        # stream. Ignore only that explicitly identified event format.
+        values = []
+        for line in stderr.splitlines():
+            if not line.startswith(b'{'):
+                continue
+            value = strict_json(line)
+            if (type(value) is dict and value.get('event') == 'pam_postgresql'
+                    and value.get('operation') == 'preflight' and value.get('component') == 'backup'):
+                continue
+            values.append(value)
         if len(values)!=1:return None
         value=values[0]
         if (set(value)!=set('schema_version kind status category copy_scope failure_domain formal_gate5'.split())
@@ -107,10 +116,31 @@ def execution_lock(path):
 
 
 def storage_safe(profile):
-    root = profile.test_root
-    return budget_allowed(approved_code_bytes(root),
-        sum(directory_bytes(root/part) for part in ('data','config','secrets')),
-        shutil.disk_usage(root).free, profile=profile)
+    return budget_allowed(**measure_capacity(profile.test_root), profile=profile)
+
+
+def _assert_postgresql_resume_safe(profile, now):
+    from psycopg import Error
+    from .postgresql_production import read_production_postgresql
+
+    try:
+        with read_production_postgresql(profile.config_root, timeout_seconds=3, local_socket=True) as db:
+            # This session is scoped to the exact live database. Closing it
+            # releases the same exclusion lock acquired by the scheduler.
+            if not db.execute('SELECT pg_catalog.pg_try_advisory_lock(%s)', (734091729156225714,)).fetchone()[0]:
+                raise ValueError('BACKUP_RESUME_LIVE_STATE_UNSAFE')
+            # Start the durable ownership read after acquiring the session lock.
+            db.commit()
+            if (db.execute('SELECT 1 FROM backup_backuplease WHERE active LIMIT 1').fetchone()
+                    or db.execute('SELECT 1 FROM jobs_schedulerlease WHERE expires_at IS NULL OR expires_at>%s LIMIT 1', (now,)).fetchone()
+                    or any(db.execute(f"SELECT 1 FROM {table} WHERE status='RUNNING' LIMIT 1").fetchone()
+                        for table in ('jobs_jobrun', 'jobs_jobattempt'))):
+                raise ValueError('BACKUP_RESUME_LIVE_STATE_UNSAFE')
+            if not storage_safe(profile):
+                raise ValueError('BACKUP_RESUME_STORAGE_UNSAFE')
+            assert_trial_operation_allowed(profile, operation='start')
+    except Error:
+        raise ValueError('BACKUP_RESUME_LIVE_STATE_UNSAFE') from None
 
 
 def assert_resume_safe(profile, *, now=None):
@@ -118,9 +148,13 @@ def assert_resume_safe(profile, *, now=None):
     assert_trial_operation_allowed(profile, operation='start')
     now = now or datetime.now(timezone.utc)
     path = profile.db_path
+    from .postgresql_production import production_postgresql_selected
+
     with ExitStack() as stack:
-        for suffix in ('.trial-backup.lock','.scheduler.lock'):
-            stack.enter_context(execution_lock(path.with_name(path.name+suffix)))
+        stack.enter_context(execution_lock(path.with_name(path.name + '.trial-backup.lock')))
+        if production_postgresql_selected(profile.config_root):
+            return _assert_postgresql_resume_safe(profile, now)
+        stack.enter_context(execution_lock(path.with_name(path.name + '.scheduler.lock')))
         with closing(sqlite3.connect('file:'+quote(path.as_posix(),safe='/:')+'?mode=ro',uri=True,timeout=2)) as db:
             db.execute('PRAGMA query_only=ON')
             db.execute('BEGIN')

@@ -99,7 +99,7 @@ def application_env():
         if not line.strip() or line.lstrip().startswith('#'):
             continue
         key, sep, value = line.partition('=')
-        if sep and key in APP_ENV:
+        if sep and (key in APP_ENV or key == 'PAM_DATABASE_BACKEND'):
             words = shlex.split(value)
             require(key not in found and len(words) == 1, 'FIXED_APPLICATION_ENV')
             found[key] = words[0]
@@ -107,8 +107,21 @@ def application_env():
         PAM_TRANSPORT_MODE='https', PAM_RELEASE_ROOT=str(RELEASE), PAM_DATA_ROOT=str(ROOT / 'data'),
         PAM_CONFIG_ROOT=str(ROOT / 'config'), PAM_DB_PATH=str(ROOT / 'data/sqlite/pam-test.sqlite3'),
         PAM_TEST_ORIGIN='https://110.42.240.113')
+    selector = found.pop('PAM_DATABASE_BACKEND', None)
     require(set(found) == set(APP_ENV) and all(found[k] == v for k, v in expected.items())
         and len(found['PAM_SECRET_KEY']) >= 50, 'FIXED_APPLICATION_ENV')
+    from pam.config.postgresql_production import MARKER_NAME
+
+    try:
+        (ROOT / 'config' / MARKER_NAME).lstat()
+    except FileNotFoundError:
+        marker_present = False
+    else:
+        marker_present = True
+    require(selector in (None, 'sqlite', 'postgresql') and marker_present == (selector == 'postgresql'),
+        'FIXED_APPLICATION_ENV')
+    if marker_present:
+        env.update(PAM_DATABASE_BACKEND='postgresql', PAM_PG_LOCAL_SOCKET='1')
     env.update(found)  # secret stays in worker memory/environment, never argv/logs
     return env
 
@@ -164,6 +177,14 @@ def reference_drain(profile,end):
 
 
 def profile_and_end():
+    # Reconstruct only the sealed backend selectors after env -i. Scope
+    # readers run before Django and must use the same route-less transport.
+    env = application_env()
+    for key in ('PAM_DATABASE_BACKEND', 'PAM_PG_LOCAL_SOCKET'):
+        if key in env:
+            os.environ[key] = env[key]
+        else:
+            os.environ.pop(key, None)
     profile = load_trial_profile(ROOT / 'config', ROOT)
     require(profile.schema_version == 2 and profile.release_root == RELEASE, 'V2_BACKUP_ONLY')
     assert_trial_operation_allowed(profile, operation='backup')

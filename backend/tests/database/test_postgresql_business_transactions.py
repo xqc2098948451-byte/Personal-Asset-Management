@@ -63,11 +63,13 @@ def test_controlled_writes_serialize_and_rollback_releases_the_lock(postgresql):
 def test_postgresql_lock_timeout_retries_after_rolling_back_callback(postgresql, capsys):
     import json
 
+    from django.contrib.sessions.models import Session
     from pam.core.transactions import run_short_write
     from pam.jobs.collection_diagnostics import error_code
 
     lock_acquired, timed_out = Event(), Event()
     attempts = 0
+    session_key = f'pg-retry-{uuid4().hex[:24]}'
     lock = -5831027  # Independent lock for this synthetic contention case.
 
     def hold_lock():
@@ -79,8 +81,8 @@ def test_postgresql_lock_timeout_retries_after_rolling_back_callback(postgresql,
     def write():
         nonlocal attempts
         attempts += 1
+        Session.objects.create(session_key=session_key, session_data=str(attempts), expire_date=timezone.now())
         with connection.cursor() as cursor:
-            cursor.execute('INSERT INTO pam_retry_test (value) VALUES (%s)', [attempts])
             cursor.execute("SET LOCAL lock_timeout = '200ms'")
             try:
                 cursor.execute('SELECT pg_advisory_xact_lock(%s)', [lock])
@@ -90,22 +92,21 @@ def test_postgresql_lock_timeout_retries_after_rolling_back_callback(postgresql,
                 raise
 
     try:
-        with connection.cursor() as cursor:
-            cursor.execute('CREATE TEMP TABLE pam_retry_test (value integer)')
         with ThreadPoolExecutor(max_workers=1) as pool:
             holder = pool.submit(in_separate_connection, hold_lock)
             assert lock_acquired.wait(2)
             run_short_write(write, idempotent=True, max_attempts=3, retry_delay=0.1)
             holder.result(timeout=2)
-        with connection.cursor() as cursor:
-            cursor.execute('SELECT value FROM pam_retry_test')
-            assert cursor.fetchall() == [(2,)]
+        assert Session.objects.get(pk=session_key).session_data == '2'
         events = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
         retry, = [event for event in events if event["state"] == "RETRY"]
         assert (retry["phase"], retry["sqlstate"], retry["reason"], retry["attempt"]) == (
             "transaction_write", "55P03", "LOCK_TIMEOUT", 1)
     finally:
-        connection.close()
+        try:
+            run_short_write(lambda: Session.objects.filter(pk=session_key).delete())
+        finally:
+            connection.close()
 
 
 def test_read_transaction_is_stable_across_a_concurrent_commit(postgresql):

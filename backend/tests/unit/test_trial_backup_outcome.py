@@ -72,6 +72,8 @@ def test_failure_category_comes_only_from_this_application_stderr():
     failure=application_failure(raw,p,operation=operation,finished=NOW)
     assert classify_refusal(failure,p,operation=operation,started=NOW,finished=NOW)==wire['category']
     assert failure['operation_id']==str(operation) and failure['profile_sha256']==p.profile_sha256
+    preflight = b'{"event":"pam_postgresql","operation":"preflight","component":"backup","phase":"role_privileges","state":"OK"}\n'
+    assert application_failure(preflight + raw, p, operation=operation, finished=NOW) == failure
     for unsafe in [b'unknown exception',raw+raw,b'x'*65537,
         json.dumps(dict(wire,category='TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')).encode()]:
         assert application_failure(unsafe,p,operation=operation,finished=NOW) is None
@@ -237,7 +239,7 @@ def test_safe_refusal_requires_full_database_and_storage_proof(tmp_path, monkeyp
             'CREATE TABLE jobs_jobrun(status TEXT);CREATE TABLE jobs_jobattempt(status TEXT);')
     for suffix in ('.scheduler.lock','.trial-backup.lock'):
         (tmp_path/(db.name+suffix)).write_bytes(b'\0')
-    p=SimpleNamespace(db_path=db, test_root=tmp_path)
+    p=SimpleNamespace(db_path=db, test_root=tmp_path, config_root=tmp_path / 'config')
     calls=[]
     monkeypatch.setattr(m,'assert_trial_operation_allowed',lambda *a,**k:calls.append('authority'))
     monkeypatch.setattr(m,'storage_safe',lambda p:True)

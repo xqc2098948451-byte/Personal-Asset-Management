@@ -92,7 +92,7 @@ def release(token):
 
 def require_scheduler_enabled():
     if connection.vendor == "postgresql" and getattr(settings, "PAM_PG_SCHEDULER_ENABLED", False) is not True:
-        raise LeaseUnavailable("PostgreSQL scheduler requires explicit local rehearsal admission.")
+        raise LeaseUnavailable("PostgreSQL scheduler requires explicit runtime admission.")
 
 
 class ProcessLock:

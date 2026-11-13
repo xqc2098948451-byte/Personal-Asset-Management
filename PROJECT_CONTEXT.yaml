@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 51,
-      "summary": "4656f54独立行情在线。PG隔离实测净值、SQLSTATE及journal；现网SQLite。",
+      "revision": 52,
+      "summary": "现网SQLite；PG独立worker及行情已接入候选，真实自然入库待切换。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -125,8 +125,8 @@
     },
     {
       "id": "finance",
-      "revision": 13,
-      "summary": "01bd44c已发布体验。本机PostgreSQL估值发布、重放和陈旧拒绝通过，沿用原公式。",
+      "revision": 14,
+      "summary": "原计算口径保留；PG债券试算复用私有目录锁，候选待上线。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -194,8 +194,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 36,
-      "summary": "账户快照锁隔离已部署。PG隔离启动/健康GET及分阶段自检通过。",
+      "revision": 37,
+      "summary": "PG Web、展示快照及健康接口适配完成本地验证，现网仍读SQLite。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -250,12 +250,15 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 26,
-      "summary": "PG隔离加密恢复和回退通过。现网日备份暂缓，分包待接。",
+      "revision": 27,
+      "summary": "PG真实快照已对账；分包适配本地验证，原生恢复因2笔原文意图待闭合。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
-        "ops/local/"
+        "ops/local/",
+        "ops/server/postgresql_site_rehearsal.py",
+        "ops/server/postgresql_role_adapters.py",
+        "ops/server/postgresql_observer_adapters.py"
       ],
       "refs": [
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
@@ -417,10 +420,11 @@
     {
       "id": "postgresql-migration",
       "status": "PARTIAL",
-      "summary": "服务器隔离演练与细化日志通过，原站待接监控、分包备份及正式试切。",
+      "summary": "真实隔离迁移已对账。两笔原文意图阻断恢复，原站SQLite已恢复，试切待验。",
       "refs": [
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
-        "docs/evidence/postgresql-server-rehearsal-20261113.json"
+        "docs/evidence/postgresql-server-rehearsal-20261113.json",
+        "docs/evidence/postgresql-site-preflight-20261113.json"
       ]
     },
     {
@@ -544,11 +548,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "2ba234af80e594c4329f407b86ebb5478b6fdeed8e25b963a9b0e2e47342a553",
+      "backend": "61d591b5490dbd69d3835a74af0be34712bc8a2462ebc0eb271c0a3f04877663",
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
-      "tooling": "0b60c943acf719d640f42df72a6ea7c749c85d8a7bf99d8245b794a57a5745c1",
+      "tooling": "65df0d62c7db68beb549798170831699c9a42e9f3991053f1f39ed2e95c07901",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "a386d821a7eda0f3a567394db878ab0917425384bcf3c9d61fa55071828e23be"
+      "references": "4a840439d1439a9fd8bacfd89e036c5bfe6e0cd97a3a39af8803699e6a5393c9"
     }
   }
 }

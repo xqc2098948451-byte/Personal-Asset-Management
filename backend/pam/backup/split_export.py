@@ -26,6 +26,10 @@ def _personal_from_snapshot(snapshot, database, record):
     if applied != sorted([list(key) for key in MigrationLoader(None).disk_migrations]):
         raise BackupInvalid('PERSONAL source migrations are incompatible.')
     tables = contract.projection(snapshot)
+    return _personal_package(tables, applied, contract.schema_hash(snapshot), _hash(database), record)
+
+
+def _personal_package(tables, applied, schema_hash, source_hash, record, *, source_backend=None):
     payload = dict(format=contract.FORMAT, component='PERSONAL',
         snapshot_id=str(record.pk), tables=tables)
     raw = contract.canonical(payload)
@@ -36,11 +40,13 @@ def _personal_from_snapshot(snapshot, database, record):
         copy_scope='LOCAL_ONLY', independent_copy='NOT_DELIVERED',
         backup_id=str(record.pk), snapshot_id=str(record.pk),
         snapshot_at=record.snapshot_at.isoformat(), schema_version=1,
-        migrations=applied, schema_hash=contract.schema_hash(snapshot),
-        source_snapshot_sha256=_hash(database), personal_hash=personal_hash,
+        migrations=applied, schema_hash=schema_hash,
+        source_snapshot_sha256=source_hash, personal_hash=personal_hash,
         row_counts={t: len(v['rows']) for t, v in tables.items()},
         table_hashes=contract.table_hashes(tables),
         files={'personal.json': dict(sha256=personal_hash, size=len(raw))})
+    if source_backend is not None:
+        manifest['source_backend'] = source_backend
     return raw, manifest
 
 

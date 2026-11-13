@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 
 from django.apps import apps
 from django.db import connection
-from django.db.models import UUIDField
+from django.db.models import BooleanField, UUIDField
 
 from pam.market.contracts import canonical as market_canonical, from_payload, SemanticKey
 from pam.market.funds import NAV_CONTRACTS, SOURCE_REVIEW_SHA256, require_contract
@@ -90,11 +90,10 @@ def read_tables(database, allowlist=TABLES):
     result = {}
     total_bytes = 0
     for table, columns in allowlist.items():
-        if {r[1] for r in database.execute(f'PRAGMA table_info("{table}")')} != set(columns):
+        if personal.table_columns_in(database, table) != set(columns):
             raise RestoreInvalid('MARKET_LATEST source columns differ.')
         rows = []
-        for r in database.execute('SELECT ' + ','.join('"'+c+'"' for c in columns) +
-                f' FROM "{table}" LIMIT ?', (personal.MAX_TABLE_ROWS + 1,)):
+        for r in personal.table_rows(database, table, columns, personal.MAX_TABLE_ROWS + 1):
             total_bytes += len(personal.canonical(list(r)))
             if total_bytes > MAX_MARKET_BYTES:
                 raise RestoreInvalid('MARKET_LATEST source projection byte bound exceeded.')
@@ -131,7 +130,7 @@ def validate_tables(tables, allowlist=TABLES):
             seen.add(row[0])
             for column, cell in zip(columns, row, strict=True):
                 field = fields[column]
-                kind = field.db_type(connection).lower()
+                kind = 'bool' if isinstance(field, BooleanField) else field.db_type(connection).lower()
                 if cell is None:
                     if not field.null:
                         raise RestoreInvalid('MARKET_LATEST required scalar is missing.')
@@ -416,7 +415,7 @@ def validate_body_provenance(tables, read_body, snapshot_at):
 
 def select_projection(database, snapshot_at, personal_tables):
     for suffix in UNSUPPORTED:
-        if database.execute(f'SELECT 1 FROM "market_{suffix}" LIMIT 1').fetchone():
+        if personal.table_has_rows(database, f'market_{suffix}'):
             raise RestoreInvalid('Nonempty unsupported MARKET_LATEST business dataset: ' + suffix)
     all_tables = read_tables(database)
     audit = read_tables(database, AUDIT_ONLY)

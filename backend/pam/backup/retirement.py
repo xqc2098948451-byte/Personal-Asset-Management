@@ -11,7 +11,7 @@ identity enables independent encrypted PERSONAL and combined checks and is
 never read or removed by this module. The operator owns its import/withdrawal.
 Scheduling/admission of the seven-day requirement belongs to trial policy.
 """
-from contextlib import closing
+from contextlib import closing, nullcontext
 from functools import wraps
 import hashlib
 import os
@@ -27,13 +27,14 @@ from pam.market.body_intents import storage_lock, _durable_write
 from pam.market.evidence import BodyStore
 from . import split_contract as personal, split_market_contract as market
 from .models import BackupLease, BackupRecord, RestoreTestRecord
-from .package import BackupInvalid, _hash, _safe_root, _write, _require_backup_publication_allowed
+from .package import BackupInvalid, _hash, _safe_root, _write, _require_backup_publication_allowed, publication_database_path
 from .restore import RestoreInvalid, _regular, _TARGET
 from .split_restore import _load as load_personal, _read_json
-from .split_market import (_load_market, _root_size, _PrivateCapacity, _contract_for_version,
+from .split_market import (_load_market, _root_size, _PrivateCapacity, _contract_for_version, check_private_write_peak,
     _restore_split_backup_locked)
 from .split_encryption import (EncryptionError, _cipher_receipt,
     _restore_encrypted_split_locked, _restore_encrypted_personal_locked)
+from .split_restore import bounded_restore_databases
 
 
 class MarketLifecycleError(BackupInvalid):
@@ -103,7 +104,7 @@ def _busy():
 
 def _require_mutation_allowed():
     try:
-        _require_backup_publication_allowed(Path(str(connection.settings_dict['NAME'])).absolute())
+        _require_backup_publication_allowed(publication_database_path())
     except BackupInvalid as exc:
         raise MarketLifecycleError('Market lifecycle mutation is disabled in a restore environment.') from exc
 
@@ -237,15 +238,31 @@ def _pair(record_id, root, owner_id, *, statuses=('READY',), plan_capacity=False
         for identity in item['identities']]) for item in mm['date_vector']]
     result = primary, record, mm, files, cipher, primary_cipher, selected
     if plan_capacity:
-        return (*result, _restore_capacity_plan(tables, market_tables, mm))
+        return (*result, _restore_capacity_plan_for_backend(tables, market_tables, mm, root))
     return result
 
 
-def _restore_capacity_plan(personal_tables, market_tables, manifest):
+def _restore_capacity_plan_for_backend(personal_tables, market_tables, manifest, root):
+    if connection.vendor == 'sqlite':
+        return _restore_capacity_plan(connection.connection, personal_tables, market_tables, manifest)
+    from tempfile import TemporaryDirectory
+
+    from .postgresql_split import SCHEMA_SCRATCH_BYTES, create_restore_schema
+
+    _PrivateCapacity(root).check(SCHEMA_SCRATCH_BYTES)
+    with TemporaryDirectory(prefix='.restore-plan-', dir=root) as scratch:
+        schema = Path(scratch) / 'schema.sqlite3'
+        create_restore_schema(schema, personal_tables, manifest['migrations'])
+        with closing(sqlite3.connect(schema.as_uri() + '?mode=ro', uri=True)) as database:
+            return _restore_capacity_plan(database, personal_tables, market_tables, manifest, projected=True)
+
+
+def _restore_capacity_plan(database, personal_tables, market_tables, manifest, *, projected=False):
     """Read-only upper bound for the *specific* already validated projection.
 
-    No second restore/migration executor and no package SQL. Only trusted live
-    schema metadata is read, and it must match the validated snapshot schema.
+    Only trusted SQLite schema metadata is read, and it must match the
+    validated snapshot schema. PostgreSQL sources supply a freshly bootstrapped
+    schema containing only the fixed seed.
     SQLite table/index records count actual scalar lengths and serial headers.
     Eight times record bytes covers <=25% B-tree fill, internal separators,
     overflow-page headers and import/update fragmentation; four root pages per
@@ -261,7 +278,6 @@ def _restore_capacity_plan(personal_tables, market_tables, manifest):
     This stays below the 256 MiB borrowed budget rather than consuming a second
     full PERSONAL/MARKET image. Large strings are measured without encoding.
     """
-    database = connection.connection
     objects, ddl_bytes, roots = database.execute("SELECT COUNT(*), COALESCE(SUM(length(CAST(sql AS BLOB))),0), "
         "COALESCE(SUM(type IN ('table','index')),0) FROM sqlite_master").fetchone()
     if objects > 4096 or ddl_bytes > 2 * 1024 * 1024:
@@ -325,7 +341,8 @@ def _restore_capacity_plan(personal_tables, market_tables, manifest):
     source_pages = database.execute('PRAGMA page_count').fetchone()[0]
     if type(source_pages) is not int or source_pages < 1:
         raise MarketLifecycleError('Trusted restore source page count is invalid.')
-    combined_bytes = min(combined_bytes, max(personal_bytes, 8 * source_pages * page))
+    if not projected:
+        combined_bytes = min(combined_bytes, max(personal_bytes, 8 * source_pages * page))
     return dict(personal_database=((personal_bytes + page - 1) // page) * page,
         combined_database=((combined_bytes + page - 1) // page) * page,
         bootstrap_allowance=schema, page_size=page)
@@ -341,8 +358,11 @@ def _reserve_restore_peak(root, restores, plan, manifest, cipher, primary_cipher
         # runs. age tar plus extracted plaintext coexist under the package root;
         # both exact cipher sizes are already checked against native descriptors.
         peak += plan['personal_database'] + 2 * (cipher['cipher_size'] + primary_cipher['cipher_size'])
+    check_private_write_peak(peak)
+    # The host check already counts the existing restores; the package-local
+    # legacy limit counts them independently.
     capacity = _PrivateCapacity(root)
-    capacity.check(_root_size(restores) + peak)
+    capacity.check(_root_size(restores) + peak, check_host=False)
     if shutil.disk_usage(restores).free < 10 * 1024**3 + peak:
         raise MarketLifecycleError('Insufficient restore-volume free capacity before write.')
     return peak
@@ -595,26 +615,33 @@ def publish_verified_market_current(result, package_root, restore_root, target_n
             encrypted=identity_path is not None)
     else:
         pointer_bytes = len(personal.canonical(dict(revision_sha256=_digest(candidate))))
-        _PrivateCapacity(root).check(_root_size(restores) + pointer_bytes)
+        check_private_write_peak(pointer_bytes)
+        _PrivateCapacity(root).check(_root_size(restores) + pointer_bytes, check_host=False)
     journal = _journal(root, create=True)
     if candidate is None:
         personal_check = None
-        if identity_path is None:
-            receipt = _restore_split_backup_locked(result, root, restores, target_name, owner=owner)
-        else:
-            identity = Path(identity_path).absolute()
-            BodyStore._check_components(identity)
-            _regular(identity)
-            if identity.is_relative_to(root) or identity.is_relative_to(restores):
-                raise MarketLifecycleError('Disposable identity must be separate from backup and restore roots.')
-            personal_name = target_name + '-personal'
-            personal_receipt = _restore_encrypted_personal_locked(primary, root, restores, personal_name,
-                identity, owner=owner, age_executable=age_executable)
-            personal_target = restores / personal_name
-            personal_check = dict(receipt_id=str(personal_receipt.pk), target=str(personal_target),
-                files=_target_files(personal_target, mm, personal_only=True))
-            receipt = _restore_encrypted_split_locked(result, root, restores, target_name, identity,
-                owner=owner, age_executable=age_executable)
+        def restore_limit(component):
+            return (bounded_restore_databases(capacity_plan[component])
+                if connection.vendor == 'postgresql' else nullcontext())
+
+        with restore_limit('combined_database'):
+            if identity_path is None:
+                receipt = _restore_split_backup_locked(result, root, restores, target_name, owner=owner)
+            else:
+                identity = Path(identity_path).absolute()
+                BodyStore._check_components(identity)
+                _regular(identity)
+                if identity.is_relative_to(root) or identity.is_relative_to(restores):
+                    raise MarketLifecycleError('Disposable identity must be separate from backup and restore roots.')
+                personal_name = target_name + '-personal'
+                with restore_limit('personal_database'):
+                    personal_receipt = _restore_encrypted_personal_locked(primary, root, restores, personal_name,
+                        identity, owner=owner, age_executable=age_executable)
+                personal_target = restores / personal_name
+                personal_check = dict(receipt_id=str(personal_receipt.pk), target=str(personal_target),
+                    files=_target_files(personal_target, mm, personal_only=True))
+                receipt = _restore_encrypted_split_locked(result, root, restores, target_name, identity,
+                    owner=owner, age_executable=age_executable)
         if receipt.target != restores / target_name:
             raise MarketLifecycleError('Producer received a different restore target.')
         native, target_files = _proof(receipt.record.pk, receipt.target, primary, record, mm)

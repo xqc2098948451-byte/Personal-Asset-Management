@@ -9,12 +9,18 @@ from pam.jobs.collection_pdf_admission import _process_lock
 
 @contextmanager
 def trial_admission(owner_id,*,database=None,record_attempt=True):
+    if type(owner_id) is not int or owner_id<1:raise ValueError('TRIAL_ADMISSION_UNAVAILABLE')
     if database is None:
         from django.db import connection
-        database=connection.settings_dict['NAME']
-    if type(owner_id) is not int or owner_id<1:raise ValueError('TRIAL_ADMISSION_UNAVAILABLE')
-    database=Path(database).resolve(strict=True)
-    path=database.with_name(database.name+f'.bond-trial-{owner_id}.lock')
+        if connection.vendor == 'postgresql':
+            from pam.jobs.postgresql_runtime import collection_data_root
+
+            path = collection_data_root() / f'.bond-trial-{owner_id}.lock'
+        else:
+            database=connection.settings_dict['NAME']
+    if database is not None:
+        database=Path(database).resolve(strict=True)
+        path=database.with_name(database.name+f'.bond-trial-{owner_id}.lock')
     with _process_lock(path) as file:
         if file is None:raise ValueError('TRIAL_BUSY')
         file.seek(1);raw=file.read(64)

@@ -112,11 +112,11 @@ def records(tables, table):
 def read_tables(database, allowlist=TABLES):
     attempt='market_fundproductsummaryattempt'
     if attempt in allowlist:
-        columns={r[1]for r in database.execute('PRAGMA table_info('+attempt+')')}
+        columns=personal.table_columns_in(database,attempt)
         if columns==set(TABLES[attempt])-{'slot_at'}:
             allowlist={**allowlist,attempt:tuple(c for c in TABLES[attempt]if c!='slot_at')}
     for table in (*OPTIONAL_TABLES, *YIELD_RUNTIME_AUDIT, 'market_dailyreferenceattempt', 'market_dailyreferenceresult','market_fundfeeattempt','market_fundfeeresult','market_intradayreferenceattempt','market_intradayreferenceresult'):
-        if table in allowlist and not database.execute('PRAGMA table_info('+table+')').fetchone():
+        if table in allowlist and not personal.table_columns_in(database,table):
             allowlist={k:v for k,v in allowlist.items()if k!=table}
     return legacy.read_tables(database, allowlist)
 

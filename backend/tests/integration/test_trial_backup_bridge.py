@@ -11,7 +11,7 @@ def test_fixed_tmux_scope_launch_is_clean_and_parent_bound():
     argv = b.child_argv('weekly', operation, 4321)
     assert argv[:3] == ['/usr/bin/systemd-run', '--user', '--scope']
     for field in ('MemoryMax=256M', 'CPUQuota=32%', 'BindsTo=pam-trial-restore-check.service',
-                  'After=pam-trial-restore-check.service', 'RuntimeMaxSec=600'):
+                  'After=pam-trial-restore-check.service', 'RuntimeMaxSec=1800'):
         assert field in argv
     command = b.launch_command('weekly', operation, 4321)
     assert command.startswith('umask 077; exec /usr/bin/env -i ')
@@ -38,3 +38,16 @@ def test_worker_loads_only_fixed_application_variables_without_argv_secret(tmp_p
     assert result['PAM_SECRET_KEY'] == fields['PAM_SECRET_KEY']
     assert 'UNRELATED_SECRET' not in result
     assert 'SYNTHETIC-SECRET-ONLY' not in ' '.join(b.worker_argv('daily'))
+    assert 'PAM_PG_LOCAL_SOCKET' not in result
+
+    (config / 'postgresql-runtime.json').touch()
+    import pytest
+
+    with pytest.raises(b.BridgeRejected, match='FIXED_APPLICATION_ENV'):
+        b.application_env()
+    with (config / 'web.env').open('a') as stream:
+        stream.write('PAM_DATABASE_BACKEND=postgresql\nPAM_PG_LOCAL_SOCKET=unexpected\n')
+    result = b.application_env()
+    assert result['PAM_DATABASE_BACKEND'] == 'postgresql'
+    assert result['PAM_PG_LOCAL_SOCKET'] == '1'
+    assert 'PAM_PG_LOCAL_SOCKET' not in b.launch_command('daily', UUID(int=1), 1234)

@@ -1,10 +1,12 @@
-"""Verify the local PostgreSQL schema before running migrated business paths."""
+"""Verify the PostgreSQL schema before running migrated business paths."""
 
+from django.conf import settings
 from django.db import DatabaseError, connection, transaction
 from django.db.migrations.loader import MigrationLoader
 
 from pam.core.postgresql_diagnostics import Diagnostic
 from pam.market.postgresql import validate_durable_connection, verify_market_capability_function
+from .postgresql_production import IDENTITY_SQL, verify_postgresql_identity
 
 
 def verify_local_database(*, component="web"):
@@ -12,6 +14,31 @@ def verify_local_database(*, component="web"):
         return _verify_database(Diagnostic("preflight", component))
     except DatabaseError:
         raise ValueError("PostgreSQL preflight failed. See the structured diagnostic.") from None
+
+
+def verify_limited_database(*, component='web'):
+    if (settings.SETTINGS_MODULE != 'pam.config.production' or not settings.PAM_PG_PRODUCTION
+            or settings.ENVIRONMENT != 'isolated_linux_test'):
+        raise ValueError('Limited PostgreSQL startup requires isolated production settings.')
+    from pathlib import Path
+    import os
+    from .lifetime import validate_lifetime
+    from .trial_profile import load_trial_profile
+    from .trial_sources import is_all_confirmed
+
+    config = Path(os.environ['PAM_CONFIG_ROOT'])
+    validate_lifetime(config, config.parent)
+    profile = load_trial_profile(config, config.parent, require_observation=True)
+    if (profile.profile_sha256 != settings.PAM_PG_TRIAL_PROFILE_SHA256 or profile.schema_version != 2
+            or not is_all_confirmed(profile) or profile.db_path != Path(settings.PAM_DB_PATH)
+            or profile.data_root != Path(settings.PAM_PG_COLLECTION_DATA_ROOT)
+            or profile.release_root != Path(os.environ['PAM_RELEASE_ROOT'])):
+        raise ValueError('Limited PostgreSQL trial profile binding differs.')
+    guards = verify_local_database(component=component)
+    from pam.jobs.trial_runtime import validate_confirmed_source_database
+
+    validate_confirmed_source_database(profile)
+    return guards
 
 
 def _verify_database(log):
@@ -25,15 +52,10 @@ def _verify_database(log):
             cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
         with connection.cursor() as cursor:
             with log.stage("server_identity"):
-                cursor.execute("""
-                    SELECT host(inet_server_addr()), inet_server_port(), current_database(),
-                           current_user, current_setting('server_version_num')::integer, pg_is_in_recovery()
-                """)
-                address, port, name, user, version, standby = cursor.fetchone()
-                if (address != "127.0.0.1" or port != int(connection.settings_dict["PORT"])
-                        or name != connection.settings_dict["NAME"] or user != connection.settings_dict["USER"]
-                        or version < 160000 or standby):
-                    raise ValueError("The PostgreSQL rehearsal database identity differs.")
+                cursor.execute(IDENTITY_SQL)
+                config = connection.settings_dict
+                verify_postgresql_identity(cursor.fetchone(), host=config['HOST'], port=config['PORT'],
+                                           database=config['NAME'], user=config['USER'])
             with log.stage("role_privileges"):
                 cursor.execute("""
                     SELECT NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls),

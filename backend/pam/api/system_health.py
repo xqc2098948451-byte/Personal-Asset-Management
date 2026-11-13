@@ -223,9 +223,9 @@ def _collection_profile():
     profile = load_trial_profile(root, root.parent, allow_expired=True)
     if not is_all_confirmed(profile):
         return None
-    if (profile.db_path.resolve() != Path(settings.DATABASES['default']['NAME']).resolve()
-            or profile.data_root.resolve() != Path(os.environ.get('PAM_DATA_ROOT', '')).resolve()):
+    if (profile.data_root.resolve() != Path(os.environ.get('PAM_DATA_ROOT', '')).resolve()):
         raise ValueError('Collection runtime binding unavailable.')
+    _observation_database_binding(root, profile.db_path, profile.profile_sha256)
     return profile
 
 
@@ -447,10 +447,31 @@ def runtime_binding(profile):
     """Private cache metadata, never an API field or a replacement admission."""
     if profile is None:
         return None
-    return dict(config_root=str(profile.config_root), data_root=str(profile.data_root),
+    binding = dict(config_root=str(profile.config_root), data_root=str(profile.data_root),
         db_path=str(profile.db_path), report_root=str(profile.monitor['report_root']),
         scope_sha256=profile.scope_sha256, rc_manifest_sha256=profile.rc_manifest_sha256,
         profile_sha256=profile.profile_sha256)
+    backend = _observation_database_binding(profile.config_root, profile.db_path, profile.profile_sha256)
+    if backend == 'postgresql':
+        binding['database_backend'] = backend
+    return binding
+
+
+def _observation_database_binding(config_root, sqlite_path, profile_sha256):
+    from pam.config import postgresql_production as production
+
+    actual = settings.DATABASES['default']
+    if production.production_postgresql_selected(config_root):
+        binding = production.load_production_postgresql(config_root)
+        expected = binding.database_settings()
+        if (binding.profile_sha256 != profile_sha256
+                or actual.get('HOST') not in (production.DATABASE_HOST, production.LOCAL_SOCKET)
+                or any(str(actual.get(key)) != str(expected[key]) for key in ('ENGINE', 'NAME', 'USER', 'PORT'))):
+            raise ValueError('PostgreSQL observation database binding differs.')
+        return 'postgresql'
+    if actual.get('ENGINE') != 'django.db.backends.sqlite3' or Path(actual['NAME']).resolve() != Path(sqlite_path).resolve():
+        raise ValueError('SQLite observation database binding differs.')
+    return None
 
 
 def runtime_profile(binding):
@@ -467,9 +488,10 @@ def runtime_profile(binding):
     try:
         root = Path(os.environ.get('PAM_CONFIG_ROOT', ''))
         if (root.resolve() != Path(binding['config_root']).resolve()
-                or Path(settings.DATABASES['default']['NAME']).resolve() != Path(binding['db_path']).resolve()
                 or Path(os.environ.get('PAM_DATA_ROOT', '')).resolve() != Path(binding['data_root']).resolve()
                 or sha256(private_bytes(root / 'trial-profile.json', max_bytes=65536)).hexdigest() != binding['profile_sha256']):
+            return None
+        if _observation_database_binding(root, binding['db_path'], binding['profile_sha256']) != binding.get('database_backend'):
             return None
         return SimpleNamespace(config_root=root, monitor={'report_root': binding['report_root']},
             scope_sha256=binding['scope_sha256'], rc_manifest_sha256=binding['rc_manifest_sha256'])

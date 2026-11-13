@@ -98,6 +98,8 @@ def _load(record, package):
     fields = {'format', 'component', 'copy_scope', 'independent_copy', 'backup_id', 'snapshot_id',
         'snapshot_at', 'schema_version', 'migrations', 'schema_hash', 'source_snapshot_sha256',
         'personal_hash', 'row_counts', 'table_hashes', 'files'}
+    if type(manifest) is dict and manifest.get('source_backend') == 'postgresql':
+        fields.add('source_backend')
     if (hashlib.sha256(raw).hexdigest() != record.manifest_sha256 or type(manifest) is not dict or
             set(manifest) != fields or manifest['format'] != contract.FORMAT or
             manifest['component'] != 'PERSONAL' or manifest['copy_scope'] != 'LOCAL_ONLY' or
@@ -279,14 +281,15 @@ class _HistoricalMigrationRouter:
     db_for_write = db_for_read
 
 
-def _bootstrap(database, tables, manifest):
+def _bootstrap(database, tables, manifest, *, derive_schema_hash=False):
     """Minimal seed insertion capability: a new file, fixed INITIAL rows only."""
     if database.exists() or database.is_symlink():
         raise RestoreInvalid('PERSONAL bootstrap requires a fresh target file.')
     seed_rows = _initial_seed(tables)
     alias = 'personal_restore_' + uuid4().hex
     config = deepcopy(connection.settings_dict)
-    config.update(NAME=str(database), ATOMIC_REQUESTS=False, CONN_MAX_AGE=0)
+    config.update(ENGINE='django.db.backends.sqlite3', NAME=str(database), ATOMIC_REQUESTS=False,
+        CONN_MAX_AGE=0, USER='', PASSWORD='', HOST='', PORT='')
     # Inherit no live connection initialization SQL from deployment settings.
     config['OPTIONS'] = {'timeout': 5, 'init_command': 'PRAGMA recursive_triggers=ON;'}
     wrapper = _FreshDatabase(config, alias=alias)
@@ -310,8 +313,9 @@ def _bootstrap(database, tables, manifest):
         executor = MigrationExecutor(wrapper)
         from .schema_compat import targets
         executor.migrate(targets(manifest['migrations'],executor.loader))
+        actual_schema = contract.schema_hash(raw)
         if (contract.migrations(raw) != manifest['migrations'] or
-                contract.schema_hash(raw) != manifest['schema_hash']):
+                not derive_schema_hash and actual_schema != manifest['schema_hash']):
             raise RestoreInvalid('PERSONAL trusted schema/triggers are incompatible.')
         if (raw.execute('PRAGMA foreign_keys').fetchone() != (1,) or
                 raw.execute('PRAGMA recursive_triggers').fetchone() != (1,)):
@@ -322,7 +326,7 @@ def _bootstrap(database, tables, manifest):
         wrapper.close()
         del connections[alias]
         connections.databases.pop(alias, None)
-    return seed_rows
+    return actual_schema if derive_schema_hash else seed_rows
 
 
 def _ready(database, table, row):

@@ -29,6 +29,8 @@ class ProcessSupervisor:
                 '-p','Environment=TMPDIR=/home/pamtest/pam-wu040/data/tmp',
                 '-p','EnvironmentFile=/home/pamtest/pam-wu040/config/web.env',
                 '--setenv=PAM_COLLECTION_RUN='+env['PAM_COLLECTION_RUN'],'--',*command]
+            if env.get('PAM_DATABASE_BACKEND') == 'postgresql':
+                command.insert(command.index('--'), '--setenv=PAM_DATABASE_BACKEND=postgresql')
             from .collection_resources import limits
             # The caller supplies the exact slot below; deriving it from a
             # lifetime-clamped deadline would give the wrong activation rule.

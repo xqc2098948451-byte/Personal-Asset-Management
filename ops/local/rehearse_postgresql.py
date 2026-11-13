@@ -73,13 +73,19 @@ def model_columns(model):
     return tuple((field, isinstance(field, JSONField)) for field in model._meta.local_concrete_fields)
 
 
-def rows(model, alias, columns):
+def rows(model, alias, columns, *, progress=None):
     from django.db.models import TextField
     from django.db.models.functions import Cast
 
     fields = (Cast(field.attname, TextField()) if json_field else field.attname
               for field, json_field in columns)
-    return model._base_manager.using(alias).order_by().values_list(*fields).iterator(chunk_size=500)
+    from itertools import batched
+
+    values = model._base_manager.using(alias).order_by().values_list(*fields).iterator(chunk_size=500)
+    for batch in batched(values, 500):
+        if progress is not None:
+            progress()
+        yield from batch
 
 
 def fingerprints(values, columns):
@@ -93,7 +99,7 @@ def fingerprints(values, columns):
     )
 
 
-def copy_model(model, target):
+def copy_model(model, target, *, progress=None):
     from itertools import batched
 
     fields = model_columns(model)
@@ -102,7 +108,7 @@ def copy_model(model, target):
     placeholders = ", ".join("%s::jsonb" if json_field else "%s" for _, json_field in fields)
     statement = f"INSERT INTO {quote(model._meta.db_table)} ({columns}) VALUES ({placeholders})"
     with target.cursor() as cursor:
-        for batch in batched(rows(model, "default", fields), 500):
+        for batch in batched(rows(model, "default", fields, progress=progress), 500):
             cursor.executemany(statement, [
                 tuple(value if json_field else field.get_db_prep_save(value, target)
                       for (field, json_field), value in zip(fields, row, strict=True))
@@ -345,7 +351,7 @@ def configure_runtime_role(target):
             raise ValueError("Unexpected rehearsal runtime role connection before write admission.")
 
 
-def copy_and_reconcile(source, models, target, triggers, verify_only, runtime=False):
+def copy_and_reconcile(source, models, target, triggers, verify_only, runtime=False, *, progress=None):
     from django.db import transaction
 
     expected_tables = {model._meta.db_table for model in models}
@@ -365,9 +371,11 @@ def copy_and_reconcile(source, models, target, triggers, verify_only, runtime=Fa
             with target.cursor() as cursor:
                 cursor.execute("SET CONSTRAINTS ALL DEFERRED")
             for model in models:
-                copy_model(model, target)
+                copy_model(model, target, progress=progress)
             target.check_constraints()
-        counts = reconcile(models)
+        counts = reconcile(models, progress=progress)
+        if progress is not None:
+            progress()
         check_sequences(source, target, models, verify_only)
         if runtime:
             from pam.core.postgresql_guards import install_postgresql_guards, verify_postgresql_guards
@@ -391,18 +399,18 @@ def copy_and_reconcile(source, models, target, triggers, verify_only, runtime=Fa
         return counts, len(guards), jobs
 
 
-def reconcile(models):
+def reconcile(models, *, progress=None):
     counts = {}
     for model in models:
         columns = model_columns(model)
-        source = fingerprints(rows(model, "default", columns), columns)
-        if source != fingerprints(rows(model, "rehearsal", columns), columns):
+        source = fingerprints(rows(model, "default", columns, progress=progress), columns)
+        if source != fingerprints(rows(model, "rehearsal", columns, progress=progress), columns):
             raise ValueError(f"Row reconciliation failed for {model._meta.db_table}")
         counts[model._meta.db_table] = source.total()
     return counts
 
 
-def rehearse(source_path, name, port, verify_only, runtime=False):
+def rehearse(source_path, name, port, verify_only, runtime=False, *, source_kind="synthetic", progress=None):
     import django
     from django.conf import settings
 
@@ -439,10 +447,10 @@ def rehearse(source_path, name, port, verify_only, runtime=False):
         if cursor.fetchone() != ("127.0.0.1", name, "pam_lab"):
             raise ValueError("Unexpected rehearsal database identity")
     with transaction.atomic(using="default"):
-        return rehearse_snapshot(source, target, verify_only, runtime)
+        return rehearse_snapshot(source, target, verify_only, runtime, source_kind=source_kind, progress=progress)
 
 
-def rehearse_snapshot(source, target, verify_only, runtime=False):
+def rehearse_snapshot(source, target, verify_only, runtime=False, *, source_kind="synthetic", progress=None):
     from django.db.migrations.loader import MigrationLoader
 
     model_state = MigrationLoader(source).project_state()
@@ -452,9 +460,10 @@ def rehearse_snapshot(source, target, verify_only, runtime=False):
         key=lambda model: model._meta.db_table,
     )
     triggers = sqlite_inventory(source, models)
-    counts, guard_count, job_guards = copy_and_reconcile(source, models, target, triggers, verify_only, runtime)
+    counts, guard_count, job_guards = copy_and_reconcile(source, models, target, triggers, verify_only, runtime,
+                                                        progress=progress)
     return {
-        "kind": "synthetic_restore_reconciliation" if verify_only else "synthetic_data_copy",
+        "kind": f"{source_kind}_{'restore_reconciliation' if verify_only else 'data_copy'}",
         "tables": len(counts),
         "rows": sum(counts.values()),
         "nonempty_tables": sum(count > 0 for count in counts.values()),

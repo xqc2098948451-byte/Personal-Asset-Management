@@ -198,6 +198,8 @@ def validate_source_database(profile):
     from datetime import timezone
     from .trial_profile import private_bytes
     from .trial_v2 import hash_json
+    from .postgresql_production import (local_socket_selected, production_postgresql_selected,
+                                        read_production_postgresql, ScopeSettingsReader)
     source_amendment(profile)
     value=strict_json(private_bytes(Path(profile.admission['records_root'])/'source-activation-execution.json'))
     closed(value,'schema_version kind profile_sha256 scope_sha256 contract_sha256 rc_manifest_sha256 amendment_sha256 integrated_at sources_enabled_at job_preimage_sha256 job_definitions')
@@ -213,7 +215,11 @@ def validate_source_database(profile):
     digest(value['job_preimage_sha256'])
     fields='id job_key handler_key enabled config_version config version_bindings start_at interval_seconds missed_policy misfire_grace_seconds max_attempts'.split()
     uri='file:'+quote(profile.db_path.as_posix(),safe='/:')+'?mode=ro'
-    with closing(sqlite3.connect(uri,uri=True,timeout=1)) as db:
+    postgres = production_postgresql_selected(profile.config_root)
+    source = (read_production_postgresql(profile.config_root, local_socket=local_socket_selected()) if postgres
+              else closing(sqlite3.connect(uri,uri=True,timeout=1)))
+    with source as connection:
+        db = ScopeSettingsReader(connection) if postgres else connection
         db.execute('PRAGMA query_only=ON')
         setting=db.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?',('source-activation',)).fetchone()
         original=db.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?',('trial-runtime',)).fetchone()
@@ -221,10 +227,12 @@ def validate_source_database(profile):
                 or not original or original[0]!=1 or hash_json(strict_json(original[1].encode()))!=profile.carry['setting_value_sha256']):
             raise ValueError('Confirmed-source setting binding differs.')
         rows=[]
-        for row in db.execute('SELECT '+','.join(fields)+' FROM jobs_jobdefinition ORDER BY job_key'):
-            item=dict(zip(fields,row,strict=True));item['id']=str(UUID(item['id']));item['enabled']=bool(item['enabled'])
-            for key in ('config','version_bindings'):item[key]=strict_json(item[key].encode())
-            stamp=datetime.fromisoformat(item['start_at'])
+        table = 'public.jobs_jobdefinition' if postgres else 'jobs_jobdefinition'
+        for row in connection.execute('SELECT '+','.join(fields)+' FROM '+table+' ORDER BY job_key'):
+            item=dict(zip(fields,row,strict=True));item['id']=str(UUID(str(item['id'])));item['enabled']=bool(item['enabled'])
+            if not postgres:
+                for key in ('config','version_bindings'):item[key]=strict_json(item[key].encode())
+            stamp=item['start_at'] if postgres else datetime.fromisoformat(item['start_at'])
             if stamp.utcoffset() is None:stamp=stamp.replace(tzinfo=timezone.utc)
             item['start_at']=stamp.isoformat();rows.append(item)
         from pam.market.fund_live_scope import enabled,effective_job,require_setting

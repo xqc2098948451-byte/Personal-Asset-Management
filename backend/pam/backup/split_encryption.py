@@ -19,7 +19,7 @@ from .models import BackupRecord, RestoreTestRecord
 from .package import _hash, _safe_root, _write
 from .restore import RestoreInvalid, _TARGET, _regular
 from .split_restore import _load as load_personal, _read_json, restore_personal
-from .split_market import _load_market, _restore_split_backup_locked, _root_size
+from .split_market import _load_market, _restore_split_backup_locked, _root_size, check_private_write_peak
 from pam.market.evidence import BodyStore
 from pam.market.body_intents import storage_lock
 from pam.config.trial_resource_policy import private_capacity_limit
@@ -82,6 +82,7 @@ def encrypt_split_package(record, package_root, recipient, *, personal_record=No
         # Include plaintext, tar and ciphertext together; the external private
         # root budget also needs qualification on the native host.
         peak = total * 2 + 16 * 1024 * 1024
+        check_private_write_peak(peak)
         if (_root_size(root) + peak > private_capacity_limit(market.MAX_PRIVATE_BYTES) or
                 shutil.disk_usage(root).free < 10 * 1024**3 + peak):
             raise EncryptionError('Split encryption private peak bound exceeded.')

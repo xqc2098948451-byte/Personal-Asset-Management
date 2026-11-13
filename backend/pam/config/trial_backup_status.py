@@ -1,5 +1,5 @@
-"""Read-only V2 backup observation from closed report plus native SQLite receipts."""
-from contextlib import closing
+"""Read-only V2 backup observation from a closed report and its native receipts."""
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
@@ -22,16 +22,47 @@ def _file_hash(path):
     return value.hexdigest()
 
 
+@contextmanager
+def _restore_reader(profile, *, postgresql):
+    sql = 'SELECT status,finished_at,integrity FROM backup_restoretestrecord WHERE id=? AND backup_id=? AND owner_id=?'
+    if postgresql:
+        from psycopg import Error
+        from .postgresql_production import local_socket_selected, read_production_postgresql
+
+        try:
+            with read_production_postgresql(profile.config_root, local_socket=local_socket_selected()) as db:
+                def read(identity, backup):
+                    row = db.execute(sql.replace('?', '%s'), (UUID(identity), UUID(backup), profile.synthetic_owner_id)).fetchone()
+                    return row if row is None else (row[0], row[1].isoformat() if row[1] else None, row[2])
+                yield read
+        except Error:
+            raise ValueError('PostgreSQL backup evidence unavailable.') from None
+        return
+
+    uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
+    with closing(sqlite3.connect(uri, uri=True, timeout=1)) as db:
+        db.execute('PRAGMA query_only=ON')
+        def read(identity, backup):
+            row = db.execute(sql, (UUID(identity).hex, UUID(backup).hex, profile.synthetic_owner_id)).fetchone()
+            return row if row is None else (row[0], row[1], strict_json(row[2].encode()))
+        yield read
+
+
 def read_backup_status(profile, *, now):
     result = dict(copy_scope='LOCAL_ONLY', daily_status='UNKNOWN', restore_status='DUE_IDENTITY_REQUIRED',
         last_encrypted_restore_at=None, personal_points=None, error_category=None)
     failure_at = None
     try:
+        from .postgresql_production import production_postgresql_selected
+
+        postgresql = production_postgresql_selected(profile.config_root)
+        backend = 'postgresql' if postgresql else None
         root = Path(profile.monitor['report_root'])
         failure = root / 'trial-backup-v2-failure.json'
         if failure.exists():
             failed = strict_json(private_bytes(failure))
-            if (failed.get('kind') == 'PAMTrialBackupFailureV2' and failed.get('scope_sha256') == profile.scope_sha256
+            if (failed.get('kind') == 'PAMTrialBackupFailureV2' and failed.get('database_backend') == backend
+                and failed.get('scope_sha256') == profile.scope_sha256
                 and failed.get('rc_manifest_sha256') == profile.rc_manifest_sha256):
                 failure_at = datetime.fromisoformat(failed['failed_at'])
                 if not failure_at <= now:
@@ -39,8 +70,11 @@ def read_backup_status(profile, *, now):
         report_raw=private_bytes(root / 'trial-backup-v2.json', max_bytes=4*1024*1024)
         report = strict_json(report_raw)
         from .trial_sources import carried_backup_report,is_all_confirmed
-        carried=carried_backup_report(profile,report_raw,report)
-        closed(report, 'schema_version kind operation_id started_at completed_at exit_code scope_sha256 contract_sha256 rc_manifest_sha256 profile_sha256 synthetic_owner_id local_day status copy_scope formal_gate5 current restore_status last_encrypted_check personal_points storage_bytes error_category')
+        if report.get('database_backend') != backend or (not postgresql and 'database_backend' in report):
+            raise ValueError('V2 backup database binding rejected.')
+        carried = not postgresql and carried_backup_report(profile, report_raw, report)
+        keys = 'schema_version kind operation_id started_at completed_at exit_code scope_sha256 contract_sha256 rc_manifest_sha256 profile_sha256 synthetic_owner_id local_day status copy_scope formal_gate5 current restore_status last_encrypted_check personal_points storage_bytes error_category'
+        closed(report, keys + (' database_backend' if postgresql else ''))
         completed = datetime.fromisoformat(report['completed_at'])
         if (type(report['schema_version']) is not int or report['schema_version'] != 2 or report['kind'] != 'PAMTrialBackupCheckV2'
             or report['copy_scope'] != 'LOCAL_ONLY' or type(report['exit_code']) is not int or report['exit_code'] != 0
@@ -62,15 +96,12 @@ def read_backup_status(profile, *, now):
             identity = UUID(current[key]).hex
             if _file_hash(packages / (identity + '.age')) != current[cipher_key]['cipher_sha256']:
                 raise ValueError('V2 current cipher differs.')
-        uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
-        with closing(sqlite3.connect(uri, uri=True, timeout=1)) as db:
-            db.execute('PRAGMA query_only=ON')
+        with _restore_reader(profile, postgresql=postgresql) as read:
             def native(identity, backup):
-                row = db.execute('SELECT status,finished_at,integrity FROM backup_restoretestrecord WHERE id=? AND backup_id=? AND owner_id=?',
-                    (UUID(identity).hex, UUID(backup).hex, profile.synthetic_owner_id)).fetchone()
+                row = read(identity, backup)
                 if not row or row[0] != 'PASS' or not row[1]:
                     raise ValueError('V2 actual native restore receipt unavailable.')
-                return row[1], strict_json(row[2].encode())
+                return row[1], row[2]
             _, integrity = native(current['restore_receipt_id'], current['backup_id'])
             if integrity != current['restore']:
                 raise ValueError('V2 daily proof differs from native DB receipt.')

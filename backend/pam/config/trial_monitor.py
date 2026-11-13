@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import socket
 import sqlite3
 import ssl
@@ -19,11 +18,12 @@ from uuid import UUID, uuid4
 
 from .trial_lifecycle import SHANGHAI, atomic_private_json, request_trial_stop
 from .trial_profile import load_trial_profile, private_bytes, strict_json
-from .storage_guard import budget_allowed, directory_bytes, approved_code_bytes
+from .storage_guard import budget_allowed, measure_capacity
 from .trial_resource_policy import business_limits, quota_matches
 
 UNITS = ('pam-web.service', 'pam-caddy.service', 'pam-scheduler.service',
     'pam-storage-guard.timer', 'pam-trial-monitor.timer', 'pam-test-expiry.timer')
+POSTGRESQL_UNIT = 'pam-postgresql.service'
 STATES = frozenset(('HEALTHY', 'UNKNOWN', 'DEGRADED', 'STOP_REQUIRED'))
 METADATA_TIMEOUT_SECONDS = 1
 INTEGRITY_TIMEOUT_SECONDS = 10
@@ -36,6 +36,8 @@ class ReportReceipt:
 
 
 def _date(value):
+    if type(value) in (date, datetime):
+        return value.isoformat()
     if type(value) is not str:
         return None
     try:
@@ -48,24 +50,112 @@ def _count(value):
     return value if type(value) is int and 0 <= value <= 2**63 - 1 else None
 
 
+def _identity(value):
+    return (value if isinstance(value, UUID) else UUID(value)).hex
+
+
+def _restore_pair(row):
+    return _identity(row[0]), _identity(row[1]), row[2]
+
+
+def _database_metadata(connection, profile, now, placeholder):
+    from pam.market.gold_scope import enabled as gold_enabled
+
+    def query(sql, *parameters):
+        return connection.execute(sql.replace('?', placeholder), parameters)
+
+    return dict(
+        jobs=query('SELECT job_key, enabled, next_slot, last_success_at, last_success_data_date FROM jobs_jobdefinition ORDER BY job_key LIMIT ?', 16 if gold_enabled() else 13).fetchall(),
+        failed_runs=query("SELECT COUNT(*) FROM jobs_jobrun WHERE status='FAILED'").fetchone()[0],
+        valuation=query('SELECT data_generation, valuation_date, valuation_at, input_hash FROM calculation_valuationrun WHERE owner_id=? ORDER BY created_at DESC LIMIT 1', profile.synthetic_owner_id).fetchone(),
+        snapshots=query('SELECT period, coverage_status, captured_at FROM history_monthlysnapshot WHERE owner_id=? ORDER BY captured_at DESC LIMIT 2', profile.synthetic_owner_id).fetchall(),
+        source_opportunities=query('SELECT source_id, local_date, phase, COUNT(*) FROM market_sourcerefreshattempt WHERE local_date=? GROUP BY source_id, local_date, phase LIMIT 100', now.astimezone(SHANGHAI).date()).fetchall(),
+        backup_records=query('SELECT status, copy_scope, finished_at, encrypted_sha256 FROM backup_backuprecord WHERE owner_id=? ORDER BY started_at DESC LIMIT 3', profile.synthetic_owner_id).fetchall(),
+        restore=query('SELECT status, finished_at FROM backup_restoretestrecord WHERE owner_id=? ORDER BY started_at DESC LIMIT 1', profile.synthetic_owner_id).fetchone(),
+        backup_ids=query("SELECT id, encrypted_sha256 FROM backup_backuprecord WHERE owner_id=? AND status='READY' AND copy_scope='LOCAL_ONLY' ORDER BY started_at DESC LIMIT 3", profile.synthetic_owner_id).fetchall(),
+        restore_pairs=query('SELECT id, backup_id, status FROM backup_restoretestrecord WHERE owner_id=? ORDER BY started_at DESC LIMIT 3', profile.synthetic_owner_id).fetchall(),
+    )
+
+
+def _postgresql_integrity_failure(error):
+    code = getattr(error, 'sqlstate', None)
+    if isinstance(error, ValueError) or code in ('XX001', 'XX002', '42883', '42P01', '42703'):
+        return False, None
+    if code in ('57014', '55P03', '25P03'):
+        return None, 'INTEGRITY_CHECK_INCOMPLETE'
+    return None, 'INTEGRITY_CHECK_UNAVAILABLE'
+
+
+class _PostgreSQLCatalog:
+    vendor = 'postgresql'
+    in_atomic_block = False
+
+    def __init__(self, connection):
+        self.cursor = connection.cursor
+
+
+def _verify_postgresql_integrity(connection):
+    from pam.core.postgresql_guards import verify_postgresql_guards
+    from pam.market.postgresql import validate_durable_connection, verify_market_capability_function
+
+    catalog = _PostgreSQLCatalog(connection)
+    validate_durable_connection(catalog)
+    verify_market_capability_function(catalog)
+    verify_postgresql_guards(catalog)
+    row = connection.execute('''
+        SELECT NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint c
+                           JOIN pg_catalog.pg_namespace n ON n.oid=c.connamespace
+                           WHERE n.nspname='public' AND NOT c.convalidated),
+               NOT EXISTS (SELECT 1 FROM pg_catalog.pg_trigger t
+                           JOIN pg_catalog.pg_class c ON c.oid=t.tgrelid
+                           JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+                           WHERE n.nspname='public' AND t.tgisinternal AND t.tgenabled<>'O'),
+               NOT EXISTS (SELECT 1 FROM pg_catalog.pg_tablespace WHERE spcname NOT IN ('pg_default', 'pg_global'))
+    ''').fetchone()
+    if row != (True, True, True):
+        raise ValueError('PostgreSQL constraints, FK triggers or tablespaces differ.')
+
+
+def _read_postgresql_database(profile, *, now):
+    from psycopg import Error
+    from .postgresql_production import local_socket_selected, read_production_postgresql
+    from pam.core.postgresql_diagnostics import Diagnostic
+
+    log = Diagnostic('observation', 'trial_monitor')
+    use_socket = local_socket_selected()
+    try:
+        with log.stage('metadata'), read_production_postgresql(
+                profile.config_root, timeout_seconds=METADATA_TIMEOUT_SECONDS, local_socket=use_socket) as connection:
+            metadata = _database_metadata(connection, profile, now, '%s')
+    except Error:
+        raise ValueError('PostgreSQL monitor metadata unavailable.') from None
+    integrity, reason = True, None
+    try:
+        with log.stage('wal_and_catalog'), read_production_postgresql(
+                profile.config_root, timeout_seconds=INTEGRITY_TIMEOUT_SECONDS, local_socket=use_socket) as connection:
+            _verify_postgresql_integrity(connection)
+    except (Error, ValueError) as error:
+        integrity, reason = _postgresql_integrity_failure(error)
+    # Sample the scheduler after catalog checks so a long scan cannot age it.
+    try:
+        pair = read_scheduler_pair(profile, now=now)
+    except ValueError:
+        pair = dict(lease=None, heartbeat=None)
+    return dict(integrity=integrity, integrity_reason=reason, **pair, **metadata)
+
+
 def read_database(profile, *, now):
     """Read selected metadata; a separate bounded integrity scan cannot erase it."""
+    from .postgresql_production import production_postgresql_selected
+
+    if production_postgresql_selected(profile.config_root):
+        return _read_postgresql_database(profile, now=now)
     uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
     deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
     with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
         connection.execute('PRAGMA query_only=ON')
         connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
-        from pam.market.gold_scope import enabled as gold_enabled
-        jobs = connection.execute('SELECT job_key, enabled, next_slot, last_success_at, last_success_data_date FROM jobs_jobdefinition LIMIT ?',
-                                  (16 if gold_enabled() else 13,)).fetchall()
-        failures = connection.execute("SELECT COUNT(*) FROM jobs_jobrun WHERE status='FAILED'").fetchone()[0]
-        valuation = connection.execute('SELECT data_generation, valuation_date, valuation_at, input_hash FROM calculation_valuationrun WHERE owner_id=? ORDER BY created_at DESC LIMIT 1', (profile.synthetic_owner_id,)).fetchone()
-        snapshots = connection.execute('SELECT period, coverage_status, captured_at FROM history_monthlysnapshot WHERE owner_id=? ORDER BY captured_at DESC LIMIT 2', (profile.synthetic_owner_id,)).fetchall()
-        opportunities = connection.execute('SELECT source_id, local_date, phase, COUNT(*) FROM market_sourcerefreshattempt WHERE local_date=? GROUP BY source_id, local_date, phase LIMIT 100', (now.astimezone(SHANGHAI).date().isoformat(),)).fetchall()
-        backup_records = connection.execute('SELECT status, copy_scope, finished_at, encrypted_sha256 FROM backup_backuprecord WHERE owner_id=? ORDER BY started_at DESC LIMIT 3', (profile.synthetic_owner_id,)).fetchall()
-        restore = connection.execute('SELECT status, finished_at FROM backup_restoretestrecord WHERE owner_id=? ORDER BY started_at DESC LIMIT 1', (profile.synthetic_owner_id,)).fetchone()
-        backup_ids = connection.execute("SELECT id, encrypted_sha256 FROM backup_backuprecord WHERE owner_id=? AND status='READY' AND copy_scope='LOCAL_ONLY' ORDER BY started_at DESC LIMIT 3", (profile.synthetic_owner_id,)).fetchall()
-        restore_pairs = connection.execute('SELECT id, backup_id, status FROM backup_restoretestrecord WHERE owner_id=? ORDER BY started_at DESC LIMIT 3', (profile.synthetic_owner_id,)).fetchall()
+        metadata = _database_metadata(connection, profile, now, '?')
         # Expensive scans receive their own bounded budget after the metadata.
         # In particular, low CPU quota can interrupt a healthy database scan.
         deadline = time.monotonic() + INTEGRITY_TIMEOUT_SECONDS
@@ -86,10 +176,7 @@ def read_database(profile, *, now):
         deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
         connection.set_progress_handler(lambda: int(time.monotonic() > deadline), 1000)
         scheduler = _scheduler_pair(connection)
-        lease, heartbeat = scheduler['lease'], scheduler['heartbeat']
-    return dict(integrity=integrity, integrity_reason=integrity_reason, lease=lease, heartbeat=heartbeat, jobs=jobs, failed_runs=failures,
-        valuation=valuation, snapshots=snapshots, source_opportunities=opportunities, backup_records=backup_records,
-        restore=restore, backup_ids=backup_ids, restore_pairs=restore_pairs)
+    return dict(integrity=integrity, integrity_reason=integrity_reason, **scheduler, **metadata)
 
 
 _DEFAULT_DATABASE_READER = read_database
@@ -105,6 +192,16 @@ def _scheduler_pair(connection):
 
 def read_scheduler_pair(profile, *, now):
     """One fresh, read-only atomic pair; no integrity, file hashes or profile reload."""
+    from .postgresql_production import local_socket_selected, production_postgresql_selected, read_production_postgresql
+
+    if production_postgresql_selected(profile.config_root):
+        from psycopg import Error
+        try:
+            with read_production_postgresql(profile.config_root, timeout_seconds=METADATA_TIMEOUT_SECONDS,
+                                            local_socket=local_socket_selected()) as connection:
+                return _scheduler_pair(connection)
+        except Error:
+            raise ValueError('PostgreSQL scheduler evidence unavailable.') from None
     uri = 'file:' + quote(profile.db_path.as_posix(), safe='/:') + '?mode=ro'
     deadline = time.monotonic() + METADATA_TIMEOUT_SECONDS
     with closing(sqlite3.connect(uri, uri=True, timeout=METADATA_TIMEOUT_SECONDS)) as connection:
@@ -139,9 +236,7 @@ def read_system(profile, *, now):
         fields = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
         units[unit] = dict(active=fields.get('LoadState') == 'loaded' and fields.get('ActiveState') == 'active',
             failed=fields.get('Result') not in (None, '', 'success'), restarts=int(fields.get('NRestarts', '0')))
-    storage = dict(code_bytes=approved_code_bytes(profile.test_root),
-        private_bytes=sum(directory_bytes(profile.test_root / p) for p in ('data', 'config', 'secrets')),
-        free_bytes=shutil.disk_usage(profile.test_root).free)
+    storage = measure_capacity(profile.test_root)
     result = subprocess.run(['systemctl', '--user', 'show', 'pam-trial.slice', '--property=MemoryCurrent,MemoryPeak,CPUUsageNSec,MemoryMax,CPUQuotaPerSecUSec'],
         capture_output=True, text=True, check=True, timeout=2)
     fields = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
@@ -161,7 +256,8 @@ def utc_now():
 def _units(profile):
     from pam.market.intraday_reference_scope import enabled as intraday_enabled
     return (UNITS + (('pam-trial-backup-check.timer',) if getattr(profile, 'schema_version', 1) == 2 else ())
-        + (('pam-intraday-reference.timer',) if intraday_enabled() else ()))
+        + (('pam-intraday-reference.timer',) if intraday_enabled() else ())
+        + ((POSTGRESQL_UNIT,) if os.environ.get('PAM_DATABASE_BACKEND') == 'postgresql' else ()))
 
 
 def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read_system, db_reader=read_database, lease_reader=None):
@@ -193,6 +289,8 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         failed_runs=None, authorization_remaining_seconds=None, starts_at=None, expires_at=None,
         source_calendar='UNKNOWN', source_dates=[], source_opportunities=[], valuation=None, snapshots=[],
         snapshot_eligibility='UNKNOWN', backup_records=[], restore=None, reasons=[])
+    if os.environ.get('PAM_DATABASE_BACKEND') == 'postgresql':
+        status['database_backend'] = 'postgresql'
     try:
         system = system_reader(profile, now=started_at)
         for unit in _units(profile):
@@ -217,6 +315,8 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         status['database_integrity'] = 'PASSED' if integrity is True else 'FAILED' if integrity is False else 'INCOMPLETE'
         status['database_integrity_reason'] = (db.get('integrity_reason') if db.get('integrity_reason')
             in ('INTEGRITY_CHECK_INCOMPLETE', 'INTEGRITY_CHECK_UNAVAILABLE') else None)
+        if status.get('database_backend') == 'postgresql':
+            status['database_integrity_basis'] = 'POSTGRESQL_WAL_AND_CATALOG'
         if integrity is None:
             status['reasons'].append(status['database_integrity_reason'] or 'INTEGRITY_CHECK_INCOMPLETE')
         status['failed_runs'] = _count(db.get('failed_runs'))
@@ -232,7 +332,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
                 continue
             status['jobs'].append(dict(key=job[0], enabled=bool(job[1]), next_slot=_date(job[2]),
                 last_success_at=_date(job[3]), last_success_data_date=_date(job[4]), overdue=None))
-            next_slot = datetime.fromisoformat(job[2]) if job[2] else None
+            next_slot = datetime.fromisoformat(_date(job[2])) if job[2] else None
             if next_slot is not None:
                 if next_slot.utcoffset() is None:
                     next_slot = next_slot.replace(tzinfo=timezone.utc)
@@ -271,9 +371,9 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         lifetime = start, end
     except (OSError, ValueError, KeyError, TypeError):
         status['reasons'].append('LIFETIME_UNKNOWN')
-    for backup_id, encrypted_hash in db.get('backup_ids', [])[:3]:
+    for backup_id, encrypted_hash in (db.get('backup_ids', [])[:3] if 'database_backend' not in status else []):
         try:
-            identity = UUID(backup_id).hex
+            identity = _identity(backup_id)
             receipt = strict_json(private_bytes(Path(profile.monitor['report_root']) / ('trial-backup-' + identity + '.json')))
             restore_pair = (UUID(receipt['restore_id']).hex, identity, 'PASS')
             if (receipt.get('kind') == 'PAMTrialBackupCheck' and receipt.get('scope_sha256') == profile.scope_sha256
@@ -282,7 +382,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
                 and UUID(receipt['backup_id']).hex == identity and receipt.get('encrypted_sha256') == encrypted_hash
                 and _hash(receipt.get('business_sha256_before')) and receipt['business_sha256_before'] == receipt.get('business_sha256_after')
                 and receipt.get('integrity') == dict(foreign_keys=True, sqlite=True, sanitize=True)
-                and restore_pair in db.get('restore_pairs', [])):
+                and restore_pair in map(_restore_pair, db.get('restore_pairs', []))):
                 status['backup'] = 'LOCAL_ONLY'
         except (OSError, ValueError, TypeError, KeyError):
             continue
@@ -319,7 +419,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         if lease and heartbeat and not clock_untrusted:
             status['lease'] = 'STALE'
             def instant(value):
-                parsed = datetime.fromisoformat(value)
+                parsed = datetime.fromisoformat(_date(value))
                 return parsed.replace(tzinfo=timezone.utc) if parsed.utcoffset() is None else parsed
             lease_at, expires_at, heartbeat_at = instant(lease[1]), instant(lease[2]), instant(heartbeat[2])
             if (_count(lease[0]) is not None and lease[0] > 0 and type(lease[3]) is str and lease[3]
@@ -377,9 +477,12 @@ def _hash(value):
 
 def _public_status(status):
     """Drop arbitrary caller fields recursively, including exception text."""
+    from pam.jobs.collection_schedule import JOB_LANES
+
+    job_keys = {*JOB_LANES, 'bond-contract-refresh', 'monthly-snapshot'}
     allowed = {
         'schema_version', 'kind', 'sampled_at', 'scope_sha256', 'rc_manifest_sha256', 'status', 'database',
-        'database_integrity', 'database_integrity_reason',
+        'database_backend', 'database_integrity', 'database_integrity_reason', 'database_integrity_basis',
         'notification', 'backup', 'units', 'jobs', 'lease', 'tls_alive', 'tls_not_after', 'storage', 'resources',
         'failed_runs', 'authorization_remaining_seconds', 'starts_at', 'expires_at', 'source_calendar', 'source_dates', 'reasons',
         'source_opportunities', 'valuation', 'snapshots', 'snapshot_eligibility', 'backup_records', 'restore',
@@ -389,7 +492,7 @@ def _public_status(status):
         'generation', 'valuation_date', 'valuation_at', 'input_hash', 'period', 'coverage', 'captured_at',
         'scope', 'finished_at', 'encrypted_sha256', 'backup_details', 'copy_scope', 'daily_status', 'restore_status',
         'last_encrypted_restore_at', 'personal_points', 'error_category', 'pam-trial-backup-check.timer',
-        'pam-intraday-reference.timer', *UNITS}
+        'pam-intraday-reference.timer', POSTGRESQL_UNIT, *UNITS}
     def safe(value):
         if isinstance(value, dict):
             return {key: safe(item) for key, item in value.items() if key in allowed}
@@ -398,8 +501,7 @@ def _public_status(status):
         if value is None or type(value) in (int, bool):
             return value
         if type(value) is str and len(value) <= 100 and (re.fullmatch(r'[A-Z][A-Z0-9_]{0,79}', value)
-            or value in ('TrialRuntimeStatusV1', 'fund-nav-refresh', 'fund-universe-refresh', 'purchase-constraint-refresh',
-                'bond-contract-refresh', 'bond-quote-refresh', 'valuation-risk-refresh', 'monthly-snapshot', 'fund-product-summary-refresh','yield-curve-refresh')
+            or value in job_keys or value in ('postgresql', 'TrialRuntimeStatusV1')
             or re.fullmatch(r'\d{4}-\d{2}', value) or _date(value) or _hash(value)):
             return value
         return None

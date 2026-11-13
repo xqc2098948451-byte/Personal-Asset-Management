@@ -1,5 +1,6 @@
 """One-snapshot split publication and append-only, isolated market attachment."""
 from contextlib import closing
+from contextvars import ContextVar
 from dataclasses import dataclass
 import hashlib
 import json
@@ -11,7 +12,7 @@ import stat
 import tempfile
 import time
 
-from django.db import connection
+from django.db import connection, transaction
 from django.db.migrations.loader import MigrationLoader
 from django.utils import timezone
 
@@ -22,7 +23,7 @@ from pam.market.evidence import BodyStore
 from . import split_contract as personal, split_export
 from . import split_market_contract as contract
 from .models import BackupLease, BackupRecord, RestoreTestRecord
-from .package import (BackupInvalid, _hash, _safe_root, _write, acquire_lease,
+from .package import (BackupInvalid, _hash, _safe_root, _write, acquire_lease, publication_database_path,
     _reconcile_abandoned_lease, _require_backup_publication_allowed)
 from .restore import RestoreInvalid, _TARGET, _regular
 from .split_restore import (_load as load_personal, _read_json, _import_authorizer,
@@ -42,6 +43,15 @@ _COLLECTION_GENERATION_TRIGGERS = frozenset(
         'bondquotecurrent', 'activescope', 'marketsource')
     for event in ('insert', 'update', 'delete')) | frozenset((
         'collection_business_body_update', 'collection_business_body_delete'))
+
+
+_capacity_check = ContextVar('split_capacity_check', default=None)
+
+
+def check_private_write_peak(size):
+    check = _capacity_check.get()
+    if check is not None:
+        check(size)
 
 
 def _market_import_authorizer(action, first, second, database, origin):
@@ -83,14 +93,17 @@ def _snapshot_contract(database):
                 'market_fundproductsummaryattempt','market_fundproductsummaryevidence','market_fundproductsummarysnapshot','market_fundproductsummaryresult',
                 'market_intradayreferencesnapshot','market_intradayreferenceattempt','market_intradayreferenceresult',
                 'market_dividenddatarevision','market_goldfunddatarevision')
-    if any(database.execute(f'PRAGMA table_info("{table}")').fetchone() and
-            database.execute(f'SELECT 1 FROM "{table}" LIMIT 1').fetchone() for table in additive):
+    if any(personal.table_columns_in(database, table) and personal.table_has_rows(database, table)
+            for table in additive):
         return _contract_for_version(2)
-    if any(database.execute(f'SELECT 1 FROM "market_{name}" LIMIT 1').fetchone()
-            for name in contract.UNSUPPORTED) or database.execute(
+    if any(personal.table_has_rows(database, f'market_{name}') for name in contract.UNSUPPORTED):
+        return _contract_for_version(2)
+    new_source = (database.execute(
                 "SELECT 1 FROM market_marketsource WHERE identifier LIKE 'eid-nav-%' "
                 "OR identifier LIKE 'official-live-nav-%' "
-                "OR identifier LIKE 'official-dividend-nav-%' OR identifier LIKE 'official-gold-nav-%' LIMIT 1").fetchone():
+                "OR identifier LIKE 'official-dividend-nav-%' OR identifier LIKE 'official-gold-nav-%' LIMIT 1").fetchone()
+        if isinstance(database, sqlite3.Connection) else database.has_new_nav_source())
+    if new_source:
         return _contract_for_version(2)
     return contract
 
@@ -171,11 +184,13 @@ class _PrivateCapacity:
         self.limit = private_capacity_limit(contract.MAX_PRIVATE_BYTES)
         self.used = _root_size(root)
 
-    def check(self, size):
+    def check(self, size, *, check_host=True):
         if type(size) is not int or size < 0 or self.used + size > self.limit:
             raise BackupInvalid('Split backup private peak capacity exceeded before write.')
         if shutil.disk_usage(self.root).free < 10 * 1024**3 + size:
             raise BackupInvalid('Insufficient split backup free capacity before write.')
+        if check_host:
+            check_private_write_peak(size)
 
     def reserve(self, size):
         self.check(size)
@@ -233,12 +248,49 @@ def _publish_record(record, staging, root, manifest):
     record.package_name = record.pk.hex
 
 
+def _market_projection(snapshot, cutoff, personal_tables, profile):
+    market_contract = _snapshot_contract(snapshot)
+    if market_contract.SCHEMA_VERSION == 2 and profile is not None:
+        from pam.market.collection_reports import collection_report_dependencies
+        dependencies = collection_report_dependencies(profile)
+        return market_contract, market_contract.select_projection(snapshot, cutoff, personal_tables,
+            report_dependencies=dependencies)
+    return market_contract, market_contract.select_projection(snapshot, cutoff, personal_tables)
+
+
+def _project_split(source, database, primary, market, capacity, profile):
+    if connection.vendor == 'postgresql':
+        from .postgresql_split import SCHEMA_SCRATCH_BYTES, create_restore_schema, postgresql_snapshot
+
+        capacity.check(SCHEMA_SCRATCH_BYTES)
+        with postgresql_snapshot(connection) as (snapshot, cutoff):
+            primary.snapshot_at = market.snapshot_at = cutoff
+            tables = personal.projection(snapshot)
+            market_contract, projection = _market_projection(snapshot, cutoff.isoformat(), tables, profile)
+        schema_hash = create_restore_schema(database, tables, snapshot.migrations)
+        raw, manifest = split_export._personal_package(tables, snapshot.migrations, schema_hash,
+            snapshot.digest(schema_hash), primary, source_backend='postgresql')
+        return raw, manifest, tables, market_contract, projection
+
+    _bounded_snapshot(source, database, capacity.reserve)
+    os.chmod(database, 0o600)
+    primary.snapshot_at = market.snapshot_at = timezone.now()
+    # The copied SQLite image never changes. Immutable read mode avoids
+    # creating unreserved WAL/SHM files when reading a copied WAL header.
+    with closing(sqlite3.connect(f'file:{database.as_posix()}?mode=ro&immutable=1', uri=True)) as snapshot:
+        snapshot.execute('PRAGMA query_only=ON')
+        raw, manifest = split_export._personal_from_snapshot(snapshot, database, primary)
+        tables = json.loads(raw)['tables']
+        market_contract, projection = _market_projection(snapshot, manifest['snapshot_at'], tables, profile)
+    return raw, manifest, tables, market_contract, projection
+
+
 def create_split_backup(store, package_root, *, owner=None, profile=None):
-    """Both components derive from one actual Online Backup under one lease.
+    """Both components derive from one database snapshot under one body lease.
 
     PERSONAL's independent format and standalone restore gate remain unchanged.
     MARKET manifest binds that exact PERSONAL manifest/file and source snapshot.
-    No full SQLite database leaves the temporary source directory.
+    PostgreSQL snapshots archive the closed projection only.
     """
     if not isinstance(store, BodyStore) or connection.in_atomic_block:
         raise BackupInvalid('Split backup requires a disk database outside a transaction.')
@@ -246,10 +298,13 @@ def create_split_backup(store, package_root, *, owner=None, profile=None):
     body_root = store.root.resolve()
     if root == body_root or root.is_relative_to(body_root) or body_root.is_relative_to(root):
         raise BackupInvalid('Split storage must be separate from evidence.')
-    source = Path(str(connection.settings_dict['NAME'])).absolute()
-    BodyStore._check_components(source)
-    if not source.is_file() or source.is_symlink():
-        raise BackupInvalid('Split source database is unavailable.')
+    source = publication_database_path()
+    if connection.vendor == 'sqlite':
+        BodyStore._check_components(source)
+        if not source.is_file() or source.is_symlink():
+            raise BackupInvalid('Split source database is unavailable.')
+    elif connection.vendor != 'postgresql':
+        raise BackupInvalid('Split backup database backend is unsupported.')
     _require_backup_publication_allowed(source)
     with storage_lock():
         _reconcile_abandoned_lease(root)
@@ -261,31 +316,19 @@ def create_split_backup(store, package_root, *, owner=None, profile=None):
             capacity = _PrivateCapacity(root)
             # Reject an already-known excessive main image before any scratch
             # creation; the fixed read view below also accounts for WAL growth.
-            capacity.check(source.stat().st_size)
+            if connection.vendor == 'sqlite':
+                capacity.check(source.stat().st_size)
             for record in (primary, market):
                 directory = Path(tempfile.mkdtemp(prefix=f'.partial-{record.pk.hex}-', dir=root))
                 os.chmod(directory, 0o700)
                 staging.append(directory)
             with tempfile.TemporaryDirectory(prefix=f'.snapshot-{primary.pk.hex}-', dir=root) as scratch:
                 database = Path(scratch) / 'source.sqlite3'
-                _bounded_snapshot(source, database, capacity.reserve)
-                os.chmod(database, 0o600)
-                primary.snapshot_at = market.snapshot_at = timezone.now()
-                # This complete, validated Online Backup image never changes.
-                # Immutable read mode prevents a copied WAL header from creating
-                # unreserved -wal/-shm files during projection; live is not immutable.
-                with closing(sqlite3.connect(f'file:{database.as_posix()}?mode=ro&immutable=1', uri=True)) as snapshot:
-                    snapshot.execute('PRAGMA query_only=ON')
-                    personal_raw, pm = split_export._personal_from_snapshot(snapshot, database, primary)
-                    personal_tables = json.loads(personal_raw)['tables']
-                    market_contract = _snapshot_contract(snapshot)
-                    if market_contract.SCHEMA_VERSION == 2 and profile is not None:
-                        from pam.market.collection_reports import collection_report_dependencies
-                        dependencies = collection_report_dependencies(profile)
-                        tables, vector, exceptions, projection = market_contract.select_projection(snapshot,
-                            pm['snapshot_at'], personal_tables, report_dependencies=dependencies)
-                    else:
-                        tables, vector, exceptions, projection = market_contract.select_projection(snapshot, pm['snapshot_at'], personal_tables)
+                personal_raw, pm, personal_tables, market_contract, selection = _project_split(
+                    source, database, primary, market, capacity, profile)
+                tables, vector, exceptions, projection = selection
+                if connection.vendor == 'postgresql':
+                    database.unlink()  # trusted empty schema, no source rows
                 payload = dict(format=personal.FORMAT, component='MARKET_LATEST', snapshot_id=str(primary.pk), tables=tables)
                 raw = personal.canonical(payload)
                 if len(raw) > contract.MAX_MARKET_BYTES:
@@ -315,6 +358,8 @@ def create_split_backup(store, package_root, *, owner=None, profile=None):
                     date_vector=vector, exceptions=exceptions, projection=projection,
                     retention_state='PARTIAL_PROTECTED' if exceptions else 'LATEST_ONLY',
                     source_scope=market_contract.SOURCE_SCOPE)
+                if 'source_backend' in pm:
+                    mm['source_backend'] = pm['source_backend']
                 mm_raw = personal.canonical(mm)
                 if len(pm_raw) > personal.MAX_MANIFEST_BYTES or len(mm_raw) > personal.MAX_MANIFEST_BYTES:
                     raise BackupInvalid('Split manifest byte bound exceeded.')
@@ -336,10 +381,11 @@ def create_split_backup(store, package_root, *, owner=None, profile=None):
                 (staging[1] / 'manifest.json').unlink()
                 _publish_record(primary, staging[0], root, pm)
                 _publish_record(market, staging[1], root, mm)
-            for record in (primary, market):
-                record.status = 'READY'
-                record.finished_at = timezone.now()
-                record.save(update_fields=['package_name', 'manifest_sha256', 'snapshot_at', 'status', 'finished_at'])
+            with transaction.atomic():
+                for record in (primary, market):
+                    record.status = 'READY'
+                    record.finished_at = timezone.now()
+                    record.save(update_fields=['package_name', 'manifest_sha256', 'snapshot_at', 'status', 'finished_at'])
             return SplitBackupResult(primary, market, str(primary.pk), pm['source_snapshot_sha256'],
                 pm['personal_hash'], market_hash)
         except Exception as exc:
@@ -365,7 +411,8 @@ def _load_market(record, package, personal_record, pm, personal_tables):
     _regular(package / 'manifest.json')
     raw, manifest = _read_json(package / 'manifest.json', personal.MAX_MANIFEST_BYTES)
     contract = _contract_for_version(manifest.get('schema_version') if type(manifest) is dict else None)
-    if (type(manifest) is not dict or set(manifest) != _MANIFEST_FIELDS or
+    fields = _MANIFEST_FIELDS | {'source_backend'} if pm.get('source_backend') == 'postgresql' else _MANIFEST_FIELDS
+    if (type(manifest) is not dict or set(manifest) != fields or
             hashlib.sha256(raw).hexdigest() != record.manifest_sha256 or
             manifest['format'] != personal.FORMAT or manifest['component'] != 'MARKET_LATEST' or
             type(manifest['schema_version']) is not int or manifest['schema_version'] != contract.SCHEMA_VERSION or
@@ -376,6 +423,7 @@ def _load_market(record, package, personal_record, pm, personal_tables):
             manifest['source_scope'] != contract.SOURCE_SCOPE):
         raise RestoreInvalid('MARKET_LATEST durable manifest binding differs.')
     if (record.snapshot_at is None or record.snapshot_at.isoformat() != manifest['snapshot_at'] or
+            manifest.get('source_backend') != pm.get('source_backend') or
             any(manifest[key] != pm[key] for key in ('snapshot_id', 'snapshot_at', 'schema_hash', 'migrations',
                 'source_snapshot_sha256', 'personal_hash')) or
             not trusted_migrations(manifest['migrations'])):

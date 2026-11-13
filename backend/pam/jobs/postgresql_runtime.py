@@ -1,4 +1,4 @@
-"""Local PostgreSQL bindings for collection workers and their parser lock."""
+"""PostgreSQL bindings for collection workers and their parser lock."""
 
 from pathlib import Path
 import os
@@ -31,16 +31,22 @@ def collection_data_root():
     return path
 
 
-def verify_trial_database(profile):
-    """Bind the unchanged trial profile and data root to the configured rehearsal database."""
-    require_scheduler_enabled()
-    if (connection.vendor != 'postgresql' or getattr(settings, 'ENVIRONMENT', None) != 'test'
+def verify_trial_database(profile, *, require_scheduler=True):
+    """Bind the trial profile and data root to the configured PostgreSQL database."""
+    from pam.config.postgresql_production import IDENTITY_SQL, verify_postgresql_identity
+
+    if require_scheduler:
+        require_scheduler_enabled()
+    production = getattr(settings, 'PAM_PG_PRODUCTION', False)
+    if (connection.vendor != 'postgresql'
+            or getattr(settings, 'ENVIRONMENT', None) != ('isolated_linux_test' if production else 'test')
             or getattr(profile, 'schema_version', None) != 2
             or getattr(settings, 'PAM_PG_TRIAL_PROFILE_SHA256', None) != profile.profile_sha256
-            or collection_data_root() != profile.data_root):
+            or collection_data_root() != profile.data_root
+            or (production and Path(settings.PAM_DB_PATH) != profile.db_path)):
         raise ValueError('Trial PostgreSQL profile binding differs.')
     config = connection.settings_dict
     with connection.cursor() as cursor:
-        cursor.execute('SELECT host(inet_server_addr()), inet_server_port(), current_database(), current_user')
-        if cursor.fetchone() != ('127.0.0.1', int(config['PORT']), config['NAME'], config['USER']):
-            raise ValueError('Trial PostgreSQL database identity differs.')
+        cursor.execute(IDENTITY_SQL)
+        verify_postgresql_identity(cursor.fetchone(), host=config['HOST'], port=config['PORT'],
+                                   database=config['NAME'], user=config['USER'])

@@ -66,8 +66,7 @@ def main():
             or data_binding != test_binding / 'data'
             or config_binding != test_binding / 'config'
             or not release_binding.is_relative_to(test_binding / 'releases')
-            or Path.cwd().resolve() != release_binding / "backend"
-            or Path(__file__).resolve().parents[2] != release_binding / "backend"):
+            or Path.cwd().resolve() != release_binding / "backend"):
         raise ValueError("Unit release/config binding does not match the running code and environment.")
     from .lifetime import validate_lifetime
     validate_lifetime(config_binding, test_binding)
@@ -75,8 +74,18 @@ def main():
         raise ValueError("Limited settings module required.")
     from django.conf import settings
     from .runtime import validate_config_root, validate_storage_layout
+    postgres = getattr(settings, 'PAM_PG_PRODUCTION', False)
+    if postgres:
+        from .trial_profile import RUNNING_RELEASE
+
+        code_root = RUNNING_RELEASE / 'backend'
+    else:
+        code_root = Path(__file__).resolve().parents[2]
+    if code_root != release_binding / 'backend':
+        raise ValueError('Unit release binding does not match the sealed backend.')
+    storage_db = settings.PAM_DB_PATH if postgres else settings.DATABASES['default']['NAME']
     release, data, db = validate_storage_layout(
-        os.environ["PAM_RELEASE_ROOT"], os.environ["PAM_DATA_ROOT"], settings.DATABASES["default"]["NAME"])
+        os.environ["PAM_RELEASE_ROOT"], os.environ["PAM_DATA_ROOT"], storage_db)
     config = validate_config_root(release, data, os.environ["PAM_CONFIG_ROOT"])
     config_file = config / "web.env"
     if not config_file.is_file() or config_file.is_symlink():
@@ -90,7 +99,14 @@ def main():
         check_private_file(db)
         check_private_file(config, directory=True)
         check_private_file(config_file)
-    verify_database(db)
+    if postgres:
+        import django
+        from .postgresql_preflight import verify_limited_database
+
+        django.setup()
+        verify_limited_database(component='startup')
+    else:
+        verify_database(db)
     print("PAM limited test preflight: schema and storage accepted")
 
 

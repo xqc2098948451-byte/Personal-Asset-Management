@@ -30,7 +30,9 @@ def _report(source):
     if not root:
         return None
     root = Path(root).absolute()
-    if Path(settings.DATABASES['default']['NAME']).resolve() != root / 'sqlite/pam-test.sqlite3':
+    database = (settings.PAM_DB_PATH if getattr(settings, 'PAM_PG_PRODUCTION', False)
+                else settings.DATABASES['default']['NAME'])
+    if Path(database).resolve() != root / 'sqlite/pam-test.sqlite3':
         raise ValueError('Collection database binding differs.')
     pointer = root / 'source-collection' / source / 'latest.json'
     if any(p.is_symlink() for p in (pointer, *pointer.parents)):
