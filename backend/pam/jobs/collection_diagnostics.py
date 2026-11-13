@@ -140,7 +140,7 @@ def source_result(item, phase, state, reason=None, *, count=None, business_date=
 
 
 def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=None,
-           sqlite_code=None, retry=None, business_date=None, _source_reason=False):
+           sqlite_code=None, sqlstate=None, retry=None, business_date=None, _source_reason=False):
     identity = _trace.get()
     if identity is None or phase not in PHASES or state not in STATES:
         return
@@ -171,6 +171,8 @@ def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=
             event[key] = value
     if type(business_date) is date:
         event["business_date"] = business_date.isoformat()
+    if type(sqlstate) is str and re.fullmatch(r"[0-9A-Z]{5}", sqlstate):
+        event["sqlstate"] = sqlstate
     path = root / "source-collection" / "diagnostics" / slot.astimezone(SHANGHAI).date().isoformat()
     if saturated[suffix]:
         _journal_fallback(event, suffix, saturated, 'EVIDENCE_LIMIT')
@@ -302,6 +304,9 @@ def read_events(data_root, day, *, lane=None, slot=None, run_id=None, item=None,
                     result["code"] = row["code"]
                 if "business_date" in row:
                     result["business_date"] = date.fromisoformat(row["business_date"]).isoformat()
+                sqlstate = row.get("sqlstate")
+                if type(sqlstate) is str and re.fullmatch(r"[0-9A-Z]{5}", sqlstate):
+                    result["sqlstate"] = sqlstate
                 for key in ("attempt", "request", "elapsed_ms", "count", "http_status", "sqlite_code", "retry"):
                     if type(row.get(key)) is int and 0 <= row[key] <= 2**31 - 1:
                         result[key] = row[key]

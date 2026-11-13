@@ -1,0 +1,51 @@
+{
+  "recorded_on": "2026-11-13",
+  "scope": "same_host_isolated_synthetic_rehearsal",
+  "base_commit": "f03752d",
+  "candidate_sha256": "ad4863fad9eec314f9f989e42ac3fde07c4f7975f491c7c35e2536389e524330",
+  "postgresql_version": "16.15",
+  "driver_version": "3.3.9",
+  "existing_database": {
+    "backend": "SQLite",
+    "mode": "read_only_schema_observation",
+    "tables_including_migrations": 135,
+    "triggers": 684,
+    "trigger_definitions_match_fixture": true,
+    "trigger_order_matches_fixture": true,
+    "migration_history_matches_fixture": true
+  },
+  "isolated_runtime": {
+    "only_loopback_listener": true,
+    "systemd_rehearsal": "PASS",
+    "business_tables_imported": 134,
+    "business_rows_imported": 829,
+    "holding_valuation_collection": "PASS_WITH_SYNTHETIC_DATA",
+    "encrypted_backup_restore": "PASS",
+    "restored_tables": 136,
+    "restored_rows": 1020,
+    "restored_triggers": 919,
+    "restored_evidence_bodies": 2,
+    "restored_scheduler_denied": true,
+    "application_readback": "PASS",
+    "rollback_before_writes": "SQLITE_ROLLBACK_ELIGIBLE",
+    "rollback_after_writes": "POSTGRESQL_RECONCILIATION_REQUIRED",
+    "stopped_after_verification": true
+  },
+  "diagnostics": {
+    "structured_events": 152,
+    "distinct_phases": 36,
+    "run_id_journal_routing_probe": "PASS",
+    "initial_restore_summary_reporting_error": "CORRECTED_AND_REVERIFIED",
+    "private_log": "/home/pamtest/pam-wu040/data/postgresql-16.15-rehearsal/proof-final/run.jsonl"
+  },
+  "live_service": {
+    "web_caddy_scheduler_remained_active": true,
+    "https_alive_status": 200,
+    "existing_expiry_timer_active": true,
+    "runtime_cutover": "PENDING"
+  },
+  "targeted_tests": {
+    "postgresql_protection_and_diagnostics": 26,
+    "sqlite_collection_diagnostics_and_health_regressions": 17
+  }
+}

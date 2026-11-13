@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from contextvars import ContextVar
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,6 +30,7 @@ PG_OPTIONS = "-c search_path=public -c timezone=UTC -c statement_timeout=120000 
 BACKUP_FORMAT = "pam-postgresql-cutover-v1"
 ROLLBACK_FORMAT = "pam-sqlite-rollback-v1"
 ADMISSION_SETTING = "pam.cutover_writes_admitted"
+_diagnostic = ContextVar("postgresql_backup_diagnostic", default=None)
 # Same database-local key used by pam.market.postgresql.lock_body_storage.
 BODY_STORAGE_LOCK = 734091729156225715
 VARCHAR_LITERAL = r"'(?:[^']|'')*'::character varying"
@@ -49,6 +51,16 @@ class BackupTools:
 def need(condition, message):
     if not condition:
         raise BackupError(message)
+
+
+@contextmanager
+def diagnostic_stage(phase):
+    log = _diagnostic.get()
+    if log is None:
+        yield
+    else:
+        with log.stage(phase):
+            yield
 
 
 def check_path(path):
@@ -273,8 +285,9 @@ def tar_entry(archive, name, size, source):
 @contextmanager
 def backup_snapshot(name):
     with connect(name, autocommit=True) as connection:
-        locked = connection.execute("SELECT pg_try_advisory_lock(%s)", (BODY_STORAGE_LOCK,)).fetchone()[0]
-        need(locked, "Evidence storage coordination is busy.")
+        with diagnostic_stage("body_storage_lock"):
+            locked = connection.execute("SELECT pg_try_advisory_lock(%s)", (BODY_STORAGE_LOCK,)).fetchone()[0]
+            need(locked, "Evidence storage coordination is busy.")
         with snapshot(connection):
             yield connection
 
@@ -291,16 +304,18 @@ def create_backup(name, body_root, ciphertext, recipient, *, tools=BackupTools()
         archive_path = work / "package.tar"
         cipher = work / "package.age"
         with backup_snapshot(name) as connection:
-            token = connection.execute("SELECT pg_export_snapshot()").fetchone()[0]
-            state = inventory(connection)
-            bodies = body_inventory(connection)
-            run_tool(tools.pg_dump, [*connection_args(name), "--format=custom", f"--snapshot={token}",
-                     f"--file={dump}"], label="PostgreSQL dump", postgres=True)
+            with diagnostic_stage("export_snapshot"):
+                token = connection.execute("SELECT pg_export_snapshot()").fetchone()[0]
+                state = inventory(connection)
+                bodies = body_inventory(connection)
+            with diagnostic_stage("database_dump"):
+                run_tool(tools.pg_dump, [*connection_args(name), "--format=custom", f"--snapshot={token}",
+                         f"--file={dump}"], label="PostgreSQL dump", postgres=True)
             # Sequence values are outside MVCC. Reject a concurrent sequence advance before sealing the package.
             need(inventory(connection) == state, "PostgreSQL changed during the backup.")
             manifest = json_bytes({"format": BACKUP_FORMAT, "source": name, "database": state,
                                    "dump_sha256": hash_file(dump), "bodies": bodies})
-            with tarfile.open(archive_path, "w") as archive, dump.open("rb") as stream:
+            with diagnostic_stage("package_evidence"), tarfile.open(archive_path, "w") as archive, dump.open("rb") as stream:
                 tar_entry(archive, "manifest.json", len(manifest), BytesIO(manifest))
                 tar_entry(archive, "database.dump", dump.stat().st_size, stream)
                 for identity, size in sorted(bodies.items()):
@@ -310,12 +325,14 @@ def create_backup(name, body_root, ciphertext, recipient, *, tools=BackupTools()
                         data = body.read(size + 1)
                     need(len(data) == size and sha256(data).hexdigest() == identity, "Evidence body digest differs.")
                     tar_entry(archive, f"bodies/{body_path(identity).as_posix()}", size, BytesIO(data))
-        run_tool(tools.age, ["-r", recipient, "-o", cipher, archive_path], label="age encryption")
+        with diagnostic_stage("encrypt_package"):
+            run_tool(tools.age, ["-r", recipient, "-o", cipher, archive_path], label="age encryption")
         with cipher.open("rb") as stream:
             need(stream.read(len(AGE_HEADER)) == AGE_HEADER, "Invalid age ciphertext header.")
         receipt = {"format": BACKUP_FORMAT, "cipher_sha256": hash_file(cipher), "database": state,
                    "evidence_bodies": len(bodies), "recipient_fingerprint": sha256(recipient.encode()).hexdigest()}
-        publish_file(cipher, ciphertext)
+        with diagnostic_stage("publish_ciphertext"):
+            publish_file(cipher, ciphertext)
         return receipt
 
 
@@ -398,19 +415,24 @@ def restore_backup(name, ciphertext, expected_digest, identity, target_bodies, *
     with tempfile.TemporaryDirectory(prefix=".pg-restore-", dir=target_bodies.parent) as scratch:
         work = Path(scratch)
         archive = work / "package.tar"
-        run_tool(tools.age, ["-d", "-i", identity, "-o", archive, ciphertext], label="age decryption")
-        manifest = read_package(archive, work)
+        with diagnostic_stage("decrypt_package"):
+            run_tool(tools.age, ["-d", "-i", identity, "-o", archive, ciphertext], label="age decryption")
+        with diagnostic_stage("verify_package"):
+            manifest = read_package(archive, work)
         need(database_name(manifest["source"]) != name, "Restore requires an independent database.")
         with operation(name) as connection:
-            empty_target(connection)
-            run_tool(tools.pg_restore, [*connection_args(name), "--single-transaction", "--exit-on-error",
-                     work / "database.dump"], label="PostgreSQL restore", postgres=True)
+            with diagnostic_stage("verify_empty_target"):
+                empty_target(connection)
+            with diagnostic_stage("restore_database"):
+                run_tool(tools.pg_restore, [*connection_args(name), "--single-transaction", "--exit-on-error",
+                         work / "database.dump"], label="PostgreSQL restore", postgres=True)
             no_other_connections(connection)
-            with snapshot(connection):
+            with diagnostic_stage("verify_restored_inventory"), snapshot(connection):
                 need(inventory(connection) == manifest["database"], "Restored PostgreSQL inventory differs.")
                 need(body_inventory(connection) == manifest["bodies"], "Restored PostgreSQL evidence inventory differs.")
             new_path(target_bodies)
-            (work / "bodies").rename(target_bodies)
+            with diagnostic_stage("publish_restored_evidence"):
+                (work / "bodies").rename(target_bodies)
     return {"format": BACKUP_FORMAT, "database": manifest["database"], "cipher_sha256": expected_digest,
             "evidence_bodies": len(manifest["bodies"]), "status": "VERIFIED"}
 
@@ -473,7 +495,8 @@ def create_rollback_point(name, sqlite_source, point, *, runtime_role=None):
         with tempfile.TemporaryDirectory(prefix=".rollback-", dir=point.parent) as scratch:
             staging = Path(scratch) / "point"
             staging.mkdir(mode=0o700)
-            digest = sqlite_copy(sqlite_source, staging / "point.scratch.sqlite3")
+            with diagnostic_stage("freeze_sqlite"):
+                digest = sqlite_copy(sqlite_source, staging / "point.scratch.sqlite3")
             manifest = {"format": ROLLBACK_FORMAT, "sqlite_sha256": digest,
                         "postgresql_identity": pg_identity(connection), "database": inventory(connection)}
             if runtime_role is not None:
@@ -527,7 +550,7 @@ def admit_postgresql_writes(name, point, *, runtime_role=None):
             write_file(marker, receipt.encode())
         need(regular(marker).read_bytes() == receipt.encode(), "PostgreSQL write admission receipt is invalid.")
         if existing is None:
-            with connection.transaction():
+            with diagnostic_stage("commit_write_admission"), connection.transaction():
                 need(admission_receipt(connection) is None and not bound_runtime_connect(connection, manifest),
                      "The PostgreSQL write admission boundary changed.")
                 database = sql.Identifier(name)
@@ -542,7 +565,7 @@ def admit_postgresql_writes(name, point, *, runtime_role=None):
 
 
 def check_rollback(name, point, *, runtime_role=None):
-    with operation(name) as connection, snapshot(connection):
+    with diagnostic_stage("compare_rollback_point"), operation(name) as connection, snapshot(connection):
         point, manifest = checked_point(connection, point)
         if runtime_role is not None:
             need(manifest.get("runtime_role", {}).get("name") == runtime_role,
@@ -562,6 +585,9 @@ def check_rollback(name, point, *, runtime_role=None):
 
 
 def main():
+    sys.path.insert(0, str(ROOT / "backend"))
+    from pam.core.postgresql_diagnostics import Diagnostic
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--age", default="age")
     parser.add_argument("--pg-dump", default="pg_dump")
@@ -587,12 +613,16 @@ def main():
               "admit-writes": admit_postgresql_writes, "rollback-check": check_rollback}[command]
     if command in {"backup", "restore"}:
         args["tools"] = tools
+    token = _diagnostic.set(Diagnostic(command, "backup"))
     try:
-        result = action(database, **args)
+        with diagnostic_stage("command"):
+            result = action(database, **args)
     except Exception as error:
         detail = str(error) if isinstance(error, BackupError) else getattr(error, "sqlstate", None)
         print(f"{command} failed: {detail or type(error).__name__}", file=sys.stderr)
         return 1
+    finally:
+        _diagnostic.reset(token)
     print(json.dumps(result if result is not None else {"state": "POSTGRESQL_WRITES_ADMITTED"}, indent=2))
     return 0
 

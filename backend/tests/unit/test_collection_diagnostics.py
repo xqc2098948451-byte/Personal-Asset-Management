@@ -107,6 +107,15 @@ def test_real_sqlite_begin_lock_has_independent_evidence(strategy_disk, tmp_path
         connection.connection.execute("PRAGMA busy_timeout=5000")
 
 
+def test_sqlstate_is_available_in_collection_query(tmp_path):
+    run_id = uuid4()
+    with diagnostics.collection_trace(tmp_path, "fund-nav", SLOT, run_id, 1):
+        diagnostics.record("transaction_begin", "FAILED", code="DB_LOCKED", sqlstate="55P03")
+        diagnostics.record("transaction_write", "FAILED", sqlstate="secret parameter")
+    rows = diagnostics.read_events(tmp_path, SLOT.astimezone(diagnostics.SHANGHAI).date(), run_id=run_id)
+    assert [row.get("sqlstate") for row in rows] == ["55P03", None]
+
+
 def test_collection_lock_retry_does_not_run_past_worker_window(strategy_disk, monkeypatch):
     from datetime import timedelta
     from django.db import connection

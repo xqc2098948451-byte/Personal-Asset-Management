@@ -60,7 +60,9 @@ def test_controlled_writes_serialize_and_rollback_releases_the_lock(postgresql):
         assert second_entered.is_set()
 
 
-def test_postgresql_lock_timeout_retries_after_rolling_back_callback(postgresql):
+def test_postgresql_lock_timeout_retries_after_rolling_back_callback(postgresql, capsys):
+    import json
+
     from pam.core.transactions import run_short_write
     from pam.jobs.collection_diagnostics import error_code
 
@@ -98,6 +100,10 @@ def test_postgresql_lock_timeout_retries_after_rolling_back_callback(postgresql)
         with connection.cursor() as cursor:
             cursor.execute('SELECT value FROM pam_retry_test')
             assert cursor.fetchall() == [(2,)]
+        events = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
+        retry, = [event for event in events if event["state"] == "RETRY"]
+        assert (retry["phase"], retry["sqlstate"], retry["reason"], retry["attempt"]) == (
+            "transaction_write", "55P03", "LOCK_TIMEOUT", 1)
     finally:
         connection.close()
 
@@ -139,7 +145,8 @@ def test_scheduler_rejects_database_before_locking_without_guard_preflight(postg
 
     settings.PAM_PG_SCHEDULER_ENABLED = True
 
-    def reject_database():
+    def reject_database(*, component):
+        assert component == "scheduler"
         raise ValueError('synthetic preflight failure')
 
     monkeypatch.setattr(postgresql_preflight, 'verify_local_database', reject_database)

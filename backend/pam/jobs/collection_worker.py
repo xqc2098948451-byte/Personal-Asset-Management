@@ -206,7 +206,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             del self._finished_workers[lane], self.running[lane], self.running_slots[lane]
 
     def run_worker(self):
-        verify_scheduler_database()
+        verify_scheduler_database(component="collection_worker")
         packet=json.loads(self.packet)
         if set(packet)!={'run_id','owner','generation'}or type(packet['owner'])is not str or type(packet['generation'])is not int:
             raise ValueError('COLLECTION_WORKER_PACKET')

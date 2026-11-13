@@ -11,6 +11,7 @@ from pam.jobs.collection_context import current as collection_worker_context
 from pam.jobs.collection_diagnostics import enabled as diagnostics_enabled, error_code, record
 
 from .errors import GenerationOverflow, PersistenceBusy, PersistenceError, StaleGeneration
+from .postgresql_diagnostics import Diagnostic, database_sqlstate
 from .values import INT64_MAX, utc_now
 
 MAX_WRITE_ATTEMPTS = 3
@@ -104,15 +105,24 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
     else:
         raise ValueError("Unsupported core database backend.")
     tracing = diagnostics_enabled()
+    pg_log = Diagnostic("short_write", "database") if conn.vendor == "postgresql" else None
     for attempt in range(max_attempts):
         phase = "transaction_begin"
-        started = time.monotonic() if tracing else 0
+        pg_phase = phase
+        lock_elapsed = 0
+        started = time.monotonic() if tracing or pg_log else 0
         try:
             if not conn.get_autocommit():
                 raise ValueError("Short write requires an outermost transaction boundary.")
             with transaction.atomic(using=using, durable=True):
+                if pg_log:
+                    pg_phase = "writer_lock"
+                    lock_started = time.monotonic()
                 lock_transaction_writes(using=using)
+                if pg_log:
+                    lock_elapsed = int((time.monotonic() - lock_started) * 1000)
                 phase = "transaction_write"
+                pg_phase = phase
                 marker = _short_write_root.set((conn, conn.atomic_blocks[0]))
                 try:
                     result = mutation()
@@ -122,10 +132,21 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
                 finally:
                     _short_write_root.reset(marker)
                 phase = "transaction_commit"
-            if tracing:
-                elapsed = int((time.monotonic() - started) * 1000)
+                pg_phase = phase
+                if pg_log:
+                    commit_started = time.monotonic()
+            if tracing or pg_log:
+                finished = time.monotonic()
+                elapsed = int((finished - started) * 1000)
+                if pg_log and lock_elapsed >= 250:
+                    pg_log.emit("writer_lock", "SLOW", elapsed_ms=lock_elapsed, attempt=attempt + 1)
                 if elapsed >= 250:
-                    record(phase, "OK", elapsed_ms=elapsed, retry=attempt)
+                    if tracing:
+                        record(phase, "OK", elapsed_ms=elapsed, retry=attempt)
+                    if pg_log:
+                        pg_log.emit("transaction_total", "SLOW", elapsed_ms=elapsed, attempt=attempt + 1)
+                if pg_log and (commit_ms := int((finished - commit_started) * 1000)) >= 250:
+                    pg_log.emit(phase, "SLOW", elapsed_ms=commit_ms, attempt=attempt + 1)
             return result
         except OperationalError as exc:
             locked = _is_lock_error(exc)
@@ -137,7 +158,11 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
                 record(phase, "RETRY" if retry else "FAILED",
                        code="DB_LOCKED" if locked else error_code(exc),
                        elapsed_ms=int((time.monotonic() - started) * 1000),
-                       sqlite_code=getattr(exc.__cause__, "sqlite_errorcode", None), retry=attempt)
+                       sqlite_code=getattr(exc.__cause__, "sqlite_errorcode", None),
+                       sqlstate=database_sqlstate(exc), retry=attempt)
+            if pg_log:
+                pg_log.emit(pg_phase, "RETRY" if retry else "FAILED", error=exc,
+                            elapsed_ms=int((time.monotonic() - started) * 1000), attempt=attempt + 1)
             if not locked:
                 raise
             if not retry:
@@ -146,7 +171,11 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
         except Exception as exc:
             if tracing:
                 record(phase, "FAILED", code=error_code(exc),
-                       elapsed_ms=int((time.monotonic() - started) * 1000), retry=attempt)
+                       elapsed_ms=int((time.monotonic() - started) * 1000),
+                       sqlstate=database_sqlstate(exc), retry=attempt)
+            if pg_log and database_sqlstate(exc):
+                pg_log.emit(pg_phase, "FAILED", error=exc,
+                            elapsed_ms=int((time.monotonic() - started) * 1000), attempt=attempt + 1)
             raise
 
 

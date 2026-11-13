@@ -1,5 +1,13 @@
 # PostgreSQL 本机迁移演练
 
+## 服务器隔离部署与日志
+
+同一台 Ubuntu 服务器已部署校验过的 PostgreSQL 16.15 用户态运行包及候选后端。在原试运行 cgroup 下启动临时隔离实例，数据库只监听本机回环，演练使用合成数据。原站点、调度和备份仍指向 SQLite。对原库只读核对了迁移历史、135 张应用及迁移表和 684 条保护触发器的定义，均与合成迁移输入一致。详见[服务器演练回执](../evidence/postgresql-server-rehearsal-20261113.json)。
+
+按 `operation_id` 可串起启动、自检、导出、加密、恢复和回退各阶段。采集还可按 `run_id` 查。写入日志区分数据库连接、等待写锁、事务执行、提交和整段耗时。失败记录包含 SQLSTATE 和分类，采集诊断查询也可返回 SQLSTATE。子进程错误仅记录退出码或超时类别。成功写入只记录超过 250 毫秒的慢阶段，避免为每次正常写入制造日志。日志在写事务结束后发出。
+
+服务器隔离日志为 `/home/pamtest/pam-wu040/data/postgresql-16.15-rehearsal/proof-final/run.jsonl`。采集 worker 运行时按 `journalctl --user -t pam-postgresql` 查补充记录，按采集诊断既有查询入口查轮次及项目。隔离数据库禁用 SQL 语句和参数日志。原站试切仍需让 Web、独立采集、监控及日常分包备份共同绑定 PostgreSQL，再验证当前真实业务库和实际主机回退。
+
 ## 本机业务、保护与恢复复验
 
 2026-11-13 北京时间，继续在 Windows 回环实例验证，使用合成账户、合成行情响应与临时恢复身份。记录见[本机业务和恢复回执](../evidence/postgresql-runtime-rehearsal-20261113.json)。

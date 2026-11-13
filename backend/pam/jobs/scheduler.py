@@ -324,12 +324,16 @@ def reconcile_pending(definition_id, token, *, startup=False, run_id=None):
     return run_short_write(reconcile, idempotent=True, max_attempts=3)
 
 
-def verify_scheduler_database():
-    require_scheduler_enabled()
+def verify_scheduler_database(*, component="scheduler"):
     if connections['default'].vendor == 'postgresql':
         from pam.config.postgresql_preflight import verify_local_database
+        from pam.core.postgresql_diagnostics import Diagnostic
 
-        verify_local_database()
+        with Diagnostic("scheduler", component).stage("admission"):
+            require_scheduler_enabled()
+        verify_local_database(component=component)
+    else:
+        require_scheduler_enabled()
 
 
 class SchedulerRuntime:
