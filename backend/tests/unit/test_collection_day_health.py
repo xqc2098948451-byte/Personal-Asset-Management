@@ -105,3 +105,11 @@ def test_no_slot_has_an_end_past_authorized_trial_end():
     from pam.jobs.collection_scope import TRIAL_END
     value = day_state({**row(), 'lane': 'valuation'}, at=TRIAL_END - timedelta(seconds=5))
     assert value['window_end'] <= TRIAL_END
+
+
+def test_completed_noop_slot_does_not_report_a_source_check():
+    slot = utc('2026-11-10T18:00:00+08:00')
+    value = day_state({**row(), 'status': 'UNCHANGED', 'scheduled_slot': slot, 'reason': 'NO_ACTIVE_NAV_TARGETS'},
+        at=slot + timedelta(minutes=3),
+        run=SimpleNamespace(status='SUCCEEDED', scheduled_slot=slot, finished_at=slot))
+    assert (value['phase'], value['status'], value['reason']) == ('WITHIN', 'NOT_DUE', 'NO_ACTIVE_NAV_TARGETS')

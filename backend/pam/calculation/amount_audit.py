@@ -101,6 +101,8 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
                     value=None
                     if len(nav)==1 and not nav[0]['conflicted'] and nav[0]['data']['payload'].get('currency','CNY')=='CNY':
                         value=units*number(nav[0]['data']['payload']['unit_nav'])
+                    if capture.get('active_nav_only') is True and units == 0 and data['pending_kind'] == 'NONE':
+                        value=Decimal(0)
                     # Pending ownership requires its separate proof. Do not
                     # certify an apparently plausible settled-only aggregate.
                     eligible=data['pending_kind']=='NONE'

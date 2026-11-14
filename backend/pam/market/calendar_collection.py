@@ -9,6 +9,31 @@ from .calendar_store import archive_document,make_payload,publish_revision,recor
 from .calendar_contracts import CALENDAR_SPECS
 
 MAX_REQUESTS=32
+ANNUAL_RECHECK = timedelta(days=7)
+NOTICE_RECHECK = timedelta(days=7)
+
+# Local time for each source, with one following hourly slot for failed requests.
+# The US windows shift with New York daylight saving time.
+NOTICE_HOURS = {'chinamoney': (8, 18), 'sse': (8, 17), 'sge': (8, 16, 20),
+                'cifm': (8, 17), 'nyse': (8, 17), 'nasdaq': (8, 17)}
+CALENDAR_SUCCESS = ('SUCCESS', 'NOT_MODIFIED')
+SOURCE_ZONES = {source: ZoneInfo(zone) for source, zone in CALENDAR_SPECS.values()}
+
+
+def _scheduled_request_due(request, slot, last, known_annual, *, discovered=False):
+    zone = SOURCE_ZONES[request.source_key]
+    hours = NOTICE_HOURS[request.source_key]
+    regular = slot.astimezone(zone).hour in hours
+    if not regular:
+        previous = slot - timedelta(hours=1)
+        return previous.astimezone(zone).hour in hours and (
+            discovered and (last is None or last.status not in CALENDAR_SUCCESS)
+            or last is not None and last.status not in CALENDAR_SUCCESS and last.slot_at == previous)
+    if last is None or last.status not in CALENDAR_SUCCESS:
+        return True
+    if request.kind == 'ANNUAL' and known_annual:
+        return slot - last.slot_at >= ANNUAL_RECHECK
+    return request.kind != 'NOTICE' or slot - last.slot_at >= NOTICE_RECHECK
 
 
 def _live_check():
@@ -16,13 +41,19 @@ def _live_check():
     recheck_config();require_live_setting()
 
 
-def run_collection(*,slot,store,guard,write_guard,transport=None):
+def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False):
     from .calendar_models import CalendarDocument,CalendarCheck,CalendarRevision
     require_utc(slot)
     reader=transport or CalendarTransport()
     totals=dict(attempted=0,published=0,unchanged=0,failed=0,cached=0,pending=0)
     now=utc_now()
     if not slot<=now<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
+    if scheduled and not any(
+        slot.astimezone(SOURCE_ZONES[source]).hour in hours
+        or (slot - timedelta(hours=1)).astimezone(SOURCE_ZONES[source]).hour in hours
+        for source, hours in NOTICE_HOURS.items()
+    ):
+        return totals
     roots=tuple(source_specs())
     dated_seeds={r.url for r in roots if r.kind=='ANNUAL'and r.source_key in('chinamoney','sse','sge')}
     touched=set();unresolved=set();checked=set();pending=[];finished_checks=[];failed_keys=set();irrelevant=set()
@@ -46,15 +77,23 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
             if doc.headers.get('request',{'method':'GET','data':{}})==request.identity and any(
                     m['kind']=='ANNUAL'for m in doc.metadata):return doc
         return None
-    def get(request):
+    def get(request, *, discovered=False):
         identity=(request.source_key,request.url,request.request_key)
         if identity in checked or totals['attempted']>=MAX_REQUESTS:return
         checked.add(identity)
-        if request.kind=='ANNUAL'and request.url in dated_seeds:
-            known=known_annual(request)
-            if known is not None and not any(current_year(m)for m in known.metadata):return
-        if request.kind=='ANNUAL'and CalendarCheck.objects.filter(source_key=request.source_key,request_url=request.url,
-                request_key=request.request_key,status__in=('SUCCESS','NOT_MODIFIED'),checked_at__date=now.date()).exists():return
+        known = known_annual(request) if request.kind == 'ANNUAL' else None
+        if request.url in dated_seeds and known is not None and not any(current_year(m) for m in known.metadata):
+            return
+        checks = CalendarCheck.objects.filter(source_key=request.source_key, request_url=request.url,
+                                             request_key=request.request_key)
+        if scheduled:
+            previous_check = checks.filter(slot_at__lt=slot).order_by('-slot_at', '-checked_at', '-status').first()
+            if not _scheduled_request_due(request, slot, previous_check, known is not None, discovered=discovered):
+                if request.kind == 'NOTICE' and previous_check and previous_check.status == 'FAILED':
+                    unresolved.add(request.source_key)
+                return
+        elif request.kind == 'ANNUAL' and checks.filter(status__in=CALENDAR_SUCCESS, checked_at__date=now.date()).exists():
+            return
         business()
         _,claimed=record_check(slot_at=slot,source_key=request.source_key,url=request.url,
             request_key=request.request_key,status='ATTEMPT',checked_at=utc_now(),write_guard=writing,return_created=True)
@@ -105,9 +144,17 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
                 status='FAILED',checked_at=utc_now(),reason=reason,document=document,write_guard=writing)
             totals['failed']+=1
     for request in roots:get(request)
-    # Retain current/next annual pages in the daily check set even after their
-    # announcement has moved off the first discovery page. No new host, slot or
-    # request budget is introduced.
+    if scheduled:
+        # A failed newly discovered notice must be retryable even when its
+        # catalog was successfully checked in the preceding slot.
+        previous_slot = slot - timedelta(hours=1)
+        retry_sources = [source for source, hours in NOTICE_HOURS.items()
+                         if previous_slot.astimezone(SOURCE_ZONES[source]).hour in hours]
+        retry_notices = CalendarCheck.objects.filter(slot_at=previous_slot, source_key__in=retry_sources,
+            status='FAILED', reason='CALENDAR_NOTICE_UNRESOLVED').values_list('source_key', 'request_url')
+        for source, url in retry_notices:
+            pending.append(CalendarRequest(source, url, 'NOTICE'))
+    # Keep current and next annual pages eligible after they leave the listing.
     annual_requests={}
     for doc in CalendarDocument.objects.order_by('-captured_at','-id'):
         if not any(m['kind']=='ANNUAL'and current_year(m)for m in doc.metadata):continue
@@ -125,7 +172,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
         return (last is not None,last.checked_at if last else slot,request.kind!='ANNUAL',request.source_key,request.url)
     for request in sorted(pending,key=priority):
         if totals['attempted']>=MAX_REQUESTS:break
-        get(request)
+        get(request, discovered=True)
     for calendar_id,year in sorted(touched):
         if CALENDAR_SPECS[calendar_id][0]in unresolved:
             totals['pending']+=1;failed_keys.add((calendar_id,year));continue
@@ -160,5 +207,6 @@ def run_collection(*,slot,store,guard,write_guard,transport=None):
         record_check(slot_at=slot,source_key=request.source_key,url=request.url,request_key=request.request_key,
             status=status,checked_at=utc_now(),document=document,reason=reason,write_guard=writing)
     from .calendar_runtime import invalidate
-    invalidate()
+    if totals['attempted']:
+        invalidate()
     return totals

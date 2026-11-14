@@ -206,7 +206,7 @@ class FundValuation:
     inputs: FundValuationInput
 
 
-def value_fund(context: CalculationContext, item: FundValuationInput) -> FundValuation:
+def value_fund(context: CalculationContext, item: FundValuationInput, *, active_nav_only=False) -> FundValuation:
     if not isinstance(item, FundValuationInput):
         raise TypeError("FundValuationInput required.")
     dates = [InputDate("account", item.holding_revision_ref, item.account_as_of_date)]
@@ -230,11 +230,14 @@ def value_fund(context: CalculationContext, item: FundValuationInput) -> FundVal
     native_value = None
     if reason is None:
         native_value, reason = evaluate_decimal(lambda: item.settled_units * item.official_unit_nav)
+    confirmed_zero = active_nav_only and item.settled_units == 0 and item.in_transit is None
+    if confirmed_zero:
+        native_value, reason = Decimal(0), None
     native = metric(native_value, item.nav_currency, reason)
     reason = native.not_evaluated_reason
     reporting = native.value
     role = None
-    if item.nav_currency != "CNY":
+    if item.nav_currency != "CNY" and not confirmed_zero:
         role = "VALUATION_REFERENCE_NOT_EXECUTABLE_RATE"
         fx_reason = Reason.FX_MISSING if item.fx is None else item.fx.reason_for(item.nav_currency)
         if item.fx is not None:

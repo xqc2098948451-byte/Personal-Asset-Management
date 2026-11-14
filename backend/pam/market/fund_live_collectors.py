@@ -1,8 +1,10 @@
 """CNY expansion through the existing SOURCE01/02/04 jobs and shared budgets."""
+from contextlib import ExitStack
 from datetime import date, timedelta
 from decimal import InvalidOperation
 from hashlib import sha256
 import json
+from time import sleep
 from zoneinfo import ZoneInfo
 
 from django.core.exceptions import ValidationError
@@ -10,12 +12,15 @@ import httpx
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
+from pam.jobs import collection_context
+from pam.jobs.lease import LeaseUnavailable, ProcessLock
 from pam.jobs.scheduler import JobOutcome
 from .confirmed_funds import (ConfirmedFundCollectors, catalog, confirmed_nav_codes,
     parse_eid_nav, _detail_nav)
 from .contracts import canonical
-from .eid_transport import EIDRequest, LiveEIDRequest
+from .eid_transport import EIDHTTP, EIDRequest, LiveEIDRequest
 from .evidence import archive
+from .http import PublicResponse
 from .fund_live_nav import nav_targets, resolve_live_nav_contract, parse_live_nav, PARSER_VERSION as NAV_PARSER
 from .fund_disclosure_store import (VERSION, live_spec, publish_metadata, publish_announcement)
 from .fund_announcements import related_title
@@ -98,16 +103,54 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         else:parser=VERSION
         ev=archive(source,self.store,response.body,fetched_at=response.fetched_at,
             mime_type=response.headers['content-type'],request_path=request.path,parser_version=parser,as_of_date=day)
+        self._remember_request(ev, request, response.url.partition(':')[0])
+        return ev
+
+    def _remember_request(self, ev, request, scheme):
         self._requests.append(dict(evidence_id=str(ev.pk),request_sha256=request.digest,kind=request.kind,
             code=request.code,start=request.start.isoformat()if request.start else None,
-            end=request.end.isoformat()if request.end else None,offset=request.offset,scheme=response.url.partition(':')[0]))
-        return ev
+            end=request.end.isoformat()if request.end else None,offset=request.offset,scheme=scheme))
+
+    def _slot_detail(self, context, request):
+        worker = collection_context.current()
+        with ExitStack() as stack:
+            if worker and worker[0] in ('fund-nav', 'fund-metadata') and isinstance(self.client, EIDHTTP) and self.client.scheme == 'http':
+                path = self.store.root.parent / f'eid-detail-{request.code}.lock'
+                if path.is_symlink():
+                    raise ValueError('EID_DETAIL_LOCK_PATH')
+                while True:
+                    collection_context.check()
+                    try:
+                        stack.enter_context(ProcessLock(path))
+                        break
+                    except LeaseUnavailable:
+                        sleep(0.05)
+                self.scope_checker(context, 'wire')
+                spec = live_spec('METADATA', request.code)
+                ev = RawMarketEvidence.objects.filter(source__identifier=spec.identifier, source__version=spec.version,
+                    request_path=request.path, parser_version=VERSION, as_of_date__isnull=True,
+                    body__availability='PRESENT', fetched_at__gte=worker[1], fetched_at__lte=self.clock()
+                    ).select_related('source', 'body').order_by('-fetched_at', '-pk').first()
+                if ev:
+                    try:
+                        ev.clean()
+                        validate_live_request_binding(ev, request, 'SOURCE01')
+                        body = self.store.read(ev.body_id)
+                    except (ValueError, ValidationError):
+                        pass
+                    else:
+                        scheme = self.client.scheme
+                        self._remember_request(ev, request, scheme)
+                        return PublicResponse(body, {'content-type': ev.mime_type},
+                            request.url.replace('https://', scheme + '://', 1), ev.fetched_at), ev
+            source, response = self._fetch(context, request)
+            return response, self._archive(source, response, request)
 
     def _detail(self, context, parent, evidence):
         if parent not in self.detail_cache:
             request=LiveEIDRequest.detail(parent)
-            source,response=self._fetch(context,request)
-            ev=self._archive(source,response,request);evidence.append(ev)
+            response, ev = self._slot_detail(context, request)
+            evidence.append(ev)
             self.detail_cache[parent]=(request,response,ev)
         return self.detail_cache[parent]
 
@@ -141,8 +184,21 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         codes=context.config.get('codes')
         if type(codes)is not list or tuple(sorted(codes))!=tuple(c.code for c in nav_targets()):
             raise ValueError('Exact58 CNY codes required before any wire request.')
-        started=self._begin(context,'SOURCE01')
-        if started is None:return JobOutcome(True)
+        worker = collection_context.current()
+        if worker and worker[0] == 'fund-nav':
+            from .collection_reports import make_collection_report
+            from .nav_collection_scope import active_nav_codes
+            self.scope_checker(context, 'callback')
+            active = active_nav_codes()
+            codes = [code for code in codes if code in active]
+            if not codes:
+                if self.reporter is not None:
+                    self.reporter(context, make_collection_report(context, 'SOURCE01', 'SKIPPED',
+                        attempted_at=self.clock(), reason='NO_ACTIVE_NAV_TARGETS'))
+                return JobOutcome(True)
+        started = self._begin(context, 'SOURCE01')
+        if started is None:
+            return JobOutcome(True)
         from .http import PublicHTTP
         from .registry import SourceRegistry
         self.manager.client=PublicHTTP(SourceRegistry(tuple(c.spec for c in NAV_CONTRACTS.values())),
@@ -165,8 +221,12 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                     items.append(self._item(code,'PUBLISHED'if result.changed else'UNCHANGED_RECONFIRMED',
                         day=result.nav.as_of_date,evidence=evs,refs=current_refs));continue
                 parent=catalog()['shares'][code]['parent_code']
-                detail_request,detail,detail_ev=self._detail(context,parent,evidence)
-                if code not in confirmed_nav_codes()and contract.metadata['route']=='DETAIL_HTML':
+                confirmed = code in confirmed_nav_codes()
+                use_detail = not confirmed and contract.metadata['route'] == 'DETAIL_HTML'
+                detail_required = confirmed or use_detail
+                if detail_required:
+                    detail_request, detail, detail_ev = self._detail(context, parent, evidence)
+                if use_detail:
                     request,response=detail_request,detail
                     source=run_short_write(lambda:register_source(contract.spec))
                     with request_item(code), stage('parse', default_error='VALIDATION'):
@@ -179,12 +239,12 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                         nav=(parse_eid_nav(code,response.body,start=request.start,end=request.end,observed_on=day)
                              if code in confirmed_nav_codes()else parse_live_nav(contract,response.body,observed_on=day).nav)
                         if not request.start<=nav.as_of_date<=request.end:raise ValueError('NAV_OUTSIDE_REQUEST')
-                if code in confirmed_nav_codes():_detail_nav(code,detail.body,nav)
+                if confirmed:_detail_nav(code,detail.body,nav)
                 ev=self._archive(source,response,request,day=nav.as_of_date);evidence.append(ev)
                 row,changed=self._publish_nav(context,contract,nav,source,ev)
                 current_refs=[dict(kind='nav',id=str(row.pk))];refs.extend(current_refs)
                 items.append(self._item(code,'PUBLISHED'if changed else'UNCHANGED_RECONFIRMED',day=nav.as_of_date,
-                    evidence=(ev,detail_ev),refs=current_refs))
+                    evidence=(ev, detail_ev) if detail_required else (ev,),refs=current_refs))
             except ERRORS:
                 source_result(code, 'update', 'FAILED', 'EXACT_CNY_NAV_VALIDATION_FAILED')
                 items.append(self._item(code,'FAILED',reason='EXACT_CNY_NAV_VALIDATION_FAILED'))

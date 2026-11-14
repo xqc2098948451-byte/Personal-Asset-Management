@@ -10,7 +10,7 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from .contracts import canonical
 from .dividend_live_nav import (DividendEIDRequest, exact_navs,
-                                new_codes, resolve_contract, PARSER)
+                                catalog, new_codes, resolve_contract, PARSER)
 from .eid_transport import EIDHTTP
 from .evidence import archive
 from .models import ActiveScope, EvidenceParse, Observation, SourceValidationRecord
@@ -63,7 +63,7 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
     return _save_with_lock_retry(save)
 
 
-def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=None):
+def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=None, selected_codes=None):
     from .dividend_live_scope import slot_parents
     from .adapters.fund_nav import FundNAVAdapter
     from .fund_return_models import FundReturnAttempt, FundReturnResult
@@ -99,7 +99,14 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
     for attempt in FundReturnAttempt.objects.filter(request_key__startswith='dividend-nav/').order_by('slot_at'):
         last[attempt.request_key.rsplit('/', 1)[-1]] = attempt.slot_at
     parents = sorted(parents, key=lambda p: (last.get(p, slot - timedelta(days=36500)), p))
+    if selected_codes is not None:
+        from .nav_collection_scope import parent_checks, parent_nav_plan
+        checks = parent_checks('dividend-nav/', slot, parent_index=1)
+        selected = parent_nav_plan(parents, catalog()['shares'], set(codes) & selected_codes, checks, slot)
+        parents = sorted(selected, key=lambda parent: (not selected[parent], last.get(parent, slot - timedelta(days=36500)), parent))
+        totals.update(targets=sum(map(len, selected.values())), profiles=sum(not wanted for wanted in selected.values()))
     for parent in parents:
+        wanted = set(codes) if selected_codes is None else selected[parent]
         check()
         request = DividendEIDRequest('detail', parent)
         key = 'dividend-nav/' + parent
@@ -129,12 +136,15 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
             check()
             publish_revision('PROFILE', parent, payload, evidence, observed_at=utc_now(),
                              write_guard=business_writing, _commit=_save_with_lock_retry)
-            navs = exact_navs(parent, response.body, observed_on=today)
-            if not navs:
+            navs = exact_navs(parent, response.body, observed_on=today) if wanted else {}
+            if selected_codes is not None and not wanted <= navs.keys():
+                raise ValueError('DIVIDEND_NAV_ACTIVE_SHARE_MISSING')
+            if selected_codes is None and not navs:
                 raise ValueError('DIVIDEND_NAV_PARENT_EMPTY')
             for code, nav in navs.items():
-                if code not in codes:
-                    totals['skipped_overlap'] += 1
+                if code not in wanted:
+                    if code not in codes:
+                        totals['skipped_overlap'] += 1
                     continue
                 check()
                 from pam.jobs.collection_diagnostics import record, request_item, stage

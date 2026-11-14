@@ -63,6 +63,22 @@ def test_nav_gaps_invalidate_all_dependent_metrics(change, reason):
         assert metric.value is None and metric.not_evaluated_reason == reason
 
 
+
+def test_confirmed_zero_position_has_no_nav_dependency_when_scoped():
+    from pam.calculation.valuation import value_fund
+
+    item = holding(settled_units=D("0"), confirmed_total_cost=D("0"), official_unit_nav=None,
+                   nav_as_of_date=None, nav_observation_ref=None, nav_source_ref=None, nav_reliable=False)
+    result = value_fund(context(), item, active_nav_only=True)
+
+    assert result.market_value.value == result.unrealized_pl.value == D("0")
+    assert result.unrealized_return.not_evaluated_reason == 'COST_ZERO'
+    assert result.aggregate_eligible
+    assert value_fund(context(), item).market_value.not_evaluated_reason == 'NAV_MISSING'
+    assert value_fund(context(), replace(item, in_transit=pending()), active_nav_only=True
+                      ).market_value.not_evaluated_reason == 'NAV_MISSING'
+
+
 def test_pending_units_are_excluded_and_settled_value_survives_ownership_conflict():
     from pam.calculation.valuation import value_fund
     result = value_fund(context(), holding(in_transit=pending(attribution="UNKNOWN")))

@@ -127,3 +127,67 @@ def test_nav_expansion_persists_52_eid_targets_and_keeps_manager_failures_honest
     details=[r.code for r in calls if r.kind=='detail']
     assert len(details)==len(set(details))
     assert all(r.kind!='nav'or data['shares'][r.code]['currency']=='CNY'for r in calls)
+
+
+def test_detail_capture_is_reused_across_collectors_in_the_same_slot(env, monkeypatch):
+    from datetime import timedelta
+    from pam.jobs import collection_context as worker
+    from pam.market.eid_transport import EIDHTTP
+    from pam.market.http import PublicResponse
+
+    captured = NOW + timedelta(seconds=1)
+    now = captured
+    calls = []
+    def fetch(self, request, *, guard):
+        guard()
+        calls.append(request)
+        return PublicResponse(b'<html>official detail</html>', {'content-type': 'text/html'},
+                              request.url.replace('https://', 'http://', 1), now)
+    monkeypatch.setattr(EIDHTTP, 'get', fetch)
+    monkeypatch.setattr(worker, 'utc_now', lambda: now)
+    def read(lane, slot):
+        collector = api().LiveFundCollectors(env['store'], env['owners'],
+            scope_checker=lambda *_: None, clock=lambda: now)
+        collector._batch_started = now
+        collector._requests = []
+        collector.detail_cache = {}
+        collector.wire_requested = collector.wire_received = 0
+        evidence = []
+        with worker.worker_context(lane, slot, slot + timedelta(minutes=15), lambda: None):
+            _, response, row = collector._detail(None, '019441', evidence)
+        assert evidence == [row] and collector._requests[0]['evidence_id'] == str(row.pk)
+        return response, row, collector.wire_received
+
+    first = read('fund-nav', NOW)
+    now += timedelta(seconds=3)
+    reused = read('fund-metadata', NOW)
+    assert len(calls) == 1
+    assert first[:2] == reused[:2] and reused[2] == 0
+    now = NOW + timedelta(hours=1, seconds=1)
+    fresh = read('fund-metadata', NOW + timedelta(hours=1))
+    assert len(calls) == 2 and fresh[0].fetched_at == now and fresh[2] == 1
+
+
+def test_scheduled_nav_with_no_active_funds_records_a_valid_skip_without_network(env, monkeypatch):
+    from datetime import timedelta
+    from pam.jobs import collection_context as worker
+    from pam.market import nav_collection_scope
+    from pam.market.collection_reports import _validate
+    from pam.market.fund_live_nav import nav_targets
+
+    reports = []
+    def reporter(context, report):
+        _validate(report, context=context)
+        reports.append(report)
+
+    client = DetailFixtureClient()
+    monkeypatch.setattr(nav_collection_scope, 'active_nav_codes', set)
+    monkeypatch.setattr(worker, 'utc_now', lambda: NOW)
+    collector = api().LiveFundCollectors(env['store'], env['owners'], clock=lambda: NOW,
+        scope_checker=lambda *_: None, client=client, reporter=reporter)
+    context = collection_context(env, 'fund-nav-refresh', {'codes': [row.code for row in nav_targets()]})
+    with worker.worker_context('fund-nav', NOW, NOW + timedelta(minutes=15), lambda: None):
+        assert collector.nav(context).complete
+    assert client.calls == []
+    assert reports[0]['status'] == 'SKIPPED' and reports[0]['reason'] == 'NO_ACTIVE_NAV_TARGETS'
+    assert reports[0]['checked_at'] is reports[0]['captured_at'] is None

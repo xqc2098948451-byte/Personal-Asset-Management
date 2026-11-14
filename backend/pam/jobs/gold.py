@@ -19,7 +19,10 @@ def gold_handler(profile, job_key):
         if not root.is_dir() or root.is_symlink():raise ValueError('GOLD_BODY_ROOT')
         slot=JobRun.objects.get(pk=context.ref.run_id).scheduled_slot
         args=dict(slot=slot,store=BodyStore(root),guard=guard,write_guard=writing)
-        if job_key=='gold-nav-refresh':result=gold_collectors.run_nav(**args,owners=OwnerRegistry())
+        if job_key=='gold-nav-refresh':
+            from pam.market.nav_collection_scope import active_nav_codes, record_scope
+            result=gold_collectors.run_nav(**args,owners=OwnerRegistry(),selected_codes=active_nav_codes())
+            record_scope(context, targets=result['targets'], profiles=result['profiles'], accepted=result['accepted'])
         elif job_key=='gold-fee-refresh':result=gold_collectors.run_fees(**args)
         else:result=gold_collectors.run_returns(**args)
         guard()

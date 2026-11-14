@@ -131,7 +131,7 @@ def calculate(capture):
                 nav is not None and not nav['conflicted'], fx, pending)
             valued = None
             try:
-                valued = value_fund(ctx, inputs)
+                valued = value_fund(ctx, inputs, active_nav_only=p.get('active_nav_only') is True)
                 for f in fields(valued):
                     value = getattr(valued, f.name)
                     if isinstance(value, CalculatedMetric):

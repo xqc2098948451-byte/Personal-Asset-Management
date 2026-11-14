@@ -23,14 +23,16 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 54,
-      "summary": "PG 日历已部署，10:15 自然采集成功，感恩节公告已入库。",
+      "revision": 55,
+      "summary": "日历分频、同槽基金详情复用，净值采集与估值共用活跃范围；待上线。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
         "backend/pam/market/"
       ],
       "refs": [
+        "backend/pam/market/calendar_collection.py",
+        "backend/pam/market/nav_collection_scope.py",
         "backend/pam/jobs/collection_schedule.py",
         "backend/pam/jobs/collection_diagnostics.py",
         "backend/pam/market/yield_runtime.py",
@@ -67,24 +69,16 @@
       "evidence": {
         "as_of": "2026-11-14",
         "refs": [
+          "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/runtime-isolation-release-20261112.json",
           "docs/evidence/collection-diagnostics-20261112.json",
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-          "docs/evidence/financial-closure-20261108.json",
-          "docs/evidence/financial-release-20261108.json",
           "docs/audits/DATA-QUALITY-20261108.md",
           "docs/evidence/data-quality-20261108.json",
           "docs/audits/DATA-QUALITY-20261109.md",
           "docs/evidence/data-quality-20261109.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
-          "docs/superpowers/plans/2026-11-09-abc-dividend-collection-repair.md",
           "docs/evidence/fund-data-automation-repair-20261110.json",
-          "docs/evidence/other-collection-observation-20261110.json",
-          "docs/evidence/collection-day-close-20261110.json",
           "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
-          "docs/evidence/manager-company-release-20261111.json",
           "docs/evidence/postgresql-display-calendar-recovery-20261114.json"
         ]
       }
@@ -125,8 +119,8 @@
     },
     {
       "id": "finance",
-      "revision": 14,
-      "summary": "原计算口径保留；PG债券试算复用私有目录锁，候选待上线。",
+      "revision": 15,
+      "summary": "活跃范围估值忽略闲置净值，零份额且无在途的市值为零；旧批次可回放。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -194,8 +188,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 38,
-      "summary": "PG 快照启动器转发事务参数，线上 17 条更新成功。",
+      "revision": 39,
+      "summary": "监控区分本轮无需采集和采集失败，红利及黄金净值按本轮范围判定。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -295,8 +289,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 20,
-      "summary": "增加快照启动器回归测试和发布证据。",
+      "revision": 21,
+      "summary": "同步定时净值范围规则与模块引用，索引工具行为未变。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -332,7 +326,7 @@
     }
   ],
   "collection_refs": {
-    "summary": "官方日历驱动，交易日采集、休市仅监测变化；缓存按月份/报告期绑定。QDII结合中美及基金例外，红利国内，黄金按标的；缺证据保持未知。",
+    "summary": "日历分频、基金详情同槽复用、定时净值和估值按活跃份额。缺证据保持未知。",
     "refs": [
       "backend/pam/market/calendar_scope.py",
       "backend/pam/market/trading_calendars.py",
@@ -550,11 +544,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "6f337e7524738a6c04a5b08d0cf57048e58e9b9ba5795701c12231fe5fd80ebd",
-      "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
+      "backend": "85897e8c5b56e48768ad668b2c35c7cb634443a8dc8a4f4c05ec7c43fcfb99ac",
+      "frontend": "55e77fd14c5d459b9d2862b8865f7f7862a1d9855252640a593488b1c512cb46",
       "tooling": "5aef56095f894677964d6e45eaab3aaeab78bf630d83fce3f5c595fffbc8a630",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "5f0c305f6805a6e561f9be3b4a5e940023595f6cdbffd982122a81c6ecfbf460"
+      "references": "0a560a579b560686411d8c74903ffa08dd083404ff2e0c2df08eea0c76002fa5"
     }
   }
 }

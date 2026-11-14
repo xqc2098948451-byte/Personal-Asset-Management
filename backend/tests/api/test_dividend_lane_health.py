@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 from datetime import timedelta
 from unittest.mock import patch
+from uuid import uuid4
 
 from pam.api.collection_lane_health import read_lanes
 from tests.collector.test_retention_foundation import env, market_template
@@ -19,7 +20,7 @@ def test_new_lanes_read_durable_results_and_show_missing_coverage(env, tmp_path,
     dividend_live_collection.run_collection(slot=SLOT, codes=new_codes(), store=env['store'],
         owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=Reader(detail('009051')))
     # Construct only the read adapter's queried job records; no scheduler mutation.
-    run = SimpleNamespace(pk='one', scheduled_slot=SLOT, started_at=SLOT, finished_at=SLOT+timedelta(seconds=2),
+    run = SimpleNamespace(pk=uuid4(), scheduled_slot=SLOT, started_at=SLOT, finished_at=SLOT+timedelta(seconds=2),
                           status='SUCCEEDED', last_success_data_date=None, error_category='')
     with patch.object(JobDefinition.objects, 'filter') as definitions, patch.object(JobRun.objects, 'filter') as runs:
         definitions.return_value.first.return_value = SimpleNamespace(next_slot=SLOT+timedelta(hours=1))

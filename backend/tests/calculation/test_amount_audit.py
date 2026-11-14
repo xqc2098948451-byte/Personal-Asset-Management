@@ -65,6 +65,23 @@ def test_independent_amount_audit_covers_cash_and_raw_holdings_without_disclosin
     assert not any('value' in row for row in report['checks'])
 
 
+
+def test_amount_audit_uses_scoped_zero_valuation_only_for_new_captures():
+    capture, metrics = fixture()
+    capture['accounts'][0]['data'].update(units_scaled=0, total_cost_minor=0)
+    capture['selected_observation_ids'].remove('nav-a')
+    for metric in ('fund.a.market_value', 'fund.a.unrealized_pl'):
+        metrics[metric]['value'] = '0'
+
+    old = audit_amounts(capture, metrics, valuation_date='2026-11-08')
+    capture['active_nav_only'] = True
+    new = audit_amounts(capture, metrics, valuation_date='2026-11-08')
+
+    assert next(row for row in old['checks'] if row['check'] == 'fund.a.market_value')['status'] == 'UNVERIFIED'
+    for metric in ('fund.a.market_value', 'fund.a.unrealized_pl'):
+        assert next(row for row in new['checks'] if row['check'] == metric)['status'] == 'PASS'
+
+
 def test_amount_audit_catches_wrong_summary_and_does_not_accept_average_returns():
     with localcontext() as ctx:
         ctx.prec=50

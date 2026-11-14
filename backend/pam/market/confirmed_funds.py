@@ -247,7 +247,7 @@ class ConfirmedFundCollectors:
         self._witness(context, source_id, refs)
         days = [item['business_date'] for item in items if item['business_date']]
         report = make_collection_report(context, source_id, status, attempted_at=started,
-            checked_at=self.clock() if received else None,
+            checked_at=self.clock() if received or evidence else None,
             captured_at=max((e.fetched_at for e in evidence), default=None), business_dates=days,
             counts=dict(requested=requested, received=received,
                 published=sum(i['status'] == 'PUBLISHED' for i in items), failed=failures),

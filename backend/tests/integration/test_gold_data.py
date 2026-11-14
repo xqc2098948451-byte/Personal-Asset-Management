@@ -91,7 +91,8 @@ def setup_collection(monkeypatch, parent):
     monkeypatch.setattr(gold_collectors, 'utc_now', lambda: SLOT)
 
 
-def test_nav_success_reuses_original_000307_source_and_same_date_conflicts(env, monkeypatch):
+@pytest.mark.parametrize('selected_codes, wanted', [(None, True), ({'000307'}, False), ({'002963'}, True)])
+def test_nav_success_reuses_original_000307_source_and_scopes_other_shares(env, monkeypatch, selected_codes, wanted):
     from pam.core.transactions import require_short_write_transaction, run_short_write
     from pam.market.gold_collectors import run_nav
     from pam.market.gold_store import pool
@@ -113,11 +114,12 @@ def test_nav_success_reuses_original_000307_source_and_same_date_conflicts(env, 
             return PublicResponse(body, {'content-type': 'text/html'}, request.url.replace('https:', 'http:'), SLOT)
     result = run_nav(slot=SLOT, store=env['store'], owners=env['owners'],
                      guard=lambda: run_short_write(lambda: None),
-                     write_guard=require_short_write_transaction, transport=Reader())
-    assert result['failed'] == 0 and result['accepted'] == 1
+                     write_guard=require_short_write_transaction, transport=Reader(), selected_codes=selected_codes)
+    assert result['failed'] == 0 and result['accepted'] == int(wanted)
     assert not MarketSource.objects.filter(identifier='official-gold-nav-000307').exists()
     actual = next(r for r in pool('quarter', at=SLOT)['rows'] if r['code'] == '002963')
-    assert actual['nav'] is not None and actual['profile_status'] == 'ACCEPTED'
+    assert (actual['nav'] is not None) == wanted
+    assert actual['profile_status'] == 'ACCEPTED'
 
 
 def test_report_collector_actual_pdf_and_common_benchmark_failure_are_independent(env, monkeypatch):

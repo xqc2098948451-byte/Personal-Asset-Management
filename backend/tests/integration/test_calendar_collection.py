@@ -255,3 +255,88 @@ def test_rolling_us_annual_page_is_rechecked_after_known_year_expires(env,monkey
     reader.fetch=fetch
     result=collector.run_collection(slot=instant,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=reader)
     assert reader.calls==1 and result['published']==1
+
+def test_scheduled_calendar_separates_listing_and_annual_cadence(env, monkeypatch):
+    collector, reader = arrange(env, monkeypatch)
+    from pam.market.calendar_sources import CalendarRequest, CalendarResponse
+
+    listing = CalendarRequest('sse', 'https://www.sse.com.cn/disclosure/announcement/general/')
+    annual = CalendarRequest('sse', URL, kind='ANNUAL')
+    current = datetime(2026, 11, 7, 0, 15, tzinfo=timezone.utc)
+    requests = []
+
+    monkeypatch.setattr(collector, 'source_specs', lambda: (listing, annual))
+    monkeypatch.setattr(collector, 'utc_now', lambda: current + timedelta(seconds=30))
+    from pam.market import calendar_store
+
+    def parse(source_key, url, body, *args, **kwargs):
+        return json.loads(body)
+
+    monkeypatch.setattr(collector, 'parse_document', parse)
+    monkeypatch.setattr(calendar_store, '_parse_document', parse)
+
+    def fetch(request, *, headers, guard):
+        guard()
+        requests.append(request.kind)
+        body = json.dumps([metadata()] if request.kind == 'ANNUAL' else []).encode()
+        return CalendarResponse(body, {}, request.url, current + timedelta(seconds=20), 200)
+
+    reader.fetch = fetch
+    args = dict(store=env['store'], guard=lambda: None, write_guard=lambda: None,
+                transport=reader, scheduled=True)
+    assert collector.run_collection(slot=current, **args)['published'] == 1
+    current += timedelta(hours=1)
+    assert collector.run_collection(slot=current, **args)['attempted'] == 0
+    current += timedelta(hours=8)
+    assert collector.run_collection(slot=current, **args)['attempted'] == 1
+    assert requests == ['LIST', 'ANNUAL', 'LIST']
+
+
+def test_scheduled_calendar_follows_up_failed_regular_window_once(env, monkeypatch):
+    collector, reader = arrange(env, monkeypatch)
+    from pam.market.calendar_sources import CalendarRequest
+
+    listing = CalendarRequest('sse', 'https://www.sse.com.cn/disclosure/announcement/general/')
+    current = datetime(2026, 11, 7, 0, 15, tzinfo=timezone.utc)
+    monkeypatch.setattr(collector, 'source_specs', lambda: (listing,))
+    monkeypatch.setattr(collector, 'utc_now', lambda: current + timedelta(seconds=30))
+
+    def fetch(request, *, headers, guard):
+        raise ValueError('temporarily unavailable')
+
+    reader.fetch = fetch
+    args = dict(store=env['store'], guard=lambda: None, write_guard=lambda: None,
+                transport=reader, scheduled=True)
+    assert collector.run_collection(slot=current, **args)['failed'] == 1
+    current += timedelta(hours=1)
+    assert collector.run_collection(slot=current, **args)['failed'] == 1
+    current += timedelta(hours=1)
+    assert collector.run_collection(slot=current, **args)['attempted'] == 0
+
+
+def test_failed_discovered_notice_is_retried_without_refetching_listing(env, monkeypatch):
+    collector, reader = arrange(env, monkeypatch)
+    from pam.market.calendar_sources import CalendarRequest, CalendarResponse
+
+    listing = CalendarRequest('sse', 'https://www.sse.com.cn/disclosure/announcement/general/')
+    notice = CalendarRequest('sse', URL, kind='NOTICE')
+    current = datetime(2026, 11, 7, 0, 15, tzinfo=timezone.utc)
+    requests = []
+    monkeypatch.setattr(collector, 'source_specs', lambda: (listing,))
+    monkeypatch.setattr(collector, 'discover_documents', lambda *_: (notice,))
+    monkeypatch.setattr(collector, 'parse_document', lambda *_, **__: [])
+    monkeypatch.setattr(collector, 'utc_now', lambda: current + timedelta(seconds=30))
+
+    def fetch(request, *, headers, guard):
+        requests.append(request.kind)
+        if request.kind == 'NOTICE':
+            raise ValueError('temporarily unavailable')
+        return CalendarResponse(b'[]', {}, request.url, current + timedelta(seconds=20), 200)
+
+    reader.fetch = fetch
+    args = dict(store=env['store'], guard=lambda: None, write_guard=lambda: None,
+                transport=reader, scheduled=True)
+    assert collector.run_collection(slot=current, **args)['failed'] == 1
+    current += timedelta(hours=1)
+    assert collector.run_collection(slot=current, **args)['failed'] == 1
+    assert requests == ['LIST', 'NOTICE', 'NOTICE']

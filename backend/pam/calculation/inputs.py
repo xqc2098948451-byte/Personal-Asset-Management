@@ -159,7 +159,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                    windows=(), data_status=None, data_status_reason=None, execution_policy=(),
                    expected_generation=None, expected_market_generation=None,
                    calculation_closure_enabled=False, yield_benchmark_id=None,
-                   nav_disclosure_policy=None, financial_state_enabled=False):
+                   nav_disclosure_policy=None, financial_state_enabled=False,
+                   active_nav_only=False):
     """Return an immutable persisted capture only after exact inputs are protected.
 
     Callers choose explicit market IDs. History queries and their boundary pins
@@ -178,6 +179,10 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         policy_manifest={'bond_metric_policy_version':bond_policy}
     else:policy_manifest={}
     policy_manifest['fund_summary_policy'] = FUND_SUMMARY_POLICY
+    if type(active_nav_only) is not bool:
+        raise ValueError('ACTIVE_NAV_POLICY_BOOLEAN')
+    if active_nav_only:
+        policy_manifest['active_nav_only'] = True
     if nav_disclosure_policy is not None:
         from pam.market.nav_disclosure_policy import NOT_ASSESSED
         if type(nav_disclosure_policy) is not str or nav_disclosure_policy != NOT_ASSESSED:

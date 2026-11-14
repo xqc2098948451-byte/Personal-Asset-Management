@@ -24,9 +24,11 @@ def dividend_nav_handler(profile):
         if not root.is_dir() or root.is_symlink():
             raise ValueError('DIVIDEND_NAV_BODY_ROOT')
         slot = JobRun.objects.get(pk=context.ref.run_id).scheduled_slot
+        from pam.market.nav_collection_scope import active_nav_codes, record_scope
         result = run_collection(slot=slot, codes=new_codes(), store=BodyStore(root),
-                                owners=OwnerRegistry(), guard=guard, write_guard=writing)
+                                owners=OwnerRegistry(), guard=guard, write_guard=writing, selected_codes=active_nav_codes())
         guard()
+        record_scope(context, targets=result['targets'], profiles=result['profiles'], accepted=result['accepted'])
         if result['failed']:
             raise MarketJobFailure('SOURCE_FAILED')
         return JobOutcome(True, latest_source_as_of=result['newest'],

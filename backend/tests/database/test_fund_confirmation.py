@@ -185,3 +185,29 @@ def test_period_as_of_and_server_confirmation_timestamp_are_independent(strategy
     result, _ = accept(strategy_browser, data)
     assert result["period"] == "2026-09" and result["as_of_date"] == "2026-10-01"
     assert result["confirmed_at"].endswith("Z")
+
+
+def test_nav_targets_follow_current_holdings_and_unheld_plan_revisions(strategy_browser):
+    from pam.market.nav_collection_scope import active_nav_codes
+
+    assert active_nav_codes() == set()
+    holding, _ = accept(strategy_browser, candidate('gold', code='000307', dca=False), key='nav-gold')
+    value = candidate(code='017641')
+    value['changes'] = []
+    plan = value['dca_changes'][0]
+    plan_id = str(uuid4())
+    plan.pop('holding_id')
+    plan.update(plan_id=plan_id, fund_code='017641')
+    accepted, _ = accept(strategy_browser, value, key='nav-unheld')
+    assert active_nav_codes() == {'000307', '017641'}
+
+    value.update(period='2026-10', as_of='2026-10-01', dca_changes=[
+        {'operation': 'REVISE', 'plan_id': plan_id, 'amount': plan['amount'],
+         'frequency': plan['frequency'], 'active': False, 'effective_date': '2026-10-01'}])
+    accept(strategy_browser, value, {plan_id: {'holding_revision': None,
+        'dca_revision': accepted['dca_plans'][0]['revision_id']}}, key='nav-disabled')
+    assert active_nav_codes() == {'000307'}
+
+    value, bases = revise(holding, units='0', cost='0')
+    accept(strategy_browser, value, bases, key='nav-cleared')
+    assert active_nav_codes() == set()

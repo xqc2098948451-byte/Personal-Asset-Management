@@ -66,6 +66,12 @@ describe('today-only monitor presentation', () => {
     expect(laneWindow(health(undefined).collectors.lanes![0])).toBe('窗口依据未提供')
     expect(laneWindow(health(daily({ status: 'COMPLETED' }), { reason: 'CALENDAR_NOT_PUBLISHED' }).collectors.lanes![0])).toContain('等待披露')
   })
+  it('labels intentionally skipped slots without showing a collection error', () => {
+    const h = health(daily({ phase: 'BETWEEN', status: 'NOT_DUE', reason: 'NO_ACTIVE_NAV_TARGETS' }),
+      { status: 'UNCHANGED', reason: 'NO_ACTIVE_NAV_TARGETS' })
+    expect(laneWindow(h.collectors.lanes![0])).toBe('窗口外 · 等待下一轮 · 本轮无需采集')
+    expect(todayProblems([], h)).toEqual([])
+  })
   it('does not call ambiguous historical recovery a continuing failure or a success', () => {
     const h = health(daily({ status: 'RUNNING', continuing: false,
       unresolved: { scheduled_slot: '2026-11-09T10:00:00Z', checked_at: '2026-11-09T10:01:00Z',

@@ -294,8 +294,17 @@ def accepted_input_config(profile, context, *, at):
     ids, conflict = [], False
     from pam.market.fund_live_scope import effective_nav_codes,enabled as fund_live_enabled
     from pam.config.trial_sources import is_all_confirmed
+    from .collection_scope import enabled as independent_collection_enabled
+    needed_nav_codes = None
+    nav_codes = effective_nav_codes(profile)
+    nav_scope = {}
+    if independent_collection_enabled(profile) and fund_live_enabled(profile):
+        from pam.market.nav_collection_scope import active_nav_codes
+        needed_nav_codes = active_nav_codes(owner_id=profile.synthetic_owner_id)
+        nav_codes = [code for code in nav_codes if code in needed_nav_codes]
+        nav_scope = {'active_nav_only': True}
     contracts = []
-    for code in effective_nav_codes(profile):
+    for code in nav_codes:
         if is_all_confirmed(profile):
             from pam.market.fund_live_nav import resolve_live_nav_contract
             contract=resolve_live_nav_contract(code)
@@ -303,16 +312,20 @@ def accepted_input_config(profile, context, *, at):
             contract = NAV_CONTRACTS[code]
         contracts.append(contract)
     if is_all_confirmed(profile):
-        from pam.accounts.models import Holding
-        from pam.market.dividend_live_nav import new_codes,resolve_contract
-        new=set(new_codes())
-        held=set(Holding.objects.filter(owner_id=profile.synthetic_owner_id,module='equity',
-            bucket='china_low_vol_dividend',archived_at=None).values_list('fund__fund_code',flat=True))
-        contracts.extend(resolve_contract(code) for code in sorted(held & new))
+        from pam.market.dividend_live_nav import new_codes, resolve_contract
+        dividend_codes = needed_nav_codes
+        if dividend_codes is None:
+            from pam.accounts.models import Holding
+            dividend_codes = set(Holding.objects.filter(owner_id=profile.synthetic_owner_id, module='equity',
+                bucket='china_low_vol_dividend', archived_at=None).values_list('fund__fund_code', flat=True))
+        contracts.extend(resolve_contract(code) for code in sorted(dividend_codes & set(new_codes())))
     from pam.market import gold_scope
     if gold_scope.enabled(profile):
-        from pam.market.gold_nav import held_contracts
-        contracts.extend(held_contracts(profile.synthetic_owner_id))
+        from pam.market.gold_nav import held_contracts, new_codes, resolve_contract
+        if needed_nav_codes is None:
+            contracts.extend(held_contracts(profile.synthetic_owner_id))
+        else:
+            contracts.extend(resolve_contract(code) for code in sorted(needed_nav_codes & set(new_codes())))
     for contract in contracts:
         source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
         if source is None:
@@ -361,6 +374,8 @@ def accepted_input_config(profile, context, *, at):
             latest[r.share_code]=r.pk
         disclosures=[r.pk for r in current_events(at=at)if any(e['share_code']in held for e in r.payload['events'])]
         bond_inputs.update(constraint_ids=tuple(latest[c]for c in sorted(latest)),fund_disclosure_ids=tuple(disclosures))
+    if not freshness:
+        freshness.append(DataEvaluation('MISSING', 'NO_ACCEPTED_OBSERVATION', None))
     state='CONFLICT'if conflict else aggregate_data_status(tuple(DataStatus(r.status)for r in freshness)).value
     reason='UNRESOLVED_CONFLICT'if conflict else next(r.reason for r in freshness if r.status==state)
     from pam.market.calculation_closure_scope import enabled as closure_enabled
@@ -375,7 +390,7 @@ def accepted_input_config(profile, context, *, at):
         observation_ids=tuple(sorted(set(ids), key=str)), data_status=state,data_status_reason=reason,
         nav_disclosure_policy=NOT_ASSESSED,
         expected_generation=generation, expected_market_generation=market_generation,
-        **closure_inputs, **bond_inputs)
+        **closure_inputs, **bond_inputs, **nav_scope)
 
 
 def _same_inputs(owner_id, config):

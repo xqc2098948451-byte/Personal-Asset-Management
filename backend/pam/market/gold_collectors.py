@@ -257,14 +257,23 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
     return run_short_write(save)
 
 
-def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
+def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected_codes=None):
     from .adapters.fund_nav import FundNAVAdapter
     from .http import PublicResponse
     from .models import Observation
     from .contracts import canonical
     run = _Run('nav', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
     manager = FundNAVAdapter(store, owners, validation_mode='NORMAL_V2')
-    for parent in run.ordered():
+    parents = run.ordered()
+    scoped = selected_codes is not None and not run.initial
+    if scoped:
+        from .nav_collection_scope import parent_checks, parent_nav_plan
+        checks = parent_checks('gold-nav/detail/', slot, parent_index=2)
+        selected = parent_nav_plan(parents, catalog()['shares'], selected_codes - {'000307'}, checks, slot)
+        parents = sorted((parent for parent in parents if parent in selected), key=lambda parent: not selected[parent])
+        run.totals.update(targets=sum(map(len, selected.values())), profiles=sum(not wanted for wanted in selected.values()))
+    for parent in parents:
+        wanted = selected[parent] if scoped else None
         item = run.get(GoldEIDRequest('detail', parent))
         if item:
             attempt, evidence, cached = item
@@ -274,8 +283,12 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None):
                 previous = latest_revision('PROFILE', parent, utc_now())
                 changed = previous is None or previous.payload != profile
                 run.publish_revision('PROFILE', parent, profile, evidence)
-                navs = exact_navs(parent, body, observed_on=run.today)
-                if not navs:
+                navs = exact_navs(parent, body, observed_on=run.today) if wanted is None or wanted else {}
+                if wanted is not None:
+                    if not wanted <= navs.keys():
+                        raise ValueError('GOLD_NAV_ACTIVE_SHARE_MISSING')
+                    navs = {code: nav for code, nav in navs.items() if code in wanted}
+                if wanted is None and not navs:
                     raise ValueError('GOLD_NAV_PARENT_EMPTY')
                 response = PublicResponse(body, {'content-type': 'text/html'}, evidence.request_url, evidence.captured_at)
                 for code, nav in navs.items():

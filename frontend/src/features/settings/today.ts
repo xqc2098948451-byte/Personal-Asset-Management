@@ -14,7 +14,10 @@ const outcomes: Record<Today['status'], string> = {
 export function windowLabel(today: Today | null | undefined, reason?: string | null): string {
   if (!today) return '窗口依据未提供'
   if (today.reason === 'COLLECTION_AUTHORIZATION_ENDED') return '运行期限已结束'
-  const outcome = ['COMPLETED', 'WAITING'].includes(today.status) && reason?.includes('NOT_PUBLISHED') ? '等待披露' : outcomes[today.status]
+  const noCheck = today.status === 'NOT_DUE' && today.phase !== 'NOT_DUE'
+  const outcome = noCheck ? '本轮无需采集'
+    : ['COMPLETED', 'WAITING'].includes(today.status) && reason?.includes('NOT_PUBLISHED') ? '等待披露'
+    : outcomes[today.status]
   return [phases[today.phase], outcome].filter(Boolean).join(' · ')
 }
 export function laneWindow(lane: Lane): string { return windowLabel(lane.today, lane.reason) }

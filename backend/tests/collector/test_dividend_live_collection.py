@@ -267,3 +267,47 @@ def test_profile_save_rechecks_window_and_database_fence(env, monkeypatch, failu
         assert run()['failed'] == 1
     assert not DividendDataRevision.objects.exists()
     assert not Observation.objects.exists()
+
+
+def test_candidate_profile_is_throttled_and_active_nav_stays_due():
+    from datetime import datetime, timedelta, timezone
+    from pam.market.nav_collection_scope import parent_nav_plan
+
+    slot = datetime(2026, 11, 14, 10, tzinfo=timezone.utc)
+    parents = ['010000', '010001', '010002', '010003', '010004']
+    shares = {p: {'parent_code': p} for p in parents}
+    checks = {parents[0]: (slot - timedelta(hours=1), False),
+              parents[1]: (slot - timedelta(days=1), True),
+              parents[2]: (slot - timedelta(days=7), True),
+              parents[3]: (slot - timedelta(days=1), False)}
+    assert parent_nav_plan(parents, shares, {parents[1]}, checks, slot) == {
+        parents[1]: {parents[1]}, parents[2]: set(), parents[3]: set(), parents[4]: set()}
+
+
+def test_scheduled_nav_rechecks_only_the_selected_share_after_initial_profile(env, monkeypatch):
+    from pam.market import dividend_live_collection, dividend_live_scope
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.models import Observation
+
+    monkeypatch.setattr(dividend_live_scope, 'slot_parents', lambda slot: ('009051',))
+    now = SLOT
+    monkeypatch.setattr(dividend_live_collection, 'utc_now', lambda: now)
+
+    def run(selected):
+        reader = Reader(detail('009051'), at=now)
+        result = run_collection(slot=now, codes=new_codes(), store=env['store'],
+            owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=reader,
+            selected_codes=selected)
+        return result, reader.calls
+
+    initial, calls = run(set())
+    assert initial['profiles'] == calls == 1 and initial['accepted'] == 0
+    assert DividendDataRevision.objects.filter(kind='PROFILE').count() == 1
+    assert Observation.objects.count() == 0
+    now += timedelta(hours=1)
+    skipped, calls = run(set())
+    assert skipped['targets'] == skipped['profiles'] == calls == 0
+    now += timedelta(hours=1)
+    active, calls = run({'009052'})
+    assert active['targets'] == active['accepted'] == calls == 1
+    assert Observation.objects.get().payload['instrument'] == '009052'

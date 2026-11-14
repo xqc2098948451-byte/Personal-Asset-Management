@@ -135,6 +135,35 @@ def test_provider_available_nav_omits_deadlines_but_retains_future_and_conflict_
     assert config['nav_disclosure_policy'] == 'nav-disclosure-not-assessed-v1'
 
 
+
+@pytest.mark.parametrize('required', [True, False])
+def test_independent_provider_checks_only_active_fund_navs(trial, monkeypatch, required):
+    from pam.config import trial_sources
+    from pam.jobs import collection_scope
+    from pam.jobs.trial_runtime import accepted_input_config
+    from pam.market import fund_live_nav, fund_live_scope, nav_collection_scope
+    from pam.market.funds import NAV_CONTRACTS
+
+    _, profile, _ = trial
+    monkeypatch.setattr(collection_scope, 'enabled', lambda *_: True)
+    monkeypatch.setattr(fund_live_scope, 'enabled', lambda *_: True)
+    monkeypatch.setattr(trial_sources, 'is_all_confirmed', lambda *_: True)
+    monkeypatch.setattr(fund_live_scope, 'effective_nav_codes', lambda *_: ('000307', '017641'))
+    monkeypatch.setattr(fund_live_nav, 'resolve_live_nav_contract', NAV_CONTRACTS.__getitem__)
+    monkeypatch.setattr(nav_collection_scope, 'active_nav_codes',
+                        lambda *, owner_id=None: {'000307'} if required else set())
+    monkeypatch.setattr('pam.calculation.inputs.account_inputs', lambda *_: [])
+    first = add_provider_nav(None, NOW.date(), '1')
+    if not required:
+        add_provider_nav(None, NOW.date(), '2')
+
+    config = accepted_input_config(profile, None, at=NOW)
+
+    assert config['observation_ids'] == ((first.pk,) if required else ())
+    assert config['data_status'] == ('FRESH' if required else 'MISSING')
+    assert config['data_status_reason'] == ('NAV_DISCLOSURE_NOT_ASSESSED' if required else 'NO_ACCEPTED_OBSERVATION')
+
+
 def test_provider_old_nav_retains_date_without_guessing_a_disclosure_deadline(trial):
     from pam.jobs.trial_runtime import accepted_input_config
     e, profile, _ = trial
