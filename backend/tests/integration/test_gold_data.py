@@ -108,6 +108,9 @@ def test_nav_success_reuses_original_000307_source_and_scopes_other_shares(env, 
         assert identity is not None
         publish_revision('PROFILE', 'share:' + payload['share_code'], identity, report, observed_at=SLOT)
     body = (FIXTURES / '000307.html').read_bytes()
+    if selected_codes == {'002963'}:
+        assert b'>2.8456<' in body
+        body = body.replace(b'>2.8456<', b'>bad NAV<', 1)
     class Reader:
         def get(self, request, *, guard):
             guard()

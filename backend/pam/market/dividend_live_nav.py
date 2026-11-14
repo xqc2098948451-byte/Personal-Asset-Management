@@ -83,7 +83,7 @@ class DividendEIDRequest:
     def digest(self): return sha256((self.path + '?' + self.query).encode()).hexdigest()
 
 
-def parse_detail(body: bytes, *, parent: str, fund_id: str, observed_on: date) -> dict:
+def parse_detail(body: bytes, *, parent: str, fund_id: str, observed_on: date, nav_codes=None) -> dict:
     if type(body) is not bytes or not 0 < len(body) <= MAX_BYTES or type(observed_on) is not date:
         raise ValueError('DIVIDEND_DETAIL_BODY')
     signature = detail_signature(body)
@@ -114,7 +114,8 @@ def parse_detail(body: bytes, *, parent: str, fund_id: str, observed_on: date) -
         if not share_name:
             raise ValueError('DIVIDEND_DETAIL_SHARE_NAME_MISSING')
         navs, headers = [], None
-        for node in section.walk():
+        nav_nodes = section.walk() if nav_codes is None or code in nav_codes else ()
+        for node in nav_nodes:
             if node.tag != 'tr':
                 continue
             cells = [child.text() for child in node.children
@@ -143,26 +144,35 @@ def parse_detail(body: bytes, *, parent: str, fund_id: str, observed_on: date) -
                 shares=[rows[code] for code in sorted(rows)])
 
 
-def exact_navs(parent, body, *, observed_on):
+def verified_detail(parent, body, *, observed_on, nav_codes=None):
     data = catalog()
     if parent not in data['parents']:
         raise ValueError('DIVIDEND_PARENT_SCOPE')
     identity = data['parents'][parent]
-    result = parse_detail(body, parent=parent, fund_id=identity['eid_fund_id'], observed_on=observed_on)
+    result = parse_detail(body, parent=parent, fund_id=identity['eid_fund_id'],
+                          observed_on=observed_on, nav_codes=nav_codes)
     found = {row['code']: row for row in result['shares']}
     expected = {code: row for code, row in data['shares'].items() if row['parent_code'] == parent}
     if not set(expected) <= set(found):
         raise ValueError('DIVIDEND_SHARE_SET_CHANGED')
-    output = {}
     for code, row in expected.items():
         actual = found[code]
         if (not actual['share_name'].endswith(row['share_class'])
                 or any(token in actual['share_name'] for token in ('美元', '港币', 'USD', 'HKD'))
                 or re.fullmatch(r'2030-[0-9]{4}', actual['classification']) is None):
             raise ValueError('DIVIDEND_SHARE_IDENTITY_CHANGED')
-        if actual['nav'] is None:
+    return result
+
+
+def exact_navs(parent, body, *, observed_on, nav_codes=None):
+    detail = verified_detail(parent, body, observed_on=observed_on, nav_codes=nav_codes)
+    shares = catalog()['shares']
+    output = {}
+    for actual in detail['shares']:
+        code, raw = actual['code'], actual['nav']
+        row = shares.get(code)
+        if row is None or row['parent_code'] != parent or raw is None:
             continue
-        raw = actual['nav']
         nav = NAV(code, row['share_class'], 'CNY', date.fromisoformat(raw['as_of_date']),
                   Decimal(raw['unit_nav']), Decimal(raw['cumulative_nav']) if raw['cumulative_nav'] else None)
         nav.validate(observed_on)

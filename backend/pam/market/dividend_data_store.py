@@ -10,11 +10,8 @@ from .fund_return_store import digest, source_kind
 
 
 def profile_from_detail(parent, body, *, observed_on, legacy_manager=False):
-    from .dividend_live_nav import catalog, parse_detail, exact_navs
-    identity = catalog()['parents'][parent]
-    # Verify exact approved share identities; display names may change.
-    exact_navs(parent, body, observed_on=observed_on)
-    value = parse_detail(body, parent=parent, fund_id=identity['eid_fund_id'], observed_on=observed_on)
+    from .dividend_live_nav import catalog, verified_detail
+    value = verified_detail(parent, body, observed_on=observed_on, nav_codes=())
     value['manager_name'] = manager_name(body, legacy=legacy_manager)
     if not legacy_manager:
         value['manager_parser_version'] = MANAGER_PARSER_VERSION

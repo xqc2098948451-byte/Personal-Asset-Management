@@ -33,7 +33,7 @@ def _base_evidence(identity):
 
 def profile_from_detail(parent, body, *, observed_on, legacy_manager=False):
     from .gold_nav import parse_detail
-    result = parse_detail(parent, body, observed_on=observed_on, legacy_manager=legacy_manager)
+    result = parse_detail(parent, body, observed_on=observed_on, legacy_manager=legacy_manager, nav_codes=())
     if not legacy_manager:
         result['manager_parser_version'] = MANAGER_PARSER_VERSION
     result['shares'] = [{k: s[k] for k in ('code', 'share_name', 'classification')} for s in result['shares']]

@@ -134,7 +134,7 @@ def _section_nav(section, code, identity, observed_on):
     return rows[max(rows)] if rows else None
 
 
-def parse_detail(parent, body, *, observed_on, legacy_manager=False):
+def parse_detail(parent, body, *, observed_on, legacy_manager=False, nav_codes=None):
     scope = catalog()
     if parent not in scope['parents'] or type(body) is not bytes or not 0 < len(body) <= MAX_BYTES or type(observed_on) is not date:
         raise ValueError('GOLD_DETAIL_SCOPE')
@@ -170,8 +170,9 @@ def parse_detail(parent, body, *, observed_on, legacy_manager=False):
         if (query != wanted or code in found or identity['share_class'] != 'BASE' and not name.endswith(identity['share_class'])
                 or any(v in name for v in ('美元', '港币', 'USD', 'HKD', '美钞', '美汇'))):
             raise ValueError('GOLD_SHARE_IDENTITY_CHANGED')
-        found[code] = dict(code=code, share_name=name, classification=identity['classification'],
-                           nav=_section_nav(section, code, identity, observed_on))
+        nav = (_section_nav(section, code, identity, observed_on)
+               if nav_codes is None or code in nav_codes else None)
+        found[code] = dict(code=code, share_name=name, classification=identity['classification'], nav=nav)
     if set(found) != set(expected):
         raise ValueError('GOLD_SHARE_SET_CHANGED')
     from .fund_metadata_fields import manager_name
@@ -179,15 +180,17 @@ def parse_detail(parent, body, *, observed_on, legacy_manager=False):
                 fund_name=fields['sp_fundName'], manager_name=manager_name(body, legacy=legacy_manager), shares=list(found.values()))
 
 
-def exact_navs(parent, body, *, observed_on):
-    return {s['code']: s['nav'] for s in parse_detail(parent, body, observed_on=observed_on)['shares'] if s['nav'] is not None}
+def exact_navs(parent, body, *, observed_on, nav_codes=None):
+    detail = parse_detail(parent, body, observed_on=observed_on, nav_codes=nav_codes)
+    return {share['code']: share['nav'] for share in detail['shares'] if share['nav'] is not None}
 
 
 def parse_nav(contract, body, *, observed_on):
     from .adapters.fund_nav import ParsedNAV
     if contract.code not in new_codes() or contract.digest != resolve_contract(contract.code).digest:
         raise ValueError('GOLD_NAV_CONTRACT')
-    nav = exact_navs(contract.metadata['parent_code'], body, observed_on=observed_on).get(contract.code)
+    nav = exact_navs(contract.metadata['parent_code'], body, observed_on=observed_on,
+                     nav_codes=(contract.code,)).get(contract.code)
     if nav is None:
         raise ValueError('GOLD_NAV_MISSING')
     return ParsedNAV(nav, 'EID exact CNY gold share NAV')

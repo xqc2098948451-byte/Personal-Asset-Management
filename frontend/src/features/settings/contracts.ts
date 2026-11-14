@@ -50,7 +50,10 @@ const confirmedCollection = shape({ ...stateFields, sources: list(shape({ ...sta
 })) })
 const weightedYield = shape({ status: oneOf('HEALTHY', 'DEGRADED', 'UNKNOWN'), reason: nullable(category),
   source_key: oneOf('UDR015_CLOSING_YIELD'), last_attempt_at: nullable(timestamp), last_outcome: nullable(category),
-  request_count: nullable(integer), business_date: nullable(day), last_success_at: nullable(timestamp) })
+  request_count: nullable(integer), business_date: nullable(day), last_success_at: nullable(timestamp),
+  latest_capture: optional(shape({ business_date: day, retained_count: integer, expected_count: integer,
+    curves: list(shape({ curve_id: oneOf('CYCC000', 'CYCC021', 'CYCC023', 'CYCC024', 'CYCC84A'),
+      failure: nullable(category), tenors: list(shape({ months: integer, source_percent: nullable(decimal), reason: nullable(category) })) })) })) })
 const confirmation = shape({ ...stateFields, confirmation_id: nullable(identity), period: nullable(period),
   as_of_date: nullable(day), confirmed_at: nullable(timestamp), source_kind: nullable(category) })
 const productSummaryItem = shape({ code: text, ...stateFields, origin: oneOf('EID_STORED', 'VERIFIED_PACKAGED', 'UNAVAILABLE'),

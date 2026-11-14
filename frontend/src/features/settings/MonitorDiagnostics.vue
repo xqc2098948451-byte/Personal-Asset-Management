@@ -7,10 +7,12 @@ import { label } from '../read/format'
 import { present, yes, when, kind, operationalLabel, operationalReason } from './format'
 const props = defineProps<{ h: Health | null; s: Settings | null; healthBusy: boolean; section: 'runtime' | 'sources' | 'accounts' | 'backup' }>()
 const run = computed(() => props.h?.retention_maintenance.last_run)
+const capture = computed(() => props.h?.collectors.weighted_yield?.latest_capture)
 const countFields = [{ key: 'candidates', name: '候选记录', unit: '条' }, { key: 'deleted_observations', name: '已提交删除观测', unit: '条' },
   { key: 'pruned_bodies', name: '已提交清理原文', unit: '份' }, { key: 'pruned_bytes', name: '已提交清理原文大小', unit: '字节' },
   { key: 'protected', name: '受保护记录', unit: '条' }, { key: 'skipped', name: '跳过记录', unit: '条' }] as const
 const modules = ['equity', 'bond', 'gold', 'cash'] as const
+const curveNames = { CYCC000: '国债', CYCC021: '国开债', CYCC023: '农发行债', CYCC024: '进出口行债', CYCC84A: '地方债 AAA' }
 </script>
 <template>
     <details v-if="section === 'runtime'" class="collapsible-section"><summary><h2>系统健康</h2></summary><p class="read-note">运维状态独立于投资风险与金融数据状态，各项日期沿用对应业务证据。</p>
@@ -29,9 +31,20 @@ const modules = ['equity', 'bond', 'gold', 'cash'] as const
           <dl class="fact-list"><dt>来源标识</dt><dd>{{ h.collectors.weighted_yield.source_key }}</dd>
             <dt>最近尝试时间 / 结果</dt><dd>{{ when(h.collectors.weighted_yield.last_attempt_at) }} / {{ label(h.collectors.weighted_yield.last_outcome) }}</dd>
             <dt>本次请求凭证数</dt><dd>{{ present(h.collectors.weighted_yield.request_count, '次') }}</dd>
-            <dt>最后成功业务日期</dt><dd>{{ present(h.collectors.weighted_yield.business_date) }}</dd>
+            <dt>上次完整基准业务日期</dt><dd>{{ present(h.collectors.weighted_yield.business_date) }}</dd>
             <dt>最近成功时间</dt><dd>{{ when(h.collectors.weighted_yield.last_success_at) }}</dd></dl>
           <p class="read-note">独立记录最近采集结果与请求凭证；检查时间不表示来源更新，保留旧业务日期不代表今日新鲜。</p>
+          <details v-if="capture">
+            <summary>{{ capture.business_date }}：已保留 {{ capture.retained_count }} / {{ capture.expected_count }} 个期限点</summary>
+            <p class="read-note">这里只列本轮已核验数据。缺点不补零、不跨日拼接；加权基准仍以完整发布为准。</p>
+            <div class="table-scroll"><table><thead><tr><th>曲线</th><th>期限（月）</th><th>收益率（%）</th><th>状态</th></tr></thead>
+              <tbody v-for="curve in capture.curves" :key="curve.curve_id">
+                <tr v-if="curve.failure"><th scope="row">{{ curveNames[curve.curve_id] }}</th><td colspan="3">{{ operationalReason(curve.failure) }}</td></tr>
+                <tr v-for="tenor in curve.tenors" :key="tenor.months"><th scope="row">{{ curveNames[curve.curve_id] }}</th>
+                  <td>{{ tenor.months }}</td><td>{{ tenor.source_percent ?? '—' }}</td><td>{{ tenor.reason ? operationalReason(tenor.reason) : '已保留' }}</td></tr>
+              </tbody>
+            </table></div>
+          </details>
         </article>
         <template v-if="h.collectors.confirmed_collection"><h3>已确认来源采集</h3>
           <OperationalState :status="h.collectors.confirmed_collection.status" :reason="h.collectors.confirmed_collection.reason" />

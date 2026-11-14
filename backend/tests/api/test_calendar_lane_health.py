@@ -55,8 +55,8 @@ def proof(lane, *, publish=False, observed_at=AT + timedelta(seconds=2)):
     return document
 
 
-def check(lane, status, *, document=None, url=URL, reason='', checked_at=AT + timedelta(seconds=3)):
-    return lane['store'].record_check(slot_at=AT, source_key='sse', url=url, status=status,
+def check(lane, status, *, document=None, url=URL, reason='', checked_at=AT + timedelta(seconds=3), slot=AT):
+    return lane['store'].record_check(slot_at=slot, source_key='sse', url=url, status=status,
         checked_at=checked_at, reason=reason, document=document, write_guard=lambda: None)
 
 
@@ -132,3 +132,15 @@ def test_calendar_cadence_skip_does_not_forge_a_source_check(lane):
         row = lane['read']()
     assert row['status'] == 'UNCHANGED' and row['reason'] == 'CALENDAR_NO_CHECK_DUE'
     assert row['checked_at'] is None
+
+
+def test_calendar_continues_failure_across_other_successful_checks(lane):
+    document = proof(lane, publish=True)
+    failed = check(lane, 'FAILED', reason='CALENDAR_NOTICE_UNRESOLVED')
+    check(lane, 'ATTEMPT', url=URL.replace('10802507', '10802508'), checked_at=AT + timedelta(seconds=4))
+    result = collection_lane_health._unresolved_calendar_check(AT + timedelta(seconds=5))
+    assert result['checked_at'] == failed.checked_at
+    assert result['reason'] == failed.reason
+    next_slot = AT + timedelta(hours=1)
+    check(lane, 'NOT_MODIFIED', document=document, slot=next_slot, checked_at=next_slot)
+    assert collection_lane_health._unresolved_calendar_check(next_slot) is None

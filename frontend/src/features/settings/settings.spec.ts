@@ -18,6 +18,24 @@ describe('WU038 typed system health/settings', () => {
     expect(w.get('[aria-label="独立采集计划"]').text()).toContain('2026-11-05')
     w.unmount()
   })
+  it('shows retained curve data and the rejected tenor separately from the complete benchmark date', async () => {
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.collectors, { weighted_yield: { status: 'DEGRADED', reason: 'YIELD_COLLECTION_FAILED',
+      source_key: 'UDR015_CLOSING_YIELD', last_attempt_at: '2026-11-04T10:00:00Z', last_outcome: 'FAILED',
+      request_count: 6, business_date: '2026-11-02', last_success_at: '2026-11-03T10:00:32Z',
+      latest_capture: { business_date: '2026-11-03', retained_count: 39, expected_count: 40,
+        curves: [{ curve_id: 'CYCC021', failure: null, tenors: [
+          { months: 6, source_percent: '1.234', reason: null },
+          { months: 12, source_percent: null, reason: 'YIELD_TENOR_VALUE_INVALID' },
+        ] }] } } })
+    const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
+    const card = w.get('[data-yield-health]')
+    expect(card.text()).toContain('2026-11-03：已保留 39 / 40 个期限点')
+    expect(card.text()).toContain('上次完整基准业务日期2026-11-02')
+    expect(card.get('tbody').text()).toContain('1.234')
+    expect(card.get('tbody').text()).toContain('该期限收益率无效')
+    w.unmount()
+  })
   it('admits explicit null monitor timestamps before the first EID collection', async () => {
     const health = clone(wire.assets.health)
     health.data.collectors.sources = [{ ...health.data.collectors.sources[0], source_id: 'EID_PRODUCT_SUMMARIES',
@@ -201,7 +219,7 @@ describe('WU038 typed system health/settings', () => {
     const w = mount(SettingsView, { props: { transport } }); await nextTick()
     expect(w.text()).toContain('正在读取'); done(wire.assets.health); await flushPromises()
     fail = true; await w.get('button').trigger('click'); await flushPromises()
-    expect(w.text()).toContain('保留上次成功视图'); expect(w.text()).toContain('最后成功业务日期：2026-10-12'); w.unmount()
+    expect(w.text()).toContain('保留上次成功视图'); expect(w.text()).toContain('业务日期：2026-10-12'); w.unmount()
   })
   it('renders persisted collector execution, incomplete snapshot, no-confirmation and enabled nonsecret budgets', async () => {
     const health = clone(wire.assets.health), settings = clone(wire.assets.settings)

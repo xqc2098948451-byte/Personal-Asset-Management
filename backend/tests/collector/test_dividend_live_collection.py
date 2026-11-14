@@ -294,7 +294,8 @@ def test_scheduled_nav_rechecks_only_the_selected_share_after_initial_profile(en
     monkeypatch.setattr(dividend_live_collection, 'utc_now', lambda: now)
 
     def run(selected):
-        reader = Reader(detail('009051'), at=now)
+        # The first (inactive) share is malformed, while the selected one is valid.
+        reader = Reader(detail('009051').replace(b'<td>1.2345</td>', b'<td>bad NAV</td>', 1), at=now)
         result = run_collection(slot=now, codes=new_codes(), store=env['store'],
             owners=env['owners'], guard=lambda: None, write_guard=lambda: None, transport=reader,
             selected_codes=selected)

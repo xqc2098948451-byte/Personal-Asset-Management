@@ -113,6 +113,20 @@ def _calendar_result(row, run):
         row.update(status='UNKNOWN', reason='CALENDAR_CHECKS_UNAVAILABLE', checked_at=None)
 
 
+def _unresolved_calendar_check(at):
+    from django.db.models import Exists, OuterRef
+    from pam.market.calendar_models import CalendarCheck
+    recovered = CalendarCheck.objects.filter(source_key=OuterRef('source_key'),
+        request_url=OuterRef('request_url'), request_key=OuterRef('request_key'),
+        checked_at__gt=OuterRef('checked_at'), checked_at__lte=at,
+        status__in=('SUCCESS', 'NOT_MODIFIED'))
+    failed = CalendarCheck.objects.filter(~Exists(recovered), status='FAILED',
+        checked_at__lte=at).order_by('checked_at', 'id').first()
+    if failed:
+        return dict(checked_at=failed.checked_at, scheduled_slot=failed.slot_at, reason=failed.reason)
+    return None
+
+
 def _unresolved_failure(lane, terminal, report=None):
     """Preserve the failure's real source check time when that proof exists."""
     value=dict(checked_at=terminal.finished_at,scheduled_slot=terminal.scheduled_slot,
@@ -373,6 +387,8 @@ def read_lanes(profile,*,reports=None,at=None):
                     if row['status']=='PENDING':row['reason']='FEE_RECOVERY_TIME_UNVERIFIED'
                 elif lane in ('fund-fees','dividend-fees') and row['status']=='PENDING':
                     row.update(status='FAILED',reason=unresolved['reason'],checked_at=unresolved['checked_at'])
+        if lane=='calendar' and run:
+            unresolved = _unresolved_calendar_check(at) or unresolved
         row['today']=day_state(row,at=at,enabled=getattr(definition,'enabled',None),
             start_at=getattr(definition,'start_at',None),run=scheduled,unresolved=unresolved)
         rows.append(row)

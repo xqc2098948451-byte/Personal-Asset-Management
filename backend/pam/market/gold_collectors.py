@@ -283,7 +283,7 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
                 previous = latest_revision('PROFILE', parent, utc_now())
                 changed = previous is None or previous.payload != profile
                 run.publish_revision('PROFILE', parent, profile, evidence)
-                navs = exact_navs(parent, body, observed_on=run.today) if wanted is None or wanted else {}
+                navs = exact_navs(parent, body, observed_on=run.today, nav_codes=wanted) if wanted is None or wanted else {}
                 if wanted is not None:
                     if not wanted <= navs.keys():
                         raise ValueError('GOLD_NAV_ACTIVE_SHARE_MISSING')

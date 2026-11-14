@@ -397,7 +397,7 @@ def validate_body_provenance(tables, read_body, snapshot_at):
             elif contract.parser == 'DIVIDEND_EID_DETAIL_NAV_V1':
                 from pam.market.dividend_live_nav import exact_navs
                 cache[key] = exact_navs(contract.metadata['parent_code'], read_body(row['body_id']),
-                                        observed_on=cutoff)[contract.code]
+                                        observed_on=cutoff, nav_codes=(contract.code,))[contract.code]
             else:
                 cache[key] = parse_nav(contract, read_body(row['body_id']), observed_on=cutoff).nav
         nav = cache[key]

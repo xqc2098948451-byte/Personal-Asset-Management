@@ -136,7 +136,7 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
             check()
             publish_revision('PROFILE', parent, payload, evidence, observed_at=utc_now(),
                              write_guard=business_writing, _commit=_save_with_lock_retry)
-            navs = exact_navs(parent, response.body, observed_on=today) if wanted else {}
+            navs = exact_navs(parent, response.body, observed_on=today, nav_codes=wanted) if wanted else {}
             if selected_codes is not None and not wanted <= navs.keys():
                 raise ValueError('DIVIDEND_NAV_ACTIVE_SHARE_MISSING')
             if selected_codes is None and not navs:
