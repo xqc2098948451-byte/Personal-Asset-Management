@@ -1,0 +1,36 @@
+{
+  "checked_on": "2026-11-14",
+  "timezone": "Asia/Shanghai",
+  "display": {
+    "release": "57dea40b15cc4eb8",
+    "readback": {
+      "ACCOUNT": 11,
+      "PUBLIC": 4,
+      "SYSTEM": 2
+    },
+    "rows_with_error": 0,
+    "verified_routes": 24
+  },
+  "calendar": {
+    "release": "f87a34a38d38429f",
+    "scheduler_lease_generation": 126,
+    "archive_replay": {
+      "closed": "2026-11-26",
+      "early_close": "2026-11-27 13:00 America/New_York"
+    },
+    "backup_parser_binding": "VERIFIED",
+    "natural_ingestion": "PENDING"
+  },
+  "backup": {
+    "scheduled_for": "2026-11-15T03:10:00+08:00",
+    "timer": "ACTIVE",
+    "daily": "PENDING",
+    "same_batch_restore": "PENDING"
+  },
+  "verification": {
+    "display_api_passed": 31,
+    "launcher_passed": 1,
+    "calendar_passed": 56,
+    "full_suite_rerun": false
+  }
+}

@@ -25,6 +25,17 @@ def observer_source(source: bytes) -> bytes:
     return source
 
 
+def snapshot_write_guard_source(source: bytes) -> bytes:
+    """Keep the guard inside the transaction while forwarding write options."""
+    source = _replace(source,
+        b"    def guarded_write(operation):\n",
+        b"    def guarded_write(mutation, **options):\n")
+    source = _replace(source,
+        b"            return operation()\n        return write(checked_operation)\n",
+        b"            return mutation()\n        return write(checked_operation, **options)\n")
+    return source
+
+
 def snapshot_source(source: bytes) -> bytes:
     """Reuse the sealed runtime, worker guards and cadence with the native backend."""
     source = _replace(source,
@@ -49,4 +60,4 @@ def snapshot_source(source: bytes) -> bytes:
     migration, worker = after.split(end)
     if not migration or b'executor.migrate' not in migration:
         raise ValueError('Original display migration body differs.')
-    return before + end + worker
+    return snapshot_write_guard_source(before + end + worker)

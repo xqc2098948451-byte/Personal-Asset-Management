@@ -32,6 +32,18 @@ _FULL_DATE = re.compile(
 _SHORT_DATE = re.compile(
     rf'(?P<weekday>{_WEEK_PATTERN}),\s*(?P<month>{_MONTH_PATTERN})\s+(?P<day>[0-9]{{1,2}})', re.I)
 _CLOCK = re.compile(r'\b([0-9]{1,2})(?::([0-9]{2}))?\s*([ap])\.?m\.?', re.I)
+_NOTICE_DATE = rf'(?:(?:{_WEEK_PATTERN}),\s*)?(?:{_MONTH_PATTERN})\s+[0-9]{{1,2}},\s*20[0-9]{{2}}'
+_NYSE_VENUE = r'NYSE (?:American Equities|Arca Equities|National|Texas|Arca Options|American Options|Bonds)'
+_NYSE_HOLIDAY_SCHEDULE = re.compile(
+    r'^In observance of [^,]+, the New York Stock Exchange'
+    rf'(?:,\s*(?:and\s+)?{_NYSE_VENUE})* markets will be closed on '
+    rf'(?P<closed>{_NOTICE_DATE}),\s*and will operate on a shortened trading schedule on '
+    rf'(?P<shortened>{_NOTICE_DATE})\.$', re.I)
+_NYSE_REGULAR_CLOSE = re.compile(
+    rf'^On (?P<day>{_NOTICE_DATE}),\s*regular trading sessions will close for all markets at '
+    r'(?P<clock>[0-9]{1,2}:[0-9]{2}\s*[ap]\.m\.)'
+    r'(?: \([0-9]{1,2}:[0-9]{2}\s*[ap]\.m\. for eligible options\))? '
+    r'(?:Eastern Time(?: \(ET\))?|ET)(?:\.(?:\s|$)|$)', re.I)
 _RELATED = re.compile(r'holiday|mourning|clos(?:e|ed|ure|ing)|reopen|resum|halt|suspend|suspension|trading\s+hours', re.I)
 _NYSE_HOLIDAYS = (
     "new year's day", 'martin luther king, jr. day', "washington's birthday",
@@ -306,6 +318,18 @@ def _events(source, text):
     paragraphs = [node.text() for node in doc.all('p')]
     if not paragraphs:
         paragraphs = [doc.text()]
+    if source == 'nyse':
+        schedules = [match for statement in paragraphs if (match := _NYSE_HOLIDAY_SCHEDULE.fullmatch(statement))]
+        if schedules:
+            closes = [match for statement in paragraphs if (match := _NYSE_REGULAR_CLOSE.match(statement))]
+            if len(schedules) != 1 or len(closes) != 1:
+                return []
+            schedule, close = schedules[0], closes[0]
+            closed = _days(schedule['closed'])[0]
+            shortened = _days(schedule['shortened'])[0]
+            if not (closed.year == shortened.year and closed < shortened == _days(close['day'])[0]):
+                return []
+            return [(closed, 'closed', None), (shortened, 'early', _time(close['clock']))]
     events = []
     for statement in paragraphs:
         action = _market_action(source, statement)

@@ -96,6 +96,41 @@ def test_nyse_updates_apply_reopen_and_early_close_only_to_explicit_local_dates(
     assert all(x['coverage_start'] is None and x['coverage_end'] is None for x in rows)
 
 
+def _nyse_holiday_notice(detail):
+    notice = dict(id=110000961732, marketLinks=['NYSE', 'NYSE Bonds'],
+        subject='NYSE Exchanges to Close in Observance of Thanksgiving Holiday',
+        publishedDate=1794585436061, childNotifications=[],
+        body='<p>In observance of Thanksgiving, the New York Stock Exchange, '
+             'NYSE American Equities, NYSE Arca Options, and NYSE Bonds markets '
+             'will be closed on November 26, 2026, and will operate on a shortened '
+             f'trading schedule on November 27, 2026.</p><p>{detail}</p>')
+    url = NYSE_NOTICE_URL.replace('110000946590', str(notice['id']))
+    return api().parse_us('nyse', url, json.dumps(notice).encode(),
+                          datetime(2026, 11, 14, tzinfo=timezone.utc))
+
+
+def test_nyse_holiday_notice_keeps_regular_close_distinct_from_options_and_late_session():
+    rows = _nyse_holiday_notice(
+        'On November 27, 2026, regular trading sessions will close for all markets '
+        'at 1:00 p.m. (1:15 p.m. for eligible options) Eastern Time (ET). '
+        'NYSE Arca Equities late trading will close at 5:00 p.m.')
+    assert len(rows) == 1
+    assert rows[0]['closed_dates'] == ['2026-11-26']
+    assert rows[0]['early_closes'] == {'2026-11-27': '13:00'}
+    assert rows[0]['complete'] is False
+
+
+@pytest.mark.parametrize('detail', [
+    'On November 28, 2026, regular trading sessions will close for all markets at 1:00 p.m. ET.',
+    'On November 27, 2026, regular trading sessions will close for all markets at 1:00 p.m. UTC.',
+    'On November 27, 2026, regular trading sessions will close for all markets at 1:00 p.m. ET if needed.',
+    'On November 27, 2026, regular trading sessions will close for options markets at 1:15 p.m. ET.',
+    'On November 27, 2026, regular trading sessions will close for all markets at 5:00 p.m. ET.',
+])
+def test_nyse_holiday_notice_requires_unambiguous_regular_close_for_matching_date(detail):
+    assert _nyse_holiday_notice(detail) == []
+
+
 @pytest.mark.parametrize('body', [
     '<p>NYSE will be closed on November 27.</p>',
     '<p>NYSE will suspend trading in symbols ABC and DEF on Friday, November 27, 2026.</p>',

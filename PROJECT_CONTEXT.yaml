@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 53,
-      "summary": "现网 SQLite，主调度和独立行情暂停。PG 自然入库待验。",
+      "revision": 54,
+      "summary": "PG 日历已部署，感恩节公告重放通过，待自然入库。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -65,9 +65,8 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-13",
+        "as_of": "2026-11-14",
         "refs": [
-          "docs/evidence/reference-maintenance-release-20261113.json",
           "docs/evidence/runtime-isolation-release-20261112.json",
           "docs/evidence/collection-diagnostics-20261112.json",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
@@ -85,7 +84,8 @@
           "docs/evidence/other-collection-observation-20261110.json",
           "docs/evidence/collection-day-close-20261110.json",
           "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
-          "docs/evidence/manager-company-release-20261111.json"
+          "docs/evidence/manager-company-release-20261111.json",
+          "docs/evidence/postgresql-display-calendar-recovery-20261114.json"
         ]
       }
     },
@@ -194,8 +194,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 37,
-      "summary": "PG Web、展示快照及健康接口适配完成本地验证，现网仍读SQLite。",
+      "revision": 38,
+      "summary": "PG 快照启动器转发事务参数，线上 17 条更新成功。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -232,9 +232,8 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-13",
+        "as_of": "2026-11-14",
         "refs": [
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
           "docs/evidence/product-experience-repair-20261109.json",
           "docs/evidence/monitor-priority-20261110.json",
@@ -244,14 +243,15 @@
           "docs/evidence/quiet-read-cache-20261110.json",
           "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
           "docs/evidence/display-snapshots-20261111.json",
-          "docs/evidence/manager-company-release-20261111.json"
+          "docs/evidence/manager-company-release-20261111.json",
+          "docs/evidence/postgresql-display-calendar-recovery-20261114.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 28,
-      "summary": "真实冻结迁移、PG原生加密恢复和写入前回退已验。分包筛选已修复历史净值关联，格式与存储容量仍阻断。",
+      "revision": 29,
+      "summary": "PG 备份与恢复日历解析绑定已验，待定时回执。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -279,9 +279,8 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-13",
+        "as_of": "2026-11-14",
         "refs": [
-          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
@@ -289,14 +288,15 @@
           "docs/evidence/monitor-priority-20261110.json",
           "docs/evidence/monitor-today-20261110.json",
           "docs/evidence/display-snapshots-20261111.json",
-          "docs/evidence/manager-company-release-20261111.json"
+          "docs/evidence/manager-company-release-20261111.json",
+          "docs/evidence/postgresql-display-calendar-recovery-20261114.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 19,
-      "summary": "同步PG服务器隔离演练、日志和试切待办。",
+      "revision": 20,
+      "summary": "增加快照启动器回归测试和发布证据。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -320,7 +320,7 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-13",
+        "as_of": "2026-11-14",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-release-20261109.json",
@@ -421,10 +421,10 @@
     {
       "id": "postgresql-migration",
       "status": "PARTIAL",
-      "summary": "冻结迁移、原生加密恢复及写入前回退已验。SQLite网页已恢复，采集暂停。日常分包验证和原站切换待完成。",
+      "summary": "PG 运行正常，快照已验。定时备份及同批恢复待验。",
       "refs": [
+        "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
-        "docs/evidence/postgresql-server-rehearsal-20261113.json",
         "docs/evidence/postgresql-site-preflight-20261113.json",
         "docs/evidence/postgresql-site-frozen-proof-20261113.json"
       ]
@@ -550,11 +550,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "88e2b5acf8994d2988a67b617db5f26e080cbe27243daef6ca3289c54ec5ca4d",
+      "backend": "6f337e7524738a6c04a5b08d0cf57048e58e9b9ba5795701c12231fe5fd80ebd",
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
-      "tooling": "544e428fc6e7e7580d1076d7f1d074a02f2440cd4de2e6c8620fc80226cfeab7",
+      "tooling": "5aef56095f894677964d6e45eaab3aaeab78bf630d83fce3f5c595fffbc8a630",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "1acc8ca8de44eec26bbc098659fb9820573b4674dad637762fa9ef4d0d758893"
+      "references": "9bd797ee6ad6e529d3bd55a4ff1cd4cd7b357004302e2e770ad22fb46b7779ac"
     }
   }
 }
