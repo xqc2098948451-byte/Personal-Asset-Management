@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 57,
-      "summary": "日历分频、同槽复用详情及活跃份额净值已发布；日历无应查项回执通过，首个基金窗口待核对。",
+      "revision": 58,
+      "summary": "日历分频与活跃份额净值已发布。首个基金窗口 50 次请求，净值 4 次；3 只新增净值、1 只复核，同槽详情复用本轮未触发。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -549,7 +549,7 @@
       "frontend": "479f310c51540c331c6ff0b7f0bc3bd999289044e0d48017bd9cafbf4e890072",
       "tooling": "5aef56095f894677964d6e45eaab3aaeab78bf630d83fce3f5c595fffbc8a630",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "de436702a5e9f078020822ba28cb9e0f441ab1b7e05122b05029db513274686f"
+      "references": "067407099a9e5b1628302707b133322e2cca5341537aca47604d48a64c45f0ef"
     }
   }
 }

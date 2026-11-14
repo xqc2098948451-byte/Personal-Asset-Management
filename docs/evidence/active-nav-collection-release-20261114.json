@@ -16,5 +16,20 @@
     "diagnostic_file_limit": true
   },
   "fund_nav_before_slot": {"active_fund_count": 4, "stored_fund_count": 4},
-  "fund_next_slot": {"scheduled_at": "2026-11-14T18:00:00+08:00", "verification": "PENDING"}
+  "fund_next_slot": {
+    "scheduled_at": "2026-11-14T18:00:00+08:00",
+    "all_fund_jobs_completed_at": "2026-11-14T18:06:36.764035+08:00",
+    "verified_at": "2026-11-14T18:07:16.521357+08:00",
+    "job_count_succeeded": 8,
+    "requests": {"nav": 4, "metadata": 23, "announcements": 23, "other_fund_jobs": 0, "total": 50},
+    "received": 50,
+    "wire_diagnostics_truncated": false,
+    "active_nav_committed_batches": 4,
+    "active_nav_new_observations": 3,
+    "active_nav_reconfirmed_observations": 1,
+    "inactive_fund_new_nav_observations": 0,
+    "shared_detail_evidence_count": 0,
+    "latest_nav_business_date_counts": {"2026-11-12": 2, "2026-11-13": 2},
+    "stop_requested": false
+  }
 }
