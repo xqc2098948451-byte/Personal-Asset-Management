@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 56,
-      "summary": "日历分频及按请求核对恢复；同槽复用详情，净值仅解析活跃份额。待上线。",
+      "revision": 57,
+      "summary": "日历分频、同槽复用详情及活跃份额净值已发布；日历无应查项回执通过，首个基金窗口待核对。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -33,6 +33,7 @@
       "refs": [
         "backend/pam/market/calendar_collection.py",
         "backend/pam/market/nav_collection_scope.py",
+        "docs/evidence/active-nav-collection-release-20261114.json",
         "backend/pam/jobs/collection_schedule.py",
         "backend/pam/jobs/collection_diagnostics.py",
         "backend/pam/market/yield_runtime.py",
@@ -188,8 +189,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 40,
-      "summary": "监控区分无需采集、失败及按请求恢复，保留线上曲线期限点明细。",
+      "revision": 41,
+      "summary": "监控区分无需采集、失败及按请求恢复，保留线上曲线期限点明细；已发布，公网资源和三类快照回读通过。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -244,8 +245,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 30,
-      "summary": "备份入口绑定调度的份额级净值重放与日历解析，待定时验证。",
+      "revision": 31,
+      "summary": "已发布备份与恢复入口对调度份额级重放及日历解析的绑定，运行图验证通过，待定时备份和同批恢复。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -548,7 +549,7 @@
       "frontend": "479f310c51540c331c6ff0b7f0bc3bd999289044e0d48017bd9cafbf4e890072",
       "tooling": "5aef56095f894677964d6e45eaab3aaeab78bf630d83fce3f5c595fffbc8a630",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "17497fbc38e3c231729206f076868425ea2ee0a6224f386aa9b0393035442f7a"
+      "references": "de436702a5e9f078020822ba28cb9e0f441ab1b7e05122b05029db513274686f"
     }
   }
 }

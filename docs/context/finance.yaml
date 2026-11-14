@@ -213,10 +213,11 @@
     {
       "id": "scheduled-active-nav",
       "status": "IMPLEMENTED",
-      "summary": "定时净值与独立估值共同按非零持仓、在途、启用定投及未核对模拟申购取精确份额。红利、黄金候选资料低频复核。新批次的已确认零份额且无在途持仓可以直接确认市值为零，缺失历史净值保持未知；旧批次按原口径回放。",
+      "summary": "定时净值与独立估值共同按非零持仓、在途、启用定投及未核对模拟申购取精确份额。红利、黄金候选资料低频复核。已确认零份额且无在途时市值为零，缺失历史净值保持未知；旧批次按原口径回放。已发布，待首个基金窗口核实。",
       "refs": [
         "backend/pam/market/nav_collection_scope.py",
-        "backend/pam/market/fund_live_collectors.py"
+        "backend/pam/market/fund_live_collectors.py",
+        "docs/evidence/active-nav-collection-release-20261114.json"
       ]
     }
   ]

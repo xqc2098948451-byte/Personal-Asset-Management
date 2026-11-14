@@ -1,0 +1,20 @@
+{
+  "timezone": "Asia/Shanghai",
+  "release": "f43098742df7a98a",
+  "deployed_commit": "cf6432072515821ae26cddf425dff48ddea478ae",
+  "scheduler_lease_generation": 127,
+  "online_http_verified": ["/settings", "/equity"],
+  "asset_sha256": {
+    "index-DqNe4PBY.js": "c10145d838daf795f7aeefe55581a1236d2522ee1788b96322977d4ce450a47e",
+    "index-lWfbLKNO.css": "e869235ebf90dad15d51421e06d819c48312384434eac2967d49e57903347421"
+  },
+  "snapshot_readback": {"ACCOUNT": 11, "PUBLIC": 139, "SYSTEM": 2, "rows_with_error": 0},
+  "calendar_first_slot": {
+    "scheduled_at": "2026-11-14T12:15:00+08:00",
+    "job_status": "SUCCEEDED",
+    "checkpoint": "CALENDAR_NO_CHECK_DUE",
+    "diagnostic_file_limit": true
+  },
+  "fund_nav_before_slot": {"active_fund_count": 4, "stored_fund_count": 4},
+  "fund_next_slot": {"scheduled_at": "2026-11-14T18:00:00+08:00", "verification": "PENDING"}
+}
