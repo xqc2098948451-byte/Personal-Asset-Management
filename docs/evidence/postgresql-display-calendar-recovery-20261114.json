@@ -19,7 +19,12 @@
       "early_close": "2026-11-27 13:00 America/New_York"
     },
     "backup_parser_binding": "VERIFIED",
-    "natural_ingestion": "PENDING"
+    "natural_ingestion": {
+      "scheduled_at": "2026-11-14T10:15:00+08:00",
+      "job_status": "SUCCEEDED",
+      "nyse_notice_metadata_read_back": true,
+      "failures": 0
+    }
   },
   "backup": {
     "scheduled_for": "2026-11-15T03:10:00+08:00",
@@ -31,6 +36,7 @@
     "display_api_passed": 31,
     "launcher_passed": 1,
     "calendar_passed": 56,
-    "full_suite_rerun": false
+    "full_suite_rerun": false,
+    "backup_calendar_replay_passed": 15
   }
 }

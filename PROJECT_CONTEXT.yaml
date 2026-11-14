@@ -24,7 +24,7 @@
     {
       "id": "collection",
       "revision": 54,
-      "summary": "PG 日历已部署，感恩节公告重放通过，待自然入库。",
+      "summary": "PG 日历已部署，10:15 自然采集成功，感恩节公告已入库。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -554,7 +554,7 @@
       "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
       "tooling": "5aef56095f894677964d6e45eaab3aaeab78bf630d83fce3f5c595fffbc8a630",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "9bd797ee6ad6e529d3bd55a4ff1cd4cd7b357004302e2e770ad22fb46b7779ac"
+      "references": "5f0c305f6805a6e561f9be3b4a5e940023595f6cdbffd982122a81c6ecfbf460"
     }
   }
 }
