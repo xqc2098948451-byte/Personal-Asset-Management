@@ -2,11 +2,36 @@
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from uuid import UUID
+from contextlib import nullcontext
 
 import pytest
 
 
 NOW = datetime(2026, 11, 8, tzinfo=timezone.utc)
+
+
+def test_resume_identifies_incompatible_postgresql_guard_graph(monkeypatch):
+    from pam.config import trial_backup_outcome as outcomes, postgresql_production, trial_monitor
+
+    class Database:
+        def execute(self, query, parameters=()):
+            value = (True,) if 'pg_try_advisory_lock' in query else None
+            return SimpleNamespace(fetchone=lambda: value)
+
+        def commit(self):
+            pass
+
+    monkeypatch.setattr(postgresql_production, 'read_production_postgresql',
+                        lambda *args, **kwargs: nullcontext(Database()))
+    monkeypatch.setattr(outcomes, 'storage_safe', lambda profile: True)
+
+    def incompatible(db):
+        raise ValueError('Rehearsal PostgreSQL guard function differs')
+
+    monkeypatch.setattr(trial_monitor, '_verify_postgresql_integrity', incompatible)
+    with pytest.raises(ValueError, match='BACKUP_RESUME_INTEGRITY_UNSAFE') as failure:
+        outcomes._assert_postgresql_resume_safe(SimpleNamespace(config_root=None), NOW)
+    assert str(failure.value.__cause__) == 'Rehearsal PostgreSQL guard function differs'
 
 
 def test_backup_time_envelope_covers_larger_retained_schema_without_more_memory(monkeypatch):

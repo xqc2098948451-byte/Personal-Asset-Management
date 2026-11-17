@@ -147,7 +147,10 @@ def _assert_postgresql_resume_safe(profile, now):
                 raise ValueError('BACKUP_RESUME_LIVE_STATE_UNSAFE')
             if not storage_safe(profile):
                 raise ValueError('BACKUP_RESUME_STORAGE_UNSAFE')
-            _verify_postgresql_integrity(db)
+            try:
+                _verify_postgresql_integrity(db)
+            except ValueError as exc:
+                raise ValueError('BACKUP_RESUME_INTEGRITY_UNSAFE') from exc
             assert_trial_operation_allowed(profile, operation='start')
     except Error:
         raise ValueError('BACKUP_RESUME_LIVE_STATE_UNSAFE') from None

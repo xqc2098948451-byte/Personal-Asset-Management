@@ -1,0 +1,36 @@
+{
+  "as_of": "2026-11-18",
+  "state": "IMPLEMENTED_DEPLOYMENT_PENDING",
+  "base_commit": "9cc095c1ae722287a4a968359cb372121a81f42e",
+  "natural_failure": {
+    "operation_id": "e0f1e478-3348-44ad-82dc-38b5b84d2008",
+    "invocation_id": "e92b941640184ba9a6eb3a12c73dd6b2",
+    "local_start": "2026-11-18T03:10:00+08:00",
+    "phase": "CREATE_SPLIT_BACKUP",
+    "capacity_preflight": "PASSED",
+    "reason": "PRODUCT_SUMMARY_ORIGINAL_REPLAY",
+    "failed_staging_retained": true,
+    "new_encrypted_or_restored_packages": 0,
+    "borrower_resume": "REFUSED_OLD_FINISH_POSTGRESQL_GUARD_GRAPH"
+  },
+  "changes": [
+    "Validate summary FA010080 and prospectus FA010 directories with their own official document categories.",
+    "Replay explicit zero subscription using archived prospectus, parent/share identity, catalog title/date, original hash and capture cutoff; never assume zero for missing evidence.",
+    "Classify integrity failures as BACKUP_RESUME_INTEGRITY_UNSAFE while retaining original exception cause.",
+    "Rebind backup finish to a sealed observer graph matching installed PostgreSQL guards; do not relax guard verification."
+  ],
+  "verification": {
+    "targeted_tests_passed": 62,
+    "real_archived_evidence": 322,
+    "real_archived_snapshots": 115,
+    "explicit_prospectus_supplements": 6,
+    "real_original_replay": "PASSED_READ_ONLY",
+    "full_suite_rerun": false,
+    "source_requests": 0,
+    "manual_backup_rerun": false,
+    "next_natural_daily_backup": "2026-11-19T03:10:00+08:00",
+    "natural_end_to_end_backup": "PENDING"
+  },
+  "local_evidence_root": "D:/Asset Manage/pam-backup-repair-20261118",
+  "daily_evidence_root": "D:/Asset Manage/pam-collection-watch/2026-11-18"
+}

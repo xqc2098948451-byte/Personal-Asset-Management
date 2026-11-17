@@ -244,8 +244,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 44,
-      "summary": "PostgreSQL 分包峰值预检、恢复校验与失败资料归档已发布。11 月 17 日释放行情替换名额，仍待自然日备份和恢复回执。",
+      "revision": 45,
+      "summary": "11 月 18 日补齐概要备份的招募说明书目录和零申购费原文重放，细分恢复完整性拒绝日志。322 条证据、115 份快照只读复核及 62 项定向测试通过。结束入口旧 PG 守卫待随修复重绑，日备份待自然验收。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -273,7 +273,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-17",
+        "as_of": "2026-11-18",
         "refs": [
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/monitor-priority-20261110.json",
@@ -286,7 +286,8 @@
           "docs/evidence/postgresql-backup-peak-20261115.json",
           "docs/evidence/postgresql-backup-peak-release-20261115.json",
           "docs/evidence/backup-liability-release-20261115.json",
-          "docs/evidence/ops-repair-20261117.json"
+          "docs/evidence/ops-repair-20261117.json",
+          "docs/evidence/backup-replay-repair-20261118.json"
         ]
       }
     },
@@ -542,11 +543,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "59827ce3c905a615ab32cf64fe89d511680e8802288b27ca57afbae23f795ee8",
+      "backend": "00ac3da7d0aebe346fbac49c703abf99cf99b2add85aa6ccb8cf2e1d4a581ad2",
       "frontend": "71aececf5526917fac4ee60fa36a845f19a391744e03cc66584b7ec7d1434f6b",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "ddccfa7e5e3bbb4c30869840927f7444aac62928c6d62bad41f7b8e79c04b9f1"
+      "references": "0cc95ff2eff822c593b701536a2857b32a280a748d77ae77ed7d58e1cbd6d3d2"
     }
   }
 }
