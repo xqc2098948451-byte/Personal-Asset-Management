@@ -23,23 +23,26 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 53,
-      "summary": "现网 SQLite，主调度和独立行情暂停。PG 自然入库待验。",
+      "revision": 69,
+      "summary": "农行批量报价修复已上线，待自然入库验证。红利V4核验PDF跨行份额身份，独立识别024906/024907与未披露费率，归档原文回读通过。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
-        "backend/pam/market/"
+        "backend/pam/market/",
+        "backend/pam/core/postgresql_guards.py"
       ],
       "refs": [
         "backend/pam/jobs/collection_schedule.py",
         "backend/pam/jobs/collection_diagnostics.py",
         "backend/pam/market/yield_runtime.py",
         "backend/tests/market/test_yield_runtime.py",
+        "docs/evidence/yield-points-release-20261113.json",
         "docs/implementation/COLLECTION-DIAGNOSTICS-20261112.md",
         "docs/evidence/collection-diagnostics-20261112.json",
         "backend/pam/jobs/collection_resources.py",
         "backend/pam/jobs/report_collection_schedule.py",
         "backend/pam/market/fee_monthly_policy.py",
+        "backend/pam/market/dividend_fee_collection.py",
         "backend/pam/market/fund_metadata_fields.py",
         "backend/pam/market/calendar_runtime.py",
         "backend/tests/jobs/",
@@ -57,7 +60,10 @@
         "backend/tests/collector/test_quote_calendar.py",
         "docs/implementation/OTHER-COLLECTION-OBSERVATION-20261110.md",
         "docs/implementation/COLLECTION-DAY-CLOSE-20261110.md",
-        "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md"
+        "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
+        "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md",
+        "backend/pam/core/postgresql_guards.py",
+        "backend/pam/market/bond_quote_store.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -65,13 +71,10 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-13",
+        "as_of": "2026-11-17",
         "refs": [
           "docs/evidence/reference-maintenance-release-20261113.json",
           "docs/evidence/runtime-isolation-release-20261112.json",
-          "docs/evidence/collection-diagnostics-20261112.json",
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json",
           "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
           "docs/evidence/financial-closure-20261108.json",
           "docs/evidence/financial-release-20261108.json",
@@ -84,8 +87,14 @@
           "docs/evidence/fund-data-automation-repair-20261110.json",
           "docs/evidence/other-collection-observation-20261110.json",
           "docs/evidence/collection-day-close-20261110.json",
-          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
-          "docs/evidence/manager-company-release-20261111.json"
+          "docs/evidence/manager-company-release-20261111.json",
+          "docs/evidence/postgresql-connection-budget-20261114.json",
+          "docs/evidence/dividend-fee-release-20261115.json",
+          "docs/evidence/dividend-fee-v3-release-20261115.json",
+          "docs/evidence/backup-liability-release-20261115.json",
+          "docs/evidence/ops-repair-20261117.json",
+          "docs/evidence/abc-write-lock-release-20261117.json",
+          "docs/evidence/dividend-fee-parser-release-20261117.json"
         ]
       }
     },
@@ -104,9 +113,6 @@
         "backend/pam/accounts/api.py",
         "backend/tests/database/",
         "backend/tests/api/test_bond_purchase_lots.py",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json",
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
@@ -117,16 +123,14 @@
       "evidence": {
         "as_of": "2026-11-13",
         "refs": [
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json",
           "docs/evidence/product-experience-repair-20261109.json"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 14,
-      "summary": "原计算口径保留；PG债券试算复用私有目录锁，候选待上线。",
+      "revision": 18,
+      "summary": "发薪日已过且工资未入余额时按确认现金计算偿债缺口。新估值固定算法版本，历史重放保留旧口径。五类基准仍要求同日完整输入，偏差统一规则待实施。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -134,16 +138,13 @@
       ],
       "refs": [
         "docs/context/finance.yaml",
+        "docs/superpowers/specs/2026-11-14-deviation-calculation-standard.md",
         "backend/pam/calculation/assessment.py",
         "backend/pam/calculation/fund_summary.py",
         "backend/pam/calculation/allocation.py",
         "backend/pam/calculation/goals.py",
         "backend/pam/calculation/bonds/cost_xirr.py",
-        "backend/tests/calculation/",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+        "backend/tests/calculation/"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -151,32 +152,30 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-13",
+        "as_of": "2026-11-17",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json"
+          "docs/evidence/backup-liability-release-20261115.json",
+          "docs/evidence/dividend-fee-parser-release-20261117.json"
         ]
       }
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 9,
-      "summary": "体验UI01bd44c已发布：收入900ms批量自动保存、组内状态/会话草稿、双向CAS及未知原键重试；现金校对焦点/Escape/回焦与双口径提示公网只读通过。真实写入仅隔离测试，公式不改。",
+      "revision": 10,
+      "summary": "偿债预测的过期未到账工资修复已上线。新估值使用现有现金及合格未来回款，历史估值重放保持捕获口径，真实用户账户写入验证待完成。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
-        "backend/pam/accounts/migrations/"
+        "backend/pam/accounts/migrations/",
+        "backend/pam/accounts/financial_state.py",
+        "backend/pam/calculation/liabilities.py"
       ],
       "refs": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/calculation/closure_inputs.py",
         "backend/tests/calculation/test_closure_inputs.py",
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -184,18 +183,17 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-09",
+        "as_of": "2026-11-15",
         "refs": [
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json"
+          "docs/evidence/backup-liability-release-20261115.json"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 37,
-      "summary": "PG Web、展示快照及健康接口适配完成本地验证，现网仍读SQLite。",
+      "revision": 42,
+      "summary": "展示快照与系统监控复用PG只读连接。红利基金池缺项状态已上线，HTTPS股票页和只读投影已核验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -214,17 +212,13 @@
         "frontend/src/features/equity/DividendResearch.vue",
         "frontend/src/features/gold/GoldFundPool.vue",
         "backend/pam/api/runtime_observation.py",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
         "backend/pam/api/collection_day_health.py",
         "frontend/src/features/settings/today.ts",
-        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
-        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
-        "docs/evidence/abc-quote-diagnostics-20261110.json",
         "docs/implementation/QUIET-READ-CACHE-20261110.md",
         "docs/superpowers/plans/2026-11-10-quiet-read-cache.md",
         "docs/context/display-snapshots.yaml",
-        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md"
+        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
+        "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -232,37 +226,33 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-13",
+        "as_of": "2026-11-14",
         "refs": [
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json",
           "docs/evidence/monitor-priority-20261110.json",
           "docs/implementation/MONITOR-TODAY-20261110.md",
           "docs/evidence/monitor-today-20261110.json",
-          "docs/evidence/fund-data-automation-repair-20261110.json",
           "docs/evidence/quiet-read-cache-20261110.json",
-          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
           "docs/evidence/display-snapshots-20261111.json",
-          "docs/evidence/manager-company-release-20261111.json"
+          "docs/evidence/postgresql-connection-budget-20261114.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 28,
-      "summary": "真实冻结迁移、PG原生加密恢复和写入前回退已验。分包筛选已修复历史净值关联，格式与存储容量仍阻断。",
+      "revision": 43,
+      "summary": "11月17日修复独立监控轮转。两份未发布的PostgreSQL行情包已核验原样归档，配对个人包保留，备份替换名额恢复。自然日备份与恢复待验。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
         "ops/local/",
         "ops/server/postgresql_site_rehearsal.py",
+        "ops/server/postgresql_site_cutover.py",
+        "ops/server/postgresql_site_split_resume.py",
         "ops/server/postgresql_role_adapters.py",
         "ops/server/postgresql_observer_adapters.py"
       ],
       "refs": [
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
-        "docs/evidence/postgresql-site-frozen-proof-20261113.json",
         "backend/pam/backup/split_restore.py",
         "backend/pam/backup/split_all_sources_contract.py",
         "backend/pam/backup/dividend_data.py",
@@ -270,8 +260,10 @@
         "backend/pam/config/trial_backup_bridge.py",
         "backend/pam/config/trial_backup_outcome.py",
         "backend/pam/config/trial_resource_policy.py",
+        "ops/server/postgresql_protection_release.py",
         "backend/tests/backup/",
-        "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md"
+        "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
+        "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -279,24 +271,22 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-13",
+        "as_of": "2026-11-17",
         "refs": [
-          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/abc-dividend-repair-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json",
-          "docs/evidence/monitor-priority-20261110.json",
-          "docs/evidence/monitor-today-20261110.json",
-          "docs/evidence/display-snapshots-20261111.json",
-          "docs/evidence/manager-company-release-20261111.json"
+          "docs/evidence/postgresql-protection-release-20261113.json",
+          "docs/evidence/postgresql-connection-budget-20261114.json",
+          "docs/evidence/dividend-fee-v3-release-20261115.json",
+          "docs/evidence/postgresql-backup-peak-20261115.json",
+          "docs/evidence/postgresql-backup-peak-release-20261115.json",
+          "docs/evidence/backup-liability-release-20261115.json",
+          "docs/evidence/ops-repair-20261117.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 19,
-      "summary": "同步PG服务器隔离演练、日志和试切待办。",
+      "revision": 20,
+      "summary": "索引同步曲线分点证据、加权基准口径及发布边界。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -309,10 +299,7 @@
         "ops/tests/test_project_context.py",
         "docs/evidence/project-context-20261108.json",
         "docs/superpowers/specs/2026-11-08-project-context-design.md",
-        "docs/superpowers/plans/2026-11-08-project-context.md",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
-        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md"
+        "docs/superpowers/plans/2026-11-08-project-context.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -322,11 +309,7 @@
       "evidence": {
         "as_of": "2026-11-13",
         "refs": [
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-release-20261109.json",
-          "docs/evidence/product-experience-repair-20261109.json",
-          "docs/evidence/fund-data-automation-repair-20261110.json",
-          "docs/evidence/display-snapshots-20261111.json"
+          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
         ]
       }
     }
@@ -421,12 +404,14 @@
     {
       "id": "postgresql-migration",
       "status": "PARTIAL",
-      "summary": "冻结迁移、原生加密恢复及写入前回退已验。SQLite网页已恢复，采集暂停。日常分包验证和原站切换待完成。",
+      "summary": "PG单库连接限制、锁归因及短事务已发布。待核自然备份与晚间采集入库。",
       "refs": [
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
         "docs/evidence/postgresql-server-rehearsal-20261113.json",
         "docs/evidence/postgresql-site-preflight-20261113.json",
-        "docs/evidence/postgresql-site-frozen-proof-20261113.json"
+        "docs/evidence/postgresql-site-frozen-proof-20261113.json",
+        "docs/evidence/postgresql-site-split-capacity-20261113.json",
+        "docs/evidence/postgresql-connection-budget-20261114.json"
       ]
     },
     {
@@ -441,7 +426,7 @@
     {
       "id": "liability-net-assets",
       "status": "PARTIAL",
-      "summary": "已发布并完成原生只读/公网/自然估值定向核验；真实用户设置、交易/浏览器交互及首个新schema日备份仍待验证，未通过额外WU/Gate。",
+      "summary": "工资过期未到账修复已发布，按版本重放，真实账户登录业务验证待完成。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
       ]
@@ -457,7 +442,7 @@
     {
       "id": "natural-evidence",
       "status": "PENDING",
-      "summary": "黄金/红利新增自然实采、完整日备份观察、独立备份副本、真实浏览器和WU042残余验收分别跟进，不能凭enabled或无报错完成Gate。",
+      "summary": "调度与监控已恢复。11月17日18:00五类40点含地方债AAA、11月18日03:10自然分包备份及恢复、独立副本和WU042仍待验。",
       "refs": [
         "docs/DEVELOPMENT_STATUS.md"
       ]
@@ -550,11 +535,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "88e2b5acf8994d2988a67b617db5f26e080cbe27243daef6ca3289c54ec5ca4d",
-      "frontend": "c75e436ba141efaff4c332a345687cc5214237afd2d92f33484ea2cf1c1f6d96",
-      "tooling": "544e428fc6e7e7580d1076d7f1d074a02f2440cd4de2e6c8620fc80226cfeab7",
+      "backend": "4185e39279a1ff8e4a04cb152ffabe3028f7e1fbf45b2e983208419eda84468c",
+      "frontend": "f39ded0cb8f945e3d6596f72416cad92a47612ce89d8484eedf59d5846381efe",
+      "tooling": "738baa05174bf538219bfe94025a3f336103b8930784097423825c188d374b7e",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "1acc8ca8de44eec26bbc098659fb9820573b4674dad637762fa9ef4d0d758893"
+      "references": "12efa33265175019c468546f08411ad0d9213ab5dbf135b58ec305960a1cf3b2"
     }
   }
 }

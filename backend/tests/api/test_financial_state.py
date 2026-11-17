@@ -26,6 +26,7 @@ def test_personal_state_is_cas_idempotent_owner_only_and_never_changes_cash(stra
 def test_financial_state_capture_is_opt_in_and_immutable_at_valuation_cutoff(strategy_owner):
     from pam.accounts.financial_state import save_financial_state
     from pam.calculation.inputs import capture_inputs
+    from pam.calculation.liabilities import POLICY as LIABILITY_FORECAST_POLICY
     from pam.market.retention import OwnerRegistry
     from pam.strategy.models import StrategyVersion
     from pam.core.transactions import read_generation
@@ -36,6 +37,7 @@ def test_financial_state_capture_is_opt_in_and_immutable_at_valuation_cutoff(str
     p=json.loads(capture.manifest)
     assert p['financial_state']['id']==str(row.pk)
     assert p['financial_state_policy']=='PERSONAL_FINANCIAL_STATE_V1'
+    assert p['liability_forecast_policy'] == LIABILITY_FORECAST_POLICY
     assert any(r['$ref']['id']==str(row.pk) for r in json.loads(capture.context_manifest)['account_revision_refs'])
 
 

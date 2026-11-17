@@ -190,9 +190,9 @@ def carried_backup_report(profile, raw, report):
     return True
 
 
-def validate_source_database(profile):
+def validate_source_database(profile, *, postgresql_cursor=None):
     """Standard-library guard, including the DB-independent operator entry point."""
-    from contextlib import closing
+    from contextlib import closing, nullcontext
     import sqlite3
     from urllib.parse import quote
     from datetime import timezone
@@ -216,8 +216,13 @@ def validate_source_database(profile):
     fields='id job_key handler_key enabled config_version config version_bindings start_at interval_seconds missed_policy misfire_grace_seconds max_attempts'.split()
     uri='file:'+quote(profile.db_path.as_posix(),safe='/:')+'?mode=ro'
     postgres = production_postgresql_selected(profile.config_root)
-    source = (read_production_postgresql(profile.config_root, local_socket=local_socket_selected()) if postgres
-              else closing(sqlite3.connect(uri,uri=True,timeout=1)))
+    if postgresql_cursor is not None:
+        if not postgres:
+            raise ValueError('PostgreSQL source reader requires the PostgreSQL backend.')
+        source = nullcontext(postgresql_cursor)
+    else:
+        source = (read_production_postgresql(profile.config_root, local_socket=local_socket_selected()) if postgres
+                  else closing(sqlite3.connect(uri,uri=True,timeout=1)))
     with source as connection:
         db = ScopeSettingsReader(connection) if postgres else connection
         db.execute('PRAGMA query_only=ON')
@@ -228,10 +233,17 @@ def validate_source_database(profile):
             raise ValueError('Confirmed-source setting binding differs.')
         rows=[]
         table = 'public.jobs_jobdefinition' if postgres else 'jobs_jobdefinition'
-        for row in connection.execute('SELECT '+','.join(fields)+' FROM '+table+' ORDER BY job_key'):
+        query = 'SELECT '+','.join(fields)+' FROM '+table+' ORDER BY job_key'
+        if postgresql_cursor is not None:
+            postgresql_cursor.execute(query)
+            source_rows = postgresql_cursor.fetchall()
+        else:
+            source_rows = connection.execute(query)
+        for row in source_rows:
             item=dict(zip(fields,row,strict=True));item['id']=str(UUID(str(item['id'])));item['enabled']=bool(item['enabled'])
-            if not postgres:
-                for key in ('config','version_bindings'):item[key]=strict_json(item[key].encode())
+            for key in ('config','version_bindings'):
+                if isinstance(item[key], str):
+                    item[key]=strict_json(item[key].encode())
             stamp=item['start_at'] if postgres else datetime.fromisoformat(item['start_at'])
             if stamp.utcoffset() is None:stamp=stamp.replace(tzinfo=timezone.utc)
             item['start_at']=stamp.isoformat();rows.append(item)

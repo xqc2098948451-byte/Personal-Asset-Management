@@ -1,0 +1,146 @@
+{
+  "at": "2026-11-14T02:35:30+08:00",
+  "deployment": {
+    "active": [
+      "pam-web.service",
+      "pam-display-account.service",
+      "pam-display-public.service",
+      "pam-display-system.service",
+      "pam-scheduler.service",
+      "pam-postgresql.service",
+      "pam-caddy.service",
+      "pam-test-expiry.timer",
+      "pam-trial-monitor.timer",
+      "pam-storage-guard.timer",
+      "pam-trial-backup-check.timer",
+      "pam-intraday-reference.timer"
+    ],
+    "lease_generation": 124,
+    "phase": "apply",
+    "plan_sha256": "cea9bb64c1858c7b5df230c7027f0bfda43bfebf69698c25abda6e4338368f56",
+    "ref": "3584f4c80f9ae3f1",
+    "routes": 24,
+    "unit_hashes": {
+      "pam-display-account.service": "865454432b20282056342713e66a095c0b5d7610b6d5e993164592c5ba797388",
+      "pam-display-public.service": "3e8701ddb674ed393a533da3572634f830137b3c83e6290a586520e751206509",
+      "pam-display-system.service": "cf907477a146e6dad1b4353d9b93fe190c175bf4add243b301194c5fbb8758fa",
+      "pam-scheduler.service": "4cc71b9da1937a8d4079c97a7954807916769d88a03e4ef2a599f9908dbea6c4",
+      "pam-trial-backup-check.service": "c116353b29d3f3d634e1cf316e5a9387d7c9033035817ad5ca6bace9dbc9e4f4",
+      "pam-trial-restore-check.service": "b14c7f86fc9c7a175966ff0f9f87c03bceb9ef4e2d92bc36c6ac29d558d928c5",
+      "pam-web.service": "d6d0324e87319b17aeafd6f7031b5ebc44e56b846b79905eb3961a5976db1a7d"
+    }
+  },
+  "verification": {
+    "postgresql_transactions_and_diagnostics": 28,
+    "collection_and_nav": 54,
+    "lanes_encryption_monitor": 28,
+    "native_postgresql_split_restore": 3,
+    "full_suite_repeated": false,
+    "natural_evening": "NO_DATABASE_FAILURE_OBSERVED",
+    "natural_backup": "FAILED_AT_GOLD_ORIGINAL_REPLAY"
+  },
+  "natural_evening": {
+    "slot": "2026-11-14T18:00:00+08:00",
+    "at": "2026-11-14T18:06:39.510584+08:00",
+    "release_ref": "f43098742df7a98a",
+    "lease_generation": 127,
+    "terminal_succeeded": 8,
+    "samples": 16,
+    "observed_other_connection_max": 7,
+    "connection_capacity_total_and_reserved": [16, 3],
+    "samples_with_lock": 0,
+    "writer_lock_phase_events": 10,
+    "lanes_logged_queue_wait": 6,
+    "queue_misses": 0,
+    "database_failure_events": 0,
+    "fund_nav_new_observations_by_business_date": {"2026-11-12": 2, "2026-11-13": 1},
+    "fund_universe_receipt_published_items": 4,
+    "fund_metadata_new_revisions": 2,
+    "purchase_constraints": "UNCHANGED_RECONFIRMED",
+    "product_summary_new_publication_evidence": false,
+    "gold_new_revisions": 0,
+    "dividend_new_revisions": 0,
+    "stop": false,
+    "summary_path": "D:/Asset Manage/pam-pg-connection-budget-20261114/evening-summary.json"
+  },
+  "natural_backup": {
+    "at": "2026-11-14T03:10:12+08:00",
+    "result": "FAILED",
+    "phase": "CREATE_SPLIT_BACKUP",
+    "cause_chain": [
+      "pam.backup.split_market.BackupInvalid",
+      "pam.backup.gold_data.RestoreInvalid",
+      "pam.backup.gold_data.ValueError"
+    ],
+    "lock_wait_in_sample": 0,
+    "supervisor_drained": true,
+    "automatic_scheduler_recovery": true,
+    "lease_after": 125,
+    "web_https_alive": true,
+    "stop": false,
+    "sampled_other_connections": 4,
+    "cause": "GOLD_SUMMARY_EXACT_CLASS_WITH_OLDER_WEB_PARSER"
+  },
+  "backup_replay_repair": {
+    "at": "2026-11-14T05:07:40.455952+08:00",
+    "parser_manifest_sha256": "e99e92c22bd5b4b8fc9ec2209fec94f960d8ff3f16db668520c37ca0547a1c9d",
+    "parser_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-3584f4c80f9ae3f1-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+    "receipt": {
+      "backup_started": false,
+      "core_preserved": true,
+      "database_writes": 0,
+      "graph": "PASSED",
+      "https": true,
+      "lease_generation": 125,
+      "next_backup": "Sun 2026-11-15 03:10:00 CST",
+      "phase": "apply",
+      "plan_sha256": "eacc86f5bcc40a3a8c3ab7fc7b7b9b3e11909a95f06ab473b96aa7f2db3542db",
+      "ref": "6491c53265010d49",
+      "unit_hashes": {
+        "pam-trial-backup-check.service": "29a9e2c78cf74219c63d04e6eb8a4bba274ae0593abecfbfcb702b2685b51dcf",
+        "pam-trial-restore-check.service": "d8f1a49c91be8fec236588c5d854aaa07237a5eddc7006a31c71c53125261646"
+      }
+    },
+    "retained_archive": {
+      "market_replay": "PASSED",
+      "market_tables": 57,
+      "original_files": 2146
+    },
+    "old_role_rejected": 38,
+    "scheduler_role_rejected": 0,
+    "gold_rows": 104,
+    "initial_rollback": {
+      "at": "2026-11-14T05:07:25.496288+08:00",
+      "verified_old_units": {
+        "pam-trial-backup-check.service": true,
+        "pam-trial-restore-check.service": true
+      }
+    },
+    "natural_backup": "PENDING_NEXT_DAILY"
+  },
+  "carried_forward": {
+    "at": "2026-11-14T12:05:27.655589+08:00",
+    "release_ref": "f43098742df7a98a",
+    "lease_generation": 127,
+    "roles": {
+      "web": {
+        "release_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-f43098742df7a98a-web-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d",
+        "manifest_sha256": "19d9aa570435b1b59bbb91238ac6824b0fc81bba7be8c8b63af8a746ebeeaa82"
+      },
+      "scheduler": {
+        "release_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-f43098742df7a98a-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "manifest_sha256": "62d814977aff8e172a939246be37dd79f4c3de0dc15ca69c8cf240893bf04c88"
+      },
+      "backup": {
+        "release_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-f43098742df7a98a-backup-diagnostics-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d-27afb03b-5095-4558-913d-ac5a502a2898",
+        "manifest_sha256": "4143e3cdde9f2eb220fdede3c5e5f3c5a1868ce640e74c73b64da43e6d25b740"
+      }
+    },
+    "core_connection_change_files_unchanged": true,
+    "retained_archive": {
+      "market_replay": "PASSED",
+      "market_tables": 57,
+      "original_files": 2146
+    }
+  }
+}

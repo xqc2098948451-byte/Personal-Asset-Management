@@ -9,6 +9,7 @@ import re
 import stat
 
 from .trial_profile import APPROVED_ROOT, APPROVED_UID, closed, digest, private_bytes, strict_json
+from pam.core.postgresql_diagnostics import SESSION_NAMES
 
 
 MARKER_NAME = 'postgresql-runtime.json'
@@ -72,9 +73,12 @@ class ProductionPostgreSQL:
     capability_key: str = field(repr=False)
     scheduler_enabled: bool
 
-    def database_settings(self, *, local_socket=False):
+    def database_settings(self, *, local_socket=False, session_name="pam-runtime"):
+        if session_name not in SESSION_NAMES:
+            raise ValueError("Invalid PostgreSQL runtime session name.")
         options = {'connect_timeout': 3, 'options':
-                   '-c search_path=public -c lock_timeout=5000 -c statement_timeout=30000'}
+                   '-c search_path=public -c lock_timeout=5000 -c statement_timeout=30000',
+                   'application_name': session_name}
         if not local_socket:
             options['hostaddr'] = DATABASE_HOST
         return {'ENGINE': 'django.db.backends.postgresql', 'NAME': DATABASE_NAME, 'USER': DATABASE_USER,
@@ -126,7 +130,7 @@ def read_production_postgresql(config_root, *, timeout_seconds=1, local_socket=F
     connection_address = {'hostaddr': DATABASE_HOST} if host == DATABASE_HOST else {}
     with psycopg.connect(host=host, port=DATABASE_PORT, **connection_address,
                          dbname=DATABASE_NAME, user=DATABASE_USER, password=binding.password,
-                         connect_timeout=timeout_seconds, options=options) as conn:
+                         connect_timeout=timeout_seconds, options=options, application_name="pam-observer") as conn:
         conn.read_only = True
         conn.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
         verify_postgresql_identity(conn.execute(IDENTITY_SQL).fetchone(), host=host, port=DATABASE_PORT,
@@ -149,8 +153,9 @@ class ScopeSettingsReader:
         elif (query != 'SELECT version,value FROM jobs_systemsetting WHERE key=?'
               or len(params) != 1 or type(params[0]) is not str):
             raise ValueError('Unrecognized sealed scope query.')
-        return self.connection.execute(
+        result = self.connection.execute(
             'SELECT version, value::text FROM public.jobs_systemsetting WHERE key = %s', params)
+        return result if result is not None else self.connection
 
 
 @contextmanager

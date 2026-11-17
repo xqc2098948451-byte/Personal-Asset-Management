@@ -1,0 +1,62 @@
+{
+  "environment": "NON_PRODUCTION_TRIAL",
+  "release": "a508d935848a06ec",
+  "plan_sha256": "506ae59f7062cbea9220aadc0d5201f6ff9e79a1ee2dc7cae03b35a3cf5a5ee8",
+  "release_proof": {
+    "graph": "PASSED",
+    "core_preserved": true,
+    "public_equity_http_status": 200,
+    "backup_started": false,
+    "scheduler_lease_generation": 131,
+    "monitor_latest": {
+      "sampled_at": "2026-11-15T02:17:23.569289+00:00",
+      "database": "OK",
+      "integrity": "PASSED",
+      "backup": "TRIAL_PRIVATE_WRITE_PEAK_CAPACITY"
+    },
+    "next_natural_backup_asia_shanghai": "2026-11-16T03:10:00+08:00"
+  },
+  "cleanup": {
+    "method": "CONTENT_ADDRESSED_VERIFIED_ARCHIVE",
+    "archive_root": "data/postgresql-16.15",
+    "archives": [
+      {
+        "archive": "inactive-staging-20261115-legacy.zip",
+        "sha256": "fee66d0a909e4f22df1ffffed7f65eb1dcc78ef7709029725bb9602009d263c2",
+        "source_bytes": 900797965,
+        "archive_bytes": 195329028,
+        "files": 1676,
+        "unique_files": 923
+      },
+      {
+        "archive": "inactive-staging-20261115.zip",
+        "sha256": "d7c313c35d265161922b368a4db25640584b0bba4716ece61baa000b801b2754",
+        "source_bytes": 2109960364,
+        "archive_bytes": 321436087,
+        "files": 7791,
+        "unique_files": 1959
+      },
+      {
+        "archive": "inactive-staging-20261115-supplement.zip",
+        "sha256": "fdc076eae81c0e1648182f52001da9e6a9c11e0264eb92658782d0414053d2e5",
+        "source_bytes": 271053269,
+        "archive_bytes": 38549798,
+        "files": 5181,
+        "unique_files": 3737
+      }
+    ],
+    "staging_net_reclaimed_bytes": 2726496685,
+    "filesystem_free_before_bytes": 16645193728,
+    "filesystem_free_after_bytes": 19397283840
+  },
+  "readback": {
+    "observed_at": "2026-11-15T10:19:07.166619+08:00",
+    "private_bytes": 9733789423,
+    "private_headroom_bytes": 3151112465,
+    "retained_pair_reservation_bytes": 1970207126,
+    "similar_new_pair_reservation_bytes": 3056938778,
+    "similar_new_pair_margin_bytes": 94173687,
+    "retained_encrypted_pair_present": true,
+    "natural_backup": "PENDING"
+  }
+}

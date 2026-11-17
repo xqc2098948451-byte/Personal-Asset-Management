@@ -186,6 +186,55 @@ def test_fee_collector_real_pdf_month_success_and_same_day_failure_cap(env, monk
     assert result['failed'] == 0 and result['cached'] == 2 and result['published'] == 0
 
 
+def test_combined_gold_fee_reparses_archived_original_without_new_source_attempt(env, monkeypatch):
+    from pam.market.gold_collectors import parse_fee, run_fees
+    from pam.market.gold_data_models import GoldFundDataRevision
+    from pam.market.gold_store import fee_check_timestamp, latest_revision, pool, publish_revision, replay_revision
+    from pam.market.fund_return_models import FundReturnAttempt
+
+    setup_collection(monkeypatch, '320013')
+    text = (FIXTURES / '1498190.txt').read_text(encoding='utf-8')
+    ev = evidence(env, body=text.encode(), instance=1498190)
+    entry = dict(fundCode='320013', uploadInfoId=1498190, reportSendDate='2026-05-29',
+                 reportName='诺安全球黄金基金产品资料概要更新')
+    previous = []
+    for code in ('320013', '027784'):
+        payload = parse_fee(code, text, row=entry, body_sha256=ev.body_id, legacy_combined_rate=True)
+        assert payload['reason'] == 'EID_COMPREHENSIVE_NOT_DISCLOSED'
+        previous.append(publish_revision('FEE', code, payload, ev, observed_at=SLOT))
+    FundReturnAttempt.objects.create(request_key='gold-fee/opportunity/320013', slot_at=SLOT, claimed_at=SLOT)
+    later = SLOT + timedelta(hours=1)
+    monkeypatch.setattr('pam.market.gold_collectors.utc_now', lambda: later)
+    loads = []
+
+    def extract(body):
+        loads.append(body)
+        return body.decode()
+
+    monkeypatch.setattr('pam.market.fund_announcements.extract_pdf', extract)
+
+    class Reader:
+        def get(self, *args, **kwargs):
+            raise AssertionError('Archived fee repair cannot fetch a document')
+
+    for expected in (2, 0):
+        result = run_fees(slot=later, store=env['store'], guard=lambda: None, write_guard=lambda: None,
+                          transport=Reader())
+        assert (result['published'], result['attempted'], result['failed']) == (expected, 0, 0)
+    assert len(loads) == 1
+    assert GoldFundDataRevision.objects.filter(kind='FEE').count() == 4
+    assert FundReturnAttempt.objects.count() == 1
+    rows = {row['code']: row for row in pool('quarter', at=later)['rows']}
+    for old, rate in zip(previous, ('1.3', '1.5'), strict=True):
+        saved = latest_revision('FEE', old.key, later)
+        assert rows[old.key]['fees']['comprehensive_rate'] == rate
+        assert rows[old.key]['fee_reason'] is None
+        assert saved.evidence_id == old.evidence_id
+        assert fee_check_timestamp(saved) == SLOT
+        assert replay_revision(old, env['store'].read) == old.payload
+        assert replay_revision(saved, env['store'].read) == saved.payload
+
+
 def test_common_benchmark_official_endpoints_and_report_conflict_stay_visible(env, monkeypatch):
     from pam.market.gold_returns import parse_report, benchmark_payload, history_url
     from pam.market.gold_store import publish_revision, pool

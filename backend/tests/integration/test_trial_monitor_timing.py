@@ -162,7 +162,7 @@ def test_monitor_clock_regression_preserves_stop_priority(healthy_monitor):
         clock.advance(seconds=-1)
         return system
     result = collect(p, clock, system, db, system_reader=backwards_system)
-    assert result['status'] == 'STOP_REQUIRED'
+    assert result['status'] == 'DEGRADED'
     assert 'SYSTEM_UNAVAILABLE' in result['reasons']
     assert 'BUDGET_EXCEEDED' in result['reasons']
 
@@ -222,15 +222,17 @@ def test_monitor_main_uses_final_sample_for_daily_and_stop(healthy_monitor, monk
     seen = {}
     def collector(p, **kw):
         seen['clock'] = kw.get('clock')
-        return dict(status='STOP_REQUIRED', sampled_at=final.isoformat())
+        return dict(status='STOP_REQUIRED', sampled_at=final.isoformat(), reasons=['EXPIRED'], storage={})
     monkeypatch.setattr(module, 'collect_trial_status', collector)
     monkeypatch.setattr(module, 'append_status', lambda *a: None)
     monkeypatch.setattr(module, 'write_incident', lambda *a: None)
     monkeypatch.setattr(module, 'write_daily_report', lambda p, samples, *, local_day: seen.update(day=local_day))
-    monkeypatch.setattr(module, 'request_trial_stop', lambda p, *, reason, observed_at: seen.update(stopped_at=observed_at))
+    monkeypatch.setattr(module, 'apply_protection', lambda root, action, *, reason, observed_at, **kw:
+        seen.update(stopped_at=observed_at, action=action, reason=reason))
     assert module.main() == 1
     assert seen['day'] == '2026-10-29'
     assert seen['stopped_at'] == final
+    assert (seen['action'], seen['reason']) == ('STOP_SITE', 'EXPIRED')
     assert callable(seen['clock'])
 
 
@@ -349,6 +351,12 @@ def test_terminal_scheduler_sample_follows_slow_v2_backup_and_uses_final_clock(h
             return getattr(p, name)
     profile = V2Profile()
     system['units']['pam-trial-backup-check.timer'] = dict(active=True, failed=False, restarts=0)
+    from pathlib import Path
+    policy = Path('ops/server/trial-authority-v2-policy.json')
+    policy_bytes = (Path(__file__).resolve().parents[3] / policy).read_bytes()
+    target = p.release_root / policy
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(policy_bytes)
     def slow_backup(profile, **kwargs):
         clock.advance(seconds=60)
         return dict(daily_status='CURRENT', restore_status='VERIFIED')
@@ -434,4 +442,4 @@ def test_monitor_accepts_forward_collection_jobs_but_rejects_retired_job_reactiv
     assert status['status']=='HEALTHY'and{j['key']for j in status['jobs']}==set(keys)
     assert 'yield-curve-refresh'in [j['key']for j in module._public_status(status)['jobs']]
     db['jobs'][-1]=('bond-contract-refresh',True,*rest)
-    assert collect(p,Clock(now),system,db)['status']=='STOP_REQUIRED'
+    assert collect(p,Clock(now),system,db)['status']=='DEGRADED'

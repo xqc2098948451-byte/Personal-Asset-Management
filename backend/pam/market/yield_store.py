@@ -16,6 +16,7 @@ VERSION = "UDR015_PUBLIC_BUNDLE_V1"
 METADATA_URL = "https://www.chinamoney.com.cn/ags/ms/cm-u-bk-currency/ClsYldCurvCurvData"
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 _MAX_BODY = 1024 * 1024
+_CURVE_CAPTURE_KEY = 'market.yield.latest_curve_capture'
 
 
 def digest(payload):
@@ -136,6 +137,49 @@ def publish_bundle(metadata_body, captures, *, captured_at, guard=lambda: None, 
             payload_hash=identity, captured_at=captured_at)
     with stage('persist'):
         return run_short_write(save)
+
+
+def curve_capture_value():
+    """Reusable scalar read for the bounded operational record."""
+    from pam.jobs.models import SystemSetting
+    return SystemSetting.objects.filter(key=_CURVE_CAPTURE_KEY).values_list('value', flat=True)
+
+
+def latest_curve_capture():
+    """Operational evidence for the latest captured round, not an input to valuation."""
+    return curve_capture_value().first()
+
+
+def retain_curve_capture(curve_id, business_date, observed_at, attempt_id, capture, *, write_guard):
+    """One bounded record; preserve each response before proceeding to the next request."""
+    from pam.jobs.models import SystemSetting
+    _knowledge_date(business_date, observed_at)
+    day = business_date.isoformat()
+
+    def save():
+        write_guard()
+        row = SystemSetting.objects.select_for_update().filter(key=_CURVE_CAPTURE_KEY).first()
+        prior = row.value if row else None
+        if prior and prior['business_date'] > day:
+            return False
+        if prior and prior['attempt_id'] == attempt_id:
+            if prior['business_date'] != day:
+                raise ValueError('YIELD_CAPTURE_DATE_INVALID')
+            if prior['curves'].get(curve_id) == capture:
+                return True
+            value = prior
+        else:
+            value = {'attempt_id': attempt_id, 'business_date': day, 'curves': {}}
+        value['curves'][curve_id] = capture
+        if row is None:
+            SystemSetting.objects.create(key=_CURVE_CAPTURE_KEY, value=value)
+        else:
+            row.value = value
+            row.version += 1
+            row.save(update_fields=['value', 'version', 'updated_at'])
+        return True
+
+    return run_short_write(save, idempotent=True, max_attempts=2)
 
 
 def current_benchmark(on_date):

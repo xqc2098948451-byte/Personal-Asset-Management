@@ -2,6 +2,7 @@
 from contextlib import closing
 from contextvars import ContextVar
 from dataclasses import dataclass
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -232,7 +233,9 @@ def _bounded_snapshot(source, destination, reserve):
 
 def _publish_record(record, staging, root, manifest):
     raw = personal.canonical(manifest)
-    if len(raw) > personal.MAX_MANIFEST_BYTES:
+    manifest_limit = (personal.MAX_MARKET_MANIFEST_BYTES if manifest['component'] == 'MARKET_LATEST'
+                      else personal.MAX_MANIFEST_BYTES)
+    if len(raw) > manifest_limit:
         raise BackupInvalid('Split manifest byte bound exceeded.')
     _write(staging / 'manifest.json', raw)
     record.manifest_sha256 = hashlib.sha256(raw).hexdigest()
@@ -263,10 +266,13 @@ def _project_split(source, database, primary, market, capacity, profile):
         from .postgresql_split import SCHEMA_SCRATCH_BYTES, create_restore_schema, postgresql_snapshot
 
         capacity.check(SCHEMA_SCRATCH_BYTES)
-        with postgresql_snapshot(connection) as (snapshot, cutoff):
-            primary.snapshot_at = market.snapshot_at = cutoff
-            tables = personal.projection(snapshot)
-            market_contract, projection = _market_projection(snapshot, cutoff.isoformat(), tables, profile)
+        try:
+            with postgresql_snapshot(connection) as (snapshot, cutoff):
+                primary.snapshot_at = market.snapshot_at = cutoff
+                tables = personal.projection(snapshot)
+                market_contract, projection = _market_projection(snapshot, cutoff.isoformat(), tables, profile)
+        finally:
+            connection.close()
         schema_hash = create_restore_schema(database, tables, snapshot.migrations)
         raw, manifest = split_export._personal_package(tables, snapshot.migrations, schema_hash,
             snapshot.digest(schema_hash), primary, source_backend='postgresql')
@@ -285,7 +291,7 @@ def _project_split(source, database, primary, market, capacity, profile):
     return raw, manifest, tables, market_contract, projection
 
 
-def create_split_backup(store, package_root, *, owner=None, profile=None):
+def create_split_backup(store, package_root, *, owner=None, profile=None, check_daily_peak=False):
     """Both components derive from one database snapshot under one body lease.
 
     PERSONAL's independent format and standalone restore gate remain unchanged.
@@ -318,17 +324,11 @@ def create_split_backup(store, package_root, *, owner=None, profile=None):
             # creation; the fixed read view below also accounts for WAL growth.
             if connection.vendor == 'sqlite':
                 capacity.check(source.stat().st_size)
-            for record in (primary, market):
-                directory = Path(tempfile.mkdtemp(prefix=f'.partial-{record.pk.hex}-', dir=root))
-                os.chmod(directory, 0o700)
-                staging.append(directory)
             with tempfile.TemporaryDirectory(prefix=f'.snapshot-{primary.pk.hex}-', dir=root) as scratch:
                 database = Path(scratch) / 'source.sqlite3'
                 personal_raw, pm, personal_tables, market_contract, selection = _project_split(
                     source, database, primary, market, capacity, profile)
                 tables, vector, exceptions, projection = selection
-                if connection.vendor == 'postgresql':
-                    database.unlink()  # trusted empty schema, no source rows
                 payload = dict(format=personal.FORMAT, component='MARKET_LATEST', snapshot_id=str(primary.pk), tables=tables)
                 raw = personal.canonical(payload)
                 if len(raw) > contract.MAX_MARKET_BYTES:
@@ -361,14 +361,29 @@ def create_split_backup(store, package_root, *, owner=None, profile=None):
                 if 'source_backend' in pm:
                     mm['source_backend'] = pm['source_backend']
                 mm_raw = personal.canonical(mm)
-                if len(pm_raw) > personal.MAX_MANIFEST_BYTES or len(mm_raw) > personal.MAX_MANIFEST_BYTES:
-                    raise BackupInvalid('Split manifest byte bound exceeded.')
+                if len(pm_raw) > personal.MAX_MANIFEST_BYTES:
+                    raise BackupInvalid('PERSONAL manifest byte bound exceeded.')
+                if len(mm_raw) > personal.MAX_MARKET_MANIFEST_BYTES:
+                    raise BackupInvalid('MARKET_LATEST manifest byte bound exceeded.')
                 # Both JSON documents and manifests now have their exact sizes;
                 # every selected body already has validated snapshot metadata.
                 # Reserve the complete remaining write set before its first byte.
-                capacity.reserve(len(personal_raw) + len(raw) + total_body_bytes + len(pm_raw) + len(mm_raw))
+                package_bytes = len(personal_raw) + len(raw) + total_body_bytes + len(pm_raw) + len(mm_raw)
+                if connection.vendor == 'postgresql':
+                    if check_daily_peak:
+                        from .retirement import reserve_daily_publication_peak
+
+                        reserve_daily_publication_peak(database, personal_tables, tables, pm, mm,
+                            package_bytes=package_bytes, check=capacity.check)
+                    database.unlink()  # trusted empty schema, no source rows
+                capacity.reserve(package_bytes)
+                for record in (primary, market):
+                    directory = Path(tempfile.mkdtemp(prefix=f'.partial-{record.pk.hex}-', dir=root))
+                    os.chmod(directory, 0o700)
+                    staging.append(directory)
                 _write(staging[0] / 'personal.json', personal_raw)
                 _write(staging[1] / 'market.json', raw)
+                del personal_raw, raw
                 for identity, info in bodies.items():
                     data = store.read(identity)
                     if len(data) != info['size'] or hashlib.sha256(data).hexdigest() != identity:
@@ -409,7 +424,7 @@ _MANIFEST_FIELDS = frozenset(('format component schema_version copy_scope indepe
 def _load_market(record, package, personal_record, pm, personal_tables):
     from .schema_compat import trusted_migrations,REFERENCE_MIGRATION
     _regular(package / 'manifest.json')
-    raw, manifest = _read_json(package / 'manifest.json', personal.MAX_MANIFEST_BYTES)
+    raw, manifest = _read_json(package / 'manifest.json', personal.MAX_MARKET_MANIFEST_BYTES)
     contract = _contract_for_version(manifest.get('schema_version') if type(manifest) is dict else None)
     fields = _MANIFEST_FIELDS | {'source_backend'} if pm.get('source_backend') == 'postgresql' else _MANIFEST_FIELDS
     if (type(manifest) is not dict or set(manifest) != fields or
@@ -490,7 +505,13 @@ def _load_market(record, package, personal_record, pm, personal_tables):
         if len(data) != expected_bodies[identity]['size'] or hashlib.sha256(data).hexdigest() != identity:
             raise RestoreInvalid('MARKET_LATEST body changed during source validation.')
         return data
-    contract.validate_body_provenance(tables, read_verified_body, manifest['snapshot_at'])
+    if contract.SCHEMA_VERSION == 2:
+        from .fund_returns import archive_policy_context
+
+        with archive_policy_context(personal_tables, datetime.fromisoformat(manifest['snapshot_at'])):
+            contract.validate_body_provenance(tables, read_verified_body, manifest['snapshot_at'])
+    else:
+        contract.validate_body_provenance(tables, read_verified_body, manifest['snapshot_at'])
     _validate_projection(manifest, tables, personal_tables)
     if contract.SCHEMA_VERSION == 2:
         from .schema_compat import YIELD_RUNTIME_MIGRATION

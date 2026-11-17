@@ -228,7 +228,11 @@ def check_job_scope(profile, context, operation):
             started_at__gte=day, started_at__lt=day + timedelta(days=1)).count()
         if attempts > profile.sources['nav_max_runs_per_local_day']:
             raise ValueError('Trial NAV daily attempt budget exhausted.')
-    run_short_write(lambda: _check_context(context))
+    if connection.vendor == 'postgresql':
+        from .scheduler import check_context_readonly
+        check_context_readonly(context)
+    else:
+        run_short_write(lambda: _check_context(context))
 
 
 def _configured_freshness(day, at, parameters, scope):
@@ -387,9 +391,11 @@ def _same_inputs(owner_id, config):
     manifest = json.loads(run.input_manifest)
     if config.get('financial_state_enabled'):
         from pam.calculation.bonds.presentation import POLICY as presentation_policy
+        from pam.calculation.liabilities import POLICY as liability_forecast_policy
         # A code-policy change is not a market/account generation change. Do
         # not let a matching business token preserve a pre-policy output run.
-        if manifest.get('bond_presentation_policy') != presentation_policy:
+        if (manifest.get('bond_presentation_policy') != presentation_policy or
+                manifest.get('liability_forecast_policy') != liability_forecast_policy):
             return False
     from .collection_scope import enabled
     if enabled():

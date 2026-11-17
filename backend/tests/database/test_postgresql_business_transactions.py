@@ -28,6 +28,76 @@ def in_separate_connection(operation):
         connections.close_all()
 
 
+def test_postgresql_blocker_diagnostic_correlates_writer_pid(postgresql, capsys):
+    import json
+    from pam.core.transactions import run_short_write
+
+    holding, release = Event(), Event()
+
+    def holder():
+        holding.set()
+        assert release.wait(4)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(in_separate_connection, lambda: run_short_write(holder, operation="test_holder"))
+        try:
+            if not holding.wait(2) and first.done():
+                first.result()
+            assert holding.wait(2)
+            second = pool.submit(in_separate_connection, lambda: run_short_write(lambda: None, operation="test_waiter"))
+            with pytest.raises(TimeoutError):
+                second.result(timeout=.35)
+        finally:
+            release.set()
+        first.result(timeout=2)
+        second.result(timeout=2)
+
+    events = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
+    held = next(event for event in events if event["phase"] == "writer_hold")
+    waited = next(event for event in events if event["phase"] == "writer_lock")
+    assert held["operation"] == "test_holder"
+    assert waited["operation"] == "test_waiter"
+    assert waited["blocker_pid"] == held["backend_pid"]
+    assert waited["blocker_operation_id"] == held["operation_id"]
+
+
+def test_worker_readonly_context_does_not_take_the_writer_lock(postgresql, monkeypatch):
+    from types import SimpleNamespace
+
+    from pam.core.transactions import run_short_write
+    from pam.jobs import lease, scheduler
+
+    holding, release = Event(), Event()
+
+    def holder():
+        holding.set()
+        assert release.wait(4)
+
+    def check(context):
+        with connection.cursor() as cursor:
+            cursor.execute("SHOW transaction_read_only")
+            assert cursor.fetchone() == ("on",)
+        return context
+
+    token = object()
+    context = SimpleNamespace(token=token)
+    def check_lease(value):
+        assert value is token
+        check(context)
+
+    monkeypatch.setattr(lease, "check_fence", check_lease)
+    monkeypatch.setattr(scheduler, "_read_context", check)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(in_separate_connection, lambda: run_short_write(holder))
+        try:
+            assert holding.wait(2)
+            reader = pool.submit(in_separate_connection, lambda: scheduler.check_context_readonly(context))
+            assert reader.result(timeout=2) is context
+        finally:
+            release.set()
+        first.result(timeout=2)
+
+
 def test_controlled_writes_serialize_and_rollback_releases_the_lock(postgresql):
     from pam.core.transactions import require_short_write_transaction, run_short_write
 

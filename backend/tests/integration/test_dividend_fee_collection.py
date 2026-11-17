@@ -188,6 +188,58 @@ def test_conflicting_same_day_documents_cannot_choose_an_arbitrary_rate(env, set
     assert FundReturnResult.objects.filter(status='FAILED', evidence__isnull=False).count() == 2
 
 
+@pytest.mark.parametrize('download_fails', [False, True])
+def test_distinct_class_failure_does_not_block_verified_sibling(env, setup_collector, monkeypatch, download_fails):
+    from pam.market.fund_return_models import FundReturnResult
+    collector, row, revisions = setup_collector
+    sibling = dict(row, uploadInfoId=1549482, reportName=row['reportName'].replace('联接A', '联接C'))
+    broken = b'failed to load the PDF' if download_fails else b'%PDF-unreadable'
+    reader = Reader({'009051': [row, sibling]}, {1549482: broken})
+    parse = collector.extract_pdf
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: 'unreadable' if body == broken else parse(body))
+    run(collector, env, reader)
+    assert {code: fee['comprehensive_rate'] for code, fee in revisions.items()} == {'009051': '0.2'}
+    assert FundReturnResult.objects.filter(status='FAILED').exists()
+
+
+@pytest.mark.parametrize('missing_heading', [False, True])
+def test_reparses_stored_combined_fee_without_downloading_its_pdf(env, setup_collector, monkeypatch, missing_heading):
+    import re
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.dividend_data_store import publish_revision
+    from pam.market.dividend_fee_parser import COMPREHENSIVE_PARSER_VERSION, COMPREHENSIVE_V2, parse_fee
+    from pam.market.dividend_live_nav import catalog
+    from pam.market.fund_return_store import archive_evidence
+    collector, _, _ = setup_collector
+    scope = catalog()
+    codes = ('020456', '020457', '024611')
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(parents={'020456': {}},
+        shares={code: scope['shares'][code] for code in codes}))
+    source = next(row for row in json.loads((FIXTURES / 'provenance.json').read_text(encoding='utf-8'))['records']
+                  if row['code'] == '020456')
+    text = (FIXTURES / '020456.txt').read_text(encoding='utf-8')
+    if missing_heading:
+        text = re.sub(r'平安上证红利低波动指数\s+A(?=\s+基金运作综合费率)', '未标注份额', text)
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: text)
+    monkeypatch.setattr(collector, 'publish_revision', publish_revision)
+    original = archive_evidence(body=b'%PDF-stored', url=source['document_url'], captured_at=SLOT,
+                                store=env['store'], write_guard=lambda: None)
+    for code in codes:
+        payload = parse_fee(code, text, row=source['row'], body_sha256=original.body_id,
+            legacy=not missing_heading, parser_version=COMPREHENSIVE_V2 if missing_heading else None)
+        publish_revision('FEE', code, payload, original, observed_at=SLOT)
+    reader = Reader({'020456': []})
+    run(collector, env, reader, parents=('020456',))
+    assert all(kind != 'document' for kind, _, _ in reader.calls)
+    expected = {'020457': '1.07', '024611': '0.77'}
+    if not missing_heading:
+        expected['020456'] = '0.67'
+    assert DividendDataRevision.objects.count() == len(codes) + len(expected)
+    version = COMPREHENSIVE_PARSER_VERSION if missing_heading else COMPREHENSIVE_V2
+    assert {r.key: r.payload['comprehensive_rate'] for r in DividendDataRevision.objects.filter(
+        payload__comprehensive_parser_version=version)} == expected
+
+
 def test_duplicate_full_scope_slot_cannot_rotate_into_a_second_parent_batch(env, setup_collector, monkeypatch):
     collector, _, _ = setup_collector
     complete = collector.catalog()

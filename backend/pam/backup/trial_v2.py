@@ -416,15 +416,19 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
     postgresql = connection.vendor == 'postgresql'
     if postgresql:
         from pam.config.postgresql_preflight import verify_limited_database
+        from pam.config.trial_resource_policy import install_postgresql_storage_policy
         from pam.jobs.postgresql_runtime import verify_trial_database
 
         verify_trial_database(profile, require_scheduler=False)
         verify_limited_database(component='backup')
+        install_postgresql_storage_policy(profile.config_root)
         database = Path(profile.db_path)  # stable local backup process lock
     else:
         database = _database_binding(profile)
     owner = get_user_model().objects.get(pk=profile.synthetic_owner_id)
-    packages, restores = (_safe_root(profile.backup[k]) for k in ('package_root', 'restore_root'))
+    from pam.config.trial_v2 import backup_paths
+
+    packages, restores = map(_safe_root, backup_paths(profile, postgresql=postgresql))
     reports = _safe_root(profile.monitor['report_root'])
     roots = (packages, restores, reports)
     if any(a == b or a.is_relative_to(b) or b.is_relative_to(a) for i, a in enumerate(roots) for b in roots[i+1:]):
@@ -451,7 +455,7 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
         carried_check = verified_encrypted_history(profile, prior.get('last_encrypted_check')) if prior else None
         check = carried_check if previous else None
         current = _existing(packages, owner)
-        legacy_day = prior and previous is None and prior['local_day'] == local_day()
+        legacy_day = not postgresql and prior and previous is None and prior['local_day'] == local_day()
         pending = (None if verify_existing or legacy_day or (previous and previous['local_day'] == local_day())
             else _recoverable_local_day_pair(packages, owner, backend='postgresql' if postgresql else None))
         # Original primitives acquire their own non-reentrant body lock once.
@@ -505,7 +509,8 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                         verify_trial_database(profile, require_scheduler=False)
                     else:
                         _database_binding(profile)
-                    result = create_split_backup(store, packages, owner=owner, profile=profile)
+                    result = create_split_backup(store, packages, owner=owner, profile=profile,
+                        check_daily_peak=postgresql)
                     diagnostics.enter('ENCRYPT_PERSONAL')
                     encrypt_split_package(result.personal_record, packages, profile.backup['recipient'], age_executable=executable)
                     diagnostics.enter('ENCRYPT_MARKET')
@@ -576,7 +581,8 @@ def run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_exist
             failure = dict(schema_version=2,
                 kind='PAMTrialBackupFailureV2', scope_sha256=profile.scope_sha256,
                 rc_manifest_sha256=profile.rc_manifest_sha256, failed_at=timezone.now().isoformat(),
-                category=exc.category if isinstance(exc, TrialBackupError) else 'TRIAL_SPLIT_BACKUP_FAILED')
+                category=exc.category if isinstance(exc, TrialBackupError) else 'TRIAL_SPLIT_BACKUP_FAILED',
+                phase=diagnostics.phase)
             if connection.vendor == 'postgresql':
                 failure['database_backend'] = 'postgresql'
             atomic_private_json(reports / 'trial-backup-v2-failure.json', failure)

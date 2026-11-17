@@ -1,0 +1,29 @@
+{
+  "environment": "NON_PRODUCTION_TRIAL",
+  "observation_mode": "READ_ONLY",
+  "failed_operation": {
+    "scheduled_asia_shanghai": "2026-11-15T03:10:00+08:00",
+    "stage": "VERIFY_AND_PUBLISH",
+    "category": "TRIAL_PRIVATE_WRITE_PEAK_CAPACITY",
+    "personal_and_market_ciphertexts_present": true,
+    "combined_restore_published": false
+  },
+  "retained_pair_capacity_replay": {
+    "restore_schema_matches": true,
+    "approved_private_limit_bytes": 12884901888,
+    "available_private_bytes": 429371908,
+    "required_reservation_bytes": 1970207126,
+    "additional_private_bytes_needed": 1540835218
+  },
+  "poller_verification": {
+    "observed_asia_shanghai": "2026-11-15T09:46:17+08:00",
+    "old_entrypoint_delegates_to_postgresql": true,
+    "postgresql_readonly_verified": true,
+    "scheduler_manifest_verified": true
+  },
+  "local_postgresql_rehearsal": {
+    "synthetic_data": true,
+    "reserve_refusal_before_package_artifacts": "PASS",
+    "age_encryption_and_isolated_restore": "PASS"
+  }
+}

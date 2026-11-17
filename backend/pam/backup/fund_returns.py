@@ -1,7 +1,9 @@
 """Report comparison projection closure; references resolve inside the archive."""
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from decimal import Decimal
 from hashlib import sha256
+import json
 from uuid import UUID
 from .restore import RestoreInvalid
 
@@ -77,8 +79,11 @@ def validate_objects(objects,cutoff):
 
 
 def validate_originals(objects,read_body):
-    from pam.market.fund_return_parsers import extract_report_pdf,parse_domestic_report,parse_us_factsheet,parse_fx_endpoint
+    from pam.market.fund_return_parsers import (
+        extract_report_pdf, parse_domestic_report, parse_us_factsheet, parse_fx_endpoint, parse_qqqm_growth,
+    )
     from pam.market.fund_return_contracts import share_scope
+    from pam.market.fund_return_store import QQQM_GROWTH_URL
     texts={};parsed={}
     for row in objects['market_fundreturninput'].values():
         body=read_body(row.evidence.body_id)
@@ -86,13 +91,28 @@ def validate_originals(objects,read_body):
         if row.kind=='FX':
             if row.payload!=parse_fx_endpoint(body,row.identity):raise RestoreInvalid('Fund return FX original differs')
             continue
-        if row.evidence.body_id not in texts:texts[row.evidence.body_id]=extract_report_pdf(body)
-        key=(row.kind,row.evidence.body_id,row.period)
-        if key not in parsed:
-            if row.kind=='DOMESTIC':
-                parent=share_scope()[row.identity]['parent_code']
-                parsed[key]={r['share_code']:r for r in parse_domestic_report(parent,row.period,texts[row.evidence.body_id])}
-            else:parsed[key]=parse_us_factsheet(row.identity,row.period,texts[row.evidence.body_id])
-        value=parsed[key][row.identity] if row.kind=='DOMESTIC' else parsed[key]
-        if value['nav_return_pct']!=row.payload['nav_return_pct'] or value['reason']!=row.payload.get('reason'):
+        if row.evidence.request_url == QQQM_GROWTH_URL:
+            value = parse_qqqm_growth(row.period, json.loads(body, parse_float=Decimal),
+                                      observed_on=row.observed_at.date())
+        else:
+            body_id = row.evidence.body_id
+            parent = share_scope()[row.identity]['parent_code'] if row.kind == 'DOMESTIC' else row.identity
+            key = (row.kind, body_id, parent, row.period)
+            if key not in parsed:
+                if body_id not in texts:
+                    texts[body_id] = extract_report_pdf(body)
+                if row.kind == 'DOMESTIC':
+                    parsed[key] = {r['share_code']: r for r in parse_domestic_report(parent, row.period, texts[body_id])}
+                else:
+                    parsed[key] = parse_us_factsheet(row.identity, row.period, texts[body_id])
+            value = parsed[key][row.identity] if row.kind == 'DOMESTIC' else parsed[key]
+        original_reason = row.payload.get('reason')
+        replay_reason = value['reason']
+        # The original parser used one code for both of these missing-return
+        # outcomes. Preserve its historical record and still compare the value.
+        legacy_missing = (row.kind == 'DOMESTIC' and original_reason == 'FULL_PERIOD_RETURN_MISSING'
+                          and replay_reason in {'REPORT_PERIOD_NOT_COVERED', 'REPORT_TABLE_LAYOUT_UNSUPPORTED'}
+                          and value['nav_return_pct'] is None)
+        if value['nav_return_pct'] != row.payload['nav_return_pct'] or (
+                replay_reason != original_reason and not legacy_missing):
             raise RestoreInvalid('Fund return performance original differs')

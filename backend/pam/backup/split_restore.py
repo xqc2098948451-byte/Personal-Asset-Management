@@ -115,7 +115,7 @@ def _load(record, package):
         raise RestoreInvalid('PERSONAL source binding is invalid.')
     if type(manifest['files']) is not dict or set(manifest['files']) != {'personal.json'}:
         raise RestoreInvalid('PERSONAL path allowlist differs.')
-    raw, payload = _read_json(package / 'personal.json', contract.MAX_PERSONAL_BYTES)
+    raw, payload = _read_json(package / 'personal.json', contract.personal_byte_limit(manifest.get('source_backend')))
     file_info = manifest['files']['personal.json']
     if (type(file_info) is not dict or set(file_info) != {'sha256', 'size'} or
             type(file_info['size']) is not int or file_info['size'] != len(raw) or

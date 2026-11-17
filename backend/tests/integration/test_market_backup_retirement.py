@@ -36,6 +36,34 @@ def publish(m, result, packages, restores, e, name, previous=None, **kwargs):
         owner=e['owner'], expected_previous=previous, **kwargs)
 
 
+def test_postgresql_daily_capacity_includes_packages_ciphertext_and_restore(tmp_path, monkeypatch):
+    from pam.backup.trial import TrialBackupError
+
+    m = api()
+    packages, restores = roots(tmp_path)
+    schema = tmp_path / 'schema.sqlite3'
+    with sqlite3.connect(schema):
+        pass
+    plan = {'combined_database': 1000}
+    primary = {'files': {'personal.json': {'size': 100}}, 'component': 'PERSONAL', 'source_backend': 'postgresql'}
+    market = {'files': {'market.json': {'size': 200}, 'bodies/a': {'size': 300}},
+              'component': 'MARKET_LATEST', 'source_backend': 'postgresql', 'bodies': {'a': {'size': 300}}}
+    monkeypatch.setattr(m, '_restore_capacity_plan', lambda *args, **kwargs: plan)
+    estimates = iter((400, 800))
+    monkeypatch.setattr(m, 'encryption_write_peak', lambda manifest: next(estimates), raising=False)
+    seen = []
+
+    def reject(size):
+        seen.append(size)
+        raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
+
+    with pytest.raises(TrialBackupError, match='TRIAL_PRIVATE_WRITE_PEAK_CAPACITY'):
+        m.reserve_daily_publication_peak(schema, {}, {}, primary, market,
+            package_bytes=700, check=reject)
+    assert seen == [700 + 400 + 800 + 3000 + 300 + m._MAX_JOURNAL_BYTES + 3 * m.personal.MAX_MANIFEST_BYTES]
+    assert not list(packages.iterdir()) and not list(restores.iterdir())
+
+
 def test_plaintext_producer_publish_two_phase_retire_and_personal_audit_restore(history_env, tmp_path, fake_age):
     m = api()
     e = history_env

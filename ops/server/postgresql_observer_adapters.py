@@ -12,7 +12,10 @@ def observer_source(source: bytes) -> bytes:
     source = _replace(source,
         b"(('pam.config','config'),('pam.market','market'),('pam.jobs','jobs')):",
         b"(('pam.config','config'),('pam.market','market'),('pam.jobs','jobs'),('pam.core','core')):")
+    source = _replace(source,
+        b"    validate_code_seal(runtime.BASE,runtime.checked(runtime.BASE/'rc-manifest.json'),version=2)\n", b"")
     source = _replace(source, b'    from pam.market import gold_runtime, gold_scope\n',
+        b"    validate_code_seal(runtime.BASE,runtime.checked(runtime.BASE/'rc-manifest.json'),version=2)\n"
         b'    from pam.config.postgresql_production import read_production_scope_settings\n'
         b'    from pam.market import gold_runtime, gold_scope\n')
     for alias in (b'gold_db', b'db'):
@@ -22,6 +25,23 @@ def observer_source(source: bytes) -> bytes:
         source = _replace(source, old, new)
     if b'sqlite3.connect(' in source:
         raise ValueError('Unrecognized SQLite read in the original observer launcher.')
+    source = _replace(source, b'    validate_source_database(profile)\n',
+        b'    validate_source_database(profile)\n'
+        b'    from pam.config.trial_monitor import collect_trial_status\n'
+        b'    sample = collect_trial_status(profile)\n'
+        b"    if (sample.get('database_backend') != 'postgresql' or sample.get('database') != 'OK'\n"
+        b"        or sample.get('database_integrity') != 'PASSED' or 'backup_details' not in sample\n"
+        b"        or sample.get('status') == 'STOP_REQUIRED'):\n"
+        b"        raise ValueError('POSTGRESQL_MONITOR_SAMPLE_PREFLIGHT_FAILED')\n")
+    source = _replace(source,
+        b"    assert fund_live_scope.enabled(profile)and 'django'not in sys.modules\n"
+        b"    print(json.dumps(dict(status='PASS',stdlib_only=True,fund_targets=58,profile_binding_preserved=True)))\n",
+        b"    from django.apps import apps\n"
+        b"    if not fund_live_scope.enabled(profile) or apps.ready:\n"
+        b"        raise ValueError('POSTGRESQL_OBSERVER_SCOPE_OR_ORM_STATE')\n"
+        b"    print(json.dumps(dict(status='PASS',orm_initialized=False,fund_targets=58,\n"
+        b"        profile_binding_preserved=True,database=sample['database'],\n"
+        b"        database_integrity=sample['database_integrity'],backup_status=sample['backup_details']['daily_status'])))\n")
     return source
 
 

@@ -3,6 +3,8 @@ from datetime import date
 
 from pam.accounts.financial_state import normalize_financial_state, add_months
 
+POLICY = 'LIABILITY_FORECAST_CONFIRMED_OVERDUE_SALARY_V1'
+
 
 def outstanding_principal(state):
     if state is None or not state['liabilities_confirmed']:
@@ -16,7 +18,9 @@ def net_asset_amount(gross_minor,state):
     return None if gross_minor is None or principal is None else gross_minor-principal
 
 
-def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*,settled_coupons=(),dca_budget=None):
+def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*,settled_coupons=(),dca_budget=None,policy=POLICY):
+    if policy not in (None, POLICY):
+        raise ValueError('LIABILITY_FORECAST_POLICY')
     if state is None:
         return dict(state='UNKNOWN',reason='FINANCIAL_STATE_UNSET',payments=[])
     state=normalize_financial_state(state)
@@ -58,7 +62,9 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*
         if state['include_cash']:
             salary=add_months(date(month.year,month.month,1),0).replace(day=min(state['salary_day'],
                 __import__('calendar').monthrange(month.year,month.month)[1]))
-            if 'salary_balance_month' in state and month==as_of.replace(day=1) and not state['salary_in_balance']:
+            # Only replay of a capture from before the policy used the valuation
+            # date as a replacement payroll date after an unconfirmed payday.
+            if policy is None and 'salary_balance_month' in state and month==as_of.replace(day=1) and not state['salary_in_balance']:
                 salary=max(salary,as_of)
             if salary>=as_of and not (month==as_of.replace(day=1) and state['salary_in_balance']):
                 events.append((salary,1,state['salary_minor'],None,None))

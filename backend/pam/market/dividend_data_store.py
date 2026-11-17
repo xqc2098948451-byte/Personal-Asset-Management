@@ -58,11 +58,13 @@ def validate_revision(row):
             if set(s) != {'code', 'share_name', 'classification'} or not s['share_name'].endswith(data['shares'][s['code']]['share_class']):
                 raise ValueError('DIVIDEND_PROFILE_SHARE')
     elif row.kind == 'FEE':
+        from .dividend_fee_parser import COMPREHENSIVE_PARSER_VERSIONS
         if (kind != 'DOMESTIC' or row.key not in data['shares']
                 or p['catalog_row']['fundCode'] != data['shares'][row.key]['parent_code']
                 or p['document_sha256'] != row.evidence.body_id
                 or p['document_url'] != row.evidence.request_url
-                or date.fromisoformat(p['publication_date']) > row.observed_at.date()):
+                or date.fromisoformat(p['publication_date']) > row.observed_at.date()
+                or 'comprehensive_parser_version' in p and p['comprehensive_parser_version'] not in COMPREHENSIVE_PARSER_VERSIONS):
             raise ValueError('DIVIDEND_FEE_EVIDENCE')
         for field in ('comprehensive_rate', 'management_fee', 'custody_fee', 'sales_service_fee'):
             value = p.get(field)
@@ -125,11 +127,12 @@ def latest_revision(kind, key, at):
     return row
 
 
-def current_fee_payloads(at):
+def current_fee_payloads(at, *, reasons=None):
     """Last good evidence remains history; a later failed summary is not current verification."""
     from .dividend_data_models import DividendDataRevision
     from .fund_return_models import FundReturnResult
     require_utc(at)
+    scope = identity_scope()['shares']
     selected, failures, confirmed = {}, {}, {}
     for row in DividendDataRevision.objects.filter(kind='FEE', observed_at__lte=at).select_related(
             'evidence__body').order_by('-payload__publication_date', '-observed_at', '-id'):
@@ -138,19 +141,36 @@ def current_fee_payloads(at):
     for result in FundReturnResult.objects.filter(
             attempt__request_key__startswith='dividend-fee/document/', completed_at__lte=at).select_related(
                 'attempt', 'evidence').order_by('-completed_at', '-id'):
-        parent = result.attempt.request_key.split('/')[2]
+        parts = result.attempt.request_key.split('/')
+        if len(parts) not in (4, 5):
+            continue
+        parent = parts[2]
+        target = parts[4:]
         if result.status == 'FAILED':
-            failures.setdefault(parent, result.completed_at)
+            share = target[0] if len(target) == 1 and target[0] in scope and scope[target[0]]['parent_code'] == parent else None
+            failures.setdefault((parent, share), result)
         elif result.evidence is not None:
             confirmed.setdefault(result.evidence.request_url, result.completed_at)
     output = {}
-    for code, row in selected.items():
+    for code, identity in scope.items():
+        row = selected.get(code)
+        parent = identity['parent_code']
+        failed = [failures[key] for key in ((parent, None), (parent, code)) if key in failures]
+        if row is None:
+            if reasons is not None and failed:
+                reasons[code] = max(failed, key=lambda item: item.completed_at).reason
+            continue
         payload = dict(row.payload)
-        failed = failures.get(identity_scope()['shares'][code]['parent_code'])
         checked = max(row.observed_at, confirmed.get(row.evidence.request_url, row.observed_at))
-        if failed is not None and failed > checked:
+        relevant = [item for item in failed if item.completed_at > checked and not (
+            item.reason in ('FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED', 'FUND_RETURN_DIVIDEND_FEE_PUBLISH_FAILED',
+                            'FUND_RETURN_DIVIDEND_FEE_GROUP_INCOMPLETE', 'FUND_RETURN_DIVIDEND_FEE_AMBIGUOUS')
+            and item.evidence_id == row.evidence_id and row.observed_at >= item.attempt.claimed_at)]
+        if relevant:
             payload.update(comprehensive_rate=None, reason='LATEST_SUMMARY_CHECK_FAILED')
             for field in ('management_fee', 'custody_fee', 'sales_service_fee'):
                 payload[field] = None
+        if reasons is not None:
+            reasons[code] = max(relevant, key=lambda item: item.completed_at).reason if relevant else payload['reason']
         output[code] = payload
     return output

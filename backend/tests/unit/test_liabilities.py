@@ -101,3 +101,21 @@ def test_new_budget_capture_does_not_reuse_legacy_undated_salary_arrival_flag():
     assert forecast_liabilities(s,100000,0,[],date(2026,11,8))['state']=='READY'
     budget=dict(months={'2026-11':dict(application_minor=0,remaining_minor=0)})
     assert forecast_liabilities(s,100000,0,[],date(2026,11,8),dca_budget=budget)['reason']=='CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED'
+
+
+@pytest.mark.parametrize(('valuation_day', 'salary_in_balance', 'cash', 'shortfall'), [
+    (14, False, 0, 0),
+    (15, False, 0, 0),
+    (19, False, 0, 50000),
+    (19, True, 100000, 0),
+])
+def test_overdue_salary_requires_arrival_confirmation(valuation_day, salary_in_balance, cash, shortfall):
+    as_of = date(2026, 11, valuation_day)
+    s = state(as_of=as_of.isoformat(), salary_balance_month='2026-11', salary_in_balance=salary_in_balance,
+        liabilities=[debt(first_due='2026-11-20', payment_minor=50000, count=1)])
+    budget = dict(months={'2026-11': dict(application_minor=0, remaining_minor=0)})
+    result = forecast_liabilities(s, cash, 0, [], as_of, dca_budget=budget)
+    assert result['payments'][0]['shortfall_minor'] == shortfall
+    if valuation_day == 19 and not salary_in_balance:
+        previous = forecast_liabilities(s, cash, 0, [], as_of, dca_budget=budget, policy=None)
+        assert previous['payments'][0]['shortfall_minor'] == 0

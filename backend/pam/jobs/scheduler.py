@@ -122,6 +122,10 @@ def set_setting(key, value, *, expected_version=None):
 
 def _check_context(context, *, versions=True):
     assert_fence(context.token)
+    return _read_context(context, versions=versions)
+
+
+def _read_context(context, *, versions=True):
     run = JobRun.objects.select_related("definition").get(pk=context.ref.run_id)
     if (run.status != "RUNNING" or run.attempt != context.ref.attempt or run.owner != context.token.owner
             or run.fencing_generation != context.token.generation):
@@ -132,6 +136,19 @@ def _check_context(context, *, versions=True):
             raise VersionChanged("Job configuration/version binding changed.")
         _versions(run.version_bindings)
     return run
+
+
+def check_context_readonly(context):
+    """Check a collection's eligibility without reserving the business writer."""
+    from django.db import connection
+    from pam.core.transactions import read_transaction
+    from .lease import check_fence
+
+    if connection.in_atomic_block:
+        raise ValueError("Collection eligibility requires its own read snapshot.")
+    with read_transaction():
+        check_fence(context.token)
+        return _read_context(context)
 
 
 def begin_run(definition_id, scheduled_slot, token, *, versions=None, check_schedule=False, startup=False,
@@ -209,7 +226,7 @@ def commit_batch(context, batch_key, checkpoint, mutation):
         run.save(update_fields=["result", "checkpoint"])
         _check_context(context)
         return actual
-    return run_short_write(publish, idempotent=True, max_attempts=3)
+    return run_short_write(publish, idempotent=True, max_attempts=3, operation="collection_publish")
 
 
 def finish_run(context, *, succeeded, error_category="", latest_source_as_of=None, last_success_data_date=None):
@@ -355,6 +372,7 @@ class SchedulerRuntime:
         self._lock = None
         self._stop = threading.Event()
         self._heartbeat_thread = None
+        self._heartbeat_failure = None
 
     def prepare(self):
         from .health import log_event
@@ -408,6 +426,7 @@ class SchedulerRuntime:
                         retrying_lock = True
                         log_event(self.logger, 'heartbeat_failed', error_category=category, status='DEFERRED')
                         continue
+                    self._heartbeat_failure = category
                     log_event(self.logger, "heartbeat_failed", error_category=category)
                     self._stop.set()
                     if self.scheduler.running:
@@ -485,10 +504,18 @@ class SchedulerRuntime:
         self._heartbeat_thread.start()
         try:
             for job_id in JobDefinition.objects.filter(enabled=True).values_list("id", flat=True):
+                if self._stop.is_set():
+                    break
                 self._execute_pending(job_id, startup=True)
-            self.scheduler.start()
+            if not self._stop.is_set():
+                self.scheduler.start()
         finally:
             self.close()
+        self._raise_heartbeat_failure()
+
+    def _raise_heartbeat_failure(self):
+        if self._heartbeat_failure is not None:
+            raise RuntimeError(f"SCHEDULER_HEARTBEAT_{self._heartbeat_failure}")
 
     def close(self):
         from .health import log_event

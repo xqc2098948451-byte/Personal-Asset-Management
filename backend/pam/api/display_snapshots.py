@@ -158,7 +158,7 @@ def refresh_one(spec, owner_id, query, *, builder=None, at=None, force=False):
         row.build_token, row.building_until = ticket, at + timedelta(seconds=120)
         row.save(update_fields=['build_token', 'building_until'])
         return True
-    if not run_short_write(reserve):
+    if not run_short_write(reserve, operation="display_reserve"):
         return 'BUSY'
     error = ''
     try:
@@ -198,7 +198,7 @@ def refresh_one(spec, owner_id, query, *, builder=None, at=None, force=False):
         row.retry_after = None
         row.save(update_fields=fields + ['payload', 'content_hash', 'source_token', 'generated_at', 'error_code', 'retry_after'])
         return 'PUBLISHED'
-    return run_short_write(publish)
+    return run_short_write(publish, operation="display_publish")
 
 
 def connect_invalidation():

@@ -8,7 +8,7 @@ from urllib.parse import quote
 from uuid import UUID
 
 from .trial_profile import closed, digest, private_bytes, strict_json
-from .trial_v2 import hash_json
+from .trial_v2 import backup_paths, hash_json
 
 
 def _file_hash(path):
@@ -48,10 +48,20 @@ def _restore_reader(profile, *, postgresql):
         yield read
 
 
+_FAILURE_PHASES = frozenset((
+    'AUTHORIZE', 'BIND_INPUTS', 'EXECUTION_LOCKS', 'CHECK_EXECUTION_OWNERSHIP', 'CHECK_EXISTING_BACKUP',
+    'CAPACITY_PREFLIGHT', 'CHECK_CURRENT_DAY_BACKUP', 'CREATE_SPLIT_BACKUP', 'ENCRYPT_PERSONAL',
+    'ENCRYPT_MARKET', 'VERIFY_AND_PUBLISH', 'RETIRE_PREVIOUS_MARKET', 'CHECK_ENCRYPTED_RESTORE',
+    'CHECK_FINAL_CAPACITY', 'WRITE_RECEIPTS',
+))
+
+
 def read_backup_status(profile, *, now):
     result = dict(copy_scope='LOCAL_ONLY', daily_status='UNKNOWN', restore_status='DUE_IDENTITY_REQUIRED',
         last_encrypted_restore_at=None, personal_points=None, error_category=None)
     failure_at = None
+    failure_category = None
+    failure_phase = None
     try:
         from .postgresql_production import production_postgresql_selected
 
@@ -64,9 +74,17 @@ def read_backup_status(profile, *, now):
             if (failed.get('kind') == 'PAMTrialBackupFailureV2' and failed.get('database_backend') == backend
                 and failed.get('scope_sha256') == profile.scope_sha256
                 and failed.get('rc_manifest_sha256') == profile.rc_manifest_sha256):
-                failure_at = datetime.fromisoformat(failed['failed_at'])
-                if not failure_at <= now:
-                    failure_at = None
+                instant = datetime.fromisoformat(failed['failed_at'])
+                if instant.utcoffset() is not None and instant <= now:
+                    from .trial_backup_outcome import SAFE_REFUSALS
+
+                    failure_at = instant
+                    category = failed.get('category')
+                    failure_category = (category if type(category) is str and category in SAFE_REFUSALS
+                                        else 'TRIAL_SPLIT_BACKUP_FAILED')
+                    phase = failed.get('phase')
+                    if type(phase) is str and phase in _FAILURE_PHASES:
+                        failure_phase = phase
         report_raw=private_bytes(root / 'trial-backup-v2.json', max_bytes=4*1024*1024)
         report = strict_json(report_raw)
         from .trial_sources import carried_backup_report,is_all_confirmed
@@ -87,7 +105,7 @@ def read_backup_status(profile, *, now):
         current = report['current']
         revision = current['revision_sha256']
         digest(revision)
-        packages = Path(profile.backup['package_root'])
+        packages, _ = backup_paths(profile, postgresql=postgresql)
         pointer = strict_json(private_bytes(packages / '.market-current/current.json'))
         value = strict_json(private_bytes(packages / '.market-current' / (revision + '.json'), max_bytes=4*1024*1024))
         if pointer != {'revision_sha256': revision} or hash_json(value) != revision or dict(value, revision_sha256=revision) != current:
@@ -132,8 +150,10 @@ def read_backup_status(profile, *, now):
         result['daily_status'] = 'CURRENT' if daily <= now < daily + timedelta(seconds=profile.backup['daily_interval_seconds'] + 3600) else 'OVERDUE'
         result['personal_points'] = report['personal_points']
         if failure_at and completed <= failure_at:
-            result.update(daily_status='FAILED', error_category='TRIAL_SPLIT_BACKUP_FAILED')
+            result.update(daily_status='FAILED', error_category=failure_category)
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error):
         result.update(daily_status='FAILED' if failure_at else 'UNKNOWN', restore_status='UNKNOWN',
-            error_category='TRIAL_SPLIT_BACKUP_FAILED' if failure_at else None)
+            error_category=failure_category if failure_at else None)
+    if result['daily_status'] == 'FAILED' and failure_phase:
+        result['phase'] = failure_phase
     return result

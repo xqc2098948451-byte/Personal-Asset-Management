@@ -1,0 +1,201 @@
+{
+  "environment": "NON_PRODUCTION_TRIAL",
+  "release": {
+    "phase": "apply",
+    "ref": "18451961a25c9a78",
+    "roles": {
+      "backup": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-4fbafef29083d87c-backup-diagnostics-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d-27afb03b-5095-4558-913d-ac5a502a2898",
+        "old_sha256": "b9ffd48d397b1f26eba9cdf91712b3557b36bb8f672ce155f65b6725a0c0997c",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-bab3098222ab8bcc-backup-diagnostics-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d-27afb03b-5095-4558-913d-ac5a502a2898",
+        "sha256": "796043204902a68f6e25f2b599bbb8e89f73aa272c0cb7086df41bc6df196c2c"
+      },
+      "backup_dependency": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-7db6aa108261f893-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "old_sha256": "c862a25f7b8383f951d7dc3e61dfeafd740234c5f80615cded09d48d04c15208",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-3d64797935cd0979-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "f8357c68feafc62f98066783bf604131d38590ff50445a7068a2087debe3b4a7"
+      },
+      "display_snapshots": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-5a12ecd37fa563c6-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "old_sha256": "ded5e026d4f1200eafee07b47de8557273ae730ae7baae48d3824588fb4b83b6",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-295fc40f77e679b8-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "d54251470a3988d128bb03cfc29699b54988c0c160840e4735eb082024200d62"
+      },
+      "intraday_reference": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-site-r4-intraday-4656f549afafaa31f2181aae0db3d35d47fdffeb",
+        "old_sha256": "bc6f46b2b18de6b358537c04a05eb971e35f19351266d955f8b7052ca92251aa",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-site-abc-a0a71de98c1c63aa-intraday-4656f549afafaa31f2181aae0db3d35d47fdffeb",
+        "sha256": "7ea046bce118eb85f039424bbe81d3ee06c7263748d2cfdeeda485e5502aa38c"
+      },
+      "monitor": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-site-backup-a508d935848a06ec-observer-5fcad988b934889d2cdd821b1320d00ccf2fb027",
+        "old_sha256": "8576d03d797cbe22fbbb9f86058c2755590be648ad10c19c1898e33cce2df2f7",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-site-backup-50900e4d6db87d95-observer-5fcad988b934889d2cdd821b1320d00ccf2fb027",
+        "sha256": "b0b19e57b0005649e96b0ac81f3cd0dc6838528d859ae9ddc42d11d6f0c3014c"
+      },
+      "scheduler": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-2cca52739f77608d-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "old_sha256": "84a17148250dcf4c814a30ae0219c6a7d7285de5cff19d8b759120b67eda700c",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-f302bf3b8b656131-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "ded8598f290c63bb5a7fee6228107dc31e84abc9a1d58cd5baf17603ade25e11"
+      },
+      "web": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-4fbafef29083d87c-web-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d",
+        "old_sha256": "fada3b76228f634a3d7734f66a45e5fcf4348f2f9e9ec3bf56dfc9b78630c8cf",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-a540ce12f4788bcc-web-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d",
+        "sha256": "4a38e83c0c695209c9183b2619214192907b1da4853135d2e99cc708d87f2d24"
+      }
+    },
+    "postgresql": {
+      "guard_count": 684,
+      "body_sha256": "9ec8b299415ca5288b7f95e443743e6ecd69053a366d262c97faf8814f3a4f46",
+      "function": "pam_guard_rule_c5e7ab6e4990a32bcce19951"
+    },
+    "prior_generation": 136,
+    "generation": 137,
+    "lease_current": true,
+    "https": "alive"
+  },
+  "readback_at": "2026-11-17T18:44:51.389137+08:00",
+  "tests": {
+    "targeted_passed": 15,
+    "full_suite_rerun": false,
+    "predicate_changed_fields_rejected": 10
+  },
+  "original_isolated_replacement_seconds": 32.946,
+  "original_quote_side_insert_seconds": 26.524,
+  "isolated_postgresql": {
+    "mode": "native",
+    "rows": 223,
+    "sides": 446,
+    "results": {
+      "initial": {
+        "pointers_select": 1,
+        "snapshot_manifest_reads": 0,
+        "query_count": 82,
+        "write_transaction_seconds": 1.264,
+        "heartbeat_failures": [],
+        "heartbeat_max_wait_seconds": 1.272,
+        "top_sql": [
+          [
+            "INSERT INTO market_bondquoteside",
+            7,
+            0.746
+          ],
+          [
+            "INSERT INTO market_bondquotecurrent",
+            7,
+            0.178
+          ],
+          [
+            "INSERT INTO market_bondquotesnapshot",
+            1,
+            0.136
+          ],
+          [
+            "INSERT INTO market_bondquotepublication",
+            1,
+            0.008
+          ],
+          [
+            "SELECT market_bondquotecurrent",
+            1,
+            0.006
+          ],
+          [
+            "SELECT market_bondquoteside",
+            3,
+            0.004
+          ],
+          [
+            "SELECT market_retentionpin",
+            2,
+            0.002
+          ],
+          [
+            "SELECT",
+            19,
+            0.002
+          ],
+          [
+            "SELECT market_bondquoterefreshstate",
+            2,
+            0.001
+          ]
+        ]
+      },
+      "replacement": {
+        "pointers_select": 1,
+        "snapshot_manifest_reads": 0,
+        "query_count": 79,
+        "write_transaction_seconds": 1.175,
+        "heartbeat_failures": [],
+        "heartbeat_max_wait_seconds": 1.181,
+        "top_sql": [
+          [
+            "INSERT INTO market_bondquoteside",
+            7,
+            0.653
+          ],
+          [
+            "UPDATE market_bondquotecurrent",
+            7,
+            0.14
+          ],
+          [
+            "INSERT INTO market_bondquotesnapshot",
+            1,
+            0.126
+          ],
+          [
+            "INSERT INTO market_bondquotepublication",
+            1,
+            0.007
+          ],
+          [
+            "SELECT market_bondquotesnapshot",
+            9,
+            0.005
+          ],
+          [
+            "SELECT market_bondquoteside",
+            3,
+            0.003
+          ],
+          [
+            "SELECT market_bondquotecurrent",
+            1,
+            0.002
+          ],
+          [
+            "SELECT",
+            19,
+            0.002
+          ],
+          [
+            "UPDATE market_bondquoterefreshstate",
+            1,
+            0.001
+          ]
+        ]
+      },
+      "unchanged_reused": true,
+      "rollback_preserved_previous": true
+    }
+  },
+  "next_abc_slot_utc": "2026-11-18 01:30:00+00:00",
+  "natural_abc_verification": "PENDING",
+  "source_requests_by_controller": 0,
+  "manual_backup": false,
+  "post_deployment": {
+    "independent_monitor": {
+      "sampled_at": "2026-11-17T18:46:39.103737+08:00",
+      "database": "OK",
+      "database_integrity": "PASSED",
+      "lease": "CURRENT",
+      "tls_alive": "ALIVE"
+    },
+    "backup_and_restore_sealed_graph": "PASS"
+  }
+}

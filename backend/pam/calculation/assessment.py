@@ -279,7 +279,9 @@ def calculate(capture):
         balance=cashflow.get('balance')
         fixed=allocation.monthly_fixed_expense.value
         financial=forecast_liabilities(state,None if balance is None else int(balance*100),
-            None if fixed is None else int(fixed*100),flows,ctx.valuation_date,settled_coupons=p.get('settled_bond_coupons',()),dca_budget=p.get('dca_budget'))
+            None if fixed is None else int(fixed*100),flows,ctx.valuation_date,
+            settled_coupons=p.get('settled_bond_coupons',()),dca_budget=p.get('dca_budget'),
+            policy=p.get('liability_forecast_policy'))
         financial.update(financial_state_id=None if snapshot is None else snapshot['id'],
             valuation_date=ctx.valuation_date.isoformat(),cashflow_date_basis='CONTRACTUAL_UNADJUSTED_ESTIMATE')
     assessed_goal = assess_goal(ctx, allocation, GoalDefinition(ctx.strategy_version_ref, **goal),current_assets=net)

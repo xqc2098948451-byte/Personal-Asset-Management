@@ -33,7 +33,7 @@ def _personal_package(tables, applied, schema_hash, source_hash, record, *, sour
     payload = dict(format=contract.FORMAT, component='PERSONAL',
         snapshot_id=str(record.pk), tables=tables)
     raw = contract.canonical(payload)
-    if len(raw) > contract.MAX_PERSONAL_BYTES:
+    if len(raw) > contract.personal_byte_limit(source_backend):
         raise BackupInvalid('PERSONAL byte bound exceeded.')
     personal_hash = hashlib.sha256(raw).hexdigest()
     manifest = dict(format=contract.FORMAT, component='PERSONAL',

@@ -1,0 +1,28 @@
+{
+  "environment": "NON_PRODUCTION_TRIAL",
+  "release": "22f8820b48dd8cd5",
+  "plan_sha256": "8bf37bef213d62c8e08fc7ee6b0725f689f539fe01dd3484fa04677fab3ea026",
+  "first_cutover": {
+    "release": "3c356ed97e7106cc",
+    "status": "PRECHECK_TIMEOUT",
+    "prior_runtime_verified": true
+  },
+  "deployed": {
+    "active": ["web", "caddy", "postgresql", "scheduler", "display-account", "display-public", "display-system"],
+    "active_timers": ["expiry", "monitor", "storage", "daily-backup", "intraday-reference"],
+    "checked_routes": 24,
+    "backup_replay_module_binding": "VERIFIED",
+    "lease_generation": 129,
+    "lease_current": true,
+    "stop_requested": false,
+    "equity_index_sha256": "7b4d5959ae1b3c00d6cd32a4a658de46daef12ef50940585eb860d197a1b96fb"
+  },
+  "read_only_fee_projection": {
+    "shares": 149,
+    "available": 40,
+    "missing": 109,
+    "new_parser_revisions": 0,
+    "next_configured_check_asia_shanghai": "2026-11-15T18:00:00+08:00",
+    "natural_ingest": "PENDING"
+  }
+}

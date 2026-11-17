@@ -46,7 +46,7 @@ def _is_lock_error(error):
     return code is not None and (code & 0xFF) in {sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED}
 
 
-def lock_transaction_writes(*, using="default"):
+def lock_transaction_writes(*, using="default", diagnostic=None, on_wait=None):
     """Obtain the PostgreSQL writer lock before the first business read or write."""
     conn = _connection(using)
     if not conn.in_atomic_block:
@@ -55,9 +55,14 @@ def lock_transaction_writes(*, using="default"):
         from .postgresql_guards import lock_postgresql_guard_writes
 
         with conn.cursor() as cursor:
-            cursor.execute("SELECT pg_catalog.set_config('lock_timeout', %s, true)",
-                           [f"{POSTGRESQL_LOCK_TIMEOUT_SECONDS}s"])
-        lock_postgresql_guard_writes(conn)
+            timeout = f"{POSTGRESQL_LOCK_TIMEOUT_SECONDS}s"
+            if diagnostic is None:
+                cursor.execute("SELECT pg_catalog.set_config('lock_timeout', %s, true)", [timeout])
+            else:
+                cursor.execute("SELECT pg_catalog.set_config('lock_timeout', %s, true), "
+                               "pg_catalog.set_config('application_name', %s, true)",
+                               [timeout, diagnostic.transaction_tag])
+        lock_postgresql_guard_writes(conn, on_wait=on_wait)
 
 
 @contextmanager
@@ -72,7 +77,8 @@ def read_transaction(*, using="default"):
         yield
 
 
-def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0.01, using="default"):
+def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0.01, using="default",
+                    operation="short_write"):
     """Serialize root business writes and roll back before a bounded retry.
 
     A retry opt-in is an assertion by the caller that the callback is DB-only and
@@ -105,22 +111,30 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
     else:
         raise ValueError("Unsupported core database backend.")
     tracing = diagnostics_enabled()
-    pg_log = Diagnostic("short_write", "database") if conn.vendor == "postgresql" else None
+    pg_log = Diagnostic(operation, "database") if conn.vendor == "postgresql" else None
     for attempt in range(max_attempts):
         phase = "transaction_begin"
         pg_phase = phase
-        lock_elapsed = 0
+        backend_pid = lock_acquired = None
+        blockers = []
         started = time.monotonic() if tracing or pg_log else 0
+        def emit(phase, state, since, *, error=None):
+            pg_log.emit(phase, state, elapsed_ms=int((time.monotonic() - since) * 1000),
+                        attempt=attempt + 1, error=error, backend_pid=backend_pid,
+                        blocker=blockers[0] if phase == "writer_lock" and blockers else None)
+
         try:
             if not conn.get_autocommit():
                 raise ValueError("Short write requires an outermost transaction boundary.")
             with transaction.atomic(using=using, durable=True):
                 if pg_log:
+                    backend_pid = conn.connection.info.backend_pid
                     pg_phase = "writer_lock"
                     lock_started = time.monotonic()
-                lock_transaction_writes(using=using)
+                lock_transaction_writes(using=using, diagnostic=pg_log,
+                                        on_wait=blockers.append if pg_log else None)
                 if pg_log:
-                    lock_elapsed = int((time.monotonic() - lock_started) * 1000)
+                    lock_acquired = time.monotonic()
                 phase = "transaction_write"
                 pg_phase = phase
                 marker = _short_write_root.set((conn, conn.atomic_blocks[0]))
@@ -138,15 +152,19 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
             if tracing or pg_log:
                 finished = time.monotonic()
                 elapsed = int((finished - started) * 1000)
-                if pg_log and lock_elapsed >= 250:
-                    pg_log.emit("writer_lock", "SLOW", elapsed_ms=lock_elapsed, attempt=attempt + 1)
+                if pg_log and (blockers or lock_acquired - lock_started >= .25):
+                    pg_log.emit("writer_lock", "SLOW", elapsed_ms=int((lock_acquired - lock_started) * 1000),
+                                attempt=attempt + 1, backend_pid=backend_pid,
+                                blocker=blockers[0] if blockers else None)
+                if pg_log and finished - lock_acquired >= .25:
+                    emit("writer_hold", "SLOW", lock_acquired)
                 if elapsed >= 250:
                     if tracing:
                         record(phase, "OK", elapsed_ms=elapsed, retry=attempt)
                     if pg_log:
-                        pg_log.emit("transaction_total", "SLOW", elapsed_ms=elapsed, attempt=attempt + 1)
+                        emit("transaction_total", "SLOW", started)
                 if pg_log and (commit_ms := int((finished - commit_started) * 1000)) >= 250:
-                    pg_log.emit(phase, "SLOW", elapsed_ms=commit_ms, attempt=attempt + 1)
+                    emit(phase, "SLOW", commit_started)
             return result
         except OperationalError as exc:
             locked = _is_lock_error(exc)
@@ -161,8 +179,10 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
                        sqlite_code=getattr(exc.__cause__, "sqlite_errorcode", None),
                        sqlstate=database_sqlstate(exc), retry=attempt)
             if pg_log:
-                pg_log.emit(pg_phase, "RETRY" if retry else "FAILED", error=exc,
-                            elapsed_ms=int((time.monotonic() - started) * 1000), attempt=attempt + 1)
+                emit(pg_phase, "RETRY" if retry else "FAILED",
+                     lock_started if pg_phase == "writer_lock" else started, error=exc)
+                if lock_acquired is not None and time.monotonic() - lock_acquired >= .25:
+                    emit("writer_hold", "ROLLED_BACK", lock_acquired)
             if not locked:
                 raise
             if not retry:
@@ -174,8 +194,9 @@ def run_short_write(mutation, *, idempotent=False, max_attempts=1, retry_delay=0
                        elapsed_ms=int((time.monotonic() - started) * 1000),
                        sqlstate=database_sqlstate(exc), retry=attempt)
             if pg_log and database_sqlstate(exc):
-                pg_log.emit(pg_phase, "FAILED", error=exc,
-                            elapsed_ms=int((time.monotonic() - started) * 1000), attempt=attempt + 1)
+                emit(pg_phase, "FAILED", started, error=exc)
+            if pg_log and lock_acquired is not None and time.monotonic() - lock_acquired >= .25:
+                emit("writer_hold", "ROLLED_BACK", lock_acquired)
             raise
 
 

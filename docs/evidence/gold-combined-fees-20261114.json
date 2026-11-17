@@ -1,0 +1,29 @@
+{
+  "release_ref": "654d72b53b33f3ad",
+  "plan_sha256": "564d1299bd1d51e28301a2e4d04ca3d225845d5aa1589bf846ec29fb797c08f2",
+  "applied_at": "2026-11-14T19:55:33+08:00",
+  "lease_generation": 128,
+  "graph_routes": 24,
+  "external_https_alive": true,
+  "roles": ["web", "scheduler", "display", "backup", "restore"],
+  "staged_replay": {"legacy_originals_matched": 4, "archived_pdfs": 2},
+  "natural_collection": {
+    "slot": "2026-11-14T20:00:00+08:00",
+    "completed_at": "2026-11-14T20:05:36.030613+08:00",
+    "run_id": "4ff6b888-8df2-400c-ae0c-2206d3fab8b9",
+    "state": "SUCCEEDED",
+    "network_requests_detected": 0,
+    "web_pool_readback": {
+      "009198": "0.71",
+      "021740": "1.06",
+      "320013": "1.3",
+      "027784": "1.5"
+    }
+  },
+  "quarter_comparison": {
+    "period": "2026Q3",
+    "database_report_rows_for_checked_shares": 0,
+    "database_common_benchmark_rows": 0
+  },
+  "verification": {"focused_tests": 89, "full_suite_repeated": false, "browser_login_repeated": false, "backup_run_triggered": false}
+}

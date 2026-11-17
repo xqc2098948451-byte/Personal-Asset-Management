@@ -19,6 +19,19 @@ def test_operational_api_without_collection_does_not_leak_research_values(env):
     assert all(p.get('manager_name') is None for p in result['records'])
 
 
+def test_fee_failure_reason_is_scoped_to_the_exact_share(env):
+    from pam.market.dividend_data_store import current_fee_payloads
+    from pam.market.fund_return_models import FundReturnAttempt, FundReturnResult
+
+    attempt = FundReturnAttempt.objects.create(request_key='dividend-fee/document/009051/' + 'a' * 64 + '/009052',
+                                               slot_at=SLOT, claimed_at=SLOT)
+    FundReturnResult.objects.create(attempt=attempt, status='FAILED',
+        reason='FUND_RETURN_DIVIDEND_FEE_FETCH_FAILED', completed_at=SLOT + timedelta(seconds=1))
+    reasons = {}
+    assert current_fee_payloads(SLOT + timedelta(seconds=2), reasons=reasons) == {}
+    assert reasons == {'009052': 'FUND_RETURN_DIVIDEND_FEE_FETCH_FAILED'}
+
+
 def test_manager_is_collected_from_same_profile_body_and_old_revisions_remain_valid(env,monkeypatch):
     from pam.market.dividend_data_store import profile_from_detail,publish_revision
     monkeypatch.setattr('django.utils.timezone.now',lambda:SLOT)

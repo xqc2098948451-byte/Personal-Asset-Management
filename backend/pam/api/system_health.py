@@ -248,7 +248,14 @@ def _confirmed_collection():
     if sink is not None:sink['profile']=profile
     activation, activation_reason = None, None
     try:
-        activation = validate_source_database(profile)
+        from django.db import connection
+        if connection.vendor == 'postgresql':
+            # Operational reads already own a read-only ORM connection.
+            # Use it for the activation query rather than opening a second slot.
+            with connection.cursor() as cursor:
+                activation = validate_source_database(profile, postgresql_cursor=cursor)
+        else:
+            activation = validate_source_database(profile)
     except unavailable:
         activation_reason = 'SOURCE_ACTIVATION_UNVERIFIED'
     try:

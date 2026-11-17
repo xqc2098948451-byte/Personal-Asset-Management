@@ -10,7 +10,7 @@ from .fund_metadata_fields import MANAGER_PARSER_VERSION, manager_name
 PARSER_VERSION = 'EID_FUND_DISCLOSURE_V2'
 
 
-def parse_metadata(parent, body, *, legacy_replay=False, legacy_manager=False):
+def parse_metadata(parent, body, *, legacy_replay=False, legacy_manager=False, legacy_parent_name=False):
     from .confirmed_funds import catalog
     data = catalog()
     if parent not in data['parents'] or type(body) is not bytes or len(body) > MAX_BYTES:
@@ -36,7 +36,7 @@ def parse_metadata(parent, body, *, legacy_replay=False, legacy_manager=False):
         title = binding['title'] if binding else None
         name = re.sub(r'^净值日报', '', title) if title else None
         name = re.sub(r'[\(（]' + code + r'[\)）]\s*更多\s*$', '', name).strip() if name else None
-        parent_name = (not legacy_replay and not binding and code == parent
+        parent_name = (not legacy_replay and not legacy_parent_name and not binding and code == parent
             and [c for c in data['parents'][parent]['share_codes'] if data['shares'][c]['currency']=='CNY'] == [code])
         if parent_name:
             name = fields['sp_fundName']

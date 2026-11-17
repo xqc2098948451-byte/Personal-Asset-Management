@@ -10,9 +10,12 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import tarfile
 import tempfile
+from threading import Event, Timer
 
+from django.db import connection
 from . import split_contract as personal, split_market_contract as market
 from .encryption import EncryptionError, _age, _RECIPIENT
 from .models import BackupRecord, RestoreTestRecord
@@ -28,6 +31,62 @@ from django.utils import timezone
 _BODY_ENTRY = re.compile(r'bodies/([0-9a-f]{2})/([0-9a-f]{64})\Z')
 _HEADER = b'age-encryption.org/v1\n'
 MAX_CIPHER_BYTES = market.MAX_PACKAGE_BYTES + 16 * 1024 * 1024
+_PG_PERSONAL_RECEIPT = 'pam-split-age-pg-personal-v2'
+
+
+@contextmanager
+def _age_stream(executable, arguments, *, encrypt):
+    """Stream tar through age with a deadline that also interrupts pipe I/O."""
+    try:
+        child = subprocess.Popen([str(executable), *map(str, arguments)],
+            stdin=subprocess.PIPE if encrypt else subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL if encrypt else subprocess.PIPE,
+            stderr=subprocess.DEVNULL)
+    except OSError as exc:
+        raise EncryptionError('age operation did not start.') from exc
+    pipe = child.stdin if encrypt else child.stdout
+    expired = Event()
+
+    def stop_at_deadline():
+        expired.set()
+        child.kill()
+
+    timer = Timer(300, stop_at_deadline)
+    timer.daemon = True
+    timer.start()
+    try:
+        yield pipe
+        pipe.close()
+        if child.wait() != 0:
+            if expired.is_set():
+                raise EncryptionError('age stream deadline exceeded.')
+            raise EncryptionError('age operation failed.')
+    except OSError as exc:
+        if expired.is_set():
+            raise EncryptionError('age stream deadline exceeded.') from exc
+        raise EncryptionError('age stream did not complete.') from exc
+    finally:
+        timer.cancel()
+        if child.poll() is None:
+            child.kill()
+        child.wait()
+        if not pipe.closed:
+            try:
+                pipe.close()
+            except OSError:
+                pass
+
+
+def _add_tar_entries(tar, package, backup_id, component, manifest):
+    for relative in ('manifest.json', *sorted(manifest['files'])):
+        if not allowed_entry(component, relative):
+            raise EncryptionError('Split component entry contract differs.')
+        source = package / relative
+        _regular(source)
+        info = tarfile.TarInfo(backup_id + '/' + relative)
+        info.size, info.mode = source.stat().st_size, 0o600
+        with source.open('rb') as stream:
+            tar.addfile(info, stream)
 
 
 def allowed_entry(component, relative):
@@ -49,7 +108,7 @@ def _durable(record):
 def _validated(record, root, personal_record=None):
     package = root / record.package_name
     BodyStore._check_components(package)
-    _, header = _read_json(package / 'manifest.json', personal.MAX_MANIFEST_BYTES)
+    _, header = _read_json(package / 'manifest.json', personal.MAX_MARKET_MANIFEST_BYTES)
     if type(header) is not dict:
         raise EncryptionError('Split manifest is invalid.')
     component = header.get('component')
@@ -66,11 +125,26 @@ def _validated(record, root, personal_record=None):
     return component, manifest
 
 
+def encryption_write_peak(manifest):
+    manifest_allowance = (personal.MAX_MARKET_MANIFEST_BYTES if manifest['component'] == 'MARKET_LATEST'
+                          else personal.MAX_MANIFEST_BYTES)
+    total = sum(info['size'] for info in manifest['files'].values()) + manifest_allowance
+    # Tar entry headers, record padding and age framing.
+    padding = 16 * 1024 * 1024
+    if manifest.get('source_backend') == 'postgresql':
+        return total + 1024 * (1 + len(manifest['files'])) + padding
+    return total * 2 + padding
+
+
 @storage_lock()
-def encrypt_split_package(record, package_root, recipient, *, personal_record=None, age_executable='age'):
+def encrypt_split_package(record, package_root, recipient, *, personal_record=None, age_executable='age',
+        proof_recipient=None):
     """Validate plaintext first, then publish one new ciphertext plus bound receipt."""
     if type(recipient) is not str or not _RECIPIENT.fullmatch(recipient):
         raise EncryptionError('An X25519 age recipient is required.')
+    if proof_recipient is not None and (type(proof_recipient) is not str
+            or not _RECIPIENT.fullmatch(proof_recipient) or proof_recipient == recipient):
+        raise EncryptionError('Invalid separate age proof recipient.')
     current = _durable(record)
     root = _safe_root(package_root)
     final, descriptor = root / (current.pk.hex + '.age'), root / (current.pk.hex + '.age.json')
@@ -78,29 +152,34 @@ def encrypt_split_package(record, package_root, recipient, *, personal_record=No
         raise EncryptionError('This split record already has ciphertext binding.')
     try:
         component, manifest = _validated(current, root, personal_record)
-        total = sum(info['size'] for info in manifest['files'].values()) + personal.MAX_MANIFEST_BYTES
-        # Include plaintext, tar and ciphertext together; the external private
-        # root budget also needs qualification on the native host.
-        peak = total * 2 + 16 * 1024 * 1024
+        stream_archive = manifest.get('source_backend') == 'postgresql'
+        peak = encryption_write_peak(manifest)
         check_private_write_peak(peak)
         if (_root_size(root) + peak > private_capacity_limit(market.MAX_PRIVATE_BYTES) or
                 shutil.disk_usage(root).free < 10 * 1024**3 + peak):
             raise EncryptionError('Split encryption private peak bound exceeded.')
+        if stream_archive and connection.vendor == 'postgresql' and not connection.in_atomic_block:
+            # The package lock remains held. No database reads are needed while
+            # age streams the validated files, so release the ORM connection.
+            connection.close()
         with tempfile.TemporaryDirectory(prefix='.age-', dir=root) as scratch:
             archive, output = Path(scratch) / 'package.tar', Path(scratch) / 'package.age'
             os.chmod(scratch, 0o700)
-            with tarfile.open(archive, 'w', format=tarfile.USTAR_FORMAT) as tar:
-                for relative in ('manifest.json', *sorted(manifest['files'])):
-                    if not allowed_entry(component, relative):
-                        raise EncryptionError('Split component entry contract differs.')
-                    source = root / current.package_name / relative
-                    _regular(source)
-                    info = tarfile.TarInfo(current.pk.hex + '/' + relative)
-                    info.size, info.mode = source.stat().st_size, 0o600
-                    with source.open('rb') as stream:
-                        tar.addfile(info, stream)
-            os.chmod(archive, 0o600)
-            _age(age_executable, ['-r', recipient, '-o', output, archive])
+            arguments = ['-r', recipient]
+            if proof_recipient is not None:
+                if not stream_archive:
+                    raise EncryptionError('A proof recipient requires a PostgreSQL split.')
+                arguments.extend(('-r', proof_recipient))
+            arguments.extend(('-o', output))
+            if stream_archive:
+                with _age_stream(age_executable, arguments, encrypt=True) as stream:
+                    with tarfile.open(fileobj=stream, mode='w|', format=tarfile.USTAR_FORMAT) as tar:
+                        _add_tar_entries(tar, root / current.package_name, current.pk.hex, component, manifest)
+            else:
+                with tarfile.open(archive, 'w', format=tarfile.USTAR_FORMAT) as tar:
+                    _add_tar_entries(tar, root / current.package_name, current.pk.hex, component, manifest)
+                os.chmod(archive, 0o600)
+                _age(age_executable, [*arguments, archive])
             _regular(output)
             if output.stat().st_size > MAX_CIPHER_BYTES or output.stat().st_size <= len(_HEADER):
                 raise EncryptionError('Split ciphertext size differs.')
@@ -110,7 +189,9 @@ def encrypt_split_package(record, package_root, recipient, *, personal_record=No
             os.chmod(output, 0o600)
             cipher_hash = _hash(output)
             fingerprint = hashlib.sha256(recipient.encode('ascii')).hexdigest()
-            receipt = dict(format='pam-split-age-v2', backup_id=str(current.pk), component=component,
+            receipt_format = (_PG_PERSONAL_RECEIPT if stream_archive and component == 'PERSONAL'
+                              else 'pam-split-age-v2')
+            receipt = dict(format=receipt_format, backup_id=str(current.pk), component=component,
                 manifest_sha256=current.manifest_sha256, cipher_sha256=cipher_hash,
                 cipher_size=output.stat().st_size, recipient_fingerprint=fingerprint)
             os.rename(output, final)
@@ -129,7 +210,9 @@ def _cipher_receipt(record, packages):
     _regular(cipher)
     _, receipt = _read_json(descriptor, personal.MAX_MANIFEST_BYTES)
     fields = {'format', 'backup_id', 'component', 'manifest_sha256', 'cipher_sha256', 'cipher_size', 'recipient_fingerprint'}
-    if (type(receipt) is not dict or set(receipt) != fields or receipt['format'] != 'pam-split-age-v2' or
+    if (type(receipt) is not dict or set(receipt) != fields or
+            receipt['format'] not in {'pam-split-age-v2', _PG_PERSONAL_RECEIPT} or
+            (receipt['format'] == _PG_PERSONAL_RECEIPT and receipt['component'] != 'PERSONAL') or
             receipt['backup_id'] != str(record.pk) or receipt['manifest_sha256'] != record.manifest_sha256 or
             receipt['component'] not in {'PERSONAL', 'MARKET_LATEST'} or
             not personal.SHA256.fullmatch(record.encrypted_sha256) or
@@ -143,43 +226,57 @@ def _cipher_receipt(record, packages):
     return cipher, receipt
 
 
-def _extract(record, component, archive, scratch):
-    if archive.stat().st_size > MAX_CIPHER_BYTES:
-        raise EncryptionError('Decrypted split archive size exceeded.')
+def _extract_members(record, component, tar, scratch, *, postgres_personal=False):
     package = scratch / record.pk.hex
     package.mkdir(mode=0o700)
     total, seen = 0, set()
-    with tarfile.open(archive, 'r:') as tar:
-        for member in tar:
-            prefix = record.pk.hex + '/'
-            relative = member.name[len(prefix):] if member.name.startswith(prefix) else ''
-            bound = personal.MAX_MANIFEST_BYTES if relative == 'manifest.json' else personal.MAX_PERSONAL_BYTES if component == 'PERSONAL' else market.MAX_MARKET_BYTES if relative == 'market.json' else market.MAX_BODY_BYTES
-            total += member.size
-            if (not member.isfile() or member.issparse() or member.pax_headers or
-                    not member.name.startswith(prefix) or not allowed_entry(component, relative) or
-                    relative in seen or type(member.size) is not int or not 0 <= member.size <= bound or
-                    total > market.MAX_PACKAGE_BYTES or len(seen) >= personal.MAX_TOTAL_ROWS):
-                raise EncryptionError('Decrypted split archive entry differs or exceeds bound.')
-            seen.add(relative)
-            source = tar.extractfile(member)
-            if source is None:
-                raise EncryptionError('Decrypted split entry is unreadable.')
-            destination = package / relative
-            destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0)
-            descriptor = os.open(destination, flags, 0o600)
-            with os.fdopen(descriptor, 'wb') as output:
-                remaining = member.size
-                while remaining:
-                    chunk = source.read(min(1024 * 1024, remaining))
-                    if not chunk:
-                        raise EncryptionError('Decrypted split entry is truncated.')
-                    output.write(chunk)
-                    remaining -= len(chunk)
-                output.flush()
-                os.fsync(output.fileno())
+    for member in tar:
+        prefix = record.pk.hex + '/'
+        relative = member.name[len(prefix):] if member.name.startswith(prefix) else ''
+        manifest_allowance = (personal.MAX_MARKET_MANIFEST_BYTES if component == 'MARKET_LATEST'
+                              else personal.MAX_MANIFEST_BYTES)
+        bound = (manifest_allowance if relative == 'manifest.json' else
+                 personal.personal_byte_limit('postgresql' if postgres_personal else None) if component == 'PERSONAL' else
+                 market.MAX_MARKET_BYTES if relative == 'market.json' else market.MAX_BODY_BYTES)
+        total += member.size
+        if (not member.isfile() or member.issparse() or member.pax_headers or
+                not member.name.startswith(prefix) or not allowed_entry(component, relative) or
+                relative in seen or type(member.size) is not int or not 0 <= member.size <= bound or
+                total > market.MAX_PACKAGE_BYTES or len(seen) >= personal.MAX_TOTAL_ROWS):
+            raise EncryptionError('Decrypted split archive entry differs or exceeds bound.')
+        seen.add(relative)
+        source = tar.extractfile(member)
+        if source is None:
+            raise EncryptionError('Decrypted split entry is unreadable.')
+        destination = package / relative
+        destination.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0)
+        descriptor = os.open(destination, flags, 0o600)
+        with os.fdopen(descriptor, 'wb') as output:
+            remaining = member.size
+            while remaining:
+                chunk = source.read(min(1024 * 1024, remaining))
+                if not chunk:
+                    raise EncryptionError('Decrypted split entry is truncated.')
+                output.write(chunk)
+                remaining -= len(chunk)
+            output.flush()
+            os.fsync(output.fileno())
     if 'manifest.json' not in seen:
         raise EncryptionError('Decrypted split manifest is missing.')
+    if postgres_personal:
+        raw, manifest = _read_json(package / 'manifest.json', personal.MAX_MANIFEST_BYTES)
+        if type(manifest) is not dict or manifest.get('source_backend') != 'postgresql':
+            raise EncryptionError('Decrypted PostgreSQL PERSONAL backend differs.')
+        if hashlib.sha256(raw).hexdigest() != record.manifest_sha256:
+            raise EncryptionError('Decrypted PostgreSQL PERSONAL manifest differs.')
+
+
+def _extract(record, component, archive, scratch):
+    if archive.stat().st_size > MAX_CIPHER_BYTES:
+        raise EncryptionError('Decrypted split archive size exceeded.')
+    with tarfile.open(archive, 'r:') as tar:
+        _extract_members(record, component, tar, scratch)
 
 
 @contextmanager
@@ -200,7 +297,9 @@ def _decrypted_locked(records, package_root, restore_root, identity_path, age_ex
         if os.name == 'posix' and identity.stat().st_mode & 0o077:
             raise EncryptionError('Restore identity permissions are too broad.')
         checked = [(record, *_cipher_receipt(record, packages)) for record in records]
-        peak = sum(receipt['cipher_size'] * 2 for _, _, receipt in checked)
+        stream_archive = any(receipt.get('format') == _PG_PERSONAL_RECEIPT for _, _, receipt in checked)
+        peak = sum(receipt['cipher_size'] * (1 if stream_archive else 2) for _, _, receipt in checked)
+        check_private_write_peak(peak)
         if (_root_size(packages) + _root_size(root) + peak > private_capacity_limit(market.MAX_PRIVATE_BYTES) or
                 shutil.disk_usage(packages).free < 10 * 1024**3 + peak):
             raise EncryptionError('Split decryption private peak bound exceeded.')
@@ -210,6 +309,16 @@ def _decrypted_locked(records, package_root, restore_root, identity_path, age_ex
             scratch = Path(work)
             os.chmod(scratch, 0o700)
             for record, cipher, receipt in checked:
+                if stream_archive:
+                    with _age_stream(age_executable, ['-d', '-i', identity, cipher], encrypt=False) as stream:
+                        with tarfile.open(fileobj=stream, mode='r|') as tar:
+                            _extract_members(record, receipt['component'], tar, scratch,
+                                postgres_personal=receipt.get('format') == _PG_PERSONAL_RECEIPT)
+                        # Consume bounded tar padding and force age to authenticate
+                        # the end of the stream before creating a restore target.
+                        if len(stream.read(tarfile.RECORDSIZE + 1)) > tarfile.RECORDSIZE or stream.read(1):
+                            raise EncryptionError('Unexpected trailing split archive data.')
+                    continue
                 archive = scratch / (record.pk.hex + '.tar')
                 _age(age_executable, ['-d', '-i', identity, '-o', archive, cipher])
                 _regular(archive)

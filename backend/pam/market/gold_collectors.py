@@ -1,6 +1,8 @@
 """Bounded, fenced gold collection; scheduling is owned by the existing jobs layer."""
 from datetime import date, timedelta
+from decimal import Decimal
 from hashlib import sha256
+import re
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -9,19 +11,44 @@ from django.core.exceptions import ValidationError
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from . import gold_scope
-from .gold_catalog import catalog
+from .gold_catalog import catalog, COMBINED_FEE_SHARES, COMBINED_FEE_VERSION
 from .gold_nav import GoldEIDRequest, exact_navs, resolve_contract, PARSER
-from .gold_store import profile_from_detail, publish_revision, latest_revision
+from .gold_store import profile_from_detail, publish_revision, latest_revision, fee_check_timestamp
 from .eid_fee_document import catalog_page as fee_catalog_page, fee_payload, publication_date, validate_fee_document
 from .eid_product_summaries import comprehensive_fee
 from .eid_transport import EIDHTTP
+from .fund_return_parsers import compact
 from .fund_return_store import archive_evidence
 
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 ERRORS = (ValueError, TypeError, KeyError, UnicodeError, ArithmeticError, ValidationError, httpx.HTTPError)
 
 
-def parse_fee(code, text, *, row, body_sha256):
+def _combined_fee(code, text, *, shares, pair):
+    label = '基金运作综合费率(年化)'
+    # The extracted PDF can put a page number on its own line after the rate.
+    text = re.sub(r'(?m)^[ \t]*[0-9]{1,3}[ \t]*(?:\r?\n[ \t]*)*\f', '\f', text)
+    section = compact(text).partition('基金运作综合费用测算')[2]
+    section = re.split(r'四[、.]', section, maxsplit=1)[0]
+    table = re.split(r'注[:：]', section, maxsplit=1)[0]
+    if label not in table:
+        return None
+    result = dict(comprehensive_rate=None, comprehensive_rate_reason='EID_COMPREHENSIVE_VALUE_AMBIGUOUS')
+    rates = {}
+    for share in pair:
+        prefix = compact(shares[share]['share_name']) + ':' + label
+        match = re.search(re.escape(prefix) + r'([0-9]+(?:\.[0-9]+)?)%(?![-~至—0-9])', table)
+        if table.count(prefix) != 1 or match is None or Decimal(match[1]) > 100:
+            return result
+        rates[share] = match[1]
+    if table.count(label) != len(pair) or table.count('%') != len(pair):
+        return result
+    if re.search(r'暂无[^。]{0,30}综合费率测算|暂未[^。]{0,40}综合费率测算', section):
+        return dict(result, comprehensive_rate_reason='EID_COMPREHENSIVE_NOT_MEASURED')
+    return dict(comprehensive_rate=rates[code], comprehensive_rate_reason=None)
+
+
+def parse_fee(code, text, *, row, body_sha256, legacy_combined_rate=False):
     shares = catalog()['shares']
     identities = summary_identities(text)
     if (code, 'CNY') not in identities:
@@ -30,15 +57,47 @@ def parse_fee(code, text, *, row, body_sha256):
     publication = publication_date(text)
     if date.fromisoformat(row['reportSendDate']).isoformat() != publication:
         raise ValueError('GOLD_FEE_PUBLICATION_DATE')
-    comprehensive = comprehensive_fee(text, code=code, shares=shares)
-    return fee_payload(text, identities=identities, row=row, source=source, body_sha256=body_sha256,
-                       publication=publication, comprehensive=comprehensive)
+    pair = COMBINED_FEE_SHARES.get(shares[code]['parent_code'], ())
+    combined = None
+    if not legacy_combined_rate and code in pair and set(identities) == {(share, 'CNY') for share in pair}:
+        combined = _combined_fee(code, text, shares=shares, pair=pair)
+    comprehensive = combined if combined is not None else comprehensive_fee(text, code=code, shares=shares)
+    payload = fee_payload(text, identities=identities, row=row, source=source, body_sha256=body_sha256,
+                          publication=publication, comprehensive=comprehensive)
+    if combined is not None:
+        payload['comprehensive_parser_version'] = COMBINED_FEE_VERSION
+    return payload
+
+
+def _reparse_combined_fees(run, current_fees, extract_pdf):
+    from pam.jobs.collection_diagnostics import source_result
+
+    texts = {}
+    for code, fee in current_fees.items():
+        if (fee is None or 'comprehensive_parser_version' in fee.payload
+                or fee.payload['reason'] != 'EID_COMPREHENSIVE_NOT_DISCLOSED'):
+            continue
+        evidence = fee.evidence
+        try:
+            run.check()
+            if evidence.body_id not in texts:
+                texts[evidence.body_id] = extract_pdf(run.store.read(evidence.body_id))
+            payload = parse_fee(code, texts[evidence.body_id], row=fee.payload['catalog_row'],
+                                body_sha256=evidence.body_id)
+            if 'comprehensive_parser_version' not in payload:
+                continue
+            run.publish_revision('FEE', code, payload, evidence)
+        except ERRORS:
+            source_result(code, 'update', 'FAILED', 'FUND_RETURN_GOLD_FEE_ARCHIVE_REPARSE_FAILED')
+            run.totals['failed'] += 1
+        else:
+            source_result(code, 'update', 'OK', 'FUND_RETURN_GOLD_FEE_ARCHIVE_REPARSED',
+                          business_date=date.fromisoformat(payload['publication_date']))
+            run.totals['published'] += 1
 
 
 def summary_identities(text):
-    import re
     from .eid_product_summaries import summary_identities as parse
-    from .fund_return_parsers import compact
     scope = catalog()['shares']
     identities = parse(text, shares=scope)
     header = compact(text).split('二、', 1)[0]
@@ -321,14 +380,16 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
     for parent in run.ordered():
         codes = [c for c, s in scope['shares'].items() if s['parent_code'] == parent]
         if run.initial:codes=[c for c in codes if c in run.initial.activity.codes]
+        good = {c: latest_revision('FEE', c, utc_now()) for c in codes}
+        if not run.initial and parent in COMBINED_FEE_SHARES:
+            _reparse_combined_fees(run, good, extract_pdf)
         # One daily parent opportunity conservatively covers every exact share;
         # a successful unchanged check is a month success without a new revision.
         if FundReturnAttempt.objects.filter(request_key='gold-fee/opportunity/' + parent,
                 slot_at__gte=day_start, slot_at__lt=day_start + timedelta(days=1)).exists():
             continue
         month_start = slot.astimezone(SHANGHAI).replace(day=1, hour=0,minute=0,second=0,microsecond=0).astimezone(slot.tzinfo)
-        good = {c: latest_revision('FEE', c, utc_now()) for c in codes}
-        completed = all(good[c] is not None and (good[c].observed_at >= month_start or FundReturnResult.objects.filter(
+        completed = all(good[c] is not None and (fee_check_timestamp(good[c]) >= month_start or FundReturnResult.objects.filter(
             attempt__request_key__startswith='gold-fee/document/' + parent + '/',
             completed_at__gte=month_start, status__in=('SUCCEEDED', 'UNCHANGED'), evidence=good[c].evidence,
             reason='FUND_RETURN_GOLD_FEE_PARSED').exists()) for c in codes)
@@ -343,7 +404,7 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
             claimed_at__lte=utc_now()).order_by('-slot_at','-claimed_at','-id').first()
         last=FundReturnResult.objects.filter(attempt=last_attempt).first() if last_attempt else None
         if last_attempt and (last is None or last.status=='FAILED' and any(
-                row is None or row.observed_at<=last.completed_at for row in good.values())):
+                row is None or fee_check_timestamp(row)<=last.completed_at for row in good.values())):
             completed=False
         if completed and not changed:
             continue

@@ -32,10 +32,12 @@ from .restore import RestoreInvalid, _regular, _TARGET
 from .split_restore import _load as load_personal, _read_json
 from .split_market import (_load_market, _root_size, _PrivateCapacity, _contract_for_version, check_private_write_peak,
     _restore_split_backup_locked)
-from .split_encryption import (EncryptionError, _cipher_receipt,
+from .split_encryption import (EncryptionError, _cipher_receipt, _PG_PERSONAL_RECEIPT, encryption_write_peak,
     _restore_encrypted_split_locked, _restore_encrypted_personal_locked)
 from .split_restore import bounded_restore_databases
 
+_POSTGRESQL_RESTORE_DATABASE_MAX = 512 * 1024**2
+_MAX_JOURNAL_BYTES = 4 * 1024**2
 
 class MarketLifecycleError(BackupInvalid):
     pass
@@ -163,7 +165,7 @@ def _journal(root, *, create=False):
         if not _JOURNAL_NAME.fullmatch(child.name) or count > _MAX_JOURNAL_FILES:
             raise MarketLifecycleError('Unknown or excessive current journal entries.')
         _regular(child)
-        if child.stat().st_size > personal.MAX_MANIFEST_BYTES:
+        if child.stat().st_size > _MAX_JOURNAL_BYTES:
             raise MarketLifecycleError('Current journal member exceeded its byte bound.')
     return journal
 
@@ -171,10 +173,10 @@ def _journal(root, *, create=False):
 def _put(root, path, value):
     """Immutable canonical write, accounting for all failed staging before I/O."""
     raw = personal.canonical(value)
-    if len(raw) > personal.MAX_MANIFEST_BYTES:
+    if len(raw) > _MAX_JOURNAL_BYTES:
         raise MarketLifecycleError('Lifecycle record exceeds its closed byte bound.')
     if path.exists():
-        if _read_json(path, personal.MAX_MANIFEST_BYTES)[0] != raw:
+        if _read_json(path, _MAX_JOURNAL_BYTES)[0] != raw:
             raise MarketLifecycleError('Immutable lifecycle preimage differs.')
         return
     capacity = _PrivateCapacity(root)
@@ -188,7 +190,7 @@ def _put(root, path, value):
 def _revision(journal, digest):
     if type(digest) is not str or not personal.SHA256.fullmatch(digest):
         raise MarketLifecycleError('Current revision identity is invalid.')
-    raw, value = _read_json(journal / (digest + '.json'), personal.MAX_MANIFEST_BYTES)
+    raw, value = _read_json(journal / (digest + '.json'), _MAX_JOURNAL_BYTES)
     if (hashlib.sha256(raw).hexdigest() != digest or type(value) is not dict or
             set(value) != _REV_FIELDS or value['format'] != 'pam-market-current-v2'):
         raise MarketLifecycleError('Current publication seal differs.')
@@ -213,7 +215,7 @@ def _pair(record_id, root, owner_id, *, statuses=('READY',), plan_capacity=False
         raise MarketLifecycleError('Market record is not owner-bound and in the required lifecycle state.')
     package = root / record.pk.hex
     BodyStore._check_components(package)
-    _, header = _read_json(package / 'manifest.json', personal.MAX_MANIFEST_BYTES)
+    _, header = _read_json(package / 'manifest.json', personal.MAX_MARKET_MANIFEST_BYTES)
     if type(header) is not dict or header.get('component') != 'MARKET_LATEST':
         raise MarketLifecycleError('Only split MARKET_LATEST is eligible.')
     primary = BackupRecord.objects.get(pk=header['personal_backup_id'])
@@ -343,21 +345,40 @@ def _restore_capacity_plan(database, personal_tables, market_tables, manifest, *
         raise MarketLifecycleError('Trusted restore source page count is invalid.')
     if not projected:
         combined_bytes = min(combined_bytes, max(personal_bytes, 8 * source_pages * page))
+    if projected:
+        # The native writer enforces this page cap on every target connection.
+        # The conservative row estimate may be larger than the actual image.
+        personal_bytes = min(personal_bytes, _POSTGRESQL_RESTORE_DATABASE_MAX)
+        combined_bytes = min(combined_bytes, _POSTGRESQL_RESTORE_DATABASE_MAX)
     return dict(personal_database=((personal_bytes + page - 1) // page) * page,
         combined_database=((combined_bytes + page - 1) // page) * page,
         bootstrap_allowance=schema, page_size=page)
 
 
-def _reserve_restore_peak(root, restores, plan, manifest, cipher, primary_cipher, *, encrypted):
+def _plaintext_restore_peak(plan, manifest):
     # One main file + a complete rollback image + per-page/sector headers and
     # spill allowance. This also dominates the transient bootstrap table remake.
     peak = 3 * plan['combined_database'] + sum(info['size'] for info in manifest['bodies'].values())
-    peak += 4 * personal.MAX_MANIFEST_BYTES  # markers, attachment, sealed current, pointer
+    return peak + _MAX_JOURNAL_BYTES + 3 * personal.MAX_MANIFEST_BYTES  # attachment, markers and seal
+
+
+def reserve_daily_publication_peak(schema, personal_tables, market_tables, primary, manifest, *, package_bytes, check):
+    """Use the same trusted schema and write bounds before creating either package."""
+    with closing(sqlite3.connect(schema.as_uri() + '?mode=ro', uri=True)) as database:
+        plan = _restore_capacity_plan(database, personal_tables, market_tables, manifest, projected=True)
+    # The two streamed ciphertexts remain present during the plaintext restore.
+    check(package_bytes + encryption_write_peak(primary) + encryption_write_peak(manifest)
+          + _plaintext_restore_peak(plan, manifest))
+
+
+def _reserve_restore_peak(root, restores, plan, manifest, cipher, primary_cipher, *, encrypted):
+    peak = _plaintext_restore_peak(plan, manifest)
     if encrypted:
         # The first independent PERSONAL target remains while combined restore
         # runs. age tar plus extracted plaintext coexist under the package root;
         # both exact cipher sizes are already checked against native descriptors.
-        peak += plan['personal_database'] + 2 * (cipher['cipher_size'] + primary_cipher['cipher_size'])
+        scratch_copies = 1 if primary_cipher.get('format') == _PG_PERSONAL_RECEIPT else 2
+        peak += plan['personal_database'] + scratch_copies * (cipher['cipher_size'] + primary_cipher['cipher_size'])
     check_private_write_peak(peak)
     # The host check already counts the existing restores; the package-local
     # legacy limit counts them independently.
@@ -375,7 +396,7 @@ def _require_completed_retirements(journal):
     for path in journal.iterdir():
         if not re.fullmatch(r'retire-[0-9a-f]{32}\.json', path.name):
             continue
-        _, intent = _read_json(path, personal.MAX_MANIFEST_BYTES)
+        _, intent = _read_json(path, _MAX_JOURNAL_BYTES)
         if type(intent) is not dict or set(intent) != _INTENT_FIELDS or intent['format'] != 'pam-market-retirement-v2':
             raise MarketLifecycleError('Native retirement intent fields differ.')
         record = BackupRecord.objects.get(pk=intent['backup_id'])
@@ -389,7 +410,7 @@ def _require_completed_retirements(journal):
         completion = journal / ('retired-' + record.pk.hex + '.json')
         if record.status != 'RETIRED' or not completion.exists():
             raise MarketLifecycleError('Finish the pending retirement intent before another publication.')
-        _, done = _read_json(completion, personal.MAX_MANIFEST_BYTES)
+        _, done = _read_json(completion, _MAX_JOURNAL_BYTES)
         expected = dict(format='pam-market-retired-v2', intent_sha256=_digest(intent),
             backup_id=str(record.pk), current_revision_sha256=intent['new_revision_sha256'])
         if personal.canonical(done) != personal.canonical(expected):
@@ -480,7 +501,7 @@ def _proof(identity, target, primary, record, mm):
     if marker != dict(scheduler=False, collectors=False, external_requests=False,
             backup_publication=False, market_state='ATTACHED'):
         raise MarketLifecycleError('Restore target execution fence differs.')
-    _, attachment = _read_json(target / 'MARKET_ATTACHMENT.json', personal.MAX_MANIFEST_BYTES)
+    _, attachment = _read_json(target / 'MARKET_ATTACHMENT.json', _MAX_JOURNAL_BYTES)
     if attachment != {k: v for k, v in integrity.items() if k != 'encrypted_restore'}:
         raise MarketLifecycleError('Exact target attachment does not match native restore proof.')
     database = target / 'database.sqlite3'
@@ -765,7 +786,7 @@ def retire_market_package(old_record, package_root, *, expected_current, owner=N
     path = journal / ('retire-' + record.pk.hex + '.json')
     done_path = journal / ('retired-' + record.pk.hex + '.json')
     if path.exists():
-        _, saved = _read_json(path, personal.MAX_MANIFEST_BYTES)
+        _, saved = _read_json(path, _MAX_JOURNAL_BYTES)
         if type(saved) is not dict or set(saved) != _INTENT_FIELDS or personal.canonical(saved) != personal.canonical(intent):
             raise MarketLifecycleError('Retirement generation/preimage differs from native intent.')
     elif record.status != 'READY':

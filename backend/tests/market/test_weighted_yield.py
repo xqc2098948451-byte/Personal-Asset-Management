@@ -162,6 +162,28 @@ def test_malformed_selected_yields_never_become_zero(value):
         parse(synthetic_body((value, "2", "3", "4", "5", "6", "7", "8")))
 
 
+def test_outside_benchmark_tenor_with_invalid_yield_does_not_block_publication():
+    def add_outside_point(root):
+        root.find('xaxis').append(ET.fromstring("<value xid='8'>15</value>"))
+        root.find('graphs/graph').append(ET.fromstring("<value xid='8'>---</value>"))
+
+    assert parse(mutate_xml(synthetic_body(), add_outside_point)).points == parse().points
+
+
+@pytest.mark.parametrize('where,xml', [
+    ('xaxis', "<value xid='8'>0.25</value>"),
+    ('xaxis', "<value xid='0'>0.75</value>"),
+    ('graphs/graph', "<value xid='0'>99</value>"),
+])
+def test_partial_curve_quarantines_only_ambiguous_tenor(where, xml):
+    from pam.market.weighted_yield import inspect_closing_curve
+
+    raw = mutate_xml(synthetic_body(), lambda root: root.find(where).append(ET.fromstring(xml)))
+    result = inspect_closing_curve(raw, 'CYCC000', DAY, request_url=request_url())
+    assert result['issues'] == {'3': 'YIELD_TENOR_DUPLICATE'}
+    assert len(result['points']) == 7 and result['points']['120'] == '8'
+
+
 def test_negative_and_zero_yields_are_exact_financial_values():
     curve = parse(synthetic_body(("-0.1234", "0", "3", "4", "5", "6", "7", "8")))
     assert curve.points[0].rate_fraction == Decimal("-.001234")

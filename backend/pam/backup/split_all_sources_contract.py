@@ -522,28 +522,35 @@ def validate_projection_extra(projection,tables):
 def validate_metadata_original(row, body):
     from pam.market.fund_disclosures import parse_metadata
     from pam.market.fund_disclosure_store import VERSION
-    expected=dict(parse_metadata(row.parent_code, body, legacy_replay='manager_name' not in row.payload,
-        legacy_manager='manager_parser_version' not in row.payload),
-        body_sha256=sha256(body).hexdigest(),parser_version=VERSION)
-    if row.payload != expected or row.evidence.body_id != expected['body_sha256']:
-        raise RestoreInvalid('Fund disclosure parsed original differs.')
+    digest = sha256(body).hexdigest()
+    if row.evidence.body_id == digest:
+        old_manager = 'manager_parser_version' not in row.payload
+        # V2 reports before the parent-name fallback used the same parser
+        # identifier. Reproduce either exact historical projection.
+        for old_parent_name in (False, True) if old_manager else (False,):
+            expected = dict(parse_metadata(row.parent_code, body, legacy_replay='manager_name' not in row.payload,
+                legacy_manager=old_manager, legacy_parent_name=old_parent_name),
+                body_sha256=digest, parser_version=VERSION)
+            if row.payload == expected:
+                return
+    raise RestoreInvalid('Fund disclosure parsed original differs.')
 
 
 def validate_body_provenance(tables, read_body, snapshot_at):
+    objects = _objects(tables)
     from .fund_returns import validate_originals as validate_return_originals
-    validate_return_originals(_objects(tables),read_body)
+    validate_return_originals(objects,read_body)
     from .dividend_returns import validate_originals as validate_dividend_return_originals
-    validate_dividend_return_originals(_objects(tables),read_body)
+    validate_dividend_return_originals(objects,read_body)
     from .dividend_data import validate_originals as validate_dividend_data_originals
-    validate_dividend_data_originals(_objects(tables),read_body)
+    validate_dividend_data_originals(objects,read_body)
     from .gold_data import validate_originals as validate_gold_originals
-    validate_gold_originals(_objects(tables),read_body)
+    validate_gold_originals(objects,read_body)
     from .calendar_data import validate_originals as validate_calendar_originals
-    validate_calendar_originals(_objects(tables),read_body)
+    validate_calendar_originals(objects,read_body)
     from .product_summaries import validate_originals
-    validate_originals(_objects(tables),read_body)
+    validate_originals(objects,read_body)
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
-    objects=_objects(tables)
     from pam.market.fund_announcements import parse_announcement,extract_pdf
     from pam.market.eid_transport import _HTML
     from pam.market.fund_live_collectors import validate_catalog

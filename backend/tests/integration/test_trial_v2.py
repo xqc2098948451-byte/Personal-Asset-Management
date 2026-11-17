@@ -20,12 +20,16 @@ def test_v2_contract_is_an_explicit_dispatch():
 
 @pytest.fixture
 def v2_layout(trial_layout, monkeypatch):
-    from pam.config import trial_v2 as v
     from pam.config import trial_profile as old
     root, p = trial_layout
     release = root / 'releases' / ('wu042-v2-' + 'a' * 40)
     Path(p['binding']['release_root']).rename(release)
     monkeypatch.setattr(old, 'RUNNING_RELEASE', release)
+    policy_path = Path('ops/server/trial-authority-v2-policy.json')
+    policy_raw = (Path(__file__).resolve().parents[3] / policy_path).read_bytes()
+    (release / policy_path).write_bytes(policy_raw)
+    from pam.config import trial_v2 as v
+
     p['binding']['release_root'] = str(release)
     policy = copy.deepcopy(v.POLICY)
     for index, entry in enumerate(policy['entries']):
@@ -40,6 +44,7 @@ def v2_layout(trial_layout, monkeypatch):
     seal_path = release / 'rc-manifest.json'
     seal = json.loads(seal_path.read_bytes())
     seal.update(schema_version=2, kind='PAMTrialCodeSealV2', governance_commit=v.GOVERNANCE_COMMIT)
+    seal['files'].append(dict(path=policy_path.as_posix(), sha256=hashlib.sha256(policy_raw).hexdigest()))
     p['binding']['rc_manifest_sha256'] = write_json(seal_path, seal)
     p.update(schema_version=2, kind='PAMTrialProfileV2', profile_id='synthetic-v2')
     p['sources']['source01_codes'] = list(old.NAV_CODES)
@@ -332,7 +337,28 @@ def test_daily_backup_command_keeps_failure_stage_and_safe_cause(runtime_profile
     assert not BackupRecord.objects.exists()
     assert application_failure(output.encode(), profile, operation='test', finished=datetime.now(timezone.utc)) is None
     failure = Path(profile.monitor['report_root']) / 'trial-backup-v2-failure.json'
-    assert json.loads(failure.read_bytes())['category'] == 'TRIAL_SPLIT_BACKUP_FAILED'
+    receipt = json.loads(failure.read_bytes())
+    assert receipt['category'] == 'TRIAL_SPLIT_BACKUP_FAILED'
+    assert receipt['phase'] == 'CAPACITY_PREFLIGHT'
+
+
+@pytest.mark.parametrize(('category', 'expected', 'phase', 'expected_phase'), [
+    ('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY', 'TRIAL_PRIVATE_WRITE_PEAK_CAPACITY',
+        'CREATE_SPLIT_BACKUP', 'CREATE_SPLIT_BACKUP'),
+    ('untrusted error may contain private data', 'TRIAL_SPLIT_BACKUP_FAILED', 'arbitrary text', None),
+])
+def test_monitor_surfaces_bound_backup_failure_category(runtime_profile, category, expected, phase, expected_phase):
+    from pam.config.trial_backup_status import read_backup_status
+    from pam.config.trial_lifecycle import atomic_private_json
+
+    profile = runtime_profile
+    now = datetime.now(timezone.utc)
+    report = Path(profile.monitor['report_root']) / 'trial-backup-v2-failure.json'
+    atomic_private_json(report, dict(kind='PAMTrialBackupFailureV2', scope_sha256=profile.scope_sha256,
+        rc_manifest_sha256=profile.rc_manifest_sha256, failed_at=now.isoformat(), category=category, phase=phase))
+    status = read_backup_status(profile, now=now)
+    assert status['daily_status'] == 'FAILED' and status['error_category'] == expected
+    assert status.get('phase') == expected_phase
 
 
 def test_successful_daily_backup_emits_phase_timings(runtime_profile, fake_age, capsys):
@@ -464,10 +490,10 @@ def test_v2_failed_actual_receipt_refuses_admission(v2_layout, monkeypatch):
         v.validate_admission(profile, evidence, now=datetime(2026, 10, 31, tzinfo=timezone.utc))
 
 
-def test_v2_timer_stop_and_budget_are_closed(monkeypatch):
+def test_v2_timer_stop_and_budget_are_closed(monkeypatch, tmp_path):
     repo = Path(__file__).resolve().parents[3]
     from pam.config.trial_operator import _bound_units, _business_units, backup_service_template
-    p = SimpleNamespace(schema_version=2)
+    p = SimpleNamespace(schema_version=2, config_root=tmp_path)
     assert 'pam-trial-backup-check.timer' in _business_units(p)
     assert 'pam-trial-restore-check.service' in _bound_units(p)
     assert 'pam-test-expiry.timer' not in _bound_units(p)

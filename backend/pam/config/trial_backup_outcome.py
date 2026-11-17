@@ -39,16 +39,19 @@ def application_failure(stderr, profile, *, operation, finished):
     """Bind the fixed error emitted by OUR command, never a shared pointer."""
     if len(stderr)>65536:return None
     try:
-        # Backup preflight also emits the existing, closed PostgreSQL event
-        # stream. Ignore only that explicitly identified event format.
+        # Backup preflight and shared storage emit PostgreSQL diagnostics.
+        # Ignore only recognized info events, never another terminal record.
         values = []
         for line in stderr.splitlines():
             if not line.startswith(b'{'):
                 continue
             value = strict_json(line)
-            if (type(value) is dict and value.get('event') == 'pam_postgresql'
-                    and value.get('operation') == 'preflight' and value.get('component') == 'backup'):
-                continue
+            if type(value) is dict and value.get('event') == 'pam_postgresql':
+                event_operation, component = value.get('operation'), value.get('component')
+                if ((event_operation, component) == ('preflight', 'backup') or
+                        (event_operation, component, value.get('phase'), value.get('state')) ==
+                        ('body_storage', 'database', 'storage_hold', 'SLOW')):
+                    continue
             values.append(value)
         if len(values)!=1:return None
         value=values[0]
@@ -116,12 +119,18 @@ def execution_lock(path):
 
 
 def storage_safe(profile):
+    from .postgresql_production import production_postgresql_selected
+    from .trial_resource_policy import install_postgresql_storage_policy
+
+    if production_postgresql_selected(profile.config_root):
+        install_postgresql_storage_policy(profile.config_root)
     return budget_allowed(**measure_capacity(profile.test_root), profile=profile)
 
 
 def _assert_postgresql_resume_safe(profile, now):
     from psycopg import Error
     from .postgresql_production import read_production_postgresql
+    from .trial_monitor import _verify_postgresql_integrity
 
     try:
         with read_production_postgresql(profile.config_root, timeout_seconds=3, local_socket=True) as db:
@@ -138,6 +147,7 @@ def _assert_postgresql_resume_safe(profile, now):
                 raise ValueError('BACKUP_RESUME_LIVE_STATE_UNSAFE')
             if not storage_safe(profile):
                 raise ValueError('BACKUP_RESUME_STORAGE_UNSAFE')
+            _verify_postgresql_integrity(db)
             assert_trial_operation_allowed(profile, operation='start')
     except Error:
         raise ValueError('BACKUP_RESUME_LIVE_STATE_UNSAFE') from None
@@ -198,3 +208,35 @@ def assert_terminal_drained(profile, terminal):
         processes = Path('/sys/fs/cgroup') / group.lstrip('/') / 'cgroup.procs'
         if processes.exists() and processes.read_text().strip():
             raise ValueError('BACKUP_TERMINAL_CHILD_ACTIVE')
+
+
+def assert_failed_operation_drained(invocation):
+    """Verify the current failed systemd invocation and absence of maintenance workers."""
+    from . import trial_backup_bridge as bridge
+
+    if not isinstance(invocation, str) or re.fullmatch('[a-f0-9]{32}', invocation) is None:
+        raise ValueError('BACKUP_TERMINAL_INVOCATION')
+    bridge.inactive()
+    parents = [bridge.show(unit) for unit in bridge.UNITS.values()]
+    bound = [unit for unit in parents if unit.get('InvocationID') == invocation]
+    if (len(bound) != 1 or any(unit.get('MainPID') != '0' for unit in parents)
+            or any(unit.get('ActiveState') not in ('inactive', 'failed') for unit in parents if unit not in bound)
+            or bound[0].get('ActiveState') != 'deactivating'):
+        raise ValueError('BACKUP_FAILED_SERVICE_BINDING')
+    group = bridge.show('pam-trial.slice').get('ControlGroup', '')
+    if not group.startswith('/') or not group.endswith('/pam-trial.slice') or '..' in group.split('/'):
+        raise ValueError('BACKUP_FAILED_CGROUP_BINDING')
+    root = Path('/sys/fs/cgroup') / group.lstrip('/')
+    for scope in root.iterdir():
+        if re.fullmatch(r'pam-trial-backup-worker-[0-9a-f]{32}\.scope', scope.name):
+            try:
+                events = (scope / 'cgroup.events').read_text().splitlines()
+            except FileNotFoundError:
+                if not scope.exists():
+                    continue
+                raise
+            if 'populated 0' not in events:
+                raise ValueError('BACKUP_FAILED_CHILD_ACTIVE')
+    windows = bridge.control(['/usr/bin/tmux', '-S', bridge.TMUX, 'list-windows', '-a', '-F', '#{window_name}'])
+    if any(re.fullmatch(r'pam-trial-backup-worker-[0-9a-f]{32}', name) for name in windows.splitlines()):
+        raise ValueError('BACKUP_FAILED_WINDOW_ACTIVE')

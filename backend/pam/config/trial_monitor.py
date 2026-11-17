@@ -16,9 +16,10 @@ import time
 from urllib.parse import quote, urlsplit
 from uuid import UUID, uuid4
 
-from .trial_lifecycle import SHANGHAI, atomic_private_json, request_trial_stop
+from .trial_lifecycle import SHANGHAI, atomic_private_json
 from .trial_profile import load_trial_profile, private_bytes, strict_json
-from .storage_guard import budget_allowed, measure_capacity
+from .storage_guard import (SCHEDULER_HOLD, SCHEDULER_UNITS, STORAGE_HOLD, STORAGE_WRITERS, apply_protection,
+                            log_protection, measure_capacity, storage_action)
 from .trial_resource_policy import business_limits, quota_matches
 
 UNITS = ('pam-web.service', 'pam-caddy.service', 'pam-scheduler.service',
@@ -77,9 +78,10 @@ def _database_metadata(connection, profile, now, placeholder):
     )
 
 
-def _postgresql_integrity_failure(error):
+def _postgresql_integrity_failure(error, *, catalog_started=True):
     code = getattr(error, 'sqlstate', None)
-    if isinstance(error, ValueError) or code in ('XX001', 'XX002', '42883', '42P01', '42703'):
+    if code in ('XX001', 'XX002') or (catalog_started and (isinstance(error, ValueError)
+            or code in ('42883', '42P01', '42703'))):
         return False, None
     if code in ('57014', '55P03', '25P03'):
         return None, 'INTEGRITY_CHECK_INCOMPLETE'
@@ -130,12 +132,14 @@ def _read_postgresql_database(profile, *, now):
     except Error:
         raise ValueError('PostgreSQL monitor metadata unavailable.') from None
     integrity, reason = True, None
+    catalog_started = False
     try:
         with log.stage('wal_and_catalog'), read_production_postgresql(
                 profile.config_root, timeout_seconds=INTEGRITY_TIMEOUT_SECONDS, local_socket=use_socket) as connection:
+            catalog_started = True
             _verify_postgresql_integrity(connection)
     except (Error, ValueError) as error:
-        integrity, reason = _postgresql_integrity_failure(error)
+        integrity, reason = _postgresql_integrity_failure(error, catalog_started=catalog_started)
     # Sample the scheduler after catalog checks so a long scan cannot age it.
     try:
         pair = read_scheduler_pair(profile, now=now)
@@ -236,7 +240,16 @@ def read_system(profile, *, now):
         fields = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
         units[unit] = dict(active=fields.get('LoadState') == 'loaded' and fields.get('ActiveState') == 'active',
             failed=fields.get('Result') not in (None, '', 'success'), restarts=int(fields.get('NRestarts', '0')))
-    storage = measure_capacity(profile.test_root)
+    try:
+        storage = measure_capacity(profile.test_root)
+    except (OSError, ValueError):
+        from shutil import disk_usage
+
+        storage = {}
+        try:
+            storage['free_bytes'] = disk_usage(profile.test_root).free
+        except OSError:
+            pass
     result = subprocess.run(['systemctl', '--user', 'show', 'pam-trial.slice', '--property=MemoryCurrent,MemoryPeak,CPUUsageNSec,MemoryMax,CPUQuotaPerSecUSec'],
         capture_output=True, text=True, check=True, timeout=2)
     fields = dict(line.split('=', 1) for line in result.stdout.splitlines() if '=' in line)
@@ -290,6 +303,9 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         source_calendar='UNKNOWN', source_dates=[], source_opportunities=[], valuation=None, snapshots=[],
         snapshot_eligibility='UNKNOWN', backup_records=[], restore=None, reasons=[])
     if os.environ.get('PAM_DATABASE_BACKEND') == 'postgresql':
+        from .trial_resource_policy import install_postgresql_storage_policy
+
+        install_postgresql_storage_policy(profile.config_root)
         status['database_backend'] = 'postgresql'
     try:
         system = system_reader(profile, now=started_at)
@@ -298,6 +314,8 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
             status['units'][unit] = dict(active=raw.get('active') if type(raw.get('active')) is bool else None,
                 failed=raw.get('failed') if type(raw.get('failed')) is bool else None, restarts=_count(raw.get('restarts')))
         status['storage'] = {key: _count(system.get('storage', {}).get(key)) for key in ('code_bytes', 'private_bytes', 'free_bytes')}
+        if any(value is None for value in status['storage'].values()):
+            status['reasons'].append('SYSTEM_UNAVAILABLE')
         status['resources'] = {key: _count(system.get('resources', {}).get(key)) for key in ('MemoryCurrent', 'MemoryPeak', 'CPUUsageNSec', 'MemoryMax')}
         status['resources']['quota_verified'] = system.get('resources', {}).get('quota_verified') is True
         tls = system.get('tls', {})
@@ -305,6 +323,10 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         status['tls_not_after'] = _date(tls.get('not_after'))
     except (OSError, ValueError, TypeError, subprocess.SubprocessError):
         status['reasons'].append('SYSTEM_UNAVAILABLE')
+    if storage_action(status['storage'], profile=profile) == 'STOP_SITE':
+        status.update(status='STOP_REQUIRED', sampled_at=observe().isoformat())
+        status['reasons'].append('BUDGET_EXCEEDED')
+        return status
     db = {}
     job_instants = []
     db_requested_at = observe()
@@ -327,7 +349,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         else:expected_keys = {job['key'] for job in effective_jobs(profile)}
         for job in db.get('jobs', []):
             if job[0] not in expected_keys:
-                if job[1]:
+                if job[1] and 'UNAUTHORIZED_JOB' not in status['reasons']:
                     status['reasons'].append('UNAUTHORIZED_JOB')
                 continue
             status['jobs'].append(dict(key=job[0], enabled=bool(job[1]), next_slot=_date(job[2]),
@@ -389,7 +411,10 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
     # Receipt and configuration reads can also cross freshness or expiry limits.
     sampled_at = observe()
     status['sampled_at'] = sampled_at.isoformat()
-    if getattr(profile, 'schema_version', 1) == 2:
+    # Slow optional backup checks must not delay an already proven hard failure.
+    hard_failure = (status['database_integrity'] == 'FAILED' or storage_action(status['storage'], profile=profile) == 'STOP_SITE'
+                    or (lifetime is not None and any(not lifetime[0] <= instant < lifetime[1] for instant in observed)))
+    if getattr(profile, 'schema_version', 1) == 2 and not hard_failure:
         from .trial_backup_status import read_backup_status
         status['backup_details'] = read_backup_status(profile, now=sampled_at)
         status['backup'] = 'LOCAL_ONLY' if (status['backup_details']['daily_status'] == 'CURRENT'
@@ -404,7 +429,7 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
     scheduler = db
     if lease_reader is None and db_reader is _DEFAULT_DATABASE_READER:
         lease_reader = read_scheduler_pair
-    if lease_reader is not None:
+    if lease_reader is not None and not hard_failure:
         try:
             scheduler = lease_reader(profile, now=sampled_at)
         except (OSError, ValueError, TypeError, IndexError, sqlite3.DatabaseError):
@@ -440,12 +465,15 @@ def collect_trial_status(profile, *, now=None, clock=utc_now, system_reader=read
         if any(instant < start or instant >= end for instant in observed):
             status['reasons'].append('EXPIRED')
     storage = status['storage']
-    if storage and all(value is not None for value in storage.values()) and not budget_allowed(**storage, profile=profile):
+    capacity_action = storage_action(storage, profile=profile)
+    if capacity_action != 'OBSERVE':
         status['reasons'].append('BUDGET_EXCEEDED')
     if status['database_integrity'] == 'FAILED':
         status['reasons'].append('INTEGRITY_FAILED')
-    if any(reason in status['reasons'] for reason in ('EXPIRED', 'BUDGET_EXCEEDED', 'INTEGRITY_FAILED', 'UNAUTHORIZED_JOB')):
+    if capacity_action == 'STOP_SITE' or any(reason in status['reasons'] for reason in ('EXPIRED', 'INTEGRITY_FAILED')):
         status['status'] = 'STOP_REQUIRED'
+    elif capacity_action == 'PAUSE_STORAGE_WRITERS' or 'UNAUTHORIZED_JOB' in status['reasons']:
+        status['status'] = 'DEGRADED'
     elif (status['database'] == 'OK' and status['database_integrity'] == 'PASSED'
         and status['lease'] == 'CURRENT' and status['backup'] == 'LOCAL_ONLY'
         and status['tls_alive'] == 'ALIVE' and status['tls_not_after'] and status['authorization_remaining_seconds']
@@ -702,6 +730,33 @@ def main(argv=None, *, clock=utc_now):
     profile = load_trial_profile(args.config_root, args.test_root, now=clock(), allow_expired=True)
     status = collect_trial_status(profile, clock=clock)
     sampled_at = datetime.fromisoformat(status['sampled_at'])
+    reasons = status['reasons']
+    action, reason, affected = 'OBSERVE', None, ()
+    if status['status'] == 'STOP_REQUIRED':
+        action = 'STOP_SITE'
+        reason = next((item for item in ('EXPIRED', 'INTEGRITY_FAILED') if item in reasons), 'DISK_FREE_BELOW_FLOOR')
+    elif 'BUDGET_EXCEEDED' in reasons:
+        action, reason, affected = 'PAUSE_STORAGE_WRITERS', 'BUDGET_EXCEEDED', STORAGE_WRITERS
+    elif 'UNAUTHORIZED_JOB' in reasons:
+        action, reason, affected = 'PAUSE_SCHEDULER', 'UNAUTHORIZED_JOB', SCHEDULER_UNITS
+    operation = os.environ.get('INVOCATION_ID') or uuid4().hex
+    if reasons or action != 'OBSERVE':
+        from .trial_resource_policy import storage_limits
+
+        log_protection(dict(event='TRIAL_MONITOR_DECISION', operation_id=operation, observed_at=sampled_at.isoformat(),
+                            state=status['status'], action=action, reasons=reasons, affected=affected,
+                            observed=status['storage'], limits=storage_limits(profile)), journal=True)
+    if action != 'OBSERVE':
+        marker = {'PAUSE_STORAGE_WRITERS': STORAGE_HOLD, 'PAUSE_SCHEDULER': SCHEDULER_HOLD,
+                  'STOP_SITE': 'STOP_REQUESTED'}[action]
+        incident = not (profile.config_root / marker).exists()
+        if action == 'PAUSE_STORAGE_WRITERS' and 'UNAUTHORIZED_JOB' in reasons:
+            apply_protection(profile.test_root, 'PAUSE_SCHEDULER', reason='UNAUTHORIZED_JOB', operation=operation,
+                             observed_at=sampled_at, affected=SCHEDULER_UNITS)
+        apply_protection(profile.test_root, action, reason=reason, operation=operation,
+                         observed_at=sampled_at, affected=affected)
+        if incident:
+            write_incident(profile, status)
     append_status(profile, status)
     root = _report_root(profile)
     def samples():
@@ -714,11 +769,7 @@ def main(argv=None, *, clock=utc_now):
                         continue
     day = (sampled_at.astimezone(SHANGHAI) - timedelta(days=1)).date().isoformat()
     write_daily_report(profile, samples(), local_day=day)
-    if status['status'] == 'STOP_REQUIRED':
-        write_incident(profile, status)
-        request_trial_stop(profile, reason='MONITOR_FAILED', observed_at=sampled_at)
-        return 1
-    return 0
+    return 1 if action == 'STOP_SITE' else 0
 
 
 if __name__ == '__main__':

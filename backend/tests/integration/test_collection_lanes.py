@@ -108,6 +108,35 @@ def test_heartbeat_retries_lock_inside_existing_lease(monkeypatch):
     assert runtime.storage.category == 'HEALTHY'
 
 
+def test_terminal_heartbeat_failure_exits_independent_scheduler_after_cleanup(monkeypatch):
+    import pytest
+    from pam.core.errors import PersistenceBusy
+    from pam.jobs import collection_worker, scheduler
+
+    monkeypatch.delenv('PAM_COLLECTION_RUN', raising=False)
+    runtime = collection_worker.IndependentSchedulerRuntime(object(), handlers={})
+    runtime.ttl_seconds = 0
+    runtime.heartbeat_seconds = 0
+    monkeypatch.setattr(runtime, 'prepare', lambda: None)
+    monkeypatch.setattr(runtime, 'dispatch_due', lambda now: None)
+
+    def fail_heartbeat(*args, **kwargs):
+        raise PersistenceBusy()
+
+    monkeypatch.setattr(scheduler, 'heartbeat', fail_heartbeat)
+    closed = []
+    real_close = runtime.close
+
+    def close():
+        real_close()
+        closed.append(True)
+
+    monkeypatch.setattr(runtime, 'close', close)
+    with pytest.raises(RuntimeError, match='SCHEDULER_HEARTBEAT_DB_LOCKED'):
+        runtime.run()
+    assert closed == [True]
+
+
 def test_real_fenced_dispatch_starts_two_jobs_without_calling_collectors(strategy_disk,monkeypatch):
     from pam.jobs import collection_scope as scope,collection_worker as worker
     from pam.jobs.models import JobDefinition,SystemSetting,JobRun

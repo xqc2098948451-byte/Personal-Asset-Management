@@ -27,6 +27,30 @@ def test_report_absence_requires_identified_class_table_not_merely_missing_regex
     assert rows['008971']['reason']=='REPORT_TABLE_LAYOUT_UNSUPPORTED'
 
 
+def test_backup_replays_historical_missing_return_without_changing_its_reason(monkeypatch):
+    from hashlib import sha256
+    from types import SimpleNamespace
+
+    from pam.backup.fund_returns import validate_originals
+    from pam.backup.restore import RestoreInvalid
+    from pam.market import fund_return_parsers
+
+    body = b'%PDF-test'
+    text = ('000834 008971 大成2025年年度报告 3.2.1基金份额净值增长率 '
+            '大成人民币A 阶段 过去三个月1.00%0.70%1.10%0.80%-0.10%-0.10% '
+            '自基金合同生效起至今1.00%0.70%1.10%0.80%-0.10%-0.10% 3.2.2累计净值')
+    monkeypatch.setattr(fund_return_parsers, 'extract_report_pdf', lambda raw: text)
+    evidence = SimpleNamespace(body_id=sha256(body).hexdigest(), request_url='official-report.pdf')
+    row = SimpleNamespace(kind='DOMESTIC', identity='000834', period='2025Y', evidence=evidence,
+                          payload=dict(nav_return_pct=None, reason='FULL_PERIOD_RETURN_MISSING'))
+    objects = {'market_fundreturninput': {'historical': row}}
+    validate_originals(objects, lambda identity: body)
+    assert row.payload['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+    row.payload['nav_return_pct'] = '1.00'
+    with pytest.raises(RestoreInvalid, match='performance original differs'):
+        validate_originals(objects, lambda identity: body)
+
+
 def test_prospectus_zero_requires_exact_parent_share_and_explicit_clause():
     from pam.market.fund_fee_supplement import parse_subscription
     text='016532 016533 021838 嘉实纳斯达克100指数 本基金C类基金份额不收取申购费用，I类基金份额不收取申购费用。'

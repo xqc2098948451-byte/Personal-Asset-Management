@@ -1,6 +1,17 @@
 # Fixed private operational outputs only; no business data, backups or evidence.
-"@DATA_ROOT@/logs/web.log" "@DATA_ROOT@/logs/caddy.log" "@DATA_ROOT@/logs/scheduler.log" "@DATA_ROOT@/logs/monitor.log" "@DATA_ROOT@/logs/backup.log" {
+"@DATA_ROOT@/logs/web.log" "@DATA_ROOT@/logs/caddy.log" "@DATA_ROOT@/logs/scheduler.log" "@DATA_ROOT@/logs/backup.log" {
     size 1M
+    rotate 3
+    missingok
+    notifempty
+    copytruncate
+    compress
+    delaycompress
+}
+
+# Leave room for the next timer invocation below the monitor's 1 MiB limit.
+"@DATA_ROOT@/logs/monitor.log" {
+    size 768k
     rotate 3
     missingok
     notifempty

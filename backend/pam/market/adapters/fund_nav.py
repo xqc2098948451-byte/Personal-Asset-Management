@@ -240,10 +240,13 @@ class FundNAVAdapter:
                 target_kind='observation',target_identity=str(row.pk)).exclude(group__in=released).exists():
                 _pin_rows(OWNER,reference,[row.pk],pin_class,'Exact current/fallback/conflict NAV',True,False,None,uuid4())
 
-    def _retire_superseded(self):
+    def _retire_superseded(self, *, affected_rows=None):
         released = PinRelease.objects.values_list('group',flat=True)
-        for pin in RetentionPin.objects.filter(owner_id=OWNER,reference__startswith='NAV_CURRENT:',
-                                               target_kind='observation').exclude(group__in=released):
+        pins = RetentionPin.objects.filter(owner_id=OWNER,reference__startswith='NAV_CURRENT:',
+                                          target_kind='observation').exclude(group__in=released)
+        if affected_rows is not None:
+            pins = pins.filter(reference__in={f'NAV_CURRENT:{row.pk}' for row in affected_rows})
+        for pin in pins:
             if self._resolve(pin.reference) is False:
                 with _permit(('release',pin.group.hex)):
                     PinRelease.objects.get_or_create(group=pin.group,defaults=dict(owner_id=OWNER,
@@ -352,7 +355,7 @@ class FundNAVAdapter:
             selected = select_latest(source.pk,contract.key)
             conflict = selected.status == 'CONFLICT'
             self._protect_current(selected.rows,conflict=conflict)
-            self._retire_superseded()
+            self._retire_superseded(affected_rows=(*before.rows, *siblings))
             newest = row.as_of_date > max((r.as_of_date for r in before.rows),default=date.min)
             SourceValidationRecord.objects.create(source=source,evidence=ev,access_success=True,parse_success=True,
                 new_data_date=row.as_of_date if newest and not conflict else None,validation_status='NOT_VALIDATED')

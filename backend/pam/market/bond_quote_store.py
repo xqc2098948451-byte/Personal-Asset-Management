@@ -8,6 +8,8 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 
 from django.core.exceptions import ValidationError
+from django.db import connection
+from django.db.models import F
 from pam.core.values import require_utc, utc_now
 from .adapters.chinabond_abc import verify_stored_candidate
 from .body_intents import _durable_write, storage_lock
@@ -148,6 +150,28 @@ def validate_complete(snapshot):
                     target_identity=body,pin_class='LATEST_ACCEPTED_FALLBACK',durable=True
                     ).exclude(group__in=released).exists()):
             raise ValueError('BUSINESS_BODY_PROTECTION_REQUIRED')
+
+
+def _stage_quote_sides(snapshot, payloads):
+    rows = []
+    with _permit(('bond-quote-side', snapshot.pk.hex)), _validated_staging(snapshot):
+        for payload in payloads:
+            fields = dict(payload)
+            fields['field_provenance'] = fields.pop('provenance')
+            fields['maturity_date'] = date.fromisoformat(fields['maturity_date']) if fields['maturity_date'] else None
+            fields['quote_timestamp'] = datetime.fromisoformat(fields['quote_timestamp']) if fields['quote_timestamp'] else None
+            row = BondQuoteSide(snapshot=snapshot, **fields)
+            if connection.vendor == 'postgresql':
+                # The closed publisher validates each exact side. PostgreSQL
+                # owns FK, uniqueness, constraint and side-guard validation.
+                row.clean_fields(exclude={'id', 'snapshot', 'maturity_revision'})
+                row.clean()
+            else:
+                row.save()
+            rows.append(row)
+        if connection.vendor == 'postgresql':
+            BondQuoteSide._base_manager.bulk_create(rows, batch_size=64)
+    return rows
 
 
 def accepted_quote(identity):
@@ -360,17 +384,20 @@ class BondQuoteStore:
                             maturity_reason=reason or 'MATURITY_SELECTION_CHANGED_DURING_PUBLICATION')
                 publication_manifest = {**manifest,'sides':publication_payloads}
                 publication_hash = digest(publication_manifest)
+                # Fetch only the previous pointer and ordering fields under the
+                # publication lock. Joining the full historical snapshot for
+                # each side repeatedly decoded the same large JSON manifest.
+                keys = {(p['instrument_code'], p['side']) for p in publication_payloads}
+                prior_rows = BondQuoteCurrent.objects.filter(source=fresh.source,
+                    instrument_code__in={code for code, _ in keys}, price_basis='DIRTY', currency='CNY', face_unit=100
+                ).only('id', 'instrument_code', 'side', 'quote').annotate(
+                    prior_snapshot=F('quote__snapshot_id'), prior_date=F('quote__snapshot__quote_date'),
+                    prior_fetched_at=F('quote__snapshot__raw_evidence__fetched_at'))
+                previous_by_key = {(p.instrument_code, p.side): p for p in prior_rows
+                                   if (p.instrument_code, p.side) in keys}
                 from pam.jobs.collection_context import current as worker_context
                 if worker_context() is not None:
-                    fields=('instrument_code','side','price_basis','currency','face_unit')
-                    # NormalizedSide records observed fields. The admitted SOURCE05
-                    # units are fixed by normalization and BondQuoteSide constraints,
-                    # not extra fields in the immutable source-derived manifest.
-                    keys={(p['instrument_code'],p['side'],'DIRTY','CNY',100)
-                          for p in publication_payloads}
-                    current=BondQuoteCurrent.objects.filter(source=fresh.source,
-                        instrument_code__in={p['instrument_code']for p in publication_payloads}).values_list(*fields,'quote__snapshot_id')
-                    current_ids={row[-1]for row in current if tuple(row[:-1])in keys}
+                    current_ids={p.prior_snapshot for p in previous_by_key.values()}
                     if len(current_ids)==1:
                         previous=BondQuoteSnapshot.objects.select_related('raw_evidence').get(pk=next(iter(current_ids)))
                         if (previous.quote_date==normalized.quote_date and previous.raw_evidence.content_hash==fresh.content_hash
@@ -397,29 +424,39 @@ class BondQuoteStore:
                         validator_binding=SOURCE_BINDING[2],request_context_date=date_binding.request_context_date,
                         quote_date=normalized.quote_date,date_binding=date_binding.payload(),manifest=publication_manifest,
                         snapshot_hash=publication_hash,created_at=created_at)
-                rows = []
-                with _permit(('bond-quote-side',snapshot.pk.hex)), _validated_staging(snapshot):
-                    for payload in publication_payloads:
-                        fields = dict(payload)
-                        fields['field_provenance'] = fields.pop('provenance')
-                        fields['maturity_date'] = date.fromisoformat(fields['maturity_date']) if fields['maturity_date'] else None
-                        fields['quote_timestamp'] = datetime.fromisoformat(fields['quote_timestamp']) if fields['quote_timestamp'] else None
-                        rows.append(BondQuoteSide.objects.create(snapshot=snapshot,**fields))
+                rows = _stage_quote_sides(snapshot, publication_payloads)
                 group = uuid4()
                 for body in protected_bodies(snapshot):
                     _pin_body(OWNER,str(snapshot.pk),body,pin_class='LATEST_ACCEPTED_FALLBACK',
                         reason='WU017 accepted current/fallback and immutable history evidence',durable=True,group=group)
                 with _permit(('bond-quote-publish',snapshot.pk.hex)):
                     BondQuotePublication.objects.create(snapshot=snapshot,created_at=created_at)
+                    new_pointers, updated_pointers = [], []
                     for row in rows:
-                        key = dict(source=fresh.source,instrument_code=row.instrument_code,side=row.side,
-                            price_basis=row.price_basis,currency=row.currency,face_unit=row.face_unit)
-                        previous = BondQuoteCurrent.objects.select_related('quote__snapshot__raw_evidence').filter(**key).first()
-                        if previous and (previous.quote.snapshot.quote_date,previous.quote.snapshot.raw_evidence.fetched_at) > (
-                                snapshot.quote_date,fresh.fetched_at):
+                        previous = previous_by_key.get((row.instrument_code, row.side))
+                        if previous is None:
+                            pointer = BondQuoteCurrent(source=fresh.source, instrument_code=row.instrument_code,
+                                side=row.side, price_basis=row.price_basis, currency=row.currency,
+                                face_unit=row.face_unit, quote=row)
+                            if connection.vendor == 'postgresql':
+                                new_pointers.append(pointer)
+                            else:
+                                pointer.save(force_insert=True)
+                            continue
+                        if (previous.prior_date, previous.prior_fetched_at) > (snapshot.quote_date, fresh.fetched_at):
                             raise ValueError('QUOTE_CURRENT_CANNOT_REWIND')
-                        BondQuoteCurrent.objects.update_or_create(**key,defaults=dict(quote=row,
-                            previous_quote=previous.quote if previous else None))
+                        previous.previous_quote_id = previous.quote_id
+                        previous.quote = row
+                        if connection.vendor == 'postgresql':
+                            updated_pointers.append(previous)
+                        else:
+                            previous.save(update_fields=('quote', 'previous_quote'))
+                    if connection.vendor == 'postgresql':
+                        BondQuoteCurrent.objects.bulk_create(new_pointers, batch_size=64)
+                        updated = BondQuoteCurrent.objects.bulk_update(updated_pointers,
+                            fields=('quote', 'previous_quote'), batch_size=64)
+                        if updated != len(updated_pointers):
+                            raise ValueError('QUOTE_CURRENT_UPDATE_INCOMPLETE')
                 result = PublicationResult(snapshot,'PUBLISHED',normalized.exclusions)
                 self._record_refresh(fresh.source,result,created_at,evidence=fresh,request_day=normalized.quote_date)
                 return result

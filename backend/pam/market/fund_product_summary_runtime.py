@@ -191,7 +191,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                 progress.succeed(code)
             return result
         check()
-        result=run_short_write(finish)
+        result=run_short_write(finish, operation="fund_summary_publish")
         from pam.jobs.collection_diagnostics import source_result
         state = ('UNCHANGED' if result.reason == 'EID_SUMMARY_UNCHANGED' else 'PUBLISHED'
                  if result.status == 'SUCCEEDED' else 'FAILED')

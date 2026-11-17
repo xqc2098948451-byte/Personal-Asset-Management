@@ -14,7 +14,9 @@ MONTH = '452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208'
 OWNER_REQUEST = '1058c795b74ea3da45193cbd67d4a6299b3d170cda2e2505adab75ad9b01a52f'
 HARDWARE = '703e04af0be22c791846af11acbf32aeba66d2ee0e40d15a3bcbd47e5e2923b6'
 GIB = 1024**3
+POSTGRESQL_PRIVATE_BYTES = 12 * GIB
 _sealed = None
+_postgresql_storage = False
 
 _LEGACY = dict(web=(512,45,64), scheduler=(256,32,96), caddy=(160,15,32),
     monitor=(32,2,8), storage_guard=(32,5,8), backup_supervisor=(32,2,8),
@@ -60,6 +62,27 @@ def install_policy(value):
     _sealed=encoded
 
 
+def install_postgresql_storage_policy(config_root, *, rehearsal=False):
+    """Enable the explicit PostgreSQL storage bound for this trial only."""
+    global _postgresql_storage
+    if not enabled():
+        raise ValueError('UNREVIEWED_POSTGRESQL_STORAGE_POLICY')
+    if rehearsal:
+        from pathlib import Path
+        from .trial_profile import APPROVED_ROOT, private_bytes
+        from hashlib import sha256
+        config_root = Path(config_root)
+        if (config_root != Path(APPROVED_ROOT) / 'config'
+                or sha256(private_bytes(config_root / 'trial-profile.json')).hexdigest() != BASE_PROFILE):
+            raise ValueError('UNREVIEWED_POSTGRESQL_STORAGE_POLICY')
+    else:
+        from .postgresql_production import load_production_postgresql
+
+        if load_production_postgresql(config_root).profile_sha256 != BASE_PROFILE:
+            raise ValueError('UNREVIEWED_POSTGRESQL_STORAGE_POLICY')
+    _postgresql_storage = True
+
+
 def enabled(profile=None):
     return (_sealed is not None and (profile is None or
         getattr(profile,'profile_sha256',None)==BASE_PROFILE and getattr(profile,'rc_manifest_sha256',None)==BASE_RC))
@@ -83,12 +106,16 @@ def process_limits(role,profile=None):
 
 
 def storage_limits(profile=None):
+    sealed = enabled(profile)
+    private = (POSTGRESQL_PRIVATE_BYTES if sealed and _postgresql_storage
+               else (6 if sealed else 2) * GIB)
     return dict(code_bytes=(8 if enabled(profile) else 4)*GIB,
-        private_bytes=(6 if enabled(profile) else 2)*GIB,minimum_free_bytes=10*GIB)
+        private_bytes=private, minimum_free_bytes=10*GIB)
 
 
 def actual_private_limit(profile):
-    return 6*GIB if enabled(profile) else min(profile.backup['max_backup_bytes'],profile.limits['private_bytes'])
+    return (storage_limits(profile)['private_bytes'] if enabled(profile)
+            else min(profile.backup['max_backup_bytes'], profile.limits['private_bytes']))
 
 
 def private_capacity_limit(legacy_limit,profile=None):
@@ -103,6 +130,8 @@ def minimum_free_bytes(profile):
 
 
 def forecast_limit(profile=None):
+    if enabled(profile) and _postgresql_storage:
+        return POSTGRESQL_PRIVATE_BYTES
     return (8 if enabled(profile) else 4)*GIB
 
 

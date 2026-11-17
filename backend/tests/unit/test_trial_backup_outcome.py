@@ -74,7 +74,10 @@ def test_failure_category_comes_only_from_this_application_stderr():
     assert failure['operation_id']==str(operation) and failure['profile_sha256']==p.profile_sha256
     preflight = b'{"event":"pam_postgresql","operation":"preflight","component":"backup","phase":"role_privileges","state":"OK"}\n'
     assert application_failure(preflight + raw, p, operation=operation, finished=NOW) == failure
+    storage = b'{"event":"pam_postgresql","operation":"body_storage","component":"database","phase":"storage_hold","state":"SLOW"}\n'
+    assert application_failure(preflight + storage + raw, p, operation=operation, finished=NOW) == failure
     for unsafe in [b'unknown exception',raw+raw,b'x'*65537,
+        storage.replace(b'SLOW', b'FAILED') + raw,
         json.dumps(dict(wire,category='TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')).encode()]:
         assert application_failure(unsafe,p,operation=operation,finished=NOW) is None
 

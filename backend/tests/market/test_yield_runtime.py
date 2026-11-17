@@ -186,8 +186,71 @@ def test_failed_batch_is_spent_and_does_not_leak_upstream_text(strategy_disk, ru
     assert "private upstream" not in json.dumps(result)
     assert YieldCollectionResult.objects.get().status == "FAILED"
     assert YieldBenchmarkSnapshot.objects.count() == 0
+    from pam.market.yield_store import latest_curve_capture
+    capture = latest_curve_capture()
+    assert list(capture['curves']) == ['CYCC000']
+    assert len(capture['curves']['CYCC000']['points']) == 8
     assert module.run_daily_yield_collection(at=clock.now, guard=lambda: None,
         write_guard=lambda: None, transport=Captures(clock))["reason"] == "YIELD_DAILY_ALREADY_SPENT"
+
+
+def test_diagnostic_write_contention_does_not_prevent_complete_benchmark(strategy_disk, runtime, monkeypatch):
+    from pam.core.errors import PersistenceBusy
+    from pam.market import yield_collector
+    from pam.market.yield_store import latest_curve_capture
+
+    module, clock = runtime
+    original = yield_collector.retain_curve_capture
+
+    def lock_one_curve(code, *args, **kwargs):
+        if code == 'CYCC021':
+            raise PersistenceBusy()
+        return original(code, *args, **kwargs)
+
+    monkeypatch.setattr(yield_collector, 'retain_curve_capture', lock_one_curve)
+    result = module.run_daily_yield_collection(at=AT, guard=lambda: None, write_guard=lambda: None,
+                                              transport=Captures(clock))
+    assert result['status'] == 'SUCCEEDED' and result['requests'] == 6
+    assert set(latest_curve_capture()['curves']) == {'CYCC000', 'CYCC023', 'CYCC024', 'CYCC84A'}
+
+
+def test_invalid_tenor_keeps_other_points_and_previous_benchmark(strategy_disk, runtime, tmp_path):
+    from datetime import date
+    import xml.etree.ElementTree as ET
+    from pam.api.yield_health import read_yield_health
+    from pam.jobs.collection_diagnostics import collection_trace, read_events
+    from pam.market.yield_store import current_benchmark, latest_curve_capture, publish_bundle
+
+    module, clock = runtime
+    publish_bundle(*actual_bundle(), captured_at=AT)
+    clock.advance(86400)
+    transport = Captures(clock)
+    metadata = json.loads(transport.responses[0])
+    metadata['data'].update(interestRateDateCN='2026-11-03', interestRateDateEN='03 Nov 2026')
+    transport.responses[0] = json.dumps(metadata).encode()
+    item = json.loads(transport.responses[2])
+    root = ET.fromstring(item['data']['dataXml'])
+    xid = next(node.get('xid') for node in root.find('xaxis') if node.text == '1')
+    root.find(f"graphs/graph/value[@xid='{xid}']").text = '---'
+    item['data']['dataXml'] = ET.tostring(root, encoding='unicode')
+    transport.responses[2] = json.dumps(item).encode()
+
+    with collection_trace(tmp_path, 'curve', clock.now):
+        result = module.run_daily_yield_collection(at=clock.now, guard=lambda: None, write_guard=lambda: None, transport=transport)
+    assert result['status'] == 'FAILED' and result['requests'] == 6
+    capture = latest_curve_capture()
+    assert capture['business_date'] == '2026-11-03'
+    assert sum(len(curve['points']) for curve in capture['curves'].values()) == 39
+    assert capture['curves']['CYCC021']['issues'] == {'12': 'YIELD_TENOR_VALUE_INVALID'}
+    benchmark = current_benchmark(date(2026, 11, 3))
+    assert benchmark['status'] == 'STALE' and benchmark['business_date'] == '2026-11-02'
+    latest = read_yield_health()['latest_capture']
+    assert latest['business_date'] == date(2026, 11, 3) and latest['retained_count'] == 39
+    assert 'request_url' not in json.dumps(latest, default=str)
+    day = clock.now.astimezone(timezone(timedelta(hours=8))).date()
+    issue = next(row for row in read_events(tmp_path, day, lane='curve', item='CYCC021', failures=True)
+                 if row.get('code') == 'YIELD_TENOR_VALUE_INVALID')
+    assert issue['request'] == 3 and issue['tenor_months'] == 12 and issue['business_date'] == '2026-11-03'
 
 
 def test_unknown_crash_is_not_retried_by_new_process(strategy_disk, runtime):

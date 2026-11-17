@@ -126,6 +126,41 @@ def test_new_current_empty_failure_and_one_side_preserve_original_fallback(env):
     assert store.view('888888', now=NOW, refresh=failed)['CLIENT_BUY']['availability'] == 'MISSING'
 
 
+def test_quote_replacement_reads_previous_pointers_once_without_snapshot_manifest(env, monkeypatch):
+    from django.test.utils import CaptureQueriesContext
+    from pam.market import body_intents
+    from pam.market.models import BondQuoteCurrent
+
+    # This regression measures the guarded DB publication path. On Windows
+    # the synthetic fixture supplies the body bytes without POSIX storage IO.
+    if __import__('os').name != 'posix':
+        bodies = {}
+        store_type = type(env['store'])
+
+        def archive(intent_id, store, body):
+            from pam.market.models import RawBodyWriteIntent
+            intent = RawBodyWriteIntent.objects.get(pk=intent_id)
+            bodies[intent.response_sha256] = body
+            return body_intents._finalize_locked(intent, store)
+
+        monkeypatch.setattr(body_intents, 'publish_intent', archive)
+        monkeypatch.setattr(body_intents, '_audit_locked', lambda store: {'ok': True})
+        monkeypatch.setattr(store_type, 'require_private_root', lambda self: None)
+        monkeypatch.setattr(store_type, 'inspect', lambda self, identity, **kwargs: bodies.get(identity))
+        monkeypatch.setattr(store_type, 'read', lambda self, identity: bodies[identity])
+
+    first = publish(env, count=3)
+    candidate, binding = admitted(env, count=3, day=date(2026, 10, 13), buy='102')
+    with CaptureQueriesContext(connection) as queries:
+        second = feature().BondQuoteStore(env['store'], env['owners']).publish(
+            candidate, date_binding=binding, created_at=candidate.captured_at)
+    pointer_reads = [q['sql'] for q in queries if q['sql'].startswith('SELECT')
+                     and 'FROM "market_bondquotecurrent"' in q['sql']]
+    assert len(pointer_reads) == 1
+    assert '"market_bondquotesnapshot"."manifest"' not in pointer_reads[0]
+    assert BondQuoteCurrent.objects.filter(quote__snapshot=second.snapshot, previous_quote__snapshot=first.snapshot).count() == 6
+
+
 def test_fetch_failure_provenance_survives_new_reader(env):
     publish(env)
     feature().BondQuoteStore(env['store'],env['owners']).failed_refresh()
