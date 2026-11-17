@@ -1,0 +1,62 @@
+{
+  "environment": "NON_PRODUCTION_TRIAL",
+  "source_commit": "65ccda3eec476d247449f627783b4b11ddd05146",
+  "source_instance": 1443279,
+  "stage_guard_count": 684,
+  "targeted_tests": 50,
+  "observed_at": "2026-11-17T22:06:12.732851+08:00",
+  "release": {
+    "phase": "apply",
+    "ref": "f0303f55ceae1c45",
+    "roles": {
+      "scheduler": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-35dfca725b2d90ca-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "old_sha256": "a8f6aa985b847a8c5a01afddf1c8ce33403bef4bc2cb47e4b212079f18fbecc5",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-814b96f4faf6739d-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "d885305d9aaf06ae7b04d4773b2a285f7c3e94ae3ebe633001c3d0c37498977a"
+      }
+    },
+    "guard": "native",
+    "prior_generation": 138,
+    "generation": 139,
+    "lease_current": true,
+    "https": "alive"
+  },
+  "natural_round": {
+    "scheduled_slot": "2026-11-17 14:00:00+00:00",
+    "status": "SUCCEEDED",
+    "started_at": "2026-11-17 14:04:58.763739+00:00",
+    "finished_at": "2026-11-17 14:05:29.720953+00:00",
+    "error_category": ""
+  },
+  "original_failure": {
+    "slot_at": "2026-11-17 10:00:00+00:00",
+    "status": "FAILED",
+    "reason": "FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED",
+    "body_id": "3dd536077cd8e73cc3ace36f963fdb151f10f005f426b2569b7bb2a0428a05a8",
+    "captured_at": "2026-11-17 10:09:50.402578+00:00"
+  },
+  "fee_revisions": [
+    {
+      "key": "024906",
+      "observed_at": "2026-11-17 14:05:24.629643+00:00",
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "parser_version": "DIVIDEND_COMPREHENSIVE_V4",
+      "publication_date": "2026-03-16",
+      "comprehensive_rate": null,
+      "body_id": "3dd536077cd8e73cc3ace36f963fdb151f10f005f426b2569b7bb2a0428a05a8",
+      "captured_at": "2026-11-17 10:09:50.402578+00:00"
+    },
+    {
+      "key": "024907",
+      "observed_at": "2026-11-17 14:05:24.951951+00:00",
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "parser_version": "DIVIDEND_COMPREHENSIVE_V4",
+      "publication_date": "2026-03-16",
+      "comprehensive_rate": null,
+      "body_id": "3dd536077cd8e73cc3ace36f963fdb151f10f005f426b2569b7bb2a0428a05a8",
+      "captured_at": "2026-11-17 10:09:50.402578+00:00"
+    }
+  ],
+  "target_parent_source_requests": 0
+}

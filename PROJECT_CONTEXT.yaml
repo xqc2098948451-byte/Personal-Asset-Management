@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 71,
-      "summary": "活跃份额净值和日历分频已发布。农行批量报价待自然验证。红利首次概要解析失败后可在正常轮次从已归档目录和原件恢复，待发布。",
+      "revision": 72,
+      "summary": "活跃净值和日历分频已发布。农行批量报价待自然验证。红利首次概要失败恢复已发布，024906、024907 在 22:00 自然轮次复用原件入库，费率官方未披露。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -99,7 +99,8 @@
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/ops-repair-20261117.json",
           "docs/evidence/abc-write-lock-release-20261117.json",
-          "docs/evidence/dividend-fee-parser-release-20261117.json"
+          "docs/evidence/dividend-fee-parser-release-20261117.json",
+          "docs/evidence/dividend-fee-archive-recovery-release-20261117.json"
         ]
       }
     },
@@ -545,7 +546,7 @@
       "frontend": "71aececf5526917fac4ee60fa36a845f19a391744e03cc66584b7ec7d1434f6b",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "031a70b5626062bff5dd3497eaf7942ab0c58504a5a8d252966ef8e69bf47f9f"
+      "references": "ddccfa7e5e3bbb4c30869840927f7444aac62928c6d62bad41f7b8e79c04b9f1"
     }
   }
 }
