@@ -244,8 +244,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 45,
-      "summary": "11 月 18 日补齐概要备份的招募说明书目录和零申购费原文重放，细分恢复完整性拒绝日志。322 条证据、115 份快照只读复核及 62 项定向测试通过。结束入口旧 PG 守卫待随修复重绑，日备份待自然验收。",
+      "revision": 46,
+      "summary": "11 月 18 日已发布概要备份目录分类、零申购费原文重放及结束入口 PG 守卫重绑。322 条证据、115 份快照只读复核及 62 项定向测试通过，调度恢复第 140 代。失败记录保留，19 日 03:10 自然备份与恢复仍待验。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -547,7 +547,7 @@
       "frontend": "71aececf5526917fac4ee60fa36a845f19a391744e03cc66584b7ec7d1434f6b",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0cc95ff2eff822c593b701536a2857b32a280a748d77ae77ed7d58e1cbd6d3d2"
+      "references": "4070b59fb97c8ae632a07eafc0593d2ad100613dbc16fa245159b38fd1d1ace7"
     }
   }
 }

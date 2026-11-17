@@ -1,6 +1,6 @@
 {
   "as_of": "2026-11-18",
-  "state": "IMPLEMENTED_DEPLOYMENT_PENDING",
+  "state": "DEPLOYED_NATURAL_BACKUP_PENDING",
   "base_commit": "9cc095c1ae722287a4a968359cb372121a81f42e",
   "natural_failure": {
     "operation_id": "e0f1e478-3348-44ad-82dc-38b5b84d2008",
@@ -29,8 +29,51 @@
     "source_requests": 0,
     "manual_backup_rerun": false,
     "next_natural_daily_backup": "2026-11-19T03:10:00+08:00",
-    "natural_end_to_end_backup": "PENDING"
+    "natural_end_to_end_backup": "PENDING",
+    "candidate_entry_original_replay": "PASSED",
+    "candidate_finish_integrity": "PASSED",
+    "candidate_finish_resume_safety": "PASSED",
+    "post_release_snapshot": "D:/Asset Manage/pam-collection-watch/2026-11-18/check-pg-074927-377313.json",
+    "live_scheduler_generation": 140
   },
   "local_evidence_root": "D:/Asset Manage/pam-backup-repair-20261118",
-  "daily_evidence_root": "D:/Asset Manage/pam-collection-watch/2026-11-18"
+  "daily_evidence_root": "D:/Asset Manage/pam-collection-watch/2026-11-18",
+  "source_commit": "567c32ffc13e436e355311453ddad29ee53a2b4d",
+  "deployment": {
+    "phase": "apply",
+    "ref": "b7dcf97c64a67502",
+    "source_commit": "567c32ffc13e436e355311453ddad29ee53a2b4d",
+    "roles": {
+      "backup": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-093b61aa3ab4a748-backup-diagnostics-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d-27afb03b-5095-4558-913d-ac5a502a2898",
+        "old_sha256": "7d8a3a9833bb8fd9518261f680d959ff0ab3a9fc4cb4036dbc15ea58b6141c44",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-5e9b24407a6331cc-backup-diagnostics-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d-27afb03b-5095-4558-913d-ac5a502a2898",
+        "sha256": "c3ddee6cde4df9e98c9f36b978cb22a91f9db8c7d7dd90f4e625ba0c93580118"
+      },
+      "backup_dependency": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-f83564118466f613-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "old_sha256": "8fda6dda1d6f7981f7553ade4bc66c48676c55b5b06b719bb64cfc7ee99b3835",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-247d022c3875500c-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "65e91e66fd07c079a79db7dae6fabcb043d18a11dcd44023e0421f8ad05782fb"
+      },
+      "backup_finish": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-site-backup-50900e4d6db87d95-observer-5fcad988b934889d2cdd821b1320d00ccf2fb027",
+        "old_sha256": "b0b19e57b0005649e96b0ac81f3cd0dc6838528d859ae9ddc42d11d6f0c3014c",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-site-backup-44bb3f7532a8b741-observer-5fcad988b934889d2cdd821b1320d00ccf2fb027",
+        "sha256": "4477c892615e5425925dc55133ae82362a1d71b94b60214fdf23fa33c4f0a562"
+      }
+    },
+    "prior_generation": 139,
+    "generation": 140,
+    "lease_current": true,
+    "backup_failed_record_retained": true,
+    "manual_backup_rerun": false,
+    "source_requests": 0,
+    "https": "alive",
+    "next_backup": "Thu 2026-11-19 03:10:00 CST",
+    "observed_at": "2026-11-17T23:49:03.252218+00:00",
+    "controller_sha256": "f5c4cc7ff4e7dacf2feaa1a500e5ee1548c4bbf1660fa8317a35983f06500469",
+    "backup_service_status": "FAILED_PRESERVED",
+    "coordinator_window": "RELEASED"
+  }
 }
