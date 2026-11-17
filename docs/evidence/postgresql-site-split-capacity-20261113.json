@@ -1,0 +1,139 @@
+{
+  "recorded_at": "2026-11-13T18:20:20+08:00",
+  "backend": "postgresql",
+  "https_status": 200,
+  "collection_paused": false,
+  "daily_timer_paused": false,
+  "postgresql_admitted": true,
+  "personal_limit_bytes": 268435456,
+  "measured_personal_package_bytes": 170969199,
+  "postgresql_private_limit_bytes": 12884901888,
+  "retained_minimum_free_bytes": 10737418240,
+  "original_data_and_backups_retained": true,
+  "new_stops": [
+    {
+      "at": "2026-11-13T12:22:43+08:00",
+      "reason": "LEGACY_MONITOR_PRIVATE_LIMIT",
+      "original_archived": true
+    },
+    {
+      "at": "2026-11-13T12:33:35+08:00",
+      "reason": "LEGACY_WEB_PREFLIGHT_PRIVATE_LIMIT",
+      "original_archived": true
+    },
+    {
+      "at": "2026-11-13T13:56:36+08:00",
+      "reason": "CUTOVER_INTERRUPTED_RUNNING_STORAGE_GUARD",
+      "original_archived": true,
+      "archived_inode": 699896,
+      "sqlite_web_restored_before_cutover": true
+    },
+    {
+      "at": "2026-11-13T16:33:50.810770+08:00",
+      "reason": "MONITOR_IMPORTED_LEGACY_BACKUP_CONFIG",
+      "original_archived": true,
+      "archived_inode": 700176
+    },
+    {
+      "at": "2026-11-13T16:58:29.479375+08:00",
+      "reason": "RECOVERY_PROBE_RETAINED_PRE_POSTGRESQL_ASSERTION",
+      "original_archived": true,
+      "archived_inode": 698220
+    },
+    {
+      "at": "2026-11-13T18:04:50.336942+08:00",
+      "reason": "INTERRUPTED_REHEARSAL_RESTORE_RECEIPTS_BLOCKED_DAILY_PUBLICATION",
+      "original_archived": true,
+      "archived_inode": 695946
+    }
+  ],
+  "native_encrypted_split_restore_verified": true,
+  "native_split": {
+    "original_run_state": "TIMEOUT_IN_COMBINED_RESTORE",
+    "verified_using_same_encrypted_pair": true,
+    "personal_cipher_bytes": 171029562,
+    "market_cipher_bytes": 315551226,
+    "market_body_count": 1944,
+    "private_peak_reserved_bytes": 11061926046,
+    "restore_receipt_id": "1a9309fd-838c-4418-857a-7dffb129273d",
+    "temporary_identity_removed": true,
+    "daily_market_pointer_published": false
+  },
+  "cutover_attempts": [
+    {
+      "operation_id": "e6cbbb769b0f4280a1a29b33ecacd1aa",
+      "failed_at": "WEB_PREFLIGHT_IMPORT_MISSING_SQLITE_PROBE",
+      "write_admission": false,
+      "prewrite_rollback_verified": true
+    },
+    {
+      "operation_id": "663e1e595c5c4dee98bad222ff9913cc",
+      "failed_at": "STOP_FROM_INTERRUPTED_STORAGE_GUARD",
+      "write_admission": false,
+      "original_sqlite_sha256": "12ecbe4e052d8ea63e1d81862ca0f968a06cc296cfcc103fa22c50a509dc56dd",
+      "prewrite_rollback_verified": true
+    },
+    {
+      "operation_id": "81788a2a371d4bb0bb9ea7d8414fdf2b",
+      "result": "POSTGRESQL_SITE_CUTOVER",
+      "completed_at": "2026-11-13T16:30:48.677638+08:00",
+      "observer_services_drained": true,
+      "write_admission": true,
+      "admission_sha256": "e2ce322b224093caf289dd95c41aeec7fd03aa17481ceeaaaa6f3a4890405ab9",
+      "plan_sha256": "8cf7b6d1b94ca7b01522db07710ac688d48e6ded7158839d37fddbf61b1ebf58",
+      "backup_worker_binding_preflight_passed": true,
+      "daily_timer_started": false,
+      "collection_started": false,
+      "sqlite_file_mode": "0400"
+    }
+  ],
+  "full_tests_rerun": false,
+  "monitor_recovery": {
+    "readonly_preflight": "PASS",
+    "database": "OK",
+    "database_integrity": "PASSED",
+    "daily_backup_status": "UNKNOWN",
+    "operation_id": "cf63f306d5c24084afde5956b82b7e59",
+    "sample_at": "2026-11-13T17:00:01.046245+08:00",
+    "result": "POSTGRESQL_SITE_RECOVERED",
+    "recovery_operation_id": "d014dbd1c8554d6da4ceffad172502f9",
+    "recovered_at": "2026-11-13T17:13:13.797128+08:00",
+    "first_service_sample_at": "2026-11-13T17:13:12.135533+08:00",
+    "released_plan_sha256": "ee570b4d1fb2a40d592ed53621e08d5930f93ba018bedce743d726ae04fad72b",
+    "daily_backup_readonly_binding": "PASS",
+    "daily_backup_run": false,
+    "collection_run": false,
+    "https_paths": {
+      "/": 200,
+      "/overview": 200,
+      "/alive/": 200
+    },
+    "natural_timer_trigger_at": "2026-11-13T17:17:26+08:00",
+    "natural_sample_at": "2026-11-13T17:18:05.736819+08:00",
+    "natural_service_result": "success",
+    "overall": "UNKNOWN",
+    "lease": "STALE"
+  },
+  "scheduled_resume": {
+    "operation_id": "7d463a916dc74872b1308ed28ef72fb5",
+    "completed_at": "2026-11-13T18:18:26.279192+08:00",
+    "scheduler_lease_generation": 121,
+    "next_daily_backup": "2026-11-14T03:10:00+08:00",
+    "backup_timer_persistent": false,
+    "backup_timer_trial_calendar": "2026-11-14..29 03:10:00 Asia/Shanghai",
+    "initial_catchup_run": {
+      "operation_id": "91274d89-ab1a-4482-ba55-39d38c4d9490",
+      "status": "FAILED",
+      "phase": "VERIFY_AND_PUBLISH",
+      "encrypted_packages_retained": 2,
+      "market_pointer_published": false
+    },
+    "interrupted_rehearsal_receipts_marked_failed": 3,
+    "pending_restore_receipts": 0,
+    "resumed_collection_observations": {
+      "fund-product-summary-refresh": "FAILED_JOB_ERROR",
+      "dividend-fee-refresh": "RUNNING",
+      "gold-fee-refresh": "RUNNING"
+    }
+  }
+}

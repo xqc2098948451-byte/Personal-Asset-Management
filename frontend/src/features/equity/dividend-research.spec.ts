@@ -56,3 +56,18 @@ it('omits NAV and sorts comprehensive fees with unknown values last', async () =
   expect(w.get('button[aria-label="按基金运作综合费率升序排序"]').element.closest('th')?.getAttribute('aria-sort')).toBe('descending')
   w.unmount()
 })
+
+it('distinguishes pending collection, failed checks and official unmeasured fees', async () => {
+  const data = structuredClone(body)
+  Object.assign(data.records[0].shares[1], { fee_reason: 'LATEST_SUMMARY_CHECK_FAILED' })
+  Object.assign(data.records[0].shares[0].fee!, { comprehensive_rate: null, reason: 'EID_COMPREHENSIVE_NOT_MEASURED' })
+  data.records[1].shares[0].fee = undefined
+  const transport = { async request<T = unknown>(path: string): Promise<T> {
+    return (path.includes('dividend-returns') ? returnsBody : data) as T } }
+  const w = mount(DividendResearch, { props: { transport } })
+  await flushPromises()
+  expect(w.text()).toContain('官方暂无测算')
+  expect(w.text()).toContain('概要检查失败')
+  expect(w.text()).toContain('待采集')
+  w.unmount()
+})

@@ -174,6 +174,17 @@ def test_integrity_result_is_separate_from_available_metadata(healthy_monitor, i
         assert saved['database_integrity_reason'] == 'INTEGRITY_CHECK_INCOMPLETE'
 
 
+def test_unauthorized_job_isolated_from_web(healthy_monitor):
+    from pam.config.trial_monitor import collect_trial_status
+
+    profile, now, system, db = healthy_monitor
+    db['jobs'].append(('unapproved-job', True, None, None, None))
+    status = collect_trial_status(profile, now=now,
+        system_reader=lambda *a, **kw: system, db_reader=lambda *a, **kw: db)
+    assert 'UNAUTHORIZED_JOB' in status['reasons']
+    assert status['status'] == 'DEGRADED'
+
+
 @pytest.mark.django_db
 @pytest.mark.parametrize('interrupted_statement', ['PRAGMA quick_check(1)', 'PRAGMA foreign_key_check'])
 def test_integrity_interruption_keeps_readonly_database_metadata(trial_layout, monkeypatch, interrupted_statement):

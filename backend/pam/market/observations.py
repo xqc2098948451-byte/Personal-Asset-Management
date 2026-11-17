@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import hashlib
 
+from django.db.models import Subquery
 from pam.core.transactions import run_short_write
 
 from .contracts import canonical
@@ -15,10 +16,11 @@ class Selection:
 
 
 def select_latest(source_id, semantic_key):
-    rows = list(Observation.objects.filter(source_id=source_id, semantic_key=semantic_key).order_by("-as_of_date", "id"))
+    observations = Observation.objects.filter(source_id=source_id, semantic_key=semantic_key)
+    latest_day = observations.order_by("-as_of_date").values("as_of_date")[:1]
+    rows = list(observations.filter(as_of_date=Subquery(latest_day)).order_by("id"))
     if not rows:
         return Selection("MISSING", ())
-    rows = [row for row in rows if row.as_of_date == rows[0].as_of_date]
     superseded = {row.previous_identity for row in rows if row.previous_identity}
     current = tuple(row for row in rows if row.pk not in superseded)
     # NAV correction events may have distinct lineage but the same value.

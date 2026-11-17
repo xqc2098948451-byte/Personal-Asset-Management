@@ -11,7 +11,7 @@ from pam.core.values import require_utc, utc_now
 from .fund_metadata_fields import MANAGER_PARSER_VERSION
 from .fund_return_contracts import period_bounds, decimal, number_text
 from .fund_return_store import digest, source_kind
-from .gold_catalog import catalog, GROUPS
+from .gold_catalog import catalog, GROUPS, COMBINED_FEE_SHARES, COMBINED_FEE_VERSION
 
 _archive_evidence=ContextVar('gold_archive_evidence',default=None)
 
@@ -188,7 +188,11 @@ def validate_revision(row):
         allowed = {'comprehensive_rate', 'reason', 'publication_date', 'document_url', 'document_sha256',
                    'legal_fee_excerpt', 'catalog_row', 'management_fee', 'custody_fee', 'sales_service_fee'}
         required = allowed - {'management_fee', 'custody_fee', 'sales_service_fee'}
+        allowed.add('comprehensive_parser_version')
         if (row.key not in scope['shares'] or source != 'DOMESTIC' or not required <= set(p) <= allowed
+                or ('comprehensive_parser_version' in p and (
+                    p['comprehensive_parser_version'] != COMBINED_FEE_VERSION or
+                    row.key not in COMBINED_FEE_SHARES.get(scope['shares'][row.key]['parent_code'], ())))
                 or p['catalog_row']['fundCode'] != scope['shares'][row.key]['parent_code']
                 or p['document_sha256'] != row.evidence.body_id or p['document_url'] != row.evidence.request_url
                 or date.fromisoformat(p['publication_date']) > row.observed_at.date()
@@ -258,6 +262,13 @@ def latest_revision(kind, key, at):
     return row
 
 
+def fee_check_timestamp(row):
+    # Reinterpreting archived bytes can correct a fee without checking the source today.
+    if row.payload.get('comprehensive_parser_version') == COMBINED_FEE_VERSION:
+        return row.evidence.captured_at
+    return row.observed_at
+
+
 def replay_revision(row, read_body, *, texts=None):
     """Gold-only original verification, also reusable by archive-local restore."""
     from hashlib import sha256
@@ -290,7 +301,8 @@ def replay_revision(row, read_body, *, texts=None):
         expected = profile_from_detail(row.key, body, observed_on=observed_on,
             legacy_manager='manager_parser_version' not in p)
     elif row.kind == 'FEE':
-        expected = parse_fee(row.key, text(), row=p['catalog_row'], body_sha256=evidence.body_id)
+        expected = parse_fee(row.key, text(), row=p['catalog_row'], body_sha256=evidence.body_id,
+                             legacy_combined_rate='comprehensive_parser_version' not in p)
     elif row.kind == 'RETURN':
         # Old immutable rows used the missing-period reason for unmatched
         # tables. Replay that exact historical encoding while still checking
@@ -449,7 +461,7 @@ def pool(kind: str, *, at=None) -> dict:
                     nav_reason = 'NAV_CONFLICT'
         fee = fees.get(code)
         failed_at = fee_failures.get(identity['parent_code'])
-        checked_at = max(fee.observed_at, fee_checks.get(fee.evidence_id, fee.observed_at)) if fee else None
+        checked_at = max(fee_check_timestamp(fee), fee_checks.get(fee.evidence_id, fee_check_timestamp(fee))) if fee else None
         fee_failed = failed_at is not None and (checked_at is None or failed_at > checked_at)
         fee_payload = dict(fee.payload, source=_source(fee)) if fee else None
         if fee_failed and fee_payload:

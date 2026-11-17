@@ -25,11 +25,11 @@ def runtime_source(source: bytes, *, role: str, added_paths: set[str]) -> bytes:
     # Production settings must resolve from the extension before any graph import
     # can initialize Django. Other sealed base modules retain their current order.
     code = replace_once(code, "    validate_code_seal(BASE,checked(BASE/'rc-manifest.json'),version=2)\n",
-                        "    validate_code_seal(BASE,checked(BASE/'rc-manifest.json'),version=2)\n"
                         "    for name in ('config', 'core', 'jobs', 'authentication'):\n"
                         "        package = importlib.import_module('pam.' + name)\n"
                         '        if str(here/name) not in package.__path__:\n'
-                        '            package.__path__.insert(0,str(here/name))\n')
+                        '            package.__path__.insert(0,str(here/name))\n'
+                        "    validate_code_seal(BASE,checked(BASE/'rc-manifest.json'),version=2)\n")
     sqlite_scope_open = "with closing(sqlite3.connect('file:'+str(ROOT/'data/sqlite/pam-test.sqlite3')+'?mode=ro',uri=True,timeout=2))as db:"
     if code.count(sqlite_scope_open) != 2 or code.count('        import sqlite3\n        from contextlib import closing\n') != 2:
         raise ValueError('PostgreSQL native scope reader anchors differ.')

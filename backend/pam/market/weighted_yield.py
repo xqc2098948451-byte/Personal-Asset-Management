@@ -95,7 +95,7 @@ def _json_body(body):
     return data["dataXml"]
 
 
-def _xml_points(xml):
+def _xml_series(xml):
     if re.search(r"<!\s*(?:DOCTYPE|ENTITY)", xml, re.IGNORECASE):
         raise ValueError("CURVE_XML_DECLARATION")
     try:
@@ -108,6 +108,11 @@ def _xml_points(xml):
     if (axis.attrib or graphs.attrib or len(axis) > 4096 or len(graphs) != 1
             or graphs[0].tag != "graph" or graphs[0].attrib != {"gid": "0"}):
         raise ValueError("CURVE_YTM_SINGLE_SERIES_REQUIRED")
+    return axis, graphs[0]
+
+
+def _xml_points(xml):
+    axis, series = _xml_series(xml)
     axes, seen_years = {}, set()
     for node in axis:
         xid = node.get("xid")
@@ -124,20 +129,71 @@ def _xml_points(xml):
         axes[xid] = years
         seen_years.add(years)
     selected, seen_xids = {}, set()
-    for node in graphs[0]:
+    for node in series:
         xid = node.get("xid")
         if node.tag != "value" or len(node) or set(node.attrib) != {"xid"} or xid not in axes:
             raise ValueError("CURVE_AXIS_UNKNOWN")
         if xid in seen_xids:
             raise ValueError("CURVE_TENOR_DUPLICATE")
         seen_xids.add(xid)
-        value = _decimal(node.text)
         months = _YEARS_TO_MONTHS.get(axes[xid])
         if months is not None:
-            selected[months] = CurvePoint(months, value)
+            selected[months] = CurvePoint(months, _decimal(node.text))
     if set(selected) != {months for months, _ in TENOR_WEIGHTS}:
         raise ValueError("CURVE_TENOR_INCOMPLETE")
     return tuple(selected[months] for months, _ in TENOR_WEIGHTS)
+
+
+def inspect_closing_curve(body, curve_id, business_date, *, request_url):
+    """Retain identifiable points without weakening the complete bundle contract."""
+    _request_binding(request_url, curve_id, business_date)
+    axis, series = _xml_series(_json_body(body))
+    axes, tenor_ids = {}, {}
+    for node in axis:
+        xid = node.get('xid')
+        if xid is None or _XID.fullmatch(xid) is None:
+            continue
+        try:
+            months = _YEARS_TO_MONTHS.get(_decimal(node.text))
+        except ValueError:
+            months = None
+        valid = (node.tag == 'value' and not len(node) and not set(node.attrib) - {'xid', 'show'}
+                 and node.get('show', 'true') == 'true')
+        axes[xid] = axes.get(xid, 0) + 1
+        if months is not None:
+            tenor_ids.setdefault(months, []).append((xid, valid))
+
+    yields = {}
+    for node in series:
+        xid = node.get('xid')
+        if xid in axes:
+            yields.setdefault(xid, []).append(node)
+
+    points, issues = {}, {}
+    for months, _ in TENOR_WEIGHTS:
+        key = str(months)
+        ids = tenor_ids.get(months, [])
+        if not ids:
+            issues[key] = 'YIELD_TENOR_MISSING'
+            continue
+        xid, valid_axis = ids[0]
+        nodes = yields.get(xid, [])
+        if len(ids) != 1 or axes[xid] != 1 or len(nodes) > 1:
+            issues[key] = 'YIELD_TENOR_DUPLICATE'
+        elif not valid_axis:
+            issues[key] = 'YIELD_TENOR_AXIS_INVALID'
+        elif not nodes:
+            issues[key] = 'YIELD_TENOR_MISSING'
+        else:
+            node = nodes[0]
+            try:
+                if node.tag != 'value' or len(node) or set(node.attrib) != {'xid'}:
+                    raise ValueError('CURVE_VALUE_INVALID')
+                points[key] = format(_decimal(node.text), 'f')
+            except ValueError:
+                issues[key] = 'YIELD_TENOR_VALUE_INVALID'
+    return {'request_url': request_url, 'body_sha256': sha256(body).hexdigest(),
+            'points': points, 'issues': issues}
 
 
 @dataclass(frozen=True)

@@ -113,15 +113,47 @@ def lock_body_storage(connection):
         raise ValueError("Body coordination requires autocommit.")
     # The dedicated connection keeps the lock through rollback/reconnects of
     # the application connection while files and prepared intents are reconciled.
-    lock_connection = connection.Database.connect(**connection.get_connection_params())
+    from pam.core.postgresql_diagnostics import Diagnostic
+
+    diagnostic = Diagnostic("body_storage", "database")
+    parameters = {**connection.get_connection_params(), "application_name": diagnostic.transaction_tag}
+    try:
+        lock_connection = connection.Database.connect(**parameters)
+    except connection.Database.Error as error:
+        diagnostic.emit("storage_connect", "FAILED", error=error)
+        raise
+    backend_pid = lock_connection.info.backend_pid
     try:
         lock_connection.autocommit = True
         lock_id = 734091729156225715
-        deadline = time.monotonic() + 5
+        started = time.monotonic()
+        deadline = started + 5
+        blocker = None
+        waiting = False
         while not lock_connection.execute("SELECT pg_try_advisory_lock(%s)", [lock_id]).fetchone()[0]:
+            if not waiting:
+                waiting = True
+                from pam.core.postgresql_guards import advisory_lock_holder
+                try:
+                    with lock_connection.cursor() as cursor:
+                        blocker = advisory_lock_holder(cursor, lock_id)
+                except connection.Database.Error:
+                    pass
             if time.monotonic() >= deadline:
+                diagnostic.emit("storage_lock", "FAILED", elapsed_ms=int((time.monotonic() - started) * 1000),
+                                backend_pid=backend_pid, blocker=blocker)
                 raise ValueError("BODY_COORDINATION_BUSY")
             time.sleep(0.01)
-        yield
+        acquired = time.monotonic()
+        if waiting:
+            diagnostic.emit("storage_lock", "WAITED", elapsed_ms=int((acquired - started) * 1000),
+                            backend_pid=backend_pid, blocker=blocker)
+        try:
+            yield
+        finally:
+            elapsed = int((time.monotonic() - acquired) * 1000)
+            if elapsed >= 250:
+                diagnostic.emit("storage_hold", "SLOW", elapsed_ms=elapsed,
+                                backend_pid=backend_pid)
     finally:
         lock_connection.close()

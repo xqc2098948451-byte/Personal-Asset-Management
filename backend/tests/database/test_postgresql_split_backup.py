@@ -56,9 +56,10 @@ def test_postgresql_split_restores_in_a_disabled_target(django_db_blocker, tmp_p
     from django.contrib.auth import get_user_model
     from django.db import connection
 
-    from pam.backup.split_market import create_split_backup, restore_split_backup
+    from pam.backup.split_market import _capacity_check, create_split_backup, restore_split_backup
     from pam.backup.retirement import publish_verified_market_current
     from pam.backup.split_encryption import encrypt_split_package, restore_encrypted_personal, restore_encrypted_split
+    from pam.backup.trial import TrialBackupError
     from pam.market.evidence import BodyStore
 
     name = os.environ['PAM_TEST_POSTGRESQL_SPLIT_DB']
@@ -69,7 +70,33 @@ def test_postgresql_split_restores_in_a_disabled_target(django_db_blocker, tmp_p
     with django_db_blocker.unblock():
         assert connection.vendor == 'postgresql' and connection.settings_dict['NAME'] == name
         owner = get_user_model().objects.get(username='owner')
-        result = create_split_backup(BodyStore(Path(body_root)), packages, owner=owner)
+        store = BodyStore(Path(body_root))
+        checks = []
+
+        def record(size):
+            checks.append(size)
+
+        token = _capacity_check.set(record)
+        try:
+            result = create_split_backup(store, packages, owner=owner, check_daily_peak=True)
+        finally:
+            _capacity_check.reset(token)
+        assert len(checks) == 3 and checks[1] > checks[2] > 0
+        separate = tmp_path / 'low-headroom'
+        separate.mkdir(mode=0o700)
+        allowed = checks[1] - 1
+
+        def limited(size):
+            if size > allowed:
+                raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
+
+        token = _capacity_check.set(limited)
+        try:
+            with pytest.raises(TrialBackupError, match='TRIAL_PRIVATE_WRITE_PEAK_CAPACITY'):
+                create_split_backup(store, separate, owner=owner, check_daily_peak=True)
+        finally:
+            _capacity_check.reset(token)
+        assert not list(separate.iterdir())
         for record in (result.personal_record, result.market_record):
             manifest = json.loads((packages / record.package_name / 'manifest.json').read_bytes())
             assert manifest['source_backend'] == 'postgresql'

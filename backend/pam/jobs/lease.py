@@ -48,6 +48,11 @@ def assert_fence(token):
     if not connection.in_atomic_block:
         raise ValueError("Fencing must be checked in the publishing transaction.")
     lock_transaction_writes()
+    check_fence(token)
+
+
+def check_fence(token):
+    """Read the live lease. Publication callers must use assert_fence."""
     if not isinstance(token, FencingToken) or not SchedulerLease.objects.filter(
             pk=1, owner=token.owner, generation=token.generation, expires_at__gt=timezone.now()).exists():
         raise FenceLost("Scheduler fence is no longer valid.")
@@ -81,7 +86,7 @@ def heartbeat(token, *, ttl_seconds=30, status="HEALTHY"):
             raise FenceLost("Lease expired during heartbeat.")
         SchedulerHeartbeat.objects.update_or_create(lease_id=1, defaults={"owner": token.owner,
             "generation": token.generation, "observed_at": now, "status": status})
-    return run_short_write(beat, idempotent=True, max_attempts=3)
+    return run_short_write(beat, idempotent=True, max_attempts=3, operation="scheduler_heartbeat")
 
 
 def release(token):

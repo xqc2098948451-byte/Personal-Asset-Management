@@ -13,6 +13,9 @@ from uuid import UUID, uuid4
 
 
 SQLSTATE = re.compile(r"[0-9A-Z]{5}")
+TRANSACTION_TAG = re.compile(r"pam:([a-z][a-z0-9_]{0,23}):([0-9a-f]{32})")
+SESSION_NAMES = frozenset({"pam-web", "pam-scheduler", "pam-collection", "pam-display",
+                           "pam-backup", "pam-reference", "pam-observer", "pam-runtime"})
 REASONS = {
     "40001": "SERIALIZATION_FAILURE", "40P01": "DEADLOCK", "55P03": "LOCK_TIMEOUT",
     "57014": "QUERY_CANCELLED", "28P01": "AUTHENTICATION_REJECTED",
@@ -69,7 +72,15 @@ class Diagnostic:
         self.operation, self.component = operation, component
         self.operation_id = uuid4().hex
 
-    def emit(self, phase, state, *, elapsed_ms=None, error=None, attempt=None):
+    @property
+    def transaction_tag(self):
+        tag = f"pam:{self.operation}:{self.operation_id}"
+        if TRANSACTION_TAG.fullmatch(tag) is None:
+            raise ValueError("Invalid PostgreSQL transaction diagnostic tag.")
+        return tag
+
+    def emit(self, phase, state, *, elapsed_ms=None, error=None, attempt=None,
+             backend_pid=None, blocker=None):
         event = dict(event="pam_postgresql", at=datetime.now(timezone.utc).isoformat(),
                      operation=self.operation, component=self.component, operation_id=self.operation_id,
                      phase=phase, state=state)
@@ -77,6 +88,16 @@ class Diagnostic:
             event["elapsed_ms"] = elapsed_ms
         if attempt is not None:
             event["attempt"] = attempt
+        if backend_pid is not None:
+            event["backend_pid"] = backend_pid
+        if blocker is not None:
+            event["blocker_pid"] = blocker[0]
+            name = blocker[1] or ""
+            tag = TRANSACTION_TAG.fullmatch(name)
+            if tag is not None:
+                event["blocker_operation"], event["blocker_operation_id"] = tag.groups()
+            elif name in SESSION_NAMES:
+                event["blocker_session"] = name
         if error is not None:
             sqlstate = database_sqlstate(error)
             if sqlstate is not None:

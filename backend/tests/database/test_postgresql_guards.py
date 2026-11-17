@@ -40,6 +40,18 @@ def test_postgresql_guard_inventory_preserves_distinct_delete_authorization():
     assert "RETENTION_ONLY_DELETE" not in guards["core_coreaudit_no_delete"].body
 
 
+def test_bond_quote_side_guard_matches_native_jsonb_without_reparsing_rows():
+    from pam.core.postgresql_guards import _compiled_guards
+
+    guard = next(item for item in _compiled_guards() if item.name == 'market_bond_quote_side_guard')
+    assert 'pg_catalog.jsonb_array_elements' in guard.body
+    assert 'pam_guard_json_each' not in guard.body
+    assert 'p.value)::json' not in guard.body
+    assert "jsonb_typeof(p.value->'price') = 'string'" in guard.body
+    assert "p.value->'provenance'" in guard.body
+    assert 'INVALID_WU017_SIDE' in guard.body
+
+
 @pytest.fixture
 def postgresql_lab():
     name = os.environ.get("PAM_TEST_POSTGRESQL_GUARD_DB")

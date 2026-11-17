@@ -60,13 +60,51 @@ def test_trial_units_share_budget_and_emergency_stop_is_reserved():
     assert config['Slice']['CPUQuota'] == '99%'
 
 
-def test_storage_guard_measurement_failure_requests_full_stop(monkeypatch, tmp_path):
+def test_storage_guard_invalid_lifetime_requests_full_stop(monkeypatch, tmp_path):
     from pam.config import storage_guard
     calls = []
     monkeypatch.setattr('sys.argv', ['guard', '--root', str(tmp_path)])
     monkeypatch.setattr(storage_guard.subprocess, 'run', lambda argv, **kw: calls.append(argv))
     assert storage_guard.main() == 1
     assert calls == [['systemctl', '--user', '--no-block', 'start', 'pam-test-expiry.service']]
+
+
+def test_storage_guard_unavailable_scan_does_not_stop_site(monkeypatch, tmp_path, capsys):
+    from pam.config import lifetime, storage_guard
+
+    monkeypatch.setattr('sys.argv', ['guard', '--root', str(tmp_path)])
+    monkeypatch.setattr(lifetime, 'validate_lifetime', lambda *args: None)
+    monkeypatch.setattr(storage_guard, 'measure_capacity', lambda root: (_ for _ in ()).throw(PermissionError()))
+    from types import SimpleNamespace
+    monkeypatch.setattr(storage_guard.shutil, 'disk_usage', lambda root: SimpleNamespace(free=20 * 1024**3))
+    calls = []
+    monkeypatch.setattr(storage_guard.subprocess, 'run', lambda argv, **kw: calls.append(argv))
+    assert storage_guard.main() == 1
+    assert calls == []
+    assert 'MEASUREMENT_UNAVAILABLE' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('free_bytes,expected', [(20 * 1024**3, 'PAUSE_STORAGE_WRITERS'),
+    (10 * 1024**3 - 1, 'STOP_SITE')])
+def test_confirmed_storage_failure_acts_at_the_required_scope(monkeypatch, tmp_path, capsys, free_bytes, expected):
+    from pam.config import lifetime, storage_guard
+
+    (tmp_path / 'config').mkdir()
+    monkeypatch.setattr('sys.argv', ['guard', '--root', str(tmp_path)])
+    monkeypatch.setattr(lifetime, 'validate_lifetime', lambda *args: None)
+    monkeypatch.setattr(storage_guard, 'measure_capacity', lambda root: dict(
+        code_bytes=100, private_bytes=2 * 1024**3, free_bytes=free_bytes))
+    calls = []
+    monkeypatch.setattr(storage_guard.subprocess, 'run', lambda argv, **kw: calls.append(argv))
+    assert storage_guard.main() == 1
+    assert expected in capsys.readouterr().out
+    assert len(calls) == 1
+    if expected == 'STOP_SITE':
+        assert calls[0][-2:] == ['start', 'pam-test-expiry.service']
+    else:
+        assert calls[0][3] == 'stop' and 'pam-web.service' not in calls[0]
+        assert 'pam-scheduler.service' in calls[0] and 'pam-trial-backup-check.service' in calls[0]
+        assert (tmp_path / 'config/TRIAL_STORAGE_HOLD').is_file()
 
 
 def test_storage_guard_rechecks_one_disappearing_entry(monkeypatch, tmp_path):

@@ -166,6 +166,33 @@ def test_old_dividend_schema_is_a_valid_prefix_but_dependency_holes_are_rejected
         contract.validate_tables(malformed)
 
 
+@pytest.mark.parametrize('missing_heading', [False, True])
+def test_combined_fee_replay_accepts_legacy_null_and_versioned_rate_on_same_original(env, missing_heading):
+    import re
+    from pam.backup.dividend_data import validate_originals
+    from pam.market.dividend_fee_parser import COMPREHENSIVE_PARSER_VERSION, COMPREHENSIVE_V2, parse_fee
+    from pam.market.fund_announcements import extract_pdf
+
+    source = next(row for row in json.loads((FIXTURES / 'dividend_fees/provenance.json').read_text(encoding='utf-8'))['records']
+                  if row['code'] == '020456')
+    fixture = (FIXTURES / 'dividend_fees/020456.txt').read_text(encoding='utf-8')
+    if missing_heading:
+        fixture = re.sub(r'平安上证红利低波动指数\s+A(?=\s+基金运作综合费率)', '未标注份额', fixture)
+    body = pdf_original(fixture)
+    evidence = archive_evidence(body=body, url=source['document_url'], captured_at=SLOT,
+                                store=env['store'], write_guard=lambda: None)
+    text = extract_pdf(body)
+    code = '020457' if missing_heading else '020456'
+    old = parse_fee(code, text, row=source['row'], body_sha256=evidence.body_id,
+        legacy=not missing_heading, parser_version=COMPREHENSIVE_V2 if missing_heading else None)
+    new = parse_fee(code, text, row=source['row'], body_sha256=evidence.body_id)
+    assert old['comprehensive_rate'] is None
+    assert new['comprehensive_rate'] == ('1.07' if missing_heading else '0.67')
+    assert new['comprehensive_parser_version'] == (COMPREHENSIVE_PARSER_VERSION if missing_heading else COMPREHENSIVE_V2)
+    rows = [publish_revision('FEE', code, payload, evidence, observed_at=SLOT) for payload in (old, new)]
+    validate_originals({DATA_TABLE: {row.pk: row for row in rows}}, env['store'].read)
+
+
 def test_operational_dividend_data_always_selects_the_full_source_contract(env, monkeypatch):
     from pam.backup.split_market import _snapshot_contract
     publish_originals(env, monkeypatch)

@@ -108,25 +108,58 @@ def test_captured_lots_and_return_survive_split_backup_restore(all_sources, publ
 
 
 def test_pre_lots_schema_restores_without_silent_upgrade(all_sources, publication_env, tmp_path, monkeypatch):
+    import shutil
     import sqlite3
     from django.db.migrations.loader import MigrationLoader
-    from pam.backup import split_export
-    from pam.backup.split_market import create_split_backup, restore_split_backup
+    from pam.backup import split_contract, split_export, split_market
+    from pam.backup.schema_compat import (BOND_LOTS_MIGRATION, FINANCIAL_STATE_MIGRATION,
+        INVESTMENT_RESOLUTION_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION, trusted_migrations)
+    from pam.backup.split_restore import _bootstrap, _import_rows, _initial_seed
+
     seed(publication_env, 'SYNTH-OLD-LOTS', None)
     connection.close()
     with sqlite3.connect(all_sources['db']) as db:
-        db.execute('ALTER TABLE accounts_bondholdingrevision DROP COLUMN purchase_lots')
-        db.execute("DELETE FROM django_migrations WHERE app='accounts' AND name='0015_bond_purchase_lots'")
+        tables = split_contract.projection(db)
+    retired_migrations = {BOND_LOTS_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION,
+        FINANCIAL_STATE_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION}
+    current = set(MigrationLoader(None).disk_migrations)
+    applied = [list(key) for key in sorted(current - retired_migrations)]
+    assert trusted_migrations(applied)
+    assert not trusted_migrations([list(key) for key in sorted(current - {BOND_LOTS_MIGRATION})])
+    for table in ('accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution'):
+        assert not tables.pop(table)['rows']
+    positions = tables['accounts_bondholdingrevision']
+    column = positions['columns'].index('purchase_lots')
+    positions['columns'].pop(column)
+    for row in positions['rows']:
+        row.pop(column)
+    historical = tmp_path / 'pre-lots-source.sqlite3'
+    _bootstrap(historical, tables, {'migrations': applied}, derive_schema_hash=True)
+    with sqlite3.connect(historical) as db:
+        db.execute('PRAGMA foreign_keys = ON')
+        db.execute('PRAGMA recursive_triggers = ON')
+        _import_rows(db, tables, _initial_seed(tables))
+        db.execute('UPDATE market_marketstate SET protection_complete = 1 WHERE id = 1')
+
     class OldLoader(MigrationLoader):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
-            self.disk_migrations.pop(('accounts', '0015_bond_purchase_lots'))
+            for key in retired_migrations:
+                self.disk_migrations.pop(key)
+
+    def historical_snapshot(source, destination, reserve):
+        reserve(historical.stat().st_size)
+        shutil.copyfile(historical, destination)
+
     packages, restores = roots(tmp_path)
     with monkeypatch.context() as patch:
         patch.setattr(split_export, 'MigrationLoader', OldLoader)
-        backup = create_split_backup(all_sources['store'], packages, owner=all_sources['owner'])
-    receipt = restore_split_backup(backup, packages, restores, 'pre-lots', owner=all_sources['owner'])
+        patch.setattr(split_market, '_bounded_snapshot', historical_snapshot)
+        backup = split_market.create_split_backup(all_sources['store'], packages, owner=all_sources['owner'])
+    receipt = split_market.restore_split_backup(backup, packages, restores, 'pre-lots', owner=all_sources['owner'])
     assert receipt.status == 'PASS'
     with sqlite3.connect(receipt.target / 'database.sqlite3') as db:
         assert 'purchase_lots' not in {r[1] for r in db.execute('PRAGMA table_info(accounts_bondholdingrevision)')}
         assert db.execute('SELECT count(*) FROM accounts_bondholdingrevision').fetchone() == (1,)
+        assert split_contract.migrations(db) == applied
+        assert db.execute('PRAGMA foreign_key_check').fetchall() == []

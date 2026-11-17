@@ -4,6 +4,7 @@ import subprocess
 from . import calendar_collection_policy as policy
 
 POOL_MIB=1280
+POSTGRESQL_WORKERS = 2
 HEAVY=policy.HEAVY_LANES|frozenset(('abc-bond','gold-fees','gold-returns'))
 
 
@@ -39,6 +40,11 @@ def can_start(lane,slot,running):
         if bound is None:return False
         used+=bound['memory_mib']
     return used+proposed['memory_mib']<=POOL_MIB
+
+
+def postgres_worker_available(running):
+    """Two workers, each with up to one ORM and one evidence-lock connection."""
+    return len(running) < POSTGRESQL_WORKERS
 
 
 def maintenance_clear(*,run=subprocess.run):

@@ -1,9 +1,9 @@
-"""Read retained curve collection metadata without parsing payloads or collecting."""
+"""Read retained curve collection evidence without fetching or reparsing source bodies."""
 from datetime import date
 import re
 
 from django.db import DatabaseError
-from django.db.models import F
+from django.db.models import F, Subquery
 
 SOURCE_KEY = 'UDR015_CLOSING_YIELD'
 
@@ -25,8 +25,10 @@ def read_yield_health():
 
 def _read():
     from pam.market.yield_models import YieldCollectionAttempt, YieldCollectionResult, YieldWireReceipt
+    from pam.market.yield_store import curve_capture_value
     attempt = (YieldCollectionAttempt.objects.filter(source_key=SOURCE_KEY)
-        .order_by('-claimed_at', '-id').values('id', 'claimed_at', 'local_date', 'request_budget').first())
+        .annotate(curve_capture=Subquery(curve_capture_value()[:1]))
+        .order_by('-claimed_at', '-id').values('id', 'claimed_at', 'local_date', 'request_budget', 'curve_capture').first())
     if attempt is None:
         return _unknown('YIELD_NOT_COLLECTED')
     sequences = list(YieldWireReceipt.objects.filter(attempt_id=attempt['id']).order_by('sequence')
@@ -43,6 +45,9 @@ def _read():
         last_attempt_at=attempt['claimed_at'], last_outcome=None, request_count=len(sequences),
         business_date=success['snapshot__business_date'] if success else None,
         last_success_at=success['completed_at'] if success else None)
+    capture = _read_capture(attempt)
+    if capture is not None:
+        value['latest_capture'] = capture
     if result is None:
         return value
     if (result['status'] not in ('SUCCEEDED', 'FAILED', 'SKIPPED')
@@ -58,3 +63,42 @@ def _read():
             raise ValueError('Successful result needs a dated complete request receipt.')
         value.update(status='HEALTHY', business_date=business_date, last_success_at=result['completed_at'])
     return value
+
+
+def _read_capture(attempt):
+    from pam.market.weighted_yield import CURVE_WEIGHTS, TENOR_WEIGHTS, _NUMBER
+    stored = attempt['curve_capture']
+    if not isinstance(stored, dict) or stored.get('attempt_id') != str(attempt['id']):
+        return None
+    try:
+        day = date.fromisoformat(stored['business_date'])
+        curves = stored['curves']
+        if day > attempt['local_date'] or not isinstance(curves, dict):
+            return None
+        retained = []
+        for code, _ in CURVE_WEIGHTS:
+            if code not in curves:
+                continue
+            curve = curves[code]
+            if curve.get('failure') == 'YIELD_CURVE_RESPONSE_INVALID':
+                retained.append(dict(curve_id=code, failure=curve['failure'], tenors=[]))
+                continue
+            tenors = []
+            for months, _ in TENOR_WEIGHTS:
+                point = curve['points'].get(str(months))
+                reason = curve['issues'].get(str(months))
+                if isinstance(point, str) and _NUMBER.fullmatch(point) and reason is None:
+                    tenors.append(dict(months=months, source_percent=point, reason=None))
+                elif point is None and reason in ('YIELD_TENOR_MISSING', 'YIELD_TENOR_DUPLICATE',
+                        'YIELD_TENOR_AXIS_INVALID', 'YIELD_TENOR_VALUE_INVALID'):
+                    tenors.append(dict(months=months, source_percent=None, reason=reason))
+                else:
+                    return None
+            retained.append(dict(curve_id=code, failure=None, tenors=tenors))
+        if not retained:
+            return None
+        return dict(business_date=day, curves=retained,
+                    retained_count=sum(t['source_percent'] is not None for c in retained for t in c['tenors']),
+                    expected_count=len(CURVE_WEIGHTS) * len(TENOR_WEIGHTS))
+    except (ValueError, TypeError, KeyError, AttributeError):
+        return None

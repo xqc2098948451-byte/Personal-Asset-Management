@@ -214,7 +214,9 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         confirmations = confirmation_inputs(owner_id)
         if financial_state_enabled:
             from pam.accounts.financial_state import snapshot_financial_state, POLICY as FINANCE_POLICY
+            from .liabilities import POLICY as LIABILITY_FORECAST_POLICY
             policy_manifest.update(financial_state_policy=FINANCE_POLICY,
+                liability_forecast_policy=LIABILITY_FORECAST_POLICY,
                 financial_state=snapshot_financial_state(owner_id,valuation_date,valuation_at),settled_bond_coupons=[])
             from pam.accounts.cashflow import snapshot_cashflow
             from pam.accounts.dca_schedule import capture_budget

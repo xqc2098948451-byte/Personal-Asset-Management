@@ -1,0 +1,73 @@
+{
+  "monitor": {
+    "config_sha256": "8fdf2a93401d952de093b3207733cf4d1b1b1e2bbd4e4fdd10b71f2ca4028f8c",
+    "retained_log_bytes": 1048576,
+    "retained_log_sha256": "a9ed882d88ff1db299a38e131bf14aa2fd5341b12b76032da4876b87e71ed0c0",
+    "monitor_report_updated": true,
+    "monitor_result": "success"
+  },
+  "scheduler": {
+    "release_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-2cca52739f77608d-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+    "manifest_sha256": "84a17148250dcf4c814a30ae0219c6a7d7285de5cff19d8b759120b67eda700c",
+    "patch_sha256": "96fe3a91730f34bdb20603bff54699735385cbbb0447185c13f11fcb83f8e33d",
+    "previous_generation": 133,
+    "old_attempts": [
+      [
+        "FAILED",
+        "INTERRUPTED",
+        1
+      ]
+    ],
+    "old_jobs": [
+      [
+        "FAILED",
+        "INTERRUPTED",
+        1
+      ]
+    ],
+    "stale_jobs": 0,
+    "generation": 134,
+    "restart_policy": "on-failure"
+  },
+  "backup": {
+    "archived_unpublished_market_packages": 2,
+    "active_market_slots_used": 0,
+    "personal_packages_in_active_root": 2,
+    "dates": [
+      "2026-11-13",
+      "2026-11-15"
+    ],
+    "archive": "/home/pamtest/pam-wu040/data/trial-backup-preserved-market-20261117",
+    "market_cipher_bytes": 653799632,
+    "market_files_hash_verified": 4131,
+    "database_writes": 0,
+    "old_running_backup_rows_untouched": 4,
+    "next_backup": "Wed 2026-11-18 03:10:00 CST"
+  },
+  "environment": "NON_PRODUCTION_TRIAL",
+  "readback": {
+    "at": "2026-11-17T16:17:08.576778+08:00",
+    "lease_current": true,
+    "normal_valuation": {
+      "scheduled_slot": "2026-11-17 08:13:25.531503+00:00",
+      "status": "SUCCEEDED",
+      "error_category": null
+    },
+    "next_curve_slot": "2026-11-17 10:00:00+00:00",
+    "last_complete_curve": [
+      {
+        "business_date": "2026-11-10",
+        "point_count": "40"
+      }
+    ]
+  },
+  "verification": {
+    "targeted_tests_passed": 10,
+    "full_suite": false,
+    "reproduced_old_zero_exit": true,
+    "source_replay": false,
+    "manual_backup": false,
+    "new_backup_restore": "PENDING_NATURAL_RUN",
+    "new_curve_capture": "PENDING_NATURAL_RUN"
+  }
+}

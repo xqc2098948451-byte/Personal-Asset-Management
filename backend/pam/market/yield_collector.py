@@ -7,13 +7,15 @@ module supplies no HTTP client, permanent job, retry loop or source registration
 from datetime import datetime, time, timedelta, timezone
 from urllib.parse import urlencode
 
+from pam.core.errors import PersistenceBusy
 from pam.core.values import require_utc, utc_now
 from pam.jobs.collection_diagnostics import request, source_result, stage
-from .weighted_yield import CURVE_WEIGHTS, SOURCE_ENDPOINT
-from .yield_store import METADATA_URL, SHANGHAI, parse_metadata, publish_bundle
+from .weighted_yield import CURVE_WEIGHTS, SOURCE_ENDPOINT, inspect_closing_curve
+from .yield_store import METADATA_URL, SHANGHAI, parse_metadata, publish_bundle, retain_curve_capture
 
 
-def collect_benchmark(transport, *, at, guard=lambda: None, write_guard=lambda: None, clock=None):
+def collect_benchmark(transport, *, at, guard=lambda: None, write_guard=lambda: None, clock=None,
+                      attempt_id=None):
     """At most one metadata + five serial curve POSTs, after 17:15 Shanghai."""
     from .yield_models import YieldBenchmarkSnapshot
     require_utc(at)
@@ -56,7 +58,31 @@ def collect_benchmark(transport, *, at, guard=lambda: None, write_guard=lambda: 
                            "maturityYield": "1", "currentYield": "", "futureYield": ""})
         url = SOURCE_ENDPOINT + "?" + query
         with request(code):
-            captures.append((url, fetch(url)))
+            body = fetch(url)
+            captures.append((url, body))
+            if attempt_id is None:
+                continue
+            try:
+                with stage('parse', default_error='VALIDATION'):
+                    capture = inspect_closing_curve(body, code, business_date, request_url=url)
+            except ValueError:
+                capture = {'points': {}, 'issues': {}, 'failure': 'YIELD_CURVE_RESPONSE_INVALID'}
+            if capture.get('failure'):
+                source_result(code, 'validate', 'FAILED', capture['failure'], business_date=business_date)
+            for months, reason in capture['issues'].items():
+                source_result(code, 'validate', 'PARTIAL' if capture['points'] else 'FAILED', reason,
+                              tenor_months=int(months), business_date=business_date)
+            try:
+                with stage('persist'):
+                    saved = retain_curve_capture(code, business_date, (clock or utc_now)(), attempt_id, capture,
+                                                 write_guard=write_guard)
+            except PersistenceBusy:
+                source_result(code, 'persist', 'FAILED', 'YIELD_CURVE_CAPTURE_DB_LOCKED',
+                              business_date=business_date)
+                continue
+            if saved and capture['points']:
+                source_result(code, 'persist', 'OK', 'YIELD_CURVE_POINTS_RETAINED',
+                              count=len(capture['points']), business_date=business_date)
     completed_at = (clock or utc_now)()
     row = publish_bundle(metadata, captures, captured_at=completed_at, guard=guard, write_guard=write_guard)
     source_result(None, 'publish', 'PUBLISHED', 'YIELD_COMPLETE', count=1, business_date=row.business_date)

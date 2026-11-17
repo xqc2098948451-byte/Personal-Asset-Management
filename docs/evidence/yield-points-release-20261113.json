@@ -1,0 +1,20 @@
+{
+  "at_beijing": "2026-11-13T23:36:14+08:00",
+  "environment": "non-production PostgreSQL trial",
+  "release": "f5f368a77a539a16",
+  "plan_sha256": "bedc533fd60f817bb7d23c9fba2eab6a9ab9442022af573b10c72ff95b5c3241",
+  "archive_sha256": "d2bed86f96697de3219551eb1fdeb8403f584c775851f03e44408ea8d7bfffd0",
+  "server_apply_proof_sha256": "7f8a24e12a06311b1647ed81be994bd65bce3646211824858695daeb7a2c6ec5",
+  "web_manifest_sha256": "843c966d210474d91a6a3ca24410949285b38204e58273d3777c150b499612e4",
+  "scheduler_manifest_sha256": "b310874ca2dff47a3b274ab3a8de7848383e9e369ffc8b234f68be1239c51a5d",
+  "scheduler_lease_generation": 123,
+  "database_route_probe": 24,
+  "https_health": 200,
+  "anonymous_system_health": 403,
+  "settings_and_assets_match_release": true,
+  "protection_stop_present_on_readback": false,
+  "bounded_backend_regressions_passed": 4,
+  "curve_monitor_frontend_regressions_passed": 5,
+  "natural_curve_publication": "PENDING",
+  "backfill_performed": false
+}

@@ -1,0 +1,80 @@
+{
+  "environment": "NON_PRODUCTION_TRIAL",
+  "updated_at": "2026-11-17T19:07:47.367185+08:00",
+  "source_instance": 1443279,
+  "original_publication_date": "2026-03-16",
+  "sha256": "3dd536077cd8e73cc3ace36f963fdb151f10f005f426b2569b7bb2a0428a05a8",
+  "original_error": "EID_SUMMARY_EXACT_SHARE_MISSING",
+  "parsed_identities": [
+    [
+      "024906",
+      "CNY"
+    ],
+    [
+      "024907",
+      "CNY"
+    ]
+  ],
+  "live_offline_parse": {
+    "024906": {
+      "ok": {
+        "rate": null,
+        "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "parser": "DIVIDEND_COMPREHENSIVE_V4"
+      }
+    },
+    "024907": {
+      "ok": {
+        "rate": null,
+        "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "parser": "DIVIDEND_COMPREHENSIVE_V4"
+      }
+    }
+  },
+  "release": {
+    "phase": "apply",
+    "ref": "a43358902255f9a8",
+    "roles": {
+      "backup": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-bab3098222ab8bcc-backup-diagnostics-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d-27afb03b-5095-4558-913d-ac5a502a2898",
+        "old_sha256": "796043204902a68f6e25f2b599bbb8e89f73aa272c0cb7086df41bc6df196c2c",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-093b61aa3ab4a748-backup-diagnostics-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d-27afb03b-5095-4558-913d-ac5a502a2898",
+        "sha256": "7d8a3a9833bb8fd9518261f680d959ff0ab3a9fc4cb4036dbc15ea58b6141c44"
+      },
+      "backup_dependency": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-3d64797935cd0979-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "old_sha256": "f8357c68feafc62f98066783bf604131d38590ff50445a7068a2087debe3b4a7",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-f83564118466f613-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "8fda6dda1d6f7981f7553ade4bc66c48676c55b5b06b719bb64cfc7ee99b3835"
+      },
+      "display_snapshots": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-295fc40f77e679b8-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "old_sha256": "d54251470a3988d128bb03cfc29699b54988c0c160840e4735eb082024200d62",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-326fab4f5a17c879-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "aa6cbefb571a1dd8e344ce59a0d3e920cb45b45945d17a6e7425d013eefc4de8"
+      },
+      "scheduler": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-f302bf3b8b656131-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "old_sha256": "ded8598f290c63bb5a7fee6228107dc31e84abc9a1d58cd5baf17603ade25e11",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-35dfca725b2d90ca-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "a8f6aa985b847a8c5a01afddf1c8ce33403bef4bc2cb47e4b212079f18fbecc5"
+      },
+      "web": {
+        "old_root": "/home/pamtest/pam-wu040/releases/postgresql-connection-a540ce12f4788bcc-web-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d",
+        "old_sha256": "4a38e83c0c695209c9183b2619214192907b1da4853135d2e99cc708d87f2d24",
+        "root": "/home/pamtest/pam-wu040/releases/postgresql-connection-56ef8db2a05b075d-web-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d",
+        "sha256": "c44fb7460d19b6e40674516ac835472714bc42dc535a9f89d7d689952f223aac"
+      }
+    },
+    "guard": "native",
+    "prior_generation": 137,
+    "generation": 138,
+    "lease_current": true,
+    "https": "alive"
+  },
+  "targeted_tests": 55,
+  "backup_replay_entry": "PASSED",
+  "next_preview_slot": "2026-11-17 12:00:00+00:00",
+  "natural_target_share_publication": "PENDING",
+  "source_http_from_controller": 0
+}

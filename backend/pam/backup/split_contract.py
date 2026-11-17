@@ -1,6 +1,6 @@
 """Closed PERSONAL v2 scalar/table contract; package data cannot select SQL or imports.
 
-Two regular files only, at most 128 MiB PERSONAL and 1 MiB manifest. Scalar
+Two regular files only, with backend-specific PERSONAL bounds and a 1 MiB manifest. Scalar
 types come from these exact columns in trusted current models, never the package.
 Existing frozen input-capture JSON is preserved verbatim; no market table/body
 is part of PERSONAL. A future schema needs an explicit contract revision.
@@ -19,7 +19,9 @@ from .restore import RestoreInvalid
 
 FORMAT = 'pam-split-backup-v2'
 MAX_PERSONAL_BYTES = 128 * 1024 * 1024
+MAX_POSTGRESQL_PERSONAL_BYTES = 256 * 1024 * 1024
 MAX_MANIFEST_BYTES = 1024 * 1024
+MAX_MARKET_MANIFEST_BYTES = 4 * 1024 * 1024
 MAX_TABLE_ROWS = 100000
 MAX_TOTAL_ROWS = 500000
 MAX_CELL_BYTES = 16 * 1024 * 1024
@@ -109,6 +111,10 @@ def table_columns(tables, table):
             if tables[table]['columns'] == list(columns):
                 return columns
     return TABLES[table]
+
+
+def personal_byte_limit(source_backend):
+    return MAX_POSTGRESQL_PERSONAL_BYTES if source_backend == 'postgresql' else MAX_PERSONAL_BYTES
 
 
 def canonical(value):

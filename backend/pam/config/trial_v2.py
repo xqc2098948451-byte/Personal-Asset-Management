@@ -14,7 +14,7 @@ from .trial_profile import (closed, digest, integer, private_bytes, strict_json,
 GOVERNANCE_COMMIT = '4ee35272a35b59dae35cc70b92142b3bf3c98ea8'
 ADMISSION_POLICY = 'NON_PRODUCTION_STAGED_TRIAL_V2'
 BASE_SCOPE = '12ab0391871ffc628b57fc118b6399e12e45f4465485972b9d2b0f1bdee60922'
-POLICY = strict_json((Path(__file__).resolve().parents[3] / 'ops/server/trial-authority-v2-policy.json').read_bytes())
+POLICY = strict_json((old.RUNNING_RELEASE / 'ops/server/trial-authority-v2-policy.json').read_bytes())
 MINIMUM = ('BASE_FULL_AND_EXACT_DELTA', 'G2_COMPATIBILITY',
     'SPLIT_ENCRYPTED_BACKUP_PERSONAL_AND_COMBINED_RESTORE', 'DAILY_BACKUP_CAPACITY_READINESS',
     'TRUSTWORTHY_MONITOR', 'CORE_HTTPS_READ_WRITE_RESTART', 'BUDGET_SOLE_STOP_CALENDAR_MONTH',
@@ -60,6 +60,13 @@ def backup_contract(root, recipient):
         max_personal_points=32, market_current_limit=1, market_replacement_limit=2,
         personal_auto_delete=False, daily_interval_seconds=86400, encrypted_restore_interval_seconds=604800,
         restore_after_change=True, max_backup_bytes=2147483648)
+
+
+def backup_paths(profile, *, postgresql):
+    if postgresql:
+        data = Path(profile.data_root)
+        return data / 'trial-backups-postgresql', data / 'trial-restores-postgresql'
+    return Path(profile.backup['package_root']), Path(profile.backup['restore_root'])
 
 
 def _reference(root, ref, *, maximum=1048576):

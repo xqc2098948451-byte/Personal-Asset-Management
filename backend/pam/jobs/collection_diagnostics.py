@@ -38,7 +38,7 @@ STATES = frozenset({
 FAILURES = {"FAILED", "PARTIAL", "INTERRUPTED", "UNKNOWN", "RETRY"}
 CODES = frozenset({
     "UNCLASSIFIED", "VALIDATION", "HTTP_STATUS", "HTTP_LIMIT", "HTTP_SERVER", "NETWORK",
-    "TIMEOUT", "IO", "DB_LOCKED", "DATABASE_ERROR", "RESOURCE_WAIT", "MISSED_SLOT",
+    "TIMEOUT", "IO", "DB_LOCKED", "DATABASE_ERROR", "DB_CONNECTION_WAIT", "RESOURCE_WAIT", "MISSED_SLOT",
     "WORKER_LAUNCH", "WORKER_EXIT", "SCHEDULER_STOP", "JOB_ERROR", "SOURCE_FAILED",
     "REPORT_MISSING", "RECEIPT_WRITE", "BUDGET_DENIED", "CLOCK_OR_WINDOW", "DNS",
     "TLS", "CONNECT", "RESPONSE_SIZE", "RESPONSE_FORMAT", "SOURCE_NOT_UPDATED",
@@ -132,15 +132,15 @@ def response_status(status):
     record("headers", "FAILED" if code else "OK", code=code, http_status=status)
 
 
-def source_result(item, phase, state, reason=None, *, count=None, business_date=None):
+def source_result(item, phase, state, reason=None, *, count=None, business_date=None, tenor_months=None):
     # Only use canonical adapter/result codes here. Never pass exception text.
     with request_item(item):
-        record(phase, state, code=reason, count=count, business_date=business_date,
+        record(phase, state, code=reason, count=count, business_date=business_date, tenor_months=tenor_months,
                _source_reason=True)
 
 
 def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=None,
-           sqlite_code=None, sqlstate=None, retry=None, business_date=None, _source_reason=False):
+           sqlite_code=None, sqlstate=None, retry=None, business_date=None, tenor_months=None, _source_reason=False):
     identity = _trace.get()
     if identity is None or phase not in PHASES or state not in STATES:
         return
@@ -171,6 +171,8 @@ def record(phase, state, *, code=None, elapsed_ms=None, count=None, http_status=
             event[key] = value
     if type(business_date) is date:
         event["business_date"] = business_date.isoformat()
+    if type(tenor_months) is int and tenor_months in (3, 6, 12, 24, 36, 60, 84, 120):
+        event["tenor_months"] = tenor_months
     if type(sqlstate) is str and re.fullmatch(r"[0-9A-Z]{5}", sqlstate):
         event["sqlstate"] = sqlstate
     path = root / "source-collection" / "diagnostics" / slot.astimezone(SHANGHAI).date().isoformat()
@@ -304,6 +306,8 @@ def read_events(data_root, day, *, lane=None, slot=None, run_id=None, item=None,
                     result["code"] = row["code"]
                 if "business_date" in row:
                     result["business_date"] = date.fromisoformat(row["business_date"]).isoformat()
+                if type(row.get("tenor_months")) is int and row["tenor_months"] in (3, 6, 12, 24, 36, 60, 84, 120):
+                    result["tenor_months"] = row["tenor_months"]
                 sqlstate = row.get("sqlstate")
                 if type(sqlstate) is str and re.fullmatch(r"[0-9A-Z]{5}", sqlstate):
                     result["sqlstate"] = sqlstate

@@ -305,7 +305,8 @@ def run_daily_yield_collection(*, at, guard, write_guard, transport=None):
         return run_short_write(save)
 
     try:
-        outcome = collect_benchmark(fetch, at=at, guard=checked_guard, write_guard=publish_guard, clock=utc_now)
+        outcome = collect_benchmark(fetch, at=at, guard=checked_guard, write_guard=publish_guard, clock=utc_now,
+                                    attempt_id=str(attempt.pk))
         if outcome["status"] == "PUBLISHED":
             result = finish("SUCCEEDED", "YIELD_COMPLETE", outcome["snapshot_id"])
         else:

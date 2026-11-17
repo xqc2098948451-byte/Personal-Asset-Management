@@ -20,6 +20,7 @@ def validate_originals(objects, read_body):
     from pam.market.dividend_benchmarks import reparse
     from pam.market.dividend_data_store import profile_from_detail
     from pam.market.dividend_fee_parser import parse_fee
+    from pam.market.fund_announcements import extract_pdf
     from pam.market.fund_return_parsers import extract_report_pdf
 
     texts = {}
@@ -37,9 +38,16 @@ def validate_originals(objects, read_body):
                     expected.pop('manager_name')  # Original pre-manager schema, never rewrite history.
             elif row.kind == 'FEE':
                 if evidence.body_id not in texts:
-                    texts[evidence.body_id] = extract_report_pdf(body)
+                    texts[evidence.body_id] = extract_pdf(body)
+                version = row.payload.get('comprehensive_parser_version')
                 expected = parse_fee(row.key, texts[evidence.body_id], row=row.payload['catalog_row'],
-                    body_sha256=evidence.body_id)
+                    body_sha256=evidence.body_id, legacy=version is None, parser_version=version)
+                if expected != row.payload:
+                    # Some retained packages were produced using the earlier
+                    # report extractor. Verify its exact result, including the
+                    # quoted fee text, before accepting that historical record.
+                    expected = parse_fee(row.key, extract_report_pdf(body), row=row.payload['catalog_row'],
+                        body_sha256=evidence.body_id, legacy=version is None, parser_version=version)
             elif row.kind == 'BENCHMARK':
                 expected = reparse(row.payload, body, observed_on=observed_on)
             else:

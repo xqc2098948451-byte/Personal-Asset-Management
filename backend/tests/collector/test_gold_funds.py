@@ -207,6 +207,42 @@ def test_real_base_and_combined_summaries_establish_explicit_currency(filename, 
     assert set(identities) == {(code, 'CNY') for code in expected}
 
 
+def qianhai_combined_summary():
+    return ('前海开源黄金ETF联接基金产品资料概要更新\n送出日期：2025年12月10日\n'
+            '一、产品概况 基金代码009198 基金代码A009198 基金代码C021740 交易币种人民币\n'
+            '二、基金投资与净值表现\n（三）基金运作综合费用测算\n'
+            '前海开源黄金ETF联接A：基金运作综合费率（年化）0.71%\n'
+            '前海开源黄金ETF联接C：基金运作综合费率（年化）1.06%\n4\f'
+            '前海开源黄金交易型开放式证券投资基金联接基金基金产品资料概要更新\n'
+            '注：其他运作费用以最近一次基金年报披露的相关数据为基准测算。\n四、风险揭示')
+
+
+@pytest.mark.parametrize('code,parent,instance,day,rate', [
+    ('320013', '320013', 1498190, '2026-05-29', '1.3'),
+    ('027784', '320013', 1498190, '2026-05-29', '1.5'),
+    ('009198', '009198', 1401050, '2025-12-10', '0.71'),
+    ('021740', '009198', 1401050, '2025-12-10', '1.06'),
+])
+def test_gold_combined_summary_selects_explicit_share_rate(code, parent, instance, day, rate):
+    from pam.market.gold_collectors import parse_fee
+    text = ((FIXTURES / '1498190.txt').read_text(encoding='utf-8') if parent == '320013'
+            else qianhai_combined_summary())
+    row = dict(fundCode=parent, uploadInfoId=instance, reportSendDate=day, reportName='基金产品资料概要更新')
+    payload = parse_fee(code, text, row=row, body_sha256='a' * 64)
+    assert payload['comprehensive_rate'] == rate
+    assert payload['reason'] is None
+
+
+def test_gold_combined_summary_rejects_duplicate_class_heading():
+    from pam.market.gold_collectors import parse_fee
+    text = qianhai_combined_summary().replace('联接C：', '联接A：')
+    row = dict(fundCode='009198', uploadInfoId=1401050, reportSendDate='2025-12-10',
+               reportName='基金产品资料概要更新')
+    payload = parse_fee('009198', text, row=row, body_sha256='a' * 64)
+    assert payload['comprehensive_rate'] is None
+    assert payload['reason'] == 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS'
+
+
 def test_summary_exact_code_with_wrong_named_class_cannot_admit_currency():
     from pam.market.gold_store import identity_from_summary
     text = (FIXTURES / '1554168.txt').read_text(encoding='utf-8')

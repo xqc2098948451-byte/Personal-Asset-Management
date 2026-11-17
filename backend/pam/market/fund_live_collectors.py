@@ -156,22 +156,24 @@ class LiveFundCollectors(ConfirmedFundCollectors):
 
     def _publish_nav(self, context, contract, nav, source, ev):
         before=select_latest(source.pk,contract.key)
+        payload = nav.payload()
+        digest = sha256(canonical(payload).encode()).hexdigest()
         def save():
-            digest=sha256(canonical(nav.payload()).encode()).hexdigest()
+            previous = select_latest(source.pk, contract.key)
             siblings=list(Observation.objects.filter(source=source,semantic_key=contract.key,as_of_date=nav.as_of_date))
             row=next((r for r in siblings if r.payload_hash==digest),None)
             if row is None:
                 row=Observation.objects.create(source=source,evidence=ev,kind='nav',retention_class='B',
                     semantic_key=contract.key,as_of_date=nav.as_of_date,calendar_id=contract.spec.calendar_id,
-                    source_timezone='Asia/Shanghai',payload=nav.payload(),payload_hash=digest,
+                    source_timezone='Asia/Shanghai',payload=payload,payload_hash=digest,
                     nav_revision=max((r.nav_revision for r in siblings),default=-1)+1)
             EvidenceParse.objects.create(evidence=ev,observation_identity=row.pk)
             ActiveScope.objects.get_or_create(owner_id='wu013-fund-nav',source=source,semantic_key=contract.key,
                 defaults={'reference':f'NAV_SCOPE:{source.pk}:{contract.key}'})
             selection=select_latest(source.pk,contract.key)
             self.manager._protect_current(selection.rows,conflict=selection.status=='CONFLICT')
-            self.manager._retire_superseded()
-            newest=row.as_of_date>max((r.as_of_date for r in before.rows),default=date.min)
+            self.manager._retire_superseded(affected_rows=(*previous.rows, *siblings))
+            newest=row.as_of_date>max((r.as_of_date for r in previous.rows),default=date.min)
             SourceValidationRecord.objects.create(source=source,evidence=ev,access_success=True,parse_success=True,
                 new_data_date=row.as_of_date if newest and selection.status!='CONFLICT'else None,validation_status='NOT_VALIDATED')
             return row

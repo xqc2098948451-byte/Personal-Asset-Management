@@ -75,7 +75,8 @@ def live_research_snapshot():
     from django.utils import timezone
 
     scope = identity_scope()
-    profiles, fees = {}, current_fee_payloads(timezone.now())
+    fee_reasons = {}
+    profiles, fees = {}, current_fee_payloads(timezone.now(), reasons=fee_reasons)
     observed = None
     for revision in DividendDataRevision.objects.filter(kind__in=('PROFILE', 'FEE'),
             observed_at__lte=timezone.now()).select_related('evidence__body').order_by(
@@ -102,7 +103,7 @@ def live_research_snapshot():
             payload = fees.get(code)
             shares.append(dict(code=code, share_name=current[code]['share_name'] if code in current
                                else code + '（资料待采集）', profile_status='ACCEPTED' if code in current else 'MISSING',
-                nav=None, fee=payload))
+                nav=None, fee=payload, fee_reason=fee_reasons.get(code)))
         records.append(dict(parent_code=parent, index_code=lead['index_code'],
             eid_fund_id=lead['eid_fund_id'], review_flag=lead['review_flag'],
             status='DETAIL_VERIFIED' if revision else 'UNVERIFIED',

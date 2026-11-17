@@ -7,6 +7,11 @@ import re
 from .fund_return_store import digest
 
 GROUPS = {'domestic_gold': '国内黄金', 'shanghai_gold': '上海金', 'gold_qdii': '黄金QDII'}
+COMBINED_FEE_VERSION = 'GOLD_COMBINED_SHARE_RATE_V1'
+COMBINED_FEE_SHARES = {
+    '009198': ('009198', '021740'),
+    '320013': ('320013', '027784'),
+}
 CATALOG_SHA256 = 'a757b3075286926e3702927d623e783359e7ffcf48f390fbf28fa39cf593f063'
 _resource_root = None
 

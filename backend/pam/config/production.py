@@ -31,7 +31,10 @@ try:
         if frozen_db.stat().st_mode & 0o222:
             raise ValueError('Limited PostgreSQL requires the original SQLite file to be frozen.')
         local_socket = local_socket_selected()
-        DATABASES = {'default': binding.database_settings(local_socket=local_socket)}
+        session_name = os.environ.get('PAM_PG_SESSION_NAME', 'pam-runtime')
+        if os.environ.get('PAM_COLLECTION_RUN'):
+            session_name = 'pam-collection'
+        DATABASES = {'default': binding.database_settings(local_socket=local_socket, session_name=session_name)}
         PAM_PG_TRIAL_PROFILE_SHA256 = binding.profile_sha256
         PAM_PG_CAPABILITY_KEY = binding.capability_key
         PAM_PG_SCHEDULER_ENABLED = binding.scheduler_enabled and not local_socket

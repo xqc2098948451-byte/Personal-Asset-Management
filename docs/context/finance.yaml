@@ -107,7 +107,7 @@
     {
       "id": "five-curve-benchmark",
       "status": "IMPLEMENTED",
-      "summary": "策略v3冻结五类及3月/6月/1/2/3/5/7/10年权重；用户可调，每组精确100%，不自动归一。新建/显式恢复保守默认50/20/10/10/10及10/15/25/25/15/5/3/2；旧v1/v2沿用40/25/10/10/15与5/5/15/15/25/20/10/5。非零权重必须同日点齐，缺项不重配权；基准独立于持仓，非零息贴现曲线。",
+      "summary": "策略v3冻结五类及3月/6月/1/2/3/5/7/10年权重；用户可调，每组精确100%，不自动归一。新建/显式恢复保守默认50/20/10/10/10及10/15/25/25/15/5/3/2；旧v1/v2沿用40/25/10/10/15与5/5/15/15/25/20/10/5。有效期限点单独保留供核对。正式发布仍须同日完整，缺项不补零、不跨日拼接或重配权，沿用上次有效基准并保留原日期。基准独立于持仓，非零息贴现曲线。",
       "refs": [
         "backend/pam/market/weighted_yield.py",
         "backend/pam/market/yield_store.py",
@@ -117,9 +117,10 @@
     {
       "id": "liability-forecast",
       "status": "IMPLEMENTED",
-      "summary": "个人负债/预算不可变单链与同批预测；仅选现金和债券自然回款，预占生活费/剩余定投、新月须校对；同日各笔共用整组缺口，先还后收，逾期保留；扣除同日真实已收票息避免重复。预测不写现金，已发布；真实用户流程仍待验。",
+      "summary": "个人负债与预算使用同批不可变输入。仅选现金和债券自然回款，月初预占生活费和剩余定投，同日先还后收，扣除已确认票息。新偿债预测捕获到达发薪日前可使用计划工资，发薪日已过且本月工资未计入余额时不给当期工资虚构到账日。已到账由账本余额反映，历史捕获按原版本重放。",
       "refs": [
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
+        "backend/pam/calculation/liabilities.py"
       ]
     },
     {
@@ -133,11 +134,23 @@
     {
       "id": "report-comparison",
       "status": "IMPLEMENTED",
-      "summary": "人民币QDII用相同报告期国内净增长与VOO/QQQM NAV总回报经同端点汇率转换后相减，百分点差不叫统计跟踪误差。红利/黄金自身全收益基准跟踪差与共同基准相对收益分别显示；最新已取得季度/年度各一期，缺份额明确标注。",
+      "summary": "标普/纳指人民币份额以同期国内净增长减去汇率折算后的VOO/QQQM NAV总回报。红利按各跟踪指数和共同基准比较。黄金按合同披露的基准收益率和统一Au99.99人民币收盘收益率分别计算百分点差；共同基准用于横向相对表现，跨标的不能据此评定跟踪准确度。最新已取得季度/年度各一期，缺数据明确标注。",
       "refs": [
         "backend/pam/market/fund_return_bundle.py",
         "backend/pam/market/dividend_return_store.py",
         "backend/pam/market/gold_store.py"
+      ]
+    },
+    {
+      "id": "dividend-operating-fee",
+      "status": "PARTIAL",
+      "summary": "红利综合运作年费率取官方概要对应人民币份额的测算值。V3按明确份额标题提取唯一费率。V4核验跨行名称、代码和币种，明确费用横线时保留数值空缺并记官方未披露。歧义保持空值，历史归档沿原解析版本回放。",
+      "refs": [
+        "backend/pam/market/dividend_fee_parser.py",
+        "backend/pam/market/dividend_fee_collection.py",
+        "docs/evidence/dividend-fee-release-20261115.json",
+        "docs/evidence/dividend-fee-v3-release-20261115.json",
+        "docs/evidence/dividend-fee-parser-release-20261117.json"
       ]
     },
     {

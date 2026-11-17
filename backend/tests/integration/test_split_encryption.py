@@ -19,6 +19,65 @@ def test_split_encryption_has_separate_closed_entry_contract():
     assert not allowed_entry('MARKET_LATEST', '../personal.json')
 
 
+def test_postgresql_personal_package_size_is_bound_to_backend(monkeypatch):
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from pam.backup import split_contract, split_export
+    from pam.backup.package import BackupInvalid
+
+    record = SimpleNamespace(pk=uuid4(), snapshot_at=datetime.now(timezone.utc))
+    monkeypatch.setattr(split_contract, 'MAX_PERSONAL_BYTES', 128)
+    monkeypatch.setattr(split_contract, 'MAX_POSTGRESQL_PERSONAL_BYTES', 256, raising=False)
+    tables = {'example': {'rows': [['x' * 50]]}}
+    with pytest.raises(BackupInvalid, match='byte bound'):
+        split_export._personal_package(tables, [], 'schema', 'source', record)
+    raw, manifest = split_export._personal_package(tables, [], 'schema', 'source', record,
+        source_backend='postgresql')
+    assert 128 < len(raw) <= 256
+    assert manifest['source_backend'] == 'postgresql'
+    with pytest.raises(BackupInvalid, match='byte bound'):
+        split_export._personal_package({'example': {'rows': [['x' * 300]]}}, [], 'schema',
+            'source', record, source_backend='postgresql')
+
+
+def test_postgresql_personal_stream_has_no_tar_file_and_recovers_large_payload(tmp_path, monkeypatch):
+    import io
+    from datetime import datetime, timezone
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from pam.backup import split_contract, split_encryption, split_export
+
+    record = SimpleNamespace(pk=uuid4(), snapshot_at=datetime.now(timezone.utc))
+    record.package_name = record.pk.hex
+    monkeypatch.setattr(split_contract, 'MAX_PERSONAL_BYTES', 128)
+    monkeypatch.setattr(split_contract, 'MAX_POSTGRESQL_PERSONAL_BYTES', 1024)
+    raw, manifest = split_export._personal_package({'example': {'rows': [['x' * 300]]}}, [],
+        'schema', 'source', record, source_backend='postgresql')
+    manifest_bytes = split_contract.canonical(manifest)
+    record.manifest_sha256 = hashlib.sha256(manifest_bytes).hexdigest()
+    original = tmp_path / 'original'
+    original.mkdir()
+    (original / 'manifest.json').write_bytes(manifest_bytes)
+    (original / 'personal.json').write_bytes(raw)
+    archive = io.BytesIO()
+    with tarfile.open(fileobj=archive, mode='w|', format=tarfile.USTAR_FORMAT) as tar:
+        split_encryption._add_tar_entries(tar, original, record.pk.hex, 'PERSONAL', manifest)
+    archive.seek(0)
+    with tarfile.open(fileobj=archive, mode='r|') as tar:
+        split_encryption._extract_members(record, 'PERSONAL', tar, tmp_path, postgres_personal=True)
+    assert (tmp_path / record.pk.hex / 'personal.json').read_bytes() == raw
+    assert not list(tmp_path.rglob('*.tar'))
+    legacy = tmp_path / 'legacy'
+    legacy.mkdir()
+    archive.seek(0)
+    with tarfile.open(fileobj=archive, mode='r|') as tar:
+        with pytest.raises(split_encryption.EncryptionError, match='exceeds bound'):
+            split_encryption._extract_members(record, 'PERSONAL', tar, legacy)
+
+
 @pytest.fixture
 def fake_age(monkeypatch):
     """Transport test only: intentionally NOT cryptography or actual age execution."""

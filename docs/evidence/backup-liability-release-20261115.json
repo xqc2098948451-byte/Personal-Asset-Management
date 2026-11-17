@@ -1,0 +1,266 @@
+{
+  "environment": "NON_PRODUCTION_TRIAL",
+  "release": "4fbafef29083d87c",
+  "release_proof": {
+    "active": [
+      "pam-web.service",
+      "pam-display-account.service",
+      "pam-display-public.service",
+      "pam-display-system.service",
+      "pam-scheduler.service",
+      "pam-caddy.service",
+      "pam-postgresql.service",
+      "pam-test-expiry.timer",
+      "pam-trial-monitor.timer",
+      "pam-storage-guard.timer",
+      "pam-trial-backup-check.timer",
+      "pam-intraday-reference.timer"
+    ],
+    "lease_generation": 132,
+    "phase": "apply",
+    "plan_sha256": "e5d94d877534ad0a5af954e40aba0254965dec902e3486b00ebbc4025f78bd6d",
+    "ref": "4fbafef29083d87c",
+    "routes": 24,
+    "settings_sha256": "7b4d5959ae1b3c00d6cd32a4a658de46daef12ef50940585eb860d197a1b96fb"
+  },
+  "observed_at": "2026-11-15T12:08:51.426900+08:00",
+  "tests": {
+    "targeted_passed": 34,
+    "full_suite_repeated": false,
+    "legacy_schema": "PRE_ACCOUNTS_0015_VALID_CHAIN_RESTORED_NO_UPGRADE",
+    "impossible_schema_hole": "REJECTED",
+    "liability_new_and_legacy": "MATCH_EXPECTED",
+    "curve_targeted_passed": 85
+  },
+  "archive": {
+    "archive": "frozen-r7-plaintext-20261115.zip",
+    "sha256": "b6c48f64281ab84d398a32101046a0ebc68786f72f3b2adf9245903ea6612191",
+    "source_bytes": 1141812829,
+    "archive_bytes": 254534164,
+    "files": 3897,
+    "unique_files": 1953
+  },
+  "capacity": {
+    "at": "2026-11-15T12:00:42.485173+08:00",
+    "headroom_bytes": 4030608463,
+    "similar_new_peak_bytes": 3056938778,
+    "estimated_margin_bytes": 973669685,
+    "prior_encrypted_pair_preserved": true
+  },
+  "valuation_readback": [
+    {
+      "created_at": "2026-11-15 04:08:38.240561+00:00",
+      "valuation_date": "2026-11-15",
+      "policy": "LIABILITY_FORECAST_CONFIRMED_OVERDUE_SALARY_V1"
+    }
+  ],
+  "natural_backup": {
+    "scheduled_asia_shanghai": "2026-11-16T03:10:00+08:00",
+    "status": "FAILED",
+    "completed_read_at": "2026-11-16T03:16:33.141730+08:00",
+    "category": "TRIAL_MARKET_REPLACEMENT_CAPACITY",
+    "failed_at": "2026-11-15T19:11:27.930060+00:00",
+    "phase": "CAPACITY_PREFLIGHT",
+    "worker_exit_code": 1,
+    "supervisor_exit_code": 75,
+    "combined_restore": "NOT_RUN",
+    "encrypted_restore": "NOT_RUN",
+    "new_packages": 0,
+    "public_scheduler_current": true,
+    "stop_requested": false,
+    "market_replacement_preflight": {
+      "day": "2026-11-16",
+      "at": "2026-11-16T03:17:53.050063+08:00",
+      "backend": "postgresql",
+      "stop": false,
+      "scheduler_manifest_sha256": "afa122ca43c871c3ccdeb4422faa18d87aff5efbfa64dd5d00aded0e5c19e316",
+      "observer_manifest_sha256": "8576d03d797cbe22fbbb9f86058c2755590be648ad10c19c1898e33cce2df2f7",
+      "replacement_limit": 2,
+      "market_packages": [
+        {
+          "local_day": "2026-11-13",
+          "current": false,
+          "database_status": "READY",
+          "cipher_bound": true,
+          "cipher_file": true,
+          "source_backend": "postgresql"
+        },
+        {
+          "local_day": "2026-11-15",
+          "current": false,
+          "database_status": "READY",
+          "cipher_bound": true,
+          "cipher_file": true,
+          "source_backend": "postgresql"
+        }
+      ],
+      "packages_20261116": 0,
+      "database_backup_records_20261116": 0,
+      "private_bytes": 8895476683,
+      "disk_free_bytes": 20286181376
+    }
+  },
+  "natural_curve": {
+    "scheduled_asia_shanghai": "2026-11-16T18:00:00+08:00",
+    "status": "MISSED_BEFORE_DISPATCH",
+    "last_complete_business_date": "2026-11-10",
+    "window_end": "2026-11-16T18:15:00+08:00",
+    "observed_at": "2026-11-16T18:16:25.752228+08:00",
+    "job_runs": 0,
+    "source_attempts": 0,
+    "wire_requests": 0,
+    "new_points": 0,
+    "local_aaa_inserted": false,
+    "last_complete_point_count": 40,
+    "scheduler_live": false,
+    "scheduler_lease_current": false,
+    "scheduler_exit_at": "2026-11-16T10:31:18+08:00",
+    "scheduler_exit_status": 0,
+    "lease": {
+      "generation": 133,
+      "expires_at": "2026-11-16 02:31:17.783465+00:00"
+    },
+    "stop_markers": {
+      "STOP_REQUESTED": false,
+      "PG_COLLECTION_PAUSED": false,
+      "TRIAL_STORAGE_HOLD": false,
+      "TRIAL_SCHEDULER_HOLD": false
+    },
+    "failure_phase": "SCHEDULER_HEARTBEAT_WRITER_LOCK",
+    "sqlstate": "55P03",
+    "lock_timeouts": 6,
+    "lock_holder_operation": "collection_publish",
+    "heartbeat_events": [
+      {
+        "at": "2026-11-16T02:30:46.614341+00:00",
+        "event": "pam_postgresql",
+        "phase": "writer_lock",
+        "reason": "LOCK_TIMEOUT",
+        "sqlstate": "55P03",
+        "attempt": 1,
+        "blocker_pid": 2726155,
+        "blocker_operation": "collection_publish",
+        "blocker_operation_id": "a1a450fee08140699d1737efa6322298",
+        "elapsed_ms": 5052,
+        "operation": "scheduler_heartbeat"
+      },
+      {
+        "at": "2026-11-16T02:30:51.704828+00:00",
+        "event": "pam_postgresql",
+        "phase": "writer_lock",
+        "reason": "LOCK_TIMEOUT",
+        "sqlstate": "55P03",
+        "attempt": 2,
+        "blocker_pid": 2726155,
+        "blocker_operation": "collection_publish",
+        "blocker_operation_id": "a1a450fee08140699d1737efa6322298",
+        "elapsed_ms": 5079,
+        "operation": "scheduler_heartbeat"
+      },
+      {
+        "at": "2026-11-16T02:30:56.723539+00:00",
+        "event": "pam_postgresql",
+        "phase": "writer_lock",
+        "reason": "LOCK_TIMEOUT",
+        "sqlstate": "55P03",
+        "attempt": 3,
+        "blocker_pid": 2726155,
+        "blocker_operation": "collection_publish",
+        "blocker_operation_id": "a1a450fee08140699d1737efa6322298",
+        "elapsed_ms": 5007,
+        "operation": "scheduler_heartbeat"
+      },
+      {
+        "timestamp": "2026-11-16T02:30:56.723692+00:00",
+        "event": "heartbeat_failed",
+        "status": "DEFERRED",
+        "error_category": "DB_LOCKED"
+      },
+      {
+        "at": "2026-11-16T02:31:06.807518+00:00",
+        "event": "pam_postgresql",
+        "phase": "writer_lock",
+        "reason": "LOCK_TIMEOUT",
+        "sqlstate": "55P03",
+        "attempt": 1,
+        "blocker_pid": 2726155,
+        "blocker_operation": "collection_publish",
+        "blocker_operation_id": "a1a450fee08140699d1737efa6322298",
+        "elapsed_ms": 5081,
+        "operation": "scheduler_heartbeat"
+      },
+      {
+        "at": "2026-11-16T02:31:11.907947+00:00",
+        "event": "pam_postgresql",
+        "phase": "writer_lock",
+        "reason": "LOCK_TIMEOUT",
+        "sqlstate": "55P03",
+        "attempt": 2,
+        "blocker_pid": 2726155,
+        "blocker_operation": "collection_publish",
+        "blocker_operation_id": "a1a450fee08140699d1737efa6322298",
+        "elapsed_ms": 5075,
+        "operation": "scheduler_heartbeat"
+      },
+      {
+        "at": "2026-11-16T02:31:16.924993+00:00",
+        "event": "pam_postgresql",
+        "phase": "writer_lock",
+        "reason": "LOCK_TIMEOUT",
+        "sqlstate": "55P03",
+        "attempt": 3,
+        "blocker_pid": 2726155,
+        "blocker_operation": "collection_publish",
+        "blocker_operation_id": "a1a450fee08140699d1737efa6322298",
+        "elapsed_ms": 5006,
+        "operation": "scheduler_heartbeat"
+      },
+      {
+        "timestamp": "2026-11-16T02:31:16.925162+00:00",
+        "event": "heartbeat_failed",
+        "error_category": "DB_LOCKED"
+      }
+    ],
+    "overlapping_bond_job": {
+      "terminal_status_unrecorded": true,
+      "diagnostics": [
+        {
+          "at": "2026-11-16T02:30:00.745826+00:00",
+          "phase": "dispatch",
+          "state": "START"
+        },
+        {
+          "at": "2026-11-16T02:30:00.750854+00:00",
+          "phase": "dispatch",
+          "state": "OK",
+          "elapsed_ms": 5
+        },
+        {
+          "at": "2026-11-16T02:30:08.849443+00:00",
+          "phase": "worker",
+          "state": "START"
+        },
+        {
+          "at": "2026-11-16T02:30:09.223572+00:00",
+          "phase": "handler",
+          "state": "START"
+        },
+        {
+          "at": "2026-11-16T02:30:37.964886+00:00",
+          "phase": "persist",
+          "state": "START"
+        },
+        {
+          "at": "2026-11-16T02:31:17.245530+00:00",
+          "phase": "process",
+          "state": "WAIT",
+          "code": "SCHEDULER_STOP"
+        }
+      ]
+    },
+    "lock_holder_source_binding": "UNCONFIRMED",
+    "bulk_replay_performed": false
+  },
+  "valuation_natural_slot_asia_shanghai": "2026-11-15T12:08:25.531503+08:00",
+  "valuation_natural_status": "SUCCEEDED"
+}

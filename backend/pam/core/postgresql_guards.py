@@ -38,16 +38,46 @@ EVENT_TYPES = {"INSERT": 4, "DELETE": 8, "UPDATE": 16}
 GUARD_DEPENDENCIES = {"market_sourcerefreshattempt"}
 
 
-def lock_postgresql_guard_writes(connection):
+def advisory_lock_holder(cursor, key):
+    """Identify the current holder of a fixed bigint advisory lock."""
+    cursor.execute("""
+        SELECT l.pid, a.application_name
+          FROM pg_catalog.pg_locks l
+          JOIN pg_catalog.pg_stat_activity a ON a.pid = l.pid
+         WHERE l.locktype = 'advisory' AND l.granted AND l.objsubid = 1
+           AND l.database = (SELECT oid FROM pg_catalog.pg_database WHERE datname = current_database())
+           AND l.classid = %s AND l.objid = %s AND l.pid <> pg_backend_pid()
+         LIMIT 1
+    """, [key >> 32, key & 0xffffffff])
+    return cursor.fetchone()
+
+
+def lock_postgresql_guard_writes(connection, *, on_wait=None):
     """Serialize protected writes before an application transaction takes a snapshot."""
     if connection.vendor == "sqlite":
         return
     if connection.vendor != "postgresql" or connection.get_autocommit():
         raise ValueError("PostgreSQL guard writes require an explicit transaction")
+    waiting = False
     with connection.cursor() as cursor:
         cursor.execute("SHOW transaction_isolation")
         if cursor.fetchone() != ("read committed",):
             raise ValueError("PostgreSQL guard writes require READ COMMITTED")
+        if on_wait is not None:
+            cursor.execute("SELECT pg_catalog.pg_try_advisory_xact_lock(%s)", [GUARD_WRITE_LOCK])
+            if cursor.fetchone()[0]:
+                return
+            waiting = True
+    if waiting:
+        # Isolate diagnostic failures so lock acquisition can still proceed.
+        from django.db import DatabaseError, transaction
+
+        try:
+            with transaction.atomic(using=connection.alias), connection.cursor() as cursor:
+                on_wait(advisory_lock_holder(cursor, GUARD_WRITE_LOCK))
+        except DatabaseError:
+            on_wait(None)
+    with connection.cursor() as cursor:
         cursor.execute("SELECT pg_catalog.pg_advisory_xact_lock(%s)", [GUARD_WRITE_LOCK])
 
 
@@ -71,7 +101,10 @@ class Guard:
 
     @property
     def function(self):
-        return "pam_guard_rule_" + sha256(self.body.encode()).hexdigest()[:24]
+        # Preserve the installed trigger's function identity when applying the
+        # equivalent native-JSONB implementation to an existing database.
+        body = _legacy_bond_quote_guard().body if self.name == 'market_bond_quote_side_guard' else self.body
+        return "pam_guard_rule_" + sha256(body.encode()).hexdigest()[:24]
 
     @property
     def event_type(self):
@@ -283,7 +316,29 @@ def _rewrite_json_calls(predicate):
     return call.sub(rewrite, predicate)
 
 
-def _predicate(statement, name):
+def _bond_quote_native_jsonb(statement):
+    # The snapshot guard already requires a nonempty array. Stay in jsonb for
+    # each side instead of serializing every candidate row and parsing it again
+    # for each key comparison. Keep JSON string and SQL NULL semantics exact.
+    old = "public.pam_guard_json_each(((s.manifest)::json #> ARRAY['sides']::text[])) p"
+    if statement.count(old) != 1:
+        raise ValueError('PostgreSQL bond quote side guard anchor differs')
+    statement = statement.replace(old, "LATERAL pg_catalog.jsonb_array_elements("
+        "CASE WHEN pg_catalog.jsonb_typeof(s.manifest->'sides') = 'array' "
+        "THEN s.manifest->'sides' ELSE '[]'::jsonb END) AS p(value)")
+    statement, count = re.subn(
+        r"public\.pam_guard_json_text\(\(\(p\.value\)::json #> ARRAY\['([a-z_]+)'\]::text\[\]\)\)",
+        lambda match: (f"(CASE WHEN pg_catalog.jsonb_typeof(p.value->'{match[1]}') = 'string' "
+                       f"THEN p.value->>'{match[1]}' END)"), statement)
+    if count != 14:
+        raise ValueError('PostgreSQL bond quote side string bindings differ')
+    provenance = "(((p.value)::json #> ARRAY['provenance']::text[]))::jsonb"
+    if statement.count(provenance) != 1:
+        raise ValueError('PostgreSQL bond quote side provenance binding differs')
+    return statement.replace(provenance, "(p.value->'provenance')")
+
+
+def _predicate(statement, name, *, native_bond_quote=True):
     statement = RECURSION_CHECK.sub("FALSE", statement)
     # PostgreSQL stores these columns as boolean and these CASE arms must be boolean.
     statement = re.sub(
@@ -370,6 +425,8 @@ def _predicate(statement, name):
                                       "((NEW.observed_at AT TIME ZONE INTERVAL '+08:00')::date)::text")
     statement = re.sub(r'(\b(?:FROM|JOIN)\s+)("?(?:accounts|calculation|core|history|jobs|market|strategy)_[a-z0-9_]+"?)',
                        r"\1public.\2", statement)
+    if name == 'market_bond_quote_side_guard' and native_bond_quote:
+        statement = _bond_quote_native_jsonb(statement)
     return statement
 
 
@@ -377,7 +434,7 @@ def _raise(message):
     return f"RAISE EXCEPTION USING ERRCODE = '23514', MESSAGE = {message};"
 
 
-def _compile(table, name, statement):
+def _compile(table, name, statement, *, native_bond_quote=True):
     match = TRIGGER.fullmatch(statement)
     if match is None or (match["table"].strip('"'), match["name"].strip('"')) != (table, name):
         raise ValueError(f"Rehearsal unsupported PostgreSQL guard statement: {name}")
@@ -386,7 +443,7 @@ def _compile(table, name, statement):
     code = []
     for command in map(str.strip, statements):
         if condition := CONDITIONAL_RAISE.fullmatch(command):
-            sql = _predicate(condition["predicate"], name)
+            sql = _predicate(condition["predicate"], name, native_bond_quote=native_bond_quote)
             predicates.append(sql)
             code.append(f"IF ({sql}) THEN {_raise(condition['message'])} END IF;")
         elif rejection := RAISE.fullmatch(command):
@@ -402,7 +459,7 @@ def _compile(table, name, statement):
         else:
             raise ValueError(f"Rehearsal unsupported PostgreSQL guard body: {name}")
     if match["predicate"]:
-        sql = _predicate(match["predicate"], name)
+        sql = _predicate(match["predicate"], name, native_bond_quote=native_bond_quote)
         predicates.append(sql)
         code = [f"IF ({sql}) THEN", *code, "END IF;"]
     code.append("RETURN OLD;" if match["event"] == "DELETE" else "RETURN NEW;")
@@ -413,6 +470,12 @@ def _compile(table, name, statement):
 @lru_cache(maxsize=1)
 def _compiled_guards():
     return tuple(_compile(*row) for row in _source_guards())
+
+
+@lru_cache(maxsize=1)
+def _legacy_bond_quote_guard():
+    source = next(row for row in _source_guards() if row[1] == 'market_bond_quote_side_guard')
+    return _compile(*source, native_bond_quote=False)
 
 
 def _functions(guards):
@@ -524,6 +587,12 @@ def verify_postgresql_guards(connection, source_triggers=None):
                                function.result.replace("timestamptz", "timestamp with time zone"), function.body,
                                function.language, volatility_code[function.volatility])
                               for function in _functions(guards)}
-        if len(actual_functions) != len(found_functions) or actual_functions != expected_functions:
+        # Older backups may still carry the exact previous implementation.
+        # Accept only that sealed body, with the same function attributes.
+        legacy = _legacy_bond_quote_guard()
+        legacy_functions = {(name, arguments, result, legacy.body if name == legacy.function else body,
+                             language, volatility)
+                            for name, arguments, result, body, language, volatility in expected_functions}
+        if len(actual_functions) != len(found_functions) or actual_functions not in (expected_functions, legacy_functions):
             raise ValueError("Rehearsal PostgreSQL guard function differs")
     return len(guards)

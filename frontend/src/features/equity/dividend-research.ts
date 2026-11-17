@@ -18,6 +18,7 @@ const share = (value: unknown) => {
   return { code: shareCode(input.code), share_name: text(input.share_name),
     profile_status: oneOf('ACCEPTED', 'MISSING')(input.profile_status),
     nav: input.nav === null ? null : invalid(), fee: input.fee == null ? null : fee(input.fee),
+    fee_reason: input.fee_reason == null ? null : text(input.fee_reason),
     live_nav: input.live_nav == null ? null : liveNav(input.live_nav) }
 }
 const lead = shape({ parent_code: text, index_code: text, eid_fund_id: text, review_flag: bool,

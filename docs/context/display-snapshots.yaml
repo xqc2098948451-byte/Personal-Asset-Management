@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "kind": "finance",
-  "scope": "展示读模型的金融权威边界与 api-ui 历史导航；2026-11-11 仅本地实现，服务器待发布。",
+  "scope": "展示读模型的金融权威边界与 api-ui 历史导航。2026-11-11 已部署 5e6724e，浏览器跨登录性能待验。",
   "rules": [
     {
       "id": "display-authority",

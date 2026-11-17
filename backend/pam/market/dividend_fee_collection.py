@@ -11,11 +11,12 @@ from zoneinfo import ZoneInfo
 
 import httpx
 from django.core.exceptions import ValidationError
+from django.db import DatabaseError
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from .dividend_live_nav import DividendEIDRequest, catalog
-from .dividend_fee_parser import parse_fee, summary_identities
+from .dividend_fee_parser import AMBIGUOUS_RATE, COMPREHENSIVE_V2, parse_fee, summary_identities, title_share_code
 from .eid_fee_document import catalog_page
 from .eid_product_summaries import document_url
 from .eid_transport import EIDHTTP
@@ -41,6 +42,51 @@ def latest_revision(kind, key, at):
 def publish_revision(kind, key, payload, evidence, **kwargs):
     from .dividend_data_store import publish_revision as publish
     return publish(kind, key, payload, evidence, **kwargs)
+
+
+def _recover_archived_fees(store, check, write_guard):
+    from pam.jobs.collection_diagnostics import source_result
+    from .dividend_data_models import DividendDataRevision
+    from .dividend_data_store import current_fee_payloads
+
+    at = utc_now()
+    current = current_fee_payloads(at)
+    recoverable = {(None, 'EID_COMPREHENSIVE_NOT_DISCLOSED'), (COMPREHENSIVE_V2, AMBIGUOUS_RATE)}
+    shares = catalog()['shares']
+    pending = [code for code, fee in current.items() if code in shares
+               and (fee.get('comprehensive_parser_version'), fee['reason']) in recoverable]
+    originals = DividendDataRevision.objects.filter(kind='FEE', key__in=pending, observed_at__lte=at).select_related(
+        'evidence__body').order_by('-payload__publication_date', '-observed_at', '-id')
+    selected, texts = set(), {}
+    published = 0
+    for row in originals:
+        if row.key in selected:
+            continue
+        selected.add(row.key)
+        if row.payload != current[row.key]:
+            continue
+        check()
+        evidence = row.evidence
+        try:
+            if evidence.body_id not in texts:
+                texts[evidence.body_id] = extract_pdf(store.read(evidence.body_id))
+            payload = parse_fee(row.key, texts[evidence.body_id], row=row.payload['catalog_row'], body_sha256=evidence.body_id)
+        except (OSError, *ERRORS):
+            source_result(row.key, 'parse', 'FAILED', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_PARSE_FAILED')
+            continue
+        if payload['comprehensive_rate'] is not None and payload != row.payload:
+            check()
+            try:
+                latest = latest_revision('FEE', row.key, utc_now())
+                if latest is not None and latest.pk != row.pk:
+                    continue
+                publish_revision('FEE', row.key, payload, evidence, observed_at=utc_now(), write_guard=write_guard)
+            except (DatabaseError, *ERRORS):
+                source_result(row.key, 'publish', 'FAILED', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_PUBLISH_FAILED')
+                continue
+            source_result(row.key, 'publish', 'OK', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_REPARSED')
+            published += 1
+    return published
 
 
 def _live_check():
@@ -141,19 +187,22 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                 status=status, reason='FUND_RETURN_' + reason, completed_at=utc_now())
         run_short_write(save)
         parts = attempt.request_key.split('/')
-        source_result(parts[2] if len(parts) > 2 else None, 'update',
+        source_result(parts[-1] if len(parts) == 5 else parts[2] if len(parts) > 2 else None, 'update',
                       'OK' if status == 'SUCCEEDED' else status, 'FUND_RETURN_' + reason)
         if status == 'FAILED':
             totals['failed'] += 1
 
-    def get(request, *, cached=False):
+    def get(request, *, cached=False, share_code=None):
         check()
-        key = _request_key(request)
+        legacy_key = _request_key(request)
+        key = legacy_key
+        if share_code:
+            key += '/' + share_code
         # A duplicate invocation consumes neither another request nor a new
         # cached parse. The unique slot claim also closes concurrent overlap.
         def claim():
             business_writing()
-            if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
+            if FundReturnAttempt.objects.filter(request_key__in=(legacy_key, key), slot_at=slot).exists():
                 return None
             return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=utc_now())
         if totals['attempted'] >= MAX_REQUESTS_PER_SLOT:
@@ -192,6 +241,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
             return None
 
     check()
+    totals['published'] += _recover_archived_fees(store, check, business_writing)
     # Persisted opportunity order, including failures and an interrupted claim.
     # Missing values win ties; successful parents cannot permanently starve
     # because opportunity time remains the primary ordering key.
@@ -267,43 +317,55 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
         resolved = set()
         for _, group in groupby(sorted(rows, key=lambda row: row['reportSendDate'], reverse=True),
                                 key=lambda row: row['reportSendDate']):
-            candidates, documents, valid = {}, [], True
+            candidates, documents, failures, incomplete = {}, [], set(), set()
             document_shares = {}
-            failure_reason = 'DIVIDEND_FEE_PARSE_FAILED'
+            remaining = needed - resolved
             group = list(group)
             for row in group:
-                if progress and progress.skip_document(document_url(str(row['uploadInfoId'])),needed - resolved):
+                if progress and progress.skip_document(document_url(str(row['uploadInfoId'])), remaining):
                     continue
-                item = get(DividendEIDRequest('document', parent, offset=row['uploadInfoId']), cached=True)
+                share_code = title_share_code(row['reportName'], parent, scope['shares'])
+                if share_code and share_code not in remaining:
+                    continue
+                affected = {share_code} if share_code else remaining
+                item = get(DividendEIDRequest('document', parent, offset=row['uploadInfoId']),
+                           cached=True, share_code=share_code)
                 if item is None:
-                    valid = False
-                    failure_reason = 'DIVIDEND_FEE_GROUP_INCOMPLETE'
-                    break
+                    incomplete.update(affected)
+                    if not share_code:
+                        break
+                    continue
                 attempt, evidence, cached = item
-                documents.append((attempt, evidence, cached, []))
+                fees = {}
                 try:
                     check()
                     text = extract_pdf(store.read(evidence.body_id))
                     identities = summary_identities(text)
-                    document_shares[evidence.body_id] = {code for code, currency in identities if currency == 'CNY'} & set(scope['shares'])
-                    codes = {code for code, currency in identities if currency == 'CNY'} & needed - resolved
-                    for code in sorted(codes):
-                        fee = parse_fee(code, text, row=row, body_sha256=evidence.body_id)
-                        candidates.setdefault(code, []).append((fee, evidence))
-                        documents[-1][3].append(fee)
+                    codes = {code for code, currency in identities if currency == 'CNY'}
+                    if (not codes or any(code not in scope['shares'] or scope['shares'][code]['parent_code'] != parent for code in codes)
+                            or share_code and codes != {share_code}):
+                        raise ValueError('DIVIDEND_FEE_DOCUMENT_IDENTITY')
+                    document_shares[evidence.body_id] = codes
                 except ERRORS:
-                    valid = False
-                    break
-            ambiguous = any(len(values) != 1 for values in candidates.values())
-            if not valid or ambiguous:
-                for attempt, evidence, _, _ in documents:
-                    finish(attempt, evidence, status='FAILED', reason=(
-                        'DIVIDEND_FEE_AMBIGUOUS' if ambiguous else failure_reason))
-                # A newer unparseable document must never expose an older fee.
-                break
-            try:
-                for code, values in candidates.items():
-                    fee, evidence = values[0]
+                    failures.update(affected)
+                    finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_PARSE_FAILED')
+                    if not share_code:
+                        break
+                    continue
+                for code in sorted(codes & remaining):
+                    try:
+                        fee = parse_fee(code, text, row=row, body_sha256=evidence.body_id)
+                    except ERRORS:
+                        failures.add(code)
+                    else:
+                        candidates.setdefault(code, []).append((fee, evidence))
+                        fees[code] = fee
+                documents.append((attempt, evidence, cached, codes & remaining, fees))
+            ambiguous = {code for code, values in candidates.items() if len(values) != 1}
+            published_failures = set()
+            for code in sorted(candidates.keys() - failures - incomplete - ambiguous):
+                fee, evidence = candidates[code][0]
+                try:
                     previous = latest_revision('FEE', code, utc_now())
                     if progress and previous is not None and previous.payload['publication_date'] > fee['publication_date']:
                         raise ValueError('DIVIDEND_FEE_CATALOG_REGRESSION')
@@ -319,18 +381,29 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                         check()
                         progress.succeed(code,document_url=evidence.request_url,
                             document_codes=document_shares[evidence.body_id])
-                    resolved.add(code)
-            except ERRORS:
-                for attempt, evidence, _, _ in documents:
+                except (DatabaseError, *ERRORS):
+                    published_failures.add(code)
+            for attempt, evidence, cached, codes, fees in documents:
+                if codes & ambiguous:
+                    finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_AMBIGUOUS')
+                    continue
+                if codes & failures:
+                    finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_PARSE_FAILED')
+                    continue
+                if codes & incomplete:
+                    finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_GROUP_INCOMPLETE')
+                    continue
+                if codes & published_failures:
                     finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_PUBLISH_FAILED')
-                break
-            for attempt, evidence, cached, fees in documents:
-                available = bool(fees) and all(fee['comprehensive_rate'] is not None for fee in fees)
+                    continue
+                available = bool(fees) and all(fee['comprehensive_rate'] is not None for fee in fees.values())
                 # A valid disclosure with no measured rate is a data gap, not
                 # a transport/parser fault. Keep the unknown revision and its
                 # evidence without implying numerical fee availability.
                 finish(attempt, evidence, status=('UNCHANGED' if cached else 'SUCCEEDED') if available else 'UNCHANGED',
                        reason='DIVIDEND_FEE_PARSED' if available else 'DIVIDEND_FEE_NOT_AVAILABLE')
+            # A failed current document may supersede older evidence for its shares.
+            resolved.update(candidates.keys() | failures | incomplete | published_failures)
             if needed <= resolved or getattr(reader, 'blocked', False):
                 break
         if getattr(reader, 'blocked', False):

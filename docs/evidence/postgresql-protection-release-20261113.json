@@ -1,0 +1,28 @@
+{
+  "date_local": "2026-11-13",
+  "timezone": "Asia/Shanghai",
+  "result": "DEPLOYED_WITH_NATURAL_BACKUP_VERIFICATION_PENDING",
+  "plan_sha256": "b5e5955223d17ea1ca4a949fe3fe61fa7326dc110b50c760115f223384030829",
+  "observer_manifest_sha256": "cfe527ca6427a032093e005d0dc12851f6a37223d3e5c7cbfe95d7cbb82d662c",
+  "incident": {
+    "stop_local": "2026-11-13T20:03:17+08:00",
+    "cause": "POSTGRESQL_CONNECTION_SLOTS_EXHAUSTED_IN_LEGACY_STORAGE_GUARD_BOOTSTRAP",
+    "original_stop_archived": true,
+    "controller_rollback_stop_local": "2026-11-13T20:32:06+08:00",
+    "controller_rollback_stop_archived": true
+  },
+  "verification": {
+    "public_https_health_status": 200,
+    "core_services_active": true,
+    "global_failure_handlers_removed": 7,
+    "natural_storage_guard": "WITHIN_BUDGET",
+    "monitor_at": "2026-11-13T12:41:50.330531+00:00",
+    "monitor_database": "OK",
+    "monitor_integrity": "PASSED",
+    "monitor_lease": "CURRENT",
+    "monitor_backup": "UNKNOWN",
+    "next_daily_backup_local": "2026-11-14T03:10:00+08:00",
+    "trial_expiry_local": "2026-11-30T00:08:51.590327+08:00",
+    "manual_collection_or_backup_run": false
+  }
+}

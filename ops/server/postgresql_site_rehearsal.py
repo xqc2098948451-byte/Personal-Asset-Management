@@ -66,9 +66,9 @@ def private_bytes():
     return data_bytes + sum(directory_bytes(SITE / name) for name in ("config", "secrets"))
 
 
-def check_capacity(reserve):
+def check_capacity(reserve, *, private_limit=PRIVATE_LIMIT):
     used, free = private_bytes(), shutil.disk_usage(SITE).free
-    require(used + reserve < PRIVATE_LIMIT and free - reserve >= FREE_LIMIT, "STAGING_CAPACITY")
+    require(used + reserve < private_limit and free - reserve >= FREE_LIMIT, "STAGING_CAPACITY")
     return {"private_bytes": used, "free_bytes": free, "reserved_bytes": reserve}
 
 
@@ -112,6 +112,20 @@ def check_paused_for_estimate():
         require(systemctl("show", unit, "--property=ActiveState", "--value") in {"inactive", "failed"},
                 "COLLECTION_OR_MAINTENANCE_ACTIVE")
     require(systemctl("is-active", "pam-test-expiry.timer") == "active", "TRIAL_EXPIRY_NOT_ARMED")
+
+
+def check_daily_split_capacity():
+    from pam.config.storage_guard import approved_code_bytes, budget_allowed
+    from pam.config.trial_resource_policy import expected_manifest, install_policy, install_postgresql_storage_policy
+
+    check_lifetime()
+    require(guarded_file(SITE / "config/PG_COLLECTION_PAUSED", private=True).is_file(), "COLLECTION_PAUSE_MISSING")
+    install_policy(expected_manifest())
+    install_postgresql_storage_policy(SITE / "config", rehearsal=True)
+    capacity = dict(code_bytes=approved_code_bytes(SITE), private_bytes=private_bytes(),
+                    free_bytes=shutil.disk_usage(SITE).free)
+    require(budget_allowed(**capacity), "STAGING_CAPACITY")
+    return {"state": "CAPACITY_ALLOWED", **capacity}
 
 
 def write_private(path, value):
@@ -466,11 +480,103 @@ def estimate_split(log):
         return {
             "state": "SPLIT_PROJECTION_MEASURED", "personal_json_bytes": personal_bytes,
             "market_json_bytes": market_bytes, "referenced_bodies": len(bodies),
-            "referenced_body_bytes": body_bytes, "personal_format_limit_bytes": personal.MAX_PERSONAL_BYTES,
+            "referenced_body_bytes": body_bytes, "personal_format_limit_bytes": personal.personal_byte_limit("postgresql"),
             "minimum_plaintext_write_bytes": minimum_write_bytes, "available_write_bytes": available_bytes,
-            "personal_format_lower_bound_exceeds_limit": personal_bytes > personal.MAX_PERSONAL_BYTES,
+            "personal_format_lower_bound_exceeds_limit": personal_bytes > personal.personal_byte_limit("postgresql"),
             "plaintext_lower_bound_exceeds_capacity": minimum_write_bytes > available_bytes,
         }
+
+
+def verify_daily_split(log):
+    """Qualify the real split primitives on the frozen staging database only."""
+    import re
+    from types import SimpleNamespace
+
+    from ops.local.postgresql_backup import admission_receipt, hash_file, json_bytes, runtime_role_state, write_file
+    from pam.config.trial_resource_policy import (
+        POSTGRESQL_PRIVATE_BYTES, expected_manifest, install_policy, install_postgresql_storage_policy,
+    )
+
+    proof = PRIVATE / "frozen-daily-split-r7"
+    packages, restores = proof / "packages", proof / "restores"
+    key = proof / "temporary-identity"
+    age = PACKAGES / "usr/bin/age"
+    age_keygen = PACKAGES / "usr/bin/age-keygen"
+    baseline = json.loads(guarded_file(PRIVATE / "frozen-copy.json", private=True).read_bytes())
+    profile_path = SITE / "config/trial-profile.json"
+    profile = json.loads(guarded_file(profile_path, private=True).read_bytes())
+    with log.stage("verify_frozen_daily_split_inputs"):
+        require(baseline["state"] == "FROZEN_SQLITE_RECONCILED"
+                and hash_file(SOURCE) == baseline["sqlite_sha256"], "FROZEN_SQLITE_CHANGED")
+        require(not proof.exists() and not proof.is_symlink(), "DAILY_SPLIT_PROOF_EXISTS")
+        require((SITE / "config/PG_COLLECTION_PAUSED").is_file(), "COLLECTION_PAUSE_MISSING")
+        with connect(DATABASE) as operator:
+            require(admission_receipt(operator) is None and not runtime_role_state(operator, ROLE)[1],
+                    "PREMATURE_WRITE_ADMISSION")
+        initial = check_capacity(4 * 1024**3, private_limit=POSTGRESQL_PRIVATE_BYTES)
+        install_policy(expected_manifest())
+        install_postgresql_storage_policy(profile_path.parent, rehearsal=True)
+        os.environ.update(DJANGO_SETTINGS_MODULE="pam.config.postgresql_settings",
+            PAM_ENVIRONMENT="test", PAM_PG_DATABASE=DATABASE, PAM_PG_USER="pam_lab",
+            PAM_PG_PASSWORD=private_value("operator.private"),
+            PAM_PG_CAPABILITY_KEY=private_value("capability.private"), PAM_DB_PATH=str(SOURCE))
+        import django
+        django.setup()
+
+        from django.contrib.auth import get_user_model
+        from pam.backup.retirement import publish_verified_market_current
+        from pam.backup.split_encryption import encrypt_split_package
+        from pam.backup.split_market import _capacity_check, create_split_backup
+        from pam.market.evidence import BodyStore
+
+        owner = get_user_model().objects.get(pk=profile["data"]["synthetic_owner_id"])
+        packages.mkdir(mode=0o700, parents=True)
+        restores.mkdir(mode=0o700)
+    peaks = []
+
+    def capacity(reserve):
+        check_paused_for_estimate()
+        current = check_capacity(reserve + 64 * MIB, private_limit=POSTGRESQL_PRIVATE_BYTES)
+        peaks.append(current["private_bytes"] + current["reserved_bytes"])
+
+    token = _capacity_check.set(capacity)
+    try:
+        with log.stage("create_personal_and_market_split"):
+            result = create_split_backup(BodyStore(SITE / "data/raw-bodies"), packages, owner=owner,
+                                         profile=SimpleNamespace(data_root=SITE / "data"))
+        with log.stage("prepare_disposable_encrypted_restore_identity"):
+            receipt = subprocess.run([age_keygen, "-o", key], capture_output=True, timeout=10, check=True)
+            match = re.search(rb"age1[023456789acdefghjklmnpqrstuvwxyz]{58}", receipt.stderr)
+            require(match is not None, "TEMPORARY_RECIPIENT_FORMAT")
+            proof_recipient = match.group().decode()
+        with log.stage("encrypt_personal_split"):
+            personal_cipher = encrypt_split_package(result.personal_record, packages, profile["backup"]["recipient"],
+                age_executable=age, proof_recipient=proof_recipient)
+        with log.stage("encrypt_market_split"):
+            market_cipher = encrypt_split_package(result.market_record, packages, profile["backup"]["recipient"],
+                personal_record=result.personal_record, age_executable=age, proof_recipient=proof_recipient)
+        with log.stage("restore_encrypted_split_to_disabled_targets"):
+            current = publish_verified_market_current(result, packages, restores, "frozen-daily", owner=owner,
+                                                      identity_path=key, age_executable=age)
+            require(current["verification_kind"] == "ENCRYPTED_COMBINED", "ENCRYPTED_RESTORE_MISSING")
+        with log.stage("verify_daily_split_isolation"):
+            require(hash_file(SOURCE) == baseline["sqlite_sha256"], "FROZEN_SQLITE_CHANGED")
+            with connect(DATABASE) as operator:
+                require(admission_receipt(operator) is None and not runtime_role_state(operator, ROLE)[1],
+                        "PREMATURE_WRITE_ADMISSION")
+            key.unlink()
+            report = dict(state="REAL_DAILY_SPLIT_VERIFIED", snapshot_id=result.snapshot_id,
+                source_snapshot_sha256=result.source_snapshot_sha256, frozen_sqlite_sha256=baseline["sqlite_sha256"],
+                personal_cipher_bytes=personal_cipher.stat().st_size, market_cipher_bytes=market_cipher.stat().st_size,
+                market_body_count=len(current["bodies"]), private_initial_bytes=initial["private_bytes"],
+                private_peak_reserved_bytes=max(peaks), restore_receipt_id=current["restore_receipt_id"],
+                temporary_identity_removed=True, live_backend="sqlite")
+            write_file(proof / "result.json", json_bytes(report))
+            return report
+    finally:
+        _capacity_check.reset(token)
+        if key.exists():
+            guarded_file(key, private=True).unlink()
 
 
 def snapshot_progress():
@@ -506,7 +612,8 @@ def main():
     from pam.core.postgresql_diagnostics import Diagnostic, database_sqlstate
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("prepare", "import", "recovery", "estimate", "freeze-copy", "freeze-recovery"))
+    parser.add_argument("operation", choices=("prepare", "import", "recovery", "estimate", "freeze-copy",
+                                             "freeze-recovery", "daily-split-proof", "daily-split-capacity"))
     args = parser.parse_args()
     log = Diagnostic("site_rehearsal", "systemd")
     try:
@@ -514,20 +621,41 @@ def main():
             require(os.getuid() == 1006, "UNEXPECTED_OPERATOR")
             if args.operation.startswith("freeze-"):
                 check_frozen()
-            elif args.operation == "estimate":
+            elif args.operation in {"estimate", "daily-split-proof", "daily-split-capacity"}:
                 check_paused_for_estimate()
             else:
                 check_live()
         actions = {"prepare": prepare, "import": import_snapshot, "recovery": check_recovery,
                    "estimate": estimate_split, "freeze-copy": copy_frozen,
-                   "freeze-recovery": lambda log: check_recovery(log, frozen=True)}
+                   "freeze-recovery": lambda log: check_recovery(log, frozen=True),
+                   "daily-split-proof": verify_daily_split,
+                   "daily-split-capacity": lambda log: check_daily_split_capacity()}
         result = actions[args.operation](log)
     except Exception as error:
         code = str(error) if type(error) is ValueError else ""
         if not code.isascii() or not all(c.isupper() or c == "_" for c in code):
             code = ""
+        known_backup_errors = {
+            "PERSONAL byte bound exceeded.", "PERSONAL manifest byte bound exceeded.",
+            "MARKET_LATEST manifest byte bound exceeded.", "MARKET_LATEST byte bound exceeded.",
+            "MARKET_LATEST total body bound exceeded.", "Split backup source/package validation failed.",
+            "MARKET_LATEST confirmed-source semantics differ.", "MARKET_LATEST validation audit differs.",
+            "PERSONAL isolated restore could not verify package data.",
+            "MARKET_LATEST isolated attachment failed.", "Split plaintext or encryption validation failed.",
+            "Encrypted split restore validation failed.", "PERSONAL immutable artifact hash differs.",
+            "MARKET_LATEST required body is missing or corrupt.", "Lifecycle record exceeds its closed byte bound.",
+            "Fund return performance original differs", "Source validation audit differs",
+        }
+        causes = []
+        cause = error
+        for _ in range(5):
+            if cause is None:
+                break
+            message = str(cause)
+            causes.append({"type": type(cause).__name__, "code": message if message in known_backup_errors else None})
+            cause = cause.__cause__
         print(json.dumps({"state": "FAILED", "type": type(error).__name__,
-                          "sqlstate": database_sqlstate(error), "code": code or None}), flush=True)
+                          "sqlstate": database_sqlstate(error), "code": code or None, "causes": causes}), flush=True)
         return 1
     print(json.dumps(result), flush=True)
     return 0

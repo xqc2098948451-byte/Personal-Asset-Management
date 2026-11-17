@@ -15,7 +15,8 @@ from .collection_dispatch import ProcessSupervisor
 from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
 from .models import JobDefinition,JobRun
 from .scheduler import (SchedulerRuntime,JobContext,JobRunRef,JobOutcome,begin_run,
-    finish_run,recover_interrupted,reconcile_pending,_check_context,RunUnavailable,verify_scheduler_database)
+    finish_run,recover_interrupted,reconcile_pending,_check_context,check_context_readonly,
+    RunUnavailable,verify_scheduler_database)
 
 _entry=None
 
@@ -36,7 +37,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         self.supervisor=ProcessSupervisor(systemd=os.name=='posix');self.running={};self.due={}
         self.running_slots={}
         self._finished_workers = {}
-        self._diagnostic_waits=set()
+        self._diagnostic_waits={}
         self.packet=os.environ.get('PAM_COLLECTION_RUN')
         self._calendar_epoch=None
 
@@ -117,17 +118,20 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             lane=JOB_LANES[key];job=JobDefinition.objects.get(job_key=key)
             if lane in self._finished_workers:
                 continue
-            from .collection_resources import can_start
+            from .collection_resources import can_start, postgres_worker_available
+            connection_wait = (connection.vendor == 'postgresql'
+                               and not postgres_worker_available(self.running_slots))
             if (eligible(lane,slot,now) and lane not in self.supervisor.active
-                    and not can_start(lane,slot,self.running_slots)):
+                    and (connection_wait or not can_start(lane,slot,self.running_slots))):
                 # Keep the real pending slot. Do not spend an attempt, advance
                 # its next_slot, or manufacture UNCHANGED when capacity is busy.
-                if key not in self._diagnostic_waits:
-                    self._diagnostic_waits.add(key)
+                wait_reason = 'DB_CONNECTION_WAIT' if connection_wait else 'RESOURCE_WAIT'
+                if self._diagnostic_waits.get(key) != wait_reason:
+                    self._diagnostic_waits[key] = wait_reason
                     with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
-                        record('schedule','WAIT',code='RESOURCE_WAIT')
+                        record('schedule','WAIT',code=wait_reason)
                 continue
-            self._diagnostic_waits.discard(key)
+            wait_reason = self._diagnostic_waits.pop(key, None)
             following=self._next_calendar_slot(lane,max(now,slot)+timedelta(microseconds=1))
             def advance():
                 assert_fence(self.token)
@@ -144,7 +148,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                 with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
                     with stage('schedule'):
                         run_short_write(skip,idempotent=True,max_attempts=3)
-                    record('schedule','SKIPPED',code='MISSED_SLOT')
+                    record('schedule','SKIPPED',code=wait_reason or 'MISSED_SLOT')
             else:
                 with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
                     with stage('schedule'):
@@ -222,8 +226,12 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         def guard():
             from .trial_runtime import _metric_progress_scope
             _metric_progress_scope(self.profile,at=timezone.now());scope.require_live_setting()
-            if connection.in_atomic_block:_check_context(context)
-            else:run_short_write(lambda:_check_context(context))
+            if connection.in_atomic_block:
+                _check_context(context)
+            elif connection.vendor == 'postgresql':
+                check_context_readonly(context)
+            else:
+                run_short_write(lambda:_check_context(context))
         try:
             record('worker','START')
             with worker_context(lane,run.scheduled_slot,until,guard):
@@ -265,6 +273,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                     self._stop.wait(2)
                 self._stop.wait(.5)
         finally:self.close()
+        self._raise_heartbeat_failure()
 
     def close(self):
         if self.packet:connections.close_all();return

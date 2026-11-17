@@ -2,9 +2,9 @@
   "as_of": "2026-11-11",
   "baseline": "dd3a6b25e6cfa86d1f030df3ddad26a686366e80",
   "implementation": "IMPLEMENTED",
-  "deployment": "NOT_DEPLOYED",
+  "deployment": "DEPLOYED",
   "feature_flag": "PAM_DISPLAY_SNAPSHOTS_ENABLED defaults false",
-  "verification": "LOCAL_TARGETED_AND_SYNTHETIC_BROWSER_ONLY",
+  "verification": "LOCAL_TARGETED_SYNTHETIC_BROWSER_SERVER_NATIVE_AND_PUBLIC_HTTPS",
   "tests": {
     "backend": {
       "passed": 222,
@@ -34,7 +34,7 @@
   },
   "limitations": [
     "Two expanded test_asset_sources quote tests require POSIX V19 physical storage; failed on Windows, storage code unchanged, not bypassed; Linux rerun pending.",
-    "No server migration, role seal, worker activation, feature enable, public request, production account write or live performance measurement.",
+    "Original implementation tests were local. Server release verification and remaining limitations are recorded below.",
     "First resource without a published snapshot retains original read-only cold path.",
     "Existing source and backup failures remain unresolved."
   ],
@@ -73,5 +73,112 @@
     "docs/superpowers/plans/2026-11-10-display-snapshots.md"
   ],
   "project_context": "generate/check/check --base dd3a6b25e6cfa86d1f030df3ddad26a686366e80 PASS (offline only)",
-  "command_registration": "manage.py help refresh_display_snapshots PASS; generator not invoked against a real database"
+  "command_registration": "manage.py help refresh_display_snapshots PASS; generator not invoked against a real database",
+  "server_release": {
+    "source": "5e6724e9c7d3d6b415639092bce39d9c41c512b2",
+    "controller": "pam-display-cutover-5e6724e9c7d3-r4",
+    "outcome": "DEPLOYED",
+    "verified": true,
+    "verified_at": "2026-11-11T12:10:11.1952509+08:00",
+    "caddy_sha256": "34e3da518ffa2548b480f71d93295a5449706bb87065a6f64dde06943d63355c",
+    "runtime_sha256": "1a155ea35e808fccf7e5200a7b1d1ff8c7de54ef78c6c47a62821103e60bf4c2",
+    "backup_sha256": "e838aea1503e366f1228b6727202da11f004894cefd2314d7e8fc3ae6764e07f",
+    "public": {
+      "public_https": true,
+      "pages": 8,
+      "assets": {
+        "assets/index-0JorOPin.css": "fe2e9afe1b7bfc4977d6b2cc167bed61730266a63cb3faaba30c2593e56d8fb3",
+        "assets/index-_Iqc1_Gk.js": "f94373ce77e6408c4e1aaf431839794c757c823d76400d6d7bf245b382ce0140",
+        "index.html": "5692d68296a8b11526c73b01e6ec2e7c4ac449dd9e5eb71d2a4ce7c092fba19c"
+      }
+    },
+    "native_get": {
+      "/api/v1/bonds/": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 12
+      },
+      "/api/v1/bonds/quotes/": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 111
+      },
+      "/api/v1/calendars/": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 8
+      },
+      "/api/v1/cash/": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 7
+      },
+      "/api/v1/equity/": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 12
+      },
+      "/api/v1/equity/fund-pool/?bucket=nasdaq100": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 109
+      },
+      "/api/v1/equity/fund-pool/?bucket=sp500": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 50
+      },
+      "/api/v1/gold/": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 11
+      },
+      "/api/v1/gold/fund-pool/?kind=quarter": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 7
+      },
+      "/api/v1/market-references/": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 4
+      },
+      "/api/v1/overview/": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 16
+      },
+      "/api/v1/system/health/": {
+        "cache": "CURRENT",
+        "conditional": 200,
+        "milliseconds": 74
+      },
+      "/api/v1/system/settings/": {
+        "cache": "CURRENT",
+        "conditional": 304,
+        "milliseconds": 14
+      }
+    },
+    "active_units": 11,
+    "stop": false,
+    "release_window": "RELEASED",
+    "migration": "core.0003_display_snapshots",
+    "backup_verification": "Trusted schema variants exercised on isolated Linux databases; daily backup, weekly restore, and backup-management entry points verified by read-only dispatch probes.",
+    "targeted_tests": {
+      "passed": 76,
+      "deselected": 1
+    },
+    "expanded_checks": {
+      "passed": 90,
+      "failed": 2,
+      "failures": [
+        "Windows V19 quote storage",
+        "gold split restore on pre-repair source"
+      ]
+    },
+    "limitations": [
+      "No browser re-login latency measurement.",
+      "No post-release natural backup or source collection validation."
+    ]
+  }
 }
