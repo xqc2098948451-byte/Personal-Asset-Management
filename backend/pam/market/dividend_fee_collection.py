@@ -16,7 +16,9 @@ from django.db import DatabaseError
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from .dividend_live_nav import DividendEIDRequest, catalog
-from .dividend_fee_parser import AMBIGUOUS_RATE, COMPREHENSIVE_V2, parse_fee, summary_identities, title_share_code
+from .dividend_fee_parser import (
+    AMBIGUOUS_RATE, COMPREHENSIVE_V2, WRAPPED_SHARES_VERSION, parse_fee, summary_identities, title_share_code,
+)
 from .eid_fee_document import catalog_page
 from .eid_product_summaries import document_url
 from .eid_transport import EIDHTTP
@@ -97,6 +99,85 @@ def _live_check():
 def _request_key(request):
     return PREFIX + request.kind + '/' + request.code + '/' + sha256(
         request.url.replace('https://', 'http://', 1).encode()).hexdigest()
+
+
+def _recover_first_wrapped_fees(slot, store, check, write_guard, scope, signals, totals):
+    """Use the failed PDF and its original catalogue to recover missing first revisions."""
+    from pam.jobs.collection_diagnostics import source_result
+    from .dividend_data_models import DividendDataRevision
+    from .fund_return_models import FundReturnAttempt, FundReturnResult
+
+    recorded = set(DividendDataRevision.objects.filter(kind='FEE').values_list('key', flat=True).distinct())
+    missing = {}
+    for code in scope['shares'].keys() - recorded:
+        parent = scope['shares'][code]['parent_code']
+        if not signals[parent]['changed']:
+            missing.setdefault(parent, set()).add(code)
+    if not missing:
+        return
+    failed = FundReturnResult.objects.filter(
+        attempt__request_key__startswith=PREFIX + 'document/',
+        completed_at__lt=slot, status='FAILED', reason='FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED',
+        evidence__body__availability='PRESENT',
+    ).select_related('attempt', 'evidence').order_by('-completed_at', '-id')[:MAX_REQUESTS_PER_SLOT]
+    for result in failed:
+        attempt, evidence = result.attempt, result.evidence
+        parts = attempt.request_key.split('/')
+        parent = parts[2]
+        if len(parts) != 4 or not missing.get(parent):
+            continue
+        check()
+        # A newer directory check or an incomplete or ambiguous directory leaves
+        # document selection to the normal collection path.
+        latest = FundReturnAttempt.objects.filter(
+            request_key__startswith=PREFIX + 'summary/' + parent + '/', slot_at__lte=slot,
+        ).select_related('fundreturnresult__evidence__body').order_by('-slot_at', 'claimed_at', 'id').first()
+        directory = getattr(latest, 'fundreturnresult', None)
+        if (latest is None or latest.slot_at != attempt.slot_at or directory is None
+                or directory.status != 'SUCCEEDED' or directory.reason != 'FUND_RETURN_DIVIDEND_FEE_CATALOG_PARSED'
+                or directory.evidence is None or directory.evidence.body.availability != 'PRESENT'):
+            continue
+        try:
+            total, rows = catalog_page(parent, store.read(directory.evidence.body_id),
+                                       checked_on=attempt.slot_at.astimezone(SHANGHAI).date())
+            if not rows or total != len(rows):
+                continue
+            latest_day = max(date.fromisoformat(row['reportSendDate']) for row in rows)
+            candidates = [row for row in rows if date.fromisoformat(row['reportSendDate']) == latest_day]
+            if len(candidates) != 1:
+                continue
+            row = candidates[0]
+            request = DividendEIDRequest('document', parent, offset=row['uploadInfoId'])
+            if (attempt.request_key != _request_key(request)
+                    or evidence.request_url != document_url(str(row['uploadInfoId']))):
+                continue
+            text = extract_pdf(store.read(evidence.body_id))
+            codes = {code for code, currency in summary_identities(text) if currency == 'CNY'}
+            if not codes or any(scope['shares'].get(code, {}).get('parent_code') != parent for code in codes):
+                continue
+            fees = {code: parse_fee(code, text, row=row, body_sha256=evidence.body_id)
+                    for code in sorted(codes & missing[parent])}
+        except (OSError, *ERRORS):
+            continue
+        for code, fee in fees.items():
+            if (fee.get('comprehensive_parser_version') != WRAPPED_SHARES_VERSION
+                    or fee['reason'] == AMBIGUOUS_RATE):
+                continue
+            check()
+
+            def commit_once(save):
+                return run_short_write(lambda: save() if latest_revision('FEE', code, utc_now()) is None else None)
+
+            try:
+                revision = publish_revision('FEE', code, fee, evidence, observed_at=utc_now(),
+                                            write_guard=write_guard, _commit=commit_once)
+            except (DatabaseError, *ERRORS):
+                source_result(code, 'publish', 'FAILED', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_PUBLISH_FAILED')
+                continue
+            missing[parent].remove(code)
+            if revision is not None:
+                totals['pending' if fee['comprehensive_rate'] is None else 'published'] += 1
+                source_result(code, 'publish', 'OK', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_REPARSED')
 
 
 def _run_collection(*, slot, parents, store, guard, write_guard, transport=None):
@@ -242,6 +323,8 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
 
     check()
     totals['published'] += _recover_archived_fees(store, check, business_writing)
+    if progress:
+        _recover_first_wrapped_fees(slot, store, check, business_writing, scope, signals, totals)
     # Persisted opportunity order, including failures and an interrupted claim.
     # Missing values win ties; successful parents cannot permanently starve
     # because opportunity time remains the primary ordering key.

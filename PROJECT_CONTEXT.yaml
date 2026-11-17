@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 70,
-      "summary": "活跃份额净值和日历分频已发布并观察到新增净值。农行批量报价修复待自然验证，红利 V4 已通过归档 PDF 的跨行份额核验。",
+      "revision": 71,
+      "summary": "活跃份额净值和日历分频已发布。农行批量报价待自然验证。红利首次概要解析失败后可在正常轮次从已归档目录和原件恢复，待发布。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -541,11 +541,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "3ea0c8a109045bcc09e59b5b8e684eea200bea96dbd0f5a7a89ab58a535397ae",
+      "backend": "59827ce3c905a615ab32cf64fe89d511680e8802288b27ca57afbae23f795ee8",
       "frontend": "71aececf5526917fac4ee60fa36a845f19a391744e03cc66584b7ec7d1434f6b",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "7ecbcf603559c21b7a10caa5c39c55d735fe84d1447d0b10476ea4da908ddc61"
+      "references": "031a70b5626062bff5dd3497eaf7942ab0c58504a5a8d252966ef8e69bf47f9f"
     }
   }
 }

@@ -120,6 +120,63 @@ def test_failed_pdf_parse_keeps_original_and_failure_result(env, setup_collector
     assert env['store'].read(failed.evidence.body_id) == b'%PDF-original'
 
 
+@pytest.mark.parametrize('newer_catalogue', [False, True])
+def test_monitor_recovers_first_wrapped_summary_from_failed_archive(env, setup_collector, monkeypatch, newer_catalogue):
+    from pam.market import dividend_data_store
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.dividend_live_nav import catalog
+    from pam.market.fund_return_models import FundReturnResult
+    from tests.unit.test_dividend_fee_parser import WRAPPED_ROW, WRAPPED_SUMMARY
+
+    collector, _, _ = setup_collector
+    parent = '024906'
+    scope = catalog()
+    row = dict(WRAPPED_ROW, reportCode='FA010080', tableName='PDF')
+    reader = Reader({parent: [row]})
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={parent: scope['parents'][parent]},
+        shares={code: share for code, share in scope['shares'].items() if share['parent_code'] == parent}))
+    monkeypatch.setattr(collector, 'latest_revision', dividend_data_store.latest_revision)
+    monkeypatch.setattr(collector, 'publish_revision', dividend_data_store.publish_revision)
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: WRAPPED_SUMMARY)
+    identities = collector.summary_identities
+    monkeypatch.setattr(collector, 'summary_identities', lambda text: identities(text, allow_wrapped=False))
+    assert run(collector, env, reader, parents=(parent,))['failed'] == 1
+    failed = FundReturnResult.objects.get(reason='FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED')
+    assert not DividendDataRevision.objects.exists()
+
+    if newer_catalogue:
+        later = SLOT + timedelta(hours=1)
+        reader.rows[parent] = [dict(row, uploadInfoId=1600000, reportSendDate='2026-11-05')]
+        reader.fetched_at = later + timedelta(seconds=30)
+        monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+        assert collector.run_collection(slot=later, parents=(parent,), store=env['store'],
+            guard=lambda: None, write_guard=lambda: None, transport=reader)['failed'] == 1
+
+    monkeypatch.setattr(collector, 'summary_identities', identities)
+    monkeypatch.setattr(collector.monthly, 'active', lambda slot: True)
+    monkeypatch.setattr(collector.monthly.calendar, 'require_live_setting', lambda: None)
+    expected = [] if newer_catalogue else [
+        ('024906', 'EID_COMPREHENSIVE_NOT_DISCLOSED', failed.evidence_id),
+        ('024907', 'EID_COMPREHENSIVE_NOT_DISCLOSED', failed.evidence_id),
+    ]
+    call_count = len(reader.calls)
+    for hours in (2, 3):
+        later = SLOT + timedelta(hours=hours)
+        monkeypatch.setattr(collector, 'utc_now', lambda: later + timedelta(seconds=30))
+        result = collector.run_collection(slot=later, parents=(parent,), store=env['store'],
+            guard=lambda: None, write_guard=lambda: None, transport=reader)
+        assert result['attempted'] == result['failed'] == 0
+        assert list(DividendDataRevision.objects.order_by('key').values_list(
+            'key', 'payload__reason', 'evidence_id')) == expected
+        display_reasons = {}
+        dividend_data_store.current_fee_payloads(collector.utc_now(), reasons=display_reasons)
+        for code, reason, _ in expected:
+            assert display_reasons[code] == reason
+    assert len(reader.calls) == call_count
+    assert FundReturnResult.objects.get(pk=failed.pk).status == 'FAILED'
+
+
 def test_single_class_dividend_document_uses_dividend_share_scope(env, setup_collector, monkeypatch):
     collector, row, revisions = setup_collector
     from pam.market.dividend_live_nav import catalog
