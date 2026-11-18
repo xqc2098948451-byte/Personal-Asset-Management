@@ -165,6 +165,29 @@ def test_bond_trade_preview_records_actual_settlement_lot_and_total(strategy_own
     assert change['purchase_lots'] == [dict(settlement_date='2026-11-03', face_amount=money('5000'), total_cost=money('5107.12'))]
 
 
+def test_future_actual_settlement_is_rejected_in_both_preview_routes(strategy_owner, strategy_browser):
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    from pam.core.values import utc_now
+
+    baseline(strategy_owner)
+    future = (utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date() + timedelta(days=1)).isoformat()
+    ordinary = purchase() | {'as_of': future, 'period': future[:7]}
+    results = [preview(strategy_browser, ordinary),
+               post(strategy_browser, '/api/v1/investments/preview/', trade(as_of=future))]
+    assert [response.json().get('code') for response in results] == ['SETTLEMENT_DATE_IN_FUTURE'] * 2
+
+
+def test_generic_bond_settlement_preview_requires_dates_from_the_trade(strategy_owner, strategy_browser):
+    baseline(strategy_owner)
+    request = trade(module='bond', instrument_code='250420', bucket=None,
+        quantity={'value': '50', 'unit': 'bond_units', 'scale': 6}, amount=money('5107.12'))
+    built = post(strategy_browser, '/api/v1/investments/preview/', request).json()['data']['candidate']
+    built['changes'][0]['purchase_lots'][0]['settlement_date'] = '2026-11-02'
+    response = preview(strategy_browser, built)
+    assert response.json().get('code') == 'SETTLEMENT_BOND_LOTS_MISMATCH'
+
+
 def test_trade_preview_is_owner_csrf_and_generation_guarded(strategy_owner, strategy_browser):
     from django.test import Client
     from pam.accounts.models import InvestmentSettlement

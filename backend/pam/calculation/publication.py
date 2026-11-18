@@ -12,7 +12,8 @@ from pam.risk.lifecycle import append_findings, append_resolutions
 from .assessment import AssessmentCalculation, calculate, packed
 from .context import CalculatedMetric as DomainMetric, canonical_json, digest
 from .inputs import (capture_inputs, context_from, register_owners, release_superseded,
-    release_capture, account_inputs, confirmation_inputs, exact_replay_available, pin_exact_replay)
+    release_capture, account_inputs, confirmation_inputs, exact_replay_available, pin_exact_replay,
+    market_leaf_business_date)
 from .models import (InputCapture, CaptureClosure, ValuationRun, CalculatedMetric, RiskAssessment,
     CurrentAssessment, json_text)
 
@@ -94,7 +95,7 @@ def _prepare(calculation, capture):
                 semantic_key=l['data'].get('semantic_key', [l['data'].get(k) for k in
                     ('instrument_code', 'side', 'price_basis', 'currency', 'face_unit')]),
                 payload_hash=l['data'].get('payload_hash'), version=l['data'].get('schema_version', 1),
-                business_date=l.get('business_date', l['data'].get('as_of_date', l['data'].get('document_date'))))
+                business_date=market_leaf_business_date(l))
                 for l in manifest['market']], accounts=[dict(reference=a['reference'], digest=digest(json_text(a)))
                 for a in manifest['accounts']],
             date_vector=packed(tuple(d for _, m in calculation.metrics for d in m.input_dates)),

@@ -3,7 +3,8 @@ from datetime import date
 
 from pam.accounts.financial_state import normalize_financial_state, add_months
 
-POLICY = 'LIABILITY_FORECAST_CONFIRMED_OVERDUE_SALARY_V1'
+PREVIOUS_POLICY = 'LIABILITY_FORECAST_CONFIRMED_OVERDUE_SALARY_V1'
+POLICY = 'LIABILITY_FORECAST_RECONCILED_CASH_V2'
 
 
 def outstanding_principal(state):
@@ -18,13 +19,19 @@ def net_asset_amount(gross_minor,state):
     return None if gross_minor is None or principal is None else gross_minor-principal
 
 
-def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*,settled_coupons=(),dca_budget=None,policy=POLICY):
-    if policy not in (None, POLICY):
+def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*,settled_coupons=(),dca_budget=None,
+                         policy=POLICY, salary_in_cash_book=False, cash_unavailable_reason=None):
+    if policy not in (None, PREVIOUS_POLICY, POLICY):
         raise ValueError('LIABILITY_FORECAST_POLICY')
     if state is None:
         return dict(state='UNKNOWN',reason='FINANCIAL_STATE_UNSET',payments=[])
     state=normalize_financial_state(state)
     principal=outstanding_principal(state)
+    if policy == POLICY and state['include_cash']:
+        if cash_unavailable_reason:
+            return dict(state='UNKNOWN', reason=cash_unavailable_reason, payments=[], outstanding_principal_minor=principal)
+        if salary_in_cash_book:
+            state.update(salary_in_balance=True, salary_balance_month=as_of.strftime('%Y-%m'))
     if ('salary_balance_month' in state or dca_budget is not None) and state['include_cash'] and state['salary_minor'] != 0 and (
             state.get('salary_balance_month') != as_of.strftime('%Y-%m') or state['salary_in_balance'] is None):
         return dict(state='UNKNOWN',reason='CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED',payments=[],outstanding_principal_minor=principal)

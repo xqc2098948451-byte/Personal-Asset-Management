@@ -6,10 +6,13 @@ from datetime import timedelta
 def _fenced_context(context):
     from django.db import connection
     from pam.core.transactions import run_short_write
-    from .scheduler import _check_context
-    # A progress guard can run both before I/O and inside publication. Keep the
-    # real lease predicate in its required short transaction in either case.
-    return _check_context(context) if connection.in_atomic_block else run_short_write(lambda:_check_context(context))
+    from .scheduler import _check_context, check_context_readonly
+
+    if connection.in_atomic_block:
+        return _check_context(context)
+    if connection.vendor == 'postgresql':
+        return check_context_readonly(context)
+    return run_short_write(lambda: _check_context(context))
 
 
 def fee_handler(profile,callback):

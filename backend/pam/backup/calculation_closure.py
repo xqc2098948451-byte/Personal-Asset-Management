@@ -70,6 +70,7 @@ def validate_personal_closure(tables):
     from pam.accounts.cashflow import SCHEMA, pending_actual_changes, project_cashflow, serialize_event
     from pam.accounts.cashflow_models import CashflowEvent
     from pam.calculation.assessment import packed
+    from pam.calculation.cashflow_archive import ARCHIVED_CASH_POLICY, archive_cash_ancestry, archive_revision
     from . import split_contract as personal
     try:
         rows = _records(tables, 'accounts_cashflowevent')
@@ -134,20 +135,36 @@ def validate_personal_closure(tables):
         for owner, values in by_owner.items():
             ordered = sorted(values, key=lambda obj: obj.published_generation)
             project_cashflow({'schema_version': SCHEMA, 'events': [serialize_event(obj) for obj in ordered]}, date.max)
-        revisions = {}
-        for table, parent, relation in (('accounts_holdingrevision', 'accounts_holding', 'holding_id'),
-                                        ('accounts_bondholdingrevision', 'accounts_bondholding', 'holding_id')):
-            parents = {row['id']: row for row in _records(tables, parent)}
+        revisions, typed_revisions, holding_maps = {}, {}, {}
+        archive_roots = defaultdict(list)
+        for kind, table, parent in (('holding_revision', 'accounts_holdingrevision', 'accounts_holding'),
+                ('bond_holding_revision', 'accounts_bondholdingrevision', 'accounts_bondholding')):
+            typed_revisions[kind] = {}
+            parents = holding_maps[kind] = {row['id']: row for row in _records(tables, parent)}
             for row in _records(tables, table):
-                revisions[row['revision_id']] = (row, parents.get(row[relation], {}).get('owner_id'))
+                identity = row['revision_id']
+                typed_revisions[kind][identity] = row
+                holding = parents.get(row['holding_id'], {})
+                owner_id = holding.get('owner_id')
+                revisions[identity] = (row, owner_id)
+                if row.get('operation') == 'ARCHIVE' and holding.get('archived_at') is not None:
+                    archive_roots[owner_id].append((kind, identity))
         for obj in events.values():
             if obj.actual_revision_id:
                 actual, owner = revisions.get(obj.actual_revision_id.hex, ({}, None))
                 if owner != obj.owner_id or actual.get('as_of_date', '') > obj.as_of_date.isoformat():
                     raise ValueError('Cashflow actual revision closure differs')
-        holdings = {row['id']: row for row in _records(tables, 'accounts_holding')}
-        holding_revisions = {row['revision_id']: row for row in _records(tables, 'accounts_holdingrevision')}
-        confirmations = {row['id']: row for row in _records(tables, 'accounts_accountconfirmation')}
+        holdings, holding_revisions = holding_maps['holding_revision'], typed_revisions['holding_revision']
+
+        def lookup_archive_revision(kind, identity):
+            row = typed_revisions[kind].get(UUID(identity).hex)
+            if row is None:
+                return None
+            holding = holding_maps[kind][row['holding_id']]
+            if holding.get('archived_at') is None:
+                return None
+            return archive_revision(kind, row, holding, confirmations[row['confirmation_id']])
+
         projections, bound_captures = {}, {}
         for capture, manifest, context in _captures(tables):
             if manifest.get('calculation_closure_policy') != POLICY:
@@ -185,8 +202,6 @@ def validate_personal_closure(tables):
                         break
                 else:
                     raise ValueError('Cashflow actual revision ancestry exceeds bound')
-            if manifest.get('cashflow_actual_revisions') != sorted(represented):
-                raise ValueError('Cashflow captured actual revision vector differs')
             # Reconstruct the same pure dependency graph as capture_inputs.
             # Matching fund/module and every revision's confirmation generation
             # come from archive facts, not the manifest's claimed pending list.
@@ -198,6 +213,25 @@ def validate_personal_closure(tables):
                 fund_id, module = plan.get('fund_id', holding.get('fund_id')), plan.get('module', holding.get('module'))
                 if fund_id is not None and module is not None:
                     pending_plans[str(UUID(identity))] = dict(fund_id=str(UUID(fund_id)), module=module)
+
+            archived_pending = []
+            if manifest.get('liability_forecast_policy') == ARCHIVED_CASH_POLICY:
+                def roots(actual_holdings, pending_funds):
+                    for kind, identity in archive_roots[capture['owner_id']]:
+                        holding_id = typed_revisions[kind][identity]['holding_id']
+                        holding = holding_maps[kind][holding_id]
+                        fund_id = holding.get('fund_id')
+                        if ((kind, str(UUID(holding_id))) in actual_holdings or fund_id is not None
+                                and (str(UUID(fund_id)), holding['module']) in pending_funds):
+                            yield lookup_archive_revision(kind, identity)
+
+                historical, archived_pending = archive_cash_ancestry(roots, lookup_archive_revision, snapshot,
+                    pending_plans, represented, owner_id=capture['owner_id'],
+                    valuation_date=date.fromisoformat(capture['valuation_date']), valuation_at=_utc(capture['valuation_at']),
+                    generation=capture['generation'])
+                represented.update(historical)
+            if manifest.get('cashflow_actual_revisions') != sorted(represented):
+                raise ValueError('Cashflow captured actual revision vector differs')
 
             def lookup_revision(identity):
                 row = holding_revisions.get(UUID(identity).hex)
@@ -224,7 +258,7 @@ def validate_personal_closure(tables):
                     raise ValueError('Cashflow pending holding closure missing')
                 pending_accounts.append(dict(reference=account['reference'],
                     entity=dict(fund_id=str(UUID(holding['fund_id'])), module=holding['module'])))
-            pending_changes = pending_actual_changes(snapshot, pending_plans, pending_accounts, lookup_revision)
+            pending_changes = pending_actual_changes(snapshot, pending_plans, [*pending_accounts, *archived_pending], lookup_revision)
             if manifest.get('cashflow_pending_actual_changes', []) != pending_changes:
                 raise ValueError('Cashflow pending actual change vector differs')
             projection = project_cashflow(snapshot, date.fromisoformat(capture['valuation_date']))

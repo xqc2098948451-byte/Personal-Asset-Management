@@ -104,14 +104,18 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
                   pending=sum(not r['collector_ready'] for r in mappings().values()) * len(periods))
     until = effective_deadline('dividend-returns', slot)
 
-    def check():
-        guard()
+    def check_window():
         if not slot <= utc_now() < until:
             raise ValueError('DIVIDEND_BENCHMARK_WINDOW_EXPIRED')
 
+    def check():
+        guard()
+        check_window()
+
     def writing():
-        check()
         write_guard()
+        check_window()
+
     def audit_writing():
         # An expired business window cannot publish values; the spent attempt
         # can still record its bounded failure while the caller's fence is live.
@@ -161,6 +165,7 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
             else:
                 payload = parse_history(response.body, code=request.code, period=request.period,
                     observed_on=response.fetched_at.astimezone(SHANGHAI).date())
+                check()
                 publish_revision('BENCHMARK', request.code + ':' + request.period, payload,
                     evidence, observed_at=utc_now(), write_guard=writing)
                 totals['published'] += 1

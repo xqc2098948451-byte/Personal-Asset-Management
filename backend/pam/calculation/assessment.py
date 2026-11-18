@@ -233,8 +233,10 @@ def calculate(capture):
         for module, holdings in fund_results.items():
             metrics.update((module + '.' + key, value) for key, value in
                 summarize_funds(ctx, module, tuple(holdings), confirmations.get(module)).items())
-    from .closure_inputs import POLICY, cashflow_inputs, closing_reference_current
+    from .closure_inputs import POLICY, cashflow_inputs, closing_reference_current, salary_received_in_cash_book
+    from .liabilities import POLICY as LIABILITY_POLICY
     closure = p.get('calculation_closure_policy') == POLICY
+    reconciled_cash_policy = p.get('liability_forecast_policy') == LIABILITY_POLICY
     cashflow = {}
     if closure:
         positions, cashflow, cash_metrics = cashflow_inputs(ctx, p['cashflow'], positions,
@@ -244,7 +246,8 @@ def calculate(capture):
         complete = {'equity', 'gold', 'bond'} <= {c['module'] for c in p['confirmations']}
     allocation = calculate_allocation(ctx, AllocationInput(AllocationStrategy(ctx.strategy_version_ref,
         parameter('cash.emergency.include_in_strategic_denominator')), tuple(positions), tuple(transit), complete,
-        cash_configured=not closure or cashflow['state'] == 'READY', cashflow_semantics=closure))
+        cash_configured=not closure or cashflow['state'] == 'READY', cashflow_semantics=closure),
+        independent_cash=closure and reconciled_cash_policy)
     for f in fields(allocation):
         value = getattr(allocation, f.name)
         if isinstance(value, CalculatedMetric):
@@ -277,11 +280,20 @@ def calculate(capture):
                     for day,amount in from_payload(bond['payload']['terms']).cashflows:
                         flows.append(dict(code=bond['payload']['terms']['code'],date=day.isoformat(),amount_minor=int((amount*bond['face']).quantize(Decimal('1'),rounding='ROUND_HALF_UP'))))
         balance=cashflow.get('balance')
+        unavailable = None
+        received_salary = False
+        if reconciled_cash_policy and closure:
+            if cashflow['state'] == 'READY':
+                received_salary = salary_received_in_cash_book(p['cashflow'], ctx.valuation_date)
+            else:
+                balance = None
+                unavailable = next(iter(cashflow['missing_reasons']), 'CASH_BASELINE_UNSET')
         fixed=allocation.monthly_fixed_expense.value
         financial=forecast_liabilities(state,None if balance is None else int(balance*100),
             None if fixed is None else int(fixed*100),flows,ctx.valuation_date,
             settled_coupons=p.get('settled_bond_coupons',()),dca_budget=p.get('dca_budget'),
-            policy=p.get('liability_forecast_policy'))
+            policy=p.get('liability_forecast_policy'), salary_in_cash_book=received_salary,
+            cash_unavailable_reason=unavailable)
         financial.update(financial_state_id=None if snapshot is None else snapshot['id'],
             valuation_date=ctx.valuation_date.isoformat(),cashflow_date_basis='CONTRACTUAL_UNADJUSTED_ESTIMATE')
     assessed_goal = assess_goal(ctx, allocation, GoalDefinition(ctx.strategy_version_ref, **goal),current_assets=net)

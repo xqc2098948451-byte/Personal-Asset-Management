@@ -378,12 +378,18 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         # Each clean method here is archive-local, with no ORM query. Related
         # objects were resolved above; the archive cannot cause a live DB read.
         from .fund_returns import validate_objects as validate_returns, archive_policy_context
+        from pam.market import fund_product_summary_store as summaries
         with archive_policy_context(personal_tables,cutoff):
             validate_returns(objects,cutoff)
             # Summary evidence, snapshots and results also revalidate their
             # fund-fees attempt; every related clean must share archive policy.
-            for table in PRODUCT_SUMMARY_TABLES:
+            for table in ('market_fundproductsummaryattempt', 'market_fundproductsummaryevidence'):
                 for obj in objects[table].values():obj.clean()
+            archive_evidence = objects['market_fundproductsummaryevidence'].values()
+            for snapshot in objects['market_fundproductsummarysnapshot'].values():
+                summaries.validate_snapshot(snapshot, archive_evidence=archive_evidence)
+            for result in objects['market_fundproductsummaryresult'].values():
+                summaries.validate_result(result, archive_evidence=archive_evidence)
         from .dividend_returns import validate_objects as validate_dividend_returns
         validate_dividend_returns(objects,cutoff)
         from .dividend_data import validate_objects as validate_dividend_data

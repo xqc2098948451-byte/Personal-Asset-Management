@@ -34,5 +34,11 @@ def validate_originals(objects, read_body):
                 row.payload['parent_code'], row.period, extract_report_pdf(body),
                 shares=share_scope, include_benchmark=True)}
         actual = parsed[key].get(row.share_code)
-        if actual is None or make_payload(actual, row.payload['publication_date']) != row.payload:
+        if actual is None:
+            raise RestoreInvalid('Dividend report performance original differs')
+        replay = make_payload(actual, row.payload['publication_date'])
+        if (row.payload['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+                and replay['reason'] in ('REPORT_PERIOD_NOT_COVERED', 'REPORT_TABLE_LAYOUT_UNSUPPORTED')):
+            replay['reason'] = 'FULL_PERIOD_RETURN_MISSING'
+        if replay != row.payload:
             raise RestoreInvalid('Dividend report performance original differs')

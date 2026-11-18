@@ -12,7 +12,7 @@ from django.core.exceptions import ValidationError, ObjectDoesNotExist
 from pam.accounts.models import (AccountConfirmation, HoldingRevision, BondHoldingRevision,
     CashPositionRevision, DCAPlanRevision)
 from pam.calculation.context import digest
-from pam.calculation.inputs import row_data
+from pam.calculation.inputs import row_data, market_leaf_business_date, legacy_market_leaf_business_date
 from pam.calculation.models import ValuationRun, json_text
 from pam.strategy.models import StrategyActivation
 from pam.strategy.service import configuration
@@ -122,9 +122,15 @@ def eligible_publication(run, *, owner_id, end, captured_at, strategy, confirmat
             original = full[(leaf['model'], leaf['identity'])]
             if leaf['digest'] != original['leaf_hash'] or digest(json_text(original['data'])) != leaf['digest']:
                 return None
-            day = original.get('business_date', original['data'].get('as_of_date', original['data'].get('document_date')))
-            if not day or leaf['business_date'] != day or date.fromisoformat(day) > end:
+            day = market_leaf_business_date(original)
+            if not day or date.fromisoformat(day) > end:
                 return None
+            if leaf['business_date'] != day:
+                if leaf['business_date'] is not None or legacy_market_leaf_business_date(original) is not None:
+                    return None
+                # Legacy compact manifests omitted these dates. The new snapshot
+                # cites the verified input without changing the stored publication.
+                leaf['business_date'] = day
         if any(d > end for d in _business_dates(compact['date_vector'])):
             return None
         for window in compact['windows']:

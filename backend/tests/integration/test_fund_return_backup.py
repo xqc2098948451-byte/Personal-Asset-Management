@@ -1,6 +1,11 @@
 import sqlite3
 from datetime import datetime,timezone,timedelta
+from hashlib import sha256
 from shutil import copyfile
+from types import SimpleNamespace
+
+import pytest
+
 from django.db.migrations.loader import MigrationLoader
 from pam.backup import split_all_sources_contract as contract
 from pam.backup.schema_compat import trusted_migrations
@@ -88,3 +93,31 @@ def test_dividend_deviation_publication_and_backup_closure(env, market_template,
         contract.import_projection(db, tables)
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
         assert contract.read_tables(db) == tables
+
+
+@pytest.mark.parametrize('stage', ['自基金合同生效起至今', '过去三周'])
+def test_dividend_legacy_missing_report_value_replays_exact_original(stage, monkeypatch):
+    from pam.backup.dividend_returns import validate_originals
+    from pam.backup.restore import RestoreInvalid
+    from pam.market.dividend_return_store import make_payload
+    from tests.integration.test_dividend_return_collection import REPORT
+
+    body = b'%PDF-1.4 original archived dividend report fixture'
+    text = REPORT.replace('过去三个月10.36%', stage + '10.36%', 1)
+    monkeypatch.setattr('pam.market.fund_return_parsers.extract_report_pdf', lambda original: text)
+    archived_payload = make_payload(dict(
+        share_code='009051', share_class='A', parent_code='009051', index='000922', currency='CNY',
+        period='2026Q3', status='PENDING', nav_return_pct=None, benchmark_return_pct=None,
+        reason='FULL_PERIOD_RETURN_MISSING'), '2026-10-27')
+    row = SimpleNamespace(share_code='009051', period='2026Q3', payload=archived_payload,
+                          evidence=SimpleNamespace(body_id=sha256(body).hexdigest()))
+    objects = {'market_dividendreturnobservation': {'archived-share': row}}
+    validate_originals(objects, lambda digest: body)
+    assert archived_payload['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+
+    with pytest.raises(RestoreInvalid, match='raw hash differs'):
+        validate_originals(objects, lambda digest: body + b' changed')
+
+    row.payload = dict(archived_payload, benchmark_return_pct='8.91')
+    with pytest.raises(RestoreInvalid, match='performance original differs'):
+        validate_originals(objects, lambda digest: body)

@@ -1,6 +1,30 @@
 from datetime import datetime,timedelta,timezone
 from types import SimpleNamespace
 
+import pytest
+
+
+@pytest.mark.parametrize(('vendor', 'in_atomic_block', 'expected'), [
+    ('postgresql', False, ['read']),
+    ('postgresql', True, ['fence']),
+    ('sqlite', False, ['write', 'fence']),
+])
+def test_collection_fence_uses_read_only_postgresql_preflight(monkeypatch, vendor, in_atomic_block, expected):
+    from pam.jobs.calculation_closure import _fenced_context
+
+    calls = []
+    monkeypatch.setattr('django.db.connection', SimpleNamespace(vendor=vendor, in_atomic_block=in_atomic_block))
+    monkeypatch.setattr('pam.jobs.scheduler.check_context_readonly', lambda context: calls.append('read'))
+    monkeypatch.setattr('pam.jobs.scheduler._check_context', lambda context: calls.append('fence'))
+
+    def write(operation):
+        calls.append('write')
+        return operation()
+
+    monkeypatch.setattr('pam.core.transactions.run_short_write', write)
+    _fenced_context(object())
+    assert calls == expected
+
 
 def test_fee_extension_is_after_source02_and_under_original_lease_window(monkeypatch):
     from pam.market import fund_fee_scope,fund_fee_runtime,calculation_closure_scope

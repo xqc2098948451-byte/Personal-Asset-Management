@@ -159,7 +159,7 @@ def _weights(values, denominator):
         return [None] * len(values), Reason.NUMERIC_RANGE
 
 
-def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -> AllocationResult:
+def calculate_allocation(context: CalculationContext, inputs: AllocationInput, *, independent_cash=False) -> AllocationResult:
     if not isinstance(inputs, AllocationInput):
         raise TypeError("AllocationInput required.")
     if inputs.strategy.strategy_version_ref != context.strategy_version_ref:
@@ -180,6 +180,9 @@ def calculate_allocation(context: CalculationContext, inputs: AllocationInput) -
     totals = {key: ZERO for key in ("equity", "bond", "gold", "EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE", "PENDING_INVESTMENT")}
     category_values = {key: [] for key in totals}
     category_issues = {key: None if inputs.complete else Reason.HISTORY_INCOMPLETE for key in totals}
+    if independent_cash:
+        for key in ('EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION', 'FIXED_EXPENSE', 'PENDING_INVESTMENT'):
+            category_issues[key] = None
     if not inputs.cash_configured:
         reason = reason or Reason.INPUT_MISSING
         for key in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "PENDING_INVESTMENT"):

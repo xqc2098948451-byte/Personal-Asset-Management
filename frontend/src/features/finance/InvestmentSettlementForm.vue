@@ -44,7 +44,8 @@ watch(() => [form.kind, form.holding, form.code, form.bucket, form.day, form.uni
 const messages: Record<string, string> = {
   CASH_BASELINE_UNSET: '请先在现金页面校对可用余额。', INSUFFICIENT_SETTLEMENT_CASH: '可用现金不足，不能确认这笔买入。',
   CASH_PENDING_RECONCILIATION_REQUIRED: '该基金仍有模拟定投待校对，请先关联实际持仓或取消模拟，避免重复扣款。',
-  CASHFLOW_DATE_BEFORE_LATEST: '结算日期早于最近现金记录，请核对日期。', SELL_EXCEEDS_HOLDING: '卖出份额超过当前持仓。',
+  CASHFLOW_DATE_BEFORE_LATEST: '结算日期早于最近现金记录，请核对日期。', SETTLEMENT_DATE_IN_FUTURE: '实际结算日期不能晚于北京时间当天。',
+  SETTLEMENT_BOND_LOTS_MISMATCH: '购买批次与实际交易不一致，请重新生成预览。', SELL_EXCEEDS_HOLDING: '卖出份额超过当前持仓。',
   STALE_GENERATION: '账户已发生变化，已读取最新资料，请重新预览。', INVALID_RESPONSE: '预览内容与本次输入不一致，未允许提交。',
 }
 function explanation(cause: unknown) { return cause instanceof ApiError ? messages[cause.code] ?? problem(cause) : problem(cause) }

@@ -27,6 +27,14 @@ def closing_reference_current(business_date, valuation_at):
     return business_date == expected
 
 
+def salary_received_in_cash_book(snapshot, valuation_date):
+    """A later balance check can change available cash without erasing a receipt."""
+    first_day = valuation_date.replace(day=1).isoformat()
+    cutoff = valuation_date.isoformat()
+    return any(event['kind'] == 'SALARY' and event['amount_minor'] > 0
+               and first_day <= event['as_of_date'] <= cutoff for event in snapshot['events'])
+
+
 def cashflow_inputs(context, snapshot, positions, *, captured_actual_revisions=(), unresolved_actual_simulations=()):
     projection = project_cashflow(snapshot, context.valuation_date)
     events = snapshot['events']

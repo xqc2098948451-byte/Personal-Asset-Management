@@ -63,10 +63,24 @@ it('shows five columns with both deviations, official manager and unknown placeh
   expect(w.findAll('thead th')[1]!.text()).toBe('管理公司')
   const cells = w.get('tbody tr').findAll('td').map(cell => cell.text())
   expect(cells).toEqual(['官方管理人', '0.30', '+1.45', '+3.36'])
-  expect(w.findAll('tbody tr')[1]!.findAll('td').map(cell => cell.text())).toEqual(['官方管理人', '—', '—', '—'])
+  expect(w.findAll('tbody tr')[1]!.findAll('td').map(cell => cell.text())).toEqual(['官方管理人', '待采集', '—', '—'])
   for (const removed of ['1.2500', '2026-11-07', '报告发布', '费率明细与原文', '当前申购状态']) expect(w.text()).not.toContain(removed)
   expect(w.findAll('[aria-label="基金池筛选"]')).toHaveLength(1)
   expect(w.findAll('tbody tr')).toHaveLength(10)
+})
+it('shows the distinct cause of each unavailable return', async () => {
+  const { wrapper: w } = setup(async path => {
+    if (!path.includes('dividend-returns')) return researchBody()
+    const query = new URL(path, 'https://fixture.invalid').searchParams
+    const result = returnsBody(query.get('mode') ?? undefined, query.get('kind') ?? undefined)
+    result.rows[1]!.reason = 'REPORT_PERIOD_NOT_COVERED'
+    result.rows[3]!.reason = 'REPORT_TABLE_LAYOUT_UNSUPPORTED'
+    return result
+  })
+  await flushPromises()
+  const rows = w.findAll('tbody tr')
+  expect(rows[1]!.findAll('td')[2]!.text()).toBe('报告未覆盖完整期间')
+  expect(rows[3]!.findAll('td')[2]!.text()).toBe('报告版式待解析')
 })
 it('filters by both index and rule group, resetting pagination before filtering', async () => {
   const { wrapper: w } = setup(); await flushPromises()

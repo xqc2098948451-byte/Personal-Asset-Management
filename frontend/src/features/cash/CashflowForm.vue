@@ -16,7 +16,7 @@ const configured = computed(() => current.value?.data.configured ?? false)
 const plans = computed(() => current.value?.data.available_plans ?? [])
 const enabledPlanIds = computed(() => current.value?.data.enabled_plan_ids ?? [])
 const pendingIds = computed(() => current.value?.data.pending_simulation_ids ?? [])
-type Pending = { key: string; body: Record<string, unknown> }
+type Pending = { key: string; body: Record<string, unknown>; uncertain?: boolean }
 type Draft = { kind: string; day: string; amount: string; label: string; simulation: string; actual: string; plan: string; pending: Pending | null }
 const memoryKey = 'cashflow-simulation-v2'
 const form = reactive((draftMemory.get(memoryKey) as Draft | undefined) ?? {
@@ -65,12 +65,19 @@ async function submit() {
     await commands.refresh()
     saved.value = '已记录，新的余额与收支将在估值批次发布后显示。'; emit('saved')
   } catch (cause) {
-    if (cause instanceof ApiError && cause.status >= 400 && cause.status < 500) {
+    const rejected = cause instanceof ApiError && cause.status >= 400 && cause.status < 500
+      && !['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED', 'CSRF_FAILED', 'INVALID_RESPONSE'].includes(cause.code)
+      && cause.status !== 429
+    // A transport or authentication error cannot resolve an earlier attempt.
+    // A stale generation returned by the ledger follows its exact-key lookup.
+    if (rejected && (!request.uncertain || cause.code === 'STALE_GENERATION')) {
       unresolvedMutations.delete(request.key); form.pending = null
       if (cause.code === 'STALE_GENERATION') await commands.refresh()
-    }
+    } else request.uncertain = true
     error.value = cause instanceof ApiError && cause.code === 'CASH_PENDING_RECONCILIATION_REQUIRED'
-      ? '请先逐笔关联已确认的实际投资，或撤销未发生的模拟扣款，再校对现金余额。' : problem(cause)
+      ? '请先逐笔关联已确认的实际投资，或撤销未发生的模拟扣款，再校对现金余额。'
+      : cause instanceof ApiError && cause.code === 'CASHFLOW_DATE_IN_FUTURE' ? '业务日期不能晚于北京时间当天。'
+      : problem(cause) + (form.pending ? ' 原请求已保留，可用同一编号重试。' : '')
   } finally { busy.value = false }
 }
 </script>

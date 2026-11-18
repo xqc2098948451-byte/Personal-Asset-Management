@@ -2,7 +2,7 @@ import { mount,flushPromises } from '@vue/test-utils'
 import { describe,it,expect,vi,afterEach } from 'vitest'
 import CashflowForm from './CashflowForm.vue'
 import type { ReadTransport } from '../read/resource'
-import { draftMemory,unresolvedMutations } from '../../api/client'
+import { ApiError,draftMemory,unresolvedMutations } from '../../api/client'
 const context=(generation=7)=>({schema_version:'cashflow-command-context-v1',data_generation:generation,data:{configured:true,available_plans:[{plan_id:'p',revision_id:'r',fund_code:'017641',amount:'100',active:true,frequency_kind:'DAILY',effective_date:'2026-11-01'}],enabled_plan_ids:['p'],pending_simulation_ids:[]}})
 afterEach(()=>{draftMemory.clear();unresolvedMutations.clear()})
 describe('formal cash simulation commands',()=>{
@@ -25,5 +25,29 @@ describe('formal cash simulation commands',()=>{
   const w=mount(CashflowForm,{props:{transport:{request:vi.fn().mockResolvedValue(context())}}});await flushPromises()
   await w.get('[aria-label="现金记录备注"]').setValue('核对草稿');await w.get('[data-cash-context-refresh]').trigger('click');await flushPromises()
   expect(w.get<HTMLInputElement>('[aria-label="现金记录备注"]').element.value).toBe('核对草稿');w.unmount()
+ })
+ it('retains the original command when a retry is rejected before reaching the cash ledger', async () => {
+  let attempts = 0
+  const request = vi.fn(async (path: string, options?: unknown) => {
+   void options
+   if (path.endsWith('/command-context/')) return context()
+   if (++attempts === 1) throw new Error('response lost')
+   if (attempts === 2) throw new ApiError(403, 'CSRF_FAILED')
+   return {schema_version:'cashflow-command-v1',data:{id:'saved',kind:'SIMULATED_INVESTMENT'},data_generation:8}
+  })
+  const wrapper = mount(CashflowForm, { props: { transport: { request } as ReadTransport } })
+  try {
+   await flushPromises()
+   await wrapper.get('[aria-label="现金记录类型"]').setValue('SIMULATED_INVESTMENT')
+   await wrapper.get('[aria-label="既有定投计划"]').setValue('p')
+   for (let i = 0; i < 3; i++) {
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    if (i < 2) expect(wrapper.text()).toContain('重试原请求')
+   }
+   const posts = request.mock.calls.filter(([path]) => path.endsWith('/events/'))
+   expect(posts).toEqual([posts[0], posts[0], posts[0]])
+   expect(wrapper.emitted('saved')).toHaveLength(1)
+  } finally { wrapper.unmount() }
  })
 })

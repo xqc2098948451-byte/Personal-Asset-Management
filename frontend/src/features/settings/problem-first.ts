@@ -112,7 +112,7 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
       technical: [...failed.map(row => row.unit), observation.tls_alive, observation.database_integrity] })
     const backup = observation.backup
     if (backup && (backup.daily_status !== 'CURRENT' || backup.restore_status !== 'VERIFIED')) add({
-      id: 'runtime-backup', root: 'backup', kind: backup.daily_status === 'FAILED' ? '运行异常' : '资料待补', title: '本地备份或恢复验证需核对',
+      id: 'runtime-backup', root: 'backup', kind: backup.daily_status === 'FAILED' || backup.restore_status === 'FAILED' ? '运行异常' : '资料待补', title: '本地备份或恢复验证需核对',
       impact: '最新备份与恢复证据未同时满足当前要求；独立副本另行记录。', source: '备份巡检',
       reason: backup.error_category, checkedAt: observation.sampled_at, businessDate: null, lastSuccess: backup.last_encrypted_restore_at,
       nextCheck: null, technical: [backup.daily_status ?? 'UNKNOWN', backup.restore_status ?? 'UNKNOWN'] })

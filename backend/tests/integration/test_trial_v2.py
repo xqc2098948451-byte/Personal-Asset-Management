@@ -179,7 +179,7 @@ def test_daily_resumes_the_same_encrypted_point_after_publication_failure(runtim
         b.run_trial_backup_v2(profile)
     allocated = set(BackupRecord.objects.filter(status='READY').values_list('pk', flat=True))
     assert len(allocated) == 2
-    assert (Path(profile.monitor['report_root']) / 'trial-backup-v2-failure.json').exists()
+    assert (Path(profile.monitor['report_root']) / 'trial-backup-v2-daily-failure.json').exists()
 
     monkeypatch.setattr(b, 'publish_verified_market_current', publish)
     recovered = b.run_trial_backup_v2(profile)
@@ -187,6 +187,142 @@ def test_daily_resumes_the_same_encrypted_point_after_publication_failure(runtim
     assert recovered['personal_points'] == 1
     assert recovered['current']['backup_id'] in {str(value) for value in allocated}
     assert set(BackupRecord.objects.values_list('pk', flat=True)) == allocated
+
+
+@pytest.mark.parametrize('boundary', [
+    'publication_sealed', 'current_prepared', 'current_published', 'retirement_intent',
+    'retiring', 'member_removed', 'retirement_complete_sealed', 'retired', 'report_pointer',
+])
+def test_daily_continues_verified_publication_and_retirement(runtime_profile, fake_age, monkeypatch, boundary):
+    from pam.backup import retirement, trial_v2 as backup
+    from pam.backup.models import BackupRecord, RestoreTestRecord
+
+    profile = runtime_profile
+    first = backup.run_trial_backup_v2(profile)
+    tomorrow = datetime.now(timezone.utc) + timedelta(days=1)
+    monkeypatch.setattr(backup.timezone, 'now', lambda: tomorrow)
+    snapshot_day = backup.local_day()
+    packages = Path(profile.backup['package_root'])
+    restores = Path(profile.backup['restore_root'])
+    (restores / 'failed-target').mkdir()
+    failure_evidence = restores / 'failed-target/incomplete'
+    failure_evidence.write_bytes(b'previous failed restore evidence')
+    report_pointer = Path(profile.monitor['report_root']) / 'trial-backup-v2.json'
+    old_receipt = report_pointer.read_bytes()
+
+    def interrupt(point):
+        if point == boundary:
+            raise OSError('injected interruption')
+
+    write = backup.atomic_private_json
+
+    def write_receipt(path, value):
+        if path == report_pointer:
+            interrupt('report_pointer')
+        return write(path, value)
+
+    legacy_target = 'daily-' + '8' * 32
+    publish = backup.publish_verified_market_current
+
+    def publish_legacy_target(result, packages, restores, *_args, **kwargs):
+        return publish(result, packages, restores, legacy_target, **kwargs)
+
+    with monkeypatch.context() as failure:
+        failure.setattr(retirement, '_checkpoint', interrupt)
+        failure.setattr(backup, 'atomic_private_json', write_receipt)
+        if boundary == 'publication_sealed':
+            failure.setattr(backup, 'publish_verified_market_current', publish_legacy_target)
+        with pytest.raises(backup.TrialBackupError):
+            backup.run_trial_backup_v2(profile)
+    assert report_pointer.read_bytes() == old_receipt
+    seal, = [entry for entry in (packages / '.market-current').glob('[0-9a-f]*.json')
+        if len(entry.stem) == 64 and entry.stem != first['current']['revision_sha256']]
+    archived = json.loads(seal.read_bytes())
+    original_target = Path(archived['target'])
+    assert original_target.is_dir()
+    if boundary == 'publication_sealed':
+        assert original_target.name == legacy_target
+    allocated = set(BackupRecord.objects.values_list('pk', flat=True))
+    restore_receipts = set(RestoreTestRecord.objects.values_list('pk', flat=True))
+    if boundary == 'current_published':
+        with pytest.raises(backup.TrialBackupError, match='TRIAL_EXISTING_PAIR_REQUIRED'):
+            backup.run_trial_backup_v2(profile, verify_existing=True)
+        assert report_pointer.read_bytes() == old_receipt
+        monkeypatch.setattr(backup.timezone, 'now', lambda: tomorrow + timedelta(days=1))
+
+    recovered = backup.run_trial_backup_v2(profile)
+
+    assert recovered['local_day'] == snapshot_day
+    assert recovered['current']['revision_sha256'] == seal.stem
+    assert recovered['current']['target'] == str(original_target)
+    assert recovered['current']['restore_receipt_id'] == archived['restore_receipt_id']
+    assert json.loads(report_pointer.read_bytes()) == recovered
+    assert (report_pointer.parent / ('trial-backup-v2-' + first['operation_id'] + '.json')).read_bytes() == old_receipt
+    assert set(BackupRecord.objects.values_list('pk', flat=True)) == allocated
+    assert set(RestoreTestRecord.objects.values_list('pk', flat=True)) == restore_receipts
+    assert BackupRecord.objects.get(pk=first['current']['backup_id']).status == 'RETIRED'
+    assert BackupRecord.objects.get(pk=first['current']['personal_backup_id']).status == 'READY'
+    assert not Path(first['current']['target']).exists()
+    assert original_target.is_dir()
+    assert failure_evidence.read_bytes() == b'previous failed restore evidence'
+
+
+def test_daily_resume_rejects_ambiguous_publication_seals(runtime_profile, fake_age, monkeypatch):
+    from pam.backup import retirement, trial_v2 as backup
+    from pam.backup.models import BackupRecord
+
+    profile = runtime_profile
+
+    def interrupt(point):
+        if point == 'publication_sealed':
+            raise OSError('injected interruption')
+
+    with monkeypatch.context() as failure:
+        failure.setattr(retirement, '_checkpoint', interrupt)
+        with pytest.raises(backup.TrialBackupError):
+            backup.run_trial_backup_v2(profile)
+    journal = Path(profile.backup['package_root']) / '.market-current'
+    seal, = journal.glob('*.json')
+    duplicate = json.loads(seal.read_bytes())
+    duplicate['published_at'] = (datetime.now(timezone.utc) - timedelta(minutes=1)).isoformat()
+    raw = retirement.personal.canonical(duplicate)
+    extra = journal / (hashlib.sha256(raw).hexdigest() + '.json')
+    extra.write_bytes(raw)
+    extra.chmod(0o600)
+    allocated = set(BackupRecord.objects.values_list('pk', flat=True))
+
+    with pytest.raises(backup.TrialBackupError):
+        backup.run_trial_backup_v2(profile)
+
+    assert not (journal / 'current.json').exists()
+    assert extra.read_bytes() == raw
+    assert set(BackupRecord.objects.values_list('pk', flat=True)) == allocated
+
+
+def test_first_daily_in_a_separate_backend_root_preserves_foreign_receipt(runtime_profile, fake_age):
+    from uuid import uuid4
+
+    from pam.backup import trial_v2 as backup
+
+    profile = runtime_profile
+    first = backup.run_trial_backup_v2(profile)
+    reports = Path(profile.monitor['report_root'])
+    # Exercise the shared receipt directory with evidence from the other backend.
+    foreign = dict(first, database_backend='postgresql', operation_id=str(uuid4()), local_day='2026-10-29')
+    foreign_path = reports / ('trial-backup-v2-' + foreign['operation_id'] + '.json')
+    write_json(foreign_path, foreign)
+    write_json(reports / 'trial-backup-v2.json', foreign)
+    for key in ('package_root', 'restore_root'):
+        isolated = profile.test_root / ('active-' + key)
+        isolated.mkdir(mode=0o700)
+        profile.backup[key] = str(isolated)
+
+    fresh = backup.run_trial_backup_v2(profile)
+
+    assert fresh['current']['previous_revision_sha256'] is None
+    assert fresh['current']['backup_id'] != first['current']['backup_id']
+    assert json.loads(foreign_path.read_bytes()) == foreign
+    assert Path(first['current']['target']).is_dir()
 
 
 @pytest.mark.parametrize('runtime_profile', [False], indirect=True)
@@ -336,8 +472,9 @@ def test_daily_backup_command_keeps_failure_stage_and_safe_cause(runtime_profile
     assert 'private' not in output
     assert not BackupRecord.objects.exists()
     assert application_failure(output.encode(), profile, operation='test', finished=datetime.now(timezone.utc)) is None
-    failure = Path(profile.monitor['report_root']) / 'trial-backup-v2-failure.json'
+    failure = Path(profile.monitor['report_root']) / 'trial-backup-v2-daily-failure.json'
     receipt = json.loads(failure.read_bytes())
+    assert receipt['mode'] == 'daily'
     assert receipt['category'] == 'TRIAL_SPLIT_BACKUP_FAILED'
     assert receipt['phase'] == 'CAPACITY_PREFLIGHT'
 
@@ -353,12 +490,81 @@ def test_monitor_surfaces_bound_backup_failure_category(runtime_profile, categor
 
     profile = runtime_profile
     now = datetime.now(timezone.utc)
-    report = Path(profile.monitor['report_root']) / 'trial-backup-v2-failure.json'
+    report = Path(profile.monitor['report_root']) / 'trial-backup-v2-daily-failure.json'
     atomic_private_json(report, dict(kind='PAMTrialBackupFailureV2', scope_sha256=profile.scope_sha256,
-        rc_manifest_sha256=profile.rc_manifest_sha256, failed_at=now.isoformat(), category=category, phase=phase))
+        rc_manifest_sha256=profile.rc_manifest_sha256, failed_at=now.isoformat(), category=category,
+        phase=phase, mode='daily'))
     status = read_backup_status(profile, now=now)
     assert status['daily_status'] == 'FAILED' and status['error_category'] == expected
     assert status.get('phase') == expected_phase
+
+
+@pytest.mark.parametrize(('phase', 'daily'), [('CREATE_SPLIT_BACKUP', 'FAILED'), ('CAPACITY_PREFLIGHT', 'UNKNOWN')])
+def test_monitor_legacy_pointer_requires_a_daily_only_phase(runtime_profile, phase, daily):
+    from pam.config.trial_backup_status import read_backup_status
+    from pam.config.trial_lifecycle import atomic_private_json
+
+    profile = runtime_profile
+    now = datetime.now(timezone.utc)
+    pointer = Path(profile.monitor['report_root']) / 'trial-backup-v2-failure.json'
+    atomic_private_json(pointer, dict(kind='PAMTrialBackupFailureV2', scope_sha256=profile.scope_sha256,
+        rc_manifest_sha256=profile.rc_manifest_sha256, failed_at=now.isoformat(), phase=phase))
+    before = pointer.read_bytes()
+
+    status = read_backup_status(profile, now=now)
+
+    assert (status['daily_status'], status['restore_status']) == (daily, 'UNKNOWN')
+    assert pointer.read_bytes() == before
+
+
+def test_backup_monitor_keeps_daily_and_weekly_failures_independent(runtime_profile, fake_age, monkeypatch):
+    from pam.backup import trial_v2 as backup
+    from pam.config.trial_backup_status import read_backup_status
+
+    profile = runtime_profile
+    reports = Path(profile.monitor['report_root'])
+    legacy = reports / 'trial-backup-v2-failure.json'
+    legacy.write_bytes(b'prior failure evidence')
+    backup.run_trial_backup_v2(profile)
+
+    with pytest.raises(backup.TrialBackupError):
+        backup.run_trial_backup_v2(profile, verify_existing=True, identity_path=profile.test_root / 'wrong-key')
+    weekly = reports / 'trial-backup-v2-weekly-failure.json'
+    weekly_failure = weekly.read_bytes()
+    assert json.loads(weekly_failure)['mode'] == 'weekly'
+
+    def observed():
+        status = read_backup_status(profile, now=datetime.now(timezone.utc))
+        return status['daily_status'], status['restore_status']
+
+    assert observed() == ('CURRENT', 'FAILED')
+    backup.run_trial_backup_v2(profile)
+    assert observed() == ('CURRENT', 'FAILED')
+
+    def fail_capacity(*args, **kwargs):
+        raise backup.TrialBackupError('TRIAL_MINIMUM_FREE_CAPACITY')
+
+    with monkeypatch.context() as failed_daily:
+        failed_daily.setattr(backup, '_capacity', fail_capacity)
+        with pytest.raises(backup.TrialBackupError, match='TRIAL_MINIMUM_FREE_CAPACITY'):
+            backup.run_trial_backup_v2(profile)
+    daily = reports / 'trial-backup-v2-daily-failure.json'
+    daily_failure = daily.read_bytes()
+    assert json.loads(daily_failure)['mode'] == 'daily'
+    assert observed() == ('FAILED', 'FAILED')
+
+    identity = profile.test_root / 'data/trial-exercise/keys/wu042-test-identity.txt'
+    identity.parent.mkdir(parents=True, mode=0o700)
+    identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
+    identity.chmod(0o600)
+    backup.run_trial_backup_v2(profile, verify_existing=True, identity_path=identity)
+    assert observed() == ('FAILED', 'VERIFIED')
+    backup.run_trial_backup_v2(profile)
+    assert observed() == ('CURRENT', 'VERIFIED')
+    backup.run_trial_backup_v2(profile, verify_existing=True)
+    assert observed() == ('CURRENT', 'VERIFIED')
+    assert (legacy.read_bytes(), daily.read_bytes(), weekly.read_bytes()) == (
+        b'prior failure evidence', daily_failure, weekly_failure)
 
 
 def test_successful_daily_backup_emits_phase_timings(runtime_profile, fake_age, capsys):

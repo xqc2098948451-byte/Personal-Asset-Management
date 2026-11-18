@@ -39,7 +39,8 @@ from .split_market import SplitBackupResult, create_split_backup, _capacity_chec
 from .split_encryption import (encrypt_split_package, restore_encrypted_personal,
     restore_encrypted_split, _cipher_receipt)
 from .split_restore import bounded_restore_databases
-from .retirement import publish_verified_market_current, verify_market_current, retire_market_package
+from .retirement import (publish_verified_market_current, read_daily_publication_predecessor,
+    verify_market_current, retire_market_package)
 from .trial import TrialBackupError, _database_binding, _quiescent, _tree_bytes, AGE_EXECUTABLE
 
 
@@ -157,7 +158,7 @@ def _personal_count(packages):
     return sum(component != 'MARKET_LATEST' for _, component, _ in _components(packages))
 
 
-def _recoverable_local_day_pair(packages, owner, *, backend=None):
+def _recoverable_local_day_pair(packages, owner, *, day, backend=None):
     """Resume only the same complete encrypted point after a failed publication.
 
     An incomplete or ambiguous allocation still fails closed. This never
@@ -172,7 +173,7 @@ def _recoverable_local_day_pair(packages, owner, *, backend=None):
             instant = datetime.fromisoformat(stamp)
         except ValueError:
             continue
-        if instant.utcoffset() is not None and instant.astimezone(SHANGHAI).date().isoformat() == local_day():
+        if instant.utcoffset() is not None and instant.astimezone(SHANGHAI).date().isoformat() == day:
             today.append((path, component, manifest))
     if not today:
         return None
@@ -371,6 +372,8 @@ def _reclaim_retired_target(old, restores, packages, current, owner):
         BodyStore._check_components(target)
         if target.parent != restores or target == Path(current['target']):
             raise TrialBackupError('TRIAL_RETIRED_TARGET_BINDING_REJECTED')
+        if not target.exists():
+            return  # The prior attempt may have completed scratch reclaim before its receipt write.
         marker = strict_json(private_bytes(target / 'RESTORE_DISABLED.json'))
         if marker != dict(scheduler=False, collectors=False, external_requests=False, backup_publication=False, market_state='ATTACHED'):
             raise TrialBackupError('TRIAL_RETIRED_TARGET_NOT_DISABLED')
@@ -455,9 +458,27 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
         carried_check = verified_encrypted_history(profile, prior.get('last_encrypted_check')) if prior else None
         check = carried_check if previous else None
         current = _existing(packages, owner)
-        legacy_day = not postgresql and prior and previous is None and prior['local_day'] == local_day()
-        pending = (None if verify_existing or legacy_day or (previous and previous['local_day'] == local_day())
-            else _recoverable_local_day_pair(packages, owner, backend='postgresql' if postgresql else None))
+        today = local_day()
+        report_day = today
+        # SQLite and PostgreSQL share the report directory, with separate package journals.
+        prior_revision = previous['current']['revision_sha256'] if previous and previous.get('current') else None
+        if prior_revision and current is None:
+            raise TrialBackupError('TRIAL_DAILY_CURRENT_DIFFERS')
+        current_revision = current['revision_sha256'] if current else None
+        resume_published = current is not None and current_revision != prior_revision
+        completed_today = previous and previous['local_day'] == today
+        legacy_day = not postgresql and prior and previous is None and prior['local_day'] == today
+        if verify_existing and (previous is None or current is None or resume_published):
+            # A weekly receipt must never stand in for incomplete daily publication.
+            raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
+        pending = (None if verify_existing or legacy_day or completed_today else _recoverable_local_day_pair(
+            packages, owner, day=today, backend='postgresql' if postgresql else None))
+        if resume_published:
+            report_day = datetime.fromisoformat(current['snapshot_at']).astimezone(SHANGHAI).date().isoformat()
+            if (report_day > today or (prior_revision and current['previous_revision_sha256'] != prior_revision)
+                or (previous and previous['local_day'] >= report_day)
+                or (report_day == today and (not pending or current['backup_id'] != str(pending.market_record.pk)))):
+                raise TrialBackupError('TRIAL_DAILY_CURRENT_DIFFERS')
         # Original primitives acquire their own non-reentrant body lock once.
         diagnostics.enter('CAPACITY_PREFLIGHT')
         restore_bound = None
@@ -471,37 +492,36 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
         elif postgresql:
             reserve = _REPORT_RESERVE
         else:
-            reserve = (0 if pending else 12 * database.stat().st_size +
+            reserve = (0 if pending or resume_published else 12 * database.stat().st_size +
                 10 * sum(RawBody.objects.filter(availability='PRESENT').values_list('size', flat=True)) + _REPORT_RESERVE)
         used = _capacity(profile, packages, restores, reserve=reserve,
-            new_point=not pending and not verify_existing and not legacy_day and not (previous and previous['local_day'] == local_day()))
+            new_point=not (pending or resume_published or verify_existing or legacy_day or completed_today))
         if verify_existing and used + reserve > actual_private_limit(profile):
             raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
         status = 'EXISTING_PAIR_CHECK_ONLY' if verify_existing else 'BACKUP_ENCRYPTED_LOCAL_ONLY'
-        if postgresql and (legacy_day or (verify_existing and previous is None)):
-            # Existing SQLite receipts remain available as history and as the
-            # next replacement's exact prior pair, without passing a PG check.
-            raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
         capacity_token = _capacity_check.set(
             (lambda size: _capacity(profile, packages, restores, reserve=size + _REPORT_RESERVE))
             if postgresql else None)
         try:
-            if not verify_existing and previous and previous['local_day'] == local_day() and previous.get('current'):
+            old = None
+            if not verify_existing and completed_today and previous.get('current'):
                 diagnostics.enter('CHECK_CURRENT_DAY_BACKUP')
-                if current is None or current['revision_sha256'] != previous['current']['revision_sha256']:
+                if current is None or resume_published:
                     raise TrialBackupError('TRIAL_DAILY_CURRENT_DIFFERS')
                 status = ('CARRIED_BACKUP_LOCAL_DAY' if previous['rc_manifest_sha256']!=profile.rc_manifest_sha256
                     else 'ALREADY_BACKED_UP_LOCAL_DAY')
+            elif resume_published:
+                diagnostics.enter('CHECK_CURRENT_DAY_BACKUP')
+                old = read_daily_publication_predecessor(packages, restores,
+                    expected_current=current_revision, owner=owner)
             elif not verify_existing:
                 if pending:
                     diagnostics.enter('CHECK_CURRENT_DAY_BACKUP')
-                    if current and current['backup_id'] == str(pending.market_record.pk):
-                        raise TrialBackupError('TRIAL_CURRENT_DAY_PAIR_ALREADY_PUBLISHED_NO_REPORT')
                     result = pending
                 else:
                     diagnostics.enter('CREATE_SPLIT_BACKUP')
                     # Never create another point after an incomplete allocation.
-                    if any(datetime.fromisoformat(m['snapshot_at']).astimezone(SHANGHAI).date().isoformat() == local_day()
+                    if any(datetime.fromisoformat(m['snapshot_at']).astimezone(SHANGHAI).date().isoformat() == today
                         for _, kind, m in _components(packages) if kind == 'PERSONAL'):
                         raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
                     assert_trial_operation_allowed(profile, operation='backup')
@@ -518,26 +538,27 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                 diagnostics.enter('VERIFY_AND_PUBLISH')
                 assert_trial_operation_allowed(profile, operation='backup')
                 old = current
-                current = publish_verified_market_current(result, packages, restores, 'daily-' + uuid4().hex,
+                current = publish_verified_market_current(result, packages, restores,
                     expected_previous=old['revision_sha256'] if old else None, owner=owner, age_executable=executable)
-                if old:
-                    diagnostics.enter('RETIRE_PREVIOUS_MARKET')
-                    retire_market_package(BackupRecord.objects.get(pk=old['backup_id']), packages,
-                        expected_current=current['revision_sha256'], owner=owner)
-                    _reclaim_retired_target(old, restores, packages, current, owner)
-                    if carried_check and carried_check['market_backup_id'] == old['backup_id']:
-                        # The earlier immutable report is the exact successful
-                        # weekly target journal. Preserve it and native DB proof.
-                        _reclaim_retired_target(dict(backup_id=old['backup_id'],
-                            target=carried_check['combined_target'], target_files=carried_check['target_files']),
-                            restores, packages, current, owner)
             if current is None:
                 raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
-            if postgresql:
+            if postgresql or resume_published:
                 package = packages / UUID(current['backup_id']).hex
                 manifest = strict_json(private_bytes(package / 'manifest.json', max_bytes=4*1024*1024))
-                if manifest.get('source_backend') != 'postgresql':
+                if manifest.get('source_backend') != ('postgresql' if postgresql else None):
                     raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
+            if old:
+                diagnostics.enter('RETIRE_PREVIOUS_MARKET')
+                assert_trial_operation_allowed(profile, operation='backup')
+                retire_market_package(BackupRecord.objects.get(pk=old['backup_id']), packages,
+                    expected_current=current['revision_sha256'], owner=owner)
+                _reclaim_retired_target(old, restores, packages, current, owner)
+                if carried_check and carried_check['market_backup_id'] == old['backup_id']:
+                    # The earlier immutable report is the exact successful
+                    # weekly target journal. Preserve it and native DB proof.
+                    _reclaim_retired_target(dict(backup_id=old['backup_id'],
+                        target=carried_check['combined_target'], target_files=carried_check['target_files']),
+                        restores, packages, current, owner)
             if identity is not None:
                 diagnostics.enter('CHECK_ENCRYPTED_RESTORE')
                 if restore_bound is None:
@@ -552,11 +573,15 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                 started_at=started.isoformat(), completed_at=timezone.now().isoformat(), exit_code=0,
                 scope_sha256=profile.scope_sha256, contract_sha256=profile.contract_sha256,
                 rc_manifest_sha256=profile.rc_manifest_sha256, profile_sha256=profile.profile_sha256,
-                synthetic_owner_id=owner.pk, local_day=previous['local_day'] if verify_existing and previous else local_day(),
+                synthetic_owner_id=owner.pk, local_day=previous['local_day'] if verify_existing else report_day,
                 status=status, copy_scope='LOCAL_ONLY', formal_gate5='BLOCKED_INDEPENDENT_COPY',
                 current=current, restore_status=restore_status, last_encrypted_check=check,
                 personal_points=_personal_count(packages), storage_bytes=_capacity(profile, packages, restores, reserve=0),
                 error_category=None)
+            if verify_existing:
+                from pam.config.trial_backup_status import daily_receipt_completion
+
+                report['daily_completed_at'] = daily_receipt_completion(previous)
             if postgresql:
                 report['database_backend'] = 'postgresql'
             diagnostics.enter('WRITE_RECEIPTS')
@@ -576,16 +601,17 @@ def run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_exist
     except Exception as exc:
         diagnostics.emit(verify_existing=verify_existing, outcome='FAILED', error=exc)
         try:
-            # Preserve the previous immutable good receipt and the latest failure pointer.
+            # Preserve the immutable good receipts and the original shared failure record.
             reports = _safe_root(profile.monitor['report_root'])
+            mode = 'weekly' if verify_existing else 'daily'
             failure = dict(schema_version=2,
                 kind='PAMTrialBackupFailureV2', scope_sha256=profile.scope_sha256,
                 rc_manifest_sha256=profile.rc_manifest_sha256, failed_at=timezone.now().isoformat(),
                 category=exc.category if isinstance(exc, TrialBackupError) else 'TRIAL_SPLIT_BACKUP_FAILED',
-                phase=diagnostics.phase)
+                phase=diagnostics.phase, mode=mode)
             if connection.vendor == 'postgresql':
                 failure['database_backend'] = 'postgresql'
-            atomic_private_json(reports / 'trial-backup-v2-failure.json', failure)
+            atomic_private_json(reports / ('trial-backup-v2-' + mode + '-failure.json'), failure)
         except (OSError, ValueError):
             pass  # systemd/stderr remains a real failure when storage is full
         if isinstance(exc, TrialBackupError):

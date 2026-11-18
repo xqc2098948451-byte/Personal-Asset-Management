@@ -81,6 +81,42 @@ def confirmation_inputs(owner_id):
     return result
 
 
+def _archived_cash_ancestry(owner_id, valuation_date, valuation_at, generation, cashflow, plans, represented):
+    from functools import cache
+    from .cashflow_archive import archive_cash_ancestry, archive_revision
+
+    rows = {
+        kind: model.objects.filter(holding__owner_id=owner_id, holding__archived_at__isnull=False)
+        .select_related('holding', 'confirmation')
+        for kind, model in (('holding_revision', HoldingRevision), ('bond_holding_revision', BondHoldingRevision))
+    }
+
+    def fields(row):
+        return {field.attname: getattr(row, field.attname) for field in row._meta.concrete_fields}
+
+    def fact(kind, row):
+        return archive_revision(kind, fields(row), fields(row.holding), fields(row.confirmation))
+
+    def roots(actual_holdings, pending_funds):
+        for kind, scoped in rows.items():
+            relevant = models.Q(holding_id__in={identity for entity, identity in actual_holdings if entity == kind})
+            if kind == 'holding_revision':
+                for module in ('equity', 'gold'):
+                    relevant |= models.Q(holding__module=module,
+                        holding__fund_id__in={fund for fund, asset in pending_funds if asset == module})
+            for row in scoped.filter(relevant, operation='ARCHIVE', as_of_date__lte=valuation_date,
+                    created_at__lte=valuation_at, confirmation__published_generation__lte=generation):
+                yield fact(kind, row)
+
+    @cache
+    def lookup(kind, identity):
+        row = rows[kind].filter(pk=identity).first()
+        return fact(kind, row) if row is not None else None
+
+    return archive_cash_ancestry(roots, lookup, cashflow, plans, represented, owner_id=owner_id, valuation_date=valuation_date,
+                                 valuation_at=valuation_at, generation=generation)
+
+
 def resolve_owner(reference):
     if reference == '__protection_scope__':
         return True
@@ -139,6 +175,24 @@ def _leaf(row, kind):
         conflicted = len({r['payload_hash'] for r in siblings if r['id'] not in superseded}) > 1
     return dict(model=kind, identity=str(row.pk), data=data, leaf_hash=digest(json_text(data)),
         source_identity=source_identity, conflicted=conflicted)
+
+
+def legacy_market_leaf_business_date(leaf):
+    data = leaf['data']
+    return leaf.get('business_date', data.get('as_of_date', data.get('document_date')))
+
+
+def market_leaf_business_date(leaf):
+    """Use the dated source facts captured with this exact market input."""
+    fields = {
+        'yield_benchmark_snapshot': ('business_date',),
+        'purchase_constraint': ('effective_date', 'source_date'),
+        'fund_disclosure': ('source_date',),
+    }.get(leaf['model'], ())
+    candidates = [leaf['data'].get(field) for field in fields]
+    candidates.append(legacy_market_leaf_business_date(leaf))
+    days = [date.fromisoformat(value) for value in candidates if value is not None]
+    return max(days).isoformat() if days else None
 
 
 def context_from(capture):
@@ -229,6 +283,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             policy_manifest['bond_presentation_policy']='BOND_PRESENTATION_V1'
         if calculation_closure_enabled:
             from pam.accounts.cashflow import snapshot_cashflow, pending_actual_changes
+            from .cashflow_archive import ARCHIVED_CASH_POLICY
             from .closure_inputs import POLICY
             policy_manifest.update(calculation_closure_policy=POLICY,
                 cashflow=snapshot_cashflow(owner_id, valuation_date, valuation_at=valuation_at))
@@ -253,7 +308,6 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                     previous = str(previous) if previous else None
                 else:
                     raise ValueError('CASHFLOW_RECONCILIATION_CHAIN_BOUND')
-            policy_manifest['cashflow_actual_revisions'] = sorted(represented)
             if financial_state_enabled:
                 from pam.accounts.financial_state import coupon_receipts
                 policy_manifest['settled_bond_coupons']=coupon_receipts(policy_manifest['cashflow']['events'],valuation_date,
@@ -261,6 +315,13 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             plans = {str(r.pk): {'fund_id': str(r.fund_id), 'module': r.module}
                 for r in DCAPlan.objects.filter(owner_id=owner_id,
                     pk__in=[r['plan_id'] for r in policy_manifest['cashflow']['events'] if r['plan_id']])}
+            pending_accounts = accounts
+            if policy_manifest.get('liability_forecast_policy') == ARCHIVED_CASH_POLICY:
+                historical, archived = _archived_cash_ancestry(
+                    owner_id, valuation_date, valuation_at, generation, policy_manifest['cashflow'], plans, represented)
+                represented.update(historical)
+                pending_accounts = [*accounts, *archived]
+            policy_manifest['cashflow_actual_revisions'] = sorted(represented)
             revision_cache = {}
             def lookup_cash_revision(identity):
                 if identity not in revision_cache:
@@ -273,7 +334,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                         'published_generation': row['confirmation__published_generation']} if row else None)
                 return revision_cache[identity]
             policy_manifest['cashflow_pending_actual_changes'] = pending_actual_changes(
-                policy_manifest['cashflow'], plans, accounts, lookup_cash_revision)
+                policy_manifest['cashflow'], plans, pending_accounts, lookup_cash_revision)
         leaves, refs, rows_by_id = [], [], {}
         if yield_benchmark_id is not None:
             from pam.market.yield_models import YieldBenchmarkSnapshot

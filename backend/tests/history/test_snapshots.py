@@ -45,6 +45,35 @@ def test_exact_historical_run_is_inherited_unchanged(history_env):
     assert validate_snapshot_integrity(row, owner_id=e['owner'].pk)
 
 
+@pytest.mark.parametrize('legacy_compact', [False, True])
+def test_month_end_snapshot_uses_the_captured_yield_business_date(history_env, monkeypatch, legacy_compact):
+    from datetime import date, datetime, timezone
+    from pam.calculation import publication
+    from pam.history.snapshots import validate_snapshot_integrity
+    from pam.market.yield_store import publish_bundle
+    from tests.market.test_yield_store import actual_bundle
+
+    e = history_env
+    cash(e)
+    end = date(2026, 11, 30)
+    valued = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    captured = datetime(2026, 12, 6, tzinfo=timezone.utc)
+    benchmark = publish_bundle(*actual_bundle(), captured_at=datetime(2026, 11, 3, tzinfo=timezone.utc))
+    with monkeypatch.context() as patch:
+        if legacy_compact:
+            patch.setattr(publication, 'market_leaf_business_date', lambda leaf: None, raising=False)
+        run = historical_run(e, valuation_date=end, valuation_at=valued, yield_benchmark_id=benchmark.pk,
+            calculation_closure_enabled=True)
+    original = run.compact_manifest
+    leaf, = json.loads(original)['leaves']
+    assert leaf['business_date'] == (None if legacy_compact else '2026-11-02')
+    row = snapshot(e, period='2026-11', clock=lambda: captured).snapshot
+    assert row.valuation_run_id == run.pk
+    assert validate_snapshot_integrity(row, owner_id=e['owner'].pk)
+    run.refresh_from_db()
+    assert run.compact_manifest == original
+
+
 def test_initial_and_items_are_immutable_in_orm_and_database(history_env):
     from pam.core.errors import ImmutableRecord
     from pam.history.models import MonthlySnapshot, MonthlySnapshotItem

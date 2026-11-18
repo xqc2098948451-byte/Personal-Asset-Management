@@ -139,6 +139,7 @@ def test_alive_stays_constant_even_with_invalid_or_expired_cookie(browser):
 def test_sqlite_auth_database_is_a_real_file_in_delete_mode():
     from pathlib import Path
     from django.db import connection
+    from django.db.migrations.executor import MigrationExecutor
 
     assert Path(connection.settings_dict["NAME"]).is_file()
     assert ":memory:" not in str(connection.settings_dict["NAME"])
@@ -147,44 +148,10 @@ def test_sqlite_auth_database_is_a_real_file_in_delete_mode():
         assert cursor.fetchone()[0] == "delete"
         cursor.execute("PRAGMA foreign_keys")
         assert cursor.fetchone()[0] == 1
-    assert set(connection.introspection.table_names()) == {
-        "django_migrations", "django_content_type", "auth_user", "auth_group",
-        "auth_permission", "auth_group_permissions", "auth_user_groups", "auth_user_user_permissions",
-        "django_session", "authentication_loginattempt",
-        "core_systemstate", "core_coreaudit", "core_apimutationreceipt",
-        "history_monthlysnapshot", "history_monthlysnapshotitem",
-        "history_historicalreport", "history_historicalreportitem", "history_historycorrectionrun",
-        "history_snapshotamendment", "history_reportamendment",
-        "history_historicalreplayevidence", "history_historicalevidencerelease",
-        "calculation_inputcapture", "calculation_captureclosure", "calculation_valuationrun",
-        "calculation_calculatedmetric", "calculation_riskassessment", "calculation_finding",
-        "calculation_resolvedriskevent", "calculation_currentassessment", "calculation_exactreplayevidence",
-        "strategy_strategyversion", "strategy_strategyparameter",
-        "strategy_strategyactivation", "strategy_goaldefinition",
-        "accounts_fundinstrument", "accounts_holding", "accounts_holdingrevision",
-        "accounts_dcaplan", "accounts_dcaplanrevision", "accounts_accountconfirmation",
-        "accounts_bondinstrument", "accounts_bondholding", "accounts_bondholdingrevision",
-        "accounts_cashposition", "accounts_cashpositionrevision",
-        "market_marketsource", "market_retentionpolicy", "market_marketstate",
-        "market_rawbody", "market_rawmarketevidence", "market_observation",
-        "market_rawbodywriteintent",
-        "market_evidenceparse", "market_bodyreference", "market_protectionowner",
-        "market_retentionpin", "market_pinrelease", "market_activescope",
-        "market_sourcevalidationrecord",
-        "market_sourceadmission", "market_fundmetadatarevision",
-        "market_bondsourceadmission", "market_bondinstrumentrevision",
-        "market_bondrevisionevidence", "market_bondenrichmentrequest",
-        "market_bondcollectionfailure",
-        "market_bondquotesnapshot", "market_bondquoteside", "market_bondquotepublication",
-        "market_bondquotecurrent", "market_bondquoterefreshstate",
-        "market_funduniversesnapshot", "market_funduniversemember",
-        "market_funduniverseartifact", "market_funduniversepublication",
-        "market_funduniversecurrent", "market_funduniversevalidationwindow",
-        "market_funduniversevalidationclosure",
-        "market_purchaseconstraintobservation", "market_purchaseconstraintartifact",
-        "market_purchaseconstraintvalidationwindow", "market_purchaseconstraintvalidationclosure",
-        "market_sourcerefreshpolicy", "market_sourcerefreshstate", "market_sourcerefreshattempt",
-        "jobs_jobdefinition", "jobs_jobrun", "jobs_jobattempt", "jobs_jobbatch",
-        "jobs_schedulerlease", "jobs_schedulerheartbeat", "jobs_maintenancerecord", "jobs_systemsetting",
-            "backup_backuprecord", "backup_backuplease", "backup_restoretestrecord",
+    migration_apps = MigrationExecutor(connection).loader.project_state().apps
+    expected_tables = {
+        model._meta.db_table
+        for model in migration_apps.get_models(include_auto_created=True)
+        if model._meta.can_migrate(connection)
     }
+    assert set(connection.introspection.table_names()) == expected_tables | {"django_migrations"}

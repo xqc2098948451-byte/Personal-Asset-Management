@@ -105,7 +105,7 @@ def append_strategy(e, when, value='0.60'):
     candidate['parameters']['allocation.equity.upper']['value'] = value
     candidate = normalize_candidate(candidate)
     def write():
-        version = StrategyVersion.objects.create(parent_version=parent.strategy_version,
+        version = StrategyVersion.objects.create(parent_version=parent.strategy_version, schema_version=candidate['schema_version'],
             content_hash=content_hash(candidate), created_at=when, effective_at=when,
             change_summary={'kind': 'USER_CHANGE', 'changes': []}, source='USER_CHANGE',
             created_by=e['owner'], preview_id=uuid4(), idempotency_key=str(uuid4()), request_hash='1'*64,

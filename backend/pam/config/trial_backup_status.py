@@ -54,37 +54,57 @@ _FAILURE_PHASES = frozenset((
     'ENCRYPT_MARKET', 'VERIFY_AND_PUBLISH', 'RETIRE_PREVIOUS_MARKET', 'CHECK_ENCRYPTED_RESTORE',
     'CHECK_FINAL_CAPACITY', 'WRITE_RECEIPTS',
 ))
+_DAILY_ONLY_PHASES = frozenset((
+    'CHECK_CURRENT_DAY_BACKUP', 'CREATE_SPLIT_BACKUP', 'ENCRYPT_PERSONAL', 'ENCRYPT_MARKET',
+    'VERIFY_AND_PUBLISH', 'RETIRE_PREVIOUS_MARKET',
+))
+
+
+def _read_failure(path, profile, *, backend, now, mode=None):
+    from .trial_backup_outcome import SAFE_REFUSALS
+
+    try:
+        failed = strict_json(private_bytes(path))
+        if (type(failed) is not dict or failed.get('kind') != 'PAMTrialBackupFailureV2'
+            or failed.get('database_backend') != backend or failed.get('scope_sha256') != profile.scope_sha256
+            or failed.get('rc_manifest_sha256') != profile.rc_manifest_sha256 or failed.get('mode') != mode):
+            return None
+        instant = datetime.fromisoformat(failed['failed_at'])
+        phase = failed.get('phase')
+        if instant.utcoffset() is None or instant > now or (mode is None and phase not in _DAILY_ONLY_PHASES):
+            return None
+        category = failed.get('category')
+        category = category if type(category) is str and category in SAFE_REFUSALS else 'TRIAL_SPLIT_BACKUP_FAILED'
+        return instant, category, phase if type(phase) is str and phase in _FAILURE_PHASES else None
+    except (OSError, ValueError, TypeError, KeyError):
+        return None
+
+
+def daily_receipt_completion(report):
+    """A weekly report relays the last daily completion for the same revision."""
+    if report['status'] == 'EXISTING_PAIR_CHECK_ONLY':
+        return report.get('daily_completed_at')
+    return report['completed_at']
 
 
 def read_backup_status(profile, *, now):
     result = dict(copy_scope='LOCAL_ONLY', daily_status='UNKNOWN', restore_status='DUE_IDENTITY_REQUIRED',
         last_encrypted_restore_at=None, personal_points=None, error_category=None)
-    failure_at = None
-    failure_category = None
-    failure_phase = None
+    daily_failure = weekly_failure = None
+    daily_success = restore_success = None
     try:
         from .postgresql_production import production_postgresql_selected
 
         postgresql = production_postgresql_selected(profile.config_root)
         backend = 'postgresql' if postgresql else None
         root = Path(profile.monitor['report_root'])
-        failure = root / 'trial-backup-v2-failure.json'
-        if failure.exists():
-            failed = strict_json(private_bytes(failure))
-            if (failed.get('kind') == 'PAMTrialBackupFailureV2' and failed.get('database_backend') == backend
-                and failed.get('scope_sha256') == profile.scope_sha256
-                and failed.get('rc_manifest_sha256') == profile.rc_manifest_sha256):
-                instant = datetime.fromisoformat(failed['failed_at'])
-                if instant.utcoffset() is not None and instant <= now:
-                    from .trial_backup_outcome import SAFE_REFUSALS
-
-                    failure_at = instant
-                    category = failed.get('category')
-                    failure_category = (category if type(category) is str and category in SAFE_REFUSALS
-                                        else 'TRIAL_SPLIT_BACKUP_FAILED')
-                    phase = failed.get('phase')
-                    if type(phase) is str and phase in _FAILURE_PHASES:
-                        failure_phase = phase
+        legacy = _read_failure(root / 'trial-backup-v2-failure.json', profile, backend=backend, now=now)
+        daily_failure = _read_failure(root / 'trial-backup-v2-daily-failure.json', profile,
+            backend=backend, now=now, mode='daily')
+        if legacy and (daily_failure is None or legacy[0] > daily_failure[0]):
+            daily_failure = legacy
+        weekly_failure = _read_failure(root / 'trial-backup-v2-weekly-failure.json', profile,
+            backend=backend, now=now, mode='weekly')
         report_raw=private_bytes(root / 'trial-backup-v2.json', max_bytes=4*1024*1024)
         report = strict_json(report_raw)
         from .trial_sources import carried_backup_report,is_all_confirmed
@@ -92,6 +112,8 @@ def read_backup_status(profile, *, now):
             raise ValueError('V2 backup database binding rejected.')
         carried = not postgresql and carried_backup_report(profile, report_raw, report)
         keys = 'schema_version kind operation_id started_at completed_at exit_code scope_sha256 contract_sha256 rc_manifest_sha256 profile_sha256 synthetic_owner_id local_day status copy_scope formal_gate5 current restore_status last_encrypted_check personal_points storage_bytes error_category'
+        if 'daily_completed_at' in report:
+            keys += ' daily_completed_at'
         closed(report, keys + (' database_backend' if postgresql else ''))
         completed = datetime.fromisoformat(report['completed_at'])
         if (type(report['schema_version']) is not int or report['schema_version'] != 2 or report['kind'] != 'PAMTrialBackupCheckV2'
@@ -103,6 +125,14 @@ def read_backup_status(profile, *, now):
             or type(report['personal_points']) is not int or not 1 <= report['personal_points'] <= 32):
             raise ValueError('V2 backup report binding rejected.')
         current = report['current']
+        daily = datetime.fromisoformat(current['published_at'])
+        if daily.utcoffset() is None or daily > completed:
+            raise ValueError('V2 daily publication time differs.')
+        daily_completion = daily_receipt_completion(report)
+        if daily_completion is not None:
+            daily_completion = datetime.fromisoformat(daily_completion)
+            if daily_completion.utcoffset() is None or not daily <= daily_completion <= completed:
+                raise ValueError('V2 daily receipt completion differs.')
         revision = current['revision_sha256']
         digest(revision)
         packages, _ = backup_paths(profile, postgresql=postgresql)
@@ -146,14 +176,22 @@ def read_backup_status(profile, *, now):
                             raise ValueError('V2 encrypted date differs from native receipt.')
                 result['last_encrypted_restore_at'] = check['checked_at']
                 result['restore_status'] = 'VERIFIED' if now < expected + timedelta(seconds=profile.backup['encrypted_restore_interval_seconds']) else 'OVERDUE_IDENTITY_REQUIRED'
-        daily = datetime.fromisoformat(current['published_at'])
+                restore_success = expected
         result['daily_status'] = 'CURRENT' if daily <= now < daily + timedelta(seconds=profile.backup['daily_interval_seconds'] + 3600) else 'OVERDUE'
         result['personal_points'] = report['personal_points']
-        if failure_at and completed <= failure_at:
-            result.update(daily_status='FAILED', error_category=failure_category)
+        daily_success = daily_completion
     except (OSError, ValueError, TypeError, KeyError, sqlite3.Error):
-        result.update(daily_status='FAILED' if failure_at else 'UNKNOWN', restore_status='UNKNOWN',
-            error_category=failure_category if failure_at else None)
-    if result['daily_status'] == 'FAILED' and failure_phase:
-        result['phase'] = failure_phase
+        result.update(daily_status='UNKNOWN', restore_status='UNKNOWN')
+    active = []
+    if daily_failure and (daily_success is None or daily_success <= daily_failure[0]):
+        result['daily_status'] = 'FAILED'
+        active.append(daily_failure)
+    if weekly_failure and (restore_success is None or restore_success <= weekly_failure[0]):
+        result['restore_status'] = 'FAILED'
+        active.append(weekly_failure)
+    if active:
+        _, category, phase = max(active, key=lambda failure: failure[0])
+        result['error_category'] = category
+        if phase:
+            result['phase'] = phase
     return result

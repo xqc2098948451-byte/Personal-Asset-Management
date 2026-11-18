@@ -1,9 +1,19 @@
 """Exact investment settlement, separate from manual balance corrections."""
-from pam.core.values import INT64_MAX
+from datetime import date
+from zoneinfo import ZoneInfo
+
+from pam.core.values import INT64_MAX, utc_now
 from .errors import ConfirmationError
 
 KINDS = ('BUY', 'SELL', 'COUPON', 'REDEMPTION')
 CASH_KINDS = ('INVESTMENT_BUY', 'INVESTMENT_SELL', 'BOND_COUPON', 'BOND_REDEMPTION')
+
+
+def _actual_settlement_day(value):
+    day = date.fromisoformat(value)
+    if day > utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date():
+        raise ConfirmationError('SETTLEMENT_DATE_IN_FUTURE')
+    return day
 
 
 def abandon_investment(owner,preview_id,content_hash,base_generation):
@@ -71,6 +81,21 @@ def resize_purchase_lots(lots, old_face, new_face, new_cost):
             for item, face, cost in zip(lots, faces, costs)]
 
 
+def _bond_settlement_lots(day, kind, old, new, amount, lots):
+    from .funds import MONEY, encoded
+
+    if kind == 'BUY':
+        old_face = old['quantity'] if old else 0
+        if old_face and lots is None:
+            lots = [dict(settlement_date=None, face_amount=encoded(old_face, MONEY),
+                         total_cost=encoded(old['cost'], MONEY))]
+        return [*(lots or []), dict(settlement_date=day,
+            face_amount=encoded(new['quantity'] - old_face, MONEY), total_cost=encoded(amount, MONEY))]
+    if lots is not None and kind in ('SELL', 'REDEMPTION'):
+        return resize_purchase_lots(lots, old['quantity'], new['quantity'], new['cost'])
+    return lots
+
+
 def settlement_effect(old, new, kind, amount):
     """One confirmed delta; actual all-in payment/receipt is authoritative."""
     old = _fact(old) if old is not None else {'quantity': 0, 'cost': 0}
@@ -130,6 +155,7 @@ def build_candidate(value, actor):
     if module not in ('equity', 'gold', 'bond') or kind not in KINDS:
         raise ConfirmationError('INVALID_SETTLEMENT_MODULE_OR_KIND')
     day = business_date(value['as_of'])
+    _actual_settlement_day(day)
     amount = scaled(number(value['amount'], MONEY), MONEY)
     units = scaled(number(value['quantity'], ORIGINAL_UNITS if module == 'bond' else UNITS), ORIGINAL_UNITS if module == 'bond' else UNITS)
     if module == 'bond' and units % 100:
@@ -169,13 +195,10 @@ def build_candidate(value, actor):
     change = dict(operation='REVISE' if old else 'CREATE', holding_id=identity, total_cost=encoded(cost, MONEY))
     if module == 'bond':
         change['quantity'] = dict(basis='DIRECT_FACE_AMOUNT', face_amount=encoded(new_quantity, MONEY))
-        lots = old.purchase_lots if old else None
-        if kind == 'BUY':
-            if prior['quantity'] and lots is None:
-                lots = [dict(settlement_date=None, face_amount=encoded(prior['quantity'], MONEY), total_cost=encoded(prior['cost'], MONEY))]
-            change['purchase_lots'] = [*(lots or []), dict(settlement_date=day, face_amount=encoded(size, MONEY), total_cost=encoded(amount, MONEY))]
-        elif lots is not None:
-            change['purchase_lots'] = lots if kind == 'COUPON' else resize_purchase_lots(lots, prior['quantity'], new_quantity, cost)
+        lots = _bond_settlement_lots(day, kind, prior, dict(quantity=new_quantity, cost=cost), amount,
+                                    old.purchase_lots if old else None)
+        if lots is not None:
+            change['purchase_lots'] = lots
         if not old:
             change['bond_code'] = value['instrument_code']
     else:
@@ -192,9 +215,9 @@ def fact_from_revision(revision):
 
 
 def validate_settlement(candidate, summary, actor, *, check_cash):
-    from datetime import date
     from .cashflow import project_cashflow, snapshot_cashflow
     from .funds import MONEY, UNITS, scaled
+    day = _actual_settlement_day(candidate['as_of'])
     change = summary['holdings'][0]
     if change['operation'] not in ('CREATE', 'REVISE'):
         raise ConfirmationError('INVALID_SETTLEMENT_OPERATION')
@@ -210,12 +233,19 @@ def validate_settlement(candidate, summary, actor, *, check_cash):
             raise ConfirmationError('SETTLEMENT_PENDING_POSITION')
         return dict(quantity=scaled(value['quantity']['face_amount'], MONEY) if is_bond else scaled(value['units'], UNITS),
                     cost=scaled(value['total_cost'], MONEY))
-    effect = settlement_effect(fact(old), fact(new), kind, scaled(candidate['cash_settlement']['amount'], MONEY))
+    before, after = fact(old), fact(new)
+    amount = scaled(candidate['cash_settlement']['amount'], MONEY)
+    effect = settlement_effect(before, after, kind, amount)
+    if is_bond:
+        expected = _bond_settlement_lots(day.isoformat(), kind, before, after, amount,
+                                         old.get('purchase_lots') if old else None)
+        if new.get('purchase_lots') != expected:
+            raise ConfirmationError('SETTLEMENT_BOND_LOTS_MISMATCH')
     if check_cash:
         snapshot = snapshot_cashflow(actor.pk, date.max)
         if snapshot['events'] and snapshot['events'][-1]['as_of_date'] > candidate['as_of']:
             raise ConfirmationError('CASHFLOW_DATE_BEFORE_LATEST', 409)
-        projection = project_cashflow(snapshot, date.fromisoformat(candidate['as_of']))
+        projection = project_cashflow(snapshot, day)
         if projection['state'] != 'READY':
             raise ConfirmationError('CASH_BASELINE_UNSET', 409)
         if not is_bond and projection['pending_simulation_ids']:

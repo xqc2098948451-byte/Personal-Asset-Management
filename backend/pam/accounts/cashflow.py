@@ -8,8 +8,9 @@ from decimal import Decimal
 from hashlib import sha256
 import json
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
-from pam.core.values import INT64_MAX
+from pam.core.values import INT64_MAX, utc_now
 from pam.calculation.context import arithmetic
 
 SCHEMA = 'cashflow-v1'
@@ -272,6 +273,8 @@ def record_cashflow(*, owner, value, write_guard=None):
             if old.request_hash != request_hash:
                 raise ConfirmationError('IDEMPOTENCY_CONFLICT', 409)
             return serialize_event(old)
+        if business_date > utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date():
+            raise ConfirmationError('CASHFLOW_DATE_IN_FUTURE')
         compare_generation(value['base_generation'])
         snapshot = snapshot_cashflow(owner.pk, date.max)
         if snapshot['events'] and business_date < date.fromisoformat(snapshot['events'][-1]['as_of_date']):

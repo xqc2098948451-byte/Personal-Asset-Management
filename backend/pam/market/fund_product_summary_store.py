@@ -47,7 +47,18 @@ def validate_evidence(row):
         raise ValueError('EID_SUMMARY_CATALOG_BINDING')
 
 
-def validate_snapshot(row):
+def _supplement_document_exists(proof, cutoff, archive_evidence):
+    urls = (proof['source_url'], proof['source_url'].replace('http://', 'https://', 1))
+    if archive_evidence is not None:
+        return any(item.kind == 'document' and item.request_url in urls
+                   and item.body_id == proof['body_sha256'] and item.captured_at <= cutoff
+                   for item in archive_evidence)
+    from .fund_product_summary_models import FundProductSummaryEvidence as Evidence
+    return Evidence.objects.filter(kind='document', request_url__in=urls, body_id=proof['body_sha256'],
+                                   captured_at__lte=cutoff).exists()
+
+
+def validate_snapshot(row, *, archive_evidence=None):
     require_utc(row.observed_at)
     row.document.clean()
     value=row.payload
@@ -68,14 +79,11 @@ def validate_snapshot(row):
     tiers=value.get('subscription')
     supplement=value.get('subscription_evidence')
     if supplement is not None:
-        from .fund_product_summary_models import FundProductSummaryEvidence as Evidence
         if (type(supplement)is not dict or set(supplement)!={'source_url','body_sha256','publication_date','title','method'}
                 or supplement['method']!='EXPLICIT_PROSPECTUS_ZERO_V1'
                 or tiers!=[dict(lower='0',upper=None,kind='RATE',value='0')]
                 or date.fromisoformat(supplement['publication_date'])>checked
-                or not Evidence.objects.filter(kind='document',request_url__in=(supplement['source_url'],
-                    supplement['source_url'].replace('http://','https://',1)),body_id=supplement['body_sha256'],
-                    captured_at__lte=row.observed_at).exists()):
+                or not _supplement_document_exists(supplement, row.observed_at, archive_evidence)):
             raise ValueError('EID_SUMMARY_SUPPLEMENT_EVIDENCE')
     if tiers is not None:
         if tiers == []:
@@ -95,14 +103,18 @@ def validate_snapshot(row):
         if previous is not None: raise ValueError('EID_SUMMARY_SUBSCRIPTION_INCOMPLETE')
 
 
-def validate_result(row):
+def validate_result(row, *, archive_evidence=None):
     require_utc(row.completed_at)
     row.attempt.clean()
     if (row.status not in ('SUCCEEDED','FAILED') or row.completed_at < row.attempt.claimed_at
             or re.fullmatch(r'EID_SUMMARY_[A-Z0-9_]{1,52}',row.reason) is None):
         raise ValueError('EID_SUMMARY_RESULT_BINDING')
     if row.status == 'SUCCEEDED':
-        if row.snapshot is not None:row.snapshot.clean()
+        if row.snapshot is not None:
+            if archive_evidence is None:
+                row.snapshot.clean()
+            else:
+                validate_snapshot(row.snapshot, archive_evidence=archive_evidence)
         if (row.reason not in ('EID_SUMMARY_PUBLISHED','EID_SUMMARY_UNCHANGED') or row.snapshot is None
                 or row.snapshot.code != row.attempt.code or row.snapshot.observed_at > row.completed_at
                 or row.reason=='EID_SUMMARY_PUBLISHED' and row.snapshot.observed_at<row.attempt.claimed_at):

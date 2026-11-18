@@ -29,6 +29,8 @@ const risk = useResource(() => display.read('/api/v1/risk/', raw => readEnvelope
 const checks = useResource(() => display.read('/api/v1/system/fund-checks/', raw => readSystem(raw, fundChecksData)), { key: 'monitor:fund-checks', transport: client, freshForMs: 0 })
 const stale = computed(() => ['/api/v1/system/health/', '/api/v1/system/settings/', '/api/v1/risk/', '/api/v1/system/fund-checks/'].some(path => display.metadata.has(path) && !display.current(path)))
 const h = computed(() => health.value.value), s = computed(() => settings.value.value)
+const healthCurrent = computed(() => !health.error.value && display.current('/api/v1/system/health/'))
+const currentHealth = computed(() => healthCurrent.value ? h.value : null)
 const calendarStatus = ref<InstanceType<typeof CalendarStatus> | null>(null)
 const calendarState = ref<CalendarMonitorState>({ status: 'UNKNOWN', reason: 'CALENDAR_STATUS_UNAVAILABLE', checkedAt: null })
 const current = computed(() => monitorProblems({ health: health.error.value || !display.current('/api/v1/system/health/') ? null : h.value,
@@ -52,25 +54,24 @@ const readFailures = computed(() => ([{ key: 'health', title: '健康资料读�
     source: '监控读取', impact: '本次读取未成功，上次记录仅作历史依据，不能代表当前正常。', reason: null,
     checkedAt: null, businessDate: null, nextCheck: null, lastSuccess: row.resource.receivedAt.value, technical: [row.key],
   })))
-const stopProblem = computed<Problem | null>(() => stale.value && (h.value?.runtime_observation?.stop_requested === true || h.value?.runtime_observation?.status === 'STOP_REQUIRED') ? {
+const stopProblem = computed<Problem | null>(() => !healthCurrent.value && (h.value?.runtime_observation?.stop_requested === true || h.value?.runtime_observation?.status === 'STOP_REQUIRED') ? {
   id: 'display-stop', root: 'display-stop', kind: '运行异常', title: '已发现保护性停止，需核实恢复情况',
   source: '独立巡检', impact: '网页或采集任务可能受保护机制限制；后台展示更新不会撤销停止标记。',
   reason: 'STOP_REQUESTED', checkedAt: display.metadata.get('/api/v1/system/health/')?.safety_checked_at ?? health.receivedAt.value,
   businessDate: null, nextCheck: null, lastSuccess: null, technical: ['STOP_REQUESTED'],
 } : null)
 const problems = computed(() => todayProblems([...current.value.problems.filter(row => !(health.error.value && row.id === 'runtime-observation')),
-  ...(stopProblem.value ? [stopProblem.value] : []), ...(calendarProblem.value ? [calendarProblem.value] : []), ...readFailures.value], health.error.value || stale.value ? null : h.value))
-const dayObservation = computed(() => health.error.value || stale.value ? null : h.value?.collectors.lanes?.find(lane => lane.today)?.today)
-const otherLanes = computed(() => (health.error.value || stale.value ? [] : h.value?.collectors.lanes ?? []).filter(lane => !problems.value.some(row => row.root === lane.lane)))
+  ...(stopProblem.value ? [stopProblem.value] : []), ...(calendarProblem.value ? [calendarProblem.value] : []), ...readFailures.value], currentHealth.value))
+const dayObservation = computed(() => currentHealth.value?.collectors.lanes?.find(lane => lane.today)?.today)
+const otherLanes = computed(() => (currentHealth.value?.collectors.lanes ?? []).filter(lane => !problems.value.some(row => row.root === lane.lane)))
 const groups = computed(() => problemGroups(problems.value))
 const pending = computed(() => current.value.pending)
 const busy = computed(() => health.busy.value || settings.busy.value || risk.busy.value || checks.busy.value)
 const unavailable = computed(() => stale.value || !!readFailures.value.length || !h.value || !checks.value.value || !risk.value.value ||
   !h.value.collectors.lanes?.length || h.value.collectors.lanes.some(lane => !lane.today || lane.today.phase === 'UNKNOWN'))
 const summaryTitle = computed(() => busy.value && !h.value ? '正在核对当前运行状态' : unavailable.value ? '当前运行状态无法判断' : problems.value.length ? `有 ${problems.value.length} 项需要关注` : '当前已核实的项目运行正常')
-const observation = computed(() => health.error.value || stale.value ? null : h.value?.runtime_observation)
-const observed = computed(() => !stale.value && !!observation.value && !observation.value.reason)
-const currentHealth = computed(() => health.error.value || stale.value ? null : h.value)
+const observation = computed(() => currentHealth.value?.runtime_observation)
+const observed = computed(() => !!observation.value && !observation.value.reason)
 const currentSettings = computed(() => settings.error.value || !display.current('/api/v1/system/settings/') ? null : s.value)
 const web = computed(() => observed.value && observation.value?.units.find(row => row.unit === 'pam-web.service'))
 const webStatus = computed(() => !web.value || web.value.active === null ? '无法判断' : web.value.active && !web.value.failed ? '服务可用' : '需要核对')
@@ -91,7 +92,7 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
       <div class="read-card-heading"><h2>今日需关注 <span class="count-note">{{ unavailable ? '· 部分状态未知' : `· ${problems.length}` }}</span></h2>
         <button data-monitor-refresh type="button" :disabled="busy" @click="recheck">{{ busy ? '正在读取' : '重新读取' }}</button></div>
       <p class="read-note" data-monitor-day>{{ dayObservation ? `${dayObservation.date}（北京时间） · 评估 ${when(dayObservation.evaluated_at)}` : '当天窗口依据尚未取得' }}</p>
-      <p v-if="stale" class="read-note" role="status" data-snapshot-stale>后台展示快照正在更新，上次记录仅供参考，当前状态暂无法判断。<span v-if="display.metadata.get('/api/v1/system/health/')"> 上次生成 {{ when(display.metadata.get('/api/v1/system/health/')?.generated_at) }}</span></p>
+      <p v-if="stale" class="read-note" role="status" data-snapshot-stale>部分展示快照等待更新，过期记录仅供参考。<span v-if="!healthCurrent && display.metadata.get('/api/v1/system/health/')"> 健康快照上次生成 {{ when(display.metadata.get('/api/v1/system/health/')?.generated_at) }}</span></p>
       <p v-if="!problems.length" class="read-empty">{{ busy ? '正在读取监控资料…' : unavailable ? '尚未取得完整监控资料，请重新读取。' : '当前没有需要关注的问题。' }}</p>
       <div v-for="category in groups" :key="category.kind" class="monitor-category"><h3>{{ category.kind }} <span>{{ category.count }} 项</span></h3>
         <MonitorProblem v-for="problem in category.rows" :key="problem.id" :problem="problem" />
@@ -129,11 +130,11 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
         <article><h3>运行保护</h3><p>{{ observation?.stop_requested === true ? '保护性停止已触发' : observation?.stop_requested === false ? '未发现停止标记' : '停止状态未知' }}</p><small>独立巡检时间：{{ when(observation?.sampled_at) }}</small></article></div>
       <details class="monitor-inline"><summary>服务与运行依据</summary><div class="table-scroll" tabindex="0"><table><thead><tr><th>服务</th><th>活动状态</th><th>失败状态</th><th>重启次数</th></tr></thead><tbody><tr v-for="unit in observation?.units ?? []" :key="unit.unit"><th scope="row">{{ unitName(unit.unit) }}</th><td>{{ unit.active === null ? '未知' : unit.active ? '活动' : '未活动' }}</td><td>{{ unit.failed === null ? '未知' : unit.failed ? '失败' : '未失败' }}</td><td>{{ present(unit.restarts) }}</td></tr></tbody></table></div><p class="read-note">完整性检查：{{ observation?.database_integrity ?? 'UNKNOWN' }}；资源限额已核实：{{ observation?.quota_verified === true ? '是' : '未核实' }}</p></details>
       <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" section="runtime" />
-      <details v-if="stale && h" class="monitor-inline" data-old-snapshot><summary>上次展示快照 · 仅供参考</summary><p>以下是上次生成时的诊断，不能代表当前状态。</p><MonitorDiagnostics v-for="section in (['runtime', 'sources', 'backup', 'accounts'] as const)" :key="section" :h="h" :s="s" :health-busy="false" :section="section" /></details>
+      <details v-if="!healthCurrent && h" class="monitor-inline" data-old-snapshot><summary>上次展示快照 · 仅供参考</summary><p>以下是上次生成时的诊断，不能代表当前状态。</p><MonitorDiagnostics v-for="section in (['runtime', 'sources', 'backup', 'accounts'] as const)" :key="section" :h="h" :s="s" :health-busy="false" :section="section" /></details>
     </div></details>
     <details class="common-card monitor-support" data-support><summary><span><strong>备份与恢复</strong><small>本地备份、恢复验证与独立副本分别查看</small></span><span class="chevron" aria-hidden="true">⌄</span></summary><div class="support-body">
-      <div class="runtime-grid"><article><h3>每日备份</h3><p>{{ observed && observation?.backup?.daily_status === 'CURRENT' ? '已有当前备份' : '未取得当前备份通过依据' }}</p><small>最新账户备份完成：{{ when(currentHealth?.backup_restore.last_backup?.finished_at) }}</small></article>
-        <article><h3>恢复验证</h3><p>{{ observed && observation?.backup?.restore_status === 'VERIFIED' ? '已验证本地恢复' : '未取得当前恢复通过依据' }}</p><small>最近加密恢复验证：{{ when(observed ? observation?.backup?.last_encrypted_restore_at : null) }}</small></article>
+      <div class="runtime-grid"><article><h3>每日备份</h3><p>{{ !observed ? '状态未知' : observation?.backup?.daily_status === 'CURRENT' ? '已有当前备份' : observation?.backup?.daily_status === 'FAILED' ? '本轮日备份失败' : '未取得当前备份通过依据' }}</p><small>最新账户备份完成：{{ when(currentHealth?.backup_restore.last_backup?.finished_at) }}</small></article>
+        <article><h3>恢复验证</h3><p>{{ !observed ? '状态未知' : observation?.backup?.restore_status === 'VERIFIED' ? '已验证本地恢复' : observation?.backup?.restore_status === 'FAILED' ? '本轮恢复验证失败' : '未取得当前恢复通过依据' }}</p><small>最近加密恢复验证：{{ when(observed ? observation?.backup?.last_encrypted_restore_at : null) }}</small></article>
         <article><h3>独立副本</h3><p>尚未取得交付证明</p><small>本地备份与本地恢复通过不代表独立副本已经交付。</small></article></div>
       <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" section="backup" />
     </div></details>

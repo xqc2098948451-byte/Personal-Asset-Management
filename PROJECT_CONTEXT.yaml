@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 72,
-      "summary": "活跃净值和日历分频已发布。农行批量报价待自然验证。红利首次概要失败恢复已发布，024906、024907 在 22:00 自然轮次复用原件入库，费率官方未披露。",
+      "revision": 73,
+      "summary": "红利收益报告和基准采用事务外完整校验、事务内截止和租约复核。缺项保留原因，合法份额独立发布。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -106,8 +106,8 @@
     },
     {
       "id": "holdings",
-      "revision": 10,
-      "summary": "01bd44c已发布持仓体验。本机PostgreSQL提交、幂等、审计和代次通过。",
+      "revision": 11,
+      "summary": "实际结算及账本拒绝未来业务日，成交与债券成本批次逐笔互证。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -135,8 +135,8 @@
     },
     {
       "id": "finance",
-      "revision": 19,
-      "summary": "估值使用活跃范围，零份额无在途时计零。发薪日过后按已确认现金计算偿债，新旧算法按版本重放。五类加权基准需要同日完整输入。",
+      "revision": 20,
+      "summary": "偿债按版本捕获可信现金并扣除固定开支，已入账工资不重复计入。修复历史快照业务日期。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -167,8 +167,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 10,
-      "summary": "偿债预测的过期未到账工资修复已上线。新估值使用现有现金及合格未来回款，历史估值重放保持捕获口径，真实用户账户写入验证待完成。",
+      "revision": 11,
+      "summary": "偿债与生活费覆盖独立使用已确认可用余额。人工现金事件不得晚于北京时间当天。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -196,8 +196,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 43,
-      "summary": "PostgreSQL 展示快照与监控复用只读连接，展示采集状态、曲线期限点和红利基金池缺项。",
+      "revision": 44,
+      "summary": "现金结果不明以原业务键重试。监控分辨各快照时效与日备份、周恢复故障。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -244,8 +244,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 46,
-      "summary": "11 月 18 日已发布概要备份目录分类、零申购费原文重放及结束入口 PG 守卫重绑。322 条证据、115 份快照只读复核及 62 项定向测试通过，调度恢复第 140 代。失败记录保留，19 日 03:10 自然备份与恢复仍待验。",
+      "revision": 47,
+      "summary": "归档原件独立验证概要与补充费率。日包恢复可续跑，日备和周恢复分开记账。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -265,7 +265,8 @@
         "backend/pam/config/trial_resource_policy.py",
         "backend/tests/backup/",
         "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
-        "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md"
+        "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md",
+        "docs/superpowers/plans/2026-11-18-project-review-remediation.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -293,8 +294,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 22,
-      "summary": "索引同步活跃净值范围、收益率曲线期限点、备份与发布证据。",
+      "revision": 23,
+      "summary": "索引同步项目整改。认证库表边界由实际迁移图验证。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -412,7 +413,7 @@
     {
       "id": "postgresql-migration",
       "status": "PARTIAL",
-      "summary": "PG单库连接限制、锁归因及短事务已发布。待核自然备份与晚间采集入库。",
+      "summary": "连接限制及短事务已上线。日包恢复及红利发布整改待现场自然验证。",
       "refs": [
         "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
@@ -434,7 +435,7 @@
     {
       "id": "liability-net-assets",
       "status": "PARTIAL",
-      "summary": "工资过期未到账修复已发布，按版本重放，真实账户登录业务验证待完成。",
+      "summary": "V2 可信余额和工资去重已实现；定向验证通过，待发布及自然估值确认。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
       ]
@@ -450,7 +451,7 @@
     {
       "id": "natural-evidence",
       "status": "PENDING",
-      "summary": "调度与监控已恢复。11月17日18:00五类40点含地方债AAA、11月18日03:10自然分包备份及恢复、独立副本和WU042仍待验。",
+      "summary": "11 月 18 日日备份失败已保留。下一自然日备份与恢复、红利收益采集、独立副本及 WU042 待验。",
       "refs": [
         "docs/DEVELOPMENT_STATUS.md"
       ]
@@ -543,11 +544,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "00ac3da7d0aebe346fbac49c703abf99cf99b2add85aa6ccb8cf2e1d4a581ad2",
-      "frontend": "71aececf5526917fac4ee60fa36a845f19a391744e03cc66584b7ec7d1434f6b",
+      "backend": "70e4a0c12237bf03dde65f7a872d443c5ca059200812f242ebf3e46f0915b4f7",
+      "frontend": "cab5737671f59aa6a1dcec9d89d3fc248b38fde648d418f2acdeef13050e9196",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "4070b59fb97c8ae632a07eafc0593d2ad100613dbc16fa245159b38fd1d1ace7"
+      "references": "99794aefc83b92aee878820e5d4c4559c261f2901e664182726a25164036dce8"
     }
   }
 }

@@ -68,6 +68,14 @@ function arrow(order: FeeOrder) { return order === 'ASC' ? '↑' : order === 'DE
 function numberText(value: string | null | undefined, signed = false) {
   return value == null ? '—' : `${signed && Number(value) > 0 ? '+' : ''}${Number(value).toFixed(2)}`
 }
+const returnReasonLabels: Record<string, string> = {
+  REPORT_PERIOD_NOT_COVERED: '报告未覆盖完整期间',
+  REPORT_TABLE_LAYOUT_UNSUPPORTED: '报告版式待解析',
+}
+function returnText(row: ReturnType<typeof decodeDividendReturns>['rows'][number] | undefined) {
+  const reason = row?.reason ? returnReasonLabels[row.reason] : undefined
+  return reason ?? numberText(row?.deviation_pp, true)
+}
 const feeReasonLabels: Record<string, string> = {
   EID_COMPREHENSIVE_NOT_MEASURED: '官方暂无测算',
   EID_COMPREHENSIVE_NOT_DISCLOSED: '已归档概要未列费率',
@@ -103,7 +111,7 @@ function feeLabel(reason: string | null) {
           <th class="numeric pool-fee-column" :aria-sort="ariaSort(feeOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按基金运作综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('fee')">基金运作综合费率<span aria-hidden="true">{{ arrow(feeOrder) }}</span></button><small>% / 年</small></th>
           <th class="numeric" :aria-sort="ariaSort(deviationOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按跟踪偏差${deviationOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('tracked')">跟踪偏差<span aria-hidden="true">{{ arrow(deviationOrder) }}</span></button><small>百分点</small></th>
           <th class="numeric" :aria-sort="ariaSort(relativeOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按相对收益${relativeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('common')">相对收益<span aria-hidden="true">{{ arrow(relativeOrder) }}</span></button><small>百分点 · H00922</small></th>
-        </tr></thead><tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_code }}<small class="fund-name">{{ row.share_name }}</small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric">{{ row.fee?.comprehensive_rate == null ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : numberText(row.fee.comprehensive_rate) }}</td><td class="numeric">{{ numberText(trackedRows.get(row.share_code)?.deviation_pp, true) }}</td><td class="numeric">{{ numberText(commonRows.get(row.share_code)?.deviation_pp, true) }}</td></tr></tbody>
+        </tr></thead><tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_code }}<small class="fund-name">{{ row.share_name }}</small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric">{{ row.fee?.comprehensive_rate == null ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : numberText(row.fee.comprehensive_rate) }}</td><td class="numeric">{{ returnText(trackedRows.get(row.share_code)) }}</td><td class="numeric">{{ returnText(commonRows.get(row.share_code)) }}</td></tr></tbody>
       </table></div>
       <p v-else class="read-empty">当前筛选下暂无份额。</p>
       <div v-if="sorted.length" class="read-actions" aria-label="红利候选分页"><button type="button" :disabled="offset === 0" @click="offset -= pageSize">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ sorted.length }} 份额</span><button type="button" :disabled="offset + pageSize >= sorted.length" @click="offset += pageSize">下一页</button></div>

@@ -38,7 +38,8 @@ def make_payload(row, publication_date):
         deviation = number_text(domestic - comparison)
     elif row['status'] == 'PENDING':
         if value is not None or benchmark is not None or row['reason'] not in (
-                'FULL_PERIOD_RETURN_MISSING', 'AMBIGUOUS_REPORT_TABLE'):
+                'FULL_PERIOD_RETURN_MISSING', 'AMBIGUOUS_REPORT_TABLE',
+                'REPORT_PERIOD_NOT_COVERED', 'REPORT_TABLE_LAYOUT_UNSUPPORTED'):
             raise ValueError('DIVIDEND_RETURN_PENDING')
         deviation = None
     else:

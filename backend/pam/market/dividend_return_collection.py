@@ -42,6 +42,10 @@ def _request_key(url):
     return 'dividend/' + u.path.rsplit('/', 1)[-1] + '/' + sha256(url.encode()).hexdigest()
 
 
+def _report_complete(row):
+    return row['status'] == 'AVAILABLE' or row['reason'] == 'REPORT_PERIOD_NOT_COVERED'
+
+
 def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
     from .dividend_return_scope import require_live_setting, recheck_config
     from .fund_return_models import FundReturnAttempt, FundReturnResult, FundReturnEvidence
@@ -60,15 +64,20 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
     totals = dict(periods=list(periods), attempted=0, published=0, failed=0)
     until = effective_deadline('dividend-returns', slot)
 
-    def check():
-        guard(); recheck_config(); require_live_setting()
+    def check_window():
         if not slot <= utc_now() < until:
             raise ValueError('DIVIDEND_RETURN_WINDOW_EXPIRED')
 
+    def check():
+        guard(); recheck_config(); require_live_setting()
+        check_window()
+
     def writing():
         write_guard(); require_live_setting()
+
     def business_writing():
-        check(); writing()
+        writing()
+        check_window()
 
     def get(request, *, cached=False):
         check()
@@ -84,7 +93,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
                 return saved
         key = 'dividend-report/' + request.code + '/' + request.kind + '/' + sha256(url.encode()).hexdigest()
         def claim():
-            writing()
+            business_writing()
             if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
                 return None
             return FundReturnAttempt.objects.create(request_key=key, slot_at=slot,
@@ -139,19 +148,21 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
                     continue
                 from .dividend_return_models import DividendReturnObservation
                 expected_codes = {code for code, identity in share_scope.items() if identity['parent_code'] == parent}
-                saved = list(DividendReturnObservation.objects.filter(
+                history = DividendReturnObservation.objects.filter(
                     period=period, evidence=report, payload__publication_date=selected['publication_date'],
-                    observed_at__lte=utc_now()).select_related('evidence__body'))
-                saved_codes = {row.share_code for row in saved}
-                if saved_codes == expected_codes:
-                    # Immutable report URL/body already parsed by this release.
-                    # A later catalogue version selects another original instead.
-                    for row in saved:
-                        row.clean()
+                    observed_at__lte=utc_now()).select_related('evidence__body').order_by('-observed_at', '-id')
+                saved = {}
+                for existing in history:
+                    saved.setdefault(existing.share_code, existing)
+                for existing in saved.values():
+                    existing.clean()
+                complete = {code for code, existing in saved.items() if _report_complete(existing.payload)}
+                if expected_codes <= complete:
                     continue
                 parse_key = 'dividend-parse/' + parent + '/' + period + '/' + report.body_id
+                check()
                 def claim_parse():
-                    writing()
+                    business_writing()
                     if FundReturnAttempt.objects.filter(request_key=parse_key, slot_at=slot).exists():
                         return None
                     return FundReturnAttempt.objects.create(request_key=parse_key, slot_at=slot, claimed_at=utc_now())
@@ -163,9 +174,16 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
                     rows = parse_domestic_report(parent, period, extract_report_pdf(store.read(report.body_id)),
                                                  shares=share_scope, include_benchmark=True)
                     for row in rows:
+                        code = row['share_code']
+                        previous = saved.get(code)
+                        if code in complete or (previous is not None and previous.payload['reason'] == row['reason']):
+                            continue
+                        check()
                         publish(row, selected['publication_date'], report, observed_at=utc_now(), write_guard=business_writing)
                         totals['published'] += 1
-                    ok = all(row['status'] == 'AVAILABLE' for row in rows)
+                        if _report_complete(row):
+                            complete.add(code)
+                    ok = expected_codes <= complete
                     if not ok:
                         totals['failed'] += 1
                 except (ValueError, TypeError, KeyError, ValidationError, UnicodeError):

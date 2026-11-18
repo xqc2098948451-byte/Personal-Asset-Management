@@ -145,10 +145,12 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
             cash_ready=(balance is not None and not missing_actual and not capture.get('cashflow_pending_actual_changes'))
             for key,value in [('balance',balance),('pending_investment',None if missing_actual else pending),('monthly_income',income),('monthly_expense',expense)]:
                 check('cashflow.'+key,value)
-            cash_allocation=balance if complete and cash_ready else None
-            pending_allocation=pending if complete and cash_ready else None
+            from .liabilities import POLICY as LIABILITY_POLICY
+            cash_complete = complete or capture.get('liability_forecast_policy') == LIABILITY_POLICY
+            cash_allocation=balance if cash_complete and cash_ready else None
+            pending_allocation=pending if cash_complete and cash_ready else None
             check('allocation.cash_total',cash_allocation);check('allocation.pending_investment',pending_allocation)
-            monthly=total(fixed) if fixed and complete else None
+            monthly=total(fixed) if fixed and cash_complete else None
             check('allocation.monthly_fixed_expense',monthly,'CNY_PER_MONTH')
             for module,value in amounts.items():check('allocation.'+module,value)
             personal=total([*amounts.values(),cash_allocation,pending_allocation])

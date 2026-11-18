@@ -23,6 +23,7 @@ class Reader:
 
 
 def test_official_history_archives_and_publishes_once_per_slot(env, monkeypatch):
+    from pam.core.transactions import run_short_write
     from pam.market import dividend_benchmark_collection as collector
     from pam.market.dividend_data_models import DividendDataRevision
     from pam.market.dividend_data_store import latest_revision
@@ -31,7 +32,7 @@ def test_official_history_archives_and_publishes_once_per_slot(env, monkeypatch)
 
     monkeypatch.setattr(collector, 'approved_codes', lambda: ('H00922',))
     monkeypatch.setattr(collector, 'utc_now', lambda: SLOT + timedelta(seconds=30))
-    values = dict(slot=SLOT, periods=('2026Q3',), store=env['store'], guard=lambda: None,
+    values = dict(slot=SLOT, periods=('2026Q3',), store=env['store'], guard=lambda: run_short_write(lambda: None),
                   write_guard=lambda: None, transport=Reader())
     result = collector.run_collection(**values)
     assert result == dict(attempted=1, published=1, failed=0, pending=6)

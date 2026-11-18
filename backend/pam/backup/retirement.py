@@ -19,6 +19,7 @@ from pathlib import Path
 import re
 import shutil
 import sqlite3
+from uuid import uuid4
 
 from django.db import connection
 from django.utils import timezone
@@ -51,6 +52,7 @@ _REV_FIELDS = frozenset(('format backup_id personal_backup_id owner_id snapshot_
 _INTENT_FIELDS = frozenset(('format old_revision_sha256 new_revision_sha256 backup_id owner_id files').split())
 _JOURNAL_NAME = re.compile(r'(?:current|[0-9a-f]{64}|retire-[0-9a-f]{32}|retired-[0-9a-f]{32}|\.next-[0-9a-f]{64})\.json\Z')
 _MAX_JOURNAL_FILES = 1024
+_DAILY_TARGET = re.compile(r'daily-[0-9a-f]{32}\Z')
 
 
 def _entrypoint(fn):
@@ -575,14 +577,40 @@ def verify_market_current(package_root, *, owner=None):
     return _verify_market_current_locked(package_root, owner=owner)
 
 
+def _sealed_daily_target(restores, value):
+    target = Path(value['target'])
+    if not _DAILY_TARGET.fullmatch(target.name) or str(restores / target.name) != value['target']:
+        raise MarketLifecycleError('Publication is outside the exact daily restore root.')
+    return target.name
+
+
+@_entrypoint
+def read_daily_publication_predecessor(package_root, restore_root, *, expected_current, owner):
+    """Resolve the exact predecessor of a daily head already verified by the caller."""
+    journal = _journal(_safe_root(package_root))
+    digest, current = _head(journal)
+    if (current is None or digest != expected_current or current['owner_id'] != owner.pk
+            or current['verification_kind'] != 'PLAINTEXT_COMBINED'):
+        raise MarketLifecycleError('Daily current publication binding differs.')
+    _sealed_daily_target(_safe_root(restore_root), current)
+    previous_digest = current['previous_revision_sha256']
+    if previous_digest is None:
+        return None
+    previous = _revision(journal, previous_digest)
+    if previous['owner_id'] != owner.pk:
+        raise MarketLifecycleError('Daily publication predecessor owner differs.')
+    return dict(previous, revision_sha256=previous_digest)
+
+
 @_mutation
-def publish_verified_market_current(result, package_root, restore_root, target_name, *,
+def publish_verified_market_current(result, package_root, restore_root, target_name=None, *,
         expected_previous=None, owner=None, identity_path=None, age_executable='age'):
     """Produce actual restore evidence and CAS-publish. No proof argument exists.
 
     expected_previous is None only for first publication, otherwise the digest
     returned by verify_market_current. Retry uses the same result and previous
     digest; sealed interrupted publication is revalidated, never replayed blindly.
+    The daily caller omits target_name to reuse the exact target of a sealed pair.
     The caller retains ownership of identity_path and must withdraw its
     approved temporary import; this library neither copies nor removes it.
     """
@@ -592,12 +620,14 @@ def publish_verified_market_current(result, package_root, restore_root, target_n
     if root == restores or root.is_relative_to(restores) or restores.is_relative_to(root):
         raise MarketLifecycleError('Publication restore roots must be isolated.')
     owner_id = owner.pk if owner else None
-    if type(target_name) is not str or not _TARGET.fullmatch(target_name):
+    if target_name is not None and (type(target_name) is not str or not _TARGET.fullmatch(target_name)):
         raise MarketLifecycleError('Restore target name is invalid.')
     requested_kind = 'ENCRYPTED_COMBINED' if identity_path is not None else 'PLAINTEXT_COMBINED'
     journal = _journal(root)
     before, existing = _head(journal)
     if existing and existing['backup_id'] == str(result.market_record.pk):
+        if target_name is None:
+            target_name = _sealed_daily_target(restores, existing)
         if (existing['previous_revision_sha256'] != expected_previous or
                 existing['target'] != str(restores / target_name) or existing['verification_kind'] != requested_kind or
                 existing['personal_backup_id'] != str(result.personal_record.pk) or
@@ -624,7 +654,11 @@ def publish_verified_market_current(result, package_root, restore_root, target_n
             value = _revision(journal, path.stem)
             if value['backup_id'] == str(record.pk):
                 if (candidate is not None or value['previous_revision_sha256'] != before or
-                        value['target'] != str(restores / target_name) or value['verification_kind'] != requested_kind):
+                        value['verification_kind'] != requested_kind):
+                    raise MarketLifecycleError('Ambiguous or stale interrupted publication.')
+                if target_name is None:
+                    target_name = _sealed_daily_target(restores, value)
+                elif value['target'] != str(restores / target_name):
                     raise MarketLifecycleError('Ambiguous or stale interrupted publication.')
                 candidate = value
     # New restore: reserve its complete peak before any target/scratch/journal
@@ -640,6 +674,8 @@ def publish_verified_market_current(result, package_root, restore_root, target_n
         _PrivateCapacity(root).check(_root_size(restores) + pointer_bytes, check_host=False)
     journal = _journal(root, create=True)
     if candidate is None:
+        if target_name is None:
+            target_name = 'daily-' + uuid4().hex
         personal_check = None
         def restore_limit(component):
             return (bounded_restore_databases(capacity_plan[component])

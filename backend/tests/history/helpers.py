@@ -78,7 +78,10 @@ def historical_run(e, **changes):
     args = dict(owner_id=e['owner'].pk, strategy_version_id=e['strategy'].pk, valuation_date=END,
         valuation_at=CONFIRMED, data_status='MISSING', owners=e['owners'])
     capture = capture_inputs(**(args | changes))
-    result = publish(calculate(capture), owners=e['owners'])
+    with pytest.MonkeyPatch.context() as patch:
+        created_at = ValuationRun._meta.get_field('created_at')
+        patch.setattr(created_at, '_get_default', lambda: capture.valuation_at)
+        result = publish(calculate(capture), owners=e['owners'])
     return ValuationRun.objects.get(pk=result.run_id)
 
 

@@ -34,6 +34,20 @@ def test_cashflow_generation_idempotency_and_raw_immutability(strategy_owner):
             cursor.execute('UPDATE accounts_cashflowevent SET amount_minor=0')
 
 
+def test_future_cash_fact_cannot_block_current_business_dates(strategy_owner):
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    from pam.accounts.cashflow import record_cashflow
+    from pam.accounts.errors import ConfirmationError
+    from pam.accounts.models import CashflowEvent
+    from pam.core.values import utc_now
+
+    future = (utc_now().astimezone(ZoneInfo('Asia/Shanghai')).date() + timedelta(days=1)).isoformat()
+    with pytest.raises(ConfirmationError, match='CASHFLOW_DATE_IN_FUTURE'):
+        record_cashflow(owner=strategy_owner, value=command(as_of_date=future))
+    assert CashflowEvent.objects.count() == 0
+
+
 def test_unconfigured_simulation_and_unchecked_salary_make_no_changes(strategy_owner):
     from pam.accounts.cashflow import record_cashflow
     from pam.accounts.errors import ConfirmationError
