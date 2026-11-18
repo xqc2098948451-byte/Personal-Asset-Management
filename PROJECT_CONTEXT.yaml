@@ -245,7 +245,7 @@
     {
       "id": "backup-runtime",
       "revision": 47,
-      "summary": "归档原件独立验证概要与补充费率。日包恢复可续跑，日备和周恢复分开记账。",
+      "summary": "归档证据、日包恢复续跑及日备/周恢复分开记账已发布。日包与独立副本待验。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -288,7 +288,8 @@
           "docs/evidence/postgresql-backup-peak-release-20261115.json",
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/ops-repair-20261117.json",
-          "docs/evidence/backup-replay-repair-20261118.json"
+          "docs/evidence/backup-replay-repair-20261118.json",
+          "docs/evidence/project-review-remediation-release-20261118.json"
         ]
       }
     },
@@ -387,8 +388,8 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-11",
-    "summary": "管理公司修复 0e994b1 已发布，4个基金池授权读取通过，管理公司自然入库和试运行验收仍待。",
+    "as_of": "2026-11-18",
+    "summary": "整改 d6f8500e 已发布。归档只读、HTTPS、调度 141 代及首轮 V2 估值通过。自然备份与采集待验。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -406,7 +407,8 @@
       "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
       "docs/evidence/abc-quote-diagnostics-20261110.json",
       "docs/implementation/ABC-DATE-SELECTION-20261110.md",
-      "docs/evidence/abc-date-selection-20261110.json"
+      "docs/evidence/abc-date-selection-20261110.json",
+      "docs/evidence/project-review-remediation-release-20261118.json"
     ]
   },
   "open_work": [
@@ -435,9 +437,10 @@
     {
       "id": "liability-net-assets",
       "status": "PARTIAL",
-      "summary": "V2 可信余额和工资去重已实现；定向验证通过，待发布及自然估值确认。",
+      "summary": "V2 可信余额与工资去重已发布，08:53 自然估值成功入库，真实账户操作待验。",
       "refs": [
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
+        "docs/evidence/project-review-remediation-release-20261118.json"
       ]
     },
     {
@@ -451,9 +454,10 @@
     {
       "id": "natural-evidence",
       "status": "PENDING",
-      "summary": "11 月 18 日日备份失败已保留。下一自然日备份与恢复、红利收益采集、独立副本及 WU042 待验。",
+      "summary": "18 日旧备份失败保留。19 日 03:10 日包及隔离恢复、22 日 18:00 红利收益、独立副本与 WU042 待验。",
       "refs": [
-        "docs/DEVELOPMENT_STATUS.md"
+        "docs/DEVELOPMENT_STATUS.md",
+        "docs/evidence/project-review-remediation-release-20261118.json"
       ]
     },
     {
@@ -548,7 +552,7 @@
       "frontend": "cab5737671f59aa6a1dcec9d89d3fc248b38fde648d418f2acdeef13050e9196",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "99794aefc83b92aee878820e5d4c4559c261f2901e664182726a25164036dce8"
+      "references": "65c743846b12f9743ae5c554f31e34ac6efaafc55b1049620b61a5f3fa0301bc"
     }
   }
 }

@@ -1,0 +1,71 @@
+{
+  "source_commit": "d6f8500e9c2afd58bc73d8646bef1ab17fabbad0",
+  "release": "58d0fb2ba6777185",
+  "deployed_at": "2026-11-18T00:49:32.156639+00:00",
+  "staged_receipt_sha256": "3207ec4e7a6ebca5f76793ac26a67801086e760d44b8dd05029cc9b073b4afea",
+  "plan_sha256": "4be218329003540e53abd1153aa2f196d80dd2741de10c213589e50f4923f9f2",
+  "production": false,
+  "targeted_verification": {
+    "archived_product_summary": 71,
+    "backup_resume_and_monitor": 44,
+    "final_cross_backend_and_monitor": 7,
+    "retirement": 10,
+    "cash_settlement_and_history": 63,
+    "legacy_liability_exact_comparison": 36,
+    "expanded_history": 41,
+    "dividend_collection": 75,
+    "frontend": 32,
+    "frontend_typecheck": "PASS",
+    "auth_sqlite": 13,
+    "baseline_failures_reproduced": [
+      "test_report_schema_projection_and_native_restore",
+      "test_report_pdf_parsing_cannot_publish_after_window",
+      "test_fund_reuses_exact_input_and_still_parses_new_version"
+    ]
+  },
+  "live": {
+    "https": "ALIVE",
+    "anonymous_health": 403,
+    "static_files": 3,
+    "postgresql_applied_migrations": 92,
+    "postgres_guard_checks": 684,
+    "archive_original_evidence": 322,
+    "archive_processing_results": 499,
+    "archive_summary_snapshots": 115,
+    "roles": {
+      "backup": "4c00f1042594700589f20e05a449640cfca3ba19b6bc1519e358c22c4b3ea594",
+      "backup_dependency": "7086487de46c3c36b8f8f1d88c34d23a1280eafdc45a350d3cceecac86b959b2",
+      "backup_finish": "ab7eb492672f716a451999ffb2cc4ae34bb37f8d7665e21d97abeb9caa0f7385",
+      "display_snapshots": "0cd013ae3e63a71a7b033a94f2347ab5fe7c5f7c8e6db8900de7183d1161332d",
+      "monitor": "9ff456156f0e411842e8aad6719c8a13896759f1075c385a566bbf56195905c4",
+      "scheduler": "593c3325d599c95e184ce8c3452e78801ba1b8260536bb59846bb102912c3031",
+      "web": "82969aa3c84a35b0c13dabb277dc34ceb5db46684f9def23f7f61b5fb3393f2b"
+    },
+    "lease_generation_before": 140,
+    "lease_generation": 141,
+    "coordination": "RELEASED",
+    "first_natural_valuation": {
+      "observed_at": "2026-11-18T08:53:45.386770+08:00",
+      "scheduled_slot": "2026-11-18 00:53:25.531503+00:00",
+      "lease_generation": 141,
+      "status": "SUCCEEDED",
+      "published": {
+        "valuation_date": "2026-11-18",
+        "valuation_at": "2026-11-18 00:53:32.260276+00:00",
+        "created_at": "2026-11-18 00:53:36.308992+00:00",
+        "policy": "LIABILITY_FORECAST_RECONCILED_CASH_V2"
+      }
+    }
+  },
+  "next_natural_checks": {
+    "timezone": "Asia/Shanghai",
+    "calendar": "2026-11-18T09:15:00+08:00",
+    "abc_quotes": "2026-11-18T09:30:00+08:00",
+    "fund_and_curve": "2026-11-18T18:00:00+08:00",
+    "backup": "2026-11-19T03:10:00+08:00",
+    "dividend_returns": "2026-11-22T18:00:00+08:00",
+    "state": "AWAITING_NATURAL_RECEIPTS"
+  },
+  "independent_off_host_encrypted_recovery": "PENDING",
+  "trial_acceptance": "IN_TRIAL_ACCEPTANCE_PENDING"
+}
