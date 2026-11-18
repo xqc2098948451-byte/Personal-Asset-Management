@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 73,
-      "summary": "红利收益报告和基准采用事务外完整校验、事务内截止和租约复核。缺项保留原因，合法份额独立发布。",
+      "revision": 74,
+      "summary": "红利收益按份额独立发布。11 月 18 日自然轮核实农行报价、五类曲线、基金净值与资料及红利费率入库。基金资料和公告诊断证据触及文件上限，任务回执正常。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -74,9 +74,10 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-17",
+        "as_of": "2026-11-18",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
+          "docs/evidence/natural-collection-close-20261118.json",
           "docs/evidence/runtime-isolation-release-20261112.json",
           "docs/evidence/collection-diagnostics-20261112.json",
           "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
@@ -454,7 +455,7 @@
     {
       "id": "natural-evidence",
       "status": "PENDING",
-      "summary": "18 日旧备份失败保留。19 日 03:10 日包及隔离恢复、22 日 18:00 红利收益、独立副本与 WU042 待验。",
+      "summary": "18 日晚间自然采集已收尾，旧备份失败保留。19 日 03:10 日包及隔离恢复、22 日 18:00 红利收益、独立副本与 WU042 待验。",
       "refs": [
         "docs/DEVELOPMENT_STATUS.md",
         "docs/evidence/project-review-remediation-release-20261118.json"
@@ -552,7 +553,7 @@
       "frontend": "cab5737671f59aa6a1dcec9d89d3fc248b38fde648d418f2acdeef13050e9196",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "65c743846b12f9743ae5c554f31e34ac6efaafc55b1049620b61a5f3fa0301bc"
+      "references": "f72e29825a08035dc2fedcfd9a1a89f60d274450e4cfcfc8e70b3805356d842f"
     }
   }
 }
