@@ -2,7 +2,32 @@
 
 import pytest
 from uuid import uuid4
-from tests.account_fixtures import accept, candidate, commit_body, post, preview, revise
+from tests.account_fixtures import accept, candidate, commit_body, money, post, preview, revise
+
+
+@pytest.mark.parametrize("module", ["equity", "gold"])
+def test_report_only_confirmation_preserves_cost_and_originals(strategy_browser, module):
+    from pam.accounts.models import FundCalculationCheck
+
+    value = candidate(module, dca=False)
+    for step in ("create", "revise"):
+        bases = None
+        if step == "revise":
+            value, bases = revise(accepted)
+        report = dict(market_value=money("102.34"), unrealized_pl=money("-0.01"), nav_date=value["as_of"])
+        change = value["changes"][0]
+        del change["total_cost"]
+        change["reported"] = report
+        accepted, binding = accept(strategy_browser, value, bases, key=f"report-{step}")
+        assert binding["candidate"]["changes"][0]["total_cost"] == money("102.35")
+        revision = accepted["holdings"][0]
+        assert revision["total_cost"] == money("102.35")
+        check = FundCalculationCheck.objects.get(holding_revision_id=revision["revision_id"])
+        assert check.payload["reported"] == report
+        assert check.payload["comparison"]["total_cost"]["reported"] == "102.35"
+        replay = post(strategy_browser, "/api/v1/manual-confirmations/commit/", commit_body(binding), f"report-{step}")
+        assert replay.json()["data"]["id"] == accepted["id"]
+    assert FundCalculationCheck.objects.count() == 2
 
 
 @pytest.mark.parametrize('module', ['equity', 'gold'])

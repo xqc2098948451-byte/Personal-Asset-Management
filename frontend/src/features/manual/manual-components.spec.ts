@@ -188,7 +188,8 @@ describe('shared manual drawer interactions', () => {
     await button(wrapper, '预览变更').trigger('click'); await flushPromises()
     const preview = client.request.mock.calls.find(([path]) => path.endsWith('/preview/'))!
     expect((preview[1]?.body as { candidate: ManualCandidate }).candidate.changes[0]).toMatchObject({
-      operation: 'REVISE', units: value('13.5', 'fund_units', 6), total_cost: value('1500') })
+      operation: 'REVISE', units: value('13.5', 'fund_units', 6), reported: { unrealized_pl: value('-89.5') } })
+    expect((preview[1]?.body as { candidate: ManualCandidate }).candidate.changes[0]).not.toHaveProperty('total_cost')
     expect(JSON.stringify((preview[1]?.body as { candidate: ManualCandidate }).candidate)).not.toContain('reportedProfit')
   })
   it('shows only the bond top-up trade inputs and previews accumulated confirmed facts', async () => {

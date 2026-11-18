@@ -342,9 +342,15 @@ export class ManualSession {
       this.remember(); return
     }
     const generation = this.editGeneration
-    const body: PreviewRequest = { candidate: copy(this.state.draft), base_revisions: basesForDraft(this.state.context, this.state.draft),
+    const expected = copy(this.state.draft)
+    for (const plan of expected.dca_changes) if (plan.purchase_terms !== undefined) plan.purchase_terms = decodePurchaseTerms(plan.purchase_terms)
+    const changes = expected.changes.map(change => {
+      if (!('reported' in change) || !change.reported) return change
+      const { total_cost: _localEstimate, reported, ...facts } = change
+      return { ...facts, reported }
+    })
+    const body: PreviewRequest = { candidate: { ...expected, changes }, base_revisions: basesForDraft(this.state.context, expected),
       base_generation: this.state.context.data_generation }
-    for (const plan of body.candidate.dca_changes) if (plan.purchase_terms !== undefined) plan.purchase_terms = decodePurchaseTerms(plan.purchase_terms)
     this.state.busy = true; this.state.preview = null; this.operationKey = null; this.state.saved = null
     try {
       const value = object(object(await this.transport.request(this.endpoint('preview'), { method: 'POST', body })).data)
@@ -359,7 +365,7 @@ export class ManualSession {
         throw new ApiError(0, 'INVALID_RESPONSE')
       }
       if (!sameJson(object(value.base_revisions), body.base_revisions) || !summaryShape(value.change_summary)) throw new ApiError(0, 'INVALID_RESPONSE')
-      admitPreview(value as unknown as ConfirmationPreview, body.candidate, this.state.context!)
+      admitPreview(value as unknown as ConfirmationPreview, expected, this.state.context!)
       this.state.preview = copy(value as unknown as ConfirmationPreview); this.operationKey = this.dependencies.key()
       this.state.phase = 'preview'; this.state.message = '请核对完整原值、新值及日期，再明确确认保存。'
     } catch (error) { await this.rejected(error, false) }

@@ -49,15 +49,19 @@ export interface ManualContext {
   previous_period_facts: Fact[]; carry_forward_candidates: Array<Record<string, unknown> & {
     confirmation_id: string; holding_id?: string; position_id?: string; include_dca_available?: boolean }>
 }
-export interface PreviewRequest { candidate: ManualCandidate; base_revisions: BaseRevisions; base_generation: number }
+type ReportedFundInput = Omit<FundChange, 'total_cost' | 'reported'> & Required<Pick<FundChange, 'reported'>>
+export type PreviewCandidate = Omit<ManualCandidate, 'changes'> & { changes: Array<ManualChange | ReportedFundInput> }
+export interface PreviewRequest { candidate: PreviewCandidate; base_revisions: BaseRevisions; base_generation: number }
 export type ChangeSummary = Record<string, Array<{ holding_id?: string; plan_id?: string; fund_code?: string; position_id?: string;
   operation: string; old: Record<string, unknown> | null; new: Record<string, unknown> | null; carry_forward?: boolean }>>
 export interface ConfirmationPreview extends PreviewRequest {
+  candidate: ManualCandidate
   preview_id: string; content_hash: string; preview_binding: string; expires_at: number;
   change_summary: ChangeSummary; high_impact: Array<{ reason: string; holding_id?: string; position_id?: string }>;
   challenge: string | null
 }
-export type CommitRequest = PreviewRequest & { preview_id: string; content_hash: string; preview_binding: string; challenge: string | null }
+export type CommitRequest = Pick<ConfirmationPreview, 'candidate' | 'base_revisions' | 'base_generation' |
+  'preview_id' | 'content_hash' | 'preview_binding' | 'challenge'>
 /** WU-029 owns this minimal client option; consumers never set arbitrary headers. */
 export interface ManualTransport {
   request<T = unknown>(path: string, options?: { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?: string }): Promise<T>

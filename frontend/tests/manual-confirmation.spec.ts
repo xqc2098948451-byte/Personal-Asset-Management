@@ -112,6 +112,29 @@ async function save(page: Page, high = false, info?: TestInfo) {
   await expect(page.getByRole('status').filter({ hasText: '人工确认已保存' })).toBeVisible()
 }
 
+for (const module of ['equity', 'gold'] as const) test(`${module}: reported fund inputs produce the signed holding cost`, async ({ page, request }) => {
+  await page.clock.setFixedTime(new Date('2026-10-12T10:00:00Z'))
+  await installReads(page)
+  await page.route('**/api/v1/manual-confirmations/**', route => route.continue())
+  await page.route('**/auth/**', route => route.continue())
+  await page.goto(`/${module}`)
+  await page.getByRole('button', { name: '添加持仓', exact: true }).click()
+  await page.getByLabel('基金代码', { exact: true }).fill('SYNTH-REPORT')
+  if (module === 'equity') await page.getByLabel('基金类别', { exact: true }).selectOption('sp500')
+  await page.getByLabel('已持有份额（份）').fill('12.345678')
+  await page.getByLabel('当前市值（元）').fill('100.01')
+  await page.getByLabel('浮动盈亏（元，可为负）').fill('-0.02')
+  const response = page.waitForResponse(r => r.url().endsWith('/api/v1/manual-confirmations/preview/'))
+  await save(page)
+  const preview = await response
+  expect(preview.request().postDataJSON().candidate.changes[0]).not.toHaveProperty('total_cost')
+  expect((await preview.json()).data.candidate.changes[0].total_cost).toEqual(money('100.03'))
+  const holdings = (await context(request, module)).holdings!
+  expect(holdings.find(holding => holding.fund_code === 'SYNTH-REPORT')).toMatchObject({
+    units: units('12.345678'), total_cost: money('100.03'),
+  })
+})
+
 for (const width of [1440, 390]) test(`bond lots ${width}: real signed top-up, historical backfill and trade preserve exact paid costs`, async ({ page, request }, info) => {
   await page.setViewportSize({ width, height: 950 })
   await page.clock.setFixedTime(new Date('2026-10-12T10:00:00Z'))

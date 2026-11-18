@@ -1,6 +1,8 @@
 # 前端改版与后端联动设计记录
 
-**阶段** 以已确认的 v16 前端为基线，v17 将申购公告恢复到每日检查分组。联合设计待确认。实施基线为 `4aabf4064f3abc2afba7fad7bb7fa7061db41784`，v16 确认稿 HTML 的 SHA-256 为 `70cb80b0d50b47fb2c73eb98d5fad651f76aa39d50f2845047e9655665bf5a40`。
+**阶段** 以已确认的 v16 前端为基线，v17 将申购公告恢复到每日检查分组。11 月 19 日按现有能力核对结果启动[联合实施计划](../plans/2026-11-19-asset-workspace-alignment.md)。原界面核对基线为 `4aabf4064f3abc2afba7fad7bb7fa7061db41784`，v16 确认稿 HTML 的 SHA-256 为 `70cb80b0d50b47fb2c73eb98d5fad651f76aa39d50f2845047e9655665bf5a40`。
+
+实施前先查阅 [现有能力与实施缺口核对](2026-11-19-existing-capabilities-audit.md)，沿用其中已实现的入口和前后端口径。
 
 ## 目标与约束
 

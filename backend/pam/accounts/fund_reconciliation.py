@@ -3,14 +3,14 @@ from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 
 from pam.core.values import DecimalValue
-from .funds import MONEY, business_date, digest, exact_keys, number
+from .funds import MONEY, business_date, digest, encoded, exact_keys, number, scaled
 from .errors import ConfirmationError
 from .dca_confirmation import RULE_VERSION, expected_confirmation, waiting_open_days
 
 POLICY = 'monthly-fund-check-v1'
 
 
-def reported_values(value, total_cost):
+def normalize_report_and_cost(value):
     exact_keys(value, ('market_value', 'unrealized_pl', 'nav_date'))
     market = number(value['market_value'], MONEY)
     profit = value['unrealized_pl']
@@ -19,12 +19,22 @@ def reported_values(value, total_cost):
         raise ConfirmationError('INVALID_REPORTED_FUND_VALUE')
     try:
         parsed = DecimalValue(profit['value'], MONEY)
-        if Decimal(market['value']) - parsed.value != Decimal(total_cost['value']):
+        cost_minor = scaled(market, MONEY) - parsed.to_scaled().integer
+        if cost_minor < 0:
             raise ValueError()
+        cost = encoded(cost_minor, MONEY)
     except (ValueError, TypeError, ArithmeticError):
         raise ConfirmationError('REPORTED_FUND_COST_MISMATCH') from None
     nav_date = business_date(value['nav_date']) if value['nav_date'] is not None else None
-    return dict(market_value=market, unrealized_pl=dict(value=parsed.canonical, unit='CNY', scale=2), nav_date=nav_date)
+    report = dict(market_value=market, unrealized_pl=dict(value=parsed.canonical, unit='CNY', scale=2), nav_date=nav_date)
+    return report, cost
+
+
+def reported_values(value, total_cost):
+    report, derived_cost = normalize_report_and_cost(value)
+    if number(total_cost, MONEY) != derived_cost:
+        raise ConfirmationError('REPORTED_FUND_COST_MISMATCH')
+    return report
 
 
 def fixed(value, places=2):

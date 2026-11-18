@@ -16,9 +16,10 @@
     {
       "id": "fund-current",
       "status": "IMPLEMENTED",
-      "summary": "市值=确认份额×对应份额NAV；浮动盈亏=市值－账面成本；汇总收益率=汇总盈亏/汇总成本，零成本无定义。人工平台总市值－持仓盈亏可推算成本；运作费用已在NAV中，不重复扣。仅当前持仓，不冒充完整个人总回报。",
+      "summary": "估值市值为确认份额乘同份额 NAV，浮动盈亏为市值减账面成本。汇总收益率为汇总盈亏除以汇总成本，零成本无定义。股票及黄金录入的签名成本按平台市值减带符号盈亏，以整数分推算。旧请求可仅提供成本，兼报平台值时须一致。运作费已计入 NAV。此收益口径限于当前持仓。",
       "refs": [
         "backend/pam/accounts/funds.py",
+        "backend/pam/accounts/fund_reconciliation.py",
         "backend/pam/calculation/fund_summary.py"
       ]
     },
