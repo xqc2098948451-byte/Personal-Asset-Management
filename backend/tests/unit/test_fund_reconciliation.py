@@ -26,15 +26,18 @@ def test_report_only_normalizes_to_same_signed_candidate(module, market, profit,
     assert normalize_candidate(normalized) == normalized
 
 
-@pytest.mark.parametrize(("market", "profit"), [
-    ("1", "1.01"), ("92233720368547758.07", "-0.01"), ("0.001", "0"), ("2", "-1.111")
+@pytest.mark.parametrize(("market", "profit", "code"), [
+    ("1", "1.01", "DERIVED_FUND_COST_OUT_OF_RANGE"),
+    ("92233720368547758.07", "-0.01", "DERIVED_FUND_COST_OUT_OF_RANGE"),
+    ("0.001", "0", "INVALID_EXACT_VALUE"),
+    ("2", "-1.111", "INVALID_REPORTED_FUND_VALUE"),
 ])
-def test_report_only_rejects_unrepresentable_fund_cost(market, profit):
+def test_report_only_rejects_unrepresentable_fund_cost(market, profit, code):
     value = candidate(dca=False)
     change = value["changes"][0]
     del change["total_cost"]
     change["reported"] = dict(market_value=money(market), unrealized_pl=money(profit), nav_date=None)
-    with pytest.raises(ConfirmationError):
+    with pytest.raises(ConfirmationError, match=f"^{code}$"):
         normalize_candidate(value)
 
 

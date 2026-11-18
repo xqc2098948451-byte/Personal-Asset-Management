@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 
-from pam.core.values import DecimalValue
+from pam.core.values import INT64_MAX, DecimalValue
 from .funds import MONEY, business_date, digest, encoded, exact_keys, number, scaled
 from .errors import ConfirmationError
 from .dca_confirmation import RULE_VERSION, expected_confirmation, waiting_open_days
@@ -19,12 +19,12 @@ def normalize_report_and_cost(value):
         raise ConfirmationError('INVALID_REPORTED_FUND_VALUE')
     try:
         parsed = DecimalValue(profit['value'], MONEY)
-        cost_minor = scaled(market, MONEY) - parsed.to_scaled().integer
-        if cost_minor < 0:
-            raise ValueError()
-        cost = encoded(cost_minor, MONEY)
     except (ValueError, TypeError, ArithmeticError):
-        raise ConfirmationError('REPORTED_FUND_COST_MISMATCH') from None
+        raise ConfirmationError('INVALID_REPORTED_FUND_VALUE') from None
+    cost_minor = scaled(market, MONEY) - parsed.to_scaled().integer
+    if not 0 <= cost_minor <= INT64_MAX:
+        raise ConfirmationError('DERIVED_FUND_COST_OUT_OF_RANGE')
+    cost = encoded(cost_minor, MONEY)
     nav_date = business_date(value['nav_date']) if value['nav_date'] is not None else None
     report = dict(market_value=market, unrealized_pl=dict(value=parsed.canonical, unit='CNY', scale=2), nav_date=nav_date)
     return report, cost

@@ -107,8 +107,8 @@
     },
     {
       "id": "holdings",
-      "revision": 12,
-      "summary": "股票与黄金录入复用签名确认，按平台市值减盈亏推算成本，兼容旧请求。本地实现待发布。",
+      "revision": 13,
+      "summary": "股票与黄金录入按平台市值减盈亏推算签名成本，兼容旧请求，区分盈亏精度、成本越界和显式成本冲突。待发布。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -298,8 +298,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 24,
-      "summary": "金融索引已登记基金录入推算成本的请求兼容、签名与估值口径。",
+      "revision": 25,
+      "summary": "金融索引已登记基金成本推算的金额范围、旧请求兼容与签名口径。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -553,11 +553,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "615cc2dfa3205f7e63695453f97776b959d8d0df9f41b305cb363c39ec5af8e0",
+      "backend": "69b74f88a931c7459f4054c66bf8d9cd9fec475e63cafffd632f117d3ba5ee3e",
       "frontend": "0ed3a090aefa71e499b49782c8cc514f4da0321228c8fded8832bb230e87e548",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "db12a8043c17b3c5cfd0bb8c0e9d04e46378aedd38e99f1f08db2fcb0643822e"
+      "references": "0dea9be9d55a4c4d9bebf890e4b4625f8f32d74d250558fa85b6641decef65e1"
     }
   }
 }

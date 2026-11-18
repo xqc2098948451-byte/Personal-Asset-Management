@@ -23,9 +23,17 @@
 - [x] 在原规范化入口完成一次推算，继续使用原精度、币种及签名协议。在 `state.ts` 区分出站预览与签名候选，独立检查回传结果，保留冲突、重试和债券录入路径。
 - [x] 在 backend 下运行 `python -m pytest tests/unit/test_fund_reconciliation.py tests/database/test_fund_confirmation.py -q`。在 frontend 下运行 `vitest run src/features/manual`、`vue-tsc --noEmit` 并复核正常入口。
 
-## 后续实施单元及验收
+## 首批验证与发布顺序
 
-首批本地验证于 2026-11-19 完成。旧代码在 10 个服务端用例和 6 个界面用例中复现契约差异。改动后基金核对与持仓确认 41 项、人工录入模块 156 项、两个正式资产页到隔离 Django 数据库的浏览器用例通过。类型检查及前端构建通过。该批没有迁移或现场切换。发布候选须先升级接收可选成本的后端，再切换前端静态资源。回退按相反顺序。
+首批本地验证于 2026-11-19 完成。旧代码在 10 个服务端用例和 6 个界面用例中复现契约差异。改动后基金核对与持仓确认 41 项、人工录入模块 156 项、两个正式资产页到隔离 Django 数据库的浏览器用例通过。类型检查及前端构建通过。该批没有迁移或现场切换。
+
+另行运行 `backend/tests/database/test_fund_calculation_check.py` 的 10 项测试，覆盖冻结预测、重复确认、备份恢复及篡改拒绝。原有采集排期 10 项通过，申购公告仍为每日五轮。前端涉及文件的 ESLint 检查通过。
+
+发布时先升级支持省略成本的后端，再切换静态资源。界面单独回退时可继续使用兼容后端。若同时恢复旧后端，已打开的新版标签页仍按新格式预览，旧服务会返回 400。待保存操作先按原幂等键核对回执，再刷新标签页加载旧界面。
+
+独立复核使用旧版本签名在新版完成校对、确认及同键重放。股票和黄金的 10 组新旧请求生成相同的规范化哈希。另以定向回归区分盈亏精度错误、推算成本越界和显式成本冲突。
+
+## 后续实施单元及验收
 
 | 顺序 | 复用入口与实现边界 | 验收条件 |
 | --- | --- | --- |
@@ -44,3 +52,11 @@
 3. 部分已扣固定开支和跨月待确认定投的现金影响各计算一次。
 4. 缺失日期或归属证据时，监控和报告能区分未知、未到期与确认零值。
 5. 半年、年度比较沿用对应原件及当期策略，报表金额变化与投资回报分别解释。
+
+## 后续批次的定向测试入口
+
+- 日期校对复用抽屉已有的事实截至日期和净值日期；前者绑定事实，后者绑定平台市值。以 `backend/tests/database/test_fund_calculation_check.py`、`frontend/src/features/settings/fund-checks.spec.ts` 核对保存和原件重放。历史查询须按持仓与所选日期取得完整记录，不能只在全账户最近 120 项中筛选。
+- 现金先用 `backend/tests/api/test_cash_calibration.py` 确认逐账户校对仍兼容，再在 `backend/tests/calculation/test_closure_inputs.py` 验证同批输入中当月剩余预留。债务用 `backend/tests/api/test_financial_state.py` 和 `backend/tests/unit/test_liabilities.py` 分别验证输入和消费。
+- 债券沿用 `backend/tests/api/test_bond_trial.py` 及 `frontend/tests/manual-confirmation.spec.ts` 的真实录入。黄金持仓现有共享表已无单位净值列，改版时通过页面断言保留此行为。
+- 历史复用 `backend/tests/history/test_reports.py`、`backend/tests/api/test_history_security.py`、`frontend/src/features/read/resource.spec.ts`，分别核对报告源、账户隔离和分页读取。采集与监控按子计划运行排期、日历与逐组回执测试。
+- 页面验收沿用 v17 的九个入口：登录、总览、股票、债券、黄金、现金、计算参数、历史报告和系统监控。逐页检查 320–1440 px、键盘导航、缺数、读取失败和已签名待确认状态。侧栏触点复用 `AppShell.vue` 的收缩状态。收入与长期目标摘要沿用 `StrategyView.vue` 已有四个页签及保存状态。
