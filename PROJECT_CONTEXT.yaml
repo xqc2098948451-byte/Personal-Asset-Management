@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 75,
-      "summary": "基金资料改按周分道；五类日历分频、净值按需。标普及纳指公告保留每日五槽，过期仅暂停该份额的新模拟。",
+      "revision": 76,
+      "summary": "分频采集已发布；公告仍每日18–22时整点，过期份额暂停新模拟。自然采集待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -70,7 +70,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -80,7 +80,7 @@
           "docs/evidence/natural-collection-close-20261118.json",
           "docs/evidence/runtime-isolation-release-20261112.json",
           "docs/evidence/collection-diagnostics-20261112.json",
-          "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
+          "docs/evidence/asset-workspace-alignment-release-20261119.json",
           "docs/evidence/financial-closure-20261108.json",
           "docs/evidence/financial-release-20261108.json",
           "docs/audits/DATA-QUALITY-20261108.md",
@@ -107,8 +107,8 @@
     },
     {
       "id": "holdings",
-      "revision": 14,
-      "summary": "股票及黄金按市值减盈亏确认成本；校对日期绑定同日持仓和净值，保存模拟、实际及差异。",
+      "revision": 15,
+      "summary": "股票及黄金按所选日保存模拟、实际及差异，按市值减盈亏推算成本；试运行已发布。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -124,21 +124,22 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-19",
         "refs": [
           "backend/tests/database/test_fund_confirmation.py",
-          "docs/evidence/product-experience-repair-20261109.json"
+          "docs/evidence/product-experience-repair-20261109.json",
+          "docs/evidence/asset-workspace-alignment-release-20261119.json"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 21,
-      "summary": "逐期本息复用偿债预测；历史报告按归档证据评价四类资产并列示资金变动、总资产及净资产变化。",
+      "revision": 22,
+      "summary": "逐期偿债与分类历史报告已发布；首轮自然估值成功。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -156,21 +157,22 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-19",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
-          "docs/evidence/dividend-fee-parser-release-20261117.json"
+          "docs/evidence/dividend-fee-parser-release-20261117.json",
+          "docs/evidence/asset-workspace-alignment-release-20261119.json"
         ]
       }
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 12,
-      "summary": "逐账户校对；可用现金等于账面合计减未扣固定及定投预留，收入假设复用同批预算。",
+      "revision": 13,
+      "summary": "逐账户校对与未扣固定开支、定投预留已发布，收入假设复用同批预算。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -186,20 +188,21 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-19",
         "refs": [
-          "docs/evidence/backup-liability-release-20261115.json"
+          "docs/evidence/backup-liability-release-20261115.json",
+          "docs/evidence/asset-workspace-alignment-release-20261119.json"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 46,
-      "summary": "九个正式入口沿用现有接口，统一持仓、预算、偿债及月度、半年度、年度报告。",
+      "revision": 47,
+      "summary": "九个入口接入原接口；试运行公网已核对页面及两项静态资源。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -228,7 +231,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -236,7 +239,7 @@
         "refs": [
           "docs/evidence/monitor-priority-20261110.json",
           "frontend/src/features/manual/entry-components.spec.ts",
-          "docs/implementation/MONITOR-TODAY-20261110.md",
+          "docs/evidence/asset-workspace-alignment-release-20261119.json",
           "docs/evidence/quiet-read-cache-20261110.json",
           "docs/evidence/display-snapshots-20261111.json",
           "docs/evidence/manager-company-release-20261111.json",
@@ -247,8 +250,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 48,
-      "summary": "个人档覆盖日期校对与逐期还款，新表沿用受限运行角色与原档兼容回放。日备故障另窗修复。",
+      "revision": 49,
+      "summary": "日期校对与逐期还款的归档兼容已部署并只读重放，日备故障另窗处理。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -280,7 +283,7 @@
         "as_of": "2026-11-19",
         "refs": [
           "docs/evidence/abc-dividend-repair-20261109.json",
-          "docs/evidence/monitor-priority-20261110.json",
+          "docs/evidence/asset-workspace-alignment-release-20261119.json",
           "docs/evidence/display-snapshots-20261111.json",
           "docs/evidence/manager-company-release-20261111.json",
           "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
@@ -298,8 +301,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 26,
-      "summary": "金融索引登记日期校对、未扣预留、逐期还款和冻结报告；发布与自然回执分别记录。",
+      "revision": 27,
+      "summary": "按发布回执记录八个运行角色、数据库保护及首轮估值，自然采集独立验收。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -323,7 +326,8 @@
         "as_of": "2026-11-19",
         "refs": [
           "docs/context/finance.yaml",
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
+          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
+          "docs/evidence/asset-workspace-alignment-release-20261119.json"
         ]
       }
     }
@@ -392,8 +396,8 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-18",
-    "summary": "整改 d6f8500e 已发布。归档只读、HTTPS、调度 141 代及首轮 V2 估值通过。自然备份与采集待验。",
+    "as_of": "2026-11-19",
+    "summary": "资产工作区 9449a8a9 已发布至试运行；公网、调度143代及首轮估值通过。自然采集及备份另验。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -412,7 +416,8 @@
       "docs/evidence/abc-quote-diagnostics-20261110.json",
       "docs/implementation/ABC-DATE-SELECTION-20261110.md",
       "docs/evidence/abc-date-selection-20261110.json",
-      "docs/evidence/project-review-remediation-release-20261118.json"
+      "docs/evidence/project-review-remediation-release-20261118.json",
+      "docs/evidence/asset-workspace-alignment-release-20261119.json"
     ]
   },
   "open_work": [
@@ -432,7 +437,7 @@
     {
       "id": "investment-cash-cost",
       "status": "PARTIAL",
-      "summary": "持仓成本、逐日校对及现金预留已本地实施，现场核对待验。",
+      "summary": "成本、日期校对及现金预留已发布，真实账户写入待业务使用。",
       "refs": [
         "backend/pam/accounts/cashflow.py",
         "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md",
@@ -442,7 +447,7 @@
     {
       "id": "liability-net-assets",
       "status": "PARTIAL",
-      "summary": "复用已发布可信余额及工资去重，新增逐期合同本息；现场验收待新回执。",
+      "summary": "逐期本息已发布，首轮估值成功。真实合同使用待验。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
         "docs/evidence/project-review-remediation-release-20261118.json"
@@ -459,7 +464,7 @@
     {
       "id": "natural-evidence",
       "status": "PENDING",
-      "summary": "18 日晚间自然采集已收尾，旧备份失败保留。19 日 03:10 日包及隔离恢复、22 日 18:00 红利收益、独立副本与 WU042 待验。",
+      "summary": "19日首轮估值成功。公告与其余采集待自然回执；日备故障另窗跟进，22日红利、异机恢复与WU042待验。",
       "refs": [
         "docs/DEVELOPMENT_STATUS.md",
         "docs/evidence/project-review-remediation-release-20261118.json"
@@ -467,10 +472,10 @@
     },
     {
       "id": "asset-workspace-release",
-      "status": "PARTIAL",
-      "summary": "资产工作区及旧回执保留。新版校对、报告和分频采集已本地实施，发布按受审角色逐项核对。",
+      "status": "DEPLOYED",
+      "summary": "已发布；八角色、公网页面及新库校验通过。自然来源回执待验。",
       "refs": [
-        "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md"
+        "docs/evidence/asset-workspace-alignment-release-20261119.json"
       ]
     },
     {
@@ -557,7 +562,7 @@
       "frontend": "fa17804ed864e6a2427d8d5e25e9dc72d89c39783b4ecc9b3f232dcfd466d470",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "d4fde974fd2359a05e1b846aab6b2e509440e8b2813e28830b89798f28f96a05"
+      "references": "04175e7501cdb57a6f5aac20536c14f0d4e62e22ce707751f7d6c939d6e480e6"
     }
   }
 }
