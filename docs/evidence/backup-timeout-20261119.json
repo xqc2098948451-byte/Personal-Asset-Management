@@ -24,7 +24,51 @@
     "weekly_deadlines_unchanged": true
   },
   "release": {
-    "status": "PENDING",
-    "requested_manual_rerun": false
+    "status": "APPLIED",
+    "role": "isolated-linux-trial-backup",
+    "ref": "13fe0376aaf04007",
+    "source_commit": "9700ae275e3d1c0f17aa64f74ec55a3f0892ec01",
+    "observed_at": "2026-11-19T00:14:41.322728+00:00",
+    "backup_manifest_sha256": "4724315bcbf0475dcb813e8f6ea93f8beb5eee3d1d7b8ae0d59aaee2047c373a",
+    "backup_dependency_manifest_sha256": "ce623deaedee4a39e0e86893d382afe877c0661c1ec36ac08ab0cf65b33910eb",
+    "units_sha256": {
+      "pam-trial-backup-check.service": "59f35387787d817e96737754fd90560fc40ac254c1691568ed868ff7a2d92e1d",
+      "pam-trial-restore-check.service": "b244eb0a1bc1acd11d3bcbb34c6d7d626eca03c2b5839e9d00bb6d72b0173986"
+    },
+    "probe": {
+      "timeouts": {
+        "daily": [
+          3600,
+          3630,
+          3840
+        ],
+        "weekly": [
+          1770,
+          1800,
+          1815
+        ]
+      },
+      "repair_module": true,
+      "retry_database_bytes": true,
+      "interruption": "SINGLE_ROW_CAS_MATCHED_READ_ONLY"
+    },
+    "next_backup": "Fri 2026-11-20 03:10:00 CST",
+    "manual_backup": false,
+    "finish_unchanged": true,
+    "scheduler_generation": 142,
+    "active_timer_count": 5,
+    "https": "alive",
+    "service_pids_stable": true,
+    "serialization_window": "RELEASED",
+    "controller_sha256": "1ac457ef6ee02976a788cbb96c94a8477e1b2aa9852c3a30b4467956162f7a6b",
+    "applied_receipt_sha256": "298c4fd53ea53d41bb41e7d6ef44c3cb21a12e1e04f524652f85d24e68ca193e"
+  },
+  "validation": {
+    "targeted_tests_passed": 42,
+    "independent_review": "PASSED",
+    "live_interruption_update": false,
+    "combined_restore": "PENDING",
+    "independent_copy": "NOT_VERIFIED",
+    "next_day_capacity": "A fresh point has its own package, encryption and restore preflight. Same-day retry capacity does not certify a fresh point."
   }
 }

@@ -247,8 +247,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 48,
-      "summary": "日备分层时限、凭据核定的中断恢复及同日重试页限额已实现，现场合并恢复待验。",
+      "revision": 49,
+      "summary": "日备延时、中断凭据核定及同日重试页限额已在线发布，现场合并恢复待验。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -558,7 +558,7 @@
       "frontend": "0ed3a090aefa71e499b49782c8cc514f4da0321228c8fded8832bb230e87e548",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "734b95de85e0383aa9ee9a9d7756eddab0f13c54847774018f726c6fac24cac6"
+      "references": "0347774d4e13770395db577112482023a8057ea665580b67f6637011c92b5143"
     }
   }
 }
