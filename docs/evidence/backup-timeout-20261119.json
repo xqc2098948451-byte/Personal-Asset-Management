@@ -1,0 +1,30 @@
+{
+  "scope": "isolated-linux-trial",
+  "business_day": "2026-11-19",
+  "backup_mode": "daily",
+  "incident": {
+    "started_at": "2026-11-19T03:10:12+08:00",
+    "category": "BACKUP_APPLICATION_TIMEOUT",
+    "application_elapsed_ms": 1770389,
+    "operation": "07d41648-430f-488b-a7b4-77cccf312cac",
+    "encrypted_pair": "READY_MATCHING_CIPHERS",
+    "personal_restore": "PASS",
+    "combined_restore": "INTERRUPTED_WITHOUT_TERMINAL_RECEIPT",
+    "publication": "NOT_OBSERVED",
+    "scope_drained": true,
+    "window_removed": true
+  },
+  "candidate": {
+    "application_seconds": 3600,
+    "worker_seconds": 3630,
+    "supervisor_seconds": 3840,
+    "service_seconds": 3960,
+    "same_day_postgresql_retry_sqlite_max_mib": 448,
+    "previous_failure_retained": true,
+    "weekly_deadlines_unchanged": true
+  },
+  "release": {
+    "status": "PENDING",
+    "requested_manual_rerun": false
+  }
+}

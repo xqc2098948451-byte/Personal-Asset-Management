@@ -205,6 +205,72 @@ def _recoverable_local_day_pair(packages, owner, *, day, backend=None):
         pm['source_snapshot_sha256'], pm['personal_hash'], mm['market_hash'])
 
 
+def _interrupted_restore_end(profile, reports, attempt, pair):
+    """Match one operator-reviewed attempt to its original worker and cleanup receipts."""
+    path = profile.config_root / 'backup-restore-interruption' / (str(attempt.pk) + '.json')
+    approval = strict_json(private_bytes(path))
+    operation = UUID(approval['operation_id'])
+    if not (approval['kind'] == 'PAMTrialRestoreInterruptionV1'
+            and approval['restore_id'] == str(attempt.pk)
+            and approval['personal_backup_id'] == str(pair.personal_record.pk)
+            and approval['market_backup_id'] == str(pair.market_record.pk) == str(attempt.backup_id)):
+        raise ValueError('Interrupted restore identity differs.')
+    folder = reports / ('backup-native-' + operation.hex)
+    def bound_receipt(name, pin):
+        raw = private_bytes(folder / name)
+        if sha256(raw).hexdigest() != approval[pin]:
+            raise ValueError('Native receipt hash differs.')
+        receipt = strict_json(raw)
+        if receipt['operation_id'] != str(operation) or type(receipt['exit_code']) is not int or receipt['exit_code'] != 1:
+            raise ValueError('Native receipt operation differs.')
+        return receipt
+
+    worker = bound_receipt('result.json', 'worker_sha256')
+    cleanup = bound_receipt('supervisor-result.json', 'supervisor_sha256')
+    diagnostic = worker['diagnostic']
+    if not (worker['kind'] == 'PAMTrialBackupBridgeResultV2' and worker['mode'] == 'daily'
+            and worker['profile_sha256'] == profile.profile_sha256 and worker['rc_manifest_sha256'] == profile.rc_manifest_sha256
+            and diagnostic['phase'] == 'RUN_APPLICATION' and diagnostic['category'] == 'BACKUP_APPLICATION_TIMEOUT'
+            and type(diagnostic['elapsed_ms']) is int and 0 < diagnostic['elapsed_ms'] <= 24 * 3600 * 1000
+            and cleanup['own_scope_drained'] is True and cleanup['own_window_removed'] is True):
+        raise ValueError('Timeout or cleanup evidence differs.')
+    personal = RestoreTestRecord.objects.filter(pk=UUID(approval['personal_restore_id']),
+        backup=pair.personal_record, owner_id=attempt.owner_id, status='PASS', finished_at__isnull=False).first()
+    finished = datetime.fromisoformat(worker['finished_at'])
+    drained = datetime.fromisoformat(cleanup['finished_at'])
+    if not (personal and all(personal.integrity.get(key) == getattr(pair, key)
+            for key in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash'))
+            and finished - timedelta(milliseconds=diagnostic['elapsed_ms']) <= personal.started_at
+            <= personal.finished_at <= attempt.started_at <= finished <= drained <= timezone.now()):
+        raise ValueError('Restore evidence outside the failed operation.')
+    return drained
+
+
+def _reconcile_interrupted_restore(profile, packages, reports, owner, *, postgresql, verify_existing):
+    active = list(RestoreTestRecord.objects.filter(status='RUNNING').select_related('backup')[:2])
+    if not active:
+        return
+    category = 'TRIAL_RESTORE_OWNERSHIP_UNPROVEN'
+    attempt = active[0]
+    if (verify_existing or len(active) != 1 or attempt.owner_id != owner.pk or attempt.backup.owner_id != owner.pk
+            or attempt.backup.status != 'READY' or attempt.backup.snapshot_at is None
+            or attempt.finished_at is not None or attempt.integrity != {} or attempt.error_category):
+        raise TrialBackupError(category)
+    try:
+        day = attempt.backup.snapshot_at.astimezone(SHANGHAI).date().isoformat()
+        pair = _recoverable_local_day_pair(packages, owner, day=day, backend='postgresql' if postgresql else None)
+        if pair is None:
+            raise ValueError('Interrupted package pair missing.')
+        drained = _interrupted_restore_end(profile, reports, attempt, pair)
+    except (ValueError, TypeError, KeyError, OSError, TrialBackupError) as exc:
+        raise TrialBackupError(category) from exc
+    count = RestoreTestRecord.objects.filter(pk=attempt.pk, owner=owner, backup=pair.market_record,
+        started_at=attempt.started_at, status='RUNNING', finished_at__isnull=True, integrity={}, error_category=''
+        ).update(status='FAILED', error_category='INTERRUPTED_BACKUP_TIMEOUT', finished_at=drained)
+    if count != 1:
+        raise TrialBackupError(category)
+
+
 def _capacity(profile, packages, restores, *, reserve, new_point=False):
     if new_point:
         if _personal_count(packages) >= profile.backup['max_personal_points']:
@@ -451,6 +517,8 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
         with storage_lock():
             _quiescent(include_backup_lease=False)
             _reconcile_abandoned_lease(packages)
+            _reconcile_interrupted_restore(profile, packages, reports, owner,
+                postgresql=postgresql, verify_existing=verify_existing)
         _quiescent()
         diagnostics.enter('CHECK_EXISTING_BACKUP')
         prior = _load_report(profile)
@@ -539,7 +607,8 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                 assert_trial_operation_allowed(profile, operation='backup')
                 old = current
                 current = publish_verified_market_current(result, packages, restores,
-                    expected_previous=old['revision_sha256'] if old else None, owner=owner, age_executable=executable)
+                    expected_previous=old['revision_sha256'] if old else None, owner=owner, age_executable=executable,
+                    **({'retry_database_bytes': 448 * 1024**2} if pending and postgresql else {}))
             if current is None:
                 raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
             if postgresql or resume_published:

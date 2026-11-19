@@ -247,8 +247,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 47,
-      "summary": "归档证据、日包恢复续跑及日备/周恢复分开记账已发布。日包与独立副本待验。",
+      "revision": 48,
+      "summary": "日备分层时限、凭据核定的中断恢复及同日重试页限额已实现，现场合并恢复待验。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -277,7 +277,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-18",
+        "as_of": "2026-11-19",
         "refs": [
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/monitor-priority-20261110.json",
@@ -292,7 +292,8 @@
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/ops-repair-20261117.json",
           "docs/evidence/backup-replay-repair-20261118.json",
-          "docs/evidence/project-review-remediation-release-20261118.json"
+          "docs/evidence/project-review-remediation-release-20261118.json",
+          "docs/evidence/backup-timeout-20261119.json"
         ]
       }
     },
@@ -553,11 +554,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "69b74f88a931c7459f4054c66bf8d9cd9fec475e63cafffd632f117d3ba5ee3e",
+      "backend": "421048676cbcbb4e95de3f32b35dbdfb04fd9fda6514a2736f659610071624c0",
       "frontend": "0ed3a090aefa71e499b49782c8cc514f4da0321228c8fded8832bb230e87e548",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0dea9be9d55a4c4d9bebf890e4b4625f8f32d74d250558fa85b6641decef65e1"
+      "references": "734b95de85e0383aa9ee9a9d7756eddab0f13c54847774018f726c6fac24cac6"
     }
   }
 }
