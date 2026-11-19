@@ -95,7 +95,9 @@ function normalize(value: unknown): unknown {
 }
 function equal(a: unknown, b: unknown) { return JSON.stringify(normalize(a)) === JSON.stringify(normalize(b)) }
 function candidate(value: ManualCandidate) {
-  const v = row(value); keys(v, ['schema_version', 'module', 'period', 'as_of', 'changes', 'carry_forward', 'dca_changes'])
+  const v = row(value); keys(v, ['schema_version', 'module', 'period', 'as_of', 'changes', 'carry_forward', 'dca_changes',
+    ...(value.fund_check_basis === undefined ? [] : ['fund_check_basis'])])
+  if (value.fund_check_basis !== undefined) check(/^[0-9a-f]{64}$/.test(value.fund_check_basis) && value.period === value.as_of.slice(0, 7))
   check(v.schema_version === 1 && ['equity', 'gold', 'bond', 'cash'].includes(value.module)); date(v.as_of)
   check(isBusinessPeriod(value.period))
   check([value.changes, value.carry_forward, value.dca_changes].every(items => Array.isArray(items) && items.length <= 100))

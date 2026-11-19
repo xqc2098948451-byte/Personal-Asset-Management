@@ -17,21 +17,44 @@ export type MonthlyPoint = { period: string; snapshotId: string | null; strategy
   originalHash: string | null; dataDate: string | null; values: Record<string, string | null>; problem: string | null;
   dataStatus: DataStatus | null; riskStatus: InvestmentRiskStatus | null; coverageStatus: string | null; missingReasons: string[] }
 
-export async function loadMonthly(transport: ReadTransport): Promise<{ points: MonthlyPoint[]; partial: boolean }> {
-  const raw = await transport.request('/api/v1/history/?limit=100&offset=0')
-  const response = shape({ schema_version: text, data: list(json), pagination })(raw)
-  if (response.schema_version !== 'history-read-v1') throw new ApiError(0, 'INVALID_RESPONSE')
-  const items = response.data.map(value => ({ meta: historyItem(value), raw: record(value) }))
-    .filter(item => item.meta.artifact_kind === 'SNAPSHOT')
-    .map(item => ({ ...item.meta, period: period(item.raw.period) })).sort((a, b) => a.period.localeCompare(b.period)).slice(-12)
-  if (!items.length) return { points: [], partial: response.pagination.count > response.data.length }
-  if (new Set(items.map(item => item.period)).size !== items.length) throw new ApiError(0, 'INVALID_RESPONSE')
-  const last = items.at(-1)!.period, [year, month] = last.split('-').map(Number)
-  const end = year! * 12 + month! - 1
-  let partial = response.pagination.count > response.data.length
-  const points = await Promise.all(Array.from({ length: 12 }, async (_, index): Promise<MonthlyPoint> => {
-    const n = end - 11 + index, current = `${Math.floor(n / 12)}-${String(n % 12 + 1).padStart(2, '0')}`
-    const row = items.find(item => item.period === current)
+export async function monthlySources(transport: ReadTransport) {
+  const decode = shape({ schema_version: oneOf('history-read-v1'), data: list(json), pagination })
+  const items = new Map<string, ReturnType<typeof historyItem>>()
+  let offset = 0, count: number | null = null
+  do {
+    const page = decode(await transport.request(`/api/v1/history/?limit=100&offset=${offset}`))
+    if (page.pagination.offset !== offset || (count !== null && count !== page.pagination.count)
+      || offset + page.data.length > page.pagination.count || (!page.data.length && offset < page.pagination.count)) {
+      throw new ApiError(0, 'INVALID_RESPONSE')
+    }
+    count = page.pagination.count
+    for (const value of page.data) {
+      const meta = historyItem(value)
+      if (meta.artifact_kind !== 'SNAPSHOT') continue
+      const month = period(record(value).period)
+      if (items.has(month)) throw new ApiError(0, 'INVALID_RESPONSE')
+      items.set(month, meta)
+    }
+    offset += page.data.length
+  } while (offset < count)
+  return items
+}
+
+function monthNumber(key: string) {
+  const [year, month] = key.split('-').map(Number)
+  return year! * 12 + month! - 1
+}
+
+export async function loadMonthly(transport: ReadTransport, range: 'year' | 'all' = 'year'): Promise<{ points: MonthlyPoint[]; partial: boolean }> {
+  const items = await monthlySources(transport)
+  const months = [...items.keys()].sort()
+  if (!months.length) return { points: [], partial: false }
+  const end = monthNumber(months.at(-1)!)
+  const start = range === 'all' ? monthNumber(months[0]!) : end - 11
+  let partial = false
+  async function loadPoint(n: number): Promise<MonthlyPoint> {
+    const current = `${Math.floor(n / 12).toString().padStart(4, '0')}-${String(n % 12 + 1).padStart(2, '0')}`
+    const row = items.get(current)
     const result: MonthlyPoint = { period: current, snapshotId: row?.artifact_id ?? null, strategyId: null,
       originalHash: row?.original_hash ?? null, dataDate: null, values: {}, problem: null,
       dataStatus: null, riskStatus: null, coverageStatus: null, missingReasons: [] }
@@ -49,15 +72,19 @@ export async function loadMonthly(transport: ReadTransport): Promise<{ points: M
       result.dataStatus = payload.data_status; result.riskStatus = payload.investment_risk_status
       result.coverageStatus = payload.coverage_status; result.missingReasons = payload.missing_reasons
       if (payload.data_status !== 'FRESH' || payload.coverage_status !== 'COMPLETE') partial = true
-      for (const metric of payload.publication?.metrics ?? []) result.values[metric.metric_key] = metric.value
+      for (const metric of payload.publication?.metrics ?? []) result.values[metric.metric_key] = metric.state === 'EVALUATED' ? metric.value : null
       result.problem = payload.publication ? null : '历史估值不可用'
       return result
     } catch (cause) { partial = true; return { ...result, problem: problem(cause) } }
-  }))
+  }
+  const points: MonthlyPoint[] = []
+  for (let first = start; first <= end; first += 4) {
+    points.push(...await Promise.all(Array.from({ length: Math.min(4, end - first + 1) }, (_, index) => loadPoint(first + index))))
+  }
   return { points, partial }
 }
 export function monthlyChart(points: readonly MonthlyPoint[], keys: readonly { key: string; name: string }[], title: string): ChartData {
-  return { title, description: '最近十二个月的原始月度快照；缺月和不可用指标保留空段。资产变化不等于精确投资收益。',
+  return { title, description: '按月末原件展示，缺月和不可用指标保留空段。',
     unit: '元', dates: points.map(row => row.period), series: keys.map(series => ({ name: series.name,
       values: points.map(row => row.values[series.key] ?? null) })),
     basis: '月度原件；各月保留当时策略和数据日期', strategy_version_ref: null,

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
 import { assertViewport, installReads } from './read-support'
 
-const labels = ['总览', '股票', '债券', '黄金', '现金', '策略设置', '历史报告', '系统监控']
+const labels = ['总览', '股票', '债券', '黄金', '现金', '计算参数', '历史报告', '系统监控']
 
 test('login, eight business routes, keyboard navigation and explicit logout', async ({ page }, testInfo) => {
   await installReads(page)
@@ -37,14 +37,14 @@ test('login, eight business routes, keyboard navigation and explicit logout', as
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page).toHaveURL(/\/bonds$/)
   const nav = page.getByRole('navigation', { name: '主导航' })
-  await expect(nav.getByRole('link')).toHaveText(labels.map((name, i) => `${String(i + 1).padStart(2, '0')}${name}`))
+  await expect(nav.locator('.nav-label')).toHaveText(labels)
   await expect(nav.getByRole('link')).toHaveCount(8)
   for (const label of labels) {
     await nav.getByRole('link', { name: label }).click()
     await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page')
-    if (label === '策略设置') {
-      await expect(page.locator('[data-strategy-field]')).toHaveCount(55)
-      await expect(page.getByText('可连续修改多个参数，保存前不会改变当前生效版本。')).toBeVisible()
+    if (label === '计算参数') {
+      await expect(page.locator('[data-strategy-field="allocation.equity.lower"]')).toBeVisible()
+      await expect(page.getByRole('button', { name: '配置目标', exact: true })).toHaveAttribute('aria-pressed','true')
       await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
     } else await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
   }
@@ -57,8 +57,9 @@ test('login, eight business routes, keyboard navigation and explicit logout', as
   await page.setViewportSize({ width: 620, height: 850 })
   await assertViewport(page, 620, 850)
   await page.screenshot({ path: testInfo.outputPath('shell-narrow.png'), fullPage: true })
+  await page.getByRole('button', { name: '展开侧栏' }).click()
   await page.getByRole('button', { name: '退出登录' }).click()
-  await expect(page).toHaveURL(/\/auth\/login/)
+  await expect(page).toHaveURL(/\/login\?next=\/overview$/)
   await expect(page.locator('nav')).toHaveCount(0)
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
   expect(requests).toEqual([]); expect(errors).toEqual([])

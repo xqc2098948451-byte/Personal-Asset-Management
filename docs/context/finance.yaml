@@ -16,11 +16,12 @@
     {
       "id": "fund-current",
       "status": "IMPLEMENTED",
-      "summary": "估值市值为确认份额乘同份额 NAV，浮动盈亏为市值减账面成本。汇总收益率为汇总盈亏除以汇总成本，零成本无定义。录入成本按平台市值减带符号盈亏，以整数分推算，须为非负的有符号 64 位分值。旧请求可仅提供成本，兼报平台值时须一致。运作费已计入 NAV。此收益口径限于当前持仓。",
+      "summary": "估值市值为确认份额乘同份额 NAV，浮动盈亏为市值减账面成本。汇总收益率为汇总盈亏除以汇总成本，零成本无定义。录入成本按平台市值减带符号盈亏，以整数分推算，须为非负的有符号 64 位分值。旧请求可仅提供成本，兼报平台值时须一致。运作费已计入 NAV。此收益口径限于当前持仓。 历史校对绑定所选业务日的冻结估值、当日份额及净值；完整留存模拟、实际及差额，回溯记录不覆盖当前持仓。",
       "refs": [
         "backend/pam/accounts/funds.py",
         "backend/pam/accounts/fund_reconciliation.py",
-        "backend/pam/calculation/fund_summary.py"
+        "backend/pam/calculation/fund_summary.py",
+        "backend/pam/accounts/dated_fund_checks.py"
       ]
     },
     {
@@ -43,12 +44,13 @@
     {
       "id": "cash-facts",
       "status": "IMPLEMENTED",
-      "summary": "余额校对使用明确业务日期与当月工资已包含/尚未包含状态，未知不自动认作已到账；日期不早于上次且不晚于今天，跨月重置工资状态。正式原子命令建立账户修订、差额现金事件及财务状态，不改旧事实。定投模拟先扣现金，确认/取消仅处理一次；不要求另填手动收支。 UI会区分账户校对快照与账本可用现金；差异只提示完整校对，不自动摊分或改历史。",
+      "summary": "余额校对使用明确业务日期与当月工资已包含/尚未包含状态，未知不自动认作已到账；日期不早于上次且不晚于今天，跨月重置工资状态。正式原子命令建立账户修订、差额现金事件及财务状态，不改旧事实。定投模拟先扣现金，确认/取消仅处理一次；不要求另填手动收支。 UI会区分账户校对快照与账本可用现金；差异只提示完整校对，不自动摊分或改历史。 同时核对多个既有账户，保存实际明细；可用现金取账面合计减本月尚未扣除的固定支出和定投。同笔支出依关联流水或余额校对证据去重，缺依据显示未知。",
       "refs": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
+        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
+        "backend/pam/accounts/monthly_expenses.py"
       ]
     },
     {
@@ -118,10 +120,11 @@
     {
       "id": "liability-forecast",
       "status": "IMPLEMENTED",
-      "summary": "个人负债与预算使用同批不可变输入。仅选现金和债券自然回款，月初预占生活费和剩余定投，同日先还后收，扣除已确认票息。新偿债预测捕获到达发薪日前可使用计划工资，发薪日已过且本月工资未计入余额时不给当期工资虚构到账日。V2 开账使用已核实可用余额及实际固定支出，独立于未确认的股票/黄金/债券持仓。已入账工资不再预测，后续余额校对不抹掉到账事实。已归档持仓可用截止日内的签名修订链证明已结算现金，未核对实际交易仍带原因保持未知。历史捕获按原版本重放。",
+      "summary": "个人负债与预算使用同批不可变输入。仅选现金和债券自然回款，月初预占生活费和剩余定投，同日先还后收，扣除已确认票息。新偿债预测捕获到达发薪日前可使用计划工资，发薪日已过且本月工资未计入余额时不给当期工资虚构到账日。V2 开账使用已核实可用余额及实际固定支出，独立于未确认的股票/黄金/债券持仓。已入账工资不再预测，后续余额校对不抹掉到账事实。已归档持仓可用截止日内的签名修订链证明已结算现金，未核对实际交易仍带原因保持未知。历史捕获按原版本重放。 等额本息、等额本金、按月付息到期还本及合同逐期还款冻结到日期、本金和利息；净资产扣未偿本金，覆盖使用当期应还本息。超出浏览器安全整数的分值以十进制文本传输。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
-        "backend/pam/calculation/liabilities.py"
+        "backend/pam/calculation/liabilities.py",
+        "backend/pam/accounts/installments.py"
       ]
     },
     {
@@ -135,11 +138,12 @@
     {
       "id": "report-comparison",
       "status": "IMPLEMENTED",
-      "summary": "标普/纳指人民币份额以同期国内净增长减去汇率折算后的VOO/QQQM NAV总回报。红利按各跟踪指数和共同基准比较。完整期间未覆盖和报告版式待解析分别留证，有效份额独立发布。黄金按合同披露的基准收益率和统一Au99.99人民币收盘收益率分别计算百分点差；共同基准用于横向相对表现，跨标的不能据此评定跟踪准确度。最新已取得季度/年度各一期，缺数据明确标注。",
+      "summary": "标普/纳指人民币份额以同期国内净增长减去汇率折算后的VOO/QQQM NAV总回报。红利按各跟踪指数和共同基准比较。完整期间未覆盖和报告版式待解析分别留证，有效份额独立发布。黄金按合同披露的基准收益率和统一Au99.99人民币收盘收益率分别计算百分点差；共同基准用于横向相对表现，跨标的不能据此评定跟踪准确度。最新已取得季度/年度各一期，缺数据明确标注。 月度、半年度和年度比较只取所属账户且在报告冻结时已有的期初、期末原件，列示四类资产、现金流与余额差额。未归因的市值变化单列；缺资料不填零。",
       "refs": [
         "backend/pam/market/fund_return_bundle.py",
         "backend/pam/market/dividend_return_store.py",
-        "backend/pam/market/gold_store.py"
+        "backend/pam/market/gold_store.py",
+        "backend/pam/history/period_review.py"
       ]
     },
     {
@@ -184,12 +188,13 @@
     {
       "id": "dca-accrual-v1",
       "status": "IMPLEMENTED",
-      "summary": "每日定投关闭日累计到首个已核实开放日，按合并后金额定适用费率；开放工作日计划只在开放日申请。真实估值按cutoff冻结日历，预算依启用计划而非手填，跨月预占与已结算不重复；未知费用/限额/权限/日历不假定成功。渠道直销默认0；第三方为官方适用费率×折数/10。",
+      "summary": "每日定投关闭日累计到首个已核实开放日，按合并后金额定适用费率；开放工作日计划只在开放日申请。真实估值按cutoff冻结日历，预算依启用计划而非手填，跨月预占与已结算不重复；未知费用/限额/权限/日历不假定成功。渠道直销默认0；第三方为官方适用费率×折数/10。 跨月顺延按应计月份留存预留；延长预测范围不改变当月可用余额。美指公告每日五槽，最新有效证据逐份额生效，过期暂停该份额的新模拟，已申请结算沿用原依据。",
       "refs": [
         "backend/pam/accounts/dca_schedule.py",
         "backend/pam/market/calendar_runtime.py",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
+        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
+        "backend/pam/market/announcement_checks.py"
       ]
     },
     {
@@ -227,11 +232,12 @@
     {
       "id": "scheduled-active-nav",
       "status": "IMPLEMENTED",
-      "summary": "定时净值与独立估值共同按非零持仓、在途、启用定投及未核对模拟申购取精确份额。红利、黄金候选资料低频复核。已确认零份额且无在途时市值为零，缺失历史净值保持未知；旧批次按原口径回放。11 月 14 日首个基金窗口覆盖 4 只活跃基金，新增 3 只净值，复核 1 只。",
+      "summary": "定时净值与独立估值共同按非零持仓、在途、启用定投及未核对模拟申购取精确份额。红利、黄金候选资料低频复核。已确认零份额且无在途时市值为零，缺失历史净值保持未知；旧批次按原口径回放。11 月 14 日首个基金窗口覆盖 4 只活跃基金，新增 3 只净值，复核 1 只。 资料周频与交易费率月频各自有证据；五类日历区分市场开闭与发布源，未绑定的黄金境外市场保持未知。",
       "refs": [
         "backend/pam/market/nav_collection_scope.py",
         "backend/pam/market/fund_live_collectors.py",
-        "docs/evidence/active-nav-collection-release-20261114.json"
+        "docs/evidence/active-nav-collection-release-20261114.json",
+        "backend/pam/jobs/weekly_fund_policy.py"
       ]
     }
   ]

@@ -1,6 +1,6 @@
 """One lease owner supervises isolated, fenced job attempts; no global work queue."""
 from contextlib import nullcontext
-from datetime import timedelta
+from datetime import datetime,timedelta
 import json,os,sys,threading,time
 from uuid import UUID
 from django.db import connection,connections,OperationalError
@@ -42,7 +42,20 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         self._calendar_epoch=None
 
     def _next_calendar_slot(self,lane,after):
-        try:return next_slot(lane,after)
+        from . import weekly_fund_policy as weekly
+        bound = weekly.enabled() and lane in {JOB_LANES[job] for job in weekly.BOUND | weekly.EXTRA.keys()}
+        try:
+            if bound:
+                after = max(after,datetime.fromisoformat(weekly._value['effective_from_utc']))
+            slot = next_slot(lane,after)
+            if lane in weekly.HOURS and weekly.active_at(slot):
+                start, end = weekly.week_bounds(slot)
+                job = next(job for job, key in JOB_LANES.items() if key == lane)
+                spent = JobRun.objects.filter(definition__job_key=job,version_bindings__has_key=weekly.KEY,
+                    scheduled_slot__gte=start, scheduled_slot__lt=end).exists()
+                if spent:
+                    slot = next_slot(lane,end.astimezone(slot.tzinfo))
+            return None if bound and slot >= scope.TRIAL_END else slot
         except ValueError as exc:
             if str(exc)!='COLLECTION_CALENDAR_UNCOVERED':raise
             return None
@@ -52,7 +65,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
         if not calendar_scope.enabled():return
         epoch=calendar_runtime.epoch()
         if self._calendar_epoch==epoch:return
-        affected={'bond-quote-refresh','yield-curve-refresh','dividend-nav-refresh',
+        affected={'fund-universe-refresh','dividend-metadata-refresh','gold-metadata-refresh','bond-quote-refresh','yield-curve-refresh','dividend-nav-refresh',
             'dividend-fee-refresh','dividend-return-refresh','gold-fee-refresh'}
         for job in JobDefinition.objects.filter(enabled=True,job_key__in=affected):
             previous=job.next_slot

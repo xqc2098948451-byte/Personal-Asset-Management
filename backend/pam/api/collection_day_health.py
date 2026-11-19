@@ -63,6 +63,11 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
     value['continuing'] = bool(not recovery_unknown and (failed or incomplete or unresolved) and stamp and
         stamp.astimezone(schedule.SHANGHAI).date() < day)
     try:
+        from pam.jobs import weekly_fund_policy as weekly
+        if lane in weekly.HOURS and weekly.active_at(at):
+            first,unknown = schedule.weekly_calendar(lane,day)
+            if first is None and unknown:
+                return {**value,'reason':'TODAY_CALENDAR_UNAVAILABLE'}
         if not _calendar_known(lane, day):
             return {**value, 'reason': 'TODAY_CALENDAR_UNAVAILABLE'}
         midnight = datetime.combine(day, time(), schedule.SHANGHAI)
@@ -73,6 +78,9 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
     except (DatabaseError, ValueError, TypeError, KeyError):
         return {**value, 'reason': 'TODAY_SCHEDULE_UNAVAILABLE'}
     if not windows:
+        if lane in weekly.HOURS and weekly.active_at(at):
+            first,unknown = schedule.weekly_calendar(lane,day,whole_week=True)
+            value['reason'] = 'WEEKLY_FUND_NO_OPEN_DAY' if first is None and not unknown else 'WEEKLY_FUND_NO_SLOT_TODAY'
         return {**value, 'phase': 'NOT_DUE', 'status': 'FAILED' if failed else 'NOT_DUE'}
     due = [(start, end) for start, end in windows if start <= at]
     value['next_start'] = next((start for start, _ in windows if start > at), None)
@@ -84,8 +92,14 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
                  phase='WITHIN' if at < end else 'BETWEEN' if value['next_start'] else 'AFTER')
     same_slot = scheduled == start
     if (same_slot and run is not None and run.scheduled_slot == start and run.status == 'SUCCEEDED'
-            and row.get('reason') in ('CALENDAR_NO_CHECK_DUE', 'NO_ACTIVE_NAV_TARGETS')):
+            and row.get('reason') in ('CALENDAR_NO_CHECK_DUE', 'NO_ACTIVE_NAV_TARGETS', 'NAV_MARKET_CLOSED')):
         return {**value, 'status': 'NOT_DUE', 'reason': row['reason']}
+    if same_slot and row.get('reason') in ('NAV_SOURCE_UNMAPPED','NAV_CALENDAR_UNKNOWN'):
+        return {**value,'status':'UNKNOWN','reason':row['reason']}
+    covered_month = (row.get('verified_fee_month') == day.strftime('%Y-%m') and lane.endswith('-fees')
+                     and row['status'] in ('CHANGED','UNCHANGED') and not unresolved)
+    if covered_month and run is not None and run.scheduled_slot == start and run.status == 'SKIPPED':
+        return {**value,'status':'NOT_DUE','reason':'FEE_MONTH_VERIFIED'}
     if run is not None and run.scheduled_slot == start:
         if run.status == 'FAILED':
             status = 'FAILED'
@@ -100,6 +114,9 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
         status = 'COMPLETED'
     elif failed:
         status = 'FAILED'
+    elif covered_month:
+        status = 'NOT_DUE'
+        value['reason'] = 'FEE_MONTH_VERIFIED'
     elif at >= end:
         status = 'OVERDUE'
     else:

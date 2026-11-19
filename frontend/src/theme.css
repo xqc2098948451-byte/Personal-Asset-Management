@@ -1,8 +1,8 @@
 /* MagicPath editorial C: visual tokens only, shared by page and teleported forms. */
 :root {
   --pam-font: Inter, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-  --pam-page: #f2f1ed;
-  --pam-paper: #f7f6f2;
+  --pam-page: #faf9f6;
+  --pam-paper: #f2f1ed;
   --pam-surface: #fbfaf7;
   --pam-inset: #eeece6;
   --pam-ink: #17191d;
@@ -10,10 +10,10 @@
   --pam-muted: #626770;
   --pam-border: #d8d6cf;
   --pam-border-soft: #e5e2dc;
-  --pam-accent: #2559ff;
-  --pam-link: #1c4fc4;
-  --pam-accent-soft: #eaf1ff;
-  --pam-accent-border: #bdcdf6;
+  --pam-accent: #50695c;
+  --pam-link: #345949;
+  --pam-accent-soft: #e8ede8;
+  --pam-accent-border: #c9d4cb;
   --pam-success: #1d7653;
   --pam-success-soft: #eaf5ef;
   --pam-success-border: #b8d9c8;

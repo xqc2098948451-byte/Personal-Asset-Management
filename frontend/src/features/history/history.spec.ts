@@ -42,7 +42,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
   })
   it('renders all three history classes, frozen metrics, unavailable fields and original strategy', async () => {
     const w = mountPage(); await monthly(w)
-    for (const text of ['月度快照', '半年再平衡报告', '年度报告', '总资产', '债券 YTM', 'DV01', '权益内部比例', '长期目标', '原件完整性', '精确重放', '证据文件', '历史策略', '2026-10-31']) expect(w.text()).toContain(text)
+    for (const text of ['月度报告', '半年度报告', '年度报告', '总资产', '债券 YTM', 'DV01', '权益内部比例', '长期目标', '原件完整性', '精确重放', '证据文件', '历史策略', '2026-10-31']) expect(w.text()).toContain(text)
     expect(w.text()).toContain(wire.history.snapshot_original.data.original_hash)
     expect(w.text()).toContain('历史未保存该指标')
     expect(w.text()).not.toContain('功能尚未开放'); w.unmount()
@@ -120,7 +120,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
   })
   it('invalidates in-flight detail after logout and does not persist financial data', async () => {
     let finish!: (value: unknown) => void
-    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const w = mountPage(transport({ [path]: () => new Promise(resolve => { finish = resolve }) })); await monthly(w)
     api.state.sessionEpoch++; api.state.authenticated = false; finish(wire.history.snapshot_original); await flushPromises()
     expect(w.find('[data-effective-hash]').exists()).toBe(false); expect(localStorage.length + sessionStorage.length).toBe(0); w.unmount()
@@ -131,7 +131,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     first.data.amendment_pagination = { limit: 50, offset: 0, count: 51 }
     second.data.mode = 'ORIGINAL'; second.data.effective_hash = second.data.original_hash; second.data.effective = clone(wire.history.snapshot_original.data.effective)
     second.data.amendment_pagination = { limit: 50, offset: 50, count: 51 }; second.data.amendment_chain[0]!.reason = '第五十一条明确来源'
-    const base = `/api/v1/history/snapshots/${first.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=`
+    const base = `/api/v1/history/snapshots/${first.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=`
     const client = transport({ [base + '0']: first, [base + '50']: second }), w = mountPage(client); await monthly(w)
     await w.get('[aria-label="下一页更正链"]').trigger('click'); await flushPromises()
     expect(w.text()).toContain('第五十一条明确来源'); expect(w.text()).toContain('当前偏移 50')
@@ -147,7 +147,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     const saved = clone(wire.history.snapshot_original)
     saved.data.effective.data_status = status; saved.data.original.payload.data_status = status
     saved.data.effective.investment_risk_status = 'RED'; saved.data.original.payload.investment_risk_status = 'RED'
-    const base = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const base = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const w = mountPage(transport({ [base]: saved })); await monthly(w)
     expect(w.text()).toContain(status === 'STALE' ? '数据陈旧' : '数据冲突'); expect(w.text()).toContain('需人工检查'); expect(w.text()).toContain('历史未知与不可评估'); expect(w.text()).toContain('2026-10-31'); w.unmount()
   })
@@ -155,7 +155,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     const saved = clone(wire.history.snapshot_original)
     if (scenario === 'hash') saved.data.original_hash = 'a'.repeat(64)
     else saved.data.effective.publication!.metrics[0]!.value = 'NaN'
-    const path = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const path = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const w = mountPage(transport({ [path]: saved })); await monthly(w)
     expect(w.text()).toContain('返回数据不符合已发布合同'); expect(w.find('[data-effective-hash]').exists()).toBe(false); w.unmount()
   })
@@ -178,7 +178,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     api.state.sessionEpoch++; api.state.authenticated = false; first.unmount()
     api.state.authenticated = true
     let finish!: (value: unknown) => void
-    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const client = transport({ [path]: () => new Promise(resolve => { finish = resolve }) }), restored = mountPage(client); await flushPromises()
     expect(restored.text()).toContain('已恢复未提交更正草稿'); expect(restored.find('[data-commit]').exists()).toBe(false)
     expect(client.calls.filter(c => c.path.endsWith('/preview/'))).toHaveLength(0)
@@ -210,7 +210,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
       bindings['2026-10']!.id = '00000000-0000-0000-0000-000000000001'
       changed.data.effective.strategy!.id = bindings['2026-10']!.id; changed.data.original.payload.strategy!.id = bindings['2026-10']!.id
     }
-    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const client = transport({ [path]: changed }), restored = mountPage(client); await flushPromises()
     expect(restored.text()).toContain('已恢复未提交更正草稿'); expect(restored.find('[data-preview]').exists()).toBe(false)
     expect(client.calls.some(c => c.options?.method === 'POST')).toBe(false)

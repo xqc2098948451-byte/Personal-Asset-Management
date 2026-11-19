@@ -33,12 +33,12 @@ export type CarrySelection = { holding_id: string; confirmation_id: string; incl
   { position_id: string; confirmation_id: string }
 export interface ManualCandidate {
   schema_version: 1; module: ManualModule; period: string; as_of: string;
-  changes: ManualChange[]; carry_forward: CarrySelection[]; dca_changes: DcaChange[]
+  fund_check_basis?: string; changes: ManualChange[]; carry_forward: CarrySelection[]; dca_changes: DcaChange[]
 }
 export type Fact = Record<string, unknown> & { revision_id: string; confirmation_id: string; as_of_date: string;
   holding_id?: string; position_id?: string; archived?: boolean }
 export interface ConfirmationRecord {
-  id: string; module: ManualModule; period: string; as_of_date: string; confirmed_at: string;
+  historical_only?: boolean; id: string; module: ManualModule; period: string; as_of_date: string; confirmed_at: string;
   preview_id: string; content_hash: string; published_generation: number
 }
 export type BaseRevisions = Record<string, { holding_revision: string | null; dca_revision: string | null } | { cash_revision: string }>
@@ -56,6 +56,7 @@ export type ChangeSummary = Record<string, Array<{ holding_id?: string; plan_id?
   operation: string; old: Record<string, unknown> | null; new: Record<string, unknown> | null; carry_forward?: boolean }>>
 export interface ConfirmationPreview extends PreviewRequest {
   candidate: ManualCandidate
+  fund_check?: { mode: 'HISTORICAL' | 'CURRENT'; comparison: import('../settings/fund-checks').FundCheck['comparison'] }
   preview_id: string; content_hash: string; preview_binding: string; expires_at: number;
   change_summary: ChangeSummary; high_impact: Array<{ reason: string; holding_id?: string; position_id?: string }>;
   challenge: string | null

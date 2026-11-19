@@ -10,7 +10,8 @@ SHANGHAI=ZoneInfo('Asia/Shanghai')
 FUND_LANES=('fund-nav','fund-metadata','fund-announcements','fund-fees','dividend-nav','dividend-fees')
 REFERENCE_LANES=('SP500','NASDAQ100','SGE_AU9999','XAU_CFD')
 GOLD_LANES=('gold-nav','gold-fees','gold-returns')
-LANES=FUND_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar')+REFERENCE_LANES+GOLD_LANES
+WEEKLY_LANES=('dividend-metadata','gold-metadata')
+LANES=FUND_LANES+WEEKLY_LANES+('abc-bond','yield-curve','valuation','fund-returns','dividend-returns','calendar')+REFERENCE_LANES+GOLD_LANES
 JOB_LANES={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
     'purchase-constraint-refresh':'fund-announcements','fund-product-summary-refresh':'fund-fees',
     'dividend-nav-refresh':'dividend-nav','dividend-fee-refresh':'dividend-fees',
@@ -34,13 +35,40 @@ def dividend_report_due(day,*,at=None):
     return False
 
 
+JOB_LANES.update({'dividend-metadata-refresh':'dividend-metadata','gold-metadata-refresh':'gold-metadata'})
 JOB_LANES.update({'gold-nav-refresh':'gold-nav','gold-fee-refresh':'gold-fees','gold-return-refresh':'gold-returns'})
+
+
+def weekly_calendar(lane, day, *, whole_week=False):
+    '''First confirmed open day of this Beijing week after activation.'''
+    from . import weekly_fund_policy as weekly
+    monday = day - timedelta(days=day.weekday())
+    end = monday + timedelta(days=6) if whole_week else day
+    unknown = False
+    for offset in range((end-monday).days + 1):
+        value = monday + timedelta(days=offset)
+        candidate = datetime.combine(value,time(weekly.HOURS[lane]),SHANGHAI).astimezone(timezone.utc)
+        if weekly.active_at(candidate):
+            status = evaluate_calendar('cn_fund_subscription',value).status
+            if status=='OPEN':
+                return value,unknown
+            unknown |= status=='UNKNOWN'
+    return None,unknown
 
 
 def slots(lane: str, day: date) -> tuple[datetime,...]:
     if lane not in LANES or type(day)is not date:
         raise ValueError('COLLECTION_LANE_OR_DAY')
     start=datetime.combine(day,time(),tzinfo=SHANGHAI)
+    from . import weekly_fund_policy as weekly
+    if lane in weekly.HOURS:
+        hour = weekly.HOURS[lane]
+        candidate = (start + timedelta(hours=hour)).astimezone(timezone.utc)
+        if weekly.active_at(candidate):
+            first,_ = weekly_calendar(lane,day)
+            return (candidate,) if first == day else ()
+        if lane in WEEKLY_LANES:
+            return ()
     if lane in GOLD_LANES:
         from pam.market import gold_scope
         if not gold_scope.enabled():return ()

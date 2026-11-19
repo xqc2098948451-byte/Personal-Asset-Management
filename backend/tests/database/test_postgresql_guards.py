@@ -9,7 +9,7 @@ def test_postgresql_guard_inventory_rejects_changed_sqlite_source():
     from pam.core.postgresql_guards import _source_guards
 
     guards = _source_guards()
-    assert len(guards) == 684
+    assert len(guards) == 691
     with pytest.raises(ValueError, match="source trigger inventory differs"):
         _source_guards(guards[:-1])
     with pytest.raises(ValueError, match="source trigger inventory differs"):
@@ -19,7 +19,8 @@ def test_postgresql_guard_inventory_rejects_changed_sqlite_source():
 def test_postgresql_guard_inventory_rejects_different_sqlite_order(monkeypatch):
     from pam.core import postgresql_guards as guards
 
-    ordered = tuple(sorted(guards._source_guards(), key=lambda guard: guards._source_order()[guard[1]]))
+    ordered = tuple(sorted(guards._source_guards(),
+                           key=lambda guard: (guard[1] not in guards.DATED_OUTCOME_GUARDS, guards._source_order()[guard[1]])))
     monkeypatch.setattr(guards, "_normal_source", lambda sql: sql)
     assert guards._source_guards(ordered) == guards._source_guards()
     with pytest.raises(ValueError, match="source trigger order differs"):

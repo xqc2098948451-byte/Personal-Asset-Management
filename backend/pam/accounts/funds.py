@@ -116,6 +116,15 @@ def normalize_candidate(value, *, archive=False):
     keys = {"schema_version", "module", "period", "as_of", "changes", "carry_forward", "dca_changes"}
     if isinstance(value, dict) and 'cash_settlement' in value:
         keys.add('cash_settlement')
+    if isinstance(value, dict) and 'fund_check_basis' in value:
+        keys.add('fund_check_basis')
+        if (archive or value.get('module') not in FUND_MODULES or 'cash_settlement' in value
+                or not isinstance(value['fund_check_basis'], str) or not HASH.fullmatch(value['fund_check_basis'])
+                or not isinstance(value.get('changes'), list) or len(value['changes']) != 1
+                or not isinstance(value['changes'][0], dict) or value['changes'][0].get('operation') != 'REVISE'
+                or 'reported' not in value['changes'][0] or value.get('dca_changes') != [] or value.get('carry_forward') != []
+                or not isinstance(value.get('as_of'), str) or value.get('period') != value['as_of'][:7]):
+            raise ConfirmationError('INVALID_DATED_FUND_CHECK')
     exact_keys(value, keys)
     if type(value["schema_version"]) is not int or value["schema_version"] != 1:
         raise ConfirmationError()

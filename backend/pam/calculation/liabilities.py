@@ -20,7 +20,7 @@ def net_asset_amount(gross_minor,state):
 
 
 def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*,settled_coupons=(),dca_budget=None,
-                         policy=POLICY, salary_in_cash_book=False, cash_unavailable_reason=None):
+                         policy=POLICY, salary_in_cash_book=False, cash_unavailable_reason=None, cash_budget=None):
     if policy not in (None, PREVIOUS_POLICY, POLICY):
         raise ValueError('LIABILITY_FORECAST_POLICY')
     if state is None:
@@ -50,15 +50,17 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*
     pending=[]
     for debt in state['liabilities']:
         for n in range(debt['paid_count'],debt['count']):
-            due=add_months(date.fromisoformat(debt['first_due']),n)
-            pending.append((max(as_of,due),0,debt['payment_minor'],debt,due))
+            row = debt['schedule']['rows'][n] if 'schedule' in debt else None
+            due = date.fromisoformat(row['date']) if row else add_months(date.fromisoformat(debt['first_due']),n)
+            amount = row['principal_minor'] + row['interest_minor'] if row else debt['payment_minor']
+            pending.append((max(as_of,due),0,amount,debt,due))
     if not pending:
         return dict(state='READY',reason=None,payments=[],outstanding_principal_minor=principal,
             basis='CONTRACTUAL_DATES_CONSERVATIVE_NO_REINVESTMENT')
     end=max(item[0] for item in pending)
     balance=cash_balance if state['include_cash'] else 0
     # Current month is intentionally reserved in full; remaining DCA avoids double debit.
-    balance-=fixed_expense+state['remaining_dca_minor']
+    balance-=(cash_budget['remaining_fixed_minor'] if cash_budget else fixed_expense)+state['remaining_dca_minor']
     events=list(pending)
     month=as_of.replace(day=1)
     while month<=end:
@@ -95,10 +97,12 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*
         if priority!=0:
             balance+=sum(item[2] for item in batch)
             continue
-        total=sum(item[2] for item in batch);gap=max(0,total-balance)
+        total=sum(item[2] for item in batch)
+        available=max(0,balance) if cash_budget else balance
+        gap=max(0,total-available)
         for _,_,amount,debt,due in sorted(batch,key=lambda e:e[3]['id']):
             results.append(dict(id=debt['id'],name=debt['name'],date=due.isoformat(),overdue=due<as_of,
-                amount_minor=amount,available_before_minor=balance,shortfall_minor=gap,
+                amount_minor=amount,available_before_minor=available,shortfall_minor=gap,
                 same_day_total_minor=total,same_day_count=len(batch)))
         balance-=total  # One shared funding check, no ID-based payment priority.
     return dict(state='READY',reason=None,payments=results,outstanding_principal_minor=principal,

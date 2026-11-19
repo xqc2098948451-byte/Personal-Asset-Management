@@ -2,6 +2,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { ElDrawer } from 'element-plus'
 import ChangePreview from './ChangePreview.vue'
+import DatedFundCheck from './DatedFundCheck.vue'
 import HighImpactDialog from './HighImpactDialog.vue'
 import ManualFactFields from './ManualFactFields.vue'
 import DcaPurchaseFields from './DcaPurchaseFields.vue'
@@ -10,7 +11,7 @@ import { ManualSession } from './state'
 import type { PendingManualOperation } from './state'
 import type { FactReceipt } from '../read/pending-receipts'
 import { copy, dcaIdentity, facts, identity } from './types'
-import type { CashKind, ChangeSummary, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
+import type { CashKind, ChangeSummary, InTransit, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
 import './manual.css'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
@@ -24,6 +25,47 @@ const selectedDcaHolding = ref('')
 const blockedAction = ref(false)
 const state = computed(() => session.value?.state)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
+const datedId = computed(() => (props.module === 'gold' || props.module === 'equity') && props.initialAction?.kind === 'holding-edit'
+  ? props.initialAction.holdingId : null)
+const basis = ref<string | null>(null)
+const dateReload = ref(0)
+function useLatest() { session.value?.useLatestBaseline(); dateReload.value++ }
+const datedEntry = computed(() => {
+  const entry = datedId.value ? state.value?.entryInputs[datedId.value] : null
+  return entry?.kind === 'FUND_REPORTED_VALUE' ? entry : null
+})
+function setBasis(hash: string | null, transit?: InTransit) {
+  basis.value = hash
+  const change = state.value?.draft.changes[0]
+  if (hash && transit && change && 'in_transit' in change && JSON.stringify(change.in_transit) !== JSON.stringify(transit)
+      && state.value?.phase === 'editing') {
+    change.in_transit = copy(transit)
+    session.value?.changed()
+  }
+}
+function changeDate(event: Event) {
+  const day = (event.target as HTMLInputElement).value, target = session.value
+  if (!target || day === target.state.draft.as_of) return
+  target.edit(draft => {
+    draft.as_of = day
+    if (!datedId.value) return
+    basis.value = null
+    const change = draft.changes[0]
+    if (change && 'units' in change) change.units.value = ''
+    target.state.entryInputs[datedId.value] = { kind: 'FUND_REPORTED_VALUE', reportedValue: '', reportedProfit: '' }
+  })
+}
+function useValues(units: string, market: string, profit: string, nav: string | null) {
+  const target = session.value, change = target?.state.draft.changes[0]
+  if (locked.value || !target || !change || !('units' in change) || !datedEntry.value) return
+  change.units.value = units
+  Object.assign(datedEntry.value, { reportedValue: market, reportedProfit: profit, navDate: nav ?? '' })
+  target.changed()
+}
+function prepare() {
+  if (datedId.value && !basis.value) return
+  return session.value?.preparePreview(datedId.value ? basis.value! : undefined)
+}
 const current = computed(() => state.value?.context ? facts(state.value.context) : [])
 const eligibleDcaHoldings = computed(() => current.value.filter(row => !row.archived && row.holding_id &&
   !state.value?.context?.dca_plans?.some(plan => plan.holding_id === row.holding_id || plan.fund_code === row.fund_code)))
@@ -134,13 +176,14 @@ watch(() => state.value?.saved?.id, id => {
   if (!id || !saved || !state.value) return
   const affected = [...state.value.draft.changes.map(change => labels.value[identity(change)] ?? identity(change)),
     ...state.value.draft.dca_changes.map(plan => labels.value[dcaIdentity(plan)] ?? dcaCode(plan))].filter(Boolean)
-  emit('recorded', { ...saved, description: `${drawerTitle.value}${affected.length ? ` · ${[...new Set(affected)].join('、')}` : ''}` })
+  if (!saved.historical_only) emit('recorded', { ...saved, description: `${drawerTitle.value}${affected.length ? ` · ${[...new Set(affected)].join('、')}` : ''}` })
   emit('saved', id)
 })
 function rowId(row: Fact) { return row.holding_id ?? row.position_id ?? '' }
 function rowTitle(row: Fact) { return String(row.fund_code ?? row.bond_code ?? cashNames[row.cash_kind as CashKind] ?? rowId(row)) }
 const drawerTitle = computed(() => {
   const action = props.initialAction
+  if (datedId.value) return `${titles[props.module]} · 校对持仓`
   if (props.module === 'cash' && action?.kind === 'holding-edit') {
     const row = current.value.find(item => rowId(item) === action.holdingId)
     const name = row ? cashNames[row.cash_kind as CashKind] : undefined
@@ -225,9 +268,12 @@ function dcaCode(plan: DcaChange): string {
         所选记录已变化，请刷新页面后重新操作。
       </p>
       <p v-if="state.saved">本次确认：{{ state.saved.confirmed_at }}；事实截至 {{ state.saved.as_of_date }}。</p>
-      <form v-if="!state.saved" @submit.prevent="session.preparePreview()">
+      <DatedFundCheck v-if="datedId && state.context && datedEntry" :key="datedId" :holding-id="datedId" :as-of="state.draft.as_of"
+        :nav-date="datedEntry.navDate" :generation="state.context.data_generation" :reload="dateReload" :transport="transport" :preview="state.preview" :saved="state.saved?.id"
+        @basis="setBasis" @use="useValues" />
+      <form v-if="!state.saved" @submit.prevent="prepare">
         <fieldset :disabled="locked"><legend v-if="!initialAction">本次 {{ period }} 确认</legend>
-          <label class="manual-date">{{ initialAction ? '事实截至日期' : '本模块事实截至日期' }}<input v-model="state.draft.as_of" type="date" aria-label="本模块事实截至日期" required @input="session.changed()"></label>
+          <label class="manual-date">{{ initialAction ? '事实截至日期' : '本模块事实截至日期' }}<input :value="state.draft.as_of" type="date" aria-label="本模块事实截至日期" required @input="changeDate"></label>
           <p v-if="archiveHoldingId" class="manual-message">归档将保留历史事实，并停用该持仓的当前定投计划；不产生卖出成交或现金收入。</p>
           <template v-else>
             <div v-if="initialAction?.kind === 'dca-add'" class="manual-dca-select">
@@ -283,14 +329,14 @@ function dcaCode(plan: DcaChange): string {
             </section>
           </template>
         </fieldset>
-        <button v-if="state.phase !== 'saved'" type="submit" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady" class="manual-primary">预览变更</button>
+        <button v-if="state.phase !== 'saved'" type="submit" :disabled="locked || !state.context || !focusedDraftAvailable || !purchaseReady || (!!datedId && !basis)" class="manual-primary">预览变更</button>
       </form>
       <section v-if="state.latestContext" class="manual-conflict"><h3>最新事实已变化，草稿未覆盖</h3>
         <ChangePreview :summary="conflictSummary" :labels="labels" title="当前草稿与最新事实比较" />
-        <button type="button" :disabled="state.busy" @click="session.useLatestBaseline()">保留草稿值，采用最新事实基线重新预览</button>
+        <button type="button" :disabled="state.busy" @click="useLatest">保留草稿值，采用最新事实基线重新预览</button>
       </section>
       <button v-else-if="state.phase === 'conflict'" type="button" :disabled="state.busy" @click="session.load()">重试读取最新事实以比较</button>
-      <ChangePreview v-if="state.preview" :preview="state.preview" :labels="labels" />
+      <ChangePreview v-if="state.preview && state.preview.fund_check?.mode !== 'HISTORICAL'" :preview="state.preview" :labels="labels" />
       <button v-if="state.phase === 'uncertain'" type="button" :disabled="state.busy" @click="session.retrySave()">{{ state.queryOnly ? '查询保存结果（预览已过期，结果仍未知）' : '查询保存结果，再使用相同操作重试' }}</button>
       <button v-if="state.phase !== 'saved' && (!initialAction || state.preview)" type="button" class="manual-primary" :disabled="!state.preview || locked" @click="session.requestSave()">确认保存</button>
       <HighImpactDialog v-if="state.phase === 'high-impact' && state.preview" :model-value="true" :preview="state.preview" :labels="labels"

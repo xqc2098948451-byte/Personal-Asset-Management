@@ -57,10 +57,13 @@ def install(delegate,outer_command):
         if fund_return_scope.enabled(profile):
             from .fund_returns import return_handler
             handlers[fund_return_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,return_handler(profile))
+        from . import weekly_fund_policy as weekly
         from pam.market import dividend_live_scope
         if dividend_live_scope.enabled(profile):
             from .dividend_nav import dividend_nav_handler
             handlers[dividend_live_scope.JOB_KEY]=trial_runtime.source_batch_handler(profile,dividend_nav_handler(profile))
+            if weekly.enabled():
+                handlers['dividend-metadata-refresh']=trial_runtime.source_batch_handler(profile,dividend_nav_handler(profile,metadata=True))
         from pam.market import dividend_return_scope
         if dividend_return_scope.enabled(profile):
             from .dividend_returns import dividend_return_handler
@@ -76,8 +79,11 @@ def install(delegate,outer_command):
         from pam.market import gold_scope
         if gold_scope.enabled(profile):
             from .gold import gold_handler
-            for key in gold_scope.JOB_KEYS:
+            for key in (*gold_scope.JOB_KEYS, *(('gold-metadata-refresh',) if weekly.enabled() else ())):
                 handlers[key]=trial_runtime.source_batch_handler(profile,gold_handler(profile,key))
+        if weekly.suspended():
+            for key in weekly.BOUND | weekly.EXTRA.keys():
+                handlers.pop(key,None)
         return handlers
     delegate.build_handlers=build
     trial_runtime.TrialSchedulerRuntime=IndependentSchedulerRuntime

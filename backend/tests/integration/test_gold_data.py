@@ -594,3 +594,23 @@ def test_profile_a_b_a_reversion_uses_forward_revision_even_when_a_original_is_i
     first.clean()
     assert replay_revision(first, env['store'].read) == legacy
     assert replay_revision(final, env['store'].read) == a
+
+
+def test_split_gold_detail_updates_only_weekly_profile_or_selected_nav(env,monkeypatch):
+    from pam.market import gold_collectors
+    from pam.market.gold_data_models import GoldFundDataRevision
+    from pam.market.models import Observation
+    from pam.market.http import PublicResponse
+    setup_collection(monkeypatch,'000307')
+    calls=[]
+    class Reader:
+        def get(self,request,*,guard):
+            guard();calls.append(request.code)
+            return PublicResponse((FIXTURES/'000307.html').read_bytes(),{'content-type':'text/html'},
+                                  request.url.replace('https:', 'http:'), SLOT)
+    args=dict(slot=SLOT,store=env['store'],owners=env['owners'],guard=lambda:None,
+              write_guard=lambda:None,transport=Reader())
+    assert gold_collectors.run_nav(**args,work='nav',selected_codes={'000307'})['attempted'] == 0
+    assert not calls and not GoldFundDataRevision.objects.exists()
+    assert gold_collectors.run_nav(**args,work='metadata')['profiles'] == 1
+    assert calls == ['000307'] and not Observation.objects.exists()

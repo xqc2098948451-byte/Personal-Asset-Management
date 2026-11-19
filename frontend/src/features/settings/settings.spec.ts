@@ -13,10 +13,30 @@ describe('WU038 typed system health/settings', () => {
       scheduled_slot: '2026-11-06T10:00:00Z', next_slot: '2026-11-06T11:00:00Z', checked_at: '2026-11-06T10:02:00Z',
       business_date: '2026-11-05', reason: null }] })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
-    expect(w.text()).toContain('其他采集项目')
+    expect(w.text()).toContain('采集计划')
     expect(w.text()).toContain('已检查，未变化')
     expect(w.get('[aria-label="独立采集计划"]').text()).toContain('2026-11-05')
     w.unmount()
+  })
+  it('filters configured jobs by both fund group and frequency and retains independent dates', async () => {
+    const health = clone(wire.assets.health)
+    const entry = { status: 'UNCHANGED', scheduled_slot: null, next_slot: null, checked_at: null, reason: null }
+    Object.assign(health.data.collectors, { lanes: [
+      { ...entry, lane: 'ann-sp', name: '标普公告', groups: ['SP500'], frequency: 'DAILY', business_date: '2026-11-05' },
+      { ...entry, lane: 'ann-nas', name: '纳指公告', groups: ['NASDAQ100'], frequency: 'DAILY', business_date: '2026-11-04' },
+      { ...entry, lane: 'fund-metadata', name: '基金资料', groups: ['SP500','NASDAQ100'], frequency: 'WEEKLY', business_date: null },
+    ] })
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
+    await flushPromises()
+    const [frequency, group] = wrapper.findAll('.lane-filters select')
+    await group!.setValue('NASDAQ100')
+    await frequency!.setValue('DAILY')
+    const table = wrapper.get('[aria-label="独立采集计划"]')
+    expect(table.text()).toContain('纳指公告')
+    expect(table.text()).toContain('2026-11-04')
+    expect(table.text()).not.toContain('标普公告')
+    expect(table.text()).not.toContain('基金资料')
+    wrapper.unmount()
   })
   it('shows retained curve data and the rejected tenor separately from the complete benchmark date', async () => {
     const health = clone(wire.assets.health)

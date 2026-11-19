@@ -12,8 +12,7 @@ const kind = ref<ReturnKind>('quarter')
 </script>
 <template>
   <section class="common-card unified-fund-pool">
-    <h2>基金池</h2>
-    <div class="read-actions index-choices" role="group" aria-label="基金池指数范围"><span>投资方向</span><button type="button" :aria-pressed="bucket === 'sp500'" @click="bucket = 'sp500'">标普500</button><button type="button" :aria-pressed="bucket === 'nasdaq100'" @click="bucket = 'nasdaq100'">纳斯达克100</button><button type="button" :aria-pressed="bucket === 'dividend'" @click="bucket = 'dividend'">A股红利</button></div>
+    <div class="read-actions index-choices" role="group" aria-label="基金池指数范围"><button type="button" :aria-pressed="bucket === 'sp500'" @click="bucket = 'sp500'">标普500</button><button type="button" :aria-pressed="bucket === 'nasdaq100'" @click="bucket = 'nasdaq100'">纳斯达克100</button><button type="button" :aria-pressed="bucket === 'dividend'" @click="bucket = 'dividend'">A股红利</button></div>
     <UsFundPool v-if="bucket !== 'dividend'" :bucket="bucket" v-model:kind="kind" :transport="transport" :context="context" />
     <DividendResearch v-else v-model:kind="kind" :transport="transport" />
     <p class="fund-pool-note">综合费率按年展示，偏差以百分点展示；正值表示高于对应基准，负值表示低于对应基准。缺失数据以“—”显示。</p>

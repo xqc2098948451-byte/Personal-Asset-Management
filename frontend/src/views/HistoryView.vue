@@ -7,7 +7,7 @@ import ChartPanel from '../components/ChartPanel.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
-import { label, reason } from '../features/read/format'
+import { amount, explain, label, reason } from '../features/read/format'
 import HistorySnapshot from '../features/history/HistorySnapshot.vue'
 import { readCommit, readDetail, readIndex, readPreview, validId } from '../features/history/contracts'
 import type { Correction, CorrectionRequest, HistoryItem, Mode, Preview } from '../features/history/contracts'
@@ -20,10 +20,12 @@ const route = (item: HistoryItem) => `/api/v1/history/${item.artifact_kind === '
 const detail = useResource(async () => {
   const item = selected.value, viewMode = mode.value, ownOffset = chainOffset.value
   if (!item) return null
-  return readDetail(await client.request(`${route(item)}?mode=${viewMode}&amendment_limit=50&amendment_offset=${ownOffset}`), item, viewMode, ownOffset)
+  return readDetail(await client.request(`${route(item)}?mode=${viewMode}&review=1&amendment_limit=50&amendment_offset=${ownOffset}`), item, viewMode, ownOffset)
 })
 const data = computed(() => { const value = detail.value.value; return value && selected.value?.artifact_id === value.artifact_id && value.mode === mode.value && value.amendment_pagination.offset === chainOffset.value ? value : null })
 const items = computed(() => catalog.value.value?.data.filter(item => category.value === 'MONTHLY' ? item.artifact_kind === 'SNAPSHOT' : item.report_kind === category.value) ?? [])
+const assetNames = { equity: '股票基金', bond: '债券', gold: '黄金基金', cash: '现金余额' }
+const movementNames: Record<string,string> = { SALARY: '工资到账', INCOME: '其他收入', EXPENSE: '实际支出', INVESTMENT_BUY: '投资买入', INVESTMENT_SELL: '投资卖出', BOND_COUPON: '债券票息', BOND_REDEMPTION: '债券还本' }
 const report = computed(() => reportOf(data.value)), snapshots = computed(() => data.value ? months(data.value) : [])
 const correctionRows = reactive<Correction[]>([{ entity_type: 'cash_position', revision_id: '', field: 'amount_minor' }])
 const amendmentIds = ref(['']), correctionReason = ref(''), requiresRecompute = ref(false), includeNew = ref(false), confirmed = ref(false)
@@ -148,7 +150,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
     <div v-if="hasEditDraft && !pending" class="read-notice" role="status"><p v-if="restoredTarget">已恢复未提交更正草稿：{{ itemTitle(restoredTarget) }}。{{ data ? '已重新核对相同原件、类型及历史策略；请重新预览后确认。' : '正在重新核对原件、类型及历史策略；核对成功前不能预览或提交。' }}</p><p v-else>未提交更正草稿仅保存在当前标签页内存，离开页面或会话失效后可恢复。预览与确认信息不会随草稿保存。</p><button type="button" data-discard-draft :disabled="locked" @click="discardEditDraft">放弃更正草稿</button></div>
     <div v-if="pending" class="read-notice" role="status"><strong>提交结果尚未确认</strong><p>目标：{{ itemTitle(pending.selected) }}。原请求与幂等标识仅保留在当前标签页内存；在结果明确前暂停编辑、切换与刷新。请保持当前标签页。</p><button type="button" data-exact-retry :disabled="mutationBusy || api.state.authenticated === false" @click="submit(true)">使用原请求重试</button></div>
     <p v-if="message" role="status" class="read-notice">{{ message }}</p><p v-if="mutationError" role="alert" class="error-message">{{ mutationError }}</p>
-    <div class="history-controls" role="group" aria-label="历史类别"><button v-for="item in [{ key: 'MONTHLY', title: '月度快照' }, { key: 'SEMIANNUAL', title: '半年再平衡报告' }, { key: 'ANNUAL', title: '年度报告' }]" :key="item.key" type="button" :data-history-kind="item.key" :aria-pressed="category === item.key" :disabled="locked" @click="selectCategory(item.key)">{{ item.title }}</button></div>
+    <div class="history-controls" role="group" aria-label="历史类别"><button v-for="item in [{ key: 'MONTHLY', title: '月度报告' }, { key: 'SEMIANNUAL', title: '半年度报告' }, { key: 'ANNUAL', title: '年度报告' }]" :key="item.key" type="button" :data-history-kind="item.key" :aria-pressed="category === item.key" :disabled="locked" @click="selectCategory(item.key)">{{ item.title }}</button></div>
     <ResourceFeedback :busy="catalog.busy.value" :error="catalog.error.value" :has-value="!!catalog.value.value" :received-at="catalog.receivedAt.value" @retry="refresh" />
     <section v-if="catalog.value.value" class="common-card"><h2>历史索引</h2><p class="read-note">类别筛选用于当前索引页，翻页可继续查看全部历史。原件不会被更正覆盖。</p>
       <div v-if="items.length" class="table-scroll" tabindex="0" aria-label="历史索引"><table><thead><tr><th>历史记录</th><th>创建 / 捕获时间</th><th>覆盖与更正</th><th>查看</th></tr></thead><tbody><tr v-for="item in items" :key="item.artifact_id"><th scope="row">{{ itemTitle(item) }}<small>原件完整性 {{ item.integrity_status === 'VALID' ? '有效' : '异常' }}</small></th><td>{{ item.captured_at ?? item.created_at }}</td><td>{{ item.coverage_status === 'COMPLETE' ? '完整' : '部分覆盖' }} · {{ item.has_corrections ? `已有 ${item.amendment_count} 次更正` : '原始记录' }}</td><td><button type="button" :data-artifact="item.artifact_id" :disabled="locked || detail.busy.value" :aria-pressed="selected?.artifact_id === item.artifact_id" @click="select(item)">查看{{ itemTitle(item) }}</button></td></tr></tbody></table></div>
@@ -157,7 +159,15 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
     </section>
     <template v-if="selected"><div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
       <ResourceFeedback :busy="detail.busy.value" :error="detail.error.value" :has-value="!!data" :received-at="detail.receivedAt.value" @retry="refresh" />
-      <template v-if="data"><section class="common-card"><h2>{{ itemTitle(selected) }} · {{ mode === 'ORIGINAL' ? '原件' : '已更正视图' }}</h2>
+      <template v-if="data"><section v-if="data.review" class="common-card"><h2>{{ itemTitle(selected) }} · 分类资产变化</h2>
+        <p>期初 {{ data.review.opening_date ?? data.review.opening_period + ' 原件缺失或无同月估值' }} · 期末 {{ data.review.closing_date ?? data.review.closing_period + ' 估值待核对' }}</p>
+        <dl class="report-totals"><div v-for="(value,key) in data.review.totals" :key="key"><dt>{{ key === 'net' ? '期末净资产' : '期末总资产' }}</dt><dd>{{ amount(value.closing, 'CNY', 2) }}<small>较期初 {{ amount(value.change, 'CNY', 2) }}</small></dd></div></dl>
+        <div class="table-scroll"><table><thead><tr><th>资产</th><th>期初（元）</th><th>期末（元）</th><th>变动（元）</th><th>战略配置 / 目标</th><th>期末评价</th></tr></thead>
+        <tbody><tr v-for="asset in data.review.assets" :key="asset.scope"><th>{{ assetNames[asset.scope] }}</th><td>{{ amount(asset.opening, 'CNY', 2) }}</td><td>{{ amount(asset.closing, 'CNY', 2) }}</td><td>{{ amount(asset.change, 'CNY', 2) }}</td><td>{{ amount(asset.strategy_weight, 'fraction', 2) }} / {{ asset.target ? explain(asset.target, 'fraction', 2) : '未提供' }}</td><td>{{ label(asset.status) }}</td></tr></tbody></table></div>
+        <details><summary>期末负债明细</summary><div v-if="data.review.liabilities?.length" class="table-scroll"><table><thead><tr><th>负债</th><th>未偿本金</th><th>首期还款日</th><th>已还 / 总期数</th></tr></thead><tbody><tr v-for="(debt,index) in data.review.liabilities" :key="index"><th>{{ debt.name }}</th><td>{{ amount(debt.principal,'CNY',2) }}</td><td>{{ debt.first_due }}</td><td>{{ debt.paid }} / {{ debt.periods }}</td></tr></tbody></table></div><p v-else>{{ data.review.liabilities ? '已确认无负债。' : '本期原件未确认负债。' }}</p></details>
+        <h3>资金变动</h3><p class="read-note">从 {{ data.review.movement_after }} 日终至 {{ data.review.closing_date ?? '期末' }}，按已确认的现金流水汇总。</p>
+        <ul v-if="data.review.cash_movements && Object.keys(data.review.cash_movements).length"><li v-for="(value,key) in data.review.cash_movements" :key="key">{{ movementNames[key] ?? key }} · {{ amount(value, 'CNY', 2) }}</li></ul><p v-else>{{ data.review.cash_movements ? '期间无已记录的实际收付。' : '当期缺少冻结流水。' }}</p><p>余额变动待核对差额 {{ amount(data.review.unexplained_cash_change, 'CNY', 2) }}</p>
+      </section><section class="common-card"><h2>{{ itemTitle(selected) }} · {{ mode === 'ORIGINAL' ? '原件' : '已更正视图' }}</h2>
         <dl class="fact-list"><dt>原件哈希</dt><dd>{{ data.original_hash }}</dd><dt>当前视图哈希</dt><dd data-effective-hash>{{ data.effective_hash ?? '不可用' }}</dd><dt>原件完整性</dt><dd>{{ data.integrity_status === 'VALID' ? '有效' : `异常：${data.integrity_reason}` }}</dd><dt>精确重放</dt><dd>{{ label(data.replay_availability) }}</dd><dt>证据文件</dt><dd>{{ data.evidence_availability === 'NOT_REQUIRED' ? '无需原始证据文件' : label(data.evidence_availability) }}</dd></dl>
         <p class="read-note">完整性、精确重放和证据文件可用性分别报告；证据不可用不等于历史原件失效。</p><p v-if="data.correction_scope" class="read-notice">已应用明确可验证来源的更正。原估值结果未重算；更正不代表完整计算重现。</p>
         <details><summary>原始历史策略绑定</summary><dl v-for="(binding, period) in data.strategy_bindings" :key="period" class="fact-list"><dt>{{ period }} 历史策略</dt><dd>{{ binding?.id ?? '未绑定' }}<small>{{ binding?.content_hash }}</small><small>创建 {{ binding?.created_at ?? '未提供' }} · 生效 {{ binding?.effective_at ?? '未提供' }} · 激活 {{ binding?.activated_at ?? '未提供' }}</small></dd></dl></details>
@@ -186,6 +196,9 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
   </div>
 </template>
 <style scoped>
+.report-totals { display:flex; gap:2rem; flex-wrap:wrap; }
+.report-totals dd { margin:0; font-size:1.2rem; font-variant-numeric:tabular-nums; }
+.report-totals small { font-size:.85rem; color:var(--pam-muted); }
 .history-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-block: 12px; }
 [aria-pressed="true"] { background: var(--pam-accent-soft); color: var(--pam-link); border-color: var(--pam-accent-border); }
 .history-page dd, .history-page p, .history-page li, small { overflow-wrap: anywhere; }

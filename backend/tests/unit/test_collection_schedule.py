@@ -58,3 +58,29 @@ def test_intraday_each_feed_original_sessions_and_short_deadline():
 def test_bad_lane_and_naive_times_rejected():
     with pytest.raises(ValueError):slots('unknown',date(2026,11,6))
     with pytest.raises(ValueError):eligible('fund-nav',datetime(2026,11,6,10),datetime(2026,11,6,10))
+
+
+def test_weekly_materials_shift_to_first_confirmed_open_with_daily_announcements(monkeypatch):
+    from pam.jobs import collection_schedule as schedule, weekly_fund_policy as weekly
+    from types import SimpleNamespace
+    effective = utc('2026-11-19T00:00:00+08:00')
+    monkeypatch.setattr(weekly, '_value', weekly.expected_manifest(effective.isoformat()))
+    statuses = {date(2026,11,23): 'CLOSED', date(2026,11,24): 'UNKNOWN', date(2026,11,25): 'OPEN',
+                date(2026,11,26): 'OPEN'}
+    monkeypatch.setattr(schedule, 'evaluate_calendar', lambda calendar, day: SimpleNamespace(status=statuses.get(day, 'CLOSED')))
+    for lane, hour in weekly.HOURS.items():
+        assert schedule.slots(lane,date(2026,11,24)) == ()
+        assert schedule.slots(lane,date(2026,11,25)) == (utc(f'2026-11-25T{hour}:00:00+08:00'),)
+        assert schedule.slots(lane,date(2026,11,26)) == ()
+    assert len(schedule.slots('fund-announcements', date(2026,11,24))) == 5
+
+
+def test_week_crosses_new_year_and_resets_at_beijing_midnight(monkeypatch):
+    from pam.jobs import collection_schedule as schedule, weekly_fund_policy as weekly
+    from types import SimpleNamespace
+    monkeypatch.setattr(weekly,'_value',weekly.expected_manifest('2026-11-20T00:00:00+00:00'))
+    available={date(2026,12,31),date(2027,1,1),date(2027,1,4)}
+    monkeypatch.setattr(schedule,'evaluate_calendar',lambda _,day:SimpleNamespace(status='OPEN' if day in available else 'CLOSED'))
+    assert slots('gold-metadata',date(2027,1,1))==()
+    assert next_slot('gold-metadata',utc('2027-01-03T16:00:00+00:00')) == utc('2027-01-04T22:00:00+08:00')
+    assert weekly.week_bounds(utc('2027-01-03T16:00:00+00:00'))[0]==utc('2027-01-04T00:00:00+08:00')

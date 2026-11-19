@@ -7,6 +7,30 @@ import type { ManualTransport } from '../manual/types'
 beforeEach(()=>{draftMemory.clear();unresolvedMutations.clear()})
 
 describe('personal financial assumptions', () => {
+  it.each([[10001,'100.01'],['9007199254740993','90071992547409.93']] as const)('previews and saves exact debt principal %s',async(pennies,amount)=>{
+    const request=vi.fn().mockResolvedValue({data:null,data_generation:2})
+    const w=mount(FinancialState,{props:{transport:{request}}});await flushPromises()
+    await w.findAll('button')[0]!.trigger('click')
+    const field=(label:string)=>w.findAll('label').find(el=>el.text().startsWith(label))!.get('input')
+    await field('名称').setValue('合同试算')
+    await field('未偿本金').setValue(amount)
+    await w.get('[data-installment-rule]').setValue('INTEREST_ONLY')
+    expect(w.get('[data-test="save-finance"]').attributes('disabled')).toBeDefined()
+    const date=field('首期应还日期').element.value
+    const schedule={version:'MONTHLY_NOMINAL_HALF_UP_V1',rule:'INTEREST_ONLY',opening_principal_minor:pennies,
+      annual_rate:'0',rows:[{date,principal_minor:pennies,interest_minor:0}]}
+    request.mockResolvedValueOnce({data:schedule})
+    await w.get('[data-installment-preview]').trigger('click');await flushPromises()
+    expect(request.mock.calls.at(-1)).toMatchObject(['/api/v1/finance/installments/preview/',{body:{opening_principal_minor:pennies,first_due:date}}])
+    expect(w.get('.installments table').text()).toContain(amount)
+    await field('已核对全部负债').setValue(true)
+    await w.get('[data-test="accept-finance"]').setValue(true)
+    request.mockImplementationOnce(async(_url,options)=>({data:{id:'saved',content_hash:'h',base_generation:3,payload:options.body.payload},data_generation:3}))
+    await w.get('[data-test="save-finance"]').trigger('click');await flushPromises()
+    expect(request.mock.calls.at(-1)?.[1].body.payload.liabilities[0].schedule).toEqual(schedule)
+    expect(w.text()).toContain('预测设置已保存')
+    w.unmount()
+  })
   it('rejects an incomplete local date without sending or locking the draft',async()=>{
     const request=vi.fn().mockResolvedValue({data:null,data_generation:2})
     const w=mount(FinancialState,{props:{transport:{request}}});await flushPromises()

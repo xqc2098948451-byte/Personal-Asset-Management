@@ -38,8 +38,7 @@ describe('gold pool readonly contract and presentation', () => {
     await flushPromises(); await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
     expect(w.findAll('thead th')[1]!.text()).toBe('管理公司')
     expect(w.get('tbody').text()).toContain('-0.43')
-    await w.get('tbody button').trigger('click')
-    expect(w.text()).toContain('费用条款待核验')
+    expect(w.get('tbody').text()).not.toContain('查看费率')
     w.unmount()
   })
   it('keeps default absolute ranking but sorts signed mixed deviations across the whole set with missing last', () => {
@@ -60,14 +59,16 @@ describe('gold pool readonly contract and presentation', () => {
     expect(w.findAll('tbody tr')[0]!.text()).toContain('000217')
     await w.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
     expect(w.text()).toContain('第 2 / 2 页')
-    const order = w.get('[aria-label="黄金基金排序"]')
+    expect(w.find('[aria-label="黄金基金排序"]').exists()).toBe(false)
     for (const column of ['report', 'common']) {
-      await order.setValue(`${column}-signed-asc`)
+      const header = w.findAll('thead th').find(cell => cell.text().includes(column === 'report' ? '报告基准偏差' : 'Au99.99'))!
+      await header.get('button').trigger('click')
+      if (header.attributes('aria-sort') !== 'ascending') await header.get('button').trigger('click')
       expect(w.text()).toContain('第 1 / 2 页')
       expect(w.findAll('tbody tr')[0]!.text()).toContain('008143')
       await w.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
       expect(w.findAll('tbody tr').at(-1)!.text()).toContain('008702')
-      await order.setValue(`${column}-signed-desc`)
+      await header.get('button').trigger('click')
       expect(w.findAll('tbody tr')[0]!.text()).toContain('008701')
     }
     w.unmount()
@@ -93,16 +94,16 @@ describe('gold pool readonly contract and presentation', () => {
       expect(result.at(-1)!.fees?.comprehensive_rate ?? null).toBeNull()
     }
   })
-  it('renders two period choices, independent comparison columns and expandable original fee terms', async () => {
+  it('renders two period choices, independent comparison columns and the annual fee in the same row', async () => {
     const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => clone() as T } } })
     await flushPromises()
     expect(w.get('[aria-label="黄金报告期"]').findAll('option')).toHaveLength(2)
     await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
     expect(w.get('tbody').text()).toContain('-0.43')
     expect(w.get('tbody').text()).toContain('-8.47')
-    await w.get('tbody button').trigger('click')
-    expect(w.text()).toContain('基金销售相关费用')
-    expect(w.findAll('tbody tr')).toHaveLength(2)
+    expect(w.get('tbody').text()).not.toContain('查看费率')
+    expect(w.get('tbody td.numeric').text()).toContain('%')
+    expect(w.findAll('tbody tr')).toHaveLength(1)
     w.unmount()
   })
   it('paginates after filtering and keeps a missing common column separate from the report', async () => {

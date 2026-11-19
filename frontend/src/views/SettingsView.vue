@@ -63,7 +63,15 @@ const stopProblem = computed<Problem | null>(() => !healthCurrent.value && (h.va
 const problems = computed(() => todayProblems([...current.value.problems.filter(row => !(health.error.value && row.id === 'runtime-observation')),
   ...(stopProblem.value ? [stopProblem.value] : []), ...(calendarProblem.value ? [calendarProblem.value] : []), ...readFailures.value], currentHealth.value))
 const dayObservation = computed(() => currentHealth.value?.collectors.lanes?.find(lane => lane.today)?.today)
-const otherLanes = computed(() => (currentHealth.value?.collectors.lanes ?? []).filter(lane => !problems.value.some(row => row.root === lane.lane)))
+const frequencies = { INTRADAY: '日内', DAILY: '每日', WEEKLY: '每周', MONTHLY: '每月', REPORT: '报告期' } as const
+const fundGroups = { SP500: '标普500', NASDAQ100: '纳指100', DIVIDEND: '红利', GOLD: '黄金' } as const
+const frequencyOrder = Object.keys(frequencies)
+const selectedFrequency = ref('')
+const selectedGroup = ref('')
+const otherLanes = computed(() => (currentHealth.value?.collectors.lanes ?? []).filter(lane =>
+  (!selectedFrequency.value || lane.frequency === selectedFrequency.value) &&
+  (!selectedGroup.value || lane.groups?.includes(selectedGroup.value)))
+  .sort((a,b) => frequencyOrder.indexOf(a.frequency ?? '') - frequencyOrder.indexOf(b.frequency ?? '')))
 const groups = computed(() => problemGroups(problems.value))
 const pending = computed(() => current.value.pending)
 const busy = computed(() => health.busy.value || settings.busy.value || risk.busy.value || checks.busy.value)
@@ -109,11 +117,17 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
       <ResourceFeedback :busy="risk.busy.value" :error="risk.error.value" :has-value="!!risk.value.value" :received-at="risk.receivedAt.value" @retry="risk.refresh" />
       <ResourceFeedback :busy="checks.busy.value" :error="checks.error.value" :has-value="!!checks.value.value" :received-at="checks.receivedAt.value" @retry="checks.refresh" />
     </section>
-    <details class="common-card monitor-support" data-support><summary><span><strong>其他采集项目</strong><small>查看已核实的正常项目与计划等待</small></span><span class="chevron" aria-hidden="true">⌄</span></summary><div class="support-body">
+    <details class="common-card monitor-support" data-support><summary><span><strong>采集计划</strong><small>查看已配置任务与实际回执</small></span><span class="chevron" aria-hidden="true">⌄</span></summary><div class="support-body">
       <p v-if="health.error.value" class="read-note">以下为上次成功读取的诊断依据，当前采集状态无法判断。</p>
+      <div class="lane-filters">
+        <label>频率 <select v-model="selectedFrequency"><option value="">全部频率</option>
+          <option v-for="(label, key) in frequencies" :key="key" :value="key">{{ label }}</option></select></label>
+        <label>基金组 <select v-model="selectedGroup"><option value="">全部基金组</option>
+          <option v-for="(label, key) in fundGroups" :key="key" :value="key">{{ label }}</option></select></label>
+      </div>
       <div v-if="otherLanes.length" class="table-scroll" tabindex="0" aria-label="独立采集计划"><table><thead><tr><th>采集项目</th><th>今日窗口与结果</th><th>本轮窗口</th><th>最近实际检查</th><th>下一计划</th></tr></thead><tbody>
-        <tr v-for="lane in otherLanes" :key="lane.lane"><th scope="row">{{ lane.name }}</th><td>{{ laneWindow(lane) }}<small v-if="lane.reason">{{ operationalReason(lane.reason) }}</small></td><td>{{ lane.today?.window_start ? `${when(lane.today.window_start)} 至 ${when(lane.today.window_end)}` : '—' }}</td><td>{{ when(lane.checked_at) }}<small>{{ lane.status === 'UNCHANGED' ? '已检查，未变化' : lane.status === 'CHANGED' ? '数据已更新' : '尚无成功检查' }} · 来源日期 {{ present(lane.business_date) }}</small></td><td>{{ when(lane.today?.next_start ?? lane.next_slot) }}</td></tr>
-      </tbody></table></div><p v-else class="read-note">没有其他已取得状态的采集项目。</p>
+        <tr v-for="lane in otherLanes" :key="lane.lane"><th scope="row">{{ lane.name }}<small v-if="lane.frequency">{{ frequencies[lane.frequency] }}</small></th><td>{{ laneWindow(lane) }}<small v-if="lane.round_expected != null">本轮份额 {{ lane.round_checked ?? 0 }} / {{ lane.round_expected }}</small><small v-if="lane.reason">{{ operationalReason(lane.reason) }}</small></td><td>{{ lane.today?.window_start ? `${when(lane.today.window_start)} 至 ${when(lane.today.window_end)}` : '—' }}</td><td>{{ when(lane.checked_at) }}<small>{{ lane.status === 'UNCHANGED' ? '已检查，未变化' : lane.status === 'CHANGED' ? '数据已更新' : '尚无成功检查' }} · 来源日期 {{ present(lane.business_date) }}</small></td><td>{{ when(lane.today?.next_start ?? lane.next_slot) }}</td></tr>
+      </tbody></table></div><p v-else class="read-note">当前筛选下没有采集项目。</p>
       <p class="read-note">检查后未变化不等于失败；业务日期保持来源原值。未到计划时间不显示为采集故障。</p>
       <details v-if="checks.value.value" class="monitor-inline"><summary>基金核验与预计申请</summary>
         <p class="read-note">已保留 {{ checks.value.value.rows.length }} 条月度核验记录；存在差异或无法核验的记录集中在当前问题中查看。月度一致不代表确认时效已逐笔验证。</p>
@@ -149,6 +163,8 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
   </div>
 </template>
 <style scoped>
+.lane-filters { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1rem; }
+.lane-filters label { display: flex; align-items: center; gap: .5rem; }
 .monitor-page { max-width: 1460px; margin-inline: auto; width: 100%; }
 .monitor-status-line { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 23px; }
 .monitor-status-line > strong { font-size: 19px; font-weight: 650; color: var(--pam-ink); }

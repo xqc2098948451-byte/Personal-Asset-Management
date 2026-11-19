@@ -23,7 +23,7 @@ defineEmits<{ archive: [id: string]; edit: [id: string] }>()
         <td class="numeric holding-market-column"><MetricCell :compact="compact" :metric="row.market_value" /></td><td class="numeric"><MetricCell :compact="compact" :metric="row.unrealized_pl" /></td><td class="numeric"><MetricCell :compact="compact" :metric="row.unrealized_return" :decimals="2" /></td>
         <template v-if="bond"><td class="numeric"><MetricCell v-if="row.cost_xirr?.value != null" :compact="compact" :metric="row.cost_xirr" /><span v-else>未知<small>{{ row.cost_xirr ? reason(row.cost_xirr.not_evaluated_reason) : '未提供买入成本回报指标' }}</small></span></td><td class="numeric"><MetricCell :compact="compact" :metric="row.modified_duration" /></td><td class="numeric"><MetricCell :compact="compact" :metric="row.dv01" /></td></template>
         <td v-if="editable || !hideArchive" class="action-column"><div v-if="!row.archived" class="table-row-actions">
-          <button v-if="editable" type="button" @click="$emit('edit', row.holding_id)">修改</button>
+          <button v-if="editable" type="button" @click="$emit('edit', row.holding_id)">{{ bond ? '修改' : '校对' }}</button>
           <button v-if="!hideArchive" type="button" @click="$emit('archive', row.holding_id)">归档</button>
         </div><span v-else>已归档</span></td>
       </tr></tbody>

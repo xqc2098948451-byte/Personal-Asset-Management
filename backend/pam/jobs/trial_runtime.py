@@ -48,6 +48,8 @@ def source_batch_handler(profile,handler):
         if calendar_scope.enabled(profile):extra|={calendar_scope.JOB_KEY}
         from pam.market import gold_scope
         if gold_scope.enabled(profile):extra|=set(gold_scope.JOB_KEYS)
+        from . import weekly_fund_policy as weekly
+        if weekly.enabled():extra.update(key for key, parent in weekly.EXTRA.items() if parent in extra)
         if run.definition.job_key not in SOURCE_JOB_KEYS | extra:raise ValueError('Source batch handler required.')
         token=_source_batch.set(_source_batch_identity(profile,context))
         try:result=handler(context)
@@ -304,7 +306,7 @@ def accepted_input_config(profile, context, *, at):
     nav_scope = {}
     if independent_collection_enabled(profile) and fund_live_enabled(profile):
         from pam.market.nav_collection_scope import active_nav_codes
-        needed_nav_codes = active_nav_codes(owner_id=profile.synthetic_owner_id)
+        needed_nav_codes = active_nav_codes(owner_id=profile.synthetic_owner_id, at=at)
         nav_codes = [code for code in nav_codes if code in needed_nav_codes]
         nav_scope = {'active_nav_only': True}
     contracts = []
@@ -405,6 +407,9 @@ def _same_inputs(owner_id, config):
     run = pointer.assessment.run
     manifest = json.loads(run.input_manifest)
     if config.get('financial_state_enabled'):
+        from pam.accounts.monthly_expenses import POLICY as expense_policy
+        if config.get('calculation_closure_enabled') and manifest.get('expense_budget_policy')!=expense_policy:
+            return False
         from pam.calculation.bonds.presentation import POLICY as presentation_policy
         from pam.calculation.liabilities import POLICY as liability_forecast_policy
         # A code-policy change is not a market/account generation change. Do
@@ -774,6 +779,8 @@ def _build_confirmed_handlers(profile,store,owners,*,reference_enrichment=False)
         fund_collector=LiveFundCollectors
     else:fund_collector=ConfirmedFundCollectors
     funds=fund_collector(store,owners,scope_checker=check,clock=timezone.now,reporter=reporter)
+    if fund_collector is not ConfirmedFundCollectors:
+        funds.collection_owner_ids=(profile.synthetic_owner_id,)
     coordinator=SourceCoordinator()
     quote_transport=GenericOfficialSourceTransport(coordinator)
     # The existing Owner-confirmed timezone basis remains the same; the

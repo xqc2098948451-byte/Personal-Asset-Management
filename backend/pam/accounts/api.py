@@ -57,14 +57,14 @@ def _nonfinite(value):
     raise ValueError()
 
 
-def _body(request, keys):
+def _body(request, keys, *, max_bytes=32768, optional=()):
     if request.content_type != "application/json":
         raise ConfirmationError("INVALID_CONTENT_TYPE", 415)
     try:
-        if len(request.body) > 32768:
+        if len(request.body) > max_bytes:
             raise ValueError()
         body = json.loads(request.body, object_pairs_hook=_unique_object, parse_constant=_nonfinite)
-        if not isinstance(body, dict) or set(body) != keys:
+        if not isinstance(body, dict) or not keys <= set(body) <= keys | set(optional):
             raise ValueError()
         return body
     except (ValueError, UnicodeError, RecursionError, RequestDataTooBig):

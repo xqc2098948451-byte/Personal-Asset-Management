@@ -26,6 +26,21 @@ def test_cashflow_metrics_remain_unset_without_baseline():
     assert metrics['cashflow.monthly_income'].value is None
 
 
+def test_budget_uses_confirmed_month_and_each_paid_receipt_once():
+    from pam.accounts.monthly_expenses import cash_budget
+    month='2026-11'
+    events=[dict(id=str(UUID(int=i)),kind=kind,amount_minor=amount,as_of_date=f'{month}-05',generation=i)
+            for i,kind,amount in [(1,'EXPENSE',200),(2,'BALANCE_CHECK',1200),(3,'EXPENSE',50)]]
+    budget=dict(month=month,items=[dict(id='rent',name='房租',amount_minor=1000,
+        expense_event_ids=[events[0]['id'],events[2]['id']],calibration_event_id=events[1]['id'],calibrated_paid_minor=300)])
+    result=cash_budget(budget,date(2026,11,9),[],events,500,700)
+    assert [result[k] for k in ('total_minor','remaining_fixed_minor','available_minor')]==[1000,650,-850]
+    assert cash_budget(budget,date(2026,12,1),[],events,500,700)['available_minor'] is None
+    assert cash_budget(dict(month=month,items=[]),date(2026,11,8),[],[],100,0)['available_minor']==100
+    from pam.accounts.monthly_expenses import wire_budget
+    assert wire_budget({'available_minor':-(2**53+1)})=={'available_minor':'-9007199254740993'}
+
+
 def test_cashflow_summary_keeps_pending_conservation_and_actual_event_date():
     from pam.calculation.closure_inputs import cashflow_inputs
     events = [event(600, 'BASELINE', 10000), event(601, 'SIMULATION_PLAN', 2000),

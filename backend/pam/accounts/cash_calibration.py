@@ -7,6 +7,15 @@ from .funds import MONEY, KEY, number, scaled, uuid_text
 from .financial_state import digest
 
 
+def account_differences(confirmation):
+    from .models import CashPositionRevision
+    rows=CashPositionRevision.objects.filter(confirmation=confirmation).select_related('previous_revision').order_by('position_id')
+    return [dict(position_id=str(r.position_id),revision_id=str(r.pk),previous_revision_id=str(r.previous_revision_id),
+        name=r.storage_label or '未命名存放位置',before_minor=str(r.previous_revision.amount_minor),
+        actual_minor=str(r.amount_minor),difference_minor=str(r.amount_minor-r.previous_revision.amount_minor))
+        for r in rows if r.previous_revision_id]
+
+
 def calibrate(owner, value, *, today):
     from .models import AccountConfirmation,CashPosition,CashPositionRevision,CashflowEvent,FinancialStateRevision
     from .confirmation import current_revision,MANUAL
@@ -17,7 +26,8 @@ def calibrate(owner, value, *, today):
     from pam.core.audit import record_audit,AuditChange
     from pam.core.references import EntityRef,RevisionRef
     from pam.core.models import CoreAudit
-    if type(value) is not dict or set(value)!={'as_of_date','salary_in_balance','accounts','base_generation','idempotency_key'}:
+    required={'as_of_date','salary_in_balance','accounts','base_generation','idempotency_key'}
+    if type(value) is not dict or set(value) not in (required,required|{'fixed_expense_paid'}):
         raise ConfirmationError('INVALID_CASH_CALIBRATION')
     from pam.core.values import INT64_MAX
     if type(value['base_generation']) is not int or not 0<=value['base_generation']<=INT64_MAX:
@@ -42,7 +52,8 @@ def calibrate(owner, value, *, today):
     def result(confirmation):
         event=CashflowEvent.objects.get(owner=owner,idempotency_key='cal:'+key)
         return dict(confirmation_id=str(confirmation.pk),balance_minor=event.amount_minor,
-            as_of_date=day.isoformat(),salary_in_balance=value['salary_in_balance'],generation=confirmation.published_generation)
+            as_of_date=day.isoformat(),salary_in_balance=value['salary_in_balance'],generation=confirmation.published_generation,
+            account_differences=account_differences(confirmation))
     def mutate():
         old=AccountConfirmation.objects.filter(owner=owner,idempotency_key='cal:'+key).first()
         if old:
@@ -85,6 +96,18 @@ def calibrate(owner, value, *, today):
             include_cash=True,include_bonds=True,salary_minor=None,salary_day=None,salary_in_balance=None,
             monthly_dca_minor=None,remaining_dca_minor=None,remaining_dca_month=None)
         payload.update(as_of=max(payload['as_of'],day.isoformat()),salary_in_balance=value['salary_in_balance'],salary_balance_month=day.strftime('%Y-%m'))
+        if 'fixed_expense_paid' in value:
+            budget=payload.get('expense_budget',{})
+            supplied=value['fixed_expense_paid']
+            if budget.get('month')!=day.isoformat()[:7] or not isinstance(supplied,dict) or len(supplied)>100:
+                raise ConfirmationError('INVALID_MONTHLY_EXPENSE_CALIBRATION')
+            items={i['id']:i.copy() for i in budget['items']}
+            for identity,amount in supplied.items():
+                paid=scaled(number(amount,MONEY),MONEY)
+                if identity not in items or not 0<=paid<=items[identity]['amount_minor']:
+                    raise ConfirmationError('INVALID_MONTHLY_EXPENSE_CALIBRATION')
+                items[identity].update(calibration_event_id=str(event.pk),calibrated_paid_minor=paid)
+            payload['expense_budget']={**budget,'items':list(items.values())}
         payload=normalize_financial_state(payload)
         state=FinancialStateRevision.objects.create(owner=owner,previous_revision=previous,payload=payload,content_hash=digest(payload),
             as_of_date=date.fromisoformat(payload['as_of']),published_generation=generation,idempotency_key='cal_'+digest(key))

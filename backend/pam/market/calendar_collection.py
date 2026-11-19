@@ -54,7 +54,9 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
         for source, hours in NOTICE_HOURS.items()
     ):
         return totals
-    roots=tuple(source_specs())
+    from pam.jobs import weekly_fund_policy as weekly
+    allowed = set(weekly.CALENDAR_SOURCES if weekly.active_at(slot) else NOTICE_HOURS)
+    roots=tuple(request for request in source_specs() if request.source_key in allowed)
     dated_seeds={r.url for r in roots if r.kind=='ANNUAL'and r.source_key in('chinamoney','sse','sge')}
     touched=set();unresolved=set();checked=set();pending=[];finished_checks=[];failed_keys=set();irrelevant=set()
     def business():
@@ -78,6 +80,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
                     m['kind']=='ANNUAL'for m in doc.metadata):return doc
         return None
     def get(request, *, discovered=False):
+        if request.source_key not in allowed:return
         identity=(request.source_key,request.url,request.request_key)
         if identity in checked or totals['attempted']>=MAX_REQUESTS:return
         checked.add(identity)
@@ -156,7 +159,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
             pending.append(CalendarRequest(source, url, 'NOTICE'))
     # Keep current and next annual pages eligible after they leave the listing.
     annual_requests={}
-    for doc in CalendarDocument.objects.order_by('-captured_at','-id'):
+    for doc in CalendarDocument.objects.filter(source_key__in=allowed).order_by('-captured_at','-id'):
         if not any(m['kind']=='ANNUAL'and current_year(m)for m in doc.metadata):continue
         identity=doc.headers.get('request',{'method':'GET','data':{}})
         request=CalendarRequest(doc.source_key,doc.request_url,'ANNUAL',identity['method'],identity['data'])

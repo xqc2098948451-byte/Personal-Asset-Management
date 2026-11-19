@@ -36,7 +36,7 @@ async function historyRoutes(page: Page, options: { firstCommitUnavailable?: boo
   return writes
 }
 async function selectMonthly(page: Page) {
-  await page.getByRole('button', { name: '月度快照', exact: true }).click()
+  await page.getByRole('button', { name: '月度报告', exact: true }).click()
   await page.locator('[data-artifact]').click()
   await expect(page.locator('[data-effective-hash]')).toHaveText(wire.history.snapshot_original.data.original_hash)
 }
@@ -59,7 +59,7 @@ test('WU037 immutable history, original/corrected modes, null gaps, keyboard and
     await assertViewport(page, width)
     await page.screenshot({ path: info.outputPath(`history-${width}.png`), fullPage: true })
   }
-  await page.getByRole('button', { name: '半年再平衡报告', exact: true }).click(); await page.locator('[data-artifact]').click()
+  await page.getByRole('button', { name: '半年度报告', exact: true }).click(); await page.locator('[data-artifact]').click()
   await expect(page.getByRole('img', { name: /总资产变化/ })).toBeVisible()
   await expect(page.getByText('2026-05：缺月，无历史快照；图表保留空段。', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '年度报告', exact: true }).click(); await page.locator('[data-artifact]').click()
@@ -88,13 +88,14 @@ test('WU037 snapshot preview, explicit confirmation, ambiguous response and exac
   expect(Object.keys(writes[0]!.body as object).sort()).toEqual(['correction_request', 'preview'])
   expect(await page.locator('body').innerText()).not.toContain(wire.history.snapshot_preview.data.challenge)
   await assertViewport(page, 390)
+  await page.getByRole('button', { name: '展开侧栏' }).click()
   await page.getByRole('button', { name: '退出登录', exact: true }).click()
-  await expect(page).toHaveURL(/\/auth\/login/); expect(logoutRequests).toBe(1)
+  await expect(page).toHaveURL(/\/login(?:\?|$)/); expect(logoutRequests).toBe(1)
 })
 
 test('WU037 report preview and confirmed amendment keep source references', async ({ page }, info) => {
   const writes = await historyRoutes(page); await page.goto('/history')
-  await page.getByRole('button', { name: '半年再平衡报告', exact: true }).click(); await page.locator('[data-artifact]').click()
+  await page.getByRole('button', { name: '半年度报告', exact: true }).click(); await page.locator('[data-artifact]').click()
   await page.locator('[name="snapshot-amendment-0"]').fill(wire.history.report_request.snapshot_amendment_ids[0]!)
   await page.locator('[name="correction-reason"]').fill(wire.history.report_request.reason)
   await page.getByRole('button', { name: '预览更正', exact: true }).click()
@@ -132,7 +133,7 @@ test('WU037 expired session preserves editing sources and requires a fresh valid
   await page.locator('[name="revision-0"]').fill(wire.history.snapshot_request.corrections[0]!.revision_id)
   await page.locator('[name="correction-reason"]').fill(wire.history.snapshot_request.reason)
   await page.getByRole('button', { name: '预览更正', exact: true }).click()
-  await expect(page).toHaveURL(/\/auth\/login/)
+  await expect(page).toHaveURL(/\/login(?:\?|$)/)
   await page.getByLabel('用户名', { exact: true }).fill('owner')
   await page.getByLabel('密码', { exact: true }).fill('synthetic-history-only')
   await page.getByRole('button', { name: '登录', exact: true }).click()

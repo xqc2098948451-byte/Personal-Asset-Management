@@ -130,3 +130,23 @@ def test_expired_real_job_fence_prevents_every_cash_and_audit_write(simulation_e
     with pytest.raises(FenceLost):
         process_due_simulations(e['owner'], e['context'], at=AT, guard=lambda: None)
     assert financial_rows() == before
+
+
+def test_scheduled_simulation_checks_current_receipt_at_cash_publication(simulation_env,monkeypatch):
+    from pam.accounts import cashflow
+    from pam.calculation.publication import CurrentAssessmentView
+    from pam.jobs import weekly_fund_policy as weekly
+    from pam.jobs.cash_simulation import process_due_simulations
+    from pam.jobs.models import SystemSetting
+    setup_cash(simulation_env)
+    now=datetime(2026,11,19,12,tzinfo=timezone.utc)
+    SystemSetting.objects.create(key=weekly.KEY,version=1,value=weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(cashflow,'utc_now',lambda:now)
+    monkeypatch.setattr(CurrentAssessmentView,'get',lambda self:dict(valuation_date=now.date().isoformat(),
+        rebalance_assessment=dict(execution_constraints=[dict(code='017641',identity='fact-1',state='NORMAL',channel='ALL_CHANNELS')])))
+    from pam.market import announcement_checks
+    monkeypatch.setattr(announcement_checks,'_assessment_constraints',lambda owner_id,day:
+        [dict(code='017641',identity='fact-1',state='NORMAL',channel='ALL_CHANNELS')])
+    result=process_due_simulations(simulation_env['owner'],simulation_env['context'],at=now,guard=lambda:None)
+    assert result['recorded']==0 and result['skipped']==[
+        {'plan_id':simulation_env['plan_id'],'reason':'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'}]

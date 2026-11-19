@@ -11,9 +11,19 @@ afterEach(() => { api.state.authenticated = null })
 const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { transport }, global: { stubs: { ManualConfirmationDrawer: true, ChartPanel: true } } })
 
 describe('WU035 monthly cash facts', () => {
+  it('links the fixed expense detail and distinguishes reserved cash from balance',async()=>{
+    const cash=clone(wire.assets.cash)
+    Object.assign(cash.data,{cash_budget:{month:'2026-11',basis:'CONFIRMED',items:[{name:'房租',amount_minor:12500,remaining_minor:4000}],
+      total_minor:12500,balance_minor:3000,remaining_fixed_minor:4000,remaining_dca_minor:1000,available_minor:-2000}})
+    const w=mount(CashView,options(fixtureTransport({'/api/v1/cash/':cash})));await flushPromises()
+    expect(w.get('#fixed-expenses').text()).toContain('房租')
+    expect(w.get('[data-budget-available]').text()).toContain('-20.00')
+    expect(w.findAll('th').some(el=>el.text()==='计划用途')).toBe(false)
+    w.unmount()
+  })
   it('shows separate cash and fixed-expense totals with calibration and preserved fact rows', async () => {
     const w = mount(CashView, options()); await flushPromises()
-    for (const text of ['现金余额', '可用现金合计', '固定支出', '账户 / 存放明细', '计划用途', '生活费覆盖月数', '3000', '1000', '尚未校对现金基准']) expect(w.text()).toContain(text)
+    for (const text of ['现金余额', '可用现金合计', '固定支出', '账户 / 存放明细', '生活费覆盖月数', '3000', '1000', '尚未校对现金基准']) expect(w.text()).toContain(text)
     expect(w.findAll('[data-metric-value]')[0]!.text()).toBe('—')
     expect(w.text()).toContain('账户 / 存放'); expect(w.text()).not.toContain('应急现金')
     expect(w.text()).not.toContain('人工确认日期')
@@ -27,7 +37,7 @@ describe('WU035 monthly cash facts', () => {
   it('renders absent intended use without turning pending cash into another asset', async () => {
     const cash = clone(wire.assets.cash); cash.data.categories[1]!.intended_asset = null
     const w = mount(CashView, options(fixtureTransport({ '/api/v1/cash/': cash }))); await flushPromises()
-    expect(w.text()).toContain('计划用途未填写'); expect(w.text()).toContain('账户金额为最近录入或校对的快照')
+    expect(w.get('[aria-label="现金分类与存放明细"]').text()).not.toContain('计划用途'); expect(w.text()).toContain('账户金额为最近录入或校对的快照')
     expect(w.text()).not.toContain('intended asset'); w.unmount()
   })
   it.each(['FRESH', 'STALE', 'MISSING', 'CONFLICT'])('keeps %s diagnostics out of the cash page', async status => {

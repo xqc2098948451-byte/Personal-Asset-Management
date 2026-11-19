@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 74,
-      "summary": "红利收益按份额独立发布。11 月 18 日自然轮核实农行报价、五类曲线、基金净值与资料及红利费率入库。基金资料和公告诊断证据触及文件上限，任务回执正常。",
+      "revision": 75,
+      "summary": "基金资料改按周分道；五类日历分频、净值按需。标普及纳指公告保留每日五槽，过期仅暂停该份额的新模拟。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -74,7 +74,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-18",
+        "as_of": "2026-11-19",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/natural-collection-close-20261118.json",
@@ -107,8 +107,8 @@
     },
     {
       "id": "holdings",
-      "revision": 13,
-      "summary": "股票与黄金录入按平台市值减盈亏推算签名成本，兼容旧请求，区分盈亏精度、成本越界和显式成本冲突。待发布。",
+      "revision": 14,
+      "summary": "股票及黄金按市值减盈亏确认成本；校对日期绑定同日持仓和净值，保存模拟、实际及差异。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -137,8 +137,8 @@
     },
     {
       "id": "finance",
-      "revision": 20,
-      "summary": "偿债按版本捕获可信现金并扣除固定开支，已入账工资不重复计入。修复历史快照业务日期。",
+      "revision": 21,
+      "summary": "逐期本息复用偿债预测；历史报告按归档证据评价四类资产并列示资金变动、总资产及净资产变化。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -156,11 +156,11 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-17",
+        "as_of": "2026-11-19",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/dividend-fee-parser-release-20261117.json"
@@ -169,8 +169,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 11,
-      "summary": "偿债与生活费覆盖独立使用已确认可用余额。人工现金事件不得晚于北京时间当天。",
+      "revision": 12,
+      "summary": "逐账户校对；可用现金等于账面合计减未扣固定及定投预留，收入假设复用同批预算。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -186,11 +186,11 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-15",
+        "as_of": "2026-11-19",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json"
         ]
@@ -198,8 +198,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 45,
-      "summary": "股票及黄金抽屉提交平台原值，核对服务端推算成本再确认，原幂等键和冲突处理沿用。待发布。",
+      "revision": 46,
+      "summary": "九个正式入口沿用现有接口，统一持仓、预算、偿债及月度、半年度、年度报告。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -247,8 +247,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 47,
-      "summary": "归档证据、日包恢复续跑及日备/周恢复分开记账已发布。日包与独立副本待验。",
+      "revision": 48,
+      "summary": "个人档覆盖日期校对与逐期还款，新表沿用受限运行角色与原档兼容回放。日备故障另窗修复。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -273,11 +273,11 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-18",
+        "as_of": "2026-11-19",
         "refs": [
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/monitor-priority-20261110.json",
@@ -298,8 +298,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 25,
-      "summary": "金融索引已登记基金成本推算的金额范围、旧请求兼容与签名口径。",
+      "revision": 26,
+      "summary": "金融索引登记日期校对、未扣预留、逐期还款和冻结报告；发布与自然回执分别记录。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -329,7 +329,7 @@
     }
   ],
   "collection_refs": {
-    "summary": "日历分频、基金详情同槽复用、定时净值和估值按活跃份额。缺证据保持未知。",
+    "summary": "资料按周，交易费率按月，申购公告每日五槽，净值按活跃份额。历史轮次保留。",
     "refs": [
       "backend/pam/market/calendar_scope.py",
       "backend/pam/market/trading_calendars.py",
@@ -364,9 +364,9 @@
     },
     {
       "id": "owner-asset-workspace-20261109",
-      "summary": "实施本聊天批准的浅色工作区重排；仅影响计算的全局参数集中，业务事实留在资产页；参数有效草稿自动保存，保守默认不覆盖旧值，历史报告不改；完成后串行推送服务器并保持电脑开机。",
+      "summary": "复用已批准的浅色工作区；全局参数集中、业务事实留在资产页。日期校对、逐账户余额与报告依联合计划实施。",
       "refs": [
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
+        "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md"
       ]
     },
     {
@@ -432,7 +432,7 @@
     {
       "id": "investment-cash-cost",
       "status": "PARTIAL",
-      "summary": "持仓、校对及净值选择器已核对。基金服务端推算成本本地实施。逐日校对、现金预留与逐期偿债对齐待实施。",
+      "summary": "持仓成本、逐日校对及现金预留已本地实施，现场核对待验。",
       "refs": [
         "backend/pam/accounts/cashflow.py",
         "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md",
@@ -442,7 +442,7 @@
     {
       "id": "liability-net-assets",
       "status": "PARTIAL",
-      "summary": "V2 可信余额与工资去重已发布，08:53 自然估值成功入库，真实账户操作待验。",
+      "summary": "复用已发布可信余额及工资去重，新增逐期合同本息；现场验收待新回执。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
         "docs/evidence/project-review-remediation-release-20261118.json"
@@ -468,9 +468,9 @@
     {
       "id": "asset-workspace-release",
       "status": "PARTIAL",
-      "summary": "4d4a5ece工作区/策略0006已部署，六期限组已自然捕获；后续身份见协调最新override。新schema日备份/真实个人操作待验，旧失败保留。",
+      "summary": "资产工作区及旧回执保留。新版校对、报告和分频采集已本地实施，发布按受审角色逐项核对。",
       "refs": [
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md"
+        "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md"
       ]
     },
     {
@@ -542,7 +542,7 @@
       "vue-router": "4.6.4"
     },
     "migrations": {
-      "accounts": "0018_investment_resolution",
+      "accounts": "0019_dated_fund_checks",
       "authentication": "0001_initial",
       "backup": "0002_market_retirement_states",
       "calculation": "0003_finding_calculation_current_rule_scope",
@@ -553,11 +553,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "69b74f88a931c7459f4054c66bf8d9cd9fec475e63cafffd632f117d3ba5ee3e",
-      "frontend": "0ed3a090aefa71e499b49782c8cc514f4da0321228c8fded8832bb230e87e548",
+      "backend": "6f60353b5d88bc0e44a8e75561f1b4ef0b93f682ff685c860523409093094d6d",
+      "frontend": "fa17804ed864e6a2427d8d5e25e9dc72d89c39783b4ecc9b3f232dcfd466d470",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0dea9be9d55a4c4d9bebf890e4b4625f8f32d74d250558fa85b6641decef65e1"
+      "references": "d4fde974fd2359a05e1b846aab6b2e509440e8b2813e28830b89798f28f96a05"
     }
   }
 }

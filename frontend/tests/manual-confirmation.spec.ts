@@ -382,3 +382,32 @@ test('offline unaccepted save queries then retries identical key/body only on ex
   expect(writes).toHaveLength(2); expect(writes[1]).toEqual(writes[0])
   expect(events).toEqual(['write', 'read', 'write'])
 })
+
+test('gold: selected historical day preserves later signed holding in the real database', async ({ page, request }) => {
+  await page.clock.setFixedTime(new Date('2026-10-12T10:00:00Z'))
+  await accept(request, seed('gold'))
+  const latest = (await context(request, 'gold')).holdings![0]!
+  const gold = clone(wire.assets.gold)
+  gold.data.funds[0]!.holding_id = latest.holding_id!
+  await installReads(page, { '/api/v1/gold/': gold })
+  await page.route('**/api/v1/manual-confirmations/**', route => route.continue())
+  await page.route('**/api/v1/holdings/*/fund-check/**', route => route.continue())
+  await page.route('**/auth/**', route => route.continue())
+  await page.goto('/gold')
+  await page.getByRole('button', { name: '校对', exact: true }).first().click()
+  await page.getByLabel('本模块事实截至日期').fill('2026-09-25')
+  await expect(page.getByRole('heading', { name: '2026-09-25 · 历史校对' })).toBeVisible()
+  await expect(page.getByLabel('已持有份额（份）')).toHaveValue('')
+  await page.getByLabel('已持有份额（份）').fill('1.25')
+  await page.getByLabel('当前市值（元）').fill('102')
+  await page.getByLabel('浮动盈亏（元，可为负）').fill('-2')
+  await page.getByRole('button', { name: '预览变更', exact: true }).click()
+  await page.getByRole('button', { name: '确认保存', exact: true }).click()
+  await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
+  await expect(page.getByRole('status').filter({ hasText: '历史校对已保存' })).toBeVisible()
+  const after = (await context(request, 'gold')).holdings![0]!
+  expect(after.revision_id).toBe(latest.revision_id)
+  const check = await request.get(`${backend}/api/v1/holdings/${latest.holding_id}/fund-check/?as_of=2026-09-25`)
+  expect((await check.json()).data.records[0]).toMatchObject({ historical_only: true,
+    comparison: { units: { reported: '1.25', expected: null }, total_cost: { reported: '104.00' } } })
+})

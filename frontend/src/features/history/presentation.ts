@@ -3,13 +3,13 @@ import type { Detail, HistoryItem, Report, Snapshot } from './contracts'
 import type { Json } from '../read/decode'
 import { label } from '../read/format'
 export const metricTitles: Record<string, string> = {
-  'allocation.personal_total': '总资产', 'allocation.strategic_base': '投资资产', 'allocation.equity': '股票市值', 'allocation.bond': '债券市值', 'allocation.gold': '黄金市值',
+  'finance.net_assets': '净资产', 'cashflow.balance': '现金余额', 'allocation.personal_total': '总资产', 'allocation.strategic_base': '投资资产', 'allocation.equity': '股票市值', 'allocation.bond': '债券市值', 'allocation.gold': '黄金市值',
   'allocation.emergency_cash': '应急现金', 'allocation.active_cash': '投资现金', 'allocation.pending_cash': '待分配现金', 'weight.equity': '股票比例', 'weight.bond': '债券比例', 'weight.gold': '黄金比例', 'weight.cash': '投资现金比例',
   'weight.sp500': 'S&P 500 权益内部比例', 'weight.nasdaq100': 'Nasdaq 100 权益内部比例', 'weight.china_low_vol_dividend': '中国低波红利权益内部比例',
   'bond_portfolio.ytm': '债券 YTM', 'bond_portfolio.duration': '债券修正久期', 'bond_portfolio.dv01': '债券 DV01', 'goal.current_assets': '长期目标当前资产', 'goal.target_assets': '长期目标目标资产', 'goal.completion': '长期目标完成比例',
   'goal.emergency_coverage_months': '生活费覆盖月数', 'goal.projected_assets': '长期目标规划资产', 'goal.remaining_years': '长期目标剩余时间',
 }
-export const itemTitle = (item: HistoryItem) => item.artifact_kind === 'SNAPSHOT' ? `${item.period} 月度快照` : `${item.report_start_period} 至 ${item.report_end_period} ${item.report_kind === 'ANNUAL' ? '年度报告' : '半年再平衡报告'}`
+export const itemTitle = (item: HistoryItem) => item.artifact_kind === 'SNAPSHOT' ? `${item.period} 月度报告` : `${item.report_start_period} 至 ${item.report_end_period} ${item.report_kind === 'ANNUAL' ? '年度报告' : '半年度报告'}`
 export function accountText(data: Json, field: string) { const value = data && !Array.isArray(data) && typeof data === 'object' ? data[field] : null; return typeof value === 'string' ? label(value) : '未提供' }
 export function accountAmount(data: Json, field: string) {
   if (!data || Array.isArray(data) || typeof data !== 'object' || !(field in data)) return ''
@@ -28,7 +28,12 @@ export function reportOf(detail: Detail | null): Report | null { return detail?.
 export function trend(detail: Detail): ChartData {
   const points = months(detail)
   return { title: '总资产变化', description: '选定历史视图的冻结月度数值；缺月保留空段。资产变化不等于精确投资收益。', unit: '元', dates: points.map(row => row.period),
-    series: [{ name: '总资产', values: points.map(row => { const metric = row.snapshot?.publication?.metrics.find(m => m.metric_key === 'allocation.personal_total'); return metric?.state === 'EVALUATED' ? metric.value : null }) }],
+    series: ['allocation.personal_total', 'finance.net_assets'].map(key => ({
+      name: metricTitles[key]!, values: points.map(row => {
+        const metric = row.snapshot?.publication?.metrics.find(m => m.metric_key === key)
+        return metric?.state === 'EVALUATED' ? metric.value : null
+      }),
+    })),
     basis: detail.mode === 'ORIGINAL' ? '原始历史；沿用各月当时策略与数据日期' : '明确更正视图；原估值结果未重算', strategy_version_ref: null,
     provenance: [{ source_kind: detail.mode === 'ORIGINAL' ? '原件' : '更正视图', reference: { entity_type: detail.artifact_kind === 'SNAPSHOT' ? 'monthly_snapshot' : 'historical_report', id: detail.artifact_id, version: null } }] }
 }

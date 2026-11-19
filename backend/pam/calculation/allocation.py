@@ -63,7 +63,8 @@ class ValuedPosition:
             raise ValueError("Equity bucket must match actual asset class.")
         if self.asset_class == "cash":
             if (self.cash_kind not in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE", "PENDING_INVESTMENT")
-                    or self.revision_ref.entity_type not in ("cash_position_revision", "cashflow_event_revision")
+                    or (self.revision_ref.entity_type not in ("cash_position_revision", "cashflow_event_revision")
+                        and not (self.cash_kind=="FIXED_EXPENSE" and self.revision_ref.entity_type=="financial_state_revision"))
                     or self.cash_kind == "PENDING_INVESTMENT" and self.revision_ref.entity_type != "cashflow_event_revision"):
                 raise ValueError("Cash kind and cash revision required.")
         elif self.cash_kind is not None or self.intended_asset is not None:

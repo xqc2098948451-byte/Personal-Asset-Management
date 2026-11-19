@@ -8,13 +8,20 @@ import { rememberReceipt } from '../read/pending-receipts'
 const props=defineProps<{transport:ReadTransport}>()
 const emit=defineEmits<{saved:[];close:[]}>()
 const position=shape({position_id:text,revision_id:text,cash_kind:text,storage_label:nullable(text),as_of_date:day,amount:shape({value:text,unit:text,scale:integer})})
-const decode=shape({today:day,last_calibration_date:nullable(day),salary_day:nullable(integer),salary_in_balance:nullable(bool),salary_balance_month:nullable(text),cash_positions:list(position)})
+const delta=shape({name:text,before_minor:text,actual_minor:text,difference_minor:text,position_id:text})
+const decode=shape({today:day,last_calibration_date:nullable(day),salary_day:nullable(integer),salary_in_balance:nullable(bool),salary_balance_month:nullable(text),cash_positions:list(position),
+ last_account_check:v=>v==null?null:shape({date:day,rows:list(delta)})(v),
+ fixed_expense_items:v=>v==null?[]:list(shape({id:text,name:text,amount_minor:text}))(v)})
+const minorText=(v:string)=>{const n=BigInt(v),a=n<0n?-n:n;return (n<0n?'-':'')+String(a/100n)+'.'+String(a%100n).padStart(2,'0')}
 const page=useResource(async()=>{const result=record(await props.transport.request('/api/v1/cash/calibration-context/'));return {data:decode(result.data),generation:integer(result.data_generation)}})
 type Stored={form:{date:string;salary:boolean|null;accounts:{position_id:string;revision_id:string;label:string;amount:string}[]};dirty:boolean;needsRebase:boolean;generation:number;pending:{key:string;body:Record<string,unknown>}|null}
 const memoryKey='cash-calibration-v1'
 const stored=reactive((draftMemory.get(memoryKey) as Stored|undefined)??{form:{date:'',salary:null,accounts:[]},dirty:false,needsRebase:false,generation:0,pending:null})
 draftMemory.set(memoryKey,stored)
 const form=stored.form,dirty=toRef(stored,'dirty'),pending=toRef(stored,'pending')
+const paid=reactive<Record<string,string>>({})
+const expenses=computed(()=>form.date.slice(0,7)===page.value.value?.data.today.slice(0,7)?page.value.value?.data.fixed_expense_items??[]:[])
+const expenseAmounts=computed(()=>Object.fromEntries(expenses.value.filter(i=>paid[i.id]?.trim()).map(i=>[i.id,{value:paid[i.id]!.trim(),unit:'CNY',scale:2}])))
 const busy=ref(false),message=ref(''),saved=ref(false)
 let alive=true
 const dialog=ref<HTMLElement|null>(null),backdrop=ref<HTMLElement|null>(null),fieldId=useId()
@@ -69,7 +76,7 @@ const amountErrors=computed(()=>form.accounts.map(row=>{
 const valid=computed(()=>!!page.value.value&&!dateError.value&&!salaryError.value&&form.accounts.length>0&&amountErrors.value.every(error=>!error))
 async function save(){
  if(busy.value||saved.value||stored.needsRebase||(!pending.value&&!valid.value))return
- if(!pending.value){const key=`calibration:${crypto.randomUUID()}`;pending.value={key,body:{as_of_date:form.date,salary_in_balance:form.salary,accounts:form.accounts.map(r=>({position_id:r.position_id,revision_id:r.revision_id,amount:{value:r.amount,unit:'CNY',scale:2}})),base_generation:stored.generation,idempotency_key:key}};unresolvedMutations.add(key)}
+ if(!pending.value){const key=`calibration:${crypto.randomUUID()}`;pending.value={key,body:{as_of_date:form.date,salary_in_balance:form.salary,accounts:form.accounts.map(r=>({position_id:r.position_id,revision_id:r.revision_id,amount:{value:r.amount,unit:'CNY',scale:2}})),...(Object.keys(expenseAmounts.value).length?{fixed_expense_paid:expenseAmounts.value}:{}),base_generation:stored.generation,idempotency_key:key}};unresolvedMutations.add(key)}
  const request=pending.value,epoch=api.state.sessionEpoch;busy.value=true;message.value=''
  try{const result=record(await props.transport.request('/api/v1/cash/calibration/',{method:'POST',body:request.body,idempotencyKey:request.key}));if(!alive||epoch!==api.state.sessionEpoch)return;const row=record(result.data);if(result.schema_version!=='cash-calibration-v1'||row.as_of_date!==request.body.as_of_date||row.salary_in_balance!==request.body.salary_in_balance)throw new ApiError(0,'INVALID_RESPONSE');const id=text(row.confirmation_id),generation=integer(result.data_generation),asOf=day(row.as_of_date);rememberReceipt({id,module:'cash',period:asOf.slice(0,7),as_of_date:asOf,published_generation:generation,description:'余额校对'},epoch);unresolvedMutations.delete(request.key);pending.value=null;saved.value=true;draftMemory.delete(memoryKey);message.value='已保存各账户余额与本月工资状态；汇总将在新数据发布后更新。';emit('saved')}
  catch(cause){if(!alive||epoch!==api.state.sessionEpoch)return;if(cause instanceof ApiError&&cause.status>=400&&cause.status<500){unresolvedMutations.delete(request.key);pending.value=null;stored.needsRebase=cause.status===409;message.value=cause.code==='CASH_PENDING_RECONCILIATION_REQUIRED'?'请先关联实际投资或撤销待确认模拟，再校对余额。':'校对未保存，资料版本或日期已变化。请刷新基线并核对保留的金额草稿。'}else message.value=problem(cause)+' 保存结果待核对，请重试原请求。'}finally{busy.value=false}
@@ -104,7 +111,13 @@ onBeforeUnmount(()=>{
  <p v-if="salaryError" :id="`${fieldId}-salary-error`" class="field-error">{{ salaryError }}</p></div>
  <div v-for="(row,index) in form.accounts" :key="row.position_id" class="calibration-field"><label>{{ row.label }}（元）<input v-model="row.amount" data-account-amount inputmode="decimal" :aria-invalid="!!amountErrors[index]" :aria-describedby="amountErrors[index]?`${fieldId}-amount-${index}-error`:undefined" required></label>
  <p v-if="amountErrors[index]" :id="`${fieldId}-amount-${index}-error`" class="field-error">{{ amountErrors[index] }}</p></div>
+ <div v-for="item in expenses" :key="item.id"><label>{{ item.name }} · 截至本次余额校对的已扣合计（元）
+   <input v-model="paid[item.id]" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,2})?" placeholder="未核实请留空"></label></div>
  <p v-if="!form.accounts.length&&!page.busy.value">请先添加至少一个现金账户 / 存放位置。</p>
  </fieldset><button data-save-calibration type="submit" :disabled="busy||saved||stored.needsRebase||(!pending&&!valid)">{{ pending?'重试原请求':'确认校对' }}</button><button v-if="stored.needsRebase" data-rebase-calibration type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留金额草稿</button><p role="status">{{ message }}</p></form>
+ <details v-if="page.value.value?.data.last_account_check"><summary>{{ page.value.value.data.last_account_check.date }} 已确认的逐账户差额</summary>
+  <table><thead><tr><th>账户</th><th>校对前（元）</th><th>实际（元）</th><th>差额（元）</th></tr></thead><tbody>
+   <tr v-for="row in page.value.value.data.last_account_check.rows" :key="row.position_id"><td>{{ row.name }}</td><td>{{ minorText(row.before_minor) }}</td><td>{{ minorText(row.actual_minor) }}</td><td>{{ minorText(row.difference_minor) }}</td></tr>
+  </tbody></table></details>
 </section></div></template>
 <style scoped>.calibration-backdrop{position:fixed;inset:0;z-index:100;background:#1116;display:flex;align-items:center;justify-content:center;padding:16px}.calibration-dialog{width:min(620px,100%);max-height:90vh;overflow:auto}.calibration-dialog fieldset{border:0;padding:0;display:grid;gap:16px}.calibration-dialog label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.calibration-dialog input:not([type=radio]){min-width:0;max-width:100%;flex:1;padding:10px;border:1px solid #ddd;border-radius:8px}.calibration-dialog input[aria-invalid=true]{border-color:var(--pam-danger,#b42318)}.field-error{color:var(--pam-danger,#b42318);margin:6px 0 0;font-size:13px}.salary-options{display:grid;gap:10px}.calibration-dialog button[type=submit]{margin-top:16px}</style>

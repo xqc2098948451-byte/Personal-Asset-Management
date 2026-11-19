@@ -13,6 +13,7 @@ test('signed gold deviation sorting uses mixed values before pagination at deskt
   })
   await page.route('**/api/v1/gold/fund-pool/**', route => route.fulfill({ json: data }))
   await page.goto('/gold')
+  await page.getByRole('tab', { name: '基金池' }).click()
   const pool = page.locator('.gold-fund-pool')
   await expect(pool.locator('tbody tr').first()).toContainText('000217')
   for (const width of [1440, 390]) {
@@ -20,12 +21,14 @@ test('signed gold deviation sorting uses mixed values before pagination at deskt
     await pool.getByRole('button', { name: '下一页' }).click()
     await expect(pool.getByText('第 2 / 2 页', { exact: true })).toBeVisible()
     for (const column of ['report', 'common']) {
-      await pool.getByLabel('黄金基金排序').selectOption(`${column}-signed-asc`)
+      const header = pool.getByRole('columnheader', { name: column === 'report' ? /报告基准偏差/ : /Au99.99/ })
+      await header.getByRole('button').click()
+      if (await header.getAttribute('aria-sort') !== 'ascending') await header.getByRole('button').click()
       await expect(pool.getByText('第 1 / 2 页', { exact: true })).toBeVisible()
       await expect(pool.locator('tbody tr').first()).toContainText('008143')
       await pool.getByRole('button', { name: '下一页' }).click()
       await expect(pool.locator('tbody tr').last()).toContainText('008702')
-      await pool.getByLabel('黄金基金排序').selectOption(`${column}-signed-desc`)
+      await header.getByRole('button').click()
       await expect(pool.locator('tbody tr').first()).toContainText('008701')
     }
     await page.screenshot({ path: info.outputPath(`gold-signed-sort-${width}.png`), fullPage: true })
@@ -51,6 +54,7 @@ test('gold pool bounded desktop/mobile reading, filtering, fee detail and period
     await route.fulfill({ json: data })
   })
   await page.goto('/gold')
+  await page.getByRole('tab', { name: '基金池' }).click()
   const pool = page.locator('.gold-fund-pool')
   await expect(pool.locator('tbody tr')).toHaveCount(10)
   await pool.getByRole('button', { name: '下一页' }).click()
@@ -68,17 +72,13 @@ test('gold pool bounded desktop/mobile reading, filtering, fee detail and period
     await expect(pool.locator('tbody tr')).toHaveCount(1)
     const benchmarkName = pool.locator('tbody td.numeric').nth(1).locator('small').first()
     expect(await benchmarkName.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
-    await pool.getByRole('button', { name: '查看费率' }).click()
-    await expect(pool.locator('pre')).toContainText('基金销售相关费用')
+    await expect(pool.getByRole('button', { name: '查看费率' })).toHaveCount(0)
     await pool.scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath(`gold-pool-${width}.png`), fullPage: true })
     if (width === 390) {
-      await pool.getByRole('button', { name: '收起费率' }).click()
       await pool.locator('.table-scroll').evaluate(el => { el.scrollLeft = el.scrollWidth })
       await page.screenshot({ path: info.outputPath('gold-pool-390-comparisons.png'), fullPage: true })
       await pool.locator('.table-scroll').evaluate(el => { el.scrollLeft = 0 })
-    } else {
-      await pool.getByRole('button', { name: '收起费率' }).click()
     }
     await pool.getByLabel('搜索黄金基金').fill('')
     await pool.getByLabel('黄金份额类别').selectOption('all')

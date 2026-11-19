@@ -54,6 +54,8 @@ const groups=computed(()=>{
  }
  return result
 })
+const selectedDate = ref('')
+const selectedGroup = computed(() => groups.value.find(group => group.date === selectedDate.value) ?? groups.value[0])
 function total(rows:{amount:{value:string|null}}[]){
  if(rows.some(r=>r.amount.value===null))return '未提供'
  const values=rows.map(r=>r.amount.value!),scale=Math.max(0,...values.map(v=>(v.split('.')[1]??'').length))
@@ -68,7 +70,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
  <AssetTabs v-model="tab" :items="tabs" />
  <section v-if="!data && tab==='holdings'" class="common-card" role="tabpanel" aria-label="持仓">
-  <div class="read-card-heading"><h2>持仓债券</h2><button class="add-entry" type="button" @click="manual?.addHolding()">＋ 添加持仓</button></div>
+  <div class="entry-toolbar"><button class="add-entry" type="button" @click="manual?.addHolding()">＋ 添加持仓</button></div>
   <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
  </section>
  <template v-if="data">
@@ -81,13 +83,16 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
    <div v-for="band in bands" :key="band.key" class="maturity-band"><div><span>{{bandNames[band.key]}}</span><span>{{amount(band.proportion.value,'fraction',2)}}</span></div><div class="maturity-track"><span v-if="band.proportion.value!==null" :style="{width:`${Math.max(0,Math.min(100,Number(band.proportion.value)*100))}%`}"/></div></div>
    <p v-if="!bands.length" class="read-empty">当前批次暂无期限结构。</p>
   </div><div><h2>风险贡献</h2><div class="table-scroll"><table class="risk-contribution"><thead><tr><th>债券</th><th class="numeric">久期贡献 / 年</th><th class="numeric">DV01 / 元·bp⁻¹</th><th class="numeric">风险占比</th></tr></thead><tbody><tr v-for="r in data.presentation?.positions??[]" :key="r.holding_id"><th scope="row">{{r.code}}</th><td class="numeric">{{amount(r.duration_contribution.value,'years',2)}}</td><td class="numeric">{{r.dv01.value===null?'—':fixedDecimal(r.dv01.value,2)}}</td><td class="numeric">{{amount(r.risk_share.value,'fraction',2)}}</td></tr></tbody></table></div><p v-if="!data.presentation" class="read-empty">当前批次暂无风险贡献。</p><p class="read-note">久期按市值加权；风险占比采用持仓重定价 DV01。</p></div></section>
-  <section class="common-card"><div class="read-card-heading"><h2>持仓债券 <small>{{visibleHoldings.length}} / {{data.holdings.length}} 项</small></h2><button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span>添加持仓</button></div>
+  <section class="common-card"><div class="entry-toolbar"><button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span>添加持仓</button></div>
    <div class="horizontal-filter" role="group" aria-label="持仓债券类型"><span>债券类型</span><button type="button" :aria-pressed="holdingType==='ALL'" @click="holdingType='ALL'">全部</button><button v-for="t in bondTypes" :key="t.value" type="button" :aria-pressed="holdingType===t.value" @click="holdingType=t.value">{{t.name}}</button><button v-if="data.holdings.some(r=>!r.bond_type)" type="button" :aria-pressed="holdingType==='UNKNOWN'" @click="holdingType='UNKNOWN'">类型待核验</button></div>
    <HoldingsTable compact editable hide-archive :rows="visibleHoldings" bond @edit="manual?.editHolding($event)"/>
   </section>
  </div>
- <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><h2>未来现金流</h2><p class="read-note">合同票息及本金计划，尚未到账。</p><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>
- <ol class="compact-cashflow" aria-label="未来合同现金流时间轴"><li v-for="g in groups" :key="g.date"><details><summary><time :datetime="g.date">{{g.date}}</time><span>{{g.rows.length}} 只债券</span><strong>{{total(g.rows)}}</strong></summary><div v-for="r in g.rows" :key="r.instrument_code" class="cashflow-detail"><span>{{r.instrument_code}}</span><span>{{amount(r.amount.value,'CNY',2)}}</span></div></details></li></ol><p v-if="data.flows && !groups.length && !flow.busy.value && !data.flowProblem" class="read-empty">当前批次没有未来现金流计划。</p>
+ <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>
+ <div v-if="selectedGroup" class="flow-timeline"><header><strong>{{total(selectedGroup.rows)}}</strong><time>{{selectedGroup.date}}</time></header>
+    <div class="flow-dates" role="group" aria-label="合同回款日期"><button v-for="group in groups" :key="group.date" type="button" :aria-pressed="group.date === selectedGroup.date" @click="selectedDate = group.date"><time>{{group.date}}</time><small>{{total(group.rows)}}</small></button></div>
+    <div class="table-scroll" tabindex="0" aria-label="所选日期回款明细"><table><thead><tr><th>债券</th><th class="numeric">预计回款</th></tr></thead><tbody><tr v-for="(row, index) in selectedGroup.rows" :key="index"><th scope="row">{{row.instrument_code}}</th><td class="numeric">{{amount(row.amount.value, 'CNY', 2)}}</td></tr></tbody></table></div>
+  </div><p v-if="data.flows && !groups.length && !flow.busy.value && !data.flowProblem" class="read-empty">当前批次没有未来现金流计划。</p>
  </section>
  </template>
  <BondQuotesPanel v-show="tab==='quotes'" :transport="client" role="tabpanel" aria-label="行情"/>

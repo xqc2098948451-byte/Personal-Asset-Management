@@ -84,6 +84,8 @@ export const healthData = shape({
   scheduler: shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
     observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer }),
   collectors: shape({ lanes: optional(list(shape({ lane: identity, name: text,
+    frequency: optional(oneOf('INTRADAY','DAILY','WEEKLY','MONTHLY','REPORT')), groups: optional(list(identity)),
+    round_checked: optional(integer), round_expected: optional(integer),
     status: oneOf('PENDING','RUNNING','CHANGED','UNCHANGED','FAILED','UNKNOWN'), scheduled_slot: nullable(timestamp), next_slot: nullable(timestamp),
     checked_at: nullable(timestamp), business_date: nullable(day), reason: nullable(category), today: optional(today) }))),
     weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection), jobs: list(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,

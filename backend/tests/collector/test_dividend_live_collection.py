@@ -312,3 +312,35 @@ def test_scheduled_nav_rechecks_only_the_selected_share_after_initial_profile(en
     active, calls = run({'009052'})
     assert active['targets'] == active['accepted'] == calls == 1
     assert Observation.objects.get().payload['instrument'] == '009052'
+
+
+def test_weekly_profile_and_scoped_nav_publish_independently(env, monkeypatch):
+    from pam.market import dividend_live_collection, dividend_live_scope
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.models import Observation
+
+    monkeypatch.setattr(dividend_live_scope, 'slot_parents', lambda slot: ('009051',))
+    monkeypatch.setattr(dividend_live_collection, 'utc_now', lambda: SLOT)
+    reader = Reader(detail('009051'), at=SLOT)
+    args = dict(slot=SLOT, codes=new_codes(), store=env['store'], owners=env['owners'],
+                guard=lambda: None, write_guard=lambda: None, transport=reader)
+    empty = run_collection(**args, work='nav', selected_codes=set())
+    assert empty['attempted'] == reader.calls == 0
+    active = run_collection(**args, work='nav', selected_codes={'009052'})
+    assert active['accepted'] == 1 and not DividendDataRevision.objects.exists()
+    weekly = run_collection(**args, work='metadata')
+    assert weekly['profiles'] == 1 and weekly['attempted'] == 0 and reader.calls == 1
+    assert DividendDataRevision.objects.filter(kind='PROFILE').count() == 1
+    assert Observation.objects.count() == 1
+
+
+def test_split_nav_keeps_valid_sibling_when_another_exact_share_is_malformed(env,monkeypatch):
+    from pam.market import dividend_live_collection as collector, dividend_live_scope
+    from pam.market.models import Observation
+    monkeypatch.setattr(dividend_live_scope,'slot_parents',lambda slot:('009051',))
+    monkeypatch.setattr(collector,'utc_now',lambda:SLOT)
+    reader=Reader(detail('009051').replace(b'<td>1.2345</td>',b'<td>invalid</td>',1),at=SLOT)
+    result=run_collection(slot=SLOT,codes=new_codes(),store=env['store'],owners=env['owners'],
+        guard=lambda:None,write_guard=lambda:None,transport=reader,work='nav',selected_codes={'009051','009052'})
+    assert result['failed']==result['accepted']==reader.calls==1
+    assert Observation.objects.get().payload['instrument']=='009052'

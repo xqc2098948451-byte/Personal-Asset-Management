@@ -16,6 +16,14 @@ def test_history_list_and_detail_are_self_contained_and_write_free(history_api, 
     r = report(e).report
     p = fact_preview(e, s)
     a = commit_snapshot_amendment(p, owner_id=e['owner'].pk, token=p.token)
+    review = browser.get(route('SNAPSHOT', s.pk) + '?mode=ORIGINAL&review=1')
+    assert review.status_code == 200
+    values = review.json()['data']['period_review']
+    assert {asset['scope'] for asset in values['assets']} == {'equity', 'bond', 'gold', 'cash'}
+    assert values['opening_hash'] is None and all(asset['change'] is None for asset in values['assets'])
+    assert 'gross' in values['totals'] and 'net' in values['totals']
+    assert values['liabilities'] is None
+    assert review.json()['data']['original_hash'] == s.payload_hash
     generation = read_generation()
     with CaptureQueriesContext(connection) as queries:
         listing = browser.get('/api/v1/history/?limit=1')
@@ -113,3 +121,45 @@ def test_history_report_exposes_original_multi_strategy_bindings(history_api, hi
     assert bindings['2026-10'] == json.loads(a.payload)['strategy']
     assert bindings['2026-11'] == json.loads(b.payload)['strategy']
     assert bindings['2026-10'] != bindings['2026-11']
+
+
+def test_period_movements_are_bound_to_owner_cutoff_and_confirmed_events(monkeypatch):
+    from types import SimpleNamespace
+    from pam.calculation.context import digest
+    from pam.calculation.models import ValuationRun, json_text
+    from pam.history.period_review import cash_movements, frozen_inputs
+
+    def event(kind, day, minor):
+        return dict(kind=kind, as_of_date=day, amount_minor=minor)
+
+    events = [event('BASELINE', '2025-12-28', 10000), event('EXPENSE', '2025-12-31', 200),
+              event('SALARY', '2026-01-02', 50000), event('EXPENSE', '2026-01-06', 2300),
+              event('SIMULATED_INVESTMENT', '2026-01-06', 410),
+              event('RECONCILE_INVESTMENT', '2026-01-08', 410),
+              event('BALANCE_CHECK', '2026-01-10', 57000), event('EXPENSE', '2026-02-01', 670)]
+    manifest = json_text({'cashflow': {'events': events}})
+    run = SimpleNamespace(input_manifest=manifest, input_hash=digest(manifest))
+    publication = {'run_id': 'frozen-run', 'input_hash': run.input_hash}
+
+    def find_run(**binding):
+        matched = binding == dict(owner_id=7, pk='frozen-run', input_hash=run.input_hash)
+        return SimpleNamespace(only=lambda *fields: SimpleNamespace(first=lambda: run if matched else None))
+
+    monkeypatch.setattr(ValuationRun.objects, 'filter', find_run)
+    assert cash_movements(frozen_inputs(7, publication), '2025-12-31', '2026-01-31') == {
+        'SALARY': '500.00', 'EXPENSE': '-23.00', 'INVESTMENT_BUY': '-4.10'}
+    assert cash_movements(frozen_inputs(8, publication), '2025-12-31', '2026-01-31') is None
+    assert cash_movements(frozen_inputs(7, publication), '2025-11-30', '2026-01-31') is None
+    assert cash_movements(frozen_inputs(7, publication), '2026-01-12', '2026-01-31') == {}
+
+
+def test_frozen_liability_details_distinguish_unknown_confirmed_empty_and_amounts():
+    from pam.history.period_review import liability_details
+    assert liability_details({}) is None
+    def capture(confirmed, rows):
+        return {'financial_state': {'payload': {'liabilities_confirmed': confirmed, 'liabilities': rows}}}
+    assert liability_details(capture(False, [])) is None
+    assert liability_details(capture(True, [])) == []
+    debt = dict(name='合同', first_due='2026-06-30', paid_count=2, count=12, principal_minor=9007199254740993)
+    assert liability_details(capture(True, [debt])) == [
+        dict(name='合同',first_due='2026-06-30',paid=2,periods=12,principal='90071992547409.93')]

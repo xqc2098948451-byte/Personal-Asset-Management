@@ -32,7 +32,7 @@ useAutoRefresh(quotes.refresh,()=>quotes.busy.value)
         <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
         <div v-else class="table-scroll" tabindex="0" aria-label="债券公开报价"><table class="quotes-table">
           <colgroup><col class="quote-name-col"><col class="quote-type-col"><col class="quote-coupon-col"><col class="quote-term-col"><col class="quote-price-col"><col span="3" class="quote-metric-col"></colgroup>
-          <thead><tr><th>代码 / 名称</th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th class="quote-metric-column" aria-label="客户买入价格（元 / 百元面额）">客户买入价格<small>元 / 百元</small></th>
+          <thead><tr><th>名称 / 代码</th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th class="quote-metric-column" aria-label="客户买入价格（元 / 百元面额）">客户买入价格<small>元 / 百元</small></th>
             <th class="quote-metric-column" :aria-sort="selectedSort === 'BUY_ASC' ? 'ascending' : selectedSort === 'BUY_DESC' ? 'descending' : 'none'">
               <button type="button" class="quote-sort-header" :aria-label="`按客户买入 YTM${selectedSort === 'BUY_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'BUY_ASC' ? 'BUY_DESC' : 'BUY_ASC'">
                 <span class="quote-sort-label">客户买入 YTM<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'BUY_ASC' ? '↑' : selectedSort === 'BUY_DESC' ? '↓' : '↕' }}</span></span><small>%</small>
@@ -45,7 +45,7 @@ useAutoRefresh(quotes.refresh,()=>quotes.busy.value)
               </button>
             </th>
           </tr></thead><tbody>
-          <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row" data-label="代码 / 名称">{{ row.instrument_code }}<small>{{ row.name }}</small></th><td data-label="债券类型">{{ bondTypeName(row.type) }}</td><td data-label="票面利率">{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td data-label="剩余期限">{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
+          <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row" data-label="名称 / 代码">{{ row.name || row.instrument_code }}<small>{{ row.instrument_code }}</small></th><td data-label="债券类型">{{ bondTypeName(row.type) }}</td><td data-label="票面利率">{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td data-label="剩余期限">{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
             <td class="quote-metric-column" data-label="买入全价 / 元" data-price-side="CLIENT_BUY">{{ row.client_buy_price.value === null ? '未提供' : fixedDecimal(row.client_buy_price.value, 2) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
             <td class="quote-metric-column" data-label="买入 YTM / %">{{ row.client_buy_ytm.value === null ? '—' : percent(row.client_buy_ytm.value, 2) }}<small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
             <td class="quote-metric-column" data-label="修正久期 / 年">{{ row.client_buy_ytm.modified_duration === null ? '—' : fixedDecimal(row.client_buy_ytm.modified_duration, 2) }}</td><td class="quote-metric-column" data-label="DV01 / 元·bp⁻¹">{{ row.client_buy_ytm.dv01_per_100 === null ? '—' : fixedDecimal(row.client_buy_ytm.dv01_per_100, 2) }}</td>

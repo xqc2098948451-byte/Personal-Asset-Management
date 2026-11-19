@@ -28,7 +28,7 @@ async function load(){if(busy.value)return;busy.value=true;error.value='';const 
 async function calculate(){if(!source.value||busy.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=resultDecoder(record(await props.transport.request('/api/v1/bonds/trial/',{method:'POST',body:{context_hash:source.value.context_hash,trial:structuredClone({...form,buys:form.buys.map(b=>({...b})),sells:form.mode==='RIDE'?form.sells.map(s=>({...s})):[]})}})).data);if(alive&&epoch===api.state.sessionEpoch)result.value=data}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
 const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'DECIMAL_RATE'}, {key:'duration',label:'修正久期',unit:'years'},{key:'dv01',label:'DV01',unit:'CNY_PER_1BP'}] as const
 </script>
-<template><details class="common-card"><summary>债券组合临时试算</summary>
+<template><section class="common-card" aria-label="债券组合试算">
  <p class="read-note">不保存真实持仓，不扣现金，不触发采集。买入与卖出报价已含交易费用；手工预计支付总价优先，不另加费用。按报价日T+0和未调整合同日期估算。</p>
  <button data-test="load-trial" type="button" :disabled="busy" @click="load">载入试算资料</button>
  <p v-if="error" role="alert">{{ error }}</p>
@@ -64,4 +64,4 @@ const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'D
  <div v-else class="table-scroll"><table><thead><tr><th>路径</th><th>期末合计</th><th>同起始资金净收益率</th></tr></thead><tbody><tr><td>继续持有</td><td>{{ amount(result.scenario.hold_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.hold_net_return,'fraction',2) }}</td></tr><tr><td>卖旧买新</td><td>{{ amount(result.scenario.switched_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.switched_net_return,'fraction',2) }}</td></tr></tbody></table><p>调仓相对收益差 {{ amount(result.scenario.excess_profit,'CNY',2) }}。</p></div>
  </template>
  </section>
-</details></template>
+</section></template>

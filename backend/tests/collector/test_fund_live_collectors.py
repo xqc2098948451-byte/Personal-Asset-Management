@@ -191,3 +191,36 @@ def test_scheduled_nav_with_no_active_funds_records_a_valid_skip_without_network
     assert client.calls == []
     assert reports[0]['status'] == 'SKIPPED' and reports[0]['reason'] == 'NO_ACTIVE_NAV_TARGETS'
     assert reports[0]['checked_at'] is reports[0]['captured_at'] is None
+
+
+def test_workers_share_one_scope_per_slot_with_independent_calendar_receipts(env,monkeypatch):
+    from datetime import timedelta
+    from types import SimpleNamespace
+    from pam.jobs import collection_context as worker,scheduler
+    from pam.market import nav_collection_scope as scope, trading_calendars, gold_catalog
+    from pam.jobs.models import SystemSetting
+    selected={'017641','SAFELY_UNMAPPED'}
+    unknown=next(code for code,row in gold_catalog.catalog()['shares'].items() if row['group']=='gold_qdii' and code!='000307')
+    selected.add(unknown)
+    reads=[]
+    def select(*,owner_ids,at):
+        reads.append((owner_ids,at))
+        return selected.copy()
+    monkeypatch.setattr(scope,'collection_nav_codes',select)
+    monkeypatch.setattr(trading_calendars,'evaluate_dca_subscription',lambda _,code,*args:
+        SimpleNamespace(status='UNKNOWN' if code==unknown else 'OPEN'))
+    monkeypatch.setattr(scheduler,'_check_context',lambda _:None)
+    receipts={}
+    monkeypatch.setattr(scheduler,'commit_batch',lambda ctx,_,data,__ : receipts.update({ctx:data}))
+    def targets(lane,slot):
+        with worker.worker_context(lane,slot,slot+timedelta(minutes=15),lambda:None):
+            return scope.scheduled_nav_codes(lane,owner_ids=(1,),slot=slot)
+    assert targets('fund-nav',NOW)=={'017641'}
+    selected.clear()
+    assert targets('dividend-nav',NOW)==targets('gold-nav',NOW)=={'017641'}
+    assert len(reads)==1
+    assert receipts=={'fund-nav':dict(unmapped=1,closed=0,calendar_unknown=0),
+                      'dividend-nav':dict(unmapped=0,closed=0,calendar_unknown=0),
+                      'gold-nav':dict(unmapped=0,closed=0,calendar_unknown=1)}
+    assert targets('fund-nav',NOW+timedelta(hours=1))==set()
+    assert len(reads)==2 and SystemSetting.objects.get(pk='scheduled-nav-union-v1').version==2

@@ -151,7 +151,7 @@ def test_independent_provider_checks_only_active_fund_navs(trial, monkeypatch, r
     monkeypatch.setattr(fund_live_scope, 'effective_nav_codes', lambda *_: ('000307', '017641'))
     monkeypatch.setattr(fund_live_nav, 'resolve_live_nav_contract', NAV_CONTRACTS.__getitem__)
     monkeypatch.setattr(nav_collection_scope, 'active_nav_codes',
-                        lambda *, owner_id=None: {'000307'} if required else set())
+                        lambda *, owner_id=None, at=None: {'000307'} if required else set())
     monkeypatch.setattr('pam.calculation.inputs.account_inputs', lambda *_: [])
     first = add_provider_nav(None, NOW.date(), '1')
     if not required:

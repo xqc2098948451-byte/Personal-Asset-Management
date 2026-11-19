@@ -191,7 +191,12 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             from .collection_reports import make_collection_report
             from .nav_collection_scope import active_nav_codes
             self.scope_checker(context, 'callback')
-            active = active_nav_codes()
+            from pam.jobs import weekly_fund_policy as weekly
+            if weekly.active_at(worker[1]):
+                from .nav_collection_scope import scheduled_nav_codes
+                active = scheduled_nav_codes(context,owner_ids=self.collection_owner_ids, slot=worker[1])
+            else:
+                active = active_nav_codes()
             codes = [code for code in codes if code in active]
             if not codes:
                 if self.reporter is not None:
@@ -286,6 +291,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
         for parent,target in catalog()['parents'].items():
             captured=[];parent_refs=[dict(kind='constraint',id=str(baseline[c].pk))for c in cny_codes(parent)]
             pending_codes=set();changed_codes=set()
+            first_item=len(items);disclosures=[]
             try:
                 rows=[];catalog_pages={};total=None
                 for offset in range(0,80,20):
@@ -318,7 +324,7 @@ class LiveFundCollectors(ConfirmedFundCollectors):
                         saved=publish_announcement(parent,response.body,notice,evidence=body_ev,catalog_evidence=catalog_pages[doc],owners=self.owners,
                             commit=lambda op,d=doc:self._batch(context,'announcement:'+d,'SOURCE04',op))
                         changed_codes.update(e['share_code']for e in saved.payload['events'])
-                    saved.clean();parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))
+                    saved.clean();disclosures.append(saved);parent_refs.append(dict(kind='fund_disclosure',id=str(saved.pk)))
                     if saved.payload['parse_status']=='PENDING':pending_codes.update(e['share_code']for e in saved.payload['events'])
                 refs.extend(parent_refs)
                 items.extend(self._item(c,'FAILED'if c in pending_codes else'PUBLISHED'if c in changed_codes else'UNCHANGED_RECONFIRMED',
@@ -327,4 +333,8 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             except ERRORS as exc:
                 from .fund_data_status import failure_code
                 items.extend(self._item(c,'FAILED',refs=parent_refs,reason=failure_code(exc,'EID_NOTICE'))for c in cny_codes(parent))
+            from pam.jobs import weekly_fund_policy as weekly
+            if weekly.active_at(started):
+                from .announcement_checks import record_parent
+                record_parent(context,parent,items[first_item:],baseline,disclosures,today,self.clock())
         return self._finish(context,'SOURCE04',started,items,evidence,refs,requested=self.wire_requested,received=self.wire_received)

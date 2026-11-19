@@ -75,3 +75,76 @@ def test_real_coupon_capture_and_archive_bind_the_settled_bond_code(strategy_own
     altered=json.loads(row[columns.index('manifest')]);altered['settled_bond_coupons'][0]['code']='WRONG'
     row[columns.index('manifest')]=json.dumps(altered)
     with pytest.raises(RestoreInvalid):validate_financial_state(tables)
+
+
+def test_owner_expense_receipt_and_contract_flow_through_one_frozen_account(strategy_owner,strategy_browser):
+    import json,sqlite3,pytest
+    from django.db import connection
+    from pam.calculation.inputs import capture_inputs
+    from pam.calculation.assessment import calculate
+    from pam.calculation.publication import publish
+    from pam.market.retention import OwnerRegistry
+    from pam.strategy.models import StrategyVersion
+    from pam.backup import split_contract
+    from pam.backup.financial_state import validate_financial_state
+    from pam.backup.restore import RestoreInvalid
+    from tests.database.test_cashflow_book import command
+    from zoneinfo import ZoneInfo
+    day=datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    sday=day.isoformat()
+    assert post(strategy_browser,'/api/v1/cash/events/',command(as_of_date=sday)).status_code==201
+    receipt=post(strategy_browser,'/api/v1/cash/events/',command('EXPENSE','20',as_of_date=sday,generation=1,key='rent')).json()['data']['id']
+    preview=post(strategy_browser,'/api/v1/finance/installments/preview/',dict(rule='INTEREST_ONLY',opening_principal_minor=50000,
+        annual_rate='12',first_due=sday,count=2,rows=None))
+    assert preview.status_code==200,preview.content
+    schedule=preview.json()['data']
+    budget=dict(month=sday[:7],items=[dict(id='fixed',name='生活费',amount_minor=10000,
+        expense_event_ids=[receipt],calibrated_paid_minor=0,calibration_event_id=None)])
+    value=state(as_of=sday,salary_minor=0,include_bonds=False,liabilities=[debt(
+        first_due=sday,count=2,payment_minor=0,principal_minor=40000,schedule=schedule)],expense_budget=budget)
+    body=dict(payload=value,base_revision=None,base_generation=2)
+    saved=post(strategy_browser,'/api/v1/finance/state/',body,'monthly')
+    assert saved.status_code==200,saved.content
+    assert post(strategy_browser,'/api/v1/finance/state/',body,'monthly').json()['data']==saved.json()['data']
+    owners=OwnerRegistry()
+    capture=capture_inputs(owner_id=strategy_owner.pk,strategy_version_id=StrategyVersion.objects.get(source='INITIAL').pk,
+        owners=owners,valuation_date=day,valuation_at=datetime.now(timezone.utc),data_status='FRESH',
+        calculation_closure_enabled=True,financial_state_enabled=True)
+    calculated=calculate(capture)
+    forecast=json.loads(calculated.financial_manifest)
+    assert forecast['outstanding_principal_minor']==40000
+    assert forecast['payments'][0]['amount_minor']==500
+    assert forecast['payments'][0]['available_before_minor']==90000
+    assert forecast['cash_budget']['available_minor']==90000
+    assert forecast['cash_budget']['remaining_fixed_minor']==8000
+    assert dict(calculated.metrics)['allocation.cash_total'].value==980
+    publish(calculated,owners=owners)
+    fixed=strategy_browser.get('/api/v1/cash/').json()['data']['cash_budget']
+    assert strategy_browser.get('/api/v1/finance/state/').json()['published_budget']==fixed==forecast['cash_budget']
+    assert strategy_browser.get('/api/v1/finance/coverage/').json()['data']['forecast']==forecast
+    with sqlite3.connect(connection.settings_dict['NAME']) as native:
+        tables=split_contract.projection(native)
+    validate_financial_state(tables)
+    cash=tables['accounts_cashflowevent']
+    row=next(r for r in cash['rows'] if r[cash['columns'].index('kind')]=='EXPENSE')
+    row[cash['columns'].index('kind')]='INCOME'
+    with pytest.raises(RestoreInvalid):validate_financial_state(tables)
+
+
+def test_unsafe_minor_units_round_trip_without_changing_stored_integers(strategy_owner,strategy_browser):
+    from pam.accounts.models import FinancialStateRevision
+    from pam.core.transactions import read_generation
+    penny = '9007199254740993'
+    contract = dict(rule='CONTRACT',opening_principal_minor=penny,annual_rate=None,
+        first_due='2026-11-19',count=1,rows=[dict(date='2026-11-19',principal_minor=penny,interest_minor=1)])
+    result = post(strategy_browser,'/api/v1/finance/installments/preview/',contract)
+    assert result.status_code == 200, result.content
+    assert result.json()['data']['rows'] == contract['rows']
+    body = dict(payload=dict(state(), salary_minor=penny),base_revision=None,base_generation=read_generation())
+    url = '/api/v1/finance/state/'
+    saved = post(strategy_browser,url,body,'exact-pennies')
+    assert saved.status_code == 200, saved.content
+    assert FinancialStateRevision.objects.get().payload['salary_minor'] == int(penny)
+    assert strategy_browser.get(url).json()['data']['payload']['salary_minor'] == penny
+    body['payload']['salary_minor'] = int(penny)
+    assert post(strategy_browser,url,body,'exact-pennies').json()['data'] == saved.json()['data']

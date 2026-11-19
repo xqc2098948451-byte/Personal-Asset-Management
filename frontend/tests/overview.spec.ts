@@ -7,7 +7,7 @@ test('overview shows a concise attention card and omits source dates', async ({ 
   await expect(page.getByRole('heading', { name: '战略配置', exact: true })).toBeVisible()
   await expect(page.locator('summary').filter({ hasText: /估值与策略口径|^数据依据$|^目标假设与口径$|^技术依据$/ })).toHaveCount(0)
   await expect(page.getByText('字段状态未提供', { exact: false })).toHaveCount(0)
-  await expect(page.locator('.metric-value .status-explanation').first()).toContainText('无法可靠评估')
+  await expect(page.getByText('缺少同批偿债预测', { exact: false })).toBeVisible()
   await expect(page.getByRole('heading', { name: '当前需注意事项', exact: true })).toBeVisible()
   await expect(page.locator('.metric-value .data-date')).toHaveCount(0)
   for (const width of [1440, 390]) {
@@ -23,13 +23,13 @@ test('WU031 real rendering, missing data, chart gaps, focus and responsive viewp
   await installReads(page); await page.goto('/overview')
   await expect(page.getByRole('heading', { name: '战略配置', exact: true })).toBeVisible()
   await expect(page.getByText('目标已关闭', { exact: true })).toBeVisible()
-  await expect(page.getByRole('img', { name: /总资产月度变化/ })).toBeVisible()
+  await expect(page.getByRole('img', { name: /资产走势/ })).toBeVisible()
   for (const width of [1440, 1280, 620, 390]) {
     await assertViewport(page, width)
     await page.screenshot({ path: info.outputPath(`overview-${width}.png`), fullPage: true })
   }
-  await page.getByLabel('现金口径', { exact: true }).focus()
-  expect(await page.getByLabel('现金口径', { exact: true }).evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
+  await page.getByRole('button', { name: '使用以来' }).focus()
+  expect(await page.getByRole('button', { name: '使用以来' }).evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   expect(errors).toEqual([])
 })
 test('overview keeps stale asset data without showing risk assessment details', async ({ page }) => {

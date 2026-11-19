@@ -29,8 +29,9 @@ class InvestmentResolution(ImmutableModel):
         super().clean()
         import re
         if not re.fullmatch(r'[0-9a-f]{64}',self.content_hash):raise ValidationError('Resolution hash differs.')
-        from .models import AccountConfirmation
-        if AccountConfirmation.objects.filter(preview_id=self.preview_id).exists():
+        from .models import AccountConfirmation, DatedFundCheck
+        if (AccountConfirmation.objects.filter(preview_id=self.preview_id).exists()
+                or DatedFundCheck.objects.filter(preview_id=self.preview_id).exists()):
             raise ValidationError('Completed preview cannot be abandoned.')
 
 

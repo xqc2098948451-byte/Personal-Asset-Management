@@ -46,6 +46,15 @@ export type Report = Decoded<typeof report>
 export const amendment = shape({ id: uuid, previous_amendment_id: nullable(uuid), correction_run_id: uuid, corrected_at: text, reason: text, manifest_hash: hash, original_value_hash: hash, corrected_payload_hash: hash })
 export type Amendment = Decoded<typeof amendment>
 export type Mode = 'ORIGINAL' | 'CURRENT_CORRECTED_VIEW'
+const review = shape({
+  opening_period: period, closing_period: period, opening_date: nullable(day), closing_date: nullable(day),
+  movement_after: day, opening_hash: nullable(hash), assets: list(shape({
+    scope: oneOf('equity','bond','gold','cash'), opening: nullable(decimal), closing: nullable(decimal),
+    change: nullable(decimal), strategy_weight: nullable(decimal), target: nullable(target), status: nullable(text),
+  })), cash_movements: nullable(dictionary(decimal)), unexplained_cash_change: nullable(decimal),
+  totals: shape({ gross: shape({ closing: nullable(decimal), change: nullable(decimal) }), net: shape({ closing: nullable(decimal), change: nullable(decimal) }) }),
+  liabilities: nullable(list(shape({ name: text, first_due: day, paid: integer, periods: integer, principal: nullable(decimal) }))),
+})
 export function readDetail(value: unknown, expected: HistoryItem, mode: Mode, offset: number) {
   const envelope = shape({ schema_version: oneOf('history-read-v1'), data: json })(value), raw = record(envelope.data)
   const body = shape({ ...fields, mode: oneOf('ORIGINAL', 'CURRENT_CORRECTED_VIEW'), effective_hash: nullable(hash), integrity_status: oneOf('VALID', 'INVALID'), integrity_reason: nullable(text), replay_availability: oneOf('AVAILABLE', 'UNAVAILABLE'), evidence_availability: oneOf('AVAILABLE', 'UNAVAILABLE', 'NOT_REQUIRED'),
@@ -68,7 +77,7 @@ export function readDetail(value: unknown, expected: HistoryItem, mode: Mode, of
     }
   }
   if (body.integrity_status === 'VALID' && effective === null) throw new ApiError(0, 'INVALID_RESPONSE')
-  return { ...body, original, effective }
+  return { ...body, original, effective, review: raw.period_review == null ? null : review(canonical(json(raw.period_review))) }
 }
 export type Detail = ReturnType<typeof readDetail>
 export type Correction = { entity_type: 'cash_position' | 'holding' | 'bond_holding' | 'dca_plan'; revision_id: string; field: 'amount_minor' | 'units_scaled' | 'total_cost_minor' | 'face_amount_minor' }

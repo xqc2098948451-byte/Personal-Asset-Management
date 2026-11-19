@@ -333,11 +333,12 @@ def _source(row):
                 observed_at=row.observed_at.isoformat(), revision_id=str(row.pk), body_sha256=row.evidence.body_id) if row else None
 
 
-def pool(kind: str, *, at=None) -> dict:
+def pool(kind: str, *, at=None, include_fee_checks=False) -> dict:
     """Read only: no fetch, job claims, data creation or personal facts."""
     from .gold_data_models import GoldFundDataRevision
     from .models import MarketSource, Observation
     from .fund_return_models import FundReturnAttempt, FundReturnResult
+    from .daily_reference_store import SHANGHAI
     from .gold_nav import resolve_contract
     at = utc_now() if at is None else at
     require_utc(at)
@@ -475,6 +476,8 @@ def pool(kind: str, *, at=None) -> dict:
             identity_status='VERIFIED' if identity_profile else 'PENDING', identity_source=_source(identity_profile),
             identity_reason=None if identity_profile else 'CURRENCY_EVIDENCE_NOT_COLLECTED',
             nav=nav, nav_reason=nav_reason, fees=fee_payload,
+            **({'verified_fee_month':checked_at.astimezone(SHANGHAI).strftime('%Y-%m') if checked_at else None}
+               if include_fee_checks else {}),
             fee_reason='LATEST_SUMMARY_CHECK_FAILED' if fee_failed else fee.payload['reason'] if fee else 'OFFICIAL_FEE_NOT_COLLECTED',
             comparison=dict(period=selected, publication_date=published,
                 nav_return_pct=payload['nav_return_pct'] if payload else None, unit='PERCENTAGE_POINT',

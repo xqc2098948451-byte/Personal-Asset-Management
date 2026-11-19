@@ -277,7 +277,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             from pam.accounts.financial_state import add_months
             captured_state=policy_manifest['financial_state']
             debts=[] if captured_state is None else captured_state['payload']['liabilities']
-            horizon=max([valuation_date]+[add_months(date.fromisoformat(d['first_due']),d['count']-1) for d in debts])
+            horizon=max([valuation_date]+[date.fromisoformat(d['schedule']['rows'][-1]['date']) if 'schedule' in d
+                else add_months(date.fromisoformat(d['first_due']),d['count']-1) for d in debts])
             policy_manifest['dca_budget']=capture_budget(owner_id,valuation_date,captured_at=valuation_at,
                 events=snapshot_cashflow(owner_id,valuation_date,valuation_at=valuation_at)['events'],end=horizon)
             policy_manifest['bond_presentation_policy']='BOND_PRESENTATION_V1'
@@ -309,6 +310,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                 else:
                     raise ValueError('CASHFLOW_RECONCILIATION_CHAIN_BOUND')
             if financial_state_enabled:
+                from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY
+                policy_manifest['expense_budget_policy']=EXPENSE_POLICY
                 from pam.accounts.financial_state import coupon_receipts
                 policy_manifest['settled_bond_coupons']=coupon_receipts(policy_manifest['cashflow']['events'],valuation_date,
                     lambda identity: BondHoldingRevision.objects.filter(pk=identity,holding__owner_id=owner_id).values_list('holding__instrument__bond_code',flat=True).first())

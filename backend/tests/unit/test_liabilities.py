@@ -28,6 +28,40 @@ def test_unset_liabilities_are_not_zero_and_net_assets_can_be_negative():
     assert net_asset_amount(10000, state()) == 10000
 
 
+@pytest.mark.parametrize(('rule','rate','principal','interest'), [
+    ('LEVEL_PAYMENT','0',[3334,3334,3333],[0,0,0]),
+    ('LEVEL_PAYMENT','12',[3301,3334,3366],[100,67,34]),
+    ('LEVEL_PRINCIPAL','12',[3334,3334,3333],[100,67,33]),
+    ('INTEREST_ONLY','12',[0,0,10001],[100,100,100]),
+])
+def test_contract_freezes_each_amount_and_clamps_from_original_month_end(rule,rate,principal,interest):
+    from pam.accounts.installments import preview_schedule
+    schedule=preview_schedule(rule,10001,rate,'2026-01-31',3)
+    rows=schedule['rows']
+    assert [r['date'] for r in rows]==['2026-01-31','2026-02-28','2026-03-31']
+    assert [r['principal_minor'] for r in rows]==principal
+    assert [r['interest_minor'] for r in rows]==interest
+    value=debt(principal_minor=7000,first_due=rows[0]['date'],count=3,paid_count=1,payment_minor=0,schedule=schedule)
+    s=state(liabilities=[value])
+    result=forecast_liabilities(s,100000,0,[],date(2026,11,8))
+    assert net_asset_amount(50000,s)==43000
+    assert [r['amount_minor'] for r in result['payments']]==[p+i for p,i in zip(principal[1:],interest[1:])]
+    assert all(r['overdue'] for r in result['payments'])
+
+
+def test_irregular_contract_and_forged_calculated_rows():
+    from pam.accounts.installments import preview_schedule
+    rows=[dict(date='2026-11-12',principal_minor=1,interest_minor=12),
+          dict(date='2027-04-05',principal_minor=9999,interest_minor=7)]
+    schedule=preview_schedule('CONTRACT',10000,None,rows[0]['date'],2,rows)
+    s=state(liabilities=[debt(first_due=rows[0]['date'],count=2,payment_minor=0,schedule=schedule)])
+    assert [r['amount_minor'] for r in forecast_liabilities(s,100000,0,[],date(2026,11,8))['payments']]==[13,10006]
+    schedule=preview_schedule('LEVEL_PRINCIPAL',10000,'12',rows[0]['date'],2)
+    schedule['rows'][0]['interest_minor']+=1
+    with pytest.raises(ValueError):
+        state(liabilities=[debt(first_due=rows[0]['date'],count=2,payment_minor=0,schedule=schedule)])
+
+
 def test_principal_is_not_sum_of_interest_inclusive_payments():
     s = state(liabilities=[debt()])
     assert s['liabilities'][0]['principal_minor'] == 120000

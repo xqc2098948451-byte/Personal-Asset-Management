@@ -10,6 +10,7 @@ from pam.core.transactions import read_transaction
 
 @asset_get()
 def cash(ctx, query):
+    from pam.accounts.monthly_expenses import wire_budget
     rows = account_facts(ctx, 'cash')
     summary = ctx.assessment.get('cashflow', {})
     cashflow = dict(schema_version='cashflow-v1', state=summary.get('state', 'UNSET'),
@@ -21,6 +22,7 @@ def cash(ctx, query):
         available_plans=[dict(plan, module=module) for module in ('equity', 'gold') for plan in dca_facts(ctx, module)],
         pending_simulation_ids=summary.get('pending_simulation_ids', []))
     return dict(total_cash=metric(ctx, 'allocation.cash_total'),
+        cash_budget=wire_budget(ctx.assessment.get('financial',{}).get('cash_budget')),
         emergency_cash=metric(ctx, 'allocation.emergency_cash'),
         investment_cash=metric(ctx, 'allocation.active_cash'),
         pending_allocation_cash=metric(ctx, 'allocation.pending_cash'), categories=rows,
@@ -102,7 +104,7 @@ def calibrate(request):
     from zoneinfo import ZoneInfo
     from pam.accounts.cash_calibration import calibrate as save_calibration
     keys={'as_of_date','salary_in_balance','accounts','base_generation','idempotency_key'}
-    result=save_calibration(request.user,_body(request,keys),today=datetime.now(ZoneInfo('Asia/Shanghai')).date())
+    result=save_calibration(request.user,_body(request,keys,optional={'fixed_expense_paid'}),today=datetime.now(ZoneInfo('Asia/Shanghai')).date())
     response=JsonResponse(dict(schema_version='cash-calibration-v1',data=result,data_generation=result['generation'],request_id=request.request_id),status=201)
     response['Cache-Control']='no-store'
     return response
@@ -113,7 +115,8 @@ def calibration_context(request):
     from datetime import datetime
     from zoneinfo import ZoneInfo
     from pam.accounts.cash import context
-    from pam.accounts.models import FinancialStateRevision,CashflowEvent
+    from pam.accounts.models import FinancialStateRevision,CashflowEvent,AccountConfirmation
+    from pam.accounts.cash_calibration import account_differences
     from pam.accounts.errors import ConfirmationError
     if request.GET:raise ConfirmationError()
     today=datetime.now(ZoneInfo('Asia/Shanghai')).date()
@@ -121,6 +124,11 @@ def calibration_context(request):
         data=context(period=today.strftime('%Y-%m'),actor=request.user)
         financial=FinancialStateRevision.objects.filter(owner=request.user).order_by('-published_generation').first()
         payload=financial.payload if financial else {}
+        budget=payload.get('expense_budget',{})
+        data['fixed_expense_items']=[dict(id=i['id'],name=i['name'],amount_minor=str(i['amount_minor']))
+            for i in budget.get('items',[]) if budget.get('month')==today.isoformat()[:7]]
+        receipt=AccountConfirmation.objects.filter(owner=request.user,module='cash',idempotency_key__startswith='cal:').order_by('-published_generation').first()
+        data['last_account_check']=dict(date=receipt.as_of_date.isoformat(),rows=account_differences(receipt)) if receipt else None
         latest=CashflowEvent.objects.filter(owner=request.user).order_by('-published_generation').first()
         last=max([p['as_of_date'] for p in data['cash_positions'] if p['cash_kind']!='FIXED_EXPENSE']+[latest.as_of_date.isoformat() if latest else '0001-01-01'])
         data.update(today=today.isoformat(),last_calibration_date=last if last!='0001-01-01' else None,salary_day=payload.get('salary_day'),

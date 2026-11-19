@@ -19,6 +19,7 @@ const sourceRoots: Record<string, string> = { SOURCE01: 'fund-nav', SOURCE02: 'f
   'fund-nav-refresh': 'fund-nav', 'fund-universe-refresh': 'fund-metadata', 'purchase-constraint-refresh': 'fund-announcements',
   'bond-quote-refresh': 'abc-bond', 'bond-contract-refresh': 'bond-contract', 'fund-product-summary-refresh': 'fund-fees',
   'dividend-nav-refresh': 'dividend-nav', 'gold-nav-refresh': 'gold-nav',
+  'dividend-metadata-refresh': 'dividend-metadata', 'gold-metadata-refresh': 'gold-metadata',
   'fund-return-refresh': 'fund-returns', 'dividend-return-refresh': 'dividend-returns', 'gold-return-refresh': 'gold-returns',
   'dividend-product-summary-refresh': 'dividend-fees', 'gold-product-summary-refresh': 'gold-fees',
   'dividend-fee-refresh': 'dividend-fees', 'gold-fee-refresh': 'gold-fees',
@@ -38,12 +39,16 @@ const waits = new Set(['SKIPPED_CALENDAR', 'SKIPPED_BUDGET', 'SOURCE_BUDGET', 'S
   'SOURCE_BUDGET_INTERVAL', 'SOURCE_BUDGET_BACKOFF', 'SOURCE_BUDGET_HOST_BACKOFF', 'SOURCE05_BUDGET_UNAVAILABLE',
   'SOURCE06_UPSTREAM_BACKOFF', 'SOURCE06_REFERENCES_ALREADY_PRESENT', 'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'MISSED_SLOT'])
 const rank: Record<ProblemKind, number> = { 运行异常: 5, 采集异常: 4, 核验差异: 3, 无法判断: 2, 资料待补: 1 }
-const collectionName = (root: string) => impacts[root] ?? '该来源的最新参考行情暂时无法更新；其他独立来源不受此项判断影响。'
+const collectionName = (root: string) => impacts[root.startsWith('fund-announcements-') ? 'fund-announcements' : root] ?? '该来源的最新参考行情暂时无法更新；其他独立来源不受此项判断影响。'
 export function monitorCadence(root: string) {
   if (['abc-bond', 'yield-curve', 'SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'].includes(root)) return {
     tier: '交易日重点', standard: '按对应市场日历与采集窗口检查；休市不要求产生新行情。', priority: 0 }
   if (['fund-nav', 'gold-nav', 'dividend-nav'].includes(root)) return {
     tier: '开放日披露', standard: '按基金开放日及已核实的披露安排检查；检查成功但未披露新净值不等于采集失败。', priority: 1 }
+  if (root.startsWith('fund-announcements-')) return {
+    tier: '每日申购公告', standard: '北京时间 18 至 22 时每小时核验。每个份额使用自己的公告回执。', priority: 1 }
+  if (root === 'dividend-metadata' || root === 'gold-metadata') return {
+    tier: '每周基金资料', standard: '在本周第一个已确认开放的境内基金交易日复核资料。', priority: 2 }
   if (root.endsWith('returns') || root === 'fund-returns') return {
     tier: '季度 / 年度', standard: '只核对最近完整季度或年度的正式报告；不要求每个交易日有新报告。', priority: 3 }
   if (root.includes('fees') || ['fund-metadata', 'bond-contract', 'calendar', 'fund-announcements'].includes(root)) return {
@@ -85,6 +90,8 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
       reason: row.detail, checkedAt: row.checkedAt, businessDate: row.businessDate, lastSuccess: null, nextCheck: null, technical: [row.id, row.detail ?? 'UNKNOWN'] })
   }
   for (const lane of h?.collectors.lanes ?? []) {
+    if (lane.frequency === 'WEEKLY' && lane.status === 'PENDING' && !lane.reason &&
+        lane.today?.status === 'NOT_DUE' && !lane.today.unresolved) continue
     if (waits.has(lane.reason ?? '') && lane.status !== 'FAILED') continue
     const missing = lane.status === 'PENDING' && (!!lane.checked_at || /COVERAGE|NOT_PUBLISHED/.test(lane.reason ?? '')) ||
       lane.reason === 'REFERENCE_PHASE_NOT_OBSERVED'

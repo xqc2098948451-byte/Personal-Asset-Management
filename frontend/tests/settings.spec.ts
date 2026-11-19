@@ -81,3 +81,36 @@ test('WU038 loading health does not hide independently available allowed setting
   await page.screenshot({ path: info.outputPath('settings-loading.png'), fullPage: true })
   release(); await expect(page.locator('[data-system="database"]')).toContainText('正常')
 })
+
+
+test('collection filters show the selected index receipt and weekly task on a narrow screen', async ({page}) => {
+  const health=clone(wire.assets.health)
+  const row={scheduled_slot:null,next_slot:null,checked_at:'2026-11-19T11:06:00Z',reason:null}
+  const quiet={date:'2026-11-19',evaluated_at:'2026-11-19T12:00:00Z',phase:'NOT_DUE',status:'NOT_DUE',
+    window_start:null,window_end:null,next_start:null,continuing:false,reason:null}
+  Object.assign(health.data.collectors,{lanes:[
+    {...row,lane:'fund-announcements-SP500',name:'标普公告',frequency:'DAILY',groups:['SP500'],status:'FAILED',business_date:'2026-11-16'},
+    {...row,lane:'fund-announcements-NASDAQ100',name:'纳指公告',frequency:'DAILY',groups:['NASDAQ100'],status:'UNCHANGED',business_date:'2026-11-18'},
+    {...row,lane:'fund-metadata',name:'指数基金周资料',frequency:'WEEKLY',groups:['SP500','NASDAQ100'],status:'PENDING',business_date:null,today:quiet},
+    {...row,lane:'fund-fees',name:'基金月度费率',frequency:'MONTHLY',groups:['SP500','NASDAQ100'],status:'UNCHANGED',
+      business_date:'2026-11-05',today:{...quiet,phase:'AFTER',reason:'FEE_MONTH_VERIFIED'}},
+  ]})
+  await installReads(page,{'/api/v1/system/health/':health})
+  await page.goto('/settings')
+  await assertViewport(page,320)
+  await page.locator('details > summary').filter({hasText:'采集计划'}).click()
+  const problems=page.locator('[data-current-problems]')
+  await expect(problems).toContainText('标普公告')
+  await expect(problems).not.toContainText('指数基金周资料')
+  await expect(problems).not.toContainText('基金月度费率')
+  const table=page.getByRole('table').filter({hasText:'最近实际检查'})
+  await page.getByRole('combobox',{name:'频率',exact:true}).selectOption('DAILY')
+  await page.getByRole('combobox',{name:'基金组',exact:true}).selectOption('NASDAQ100')
+  await expect(table).toContainText('2026-11-18')
+  await expect(table).not.toContainText('标普公告')
+  await page.getByRole('combobox',{name:'基金组',exact:true}).selectOption('SP500')
+  await expect(table).toContainText('2026-11-16')
+  await expect(table).not.toContainText('纳指公告')
+  await page.getByRole('combobox',{name:'频率',exact:true}).selectOption('WEEKLY')
+  await expect(table).toContainText('指数基金周资料')
+})

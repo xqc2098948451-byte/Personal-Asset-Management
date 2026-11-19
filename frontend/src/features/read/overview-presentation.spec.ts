@@ -69,7 +69,7 @@ describe('overview attention and compact presentation', () => {
     const goalChart = charts.find(chart => chart.props('chart').title === '目标假设路径')!
     expect(goalChart.props('chart').dates).toEqual(['距估值 0 年', '距估值 10 年'])
     expect(goalChart.props('showDataTable')).toBe(false)
-    expect(charts.find(chart => chart.props('chart').title === '总资产月度变化')!.props('showDataTable')).toBe(false)
+    expect(charts.find(chart => chart.props('chart').title === '资产走势')!.props('showDataTable')).toBe(false)
     w.unmount()
   })
 })

@@ -36,20 +36,20 @@ useAutoRefresh(refresh, () => page.busy.value)
   <ManualControls ref="manual" contextual module="gold" :transport="client" :assessment="value" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
   <section v-if="!data && tab === 'holdings'" role="tabpanel" data-panel="holdings" class="common-card">
-    <div class="read-card-heading"><h2>持仓黄金</h2><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()">＋ 添加持仓</button></div>
+    <div class="entry-toolbar"><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()">＋ 添加持仓</button></div>
     <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
   </section>
   <section v-if="!data && tab === 'dca'" role="tabpanel" data-panel="dca" class="common-card">
-    <div class="read-card-heading"><h2>定投计划</h2><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></div>
+    <div class="entry-toolbar"><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></div>
     <p class="read-note">可先录入定投计划，列表在取得可用估值后展示。</p>
   </section>
   <template v-if="value && data">
     <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
 <section v-if="data.funds.length > 1" class="common-card"><div class="metric-grid four"><MetricValue compact label="黄金市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
-    <section class="common-card"><div class="read-card-heading"><h2>持仓黄金</h2><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()">＋ 添加持仓</button></div>
+    <section class="common-card"><div class="entry-toolbar"><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()">＋ 添加持仓</button></div>
       <HoldingsTable compact editable hide-classification hide-archive :transport="client" :rows="data.funds" @edit="manual?.editHolding($event)" />
     </section>
-    </div><section v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="common-card"><div class="read-card-heading"><h2>定投计划</h2><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></div>
+    </div><section v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="common-card"><div class="entry-toolbar"><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></div>
       <DcaTable editable :rows="data.dca_plans" :holdings="data.funds" @edit="manual?.editDca($event)" /></section>
   </template>
 </div></template>

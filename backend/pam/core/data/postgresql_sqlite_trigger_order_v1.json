@@ -682,5 +682,12 @@
   "accounts_accountconfirmation_safe_insert",
   "accounts_accountconfirmation_no_update",
   "accounts_accountconfirmation_no_replace",
-  "accounts_accountconfirmation_no_delete"
+  "accounts_accountconfirmation_no_delete",
+  "accounts_datedfundcheck_safe_insert",
+  "accounts_datedfundcheck_no_update",
+  "accounts_datedfundcheck_no_replace",
+  "accounts_datedfundcheck_no_delete",
+  "zz_accounts_dated_resolution_guard",
+  "zz_accounts_dated_preview_guard",
+  "zz_accounts_dated_confirmation_guard"
 ]

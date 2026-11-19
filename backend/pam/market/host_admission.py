@@ -19,7 +19,12 @@ def _key(host):
         allowed|={'www.csindex.com.cn'}
     from . import calendar_scope
     if calendar_scope.enabled() and worker is not None and worker[0]=='calendar':
-        allowed|={'www.sse.com.cn','www.nyse.com','www.nasdaqtrader.com','www.cifm.com'}
+        from pam.jobs import weekly_fund_policy as weekly
+        from .calendar_contracts import SOURCE_HOSTS
+        if weekly.active_at(worker[1]):
+            allowed = {host for source in weekly.CALENDAR_SOURCES for host in SOURCE_HOSTS[source]}
+        else:
+            allowed |= {'www.sse.com.cn','www.nyse.com','www.nasdaqtrader.com','www.cifm.com'}
     if host not in allowed:raise ValueError('COLLECTION_HOST_UNAPPROVED')
     return 'collection-host:'+host
 

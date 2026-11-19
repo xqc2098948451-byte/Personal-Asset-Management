@@ -5,16 +5,12 @@ import ResourceFeedback from '../read/ResourceFeedback.vue'
 import type { ReadTransport } from '../read/resource'
 import { useResource } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
-import { readEnvelope, metric } from '../read/contracts'
-import { shape, list, text, day, integer, bool, nullable, record, invalid } from '../read/decode'
+import { readEnvelope } from '../read/contracts'
+import { repaymentCoverage, minorAmount as money } from './coverage'
 const props=defineProps<{transport:ReadTransport}>()
-const signed=(v:unknown)=>typeof v==='number'&&Number.isSafeInteger(v)?v:invalid()
-const payment=shape({id:text,name:text,date:day,overdue:bool,amount_minor:integer,available_before_minor:signed,shortfall_minor:integer,same_day_total_minor:integer,same_day_count:integer})
-const decoder=shape({net_assets:metric,forecast:(value:unknown)=>{const row=record(value);return {state:text(row.state),reason:nullable(text)(row.reason),payments:list(payment)(row.payments)}}})
-const page=useResource(async()=>readEnvelope(await props.transport.request('/api/v1/finance/coverage/'),'asset-read-v1',decoder), { key: 'finance:coverage', transport: props.transport })
+const page=useResource(async()=>readEnvelope(await props.transport.request('/api/v1/finance/coverage/'),'asset-read-v1',repaymentCoverage), { key: 'finance:coverage', transport: props.transport })
 useAutoRefresh(page.refresh,()=>page.busy.value)
 const data=computed(()=>page.value.value?.data)
-function money(n:number){const sign=n<0?'-':'';const a=BigInt(n<0?-n:n);return sign+(a/100n).toString()+'.'+(a%100n).toString().padStart(2,'0')+' 元'}
 </script>
 <template><section class="common-card"><h2>净资产与偿债覆盖</h2>
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
