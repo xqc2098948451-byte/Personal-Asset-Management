@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 49,
-      "summary": "九页对照复核；债券持仓五列、定投四列、现金流按合同显示，历史报告按冻结期间命名。",
+      "revision": 50,
+      "summary": "九页确认稿已发布至试运行；公网核对九个入口、静态包和八个角色。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -231,7 +231,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PENDING",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -397,8 +397,8 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-19",
-    "summary": "资产工作区 9449a8a9 已发布至试运行；公网、调度143代及首轮估值通过。自然采集及备份另验。",
+    "as_of": "2026-11-20",
+    "summary": "九页前端 04349e10 已发布试运行；后端八角色与租约已核对。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -418,7 +418,8 @@
       "docs/implementation/ABC-DATE-SELECTION-20261110.md",
       "docs/evidence/abc-date-selection-20261110.json",
       "docs/evidence/project-review-remediation-release-20261118.json",
-      "docs/evidence/asset-workspace-alignment-release-20261119.json"
+      "docs/evidence/asset-workspace-alignment-release-20261119.json",
+      "docs/evidence/ui-visual-release-20261120.json"
     ]
   },
   "open_work": [
@@ -563,7 +564,7 @@
       "frontend": "fd5f66cf2c9f880d2f5ff1fe3557ea1ad1d19c2eaace595cb5494d0f9be765eb",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "b8449589b8eda0c7ea5a01bbf948965ec086b283c980968e4242c655a6f60b33"
+      "references": "4f3b464619c467120b5eb6b06fcc0c6dbe16464fcc70e5a0d26f6e69b4700630"
     }
   }
 }
