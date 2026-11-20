@@ -10,11 +10,13 @@ import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import AssetTabs from '../components/AssetTabs.vue'
+import InvestmentDate from '../components/InvestmentDate.vue'
 import { decodeDividendResearch } from '../features/equity/dividend-research'
 import { equityData } from '../features/equity/contracts'
 import { displayFund } from '../features/equity/fund-names'
 import { readEnvelope } from '../features/read/contracts'
-import { amount, explain } from '../features/read/format'
+import { intervalPosition } from '../features/read/interval'
+import { amount, explain, percent } from '../features/read/format'
 import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
@@ -30,6 +32,13 @@ const holdingBucket = ref('ALL'), holdingOffset = ref(0)
 const holdingBuckets = [{ value: 'ALL', name: '全部' }, { value: 'sp500', name: '标普500' },
   { value: 'nasdaq100', name: '纳斯达克100' }, { value: 'china_low_vol_dividend', name: 'A股红利' }]
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
+function rangeDescription(bucket: string) {
+  const position = intervalPosition(data.value?.bucket_weights[bucket]?.value, data.value?.target_ranges[bucket])
+  if (!position) return '区间偏离待核验'
+  if (position.direction === 'WITHIN') return '处于目标区间内'
+  const direction = position.direction === 'LOW' ? '低于目标下限' : '高于目标上限'
+  return direction + ' ' + percent(position.distance, 2) + ' 个百分点'
+}
 const cnyHoldings = computed(() => (data.value?.holdings ?? []).filter(row => displayFund(row.asset_code)))
 const cnyPlans = computed(() => (data.value?.dca_plans ?? []).filter(row => displayFund(row.fund_code)
   && !data.value?.holdings.some(h => h.holding_id === row.holding_id && !displayFund(h.asset_code))))
@@ -40,19 +49,20 @@ watch(filteredHoldings, rows => { if (data.value && holdingOffset.value >= rows.
 async function refresh() { await page.refresh() }
 useAutoRefresh(refresh, () => page.busy.value)
 </script>
-<template><div class="read-page asset-page">
+<template><div class="read-page asset-page investment-page">
+  <InvestmentDate :date="value?.valuation_date" />
   <MarketReferenceCards group="equity" :transport="client" />
-  <section v-if="data" class="equity-allocation-wrap"><section class="common-card equity-allocation"><h2>股票分类占比与目标</h2>
-<div class="allocation-bands">
+  <section v-if="data" class="common-card equity-allocation"><h2>股票分类占比与目标</h2>
+<dl class="allocation-bands">
     <div v-for="item in holdingBuckets.slice(1)" :key="item.value">
-      <span>{{ item.name }}</span><strong>{{ amount(data.bucket_weights[item.value]?.value, 'fraction', 2) }}</strong>
+      <dt>{{ item.name }}</dt><dd :title="rangeDescription(item.value)"><strong>{{ amount(data.bucket_weights[item.value]?.value, 'fraction', 2) }}</strong>
       <div class="allocation-track" aria-hidden="true">
         <i v-if="data.target_ranges[item.value]?.lower != null && data.target_ranges[item.value]?.upper != null" :style="{ left: Number(data.target_ranges[item.value]!.lower) * 100 + '%', width: (Number(data.target_ranges[item.value]!.upper) - Number(data.target_ranges[item.value]!.lower)) * 100 + '%' }"></i>
         <b v-if="data.bucket_weights[item.value]?.value != null" :style="{ left: Number(data.bucket_weights[item.value]!.value) * 100 + '%' }"></b>
       </div>
-      <small>目标 {{ data.target_ranges[item.value] ? explain(data.target_ranges[item.value]!, 'fraction') : '未设置' }}</small>
+      <small>目标 {{ data.target_ranges[item.value] ? explain(data.target_ranges[item.value]!, 'fraction') : '未设置' }}</small></dd>
     </div>
-  </div></section></section>
+  </dl></section>
   <AssetTabs v-model="tab" :items="tabs" />
   <ManualControls ref="manual" contextual module="equity" :transport="client" :assessment="value" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
@@ -66,21 +76,21 @@ useAutoRefresh(refresh, () => page.busy.value)
   </section>
   <template v-if="value && data">
     <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
-    <section v-if="cnyHoldings.length > 1" class="common-card"><div class="metric-grid four"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
+    <section class="common-card" aria-label="股票持仓摘要"><div class="metric-grid four"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
     <section class="common-card"><div class="entry-toolbar"><div class="read-actions filter-choices" role="group" aria-label="持仓基金类别筛选">
         <select v-model="holdingBucket" aria-label="基金类别"><option v-for="option in holdingBuckets" :key="option.value" :value="option.value">{{ option.value === 'ALL' ? '全部类别' : option.name }}</option></select>
 <label v-if="holdingBucket === 'china_low_vol_dividend'">跟踪指数 <select v-model="holdingIndex" aria-label="红利持仓跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="item in indexOptions" :key="item.index_code" :value="item.index_code">{{ item.index_name }}</option><option value="UNKNOWN">指数待核验</option></select></label>
       </div><button type="button" class="add-entry" @click="manual?.addHolding()">＋ 添加持仓</button></div>
       <p v-if="data.holdings.length && !filteredHoldings.length" class="read-empty">该基金类别暂无持仓。</p>
-      <HoldingsTable v-else compact editable hide-classification hide-archive :transport="client" :rows="visibleHoldings" @edit="manual?.editHolding($event)" />
+      <HoldingsTable v-else equity compact editable hide-classification hide-archive :transport="client" :rows="visibleHoldings" @edit="manual?.editHolding($event)" />
       <div v-if="filteredHoldings.length > pageSize" class="read-actions" aria-label="持仓基金分页">
         <button type="button" :disabled="holdingOffset === 0" @click="holdingOffset -= pageSize">上一页</button>
         <span>第 {{ Math.floor(holdingOffset / pageSize) + 1 }} 页 · 共 {{ filteredHoldings.length }} 只基金</span>
         <button type="button" :disabled="holdingOffset + pageSize >= filteredHoldings.length" @click="holdingOffset += pageSize">下一页</button>
       </div>
     </section>
-    </div><section v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="common-card"><div class="entry-toolbar"><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></div>
-      <DcaTable editable :rows="cnyPlans" :holdings="cnyHoldings" @edit="manual?.editDca($event)" /></section>
+    </div><section v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="common-card">
+      <DcaTable editable :rows="cnyPlans" :holdings="cnyHoldings" @edit="manual?.editDca($event)" ><template #actions><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></template></DcaTable></section>
     <div v-show="tab === 'pool'" data-panel="pool" role="tabpanel"><FundPool :transport="client" :context="value" /></div>
   </template>
 </div></template>

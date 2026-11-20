@@ -9,6 +9,7 @@ import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import AssetTabs from '../components/AssetTabs.vue'
+import InvestmentDate from '../components/InvestmentDate.vue'
 import { goldData } from '../features/gold/contracts'
 import { readEnvelope } from '../features/read/contracts'
 import { useResource } from '../features/read/resource'
@@ -29,7 +30,8 @@ async function refresh() { await Promise.all([page.refresh(), pool.value?.refres
 useAutoRefresh(refresh, () => page.busy.value)
 </script>
 
-<template><div class="read-page asset-page">
+<template><div class="read-page asset-page investment-page">
+  <InvestmentDate :date="value?.valuation_date" />
   <MarketReferenceCards group="gold" :transport="client" />
   <AssetTabs v-model="tab" :items="tabs" />
   <div v-show="tab === 'pool'" data-panel="pool" role="tabpanel"><GoldFundPool ref="pool" :transport="client" @metadata="metadata = $event" /></div>
@@ -49,7 +51,7 @@ useAutoRefresh(refresh, () => page.busy.value)
     <section class="common-card"><div class="entry-toolbar"><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()">＋ 添加持仓</button></div>
       <HoldingsTable compact editable hide-classification hide-archive :transport="client" :rows="data.funds" @edit="manual?.editHolding($event)" />
     </section>
-    </div><section v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="common-card"><div class="entry-toolbar"><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></div>
-      <DcaTable editable :rows="data.dca_plans" :holdings="data.funds" @edit="manual?.editDca($event)" /></section>
+    </div><section v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="common-card">
+      <DcaTable editable empty-title="定投计划" :rows="data.dca_plans" :holdings="data.funds" @edit="manual?.editDca($event)" ><template #actions><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></template></DcaTable></section>
   </template>
 </div></template>

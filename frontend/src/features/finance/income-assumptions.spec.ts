@@ -16,6 +16,19 @@ beforeEach(()=>{draftMemory.clear();unresolvedMutations.clear()})
 afterEach(()=>{vi.useRealTimers()})
 
 describe('global income assumptions placement',()=>{
+  it('shows the current published budget beside the income assumptions and distinguishes salary arrival from its plan',async()=>{
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-10T00:00:00Z'))
+    const request=vi.fn().mockResolvedValue({...row(),monthly_fixed_expense_minor:10000,published_budget:{
+      month:'2026-11',salary_in_balance:false,total_minor:10000,remaining_dca_minor:4000,accrued_dca_minor:7000,application_dca_minor:5000,
+    }})
+    const w=mountIncome(request);await flushPromises()
+    const summary=w.get('[aria-label="本月收支预测"]')
+    expect(summary.text()).toContain('预计，尚未到账')
+    expect(summary.text()).toContain('850.00 元')
+    expect(summary.text()).toContain('40.00 元')
+    expect(w.get('a[href*="fixed-expenses"]').text()).toContain('现金明细')
+    w.unmount()
+  })
   it('shows salary only in assumptions and never accepts manual DCA budget',async()=>{
     const request=vi.fn().mockResolvedValue({data:null,data_generation:2})
     const liability=mount(FinancialState,{props:{transport:{request}}});await flushPromises()

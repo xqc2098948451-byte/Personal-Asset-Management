@@ -6,7 +6,7 @@ import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 import { quotePurchase } from '../manual/purchase'
-const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean }>()
+const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean; emptyTitle?: string }>()
 const goldIdentity = useGoldIdentity()
 const frequency=ref('ALL'),purchaseChannel=ref('ALL')
 const frequencies=[['ALL','全部'],['DAILY','每日（自然日）'],['WORKDAY','每个申购开放日'],['WEEKLY','每周'],['MONTHLY','每月']]
@@ -26,14 +26,16 @@ function fee(row: Dca): string {
   return 'fee' in quote ? `申购费 ${quote.fee} 元 · 净额 ${quote.net} 元` : '申购费与净额待核实'
 }
 </script>
-<template><p class="read-note">当前定投计划不代表实际成交；计划与战略目标分别记录。</p>
+<template><div class="entry-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><details v-if="rows.length" class="dca-filters"><summary>筛选定投计划</summary>
   <div class="read-actions filter-choices" aria-label="定投频率筛选"><button v-for="[key,name] in frequencies" :key="key" type="button" :data-dca-frequency="key" :aria-pressed="frequency===key" @click="frequency=key!">{{ name }}</button></div>
   <div class="read-actions filter-choices" aria-label="定投渠道筛选"><button v-for="[key,name] in channels" :key="key" type="button" :data-dca-channel="key" :aria-pressed="purchaseChannel===key" @click="purchaseChannel=key!">{{ name }}</button></div>
+  </details><slot name="actions" /></div>
   <p v-if="!filteredRows.length" class="read-empty">暂无符合筛选的定投计划。</p>
   <div v-else class="table-scroll" tabindex="0" aria-label="当前定投计划"><table class="dca-table"><thead><tr><th>基金</th><th class="numeric dca-amount-column">计划金额</th><th class="dca-frequency-column">频率</th><th>计划状态</th><th>生效日期</th><th v-if="editable">操作</th></tr></thead><tbody>
     <tr v-for="row in filteredRows" :key="row.plan_id"><th scope="row">{{ code(row) ?? row.plan_id }}<small>{{ goldIdentity(code(row))?.name ?? holdingFundName(code(row)) }}</small><small v-if="goldIdentity(code(row))">{{ goldIdentity(code(row))?.category }}</small><GoldNameSource :code="code(row)" /><small>{{ channel(row) }}</small></th>
       <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit) }}<small>{{ fee(row) }}</small></td><td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td><td>{{ row.active ? '计划启用' : '计划停用' }}</td><td>{{ row.effective_date }}</td>
       <td v-if="editable"><button type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button></td></tr>
   </tbody></table></div>
+<p v-if="rows.length" class="read-note">定投金额为计划金额，实际成交以确认记录为准。</p>
 </template>
 <style scoped>.dca-table small{display:block;color:var(--pam-muted);font-size:11px;font-weight:400;line-height:1.6}.dca-amount-column small{white-space:normal}</style>

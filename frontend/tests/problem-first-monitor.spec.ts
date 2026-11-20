@@ -34,7 +34,7 @@ function fixtures(failure = true) {
       nav_disclosure: { status: 'NOT_ASSESSED', reason: 'DISABLED_BY_OWNER' } } } }
 }
 
-test('problem-first layout folds details, preserves disclosure on reread, and fits desktop and mobile', async ({ page }, info) => {
+test('monitor summary links to current problems and keeps disclosures open on reread', async ({ page }, info) => {
   const errors: string[] = [], writes: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') writes.push(request.method()) })
@@ -50,7 +50,8 @@ test('problem-first layout folds details, preserves disclosure on reread, and fi
     await page.screenshot({ path: info.outputPath(`monitor-${width}.png`), fullPage: true })
   }
   const issue = page.locator('[data-problem-root="fund-nav"]')
-  expect(await page.locator('[data-current-problems]').evaluate(element => element === element.parentElement?.firstElementChild)).toBe(true)
+  await page.locator('[data-monitor-summary] a[href="#monitor-problems"]').click()
+  await expect(page.locator('[data-current-problems]')).toBeFocused()
   await expect(page.locator('[data-current-problems] [data-monitor-refresh]')).toBeVisible()
   await issue.locator(':scope > summary').focus(); await page.keyboard.press('Enter')
   await expect(issue).toHaveAttribute('open', '')
@@ -85,7 +86,7 @@ test('failed reread cannot keep the previous normal headline', async ({ page }) 
   await expect(page.locator('[data-current-problems]')).toContainText('健康资料读取失败')
 })
 
-test('older failures remain above newer missing documents on the first screen', async ({ page }, info) => {
+test('the first-screen issue count opens older failures ahead of newer missing documents', async ({ page }, info) => {
   const reads = fixtures()
   reads['/api/v1/system/health/'].data.runtime_observation.backup.daily_status = 'FAILED'
   reads['/api/v1/system/health/'].data.collectors.lanes.push({
@@ -99,8 +100,12 @@ test('older failures remain above newer missing documents on the first screen', 
     .toEqual(['backup', 'fund-nav', 'fund-fees'])
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const shortcut = page.locator('[data-monitor-summary] a[href="#monitor-problems"]')
+    await expect(shortcut).toBeInViewport()
+    await shortcut.click()
     const first = issues.first()
-    expect((await first.boundingBox())!.y).toBeLessThan(500)
+    await expect(first.locator('summary').first()).toBeInViewport()
     await page.screenshot({ path: info.outputPath(`issue-priority-${width}.png`), fullPage: true })
   }
 })

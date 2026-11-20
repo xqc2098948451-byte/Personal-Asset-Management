@@ -123,7 +123,7 @@ describe('strategy debounce and continuous drafts',()=>{
     await w.get('[data-strategy-tab="goals"]').trigger('click')
     expect(w.get('[aria-label="目标计划摘要"]').text()).toContain('月均计划投入')
     await w.get('[data-strategy-tab="allocation"]').trigger('click')
-    expect(w.get('[data-strategy-field="allocation.equity.lower"] button').text()).toBe('55%')
+    expect(w.get('[data-strategy-field="allocation.equity.lower"] button').text()).toBe('55')
     expect(s.posts).toHaveLength(0)
     await w.get('[data-reset-group="allocation"]').trigger('click')
     await w.get('[data-reset-group="bond"]').trigger('click')

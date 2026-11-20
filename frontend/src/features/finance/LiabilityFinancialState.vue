@@ -7,7 +7,7 @@ import InstallmentEditor from './InstallmentEditor.vue'
 import { payloadDecoder, newState, parseMinor, readMinor, showMinor as displayMinor, type Debt } from './contracts'
 import { record, text, integer, nullable } from '../read/decode'
 
-const props=withDefaults(defineProps<{transport:ReadTransport;section?:'assumptions'|'liabilities'}>(),{section:'liabilities'})
+const props=withDefaults(defineProps<{transport:ReadTransport;section?:'assumptions'|'liabilities';externalAdd?:boolean}>(),{section:'liabilities'})
 const emit=defineEmits<{saved:[]}>()
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date())
 const decode=(value:unknown)=>{const row=record(value);return {id:text(row.id),payload:payloadDecoder(row.payload),content_hash:text(row.content_hash),base_generation:integer(row.base_generation)}}
@@ -33,6 +33,8 @@ function money(event:Event,set:(v:number|string|null)=>void){
   catch(error){message.value=error instanceof Error?error.message:'请核对金额'}
 }
 function add(){if(draft.liabilities.length>=50)return;draft.liabilities.push({id:crypto.randomUUID(),name:'',principal_minor:null,payment_minor:0,first_due:today,count:1,paid_count:0});dirty.value=true;accepted.value=false}
+const canAdd = computed(() => !!page.value.value && !page.error.value && !page.busy.value && !busy.value && !uncertain.value && !conflict.value && draft.liabilities.length < 50)
+defineExpose({ canAdd, add })
 function normalized(value: unknown){const result=payloadDecoder(value);result.liabilities.sort((a,b)=>a.id.localeCompare(b.id));return result}
 async function rebase(){
   if(original||busy.value)return
@@ -80,11 +82,11 @@ async function retryOriginal(){if(original)await send(original)}
 <template><section class="common-card"><h2>{{ section==='assumptions'?'收支预测假设':'负债与偿债预测设置' }}</h2>
  <p v-if="!page.value.value?.row">尚未设置；未知负债不会视为无负债。</p>
  <p class="read-note">这里只保存预测假设，不自动记工资、还款或投资流水。未偿本金用于净资产；每期应还额包含利息。已支付期数需要人工校对。</p>
- <p v-if="page.error.value" role="alert">{{ page.error.value }}</p><p role="status">{{ message }}</p>
- <fieldset :disabled="busy||uncertain||page.busy.value" @input="dirty=true;accepted=false;key=''">
+ <p v-if="page.error.value" role="alert">{{ page.error.value }} <button type="button" @click="page.refresh">重新读取</button></p><p role="status">{{ message }}</p>
+ <fieldset :disabled="busy||uncertain||page.busy.value||!page.value.value" @input="dirty=true;accepted=false;key=''">
  <label>资料日期 <input v-model="draft.as_of" type="date"></label>
  <template v-if="section==='liabilities'"><label><input v-model="draft.liabilities_confirmed" data-test="debts-confirmed" type="checkbox">已核对全部负债（无负债时也需明确勾选）</label>
- <button type="button" @click="add">添加负债</button>
+ <button v-if="!externalAdd" type="button" :disabled="!canAdd" @click="add">添加负债</button>
  <div v-for="(debt,index) in draft.liabilities" :key="debt.id" class="common-card">
   <label>名称 <input v-model="debt.name" maxlength="80"></label>
   <label>未偿本金（元）<input :value="minor(debt.principal_minor)" inputmode="decimal" @change="money($event,v=>debt.principal_minor=v)"></label>
@@ -108,7 +110,7 @@ async function retryOriginal(){if(original)await send(original)}
  <p class="read-note">自然日应计与预计申请分别记录；关闭日累计至下一开放日。日历未知或资料不足时保留待核验，不以零预算替代。预算按实际计划派生。</p>
  </template>
  </fieldset>
- <label><input v-model="accepted" data-test="accept-finance" type="checkbox" :disabled="busy||uncertain">确认保存这些预测假设</label>
+ <label><input v-model="accepted" data-test="accept-finance" type="checkbox" :disabled="busy||uncertain||!page.value.value">确认保存这些预测假设</label>
  <button data-test="save-finance" type="button" :disabled="!accepted||busy||uncertain||conflict||pendingSchedules.size>0||page.busy.value" @click="save">保存预测设置</button>
  <button v-if="conflict&&!uncertain" data-test="rebase-finance" type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留草稿（需重新确认）</button>
  <button v-if="uncertain" data-test="retry-finance" type="button" :disabled="busy" @click="retryOriginal">按原请求重试</button>

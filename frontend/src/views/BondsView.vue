@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { api } from '../api/client'
 import AssetTabs from '../components/AssetTabs.vue'
+import InvestmentDate from '../components/InvestmentDate.vue'
 import MetricValue from '../components/MetricValue.vue'
 import BondPortfolioTrial from '../features/bonds/BondPortfolioTrial.vue'
 import BondQuotesPanel from '../features/bonds/BondQuotesPanel.vue'
@@ -12,7 +13,7 @@ import { bondsData, cashflowsData } from '../features/bonds/contracts'
 import { bondTypes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun, pagination } from '../features/read/contracts'
 import { record } from '../features/read/decode'
-import { amount, fixedDecimal } from '../features/read/format'
+import { amount, fixedDecimal, reason } from '../features/read/format'
 import { problem, useResource, type ReadTransport } from '../features/read/resource'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 const props=defineProps<{transport?:ReadTransport}>(), client=props.transport??api
@@ -47,6 +48,10 @@ const data=computed(()=>{
 const visibleHoldings=computed(()=>(data.value?.holdings??[]).filter(r=>holdingType.value==='ALL'||(holdingType.value==='UNKNOWN'?!r.bond_type:r.bond_type===holdingType.value)))
 const bandNames:Record<string,string>={UP_TO_ONE:'1年及以内',ONE_TO_THREE:'1–3年',THREE_TO_FIVE:'3–5年',FIVE_TO_SEVEN:'5–7年',SEVEN_TO_TEN:'7–10年',OVER_TEN:'10年以上'}
 const bands=computed(()=>data.value?.presentation?.bands??[])
+const occupiedBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) > 0))
+const chartableBands = computed(() => bands.value.every(b => b.proportion.value !== null) ? occupiedBands.value : [])
+const visibleBands = computed(() => bands.value.filter(b => b.proportion.value === null || Number(b.proportion.value) !== 0))
+const zeroBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) === 0))
 const groups=computed(()=>{
  const result:{date:string;rows:NonNullable<NonNullable<typeof data.value>['flows']>['cashflows']}[]=[]
  for(const r of [...(data.value?.flows?.cashflows??[])].sort((a,b)=>a.date.localeCompare(b.date)||a.instrument_code.localeCompare(b.instrument_code))){
@@ -65,7 +70,8 @@ function total(rows:{amount:{value:string|null}}[]){
 }
 useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.refresh()},()=>page.busy.value||flow.busy.value)
 </script>
-<template><div class="read-page asset-page">
+<template><div class="read-page asset-page investment-page">
+  <InvestmentDate :date="page.value.value?.valuation_date" />
  <ManualControls ref="manual" contextual module="bond" :transport="client" :assessment="page.value.value" @saved="page.refresh" />
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
  <AssetTabs v-model="tab" :items="tabs" />
@@ -77,15 +83,40 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <div v-show="tab==='holdings'" role="tabpanel" aria-label="持仓">
   <section class="common-card">
    <div class="metrics-four"><MetricValue compact label="债券市值" :metric="data.market_value"/><MetricValue compact label="持仓面额" :metric="data.face_amount"/><MetricValue compact label="总成本" :metric="data.total_cost"/><MetricValue compact label="成本年化 XIRR" :metric="data.cost_xirr"/></div>
-   <div class="bond-market-summary"><div><MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/><small>加权基准 {{ amount(data.weighted_benchmark.value,'fraction',2) }}</small></div><div><MetricValue compact label="修正久期" :metric="data.modified_duration"/><small>目标久期 {{ amount(data.duration_target.value,'years',2) }}</small></div><MetricValue compact label="组合 DV01" :metric="data.dv01"/></div>
+   <div class="bond-market-summary"><div><MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/><small data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason">五类债券加权基准 {{ amount(data.weighted_benchmark.value,'fraction',2) }}<template v-if="data.weighted_benchmark.as_of_date"> · {{ data.weighted_benchmark.as_of_date }}</template><template v-if="data.weighted_benchmark.value === null"> · {{ reason(data.weighted_benchmark.not_evaluated_reason) }}</template></small></div><div><MetricValue compact label="修正久期" :metric="data.modified_duration"/><small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template></small></div><MetricValue compact label="组合 DV01" :metric="data.dv01"/></div>
   </section>
-  <section class="common-card bond-composition"><div><h2>期限结构</h2>
-   <div v-for="band in bands" :key="band.key" class="maturity-band"><div><span>{{bandNames[band.key]}}</span><span>{{amount(band.proportion.value,'fraction',2)}}</span></div><div class="maturity-track"><span v-if="band.proportion.value!==null" :style="{width:`${Math.max(0,Math.min(100,Number(band.proportion.value)*100))}%`}"/></div></div>
-   <p v-if="!bands.length" class="read-empty">当前批次暂无期限结构。</p>
-  </div><div><h2>风险贡献</h2><div class="table-scroll"><table class="risk-contribution"><thead><tr><th>债券</th><th class="numeric">久期贡献 / 年</th><th class="numeric">DV01 / 元·bp⁻¹</th><th class="numeric">风险占比</th></tr></thead><tbody><tr v-for="r in data.presentation?.positions??[]" :key="r.holding_id"><th scope="row">{{r.code}}</th><td class="numeric">{{amount(r.duration_contribution.value,'years',2)}}</td><td class="numeric">{{r.dv01.value===null?'—':fixedDecimal(r.dv01.value,2)}}</td><td class="numeric">{{amount(r.risk_share.value,'fraction',2)}}</td></tr></tbody></table></div><p v-if="!data.presentation" class="read-empty">当前批次暂无风险贡献。</p><p class="read-note">久期按市值加权；风险占比采用持仓重定价 DV01。</p></div></section>
-  <section class="common-card"><div class="entry-toolbar"><button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span>添加持仓</button></div>
-   <div class="horizontal-filter" role="group" aria-label="持仓债券类型"><span>债券类型</span><button type="button" :aria-pressed="holdingType==='ALL'" @click="holdingType='ALL'">全部</button><button v-for="t in bondTypes" :key="t.value" type="button" :aria-pressed="holdingType===t.value" @click="holdingType=t.value">{{t.name}}</button><button v-if="data.holdings.some(r=>!r.bond_type)" type="button" :aria-pressed="holdingType==='UNKNOWN'" @click="holdingType='UNKNOWN'">类型待核验</button></div>
+  <section class="common-card bond-composition">
+    <section class="analysis-box">
+      <h2>期限结构</h2>
+      <div v-if="chartableBands.length" class="maturity-stack" aria-hidden="true">
+        <span v-for="band in chartableBands" :key="band.key" :data-band="band.key" :style="{ width: Number(band.proportion.value) * 100 + '%' }"></span>
+      </div>
+      <dl v-if="bands.length" class="maturity-labels">
+        <div v-for="band in visibleBands" :key="band.key"><dt>{{ bandNames[band.key] ?? band.key }}</dt><dd>{{ amount(band.proportion.value, 'fraction', 2) }}</dd></div>
+      </dl>
+      <p v-else class="read-empty">当前批次暂无期限结构。</p>
+      <details v-if="zeroBands.length" class="zero-bands"><summary>零占比期限（{{ zeroBands.length }}）</summary>
+        <dl class="maturity-labels"><div v-for="band in zeroBands" :key="band.key"><dt>{{ bandNames[band.key] ?? band.key }}</dt><dd>0.00 %</dd></div></dl>
+      </details>
+    </section>
+    <section class="analysis-box"><div class="analysis-heading"><h2>风险贡献</h2><small>占组合 DV01</small></div>
+      <dl v-if="data.presentation?.positions.length" class="risk-breakdown">
+        <div v-for="row in data.presentation.positions" :key="row.holding_id">
+          <dt><span>{{ row.code }}</span><span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span></dt>
+          <dd>久期贡献 {{ amount(row.duration_contribution.value, 'years', 2) }} · DV01 {{ row.dv01.value === null ? '—' : fixedDecimal(row.dv01.value, 2) }} 元 / bp
+            <progress v-if="row.risk_share.value !== null && Number(row.risk_share.value) >= 0 && Number(row.risk_share.value) <= 1"
+              max="100" :value="Number(row.risk_share.value) * 100" :aria-label="row.code + ' 风险占比'"></progress>
+          </dd>
+        </div>
+      </dl>
+      <p v-else class="read-empty">当前批次暂无风险贡献。</p>
+    </section>
+  </section>
+  <section class="common-card"><div class="entry-toolbar"><label class="bond-holding-filter"><small>{{ visibleHoldings.length }} 只债券</small>
+    <select v-model="holdingType" aria-label="持仓债券类型"><option value="ALL">全部类型</option><option v-for="t in bondTypes" :key="t.value" :value="t.value">{{ t.name }}</option><option v-if="data.holdings.some(r=>!r.bond_type)" value="UNKNOWN">类型待核验</option></select>
+  </label><button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
    <HoldingsTable compact editable hide-archive :rows="visibleHoldings" bond @edit="manual?.editHolding($event)"/>
+   <p class="read-note">流动性：{{ reason(data.liquidity_status.reason) }}</p>
   </section>
  </div>
  <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>
@@ -96,12 +127,6 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  </section>
  </template>
  <BondQuotesPanel v-show="tab==='quotes'" :transport="client" role="tabpanel" aria-label="行情"/>
- <div v-show="tab==='trial'" role="tabpanel" aria-label="组合试算"><BondPortfolioTrial :transport="client"/></div>
+ <div v-show="tab==='trial'" role="tabpanel" aria-label="组合试算"><BondPortfolioTrial :transport="client" :active="tab === 'trial'"/></div>
 
 </div></template>
-<style scoped>
-.bond-market-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;border-top:1px solid var(--pam-border);margin-top:20px;padding-top:20px}.bond-market-summary small{color:var(--pam-muted)}
-.bond-composition{display:grid;grid-template-columns:minmax(240px,1fr) minmax(400px,1.4fr);gap:40px}.risk-contribution{min-width:0!important}.risk-contribution th,.risk-contribution td{padding:12px 8px}.read-card-heading small{font-size:13px;font-weight:400;color:var(--pam-muted);margin-left:8px}
-.compact-cashflow{list-style:none;padding:0 0 0 16px;border-left:2px solid var(--pam-border);margin:24px 0 0 6px}.compact-cashflow>li{position:relative;padding:0 0 12px}.compact-cashflow>li::before{content:'';position:absolute;left:-22px;top:17px;width:9px;height:9px;border-radius:50%;background:var(--pam-accent)}.compact-cashflow details{border-bottom:1px solid var(--pam-border)}.compact-cashflow summary{display:flex;gap:20px;padding:12px 0;cursor:pointer}.compact-cashflow summary span{color:var(--pam-muted);font-size:12px}.compact-cashflow strong{margin-left:auto;font-variant-numeric:tabular-nums}.cashflow-detail{display:flex;justify-content:space-between;padding:8px 0 8px 24px;color:var(--pam-muted)}
-@media(max-width:1200px){.bond-composition{grid-template-columns:1fr}.bond-market-summary{gap:12px}}@media(max-width:650px){.bond-market-summary{grid-template-columns:1fr}.compact-cashflow summary{gap:8px;flex-wrap:wrap}}
-</style>

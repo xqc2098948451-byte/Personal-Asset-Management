@@ -27,19 +27,28 @@ for (const route of routes) test(`batch visual ${route}: pending reads and unava
 test('batch visual large two-decimal monetary text stays readable without page overflow', async ({ page }, info) => {
   const overview = clone(wire.assets.overview), equity = clone(wire.assets.equity)
   const large = '987654321098765432109876543210.123456789'
-  overview.data.personal_total.value = large
+  Object.assign(overview.data.personal_total, { value: large, state: 'EVALUATED', not_evaluated_reason: null })
   equity.data.holdings[0]!.total_cost = large
+  Object.assign(equity.data.holdings[0]!.market_value, { value: large, state: 'EVALUATED', not_evaluated_reason: null })
   await installReads(page, { '/api/v1/overview/': overview, '/api/v1/equity/': equity })
   await page.goto('/overview')
-  await expect(page.getByText('987654321098765432109876543210.12', { exact: true })).toBeVisible()
+  await expect(page.getByText('987,654,321,098,765,432,109,876,543,210.12', { exact: true })).toBeVisible()
   for (const width of [1440, 1280, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`large-overview-${width}.png`) }) }
   await page.goto('/equity')
-  await expect(page.locator('.holdings-table')).toContainText('987654321098765432109876543210.12')
+  const details = page.locator('.holdings-table tbody tr').first().locator('details')
+  await details.locator('summary').click()
+  await expect(details).toContainText('总成本 987654321098765432109876543210.12')
+  await details.locator('summary').click()
   for (const width of [1440, 1280, 390]) {
     await assertViewport(page, width)
     const table = page.getByLabel('基金持仓明细', { exact: true })
-    await table.focus(); await page.keyboard.press('ArrowRight')
-    expect(await table.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
+    const marketValue = table.getByRole('cell', { name: /987654321098765432109876543210\.12/ })
+    await expect(marketValue).toBeVisible()
+    expect(await marketValue.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    if (await table.evaluate(el => el.scrollWidth > el.clientWidth + 1)) {
+      await table.focus(); await page.keyboard.press('ArrowRight')
+      await expect.poll(() => table.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    }
     await table.screenshot({ path: info.outputPath(`long-equity-table-${width}.png`) })
   }
 })

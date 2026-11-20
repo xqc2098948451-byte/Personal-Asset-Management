@@ -4,6 +4,7 @@ import { installReads, assertViewport } from './read-support'
 test('horizontal index selection retains filter and names on desktop/mobile', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
   await installReads(page); await page.goto('/equity')
+  await page.getByRole('tab', { name: '基金池' }).click()
   const pool = page.getByRole('group', { name: '基金池指数范围' })
   const sp = pool.getByRole('button', { name: '标普500', exact: true }), nasdaq = pool.getByRole('button', { name: '纳斯达克100', exact: true })
   await expect(sp).toHaveAttribute('aria-pressed', 'true')
@@ -11,7 +12,7 @@ test('horizontal index selection retains filter and names on desktop/mobile', as
   await expect(nasdaq).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByLabel('基金池申购状态')).toHaveValue('LIMITED')
   await page.getByLabel('基金池申购状态').selectOption('ALL')
-  await expect(page.getByRole('rowheader').filter({ hasText: /^000834/ })).toContainText('大成纳斯达克100ETF联接(QDII)A')
+  await expect(page.getByRole('rowheader', { name: /000834/ })).toContainText('大成纳斯达克100ETF联接(QDII)A')
   await expect(page.getByRole('columnheader', { name: '估值输入关系' })).toHaveCount(0)
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
@@ -27,7 +28,12 @@ test('risk analysis remains centralized while asset metrics/dates and liquidity 
   const requests: string[] = []; page.on('request', r => requests.push(new URL(r.url()).pathname))
   await installReads(page)
   for (const path of ['equity', 'bonds', 'gold', 'cash']) {
-    await page.goto(`/${path}`); await expect(page.locator('[data-metric-value]').first()).toBeVisible()
+    await page.goto(`/${path}`)
+    if (path === 'equity' || path === 'gold') {
+      await expect(page.getByLabel('基金持仓明细').getByRole('row').nth(1)).toBeVisible()
+    } else {
+      await expect(page.locator('[data-metric-value]').first()).toBeVisible()
+    }
     await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
     if (path === 'bonds') await expect(page.getByText(/^流动性：/)).toBeVisible()
   }
@@ -36,5 +42,5 @@ test('risk analysis remains centralized while asset metrics/dates and liquidity 
   await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
   await page.goto('/risk')
   await expect(page).toHaveURL(/\/overview$/)
-  await expect(page.getByRole('heading', { name: '当前需注意事项', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '需要关注', exact: true })).toBeVisible()
 })

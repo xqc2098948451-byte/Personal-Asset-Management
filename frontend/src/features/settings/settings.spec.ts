@@ -13,7 +13,7 @@ describe('WU038 typed system health/settings', () => {
       scheduled_slot: '2026-11-06T10:00:00Z', next_slot: '2026-11-06T11:00:00Z', checked_at: '2026-11-06T10:02:00Z',
       business_date: '2026-11-05', reason: null }] })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
-    expect(w.text()).toContain('采集计划')
+    expect(w.text()).toContain('采集任务')
     expect(w.text()).toContain('已检查，未变化')
     expect(w.get('[aria-label="独立采集计划"]').text()).toContain('2026-11-05')
     w.unmount()
@@ -28,15 +28,33 @@ describe('WU038 typed system health/settings', () => {
     ] })
     const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
     await flushPromises()
-    const [frequency, group] = wrapper.findAll('.lane-filters select')
-    await group!.setValue('NASDAQ100')
-    await frequency!.setValue('DAILY')
+    const group = wrapper.get('select[aria-label="基金组"]')
+    const frequency = wrapper.get('select[aria-label="频率"]')
+    await group.setValue('NASDAQ100')
+    await frequency.setValue('DAILY')
     const table = wrapper.get('[aria-label="独立采集计划"]')
     expect(table.text()).toContain('纳指公告')
     expect(table.text()).toContain('2026-11-04')
     expect(table.text()).not.toContain('标普公告')
     expect(table.text()).not.toContain('基金资料')
     wrapper.unmount()
+  })
+  it('finds reference tasks by their published source and keeps the quote and reference cadences distinct', async () => {
+    const health = clone(wire.assets.health)
+    const lane = { status: 'PENDING', scheduled_slot: null, checked_at: null, next_slot: null,
+      reason: null, business_date: null, frequency: 'INTRADAY', groups: [] }
+    Object.assign(health.data.collectors, { lanes: [
+      { ...lane, lane: 'SP500', name: '标普指数' }, { ...lane, lane: 'abc-bond', name: '柜台报价' },
+    ] })
+    const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
+    await flushPromises()
+    const tasks = w.get('[aria-label="采集任务"]')
+    expect(tasks.text()).toContain('交易时段 · 每 30 分钟')
+    expect(tasks.text()).toContain('交易日 · 每小时')
+    await tasks.get('input[type=search]').setValue('中国债券信息网')
+    expect(tasks.get('table').text()).toContain('柜台报价')
+    expect(tasks.get('table').text()).not.toContain('标普指数')
+    w.unmount()
   })
   it('shows retained curve data and the rejected tenor separately from the complete benchmark date', async () => {
     const health = clone(wire.assets.health)
@@ -139,7 +157,7 @@ describe('WU038 typed system health/settings', () => {
       expect(panels.some(panel => panel.includes(title))).toBe(true)
     expect(w.text()).toContain('来源验证记录')
     for (const value of ['C:/private', 'SECRET_REQUEST']) expect(w.text()).not.toContain(value)
-    expect(w.find('input').exists()).toBe(false)
+    expect(w.find('input:not([type="search"])').exists()).toBe(false)
     w.unmount()
   })
   it('keeps a corrupt collection report explicitly unverified alongside readable legacy evidence', async () => {
@@ -161,7 +179,7 @@ describe('WU038 typed system health/settings', () => {
     expect(w.text()).toContain('继续保留窗口与边界数据')
     expect(w.text()).toContain('1 天')
     expect(w.text()).not.toContain('投资风险 ·')
-    expect(w.find('input').exists()).toBe(false)
+    expect(w.find('input:not([type="search"])').exists()).toBe(false)
     w.unmount()
   })
   it('renders four frozen sections and independently dated evidence with no backup provider', async () => {
@@ -169,7 +187,7 @@ describe('WU038 typed system health/settings', () => {
     const w = mount(SettingsView, { props: { transport } }); await flushPromises()
     for (const title of ['系统健康', '数据源状态', '人工确认状态', '维护与备份', '数据库', '应用结构版本', '调度器', '2026-10-12', '人工确认', '月度快照', '备份提供方尚未接入', '恢复验证', '未提供', '730 天', '180 天', '字节', '最早保留日期', 'NOT_VALIDATED']) expect(w.text()).toContain(title)
     expect(w.find('button[aria-label*="恢复"]').exists()).toBe(false)
-    expect(w.find('input').exists()).toBe(false)
+    expect(w.find('input:not([type="search"])').exists()).toBe(false)
     expect(transport.calls.every(row => row.options === undefined)).toBe(true)
     w.unmount()
   })
@@ -238,7 +256,7 @@ describe('WU038 typed system health/settings', () => {
     } }
     const w = mount(SettingsView, { props: { transport } }); await nextTick()
     expect(w.text()).toContain('正在读取'); done(wire.assets.health); await flushPromises()
-    fail = true; await w.get('button').trigger('click'); await flushPromises()
+    fail = true; await w.get('[data-monitor-refresh]').trigger('click'); await flushPromises()
     expect(w.text()).toContain('保留上次成功视图'); expect(w.text()).toContain('业务日期：2026-10-12'); w.unmount()
   })
   it('renders persisted collector execution, incomplete snapshot, no-confirmation and enabled nonsecret budgets', async () => {
@@ -273,6 +291,7 @@ it('separates runtime failures, valuation evidence, pending delivery and closed 
   const pending = w.get('[aria-label="待配置与待交付"]')
   expect(pending.text()).toContain('独立副本尚未交付')
   expect(pending.text()).toContain('尚无月度快照')
-  expect(w.get('.monitor-summary').text()).toContain('资料待补')
+  expect(w.get('.monitor-summary').text()).toContain('待处理异常')
+  expect(w.get('[data-current-problems]').text()).not.toContain('独立副本尚未交付')
   w.unmount()
 })

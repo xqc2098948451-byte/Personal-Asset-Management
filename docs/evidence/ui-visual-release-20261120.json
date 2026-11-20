@@ -1,0 +1,66 @@
+{
+  "as_of": "2026-11-20",
+  "scope": "Trial frontend only. Authenticated application data are real at runtime. Browser layout comparisons use isolated synthetic API fixtures.",
+  "reference": {
+    "entry": "/?v=12#overview",
+    "html_sha256": "57cc601670d2724e5012eb59da7a524596fe2a7eae321438980d6029a41ca602"
+  },
+  "investigation": {
+    "previous_release": "26d4afbefe9eb97d",
+    "released_static_members_matching": 3,
+    "implementation_error": "Released Vue overview placed attention before allocation and trend; presentation test asserted the wrong order. Previous release check covered files and workflows without comparing geometry.",
+    "baseline_code": "2bc3ff4230bba84a6a5e029177779834ca473eac"
+  },
+  "routes": [
+    "/overview",
+    "/equity",
+    "/bonds",
+    "/gold",
+    "/cash",
+    "/strategy",
+    "/history",
+    "/settings",
+    "/login"
+  ],
+  "local": {
+    "viewport_widths": [
+      390,
+      941,
+      1440
+    ],
+    "investment_additional_width": 320,
+    "investment_states": 40,
+    "default_holdings_table_top_941": {
+      "equity": 544,
+      "bonds": 624,
+      "gold": 267
+    },
+    "coverage": [
+      "frontend/tests/workspace-redesign.spec.ts",
+      "frontend/tests/overview.spec.ts",
+      "frontend/tests/history.spec.ts",
+      "frontend/tests/auth-real.spec.ts",
+      "frontend/tests/shell.spec.ts"
+    ],
+    "data_limits": "Historical and investment surfaces keep unknown values, missing dates and incomplete coverage explicit. Never substitute the preview fixtures.",
+    "affected_vitest": {
+      "files": 20,
+      "passed": 238
+    },
+    "vue_tsc": "PASS",
+    "eslint_changed_sources": "PASS",
+    "overview_trend_top_941": {
+      "reference": 220,
+      "previous": 995
+    },
+    "cash_fixed_expenses_top_difference_css_px": 2.6,
+    "affected_playwright": {
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "session_backend": "isolated Django with synthetic owner"
+    }
+  },
+  "publication": "pending"
+}

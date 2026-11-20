@@ -50,6 +50,12 @@ const budgetText=computed(()=>{try{const row=published.value;if(!row)return '当
   return `本月应计 ${display(row.accrued_dca_minor)} 元，预计申请 ${display(row.application_dca_minor)} 元，尚未扣除 ${display(row.remaining_dca_minor)} 元`
 }catch{return '定投预算尚不可评估'}})
 const fixedExpenseText=computed(()=>{try{const value=nullable(readMinor)(page.value.value?.fixedExpense);return value===null?'待核验':showMinor(value)+' 元 / 月'}catch{return '待核验'}})
+function publishedMoney(key: string) {
+  try {
+    const value = nullable(readMinor)(published.value?.[key])
+    return value === null ? '待核验' : showMinor(value) + ' 元'
+  } catch { return '待核验' }
+}
 const plannedSurplus=computed(()=>{
   const row=published.value
   if(!row||!input.salary.trim()||row.total_minor==null||row.application_dca_minor==null)return '待核验'
@@ -133,27 +139,50 @@ async function rebase(){
 <template>
   <section class="common-card income-assumptions">
     <h2>收支预测假设</h2>
-    <p class="read-note">这里只保存预测假设，不自动记工资、还款或投资流水。有效输入修改后自动保存；离页后可恢复本标签中的未保存草稿。</p>
     <p v-if="page.error.value" role="alert">{{ page.error.value }}</p>
-    <p role="status" data-income-status>{{ status }}</p>
+    <p role="status" data-income-status class="visually-hidden">{{ status }}</p>
     <p v-if="message" :role="uncertain||conflict?'alert':undefined">{{ message }}</p>
-    <fieldset :disabled="!ready||busy||uncertain||page.busy.value">
-      <label>资料日期 <input v-model="input.asOf" type="date" @input="changed"></label>
-      <label>预计月工资（元）<input v-model="input.salary" inputmode="decimal" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
-      <label>每月发薪日 <input v-model="input.salaryDay" type="number" min="1" max="31" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
-      <p v-if="dirty&&validation" id="income-input-error" role="alert">{{ validation }}</p>
-      <p class="read-note">本月工资是否已到账并包含在余额中，请在现金余额校对时明确选择；计划发薪日不代表实际到账。</p>
-      <p>本月工资 {{ published?.salary_in_balance===true?'已到账并计入余额':published?.salary_in_balance===false?'预计，尚未到账':'到账状态待核验' }}<span v-if="input.salary"> · 预计月工资 {{ input.salary }} 元</span></p>
-      <p>当月固定支出：{{ fixedExpenseText }} · <a href="/cash?tab=accounts#fixed-expenses">查看现金明细</a></p>
-      <p>预计工资扣除当月固定支出与计划申购后的结余 <strong>{{ plannedSurplus }}</strong></p>
-      <p data-derived-dca>按已启用定投计划与基金申购日历自动汇总：{{ budgetText }}</p>
-      <p class="read-note">自然日应计与预计申请分别记录；关闭日累计至下一开放日。日历未知或资料不足时保留待核验，不以零预算替代。预算按实际计划派生。</p>
-    </fieldset>
+    <div class="income-scenario">
+      <fieldset :disabled="!ready||busy||uncertain||page.busy.value">
+        <div class="income-fields">
+          <label>预计月工资（元）<input v-model="input.salary" inputmode="decimal" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
+          <label>每月发薪日 <input v-model="input.salaryDay" type="number" min="1" max="31" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
+          <label>资料日期 <input v-model="input.asOf" type="date" @input="changed"></label>
+        </div>
+        <p v-if="dirty&&validation" id="income-input-error" role="alert">{{ validation }}</p>
+        <div class="expense-source">本月固定生活开支 <strong>{{ fixedExpenseText }}</strong> <a href="/cash?tab=accounts#fixed-expenses">查看现金明细</a></div>
+      </fieldset>
+      <section class="income-summary" aria-label="本月收支预测"><h3>本月收支预测</h3><dl>
+        <div><dt>计划发薪日</dt><dd>{{ input.salaryDay ? '每月 ' + input.salaryDay + ' 日' : '待核验' }} · {{ published?.salary_in_balance===true?'已到账并计入余额':published?.salary_in_balance===false?'预计，尚未到账':'到账状态待核验' }}</dd></div>
+        <div><dt>预计工资</dt><dd>{{ input.salary || '待核验' }}{{ input.salary ? ' 元' : '' }}</dd></div>
+        <div><dt>月初预留生活开支</dt><dd>{{ publishedMoney('total_minor') }}</dd></div>
+        <div><dt>剩余计划定投</dt><dd>{{ publishedMoney('remaining_dca_minor') }}</dd></div>
+        <div><dt>预计本月收支结余</dt><dd>{{ plannedSurplus }}</dd></div>
+      </dl></section>
+    </div>
+    <details class="income-basis"><summary>预算与到账口径</summary><p data-derived-dca>按已启用定投计划与基金申购日历自动汇总：{{ budgetText }}</p>
+      <p>预计结余按预计月工资扣除当月固定支出与预计申购计算。工资到账状态在现金余额校对时确认。</p>
+      <p>自然日应计与预计申请分别记录；关闭日累计至下一开放日。日历未知或资料不足时保留待核验。</p>
+    </details>
     <button v-if="conflict&&!uncertain" data-test="rebase-finance" type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留收入草稿</button>
     <button v-if="uncertain||review" data-test="retry-income" type="button" :disabled="busy||page.busy.value||(!uncertain&&!!validation)" @click="retry">{{ uncertain?'按原请求重试':'已核对，重试保存收入草稿' }}</button>
   </section>
 </template>
 
 <style scoped>
-.income-assumptions{min-width:0}.income-assumptions fieldset{border:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.income-assumptions label{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--pam-muted);font-size:12px}.income-assumptions input{box-sizing:border-box;min-width:0;width:100%;border:1px solid var(--pam-border);background:var(--pam-surface);color:var(--pam-text);padding:8px 10px;border-radius:4px;font-size:14px}.income-assumptions p{overflow-wrap:anywhere}.income-assumptions fieldset p{grid-column:1/-1;margin:0}@media(max-width:600px){.income-assumptions fieldset{grid-template-columns:minmax(0,1fr)}}
+.income-assumptions { min-width:0; background:transparent;border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--pam-border);padding:17px 0 20px; }
+.income-assumptions h2,.income-summary h3 { margin:0;font-size:16px; }
+.income-summary h3 {font-size:14px;}
+.income-scenario {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(200px,1fr);gap:20px;margin-top:13px;align-items:start;}
+.income-assumptions fieldset {border:0;padding:0;min-width:0;margin:0;}
+.income-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;}
+.income-fields label {display:grid;gap:5px;color:var(--pam-muted);font-size:12px;min-width:0;}
+.income-fields input {box-sizing:border-box;min-width:0;width:100%;border:1px solid var(--pam-border);border-radius:4px;padding:7px 8px;background:var(--pam-surface);font-size:14px;}
+.expense-source {display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;border-top:1px solid var(--pam-border);padding-top:10px;margin-top:12px;font-size:12px;}
+.expense-source a {margin-left:auto;color:var(--pam-link);}
+.income-summary {border:1px solid var(--pam-border);border-radius:5px;background:var(--pam-surface);padding:11px 14px;}
+.income-summary dl {margin:8px 0 0;}.income-summary dl>div {display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--pam-border);}
+.income-summary dd {margin:0;text-align:right;font-variant-numeric:tabular-nums;}
+.income-basis {border-top:1px solid var(--pam-border);padding-top:10px;}
+@media(max-width:800px){.income-scenario{grid-template-columns:1fr}}
 </style>

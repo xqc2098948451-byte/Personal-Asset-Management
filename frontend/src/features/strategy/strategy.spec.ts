@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { ApiClient, draftMemory } from '../../api/client'
 import contract from '../../../tests/fixtures/strategy-contract.json'
+import GoalSummary from './GoalSummary.vue'
+import { wire } from '../../../tests/fixtures/read'
 import StrategyView from '../../views/StrategyView.vue'
 import { parameterFields, goalFields, groupSwitchFields, benchmarkFields, displayValue, inputValue, parseInput } from './fields'
 import { parseVersion, createStrategyModel } from './model'
@@ -60,6 +62,36 @@ function setup() {
 beforeEach(() => { draftMemory.clear() })
 
 describe('UDR015 current cash configuration wording', () => {
+  it('groups the editable allocation sheets with unit-labelled columns and folds additional goal assumptions', async () => {
+    const app = setup(), w = mount(StrategyView, { props: { client: app.client } })
+    await flushPromises()
+    const table = w.get('[aria-label="资产配置比例及容忍"]')
+    expect(table.findAll('thead th').map(node => node.text())).toEqual(['类别', '目标下限（%）', '目标上限（%）', '下限容忍（百分点）', '上限容忍（百分点）'])
+    expect(table.get('[data-strategy-field="allocation.equity.lower"] button').text()).toBe('55')
+    await w.get('[data-strategy-tab="goals"]').trigger('click')
+    expect(w.get('[aria-label="目标计划摘要"]').text()).toContain('净资产目标进度')
+    expect(w.get('details.goal-assumptions').find('[data-strategy-field="goal.age_reference_age"]').exists()).toBe(true)
+    expect((w.get('details.goal-assumptions').element as HTMLDetailsElement).open).toBe(false)
+    expect(app.requests.some(request => request.init.method === 'POST')).toBe(false)
+    w.unmount()
+  })
+  it('updates goal progress for the draft target using only net assets from the current strategy', async () => {
+    const overview = clone(wire.assets.overview)
+    Object.assign(overview.data, { net_assets: { ...overview.data.personal_total, metric_key: 'finance.net_assets',
+      value: '9007199254740993.255', state: 'EVALUATED', not_evaluated_reason: null } })
+    const fetcher = vi.fn(async () => response(overview))
+    const w = mount(GoalSummary, { props: { client: new ApiClient(fetcher as typeof fetch), strategyId: overview.strategy_version_id,
+      enabled: true, target: '9007199254741000.00', contribution: '—' } })
+    await flushPromises()
+    expect(w.text()).toContain('6.75 元')
+    expect(w.text()).toContain('100.00%')
+    await w.setProps({ target: '18014398509482000.00' })
+    expect(w.text()).toContain('50.00%')
+    await w.setProps({ strategyId: 'changed-strategy' }); await flushPromises()
+    expect(w.find('progress').exists()).toBe(false)
+    expect(w.text()).not.toContain('9007199254740993')
+    w.unmount()
+  })
   it('keeps the old parameter key while removing the duplicate living expense editor', async () => {
     const app = setup(), w = mount(StrategyView, { props: { client: app.client } })
     await flushPromises()

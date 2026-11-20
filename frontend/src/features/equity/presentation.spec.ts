@@ -7,7 +7,7 @@ import CashView from '../../views/CashView.vue'
 import OverviewView from '../../views/OverviewView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
-const stubs = { ManualConfirmationDrawer: true, ChartPanel: true }
+const stubs = { RouterLink: true, ManualConfirmationDrawer: true, ChartPanel: true }
 describe('fund pool presentation and centralized risk', () => {
   it('shows bucket distance from captured weights and targets when rebalance checks are disabled', async () => {
     const equity = clone(wire.assets.equity)
@@ -17,9 +17,9 @@ describe('fund pool presentation and centralized risk', () => {
     Object.assign(equity.data.bucket_weights.nasdaq100, { value: '0.3095' })
     Object.assign(equity.data.bucket_weights.china_low_vol_dividend, { value: '0.32' })
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/': equity }) }, global: { stubs } }); await flushPromises()
-    const rows = w.get('[aria-label="权益战略桶"]').findAll('tbody tr')
-    expect(rows.map(row => row.findAll('td')[2]!.text())).toEqual([
-      '0.00 %处于目标区间内', '14.05 %低于目标下限', '12.00 %高于目标上限',
+    const rows = w.get('.allocation-bands').findAll('dd')
+    expect(rows.map(row => row.attributes('title'))).toEqual([
+      '处于目标区间内', '低于目标下限 14.05 个百分点', '高于目标上限 12.00 个百分点',
     ])
     w.unmount()
   })
@@ -51,7 +51,9 @@ describe('fund pool presentation and centralized risk', () => {
     expect(w.findAll('h2').some(h => /风险分析|相关风险/.test(h.text()))).toBe(false)
     expect(w.find('[aria-label^="投资风险："]').exists()).toBe(false)
     expect(transport.calls.some(c => c.path === '/api/v1/risk/')).toBe(false)
-    expect(w.find('[data-metric-value]').exists()).toBe(true)
+    if (view === GoldView) expect(w.get('[data-panel="holdings"]').text()).toContain('市值')
+    else if (view === CashView) expect(w.get('[data-panel="accounts"]').text()).toContain('账户')
+    else expect(w.find('[data-metric-value]').exists()).toBe(true)
     if (view === BondsView) expect(w.text()).toContain('流动性：')
     w.unmount()
   })

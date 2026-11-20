@@ -1,7 +1,7 @@
 import type { ChartData } from '../../api/types'
 import type { Detail, HistoryItem, Report, Snapshot } from './contracts'
 import type { Json } from '../read/decode'
-import { label } from '../read/format'
+import { label, fixedDecimal } from '../read/format'
 export const metricTitles: Record<string, string> = {
   'finance.net_assets': '净资产', 'cashflow.balance': '现金余额', 'allocation.personal_total': '总资产', 'allocation.strategic_base': '投资资产', 'allocation.equity': '股票市值', 'allocation.bond': '债券市值', 'allocation.gold': '黄金市值',
   'allocation.emergency_cash': '应急现金', 'allocation.active_cash': '投资现金', 'allocation.pending_cash': '待分配现金', 'weight.equity': '股票比例', 'weight.bond': '债券比例', 'weight.gold': '黄金比例', 'weight.cash': '投资现金比例',
@@ -36,4 +36,27 @@ export function trend(detail: Detail): ChartData {
     })),
     basis: detail.mode === 'ORIGINAL' ? '原始历史；沿用各月当时策略与数据日期' : '明确更正视图；原估值结果未重算', strategy_version_ref: null,
     provenance: [{ source_kind: detail.mode === 'ORIGINAL' ? '原件' : '更正视图', reference: { entity_type: detail.artifact_kind === 'SNAPSHOT' ? 'monthly_snapshot' : 'historical_report', id: detail.artifact_id, version: null } }] }
+}
+
+export function historyMetric(snapshot: Snapshot | null, key: string) {
+  const metric = snapshot?.publication?.metrics.find(item => item.metric_key === key && item.unit === 'CNY')
+  return metric?.state === 'EVALUATED' ? metric.value : null
+}
+export function reportMoney(value: string | null | undefined) {
+  if (value == null) return '—'
+  const [whole, cents] = fixedDecimal(value, 2).split('.')
+  return whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + cents
+}
+/** Difference of two values from the same frozen publication, before display rounding. */
+export function reportDifference(first: string | null, second: string | null) {
+  if (first === null || second === null) return null
+  const scale = Math.max(first.split('.')[1]?.length ?? 0, second.split('.')[1]?.length ?? 0)
+  function integer(value: string) {
+    const [whole, fraction = ''] = value.split('.')
+    return BigInt(whole! + fraction.padEnd(scale, '0'))
+  }
+  const n = integer(first) - integer(second)
+  if (scale === 0) return String(n)
+  const digits = (n < 0n ? -n : n).toString().padStart(scale + 1, '0')
+  return (n < 0n ? '-' : '') + digits.slice(0, -scale) + '.' + digits.slice(-scale)
 }

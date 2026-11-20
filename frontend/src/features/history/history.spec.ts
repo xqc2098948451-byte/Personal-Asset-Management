@@ -31,6 +31,36 @@ async function fillSnapshot(w: ReturnType<typeof mountPage>) {
 }
 afterEach(() => { draftMemory.clear(); unresolvedMutations.clear(); api.state.authenticated = null })
 describe('WU037 immutable history and explicit correction workflow', () => {
+  it('lists monthly business dates and exact original totals before opening a report', async () => {
+    const w = mountPage()
+    await flushPromises()
+    const table = w.get('[aria-label="月度报告列表"]')
+    expect(table.findAll('thead th').map(node => node.text())).toEqual(['报告期', '业务日期', '总资产（元）', '完整性', '操作'])
+    expect(table.text()).toContain('2026-10-31')
+    expect(table.text()).toContain('1,000.00')
+    expect(w.find('dialog[open]').exists()).toBe(false)
+    await table.get('button').trigger('click')
+    await flushPromises()
+    expect(w.get('dialog[open]').text()).toContain('资产变化')
+    expect(w.get('dialog[open]').text()).toContain('资金变化')
+    w.unmount()
+  })
+  it('opens the selected period directly and keeps missing months distinct when switching the trend measure', async () => {
+    const w = mountPage()
+    await flushPromises()
+    await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click')
+    await flushPromises()
+    expect((w.get('select[aria-label="报告期"]').element as HTMLSelectElement).value).toBe(wire.history.report_original.data.artifact_id)
+    const months = w.get('[role="group"][aria-label="选择月份"]').findAll('button')
+    expect(months).toHaveLength(6)
+    expect(months.at(-1)!.attributes('aria-pressed')).toBe('true')
+    await months[0]!.trigger('click')
+    expect(w.get('[aria-label="所选月度数值"]').text()).toContain('无月度原件')
+    await w.get('[aria-label="走势口径"]').findAll('button')[0]!.trigger('click')
+    expect(w.get('[aria-label="走势口径"]').findAll('button')[0]!.attributes('aria-pressed')).toBe('true')
+    expect(w.get('[aria-label="月度数值表"]').findAll('tbody tr')).toHaveLength(6)
+    w.unmount()
+  })
   it('accepts every canonical nonzero UUID permitted by the actual backend contract', () => {
     const id = '00000000-0000-0000-0000-000000000001', index = clone(wire.history.list)
     expect(validId(id)).toBe(true); index.data[0]!.artifact_id = id
@@ -133,7 +163,11 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     second.data.amendment_pagination = { limit: 50, offset: 50, count: 51 }; second.data.amendment_chain[0]!.reason = '第五十一条明确来源'
     const base = `/api/v1/history/snapshots/${first.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=`
     const client = transport({ [base + '0']: first, [base + '50']: second }), w = mountPage(client); await monthly(w)
+    const disclosure = w.get('.technical-details')
+    ;(disclosure.element as HTMLDetailsElement).open = true
+    await disclosure.trigger('toggle')
     await w.get('[aria-label="下一页更正链"]').trigger('click'); await flushPromises()
+    expect((w.get('.technical-details').element as HTMLDetailsElement).open).toBe(true)
     expect(w.text()).toContain('第五十一条明确来源'); expect(w.text()).toContain('当前偏移 50')
     expect(client.calls.some(c => c.path === base + '50')).toBe(true); w.unmount()
   })

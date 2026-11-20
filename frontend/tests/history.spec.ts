@@ -38,7 +38,14 @@ async function historyRoutes(page: Page, options: { firstCommitUnavailable?: boo
 async function selectMonthly(page: Page) {
   await page.getByRole('button', { name: '月度报告', exact: true }).click()
   await page.locator('[data-artifact]').click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await openOriginalEvidence(page)
   await expect(page.locator('[data-effective-hash]')).toHaveText(wire.history.snapshot_original.data.original_hash)
+}
+async function openOriginalEvidence(page: Page) {
+  const summary = page.locator('.technical-details > summary')
+  await expect(summary).toBeVisible()
+  if (!(await summary.evaluate(el => el.parentElement!.hasAttribute('open')))) await summary.click()
 }
 async function previewSnapshot(page: Page) {
   await page.locator('[name="revision-0"]').fill(wire.history.snapshot_request.corrections[0]!.revision_id)
@@ -53,16 +60,20 @@ test('WU037 immutable history, original/corrected modes, null gaps, keyboard and
   await expect(page.getByText('历史策略版本', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '已更正视图', exact: true }).click()
   await expect(page.locator('[data-effective-hash]')).toHaveText(wire.history.snapshot_corrected.data.effective_hash)
+  await openOriginalEvidence(page)
   await page.getByRole('button', { name: '原件', exact: true }).click()
   await expect(page.locator('[data-effective-hash]')).toHaveText(wire.history.snapshot_original.data.original_hash)
   for (const width of [1440, 1280, 620, 390]) {
     await assertViewport(page, width)
     await page.screenshot({ path: info.outputPath(`history-${width}.png`), fullPage: true })
   }
-  await page.getByRole('button', { name: '半年度报告', exact: true }).click(); await page.locator('[data-artifact]').click()
+  await page.getByRole('button', { name: '关闭月度报告' }).click()
+  await page.getByRole('button', { name: '半年度报告', exact: true }).click()
+  await openOriginalEvidence(page)
   await expect(page.getByRole('img', { name: /总资产变化/ })).toBeVisible()
   await expect(page.getByText('2026-05：缺月，无历史快照；图表保留空段。', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: '年度报告', exact: true }).click(); await page.locator('[data-artifact]').click()
+  await page.getByRole('button', { name: '年度报告', exact: true }).click()
+  await openOriginalEvidence(page)
   await expect(page.getByText('应有 12 月', { exact: false })).toBeVisible()
   const original = page.getByRole('button', { name: '原件', exact: true }); await original.focus(); await page.keyboard.press('Enter')
   expect(await original.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
@@ -76,7 +87,8 @@ test('WU037 snapshot preview, explicit confirmation, ambiguous response and exac
   await page.goto('/history'); await selectMonthly(page); await previewSnapshot(page)
   expect(writes).toHaveLength(0)
   await page.locator('[name="confirm-correction"]').check(); await page.getByRole('button', { name: '确认保存更正', exact: true }).click()
-  await expect(page.getByRole('button', { name: '使用原请求重试', exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog').getByRole('button', { name: '使用原请求重试', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '关闭月度报告' }).click()
   await expect(page.getByRole('button', { name: '年度报告', exact: true })).toBeDisabled()
   await page.getByRole('button', { name: '退出登录', exact: true }).click()
   await expect(page).toHaveURL(/\/history$/); expect(logoutRequests).toBe(0)
@@ -95,7 +107,8 @@ test('WU037 snapshot preview, explicit confirmation, ambiguous response and exac
 
 test('WU037 report preview and confirmed amendment keep source references', async ({ page }, info) => {
   const writes = await historyRoutes(page); await page.goto('/history')
-  await page.getByRole('button', { name: '半年度报告', exact: true }).click(); await page.locator('[data-artifact]').click()
+  await page.getByRole('button', { name: '半年度报告', exact: true }).click()
+  await openOriginalEvidence(page)
   await page.locator('[name="snapshot-amendment-0"]').fill(wire.history.report_request.snapshot_amendment_ids[0]!)
   await page.locator('[name="correction-reason"]').fill(wire.history.report_request.reason)
   await page.getByRole('button', { name: '预览更正', exact: true }).click()
@@ -109,7 +122,7 @@ test('WU037 report preview and confirmed amendment keep source references', asyn
 test('WU037 expired preview 409 gives an honest rejection', async ({ page }) => {
   const writes = await historyRoutes(page, { rejectCommit: 'PREVIEW_EXPIRED' }); await page.goto('/history'); await selectMonthly(page); await previewSnapshot(page)
   await page.locator('[name="confirm-correction"]').check(); await page.getByRole('button', { name: '确认保存更正', exact: true }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'PREVIEW_EXPIRED' })).toBeVisible(); expect(writes).toHaveLength(1)
+  await expect(page.getByRole('dialog').getByRole('alert').filter({ hasText: 'PREVIEW_EXPIRED' })).toBeVisible(); expect(writes).toHaveLength(1)
 })
 
 test('WU037 correction chain uses its own pagination and keyboard controls', async ({ page }) => {

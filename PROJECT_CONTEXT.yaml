@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 47,
-      "summary": "九个入口接入原接口；试运行公网已核对页面及两项静态资源。",
+      "revision": 48,
+      "summary": "九页按确认稿调整布局，复用估值、校对、报告与监控接口；已复核桌面和手机。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -231,11 +231,11 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PENDING",
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-19",
+        "as_of": "2026-11-20",
         "refs": [
           "docs/evidence/monitor-priority-20261110.json",
           "frontend/src/features/manual/entry-components.spec.ts",
@@ -244,7 +244,8 @@
           "docs/evidence/display-snapshots-20261111.json",
           "docs/evidence/manager-company-release-20261111.json",
           "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
-          "docs/evidence/postgresql-connection-budget-20261114.json"
+          "docs/evidence/postgresql-connection-budget-20261114.json",
+          "docs/evidence/ui-visual-release-20261120.json"
         ]
       }
     },
@@ -559,10 +560,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "6f60353b5d88bc0e44a8e75561f1b4ef0b93f682ff685c860523409093094d6d",
-      "frontend": "fa17804ed864e6a2427d8d5e25e9dc72d89c39783b4ecc9b3f232dcfd466d470",
+      "frontend": "79e6e289cbba8b892ee8ddcc2ff14c04259a740e051fff646c0a87eb2a3d1dac",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "04175e7501cdb57a6f5aac20536c14f0d4e62e22ce707751f7d6c939d6e480e6"
+      "references": "a8f7a6e6f4cf3ee4a07965384185c6fc5667c633d37dae1a204e501088ea3145"
     }
   }
 }

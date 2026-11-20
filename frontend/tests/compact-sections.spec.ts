@@ -18,8 +18,12 @@ test('eight business pages omit the decorative title block and retain their oper
   for (const route of ['overview', 'equity', 'bonds', 'gold', 'cash', 'strategy', 'history', 'settings']) {
     await page.goto('/' + route)
     await expect(page.locator('nav a[aria-current="page"]')).toHaveCount(1)
-    await expect(page.locator('#main-content h1, #main-content .eyebrow')).toHaveCount(0)
-    await expect(page.getByRole('button', { name: /^(重新读取|查询当前版本并保留草稿)$/ })).toHaveCount(0)
+    await expect(page.locator('#main-content .eyebrow')).toHaveCount(0)
+    for (const title of await page.locator('#main-content h1').all()) {
+      expect((await title.boundingBox())!.height).toBeLessThanOrEqual(32)
+    }
+    if (route === 'settings') await expect(page.locator('[data-monitor-refresh]')).toHaveCount(1)
+    else await expect(page.getByRole('button', { name: /^(重新读取|查询当前版本并保留草稿)$/ })).toHaveCount(0)
   }
 })
 

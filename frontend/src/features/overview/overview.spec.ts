@@ -10,7 +10,7 @@ describe('WU031 overview frozen business contract', () => {
     const transport = fixtureTransport()
     const w = mount(OverviewView, { props: { transport }, global: { stubs: { ChartPanel: true, RouterLink: RouterLinkStub } } })
     await flushPromises()
-    for (const text of ['净资产', '总资产', '未偿本金', '当前需注意事项', '战略配置', '目标已关闭']) expect(w.text()).toContain(text)
+    for (const text of ['净资产', '总资产', '未偿本金', '需要关注', '战略配置', '目标已关闭']) expect(w.text()).toContain(text)
     expect(w.get('[aria-label="资产总量"]').text()).toContain('—')
     expect(w.getComponent({ name: 'ChartPanel' }).props('chart').title).toBe('资产走势')
     expect(w.text()).toContain('缺少同批偿债预测')

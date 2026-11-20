@@ -6,7 +6,7 @@ import { problem } from '../read/resource'
 import { shape,list,text,decimal,day,nullable,record,oneOf } from '../read/decode'
 import { amount } from '../read/format'
 import { trialReason } from './trial-reasons'
-const props=defineProps<{transport:ReadTransport}>()
+const props=defineProps<{transport:ReadTransport;active?:boolean}>()
 const contextDecoder=shape({context_hash:text,run_id:nullable(text),as_of:nullable(day),benchmark:nullable(decimal),missing_holdings:list(text),
  instruments:list(shape({code:text,name:text,buy:decimal,sell:decimal})),holdings:list(shape({code:text,units:decimal})),basis:text})
 const metrics=shape({cost:decimal,market_value:decimal,cost_xirr:nullable(decimal),cost_reason:nullable(text),duration:nullable(decimal),dv01:decimal,
@@ -27,8 +27,11 @@ watch(form,()=>{result.value=null},{deep:true,flush:'sync'})
 async function load(){if(busy.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=contextDecoder(record(await props.transport.request('/api/v1/bonds/trial/context/')).data);if(alive&&epoch===api.state.sessionEpoch){source.value=data;result.value=null}}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
 async function calculate(){if(!source.value||busy.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=resultDecoder(record(await props.transport.request('/api/v1/bonds/trial/',{method:'POST',body:{context_hash:source.value.context_hash,trial:structuredClone({...form,buys:form.buys.map(b=>({...b})),sells:form.mode==='RIDE'?form.sells.map(s=>({...s})):[]})}})).data);if(alive&&epoch===api.state.sessionEpoch)result.value=data}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
 const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'DECIMAL_RATE'}, {key:'duration',label:'修正久期',unit:'years'},{key:'dv01',label:'DV01',unit:'CNY_PER_1BP'}] as const
+watch(() => props.active, active => {
+  if (active && !source.value && !error.value) void load()
+}, { immediate: true })
 </script>
-<template><section class="common-card" aria-label="债券组合试算">
+<template><section class="common-card bond-trial" aria-label="债券组合试算">
  <p class="read-note">不保存真实持仓，不扣现金，不触发采集。买入与卖出报价已含交易费用；手工预计支付总价优先，不另加费用。按报价日T+0和未调整合同日期估算。</p>
  <button data-test="load-trial" type="button" :disabled="busy" @click="load">载入试算资料</button>
  <p v-if="error" role="alert">{{ error }}</p>

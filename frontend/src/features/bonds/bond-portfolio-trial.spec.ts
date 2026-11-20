@@ -3,6 +3,17 @@ import { mount,flushPromises } from '@vue/test-utils'
 import BondPortfolioTrial from './BondPortfolioTrial.vue'
 const context={context_hash:'frozen',run_id:'run',as_of:'2026-11-08',benchmark:'0.02',missing_holdings:[],holdings:[{code:'T',units:'1'}],instruments:[{code:'T',name:'合成债券',buy:'100.5',sell:'99.5'}],basis:'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY'}
 describe('temporary bond portfolio trial',()=>{
+ it('reads a trial context when the trial tab first opens and keeps the draft on return',async()=>{
+  const request=vi.fn().mockResolvedValue({data:context})
+  const wrapper=mount(BondPortfolioTrial,{props:{transport:{request},active:false}})
+  await wrapper.setProps({active:true}); await flushPromises()
+  expect(request.mock.calls).toEqual([['/api/v1/bonds/trial/context/']])
+  await wrapper.get('[data-test="trial-mode"]').setValue('EMPTY')
+  await wrapper.setProps({active:false}); await wrapper.setProps({active:true})
+  expect(request).toHaveBeenCalledTimes(1)
+  expect((wrapper.get('[data-test="trial-mode"]').element as HTMLSelectElement).value).toBe('EMPTY')
+  wrapper.unmount()
+ })
  it('only loads on demand and offers three modes without writing positions',async()=>{
   const request=vi.fn().mockResolvedValue({data:context})
   const wrapper=mount(BondPortfolioTrial,{props:{transport:{request}}})

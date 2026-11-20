@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, inject, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { onBeforeRouteLeave, routerKey } from 'vue-router'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../api/client'
@@ -8,6 +8,8 @@ import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { problem, useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 import { amount, explain, label, reason } from '../features/read/format'
+import MonthlyIndex from '../features/history/MonthlyIndex.vue'
+import PeriodReport from '../features/history/PeriodReport.vue'
 import HistorySnapshot from '../features/history/HistorySnapshot.vue'
 import { readCommit, readDetail, readIndex, readPreview, validId } from '../features/history/contracts'
 import type { Correction, CorrectionRequest, HistoryItem, Mode, Preview } from '../features/history/contracts'
@@ -23,7 +25,40 @@ const detail = useResource(async () => {
   return readDetail(await client.request(`${route(item)}?mode=${viewMode}&review=1&amendment_limit=50&amendment_offset=${ownOffset}`), item, viewMode, ownOffset)
 })
 const data = computed(() => { const value = detail.value.value; return value && selected.value?.artifact_id === value.artifact_id && value.mode === mode.value && value.amendment_pagination.offset === chainOffset.value ? value : null })
-const items = computed(() => catalog.value.value?.data.filter(item => category.value === 'MONTHLY' ? item.artifact_kind === 'SNAPSHOT' : item.report_kind === category.value) ?? [])
+const items = computed(() => (catalog.value.value?.data.filter(item => category.value === 'MONTHLY' ? item.artifact_kind === 'SNAPSHOT' : item.report_kind === category.value) ?? [])
+  .sort((a,b) => (b.period ?? b.report_end_period ?? '').localeCompare(a.period ?? a.report_end_period ?? '')))
+const sheet = ref<HTMLDialogElement>(), sheetNotices = ref<HTMLElement>(), sheetOpen = ref(false), technicalOpen = ref(false)
+function rememberDisclosure(event: Event) {
+  technicalOpen.value = (event.currentTarget as HTMLDetailsElement).open
+}
+async function refocus(selector: string) {
+  await nextTick()
+  sheet.value?.querySelector<HTMLButtonElement>(selector)?.focus()
+}
+function periodTitle(item: HistoryItem) {
+  if (!item.report_end_period || !item.report_start_period) return itemTitle(item)
+  const year = item.report_end_period.slice(0,4)
+  if (item.report_kind === 'ANNUAL') return year + ' 年度'
+  return year + (item.report_end_period.endsWith('-06') ? ' 年上半年' : ' 年下半年')
+}
+function openSheet() {
+  const dialog = sheet.value
+  if (dialog?.tagName !== 'DIALOG' || dialog.open) return
+  if (typeof dialog.showModal === 'function') dialog.showModal()
+  else dialog.open = true
+  sheetOpen.value = true
+}
+function closeSheet() {
+  if (mutationBusy.value) return
+  sheetOpen.value = false
+  if (sheet.value?.close) sheet.value.close()
+  else if (sheet.value) sheet.value.open = false
+}
+watch(sheet, () => { sheetOpen.value = false; openSheet() }, { flush:'post' })
+function choosePeriod(event: Event) {
+  const item = items.value.find(row => row.artifact_id === (event.target as HTMLSelectElement).value)
+  if (item) void select(item)
+}
 const assetNames = { equity: '股票基金', bond: '债券', gold: '黄金基金', cash: '现金余额' }
 const movementNames: Record<string,string> = { SALARY: '工资到账', INCOME: '其他收入', EXPENSE: '实际支出', INVESTMENT_BUY: '投资买入', INVESTMENT_SELL: '投资卖出', BOND_COUPON: '债券票息', BOND_REDEMPTION: '债券还本' }
 const report = computed(() => reportOf(data.value)), snapshots = computed(() => data.value ? months(data.value) : [])
@@ -57,6 +92,7 @@ function restoreEditDraft() {
   const draft = draftMemory.get(editMemoryKey) as EditDraft | undefined
   if (pending.value || selected.value || !draft || api.state.authenticated === false) return
   suppressDraftSave = true
+  technicalOpen.value = true
   selected.value = draft.selected; restoredTarget.value = draft.selected; mode.value = draft.mode; chainOffset.value = 0
   category.value = draft.selected.artifact_kind === 'SNAPSHOT' ? 'MONTHLY' : draft.selected.report_kind!
   correctionRows.splice(0, correctionRows.length, ...draft.correctionRows.map(row => ({ ...row }))); amendmentIds.value = [...draft.amendmentIds]
@@ -73,11 +109,25 @@ const requestValid = computed(() => !!data.value && data.value.integrity_status 
   : (includeNew.value || amendmentIds.value.some(id => id !== '')) && amendmentIds.value.filter(Boolean).every(validId) && new Set(amendmentIds.value.filter(Boolean)).size === amendmentIds.value.filter(Boolean).length))
 function clearForm() { suppressDraftSave = true; preview.value = null; previewRequest.value = null; confirmed.value = false; mutationError.value = ''; message.value = ''; correctionRows.splice(0, correctionRows.length, { entity_type: 'cash_position', revision_id: '', field: 'amount_minor' }); amendmentIds.value = ['']; correctionReason.value = ''; requiresRecompute.value = false; includeNew.value = false; forgetEditDraft(); suppressDraftSave = false }
 function discardEditDraft() { if (locked.value) return; clearForm(); message.value = '已明确放弃未提交更正草稿。' }
-function selectCategory(next: string) { if (locked.value || category.value === next) return; category.value = next; selected.value = null; editPreview() }
-async function select(item: HistoryItem) { if (locked.value) return; selected.value = item; mode.value = 'ORIGINAL'; chainOffset.value = 0; clearForm(); await detail.refresh() }
-async function selectMode(next: Mode) { if (locked.value || next === mode.value) return; mode.value = next; chainOffset.value = 0; editPreview(); saveEditDraft(); await detail.refresh() }
-async function page(next: number) { if (locked.value) return; offset.value = next; selected.value = null; editPreview(); await catalog.refresh() }
-async function chainPage(next: number) { if (locked.value) return; chainOffset.value = next; await detail.refresh() }
+function selectCategory(next: string) {
+  if (locked.value || category.value === next) return
+  category.value = next; selected.value = null; editPreview()
+  if (next !== 'MONTHLY' && items.value[0]) void select(items.value[0])
+}
+async function select(item: HistoryItem) { if (locked.value) return; if (selected.value?.artifact_id === item.artifact_id) { await nextTick(); openSheet(); return }; technicalOpen.value = false; selected.value = item; mode.value = 'ORIGINAL'; chainOffset.value = 0; clearForm(); await detail.refresh() }
+async function selectMode(next: Mode) { if (locked.value || next === mode.value) return; mode.value = next; chainOffset.value = 0; editPreview(); saveEditDraft(); await detail.refresh(); await refocus('[data-view-mode="' + next + '"]') }
+watch(items, () => {
+  if (category.value !== 'MONTHLY' && !selected.value && !locked.value && items.value[0]) void select(items.value[0])
+})
+async function page(next: number) { if (locked.value) return; offset.value = next; selected.value = null; editPreview(); await catalog.refresh(); if (category.value !== 'MONTHLY' && items.value[0]) await select(items.value[0]) }
+async function chainPage(next: number) {
+  if (locked.value) return
+  const forward = next > chainOffset.value
+  chainOffset.value = next
+  await detail.refresh()
+  const more = next + 50 < (data.value?.amendment_pagination.count ?? 0)
+  await refocus('[aria-label="' + (forward && more || !forward && !next ? '下一页更正链' : '上一页更正链') + '"]:not(:disabled)')
+}
 async function refresh() { if (locked.value) return; editPreview(); await catalog.refresh(); if (selected.value) await detail.refresh() }
 useAutoRefresh(refresh, () => locked.value || hasEditDraft.value || preview.value !== null || catalog.busy.value || detail.busy.value)
 function mutationProblem(error: unknown) {
@@ -146,20 +196,36 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
 </script>
 <template>
   <div class="read-page history-page">
-    <p class="read-note">各月始终保留当时策略、数据日期和风险判断。总资产变化不作为精确投资收益。</p>
+    <h1 class="archive-topline">历史报告</h1>
+    <Teleport :to="sheetNotices ?? 'body'" :disabled="!sheetOpen || !sheetNotices">
     <div v-if="hasEditDraft && !pending" class="read-notice" role="status"><p v-if="restoredTarget">已恢复未提交更正草稿：{{ itemTitle(restoredTarget) }}。{{ data ? '已重新核对相同原件、类型及历史策略；请重新预览后确认。' : '正在重新核对原件、类型及历史策略；核对成功前不能预览或提交。' }}</p><p v-else>未提交更正草稿仅保存在当前标签页内存，离开页面或会话失效后可恢复。预览与确认信息不会随草稿保存。</p><button type="button" data-discard-draft :disabled="locked" @click="discardEditDraft">放弃更正草稿</button></div>
     <div v-if="pending" class="read-notice" role="status"><strong>提交结果尚未确认</strong><p>目标：{{ itemTitle(pending.selected) }}。原请求与幂等标识仅保留在当前标签页内存；在结果明确前暂停编辑、切换与刷新。请保持当前标签页。</p><button type="button" data-exact-retry :disabled="mutationBusy || api.state.authenticated === false" @click="submit(true)">使用原请求重试</button></div>
     <p v-if="message" role="status" class="read-notice">{{ message }}</p><p v-if="mutationError" role="alert" class="error-message">{{ mutationError }}</p>
+    </Teleport>
     <div class="history-controls" role="group" aria-label="历史类别"><button v-for="item in [{ key: 'MONTHLY', title: '月度报告' }, { key: 'SEMIANNUAL', title: '半年度报告' }, { key: 'ANNUAL', title: '年度报告' }]" :key="item.key" type="button" :data-history-kind="item.key" :aria-pressed="category === item.key" :disabled="locked" @click="selectCategory(item.key)">{{ item.title }}</button></div>
     <ResourceFeedback :busy="catalog.busy.value" :error="catalog.error.value" :has-value="!!catalog.value.value" :received-at="catalog.receivedAt.value" @retry="refresh" />
-    <section v-if="catalog.value.value" class="common-card"><h2>历史索引</h2><p class="read-note">类别筛选用于当前索引页，翻页可继续查看全部历史。原件不会被更正覆盖。</p>
-      <div v-if="items.length" class="table-scroll" tabindex="0" aria-label="历史索引"><table><thead><tr><th>历史记录</th><th>创建 / 捕获时间</th><th>覆盖与更正</th><th>查看</th></tr></thead><tbody><tr v-for="item in items" :key="item.artifact_id"><th scope="row">{{ itemTitle(item) }}<small>原件完整性 {{ item.integrity_status === 'VALID' ? '有效' : '异常' }}</small></th><td>{{ item.captured_at ?? item.created_at }}</td><td>{{ item.coverage_status === 'COMPLETE' ? '完整' : '部分覆盖' }} · {{ item.has_corrections ? `已有 ${item.amendment_count} 次更正` : '原始记录' }}</td><td><button type="button" :data-artifact="item.artifact_id" :disabled="locked || detail.busy.value" :aria-pressed="selected?.artifact_id === item.artifact_id" @click="select(item)">查看{{ itemTitle(item) }}</button></td></tr></tbody></table></div>
-      <p v-else class="read-empty">{{ catalog.value.value.pagination.count ? '当前索引页暂无此类记录，可翻页查看。' : '暂无历史记录。' }}</p>
-      <div class="history-controls"><button type="button" aria-label="上一页历史索引" :disabled="locked || catalog.busy.value || offset === 0" @click="page(Math.max(0, offset - 50))">上一页</button><span>共 {{ catalog.value.value.pagination.count }} 份 · 当前偏移 {{ offset }}</span><button type="button" aria-label="下一页历史索引" :disabled="locked || catalog.busy.value || offset + 50 >= catalog.value.value.pagination.count" @click="page(offset + 50)">下一页</button></div>
+    <section v-if="catalog.value.value" class="archive-index">
+      <div class="archive-title">
+        <h2>{{ category === 'MONTHLY' ? '月度报告' : selected ? periodTitle(selected) + '资产回顾' : category === 'ANNUAL' ? '年度报告' : '半年度报告' }}</h2>
+        <select v-if="category !== 'MONTHLY' && items.length" aria-label="报告期" :data-artifact="selected?.artifact_id" :value="selected?.artifact_id" :disabled="locked" @change="choosePeriod">
+          <option v-for="item in items" :key="item.artifact_id" :value="item.artifact_id">{{ periodTitle(item) }}</option>
+        </select>
+      </div>
+      <MonthlyIndex v-if="category === 'MONTHLY' && items.length" :items="items" :transport="client" :disabled="locked || detail.busy.value" @select="select"/>
+      <p v-if="!items.length" class="read-empty">{{ catalog.value.value.pagination.count ? '当前索引页暂无此类记录，可翻页查看。' : '暂无历史记录。' }}</p>
+      <div v-if="offset || catalog.value.value.pagination.count > 50" class="history-controls"><button type="button" aria-label="上一页历史索引" :disabled="locked || catalog.busy.value || offset === 0" @click="page(Math.max(0, offset - 50))">上一页</button><span>共 {{ catalog.value.value.pagination.count }} 份 · 当前偏移 {{ offset }}</span><button type="button" aria-label="下一页历史索引" :disabled="locked || catalog.busy.value || offset + 50 >= catalog.value.value.pagination.count" @click="page(offset + 50)">下一页</button></div>
     </section>
-    <template v-if="selected"><div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
+    <component :is="selected.artifact_kind === 'SNAPSHOT' ? 'dialog' : 'div'" v-if="selected" ref="sheet" class="report-host" :aria-label="itemTitle(selected)" @cancel="mutationBusy && $event.preventDefault()" @close="sheetOpen = false">
+      <div v-if="selected.artifact_kind === 'SNAPSHOT'" class="archive-title"><h2>{{ itemTitle(selected) }}</h2><button type="button" :disabled="mutationBusy" aria-label="关闭月度报告" @click="closeSheet">关闭</button></div>
+      <div v-if="selected.artifact_kind === 'SNAPSHOT'" ref="sheetNotices"></div>
       <ResourceFeedback :busy="detail.busy.value" :error="detail.error.value" :has-value="!!data" :received-at="detail.receivedAt.value" @retry="refresh" />
-      <template v-if="data"><section v-if="data.review" class="common-card"><h2>{{ itemTitle(selected) }} · 分类资产变化</h2>
+      <template v-if="data">
+        <p v-if="mode === 'CURRENT_CORRECTED_VIEW'" class="read-note">已更正视图 · 原估值结果未重算。</p>
+        <PeriodReport v-if="data.integrity_status === 'VALID'" :detail="data" />
+        <p v-else role="alert">原件或更正链未通过完整性验证，无法展示历史金融资料。</p>
+        <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>月末持仓、原件与更正</summary>
+        <div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
+        <section v-if="data.review && data.integrity_status === 'VALID'" class="common-card"><h2>{{ itemTitle(selected) }} · 分类资产变化</h2>
         <p>期初 {{ data.review.opening_date ?? data.review.opening_period + ' 原件缺失或无同月估值' }} · 期末 {{ data.review.closing_date ?? data.review.closing_period + ' 估值待核对' }}</p>
         <dl class="report-totals"><div v-for="(value,key) in data.review.totals" :key="key"><dt>{{ key === 'net' ? '期末净资产' : '期末总资产' }}</dt><dd>{{ amount(value.closing, 'CNY', 2) }}<small>较期初 {{ amount(value.change, 'CNY', 2) }}</small></dd></div></dl>
         <div class="table-scroll"><table><thead><tr><th>资产</th><th>期初（元）</th><th>期末（元）</th><th>变动（元）</th><th>战略配置 / 目标</th><th>期末评价</th></tr></thead>
@@ -167,7 +233,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
         <details><summary>期末负债明细</summary><div v-if="data.review.liabilities?.length" class="table-scroll"><table><thead><tr><th>负债</th><th>未偿本金</th><th>首期还款日</th><th>已还 / 总期数</th></tr></thead><tbody><tr v-for="(debt,index) in data.review.liabilities" :key="index"><th>{{ debt.name }}</th><td>{{ amount(debt.principal,'CNY',2) }}</td><td>{{ debt.first_due }}</td><td>{{ debt.paid }} / {{ debt.periods }}</td></tr></tbody></table></div><p v-else>{{ data.review.liabilities ? '已确认无负债。' : '本期原件未确认负债。' }}</p></details>
         <h3>资金变动</h3><p class="read-note">从 {{ data.review.movement_after }} 日终至 {{ data.review.closing_date ?? '期末' }}，按已确认的现金流水汇总。</p>
         <ul v-if="data.review.cash_movements && Object.keys(data.review.cash_movements).length"><li v-for="(value,key) in data.review.cash_movements" :key="key">{{ movementNames[key] ?? key }} · {{ amount(value, 'CNY', 2) }}</li></ul><p v-else>{{ data.review.cash_movements ? '期间无已记录的实际收付。' : '当期缺少冻结流水。' }}</p><p>余额变动待核对差额 {{ amount(data.review.unexplained_cash_change, 'CNY', 2) }}</p>
-      </section><section class="common-card"><h2>{{ itemTitle(selected) }} · {{ mode === 'ORIGINAL' ? '原件' : '已更正视图' }}</h2>
+      </section>
+        <section class="common-card"><h2>{{ itemTitle(selected) }} · {{ mode === 'ORIGINAL' ? '原件' : '已更正视图' }}</h2>
         <dl class="fact-list"><dt>原件哈希</dt><dd>{{ data.original_hash }}</dd><dt>当前视图哈希</dt><dd data-effective-hash>{{ data.effective_hash ?? '不可用' }}</dd><dt>原件完整性</dt><dd>{{ data.integrity_status === 'VALID' ? '有效' : `异常：${data.integrity_reason}` }}</dd><dt>精确重放</dt><dd>{{ label(data.replay_availability) }}</dd><dt>证据文件</dt><dd>{{ data.evidence_availability === 'NOT_REQUIRED' ? '无需原始证据文件' : label(data.evidence_availability) }}</dd></dl>
         <p class="read-note">完整性、精确重放和证据文件可用性分别报告；证据不可用不等于历史原件失效。</p><p v-if="data.correction_scope" class="read-notice">已应用明确可验证来源的更正。原估值结果未重算；更正不代表完整计算重现。</p>
         <details><summary>原始历史策略绑定</summary><dl v-for="(binding, period) in data.strategy_bindings" :key="period" class="fact-list"><dt>{{ period }} 历史策略</dt><dd>{{ binding?.id ?? '未绑定' }}<small>{{ binding?.content_hash }}</small><small>创建 {{ binding?.created_at ?? '未提供' }} · 生效 {{ binding?.effective_at ?? '未提供' }} · 激活 {{ binding?.activated_at ?? '未提供' }}</small></dd></dl></details>
@@ -191,8 +258,8 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
           <details><summary>预览来源与历史版本依据</summary><p>预览哈希 {{ preview.preview_hash }}</p><p>来源清单哈希 {{ preview.manifest_hash }}</p><p>更正输入哈希 {{ preview.correction_input_hash }}</p><p>更正合同 {{ preview.correction_version }} / {{ preview.original_schema_version }}</p><p>原历史策略版本仍绑定于上方历史策略清单。</p></details>
           <label><input v-model="confirmed" type="checkbox" name="confirm-correction" :disabled="locked || preview.status !== 'READY'" />我已核对上述来源和影响，明确确认创建新更正记录</label><div class="history-controls"><button type="button" data-commit :disabled="locked || !confirmed || preview.status !== 'READY'" @click="submit(false)">确认保存更正</button><button type="button" :disabled="locked" @click="editPreview">返回编辑</button></div>
         </div>
-      </section></template>
-    </template>
+      </section></details></template>
+    </component>
   </div>
 </template>
 <style scoped>
@@ -211,4 +278,20 @@ input[type="checkbox"] { margin-right: 6px; }
 .correction-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(180px, 2fr) minmax(120px, 1fr) auto; align-items: center; gap: 12px; }
 .correction-preview { margin-top: 18px; padding: 18px; border: 1px solid var(--pam-accent-border); background: var(--pam-paper); border-radius: var(--pam-control-radius); }
 @media (max-width: 900px) { .correction-row { grid-template-columns: 1fr; gap: 0; } }
+</style>
+<style scoped>
+.history-page { display:block; font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif; }
+.archive-topline { font-size:12px; font-weight:500;color:var(--pam-muted);margin:0 0 18px;padding:0 0 11px;border-bottom:1px solid var(--pam-border);line-height:18px; }
+.history-controls[aria-label="历史类别"] { display:inline-flex;margin:0;gap:3px;background:var(--pam-paper);border-radius:5px;padding:2px; }
+.history-controls[aria-label="历史类别"] button { min-height:28px;padding:2px 8px;border:1px solid transparent;border-radius:5px;font-size:12px;background:transparent; }
+.history-controls[aria-label="历史类别"] button[aria-pressed=true] { background:var(--pam-surface); border-color:var(--pam-border); }
+.archive-index { margin:18px 0 0;border-top:1px solid var(--pam-border);padding-top:15px; }
+.archive-title { display:flex;justify-content:space-between;gap:12px;align-items:baseline; }
+.archive-title h2 { margin:0;font-size:16px; }
+.archive-title select { width:auto;max-width:65%; min-height:32px; font-size:12px;padding:5px 8px; }
+dialog.report-host { color:var(--pam-text);background:var(--pam-page);border:1px solid var(--pam-border);border-radius:6px;padding:24px;width:min(750px,calc(100% - 24px));max-height:88dvh; }
+dialog::backdrop { background:rgb(30 38 32 / 32%); }
+.technical-details { border-top:1px solid var(--pam-border);margin:18px 0 0;padding-top:14px; }
+.technical-details>summary { font-size:14px;font-weight:600; }
+@media(max-width:650px){.archive-topline{margin-bottom:12px}dialog.report-host{padding:16px} }
 </style>

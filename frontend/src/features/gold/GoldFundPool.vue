@@ -48,18 +48,18 @@ defineExpose({ refresh: resource.refresh })
 </script>
 <template>
   <section class="common-card gold-fund-pool">
-    <h2>黄金基金池</h2>
+    <h2 class="visually-hidden">黄金基金池</h2>
     <div class="gold-filters">
       <div role="group" aria-label="黄金基金分类" class="gold-groups"><button type="button" :aria-pressed="group === 'all'" @click="group = 'all'">全部</button><button v-for="g in data?.groups ?? []" :key="g.key" type="button" :aria-pressed="group === g.key" @click="group = g.key">{{ g.name }}</button></div>
       <label><select v-model="kind" aria-label="黄金报告期"><option value="quarter">{{ periodLabel('quarter') }}</option><option value="annual">{{ periodLabel('annual') }}</option></select></label>
       <label><select v-model="share" aria-label="黄金份额类别"><option value="all">全部类别</option><option value="A">A类</option><option value="C">C类</option><option value="other">其他类别 / 未分级</option></select></label>
 
-      <label><input v-model="search" aria-label="搜索黄金基金" placeholder="基金代码 / 名称 / 管理公司" type="search"></label>
+      <label class="gold-search"><input v-model="search" aria-label="搜索黄金基金" placeholder="基金代码 / 名称 / 管理公司" type="search"></label>
     </div>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
     <template v-if="current">
-      <p class="gold-benchmark">报告基准偏差采用同份官方报告披露的完整基准；共同基准为上金所 Au99.99 人民币收盘。<br><span v-if="selected">{{ selected.period }} · {{ selected.start }} 至 {{ selected.end }}</span><span v-else>暂无已取得的完整{{ kind === 'quarter' ? '季度' : '年度' }}报告</span></p>
-      <p role="status">筛选结果 {{ filtered.length }} / {{ current.rows.length }} 份额</p>
+      <p class="gold-benchmark">报告基准偏差采用同份官方报告披露的完整基准；共同基准为上金所 Au99.99 人民币收盘。</p>
+
       <div class="table-scroll" tabindex="0" aria-label="黄金基金池明细"><table class="gold-pool-table"><thead><tr><th>基金名称 / 代码</th><th>管理公司</th><th class="numeric" :aria-sort="sort === 'fee' ? direction === 1 ? 'ascending' : 'descending' : 'none'"><button type="button" @click="order('fee')">综合费率（年化） ↕</button></th><th class="numeric" :aria-sort="sort === 'report' ? direction === 1 ? 'ascending' : 'descending' : 'none'"><button type="button" @click="order('report')">报告基准偏差 ↕</button></th><th class="numeric" :aria-sort="sort === 'common' ? direction === 1 ? 'ascending' : 'descending' : 'none'"><button type="button" @click="order('common')">Au99.99相对收益 ↕</button></th></tr></thead>
         <tbody><template v-for="row in visible" :key="row.code"><tr><th scope="row">{{ row.name }}<small>{{ row.code }}</small><small>{{ row.share_class === 'BASE' ? '未分级' : row.share_class + '类' }} / 人民币</small><small v-if="row.identity_reason">{{ goldReason(row.identity_reason) }}</small></th>
           <td>{{ row.manager ?? '管理公司待采集' }}<small>{{ current.groups.find(g => g.key === row.group)?.name }}</small></td>
@@ -68,7 +68,7 @@ defineExpose({ refresh: resource.refresh })
           <td class="numeric">{{ number(row.comparison.common.deviation_pp, '个百分点') }}<small>共同基准 Au99.99</small><small>{{ goldReason(row.comparison.common.reason) }}</small><small v-if="row.comparison.common.endpoints">收盘日期 {{ row.comparison.common.endpoints.base_date }} / {{ row.comparison.common.endpoints.end_date }}</small></td></tr>
         </template><tr v-if="!visible.length"><td colspan="5">没有符合条件的基金。</td></tr></tbody>
       </table></div>
-      <div class="gold-pager"><span>每页10条 · {{ sort === 'report' && reportMode === 'absolute' ? '偏差绝对值' : sort === 'fee' ? '数值' : '带符号数值' }}{{ direction === 1 ? '升序' : '降序' }} · 缺失最后</span><div><button type="button" :disabled="page <= 1" @click="page--">上一页</button><span>第 {{ page }} / {{ pages }} 页</span><button type="button" :disabled="page >= pages" @click="page++">下一页</button></div></div>
+      <div class="gold-pager"><span v-if="selected">{{ selected.period }} · {{ selected.start }} 至 {{ selected.end }}</span><span v-else>暂无已取得的完整{{ kind === 'quarter' ? '季度' : '年度' }}报告</span><span role="status">筛选结果 {{ filtered.length }} / {{ current.rows.length }} 份额</span><span>每页10条 · {{ sort === 'report' && reportMode === 'absolute' ? '偏差绝对值' : sort === 'fee' ? '数值' : '带符号数值' }}{{ direction === 1 ? '升序' : '降序' }} · 缺失最后</span><div><button type="button" :disabled="page <= 1" @click="page--">上一页</button><span>第 {{ page }} / {{ pages }} 页</span><button type="button" :disabled="page >= pages" @click="page++">下一页</button></div></div>
       <p class="read-note">两项偏差单位为百分点，正值表示高于基准，负值表示低于基准。新一期合格报告入库后统一切期；缺项不回填旧期。综合费率只展示官方披露值，未知保持“—”。基金池用于资料查阅，持仓需单独确认。</p>
     </template>
   </section>

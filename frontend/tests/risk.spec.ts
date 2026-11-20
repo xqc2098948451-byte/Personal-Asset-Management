@@ -6,7 +6,7 @@ test('retired risk route opens overview attention', async ({ page }) => {
   await installReads(page)
   await page.goto('/risk')
   await expect(page).toHaveURL(/\/overview$/)
-  await expect(page.getByRole('heading', { name: '当前需注意事项', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '需要关注', exact: true })).toBeVisible()
   await expect(page.getByRole('navigation', { name: '主导航' }).getByRole('link', { name: '风险提示' })).toHaveCount(0)
 })
 
