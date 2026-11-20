@@ -69,10 +69,12 @@ test('WU037 immutable history, original/corrected modes, null gaps, keyboard and
   }
   await page.getByRole('button', { name: '关闭月度报告' }).click()
   await page.getByRole('button', { name: '半年度报告', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '2026-05 至 2026-10 半年度资产回顾', exact: true })).toBeVisible()
   await openOriginalEvidence(page)
   await expect(page.getByRole('img', { name: /总资产变化/ })).toBeVisible()
   await expect(page.getByText('2026-05：缺月，无历史快照；图表保留空段。', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '年度报告', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '2025-11 至 2026-10 年度资产回顾', exact: true })).toBeVisible()
   await openOriginalEvidence(page)
   await expect(page.getByText('应有 12 月', { exact: false })).toBeVisible()
   const original = page.getByRole('button', { name: '原件', exact: true }); await original.focus(); await page.keyboard.press('Enter')

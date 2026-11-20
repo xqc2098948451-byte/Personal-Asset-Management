@@ -201,8 +201,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 48,
-      "summary": "九页按确认稿调整布局，复用估值、校对、报告与监控接口；已复核桌面和手机。",
+      "revision": 49,
+      "summary": "九页对照复核；债券持仓五列、定投四列、现金流按合同显示，历史报告按冻结期间命名。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -560,10 +560,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "6f60353b5d88bc0e44a8e75561f1b4ef0b93f682ff685c860523409093094d6d",
-      "frontend": "79e6e289cbba8b892ee8ddcc2ff14c04259a740e051fff646c0a87eb2a3d1dac",
+      "frontend": "fd5f66cf2c9f880d2f5ff1fe3557ea1ad1d19c2eaace595cb5494d0f9be765eb",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "a8f7a6e6f4cf3ee4a07965384185c6fc5667c633d37dae1a204e501088ea3145"
+      "references": "b8449589b8eda0c7ea5a01bbf948965ec086b283c980968e4242c655a6f60b33"
     }
   }
 }

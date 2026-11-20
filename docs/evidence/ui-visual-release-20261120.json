@@ -44,8 +44,8 @@
     ],
     "data_limits": "Historical and investment surfaces keep unknown values, missing dates and incomplete coverage explicit. Never substitute the preview fixtures.",
     "affected_vitest": {
-      "files": 20,
-      "passed": 238
+      "files": 25,
+      "passed": 299
     },
     "vue_tsc": "PASS",
     "eslint_changed_sources": "PASS",
@@ -60,7 +60,24 @@
       "skipped": 0,
       "flaky": 0,
       "session_backend": "isolated Django with synthetic owner"
+    },
+    "detail_tables": {
+      "bond_holdings": 5,
+      "investment_plan": 4,
+      "bond_cashflows": 3,
+      "loan_date_binding": "Same valuation, unambiguous instrument and matching contract revision only.",
+      "cashflow_type": "Not provided by the current aggregated contractual daily amount.",
+      "period_titles": "Frozen start and end for rolling periods. Calendar-year and half-year titles require exact matching bounds."
     }
   },
-  "publication": "pending"
+  "publication": "pending",
+  "first_static_switch": {
+    "source": "cfc2c644157fdb69168be247a54f4f738835f7fd",
+    "plan": "f40398677fa97e86ad0b5666d6ec38c84fe60170a199a96deb9aa848e53fde9a",
+    "at": "2026-11-20T13:52:06.610976+00:00",
+    "roles": 8,
+    "lease_generation": 144,
+    "backend_services_restarted": 0,
+    "public_readback": "Nine pages, index, JavaScript and CSS verified on trial HTTPS. Logged-in visual scenarios used isolated fixtures."
+  }
 }

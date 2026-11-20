@@ -5,6 +5,7 @@ import GoldView from '../../views/GoldView.vue'
 import BondsView from '../../views/BondsView.vue'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
+import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
 const stubs = { ManualConfirmationDrawer: true }
 it.each([['IN_CURRENT_RUN', '7.4321'], ['NOT_IN_CURRENT_RUN', '未提供']] as const)('stock NAV respects the frozen input binding %s', async (binding, expected) => {
   const equity = clone(wire.assets.equity)
@@ -36,5 +37,28 @@ it('renders risk shares and maturity proportions only when a captured value exis
   expect(w.get('.maturity-labels').text()).toContain('10年以上')
   expect(w.find('.maturity-stack span').exists()).toBe(false)
   expect(w.get('.risk-breakdown progress').attributes('value')).toBe('30')
+  w.unmount()
+})
+
+it.each(['matched', 'different-revision', 'other-code', 'duplicate-code', 'other-run', 'missing'] as const)('binds bond maturity to the held instrument and frozen contract: %s', async match => {
+  const bonds = clone(wire.assets.bonds), flows = clone(wire.assets.cashflows), quotes = quotedBonds()
+  const holding = bonds.data.holdings[0]!, quote = quotes.data[0]!
+  if (match === 'duplicate-code') bonds.data.holdings.push({ ...holding, holding_id: 'other-holding', asset_id: 'other-instrument' })
+  if (match === 'other-run') quotes.run_id = 'different-run'
+  if (match === 'other-code') quote.instrument_code = 'other-code'
+  Object.assign(flows.data, { contract_revisions: match === 'missing' ? [] : [{ instrument_code: holding.asset_code,
+    contract_revision_id: match === 'different-revision' ? 'other-revision' : quote.maturity_contract_revision_id }] })
+  const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': bonds,
+    '/api/v1/bonds/quotes/?limit=50&offset=0': quotes, '/api/v1/bonds/cashflows/?limit=50&offset=0': flows }) }, global: { stubs } })
+  await flushPromises()
+  const table = w.get('.bond-holdings-table')
+  expect(table.findAll('thead th').map(cell => cell.text())).toEqual(['债券', '到期日期', '买入成本（元）', '市值（元）', '修正久期'])
+  expect(table.get('tbody tr').findAll('td')[0]!.text()).toBe(match === 'matched' ? quote.maturity : '未提供')
+  const toggle = table.get('tbody th button'); expect(toggle.attributes('aria-expanded')).toBe('false')
+  expect(table.text()).not.toContain('成本年化回报 XIRR')
+  await toggle.trigger('click'); expect(toggle.attributes('aria-expanded')).toBe('true')
+  const details = table.get('.bond-holding-details')
+  for (const label of ['面额', '浮动盈亏', '浮动收益率', '成本年化回报 XIRR', 'DV01', '修改']) expect(details.text()).toContain(label)
+  await toggle.trigger('click'); expect(table.find('.bond-holding-details').exists()).toBe(false)
   w.unmount()
 })

@@ -5,12 +5,26 @@ import { clone, wire } from './fixtures/read'
 
 test('WU033 bond sections, buy quotes and responsive wide-table display', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
-  await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }); await page.goto('/bonds')
+  const context = { data: { context_hash:'fixture-only', run_id:'synthetic-run', as_of:'2026-10-12', benchmark:'0.02',
+    missing_holdings:[], holdings:[{code:'999000',units:'10'}], instruments:[{code:'999000',name:'合成债券',buy:'100.50',sell:'99.50'}],
+    basis:'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY' } }
+  await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds(), '/api/v1/bonds/trial/context/': context }); await page.goto('/bonds')
   for (const section of ['期限结构', '风险贡献']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '再平衡检查', exact: true })).toHaveCount(0)
+  const table = page.getByLabel('债券持仓明细')
+  await expect(table.getByRole('columnheader')).toHaveText(['债券', '到期日期', '买入成本（元）', '市值（元）', '修正久期'])
+  const expand = table.getByRole('button', { name: /持仓详情/ }).first()
+  await expand.click()
+  await expect(table.getByText('DV01', { exact: true })).toBeVisible()
+  await expect(table.getByRole('button', { name: '修改' })).toBeVisible()
+  await expand.click()
   await page.getByRole('tab', { name: '行情' }).click()
   await expect(page.locator('[data-price-side="CLIENT_BUY"]')).toContainText('101.25')
+  await expect(page.getByRole('columnheader').filter({ hasText: 'DV01' })).toContainText(/百元面额/)
   await expect(page.locator('[data-price-side="CLIENT_SELL"]')).toHaveCount(0)
+  await page.getByRole('tab', { name: '组合试算' }).click()
+  await expect(page.getByLabel('买入债券', { exact: false }).first()).toHaveValue('')
+  await expect(page.getByLabel(/预计支付总价/)).toHaveValue('')
   await page.getByRole('tab', { name: '现金流' }).click()
   await expect(page.getByText(/部分持仓合同资料不足/)).toBeVisible()
   for (const width of [1440, 1280, 620, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`bonds-${width}.png`), fullPage: true }) }
@@ -42,7 +56,9 @@ test('contractual cashflows form a date timeline on narrow screens', async ({ pa
   const timeline = page.getByRole('group', { name: '合同回款日期' })
   await expect(timeline.locator('time')).toHaveText(['2027-05-15', '2028-05-15'])
   const rows=page.getByRole('tabpanel', { name: '现金流' }).locator('tbody tr')
+  await expect(page.getByLabel('所选日期回款明细').getByRole('columnheader')).toHaveText(['债券','回款类型','预计金额（元）'])
   await expect(rows).toHaveCount(2)
+  await expect(rows.first().getByRole('cell', { name: '未提供', exact: true })).toBeVisible()
   await timeline.getByRole('button').last().click()
   await expect(rows).toHaveCount(1)
   await assertViewport(page, 390)

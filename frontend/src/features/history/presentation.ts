@@ -9,6 +9,15 @@ export const metricTitles: Record<string, string> = {
   'bond_portfolio.ytm': '债券 YTM', 'bond_portfolio.duration': '债券修正久期', 'bond_portfolio.dv01': '债券 DV01', 'goal.current_assets': '长期目标当前资产', 'goal.target_assets': '长期目标目标资产', 'goal.completion': '长期目标完成比例',
   'goal.emergency_coverage_months': '生活费覆盖月数', 'goal.projected_assets': '长期目标规划资产', 'goal.remaining_years': '长期目标剩余时间',
 }
+export function reportPeriodTitle(kind: 'ANNUAL' | 'SEMIANNUAL', start: string, end: string) {
+  const year = start.slice(0, 4)
+  if (kind === 'ANNUAL' && start === year + '-01' && end === year + '-12') return year + ' 年度'
+  if (kind === 'SEMIANNUAL') {
+    if (start === year + '-01' && end === year + '-06') return year + ' 年上半年'
+    if (start === year + '-07' && end === year + '-12') return year + ' 年下半年'
+  }
+  return start + ' 至 ' + end + (kind === 'ANNUAL' ? ' 年度' : ' 半年度')
+}
 export const itemTitle = (item: HistoryItem) => item.artifact_kind === 'SNAPSHOT' ? `${item.period} 月度报告` : `${item.report_start_period} 至 ${item.report_end_period} ${item.report_kind === 'ANNUAL' ? '年度报告' : '半年度报告'}`
 export function accountText(data: Json, field: string) { const value = data && !Array.isArray(data) && typeof data === 'object' ? data[field] : null; return typeof value === 'string' ? label(value) : '未提供' }
 export function accountAmount(data: Json, field: string) {

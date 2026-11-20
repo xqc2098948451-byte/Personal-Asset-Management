@@ -4,6 +4,7 @@ import HistoryView from '../../views/HistoryView.vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { clone, wire } from '../../../tests/fixtures/read'
 import { readIndex, validId } from './contracts'
+import { reportPeriodTitle } from './presentation'
 
 type Call = { path: string; options?: { method?: string; body?: unknown; idempotencyKey?: string } }
 function transport(overrides: Record<string, unknown> = {}) {
@@ -31,6 +32,15 @@ async function fillSnapshot(w: ReturnType<typeof mountPage>) {
 }
 afterEach(() => { draftMemory.clear(); unresolvedMutations.clear(); api.state.authenticated = null })
 describe('WU037 immutable history and explicit correction workflow', () => {
+  it.each([
+    ['SEMIANNUAL','2026-01','2026-06','2026 年上半年'],
+    ['SEMIANNUAL','2026-07','2026-12','2026 年下半年'],
+    ['ANNUAL','2026-01','2026-12','2026 年度'],
+    ['SEMIANNUAL','2026-05','2026-10','2026-05 至 2026-10 半年度'],
+    ['ANNUAL','2025-11','2026-10','2025-11 至 2026-10 年度'],
+  ] as const)('labels %s frozen from %s to %s accurately', (kind, start, end, expected) => {
+    expect(reportPeriodTitle(kind, start, end)).toBe(expected)
+  })
   it('lists monthly business dates and exact original totals before opening a report', async () => {
     const w = mountPage()
     await flushPromises()

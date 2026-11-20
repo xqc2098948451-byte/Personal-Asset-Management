@@ -13,7 +13,7 @@ import PeriodReport from '../features/history/PeriodReport.vue'
 import HistorySnapshot from '../features/history/HistorySnapshot.vue'
 import { readCommit, readDetail, readIndex, readPreview, validId } from '../features/history/contracts'
 import type { Correction, CorrectionRequest, HistoryItem, Mode, Preview } from '../features/history/contracts'
-import { itemTitle, months, reportOf, trend } from '../features/history/presentation'
+import { itemTitle, months, reportOf, reportPeriodTitle, trend } from '../features/history/presentation'
 
 const props = defineProps<{ transport?: ReadTransport }>(), client = props.transport ?? api
 const category = ref('MONTHLY'), offset = ref(0), chainOffset = ref(0), selected = shallowRef<HistoryItem | null>(null), mode = ref<Mode>('ORIGINAL')
@@ -37,9 +37,7 @@ async function refocus(selector: string) {
 }
 function periodTitle(item: HistoryItem) {
   if (!item.report_end_period || !item.report_start_period) return itemTitle(item)
-  const year = item.report_end_period.slice(0,4)
-  if (item.report_kind === 'ANNUAL') return year + ' 年度'
-  return year + (item.report_end_period.endsWith('-06') ? ' 年上半年' : ' 年下半年')
+  return reportPeriodTitle(item.report_kind!, item.report_start_period, item.report_end_period)
 }
 function openSheet() {
   const dialog = sheet.value

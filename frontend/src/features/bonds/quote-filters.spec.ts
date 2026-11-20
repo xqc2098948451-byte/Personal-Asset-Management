@@ -71,6 +71,7 @@ describe('bond quote filtering and presentation', () => {
       client_buy_ytm: { ...row.client_buy_ytm, dv01_per_100: i === 14 ? null : `0.${i.toString().padStart(2, '0')}` } }))
     const { w } = await view(result)
     const header = w.findAll('.quotes-table th').find(th => th.text().startsWith('DV01'))!
+    expect(header.get('small').text()).toBe('元 / 百元面额 / bp')
     const ytmHeader = w.findAll('.quotes-table th').find(th => th.text().startsWith('客户买入 YTM'))!
     const next = () => w.get('[aria-label="债券报价分页"]').findAll('button')[1]!
     expect(header.attributes('aria-sort')).toBe('none')

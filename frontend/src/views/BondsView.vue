@@ -7,10 +7,10 @@ import MetricValue from '../components/MetricValue.vue'
 import BondPortfolioTrial from '../features/bonds/BondPortfolioTrial.vue'
 import BondQuotesPanel from '../features/bonds/BondQuotesPanel.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
-import HoldingsTable from '../features/read/HoldingsTable.vue'
+import BondHoldingsTable from '../features/bonds/BondHoldingsTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import { bondsData, cashflowsData } from '../features/bonds/contracts'
-import { bondTypes } from '../features/bonds/quotes'
+import { bondTypes, useBondQuotes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun, pagination } from '../features/read/contracts'
 import { record } from '../features/read/decode'
 import { amount, fixedDecimal, reason } from '../features/read/format'
@@ -21,6 +21,7 @@ const manual=ref<InstanceType<typeof ManualControls>>()
 const tab=ref('holdings'),holdingType=ref('ALL')
 const tabs=[{value:'holdings',name:'持仓'},{value:'quotes',name:'行情'},{value:'trial',name:'组合试算'},{value:'cashflows',name:'现金流'}]
 const page=useResource(async()=>readEnvelope(await client.request('/api/v1/bonds/'),'asset-read-v1',bondsData), { key: 'bonds:overview', transport: client })
+const quotes = useBondQuotes(client)
 const flow=useResource(async()=>{
   const bond=page.value.value
   if(!bond)return null
@@ -46,6 +47,34 @@ const data=computed(()=>{
   return {...page.value.value.data,flows,flowProblem}
 })
 const visibleHoldings=computed(()=>(data.value?.holdings??[]).filter(r=>holdingType.value==='ALL'||(holdingType.value==='UNKNOWN'?!r.bond_type:r.bond_type===holdingType.value)))
+const maturities = computed(() => {
+  const dates = new Map<string, string>()
+  const bonds = page.value.value, market = quotes.value.value, flows = data.value?.flows
+  if (!bonds || !market || !flows || flows.run_id !== bonds.run_id || flows.valuation_binding !== 'IN_CURRENT_RUN') return dates
+  try { sameRun(bonds, market) } catch { return dates }
+  // Both response contracts identify the instrument by code and immutable revision.
+  // A shared code cannot select a date for two distinct held instruments.
+  const instruments = new Map<string, Set<string>>(), revisions = new Map<string, Set<string>>()
+  for (const row of bonds.data.holdings) {
+    if (row.asset_code === null) continue
+    const ids = instruments.get(row.asset_code) ?? new Set<string>()
+    ids.add(row.asset_id)
+    instruments.set(row.asset_code, ids)
+  }
+  for (const row of flows.contract_revisions) {
+    const ids = revisions.get(row.instrument_code) ?? new Set<string>()
+    ids.add(row.contract_revision_id)
+    revisions.set(row.instrument_code, ids)
+  }
+  for (const row of market.data) {
+    const captured = revisions.get(row.instrument_code)
+    if (row.maturity && !row.maturity_reason && row.maturity_contract_revision_id && captured?.size === 1
+        && captured.has(row.maturity_contract_revision_id) && instruments.get(row.instrument_code)?.size === 1) {
+      dates.set(row.instrument_code, row.maturity)
+    }
+  }
+  return dates
+})
 const bandNames:Record<string,string>={UP_TO_ONE:'1年及以内',ONE_TO_THREE:'1–3年',THREE_TO_FIVE:'3–5年',FIVE_TO_SEVEN:'5–7年',SEVEN_TO_TEN:'7–10年',OVER_TEN:'10年以上'}
 const bands=computed(()=>data.value?.presentation?.bands??[])
 const occupiedBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) > 0))
@@ -115,18 +144,24 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   <section class="common-card"><div class="entry-toolbar"><label class="bond-holding-filter"><small>{{ visibleHoldings.length }} 只债券</small>
     <select v-model="holdingType" aria-label="持仓债券类型"><option value="ALL">全部类型</option><option v-for="t in bondTypes" :key="t.value" :value="t.value">{{ t.name }}</option><option v-if="data.holdings.some(r=>!r.bond_type)" value="UNKNOWN">类型待核验</option></select>
   </label><button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
-   <HoldingsTable compact editable hide-archive :rows="visibleHoldings" bond @edit="manual?.editHolding($event)"/>
+   <BondHoldingsTable :rows="visibleHoldings" :maturities="maturities" @edit="manual?.editHolding($event)"/>
    <p class="read-note">流动性：{{ reason(data.liquidity_status.reason) }}</p>
   </section>
  </div>
  <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>
  <div v-if="selectedGroup" class="flow-timeline"><header><strong>{{total(selectedGroup.rows)}}</strong><time>{{selectedGroup.date}}</time></header>
     <div class="flow-dates" role="group" aria-label="合同回款日期"><button v-for="group in groups" :key="group.date" type="button" :aria-pressed="group.date === selectedGroup.date" @click="selectedDate = group.date"><time>{{group.date}}</time><small>{{total(group.rows)}}</small></button></div>
-    <div class="table-scroll" tabindex="0" aria-label="所选日期回款明细"><table><thead><tr><th>债券</th><th class="numeric">预计回款</th></tr></thead><tbody><tr v-for="(row, index) in selectedGroup.rows" :key="index"><th scope="row">{{row.instrument_code}}</th><td class="numeric">{{amount(row.amount.value, 'CNY', 2)}}</td></tr></tbody></table></div>
+    <div class="table-scroll" tabindex="0" aria-label="所选日期回款明细">
+      <table><thead><tr><th scope="col">债券</th><th scope="col">回款类型</th><th scope="col" class="numeric">预计金额（元）</th></tr></thead>
+        <tbody><tr v-for="(row,index) in selectedGroup.rows" :key="index"><th scope="row">{{ row.instrument_code }}</th>
+          <!-- The published schedule aggregates every payment on a date without a coupon/principal breakdown. -->
+          <td>未提供</td><td class="numeric">{{ row.amount.value === null ? '未提供' : fixedDecimal(row.amount.value, 2) }}</td></tr></tbody>
+      </table>
+    </div>
   </div><p v-if="data.flows && !groups.length && !flow.busy.value && !data.flowProblem" class="read-empty">当前批次没有未来现金流计划。</p>
  </section>
  </template>
- <BondQuotesPanel v-show="tab==='quotes'" :transport="client" role="tabpanel" aria-label="行情"/>
+ <BondQuotesPanel v-show="tab==='quotes'" :transport="client" :quotes="quotes" role="tabpanel" aria-label="行情"/>
  <div v-show="tab==='trial'" role="tabpanel" aria-label="组合试算"><BondPortfolioTrial :transport="client" :active="tab === 'trial'"/></div>
 
 </div></template>

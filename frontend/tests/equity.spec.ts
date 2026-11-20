@@ -10,6 +10,12 @@ test('holding actions remain visible and numeric headings align with values', as
     expect(await cell.evaluate(element => getComputedStyle(element).textAlign)).toBe('right')
   }
   await page.getByRole('tab', { name: '定投计划' }).click()
+  const plans = page.getByLabel('当前定投计划')
+  await expect(plans.getByRole('columnheader')).toHaveText(['基金', '频率', '每期金额', '状态'])
+  const firstPlan = plans.locator('tbody tr').first()
+  await firstPlan.locator('summary').click()
+  await expect(firstPlan).toContainText('生效日期 2026-10-12')
+  await expect(firstPlan.getByRole('button', { name: '修改' })).toBeVisible()
   const amount = page.getByRole('columnheader', { name: /金额/ })
   expect(await amount.evaluate(element => getComputedStyle(element).textAlign)).toBe('right')
   const frequency = page.getByRole('columnheader', { name: '频率', exact: true })

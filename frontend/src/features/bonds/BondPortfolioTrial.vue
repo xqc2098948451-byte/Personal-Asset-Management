@@ -19,13 +19,14 @@ const resultDecoder=shape({mode:oneOf('ADD','EMPTY','RIDE'),as_of:day,benchmark:
     {state:text(row.state),reason:text(row.reason),end:day(row.end),hold_terminal:null,switched_terminal:null,initial_capital:null,hold_net_return:null,switched_net_return:null,excess_profit:null}
  }})
 const source=ref<ReturnType<typeof contextDecoder>|null>(null),result=ref<ReturnType<typeof resultDecoder>|null>(null)
-const form=reactive({mode:'ADD',buys:[] as {code:string;units:string;total:string}[],sells:[] as {code:string;units:string}[],months:6,shift_bp:'0',spread_multiplier:'1',extra_cash:'0'})
+const emptyBuy = () => ({ code: '', units: '', total: '' })
+const form=reactive({mode:'ADD',buys:[emptyBuy()],sells:[] as {code:string;units:string}[],months:6,shift_bp:'0',spread_multiplier:'1',extra_cash:'0'})
 const busy=ref(false),error=ref('');let alive=true
 onBeforeUnmount(()=>{alive=false})
-watch(()=>api.state.sessionEpoch,()=>{source.value=null;result.value=null;form.buys=[];form.sells=[];error.value='登录已变化，请重新载入。'},{flush:'sync'})
+watch(()=>api.state.sessionEpoch,()=>{source.value=null;result.value=null;form.buys=[emptyBuy()];form.sells=[];error.value='登录已变化，请重新载入。'},{flush:'sync'})
 watch(form,()=>{result.value=null},{deep:true,flush:'sync'})
 async function load(){if(busy.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=contextDecoder(record(await props.transport.request('/api/v1/bonds/trial/context/')).data);if(alive&&epoch===api.state.sessionEpoch){source.value=data;result.value=null}}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
-async function calculate(){if(!source.value||busy.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=resultDecoder(record(await props.transport.request('/api/v1/bonds/trial/',{method:'POST',body:{context_hash:source.value.context_hash,trial:structuredClone({...form,buys:form.buys.map(b=>({...b})),sells:form.mode==='RIDE'?form.sells.map(s=>({...s})):[]})}})).data);if(alive&&epoch===api.state.sessionEpoch)result.value=data}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
+async function calculate(){if(!source.value||busy.value)return;busy.value=true;error.value='';const epoch=api.state.sessionEpoch;try{const data=resultDecoder(record(await props.transport.request('/api/v1/bonds/trial/',{method:'POST',body:{context_hash:source.value.context_hash,trial:structuredClone({...form,buys:form.buys.filter(b => b.code || b.units || b.total).map(b=>({...b})),sells:form.mode==='RIDE'?form.sells.map(s=>({...s})):[]})}})).data);if(alive&&epoch===api.state.sessionEpoch)result.value=data}catch(cause){if(alive&&epoch===api.state.sessionEpoch)error.value=problem(cause)}finally{busy.value=false}}
 const fields=[{key:'cost_xirr',label:'成本持有到期年化收益率',unit:'DECIMAL_RATE'}, {key:'duration',label:'修正久期',unit:'years'},{key:'dv01',label:'DV01',unit:'CNY_PER_1BP'}] as const
 watch(() => props.active, active => {
   if (active && !source.value && !error.value) void load()
@@ -38,7 +39,7 @@ watch(() => props.active, active => {
  <template v-if="source"><p>报价日 {{ source.as_of??'尚无合格报价' }} · 五类债券加权基准 {{ amount(source.benchmark,'DECIMAL_RATE',2) }}（独立参考）</p>
  <div v-if="source.missing_holdings.length"><p v-for="item in source.missing_holdings" :key="item">{{ trialReason(item) }}</p><p class="read-note">可先从空组合选择资料齐全的债券试算；加仓与骑乘需等待持仓资料完整。</p><details><summary>技术依据</summary>{{ source.missing_holdings.join('；') }}</details></div>
  <fieldset :disabled="busy"><label>试算方式 <select v-model="form.mode" data-test="trial-mode"><option value="ADD">现有持仓加仓</option><option value="EMPTY">从空组合开始</option><option value="RIDE">卖出旧券 / 买入新券骑乘比较</option></select></label>
- <button data-test="add-trial-buy" type="button" :disabled="form.buys.length>=20" @click="form.buys.push({code:'',units:'1',total:''})">添加拟买入债券</button>
+ <button data-test="add-trial-buy" type="button" :disabled="form.buys.length>=20" @click="form.buys.push(emptyBuy())">添加拟买入债券</button>
  <div v-for="(row,index) in form.buys" :key="index" class="read-controls">
   <label>买入债券 <select v-model="row.code" data-test="trial-code"><option value="">请选择</option><option v-for="bond in source.instruments" :key="bond.code" :value="bond.code">{{ bond.code }} · {{ bond.name }} · 买入{{ bond.buy }} / 卖出{{ bond.sell }}</option></select></label>
   <label>份额（每份面值100元）<input v-model="row.units" inputmode="decimal"></label>

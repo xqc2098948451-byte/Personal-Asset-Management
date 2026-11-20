@@ -73,7 +73,7 @@
 .investment-page .table-scroll table tr > :last-child { padding-right: 0; }
 .investment-page .table-scroll .numeric { font-family: var(--investment-number); }
 .investment-page .table-scroll .numeric small { font-family: var(--pam-font); }
-.investment-page.asset-page .holdings-table:not(.bond-holdings-table) { min-width: 440px; }
+.investment-page.asset-page .holdings-table { min-width: 440px; }
 .investment-page .bond-market-summary {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px;
   border-top: 1px solid var(--pam-border); margin-top: 17px; padding-top: 15px;

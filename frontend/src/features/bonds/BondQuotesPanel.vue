@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useAutoRefresh } from '../read/auto-refresh'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
 import QuoteDiagnostic from './QuoteDiagnostic.vue'
-import { bondTypes, bondTypeName, filterQuotes, readQuotes } from './quotes'
+import { bondTypes, bondTypeName, filterQuotes, type useBondQuotes } from './quotes'
 import { amount, fixedDecimal, reason, percent } from '../read/format'
-import { useResource, type ReadTransport } from '../read/resource'
-const props=defineProps<{transport:ReadTransport}>()
+import type { ReadTransport } from '../read/resource'
+const props=defineProps<{transport:ReadTransport; quotes: ReturnType<typeof useBondQuotes>}>()
 const offset=ref(0), selectedType=ref('ALL'), selectedTerm=ref('ALL'), selectedSort=ref('CODE'), pageSize=10
-const quotes=useResource(()=>readQuotes(props.transport), { key: 'bonds:quotes', transport: props.transport })
-const quoteValue=computed(()=>quotes.value.value)
+const quoteValue=computed(()=>props.quotes.value.value)
 const filteredQuotes=computed(()=>filterQuotes(quoteValue.value?.data??[],selectedType.value,selectedTerm.value,selectedSort.value))
 const quoteDates = computed(() => {
   const rows = quoteValue.value?.data ?? []
@@ -22,7 +20,6 @@ const visibleQuotes=computed(()=>filteredQuotes.value.slice(offset.value,offset.
 watch([selectedType,selectedTerm,selectedSort],()=>{offset.value=0})
 watch(filteredQuotes,rows=>{if(quoteValue.value&&offset.value>=rows.length)offset.value=0})
 function move(n:number){offset.value+=n*pageSize}
-useAutoRefresh(quotes.refresh,()=>quotes.busy.value)
 </script>
 <template>
     <section class="common-card"><h2 class="visually-hidden">行情</h2>
@@ -48,14 +45,14 @@ useAutoRefresh(quotes.refresh,()=>quotes.busy.value)
             <th class="quote-metric-column" aria-label="修正久期（年）">修正久期<small>年</small></th>
             <th class="quote-metric-column" :aria-sort="selectedSort === 'DV01_ASC' ? 'ascending' : selectedSort === 'DV01_DESC' ? 'descending' : 'none'">
               <button type="button" class="quote-sort-header" :aria-label="`按 DV01 ${selectedSort === 'DV01_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'DV01_ASC' ? 'DV01_DESC' : 'DV01_ASC'">
-                <span class="quote-sort-label">DV01<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'DV01_ASC' ? '↑' : selectedSort === 'DV01_DESC' ? '↓' : '↕' }}</span></span><small>元 / bp</small>
+                <span class="quote-sort-label">DV01<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'DV01_ASC' ? '↑' : selectedSort === 'DV01_DESC' ? '↓' : '↕' }}</span></span><small>元 / 百元面额 / bp</small>
               </button>
             </th>
           </tr></thead><tbody>
           <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row" data-label="名称 / 代码">{{ row.name || row.instrument_code }}<small>{{ row.instrument_code }}</small></th><td data-label="债券类型">{{ bondTypeName(row.type) }}</td><td data-label="票面利率">{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td data-label="剩余期限">{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
             <td class="quote-metric-column" data-label="买入全价 / 元" data-price-side="CLIENT_BUY">{{ row.client_buy_price.value === null ? '未提供' : fixedDecimal(row.client_buy_price.value, 2) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
             <td class="quote-metric-column" data-label="买入 YTM / %">{{ row.client_buy_ytm.value === null ? '—' : percent(row.client_buy_ytm.value, 2) }}<small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
-            <td class="quote-metric-column" data-label="修正久期 / 年">{{ row.client_buy_ytm.modified_duration === null ? '—' : fixedDecimal(row.client_buy_ytm.modified_duration, 2) }}</td><td class="quote-metric-column" data-label="DV01 / 元·bp⁻¹">{{ row.client_buy_ytm.dv01_per_100 === null ? '—' : fixedDecimal(row.client_buy_ytm.dv01_per_100, 2) }}</td>
+            <td class="quote-metric-column" data-label="修正久期 / 年">{{ row.client_buy_ytm.modified_duration === null ? '—' : fixedDecimal(row.client_buy_ytm.modified_duration, 2) }}</td><td class="quote-metric-column" data-label="DV01 / 元 / 百元面额 / bp">{{ row.client_buy_ytm.dv01_per_100 === null ? '—' : fixedDecimal(row.client_buy_ytm.dv01_per_100, 2) }}</td>
           </tr></tbody></table></div>
         <div v-if="filteredQuotes.length" class="read-actions" aria-label="债券报价分页"><button type="button" :disabled="offset === 0" @click="move(-1)">上一页</button><span>第 {{ Math.floor(offset / pageSize) + 1 }} 页 · 共 {{ filteredQuotes.length }} 券</span><button type="button" :disabled="offset + pageSize >= filteredQuotes.length" @click="move(1)">下一页</button></div>
       </template>
