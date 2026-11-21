@@ -92,17 +92,21 @@ def test_fund_publication_rejects_parse_reaching_cutoff(env,policy,monkeypatch):
             guard=lambda:None,write_guard=lambda:None,fetch=fund_wire(clock))
     assert not FundReturnInput.objects.exists()
 
-def test_fund_reuses_exact_input_and_still_parses_new_version(env,policy,monkeypatch):
+@pytest.mark.parametrize('reason, expected_parses', [
+    ('REPORT_PERIOD_NOT_COVERED', 1),
+    ('FULL_PERIOD_RETURN_MISSING', 2),
+])
+def test_fund_reuses_exact_input_and_still_parses_new_version(env,policy,monkeypatch,reason,expected_parses):
     from pam.market.fund_return_models import FundReturnInput
     clock=[NEW];c=fund_setup(monkeypatch,clock);extracted=[]
     monkeypatch.setattr(c,'extract_report_pdf',lambda body:extracted.append(body) or 'report')
     monkeypatch.setattr(c,'parse_domestic_report',lambda *a:[dict(
-        share_code='017641',nav_return_pct=None,reason='FULL_PERIOD_RETURN_MISSING')])
+        share_code='017641',nav_return_pct=None,reason=reason)])
     for hours in (0,1):
         clock[0]=NEW+timedelta(hours=hours)
         c.run_fund_return_collection(at=clock[0],slot_at=clock[0],store=env['store'],
             guard=lambda:None,write_guard=lambda:None,fetch=fund_wire(clock))
-    assert extracted==[b'%PDF-fixture']
+    assert extracted == [b'%PDF-fixture'] * expected_parses
     assert FundReturnInput.objects.get().payload['nav_return_pct'] is None
     monkeypatch.setattr(c,'parse_report_catalogue',lambda *a:[dict(period='2026Q3',
         publication_date='2026-10-27',instance_id='1471331',source_url=
@@ -110,7 +114,7 @@ def test_fund_reuses_exact_input_and_still_parses_new_version(env,policy,monkeyp
     clock[0]=NEW+timedelta(hours=2)
     c.run_fund_return_collection(at=clock[0],slot_at=clock[0],store=env['store'],
         guard=lambda:None,write_guard=lambda:None,fetch=fund_wire(clock,b'%PDF-revised'))
-    assert extracted==[b'%PDF-fixture',b'%PDF-revised']
+    assert extracted == [b'%PDF-fixture'] * expected_parses + [b'%PDF-revised']
     assert FundReturnInput.objects.count()==2
 
 def benchmark_setup(monkeypatch,clock):
