@@ -1,11 +1,19 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { routerKey } from 'vue-router'
+import { computed, inject, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { useResource, problem } from '../read/resource'
 import type { ReadTransport } from '../read/resource'
 import { payloadDecoder, parseMinor, readMinor, showMinor } from './contracts'
 import { record, text, integer, nullable, day } from '../read/decode'
 
+const router = inject(routerKey, null)
+const expensePath = '/cash?tab=accounts#fixed-expenses'
+function openExpense(event: MouseEvent) {
+  if (!router || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+  event.preventDefault()
+  void router.push(expensePath)
+}
 const props=defineProps<{transport:ReadTransport}>()
 const emit=defineEmits<{saved:[];assumptionStatus:[status:string]}>()
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date())
@@ -30,7 +38,7 @@ const ready=ref(false),dirty=ref(restored!==null),busy=ref(false),uncertain=ref(
 if(original)unresolvedMutations.add(`finance-income:${original.key}`)
 const page=useResource(async()=>{
   const result=record(await props.transport.request('/api/v1/finance/state/'))
-  return {row:result.data===null?null:decode(result.data),generation:integer(result.data_generation),budget:result.dca_budget,
+  return {row:result.data===null?null:decode(result.data),generation:integer(result.data_generation),businessDate:result.business_date == null ? today : day(result.business_date),
     published:result.published_budget?record(result.published_budget):null,fixedExpense:result.monthly_fixed_expense_minor}
 })
 const validation=computed(()=>{
@@ -44,7 +52,17 @@ const validation=computed(()=>{
 })
 const status=computed(()=>busy.value?'收入假设保存中…':uncertain.value?'收入假设保存结果待确认':!ready.value?'收入假设尚未读取':conflict.value?'收入假设版本已变化，草稿已保留':validation.value&&dirty.value?'收入假设需检查输入':review.value?'收入假设草稿待核对后重试':dirty.value?'收入假设尚未保存':saved.value?'收入假设已自动保存':'收入假设已读取')
 watch(status,value=>{if(alive)emit('assumptionStatus',value)},{immediate:true})
-const published=computed(()=>page.value.value?.published?.month===today.slice(0,7)?page.value.value.published:null)
+const published=computed(()=>{
+  const result=page.value.value
+  return result && result.published?.month === result.businessDate.slice(0,7) ? result.published : null
+})
+const payday = computed(() => {
+  const date = page.value.value?.businessDate
+  const dayOfMonth = Number(input.salaryDay)
+  if (!date || !Number.isInteger(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31) return '待核验'
+  const year=Number(date.slice(0,4)), month=Number(date.slice(5,7))
+  return month+' 月 '+Math.min(dayOfMonth,new Date(year,month,0).getDate())+' 日'
+})
 const fixedExpenseText=computed(()=>{try{const value=nullable(readMinor)(page.value.value?.fixedExpense);return value===null?'待核验':showMinor(value)+' 元 / 月'}catch{return '待核验'}})
 function publishedMoney(key: string) {
   try {
@@ -54,8 +72,8 @@ function publishedMoney(key: string) {
 }
 const plannedSurplus=computed(()=>{
   const row=published.value
-  if(!row||!input.salary.trim()||row.total_minor==null||row.application_dca_minor==null)return '待核验'
-  try{return showMinor(BigInt(parseMinor(input.salary.trim()))-BigInt(readMinor(row.total_minor))-BigInt(readMinor(row.application_dca_minor)))+' 元'}
+  if(!row||!input.salary.trim()||row.total_minor==null||row.remaining_dca_minor==null)return '待核验'
+  try{return showMinor(BigInt(parseMinor(input.salary.trim()))-BigInt(readMinor(row.total_minor))-BigInt(readMinor(row.remaining_dca_minor)))+' 元'}
   catch{return '待核验'}
 })
 function persist(){
@@ -146,15 +164,15 @@ async function rebase(){
           <label>资料日期 <input v-model="input.asOf" type="date" @input="changed"></label>
         </div>
         <p v-if="dirty&&validation" id="income-input-error" role="alert">{{ validation }}</p>
-        <div class="expense-source">本月固定生活开支 <strong>{{ fixedExpenseText }}</strong> <a href="/cash?tab=accounts#fixed-expenses">查看现金明细</a></div>
+        <div class="expense-source">本月固定生活开支 <strong>{{ fixedExpenseText }}</strong> <a :href="expensePath" @click="openExpense">查看固定支出明细</a></div>
       </fieldset>
       <section class="income-summary" aria-label="本月收支预测"><h3>本月收支预测</h3><dl>
-        <div><dt>计划发薪日</dt><dd>{{ input.salaryDay ? '每月 ' + input.salaryDay + ' 日' : '待核验' }} · {{ published?.salary_in_balance===true?'已到账并计入余额':published?.salary_in_balance===false?'预计，尚未到账':'到账状态待核验' }}</dd></div>
+        <div><dt>计划发薪日</dt><dd>{{ payday }} · {{ published?.salary_in_balance===true?'已到账并计入余额':published?.salary_in_balance===false?'预计，尚未到账':'到账状态待核验' }}</dd></div>
         <div><dt>预计工资</dt><dd>{{ input.salary || '待核验' }}{{ input.salary ? ' 元' : '' }}</dd></div>
         <div><dt>月初预留生活开支</dt><dd>{{ publishedMoney('total_minor') }}</dd></div>
         <div><dt>剩余计划定投</dt><dd>{{ publishedMoney('remaining_dca_minor') }}</dd></div>
         <div><dt>预计本月收支结余</dt><dd>{{ plannedSurplus }}</dd></div>
-      </dl></section>
+      </dl><small>预计工资减月初固定生活开支及剩余计划定投。</small></section>
     </div>
     <button v-if="conflict&&!uncertain" data-test="rebase-finance" type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留收入草稿</button>
     <button v-if="uncertain||review" data-test="retry-income" type="button" :disabled="busy||page.busy.value||(!uncertain&&!!validation)" @click="retry">{{ uncertain?'按原请求重试':'已核对，重试保存收入草稿' }}</button>

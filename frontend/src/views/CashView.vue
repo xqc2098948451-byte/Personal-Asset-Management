@@ -99,7 +99,8 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       </section>
       <template v-if="value && data">
         <section class="cash-extra" aria-labelledby="cash-balance-basis"><h2 id="cash-balance-basis">余额依据与生活费覆盖</h2>
-          <p>账户金额为最近录入或校对的快照。固定支出尚需预留 {{ minor(budget?.remaining_fixed_minor) }} 元。</p>
+          <p>账户金额为最近录入或校对的快照。</p>
+          <p v-if="budget">账本余额 {{ minor(budget.balance_minor) }} 元 − 未付固定支出 {{ minor(budget.remaining_fixed_minor) }} 元 − 剩余定投 {{ minor(budget.remaining_dca_minor) }} 元 = 可用现金 {{ minor(budget.available_minor) }} 元。</p>
           <MetricValue compact label="生活费覆盖月数" :metric="data.living_expense_coverage" />
           <p v-if="cashBasis?.mismatch" class="read-notice" role="status" data-cash-basis>账本余额与账户快照合计（{{ amount(cashBasis.accountTotal, 'CNY', 2) }}）不同。请在“余额校对”中逐项核对存放位置。</p>
           <p v-if="!flow || flow.state === 'UNSET'" class="read-note">尚未校对现金基准。请按存放位置确认全部可用现金；工资到账状态不按计划日期推断。</p>
@@ -127,7 +128,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
         <LiabilityFinancialState :transport="client" @saved="page.refresh" />
       </template>
     </div>
-    <CashCalibration v-if="calibrating" :transport="client" @saved="page.refresh" @close="calibrating=false" />
+    <CashCalibration v-if="calibrating" :transport="client" :budget="budget" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" @saved="page.refresh" @close="calibrating=false" />
   </div>
 </template>
 <style scoped src="./cash-page.css"></style>

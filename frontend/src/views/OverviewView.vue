@@ -48,7 +48,7 @@ const allocations = computed(() => data.value ? [
   { key: 'equity', name: '股票', color: '#566966', weight: data.value.top_level_weights.equity },
   { key: 'bond', name: '债券', color: '#8c9b93', weight: data.value.top_level_weights.bond },
   { key: 'gold', name: '黄金', color: '#b4a691', weight: data.value.top_level_weights.gold },
-  { key: 'cash', name: '现金余额', color: '#c5c9c0', weight: data.value.top_level_weights.cash },
+  { key: 'cash', name: '现金', color: '#c5c9c0', weight: data.value.top_level_weights.cash },
 ] : [])
 const attentionNames: Record<string,string> = { BOND_DURATION: '债券修正久期', BOND_YTM: '债券组合到期收益率（YTM）' }
 const attentionModules = new Set(['ALLOCATION', 'BOND_DURATION', 'BOND_YTM', 'LIQUIDITY'])
@@ -156,7 +156,7 @@ const path = computed(() => {
           </div>
           <ResourceFeedback :busy="history.busy.value" :error="history.error.value" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
           <ChartPanel v-if="state.monthly.points.length" class="compact-trend" :chart="trend" :show-data-table="false" :create-chart="createOverviewTrend" />
-          <p v-else-if="!history.busy.value && !history.error.value" class="read-note trend-empty">尚无月度原始快照。</p>
+          <p v-else-if="!history.busy.value && !history.error.value" class="read-note">尚无月度原始快照。</p>
           <p v-if="state.monthly.partial" role="status" class="read-note">部分历史不可用，曲线保留空段。</p>
         </section>
         <section aria-labelledby="strategic-heading">

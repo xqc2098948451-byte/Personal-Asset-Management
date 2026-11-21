@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import HistoryView from '../../views/HistoryView.vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { clone, wire } from '../../../tests/fixtures/read'
-import { readIndex, validId } from './contracts'
-import { reportPeriodTitle } from './presentation'
+import { readDetail, readIndex, validId } from './contracts'
+import { frozenPositions, grossShare, months, reportPeriodTitle } from './presentation'
 
 type Call = { path: string; options?: { method?: string; body?: unknown; idempotencyKey?: string } }
 function transport(overrides: Record<string, unknown> = {}) {
@@ -40,6 +40,52 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     ['ANNUAL','2025-11','2026-10','2025-11 至 2026-10 年度'],
   ] as const)('labels %s frozen from %s to %s accurately', (kind, start, end, expected) => {
     expect(reportPeriodTitle(kind, start, end)).toBe(expected)
+  })
+  it('uses exact period-end gross assets as a separate denominator and preserves unknown ratios',()=>{
+    expect(grossShare('33.335','100')).toBe('33.34%')
+    expect(grossShare('9007199254740993.00','18014398509481986.00')).toBe('50.00%')
+    expect(grossShare('0','100')).toBe('0.00%')
+    expect(grossShare('-1','100')).toBe('-1.00%')
+    expect(grossShare('1','0')).toBeNull()
+    expect(grossShare(null,'100')).toBeNull()
+  })
+  it('lists balances and holdings only from frozen revisions and their exact valuation metrics',()=>{
+    const original=wire.history.snapshot_original
+    const item=readIndex(wire.history.list).data.find(row=>row.artifact_id===original.data.artifact_id)!
+    const snapshot=months(readDetail(original,item,'ORIGINAL',0))[0]!.snapshot!
+    const cash=snapshot.accounts[0]!
+    const account=(id:string,type:string,data:Record<string,string|number>)=>({...cash,reference:{...cash.reference,id,entity_type:type},data})
+    snapshot.accounts=[
+      account('a','cash_position_revision',{cash_kind:'INVESTMENT',storage_label:'账户一',currency:'CNY',amount_minor:'9007199254740993'}),
+      account('b','cash_position_revision',{cash_kind:'FIXED_EXPENSE',currency:'CNY',amount_minor:100}),
+      account('c','cash_position_revision',{currency:'CNY',amount_minor:100}),
+      account('d','holding_revision',{operation:'ARCHIVE'}),
+      {...account('e','holding_revision',{}),module:'equity'},
+      account('f','dca_plan_revision',{}),
+    ]
+    snapshot.publication!.metrics.push({...snapshot.publication!.metrics[0]!,metric_key:'fund.e.market_value',state:'EVALUATED',unit:'CNY',value:'1234.56',as_of_date:'2026-10-30'})
+    expect(frozenPositions(snapshot)).toEqual([{id:'a',name:'账户一',basis:'最近校对余额',date:null,amount:'90071992547409.93'},
+      {id:'c',name:'现金记录 · c',basis:'最近校对余额',date:null,amount:null},{id:'e',name:'股票基金 · e',basis:'冻结持仓估值',date:'2026-10-30',amount:'1234.56'}])
+  })
+  it('distinguishes an earlier per-account calibration from the end-of-month ledger after salary arrives',async()=>{
+    const original=clone(wire.history.snapshot_original),id=original.data.artifact_id
+    for (const snapshot of [original.data.effective,original.data.original.payload]) {
+      Object.assign(snapshot.accounts[0]!.data,{storage_label:'合成工资账户',cash_kind:'INVESTMENT',as_of_date:'2026-10-22',amount_minor:85000})
+    }
+    Object.assign(original.data,{period_review:{
+      opening_period:'2026-09',closing_period:'2026-10',opening_date:'2026-09-30',closing_date:'2026-10-31',movement_after:'2026-09-30',opening_hash:null,
+      assets:[{scope:'cash',opening:'850',closing:'1000',change:'150',strategy_weight:null,target:null,status:null}],
+      totals:{gross:{closing:'1000',change:'150'},net:{closing:null,change:null}},cash_movements:{SALARY:'150'},unexplained_cash_change:'0',liabilities:null,
+    }})
+    const w=mountPage(transport({['/api/v1/history/snapshots/'+id+'/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0']:original}))
+    await monthly(w)
+    const account=w.get('[aria-label="月末持仓与现金"] tbody tr')
+    expect(account.text()).toContain('最近校对余额2026-10-22');expect(account.text()).toContain('850.00')
+    expect(account.text()).not.toContain('2026-10-31')
+    const movements=w.get('[aria-label="报告期资金变化"]')
+    expect(movements.text()).toContain('工资到账+150.00')
+    expect(movements.text()).toContain('本月末现金（账本）1,000.00')
+    w.unmount()
   })
   it('lists monthly business dates and exact original totals before opening a report', async () => {
     const w = mountPage()

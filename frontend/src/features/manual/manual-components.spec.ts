@@ -139,7 +139,7 @@ describe('shared manual drawer interactions', () => {
     const { wrapper, client } = drawer('gold', { kind: 'holding-edit', holdingId: id })
     await flushPromises()
     await wrapper.get('input[aria-label="当前市值（元）"]').setValue('987')
-    await wrapper.get('input[aria-label="本模块事实截至日期"]').setValue('2026-09-15')
+    await wrapper.get('input[aria-label="校对日期"]').setValue('2026-09-15')
     await flushPromises()
     expect(client.request.mock.calls.some(([path]) => path.endsWith('/fund-check/?as_of=2026-09-15'))).toBe(true)
     expect(wrapper.text()).toContain('历史校对')
@@ -202,6 +202,8 @@ describe('shared manual drawer interactions', () => {
     const { wrapper, client } = drawer(module, { kind: 'holding-edit', holdingId: id })
     await flushPromises()
     expect(wrapper.find('input[aria-label="总成本（元）"]').exists()).toBe(false)
+    const comparison = wrapper.get('[aria-label="所选日期校对"]').element
+    expect(wrapper.get('form').element.compareDocumentPosition(comparison) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(wrapper.find('select[aria-label="在途资料"]').exists()).toBe(false)
     expect(wrapper.find('input[aria-label="当前市值（元）"]').exists()).toBe(true)
     expect(wrapper.find('input[aria-label="浮动盈亏（元，可为负）"]').exists()).toBe(true)

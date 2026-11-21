@@ -107,8 +107,8 @@
     },
     {
       "id": "holdings",
-      "revision": 15,
-      "summary": "股票及黄金按所选日保存模拟、实际及差异，按市值减盈亏推算成本；试运行已发布。",
+      "revision": 16,
+      "summary": "股票黄金按日校对，先核实际值再比对差额；成本按市值减盈亏。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -128,7 +128,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-19",
+        "as_of": "2026-11-21",
         "refs": [
           "backend/tests/database/test_fund_confirmation.py",
           "docs/evidence/product-experience-repair-20261109.json",
@@ -203,8 +203,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 55,
-      "summary": "监控确认稿和健康批量查询已发布，实库全字段一致，连续两份自然快照在30秒内有效。",
+      "revision": 56,
+      "summary": "九页对照v12，异常数开抽屉，诊断分四栏；部署回执见交付记录。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -246,7 +246,8 @@
           "docs/evidence/postgresql-connection-budget-20261114.json",
           "docs/evidence/ui-visual-release-20261120.json",
           "docs/evidence/asset-screens-20261121.json",
-          "docs/evidence/monitor-screen-20261121.json"
+          "docs/evidence/monitor-screen-20261121.json",
+          "docs/evidence/nine-pages-v12-20261121.json"
         ]
       }
     },
@@ -303,8 +304,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 28,
-      "summary": "本次更新债券资料、分期编辑与行情日期的语义索引。",
+      "revision": 29,
+      "summary": "索引记录逐账户校对、收入预测和期间报告口径。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -371,21 +372,21 @@
     },
     {
       "id": "owner-asset-workspace-20261109",
-      "summary": "复用已批准的浅色工作区；全局参数集中、业务事实留在资产页。日期校对、逐账户余额与报告依联合计划实施。",
+      "summary": "九页复用v12和后续标注；全局参数集中，业务录入留在资产页。",
       "refs": [
         "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md"
       ]
     },
     {
       "id": "owner-product-experience-repair-20261109",
-      "summary": "按体验走查结果修复并发布；建立公网入口后由用户登录，公网只读；测试写入隔离合成账户。History不改、不关机、不全量重测。",
+      "summary": "体验走查后发布；公网由用户登录且只读，隔离账户测试写入。不改原件、不关机、不全量重测。",
       "refs": [
         "docs/superpowers/specs/2026-11-09-product-experience-repair.md"
       ]
     },
     {
       "id": "owner-monitor-priority-20261110",
-      "summary": "11月21日确认稿以概况和任务表为主，异常数打开详情，停止信号持续可见。",
+      "summary": "异常数开抽屉，停止信号常显；任务后直接展示分类诊断。",
       "refs": [
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ]
@@ -400,7 +401,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-21",
-    "summary": "监控 20978c1 已发布；九入口、两份自然健康快照已回读。",
+    "summary": "九页v12修正已实施，待发布。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -423,7 +424,8 @@
       "docs/evidence/asset-workspace-alignment-release-20261119.json",
       "docs/evidence/ui-visual-release-20261120.json",
       "docs/evidence/asset-screens-20261121.json",
-      "docs/evidence/monitor-screen-20261121.json"
+      "docs/evidence/monitor-screen-20261121.json",
+      "docs/evidence/nine-pages-v12-20261121.json"
     ]
   },
   "open_work": [
@@ -565,10 +567,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "93a7b5abc507b3d4c030746e954a5dfafdd2675eb01f6e0e3e9e9d6410354fc6",
-      "frontend": "9299ad6680a71af7d7f9b04e8e245f7f12e3b25e78c35f37a63a97e3e2644796",
+      "frontend": "35e50b8972463dfbd6bdd91be4cfff315c56223aabd6f6b6167c46f815970dd2",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "e6d35c61b8f43f7dc53add2b484ed8563dfdd96fe2bc14afd8c47417f41fcd5d"
+      "references": "9709a51f548a4edebd0f012df4a52251ff3640748381b2152b4590ad73752ffd"
     }
   }
 }

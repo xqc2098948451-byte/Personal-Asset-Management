@@ -221,7 +221,7 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
         <p v-if="mode === 'CURRENT_CORRECTED_VIEW'" class="read-note">已更正视图 · 原估值结果未重算。</p>
         <PeriodReport v-if="data.integrity_status === 'VALID'" :detail="data" />
         <p v-else role="alert">原件或更正链未通过完整性验证，无法展示历史金融资料。</p>
-        <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>月末持仓、原件与更正</summary>
+        <details class="technical-details" :open="technicalOpen" @toggle="rememberDisclosure"><summary>原件与更正</summary>
         <div class="history-controls" role="group" aria-label="历史视图"><button v-for="viewMode in (['ORIGINAL', 'CURRENT_CORRECTED_VIEW'] as const)" :key="viewMode" type="button" :data-view-mode="viewMode" :aria-pressed="mode === viewMode" :disabled="locked || detail.busy.value" @click="selectMode(viewMode)">{{ viewMode === 'ORIGINAL' ? '原件' : '已更正视图' }}</button></div>
         <section v-if="data.review && data.integrity_status === 'VALID'" class="common-card"><h2>{{ itemTitle(selected) }} · 分类资产变化</h2>
         <p>期初 {{ data.review.opening_date ?? data.review.opening_period + ' 原件缺失或无同月估值' }} · 期末 {{ data.review.closing_date ?? data.review.closing_period + ' 估值待核对' }}</p>
@@ -287,9 +287,10 @@ input[type="checkbox"] { margin-right: 6px; }
 .archive-title { display:flex;justify-content:space-between;gap:12px;align-items:baseline; }
 .archive-title h2 { margin:0;font-size:16px; }
 .archive-title select { width:auto;max-width:65%; min-height:32px; font-size:12px;padding:5px 8px; }
-dialog.report-host { color:var(--pam-text);background:var(--pam-page);border:1px solid var(--pam-border);border-radius:6px;padding:24px;width:min(750px,calc(100% - 24px));max-height:88dvh; }
+dialog.report-host { box-sizing:border-box; margin:0 0 0 auto; width:min(100%,490px); max-width:none; height:100dvh; max-height:none; padding:26px; overflow:auto; background:var(--pam-surface); color:var(--pam-text); border:0; border-left:1px solid var(--pam-border); border-radius:0; }
+dialog.report-host .archive-title h2 { font-size:22px;margin:0; }
 dialog::backdrop { background:rgb(30 38 32 / 32%); }
 .technical-details { border-top:1px solid var(--pam-border);margin:18px 0 0;padding-top:14px; }
 .technical-details>summary { font-size:14px;font-weight:600; }
-@media(max-width:650px){.archive-topline{margin-bottom:12px}dialog.report-host{padding:16px} }
+@media(max-width:650px){.archive-topline{margin-bottom:12px} }
 </style>

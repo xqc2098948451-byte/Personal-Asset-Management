@@ -84,7 +84,13 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <div v-show="tab==='holdings'" role="tabpanel" aria-label="持仓">
   <section class="common-card">
    <div class="metrics-four"><MetricValue compact label="债券市值" :metric="data.market_value"/><MetricValue compact label="持仓面额" :metric="data.face_amount"/><MetricValue compact label="总成本" :metric="data.total_cost"/><MetricValue compact label="成本年化 XIRR" :metric="data.cost_xirr"/></div>
-   <div class="bond-market-summary"><div><MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/><small data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason">五类债券加权基准 {{ amount(data.weighted_benchmark.value,'fraction',2) }}<template v-if="data.weighted_benchmark.as_of_date"> · {{ data.weighted_benchmark.as_of_date }}</template><template v-if="data.weighted_benchmark.value === null"> · {{ reason(data.weighted_benchmark.not_evaluated_reason) }}</template></small></div><div><MetricValue compact label="修正久期" :metric="data.modified_duration"/><small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template></small></div><MetricValue compact label="组合 DV01" :metric="data.dv01"/></div>
+   <div class="bond-market-summary"><div><MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/><small data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
+     五类债券加权基准 YTM {{ amount(data.weighted_benchmark.value,'fraction',2) }}
+     <template v-if="data.weighted_benchmark.as_of_date"> · <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time></template>
+     <template v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')"> · 来源：五类收盘收益率曲线</template>
+     <template v-if="data.weighted_benchmark.value === null"> · {{ reason(data.weighted_benchmark.not_evaluated_reason) }}</template>
+     <template v-else-if="data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason"> · {{ reason(data.weighted_benchmark.data_status_reason) }}</template>
+   </small></div><div><MetricValue compact label="修正久期" :metric="data.modified_duration"/><small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template></small></div><MetricValue compact label="组合 DV01" :metric="data.dv01"/></div>
   </section>
   <section class="common-card bond-composition">
     <section class="analysis-box">
@@ -120,8 +126,8 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   </section>
  </div>
  <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>
- <div v-if="selectedGroup" class="flow-timeline"><header><strong>{{total(selectedGroup.rows)}}</strong><time>{{selectedGroup.date}}</time></header>
-    <div class="flow-dates" role="group" aria-label="合同回款日期"><button v-for="group in groups" :key="group.date" type="button" :aria-pressed="group.date === selectedGroup.date" @click="selectedDate = group.date"><time>{{group.date}}</time><small>{{total(group.rows)}}</small></button></div>
+ <div v-if="selectedGroup" class="flow-timeline"><header><strong role="status"><span class="visually-hidden">预计回款 </span>{{total(selectedGroup.rows)}}</strong><time :datetime="selectedGroup.date">{{selectedGroup.date}}</time></header>
+    <div class="flow-dates" role="group" aria-label="合同回款日期"><button v-for="group in groups" :key="group.date" type="button" :aria-pressed="group.date === selectedGroup.date" @click="selectedDate = group.date"><time :datetime="group.date">{{group.date}}</time><small>{{total(group.rows)}}</small></button></div>
     <div class="table-scroll" tabindex="0" aria-label="所选日期回款明细">
       <table><thead><tr><th scope="col">债券</th><th scope="col">回款类型</th><th scope="col" class="numeric">预计金额（元）</th></tr></thead>
         <tbody><tr v-for="(row,index) in selectedGroup.rows" :key="index"><th scope="row">{{ row.instrument_code }}</th>

@@ -10,7 +10,7 @@ async function login() {
   busy.value = true; error.value = ''
   try { await api.login(username.value, password.value); await router.replace(nextRoute(route.query.next)) }
   catch (problem) {
-    error.value = problem instanceof ApiError && problem.code === 'INVALID_CREDENTIALS' ? '用户名或密码不正确。'
+    error.value = problem instanceof ApiError && problem.code === 'INVALID_CREDENTIALS' ? '账户或密码不正确。'
       : problem instanceof ApiError && problem.code === 'LOGIN_COOLDOWN' ? '登录暂时不可用，请稍后重试。'
       : problem instanceof ApiError && problem.code === 'CSRF_FAILED' ? '登录验证已失效，请重新提交。'
       : '暂时无法登录，请检查连接后重试。'
@@ -25,7 +25,7 @@ async function login() {
       <p v-if="api.state.expired" role="status" class="session-message">登录已过期，请重新登录。当前未提交草稿保留在本页内存中。</p>
       <p v-else-if="route.query.unavailable" role="status" class="session-message">暂时无法验证登录状态，请稍后重试。</p>
       <form @submit.prevent="login">
-        <label for="username">用户名<input id="username" v-model="username" name="username" autocomplete="username" maxlength="150" required :disabled="busy" /></label>
+        <label for="username">账户<input id="username" v-model="username" name="username" autocomplete="username" maxlength="150" required :disabled="busy" /></label>
         <label for="password">密码<input id="password" v-model="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required :disabled="busy" /></label>
         <p v-if="error" role="alert" class="error-message">{{ error }}</p>
         <button type="submit" class="primary-button" :disabled="busy">{{ busy ? '正在登录…' : '登录' }}</button>

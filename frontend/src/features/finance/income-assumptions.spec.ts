@@ -24,9 +24,19 @@ describe('global income assumptions placement',()=>{
     const w=mountIncome(request);await flushPromises()
     const summary=w.get('[aria-label="本月收支预测"]')
     expect(summary.text()).toContain('预计，尚未到账')
-    expect(summary.text()).toContain('850.00 元')
+    expect(summary.text()).toContain('860.00 元')
     expect(summary.text()).toContain('40.00 元')
-    expect(w.get('a[href*="fixed-expenses"]').text()).toContain('现金明细')
+    expect(w.get('a[href*="fixed-expenses"]').text()).toContain('固定支出明细')
+    w.unmount()
+  })
+  it.each([[0, '900.00 元'],[null, '待核验']] as const)('keeps a zero or missing remaining DCA amount distinct',async(remaining, expected)=>{
+    const request=vi.fn().mockResolvedValue({...row(),business_date:'2026-02-18',published_budget:{
+      month:'2026-02',salary_in_balance:false,total_minor:10000,remaining_dca_minor:remaining,application_dca_minor:5000,
+    }})
+    const w=mountIncome(request);await flushPromises()
+    expect(w.get('[aria-label="本月收支预测"] dl>div:last-child dd').text()).toBe(expected)
+    await salaryDay(w).setValue('31')
+    expect(w.get('[aria-label="本月收支预测"]').text()).toContain('2 月 28 日')
     w.unmount()
   })
   it('shows salary only in assumptions and never accepts manual DCA budget',async()=>{

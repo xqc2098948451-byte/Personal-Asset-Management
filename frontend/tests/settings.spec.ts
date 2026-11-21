@@ -3,17 +3,19 @@ import { installReads, assertViewport, expandSections as expandEvidence } from '
 import type { Page } from '@playwright/test'
 import { clone, wire } from './fixtures/read'
 
-async function expandSections(page: Page, titles: readonly string[]) {
-  await page.locator('[data-monitor-diagnostics] > summary').click()
-  for (const summary of await page.locator('[data-support] > summary').all()) await summary.click()
-  await expandEvidence(page, titles)
+async function openEvidence(page: Page, tab: string, title: string) {
+  await page.getByRole('tab', { name: tab, exact: true }).click()
+  await expandEvidence(page, [title])
 }
 
 test('WU038 four sections, provider absent, responsive evidence and keyboard focus', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   const mutations: string[] = []; page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') mutations.push(request.method()) })
-  await installReads(page); await page.goto('/settings'); await expandSections(page, ["系统健康","数据源状态","人工确认状态","维护与备份"])
-  for (const heading of ['系统健康', '数据源状态', '人工确认状态', '维护与备份']) await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+  await installReads(page); await page.goto('/settings'); await expect(page.getByRole('tab', { selected: true })).toHaveText('系统运行')
+  for (const [tab, heading] of [['系统运行', '系统健康'], ['基金与数据源', '数据源状态'], ['配置与交付', '人工确认状态'], ['备份与恢复', '维护与备份']] as const) {
+    await openEvidence(page, tab, heading)
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+  }
   await expect(page.getByText(/备份提供方尚未接入/).first()).toBeVisible()
   const backup = page.locator('article').filter({ has: page.getByRole('heading', { name: '备份与恢复状态', exact: true }) })
   await expect(backup.locator('dd')).toHaveText(['未提供', '未提供'])
@@ -22,11 +24,12 @@ test('WU038 four sections, provider absent, responsive evidence and keyboard foc
     await assertViewport(page, width)
     await page.screenshot({ path: info.outputPath(`settings-${width}.png`), fullPage: true })
   }
+  await openEvidence(page, '基金与数据源', '数据源状态')
   const details = page.getByText('来源刷新策略与版本化验证', { exact: true })
   await details.focus(); await page.keyboard.press('Enter')
   await expect(page.getByRole('table').filter({ hasText: '每日机会上限' })).toBeVisible()
-  const refresh = page.locator('details.collapsible-section > summary').first(); await refresh.focus()
-  expect(await refresh.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
+  const tab = page.getByRole('tab', { selected: true }); await tab.focus()
+  expect(await tab.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   expect(mutations).toEqual([]); expect(errors).toEqual([])
 })
 test('WU038 retained partial progress uses frozen policy and real committed counts', async ({ page }, info) => {
@@ -38,14 +41,14 @@ test('WU038 retained partial progress uses frozen policy and real committed coun
     last_run: { run_id: 'retention-run', status: 'FAILED', scheduled_slot: '2026-10-20T01:00:00+08:00', started_at: '2026-10-20T01:00:00+08:00',
       finished_at: '2026-10-20T01:01:00+08:00', error_category: 'FENCE_LOST', ...checkpoint, ...counts,
       checkpoint_summary: checkpoint, failure_reason: 'FENCE_LOST', enabled: null } })
-  await installReads(page, { '/api/v1/system/health/': health }); await page.goto('/settings'); await expandSections(page, ["系统健康","数据源状态","人工确认状态","维护与备份"])
+  await installReads(page, { '/api/v1/system/health/': health }); await page.goto('/settings'); await openEvidence(page, '备份与恢复', '维护与备份')
   await expect(page.locator('[data-retention-count="deleted_observations"]')).toHaveText('10 条')
   await expect(page.getByText('frozen-policy / frozen-v1', { exact: true })).toBeVisible()
   await expect(page.getByText(/UDR004-v1/).first()).toBeVisible()
   await expect(page.getByText('2024-10-20', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '检查点', exact: true })).toBeVisible()
   const problem = page.locator('[data-problem-root="retention"]')
-  await page.locator('[data-current-problems] > summary').click()
+  await page.locator('[data-open-problems]').click()
   await problem.locator(':scope > summary').click()
   await problem.getByText('技术依据', { exact: true }).click()
   await expect(problem.getByText('FENCE_LOST', { exact: true })).toBeVisible()
@@ -56,9 +59,10 @@ test('WU038 scheduler failure, partial source and unchanged business date stay i
   Object.assign(health.data.scheduler, { status: 'DEGRADED', reason: 'LEASE_EXPIRED' })
   Object.assign(health.data.collectors.sources[0], { status: 'PARTIAL', reason: 'PARSED_NO_NEW_DATA_DATE', last_attempt_at: '2026-10-26T08:00:00+08:00',
     evidence_kind: 'SourceValidationRecord', evidence_scope: 'MARKET_SOURCE_REVISION', validation_record: { record_id: 'validation-1', recorded_at: '2026-10-26T08:00:00+08:00', access_success: true, parse_success: true, validation_status: 'PARTIAL', new_data_date: null } })
-  await installReads(page, { '/api/v1/system/health/': health }); await page.goto('/settings'); await expandSections(page, ["系统健康","数据源状态","人工确认状态","维护与备份"])
+  await installReads(page, { '/api/v1/system/health/': health }); await page.goto('/settings'); await openEvidence(page, '系统运行', '系统健康')
   await expect(page.locator('[data-system="database"]')).toContainText('正常')
   await expect(page.locator('[data-system="scheduler"]')).toContainText('异常')
+  await openEvidence(page, '基金与数据源', '数据源状态')
   await expect(page.getByText('最后成功业务日期：2026-10-12', { exact: true })).toBeVisible()
   await expect(page.getByText(/部分可用/).first()).toBeVisible()
   await page.screenshot({ path: info.outputPath('settings-degraded-partial-source.png'), fullPage: true })
@@ -67,7 +71,7 @@ test('WU038 settings fail independently and unlisted secrets never render', asyn
   const settings = clone(wire.assets.settings)
   Object.assign(settings.data, { secret_token: 'SECRET_SENTINEL', raw_path: 'C:/private/data.sqlite' })
   await installReads(page, { '/api/v1/system/settings/': settings, '/api/v1/system/health/': new Error('unavailable') })
-  await page.goto('/settings'); await expandSections(page, ["系统健康","数据源状态","人工确认状态","维护与备份"]); await expect(page.getByLabel('系统健康读取反馈').getByRole('alert')).toBeVisible()
+  await page.goto('/settings'); await openEvidence(page, '备份与恢复', '维护与备份'); await expect(page.getByLabel('系统健康读取反馈').getByRole('alert')).toBeVisible()
   await expect(page.getByText(/730 天/).first()).toBeVisible()
   await expect(page.getByText('SECRET_SENTINEL')).toHaveCount(0)
   await expect(page.getByText('C:/private/data.sqlite')).toHaveCount(0)
@@ -78,10 +82,10 @@ test('WU038 loading health does not hide independently available allowed setting
   let release!: () => void
   const pending = new Promise<void>(resolve => { release = resolve })
   await page.route('**/api/v1/system/health/', async route => { await pending; await route.fulfill({ json: wire.assets.health }) })
-  await page.goto('/settings'); await expandSections(page, ["系统健康","数据源状态","人工确认状态","维护与备份"]); await expect(page.getByLabel('系统健康读取反馈').getByText('正在读取资料…', { exact: true })).toBeVisible()
+  await page.goto('/settings'); await openEvidence(page, '备份与恢复', '维护与备份'); await expect(page.getByLabel('系统健康读取反馈').getByText('正在读取资料…', { exact: true })).toBeVisible()
   await expect(page.getByText(/730 天/).first()).toBeVisible()
   await page.screenshot({ path: info.outputPath('settings-loading.png'), fullPage: true })
-  release(); await expect(page.locator('[data-system="database"]')).toContainText('正常')
+  release(); await openEvidence(page, '系统运行', '系统健康'); await expect(page.locator('[data-system="database"]')).toContainText('正常')
 })
 
 
@@ -100,11 +104,12 @@ test('collection filters show the selected index receipt and weekly task on a na
   await installReads(page,{'/api/v1/system/health/':health})
   await page.goto('/settings')
   await assertViewport(page,320)
-  await page.locator('[data-current-problems] > summary').click()
+  await page.locator('[data-open-problems]').click()
   const problems=page.locator('[data-current-problems]')
   await expect(problems).toContainText('标普公告')
   await expect(problems).not.toContainText('指数基金周资料')
   await expect(problems).not.toContainText('基金月度费率')
+  await page.getByRole('button',{name:'关闭异常详情'}).click()
   const table=page.getByRole('region',{name:'采集任务'}).getByRole('table')
   await page.getByRole('combobox',{name:'频率',exact:true}).selectOption('DAILY')
   await page.getByRole('combobox',{name:'基金组',exact:true}).selectOption('NASDAQ100')

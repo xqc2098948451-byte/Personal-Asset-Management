@@ -5,6 +5,7 @@ import BondsView from '../../views/BondsView.vue'
 import GoldView from '../../views/GoldView.vue'
 import CashView from '../../views/CashView.vue'
 import OverviewView from '../../views/OverviewView.vue'
+import { ApiError } from '../../api/client'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 const stubs = { RouterLink: true, ManualConfirmationDrawer: true, ChartPanel: true }
@@ -38,6 +39,17 @@ describe('fund pool presentation and centralized risk', () => {
     expect(table.text()).not.toContain('估值输入关系')
     expect(table.text()).not.toContain('来源 2026-')
     w.unmount()
+  })
+  it('allows fund research from the pool tab when the holding valuation is unavailable', async () => {
+    const transport = fixtureTransport({ '/api/v1/equity/': new ApiError(503, 'CURRENT_ASSESSMENT_UNAVAILABLE') })
+    const view = mount(EquityView, { props: { transport }, global: { stubs } })
+    await flushPromises()
+    await view.get('[data-tab=pool]').trigger('click')
+    await flushPromises()
+    expect(view.get('[data-panel=pool] [aria-label="基金池指数范围"]').isVisible()).toBe(true)
+    await view.get('[aria-label="基金池指数范围"] button:last-child').trigger('click')
+    expect(view.get('[aria-label="红利跟踪指数"]').isVisible()).toBe(true)
+    view.unmount()
   })
   it('does not attach a confirmed name to a changed share identity', async () => {
     const pool = clone(wire.assets.pool); pool.data.members = pool.data.members.filter(r => r.share_code === '000834')

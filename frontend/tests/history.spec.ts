@@ -149,7 +149,7 @@ test('WU037 expired session preserves editing sources and requires a fresh valid
   await page.locator('[name="correction-reason"]').fill(wire.history.snapshot_request.reason)
   await page.getByRole('button', { name: '预览更正', exact: true }).click()
   await expect(page).toHaveURL(/\/login(?:\?|$)/)
-  await page.getByLabel('用户名', { exact: true }).fill('owner')
+  await page.getByLabel('账户', { exact: true }).fill('owner')
   await page.getByLabel('密码', { exact: true }).fill('synthetic-history-only')
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page).toHaveURL(/\/history$/)

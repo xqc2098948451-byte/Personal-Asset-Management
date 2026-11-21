@@ -34,7 +34,7 @@ function fixtures(failure = true) {
       nav_disclosure: { status: 'NOT_ASSESSED', reason: 'DISABLED_BY_OWNER' } } } }
 }
 
-test('monitor summary links to current problems and keeps disclosures open on reread', async ({ page }, info) => {
+test('monitor summary opens the issue drawer and keeps disclosures open on reread', async ({ page }, info) => {
   const errors: string[] = [], writes: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') writes.push(request.method()) })
@@ -50,8 +50,8 @@ test('monitor summary links to current problems and keeps disclosures open on re
     await page.screenshot({ path: info.outputPath(`monitor-${width}.png`), fullPage: true })
   }
   const issue = page.locator('[data-problem-root="fund-nav"]')
-  await page.locator('[data-monitor-summary] a[href="#monitor-problems"]').click()
-  await expect(page.locator('[data-current-problems]')).toBeFocused()
+  await page.locator('[data-open-problems]').click()
+  await expect(page.getByRole('button', { name: '关闭异常详情' })).toBeFocused()
   await expect(page.locator('[data-current-problems] [data-monitor-refresh]')).toBeVisible()
   await issue.locator(':scope > summary').focus(); await page.keyboard.press('Enter')
   await expect(issue).toHaveAttribute('open', '')
@@ -74,15 +74,21 @@ test('monitor summary links to current problems and keeps disclosures open on re
   await expect(issue.locator(':scope > summary')).toContainText('2026-11-08 10:01:00')
   await assertViewport(page, 390)
   await page.screenshot({ path: info.outputPath('monitor-open-mobile.png'), fullPage: true })
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('[data-open-problems]')).toBeFocused()
   expect(errors).toEqual([]); expect(writes).toEqual([])
 })
 
 test('failed reread cannot keep the previous normal headline', async ({ page }) => {
+  await page.clock.install()
   await installReads(page, fixtures(false)); await page.goto('/settings')
   await expect(page.locator('[data-monitor-summary]')).toContainText('当前已核实的项目运行正常')
-  await page.locator('[data-monitor-summary] a').click()
+  await page.locator('[data-open-problems]').click()
+  await expect(page.getByRole('dialog')).toContainText('当前没有需要关注的问题')
+  await expect(page.locator('[data-monitor-refresh]')).toHaveCount(0)
   await page.route('**/api/v1/system/health/', route => route.fulfill({ status: 503, json: { code: 'SYSTEM_HEALTH_UNAVAILABLE' } }))
-  await page.locator('[data-monitor-refresh]').click()
+  await page.clock.fastForward(10_100)
   await expect(page.locator('[data-monitor-summary]')).toContainText('当前运行状态无法判断')
   await expect(page.locator('[data-current-problems]')).toContainText('健康资料读取失败')
 })
@@ -102,11 +108,39 @@ test('the first-screen issue count opens older failures ahead of newer missing d
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
     await page.evaluate(() => window.scrollTo(0, 0))
-    const shortcut = page.locator('[data-monitor-summary] a[href="#monitor-problems"]')
+    const shortcut = page.locator('[data-open-problems]')
     await expect(shortcut).toBeInViewport()
     await shortcut.click()
     const first = issues.first()
     await expect(first.locator('summary').first()).toBeInViewport()
     await page.screenshot({ path: info.outputPath(`issue-priority-${width}.png`), fullPage: true })
+    await page.getByRole('button', { name: '关闭异常详情' }).click()
+  }
+})
+
+test('diagnostics follow the task list and expose one keyboard-selectable panel per topic', async ({ page }, info) => {
+  await installReads(page, fixtures())
+  await page.goto('/settings')
+  await expect(page.getByText('今日需关注', { exact: false })).toHaveCount(0)
+  await expect(page.locator('[data-current-problems]')).toBeHidden()
+  const diagnostics = page.getByRole('region', { name: '运行诊断' })
+  const tabs = diagnostics.getByRole('tab')
+  await expect(tabs).toHaveText(['系统运行', '基金与数据源', '备份与恢复', '配置与交付'])
+  for (const width of [1440, 390, 320]) {
+    await assertViewport(page, width)
+    await tabs.first().focus()
+    await tabs.first().press('Home')
+    await expect(diagnostics.getByRole('tabpanel')).toHaveCount(1)
+    await expect(diagnostics.getByRole('tabpanel')).toContainText('网页与 HTTPS')
+    await tabs.first().press('ArrowRight')
+    await expect(tabs.nth(1)).toBeFocused()
+    await expect(diagnostics.getByRole('tabpanel')).toContainText('月度核验记录')
+    await tabs.nth(1).press('End')
+    await expect(diagnostics.getByRole('tabpanel')).toContainText('官方直销资格采集已关闭')
+    await tabs.last().press('ArrowLeft')
+    await expect(diagnostics.getByRole('tabpanel')).toContainText('最近加密恢复验证')
+    await diagnostics.screenshot({ path: info.outputPath(`diagnostics-backup-${width}.png`) })
+    await tabs.nth(2).press('Home')
+    await diagnostics.screenshot({ path: info.outputPath(`diagnostics-runtime-${width}.png`) })
   }
 })

@@ -72,7 +72,7 @@ const pending = computed(() => current.value.pending)
 const busy = computed(() => health.busy.value || settings.busy.value || risk.busy.value || checks.busy.value)
 const unavailable = computed(() => stale.value || !!readFailures.value.length || !h.value || !checks.value.value || !risk.value.value ||
   !h.value.collectors.lanes?.length || h.value.collectors.lanes.some(lane => !lane.today || lane.today.phase === 'UNKNOWN'))
-const summaryTitle = computed(() => busy.value && !h.value ? '正在核对当前运行状态' : unavailable.value ? '当前运行状态无法判断' : problems.value.length ? `有 ${problems.value.length} 项需要关注` : '当前已核实的项目运行正常')
+const summaryTitle = computed(() => health.busy.value && !display.metadata.has('/api/v1/system/health/') ? '正在核对当前运行状态' : unavailable.value ? '当前运行状态无法判断' : problems.value.length ? `有 ${problems.value.length} 项需要关注` : '当前已核实的项目运行正常')
 const observation = computed(() => currentHealth.value?.runtime_observation)
 const observed = computed(() => !!observation.value && !observation.value.reason)
 const currentSettings = computed(() => settings.error.value || !display.current('/api/v1/system/settings/') ? null : s.value)
@@ -108,11 +108,29 @@ const bytes = (value: number | null | undefined) => value == null ? '未提供' 
 const unitName = (name: string) => ({ 'pam-web.service': '网页服务', 'pam-caddy.service': 'HTTPS 入口', 'pam-scheduler.service': '调度服务',
   'pam-storage-guard.timer': '存储保护', 'pam-trial-monitor.timer': '独立巡检', 'pam-test-expiry.timer': '到期保护',
   'pam-trial-backup-check.timer': '备份检查计划', 'pam-intraday-reference.timer': '盘中行情计划' } as Record<string, string>)[name] ?? name
-function scrollProblems() {
-  const panel = document.getElementById('monitor-problems')
-  if (panel instanceof HTMLDetailsElement) panel.open = true
-  panel?.focus({ preventScroll: true })
-  panel?.scrollIntoView({ block: 'start' })
+const issueDrawer = ref<HTMLDialogElement | null>(null)
+function dismissIssueBackdrop(event: MouseEvent) {
+  const drawer = issueDrawer.value
+  if (drawer && event.clientX < drawer.getBoundingClientRect().left) drawer.close()
+}
+const diagnosticTabs = [
+  { key: 'runtime', title: '系统运行' }, { key: 'sources', title: '基金与数据源' },
+  { key: 'backup', title: '备份与恢复' }, { key: 'accounts', title: '配置与交付' },
+] as const
+const diagnostic = ref<typeof diagnosticTabs[number]['key']>('runtime')
+function navigateDiagnostics(event: KeyboardEvent) {
+  const index = diagnosticTabs.findIndex(tab => tab.key === diagnostic.value)
+  const last = diagnosticTabs.length - 1
+  const destinations: Partial<Record<string, number>> = {
+    ArrowLeft: (index + last) % diagnosticTabs.length, ArrowRight: (index + 1) % diagnosticTabs.length,
+    Home: 0, End: last,
+  }
+  const next = destinations[event.key]
+  if (next === undefined) return
+  event.preventDefault()
+  diagnostic.value = diagnosticTabs[next]!.key
+  const tablist = event.currentTarget as HTMLElement
+  tablist.querySelector<HTMLElement>(`#diagnosis-tab-${diagnostic.value}`)?.focus()
 }
 async function refresh() { await Promise.allSettled([health.refresh(), settings.refresh(), risk.refresh(), checks.refresh()]) }
 async function recheck() { await Promise.allSettled([refresh(), calendarStatus.value?.refresh()]) }
@@ -130,7 +148,7 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
       <div class="monitor-stats">
         <div><span>调度与租约</span><strong>{{ schedulerLabel }}</strong></div>
         <div><span>数据库</span><strong>{{ dbLabel }}</strong></div>
-        <div><span>待处理异常</span><a href="#monitor-problems" @click.prevent="scrollProblems"><strong>{{ unavailable ? (problems.length ? `已知 ${problems.length} 项` : '待核验') : `${problems.length} 项` }}</strong></a></div>
+        <div><span id="issue-count-label">待处理异常</span><button class="issue-count" type="button" data-open-problems aria-haspopup="dialog" aria-controls="monitor-problems" aria-labelledby="issue-count-label issue-count-value" @click="issueDrawer?.showModal()"><strong id="issue-count-value">{{ unavailable ? (problems.length ? `已知 ${problems.length} 项` : '待核验') : `${problems.length} 项` }}</strong></button></div>
         <div><span>最近检查（北京）</span><strong>{{ inspectedAt ? when(inspectedAt).slice(11,19) : '—' }}</strong></div>
       </div>
       <span class="monitor-sr">{{ summaryTitle }}</span>
@@ -140,50 +158,71 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
       <ResourceFeedback :busy="risk.busy.value" :error="risk.error.value" :has-value="!!risk.value.value" :received-at="risk.receivedAt.value" @retry="risk.refresh" />
       <ResourceFeedback :busy="checks.busy.value" :error="checks.error.value" :has-value="!!checks.value.value" :received-at="checks.receivedAt.value" @retry="checks.refresh" />
     </section>
-    <CollectionTasks :lanes="taskLanes" :collectors="h?.collectors" :historical="!healthCurrent && !!taskLanes.length" />
-    <details class="monitor-current monitor-section" id="monitor-problems" tabindex="-1" data-current-problems aria-label="当前运行问题">
-      <summary class="section-heading"><h2>今日需关注 <span class="count-note">{{ unavailable ? '· 部分状态未知' : `· ${problems.length}` }}</span></h2>
-        <button data-monitor-refresh type="button" :disabled="busy" @click.prevent.stop="recheck">{{ busy ? '正在读取' : '重新读取' }}</button></summary>
+    <dialog ref="issueDrawer" class="monitor-issues" id="monitor-problems" data-current-problems aria-label="当前运行问题" @click.self="dismissIssueBackdrop">
+      <header class="issue-heading"><h2>待处理异常</h2>
+        <button class="drawer-close" type="button" aria-label="关闭异常详情" autofocus @click="issueDrawer?.close()">×</button></header>
       <p class="read-note" data-monitor-day>{{ dayObservation ? `${dayObservation.date}（北京时间） · 评估 ${when(dayObservation.evaluated_at)}` : '当天窗口依据尚未取得' }}</p>
       <p v-if="!problems.length" class="read-empty">{{ busy ? '正在读取监控资料…' : unavailable ? '尚未取得完整监控资料，请重新读取。' : '当前没有需要关注的问题。' }}</p>
       <div v-for="category in groups" :key="category.kind" class="monitor-category"><h3>{{ category.kind }} <span>{{ category.count }} 项</span></h3>
         <MonitorProblem v-for="problem in category.rows" :key="problem.id" :problem="problem" />
       </div>
-    </details>
-    <details class="monitor-section monitor-diagnostics" data-monitor-diagnostics><summary class="section-heading"><h2>运行诊断</h2></summary>
-    <details class="monitor-support" data-support><summary><strong>基金核验与预计申请</strong></summary><div class="support-body">
-      <div v-if="checks.value.value" class="monitor-inline">
-        <p class="read-note">已保留 {{ checks.value.value.rows.length }} 条月度核验记录；存在差异或无法核验的记录集中在当前问题中查看。月度一致不代表确认时效已逐笔验证。</p>
-        <div v-if="checks.value.value.upcoming.length" class="table-scroll" tabindex="0"><table><thead><tr><th>基金</th><th class="numeric">计划金额</th><th>预计申请日期</th><th>预计确认日期</th><th>费用依据</th></tr></thead><tbody>
-          <tr v-for="plan in checks.value.value.upcoming" :key="plan.plan_id"><th scope="row">{{ plan.fund_code }}</th><td class="numeric">{{ amount(plan.amount, 'CNY', 2) }}</td><td>{{ plan.confirmation?.application_date ?? '无法推算' }}</td><td>{{ plan.confirmation?.expected_confirmation_date ?? '无法推算' }}</td><td>{{ plan.fee_status === 'FEE_CONFIRMED' ? '已确认' : '未确认' }}</td></tr>
-        </tbody></table></div><p class="read-note">日期按计划与开放日历推算，不代表申请已成功发起或份额已确认。</p></div>
-      <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" section="sources" />
-    </div></details>
-    <details class="monitor-support" data-support><summary><strong>系统运行</strong></summary><div class="support-body">
-      <p v-if="!observed" class="read-note">独立巡检未取得当前有效记录。下列未核实项保留未知。</p>
-      <div class="runtime-grid"><article><h3>网页与 HTTPS</h3><p>{{ webStatus }} · HTTPS {{ observed && observation?.tls_alive === 'ALIVE' ? '可连接' : '无法判断' }}</p><small>证书到期：{{ when(observed ? observation?.tls_not_after : null) }}</small></article>
-        <article><h3>调度与数据库</h3><p>调度器：{{ schedulerState === 'HEALTHY' ? '正常' : schedulerLabel }} · 数据库：{{ !currentHealth ? '无法判断' : h?.database.status === 'HEALTHY' ? '可读取' : '无法判断' }}</p><small>已观察心跳：{{ when(h?.scheduler.observed_at) }}</small></article>
-        <article><h3>应用资源</h3><p>内存 {{ bytes(observed ? observation?.memory_bytes : null) }} / {{ bytes(observed ? observation?.memory_limit_bytes : null) }}</p><small>磁盘可用：{{ bytes(observed ? observation?.free_disk_bytes : null) }} · 内存上限为应用限额</small></article>
-        <article><h3>运行保护</h3><p>{{ observation?.stop_requested === true ? '保护性停止已触发' : observation?.stop_requested === false ? '未发现停止标记' : '停止状态未知' }}</p><small>独立巡检时间：{{ when(observation?.sampled_at) }}</small></article></div>
-      <details class="monitor-inline"><summary>服务与运行依据</summary><div class="table-scroll" tabindex="0"><table><thead><tr><th>服务</th><th>活动状态</th><th>失败状态</th><th>重启次数</th></tr></thead><tbody><tr v-for="unit in observation?.units ?? []" :key="unit.unit"><th scope="row">{{ unitName(unit.unit) }}</th><td>{{ unit.active === null ? '未知' : unit.active ? '活动' : '未活动' }}</td><td>{{ unit.failed === null ? '未知' : unit.failed ? '失败' : '未失败' }}</td><td>{{ present(unit.restarts) }}</td></tr></tbody></table></div><p class="read-note">完整性检查：{{ observation?.database_integrity ?? 'UNKNOWN' }}；资源限额已核实：{{ observation?.quota_verified === true ? '是' : '未核实' }}</p></details>
-      <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" :scheduler-state="schedulerState" section="runtime" />
-      <details v-if="!healthCurrent && h" class="monitor-inline" data-old-snapshot><summary>上次展示快照 · 仅供参考</summary><p>以下是上次生成时的诊断，不能代表当前状态。</p><MonitorDiagnostics v-for="section in (['runtime', 'sources', 'backup', 'accounts'] as const)" :key="section" :h="h" :s="s" :health-busy="false" :section="section" /></details>
-    </div></details>
-    <details class="monitor-support" data-support><summary><strong>备份与恢复</strong></summary><div class="support-body">
-      <div class="runtime-grid"><article><h3>每日备份</h3><p>{{ !observed ? '状态未知' : observation?.backup?.daily_status === 'CURRENT' ? '已有当前备份' : observation?.backup?.daily_status === 'FAILED' ? '本轮日备份失败' : '未取得当前备份通过依据' }}</p><small>最新账户备份完成：{{ when(currentHealth?.backup_restore.last_backup?.finished_at) }}</small></article>
-        <article><h3>恢复验证</h3><p>{{ !observed ? '状态未知' : observation?.backup?.restore_status === 'VERIFIED' ? '已验证本地恢复' : observation?.backup?.restore_status === 'FAILED' ? '本轮恢复验证失败' : '未取得当前恢复通过依据' }}</p><small>最近加密恢复验证：{{ when(observed ? observation?.backup?.last_encrypted_restore_at : null) }}</small></article>
-        <article><h3>独立副本</h3><p>尚未取得交付证明</p><small>本地备份与本地恢复通过不代表独立副本已经交付。</small></article></div>
-      <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" section="backup" />
-    </div></details>
-    <details class="monitor-support" data-support aria-label="待配置与待交付"><summary><strong>待配置与已关闭</strong></summary><div class="support-body">
-      <p class="read-note">官方直销资格采集已关闭；此项不作为当前故障，也不在本页重新启用。</p>
-      <p v-if="calendarState.status === 'PARTIAL' && !calendarState.currentUnknown?.length" class="read-note">交易日历：未来覆盖或年度资料仍待补齐，当前未报告开放日缺口。{{ calendarState.futureYears?.length ? `待核验年份：${[...new Set(calendarState.futureYears)].join('、')}` : '' }}</p>
-      <p v-if="calendarState.status === 'DISABLED'" class="read-note">交易日历：{{ calendarReason(calendarState.reason) }}</p>
-      <div v-for="row in pending" :key="row.id" class="pending-row"><strong>{{ row.source }} <span>{{ row.status }}</span></strong><p>{{ operationalReason(row.detail) }}</p><small>检查：{{ when(row.checkedAt) }} · 业务日期：{{ present(row.businessDate) }}</small></div>
-      <CalendarStatus ref="calendarStatus" :transport="client" @status-change="calendarState = $event" />
-      <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" section="accounts" />
-    </div></details>
-    </details>
+      <button v-if="unavailable || problems.length" type="button" data-monitor-refresh :disabled="busy" @click="recheck">{{ busy ? '正在读取' : '重新读取' }}</button>
+    </dialog>
+    <CollectionTasks :lanes="taskLanes" :collectors="h?.collectors" :historical="!healthCurrent && !!taskLanes.length" />
+    <section class="monitor-diagnostics" data-monitor-diagnostics aria-labelledby="diagnostics-title">
+      <header class="diagnostics-header">
+        <h2 id="diagnostics-title">运行诊断</h2>
+        <div class="diagnostic-tabs" role="tablist" aria-label="运行诊断" @keydown="navigateDiagnostics">
+          <button v-for="tab in diagnosticTabs" :id="`diagnosis-tab-${tab.key}`" :key="tab.key" type="button" role="tab"
+            :aria-selected="diagnostic === tab.key" :aria-controls="`diagnosis-${tab.key}`" :tabindex="diagnostic === tab.key ? 0 : -1"
+            @click="diagnostic = tab.key">{{ tab.title }}</button>
+        </div>
+      </header>
+      <div id="diagnosis-runtime" class="support-body" role="tabpanel" aria-labelledby="diagnosis-tab-runtime"
+        :hidden="diagnostic !== 'runtime'" tabindex="0">
+        <p v-if="!observed" class="read-note">独立巡检未取得当前有效记录。下列未核实项保留未知。</p>
+        <div class="runtime-grid"><article><h3>网页与 HTTPS</h3><p>{{ webStatus }} · HTTPS {{ observed && observation?.tls_alive === 'ALIVE' ? '可连接' : '无法判断' }}</p><small>证书到期：{{ when(observed ? observation?.tls_not_after : null) }}</small></article>
+          <article><h3>调度与数据库</h3><p>调度器：{{ schedulerState === 'HEALTHY' ? '正常' : schedulerLabel }} · 数据库：{{ !currentHealth ? '无法判断' : h?.database.status === 'HEALTHY' ? '可读取' : '无法判断' }}</p><small>已观察心跳：{{ when(h?.scheduler.observed_at) }}</small></article>
+          <article><h3>应用资源</h3><p>内存 {{ bytes(observed ? observation?.memory_bytes : null) }} / {{ bytes(observed ? observation?.memory_limit_bytes : null) }}</p><small>磁盘可用：{{ bytes(observed ? observation?.free_disk_bytes : null) }} · 内存上限为应用限额</small></article>
+          <article><h3>运行保护</h3><p>{{ observation?.stop_requested === true ? '保护性停止已触发' : observation?.stop_requested === false ? '未发现停止标记' : '停止状态未知' }}</p><small>独立巡检时间：{{ when(observation?.sampled_at) }}</small></article></div>
+        <details class="monitor-inline"><summary>服务与运行依据</summary><div class="table-scroll" tabindex="0"><table><thead><tr><th>服务</th><th>活动状态</th><th>失败状态</th><th>重启次数</th></tr></thead><tbody><tr v-for="unit in observation?.units ?? []" :key="unit.unit"><th scope="row">{{ unitName(unit.unit) }}</th><td>{{ unit.active === null ? '未知' : unit.active ? '活动' : '未活动' }}</td><td>{{ unit.failed === null ? '未知' : unit.failed ? '失败' : '未失败' }}</td><td>{{ present(unit.restarts) }}</td></tr></tbody></table></div><p class="read-note">完整性检查：{{ observation?.database_integrity ?? 'UNKNOWN' }}；资源限额已核实：{{ observation?.quota_verified === true ? '是' : '未核实' }}</p></details>
+        <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" :scheduler-state="schedulerState" section="runtime" />
+      </div>
+      <div id="diagnosis-sources" class="support-body" role="tabpanel" aria-labelledby="diagnosis-tab-sources"
+        :hidden="diagnostic !== 'sources'" tabindex="0">
+        <div v-if="checks.value.value">
+          <p v-if="checks.error.value || !display.current('/api/v1/system/fund-checks/')" class="read-note">基金核验资料为上次记录，当前申请日期待核实。</p>
+          <p class="read-note">已保留 {{ checks.value.value.rows.length }} 条月度核验记录；存在差异或无法核验的记录可在页首「待处理异常」中查看。月度一致不代表确认时效已逐笔验证。</p>
+          <div v-if="checks.value.value.upcoming.length" class="table-scroll" tabindex="0"><table><thead><tr><th>基金</th><th class="numeric">计划金额</th><th>预计申请日期</th><th>预计确认日期</th><th>费用依据</th></tr></thead><tbody>
+            <tr v-for="plan in checks.value.value.upcoming" :key="plan.plan_id"><th scope="row">{{ plan.fund_code }}</th><td class="numeric">{{ amount(plan.amount, 'CNY', 2) }}</td><td>{{ plan.confirmation?.application_date ?? '无法推算' }}</td><td>{{ plan.confirmation?.expected_confirmation_date ?? '无法推算' }}</td><td>{{ plan.fee_status === 'FEE_CONFIRMED' ? '已确认' : '未确认' }}</td></tr>
+          </tbody></table></div><p class="read-note">日期按计划与开放日历推算，不代表申请已成功发起或份额已确认。</p></div>
+        <p v-else class="read-note">当前基金核验与预计申请资料待核实。</p>
+        <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" section="sources" />
+      </div>
+      <div id="diagnosis-backup" class="support-body" role="tabpanel" aria-labelledby="diagnosis-tab-backup"
+        :hidden="diagnostic !== 'backup'" tabindex="0">
+        <div class="runtime-grid"><article><h3>每日备份</h3><p>{{ !observed ? '状态未知' : observation?.backup?.daily_status === 'CURRENT' ? '已有当前备份' : observation?.backup?.daily_status === 'FAILED' ? '本轮日备份失败' : '未取得当前备份通过依据' }}</p><small>最新账户备份完成：{{ when(currentHealth?.backup_restore.last_backup?.finished_at) }}</small></article>
+          <article><h3>恢复验证</h3><p>{{ !observed ? '状态未知' : observation?.backup?.restore_status === 'VERIFIED' ? '已验证本地恢复' : observation?.backup?.restore_status === 'FAILED' ? '本轮恢复验证失败' : '未取得当前恢复通过依据' }}</p><small>最近加密恢复验证：{{ when(observed ? observation?.backup?.last_encrypted_restore_at : null) }}</small></article>
+          <article><h3>独立副本</h3><p>尚未取得交付证明</p><small>本地备份与本地恢复通过不代表独立副本已经交付。</small></article></div>
+        <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" section="backup" />
+      </div>
+      <div id="diagnosis-accounts" class="support-body" role="tabpanel" aria-labelledby="diagnosis-tab-accounts"
+        :hidden="diagnostic !== 'accounts'" tabindex="0">
+        <section aria-label="待配置与待交付">
+          <p class="read-note">官方直销资格采集已关闭；此项不作为当前故障，也不在本页重新启用。</p>
+          <p v-if="calendarState.status === 'PARTIAL' && !calendarState.currentUnknown?.length" class="read-note">交易日历：未来覆盖或年度资料仍待补齐，当前未报告开放日缺口。{{ calendarState.futureYears?.length ? `待核验年份：${[...new Set(calendarState.futureYears)].join('、')}` : '' }}</p>
+          <p v-if="calendarState.status === 'DISABLED'" class="read-note">交易日历：{{ calendarReason(calendarState.reason) }}</p>
+          <div v-for="row in pending" :key="row.id" class="pending-row"><strong>{{ row.source }} <span>{{ row.status }}</span></strong><p>{{ operationalReason(row.detail) }}</p><small>检查：{{ when(row.checkedAt) }} · 业务日期：{{ present(row.businessDate) }}</small></div>
+          <CalendarStatus ref="calendarStatus" :transport="client" @status-change="calendarState = $event" />
+          <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" section="accounts" />
+        </section>
+      </div>
+      <details v-if="!healthCurrent && h" :key="diagnostic" class="monitor-inline" data-old-snapshot>
+        <summary>上次展示快照 · 仅供参考</summary>
+        <p class="read-note">上次生成 {{ when(display.metadata.get('/api/v1/system/health/')?.generated_at) }}，以下记录仅供核对。</p>
+        <MonitorDiagnostics :h="h" :s="s" :health-busy="false" :section="diagnostic" />
+      </details>
+    </section>
   </div>
 </template>
 <style scoped>
@@ -197,31 +236,44 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
 .monitor-stats > div:first-child { padding-left:0; border:0; }
 .monitor-stats span { display:block; font-size:12px; color:var(--pam-muted); }
 .monitor-stats strong { display:block; margin-top:3px; font-size:15px; line-height:1.55; color:var(--pam-ink); font-weight:650; }
-.monitor-stats a { text-decoration:none; }
+.monitor-stats .issue-count { display:block; padding:0; min-height:0; background:transparent; border:0; border-radius:0; }
+.issue-count strong { color:var(--pam-link); }
+.issue-count:hover strong { text-decoration:underline; }
 .monitor-feedback:empty { display: none; }
 .stop-notice { color:var(--pam-danger); border-left:2px solid; padding-left:8px; font-size:13px; }
-.monitor-section { border-top:1px solid var(--pam-border); }
-.section-heading, .monitor-support > summary { display:flex; gap:12px; align-items:center; cursor:pointer; list-style:none; }
-.section-heading { min-height:44px; padding:6px 0; }
-.section-heading::before, .monitor-support > summary::before { content:'›'; font:16px/1 "Segoe UI", sans-serif; color:var(--pam-muted); }
-.monitor-section[open] > .section-heading::before, .monitor-support[open] > summary::before { transform:rotate(90deg); }
-.section-heading h2 { margin:0; font-size:14px; }.section-heading button { margin-left:auto; padding:4px 8px; }
-.count-note { font-size:12px; color:var(--pam-muted); font-weight:400; }
-.monitor-category { margin:12px 0; }.monitor-category > h3 { margin:0; padding:6px 8px; background:var(--pam-paper); font-size:13px; }
+.monitor-issues { position:fixed; inset:0 0 0 auto; box-sizing:border-box; width:min(100%, 580px); max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; overflow:auto; overscroll-behavior:contain; border:0; border-left:1px solid var(--pam-border); background:var(--pam-surface); color:var(--pam-ink); }
+.monitor-issues::backdrop { background:rgb(36 39 36 / 28%); }
+.issue-heading, .diagnostics-header { display:flex; align-items:center; justify-content:space-between; gap:12px 24px; }
+.issue-heading h2 { margin:0; font-size:20px; }
+.issue-heading .drawer-close { flex-shrink:0; width:34px; height:34px; padding:0; font:24px/1 "Segoe UI", sans-serif; }
+.monitor-category { margin:16px 0; }
+.monitor-category > h3 { margin:0; padding:6px 8px; background:var(--pam-paper); font-size:13px; }
 .monitor-category > h3 span { font-size:12px; color:var(--pam-muted); font-weight:400; margin-left:8px; }
-.monitor-support { margin-left:16px; border-top:1px solid var(--pam-border); }
-.monitor-support > summary { padding:10px 0; }.monitor-support > summary strong { color:var(--pam-ink); font-size:13px; font-weight:600; }
-summary::-webkit-details-marker { display:none; }
-.support-body { min-width:0; padding:0 0 14px; font-size:13px; overflow-wrap:anywhere; }
-.support-body :deep(.common-card) { background:transparent; box-shadow:none; border:0; border-top:1px solid var(--pam-border); padding:12px 0; border-radius:0; }
-.runtime-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 36px; margin: 10px 0 24px; }.runtime-grid h3 { font-size: 13px; color: var(--pam-muted); font-weight: 500; margin: 0 0 9px; }.runtime-grid p { line-height: 1.7; margin: 0 0 7px; }.runtime-grid small { color: var(--pam-muted); font-size: 12px; line-height: 1.6; }
+.monitor-diagnostics { margin-top:12px; border-top:1px solid var(--pam-border); }
+.diagnostics-header { flex-wrap:wrap; padding:15px 0 10px; }
+.diagnostics-header h2 { margin:0; font-size:16px; }
+.diagnostic-tabs { display:flex; flex-wrap:wrap; gap:2px 12px; }
+.diagnostic-tabs button { border:0; border-bottom:2px solid transparent; border-radius:0; background:transparent; color:var(--pam-muted); font-size:13px; min-height:34px; padding:4px 2px; font-weight:400; }
+.diagnostic-tabs button[aria-selected=true] { color:var(--pam-ink); font-weight:650; border-color:var(--pam-accent); }
+.support-body { min-width:0; padding:0 0 10px; font-size:13px; overflow-wrap:anywhere; }
+.support-body :deep(.common-card) { background:transparent; box-shadow:none; border:0; padding:0; border-radius:0; }
+.support-body :deep(.collapsible-section), .monitor-inline { margin:0; border-top:1px solid var(--pam-border); }
+.support-body :deep(.collapsible-section > summary), .monitor-inline > summary { padding:10px 0; font-size:13px; cursor:pointer; }
+.support-body :deep(.collapsible-section > summary h2) { font-size:13px; }
+.runtime-grid { margin:0 0 12px; }
+.runtime-grid article { display:grid; grid-template-columns:112px minmax(0, .9fr) minmax(0,1.1fr); align-items:baseline; gap:0 16px; padding:9px 0; border-top:1px solid var(--pam-border); line-height:1.65; }
+.runtime-grid h3, .runtime-grid p { font-size:13px; margin:0; }.runtime-grid h3 { font-weight:600; }
+.runtime-grid small { color:var(--pam-muted); font-size:12px; }
 .pending-row { border-top: 1px solid var(--pam-border); padding: 16px 0; }.pending-row strong { font-size: 13px; font-weight: 600; }.pending-row strong span { color: var(--pam-muted); margin-left: 12px; font-size: 12px; font-weight: 400; }.pending-row p { margin: 9px 0; line-height: 1.6; }.pending-row small { color: var(--pam-muted); }
-.monitor-inline { margin: 18px 0; border-top: 1px solid var(--pam-border); padding-top: 14px; }.monitor-inline summary { cursor: pointer; color: var(--pam-muted); font-size: 13px; }
 .support-body table { min-width: 650px; }.support-body small { display: block; }
 @media(max-width: 650px) {
   .monitor-stats { grid-template-columns: 1fr 1fr; gap: 12px; padding:3px 0 12px; }
   .monitor-stats > div { padding:0 0 0 8px; }
   .monitor-stats > div:nth-child(3) { border:0; padding-left:0; }
-  .monitor-dateline { margin-bottom:12px; }.monitor-support { margin-left:8px; }.runtime-grid { grid-template-columns:1fr; gap:22px; }
+  .monitor-dateline { margin-bottom:12px; }
+  .diagnostics-header { display:block; }.diagnostic-tabs { margin-top:6px; }
+  .runtime-grid article { grid-template-columns:80px minmax(0,1fr); gap:0 10px; }
+  .runtime-grid article small { grid-column:2; }
+  .monitor-issues { padding:16px; }
 }
 </style>

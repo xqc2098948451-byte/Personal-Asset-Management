@@ -1,6 +1,8 @@
 import type { ChartData } from '../../api/types'
 import type { Detail, HistoryItem, Report, Snapshot } from './contracts'
+import { day } from '../read/decode'
 import type { Json } from '../read/decode'
+import { showMinor } from '../finance/contracts'
 import { label, fixedDecimal } from '../read/format'
 export const metricTitles: Record<string, string> = {
   'finance.net_assets': '净资产', 'cashflow.balance': '现金余额', 'allocation.personal_total': '总资产', 'allocation.strategic_base': '投资资产', 'allocation.equity': '股票市值', 'allocation.bond': '债券市值', 'allocation.gold': '黄金市值',
@@ -56,15 +58,54 @@ export function reportMoney(value: string | null | undefined) {
   const [whole, cents] = fixedDecimal(value, 2).split('.')
   return whole!.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + cents
 }
+function scaled(value: string, scale: number) {
+  const [whole, fraction = ''] = value.split('.')
+  return BigInt(whole! + fraction.padEnd(scale, '0'))
+}
+
+/** Percentage of period-end gross assets, rounded only after exact division. */
+export function grossShare(value: string | null, total: string | null) {
+  if (value === null || total === null) return null
+  const scale = Math.max(value.split('.')[1]?.length ?? 0, total.split('.')[1]?.length ?? 0)
+  const divisor = scaled(total, scale), numerator = scaled(value, scale) * 10000n
+  if (divisor <= 0n) return null
+  const rounded = ((numerator < 0n ? -numerator : numerator) + divisor / 2n) / divisor
+  return showMinor(numerator < 0n ? -rounded : rounded) + '%'
+}
+
+export function frozenPositions(snapshot: Snapshot | null) {
+  const rows: { id: string; name: string; amount: string | null; basis: string; date: string | null }[] = []
+  for (const { reference, module, data } of snapshot?.accounts ?? []) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || data.operation === 'ARCHIVE') continue
+    const id = reference.id
+    if (reference.entity_type === 'cash_position_revision') {
+      if (data.cash_kind === 'FIXED_EXPENSE') continue
+      const minor = data.amount_minor
+      const known = typeof minor === 'number' && Number.isSafeInteger(minor) && minor >= 0 ||
+        typeof minor === 'string' && /^\d+$/.test(minor)
+      const amount = known && data.currency === 'CNY' && ['EMERGENCY','INVESTMENT','PENDING_ALLOCATION'].includes(String(data.cash_kind))
+        ? showMinor(minor as string | number) : null
+      let date: string | null = null
+      if (typeof data.as_of_date === 'string' && data.as_of_date <= snapshot!.period_end) {
+        try { date = day(data.as_of_date) } catch { /* Legacy revisions can lack a verified business date. */ }
+      }
+      rows.push({ id, basis:'最近校对余额', date, name: typeof data.storage_label === 'string' && data.storage_label ? data.storage_label : '现金记录 · ' + id.slice(0,8), amount })
+    } else if (reference.entity_type === 'holding_revision' || reference.entity_type === 'bond_holding_revision') {
+      const prefix = reference.entity_type === 'bond_holding_revision' ? 'bond' : 'fund'
+      const name = { equity:'股票基金', gold:'黄金基金', bond:'债券' }[module] ?? '持仓'
+      const key = prefix+'.'+id+'.market_value'
+      const metric = snapshot?.publication?.metrics.find(row => row.metric_key === key && row.unit === 'CNY')
+      rows.push({ id, name: name+' · '+id.slice(0,8), basis:'冻结持仓估值', date:metric?.as_of_date ?? null, amount: historyMetric(snapshot,key) })
+    }
+  }
+  return rows
+}
+
 /** Difference of two values from the same frozen publication, before display rounding. */
 export function reportDifference(first: string | null, second: string | null) {
   if (first === null || second === null) return null
   const scale = Math.max(first.split('.')[1]?.length ?? 0, second.split('.')[1]?.length ?? 0)
-  function integer(value: string) {
-    const [whole, fraction = ''] = value.split('.')
-    return BigInt(whole! + fraction.padEnd(scale, '0'))
-  }
-  const n = integer(first) - integer(second)
+  const n = scaled(first, scale) - scaled(second, scale)
   if (scale === 0) return String(n)
   const digits = (n < 0n ? -n : n).toString().padStart(scale + 1, '0')
   return (n < 0n ? '-' : '') + digits.slice(0, -scale) + '.' + digits.slice(-scale)

@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
 import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
 
-const settingsSections = ['系统健康', '数据源状态', '人工确认状态', '维护与备份']
+const settingsSections = [['系统运行', '系统健康'], ['基金与数据源', '数据源状态'], ['配置与交付', '人工确认状态'], ['备份与恢复', '维护与备份']] as const
 async function install(page: Page) {
   await installReads(page)
   await page.route('**/api/v1/strategies/**', route => route.fulfill({ json:
@@ -32,7 +32,8 @@ for (const [route, titles] of [['settings', settingsSections]] as const) {
     const writes: string[] = []
     page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') writes.push(request.url()) })
     await install(page); await page.goto('/' + route)
-    for (const title of titles) {
+    for (const [tab, title] of titles) {
+      await page.getByRole('tab', { name: tab, exact: true }).click()
       const fold = section(page, title), toggle = fold.locator(':scope > summary')
       await expect(toggle).toBeVisible()
       await expect(fold).not.toHaveAttribute('open')

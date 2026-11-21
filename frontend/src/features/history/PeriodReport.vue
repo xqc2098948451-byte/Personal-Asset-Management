@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { Detail, Snapshot } from './contracts'
-import { historyMetric, months, reportDifference, reportMoney, reportOf } from './presentation'
-import { explain, label, percent } from '../read/format'
+import { frozenPositions, grossShare, historyMetric, months, reportDifference, reportMoney, reportOf } from './presentation'
+import { label, percent } from '../read/format'
 
 const props = defineProps<{ detail: Detail }>()
 const report = computed(() => reportOf(props.detail))
@@ -30,6 +30,26 @@ const assets = computed(() => review.value?.assets ?? (Object.keys(scopeNames) a
   change: null, target: null, strategy_weight: null, status: null,
 })))
 const cash = computed(() => assets.value.find(row => row.scope === 'cash'))
+const positions = computed(() => frozenPositions(last.value?.snapshot ?? null))
+function direction(value: string | null) {
+  if (value === null) return null
+  return /^-?0(?:\.0+)?$/.test(value) ? 0 : value.startsWith('-') ? -1 : 1
+}
+function signedMoney(value: string | null | undefined) {
+  const printed = reportMoney(value)
+  return value != null && direction(value) === 1 && printed !== '0.00' ? '+' + printed : printed
+}
+function judgment(row: typeof assets.value[number]) {
+  if (row.scope === 'cash') {
+    const move = direction(row.change)
+    return move === null ? '现金变动待核对' : move === 0 ? '现金余额持平' : move > 0 ? '现金余额增加' : '现金余额减少'
+  }
+  const current = row.strategy_weight, low = row.target?.lower, high = row.target?.upper
+  if (current == null || low == null || high == null) return '配置评价待核对'
+  if (direction(reportDifference(current, low)) === -1) return '低于目标'
+  if (direction(reportDifference(current, high)) === 1) return '高于目标'
+  return '处于目标区间'
+}
 const metric = ref<'gross'|'net'>('net'), index = ref(0)
 watch(() => props.detail.artifact_id, () => { index.value = Math.max(0, points.value.length - 1); metric.value = 'net' }, { immediate: true })
 const selection = computed(() => points.value[index.value])
@@ -44,11 +64,11 @@ function barBottom(value: string) { return (Math.min(0, Number(value)) - extent.
 
 <template>
   <div class="period-report">
-    <p class="period-meta" v-if="report">期末估值 {{ review?.closing_date ?? last?.snapshot?.publication?.valuation_date ?? '未提供' }} · 月度原件 {{ report.present_snapshot_count }} / {{ report.expected_snapshot_count }} · {{ report.coverage_status === 'COMPLETE' ? '覆盖完整' : '部分覆盖' }}</p>
-    <p class="period-meta" v-else>估值业务日 {{ review?.opening_date ?? '期初未提供' }} → {{ review?.closing_date ?? last?.snapshot?.publication?.valuation_date ?? '期末未提供' }}</p>
+    <p class="period-meta" v-if="report">期末估值 {{ (review ? review.closing_date : last?.snapshot?.publication?.valuation_date) ?? '未提供' }} · 月度原件 {{ report.present_snapshot_count }} / {{ report.expected_snapshot_count }} · {{ report.coverage_status === 'COMPLETE' ? '覆盖完整' : '部分覆盖' }}</p>
+    <p class="period-meta" v-else>估值业务日 {{ review?.opening_date ?? '期初未提供' }} → {{ (review ? review.closing_date : last?.snapshot?.publication?.valuation_date) ?? '期末未提供' }}</p>
     <dl class="report-balances">
       <div v-for="(name, key) in fields" :key="key"><dt>{{ name }}</dt><dd>{{ reportMoney(closing[key]) }} <small>元</small></dd>
-        <dd class="report-change">{{ report ? '较上期末' : '较上月末' }} {{ reportMoney(change[key]) }} 元</dd></div>
+        <dd class="report-change">{{ report ? '较上期末' : '较上月末' }} {{ signedMoney(change[key]) }} 元</dd></div>
     </dl>
     <section v-if="report" class="report-section">
       <div class="report-head"><h3>月末资产走势</h3><div class="segment" role="group" aria-label="走势口径"><button v-for="key in (['gross','net'] as const)" :key="key" type="button" :aria-pressed="metric === key" @click="metric=key">{{ fields[key] }}</button></div></div>
@@ -65,9 +85,10 @@ function barBottom(value: string) { return (Math.min(0, Number(value)) - extent.
     <section class="report-section">
       <h3>{{ report ? '资产构成与评价' : '资产变化' }}</h3>
       <ul v-if="report" class="assessment-list"><li v-for="row in assets" :key="row.scope"><div><strong>{{ scopeNames[row.scope] }}</strong><span>{{ reportMoney(row.closing) }} 元</span></div>
-        <p>期间变动 {{ reportMoney(row.change) }} 元</p><p>战略占比 {{ row.strategy_weight == null ? '未提供' : percent(row.strategy_weight, 2) + '%' }} · {{ row.target ? explain(row.target, 'fraction', 2) : '目标未提供' }} · {{ label(row.status) }}</p></li></ul>
-      <div v-else class="table-scroll"><table><thead><tr><th>类别</th><th>上月末（元）</th><th>本月末（元）</th><th>变动（元）</th></tr></thead><tbody>
-        <tr v-for="row in assets" :key="row.scope"><th>{{ scopeNames[row.scope] }}</th><td>{{ reportMoney(row.opening) }}</td><td>{{ reportMoney(row.closing) }}</td><td>{{ reportMoney(row.change) }}</td></tr>
+        <p>占总资产 {{ grossShare(row.closing, closing.gross) ?? '未提供' }} · 期间变动 {{ signedMoney(row.change) }} 元</p>
+        <p>{{ judgment(row) }}<template v-if="row.strategy_weight != null"> · 投资资产占比 {{ percent(row.strategy_weight, 2) }}%</template><template v-if="row.target?.lower != null && row.target?.upper != null">，目标 {{ percent(row.target.lower) }}–{{ percent(row.target.upper) }}%</template><template v-if="row.status"> · {{ label(row.status) }}</template></p></li></ul>
+      <div v-else class="table-scroll"><table aria-label="月度资产变化"><thead><tr><th>类别</th><th>上月末（元）</th><th>本月末（元）</th><th>变动（元）</th></tr></thead><tbody>
+        <tr v-for="row in assets" :key="row.scope"><th>{{ scopeNames[row.scope] }}</th><td>{{ reportMoney(row.opening) }}</td><td>{{ reportMoney(row.closing) }}</td><td>{{ signedMoney(row.change) }}</td></tr>
       </tbody></table></div>
     </section>
     <details v-if="report" class="report-section"><summary>月度数值与覆盖</summary>
@@ -75,16 +96,24 @@ function barBottom(value: string) { return (Math.min(0, Number(value)) - extent.
         <tr v-for="row in points" :key="row.period"><th>{{ row.period }} {{ row.snapshot ? '' : '· 缺月' }}</th><td v-for="(_,key) in fields" :key="key">{{ reportMoney(row[key]) }}</td></tr>
       </tbody></table></div>
     </details>
-    <section v-else class="report-section">
-      <h3>资金变化</h3>
-      <div class="table-scroll"><table><thead><tr><th>项目</th><th>金额（元）</th></tr></thead><tbody>
-        <tr><th>上月末现金</th><td>{{ reportMoney(cash?.opening) }}</td></tr>
-        <tr v-for="(value,key) in review?.cash_movements" :key="key"><th>{{ movementNames[key] ?? key }}</th><td>{{ reportMoney(value) }}</td></tr>
+    <component :is="report ? 'details' : 'section'" class="report-section">
+      <component :is="report ? 'summary' : 'h3'">资金变化</component>
+      <div class="table-scroll"><table aria-label="报告期资金变化"><thead><tr><th>项目</th><th>金额（元）</th></tr></thead><tbody>
+        <tr><th>{{ report ? '期初现金' : '上月末现金' }}</th><td>{{ reportMoney(cash?.opening) }}</td></tr>
+        <tr v-for="(value,key) in review?.cash_movements" :key="key"><th>{{ movementNames[key] ?? key }}</th><td>{{ signedMoney(value) }}</td></tr>
         <tr v-if="review?.cash_movements == null"><th>实际收付</th><td>当期缺少冻结流水</td></tr>
-        <tr><th>待核对差额</th><td>{{ reportMoney(review?.unexplained_cash_change) }}</td></tr>
-        <tr><th>本月现金净变动</th><td>{{ reportMoney(cash?.change) }}</td></tr><tr><th>本月末现金</th><td>{{ reportMoney(cash?.closing) }}</td></tr>
+        <tr v-if="direction(review?.unexplained_cash_change ?? null) !== 0"><th>待核对差额</th><td>{{ signedMoney(review?.unexplained_cash_change) }}</td></tr>
+        <tr><th>{{ report ? '期间现金净变动' : '本月现金净变动' }}</th><td>{{ signedMoney(cash?.change) }}</td></tr><tr><th>{{ report ? '期末现金（账本）' : '本月末现金（账本）' }}</th><td>{{ reportMoney(cash?.closing) }}</td></tr>
       </tbody></table></div>
-    </section>
+    </component>
+    <details v-if="!report" class="report-section"><summary>月末持仓、现金与负债</summary>
+      <div v-if="positions.length" class="table-scroll"><table aria-label="月末持仓与现金"><thead><tr><th>持仓或账户</th><th>金额依据 / 业务日</th><th>市值或余额（元）</th></tr></thead><tbody>
+        <tr v-for="row in positions" :key="row.id"><th scope="row">{{ row.name }}</th><td>{{ row.basis }}<small class="basis-date">{{ row.date ?? '日期未提供' }}</small></td><td>{{ reportMoney(row.amount) }}</td></tr>
+      </tbody></table></div><p v-else class="period-meta">未提供月末持仓与账户明细。</p>
+      <div v-if="review?.liabilities?.length" class="table-scroll"><table aria-label="月末负债本金"><thead><tr><th>负债</th><th>未偿本金（元）</th></tr></thead><tbody>
+        <tr v-for="(debt, i) in review.liabilities" :key="i"><th scope="row">{{ debt.name }}</th><td>{{ reportMoney(debt.principal) }}</td></tr>
+      </tbody></table></div><p v-else class="period-meta">{{ review?.liabilities ? '已确认无负债。' : '本期原件未确认负债。' }}</p>
+    </details>
     <p class="period-meta">净资产变动包含外部收支和负债变化，投资收益需单独核算。</p>
   </div>
 </template>
@@ -113,6 +142,7 @@ function barBottom(value: string) { return (Math.min(0, Number(value)) - extent.
 .assessment-list { margin:9px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));column-gap:22px; }
 .assessment-list li { border-bottom:1px solid var(--pam-border);padding:11px 0; }
 .assessment-list p { margin:4px 0 0; }
+.basis-date { display:block;color:var(--pam-muted);font-size:11px; }
 .period-report table { margin:7px 0 0;min-width:0; }
 .period-report th,.period-report td { padding:9px 3px;background:transparent; }
 .period-report th:not(:first-child),.period-report td { text-align:right; }

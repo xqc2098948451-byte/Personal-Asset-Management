@@ -27,6 +27,8 @@ const state = computed(() => session.value?.state)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
 const datedId = computed(() => (props.module === 'gold' || props.module === 'equity') && props.initialAction?.kind === 'holding-edit'
   ? props.initialAction.holdingId : null)
+const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
+  || (props.module === 'bond' && props.initialAction.kind === 'holding-add')))
 const basis = ref<string | null>(null)
 const dateReload = ref(0)
 function useLatest() { session.value?.useLatestBaseline(); dateReload.value++ }
@@ -247,11 +249,11 @@ function dcaCode(plan: DcaChange): string {
 
 <template>
   <ElDrawer :model-value="modelValue" :title="drawerTitle"
-    size="min(860px, 100vw)" :close-on-click-modal="false" :close-on-press-escape="!state?.busy"
+    :size="compactEntry ? 'min(490px, 100vw)' : 'min(860px, 100vw)'" :class="{ 'compact-entry-drawer': compactEntry }" :close-on-click-modal="false" :close-on-press-escape="!state?.busy"
     @close="emit('update:modelValue', false)" class="manual-drawer">
     <div v-if="state && session" class="manual-form-panel">
       <p v-if="!initialAction" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
-      <label v-if="showPeriodSelector && !archiveHoldingId" class="manual-date">确认月份
+      <label v-if="showPeriodSelector && !archiveHoldingId && (!compactEntry || state.saved)" class="manual-date">确认月份
         <input :value="period" type="month" aria-label="确认月份" :disabled="locked" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
       </label>
       <p v-if="!initialAction">上次确认：{{ lastConfirmation?.confirmed_at ?? '尚无记录' }}；事实截至：{{ lastConfirmation?.as_of_date ?? '尚无记录' }}。</p>
@@ -268,12 +270,16 @@ function dcaCode(plan: DcaChange): string {
         所选记录已变化，请刷新页面后重新操作。
       </p>
       <p v-if="state.saved">本次确认：{{ state.saved.confirmed_at }}；事实截至 {{ state.saved.as_of_date }}。</p>
-      <DatedFundCheck v-if="datedId && state.context && datedEntry" :key="datedId" :holding-id="datedId" :as-of="state.draft.as_of"
-        :nav-date="datedEntry.navDate" :generation="state.context.data_generation" :reload="dateReload" :transport="transport" :preview="state.preview" :saved="state.saved?.id"
-        @basis="setBasis" @use="useValues" />
       <form v-if="!state.saved" @submit.prevent="prepare">
         <fieldset :disabled="locked"><legend v-if="!initialAction">本次 {{ period }} 确认</legend>
-          <label class="manual-date">{{ initialAction ? '事实截至日期' : '本模块事实截至日期' }}<input :value="state.draft.as_of" type="date" aria-label="本模块事实截至日期" required @input="changeDate"></label>
+          <div :class="{ 'entry-dates': compactEntry }">
+            <label v-if="compactEntry && showPeriodSelector" class="manual-date">确认月份
+              <input :value="period" type="month" aria-label="确认月份" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
+            </label>
+            <label class="manual-date">{{ datedId ? '校对日期' : initialAction ? '事实截至日期' : '本模块事实截至日期' }}
+              <input :value="state.draft.as_of" type="date" :aria-label="datedId ? '校对日期' : '本模块事实截至日期'" required @input="changeDate">
+            </label>
+          </div>
           <p v-if="archiveHoldingId" class="manual-message">归档将保留历史事实，并停用该持仓的当前定投计划；不产生卖出成交或现金收入。</p>
           <template v-else>
             <div v-if="initialAction?.kind === 'dca-add'" class="manual-dca-select">
@@ -319,12 +325,12 @@ function dcaCode(plan: DcaChange): string {
               <h3 v-if="plan.operation === 'REVISE' || plan.holding_id">{{ labels[dcaIdentity(plan)] }}<template v-if="!initialAction"> · 当前定投计划 · 未保存</template></h3>
               <p v-if="!initialAction" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
               <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input v-model.trim="plan.fund_code" aria-label="定投基金代码" maxlength="32" required @input="plan.fund_code = plan.fund_code.toUpperCase(); session.changed()"></label>
+              <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed()"></label>
+              <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" inputmode="decimal" required @input="session.changed()"></label>
+              <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed()"><option value="DAILY">每日（自然日）</option><option value="WORKDAY">每个申购开放日</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
               <p v-if="module === 'gold'" class="manual-note">{{ goldIdentity(dcaCode(plan))?.name ?? '名称未提供' }} · {{ goldIdentity(dcaCode(plan))?.category ?? '分类待核验' }}</p>
               <GoldNameSource v-if="module === 'gold'" :code="dcaCode(plan)" />
-              <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" inputmode="decimal" required @input="session.changed()"></label>
               <DcaPurchaseFields :plan="plan" :code="dcaCode(plan)" :transport="transport" @edited="session.changed()" />
-              <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed()"><option value="DAILY">每日（自然日）</option><option value="WORKDAY">每个申购开放日</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>
-              <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed()"></label>
               <label><input v-model="plan.active" type="checkbox" aria-label="启用当前定投计划" @change="session.changed()">启用当前定投计划</label>
             </section>
           </template>
@@ -339,6 +345,9 @@ function dcaCode(plan: DcaChange): string {
       <ChangePreview v-if="state.preview && state.preview.fund_check?.mode !== 'HISTORICAL'" :preview="state.preview" :labels="labels" />
       <button v-if="state.phase === 'uncertain'" type="button" :disabled="state.busy" @click="session.retrySave()">{{ state.queryOnly ? '查询保存结果（预览已过期，结果仍未知）' : '查询保存结果，再使用相同操作重试' }}</button>
       <button v-if="state.phase !== 'saved' && (!initialAction || state.preview)" type="button" class="manual-primary" :disabled="!state.preview || locked" @click="session.requestSave()">确认保存</button>
+      <DatedFundCheck v-if="datedId && state.context && datedEntry" :key="datedId" :holding-id="datedId" :as-of="state.draft.as_of"
+        :nav-date="datedEntry.navDate" :generation="state.context.data_generation" :reload="dateReload" :transport="transport" :preview="state.preview" :saved="state.saved?.id"
+        @basis="setBasis" @use="useValues" />
       <HighImpactDialog v-if="state.phase === 'high-impact' && state.preview" :model-value="true" :preview="state.preview" :labels="labels"
         @cancel="session.cancelHighImpact()" @confirm="session.confirmHighImpact()" />
     </div>

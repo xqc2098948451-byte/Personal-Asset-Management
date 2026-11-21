@@ -50,7 +50,7 @@ test.afterAll(() => {
 test('real session cookies and rotated CSRF protect login and logout through the same-origin client', async ({ page }, testInfo) => {
   await page.goto('/history')
   await expect(page).toHaveURL(/\/login\?next=\/history$/)
-  await page.getByLabel('用户名').fill('owner')
+  await page.getByLabel('账户').fill('owner')
   await page.getByLabel('密码', { exact: true }).fill(fixturePassword)
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page).toHaveURL(/\/history$/)

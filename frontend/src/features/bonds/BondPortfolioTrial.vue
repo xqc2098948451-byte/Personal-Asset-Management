@@ -46,22 +46,30 @@ watch(() => props.active, active => {
 }, { immediate: true })
 </script>
 <template><section class="common-card bond-trial" aria-label="债券组合试算">
- <button data-test="load-trial" type="button" :disabled="busy" @click="load">载入试算资料</button>
+ <div class="trial-context">
+  <span v-if="source">报价日 {{ source.as_of ?? '尚无合格报价' }} · 五类债券加权基准 {{ amount(source.benchmark, 'DECIMAL_RATE', 2) }}</span>
+  <button data-test="load-trial" type="button" :disabled="busy" @click="load">{{ source ? '刷新试算资料' : '载入试算资料' }}</button>
+ </div>
  <p v-if="error" role="alert">{{ error }}</p>
- <template v-if="source"><p>报价日 {{ source.as_of??'尚无合格报价' }} · 五类债券加权基准 {{ amount(source.benchmark,'DECIMAL_RATE',2) }}（独立参考）</p>
+ <template v-if="source">
  <div v-if="source.missing_holdings.length"><p v-for="item in source.missing_holdings" :key="item">{{ trialReason(item) }}</p><p class="read-note">可先从空组合选择资料齐全的债券试算；加仓与骑乘需等待持仓资料完整。</p><details><summary>技术依据</summary>{{ source.missing_holdings.join('；') }}</details></div>
- <fieldset :disabled="busy"><label>试算方式 <select v-model="form.mode" data-test="trial-mode"><option value="ADD">现有持仓加仓</option><option value="EMPTY">从空组合开始</option><option value="RIDE">卖出旧券 / 买入新券骑乘比较</option></select></label>
+ <fieldset :disabled="busy">
  <datalist :id="listId+'-buy'"><option v-for="bond in source.instruments" :key="bond.code" :value="bond.code"
    :label="bond.name + ' · 买入 ' + bond.buy + ' / 卖出 ' + bond.sell"></option></datalist>
- <button data-test="add-trial-buy" type="button" :disabled="form.buys.length>=20" @click="form.buys.push(emptyBuy())">添加拟买入债券</button>
- <div v-for="(row,index) in form.buys" :key="index" class="read-controls">
-  <label>买入债券代码 <input v-model.trim="row.code" :list="listId+'-buy'" data-test="trial-code" placeholder="输入或选择代码" autocomplete="off" spellcheck="false" :aria-invalid="!!buyIssue(row)"></label>
-  <small v-if="instruments.has(row.code)">{{ instruments.get(row.code)!.name }} · 买入 {{ instruments.get(row.code)!.buy }} / 卖出 {{ instruments.get(row.code)!.sell }}</small>
-  <small v-if="buyIssue(row)" role="status">{{ buyIssue(row) }}</small>
-  <label>份额（每份面值100元）<input v-model="row.units" inputmode="decimal"></label>
-  <label>预计支付总价（元，留空按买入报价）<input v-model="row.total" inputmode="decimal"></label>
-  <button type="button" @click="form.buys.splice(index,1)">移除拟买入</button>
+ <div class="trial-order">
+  <label>试算方式 <select v-model="form.mode" data-test="trial-mode"><option value="ADD">现有持仓加仓</option><option value="EMPTY">从空组合开始</option><option value="RIDE">骑乘调仓</option></select></label>
+  <div v-for="(row,index) in form.buys" :key="index" class="read-controls buy-order">
+   <label>买入债券代码 <input v-model.trim="row.code" :list="listId+'-buy'" data-test="trial-code" placeholder="输入或选择代码" autocomplete="off" spellcheck="false" :aria-invalid="!!buyIssue(row)"></label>
+   <label>买入份额（每份面值100元）<input v-model="row.units" inputmode="decimal"></label>
+   <label>预计支付总价（元）<input v-model="row.total" placeholder="留空按买入报价" inputmode="decimal"></label>
+   <div class="order-tools">
+    <small v-if="instruments.has(row.code)">{{ instruments.get(row.code)!.name }} · 买入 {{ instruments.get(row.code)!.buy }} / 卖出 {{ instruments.get(row.code)!.sell }}</small>
+    <small v-if="buyIssue(row)" role="status">{{ buyIssue(row) }}</small>
+    <button type="button" @click="form.buys.splice(index,1)">移除拟买入</button>
+   </div>
+  </div>
  </div>
+ <button data-test="add-trial-buy" type="button" :disabled="form.buys.length>=20" @click="form.buys.push(emptyBuy())">添加拟买入债券</button>
  <template v-if="form.mode==='RIDE'">
   <datalist :id="listId+'-sell'"><option v-for="bond in source.holdings" :key="bond.code" :value="bond.code"
     :label="(instruments.get(bond.code)?.name ?? bond.code) + ' · 当前 ' + bond.units + ' 份'"></option></datalist>
@@ -74,19 +82,47 @@ watch(() => props.active, active => {
   <label>持有月数 <input v-model.number="form.months" type="number" min="1" max="600"></label>
   <label>收益率曲线平移（基点）<input v-model="form.shift_bp" inputmode="decimal"></label>
   <label>未来买卖价差倍数 <input v-model="form.spread_multiplier" inputmode="decimal"></label>
-  <p>同类型YTM曲线与个券利差情景，非零息曲线无套利定价；只在3个月至10年内插值。余款、票息和兑付本金不再投资，到期后不再计算卖价。</p>
  </template>
- <button data-test="trial-calculate" type="button" :disabled="!source.as_of || invalidCodes" @click="calculate">计算临时组合</button>
+ <button class="primary-button" data-test="trial-calculate" type="button" :disabled="!source.as_of || invalidCodes" @click="calculate">查看试算结果</button>
  </fieldset>
  </template>
- <section v-if="result"><h3>调整前后 · 债券组合</h3><p>五类债券加权基准YTM {{ amount(result.benchmark,'DECIMAL_RATE',2) }}，不随试算变化。</p>
- <div class="table-scroll"><table><thead><tr><th>指标</th><th>调整前</th><th>调整后</th></tr></thead><tbody><tr v-for="field in fields" :key="field.key"><td>{{ field.label }}</td><td>{{ amount(result.before[field.key],field.unit,2) }}</td><td>{{ amount(result.after[field.key],field.unit,2) }}</td></tr>
- <tr v-if="result.mode==='RIDE'"><td>市场组合YTM</td><td>{{ amount(result.before.market_ytm,'DECIMAL_RATE',2) }}</td><td>{{ amount(result.after.market_ytm,'DECIMAL_RATE',2) }}</td></tr></tbody></table></div>
+ <section v-if="result" class="trial-result" aria-label="试算结果"><h2>试算结果</h2>
+ <dl class="trial-metrics">
+  <div><dt>成本持有到期年化收益率</dt><dd>{{ amount(result.after.cost_xirr,'DECIMAL_RATE',2) }}</dd></div>
+  <div><dt>五类债券加权基准 YTM</dt><dd>{{ amount(result.benchmark,'DECIMAL_RATE',2) }}</dd></div>
+  <div><dt>调整后修正久期</dt><dd>{{ amount(result.after.duration,'years',2) }}</dd></div>
+  <div><dt>调整后 DV01</dt><dd>{{ amount(result.after.dv01,'CNY_PER_1BP',2) }}</dd></div>
+ </dl>
  <p v-if="result.after.cost_reason">成本收益率不可评估：{{ trialReason(result.after.cost_reason) }}</p>
- <p>拟买入总支出 {{ amount(result.purchase_total,'CNY',2) }}；拟卖出实收 {{ amount(result.sale_total,'CNY',2) }}；保留现金 {{ amount(result.cash_after,'CNY',2) }}。</p>
+ <details><summary>调整前后明细</summary><div class="table-scroll"><table><thead><tr><th>指标</th><th>调整前</th><th>调整后</th></tr></thead><tbody><tr v-for="field in fields" :key="field.key"><td>{{ field.label }}</td><td>{{ amount(result.before[field.key],field.unit,2) }}</td><td>{{ amount(result.after[field.key],field.unit,2) }}</td></tr>
+ <tr v-if="result.mode==='RIDE'"><td>市场组合YTM</td><td>{{ amount(result.before.market_ytm,'DECIMAL_RATE',2) }}</td><td>{{ amount(result.after.market_ytm,'DECIMAL_RATE',2) }}</td></tr></tbody></table></div>
+ <p>拟买入总支出 {{ amount(result.purchase_total,'CNY',2) }}；拟卖出实收 {{ amount(result.sale_total,'CNY',2) }}；保留现金 {{ amount(result.cash_after,'CNY',2) }}。</p></details>
  <template v-if="result.scenario"><h3>持有至 {{ result.scenario.end }} 的情景比较</h3>
  <p v-if="result.scenario.state!=='READY'">情景不可评估：{{ trialReason(result.scenario.reason) }}</p>
  <div v-else class="table-scroll"><table><thead><tr><th>路径</th><th>期末合计</th><th>同起始资金净收益率</th></tr></thead><tbody><tr><td>继续持有</td><td>{{ amount(result.scenario.hold_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.hold_net_return,'fraction',2) }}</td></tr><tr><td>卖旧买新</td><td>{{ amount(result.scenario.switched_terminal,'CNY',2) }}</td><td>{{ amount(result.scenario.switched_net_return,'fraction',2) }}</td></tr></tbody></table><p>调仓相对收益差 {{ amount(result.scenario.excess_profit,'CNY',2) }}。</p></div>
  </template>
  </section>
 </section></template>
+<style scoped>
+.bond-trial .primary-button { width: auto; margin: 0; padding: 8px 14px; background: var(--pam-accent); }
+.trial-result { margin-top: 16px; border-top: 1px solid var(--pam-border); padding-top: 16px; }
+.trial-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr)); gap: 14px; }
+.trial-metrics dt { color: var(--pam-muted); font-size: 12px; }
+.trial-metrics dd { margin: 4px 0 0; font: 20px/1.35 var(--investment-number); }
+.trial-result summary { cursor: pointer; }
+.trial-result .table-scroll table { min-width: 0; }
+.trial-context, .order-tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; }
+.trial-context { color: var(--pam-muted); font-size: 12px; }
+.trial-order { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 13px 17px; }
+.trial-order .read-controls.buy-order { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; gap: 8px 17px; align-items: start; }
+.order-tools { grid-column: 1 / -1; color: var(--pam-muted); }
+.order-tools button { margin-left: auto; }
+.trial-context button, .order-tools button { border: 0; background: transparent; color: var(--pam-accent); padding: 4px 0; }
+@media (max-width: 800px) {
+  .trial-order, .trial-order .read-controls.buy-order { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trial-order .read-controls.buy-order { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .trial-order, .trial-order .read-controls.buy-order { grid-template-columns: minmax(0, 1fr); }
+}
+</style>

@@ -10,7 +10,7 @@ test('cash calibration isolates keyboard focus and safely returns to its entry a
  const dialog=page.getByRole('dialog',{name:'余额校对'}),date=dialog.locator('input[type=date]'),amount=dialog.locator('[data-account-amount]'),close=dialog.getByRole('button',{name:'关闭',exact:true})
  await expect(date).toBeFocused()
  expect(await entry.evaluate(element=>!!element.closest('[inert]'))).toBe(true)
- await close.focus();await page.keyboard.press('Shift+Tab');await expect(amount).toBeFocused()
+ await close.focus();await page.keyboard.press('Shift+Tab');await expect(dialog.locator('[data-salary-status="arrived"]')).toBeFocused()
  await page.keyboard.press('Tab');await expect(close).toBeFocused()
  for(let index=0;index<12;index++){
   await page.keyboard.press('Tab')
@@ -37,6 +37,8 @@ test('cash calibration blocks Escape for an unknown result and retries the exact
  await page.goto('/cash');await page.getByRole('button',{name:'余额校对',exact:true}).click()
  const dialog=page.getByRole('dialog',{name:'余额校对'})
  await dialog.getByLabel('未到账',{exact:true}).check();await dialog.locator('[data-account-amount]').fill('222.22')
+ await dialog.getByRole('button',{name:'预览校对',exact:true}).click()
+ await expect(dialog.locator('[data-calibration-preview]')).toContainText('222.22 元')
  await dialog.getByRole('button',{name:'确认校对',exact:true}).click()
  await expect(dialog.getByRole('status')).toContainText('保存结果待核对')
  await page.keyboard.press('Escape');await expect(dialog).toBeVisible();await expect(dialog.getByRole('button',{name:'关闭',exact:true})).toBeDisabled()

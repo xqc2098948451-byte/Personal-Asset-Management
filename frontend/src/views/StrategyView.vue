@@ -66,7 +66,7 @@ async function focusField(path:string) {
   else tab.value='allocation'
   await nextTick()
   const field=form.value?.querySelector<HTMLElement>(`[data-strategy-field="${path}"]`)
-  field?.querySelector<HTMLButtonElement>('button')?.click();await nextTick();field?.querySelector<HTMLElement>('input,select,button')?.focus()
+  field?.querySelector<HTMLElement>('input,select')?.focus()
 }
 const status = computed(()=>state.recovery?'保存结果待确认':state.pending?'保存中…':Object.keys(errors.value).length?'需检查输入':model.dirtyCount.value?'填写中…':state.saved?'已自动保存':'参数已应用')
 onMounted(()=>model.load())

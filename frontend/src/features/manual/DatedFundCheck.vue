@@ -53,11 +53,11 @@ function useRecord(row: Decoded<typeof wire>['records'][number]) {
       <p v-if="data.mode === 'HISTORICAL'">保存本日校对证据，当前持仓继续使用较新的确认。</p>
       <p>模拟基线 {{ data.baseline_date ?? '未知' }} · 当日单位净值 {{ data.day_nav?.value ?? '未知' }}</p>
       <p v-if="data.plan">当日计划 {{ data.plan.amount.value }} 元 · {{ data.plan.effective_date }} 生效 · {{ data.plan.active ? '启用' : '停用' }}</p>
-      <table><thead><tr><th>指标</th><th>模拟值</th><th>实际值</th><th>差额（实际 − 模拟）</th></tr></thead>
+      <div class="check-table"><table><thead><tr><th>指标</th><th>模拟值</th><th>实际值</th><th>差额（实际 − 模拟）</th></tr></thead>
         <tbody><tr v-for="field in fields" :key="field.key"><th scope="row">{{ field.title }}（{{ field.unit === 'CNY' ? '元' : '份' }}）</th>
           <td>{{ shown ? shown[field.key].expected ?? '未知' : data.prediction.expected[field.key] ?? '未知' }}</td>
           <td>{{ shown?.[field.key].reported ?? '未知' }}</td><td>{{ shown?.[field.key].difference ?? '未知' }}</td></tr></tbody>
-      </table>
+      </table></div>
       <p v-for="reason in data.prediction.reasons" :key="reason">{{ checkReasons[reason] ?? '计算依据尚不完整' }}</p>
       <details v-if="data.prediction.applications.length"><summary>模拟申购明细（{{ data.prediction.applications.length }}）</summary>
         <ul><li v-for="a in data.prediction.applications" :key="a.date">{{ a.date }} · {{ a.amount }} 元 · 预计确认 {{ a.confirmation.expected_confirmation_date ?? '未知' }}</li></ul></details>
@@ -69,3 +69,11 @@ function useRecord(row: Decoded<typeof wire>['records'][number]) {
     </template>
   </section>
 </template>
+<style scoped>
+.manual-fund-check { border-top: 1px solid var(--pam-border); margin-top: 16px; padding-top: 8px; }
+.check-table { overflow-x: auto; }
+.check-table table { width: 100%; min-width: 0; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.check-table th, .check-table td { border-bottom: 1px solid var(--pam-border); padding: 8px 5px; text-align: right; overflow-wrap: anywhere; }
+.check-table thead th { white-space: normal; }
+.check-table th:first-child { text-align: left; }
+</style>

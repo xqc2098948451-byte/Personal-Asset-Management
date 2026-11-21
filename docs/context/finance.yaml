@@ -44,13 +44,14 @@
     {
       "id": "cash-facts",
       "status": "IMPLEMENTED",
-      "summary": "余额校对使用明确业务日期与当月工资已包含/尚未包含状态，未知不自动认作已到账；日期不早于上次且不晚于今天，跨月重置工资状态。正式原子命令建立账户修订、差额现金事件及财务状态，不改旧事实。定投模拟先扣现金，确认/取消仅处理一次；不要求另填手动收支。 UI会区分账户校对快照与账本可用现金；差异只提示完整校对，不自动摊分或改历史。 同时核对多个既有账户，保存实际明细；可用现金取账面合计减本月尚未扣除的固定支出和定投。同笔支出依关联流水或余额校对证据去重，缺依据显示未知。",
+      "summary": "余额校对使用明确业务日期与当月工资已包含/尚未包含状态，未知不自动认作已到账；日期不早于上次且不晚于今天，跨月重置工资状态。正式原子命令建立账户修订、差额现金事件及财务状态，不改旧事实。定投模拟先扣现金，确认/取消仅处理一次；不要求另填手动收支。 UI会区分账户校对快照与账本可用现金；差异只提示完整校对，不自动摊分或改历史。 同时核对多个既有账户，保存实际明细；可用现金取账面合计减本月尚未扣除的固定支出和定投。同笔支出依关联流水或余额校对证据去重，缺依据显示未知。 逐账户展示账面、实际和差额，预览后确认。",
       "refs": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md",
-        "backend/pam/accounts/monthly_expenses.py"
+        "backend/pam/accounts/monthly_expenses.py",
+        "docs/evidence/nine-pages-v12-20261121.json"
       ]
     },
     {
@@ -140,12 +141,13 @@
     {
       "id": "report-comparison",
       "status": "IMPLEMENTED",
-      "summary": "标普/纳指人民币份额以同期国内净增长减去汇率折算后的VOO/QQQM NAV总回报。红利按各跟踪指数和共同基准比较。完整期间未覆盖和报告版式待解析分别留证，有效份额独立发布。黄金按合同披露的基准收益率和统一Au99.99人民币收盘收益率分别计算百分点差；共同基准用于横向相对表现，跨标的不能据此评定跟踪准确度。最新已取得季度/年度各一期，缺数据明确标注。 月度、半年度和年度比较只取所属账户且在报告冻结时已有的期初、期末原件，列示四类资产、现金流与余额差额。未归因的市值变化单列；缺资料不填零。",
+      "summary": "标普/纳指人民币份额以同期国内净增长减去汇率折算后的VOO/QQQM NAV总回报。红利按各跟踪指数和共同基准比较。完整期间未覆盖和报告版式待解析分别留证，有效份额独立发布。黄金按合同披露的基准收益率和统一Au99.99人民币收盘收益率分别计算百分点差；共同基准用于横向相对表现，跨标的不能据此评定跟踪准确度。最新已取得季度/年度各一期，缺数据明确标注。 月度、半年度和年度比较只取所属账户且在报告冻结时已有的期初、期末原件，列示四类资产、现金流与余额差额。未归因的市值变化单列；缺资料不填零。 半年与年度评价列示期末占比，月报直接展示资产、资金及可用项目明细。 现金账户明细取最近校对业务日；与期末现金账本分别列示。",
       "refs": [
         "backend/pam/market/fund_return_bundle.py",
         "backend/pam/market/dividend_return_store.py",
         "backend/pam/market/gold_store.py",
-        "backend/pam/history/period_review.py"
+        "backend/pam/history/period_review.py",
+        "docs/evidence/nine-pages-v12-20261121.json"
       ]
     },
     {
@@ -202,12 +204,13 @@
     {
       "id": "strategy-autosave-defaults",
       "status": "IMPLEMENTED",
-      "summary": "参数900ms有效草稿自动预览/保存；非法目标范围或权重和保留草稿与上一生效配置，未知写入结果仅原幂等请求可重试。保守默认仅新建/显式恢复：股20–30/债50–60/金0–10/现金10–20%，容忍2pp；股票子类45–55/10–20/30–40%，容忍3pp；独立目标久期2，范围1–3容忍.25年，YTM容忍.2pp。",
+      "summary": "参数900ms有效草稿自动预览/保存；非法目标范围或权重和保留草稿与上一生效配置，未知写入结果仅原幂等请求可重试。保守默认仅新建/显式恢复：股20–30/债50–60/金0–10/现金10–20%，容忍2pp；股票子类45–55/10–20/30–40%，容忍3pp；独立目标久期2，范围1–3容忍.25年，YTM容忍.2pp。 收支预测展示计划工资减本月固定开支及剩余定投。缺少必要输入时保留未知。 预览返回前改成非法输入会废弃旧预览。",
       "refs": [
         "backend/pam/strategy/schema.py",
         "frontend/src/features/strategy/model.ts",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md"
+        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
+        "docs/evidence/nine-pages-v12-20261121.json"
       ]
     },
     {

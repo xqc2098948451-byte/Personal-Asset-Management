@@ -105,6 +105,7 @@ describe('gold pool readonly contract and presentation', () => {
     const report = sample.rows.find(row => row.code === '161116')!.comparison.report
     expect(cells[2]!.get('a').attributes('href')).toBe(report.source!.url)
     expect(cells[2]!.text()).not.toContain(report.benchmark_name)
+    expect(w.text()).not.toMatch(/共同基准为上金所|两项偏差单位为百分点/)
     expect(w.get('tbody').text()).not.toContain('查看费率')
     expect(w.get('tbody td.numeric').text()).toContain('%')
     expect(w.findAll('tbody tr')).toHaveLength(1)

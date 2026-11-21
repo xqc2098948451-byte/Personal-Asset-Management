@@ -125,7 +125,7 @@ async function save(){
 <button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load(ready)">刷新基线</button>
 </form></dialog><p v-if="message && !open" role="status">{{ message }}</p></template>
 <style scoped>
-.budget-dialog { width: min(34rem, calc(100% - 24px)); max-height: 88dvh; overflow: auto; background: var(--pam-page); color: var(--pam-text); border: 1px solid var(--pam-border); border-radius: 6px; padding: 20px; }
+.budget-dialog { box-sizing:border-box; margin:0 0 0 auto; width:min(100%,490px); max-width:none; height:100dvh; max-height:none; padding:26px; overflow:auto; background:var(--pam-surface); color:var(--pam-text); border:0; border-left:1px solid var(--pam-border); border-radius:0; }
 .budget-dialog::backdrop { background: rgb(30 38 32 / 32%); }
 .budget-dialog h2 { margin: 0 0 14px; font-size: 18px; }
 .budget-dialog fieldset { min-width: 0; border: 0; margin: 0 0 12px; padding: 0; }

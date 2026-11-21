@@ -26,6 +26,25 @@ describe('temporary bond portfolio trial',()=>{
   expect((wrapper.get('[data-test="trial-mode"]').element as HTMLSelectElement).value).toBe('EMPTY')
   wrapper.unmount()
  })
+ it('shows returned portfolio metrics above the detailed before-and-after table', async () => {
+  const baseline = { cost: '1000', market_value: '998', cost_xirr: '0.018', cost_reason: null, duration: '3', dv01: '9' }
+  const after = { ...baseline, cost_xirr: null, cost_reason: 'SETTLEMENT_DATE_MISSING', duration: '3.54', dv01: '12.34' }
+  const request = vi.fn().mockResolvedValueOnce({ data: context }).mockResolvedValueOnce({ data: {
+    mode: 'EMPTY', as_of: context.as_of, benchmark: '0.0208', before: baseline, after, purchase_total: '100',
+    sale_total: '0', cash_after: '0', basis: context.basis, scenario: null,
+  } })
+  const wrapper = mount(BondPortfolioTrial, { props: { transport: { request }, active: true } })
+  await flushPromises()
+  await wrapper.get('[data-test="trial-mode"]').setValue('EMPTY')
+  await wrapper.get('[data-test="trial-code"]').setValue('T')
+  await wrapper.get('.read-controls input[inputmode="decimal"]').setValue('1')
+  await wrapper.get('[data-test="trial-calculate"]').trigger('click'); await flushPromises()
+  const result = wrapper.get('.trial-result')
+  expect(result.findAll('dl dd').map(row => row.text())).toEqual(['未提供', '2.08 %', '3.54 年', '12.34 元 / 1bp'])
+  expect(result.text()).toContain('成本收益率不可评估')
+  expect(result.get('details').text()).toContain('1.80 %')
+  wrapper.unmount()
+ })
  it('resolves a manually entered sale against held and quoted codes', async () => {
   const request = vi.fn().mockResolvedValue({data: {...context, holdings: [...context.holdings, {code:'STALE',units:'2'}]}})
   const wrapper = mount(BondPortfolioTrial, {props:{transport:{request},active:true}})

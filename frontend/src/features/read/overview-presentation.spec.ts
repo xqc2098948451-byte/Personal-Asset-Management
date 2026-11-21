@@ -24,6 +24,7 @@ describe('overview attention and compact presentation', () => {
     const titles = w.findAll('h2').map(node => node.text())
     expect(titles.slice(0, 5)).toEqual(['净资产', '资产走势', '战略配置', '需要关注', '长期目标进度'])
     expect(w.get('.attention-card').findAll('article h3').map(node => node.text())).toEqual(['资产配置', '债券久期', '收益', '偿债覆盖'])
+    expect(w.findAll('.strategic-table tbody th').map(cell => cell.text())).toEqual(['股票', '债券', '黄金', '现金'])
     const periods = w.get('[aria-label="走势区间"]').findAll('button')
     expect(periods.map(node => node.attributes('aria-pressed'))).toEqual(['false', 'true', 'false'])
     await periods[2]!.trigger('click')

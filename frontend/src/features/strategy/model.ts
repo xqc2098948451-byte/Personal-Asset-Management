@@ -182,7 +182,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   }
   const changedPaths = computed(() => state.current && state.draft ? differences(state.current.configuration, state.draft) : [])
   const dirtyCount = computed(() => changedPaths.value.length)
-  let signature = '', idempotencyKey = ''
+  let signature = '', idempotencyKey = '', previewRevision = 0
   let validationAttempted = false
   let timer: ReturnType<typeof setTimeout> | undefined
   let disposed = false
@@ -213,7 +213,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
   const remember = () => {
     if (state.draft && state.current) draftMemory.set('strategy', copy({ candidate: state.draft, base_version: state.current.id, conflicts:state.conflicts, fieldErrors:state.fieldErrors }))
   }
-  const invalidate = () => { state.preview = null; state.confirmed = false; state.saved = null; signature = ''; idempotencyKey = '' }
+  const invalidate = () => { previewRevision++; state.preview = null; state.confirmed = false; state.saved = null; signature = ''; idempotencyKey = '' }
   const clearIntent = () => {
     originalIntent = null; state.recovery = false; state.recoveryReady = false; draftMemory.delete('strategy-original-intent')
   }
@@ -334,22 +334,25 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     }
   }
   async function previewChanges() {
-    if (state.recovery || state.pending || !state.current || !state.draft) return
+    if (disposed || state.recovery || state.pending || !state.current || !state.draft) return
     invalidate(); validationAttempted = true; validateDraft()
     if (Object.keys(state.validationErrors).length) {
       state.error = `配置校验未通过：有 ${Object.keys(state.validationErrors).length} 个字段需要修改。点击下方提示可定位；草稿已保留，未保存。`
       remember(); return
     }
-    invalidate(); state.pending = true; state.error = ''; state.notice = ''
+    state.pending = true; state.error = ''; state.notice = ''
+    const revision = previewRevision
     const requested = copy(state.draft), captured = JSON.stringify(requested), base = state.current.id, baseGeneration = state.generation, before = copy(state.current.configuration)
     try {
       const envelope = object(await client.request(ROOT + 'preview/', { method: 'POST',
         body: { candidate: copy(requested), base_version: base, base_generation: baseGeneration } }))
+      if (disposed || revision !== previewRevision) return
       const preview = parsePreview(envelope.data, before, requested)
       assert(preview.base_version === base && preview.base_generation === baseGeneration)
       if (JSON.stringify(state.draft) !== captured) { state.notice = '草稿已改变，请重新预览。'; return }
       state.preview = preview; signature = captured; idempotencyKey = key(); remember()
     } catch (error) {
+      if (disposed || revision !== previewRevision) return
       state.error = errorText(error)
       if (error instanceof ApiError && error.status === 409) {
         try { await currentRead(true) } catch { /* Preserve the draft and original failure. */ }
@@ -370,7 +373,7 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
       const newerDraft = !sameCandidate(state.draft!, operation.body.candidate) || Object.values(state.fieldErrors).some(Boolean)
       invalidate(); state.saved = saved; state.current = saved
       if (!newerDraft) { draftMemory.delete('strategy'); state.draft = copy(saved.configuration) }
-      try { await currentRead(true); if (!newerDraft) draftMemory.delete('strategy') }
+      try { await currentRead(true); if (!dirtyCount.value && !Object.values(state.fieldErrors).some(Boolean)) draftMemory.delete('strategy') }
       catch { state.notice = '版本已保存，列表刷新未完成；可查询当前版本。' }
     } catch (error) {
       invalidate(); state.error = errorText(error); remember()
@@ -385,7 +388,9 @@ export function createStrategyModel(client: ApiClient, options: { now?: () => nu
     } finally { state.pending = false; if (!state.error) schedule() }
   }
   async function save() {
-    if (state.recovery || state.pending || !state.preview || !state.confirmed || !state.draft) return
+    if (disposed || state.recovery || state.pending || !state.preview || !state.confirmed || !state.draft) return
+    validateDraft()
+    if (Object.keys(state.validationErrors).length) { invalidate(); remember(); return }
     if (JSON.stringify(state.draft) !== signature || now() >= state.preview.expires_at * 1000) {
       invalidate(); state.error = '内容或预览已失效，请重新预览。'; remember(); return
     }

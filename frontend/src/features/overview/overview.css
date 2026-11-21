@@ -29,7 +29,7 @@
 .trend-periods button[aria-pressed=true] { color: var(--ink); font-weight: 700; background: #fff; border-color: var(--line); }
 .compact-trend { margin-top: 8px; background: transparent; box-shadow: none; border: 0; padding: 0; }
 .compact-trend :deep(> h2), .compact-trend :deep(> p) { display: none; }
-.compact-trend :deep(.chart-canvas), .trend-empty { height: 204px; }
+.compact-trend :deep(.chart-canvas) { height: 204px; }
 .trend-panel .read-note { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
 .allocation-bar { height: 8px; border-radius: 2px; margin: 17px 0 8px; display: flex; gap: 2px; overflow: hidden; background: #e7e9e3; }
 .overview-page .strategic-table { width: 100%; min-width: 0; table-layout: auto; margin: 0; font-size: 14px; line-height: 1.55; }
@@ -38,7 +38,7 @@
 .strategic-table tbody tr { border-top: 1px solid var(--line); }
 .overview-page .strategic-table .numeric { width: auto; text-align: right; }
 .strategic-table td { font-family: var(--number); font-variant-numeric: tabular-nums; }
-.strategic-table a { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); white-space: nowrap; text-decoration: none; }
+.strategic-table a { display: flex; align-items: center; gap: 8px; color: var(--ink); white-space: nowrap; text-decoration: none; }
 .strategic-table a:hover, .issue-title a:hover { text-decoration: underline; }
 .strategic-table i { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
 .attention-card { position: relative; border-top: 1px solid var(--line); padding: 18px 0 20px; }
