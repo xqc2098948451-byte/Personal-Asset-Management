@@ -402,7 +402,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-21",
-    "summary": "诊断界面097a1ddd已发布试运行。",
+    "summary": "监控三分区e5695a6e已发布试运行。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -572,7 +572,7 @@
       "frontend": "3b25b4c6ce5bbd8ec762ca124fc80bd4873763c2a1e2e5f9105053006d4d15d7",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "fe195c37f16554274e08c7946d3fb6c0fff9482b2543bd889a72f4a379575cce"
+      "references": "41f5e42227d35d261390aa19741ed472667e4f457ffd799c8b51e5dbc3940b23"
     }
   }
 }
