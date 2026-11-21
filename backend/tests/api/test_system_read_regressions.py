@@ -1,11 +1,13 @@
 """Operational GETs do not reserve the writer or misclassify cursor audit rows."""
 from contextlib import closing
-from datetime import timedelta
+from datetime import date, timedelta
 import sqlite3
+from uuid import UUID
 
 import pytest
 from django.db import connection
 from django.test import RequestFactory
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from pam.api.system import system_get
@@ -94,3 +96,52 @@ def test_reader_failure_restores_existing_query_only_mode(system_env):
     finally:
         with connection.cursor() as cursor:
             cursor.execute('PRAGMA query_only=OFF')
+
+
+def test_health_reads_ledger_heads_in_a_bounded_query_count(system_env):
+    from pam.api.system_health import _sources
+    from pam.market.models import MarketSource, SourceRefreshAttempt, SourceRefreshPolicy, SourceValidationRecord
+
+    first = system_env['source']
+    def source(identifier, version):
+        spec = {**first.spec, 'identifier': identifier, 'version': version}
+        return MarketSource.objects.create(identifier=identifier, version=version, spec=spec)
+
+    now = timezone.now()
+    second = source(first.identifier, 'v2')
+    SourceValidationRecord.objects.create(source=first, recorded_at=now - timedelta(days=1),
+        access_success=True, parse_success=True, new_data_date=date(2026, 9, 30))
+    policy = SourceRefreshPolicy.objects.get(pk='fund_refresh')
+    for number, outcome in ((1, 'NETWORK'), (2, 'OK')):
+        SourceRefreshAttempt.objects.create(opportunity_id=UUID(int=number), policy=policy, policy_version=1,
+            profile_id='synthetic-v1', profile_version='v1', source_id=first.identifier, host_id='fixture',
+            local_date=now.date(), local_hour=number, reserved_at=now, claimed_at=now,
+            phase='COMPLETED', outcome=outcome)
+    for number, success in ((1, True), (2, False)):
+        SourceValidationRecord.objects.create(id=UUID(int=number), source=second, recorded_at=now,
+            access_success=True, parse_success=success)
+
+    with CaptureQueriesContext(connection) as few:
+        original = _sources()
+    for i in range(8):
+        source(f'fixture-{i}', 'v1')
+    with CaptureQueriesContext(connection) as many:
+        expanded = _sources()
+    assert len(many) <= len(few) + 1
+    assert len(many) <= 15
+    matching = [r for r in expanded if r['identifier'] == first.identifier]
+    assert matching == [r for r in original if r['identifier'] == first.identifier]
+    assert [r['version'] for r in matching] == ['v1', 'v2']
+    assert [(r['last_outcome'], r['evidence_scope'], r['last_success_data_date']) for r in matching] == [
+        ('OK', 'SOURCE_IDENTIFIER', date(2026, 9, 30)), ('PARSE_FAILED', 'MARKET_SOURCE_REVISION', None)]
+    assert matching[1]['validation_record']['record_id'] == str(UUID(int=2))
+    assert all(r['enabled'] is False for r in matching)
+    assert all(r['enabled'] is None for r in expanded if r['identifier'].startswith('fixture-'))
+
+    other = SourceRefreshPolicy.objects.create(policy_id='fixture-enabled', enabled=True)
+    SourceRefreshAttempt.objects.create(policy=other, policy_version=1, profile_id='synthetic-v1',
+        profile_version='v1', source_id=first.identifier, host_id='fixture', local_date=now.date(),
+        local_hour=1, reserved_at=now - timedelta(days=1))
+    shared = [r for r in _sources() if r['identifier'] == first.identifier]
+    assert all(r['enabled'] is True for r in shared)
+    assert [r['last_outcome'] for r in shared] == ['OK', 'PARSE_FAILED']

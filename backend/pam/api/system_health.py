@@ -7,7 +7,8 @@ import sqlite3
 from typing import TypedDict
 from contextvars import ContextVar
 
-from django.db.models import Max
+from django.db.models import F, Max, Window
+from django.db.models.functions import RowNumber
 from django.conf import settings
 from django.utils import timezone
 
@@ -17,9 +18,8 @@ from pam.core.models import SystemState
 from pam.history.models import MonthlySnapshot
 from pam.jobs import health as job_health
 from pam.jobs.models import JobDefinition, JobRun, MaintenanceRecord, SchedulerLease, SchedulerHeartbeat, STATUSES as JOB_STATUSES
-from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshState,
+from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, SourceRefreshPolicy, SourceRefreshState,
     BondQuoteRefreshState, BondQuoteSnapshot, MarketState, SourceValidationRecord)
-from pam.market.observations import last_success_data_date as recorded_business_date
 from .system_retention import retention_health, storage_health
 
 _collection_evidence=ContextVar('system_collection_evidence',default=None)
@@ -119,20 +119,53 @@ def _collection_source_ids():
     return result
 
 
+def _latest_by_source(records, time_field):
+    ranked = records.annotate(ledger_rank=Window(expression=RowNumber(), partition_by=F('source_id'),
+        order_by=[F(time_field).desc(), F('pk').desc()])).filter(ledger_rank=1)
+    return {record.source_id: record for record in ranked}
+
+
+def _maximum_source_dates(records, field):
+    return dict(records.values('source_id').annotate(latest_date=Max(field)).values_list('source_id', 'latest_date'))
+
+
 def _sources():
+    from pam.market.official_profiles import registered_profile
+
     result = []
     collection_ids = _collection_source_ids()
+    # Transport attempts belong to a source identifier shared by revisions.
+    # Quote/validation evidence and accepted business dates belong to the exact revision.
+    identifiers = MarketSource.objects.values('identifier')
+    attempts = SourceRefreshAttempt.objects.filter(source_id__in=identifiers)
+    latest_attempts = _latest_by_source(attempts.only('source_id', 'reserved_at', 'claimed_at', 'phase', 'outcome'),
+        'reserved_at')
+    validation_records = SourceValidationRecord.objects.all()
+    latest_validations = _latest_by_source(validation_records.only('source_id', 'recorded_at', 'access_success',
+        'parse_success', 'new_data_date', 'validation_status'), 'recorded_at')
+    quotes = {r.source_id: r for r in BondQuoteRefreshState.objects.only('source_id', 'attempted_at', 'outcome')}
+    refreshes = {r.identifier: r for r in SourceRefreshState.objects.filter(scope='source', identifier__in=identifiers)
+        .only('identifier', 'payload', 'status')}
+    observation_days = _maximum_source_dates(Observation.objects.all(), 'as_of_date')
+    published_quote_days = _maximum_source_dates(BondQuoteSnapshot.objects.filter(bondquotepublication__isnull=False),
+        'quote_date')
+    validation_days = _maximum_source_dates(validation_records.filter(new_data_date__isnull=False), 'new_data_date')
+    policy_enabled = {}
+    for identifier, enabled in attempts.values_list('source_id', 'policy__enabled').distinct():
+        policy_enabled[identifier] = policy_enabled.get(identifier, False) or enabled
+    profile = registered_profile('CHINABOND_ABC_0002')
+    profile_enabled = SourceRefreshPolicy.objects.filter(pk=profile.policy_id, enabled=True).exists()
+    policy_enabled[profile.source_id] = policy_enabled.get(profile.source_id, False) or profile_enabled
+
     for source in MarketSource.objects.only('id', 'identifier', 'version', 'validation_status').order_by('identifier', 'version', 'id'):
-        attempt = SourceRefreshAttempt.objects.filter(source_id=source.identifier).order_by('-reserved_at', '-opportunity_id').first()
-        quote = BondQuoteRefreshState.objects.filter(source=source).first()
-        refresh = SourceRefreshState.objects.filter(scope='source', identifier=source.identifier).first()
-        validation = SourceValidationRecord.objects.filter(source=source).only('id', 'recorded_at',
-            'access_success', 'parse_success', 'new_data_date', 'validation_status').order_by('-recorded_at', '-id').first()
-        day = Observation.objects.filter(source=source).aggregate(day=Max('as_of_date'))['day']
-        quote_day = BondQuoteSnapshot.objects.filter(source=source, bondquotepublication__isnull=False).aggregate(day=Max('quote_date'))['day']
+        attempt = latest_attempts.get(source.identifier)
+        quote = quotes.get(source.pk)
+        refresh = refreshes.get(source.identifier)
+        validation = latest_validations.get(source.pk)
         # Historical successful business-date evidence is independent of current
         # conflict/freshness and survives legal observation/body retention.
-        day = max((d for d in (day, quote_day, recorded_business_date(source.pk)) if d is not None), default=None)
+        days = (observation_days.get(source.pk), published_quote_days.get(source.pk), validation_days.get(source.pk))
+        day = max((d for d in days if d is not None), default=None)
         # Each ledger has its own evidence. A new reservation supersedes an older
         # completed transport outcome; HTTP success does not imply a publication.
         events = []
@@ -171,14 +204,7 @@ def _sources():
                 reason = outcome
             elif validation.new_data_date is None:
                 reason = 'PARSED_NO_NEW_DATA_DATE'
-        policies = list(SourceRefreshAttempt.objects.filter(source_id=source.identifier).values_list('policy_id', flat=True).distinct())
-        from pam.market.official_profiles import registered_profile
-        profile = registered_profile('CHINABOND_ABC_0002')
-        if source.identifier == profile.source_id:
-            policies.append(profile.policy_id)
-        from pam.market.models import SourceRefreshPolicy
-        enabled = (any(SourceRefreshPolicy.objects.filter(pk__in=policies).values_list('enabled', flat=True))
-            if policies else None)
+        enabled = policy_enabled.get(source.identifier)
         result.append(state(status, reason,
             source_id=str(source.pk), identifier=identity(source.identifier), version=identity(source.version),
             collection_source_id=collection_ids.get(source.identifier) or ('SOURCE06'

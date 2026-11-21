@@ -213,6 +213,22 @@ def _dividend_fee_month_complete(current,at,*,read_progress=True,allow_forward_d
     return bool(current)
 
 
+def _first_possible_fund_fee_recovery():
+    """Every healthy share needs an accepted summary with a rate and subscription terms."""
+    from django.db.models import Min
+    from pam.market.fund_fee_contracts import fee_codes
+    from pam.market.fund_product_summary_models import FundProductSummaryResult
+
+    codes = set(fee_codes())
+    results = FundProductSummaryResult.objects.filter(
+        status='SUCCEEDED', attempt__code__in=codes,
+        snapshot__payload__comprehensive_rate__isnull=False,
+        snapshot__payload__subscription__isnull=False,
+    ).exclude(snapshot__payload__comprehensive_rate=None).exclude(snapshot__payload__subscription=None)
+    first = dict(results.values_list('attempt__code').annotate(first_seen=Min('completed_at')))
+    return max(first.values()) if first and first.keys() == codes else None
+
+
 def _fee_recovery(lane,terminals,first_fault):
     """Find complete historical recovery, never a partial/no-op job alone.
 
@@ -220,6 +236,13 @@ def _fee_recovery(lane,terminals,first_fault):
     month/debt state. A new attempt cannot resurrect an already cleared fault.
     """
     candidates=terminals.filter(status='SUCCEEDED',scheduled_slot__gt=first_fault.scheduled_slot).order_by('-scheduled_slot','-id')
+    if lane == 'fund-fees':
+        # This lower bound can only rule out impossible rounds. Later candidates
+        # still undergo the complete check against evidence available at that time.
+        earliest = _first_possible_fund_fee_recovery()
+        if earliest is None:
+            return None, None
+        candidates = candidates.filter(finished_at__gte=earliest)
     uncertain=None
     for candidate in candidates:
         if lane=='fund-fees':

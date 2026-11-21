@@ -25,6 +25,63 @@ describe('independent monitor safety refresh', () => {
     } finally { wrapper.unmount() }
   })
 
+  it('keeps recorded tasks and their Beijing inspection date visible through expiry and recovery', async () => {
+    const payload = clone(wire.assets.health)
+    Object.assign(payload.data.collectors, { lanes: [{
+      lane: 'SP500', name: '标普 500 参考行情', frequency: 'INTRADAY', status: 'CHANGED', reason: null,
+      scheduled_slot: null, next_slot: null, business_date: '2026-11-19', checked_at: '2026-11-19T23:00:00Z',
+      today: { date: '2026-11-20', evaluated_at: '2026-11-19T23:05:44Z', phase: 'AFTER',
+        status: 'COMPLETED', window_start: null, window_end: null, next_start: null, continuing: false, reason: null },
+    }] })
+    payload.data.scheduler.status = 'HEALTHY'
+    payload.data.database.status = 'HEALTHY'
+    let expired = true
+    const normal = fixtureTransport()
+    const wrapper = mount(SettingsView, { props: { transport: { async request(path, options) {
+      if (path !== '/api/v1/system/health/') return normal.request(path, options)
+      return fixtureTransport({ [path]: { ...payload, display_snapshot: { schema_version: 1, scope: 'SYSTEM', state: expired ? 'STALE' : 'CURRENT',
+        generated_at: '2026-11-19T23:05:46Z', valid_until: new Date(Date.now() + (expired ? -5000 : 30000)).toISOString(),
+        version: 'synthetic', reason: expired ? 'DISPLAY_SAFETY_EVIDENCE_EXPIRED' : null } } }).request(path, options)
+    } } } })
+    try {
+      await flushPromises()
+      const tasks = wrapper.get('[aria-label="采集任务"]')
+      expect(tasks.text()).toContain('标普 500 参考行情')
+      expect(tasks.get('thead').text()).toContain('上次状态')
+      expect(wrapper.get('.monitor-dateline').text()).toContain('2026-11-20')
+      expect(wrapper.get('.monitor-stats').text()).toContain('07:05:44')
+      expect(wrapper.get('.monitor-stats').text()).not.toContain('运行中')
+      expired = false
+      await wrapper.get('[data-monitor-refresh]').trigger('click')
+      await flushPromises()
+      expect(tasks.text()).toContain('标普 500 参考行情')
+      expect(tasks.get('thead').text()).not.toContain('上次状态')
+      expect(wrapper.get('.monitor-stats').text()).toContain('运行中')
+    } finally { wrapper.unmount() }
+  })
+
+  it('uses the live scheduler overlay only until the first lease or safety deadline', async () => {
+    vi.useFakeTimers()
+    const clock = new Date('2026-11-21T01:00:00Z')
+    vi.setSystemTime(clock)
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.scheduler, { status: 'HEALTHY', observed_at: clock.toISOString(),
+      lease_expires_at: '2026-11-21T01:00:03Z', heartbeat_deadline_seconds: 15 })
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({
+      '/api/v1/system/health/': { ...health, display_snapshot: { schema_version: 1, scope: 'SYSTEM',
+        state: 'STALE', generated_at: '2026-11-21T00:54:00Z', valid_until: '2026-11-21T00:54:30Z',
+        reason: 'DISPLAY_SAFETY_EVIDENCE_EXPIRED', version: 'older', safety_checked_at: clock.toISOString(),
+        safety_valid_until: '2026-11-21T01:00:15Z' } },
+    }) } })
+    try {
+      await flushPromises()
+      const status = wrapper.get('.monitor-stats > div:first-child strong')
+      expect(status.text()).toBe('运行中')
+      await vi.advanceTimersByTimeAsync(3100)
+      expect(status.text()).toBe('待核验')
+    } finally { wrapper.unmount() }
+  })
+
   it('keeps health checks running while a financial auxiliary read hangs', async () => {
     vi.useFakeTimers()
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')

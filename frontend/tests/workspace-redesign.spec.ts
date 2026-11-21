@@ -48,7 +48,8 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
     await page.goto('/' + route)
     const main = page.getByRole('main')
     const heading = (name: string | RegExp) => main.getByRole('heading', { name, exact: true })
-    for (const { width, height, contentLeft } of workspaceViewports) {
+    const viewports = route === 'settings' ? [...workspaceViewports, { width: 1044, height: 871, contentLeft: 200 }] : workspaceViewports
+    for (const { width, height, contentLeft } of viewports) {
       await page.setViewportSize({ width, height })
       const mobile = width === 390
       const anchor = route === 'equity' ? heading('股票分类占比与目标')
@@ -98,9 +99,32 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
         await tasks.getByLabel('基金组', { exact: true }).selectOption('GOLD')
         await expect(table).not.toContainText('合成基金净值')
         await tasks.getByLabel('基金组', { exact: true }).selectOption('SP500')
-        await tasks.getByRole('button', { name: '查看详情' }).click()
-        await expect(table).toContainText('最近实际检查')
-        await tasks.getByRole('button', { name: '收起详情' }).click()
+        const group = tasks.getByRole('combobox', { name: '基金组' })
+        const frequency = tasks.getByRole('combobox', { name: '频率' })
+        const search = tasks.getByRole('searchbox')
+        const controls = await Promise.all([group, frequency, search].map(control => control.boundingBox()))
+        for (const [index, target] of [139, 204, 214].entries()) {
+          expect(Math.abs(controls[index]!.width - target)).toBeLessThan(4)
+        }
+        if (width === 941 || width === 1044) {
+          expect(controls[2]!.y).toBeGreaterThan(controls[0]!.y + controls[0]!.height)
+          expect((await table.boundingBox())!.y).toBeCloseTo(304, -1)
+        }
+        if (mobile) {
+          expect((await table.boundingBox())!.y).toBeCloseTo(454, -1)
+          expect((await table.locator('thead').boundingBox())!.height).toBeCloseTo(60, -1)
+          expect((await table.locator('thead th').first().boundingBox())!.width).toBeCloseTo(168, -1)
+        }
+        const action = tasks.getByRole('button', { name: /查看.*详情/ })
+        await action.click()
+        const details = page.getByRole('dialog', { name: '合成基金净值' })
+        await expect(details).toBeVisible()
+        await expect(details).toContainText('最近实际检查')
+        const drawer = await details.boundingBox()
+        expect(drawer!.x + drawer!.width).toBeCloseTo(width, 0)
+        await page.keyboard.press('Escape')
+        await expect(details).toBeHidden()
+        await expect(action).toBeFocused()
         await tasks.getByLabel('基金组', { exact: true }).selectOption('')
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)

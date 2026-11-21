@@ -29,7 +29,7 @@ export function useDisplaySnapshotReader(client: ReadTransport) {
   const clock = setInterval(() => { now.value = Date.now() }, 1000)
   onBeforeUnmount(() => clearInterval(clock))
   return {
-    metadata,
+    metadata, now,
     current: (path: string) => metadata.has(path) && (metadata.get(path) === null
       ? (legacyUntil.get(path) ?? 0) > now.value : snapshotCurrent(metadata.get(path)!, now.value)),
     async read<T>(path: string, decode: (value: unknown) => T): Promise<T> {

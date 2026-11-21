@@ -411,3 +411,17 @@ def test_read_does_not_hide_newer_verified_seed_behind_older_database_snapshot(a
     assert value['summary']['publication_date']=='2026-11-02'
     assert value['provenance']['origin']=='VERIFIED_PACKAGED'
     assert value['issue']=='EID_PRODUCT_SUMMARY_DB_BEHIND_VERIFIED_SEED'
+
+def test_historical_recovery_requires_stored_terms_for_every_admitted_share(active, monkeypatch):
+    from pam.api.collection_lane_health import _first_possible_fund_fee_recovery
+    from pam.market import fund_fee_contracts
+
+    env, clock = active
+    wire = Wire(clock)
+    assert run(active, wire)['succeeded'] == 1
+    assert _first_possible_fund_fee_recovery() is None
+    monkeypatch.setattr(fund_fee_contracts, 'fee_codes', lambda: (CODE,))
+    assert _first_possible_fund_fee_recovery() == clock[0]
+    clock[0] += timedelta(days=1)
+    assert run(active, wire)['succeeded'] == 1
+    assert _first_possible_fund_fee_recovery() == AT

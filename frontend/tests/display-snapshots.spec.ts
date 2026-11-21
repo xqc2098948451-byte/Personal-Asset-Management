@@ -16,6 +16,7 @@ test('expired backend projection keeps old diagnostics but cannot claim current 
   await expect(page.locator('[data-current-problems]')).toContainText('保护性停止')
   await expect(page.locator('[data-monitor-summary]')).toContainText('当前运行状态无法判断')
   const runtime = page.locator('[data-support]').filter({ hasText: '网页与 HTTPS' })
+  await page.locator('[data-monitor-diagnostics] > summary').click()
   await runtime.locator(':scope > summary').click()
   await expect(runtime).toContainText('停止状态未知')
   await expect(runtime.locator('[data-old-snapshot]')).toBeVisible()

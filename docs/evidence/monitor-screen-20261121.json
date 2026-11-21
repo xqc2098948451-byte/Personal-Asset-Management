@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-11-21",
+  "base": "e14a999a76062b1c28f7d9058c2c21ff53588326",
+  "implementation": "IMPLEMENTED",
+  "trial_release": "PENDING",
+  "comparison": {
+    "confirmed": "v12 #monitor",
+    "table_top_css_px": {
+      "941_expanded": 304,
+      "1044_collapsed": 261,
+      "390_mobile": 453.9
+    },
+    "normal_and_stale_same_geometry": true,
+    "access": "保护性停止直接可见，摘要异常数可打开列表；失效历史行有独立状态列标记。"
+  },
+  "before": {
+    "live_lanes": 22,
+    "lanes_with_receipts": 18,
+    "minimum_generation_seconds": 34.18,
+    "ttl_seconds": 30,
+    "read_only_pg_source_count": 588,
+    "source_records_order_and_values_equal": true,
+    "old_source_sql": 4704,
+    "new_source_sql": 16,
+    "old_source_seconds": 4.4087,
+    "new_source_seconds": 0.5319,
+    "historical_fee_checks_in_profile": 42
+  },
+  "verification": {
+    "component_tests": 33,
+    "browser_tests": 12,
+    "desktop_and_mobile_widths": [
+      390,
+      941,
+      1044,
+      1440
+    ],
+    "data": "浏览器核对使用合成数据。查询对照使用只读试运行库。",
+    "backend_windows": {
+      "system_read_api": 101,
+      "lane_and_calendar": 27,
+      "stored_fee_boundary": 1,
+      "platform_specific": "报价物理存储夹具要求 Linux；Windows 在夹具阶段终止。"
+    }
+  }
+}

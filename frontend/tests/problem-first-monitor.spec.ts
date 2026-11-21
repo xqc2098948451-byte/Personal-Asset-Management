@@ -80,6 +80,7 @@ test('monitor summary links to current problems and keeps disclosures open on re
 test('failed reread cannot keep the previous normal headline', async ({ page }) => {
   await installReads(page, fixtures(false)); await page.goto('/settings')
   await expect(page.locator('[data-monitor-summary]')).toContainText('当前已核实的项目运行正常')
+  await page.locator('[data-monitor-summary] a').click()
   await page.route('**/api/v1/system/health/', route => route.fulfill({ status: 503, json: { code: 'SYSTEM_HEALTH_UNAVAILABLE' } }))
   await page.locator('[data-monitor-refresh]').click()
   await expect(page.locator('[data-monitor-summary]')).toContainText('当前运行状态无法判断')

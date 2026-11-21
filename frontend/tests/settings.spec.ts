@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test'
 import { clone, wire } from './fixtures/read'
 
 async function expandSections(page: Page, titles: readonly string[]) {
+  await page.locator('[data-monitor-diagnostics] > summary').click()
   for (const summary of await page.locator('[data-support] > summary').all()) await summary.click()
   await expandEvidence(page, titles)
 }
@@ -44,6 +45,7 @@ test('WU038 retained partial progress uses frozen policy and real committed coun
   await expect(page.getByText('2024-10-20', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '检查点', exact: true })).toBeVisible()
   const problem = page.locator('[data-problem-root="retention"]')
+  await page.locator('[data-current-problems] > summary').click()
   await problem.locator(':scope > summary').click()
   await problem.getByText('技术依据', { exact: true }).click()
   await expect(problem.getByText('FENCE_LOST', { exact: true })).toBeVisible()
@@ -98,12 +100,12 @@ test('collection filters show the selected index receipt and weekly task on a na
   await installReads(page,{'/api/v1/system/health/':health})
   await page.goto('/settings')
   await assertViewport(page,320)
-  await page.locator('details > summary').filter({hasText:'采集计划'}).click()
+  await page.locator('[data-current-problems] > summary').click()
   const problems=page.locator('[data-current-problems]')
   await expect(problems).toContainText('标普公告')
   await expect(problems).not.toContainText('指数基金周资料')
   await expect(problems).not.toContainText('基金月度费率')
-  const table=page.getByRole('table').filter({hasText:'最近实际检查'})
+  const table=page.getByRole('region',{name:'采集任务'}).getByRole('table')
   await page.getByRole('combobox',{name:'频率',exact:true}).selectOption('DAILY')
   await page.getByRole('combobox',{name:'基金组',exact:true}).selectOption('NASDAQ100')
   await expect(table).toContainText('2026-11-18')

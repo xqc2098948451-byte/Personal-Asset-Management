@@ -56,6 +56,32 @@ describe('WU038 typed system health/settings', () => {
     expect(tasks.get('table').text()).not.toContain('标普指数')
     w.unmount()
   })
+  it('keeps cadence, source search and filtered receipt count in agreement', async () => {
+    const health = clone(wire.assets.health)
+    const row = { scheduled_slot: null, checked_at: null, next_slot: null, reason: null, business_date: null, groups: [], status: 'PENDING' }
+    Object.assign(health.data.collectors, { lanes: [
+      { ...row, lane: 'SP500', name: '指数行情', frequency: 'INTRADAY' },
+      { ...row, lane: 'abc-bond', name: '柜台报价', frequency: 'INTRADAY' },
+      { ...row, lane: 'calendar', name: '官方日历', frequency: 'INTRADAY' },
+      { ...row, lane: 'fund-announcements-SP500', name: '公告记录', frequency: 'DAILY', groups: ['SP500'], round_checked: 2, round_expected: 4 },
+    ] })
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
+    await flushPromises()
+    const tasks = wrapper.get('[aria-label="采集任务"]')
+    const frequency = tasks.get('select[aria-label="频率"]')
+    await frequency.setValue('HOURLY')
+    expect(tasks.get('table').text()).toContain('农行柜台 09:30–17:30')
+    expect(tasks.get('table').text()).not.toContain('指数行情')
+    expect(tasks.get('[role="status"]').text()).toContain('1 / 1')
+    await frequency.setValue('CALENDAR')
+    expect(tasks.get('table').text()).toContain('按来源周期 · 交易日历')
+    await frequency.setValue('')
+    await tasks.get('input[type=search]').setValue('证监会基金披露')
+    expect(tasks.get('table').text()).toContain('本轮已检查 2 / 4 份额')
+    expect(tasks.get('[role="status"]').text()).toContain('1 / 4')
+    expect(tasks.get('table').text()).not.toContain('柜台报价')
+    wrapper.unmount()
+  })
   it('shows retained curve data and the rejected tenor separately from the complete benchmark date', async () => {
     const health = clone(wire.assets.health)
     Object.assign(health.data.collectors, { weighted_yield: { status: 'DEGRADED', reason: 'YIELD_COLLECTION_FAILED',

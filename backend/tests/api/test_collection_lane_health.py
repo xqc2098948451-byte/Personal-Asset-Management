@@ -238,6 +238,7 @@ def test_full_fee_recovery_survives_next_running_round_but_new_failure_remains(s
         calls.append((at,read_progress))
         return dict(status='HEALTHY',reason=None) if at==recovered.finished_at else dict(
             status='PARTIAL',reason='EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE')
+    monkeypatch.setattr(collection_lane_health, '_first_possible_fund_fee_recovery', lambda: recovered.finished_at)
     monkeypatch.setattr(fund_product_summary_health,'product_summary_health',coverage)
     monkeypatch.setattr(dividend_data_store,'current_fee_payloads',lambda *_:{str(i):{'comprehensive_rate':'0.50'} for i in range(149)})
     monkeypatch.setattr(collection_lane_health,'_dividend_fee_month_complete',lambda current,at,read_progress=True,**kwargs:
@@ -371,3 +372,22 @@ def test_unknown_gold_calendar_and_unmapped_demand_do_not_hide_index_failure(str
     assert rows['fund-nav']['status']=='FAILED'
     assert rows['gold-nav']['reason']=='NAV_CALENDAR_UNKNOWN'
     assert rows['nav-unmapped']['reason']=='NAV_SOURCE_UNMAPPED'
+
+def test_fee_recovery_skips_rounds_before_any_possible_full_coverage(strategy_disk, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from pam.api import collection_lane_health, fund_product_summary_health
+    from pam.jobs.models import JobDefinition, JobRun
+
+    at = datetime(2026, 11, 10, 10, tzinfo=timezone.utc)
+    job = JobDefinition.objects.create(job_key='fund-product-summary-refresh', handler_key='fund-product-summary-refresh',
+                                       start_at=at, interval_seconds=3600)
+    fault = JobRun.objects.create(definition=job, scheduled_slot=at, config_version=1, status='FAILED',
+                                  started_at=at, finished_at=at, error_category='SOURCE_FETCH_FAILED')
+    for hour in range(1, 5):
+        slot = at + timedelta(hours=hour)
+        JobRun.objects.create(definition=job, scheduled_slot=slot, config_version=1, status='SUCCEEDED',
+                              started_at=slot, finished_at=slot + timedelta(minutes=1))
+    def cannot_recover(**kwargs):
+        pytest.fail('Repeated full historical check without any stored successful fund summaries')
+    monkeypatch.setattr(fund_product_summary_health, 'product_summary_health', cannot_recover)
+    assert collection_lane_health._fee_recovery('fund-fees', JobRun.objects.filter(definition=job), fault) == (None, None)
