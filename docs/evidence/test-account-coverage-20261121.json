@@ -1,0 +1,101 @@
+{
+  "checked_at": "2026-11-21T14:40:13+08:00",
+  "account_classification": "SYNTHETIC_ONLY",
+  "scope": "试运行既有测试账户；本次通过在役业务服务追加合成数据。",
+  "entry": "复用账户预览、签名确认、代次和幂等键；现金流水、账户校对与财务设置使用各自的正式命令。只读回查业务记录与服务端页面接口。",
+  "funds": {
+    "regular_checks": {
+      "equity": 2,
+      "gold": 1
+    },
+    "historical_equity_check": 1,
+    "comparison_states": [
+      "MATCH",
+      "DIFFERENCE",
+      "NOT_EVALUATED"
+    ],
+    "historical_check_preserved_current_revision": true,
+    "plans_after": 5,
+    "new_plans": [
+      "股票按开放日启用",
+      "黄金按自然日停用"
+    ],
+    "in_upcoming": 4
+  },
+  "bonds": {
+    "new_positions": [
+      "国债",
+      "国开债"
+    ],
+    "new_purchase_lots": 3,
+    "current_positions": 3,
+    "quote_source": "采用试运行库 11 月 20 日已发布报价作合成成本参照。"
+  },
+  "cash": {
+    "new_accounts": [
+      "测试1121·收支核对账户",
+      "测试1121·账面余额分配"
+    ],
+    "allocation": "将原账本尚未分配到存放位置的余额列为独立测试账户，再进行逐户校对。",
+    "accounts_checked": 5,
+    "nonzero_account_differences": 1,
+    "aggregate_matched_ledger": true,
+    "added_events": [
+      "合成收入",
+      "合成支出",
+      "多账户余额校对"
+    ],
+    "fixed_expenses": {
+      "new": 3,
+      "prior_retained": 1,
+      "cases": [
+        "部分支付，关联支出流水",
+        "尚未支付",
+        "已支付，由余额校对确认"
+      ]
+    },
+    "salary": "设置月工资预测和发薪日，本月工资尚未到账。"
+  },
+  "liabilities": {
+    "contracts": 5,
+    "types": [
+      "一次性还款",
+      "等额本息",
+      "等额本金",
+      "按月付息到期还本",
+      "合同逐期"
+    ],
+    "total_contractual_installments": 15,
+    "principal_and_schedules_replayed": true
+  },
+  "verification": {
+    "facts_generation": 48,
+    "natural_valuation_generation": 48,
+    "date": "2026-11-21",
+    "readback": [
+      "overview",
+      "equity",
+      "gold",
+      "bonds",
+      "cash",
+      "system/fund-checks",
+      "finance/coverage"
+    ],
+    "all_http_status": 200,
+    "all_display_snapshot_states": "CURRENT",
+    "verified": [
+      "历史校对保留差额且未替换最新持仓",
+      "停用计划从预计申请列表排除",
+      "逐户合计与现金账本一致",
+      "本月固定支出已付与预留逐项一致",
+      "五份合同逐期本金和利息重算一致"
+    ]
+  },
+  "limits": {
+    "budget_reason": "DCA_CALENDAR_UNKNOWN",
+    "cash_available": "本月剩余定投无法核定，扣除预留后的可用现金待核。",
+    "repayment_forecast": "BUDGET_CASH_OR_BOND_INPUT_UNSET；可核对合同期款，暂无可验证的偿债覆盖金额。",
+    "reports": "账户无已存月度原件，十月无符合月末规则的估值；未补造月报、半年度或年度报告。",
+    "trades": "均为测试账户模拟事实，未向交易渠道下单。"
+  }
+}

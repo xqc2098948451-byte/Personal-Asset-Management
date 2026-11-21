@@ -107,8 +107,8 @@
     },
     {
       "id": "holdings",
-      "revision": 16,
-      "summary": "股票黄金按日校对，先核实际值再比对差额；成本按市值减盈亏。",
+      "revision": 17,
+      "summary": "股票黄金按日校对、成本反算；合成账户已回读。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -172,8 +172,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 15,
-      "summary": "现金覆盖与负债分期常显，预览失效阻止误存，保留预算回退，已发布试运行。",
+      "revision": 16,
+      "summary": "合成账户逐户校对、分期与固定支出已回读。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -402,7 +402,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-21",
-    "summary": "e5695a6e试运行三页已走查。",
+    "summary": "试运行合成账户G48已验。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -427,7 +427,8 @@
       "docs/evidence/asset-screens-20261121.json",
       "docs/evidence/monitor-screen-20261121.json",
       "docs/evidence/nine-pages-v12-20261121.json",
-      "docs/evidence/monitor-streamline-20261121.json"
+      "docs/evidence/monitor-streamline-20261121.json",
+      "docs/evidence/test-account-coverage-20261121.json"
     ]
   },
   "open_work": [
@@ -447,7 +448,7 @@
     {
       "id": "investment-cash-cost",
       "status": "PARTIAL",
-      "summary": "成本、日期校对及现金预留已发布，真实账户写入待业务使用。",
+      "summary": "合成校对已验；申购日历缺项，现金预留待核。",
       "refs": [
         "backend/pam/accounts/cashflow.py",
         "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md",
@@ -457,7 +458,7 @@
     {
       "id": "liability-net-assets",
       "status": "PARTIAL",
-      "summary": "逐期本息已发布，首轮估值成功。真实合同使用待验。",
+      "summary": "五种合成合同已验，覆盖金额待核。",
       "refs": [
         "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
         "docs/evidence/project-review-remediation-release-20261118.json"
@@ -572,7 +573,7 @@
       "frontend": "3b25b4c6ce5bbd8ec762ca124fc80bd4873763c2a1e2e5f9105053006d4d15d7",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "6c08910e1c991b2b2ee9b68a11461e349e0067def126a199963797827921ae42"
+      "references": "a3a76563faf48c8eea1505f77aa2dff10f8499fe6151b5972fe27ce486d7067f"
     }
   }
 }
