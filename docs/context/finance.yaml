@@ -151,13 +151,14 @@
     {
       "id": "dividend-operating-fee",
       "status": "PARTIAL",
-      "summary": "红利综合运作年费率取官方概要对应人民币份额的测算值。V3按明确份额标题提取唯一费率。V4核验跨行名称、代码和币种，明确费用横线时保留数值空缺并记官方未披露。歧义保持空值，历史归档沿原解析版本回放。",
+      "summary": "年化综合费率取对应人民币份额官方测算。V5按份额识别跨页、分表及合表。无数值区分未披露和暂无测算。歧义或解析失败仅关联可识别份额，旧版证据沿原版本回放。首发与更新两类目录按日期、分页和预算接续。",
       "refs": [
         "backend/pam/market/dividend_fee_parser.py",
         "backend/pam/market/dividend_fee_collection.py",
         "docs/evidence/dividend-fee-release-20261115.json",
         "docs/evidence/dividend-fee-v3-release-20261115.json",
-        "docs/evidence/dividend-fee-parser-release-20261117.json"
+        "docs/evidence/dividend-fee-parser-release-20261117.json",
+        "docs/evidence/dividend-fees-20261121.json"
       ]
     },
     {

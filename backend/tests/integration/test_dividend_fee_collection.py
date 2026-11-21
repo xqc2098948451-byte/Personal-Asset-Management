@@ -142,7 +142,7 @@ def test_monitor_recovers_first_wrapped_summary_from_failed_archive(env, setup_c
     identities = collector.summary_identities
     monkeypatch.setattr(collector, 'summary_identities', lambda text: identities(text, allow_wrapped=False))
     assert run(collector, env, reader, parents=(parent,))['failed'] == 1
-    failed = FundReturnResult.objects.get(reason='FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED')
+    failed = FundReturnResult.objects.get(reason='FUND_RETURN_DIVIDEND_FEE_IDENTITY_UNRESOLVED')
     assert not DividendDataRevision.objects.exists()
 
     if newer_catalogue:
@@ -435,5 +435,124 @@ def test_request_budget_defers_incomplete_latest_group_without_publishing_partia
     assert result['attempted'] == 2
     assert result['published'] == 0
     assert revisions == {}
-    deferred = FundReturnResult.objects.get(status='FAILED', evidence__request_url__contains='instanceid=')
-    assert deferred.reason == 'FUND_RETURN_DIVIDEND_FEE_GROUP_INCOMPLETE'
+    deferred = FundReturnResult.objects.get(evidence__request_url__contains='instanceid=')
+    assert (deferred.status, deferred.reason) == ('UNCHANGED', 'FUND_RETURN_DIVIDEND_FEE_BUDGET_DEFERRED')
+
+@pytest.mark.parametrize('paged', [False, True])
+def test_extended_target_uses_both_catalogues_and_latest_exact_share_from_all_dates(env, monkeypatch, paged):
+    from urllib.parse import parse_qs, urlsplit
+    from pam.market import dividend_fee_collection as collector
+    from pam.market import dividend_fee_scope
+    from pam.market.dividend_data_store import latest_revision
+    from pam.market.dividend_live_nav import catalog
+    from pam.market.fund_return_models import FundReturnResult
+
+    code = '009052'
+    parent = '009051'
+    original = json.loads((FIXTURES / 'provenance.json').read_text(encoding='utf-8'))['records']
+    a_row, c_row = original[0]['row'], original[1]['row']
+    initial = dict(c_row, reportCode='FA010070', reportSendDate='2024-08-11', uploadInfoId=99020)
+    older = dict(c_row, reportSendDate='2023-08-11', uploadInfoId=99021)
+    clock = [SLOT + timedelta(seconds=30)]
+    source = {('FA010080', parent): [older, a_row], ('FA010070', parent): [initial]}
+    requests = []
+    if paged:
+        source['FA010080', parent] += [dict(a_row, uploadInfoId=99500 + i) for i in range(19)]
+        monkeypatch.setattr(collector, 'MAX_REQUESTS_PER_SLOT', 1)
+
+    class CatalogWire:
+        blocked = False
+
+        def get(self, request, *, guard):
+            guard()
+            url = request.url.replace('https://', 'http://', 1)
+            if request.kind == 'summary':
+                values = {v['name']: v['value'] for v in json.loads(parse_qs(urlsplit(url).query)['aoData'][0])}
+                assert values['startUploadDate'] == '1970-01-01'
+                rows = source[(values['reportType'], request.code)]
+                requests.append((values['reportType'], request.offset))
+                body = json.dumps(dict(iTotalRecords=len(rows), aaData=rows[request.offset:request.offset + 20])).encode()
+            else:
+                requests.append(request.offset)
+                body = b'%PDF-latest-C'
+            return PublicResponse(body, {}, url, clock[0])
+
+    scope = catalog()
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(parents={parent: scope['parents'][parent]},
+        shares={k: v for k, v in scope['shares'].items() if v['parent_code'] == parent}))
+    monkeypatch.setattr(dividend_fee_scope, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(collector.monthly, 'active', lambda slot: True)
+    monkeypatch.setattr(collector.monthly.calendar, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(collector, 'utc_now', lambda: clock[0])
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: (FIXTURES / '009052.txt').read_text(
+        encoding='utf-8').replace('2026年', '2024年'))
+    monkeypatch.setattr(dividend_fee_scope, 'catalog_extension', lambda: dict(recheck_shares=[code]), raising=False)
+    args = dict(parents=(parent,), store=env['store'], guard=lambda: None, write_guard=lambda: None,
+                transport=CatalogWire())
+    for i in range(4 if paged else 1):
+        slot = SLOT + timedelta(hours=i)
+        clock[0] = slot + timedelta(seconds=30)
+        result = collector.run_collection(slot=slot, target_codes=(code,), **args)
+        if paged:
+            assert result['attempted'] == 1 and result['failed'] == 0
+            assert result['recheck_remaining'] == (0 if i == 3 else 1)
+    assert result['published'] == 1 and result['failed'] == 0
+    expected = [('FA010080', 0)] + ([('FA010080', 20)] if paged else []) + [('FA010070', 0), 99020]
+    assert requests == expected
+    fee = latest_revision('FEE', code, clock[0])
+    assert fee.payload['publication_date'] == initial['reportSendDate']
+    assert fee.payload['catalog_row']['reportCode'] == 'FA010070'
+    assert latest_revision('FEE', parent, clock[0]) is None
+    assert FundReturnResult.objects.filter(attempt__request_key__endswith='/' + code, status='SUCCEEDED').exists()
+    clock[0] += timedelta(hours=1)
+    repeated = collector.run_collection(slot=slot + timedelta(hours=1), target_codes=(code,), **args)
+    assert repeated['attempted'] == repeated['recheck_remaining'] == 0
+
+
+def test_combined_parser_failure_is_recorded_only_against_the_affected_share(env, setup_collector, monkeypatch):
+    from pam.market.dividend_live_nav import catalog
+    from pam.market.fund_return_models import FundReturnResult
+    collector, _, revisions = setup_collector
+    parent = '020456'
+    scope = catalog()
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(parents={parent: scope['parents'][parent]},
+        shares={k: v for k, v in scope['shares'].items() if v['parent_code'] == parent}))
+    row = next(rec['row'] for rec in json.loads((FIXTURES / 'provenance.json').read_text(
+        encoding='utf-8'))['records'] if rec['code'] == parent)
+    monkeypatch.setattr(collector, 'extract_pdf', lambda _: (FIXTURES / '020456.txt').read_text(encoding='utf-8'))
+    parse = collector.parse_fee
+    def one_failure(code, *args, **kwargs):
+        if code == '020457':
+            raise ValueError('layout')
+        return parse(code, *args, **kwargs)
+    monkeypatch.setattr(collector, 'parse_fee', one_failure)
+    result = run(collector, env, Reader({parent: [row]}), parents=(parent,))
+    assert result['failed'] == 1 and set(revisions) == {parent, '024611'}
+    failed = FundReturnResult.objects.get(reason='FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED')
+    assert failed.attempt.request_key.endswith('/020457')
+    assert FundReturnResult.objects.filter(attempt__request_key__endswith='/024611', status='SUCCEEDED').exists()
+
+def test_agreeing_same_day_combined_and_single_share_pdfs_prefer_exact_class_and_retain_both_receipts(
+        env, setup_collector, monkeypatch):
+    from pam.market.dividend_live_nav import catalog
+    from pam.market.fund_return_models import FundReturnResult
+    collector, _, revisions = setup_collector
+    parent = '020456'
+    scope = catalog()
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(parents={parent: scope['parents'][parent]},
+        shares={k: v for k, v in scope['shares'].items() if v['parent_code'] == parent}))
+    row = next(rec['row'] for rec in json.loads((FIXTURES / 'provenance.json').read_text(
+        encoding='utf-8'))['records'] if rec['code'] == parent)
+    merged = (FIXTURES / '020456.txt').read_text(encoding='utf-8')
+    fees = (FIXTURES / '009051.txt').read_text(encoding='utf-8').split('基金销售相关费用', 1)[1]
+    single = ('红利指数联接基金（A类份额）基金产品资料概要更新\n送出日期：2026年9月30日\n'
+              '本概要提供本基金的重要信息。一、产品概况 下属基金代码 020456 交易币种 人民币\n'
+              '二、投资信息\n三、基金销售相关费用' + fees.replace('0.20%', '0.67%'))
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: single if body == b'%PDF-single' else merged)
+    extra = dict(row, uploadInfoId=993451, reportName='红利指数联接基金（A类份额）基金产品资料概要更新')
+    result = run(collector, env, Reader({parent: [row, extra]}, {993451: b'%PDF-single'}), parents=(parent,))
+    assert result['failed'] == 0
+    assert revisions[parent]['comprehensive_rate'] == '0.67'
+    assert revisions[parent]['catalog_row']['uploadInfoId'] == 993451
+    assert FundReturnResult.objects.filter(attempt__request_key__endswith='/' + parent,
+        reason='FUND_RETURN_DIVIDEND_FEE_PARSED').count() == 2

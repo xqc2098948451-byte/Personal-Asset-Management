@@ -12,12 +12,15 @@ from .eid_product_summaries import compact, comprehensive_fee, summary_identitie
 COMPREHENSIVE_V2 = 'DIVIDEND_COMPREHENSIVE_V2'
 COMPREHENSIVE_PARSER_VERSION = 'DIVIDEND_COMPREHENSIVE_V3'
 WRAPPED_SHARES_VERSION = 'DIVIDEND_COMPREHENSIVE_V4'
-COMPREHENSIVE_PARSER_VERSIONS = (COMPREHENSIVE_V2, COMPREHENSIVE_PARSER_VERSION, WRAPPED_SHARES_VERSION)
+LAYOUT_TABLE_VERSION = 'DIVIDEND_COMPREHENSIVE_V5'
+COMPREHENSIVE_PARSER_VERSIONS = (COMPREHENSIVE_V2, COMPREHENSIVE_PARSER_VERSION,
+                                 WRAPPED_SHARES_VERSION, LAYOUT_TABLE_VERSION)
 ANNUAL_LABEL = '基金运作综合费率(年化)'
 AMBIGUOUS_RATE = 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS'
+CATEGORY_LABEL = '基金运作综合费用测算明细的类别'
 
 
-def _wrapped_share_identities(text, shares):
+def _wrapped_share_identities(text, shares, *, allow_main_code=True):
     header = re.split(r'二\s*、', unicodedata.normalize('NFKC', text), maxsplit=1)[0]
     label = '下属基金份额类'
     if label not in header:
@@ -25,14 +28,16 @@ def _wrapped_share_identities(text, shares):
     rows = re.findall(r'(?m)^[ \t]*下属基金份额类[ \t]+([^\n]+?)[ \t]+下属基金份额类[ \t]+'
                       r'([0-9]{6})[ \t]*\r?\n[ \t]*别[ \t]+([^\n]+?)[ \t]+别代码[ \t]*\r?$', header)
     codes = [code for _, code, _ in rows]
-    parents = re.findall(r'(?m)(?<!下属)基金代码[ \t]+([0-9]{6})[ \t]*\r?$', header)
+    parent_label = r'基金主?代码' if allow_main_code else '基金代码'
+    parents = re.findall(r'(?m)(?<!下属)(' + parent_label + r')[ \t]+([0-9]{6})[ \t]*\r?$', header)
     currencies = re.findall(r'交易币种(人民币|美元|港币|欧元)', compact(header))
     if (not 1 <= len(codes) <= 8 or len(set(codes)) != len(codes)
             or header.count(label) != len(rows) * 2 or len(parents) != 1 or currencies != ['人民币']
-            or any(code not in shares or shares[code]['parent_code'] != parents[0]
+            or any(code not in shares or shares[code]['parent_code'] != parents[0][1]
                    or compact(start + end) != compact(shares[code]['share_name']) for start, code, end in rows)):
         raise ValueError('EID_SUMMARY_EXACT_SHARE_MISSING')
-    return [(code, 'CNY') for code in codes]
+    version = LAYOUT_TABLE_VERSION if parents[0][0] == '基金主代码' else WRAPPED_SHARES_VERSION
+    return [(code, 'CNY') for code in codes], version
 
 
 def summary_identities(text, *, allow_wrapped=True):
@@ -45,7 +50,7 @@ def summary_identities(text, *, allow_wrapped=True):
         if allow_wrapped:
             wrapped = _wrapped_share_identities(text, shares)
             if wrapped is not None:
-                return wrapped
+                return wrapped[0]
         header = re.split(r'二\s*、', unicodedata.normalize('NFKC', text), maxsplit=1)[0]
         compact_header = compact(header)
         labels = r'(?:下属基金交易代码|下属基金代码|份额代码)'
@@ -137,6 +142,85 @@ def _exact_share_rate(code, text, shares):
     return None
 
 
+def _layout_table_lines(text, *, single_share):
+    normalized = unicodedata.normalize('NFKC', text).strip()
+    measure = re.search(r'(?m)^[ \t]*(?:\(\s*三\s*\)\s*)?' + _spaced('基金运作综合费用测算')
+                        + r'[ \t]*\r?$', normalized)
+    if not measure:
+        return None
+    section = re.split(r'(?m)^[ \t]*四\s*[、.]', normalized[measure.end():], maxsplit=1)[0]
+    labels = compact(section) if section.strip() else ''
+    if labels in ('无', '无。'):
+        return ['无']
+    if ANNUAL_LABEL not in labels or (not single_share and '\f' not in section and CATEGORY_LABEL not in labels):
+        return None
+
+    pages = [[line.strip() for line in page.splitlines() if line.strip()] for page in section.split('\f')]
+    title = compact(normalized.splitlines()[0])
+    first_page = normalized[:measure.end()].count('\f') + 1
+    page_count = normalized.count('\f') + 1
+    for offset, following in enumerate(pages[1:]):
+        previous = pages[offset]
+        if following and '基金产品资料概要' in title and compact(following[0]) == title:
+            following.pop(0)
+            page_number = first_page + offset
+            if previous and compact(previous[-1]) in (str(page_number), f'第{page_number}页,共{page_count}页'):
+                previous.pop()
+
+    return [line for page in pages for line in page]
+
+
+def _layout_table_fee(code, text, identities, shares):
+    """Bind annual fees and explicit non-disclosures to their printed table."""
+    single_share = len(identities) == 1
+    lines = _layout_table_lines(text, single_share=single_share)
+    if lines is None:
+        return None
+    if lines == ['无']:
+        return dict(comprehensive_rate=None, comprehensive_rate_reason='EID_COMPREHENSIVE_NOT_MEASURED')
+    if single_share:
+        labels = [i for i, line in enumerate(lines) if compact(line) == ANNUAL_LABEL]
+        if len(labels) == 1:
+            rows = lines[labels[0]+1:]
+            if (rows and re.fullmatch(r'[-−–—](?:(?: {2,}|\t+)[-−–—])?', rows[0])
+                    and (len(rows) == 1 or compact(rows[1]).startswith('注:'))):
+                return dict(comprehensive_rate=None, comprehensive_rate_reason='EID_COMPREHENSIVE_NOT_DISCLOSED')
+        return None
+    names = {compact(shares[member]['share_name']): member for member, _ in identities}
+    headings = [(i, names[name]) for i, line in enumerate(lines)
+                if (name := compact(line).removesuffix(':')) in names]
+    positions = [i for i, member in headings if member == code]
+    unresolved = dict(comprehensive_rate=None, comprehensive_rate_reason=AMBIGUOUS_RATE)
+    if len(positions) != 1:
+        return unresolved
+    start = positions[0] + 1
+    end = next((i for i, _ in headings if i >= start), len(lines))
+    block = lines[start:end]
+    headers = {ANNUAL_LABEL, CATEGORY_LABEL + ANNUAL_LABEL}
+    if len(block) < 2 or any(compact(line) in headers for line in block[1:]):
+        return unresolved
+    if re.search(r'暂无[^。]{0,30}综合费率测算|暂未[^。]{0,40}综合费率测算', compact(''.join(block))):
+        return dict(comprehensive_rate=None, comprehensive_rate_reason='EID_COMPREHENSIVE_NOT_MEASURED')
+    # A second data row is ambiguous. Reviewed notes begin immediately after the table.
+    if len(block) > 2 and not compact(block[2]).startswith(('注:', '基金管理费率')):
+        return unresolved
+    if compact(block[0]) == ANNUAL_LABEL:
+        cell = re.sub(r'^' + _spaced('持有期间') + r'\s*', '', block[1])
+    else:
+        columns = re.split(r' {2,}|\t+', block[0])
+        data = re.split(r' {2,}|\t+', block[1])
+        if ([compact(col) for col in columns if col.strip()] != [CATEGORY_LABEL, ANNUAL_LABEL]
+                or len(data) != 2 or data[0] not in ('-', '−', '–', '—')):
+            return unresolved
+        cell = data[1]
+    if re.fullmatch(r'[-−–—]', cell):
+        return dict(comprehensive_rate=None, comprehensive_rate_reason='EID_COMPREHENSIVE_NOT_DISCLOSED')
+    rate = re.fullmatch(r'([0-9]+(?:\.[0-9]+)?)[ \t]*%', cell)
+    if rate and Decimal(rate[1]) <= 100:
+        return dict(comprehensive_rate=rate[1], comprehensive_rate_reason=None)
+    return unresolved
+
+
 def parse_fee(code, text, *, row, body_sha256, legacy=False, parser_version=None):
     """Bind the fee to the exact dividend share and its official PDF."""
     if parser_version is not None and (legacy or parser_version not in COMPREHENSIVE_PARSER_VERSIONS):
@@ -149,11 +233,14 @@ def parse_fee(code, text, *, row, body_sha256, legacy=False, parser_version=None
     except ValueError as exc:
         if legacy:
             raise
-        wrapped = (_wrapped_share_identities(text, shares)
-                   if str(exc) == 'EID_SUMMARY_EXACT_SHARE_MISSING' and parser_version in (None, WRAPPED_SHARES_VERSION)
+        wrapped = (_wrapped_share_identities(text, shares, allow_main_code=parser_version != WRAPPED_SHARES_VERSION)
+                   if str(exc) == 'EID_SUMMARY_EXACT_SHARE_MISSING'
+                   and parser_version in (None, WRAPPED_SHARES_VERSION, LAYOUT_TABLE_VERSION)
                    else None)
-        identities = wrapped if wrapped is not None else summary_identities(text, allow_wrapped=False)
-        version = WRAPPED_SHARES_VERSION if wrapped is not None else COMPREHENSIVE_V2
+        if wrapped is not None:
+            identities, version = wrapped
+        else:
+            identities, version = summary_identities(text, allow_wrapped=False), COMPREHENSIVE_V2
     if (code, 'CNY') not in identities:
         raise ValueError('DIVIDEND_FEE_SHARE_CURRENCY')
     publication = publication_date(text)
@@ -164,16 +251,23 @@ def parse_fee(code, text, *, row, body_sha256, legacy=False, parser_version=None
     elif len(identities) == 1:
         comprehensive = comprehensive_fee(text)
     else:
-        comprehensive = _combined_fee_v2(code, text, identities, shares, wrapped=version == WRAPPED_SHARES_VERSION)
+        wrapped = version in (WRAPPED_SHARES_VERSION, LAYOUT_TABLE_VERSION)
+        comprehensive = _combined_fee_v2(code, text, identities, shares, wrapped=wrapped)
         reason = comprehensive['comprehensive_rate_reason']
-        if reason != 'EID_COMPREHENSIVE_NOT_DISCLOSED' and version != WRAPPED_SHARES_VERSION:
+        if reason != 'EID_COMPREHENSIVE_NOT_DISCLOSED' and not wrapped:
             version = COMPREHENSIVE_V2
         if reason == AMBIGUOUS_RATE and parser_version != COMPREHENSIVE_V2:
             rate = _exact_share_rate(code, text, shares)
             if rate is not None:
                 comprehensive = dict(comprehensive_rate=rate, comprehensive_rate_reason=None)
-                if version != WRAPPED_SHARES_VERSION:
+                if not wrapped:
                     version = COMPREHENSIVE_PARSER_VERSION
+    if not legacy and parser_version in (None, LAYOUT_TABLE_VERSION):
+        layout = _layout_table_fee(code, text, identities, shares)
+        if layout is not None and (layout['comprehensive_rate'], layout['comprehensive_rate_reason']) != (
+                comprehensive['comprehensive_rate'], comprehensive['comprehensive_rate_reason']):
+            comprehensive = layout
+            version = LAYOUT_TABLE_VERSION
     payload = fee_payload(text, identities=identities, row=row, source=source, body_sha256=body_sha256,
                           publication=publication, comprehensive=comprehensive)
     if version is not None:

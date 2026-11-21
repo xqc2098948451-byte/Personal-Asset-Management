@@ -36,7 +36,7 @@ class ProductSummaryRequest(EIDRequest):
         columns=('fundCode','fundId','reportName','organName','reportDesp','reportSendDate')
         values=[('sEcho',1),('iColumns',6),('sColumns',''),('iDisplayStart',self.offset),('iDisplayLength',20)]
         values += [('mDataProp_'+str(i),value) for i,value in enumerate(columns)]
-        values += [('fundType',''),('reportType',REPORT_TYPE if self.kind=='summary' else 'FA010'),('reportYear',''),('fundCompanyShortName',''),
+        values += [('fundType',''),('reportType',getattr(self, 'report_type', REPORT_TYPE) if self.kind=='summary' else 'FA010'),('reportYear',''),('fundCompanyShortName',''),
                    ('fundCode',self.code),('fundShortName',''),('startUploadDate',self.start.isoformat()),
                    ('endUploadDate',self.end.isoformat())]
         return urlencode({'aoData':json.dumps([{'name':k,'value':v} for k,v in values],ensure_ascii=False,separators=(',',':'))})

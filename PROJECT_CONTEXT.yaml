@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 76,
-      "summary": "分频采集已发布；公告仍每日18–22时整点，过期份额暂停新模拟。自然采集待验。",
+      "revision": 77,
+      "summary": "公告每日18–22时，过期暂停模拟。红利费率按份额核验，首发与更新目录可续采。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -562,11 +562,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "dcc696dab0924ef3189681c3851195553ef2a0ee3b5f8bda84f0a734bb310a48",
+      "backend": "f079aa23af8d6651d0d25896ff4bb106faceb606d3e01e8a084e1bb6bbb2949c",
       "frontend": "16a84f588881cc5e4cb78beb4d34762f886f50366bd385d00ba6b0c2ba787852",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "3c8d9c3d5d4212d70e2add9c2d488d172752dbc79cf9edb328647ed150bfd9dd"
+      "references": "380b962a013cbedec110e31c3b976f4f0f84d897f15c070788e6fe6d18c93475"
     }
   }
 }

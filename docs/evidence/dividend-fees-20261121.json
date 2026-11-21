@@ -1,0 +1,458 @@
+{
+  "as_of": "2026-11-21",
+  "scope": {
+    "shares": 27,
+    "parents": 15,
+    "catalog_pages": 32,
+    "pdfs": 23,
+    "bundle_sha256": "290d520b7c6d74f0deea1fa5d4f95803701e4def0dbb178e978c945c11a057a3"
+  },
+  "local_replay": {
+    "matched": 27,
+    "numeric": 15,
+    "undisclosed": 10,
+    "not_measured": 2
+  },
+  "rows": [
+    {
+      "code": "008163",
+      "name": "南方标普红利低波50ETF联接A",
+      "date": "2026-03-09",
+      "annual_fee_percent": "0.61",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1441458",
+      "pages": [
+        4
+      ],
+      "sha256": "fdaf09bd5ea4a1a2d17bc96340ffd94e4add6cf33fe121b7cf3daf4109ec5a26",
+      "same_day": [
+        "fdaf09bd5ea4a1a2d17bc96340ffd94e4add6cf33fe121b7cf3daf4109ec5a26"
+      ]
+    },
+    {
+      "code": "008164",
+      "name": "南方标普红利低波50ETF联接C",
+      "date": "2026-03-09",
+      "annual_fee_percent": "1.01",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1441456",
+      "pages": [
+        4
+      ],
+      "sha256": "98ba505dcee09f2d029c6cd5b2f1eb34a0dde1445301069cd25cdfa348bddce2",
+      "same_day": [
+        "98ba505dcee09f2d029c6cd5b2f1eb34a0dde1445301069cd25cdfa348bddce2"
+      ]
+    },
+    {
+      "code": "021056",
+      "name": "南方标普红利低波50ETF联接I",
+      "date": "2026-03-09",
+      "annual_fee_percent": "0.71",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1441460",
+      "pages": [
+        4
+      ],
+      "sha256": "db627e4dc0ea9dd04a63bcbd9a41b6190a3419abf5cc710666f1f43a30a3accc",
+      "same_day": [
+        "db627e4dc0ea9dd04a63bcbd9a41b6190a3419abf5cc710666f1f43a30a3accc"
+      ]
+    },
+    {
+      "code": "022980",
+      "name": "天弘中证红利低波动100ETF联接Y",
+      "date": "2026-11-09",
+      "annual_fee_percent": "0.20",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1617749",
+      "pages": [
+        4
+      ],
+      "sha256": "4eb2edace64e8306cad1f4bd57fc46c256ac1d67b0b1d57b808da6c3e6a0c9b1",
+      "same_day": [
+        "4eb2edace64e8306cad1f4bd57fc46c256ac1d67b0b1d57b808da6c3e6a0c9b1"
+      ]
+    },
+    {
+      "code": "022290",
+      "name": "兴业中证红利指数A",
+      "date": "2026-08-24",
+      "annual_fee_percent": "0.68",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1556096",
+      "pages": [
+        4,
+        5
+      ],
+      "sha256": "21de47471adff4e6d39779851b96eca11251e4f458a2f442e668dbe7ef5d0a18",
+      "same_day": [
+        "21de47471adff4e6d39779851b96eca11251e4f458a2f442e668dbe7ef5d0a18"
+      ]
+    },
+    {
+      "code": "024630",
+      "name": "兴银中证红利低波动指数发起A",
+      "date": "2026-09-21",
+      "annual_fee_percent": "1.05",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1584432",
+      "pages": [
+        5
+      ],
+      "sha256": "69e74f72a19b3185666a26db988a90c689b6547a833f0c1d66aade9b8637fcd7",
+      "same_day": [
+        "69e74f72a19b3185666a26db988a90c689b6547a833f0c1d66aade9b8637fcd7"
+      ]
+    },
+    {
+      "code": "024631",
+      "name": "兴银中证红利低波动指数发起C",
+      "date": "2026-09-21",
+      "annual_fee_percent": "1.15",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1584432",
+      "pages": [
+        5
+      ],
+      "sha256": "69e74f72a19b3185666a26db988a90c689b6547a833f0c1d66aade9b8637fcd7",
+      "same_day": [
+        "69e74f72a19b3185666a26db988a90c689b6547a833f0c1d66aade9b8637fcd7"
+      ]
+    },
+    {
+      "code": "161907",
+      "name": "万家中证红利ETF联接A",
+      "date": "2026-10-20",
+      "annual_fee_percent": "0.61",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1595414",
+      "pages": [
+        5,
+        6
+      ],
+      "sha256": "c2af81d2accca9bb347da2000cc440bc0022c747943f177bd3ad91fa4b857e8f",
+      "same_day": [
+        "c2af81d2accca9bb347da2000cc440bc0022c747943f177bd3ad91fa4b857e8f"
+      ]
+    },
+    {
+      "code": "020672",
+      "name": "招商中证红利低波动100指数发起式A",
+      "date": "2026-03-25",
+      "annual_fee_percent": "0.64",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1446635",
+      "pages": [
+        4
+      ],
+      "sha256": "62f4251a82e6b5b819e805b52b4a38892b881155f66b83261b4ccf4ed5ce9c80",
+      "same_day": [
+        "62f4251a82e6b5b819e805b52b4a38892b881155f66b83261b4ccf4ed5ce9c80"
+      ]
+    },
+    {
+      "code": "021099",
+      "name": "博时中证红利ETF发起式联接A",
+      "date": "2026-06-26",
+      "annual_fee_percent": "0.30",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1512690",
+      "pages": [
+        4
+      ],
+      "sha256": "bdac48c3a7f37243b4491d2e95f64098c8f7084b4b71ae4e849c7ab04ea3ba0e",
+      "same_day": [
+        "bdac48c3a7f37243b4491d2e95f64098c8f7084b4b71ae4e849c7ab04ea3ba0e"
+      ]
+    },
+    {
+      "code": "021100",
+      "name": "博时中证红利ETF发起式联接C",
+      "date": "2026-06-26",
+      "annual_fee_percent": "0.50",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1512334",
+      "pages": [
+        4
+      ],
+      "sha256": "05c0968ec8398ed0f72c100127f8bf0df2762563e47eecd00513989d99606828",
+      "same_day": [
+        "05c0968ec8398ed0f72c100127f8bf0df2762563e47eecd00513989d99606828"
+      ]
+    },
+    {
+      "code": "021243",
+      "name": "富国中证中央企业红利ETF发起式联接A",
+      "date": "2026-09-02",
+      "annual_fee_percent": "0.24",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1574326",
+      "pages": [
+        4
+      ],
+      "sha256": "423994a78ad7f79ac1cfd06e4316b6a2cdc355ffae81709eb3817dfe6ae6555a",
+      "same_day": [
+        "423994a78ad7f79ac1cfd06e4316b6a2cdc355ffae81709eb3817dfe6ae6555a"
+      ]
+    },
+    {
+      "code": "021244",
+      "name": "富国中证中央企业红利ETF发起式联接C",
+      "date": "2026-09-02",
+      "annual_fee_percent": "0.44",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1574327",
+      "pages": [
+        3,
+        4
+      ],
+      "sha256": "d495436172f222628eb888af5273eed7c394013dda011dcd66076e78cedb8e20",
+      "same_day": [
+        "d495436172f222628eb888af5273eed7c394013dda011dcd66076e78cedb8e20"
+      ]
+    },
+    {
+      "code": "021375",
+      "name": "中欧中证红利低波动100指数发起A",
+      "date": "2026-05-20",
+      "annual_fee_percent": "0.67",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1491738",
+      "pages": [
+        6
+      ],
+      "sha256": "b1e146db57a34ab85f3c2e92a2059a5495c0dc97ccf7eeb925f5e53998fa04da",
+      "same_day": [
+        "b1e146db57a34ab85f3c2e92a2059a5495c0dc97ccf7eeb925f5e53998fa04da"
+      ]
+    },
+    {
+      "code": "021376",
+      "name": "中欧中证红利低波动100指数发起C",
+      "date": "2026-05-20",
+      "annual_fee_percent": "0.92",
+      "reason": null,
+      "source_case": "DISCLOSED",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1491738",
+      "pages": [
+        6
+      ],
+      "sha256": "b1e146db57a34ab85f3c2e92a2059a5495c0dc97ccf7eeb925f5e53998fa04da",
+      "same_day": [
+        "b1e146db57a34ab85f3c2e92a2059a5495c0dc97ccf7eeb925f5e53998fa04da"
+      ]
+    },
+    {
+      "code": "025432",
+      "name": "东方中证红利低波动100指数A",
+      "date": "2025-11-05",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "NO_AGGREGATE_SECTION",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1385149",
+      "pages": [
+        3
+      ],
+      "sha256": "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe",
+      "same_day": [
+        "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe"
+      ]
+    },
+    {
+      "code": "025433",
+      "name": "东方中证红利低波动100指数C",
+      "date": "2025-11-05",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "NO_AGGREGATE_SECTION",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1385149",
+      "pages": [
+        3
+      ],
+      "sha256": "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe",
+      "same_day": [
+        "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe"
+      ]
+    },
+    {
+      "code": "025457",
+      "name": "申万菱信中证A500红利低波动指数A",
+      "date": "2025-11-12",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "NO_AGGREGATE_SECTION",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1387536",
+      "pages": [
+        3
+      ],
+      "sha256": "4428ffb916171c939f045f3af04a972fe324fa0cacf7057606fd81cc4b62bb3d",
+      "same_day": [
+        "4428ffb916171c939f045f3af04a972fe324fa0cacf7057606fd81cc4b62bb3d"
+      ]
+    },
+    {
+      "code": "025458",
+      "name": "申万菱信中证A500红利低波动指数C",
+      "date": "2025-11-12",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "NO_AGGREGATE_SECTION",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1387537",
+      "pages": [
+        2,
+        3
+      ],
+      "sha256": "96d80c6e7d16dc9e5cda6c5d4f24bfd24ea5179a351208a5ad4a28c0146f0533",
+      "same_day": [
+        "96d80c6e7d16dc9e5cda6c5d4f24bfd24ea5179a351208a5ad4a28c0146f0533"
+      ]
+    },
+    {
+      "code": "025570",
+      "name": "鹏安中证红利指数A",
+      "date": "2025-09-19",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "NO_AGGREGATE_SECTION",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1357853",
+      "pages": [
+        2,
+        3
+      ],
+      "sha256": "265d6665045a1dc06ac9d68663323d379cae3c238cae26b9a094421950d968df",
+      "same_day": [
+        "265d6665045a1dc06ac9d68663323d379cae3c238cae26b9a094421950d968df",
+        "d595a837cef931429a24a9ad0364c0ca8477f3a19c9aef8aa5de5d2d980df3bc"
+      ]
+    },
+    {
+      "code": "025571",
+      "name": "鹏安中证红利指数C",
+      "date": "2025-09-19",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "NO_AGGREGATE_SECTION",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1357861",
+      "pages": [
+        2,
+        3
+      ],
+      "sha256": "0d824165919f60acbca5b6ce5d6cf056d2a2144f51c5020b947511931e1fc763",
+      "same_day": [
+        "0d824165919f60acbca5b6ce5d6cf056d2a2144f51c5020b947511931e1fc763",
+        "d595a837cef931429a24a9ad0364c0ca8477f3a19c9aef8aa5de5d2d980df3bc"
+      ]
+    },
+    {
+      "code": "026671",
+      "name": "招商中证全指红利质量ETF发起式联接A",
+      "date": "2026-01-28",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "DASH_IN_RATE_CELL",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1430847",
+      "pages": [
+        4
+      ],
+      "sha256": "033f61637ad2fc802872446ba7b8440602a40ac57b3d603a5864fc903fab58fe",
+      "same_day": [
+        "033f61637ad2fc802872446ba7b8440602a40ac57b3d603a5864fc903fab58fe"
+      ]
+    },
+    {
+      "code": "026672",
+      "name": "招商中证全指红利质量ETF发起式联接C",
+      "date": "2026-01-28",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "DASH_IN_RATE_CELL",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1430852",
+      "pages": [
+        4
+      ],
+      "sha256": "75b4833a058dd9f31340090b6658a22bea66bc4cf8c03a1a0f80e54c0b4041f7",
+      "same_day": [
+        "75b4833a058dd9f31340090b6658a22bea66bc4cf8c03a1a0f80e54c0b4041f7"
+      ]
+    },
+    {
+      "code": "028257",
+      "name": "平安中证A500红利低波动ETF联接A",
+      "date": "2026-08-29",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+      "source_case": "EXPLICIT_NO_ESTIMATE",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1567996",
+      "pages": [
+        4
+      ],
+      "sha256": "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f",
+      "same_day": [
+        "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f"
+      ]
+    },
+    {
+      "code": "028258",
+      "name": "平安中证A500红利低波动ETF联接C",
+      "date": "2026-08-29",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+      "source_case": "EXPLICIT_NO_ESTIMATE",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1567996",
+      "pages": [
+        4
+      ],
+      "sha256": "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f",
+      "same_day": [
+        "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f"
+      ]
+    },
+    {
+      "code": "029088",
+      "name": "景顺长城标普中国A股红利100ETF联接A",
+      "date": "2026-10-21",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "NO_AGGREGATE_SECTION",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1595987",
+      "pages": [
+        3
+      ],
+      "sha256": "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796",
+      "same_day": [
+        "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796"
+      ]
+    },
+    {
+      "code": "029089",
+      "name": "景顺长城标普中国A股红利100ETF联接C",
+      "date": "2026-10-21",
+      "annual_fee_percent": null,
+      "reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "source_case": "NO_AGGREGATE_SECTION",
+      "pdf": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1595987",
+      "pages": [
+        3
+      ],
+      "sha256": "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796",
+      "same_day": [
+        "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796"
+      ]
+    }
+  ]
+}

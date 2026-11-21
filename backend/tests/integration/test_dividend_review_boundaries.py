@@ -69,7 +69,7 @@ def test_failed_new_summary_check_marks_existing_fee_unverified(env, monkeypatch
     publish_revision('FEE', code, payload, original, observed_at=SLOT)
     later = SLOT + timedelta(seconds=10)
     monkeypatch.setattr('django.utils.timezone.now', lambda: later)
-    attempt = FundReturnAttempt.objects.create(request_key='dividend-fee/document/'+row['fundCode']+'/new',
+    attempt = FundReturnAttempt.objects.create(request_key='dividend-fee/document/'+row['fundCode']+'/new/'+code,
         slot_at=SLOT, claimed_at=SLOT+timedelta(seconds=1))
     evidence = archive_evidence(body=b'%PDF-new summary unreadable',
         url='http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1999999',
@@ -79,6 +79,18 @@ def test_failed_new_summary_check_marks_existing_fee_unverified(env, monkeypatch
     current = next(s for p in live_research_snapshot()['records'] for s in p['shares'] if s['code'] == code)
     assert current['fee']['comprehensive_rate'] is None
     assert current['fee']['reason'] == 'LATEST_SUMMARY_CHECK_FAILED'
+
+    # A subsequent check of the identical archived PDF may reuse its bytes.
+    later_check = later + timedelta(seconds=3)
+    monkeypatch.setattr('django.utils.timezone.now', lambda: later_check)
+    retry = FundReturnAttempt.objects.create(
+        request_key='dividend-fee/document/'+row['fundCode']+'/checked/'+code,
+        slot_at=later_check, claimed_at=later_check)
+    FundReturnResult.objects.create(attempt=retry, evidence=original, completed_at=later_check,
+        status='UNCHANGED', reason='FUND_RETURN_DIVIDEND_FEE_PARSED')
+    restored = next(s for p in live_research_snapshot()['records'] for s in p['shares'] if s['code'] == code)
+    assert restored['fee']['comprehensive_rate'] == payload['comprehensive_rate']
+
 
 
 def test_late_benchmark_failure_has_durable_result_without_value(env, monkeypatch):

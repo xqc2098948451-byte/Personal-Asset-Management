@@ -15,7 +15,7 @@ from django.db import DatabaseError
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
-from .dividend_live_nav import DividendEIDRequest, catalog
+from .dividend_live_nav import DividendEIDRequest, FEE_HISTORY_START, catalog
 from .dividend_fee_parser import (
     AMBIGUOUS_RATE, COMPREHENSIVE_V2, WRAPPED_SHARES_VERSION, parse_fee, summary_identities, title_share_code,
 )
@@ -101,6 +101,18 @@ def _request_key(request):
         request.url.replace('https://', 'http://', 1).encode()).hexdigest()
 
 
+def _agreeing_disclosure(candidates, document_shares):
+    """Same-day combined and class PDFs may independently disclose the same fee."""
+    fees = [fee for fee, _ in candidates]
+    if len({(fee['comprehensive_rate'], fee['reason']) for fee in fees}) != 1:
+        return None
+    for field in ('management_fee', 'custody_fee', 'sales_service_fee'):
+        if len({fee[field] for fee in fees if fee.get(field) is not None}) > 1:
+            return None
+    return min(candidates, key=lambda item: (len(document_shares[item[1].body_id]) != 1,
+                                             item[0]['catalog_row']['uploadInfoId']))
+
+
 def _recover_first_wrapped_fees(slot, store, check, write_guard, scope, signals, totals):
     """Use the failed PDF and its original catalogue to recover missing first revisions."""
     from pam.jobs.collection_diagnostics import source_result
@@ -117,7 +129,8 @@ def _recover_first_wrapped_fees(slot, store, check, write_guard, scope, signals,
         return
     failed = FundReturnResult.objects.filter(
         attempt__request_key__startswith=PREFIX + 'document/',
-        completed_at__lt=slot, status='FAILED', reason='FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED',
+        completed_at__lt=slot, status='FAILED', reason__in=(
+            'FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED', 'FUND_RETURN_DIVIDEND_FEE_IDENTITY_UNRESOLVED'),
         evidence__body__availability='PRESENT',
     ).select_related('attempt', 'evidence').order_by('-completed_at', '-id')[:MAX_REQUESTS_PER_SLOT]
     for result in failed:
@@ -180,7 +193,7 @@ def _recover_first_wrapped_fees(slot, store, check, write_guard, scope, signals,
                 source_result(code, 'publish', 'OK', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_REPARSED')
 
 
-def _run_collection(*, slot, parents, store, guard, write_guard, transport=None):
+def _run_collection(*, slot, parents, store, guard, write_guard, transport=None, target_codes=None):
     from .fund_return_models import FundReturnAttempt, FundReturnResult, FundReturnEvidence
 
     require_utc(slot)
@@ -195,6 +208,17 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
     totals = dict(attempted=0, published=0, pending=0, failed=0, cached=0, checked=0)
     progress = monthly.Progress('dividend-fees', slot, lambda: business_writing()) if monthly.active(slot) else None
     signals, due_codes, success_times = {}, {}, {}
+    extension = dividend_fee_scope.catalog_extension()
+    configured = set(extension['recheck_shares']) if extension else set()
+    requested = configured if target_codes is None else set(target_codes)
+    recheck_token = sha256(('dividend-fee-catalog-v2/' + ','.join(sorted(configured))).encode()).hexdigest()
+    items = progress.read()['items'] if progress else {}
+    targets = {code for code in requested if items.get(code, {}).get('recheck_token') != recheck_token}
+    deferred = set()
+    finished_rechecks = set()
+    postponed_regular = set()
+    if requested and not progress:
+        raise ValueError('DIVIDEND_FEE_RECHECK_MONTHLY_POLICY_REQUIRED')
     if progress:
         from .dividend_data_models import DividendDataRevision
         totals.update(monthly_pending=0, monitor_unknown=0)
@@ -206,7 +230,8 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
             versions.update(progress.known_versions(parent))
             floor = accepted.order_by('payload__publication_date').values_list('payload__publication_date',flat=True).first()
             signals[parent] = monthly.version_signal(parent,at=slot,store=store,known_urls=urls,
-                known_versions=versions,publication_floor=floor,detail_fund_id=scope['parents'][parent].get('eid_fund_id'))
+                known_versions=versions,publication_floor=floor,detail_fund_id=scope['parents'][parent].get('eid_fund_id'),
+                include_initial=bool(extension))
             if signals[parent]['status']=='UNKNOWN':totals['monitor_unknown']+=1
             for code in codes:
                 success = accepted.filter(key=code).order_by('-payload__publication_date','-observed_at').first()
@@ -226,6 +251,10 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                 success_times[code] = verified_at
             due_codes[parent] = {code for code in codes if progress.due(code,
                 success_at=success_times[code],changed=signals[parent]['changed'])}
+            if target_codes is not None or targets:
+                if target_codes is None:
+                    postponed_regular.update(due_codes[parent] - targets)
+                due_codes[parent] = targets.intersection(codes)
 
     def check():
         guard()
@@ -241,6 +270,15 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
     def final_totals():
         if progress:
             check()
+            if totals['attempted'] >= MAX_REQUESTS_PER_SLOT:
+                deferred.update(code for parent in set(parents) - set(selected) for code in due_codes[parent])
+            if deferred or postponed_regular:
+                progress.defer(deferred | postponed_regular)
+            if finished_rechecks - deferred:
+                progress.finish_recheck(finished_rechecks - deferred, recheck_token)
+            totals['deferred'] = len(deferred)
+            if requested:
+                totals['recheck_remaining'] = len(targets - (finished_rechecks - deferred))
             totals['monthly_pending'] = sum(not progress.complete(code,success_at=success_times[code]) for code in scope['shares'])
             totals['status'] = 'PENDING' if totals['monthly_pending'] else 'COMPLETED'
         return totals
@@ -255,7 +293,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
         if progress:
             monthly.calendar.require_live_setting()
 
-    def finish(attempt, evidence, *, status, reason):
+    def finish(attempt, evidence, *, status, reason, code=None):
         from pam.jobs.collection_diagnostics import source_result
         business = progress is not None and status != 'FAILED'
         if business:
@@ -264,16 +302,20 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
             _live_check()
         def save():
             (business_writing if business else writing)()
-            FundReturnResult.objects.create(attempt=attempt, evidence=evidence,
+            claim = attempt
+            if code is not None:
+                claim = FundReturnAttempt.objects.create(request_key=attempt.request_key + '/' + code,
+                    slot_at=attempt.slot_at, claimed_at=attempt.claimed_at)
+            FundReturnResult.objects.create(attempt=claim, evidence=evidence,
                 status=status, reason='FUND_RETURN_' + reason, completed_at=utc_now())
         run_short_write(save)
         parts = attempt.request_key.split('/')
-        source_result(parts[-1] if len(parts) == 5 else parts[2] if len(parts) > 2 else None, 'update',
+        source_result(code or (parts[-1] if len(parts) == 5 else parts[2] if len(parts) > 2 else None), 'update',
                       'OK' if status == 'SUCCEEDED' else status, 'FUND_RETURN_' + reason)
         if status == 'FAILED':
             totals['failed'] += 1
 
-    def get(request, *, cached=False, share_code=None):
+    def get(request, *, cached=False, share_code=None, budget_deferred=()):
         check()
         legacy_key = _request_key(request)
         key = legacy_key
@@ -286,26 +328,28 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
             if FundReturnAttempt.objects.filter(request_key__in=(legacy_key, key), slot_at=slot).exists():
                 return None
             return FundReturnAttempt.objects.create(request_key=key, slot_at=slot, claimed_at=utc_now())
-        if totals['attempted'] >= MAX_REQUESTS_PER_SLOT:
+        url = request.url.replace('https://', 'http://', 1)
+        saved = []
+        if cached:
+            saved = list(FundReturnEvidence.objects.filter(request_url=url,
+                body__availability='PRESENT').select_related('body').order_by('-captured_at', '-id')[:2])
+        if not saved and totals['attempted'] >= MAX_REQUESTS_PER_SLOT:
+            deferred.update(budget_deferred)
             return None
         attempt = run_short_write(claim)
         if attempt is None:
             return None
         totals['checked'] += 1
-        url = request.url.replace('https://', 'http://', 1)
         evidence = None
         try:
-            if cached:
-                saved = list(FundReturnEvidence.objects.filter(request_url=url,
-                    body__availability='PRESENT').select_related('body').order_by('-captured_at', '-id')[:2])
+            if saved:
                 if len({row.body_id for row in saved}) > 1:
                     raise ValueError('DIVIDEND_FEE_IMMUTABLE_PDF_CONFLICT')
-                if saved:
-                    evidence = saved[0]
-                    evidence.clean()
-                    store.read(evidence.body_id)
-                    totals['cached'] += 1
-                    return attempt, evidence, True
+                evidence = saved[0]
+                evidence.clean()
+                store.read(evidence.body_id)
+                totals['cached'] += 1
+                return attempt, evidence, True
             totals['attempted'] += 1
             response = reader.get(request, guard=check)
             require_utc(response.fetched_at)
@@ -322,8 +366,9 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
             return None
 
     check()
-    totals['published'] += _recover_archived_fees(store, check, business_writing)
-    if progress:
+    if target_codes is None and not targets:
+        totals['published'] += _recover_archived_fees(store, check, business_writing)
+    if progress and target_codes is None and not targets and not extension:
         _recover_first_wrapped_fees(slot, store, check, business_writing, scope, signals, totals)
     # Persisted opportunity order, including failures and an interrupted claim.
     # Missing values win ties; successful parents cannot permanently starve
@@ -337,70 +382,107 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
     def priority(parent):
         codes = [code for code, row in scope['shares'].items() if row['parent_code'] == parent]
         missing = any(latest_revision('FEE', code, slot) is None for code in codes)
-        return last.get(parent, datetime.min.replace(tzinfo=timezone.utc)), not missing, parent
+        continuing = any(items.get(code, {}).get('deferred_day') == checked_on.isoformat() for code in codes)
+        return not continuing, last.get(parent, datetime.min.replace(tzinfo=timezone.utc)), not missing, parent
 
     selected = sorted((p for p in parents if not progress or due_codes[p]), key=priority)[:MAX_PARENTS_PER_SLOT]
+    def page_for(parent, report_type, offset, needed, *, continuing, expected=None, seen=()):
+        options = dict(start=checked_on - timedelta(days=366), end=checked_on, offset=offset)
+        if extension:
+            options.update(start=FEE_HISTORY_START, report_type=report_type)
+        request = DividendEIDRequest('summary', parent, **options)
+        # Only a budget continuation can resume a directory already archived for
+        # this day's exact query. Ordinary checks always refresh the directory.
+        prior = None
+        if continuing:
+            day_start = local.replace(hour=0).astimezone(timezone.utc)
+            prior = FundReturnResult.objects.filter(
+                attempt__request_key=_request_key(request), attempt__slot_at__gte=day_start,
+                attempt__slot_at__lt=slot, status='SUCCEEDED',
+                reason='FUND_RETURN_DIVIDEND_FEE_CATALOG_PARSED', evidence__body__availability='PRESENT',
+            ).select_related('evidence').order_by('-completed_at').first()
+        if prior:
+            check()
+            attempt, evidence = None, prior.evidence
+        else:
+            item = get(request, budget_deferred=needed)
+            if item is None:
+                return None
+            attempt, evidence, _ = item
+        try:
+            body = store.read(evidence.body_id)
+            total, rows = catalog_page(parent, body, checked_on=checked_on,
+                                       report_type=report_type, full_history=bool(extension))
+            if len(rows) != min(20, total - offset):
+                raise ValueError('DIVIDEND_FEE_CATALOG_INCOMPLETE')
+            if expected is not None and total != expected or any(row['uploadInfoId'] in seen for row in rows):
+                raise ValueError('DIVIDEND_FEE_CATALOG_CHANGED')
+        except (OSError, *ERRORS):
+            if attempt:
+                finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_CATALOG_INVALID')
+            return None
+        if attempt:
+            finish(attempt, evidence, status='SUCCEEDED', reason='DIVIDEND_FEE_CATALOG_PARSED')
+            if progress:
+                check()
+                progress.remember_versions(parent, body, include_initial=bool(extension))
+        return total, rows
+
     catalogs = []
-    # Give every selected parent its initial query before one parent can spend
-    # the remaining wire budget on PDFs or catalogue pagination.
     for parent in selected:
-        if FundReturnAttempt.objects.filter(request_key__startswith=PREFIX + 'summary/' + parent + '/',
-                                             slot_at=slot).exists():
-            continue
+        needed = due_codes[parent] if progress else {
+            code for code, identity in scope['shares'].items() if identity['parent_code'] == parent}
         if progress:
             check()
-            if not progress.claim(sorted(due_codes[parent]),changed=signals[parent]['changed']):
+            if not progress.claim(sorted(needed), changed=signals[parent]['changed'], recheck=targets):
                 continue
-        item = get(DividendEIDRequest('summary', parent, start=checked_on - timedelta(days=366),
-                                     end=checked_on, offset=0))
-        if item is not None:
-            attempt, evidence, _ = item
-            try:
-                total, rows = catalog_page(parent, store.read(evidence.body_id), checked_on=checked_on)
-                if len(rows) != min(total, 20):
-                    raise ValueError('DIVIDEND_FEE_CATALOG_INCOMPLETE')
-            except ERRORS:
-                finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_CATALOG_INVALID')
-            else:
-                finish(attempt, evidence, status='SUCCEEDED', reason='DIVIDEND_FEE_CATALOG_PARSED')
-                if progress:
-                    check()
-                    progress.remember_versions(parent,store.read(evidence.body_id))
-                catalogs.append((parent, total, rows))
+        continuing = any(items.get(code, {}).get('deferred_day') == checked_on.isoformat()
+                         and (not signals[parent]['changed'] or items[code].get('signal') == signals[parent]['changed'])
+                         for code in needed)
+        first = page_for(parent, 'FA010080', 0, needed, continuing=continuing)
+        if first is not None:
+            catalogs.append((parent, needed, continuing, first))
+        else:
+            finished_rechecks.update(targets & needed)
         if getattr(reader, 'blocked', False):
+            if progress:
+                deferred.update(code for _, codes, _, _ in catalogs for code in codes)
             return final_totals()
 
-    for parent, total, rows in catalogs:
+    for index, (parent, needed, continuing, first) in enumerate(catalogs):
+        finished_rechecks.update(targets & needed)
+        rows = []
+        seen = set()
         complete = True
-        for offset in range(20, total, 20):
-            item = get(DividendEIDRequest('summary', parent, start=checked_on - timedelta(days=366),
-                                         end=checked_on, offset=offset))
-            if item is None:
+        for report_type in (('FA010080', 'FA010070') if extension else ('FA010080',)):
+            page = first if report_type == 'FA010080' else page_for(
+                parent, report_type, 0, needed, continuing=continuing, seen=seen)
+            if page is None:
                 complete = False
                 break
-            attempt, evidence, _ = item
-            try:
-                count, page = catalog_page(parent, store.read(evidence.body_id), checked_on=checked_on)
-                if (count != total or len(page) != min(20, total - offset)
-                        or {r['uploadInfoId'] for r in rows} & {r['uploadInfoId'] for r in page}):
-                    raise ValueError('DIVIDEND_FEE_CATALOG_CHANGED')
-                rows.extend(page)
-            except ERRORS:
-                finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_CATALOG_INVALID')
-                complete = False
+            total, batch = page
+            for offset in range(0, max(total, 1), 20):
+                if offset:
+                    page = page_for(parent, report_type, offset, needed, continuing=continuing,
+                                    expected=total, seen=seen)
+                    if page is None:
+                        complete = False
+                        break
+                    _, batch = page
+                seen.update(r['uploadInfoId'] for r in batch)
+                rows.extend(batch)
+            if not complete:
                 break
-            else:
-                finish(attempt, evidence, status='SUCCEEDED', reason='DIVIDEND_FEE_CATALOG_PARSED')
-                if progress:
-                    check()
-                    progress.remember_versions(parent,store.read(evidence.body_id))
-        if not complete or len(rows) != total:
+        if getattr(reader, 'blocked', False):
+            deferred.update(code for _, codes, _, _ in catalogs[index + 1:] for code in codes)
+            break
+        if not complete:
             continue
-        needed = due_codes[parent] if progress else {code for code, identity in scope['shares'].items() if identity['parent_code'] == parent}
         resolved = set()
         for _, group in groupby(sorted(rows, key=lambda row: row['reportSendDate'], reverse=True),
                                 key=lambda row: row['reportSendDate']):
             candidates, documents, failures, incomplete = {}, [], set(), set()
+            unbound = set()
             document_shares = {}
             remaining = needed - resolved
             group = list(group)
@@ -411,12 +493,16 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                 if share_code and share_code not in remaining:
                     continue
                 affected = {share_code} if share_code else remaining
+                if getattr(reader, 'blocked', False):
+                    deferred.update(affected)
+                    incomplete.update(affected)
+                    continue
                 item = get(DividendEIDRequest('document', parent, offset=row['uploadInfoId']),
-                           cached=True, share_code=share_code)
+                           cached=True, share_code=share_code, budget_deferred=affected)
                 if item is None:
                     incomplete.update(affected)
                     if not share_code:
-                        break
+                        unbound.update(affected)
                     continue
                 attempt, evidence, cached = item
                 fees = {}
@@ -430,10 +516,13 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                         raise ValueError('DIVIDEND_FEE_DOCUMENT_IDENTITY')
                     document_shares[evidence.body_id] = codes
                 except ERRORS:
-                    failures.update(affected)
-                    finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_PARSE_FAILED')
-                    if not share_code:
-                        break
+                    if share_code:
+                        failures.add(share_code)
+                    else:
+                        incomplete.update(affected)
+                        unbound.update(affected)
+                    finish(attempt, evidence, status='FAILED', reason=(
+                        'DIVIDEND_FEE_PARSE_FAILED' if share_code else 'DIVIDEND_FEE_IDENTITY_UNRESOLVED'))
                     continue
                 for code in sorted(codes & remaining):
                     try:
@@ -444,20 +533,31 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                         candidates.setdefault(code, []).append((fee, evidence))
                         fees[code] = fee
                 documents.append((attempt, evidence, cached, codes & remaining, fees))
-            ambiguous = {code for code, values in candidates.items() if len(values) != 1}
+            chosen = {code: _agreeing_disclosure(values, document_shares) for code, values in candidates.items()}
+            ambiguous = {code for code, value in chosen.items() if value is None}
             published_failures = set()
+            regressed = set()
             for code in sorted(candidates.keys() - failures - incomplete - ambiguous):
-                fee, evidence = candidates[code][0]
-                try:
-                    previous = latest_revision('FEE', code, utc_now())
-                    if progress and previous is not None and previous.payload['publication_date'] > fee['publication_date']:
+                fee, evidence = chosen[code]
+                def ensure_current():
+                    latest = latest_revision('FEE', code, utc_now())
+                    if latest is not None and latest.payload['publication_date'] > fee['publication_date']:
+                        regressed.add(code)
                         raise ValueError('DIVIDEND_FEE_CATALOG_REGRESSION')
+                    return latest
+                def guarded_commit(save):
+                    def commit():
+                        ensure_current()
+                        return save()
+                    return run_short_write(commit)
+                try:
+                    previous = ensure_current()
                     if previous is None or previous.payload != fee:
-                        if previous is None or previous.payload['publication_date'] <= fee['publication_date']:
-                            check()
-                            publish_revision('FEE', code, fee, evidence, observed_at=utc_now(), write_guard=business_writing)
-                            if fee['comprehensive_rate'] is not None:
-                                totals['published'] += 1
+                        check()
+                        publish_revision('FEE', code, fee, evidence, observed_at=utc_now(),
+                                         write_guard=business_writing, _commit=guarded_commit)
+                        if fee['comprehensive_rate'] is not None:
+                            totals['published'] += 1
                     if fee['comprehensive_rate'] is None:
                         totals['pending'] += 1
                     elif progress:
@@ -467,34 +567,42 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None)
                 except (DatabaseError, *ERRORS):
                     published_failures.add(code)
             for attempt, evidence, cached, codes, fees in documents:
-                if codes & ambiguous:
-                    finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_AMBIGUOUS')
-                    continue
-                if codes & failures:
-                    finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_PARSE_FAILED')
-                    continue
-                if codes & incomplete:
-                    finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_GROUP_INCOMPLETE')
-                    continue
-                if codes & published_failures:
-                    finish(attempt, evidence, status='FAILED', reason='DIVIDEND_FEE_PUBLISH_FAILED')
-                    continue
-                available = bool(fees) and all(fee['comprehensive_rate'] is not None for fee in fees.values())
-                # A valid disclosure with no measured rate is a data gap, not
-                # a transport/parser fault. Keep the unknown revision and its
-                # evidence without implying numerical fee availability.
-                finish(attempt, evidence, status=('UNCHANGED' if cached else 'SUCCEEDED') if available else 'UNCHANGED',
-                       reason='DIVIDEND_FEE_PARSED' if available else 'DIVIDEND_FEE_NOT_AVAILABLE')
+                combined = len(attempt.request_key.split('/')) == 4
+                if combined:
+                    finish(attempt, evidence, status='UNCHANGED', reason='DIVIDEND_FEE_DOCUMENT_CHECKED')
+                for code in sorted(codes):
+                    status, reason = ('UNCHANGED' if cached else 'SUCCEEDED'), 'DIVIDEND_FEE_PARSED'
+                    if code in ambiguous:
+                        status, reason = 'FAILED', 'DIVIDEND_FEE_AMBIGUOUS'
+                    elif code in failures:
+                        status, reason = 'FAILED', 'DIVIDEND_FEE_PARSE_FAILED'
+                    elif code in deferred:
+                        status = 'UNCHANGED'
+                        reason = ('DIVIDEND_FEE_HOST_DEFERRED' if getattr(reader, 'blocked', False)
+                                  else 'DIVIDEND_FEE_BUDGET_DEFERRED')
+                    elif code in unbound:
+                        status, reason = 'UNCHANGED', 'DIVIDEND_FEE_GROUP_INCOMPLETE'
+                    elif code in incomplete:
+                        status, reason = 'FAILED', 'DIVIDEND_FEE_GROUP_INCOMPLETE'
+                    elif code in regressed:
+                        status, reason = 'FAILED', 'DIVIDEND_FEE_CATALOG_REGRESSION'
+                    elif code in published_failures:
+                        status, reason = 'FAILED', 'DIVIDEND_FEE_PUBLISH_FAILED'
+                    elif fees[code]['comprehensive_rate'] is None:
+                        status, reason = 'UNCHANGED', 'DIVIDEND_FEE_NOT_AVAILABLE'
+                    finish(attempt, evidence, status=status, reason=reason, code=code if combined else None)
             # A failed current document may supersede older evidence for its shares.
             resolved.update(candidates.keys() | failures | incomplete | published_failures)
             if needed <= resolved or getattr(reader, 'blocked', False):
                 break
         if getattr(reader, 'blocked', False):
+            deferred.update(needed - resolved)
+            deferred.update(code for _, codes, _, _ in catalogs[index + 1:] for code in codes)
             break
     return final_totals()
 
 
-def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
+def run_collection(*, slot, parents, store, guard, write_guard, transport=None, target_codes=None):
     """Claim the complete round once, including across restarts or overlap."""
     from .fund_return_models import FundReturnAttempt, FundReturnResult
 
@@ -505,6 +613,12 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
             or local.hour not in (18, 19, 20, 21, 22)
             or local.minute or local.second or local.microsecond):
         raise ValueError('DIVIDEND_FEE_JOB_SCOPE_OR_SLOT')
+    if target_codes is not None:
+        extension = dividend_fee_scope.catalog_extension()
+        if (not extension or not isinstance(target_codes, (tuple, list, set, frozenset)) or not target_codes
+                or len(set(target_codes)) != len(target_codes)
+                or not set(target_codes) <= set(extension['recheck_shares']) or not monthly.active(slot)):
+            raise ValueError('DIVIDEND_FEE_RECHECK_SCOPE')
     guard()
     _live_check()
     if not slot <= utc_now() < effective_deadline('dividend-fees', slot):
@@ -529,7 +643,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
     totals = None
     try:
         totals = _run_collection(slot=slot, parents=parents, store=store,
-            guard=guard, write_guard=write_guard, transport=transport)
+            guard=guard, write_guard=write_guard, transport=transport, target_codes=target_codes)
         return totals
     finally:
         # UNCHANGED means a completed checking opportunity, never proof that
