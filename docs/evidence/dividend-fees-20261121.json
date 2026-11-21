@@ -28,7 +28,12 @@
       "sha256": "fdaf09bd5ea4a1a2d17bc96340ffd94e4add6cf33fe121b7cf3daf4109ec5a26",
       "same_day": [
         "fdaf09bd5ea4a1a2d17bc96340ffd94e4add6cf33fe121b7cf3daf4109ec5a26"
-      ]
+      ],
+      "previous_display": "概要解析失败",
+      "display": "0.61",
+      "display_page": 14,
+      "server_receipt": "4d8c27cc-75f9-41cb-8519-35028f9fc630",
+      "server_revision": "699c3b4e-c10e-4a84-a756-df65fa35e018"
     },
     {
       "code": "008164",
@@ -44,7 +49,12 @@
       "sha256": "98ba505dcee09f2d029c6cd5b2f1eb34a0dde1445301069cd25cdfa348bddce2",
       "same_day": [
         "98ba505dcee09f2d029c6cd5b2f1eb34a0dde1445301069cd25cdfa348bddce2"
-      ]
+      ],
+      "previous_display": "概要解析失败",
+      "display": "1.01",
+      "display_page": 14,
+      "server_receipt": "9650d098-c635-49e1-9a62-0f4e960351d5",
+      "server_revision": "6d9a70be-b4c5-427a-b7a1-de4d9a1a96cd"
     },
     {
       "code": "021056",
@@ -60,7 +70,12 @@
       "sha256": "db627e4dc0ea9dd04a63bcbd9a41b6190a3419abf5cc710666f1f43a30a3accc",
       "same_day": [
         "db627e4dc0ea9dd04a63bcbd9a41b6190a3419abf5cc710666f1f43a30a3accc"
-      ]
+      ],
+      "previous_display": "概要解析失败",
+      "display": "0.71",
+      "display_page": 14,
+      "server_receipt": "f11250bf-3886-48af-b8f3-8af9f64c107c",
+      "server_revision": "b6e0c7a6-cc1d-4529-9aee-5950b6cb2be4"
     },
     {
       "code": "022980",
@@ -76,7 +91,12 @@
       "sha256": "4eb2edace64e8306cad1f4bd57fc46c256ac1d67b0b1d57b808da6c3e6a0c9b1",
       "same_day": [
         "4eb2edace64e8306cad1f4bd57fc46c256ac1d67b0b1d57b808da6c3e6a0c9b1"
-      ]
+      ],
+      "previous_display": "概要解析失败",
+      "display": "0.20",
+      "display_page": 8,
+      "server_receipt": "483968ea-da8c-497d-8964-2e26ab34847c",
+      "server_revision": "deadd43d-7740-4168-9b91-033a23ae8dcb"
     },
     {
       "code": "022290",
@@ -93,7 +113,12 @@
       "sha256": "21de47471adff4e6d39779851b96eca11251e4f458a2f442e668dbe7ef5d0a18",
       "same_day": [
         "21de47471adff4e6d39779851b96eca11251e4f458a2f442e668dbe7ef5d0a18"
-      ]
+      ],
+      "previous_display": "费率待核验",
+      "display": "0.68",
+      "display_page": 2,
+      "server_receipt": "fa5f6fd0-8d86-414d-81da-f906a3ca9dbe",
+      "server_revision": "d85355bb-ca92-46d5-a7a9-a34887db3b71"
     },
     {
       "code": "024630",
@@ -109,7 +134,12 @@
       "sha256": "69e74f72a19b3185666a26db988a90c689b6547a833f0c1d66aade9b8637fcd7",
       "same_day": [
         "69e74f72a19b3185666a26db988a90c689b6547a833f0c1d66aade9b8637fcd7"
-      ]
+      ],
+      "previous_display": "费率待核验",
+      "display": "1.05",
+      "display_page": 7,
+      "server_receipt": "89ba03c7-65a6-4c80-8383-c6bf6fd330e8",
+      "server_revision": "dfc1a69b-8465-4fd9-8b77-a3f16f0b01c1"
     },
     {
       "code": "024631",
@@ -125,7 +155,12 @@
       "sha256": "69e74f72a19b3185666a26db988a90c689b6547a833f0c1d66aade9b8637fcd7",
       "same_day": [
         "69e74f72a19b3185666a26db988a90c689b6547a833f0c1d66aade9b8637fcd7"
-      ]
+      ],
+      "previous_display": "费率待核验",
+      "display": "1.15",
+      "display_page": 7,
+      "server_receipt": "9838bf1e-da6d-4d7d-9424-929ea88e0284",
+      "server_revision": "1d945280-6677-4386-a908-1e5456132db4"
     },
     {
       "code": "161907",
@@ -142,7 +177,12 @@
       "sha256": "c2af81d2accca9bb347da2000cc440bc0022c747943f177bd3ad91fa4b857e8f",
       "same_day": [
         "c2af81d2accca9bb347da2000cc440bc0022c747943f177bd3ad91fa4b857e8f"
-      ]
+      ],
+      "previous_display": "费率待核验",
+      "display": "0.61",
+      "display_page": 3,
+      "server_receipt": "fede820c-7a89-483a-89a4-f5ed9dee85d9",
+      "server_revision": "91c0a5df-7fce-4a6e-8a6c-cd1677081282"
     },
     {
       "code": "020672",
@@ -158,7 +198,12 @@
       "sha256": "62f4251a82e6b5b819e805b52b4a38892b881155f66b83261b4ccf4ed5ce9c80",
       "same_day": [
         "62f4251a82e6b5b819e805b52b4a38892b881155f66b83261b4ccf4ed5ce9c80"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "0.64",
+      "display_page": 8,
+      "server_receipt": "820ad552-919a-4113-9e6a-f086fe2db2fd",
+      "server_revision": "86f7e756-8c59-467d-995c-84fd2b2723d5"
     },
     {
       "code": "021099",
@@ -174,7 +219,12 @@
       "sha256": "bdac48c3a7f37243b4491d2e95f64098c8f7084b4b71ae4e849c7ab04ea3ba0e",
       "same_day": [
         "bdac48c3a7f37243b4491d2e95f64098c8f7084b4b71ae4e849c7ab04ea3ba0e"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "0.30",
+      "display_page": 1,
+      "server_receipt": "689f8a99-c0dd-4ca5-8f74-004ad631fa93",
+      "server_revision": "4828305b-81f4-4bd0-a910-b94df8806387"
     },
     {
       "code": "021100",
@@ -190,7 +240,12 @@
       "sha256": "05c0968ec8398ed0f72c100127f8bf0df2762563e47eecd00513989d99606828",
       "same_day": [
         "05c0968ec8398ed0f72c100127f8bf0df2762563e47eecd00513989d99606828"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "0.50",
+      "display_page": 1,
+      "server_receipt": "a842fe7a-bb94-4295-8bbf-f33830e5ef48",
+      "server_revision": "234558f6-f27e-48b6-8c79-cf0d7d665f36"
     },
     {
       "code": "021243",
@@ -206,7 +261,12 @@
       "sha256": "423994a78ad7f79ac1cfd06e4316b6a2cdc355ffae81709eb3817dfe6ae6555a",
       "same_day": [
         "423994a78ad7f79ac1cfd06e4316b6a2cdc355ffae81709eb3817dfe6ae6555a"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "0.24",
+      "display_page": 4,
+      "server_receipt": "2e080772-c1f7-4c44-9021-6983688277bc",
+      "server_revision": "1391a901-3205-44db-b334-1467b8db2300"
     },
     {
       "code": "021244",
@@ -223,7 +283,12 @@
       "sha256": "d495436172f222628eb888af5273eed7c394013dda011dcd66076e78cedb8e20",
       "same_day": [
         "d495436172f222628eb888af5273eed7c394013dda011dcd66076e78cedb8e20"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "0.44",
+      "display_page": 4,
+      "server_receipt": "cc0c9acd-c077-4264-86a8-31289201863c",
+      "server_revision": "06bff3b0-7442-4ee5-a228-574c94563b37"
     },
     {
       "code": "021375",
@@ -239,7 +304,12 @@
       "sha256": "b1e146db57a34ab85f3c2e92a2059a5495c0dc97ccf7eeb925f5e53998fa04da",
       "same_day": [
         "b1e146db57a34ab85f3c2e92a2059a5495c0dc97ccf7eeb925f5e53998fa04da"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "0.67",
+      "display_page": 9,
+      "server_receipt": "42a7c136-ab47-4087-aa49-3100f878b8eb",
+      "server_revision": "d161b950-86da-40f5-a309-d9391ace4f52"
     },
     {
       "code": "021376",
@@ -255,7 +325,12 @@
       "sha256": "b1e146db57a34ab85f3c2e92a2059a5495c0dc97ccf7eeb925f5e53998fa04da",
       "same_day": [
         "b1e146db57a34ab85f3c2e92a2059a5495c0dc97ccf7eeb925f5e53998fa04da"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "0.92",
+      "display_page": 9,
+      "server_receipt": "3d8a08ee-4f8e-45be-82ca-e7eb6bfcbcc5",
+      "server_revision": "c067cda1-96a0-4964-b0f6-2b9e4f3da37c"
     },
     {
       "code": "025432",
@@ -271,7 +346,12 @@
       "sha256": "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe",
       "same_day": [
         "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 10,
+      "server_receipt": "26299603-11f1-4b56-bb49-7140c284ce5a",
+      "server_revision": "9b9b73cc-6029-4ba5-b846-a26577ee687e"
     },
     {
       "code": "025433",
@@ -287,7 +367,12 @@
       "sha256": "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe",
       "same_day": [
         "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 10,
+      "server_receipt": "cb75b73c-8909-45a7-ac46-18bf8f699175",
+      "server_revision": "5cf99fea-00b3-46ed-a455-a6ac62956a19"
     },
     {
       "code": "025457",
@@ -303,7 +388,12 @@
       "sha256": "4428ffb916171c939f045f3af04a972fe324fa0cacf7057606fd81cc4b62bb3d",
       "same_day": [
         "4428ffb916171c939f045f3af04a972fe324fa0cacf7057606fd81cc4b62bb3d"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 12,
+      "server_receipt": "32d35346-439e-431e-944b-067c884ebe62",
+      "server_revision": "20a3f1de-4eba-458f-9ba7-c5a0b791e671"
     },
     {
       "code": "025458",
@@ -320,7 +410,12 @@
       "sha256": "96d80c6e7d16dc9e5cda6c5d4f24bfd24ea5179a351208a5ad4a28c0146f0533",
       "same_day": [
         "96d80c6e7d16dc9e5cda6c5d4f24bfd24ea5179a351208a5ad4a28c0146f0533"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 12,
+      "server_receipt": "9f1363ba-3895-4e55-a7ad-2ef0f4e2fc5e",
+      "server_revision": "5f710ede-9c02-4d6b-80de-0de2386128c5"
     },
     {
       "code": "025570",
@@ -338,7 +433,12 @@
       "same_day": [
         "265d6665045a1dc06ac9d68663323d379cae3c238cae26b9a094421950d968df",
         "d595a837cef931429a24a9ad0364c0ca8477f3a19c9aef8aa5de5d2d980df3bc"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 2,
+      "server_receipt": "cc6b25f6-4fab-403a-a700-be85e7610a09",
+      "server_revision": "d07561be-d420-42dc-93ba-57903c2b808b"
     },
     {
       "code": "025571",
@@ -356,7 +456,12 @@
       "same_day": [
         "0d824165919f60acbca5b6ce5d6cf056d2a2144f51c5020b947511931e1fc763",
         "d595a837cef931429a24a9ad0364c0ca8477f3a19c9aef8aa5de5d2d980df3bc"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 2,
+      "server_receipt": "30b00d7c-429e-4dc2-8ac9-738cfc920b93",
+      "server_revision": "64985d89-7fe5-4bea-9742-f3baafc36639"
     },
     {
       "code": "026671",
@@ -372,7 +477,12 @@
       "sha256": "033f61637ad2fc802872446ba7b8440602a40ac57b3d603a5864fc903fab58fe",
       "same_day": [
         "033f61637ad2fc802872446ba7b8440602a40ac57b3d603a5864fc903fab58fe"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 13,
+      "server_receipt": "a007a4e9-9cb6-498c-93fc-79e27d6bf47e",
+      "server_revision": "e055f7c7-d244-4e0c-b5ff-bd3116834bae"
     },
     {
       "code": "026672",
@@ -388,7 +498,12 @@
       "sha256": "75b4833a058dd9f31340090b6658a22bea66bc4cf8c03a1a0f80e54c0b4041f7",
       "same_day": [
         "75b4833a058dd9f31340090b6658a22bea66bc4cf8c03a1a0f80e54c0b4041f7"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 13,
+      "server_receipt": "3c18c1d1-f5fd-4c69-ae46-581e7b439e60",
+      "server_revision": "8fac95dd-5bde-47cc-b35f-1cadd1865838"
     },
     {
       "code": "028257",
@@ -404,7 +519,12 @@
       "sha256": "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f",
       "same_day": [
         "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "官方暂无测算",
+      "display_page": 12,
+      "server_receipt": "b8b86a66-49a9-45b5-a704-d0a6645644a7",
+      "server_revision": "5c41604f-9c4f-49f9-b443-443b1723c7be"
     },
     {
       "code": "028258",
@@ -420,7 +540,12 @@
       "sha256": "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f",
       "same_day": [
         "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "官方暂无测算",
+      "display_page": 12,
+      "server_receipt": "6abb606c-aad6-44d1-8fd3-ce56a6268449",
+      "server_revision": "c24434bc-b083-4701-8872-7792708552c0"
     },
     {
       "code": "029088",
@@ -436,7 +561,12 @@
       "sha256": "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796",
       "same_day": [
         "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 15,
+      "server_receipt": "3533a21c-999c-4a7b-a995-25400071430f",
+      "server_revision": "8249c922-b191-4371-9560-d147ce04d64b"
     },
     {
       "code": "029089",
@@ -452,7 +582,93 @@
       "sha256": "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796",
       "same_day": [
         "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796"
-      ]
+      ],
+      "previous_display": "待采集",
+      "display": "已归档概要未列费率",
+      "display_page": 15,
+      "server_receipt": "86aeea9f-10e9-4301-aa93-858f47eb4e4e",
+      "server_revision": "2533e234-264d-48eb-a12f-a4f65b66cfa2"
     }
-  ]
+  ],
+  "server": {
+    "environment": "Linux PostgreSQL 试运行",
+    "source_commit": "d823b1fc9324a47c63f1715393fee9a24fdab2a5",
+    "release": "e87a80b6550ce6a2",
+    "https": "alive",
+    "lease_before": 145,
+    "lease_after": 146,
+    "candidate_preflight": {
+      "backup": {
+        "replayed": 4,
+        "role": "backup"
+      },
+      "display_snapshots": {
+        "guards": 691,
+        "migrations": 93,
+        "role": "display_snapshots",
+        "routes": 23
+      },
+      "scheduler": {
+        "guards": 691,
+        "migrations": 93,
+        "role": "scheduler"
+      },
+      "web": {
+        "guards": 691,
+        "migrations": 93,
+        "role": "web",
+        "routes": 23
+      }
+    },
+    "role_manifests": {
+      "backup": "8e68f5ac701162c9cef7103aa7a0331991b1d94f3bbf9e2a1b2a5e943f9cf9ea",
+      "backup_dependency": "2da11f3d63b90f598028b5513944b7059e8063c5a1e514fd7d5e7e7913fda2f6",
+      "display_snapshots": "fab77c9391794f8c1f5f0058ef7237d6b5ec0bd5bdf826b667fee4d27d59caeb",
+      "scheduler": "5c18b7e26e799a546071d17595c4e9ea869271bdbcc6c683a31843a83bb012dd",
+      "web": "2a6264d5e3f1e03280fa742a2ac66826fbdd6f3f59e3759dd8d5bd09178e9caa"
+    },
+    "offline_recheck": {
+      "shares": 27,
+      "proof": "4ec20afdac5bf8cd0932e7379795ea9b375a1c24f14c87782b0840c238f389dc",
+      "remaining_after_recheck": 0,
+      "backup_readonly_replay_revisions": 31
+    },
+    "public_projection": {
+      "generated_at": "2026-11-21 02:22:21.790637+00:00",
+      "content_hash": "cb7fa271508c48687a542ff007ff78a79f4cd818e76c7e9acd2c7f43ff55ce71",
+      "shares": 149
+    },
+    "browser": {
+      "method": "当前部署的静态文件与服务器 PUBLIC 展示数据在隔离浏览器分页渲染。登录态和无关接口使用测试夹具。",
+      "static_assets": {
+        "/equity": {
+          "sha256": "91a9385a4acfa657429325073c899d762bce5bfa94e4bc5c291ec0156d78fd96",
+          "bytes": 424
+        },
+        "/assets/index-DLRBSdYh.js": {
+          "sha256": "14641b73991b69c8060f3e8b8f10ee91937aa7eefcedbbb37e89712b01ce41dd",
+          "bytes": 2710379
+        },
+        "/assets/index-DBud7jYP.css": {
+          "sha256": "a86879b277b637939df5d60905a390a52dd00071ce5497e50344650c1afeacb6",
+          "bytes": 453803
+        }
+      },
+      "official_baseline_sha256": "1aaea2a6b34b264ff0110c5a9770c02042b001f879da3c37350db31408affa52",
+      "prior_matched": 0,
+      "matched": 27,
+      "pages": 15,
+      "shares": 149
+    }
+  },
+  "verification": {
+    "targeted_pytest": 120,
+    "schedule_evidence": "以实际官方归档经常规采集入口模拟两个合法时槽，32 + 23 次读取，0 次重复。服务器 27 项为按授权独立重放，不冒充自然调度回执。",
+    "baseline_failures": [
+      "test_exact_scope_and_five_daily_nav_checks",
+      "test_report_schedule_and_same_report_column_three_deviation",
+      "test_report_pdf_parsing_cannot_publish_after_window"
+    ],
+    "baseline": "e14a999a"
+  }
 }

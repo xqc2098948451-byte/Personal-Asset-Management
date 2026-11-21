@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 77,
-      "summary": "公告每日18–22时，过期暂停模拟。红利费率按份额核验，首发与更新目录可续采。",
+      "revision": 78,
+      "summary": "公告每日18–22时。红利费率续采已发布，27份额与官方概要一致。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -302,8 +302,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 28,
-      "summary": "本次更新债券资料、分期编辑与行情日期的语义索引。",
+      "revision": 29,
+      "summary": "红利费率规则及逐份额官方核验已入索引。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -566,7 +566,7 @@
       "frontend": "16a84f588881cc5e4cb78beb4d34762f886f50366bd385d00ba6b0c2ba787852",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "380b962a013cbedec110e31c3b976f4f0f84d897f15c070788e6fe6d18c93475"
+      "references": "f36d15b5c25675eceeffc59406d45f545225ca1bd7280236e9bacb18f5a3e255"
     }
   }
 }
