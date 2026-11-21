@@ -402,7 +402,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-21",
-    "summary": "九页19d10919已试运行，诊断改版待发布。",
+    "summary": "诊断界面097a1ddd已发布试运行。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -572,7 +572,7 @@
       "frontend": "91b893e6672f38e70fb1d57718d734680e4043e401ee4d16af58780c6ffd4419",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "2c27cf7b473a3a49656fd4ce1fa752b3fcdd165a9d14a06d718eb3c89407a34d"
+      "references": "744458ba9725e630bed005c6b32f2e2adf7067d7ac22b479478bb02ea29dbc48"
     }
   }
 }
