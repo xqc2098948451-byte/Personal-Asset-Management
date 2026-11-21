@@ -9,7 +9,7 @@ describe('independent monitor safety refresh', () => {
   it('uses fresh health evidence while an unrelated financial snapshot is stale', async () => {
     const now = new Date().toISOString(), future = new Date(Date.now() + 30_000).toISOString()
     const health = clone(wire.assets.health)
-    health.data.scheduler.status = 'HEALTHY'
+    Object.assign(health.data.scheduler, { status: 'HEALTHY', observed_at: now, heartbeat_deadline_seconds: 30, lease_expires_at: future })
     health.data.database.status = 'HEALTHY'
     const metadata = { schema_version: 1, scope: 'SYSTEM', state: 'CURRENT', generated_at: now,
       valid_until: future, version: 'test', reason: null }
@@ -33,7 +33,8 @@ describe('independent monitor safety refresh', () => {
       today: { date: '2026-11-20', evaluated_at: '2026-11-19T23:05:44Z', phase: 'AFTER',
         status: 'COMPLETED', window_start: null, window_end: null, next_start: null, continuing: false, reason: null },
     }] })
-    payload.data.scheduler.status = 'HEALTHY'
+    Object.assign(payload.data.scheduler, { status: 'HEALTHY', observed_at: new Date().toISOString(),
+      heartbeat_deadline_seconds: 30, lease_expires_at: new Date(Date.now() + 30_000).toISOString() })
     payload.data.database.status = 'HEALTHY'
     let expired = true
     const normal = fixtureTransport()
@@ -79,6 +80,36 @@ describe('independent monitor safety refresh', () => {
       expect(status.text()).toBe('运行中')
       await vi.advanceTimersByTimeAsync(3100)
       expect(status.text()).toBe('待核验')
+    } finally { wrapper.unmount() }
+  })
+
+  it.each([
+    { response: 'legacy', heartbeatSeconds: 15, leaseSeconds: 3 },
+    { response: 'current snapshot without safety metadata', heartbeatSeconds: 3, leaseSeconds: 15 },
+  ])('expires scheduler evidence in every current view for a $response', async ({ response, heartbeatSeconds, leaseSeconds }) => {
+    vi.useFakeTimers()
+    const clock = new Date('2026-11-21T01:00:00Z')
+    vi.setSystemTime(clock)
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.scheduler, { status: 'HEALTHY', observed_at: clock.toISOString(),
+      heartbeat_deadline_seconds: heartbeatSeconds, lease_expires_at: new Date(clock.getTime() + leaseSeconds * 1000).toISOString() })
+    const metadata = { schema_version: 1, scope: 'SYSTEM', state: 'CURRENT', generated_at: clock.toISOString(),
+      valid_until: '2026-11-21T01:00:30Z', version: 'projection', reason: null }
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({
+      '/api/v1/system/health/': response === 'legacy' ? health : { ...health, display_snapshot: metadata },
+    }) } })
+    try {
+      await flushPromises()
+      const summary = wrapper.get('.monitor-stats > div:first-child strong')
+      const runtime = wrapper.get('.runtime-grid')
+      const diagnostic = wrapper.get('[data-system="scheduler"] [role="status"]')
+      expect(summary.text()).toBe('运行中')
+      expect(runtime.text()).toContain('调度器：正常')
+      expect(diagnostic.attributes('data-state')).toBe('HEALTHY')
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(summary.text()).toBe('待核验')
+      expect(runtime.text()).toContain('调度器：待核验')
+      expect(diagnostic.attributes('data-state')).toBe('UNKNOWN')
     } finally { wrapper.unmount() }
   })
 

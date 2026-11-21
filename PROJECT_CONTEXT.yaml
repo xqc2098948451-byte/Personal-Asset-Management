@@ -203,8 +203,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 53,
-      "summary": "监控按确认稿展示历史任务与时效，健康来源及历史恢复查询已优化，待发布。",
+      "revision": 54,
+      "summary": "监控保留历史任务，直读与缓存共用租约时效；健康查询已提速，待发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -565,10 +565,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "93a7b5abc507b3d4c030746e954a5dfafdd2675eb01f6e0e3e9e9d6410354fc6",
-      "frontend": "5eeb8aaad685efbf741da3d24825edd6c9259c212a8614a8f5f78910804d573c",
+      "frontend": "9299ad6680a71af7d7f9b04e8e245f7f12e3b25e78c35f37a63a97e3e2644796",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "3634434ccede2c225b281da22ad8b45594bfb63e6f130ce768c459966cd130cc"
+      "references": "0df84d646fec67b976c16f1042bdbbc1fc7e4350a3463a86b8b5a989f34298c9"
     }
   }
 }

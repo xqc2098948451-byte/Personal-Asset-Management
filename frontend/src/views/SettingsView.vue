@@ -81,23 +81,23 @@ const webStatus = computed(() => !web.value || web.value.active === null ? '无�
 const inspectedAt = computed(() => recordedDay.value?.evaluated_at ?? h.value?.runtime_observation?.sampled_at
   ?? h.value?.scheduler.observed_at)
 const inspectionDay = computed(() => recordedDay.value?.date ?? (inspectedAt.value ? when(inspectedAt.value).slice(0, 10) : null))
-const schedulerLabel = computed(() => {
+const schedulerState = computed(() => {
   const lease = h.value?.scheduler
-  if (!lease || health.error.value) return '待核验'
+  if (!lease || health.error.value) return 'UNKNOWN'
+  const now = display.now.value
   const info = display.metadata.get('/api/v1/system/health/')
-  // The health endpoint reads the live lease separately from the cached task projection.
-  if (info?.safety_checked_at || info?.safety_valid_until) {
-    const now = display.now.value
+  // An independently refreshed safety observation may outlive the task projection.
+  if (info?.safety_checked_at !== undefined || info?.safety_valid_until !== undefined) {
     const checked = Date.parse(info.safety_checked_at ?? ''), until = Date.parse(info.safety_valid_until ?? '')
-    if (!(checked <= now && now < until)) return '待核验'
-    if (lease.status === 'HEALTHY') {
-      const observed = Date.parse(lease.observed_at ?? '')
-      if (!(observed <= now && now < observed + lease.heartbeat_deadline_seconds * 1000
-          && now < Date.parse(lease.lease_expires_at ?? ''))) return '待核验'
-    }
-  } else if (!healthCurrent.value) return '待核验'
-  return lease.status === 'HEALTHY' ? '运行中' : lease.status === 'DEGRADED' ? '需核对' : '待核验'
+    if (!(checked <= now && now < until)) return 'UNKNOWN'
+  } else if (!healthCurrent.value) return 'UNKNOWN'
+  if (lease.status === 'HEALTHY') {
+    const observed = Date.parse(lease.observed_at ?? ''), expires = Date.parse(lease.lease_expires_at ?? '')
+    if (!(observed <= now && now < observed + lease.heartbeat_deadline_seconds * 1000 && now < expires)) return 'UNKNOWN'
+  }
+  return lease.status
 })
+const schedulerLabel = computed(() => schedulerState.value === 'HEALTHY' ? '运行中' : schedulerState.value === 'DEGRADED' ? '需核对' : '待核验')
 const dbLabel = computed(() => {
   const db = h.value?.database
   if (!db || db.status === 'UNKNOWN') return '待核验'
@@ -162,11 +162,11 @@ useAutoRefresh(async () => { await Promise.allSettled([settings.refresh(), risk.
     <details class="monitor-support" data-support><summary><strong>系统运行</strong></summary><div class="support-body">
       <p v-if="!observed" class="read-note">独立巡检未取得当前有效记录。下列未核实项保留未知。</p>
       <div class="runtime-grid"><article><h3>网页与 HTTPS</h3><p>{{ webStatus }} · HTTPS {{ observed && observation?.tls_alive === 'ALIVE' ? '可连接' : '无法判断' }}</p><small>证书到期：{{ when(observed ? observation?.tls_not_after : null) }}</small></article>
-        <article><h3>调度与数据库</h3><p>调度器：{{ !currentHealth ? '无法判断' : h?.scheduler.status === 'HEALTHY' ? '正常' : '需核对' }} · 数据库：{{ !currentHealth ? '无法判断' : h?.database.status === 'HEALTHY' ? '可读取' : '无法判断' }}</p><small>已观察心跳：{{ when(currentHealth?.scheduler.observed_at) }}</small></article>
+        <article><h3>调度与数据库</h3><p>调度器：{{ schedulerState === 'HEALTHY' ? '正常' : schedulerLabel }} · 数据库：{{ !currentHealth ? '无法判断' : h?.database.status === 'HEALTHY' ? '可读取' : '无法判断' }}</p><small>已观察心跳：{{ when(h?.scheduler.observed_at) }}</small></article>
         <article><h3>应用资源</h3><p>内存 {{ bytes(observed ? observation?.memory_bytes : null) }} / {{ bytes(observed ? observation?.memory_limit_bytes : null) }}</p><small>磁盘可用：{{ bytes(observed ? observation?.free_disk_bytes : null) }} · 内存上限为应用限额</small></article>
         <article><h3>运行保护</h3><p>{{ observation?.stop_requested === true ? '保护性停止已触发' : observation?.stop_requested === false ? '未发现停止标记' : '停止状态未知' }}</p><small>独立巡检时间：{{ when(observation?.sampled_at) }}</small></article></div>
       <details class="monitor-inline"><summary>服务与运行依据</summary><div class="table-scroll" tabindex="0"><table><thead><tr><th>服务</th><th>活动状态</th><th>失败状态</th><th>重启次数</th></tr></thead><tbody><tr v-for="unit in observation?.units ?? []" :key="unit.unit"><th scope="row">{{ unitName(unit.unit) }}</th><td>{{ unit.active === null ? '未知' : unit.active ? '活动' : '未活动' }}</td><td>{{ unit.failed === null ? '未知' : unit.failed ? '失败' : '未失败' }}</td><td>{{ present(unit.restarts) }}</td></tr></tbody></table></div><p class="read-note">完整性检查：{{ observation?.database_integrity ?? 'UNKNOWN' }}；资源限额已核实：{{ observation?.quota_verified === true ? '是' : '未核实' }}</p></details>
-      <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" section="runtime" />
+      <MonitorDiagnostics :h="currentHealth" :s="currentSettings" :health-busy="health.busy.value" :scheduler-state="schedulerState" section="runtime" />
       <details v-if="!healthCurrent && h" class="monitor-inline" data-old-snapshot><summary>上次展示快照 · 仅供参考</summary><p>以下是上次生成时的诊断，不能代表当前状态。</p><MonitorDiagnostics v-for="section in (['runtime', 'sources', 'backup', 'accounts'] as const)" :key="section" :h="h" :s="s" :health-busy="false" :section="section" /></details>
     </div></details>
     <details class="monitor-support" data-support><summary><strong>备份与恢复</strong></summary><div class="support-body">

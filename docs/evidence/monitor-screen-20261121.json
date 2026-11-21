@@ -27,7 +27,7 @@
     "historical_fee_checks_in_profile": 42
   },
   "verification": {
-    "component_tests": 33,
+    "component_tests": 35,
     "browser_tests": 12,
     "desktop_and_mobile_widths": [
       390,
@@ -42,5 +42,15 @@
       "stored_fee_boundary": 1,
       "platform_specific": "报价物理存储夹具要求 Linux；Windows 在夹具阶段终止。"
     }
+  },
+  "complete_read_only_comparison": {
+    "lanes": 22,
+    "sources": 588,
+    "jobs": 18,
+    "as_of": "2026-11-21T01:56:20.671067+00:00",
+    "equal": true,
+    "before_seconds": 33.115,
+    "candidate_seconds": 14.353,
+    "whole_projection_sha256": "4f67cf4d9840b61a2aa084cfc105180b90075828d8f75d1f8198e321fa1db68d"
   }
 }
