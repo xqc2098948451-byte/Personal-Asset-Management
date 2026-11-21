@@ -60,9 +60,9 @@ const rootFor = (id: string, source: string) => sourceRoots[id.split(':').slice(
   Object.entries(sourceRoots).find(([key]) => source.includes(key))?.[1] ?? id
 
 export function monitorProblems(input: { health: Health | null; settings?: Settings | null; risk?: Risk | null;
-  receivedAt?: string | null; checks?: FundChecksData | null }) {
+  receivedAt?: string | null; riskCheckedAt?: string | null; checks?: FundChecksData | null }) {
   const h = input.health, problems: MonitorProblem[] = []
-  const supporting = currentIssues(h, input.risk ?? null, input.receivedAt ?? null, input.settings ?? null)
+  const supporting = currentIssues(h, input.risk ?? null, input.receivedAt ?? null, input.settings ?? null, input.riskCheckedAt)
   const pending = supporting.filter(row => row.section === 'pending' || row.section === 'disabled')
   function add(row: MonitorProblem) {
     const previous = problems.find(item => item.root === row.root && (item.reason === row.reason ||

@@ -5,6 +5,8 @@ import { operationalLabel } from './format'
 import { label } from '../read/format'
 
 type Risk = Decoded<typeof currentData>
+type RiskDataIssue = Risk['data_issues'][number]
+type RuleKey = RiskDataIssue['affected_rule_keys'][number]
 export type IssueCategory = '运行服务' | '数据源' | '估值与账户' | '备份与维护'
 export interface MonitorIssue {
   id: string
@@ -15,6 +17,9 @@ export interface MonitorIssue {
   detail: string | null
   checkedAt: string | null
   businessDate: string | null
+  rules?: RuleKey[]
+  dependencies?: string[]
+  rawReasons?: string[]
 }
 
 const bad = new Set(['DEGRADED', 'PARTIAL', 'FAILED'])
@@ -41,7 +46,8 @@ export function checkDay(value: string | null): string {
   if (Number.isNaN(parsed.getTime())) return '检查日期未知'
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(parsed)
 }
-export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: string | null, settings: Settings | null = null): MonitorIssue[] {
+export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: string | null,
+  settings: Settings | null = null, riskCheckedAt: string | null = receivedAt): MonitorIssue[] {
   const issues: MonitorIssue[] = []
   const add = (id: string, category: IssueCategory, source: string, status: string, detail: string | null,
     checkedAt: string | null = receivedAt, businessDate: string | null = null,
@@ -128,47 +134,91 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
     add('maintenance', '备份与维护', '维护记录', h.maintenance.status, h.maintenance.reason, h.maintenance.occurred_at)
     add('storage', '备份与维护', '存储', h.storage.database_status, null)
   }
-  if (risk) {
-    const grouped = new Map<string, { module: string; reason: string; status: string; count: number; businessDate: string | null; section: MonitorIssue['section'] }>()
-    for (const issue of risk.data_issues) {
-      if (issue.reliable_for_rule && issue.data_status === 'FRESH') continue
-      const modules = new Set(issue.affected_rule_keys.map(rule => rule.module))
-      if (!modules.size) modules.add(issue.dependency_id)
-      for (const module of modules) {
-        const rules = risk.unknown_rules.filter(row => row.definition.module === module && issue.affected_rule_keys.some(key =>
-          key.rule_id === row.definition.rule_id && key.scope === row.definition.scope && key.rule_version === row.definition.rule_version))
-        const configReason = [...new Set(rules.filter(row => row.missing_dependency_ids.includes('configuration')).map(row => row.reason).filter(Boolean))].join('; ')
-        const reason = configReason ? [...new Set([...configReason.split(';').map(part => part.trim()), ...(issue.reason === 'MISSING' ? [] : [issue.reason])])].join('; ') : issue.reason
-        const section = configReason && issue.data_status !== 'CONFLICT' ? 'pending' : 'data'
-        const key = `${module}:${issue.data_status}:${reason}`
-        const existing = grouped.get(key)
-        const businessDate = latestDay(issue.input_dates.map(item => item.as_of_date))
-        if (existing) {
-          existing.count += 1
-          if (businessDate && (!existing.businessDate || businessDate > existing.businessDate)) existing.businessDate = businessDate
-        } else grouped.set(key, { module, reason, status: issue.data_status, count: 1, businessDate, section })
-      }
+  if (risk) issues.push(...riskIssues(risk, riskCheckedAt))
+  return issues
+}
+
+const ruleIdentity = (key: RuleKey) => JSON.stringify([key.module, key.rule_id, key.rule_version, key.scope])
+function riskIssues(risk: Risk, checkedAt: string | null): MonitorIssue[] {
+  const groups = new Map<string, { row: MonitorIssue; rules: Map<string, RuleKey>; deps: Set<string>; reasons: Set<string> }>()
+  function add(rule: RuleKey | null, dependency: string, reason: string, status: MonitorIssue['status'],
+    dates: readonly { as_of_date: string }[], rawReasons: string[], dataStatus?: string) {
+    const section = status === '待配置' || status === '待确认' ? 'pending' : 'data'
+    const module = rule?.module ?? dependency
+    const id = `risk:${module}:${dataStatus ?? status}:${reason}`
+    let group = groups.get(id)
+    if (!group) {
+      const row: MonitorIssue = { id, category: '估值与账户', source: label(module), section, status,
+        detail: reason, checkedAt, businessDate: null }
+      group = { row, rules: new Map(), deps: new Set(), reasons: new Set() }
+      groups.set(id, group)
     }
-    for (const [key, item] of grouped) add(`risk:${key}`, '估值与账户',
-      `${label(item.module)}${item.count > 1 ? `（${item.count} 项规则）` : ''}`,
-      item.status === 'CONFLICT' ? 'DEGRADED' : 'UNKNOWN', item.reason, receivedAt, item.businessDate, item.section,
-      item.section === 'pending' ? '待配置' : undefined)
-    const unmatched = new Map<string, { module: string; reason: string; count: number; businessDate: string | null }>()
-    for (const rule of risk.unknown_rules) {
-      if (!rule.missing_dependency_ids.includes('configuration') || !rule.reason) continue
-      if (risk.data_issues.some(issue => issue.affected_rule_keys.some(key => key.module === rule.definition.module
-        && key.rule_id === rule.definition.rule_id && key.rule_version === rule.definition.rule_version && key.scope === rule.definition.scope))) continue
-      const key = `${rule.definition.module}:${rule.reason}`, existing = unmatched.get(key)
-      const date = latestDay(rule.input_dates.map(item => item.as_of_date))
-      if (existing) { existing.count++; existing.businessDate = latestDay([existing.businessDate, date].filter((day): day is string => day !== null)) }
-      else unmatched.set(key, { module: rule.definition.module, reason: rule.reason, count: 1, businessDate: date })
+    if (rule) group.rules.set(ruleIdentity(rule), rule)
+    group.deps.add(dependency)
+    for (const raw of rawReasons) group.reasons.add(raw)
+    for (const { as_of_date } of dates) {
+      if (!group.row.businessDate || as_of_date > group.row.businessDate) group.row.businessDate = as_of_date
     }
-    for (const [key, item] of unmatched) add(`configuration:${key}`, '估值与账户',
-      `${label(item.module)}${item.count > 1 ? `（${item.count} 项规则）` : ''}`, 'UNKNOWN', item.reason,
-      receivedAt, item.businessDate, 'pending', '待配置')
   }
 
-  return issues
+  const configRules = risk.unknown_rules.filter(row => row.reason && row.missing_dependency_ids.includes('configuration'))
+  const linked = new Map(configRules.map(row => [ruleIdentity(row.definition), [] as RiskDataIssue[]]))
+  for (const issue of risk.data_issues) {
+    if (issue.reliable_for_rule && issue.data_status === 'FRESH') continue
+    const modules = new Set(issue.affected_rule_keys.map(rule => rule.module))
+    if (!modules.size) modules.add(issue.dependency_id)
+    for (const key of issue.affected_rule_keys) linked.get(ruleIdentity(key))?.push(issue)
+    for (const module of modules) {
+      const keys = issue.affected_rule_keys.filter(rule => rule.module === module)
+      const identities = new Set(keys.map(ruleIdentity))
+      const configReasons = configRules.filter(rule => identities.has(ruleIdentity(rule.definition))).map(rule => rule.reason!)
+      if (configReasons.length && issue.data_status !== 'CONFLICT') continue
+      // The problems drawer retains the original module, data status, and composite diagnostic identity.
+      const detail = configReasons.length ? [...new Set([...configReasons.flatMap(reason => reason.split(';').map(part => part.trim())),
+        ...(issue.reason === 'MISSING' ? [] : [issue.reason])])].join('; ') : issue.reason
+      for (const rule of keys.length ? keys : [null]) {
+        add(rule, issue.dependency_id, detail, issue.data_status === 'CONFLICT' ? '异常' : '无法判断',
+          issue.input_dates, [detail], issue.data_status)
+      }
+    }
+  }
+
+  // Each evaluation can report several causes. Join by its full rule key before merging shared causes.
+  for (const rule of configRules) {
+    const records = linked.get(ruleIdentity(rule.definition))!
+    const relatedDates = [...(rule.input_dates ?? []), ...records.flatMap(record => record.input_dates)]
+    const parts = rule.reason!.split(';').map(part => {
+      const raw = part.trim()
+      const dep = rule.missing_dependency_ids.find(id => raw.startsWith(`${id}:`))
+      return { raw, dep, reason: dep ? raw.slice(dep.length + 1) : raw }
+    }).filter(part => part.reason)
+    const causes = parts.map(part => ({
+      ...part,
+      dependency: part.dep ?? parts.find(other => other.dep && other.reason === part.reason)?.dep
+        ?? records.find(item => item.reason === part.reason)?.dependency_id ?? 'configuration',
+      records: [] as RiskDataIssue[],
+    }))
+    for (const record of records) {
+      if (record.data_status === 'CONFLICT') continue
+      const generic = ['MISSING', 'INPUT_MISSING', 'INPUT_UNRELIABLE'].includes(record.reason)
+      const cause = causes.find(item => item.reason === record.reason && item.dependency === record.dependency_id)
+        ?? (generic && causes.find(item => item.dependency === record.dependency_id))
+      if (cause) cause.records.push(record)
+      else if (!(generic && record.reliable_for_rule && !rule.missing_dependency_ids.includes(record.dependency_id))) {
+        add(rule.definition, record.dependency_id, record.reason, record.dependency_id === 'configuration' ? '待配置' : '待确认',
+          record.input_dates, [record.reason])
+      }
+    }
+    for (const cause of causes) {
+      if (records.some(item => item.data_status === 'CONFLICT' && item.dependency_id === cause.dependency)) continue
+      const dates = cause.records.length ? cause.records.flatMap(item => item.input_dates)
+        : cause.dependency === 'configuration' ? relatedDates : []
+      add(rule.definition, cause.dependency, cause.reason, cause.dependency === 'configuration' ? '待配置' : '待确认',
+        dates, [cause.raw, ...cause.records.map(item => item.reason)])
+    }
+  }
+  return [...groups.values()].map(({ row, rules, deps, reasons }) => ({ ...row, rules: [...rules.values()],
+    dependencies: [...deps], rawReasons: [...reasons], source: row.source + (rules.size > 1 ? `（${rules.size} 项规则）` : '') }))
 }
 export function groupIssues(issues: readonly MonitorIssue[]) {
   const days = new Map<string, Map<IssueCategory, MonitorIssue[]>>()

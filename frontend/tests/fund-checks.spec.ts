@@ -15,7 +15,7 @@ test('monthly fund checks stay collapsed, show independent forecasts and never m
   page.on('pageerror', error => errors.push(error.message))
   await installReads(page, { '/api/v1/system/fund-checks/': { schema_version: 'system-read-v1', data } })
   await page.goto('/settings')
-  await page.getByRole('tab', { name: '基金与数据源' }).click()
+  await page.getByRole('tab', { name: '基金与行情' }).click()
   const forecast = page.getByRole('tabpanel').getByRole('row').filter({ hasText: '017641' })
   await expect(forecast).toContainText('2026-11-02')
   await expect(forecast).toContainText('2026-11-04')

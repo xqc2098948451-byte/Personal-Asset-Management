@@ -12,7 +12,7 @@ test('WU038 four sections, provider absent, responsive evidence and keyboard foc
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   const mutations: string[] = []; page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') mutations.push(request.method()) })
   await installReads(page); await page.goto('/settings'); await expect(page.getByRole('tab', { selected: true })).toHaveText('系统运行')
-  for (const [tab, heading] of [['系统运行', '系统健康'], ['基金与数据源', '数据源状态'], ['配置与交付', '人工确认状态'], ['备份与恢复', '维护与备份']] as const) {
+  for (const [tab, heading] of [['系统运行', '系统健康'], ['基金与行情', '数据源状态'], ['待核对事项', '人工确认状态'], ['备份与恢复', '维护与备份']] as const) {
     await openEvidence(page, tab, heading)
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
   }
@@ -24,7 +24,7 @@ test('WU038 four sections, provider absent, responsive evidence and keyboard foc
     await assertViewport(page, width)
     await page.screenshot({ path: info.outputPath(`settings-${width}.png`), fullPage: true })
   }
-  await openEvidence(page, '基金与数据源', '数据源状态')
+  await openEvidence(page, '基金与行情', '数据源状态')
   const details = page.getByText('来源刷新策略与版本化验证', { exact: true })
   await details.focus(); await page.keyboard.press('Enter')
   await expect(page.getByRole('table').filter({ hasText: '每日机会上限' })).toBeVisible()
@@ -62,7 +62,7 @@ test('WU038 scheduler failure, partial source and unchanged business date stay i
   await installReads(page, { '/api/v1/system/health/': health }); await page.goto('/settings'); await openEvidence(page, '系统运行', '系统健康')
   await expect(page.locator('[data-system="database"]')).toContainText('正常')
   await expect(page.locator('[data-system="scheduler"]')).toContainText('异常')
-  await openEvidence(page, '基金与数据源', '数据源状态')
+  await openEvidence(page, '基金与行情', '数据源状态')
   await expect(page.getByText('最后成功业务日期：2026-10-12', { exact: true })).toBeVisible()
   await expect(page.getByText(/部分可用/).first()).toBeVisible()
   await page.screenshot({ path: info.outputPath('settings-degraded-partial-source.png'), fullPage: true })

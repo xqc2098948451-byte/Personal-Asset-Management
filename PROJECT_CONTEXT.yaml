@@ -203,8 +203,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 56,
-      "summary": "九页对照v12，异常数开抽屉，诊断分四栏；部署回执见交付记录。",
+      "revision": 57,
+      "summary": "九页沿用v12。运行诊断按用途分栏，待办按缺项列示，可逐条查看依据。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -247,7 +247,8 @@
           "docs/evidence/ui-visual-release-20261120.json",
           "docs/evidence/asset-screens-20261121.json",
           "docs/evidence/monitor-screen-20261121.json",
-          "docs/evidence/nine-pages-v12-20261121.json"
+          "docs/evidence/nine-pages-v12-20261121.json",
+          "docs/evidence/monitor-guide-20261121.json"
         ]
       }
     },
@@ -386,14 +387,14 @@
     },
     {
       "id": "owner-monitor-priority-20261110",
-      "summary": "异常数开抽屉，停止信号常显；任务后直接展示分类诊断。",
+      "summary": "异常抽屉、常显停止提示、任务后分栏诊断。",
       "refs": [
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ]
     },
     {
       "id": "owner-monitor-today-20261110",
-      "summary": "Owner批准当天当前监控、窗口内外区分；旧未恢复故障保留真实时间，低频资料遵循实际排期。只读投影不补造逐份历史恢复，History不改。",
+      "summary": "监控区分窗口内外，未恢复故障保留时间，低频按排期。只读投影不补造历史恢复，历史报告沿用原件。",
       "refs": [
         "docs/superpowers/plans/2026-11-10-monitor-today-windows.md"
       ]
@@ -401,7 +402,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-21",
-    "summary": "九页 19d10919 已发布试运行；公网与封存包一致，八个后端角色未重启。",
+    "summary": "九页19d10919已试运行，诊断改版待发布。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -425,7 +426,8 @@
       "docs/evidence/ui-visual-release-20261120.json",
       "docs/evidence/asset-screens-20261121.json",
       "docs/evidence/monitor-screen-20261121.json",
-      "docs/evidence/nine-pages-v12-20261121.json"
+      "docs/evidence/nine-pages-v12-20261121.json",
+      "docs/evidence/monitor-guide-20261121.json"
     ]
   },
   "open_work": [
@@ -567,10 +569,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "93a7b5abc507b3d4c030746e954a5dfafdd2675eb01f6e0e3e9e9d6410354fc6",
-      "frontend": "35e50b8972463dfbd6bdd91be4cfff315c56223aabd6f6b6167c46f815970dd2",
+      "frontend": "91b893e6672f38e70fb1d57718d734680e4043e401ee4d16af58780c6ffd4419",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "53498d3d2e82ae62758114f3887a33b384d5f3843387163c6a7eae25e5614c19"
+      "references": "2c27cf7b473a3a49656fd4ce1fa752b3fcdd165a9d14a06d718eb3c89407a34d"
     }
   }
 }

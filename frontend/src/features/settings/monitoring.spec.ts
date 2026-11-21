@@ -102,6 +102,72 @@ it('keeps configuration-only unknown rules even when there is no data issue row'
     reason: 'EXECUTION_POLICY_MISSING', missing_dependency_ids: ['configuration'], input_dates: [] }] })
   expect(currentIssues(null, risk as never, checked)).toEqual([expect.objectContaining({ section: 'pending', status: '待配置', detail: 'EXECUTION_POLICY_MISSING' })])
 })
+
+it('shows each independent execution gap once and counts distinct affected rules', () => {
+  const original = { module: 'EXECUTION', rule_id: 'purchase_execution', rule_version: 'v1', scope: 'holding_a' }
+  const second = { ...original, scope: 'holding_b' }
+  const configOnly = { ...original, scope: 'holding_c' }
+  const combined = 'EXECUTION_POLICY_MISSING; current:PURCHASE_CONSTRAINT_MISSING'
+  const evaluation = (definition: typeof original, reason: string, missing: string[]) =>
+    ({ definition, reason, missing_dependency_ids: missing, input_dates: [] })
+  const evidence = (rule: typeof original, date: string) => ({
+    affected_rule_keys: [rule], data_status: 'MISSING', dependency_id: 'current', input_dates: [{ as_of_date: date }],
+    provenance: [], reason: 'PURCHASE_CONSTRAINT_MISSING', reliable_for_rule: false,
+  })
+  const risk = { unknown_rules: [evaluation(original, combined, ['configuration', 'current']),
+    evaluation(second, combined, ['configuration', 'current']), evaluation(configOnly, 'EXECUTION_POLICY_MISSING', ['configuration'])],
+    data_issues: [evidence(original, '2026-11-01'), evidence(original, '2026-11-02'), evidence(second, '2026-10-30')] }
+  const issues = currentIssues(null, risk as never, checked)
+  expect(issues).toHaveLength(2)
+  const policy = issues.find(row => row.detail === 'EXECUTION_POLICY_MISSING')
+  expect(policy).toMatchObject({ section: 'pending', status: '待配置', businessDate: '2026-11-02' })
+  expect(policy?.rules?.map(rule => rule.scope)).toEqual(['holding_a', 'holding_b', 'holding_c'])
+  const facts = issues.find(row => row.detail === 'PURCHASE_CONSTRAINT_MISSING')
+  expect(facts).toMatchObject({ section: 'pending', status: '待确认', businessDate: '2026-11-02', dependencies: ['current'] })
+  expect(facts?.rules?.map(rule => rule.scope)).toEqual(['holding_a', 'holding_b'])
+})
+
+it('normalizes a repeated bare and dependency-qualified cause for a new rule without a data issue row', () => {
+  const rule = { module: 'BOND_YTM', rule_id: 'yield', rule_version: 'v2', scope: 'portfolio' }
+  const risk = { data_issues: [], unknown_rules: [{ definition: rule, reason: 'YTM_MODE_MISSING; metric:NEW_CAUSE; NEW_CAUSE',
+    missing_dependency_ids: ['configuration', 'metric'], input_dates: [] }] }
+  const issues = currentIssues(null, risk as never, checked)
+  expect(issues).toHaveLength(2)
+  expect(issues.find(row => row.detail === 'NEW_CAUSE')).toMatchObject({ section: 'pending', status: '待确认',
+    dependencies: ['metric'], rawReasons: ['metric:NEW_CAUSE', 'NEW_CAUSE'] })
+})
+
+it('preserves a conflicting dependency alongside an independent configuration task for the same rule', () => {
+  const rule = { module: 'EXECUTION', rule_id: 'purchase_execution', rule_version: 'v1', scope: 'portfolio' }
+  const risk = { data_issues: [{ affected_rule_keys: [rule], data_status: 'CONFLICT', dependency_id: 'current',
+    input_dates: [], reason: 'CONFLICT', reliable_for_rule: false }],
+    unknown_rules: [{ definition: rule, reason: 'EXECUTION_POLICY_MISSING; current:CONFLICT',
+      missing_dependency_ids: ['configuration', 'current'], input_dates: [] }] }
+  const issues = currentIssues(null, risk as never, checked)
+  expect(issues).toHaveLength(2)
+  const detail = 'EXECUTION_POLICY_MISSING; current:CONFLICT; CONFLICT'
+  expect(issues).toEqual(expect.arrayContaining([expect.objectContaining({ section: 'data', status: '异常', detail, id: `risk:EXECUTION:CONFLICT:${detail}` }),
+    expect.objectContaining({ section: 'pending', status: '待配置', detail: 'EXECUTION_POLICY_MISSING' })]))
+})
+
+it('retains separate data status keys even when two evidence rows have the same reason', () => {
+  const rule = { module: 'ALLOCATION', rule_id: 'allocation', rule_version: 'v1', scope: 'portfolio' }
+  const risk = { unknown_rules: [], data_issues: ['MISSING', 'STALE', 'CONFLICT'].map(data_status => ({
+    affected_rule_keys: [rule], data_status, dependency_id: 'current', input_dates: [], reason: 'INPUT_UNRELIABLE', reliable_for_rule: false })) }
+  const issues = currentIssues(null, risk as never, checked)
+  expect(issues.map(row => row.id)).toEqual(['MISSING', 'STALE', 'CONFLICT'].map(status => `risk:ALLOCATION:${status}:INPUT_UNRELIABLE`))
+  expect(issues.map(row => row.status)).toEqual(['无法判断', '无法判断', '异常'])
+  expect(issues.every(row => row.section === 'data')).toBe(true)
+})
+
+it('uses the assessment timestamp when supplied, preserving an unknown assessment time', () => {
+  const rule = { module: 'EXECUTION', rule_id: 'purchase_execution', rule_version: 'v1', scope: 'portfolio' }
+  const risk = { data_issues: [], unknown_rules: [{ definition: rule, reason: 'EXECUTION_POLICY_MISSING',
+    missing_dependency_ids: ['configuration'], input_dates: [] }] }
+  const assessmentTime = '2026-10-30T03:00:00Z'
+  expect(currentIssues(null, risk as never, checked, null, assessmentTime)[0]?.checkedAt).toBe(assessmentTime)
+  expect(currentIssues(null, risk as never, checked, null, null)[0]?.checkedAt).toBeNull()
+})
 it('retains an explicitly disabled collection aggregate as closed information', () => {
   const raw = clone(wire.assets.health)
   Object.assign(raw.data.collectors, { confirmed_collection: { status: 'SKIPPED', reason: 'COLLECTION_DISABLED', sources: [] } })

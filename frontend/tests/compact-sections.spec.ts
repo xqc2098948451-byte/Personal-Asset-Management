@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
 import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
 
-const settingsSections = [['系统运行', '系统健康'], ['基金与数据源', '数据源状态'], ['配置与交付', '人工确认状态'], ['备份与恢复', '维护与备份']] as const
+const settingsSections = [['系统运行', '系统健康'], ['基金与行情', '数据源状态'], ['待核对事项', '人工确认状态'], ['备份与恢复', '维护与备份']] as const
 async function install(page: Page) {
   await installReads(page)
   await page.route('**/api/v1/strategies/**', route => route.fulfill({ json:

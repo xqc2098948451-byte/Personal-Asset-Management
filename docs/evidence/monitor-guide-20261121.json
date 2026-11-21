@@ -1,0 +1,17 @@
+{
+  "scope": "系统监控的运行诊断",
+  "baseline": "5c45f6a1dc85f982860004ec3fef9ccf1e48c55f",
+  "implementation": "VERIFIED",
+  "trial_release": null,
+  "changes": [
+    "服务状态、定投申请与持仓核对、备份与恢复、待办事项分栏。",
+    "待办按独立缺项展示，保留规则版本、适用范围、原因、最近业务日期和风险评估时间。",
+    "资料缺失或过期时保留待核实提示；已停用项目放在末尾。"
+  ],
+  "verification": {
+    "settings_vitest": 123,
+    "playwright": 13,
+    "vue_tsc": "PASS",
+    "eslint": "PASS"
+  }
+}

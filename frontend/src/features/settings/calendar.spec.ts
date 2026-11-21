@@ -127,7 +127,7 @@ describe('calendar monitoring', () => {
     const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/calendars/': fixture() }) } })
     wrappers.push(wrapper); await flushPromises()
     expect(wrapper.get('[aria-label="当前运行问题"]').text()).not.toContain('交易日历')
-    expect(wrapper.get('[aria-label="待配置与待交付"]').text()).toContain('交易日历')
+    expect(wrapper.get('#diagnosis-accounts').text()).toContain('交易日历')
   })
   it('does not duplicate an identical calendar job error in monitoring', async () => {
     const data = fixture(), health = clone(wire.assets.health)
