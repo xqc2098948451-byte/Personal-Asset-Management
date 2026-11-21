@@ -2,6 +2,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import type { Health } from './contracts'
 import { operationalReason, when } from './format'
+import CurveEvidence from './CurveEvidence.vue'
 import { laneWindow } from './today'
 
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
@@ -40,9 +41,10 @@ function cadence(lane: Lane): keyof typeof cadences {
 const group = ref(''), frequency = ref(''), term = ref(''), status = ref('')
 const statuses = ['异常', '已发布', '未变化', '未到期', '月度完成']
 function laneStatus(lane: Lane) {
-  if (lane.today?.status === 'DISABLED') return '已停用'
+  if (lane.today?.status === 'DISABLED' || lane.today?.phase === 'DISABLED') return '已停用'
+  if (lane.status === 'FAILED' || lane.today?.status === 'FAILED' || lane.today?.status === 'OVERDUE') return '异常'
   if (lane.today?.unresolved?.recovery_status === 'UNKNOWN') return '待核验'
-  if (lane.today?.unresolved || lane.today?.status === 'FAILED' || lane.today?.status === 'OVERDUE') return '异常'
+  if (lane.today?.unresolved) return '异常'
   if (lane.today?.reason === 'FEE_MONTH_VERIFIED') return '月度完成'
   if (lane.today?.status === 'RUNNING') return '采集中'
   if (lane.today?.status === 'WAITING' || lane.today?.status === 'NOT_DUE') return '未到期'
@@ -139,7 +141,9 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           <dt>下一计划</dt><dd>{{ when(selected.today?.next_start ?? selected.next_slot) }}</dd>
           <template v-if="selected.today?.unresolved"><dt>未恢复记录</dt><dd>{{ when(selected.today.unresolved.checked_at ?? selected.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(selected.today.unresolved.reason) }}</small></dd></template>
         </dl>
+        <CurveEvidence v-if="selected.lane === 'yield-curve'" :curve="collectors?.weighted_yield" />
       </template>
+      <slot name="calendar-details" :active="selected?.lane === 'calendar'" />
     </dialog>
   </section>
 </template>

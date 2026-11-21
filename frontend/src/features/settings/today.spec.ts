@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clone, wire } from '../../../tests/fixtures/read'
 import { healthData, readSystem } from './contracts'
-import { monitorProblems, problemGroups } from './problem-first'
+import { monitorLanes, monitorProblems, problemGroups } from './problem-first'
 import { laneWindow, todayProblems } from './today'
 
 const daily = (changes = {}) => ({ date: '2026-11-10', evaluated_at: '2026-11-10T10:10:00Z',
@@ -51,11 +51,11 @@ describe('today-only monitor presentation', () => {
     expect(issue.checkedAt).toBe('2026-11-09T10:01:00Z')
     expect(issue.today?.status).toBe('RUNNING')
     expect(issue.reason).toBe('SOURCE_FETCH_FAILED')
-    expect(issue.id).toBe('lane:fund-nav')
+    expect(issue.id).toBe('lane:fund-nav:SOURCE_FETCH_FAILED')
     const pending = { ...issue, kind: '资料待补' as const, reason: 'COVERAGE_INCOMPLETE' }
-    const promoted = todayProblems([pending], h)
-    expect(promoted).toHaveLength(1)
-    expect(promoted[0]).toMatchObject({ id: pending.id, kind: '采集异常', reason: 'SOURCE_FETCH_FAILED' })
+    const distinct = todayProblems([pending], h)
+    expect(distinct.map(row => row.reason)).toEqual(['COVERAGE_INCOMPLETE', 'SOURCE_FETCH_FAILED'])
+    expect(new Set(distinct.map(row => row.id)).size).toBe(2)
     const source = { ...issue, id: 'confirmed:SOURCE01' }
     expect(todayProblems([source], h)[0].id).toBe(issue.id)
   })
@@ -71,6 +71,41 @@ describe('today-only monitor presentation', () => {
       { status: 'UNCHANGED', reason: 'NO_ACTIVE_NAV_TARGETS' })
     expect(laneWindow(h.collectors.lanes![0])).toBe('窗口外 · 等待下一轮 · 本轮无需采集')
     expect(todayProblems([], h)).toEqual([])
+  })
+  it.each(['FEE_MONTH_VERIFIED', 'WEEKLY_FUND_NO_SLOT_TODAY', 'NAV_MARKET_CLOSED', 'CALENDAR_NO_CHECK_DUE'])(
+    'leaves planned %s checks in the task table, including after an earlier check', reason => {
+      const h = health(daily({ phase: 'NOT_DUE', status: 'NOT_DUE', reason }),
+        { status: 'PENDING', reason, checked_at: '2026-11-09T10:01:00Z' })
+      expect(todayProblems(monitorProblems({ health: h }).problems, h).filter(row => row.root === 'fund-nav')).toEqual([])
+    })
+  it.each(['FAILED', 'OVERDUE'])('preserves a decisive %s and an independently uncertain recovery or current coverage', status => {
+    const h = health(daily({ phase: 'AFTER', status, reason: status === 'FAILED' ? 'PARSE_FAILED' : 'TODAY_WINDOW_MISSED',
+      unresolved: { scheduled_slot: '2026-11-09T10:00:00Z', checked_at: '2026-11-09T10:01:00Z',
+        reason: 'SOURCE_FETCH_FAILED', recovery_status: 'UNKNOWN' } }), { status: 'PENDING', reason: 'COVERAGE_INCOMPLETE' })
+    const rows = todayProblems(monitorProblems({ health: h }).problems, h).filter(row => row.root === 'fund-nav')
+    expect(rows.map(row => [row.kind, row.reason])).toContainEqual(['无法判断', 'FEE_RECOVERY_TIME_UNVERIFIED'])
+    expect(rows.map(row => [row.kind, row.reason])).toContainEqual(['采集异常', h.collectors.lanes![0].today?.reason])
+    expect(new Set(rows.map(row => row.id)).size).toBe(rows.length)
+  })
+  it('corrects an overdue projection only for a documented skip of this exact job and window', () => {
+    const slot = '2026-11-10T10:00:00Z'
+    const h = health(daily({ phase: 'AFTER', status: 'OVERDUE', reason: 'TODAY_WINDOW_MISSED',
+      unresolved: { scheduled_slot: '2026-11-09T10:00:00Z', checked_at: '2026-11-09T10:01:00Z', reason: 'PARSE_FAILED' } }),
+      { scheduled_slot: slot, status: 'UNKNOWN', reason: 'SKIPPED_BUDGET' })
+    const job = { ...h.collectors.jobs[0]!, job_key: 'fund-nav-refresh', scheduled_slot: new Date(slot).toISOString(),
+      status: 'SKIPPED' as const, error_category: 'SKIPPED_BUDGET' }
+    h.collectors.jobs = [job]
+    expect(monitorLanes(h.collectors)[0].today?.status).toBe('NOT_DUE')
+    expect(todayProblems([], h).map(row => row.reason)).toEqual(['PARSE_FAILED'])
+    expect(h.collectors.lanes![0].today?.status).toBe('OVERDUE')
+    job.scheduled_slot = '2026-11-09T10:00:00Z'
+    expect(todayProblems([], h).map(row => row.reason)).toContain('TODAY_WINDOW_MISSED')
+    job.scheduled_slot = slot
+    job.job_key = 'dividend-nav-refresh'
+    expect(monitorLanes(h.collectors)[0].today?.status).toBe('OVERDUE')
+    job.job_key = 'fund-nav-refresh'
+    job.error_category = 'MISSED_SLOT'
+    expect(monitorLanes(h.collectors)[0].today?.status).toBe('OVERDUE')
   })
   it('does not call ambiguous historical recovery a continuing failure or a success', () => {
     const h = health(daily({ status: 'RUNNING', continuing: false,

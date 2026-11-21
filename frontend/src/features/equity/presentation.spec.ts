@@ -58,11 +58,11 @@ describe('fund pool presentation and centralized risk', () => {
     expect(w.get('[aria-label="基金池份额"]').text()).toContain('名称未提供')
     expect(w.text()).not.toContain('大成纳斯达克100ETF联接(QDII)A'); w.unmount()
   })
-  it.each([EquityView, BondsView, GoldView, CashView])('omits repeated risk panels and risk requests from an asset page', async view => {
+  it.each([EquityView, BondsView, GoldView, CashView])('omits repeated risk panels and reads purchase evidence only for fund pages', async view => {
     const transport = fixtureTransport(), w = mount(view, { props: { transport }, global: { stubs } }); await flushPromises()
     expect(w.findAll('h2').some(h => /风险分析|相关风险/.test(h.text()))).toBe(false)
     expect(w.find('[aria-label^="投资风险："]').exists()).toBe(false)
-    expect(transport.calls.some(c => c.path === '/api/v1/risk/')).toBe(false)
+    expect(transport.calls.filter(c => c.path === '/api/v1/risk/')).toHaveLength(view === EquityView || view === GoldView ? 1 : 0)
     if (view === GoldView) expect(w.get('[data-panel="holdings"]').text()).toContain('市值')
     else if (view === CashView) expect(w.get('[data-panel="accounts"]').text()).toContain('账户')
     else expect(w.find('[data-metric-value]').exists()).toBe(true)

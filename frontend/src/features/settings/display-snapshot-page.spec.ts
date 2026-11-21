@@ -21,7 +21,8 @@ describe('independent monitor safety refresh', () => {
     try {
       await flushPromises()
       expect(wrapper.find('[data-snapshot-stale]').exists()).toBe(true)
-      expect(wrapper.text()).toContain('调度器：正常 · 数据库：可读取')
+      expect(wrapper.get('.monitor-stats').text()).toContain('调度与租约运行中')
+      expect(wrapper.get('.monitor-stats').text()).toContain('数据库可读取')
     } finally { wrapper.unmount() }
   })
 
@@ -101,15 +102,9 @@ describe('independent monitor safety refresh', () => {
     try {
       await flushPromises()
       const summary = wrapper.get('.monitor-stats > div:first-child strong')
-      const runtime = wrapper.get('.runtime-grid')
-      const diagnostic = wrapper.get('[data-system="scheduler"] [role="status"]')
       expect(summary.text()).toBe('运行中')
-      expect(runtime.text()).toContain('调度器：正常')
-      expect(diagnostic.attributes('data-state')).toBe('HEALTHY')
       await vi.advanceTimersByTimeAsync(3000)
       expect(summary.text()).toBe('待核验')
-      expect(runtime.text()).toContain('调度器：待核验')
-      expect(diagnostic.attributes('data-state')).toBe('UNKNOWN')
     } finally { wrapper.unmount() }
   })
 

@@ -192,13 +192,14 @@
     {
       "id": "dca-accrual-v1",
       "status": "IMPLEMENTED",
-      "summary": "每日定投关闭日累计到首个已核实开放日，按合并后金额定适用费率；开放工作日计划只在开放日申请。真实估值按cutoff冻结日历，预算依启用计划而非手填，跨月预占与已结算不重复；未知费用/限额/权限/日历不假定成功。渠道直销默认0；第三方为官方适用费率×折数/10。 跨月顺延按应计月份留存预留；延长预测范围不改变当月可用余额。美指公告每日五槽，最新有效证据逐份额生效，过期暂停该份额的新模拟，已申请结算沿用原依据。",
+      "summary": "每日定投关闭日累计到首个已核实开放日，按合并后金额定适用费率；开放工作日计划只在开放日申请。真实估值按cutoff冻结日历，预算依启用计划而非手填，跨月预占与已结算不重复；未知费用/限额/权限/日历不假定成功。渠道直销默认0；第三方为官方适用费率×折数/10。 跨月顺延按应计月份留存预留；延长预测范围不改变当月可用余额。美指公告每日五槽，最新有效证据逐份额生效，过期暂停该份额的新模拟，已申请结算沿用原依据。 股票、黄金按模块查看预计申请与校对差额，沿用后端金额。",
       "refs": [
         "backend/pam/accounts/dca_schedule.py",
         "backend/pam/market/calendar_runtime.py",
         "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
         "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "backend/pam/market/announcement_checks.py"
+        "backend/pam/market/announcement_checks.py",
+        "docs/evidence/monitor-streamline-20261121.json"
       ]
     },
     {

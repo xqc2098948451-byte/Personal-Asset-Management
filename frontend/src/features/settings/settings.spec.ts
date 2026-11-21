@@ -84,7 +84,7 @@ describe('WU038 typed system health/settings', () => {
   })
   it('shows retained curve data and the rejected tenor separately from the complete benchmark date', async () => {
     const health = clone(wire.assets.health)
-    Object.assign(health.data.collectors, { weighted_yield: { status: 'DEGRADED', reason: 'YIELD_COLLECTION_FAILED',
+    Object.assign(health.data.collectors, { lanes: [{ lane: 'yield-curve', name: '收益率曲线', status: 'UNCHANGED', reason: null, scheduled_slot: null, checked_at: null, next_slot: null, business_date: null }], weighted_yield: { status: 'DEGRADED', reason: 'YIELD_COLLECTION_FAILED',
       source_key: 'UDR015_CLOSING_YIELD', last_attempt_at: '2026-11-04T10:00:00Z', last_outcome: 'FAILED',
       request_count: 6, business_date: '2026-11-02', last_success_at: '2026-11-03T10:00:32Z',
       latest_capture: { business_date: '2026-11-03', retained_count: 39, expected_count: 40,
@@ -93,6 +93,9 @@ describe('WU038 typed system health/settings', () => {
           { months: 12, source_percent: null, reason: 'YIELD_TENOR_VALUE_INVALID' },
         ] }] } } })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
+    const dialog = w.get('.collection-tasks dialog').element as HTMLDialogElement
+    dialog.showModal = () => dialog.setAttribute('open', '')
+    await w.get('[aria-label="查看收益率曲线详情"]').trigger('click')
     const card = w.get('[data-yield-health]')
     expect(card.text()).toContain('2026-11-03：已保留 39 / 40 个期限点')
     expect(card.text()).toContain('上次完整基准业务日期2026-11-02')
@@ -145,13 +148,16 @@ describe('WU038 typed system health/settings', () => {
     ['HEALTHY', 'YIELD_COMPLETE', 'SUCCEEDED', 6, '最近采集已完成'],
   ] as const)('shows independent curve metadata for %s without promoting other sources', async (status, reason, outcome, requests, message) => {
     const health = clone(wire.assets.health)
-    Object.assign(health.data.collectors, { weighted_yield: { status, reason, source_key: 'UDR015_CLOSING_YIELD',
+    Object.assign(health.data.collectors, { lanes: [{ lane: 'yield-curve', name: '收益率曲线', status: 'UNCHANGED', reason: null, scheduled_slot: null, checked_at: null, next_slot: null, business_date: null }], weighted_yield: { status, reason, source_key: 'UDR015_CLOSING_YIELD',
       last_attempt_at: requests === null ? null : '2026-11-03T10:00:00+00:00', last_outcome: outcome,
       request_count: requests, business_date: outcome === 'SUCCEEDED' ? '2026-11-02' : null,
       last_success_at: outcome === 'SUCCEEDED' ? '2026-11-03T10:00:32+00:00' : null,
       payload: 'PRIVATE_PAYLOAD', request_url: 'PRIVATE_URL' } })
     const transport = fixtureTransport({ '/api/v1/system/health/': health })
     const w = mount(SettingsView, { props: { transport } }); await flushPromises()
+    const dialog = w.get('.collection-tasks dialog').element as HTMLDialogElement
+    dialog.showModal = () => dialog.setAttribute('open', '')
+    await w.get('[aria-label="查看收益率曲线详情"]').trigger('click')
     const card = w.get('[data-yield-health]')
     expect(card.text()).toContain('收盘收益率曲线'); expect(card.text()).toContain(message)
     expect(card.text()).toContain('UDR015_CLOSING_YIELD')
@@ -177,11 +183,9 @@ describe('WU038 typed system health/settings', () => {
         timezone: 'Asia/Shanghai', active_start: null, active_end: null, min_interval_seconds: null, max_opportunities_per_day: null },
     ] } })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
-    for (const value of ['已确认来源采集', '基金身份与规则', '79', '仅接纳封存资料', '2026-10-18', '2026-10-30', '08:00:00', '19:00:00', '12 次', '未准入实时采集']) expect(w.text()).toContain(value)
-    const panels = w.findAll('details.collapsible-section > summary').map(summary => summary.text())
-    for (const title of ['系统健康', '数据源状态', '人工确认状态', '维护与备份', '交易日历'])
-      expect(panels.some(panel => panel.includes(title))).toBe(true)
-    expect(w.text()).toContain('来源验证记录')
+    const issues = w.get('[data-current-problems]')
+    expect(issues.text()).not.toContain('SOURCE03')
+    expect(issues.text()).not.toContain('实时采集成功')
     for (const value of ['C:/private', 'SECRET_REQUEST']) expect(w.text()).not.toContain(value)
     expect(w.find('input:not([type="search"])').exists()).toBe(false)
     w.unmount()
@@ -191,7 +195,7 @@ describe('WU038 typed system health/settings', () => {
     Object.assign(health.data.collectors, { confirmed_collection: { status: 'UNKNOWN', reason: 'COLLECTION_REPORTS_UNVERIFIED', sources: [] } })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
     expect(w.text()).toContain('采集回执无法验证')
-    expect(w.get('[data-system="database"]').text()).toContain('正常')
+    expect(w.get('.monitor-stats').text()).toContain('数据库可读取')
     w.unmount()
   })
   it('shows retention configuration conflict without changing the retained window or investment state', async () => {
@@ -202,16 +206,17 @@ describe('WU038 typed system health/settings', () => {
     }
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health, '/api/v1/system/settings/': settings }) } }); await flushPromises()
     expect(w.text()).toContain('留存配置不足以覆盖受保护历史窗口')
-    expect(w.text()).toContain('继续保留窗口与边界数据')
     expect(w.text()).toContain('1 天')
     expect(w.text()).not.toContain('投资风险 ·')
     expect(w.find('input:not([type="search"])').exists()).toBe(false)
     w.unmount()
   })
-  it('renders four frozen sections and independently dated evidence with no backup provider', async () => {
+  it('does not claim an available backup or independent copy when there is no receipt', async () => {
     const transport = fixtureTransport()
     const w = mount(SettingsView, { props: { transport } }); await flushPromises()
-    for (const title of ['系统健康', '数据源状态', '人工确认状态', '维护与备份', '数据库', '应用结构版本', '调度器', '2026-10-12', '人工确认', '月度快照', '备份提供方尚未接入', '恢复验证', '未提供', '730 天', '180 天', '字节', '最早保留日期', 'NOT_VALIDATED']) expect(w.text()).toContain(title)
+    expect(w.findAll('.monitor-page > section > h2').map(row => row.text())).toEqual(['运行概况与需处理事项', '数据备份'])
+    expect(w.get('[data-backup]').text()).toContain('尚无交付凭证')
+    expect(w.get('[data-backup]').text()).toContain('待核实')
     expect(w.find('button[aria-label*="恢复"]').exists()).toBe(false)
     expect(w.find('input:not([type="search"])').exists()).toBe(false)
     expect(transport.calls.every(row => row.options === undefined)).toBe(true)
@@ -223,7 +228,7 @@ describe('WU038 typed system health/settings', () => {
       last_backup: { backup_id: 'backup-1', status: 'READY', started_at: '2026-10-26T08:00:00+08:00', finished_at: '2026-10-26T08:01:00+08:00', copy_scope: 'LOCAL_ONLY', independent_copy: 'NOT_DELIVERED', encrypted: true, error_category: null },
       restore_test: { test_id: 'restore-1', backup_id: 'backup-1', status: 'PASS', started_at: '2026-10-26T08:02:00+08:00', finished_at: '2026-10-26T08:03:00+08:00', error_category: null } })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
-    for (const value of ['backup-1', 'restore-1', '本地', '独立副本尚未交付']) expect(w.text()).toContain(value)
+    for (const value of ['已有本机备份', '本机恢复已验证', '2026-10-26 08:01', '2026-10-26 08:03', '尚未交付']) expect(w.text()).toContain(value)
     expect(w.text()).not.toContain('C:/private')
     w.unmount()
   })
@@ -232,10 +237,10 @@ describe('WU038 typed system health/settings', () => {
     Object.assign(health.data.scheduler, { status: 'DEGRADED', reason: 'LEASE_EXPIRED', generation: 4, observed_at: '2026-10-26T09:00:00+08:00' })
     Object.assign(health.data.collectors.sources[0], { status: 'PARTIAL', reason: 'PARSED_NO_NEW_DATA_DATE', last_attempt_at: '2026-10-26T08:00:00+08:00', evidence_kind: 'SourceValidationRecord', evidence_scope: 'MARKET_SOURCE_REVISION', validation_record: { record_id: 'validation-1', recorded_at: '2026-10-26T08:00:00+08:00', access_success: true, parse_success: true, validation_status: 'PARTIAL', new_data_date: null } })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } }); await flushPromises()
-    expect(w.get('[data-system="database"]').text()).toContain('正常')
-    expect(w.get('[data-system="scheduler"]').text()).toContain('异常')
-    expect(w.text()).toContain('部分可用'); expect(w.text()).toContain('MARKET_SOURCE_REVISION')
-    expect(w.text()).toContain('最后成功业务日期：2026-10-12'); expect(w.text()).toContain('2026-10-26')
+    expect(w.get('.monitor-stats').text()).toContain('数据库可读取')
+    expect(w.get('.monitor-stats').text()).toContain('调度与租约需核对')
+    expect(w.get('[data-current-problems]').text()).toContain('LEASE_EXPIRED')
+    expect(w.get('[data-current-problems]').text()).not.toContain('PARSED_NO_NEW_DATA_DATE')
     expect(w.text()).not.toContain('投资风险 ·'); w.unmount()
   })
   it('shows run-bound partial retention, actual counts, cutoff/checkpoint/failure and current policy separately', async () => {
@@ -255,19 +260,19 @@ describe('WU038 typed system health/settings', () => {
     Object.assign(settings.data, { secret_token: 'SECRET_SENTINEL', database_path: 'C:/private/data.sqlite' })
     Object.assign(settings.data.retention_policy.config, { private_path: 'C:/private/body' })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health, '/api/v1/system/settings/': settings }) } }); await flushPromises()
-    expect(w.text()).toContain('已跳过'); expect(w.text()).toContain('清理未启用'); expect(w.text()).toContain('未知')
+    expect(w.get('[data-current-problems]').text()).not.toContain('CLEANUP_DISABLED')
     for (const forbidden of ['SECRET_SENTINEL', 'C:/private', 'secret_token', 'database_path', '[object Object]']) expect(w.text()).not.toContain(forbidden)
     w.unmount()
   })
   it.each([403, 503])('keeps settings readable if health returns HTTP %s', async status => {
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': new ApiError(status, status === 403 ? 'OWNER_REQUIRED' : 'SYSTEM_HEALTH_UNAVAILABLE') }) } }); await flushPromises()
-    expect(w.find('[role="alert"]').exists()).toBe(true); expect(w.text()).toContain('730 天')
+    expect(w.find('[role="alert"]').exists()).toBe(true); expect(w.get('[data-backup]').text()).toContain('待核实')
     expect(w.find('[data-system="database"]').exists()).toBe(false); w.unmount()
   })
   it('rejects a mistyped allowed setting instead of displaying a fabricated policy', async () => {
     const settings = clone(wire.assets.settings); Object.assign(settings.data.retention_policy.config, { observation_days: '730' })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/settings/': settings }) } }); await flushPromises()
-    expect(w.text()).toContain('不符合已发布合同'); expect(w.get('[data-system="database"]').text()).toContain('正常')
+    expect(w.text()).toContain('不符合已发布合同'); expect(w.get('.monitor-stats').text()).toContain('数据库可读取')
     w.unmount()
   })
   it('shows loading and retains dated health on a failed refresh', async () => {
@@ -284,9 +289,8 @@ describe('WU038 typed system health/settings', () => {
     expect(w.text()).toContain('正在读取'); done(wire.assets.health); await flushPromises()
     fail = true; await w.get('[data-monitor-refresh]').trigger('click'); await flushPromises()
     expect(w.text()).toContain('保留上次成功视图')
-    await w.get('#diagnosis-tab-sources').trigger('click')
-    expect(w.get('[data-old-snapshot]').text()).toContain('最后成功业务日期：2026-10-12')
-    expect(w.get('#diagnosis-sources').text()).not.toContain('最后成功业务日期：2026-10-12')
+    expect(w.get('.monitor-stats').text()).toContain('上次可读取')
+    expect(w.get('[data-backup]').text()).toContain('待核实')
     w.unmount()
   })
   it('renders persisted collector execution, incomplete snapshot, no-confirmation and enabled nonsecret budgets', async () => {
@@ -299,7 +303,10 @@ describe('WU038 typed system health/settings', () => {
     Object.assign(settings.data.retention_job, { status: 'HEALTHY', reason: null, enabled: true, config_version: 3, interval_seconds: 604800, missed_policy: 'SKIP', misfire_grace_seconds: 15, max_attempts: 1,
       config: { cleanup_enabled: false, batch_size: 100, runtime_budget_seconds: 30 } })
     const w = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health, '/api/v1/system/settings/': settings }) } }); await flushPromises()
-    for (const value of ['fund-nav-refresh', 'PARSE_FAILED', '尚无人工确认记录', '覆盖不完整', 'historical-strategy', 'historical-run', '604800 秒', '100 条', '30 秒']) expect(w.text()).toContain(value)
+    const issues = w.get('[data-current-problems]')
+    expect(issues.text()).toContain('PARSE_FAILED')
+    expect(issues.text()).toContain('月末资产快照覆盖不完整')
+    expect(issues.text()).not.toContain('NO_CONFIRMATION_RECORD')
     w.unmount()
   })
   it('rejects a filesystem path in an allowed identity field while ignoring unknown fields', async () => {
@@ -318,10 +325,8 @@ it('separates runtime failures, valuation evidence, pending delivery and closed 
   const runtime = w.get('[aria-label="当前运行问题"]')
   expect(runtime.text()).toContain('作业执行失败')
   expect(runtime.text()).not.toContain('独立副本尚未交付')
-  const pending = w.get('#diagnosis-accounts')
-  expect(pending.text()).toContain('独立副本尚未交付')
-  expect(pending.text()).toContain('尚无月度快照')
-  expect(w.get('.monitor-summary').text()).toContain('待处理异常')
-  expect(w.get('[data-current-problems]').text()).not.toContain('独立副本尚未交付')
+  expect(w.get('[data-backup]').text()).toContain('独立副本')
+  expect(runtime.text()).not.toContain('NO_SNAPSHOT_RECORD')
+  expect(w.get('.monitor-summary').text()).toContain('需处理事项')
   w.unmount()
 })

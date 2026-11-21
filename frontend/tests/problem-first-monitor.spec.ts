@@ -118,30 +118,57 @@ test('the first-screen issue count opens older failures ahead of newer missing d
   }
 })
 
-test('diagnostics follow the task list and expose one keyboard-selectable panel per topic', async ({ page }, info) => {
+test('backup and restore evidence remains directly accessible after the collection list on narrow screens', async ({ page }, info) => {
   await installReads(page, fixtures())
   await page.goto('/settings')
-  await expect(page.getByText('今日需关注', { exact: false })).toHaveCount(0)
+  const monitor = page.locator('.monitor-page')
+  await expect(monitor.locator(':scope > section')).toHaveCount(3)
+  await expect(monitor.getByRole('tab', { includeHidden: true })).toHaveCount(0)
+  await expect(monitor.locator('[data-monitor-diagnostics], #diagnostics-title')).toHaveCount(0)
   await expect(page.locator('[data-current-problems]')).toBeHidden()
-  const diagnostics = page.getByRole('region', { name: '运行诊断' })
-  const tabs = diagnostics.getByRole('tab')
-  await expect(tabs).toHaveText(['系统运行', '基金与行情', '备份与恢复', '待核对事项'])
+  const backup = page.getByRole('region', { name: '数据备份' })
+  await expect(backup.getByText('本轮已备份', { exact: true })).toBeVisible()
+  await expect(backup.getByText('本机恢复已验证', { exact: true })).toBeVisible()
+  await expect(backup).toContainText('最近加密恢复验证 2026-11-08 09:00:00')
+  await expect(backup).toContainText('尚无交付凭证')
   for (const width of [971, 390, 320]) {
     await assertViewport(page, width)
-    await tabs.first().focus()
-    await tabs.first().press('Home')
-    await expect(diagnostics.getByRole('tabpanel')).toHaveCount(1)
-    await expect(diagnostics.getByRole('tabpanel')).toContainText('网站访问')
-    await tabs.first().press('ArrowRight')
-    await expect(tabs.nth(1)).toBeFocused()
-    await expect(diagnostics.getByRole('tabpanel')).toContainText('月度核验记录')
-    await tabs.nth(1).press('End')
-    await expect(diagnostics.getByRole('tabpanel').getByRole('heading', { name: '日历与账户记录' })).toBeVisible()
-    await expect(diagnostics.getByText('官方直销资格采集已关闭', { exact: false })).toBeHidden()
-    await tabs.last().press('ArrowLeft')
-    await expect(diagnostics.getByRole('tabpanel')).toContainText('最近加密恢复验证')
-    await diagnostics.screenshot({ path: info.outputPath(`diagnostics-backup-${width}.png`) })
-    await tabs.nth(2).press('Home')
-    await diagnostics.screenshot({ path: info.outputPath(`diagnostics-runtime-${width}.png`) })
+    await backup.scrollIntoViewIfNeeded()
+    await expect(backup).toBeInViewport()
+    await backup.screenshot({ path: info.outputPath(`monitor-backup-${width}.png`) })
   }
+})
+
+test('backup overdue and unknown inspections remain distinct from historical success and missing inspection', async ({ page }) => {
+  const reads = fixtures()
+  const health = reads['/api/v1/system/health/']
+  const recorded = '2026-11-08T01:00:00Z'
+  Object.assign(health.data.backup_restore, {
+    last_backup: { backup_id: 'fixture-backup', status: 'READY', started_at: recorded, finished_at: recorded,
+      copy_scope: 'LOCAL_ONLY', independent_copy: 'NOT_DELIVERED', encrypted: true, error_category: null },
+    restore_test: { test_id: 'fixture-restore', backup_id: 'fixture-backup', status: 'PASS',
+      started_at: recorded, finished_at: recorded, error_category: null },
+  })
+  await installReads(page, reads)
+  const inspection = health.data.runtime_observation.backup
+  Object.assign(inspection, { daily_status: 'OVERDUE', restore_status: 'OVERDUE_IDENTITY_REQUIRED' })
+  await page.goto('/settings')
+  const backup = page.locator('[data-backup]')
+  const labels = backup.locator('dl > div > dd:first-of-type')
+  await expect(labels).toHaveText(['本轮备份已逾期', '恢复验证已逾期', '尚未交付'])
+  await expect(backup).toContainText('最近备份记录 2026-11-08 09:00:00')
+  await expect(backup).toContainText('最近测试记录 2026-11-08 09:00:00')
+  await page.locator('[data-open-problems]').click()
+  await expect(page.locator('[data-problem-root="backup"]').filter({ hasText: '已逾期' })).toHaveCount(2)
+
+  Object.assign(inspection, { daily_status: 'UNKNOWN', restore_status: 'DUE_IDENTITY_REQUIRED' })
+  await page.reload()
+  await expect(labels).toHaveText(['本轮备份待核实', '恢复验证待执行', '尚未交付'])
+  inspection.restore_status = 'UNKNOWN'
+  await page.reload()
+  await expect(labels.nth(1)).toHaveText('恢复验证待核实')
+
+  Object.assign(health.data, { runtime_observation: undefined })
+  await page.reload()
+  await expect(labels).toHaveText(['已有本机备份', '本机恢复已验证', '尚未交付'])
 })

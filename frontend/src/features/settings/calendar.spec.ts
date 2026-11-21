@@ -124,10 +124,17 @@ describe('calendar monitoring', () => {
     expect(current.text()).toContain('无法判断')
   })
   it('keeps an unpublished future year pending without a calendar runtime failure', async () => {
-    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/calendars/': fixture() }) } })
+    const health = clone(wire.assets.health)
+    Object.assign(health.data.collectors, { lanes: [{ lane: 'calendar', name: '官方日历', status: 'UNCHANGED',
+      scheduled_slot: null, next_slot: null, checked_at: null, business_date: null, reason: null }] })
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/calendars/': fixture(), '/api/v1/system/health/': health }) } })
     wrappers.push(wrapper); await flushPromises()
     expect(wrapper.get('[aria-label="当前运行问题"]').text()).not.toContain('交易日历')
-    expect(wrapper.get('#diagnosis-accounts').text()).toContain('交易日历')
+    expect(wrapper.find('[data-calendar-status]').exists()).toBe(false)
+    const dialog = wrapper.get('.collection-tasks dialog').element as HTMLDialogElement
+    dialog.showModal = () => dialog.setAttribute('open', '')
+    await wrapper.get('[aria-label="查看官方日历详情"]').trigger('click')
+    expect(wrapper.get('[data-calendar-status]').text()).toContain('待发布或待核验年份')
   })
   it('does not duplicate an identical calendar job error in monitoring', async () => {
     const data = fixture(), health = clone(wire.assets.health)

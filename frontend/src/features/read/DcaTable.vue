@@ -6,7 +6,8 @@ import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 import { quotePurchase } from '../manual/purchase'
-const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean; emptyTitle?: string }>()
+import { missingPurchaseEvidence } from './fund-evidence'
+const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean; emptyTitle?: string; purchaseGaps?: ReadonlySet<string> }>()
 const goldIdentity = useGoldIdentity()
 const frequency=ref('ALL'),purchaseChannel=ref('ALL')
 const frequencies=[['ALL','全部'],['DAILY','每日（自然日）'],['WORKDAY','每个申购开放日'],['WEEKLY','每周'],['MONTHLY','每月']]
@@ -26,6 +27,7 @@ function channel(row: Dca): string {
     ? '基金公司官方直销' : `${row.purchase_terms.channel_name} · ${row.purchase_terms.discount} 折`
 }
 function fee(row: Dca): string {
+  if (row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary?.code !== code(row)) return '申购费与净额待核实'
   const quote = quotePurchase(row.amount, row.purchase_terms)
   return 'fee' in quote ? `申购费 ${quote.fee} 元 · 净额 ${quote.net} 元` : '申购费与净额待核实'
 }
@@ -43,8 +45,11 @@ function fee(row: Dca): string {
           <small>基金代码 {{ code(row) ?? '未提供' }}</small>
           <small v-if="goldIdentity(code(row))">{{ goldIdentity(code(row))?.category }}</small><GoldNameSource :code="code(row)" />
           <small>生效日期 {{ row.effective_date }}</small><small>{{ channel(row) }}</small><small>{{ fee(row) }}</small>
+          <small v-if="row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary && row.purchase_terms.official_summary.code === code(row)">
+            费率依据 <a :href="row.purchase_terms.official_summary.source_url" target="_blank" rel="noopener noreferrer">{{ row.purchase_terms.official_summary.title }}</a>
+            · {{ row.purchase_terms.official_summary.publication_date }}</small>
           <button v-if="editable" type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button>
-        </details></th>
+        </details><small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small></th>
         <td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td>
         <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit, 2) }}</td>
         <td><span class="plan-status" :class="{active:row.active}">{{ row.active ? '启用' : '停用' }}</span></td>

@@ -26,7 +26,7 @@ describe('approved problem-first page', () => {
     expect(wrapper.findAll('details[open]')).toHaveLength(0)
     wrapper.unmount()
   })
-  it('opens issues separately from the four diagnosis panels and keeps expanded evidence on reread', async () => {
+  it('has three sections, keeps fund work on asset pages and keeps expanded evidence on reread', async () => {
     const health = clone(wire.assets.health)
     Object.assign(health.data.collectors, { lanes: [{ lane: 'fund-nav', name: '基金净值', status: 'FAILED', reason: 'SOURCE_FETCH_FAILED',
       scheduled_slot: '2026-11-08T02:00:00Z', next_slot: '2026-11-09T02:00:00Z', checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05' }] })
@@ -36,7 +36,7 @@ describe('approved problem-first page', () => {
     const summary = wrapper.get('[data-monitor-summary]')
     const tasks = wrapper.get('[aria-label="采集任务"]')
     expect(summary.element.compareDocumentPosition(tasks.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(tasks.element.nextElementSibling).toBe(wrapper.get('[data-monitor-diagnostics]').element)
+    expect(tasks.element.nextElementSibling).toBe(wrapper.get('[data-backup]').element)
     expect(list.find('[data-monitor-refresh]').exists()).toBe(true)
     expect(list.text()).toContain('部分基金的最新净值')
     expect(list.findAll('[data-problem-root="fund-nav"]')).toHaveLength(1)
@@ -45,18 +45,9 @@ describe('approved problem-first page', () => {
     issue.element.setAttribute('open', '')
     await wrapper.get('[data-monitor-refresh]').trigger('click'); await flushPromises()
     expect(issue.element.hasAttribute('open')).toBe(true)
-    const tabs = wrapper.get('[role=tablist]').findAll('[role=tab]')
-    expect(tabs.map(tab => tab.text())).toEqual(['系统运行', '基金与行情', '备份与恢复', '待核对事项'])
-    expect(tabs[0]!.attributes('aria-selected')).toBe('true')
-    await tabs[3]!.trigger('click')
-    const settings = wrapper.get('#diagnosis-accounts')
-    const headings = settings.findAll('h3').map(h => h.text())
-    expect(headings).toContain('日历与账户记录')
-    expect(settings.get('[data-disabled-checks]').element.tagName).toBe('DETAILS')
-    expect(settings.get('[data-disabled-checks]').element.nextElementSibling).toBeNull()
-    await tabs[2]!.trigger('click')
-    expect(wrapper.get('[role=tabpanel]:not([hidden])').text()).toContain('最近加密恢复验证')
-    expect(wrapper.get('[role=tabpanel]:not([hidden])').text()).not.toContain('网站访问')
+    expect(wrapper.findAll('.monitor-page > section').map(section => section.get('h2').text())).toEqual(['运行概况与需处理事项', '采集任务', '数据备份'])
+    expect(wrapper.find('[role=tablist]').exists()).toBe(false)
+    expect(transport.calls.map(call => call.path)).not.toContain('/api/v1/system/fund-checks/')
     expect(wrapper.find('.monitor-page > .common-card').exists()).toBe(false)
     expect(transport.calls.every(call => call.options === undefined)).toBe(true)
     wrapper.unmount()
@@ -67,10 +58,12 @@ describe('approved problem-first page', () => {
     const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/risk/': risk }) } })
     try {
       await flushPromises()
-      await wrapper.get('#diagnosis-tab-accounts').trigger('click')
-      const disclosures = wrapper.get('#diagnosis-accounts').findAll('details')
+      const drawer = wrapper.get('dialog').element as HTMLDialogElement
+      drawer.showModal = () => drawer.setAttribute('open', '')
+      await wrapper.get('[data-open-problems]').trigger('click')
+      const disclosures = wrapper.get('[data-current-problems]').findAll('details')
       const assessment = disclosures.find(item => item.text().includes('EXECUTION_POLICY_MISSING'))
-      expect(assessment?.text()).toContain('评估时间2026-09-04 08:30:00')
+      expect(assessment?.text()).toContain('2026-09-04 08:30:00')
     } finally { wrapper.unmount() }
   })
   it('stops representing previous successful responses as current after a later health read fails', async () => {

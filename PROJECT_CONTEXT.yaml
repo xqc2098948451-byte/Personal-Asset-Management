@@ -203,8 +203,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 57,
-      "summary": "九页沿用v12。运行诊断按用途分栏，待办按缺项列示，可逐条查看依据。",
+      "revision": 58,
+      "summary": "监控分运行与待办、采集、备份。定投和校对归对应资产页。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -305,8 +305,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 29,
-      "summary": "索引记录逐账户校对、收入预测和期间报告口径。",
+      "revision": 30,
+      "summary": "索引记录资产页定投、校对与监控待办口径。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -387,7 +387,7 @@
     },
     {
       "id": "owner-monitor-priority-20261110",
-      "summary": "异常抽屉、常显停止提示、任务后分栏诊断。",
+      "summary": "停止常显，跳过和停用免待办，分列本机备份、恢复和独立副本。",
       "refs": [
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ]
@@ -427,7 +427,7 @@
       "docs/evidence/asset-screens-20261121.json",
       "docs/evidence/monitor-screen-20261121.json",
       "docs/evidence/nine-pages-v12-20261121.json",
-      "docs/evidence/monitor-guide-20261121.json"
+      "docs/evidence/monitor-streamline-20261121.json"
     ]
   },
   "open_work": [
@@ -569,10 +569,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "93a7b5abc507b3d4c030746e954a5dfafdd2675eb01f6e0e3e9e9d6410354fc6",
-      "frontend": "91b893e6672f38e70fb1d57718d734680e4043e401ee4d16af58780c6ffd4419",
+      "frontend": "3b25b4c6ce5bbd8ec762ca124fc80bd4873763c2a1e2e5f9105053006d4d15d7",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "744458ba9725e630bed005c6b32f2e2adf7067d7ac22b479478bb02ea29dbc48"
+      "references": "fe195c37f16554274e08c7946d3fb6c0fff9482b2543bd889a72f4a379575cce"
     }
   }
 }

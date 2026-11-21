@@ -168,6 +168,25 @@ it('uses the assessment timestamp when supplied, preserving an unknown assessmen
   expect(currentIssues(null, risk as never, checked, null, assessmentTime)[0]?.checkedAt).toBe(assessmentTime)
   expect(currentIssues(null, risk as never, checked, null, null)[0]?.checkedAt).toBeNull()
 })
+it('retains current notice gaps from a shared evidence row even when only one holding also lacks policy', () => {
+  const first = { module: 'EXECUTION', rule_id: 'purchase_execution', rule_version: 'v1', scope: 'holding_a' }
+  const second = { ...first, scope: 'holding_b' }, third = { ...first, scope: 'holding_c' }
+  const reason = 'PURCHASE_CONSTRAINT_MISSING'
+  const issues = currentIssues(null, { data_issues: [{ affected_rule_keys: [first, second], data_status: 'MISSING',
+    dependency_id: 'current', input_dates: [], reason, reliable_for_rule: false }],
+    unknown_rules: [{ definition: first, reason: 'EXECUTION_POLICY_MISSING; current:' + reason, missing_dependency_ids: ['configuration', 'current'] },
+      { definition: third, reason: 'current:' + reason, missing_dependency_ids: ['current'] }] } as never, checked)
+  expect(issues).toHaveLength(2)
+  expect(issues.find(row => row.detail === reason)?.rules?.map(rule => rule.scope).sort()).toEqual(['holding_a', 'holding_b', 'holding_c'])
+})
+it('preserves a confirmed failure when a newer job has an unknown result', () => {
+  const raw = clone(wire.assets.health)
+  Object.assign(raw.data.collectors, { confirmed_collection: { status: 'PARTIAL', reason: 'COLLECTION_COVERAGE_INCOMPLETE',
+    sources: [{ ...confirmed('SOURCE04'), status: 'FAILED', reason: 'PARSE_FAILED' }] },
+    jobs: [{ ...collectorJob(), status: 'UNKNOWN', error_category: null }], sources: [] })
+  expect(currentIssues(readSystem(raw, healthData), null, checked).find(row => row.id === 'confirmed:SOURCE04')).toMatchObject({
+    status: '异常', detail: 'PARSE_FAILED' })
+})
 it('retains an explicitly disabled collection aggregate as closed information', () => {
   const raw = clone(wire.assets.health)
   Object.assign(raw.data.collectors, { confirmed_collection: { status: 'SKIPPED', reason: 'COLLECTION_DISABLED', sources: [] } })

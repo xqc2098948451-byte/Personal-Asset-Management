@@ -8,17 +8,16 @@ import { poolData } from './contracts'
 describe('equity page contract', () => {
   it('hides candidate NAV fields while retaining the underlying decoded contract', async () => {
     const pool = clone(wire.assets.pool)
-    pool.data.members = pool.data.members.filter(row => row.currency === 'CNY'); pool.pagination.count = pool.data.members.length
+    pool.data.members = pool.data.members.filter(row => row.currency === 'CNY' && row.target_index === 'sp500'); pool.pagination.count = pool.data.members.length
     Object.assign(pool.data.members[0]!, { candidate_nav: { status: 'ACCEPTED', reason: null, value: '1.234', unit: 'NAV_PER_FUND_UNIT',
       currency: 'CNY', as_of_date: '2026-10-28', fetched_at: '2026-10-30T01:00:00+00:00', observation_id: 'nav-1',
       source_refs: ['source-1'], used_in_current_run: false } })
     expect(poolData(pool.data).members[0]!.candidate_nav?.value).toBe('1.234')
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/fund-pool/?bucket=sp500&limit=50&offset=0': pool }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    const row = w.findAll('tr').find(item => item.find('th').text().startsWith(pool.data.members[0]!.share_code))!
+    const row = w.findAll('.pool-table tbody tr').find(item => item.get('th small').text() === pool.data.members[0]!.share_code)!
     for (const value of ['1.234', '2026-10-28', '2026-10-30']) expect(row.text()).not.toContain(value)
     expect(w.get('.pool-table thead').text()).not.toContain('候选净值 / 业务日')
-    expect(w.findAll('h2')).toHaveLength(5)
     w.unmount()
   })
   it.each(['040047', '040048'])('hides excluded USD share %s without changing its source record', async code => {
@@ -32,14 +31,16 @@ describe('equity page contract', () => {
   it('renders holdings, plans, pool evidence levels and independent strategy/execution states', async () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.findAll('h2').map(node => node.text())).toEqual(['参考行情', '总览', '持仓基金', '定投状态', '基金池'])
-    for (const value of ['计划', '50.25', '中国低波红利', '不代表实际成交']) expect(w.text()).toContain(value)
+    expect(w.findAll('[role="tab"]').map(node => node.text())).toEqual(['持仓', '定投计划', '基金池'])
+    expect(w.get('[data-panel="holdings"]').text()).toContain('申购状态缺少依据')
+    await w.get('[data-tab="dca"]').trigger('click')
+    for (const value of ['预计定投安排', '50.25', '实际成交以确认记录为准']) expect(w.get('[data-panel="dca"]').text()).toContain(value)
     expect(w.text()).not.toContain('权益内部配置 · 分母为权益资产')
     expect(w.text()).not.toContain('指数参考：')
     expect(w.text()).not.toContain('功能尚未开放')
     expect(w.text()).not.toContain('发布日 2026-10-18')
     expect(w.text()).not.toContain('评估截止 2026-10-18')
-    expect(w.findAll('button').some(button => button.text() === '添加')).toBe(true)
+    expect(w.get('[data-panel="dca"] .add-entry').text()).toContain('添加定投')
     w.unmount()
   })
   it('preserves holdings when source pool is unavailable and provides a scoped retry', async () => {
@@ -53,6 +54,6 @@ describe('equity page contract', () => {
   it('shows empty holdings and DCA as empty evidence rather than an executed plan', async () => {
     const empty = clone(wire.assets.equity); empty.data.holdings = []; empty.data.dca_plans = []
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/': empty }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
-    await flushPromises(); expect(w.text()).toContain('暂无当前持仓'); expect(w.text()).toContain('暂无当前定投计划'); w.unmount()
+    await flushPromises(); expect(w.text()).toContain('暂无当前持仓'); expect(w.text()).toContain('暂无符合筛选的定投计划'); w.unmount()
   })
 })

@@ -14,6 +14,7 @@ export interface MonitorIssue {
   source: string
   section: 'runtime' | 'data' | 'pending' | 'disabled'
   status: '异常' | '无法判断' | '待配置' | '待确认' | '待交付' | '未启用'
+  observedStatus?: string
   detail: string | null
   checkedAt: string | null
   businessDate: string | null
@@ -52,12 +53,13 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
   const add = (id: string, category: IssueCategory, source: string, status: string, detail: string | null,
     checkedAt: string | null = receivedAt, businessDate: string | null = null,
     section: MonitorIssue['section'] = 'runtime', displayStatus?: MonitorIssue['status']) => {
-    if (disabledReasons.has(detail ?? '')) { section = 'disabled'; displayStatus = '未启用' }
-    else if (detail === 'INDEPENDENT_COPY_NOT_DELIVERED') { section = 'pending'; displayStatus = '待交付' }
+    if (disabledReasons.has(detail ?? '') && status !== 'FAILED') { section = 'disabled'; displayStatus = '未启用' }
+    else if (detail === 'INDEPENDENT_COPY_NOT_DELIVERED' && status !== 'FAILED') { section = 'pending'; displayStatus = '待交付' }
     else if (status === 'SKIPPED' && explainedSkips.has(detail ?? '')) { section = 'pending'; displayStatus = '待确认' }
     else if (pendingReasons.has(detail ?? '') && status !== 'FAILED') { section = 'pending'; displayStatus = '待确认' }
     else if (detail === 'CALENDAR_UNKNOWN') { section = 'data'; displayStatus = '无法判断' }
-    if (isProblem(status) || displayStatus) issues.push({ id, category, source, section, status: displayStatus ?? severity(status), detail, checkedAt, businessDate })
+    if (isProblem(status) || displayStatus) issues.push({ id, category, source, section, status: displayStatus ?? severity(status),
+      observedStatus: status, detail, checkedAt, businessDate })
   }
   if (h) {
     add('database', '运行服务', '数据库', h.database.status, h.database.reason)
@@ -87,6 +89,7 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
         }
         for (const job of h.collectors.jobs) if (job.enabled && collectionJobs[job.job_key] === source.source_id
           && isProblem(job.status) && (after(job.last_attempt_at, attempted) || !job.last_attempt_at)) {
+          if (problemRank(job.status) < problemRank(status)) continue
           status = job.status; detail = job.error_category ?? job.reason; attempted = job.last_attempt_at
         }
         add(`confirmed:${source.source_id}`, '数据源', `${source.source_id} · ${operationalLabel(source.scope)}`, status,
@@ -134,6 +137,13 @@ export function currentIssues(h: Health | null, risk: Risk | null, receivedAt: s
     add('maintenance', '备份与维护', '维护记录', h.maintenance.status, h.maintenance.reason, h.maintenance.occurred_at)
     add('storage', '备份与维护', '存储', h.storage.database_status, null)
   }
+  for (const policy of [h?.retention_maintenance.current_policy, settings?.retention_policy]) {
+    if (policy && !issues.some(row => row.id === 'retention-policy' && row.detail === policy.reason)) {
+      add('retention-policy', '备份与维护', '历史数据留存策略', policy.status, policy.reason)
+      const issue = issues.find(row => row.id === 'retention-policy' && row.detail === policy.reason)
+      if (issue && policy.config) issue.rawReasons = [`观测留存 ${policy.config.observation_days} 天`, `策略版本 ${policy.config.version}`]
+    }
+  }
   if (risk) issues.push(...riskIssues(risk, riskCheckedAt))
   return issues
 }
@@ -143,6 +153,10 @@ function riskIssues(risk: Risk, checkedAt: string | null): MonitorIssue[] {
   const groups = new Map<string, { row: MonitorIssue; rules: Map<string, RuleKey>; deps: Set<string>; reasons: Set<string> }>()
   function add(rule: RuleKey | null, dependency: string, reason: string, status: MonitorIssue['status'],
     dates: readonly { as_of_date: string }[], rawReasons: string[], dataStatus?: string) {
+    if (reason === 'PURCHASE_CONSTRAINT_MISSING' && (!dataStatus || dataStatus === 'MISSING')) {
+      status = '待确认'
+      dataStatus = undefined
+    }
     const section = status === '待配置' || status === '待确认' ? 'pending' : 'data'
     const module = rule?.module ?? dependency
     const id = `risk:${module}:${dataStatus ?? status}:${reason}`
@@ -169,10 +183,11 @@ function riskIssues(risk: Risk, checkedAt: string | null): MonitorIssue[] {
     if (!modules.size) modules.add(issue.dependency_id)
     for (const key of issue.affected_rule_keys) linked.get(ruleIdentity(key))?.push(issue)
     for (const module of modules) {
-      const keys = issue.affected_rule_keys.filter(rule => rule.module === module)
+      const keys = issue.affected_rule_keys.filter(rule => rule.module === module &&
+        (issue.data_status === 'CONFLICT' || !linked.has(ruleIdentity(rule))))
+      if (issue.affected_rule_keys.length && !keys.length) continue
       const identities = new Set(keys.map(ruleIdentity))
       const configReasons = configRules.filter(rule => identities.has(ruleIdentity(rule.definition))).map(rule => rule.reason!)
-      if (configReasons.length && issue.data_status !== 'CONFLICT') continue
       // The problems drawer retains the original module, data status, and composite diagnostic identity.
       const detail = configReasons.length ? [...new Set([...configReasons.flatMap(reason => reason.split(';').map(part => part.trim())),
         ...(issue.reason === 'MISSING' ? [] : [issue.reason])])].join('; ') : issue.reason
@@ -180,6 +195,18 @@ function riskIssues(risk: Risk, checkedAt: string | null): MonitorIssue[] {
         add(rule, issue.dependency_id, detail, issue.data_status === 'CONFLICT' ? '异常' : '无法判断',
           issue.input_dates, [detail], issue.data_status)
       }
+    }
+  }
+  // Some published unknown evaluations have no separate data issue. Their actual dependency still matters.
+  const represented = new Set([...groups.values()].flatMap(group => [...group.rules.keys()]))
+  for (const rule of risk.unknown_rules) {
+    const key = ruleIdentity(rule.definition)
+    if (linked.has(key) || represented.has(key)) continue
+    for (const raw of (rule.reason ?? 'INPUT_UNRELIABLE').split(';').map(value => value.trim()).filter(Boolean)) {
+      const dependency = rule.missing_dependency_ids.find(id => raw.startsWith(`${id}:`))
+      const reason = dependency ? raw.slice(dependency.length + 1) : raw
+      add(rule.definition, dependency ?? rule.missing_dependency_ids[0] ?? rule.definition.module, reason,
+        '无法判断', rule.input_dates ?? [], [raw])
     }
   }
 

@@ -2,12 +2,9 @@
 import { computed } from 'vue'
 import type { MonitorProblem } from './problem-first'
 import { problemReason, monitorCadence, problemGuidance } from './problem-first'
-import { checkFields, checkReasons, checkStatus } from './fund-checks'
-import { amount } from '../read/format'
 import { when, present } from './format'
 import { windowLabel } from './today'
 const props = defineProps<{ problem: MonitorProblem }>()
-const fields = computed(() => props.problem.check ? checkFields.filter(field => props.problem.check!.comparison[field.key].status !== 'MATCH') : [])
 const guidance = computed(() => problemGuidance(props.problem))
 </script>
 <template>
@@ -21,21 +18,7 @@ const guidance = computed(() => problemGuidance(props.problem))
     </summary>
     <div class="problem-body">
       <dl v-if="problem.today?.window_start" class="monitor-facts window-facts"><dt>本轮窗口</dt><dd>{{ when(problem.today.window_start) }} 至 {{ when(problem.today.window_end) }}</dd></dl>
-      <template v-if="problem.check">
-        <div class="table-scroll" tabindex="0" aria-label="基金核验差异"><table><thead><tr><th>指标</th><th class="numeric">系统预测</th><th class="numeric">人工确认</th><th class="numeric">差额（人工 − 系统）</th><th>结果</th></tr></thead><tbody>
-          <tr v-for="field in fields" :key="field.key"><th scope="row">{{ field.title }}</th>
-            <td class="numeric">{{ amount(problem.check.comparison[field.key].expected, field.unit, 2) }}</td>
-            <td class="numeric">{{ amount(problem.check.comparison[field.key].reported, field.unit, 2) }}</td>
-            <td class="numeric">{{ amount(problem.check.comparison[field.key].difference, field.unit, 2) }}</td>
-            <td>{{ checkStatus(problem.check.comparison[field.key].status) }}</td></tr>
-        </tbody></table></div>
-        <p v-for="reason in problem.check.prediction.reasons" :key="reason" class="read-note">{{ checkReasons[reason] ?? '计算依据尚不完整，需核对输入资料。' }}</p>
-        <dl class="monitor-facts"><dt>可能原因</dt><dd>未记录的买卖、渠道申购费用或分红均可能造成差异，暂不能确定原因。</dd>
-          <dt>持仓怎么处理</dt><dd>保留人工确认的持仓，系统不会自动修改份额、成本或收益。</dd>
-          <dt>继续核验</dt><dd>下次保存持仓时生成新记录，已有预测和差异保留。月度一致不代表 T+1 / T+2 已经单笔验证。</dd>
-          <dt>持仓事实日期</dt><dd>{{ problem.businessDate }}</dd></dl>
-      </template>
-      <dl v-else class="monitor-facts"><dt>更新标准</dt><dd>{{ monitorCadence(problem.root).standard }}</dd><dt>当前原因</dt><dd>{{ problemReason(problem) }}</dd>
+      <dl class="monitor-facts"><dt>更新标准</dt><dd>{{ monitorCadence(problem.root).standard }}</dd><dt>当前原因</dt><dd>{{ problemReason(problem) }}</dd>
         <dt>影响范围</dt><dd>{{ problem.impact }}</dd>
         <dt>目前怎么展示</dt><dd>保留此前已接纳的有效资料；缺失或无法核实的指标保留未知，不以本次读取时间替代业务日期。</dd>
         <dt>最近有效业务日期</dt><dd>{{ present(problem.businessDate) }}</dd>
@@ -44,7 +27,7 @@ const guidance = computed(() => problemGuidance(props.problem))
         <dt>由谁处理</dt><dd>{{ guidance.owner }}</dd>
         <dt>下一步</dt><dd>{{ guidance.next }}</dd>
         <dt>如何确认恢复</dt><dd>{{ guidance.recovery }}</dd></dl>
-      <details class="monitor-technical"><summary>技术依据</summary><p>观察时间：{{ when(problem.checkedAt) }}</p><p v-for="value in problem.technical" :key="value">{{ value }}</p></details>
+      <details class="monitor-technical"><summary>技术依据</summary><p>观察时间：{{ when(problem.checkedAt) }}</p><p v-for="value in problem.technical" :key="value">{{ value }}</p><slot /></details>
     </div>
   </details>
 </template>
@@ -69,6 +52,5 @@ summary::-webkit-details-marker { display: none; }
 .monitor-facts dt { color: var(--pam-muted); }.monitor-facts dd { margin: 0; }
 .window-facts { margin-bottom: 12px; }.window-state b { color: #936012; font-weight: 600; }
 .monitor-technical { border-top: 1px solid var(--pam-border); padding-top: 14px; margin-top: 16px; color: var(--pam-muted); }.monitor-technical summary { cursor: pointer; }.monitor-technical p { margin: 8px 0; }
-table { min-width: 620px; }
 @media(max-width: 700px) { .monitor-problem > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 18px 0; }.problem-tag { grid-column: 1; }.problem-text { grid-column: 1 / -1; grid-row: 2; }.disclosure-hint { grid-column: 2; grid-row: 1; }.problem-body { margin-left: 0; padding: 15px; }.monitor-facts { grid-template-columns: 1fr; gap: 3px; }.monitor-facts dd { margin-bottom: 9px; } }
 </style>

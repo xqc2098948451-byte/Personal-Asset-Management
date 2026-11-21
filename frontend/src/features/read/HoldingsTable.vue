@@ -4,10 +4,11 @@ import MetricCell from './MetricCell.vue'
 import { amount, label } from './format'
 import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
+import { missingPurchaseEvidence } from './fund-evidence'
 const goldIdentity = useGoldIdentity()
 import type { ReadTransport } from './resource'
 defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; hideArchive?: boolean;
-  editable?: boolean; transport?: ReadTransport }>()
+  editable?: boolean; transport?: ReadTransport; purchaseGaps?: ReadonlySet<string> }>()
 defineEmits<{ archive: [id: string]; edit: [id: string] }>()
 </script>
 <template>
@@ -20,6 +21,7 @@ defineEmits<{ archive: [id: string]; edit: [id: string] }>()
       <th class="numeric holding-market-column">当前市值</th><th class="numeric">浮动盈亏</th><th class="numeric">浮动收益率</th>
       <th v-if="editable || !hideArchive" class="action-column">操作</th></tr></thead>
       <tbody><tr v-for="row in rows" :key="row.holding_id"><th scope="row">{{ row.asset_code ?? '代码未提供' }}<small>{{ goldIdentity(row.asset_code)?.name ?? holdingFundName(row.asset_code) }}</small><small v-if="row.module === 'gold' && goldIdentity(row.asset_code)">{{ goldIdentity(row.asset_code)?.category }}</small><small v-if="!hideClassification">{{ label(row.classification) }}</small>
+        <small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据 · 本次估值未能核实申购公告或限额。</small>
         <details v-if="row.pending_fields.amount !== null || row.pending_fields.units !== null" class="holding-pending"><summary>在途明细</summary>
           <small v-if="row.pending_fields.amount !== null">在途金额 {{ amount(row.pending_fields.amount, 'CNY', 2) }}</small>
           <small v-if="row.pending_fields.units !== null">在途份额 {{ amount(row.pending_fields.units, 'fund_units') }}</small>

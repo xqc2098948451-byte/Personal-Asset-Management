@@ -3,16 +3,11 @@ import type { Page } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
 import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
 
-const settingsSections = [['系统运行', '系统健康'], ['基金与行情', '数据源状态'], ['待核对事项', '人工确认状态'], ['备份与恢复', '维护与备份']] as const
 async function install(page: Page) {
   await installReads(page)
   await page.route('**/api/v1/strategies/**', route => route.fulfill({ json:
     new URL(route.request().url()).pathname.endsWith('/current/') ? strategyContract.current : strategyContract.history }))
 }
-function section(page: Page, name: string) {
-  return page.locator('details.collapsible-section').filter({ has: page.getByRole('heading', { name, exact: true }) })
-}
-
 test('eight business pages omit the decorative title block and retain their operations', async ({ page }) => {
   await install(page)
   for (const route of ['overview', 'equity', 'bonds', 'gold', 'cash', 'strategy', 'history', 'settings']) {
@@ -27,26 +22,30 @@ test('eight business pages omit the decorative title block and retain their oper
   }
 })
 
-for (const [route, titles] of [['settings', settingsSections]] as const) {
-  test(`${route}: requested sections start closed, toggle by keyboard, retain content and do not write`, async ({ page }) => {
-    const writes: string[] = []
-    page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') writes.push(request.url()) })
-    await install(page); await page.goto('/' + route)
-    for (const [tab, title] of titles) {
-      await page.getByRole('tab', { name: tab, exact: true }).click()
-      const fold = section(page, title), toggle = fold.locator(':scope > summary')
-      await expect(toggle).toBeVisible()
-      await expect(fold).not.toHaveAttribute('open')
-      await toggle.focus(); await page.keyboard.press('Enter')
-      await expect(fold).toHaveAttribute('open', '')
-      await expect(fold.locator(':scope > :not(summary)').first()).toBeVisible()
-      await page.keyboard.press('Space')
-      await expect(fold).not.toHaveAttribute('open')
-    }
-    await assertViewport(page, 390)
-    expect(writes).toEqual([])
-  })
-}
+test('monitor issue evidence toggles with the keyboard without writing account data', async ({ page }) => {
+  const writes: string[] = []
+  page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') writes.push(request.url()) })
+  await install(page)
+  await page.goto('/settings')
+  const shortcut = page.locator('[data-open-problems]')
+  await shortcut.press('Enter')
+  const issue = page.locator('[data-problem-root="runtime-observation"]')
+  const toggle = issue.locator(':scope > summary')
+  await expect(issue).not.toHaveAttribute('open')
+  await toggle.press('Enter')
+  await expect(issue).toHaveAttribute('open', '')
+  const evidence = issue.locator('details').filter({ has: page.locator('summary', { hasText: '技术依据' }) })
+  await evidence.locator('summary').press('Enter')
+  await expect(evidence).toContainText('OBSERVATION_PROFILE_UNVERIFIED')
+  await evidence.locator('summary').press('Space')
+  await expect(evidence).not.toHaveAttribute('open')
+  await toggle.press('Space')
+  await expect(issue).not.toHaveAttribute('open')
+  await page.keyboard.press('Escape')
+  await expect(shortcut).toBeFocused()
+  await assertViewport(page, 390)
+  expect(writes).toEqual([])
+})
 
 test('strategy: a draft survives collapse and remains unpublished until batch save', async ({ page }) => {
   const writes: string[] = []
