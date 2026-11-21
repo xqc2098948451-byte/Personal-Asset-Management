@@ -203,8 +203,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 54,
-      "summary": "监控保留历史任务，直读与缓存共用租约时效；健康查询已提速，待发布。",
+      "revision": 55,
+      "summary": "监控确认稿和健康批量查询已发布，实库全字段一致，连续两份自然快照在30秒内有效。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -233,7 +233,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -400,7 +400,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-21",
-    "summary": "五页已发布，监控改版待验。",
+    "summary": "监控 20978c1 已发布；九入口、两份自然健康快照已回读。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -568,7 +568,7 @@
       "frontend": "9299ad6680a71af7d7f9b04e8e245f7f12e3b25e78c35f37a63a97e3e2644796",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0df84d646fec67b976c16f1042bdbbc1fc7e4350a3463a86b8b5a989f34298c9"
+      "references": "e6d35c61b8f43f7dc53add2b484ed8563dfdd96fe2bc14afd8c47417f41fcd5d"
     }
   }
 }

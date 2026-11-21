@@ -2,7 +2,83 @@
   "as_of": "2026-11-21",
   "base": "e14a999a76062b1c28f7d9058c2c21ff53588326",
   "implementation": "IMPLEMENTED",
-  "trial_release": "PENDING",
+  "trial_release": {
+    "environment": "Linux 试运行",
+    "status": "DEPLOYED",
+    "source": "20978c1d42b6dec6bbcecfefd3b26c2601703b70",
+    "release": "13c188dde5896e3a",
+    "plan_sha256": "d88f0f7ab53d0711a67d3ee09b4ec304711c9e469ec5be9bbad9b6506a323cbc",
+    "stage_sha256": "388f9de2bf9f7ee48021e819b3caa4278a9b11bb9d27f9e6bfeb971db423a82e",
+    "changed_roles": [
+      "display_snapshots",
+      "web"
+    ],
+    "preserved_roles": [
+      "backup",
+      "backup_dependency",
+      "backup_finish",
+      "intraday_reference",
+      "monitor",
+      "scheduler"
+    ],
+    "scheduler_generation_before_and_after": [
+      145,
+      145
+    ],
+    "https_health": "alive",
+    "public_pages_verified": 9,
+    "static_asset_files_verified": 8,
+    "staged_pg_comparison": {
+      "as_of": "2026-11-21T02:03:16.127009+00:00",
+      "equal": true,
+      "whole_projection_sha256": "61427396a3c56671305fdebdeed47d360271ed0e104bb61da5dd10a7fb9bb010",
+      "before_seconds": 34.122,
+      "candidate_seconds": 14.207,
+      "read_only": true,
+      "consistent_database_snapshot": true
+    },
+    "native_owner_get": {
+      "status": "VERIFIED",
+      "scope": "SYSTEM",
+      "worker_started": "@1795226694",
+      "natural_samples": [
+        {
+          "current": true,
+          "generated_at": "2026-11-21T02:05:47.540423+00:00",
+          "jobs": 18,
+          "lanes": 22,
+          "reason": null,
+          "received_at": "2026-11-21T02:06:08.615528+00:00",
+          "safety_checked_at": "2026-11-21T02:06:08.605423+00:00",
+          "safety_valid_until": "2026-11-21T02:06:23.605423+00:00",
+          "scope": "SYSTEM",
+          "sources": 588,
+          "state": "CURRENT",
+          "status": 200,
+          "valid_until": "2026-11-21T02:06:17.540423+00:00",
+          "version": "8fa705e301357cd51cd12002a59d5a6db25460e40c980942112975099d272b97",
+          "remaining_seconds_at_response": 8.925
+        },
+        {
+          "current": true,
+          "generated_at": "2026-11-21T02:06:10.098805+00:00",
+          "jobs": 18,
+          "lanes": 22,
+          "reason": null,
+          "received_at": "2026-11-21T02:06:28.722805+00:00",
+          "safety_checked_at": "2026-11-21T02:06:28.712791+00:00",
+          "safety_valid_until": "2026-11-21T02:06:43.712791+00:00",
+          "scope": "SYSTEM",
+          "sources": 588,
+          "state": "CURRENT",
+          "status": 200,
+          "valid_until": "2026-11-21T02:06:40.098805+00:00",
+          "version": "754ae3622a61cfc86fd8dbb031c85ba8070ce00fb107a0349b0627a7b8acdf2c",
+          "remaining_seconds_at_response": 11.376
+        }
+      ]
+    }
+  },
   "comparison": {
     "confirmed": "v12 #monitor",
     "table_top_css_px": {
@@ -52,5 +128,25 @@
     "before_seconds": 33.115,
     "candidate_seconds": 14.353,
     "whole_projection_sha256": "4f67cf4d9840b61a2aa084cfc105180b90075828d8f75d1f8198e321fa1db68d"
+  },
+  "public_bundle_layout": {
+    "sha256": {
+      "/settings": "91a9385a4acfa657429325073c899d762bce5bfa94e4bc5c291ec0156d78fd96",
+      "/assets/index-DLRBSdYh.js": "14641b73991b69c8060f3e8b8f10ee91937aa7eefcedbbb37e89712b01ce41dd",
+      "/assets/index-DBud7jYP.css": "a86879b277b637939df5d60905a390a52dd00071ce5497e50344650c1afeacb6"
+    },
+    "measured": {
+      "941_expanded": 304,
+      "1044_collapsed": 261,
+      "390_mobile": 453.9
+    },
+    "filters_and_drawer": "VERIFIED"
+  },
+  "public_bundle_real_tasks": {
+    "real_lane_count": 22,
+    "real_check_day": "2026-11-21",
+    "row_names_and_details_verified": true,
+    "mode": "Public bundle and native read-only Owner health tasks; ancillary endpoints use fixtures",
+    "checked_at": "2026-11-21T02:06:54.732290+00:00"
   }
 }
