@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 79,
-      "summary": "公告每日18–22时。红利费率续采已发布，27份额与官方概要一致。净值和报告排期已核。",
+      "revision": 80,
+      "summary": "公告每日18–22时。红利费率续采已发布，27份额与官方概要一致。排期已核，报告十轮旧错现版重放通过。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -74,7 +74,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-19",
+        "as_of": "2026-11-21",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/natural-collection-close-20261118.json",
@@ -566,7 +566,7 @@
       "frontend": "16a84f588881cc5e4cb78beb4d34762f886f50366bd385d00ba6b0c2ba787852",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "1d2113a7044c19e1797db5b81a89fa37e3aafe8d79fb82a0f6ab857da1ae29c7"
+      "references": "60e12a56c2ec43ae0d7dd41ace9bbdd89cbd5c733a306bc874bbc46640171f1e"
     }
   }
 }
