@@ -27,7 +27,8 @@ describe('WU034 current gold fund facts', () => {
     Object.assign(row.pending_fields, { kind: 'AMOUNT', amount: '18.25', attribution: 'UNKNOWN', included_in_cash: 'UNKNOWN', included_in_total_cost: 'UNKNOWN' })
     gold.data.data_status = 'STALE'
     const w = mount(GoldView, options(fixtureTransport({ '/api/v1/gold/': gold }))); await flushPromises()
-    for (const text of ['18.25', '成本为零，收益率不可评估', '未知']) expect(w.get('details.holding-returns').text()).toContain(text)
+    for (const text of ['18.25', '未知']) expect(w.get('details.holding-pending').text()).toContain(text)
+    expect(w.get('.holdings-table tbody tr').findAll('td')[4]!.text()).toContain('成本为零，收益率不可评估')
     expect(w.get('.holdings-table').text()).not.toContain('2.5000')
     expect(w.get('.holdings-table').text()).not.toContain('2026-09-01')
     expect(w.get('.holdings-table tbody').findAll('td')[4]!.text()).not.toContain('0 %'); w.unmount()

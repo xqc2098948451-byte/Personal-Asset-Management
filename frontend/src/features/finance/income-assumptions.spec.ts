@@ -35,7 +35,7 @@ describe('global income assumptions placement',()=>{
     expect(liability.text()).not.toContain('预计月工资')
     const assumptions=mount(FinancialState,{props:{transport:{request},section:'assumptions'}});await flushPromises()
     expect(assumptions.text()).toContain('预计月工资')
-    expect(assumptions.text()).toContain('按已启用定投计划')
+    expect(assumptions.text()).not.toContain('预算与到账口径')
     expect(assumptions.text()).not.toContain('添加负债')
     expect(assumptions.text()).not.toContain('常规月定投预算（元）')
     liability.unmount();assumptions.unmount()

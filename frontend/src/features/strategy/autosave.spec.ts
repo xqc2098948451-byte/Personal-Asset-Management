@@ -132,17 +132,17 @@ describe('strategy debounce and continuous drafts',()=>{
     for(const [key,value] of Object.entries(conservativeDefaults))expect(s.posts[0].candidate.parameters[key].value).toEqual(value)
     w.unmount()
   })
-  it('keeps the focused input and disclosure nodes through autosave and shows four closed bond groups',async()=>{
+  it('keeps the focused input through autosave with four permanent bond sections',async()=>{
     const s=server(),w=mount(StrategyView,{props:{client:s.client},attachTo:document.body});await flushPromises()
     await w.get('[data-strategy-tab="bond"]').trigger('click')
     const groups=w.findAll('[data-bond-group]');expect(groups).toHaveLength(4)
-    expect(groups.every(g=>!(g.element as HTMLDetailsElement).open)).toBe(true)
-    const duration=w.get('[data-bond-group="duration"]');await duration.get('summary').trigger('click');(duration.element as HTMLDetailsElement).open=true
+    expect(groups.every(g=>g.element.tagName==='SECTION')).toBe(true)
+    const duration=w.get('[data-bond-group="duration"]')
     const field=w.get('[data-strategy-field="bond.duration.target"]');await field.get('button').trigger('click');await vi.advanceTimersByTimeAsync(0)
     const input=field.get('input');input.element.focus();await input.setValue('2.4')
     await vi.advanceTimersByTimeAsync(900);await flushPromises()
     expect(field.get('input').element).toBe(input.element);expect(document.activeElement).toBe(input.element)
-    expect((duration.element as HTMLDetailsElement).open).toBe(true)
+    expect(duration.isVisible()).toBe(true)
     expect(w.find('a').exists()).toBe(false);expect(w.text()).not.toContain('策略版本历史');expect(w.find('[data-apply-strategy]').exists()).toBe(false)
     w.unmount()
   })

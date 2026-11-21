@@ -1,12 +1,66 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import FinancialState from './FinancialState.vue'
+import { newState } from './contracts'
 import { ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import type { ManualTransport } from '../manual/types'
 
 beforeEach(()=>{draftMemory.clear();unresolvedMutations.clear()})
 
 describe('personal financial assumptions', () => {
+  it('keeps invalid visible amounts from saving the previous value and clears confirmation on edits', async () => {
+    const payload = { ...newState('2026-11-01'), liabilities_confirmed: true,
+      liabilities: [{ id: 'one', name: '已存借款', principal_minor: 10000, payment_minor: 1200,
+        first_due: '2026-12-01', count: 1, paid_count: 0 }] }
+    const request = vi.fn().mockResolvedValue({ data: { id: 'initial', content_hash: 'h', base_generation: 2, payload }, data_generation: 2 })
+    const w = mount(FinancialState, { props: { transport: { request } } })
+    await flushPromises()
+    const field = (label: string) => w.findAll('label').find(el => el.text().startsWith(label))!.get('input')
+    const accept = w.get('[data-test="accept-finance"]'), save = w.get('[data-test="save-finance"]')
+    expect(accept.attributes('disabled')).toBeDefined()
+    await field('每期应还本息').setValue('13.50')
+    await accept.setValue(true)
+    await field('未偿本金').setValue('123.456')
+    expect(w.text()).toContain('金额精确到分')
+    expect(field('未偿本金').element.value).toBe('123.456')
+    expect(accept.element).toHaveProperty('checked', false)
+    expect(save.attributes('disabled')).toBeDefined()
+    expect(request).toHaveBeenCalledTimes(1)
+    await field('未偿本金').setValue('100.00')
+    await field('每期应还本息').setValue('12.00')
+    expect(accept.attributes('disabled')).toBeDefined()
+    await field('使用现金余额').setValue(false)
+    await accept.setValue(true)
+    request.mockImplementationOnce(async (_url, options) => ({ data: { id: 'saved', content_hash: 'h', base_generation: 3,
+      payload: options.body.payload }, data_generation: 3 }))
+    await save.trigger('click'); await flushPromises()
+    expect(request.mock.calls.at(-1)?.[1].body.payload).toEqual({ ...payload, include_cash: false })
+    expect(w.text()).toContain('预测设置已保存')
+    expect(save.attributes('disabled')).toBeDefined()
+    w.unmount()
+  })
+  it('invalidates an in-flight preview on term edits and drops its pending state on debt removal', async () => {
+    const request = vi.fn().mockResolvedValue({ data: null, data_generation: 2 })
+    const w = mount(FinancialState, { props: { transport: { request } } }); await flushPromises()
+    await w.get('[data-add-debt]').trigger('click')
+    const field = (label: string) => w.findAll('label').find(el => el.text().startsWith(label))!.get('input')
+    await field('名称').setValue('测试合同'); await field('未偿本金').setValue('100.00')
+    await w.get('[data-test="debts-confirmed"]').setValue(true)
+    await w.get('[data-installment-rule]').setValue('LEVEL_PAYMENT')
+    let finish!: (value: unknown) => void
+    request.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+    await w.get('[data-installment-preview]').trigger('click')
+    await field('总期数').setValue(2)
+    finish({ data: { version: 'MONTHLY_NOMINAL_HALF_UP_V1', rule: 'LEVEL_PAYMENT', opening_principal_minor: 10000,
+      annual_rate: '0', rows: [{ date: field('首期应还日期').element.value, principal_minor: 10000, interest_minor: 0 }] } })
+    await flushPromises()
+    expect(w.find('.installments table').exists()).toBe(false)
+    expect(w.get('[data-test="accept-finance"]').attributes('disabled')).toBeDefined()
+    await w.get('button[aria-label="移除负债 测试合同"]').trigger('click')
+    expect(w.get('[data-test="accept-finance"]').attributes('disabled')).toBeUndefined()
+    expect(w.text()).toContain('当前无负债')
+    w.unmount()
+  })
   it.each([[10001,'100.01'],['9007199254740993','90071992547409.93']] as const)('previews and saves exact debt principal %s',async(pennies,amount)=>{
     const request=vi.fn().mockResolvedValue({data:null,data_generation:2})
     const w=mount(FinancialState,{props:{transport:{request}}});await flushPromises()
@@ -39,14 +93,19 @@ describe('personal financial assumptions', () => {
     await w.get('[data-test="save-finance"]').trigger('click');await flushPromises()
     expect(request).toHaveBeenCalledTimes(1)
     expect(w.get('fieldset').attributes('disabled')).toBeUndefined()
-    expect(w.text()).toContain('请检查负债、期数、金额和日期')
+    expect(w.text()).toContain('请填写有效的资料日期')
     w.unmount()
   })
   it('accepts the server canonical debt order as the same saved intention',async()=>{
     const request=vi.fn().mockResolvedValue({data:null,data_generation:2})
     const w=mount(FinancialState,{props:{transport:{request}}});await flushPromises()
     const spy=vi.spyOn(crypto,'randomUUID').mockReturnValueOnce('ffffffff-ffff-4fff-8fff-ffffffffffff').mockReturnValueOnce('11111111-1111-4111-8111-111111111111')
-    await w.findAll('button')[0]!.trigger('click');await w.findAll('button')[0]!.trigger('click')
+    await w.get('[data-add-debt]').trigger('click');await w.get('[data-add-debt]').trigger('click')
+    for (const [index, card] of w.findAll('.debt-item').entries()) {
+      await card.get('[data-debt-name]').setValue('借款 ' + index)
+      await card.findAll('label').find(label => label.text().startsWith('每期应还本息'))!.get('input').setValue('100')
+    }
+    await w.get('[data-test="debts-confirmed"]').setValue(true)
     request.mockImplementationOnce(async(_url,options)=>({data:{id:'saved',content_hash:'hash',base_generation:3,
       payload:{...options.body.payload,liabilities:[...options.body.payload.liabilities].sort((a,b)=>a.id.localeCompare(b.id))}},data_generation:3}))
     await w.get('[data-test="accept-finance"]').setValue(true)
@@ -58,6 +117,8 @@ describe('personal financial assumptions', () => {
     const request=vi.fn().mockResolvedValue({data:null,data_generation:2})
     const w=mount(FinancialState,{props:{transport:{request}}});await flushPromises()
     await w.findAll('button')[0]!.trigger('click');await w.get('input[maxlength="80"]').setValue('保留草稿')
+    await w.findAll('label').find(label => label.text().startsWith('每期应还本息'))!.get('input').setValue('100')
+    await w.get('[data-test="debts-confirmed"]').setValue(true)
     request.mockRejectedValueOnce(new ApiError(409,'STALE_GENERATION'))
     await w.get('[data-test="accept-finance"]').setValue(true);await w.get('[data-test="save-finance"]').trigger('click');await flushPromises()
     expect(w.get('input[maxlength="80"]').element).toHaveProperty('value','保留草稿')
@@ -85,6 +146,7 @@ describe('personal financial assumptions', () => {
       return {data:null,data_generation:2} as never
     }
     const first=mount(FinancialState,{props:{transport:{request}}});await flushPromises()
+    await first.get('[data-test="debts-confirmed"]').setValue(true)
     await first.get('[data-test="accept-finance"]').setValue(true)
     await first.get('[data-test="save-finance"]').trigger('click');await flushPromises()
     expect(first.find('[data-test="rebase-finance"]').exists()).toBe(false)
@@ -104,6 +166,7 @@ describe('personal financial assumptions', () => {
     const wrapper=mount(FinancialState,{props:{transport:{request}}})
     await flushPromises()
     expect(wrapper.get('[data-test="save-finance"]').attributes('disabled')).toBeDefined()
+    await wrapper.get('[data-test="debts-confirmed"]').setValue(true)
     await wrapper.get('[data-test="accept-finance"]').setValue(true)
     request.mockImplementationOnce(async (_url,options)=>({data:{id:'synthetic',payload:options.body.payload,content_hash:'a',base_generation:3},data_generation:3}))
     await wrapper.get('[data-test="save-finance"]').trigger('click')

@@ -30,7 +30,12 @@ const data=computed(()=>page.value.value?.data)
      </tr></tbody>
    </table>
  </div>
- </template><details class="coverage-basis"><summary>覆盖依据与净资产</summary><MetricValue v-if="data" label="净资产（扣除未偿本金）" :metric="data.net_assets" /><p class="read-note">月初预留固定生活费和定投。同日先还后收，多笔到期款共用当日资金缺口，不分摊到单笔。合同日期未调整，到账可能顺延；预测不等于实际扣款或偿债保证。</p></details>
+ </template>
+ <section class="coverage-basis" aria-labelledby="cash-coverage-basis">
+   <h3 id="cash-coverage-basis">覆盖依据与净资产</h3>
+   <MetricValue v-if="data" label="净资产（扣除未偿本金）" :metric="data.net_assets" />
+   <p class="read-note">月初预留固定生活费和定投。同日先还后收，多笔到期款共用当日资金缺口，不分摊到单笔。合同日期未调整，到账可能顺延；预测不等于实际扣款或偿债保证。</p>
+ </section>
 </section></template>
 <style scoped>
 .read-note { margin: 7px 0 12px; font-size: 12px; color: var(--pam-muted); }

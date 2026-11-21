@@ -62,7 +62,7 @@ function setup() {
 beforeEach(() => { draftMemory.clear() })
 
 describe('UDR015 current cash configuration wording', () => {
-  it('groups the editable allocation sheets with unit-labelled columns and folds additional goal assumptions', async () => {
+  it('groups the editable allocation sheets with unit-labelled columns and shows additional goal assumptions', async () => {
     const app = setup(), w = mount(StrategyView, { props: { client: app.client } })
     await flushPromises()
     const table = w.get('[aria-label="资产配置比例及容忍"]')
@@ -70,8 +70,9 @@ describe('UDR015 current cash configuration wording', () => {
     expect(table.get('[data-strategy-field="allocation.equity.lower"] button').text()).toBe('55')
     await w.get('[data-strategy-tab="goals"]').trigger('click')
     expect(w.get('[aria-label="目标计划摘要"]').text()).toContain('净资产目标进度')
-    expect(w.get('details.goal-assumptions').find('[data-strategy-field="goal.age_reference_age"]').exists()).toBe(true)
-    expect((w.get('details.goal-assumptions').element as HTMLDetailsElement).open).toBe(false)
+    expect(w.get('section.goal-assumptions').find('[data-strategy-field="goal.age_reference_age"]').exists()).toBe(true)
+    expect(w.get('[data-strategy-field="goal.target_date"] label').text()).toBe('目标日期')
+    expect(displayValue('2036-11-03', goalFields.target_date!)).toBe('2036-11-03')
     expect(app.requests.some(request => request.init.method === 'POST')).toBe(false)
     w.unmount()
   })

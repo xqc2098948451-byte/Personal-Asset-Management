@@ -81,7 +81,7 @@ test('income assumptions autosave through the real API and survive leaving and r
   expect(saved.salary_minor).toBe(1200000)
   expect(saved.salary_day).toBe(10)
   expect(saved.liabilities_confirmed).toBe(false)
-  await page.getByRole('link', { name: /现金/ }).click()
+  await page.getByRole('link', { name: '现金', exact: true }).click()
   await page.getByRole('link', { name: /计算参数/ }).click()
   await page.locator('[data-strategy-tab="income"]').click()
   await expect(salary).toHaveValue('12000.00')
@@ -126,14 +126,13 @@ function writes(page: import('@playwright/test').Page) {
   return requests
 }
 
-test('continuous edits autosave one real schema3 version and preserve focused DOM and disclosure', async ({ page }, info) => {
+test('continuous edits autosave one real schema3 version and preserve the focused input in the visible duration section', async ({ page }, info) => {
   const before = await current(page), count = await versionCount(page), sent = writes(page)
   await expect(page.getByText('策略版本历史（只读）')).toHaveCount(0)
   await expect(page.getByRole('button', { name: '保存并应用全部修改' })).toHaveCount(0)
   await page.locator('[data-strategy-tab="bond"]').click()
   const duration = page.locator('[data-bond-group="duration"]')
-  await expect(duration).not.toHaveAttribute('open', '')
-  await duration.locator('summary').click()
+  await expect(duration.locator('h3')).toHaveText('久期设置')
   await edit(page, 'bond.duration.target', '2.4')
   await edit(page, 'bond.duration.lower', '1')
   const input = await edit(page, 'bond.duration.upper', '3')
@@ -159,7 +158,7 @@ test('continuous edits autosave one real schema3 version and preserve focused DO
   await expect(input).toBeFocused()
   expect(await input.evaluate((node, old) => node === old, originalInput)).toBe(true)
   expect(await duration.evaluate((node, old) => node === old, originalDisclosure)).toBe(true)
-  await expect(duration).toHaveAttribute('open', '')
+  await expect(duration.locator('h3')).toBeVisible()
   expect(await page.evaluate(() => window.scrollY)).toBe(scroll)
   const oldResponse = await page.request.get(`/api/v1/strategies/${before.id}/`)
   expect(oldResponse.ok()).toBe(true)
@@ -171,7 +170,6 @@ test('invalid paired limits remain an unpublished draft and save after the entir
   const before = await current(page), count = await versionCount(page), sent = writes(page)
   await page.locator('[data-strategy-tab="bond"]').click()
   const duration = page.locator('[data-bond-group="duration"]')
-  await duration.locator('summary').click()
   // Establish the paired values locally so this case also works when selected on its own.
   await edit(page, 'bond.duration.upper', '3')
   await edit(page, 'bond.duration.target', '2.4')
@@ -184,9 +182,7 @@ test('invalid paired limits remain an unpublished draft and save after the entir
   expect((await current(page)).id).toBe(before.id)
   expect(await versionCount(page)).toBe(count)
   expect(sent).toHaveLength(0)
-  await duration.locator('summary').click()
-  await expect(duration.locator('summary')).toContainText('需检查输入')
-  await duration.locator('summary').click()
+  await expect(duration.locator('header')).toContainText('需检查输入')
   await expect(lower).toHaveValue('4')
   await edit(page, 'bond.duration.target', '5')
   const upper = await edit(page, 'bond.duration.upper', '6')
@@ -201,7 +197,7 @@ test('invalid paired limits remain an unpublished draft and save after the entir
   await expect(page.locator('[data-validation-summary]')).toHaveCount(0)
   await expect(upper).toBeFocused()
   expect(await upper.evaluate((node, old) => node === old, focused)).toBe(true)
-  await expect(duration).toHaveAttribute('open', '')
+  await expect(duration.locator('h3')).toBeVisible()
   expect(await versionCount(page)).toBe(count + 1)
   expect(sent.map(request => request.path)).toEqual(['/api/v1/strategies/preview/', '/api/v1/strategies/'])
   expect((await (await page.request.get(`/api/v1/strategies/${before.id}/`)).json()).data).toEqual(before)

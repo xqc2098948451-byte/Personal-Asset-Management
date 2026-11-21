@@ -9,21 +9,26 @@ const props=defineProps<{transport:ReadTransport; quotes: ReturnType<typeof useB
 const offset=ref(0), selectedType=ref('ALL'), selectedTerm=ref('ALL'), selectedSort=ref('CODE'), pageSize=10
 const quoteValue=computed(()=>props.quotes.value.value)
 const filteredQuotes=computed(()=>filterQuotes(quoteValue.value?.data??[],selectedType.value,selectedTerm.value,selectedSort.value))
+const visibleQuotes=computed(()=>filteredQuotes.value.slice(offset.value,offset.value+pageSize))
+// The quote API takes the row's name, coupon and remaining term from its buy
+// side when present, or the sell side when it is the sole published side.
+function rowDate(row: NonNullable<typeof quoteValue.value>['data'][number]) {
+  return row.coverage.available_sides.includes('CLIENT_BUY') ? row.client_buy_price.quote_date : row.client_sell_price.quote_date
+}
+const pageDates = computed(() => [...new Set(visibleQuotes.value.map(rowDate))])
 const quoteDates = computed(() => {
-  const rows = quoteValue.value?.data ?? []
-  const dates = [...new Set(rows.map(row => row.client_buy_price.quote_date).filter((date): date is string => date !== null))].sort()
+  const dates = pageDates.value.filter((day): day is string => day !== null).sort()
   if (!dates.length) return '未提供'
   const range = dates.length === 1 ? dates[0] : dates[0] + ' 至 ' + dates.at(-1)
-  return rows.some(row => !row.client_buy_price.quote_date) ? range + ' · 部分日期未提供' : range
+  return pageDates.value.includes(null) ? range + ' · 部分日期未提供' : range
 })
-const visibleQuotes=computed(()=>filteredQuotes.value.slice(offset.value,offset.value+pageSize))
 watch([selectedType,selectedTerm,selectedSort],()=>{offset.value=0})
 watch(filteredQuotes,rows=>{if(quoteValue.value&&offset.value>=rows.length)offset.value=0})
 function move(n:number){offset.value+=n*pageSize}
 </script>
 <template>
     <section class="common-card"><h2 class="visually-hidden">行情</h2>
-      <div class="quote-meta"><span>农业银行 · 债市宝</span><span>报价业务日 {{ quoteDates }}</span></div>
+      <div class="quote-meta"><span>农业银行 · 债市宝</span><span>本页报价业务日 {{ quoteDates }}</span></div>
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
       <template v-if="quoteValue">
         <div class="read-actions quote-filters" role="group" aria-label="债券报价筛选">
@@ -49,7 +54,7 @@ function move(n:number){offset.value+=n*pageSize}
               </button>
             </th>
           </tr></thead><tbody>
-          <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row" data-label="名称 / 代码">{{ row.name || row.instrument_code }}<small>{{ row.instrument_code }}</small></th><td data-label="债券类型">{{ bondTypeName(row.type) }}</td><td data-label="票面利率">{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td data-label="剩余期限">{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
+          <tr v-for="row in visibleQuotes" :key="row.instrument_code"><th scope="row" data-label="名称 / 代码">{{ row.name || row.instrument_code }}<small>{{ row.instrument_code }}</small><small v-if="pageDates.length > 1">报价业务日 {{ rowDate(row) ?? '未提供' }}</small></th><td data-label="债券类型">{{ bondTypeName(row.type) }}</td><td data-label="票面利率">{{ row.coupon === null ? '未提供' : `${row.coupon} %` }}</td><td data-label="剩余期限">{{ row.remaining_maturity === null ? '未提供' : /^\d+(?:\.\d+)?$/.test(row.remaining_maturity) ? amount(row.remaining_maturity, 'years', 2) : row.remaining_maturity }}</td>
             <td class="quote-metric-column" data-label="买入全价 / 元" data-price-side="CLIENT_BUY">{{ row.client_buy_price.value === null ? '未提供' : fixedDecimal(row.client_buy_price.value, 2) }}<small v-if="row.client_buy_price.value === null">{{ reason(row.client_buy_price.not_evaluated_reason) }}</small></td>
             <td class="quote-metric-column" data-label="买入 YTM / %">{{ row.client_buy_ytm.value === null ? '—' : percent(row.client_buy_ytm.value, 2) }}<small v-if="row.client_buy_ytm.value === null">{{ reason(row.client_buy_ytm.reason) }}</small></td>
             <td class="quote-metric-column" data-label="修正久期 / 年">{{ row.client_buy_ytm.modified_duration === null ? '—' : fixedDecimal(row.client_buy_ytm.modified_duration, 2) }}</td><td class="quote-metric-column" data-label="DV01 / 元 / 百元面额 / bp">{{ row.client_buy_ytm.dv01_per_100 === null ? '—' : fixedDecimal(row.client_buy_ytm.dv01_per_100, 2) }}</td>

@@ -59,7 +59,7 @@
 .investment-page .metric-value p { margin: 3px 0 0; line-height: 1.3; }
 .investment-page .metric-value strong { font: 22px/1.3 var(--investment-number); letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .investment-page .metric-value p > span { font-size: 12px; color: var(--pam-muted); }
-.investment-page .holding-returns, .investment-page .zero-bands { margin: 3px 0 0; font-size: 11px; color: var(--pam-muted); font-weight: 400; }
+.investment-page .holding-pending, .investment-page .zero-bands { margin: 3px 0 0; font-size: 11px; color: var(--pam-muted); font-weight: 400; }
 .investment-page .entry-toolbar { gap: 8px; margin: 0 0 9px; }
 .investment-page .entry-toolbar .read-actions { margin: 0 auto 0 0; }
 .read-page.investment-page .add-entry, .investment-page .entry-toolbar select {
@@ -74,6 +74,7 @@
 .investment-page .table-scroll .numeric { font-family: var(--investment-number); }
 .investment-page .table-scroll .numeric small { font-family: var(--pam-font); }
 .investment-page.asset-page .holdings-table { min-width: 440px; }
+.investment-page.asset-page .fund-holdings-table { min-width: 680px; }
 .investment-page .bond-market-summary {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 20px;
   border-top: 1px solid var(--pam-border); margin-top: 17px; padding-top: 15px;

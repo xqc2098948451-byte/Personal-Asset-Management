@@ -54,7 +54,7 @@ describe('fund pool presentation and centralized risk', () => {
     if (view === GoldView) expect(w.get('[data-panel="holdings"]').text()).toContain('市值')
     else if (view === CashView) expect(w.get('[data-panel="accounts"]').text()).toContain('账户')
     else expect(w.find('[data-metric-value]').exists()).toBe(true)
-    if (view === BondsView) expect(w.text()).toContain('流动性：')
+    if (view === BondsView) expect(w.text()).not.toContain('流动性：')
     w.unmount()
   })
   it('keeps the overview reminder concise without a risk detail panel', async () => {

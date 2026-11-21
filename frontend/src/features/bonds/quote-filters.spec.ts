@@ -41,6 +41,30 @@ describe('bond quote filtering and presentation', () => {
     expect(w.get('[aria-label="债券报价分页"]').text()).toContain('第 1 页')
     expect(transport.calls).toHaveLength(before); w.unmount()
   })
+  it('dates the visible page, including mixed dates, missing fields and sell-only metadata', async () => {
+    const result = quotes()
+    result.data.forEach((row, i) => {
+      row.client_buy_price.quote_date = i < 10 ? '2026-10-20' : '2026-10-21'
+      row.client_sell_price.quote_date = '2026-10-19'
+    })
+    const sellOnly = result.data[0]!
+    sellOnly.coverage.available_sides = ['CLIENT_SELL']
+    Object.assign(sellOnly.client_buy_price, { quote_date: null, value: null, availability: 'MISSING' })
+    Object.assign(result.data[1]!.client_buy_price, {quote_date:null})
+    const {w} = await view(result)
+    expect(w.get('.quote-meta').text()).toContain('2026-10-19 至 2026-10-20 · 部分日期未提供')
+    expect(rows(w)[0]!.text()).toContain('报价业务日 2026-10-19')
+    expect(rows(w)[1]!.text()).toContain('报价业务日 未提供')
+    expect(rows(w)[2]!.text()).toContain('报价业务日 2026-10-20')
+    await w.get('[aria-label="债券报价分页"]').findAll('button')[1]!.trigger('click')
+    expect(w.get('.quote-meta').text()).toContain('本页报价业务日 2026-10-21')
+    expect(w.get('.quote-meta').text()).not.toContain('2026-10-19')
+    await w.get('[aria-label="债券报价类型"]').setValue('TREASURY')
+    expect(w.get('.quote-meta').text()).toContain('2026-10-19 至 2026-10-20')
+    await w.get('[aria-label="债券剩余期限"]').setValue('OVER_TEN')
+    expect(w.get('.quote-meta').text()).toContain('本页报价业务日 未提供')
+    w.unmount()
+  })
   it('sorts buy YTM from the column header before paging with unknown values last', async () => {
     const { w } = await view()
     const header = w.get('.quotes-table th[aria-sort]'), button = header.get('button')

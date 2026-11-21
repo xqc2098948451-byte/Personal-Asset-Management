@@ -82,7 +82,7 @@ useAutoRefresh(refresh, () => page.busy.value)
 <label v-if="holdingBucket === 'china_low_vol_dividend'">跟踪指数 <select v-model="holdingIndex" aria-label="红利持仓跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="item in indexOptions" :key="item.index_code" :value="item.index_code">{{ item.index_name }}</option><option value="UNKNOWN">指数待核验</option></select></label>
       </div><button type="button" class="add-entry" @click="manual?.addHolding()">＋ 添加持仓</button></div>
       <p v-if="data.holdings.length && !filteredHoldings.length" class="read-empty">该基金类别暂无持仓。</p>
-      <HoldingsTable v-else equity compact editable hide-classification hide-archive :transport="client" :rows="visibleHoldings" @edit="manual?.editHolding($event)" />
+      <HoldingsTable v-else compact editable hide-classification hide-archive :transport="client" :rows="visibleHoldings" @edit="manual?.editHolding($event)" />
       <div v-if="filteredHoldings.length > pageSize" class="read-actions" aria-label="持仓基金分页">
         <button type="button" :disabled="holdingOffset === 0" @click="holdingOffset -= pageSize">上一页</button>
         <span>第 {{ Math.floor(holdingOffset / pageSize) + 1 }} 页 · 共 {{ filteredHoldings.length }} 只基金</span>

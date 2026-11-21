@@ -13,14 +13,14 @@ from pam.calculation.context import (CalculationContext, CalculatedMetric, Input
 from pam.calculation.valuation import FXReference, currency
 from pam.core.references import EntityRef, RevisionRef, SourceRef
 from pam.risk.rules import (Applicability, DataStatus, DependencyInput, IntervalRule,
-    IntervalTarget, InvestmentRiskStatus, RiskDomain, RuleDefinition, RuleEvaluation,
+    IntervalTarget, RiskDomain, RuleDefinition, RuleEvaluation,
     YTMMode, aggregate_data_status, evaluate_interval)
 from pam.strategy.schema import BOND_TYPES
-from .contracts import (BondCalculationInput, SingleBondMetrics, PriceBasis,
+from .contracts import (BondCalculationInput, SingleBondMetrics,
     QuoteSide, PRICE_UNIT_PER_100)
 from .quantlib_adapter import normalized_cashflows, redemption_payment_date, QuantLibAdapterError
 
-VERSION = 'wu-011.v1'
+VERSION = 'wu-011.v2'
 ZERO, ONE = Decimal(0), Decimal(1)
 MAX_POSITIONS = 256
 MAX_SAMPLES = 1024
@@ -56,41 +56,6 @@ class YieldReconciliation:
         if self.explanation is not None and (not isinstance(self.explanation, str)
                 or not self.explanation.strip() or len(self.explanation) > 1024):
             raise ValueError('Bounded explicit discrepancy explanation required.')
-
-
-@dataclass(frozen=True)
-class LiquidityEvidence:
-    client_sell: Decimal | None
-    client_buy: Decimal | None
-    price_unit: str | None
-    price_basis: PriceBasis | None
-    as_of_date: date | None
-    verified: bool
-    account_coverage: Decimal | None
-
-    def __post_init__(self):
-        require_bool(self.verified)
-        for value in (self.client_sell, self.client_buy, self.account_coverage):
-            if value is not None:
-                _nonnegative(value)
-        if self.account_coverage is not None and self.account_coverage > ONE:
-            raise ValueError('Coverage must be an explicit fraction.')
-        if self.as_of_date is not None:
-            require_date(self.as_of_date)
-        if self.price_basis is not None and not isinstance(self.price_basis, PriceBasis):
-            raise TypeError('Typed liquidity price basis required.')
-
-
-@dataclass(frozen=True)
-class LiquidityConfiguration:
-    maximum_spread_fraction: Decimal
-    minimum_account_coverage: Decimal
-
-    def __post_init__(self):
-        for value in (self.maximum_spread_fraction, self.minimum_account_coverage):
-            _nonnegative(value)
-        if self.minimum_account_coverage > ONE:
-            raise ValueError('Coverage threshold is a fraction.')
 
 
 @dataclass(frozen=True)
@@ -157,7 +122,6 @@ class StrategyParameters:
     ytm_target: IntervalTarget | None
     median: MedianConfiguration | None
     maturity_boundaries_calendar_days: tuple[int, ...] | None
-    liquidity: LiquidityConfiguration | None
 
     def __post_init__(self):
         _version(self.strategy_version_ref, 'strategy_version')
@@ -168,8 +132,6 @@ class StrategyParameters:
             raise TypeError('Typed YTM mode required.')
         if self.median is not None and not isinstance(self.median, MedianConfiguration):
             raise TypeError('Typed median configuration required.')
-        if self.liquidity is not None and not isinstance(self.liquidity, LiquidityConfiguration):
-            raise TypeError('Typed liquidity configuration required.')
         if self.ytm_mode != YTMMode.FIXED_RANGE and self.ytm_target is not None:
             raise ValueError('Fixed interval belongs only to FIXED_RANGE mode.')
         if self.ytm_mode != YTMMode.MARKET_MEDIAN and self.median is not None:
@@ -193,7 +155,6 @@ class BondPosition:
     data_status: DataStatus
     reliable: bool
     fx: FXReference | None
-    liquidity: LiquidityEvidence | None
     reconciliation: YieldReconciliation | None
 
     def __post_init__(self):
@@ -226,7 +187,7 @@ class BondPosition:
             raise ValueError('Official quote must be preserved exactly.')
         if self.metrics.market_value.value is not None and self.metrics.market_value.value < ZERO:
             raise ValueError('Negative dirty market value is unsupported.')
-        for value, kind in ((self.fx, FXReference), (self.liquidity, LiquidityEvidence), (self.reconciliation, YieldReconciliation)):
+        for value, kind in ((self.fx, FXReference), (self.reconciliation, YieldReconciliation)):
             if value is not None and not isinstance(value, kind):
                 raise TypeError('Typed optional bond evidence required.')
 
@@ -344,20 +305,9 @@ class ContractCashflows:
 
 
 @dataclass(frozen=True)
-class LiquidityEvaluation:
-    status: InvestmentRiskStatus
-    reasons: tuple[str, ...]
-    input_dates: tuple[InputDate, ...]
-    provenance: tuple[EntityRef, ...]
-    configuration: LiquidityConfiguration | None
-    guaranteed_execution: bool = False
-
-
-@dataclass(frozen=True)
 class RebalanceInputs:
     duration_control: RuleEvaluation
     ytm_control: RuleEvaluation
-    liquidity: LiquidityEvaluation
     contract_cashflows: ContractCashflows
     check_order: tuple[str, ...] = ('NEW_FUNDS', 'COUPON_AND_MATURITY', 'EXISTING_ASSETS')
     forced_transaction: bool = False
@@ -377,7 +327,6 @@ class BondPortfolioMetrics:
     duration_control: RuleEvaluation
     ytm_control: RuleEvaluation
     ytm_reference: CalculatedMetric
-    liquidity: LiquidityEvaluation
     rebalance_inputs: RebalanceInputs
     input_manifest: str
     input_hash: str
@@ -492,41 +441,6 @@ def _cashflows(incoming):
     return ContractCashflows(incoming.account_coverage_complete and not unavailable,
         tuple(ContractCashflow(day, curr, coupon, principal, ordered_refs(tuple(set(refs))))
             for (day, curr), (coupon, principal, refs) in sorted(totals.items())), tuple(unavailable))
-
-
-def _liquidity(incoming, dates, refs):
-    configuration = incoming.controls.liquidity
-    missing, red = [], []
-    if configuration is None:
-        missing.append('LIQUIDITY_CONFIGURATION_MISSING')
-    if not incoming.account_coverage_complete or not incoming.positions:
-        missing.append('ACCOUNT_COVERAGE_INCOMPLETE_OR_EMPTY')
-    liquidity_dates = list(dates)
-    for p in incoming.positions:
-        e = p.liquidity
-        identity = str(p.revision_ref.id)
-        if (e is None or not e.verified or e.client_sell is None or e.client_buy is None
-                or e.as_of_date is None or e.account_coverage is None or e.client_sell <= ZERO
-                or e.client_buy < e.client_sell or e.price_basis is None
-                or e.price_unit != PRICE_UNIT_PER_100 or not p.reliable
-                or p.data_status in (DataStatus.MISSING, DataStatus.CONFLICT)
-                or e.as_of_date > incoming.context.valuation_date
-                or e.as_of_date != p.calculation.quote.as_of_date
-                or e.client_sell != p.calculation.quote.price_per_100
-                or e.price_basis != p.calculation.quote.basis):
-            missing.append(identity + ':LIQUIDITY_EVIDENCE_UNAVAILABLE')
-            continue
-        liquidity_dates.append(InputDate('liquidity_quote', p.quote_ref, e.as_of_date))
-        if configuration is not None and (
-                (e.client_buy - e.client_sell) / e.client_sell > configuration.maximum_spread_fraction
-                or e.account_coverage < configuration.minimum_account_coverage):
-            red.append(identity + ':CONFIGURED_LIQUIDITY_DEVIATION')
-    # A known deviation can be retained beside unknown coverage; do not invent a
-    # full GREEN for a partial portfolio or mark absence itself RED.
-    status = (InvestmentRiskStatus.RED if red else InvestmentRiskStatus.NOT_EVALUATED
-        if missing else InvestmentRiskStatus.GREEN)
-    return LiquidityEvaluation(status, tuple((*red, *missing)) or ('WITHIN_CONFIGURED_CONDITIONS',),
-        tuple(sorted(set(liquidity_dates), key=canonical_json)), ordered_refs(tuple(set(refs))), configuration)
 
 
 def calculate_bond_portfolio(incoming: BondPortfolioInput) -> BondPortfolioMetrics:
@@ -644,8 +558,7 @@ def calculate_bond_portfolio(incoming: BondPortfolioInput) -> BondPortfolioMetri
             reference=ytm_reference if incoming.controls.ytm_mode == YTMMode.MARKET_MEDIAN else None,
             active=bool(incoming.positions), configuration_reason=cohort_reason)
         maturity, cashflows = _maturity(incoming), _cashflows(incoming)
-        liquidity = _liquidity(incoming, dates, refs)
-        rebalance = RebalanceInputs(duration_control, ytm_control, liquidity, cashflows)
+        rebalance = RebalanceInputs(duration_control, ytm_control, cashflows)
         return BondPortfolioMetrics(mv_metric, y_metric, duration_metric, dv_metric, tuple(contributions),
             coverage, maturity, cashflows, comparisons, duration_control, ytm_control, ytm_reference,
-            liquidity, rebalance, manifest, input_hash)
+            rebalance, manifest, input_hash)

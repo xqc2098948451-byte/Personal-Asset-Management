@@ -1,0 +1,27 @@
+.liability-editor { min-width: 0; border-top: 1px solid var(--pam-border); padding-top: 16px; }
+.liability-editor h2 { margin: 0 0 12px; }
+.liability-editor :deep(fieldset) { padding: 0; margin: 0; min-width: 0; border: 0; }
+.liability-bar,.save-actions,.source-options { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+.liability-bar { justify-content: space-between; align-items: end; }
+.liability-bar h3 { margin: 0; }
+.liability-editor .debt-item { padding: 12px; margin: 12px 0; border: 1px solid var(--pam-border); border-radius: 5px; background: var(--pam-surface); }
+.liability-editor :deep(.debt-fields) { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); align-items: end; gap: 8px 12px; margin-top: 10px; }
+.liability-editor :deep(.debt-field) { display: grid; gap: 4px; min-width: 0; font-size: 12px; color: var(--pam-muted); }
+.liability-editor :deep(.debt-field input),.liability-editor :deep(.debt-field select) { box-sizing: border-box; min-width: 0; width: 100%; min-height: 34px; padding: 5px 7px; color: var(--pam-ink); background-color: var(--pam-surface); font: 14px/1.4 var(--pam-font); }
+.liability-editor :deep(.installments button) { margin-top: 10px; }
+.liability-editor :deep(.installments .table-scroll) { margin-top: 8px; overflow: auto; max-height: 20rem; }
+.liability-editor :deep(.installments table) { width: 100%; min-width: 375px; }
+.liability-editor :deep(.installments :is(td,th)) { text-align: right; }
+.liability-editor :deep(.installments th:first-child) { text-align: left; }
+.liability-editor :deep(.contract-rows) { margin-top: 12px; display: grid; gap: 10px; max-height: 28rem; overflow: auto; }
+.liability-editor :deep(legend) { padding: 0; font-size: 13px; font-weight: 650; color: var(--pam-ink); }
+.liability-editor :deep(.contract-rows .debt-fields) { margin-top: 3px; }
+.liability-editor .debt-checks { margin-top: 16px; }
+.debt-checks legend { margin-bottom: 5px; }
+.debt-checks label,.save-actions label { display: inline-flex; gap: 6px; align-items: center; }
+.liability-editor .read-note { margin: 5px 0; }
+.save-actions { border-top: 1px solid var(--pam-border); margin-top: 12px; padding-top: 12px; }
+.liability-editor input[type="checkbox"] { margin: 0; }
+.liability-editor :deep(button) { min-height: 32px; padding: 5px 10px; background: var(--pam-inset); border: 1px solid var(--pam-accent-border); color: var(--pam-link); border-radius: 4px; }
+.liability-editor button[data-test="save-finance"]:enabled { color: white; background: var(--pam-accent); }
+.liability-editor :deep(button:disabled) { color: var(--pam-muted); opacity: .65; }

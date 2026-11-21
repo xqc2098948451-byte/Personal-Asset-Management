@@ -73,7 +73,7 @@ describe('contextual asset actions', () => {
     const wrapper = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs } })
     await flushPromises()
     const holdings = card(wrapper, '持仓基金')
-    for (const title of ['份额', '单位净值', '当前市值']) {
+    for (const title of ['份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) {
       const header = holdings.findAll('thead th').find(item => item.text() === title)
       expect(header?.classes()).toContain('numeric')
     }

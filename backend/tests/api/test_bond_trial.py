@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from tests.account_fixtures import post
@@ -8,7 +9,7 @@ def test_trial_context_keeps_real_frozen_asset_context_immutable(monkeypatch):
     from pam.api import bond_trial
     from pam.api.common import CurrentAssetReadContext
     frozen=CurrentAssetReadContext(run_id='captured',strategy_version_id='strategy',data_generation=1,
-        calculated_at='2026-11-08T00:00:00Z',valuation_date='2026-11-08',input_dates=[],
+        calculated_at='2026-11-08T00:00:00Z',valuation_date='2026-11-08',valuation_at=datetime(2026,11,8,tzinfo=timezone.utc),input_dates=[],
         manifest=dict(accounts=[],market=[],confirmations=[]),metrics={},assessment={},confirmations={})
     monkeypatch.setattr(CurrentAssetReadContext,'load',lambda owner:frozen)
     adapted=bond_trial._context(1)
@@ -30,6 +31,10 @@ def test_trial_post_is_owner_csrf_read_only_and_binds_context(strategy_owner,str
     result=post(strategy_browser,'/api/v1/bonds/trial/',body,'no-mutation')
     assert result.status_code==200,result.content
     assert result.json()['data']['purchase_total']=='100.5'
+    assert read_generation()==before
+    body['trial']['buys'][0]['code']='UNKNOWN'
+    rejected=post(strategy_browser,'/api/v1/bonds/trial/',body,'unknown-quote')
+    assert rejected.status_code==400 and rejected.json()['code']=='QUOTE_OR_TERMS_MISSING'
     assert read_generation()==before
     body['context_hash']='wrong'
     assert post(strategy_browser,'/api/v1/bonds/trial/',body,'unused').status_code==409

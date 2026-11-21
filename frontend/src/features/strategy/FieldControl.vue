@@ -25,7 +25,7 @@ function multi(event: Event) {
 
 <template>
   <div class="strategy-field" :data-strategy-field="name">
-    <label :class="{ 'visually-hidden': hideLabel }" :for="'strategy-' + name">{{ spec.label }} <small>({{ unitLabel(spec) }})</small></label>
+    <label :class="{ 'visually-hidden': hideLabel }" :for="'strategy-' + name">{{ spec.label }} <small v-if="unitLabel(spec)">({{ unitLabel(spec) }})</small></label>
     <button v-if="!editing" type="button" class="strategy-value" :disabled="disabled" :aria-label="'修改' + spec.label" @click="begin">{{ hideLabel && value !== null ? inputValue(value, spec) : displayValue(value, spec) }}</button>
     <input v-else-if="spec.type === 'boolean'" :id="'strategy-' + name" ref="input" type="checkbox" :checked="value === true" :disabled="disabled"
       :aria-invalid="!!error" :aria-describedby="'help-' + name"

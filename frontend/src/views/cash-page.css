@@ -27,7 +27,8 @@
 .expense-section { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px 12px; }
 .expense-section h2 { margin: 0; font-size: 16px; }
 .expense-section > :deep(form),.expense-section > table,.expense-section > p { grid-column: 1/-1; }
-.cash-extra, .cash-page details.common-card { padding: 14px 0; border: 0; border-top: 1px solid var(--pam-border); border-radius: 0; background: transparent; box-shadow: none; }
+.cash-extra { padding: 14px 0; border: 0; border-top: 1px solid var(--pam-border); border-radius: 0; background: transparent; box-shadow: none; }
+.cash-extra h2 { margin: 0 0 10px; }
 .cash-extra > summary { cursor: pointer; }
 @media(max-width:650px) {
   .cash-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 8px; }
@@ -36,8 +37,6 @@
   .cash-metrics dd { font-size: 15px; }
 }
 .cash-section .cash-bar h2 { margin: 0; font-size: 16px; }
-.cash-section .debt-add { border: 1px solid var(--pam-accent-border); border-radius: 4px; padding: 5px 9px; color: var(--pam-link); background: var(--pam-inset); }
 .cash-section [aria-label="现金分类与存放明细"] :is(th,td) { padding-block: 8px; }
-.legacy-expenses { grid-column: 1 / -1; }
 .cash-section :deep(.coverage-basis) { margin: 16px 0; }
 @media (max-width:650px) { .cash-dateline { margin-bottom: 12px; } }

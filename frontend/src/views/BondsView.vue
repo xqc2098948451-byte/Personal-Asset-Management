@@ -47,34 +47,6 @@ const data=computed(()=>{
   return {...page.value.value.data,flows,flowProblem}
 })
 const visibleHoldings=computed(()=>(data.value?.holdings??[]).filter(r=>holdingType.value==='ALL'||(holdingType.value==='UNKNOWN'?!r.bond_type:r.bond_type===holdingType.value)))
-const maturities = computed(() => {
-  const dates = new Map<string, string>()
-  const bonds = page.value.value, market = quotes.value.value, flows = data.value?.flows
-  if (!bonds || !market || !flows || flows.run_id !== bonds.run_id || flows.valuation_binding !== 'IN_CURRENT_RUN') return dates
-  try { sameRun(bonds, market) } catch { return dates }
-  // Both response contracts identify the instrument by code and immutable revision.
-  // A shared code cannot select a date for two distinct held instruments.
-  const instruments = new Map<string, Set<string>>(), revisions = new Map<string, Set<string>>()
-  for (const row of bonds.data.holdings) {
-    if (row.asset_code === null) continue
-    const ids = instruments.get(row.asset_code) ?? new Set<string>()
-    ids.add(row.asset_id)
-    instruments.set(row.asset_code, ids)
-  }
-  for (const row of flows.contract_revisions) {
-    const ids = revisions.get(row.instrument_code) ?? new Set<string>()
-    ids.add(row.contract_revision_id)
-    revisions.set(row.instrument_code, ids)
-  }
-  for (const row of market.data) {
-    const captured = revisions.get(row.instrument_code)
-    if (row.maturity && !row.maturity_reason && row.maturity_contract_revision_id && captured?.size === 1
-        && captured.has(row.maturity_contract_revision_id) && instruments.get(row.instrument_code)?.size === 1) {
-      dates.set(row.instrument_code, row.maturity)
-    }
-  }
-  return dates
-})
 const bandNames:Record<string,string>={UP_TO_ONE:'1年及以内',ONE_TO_THREE:'1–3年',THREE_TO_FIVE:'3–5年',FIVE_TO_SEVEN:'5–7年',SEVEN_TO_TEN:'7–10年',OVER_TEN:'10年以上'}
 const bands=computed(()=>data.value?.presentation?.bands??[])
 const occupiedBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) > 0))
@@ -144,8 +116,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   <section class="common-card"><div class="entry-toolbar"><label class="bond-holding-filter"><small>{{ visibleHoldings.length }} 只债券</small>
     <select v-model="holdingType" aria-label="持仓债券类型"><option value="ALL">全部类型</option><option v-for="t in bondTypes" :key="t.value" :value="t.value">{{ t.name }}</option><option v-if="data.holdings.some(r=>!r.bond_type)" value="UNKNOWN">类型待核验</option></select>
   </label><button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
-   <BondHoldingsTable :rows="visibleHoldings" :maturities="maturities" @edit="manual?.editHolding($event)"/>
-   <p class="read-note">流动性：{{ reason(data.liquidity_status.reason) }}</p>
+   <BondHoldingsTable :rows="visibleHoldings" @edit="manual?.editHolding($event)"/>
   </section>
  </div>
  <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>

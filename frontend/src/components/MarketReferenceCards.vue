@@ -27,13 +27,14 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
           </span>
           <span class="market-reference-price"><strong>{{ row.close === null ? '—' : fixedDecimal(row.close, 2) }}</strong>
             <small>{{ units[row.unit] }} · {{ row.source }}</small>
+            <small class="reference-date">行情日期 <time v-if="row.close !== null && row.source_date" :datetime="row.source_date">{{ row.source_date }}</time><template v-else>未提供</template></small>
           </span>
         </summary>
         <div class="reference-detail">
           <span v-if="row.market_state === 'CLOSED'">休市沿用</span>
           <span v-if="row.change_percent !== null">涨跌 {{ row.change_percent.startsWith('-') ? '' : '+' }}{{ fixedDecimal(row.change_percent, 2) }}%</span>
-          <span v-if="row.source_at">行情时间 {{ localTime(row.source_at) }}</span>
-          <span v-else>行情日期 {{ row.source_date ?? '未提供' }}（未提供具体时分）</span>
+          <span v-if="row.source_at">行情时间 {{ localTime(row.source_at) }}（北京时间）</span>
+          <span v-else-if="row.source_date">未提供具体时分</span>
           <span v-if="row.captured_at">最近抓取 {{ localTime(row.captured_at) }}（北京时间）</span>
           <span v-if="row.quote_kind === 'INTRADAY'">交易时段每30分钟更新</span>
           <a :href="row.source_url" target="_blank" rel="noopener noreferrer">行情来源</a>
@@ -51,6 +52,7 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
 .market-reference-grid summary { list-style: none; }
 .market-reference-grid summary:hover .reference-heading { text-decoration: underline; }
 .reference-heading, .market-reference-price { display: block; }
+.reference-date { display: block; }
 .reference-heading, .market-reference-price small { color: var(--pam-muted); font-size: 12px; }
 .reference-heading small { font-size: 11px; }
 .market-reference-price { margin-top: 3px; color: var(--pam-ink); font-size: 14px; }

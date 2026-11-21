@@ -10,12 +10,9 @@ test('WU035 monthly facts, three-category history, keyboard focus and responsive
   await installReads(page); await page.goto('/cash')
   await expect(page.getByRole('tab', { name: '现金账户' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('region', { name: '现金账户' }).getByRole('cell', { name: '3,000.00' })).toBeVisible()
-  await expect(page.getByRole('img', { name: /现金月度历史/ })).toBeHidden()
-  await page.getByText('月度余额与收支趋势', { exact: true }).click()
   await expect(page.getByRole('img', { name: /现金月度历史/ })).toBeVisible()
-  await page.getByText('余额依据与生活费覆盖', { exact: true }).click()
   await expect(page.getByText(/月度生活费假设缺失/)).toBeVisible()
-  for (const width of [1440, 1280, 620, 390]) {
+  for (const width of [1440, 1280, 1044, 945, 620, 390]) {
     await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`cash-${width}.png`), fullPage: true })
   }
   const calibrate = page.getByRole('button', { name: '余额校对', exact: true })
@@ -32,7 +29,8 @@ test('cash expense dialogs and liability coverage follow their account actions',
   const item = { id: 'fixture-expense', name: '合成固定支出', amount_minor: 20000,
     calibrated_paid_minor: 0, calibration_event_id: null, expense_event_ids: [] }
   const budget = { month: '2026-10', items: [item] }
-  const state = { data: { id: 'fixture-revision', payload: { ...newState('2026-10-26'), expense_budget: budget } },
+  const state = { data: { id: 'fixture-revision', content_hash: 'fixture-hash', base_generation: 2,
+      payload: { ...newState('2026-10-26'), expense_budget: budget } },
     business_date: '2026-10-26', data_generation: 3, expense_evidence: [] }
   Object.assign(cash.data, { cash_budget: { ...budget, basis: 'CONFIRMED', total_minor: 20000, balance_minor: 400000,
     remaining_fixed_minor: 20000, remaining_dca_minor: 0, available_minor: 380000,
@@ -64,13 +62,28 @@ test('cash expense dialogs and liability coverage follow their account actions',
   const payment = payments.getByRole('rowheader', { name: /合成借款/ })
   await expect(payment).toContainText('2027-01-15')
   await expect(payments.getByRole('cell', { name: '1,000.00 元', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: '覆盖依据与净资产' })).toBeVisible()
+  const editor = page.getByRole('region', { name: '负债明细与偿债预测设置' })
+  await expect(page.getByRole('button', { name: /添加负债/ })).toHaveCount(1)
+  await editor.getByRole('button', { name: '添加负债' }).click()
+  await expect(editor.getByLabel('名称', { exact: true })).toBeFocused()
+  await editor.getByLabel('总期数', { exact: true }).fill('2')
+  await editor.getByLabel('还款方式').selectOption('CONTRACT')
+  await expect(editor.getByRole('group', { name: '第 2 期' }).getByLabel('利息（元）')).toBeVisible()
+  for (const width of [1044, 945, 390]) {
+    await assertViewport(page, width)
+    for (const input of await editor.locator('input:visible, select:visible').all()) {
+      const rect = await input.boundingBox()
+      expect(rect?.width).toBeGreaterThan(0)
+      expect(rect!.x + rect!.width).toBeLessThanOrEqual(width)
+    }
+  }
   expect(writes).toEqual([])
 })
 
 test('WU035 history failure retains current monthly cash facts and provides a retry', async ({ page }, info) => {
   await installReads(page, { '/api/v1/history/': new Error('synthetic unavailable') }); await page.goto('/cash')
-  await page.getByText('月度余额与收支趋势', { exact: true }).click()
-  const trend = page.locator('details').filter({ has: page.getByText('月度余额与收支趋势', { exact: true }) })
+  const trend = page.getByRole('region', { name: '月度余额与收支趋势' })
   await expect(trend.getByRole('alert')).toContainText('历史暂不可用')
   await expect(trend.getByRole('button', { name: '重试读取' })).toBeVisible()
   await expect(page.getByRole('cell', { name: '3,000.00', exact: true })).toBeVisible()
@@ -153,7 +166,6 @@ test('WU035 real drawer previews cash old/new and requires high-impact confirmat
     await route.fulfill({ status: 201, json: { data: { id, module: 'cash', period, as_of_date: asOf, confirmed_at: '2026-10-31T08:00:00Z', preview_id: id, content_hash: 'a'.repeat(64), published_generation: 7 } } })
   })
   await page.goto('/cash')
-  await page.getByText('月度余额与收支趋势', { exact: true }).click()
   await expect(page.getByRole('img', { name: /现金月度历史/ })).toBeVisible()
   const history = page.getByLabel('现金逐月余额', { exact: true })
   const historyBefore = await history.textContent()

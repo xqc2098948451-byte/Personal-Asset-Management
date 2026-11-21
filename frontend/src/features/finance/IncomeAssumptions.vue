@@ -45,10 +45,6 @@ const validation=computed(()=>{
 const status=computed(()=>busy.value?'收入假设保存中…':uncertain.value?'收入假设保存结果待确认':!ready.value?'收入假设尚未读取':conflict.value?'收入假设版本已变化，草稿已保留':validation.value&&dirty.value?'收入假设需检查输入':review.value?'收入假设草稿待核对后重试':dirty.value?'收入假设尚未保存':saved.value?'收入假设已自动保存':'收入假设已读取')
 watch(status,value=>{if(alive)emit('assumptionStatus',value)},{immediate:true})
 const published=computed(()=>page.value.value?.published?.month===today.slice(0,7)?page.value.value.published:null)
-const budgetText=computed(()=>{try{const row=published.value;if(!row)return '当前月份尚无已发布估值'
-  const display=(v:unknown)=>showMinor(nullable(readMinor)(v))
-  return `本月应计 ${display(row.accrued_dca_minor)} 元，预计申请 ${display(row.application_dca_minor)} 元，尚未扣除 ${display(row.remaining_dca_minor)} 元`
-}catch{return '定投预算尚不可评估'}})
 const fixedExpenseText=computed(()=>{try{const value=nullable(readMinor)(page.value.value?.fixedExpense);return value===null?'待核验':showMinor(value)+' 元 / 月'}catch{return '待核验'}})
 function publishedMoney(key: string) {
   try {
@@ -160,10 +156,6 @@ async function rebase(){
         <div><dt>预计本月收支结余</dt><dd>{{ plannedSurplus }}</dd></div>
       </dl></section>
     </div>
-    <details class="income-basis"><summary>预算与到账口径</summary><p data-derived-dca>按已启用定投计划与基金申购日历自动汇总：{{ budgetText }}</p>
-      <p>预计结余按预计月工资扣除当月固定支出与预计申购计算。工资到账状态在现金余额校对时确认。</p>
-      <p>自然日应计与预计申请分别记录；关闭日累计至下一开放日。日历未知或资料不足时保留待核验。</p>
-    </details>
     <button v-if="conflict&&!uncertain" data-test="rebase-finance" type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留收入草稿</button>
     <button v-if="uncertain||review" data-test="retry-income" type="button" :disabled="busy||page.busy.value||(!uncertain&&!!validation)" @click="retry">{{ uncertain?'按原请求重试':'已核对，重试保存收入草稿' }}</button>
   </section>
@@ -183,6 +175,5 @@ async function rebase(){
 .income-summary {border:1px solid var(--pam-border);border-radius:5px;background:var(--pam-surface);padding:11px 14px;}
 .income-summary dl {margin:8px 0 0;}.income-summary dl>div {display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--pam-border);}
 .income-summary dd {margin:0;text-align:right;font-variant-numeric:tabular-nums;}
-.income-basis {border-top:1px solid var(--pam-border);padding-top:10px;}
 @media(max-width:800px){.income-scenario{grid-template-columns:1fr}}
 </style>

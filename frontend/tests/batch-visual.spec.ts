@@ -35,16 +35,15 @@ test('batch visual large two-decimal monetary text stays readable without page o
   await expect(page.getByText('987,654,321,098,765,432,109,876,543,210.12', { exact: true })).toBeVisible()
   for (const width of [1440, 1280, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`large-overview-${width}.png`) }) }
   await page.goto('/equity')
-  const details = page.locator('.holdings-table tbody tr').first().locator('details')
-  await details.locator('summary').click()
-  await expect(details).toContainText('总成本 987654321098765432109876543210.12')
-  await details.locator('summary').click()
+  const table = page.getByLabel('基金持仓明细', { exact: true })
+  const row = table.locator('tbody tr').first()
   for (const width of [1440, 1280, 390]) {
     await assertViewport(page, width)
-    const table = page.getByLabel('基金持仓明细', { exact: true })
-    const marketValue = table.getByRole('cell', { name: /987654321098765432109876543210\.12/ })
-    await expect(marketValue).toBeVisible()
-    expect(await marketValue.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    for (const cell of [row.locator('.holding-cost-column'), row.locator('.holding-market-column')]) {
+      await expect(cell).toBeVisible()
+      await expect(cell).toHaveText('987654321098765432109876543210.12 元')
+      expect(await cell.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    }
     if (await table.evaluate(el => el.scrollWidth > el.clientWidth + 1)) {
       await table.focus(); await page.keyboard.press('ArrowRight')
       await expect.poll(() => table.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)

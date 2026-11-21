@@ -65,6 +65,8 @@ for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', '
         const reference = main.getByRole('region', { name: '参考行情' })
         const quotes = reference.locator('summary')
         await expect(quotes).toHaveCount(2)
+        await expect(quotes.locator('time')).toHaveText(['2026-11-06', '2026-11-06'])
+        await expect(reference.locator('details[open]')).toHaveCount(0)
         const firstQuote = (await quotes.first().boundingBox())!
         const secondQuote = (await quotes.last().boundingBox())!
         expect(Math.abs(firstQuote.y - secondQuote.y)).toBeLessThan(3)

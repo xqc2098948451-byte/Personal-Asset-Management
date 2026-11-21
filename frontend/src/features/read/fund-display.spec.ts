@@ -39,7 +39,7 @@ describe('fund holding display precision and names', () => {
     const w = mount(HoldingsTable, { props: { rows: [row], compact: true } })
     const identity = w.get('tbody th').text()
     expect(identity).toContain(code); expect(identity).toContain(name)
-    expect(w.get('tbody .holding-returns').text()).toContain('浮动收益率 -3.83 %')
+    expect(w.get('tbody tr').findAll('td')[4]!.text()).toBe('-3.83 %')
     expect(row.unrealized_return!.value).toBe('-0.0382777777777777777777777777777777')
     w.unmount()
   })

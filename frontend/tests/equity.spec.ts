@@ -5,7 +5,7 @@ test('holding actions remain visible and numeric headings align with values', as
   const holdings = page.locator('.holdings-table')
   await holdings.scrollIntoViewIfNeeded()
   await expect(holdings.locator('tbody tr').first().getByRole('button', { name: '校对' })).toBeInViewport()
-  for (const header of ['份额', '单位净值', '当前市值']) {
+  for (const header of ['份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) {
     const cell = holdings.getByRole('columnheader', { name: header, exact: true })
     expect(await cell.evaluate(element => getComputedStyle(element).textAlign)).toBe('right')
   }

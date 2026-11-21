@@ -70,8 +70,10 @@ test('gold pool bounded desktop/mobile reading, filtering, fee detail and period
     await pool.getByLabel('黄金份额类别').selectOption('C')
     await pool.getByLabel('搜索黄金基金').fill('007976')
     await expect(pool.locator('tbody tr')).toHaveCount(1)
-    const benchmarkName = pool.locator('tbody td.numeric').nth(1).locator('small').first()
-    expect(await benchmarkName.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    const row = sample.rows.find(item => item.code === '007976')!
+    await expect(pool.locator('tbody')).not.toContainText(row.comparison.report.benchmark_name!)
+    await expect(pool.getByRole('link', { name: '报告原文' })).toHaveAttribute('href', row.comparison.report.source!.url)
+    await expect(pool.locator('tbody td.numeric').last()).toHaveText('-8.50 个百分点')
     await expect(pool.getByRole('button', { name: '查看费率' })).toHaveCount(0)
     await pool.scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath(`gold-pool-${width}.png`), fullPage: true })

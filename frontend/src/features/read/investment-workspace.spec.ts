@@ -7,14 +7,20 @@ import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 import { quotedBonds } from '../../../tests/fixtures/bond-quotes'
 const stubs = { ManualConfirmationDrawer: true }
-it.each([['IN_CURRENT_RUN', '7.4321'], ['NOT_IN_CURRENT_RUN', '未提供']] as const)('stock NAV respects the frozen input binding %s', async (binding, expected) => {
+it.each(['IN_CURRENT_RUN', 'NOT_IN_CURRENT_RUN'])('shows equity cost and returns directly with %s NAV hidden', async binding => {
   const equity = clone(wire.assets.equity)
-  Object.assign(equity.data.holdings[0]!.nav, { value: '7.4321', valuation_binding: binding })
+  const row = equity.data.holdings[0]!
+  Object.assign(row.nav, { value: '7.4321', valuation_binding: binding })
+  row.total_cost = '100.00'
+  for (const [field, value] of [['market_value', '98.75'], ['unrealized_pl', '-1.25'], ['unrealized_return', '-0.0125']] as const) {
+    Object.assign(row[field], { state: 'EVALUATED', not_evaluated_reason: null, value })
+  }
   const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/': equity }) }, global: { stubs } })
   await flushPromises()
-  expect(w.get('.holdings-table thead').text()).toContain('单位净值')
-  expect(w.get('.holdings-table .holding-nav').text()).toContain(expected)
-  if (binding === 'NOT_IN_CURRENT_RUN') expect(w.get('.holdings-table').text()).not.toContain('7.4321')
+  const table = w.get('.holdings-table')
+  expect(table.findAll('thead th').map(th => th.text())).toEqual(['基金代码 / 名称', '份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率', '操作'])
+  expect(table.get('tbody tr').findAll('td').slice(1, 5).map(td => td.text())).toEqual(['100.00 元', '98.75 元', '-1.25 元', '-1.25 %'])
+  expect(table.text()).not.toContain('7.4321')
   w.unmount()
 })
 it.each([['equity', EquityView], ['gold', GoldView], ['bonds', BondsView]] as const)('uses the captured valuation date for %s', async (key, view) => {
@@ -40,20 +46,16 @@ it('renders risk shares and maturity proportions only when a captured value exis
   w.unmount()
 })
 
-it.each(['matched', 'different-revision', 'other-code', 'duplicate-code', 'other-run', 'missing'] as const)('binds bond maturity to the held instrument and frozen contract: %s', async match => {
-  const bonds = clone(wire.assets.bonds), flows = clone(wire.assets.cashflows), quotes = quotedBonds()
-  const holding = bonds.data.holdings[0]!, quote = quotes.data[0]!
-  if (match === 'duplicate-code') bonds.data.holdings.push({ ...holding, holding_id: 'other-holding', asset_id: 'other-instrument' })
-  if (match === 'other-run') quotes.run_id = 'different-run'
-  if (match === 'other-code') quote.instrument_code = 'other-code'
-  Object.assign(flows.data, { contract_revisions: match === 'missing' ? [] : [{ instrument_code: holding.asset_code,
-    contract_revision_id: match === 'different-revision' ? 'other-revision' : quote.maturity_contract_revision_id }] })
+it.each(['2032-01-20', null, undefined])('reads each holding’s material date independently of quotes and cashflows: %s', async maturity => {
+  const bonds = clone(wire.assets.bonds), quotes = quotedBonds()
+  if (maturity !== undefined) Object.assign(bonds.data.holdings[0]!, { maturity_date: maturity })
+  quotes.run_id = 'different-run'
   const w = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': bonds,
-    '/api/v1/bonds/quotes/?limit=50&offset=0': quotes, '/api/v1/bonds/cashflows/?limit=50&offset=0': flows }) }, global: { stubs } })
+    '/api/v1/bonds/quotes/?limit=50&offset=0': quotes }) }, global: { stubs } })
   await flushPromises()
   const table = w.get('.bond-holdings-table')
   expect(table.findAll('thead th').map(cell => cell.text())).toEqual(['债券', '到期日期', '买入成本（元）', '市值（元）', '修正久期'])
-  expect(table.get('tbody tr').findAll('td')[0]!.text()).toBe(match === 'matched' ? quote.maturity : '未提供')
+  expect(table.get('tbody tr').findAll('td')[0]!.text()).toBe(maturity ?? '未提供')
   const toggle = table.get('tbody th button'); expect(toggle.attributes('aria-expanded')).toBe('false')
   expect(table.text()).not.toContain('成本年化回报 XIRR')
   await toggle.trigger('click'); expect(toggle.attributes('aria-expanded')).toBe('true')

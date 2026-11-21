@@ -4,7 +4,7 @@ import type { Holding } from '../read/assets'
 import MetricCell from '../read/MetricCell.vue'
 import { amount, fixedDecimal, reason } from '../read/format'
 
-defineProps<{ rows: readonly Holding[]; maturities: ReadonlyMap<string, string> }>()
+defineProps<{ rows: readonly Holding[] }>()
 defineEmits<{ edit: [id: string] }>()
 const expanded = ref(new Set<string>())
 function money(value: string | null | undefined) {
@@ -28,7 +28,7 @@ function toggle(id: string) {
               :aria-label="(row.asset_code ?? '债券') + '持仓详情'" @click="toggle(row.holding_id)">
               <span aria-hidden="true">{{ expanded.has(row.holding_id) ? '▾' : '▸' }}</span> {{ row.asset_code ?? '代码未提供' }}
             </button></th>
-            <td>{{ maturities.get(row.asset_code ?? '') ?? '未提供' }}</td>
+            <td>{{ row.maturity_date ?? (row.maturity_reason === 'MATURITY_SOURCE_CONFLICT' ? '资料日期冲突' : '未提供') }}</td>
             <td class="numeric">{{ money(row.total_cost) }}</td>
             <td class="numeric">{{ money(row.market_value?.value) }}</td>
             <td class="numeric">{{ amount(row.modified_duration?.value ?? null, 'years', 2) }}</td>

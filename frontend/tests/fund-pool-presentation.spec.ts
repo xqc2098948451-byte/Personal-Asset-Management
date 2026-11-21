@@ -24,7 +24,7 @@ test('horizontal index selection retains filter and names on desktop/mobile', as
   expect(errors).toEqual([])
 })
 
-test('risk analysis remains centralized while asset metrics/dates and liquidity remain', async ({ page }) => {
+test('risk analysis remains centralized while asset metrics and valuation dates remain', async ({ page }) => {
   const requests: string[] = []; page.on('request', r => requests.push(new URL(r.url()).pathname))
   await installReads(page)
   for (const path of ['equity', 'bonds', 'gold', 'cash']) {
@@ -35,7 +35,7 @@ test('risk analysis remains centralized while asset metrics/dates and liquidity 
       await expect(page.locator('[data-metric-value]').first()).toBeVisible()
     }
     await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
-    if (path === 'bonds') await expect(page.getByText(/^流动性：/)).toBeVisible()
+    if (path === 'bonds') await expect(page.getByText(/^流动性：/)).toHaveCount(0)
   }
   expect(requests).not.toContain('/api/v1/risk/')
   await page.goto('/overview')

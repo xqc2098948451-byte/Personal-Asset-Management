@@ -35,8 +35,13 @@ const enabled = (group:string)=>value(`settings.${group}.enabled`)!==false
 const durationFields = ['target','lower','upper','lower_tolerance','upper_tolerance'].map(k=>`bond.duration.${k}`)
 const mode = computed(()=>value('bond.ytm.mode'))
 const ytmFields = computed(()=>['mode',...(mode.value==='FIXED_RANGE'?['lower','upper']:[]),...(mode.value && mode.value!=='DISABLED'?['lower_tolerance','upper_tolerance']:[])].map(k=>`bond.ytm.${k}`))
+const durationSummary = computed(() => {
+  const target = displayValue(value('bond.duration.target'), parameterFields['bond.duration.target']!)
+  const lower = value('bond.duration.lower'), upper = value('bond.duration.upper')
+  return lower === null && upper === null ? '目标 ' + target : `目标 ${target} · ${lower ?? '—'}–${upper ?? '—'} 年`
+})
 const bondGroups = computed(()=>[
-  {id:'duration',title:'久期设置',names:durationFields,summary:`目标 ${value('bond.duration.target')??'未配置'} 年 · ${value('bond.duration.lower')??'—'}–${value('bond.duration.upper')??'—'} 年`},
+  {id:'duration',title:'久期设置',names:durationFields,summary:durationSummary.value},
   {id:'yield',title:'收益率设置',names:ytmFields.value,summary:displayValue(mode.value,parameterFields['bond.ytm.mode']!)},
   {id:'curve',title:'五类债券权重',names:Object.keys(curveLabels).map(k=>`bond.benchmark.curve.${k}`),summary:`合计 ${total('curve')}%`},
   {id:'tenor',title:'期限点权重',names:Object.keys(tenorLabels).map(k=>`bond.benchmark.tenor.${k}`),summary:`合计 ${total('tenor')}%`},
@@ -61,7 +66,6 @@ async function focusField(path:string) {
   else tab.value='allocation'
   await nextTick()
   const field=form.value?.querySelector<HTMLElement>(`[data-strategy-field="${path}"]`)
-  for(let p=field?.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')(p as HTMLDetailsElement).open=true
   field?.querySelector<HTMLButtonElement>('button')?.click();await nextTick();field?.querySelector<HTMLElement>('input,select,button')?.focus()
 }
 const status = computed(()=>state.recovery?'保存结果待确认':state.pending?'保存中…':Object.keys(errors.value).length?'需检查输入':model.dirtyCount.value?'填写中…':state.saved?'已自动保存':'参数已应用')
@@ -90,7 +94,12 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
       </div>
       <div v-show="tab==='bond'" class="strategy-content">
         <div class="section-head"><h2>债券控制</h2><label><input type="checkbox" :checked="enabled('bond')" :disabled="state.recovery" @change="model.setGroup('settings.bond.enabled',($event.target as HTMLInputElement).checked)">启用</label><button :disabled="state.recovery" data-reset-group="bond" @click="reset('bond')">恢复本组默认</button></div>
-        <details v-for="group in bondGroups" v-show="!['curve','tenor'].includes(group.id)||mode==='WEIGHTED_BENCHMARK'" :key="group.id" class="common-card bond-disclosure" :data-bond-group="group.id"><summary><strong>{{ group.title }}</strong><span>{{ group.summary }}</span><span v-if="group.names.some(name=>errors[name])" class="field-error">需检查输入</span></summary><div class="fields"><FieldControl v-for="name in group.names" :key="name" :name="name" :spec="specs[name]!" :value="value(name)" :error="errors[name]" :disabled="state.recovery||!enabled('bond')" @change="change(name,$event)" @error="model.fieldError(name,$event)" /></div></details>
+        <section v-for="group in bondGroups" v-show="!['curve','tenor'].includes(group.id)||mode==='WEIGHTED_BENCHMARK'" :key="group.id" class="bond-settings" :data-bond-group="group.id">
+          <header class="settings-heading">
+            <h3>{{ group.title }}</h3><span>{{ group.summary }}</span>
+            <span v-if="group.names.some(name=>errors[name])" class="field-error">需检查输入</span>
+          </header>
+          <div class="fields"><FieldControl v-for="name in group.names" :key="name" :name="name" :spec="specs[name]!" :value="value(name)" :error="errors[name]" :disabled="state.recovery||!enabled('bond')" @change="change(name,$event)" @error="model.fieldError(name,$event)" /></div></section>
       </div>
       <section v-show="tab==='goals'" class="strategy-content">
         <div class="section-head"><h2>长期目标</h2><label><input type="checkbox" :checked="state.draft.goal.enabled===true" :disabled="state.recovery" @change="model.setGoal('enabled',($event.target as HTMLInputElement).checked)">启用</label></div>
@@ -98,9 +107,9 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
           <div class="fields goal-main"><FieldControl v-for="name in mainGoalFields" :key="name" :name="'goal.'+name" :spec="goalFields[name]!" :value="state.draft.goal[name]!" :error="errors['goal.'+name]" :disabled="state.recovery||!state.draft.goal.enabled" @change="model.setGoal(name,$event)" @error="model.fieldError('goal.'+name,$event)" /></div>
           <GoalSummary v-if="tab === 'goals' && state.current" :client="props.client ?? api" :strategy-id="state.current.id" :target="state.draft.goal.target_assets" :enabled="state.draft.goal.enabled === true" :contribution="monthlyContribution" />
         </div>
-        <details class="goal-assumptions"><summary>其他规划假设</summary><div class="fields">
+        <section class="goal-assumptions"><h3 class="settings-heading">其他规划假设</h3><div class="fields">
           <FieldControl v-for="name in otherGoalFields" :key="name" :name="'goal.'+name" :spec="goalFields[name]!" :value="state.draft.goal[name]!" :error="errors['goal.'+name]" :disabled="state.recovery||!state.draft.goal.enabled" @change="model.setGoal(name,$event)" @error="model.fieldError('goal.'+name,$event)" />
-        </div></details>
+        </div></section>
       </section>
       <div v-show="tab==='income'"><FinancialState v-if="incomeVisited" :transport="props.client??api" section="assumptions" @assumption-status="incomeStatus=$event" /></div>
       <ul v-if="Object.keys(errors).length" class="validation-summary" data-validation-summary><li v-for="(message,path) in errors" :key="path"><button :data-error-field="path" @click="focusField(path)">{{ (path.startsWith('goal.')?goalFields[path.slice(5)]:specs[path])?.label }}：{{ message }}</button></li></ul>

@@ -90,13 +90,14 @@ export const goalFields: Record<string, FieldSpec> = {
   annual_contribution: spec('decimal', 'currency', '年度投入假设', '目标', { scale: 2, minimum: 0 }),
 }
 export const choiceLabels: Record<string, string> = {
-  MARKET_MEDIAN: '已停用的旧模式', WEIGHTED_BENCHMARK: '加权基准', FIXED_RANGE: '固定区间', DISABLED: '禁用', TRADING_DAYS: '交易日',
+  CNY: '人民币', MARKET_MEDIAN: '已停用的旧模式', WEIGHTED_BENCHMARK: '加权基准', FIXED_RANGE: '固定区间', DISABLED: '禁用', TRADING_DAYS: '交易日',
   CALENDAR_DAYS: '自然日', DISCLOSURE_CADENCE: '披露周期', GOVERNMENT: '国债', LOCAL_GOVERNMENT: '地方政府债',
   CHINA_DEVELOPMENT_BANK: '国家开发银行债', AGRICULTURAL_DEVELOPMENT_BANK: '农业发展银行债', EXPORT_IMPORT_BANK: '进出口银行债',
 }
 export function unitLabel(field: FieldSpec) {
+  if (['date', 'boolean', 'enum', 'enum_list'].includes(field.type)) return ''
   return field.unit === 'fraction' ? field.percentagePoints ? '百分点' : '%' :
-    ({ years: '年', currency: 'CNY 元', days: '日', months: '月', count: '个', month_of_year: '月份' } as Record<string, string>)[field.unit] ?? field.unit
+    ({ years: '年', currency: '元', days: '日', months: '月', count: '个', month_of_year: '月份' } as Record<string, string>)[field.unit] ?? field.unit
 }
 function shift(value: string, power: number) {
   if (!/^-?\d+(?:\.\d+)?$/.test(value) || value.length > 128) throw new TypeError('请输入精确十进制数。')
@@ -117,6 +118,7 @@ export function displayValue(value: Value, field: FieldSpec): string {
   if (value === null) return field.label.includes('容忍') ? '未设置' : '未配置'
   if (typeof value === 'boolean') return value ? '是' : '否'
   if (Array.isArray(value)) return value.map(item => choiceLabels[item] ?? item).join('、')
+  if (field.type === 'date') return String(value)
   if (field.type === 'enum') return choiceLabels[String(value)] ?? String(value)
   return `${inputValue(value, field)}${field.unit === 'fraction' ? field.percentagePoints ? ' 个百分点' : '%' : ' ' + unitLabel(field)}`
 }

@@ -138,8 +138,8 @@
     },
     {
       "id": "finance",
-      "revision": 22,
-      "summary": "逐期偿债与分类历史报告已发布；首轮自然估值成功。",
+      "revision": 23,
+      "summary": "债券组合移除流动性评估；持仓兑付日按估值截止可见资料核对。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -157,22 +157,23 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PENDING",
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-19",
+        "as_of": "2026-11-21",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/dividend-fee-parser-release-20261117.json",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json"
+          "docs/evidence/asset-workspace-alignment-release-20261119.json",
+          "docs/evidence/asset-screens-20261121.json"
         ]
       }
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 13,
-      "summary": "逐账户校对与未扣固定开支、定投预留已发布，收入假设复用同批预算。",
+      "revision": 14,
+      "summary": "现金覆盖与负债分期常显，预览失效阻止误存，保留预算回退。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -188,21 +189,22 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PENDING",
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-19",
+        "as_of": "2026-11-21",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json"
+          "docs/evidence/asset-workspace-alignment-release-20261119.json",
+          "docs/evidence/asset-screens-20261121.json"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 50,
-      "summary": "九页确认稿已发布至试运行；公网核对九个入口、静态包和八个角色。",
+      "revision": 51,
+      "summary": "五页按现场批注调整，行情标注来源日，持仓收益直接展示。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -231,21 +233,19 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PENDING",
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-20",
+        "as_of": "2026-11-21",
         "refs": [
-          "docs/evidence/monitor-priority-20261110.json",
           "frontend/src/features/manual/entry-components.spec.ts",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/evidence/quiet-read-cache-20261110.json",
           "docs/evidence/display-snapshots-20261111.json",
-          "docs/evidence/manager-company-release-20261111.json",
           "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
           "docs/evidence/postgresql-connection-budget-20261114.json",
-          "docs/evidence/ui-visual-release-20261120.json"
+          "docs/evidence/ui-visual-release-20261120.json",
+          "docs/evidence/asset-screens-20261121.json"
         ]
       }
     },
@@ -302,8 +302,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 27,
-      "summary": "按发布回执记录八个运行角色、数据库保护及首轮估值，自然采集独立验收。",
+      "revision": 28,
+      "summary": "本次更新债券资料、分期编辑与行情日期的语义索引。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -324,11 +324,12 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-19",
+        "as_of": "2026-11-21",
         "refs": [
           "docs/context/finance.yaml",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json"
+          "docs/evidence/asset-workspace-alignment-release-20261119.json",
+          "docs/evidence/asset-screens-20261121.json"
         ]
       }
     }
@@ -560,11 +561,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "6f60353b5d88bc0e44a8e75561f1b4ef0b93f682ff685c860523409093094d6d",
-      "frontend": "fd5f66cf2c9f880d2f5ff1fe3557ea1ad1d19c2eaace595cb5494d0f9be765eb",
+      "backend": "dcc696dab0924ef3189681c3851195553ef2a0ee3b5f8bda84f0a734bb310a48",
+      "frontend": "16a84f588881cc5e4cb78beb4d34762f886f50366bd385d00ba6b0c2ba787852",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "4f3b464619c467120b5eb6b06fcc0c6dbe16464fcc70e5a0d26f6e69b4700630"
+      "references": "f5b2c09b41a038fc83d478db1cb8b138dacb7e0fd1fa146663ce45f6e6787e00"
     }
   }
 }
