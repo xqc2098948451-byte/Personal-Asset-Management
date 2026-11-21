@@ -138,8 +138,8 @@
     },
     {
       "id": "finance",
-      "revision": 23,
-      "summary": "债券组合移除流动性评估；持仓兑付日按估值截止可见资料核对。",
+      "revision": 24,
+      "summary": "债券组合移除流动性评估；持仓兑付日按估值截止可见资料核对，已发布试运行。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -157,7 +157,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PENDING",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -172,8 +172,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 14,
-      "summary": "现金覆盖与负债分期常显，预览失效阻止误存，保留预算回退。",
+      "revision": 15,
+      "summary": "现金覆盖与负债分期常显，预览失效阻止误存，保留预算回退，已发布试运行。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -189,7 +189,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PENDING",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -203,8 +203,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 51,
-      "summary": "五页按现场批注调整，行情标注来源日，持仓收益直接展示。",
+      "revision": 52,
+      "summary": "五页按现场批注调整，行情标注来源日，持仓收益直接展示，已发布试运行。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -233,7 +233,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PENDING",
+        "deployment": "DEPLOYED",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -398,8 +398,8 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-20",
-    "summary": "九页前端 04349e10 已发布试运行；后端八角色与租约已核对。",
+    "as_of": "2026-11-21",
+    "summary": "五页 f0502706 已发布试运行；九入口及账户快照已回读。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -420,7 +420,8 @@
       "docs/evidence/abc-date-selection-20261110.json",
       "docs/evidence/project-review-remediation-release-20261118.json",
       "docs/evidence/asset-workspace-alignment-release-20261119.json",
-      "docs/evidence/ui-visual-release-20261120.json"
+      "docs/evidence/ui-visual-release-20261120.json",
+      "docs/evidence/asset-screens-20261121.json"
     ]
   },
   "open_work": [
@@ -565,7 +566,7 @@
       "frontend": "16a84f588881cc5e4cb78beb4d34762f886f50366bd385d00ba6b0c2ba787852",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "f5b2c09b41a038fc83d478db1cb8b138dacb7e0fd1fa146663ce45f6e6787e00"
+      "references": "3c8d9c3d5d4212d70e2add9c2d488d172752dbc79cf9edb328647ed150bfd9dd"
     }
   }
 }
