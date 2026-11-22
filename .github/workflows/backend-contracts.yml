@@ -1,0 +1,36 @@
+name: Backend product contracts
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'ops/server/**'
+      - '.github/workflows/backend-contracts.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.16'
+      - name: Install hash-locked runtime, PostgreSQL driver and tests
+        run: python -m pip install --require-hashes -r backend/requirements-test.lock
+      - run: python -m pip check
+      - name: Verify valuation publication, write commands, personal backup and PostgreSQL binding
+        working-directory: backend
+        run: >-
+          python -m pytest -q
+          tests/jobs/test_valuation_refresh.py::test_job_success_only_after_complete_publication_and_checkpoint_retry
+          tests/api/test_cashflow_commands.py::test_owner_csrf_cashflow_post_is_idempotent_and_read_only_method_rejects
+          tests/integration/test_split_backup.py::test_personal_archive_excludes_market_and_full_sqlite_but_preserves_frozen_rows
+          tests/database/test_postgresql_production.py
+          tests/release/test_release_runner.py::test_release_inventory_checks_both_postgresql_distributions

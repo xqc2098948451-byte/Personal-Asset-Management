@@ -26,9 +26,9 @@ describe('WU031 overview frozen business contract', () => {
     const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs: { ChartPanel: true, RouterLink: RouterLinkStub } } })
     await flushPromises()
     const cash = w.get('.strategic-table').findAll('tbody tr').at(-1)!
-    expect(cash.text()).toContain('现金余额')
+    expect(cash.get('th[scope="row"]').text()).toBe('现金')
     expect(cash.findAll('td')).toHaveLength(2)
-    expect(cash.text()).not.toContain('3000.00')
+    expect(cash.text()).not.toContain('1234.56')
     expect(w.text()).not.toContain('200.00 元')
     w.unmount()
   })

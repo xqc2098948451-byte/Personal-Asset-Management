@@ -212,6 +212,29 @@ def test_platform_exclusion_requires_exact_frozen_node_and_actual_platform():
     assert release_module().aggregate_trial_report(bindings, inv, results, coverage)['status'] == 'FAIL'
 
 
+def test_release_inventory_checks_both_postgresql_distributions(tmp_path):
+    module = release_module()
+    backend = tmp_path / "backend"
+    backend.mkdir()
+    (backend / "requirements.lock").write_text("")
+    (backend / "requirements-test.lock").write_text("")
+    role_lock = Path(__file__).resolve().parents[2] / "requirements-postgresql.lock"
+    (backend / role_lock.name).write_bytes(role_lock.read_bytes())
+    frontend = tmp_path / "frontend"
+    frontend.mkdir()
+    (frontend / "package-lock.json").write_text('{"packages": {}}')
+
+    packages = {"psycopg": "3.3.9"}
+    tools = dict(python="3.13.16", node="v24.21.0", npm="11.19.0", python_distributions=packages)
+    assert module._dependency_inventory(tmp_path, tools)["errors"] == [
+        "installed Python package differs from lock: psycopg-binary"]
+    packages["psycopg_binary"] = "3.3.9"
+    assert module._dependency_inventory(tmp_path, tools)["errors"] == []
+    packages["psycopg"] = "3.3.8"
+    assert module._dependency_inventory(tmp_path, tools)["errors"] == [
+        "installed Python package differs from lock: psycopg"]
+
+
 def test_dependency_inventory_rejects_wrong_missing_and_unbounded_optional():
     module = release_module()
     locked = {'node_modules/a': {'version': '1.0'}, 'node_modules/windows': {'version': '2.0', 'optional': True, 'os': ['win32']}}

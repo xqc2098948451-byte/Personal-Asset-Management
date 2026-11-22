@@ -47,7 +47,7 @@ it('omits NAV and sorts comprehensive fees with unknown values last', async () =
   expect(w.text()).not.toContain('1.2500')
   expect(w.text()).toContain('+1.45')
   expect(w.text()).toContain('—')
-  const codes = () => w.findAll('tbody tr').map(row => row.get('th').text().slice(0, 6))
+  const codes = () => w.findAll('tbody tr').map(row => row.get('th[scope="row"] small').text())
   expect(codes()).toEqual(['000001', '000002', '000003'])
   await w.get('button[aria-label="按基金运作综合费率升序排序"]').trigger('click')
   expect(codes()).toEqual(['000003', '000001', '000002'])

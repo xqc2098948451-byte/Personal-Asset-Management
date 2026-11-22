@@ -89,6 +89,13 @@ class ProductionPostgreSQL:
 def load_production_postgresql(config_root):
     if not production_postgresql_selected(config_root):
         raise ValueError('Limited PostgreSQL backend selector is required.')
+    try:
+        import psycopg
+        import psycopg_binary
+    except ImportError as exc:
+        raise ValueError('The locked binary PostgreSQL driver is required.') from exc
+    if (psycopg.__version__, psycopg_binary.__version__, psycopg.pq.__impl__) != ('3.3.9', '3.3.9', 'binary'):
+        raise ValueError('The installed PostgreSQL driver differs from the role lock.')
     config_root = Path(config_root)
     try:
         value = strict_json(_marker_bytes(config_root / MARKER_NAME))

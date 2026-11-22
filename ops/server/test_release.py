@@ -739,7 +739,8 @@ def validate_js_dependencies(locked, installed, system, architecture, libc=None)
 def _dependency_inventory(repo, tools):
     errors = []
     python = {re.sub(r"[-_.]+", "-", name).lower(): version for name, version in tools["python_distributions"].items()}
-    for path in (repo / "backend/requirements.lock", repo / "backend/requirements-test.lock"):
+    for filename in ("requirements.lock", "requirements-test.lock", "requirements-postgresql.lock"):
+        path = repo / "backend" / filename
         for name, version in re.findall(r"(?m)^([a-zA-Z0-9_.-]+)==([^\s;\\]+)", path.read_text(encoding="utf-8")):
             if python.get(re.sub(r"[-_.]+", "-", name).lower()) != version: errors.append("installed Python package differs from lock: " + name)
     lock = json.loads((repo / "frontend/package-lock.json").read_text(encoding="utf-8"))["packages"]
