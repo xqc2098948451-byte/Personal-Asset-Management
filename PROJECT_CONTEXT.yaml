@@ -24,7 +24,7 @@
     {
       "id": "collection",
       "revision": 86,
-      "summary": "红利报告及中证指数优先重放已核验归档；补齐 89 条年报、33 条指数记录。",
+      "summary": "红利优先重放已核验归档；入库 89 条年报及 33 条指数记录。黄金补齐 3 条年报。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -208,7 +208,7 @@
     {
       "id": "api-ui",
       "revision": 67,
-      "summary": "黄金基金池管理公司列只展示公司名称，保留分类筛选。",
+      "summary": "黄金基金池公司列精简已上线，黄金与红利逐期快照和页面回读通过。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -259,7 +259,7 @@
     {
       "id": "backup-runtime",
       "revision": 62,
-      "summary": "红利封签重放可按份额分批核对季度和年度报告。",
+      "summary": "红利分批封签重放。现场读端复验年报 92 条、指数 36 条。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -568,9 +568,9 @@
     "fingerprints_lf_sha256": {
       "backend": "adaf594404e920b3ee63f5ed0a42066c683456e2d983e57a2f4c0230b3e36652",
       "frontend": "2825166a912e042869b3df72b7a5fdfc44dc0090f7310bdd0639387e9bb508a2",
-      "tooling": "ce465121da0d48369750b31705415714f6fc8582fdc7a5731871b9b580c56944",
+      "tooling": "cbafe2fdd57b106b260b90ed4a9acd68d98c5118686a0c55f9ad1f94d06b1f91",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "e8d6acb90c232713b22f79897c17f66cc9d56577134db6a6eac647bb75d7cfa3"
+      "references": "a19b03ad0c3953ce0e07195a09aaddc8562dc4cced61bd0b422983b4aa9914d9"
     }
   }
 }
