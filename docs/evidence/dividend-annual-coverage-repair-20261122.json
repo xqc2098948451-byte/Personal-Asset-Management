@@ -38,6 +38,19 @@
       ],
       "expected_status_revisions": [
         "024263"
+      ],
+      "natural_parse_result": {
+        "status": "SUCCEEDED",
+        "completed_at": "2026-11-22 14:04:47.248915+00:00",
+        "archived_before_slot": true
+      },
+      "written_revisions": [
+        {
+          "share_code": "024263",
+          "id": "26fb08ef-1173-4492-a05a-d0c2e984d083",
+          "observed_at": "2026-11-22 14:04:47.216641+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        }
       ]
     },
     {
@@ -70,6 +83,19 @@
       ],
       "expected_status_revisions": [
         "027261"
+      ],
+      "natural_parse_result": {
+        "status": "SUCCEEDED",
+        "completed_at": "2026-11-22 14:04:54.665254+00:00",
+        "archived_before_slot": true
+      },
+      "written_revisions": [
+        {
+          "share_code": "027261",
+          "id": "1b74efef-2b86-481d-869f-95ba1b947913",
+          "observed_at": "2026-11-22 14:04:54.643514+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        }
       ]
     },
     {
@@ -94,6 +120,25 @@
       "expected_status_revisions": [
         "020617",
         "020618"
+      ],
+      "natural_parse_result": {
+        "status": "SUCCEEDED",
+        "completed_at": "2026-11-22 14:04:57.210320+00:00",
+        "archived_before_slot": true
+      },
+      "written_revisions": [
+        {
+          "share_code": "020617",
+          "id": "27ede872-6bb0-4ce1-ad48-404f2ba4df52",
+          "observed_at": "2026-11-22 14:04:57.038280+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        },
+        {
+          "share_code": "020618",
+          "id": "79f1163b-b530-461f-a079-384eb568b0e0",
+          "observed_at": "2026-11-22 14:04:57.171345+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        }
       ]
     },
     {
@@ -117,6 +162,19 @@
       ],
       "expected_status_revisions": [
         "021415"
+      ],
+      "natural_parse_result": {
+        "status": "SUCCEEDED",
+        "completed_at": "2026-11-22 14:05:05.021315+00:00",
+        "archived_before_slot": true
+      },
+      "written_revisions": [
+        {
+          "share_code": "021415",
+          "id": "198fca77-5c78-4af3-a321-5f50b0acbaa6",
+          "observed_at": "2026-11-22 14:05:04.954583+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        }
       ]
     },
     {
@@ -141,6 +199,25 @@
       "expected_status_revisions": [
         "022097",
         "022098"
+      ],
+      "natural_parse_result": {
+        "status": "SUCCEEDED",
+        "completed_at": "2026-11-22 14:05:13.133607+00:00",
+        "archived_before_slot": true
+      },
+      "written_revisions": [
+        {
+          "share_code": "022097",
+          "id": "8ff76a7a-e701-4ad8-b454-2a3ef0f2bdb2",
+          "observed_at": "2026-11-22 14:05:12.965839+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        },
+        {
+          "share_code": "022098",
+          "id": "0be629aa-8ba8-42ed-929c-c1b2afc9ebbb",
+          "observed_at": "2026-11-22 14:05:13.114038+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        }
       ]
     },
     {
@@ -165,6 +242,25 @@
       "expected_status_revisions": [
         "023321",
         "023322"
+      ],
+      "natural_parse_result": {
+        "status": "SUCCEEDED",
+        "completed_at": "2026-11-22 14:05:20.080804+00:00",
+        "archived_before_slot": true
+      },
+      "written_revisions": [
+        {
+          "share_code": "023321",
+          "id": "6c160f9d-b706-47ff-a907-db47ad90adfe",
+          "observed_at": "2026-11-22 14:05:19.936927+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        },
+        {
+          "share_code": "023322",
+          "id": "734f3819-358a-4e58-8bab-b9359a605599",
+          "observed_at": "2026-11-22 14:05:20.061169+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        }
       ]
     },
     {
@@ -189,6 +285,25 @@
       "expected_status_revisions": [
         "024564",
         "024565"
+      ],
+      "natural_parse_result": {
+        "status": "SUCCEEDED",
+        "completed_at": "2026-11-22 14:05:24.082478+00:00",
+        "archived_before_slot": true
+      },
+      "written_revisions": [
+        {
+          "share_code": "024564",
+          "id": "478a950c-19c5-43c1-bbc1-e7a653db0d4a",
+          "observed_at": "2026-11-22 14:05:23.932287+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        },
+        {
+          "share_code": "024565",
+          "id": "5110f2d9-632b-4e80-a456-818351f0cc36",
+          "observed_at": "2026-11-22 14:05:24.061808+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        }
       ]
     },
     {
@@ -212,6 +327,19 @@
       ],
       "expected_status_revisions": [
         "024631"
+      ],
+      "natural_parse_result": {
+        "status": "SUCCEEDED",
+        "completed_at": "2026-11-22 14:05:26.540064+00:00",
+        "archived_before_slot": true
+      },
+      "written_revisions": [
+        {
+          "share_code": "024631",
+          "id": "25d935eb-cf0d-43de-949a-93f0fedc987c",
+          "observed_at": "2026-11-22 14:05:26.522036+00:00",
+          "reason": "REPORT_PERIOD_NOT_COVERED"
+        }
       ]
     }
   ],
@@ -294,6 +422,121 @@
       "field_readback_sha256": "8d6a7d3a303652e321ea1f729dffc72c94c2aaf0be59e21aff76511ee8f25dff",
       "lease_generation": 155,
       "https": "alive"
+    }
+  },
+  "old_version_retry_21_00": {
+    "id": "dbdb58ff-60e7-4bc8-a1b9-011ef83ab16b",
+    "generation": 153,
+    "slot": "2026-11-22 13:00:00+00:00",
+    "status": "FAILED",
+    "started": "2026-11-22 13:01:10.265462+00:00",
+    "finished": "2026-11-22 13:12:09.098672+00:00",
+    "error": "SOURCE_FAILED",
+    "outcomes": {
+      "FUND_RETURN_BENCHMARK_UNCHANGED": 40,
+      "FUND_RETURN_DIVIDEND_PARSE_FAILED": 8,
+      "FUND_RETURN_RAW_CAPTURED": 67
+    },
+    "attempts": {
+      "dividend-benchmark": 40,
+      "dividend-parse": 8,
+      "dividend-report": 67
+    }
+  },
+  "first_natural_run_after_release": {
+    "id": "0ddf619e-ba06-44c3-b906-e0546291bdfe",
+    "generation": 155,
+    "slot": "2026-11-22 14:00:00+00:00",
+    "status": "SUCCEEDED",
+    "started": "2026-11-22 14:00:55.940279+00:00",
+    "finished": "2026-11-22 14:12:08.705693+00:00",
+    "error": "",
+    "outcomes": {
+      "FUND_RETURN_BENCHMARK_UNCHANGED": 40,
+      "FUND_RETURN_DIVIDEND_REPORT_PARSED": 8,
+      "FUND_RETURN_RAW_CAPTURED": 67
+    },
+    "attempts": {
+      "dividend-benchmark": 40,
+      "dividend-parse": 8,
+      "dividend-report": 67
+    },
+    "target_parsed": 8,
+    "target_documents_refetched": 0,
+    "original_pdfs_reused": 8,
+    "postgresql_revisions_written": 12,
+    "next_slot": "2026-11-29 10:00:00+00:00"
+  },
+  "official_benchmark_notice": "中诚信、标普口径待核验。",
+  "backup_after_natural": {
+    "archive_matches": 8,
+    "by_reason": {
+      "AVAILABLE": 4,
+      "REPORT_PERIOD_NOT_COVERED": 14,
+      "REPORT_TABLE_LAYOUT_UNSUPPORTED": 10
+    },
+    "readonly": true,
+    "replayed": 28
+  },
+  "page": {
+    "checked_at": "2026-11-22 14:12:41.672649+00:00",
+    "browser": {
+      "verified": {
+        "quarter": 149,
+        "year": 149
+      },
+      "scripts": [
+        "/assets/index-7psoTyYS.js"
+      ],
+      "viewport": {
+        "width": 1021,
+        "height": 881
+      },
+      "page_errors": 0,
+      "isolated_session": true
+    },
+    "snapshots": {
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "generated_at": "2026-11-22 14:09:55.207634+00:00",
+        "database_matches": true,
+        "rows": 149,
+        "counts": {
+          "BENCHMARK_HISTORY_PENDING": 5,
+          "AVAILABLE": 134,
+          "BENCHMARK_CURRENCY_PENDING": 4,
+          "OFFICIAL_REPORT_NOT_COLLECTED": 6
+        }
+      },
+      "quarter:COMMON_TOTAL_RETURN": {
+        "generated_at": "2026-11-22 14:09:55.535243+00:00",
+        "database_matches": true,
+        "rows": 149,
+        "counts": {
+          "AVAILABLE": 143,
+          "OFFICIAL_REPORT_NOT_COLLECTED": 6
+        }
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "generated_at": "2026-11-22 14:09:55.911785+00:00",
+        "database_matches": true,
+        "rows": 149,
+        "counts": {
+          "BENCHMARK_HISTORY_PENDING": 5,
+          "AVAILABLE": 86,
+          "REPORT_PERIOD_NOT_COVERED": 36,
+          "OFFICIAL_REPORT_NOT_COLLECTED": 22
+        }
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "generated_at": "2026-11-22 14:09:56.281228+00:00",
+        "database_matches": true,
+        "rows": 149,
+        "counts": {
+          "AVAILABLE": 91,
+          "REPORT_PERIOD_NOT_COVERED": 36,
+          "OFFICIAL_REPORT_NOT_COLLECTED": 22
+        }
+      }
     }
   }
 }
