@@ -12,6 +12,7 @@ from .fund_product_summary import fund_product_summary
 from .dividend_research import dividend_research
 from .dividend_returns import dividend_returns
 from .gold_pool import gold_pool
+from .purchase_monitor import purchase_monitor
 from .finance import financial_state, coverage, installment_preview
 from . import bond_trial
 
@@ -26,6 +27,7 @@ urlpatterns = [
     path('equity/dividend-research/', dividend_research, name='dividend-research'),
     path('equity/dividend-returns/', dividend_returns, name='dividend-returns'),
     path('fund-fees/', fund_fees, name='fund-fees'),
+    path('fund-purchase-monitor/', purchase_monitor, name='fund-purchase-monitor'),
     path('market-references/', daily_references, name='market-references'),
     path('system/health/', system.health, name='system-health'),
     path('system/settings/', system.settings, name='system-settings'),

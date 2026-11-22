@@ -1,0 +1,167 @@
+{
+  "window": [
+    "2025-11-23",
+    "2026-11-22"
+  ],
+  "declared_universe": {
+    "parents": 108,
+    "shares": 247
+  },
+  "reason": "SOURCE_DECLARED_BUSY_IN_JSON",
+  "first_backoff": {
+    "sequence": 84,
+    "parent": "022097",
+    "offset": 20,
+    "http_status": 200,
+    "timestamp_utc": "2026-11-22T15:58:41.537027+00:00",
+    "message": "请求繁忙，请稍后再试！",
+    "body_sha256": "40bb5efebe4597f93f6fc56bc6b58c64da93197bf1b2559a6c507a34e6e7c480"
+  },
+  "post_boundary_responses_excluded": 10,
+  "groups": {
+    "US_EQUITY": {
+      "parents": 23,
+      "shares": 55,
+      "complete_parents": 16,
+      "complete_shares": 39,
+      "catalogue_rows": 115,
+      "purchase_title_candidates": 99,
+      "related_title_candidates": 99,
+      "zero_catalogue_rows": 0,
+      "zero_purchase_title_candidates": 1
+    },
+    "DIVIDEND": {
+      "parents": 67,
+      "shares": 149,
+      "complete_parents": 36,
+      "complete_shares": 84,
+      "catalogue_rows": 524,
+      "purchase_title_candidates": 284,
+      "related_title_candidates": 284,
+      "zero_catalogue_rows": 5,
+      "zero_purchase_title_candidates": 11
+    },
+    "GOLD": {
+      "parents": 18,
+      "shares": 43,
+      "complete_parents": 15,
+      "complete_shares": 37,
+      "catalogue_rows": 38,
+      "purchase_title_candidates": 24,
+      "related_title_candidates": 24,
+      "zero_catalogue_rows": 10,
+      "zero_purchase_title_candidates": 13
+    }
+  },
+  "totals": {
+    "parents": 108,
+    "shares": 247,
+    "complete_parents": 67,
+    "complete_shares": 160,
+    "catalogue_rows": 677,
+    "purchase_title_candidates": 407,
+    "related_title_candidates": 407,
+    "zero_purchase_title_candidates": 25,
+    "zero_catalogue_rows": 15
+  },
+  "partial": {
+    "022097": {
+      "expected": 21,
+      "validated": 20
+    }
+  },
+  "parents_without_complete_catalogue": [
+    "022097",
+    "022144",
+    "022290",
+    "022330",
+    "022342",
+    "023162",
+    "023182",
+    "023321",
+    "023613",
+    "023746",
+    "024220",
+    "024252",
+    "024564",
+    "024630",
+    "024872",
+    "024906",
+    "025388",
+    "025432",
+    "025457",
+    "025570",
+    "025682",
+    "026671",
+    "027137",
+    "027705",
+    "027721",
+    "027747",
+    "028257",
+    "029088",
+    "040046",
+    "050025",
+    "090010",
+    "160213",
+    "161116",
+    "161125",
+    "161130",
+    "161907",
+    "164701",
+    "270042",
+    "320013",
+    "501029",
+    "539001"
+  ],
+  "verified_documents": {
+    "1620452": {
+      "parent": "021707",
+      "document_date": "2026-11-17",
+      "body_sha256": "d93c78a51eabd16b17eb399555edee2f89d287c4c0315ea366b8f88f7a402b81",
+      "disposition": "PARSED",
+      "reason": "EXPLICIT_DAILY_ACCOUNT_SHARE_CAP",
+      "share_codes": [
+        "021707",
+        "021708"
+      ],
+      "effect": "LIMITED",
+      "effective_date": "2026-11-17",
+      "max_daily_account_share_cny": "10000000",
+      "inclusive": true
+    },
+    "1622638": {
+      "parent": "021707",
+      "document_date": "2026-11-20",
+      "body_sha256": "a288966adb1afc7ea0711a193b2cbdc081d0b667079d26cefcbc7574f09fb81b",
+      "disposition": "PARSED",
+      "reason": "EXPLICIT_DAILY_ACCOUNT_SHARE_CAP",
+      "share_codes": [
+        "021707",
+        "021708"
+      ],
+      "effect": "LIMIT_REMOVED",
+      "effective_date": "2026-11-23",
+      "previous_effective_date": "2026-11-17"
+    },
+    "1619421": {
+      "parent": "160719",
+      "document_date": "2026-11-13",
+      "body_sha256": "26ce51a0e3e752ce512a6f3a58e84d2fb5fbca200832d665654acba82333e9cf",
+      "disposition": "PARSED",
+      "reason": "EXPLICIT_CONTINUING_SUSPENSION",
+      "share_codes": [
+        "160719"
+      ],
+      "effect": "SUSPENDED",
+      "effective_date": "2026-02-03",
+      "operations": [
+        "PURCHASE",
+        "DCA"
+      ]
+    }
+  },
+  "notes": [
+    "完整目录只说明指定时间范围内的文档索引覆盖。以公告原件确认业务规则。",
+    "000307 的当前申购及限额仍待有效公告核验。"
+  ]
+}

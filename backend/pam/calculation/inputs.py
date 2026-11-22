@@ -382,7 +382,9 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                     elif kind == 'purchase_constraint':
                         refs.append(EntityRef('purchase_constraint_observation', row.pk, 1))
                     elif kind == 'fund_disclosure':
-                        if row.kind!='ANNOUNCEMENT' or row.observed_at>valuation_at:
+                        from pam.market.fund_disclosure_store import MONITOR_PAYLOAD_KIND
+                        if (row.kind!='ANNOUNCEMENT' or row.observed_at>valuation_at
+                                or row.payload.get('kind')==MONITOR_PAYLOAD_KIND):
                             raise ValueError('FUND_DISCLOSURE_CAPTURE_LOOKAHEAD_OR_KIND')
                         refs.append(EntityRef('fund_disclosure_observation', row.pk, 1))
                         from pam.market.retention import _pin_body

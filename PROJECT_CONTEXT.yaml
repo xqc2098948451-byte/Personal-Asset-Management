@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 95,
-      "summary": "第157代估值已按证据发布申购分级，公告采集覆盖另行核验。",
+      "revision": 96,
+      "summary": "第157代申购风险分级已验。全基金公告候选按247个人民币份额分批回放，现场待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -106,7 +106,8 @@
           "docs/evidence/abc-write-lock-release-20261117.json",
           "docs/evidence/dividend-fee-parser-release-20261117.json",
           "docs/evidence/monitor-evidence-20261122.md",
-          "docs/evidence/dividend-annual-coverage-repair-20261122.json"
+          "docs/evidence/dividend-annual-coverage-repair-20261122.json",
+          "docs/evidence/fund-purchase-monitor-20261123.json"
         ]
       }
     },
@@ -143,8 +144,8 @@
     },
     {
       "id": "finance",
-      "revision": 28,
-      "summary": "混合长账本按剩余容量保留必要锚点，债券确认限估值日及代次。新读端 6 项重放通过，写端延后。",
+      "revision": 29,
+      "summary": "原定投口径沿用，公告监控证据单独复核。债券确认限估值日及代次。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -208,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 68,
-      "summary": "红利跟踪偏差支持华证 T95082 的精确来源，保持份额和指数对应。",
+      "revision": 69,
+      "summary": "股票、黄金基金池新增逐份额申购公告查询，可区分生效、解除和待核验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -259,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 72,
-      "summary": "登记申购风险提示调度发布及现役版本回读。",
+      "revision": 73,
+      "summary": "既有角色差量发布基线保留。申购公告新增原件及目录闭包回放，现场待验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -314,8 +315,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 44,
-      "summary": "金融索引记录申购提示与五项监控证据。",
+      "revision": 45,
+      "summary": "金融索引记录申购公告的来源、边界和发布证据。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -567,11 +568,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "6dae789c15900c15174b2e373dde2342c603d69231e4d71e9b50cbd37edebfbd",
-      "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
+      "backend": "bf7bf80512c32e22d349d0de763184f05aa7e531015f2aee4ce56b5e319d7aba",
+      "frontend": "79df542082657f012fd3906fddcef3064b358923e3c89eb2288dbe97c41b310e",
       "tooling": "b3ad797f9830ef4aa5e8f072c8f3f04e78475ba91d0826d43ab68293a1070142",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "87bb4b6fb4461b2648ea4f88c24e2f9d07068d1fe10a04b819ab8e2afc6b843a"
+      "references": "7d2e5cf445a532a991acea24725bee9a3b666dd094bdef78cd1dbb60d71d3d10"
     }
   }
 }

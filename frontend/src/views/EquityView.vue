@@ -5,6 +5,7 @@ import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import MarketReferenceCards from '../components/MarketReferenceCards.vue'
 import FundPool from '../features/equity/FundPool.vue'
+import PurchaseMonitor from '../features/read/PurchaseMonitor.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
@@ -103,5 +104,8 @@ useAutoRefresh(refresh, () => page.busy.value)
     <div v-if="riskError && cnyPlans.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>
     <FundChecks module="equity" section="dca" :view="checkView" @retry="refreshChecks" />
   </div>
-  <div v-if="value || tab === 'pool'" v-show="tab === 'pool'" data-panel="pool" role="tabpanel"><FundPool :transport="client" :context="value ?? undefined" /></div>
+  <div v-if="value || tab === 'pool'" v-show="tab === 'pool'" data-panel="pool" role="tabpanel">
+    <FundPool :transport="client" :context="value ?? undefined" />
+    <PurchaseMonitor :transport="client" pool="equity" />
+  </div>
 </div></template>
