@@ -2,11 +2,12 @@
 
 ## 确定本次从哪里更新
 
-每次更新从完整 Git 克隆开独立分支。记录 GitHub 主分支提交、本次源提交、在服各角色的清单和解释器、Caddy 静态目录。11 月 22 日初始基线见 [角色基线](../../ops/server/role_baseline/README.md)。仓库内保留软件和材料指纹，操作机保管 SSH 身份、发布协调文件、私有配置与现场回执。
+每次更新从完整 Git 克隆开独立分支。先找包含最近一次现场登记提交的远端分支。PR #5 合并前使用 `origin/codex/quality-alignment-20261122`；合并后确认 `origin/main` 已包含登记提交，再切回主分支作为起点。记录 GitHub 主分支提交、本次源提交、在服各角色的清单和解释器、Caddy 静态目录。11 月 22 日初始基线见 [角色基线](../../ops/server/role_baseline/README.md)。仓库内保留软件和材料指纹，操作机保管 SSH 身份、发布协调文件、私有配置与现场回执。
 
 ```sh
 git fetch origin
-git switch -c codex/<topic> origin/main
+git branch -r --contains <最近一次现场登记提交>
+git switch -c codex/<topic> <包含该登记提交的远端分支>
 python -B ops/server/release_baselines.py verify
 python -B ops/server/role_baseline.py verify
 ```
