@@ -108,8 +108,8 @@
     },
     {
       "id": "holdings",
-      "revision": 18,
-      "summary": "清仓零份额按确认修订估值；归档债券从活动持仓取数。本地已验证。",
+      "revision": 19,
+      "summary": "确认的零份额基金及归档债券按活动持仓取数；多持仓与长流水共用引用时优先保留凭据。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -139,8 +139,8 @@
     },
     {
       "id": "finance",
-      "revision": 25,
-      "summary": "长流水按带摘要的检查点冻结；报价与持仓同批。已验证估值发布及归档闭包。",
+      "revision": 26,
+      "summary": "长流水按剩余引用容量选取尾段，旧批次沿用原固定摘要。已核对一万条纯流水及混合账户边界。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -255,8 +255,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 51,
-      "summary": "八角色与静态软件可从 GitHub 复建。新包过滤会话、加密中断续跑已本地验。22日日备因容量失败。",
+      "revision": 52,
+      "summary": "原生解释器与分发集逐角色封签，独立读回可重建发布基线。新包会话过滤及同日续跑已本地验。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -307,8 +307,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 33,
-      "summary": "拉取请求定向覆盖估值、现金、准入、备份与角色前像；分波切换、读回、登记及回退均有校验。",
+      "revision": 34,
+      "summary": "PR 验证产品回归和发布工具；下一次更新复核整个静态父目录、角色软件及解释器锁，再据回执登记。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -560,11 +560,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "8f54b87501dca3d28db1af1ca1b2566e6ee5f6d6f5871438381953872da3f9d2",
+      "backend": "2a07b376abca852e006adfd833eef8c4a266b4b41bf7e1c0daf96cb00e1ad00e",
       "frontend": "08e46311d6bdd2a1a1bc5ae1b8d3e70397341f8f3ef3b8468a36682411625248",
-      "tooling": "434cd5da9df62a9bc11ef77f1ed99dd63c8e021b8e368e869fcd84fa5225cde5",
+      "tooling": "c5938cdfc39e214216997bf334fe5be750f509d8e288ff290cc183c44c26150d",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "89d062c7b738c65dc3d29f3668ea8e061995ec67742515006ac60ad920970a2a"
+      "references": "7d5b51c38611c8524ad5acc58bd60914fe54de0c32cfefd36980bd17a276685b"
     }
   }
 }
