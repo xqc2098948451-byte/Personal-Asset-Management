@@ -21,6 +21,7 @@ class ReleaseHistoryTest(unittest.TestCase):
                              'sha256': base.index['roles'][r]['manifest_sha256']} for r in ROLES}
                 ui = {'root': '/trial/releases/' + base.ui['release'], 'members': base.ui['members']}
                 return {'roles': roles, 'ui': ui, 'caddy': {'sha256': '9'*64}, 'protection': {}}
+            original_venv = '/home/pamtest/pam-wu040/runtime/venv'
             def deploy(number):
                 initial = inventory()
                 old = initial['roles']['web']
@@ -31,22 +32,35 @@ class ReleaseHistoryTest(unittest.TestCase):
                 code = original + f'\n# synthetic revision {number}\n'.encode()
                 key = 'patch/' + digest(code)
                 release = f'{number:016x}'
-                pin, _, _ = prepare_role('web',old,manifest,files,{name:(fingerprint(original),code)}, release)
+                venv = original_venv + '-quality-' + '3'*20 if number == 2 else None
+                old['venv'] = original_venv
+                pin, _, _ = prepare_role('web',old,manifest,files,{name:(fingerprint(original),code)}, release,venv=venv)
                 buf = io.BytesIO()
                 with zipfile.ZipFile(buf,'w') as archive:
                     archive.writestr(key,code)
                 plan = {'before':initial, 'targets':{'web':pin}, 'ui':{}, 'release':release, 'source':'b'*40,
                         'patches':{'web':[{'member':name,'old':fingerprint(original),'body':key}]},
                         'payload':{'bytes':fingerprint(buf.getvalue()),'members':{key:fingerprint(code)}}}
+                if venv:
+                    plan.update(venv={'root':venv}, coord_before={'roles':{'web':{}}})
                 seal = digest(packed(plan))
                 path = temp/seal
                 path.mkdir()
                 (path/'plan.json').write_bytes(packed(plan))
                 (path/'payload.zip').write_bytes(buf.getvalue())
-                (path/'staged.json').write_bytes(packed({'plan_sha256':seal,'roles':{'web':pin},'ui':initial['ui']}))
+                signature = {'root':venv,'tree_sha256':'1'*64}
+                staged = {'plan_sha256':seal,'roles':{'web':pin},'ui':initial['ui'], 'environment':{'signature':signature}}
+                (path/'staged.json').write_bytes(packed(staged))
                 receipt = {'roles':{'web':pin},'https':'alive','caddy_sha256':'9'*64,'ui':initial['ui']}
                 (path/'apply.json').write_bytes(packed(receipt))
                 actual = {**initial, 'roles':{**initial['roles'], 'web':pin}}
+                if venv:
+                    actual['roles']['web'] = {**pin, 'venv':venv}
+                    actual['environments'] = {venv:signature}
+                    old_sig = {'root':original_venv,'tree_sha256':'2'*64}
+                    initial.update(initial_environment=old_sig,environments={original_venv:old_sig})
+                    with self.assertRaisesRegex(ValueError,'VENV_READBACK'):
+                        ledger.record_release(base,path,{**actual,'environments':{venv:old_sig}})
                 with self.assertRaisesRegex(ValueError,'LIVE_ROLE_web'):
                     ledger.record_release(base,path,initial)
                 record = ledger.record_release(base,path,actual)
@@ -57,9 +71,11 @@ class ReleaseHistoryTest(unittest.TestCase):
             intermediate = ledger.seals(base)
             path,previous,receipt = deploy(2)
             self.assertNotEqual(ledger.seals(base),intermediate)
+            self.assertEqual(base.index['roles']['web']['environment']['tree_sha256'],'1'*64)
             (path/'rollback.json').write_bytes(packed({**receipt,'roles':{'web':previous['roles']['web']}}))
             ledger.import_record(base,ledger.record_release(base,path,previous,rollback=True))
             self.assertEqual(ledger.seals(base),intermediate)
+            self.assertNotIn('environment',base.index['roles']['web'])
 
     def test_static_promote_then_rollback_restores_source_for_next_prepare(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -11,7 +11,7 @@ python -B ops/server/release_baselines.py verify
 python -B ops/server/role_baseline.py verify
 ```
 
-第一条校验回放历次已发布的软件变更，最后一条校验最初建档的角色。用 SSH 的已登记主机身份执行随仓的 `ops/server/quality_release/inventory.py`，将 JSON 原样保存到仓库外。比对八个角色的实际入口、清单哈希、单元绑定和前端全部成员。快照目录有三个进程，共享一个软件角色；备份入口、引用的依赖、收尾进程分别核对。发现其他窗口已发布，就先登记该次可复建版本，再基于新的前像打包。
+第一条校验回放历次已发布的软件变更，最后一条校验最初建档的角色。如需独立复验，在干净克隆运行 `python -B ops/server/release_baselines.py restore <新目录>`，再用 `verify --tree <新目录>` 逐文件核对。用 SSH 的已登记主机身份执行随仓的 `ops/server/quality_release/inventory.py`，将 JSON 原样保存到仓库外。比对八个角色的实际入口、清单哈希、单元绑定和前端全部成员。快照目录有三个进程，共享一个软件角色；备份入口、引用的依赖、收尾进程分别核对。发现其他窗口已发布，就先登记该次可复建版本，再基于新的前像打包。
 
 ## 开发和验证
 
@@ -44,6 +44,7 @@ python ops/server/quality_release/publish.py --store <操作机管理目录> app
 完成切换后，通过相同只读盘点取得新的独立现场清单，再运行以下命令。登记程序交叉校验已应用回执、新现场清单、原版本、候选载荷与目标指纹。把新增的软件差量记录与脱敏发布结果纳入同一分支，随后从干净的远端克隆运行 `verify`。这些记录是下轮更新的起点。
 
 ```sh
+python -B ops/server/release_baselines.py capture-readback <候选目录> <切换后现场盘点.json>
 python -B ops/server/release_baselines.py record <候选目录> <切换后现场盘点.json>
 python -B ops/server/release_baselines.py verify
 ```

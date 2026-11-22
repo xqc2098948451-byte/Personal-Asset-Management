@@ -45,6 +45,11 @@ def import_record(base, record):
         base.tree[root + '/manifest.json'] = manifest_bytes
         base.manifests[role] = manifest
         base.index['roles'][role].update(release=root, manifest_sha256=data['sha256'])
+        if 'environment' in data:
+            if data['environment'] is None:
+                base.index['roles'][role].pop('environment', None)
+            else:
+                base.index['roles'][role]['environment'] = data['environment']
     if record['ui']:
         ui = record['ui']
         require(PurePosixPath(ui['release']).name == ui['release'] and 'index.html' in ui['members'], 'UI_ROOT')
@@ -123,6 +128,17 @@ def record_release(base, candidate, inventory, rollback=False):
                     save(item)
                 save(body)
             roles[role] = relative_role(after)
+            if plan.get('venv'):
+                previous = plan['coord_before']['roles'][role].get('environment')
+                installed = staged['environment']['signature']
+                registered = base.index['roles'][role].get('environment')
+                require(registered == (installed if rollback else previous), 'VENV_LEDGER_PARENT_' + role)
+                updated = previous if rollback else installed
+                effective = updated or inventory.get('initial_environment')
+                actual_root = inventory['roles'][role]['venv']
+                require(effective and effective['root'] == actual_root and
+                        inventory['environments'].get(actual_root) == effective, 'VENV_READBACK_' + role)
+                roles[role]['environment'] = updated
         old_ui, new_ui = plan['before']['ui'], staged['ui']
         before_ui, after_ui = (new_ui, old_ui) if rollback else (old_ui, new_ui)
         require(base.ui['release'] == PurePosixPath(before_ui['root']).name and base.ui['members'] == before_ui['members']
@@ -144,16 +160,52 @@ def record_release(base, candidate, inventory, rollback=False):
                 before=prior, after=after_seals, roles=roles, ui=ui, blobs=extra)
 
 
+def capture_readback(candidate, output, store):
+    # Repeat inventory over the authenticated host connection after the activation window closes.
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent / 'quality_release'))
+    import publish
+    import environment
+    lib, scripts = publish.libraries(store)
+    live, _ = publish.read_inventory(lib, scripts)
+    plan = json.loads((candidate / 'plan.json').read_bytes())
+    if plan.get('venv'):
+        seed = json.loads((publish.HERE / 'initial_environment.json').read_bytes())
+        live['initial_environment'] = environment.runtime_signature(seed)
+        live['environments'] = {}
+        for path in sorted({live['roles'][role]['venv'] for role in plan['targets']}):
+            observed = publish.current_environment(lib, scripts, path)
+            if path == environment.OLD:
+                observed['locks'] = seed['locks']
+            live['environments'][path] = environment.runtime_signature(observed)
+    with output.open('xb') as out:
+        out.write(packed(live))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
-    commands.add_parser('verify')
+    commands.add_parser('verify').add_argument('--tree', type=Path)
+    commands.add_parser('restore').add_argument('output', type=Path)
+    capture = commands.add_parser('capture-readback')
+    capture.add_argument('candidate', type=Path)
+    capture.add_argument('output', type=Path)
+    capture.add_argument('--store', type=Path, default=Path('D:/Asset Manage'))
     add = commands.add_parser('record')
     add.add_argument('candidate', type=Path)
     add.add_argument('inventory', type=Path, help='Fresh inventory after apply or rollback')
     add.add_argument('--rollback', action='store_true')
     args = parser.parse_args()
+    if args.command == 'capture-readback':
+        capture_readback(args.candidate, args.output, args.store)
+        return
     base = current()
+    if args.command == 'restore' or (args.command == 'verify' and args.tree):
+        private = base.index['links']['backup_proof']['root']
+        if args.command == 'restore':
+            rb.output_files(args.output, base.tree, private, base.ui['release'])
+        else:
+            rb.verify_tree(args.tree, base.tree, private, base.ui['release'])
     if args.command == 'record':
         record = record_release(base, args.candidate, json.loads(args.inventory.read_bytes()), args.rollback)
         import_record(base, record)
