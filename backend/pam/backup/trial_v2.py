@@ -108,8 +108,14 @@ class _BackupDiagnostics:
             pass
 
 
+def _business_day(instant):
+    if instant.utcoffset() is None:
+        raise ValueError('A backup snapshot must have an explicit UTC offset.')
+    return instant.astimezone(SHANGHAI).date().isoformat()
+
+
 def local_day():
-    return timezone.now().astimezone(SHANGHAI).date().isoformat()
+    return _business_day(timezone.now())
 
 
 def _age_executable():
@@ -145,11 +151,11 @@ def _body_store(profile, store):
 
 def _components(packages):
     for path in packages.iterdir():
-        if re.fullmatch('[0-9a-f]{32}', path.name) and path.is_dir():
+        if re.fullmatch('[0-9a-f]{32}', path.name):
             try:
                 value = strict_json(private_bytes(path / 'manifest.json', max_bytes=4*1024*1024))
                 yield path, value['component'], value
-            except (ValueError, OSError, KeyError):
+            except (ValueError, OSError, KeyError, TypeError):
                 # An incomplete staging allocation still costs a point and bytes.
                 yield path, 'UNKNOWN', {}
 
@@ -161,15 +167,24 @@ def _personal_count(packages):
 def _recoverable_local_day_pair(packages, owner, *, day, backend=None, recipient=None):
     """Identify the one durable same-day pair. Only daily encryption may resume a plaintext component."""
     today = []
-    for path, component, manifest in _components(packages):
-        stamp = manifest.get('snapshot_at')
-        if type(stamp) is not str:
-            continue
+    components = list(_components(packages))
+    records = BackupRecord.objects.filter(owner=owner, pk__in=[UUID(path.name) for path, _, _ in components])
+    allocations = {record.pk.hex: record for record in records.only('pk', 'snapshot_at', 'status')}
+    for path, component, manifest in components:
+        record = allocations.get(path.name)
         try:
-            instant = datetime.fromisoformat(stamp)
-        except ValueError:
-            continue
-        if instant.utcoffset() is not None and instant.astimezone(SHANGHAI).date().isoformat() == day:
+            if record is None or record.snapshot_at is None:
+                raise ValueError('Unbound backup allocation.')
+            recorded_day = _business_day(record.snapshot_at)
+            if component == 'UNKNOWN' and recorded_day < day and record.status in ('RETIRING', 'RETIRED'):
+                # The journal can already have removed the previous market manifest.
+                continue
+            instant = datetime.fromisoformat(manifest['snapshot_at'])
+            if _business_day(instant) != recorded_day or instant != record.snapshot_at:
+                raise ValueError('Backup allocation timestamp differs.')
+        except (KeyError, TypeError, ValueError) as exc:
+            raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED') from exc
+        if recorded_day == day:
             today.append((path, component, manifest))
     if not today:
         return None
@@ -274,7 +289,7 @@ def _reconcile_interrupted_restore(profile, packages, reports, owner, *, postgre
             or attempt.finished_at is not None or attempt.integrity != {} or attempt.error_category):
         raise TrialBackupError(category)
     try:
-        day = attempt.backup.snapshot_at.astimezone(SHANGHAI).date().isoformat()
+        day = _business_day(attempt.backup.snapshot_at)
         pair = _recoverable_local_day_pair(packages, owner, day=day, backend='postgresql' if postgresql else None)
         if pair is None:
             raise ValueError('Interrupted package pair missing.')
@@ -560,7 +575,7 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
             packages, owner, day=today, backend='postgresql' if postgresql else None,
             recipient=None if resume_published else profile.backup['recipient']))
         if resume_published:
-            report_day = datetime.fromisoformat(current['snapshot_at']).astimezone(SHANGHAI).date().isoformat()
+            report_day = _business_day(datetime.fromisoformat(current['snapshot_at']))
             if (report_day > today or (prior_revision and current['previous_revision_sha256'] != prior_revision)
                 or (previous and previous['local_day'] >= report_day)
                 or (report_day == today and (not pending or current['backup_id'] != str(pending.market_record.pk)))):
@@ -610,7 +625,7 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                 else:
                     diagnostics.enter('CREATE_SPLIT_BACKUP')
                     # Never create another point after an incomplete allocation.
-                    if any(datetime.fromisoformat(m['snapshot_at']).astimezone(SHANGHAI).date().isoformat() == today
+                    if any(_business_day(datetime.fromisoformat(m['snapshot_at'])) == today
                         for _, kind, m in _components(packages) if kind == 'PERSONAL'):
                         raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
                     assert_trial_operation_allowed(profile, operation='backup')
@@ -620,6 +635,7 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                         _database_binding(profile)
                     result = create_split_backup(store, packages, owner=owner, profile=profile,
                         check_daily_peak=postgresql)
+                    report_day = _business_day(result.personal_record.snapshot_at)
                 if not result.personal_record.encrypted_sha256:
                     diagnostics.enter('ENCRYPT_PERSONAL')
                     assert_trial_operation_allowed(profile, operation='backup')
