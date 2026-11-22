@@ -15,6 +15,6 @@
 
 在候选 Python、环境配置和后端入口都已绑定目标数据库后，先运行 `manage.py cleanup_expired_auth`。输出 `eligible` 表示该次预览统计的全部到期记录。带 `--apply` 时输出 `deleted`，单次只处理一批。执行入口与线上服务共用数据库配置，发布清单需将两个单元模板渲染为 `pam-auth-retention.service` 和 `pam-auth-retention.timer`。由执行该程序的专用服务账号安装和启用用户级定时器，解绑时停用对应定时器。
 
-试运行使用独立入口 `auth_retention_runtime.py`。候选只随附该入口、`rate_limit.py`、清理命令及对应 SHA-256 清单。入口核对现役 Web 角色、解释器和底层发布根，再加载同一 PostgreSQL 运行环境。试运行现场的只读预览通过同一入口运行，省略 `--apply`。Web 换用新解释器后需要重新绑定清理服务单元。
+试运行使用独立入口 `auth_retention_runtime.py`。候选只随附该入口、`rate_limit.py`、清理命令及对应 SHA-256 清单。入口核对现役 Web 角色、解释器和底层发布根，再加载同一 PostgreSQL 运行环境。试运行现场的只读预览通过同一入口运行，省略 `--apply`。试运行限期及现有保护标记适用于清理入口。Web 换用新解释器后需要重新绑定清理服务单元。
 
 检查点包括只读预览、到期边界、活跃会话、账户级限流、仍在冷却的 IP、分批上限和备份恢复互斥。

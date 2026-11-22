@@ -1,5 +1,6 @@
 """Start the auth cleanup from a sealed PAM trial Web runtime."""
 import argparse
+from datetime import datetime, timezone
 import importlib.util
 import json
 import os
@@ -12,6 +13,7 @@ from hashlib import sha256
 
 
 MEMBERS = ("auth_retention_runtime.py", "rate_limit.py", "cleanup_expired_auth.py")
+PROTECTION = ("STOP_REQUESTED", "PG_COLLECTION_PAUSED", "TRIAL_STORAGE_HOLD", "TRIAL_SCHEDULER_HOLD")
 
 
 def require(condition, detail):
@@ -74,6 +76,12 @@ def main():
     graph = load("_pam_web_for_auth_retention", runtime, checked(runtime, live["files"]["runtime.py"]["sha256"]))
     graph.install(seal)
     require(web_binding(root) == (runtime, seal), "AUTH_RETENTION_ROLE_DRIFT")
+    config = root / "config"
+    lifetime = json.loads(checked(config / "test-lifetime.json", graph.MONTH))
+    start, end = (datetime.fromisoformat(lifetime[key]) for key in ("starts_at", "expires_at"))
+    require(start <= datetime.now(timezone.utc) < end, "AUTH_RETENTION_OUTSIDE_TRIAL")
+    require(not args.apply or not any(os.path.lexists(config / name) for name in PROTECTION),
+            "AUTH_RETENTION_PROTECTION_ACTIVE")
 
     from django.core.management import call_command
     from django.db import connection
