@@ -15,12 +15,12 @@ def validate_objects(objects, cutoff):
             raise ValueError('Dividend return evidence closure differs')
 
 
-def _replay_payload(row, parsed, make_payload):
+def _replay_payload(row, parsed, make_payload, *, legacy=False):
     actual = parsed.get(row.share_code)
     if actual is None:
         raise RestoreInvalid('Dividend report performance original differs')
     replay = make_payload(actual, row.payload['publication_date'])
-    if (row.payload['reason'] == 'FULL_PERIOD_RETURN_MISSING'
+    if (legacy and row.payload['reason'] == 'FULL_PERIOD_RETURN_MISSING'
             and replay['reason'] in ('REPORT_PERIOD_NOT_COVERED', 'REPORT_TABLE_LAYOUT_UNSUPPORTED')):
         replay['reason'] = 'FULL_PERIOD_RETURN_MISSING'
     return replay
@@ -43,14 +43,17 @@ def validate_originals(objects, read_body):
         if key not in parsed:
             parsed[key] = {value['share_code']: value for value in parse_domestic_report(
                 row.payload['parent_code'], row.period, extract_report_pdf(body),
-                shares=share_scope, include_benchmark=True)}
+                shares=share_scope, include_benchmark=True, verify_annual_coverage=True)}
         replay = _replay_payload(row, parsed[key], make_payload)
-        if (replay != row.payload and row.payload['status'] == 'PENDING'
-                and replay['reason'] == 'REPORT_PERIOD_NOT_COVERED'):
+        if replay != row.payload and (replay['reason'] == 'REPORT_PERIOD_NOT_COVERED'
+                                      or row.payload['reason'] == 'FULL_PERIOD_RETURN_MISSING'):
             if key not in legacy:
-                legacy[key] = {value['share_code']: value for value in parse_domestic_report(
-                    row.payload['parent_code'], row.period, extract_report_pdf(body), shares=share_scope,
-                    include_benchmark=True, legacy_annual_coverage=True)}
-            replay = _replay_payload(row, legacy[key], make_payload)
+                try:
+                    legacy[key] = {value['share_code']: value for value in parse_domestic_report(
+                        row.payload['parent_code'], row.period, extract_report_pdf(body),
+                        shares=share_scope, include_benchmark=True)}
+                except ValueError as exc:
+                    raise RestoreInvalid('Dividend report performance original differs') from exc
+            replay = _replay_payload(row, legacy[key], make_payload, legacy=True)
         if replay != row.payload:
             raise RestoreInvalid('Dividend report performance original differs')

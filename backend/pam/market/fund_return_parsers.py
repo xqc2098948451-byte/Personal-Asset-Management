@@ -113,7 +113,7 @@ def _annual_coverage_exclusions(parent, text, body_codes, expected, bounds):
 
 
 def parse_domestic_report(parent, period, text, *, shares=None, include_benchmark=False,
-                          legacy_annual_coverage=False):
+                          verify_annual_coverage=False):
     bounds = period_bounds(period); normalized = normalize_report_title_years(compact(text))
     body_codes = set(re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', unicodedata.normalize('NFKC',text)))
     scope = share_scope() if shares is None else shares
@@ -132,7 +132,7 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
         stage = '过去三个月'
     if not identified: raise ValueError('FUND_RETURN_BODY_PERIOD')
     exclusions = (_annual_coverage_exclusions(parent, normalized, body_codes, expected, bounds)
-                  if bounds['kind'] == 'ANNUAL' and include_benchmark and not legacy_annual_coverage else set())
+                  if bounds['kind'] == 'ANNUAL' and verify_annual_coverage else set())
     percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?%)'
     row_re = re.compile(r'(过去(?:三个(?:月)?|六个月|一年|三年|五年|十年)|自基金合同生效起至今)'+percent*6)
     spans = []
