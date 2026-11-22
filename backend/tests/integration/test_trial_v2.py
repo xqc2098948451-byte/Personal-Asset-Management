@@ -189,6 +189,65 @@ def test_daily_resumes_the_same_encrypted_point_after_publication_failure(runtim
     assert set(BackupRecord.objects.values_list('pk', flat=True)) == allocated
 
 
+@pytest.mark.parametrize('interrupted', ['PERSONAL', 'MARKET_LATEST'])
+def test_daily_resumes_same_ready_pair_after_encryption_interruption(runtime_profile, fake_age, monkeypatch, interrupted):
+    from pam.backup import trial_v2 as b
+    from pam.backup.models import BackupRecord
+    encrypt = b.encrypt_split_package
+    completed = []
+    def stop_at_component(record, *args, **kwargs):
+        component = 'MARKET_LATEST' if kwargs.get('personal_record') else 'PERSONAL'
+        if component == interrupted:
+            raise RuntimeError('synthetic encryption interruption')
+        result = encrypt(record, *args, **kwargs)
+        completed.append(record.pk)
+        return result
+    monkeypatch.setattr(b, 'encrypt_split_package', stop_at_component)
+    with pytest.raises(b.TrialBackupError):
+        b.run_trial_backup_v2(runtime_profile)
+    claims = dict(BackupRecord.objects.filter(status='READY').values_list('pk', 'encrypted_sha256'))
+    assert len(claims) == 2
+    def checked_encrypt(record, *args, **kwargs):
+        assert record.pk not in completed
+        return encrypt(record, *args, **kwargs)
+    monkeypatch.setattr(b, 'encrypt_split_package', checked_encrypt)
+    result = b.run_trial_backup_v2(runtime_profile)
+    records = dict(BackupRecord.objects.values_list('pk', 'encrypted_sha256'))
+    assert set(records) == set(claims) and all(records.values())
+    assert all(records[key] == claims[key] for key in completed)
+    assert result['personal_points'] == 1 and result['current']['backup_id'] in {str(key) for key in claims}
+
+
+@pytest.mark.parametrize('fault', ['unbound_cipher', 'changed_sealed_cipher'])
+def test_daily_keeps_ambiguous_cipher_for_review_without_allocating_another_point(runtime_profile, fake_age, monkeypatch, fault):
+    from pam.backup import trial_v2 as b
+    from pam.backup.models import BackupRecord
+    from pam.config.trial_v2 import backup_paths
+    encrypt = b.encrypt_split_package
+    primary = None
+    def stop_after_publication(record, *args, **kwargs):
+        nonlocal primary
+        if not kwargs.get('personal_record'):
+            primary = record
+            if fault == 'changed_sealed_cipher':
+                return encrypt(record, *args, **kwargs)
+        raise RuntimeError('synthetic unfinished component')
+    monkeypatch.setattr(b, 'encrypt_split_package', stop_after_publication)
+    with pytest.raises(b.TrialBackupError):
+        b.run_trial_backup_v2(runtime_profile)
+    packages, _ = backup_paths(runtime_profile, postgresql=False)
+    damaged = Path(packages) / (primary.pk.hex + '.age')
+    with damaged.open('ab') as stream:
+        stream.write(b'synthetic-unproven-bytes')
+    before = damaged.read_bytes()
+    ids = set(BackupRecord.objects.values_list('pk', flat=True))
+    monkeypatch.setattr(b, 'encrypt_split_package', lambda *args, **kwargs: pytest.fail('unproven stage advanced'))
+    with pytest.raises(b.TrialBackupError):
+        b.run_trial_backup_v2(runtime_profile)
+    assert damaged.read_bytes() == before
+    assert set(BackupRecord.objects.values_list('pk', flat=True)) == ids
+
+
 @pytest.mark.parametrize('boundary', [
     'publication_sealed', 'current_prepared', 'current_published', 'retirement_intent',
     'retiring', 'member_removed', 'retirement_complete_sealed', 'retired', 'report_pointer',

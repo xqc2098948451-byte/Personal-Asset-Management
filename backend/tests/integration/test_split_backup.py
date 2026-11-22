@@ -104,11 +104,16 @@ def test_personal_archive_excludes_market_and_full_sqlite_but_preserves_frozen_r
         allow_nan=False).encode()
     assert not any(t.startswith('market_') for t in payload['tables'])
     assert b'NEVER-IN-PERSONAL-MARKET-RAW' not in raw
+    assert b'synthetic-personal-session' not in raw
+    assert payload['tables']['django_session']['rows'] == []
     assert len(payload['tables']['history_monthlysnapshot']['rows']) == 6
     with sqlite3.connect(e['db']) as source:
         for table, value in payload['tables'].items():
             columns = value['columns']
             rows = list(source.execute('SELECT ' + ','.join('"'+c+'"' for c in columns) + ' FROM "'+table+'"'))
+            if table == 'django_session':
+                assert rows and manifest['row_counts'][table] == 0
+                continue
             if table == 'backup_backuplease':
                 # The Online Backup captures active protection; publication releases it.
                 assert value['rows'][0][columns.index('active')] == 1

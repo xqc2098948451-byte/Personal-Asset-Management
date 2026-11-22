@@ -158,12 +158,8 @@ def _personal_count(packages):
     return sum(component != 'MARKET_LATEST' for _, component, _ in _components(packages))
 
 
-def _recoverable_local_day_pair(packages, owner, *, day, backend=None):
-    """Resume only the same complete encrypted point after a failed publication.
-
-    An incomplete or ambiguous allocation still fails closed. This never
-    creates another PERSONAL point or substitutes a different snapshot.
-    """
+def _recoverable_local_day_pair(packages, owner, *, day, backend=None, recipient=None):
+    """Identify the one durable same-day pair. Only daily encryption may resume a plaintext component."""
     today = []
     for path, component, manifest in _components(packages):
         stamp = manifest.get('snapshot_at')
@@ -197,8 +193,29 @@ def _recoverable_local_day_pair(packages, owner, *, day, backend=None):
         if (primary_record.manifest_sha256 != mm['personal_manifest_sha256']
             or market_record.manifest_sha256 != sha256(private_bytes(market_path / 'manifest.json', max_bytes=4*1024*1024)).hexdigest()
             or primary_record.snapshot_at != market_record.snapshot_at
-            or not primary_record.encrypted_sha256 or not market_record.encrypted_sha256):
+            or primary_record.snapshot_at != datetime.fromisoformat(pm['snapshot_at'])
+            or pm['snapshot_id'] != str(primary_id)
+            or primary_record.package_name != primary_id.hex or market_record.package_name != market_id.hex):
             raise ValueError('Pending pair durable records differ.')
+        complete = []
+        for record in (primary_record, market_record):
+            encrypted = bool(record.encrypted_sha256)
+            if encrypted != bool(record.recipient_fingerprint):
+                raise ValueError('Incomplete durable encryption binding.')
+            paths = (packages / (record.pk.hex + '.age'), packages / (record.pk.hex + '.age.json'))
+            if any(p.is_symlink() or p.exists() != encrypted for p in paths):
+                raise ValueError('Unbound or missing ciphertext artifacts.')
+            if encrypted and recipient and record.recipient_fingerprint != sha256(recipient.encode('ascii')).hexdigest():
+                raise ValueError('Encrypted component belongs to another recipient.')
+            complete.append(encrypted)
+        if not all(complete):
+            if recipient is None or complete[1]:
+                raise ValueError('Invalid order for pending encryption.')
+            if complete[0]:
+                # Prove the first component before writing anything for its sibling.
+                _, receipt = _cipher_receipt(primary_record, packages)
+                if receipt['component'] != 'PERSONAL':
+                    raise ValueError('Pending primary cipher component differs.')
     except (KeyError, ValueError, OSError, BackupRecord.DoesNotExist) as exc:
         raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED') from exc
     return SplitBackupResult(primary_record, market_record, pm['snapshot_id'],
@@ -540,7 +557,8 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
             # A weekly receipt must never stand in for incomplete daily publication.
             raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
         pending = (None if verify_existing or legacy_day or completed_today else _recoverable_local_day_pair(
-            packages, owner, day=today, backend='postgresql' if postgresql else None))
+            packages, owner, day=today, backend='postgresql' if postgresql else None,
+            recipient=None if resume_published else profile.backup['recipient']))
         if resume_published:
             report_day = datetime.fromisoformat(current['snapshot_at']).astimezone(SHANGHAI).date().isoformat()
             if (report_day > today or (prior_revision and current['previous_revision_sha256'] != prior_revision)
@@ -599,9 +617,13 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                         _database_binding(profile)
                     result = create_split_backup(store, packages, owner=owner, profile=profile,
                         check_daily_peak=postgresql)
+                if not result.personal_record.encrypted_sha256:
                     diagnostics.enter('ENCRYPT_PERSONAL')
+                    assert_trial_operation_allowed(profile, operation='backup')
                     encrypt_split_package(result.personal_record, packages, profile.backup['recipient'], age_executable=executable)
+                if not result.market_record.encrypted_sha256:
                     diagnostics.enter('ENCRYPT_MARKET')
+                    assert_trial_operation_allowed(profile, operation='backup')
                     encrypt_split_package(result.market_record, packages, profile.backup['recipient'], personal_record=result.personal_record, age_executable=executable)
                 diagnostics.enter('VERIFY_AND_PUBLISH')
                 assert_trial_operation_allowed(profile, operation='backup')

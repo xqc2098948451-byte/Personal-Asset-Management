@@ -181,6 +181,24 @@ def rebind(record, package, payload, manifest):
     record.save(update_fields=['manifest_sha256'])
 
 
+def test_legacy_personal_sessions_verify_then_clear_in_isolated_restore(personal_env, tmp_path):
+    record, packages, root = create_package(personal_env, tmp_path)
+    package = packages / record.package_name
+    payload = json.loads((package / 'personal.json').read_bytes())
+    manifest = json.loads((package / 'manifest.json').read_bytes())
+    with sqlite3.connect(personal_env['db']) as live:
+        session = live.execute('SELECT session_key,session_data,expire_date FROM django_session').fetchone()
+    assert session is not None
+    payload['tables']['django_session']['rows'] = [list(session)]
+    rebind(record, package, payload, manifest)
+    raw = (package / 'personal.json').read_bytes()
+    receipt = restore_api()(record, packages, root, 'legacy-session', owner=personal_env['owner'])
+    assert receipt.status == 'PASS'
+    assert (package / 'personal.json').read_bytes() == raw
+    with sqlite3.connect(root / 'legacy-session' / 'database.sqlite3') as restored:
+        assert restored.execute('SELECT count(*) FROM django_session').fetchone() == (0,)
+
+
 @pytest.mark.parametrize('fault', ['extra_seed', 'incompatible_seed', 'seed_goal', 'seed_time',
     'correction_cycle', 'history_payload'])
 def test_restore_rejects_rebound_seed_or_history_semantics(personal_env, tmp_path, fault):

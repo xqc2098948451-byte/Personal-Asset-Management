@@ -155,7 +155,7 @@ def table_has_rows(database, table):
     return database.table_has_rows(table)
 
 
-def projection(database):
+def projection(database, *, omit_sessions=False):
     tables = {}
     for table, columns in TABLES.items():
         actual = table_columns_in(database, table)
@@ -173,7 +173,10 @@ def projection(database):
                     columns = older_columns
         if actual != set(columns):
             raise RestoreInvalid('PERSONAL schema columns are incompatible.')
-        rows = [list(row) for row in table_rows(database, table, columns, MAX_TABLE_ROWS + 1)]
+        # Keep the table shape in new exports without reading live session credentials.
+        # Historical restore verification still checks every row before sanitizing its isolated database.
+        rows = [] if omit_sessions and table == 'django_session' else [
+            list(row) for row in table_rows(database, table, columns, MAX_TABLE_ROWS + 1)]
         rows.sort(key=canonical)
         tables[table] = dict(columns=list(columns), rows=rows)
     validate_tables(tables)
