@@ -329,10 +329,14 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         legacy.validate_semantics(nav_tables,snapshot_at,personal_tables)
         from pam.market.registry import source05_raw_evidence_spec
         from pam.market.bond_conventions import DOCUMENTS
+        from pam.market.fund_disclosure_store import MONITOR_SOURCE_PREFIX
         nav_sources={r['id'] for r in records(nav_tables,'market_marketsource')}
         for source in objects['market_marketsource'].values():
             if source.pk.hex in nav_sources: continue
-            if source.identifier.startswith('eid-live-'):
+            if source.identifier.startswith(MONITOR_SOURCE_PREFIX):
+                from pam.market.purchase_monitor_store import validate_source
+                validate_source(source)
+            elif source.identifier.startswith('eid-live-'):
                 from pam.market.fund_disclosure_store import live_spec,spec_dict
                 kind=source.identifier[len('eid-live-'):-7].upper();parent=source.identifier[-6:]
                 if source.spec!=spec_dict(live_spec(kind,parent)) or source.validation_status!='NOT_VALIDATED':
@@ -360,6 +364,9 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
                 if (source.spec,source.version,source.validation_status)!=(spec,contract.spec.version,'NOT_VALIDATED'):
                     raise ValueError('Unreviewed bond source')
         for evidence in objects['market_rawmarketevidence'].values():
+            if evidence.source.identifier.startswith(MONITOR_SOURCE_PREFIX):
+                from pam.market.purchase_monitor_store import validate_raw_evidence
+                validate_raw_evidence(evidence)
             if evidence.source.identifier.startswith('eid-live-') and (evidence.parser_version!='FUND_LIVE_CNY_V3' or evidence.as_of_date is not None):
                 raise ValueError('Current fund raw parser/date differs')
             if evidence.source.identifier.startswith(('eid-detail-','eid-fc-')) and (
@@ -558,6 +565,7 @@ def validate_body_provenance(tables, read_body, snapshot_at):
     validate_originals(objects,read_body)
     legacy.validate_body_provenance(_nav_tables(tables),read_body,snapshot_at)
     from pam.market.fund_announcements import parse_announcement,extract_pdf
+    from pam.market.fund_disclosure_store import MONITOR_SOURCE_PREFIX
     from pam.market.eid_transport import _HTML
     from pam.market.fund_live_collectors import validate_catalog
     from zoneinfo import ZoneInfo
@@ -566,6 +574,13 @@ def validate_body_provenance(tables, read_body, snapshot_at):
         if sha256(body).hexdigest()!=row.evidence.body_id:raise RestoreInvalid('Fund disclosure raw hash differs.')
         if row.kind=='METADATA':
             validate_metadata_original(row,body)
+            continue
+        if row.source.identifier.startswith(MONITOR_SOURCE_PREFIX):
+            from pam.market.purchase_monitor_store import validate_original
+            try:
+                validate_original(row, body, read_body(row.catalog_evidence.body_id))
+            except (ValueError, TypeError, KeyError, AttributeError, ArithmeticError, ValidationError) as exc:
+                raise RestoreInvalid('Purchase monitor disclosure parsed original differs.') from exc
             continue
         else:
             raw=read_body(row.catalog_evidence.body_id)

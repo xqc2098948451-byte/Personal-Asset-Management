@@ -151,7 +151,9 @@ class EIDHTTP:
         from .eid_product_transport import ProductSummaryRequest
         from .dividend_live_nav import DividendEIDRequest
         from .gold_nav import GoldEIDRequest
-        if type(request) not in (EIDRequest, LiveEIDRequest, ProductSummaryRequest, DividendEIDRequest, GoldEIDRequest) or not callable(guard) or self.blocked:
+        from .purchase_monitor_scope import MonitorEIDRequest
+        if type(request) not in (EIDRequest, LiveEIDRequest, ProductSummaryRequest, DividendEIDRequest,
+                                 GoldEIDRequest, MonitorEIDRequest) or not callable(guard) or self.blocked:
             raise ValueError('EID request rejected or source backoff active.')
         # Revalidate the frozen typed object before deriving the only permitted URL.
         request.__post_init__()
@@ -237,10 +239,23 @@ class EIDHTTP:
                         self.blocked = True
                         defer_eid_host(self.clock(), self.clock()+timedelta(hours=1))
                         raise ValueError('EID security response rejected.')
+                    if request.kind == 'fc' and catalogue_requests_backoff(body):
+                        self.blocked = True
+                        current = self.clock()
+                        defer_eid_host(current, current + timedelta(hours=1))
+                        raise ValueError('EID_CATALOGUE_BACKOFF')
                     captured = self.clock(); require_utc(captured)
                     check(); guard()
                     record('receive', 'OK')
                     return PublicResponse(bytes(body), {'content-type': mime}, url, captured)
+
+
+def catalogue_requests_backoff(body):
+    try:
+        response = json.loads(body)
+    except (ValueError, UnicodeError):
+        return False
+    return isinstance(response, dict) and response.get('success') is False
 
 
 class _Node:

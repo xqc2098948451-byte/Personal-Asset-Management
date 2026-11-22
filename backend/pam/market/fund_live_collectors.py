@@ -337,4 +337,13 @@ class LiveFundCollectors(ConfirmedFundCollectors):
             if weekly.active_at(started):
                 from .announcement_checks import record_parent
                 record_parent(context,parent,items[first_item:],baseline,disclosures,today,self.clock())
-        return self._finish(context,'SOURCE04',started,items,evidence,refs,requested=self.wire_requested,received=self.wire_received)
+        from pam.jobs.market_refresh import MarketJobFailure
+        from .purchase_monitor_collection import run_monitor
+        try:
+            outcome = self._finish(context,'SOURCE04',started,items,evidence,refs,
+                                   requested=self.wire_requested,received=self.wire_received)
+        except MarketJobFailure:
+            run_monitor(self, context)
+            raise
+        run_monitor(self, context)
+        return outcome

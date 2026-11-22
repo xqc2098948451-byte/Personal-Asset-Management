@@ -17,6 +17,8 @@ from .registry import SourceSpec
 
 VERSION = 'FUND_LIVE_CNY_V3'
 OWNER = 'fund-live-disclosures'
+MONITOR_SOURCE_PREFIX = 'eid-purchase-monitor-'
+MONITOR_PAYLOAD_KIND = 'PURCHASE_MONITOR'
 
 
 def live_spec(kind, parent):
@@ -35,6 +37,9 @@ def spec_dict(spec):
 
 
 def validate_record(row):
+    if row.source.identifier.startswith(MONITOR_SOURCE_PREFIX):
+        from .purchase_monitor_store import validate_record as validate_monitor_record
+        return validate_monitor_record(row)
     from .confirmed_funds import catalog
     p, ev = row.payload, row.evidence
     require_utc(row.observed_at); ev.clean(); row.source.clean()
@@ -95,7 +100,8 @@ def _publish(kind, parent, payload, *, evidence, owners, catalog_evidence=None, 
     def save():
         register_owner(owners)
         qs = FundDisclosure.objects.filter(kind=kind, parent_code=parent)
-        if kind == 'ANNOUNCEMENT': qs = qs.filter(document_id=payload['instance_id'])
+        if kind == 'ANNOUNCEMENT':
+            qs = qs.filter(source_id=evidence.source_id, document_id=payload['instance_id'])
         current = qs.order_by('-observed_at','-id').first()
         from pam.jobs.collection_context import current as worker_context
         if current and kind=='METADATA' and worker_context() is not None:
@@ -153,7 +159,8 @@ def current_metadata():
 
 def current_events(*, at=None):
     from .models import FundDisclosure
-    rows = FundDisclosure.objects.filter(kind='ANNOUNCEMENT').select_related('source','evidence__source',
+    rows = FundDisclosure.objects.filter(kind='ANNOUNCEMENT').exclude(
+        source__identifier__startswith=MONITOR_SOURCE_PREFIX).select_related('source','evidence__source',
         'evidence__body','catalog_evidence__source','catalog_evidence__body').order_by('observed_at','id')
     if at is not None: rows = rows.filter(observed_at__lte=at)
     return list(rows)
@@ -169,6 +176,8 @@ def select_current_constraint(code, *, on_date, baseline=None, disclosures=()):
         p['input_kind'] = 'purchase_constraint'; events.append(p)
     for row in disclosures:
         payload = row.payload if hasattr(row,'payload') else row['data']['payload']
+        if payload.get('kind') == MONITOR_PAYLOAD_KIND:
+            continue
         identity = str(row.pk) if hasattr(row,'pk') else row['identity']
         for e in payload.get('events',[]):
             if e['share_code'] == code: events.append(dict(e,disclosure_identity=identity,input_kind='fund_disclosure'))
