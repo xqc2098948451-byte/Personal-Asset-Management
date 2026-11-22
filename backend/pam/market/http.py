@@ -1,4 +1,4 @@
-"""Anonymous bounded GET. Redirects are rejected rather than followed."""
+"""Anonymous bounded HTTP on exact reviewed routes. Redirects are rejected."""
 from dataclasses import dataclass
 from email.utils import parsedate_to_datetime
 from datetime import datetime, timezone
@@ -25,10 +25,14 @@ class PublicResponse:
 
 class PublicHTTP:
     def __init__(self, registry, *, transport=None, resolve_host=public_addresses, sleep=time.sleep,
-                 max_attempts=3, max_retry_delay=30, clock=time.monotonic, request_guard=None):
+                 max_attempts=3, max_retry_delay=30, clock=time.monotonic, request_guard=None,
+                 post_identifiers=()):
         if type(max_attempts) is not int or not 1 <= max_attempts <= 3 or not 0 < max_retry_delay <= 60:
             raise ValueError("Invalid retry budget.")
         self.registry, self.transport, self.resolve_host = registry, transport, resolve_host
+        self.post_identifiers = frozenset(post_identifiers)
+        if not self.post_identifiers <= set(registry.specs):
+            raise ValueError('POST requires a registered exact route.')
         self.sleep, self.max_attempts, self.max_retry_delay, self.clock = sleep, max_attempts, max_retry_delay, clock
         self.next_request = {}
         self.lock = threading.Lock()
@@ -64,6 +68,7 @@ class PublicHTTP:
         spec = self.registry.specs[identifier]
         url = f"https://{spec.host}{path}"
         self.registry.resolve(identifier, url)
+        method = 'POST' if identifier in self.post_identifiers else 'GET'
         with stage('dns', default_error='DNS'):
             addresses = self.resolve_host(spec.host)
             if not addresses or any(not ipaddress.ip_address(address).is_global for address in addresses):
@@ -83,7 +88,7 @@ class PublicHTTP:
                 with httpx.Client(transport=self.transport, auth=None, cookies={}, trust_env=False,
                                   follow_redirects=False, timeout=timeout,
                                   limits=httpx.Limits(max_connections=1, max_keepalive_connections=0)) as client:
-                    with client.stream("GET", url, headers={"Accept": ", ".join(spec.mime_types)}) as response:
+                    with client.stream(method, url, headers={"Accept": ", ".join(spec.mime_types)}) as response:
                         response_status(response.status_code)
                         check()
                         if response.is_redirect:
