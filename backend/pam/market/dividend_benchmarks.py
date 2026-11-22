@@ -16,6 +16,7 @@ HUAZHENG_CODE = 'T95082'
 HUAZHENG_ENDPOINT = 'https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement'
 HUAZHENG_PREFIX = HUAZHENG_ENDPOINT + '?indexCode=995082&startTime='
 HUAZHENG_ARCHIVE = HUAZHENG_PREFIX + '&endTime=&displayReturnIndex=true'
+HUAZHENG_BASE = date(2010, 12, 31)
 MAX_BYTES = 4 * 1024 * 1024
 METADATA_SHA256 = '9d5682d6a4aabff80b97d488a97f6761f53db8148b2d2359438631c6baa15ede'
 
@@ -61,7 +62,8 @@ def history_url(code, period):
     bounds = period_bounds(period)
     start = date.fromisoformat(bounds['base']) - timedelta(days=14)
     if code == HUAZHENG_CODE:
-        return f"{HUAZHENG_PREFIX}{start:%Y%m%d}&endTime={bounds['end'].replace('-', '')}&displayReturnIndex=true"
+        # A later chart start rescales every close. Keep the official base date.
+        return f"{HUAZHENG_PREFIX}{HUAZHENG_BASE:%Y%m%d}&endTime={bounds['end'].replace('-', '')}&displayReturnIndex=true"
     return ENDPOINT + '?' + urlencode(dict(indexCode=code,
         startDate=start.strftime('%Y%m%d'),
         endDate=date.fromisoformat(bounds['end']).strftime('%Y%m%d')))
@@ -85,7 +87,7 @@ def history_request_start(url, code, period):
         if match is None:
             raise ValueError('DIVIDEND_BENCHMARK_REQUEST_PERIOD')
         start = date.fromisoformat(match[1])
-    if start > base or (end - start).days > 380:
+    if start > base or (end - start).days > 380 and not (code == HUAZHENG_CODE and start == HUAZHENG_BASE):
         raise ValueError('DIVIDEND_BENCHMARK_REQUEST_PERIOD')
     return start
 
@@ -94,9 +96,14 @@ def huazheng_interval(url):
     match = re.fullmatch(re.escape(HUAZHENG_PREFIX) + r'([0-9]{8})&endTime=([0-9]{8})&displayReturnIndex=true', url)
     if match is not None:
         start, end = map(date.fromisoformat, match.groups())
-        if 0 <= (end - start).days <= 380:
+        if start <= end and (start == HUAZHENG_BASE or (end - start).days <= 380):
             return start, end
     return None
+
+
+def huazheng_official_urls(period):
+    """Short-range captures remain replayable, but their levels are not official closes."""
+    return (history_url(HUAZHENG_CODE, period), HUAZHENG_ARCHIVE)
 
 
 def _unique_object(pairs):
@@ -149,10 +156,11 @@ def _huazheng_levels(response, *, start, end, lower, observed_on):
     if type(chart) is not dict or chart.get('hasReturnIndex') is not True:
         raise ValueError('DIVIDEND_BENCHMARK_ENVELOPE')
     legend, axis, series = chart.get('legend'), chart.get('xaxis'), chart.get('seriesLine')
-    full_range = start == date.min
+    archive = start == date.min
+    original_base = archive or start == HUAZHENG_BASE
     if (type(legend) is not list or type(series) is not list or len(legend) != len(series)
             or not 0 < len(legend) <= 8 or type(axis) is not list
-            or not 0 < len(axis) <= (8000 if full_range else 400)):
+            or not 0 < len(axis) <= (8000 if original_base else 400)):
         raise ValueError('DIVIDEND_BENCHMARK_ENVELOPE')
     matches = [i for i, label in enumerate(legend)
                if type(label) is str and label.partition(' ')[0] == HUAZHENG_CODE]
@@ -161,12 +169,14 @@ def _huazheng_levels(response, *, start, end, lower, observed_on):
     points = series[matches[0]]
     if type(points) is not list or len(points) != len(axis):
         raise ValueError('DIVIDEND_BENCHMARK_ENVELOPE')
+    if original_base and _trade_date(axis[0]) != HUAZHENG_BASE:
+        raise ValueError('DIVIDEND_BENCHMARK_ORIGINAL_BASE')
     values = {}
     previous = None
     for raw_day, point in zip(axis, points, strict=True):
         day = _trade_date(raw_day)
         if (previous is not None and previous >= day
-                or not start <= day <= (observed_on if full_range else end)):
+                or not start <= day <= (observed_on if archive else end)):
             raise ValueError('DIVIDEND_BENCHMARK_RESPONSE_BOUNDS')
         previous = day
         if lower <= day <= end:
@@ -199,7 +209,8 @@ def parse_history(body, *, code, period, observed_on, request_url=None):
     bounds = period_bounds(period)
     base, end = date.fromisoformat(bounds['base']), date.fromisoformat(bounds['end'])
     lower = base - timedelta(days=14)
-    request_start = lower if request_url is None else history_request_start(request_url, code, period)
+    default_start = HUAZHENG_BASE if code == HUAZHENG_CODE else lower
+    request_start = default_start if request_url is None else history_request_start(request_url, code, period)
     if type(observed_on) is not date or end >= observed_on:
         raise ValueError('DIVIDEND_BENCHMARK_PERIOD_INCOMPLETE')
     if type(body) is not bytes or not 0 < len(body) <= MAX_BYTES:

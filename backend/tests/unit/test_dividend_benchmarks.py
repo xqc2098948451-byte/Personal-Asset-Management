@@ -183,14 +183,16 @@ def test_admitted_two_official_tracking_series():
     assert 'indexCode=H00015' in history_url('H00015', '2026Q3')
     assert history_url('T95082', '2025Y') == (
         'https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement'
-        '?indexCode=995082&startTime=20241217&endTime=20251231&displayReturnIndex=true')
+        '?indexCode=995082&startTime=20101231&endTime=20251231&displayReturnIndex=true')
 
 
-def huazheng_history(labels=None, points=None):
+def huazheng_history(labels=None, points=None, *, anchored=True):
+    prior = ['20101231'] if anchored else []
+    initial = [None] if anchored else []
     return json.dumps({'code': 200, 'msg': 'SUCCESS', 'data': {
         'legend': labels or ['995082 龙头红利50', '999006 华证全指', 'T95082 龙头红利50全收益'],
-        'xaxis': ['20260630', '20260930'],
-        'seriesLine': [[500, 999], [89, 90], points or [7139.41, 7595.05]],
+        'xaxis': prior + ['20260630', '20260930'],
+        'seriesLine': [initial + [500, 999], initial + [89, 90], initial + (points or [7139.41, 7595.05])],
         'hasReturnIndex': True,
     }}, ensure_ascii=False).encode()
 
@@ -218,6 +220,14 @@ def test_huazheng_rejects_wrong_or_incomplete_series(labels, points):
 
     with pytest.raises(ValueError):
         parse_history(huazheng_history(labels, points), code='T95082', period='2026Q3',
+                      observed_on=date(2026, 11, 22), request_url=history_url('T95082', '2026Q3'))
+
+
+def test_huazheng_rejects_a_truncated_chart_in_an_original_base_request():
+    from pam.market.dividend_benchmarks import history_url, parse_history
+
+    with pytest.raises(ValueError, match='DIVIDEND_BENCHMARK_ORIGINAL_BASE'):
+        parse_history(huazheng_history(anchored=False), code='T95082', period='2026Q3',
                       observed_on=date(2026, 11, 22), request_url=history_url('T95082', '2026Q3'))
 
 

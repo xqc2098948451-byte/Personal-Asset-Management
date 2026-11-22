@@ -78,7 +78,7 @@ def prepare(manifest, bodies, store, now):
     from django.db import connection
     from pam.core.transactions import read_transaction
     from pam.jobs.report_collection_schedule import SHANGHAI
-    from pam.market.dividend_benchmarks import parse_history
+    from pam.market.dividend_benchmarks import HUAZHENG_CODE, huazheng_official_urls, parse_history
     from pam.market.dividend_live_nav import DividendEIDRequest, catalog
     from pam.market.fund_return_models import FundReturnEvidence
     from pam.market.fund_return_parsers import parse_report_catalogue
@@ -112,6 +112,8 @@ def prepare(manifest, bodies, store, now):
             key = entry['code'] + ':' + entry['period']
             captured = datetime.fromisoformat(entry['captured_at'])
             require(key not in benchmarks and captured <= now, 'DIVIDEND_REPLAY_BENCHMARK')
+            if entry['code'] == HUAZHENG_CODE:
+                require(entry['url'] in huazheng_official_urls(entry['period']), 'DIVIDEND_BENCHMARK_ORIGINAL_BASE')
             benchmarks[key] = parse_history(bodies[entry['sha256']], code=entry['code'], period=entry['period'],
                 observed_on=captured.astimezone(SHANGHAI).date(), request_url=entry['url'])
         for entry in [*reports.values(), *manifest['benchmarks']]:

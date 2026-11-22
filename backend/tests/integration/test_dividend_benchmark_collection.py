@@ -3,6 +3,8 @@ from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
 
+import pytest
+
 from pam.market.http import PublicResponse
 from tests.collector.test_retention_foundation import env, market_template
 from tests.unit.test_dividend_benchmarks import huazheng_history, official_quarter_body
@@ -140,3 +142,36 @@ def test_huazheng_revalidates_original_and_preserves_one_revision_for_equal_leve
     validate_originals({'market_dividenddatarevision': {row.pk: row}}, env['store'].read)
     assert list(FundReturnResult.objects.order_by('completed_at').values_list('status', flat=True)) == [
         'SUCCEEDED', 'UNCHANGED']
+
+
+def test_huazheng_old_rebased_chart_is_replayable_but_not_current(env):
+    from pam.backup.dividend_data import validate_originals
+    from pam.market.dividend_benchmarks import HUAZHENG_PREFIX, history_url, parse_history
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.dividend_data_store import latest_revision, publish_revision, revision_hash
+    from pam.market.dividend_return_store import build_comparisons
+    from pam.market.fund_return_store import archive_evidence
+
+    period, code = '2026Q3', 'T95082'
+    key = code + ':' + period
+    original_url = history_url(code, period)
+    old_url = HUAZHENG_PREFIX + '20260616&endTime=20260930&displayReturnIndex=true'
+    original_body = huazheng_history()
+    old_body = huazheng_history(points=[4237.78, 4508.24], anchored=False)
+    first = archive_evidence(body=original_body, url=original_url, captured_at=SLOT, store=env['store'],
+                             write_guard=lambda: None)
+    original = parse_history(original_body, code=code, period=period, observed_on=SLOT.date(), request_url=original_url)
+    current = publish_revision('BENCHMARK', key, original, first, observed_at=SLOT)
+    later = SLOT + timedelta(minutes=1)
+    old = archive_evidence(body=old_body, url=old_url, captured_at=later, store=env['store'], write_guard=lambda: None)
+    historical = parse_history(old_body, code=code, period=period, observed_on=SLOT.date(), request_url=old_url)
+    with pytest.raises(ValueError, match='DIVIDEND_BENCHMARK_ORIGINAL_BASE'):
+        publish_revision('BENCHMARK', key, historical, old, observed_at=later)
+    legacy = DividendDataRevision.objects.create(kind='BENCHMARK', key=key, observed_at=later, evidence=old,
+        payload=historical, payload_hash=revision_hash('BENCHMARK', key, historical, old))
+    rows = {r.pk:r for r in (current, legacy)}
+    validate_originals({'market_dividenddatarevision': rows}, env['store'].read)
+    assert latest_revision('BENCHMARK', key, later).pk == current.pk
+    comparison = build_comparisons(period, 'TRACKED_TOTAL_RETURN', at=later)
+    selected = {r['benchmark_source_url'] for r in comparison['rows'] if r['index_code'] == 'HUAZHENG'}
+    assert selected == {original_url}

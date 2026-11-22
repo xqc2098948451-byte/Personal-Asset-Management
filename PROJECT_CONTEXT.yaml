@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 87,
-      "summary": "接入 H00015 与 T95082 人民币全收益基准，独立节流并保留原作业窗口。",
+      "revision": 88,
+      "summary": "华证固定原始基期，旧区间归一化证据保留回放，现值只读官方基期。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -258,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 65,
-      "summary": "红利三波发布及锁定角色回读已登记，备份端复算四条官方基准。",
+      "revision": 66,
+      "summary": "校验华证封签入库原始基期；旧区间证据仍支持备份原件回放。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -313,8 +313,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 40,
-      "summary": "索引记录红利两条官方全收益基准及发布与自然采集的证据入口。",
+      "revision": 41,
+      "summary": "索引记录华证图表区间重设基点和正式基期的证据。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -566,11 +566,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "b76a18dae815152a519d8a0e262698146b082537d392956a5dd2191047eedf5d",
+      "backend": "15109a013c3897c7a272f6bacf63dc48ae50cb20bdd6cce718bfda0e82bbef51",
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
-      "tooling": "a69c18cc704c484cbe8e092356aee62c7506aaa69826dc113001c0c98164b8ce",
+      "tooling": "186a7c16d8269f8dc57f18efac85901d8a46a2cd5e61bab63e97de8d24fe5064",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "fb4e3703788a3a7ea371b5189da035cf3de02b9a280c29bfd90fc8a91e5813d6"
+      "references": "f03c03761b2001721942f3abf53d106f3b4aa55793186db8f070754da87b3dfb"
     }
   }
 }
