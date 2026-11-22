@@ -122,7 +122,8 @@ def record_release(base, candidate, inventory, rollback=False):
                 dep = (plan['before']['roles']['backup_dependency'], plan['targets']['backup_dependency']
                        ) if role == 'backup' and 'backup_dependency' in plan['targets'] else None
                 venv = (plan.get('venv') or {}).get('root')
-                got, software, body = prepare_role(role, old, manifest, sources, changes, plan['release'], dep, venv)
+                got, software, body = prepare_role(role, plan['before']['roles'][role], manifest, sources, changes,
+                                                   plan['release'], dep, venv)
                 require(got == new, 'REBUILT_ROLE_' + role)
                 for item in software.values():
                     save(item)

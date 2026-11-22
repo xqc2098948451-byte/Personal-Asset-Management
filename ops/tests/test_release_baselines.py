@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'server'))
@@ -63,7 +64,9 @@ class ReleaseHistoryTest(unittest.TestCase):
                         ledger.record_release(base,path,{**actual,'environments':{venv:old_sig}})
                 with self.assertRaisesRegex(ValueError,'LIVE_ROLE_web'):
                     ledger.record_release(base,path,initial)
-                record = ledger.record_release(base,path,actual)
+                with patch.object(ledger, 'prepare_role', wraps=prepare_role) as rebuild:
+                    record = ledger.record_release(base,path,actual)
+                self.assertEqual(rebuild.call_args.args[1]['venv'], original_venv)
                 ledger.import_record(base,record)
                 self.assertEqual(base.contents[digest(code)],code)
                 return path,initial,receipt
