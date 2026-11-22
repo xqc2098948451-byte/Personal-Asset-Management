@@ -356,14 +356,15 @@ def accepted_input_config(profile, context, *, at):
     bond_inputs={}
     from pam.calculation.inputs import account_inputs
     from datetime import date
-    for account in account_inputs(profile.synthetic_owner_id):
+    active_accounts = account_inputs(profile.synthetic_owner_id)
+    for account in active_accounts:
         scope='cash'if account['reference']['entity_type']=='cash_position_revision'else'manual_holdings'
         freshness.append(_configured_freshness(date.fromisoformat(account['data']['as_of_date']),at,parameters,scope))
     if is_all_confirmed(profile):
-        from pam.accounts.models import BondHolding
         from pam.market.models import BondQuoteCurrent,BondQuoteSide
         from pam.market.bond_metric_store import current_metrics
-        codes=set(BondHolding.objects.filter(owner_id=profile.synthetic_owner_id).values_list('instrument__bond_code',flat=True))
+        codes = {a['entity']['bond_code'] for a in active_accounts
+                 if a['reference']['entity_type'] == 'bond_holding_revision'}
         quote_ids=tuple(BondQuoteCurrent.objects.filter(instrument_code__in=codes,source__identifier='SOURCE05',
             source__version='2',side='CLIENT_SELL',price_basis='DIRTY',currency='CNY',face_unit=100).values_list('quote_id',flat=True))
         derived=current_metrics(quote_ids)

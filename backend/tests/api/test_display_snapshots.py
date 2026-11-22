@@ -385,3 +385,19 @@ def test_health_composition_never_outlives_private_snapshot(snapshots, asset_bro
     response = asset_browser.get('/api/v1/system/health/')
     assert response.status_code == 200
     assert datetime.fromisoformat(response.json()['display_snapshot']['valid_until']) <= at + timedelta(seconds=1)
+
+
+def test_warm_public_variants_share_one_token_per_round(snapshots, monkeypatch):
+    from django.test.utils import CaptureQueriesContext
+    from django.db import connection
+    from pam.api import display_snapshot_worker as worker
+    _, get_spec, refresh, _ = snapshots
+    spec = get_spec('/api/v1/gold/fund-pool/')
+    variants = [{'kind': 'annual'}, {'kind': 'quarter'}]
+    for query in variants:
+        assert refresh(spec, None, query, builder=lambda: {'data': {}}) == 'PUBLISHED'
+    monkeypatch.setattr(worker, 'specs', lambda: [spec])
+    monkeypatch.setattr(worker, 'queries', lambda _: variants)
+    with CaptureQueriesContext(connection) as trace:
+        assert worker.refresh_round(scopes=['PUBLIC']) == {'UNCHANGED': 2}
+    assert sum('MAX(' in row['sql'].upper() for row in trace) == 1
