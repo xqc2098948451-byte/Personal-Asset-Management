@@ -74,6 +74,16 @@ def validate_financial_state(tables):
                 if 'financial_state' in manifest:
                     raise ValueError('Financial state policy missing')
                 continue
+            from pam.calculation.liabilities import COVERAGE_POLICY
+            if manifest.get('coverage_evidence_policy') == COVERAGE_POLICY:
+                eligible_bonds = (c for c in confirmations if c['module'] == 'bond' and c['owner_id'] == capture['owner_id']
+                    and c['as_of_date'] <= capture['valuation_date'] and c['published_generation'] <= capture['generation']
+                    and datetime.fromisoformat(c['confirmed_at']) <= datetime.fromisoformat(capture['valuation_at']))
+                bond = max(eligible_bonds, key=lambda c: c['published_generation'], default=None)
+                expected_bonds = [] if bond is None else [dict(id=str(UUID(bond['id'])), module='bond',
+                    as_of_date=bond['as_of_date'], content_hash=bond['content_hash'], generation=bond['published_generation'])]
+                if [c for c in manifest['confirmations'] if c['module'] == 'bond'] != expected_bonds:
+                    raise ValueError('Dated bond confirmation differs')
             eligible=[row for row in states.values() if row['owner_id']==capture['owner_id']
                 and row['as_of_date']<=capture['valuation_date']
                 and datetime.fromisoformat(row['created_at'])<=datetime.fromisoformat(capture['valuation_at'])

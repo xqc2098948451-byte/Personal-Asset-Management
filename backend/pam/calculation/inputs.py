@@ -71,10 +71,14 @@ def account_inputs(owner_id):
     return sorted(rows, key=lambda x: json_text(x['reference']))
 
 
-def confirmation_inputs(owner_id):
+def confirmation_inputs(owner_id, *, bond_cutoff=None):
     result = []
     for module in ('bond', 'cash', 'equity', 'gold'):
-        row = AccountConfirmation.objects.filter(owner_id=owner_id, module=module).order_by('-published_generation').first()
+        query = AccountConfirmation.objects.filter(owner_id=owner_id, module=module)
+        if module == 'bond' and bond_cutoff is not None:
+            day, at, generation = bond_cutoff
+            query = query.filter(as_of_date__lte=day, confirmed_at__lte=at, published_generation__lte=generation)
+        row = query.order_by('-published_generation').first()
         if row:
             result.append(dict(id=str(row.pk), module=module, as_of_date=row.as_of_date.isoformat(),
                 content_hash=row.content_hash, generation=row.published_generation))
@@ -267,13 +271,14 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         strategy = StrategyVersion.objects.get(pk=strategy_version_id)
         config = configuration(strategy)
         accounts = account_inputs(owner_id)
-        confirmations = confirmation_inputs(owner_id)
+        confirmations = confirmation_inputs(owner_id,
+            bond_cutoff=(valuation_date, valuation_at, generation) if financial_state_enabled else None)
         if financial_state_enabled:
             from pam.accounts.financial_state import snapshot_financial_state, POLICY as FINANCE_POLICY
-            from .liabilities import POLICY as LIABILITY_FORECAST_POLICY
+            from .liabilities import COVERAGE_POLICY, POLICY as LIABILITY_FORECAST_POLICY
             policy_manifest.update(financial_state_policy=FINANCE_POLICY,
                 liability_forecast_policy=LIABILITY_FORECAST_POLICY,
-                coverage_evidence_policy="CONFIRMED_BONDS_AND_KNOWN_MONTHS_V1",
+                coverage_evidence_policy=COVERAGE_POLICY,
                 financial_state=snapshot_financial_state(owner_id,valuation_date,valuation_at),settled_bond_coupons=[])
             from pam.accounts.cashflow import snapshot_cashflow
             from pam.accounts.dca_schedule import capture_budget
