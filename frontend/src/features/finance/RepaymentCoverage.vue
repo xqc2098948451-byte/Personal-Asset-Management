@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import MetricValue from '../../components/MetricValue.vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
+import SnapshotWarning from '../read/SnapshotWarning.vue'
 import type { ReadTransport } from '../read/resource'
 import { useResource } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
@@ -16,6 +17,7 @@ const data=computed(()=>page.value.value?.data)
 </script>
 <template><section aria-label="偿债覆盖预测"><p class="read-note">按所选资金、预留后的可用现金和债券自然回款计算。</p>
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
+ <SnapshotWarning :sources="[{ label: '偿债预测', snapshot: page.value.value?.snapshot }]" />
  <template v-if="data">
  <p v-if="data.forecast.reason==='CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED'">请先在余额校对中明确选择本月工资实际到账状态，再评估偿债覆盖。</p>
  <p v-else-if="data.forecast.reason==='DCA_CALENDAR_BUDGET_UNKNOWN'">后续月份的定投预算待确认，仅展示已有依据的还款期数。</p>

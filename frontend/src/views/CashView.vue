@@ -130,7 +130,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
         <LiabilityFinancialState :transport="client" @saved="page.refresh" />
       </template>
     </div>
-    <CashCalibration v-if="calibrating" :transport="client" :budget="budget" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" @saved="page.refresh" @close="calibrating=false" />
+    <CashCalibration v-if="calibrating" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" @saved="page.refresh" @close="calibrating=false" />
   </div>
 </template>
 <style scoped src="./cash-page.css"></style>

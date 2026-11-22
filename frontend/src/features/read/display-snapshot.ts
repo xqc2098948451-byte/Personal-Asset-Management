@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref, shallowReactive } from 'vue'
+import { onBeforeUnmount, ref, shallowReactive, watch } from 'vue'
 import { ApiError } from '../../api/client'
 import type { ReadTransport } from './resource'
 
@@ -20,6 +20,21 @@ export function snapshotMetadata(value: unknown): DisplaySnapshot | null {
 }
 export function snapshotCurrent(s: DisplaySnapshot | null, now: number): boolean {
   return s === null || s.state === 'CURRENT' && Date.parse(s.valid_until) > now
+}
+export function useSnapshotClock(snapshots: () => (DisplaySnapshot | null | undefined)[]) {
+  const now = ref(Date.now())
+  watch(snapshots, (values, _, cleanup) => {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const update = () => {
+      now.value = Date.now()
+      const deadlines = values.flatMap(s => s?.state === 'CURRENT' ? [Date.parse(s.valid_until)] : [])
+      const next = Math.min(...deadlines.filter(t => t > now.value))
+      if (Number.isFinite(next)) timer = setTimeout(update, Math.min(2147483647, next - now.value))
+    }
+    update()
+    cleanup(() => clearTimeout(timer))
+  }, { immediate: true })
+  return now
 }
 /** Monitoring must age out even while a new GET is pending or a tab is idle. */
 export function useDisplaySnapshotReader(client: ReadTransport) {

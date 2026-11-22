@@ -8,7 +8,10 @@ import { fixedDecimal } from '../read/format'
 import { parseMinor, showMinor } from '../finance/contracts'
 import type { cashData } from './contracts'
 import { rememberReceipt } from '../read/pending-receipts'
-const props=defineProps<{transport:ReadTransport; budget?: ReturnType<typeof cashData>['cash_budget']; valuationDate?: string | null; valuationGeneration?: number}>()
+import { snapshotCurrent, useSnapshotClock } from '../read/display-snapshot'
+import type { DisplaySnapshot } from '../read/display-snapshot'
+const props=defineProps<{transport:ReadTransport; budget?: ReturnType<typeof cashData>['cash_budget']; budgetSnapshot?: DisplaySnapshot | null; valuationDate?: string | null; valuationGeneration?: number}>()
+const budgetClock = useSnapshotClock(() => [props.budgetSnapshot])
 const emit=defineEmits<{saved:[];close:[]}>()
 const position=shape({position_id:text,revision_id:text,cash_kind:text,storage_label:nullable(text),as_of_date:day,amount:shape({value:text,unit:text,scale:integer})})
 const delta=shape({name:text,before_minor:text,actual_minor:text,difference_minor:text,position_id:text})
@@ -114,7 +117,8 @@ const projected = computed(() => {
      }
    }
    const budget = props.budget
-   const sameBasis = props.valuationDate === form.date && props.valuationGeneration === stored.generation &&
+   const sameBasis = snapshotCurrent(props.budgetSnapshot ?? null, budgetClock.value) &&
+     props.valuationDate === form.date && props.valuationGeneration === stored.generation &&
      budget?.month === form.date.slice(0, 7) && !Object.keys(expenseAmounts.value).length
    const available = sameBasis && budget.remaining_fixed_minor != null && budget.remaining_dca_minor != null
      ? showMinor(total - BigInt(budget.remaining_fixed_minor) - BigInt(budget.remaining_dca_minor)) : null
