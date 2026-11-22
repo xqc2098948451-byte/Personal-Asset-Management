@@ -207,8 +207,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 67,
-      "summary": "黄金基金池公司列精简已上线，黄金与红利逐期快照和页面回读通过。",
+      "revision": 68,
+      "summary": "红利跟踪偏差支持华证 T95082 的精确来源，保持份额和指数对应。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -258,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 63,
-      "summary": "增量发布校验红利基准元数据的唯一允许路径及角色前像。",
+      "revision": 64,
+      "summary": "红利元数据角色封签已上线，备份端通过两基准四条原始证据复算。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -567,7 +567,7 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "b76a18dae815152a519d8a0e262698146b082537d392956a5dd2191047eedf5d",
-      "frontend": "2825166a912e042869b3df72b7a5fdfc44dc0090f7310bdd0639387e9bb508a2",
+      "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
       "tooling": "8550a358da4f4075bb6eb2740a34092fc29ad7d631de8a08565adad3d2ce7d9b",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
       "references": "a6d97db75ed94abb0df6a0e722b0248e6c67677355a630eb59116969ec108e29"

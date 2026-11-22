@@ -42,6 +42,22 @@ describe('live dividend contracts', () => {
     expect(result.rows[0]!.deviation_pp).toBe('3.36')
     expect(result.bounds.base).toBe('2026-06-30')
   })
+  it('accepts bounded and archived Huazheng evidence only for T95082', () => {
+    const endpoint = 'https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement?indexCode=995082'
+    const tracked = returnsBody('TRACKED_TOTAL_RETURN')
+    const row = tracked.rows[0]!
+    row.index_code = 'HUAZHENG'
+    row.benchmark_code = 'T95082'
+    for (const range of ['&startTime=20260616&endTime=20260930', '&startTime=&endTime=']) {
+      row.benchmark_source_url = endpoint + range + '&displayReturnIndex=true'
+      expect(decodeDividendReturns(tracked).rows[0]?.deviation_pp).toBe('1.45')
+    }
+    row.benchmark_source_url = row.benchmark_source_url!.replace('displayReturnIndex=true', 'displayReturnIndex=false')
+    expect(() => decodeDividendReturns(tracked)).toThrow()
+    row.benchmark_source_url = endpoint + '&startTime=&endTime=&displayReturnIndex=true'
+    row.benchmark_code = 'H00015'
+    expect(() => decodeDividendReturns(tracked)).toThrow()
+  })
   it('rejects wrong basis, incomplete available evidence, inconsistent period and duplicate shares', () => {
     const basis = returnsBody(); basis.rows[0]!.benchmark_basis = 'PRICE_RETURN'
     expect(() => decodeDividendReturns(basis)).toThrow()
