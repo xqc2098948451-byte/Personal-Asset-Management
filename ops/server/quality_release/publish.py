@@ -11,6 +11,7 @@ import sys
 import tempfile
 
 import environment as ve
+from artifact_scope import validate_payload, validate_wheel
 import build_support
 from model import ROLES, WAVES, digest, fingerprint, member_name, packed, pin_role, prepare_role, require
 
@@ -330,24 +331,46 @@ def ssh_failure(code, stderr):
     return 'SSH_' + str(code) + ('_' + hints[-1] if hints else '')
 
 
-def remote(lib, path, plan, mode, seal, staged):
-    stdin = None
-    if mode in ('stage','release-stage'):
-        files = {}
-        for n in (*SCRIPTS, 'plan.json', 'payload.zip'):
-            raw = (path/n).read_bytes()
-            expected = ({**plan['scripts'], 'payload.zip':plan['payload']['bytes']}.get(n))
-            require(fingerprint(raw) == expected if expected else digest(raw) == seal, 'LOCAL_STAGE_SEAL')
-            files[n] = base64.b64encode(raw).decode('ascii')
-        if mode == 'stage' and plan.get('venv'):
+def upload_bytes(path, plan, raw_plan, mode):
+    def sealed(relative, expected):
+        file = path / relative
+        require(not file.is_symlink() and file.is_file(), f'LOCAL_STAGE_FILE {relative}')
+        raw = file.read_bytes()
+        require(fingerprint(raw) == expected, f'LOCAL_STAGE_SEAL {relative}')
+        return raw
+
+    def encode(raw):
+        return base64.b64encode(raw).decode('ascii')
+
+    require(set(plan['scripts']) == SCRIPTS, 'LOCAL_STAGE_SCRIPT_SET')
+    scripts = SCRIPTS if mode == 'stage' else {'model.py', 'environment.py', 'inventory.py', 'guarded.py'}
+    files = {name: encode(sealed(name, plan['scripts'][name])) for name in sorted(scripts)}
+    files['plan.json'] = encode(raw_plan)
+    if mode == 'stage':
+        payload = sealed('payload.zip', plan['payload']['bytes'])
+        validate_payload(plan, payload)
+        files['payload.zip'] = encode(payload)
+        if spec := plan.get('venv'):
+            directory = path / 'wheels'
+            require(not directory.is_symlink() and directory.is_dir()
+                    and {file.name for file in directory.iterdir()} == set(spec['wheels']),
+                    'RELEASE_WHEEL_SET')
             wheels = {}
-            for n,pin in plan['venv']['wheels'].items():
-                raw = (path/'wheels'/n).read_bytes()
-                require(fingerprint(raw) == pin, 'WHEEL_UPLOAD_SEAL')
-                wheels[n] = base64.b64encode(raw).decode('ascii')
+            remaining = spec['expanded']
+            for name, pin in sorted(spec['wheels'].items()):
+                require('/' not in member_name(name.replace('+', '-')), 'WHEEL_PATH')
+                raw = sealed('wheels/' + name, pin)
+                remaining -= validate_wheel(name, raw, remaining)
+                wheels[name] = encode(raw)
+            require(wheels and remaining == 0, 'RELEASE_WHEEL_TOTAL')
             files['_wheels'] = wheels
-        stdin = packed(files)
-        require(len(stdin) < 100 * 1024**2, 'STAGE_UPLOAD_LIMIT')
+    result = packed(files)
+    require(len(result) < 100 * 1024**2, 'STAGE_UPLOAD_LIMIT')
+    return result
+
+
+def remote(lib, plan, mode, seal, staged, *, stdin=None):
+    require((stdin is not None) == (mode in ('stage', 'release-stage')), 'MISSING_CHECKED_UPLOAD')
     args = [lib.PYTHON, '-I', '-B', '-c', BOOT, lib.ROOT + '/config/quality-' + plan['release'], mode, seal, staged]
     out = lib.ssh(args, payload=stdin, timeout=1300)
     if out.returncode:
@@ -453,13 +476,20 @@ def sync(coord, plan, staged, path, new):
             coord.update(plan['coord_before']['frontend'])
 
 
-def phase(lib, args):
+def reviewed_plan(args):
     path = args.candidate.resolve()
     raw = (path/'plan.json').read_bytes()
     seal = digest(raw)
     require(args.seal == seal == path.name, 'REVIEWED_PLAN_SEAL')
-    plan = json.loads(raw)
+    return path, raw, seal, json.loads(raw)
+
+
+def phase(lib, args):
+    path, raw, seal, plan = reviewed_plan(args)
     mode = args.action
+    upload = {}
+    if mode in ('stage', 'release-stage'):
+        upload['stdin'] = upload_bytes(path, plan, raw, mode)
     staged, staged_sha = None, '-'
     if mode not in ('stage', 'release-stage'):
         data = (path/'staged.json').read_bytes()
@@ -493,12 +523,12 @@ def phase(lib, args):
     held = lib.COORD.read_bytes()
     require(json.loads(held) == coord, 'COORDINATION_LOST')
     try:
-        result = remote(lib, path, plan, mode, seal, staged_sha)
+        result = remote(lib, plan, mode, seal, staged_sha, **upload)
         if mode == 'stage':
             require(result['roles'] == plan['targets'] and result['plan_sha256'] == seal, 'REMOTE_TARGETS')
             save(path/'staged.json', packed(result))
         if mode in ('apply', 'rollback'):
-            result = remote(lib, path, plan, 'readback-new' if mode == 'apply' else 'readback-old', seal, staged_sha)
+            result = remote(lib, plan, 'readback-new' if mode == 'apply' else 'readback-old', seal, staged_sha)
         if mode in ('apply','rollback','readback-new','readback-old'):
             new = mode in ('apply','readback-new')
             expected = staged['roles'] if new else {k: plan['before']['roles'][k] for k in staged['roles']}
@@ -538,6 +568,9 @@ def main():
     prep.add_argument('--wheels', type=Path, help='Complete hash-verified Linux CPython 3.13 PostgreSQL wheelhouse')
     prep.add_argument('--venv-preimage', type=Path, help='Previously captured original interpreter tree fingerprint')
     actions.add_parser('inspect-venv').add_argument('--path', default=ve.OLD)
+    verify = actions.add_parser('verify-artifacts', help='Check candidate archives locally without SSH')
+    verify.add_argument('candidate', type=Path)
+    verify.add_argument('seal')
     for action in ('stage','preflight','apply','rollback','readback-new','readback-old','release-stage'):
         cmd = actions.add_parser(action)
         cmd.add_argument('candidate', type=Path)
@@ -545,6 +578,12 @@ def main():
         if action not in ('stage', 'release-stage'):
             cmd.add_argument('staged_sha')
     args = parser.parse_args()
+    if args.action == 'verify-artifacts':
+        path, raw, seal, plan = reviewed_plan(args)
+        upload_bytes(path, plan, raw, 'stage')
+        print(json.dumps(dict(plan=seal, payload_members=len(plan['payload']['members']),
+                              wheels=len((plan.get('venv') or {}).get('wheels', {})))))
+        return
     lib, scripts = libraries(args.store)
     if args.action == 'inspect-venv':
         print(json.dumps(current_environment(lib, scripts, args.path)))

@@ -255,8 +255,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 55,
-      "summary": "服务四角色及新解释器已读回，备份四角色保留。免迁移源新读端 6/6 隔离恢复重算通过。PG 日备仍待现行恢复点。",
+      "revision": 56,
+      "summary": "四角色已读回，新读端 6/6 恢复通过，PG 日备待恢复点。上传前查验 ZIP 与 wheel。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -308,8 +308,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 37,
-      "summary": "GitHub 已登记静态与服务两波实际指纹。后续更新先回放台账、核对线上，分波测试并以独立读回登记。",
+      "revision": 38,
+      "summary": "发布先回放台账、核对线上，分波测试与读回。候选可离线校验，上传前阻止测试和演练文件。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -401,6 +401,13 @@
       "summary": "监控区分窗口内外，未恢复故障保留时间，低频按排期。只读投影不补造历史恢复，历史报告沿用原件。",
       "refs": [
         "docs/superpowers/plans/2026-11-10-monitor-today-windows.md"
+      ]
+    },
+    {
+      "id": "owner-prod-package-20261122",
+      "summary": "测试与历史演练独立归档，不上传正式服务器。",
+      "refs": [
+        "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
       ]
     }
   ],
@@ -563,9 +570,9 @@
     "fingerprints_lf_sha256": {
       "backend": "8687ed0c5a9069be79283767cc60cf53b3a5b364a65b73e89be53f92801d0a57",
       "frontend": "a09a7829697bac2f65221c698012e231f4114056e5a869c5aba40da51d66d45a",
-      "tooling": "4389fee4aa59ad691ec8ab31cc634364eb214d78d6f95fd6937baebe9d470111",
+      "tooling": "e96761153b5225085432f345ed3c009428f9e6712f609d585e23a476ca5bac8d",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "2bba5a4282133059cfb497f54c7fd7d59d69e5b2b4fd744b07e12870f334118f"
+      "references": "c2a936782dd6ddc55405b27ed278e10020bbb6df8303a8635090e9700573a48b"
     }
   }
 }

@@ -1,3 +1,5 @@
+> 2026-11-22 正式发布交付范围已确认。正式服务器只接收运行所需的程序和产物，测试与历史演练留在隔离验收环境或归档位置。上传前核对实际包的成员清单。[正式发布的交付范围](../implementation/ROLE-RELEASE-WORKFLOW.md#正式发布的交付范围)
+
 # 2026-10-29 WU042 分阶段试运行 V2（治理候选，待独审发布）
 
 [UDR-013](../decisions/UDR-013-wu042-staged-trial-admission.md) 前瞻替代旧WU042全验收先于起月的冲突条款；目标Product12/Architecture26/Plan23，Frontend4不变。个人备份/最新市场替换按UDR012；正式Gate5/8/9不变。当前40/44、WU042未完成、S/E=null。

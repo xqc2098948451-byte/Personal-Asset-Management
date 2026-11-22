@@ -1,10 +1,13 @@
 """Rehearse the release boundary on synthetic files, with no host or service mutations."""
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
+from zipfile import ZipFile
 
 SRC = Path(__file__).resolve().parents[1] / 'server/quality_release'
 sys.path.insert(0, str(SRC))
@@ -25,6 +28,116 @@ else:
 
 
 class QualityRelease(unittest.TestCase):
+    def upload_candidate(self, root, members, *, ui, patch_source='accounts/facts.py', wheel=None,
+                         wheel_name='example-1.0-py3-none-any.whl'):
+        scripts = {name: (SRC/name).read_bytes() for name in publish.SCRIPTS}
+        patches = [{'source': patch_source, 'member': patch_source, 'body': name,
+                    'new': model.fingerprint(body)} for name, body in members.items() if name.startswith('patch/')]
+        payload = publish.build_support.zip_bytes(members)
+        plan = dict(release='a'*16, scripts={name:model.fingerprint(body) for name, body in scripts.items()},
+                    targets={}, before={}, ui=ui, patches={'web':patches} if patches else {},
+                    payload={'bytes':model.fingerprint(payload),
+                             'members':{name:model.fingerprint(body) for name, body in members.items()}})
+        archive = root/'dependency.whl'
+        if wheel:
+            with ZipFile(archive, 'w') as zipped:
+                for name, body in wheel.items():
+                    zipped.writestr(name, body)
+            plan['venv'] = {'wheels':{wheel_name:model.fingerprint(archive.read_bytes())},
+                            'expanded':sum(map(len, wheel.values()))}
+        raw = model.packed(plan)
+        seal = model.digest(raw)
+        candidate = root/seal
+        candidate.mkdir()
+        for name, body in {**scripts, 'plan.json':raw, 'payload.zip':payload}.items():
+            (candidate/name).write_bytes(body)
+        if wheel:
+            (candidate/'wheels').mkdir()
+            archive.rename(candidate/'wheels'/wheel_name)
+        return candidate, seal
+
+    def test_stage_stops_before_window_or_ssh_for_out_of_scope_artifacts(self):
+        index = 'ui/index.html'
+        asset = 'ui/assets/index-BQ.js'
+        patch_code = b'x = 1\n'
+        patch_member = 'patch/' + model.digest(patch_code)
+        cases = [
+            ('test module', {patch_member:patch_code}, {}, 'accounts/test_facts.py', None, 'test_facts.py'),
+            ('browser test bundle', {index:b'html', 'ui/assets/holding.spec.js':b'export {};'},
+             {'index.html':index, 'assets/holding.spec.js':'ui/assets/holding.spec.js'},
+             'accounts/facts.py', None, 'holding.spec.js'),
+            ('browser test runner config', {index:b'html', 'ui/assets/playwright.config.js':b'export {};'},
+             {'index.html':index, 'assets/playwright.config.js':'ui/assets/playwright.config.js'},
+             'accounts/facts.py', None, 'playwright.config.js'),
+            ('test data', {index:b'html', 'ui/assets/fixtures/gold.json':b'{}'},
+             {'index.html':index, 'assets/fixtures/gold.json':'ui/assets/fixtures/gold.json'},
+             'accounts/facts.py', None, 'fixtures/gold.json'),
+            ('history rehearsal', {index:b'html', 'ui/assets/history-rehearsal-20261113.json':b'{}'},
+             {'index.html':index, 'assets/history-rehearsal-20261113.json':'ui/assets/history-rehearsal-20261113.json'},
+             'accounts/facts.py', None, 'history-rehearsal'),
+            ('unreferenced member', {index:b'html', asset:b'export {};'}, {'index.html':index},
+             'accounts/facts.py', None, 'RELEASE_PAYLOAD_SCOPE'),
+            ('dependency tests', {patch_member:patch_code}, {}, 'accounts/facts.py',
+             {'example/tests/test_core.py':b'assert False'}, 'example/tests/test_core.py'),
+            ('nested archive in a dependency', {patch_member:patch_code}, {}, 'accounts/facts.py',
+             {'example/data/replay.zip':b'data'}, 'example/data/replay.zip'),
+            ('SQLite data with a misleading suffix',
+             {index:b'html', 'ui/assets/state.json':b'SQLite format 3\x00'},
+             {'index.html':index, 'assets/state.json':'ui/assets/state.json'},
+             'accounts/facts.py', None, 'state.json'),
+            ('compressed data with a misleading suffix', {patch_member:patch_code}, {}, 'accounts/facts.py',
+             {'example/state.json':b'\x1f\x8b\x08\x00'}, 'example/state.json'),
+        ]
+        for kind, members, ui, source, wheel, reason in cases:
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as work:
+                candidate, seal = self.upload_candidate(Path(work), members, ui=ui, patch_source=source, wheel=wheel)
+                lib = Mock()
+                lib.coordination.side_effect = AssertionError('touched deployment window before validating package')
+                with self.assertRaisesRegex(ValueError, reason):
+                    publish.phase(lib, SimpleNamespace(candidate=candidate, seal=seal, action='stage'))
+                lib.ssh.assert_not_called()
+
+    def test_verify_artifacts_accepts_runtime_code_assets_and_wheel_offline(self):
+        code = b'def record(): return 1\n'
+        members = {'patch/' + model.digest(code):code, 'ui/index.html':b'<html/>',
+                   'ui/assets/history-report.js':b'export {};'}
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            path, seal = self.upload_candidate(
+                root, members, ui={'index.html':'ui/index.html', 'assets/history-report.js':'ui/assets/history-report.js'},
+                patch_source='config/trial_evidence.py',
+                wheel={'example/__init__.py':b'VERSION = 1\n', 'example/zoneinfo/Etc/GMT+1':b'TZif',
+                       'example-1.0.dist-info/RECORD':b''},
+                wheel_name='example-1.0+runtime-py3-none-any.whl',
+            )
+            proof = subprocess.run(
+                [sys.executable, '-B', str(SRC/'publish.py'), '--store', str(root/'absent'),
+                 'verify-artifacts', str(path), seal], capture_output=True, text=True
+            )
+            self.assertEqual(proof.returncode, 0, proof.stderr)
+            self.assertEqual(json.loads(proof.stdout), {'plan':seal, 'payload_members':3, 'wheels':1})
+
+    def test_artifact_check_accepts_a_dependency_only_wave(self):
+        with tempfile.TemporaryDirectory() as work:
+            candidate, seal = self.upload_candidate(
+                Path(work), {}, ui={}, wheel={'example/__init__.py':b'VERSION = 1\n'},
+            )
+            args = SimpleNamespace(candidate=candidate, seal=seal)
+            path, raw, _, plan = publish.reviewed_plan(args)
+            upload = json.loads(publish.upload_bytes(path, plan, raw, 'stage'))
+            self.assertEqual(list(upload['_wheels']), ['example-1.0-py3-none-any.whl'])
+
+    def test_release_stage_can_reconcile_an_old_candidate_without_reuploading_its_artifacts(self):
+        with tempfile.TemporaryDirectory() as work:
+            candidate, seal = self.upload_candidate(
+                Path(work), {'ui/index.html':b'html'}, ui={'index.html':'ui/index.html'},
+                wheel={'example/tests/test_core.py':b'assert False'},
+            )
+            args = SimpleNamespace(candidate=candidate, seal=seal, action='release-stage')
+            path, raw, _, plan = publish.reviewed_plan(args)
+            files = json.loads(publish.upload_bytes(path, plan, raw, 'release-stage'))
+            self.assertEqual(set(files), {'plan.json', 'model.py', 'environment.py', 'inventory.py', 'guarded.py'})
+
     def test_remote_error_shows_sealed_check_but_drops_arbitrary_messages(self):
         reason = b'ValueError: python_EXIT_1_NATIVE_RISK_ALREADY_IMPORTED.native_risk_overlay.py.17'
         self.assertEqual(publish.ssh_failure(1, reason), 'SSH_1_' + reason.split(b': ')[1].decode())
