@@ -529,10 +529,11 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
     from .fund_return_collection import target_periods
     from .fund_return_parsers import extract_report_pdf
     from .gold_returns import parse_report, parse_report_catalogue
-    from .gold_store import identity_from_report
+    from .gold_store import identity_from_report, verified_summary_for_report
     from .fund_return_models import FundReturnResult
     run = _Run('report', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
     periods = target_periods(slot)
+    summary_texts = {}
     for parent in run.ordered():
         item = run.get(GoldEIDRequest('report', parent))
         if item:
@@ -595,11 +596,13 @@ def run_returns(*, slot, store, guard, write_guard, transport=None):
                     if run.initial:payloads=[p for p in payloads if p['share_code'] in run.initial.activity.codes]
                     for payload in payloads:
                         identity = identity_from_report(payload, text)
-                        if identity is None:
+                        if identity is None and verified_summary_for_report(
+                                payload, text, store.read, at=utc_now(), texts=summary_texts) is None:
                             identity_failed = True
                             run.totals['identity_pending'] += 1
                             continue
-                        run.publish_revision('PROFILE', 'share:' + payload['share_code'], identity, report)
+                        if identity is not None:
+                            run.publish_revision('PROFILE', 'share:' + payload['share_code'], identity, report)
                         run.publish_revision('RETURN', payload['share_code'] + ':' + period, payload, report)
                         run.totals['published'] += 1
                     ok = not identity_failed and any(p['status'] == 'AVAILABLE' for p in payloads)
