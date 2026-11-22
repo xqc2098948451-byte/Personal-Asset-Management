@@ -19,6 +19,7 @@ from .scheduler import (BatchResult, JobOutcome, SchedulerRuntime, _check_contex
 
 IMPLEMENTED_HANDLERS = frozenset(('fund-nav-refresh', 'valuation-risk-refresh'))
 ALL_CONFIRMED_HANDLERS = IMPLEMENTED_HANDLERS | frozenset(('fund-universe-refresh', 'purchase-constraint-refresh', 'bond-quote-refresh', 'bond-contract-refresh'))
+EXECUTION_PROMPT_POLICY = (('NORMAL', 'GREEN'), ('CONSTRAINED', 'YELLOW'), ('SUSPENDED', 'RED'))
 _source_batch = ContextVar('trial_source_batch',default=None)
 
 
@@ -396,6 +397,7 @@ def accepted_input_config(profile, context, *, at):
         valuation_date=at.astimezone(ZoneInfo('Asia/Shanghai')).date(), valuation_at=at,
         observation_ids=tuple(sorted(set(ids), key=str)), data_status=state,data_status_reason=reason,
         nav_disclosure_policy=NOT_ASSESSED,
+        execution_policy=EXECUTION_PROMPT_POLICY,
         expected_generation=generation, expected_market_generation=market_generation,
         **closure_inputs, **bond_inputs, **nav_scope)
 
@@ -407,6 +409,8 @@ def _same_inputs(owner_id, config):
         return False
     run = pointer.assessment.run
     manifest = json.loads(run.input_manifest)
+    if manifest.get('execution_policy', []) != sorted(map(list, config.get('execution_policy', ()))):
+        return False
     if config.get('financial_state_enabled'):
         from pam.accounts.monthly_expenses import POLICY as expense_policy
         if config.get('calculation_closure_enabled') and manifest.get('expense_budget_policy')!=expense_policy:
