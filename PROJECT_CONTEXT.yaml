@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 90,
-      "summary": "红利年报据原件区分期间不足与解析未确认，支持归档自动回放补录。",
+      "revision": 91,
+      "summary": "红利年报仅在红利采集和归档回放启用覆盖校验，区分期间不足、缺份额、转型分段和解析未确认。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -105,7 +105,8 @@
           "docs/evidence/ops-repair-20261117.json",
           "docs/evidence/abc-write-lock-release-20261117.json",
           "docs/evidence/dividend-fee-parser-release-20261117.json",
-          "docs/evidence/dividend-fee-archive-recovery-release-20261117.json"
+          "docs/evidence/dividend-fee-archive-recovery-release-20261117.json",
+          "docs/evidence/dividend-annual-coverage-repair-20261122.json"
         ]
       }
     },
@@ -258,8 +259,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 68,
-      "summary": "修订红利年报期间分类，备份仍按原件回放旧待核验状态。",
+      "revision": 69,
+      "summary": "红利备份按实际原件验证新旧结果，历史原因仅由旧解析复现。试运行发布账本登记读取端回读。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -313,8 +314,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 42,
-      "summary": "金融索引记录红利年报覆盖及实际归档核验入口。",
+      "revision": 43,
+      "summary": "红利年报覆盖规则及逐份原件核验可从项目索引定位。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -566,11 +567,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "6012435f0f969d310e75f566167b8d9e9ab9c9d4176bfc036c801384594f77af",
+      "backend": "602e708450702e613102cc0012be5de34268a299c39fcead159c73ca3c7cdbb6",
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
-      "tooling": "253706fef3b85785362a73b6812020dcb5778e853d5ccebb990604800f72e4fd",
+      "tooling": "f4b44e169ecda3b12d4622312f8a8aa588051557bd08809c3f5893ef81cd9c48",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "106652c452385f08075995f8f049c9cd62eb218a52e248bcdb24485d37286633"
+      "references": "2e998d0d1e549398ce326f86b238c3478c3d86cec2b3c75136dc98a095be232f"
     }
   }
 }
