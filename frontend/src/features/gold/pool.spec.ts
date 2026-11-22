@@ -103,7 +103,8 @@ describe('gold pool readonly contract and presentation', () => {
     expect(cells[2]!.text()).toContain('-0.43 个百分点')
     expect(cells[3]!.text()).toBe('-8.47 个百分点')
     const report = sample.rows.find(row => row.code === '161116')!.comparison.report
-    expect(cells[2]!.get('a').attributes('href')).toBe(report.source!.url)
+    expect(cells[2]!.find('a').exists()).toBe(false)
+    expect(cells[2]!.text()).toContain('期间基准变更')
     expect(cells[2]!.text()).not.toContain(report.benchmark_name)
     expect(w.text()).not.toMatch(/共同基准为上金所|两项偏差单位为百分点/)
     expect(w.get('tbody').text()).not.toContain('查看费率')

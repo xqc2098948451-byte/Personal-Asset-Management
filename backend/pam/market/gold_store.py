@@ -55,9 +55,10 @@ def identity_from_summary(code, text, *, row):
 def identity_from_report(payload, text):
     import re
     from .fund_return_parsers import compact
+    from .gold_returns import normalize_report_layout
     code = payload['share_code']
     identity = catalog()['shares'][code]
-    normalized = compact(text)
+    normalized = compact(normalize_report_layout(text))
     if (payload['parent_code'], payload['share_class'], payload['currency']) != (
             identity['parent_code'], identity['share_class'], 'CNY'):
         return None
@@ -78,43 +79,109 @@ def identity_from_report(payload, text):
             return None
     elif '单位:人民币元' not in normalized:
         return None
+    if not _matches_report_performance(payload, normalized, identity):
+        return None
+    return dict(profile_type='SHARE_IDENTITY', code=code, parent_code=identity['parent_code'],
+        share_class=identity['share_class'], currency='CNY', source_type='REPORT',
+        publication_date=payload['publication_date'], report_period=payload['period'])
+
+
+def _matches_report_performance(payload, normalized, identity, *, named_only=False):
+    import re
+    from .fund_return_parsers import compact
     # A CNY identity note cannot authorize values under an unknown currency
     # heading. Bind the actual six-column row to a reviewed class heading.
     start = re.search(r'([23]\.2)\.1(?:本报告期)?(?:基金)?份额净值增长率', normalized)
     if start is None:
-        return None
+        return False
     end = normalized.find(start[1] + '.2', start.end())
     section = normalized[start.start():end] if end >= 0 else ''
     stages = list(re.finditer('阶段', section))
-    admitted = False
     period_stage = '过去一年' if payload['period'].endswith('Y') else '过去三个月'
     percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?)%'
     for index, stage in enumerate(stages):
         heading = section[max(0, stage.start() - 180):stage.start()]
-        if base:
+        if identity['share_class'] == 'BASE':
             if (len(stages) != 1 or re.fullmatch(
                     r'[23]\.2\.1(?:本报告期)?(?:基金)?份额净值增长率'
                     r'(?:及其与同期业绩比较基准收益率的比较)?(?:人民币|CNY|RMB|[():：/、-])*',
                     section[:stage.start()]) is None):
+                continue
+        elif named_only:
+            if not heading.endswith(compact(identity['share_name'])):
                 continue
         else:
             labels = list(re.finditer(r'(?<![A-Za-z])([ACDEFI])(?![A-Za-z])', heading))
             if not labels or labels[-1][1] != identity['share_class']:
                 continue
             suffix = heading[labels[-1].end():]
-            if re.fullmatch(r'(?:类|份额|人民币|CNY|RMB|[():：/、-])*', suffix) is None:
+            domestic_heading = (identity['group'] != 'gold_qdii' and
+                                heading.endswith(compact(identity['share_name']) + '净值表现'))
+            if not domestic_heading and re.fullmatch(r'(?:类|份额|人民币|CNY|RMB|[():：/、-])*', suffix) is None:
                 continue
         segment = section[stage.end():stages[index + 1].start() if index + 1 < len(stages) else len(section)]
         if payload['status'] != 'AVAILABLE' or any(
                 Decimal(m[1]) == Decimal(payload['nav_return_pct']) and
                 Decimal(m[3]) == Decimal(payload['benchmark_return_pct'])
                 for m in re.finditer(period_stage + percent * 6, segment)):
-            admitted = True
-    if not admitted:
+            return True
+    return False
+
+
+def report_matches_summary_share(payload, text):
+    """Match the report's codes and performance row before checking currency separately."""
+    import re
+    from .fund_return_parsers import compact
+    from .gold_returns import normalize_report_layout
+    shares = catalog()['shares']
+    identity = shares[payload['share_code']]
+    parent = identity['parent_code']
+    if (identity['group'] != 'gold_qdii' or payload['status'] != 'AVAILABLE'
+            or (payload['parent_code'], payload['share_class'], payload['currency']) != (parent, identity['share_class'], 'CNY')):
+        return False
+    normalized = compact(normalize_report_layout(text))
+    # The opening product table establishes code order independently of the return table.
+    header = normalized.split('份额净值增长率', 1)[0][:8000]
+    if re.findall(r'基金主代码:?([0-9]{6})(?![0-9])', header) != [parent]:
+        return False
+    if identity['share_class'] == 'BASE':
+        if '下属分级基金' in header or '下属基金的交易代码' in header:
+            return False
+        trade_codes = re.findall(r'基金交易代码:?([0-9]{6})(?![0-9])', header)
+        if trade_codes not in ([], [parent]) or re.search(r'(?:美元|港币|USD|HKD)计价', header, re.I):
+            return False
+    else:
+        classes = sorted((s['share_class'], c, compact(s['share_name'])) for c, s in shares.items() if s['parent_code'] == parent)
+        if [label for label, _, _ in classes] != ['A', 'C']:
+            return False
+        names = ''.join(re.escape(name) for _, _, name in classes)
+        codes = ''.join(code for _, code, _ in classes)
+        pattern = (r'下属分级基金的基金简称:?' + names + r'(?:下属分级基金(?:的)?场内简称黄金LOF-)?'
+                   r'下属分级基金的交易代码:?' + codes + r'报告期末下属分级基金的份额总额')
+        if header.count('下属分级基金的交易代码') != 1 or re.search(pattern, header) is None:
+            return False
+    return _matches_report_performance(payload, normalized, identity, named_only=True)
+
+
+def verified_summary_for_report(payload, text, read_body, *, at, texts=None):
+    """Corroborate a report's unlabelled currency with an exact earlier official summary."""
+    from django.core.exceptions import ValidationError
+    from .gold_data_models import GoldFundDataRevision
+    if not report_matches_summary_share(payload, text):
         return None
-    return dict(profile_type='SHARE_IDENTITY', code=code, parent_code=identity['parent_code'],
-        share_class=identity['share_class'], currency='CNY', source_type='REPORT',
-        publication_date=payload['publication_date'], report_period=payload['period'])
+    candidates = list(GoldFundDataRevision.objects.filter(kind='PROFILE', key='share:' + payload['share_code'],
+        payload__source_type='SUMMARY', payload__publication_date__lte=payload['publication_date'], observed_at__lte=at,
+        evidence__body__availability='PRESENT').select_related('evidence__body')
+        .order_by('-payload__publication_date', '-observed_at', '-id')[:2])
+    if not candidates or (len(candidates) > 1 and candidates[0].payload['publication_date'] == candidates[1].payload['publication_date']
+                          and candidates[0].payload != candidates[1].payload):
+        return None
+    summary = candidates[0]
+    try:
+        replay_revision(summary, read_body, texts=texts)
+    except (ValidationError, ValueError, KeyError, TypeError, OSError):
+        return None
+    return summary
 
 
 def currency_verified(code, *, at):
@@ -235,12 +302,17 @@ def validate_revision(row):
         raise ValueError('GOLD_REVISION_HASH')
 
 
-def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=lambda: None):
-    from pam.core.transactions import run_short_write
+def prepare_revision(kind, key, payload, evidence, *, observed_at):
     from .gold_data_models import GoldFundDataRevision
     row = GoldFundDataRevision(kind=kind, key=key, payload=payload, evidence=evidence, observed_at=observed_at)
     row.payload_hash = _event_hash(row)
     row.clean()
+    return row
+
+
+def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=lambda: None):
+    from pam.core.transactions import run_short_write
+    row = prepare_revision(kind, key, payload, evidence, observed_at=observed_at)
     def save():
         write_guard()
         existing = latest_revision(kind, key, observed_at)

@@ -72,7 +72,7 @@ test('gold pool bounded desktop/mobile reading, filtering, fee detail and period
     await expect(pool.locator('tbody tr')).toHaveCount(1)
     const row = sample.rows.find(item => item.code === '007976')!
     await expect(pool.locator('tbody')).not.toContainText(row.comparison.report.benchmark_name!)
-    await expect(pool.getByRole('link', { name: '报告原文' })).toHaveAttribute('href', row.comparison.report.source!.url)
+    await expect(pool.getByRole('link', { name: '报告原文' })).toHaveCount(0)
     await expect(pool.locator('tbody td.numeric').last()).toHaveText('-8.50 个百分点')
     await expect(pool.getByRole('button', { name: '查看费率' })).toHaveCount(0)
     await pool.scrollIntoViewIfNeeded()

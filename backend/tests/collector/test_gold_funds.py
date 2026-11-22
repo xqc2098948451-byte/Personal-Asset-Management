@@ -177,6 +177,27 @@ def test_report_wrong_full_period_dates_cannot_be_accepted():
                                                     '本报告期自 2026 年 8 月 1 日起至 9 月 30 日止'), publication_date='2026-10-27')
 
 
+@pytest.mark.parametrize(('parent', 'codes', 'a_name', 'c_name', 'title', 'before_section', 'suffix'), [
+    ('009198', ('009198', '021740'), '前海开源黄金ETF联接A', '前海开源黄金ETF联接C',
+     '2026年第3季度报告', '\f\n前海开源黄金ETF联接基金2026年第3季度报告\n5\n', ''),
+    ('009504', ('009504', '009505'), '富国上海金ETF联接A', '富国上海金ETF联接C',
+     '二 0 二六年第 3 季度报告', '\n', ''),
+    ('014661', ('014661', '014662'), '天弘上海金ETF发起联接A', '天弘上海金ETF发起联接C',
+     '2026年第3季度报告', '\n', '净值表现'),
+], ids=['section-after-page-number', 'chinese-year', 'domestic-share-heading'])
+def test_gold_replays_verified_domestic_report_layouts(parent, codes, a_name, c_name, title, before_section, suffix):
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import identity_from_report
+    text = (f'{a_name} {title} 基金主代码 {parent} 下属分级基金的交易代码 {codes[0]} {codes[1]} '
+        f'本报告期自2026年7月1日起至9月30日止 单位：人民币元 {before_section}'
+        f'3.2.1基金份额净值增长率 {a_name}{suffix}\n阶段 过去三个月 3.16% 1.27% 3.26% 1.27% -0.10% 0.00% '
+        f'{c_name}{suffix}\n阶段 过去三个月 3.08% 1.27% 3.26% 1.27% -0.18% 0.00% 3.2.2其他')
+    rows = parse_report(parent, '2026Q3', text, publication_date='2026-10-27')
+    assert {r['share_code']: r['deviation_pp'] for r in rows} == {codes[0]: '-0.1', codes[1]: '-0.18'}
+    assert all(identity_from_report(r, text) is not None for r in rows)
+    assert all(identity_from_report(r, text.replace('人民币元', '美元')) is None for r in rows)
+
+
 def test_history_endpoint_requires_whole_range_and_latest_valid_close():
     from pam.market.gold_returns import parse_history_endpoint
     body = ('<table><tr><th>日期</th><th>合约</th><th>开盘价</th><th>最高价</th><th>最低价</th><th>收盘价</th></tr>'
