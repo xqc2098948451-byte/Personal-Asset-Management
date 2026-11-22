@@ -84,6 +84,12 @@ def read_inventory(lib, scripts, path=None):
     return live, coord
 
 
+def static_parent(lib, baseline_ui, live_ui, coord):
+    expected = {'root':lib.ROOT + '/releases/' + baseline_ui['release'], 'members':baseline_ui['members']}
+    require(live_ui == expected and coord['frontend_index_sha256'] == expected['members']['index.html']['sha256']
+            and coord['frontend_source_commit'] == baseline_ui['source_commit'], 'STATIC_BASELINE_PREIMAGE')
+
+
 def build_roles(lib, baseline, live, changes, placements, wave, base, source, release, venv=None):
     targets, data, patches = {}, {}, {}
     for role in ROLES:
@@ -157,6 +163,7 @@ def prepare(lib, scripts, args):
     from release_baselines import current
     baseline = current()
     live, coord = read_inventory(lib, scripts, args.inventory)
+    static_parent(lib, baseline.ui, live['ui'], coord)
     changes = files_changed(lib, args.base, args.source)
     overrides = json.loads(args.mapping.read_bytes()) if args.mapping else {}
     require(set(overrides) <= set(changes), 'UNUSED_ROLE_MAPPING')
@@ -358,6 +365,11 @@ def coord_side(lib, coord, plan, staged, new):
         if 'Caddyfile' in staged['configuration']:
             expected['caddy']['sha256'] = staged['configuration']['Caddyfile']['after']
     lib.role_pins(expected, coord)
+    require(coord['frontend_index_sha256'] == expected['ui']['members']['index.html']['sha256'],
+            'COORD_UI_INDEX')
+    if not new or not plan['ui']:
+        require(all(coord.get(k) == v for k,v in plan['coord_before']['frontend'].items()),
+                'COORD_FRONTEND_PREIMAGE')
     manual = coord['current_role_runtime']['manual_restore_check']
     backup = expected['roles']['backup']
     require((manual['release_root'], manual['manifest_sha256']) == (backup['root'], backup['sha256']), 'MANUAL_PIN')

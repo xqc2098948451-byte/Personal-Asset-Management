@@ -24,6 +24,22 @@ else:
 
 
 class QualityRelease(unittest.TestCase):
+    def test_static_requires_complete_baseline_even_if_index_and_root_still_match(self):
+        from copy import deepcopy
+        members = {'index.html':model.fingerprint(b'old'), 'assets/legacy.js':model.fingerprint(b'app')}
+        baseline = {'release':'ui-old','source_commit':'e'*40,'members':members}
+        live = {'root':'/trial/releases/ui-old','members':deepcopy(members)}
+        coord = {'frontend_index_sha256':members['index.html']['sha256'], 'frontend_source_commit':'e'*40}
+        lib = Mock(ROOT='/trial')
+        publish.static_parent(lib, baseline, live, coord)
+        for name, value in [('assets/legacy.js', model.fingerprint(b'other')), ('assets/new.js',model.fingerprint(b'extra'))]:
+            changed = deepcopy(live)
+            changed['members'][name] = value
+            with self.assertRaisesRegex(ValueError,'STATIC_BASELINE_PREIMAGE'):
+                publish.static_parent(lib, baseline, changed, coord)
+        with self.assertRaisesRegex(ValueError,'STATIC_BASELINE_PREIMAGE'):
+            publish.static_parent(lib, baseline, live, {**coord,'frontend_index_sha256':'0'*64})
+
     def test_code_wave_clones_its_parent_preserves_unrelated_and_rejects_drift(self):
         old = {'root':'/a/site-1111111111111111-code', 'sha256':'a'*64}
         files = {'runtime.py':b"PIN='1111111111111111'\ndef verify(expected):pass\n",
