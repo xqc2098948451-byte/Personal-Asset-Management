@@ -1,0 +1,46 @@
+{
+  "scope": "NONPRODUCTION_TRIAL",
+  "timezone": "Asia/Shanghai",
+  "pr": "https://github.com/xqc2098948451-byte/Personal-Asset-Management/pull/5",
+  "baseline": {
+    "commit": "20ba6fb0da0d12da666168ae08d63fa93d5efa1e",
+    "roles": 8,
+    "original_static_files": 15,
+    "reconstructed_software_files": 2748,
+    "verified_in_independent_github_clone": true
+  },
+  "frontend": {
+    "source": "3a51229329b0d3a9f403a9aba9e73a27deba3367",
+    "phase": "PUBLISHED_AND_READ_BACK",
+    "plan_sha256": "93a4605c2d7af6a653377dc4cc01bd8b24f165094d25ef77403c982b4ff9bf32",
+    "staged_sha256": "5d746c60f335d9e661c8acdf64528df5e32e19b8d0cd0e3b45903d6ea81faadb",
+    "static_files_verified_over_https": 17,
+    "external_alive": 200,
+    "anonymous_protected_endpoints": [
+      403,
+      403,
+      403
+    ],
+    "field_readback": "2026-11-22T10:02:33+08:00"
+  },
+  "archive_compatibility": {
+    "baseline_backup_roles_unchanged": true,
+    "reader_first": "Old closure validation expects one account revision reference per cash event. A checkpoint with fewer references requires a reader upgrade before enabling the new writer.",
+    "new_format_candidate": "959d06941f5910472e34236af0aded4a6e83ae3f"
+  },
+  "database": {
+    "accounts_0020_source": "849acdfaf4bef3aa8fbcf28247c2562f1f0a152e",
+    "sqlite_old_new_restore": true,
+    "isolated_postgresql_major": 16,
+    "native_guards_checked": 691,
+    "live_migration": "DEFERRED_BY_OWNER_PENDING_CURRENT_RESTORE_POINT"
+  },
+  "backup": {
+    "postgresql_daily_20261122": "FAILED_PRIVATE_PEAK_CAPACITY",
+    "latest_verified_encrypted_pair": "2026-11-13",
+    "ciphertext_digests_rechecked": "2026-11-22",
+    "remote_recovery_proof": "PENDING",
+    "owner": "parallel backup workstream"
+  },
+  "release_workflow": "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
+}

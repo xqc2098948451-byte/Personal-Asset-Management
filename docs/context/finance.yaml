@@ -66,10 +66,11 @@
     {
       "id": "goal-net-assets",
       "status": "IMPLEMENTED",
-      "summary": "新PERSONAL_FINANCIAL_STATE_V1捕获按总资产减未偿本金计算目标；未知本金不当零，负完成度保留，负净资产不套资产复利路径。旧捕获保持原含义，已发布；真实用户流程仍待验。",
+      "summary": "新PERSONAL_FINANCIAL_STATE_V1捕获按总资产减未偿本金计算目标；未知本金不当零，负完成度保留，负净资产不套资产复利路径。旧捕获保持原含义，已发布；真实用户流程仍待验。 0020 已隔离验证未来资料日追加纠正与预算恢复，试运行数据库待新恢复点后迁移。",
       "refs": [
         "backend/pam/calculation/goals.py",
-        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md"
+        "docs/superpowers/specs/2026-11-08-liability-cashflow-coverage-design.md",
+        "backend/pam/accounts/migrations/0020_financial_date_correction.py"
       ]
     },
     {
