@@ -99,8 +99,17 @@ def _matches_report_performance(payload, normalized, identity, *, named_only=Fal
     stages = list(re.finditer('阶段', section))
     period_stage = '过去一年' if payload['period'].endswith('Y') else '过去三个月'
     percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?)%'
+    page_header = None
+    if payload['period'].endswith('Y') and identity['group'] != 'gold_qdii':
+        fund_name = compact(catalog()['parents'][identity['parent_code']]['name'])
+        title = re.escape(f"{fund_name}{payload['period'][:4]}年年度报告")
+        share_name = re.escape(compact(identity['share_name']))
+        page_header = re.compile(rf'({share_name}:?){title}第[1-9][0-9]{{0,2}}页共[1-9][0-9]{{0,2}}页$')
     for index, stage in enumerate(stages):
         heading = section[max(0, stage.start() - 180):stage.start()]
+        if page_header is not None:
+            # A continued table can place the next page's running header between the share label and 阶段.
+            heading = page_header.sub(r'\1', heading)
         if named_only and re.search(r'美元|美钞|美汇|港币|港元|欧元|英镑|日元|外币|外汇|USD|HKD|EUR|GBP|JPY|CAD|AUD|SGD|CHF|NZD',
                                     heading, re.I):
             continue
