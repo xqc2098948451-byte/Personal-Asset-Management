@@ -149,7 +149,8 @@
         "backend/pam/market/gold_store.py",
         "backend/pam/history/period_review.py",
         "docs/evidence/nine-pages-v12-20261121.json",
-        "docs/superpowers/plans/2026-11-22-dividend-archived-reports.md"
+        "docs/superpowers/plans/2026-11-22-dividend-archived-reports.md",
+        "docs/evidence/dividend-archive-report-release-20261122.json"
       ]
     },
     {
@@ -163,7 +164,8 @@
         "docs/evidence/dividend-fee-v3-release-20261115.json",
         "docs/evidence/dividend-fee-parser-release-20261117.json",
         "docs/evidence/dividend-fees-20261121.json",
-        "docs/superpowers/plans/2026-11-22-dividend-archived-reports.md"
+        "docs/superpowers/plans/2026-11-22-dividend-archived-reports.md",
+        "docs/evidence/dividend-archive-report-release-20261122.json"
       ]
     },
     {

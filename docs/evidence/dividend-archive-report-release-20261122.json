@@ -1,0 +1,1701 @@
+{
+  "2025Y": {
+    "common": {
+      "OFFICIAL_REPORT_NOT_COLLECTED": 149
+    },
+    "fund_report_catalogue_entries": 56,
+    "fund_report_originals": 0,
+    "tracked": {
+      "OFFICIAL_REPORT_NOT_COLLECTED": 149
+    }
+  },
+  "2026Q3": {
+    "archived_report_files": 64,
+    "common": {
+      "AVAILABLE": 143,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 6
+    },
+    "report_exclusions": {
+      "027747": {
+        "archive_catalogue_sha256": "ca167200b96d77e8d8d0ed70d4d85bf19748a299cc1d532acedcd2e3d1cf1d3a",
+        "fund_contract_effective_date": "2026-08-04",
+        "status": "PENDING"
+      },
+      "027748": {
+        "archive_catalogue_sha256": "ca167200b96d77e8d8d0ed70d4d85bf19748a299cc1d532acedcd2e3d1cf1d3a",
+        "fund_contract_effective_date": "2026-08-04",
+        "status": "PENDING"
+      },
+      "028257": {
+        "archive_catalogue_sha256": "e1909cc9964f171e6b18eb96f24ca40c3e931e22526859ce0b249e81eda5fd3f",
+        "fund_contract_effective_date": "2026-09-23",
+        "status": "PENDING"
+      },
+      "028258": {
+        "archive_catalogue_sha256": "e1909cc9964f171e6b18eb96f24ca40c3e931e22526859ce0b249e81eda5fd3f",
+        "fund_contract_effective_date": "2026-09-23",
+        "status": "PENDING"
+      },
+      "029088": {
+        "archive_catalogue_sha256": "0c3741f7f159f2b9f5b7abd0f36eb60ab218dae505b44385b891d6845b02611d",
+        "fund_contract_effective_date": "2026-10-30",
+        "status": "PENDING"
+      },
+      "029089": {
+        "archive_catalogue_sha256": "0c3741f7f159f2b9f5b7abd0f36eb60ab218dae505b44385b891d6845b02611d",
+        "fund_contract_effective_date": "2026-10-30",
+        "status": "PENDING"
+      }
+    },
+    "tracked": {
+      "AVAILABLE": 30,
+      "BENCHMARK_CURRENCY_PENDING": 6,
+      "BENCHMARK_HISTORY_PENDING": 5,
+      "BENCHMARK_IDENTITY_PENDING": 2,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 6,
+      "TOTAL_RETURN_HISTORY_NOT_COLLECTED": 100
+    },
+    "verified_shares": {
+      "005125": {
+        "fund_return_pct": "7.28",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.8785168793406779676802560097754605764",
+        "report_pdf_sha256": "e13af04e5380a1ed7bae23b04fb383aaf64d2c03b9431091c8ce4c4a62f4b9f6",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601953",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_HISTORY_PENDING"
+      },
+      "005561": {
+        "fund_return_pct": "11.28",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "0.1214831206593220323197439902245394236",
+        "report_pdf_sha256": "00145b091a5c84dd00fcb10b3220052371bb5d55541242145e97d1c99e100538",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597353",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "005562": {
+        "fund_return_pct": "11.22",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "0.0614831206593220323197439902245394236",
+        "report_pdf_sha256": "00145b091a5c84dd00fcb10b3220052371bb5d55541242145e97d1c99e100538",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597353",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "007466": {
+        "fund_return_pct": "11.25",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.0914831206593220323197439902245394236",
+        "report_pdf_sha256": "ce4dfc173483b091d6596a3d958e84066e0f250e98ae9458492b52b9e90c608e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610134",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "007467": {
+        "fund_return_pct": "11.18",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.0214831206593220323197439902245394236",
+        "report_pdf_sha256": "ce4dfc173483b091d6596a3d958e84066e0f250e98ae9458492b52b9e90c608e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610134",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "007605": {
+        "fund_return_pct": "11.01",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.1485168793406779676802560097754605764",
+        "report_pdf_sha256": "586a82cf22eccc934593e152e174de242f4fa4e95892c890113355cde0719e7e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1607631",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "007606": {
+        "fund_return_pct": "10.89",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.2685168793406779676802560097754605764",
+        "report_pdf_sha256": "586a82cf22eccc934593e152e174de242f4fa4e95892c890113355cde0719e7e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1607631",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "007671": {
+        "fund_return_pct": "4.22",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "-6.9385168793406779676802560097754605764",
+        "report_pdf_sha256": "8901a03f7e1dd5398af08c91ed1e88f161d3e8996b099c035f8438f3e3bae163",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1599159",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "007672": {
+        "fund_return_pct": "4.12",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "-7.0385168793406779676802560097754605764",
+        "report_pdf_sha256": "8901a03f7e1dd5398af08c91ed1e88f161d3e8996b099c035f8438f3e3bae163",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1599159",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "007801": {
+        "fund_return_pct": "10.34",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.8185168793406779676802560097754605764",
+        "report_pdf_sha256": "4edb4b24c8bd2d504ba8aec34d33444a445536fb929c27d6d8db3326bfa5280d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608518",
+        "tracked_deviation_pp": "-0.8185168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "008114": {
+        "fund_return_pct": "8.09",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.0685168793406779676802560097754605764",
+        "report_pdf_sha256": "1a781ddc3f8f662aa101060babdae08d181b221fb85bb3bb3174716300109f26",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601214",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "008115": {
+        "fund_return_pct": "8.04",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.1185168793406779676802560097754605764",
+        "report_pdf_sha256": "1a781ddc3f8f662aa101060babdae08d181b221fb85bb3bb3174716300109f26",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601214",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "008163": {
+        "fund_return_pct": "9.05",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.1085168793406779676802560097754605764",
+        "report_pdf_sha256": "2853b5e4965ebdf7adc012a74a821f0fbc5cc85b62602ba941648cb3bfcf6088",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1611928",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_HISTORY_PENDING"
+      },
+      "008164": {
+        "fund_return_pct": "8.93",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.2285168793406779676802560097754605764",
+        "report_pdf_sha256": "2853b5e4965ebdf7adc012a74a821f0fbc5cc85b62602ba941648cb3bfcf6088",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1611928",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_HISTORY_PENDING"
+      },
+      "009051": {
+        "fund_return_pct": "10.36",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.7985168793406779676802560097754605764",
+        "report_pdf_sha256": "d59f85a5e275c4dd55169adbc304dcab92293ec30211b8dbec2241ffc68bc19d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608323",
+        "tracked_deviation_pp": "-0.7985168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "009052": {
+        "fund_return_pct": "10.33",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.8285168793406779676802560097754605764",
+        "report_pdf_sha256": "d59f85a5e275c4dd55169adbc304dcab92293ec30211b8dbec2241ffc68bc19d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608323",
+        "tracked_deviation_pp": "-0.8285168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "012643": {
+        "fund_return_pct": "10.35",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.8085168793406779676802560097754605764",
+        "report_pdf_sha256": "ee0b8696c8ce0e2fe283324b3c924ae26d74de524c7af7dd6222898187657f9b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1602373",
+        "tracked_deviation_pp": "-0.8085168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "012644": {
+        "fund_return_pct": "10.32",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.8385168793406779676802560097754605764",
+        "report_pdf_sha256": "ee0b8696c8ce0e2fe283324b3c924ae26d74de524c7af7dd6222898187657f9b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1602373",
+        "tracked_deviation_pp": "-0.8385168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "012712": {
+        "fund_return_pct": "13.78",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "2.6214831206593220323197439902245394236",
+        "report_pdf_sha256": "d95355e8facaac444c0d47a72f159a04a581d1c8010e9c300fcff3c31378f388",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1599069",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "012713": {
+        "fund_return_pct": "13.69",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "2.5314831206593220323197439902245394236",
+        "report_pdf_sha256": "d95355e8facaac444c0d47a72f159a04a581d1c8010e9c300fcff3c31378f388",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1599069",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "012761": {
+        "fund_return_pct": "14.78",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "3.6214831206593220323197439902245394236",
+        "report_pdf_sha256": "771316a3cc642af6fa39ea8a00b867bcad3d3a004f4ca0ae980e6ecb73971293",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609955",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_CURRENCY_PENDING"
+      },
+      "012762": {
+        "fund_return_pct": "14.73",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "3.5714831206593220323197439902245394236",
+        "report_pdf_sha256": "771316a3cc642af6fa39ea8a00b867bcad3d3a004f4ca0ae980e6ecb73971293",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609955",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_CURRENCY_PENDING"
+      },
+      "015558": {
+        "fund_return_pct": "9.78",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.3785168793406779676802560097754605764",
+        "report_pdf_sha256": "21136430417b399c258b350c6f4f90573776715abecdcaf2bc98e318187dc62e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1603696",
+        "tracked_deviation_pp": "-1.3785168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "016128": {
+        "fund_return_pct": "7.98",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.1785168793406779676802560097754605764",
+        "report_pdf_sha256": "9e27d237a7931ac14dc4ee03b54a0c84008943d3ca2ba8855b0236a51f535da6",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1607027",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "016129": {
+        "fund_return_pct": "7.96",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.1985168793406779676802560097754605764",
+        "report_pdf_sha256": "9e27d237a7931ac14dc4ee03b54a0c84008943d3ca2ba8855b0236a51f535da6",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1607027",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "016363": {
+        "fund_return_pct": "10.23",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.9285168793406779676802560097754605764",
+        "report_pdf_sha256": "ee0b8696c8ce0e2fe283324b3c924ae26d74de524c7af7dd6222898187657f9b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1602373",
+        "tracked_deviation_pp": "-0.9285168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "016440": {
+        "fund_return_pct": "0.24",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-10.9185168793406779676802560097754605764",
+        "report_pdf_sha256": "e5040c559426d0f753e059b614743c37239643dc6c16aac9b560c799df9651b4",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1605557",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "016441": {
+        "fund_return_pct": "0.16",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-10.9985168793406779676802560097754605764",
+        "report_pdf_sha256": "e5040c559426d0f753e059b614743c37239643dc6c16aac9b560c799df9651b4",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1605557",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "019853": {
+        "fund_return_pct": "8.15",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.0085168793406779676802560097754605764",
+        "report_pdf_sha256": "223fd4b0fde438e6e7b6d4d3bde8090ccfd5d87fd01fcfacc75c46a54471e7bd",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600807",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "019854": {
+        "fund_return_pct": "8.10",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.0585168793406779676802560097754605764",
+        "report_pdf_sha256": "223fd4b0fde438e6e7b6d4d3bde8090ccfd5d87fd01fcfacc75c46a54471e7bd",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600807",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "019911": {
+        "fund_return_pct": "11.26",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.1014831206593220323197439902245394236",
+        "report_pdf_sha256": "58b8a07705f20b2fe1f95b3ad302ef72bc9e49e7c09c7b4e4d04a0340e85985b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604511",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "019912": {
+        "fund_return_pct": "11.18",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.0214831206593220323197439902245394236",
+        "report_pdf_sha256": "58b8a07705f20b2fe1f95b3ad302ef72bc9e49e7c09c7b4e4d04a0340e85985b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604511",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020115": {
+        "fund_return_pct": "11.66",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "0.5014831206593220323197439902245394236",
+        "report_pdf_sha256": "b0bc99713009de8b1a7f94117693902d916e356ce8ab4592afb1306aede0dffb",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600037",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020116": {
+        "fund_return_pct": "11.55",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "0.3914831206593220323197439902245394236",
+        "report_pdf_sha256": "b0bc99713009de8b1a7f94117693902d916e356ce8ab4592afb1306aede0dffb",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600037",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020120": {
+        "fund_return_pct": "5.75",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-5.4085168793406779676802560097754605764",
+        "report_pdf_sha256": "a9c644f1aa81f3672648c45b61169720d93a2e69df6c583956b8f2023602cd89",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1607123",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_IDENTITY_PENDING"
+      },
+      "020121": {
+        "fund_return_pct": "5.69",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-5.4685168793406779676802560097754605764",
+        "report_pdf_sha256": "a9c644f1aa81f3672648c45b61169720d93a2e69df6c583956b8f2023602cd89",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1607123",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_IDENTITY_PENDING"
+      },
+      "020156": {
+        "fund_return_pct": "8.17",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.9885168793406779676802560097754605764",
+        "report_pdf_sha256": "4b9540db594515b283a49ea86d05940f845bfb635ee0067b4619397c86256413",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1605669",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020157": {
+        "fund_return_pct": "8.10",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.0585168793406779676802560097754605764",
+        "report_pdf_sha256": "4b9540db594515b283a49ea86d05940f845bfb635ee0067b4619397c86256413",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1605669",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020195": {
+        "fund_return_pct": "10.28",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.8785168793406779676802560097754605764",
+        "report_pdf_sha256": "0c80b74e90000df443437cfbb04d32cb11f401dab8a8a7700904c2920daf575e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1602634",
+        "tracked_deviation_pp": "-0.8785168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "020196": {
+        "fund_return_pct": "10.22",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.9385168793406779676802560097754605764",
+        "report_pdf_sha256": "0c80b74e90000df443437cfbb04d32cb11f401dab8a8a7700904c2920daf575e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1602634",
+        "tracked_deviation_pp": "-0.9385168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "020250": {
+        "fund_return_pct": "8.35",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.8085168793406779676802560097754605764",
+        "report_pdf_sha256": "4def43bc74ef4b6a91925a05b3a4798dc98b277cd0e23493c2794b29ad192915",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604014",
+        "tracked_deviation_pp": "-1.0329986661379285482533616929233209561",
+        "tracked_reason": null
+      },
+      "020251": {
+        "fund_return_pct": "8.43",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.7285168793406779676802560097754605764",
+        "report_pdf_sha256": "4def43bc74ef4b6a91925a05b3a4798dc98b277cd0e23493c2794b29ad192915",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604014",
+        "tracked_deviation_pp": "-0.9529986661379285482533616929233209561",
+        "tracked_reason": null
+      },
+      "020456": {
+        "fund_return_pct": "10.87",
+        "published_on": "2026-10-20",
+        "relative_return_pp": "-0.2885168793406779676802560097754605764",
+        "report_pdf_sha256": "a4babc82a1ecfc51e3affb0ef8250ea0ba7a8864bd668c967930cb34a6432f3b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1595368",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020457": {
+        "fund_return_pct": "10.76",
+        "published_on": "2026-10-20",
+        "relative_return_pp": "-0.3985168793406779676802560097754605764",
+        "report_pdf_sha256": "a4babc82a1ecfc51e3affb0ef8250ea0ba7a8864bd668c967930cb34a6432f3b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1595368",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020461": {
+        "fund_return_pct": "10.52",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.6385168793406779676802560097754605764",
+        "report_pdf_sha256": "e4ab43a924dd3ce1a128ba28574216bfdd6540a35ec76aa0997ac61f66ab82fa",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1605139",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020462": {
+        "fund_return_pct": "10.44",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.7185168793406779676802560097754605764",
+        "report_pdf_sha256": "e4ab43a924dd3ce1a128ba28574216bfdd6540a35ec76aa0997ac61f66ab82fa",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1605139",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020466": {
+        "fund_return_pct": "15.66",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "4.5014831206593220323197439902245394236",
+        "report_pdf_sha256": "e3990e08dbf410d69bdca015d93fabb28fe62daa06cc5bf5b8ec53ed4d1f4478",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610143",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020467": {
+        "fund_return_pct": "15.58",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "4.4214831206593220323197439902245394236",
+        "report_pdf_sha256": "e3990e08dbf410d69bdca015d93fabb28fe62daa06cc5bf5b8ec53ed4d1f4478",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610143",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020602": {
+        "fund_return_pct": "11.42",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.2614831206593220323197439902245394236",
+        "report_pdf_sha256": "e885685fe09b7f18980fdfe41630fe89855833171cfc9297990ad38e1d99ce60",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609346",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020603": {
+        "fund_return_pct": "11.34",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.1814831206593220323197439902245394236",
+        "report_pdf_sha256": "e885685fe09b7f18980fdfe41630fe89855833171cfc9297990ad38e1d99ce60",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609346",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020617": {
+        "fund_return_pct": "7.37",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.7885168793406779676802560097754605764",
+        "report_pdf_sha256": "22c9080d67981dde644e85ad87468d8f4465ef68e2d231798e48a8fabbea65d7",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608947",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_CURRENCY_PENDING"
+      },
+      "020618": {
+        "fund_return_pct": "7.29",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.8685168793406779676802560097754605764",
+        "report_pdf_sha256": "22c9080d67981dde644e85ad87468d8f4465ef68e2d231798e48a8fabbea65d7",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608947",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_CURRENCY_PENDING"
+      },
+      "020672": {
+        "fund_return_pct": "8.99",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.1685168793406779676802560097754605764",
+        "report_pdf_sha256": "508a1bd53fb7638ed843d46a53785de88a3778192706d52fa52bd7c61548de93",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610668",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "020673": {
+        "fund_return_pct": "8.90",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.2585168793406779676802560097754605764",
+        "report_pdf_sha256": "508a1bd53fb7638ed843d46a53785de88a3778192706d52fa52bd7c61548de93",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610668",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021056": {
+        "fund_return_pct": "9.04",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.1185168793406779676802560097754605764",
+        "report_pdf_sha256": "2853b5e4965ebdf7adc012a74a821f0fbc5cc85b62602ba941648cb3bfcf6088",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1611928",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_HISTORY_PENDING"
+      },
+      "021099": {
+        "fund_return_pct": "10.54",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.6185168793406779676802560097754605764",
+        "report_pdf_sha256": "1cefa75328a952a7a5194c584750fef5a6cb09b9b810c38b1ba51aeee5dc5663",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600859",
+        "tracked_deviation_pp": "-0.6185168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "021100": {
+        "fund_return_pct": "10.50",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.6585168793406779676802560097754605764",
+        "report_pdf_sha256": "1cefa75328a952a7a5194c584750fef5a6cb09b9b810c38b1ba51aeee5dc5663",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600859",
+        "tracked_deviation_pp": "-0.6585168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "021243": {
+        "fund_return_pct": "15.11",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "3.9514831206593220323197439902245394236",
+        "report_pdf_sha256": "9a697a39944fd9fab3a6eec2fb293dd202a5fc9202234164312e6fc5fe6be16f",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1611475",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021244": {
+        "fund_return_pct": "15.05",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "3.8914831206593220323197439902245394236",
+        "report_pdf_sha256": "9a697a39944fd9fab3a6eec2fb293dd202a5fc9202234164312e6fc5fe6be16f",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1611475",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021375": {
+        "fund_return_pct": "8.07",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.0885168793406779676802560097754605764",
+        "report_pdf_sha256": "d06ea19eee07e7e118f6fc32682d0d7df8991300f0eda677dc807b9bbdcafda0",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610310",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021376": {
+        "fund_return_pct": "8.00",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.1585168793406779676802560097754605764",
+        "report_pdf_sha256": "d06ea19eee07e7e118f6fc32682d0d7df8991300f0eda677dc807b9bbdcafda0",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610310",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021388": {
+        "fund_return_pct": "7.96",
+        "published_on": "2026-10-24",
+        "relative_return_pp": "-3.1985168793406779676802560097754605764",
+        "report_pdf_sha256": "65b2fb616ad4a1f60951af9248f5e2af2177e740aea7bf5b11344a038ac6ca49",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597966",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021389": {
+        "fund_return_pct": "7.88",
+        "published_on": "2026-10-24",
+        "relative_return_pp": "-3.2785168793406779676802560097754605764",
+        "report_pdf_sha256": "65b2fb616ad4a1f60951af9248f5e2af2177e740aea7bf5b11344a038ac6ca49",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597966",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021399": {
+        "fund_return_pct": "10.83",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.3285168793406779676802560097754605764",
+        "report_pdf_sha256": "e3845e7f1578a02f80dad80be910d8e3dd28df991c7a7574a5a88819f59f6f7e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600423",
+        "tracked_deviation_pp": "-0.3285168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "021400": {
+        "fund_return_pct": "10.74",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.4185168793406779676802560097754605764",
+        "report_pdf_sha256": "e3845e7f1578a02f80dad80be910d8e3dd28df991c7a7574a5a88819f59f6f7e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600423",
+        "tracked_deviation_pp": "-0.4185168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "021415": {
+        "fund_return_pct": "11.65",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "0.4914831206593220323197439902245394236",
+        "report_pdf_sha256": "a64b759e3acfca7b8d32f1790b2d2f9b0ab4b833c6df395789f104ad308ace9d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597448",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021418": {
+        "fund_return_pct": "11.61",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "0.4514831206593220323197439902245394236",
+        "report_pdf_sha256": "a64b759e3acfca7b8d32f1790b2d2f9b0ab4b833c6df395789f104ad308ace9d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597448",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021482": {
+        "fund_return_pct": "11.41",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.2514831206593220323197439902245394236",
+        "report_pdf_sha256": "0a9cb5049dcd51a52d644b2372856a7f722b05a7f0694afbb0b6ad11bf066607",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1605269",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021483": {
+        "fund_return_pct": "11.36",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.2014831206593220323197439902245394236",
+        "report_pdf_sha256": "0a9cb5049dcd51a52d644b2372856a7f722b05a7f0694afbb0b6ad11bf066607",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1605269",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021550": {
+        "fund_return_pct": "7.78",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.3785168793406779676802560097754605764",
+        "report_pdf_sha256": "81a4bc1281449d664ccfa9a102a601cb8448d27ad9b1b6374e7b44bc800fe0ad",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601054",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021551": {
+        "fund_return_pct": "7.70",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.4585168793406779676802560097754605764",
+        "report_pdf_sha256": "81a4bc1281449d664ccfa9a102a601cb8448d27ad9b1b6374e7b44bc800fe0ad",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601054",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021561": {
+        "fund_return_pct": "9.67",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.4885168793406779676802560097754605764",
+        "report_pdf_sha256": "f7604bbe850fccc35c6ebd1bd4bc4bd6252e544da9217c7290c83a9b5295a7b6",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601330",
+        "tracked_deviation_pp": "0.2870013338620714517466383070766790439",
+        "tracked_reason": null
+      },
+      "021562": {
+        "fund_return_pct": "9.61",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.5485168793406779676802560097754605764",
+        "report_pdf_sha256": "f7604bbe850fccc35c6ebd1bd4bc4bd6252e544da9217c7290c83a9b5295a7b6",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601330",
+        "tracked_deviation_pp": "0.2270013338620714517466383070766790439",
+        "tracked_reason": null
+      },
+      "021701": {
+        "fund_return_pct": "15.77",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "4.6114831206593220323197439902245394236",
+        "report_pdf_sha256": "af69a9bb14d34e4fd8dcdc93d6e8de5eaca763e23c8ff348819e69dcbc2842a7",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1602751",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021702": {
+        "fund_return_pct": "15.71",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "4.5514831206593220323197439902245394236",
+        "report_pdf_sha256": "af69a9bb14d34e4fd8dcdc93d6e8de5eaca763e23c8ff348819e69dcbc2842a7",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1602751",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021707": {
+        "fund_return_pct": "11.60",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.4414831206593220323197439902245394236",
+        "report_pdf_sha256": "dfa0ec9436681a53782683276a8ae9e7079c8019ca6f833e096318ee136bf246",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1611485",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021708": {
+        "fund_return_pct": "11.54",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.3814831206593220323197439902245394236",
+        "report_pdf_sha256": "dfa0ec9436681a53782683276a8ae9e7079c8019ca6f833e096318ee136bf246",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1611485",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "021866": {
+        "fund_return_pct": "10.96",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.1985168793406779676802560097754605764",
+        "report_pdf_sha256": "586a82cf22eccc934593e152e174de242f4fa4e95892c890113355cde0719e7e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1607631",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022097": {
+        "fund_return_pct": "8.08",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.0785168793406779676802560097754605764",
+        "report_pdf_sha256": "38b800178f5e94ae83d760d611d56c365bd825e5f886d5474dda1bf31ee39528",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610448",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022098": {
+        "fund_return_pct": "8.02",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.1385168793406779676802560097754605764",
+        "report_pdf_sha256": "38b800178f5e94ae83d760d611d56c365bd825e5f886d5474dda1bf31ee39528",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610448",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022144": {
+        "fund_return_pct": "11.22",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "0.0614831206593220323197439902245394236",
+        "report_pdf_sha256": "6d71f1d06577197d48996da02ff0c3c9ed5aa69251021601d926ea5840d06b8c",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597805",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022145": {
+        "fund_return_pct": "11.15",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "-0.0085168793406779676802560097754605764",
+        "report_pdf_sha256": "6d71f1d06577197d48996da02ff0c3c9ed5aa69251021601d926ea5840d06b8c",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597805",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022169": {
+        "fund_return_pct": "10.33",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.8285168793406779676802560097754605764",
+        "report_pdf_sha256": "4edb4b24c8bd2d504ba8aec34d33444a445536fb929c27d6d8db3326bfa5280d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608518",
+        "tracked_deviation_pp": "-0.8285168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "022290": {
+        "fund_return_pct": "9.37",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.7885168793406779676802560097754605764",
+        "report_pdf_sha256": "77e5536459a1ecf92ebdc11d649e2c4aabe04cebe31a3122a74a2ce1df78d66d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604954",
+        "tracked_deviation_pp": "-1.7885168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "022291": {
+        "fund_return_pct": "9.32",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.8385168793406779676802560097754605764",
+        "report_pdf_sha256": "77e5536459a1ecf92ebdc11d649e2c4aabe04cebe31a3122a74a2ce1df78d66d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604954",
+        "tracked_deviation_pp": "-1.8385168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "022330": {
+        "fund_return_pct": "9.35",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.8085168793406779676802560097754605764",
+        "report_pdf_sha256": "dc73b2a4bffb91e0822c7ba0e049dc6c2cf9c630cb693be808c23d003191012c",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609904",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022331": {
+        "fund_return_pct": "9.24",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.9185168793406779676802560097754605764",
+        "report_pdf_sha256": "dc73b2a4bffb91e0822c7ba0e049dc6c2cf9c630cb693be808c23d003191012c",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609904",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022342": {
+        "fund_return_pct": "8.78",
+        "published_on": "2026-10-22",
+        "relative_return_pp": "-2.3785168793406779676802560097754605764",
+        "report_pdf_sha256": "5c0fdaedb0d1b7bd4a9b36563d4a152ea71c7e47a1af9871b532a167d407842f",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1596457",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022343": {
+        "fund_return_pct": "8.73",
+        "published_on": "2026-10-22",
+        "relative_return_pp": "-2.4285168793406779676802560097754605764",
+        "report_pdf_sha256": "5c0fdaedb0d1b7bd4a9b36563d4a152ea71c7e47a1af9871b532a167d407842f",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1596457",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022678": {
+        "fund_return_pct": "11.22",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.0614831206593220323197439902245394236",
+        "report_pdf_sha256": "ce4dfc173483b091d6596a3d958e84066e0f250e98ae9458492b52b9e90c608e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610134",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022897": {
+        "fund_return_pct": "11.02",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.1385168793406779676802560097754605764",
+        "report_pdf_sha256": "586a82cf22eccc934593e152e174de242f4fa4e95892c890113355cde0719e7e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1607631",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022900": {
+        "fund_return_pct": "11.37",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "0.2114831206593220323197439902245394236",
+        "report_pdf_sha256": "00145b091a5c84dd00fcb10b3220052371bb5d55541242145e97d1c99e100538",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597353",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022925": {
+        "fund_return_pct": "10.37",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.7885168793406779676802560097754605764",
+        "report_pdf_sha256": "d59f85a5e275c4dd55169adbc304dcab92293ec30211b8dbec2241ffc68bc19d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608323",
+        "tracked_deviation_pp": "-0.7885168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "022927": {
+        "fund_return_pct": "10.57",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.5885168793406779676802560097754605764",
+        "report_pdf_sha256": "4edb4b24c8bd2d504ba8aec34d33444a445536fb929c27d6d8db3326bfa5280d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608518",
+        "tracked_deviation_pp": "-0.5885168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "022951": {
+        "fund_return_pct": "11.26",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.1014831206593220323197439902245394236",
+        "report_pdf_sha256": "ce4dfc173483b091d6596a3d958e84066e0f250e98ae9458492b52b9e90c608e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610134",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "022980": {
+        "fund_return_pct": "8.10",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.0585168793406779676802560097754605764",
+        "report_pdf_sha256": "1a781ddc3f8f662aa101060babdae08d181b221fb85bb3bb3174716300109f26",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601214",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "023162": {
+        "fund_return_pct": "14.84",
+        "published_on": "2026-10-24",
+        "relative_return_pp": "3.6814831206593220323197439902245394236",
+        "report_pdf_sha256": "43d61bc2106c8fe9e9ed1d41d5005144cb2ba45ca6fa8da5249739e9258e0a3b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597973",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "023163": {
+        "fund_return_pct": "14.75",
+        "published_on": "2026-10-24",
+        "relative_return_pp": "3.5914831206593220323197439902245394236",
+        "report_pdf_sha256": "43d61bc2106c8fe9e9ed1d41d5005144cb2ba45ca6fa8da5249739e9258e0a3b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1597973",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "023182": {
+        "fund_return_pct": "10.64",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.5185168793406779676802560097754605764",
+        "report_pdf_sha256": "0a4692a004cacc3b766c89cc4706b660d0923390451b80e6368b0c1247e6e61b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1606771",
+        "tracked_deviation_pp": "-0.5185168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "023183": {
+        "fund_return_pct": "10.59",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.5685168793406779676802560097754605764",
+        "report_pdf_sha256": "0a4692a004cacc3b766c89cc4706b660d0923390451b80e6368b0c1247e6e61b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1606771",
+        "tracked_deviation_pp": "-0.5685168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "023321": {
+        "fund_return_pct": "9.43",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.7285168793406779676802560097754605764",
+        "report_pdf_sha256": "0e25872de114a3c69df95b6205c13f776ce3106028e7e95ab24912bec4f28fdc",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1602199",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "023322": {
+        "fund_return_pct": "9.37",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.7885168793406779676802560097754605764",
+        "report_pdf_sha256": "0e25872de114a3c69df95b6205c13f776ce3106028e7e95ab24912bec4f28fdc",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1602199",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "023613": {
+        "fund_return_pct": "11.36",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.2014831206593220323197439902245394236",
+        "report_pdf_sha256": "d218c2d7562aeb367feb6b5b25c4d8e062cf8c01a4b3ed082bded6fd0af3c0f4",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610338",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "023614": {
+        "fund_return_pct": "11.29",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.1314831206593220323197439902245394236",
+        "report_pdf_sha256": "d218c2d7562aeb367feb6b5b25c4d8e062cf8c01a4b3ed082bded6fd0af3c0f4",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610338",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "023746": {
+        "fund_return_pct": "8.52",
+        "published_on": "2026-10-22",
+        "relative_return_pp": "-2.6385168793406779676802560097754605764",
+        "report_pdf_sha256": "3bc3da539875aa7fa77bea28f934de40d994ec39f525d21a7cf74364c1520874",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1596477",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_CURRENCY_PENDING"
+      },
+      "023747": {
+        "fund_return_pct": "8.41",
+        "published_on": "2026-10-22",
+        "relative_return_pp": "-2.7485168793406779676802560097754605764",
+        "report_pdf_sha256": "3bc3da539875aa7fa77bea28f934de40d994ec39f525d21a7cf74364c1520874",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1596477",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_CURRENCY_PENDING"
+      },
+      "024220": {
+        "fund_return_pct": "10.12",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.0385168793406779676802560097754605764",
+        "report_pdf_sha256": "cb639bb99294b637b1c3a9442473e01523987cf00c75f6abcd9931a8114962f4",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1611232",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024221": {
+        "fund_return_pct": "10.04",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.1185168793406779676802560097754605764",
+        "report_pdf_sha256": "cb639bb99294b637b1c3a9442473e01523987cf00c75f6abcd9931a8114962f4",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1611232",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024252": {
+        "fund_return_pct": "9.27",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.8885168793406779676802560097754605764",
+        "report_pdf_sha256": "38fedff5fd4e41ec7149d43c7a6bbb06bbc7b2dd757620c35bb8faa6d4182bc5",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604078",
+        "tracked_deviation_pp": "-1.8885168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "024253": {
+        "fund_return_pct": "9.23",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.9285168793406779676802560097754605764",
+        "report_pdf_sha256": "38fedff5fd4e41ec7149d43c7a6bbb06bbc7b2dd757620c35bb8faa6d4182bc5",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604078",
+        "tracked_deviation_pp": "-1.9285168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "024258": {
+        "fund_return_pct": "9.35",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.8085168793406779676802560097754605764",
+        "report_pdf_sha256": "dc73b2a4bffb91e0822c7ba0e049dc6c2cf9c630cb693be808c23d003191012c",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609904",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024263": {
+        "fund_return_pct": "0.16",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-10.9985168793406779676802560097754605764",
+        "report_pdf_sha256": "e5040c559426d0f753e059b614743c37239643dc6c16aac9b560c799df9651b4",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1605557",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024564": {
+        "fund_return_pct": "10.19",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.9685168793406779676802560097754605764",
+        "report_pdf_sha256": "b873b6a97a95dfd206a1b3a29c69e5cced2f18fb51dcab7dee8a6eab42c47f29",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609347",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024565": {
+        "fund_return_pct": "10.10",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.0585168793406779676802560097754605764",
+        "report_pdf_sha256": "b873b6a97a95dfd206a1b3a29c69e5cced2f18fb51dcab7dee8a6eab42c47f29",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609347",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024611": {
+        "fund_return_pct": "10.84",
+        "published_on": "2026-10-20",
+        "relative_return_pp": "-0.3185168793406779676802560097754605764",
+        "report_pdf_sha256": "a4babc82a1ecfc51e3affb0ef8250ea0ba7a8864bd668c967930cb34a6432f3b",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1595368",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024630": {
+        "fund_return_pct": "11.12",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.0385168793406779676802560097754605764",
+        "report_pdf_sha256": "290a58034d330f65c385c6836db49933440516fa35f103a89dbbe923604b3b8f",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610930",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024631": {
+        "fund_return_pct": "11.09",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.0685168793406779676802560097754605764",
+        "report_pdf_sha256": "290a58034d330f65c385c6836db49933440516fa35f103a89dbbe923604b3b8f",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1610930",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024872": {
+        "fund_return_pct": "8.11",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "-3.0485168793406779676802560097754605764",
+        "report_pdf_sha256": "2c9a87d1dcb329aaeb5203b46e68bb52e07b23e0da469a0e56880dd0e061136d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1598005",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024873": {
+        "fund_return_pct": "8.05",
+        "published_on": "2026-10-26",
+        "relative_return_pp": "-3.1085168793406779676802560097754605764",
+        "report_pdf_sha256": "2c9a87d1dcb329aaeb5203b46e68bb52e07b23e0da469a0e56880dd0e061136d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1598005",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024906": {
+        "fund_return_pct": "10.96",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.1985168793406779676802560097754605764",
+        "report_pdf_sha256": "0cde0408349d334c9c7e35804dcac49d399552c0bcbb8fdf0b353578327bda29",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601014",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "024907": {
+        "fund_return_pct": "10.92",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.2385168793406779676802560097754605764",
+        "report_pdf_sha256": "0cde0408349d334c9c7e35804dcac49d399552c0bcbb8fdf0b353578327bda29",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601014",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "025388": {
+        "fund_return_pct": "8.76",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.3985168793406779676802560097754605764",
+        "report_pdf_sha256": "cbebf2134c8bc4acf37d2deb269003bd70f492e8a67af0b0dc603285baad1903",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1603621",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "025389": {
+        "fund_return_pct": "8.70",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-2.4585168793406779676802560097754605764",
+        "report_pdf_sha256": "cbebf2134c8bc4acf37d2deb269003bd70f492e8a67af0b0dc603285baad1903",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1603621",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "025432": {
+        "fund_return_pct": "7.81",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.3485168793406779676802560097754605764",
+        "report_pdf_sha256": "2b50b0659b58a848431e927e3cd66e78503cc352a1d56033ac5e92486ee67131",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1603992",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "025433": {
+        "fund_return_pct": "7.74",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.4185168793406779676802560097754605764",
+        "report_pdf_sha256": "2b50b0659b58a848431e927e3cd66e78503cc352a1d56033ac5e92486ee67131",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1603992",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "025457": {
+        "fund_return_pct": "9.91",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.2485168793406779676802560097754605764",
+        "report_pdf_sha256": "ee3f02d1b7e6b9380e4d8dd5b7ef9c4a420097da949dae7dfca45be44113ac36",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1603990",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "025458": {
+        "fund_return_pct": "9.82",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.3385168793406779676802560097754605764",
+        "report_pdf_sha256": "ee3f02d1b7e6b9380e4d8dd5b7ef9c4a420097da949dae7dfca45be44113ac36",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1603990",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "025570": {
+        "fund_return_pct": "10.89",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.2685168793406779676802560097754605764",
+        "report_pdf_sha256": "09f820f3c3676cb51d70fe5ba2b50028f8c8a7ceb1e57c6575a23bfaddb31b2f",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1606637",
+        "tracked_deviation_pp": "-0.2685168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "025571": {
+        "fund_return_pct": "10.78",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.3785168793406779676802560097754605764",
+        "report_pdf_sha256": "09f820f3c3676cb51d70fe5ba2b50028f8c8a7ceb1e57c6575a23bfaddb31b2f",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1606637",
+        "tracked_deviation_pp": "-0.3785168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "025682": {
+        "fund_return_pct": "6.83",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-4.3285168793406779676802560097754605764",
+        "report_pdf_sha256": "bddf29d60fc1b2bd98b3226827965afc0b4b439a7c87b3ebe20544f7f69daa18",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600497",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "025683": {
+        "fund_return_pct": "6.76",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-4.3985168793406779676802560097754605764",
+        "report_pdf_sha256": "bddf29d60fc1b2bd98b3226827965afc0b4b439a7c87b3ebe20544f7f69daa18",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600497",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "026671": {
+        "fund_return_pct": "3.52",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-7.6385168793406779676802560097754605764",
+        "report_pdf_sha256": "410e27f4b6178e1ce5b69b271b36fe862cf25fbcf5972011359a10eaf25edde5",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604827",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "026672": {
+        "fund_return_pct": "3.46",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-7.6985168793406779676802560097754605764",
+        "report_pdf_sha256": "410e27f4b6178e1ce5b69b271b36fe862cf25fbcf5972011359a10eaf25edde5",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1604827",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "027137": {
+        "fund_return_pct": "11.87",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.7114831206593220323197439902245394236",
+        "report_pdf_sha256": "61dcaac88353948bca9e1b40ce31e4ab64cfa59a353376d960c817cc8c140a05",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600108",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "027138": {
+        "fund_return_pct": "11.81",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.6514831206593220323197439902245394236",
+        "report_pdf_sha256": "61dcaac88353948bca9e1b40ce31e4ab64cfa59a353376d960c817cc8c140a05",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1600108",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "027261": {
+        "fund_return_pct": "11.43",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "0.2714831206593220323197439902245394236",
+        "report_pdf_sha256": "e885685fe09b7f18980fdfe41630fe89855833171cfc9297990ad38e1d99ce60",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1609346",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "027705": {
+        "fund_return_pct": "3.85",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-7.3085168793406779676802560097754605764",
+        "report_pdf_sha256": "bea3389d152d95f086b7cbcf70be4d38274acf294a6b506124e01bcec4e64428",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1612131",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "027706": {
+        "fund_return_pct": "3.80",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-7.3585168793406779676802560097754605764",
+        "report_pdf_sha256": "bea3389d152d95f086b7cbcf70be4d38274acf294a6b506124e01bcec4e64428",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1612131",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "027721": {
+        "fund_return_pct": "6.92",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-4.2385168793406779676802560097754605764",
+        "report_pdf_sha256": "c956b3b93429e2f6e54937c6fff92b88df80be90bb77a2bd246d8005b62f1da2",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608236",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "027722": {
+        "fund_return_pct": "6.86",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-4.2985168793406779676802560097754605764",
+        "report_pdf_sha256": "c956b3b93429e2f6e54937c6fff92b88df80be90bb77a2bd246d8005b62f1da2",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608236",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "TOTAL_RETURN_HISTORY_NOT_COLLECTED"
+      },
+      "090010": {
+        "fund_return_pct": "10.37",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-0.7885168793406779676802560097754605764",
+        "report_pdf_sha256": "4edb4b24c8bd2d504ba8aec34d33444a445536fb929c27d6d8db3326bfa5280d",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1608518",
+        "tracked_deviation_pp": "-0.7885168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "161907": {
+        "fund_return_pct": "9.81",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-1.3485168793406779676802560097754605764",
+        "report_pdf_sha256": "21136430417b399c258b350c6f4f90573776715abecdcaf2bc98e318187dc62e",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1603696",
+        "tracked_deviation_pp": "-1.3485168793406779676802560097754605764",
+        "tracked_reason": null
+      },
+      "501029": {
+        "fund_return_pct": "7.36",
+        "published_on": "2026-10-27",
+        "relative_return_pp": "-3.7985168793406779676802560097754605764",
+        "report_pdf_sha256": "e13af04e5380a1ed7bae23b04fb383aaf64d2c03b9431091c8ce4c4a62f4b9f6",
+        "report_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1601953",
+        "tracked_deviation_pp": null,
+        "tracked_reason": "BENCHMARK_HISTORY_PENDING"
+      }
+    }
+  },
+  "benchmark_revisions": {
+    "931231CNY01:2026Q3": {
+      "archive_url": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=931231CNY01&startDate=20251231&endDate=20260930",
+      "payload": {
+        "base_date": "2026-06-30",
+        "base_value": "2219.12",
+        "code": "931231CNY01",
+        "currency": "CNY",
+        "end_date": "2026-09-30",
+        "end_value": "2427.34",
+        "name": "中证央企红利50全收益指数",
+        "period": "2026Q3",
+        "return_pct": "9.3829986661379285482533616929233209561",
+        "return_type": "GROSS_TOTAL_RETURN"
+      },
+      "sha256": "70bbd58a0ca8b0dc6418a0ce54252f025d5d41304a8ee162e00a7e99a248a171"
+    },
+    "H00922:2025Y": {
+      "archive_url": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00922&startDate=20241231&endDate=20251231",
+      "payload": {
+        "base_date": "2024-12-31",
+        "base_value": "11105.12",
+        "code": "H00922",
+        "currency": "CNY",
+        "end_date": "2025-12-31",
+        "end_value": "11522.96",
+        "name": "中证红利全收益指数",
+        "period": "2025Y",
+        "return_pct": "3.7625887878744218882821617416110766926",
+        "return_type": "GROSS_TOTAL_RETURN"
+      },
+      "sha256": "9805f21561d9be8ddae27a126d5d34595a84d695a6cb9e1bbb5645ff27a47b5c"
+    },
+    "H00922:2026Q3": {
+      "archive_url": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00922&startDate=20251231&endDate=20260930",
+      "payload": {
+        "base_date": "2026-06-30",
+        "base_value": "10737.09",
+        "code": "H00922",
+        "currency": "CNY",
+        "end_date": "2026-09-30",
+        "end_value": "11935.19",
+        "name": "中证红利全收益指数",
+        "period": "2026Q3",
+        "return_pct": "11.1585168793406779676802560097754605764",
+        "return_type": "GROSS_TOTAL_RETURN"
+      },
+      "sha256": "f49cc7f14bd972bc99a296174c9c5d5e38101e2a3d8947fc8388c05f5b7608a5"
+    }
+  },
+  "browser": {
+    "isolated_session": true,
+    "page_errors": 0,
+    "scripts": [
+      "/assets/index-RMu2_l8-.js"
+    ],
+    "verified": {
+      "quarter": 149,
+      "year": 149
+    },
+    "viewport": {
+      "height": 881,
+      "width": 1021
+    }
+  },
+  "database": {
+    "archive_bundle_sha256": "8572fe5fe503f37d4637adb64f8c502c6e8954f4d4dcfb04f71c807e6cb75e79",
+    "offline_preview_sha256": "d1932df096287c11e5f371fbdefbdf32f2c5face4b9e59b1ae2dd393920ed031",
+    "request_attempts_after": 0,
+    "request_attempts_before": 0,
+    "rows_written": {
+      "benchmarks": 3,
+      "reports": 143
+    }
+  },
+  "database_before_beijing": "2026-11-22T14:28:54+08:00",
+  "display_snapshots": {
+    "quarter:COMMON_TOTAL_RETURN": "2026-11-22T15:05:42+08:00",
+    "quarter:TRACKED_TOTAL_RETURN": "2026-11-22T15:05:41+08:00",
+    "year:COMMON_TOTAL_RETURN": "2026-11-22T15:05:42+08:00",
+    "year:TRACKED_TOTAL_RETURN": "2026-11-22T15:05:42+08:00"
+  },
+  "fees": {
+    "complete_archived_catalogues": 36,
+    "current": {
+      "AVAILABLE": 117,
+      "EID_COMPREHENSIVE_NOT_DISCLOSED": 28,
+      "EID_COMPREHENSIVE_NOT_MEASURED": 4
+    },
+    "original_cases": {
+      "ANNUAL_RATE_SECTION_NO_VALUE": 4,
+      "EXPLICIT_NO_ESTIMATE": 4,
+      "NO_ANNUAL_RATE_COLUMN": 24
+    },
+    "originals_replayed": 32,
+    "repairable_numeric": [],
+    "verified_pending_shares": {
+      "021415": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "4fbdf4ba8f3049bdebe3e6a286db2e9669e67025af761d063b9de7658745fc21",
+        "document": 1398925,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-12-05"
+      },
+      "021418": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "592395c2ceac2e7ae7d636a2d1ec5205bc9af93b1ef67bb3fbb549b939aa687c",
+        "document": 1398926,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-12-05"
+      },
+      "021707": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+        "body": "ac89baa951774e6c9b1977165daed978a70800866d9c6794bc713d1a16e05ff6",
+        "document": 1550527,
+        "original_case": "EXPLICIT_NO_ESTIMATE",
+        "publication_date": "2026-08-12"
+      },
+      "021708": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+        "body": "ed64e5d5a566a22f4c2c1ed8c178b91e2b563b5365270d5d47ecf02444a57094",
+        "document": 1550528,
+        "original_case": "EXPLICIT_NO_ESTIMATE",
+        "publication_date": "2026-08-12"
+      },
+      "022144": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "8019e85e5470cc3554e00354b9afa5fb78b1f6e93bfe411824975ee0316385da",
+        "document": 1399744,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-12-08"
+      },
+      "022145": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "8019e85e5470cc3554e00354b9afa5fb78b1f6e93bfe411824975ee0316385da",
+        "document": 1399744,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-12-08"
+      },
+      "024252": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "f4a5b6142aa4b57164d5be0f23bdbadefd4f50b2fee0c391976b002f417c204c",
+        "document": 1404522,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-12-19"
+      },
+      "024253": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "7baab75703a3dcaed525a244c02d9d52720a965240932be7bfb621c91cb1daaa",
+        "document": 1404523,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-12-19"
+      },
+      "024906": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "3dd536077cd8e73cc3ace36f963fdb151f10f005f426b2569b7bb2a0428a05a8",
+        "document": 1443279,
+        "original_case": "ANNUAL_RATE_SECTION_NO_VALUE",
+        "publication_date": "2026-03-16"
+      },
+      "024907": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "3dd536077cd8e73cc3ace36f963fdb151f10f005f426b2569b7bb2a0428a05a8",
+        "document": 1443279,
+        "original_case": "ANNUAL_RATE_SECTION_NO_VALUE",
+        "publication_date": "2026-03-16"
+      },
+      "025432": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe",
+        "document": 1385149,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-11-05"
+      },
+      "025433": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "1c87fd6430e612419c56c8fcdf4e69442114993ad8d00ff0d8cb9d86e2157ebe",
+        "document": 1385149,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-11-05"
+      },
+      "025457": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "4428ffb916171c939f045f3af04a972fe324fa0cacf7057606fd81cc4b62bb3d",
+        "document": 1387536,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-11-12"
+      },
+      "025458": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "96d80c6e7d16dc9e5cda6c5d4f24bfd24ea5179a351208a5ad4a28c0146f0533",
+        "document": 1387537,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-11-12"
+      },
+      "025570": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "265d6665045a1dc06ac9d68663323d379cae3c238cae26b9a094421950d968df",
+        "document": 1357853,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-09-19"
+      },
+      "025571": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "0d824165919f60acbca5b6ce5d6cf056d2a2144f51c5020b947511931e1fc763",
+        "document": 1357861,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2025-09-19"
+      },
+      "025682": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "3ba2b98533fecd6c5d27c1063152f2904f0d2a3b89f7fb9444a100fd7951c30f",
+        "document": 1509013,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-06-22"
+      },
+      "025683": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "a99ed3eaaf2184301fbdfc8cf03fabdecdfefbda67297b680a2da92b9e1e517c",
+        "document": 1508934,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-06-22"
+      },
+      "026671": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "033f61637ad2fc802872446ba7b8440602a40ac57b3d603a5864fc903fab58fe",
+        "document": 1430847,
+        "original_case": "ANNUAL_RATE_SECTION_NO_VALUE",
+        "publication_date": "2026-01-28"
+      },
+      "026672": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "75b4833a058dd9f31340090b6658a22bea66bc4cf8c03a1a0f80e54c0b4041f7",
+        "document": 1430852,
+        "original_case": "ANNUAL_RATE_SECTION_NO_VALUE",
+        "publication_date": "2026-01-28"
+      },
+      "027137": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "5d01607042a7467a5f74c9caf820993a0f02bb2cd37dc85e3010b881593061d8",
+        "document": 1618263,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-11-10"
+      },
+      "027138": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "24dfea85c7090b6b42a4f79d7e7991962abb1433c49f1a9ac02e3e77f95dfd10",
+        "document": 1618266,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-11-10"
+      },
+      "027705": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "9ec63e88ae722ddd66d73b87d9f4625a5ce53d8dc801bfabda01fca9aa7e00de",
+        "document": 1557915,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-08-26"
+      },
+      "027706": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "d6b00035dc27d47c432c841674c4bc9a0e9a87066892009d7ca3ea38adc0bd01",
+        "document": 1557917,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-08-26"
+      },
+      "027721": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "bfec12e9ddfa99466be128b9586fff8d83a14f2daf466c7a9385d549c8bef800",
+        "document": 1516066,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-06-27"
+      },
+      "027722": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "4c6499ee59315bfde72d12898172ce35c48d153ee11d1241a5c08f18bcdfd05d",
+        "document": 1516067,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-06-27"
+      },
+      "027747": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "1b5c6de9b818d9ddd4d3df52f68f1a07053fc76b9c2e331d85f8bae0c42ae431",
+        "document": 1548776,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-08-10"
+      },
+      "027748": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "56e4411842a9830b4ada9244f479c7d2673586c79c68085b13c759fb63a9a8d1",
+        "document": 1548777,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-08-10"
+      },
+      "028257": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+        "body": "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f",
+        "document": 1567996,
+        "original_case": "EXPLICIT_NO_ESTIMATE",
+        "publication_date": "2026-08-29"
+      },
+      "028258": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+        "body": "54f0e0fce27d1e5d63d6e8131dfe6b5c612f4e04d0c61e15a6d9904444eadd9f",
+        "document": 1567996,
+        "original_case": "EXPLICIT_NO_ESTIMATE",
+        "publication_date": "2026-08-29"
+      },
+      "029088": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796",
+        "document": 1595987,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-10-21"
+      },
+      "029089": {
+        "active_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+        "body": "5eaea08be7248859a5bfb9bdf8645dee3765d82edf60ba25552b71c393614796",
+        "document": 1595987,
+        "original_case": "NO_ANNUAL_RATE_COLUMN",
+        "publication_date": "2026-10-21"
+      }
+    }
+  },
+  "release": {
+    "backup": {
+      "field_readback_sha256": "4e077dbc661b64347a28d53c6bcd7ead905c72ddd68cee8f927d39bc601261e9",
+      "lease_generation": 149,
+      "plan_sha256": "62b84578dfd7a34dc5126e1bccd650b19ad3020d39aae91a62e3290a15517868",
+      "release": "7ba756268b404154",
+      "source": "68bfbb8bd0fb4f6d8bff3d322ca16e17727a8868"
+    },
+    "service": {
+      "field_readback_sha256": "347d47bb4998221cb7099df00172e667985b267acc0da7c4c06f5f9dc738c29d",
+      "lease_generation": 150,
+      "plan_sha256": "89262b1f0006ed30b020bd0a682ea15106bae46d1026ffb03a42b61a2078cdcd",
+      "release": "204ee6cc97ba18a0",
+      "source": "68bfbb8bd0fb4f6d8bff3d322ca16e17727a8868"
+    },
+    "static": {
+      "field_readback_sha256": "17b1f7691024c07adb2b01ae2c62a213bfa6dc962c96f3096d2e3aae227a4701",
+      "lease_generation": 150,
+      "plan_sha256": "d68eb1280e2d53b8130a510db4704762dd9c6246bb667074e8c1d1aa6c95cc0b",
+      "release": "b95bf0df7a3a5070",
+      "source": "fd2787a7802852b427bbb16bc8f01366794e8900"
+    }
+  },
+  "verified_at_beijing": "2026-11-22T15:08:45+08:00",
+  "verified_backup_reader": {
+    "benchmark": 3,
+    "fee": 158,
+    "profile": 550,
+    "reports": 143
+  }
+}

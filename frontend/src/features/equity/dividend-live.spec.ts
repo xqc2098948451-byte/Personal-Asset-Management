@@ -63,7 +63,7 @@ it('shows five columns with both deviations, official manager and unknown placeh
   expect(w.findAll('thead th')[1]!.text()).toBe('管理公司')
   const cells = w.get('tbody tr').findAll('td').map(cell => cell.text())
   expect(cells).toEqual(['官方管理人', '0.30', '+1.45', '+3.36'])
-  expect(w.findAll('tbody tr')[1]!.findAll('td').map(cell => cell.text())).toEqual(['官方管理人', '待采集', '—', '—'])
+  expect(w.findAll('tbody tr')[1]!.findAll('td').map(cell => cell.text())).toEqual(['官方管理人', '待采集', '待核验', '待核验'])
   for (const removed of ['1.2500', '2026-11-07', '报告发布', '费率明细与原文', '当前申购状态']) expect(w.text()).not.toContain(removed)
   expect(w.findAll('[aria-label="基金池筛选"]')).toHaveLength(1)
   expect(w.findAll('tbody tr')).toHaveLength(10)

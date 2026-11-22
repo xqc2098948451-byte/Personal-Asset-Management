@@ -24,7 +24,7 @@
     {
       "id": "collection",
       "revision": 85,
-      "summary": "红利报告及全收益按原区间复验，黄金三季报补录 11 份额。",
+      "summary": "红利三季报已入库 143 份额，跟踪 30、相对 143。黄金三季报补录 11 份额。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -80,6 +80,7 @@
         "as_of": "2026-11-21",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
+          "docs/evidence/dividend-archive-report-release-20261122.json",
           "docs/evidence/natural-collection-close-20261118.json",
           "docs/evidence/runtime-isolation-release-20261112.json",
           "docs/evidence/collection-diagnostics-20261112.json",
@@ -207,7 +208,7 @@
     {
       "id": "api-ui",
       "revision": 66,
-      "summary": "红利基金池说明报告与指数待核验原因，黄金已移除报告原文链接。",
+      "summary": "红利基金池待核验原因已上线，逐期回读 149 份额。黄金已移除报告原文链接。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -258,7 +259,7 @@
     {
       "id": "backup-runtime",
       "revision": 61,
-      "summary": "红利指数按原始 URL 重放，黄金和红利补录保留原件。",
+      "summary": "红利指数按原始 URL 回放，现场读取器通过 854 条红利修订原件回读。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -471,7 +472,7 @@
     {
       "id": "natural-evidence",
       "status": "PENDING",
-      "summary": "19日首轮估值成功。公告与其余采集待自然回执；日备故障另窗跟进，22日红利、异机恢复与WU042待验。",
+      "summary": "红利归档补录已验，年度报告和部分指数历史仍待取得，原有自然排期照常。日备与异机恢复另窗跟进。",
       "refs": [
         "docs/DEVELOPMENT_STATUS.md",
         "docs/evidence/project-review-remediation-release-20261118.json"
@@ -566,10 +567,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "8916d1997048d1407bb8f868ab2eaf1726a26cf5b5324f90d6c6f4437116c6ad",
-      "frontend": "48b63ef51224d820c7d9fe1702a926babee08cb738146b4c7f7313fbeff30c10",
-      "tooling": "2831718f9f145680c7226c6f009e5889c68150ea5c61585b598f036d92c4a62b",
+      "frontend": "01741e553951fd54e62ac7aa0830c28c27779e393456d51af003291553b55135",
+      "tooling": "b5954f1fb86c17747bb05f8fa4b7340e3e3bd34f95d517eda78034c3295bfbbb",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "89997fdf4db21195f9ab75d277ac5c549859e15d308b8293f40a6e61315c5c52"
+      "references": "5b41c3fe92e1c27fc028a9454ff3a107bc9b066565e2a450ec2c34d087d674a9"
     }
   }
 }

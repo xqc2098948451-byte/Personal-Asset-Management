@@ -134,13 +134,14 @@ def database_state(period, benchmarks):
 
 
 def apply(manifest, bodies, result, store, binding, month_seal, profile):
-    from pam.backup.dividend_data import validate_originals as validate_benchmarks
     from pam.backup.dividend_returns import validate_originals as validate_reports
     from pam.config.storage_guard import budget_allowed, measure_capacity
     from pam.config.trial_backup_outcome import execution_lock
     from pam.config.trial_profile import assert_trial_operation_allowed
     from pam.config.trial_resource_policy import install_postgresql_storage_policy
     from pam.core.transactions import run_short_write
+    from pam.jobs.report_collection_schedule import SHANGHAI
+    from pam.market.dividend_benchmarks import reparse
     from pam.market.dividend_data_models import DividendDataRevision
     from pam.market.dividend_data_store import revision_hash
     from pam.market.dividend_return_models import DividendReturnObservation
@@ -191,7 +192,10 @@ def apply(manifest, bodies, result, store, binding, month_seal, profile):
         prior_benchmarks = set(result['source_state']['benchmarks'])
         require(prior_reports <= set(reports) and prior_benchmarks <= set(benchmarks), 'DIVIDEND_REPLAY_NEWER_VALUE')
         validate_reports({'market_dividendreturnobservation': reports}, store.read)
-        validate_benchmarks({'market_dividenddatarevision': benchmarks}, store.read)
+        for row in benchmarks.values():
+            ev = row.evidence
+            reparse(row.payload, store.read(ev.body_id), ev.captured_at.astimezone(SHANGHAI).date(),
+                    request_url=ev.request_url)
 
         def save():
             guard()
