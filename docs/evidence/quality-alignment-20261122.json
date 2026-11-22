@@ -34,7 +34,8 @@
       "R06": "old PERSONAL export rejected missing individual references; old calculation also rejected capture",
       "R09": "old PERSONAL export and restore passed; recalculated rebalance manifest differed",
       "R10": "old PERSONAL export and restore passed; recalculated financial manifest differed"
-    }
+    },
+    "reader_first_release_source": "24f14ace044b9ad737e704bdadd34a4c24498388"
   },
   "database": {
     "accounts_0020_source": "849acdfaf4bef3aa8fbcf28247c2562f1f0a152e",
@@ -48,7 +49,8 @@
     "latest_verified_encrypted_pair": "2026-11-13",
     "ciphertext_digests_rechecked": "2026-11-22",
     "remote_recovery_proof": "PENDING",
-    "owner": "parallel backup workstream"
+    "owner": "parallel backup workstream",
+    "retry_fix": "7f5609b5"
   },
   "release_workflow": "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
 }

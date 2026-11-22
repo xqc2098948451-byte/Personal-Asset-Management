@@ -41,6 +41,8 @@ jobs:
           python -m pytest -q
           tests/calculation/test_valuation.py::test_confirmed_zero_position_has_no_nav_dependency_when_scoped
           tests/integration/test_archived_bond_capture.py
+          tests/database/test_financial_date_guard.py
+          tests/integration/test_calculation_closure.py::test_coverage_reads_last_bond_confirmation_available_on_valuation_date_and_replays_v1
           tests/integration/test_calculation_closure.py::test_long_cash_ledger_captures_and_publishes_bounded_references
           tests/api/test_financial_state.py::test_future_financial_date_is_rejected_but_future_repayments_are_allowed
           tests/api/test_cashflow_commands.py::test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry
