@@ -1,0 +1,62 @@
+{
+  "checked_on": "2026-11-21",
+  "timezone": "Asia/Shanghai",
+  "server": {
+    "target": "Linux 试运行",
+    "mode": "只读核对生效配置、调度进程绑定与任务回执，使用在役版本复算时槽",
+    "scheduler_manifest_sha256": "5c18b7e26e799a546071d17595c4e9ea869271bdbcc6c683a31843a83bb012dd",
+    "policy": "calendar-bound-collection-v2",
+    "setting_version": 1,
+    "effective_from": "2026-11-07T20:00:00+08:00",
+    "november_8": {
+      "business_date": "2026-11-08",
+      "slots_local": [
+        "18:00",
+        "19:00",
+        "20:00",
+        "21:00",
+        "22:00"
+      ],
+      "dividend-nav": {
+        "end_after_minutes": 15,
+        "actual_runs": 5,
+        "job_status": "SOURCE_FAILED"
+      },
+      "dividend-returns": {
+        "end_after_minutes": 50,
+        "periods": [
+          "2026Q3",
+          "2025Y"
+        ],
+        "actual_runs": 5,
+        "job_status": "JOB_ERROR"
+      }
+    },
+    "next_recorded_slot": {
+      "dividend-nav": "2026-11-21T18:00:00+08:00",
+      "dividend-returns": "2026-11-22T18:00:00+08:00"
+    },
+    "history_note": "11 月 8 日和 15 日各五轮红利报告均已启动并在窗口内记录 JOB_ERROR。回执确认已调度，具体执行错误未在本次排期核对中定因。"
+  },
+  "tests": {
+    "baseline": "docs/evidence/dividend-fees-20261121.json",
+    "original_failures": {
+      "test_exact_scope_and_five_daily_nav_checks": "缺少已生效日历策略，周日回落到旧规则；断言改为核对五个具体时槽。",
+      "test_report_schedule_and_same_report_column_three_deviation": "同样未装载生效策略；覆盖周日五槽各自的季报和年报报告期，以及分份额偏差。",
+      "test_report_pdf_parsing_cannot_publish_after_window": "缺少策略导致解析未执行，旧用例还以第 16 分钟代表过期。现验证第 16 分钟成功，恰到第 50 分钟保留原件和失败回执，发布数为零。"
+    },
+    "additional_regression": "同一报告原件有明确未覆盖期间的结论时复用，旧的笼统缺失记录在下轮重试，新版原件重新解析。",
+    "passed": 117,
+    "files": [
+      "backend/tests/unit/test_dividend_live_pipeline.py",
+      "backend/tests/unit/test_calendar_collection_policy.py",
+      "backend/tests/unit/test_collection_schedule.py",
+      "backend/tests/unit/test_report_collection_schedule.py",
+      "backend/tests/integration/test_dividend_review_boundaries.py",
+      "backend/tests/integration/test_dividend_return_collection.py",
+      "backend/tests/integration/test_report_forward_policy.py",
+      "backend/tests/collector/test_dividend_live_collection.py"
+    ]
+  },
+  "change": "仅测试和核对记录；无运行代码、排期配置或部署变更。"
+}

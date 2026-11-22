@@ -1,5 +1,6 @@
 """Forward policy integration with real attempts, results and archived bytes."""
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 
@@ -124,12 +125,15 @@ def test_dividend_monthly_fee_publishes_under_scheduler_wire_fence(env, setup_co
 
 
 def test_regressed_dividend_document_never_completes_month(env, setup_collector, forward):
+    from pam.market.fund_return_models import FundReturnResult
     collector, row, revisions = setup_collector
     revisions['009051'] = dict(publication_date='2026-10-01')
     result = collector.run_collection(slot=SLOT,parents=('009051',),store=env['store'],
         guard=lambda:None,write_guard=lambda:None,transport=Reader({'009051':[row]}))
     assert result['monthly_pending'] == len(collector.catalog()['shares'])
     assert result['failed'] > 0
+    assert FundReturnResult.objects.filter(attempt__request_key__endswith='/009051', status='FAILED',
+        reason='FUND_RETURN_DIVIDEND_FEE_CATALOG_REGRESSION').exists()
 
 
 def test_bounded_dividend_batch_keeps_missing_debt_and_rotates_next_day(env, setup_collector, forward, monkeypatch):
@@ -219,3 +223,67 @@ def test_existing_month_legacy_unchanged_verification_counts_per_real_document(e
     result=collector.run_collection(slot=later,**kwargs)
     assert result['monthly_pending']==0
     assert len(reader.calls)==before
+
+def test_budget_limited_share_continues_next_hour_without_retrying_a_verified_sibling(
+        env, setup_collector, forward, monkeypatch):
+    from pam.market.fund_return_models import FundReturnResult
+    collector, row, revisions = setup_collector
+    sibling = dict(row, uploadInfoId=1549482, reportName=row['reportName'].replace('联接A', '联接C'))
+    texts = {code: (Path(__file__).parents[1] / 'fixtures/dividend_fees' / (code + '.txt')).read_text(
+        encoding='utf-8') for code in ('009051', '009052')}
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: texts[body.decode().split('-')[1]])
+    monkeypatch.setattr(collector, 'MAX_REQUESTS_PER_SLOT', 2)
+    reader = Reader({'009051': [row, sibling]}, {1549489: b'%PDF-009051', 1549482: b'%PDF-009052'})
+    args = dict(parents=('009051',), store=env['store'], guard=lambda: None, write_guard=lambda: None,
+                transport=reader)
+    assert collector.run_collection(slot=SLOT, **args)['published'] == 1
+    later = SLOT + timedelta(hours=1)
+    reader.fetched_at = later + timedelta(seconds=30)
+    monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+    assert collector.run_collection(slot=later, **args)['published'] == 1
+    assert set(revisions) == {'009051', '009052'}
+    assert not FundReturnResult.objects.filter(status='FAILED').exists()
+    assert [offset for kind, _, offset in reader.calls if kind == 'document'] == [1549489, 1549482]
+
+def test_full_wire_budget_preserves_due_parents_outside_selected_batch(env, setup_collector, forward, monkeypatch):
+    collector, _, _ = setup_collector
+    identity = collector.catalog()['shares']['009051']
+    parents = ('009051', '012643')
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(parents={p: {} for p in parents},
+        shares={p: dict(identity, parent_code=p) for p in parents}))
+    monkeypatch.setattr(collector, 'MAX_PARENTS_PER_SLOT', 1)
+    monkeypatch.setattr(collector, 'MAX_REQUESTS_PER_SLOT', 1)
+    reader = Reader({p: [] for p in parents})
+    kwargs = dict(parents=parents, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=reader)
+    collector.run_collection(slot=SLOT, **kwargs)
+    later = SLOT + timedelta(hours=1)
+    reader.fetched_at = later + timedelta(seconds=30)
+    monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+    collector.run_collection(slot=later, **kwargs)
+    assert reader.calls == [('summary', '009051', 0), ('summary', '012643', 0)]
+
+def test_host_backoff_defers_uncontacted_share_without_recording_a_fetch_failure(
+        env, setup_collector, forward, monkeypatch):
+    from pam.market.fund_return_models import FundReturnResult
+    collector, a_row, _ = setup_collector
+    c_row = dict(a_row, uploadInfoId=1549482, reportName=a_row['reportName'].replace('联接A', '联接C'))
+    reader = Reader({'009051': [a_row, c_row]}, {1549482: b'%PDF-009052'})
+    original = reader.get
+    def backoff(request, *, guard):
+        if request.kind == 'document' and request.offset == 1549489:
+            reader.blocked = True
+            raise ValueError('host backoff')
+        assert not reader.blocked, 'source received a request after host backoff'
+        return original(request, guard=guard)
+    reader.get = backoff
+    args = dict(parents=('009051',), store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=reader)
+    collector.run_collection(slot=SLOT, **args)
+    assert FundReturnResult.objects.filter(status='FAILED', attempt__request_key__endswith='/009051').count() == 1
+    assert not FundReturnResult.objects.filter(status='FAILED', attempt__request_key__endswith='/009052').exists()
+    reader.blocked = False
+    later = SLOT + timedelta(hours=1)
+    reader.fetched_at = later + timedelta(seconds=30)
+    monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+    monkeypatch.setattr(collector, 'extract_pdf', lambda body: (Path(__file__).parents[1] /
+        'fixtures/dividend_fees/009052.txt').read_text(encoding='utf-8'))
+    assert collector.run_collection(slot=later, **args)['published'] == 1

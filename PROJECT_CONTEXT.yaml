@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 76,
-      "summary": "分频采集已发布；公告仍每日18–22时整点，过期份额暂停新模拟。自然采集待验。",
+      "revision": 80,
+      "summary": "公告每日18–22时。红利费率续采已发布，27份额与官方概要一致。排期已核，报告十轮旧错现版重放通过。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -74,7 +74,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-19",
+        "as_of": "2026-11-21",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/natural-collection-close-20261118.json",
@@ -305,8 +305,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 30,
-      "summary": "索引记录资产页定投、校对与监控待办口径。",
+      "revision": 31,
+      "summary": "合并已发布的资产界面、红利费率和现场验证索引。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -569,11 +569,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "93a7b5abc507b3d4c030746e954a5dfafdd2675eb01f6e0e3e9e9d6410354fc6",
+      "backend": "1b9dbb532eb22a23de32260be3fa303ff0242772bd0ab6290e82b048405b2aff",
       "frontend": "3b25b4c6ce5bbd8ec762ca124fc80bd4873763c2a1e2e5f9105053006d4d15d7",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "a3a76563faf48c8eea1505f77aa2dff10f8499fe6151b5972fe27ce486d7067f"
+      "references": "1efe70316e23d61bb8798dbe85ad885fbbccfc6474e0bbab63d58d45e451db7e"
     }
   }
 }

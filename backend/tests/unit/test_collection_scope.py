@@ -57,3 +57,26 @@ def test_optional_dividend_jobs_extend_existing_definitions(monkeypatch):
     assert after['dividend-nav-refresh']['interval_seconds'] == 3600
     assert after['dividend-return-refresh']['interval_seconds'] == 3600
     assert after['dividend-fee-refresh']['interval_seconds'] == 3600
+
+def test_dividend_catalog_extension_preserves_original_scope_and_rejects_changed_binding(tmp_path, monkeypatch):
+    import json
+    from pam.market import dividend_fee_scope as scope
+    monkeypatch.setattr(scope, '_value', None)
+    monkeypatch.setattr(scope, '_binding', None)
+    monkeypatch.setattr(scope, '_extension', None, raising=False)
+    monkeypatch.setattr(scope, '_extension_binding', None, raising=False)
+    def write(key, value):
+        path = tmp_path / (key + '.json')
+        path.write_text(json.dumps(value), encoding='utf-8')
+        path.chmod(0o600)
+    write(scope.KEY, scope.expected_manifest())
+    scope.load_from_config(tmp_path)
+    assert scope.catalog_extension() is None
+    with pytest.raises(ValueError):
+        scope.expected_catalog_extension(['999999'])
+    write(scope.EXTENSION_KEY, scope.expected_catalog_extension(['009052']))
+    scope.load_from_config(tmp_path)
+    assert scope.catalog_extension()['recheck_shares'] == ['009052']
+    write(scope.EXTENSION_KEY, scope.expected_catalog_extension(['009051']))
+    with pytest.raises(ValueError, match='CHANGED'):
+        scope.recheck_config()

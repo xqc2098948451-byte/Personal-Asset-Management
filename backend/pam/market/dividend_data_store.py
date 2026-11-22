@@ -139,35 +139,38 @@ def current_fee_payloads(at, *, reasons=None):
             attempt__request_key__startswith='dividend-fee/document/', completed_at__lte=at).select_related(
                 'attempt', 'evidence').order_by('-completed_at', '-id'):
         parts = result.attempt.request_key.split('/')
-        if len(parts) not in (4, 5):
+        if len(parts) != 5:
             continue
-        parent = parts[2]
-        target = parts[4:]
+        parent, share = parts[2], parts[4]
+        if share not in scope or scope[share]['parent_code'] != parent:
+            continue
         if result.status == 'FAILED':
-            share = target[0] if len(target) == 1 and target[0] in scope and scope[target[0]]['parent_code'] == parent else None
-            failures.setdefault((parent, share), result)
-        elif result.evidence is not None:
-            confirmed.setdefault(result.evidence.request_url, result.completed_at)
+            # An older catalogue cannot invalidate a newer, dated revision.
+            if result.reason != 'FUND_RETURN_DIVIDEND_FEE_CATALOG_REGRESSION':
+                failures.setdefault(share, result)
+        elif (result.status in ('SUCCEEDED', 'UNCHANGED') and result.evidence is not None
+              and result.reason in ('FUND_RETURN_DIVIDEND_FEE_PARSED', 'FUND_RETURN_DIVIDEND_FEE_NOT_AVAILABLE')):
+            confirmed.setdefault((share, result.evidence.request_url, result.evidence.body_id), result.completed_at)
     output = {}
-    for code, identity in scope.items():
+    for code in scope:
         row = selected.get(code)
-        parent = identity['parent_code']
-        failed = [failures[key] for key in ((parent, None), (parent, code)) if key in failures]
+        failure = failures.get(code)
         if row is None:
-            if reasons is not None and failed:
-                reasons[code] = max(failed, key=lambda item: item.completed_at).reason
+            if reasons is not None and failure:
+                reasons[code] = failure.reason
             continue
         payload = dict(row.payload)
-        checked = max(row.observed_at, confirmed.get(row.evidence.request_url, row.observed_at))
-        relevant = [item for item in failed if item.completed_at > checked and not (
-            item.reason in ('FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED', 'FUND_RETURN_DIVIDEND_FEE_PUBLISH_FAILED',
+        document = (code, row.evidence.request_url, row.evidence.body_id)
+        checked = max(row.observed_at, confirmed.get(document, row.observed_at))
+        relevant = failure and failure.completed_at > checked and not (
+            failure.reason in ('FUND_RETURN_DIVIDEND_FEE_PARSE_FAILED', 'FUND_RETURN_DIVIDEND_FEE_PUBLISH_FAILED',
                             'FUND_RETURN_DIVIDEND_FEE_GROUP_INCOMPLETE', 'FUND_RETURN_DIVIDEND_FEE_AMBIGUOUS')
-            and item.evidence_id == row.evidence_id and row.observed_at >= item.attempt.claimed_at)]
+            and failure.evidence_id == row.evidence_id and row.observed_at >= failure.attempt.claimed_at)
         if relevant:
             payload.update(comprehensive_rate=None, reason='LATEST_SUMMARY_CHECK_FAILED')
             for field in ('management_fee', 'custody_fee', 'sales_service_fee'):
                 payload[field] = None
         if reasons is not None:
-            reasons[code] = max(relevant, key=lambda item: item.completed_at).reason if relevant else payload['reason']
+            reasons[code] = failure.reason if relevant else payload['reason']
         output[code] = payload
     return output

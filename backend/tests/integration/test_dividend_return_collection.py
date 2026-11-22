@@ -41,26 +41,26 @@ class Reader:
                               self.at)
 
 
-def test_due_report_slot_archives_and_publishes_three_shares(env, monkeypatch):
+def test_due_report_slot_archives_and_publishes_three_shares(env, monkeypatch, trial_collection_calendar):
     from pam.core.transactions import run_short_write
-    from pam.jobs import calendar_collection_policy
     from pam.market import dividend_return_collection as collector
     from pam.market import dividend_return_scope
     from pam.market.fund_return_models import FundReturnAttempt, FundReturnResult, FundReturnEvidence
     from pam.market.dividend_return_models import DividendReturnObservation
 
-    # The forward report policy checks catalogues on Sunday independently of
-    # the fund subscription calendar. Legacy scheduling remains unchanged.
-    monkeypatch.setattr(calendar_collection_policy, '_value', None)
-    calendar_collection_policy.install_policy(calendar_collection_policy.expected_manifest(
-        '2026-11-08T00:00:00+00:00'))
     complete = full_catalog()
     monkeypatch.setattr(collector, 'catalog', lambda: dict(
         parents={'009051': complete['parents']['009051']},
         shares={code: row for code, row in complete['shares'].items()
                 if row['parent_code'] == '009051'}))
-    monkeypatch.setattr(collector, 'utc_now', lambda: SLOT + timedelta(seconds=30))
-    monkeypatch.setattr(collector, 'extract_report_pdf', lambda body: REPORT)
+    clock = [SLOT + timedelta(seconds=30)]
+    monkeypatch.setattr(collector, 'utc_now', lambda: clock[0])
+
+    def extract(body):
+        clock[0] = SLOT + timedelta(minutes=16)
+        return REPORT
+
+    monkeypatch.setattr(collector, 'extract_report_pdf', extract)
     monkeypatch.setattr(dividend_return_scope, 'require_live_setting', lambda: None)
     monkeypatch.setattr(dividend_return_scope, 'recheck_config', lambda: None)
     reader = Reader()
@@ -70,7 +70,7 @@ def test_due_report_slot_archives_and_publishes_three_shares(env, monkeypatch):
     assert reader.calls == ['detail', 'document']
     assert (FundReturnAttempt.objects.count(), FundReturnResult.objects.count(),
             FundReturnEvidence.objects.count(), DividendReturnObservation.objects.count()) == (3, 3, 2, 3)
-    values = {row['share_code']: row for row in read('2026Q3', at=SLOT + timedelta(minutes=1))}
+    values = {row['share_code']: row for row in read('2026Q3', at=clock[0])}
     assert [values[code]['deviation_pp'] for code in ('009051', '009052', '022925')] == [
         '1.45', '1.42', '1.46']
 

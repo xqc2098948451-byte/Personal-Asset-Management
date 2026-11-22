@@ -44,8 +44,10 @@ def source_kind(url):
                 from .gold_nav import GoldEIDRequest
                 for request_type, label in ((DividendEIDRequest, 'DIVIDEND_CATALOG'), (GoldEIDRequest, 'GOLD_CATALOG')):
                     try:
+                        options = {'report_type': values['reportType']} if request_type is DividendEIDRequest else {}
                         request=request_type('summary',values['fundCode'],
-                            date.fromisoformat(values['startUploadDate']),date.fromisoformat(values['endUploadDate']),values['iDisplayStart'])
+                            date.fromisoformat(values['startUploadDate']), date.fromisoformat(values['endUploadDate']),
+                            values['iDisplayStart'], **options)
                     except ValueError:
                         continue
                     if request.query==u.query:return label

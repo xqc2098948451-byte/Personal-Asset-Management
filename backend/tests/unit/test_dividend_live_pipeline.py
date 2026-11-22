@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 
@@ -7,19 +7,19 @@ from pam.market.dividend_live_nav import (catalog, new_codes, resolve_contract,
                                            DividendEIDRequest, exact_navs)
 from pam.market.dividend_live_scope import slot_parents, expected_manifest as nav_manifest
 from pam.market.dividend_return_scope import expected_manifest as return_manifest
-from pam.market.dividend_return_collection import selected_period
+from pam.market.dividend_return_collection import selected_periods
 from pam.market.dividend_return_store import make_payload
 from pam.market.fund_return_parsers import parse_domestic_report
 
 
-def test_exact_scope_and_five_daily_nav_checks():
+def test_exact_scope_and_five_daily_nav_checks(trial_collection_calendar):
     assert len(catalog()['parents']) == 67
     assert len(catalog()['shares']) == 149
     assert len(new_codes()) == 147
     assert nav_manifest()['share_codes'] == list(new_codes())
     day = date(2026, 11, 8)
     slots_for_day = slots('dividend-nav', day)
-    assert len(slots_for_day) == 5
+    assert slots_for_day == tuple(datetime(2026, 11, 8, hour, tzinfo=timezone.utc) for hour in range(10, 15))
     shards = [slot_parents(slot) for slot in slots_for_day]
     assert sum(map(len, shards)) == 67 * 5
     assert len({parent for shard in shards for parent in shard}) == 67
@@ -44,12 +44,13 @@ def test_exact_parent_detail_rejects_share_class_change():
         exact_navs('009051', body, observed_on=date(2026, 11, 6))
 
 
-def test_report_schedule_and_same_report_column_three_deviation():
+def test_report_schedule_and_same_report_column_three_deviation(trial_collection_calendar):
     assert return_manifest()['benchmark'] == 'DUAL_DOMESTIC_CNY_TOTAL_RETURN'
     sunday = datetime(2026, 11, 8, 10, tzinfo=timezone.utc)
-    assert len(slots('dividend-returns', sunday.date())) == 5
-    from pam.market.dividend_return_collection import selected_periods
-    assert selected_periods(sunday) == ('2026Q3', '2025Y')
+    scheduled = slots('dividend-returns', sunday.date())
+    assert scheduled == tuple(sunday + timedelta(hours=offset) for offset in range(5))
+    for slot in scheduled:
+        assert selected_periods(slot) == ('2026Q3', '2025Y')
     shares = {code: dict(parent_code=row['parent_code'], share_class=row['share_class'],
                          target_index=row['index_code']) for code, row in catalog()['shares'].items()}
     text = ('009051 009052 022925 易方达中证红利ETF联接2026年第3季度报告 '
