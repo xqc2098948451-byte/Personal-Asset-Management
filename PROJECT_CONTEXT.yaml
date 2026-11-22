@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 80,
-      "summary": "公告每日18–22时。红利费率续采已发布，27份额与官方概要一致。排期已核，报告十轮旧错现版重放通过。",
+      "revision": 81,
+      "summary": "公告沿用原排期。红利费率续采已上线；新增计划准入与同日公告核验已本地验证。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -66,11 +66,12 @@
         "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
         "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md",
         "backend/pam/core/postgresql_guards.py",
-        "backend/pam/market/bond_quote_store.py"
+        "backend/pam/market/bond_quote_store.py",
+        "docs/evidence/simulation-purchase-eligibility-20261122.json"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -107,8 +108,8 @@
     },
     {
       "id": "holdings",
-      "revision": 17,
-      "summary": "股票黄金按日校对、成本反算；合成账户已回读。",
+      "revision": 18,
+      "summary": "清仓零份额按确认修订估值；归档债券从活动持仓取数。本地已验证。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -124,7 +125,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -138,8 +139,8 @@
     },
     {
       "id": "finance",
-      "revision": 24,
-      "summary": "债券组合移除流动性评估；持仓兑付日按估值截止可见资料核对，已发布试运行。",
+      "revision": 25,
+      "summary": "长流水按带摘要的检查点冻结；报价与持仓同批。已验证估值发布及归档闭包。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -157,7 +158,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -172,8 +173,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 16,
-      "summary": "合成账户逐户校对、分期与固定支出已回读。",
+      "revision": 17,
+      "summary": "资料日限制北京当天及以前，债券须有确认，远期预算未知保留已知还款。定向通过。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -189,7 +190,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -203,8 +204,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 59,
-      "summary": "监控三分区、股票与黄金定投及校对经账户只读核对。",
+      "revision": 60,
+      "summary": "总览和现金保留上次结果及过期／失败时间；公共快照同轮共享初筛。定向已验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -233,7 +234,7 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
+        "deployment": "PARTIAL",
         "verification": "PARTIAL"
       },
       "evidence": {
@@ -254,15 +255,14 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 50,
-      "summary": "合并已部署的日期校对归档、日备延时和同日恢复校验。11月22日自然日备被容量保护拒绝。",
+      "revision": 51,
+      "summary": "八角色与静态软件可从 GitHub 复建。新包过滤会话、加密中断续跑已本地验。22日日备因容量失败。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
         "ops/local/",
-        "ops/server/postgresql_site_rehearsal.py",
-        "ops/server/postgresql_role_adapters.py",
-        "ops/server/postgresql_observer_adapters.py"
+        "ops/server/",
+        "backend/requirements-postgresql.lock"
       ],
       "refs": [
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
@@ -276,7 +276,8 @@
         "backend/tests/backup/",
         "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
         "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md",
-        "docs/superpowers/plans/2026-11-18-project-review-remediation.md"
+        "docs/superpowers/plans/2026-11-18-project-review-remediation.md",
+        "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -306,12 +307,12 @@
     },
     {
       "id": "context-tooling",
-      "revision": 31,
-      "summary": "合并已发布的资产界面、红利费率和现场验证索引。",
+      "revision": 32,
+      "summary": "独立分支复建线上清单并增加产品 CI。发布、现场回读、下次前像与回退按角色登记。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
-        ".github/workflows/project-context.yml",
+        ".github/workflows/",
         "docs/context/",
         "AGENTS.md"
       ],
@@ -320,7 +321,8 @@
         "ops/tests/test_project_context.py",
         "docs/evidence/project-context-20261108.json",
         "docs/superpowers/specs/2026-11-08-project-context-design.md",
-        "docs/superpowers/plans/2026-11-08-project-context.md"
+        "docs/superpowers/plans/2026-11-08-project-context.md",
+        "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -403,7 +405,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-21",
-    "summary": "试运行合成账户G48已验。",
+    "summary": "G48 现场回执保留。11月22日独立分支重建八角色及静态文件，业务与发布分波验证。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -411,25 +413,13 @@
     "production_authorized": false,
     "refs": [
       "docs/DEVELOPMENT_STATUS.md",
-      "docs/evidence/backup-isolation-20261108.json",
-      "docs/implementation/FINANCIAL-CLOSURE-20261108.md",
-      "docs/evidence/financial-release-20261108.json",
       "docs/evidence/product-experience-repair-20261109.json",
-      "docs/evidence/abc-dividend-repair-20261109.json",
-      "docs/evidence/monitor-priority-20261110.json",
-      "docs/evidence/monitor-today-20261110.json",
-      "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
-      "docs/evidence/abc-quote-diagnostics-20261110.json",
-      "docs/implementation/ABC-DATE-SELECTION-20261110.md",
-      "docs/evidence/abc-date-selection-20261110.json",
-      "docs/evidence/project-review-remediation-release-20261118.json",
-      "docs/evidence/asset-workspace-alignment-release-20261119.json",
-      "docs/evidence/ui-visual-release-20261120.json",
       "docs/evidence/asset-screens-20261121.json",
       "docs/evidence/monitor-screen-20261121.json",
       "docs/evidence/nine-pages-v12-20261121.json",
       "docs/evidence/monitor-streamline-20261121.json",
-      "docs/evidence/test-account-coverage-20261121.json"
+      "docs/evidence/test-account-coverage-20261121.json",
+      "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
     ]
   },
   "open_work": [
@@ -570,11 +560,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "16b7edbe68135a6bbdfe045f324f981a038649666a9d9b42b7b5a4ab3ecf9c3b",
-      "frontend": "3b25b4c6ce5bbd8ec762ca124fc80bd4873763c2a1e2e5f9105053006d4d15d7",
-      "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
+      "backend": "8f54b87501dca3d28db1af1ca1b2566e6ee5f6d6f5871438381953872da3f9d2",
+      "frontend": "1d556aade1f8ad32d5d8f6b54febf6e6230c1f1cb8ebb3e904206a0c7d1c8111",
+      "tooling": "7a4ec143734dd91c0a2742f51d5b4a8656bfb280d983cae9d1ac3976b9e9a338",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "2d521f191305953c83ac46e70297b56dfae9a964e1d1c4861249058be6950525"
+      "references": "89d062c7b738c65dc3d29f3668ea8e061995ec67742515006ac60ad920970a2a"
     }
   }
 }
