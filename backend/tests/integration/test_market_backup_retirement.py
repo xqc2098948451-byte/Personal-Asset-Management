@@ -3,6 +3,7 @@ from datetime import date
 import importlib.util
 import json
 import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
@@ -62,6 +63,81 @@ def test_postgresql_daily_capacity_includes_packages_ciphertext_and_restore(tmp_
             package_bytes=700, check=reject)
     assert seen == [700 + 400 + 800 + 3000 + 300 + m._MAX_JOURNAL_BYTES + 3 * m.personal.MAX_MANIFEST_BYTES]
     assert not list(packages.iterdir()) and not list(restores.iterdir())
+
+
+@pytest.mark.parametrize(('personal_mib', 'combined_mib', 'retry_mib', 'expected_personal',
+                          'expected_combined', 'encrypted'), [
+    (512, 512, 448, 448, 448, False),
+    (24, 32, 16, 16, 16, True),
+    (12, 16, 512, 12, 16, True),
+])
+def test_postgresql_publication_retry_reserves_and_enforces_each_database_limit(
+        history_env, tmp_path, fake_age, monkeypatch, personal_mib, combined_mib, retry_mib,
+        expected_personal, expected_combined, encrypted):
+    from pam.backup import split_market, split_restore
+
+    m = api()
+    packages, restores, result = setup(history_env, tmp_path, fake_age)
+    mib = 1024**2
+    # Stand in for the PostgreSQL source planner only. Reservation and the
+    # PERSONAL/combined SQLite target writers run normally.
+    plan = dict(personal_database=personal_mib * mib, combined_database=combined_mib * mib,
+                bootstrap_allowance=4 * mib, page_size=4096)
+    monkeypatch.setattr(m, 'connection', SimpleNamespace(vendor='postgresql', in_atomic_block=False))
+    monkeypatch.setattr(m, '_restore_capacity_plan_for_backend', lambda *args: plan)
+    manifest = json.loads((packages / result.market_record.package_name / 'manifest.json').read_bytes())
+    body_bytes = sum(item['size'] for item in manifest['bodies'].values())
+    cipher_bytes = sum((packages / (record.pk.hex + '.age')).stat().st_size
+                       for record in (result.personal_record, result.market_record))
+    expected_peak = 3 * expected_combined * mib + body_bytes + m._MAX_JOURNAL_BYTES + 3 * m.personal.MAX_MANIFEST_BYTES
+    identity = None
+    if encrypted:
+        expected_peak += expected_personal * mib + 2 * cipher_bytes
+        identity = tmp_path / 'one-use-identity'
+        identity.write_bytes(b'OFFLINE-TEST-IDENTITY')
+        identity.chmod(0o600)
+    reservations = []
+
+    def reserve(size):
+        assert size <= expected_peak
+        reservations.append(size)
+
+    monkeypatch.setattr(m, 'check_private_write_peak', reserve)
+    limits = []
+    limit_database = split_restore.limit_restore_database
+
+    def observe_limit(database):
+        limit_database(database)
+        pages = database.execute('PRAGMA max_page_count').fetchone()[0]
+        page_size = database.execute('PRAGMA page_size').fetchone()[0]
+        limits.append(pages * page_size)
+
+    monkeypatch.setattr(split_restore, 'limit_restore_database', observe_limit)
+    monkeypatch.setattr(split_market, 'limit_restore_database', observe_limit)
+    current = publish(m, result, packages, restores, history_env, 'retry', identity_path=identity,
+                      retry_database_bytes=retry_mib * mib)
+    assert current['verification_kind'] == ('ENCRYPTED_COMBINED' if encrypted else 'PLAINTEXT_COMBINED')
+    assert reservations == [expected_peak]
+    # Both bootstraps and PERSONAL imports, then the MARKET attachment.
+    assert limits == ([expected_personal * mib] * 2 if encrypted else []) + [expected_combined * mib] * 3
+    assert (plan['personal_database'], plan['combined_database']) == (personal_mib * mib, combined_mib * mib)
+
+
+def test_postgresql_publication_rejects_invalid_retry_limits_before_restore(
+        history_env, tmp_path, fake_age, monkeypatch):
+    m = api()
+    packages, restores, result = setup(history_env, tmp_path, fake_age)
+    plan = dict(personal_database=16 * 1024**2, combined_database=32 * 1024**2,
+                bootstrap_allowance=4 * 1024**2, page_size=4096)
+    monkeypatch.setattr(m, '_restore_capacity_plan_for_backend', lambda *args: plan)
+    with pytest.raises(m.MarketLifecycleError, match='retry'):
+        publish(m, result, packages, restores, history_env, 'retry', retry_database_bytes=4096)
+    monkeypatch.setattr(m, 'connection', SimpleNamespace(vendor='postgresql', in_atomic_block=False))
+    for invalid in (False, 0, -4096, '4096', 4096.0, 512 * 1024**2 + 4096, 4097):
+        with pytest.raises(m.MarketLifecycleError, match='retry'):
+            publish(m, result, packages, restores, history_env, 'retry', retry_database_bytes=invalid)
+    assert not list(restores.iterdir())
+    assert not (packages / '.market-current').exists()
 
 
 def test_plaintext_producer_publish_two_phase_retire_and_personal_audit_restore(history_env, tmp_path, fake_age):

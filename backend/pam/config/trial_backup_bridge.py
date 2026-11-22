@@ -18,6 +18,7 @@ import stat
 import subprocess
 import sys
 import time
+from typing import NamedTuple
 from uuid import UUID, uuid4
 
 if 'pam' not in sys.modules:
@@ -34,9 +35,19 @@ TMUX = Path('/home/pamtest/wu039-phase1-testdata-linux-20261026/tmp/wu039-p1.tmu
 NETNS = 4026532223
 UNITS = {'daily': 'pam-trial-backup-check.service', 'weekly': 'pam-trial-restore-check.service'}
 PAUSED = ('pam-scheduler.service', 'pam-trial-monitor.timer', 'pam-trial-monitor.service')
-WORKER_RUNTIME_SECONDS=1800
-APPLICATION_TIMEOUT_SECONDS=1770
-SUPERVISOR_DEADLINE_SECONDS=1815
+
+class BackupTimeouts(NamedTuple):
+    application: int
+    worker: int
+    supervisor: int
+
+
+# The daily job builds and encrypts both packages before checking the restore.
+# The supervisor also borrows time to drain any already-running reference job.
+TIMEOUTS = {
+    'daily': BackupTimeouts(application=3600, worker=3630, supervisor=3840),
+    'weekly': BackupTimeouts(application=1770, worker=1800, supervisor=1815),
+}
 APP_ENV = ('DJANGO_SETTINGS_MODULE', 'PAM_ENVIRONMENT', 'PAM_TRANSPORT_MODE', 'PAM_RELEASE_ROOT',
     'PAM_DATA_ROOT', 'PAM_CONFIG_ROOT', 'PAM_DB_PATH', 'PAM_TEST_ORIGIN', 'PAM_SECRET_KEY')
 
@@ -70,7 +81,7 @@ def child_argv(mode, operation, parent_pid):
     return ['/usr/bin/systemd-run', '--user', '--scope', '--quiet', '--unit=' + scope_name(operation),
         '-p', 'Slice=pam-trial.slice', '-p', 'MemoryMax=' + str(budget['memory_mib']) + 'M',
         '-p', 'CPUQuota=' + str(budget['cpu_percent']) + '%', '-p', 'TasksMax=' + str(budget['tasks_max']),
-        '-p', 'RuntimeMaxSec=' + str(WORKER_RUNTIME_SECONDS), '-p', 'BindsTo=' + UNITS[mode], '-p', 'After=' + UNITS[mode],
+        '-p', 'RuntimeMaxSec=' + str(TIMEOUTS[mode].worker), '-p', 'BindsTo=' + UNITS[mode], '-p', 'After=' + UNITS[mode],
         str(PYTHON), '-I', '-B', str(RELEASE / 'backend/pam/config/trial_backup_bridge.py'),
         '--mode', mode, '--worker', '--operation', str(operation), '--supervisor-pid', str(parent_pid)]
 
@@ -250,7 +261,7 @@ def worker(mode, operation, parent_pid):
         alive(profile, end)
         phase = 'RUN_APPLICATION'
         application = subprocess.run(worker_argv(mode), env=env, cwd=RELEASE / 'backend',
-            stdin=subprocess.DEVNULL, capture_output=True, timeout=APPLICATION_TIMEOUT_SECONDS)
+            stdin=subprocess.DEVNULL, capture_output=True, timeout=TIMEOUTS[mode].application)
         code = application.returncode
         phase = 'SAVE_APPLICATION_LOGS'
         # The durable compact report is capped at 4MiB. The management command
@@ -320,7 +331,7 @@ def supervisor(mode, *, invocation=None):
     require(sys.platform == 'linux' and os.getuid() == os.geteuid() == 1006, 'BACKUP_NATIVE_UID')
     profile, end = profile_and_end()
     # Drain time comes out of the original parent allowance, never extends it.
-    parent_deadline=time.monotonic()+SUPERVISOR_DEADLINE_SECONDS
+    parent_deadline = time.monotonic() + TIMEOUTS[mode].supervisor
     parent = show(UNITS[mode])
     require(parent.get('ActiveState') == 'active' and parent.get('MainPID') == str(os.getpid())
         and parent.get('ControlGroup') == group() and parent.get('Slice') == 'pam-trial.slice'

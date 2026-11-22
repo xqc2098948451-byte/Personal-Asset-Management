@@ -604,18 +604,22 @@ def read_daily_publication_predecessor(package_root, restore_root, *, expected_c
 
 @_mutation
 def publish_verified_market_current(result, package_root, restore_root, target_name=None, *,
-        expected_previous=None, owner=None, identity_path=None, age_executable='age'):
+        expected_previous=None, owner=None, identity_path=None, age_executable='age', retry_database_bytes=None):
     """Produce actual restore evidence and CAS-publish. No proof argument exists.
 
     expected_previous is None only for first publication, otherwise the digest
     returned by verify_market_current. Retry uses the same result and previous
     digest; sealed interrupted publication is revalidated, never replayed blindly.
     The daily caller omits target_name to reuse the exact target of a sealed pair.
+    A PostgreSQL retry can lower the planned and enforced isolated database sizes.
     The caller retains ownership of identity_path and must withdraw its
     approved temporary import; this library neither copies nor removes it.
     """
     _require_mutation_allowed()
     _busy()
+    if retry_database_bytes is not None and (connection.vendor != 'postgresql'
+            or type(retry_database_bytes) is not int or not 0 < retry_database_bytes <= _POSTGRESQL_RESTORE_DATABASE_MAX):
+        raise MarketLifecycleError('Invalid PostgreSQL publication retry database limit.')
     root, restores = _safe_root(package_root), _safe_root(restore_root)
     if root == restores or root.is_relative_to(restores) or restores.is_relative_to(root):
         raise MarketLifecycleError('Publication restore roots must be isolated.')
@@ -666,6 +670,12 @@ def publish_verified_market_current(result, package_root, restore_root, target_n
     # and only needs a new pointer; reserving a second DB would strand a safe
     # crash retry when only metadata headroom remains.
     if candidate is None:
+        if retry_database_bytes is not None:
+            if retry_database_bytes % capacity_plan['page_size']:
+                raise MarketLifecycleError('PostgreSQL publication retry database limit is not page-aligned.')
+            capacity_plan = dict(capacity_plan,
+                personal_database=min(capacity_plan['personal_database'], retry_database_bytes),
+                combined_database=min(capacity_plan['combined_database'], retry_database_bytes))
         _reserve_restore_peak(root, restores, capacity_plan, mm, cipher, primary_cipher,
             encrypted=identity_path is not None)
     else:

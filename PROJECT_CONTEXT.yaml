@@ -254,8 +254,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 49,
-      "summary": "日期校对与逐期还款的归档兼容已部署并只读重放，日备故障另窗处理。",
+      "revision": 50,
+      "summary": "合并已部署的日期校对归档、日备延时和同日恢复校验。11月22日自然日备被容量保护拒绝。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -299,7 +299,8 @@
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/ops-repair-20261117.json",
           "docs/evidence/backup-replay-repair-20261118.json",
-          "docs/evidence/project-review-remediation-release-20261118.json"
+          "docs/evidence/project-review-remediation-release-20261118.json",
+          "docs/evidence/backup-timeout-20261119.json"
         ]
       }
     },
@@ -569,11 +570,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "1b9dbb532eb22a23de32260be3fa303ff0242772bd0ab6290e82b048405b2aff",
+      "backend": "16b7edbe68135a6bbdfe045f324f981a038649666a9d9b42b7b5a4ab3ecf9c3b",
       "frontend": "3b25b4c6ce5bbd8ec762ca124fc80bd4873763c2a1e2e5f9105053006d4d15d7",
       "tooling": "b750ff5586752bb81ba6158aa375ac8ff3eba9bffd3abcd65618e0af098705d8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "1efe70316e23d61bb8798dbe85ad885fbbccfc6474e0bbab63d58d45e451db7e"
+      "references": "2d521f191305953c83ac46e70297b56dfae9a964e1d1c4861249058be6950525"
     }
   }
 }
