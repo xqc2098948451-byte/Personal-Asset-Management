@@ -95,6 +95,8 @@ def calibrate(owner, value, *, today):
         payload=previous.payload.copy() if previous else dict(as_of=day.isoformat(),liabilities_confirmed=False,liabilities=[],
             include_cash=True,include_bonds=True,salary_minor=None,salary_day=None,salary_in_balance=None,
             monthly_dca_minor=None,remaining_dca_minor=None,remaining_dca_month=None)
+        if date.fromisoformat(payload['as_of']) > today:
+            raise ConfirmationError('FINANCIAL_DATE_IN_FUTURE')
         payload.update(as_of=max(payload['as_of'],day.isoformat()),salary_in_balance=value['salary_in_balance'],salary_balance_month=day.strftime('%Y-%m'))
         if 'fixed_expense_paid' in value:
             budget=payload.get('expense_budget',{})

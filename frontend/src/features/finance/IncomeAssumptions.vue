@@ -43,7 +43,8 @@ const page=useResource(async()=>{
 })
 const validation=computed(()=>{
   try{day(input.asOf)}catch{return '请填写有效资料日期；草稿已保留，尚未保存。'}
-  if(input.asOf<baselineDate.value)return '资料日期不能早于当前设置；草稿已保留，尚未保存。'
+  if(input.asOf>today)return '资料日期不能晚于北京时间今天。'
+  if(baselineDate.value<=today&&input.asOf<baselineDate.value)return '资料日期不能早于当前设置；草稿已保留，尚未保存。'
   const amount=input.salary.trim()
   if(amount&&!/^\d+(\.\d{1,2})?$/.test(amount))return '金额最多两位小数，且不能为负数；草稿已保留，尚未保存。'
   if(amount){try{parseMinor(amount)}catch{return '金额超出输入范围，草稿已保留。'}}
@@ -161,7 +162,7 @@ async function rebase(){
         <div class="income-fields">
           <label>预计月工资（元）<input v-model="input.salary" inputmode="decimal" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
           <label>每月发薪日 <input v-model="input.salaryDay" type="number" min="1" max="31" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
-          <label>资料日期 <input v-model="input.asOf" type="date" @input="changed"></label>
+          <label>资料日期 <input v-model="input.asOf" type="date" :max="today" @input="changed"></label>
         </div>
         <p v-if="dirty&&validation" id="income-input-error" role="alert">{{ validation }}</p>
         <div class="expense-source">本月固定生活开支 <strong>{{ fixedExpenseText }}</strong> <a :href="expensePath" @click="openExpense">查看固定支出明细</a></div>

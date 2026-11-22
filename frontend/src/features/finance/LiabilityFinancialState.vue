@@ -93,7 +93,8 @@ function amountError(raw: string, required = false) {
 }
 const validation = computed(() => {
   try { day(draft.value.as_of) } catch { return '请填写有效的资料日期。' }
-  if (base.value && draft.value.as_of < baseline.value.as_of) return '资料日期不能早于当前已保存设置。'
+  if (draft.value.as_of > today) return '资料日期不能晚于北京时间今天。'
+  if (base.value && baseline.value.as_of <= today && draft.value.as_of < baseline.value.as_of) return '资料日期不能早于当前已保存设置。'
   for (const [index, debt] of draft.value.liabilities.entries()) {
     const label = `第 ${index + 1} 笔负债`
     if (!debt.name.trim()) return label + '需要填写名称。'
@@ -187,7 +188,7 @@ async function send(intent: Intent) {
     <p v-else-if="page.busy.value && !page.value.value" role="status">正在读取负债设置…</p>
     <fieldset ref="fields" :disabled="locked" @input="changed" @change="changed">
       <div class="liability-bar">
-        <label class="debt-field">资料日期<input v-model="draft.as_of" type="date"></label>
+        <label class="debt-field">资料日期<input v-model="draft.as_of" type="date" :max="today"></label>
         <button type="button" data-add-debt :disabled="draft.liabilities.length >= 50" @click="add">添加负债</button>
       </div>
       <p v-if="!draft.liabilities.length && page.value.value" class="read-note">

@@ -148,3 +148,19 @@ def test_unsafe_minor_units_round_trip_without_changing_stored_integers(strategy
     assert strategy_browser.get(url).json()['data']['payload']['salary_minor'] == penny
     body['payload']['salary_minor'] = int(penny)
     assert post(strategy_browser,url,body,'exact-pennies').json()['data'] == saved.json()['data']
+
+
+def test_future_financial_date_is_rejected_but_future_repayments_are_allowed(strategy_browser):
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    from pam.core.transactions import read_generation
+    from tests.unit.test_liabilities import debt
+
+    day = datetime.now(ZoneInfo('Asia/Shanghai')).date()
+    future = (day + timedelta(days=40)).isoformat()
+    payload = state(as_of=future, liabilities=[debt(first_due=future, count=1)])
+    request = dict(payload=payload, base_revision=None, base_generation=read_generation())
+    rejected = post(strategy_browser, '/api/v1/finance/state/', request, 'reject-future')
+    assert rejected.status_code == 400 and rejected.json()['code'] == 'FINANCIAL_DATE_IN_FUTURE'
+    payload['as_of'] = day.isoformat()
+    assert post(strategy_browser, '/api/v1/finance/state/', request, 'future-payment').status_code == 200

@@ -1,6 +1,7 @@
 """Bounded personal assumptions. Never a source of actual cash entries."""
 from calendar import monthrange
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from hashlib import sha256
 import json
 import re
@@ -135,7 +136,11 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
             return old
         if str(latest.pk if latest else '')!=str(base_revision or ''):
             raise ConfirmationError('STALE_FINANCIAL_REVISION',409)
-        if latest and date.fromisoformat(payload['as_of'])<latest.as_of_date:
+        today = datetime.now(ZoneInfo('Asia/Shanghai')).date()
+        as_of = date.fromisoformat(payload['as_of'])
+        if as_of > today:
+            raise ConfirmationError('FINANCIAL_DATE_IN_FUTURE')
+        if latest and as_of < latest.as_of_date:
             raise ConfirmationError('FINANCIAL_DATE_BEFORE_CURRENT')
         if 'expense_budget' in payload:
             from .monthly_expenses import validate_evidence
