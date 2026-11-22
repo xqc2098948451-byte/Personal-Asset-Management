@@ -238,6 +238,28 @@ def test_deadline_policy_change_republishes_once_with_other_inputs_unchanged(tri
     assert _same_inputs(profile.synthetic_owner_id, config)
 
 
+def test_execution_prompt_policy_is_frozen_and_republishes_a_legacy_run(trial):
+    import json
+    from pam.calculation.inputs import capture_inputs
+    from pam.calculation.publication import calculate, publish
+    from pam.jobs.trial_runtime import accepted_input_config, _same_inputs
+
+    e, profile, _ = trial
+    config = accepted_input_config(profile, None, at=NOW)
+    expected = {'NORMAL': 'GREEN', 'CONSTRAINED': 'YELLOW', 'SUSPENDED': 'RED'}
+    assert dict(config['execution_policy']) == expected
+    legacy = {k: v for k, v in config.items() if k != 'execution_policy'}
+    saved = capture_inputs(owners=e['owners'], **legacy)
+    publish(calculate(saved), owners=e['owners'])
+    assert _same_inputs(profile.synthetic_owner_id, legacy)
+    assert not _same_inputs(profile.synthetic_owner_id, config)
+
+    saved = capture_inputs(owners=e['owners'], **config)
+    assert dict(json.loads(saved.manifest)['execution_policy']) == expected
+    publish(calculate(saved), owners=e['owners'])
+    assert _same_inputs(profile.synthetic_owner_id, config)
+
+
 def test_unchanged_inputs_do_not_republish_but_new_local_day_does(trial):
     from pam.jobs.trial_runtime import configure_trial_jobs, trial_valuation_handler
     from pam.jobs.scheduler import begin_run, finish_run
