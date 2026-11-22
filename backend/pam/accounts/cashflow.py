@@ -292,6 +292,7 @@ def record_cashflow(*, owner, value, write_guard=None):
                     and plan['amount'] == Decimal(selected_plan.amount_minor) / 100
                     for plan in projected['simulation_plans']):
                 raise ConfirmationError('CASH_SIMULATION_UNSET', 409)
+            from pam.market.announcement_checks import require_simulation
             _require_calendar(selected_plan.plan, business_date)
             from .dca_schedule import plan_histories, simulation_schedule, source_label
             history = plan_histories(owner.pk).get(plan_id)
@@ -309,6 +310,7 @@ def record_cashflow(*, owner, value, write_guard=None):
             application = applications[0]
             if application['quote'] is None:
                 raise ConfirmationError('DCA_FEE_REQUIRES_REVIEW', 409)
+            require_simulation(owner.pk, selected_plan, business_date, utc_now())
             event_amount = application['amount_minor']
             try:
                 event_label = source_label(application)

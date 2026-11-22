@@ -1,0 +1,90 @@
+{
+  "scope": "试运行 UI",
+  "prior_evidence": "docs/evidence/monitor-guide-20261121.json",
+  "trial_release": {
+    "status": "DEPLOYED",
+    "source": "e5695a6e2e4026e7131397860d292929e7956ae4",
+    "ui_root": "/home/pamtest/pam-wu040/releases/ui-monitor-streamline-e5695a6e2e4026e7",
+    "checked_at": "2026-11-21T05:57:37.582459+00:00",
+    "plan_sha256": "9cd0bed2afbd9e8224e15c694f6f27549aff9403b52ea23e27a7bea2980aa6e3",
+    "stage_receipt_sha256": "dddbed80d7f51d4f6f6956181364e59167f39e08b160018301d6448ad8b61d3b",
+    "apply_receipt_sha256": "6e1a3d46d165587a3d73aa837ca639ea585ea35527a069f584e5a73166a0d7f4",
+    "public_receipt_sha256": "03a6ffc322243e72530da191b5b6f80747ab55f36e474e3068dbda1eeeedd314",
+    "current_assets": {
+      "assets/index-DJSUAJNx.css": "6fe31e4d320e9713ab13b0aef9146f2fdbc681de69d3488655fcad349af0b535",
+      "assets/index-oN_hIxsK.js": "4e211e273c06db9e7df5f06592a21447ac99861fbc74caa270585b28725f238b",
+      "index.html": "da06f9fed05629c2e5e829405cda3e8ddd6a52bf1ac390cf07e97bd899ea9984"
+    },
+    "public_routes_checked": 24,
+    "backend_roles": 8,
+    "backend_services_restarted": 0,
+    "scheduler_lease_generation": 146
+  },
+  "changes": [
+    "移除独立诊断页签，监控仅保留运行概况与需处理事项、采集任务、数据备份。",
+    "业务页按股票或黄金展示既有预计定投与持仓核验。",
+    "技术依据跟随相应异常或采集任务。正常跳过与停用免待办，未恢复故障、保护停止和真实缺项继续可见。"
+  ],
+  "verification": {
+    "frontend_only": true,
+    "full_suite": false,
+    "monitor_unit": 137,
+    "asset_targeted": 70,
+    "monitor_browser": 15,
+    "asset_browser": 1,
+    "expanded_equity_and_settings": {
+      "passed": 190,
+      "failed": 19,
+      "failed_cases_reproduced_on_base": 19,
+      "base": "9ce1000b34887db87e0e7721bee86cfa97491ac3",
+      "notes": "6 个旧测试文件继续使用名称前六位、旧按钮或旧筛选标签等断言。"
+    },
+    "prior_release": "docs/evidence/monitor-guide-20261121.json",
+    "typecheck": "PASS",
+    "changed_files_eslint": "PASS",
+    "public_browser": {
+      "widths": [
+        971,
+        390,
+        320
+      ],
+      "pages": [
+        "/settings",
+        "/equity",
+        "/gold"
+      ],
+      "sample": "真实公网 HTML/JS/CSS，隔离业务数据和会话",
+      "page_errors": 0,
+      "sealed_receipt_sha256": "aa9c2bcf1dfbd4d3b0b669ec42072ae4d7a08b328db5e25b7d3c248d228ed22c",
+      "receipt_sha256": "64a2817686e43bd01b8d256bac368ec77482b601f306f0da8fc781d1f5554840"
+    },
+    "owner_browser": "发布前已确认 Edge 登录。Windows 工具未能确认刷新时的 URL，发布后真实账户画面未验证。",
+    "owner_browser_followup": {
+      "checked_at": "2026-11-21T14:17:57+08:00",
+      "method": "已登录 Edge，只读打开试运行站的页面、页签、待办详情与校对抽屉。",
+      "monitor": {
+        "sections": [
+          "运行概况与需处理事项",
+          "采集任务",
+          "数据备份"
+        ],
+        "visible_tasks": 22,
+        "actions": "资料部分待更新时分别观察到已知 1 项和 3 项。后一次包含交易日历状态待核实、申购提示规则缺项、申购公告依据缺项。已展开日历事项核对影响、处理人、处理步骤和恢复条件。正常跳过与停用项目未出现在所见待办中。"
+      },
+      "stock_and_gold": "两页均有本资产的预计定投安排，包含预计申请日、预计确认日和申购费用依据。持仓校对抽屉均有事实日期、模拟值、实际值与差额。资料有效时，两页常规校对记录均为空。",
+      "freshness": "两页均观察到过期提示和随后的正常展示。后台按轮次更新；黄金页一次手动重读后仍提示过期。过期期间页面标记保留上次视图。",
+      "isolated_verification": {
+        "result": "69 passed / 69",
+        "suites": [
+          "problem-first.spec.ts",
+          "problem-page.spec.ts",
+          "fund-checks.spec.ts",
+          "manual-components.spec.ts"
+        ],
+        "scope": "正常跳过与真实故障、按资产过滤、非空校对、差异精度、切换校对日期及过期恢复。"
+      },
+      "limits": "真实账户只读，未提交或新增校对。非空历史差异以隔离样本验证。",
+      "publication": "本轮核对的栏目和只读交互符合确认稿。沿用已发布的 e5695a6e，无新增部署。"
+    }
+  }
+}

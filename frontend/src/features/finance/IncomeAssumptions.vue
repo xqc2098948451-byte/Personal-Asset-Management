@@ -1,22 +1,28 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { routerKey } from 'vue-router'
+import { computed, inject, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { useResource, problem } from '../read/resource'
 import type { ReadTransport } from '../read/resource'
-import { record, text, integer, bool, nullable, day, list, shape } from '../read/decode'
+import { normalizedFinancialPayload, verifySavedFinancialPayload, payloadDecoder, parseMinor, readMinor, showMinor } from './contracts'
+import { record, text, integer, nullable, day } from '../read/decode'
 
+const router = inject(routerKey, null)
+const expensePath = '/cash?tab=accounts#fixed-expenses'
+function openExpense(event: MouseEvent) {
+  if (!router || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return
+  event.preventDefault()
+  void router.push(expensePath)
+}
 const props=defineProps<{transport:ReadTransport}>()
 const emit=defineEmits<{saved:[];assumptionStatus:[status:string]}>()
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date())
-const debtDecoder=shape({id:text,name:text,principal_minor:nullable(integer),payment_minor:integer,first_due:day,count:integer,paid_count:integer})
-const payloadDecoder=shape({as_of:day,liabilities_confirmed:bool,liabilities:list(debtDecoder),include_cash:bool,include_bonds:bool,
-  salary_minor:nullable(integer),salary_day:nullable(integer),salary_in_balance:nullable(bool),salary_balance_month:value=>value===undefined?null:nullable(text)(value),monthly_dca_minor:nullable(integer),remaining_dca_minor:nullable(integer),remaining_dca_month:nullable(text)})
 type Payload=ReturnType<typeof payloadDecoder>
 type Input={asOf:string;salary:string;salaryDay:string}
 type Intent={key:string;body:{payload:Payload;base_revision:string|null;base_generation:number}}
 type Cache={input:Input;baseline:Payload;base:string|null;generation:number;original:Intent|null;conflict:boolean;review:boolean;message:string}
 const copy=<T,>(value:T):T=>JSON.parse(JSON.stringify(value))
-const minor=(value:number|null)=>value===null?'':(BigInt(value)/100n).toString()+'.'+(BigInt(value)%100n).toString().padStart(2,'0')
+const minor=(value:number|string|null)=>value===null?'':showMinor(value)
 const blank=():Payload=>({as_of:today,liabilities_confirmed:false,liabilities:[],include_cash:true,include_bonds:true,
   salary_minor:null,salary_day:null,salary_in_balance:null,salary_balance_month:null,monthly_dca_minor:null,remaining_dca_minor:null,remaining_dca_month:today.slice(0,7)})
 const inputFor=(value:Payload):Input=>({asOf:value.as_of,salary:minor(value.salary_minor),salaryDay:value.salary_day===null?'':String(value.salary_day)})
@@ -32,21 +38,45 @@ const ready=ref(false),dirty=ref(restored!==null),busy=ref(false),uncertain=ref(
 if(original)unresolvedMutations.add(`finance-income:${original.key}`)
 const page=useResource(async()=>{
   const result=record(await props.transport.request('/api/v1/finance/state/'))
-  return {row:result.data===null?null:decode(result.data),generation:integer(result.data_generation),budget:result.dca_budget,fixedExpense:result.monthly_fixed_expense_minor}
+  return {row:result.data===null?null:decode(result.data),generation:integer(result.data_generation),businessDate:result.business_date == null ? today : day(result.business_date),
+    published:result.published_budget?record(result.published_budget):null,fixedExpense:result.monthly_fixed_expense_minor}
 })
 const validation=computed(()=>{
   try{day(input.asOf)}catch{return '请填写有效资料日期；草稿已保留，尚未保存。'}
-  if(input.asOf<baselineDate.value)return '资料日期不能早于当前设置；草稿已保留，尚未保存。'
+  if(input.asOf>today)return '资料日期不能晚于北京时间今天。'
+  if(baselineDate.value<=today&&input.asOf<baselineDate.value)return '资料日期不能早于当前设置；草稿已保留，尚未保存。'
   const amount=input.salary.trim()
   if(amount&&!/^\d+(\.\d{1,2})?$/.test(amount))return '金额最多两位小数，且不能为负数；草稿已保留，尚未保存。'
-  if(amount){const [whole,fraction='']=amount.split('.');if(BigInt(whole!)*100n+BigInt(fraction.padEnd(2,'0'))>BigInt(Number.MAX_SAFE_INTEGER))return '金额超出页面输入范围；草稿已保留，尚未保存。'}
+  if(amount){try{parseMinor(amount)}catch{return '金额超出输入范围，草稿已保留。'}}
   if(input.salaryDay!==''&&!/^(?:[1-9]|[12]\d|3[01])$/.test(input.salaryDay))return '每月发薪日须为 1–31；草稿已保留，尚未保存。'
   return ''
 })
 const status=computed(()=>busy.value?'收入假设保存中…':uncertain.value?'收入假设保存结果待确认':!ready.value?'收入假设尚未读取':conflict.value?'收入假设版本已变化，草稿已保留':validation.value&&dirty.value?'收入假设需检查输入':review.value?'收入假设草稿待核对后重试':dirty.value?'收入假设尚未保存':saved.value?'收入假设已自动保存':'收入假设已读取')
 watch(status,value=>{if(alive)emit('assumptionStatus',value)},{immediate:true})
-const budgetText=computed(()=>{try{const budget=record(page.value.value?.budget),months=record(budget.months),row=record(months[today.slice(0,7)]);const display=(v:unknown)=>v===null?'待核验':minor(integer(v));return `本月应计 ${display(row.accrued_minor)} 元；预计申请 ${display(row.application_minor)} 元；尚未扣除 ${display(row.remaining_minor)} 元`}catch{return '定投预算尚不可评估'}})
-const fixedExpenseText=computed(()=>{try{const value=nullable(integer)(page.value.value?.fixedExpense);return value===null?'未设置':minor(value)+' 元 / 月'}catch{return '未设置'}})
+const published=computed(()=>{
+  const result=page.value.value
+  return result && result.published?.month === result.businessDate.slice(0,7) ? result.published : null
+})
+const payday = computed(() => {
+  const date = page.value.value?.businessDate
+  const dayOfMonth = Number(input.salaryDay)
+  if (!date || !Number.isInteger(dayOfMonth) || dayOfMonth < 1 || dayOfMonth > 31) return '待核验'
+  const year=Number(date.slice(0,4)), month=Number(date.slice(5,7))
+  return month+' 月 '+Math.min(dayOfMonth,new Date(year,month,0).getDate())+' 日'
+})
+const fixedExpenseText=computed(()=>{try{const value=nullable(readMinor)(page.value.value?.fixedExpense);return value===null?'待核验':showMinor(value)+' 元 / 月'}catch{return '待核验'}})
+function publishedMoney(key: string) {
+  try {
+    const value = nullable(readMinor)(published.value?.[key])
+    return value === null ? '待核验' : showMinor(value) + ' 元'
+  } catch { return '待核验' }
+}
+const plannedSurplus=computed(()=>{
+  const row=published.value
+  if(!row||!input.salary.trim()||row.total_minor==null||row.remaining_dca_minor==null)return '待核验'
+  try{return showMinor(BigInt(parseMinor(input.salary.trim()))-BigInt(readMinor(row.total_minor))-BigInt(readMinor(row.remaining_dca_minor)))+' 元'}
+  catch{return '待核验'}
+})
 function persist(){
   if(api.state.sessionEpoch!==mountedEpoch)return
   if(!dirty.value&&!original){draftMemory.delete(memoryKey);return}
@@ -74,10 +104,8 @@ watch(()=>api.state.sessionEpoch,()=>{
   Object.assign(input,inputFor(blank()));message.value='登录状态已变化，请离开本页后重新读取。'
 },{flush:'sync'})
 onBeforeUnmount(()=>{alive=false;clearTimeout(timer);persist()})
-function normalized(value:Payload){const result=payloadDecoder(value);result.liabilities.sort((a,b)=>a.id.localeCompare(b.id));return result}
 function candidate():Payload{
-  const [whole='0',fraction='']=input.salary.trim().split('.')
-  return normalized({...copy(baseline),as_of:input.asOf,salary_minor:input.salary.trim()===''?null:Number(BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'))),salary_day:input.salaryDay===''?null:Number(input.salaryDay)})
+  return normalizedFinancialPayload({...copy(baseline),as_of:input.asOf,salary_minor:input.salary.trim()===''?null:parseMinor(input.salary.trim()),salary_day:input.salaryDay===''?null:Number(input.salaryDay)})
 }
 async function send(intent:Intent){
   if(busy.value||!alive)return
@@ -88,7 +116,8 @@ async function send(intent:Intent){
     const result=record(await props.transport.request('/api/v1/finance/state/',{method:'POST',body:copy(intent.body),idempotencyKey:intent.key}))
     if(!alive||epoch!==api.state.sessionEpoch)return
     const resultRow=decode(result.data),nextGeneration=integer(result.data_generation)
-    if(JSON.stringify(normalized(resultRow.payload))!==JSON.stringify(intent.body.payload))throw new Error('saved mismatch')
+    await verifySavedFinancialPayload(intent.body.payload, resultRow, () => props.transport.request('/api/v1/finance/state/'))
+    if(!alive||epoch!==api.state.sessionEpoch)return
     baseline=copy(resultRow.payload);baselineDate.value=baseline.as_of;base=resultRow.id;generation=nextGeneration;Object.assign(input,inputFor(baseline))
     original=null;dirty.value=false;uncertain.value=false;conflict.value=false;review.value=false;saved.value=true
     unresolvedMutations.delete(`finance-income:${intent.key}`);persist()
@@ -125,25 +154,45 @@ async function rebase(){
 <template>
   <section class="common-card income-assumptions">
     <h2>收支预测假设</h2>
-    <p class="read-note">这里只保存预测假设，不自动记工资、还款或投资流水。有效输入修改后自动保存；离页后可恢复本标签中的未保存草稿。</p>
     <p v-if="page.error.value" role="alert">{{ page.error.value }}</p>
-    <p role="status" data-income-status>{{ status }}</p>
+    <p role="status" data-income-status class="visually-hidden">{{ status }}</p>
     <p v-if="message" :role="uncertain||conflict?'alert':undefined">{{ message }}</p>
-    <fieldset :disabled="!ready||busy||uncertain||page.busy.value">
-      <label>资料日期 <input v-model="input.asOf" type="date" @input="changed"></label>
-      <label>预计月工资（元）<input v-model="input.salary" inputmode="decimal" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
-      <label>每月发薪日 <input v-model="input.salaryDay" type="number" min="1" max="31" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
-      <p v-if="dirty&&validation" id="income-input-error" role="alert">{{ validation }}</p>
-      <p class="read-note">本月工资是否已到账并包含在余额中，请在现金余额校对时明确选择；计划发薪日不代表实际到账。</p>
-      <p>每月固定支出：{{ fixedExpenseText }}</p>
-      <p data-derived-dca>按已启用定投计划与基金申购日历自动汇总：{{ budgetText }}</p>
-      <p class="read-note">自然日应计与预计申请分别记录；关闭日累计至下一开放日。日历未知或资料不足时保留待核验，不以零预算替代。预算按实际计划派生。</p>
-    </fieldset>
+    <div class="income-scenario">
+      <fieldset :disabled="!ready||busy||uncertain||page.busy.value">
+        <div class="income-fields">
+          <label>预计月工资（元）<input v-model="input.salary" inputmode="decimal" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
+          <label>每月发薪日 <input v-model="input.salaryDay" type="number" min="1" max="31" :aria-invalid="dirty&&!!validation" aria-describedby="income-input-error" @input="changed"></label>
+          <label>资料日期 <input v-model="input.asOf" type="date" :max="today" @input="changed"></label>
+        </div>
+        <p v-if="dirty&&validation" id="income-input-error" role="alert">{{ validation }}</p>
+        <div class="expense-source">本月固定生活开支 <strong>{{ fixedExpenseText }}</strong> <a :href="expensePath" @click="openExpense">查看固定支出明细</a></div>
+      </fieldset>
+      <section class="income-summary" aria-label="本月收支预测"><h3>本月收支预测</h3><dl>
+        <div><dt>计划发薪日</dt><dd>{{ payday }} · {{ published?.salary_in_balance===true?'已到账并计入余额':published?.salary_in_balance===false?'预计，尚未到账':'到账状态待核验' }}</dd></div>
+        <div><dt>预计工资</dt><dd>{{ input.salary || '待核验' }}{{ input.salary ? ' 元' : '' }}</dd></div>
+        <div><dt>月初预留生活开支</dt><dd>{{ publishedMoney('total_minor') }}</dd></div>
+        <div><dt>剩余计划定投</dt><dd>{{ publishedMoney('remaining_dca_minor') }}</dd></div>
+        <div><dt>预计本月收支结余</dt><dd>{{ plannedSurplus }}</dd></div>
+      </dl><small>预计工资减月初固定生活开支及剩余计划定投。</small></section>
+    </div>
     <button v-if="conflict&&!uncertain" data-test="rebase-finance" type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留收入草稿</button>
     <button v-if="uncertain||review" data-test="retry-income" type="button" :disabled="busy||page.busy.value||(!uncertain&&!!validation)" @click="retry">{{ uncertain?'按原请求重试':'已核对，重试保存收入草稿' }}</button>
   </section>
 </template>
 
 <style scoped>
-.income-assumptions{min-width:0}.income-assumptions fieldset{border:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.income-assumptions label{display:flex;flex-direction:column;gap:7px;min-width:0;color:var(--pam-muted);font-size:12px}.income-assumptions input{box-sizing:border-box;min-width:0;width:100%;border:1px solid var(--pam-border);background:var(--pam-surface);color:var(--pam-text);padding:8px 10px;border-radius:4px;font-size:14px}.income-assumptions p{overflow-wrap:anywhere}.income-assumptions fieldset p{grid-column:1/-1;margin:0}@media(max-width:600px){.income-assumptions fieldset{grid-template-columns:minmax(0,1fr)}}
+.income-assumptions { min-width:0; background:transparent;border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--pam-border);padding:17px 0 20px; }
+.income-assumptions h2,.income-summary h3 { margin:0;font-size:16px; }
+.income-summary h3 {font-size:14px;}
+.income-scenario {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(200px,1fr);gap:20px;margin-top:13px;align-items:start;}
+.income-assumptions fieldset {border:0;padding:0;min-width:0;margin:0;}
+.income-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;}
+.income-fields label {display:grid;gap:5px;color:var(--pam-muted);font-size:12px;min-width:0;}
+.income-fields input {box-sizing:border-box;min-width:0;width:100%;border:1px solid var(--pam-border);border-radius:4px;padding:7px 8px;background:var(--pam-surface);font-size:14px;}
+.expense-source {display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 12px;border-top:1px solid var(--pam-border);padding-top:10px;margin-top:12px;font-size:12px;}
+.expense-source a {margin-left:auto;color:var(--pam-link);}
+.income-summary {border:1px solid var(--pam-border);border-radius:5px;background:var(--pam-surface);padding:11px 14px;}
+.income-summary dl {margin:8px 0 0;}.income-summary dl>div {display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--pam-border);}
+.income-summary dd {margin:0;text-align:right;font-variant-numeric:tabular-nums;}
+@media(max-width:800px){.income-scenario{grid-template-columns:1fr}}
 </style>

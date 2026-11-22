@@ -134,7 +134,7 @@ class _Run:
         self.reader = transport or EIDHTTP(scheme='http')
         self.today = slot.astimezone(SHANGHAI).date()
         local = slot.astimezone(SHANGHAI)
-        self.until = min(slot + timedelta(seconds=900 if lane == 'nav' else 3000),
+        self.until = min(slot + timedelta(seconds=900 if lane in ('nav','metadata') else 3000),
                          local.replace(hour=22, minute=50).astimezone(slot.tzinfo))
         if self.initial:
             if slot!=self.initial.activity.start:raise ValueError('GOLD_INITIAL_SLOT')
@@ -316,16 +316,25 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
     return run_short_write(save)
 
 
-def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected_codes=None):
+def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected_codes=None, work='legacy'):
     from .adapters.fund_nav import FundNAVAdapter
     from .http import PublicResponse
     from .models import Observation
     from .contracts import canonical
-    run = _Run('nav', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
+    if work not in ('legacy','nav','metadata') or work == 'nav' and selected_codes is None:
+        raise ValueError('GOLD_COLLECTION_WORK')
+    run = _Run('metadata' if work == 'metadata' else 'nav', slot=slot, store=store, guard=guard, write_guard=write_guard, transport=transport)
     manager = FundNAVAdapter(store, owners, validation_mode='NORMAL_V2')
     parents = run.ordered()
     scoped = selected_codes is not None and not run.initial
-    if scoped:
+    if work == 'nav':
+        from .nav_collection_scope import nav_parents
+        selected = nav_parents(parents, catalog()['shares'], selected_codes - {'000307'})
+        parents = list(selected)
+        run.totals.update(targets=sum(map(len, selected.values())), profiles=0)
+    elif work == 'metadata':
+        run.totals.update(targets=0, profiles=0)
+    elif scoped:
         from .nav_collection_scope import parent_checks, parent_nav_plan
         checks = parent_checks('gold-nav/detail/', slot, parent_index=2)
         selected = parent_nav_plan(parents, catalog()['shares'], selected_codes - {'000307'}, checks, slot)
@@ -338,18 +347,29 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
             attempt, evidence, cached = item
             try:
                 body = store.read(evidence.body_id)
-                profile = profile_from_detail(parent, body, observed_on=run.today)
-                previous = latest_revision('PROFILE', parent, utc_now())
-                changed = previous is None or previous.payload != profile
-                run.publish_revision('PROFILE', parent, profile, evidence)
-                navs = exact_navs(parent, body, observed_on=run.today, nav_codes=wanted) if wanted is None or wanted else {}
+                changed = False
+                if work != 'nav':
+                    profile = profile_from_detail(parent, body, observed_on=run.today)
+                    previous = latest_revision('PROFILE', parent, utc_now())
+                    changed = previous is None or previous.payload != profile
+                    run.publish_revision('PROFILE', parent, profile, evidence)
+                if work == 'metadata':
+                    run.finish(attempt, evidence, 'SUCCEEDED' if changed else 'UNCHANGED', 'METADATA_CHECKED')
+                    run.totals['profiles'] += 1
+                    continue
+                if work=='nav':
+                    from .nav_collection_scope import parse_selected_navs
+                    navs = parse_selected_navs(exact_navs,parent,body,run.today,wanted)
+                else:
+                    navs = exact_navs(parent, body, observed_on=run.today, nav_codes=wanted) if wanted is None or wanted else {}
                 if wanted is not None:
-                    if not wanted <= navs.keys():
+                    if work!='nav' and not wanted <= navs.keys():
                         raise ValueError('GOLD_NAV_ACTIVE_SHARE_MISSING')
                     navs = {code: nav for code, nav in navs.items() if code in wanted}
                 if wanted is None and not navs:
                     raise ValueError('GOLD_NAV_PARENT_EMPTY')
                 response = PublicResponse(body, {'content-type': 'text/html'}, evidence.request_url, evidence.captured_at)
+                conflict = False
                 for code, nav in navs.items():
                     if run.initial and code not in run.initial.activity.codes:continue
                     if code == '000307':
@@ -368,10 +388,14 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
                     run.check()
                     row, status = publish_nav(code, nav, body, response, store=store, manager=manager, write_guard=run.business_writing)
                     if status != 'ACCEPTED':
-                        raise ValueError('GOLD_NAV_CONFLICT')
+                        if work!='nav':raise ValueError('GOLD_NAV_CONFLICT')
+                        conflict=True
+                        continue
                     from pam.jobs.collection_diagnostics import source_result
                     source_result(code, 'persist', 'OK', 'FUND_RETURN_GOLD_NAV_PARSED', business_date=row.as_of_date)
                     run.totals['accepted'] += 1
+                if work=='nav' and (conflict or not wanted <= navs.keys()):
+                    raise ValueError('GOLD_NAV_ACTIVE_SHARE_MISSING_OR_CONFLICT')
                 unchanged = not changed
                 pending = any(code != '000307' and not currency_verified(code, at=utc_now()) for code in navs)
                 run.finish(attempt, evidence, 'FAILED' if pending else 'UNCHANGED' if unchanged else 'SUCCEEDED',

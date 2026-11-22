@@ -98,7 +98,7 @@ class CachedDisplay:
     metadata: dict
 
 
-def read_snapshot(spec, owner_id, query, *, at=None):
+def read_snapshot(spec, owner_id, query, *, at=None, _round_token=None):
     if not enabled():
         return None
     key, owner, normalized = identity(spec, owner_id, query)
@@ -127,7 +127,7 @@ def read_snapshot(spec, owner_id, query, *, at=None):
                     boundary = datetime.fromisoformat(raw.replace('Z', '+00:00'))
                     if boundary.tzinfo and boundary > row.generated_at:
                         expires = min(expires, boundary)
-    fresh = at < expires and row.source_token == source_token(spec, owner)
+    fresh = at < expires and row.source_token == (_round_token or source_token(spec, owner))
     state = 'ERROR' if row.error_code else 'CURRENT' if fresh else 'STALE'
     return CachedDisplay(row.payload, dict(schema_version=SCHEMA, scope=spec.scope,
         generated_at=row.generated_at.isoformat(), valid_until=expires.isoformat(),
@@ -135,14 +135,14 @@ def read_snapshot(spec, owner_id, query, *, at=None):
         reason=row.error_code or (None if fresh else 'DISPLAY_REFRESH_PENDING')))
 
 
-def refresh_one(spec, owner_id, query, *, builder=None, at=None, force=False):
+def refresh_one(spec, owner_id, query, *, builder=None, at=None, force=False, _round_token=None):
     """A worker reserves a bounded lease, builds outside writes, then publishes CAS."""
     if not enabled():
         return 'DISABLED'
     key, owner, normalized = identity(spec, owner_id, query)
     at = at or timezone.now()
-    token = source_token(spec, owner)
-    old = read_snapshot(spec, owner, normalized, at=at)
+    token = _round_token or source_token(spec, owner)
+    old = read_snapshot(spec, owner, normalized, at=at, _round_token=token)
     from datetime import datetime
     remaining = (datetime.fromisoformat(old.metadata['valid_until']) - at).total_seconds() if old else 0
     if not force and old is not None and old.metadata['state'] == 'CURRENT' and remaining > min(15, spec.max_age / 2):

@@ -103,9 +103,9 @@ def generate(root: Path, document: dict) -> dict:
     paths = sorted(set(_git(root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard').decode('utf-8').split('\0')) - {''})
     paths = [p for p in paths if (root / p).is_file()]
     groups = {
-        'backend': [p for p in paths if p.startswith('backend/pam/') or p in {'backend/pyproject.toml', 'backend/requirements.lock', 'backend/requirements-test.lock'}],
+        'backend': [p for p in paths if p.startswith('backend/pam/') or p in {'backend/pyproject.toml', 'backend/requirements.lock', 'backend/requirements-test.lock', 'backend/requirements-postgresql.lock'}],
         'frontend': [p for p in paths if p.startswith('frontend/src/') or p in {'frontend/package.json', 'frontend/package-lock.json'}],
-        'tooling': [p for p in paths if p.startswith(('ops/', '.github/workflows/')) and p.endswith(('.py', '.md', '.yml', '.yaml', '.sh', '.ps1'))],
+        'tooling': [p for p in paths if p.startswith('ops/server/role_baseline/') or (p.startswith(('ops/', '.github/workflows/')) and p.endswith(('.py', '.md', '.yml', '.yaml', '.sh', '.ps1')))],
         'rules': [p for p in ('AGENTS.md', 'README.md') if (root / p).is_file()],
         'references': [p for p in _references(document) if p != INDEX and (root / p).is_file()],
     }

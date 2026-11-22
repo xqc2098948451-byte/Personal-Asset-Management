@@ -108,8 +108,14 @@ class _BackupDiagnostics:
             pass
 
 
+def _business_day(instant):
+    if instant.utcoffset() is None:
+        raise ValueError('A backup snapshot must have an explicit UTC offset.')
+    return instant.astimezone(SHANGHAI).date().isoformat()
+
+
 def local_day():
-    return timezone.now().astimezone(SHANGHAI).date().isoformat()
+    return _business_day(timezone.now())
 
 
 def _age_executable():
@@ -145,11 +151,11 @@ def _body_store(profile, store):
 
 def _components(packages):
     for path in packages.iterdir():
-        if re.fullmatch('[0-9a-f]{32}', path.name) and path.is_dir():
+        if re.fullmatch('[0-9a-f]{32}', path.name):
             try:
                 value = strict_json(private_bytes(path / 'manifest.json', max_bytes=4*1024*1024))
                 yield path, value['component'], value
-            except (ValueError, OSError, KeyError):
+            except (ValueError, OSError, KeyError, TypeError):
                 # An incomplete staging allocation still costs a point and bytes.
                 yield path, 'UNKNOWN', {}
 
@@ -158,22 +164,27 @@ def _personal_count(packages):
     return sum(component != 'MARKET_LATEST' for _, component, _ in _components(packages))
 
 
-def _recoverable_local_day_pair(packages, owner, *, day, backend=None):
-    """Resume only the same complete encrypted point after a failed publication.
-
-    An incomplete or ambiguous allocation still fails closed. This never
-    creates another PERSONAL point or substitutes a different snapshot.
-    """
+def _recoverable_local_day_pair(packages, owner, *, day, backend=None, recipient=None):
+    """Identify the one durable same-day pair. Only daily encryption may resume a plaintext component."""
     today = []
-    for path, component, manifest in _components(packages):
-        stamp = manifest.get('snapshot_at')
-        if type(stamp) is not str:
-            continue
+    components = list(_components(packages))
+    records = BackupRecord.objects.filter(owner=owner, pk__in=[UUID(path.name) for path, _, _ in components])
+    allocations = {record.pk.hex: record for record in records.only('pk', 'snapshot_at', 'status')}
+    for path, component, manifest in components:
+        record = allocations.get(path.name)
         try:
-            instant = datetime.fromisoformat(stamp)
-        except ValueError:
-            continue
-        if instant.utcoffset() is not None and instant.astimezone(SHANGHAI).date().isoformat() == day:
+            if record is None or record.snapshot_at is None:
+                raise ValueError('Unbound backup allocation.')
+            recorded_day = _business_day(record.snapshot_at)
+            if component == 'UNKNOWN' and recorded_day < day and record.status in ('RETIRING', 'RETIRED'):
+                # The journal can already have removed the previous market manifest.
+                continue
+            instant = datetime.fromisoformat(manifest['snapshot_at'])
+            if _business_day(instant) != recorded_day or instant != record.snapshot_at:
+                raise ValueError('Backup allocation timestamp differs.')
+        except (KeyError, TypeError, ValueError) as exc:
+            raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED') from exc
+        if recorded_day == day:
             today.append((path, component, manifest))
     if not today:
         return None
@@ -197,12 +208,99 @@ def _recoverable_local_day_pair(packages, owner, *, day, backend=None):
         if (primary_record.manifest_sha256 != mm['personal_manifest_sha256']
             or market_record.manifest_sha256 != sha256(private_bytes(market_path / 'manifest.json', max_bytes=4*1024*1024)).hexdigest()
             or primary_record.snapshot_at != market_record.snapshot_at
-            or not primary_record.encrypted_sha256 or not market_record.encrypted_sha256):
+            or primary_record.snapshot_at != datetime.fromisoformat(pm['snapshot_at'])
+            or pm['snapshot_id'] != str(primary_id)
+            or primary_record.package_name != primary_id.hex or market_record.package_name != market_id.hex):
             raise ValueError('Pending pair durable records differ.')
+        complete = []
+        for record in (primary_record, market_record):
+            encrypted = bool(record.encrypted_sha256)
+            if encrypted != bool(record.recipient_fingerprint):
+                raise ValueError('Incomplete durable encryption binding.')
+            paths = (packages / (record.pk.hex + '.age'), packages / (record.pk.hex + '.age.json'))
+            if any(p.is_symlink() or p.exists() != encrypted for p in paths):
+                raise ValueError('Unbound or missing ciphertext artifacts.')
+            if encrypted and recipient and record.recipient_fingerprint != sha256(recipient.encode('ascii')).hexdigest():
+                raise ValueError('Encrypted component belongs to another recipient.')
+            complete.append(encrypted)
+        if not all(complete):
+            if recipient is None or complete[1]:
+                raise ValueError('Invalid order for pending encryption.')
+            if complete[0]:
+                # Prove the first component before writing anything for its sibling.
+                _, receipt = _cipher_receipt(primary_record, packages)
+                if receipt['component'] != 'PERSONAL':
+                    raise ValueError('Pending primary cipher component differs.')
     except (KeyError, ValueError, OSError, BackupRecord.DoesNotExist) as exc:
         raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED') from exc
     return SplitBackupResult(primary_record, market_record, pm['snapshot_id'],
         pm['source_snapshot_sha256'], pm['personal_hash'], mm['market_hash'])
+
+
+def _interrupted_restore_end(profile, reports, attempt, pair):
+    """Match one operator-reviewed attempt to its original worker and cleanup receipts."""
+    path = profile.config_root / 'backup-restore-interruption' / (str(attempt.pk) + '.json')
+    approval = strict_json(private_bytes(path))
+    operation = UUID(approval['operation_id'])
+    if not (approval['kind'] == 'PAMTrialRestoreInterruptionV1'
+            and approval['restore_id'] == str(attempt.pk)
+            and approval['personal_backup_id'] == str(pair.personal_record.pk)
+            and approval['market_backup_id'] == str(pair.market_record.pk) == str(attempt.backup_id)):
+        raise ValueError('Interrupted restore identity differs.')
+    folder = reports / ('backup-native-' + operation.hex)
+    def bound_receipt(name, pin):
+        raw = private_bytes(folder / name)
+        if sha256(raw).hexdigest() != approval[pin]:
+            raise ValueError('Native receipt hash differs.')
+        receipt = strict_json(raw)
+        if receipt['operation_id'] != str(operation) or type(receipt['exit_code']) is not int or receipt['exit_code'] != 1:
+            raise ValueError('Native receipt operation differs.')
+        return receipt
+
+    worker = bound_receipt('result.json', 'worker_sha256')
+    cleanup = bound_receipt('supervisor-result.json', 'supervisor_sha256')
+    diagnostic = worker['diagnostic']
+    if not (worker['kind'] == 'PAMTrialBackupBridgeResultV2' and worker['mode'] == 'daily'
+            and worker['profile_sha256'] == profile.profile_sha256 and worker['rc_manifest_sha256'] == profile.rc_manifest_sha256
+            and diagnostic['phase'] == 'RUN_APPLICATION' and diagnostic['category'] == 'BACKUP_APPLICATION_TIMEOUT'
+            and type(diagnostic['elapsed_ms']) is int and 0 < diagnostic['elapsed_ms'] <= 24 * 3600 * 1000
+            and cleanup['own_scope_drained'] is True and cleanup['own_window_removed'] is True):
+        raise ValueError('Timeout or cleanup evidence differs.')
+    personal = RestoreTestRecord.objects.filter(pk=UUID(approval['personal_restore_id']),
+        backup=pair.personal_record, owner_id=attempt.owner_id, status='PASS', finished_at__isnull=False).first()
+    finished = datetime.fromisoformat(worker['finished_at'])
+    drained = datetime.fromisoformat(cleanup['finished_at'])
+    if not (personal and all(personal.integrity.get(key) == getattr(pair, key)
+            for key in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash'))
+            and finished - timedelta(milliseconds=diagnostic['elapsed_ms']) <= personal.started_at
+            <= personal.finished_at <= attempt.started_at <= finished <= drained <= timezone.now()):
+        raise ValueError('Restore evidence outside the failed operation.')
+    return drained
+
+
+def _reconcile_interrupted_restore(profile, packages, reports, owner, *, postgresql, verify_existing):
+    active = list(RestoreTestRecord.objects.filter(status='RUNNING').select_related('backup')[:2])
+    if not active:
+        return
+    category = 'TRIAL_RESTORE_OWNERSHIP_UNPROVEN'
+    attempt = active[0]
+    if (verify_existing or len(active) != 1 or attempt.owner_id != owner.pk or attempt.backup.owner_id != owner.pk
+            or attempt.backup.status != 'READY' or attempt.backup.snapshot_at is None
+            or attempt.finished_at is not None or attempt.integrity != {} or attempt.error_category):
+        raise TrialBackupError(category)
+    try:
+        day = _business_day(attempt.backup.snapshot_at)
+        pair = _recoverable_local_day_pair(packages, owner, day=day, backend='postgresql' if postgresql else None)
+        if pair is None:
+            raise ValueError('Interrupted package pair missing.')
+        drained = _interrupted_restore_end(profile, reports, attempt, pair)
+    except (ValueError, TypeError, KeyError, OSError, TrialBackupError) as exc:
+        raise TrialBackupError(category) from exc
+    count = RestoreTestRecord.objects.filter(pk=attempt.pk, owner=owner, backup=pair.market_record,
+        started_at=attempt.started_at, status='RUNNING', finished_at__isnull=True, integrity={}, error_category=''
+        ).update(status='FAILED', error_category='INTERRUPTED_BACKUP_TIMEOUT', finished_at=drained)
+    if count != 1:
+        raise TrialBackupError(category)
 
 
 def _capacity(profile, packages, restores, *, reserve, new_point=False):
@@ -451,6 +549,8 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
         with storage_lock():
             _quiescent(include_backup_lease=False)
             _reconcile_abandoned_lease(packages)
+            _reconcile_interrupted_restore(profile, packages, reports, owner,
+                postgresql=postgresql, verify_existing=verify_existing)
         _quiescent()
         diagnostics.enter('CHECK_EXISTING_BACKUP')
         prior = _load_report(profile)
@@ -472,9 +572,10 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
             # A weekly receipt must never stand in for incomplete daily publication.
             raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
         pending = (None if verify_existing or legacy_day or completed_today else _recoverable_local_day_pair(
-            packages, owner, day=today, backend='postgresql' if postgresql else None))
+            packages, owner, day=today, backend='postgresql' if postgresql else None,
+            recipient=None if resume_published else profile.backup['recipient']))
         if resume_published:
-            report_day = datetime.fromisoformat(current['snapshot_at']).astimezone(SHANGHAI).date().isoformat()
+            report_day = _business_day(datetime.fromisoformat(current['snapshot_at']))
             if (report_day > today or (prior_revision and current['previous_revision_sha256'] != prior_revision)
                 or (previous and previous['local_day'] >= report_day)
                 or (report_day == today and (not pending or current['backup_id'] != str(pending.market_record.pk)))):
@@ -499,9 +600,12 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
         if verify_existing and used + reserve > actual_private_limit(profile):
             raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
         status = 'EXISTING_PAIR_CHECK_ONLY' if verify_existing else 'BACKUP_ENCRYPTED_LOCAL_ONLY'
+        # A resumed SQLite pair skips the allocation-sized preflight because its
+        # plaintext already exists. Reserve its remaining writes against the whole site.
+        pending_encryption = pending is not None and not pending.market_record.encrypted_sha256
         capacity_token = _capacity_check.set(
             (lambda size: _capacity(profile, packages, restores, reserve=size + _REPORT_RESERVE))
-            if postgresql else None)
+            if postgresql or pending_encryption else None)
         try:
             old = None
             if not verify_existing and completed_today and previous.get('current'):
@@ -521,7 +625,7 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                 else:
                     diagnostics.enter('CREATE_SPLIT_BACKUP')
                     # Never create another point after an incomplete allocation.
-                    if any(datetime.fromisoformat(m['snapshot_at']).astimezone(SHANGHAI).date().isoformat() == today
+                    if any(_business_day(datetime.fromisoformat(m['snapshot_at'])) == today
                         for _, kind, m in _components(packages) if kind == 'PERSONAL'):
                         raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
                     assert_trial_operation_allowed(profile, operation='backup')
@@ -531,15 +635,21 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                         _database_binding(profile)
                     result = create_split_backup(store, packages, owner=owner, profile=profile,
                         check_daily_peak=postgresql)
+                    report_day = _business_day(result.personal_record.snapshot_at)
+                if not result.personal_record.encrypted_sha256:
                     diagnostics.enter('ENCRYPT_PERSONAL')
+                    assert_trial_operation_allowed(profile, operation='backup')
                     encrypt_split_package(result.personal_record, packages, profile.backup['recipient'], age_executable=executable)
+                if not result.market_record.encrypted_sha256:
                     diagnostics.enter('ENCRYPT_MARKET')
+                    assert_trial_operation_allowed(profile, operation='backup')
                     encrypt_split_package(result.market_record, packages, profile.backup['recipient'], personal_record=result.personal_record, age_executable=executable)
                 diagnostics.enter('VERIFY_AND_PUBLISH')
                 assert_trial_operation_allowed(profile, operation='backup')
                 old = current
                 current = publish_verified_market_current(result, packages, restores,
-                    expected_previous=old['revision_sha256'] if old else None, owner=owner, age_executable=executable)
+                    expected_previous=old['revision_sha256'] if old else None, owner=owner, age_executable=executable,
+                    **({'retry_database_bytes': 448 * 1024**2} if pending and postgresql else {}))
             if current is None:
                 raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
             if postgresql or resume_published:

@@ -1,0 +1,97 @@
+{
+  "checked_on": "2026-11-22",
+  "source_baseline": "074e1ee7",
+  "scope": "独立工作区、本机合成数据、正常公开来源 TLS 握手；现场角色解释器及 GitHub Actions 各自另验。",
+  "R03": {
+    "prior": "2026.7.22",
+    "certifi": "2026.11.20",
+    "first_patched": "2026.10.18",
+    "advisory": "https://github.com/advisories/GHSA-6q48-6c7w-9gw2",
+    "pypi": "https://pypi.org/project/certifi/2026.11.20/",
+    "wheel_sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+    "httpx_trust_env_false": {
+      "ca_count": 113,
+      "affected_emSign_ECC_Root_CA_G3_present": false,
+      "TLSv1.3": [
+        "www.sge.com.cn",
+        "www.nyse.com"
+      ]
+    },
+    "system_ca_users": "backend/pam/config/trial_monitor.py 使用 ssl.create_default_context()；系统 CA 单独核对。"
+  },
+  "R15": {
+    "role_lock": "backend/requirements-postgresql.lock",
+    "python": "3.13.7 win_amd64",
+    "psycopg": "3.3.9",
+    "psycopg_binary": "3.3.9",
+    "pq_impl": "binary",
+    "fresh_postgresql_only_hash_install": "passed",
+    "fresh_test_hash_install": "passed",
+    "pip_check": "passed in both environments",
+    "linux_cp313_wheel_set": "使用 --require-hashes 成功下载完整 Linux x86_64 运行组合；此项仅核对二进制交付。",
+    "django_manage_check": "passed",
+    "startup_negative_cases": [
+      "错误客户端版本",
+      "错误二进制包版本",
+      "非 binary 实现"
+    ],
+    "release_inventory_checks": [
+      "缺失二进制包",
+      "正确可见包",
+      "错误客户端版本"
+    ]
+  },
+  "R16": {
+    "runtime": {
+      "node": "24.21.0",
+      "npm": "11.19.0"
+    },
+    "frontend_lock_changes": {
+      "glob": "13.0.6 -> 14.0.6",
+      "minimatch": "10.2.6 -> 11.0.9",
+      "path-scurry": "2.0.2 -> 3.0.0",
+      "@isaacs/nonrecursive-glob-match": "1.1.0 (new)"
+    },
+    "advisories": [
+      "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+      "https://github.com/advisories/GHSA-g3hv-75wg-m249"
+    ],
+    "npm_ci": "240 packages",
+    "npm_audit_total": 0,
+    "eslint_targeted": "passed",
+    "production_build": "passed",
+    "dependency_only_assets": "在后续界面改动前核对，首页、活动 JS、CSS 三份 SHA-256 均等于已发布 e5695a6e。"
+  },
+  "R14": {
+    "pull_request_target": "main",
+    "workflows": [
+      ".github/workflows/backend-contracts.yml",
+      ".github/workflows/frontend-contracts.yml"
+    ],
+    "local_backend_checks": {
+      "workflow_selection": 12,
+      "additional_release_inventory_legacy_check": 1
+    },
+    "local_frontend": {
+      "targeted_vitest": 60,
+      "production_browser_login": 1,
+      "build_includes_typecheck": true
+    },
+    "baseline_failures": {
+      "archived_base": "9ce1000b",
+      "source_release": "e5695a6e",
+      "prior_evidence": "docs/evidence/monitor-streamline-20261121.json",
+      "cases_by_file": {
+        "dividend-live": 1,
+        "dividend-research": 1,
+        "fee-sort": 9,
+        "holding-filters": 6,
+        "purchase-filter": 1,
+        "readability": 1
+      },
+      "six_files_after_correction": "34/34",
+      "corrections": "按实际份额码单元格、基金名称、校对按钮、类别下拉框及分页可见性断言；保留跨页费率/偏差排序、失败重试、请求并发和账目读取约束。"
+    },
+    "hosted_actions": "待实际主分支 PR 触发。"
+  }
+}

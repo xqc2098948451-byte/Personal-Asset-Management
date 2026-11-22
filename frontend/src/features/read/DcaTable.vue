@@ -6,7 +6,8 @@ import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 import { quotePurchase } from '../manual/purchase'
-const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean }>()
+import { missingPurchaseEvidence } from './fund-evidence'
+const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean; emptyTitle?: string; purchaseGaps?: ReadonlySet<string> }>()
 const goldIdentity = useGoldIdentity()
 const frequency=ref('ALL'),purchaseChannel=ref('ALL')
 const frequencies=[['ALL','全部'],['DAILY','每日（自然日）'],['WORKDAY','每个申购开放日'],['WEEKLY','每周'],['MONTHLY','每月']]
@@ -17,23 +18,53 @@ const filteredRows=computed(()=>props.rows.filter(row=>(frequency.value==='ALL'|
 
 defineEmits<{ edit: [id: string] }>()
 function code(row: Dca) { return row.fund_code ?? props.holdings.find(holding => holding.holding_id === row.holding_id)?.asset_code }
+function fundTitle(row: Dca) {
+  const shareCode = code(row), name = goldIdentity(shareCode)?.name ?? holdingFundName(shareCode)
+  return name === '名称未提供' && shareCode ? shareCode : name
+}
 function channel(row: Dca): string {
   return !row.purchase_terms ? '渠道与申购费未知' : row.purchase_terms.channel === 'MANAGER_OWN_DIRECT'
     ? '基金公司官方直销' : `${row.purchase_terms.channel_name} · ${row.purchase_terms.discount} 折`
 }
 function fee(row: Dca): string {
+  if (row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary?.code !== code(row)) return '申购费与净额待核实'
   const quote = quotePurchase(row.amount, row.purchase_terms)
   return 'fee' in quote ? `申购费 ${quote.fee} 元 · 净额 ${quote.net} 元` : '申购费与净额待核实'
 }
 </script>
-<template><p class="read-note">当前定投计划不代表实际成交；计划与战略目标分别记录。</p>
+<template><div class="entry-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><details v-if="rows.length" class="dca-filters"><summary>筛选定投计划</summary>
   <div class="read-actions filter-choices" aria-label="定投频率筛选"><button v-for="[key,name] in frequencies" :key="key" type="button" :data-dca-frequency="key" :aria-pressed="frequency===key" @click="frequency=key!">{{ name }}</button></div>
   <div class="read-actions filter-choices" aria-label="定投渠道筛选"><button v-for="[key,name] in channels" :key="key" type="button" :data-dca-channel="key" :aria-pressed="purchaseChannel===key" @click="purchaseChannel=key!">{{ name }}</button></div>
+  </details><slot name="actions" /></div>
   <p v-if="!filteredRows.length" class="read-empty">暂无符合筛选的定投计划。</p>
-  <div v-else class="table-scroll" tabindex="0" aria-label="当前定投计划"><table class="dca-table"><thead><tr><th>基金</th><th class="numeric dca-amount-column">计划金额</th><th class="dca-frequency-column">频率</th><th>计划状态</th><th>生效日期</th><th v-if="editable">操作</th></tr></thead><tbody>
-    <tr v-for="row in filteredRows" :key="row.plan_id"><th scope="row">{{ code(row) ?? row.plan_id }}<small>{{ goldIdentity(code(row))?.name ?? holdingFundName(code(row)) }}</small><small v-if="goldIdentity(code(row))">{{ goldIdentity(code(row))?.category }}</small><GoldNameSource :code="code(row)" /><small>{{ channel(row) }}</small></th>
-      <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit) }}<small>{{ fee(row) }}</small></td><td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td><td>{{ row.active ? '计划启用' : '计划停用' }}</td><td>{{ row.effective_date }}</td>
-      <td v-if="editable"><button type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button></td></tr>
-  </tbody></table></div>
+  <div v-else class="table-scroll dca-scroll" tabindex="0" aria-label="当前定投计划">
+    <table class="dca-table"><thead><tr><th scope="col">基金</th><th scope="col" class="dca-frequency-column">频率</th><th scope="col" class="numeric dca-amount-column">每期金额</th><th scope="col">状态</th></tr></thead>
+      <tbody><tr v-for="row in filteredRows" :key="row.plan_id">
+        <th scope="row"><details class="plan-details">
+          <summary>{{ fundTitle(row) }}</summary>
+          <small>基金代码 {{ code(row) ?? '未提供' }}</small>
+          <small v-if="goldIdentity(code(row))">{{ goldIdentity(code(row))?.category }}</small><GoldNameSource :code="code(row)" />
+          <small>生效日期 {{ row.effective_date }}</small><small>{{ channel(row) }}</small><small>{{ fee(row) }}</small>
+          <small v-if="row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary && row.purchase_terms.official_summary.code === code(row)">
+            费率依据 <a :href="row.purchase_terms.official_summary.source_url" target="_blank" rel="noopener noreferrer">{{ row.purchase_terms.official_summary.title }}</a>
+            · {{ row.purchase_terms.official_summary.publication_date }}</small>
+          <button v-if="editable" type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button>
+        </details><small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small></th>
+        <td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td>
+        <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit, 2) }}</td>
+        <td><span class="plan-status" :class="{active:row.active}">{{ row.active ? '启用' : '停用' }}</span></td>
+      </tr></tbody>
+    </table>
+  </div>
+  <p v-if="rows.length" class="read-note">定投金额为计划金额，实际成交以确认记录为准。</p>
 </template>
-<style scoped>.dca-table small{display:block;color:var(--pam-muted);font-size:11px;font-weight:400;line-height:1.6}.dca-amount-column small{white-space:normal}</style>
+<style scoped>
+.dca-scroll.table-scroll table.dca-table { min-width: 440px; }
+.dca-table .dca-frequency-column, .dca-table .dca-amount-column { min-width: 0; }
+.dca-table small { display:block; color:var(--pam-muted); font-size:11px; font-weight:400; line-height:1.6; }
+.plan-details summary { cursor:pointer; }
+.plan-details button { margin-top: 4px; }
+.plan-status { display:inline-flex; align-items:center; gap:6px; color:var(--pam-muted); font-size:12px; white-space:nowrap; }
+.plan-status::before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.plan-status.active { color:var(--pam-ok,#416a53); }
+</style>

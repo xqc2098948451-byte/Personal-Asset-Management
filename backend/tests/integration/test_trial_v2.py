@@ -4,6 +4,7 @@ from datetime import date, datetime, timedelta, timezone
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -121,8 +122,12 @@ def test_minimum_missing_receipt_refuses_start(v2_layout):
 @pytest.fixture
 def runtime_profile(history_env, tmp_path, monkeypatch, request):
     from pam.backup import trial_v2 as b
+    from pam.config import trial_profile
     from pam.config.trial_v2 import backup_contract
     e = history_env
+    # Synthetic private files belong to the test runner on POSIX.
+    if os.name == 'posix':
+        monkeypatch.setattr(trial_profile, 'APPROVED_UID', os.geteuid())
     if getattr(request, 'param', True):
         nav(e, '000307', date(2026, 10, 28))
     data = tmp_path / 'data'
@@ -156,13 +161,13 @@ def test_daily_split_second_day_retires_only_market_and_keeps_history(runtime_pr
     assert again['status'] == 'ALREADY_BACKED_UP_LOCAL_DAY'
     assert BackupRecord.objects.count() == initial
     old_target = Path(first['current']['target'])
-    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')
+    monkeypatch.setattr(b.timezone, 'now', lambda: datetime(2099, 1, 2, tzinfo=timezone.utc))
     second = b.run_trial_backup_v2(p)
     assert BackupRecord.objects.get(pk=first['current']['personal_backup_id']).status == 'READY'
     assert BackupRecord.objects.get(pk=first['current']['backup_id']).status == 'RETIRED'
     assert not old_target.exists()
     assert second['current']['previous_revision_sha256'] == first['current']['revision_sha256']
-    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-03')
+    monkeypatch.setattr(b.timezone, 'now', lambda: datetime(2099, 1, 3, tzinfo=timezone.utc))
     third = b.run_trial_backup_v2(p)
     assert third['personal_points'] == 3
     assert third['current']['previous_revision_sha256'] == second['current']['revision_sha256']
@@ -187,6 +192,115 @@ def test_daily_resumes_the_same_encrypted_point_after_publication_failure(runtim
     assert recovered['personal_points'] == 1
     assert recovered['current']['backup_id'] in {str(value) for value in allocated}
     assert set(BackupRecord.objects.values_list('pk', flat=True)) == allocated
+
+
+@pytest.mark.parametrize('interrupted', ['PERSONAL', 'MARKET_LATEST'])
+def test_daily_resumes_same_ready_pair_after_encryption_interruption(runtime_profile, fake_age, monkeypatch, interrupted):
+    from pam.backup import trial_v2 as b
+    from pam.backup.models import BackupRecord
+    # These fixture snapshots cross the Beijing day boundary at 16:00 UTC.
+    cutoff = datetime(2099, 11, 20, 16, 1, tzinfo=timezone.utc)
+    monkeypatch.setattr(b.timezone, 'now', lambda: cutoff)
+    encrypt = b.encrypt_split_package
+    completed = []
+    def stop_at_component(record, *args, **kwargs):
+        component = 'MARKET_LATEST' if kwargs.get('personal_record') else 'PERSONAL'
+        if component == interrupted:
+            raise RuntimeError('synthetic encryption interruption')
+        result = encrypt(record, *args, **kwargs)
+        completed.append(record.pk)
+        return result
+    monkeypatch.setattr(b, 'encrypt_split_package', stop_at_component)
+    with pytest.raises(b.TrialBackupError):
+        b.run_trial_backup_v2(runtime_profile)
+    claims = dict(BackupRecord.objects.filter(status='READY').values_list('pk', 'encrypted_sha256'))
+    assert len(claims) == 2
+    assert all(b._business_day(stamp) == '2099-11-21' for stamp in
+               BackupRecord.objects.values_list('snapshot_at', flat=True))
+    def checked_encrypt(record, *args, **kwargs):
+        assert b._capacity_check.get() is not None
+        assert record.pk not in completed
+        return encrypt(record, *args, **kwargs)
+    monkeypatch.setattr(b, 'encrypt_split_package', checked_encrypt)
+    result = b.run_trial_backup_v2(runtime_profile)
+    records = dict(BackupRecord.objects.values_list('pk', 'encrypted_sha256'))
+    assert set(records) == set(claims) and all(records.values())
+    assert all(records[key] == claims[key] for key in completed)
+    assert result['personal_points'] == 1 and result['current']['backup_id'] in {str(key) for key in claims}
+    assert result['local_day'] == '2099-11-21'
+
+
+def test_daily_rejects_unreadable_ready_manifests_before_allocating(runtime_profile, fake_age, monkeypatch):
+    from pam.backup import trial_v2 as backup
+    from pam.backup.models import BackupRecord
+
+    def stop_before_encryption(*args, **kwargs):
+        raise RuntimeError('synthetic interruption')
+
+    with monkeypatch.context() as interrupted:
+        interrupted.setattr(backup, 'encrypt_split_package', stop_before_encryption)
+        with pytest.raises(backup.TrialBackupError):
+            backup.run_trial_backup_v2(runtime_profile)
+    claims = set(BackupRecord.objects.values_list('pk', flat=True))
+    assert len(claims) == 2
+    read_private = backup.private_bytes
+    def deny_manifests(path, **kwargs):
+        if path.name == 'manifest.json':
+            raise ValueError('synthetic untrusted private file')
+        return read_private(path, **kwargs)
+    monkeypatch.setattr(backup, 'private_bytes', deny_manifests)
+    with pytest.raises(backup.TrialBackupError, match='TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED'):
+        backup.run_trial_backup_v2(runtime_profile)
+    assert set(BackupRecord.objects.values_list('pk', flat=True)) == claims
+
+
+def test_daily_receipt_follows_snapshot_when_creation_crosses_beijing_midnight(runtime_profile, fake_age, monkeypatch):
+    from pam.backup import trial_v2 as backup
+    from pam.backup.models import BackupRecord
+
+    instant = datetime(2099, 11, 20, 15, 59, tzinfo=timezone.utc)
+    monkeypatch.setattr(backup.timezone, 'now', lambda: instant)
+    assert backup.local_day() == '2099-11-20'
+    create = backup.create_split_backup
+    def after_midnight(*args, **kwargs):
+        nonlocal instant
+        instant += timedelta(minutes=2)
+        return create(*args, **kwargs)
+    monkeypatch.setattr(backup, 'create_split_backup', after_midnight)
+    first = backup.run_trial_backup_v2(runtime_profile)
+    assert first['local_day'] == '2099-11-21'
+    assert backup.run_trial_backup_v2(runtime_profile)['status'] == 'ALREADY_BACKED_UP_LOCAL_DAY'
+    assert BackupRecord.objects.count() == 2
+
+
+@pytest.mark.parametrize('fault', ['unbound_cipher', 'changed_sealed_cipher'])
+def test_daily_keeps_ambiguous_cipher_for_review_without_allocating_another_point(runtime_profile, fake_age, monkeypatch, fault):
+    from pam.backup import trial_v2 as b
+    from pam.backup.models import BackupRecord
+    from pam.config.trial_v2 import backup_paths
+    encrypt = b.encrypt_split_package
+    primary = None
+    def stop_after_publication(record, *args, **kwargs):
+        nonlocal primary
+        if not kwargs.get('personal_record'):
+            primary = record
+            if fault == 'changed_sealed_cipher':
+                return encrypt(record, *args, **kwargs)
+        raise RuntimeError('synthetic unfinished component')
+    monkeypatch.setattr(b, 'encrypt_split_package', stop_after_publication)
+    with pytest.raises(b.TrialBackupError):
+        b.run_trial_backup_v2(runtime_profile)
+    packages, _ = backup_paths(runtime_profile, postgresql=False)
+    damaged = Path(packages) / (primary.pk.hex + '.age')
+    with damaged.open('ab') as stream:
+        stream.write(b'synthetic-unproven-bytes')
+    before = damaged.read_bytes()
+    ids = set(BackupRecord.objects.values_list('pk', flat=True))
+    monkeypatch.setattr(b, 'encrypt_split_package', lambda *args, **kwargs: pytest.fail('unproven stage advanced'))
+    with pytest.raises(b.TrialBackupError):
+        b.run_trial_backup_v2(runtime_profile)
+    assert damaged.read_bytes() == before
+    assert set(BackupRecord.objects.values_list('pk', flat=True)) == ids
 
 
 @pytest.mark.parametrize('boundary', [
@@ -329,7 +443,7 @@ def test_first_daily_in_a_separate_backend_root_preserves_foreign_receipt(runtim
 def test_daily_waiting_for_first_nav_can_replace_empty_market(runtime_profile, fake_age, monkeypatch):
     from pam.backup import trial_v2 as b
     first = b.run_trial_backup_v2(runtime_profile)
-    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')
+    monkeypatch.setattr(b.timezone, 'now', lambda: datetime(2099, 1, 2, tzinfo=timezone.utc))
     second = b.run_trial_backup_v2(runtime_profile)
     assert second['personal_points'] == 2
     assert second['current']['previous_revision_sha256'] == first['current']['revision_sha256']
@@ -367,17 +481,18 @@ def test_weekly_existing_pair_does_not_add_personal_and_retains_receipt(runtime_
     assert Path(worker_argv('weekly')[-1]).as_posix().endswith('/data/trial-exercise/keys/wu042-test-identity.txt')
     assert BackupRecord.objects.count() == count
     assert checked['last_encrypted_check']['personal_restore_id']
-    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')
+    tomorrow = datetime.fromisoformat(checked['completed_at']) + timedelta(days=1)
+    monkeypatch.setattr(b.timezone, 'now', lambda: tomorrow)
     daily = b.run_trial_backup_v2(p)
     assert daily['current']['encrypted_check'] is None
     assert daily['last_encrypted_check'] == checked['last_encrypted_check']
     assert not Path(checked['last_encrypted_check']['combined_target']).exists()
     assert identity.read_bytes() == b'OFFLINE-TEST-IDENTITY'
     from pam.config.trial_backup_status import read_backup_status
-    monitor = read_backup_status(p, now=datetime.now(timezone.utc))
+    monitor = read_backup_status(p, now=tomorrow)
     assert monitor['daily_status'] == 'CURRENT'
     assert monitor['restore_status'] == 'VERIFIED'
-    later = read_backup_status(p, now=datetime.now(timezone.utc) + timedelta(days=8))
+    later = read_backup_status(p, now=tomorrow + timedelta(days=8))
     assert later['restore_status'] == 'OVERDUE_IDENTITY_REQUIRED'
 
 
@@ -430,7 +545,7 @@ def test_personal_bound_counts_components_and_never_deletes(runtime_profile, fak
     p = runtime_profile
     good = b.run_trial_backup_v2(p)
     monkeypatch.setattr(b, '_personal_count', lambda *a: 32)
-    monkeypatch.setattr(b, 'local_day', lambda: '2099-01-02')
+    monkeypatch.setattr(b.timezone, 'now', lambda: datetime(2099, 1, 2, tzinfo=timezone.utc))
     with pytest.raises(TrialBackupError, match='PERSONAL'):
         b.run_trial_backup_v2(p)
     assert BackupRecord.objects.get(pk=good['current']['personal_backup_id']).status == 'READY'

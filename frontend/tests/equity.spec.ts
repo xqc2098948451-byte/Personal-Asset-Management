@@ -4,15 +4,22 @@ test('holding actions remain visible and numeric headings align with values', as
   await installReads(page); await page.goto('/equity')
   const holdings = page.locator('.holdings-table')
   await holdings.scrollIntoViewIfNeeded()
-  await expect(holdings.locator('tbody tr').first().getByRole('button', { name: '修改' })).toBeInViewport()
-  for (const header of ['份额', '总成本']) {
+  await expect(holdings.locator('tbody tr').first().getByRole('button', { name: '校对' })).toBeInViewport()
+  for (const header of ['份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) {
     const cell = holdings.getByRole('columnheader', { name: header, exact: true })
     expect(await cell.evaluate(element => getComputedStyle(element).textAlign)).toBe('right')
   }
-  const amount = page.getByRole('columnheader', { name: '计划金额', exact: true })
+  await page.getByRole('tab', { name: '定投计划' }).click()
+  const plans = page.getByLabel('当前定投计划')
+  await expect(plans.getByRole('columnheader')).toHaveText(['基金', '频率', '每期金额', '状态'])
+  const firstPlan = plans.locator('tbody tr').first()
+  await firstPlan.locator('summary').click()
+  await expect(firstPlan).toContainText('生效日期 2026-10-12')
+  await expect(firstPlan.getByRole('button', { name: '修改' })).toBeVisible()
+  const amount = page.getByRole('columnheader', { name: /金额/ })
   expect(await amount.evaluate(element => getComputedStyle(element).textAlign)).toBe('right')
   const frequency = page.getByRole('columnheader', { name: '频率', exact: true })
-  expect(await frequency.evaluate(element => parseFloat(getComputedStyle(element).paddingLeft))).toBeGreaterThanOrEqual(30)
+  expect(await frequency.evaluate(element => getComputedStyle(element).textAlign)).toBe('left')
 })
 test('WU032 four sections, fund-pool scope switching, manual confirmation and viewports', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))

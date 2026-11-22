@@ -1,0 +1,94 @@
+{
+  "as_of": "2026-11-21",
+  "base": "b30eb1600f206ef33e2a92eba4c087d810c90351",
+  "trial_release": {
+    "environment": "Linux 试运行",
+    "release": "d1a5407253956144",
+    "source": "f05027062c465cb751bb8e2a71846966963d6d46",
+    "cutover_readback_at": "2026-11-21T09:28:06+08:00",
+    "natural_projection_readback_at": "2026-11-21T09:33:31+08:00",
+    "updated_roles": [
+      "display_snapshots",
+      "web"
+    ],
+    "other_roles_verified": [
+      "backup",
+      "backup_dependency",
+      "backup_finish",
+      "intraday_reference",
+      "monitor",
+      "scheduler"
+    ],
+    "service_configurations": [
+      "Caddyfile",
+      "pam-display-account.service",
+      "pam-display-public.service",
+      "pam-display-system.service",
+      "pam-web.service"
+    ],
+    "plan_sha256": "626461d5371c5cc4dd1fe73b72f570615de6d0607d699667839811ac75c166e0",
+    "stage_receipt_sha256": "12b04eafd8bd6454b9ba3668af59dc8b257a9fcb89ee8ed35cc5bc1d5a05be78",
+    "apply_receipt_sha256": "7fee343191f203b64a34b9ed4b76e42e68ed723105becb951244902bcfdf2224",
+    "observe_receipt_sha256": "919deae7bbe6c0fae9aaaede3a8560929d15b48edd040a855525d09c1ccdb67d",
+    "public_receipt_sha256": "cc3ea1011a3adacc1545c7756cde2ec4f8a8adcff005fd9006ca1ec6a937a2c0",
+    "browser_receipt_sha256": "b5e9367e5040e4c73f96e17306d308fc54d80044126a25b8d9b214179aaeb6ad",
+    "read_only_database_proofs": {
+      "display_snapshots": {
+        "dated_holdings": 1,
+        "fields_valid": true,
+        "guards": 691,
+        "holdings_checked": 1,
+        "migrations": 93,
+        "role": "display_snapshots",
+        "stored_projection_matches": true
+      },
+      "web": {
+        "dated_holdings": 1,
+        "fields_valid": true,
+        "guards": 691,
+        "holdings_checked": 1,
+        "migrations": 93,
+        "role": "web",
+        "stored_projection_matches": true
+      }
+    },
+    "migrations_applied_by_release": 0,
+    "scheduler_lease_before": 145,
+    "scheduler_lease_after": 145,
+    "scheduler_and_database_process_identity_verified_at_cutover": true,
+    "public_page_entries": 9,
+    "public_script_and_style_hashes": 6,
+    "previous_assets_retained": 4,
+    "deployed_asset_browser_views": 20,
+    "browser_business_data": "合成数据；现场债券资料和自然账户快照另以只读事务核对。"
+  },
+  "scope": {
+    "1,7–9,14": "债券试算手输及选择代码，校验报价。持仓到期日按债券资料，逐页展示报价业务日；移除试算说明和组合流动性评估。",
+    "2–6,10–13": "股票黄金持仓直接显示成本、市值、盈亏与收益率，隐藏单位净值；四个行情卡常显其来源日期，黄金池精简基准说明。",
+    "15–21": "现金、偿债覆盖及月度趋势常显。移除顶部重复添加负债和旧支出明细。按笔编辑债务和合同期次，保持同一保存入口。",
+    "22–28": "常显适用的债券控制和长期规划设置；日期显示年月日，保留收入预测并移除预算解释。"
+  },
+  "local_verification": {
+    "method": "定向测试、隔离数据库真实 API、合成业务数据与 Chromium 布局核对",
+    "widths": [
+      945,
+      1044
+    ],
+    "frontend_changed_specs_plus_related": 170,
+    "backend_five_target_files": 121,
+    "strategy_real_api_browser": 3,
+    "cash_contract_browser": 9,
+    "bond_browser": 4,
+    "fund_browser": 7,
+    "annotated_width_views": 20,
+    "types": true,
+    "lint": true
+  },
+  "deployment_status": "已发布试运行，公网入口、浏览器布局和按周期生成的账户快照已核对。",
+  "data_contracts": {
+    "fund_quotes": "各市场来源日期；旧日线接收业务日期。",
+    "bond_materials": "中债最新可见观测和外汇交易中心已披露资料，同券同截止时间比较；未恢复身份或日期冲突不显示到期日。",
+    "bond_valuation": "组合不再计算交易价差流动性评估；v1 留空值占位兼容已打开的旧客户端。",
+    "cash": "固定支出历史回退保留，偿债预测继续使用已核对负债与合同逐期本息。"
+  }
+}

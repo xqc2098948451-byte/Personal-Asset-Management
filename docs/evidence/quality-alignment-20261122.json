@@ -1,0 +1,149 @@
+{
+  "scope": "NONPRODUCTION_TRIAL",
+  "timezone": "Asia/Shanghai",
+  "pr": "https://github.com/xqc2098948451-byte/Personal-Asset-Management/pull/5",
+  "baseline": {
+    "commit": "20ba6fb0da0d12da666168ae08d63fa93d5efa1e",
+    "roles": 8,
+    "original_static_files": 15,
+    "reconstructed_software_files": 2748,
+    "verified_in_independent_github_clone": true
+  },
+  "frontend": {
+    "source": "3a51229329b0d3a9f403a9aba9e73a27deba3367",
+    "phase": "PUBLISHED_AND_READ_BACK",
+    "plan_sha256": "93a4605c2d7af6a653377dc4cc01bd8b24f165094d25ef77403c982b4ff9bf32",
+    "staged_sha256": "5d746c60f335d9e661c8acdf64528df5e32e19b8d0cd0e3b45903d6ea81faadb",
+    "static_files_verified_over_https": 17,
+    "external_alive": 200,
+    "anonymous_protected_endpoints": [
+      403,
+      403,
+      403
+    ],
+    "field_readback": "2026-11-22T10:02:33+08:00"
+  },
+  "archive_compatibility": {
+    "baseline_backup_roles_unchanged": true,
+    "reader_first": "Old closure validation expects one account revision reference per cash event. A checkpoint with fewer references requires a reader upgrade before enabling the new writer.",
+    "new_format_candidate": "959d06941f5910472e34236af0aded4a6e83ae3f",
+    "published_sample_tests": {
+      "writer": "c5ce28da",
+      "live_reader_manifest": "2da11f3d63b90f598028b5513944b7059e8063c5a1e514fd7d5e7e7913fda2f6",
+      "R04": "old PERSONAL export and isolated restore passed; old calculation rejected the confirmed zero holding",
+      "R06": "old PERSONAL export rejected missing individual references; old calculation also rejected capture",
+      "R09": "old PERSONAL export and restore passed; recalculated rebalance manifest differed",
+      "R10": "old PERSONAL export and restore passed; recalculated financial manifest differed"
+    },
+    "reader_first_release_source": "24f14ace044b9ad737e704bdadd34a4c24498388",
+    "candidate_reader_test": {
+      "source": "24f14ace044b9ad737e704bdadd34a4c24498388",
+      "synthetic_cases": 6,
+      "origin_and_restored_publication_digests": "MATCH_ALL",
+      "reproduction": "ops/tests/frozen_capture_compat/verify.py"
+    },
+    "separate_offline_package_builds": {
+      "backup": "6cfa6f5fe5d653c41a17df40d7dcd8a85d93775dc9dffb583e29ef05cb24e7fe",
+      "subsequent_services": "5f17cd7ed7de35116e26edaec9eaf92d9c4fa3fe012677cf94885abfee0081e2",
+      "status": "built in operator workspace only; prepare again after another role changes"
+    }
+  },
+  "database": {
+    "accounts_0020_source": "849acdfaf4bef3aa8fbcf28247c2562f1f0a152e",
+    "sqlite_old_new_restore": true,
+    "isolated_postgresql_major": 16,
+    "native_guards_checked": 691,
+    "live_migration": "DEFERRED_BY_OWNER_PENDING_CURRENT_RESTORE_POINT"
+  },
+  "backup": {
+    "postgresql_daily_20261122": "FAILED_PRIVATE_PEAK_CAPACITY",
+    "latest_verified_encrypted_pair": "2026-11-13",
+    "ciphertext_digests_rechecked": "2026-11-22",
+    "remote_recovery_proof": "PENDING",
+    "owner": "parallel backup workstream",
+    "retry_fix": "7f5609b5"
+  },
+  "release_workflow": "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
+  "service": {
+    "source": "33f9a96cf5316ff6192960d8940d1cd7f6208431",
+    "phase": "PUBLISHED_AND_READ_BACK",
+    "scheduler_entered_active_at": "2026-11-22T10:19:37+08:00",
+    "plan_sha256": "3fe2b6aea9994f80f10e09659f98c0aece036998c9df240e2025f37454739645",
+    "stage_sha256": "c9c47e91d388f087812f1c8a14cea50342da06007f5110db329f34204eda9284",
+    "roles": {
+      "display_snapshots": "bc0933c2f0d05305960975b85eba578bd388fefefb10150f72109136ddca1b50",
+      "intraday_reference": "31b105f8c6b47a9b0ebed58a1ea81c093df06d0df26ac64b53430c18ec2f5799",
+      "scheduler": "32e197753bab8995fb7d01bcbe50ffe96c6ff79a6bb6f227216cc2f1a3fb458c",
+      "web": "9151dd96d23e97e4d278f545f92de62319f9281d8aee0008ad468ec185dd2a5e"
+    },
+    "lease_generation": 148,
+    "previous_lease_generation": 147,
+    "independent_readback_utc": "2026-11-22T02:20:11.151897+00:00",
+    "certifi": "2026.11.20",
+    "affected_emSign_root_in_trust_store": false,
+    "normal_source_tls": {
+      "www.nyse.com": "TLSv1.3",
+      "www.sge.com.cn": "TLSv1.3"
+    },
+    "database": {
+      "guards": 691,
+      "migrations": 93
+    },
+    "ui_static_members": 17,
+    "read_api_state": {
+      "/api/v1/bonds/": "CURRENT",
+      "/api/v1/calendars/": "CURRENT",
+      "/api/v1/cash/": "CURRENT",
+      "/api/v1/equity/": "CURRENT",
+      "/api/v1/finance/coverage/": "CURRENT",
+      "/api/v1/gold/": "CURRENT",
+      "/api/v1/market-references/": "CURRENT",
+      "/api/v1/overview/": "CURRENT",
+      "/api/v1/system/health/": "STALE"
+    },
+    "private_field_receipt_sha256": "7fe3c48ca2a640acca68b80796f50b066342af547dbca06bc3d19a8e499e64d8",
+    "first_natural_job": {
+      "filter_after": "2026-11-22T10:19:37+08:00",
+      "runs": [
+        {
+          "count": 1,
+          "highest_fence": 148,
+          "job": "valuation-risk-refresh",
+          "last_finish": "2026-11-22T02:23:37.466984+00:00",
+          "status": "SUCCEEDED"
+        }
+      ],
+      "batches": [
+        {
+          "count": 1,
+          "job": "valuation-risk-refresh",
+          "last_commit": "2026-11-22T02:23:37.428909+00:00"
+        }
+      ],
+      "receipt_sha256": "2e2fd0107a7f2c56edc2f1151712c42fa71da580309a55bebac0d43a7025bd89"
+    },
+    "system_health_sample": {
+      "owner_status": 200,
+      "state": "STALE",
+      "reason": "DISPLAY_SAFETY_EVIDENCE_EXPIRED"
+    }
+  },
+  "review_status": {
+    "R01": "role and static baselines published on independent GitHub branch",
+    "R02": "waiting for current backup and restore point",
+    "R03": "four service roles updated, backup-family roles retain prior interpreter",
+    "R04": "tested, pending reader-first wave",
+    "R05": "active in scheduler",
+    "R06": "tested, pending reader-first wave",
+    "R07": "frontend and snapshot service active",
+    "R08": "future-date prevention active; existing erroneous dates await accounts.0020",
+    "R09": "tested, pending reader-first wave",
+    "R10": "tested, pending reader-first wave",
+    "R11": "snapshot query reuse active",
+    "R12": "tested; backup owner controls rollout",
+    "R13": "tested on Linux; backup owner controls rollout",
+    "R14": "frontend and backend PR checks active",
+    "R15": "hash-locked PostgreSQL wheels in current service roles",
+    "R16": "frontend lock updated; deployed bundle built with the new lock"
+  }
+}

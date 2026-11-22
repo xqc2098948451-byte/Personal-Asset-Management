@@ -269,7 +269,7 @@ def _project_split(source, database, primary, market, capacity, profile):
         try:
             with postgresql_snapshot(connection) as (snapshot, cutoff):
                 primary.snapshot_at = market.snapshot_at = cutoff
-                tables = personal.projection(snapshot)
+                tables = personal.projection(snapshot, omit_sessions=True)
                 market_contract, projection = _market_projection(snapshot, cutoff.isoformat(), tables, profile)
         finally:
             connection.close()

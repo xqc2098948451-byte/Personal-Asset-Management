@@ -52,5 +52,7 @@ def test_simulation_permission_must_match_purchase_channel_and_never_clip_limits
     direct=dict(purchase_terms={'channel':'MANAGER_OWN_DIRECT'})
     other=dict(purchase_terms={'channel':'OTHER'})
     assert permission_reason(direct,dict(state='NORMAL',channel='ALL_CHANNELS')) is None
+    assert permission_reason(other,dict(state='NORMAL',channel='ALL_CHANNELS')) is None
+    assert permission_reason(other,dict(state='NORMAL',channel='OTHER'))=='DCA_PURCHASE_CHANNEL_REQUIRES_REVIEW'
     assert permission_reason(other,dict(state='NORMAL',channel='MANAGER_OWN_DIRECT'))=='DCA_PURCHASE_CHANNEL_REQUIRES_REVIEW'
     assert permission_reason(direct,dict(state='CONSTRAINED',channel='ALL_CHANNELS',limit_text='100'))=='DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'

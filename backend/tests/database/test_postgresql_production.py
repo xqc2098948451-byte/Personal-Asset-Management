@@ -89,3 +89,19 @@ def test_transient_collection_unit_carries_explicit_backend(monkeypatch):
     command = spawn.call_args.args[0]
     assert command[command.index('--') - 1] == '--setenv=PAM_DATABASE_BACKEND=postgresql'
     assert command[command.index('--') + 1:] == ['python', 'entry.py']
+
+@pytest.mark.parametrize(("package", "attribute", "value"), [
+    ("psycopg", "__version__", "3.3.8"),
+    ("psycopg_binary", "__version__", "3.3.8"),
+    ("psycopg.pq", "__impl__", "python"),
+])
+def test_postgresql_startup_rejects_unlocked_driver(marker, monkeypatch, package, attribute, value):
+    from importlib import import_module
+
+    pg, config, path = marker
+    path.touch()
+    monkeypatch.setenv("PAM_DATABASE_BACKEND", "postgresql")
+    import_module("psycopg")
+    monkeypatch.setattr(import_module(package), attribute, value)
+    with pytest.raises(ValueError, match="driver"):
+        pg.load_production_postgresql(config)

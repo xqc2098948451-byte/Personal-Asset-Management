@@ -5,6 +5,48 @@ import pytest
 
 from pam.accounts.fund_reconciliation import compare, forecast, reported_values
 from pam.accounts.errors import ConfirmationError
+from pam.accounts.funds import normalize_candidate
+from tests.account_fixtures import candidate, money
+
+
+@pytest.mark.parametrize("module", ["equity", "gold"])
+@pytest.mark.parametrize(("market", "profit", "cost"), [
+    ("0", "0", "0"), ("0.30", "+0.10", "0.2"), ("10.02", "-1.99", "12.01"),
+    ("92233720368547758.06", "-0.01", "92233720368547758.07"),
+])
+def test_report_only_normalizes_to_same_signed_candidate(module, market, profit, cost):
+    value = candidate(module, dca=False)
+    change = value["changes"][0]
+    del change["total_cost"]
+    change["reported"] = dict(market_value=money(market), unrealized_pl=money(profit), nav_date=value["as_of"])
+    normalized = normalize_candidate(value)
+    assert normalized["changes"][0]["total_cost"] == money(cost)
+    change["total_cost"] = money(cost)
+    assert normalize_candidate(value) == normalized
+    assert normalize_candidate(normalized) == normalized
+
+
+@pytest.mark.parametrize(("market", "profit", "code"), [
+    ("1", "1.01", "DERIVED_FUND_COST_OUT_OF_RANGE"),
+    ("92233720368547758.07", "-0.01", "DERIVED_FUND_COST_OUT_OF_RANGE"),
+    ("0.001", "0", "INVALID_EXACT_VALUE"),
+    ("2", "-1.111", "INVALID_REPORTED_FUND_VALUE"),
+])
+def test_report_only_rejects_unrepresentable_fund_cost(market, profit, code):
+    value = candidate(dca=False)
+    change = value["changes"][0]
+    del change["total_cost"]
+    change["reported"] = dict(market_value=money(market), unrealized_pl=money(profit), nav_date=None)
+    with pytest.raises(ConfirmationError, match=f"^{code}$"):
+        normalize_candidate(value)
+
+
+def test_legacy_cost_only_and_missing_financial_inputs():
+    value = candidate(dca=False)
+    assert normalize_candidate(value)["changes"][0]["total_cost"] == money()
+    del value["changes"][0]["total_cost"]
+    with pytest.raises(ConfirmationError):
+        normalize_candidate(value)
 
 
 def run(fee, end=date(2026, 11, 4)):

@@ -24,6 +24,8 @@ export function holding(value: unknown) {
     cost_xirr: base.module === 'bond' && input.cost_xirr != null ? metric(input.cost_xirr) : null,
     modified_duration: base.module === 'bond' ? metric(input.modified_duration) : null,
     dv01: base.module === 'bond' ? metric(input.dv01) : null,
+    maturity_reason: base.module === 'bond' && input.maturity_reason != null ? text(input.maturity_reason) : null,
+    maturity_date: base.module === 'bond' && input.maturity_date != null ? day(input.maturity_date) : null,
     bond_type: base.module === 'bond' && input.bond_type !== undefined ? nullable(text)(input.bond_type) : null }
 }
 export type Holding = ReturnType<typeof holding>

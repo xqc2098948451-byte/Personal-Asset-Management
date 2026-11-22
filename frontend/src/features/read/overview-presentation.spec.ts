@@ -10,7 +10,7 @@ describe('overview attention and compact presentation', () => {
     Object.assign(overview.data, { nav_disclosure_policy: 'nav-disclosure-not-assessed-v1' })
     const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs } }); await flushPromises()
     expect(w.find('[data-nav-disclosure-note]').exists()).toBe(false)
-    expect(w.findAllComponents({name:'MetricValue'}).find(c=>c.props('label')==='总资产')?.props('metric').value).toBe(wire.assets.overview.data.personal_total.value)
+    expect(w.get('[aria-label="总资产"]').text()).toContain('总资产')
     expect(w.find('[data-nav-disclosure-note][role="alert"]').exists()).toBe(false)
     w.unmount()
   })
@@ -19,14 +19,73 @@ describe('overview attention and compact presentation', () => {
     expect(w.find('[data-nav-disclosure-note]').exists()).toBe(false)
     w.unmount()
   })
-  it('inserts attention immediately before allocation and keeps source dates out of metrics', async () => {
+  it('presents the balance, trend and allocation, four attention items and goal in reading order', async () => {
     const w = mount(OverviewView, { props: { transport: fixtureTransport() }, global: { stubs } }); await flushPromises()
     const titles = w.findAll('h2').map(node => node.text())
-    expect(titles.indexOf('当前需注意事项') + 1).toBe(titles.indexOf('战略配置'))
+    expect(titles.slice(0, 5)).toEqual(['净资产', '资产走势', '战略配置', '需要关注', '长期目标进度'])
+    expect(w.get('.attention-card').findAll('article h3').map(node => node.text())).toEqual(['资产配置', '债券久期', '收益', '偿债覆盖'])
+    expect(w.findAll('.strategic-table tbody th').map(cell => cell.text())).toEqual(['股票', '债券', '黄金', '现金'])
+    const periods = w.get('[aria-label="走势区间"]').findAll('button')
+    expect(periods.map(node => node.attributes('aria-pressed'))).toEqual(['false', 'true', 'false'])
+    await periods[2]!.trigger('click')
+    expect(periods[2]!.attributes('aria-pressed')).toBe('true')
     expect(w.findAll('.metric-value .data-date')).toHaveLength(0)
     expect(w.findAll('.metric-value details')).toHaveLength(0)
-    expect(w.findAllComponents({name:'MetricValue'}).find(c=>c.props('label')==='总资产')?.props('metric').value).toBe(wire.assets.overview.data.personal_total.value)
+    expect(w.get('[aria-label="总资产"]').text()).toContain('—')
     expect(w.text()).not.toContain('数据日期')
+    w.unmount()
+  })
+  it('shows exact published balances, weights and goal completion', async () => {
+    const overview = clone(wire.assets.overview), goal = clone(wire.assets.goals)
+    const evaluated = (source: typeof overview.data.personal_total, value: string) => ({ ...source, value, state: 'EVALUATED', not_evaluated_reason: null })
+    Object.assign(overview.data, { net_assets: evaluated(overview.data.personal_total, '9007199254740993.235'),
+      personal_total: evaluated(overview.data.personal_total, '12345.675') })
+    Object.assign(overview.data, { target_ranges: { equity: { lower: '0.45', upper: '0.5525', lower_tolerance: null, upper_tolerance: null } } })
+    const weights = overview.data.top_level_weights
+    Object.assign(weights, Object.fromEntries(Object.entries({ equity: '0.44', bond: '0.41', gold: '0.09', cash: '0.06' })
+      .map(([key, value]) => [key, evaluated(weights.equity, value)])))
+    Object.assign(goal.data, { completion: evaluated(goal.data.completion, '0.23865') })
+    goal.data.assumptions.enabled = true
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview, '/api/v1/goals/': goal }) }, global: { stubs } }); await flushPromises()
+    expect(w.get('[aria-label="资产总量"]').text()).toContain('9,007,199,254,740,993.24')
+    expect(w.get('[aria-label="总资产"]').text()).toContain('12,345.68')
+    expect(w.get('[aria-label="战略配置比例"]').findAll('span').map(item => (item.element as HTMLElement).style.width))
+      .toEqual(['44%', '41%', '9%', '6%'])
+    expect(w.get('.strategic-table tbody tr').findAll('td').map(cell => cell.text())).toEqual(['44%', '45–55.25%'])
+    expect(w.get('progress').element.value).toBeCloseTo(0.23865)
+    expect(w.get('[aria-label="长期目标"]').text()).toContain('23.87%')
+    w.unmount()
+  })
+  it('keeps missing weights and missing completion out of the graphical totals', async () => {
+    const goal = clone(wire.assets.goals)
+    goal.data.assumptions.enabled = true
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/goals/': goal }) }, global: { stubs } }); await flushPromises()
+    expect(w.find('[aria-label="战略配置比例"] span').exists()).toBe(false)
+    expect(w.find('progress').exists()).toBe(false)
+    expect(w.get('[aria-label="长期目标"]').text()).toContain('无法可靠评估')
+    w.unmount()
+  })
+  it('pairs a same-day shortfall with the total due across all of that day’s payments', async () => {
+    const overview = wire.assets.overview
+    const payment = { id: '1', name: '测试分期', date: '2026-10-20', overdue: false, amount_minor: 15000,
+      available_before_minor: 10000, shortfall_minor: 20000, same_day_total_minor: 30000, same_day_count: 2 }
+    const coverage = { ...overview, data: { net_assets: overview.data.personal_total, forecast: { state: 'READY', reason: null, outstanding_principal_minor: 60000, payments: [payment, { ...payment, id: '2' }] } } }
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/finance/coverage/': coverage }) }, global: { stubs } }); await flushPromises()
+    expect(w.get('.attention-card').text()).toContain('应还 300.00 元，缺口 200.00 元')
+    w.unmount()
+  })
+  it('shows only same-publication bond cost and fund unrealized returns', async () => {
+    const bonds = clone(wire.assets.bonds), equity = clone(wire.assets.equity), gold = clone(wire.assets.gold)
+    Object.assign(bonds.data, { cost_xirr: { ...bonds.data.portfolio_ytm, metric_key: 'bond_portfolio.cost_xirr', value: '0.01835', unit: 'DECIMAL_RATE', state: 'EVALUATED' } })
+    Object.assign(equity.data.unrealized_return, { value: '-0.0236', state: 'EVALUATED' })
+    Object.assign(gold.data.unrealized_return, { value: '0.0469', state: 'EVALUATED' })
+    gold.run_id = 'other-run'
+    const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': bonds, '/api/v1/equity/': equity, '/api/v1/gold/': gold }) }, global: { stubs } }); await flushPromises()
+    const returns = w.get('[aria-labelledby="returns-heading"]').text()
+    expect(returns).toContain('1.84%')
+    expect(returns).toContain('-2.36%')
+    expect(returns).not.toContain('4.69%')
+    expect(returns).toContain('批次或策略不一致')
     w.unmount()
   })
   it('shows relevant current risk without execution constraints', async () => {
@@ -65,11 +124,15 @@ describe('overview attention and compact presentation', () => {
     const point = { years: '9.9986310746064339493497604380561259411362080766598', assets: clone(goal.data.current_assets) }
     Object.assign(goal.data, { path_points: [{ ...point, years: '0' }, point] })
     const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/goals/': goal }) }, global: { stubs } }); await flushPromises()
+    const details = w.get('details.goal-details')
+    expect(details.findComponent({ name: 'ChartPanel' }).exists()).toBe(false)
+    ;(details.element as HTMLDetailsElement).open = true
+    await details.trigger('toggle')
     const charts = w.findAllComponents({ name: 'ChartPanel' })
     const goalChart = charts.find(chart => chart.props('chart').title === '目标假设路径')!
     expect(goalChart.props('chart').dates).toEqual(['距估值 0 年', '距估值 10 年'])
     expect(goalChart.props('showDataTable')).toBe(false)
-    expect(charts.find(chart => chart.props('chart').title === '总资产月度变化')!.props('showDataTable')).toBe(false)
+    expect(charts.find(chart => chart.props('chart').title === '资产走势')!.props('showDataTable')).toBe(false)
     w.unmount()
   })
 })

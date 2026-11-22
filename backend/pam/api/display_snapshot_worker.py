@@ -8,7 +8,7 @@ from django.urls import resolve
 from pam.authentication.owner import get_owner
 from pam.jobs.collection_diagnostics import error_code
 from .display_snapshot_registry import queries, specs
-from .display_snapshots import enabled, refresh_one
+from .display_snapshots import enabled, refresh_one, source_token
 from .metrics import public_value
 
 
@@ -97,12 +97,17 @@ def refresh_round(*, scopes=None):
             outcomes['DB_LOCKED'] += 1
     # Monitoring first; public resources never need an account to exist.
     ordered = sorted(specs(), key=lambda s: (s.scope != 'SYSTEM', s.scope == 'ACCOUNT'))
+    public_token = None
     for spec in ordered:
         if scopes and spec.scope not in scopes or spec.scope == 'ACCOUNT' and owner is None:
             continue
         for query in queries(spec):
             try:
-                outcomes[refresh_one(spec, owner.pk if spec.scope == 'ACCOUNT' else None, query)] += 1
+                if spec.scope == 'PUBLIC' and public_token is None:
+                    public_token = source_token(spec, None)
+                result = refresh_one(spec, owner.pk if spec.scope == 'ACCOUNT' else None, query,
+                    _round_token=public_token if spec.scope == 'PUBLIC' else None)
+                outcomes[result] += 1
             except Exception as exc:
                 outcome = 'DB_LOCKED' if error_code(exc) == 'DB_LOCKED' else 'WORKER_UNAVAILABLE'
                 outcomes[outcome] += 1

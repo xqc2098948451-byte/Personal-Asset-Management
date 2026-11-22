@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import HistoryView from '../../views/HistoryView.vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { clone, wire } from '../../../tests/fixtures/read'
-import { readIndex, validId } from './contracts'
+import { readDetail, readIndex, validId } from './contracts'
+import { frozenPositions, grossShare, months, reportPeriodTitle } from './presentation'
 
 type Call = { path: string; options?: { method?: string; body?: unknown; idempotencyKey?: string } }
 function transport(overrides: Record<string, unknown> = {}) {
@@ -31,6 +32,91 @@ async function fillSnapshot(w: ReturnType<typeof mountPage>) {
 }
 afterEach(() => { draftMemory.clear(); unresolvedMutations.clear(); api.state.authenticated = null })
 describe('WU037 immutable history and explicit correction workflow', () => {
+  it.each([
+    ['SEMIANNUAL','2026-01','2026-06','2026 年上半年'],
+    ['SEMIANNUAL','2026-07','2026-12','2026 年下半年'],
+    ['ANNUAL','2026-01','2026-12','2026 年度'],
+    ['SEMIANNUAL','2026-05','2026-10','2026-05 至 2026-10 半年度'],
+    ['ANNUAL','2025-11','2026-10','2025-11 至 2026-10 年度'],
+  ] as const)('labels %s frozen from %s to %s accurately', (kind, start, end, expected) => {
+    expect(reportPeriodTitle(kind, start, end)).toBe(expected)
+  })
+  it('uses exact period-end gross assets as a separate denominator and preserves unknown ratios',()=>{
+    expect(grossShare('33.335','100')).toBe('33.34%')
+    expect(grossShare('9007199254740993.00','18014398509481986.00')).toBe('50.00%')
+    expect(grossShare('0','100')).toBe('0.00%')
+    expect(grossShare('-1','100')).toBe('-1.00%')
+    expect(grossShare('1','0')).toBeNull()
+    expect(grossShare(null,'100')).toBeNull()
+  })
+  it('lists balances and holdings only from frozen revisions and their exact valuation metrics',()=>{
+    const original=wire.history.snapshot_original
+    const item=readIndex(wire.history.list).data.find(row=>row.artifact_id===original.data.artifact_id)!
+    const snapshot=months(readDetail(original,item,'ORIGINAL',0))[0]!.snapshot!
+    const cash=snapshot.accounts[0]!
+    const account=(id:string,type:string,data:Record<string,string|number>)=>({...cash,reference:{...cash.reference,id,entity_type:type},data})
+    snapshot.accounts=[
+      account('a','cash_position_revision',{cash_kind:'INVESTMENT',storage_label:'账户一',currency:'CNY',amount_minor:'9007199254740993'}),
+      account('b','cash_position_revision',{cash_kind:'FIXED_EXPENSE',currency:'CNY',amount_minor:100}),
+      account('c','cash_position_revision',{currency:'CNY',amount_minor:100}),
+      account('d','holding_revision',{operation:'ARCHIVE'}),
+      {...account('e','holding_revision',{}),module:'equity'},
+      account('f','dca_plan_revision',{}),
+    ]
+    snapshot.publication!.metrics.push({...snapshot.publication!.metrics[0]!,metric_key:'fund.e.market_value',state:'EVALUATED',unit:'CNY',value:'1234.56',as_of_date:'2026-10-30'})
+    expect(frozenPositions(snapshot)).toEqual([{id:'a',name:'账户一',basis:'最近校对余额',date:null,amount:'90071992547409.93'},
+      {id:'c',name:'现金记录 · c',basis:'最近校对余额',date:null,amount:null},{id:'e',name:'股票基金 · e',basis:'冻结持仓估值',date:'2026-10-30',amount:'1234.56'}])
+  })
+  it('distinguishes an earlier per-account calibration from the end-of-month ledger after salary arrives',async()=>{
+    const original=clone(wire.history.snapshot_original),id=original.data.artifact_id
+    for (const snapshot of [original.data.effective,original.data.original.payload]) {
+      Object.assign(snapshot.accounts[0]!.data,{storage_label:'合成工资账户',cash_kind:'INVESTMENT',as_of_date:'2026-10-22',amount_minor:85000})
+    }
+    Object.assign(original.data,{period_review:{
+      opening_period:'2026-09',closing_period:'2026-10',opening_date:'2026-09-30',closing_date:'2026-10-31',movement_after:'2026-09-30',opening_hash:null,
+      assets:[{scope:'cash',opening:'850',closing:'1000',change:'150',strategy_weight:null,target:null,status:null}],
+      totals:{gross:{closing:'1000',change:'150'},net:{closing:null,change:null}},cash_movements:{SALARY:'150'},unexplained_cash_change:'0',liabilities:null,
+    }})
+    const w=mountPage(transport({['/api/v1/history/snapshots/'+id+'/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0']:original}))
+    await monthly(w)
+    const account=w.get('[aria-label="月末持仓与现金"] tbody tr')
+    expect(account.text()).toContain('最近校对余额2026-10-22');expect(account.text()).toContain('850.00')
+    expect(account.text()).not.toContain('2026-10-31')
+    const movements=w.get('[aria-label="报告期资金变化"]')
+    expect(movements.text()).toContain('工资到账+150.00')
+    expect(movements.text()).toContain('本月末现金（账本）1,000.00')
+    w.unmount()
+  })
+  it('lists monthly business dates and exact original totals before opening a report', async () => {
+    const w = mountPage()
+    await flushPromises()
+    const table = w.get('[aria-label="月度报告列表"]')
+    expect(table.findAll('thead th').map(node => node.text())).toEqual(['报告期', '业务日期', '总资产（元）', '完整性', '操作'])
+    expect(table.text()).toContain('2026-10-31')
+    expect(table.text()).toContain('1,000.00')
+    expect(w.find('dialog[open]').exists()).toBe(false)
+    await table.get('button').trigger('click')
+    await flushPromises()
+    expect(w.get('dialog[open]').text()).toContain('资产变化')
+    expect(w.get('dialog[open]').text()).toContain('资金变化')
+    w.unmount()
+  })
+  it('opens the selected period directly and keeps missing months distinct when switching the trend measure', async () => {
+    const w = mountPage()
+    await flushPromises()
+    await w.get('[data-history-kind="SEMIANNUAL"]').trigger('click')
+    await flushPromises()
+    expect((w.get('select[aria-label="报告期"]').element as HTMLSelectElement).value).toBe(wire.history.report_original.data.artifact_id)
+    const months = w.get('[role="group"][aria-label="选择月份"]').findAll('button')
+    expect(months).toHaveLength(6)
+    expect(months.at(-1)!.attributes('aria-pressed')).toBe('true')
+    await months[0]!.trigger('click')
+    expect(w.get('[aria-label="所选月度数值"]').text()).toContain('无月度原件')
+    await w.get('[aria-label="走势口径"]').findAll('button')[0]!.trigger('click')
+    expect(w.get('[aria-label="走势口径"]').findAll('button')[0]!.attributes('aria-pressed')).toBe('true')
+    expect(w.get('[aria-label="月度数值表"]').findAll('tbody tr')).toHaveLength(6)
+    w.unmount()
+  })
   it('accepts every canonical nonzero UUID permitted by the actual backend contract', () => {
     const id = '00000000-0000-0000-0000-000000000001', index = clone(wire.history.list)
     expect(validId(id)).toBe(true); index.data[0]!.artifact_id = id
@@ -42,7 +128,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
   })
   it('renders all three history classes, frozen metrics, unavailable fields and original strategy', async () => {
     const w = mountPage(); await monthly(w)
-    for (const text of ['月度快照', '半年再平衡报告', '年度报告', '总资产', '债券 YTM', 'DV01', '权益内部比例', '长期目标', '原件完整性', '精确重放', '证据文件', '历史策略', '2026-10-31']) expect(w.text()).toContain(text)
+    for (const text of ['月度报告', '半年度报告', '年度报告', '总资产', '债券 YTM', 'DV01', '权益内部比例', '长期目标', '原件完整性', '精确重放', '证据文件', '历史策略', '2026-10-31']) expect(w.text()).toContain(text)
     expect(w.text()).toContain(wire.history.snapshot_original.data.original_hash)
     expect(w.text()).toContain('历史未保存该指标')
     expect(w.text()).not.toContain('功能尚未开放'); w.unmount()
@@ -120,7 +206,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
   })
   it('invalidates in-flight detail after logout and does not persist financial data', async () => {
     let finish!: (value: unknown) => void
-    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const w = mountPage(transport({ [path]: () => new Promise(resolve => { finish = resolve }) })); await monthly(w)
     api.state.sessionEpoch++; api.state.authenticated = false; finish(wire.history.snapshot_original); await flushPromises()
     expect(w.find('[data-effective-hash]').exists()).toBe(false); expect(localStorage.length + sessionStorage.length).toBe(0); w.unmount()
@@ -131,9 +217,13 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     first.data.amendment_pagination = { limit: 50, offset: 0, count: 51 }
     second.data.mode = 'ORIGINAL'; second.data.effective_hash = second.data.original_hash; second.data.effective = clone(wire.history.snapshot_original.data.effective)
     second.data.amendment_pagination = { limit: 50, offset: 50, count: 51 }; second.data.amendment_chain[0]!.reason = '第五十一条明确来源'
-    const base = `/api/v1/history/snapshots/${first.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=`
+    const base = `/api/v1/history/snapshots/${first.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=`
     const client = transport({ [base + '0']: first, [base + '50']: second }), w = mountPage(client); await monthly(w)
+    const disclosure = w.get('.technical-details')
+    ;(disclosure.element as HTMLDetailsElement).open = true
+    await disclosure.trigger('toggle')
     await w.get('[aria-label="下一页更正链"]').trigger('click'); await flushPromises()
+    expect((w.get('.technical-details').element as HTMLDetailsElement).open).toBe(true)
     expect(w.text()).toContain('第五十一条明确来源'); expect(w.text()).toContain('当前偏移 50')
     expect(client.calls.some(c => c.path === base + '50')).toBe(true); w.unmount()
   })
@@ -147,7 +237,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     const saved = clone(wire.history.snapshot_original)
     saved.data.effective.data_status = status; saved.data.original.payload.data_status = status
     saved.data.effective.investment_risk_status = 'RED'; saved.data.original.payload.investment_risk_status = 'RED'
-    const base = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const base = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const w = mountPage(transport({ [base]: saved })); await monthly(w)
     expect(w.text()).toContain(status === 'STALE' ? '数据陈旧' : '数据冲突'); expect(w.text()).toContain('需人工检查'); expect(w.text()).toContain('历史未知与不可评估'); expect(w.text()).toContain('2026-10-31'); w.unmount()
   })
@@ -155,7 +245,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     const saved = clone(wire.history.snapshot_original)
     if (scenario === 'hash') saved.data.original_hash = 'a'.repeat(64)
     else saved.data.effective.publication!.metrics[0]!.value = 'NaN'
-    const path = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const path = `/api/v1/history/snapshots/${saved.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const w = mountPage(transport({ [path]: saved })); await monthly(w)
     expect(w.text()).toContain('返回数据不符合已发布合同'); expect(w.find('[data-effective-hash]').exists()).toBe(false); w.unmount()
   })
@@ -178,7 +268,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
     api.state.sessionEpoch++; api.state.authenticated = false; first.unmount()
     api.state.authenticated = true
     let finish!: (value: unknown) => void
-    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const client = transport({ [path]: () => new Promise(resolve => { finish = resolve }) }), restored = mountPage(client); await flushPromises()
     expect(restored.text()).toContain('已恢复未提交更正草稿'); expect(restored.find('[data-commit]').exists()).toBe(false)
     expect(client.calls.filter(c => c.path.endsWith('/preview/'))).toHaveLength(0)
@@ -210,7 +300,7 @@ describe('WU037 immutable history and explicit correction workflow', () => {
       bindings['2026-10']!.id = '00000000-0000-0000-0000-000000000001'
       changed.data.effective.strategy!.id = bindings['2026-10']!.id; changed.data.original.payload.strategy!.id = bindings['2026-10']!.id
     }
-    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&amendment_limit=50&amendment_offset=0`
+    const path = `/api/v1/history/snapshots/${wire.history.snapshot_original.data.artifact_id}/?mode=ORIGINAL&review=1&amendment_limit=50&amendment_offset=0`
     const client = transport({ [path]: changed }), restored = mountPage(client); await flushPromises()
     expect(restored.text()).toContain('已恢复未提交更正草稿'); expect(restored.find('[data-preview]').exists()).toBe(false)
     expect(client.calls.some(c => c.options?.method === 'POST')).toBe(false)

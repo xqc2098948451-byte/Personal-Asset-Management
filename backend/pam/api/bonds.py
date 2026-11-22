@@ -1,6 +1,7 @@
 """Bond portfolio/quotes/cashflows; never solve bond metrics in the API."""
 from pam.market.bond_quote_store import accepted_quote
 from pam.market.models import BondQuoteCurrent, BondQuoteRefreshState
+from .bond_maturities import holding_maturities
 from .common import AssetReadError, asset_get, page
 from .holdings import account_facts
 from .metrics import decimal_string, metric, unavailable
@@ -25,6 +26,9 @@ def _current_quote_rows(pointers):
 @asset_get()
 def bonds(ctx, query):
     holdings=account_facts(ctx, 'bond')
+    maturities = holding_maturities({h['asset_code'] for h in holdings}, ctx.valuation_date, ctx.valuation_at)
+    for holding in holdings:
+        holding.update(maturities[holding['asset_code']])
     from pam.calculation.bonds.presentation import BANDS
     presentation=dict(bands=[dict(key=key, proportion=metric(ctx,'bond_portfolio.maturity.'+key,'fraction'))
         for key,_ in BANDS], positions=[dict(holding_id=row['holding_id'],code=row['asset_code'],
@@ -41,6 +45,7 @@ def bonds(ctx, query):
         maturity_structure=unavailable('MATURITY_STRUCTURE_NOT_PERSISTED_IN_RUN'),
         duration_contribution=unavailable('DURATION_CONTRIBUTION_NOT_PERSISTED_IN_RUN'),
         dv01_contribution=unavailable('DV01_CONTRIBUTION_NOT_PERSISTED_IN_RUN'),
+        # Released v1 clients require this exact placeholder. The retired assessment performs no calculation.
         liquidity_status=unavailable('LIQUIDITY_ASSESSMENT_NOT_PERSISTED_IN_RUN'),
         data_date=ctx.input_dates, coverage=ctx.assessment['coverage'],
         rebalance_assessment=ctx.assessment['rebalance_assessment'],

@@ -8,7 +8,9 @@ import re
 from .eid_product_summaries import _document_publication, compact, document_url
 
 
-def catalog_page(parent, body, *, checked_on):
+def catalog_page(parent, body, *, checked_on, report_type='FA010080', full_history=False):
+    if report_type not in ('FA010080', 'FA010070'):
+        raise ValueError('EID_FEE_CATALOG_TYPE')
     if type(body) is not bytes or not 0 < len(body) <= 2 * 1024 * 1024:
         raise ValueError('EID_FEE_CATALOG_BOUND')
     payload = json.loads(body)
@@ -18,13 +20,15 @@ def catalog_page(parent, body, *, checked_on):
     seen = set()
     for row in rows:
         if (type(row) is not dict or row.get('fundCode') != parent
-                or row.get('reportCode') != 'FA010080' or row.get('tableName') != 'PDF'
+                or row.get('reportCode') != report_type or row.get('tableName') != 'PDF'
                 or type(row.get('reportName')) is not str or '产品资料概要' not in row['reportName']
                 or type(row.get('uploadInfoId')) is not int):
             raise ValueError('EID_FEE_CATALOG_IDENTITY')
         document_url(str(row['uploadInfoId']))
         published = date.fromisoformat(row['reportSendDate'])
-        if not checked_on - timedelta(days=366) <= published <= checked_on or row['uploadInfoId'] in seen:
+        floor = date(1970, 1, 1) if full_history else checked_on - timedelta(days=366)
+        if (published > checked_on or published < floor
+                or row['uploadInfoId'] in seen):
             raise ValueError('EID_FEE_CATALOG_DATE_OR_DUPLICATE')
         seen.add(row['uploadInfoId'])
     return total, rows
@@ -48,7 +52,8 @@ def validate_fee_document(code, row, body_sha256, *, shares, prefix):
             or type(row.get('uploadInfoId')) is not int
             or type(row.get('reportName')) is not str or '产品资料概要' not in row['reportName']):
         raise ValueError(prefix + '_SOURCE_IDENTITY')
-    if row.get('reportCode', 'FA010080') != 'FA010080' or row.get('tableName', 'PDF') != 'PDF':
+    types = ('FA010080', 'FA010070') if prefix == 'DIVIDEND_FEE' else ('FA010080',)
+    if row.get('reportCode', 'FA010080') not in types or row.get('tableName', 'PDF') != 'PDF':
         raise ValueError(prefix + '_SOURCE_TYPE')
     return document_url(str(row['uploadInfoId']))
 

@@ -69,7 +69,7 @@ def test_failed_new_summary_check_marks_existing_fee_unverified(env, monkeypatch
     publish_revision('FEE', code, payload, original, observed_at=SLOT)
     later = SLOT + timedelta(seconds=10)
     monkeypatch.setattr('django.utils.timezone.now', lambda: later)
-    attempt = FundReturnAttempt.objects.create(request_key='dividend-fee/document/'+row['fundCode']+'/new',
+    attempt = FundReturnAttempt.objects.create(request_key='dividend-fee/document/'+row['fundCode']+'/new/'+code,
         slot_at=SLOT, claimed_at=SLOT+timedelta(seconds=1))
     evidence = archive_evidence(body=b'%PDF-new summary unreadable',
         url='http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1999999',
@@ -79,6 +79,18 @@ def test_failed_new_summary_check_marks_existing_fee_unverified(env, monkeypatch
     current = next(s for p in live_research_snapshot()['records'] for s in p['shares'] if s['code'] == code)
     assert current['fee']['comprehensive_rate'] is None
     assert current['fee']['reason'] == 'LATEST_SUMMARY_CHECK_FAILED'
+
+    # A subsequent check of the identical archived PDF may reuse its bytes.
+    later_check = later + timedelta(seconds=3)
+    monkeypatch.setattr('django.utils.timezone.now', lambda: later_check)
+    retry = FundReturnAttempt.objects.create(
+        request_key='dividend-fee/document/'+row['fundCode']+'/checked/'+code,
+        slot_at=later_check, claimed_at=later_check)
+    FundReturnResult.objects.create(attempt=retry, evidence=original, completed_at=later_check,
+        status='UNCHANGED', reason='FUND_RETURN_DIVIDEND_FEE_PARSED')
+    restored = next(s for p in live_research_snapshot()['records'] for s in p['shares'] if s['code'] == code)
+    assert restored['fee']['comprehensive_rate'] == payload['comprehensive_rate']
+
 
 
 def test_late_benchmark_failure_has_durable_result_without_value(env, monkeypatch):
@@ -102,7 +114,7 @@ def test_late_benchmark_failure_has_durable_result_without_value(env, monkeypatc
     assert FundReturnResult.objects.get().status == 'FAILED'
 
 
-def test_report_pdf_parsing_cannot_publish_after_window(env, monkeypatch):
+def test_report_pdf_parsing_cannot_publish_after_window(env, monkeypatch, trial_collection_calendar):
     from pam.market import dividend_return_collection as c, dividend_return_scope
     from pam.market.dividend_live_nav import catalog
     from pam.market.dividend_return_models import DividendReturnObservation
@@ -112,15 +124,20 @@ def test_report_pdf_parsing_cannot_publish_after_window(env, monkeypatch):
     monkeypatch.setattr(c, 'catalog', lambda: dict(parents={'009051': scope['parents']['009051']},
         shares={code: s for code, s in scope['shares'].items() if s['parent_code'] == '009051'}))
     clock = [BASE + timedelta(seconds=30)]
+    deadline = BASE + timedelta(minutes=50)
     monkeypatch.setattr(c, 'utc_now', lambda: clock[0])
     def extract(body):
-        clock[0] = BASE + timedelta(minutes=16)
+        clock[0] = deadline
         return REPORT
     monkeypatch.setattr(c, 'extract_report_pdf', extract)
     monkeypatch.setattr(dividend_return_scope, 'require_live_setting', lambda: None)
     monkeypatch.setattr(dividend_return_scope, 'recheck_config', lambda: None)
+    reader = ReportReader()
     result = c.run_collection(slot=BASE, parents=('009051',), store=env['store'],
-        guard=lambda: None, write_guard=lambda: None, transport=ReportReader())
+        guard=lambda: None, write_guard=lambda: None, transport=reader)
+    assert reader.calls == ['detail', 'document']
     assert result['failed'] == 1 and result['published'] == 0
     assert DividendReturnObservation.objects.count() == 0
-    assert FundReturnResult.objects.filter(status='FAILED', evidence__isnull=False).count() == 1
+    receipt = FundReturnResult.objects.get(attempt__request_key__startswith='dividend-parse/')
+    assert receipt.status == 'FAILED' and receipt.reason == 'FUND_RETURN_DIVIDEND_PARSE_FAILED'
+    assert receipt.evidence_id is not None and receipt.completed_at == deadline

@@ -6,6 +6,7 @@ import DcaTable from './DcaTable.vue'
 import { dca, holding } from './assets'
 import { amount, fixedDecimal, percent } from './format'
 import { clone, wire } from '../../../tests/fixtures/read'
+import { summaryFixture } from '../fund-fees/summary-fixtures'
 
 describe('fund holding display precision and names', () => {
   it.each([
@@ -69,5 +70,17 @@ describe('fund holding display precision and names', () => {
     expect(w.get('table').classes()).toContain('dca-table')
     expect(w.get('tbody .dca-frequency-column').text()).toBe('每个申购开放日')
     w.unmount()
+  })
+  it('shows the dated fee source only when the document belongs to the displayed plan share', async () => {
+    const summary = summaryFixture()
+    const plan = dca({ ...wire.assets.equity.data.dca_plans[0]!, fund_code: '017641', amount: '100',
+      purchase_terms: { schema_version: 1, channel: 'OTHER', channel_name: '测试渠道', discount: '1', official_summary: summary } })
+    const view = mount(DcaTable, { props: { rows: [plan], holdings: [] } })
+    expect(view.get('a').attributes('href')).toBe(summary.source_url)
+    for (const fact of ['测试渠道', '1 折', '申购费 0.12 元', summary.publication_date]) expect(view.text()).toContain(fact)
+    await view.setProps({ rows: [{ ...plan, fund_code: '019172' }] })
+    expect(view.find('a').exists()).toBe(false)
+    expect(view.text()).toContain('申购费与净额待核实')
+    view.unmount()
   })
 })

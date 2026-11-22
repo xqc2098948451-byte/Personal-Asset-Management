@@ -18,7 +18,7 @@ export const bondsData = shape({ data_status: (value: unknown) => value === unde
   portfolio_ytm: metric, modified_duration: metric, dv01: metric,
   weighted_benchmark: referenceMetric('bond_reference.weighted_ytm', 'fraction', 'YIELD_NO_COMPLETE_BUNDLE'),
   duration_target: referenceMetric('bond_reference.duration_target', 'years', 'DURATION_BOUNDS_UNSET'), maturity_structure: unavailable,
-  duration_contribution: unavailable, dv01_contribution: unavailable, liquidity_status: unavailable,
+  duration_contribution: unavailable, dv01_contribution: unavailable,
   coverage, rebalance_assessment: rebalance, target_parameters: dictionary(shape({ type: text, unit: text, value: json })), cashflows: unavailable })
 function priceSide(side: 'CLIENT_BUY' | 'CLIENT_SELL') {
   return shape({ value: nullable(decimal), unit: oneOf('CNY_PER_100_FACE'), side: oneOf(side), price_basis: oneOf('DIRTY'),

@@ -334,8 +334,10 @@ def read_status(at):
             coverage_start=row.payload['coverage_start'], coverage_end=row.payload['coverage_end'],
             timezone=row.payload['timezone'], document_ids=row.payload['document_ids'],
             source_urls=list(dict.fromkeys(document.request_url for document in documents))))
+    from pam.jobs import weekly_fund_policy as weekly
+    active_sources = weekly.CALENDAR_SOURCES if weekly.active_at(at) else {s for s, _ in CALENDAR_SPECS.values()}
     checks, sources = [], set()
-    latest_checks = CalendarCheck.objects.filter(checked_at__lte=at).exclude(status='ATTEMPT').annotate(terminal_rank=Case(
+    latest_checks = CalendarCheck.objects.filter(checked_at__lte=at, source_key__in=active_sources).exclude(status='ATTEMPT').annotate(terminal_rank=Case(
         When(status='FAILED', then=Value(3)), When(status='ATTEMPT', then=Value(0)),
         default=Value(2), output_field=IntegerField())).order_by('-checked_at', '-terminal_rank', '-id')
     for check in latest_checks:
@@ -343,7 +345,8 @@ def read_status(at):
         if identity not in sources:
             checks.append(_check_status(check)); sources.add(identity)
     uncovered = []
-    for calendar_id, (_, zone) in CALENDAR_SPECS.items():
+    for calendar_id, (source, zone) in CALENDAR_SPECS.items():
+        if source not in active_sources:continue
         current_year = at.astimezone(ZoneInfo(zone)).year
         for year in (current_year, current_year + 1):
             if (calendar_id, year) not in selected:

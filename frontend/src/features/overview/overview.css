@@ -1,0 +1,81 @@
+.overview-page {
+  --line: #dedfd8;
+  --ink: #242724;
+  --muted: #5c615a;
+  --number: Bahnschrift, "Segoe UI", sans-serif;
+  display: block;
+  color: var(--ink);
+  font: 14px/1.55 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
+.overview-page h2 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: -.015em; color: var(--ink); }
+.overview-topline { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; padding-bottom: 11px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.overview-topline time { color: var(--ink); font: 14px/1.55 var(--number); }
+.overview-page .overview-balances { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 22px; align-items: end; padding: 16px 0 28px; background: transparent; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+.overview-net { min-width: 0; }
+.overview-net h2 { font-size: 14px; color: var(--muted); }
+.net-amount { margin: 6px 0 0; font: clamp(36px, 4.4vw, 58px)/1.05 var(--number); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.overview-balances .net-amount strong { display: inline; margin: 0; font: inherit; }
+.net-amount small { font: 14px/1.4 "Microsoft YaHei", sans-serif; color: var(--muted); letter-spacing: 0; }
+.overview-balances > .balance-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 0; padding: 0; border: 0; }
+.balance-facts > div { min-width: 0; padding-left: 17px; border-left: 1px solid var(--line); }
+.balance-facts dt { font-size: 12px; color: var(--muted); }
+.balance-facts dd { margin: 3px 0 0; font: 23px/1.55 var(--number); font-variant-numeric: tabular-nums; }
+.balance-facts .metric-note, .metric-note { margin: 4px 0 0; color: var(--muted); font-family: inherit; font-size: 12px; line-height: 1.4; }
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(18px, 4vw, 52px); padding: 24px 0 18px; }
+.dashboard-grid > section { min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.trend-periods { display: inline-flex; gap: 3px; padding: 2px; border-radius: 5px; background: #f1f2ee; white-space: nowrap; }
+.trend-periods button { min-height: 28px; font: inherit; font-size: 12px; color: var(--muted); border: 1px solid transparent; border-radius: 5px; background: transparent; padding: 2px 8px; }
+.trend-periods button[aria-pressed=true] { color: var(--ink); font-weight: 700; background: #fff; border-color: var(--line); }
+.compact-trend { margin-top: 8px; background: transparent; box-shadow: none; border: 0; padding: 0; }
+.compact-trend :deep(> h2), .compact-trend :deep(> p) { display: none; }
+.compact-trend :deep(.chart-canvas) { height: 204px; }
+.trend-panel .read-note { margin: 5px 0 0; font-size: 12px; color: var(--muted); }
+.allocation-bar { height: 8px; border-radius: 2px; margin: 17px 0 8px; display: flex; gap: 2px; overflow: hidden; background: #e7e9e3; }
+.overview-page .strategic-table { width: 100%; min-width: 0; table-layout: auto; margin: 0; font-size: 14px; line-height: 1.55; }
+.strategic-table th, .strategic-table td { padding: 10px 0; border: 0; }
+.strategic-table thead th { color: var(--muted); background: transparent; font-size: 12px; }
+.strategic-table tbody tr { border-top: 1px solid var(--line); }
+.overview-page .strategic-table .numeric { width: auto; text-align: right; }
+.strategic-table td { font-family: var(--number); font-variant-numeric: tabular-nums; }
+.strategic-table a { display: flex; align-items: center; gap: 8px; color: var(--ink); white-space: nowrap; text-decoration: none; }
+.strategic-table a:hover, .issue-title a:hover { text-decoration: underline; }
+.strategic-table i { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.attention-card { position: relative; border-top: 1px solid var(--line); padding: 18px 0 20px; }
+.issue-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.issue-list > article { min-width: 0; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.issue-list > article:first-child { padding-top: 17px; }
+.issue-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.issue-list :deep(h3) { font-size: 13px; font-weight: 700; margin: 0; line-height: 1.55; }
+.issue-list :deep(p), .goal-panel p { font-size: 12px; color: var(--muted); margin: 5px 0 0; }
+.issue-title a { color: #42594e; text-decoration: none; }
+.issue-title .issue-status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; background: transparent; color: var(--muted); }
+.issue-title .issue-status::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.issue-title .issue-status[data-state=GREEN] { color: #455e50; }
+.issue-title .issue-status[data-state=RED] { color: #8a4b43; }
+.issue-title .issue-status[data-state=YELLOW] { color: #765c35; }
+.issue-details { margin: 0; }
+.issue-details > summary { position: absolute; right: 0; top: 21px; font-size: 12px; }
+.issue-details[open] > .table-scroll { margin-top: 12px; }
+.goal-panel { display: grid; grid-template-columns: minmax(210px,1fr) minmax(150px,1fr) auto; align-items: center; gap: 17px 24px; padding: 16px 0; border-top: 1px solid var(--line); }
+.goal-panel progress { width: 100%; height: 6px; appearance: none; border: 0; border-radius: 3px; background: #e5e7e1; color: #697d70; }
+.goal-panel progress::-webkit-progress-bar { background: #e5e7e1; border-radius: 3px; }
+.goal-panel progress::-webkit-progress-value { background: #697d70; border-radius: 3px; }
+.goal-panel progress::-moz-progress-bar { background: #697d70; border-radius: 3px; }
+.goal-ratio { font: 500 22px/1.55 var(--number); font-variant-numeric: tabular-nums; }
+.goal-unavailable { grid-column: span 2; }
+.goal-details { margin: 0; }
+@media (max-width: 850px) {
+  .overview-page .overview-balances, .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+  .balance-facts > div:first-child { border-left: 0; padding-left: 0; }
+  .dashboard-grid > section + section { border-top: 1px solid var(--line); }
+}
+@media (max-width: 650px) {
+  .overview-topline { margin-bottom: 12px; }
+  .overview-page .overview-balances { padding: 10px 0 20px; }
+  .balance-facts dd { font-size: 19px; }
+  .issue-list { grid-template-columns: 1fr; }
+  .panel-head { flex-wrap: wrap; }
+  .goal-panel { grid-template-columns: 1fr auto; padding: 15px 0; }
+  .goal-panel progress, .goal-unavailable { grid-row: 2; grid-column: 1/-1; }
+}

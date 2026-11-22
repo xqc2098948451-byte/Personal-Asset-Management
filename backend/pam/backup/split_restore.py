@@ -129,6 +129,9 @@ def _load(record, package):
     tables = payload['tables']
     from .schema_compat import CASHFLOW_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION, BOND_LOTS_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION
     from .schema_compat import FINANCIAL_STATE_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION
+    from .schema_compat import DATED_FUND_CHECK_MIGRATION
+    if ('accounts_datedfundcheck' in tables) != (list(DATED_FUND_CHECK_MIGRATION) in manifest['migrations']):
+        raise RestoreInvalid('PERSONAL dated fund check table/schema differs.')
     if ('accounts_investmentresolution' in tables) != (list(INVESTMENT_RESOLUTION_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL investment resolution table/schema differs.')
     if ('accounts_financialstaterevision' in tables) != (list(FINANCIAL_STATE_MIGRATION) in manifest['migrations']):
@@ -152,7 +155,7 @@ def _load(record, package):
 
 
 def _records(tables, table):
-    if table in ('accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution') and table not in tables:
+    if table in ('accounts_datedfundcheck', 'accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution') and table not in tables:
         return []
     return [dict(zip(contract.table_columns(tables, table), row, strict=True)) for row in tables[table]['rows']]
 

@@ -62,7 +62,7 @@ for (const vector of rc02.cases) {
     }
     expect(ready).toBe(true)
     await page.goto('/settings')
-    await page.getByLabel('用户名').fill(manifest.username)
+    await page.getByLabel('账户').fill(manifest.username)
     await page.getByLabel('密码', { exact: true }).fill(manifest.password)
     const actualRiskResponse = page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/risk/' && response.request().method() === 'GET')
     await page.getByRole('button', { name: '登录', exact: true }).click()

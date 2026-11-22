@@ -19,7 +19,7 @@ from pam.market.models import (Observation, BondQuoteSide, BondInstrumentRevisio
 from pam.market.retention import pin_inputs, declare_window, release_pin_group
 from pam.strategy.models import StrategyVersion
 from pam.strategy.service import configuration
-from .context import CalculationContext, TechnicalConventions, digest
+from .context import MAX_REFERENCES, CalculationContext, TechnicalConventions, digest
 from .models import InputCapture, CaptureClosure, CurrentAssessment, ValuationRun, ExactReplayEvidence, json_text
 from .fund_summary import POLICY as FUND_SUMMARY_POLICY
 
@@ -71,10 +71,14 @@ def account_inputs(owner_id):
     return sorted(rows, key=lambda x: json_text(x['reference']))
 
 
-def confirmation_inputs(owner_id):
+def confirmation_inputs(owner_id, *, bond_cutoff=None):
     result = []
     for module in ('bond', 'cash', 'equity', 'gold'):
-        row = AccountConfirmation.objects.filter(owner_id=owner_id, module=module).order_by('-published_generation').first()
+        query = AccountConfirmation.objects.filter(owner_id=owner_id, module=module)
+        if module == 'bond' and bond_cutoff is not None:
+            day, at, generation = bond_cutoff
+            query = query.filter(as_of_date__lte=day, confirmed_at__lte=at, published_generation__lte=generation)
+        row = query.order_by('-published_generation').first()
         if row:
             result.append(dict(id=str(row.pk), module=module, as_of_date=row.as_of_date.isoformat(),
                 content_hash=row.content_hash, generation=row.published_generation))
@@ -232,6 +236,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         from .bonds.market_metrics import VERSION as bond_policy
         policy_manifest={'bond_metric_policy_version':bond_policy}
     else:policy_manifest={}
+    from .purchase_scope import POLICY as PURCHASE_SCOPE_POLICY
+    policy_manifest['purchase_scope_policy'] = PURCHASE_SCOPE_POLICY
     policy_manifest['fund_summary_policy'] = FUND_SUMMARY_POLICY
     if type(active_nav_only) is not bool:
         raise ValueError('ACTIVE_NAV_POLICY_BOOLEAN')
@@ -265,19 +271,22 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         strategy = StrategyVersion.objects.get(pk=strategy_version_id)
         config = configuration(strategy)
         accounts = account_inputs(owner_id)
-        confirmations = confirmation_inputs(owner_id)
+        confirmations = confirmation_inputs(owner_id,
+            bond_cutoff=(valuation_date, valuation_at, generation) if financial_state_enabled else None)
         if financial_state_enabled:
             from pam.accounts.financial_state import snapshot_financial_state, POLICY as FINANCE_POLICY
-            from .liabilities import POLICY as LIABILITY_FORECAST_POLICY
+            from .liabilities import COVERAGE_POLICY, POLICY as LIABILITY_FORECAST_POLICY
             policy_manifest.update(financial_state_policy=FINANCE_POLICY,
                 liability_forecast_policy=LIABILITY_FORECAST_POLICY,
+                coverage_evidence_policy=COVERAGE_POLICY,
                 financial_state=snapshot_financial_state(owner_id,valuation_date,valuation_at),settled_bond_coupons=[])
             from pam.accounts.cashflow import snapshot_cashflow
             from pam.accounts.dca_schedule import capture_budget
             from pam.accounts.financial_state import add_months
             captured_state=policy_manifest['financial_state']
             debts=[] if captured_state is None else captured_state['payload']['liabilities']
-            horizon=max([valuation_date]+[add_months(date.fromisoformat(d['first_due']),d['count']-1) for d in debts])
+            horizon=max([valuation_date]+[date.fromisoformat(d['schedule']['rows'][-1]['date']) if 'schedule' in d
+                else add_months(date.fromisoformat(d['first_due']),d['count']-1) for d in debts])
             policy_manifest['dca_budget']=capture_budget(owner_id,valuation_date,captured_at=valuation_at,
                 events=snapshot_cashflow(owner_id,valuation_date,valuation_at=valuation_at)['events'],end=horizon)
             policy_manifest['bond_presentation_policy']='BOND_PRESENTATION_V1'
@@ -309,6 +318,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
                 else:
                     raise ValueError('CASHFLOW_RECONCILIATION_CHAIN_BOUND')
             if financial_state_enabled:
+                from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY
+                policy_manifest['expense_budget_policy']=EXPENSE_POLICY
                 from pam.accounts.financial_state import coupon_receipts
                 policy_manifest['settled_bond_coupons']=coupon_receipts(policy_manifest['cashflow']['events'],valuation_date,
                     lambda identity: BondHoldingRevision.objects.filter(pk=identity,holding__owner_id=owner_id).values_list('holding__instrument__bond_code',flat=True).first())
@@ -449,15 +460,19 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         if policy_manifest['fund_summary_policy']:
             revisions += tuple(EntityRef('account_confirmation', UUID(item['id']), 1)
                 for item in confirmations if item['module'] in ('equity', 'gold'))
-        if calculation_closure_enabled:
-            revisions += tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1)
-                for row in policy_manifest['cashflow']['events'])
         if financial_state_enabled and policy_manifest['financial_state']:
             revisions += (RevisionRef('financial_state_revision',UUID(policy_manifest['financial_state']['id']),1),)
         # WU011 explicitly includes market convention revisions in the revision
         # vector. The separate manifest preserves their true market classification.
         revisions += tuple(RevisionRef('bond_instrument_revision', UUID(l['identity']), 1)
             for l in leaves if l['model'] == 'bond_instrument_revision')
+        if calculation_closure_enabled:
+            from .closure_inputs import capture_cashflow_evidence
+            checkpoint, evidence = capture_cashflow_evidence(policy_manifest['cashflow'], valuation_date,
+                                                             MAX_REFERENCES - len(revisions))
+            if checkpoint:
+                policy_manifest['cashflow_checkpoint'] = checkpoint
+            revisions += tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1) for row in evidence)
         captured_status = 'CONFLICT' if any(l['conflicted'] for l in leaves) else data_status
         if captured_status == 'CONFLICT' and data_status_reason is not None:
             policy_manifest['data_status_reason'] = 'UNRESOLVED_CONFLICT'

@@ -1,0 +1,200 @@
+<script setup lang="ts">
+import { computed, nextTick, ref, watch } from 'vue'
+import type { Health } from './contracts'
+import { operationalReason, when } from './format'
+import CurveEvidence from './CurveEvidence.vue'
+import { laneWindow } from './today'
+
+type Lane = NonNullable<Health['collectors']['lanes']>[number]
+const props = defineProps<{ lanes: Lane[]; historical?: boolean; collectors?: Health['collectors'] }>()
+const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金', DIVIDEND: 'A 股红利基金', GOLD: '黄金基金' }
+const cadences = {
+  REFERENCE: ['交易时段 · 每 30 分钟', '按各市场交易时段'],
+  HOURLY: ['交易日 · 每小时', '农行柜台 09:30–17:30'],
+  DAILY: ['每日检查', '基金净值与申购公告 18:00–22:00，曲线 18:00'],
+  WEEKLY: ['每周一次 · 基金资料', '本周首个已确认开放的境内基金交易日'],
+  MONTHLY: ['每月 · 费率复核', '版本更新或有缺口时按需复核'],
+  REPORT: ['每周及集中披露期间 · 收益报告', '季度和年度各独立核验'],
+  CALENDAR: ['按来源周期 · 交易日历', '每小时 :15 检查到期来源'],
+  INTRADAY: ['日内多次', '按各任务计划窗口'],
+  UNKNOWN: ['频率待核验', ''],
+} as const
+const sourceNames: Record<string, string> = {
+  SP500: '东方财富', NASDAQ100: '东方财富', SGE_AU9999: '上海黄金交易所', XAU_CFD: '新浪财经',
+  'abc-bond': '中国债券信息网', 'yield-curve': '中国货币网', calendar: '中国货币网、上交所、上金所、NYSE、Nasdaq',
+  valuation: '持仓与估值输入', 'fund-nav': '基金管理人 · 证监会基金披露',
+  'fund-returns': '证监会基金披露 · Vanguard · Invesco · 外汇局',
+  'dividend-returns': '证监会基金披露 · 中证指数', 'gold-returns': '证监会基金披露 · 上海黄金交易所',
+}
+const fundDisclosure = /^(fund|dividend|gold)-(metadata|nav|fees|announcements)(-|$)/
+function sourceLabel(lane: Lane) {
+  return sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : '')
+}
+function cadence(lane: Lane): keyof typeof cadences {
+  if (lane.frequency === 'INTRADAY') {
+    if (['SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'].includes(lane.lane)) return 'REFERENCE'
+    if (lane.lane === 'abc-bond') return 'HOURLY'
+    if (lane.lane === 'calendar') return 'CALENDAR'
+  }
+  return lane.frequency ?? 'UNKNOWN'
+}
+const group = ref(''), frequency = ref(''), term = ref(''), status = ref('')
+const statuses = ['异常', '已发布', '未变化', '未到期', '月度完成']
+function laneStatus(lane: Lane) {
+  if (lane.today?.status === 'DISABLED' || lane.today?.phase === 'DISABLED') return '已停用'
+  if (lane.status === 'FAILED' || lane.today?.status === 'FAILED' || lane.today?.status === 'OVERDUE') return '异常'
+  if (lane.today?.unresolved?.recovery_status === 'UNKNOWN') return '待核验'
+  if (lane.today?.unresolved) return '异常'
+  if (lane.today?.reason === 'FEE_MONTH_VERIFIED') return '月度完成'
+  if (lane.today?.status === 'RUNNING') return '采集中'
+  if (lane.today?.status === 'WAITING' || lane.today?.status === 'NOT_DUE') return '未到期'
+  if (lane.today?.status === 'UNKNOWN') return '待核验'
+  return { PENDING: '待核验', RUNNING: '采集中', CHANGED: '已发布', UNCHANGED: '未变化', FAILED: '异常', UNKNOWN: '待核验' }[lane.status]
+}
+const scoped = computed(() => props.lanes.filter(lane =>
+  (!group.value || (group.value === 'OTHER' ? !lane.groups?.length : lane.groups?.includes(group.value))) &&
+  (!frequency.value || cadence(lane) === frequency.value)))
+const filtered = computed(() => scoped.value.filter(lane => {
+  const names = lane.groups?.map(key => groups[key as keyof typeof groups])
+  return (!status.value || status.value === laneStatus(lane)) &&
+    [lane.name, sourceLabel(lane), ...(names ?? [])].join(' ').toLowerCase().includes(term.value.trim().toLowerCase())
+}))
+const sections = computed(() => Object.entries(cadences).map(([key, [label, rule]]) => ({
+  key, label, rule, rows: filtered.value.filter(lane => cadence(lane) === key),
+})).filter(section => section.rows.length))
+const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', FAILED: '检查失败', UNKNOWN: '状态待核验' }
+const sourceIds: Record<string, string> = { 'fund-nav': 'SOURCE01', 'fund-metadata': 'SOURCE02', 'fund-announcements': 'SOURCE04', 'abc-bond': 'SOURCE05' }
+function receipt(lane: Lane) {
+  // Source-wide totals cannot be attributed to a subgroup or a different check.
+  if (!lane.checked_at) return
+  const checkedAt = Date.parse(lane.checked_at)
+  return props.collectors?.confirmed_collection?.sources.find(source =>
+    source.source_id === sourceIds[lane.lane] && source.checked_at && checkedAt === Date.parse(source.checked_at))
+}
+function output(lane: Lane) {
+  if (lane.round_expected != null) return `本轮已检查 ${lane.round_checked ?? '—'} / ${lane.round_expected} 份额`
+  const report = receipt(lane)
+  if (report && report.counts) return `发布 ${report.counts.published} · 失败 ${report.counts.failed}`
+  const capture = props.collectors?.weighted_yield?.latest_capture
+  if (lane.lane === 'yield-curve' && capture) return `最近留存 ${capture.retained_count} / ${capture.expected_count} 点`
+  return modes[lane.status]
+}
+function slot(lane: Lane) {
+  const timestamp = lane.today?.window_start ?? lane.today?.next_start ?? lane.scheduled_slot ?? lane.next_slot
+  if (!timestamp) return '—'
+  const local = when(timestamp)
+  return lane.today?.date && !local.startsWith(lane.today.date) ? local.slice(5, 16) : local.slice(11, 16)
+}
+const selectedId = ref<string | null>(null)
+const selected = computed(() => props.lanes.find(lane => lane.lane === selectedId.value))
+const selectedReceipt = computed(() => selected.value && receipt(selected.value))
+const dialog = ref<HTMLDialogElement | null>(null)
+async function showDetails(lane: Lane) {
+  selectedId.value = lane.lane
+  await nextTick()
+  dialog.value?.showModal()
+}
+function dismissBackdrop(event: MouseEvent) {
+  const el = dialog.value
+  if (el && event.clientX < el.getBoundingClientRect().left) el.close()
+}
+watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() })
+</script>
+<template>
+  <section class="collection-tasks" aria-label="采集任务">
+    <header class="task-heading"><h2>采集任务</h2><small>北京时间</small></header>
+    <div class="task-filters">
+      <select v-model="group" aria-label="基金组"><option value="">全部采集</option><option v-for="(name,key) in groups" :key="key" :value="key">{{ name }}</option><option value="OTHER">非基金任务</option></select>
+      <select v-model="frequency" aria-label="频率"><option value="">全部频率</option><option v-for="([label],key) in cadences" :key="key" :value="key">{{ label }}</option></select>
+      <div class="task-status" role="group" aria-label="按状态筛选任务"><button v-for="choice in ['', ...statuses]" :key="choice" type="button" :aria-pressed="choice === status" @click="status=choice">{{ choice || '全部' }}</button></div>
+      <input v-model="term" type="search" aria-label="搜索任务或来源" placeholder="搜索任务或来源" />
+    </div>
+    <div class="table-scroll" tabindex="0" aria-label="独立采集计划"><table>
+      <colgroup><col class="name-col" /><col class="cycle-col" /><col class="state-col" /><col class="output-col" /><col class="date-col" /><col /></colgroup>
+      <thead><tr><th scope="col">任务 / 来源</th><th scope="col">轮次 / 周期</th><th scope="col">{{ historical ? '上次状态' : '状态' }}</th><th scope="col">{{ historical ? '上次产出' : '实际产出' }}</th><th scope="col">数据日期</th><th scope="col">操作</th></tr></thead>
+      <tbody v-for="section in sections" :key="section.key">
+        <tr class="frequency"><th scope="rowgroup" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span>{{ section.rule }}</span></th></tr>
+        <tr v-for="lane in section.rows" :key="lane.lane" :data-status="laneStatus(lane)">
+          <th scope="row"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small></th>
+          <td class="number">{{ slot(lane) }}</td>
+          <td><span class="outcome" :data-outcome="laneStatus(lane)">{{ laneStatus(lane) }}</span></td>
+          <td class="task-output">{{ output(lane) }}</td>
+          <td class="number">{{ lane.business_date ?? '—' }}</td>
+          <td><button class="detail" type="button" :aria-label="`查看${lane.name}详情`" aria-haspopup="dialog" @click="showDetails(lane)">查看详情</button></td>
+        </tr>
+      </tbody></table></div>
+    <p class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : '尚无可用的采集任务记录。' }}</p>
+    <dialog ref="dialog" aria-labelledby="task-title" @close="selectedId=null" @click.self="dismissBackdrop">
+      <template v-if="selected">
+        <header class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
+          <h2 id="task-title">{{ selected.name }}</h2><p>{{ sourceLabel(selected) }}</p></div>
+          <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
+        <p class="schedule">{{ cadences[cadence(selected)].join(' · ') }}</p>
+        <p v-if="historical" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
+        <p class="result-hint" :data-failed="laneStatus(selected) === '异常'">{{ output(selected) }}<template v-if="selected.reason"> · {{ operationalReason(selected.reason) }}</template></p>
+        <dl class="task-facts">
+          <dt>计划窗口</dt><dd>{{ laneWindow(selected) }}<small v-if="selected.today?.window_start">{{ when(selected.today.window_start) }} 至 {{ when(selected.today.window_end) }}</small></dd>
+          <dt>最近实际检查</dt><dd>{{ when(selected.checked_at) }}</dd>
+          <template v-if="selectedReceipt && selectedReceipt.counts"><dt>请求 / 收到</dt><dd>{{ selectedReceipt.counts.requested }} / {{ selectedReceipt.counts.received }}</dd></template>
+          <dt>数据日期</dt><dd>{{ selected.business_date ?? '未提供' }}</dd>
+          <template v-if="selected.lane === 'yield-curve' && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
+          <dt>下一计划</dt><dd>{{ when(selected.today?.next_start ?? selected.next_slot) }}</dd>
+          <template v-if="selected.today?.unresolved"><dt>未恢复记录</dt><dd>{{ when(selected.today.unresolved.checked_at ?? selected.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(selected.today.unresolved.reason) }}</small></dd></template>
+        </dl>
+        <CurveEvidence v-if="selected.lane === 'yield-curve'" :curve="collectors?.weighted_yield" />
+      </template>
+      <slot name="calendar-details" :active="selected?.lane === 'calendar'" />
+    </dialog>
+  </section>
+</template>
+<style scoped>
+.collection-tasks { border-top: 1px solid var(--pam-border); padding: 17px 0 8px; min-width: 0; }
+.task-heading, .task-filters, .task-status { display: flex; align-items: center; }
+.task-heading { justify-content: space-between; }
+.task-heading h2 { margin: 0; font-size: 16px; font-weight: 650; }
+.task-heading small, .task-count { color: var(--pam-muted); font-size: 12px; }
+.task-filters { gap: 9px; flex-wrap: wrap; margin: 15px 0; }
+.task-filters select, .task-filters input { min-height: 34px; border-radius: 5px; }
+.task-filters select { padding: 5px 8px; width: 139px; font-size: 12px; }
+.task-filters select:nth-child(2) { width: 204px; }
+.task-filters input { width: min(100%, 214px); margin-left: auto; padding: 6px 10px; line-height: 1.55; }
+.task-status { display: inline-flex; max-width: 100%; gap: 3px; padding: 2px; border-radius: 5px; background: var(--pam-paper); white-space: nowrap; }
+.task-status button { min-height: 28px; padding: 2px 8px; border: 1px solid transparent; border-radius: 5px; font-weight: 400; background: transparent; color: var(--pam-muted); }
+.task-status button[aria-pressed=true] { color: var(--pam-ink); font-weight: 700; background: var(--pam-surface); border-color: var(--pam-border); }
+.collection-tasks table { min-width: 595px; width: 100%; border-collapse: collapse; table-layout: fixed; }
+.name-col { width: 30.7%; }.cycle-col { width: 11%; }.state-col { width: 12.3%; }.output-col { width: 25%; }.date-col { width: 12.5%; }
+.collection-tasks th, .collection-tasks td { padding: 11px 8px; font-size: 12px; vertical-align: middle; background: transparent; border: 0; border-bottom: 1px solid var(--pam-border); text-align: left; }
+.collection-tasks th:first-child { padding-left: 0; }
+.collection-tasks :is(th,td):last-child { text-align: right; padding-right: 0; }
+.collection-tasks tbody th { color: var(--pam-ink); }
+.collection-tasks .frequency th { background: var(--pam-paper); padding: 8px; text-align: left; }
+.frequency span { margin-left: 8px; font-weight: 400; color: var(--pam-muted); }.frequency span + span { margin-left: 12px; }
+.task-name { display: block; font-size: 13px; font-weight: 650; }
+.collection-tasks tbody th small { display: block; margin-top: 3px; color: var(--pam-muted); font: 400 11px/1.4 DengXian, "Microsoft YaHei", sans-serif; }
+.number { font-family: Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.outcome { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 12px; line-height: 1.4; color: var(--pam-muted); }
+.outcome::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.outcome[data-outcome='异常'], [data-status='异常'] .task-name { color: var(--pam-danger); }
+.outcome[data-outcome='未到期'] { color: var(--pam-warning); }
+.outcome[data-outcome='已发布'], .outcome[data-outcome='月度完成'] { color: var(--pam-success); }
+.task-output { color: var(--pam-muted); }
+.detail { color: var(--pam-link); border: 0; background: transparent; padding: 0; white-space: nowrap; font-weight: 650; }
+.detail:hover { text-decoration: underline; }.task-count { margin: 0; padding: 10px 0 6px; }
+dialog { position: fixed; inset: 0 0 0 auto; width: min(100%, 490px); max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 26px; border: 0; border-left: 1px solid var(--pam-border); background: var(--pam-surface); color: var(--pam-ink); }
+dialog::backdrop { background: rgb(36 39 36 / 28%); }
+.drawer-heading { display: flex; justify-content: space-between; align-items: start; gap: 15px; }
+.drawer-heading h2 { font-size: 22px; margin: 5px 0 0; }.drawer-heading p { margin: 0; color: var(--pam-muted); }
+.close { flex-shrink: 0; width: 34px; height: 34px; border-radius: 6px; padding: 0; font: 24px/1 "Segoe UI", sans-serif; }
+.schedule, .snapshot-note { margin: 11px 0 0; color: var(--pam-muted); font-size: 12px; }
+.result-hint { margin: 15px 0 0; padding: 12px 13px; border-radius: 6px; background: var(--pam-inset); color: var(--pam-accent); font-size: 13px; }
+.result-hint[data-failed=true] { color: var(--pam-danger); background: #f4eeeb; }
+.task-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 22px 0 0; font-size: 13px; }
+.task-facts dt, .task-facts dd { border-top: 1px solid var(--pam-border); padding: 12px 0; }
+.task-facts dt { font-weight: 600; padding-right: 14px; }.task-facts dd { margin: 0; text-align: right; }
+.task-facts small { display: block; margin-top: 4px; color: var(--pam-muted); }
+@media(max-width:650px) {
+  .collection-tasks { padding-top: 14px; }.task-filters input { margin-left: 0; }.task-status { flex-wrap: wrap; }
+  .name-col { width: 168px; }.cycle-col { width: 77px; }.state-col { width: 88px; }.output-col { width: 148px; }.date-col { width: 58px; }
+  .collection-tasks thead th { white-space: normal; }
+}
+</style>

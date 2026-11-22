@@ -12,12 +12,13 @@ from .fund_product_summary import fund_product_summary
 from .dividend_research import dividend_research
 from .dividend_returns import dividend_returns
 from .gold_pool import gold_pool
-from .finance import financial_state, coverage
+from .finance import financial_state, coverage, installment_preview
 from . import bond_trial
 
 app_name = 'asset_read'
 urlpatterns = [
     path('finance/state/', financial_state, name='financial-state'),
+    path('finance/installments/preview/', installment_preview, name='installment-preview'),
     path('finance/coverage/', coverage, name='financial-coverage'),
     path('bonds/trial/context/', bond_trial.context, name='bond-trial-context'),
     path('bonds/trial/', bond_trial.calculate, name='bond-trial'),
@@ -28,6 +29,7 @@ urlpatterns = [
     path('market-references/', daily_references, name='market-references'),
     path('system/health/', system.health, name='system-health'),
     path('system/settings/', system.settings, name='system-settings'),
+    path('holdings/<uuid:holding_id>/fund-check/', fund_checks.holding_day, name='holding-fund-check'),
     path('system/fund-checks/', fund_checks.fund_checks, name='fund-checks'),
     path('calendars/', calendars.calendar_metadata, name='calendars'),
     path('history/', history.history_list, name='history-list'),

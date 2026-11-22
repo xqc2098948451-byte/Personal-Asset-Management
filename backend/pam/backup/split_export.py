@@ -25,7 +25,7 @@ def _personal_from_snapshot(snapshot, database, record):
     applied = contract.migrations(snapshot)
     if applied != sorted([list(key) for key in MigrationLoader(None).disk_migrations]):
         raise BackupInvalid('PERSONAL source migrations are incompatible.')
-    tables = contract.projection(snapshot)
+    tables = contract.projection(snapshot, omit_sessions=True)
     return _personal_package(tables, applied, contract.schema_hash(snapshot), _hash(database), record)
 
 

@@ -38,7 +38,6 @@
 .read-page thead th { background: var(--pam-inset); white-space: nowrap; }
 .read-page .findings-table { min-width: 1080px; }
 .read-page .holdings-table { min-width: 1600px; }
-.read-page .bond-holdings-table { min-width: 1760px; }
 .read-page .dca-table { min-width: 920px; }
 .dca-table .dca-amount-column { min-width: 150px; }
 .dca-table .dca-frequency-column { min-width: 160px; padding-left: 36px; }

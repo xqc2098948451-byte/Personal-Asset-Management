@@ -24,7 +24,7 @@ function setup(load?: (path: string) => Promise<unknown>) {
   const wrapper = mount(DividendResearch, { props: { transport } }); mounted.push(wrapper)
   return { wrapper, calls, body }
 }
-const codes = (w: ReturnType<typeof mount>) => w.findAll('tbody tr').map(row => row.get('th').text().slice(0, 6))
+const codes = (w: ReturnType<typeof mount>) => w.findAll('tbody tr').map(row => row.get('th[scope="row"] small').text())
 
 describe('live dividend contracts', () => {
   it('accepts no collected profile or fee without falling back to dated research', () => {

@@ -7,8 +7,11 @@ import MarketReferenceCards from '../components/MarketReferenceCards.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import HoldingsTable from '../features/read/HoldingsTable.vue'
 import DcaTable from '../features/read/DcaTable.vue'
+import FundChecks from '../features/settings/FundChecks.vue'
+import { useFundEvidence } from '../features/read/fund-evidence'
 import ManualControls from '../features/read/ManualControls.vue'
 import AssetTabs from '../components/AssetTabs.vue'
+import InvestmentDate from '../components/InvestmentDate.vue'
 import { goldData } from '../features/gold/contracts'
 import { readEnvelope } from '../features/read/contracts'
 import { useResource } from '../features/read/resource'
@@ -25,31 +28,41 @@ const metadata = shallowRef<GoldPool | null>(null)
 provide(goldMetadata, metadata)
 const page = useResource(async () => readEnvelope(await client.request('/api/v1/gold/'), 'asset-read-v1', goldData), { key: 'gold:overview', transport: client })
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
-async function refresh() { await Promise.all([page.refresh(), pool.value?.refresh()]) }
+const { checkView, riskError, riskBusy, purchaseGaps, refreshChecks, refresh: refreshEvidence } = useFundEvidence(client, value)
+async function refresh() { await Promise.all([page.refresh(), refreshEvidence(), pool.value?.refresh()]) }
 useAutoRefresh(refresh, () => page.busy.value)
 </script>
 
-<template><div class="read-page asset-page">
+<template><div class="read-page asset-page investment-page">
+  <InvestmentDate :date="value?.valuation_date" />
   <MarketReferenceCards group="gold" :transport="client" />
   <AssetTabs v-model="tab" :items="tabs" />
   <div v-show="tab === 'pool'" data-panel="pool" role="tabpanel"><GoldFundPool ref="pool" :transport="client" @metadata="metadata = $event" /></div>
   <ManualControls ref="manual" contextual module="gold" :transport="client" :assessment="value" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
-  <section v-if="!data && tab === 'holdings'" role="tabpanel" data-panel="holdings" class="common-card">
-    <div class="read-card-heading"><h2>持仓黄金</h2><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()">＋ 添加持仓</button></div>
-    <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
-  </section>
-  <section v-if="!data && tab === 'dca'" role="tabpanel" data-panel="dca" class="common-card">
-    <div class="read-card-heading"><h2>定投计划</h2><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></div>
-    <p class="read-note">可先录入定投计划，列表在取得可用估值后展示。</p>
-  </section>
-  <template v-if="value && data">
-    <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
-<section v-if="data.funds.length > 1" class="common-card"><div class="metric-grid four"><MetricValue compact label="黄金市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
-    <section class="common-card"><div class="read-card-heading"><h2>持仓黄金</h2><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()">＋ 添加持仓</button></div>
-      <HoldingsTable compact editable hide-classification hide-archive :transport="client" :rows="data.funds" @edit="manual?.editHolding($event)" />
+  <div v-show="tab === 'holdings'" data-panel="holdings" role="tabpanel" class="asset-panel">
+    <section v-if="!data" class="common-card">
+      <div class="entry-toolbar"><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
+      <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
     </section>
-    </div><section v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="common-card"><div class="read-card-heading"><h2>定投计划</h2><button type="button" class="add-entry" @click="manual?.addDca()">＋ 添加定投</button></div>
-      <DcaTable editable :rows="data.dca_plans" :holdings="data.funds" @edit="manual?.editDca($event)" /></section>
-  </template>
+    <template v-else>
+<section v-if="data.funds.length > 1" class="common-card"><div class="metric-grid four"><MetricValue compact label="黄金市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
+    <section class="common-card"><div class="entry-toolbar"><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
+      <HoldingsTable compact editable hide-classification hide-archive :transport="client" :rows="data.funds" :purchase-gaps="purchaseGaps" @edit="manual?.editHolding($event)" />
+    </section>
+    </template>
+    <div v-if="riskError && data?.funds.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>
+    <FundChecks module="gold" section="holdings" :view="checkView" @retry="refreshChecks" />
+  </div>
+  <div v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="asset-panel">
+    <section class="common-card">
+      <template v-if="!data">
+        <div class="entry-toolbar"><button type="button" class="add-entry" @click="manual?.addDca()"><span aria-hidden="true">＋</span> 添加定投</button></div>
+        <p class="read-note">可先录入定投计划，列表在取得可用估值后展示。</p>
+      </template>
+      <DcaTable v-else editable :purchase-gaps="purchaseGaps" empty-title="定投计划" :rows="data.dca_plans" :holdings="data.funds" @edit="manual?.editDca($event)" ><template #actions><button type="button" class="add-entry" @click="manual?.addDca()"><span aria-hidden="true">＋</span> 添加定投</button></template></DcaTable>
+    </section>
+    <div v-if="riskError && data?.dca_plans.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>
+    <FundChecks module="gold" section="dca" :view="checkView" @retry="refreshChecks" />
+  </div>
 </div></template>

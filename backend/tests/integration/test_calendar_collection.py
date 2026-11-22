@@ -340,3 +340,25 @@ def test_failed_discovered_notice_is_retried_without_refetching_listing(env, mon
     current += timedelta(hours=1)
     assert collector.run_collection(slot=current, **args)['failed'] == 1
     assert requests == ['LIST', 'NOTICE', 'NOTICE']
+
+
+def test_forward_calendar_excludes_retired_roots_and_archived_discovery(env,monkeypatch):
+    from pam.market import calendar_collection as collector, calendar_sources
+    from pam.jobs import weekly_fund_policy as weekly
+    from pam.market.calendar_models import CalendarCheck
+    slot = datetime(2026,11,23,9,15,tzinfo=timezone.utc)
+    monkeypatch.setattr(weekly,'_value',weekly.expected_manifest(slot.isoformat()))
+    monkeypatch.setattr(collector,'utc_now',lambda:slot)
+    monkeypatch.setattr(collector,'_live_check',lambda:None)
+    seen=set()
+    class Reader:
+        def fetch(self,request,*,headers,guard):
+            seen.add(request.source_key)
+            raise ValueError('SYNTHETIC_STOP')
+    collector.run_collection(slot=slot,store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=Reader())
+    assert seen == set(weekly.CALENDAR_SOURCES)
+    assert not CalendarCheck.objects.filter(source_key='cifm').exists()
+    request = next(r for r in calendar_sources.source_specs() if r.source_key=='cifm')
+    monkeypatch.setattr(weekly,'active_at',lambda at:True)
+    with pytest.raises(ValueError,match='RETIRED'):
+        calendar_sources.CalendarTransport().fetch(request,headers={},guard=lambda:None)

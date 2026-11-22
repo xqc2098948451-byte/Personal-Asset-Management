@@ -2,14 +2,61 @@ import { expect, test } from '@playwright/test'
 import strategyContract from './fixtures/strategy-contract.json' with { type: 'json' }
 import { assertViewport, installReads } from './read-support'
 
-const labels = ['总览', '股票', '债券', '黄金', '现金', '策略设置', '历史报告', '系统监控']
+const labels = ['总览', '股票', '债券', '黄金', '现金', '计算参数', '历史报告', '系统监控']
 
-test('login, eight business routes, keyboard navigation and explicit logout', async ({ page }, testInfo) => {
+test('sidebar gives the desktop workspace its full width and overlays only on small screens', async ({ page }) => {
+  await installReads(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/cash')
+  const sidebar = page.locator('.sidebar')
+  const toggle = sidebar.getByRole('button', { name: /侧栏/ })
+  const main = page.getByRole('main')
+  const mainLeft = () => main.evaluate(element => element.getBoundingClientRect().left)
+
+  await expect(sidebar).toHaveCSS('width', '192px')
+  await expect(sidebar).toHaveCSS('background-color', 'rgb(243, 242, 238)')
+  await expect(sidebar.getByRole('link', { name: '现金' })).toHaveCSS('border-left-color', 'rgb(117, 131, 121)')
+  await expect(main).toHaveCSS('padding-left', '55px')
+  expect(await mainLeft()).toBe(192)
+  await toggle.focus()
+  await page.keyboard.press('Space')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(sidebar).toHaveCSS('width', '51px')
+  expect(await mainLeft()).toBe(51)
+  await page.reload()
+  await expect(sidebar).toHaveCSS('width', '51px')
+  await toggle.click()
+
+  await page.setViewportSize({ width: 651, height: 850 })
+  await expect(sidebar).toHaveCSS('width', '176px')
+  await expect(main).toHaveCSS('padding-left', '24px')
+  expect(await mainLeft()).toBe(176)
+  await page.setViewportSize({ width: 320, height: 740 })
+  await expect(sidebar).toHaveCSS('width', '51px')
+  await expect(main).toHaveCSS('padding-left', '11px')
+  await expect(sidebar.getByRole('link')).toHaveCount(8)
+  await expect(sidebar.getByRole('link', { name: '股票' })).toBeVisible()
+  expect(await mainLeft()).toBe(51)
+  await toggle.click()
+  await expect(sidebar).toHaveCSS('width', '192px')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  expect(await mainLeft()).toBe(51)
+  await sidebar.getByRole('link', { name: '股票' }).click()
+  await expect(page).toHaveURL(/\/equity$/)
+  await expect(sidebar).toHaveCSS('width', '51px')
+  await expect(sidebar.getByRole('button', { name: '退出登录' })).toBeVisible()
+
+  await sidebar.getByRole('link', { name: '债券' }).click()
+  await expect(main.getByRole('heading', { name: '风险贡献' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+})
+
+test('login, eight business routes, keyboard navigation and explicit logout', async ({ page, baseURL }, testInfo) => {
   await installReads(page)
   let authenticated = false
   const requests: string[] = [], errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  page.on('request', request => { if (!request.url().startsWith('http://127.0.0.1:4173')) requests.push(request.url()) })
+  page.on('request', request => { if (new URL(request.url()).origin !== baseURL) requests.push(request.url()) })
   await page.route('**/auth/**', async route => {
     if (route.request().resourceType() !== 'fetch') { await route.continue(); return }
     const path = new URL(route.request().url()).pathname
@@ -32,19 +79,19 @@ test('login, eight business routes, keyboard navigation and explicit logout', as
   await page.route('**/api/v1/strategies/**', route => route.fulfill({ contentType: 'application/json',
     body: JSON.stringify(new URL(route.request().url()).pathname.endsWith('/current/') ? strategyContract.current : strategyContract.history) }))
   await page.goto('/bonds')
-  await page.getByLabel('用户名').fill('test-owner')
+  await page.getByLabel('账户').fill('test-owner')
   await page.getByLabel('密码', { exact: true }).fill('fixture-only-password')
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page).toHaveURL(/\/bonds$/)
   const nav = page.getByRole('navigation', { name: '主导航' })
-  await expect(nav.getByRole('link')).toHaveText(labels.map((name, i) => `${String(i + 1).padStart(2, '0')}${name}`))
+  await expect(nav.locator('.nav-label')).toHaveText(labels)
   await expect(nav.getByRole('link')).toHaveCount(8)
   for (const label of labels) {
     await nav.getByRole('link', { name: label }).click()
     await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page')
-    if (label === '策略设置') {
-      await expect(page.locator('[data-strategy-field]')).toHaveCount(55)
-      await expect(page.getByText('可连续修改多个参数，保存前不会改变当前生效版本。')).toBeVisible()
+    if (label === '计算参数') {
+      await expect(page.locator('[data-strategy-field="allocation.equity.lower"]')).toBeVisible()
+      await expect(page.getByRole('button', { name: '配置目标', exact: true })).toHaveAttribute('aria-pressed','true')
       await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
     } else await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
   }
@@ -57,8 +104,9 @@ test('login, eight business routes, keyboard navigation and explicit logout', as
   await page.setViewportSize({ width: 620, height: 850 })
   await assertViewport(page, 620, 850)
   await page.screenshot({ path: testInfo.outputPath('shell-narrow.png'), fullPage: true })
+  await page.getByRole('button', { name: '展开侧栏' }).click()
   await page.getByRole('button', { name: '退出登录' }).click()
-  await expect(page).toHaveURL(/\/auth\/login/)
+  await expect(page).toHaveURL(/\/login\?next=\/overview$/)
   await expect(page.locator('nav')).toHaveCount(0)
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
   expect(requests).toEqual([]); expect(errors).toEqual([])
@@ -73,11 +121,11 @@ test('failed login and CSRF errors retain username, clear password and never sho
     return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: loginCalls === 1 ? 'INVALID_CREDENTIALS' : 'CSRF_FAILED' }) })
   })
   await page.goto('/')
-  await page.getByLabel('用户名').fill('test-owner')
+  await page.getByLabel('账户').fill('test-owner')
   await page.getByLabel('密码', { exact: true }).fill('fixture-only-password')
   await page.getByRole('button', { name: '登录', exact: true }).click()
-  await expect(page.getByRole('alert')).toHaveText('用户名或密码不正确。')
-  await expect(page.getByLabel('用户名')).toHaveValue('test-owner')
+  await expect(page.getByRole('alert')).toHaveText('账户或密码不正确。')
+  await expect(page.getByLabel('账户')).toHaveValue('test-owner')
   await expect(page.getByLabel('密码', { exact: true })).toHaveValue('')
   await page.getByLabel('密码', { exact: true }).fill('fixture-only-password')
   await page.getByRole('button', { name: '登录', exact: true }).click()

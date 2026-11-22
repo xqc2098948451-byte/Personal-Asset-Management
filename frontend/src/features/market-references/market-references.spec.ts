@@ -31,7 +31,7 @@ it('shows exact closes with two decimals, date and source without a valuation ru
   const wrapper = mount(MarketReferenceCards, { props: { group: 'equity', transport: reader(request) } })
   await flushPromises()
   for (const text of ['标普500', '纳斯达克100', '7541.40', '-0.51%', '2026-11-03', '东方财富', '点']) expect(wrapper.text()).toContain(text)
-  expect(wrapper.findAll('[data-reference-key]').length).toBe(2)
+  expect(wrapper.findAll('summary time').map(time => time.attributes('datetime'))).toEqual(['2026-11-03', '2026-11-03'])
   expect(request).toHaveBeenCalledWith('/api/v1/market-references/')
   wrapper.unmount()
 })
@@ -43,7 +43,7 @@ it('shows SGE and explicit CFD reference with its real date and price', async ()
   expect(wrapper.text()).toContain('元/克')
   const lbma = wrapper.get('[data-reference-key="XAU_CFD"]')
   expect(lbma.text()).toContain('CFD')
-  expect(lbma.text()).toContain('2026-11-03')
+  expect(wrapper.findAll('summary time').map(time => time.attributes('datetime'))).toEqual(['2026-11-03', '2026-11-03'])
   expect(lbma.text()).not.toContain('840.01')
   wrapper.unmount()
 })
@@ -63,8 +63,9 @@ it('preserves old close and date on a source issue and refreshes by GET only', a
   const request = vi.fn(async (_path: string) => body)
   const wrapper = mount(MarketReferenceCards, { props: { group: 'equity', transport: reader(request) } })
   await flushPromises()
-  expect(wrapper.text()).toContain('保留上次行情')
-  expect(wrapper.text()).toContain('2026-11-03')
+  const summary = wrapper.get('[data-reference-key="SP500"] summary')
+  expect(summary.text()).toContain('保留上次行情')
+  expect(summary.get('time').text()).toBe('2026-11-03')
   await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
   expect(request).toHaveBeenCalledTimes(2)
   expect(request.mock.calls.every(call => call.length === 1)).toBe(true)
@@ -86,10 +87,32 @@ export function intradayReferences() {
     items: old.data.items.map((row, i) => ({ key: row.key, name: row.name, group: row.group,
       unit: row.unit, source: row.source, source_url: i === 2 ? 'https://www.sge.com.cn/sjzx/yshqbg' : row.source_url,
       status: 'AVAILABLE', issue: null, price: '4060.82', change: i === 2 ? null : '-27.98',
-      change_percent: i === 2 ? null : '-0.68431', source_at: i === 2 ? null : '2026-11-06T02:47:00Z',
-      source_date: '2026-11-06', captured_at: '2026-11-06T02:47:31Z', precision: i === 2 ? 'DAY' : 'SECOND',
+      change_percent: i === 2 ? null : '-0.68431', source_at: i === 2 ? null : i < 2 ? '2026-11-05T21:00:00Z' : '2026-11-06T02:47:00Z',
+      source_date: i < 2 ? '2026-11-05' : '2026-11-06', captured_at: '2026-11-06T02:47:31Z', precision: i === 2 ? 'DAY' : 'SECOND',
       delayed: i === 2, quote_kind: 'INTRADAY', market_state: 'OPEN', request_count: 15 })) } }
 }
+
+it('keeps the New York quote date when Shanghai has crossed midnight and capture is later', async () => {
+  const wrapper = mount(MarketReferenceCards, { props: { group: 'equity', transport: reader(async () => intradayReferences()) } })
+  await flushPromises()
+  for (const card of wrapper.findAll('details')) {
+    expect(card.attributes('open')).toBeUndefined()
+    expect(card.get('summary time').text()).toBe('2026-11-05')
+    expect(card.get('summary').text()).not.toContain('2026-11-06')
+  }
+  wrapper.unmount()
+})
+
+it('leaves the date unavailable in a folded card when the source has no quote', async () => {
+  const body = intradayReferences()
+  Object.assign(body.data.items[2]!, { price: null, status: 'MISSING', source_date: null, captured_at: null })
+  const wrapper = mount(MarketReferenceCards, { props: { group: 'gold', transport: reader(async () => body) } })
+  await flushPromises()
+  const summary = wrapper.get('[data-reference-key="SGE_AU9999"] summary')
+  expect(summary.text()).toContain('行情日期 未提供')
+  expect(summary.find('time').exists()).toBe(false)
+  wrapper.unmount()
+})
 
 it('shows intraday prices and distinguishes source time from date-only delayed SGE checks', async () => {
   const wrapper = mount(MarketReferenceCards, { props: { group: 'gold', transport: reader(async () => intradayReferences()) } })
@@ -97,6 +120,7 @@ it('shows intraday prices and distinguishes source time from date-only delayed S
   expect(wrapper.text()).toContain('交易时段每30分钟更新')
   expect(wrapper.text()).toContain('4060.82')
   const sge = wrapper.get('[data-reference-key="SGE_AU9999"]')
+  expect(wrapper.findAll('summary time').map(time => time.text())).toEqual(['2026-11-06', '2026-11-06'])
   expect(sge.text()).toContain('延时行情')
   expect(sge.text()).toContain('未提供具体时分')
   expect(sge.text()).toContain('最近抓取')

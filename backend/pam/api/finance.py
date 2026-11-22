@@ -4,10 +4,27 @@ from pam.accounts.errors import ConfirmationError
 from pam.accounts.financial_state import save_financial_state
 from pam.accounts.financial_models import FinancialStateRevision
 from pam.core.transactions import read_transaction
+from pam.accounts.monthly_expenses import wire_budget
+import re
+
+
+def read_money_fields(value):
+    if isinstance(value, list):
+        return [read_money_fields(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    result = {}
+    for key, item in value.items():
+        if key.endswith('_minor') and isinstance(item, str) and re.fullmatch(r'(?:0|[1-9][0-9]{0,18})', item):
+            result[key] = int(item)
+        else:
+            result[key] = read_money_fields(item)
+    return result
+
 
 
 def serialize(row):
-    return None if row is None else dict(id=str(row.pk),payload=row.payload,content_hash=row.content_hash,
+    return None if row is None else dict(id=str(row.pk),payload=wire_budget(row.payload),content_hash=row.content_hash,
         base_generation=row.published_generation)
 
 
@@ -20,23 +37,29 @@ def state(request):
     from pam.accounts.dca_schedule import capture_budget
     from pam.accounts.cashflow import snapshot_cashflow
     day=datetime.now(ZoneInfo('Asia/Shanghai')).date()
-    from pam.accounts.models import CashPosition,CashPositionRevision
-    from pam.accounts.confirmation import current_revision
+    import json
+    from pam.accounts.models import CashflowEvent,AccountConfirmation
+    from pam.calculation.models import CurrentAssessment
     with read_transaction():
         row=FinancialStateRevision.objects.filter(owner=request.user).order_by('-published_generation').first()
-        fixed=[]
-        for position in CashPosition.objects.filter(owner=request.user):
-            revision=current_revision(position,CashPositionRevision,'position')
-            if revision and revision.cash_kind=='FIXED_EXPENSE':fixed.append(revision.amount_minor)
-        return _response(request,serialize(row),dca_budget=capture_budget(request.user.pk,day,events=snapshot_cashflow(request.user.pk,day)['events']),
-            monthly_fixed_expense_minor=sum(fixed) if fixed else None)
+        compact=CurrentAssessment.objects.filter(owner=request.user).values_list('assessment__run__compact_manifest',flat=True).first()
+        frozen=wire_budget(json.loads(compact).get('financial',{}).get('cash_budget')) if compact else None
+        evidence=CashflowEvent.objects.filter(owner=request.user,as_of_date__range=(day.replace(day=1),day),
+            kind__in=('EXPENSE','BASELINE','BALANCE_CHECK')).order_by('published_generation')
+        confirmations=set(AccountConfirmation.objects.filter(owner=request.user,module='cash',as_of_date__range=(day.replace(day=1),day),
+            idempotency_key__startswith='cal:').values_list('idempotency_key','published_generation','as_of_date'))
+        receipts=[dict(id=str(e.pk),kind=e.kind,date=e.as_of_date.isoformat(),label=e.label,amount_minor=e.amount_minor)
+            for e in evidence if e.kind=='EXPENSE' or (e.idempotency_key,e.published_generation,e.as_of_date) in confirmations]
+        return _response(request,serialize(row),dca_budget=wire_budget(capture_budget(request.user.pk,day,events=snapshot_cashflow(request.user.pk,day)['events'])),
+            monthly_fixed_expense_minor=frozen['total_minor'] if frozen and frozen['month']==day.isoformat()[:7] else None,
+            published_budget=frozen,expense_evidence=wire_budget(receipts),business_date=day.isoformat())
 
 
 @endpoint('POST')
 def save_state(request):
-    body=_body(request,{'payload','base_revision','base_generation'})
+    body=_body(request,{'payload','base_revision','base_generation'},max_bytes=524288)
     try:
-        row=save_financial_state(request.user,body['payload'],body['base_revision'],body['base_generation'],
+        row=save_financial_state(request.user,read_money_fields(body['payload']),body['base_revision'],body['base_generation'],
             request.headers.get('Idempotency-Key'))
     except (TypeError,ValueError):
         raise ConfirmationError('INVALID_FINANCIAL_STATE') from None
@@ -47,6 +70,17 @@ def financial_state(request):
     return save_state(request) if request.method=='POST' else state(request)
 
 
+@endpoint('POST')
+def installment_preview(request):
+    from pam.accounts.installments import preview_schedule
+    body=_body(request,{'rule','opening_principal_minor','annual_rate','first_due','count','rows'},max_bytes=131072)
+    try:
+        schedule=preview_schedule(**read_money_fields(body))
+    except (ValueError,TypeError,OverflowError):
+        raise ConfirmationError('INVALID_INSTALLMENT_SCHEDULE') from None
+    return _response(request,wire_budget(schedule))
+
+
 from .common import asset_get
 from .metrics import metric
 
@@ -54,4 +88,4 @@ from .metrics import metric
 @asset_get()
 def coverage(ctx, query):
     return dict(net_assets=metric(ctx,'finance.net_assets'),
-        forecast=ctx.assessment.get('financial') or dict(state='UNKNOWN',reason='FINANCIAL_POLICY_NOT_CAPTURED',payments=[])),None
+        forecast=wire_budget(ctx.assessment.get('financial') or dict(state='UNKNOWN',reason='FINANCIAL_POLICY_NOT_CAPTURED',payments=[]))),None

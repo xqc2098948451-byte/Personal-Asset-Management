@@ -18,7 +18,7 @@ const cases = [
   { unit: 'WU035', view: CashView, key: 'cash', path: '/api/v1/cash/' },
 ] as const
 const states: Array<[DataStatus, string]> = [['FRESH', '数据有效'], ['STALE', '数据陈旧'], ['MISSING', '数据缺失'], ['CONFLICT', '数据冲突']]
-const stubs = { ChartPanel: true, ManualConfirmationDrawer: true }
+const stubs = { RouterLink: true, ChartPanel: true, ManualConfirmationDrawer: true }
 afterEach(() => { api.state.authenticated = null })
 for (const item of cases) describe(`${item.unit} common acceptance matrix`, () => {
   it.each(states)('retains server data status %s and Chinese meaning %s', async (state, expected) => {
@@ -30,7 +30,7 @@ for (const item of cases) describe(`${item.unit} common acceptance matrix`, () =
     const w = mount(item.view, { props: { transport: fixtureTransport({ [item.path]: root }) }, global: { stubs } }); await flushPromises()
     expect(w.findAll('[role="status"]').some(node => node.attributes('aria-label') === `数据状态：${expected}`)).toBe(false)
     if (item.key === 'overview') expect(w.find('.dual-status').exists()).toBe(false)
-    expect(w.find('input[type="search"]').exists()).toBe(false)
+    expect(w.findAll('input[type="search"]').some(input => input.isVisible())).toBe(false)
     expect(w.text()).not.toContain('功能尚未开放')
     if (item.key === 'cash') expect(w.find('[aria-label^="投资风险："]').exists()).toBe(false)
     w.unmount()

@@ -151,6 +151,16 @@ def audit_amounts(capture, metrics, *, valuation_date, batch):
             pending_allocation=pending if cash_complete and cash_ready else None
             check('allocation.cash_total',cash_allocation);check('allocation.pending_investment',pending_allocation)
             monthly=total(fixed) if fixed and cash_complete else None
+            from pam.accounts.monthly_expenses import POLICY as EXPENSE_POLICY
+            if capture.get('expense_budget_policy') == EXPENSE_POLICY:
+                configured=(capture.get('financial_state') or {}).get('payload',{}).get('expense_budget')
+                if configured and configured['month']==valuation_date[:7]:
+                    monthly=sum(number(i['amount_minor']) for i in configured['items'])/Decimal(100)
+                else:
+                    eligible=[number(a['data']['amount_minor'])/100 for a in accounts
+                        if a['reference']['entity_type']=='cash_position_revision' and a['data']['cash_kind']=='FIXED_EXPENSE'
+                        and a['data']['as_of_date']<=valuation_date]
+                    monthly=total(eligible) if eligible and cash_complete else None
             check('allocation.monthly_fixed_expense',monthly,'CNY_PER_MONTH')
             for module,value in amounts.items():check('allocation.'+module,value)
             personal=total([*amounts.values(),cash_allocation,pending_allocation])

@@ -1,0 +1,114 @@
+"""Sealed snapshot worker and read-only migration probe for WU-040."""
+import importlib.util
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+import shlex
+import sys
+import time
+
+HERE = Path(__file__).absolute().parent
+ROOT = HERE.parent.parent
+DB = ROOT/'data/sqlite/pam-test.sqlite3'
+CONFIG = ROOT/'config'
+
+def feature():
+    spec = importlib.util.spec_from_file_location('_pam_display_feature', HERE/'runtime.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def environment(runtime):
+    keys = {'DJANGO_SETTINGS_MODULE','PAM_ENVIRONMENT','PAM_TRANSPORT_MODE','PAM_RELEASE_ROOT',
+        'PAM_DATA_ROOT','PAM_CONFIG_ROOT','PAM_DB_PATH','PAM_TEST_ORIGIN','PAM_SECRET_KEY'}
+    values = {}
+    for line in runtime.checked(CONFIG/'web.env').decode().splitlines():
+        key, sep, value = line.partition('=')
+        if sep and key in keys:
+            tokens = shlex.split(value)
+            if len(tokens) != 1 or key in values:
+                raise ValueError('DISPLAY_ENV')
+            values[key] = tokens[0]
+    if set(values) != keys or values['PAM_DB_PATH'] != str(DB) or values['PAM_RELEASE_ROOT'] != str(runtime.BASE):
+        raise ValueError('DISPLAY_ENV_BINDING')
+    os.environ.update(values)
+    os.chdir(runtime.BASE/'backend')
+
+def guard(runtime):
+    marker=CONFIG/'STOP_REQUESTED'
+    if marker.exists() or marker.is_symlink():
+        raise SystemExit(0)
+    raw = runtime.checked(CONFIG/'test-lifetime.json')
+    from hashlib import sha256
+    if sha256(raw).hexdigest()!=runtime.MONTH:
+        raise ValueError('DISPLAY_LIFETIME_BINDING')
+    window=json.loads(raw)
+    now=datetime.now(timezone.utc)
+    if not datetime.fromisoformat(window['starts_at']) <= now < datetime.fromisoformat(window['expires_at']):
+        raise SystemExit(0)
+
+def main():
+    digest, mode, *args = sys.argv[1:]
+    if mode not in ('loop','probe') or (mode=='loop') != bool(args):
+        raise ValueError('DISPLAY_ARGV')
+    if args and (len(args)!=1 or args[0] not in ('PUBLIC','ACCOUNT','SYSTEM')):
+        raise ValueError('DISPLAY_SCOPE')
+    runtime=feature()
+    environment(runtime)
+    guard(runtime)
+    os.environ['PAM_PG_SESSION_NAME'] = 'pam-display'
+    runtime.install(digest)
+    from pam.api.display_snapshot_worker import postgres_display_connection
+    display_slot = ROOT / 'data/tmp/pg-display-connection.lock'
+    from django.db import connection
+    if connection.vendor != 'postgresql':
+        raise ValueError('DISPLAY_POSTGRESQL_REQUIRED')
+    from pam.config.postgresql_preflight import verify_limited_database
+    with postgres_display_connection(display_slot, blocking=True):
+        verify_limited_database(component='display_snapshot')
+    from django.db.migrations.executor import MigrationExecutor
+    target=('core','0003_display_snapshots')
+    if mode=='probe':
+        executor=MigrationExecutor(connection)
+        from pam.backup.schema_compat import trusted_migrations
+        live=set(executor.loader.applied_migrations)
+        disk=set(executor.loader.disk_migrations)
+        to_manifest=lambda keys:[list(key) for key in sorted(keys)]
+        if disk != live or target not in live:
+            raise ValueError('DISPLAY_POSTGRESQL_SCHEMA')
+        assert trusted_migrations(to_manifest(disk)) and trusted_migrations(to_manifest(disk-{target}))
+        from django.conf import settings
+        from django.urls import resolve
+        from pam.api.display_snapshot_registry import specs
+        for spec in specs():
+            if spec.path.startswith('/api/'):
+                resolve(spec.path)
+        print(json.dumps(dict(mode=mode, applied=target in live,
+            feature=settings.PAM_DISPLAY_SNAPSHOTS_ENABLED, routes=len(specs()), approved_graph=True)))
+        return
+    from pam.api import display_snapshot_worker, display_snapshots
+    if not display_snapshots.enabled():
+        raise ValueError('DISPLAY_NOT_ENABLED')
+    # All three services stop with the scheduler, including during backup
+    # quiescence. Recheck STOP and expiry immediately before each cache write.
+    write=display_snapshots.run_short_write
+    def guarded_write(operation):
+        def checked_operation():
+            guard(runtime)
+            return operation()
+        return write(checked_operation)
+    display_snapshots.run_short_write=guarded_write
+    scope=args[0]
+    interval=5 if scope=='SYSTEM' else 10
+    while True:
+        guard(runtime)
+        with postgres_display_connection(display_slot) as admitted:
+            result = display_snapshot_worker.refresh_round(scopes=(scope,)) if admitted else {}
+        if set(result)-{'UNCHANGED'}:
+            print(json.dumps(dict(scope=scope, outcomes=result),sort_keys=True),flush=True)
+        time.sleep(interval)
+
+if __name__=='__main__':
+    main()
+

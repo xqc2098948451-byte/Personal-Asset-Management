@@ -14,7 +14,9 @@ describe('approved problem-first page', () => {
     const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
     await flushPromises()
     const list = wrapper.get('[data-current-problems]')
-    expect(list.get('h2').text()).toContain('今日需关注')
+    expect(list.element.tagName).toBe('DIALOG')
+    expect(list.attributes('open')).toBeUndefined()
+    expect(wrapper.text()).not.toContain('今日需关注')
     expect(list.text()).toContain('2026-11-10')
     expect(list.findAll('.monitor-day')).toHaveLength(0)
     const issue = list.get('[data-problem-root="fund-nav"]')
@@ -24,14 +26,17 @@ describe('approved problem-first page', () => {
     expect(wrapper.findAll('details[open]')).toHaveLength(0)
     wrapper.unmount()
   })
-  it('shows source impact once, folds every issue and support section by default, and preserves open state on read refresh', async () => {
+  it('has three sections, keeps fund work on asset pages and keeps expanded evidence on reread', async () => {
     const health = clone(wire.assets.health)
     Object.assign(health.data.collectors, { lanes: [{ lane: 'fund-nav', name: '基金净值', status: 'FAILED', reason: 'SOURCE_FETCH_FAILED',
       scheduled_slot: '2026-11-08T02:00:00Z', next_slot: '2026-11-09T02:00:00Z', checked_at: '2026-11-08T02:01:00Z', business_date: '2026-11-05' }] })
     const transport = fixtureTransport({ '/api/v1/system/health/': health })
     const wrapper = mount(SettingsView, { props: { transport } }); await flushPromises()
     const list = wrapper.get('[data-current-problems]')
-    expect(wrapper.get('.monitor-page').element.firstElementChild).toBe(list.element)
+    const summary = wrapper.get('[data-monitor-summary]')
+    const tasks = wrapper.get('[aria-label="采集任务"]')
+    expect(summary.element.compareDocumentPosition(tasks.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(tasks.element.nextElementSibling).toBe(wrapper.get('[data-backup]').element)
     expect(list.find('[data-monitor-refresh]').exists()).toBe(true)
     expect(list.text()).toContain('部分基金的最新净值')
     expect(list.findAll('[data-problem-root="fund-nav"]')).toHaveLength(1)
@@ -40,9 +45,26 @@ describe('approved problem-first page', () => {
     issue.element.setAttribute('open', '')
     await wrapper.get('[data-monitor-refresh]').trigger('click'); await flushPromises()
     expect(issue.element.hasAttribute('open')).toBe(true)
-    expect(wrapper.findAll('[data-support]')).toHaveLength(4)
+    expect(wrapper.findAll('.monitor-page > section').map(section => section.get('h2').text())).toEqual(['运行概况与需处理事项', '采集任务', '数据备份'])
+    expect(wrapper.find('[role=tablist]').exists()).toBe(false)
+    expect(transport.calls.map(call => call.path)).not.toContain('/api/v1/system/fund-checks/')
+    expect(wrapper.find('.monitor-page > .common-card').exists()).toBe(false)
     expect(transport.calls.every(call => call.options === undefined)).toBe(true)
     wrapper.unmount()
+  })
+  it('dates risk-rule evidence to the saved assessment when the page is read later', async () => {
+    const risk = clone(wire.assets.risk)
+    risk.calculated_at = '2026-09-04T08:30:00+08:00'
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/risk/': risk }) } })
+    try {
+      await flushPromises()
+      const drawer = wrapper.get('dialog').element as HTMLDialogElement
+      drawer.showModal = () => drawer.setAttribute('open', '')
+      await wrapper.get('[data-open-problems]').trigger('click')
+      const disclosures = wrapper.get('[data-current-problems]').findAll('details')
+      const assessment = disclosures.find(item => item.text().includes('EXECUTION_POLICY_MISSING'))
+      expect(assessment?.text()).toContain('2026-09-04 08:30:00')
+    } finally { wrapper.unmount() }
   })
   it('stops representing previous successful responses as current after a later health read fails', async () => {
     const transport = fixtureTransport()

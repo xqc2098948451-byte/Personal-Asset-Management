@@ -2,12 +2,13 @@ import { day, decimal, integer, list, nullable, oneOf, period, shape, text, inva
 import type { Decoded, Decoder } from '../read/decode'
 const checkedAt: Decoder<string> = value => typeof value === 'string' && Number.isFinite(Date.parse(value)) && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : invalid()
 const metric = shape({ expected: nullable(decimal), reported: nullable(decimal), difference: nullable(decimal), status: oneOf('MATCH', 'DIFFERENCE', 'NOT_EVALUATED') })
-const schedule = shape({ application_date: day, expected_confirmation_date: nullable(day), waiting_open_days: nullable(integer), reason: nullable(text) })
-export const fundChecksData = shape({ rule_status: text, upcoming: list(shape({ plan_id: text, fund_code: text, module: oneOf('equity', 'gold'), amount: decimal, fee_status: oneOf('FEE_CONFIRMED', 'FEE_UNCONFIRMED'), confirmation: nullable(schedule) })),
+export const checkSchedule = shape({ application_date: day, expected_confirmation_date: nullable(day), waiting_open_days: nullable(integer), reason: nullable(text) })
+export const checkComparison = shape({ units: metric, total_cost: metric, market_value: metric, unrealized_pl: metric, unrealized_return: metric })
+export const fundChecksData = shape({ rule_status: text, upcoming: list(shape({ plan_id: text, fund_code: text, module: oneOf('equity', 'gold'), amount: decimal, fee_status: oneOf('FEE_CONFIRMED', 'FEE_UNCONFIRMED'), confirmation: nullable(checkSchedule) })),
   rows: list(shape({ id: text, checked_at: value => value === undefined || value === null ? null : checkedAt(value), fund_code: text, module: oneOf('equity', 'gold'), period, as_of_date: day,
-  comparison: shape({ units: metric, total_cost: metric, market_value: metric, unrealized_pl: metric, unrealized_return: metric }),
+  comparison: checkComparison,
   prediction: shape({ reasons: list(text), applications: list(shape({ date: day, amount: decimal,
-    confirmation: schedule })) }) })) })
+    confirmation: checkSchedule })) }) })) })
 export type FundChecksData = Decoded<typeof fundChecksData>
 export type FundCheck = FundChecksData['rows'][number]
 export const checkFields = [{ key: 'units', title: '份额', unit: 'fund_units' }, { key: 'total_cost', title: '总成本', unit: 'CNY' },

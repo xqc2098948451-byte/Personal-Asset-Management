@@ -33,6 +33,16 @@
 .manual-drawer { border-left: 1px solid var(--pam-border); }
 .manual-drawer .el-drawer__header { margin-bottom: 0; padding: 22px 24px; border-bottom: 1px solid var(--pam-border); color: var(--pam-ink); font-weight: 650; }
 .manual-drawer .el-drawer__body { background: var(--pam-paper); padding: 20px 24px; }
+.compact-entry-drawer .el-drawer__body { background: var(--pam-surface); }
+.compact-entry-drawer .manual-draft-card { background: transparent; border: 0; margin: 12px 0; padding: 0; }
+.compact-entry-drawer .manual-date { margin: 8px 0; }
+.compact-entry-drawer .entry-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.compact-entry-drawer .manual-fields > small { grid-column: 1 / -1; }
+.compact-entry-drawer .manual-fields label:has([type=checkbox]) { display: flex; align-items: center; }
+.compact-entry-drawer .manual-preview table { min-width: 0; }
+.compact-entry-drawer .manual-fields { gap: 10px 14px; }
+.compact-entry-drawer .manual-fields p { margin: 0; }
+.compact-entry-drawer .manual-fields [type=checkbox] { justify-self: start; }
 .manual-high-impact { border: 1px solid var(--pam-border); border-radius: var(--pam-radius); }
 @media (max-width: 600px) { .manual-fields { grid-template-columns: minmax(0, 1fr); } .manual-drawer .el-drawer__body { padding: 16px; } }
 

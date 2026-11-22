@@ -2,7 +2,32 @@
 
 import pytest
 from uuid import uuid4
-from tests.account_fixtures import accept, candidate, commit_body, post, preview, revise
+from tests.account_fixtures import accept, candidate, commit_body, money, post, preview, revise
+
+
+@pytest.mark.parametrize("module", ["equity", "gold"])
+def test_report_only_confirmation_preserves_cost_and_originals(strategy_browser, module):
+    from pam.accounts.models import FundCalculationCheck
+
+    value = candidate(module, dca=False)
+    for step in ("create", "revise"):
+        bases = None
+        if step == "revise":
+            value, bases = revise(accepted)
+        report = dict(market_value=money("102.34"), unrealized_pl=money("-0.01"), nav_date=value["as_of"])
+        change = value["changes"][0]
+        del change["total_cost"]
+        change["reported"] = report
+        accepted, binding = accept(strategy_browser, value, bases, key=f"report-{step}")
+        assert binding["candidate"]["changes"][0]["total_cost"] == money("102.35")
+        revision = accepted["holdings"][0]
+        assert revision["total_cost"] == money("102.35")
+        check = FundCalculationCheck.objects.get(holding_revision_id=revision["revision_id"])
+        assert check.payload["reported"] == report
+        assert check.payload["comparison"]["total_cost"]["reported"] == "102.35"
+        replay = post(strategy_browser, "/api/v1/manual-confirmations/commit/", commit_body(binding), f"report-{step}")
+        assert replay.json()["data"]["id"] == accepted["id"]
+    assert FundCalculationCheck.objects.count() == 2
 
 
 @pytest.mark.parametrize('module', ['equity', 'gold'])
@@ -211,3 +236,54 @@ def test_nav_targets_follow_current_holdings_and_unheld_plan_revisions(strategy_
     value, bases = revise(holding, units='0', cost='0')
     accept(strategy_browser, value, bases, key='nav-cleared')
     assert active_nav_codes() == set()
+
+
+def test_collection_scope_selects_only_requested_books_and_effective_plans(strategy_browser):
+    from datetime import datetime, timedelta, timezone
+    from pam.authentication.owner import get_owner
+    from pam.market.nav_collection_scope import collection_nav_codes
+    from django.contrib.auth import get_user_model
+
+    owner = get_owner()
+    value = candidate(code='017641')
+    value['changes'] = []
+    plan = value['dca_changes'][0]
+    plan.pop('holding_id')
+    plan.update(plan_id=str(uuid4()), fund_code='017641', effective_date='2026-11-25')
+    accept(strategy_browser, value, key='future-nav-plan')
+    other = get_user_model().objects.create(username='another-book')
+    start = datetime(2026,11,24,16,tzinfo=timezone.utc)
+    assert collection_nav_codes(owner_ids=(owner.pk,),at=start - timedelta(seconds=1)) == set()
+    assert collection_nav_codes(owner_ids=(other.pk,),at=start) == set()
+    assert collection_nav_codes(owner_ids=(owner.pk,other.pk),at=start) == {'017641'}
+
+
+def test_public_share_union_survives_each_book_exit_and_excludes_other_book(strategy_browser,monkeypatch):
+    from datetime import datetime,timezone
+    from django.contrib.auth import get_user_model
+    from pam.accounts import confirmation,challenge
+    from pam.authentication.owner import get_owner
+    from pam.core.transactions import read_generation
+    from pam.market.nav_collection_scope import active_nav_codes,collection_nav_codes
+    first=get_owner()
+    second=get_user_model().objects.create(username='synthetic-nav-second')
+    third=get_user_model().objects.create(username='synthetic-nav-outside')
+    actors=(first,second,third)
+    for module in (confirmation,challenge):
+        monkeypatch.setattr(module,'is_owner',lambda actor:actor in actors)
+    def publish(actor,value,bases=None):
+        session=dict(actor=actor,session_key='synthetic-book-'+str(actor.pk))
+        binding=confirmation.preview(candidate=value,base_revisions=bases or {},base_generation=read_generation(),**session)
+        result=confirmation.commit(**commit_body(binding),idempotency_key=str(uuid4()),**session)
+        return confirmation.serialize_confirmation(result.confirmation)
+    a=publish(first,candidate(code='017641',dca=False))
+    b=publish(second,candidate(code='017641',dca=False))
+    publish(second,candidate(code='019172',dca=False))
+    publish(third,candidate(code='SYNTH-PRIVATE-C',dca=False))
+    at=datetime(2026,11,23,10,tzinfo=timezone.utc)
+    def shared():return collection_nav_codes(owner_ids=(first.pk,second.pk),at=at)
+    assert shared()=={'017641','019172'} and active_nav_codes(owner_id=first.pk,at=at)=={'017641'}
+    publish(first,*revise(a,units='0',cost='0'))
+    assert shared()=={'017641','019172'} and active_nav_codes(owner_id=first.pk,at=at)==set()
+    publish(second,*revise(b,units='0',cost='0'))
+    assert shared()=={'019172'}

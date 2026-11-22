@@ -203,3 +203,14 @@ def test_product_summary_fee_claim_uses_its_archive_policy(live, archived, valid
     else:
         with pytest.raises(RestoreInvalid):
             validate(tables, paired)
+
+
+@pytest.mark.parametrize('key',['dividend-metadata/009051','gold-metadata/detail/000307'])
+def test_weekly_profile_archive_enforces_original_fifteen_minute_window(key):
+    good=market_archive(minutes=2,result_minutes=14)
+    good['market_fundreturnattempt']['rows'][0][1]=key
+    validate(good,settings_archive())
+    late=market_archive(minutes=2,result_minutes=15)
+    late['market_fundreturnattempt']['rows'][0][1]=key
+    with pytest.raises(RestoreInvalid):
+        validate(late,settings_archive())

@@ -9,7 +9,7 @@ def test_postgresql_guard_inventory_rejects_changed_sqlite_source():
     from pam.core.postgresql_guards import _source_guards
 
     guards = _source_guards()
-    assert len(guards) == 684
+    assert len(guards) == 691
     with pytest.raises(ValueError, match="source trigger inventory differs"):
         _source_guards(guards[:-1])
     with pytest.raises(ValueError, match="source trigger inventory differs"):
@@ -19,7 +19,8 @@ def test_postgresql_guard_inventory_rejects_changed_sqlite_source():
 def test_postgresql_guard_inventory_rejects_different_sqlite_order(monkeypatch):
     from pam.core import postgresql_guards as guards
 
-    ordered = tuple(sorted(guards._source_guards(), key=lambda guard: guards._source_order()[guard[1]]))
+    ordered = tuple(sorted(guards._source_guards(),
+                           key=lambda guard: (guard[1] not in guards.DATED_OUTCOME_GUARDS, guards._source_order()[guard[1]])))
     monkeypatch.setattr(guards, "_normal_source", lambda sql: sql)
     assert guards._source_guards(ordered) == guards._source_guards()
     with pytest.raises(ValueError, match="source trigger order differs"):
@@ -63,7 +64,8 @@ def postgresql_lab():
 
     def open_lab():
         connection = psycopg.connect(
-            host="127.0.0.1", port=55432, dbname=name, user="pam_lab", connect_timeout=5,
+            host="127.0.0.1", port=int(os.environ.get("PAM_TEST_POSTGRESQL_GUARD_PORT", "55432")),
+            dbname=name, user="pam_lab", connect_timeout=5,
             autocommit=True,
         )
         identity = connection.execute("SELECT host(inet_server_addr()), current_database(), current_user").fetchone()
@@ -73,6 +75,29 @@ def postgresql_lab():
         return connection
 
     return open_lab
+
+
+def test_postgresql_financial_date_correction_respects_beijing_day_and_effective_floor(postgresql_lab):
+    from psycopg.errors import CheckViolation
+
+    with postgresql_lab() as database, database.transaction(force_rollback=True):
+        owner = database.execute("""INSERT INTO auth_user (username,password,is_superuser,first_name,last_name,
+            email,is_staff,is_active,date_joined) VALUES (%s,'!',false,'','','',false,true,now()) RETURNING id""",
+            ['financial-date-' + uuid4().hex]).fetchone()[0]
+        def insert(previous, generation, day):
+            identity = uuid4()
+            with database.transaction():
+                database.execute("""INSERT INTO accounts_financialstaterevision (id, owner_id, previous_revision_id,
+                    published_generation, as_of_date, created_at, idempotency_key, payload, content_hash)
+                    VALUES (%s,%s,%s,%s,%s,'2026-11-21T16:01:00Z',%s,'{}',%s)""",
+                    [identity, owner, previous, generation, day, str(identity), '0' * 64])
+            return identity
+        previous = insert(None, 1, '2026-11-10')
+        wrong = insert(previous, 2, '2027-01-01')
+        for invalid in ('2026-11-09', '2026-11-23'):
+            with pytest.raises(CheckViolation, match='financial state chain differs'):
+                insert(wrong, 3, invalid)
+        insert(wrong, 3, '2026-11-22')
 
 
 def test_postgresql_immutable_evidence_rejects_truncate(postgresql_lab):

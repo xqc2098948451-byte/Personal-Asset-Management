@@ -15,7 +15,7 @@ const pages = [
 ] as const
 
 function card(wrapper: ReturnType<typeof mount>, title: string) {
-  const found = wrapper.findAll('section.common-card').find(section => section.find('h2').exists() && section.find('h2').text().startsWith(title))
+  const found = wrapper.findAll('section.common-card').find(section => title === '定投计划' ? section.attributes('data-panel') === 'dca' : section.find('table.holdings-table').exists())
   expect(found, `Missing card ${title}`).toBeDefined()
   return found!
 }
@@ -31,7 +31,8 @@ describe('contextual asset actions', () => {
     const wrapper = mount(BondsView, { props: { transport: fixtureTransport() }, global: { stubs } })
     await flushPromises()
     const holdings = card(wrapper, '持仓债券')
-    expect(holdings.find('tbody tr').findAll('button').map(item => item.text())).toEqual(['修改'])
+    await holdings.get('tbody th button').trigger('click')
+    expect(holdings.get('.bond-holding-details').findAll('button').map(item => item.text())).toEqual(['修改'])
     expect(holdings.text()).not.toContain('归档需要预览和确认')
     wrapper.unmount()
   })
@@ -43,7 +44,8 @@ describe('contextual asset actions', () => {
     const holdings = card(wrapper, page.title)
     await button(holdings, '添加持仓').trigger('click')
     expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-add' })
-    await button(holdings.find('tbody tr'), '修改').trigger('click')
+    if (page.view === BondsView) await holdings.get('tbody th button').trigger('click')
+    await button(holdings, page.view === BondsView ? '修改' : '校对').trigger('click')
     expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-edit', holdingId: page.id })
     wrapper.unmount()
   })
@@ -52,6 +54,7 @@ describe('contextual asset actions', () => {
     for (const [view, title] of [[EquityView, '定投计划'], [GoldView, '定投计划']] as const) {
       const wrapper = mount(view, { props: { transport: fixtureTransport() }, global: { stubs } })
       await flushPromises()
+      await wrapper.get('[data-tab="dca"]').trigger('click')
       const plans = card(wrapper, title)
       await button(plans, '添加').trigger('click')
       expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'dca-add' })
@@ -70,12 +73,13 @@ describe('contextual asset actions', () => {
     const wrapper = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs } })
     await flushPromises()
     const holdings = card(wrapper, '持仓基金')
-    for (const title of ['份额', '总成本']) {
+    for (const title of ['份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) {
       const header = holdings.findAll('thead th').find(item => item.text() === title)
       expect(header?.classes()).toContain('numeric')
     }
+    await wrapper.get('[data-tab="dca"]').trigger('click')
     const dca = card(wrapper, '定投计划')
-    expect(dca.findAll('thead th').find(item => item.text() === '计划金额')?.classes()).toContain('numeric')
+    expect(dca.findAll('thead th').find(item => item.text() === '每期金额')?.classes()).toContain('numeric')
     wrapper.unmount()
   })
 })

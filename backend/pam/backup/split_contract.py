@@ -38,6 +38,7 @@ TABLES = {
     'accounts_dcaplan': tuple('id holding_id owner_id module fund_id created_at'.split()),
     'accounts_dcaplanrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference plan_id confirmation_id amount_minor frequency_kind frequency_schema_version active effective_date purchase_terms'.split()),
     'accounts_fundinstrument': tuple('id fund_code created_at'.split()),
+    'accounts_datedfundcheck': tuple('id holding_id anchor_revision_id as_of_date preview_id idempotency_key content_hash request_hash published_generation payload payload_hash created_at'.split()),
     'accounts_fundcalculationcheck': tuple('id holding_revision_id payload payload_hash created_at'.split()),
     'accounts_holding': tuple('id owner_id fund_id module bucket created_at archived_at'.split()),
     'accounts_holdingrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference holding_id confirmation_id units_scaled total_cost_minor pending_kind pending_amount_minor pending_units_scaled included_in_total_cost included_in_cash attribution conflict_status operation'.split()),
@@ -154,11 +155,11 @@ def table_has_rows(database, table):
     return database.table_has_rows(table)
 
 
-def projection(database):
+def projection(database, *, omit_sessions=False):
     tables = {}
     for table, columns in TABLES.items():
         actual = table_columns_in(database, table)
-        if table in ('accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution') and not actual:
+        if table in ('accounts_datedfundcheck', 'accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution') and not actual:
             continue  # Exact historical schema; never manufacture a baseline.
         if table == 'accounts_dcaplan' and actual == set(LEGACY_DCA_COLUMNS):
             columns = LEGACY_DCA_COLUMNS
@@ -172,7 +173,10 @@ def projection(database):
                     columns = older_columns
         if actual != set(columns):
             raise RestoreInvalid('PERSONAL schema columns are incompatible.')
-        rows = [list(row) for row in table_rows(database, table, columns, MAX_TABLE_ROWS + 1)]
+        # Keep the table shape in new exports without reading live session credentials.
+        # Historical restore verification still checks every row before sanitizing its isolated database.
+        rows = [] if omit_sessions and table == 'django_session' else [
+            list(row) for row in table_rows(database, table, columns, MAX_TABLE_ROWS + 1)]
         rows.sort(key=canonical)
         tables[table] = dict(columns=list(columns), rows=rows)
     validate_tables(tables)
@@ -180,7 +184,7 @@ def projection(database):
 
 
 def validate_tables(tables):
-    optional = {'accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution'}
+    optional = {'accounts_datedfundcheck', 'accounts_cashflowevent', 'accounts_fundcalculationcheck', 'accounts_investmentsettlement', 'accounts_financialstaterevision', 'accounts_investmentresolution'}
     if (type(tables) is not dict or not set(TABLES) - optional <= set(tables) <= set(TABLES)
             or 'accounts_cashflowevent' not in tables and (optional-{'accounts_financialstaterevision','accounts_investmentresolution'}).intersection(tables)):
         raise RestoreInvalid('PERSONAL table allowlist differs.')

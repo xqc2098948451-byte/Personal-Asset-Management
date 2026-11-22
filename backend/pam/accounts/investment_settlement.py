@@ -20,7 +20,7 @@ def abandon_investment(owner,preview_id,content_hash,base_generation):
     """Serialize with the original writer; either prove success or fence it forever."""
     from uuid import UUID
     import re
-    from .models import InvestmentResolution,AccountConfirmation
+    from .models import InvestmentResolution, AccountConfirmation, DatedFundCheck
     from pam.core.transactions import run_short_write,read_generation,bump_generation
     try:identity=UUID(preview_id)
     except (ValueError,TypeError,AttributeError):raise ConfirmationError() from None
@@ -32,6 +32,11 @@ def abandon_investment(owner,preview_id,content_hash,base_generation):
         if confirmation:
             if confirmation.owner_id!=owner.pk or confirmation.content_hash!=content_hash:raise ConfirmationError('PREVIEW_OWNER_OR_HASH_DIFFERS',409)
             return proof(confirmation,'FOUND')
+        historical = DatedFundCheck.objects.select_related('holding').filter(preview_id=identity).first()
+        if historical:
+            if historical.holding.owner_id != owner.pk or historical.content_hash != content_hash:
+                raise ConfirmationError('PREVIEW_OWNER_OR_HASH_DIFFERS', 409)
+            return proof(historical, 'FOUND')
         previous=InvestmentResolution.objects.filter(preview_id=identity).first()
         if previous:
             if previous.owner_id!=owner.pk or previous.content_hash!=content_hash:raise ConfirmationError('PREVIEW_OWNER_OR_HASH_DIFFERS',409)

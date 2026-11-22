@@ -69,6 +69,8 @@ class Progress:
 
     def due(self, code, *, success_at=None, last_attempt_at=None, changed=None, require_refresh=False):
         row = self.read()['items'].get(code, {})
+        if row.get('deferred_day') == self.day:
+            return True
         if row.get('debt') and row.get('attempt_day') == self.day:
             return False
         if changed and row.get('signal') != changed:
@@ -80,21 +82,35 @@ class Progress:
                 and calendar.domestic_state(self.local.date()) == 'OPEN'
                 and row.get('attempt_day') != self.day and last_day != self.day)
 
-    def claim(self, codes, *, changed=None):
+    def claim(self, codes, *, changed=None, recheck=()):
         def update(items):
             for code in codes:
                 row = items.setdefault(code, {})
                 # Re-read inside the claim transaction; concurrent workers
                 # cannot consume the same daily/version opportunity twice.
-                if row.get('attempt_day') == self.day and (not changed or row.get('signal') == changed):
+                if (row.get('attempt_day') == self.day and row.get('deferred_day') != self.day
+                        and code not in recheck and (not changed or row.get('signal') == changed)):
                     return False
             for code in codes:
                 row = items.setdefault(code, {})
                 row.update(attempt_day=self.day, debt=True)
+                row.pop('deferred_day', None)
                 if changed:
                     row['signal'] = changed
             return True
         return self._write(update)
+
+    def defer(self, codes):
+        def update(items):
+            for code in codes:
+                items.setdefault(code, {}).update(deferred_day=self.day, debt=True)
+        self._write(update)
+
+    def finish_recheck(self, codes, token):
+        def update(items):
+            for code in codes:
+                items.setdefault(code, {})['recheck_token'] = token
+        self._write(update)
 
     def succeed(self, code, *, document_url=None, document_codes=()):
         def update(items):
@@ -115,8 +131,8 @@ class Progress:
     def known_versions(self, parent):
         return self.read()['items'].get('@' + parent, {}).get('versions', {})
 
-    def remember_versions(self, parent, body):
-        versions = _versions(body, parent, self.local.date())
+    def remember_versions(self, parent, body, *, include_initial=False):
+        versions = _versions(body, parent, self.local.date(), include_initial=include_initial)
         if versions:
             def update(items):
                 row = items.setdefault('@' + parent, {})
@@ -124,7 +140,7 @@ class Progress:
             self._write(update)
 
 
-def _versions(body, parent, observed_on):
+def _versions(body, parent, observed_on, *, include_initial=False):
     """Positive exact version identities only; absence is not unchanged proof."""
     if not 0 < len(body) <= 2 * 1024 * 1024:
         return {}
@@ -133,7 +149,8 @@ def _versions(body, parent, observed_on):
         payload = json.loads(body)
         rows = payload.get('aaData', [])
         for row in rows:
-            if (row.get('fundCode') == parent and row.get('reportCode') == 'FA010080'
+            if (row.get('fundCode') == parent and (row.get('reportCode') == 'FA010080'
+                    or include_initial and row.get('reportCode') == 'FA010070')
                     and row.get('tableName') == 'PDF' and '产品资料概要' in row.get('reportName', '')
                     and type(row.get('uploadInfoId')) is int
                     and date.fromisoformat(row['reportSendDate']) <= observed_on):
@@ -165,7 +182,7 @@ _LOOKUP_DETAIL_FUND_ID = object()
 
 
 def version_signal(parent, *, at, store, known_urls=(), known_versions=None, publication_floor=None,
-                   detail_fund_id=_LOOKUP_DETAIL_FUND_ID):
+                   detail_fund_id=_LOOKUP_DETAIL_FUND_ID, include_initial=False):
     """Reuse source archives. No network call or PDF parse is performed here.
 
     General metadata may omit fee links, so an empty result is explicitly
@@ -197,7 +214,8 @@ def version_signal(parent, *, at, store, known_urls=(), known_versions=None, pub
         archived.append((row.captured_at, row.body_id))
     versions = {}
     for captured, body_id in sorted(archived, reverse=True):
-        versions = _versions(store.read(body_id), parent, captured.astimezone(SHANGHAI).date())
+        versions = _versions(store.read(body_id), parent, captured.astimezone(SHANGHAI).date(),
+                             include_initial=include_initial)
         if versions:
             break
     unseen = {url: day for url, day in versions.items() if (url not in set(known_urls)

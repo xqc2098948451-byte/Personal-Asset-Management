@@ -1,0 +1,130 @@
+{
+  "date": "2026-11-18",
+  "verification": "NATURAL_COLLECTION_READ_ONLY",
+  "checked_at": "2026-11-18T23:55:01.670796+08:00",
+  "scope_exclusions": [
+    "SP500",
+    "NASDAQ100",
+    "SGE_AU9999",
+    "XAU_CFD"
+  ],
+  "runs": {
+    "SUCCEEDED": 69,
+    "SKIPPED": 1
+  },
+  "scheduler_lease": {
+    "generation": 141,
+    "current": true
+  },
+  "calendar": {
+    "source_checks": {
+      "SUCCESS": 19,
+      "NOT_MODIFIED": 1,
+      "ATTEMPT": 20
+    },
+    "last_parent_slot": "2026-11-18T23:15:00+08:00",
+    "last_parent_reason": "CALENDAR_NO_CHECK_DUE"
+  },
+  "yield_curve": {
+    "local_date": "2026-11-18",
+    "status": "SUCCEEDED",
+    "reason": "YIELD_COMPLETE",
+    "request_count": 6,
+    "business_date": "2026-11-18",
+    "curve_count": 5,
+    "point_count": "40",
+    "aaa_in_benchmark": true,
+    "published": true
+  },
+  "bond_quotes": [
+    {
+      "at": "2026-11-18T10:30:29.377301+08:00",
+      "business_date": "2026-11-18",
+      "instruments": 226,
+      "quote_sides": 452,
+      "current_sides": 12
+    },
+    {
+      "at": "2026-11-18T16:30:28.425059+08:00",
+      "business_date": "2026-11-18",
+      "instruments": 220,
+      "quote_sides": 440,
+      "current_sides": 440
+    }
+  ],
+  "bond_opening_empty": {
+    "slot": "09:30",
+    "reason": "SOURCE05_NO_RECORDS",
+    "source_query_verified": true
+  },
+  "fund_nav": [
+    {
+      "lane": "other_funds",
+      "as_of_date": "2026-11-17",
+      "shares": 2
+    },
+    {
+      "lane": "other_funds",
+      "as_of_date": "2026-11-18",
+      "shares": 2
+    }
+  ],
+  "fund_nav_empty_scope": {
+    "dividend-nav-refresh": 5,
+    "gold-nav-refresh": 5
+  },
+  "fund_revisions": {
+    "fund_metadata": [
+      {
+        "kind": "METADATA",
+        "records": 5,
+        "management_companies": 5
+      }
+    ],
+    "dividend": [
+      {
+        "kind": "FEE",
+        "records": 23,
+        "management_companies": 0
+      }
+    ],
+    "gold": []
+  },
+  "product_summary": {
+    "new_publications": 3,
+    "snapshot_refs_verified": 4
+  },
+  "public_projections_verified": 6,
+  "diagnostic_artifact_limit": [
+    {
+      "lane": "fund-metadata",
+      "slot": "2026-11-18T14:00:00+00:00",
+      "phase": "worker",
+      "code": "EVIDENCE_LIMIT"
+    },
+    {
+      "lane": "fund-announcements",
+      "slot": "2026-11-18T14:00:00+00:00",
+      "phase": "worker",
+      "code": "EVIDENCE_LIMIT"
+    },
+    {
+      "lane": "fund-metadata",
+      "slot": "2026-11-18T13:00:00+00:00",
+      "phase": "worker",
+      "code": "EVIDENCE_LIMIT"
+    },
+    {
+      "lane": "fund-announcements",
+      "slot": "2026-11-18T13:00:00+00:00",
+      "phase": "queue",
+      "code": "EVIDENCE_LIMIT"
+    },
+    {
+      "lane": "fund-metadata",
+      "slot": "2026-11-18T12:00:00+00:00",
+      "phase": "dns",
+      "code": "EVIDENCE_LIMIT"
+    }
+  ]
+}

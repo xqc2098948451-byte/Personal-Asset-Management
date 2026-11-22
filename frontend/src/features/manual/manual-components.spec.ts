@@ -15,6 +15,13 @@ const value = (text: string, unit = 'CNY', scale = 2) => ({ value: text, unit, s
 function transport(module = 'gold', extraHolding = false) {
   let current: ManualContext
   const request = vi.fn(async (path: string, options?: { body?: unknown }) => {
+    if (path.includes('/fund-check/?as_of=')) {
+      const params = new URL(path, 'https://example.test').searchParams
+      return { data: { holding_id: id, as_of_date: params.get('as_of'), nav_date: params.get('nav_date'),
+        basis_hash: 'b'.repeat(64), mode: params.get('as_of')! < '2026-09-30' ? 'HISTORICAL' : 'CURRENT',
+        baseline_revision_id: null, baseline_date: null, day_nav: null, plan: null, in_transit: { kind: 'NONE' }, records: [],
+        prediction: { reasons: [], applications: [], expected: { units: '12.5', total_cost: '1234.56', market_value: null, unrealized_pl: null, unrealized_return: null } } } }
+    }
     if (path.includes('/context/')) {
       const response = { data: { schema_version: 1, module, period: '2026-10', data_generation: 3,
       base_revisions: { [id]: module === 'cash' ? { cash_revision: id } : { holding_revision: id, dca_revision: null } },
@@ -119,7 +126,7 @@ describe('shared manual drawer interactions', () => {
   it('shows only the selected holding form when editing from its row', async () => {
     const { wrapper } = drawer('equity', { kind: 'holding-edit', holdingId: id }, transport('equity', true))
     await flushPromises()
-    expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toContain('修改持仓')
+    expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toContain('校对持仓')
     expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)
     expect(wrapper.text()).toContain('TEST030')
     expect(wrapper.text()).not.toContain('TEST031')
@@ -127,6 +134,23 @@ describe('shared manual drawer interactions', () => {
       expect(wrapper.text()).not.toContain(extra)
     }
     expect((wrapper.get('input[aria-label="已持有份额（份）"]').element as HTMLInputElement).value).toBe('12.5')
+  })
+  it('selects a different business day without carrying the later reported input', async () => {
+    const { wrapper, client } = drawer('gold', { kind: 'holding-edit', holdingId: id })
+    await flushPromises()
+    await wrapper.get('input[aria-label="当前市值（元）"]').setValue('987')
+    await wrapper.get('input[aria-label="校对日期"]').setValue('2026-09-15')
+    await flushPromises()
+    expect(client.request.mock.calls.some(([path]) => path.endsWith('/fund-check/?as_of=2026-09-15'))).toBe(true)
+    expect(wrapper.text()).toContain('历史校对')
+    expect((wrapper.get('input[aria-label="当前市值（元）"]').element as HTMLInputElement).value).toBe('')
+    expect((wrapper.get('input[aria-label="已持有份额（份）"]').element as HTMLInputElement).value).toBe('')
+    await wrapper.get('input[aria-label="已持有份额（份）"]').setValue('12')
+    await wrapper.get('input[aria-label="当前市值（元）"]').setValue('1234.56')
+    await wrapper.get('input[aria-label="浮动盈亏（元，可为负）"]').setValue('0')
+    await button(wrapper, '预览变更').trigger('click'); await flushPromises()
+    const sent = client.request.mock.calls.find(([path]) => path.endsWith('/preview/'))
+    expect(sent?.[1]?.body).toMatchObject({ candidate: { as_of: '2026-09-15', period: '2026-09', fund_check_basis: 'b'.repeat(64) } })
   })
   it('opens the new holding fields directly without listing old holdings', async () => {
     const { wrapper } = drawer('gold', { kind: 'holding-add' }, transport('gold', true))
@@ -161,7 +185,7 @@ describe('shared manual drawer interactions', () => {
   it('opens the selected holding revision with its old fact already selected', async () => {
     const { wrapper } = drawer('gold', { kind: 'holding-edit', holdingId: id })
     await flushPromises()
-    expect(wrapper.text()).toContain('修改持仓')
+    expect(wrapper.text()).toContain('校对持仓')
     expect((wrapper.get('input[aria-label="已持有份额（份）"]').element as HTMLInputElement).value).toBe('12.5')
   })
   it('starts DCA addition with fund code entry even when a holding is eligible', async () => {
@@ -178,6 +202,8 @@ describe('shared manual drawer interactions', () => {
     const { wrapper, client } = drawer(module, { kind: 'holding-edit', holdingId: id })
     await flushPromises()
     expect(wrapper.find('input[aria-label="总成本（元）"]').exists()).toBe(false)
+    const comparison = wrapper.get('[aria-label="所选日期校对"]').element
+    expect(wrapper.get('form').element.compareDocumentPosition(comparison) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(wrapper.find('select[aria-label="在途资料"]').exists()).toBe(false)
     expect(wrapper.find('input[aria-label="当前市值（元）"]').exists()).toBe(true)
     expect(wrapper.find('input[aria-label="浮动盈亏（元，可为负）"]').exists()).toBe(true)
@@ -188,7 +214,8 @@ describe('shared manual drawer interactions', () => {
     await button(wrapper, '预览变更').trigger('click'); await flushPromises()
     const preview = client.request.mock.calls.find(([path]) => path.endsWith('/preview/'))!
     expect((preview[1]?.body as { candidate: ManualCandidate }).candidate.changes[0]).toMatchObject({
-      operation: 'REVISE', units: value('13.5', 'fund_units', 6), total_cost: value('1500') })
+      operation: 'REVISE', units: value('13.5', 'fund_units', 6), reported: { unrealized_pl: value('-89.5') } })
+    expect((preview[1]?.body as { candidate: ManualCandidate }).candidate.changes[0]).not.toHaveProperty('total_cost')
     expect(JSON.stringify((preview[1]?.body as { candidate: ManualCandidate }).candidate)).not.toContain('reportedProfit')
   })
   it('shows only the bond top-up trade inputs and previews accumulated confirmed facts', async () => {
@@ -250,7 +277,7 @@ describe('shared manual drawer interactions', () => {
     const second = drawer('gold', { kind: 'holding-edit', holdingId: id }).wrapper
     await flushPromises()
     expect(second.findAll('.manual-draft-card')).toHaveLength(1)
-    expect(second.text()).toContain('修改持仓')
+    expect(second.text()).toContain('校对持仓')
     expect(second.text()).not.toContain('NEW001')
     expect(second.text()).not.toContain('继续当前操作')
     second.unmount()

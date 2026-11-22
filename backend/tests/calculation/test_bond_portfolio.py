@@ -16,7 +16,7 @@ from pam.calculation.bonds.contracts import (
 )
 from pam.calculation.bonds.portfolio import (
     BondPosition, BondPortfolioInput, StrategyParameters, MedianConfiguration,
-    MedianSample, LiquidityEvidence, LiquidityConfiguration, YieldReconciliation,
+    VERSION, MedianSample, YieldReconciliation,
     calculate_bond_portfolio,
 )
 from pam.calculation.bonds.single import calculate_single_bond
@@ -54,15 +54,15 @@ def position(identity, *, face='200', value='200', ytm='0.05', duration='2', dv0
         calculation.canonical_manifest, calculation.input_hash)
     return BondPosition(ref('bond_position_revision', 10 + identity), DAY, bond_type,
         calculation, metrics, EntityRef('bond_quote_observation', UUID(int=200 + identity), 1),
-        SOURCE, status, True, None, None, None)
+        SOURCE, status, True, None, None)
 
 
-def config(*, mode=YTMMode.FIXED_RANGE, median=None, liquidity=None):
+def config(*, mode=YTMMode.FIXED_RANGE, median=None):
     return StrategyParameters(STRATEGY,
         IntervalTarget(D('2'), D('3'), D('0.1'), D('0.1'), 'YEARS'), mode,
         IntervalTarget(D('0.04'), D('0.09'), D('0.005'), D('0.005'), 'DECIMAL_RATE')
             if mode == YTMMode.FIXED_RANGE else None,
-        median, (365, 730), liquidity)
+        median, (365, 730))
 
 
 def request(positions, *, controls=None, samples=(), coverage_complete=True):
@@ -70,7 +70,7 @@ def request(positions, *, controls=None, samples=(), coverage_complete=True):
     markets = tuple(p.quote_ref for p in positions) + tuple(s.observation_ref for s in samples) + tuple(
         p.fx.observation_ref for p in positions if p.fx is not None and p.fx.observation_ref is not None)
     context = CalculationContext(STRATEGY, accounts, markets, TechnicalConventions(), DAY,
-        None, 'bond-portfolio', 'wu-011.v1')
+        None, 'bond-portfolio', VERSION)
     return BondPortfolioInput(context, positions, controls or config(), samples, coverage_complete)
 
 
@@ -93,6 +93,8 @@ def test_two_bond_hand_calculated_weights_contributions_and_units():
     assert result.duration_control.status == InvestmentRiskStatus.RED
     assert result.ytm_control.status == InvestmentRiskStatus.GREEN
     assert result.rebalance_inputs.check_order == ('NEW_FUNDS', 'COUPON_AND_MATURITY', 'EXISTING_ASSETS')
+    assert not hasattr(result, 'liquidity')
+    assert not hasattr(result.rebalance_inputs, 'liquidity')
     assert result.rebalance_inputs.forced_transaction is False
     assert result.coverage.total_positions == 2
     assert result.coverage.total_face.value == D('500')
@@ -146,7 +148,6 @@ def test_five_bond_types_survive_unknown_contract_and_quote():
     assert result.maturity_structure.complete
     assert sum(x.face_amount for x in result.maturity_structure.buckets) == D('1000')
     assert not result.contract_cashflows.complete
-    assert result.liquidity.status == InvestmentRiskStatus.NOT_EVALUATED
     assert result.market_value.value is None
 
 
@@ -161,11 +162,10 @@ def test_contract_cashflows_keep_currency_sources_and_do_not_mean_received_cash(
     assert result.maturity_structure.boundaries_calendar_days == (365, 730)
 
 
-def test_disabled_ytm_does_not_disable_duration_or_liquidity():
+def test_disabled_ytm_does_not_disable_duration():
     result = calculate_bond_portfolio(request(two(), controls=config(mode=YTMMode.DISABLED)))
     assert result.ytm_control.status is None and not result.ytm_control.applicable
     assert result.duration_control.status == InvestmentRiskStatus.RED
-    assert result.liquidity.status == InvestmentRiskStatus.NOT_EVALUATED
 
 
 def sample(identity, value, *, currency='CNY', kind='GOVERNMENT', maturity=date(2027, 1, 1), reliable=True):
@@ -190,21 +190,6 @@ def test_market_median_uses_configured_comparable_valid_samples_and_never_switch
     assert short.ytm_reference.value is None
     assert short.ytm_control.status == InvestmentRiskStatus.NOT_EVALUATED
     assert short.ytm_control.ytm_mode == YTMMode.MARKET_MEDIAN
-
-
-def test_missing_quote_liquidity_is_unknown_not_red_and_verified_spread_is_explicit():
-    threshold = LiquidityConfiguration(D('.02'), D('1'))
-    missing = calculate_bond_portfolio(request(two(), controls=config(liquidity=threshold)))
-    assert missing.liquidity.status == InvestmentRiskStatus.NOT_EVALUATED
-    evidence = LiquidityEvidence(D('100'), D('101'), PRICE_UNIT_PER_100, PriceBasis.DIRTY,
-        DAY, True, D('1'))
-    positions = tuple(replace(p, liquidity=evidence) for p in two())
-    good = calculate_bond_portfolio(request(positions, controls=config(liquidity=threshold)))
-    assert good.liquidity.status == InvestmentRiskStatus.GREEN
-    wide = replace(positions[1], liquidity=replace(evidence, client_buy=D('105')))
-    warning = calculate_bond_portfolio(request((positions[0], wide), controls=config(liquidity=threshold)))
-    assert warning.liquidity.status == InvestmentRiskStatus.RED
-    assert warning.liquidity.guaranteed_execution is False
 
 
 def test_unexplained_official_calculated_yield_discrepancy_is_conflict_preserving_originals():
@@ -271,18 +256,6 @@ def test_market_median_control_retains_exact_sample_dependencies_and_dates():
     assert result.ytm_control.status == InvestmentRiskStatus.GREEN
 
 
-@pytest.mark.parametrize('mismatch', ['date', 'price', 'basis'])
-def test_liquidity_evidence_must_bind_actual_quote_identity_and_basis(mismatch):
-    p = position(1)
-    evidence = LiquidityEvidence(D('100'), D('101'), PRICE_UNIT_PER_100, PriceBasis.DIRTY,
-        DAY, True, D('1'))
-    changes = {'date': {'as_of_date': date(2025, 12, 31)},
-        'price': {'client_sell': D('90')}, 'basis': {'price_basis': PriceBasis.CLEAN}}
-    result = calculate_bond_portfolio(request((replace(p, liquidity=replace(evidence, **changes[mismatch])),),
-        controls=config(liquidity=LiquidityConfiguration(D('.02'), D('1')))))
-    assert result.liquidity.status == InvestmentRiskStatus.NOT_EVALUATED
-
-
 def test_median_sample_minimum_can_exceed_technical_sample_batch_without_fallback():
     median = MedianConfiguration('CNY', ('GOVERNMENT',), D('.5'), D('2'), 100000, D('.01'), D('.01'))
     result = calculate_bond_portfolio(request((position(1),),
@@ -305,7 +278,6 @@ def test_empty_exposure_and_invalid_config_do_not_produce_green():
     result = calculate_bond_portfolio(request(()))
     assert result.duration_control.status is None and not result.duration_control.applicable
     assert result.ytm_control.status is None and not result.ytm_control.applicable
-    assert result.liquidity.status == InvestmentRiskStatus.NOT_EVALUATED
     assert result.market_value.value is None
     with pytest.raises(ValueError):
         replace(config(), maturity_boundaries_calendar_days=(730, 365))

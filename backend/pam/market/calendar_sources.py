@@ -146,6 +146,9 @@ class CalendarTransport:
     def _fetch(self,request,*,headers,guard):
         from pam.jobs.collection_diagnostics import record, response_status
         if type(request)is not CalendarRequest:raise ValueError('CALENDAR_TYPED_REQUEST')
+        from pam.jobs import weekly_fund_policy as weekly
+        if weekly.active_at(datetime.now(timezone.utc)) and request.source_key not in weekly.CALENDAR_SOURCES:
+            raise ValueError('CALENDAR_SOURCE_RETIRED')
         host=urlsplit(request.url).hostname
         if host in self.blocked:raise ValueError('CALENDAR_HOST_BACKOFF')
         guard()

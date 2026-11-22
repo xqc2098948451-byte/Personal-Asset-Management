@@ -63,7 +63,7 @@ def publish_nav(code, nav, body, response, *, store, manager, write_guard):
     return _save_with_lock_retry(save)
 
 
-def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=None, selected_codes=None):
+def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=None, selected_codes=None, work="legacy"):
     from .dividend_live_scope import slot_parents
     from .adapters.fund_nav import FundNAVAdapter
     from .fund_return_models import FundReturnAttempt, FundReturnResult
@@ -93,23 +93,34 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
         check_window()
         write_guard()
 
+    if work not in ('legacy','nav','metadata') or work == 'nav' and selected_codes is None:
+        raise ValueError('DIVIDEND_COLLECTION_WORK')
+    prefix = 'dividend-metadata/' if work == 'metadata' else 'dividend-nav/'
     parents = slot_parents(slot)
     # Fair progress after a partial previous window; never discard spent attempts.
     last = {}
-    for attempt in FundReturnAttempt.objects.filter(request_key__startswith='dividend-nav/').order_by('slot_at'):
+    for attempt in FundReturnAttempt.objects.filter(request_key__startswith=prefix).order_by('slot_at'):
         last[attempt.request_key.rsplit('/', 1)[-1]] = attempt.slot_at
     parents = sorted(parents, key=lambda p: (last.get(p, slot - timedelta(days=36500)), p))
-    if selected_codes is not None:
+    if work == 'nav':
+        from .nav_collection_scope import nav_parents
+        selected = nav_parents(parents, catalog()['shares'], set(codes) & selected_codes)
+        parents = list(selected)
+        totals.update(targets=sum(map(len, selected.values())), profiles=0)
+    elif work == 'metadata':
+        selected = {parent: set() for parent in parents}
+        totals.update(targets=0, profiles=0)
+    elif selected_codes is not None:
         from .nav_collection_scope import parent_checks, parent_nav_plan
         checks = parent_checks('dividend-nav/', slot, parent_index=1)
         selected = parent_nav_plan(parents, catalog()['shares'], set(codes) & selected_codes, checks, slot)
         parents = sorted(selected, key=lambda parent: (not selected[parent], last.get(parent, slot - timedelta(days=36500)), parent))
         totals.update(targets=sum(map(len, selected.values())), profiles=sum(not wanted for wanted in selected.values()))
     for parent in parents:
-        wanted = set(codes) if selected_codes is None else selected[parent]
+        wanted = set(codes) if work == 'legacy' and selected_codes is None else selected[parent]
         check()
         request = DividendEIDRequest('detail', parent)
-        key = 'dividend-nav/' + parent
+        key = prefix + parent
         def claim():
             business_writing()
             if FundReturnAttempt.objects.filter(request_key=key, slot_at=slot).exists():
@@ -118,28 +129,46 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
         attempt = _save_with_lock_retry(claim)
         if attempt is None:
             continue
-        totals['attempted'] += 1
         evidence, failure = None, None
         try:
-            response = reader.get(request, guard=check)
-            if response.url not in (request.url, request.url.replace('https://', 'http://', 1)):
-                raise ValueError('DIVIDEND_NAV_RESPONSE_URL')
-            require_utc(response.fetched_at)
-            if response.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date() != today:
-                raise ValueError('DIVIDEND_NAV_RESPONSE_DAY')
-            if not attempt.claimed_at <= response.fetched_at <= utc_now():
-                raise ValueError('DIVIDEND_NAV_RESPONSE_TIME')
-            evidence = archive_evidence(body=response.body, url=response.url,
-                captured_at=response.fetched_at, store=store, write_guard=write_guard,
-                _commit=_save_with_lock_retry)
-            payload = profile_from_detail(parent, response.body, observed_on=today)
-            check()
-            publish_revision('PROFILE', parent, payload, evidence, observed_at=utc_now(),
-                             write_guard=business_writing, _commit=_save_with_lock_retry)
-            navs = exact_navs(parent, response.body, observed_on=today, nav_codes=wanted) if wanted else {}
-            if selected_codes is not None and not wanted <= navs.keys():
+            if work in ('nav','metadata'):
+                from .fund_return_models import FundReturnEvidence
+                from .http import PublicResponse
+                evidence = FundReturnEvidence.objects.filter(request_url__in=(request.url,
+                    request.url.replace('https://','http://',1)),captured_at__gte=slot,captured_at__lte=utc_now(),
+                    body__availability='PRESENT').order_by('-captured_at','-id').first()
+            if evidence is not None:
+                evidence.clean()
+                response = PublicResponse(store.read(evidence.body_id),{'content-type':'text/html'},
+                                          evidence.request_url,evidence.captured_at)
+            else:
+                totals['attempted'] += 1
+                response = reader.get(request, guard=check)
+                if response.url not in (request.url, request.url.replace('https://', 'http://', 1)):
+                    raise ValueError('DIVIDEND_NAV_RESPONSE_URL')
+                require_utc(response.fetched_at)
+                if response.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date() != today:
+                    raise ValueError('DIVIDEND_NAV_RESPONSE_DAY')
+                if not attempt.claimed_at <= response.fetched_at <= utc_now():
+                    raise ValueError('DIVIDEND_NAV_RESPONSE_TIME')
+                evidence = archive_evidence(body=response.body, url=response.url,
+                    captured_at=response.fetched_at, store=store, write_guard=write_guard,
+                    _commit=_save_with_lock_retry)
+            if work != 'nav':
+                payload = profile_from_detail(parent, response.body, observed_on=today)
+                check()
+                publish_revision('PROFILE', parent, payload, evidence, observed_at=utc_now(),
+                                 write_guard=business_writing, _commit=_save_with_lock_retry)
+                if work == 'metadata':
+                    totals['profiles'] += 1
+            if work=='nav':
+                from .nav_collection_scope import parse_selected_navs
+                navs = parse_selected_navs(exact_navs,parent,response.body,today,wanted)
+            else:
+                navs = exact_navs(parent, response.body, observed_on=today, nav_codes=wanted) if wanted else {}
+            if work=='legacy' and selected_codes is not None and not wanted <= navs.keys():
                 raise ValueError('DIVIDEND_NAV_ACTIVE_SHARE_MISSING')
-            if selected_codes is None and not navs:
+            if work == 'legacy' and selected_codes is None and not navs:
                 raise ValueError('DIVIDEND_NAV_PARENT_EMPTY')
             for code, nav in navs.items():
                 if code not in wanted:
@@ -154,16 +183,21 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
                     if status == 'ACCEPTED':
                         record('persist', 'OK', count=1, business_date=row.as_of_date)
                 if status != 'ACCEPTED':
-                    raise ValueError('DIVIDEND_NAV_CONFLICT')
+                    if work != 'nav':raise ValueError('DIVIDEND_NAV_CONFLICT')
+                    failure = 'DIVIDEND_NAV_CONFLICT'
+                    continue
                 totals['accepted'] += 1
                 if totals['newest'] is None or row.as_of_date > totals['newest']:
                     totals['newest'] = row.as_of_date
+            if work=='nav' and (failure or not wanted <= navs.keys()):
+                raise ValueError(failure or 'DIVIDEND_NAV_ACTIVE_SHARE_MISSING')
         except (ValueError, TypeError, KeyError, ValidationError, httpx.HTTPError) as exc:
             failure = str(exc)
             totals['failed'] += 1
         reason = ('FUND_RETURN_DIVIDEND_NAV_CONFLICT' if failure and 'CONFLICT' in failure
                       else 'FUND_RETURN_DIVIDEND_PARSE_FAILED' if evidence and failure
                       else 'FUND_RETURN_DIVIDEND_FETCH_FAILED' if failure
+                      else 'FUND_RETURN_DIVIDEND_METADATA_CHECKED' if work == 'metadata'
                       else 'FUND_RETURN_DIVIDEND_NAV_ACCEPTED')
         def finish():
             write_guard()

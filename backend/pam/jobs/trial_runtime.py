@@ -48,6 +48,8 @@ def source_batch_handler(profile,handler):
         if calendar_scope.enabled(profile):extra|={calendar_scope.JOB_KEY}
         from pam.market import gold_scope
         if gold_scope.enabled(profile):extra|=set(gold_scope.JOB_KEYS)
+        from . import weekly_fund_policy as weekly
+        if weekly.enabled():extra.update(key for key, parent in weekly.EXTRA.items() if parent in extra)
         if run.definition.job_key not in SOURCE_JOB_KEYS | extra:raise ValueError('Source batch handler required.')
         token=_source_batch.set(_source_batch_identity(profile,context))
         try:result=handler(context)
@@ -304,7 +306,7 @@ def accepted_input_config(profile, context, *, at):
     nav_scope = {}
     if independent_collection_enabled(profile) and fund_live_enabled(profile):
         from pam.market.nav_collection_scope import active_nav_codes
-        needed_nav_codes = active_nav_codes(owner_id=profile.synthetic_owner_id)
+        needed_nav_codes = active_nav_codes(owner_id=profile.synthetic_owner_id, at=at)
         nav_codes = [code for code in nav_codes if code in needed_nav_codes]
         nav_scope = {'active_nav_only': True}
     contracts = []
@@ -354,14 +356,15 @@ def accepted_input_config(profile, context, *, at):
     bond_inputs={}
     from pam.calculation.inputs import account_inputs
     from datetime import date
-    for account in account_inputs(profile.synthetic_owner_id):
+    active_accounts = account_inputs(profile.synthetic_owner_id)
+    for account in active_accounts:
         scope='cash'if account['reference']['entity_type']=='cash_position_revision'else'manual_holdings'
         freshness.append(_configured_freshness(date.fromisoformat(account['data']['as_of_date']),at,parameters,scope))
     if is_all_confirmed(profile):
-        from pam.accounts.models import BondHolding
         from pam.market.models import BondQuoteCurrent,BondQuoteSide
         from pam.market.bond_metric_store import current_metrics
-        codes=set(BondHolding.objects.filter(owner_id=profile.synthetic_owner_id).values_list('instrument__bond_code',flat=True))
+        codes = {a['entity']['bond_code'] for a in active_accounts
+                 if a['reference']['entity_type'] == 'bond_holding_revision'}
         quote_ids=tuple(BondQuoteCurrent.objects.filter(instrument_code__in=codes,source__identifier='SOURCE05',
             source__version='2',side='CLIENT_SELL',price_basis='DIRTY',currency='CNY',face_unit=100).values_list('quote_id',flat=True))
         derived=current_metrics(quote_ids)
@@ -369,15 +372,8 @@ def accepted_input_config(profile, context, *, at):
             freshness.append(_configured_freshness(quote.snapshot.quote_date,at,parameters,'abc_quote'))
         bond_inputs=dict(bond_quote_ids=quote_ids,bond_metric_ids=tuple(r.pk for r in derived.values()),bond_metrics_enabled=True)
     if fund_live_enabled(profile):
-        from pam.accounts.models import Holding
-        from pam.market.models import PurchaseConstraintObservation
-        from pam.market.fund_disclosure_store import current_events
-        held=set(Holding.objects.filter(owner_id=profile.synthetic_owner_id,archived_at=None).values_list('fund__fund_code',flat=True))
-        latest={}
-        for r in PurchaseConstraintObservation.objects.filter(share_code__in=held,currency='CNY').order_by('created_at','snapshot_version'):
-            latest[r.share_code]=r.pk
-        disclosures=[r.pk for r in current_events(at=at)if any(e['share_code']in held for e in r.payload['events'])]
-        bond_inputs.update(constraint_ids=tuple(latest[c]for c in sorted(latest)),fund_disclosure_ids=tuple(disclosures))
+        from pam.calculation.purchase_scope import purchase_input_ids
+        bond_inputs.update(purchase_input_ids(active_accounts, at))
     if not freshness:
         freshness.append(DataEvaluation('MISSING', 'NO_ACCEPTED_OBSERVATION', None))
     state='CONFLICT'if conflict else aggregate_data_status(tuple(DataStatus(r.status)for r in freshness)).value
@@ -404,13 +400,20 @@ def _same_inputs(owner_id, config):
         return False
     run = pointer.assessment.run
     manifest = json.loads(run.input_manifest)
+    from pam.calculation.purchase_scope import POLICY as purchase_scope_policy
+    if manifest.get('purchase_scope_policy') != purchase_scope_policy:
+        return False
     if config.get('financial_state_enabled'):
+        from pam.accounts.monthly_expenses import POLICY as expense_policy
+        if config.get('calculation_closure_enabled') and manifest.get('expense_budget_policy')!=expense_policy:
+            return False
         from pam.calculation.bonds.presentation import POLICY as presentation_policy
-        from pam.calculation.liabilities import POLICY as liability_forecast_policy
+        from pam.calculation.liabilities import COVERAGE_POLICY, POLICY as liability_forecast_policy
         # A code-policy change is not a market/account generation change. Do
         # not let a matching business token preserve a pre-policy output run.
         if (manifest.get('bond_presentation_policy') != presentation_policy or
-                manifest.get('liability_forecast_policy') != liability_forecast_policy):
+                manifest.get('liability_forecast_policy') != liability_forecast_policy or
+                manifest.get('coverage_evidence_policy') != COVERAGE_POLICY):
             return False
     from .collection_scope import enabled
     if enabled():
@@ -774,6 +777,8 @@ def _build_confirmed_handlers(profile,store,owners,*,reference_enrichment=False)
         fund_collector=LiveFundCollectors
     else:fund_collector=ConfirmedFundCollectors
     funds=fund_collector(store,owners,scope_checker=check,clock=timezone.now,reporter=reporter)
+    if fund_collector is not ConfirmedFundCollectors:
+        funds.collection_owner_ids=(profile.synthetic_owner_id,)
     coordinator=SourceCoordinator()
     quote_transport=GenericOfficialSourceTransport(coordinator)
     # The existing Owner-confirmed timezone basis remains the same; the

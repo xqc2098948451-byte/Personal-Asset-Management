@@ -113,3 +113,29 @@ def test_completed_noop_slot_does_not_report_a_source_check():
         at=slot + timedelta(minutes=3),
         run=SimpleNamespace(status='SUCCEEDED', scheduled_slot=slot, finished_at=slot))
     assert (value['phase'], value['status'], value['reason']) == ('WITHIN', 'NOT_DUE', 'NO_ACTIVE_NAV_TARGETS')
+
+
+def test_verified_monthly_coverage_survives_later_empty_windows_but_never_hides_a_failure():
+    old = utc('2026-11-09T18:00:00+08:00')
+    at = utc('2026-11-10T22:30:00+08:00')
+    evidence = {**row(),'lane':'fund-fees','status':'UNCHANGED','scheduled_slot':old,
+                'checked_at':old,'verified_fee_month':'2026-11'}
+    assert day_state(evidence, at=at)['status'] == 'NOT_DUE'
+    assert day_state({**evidence,'verified_fee_month':'2026-10'},at=at)['status'] == 'OVERDUE'
+    failed = SimpleNamespace(status='FAILED',scheduled_slot=utc('2026-11-10T22:00:00+08:00'),finished_at=at)
+    assert day_state(evidence,at=at,run=failed)['status']=='FAILED'
+    failed.status='SKIPPED'
+    assert day_state(evidence,at=at,run=failed)['status']=='NOT_DUE'
+
+
+def test_weekly_consumed_open_day_and_whole_week_closure(monkeypatch):
+    from pam.jobs import weekly_fund_policy as weekly,collection_schedule as schedule
+    monkeypatch.setattr(weekly,'_value',weekly.expected_manifest('2026-11-20T00:00:00+00:00'))
+    at=utc('2026-11-24T22:30:00+08:00')
+    evidence={**row(),'lane':'gold-metadata'}
+    monkeypatch.setattr(schedule,'evaluate_calendar',lambda _,value:SimpleNamespace(status='OPEN' if value==date(2026,11,23) else 'UNKNOWN'))
+    assert day_state(evidence,at=at)['status']=='NOT_DUE'
+    monkeypatch.setattr(schedule,'evaluate_calendar',lambda *_:SimpleNamespace(status='CLOSED'))
+    assert day_state(evidence,at=at)['reason']=='WEEKLY_FUND_NO_OPEN_DAY'
+    monkeypatch.setattr(schedule,'evaluate_calendar',lambda *_:SimpleNamespace(status='UNKNOWN'))
+    assert day_state(evidence,at=at)['reason']=='TODAY_CALENDAR_UNAVAILABLE'

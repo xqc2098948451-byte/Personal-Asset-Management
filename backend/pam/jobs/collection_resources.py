@@ -31,6 +31,11 @@ def limits(lane,slot):
 
 
 def can_start(lane,slot,running):
+    from . import weekly_fund_policy as weekly
+    if weekly.active_at(slot) and lane in ('dividend-nav','dividend-metadata','gold-nav','gold-metadata'):
+        family = lane.split('-')[0]
+        if any(running.get(family+'-'+kind)==slot for kind in ('nav','metadata')):
+            return False
     proposed=limits(lane,slot)
     if proposed is None:return True
     used=0

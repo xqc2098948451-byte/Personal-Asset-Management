@@ -1,3 +1,4 @@
+import pytest
 from datetime import date
 
 
@@ -86,15 +87,56 @@ def test_remaining_budget_keeps_enabled_but_not_executed_open_dates():
 
 
 
-def test_closed_month_end_pending_budget_is_reserved_only_once_across_next_month():
+@pytest.mark.parametrize('enable_simulation',[False,True])
+def test_closed_month_end_pending_budget_is_reserved_only_once_across_next_month(enable_simulation):
     from pam.accounts.dca_schedule import project_budget
     plan=dict(plan_id='p',module='equity',code='x',bucket=None,revisions=[revision(as_of_date='2026-11-30',effective_date='2026-11-30')])
     events=[dict(kind='SIMULATION_PLAN',plan_id='p',plan_revision_id='r1',as_of_date='2026-11-30')]
+    if not enable_simulation:
+        events=[]
     calendar=lambda plan,day:'CLOSED' if day==date(2026,11,30) else 'OPEN'
+    short=project_budget([plan],date(2026,11,30),date(2026,11,30),events,calendar)
+    assert short['months']['2026-11']['remaining_minor']==10000
     budget=project_budget([plan],date(2026,11,30),date(2026,12,31),events,calendar)
     assert budget['months']['2026-11']['remaining_minor']==10000
     assert budget['months']['2026-12']['application_minor']==320000
     assert budget['months']['2026-12']['reserve_minor']==310000
+
+
+@pytest.mark.parametrize('reopen', [False, True])
+def test_disabled_simulation_does_not_remove_real_month_end_accrual(reopen):
+    from pam.accounts.dca_schedule import project_budget
+    plan = dict(plan_id='p', revisions=[revision(as_of_date='2026-11-01', effective_date='2026-11-01')])
+    events = [dict(kind=kind, as_of_date=day, plan_id='p', plan_revision_id='r1') for kind, day in (
+        ('SIMULATION_PLAN', '2026-11-01'), ('SIMULATED_INVESTMENT', '2026-11-01'),
+        ('DISABLE_SIMULATION_PLAN', '2026-11-02'))]
+    if reopen:
+        events.append(dict(kind='SIMULATION_PLAN', as_of_date='2026-11-30', plan_id='p', plan_revision_id='r1'))
+    calendar = lambda plan, day: 'CLOSED' if day == date(2026, 11, 30) else 'OPEN'
+    for end in (date(2026, 11, 30), date(2026, 12, 31)):
+        months = project_budget([plan], date(2026, 11, 30), end, events, calendar)['months']
+        assert months['2026-11']['remaining_minor'] == 10000
+        if end.month == 12:
+            assert months['2026-12']['application_minor'] == 320000
+            assert months['2026-12']['reserve_minor'] == 310000
+
+
+def test_reopened_simulation_debits_only_its_recorded_natural_dates():
+    from pam.accounts.dca_schedule import project_budget, source_label
+    revision_id = '00000000-0000-4000-8000-000000000001'
+    plan = dict(plan_id='p', revisions=[revision(revision_id=revision_id, as_of_date='2026-11-01', effective_date='2026-11-01')])
+    events = [dict(kind=kind, as_of_date=day, plan_id='p', plan_revision_id=revision_id) for kind, day in (
+        ('SIMULATION_PLAN', '2026-11-01'), ('SIMULATED_INVESTMENT', '2026-11-01'),
+        ('DISABLE_SIMULATION_PLAN', '2026-11-02'), ('SIMULATION_PLAN', '2026-12-01'))]
+    # The December debit covers December 1. The November 30 holiday accrual was
+    # formed while simulation was off and still needs cash on the same open day.
+    label = source_label(dict(origins=[dict(revision_id=revision_id, date='2026-12-01', amount_minor=10000)]))
+    events.append(dict(kind='SIMULATED_INVESTMENT', as_of_date='2026-12-01', plan_id='p',
+                       plan_revision_id=revision_id, label=label, amount_minor=10000))
+    months = project_budget([plan], date(2026, 12, 1), date(2026, 12, 31), events,
+                            lambda plan, day: 'CLOSED' if day == date(2026, 11, 30) else 'OPEN')['months']
+    assert months['2026-12']['application_minor'] == 320000
+    assert months['2026-12']['remaining_minor'] == 310000
 
 
 def test_combined_application_selects_official_fee_tier_from_gross_before_discount():

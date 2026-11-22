@@ -4,7 +4,7 @@ from .scheduler import _check_context, JobRun, JobOutcome
 from .market_refresh import MarketJobFailure
 
 
-def dividend_nav_handler(profile):
+def dividend_nav_handler(profile, *, metadata=False):
     def run(context):
         from pam.market.evidence import BodyStore
         from pam.market.dividend_live_nav import new_codes
@@ -24,11 +24,18 @@ def dividend_nav_handler(profile):
         if not root.is_dir() or root.is_symlink():
             raise ValueError('DIVIDEND_NAV_BODY_ROOT')
         slot = JobRun.objects.get(pk=context.ref.run_id).scheduled_slot
-        from pam.market.nav_collection_scope import active_nav_codes, record_scope
+        from pam.market.nav_collection_scope import collection_nav_codes, scheduled_nav_codes, record_scope
+        from . import weekly_fund_policy as weekly
+        work = 'metadata' if metadata else 'nav' if weekly.active_at(slot) else 'legacy'
+        targets = None
+        if not metadata:
+            targets = (scheduled_nav_codes(context,owner_ids=(profile.synthetic_owner_id,),slot=slot)
+                       if work=='nav' else collection_nav_codes(owner_ids=(profile.synthetic_owner_id,),at=slot))
         result = run_collection(slot=slot, codes=new_codes(), store=BodyStore(root),
-                                owners=OwnerRegistry(), guard=guard, write_guard=writing, selected_codes=active_nav_codes())
+                                owners=OwnerRegistry(), guard=guard, write_guard=writing, selected_codes=targets, work=work)
         guard()
-        record_scope(context, targets=result['targets'], profiles=result['profiles'], accepted=result['accepted'])
+        if not metadata:
+            record_scope(context, targets=result['targets'], profiles=result['profiles'], accepted=result['accepted'])
         if result['failed']:
             raise MarketJobFailure('SOURCE_FAILED')
         return JobOutcome(True, latest_source_as_of=result['newest'],

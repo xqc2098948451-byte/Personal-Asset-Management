@@ -2,15 +2,15 @@
 from datetime import date, timedelta
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 
-from pam.core.values import DecimalValue
-from .funds import MONEY, business_date, digest, exact_keys, number
+from pam.core.values import INT64_MAX, DecimalValue
+from .funds import MONEY, business_date, digest, encoded, exact_keys, number, scaled
 from .errors import ConfirmationError
 from .dca_confirmation import RULE_VERSION, expected_confirmation, waiting_open_days
 
 POLICY = 'monthly-fund-check-v1'
 
 
-def reported_values(value, total_cost):
+def normalize_report_and_cost(value):
     exact_keys(value, ('market_value', 'unrealized_pl', 'nav_date'))
     market = number(value['market_value'], MONEY)
     profit = value['unrealized_pl']
@@ -19,12 +19,22 @@ def reported_values(value, total_cost):
         raise ConfirmationError('INVALID_REPORTED_FUND_VALUE')
     try:
         parsed = DecimalValue(profit['value'], MONEY)
-        if Decimal(market['value']) - parsed.value != Decimal(total_cost['value']):
-            raise ValueError()
     except (ValueError, TypeError, ArithmeticError):
-        raise ConfirmationError('REPORTED_FUND_COST_MISMATCH') from None
+        raise ConfirmationError('INVALID_REPORTED_FUND_VALUE') from None
+    cost_minor = scaled(market, MONEY) - parsed.to_scaled().integer
+    if not 0 <= cost_minor <= INT64_MAX:
+        raise ConfirmationError('DERIVED_FUND_COST_OUT_OF_RANGE')
+    cost = encoded(cost_minor, MONEY)
     nav_date = business_date(value['nav_date']) if value['nav_date'] is not None else None
-    return dict(market_value=market, unrealized_pl=dict(value=parsed.canonical, unit='CNY', scale=2), nav_date=nav_date)
+    report = dict(market_value=market, unrealized_pl=dict(value=parsed.canonical, unit='CNY', scale=2), nav_date=nav_date)
+    return report, cost
+
+
+def reported_values(value, total_cost):
+    report, derived_cost = normalize_report_and_cost(value)
+    if number(total_cost, MONEY) != derived_cost:
+        raise ConfirmationError('REPORTED_FUND_COST_MISMATCH')
+    return report
 
 
 def fixed(value, places=2):
@@ -130,22 +140,21 @@ def actual_values(revision, report):
     return actual
 
 
-def capture_check(revision, baseline, report):
-    """Called inside the accepted-confirmation transaction; never updates old facts."""
-    from .models import DCAPlanRevision, FundCalculationCheck
-    holding = revision.holding
-    actual = actual_values(revision, report)
-    report_date = date.fromisoformat(report['nav_date']) if report and report['nav_date'] else None
-    if baseline is None or baseline.as_of_date >= revision.as_of_date or baseline.pending_kind != 'NONE':
-        prediction = dict(policy=POLICY, expected=dict.fromkeys(actual), reasons=['BASELINE_MISSING_OR_UNRESOLVED'], applications=[])
+CHECK_FIELDS = ('units', 'total_cost', 'market_value', 'unrealized_pl', 'unrealized_return')
+
+
+def predict_check(holding, baseline, end, report_date, captured_at, generation):
+    from .models import DCAPlanRevision
+    if baseline is None or baseline.as_of_date >= end or baseline.pending_kind != 'NONE':
+        prediction = dict(policy=POLICY, expected=dict.fromkeys(CHECK_FIELDS), reasons=['BASELINE_MISSING_OR_UNRESOLVED'], applications=[])
     else:
         history = list(DCAPlanRevision.objects.filter(plan__owner=holding.owner, plan__fund=holding.fund,
-            plan__module=holding.module, confirmation__published_generation__lt=revision.confirmation.published_generation)
+            plan__module=holding.module, as_of_date__lte=end, confirmation__published_generation__lte=generation)
             .select_related('confirmation').order_by('confirmation__published_generation')[:4097])
         applications, day, unknown_calendar = [], baseline.as_of_date, False
         if len(history) > 4096:
             unknown_calendar = True
-        elif history and (revision.as_of_date - day).days <= 366:
+        elif history and (end - day).days <= 366:
             from pam.market.trading_calendars import evaluate_dca_subscription
             earliest = min(max(row.as_of_date, row.effective_date) for row in history)
             # Carry applications whose confirmation falls after the baseline,
@@ -166,7 +175,7 @@ def capture_check(revision, baseline, report):
             if remaining and day >= earliest:
                 unknown_calendar = True
             from .dca_schedule import project_schedule, revision_fact
-            schedule=project_schedule([revision_fact(row) for row in history],day+timedelta(days=1),revision.as_of_date,
+            schedule=project_schedule([revision_fact(row) for row in history],day+timedelta(days=1),end,
                 lambda on:evaluate_dca_subscription(holding.module,holding.fund.fund_code,holding.bucket,on).status)
             unknown_calendar=unknown_calendar or schedule['state']=='UNKNOWN'
             for item in schedule['applications']:
@@ -177,16 +186,27 @@ def capture_check(revision, baseline, report):
         # Each application keeps its selected revision's fee. Later channel or
         # fee edits never retrospectively price a previous month's applications.
         prediction = forecast(module=holding.module, code=holding.fund.fund_code, bucket=holding.bucket,
-            start=baseline.as_of_date, end=revision.as_of_date, units=Decimal(baseline.units_scaled) / 10**6,
+            start=baseline.as_of_date, end=end, units=Decimal(baseline.units_scaled) / 10**6,
             cost=Decimal(baseline.total_cost_minor) / 100, applications=applications,
             navs=_captured_navs(holding.fund.fund_code, min([baseline.as_of_date] + [date.fromisoformat(row['date']) for row in applications]),
-                revision.as_of_date, revision.created_at),
+                end, captured_at),
             fee=None, valuation_date=report_date)
         prediction['baseline_revision_id'] = str(baseline.pk)
         if unknown_calendar:
             prediction['reasons'].append('APPLICATION_CALENDAR_UNKNOWN')
-            prediction['expected'] = dict.fromkeys(actual)
-    if revision.pending_kind != 'NONE':
+            prediction['expected'] = dict.fromkeys(CHECK_FIELDS)
+    return prediction
+
+
+def capture_check(revision, baseline, report, *, dated=None):
+    """Only accepted holding revisions can establish a new valuation baseline."""
+    from .models import FundCalculationCheck
+    holding = revision.holding
+    actual = actual_values(revision, report)
+    report_date = date.fromisoformat(report['nav_date']) if report and report['nav_date'] else None
+    prediction = dated['prediction'] if dated else predict_check(holding, baseline, revision.as_of_date,
+        report_date, revision.created_at, revision.confirmation.published_generation - 1)
+    if revision.pending_kind != 'NONE' and not dated:
         # Reported totals may include pending cost or unresolved ownership.
         # Preserve them, but never compare them with a settled-only forecast.
         prediction['reasons'].append('REPORTED_PENDING_BASIS_UNRESOLVED')
@@ -197,18 +217,28 @@ def capture_check(revision, baseline, report):
         baseline_revision_id=str(baseline.pk) if baseline else None, holding_revision_id=str(revision.pk),
         reported=report, prediction=prediction, comparison=comparison,
         timing_status='SINGLE_APPLICATION_CONFIRMATION_DATES_REQUIRED')
+    if dated:
+        payload['date_basis'] = dated['date_basis']
+        payload['date_basis_hash'] = digest(dict(**dated['date_basis'], prediction=prediction))
     return FundCalculationCheck.objects.create(holding_revision=revision, payload=payload, payload_hash=digest(payload),
         created_at=revision.created_at)
 
 
 def _captured_navs(code, start, end, captured_at):
-    from pam.market.confirmed_funds import resolve_confirmed_nav_contract
+    from pam.market import dividend_live_nav, gold_nav
+    from pam.market.fund_live_nav import resolve_live_nav_contract
     from pam.market.models import Observation
     try:
-        contract = resolve_confirmed_nav_contract(code)
+        contract = resolve_live_nav_contract(code)
     except ValueError:
-        return {}
+        if code in dividend_live_nav.new_codes():
+            contract = dividend_live_nav.resolve_contract(code)
+        elif code in gold_nav.new_codes():
+            contract = gold_nav.resolve_contract(code)
+        else:
+            return {}
     rows = list(Observation.objects.filter(kind='nav', semantic_key=contract.key,
+        source__identifier=contract.spec.identifier, source__version=contract.spec.version,
         as_of_date__gte=start, as_of_date__lte=end, created_at__lte=captured_at)
         .order_by('as_of_date', 'nav_revision', 'created_at', 'id')[:4097])
     if len(rows) > 4096:

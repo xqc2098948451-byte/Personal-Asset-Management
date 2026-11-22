@@ -238,6 +238,7 @@ def test_full_fee_recovery_survives_next_running_round_but_new_failure_remains(s
         calls.append((at,read_progress))
         return dict(status='HEALTHY',reason=None) if at==recovered.finished_at else dict(
             status='PARTIAL',reason='EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE')
+    monkeypatch.setattr(collection_lane_health, '_first_possible_fund_fee_recovery', lambda: recovered.finished_at)
     monkeypatch.setattr(fund_product_summary_health,'product_summary_health',coverage)
     monkeypatch.setattr(dividend_data_store,'current_fee_payloads',lambda *_:{str(i):{'comprehensive_rate':'0.50'} for i in range(149)})
     monkeypatch.setattr(collection_lane_health,'_dividend_fee_month_complete',lambda current,at,read_progress=True,**kwargs:
@@ -301,3 +302,92 @@ def test_forward_unchanged_document_is_uncertain_share_recovery_not_continuing_f
     row=read_lanes(SimpleNamespace(data_root=tmp_path),reports={},at=next_slot+timedelta(minutes=1))[0]
     assert row['status']=='FAILED' and row['today']['unresolved']['scheduled_slot']==next_slot
     assert row['today']['unresolved'].get('recovery_status') is None
+
+
+def test_announcement_groups_use_only_their_own_receipts_and_business_dates(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from pam.market import announcement_checks as checks
+    at = datetime(2026,11,23,12,tzinfo=timezone.utc)
+    monkeypatch.setattr(checks,'share_scope',lambda group: {'A':{}} if group=='SP500' else {'C':{}})
+    receipts = {'A': dict(result='UNCHANGED_RECONFIRMED', date='2026-11-01', identity='fact-a', state='OPEN',
+                           checked_at=at, reason=None),
+                'C': dict(result='FAILED', date=None, identity=None,state=None,checked_at=at-timedelta(minutes=2),
+                          reason='EID_NOTICE_FAILED')}
+    first, second = [checks.group_state(group,receipts,at) for group in ('SP500','NASDAQ100')]
+    assert (first['status'],first['business_date'],first['checked_at']) == ('UNCHANGED','2026-11-01',at)
+    assert (second['status'],second['business_date'],second['checked_at']) == ('FAILED',None,at-timedelta(minutes=2))
+    assert checks.group_state('SP500',{},at)['status'] == 'UNKNOWN'
+    assert checks.usable(receipts,'A','fact-a',at)
+    assert not checks.usable(receipts,'A','fact-a',at+timedelta(days=1))
+    assert not checks.usable(receipts,'A','old-fact',at) and not checks.usable(receipts,'C','fact-a',at)
+
+
+def test_running_partial_round_only_replaces_its_own_share_check(strategy_disk,monkeypatch):
+    from datetime import datetime,timedelta,timezone
+    from pam.jobs.models import JobDefinition,JobRun,JobBatch
+    from pam.market import announcement_checks as checks
+    at=datetime(2026,11,23,11,tzinfo=timezone.utc)
+    monkeypatch.setattr(checks,'share_scope',lambda: {'A':{},'B':{}})
+    definition=JobDefinition.objects.create(job_key='purchase-constraint-refresh',handler_key='purchase-constraint-refresh',
+                                            start_at=at,interval_seconds=3600)
+    earlier=JobRun.objects.create(definition=definition,scheduled_slot=at,started_at=at,config_version=1,status='SUCCEEDED')
+    current=JobRun.objects.create(definition=definition,scheduled_slot=at+timedelta(hours=1),
+                                  started_at=at+timedelta(hours=1),config_version=1,status='RUNNING')
+    def receipt(run,code,status):
+        stamp=run.scheduled_slot+timedelta(minutes=1)
+        item=dict(result=status,identity=code,state='OPEN',date='2026-11-01',reason=None)
+        JobBatch.objects.create(run=run,batch_key=checks.PREFIX+code,
+            checkpoint=dict(shares={code:item},checked_at=stamp.isoformat()),result={},committed_at=stamp)
+    for code in ('A','B'):
+        receipt(earlier,code,'UNCHANGED_RECONFIRMED')
+    middle=current.scheduled_slot
+    assert checks.usable(checks.latest(middle),'A','A',middle)
+    receipt(current,'A','FAILED')
+    after=middle+timedelta(minutes=2)
+    evidence=checks.latest(after)
+    assert not checks.usable(evidence,'A','A',after) and checks.usable(evidence,'B','B',after)
+    assert checks.for_run(current,after).keys()=={'A'}
+
+
+def test_unknown_gold_calendar_and_unmapped_demand_do_not_hide_index_failure(strategy_disk,tmp_path,monkeypatch):
+    from datetime import datetime,timedelta,timezone
+    from pam.jobs import collection_scope
+    from pam.jobs.models import JobDefinition,JobRun,JobBatch
+    from pam.api import collection_lane_health as health
+    at=datetime(2026,11,23,11,tzinfo=timezone.utc)
+    lanes={'fund-nav-refresh':'fund-nav','gold-nav-refresh':'gold-nav'}
+    monkeypatch.setattr(collection_scope,'enabled',lambda *_:True)
+    monkeypatch.setattr(collection_scope,'active_lanes',lambda:lanes)
+    for key,lane in lanes.items():
+        definition=JobDefinition.objects.create(job_key=key,handler_key=key,start_at=at,interval_seconds=3600)
+        gold = lane=='gold-nav'
+        run=JobRun.objects.create(definition=definition,scheduled_slot=at,started_at=at,finished_at=at+timedelta(minutes=1),
+            config_version=1,status='SUCCEEDED' if gold else 'FAILED',error_category='' if gold else 'SOURCE_FAILED')
+        JobBatch.objects.create(run=run,batch_key='scheduled-nav-demand',result={},committed_at=at,
+            checkpoint=dict(unmapped=0 if gold else 2,calendar_unknown=1 if gold else 0,closed=0))
+        if gold:
+            JobBatch.objects.create(run=run,batch_key='scheduled-nav-scope',result={},committed_at=at,
+                checkpoint=dict(target_count=0,profile_count=0,accepted_count=0))
+    rows={r['lane']:r for r in health.read_lanes(SimpleNamespace(data_root=tmp_path),reports={},at=at+timedelta(minutes=2))}
+    assert rows['fund-nav']['status']=='FAILED'
+    assert rows['gold-nav']['reason']=='NAV_CALENDAR_UNKNOWN'
+    assert rows['nav-unmapped']['reason']=='NAV_SOURCE_UNMAPPED'
+
+def test_fee_recovery_skips_rounds_before_any_possible_full_coverage(strategy_disk, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from pam.api import collection_lane_health, fund_product_summary_health
+    from pam.jobs.models import JobDefinition, JobRun
+
+    at = datetime(2026, 11, 10, 10, tzinfo=timezone.utc)
+    job = JobDefinition.objects.create(job_key='fund-product-summary-refresh', handler_key='fund-product-summary-refresh',
+                                       start_at=at, interval_seconds=3600)
+    fault = JobRun.objects.create(definition=job, scheduled_slot=at, config_version=1, status='FAILED',
+                                  started_at=at, finished_at=at, error_category='SOURCE_FETCH_FAILED')
+    for hour in range(1, 5):
+        slot = at + timedelta(hours=hour)
+        JobRun.objects.create(definition=job, scheduled_slot=slot, config_version=1, status='SUCCEEDED',
+                              started_at=slot, finished_at=slot + timedelta(minutes=1))
+    def cannot_recover(**kwargs):
+        pytest.fail('Repeated full historical check without any stored successful fund summaries')
+    monkeypatch.setattr(fund_product_summary_health, 'product_summary_health', cannot_recover)
+    assert collection_lane_health._fee_recovery('fund-fees', JobRun.objects.filter(definition=job), fault) == (None, None)

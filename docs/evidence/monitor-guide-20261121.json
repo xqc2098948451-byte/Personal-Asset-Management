@@ -1,0 +1,54 @@
+{
+  "scope": "系统监控的运行诊断",
+  "baseline": "5c45f6a1dc85f982860004ec3fef9ccf1e48c55f",
+  "implementation": "VERIFIED",
+  "trial_release": {
+    "status": "DEPLOYED",
+    "source": "097a1ddda47ea7597c5950981d722c66ad9c6a0b",
+    "at": "2026-11-21T04:58:56.861802+00:00",
+    "public_checked_at": "2026-11-21T05:04:28.011755+00:00",
+    "ui_root": "/home/pamtest/pam-wu040/releases/ui-diagnostic-guide-097a1ddda47ea759",
+    "plan_sha256": "0293f80150e7afba3af52c22c6a656e3de376d201d18259649666bdb602f6ca3",
+    "stage_receipt_sha256": "5e14740a567543f33f95e8389add2bbacf910119a842df0f72d19e6e8151ec69",
+    "apply_receipt_sha256": "41fce08987ae81bb3744efbab32a1405eb2c15761e1e50bb5abc388198d58840",
+    "public_receipt_sha256": "2e727754c130bd9de85525c1ea3bf13603810c9ef5d2a94995d3d09eedac96ce",
+    "current_assets": {
+      "assets/index-BFeYeSN3.css": "967bfe3ad120603b71a32349263a3acba36905688a4b2faee3102f63274381a0",
+      "assets/index-Br7He8JM.js": "d17c9ad526db470e5ad631ac0d77bea46ec197c186d450ca3e0119b68a128fc5",
+      "index.html": "375228d810739ad32e12094ca6b6ead9c10750572000c49160501ccaa839fa30"
+    },
+    "public_routes_checked": 22,
+    "backend_roles": 8,
+    "backend_services_restarted": 0,
+    "scheduler_lease_generation": 146
+  },
+  "changes": [
+    "服务状态、定投申请与持仓核对、备份与恢复、待办事项分栏。",
+    "待办按独立缺项展示，保留规则版本、适用范围、原因、最近业务日期和风险评估时间。",
+    "资料缺失或过期时保留待核实提示；已停用项目放在末尾。"
+  ],
+  "verification": {
+    "settings_vitest": 123,
+    "playwright": 13,
+    "vue_tsc": "PASS",
+    "eslint": "PASS",
+    "public_browser": {
+      "widths": [
+        971,
+        390,
+        320
+      ],
+      "api_data": "隔离会话及业务样本；真实公网入口、脚本和样式逐份校验。",
+      "cases": [
+        "四页签单选与键盘切换",
+        "两项申购缺项相邻，规则去重并保留详情",
+        "业务日期与风险评估时间分别核对",
+        "异常抽屉关闭后恢复焦点",
+        "风险接口失败时标注清单不完整",
+        "页面宽度与视口一致"
+      ],
+      "page_errors": 0,
+      "receipt_sha256": "fab245e284dca8592478aae985512ea80217cb25c9c9188ebbc2f907fe422b29"
+    }
+  }
+}

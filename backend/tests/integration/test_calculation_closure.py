@@ -54,7 +54,7 @@ def test_pre_closure_capture_keeps_historical_semantics(publication_env):
     assert computed['allocation.pending_cash'].value == Decimal('1000')
 
 
-def test_capture_detects_unassociated_purchase_under_later_unchanged_revision(
+def test_capture_detects_unassociated_purchase_under_later_unchanged_revision(normal_dca_evidence,
         strategy_owner, strategy_browser, strategy_disk, django_db_blocker):
     from datetime import date, timedelta
     from pam.accounts.cashflow import record_cashflow
@@ -112,7 +112,7 @@ def test_capture_detects_unassociated_purchase_under_later_unchanged_revision(
         validate_personal_closure(tables)
 
 
-def liability_capture(e, *, cash, fixed, salary=None, reconciled_balance=None, all_assets=True):
+def liability_capture(e, *, include_bonds=False, cash, fixed, salary=None, reconciled_balance=None, all_assets=True):
     from django.contrib.auth import get_user_model
     from pam.accounts.cashflow import record_cashflow
     from pam.accounts.financial_state import save_financial_state
@@ -145,7 +145,7 @@ def liability_capture(e, *, cash, fixed, salary=None, reconciled_balance=None, a
         record('SALARY', salary)
     if reconciled_balance is not None:
         record('BALANCE_CHECK', reconciled_balance, key='coverage-after-salary')
-    save_financial_state(owner, state(as_of=NOW.date().isoformat(), include_bonds=False,
+    save_financial_state(owner, state(as_of=NOW.date().isoformat(), include_bonds=include_bonds,
         salary_minor=10000 if salary else 0, salary_day=12, salary_balance_month='2026-10',
         monthly_dca_minor=0, remaining_dca_minor=0, remaining_dca_month='2026-10',
         liabilities=[debt(first_due='2026-10-13', payment_minor=15000, count=1)]),
@@ -262,3 +262,113 @@ def test_archived_settlements_keep_cash_ready_and_replay_without_orm(
             altered[name]['rows'][row][altered[name]['columns'].index(field)] = value
             with pytest.raises(RestoreInvalid, match='cashflow calculation closure differs'):
                 validate_personal_closure(altered)
+
+
+@pytest.mark.parametrize('ref_limit', [1024, 12])
+def test_long_cash_ledger_captures_and_publishes_bounded_references(publication_env, monkeypatch, ref_limit):
+    from pam.calculation import inputs
+    monkeypatch.setattr(inputs, 'MAX_REFERENCES', ref_limit)
+    from pam.accounts.models import CashflowEvent
+    from pam.core.transactions import read_generation, run_short_write
+    from pam.core.models import SystemState
+    from pam.calculation.publication import calculate, publish
+    env = publication_env
+    generation = read_generation()
+    def seed():
+        for i in range(1, 1026):
+            CashflowEvent.objects.create(id=uuid4(), owner=env['owner'], kind='BASELINE' if i == 1 else 'INCOME',
+                as_of_date=NOW.date(), amount_minor=100, idempotency_key='long-ledger-' + str(i),
+                request_hash='a' * 64, published_generation=generation + i, created_at=NOW)
+        SystemState.objects.update(data_generation=generation + 1025)
+    run_short_write(seed)
+    captured = capture(env, calculation_closure_enabled=True)
+    manifest = json.loads(captured.manifest)
+    assert len(manifest['cashflow']['events']) == 1025
+    assert manifest['cashflow_checkpoint']['prefix_count'] > 900
+    if ref_limit == 12:
+        assert manifest['cashflow_checkpoint']['schema'] == 'cashflow-prefix-v2'
+        assert len(json.loads(captured.context_manifest)['account_revision_refs']) <= ref_limit
+    assert len(json.loads(captured.context_manifest)['account_revision_refs']) < 150
+    computed = calculate(captured)
+    assert dict(computed.metrics)['cashflow.balance'].value == Decimal('1025')
+    assert publish(computed, owners=env['owners']).assessment_id
+    from django.db import connection
+    from pam.backup import split_contract
+    from pam.backup.calculation_closure import validate_personal_closure
+    with sqlite3.connect(connection.settings_dict['NAME'], uri=True) as database:
+        validate_personal_closure(split_contract.projection(database))
+
+@pytest.mark.parametrize('all_assets,expected', [(True, 'READY'), (False, 'UNKNOWN')])
+def test_no_bond_flows_need_positive_confirmation(publication_env, all_assets, expected):
+    from pam.calculation.publication import calculate
+    captured = liability_capture(publication_env, cash='180', fixed=0, all_assets=all_assets, include_bonds=True)
+    forecast = json.loads(calculate(captured).financial_manifest)
+    assert forecast['state'] == expected
+    if expected == 'UNKNOWN':
+        assert forecast['reason'] == 'BUDGET_CASH_OR_BOND_INPUT_UNSET'
+
+
+def test_coverage_reads_last_bond_confirmation_available_on_valuation_date_and_replays_v1(publication_env, monkeypatch):
+    from datetime import timedelta
+    from django.db import connection
+    from pam.accounts.models import AccountConfirmation
+    from pam.backup import split_contract
+    from pam.calculation import inputs, liabilities
+    from pam.calculation.publication import calculate, publish, CurrentAssessmentView
+    from pam.core.transactions import bump_generation, run_short_write
+    from pam.core.values import utc_now
+
+    initial = liability_capture(publication_env, cash='180', fixed=0, all_assets=False, include_bonds=True)
+    owner = initial.owner
+    env = dict(publication_env, owner=owner)
+    day, cutoff = initial.valuation_date, utc_now()
+    options = dict(financial_state_enabled=True, calculation_closure_enabled=True, valuation_at=cutoff)
+
+    def confirm(key, business_day, confirmed_at):
+        return run_short_write(lambda: AccountConfirmation.objects.create(owner=owner, module='bond',
+            period=business_day.strftime('%Y-%m'), as_of_date=business_day, confirmed_at=confirmed_at,
+            source_kind='USER_MANUAL', content_hash='1'*64, preview_id=uuid4(), idempotency_key=key,
+            request_hash='2'*64, published_generation=bump_generation(), purpose='MANUAL_CONFIRMATION_V1'))
+
+    def publish_read(captured):
+        publish(calculate(captured), owners=env['owners'])
+        return CurrentAssessmentView(owner.pk).get()['financial']
+
+    future = confirm('future-empty-bonds', day + timedelta(days=2), cutoff)
+    # Construct the original V1 capture with its unbounded latest-confirmation lookup.
+    select = inputs.confirmation_inputs
+    with monkeypatch.context() as predecessor:
+        predecessor.setattr(liabilities, 'COVERAGE_POLICY', liabilities.PREVIOUS_COVERAGE_POLICY)
+        predecessor.setattr(inputs, 'confirmation_inputs', lambda owner_id, **kwargs: select(owner_id))
+        old = capture(env, **options)
+    assert str(future.pk) in old.manifest
+    frozen = calculate(old).financial_manifest
+    assert publish_read(old)['state'] == 'READY'
+    from pam.jobs.trial_runtime import _same_inputs
+    assert not _same_inputs(owner.pk, options)
+    new = capture(env, **options)
+    assert publish_read(new)['reason'] == 'BUDGET_CASH_OR_BOND_INPUT_UNSET'
+    assert not any(c['module'] == 'bond' for c in json.loads(new.manifest)['confirmations'])
+
+    # A newer business date and a newer observation time must both leave
+    # the earlier eligible confirmation selected. The exact boundary is inclusive.
+    valid = confirm('valid-empty-bonds', day, cutoff)
+    confirm('future-date-again', day + timedelta(days=1), cutoff)
+    confirm('too-late-to-see', day, cutoff + timedelta(seconds=1))
+    latest = capture(env, **options)
+    evidence = [c for c in json.loads(latest.manifest)['confirmations'] if c['module'] == 'bond']
+    assert [c['id'] for c in evidence] == [str(valid.pk)]
+    assert publish_read(latest)['state'] == 'READY'
+    assert calculate(old).financial_manifest == frozen
+    with sqlite3.connect(connection.settings_dict['NAME'], uri=True) as database:
+        tables = split_contract.projection(database)
+    from pam.backup.financial_state import validate_financial_state
+    from pam.backup.restore import RestoreInvalid
+    captures = tables['calculation_inputcapture']
+    identity, body = (captures['columns'].index(key) for key in ('id', 'manifest'))
+    row = next(row for row in captures['rows'] if row[identity] == latest.pk.hex)
+    modified = json.loads(row[body])
+    next(c for c in modified['confirmations'] if c['module'] == 'bond')['id'] = str(future.pk)
+    row[body] = json.dumps(modified)
+    with pytest.raises(RestoreInvalid, match='financial state closure'):
+        validate_financial_state(tables)

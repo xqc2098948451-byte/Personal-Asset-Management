@@ -1,6 +1,6 @@
 """CNY asset totals, with monthly fixed expenses recorded separately."""
 
-from dataclasses import dataclass, replace
+from dataclasses import InitVar, dataclass, replace
 from decimal import Decimal, DecimalException
 
 from pam.core.references import EntityRef, RevisionRef, SourceRef
@@ -44,8 +44,9 @@ class ValuedPosition:
     unavailable_reason: Reason | None = None
     in_transit: InTransitInput | None = None
     calculation_context_hash: str | None = None
+    fund_input: InitVar[FundValuation | None] = None
 
-    def __post_init__(self):
+    def __post_init__(self, fund_input):
         if not isinstance(self.revision_ref, RevisionRef) or self.asset_class not in ASSET_CLASSES:
             raise ValueError("Typed revision and asset class required.")
         if self.value is not None:
@@ -63,7 +64,8 @@ class ValuedPosition:
             raise ValueError("Equity bucket must match actual asset class.")
         if self.asset_class == "cash":
             if (self.cash_kind not in ("EMERGENCY", "INVESTMENT", "PENDING_ALLOCATION", "FIXED_EXPENSE", "PENDING_INVESTMENT")
-                    or self.revision_ref.entity_type not in ("cash_position_revision", "cashflow_event_revision")
+                    or (self.revision_ref.entity_type not in ("cash_position_revision", "cashflow_event_revision")
+                        and not (self.cash_kind=="FIXED_EXPENSE" and self.revision_ref.entity_type=="financial_state_revision"))
                     or self.cash_kind == "PENDING_INVESTMENT" and self.revision_ref.entity_type != "cashflow_event_revision"):
                 raise ValueError("Cash kind and cash revision required.")
         elif self.cash_kind is not None or self.intended_asset is not None:
@@ -77,7 +79,13 @@ class ValuedPosition:
         own_dates = [d for d in self.input_dates if d.kind == "account" and d.reference == self.revision_ref]
         if not own_dates:
             raise ValueError("Own account fact date is required.")
-        if self.reliable and self.value is not None and self.asset_class != "cash":
+        confirmed_empty = (
+            fund_input is not None and fund_input.inputs.holding_revision_ref == self.revision_ref
+            and fund_input.inputs.asset_class == self.asset_class and self.asset_class in ("equity", "gold")
+            and fund_input.inputs.settled_units == 0 and fund_input.inputs.in_transit is None
+            and self.in_transit is None and self.value == 0 and self.revision_ref in self.provenance
+        )
+        if self.reliable and self.value is not None and self.asset_class != "cash" and not confirmed_empty:
             if not any(d.reference.entity_type.endswith("_observation") for d in self.input_dates):
                 raise ValueError("Reliable invested value requires market observation date.")
             if not any(isinstance(r, SourceRef) and r.entity_type == "market_source" for r in self.provenance):
@@ -95,7 +103,7 @@ class ValuedPosition:
         return cls(item.holding_revision_ref, item.asset_class, metric.value, metric.unit,
                    metric.input_dates, metric.provenance, fund.aggregate_eligible,
                    item.equity_bucket, None, None, fund.aggregate_reason, item.in_transit,
-                   metric.context.input_hash)
+                   metric.context.input_hash, fund_input=fund)
 
 
 @dataclass(frozen=True)

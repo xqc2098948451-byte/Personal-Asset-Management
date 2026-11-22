@@ -53,6 +53,20 @@ describe('shared immutable read lifecycle and DTO boundary', () => {
     expect(result.points[11]!.dataDate).toBe('2026-10-31')
     expect(result.points[11]!.strategyId).toBe('ec2e96e1-4503-5e47-b6db-b3f43e40df28')
   })
+  it('reads beyond the first index page for inception and starts at the earliest actual month', async () => {
+    const index = clone(wire.history.list)
+    const snapshot = index.data.find(item => item.artifact_kind === 'SNAPSHOT')!
+    const report = index.data.find(item => item.artifact_kind === 'REPORT')!
+    const earlier = { ...snapshot, period: '2025-08', artifact_id: '33da11ba-309c-498a-9d12-857c75e410e1' }
+    const transport = fixtureTransport({
+      '/api/v1/history/?limit=100&offset=0': { ...index, data: [snapshot, ...Array(99).fill(report)], pagination: { limit: 100, offset: 0, count: 101 } },
+      '/api/v1/history/?limit=100&offset=100': { ...index, data: [earlier], pagination: { limit: 100, offset: 100, count: 101 } },
+    })
+    const result = await loadMonthly(transport, 'all')
+    expect(result.points).toHaveLength(15)
+    expect(result.points[0]!.period).toBe('2025-08')
+    expect(result.points.at(-1)!.period).toBe('2026-10')
+  })
   it('preserves historical stale/conflict/coverage evidence even when publication exists', async () => {
     const detail = clone(wire.history.snapshot_original)
     detail.data.effective.data_status = 'CONFLICT'; detail.data.effective.coverage_status = 'INCOMPLETE'

@@ -1,0 +1,101 @@
+{
+  "release": "26d4afbefe9eb97d",
+  "source_commit": "9449a8a9a6cfb7b737ace8badcacaabdb7d41708",
+  "environment": "isolated_linux_trial",
+  "production": false,
+  "deployed_at": "2026-11-19T00:50:53.823161+00:00",
+  "plan_sha256": "b280dfc88012aec2d0fad63e330965c454ab60c17394c30625f955f1c9791edd",
+  "staged_receipt_sha256": "44a90fc8b974b01a649dbb9cad925dd53070d20f0d8df0eeee8f93d3271c28f3",
+  "apply_receipt_sha256": "78d5ccf9b10ae0d64d01057e9b300f5dd253f69ec1796c4107bf07644df0f5e2",
+  "verification": {
+    "work_plan": "docs/superpowers/plans/2026-11-19-asset-workspace-alignment.md",
+    "targeted_runs": {
+      "history": 67,
+      "dca_and_liability": 37,
+      "finance_api_boundary": 5,
+      "frontend_finance_cash_overview_history_reads": 110,
+      "frontend_strategy_income": 19,
+      "playwright": 20
+    },
+    "suite_counts_are_per_run": true,
+    "isolated_database": "PostgreSQL 16"
+  },
+  "live": {
+    "role_manifest_sha256": {
+      "backup": "f6c1f9659df46ce6bd62283782afcbf890d71cd29caec65b67bf01edd228e1bd",
+      "backup_dependency": "7b9b85e412e9ba8bbe3eb702288b642af75be489c1aca98aa473aece7b045235",
+      "backup_finish": "f32474013ca9c32f6063aac389bd592d9e74aacbb43123fddab92fa9d637c250",
+      "display_snapshots": "62a7ca6ae462714e05f30596ed71e8ff9e8d630e8e14f07e421456749ee9cb0c",
+      "intraday_reference": "b709c6cc91ce514eef0cded768d77df47f9679540be16ec69378a324ba7e448e",
+      "monitor": "4eb24d468cbb671ad101590f23219c87b7fb57e088a85d62d5517e6face4ccb1",
+      "scheduler": "a990fef865e0536538160f5c96778d7634be907df609fff06e2a20f06f73bea1",
+      "web": "da1fd9f16df1a558aa5005ee1856782b30307faa2b75ed1d1664b94ab828388d"
+    },
+    "caddy_sha256": "09f090ccd6b915b0d15aa15bb53993c0264b949e35caf3de8bfa71ea34eec7ca",
+    "assets": {
+      "assets/index-D8ICxHm5.css": {
+        "sha256": "bacc1f9c2a4ffed5fe2ef4097b051fa9b42398c507bbf7c8c318fb4723de396f",
+        "size": 415739
+      },
+      "assets/index-bi4WmODh.js": {
+        "sha256": "770e6d8874fbe4da5abe44e4d82dd05e4a91c17e979f940d0434a1d74f1a9c3a",
+        "size": 2670154
+      },
+      "index.html": {
+        "sha256": "2a06356ffe986efe9963649345709d6b1aa309c8e89174dc6ff129bfef044b5c",
+        "size": 424
+      }
+    },
+    "schema": {
+      "target": "accounts.0019_dated_fund_checks",
+      "migrations": 93,
+      "guards": 691,
+      "guards_before": 684
+    },
+    "resolved_routes": 23,
+    "previous_lease_generation": 142,
+    "lease_generation": 143,
+    "archival_replay_counts": {
+      "evidence": 329,
+      "results": 503,
+      "snapshots": 118,
+      "personal_tables": 62
+    },
+    "independent_readback": {
+      "at": "2026-11-19T00:54:16.869308+00:00",
+      "role_pins_matched": 8,
+      "public_https_alive": 200,
+      "anonymous_health": 403,
+      "public_equity_html_css_js_seals_matched": 3,
+      "services_active": [
+        "caddy",
+        "postgresql",
+        "scheduler",
+        "web"
+      ],
+      "original_timers_active": 5,
+      "coordination": "RELEASED"
+    },
+    "subscription_announcements": {
+      "read_at": "2026-11-19T00:54:49.130561+00:00",
+      "enabled": true,
+      "schedule": "DAILY_18_TO_22",
+      "timezone": "Asia/Shanghai",
+      "next_slot": "2026-11-19T18:00:00+08:00",
+      "effective_from_utc": "2026-11-19T00:41:00+00:00",
+      "db_and_policy_agree": true,
+      "schedule_sha256": "2854e4cada5fba6462a0bd932a71bc4d09c8742371205b4572152f1ff5fd4781"
+    },
+    "first_observed_natural_valuation": {
+      "job_key": "valuation-risk-refresh",
+      "scheduled_slot": "2026-11-19T00:53:25.531503+00:00",
+      "status": "SUCCEEDED"
+    }
+  },
+  "outstanding": [
+    "新版采集等待来源按原定窗口返回自然回执。",
+    "线上个人账户写操作未作验收，交互写入在隔离测试账户验证。",
+    "日备与恢复由独立窗口跟进，归档只读重放仅验证版本兼容。",
+    "WU042 试运行仍在原定期限内。"
+  ]
+}

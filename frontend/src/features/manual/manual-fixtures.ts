@@ -1,9 +1,18 @@
 /** Synthetic wire fixture only; real API/SQLite evidence lives in Playwright. */
-import type { ChangeSummary, ManualCandidate, ManualContext } from './types'
+import { calculateEntry } from './entry'
+import { money, type ChangeSummary, type ManualCandidate, type ManualContext, type PreviewCandidate } from './types'
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value, (key, text) => key === 'value' && typeof text === 'string'
   ? text.replace(/^0+(?=\d)/, '').replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') : text)) as T
-export function fixturePreview(candidate: ManualCandidate, context: ManualContext) {
-  const c = copy(candidate), rows = context.cash_positions ?? context.holdings ?? []
+export function fixturePreview(candidate: PreviewCandidate, context: ManualContext) {
+  const raw = copy(candidate), rows = context.cash_positions ?? context.holdings ?? []
+  const c: ManualCandidate = { ...raw, changes: raw.changes.map(change => {
+    if ('total_cost' in change || !('reported' in change)) return change
+    const fund = { ...change, total_cost: money() }
+    const cost = calculateEntry(fund, { kind: 'FUND_REPORTED_VALUE', reportedValue: change.reported.market_value.value,
+      reportedProfit: change.reported.unrealized_pl.value }).totalCost
+    if (cost === null) throw new Error('Invalid synthetic fund report')
+    return { ...fund, total_cost: money(cost) }
+  }) }
   const fields = c.module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'storage_label', 'planned_use', 'module'] : c.module === 'bond'
     ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived', 'purchase_lots'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
   const pick = (value: Record<string, unknown>) => Object.fromEntries(fields.filter(key => Object.hasOwn(value, key)).map(key => [key, value[key]]))

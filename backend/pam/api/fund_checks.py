@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from pam.accounts.models import DCAPlanRevision, FundCalculationCheck
@@ -45,3 +45,38 @@ def upcoming(owner_id, today=None):
 
 
 fund_checks = system_get(read_checks, 'FUND_CHECKS')
+
+from pam.accounts.api import endpoint, _response
+
+
+@endpoint('GET')
+def holding_day(request, holding_id):
+    from pam.accounts.confirmation import current_revision, serialize_confirmation
+    from pam.accounts.dated_fund_checks import basis_for, receipt
+    from pam.accounts.errors import ConfirmationError
+    from pam.accounts.funds import business_date, uuid_text
+    from pam.accounts.models import AccountConfirmation, DatedFundCheck, Holding, HoldingRevision
+    from pam.core.transactions import read_transaction
+
+    query = request.GET
+    if any(len(query.getlist(key)) != 1 for key in query):
+        raise ConfirmationError()
+    with read_transaction():
+        holding = Holding.objects.select_related('fund').filter(pk=holding_id, owner=request.user).first()
+        if holding is None:
+            raise ConfirmationError('NOT_FOUND', 404)
+        if set(query) == {'preview_id'}:
+            preview = uuid_text(query['preview_id'])
+            historical = DatedFundCheck.objects.filter(holding=holding, preview_id=preview).first()
+            current = AccountConfirmation.objects.filter(owner=request.user, preview_id=preview,
+                holding_revisions__holding=holding).first()
+            return _response(request, {'receipt': receipt(historical) if historical else
+                serialize_confirmation(current, facts=False) if current else None})
+        if set(query) not in ({'as_of'}, {'as_of', 'nav_date'}):
+            raise ConfirmationError()
+        day = date.fromisoformat(business_date(query['as_of']))
+        nav = date.fromisoformat(business_date(query['nav_date'])) if 'nav_date' in query else None
+        latest = current_revision(holding, HoldingRevision, 'holding')
+        if latest is None:
+            raise ConfirmationError('NOT_FOUND', 404)
+        return _response(request, basis_for(holding, latest, day, nav))

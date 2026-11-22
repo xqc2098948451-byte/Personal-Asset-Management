@@ -1,6 +1,12 @@
 import { confirmation, holding } from '../read/assets'
+import { readMinor } from '../finance/contracts'
 import { dataStatus, metric } from '../read/contracts'
-import { bool, day, decimal, integer, invalid, list, nullable, oneOf, shape, text } from '../read/decode'
+import { bool, day, decimal, integer, invalid, list, nullable, oneOf, period, shape, text } from '../read/decode'
+
+const budget=shape({month:period,basis:oneOf('CONFIRMED','LEGACY_ESTIMATE','UNKNOWN'),
+  items:list(shape({name:text,amount_minor:readMinor,remaining_minor:readMinor})),total_minor:nullable(readMinor),
+  remaining_fixed_minor:nullable(readMinor),remaining_dca_minor:nullable(readMinor),balance_minor:nullable(readMinor),
+  available_minor:nullable(readMinor)})
 
 export const cashCommandContext = shape({ schema_version: oneOf('cashflow-command-context-v1'), data_generation: integer,
   data: shape({ configured: bool, enabled_plan_ids: list(text), pending_simulation_ids: list(text),
@@ -22,6 +28,7 @@ const cashPosition = (value: unknown) => {
   return row
 }
 export const cashData = shape({ total_cash: metric, emergency_cash: metric, investment_cash: metric,
+  cash_budget:value=>value==null?null:budget(value),
   cashflow: value => value === undefined ? null : flow(value),
   pending_allocation_cash: metric, categories: list(cashPosition),
   monthly_fixed_expense: value => value === undefined ? null : metric(value),

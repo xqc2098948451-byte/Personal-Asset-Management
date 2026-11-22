@@ -16,6 +16,7 @@ from .registry import SourceSpec
 VERSION = 'DIVIDEND_OTC_EID_NAV_V1'
 PARSER = 'DIVIDEND_EID_DETAIL_NAV_V1'
 OVERLAP = frozenset(('020602', '021707'))
+FEE_HISTORY_START = date(1970, 1, 1)
 
 
 @lru_cache(maxsize=1)
@@ -50,15 +51,18 @@ class DividendEIDRequest:
     start: date | None = None
     end: date | None = None
     offset: int = 0
+    report_type: str = 'FA010080'
 
     def __post_init__(self):
         if self.kind == 'summary':
-            if (self.code not in catalog()['parents'] or type(self.start) is not date or type(self.end) is not date
-                    or not 0 <= (self.end-self.start).days <= 366 or type(self.offset) is not int
+            if (self.code not in catalog()['parents'] or type(self.end) is not date or type(self.start) is not date
+                    or self.report_type not in ('FA010070', 'FA010080')
+                    or self.start > self.end or self.start != FEE_HISTORY_START and (self.end-self.start).days > 366
+                    or type(self.offset) is not int
                     or not 0 <= self.offset <= 380 or self.offset % 20):
                 raise ValueError('DIVIDEND_SUMMARY_REQUEST_SCOPE')
             return
-        if (self.kind not in ('detail', 'document') or self.code not in catalog()['parents']
+        if (self.kind not in ('detail', 'document') or self.code not in catalog()['parents'] or self.report_type != 'FA010080'
                 or self.start is not None or self.end is not None
                 or self.kind == 'detail' and self.offset != 0
                 or self.kind == 'document' and (type(self.offset) is not int or not 1 <= self.offset <= 999999999)):

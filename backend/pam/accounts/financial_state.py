@@ -1,6 +1,7 @@
 """Bounded personal assumptions. Never a source of actual cash entries."""
 from calendar import monthrange
-from datetime import date
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from hashlib import sha256
 import json
 import re
@@ -30,9 +31,12 @@ def normalize_financial_state(value):
     keys = {'as_of', 'liabilities_confirmed', 'liabilities', 'include_cash', 'include_bonds',
         'salary_minor', 'salary_day', 'salary_in_balance', 'monthly_dca_minor',
         'remaining_dca_minor', 'remaining_dca_month'}
-    if type(value) is not dict or set(value) not in (keys,keys|{'salary_balance_month'}):
+    if type(value) is not dict or not keys <= set(value) <= keys|{'salary_balance_month','expense_budget'}:
         raise ValueError('Financial state fields differ')
     value = json.loads(canonical(value))
+    if 'expense_budget' in value:
+        from .monthly_expenses import validate_budget
+        validate_budget(value['expense_budget'])
     day = date.fromisoformat(value['as_of'])
     if day.isoformat() != value['as_of']:
         raise ValueError('Canonical date required')
@@ -59,7 +63,8 @@ def normalize_financial_state(value):
         raise ValueError('Explicit bounded debt vector required')
     seen=set(); periods=0
     for debt in debts:
-        if type(debt) is not dict or set(debt) != {'id','name','principal_minor','payment_minor','first_due','count','paid_count'}:
+        fields = {'id','name','principal_minor','payment_minor','first_due','count','paid_count'}
+        if type(debt) is not dict or set(debt) not in (fields, fields | {'schedule'}):
             raise ValueError('Debt fields differ')
         if (type(debt['id']) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',debt['id'])
                 or debt['id'] in seen or type(debt['name']) is not str or not 1<=len(debt['name'])<=80):
@@ -69,12 +74,13 @@ def normalize_financial_state(value):
         integer(debt['payment_minor'])
         integer(debt['count'],600)
         integer(debt['paid_count'],debt['count'])
-        if debt['count'] == 0 or debt['payment_minor'] == 0:
+        if debt['count'] == 0 or ('schedule' not in debt and debt['payment_minor'] == 0):
             raise ValueError('Positive repayment count and amount required')
         first=date.fromisoformat(debt['first_due'])
         if first.isoformat()!=debt['first_due'] or abs((first.year-day.year)*12+first.month-day.month)>600:
             raise ValueError('Repayment date exceeds horizon')
-        final=add_months(first,debt['count']-1)
+        from .installments import verify_schedule
+        final=verify_schedule(debt) if 'schedule' in debt else add_months(first,debt['count']-1)
         if (final.year-day.year)*12+final.month-day.month>600:
             raise ValueError('Repayment horizon exceeds 600 months')
         periods+=debt['count']
@@ -101,6 +107,17 @@ def coupon_receipts(events,as_of,lookup_code):
     return sorted(receipts,key=lambda r:r['event_id'])
 
 
+def recorded_beijing_day(instant):
+    # Historical SQLite timestamp cells are naive UTC; Django's model timestamps are aware.
+    if instant.tzinfo is None:
+        instant = instant.replace(tzinfo=timezone.utc)
+    return instant.astimezone(ZoneInfo('Asia/Shanghai')).date()
+
+
+def valid_revision_date(previous, current, recorded_day, floor):
+    return previous <= current or (current <= recorded_day < previous and (floor is None or floor <= current))
+
+
 def snapshot_financial_state(owner_id, valuation_date, valuation_at):
     from .financial_models import FinancialStateRevision
     row=FinancialStateRevision.objects.filter(owner_id=owner_id,as_of_date__lte=valuation_date,
@@ -112,20 +129,51 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
     from .financial_models import FinancialStateRevision
     from .errors import ConfirmationError
     from pam.core.transactions import run_short_write, bump_generation
-    payload=normalize_financial_state(value); hashed=digest(payload)
+    requested=normalize_financial_state(value)
     if type(idempotency_key) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',idempotency_key):
         raise ConfirmationError('INVALID_IDEMPOTENCY_KEY')
     def mutate():
         old=FinancialStateRevision.objects.filter(owner=owner,idempotency_key=idempotency_key).first()
+        latest=old.previous_revision if old else FinancialStateRevision.objects.filter(owner=owner).order_by('-published_generation').first()
+        # Older clients do not know about the monthly budget. Preserve the
+        # value on the exact submitted base, including for idempotent replay.
+        payload=dict(requested)
+        if latest and 'expense_budget' in latest.payload:
+            inherited = latest.payload['expense_budget']
+            budget = payload.setdefault('expense_budget', inherited)
+            if (budget == inherited and latest.as_of_date.isoformat() > payload['as_of']
+                    and budget['month'] > payload['as_of'][:7]):
+                # The liability editor echoes the base payload. Never convert a future
+                # month's budget into a confirmation for the corrected month.
+                effective_payload = FinancialStateRevision.objects.filter(owner=owner,
+                    published_generation__lt=latest.published_generation, as_of_date__lte=payload['as_of']
+                    ).order_by('-published_generation').values_list('payload', flat=True).first()
+                previous_budget = (effective_payload or {}).get('expense_budget')
+                if previous_budget and previous_budget['month'] == payload['as_of'][:7]:
+                    payload['expense_budget'] = previous_budget
+                else:
+                    del payload['expense_budget']
+        hashed=digest(payload)
         if old:
             if old.content_hash!=hashed or str(old.previous_revision_id or '')!=str(base_revision or ''):
                 raise ConfirmationError('IDEMPOTENCY_CONFLICT',409)
             return old
-        latest=FinancialStateRevision.objects.filter(owner=owner).order_by('-published_generation').first()
         if str(latest.pk if latest else '')!=str(base_revision or ''):
             raise ConfirmationError('STALE_FINANCIAL_REVISION',409)
-        if latest and date.fromisoformat(payload['as_of'])<latest.as_of_date:
+        today = datetime.now(ZoneInfo('Asia/Shanghai')).date()
+        as_of = date.fromisoformat(payload['as_of'])
+        if as_of > today:
+            raise ConfirmationError('FINANCIAL_DATE_IN_FUTURE')
+        effective = latest
+        if latest and latest.as_of_date > today:
+            effective = FinancialStateRevision.objects.filter(owner=owner, as_of_date__lte=today).order_by('-published_generation').first()
+        if effective and as_of < effective.as_of_date:
             raise ConfirmationError('FINANCIAL_DATE_BEFORE_CURRENT')
+        if 'expense_budget' in payload:
+            from .monthly_expenses import validate_evidence
+            if payload['expense_budget']!=(latest.payload.get('expense_budget') if latest else None) and payload['expense_budget']['month']!=payload['as_of'][:7]:
+                raise ValueError('Changed budget must match the financial revision month')
+            validate_evidence(owner.pk,payload['expense_budget'],date.fromisoformat(payload['as_of']))
         generation=bump_generation(base_generation)
         row=FinancialStateRevision.objects.create(owner=owner,previous_revision=latest,
             payload=payload,content_hash=hashed,as_of_date=date.fromisoformat(payload['as_of']),

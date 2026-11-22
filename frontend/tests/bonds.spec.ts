@@ -5,14 +5,38 @@ import { clone, wire } from './fixtures/read'
 
 test('WU033 bond sections, buy quotes and responsive wide-table display', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
-  await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds() }); await page.goto('/bonds')
-  for (const section of ['总览', '持仓债券', '农行债市宝行情', '期限结构', '现金流']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
+  const context = { data: { context_hash:'fixture-only', run_id:'synthetic-run', as_of:'2026-10-12', benchmark:'0.02',
+    missing_holdings:[], holdings:[{code:'999000',units:'10'}], instruments:[{code:'999000',name:'合成债券',buy:'100.50',sell:'99.50'}],
+    basis:'QUOTE_DATE_T0_FEE_INCLUSIVE_TEMPORARY' } }
+  await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quotedBonds(), '/api/v1/bonds/trial/context/': context }); await page.goto('/bonds')
+  for (const section of ['期限结构', '风险贡献']) await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '再平衡检查', exact: true })).toHaveCount(0)
+  const table = page.getByLabel('债券持仓明细')
+  await expect(table.getByRole('columnheader')).toHaveText(['债券', '到期日期', '买入成本（元）', '市值（元）', '修正久期'])
+  const expand = table.getByRole('button', { name: /持仓详情/ }).first()
+  await expand.click()
+  await expect(table.getByText('DV01', { exact: true })).toBeVisible()
+  await expect(table.getByRole('button', { name: '修改' })).toBeVisible()
+  await expand.click()
+  await page.getByRole('tab', { name: '行情' }).click()
   await expect(page.locator('[data-price-side="CLIENT_BUY"]')).toContainText('101.25')
+  await expect(page.getByRole('columnheader').filter({ hasText: 'DV01' })).toContainText(/百元面额/)
   await expect(page.locator('[data-price-side="CLIENT_SELL"]')).toHaveCount(0)
-  await expect(page.getByText(/现金流输入不足/).first()).toBeVisible()
+  await page.getByRole('tab', { name: '组合试算' }).click()
+  const code = page.getByRole('combobox', { name: '买入债券代码' })
+  await expect(code).toHaveValue('')
+  await expect(page.locator('datalist option[value="999000"]').first()).toHaveAttribute('label', /合成债券.*100.50/)
+  await code.fill('999999')
+  await expect(page.getByRole('button', {name:'查看试算结果'})).toBeDisabled()
+  await code.fill('999000')
+  await expect(page.getByRole('button', {name:'查看试算结果'})).toBeEnabled()
+  await expect(page.getByLabel('债券组合试算').getByText(/合成债券 · 买入/)).toBeVisible()
+  await expect(page.getByLabel(/预计支付总价/)).toHaveValue('')
+  await page.getByRole('tab', { name: '现金流' }).click()
+  await expect(page.getByText(/部分持仓合同资料不足/)).toBeVisible()
   for (const width of [1440, 1280, 620, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`bonds-${width}.png`), fullPage: true }) }
-  await page.getByRole('heading', { name: '持仓债券', exact: true }).locator('..').getByRole('button', { name: '添加', exact: true }).focus()
+  await page.getByRole('tab', { name: '持仓' }).click()
+  await page.getByRole('button', { name: '添加持仓', exact: true }).focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: '债券 · 添加持仓' })).toBeVisible()
   expect(errors).toEqual([])
@@ -22,6 +46,7 @@ test('WU033 independently unavailable sell price and missing source do not creat
   quote.data[0]!.client_sell_price.availability = 'MISSING'; quote.data[0]!.client_sell_price.not_evaluated_reason = 'ACCEPTED_QUOTE_SIDE_UNAVAILABLE'
   await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quote }); await page.goto('/bonds')
   await expect(page.locator('[data-price-side="CLIENT_SELL"]')).toHaveCount(0)
+  await page.getByRole('tab', { name: '行情' }).click()
   await expect(page.locator('[data-price-side="CLIENT_BUY"]')).toContainText('101.25')
   await expect(page.getByRole('button', { name: '按客户买入 YTM升序排序', exact: true })).toBeVisible()
 })
@@ -30,13 +55,19 @@ test('contractual cashflows form a date timeline on narrow screens', async ({ pa
   const cashflows = clone(wire.assets.cashflows)
   const amount = { ...clone(wire.assets.bonds.data.market_value), value: '89.00', state: 'EVALUATED', not_evaluated_reason: null }
   const entry = (date: string, instrument_code: string) => ({ date, instrument_code, amount, date_basis: 'CONTRACTUAL_DATE_ESTIMATE', received: false })
-  const response = { ...cashflows, data: { ...cashflows.data, cashflows: [
+  const response = { ...cashflows, pagination: {limit:50,offset:0,count:3}, data: { ...cashflows.data, cashflows: [
     entry('2028-05-15', '250420'), entry('2027-05-15', '250420'), entry('2027-05-15', '250421'),
   ] } }
   await installReads(page, { '/api/v1/bonds/cashflows/?limit=50&offset=0': response }); await page.goto('/bonds')
-  const timeline = page.locator('ol[aria-label="未来合同现金流时间轴"]')
+  await page.getByRole('tab', { name: '现金流' }).click()
+  const timeline = page.getByRole('group', { name: '合同回款日期' })
   await expect(timeline.locator('time')).toHaveText(['2027-05-15', '2028-05-15'])
-  await expect(timeline.locator('ul').first().locator('li')).toHaveCount(2)
+  const rows=page.getByRole('tabpanel', { name: '现金流' }).locator('tbody tr')
+  await expect(page.getByLabel('所选日期回款明细').getByRole('columnheader')).toHaveText(['债券','回款类型','预计金额（元）'])
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first().getByRole('cell', { name: '未提供', exact: true })).toBeVisible()
+  await timeline.getByRole('button').last().click()
+  await expect(rows).toHaveCount(1)
   await assertViewport(page, 390)
   await timeline.screenshot({ path: info.outputPath('cashflow-timeline-390.png') })
 })

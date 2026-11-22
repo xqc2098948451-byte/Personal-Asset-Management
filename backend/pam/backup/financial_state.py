@@ -3,7 +3,7 @@ import json
 from datetime import date, datetime
 from uuid import UUID
 
-from pam.accounts.financial_state import normalize_financial_state, digest, POLICY
+from pam.accounts.financial_state import normalize_financial_state, digest, POLICY, recorded_beijing_day, valid_revision_date
 from .restore import RestoreInvalid
 
 
@@ -13,7 +13,16 @@ def validate_financial_state(tables):
         return [dict(zip(data['columns'],r,strict=True)) for r in data['rows']]
     try:
         import re
-        previews={r['preview_id'] for r in records('accounts_accountconfirmation')}
+        confirmations=records('accounts_accountconfirmation')
+        previews={r['preview_id'] for r in confirmations}
+        keys={(r['owner_id'], r['idempotency_key']) for r in confirmations}
+        holding_owners={r['id']:r['owner_id'] for r in records('accounts_holding')}
+        for row in records('accounts_datedfundcheck'):
+            key=(holding_owners[row['holding_id']], row['idempotency_key'])
+            if row['preview_id'] in previews or key in keys:
+                raise ValueError('Conflicting successful preview or idempotency key')
+            previews.add(row['preview_id'])
+            keys.add(key)
         users={r['id'] for r in records('auth_user')}
         limits=records('core_systemstate')
         maximum=limits[0]['data_generation'] if limits else 0
@@ -25,27 +34,56 @@ def validate_financial_state(tables):
         owners={r['id'] for r in records('auth_user')}
         generation=records('core_systemstate')
         maximum=generation[0]['data_generation'] if generation else 0
+        events={str(UUID(str(e['id']))):e for e in records('accounts_cashflowevent')}
+        confirmations_by_owner={}
+        for c in records('accounts_accountconfirmation'):
+            if c['module']=='cash' and c['idempotency_key'].startswith('cal:'):
+                confirmations_by_owner.setdefault(c['owner_id'],set()).add((c['idempotency_key'],c['published_generation'],c['as_of_date']))
         for row in states.values():
             payload=json.loads(row['payload'])
             if (row['owner_id'] not in owners or normalize_financial_state(payload)!=payload
                     or digest(payload)!=row['content_hash'] or payload['as_of']!=row['as_of_date']
                     or not 1<=row['published_generation']<=maximum):
                 raise ValueError('Financial state differs')
-            if row['previous_revision_id']:
-                previous=states[row['previous_revision_id']]
-                if (previous['owner_id']!=row['owner_id'] or previous['published_generation']>=row['published_generation']
-                        or previous['as_of_date']>row['as_of_date']):
-                    raise ValueError('Financial state chain differs')
+            if 'expense_budget' in payload:
+                from pam.accounts.monthly_expenses import validate_evidence_rows
+                budget=payload['expense_budget']
+                ids={e for item in budget['items'] for e in item['expense_event_ids']}
+                ids.update(item['calibration_event_id'] for item in budget['items'] if item['calibration_event_id'])
+                evidence=[events[i] for i in ids]
+                if any(e['owner_id']!=row['owner_id'] or e['published_generation']>row['published_generation'] for e in evidence):
+                    raise ValueError('Financial evidence owner or generation differs')
+                validate_evidence_rows(budget,date.fromisoformat(row['as_of_date']),evidence,confirmations_by_owner.get(row['owner_id'],set()))
         for owner in {r['owner_id'] for r in states.values()}:
             chain=sorted((r for r in states.values() if r['owner_id']==owner),key=lambda r:r['published_generation'])
-            if chain[0]['previous_revision_id'] is not None or any(b['previous_revision_id']!=a['id'] for a,b in zip(chain,chain[1:])):
-                raise ValueError('Financial state chain is disconnected or has multiple roots')
+            if chain[0]['previous_revision_id'] is not None:
+                raise ValueError('Financial state chain has no root')
+            for i, (previous, row) in enumerate(zip(chain, chain[1:])):
+                if (row['previous_revision_id'] != previous['id']
+                        or previous['published_generation'] >= row['published_generation']):
+                    raise ValueError('Financial state chain is disconnected')
+                if row['as_of_date'] < previous['as_of_date']:
+                    day = recorded_beijing_day(datetime.fromisoformat(row['created_at']))
+                    floor = next((date.fromisoformat(chain[j]['as_of_date']) for j in range(i, -1, -1)
+                                  if chain[j]['as_of_date'] <= day.isoformat()), None)
+                    if not valid_revision_date(date.fromisoformat(previous['as_of_date']), date.fromisoformat(row['as_of_date']), day, floor):
+                        raise ValueError('Financial state correction precedes its effective predecessor')
         for capture in records('calculation_inputcapture'):
             manifest=json.loads(capture['manifest'])
             if manifest.get('financial_state_policy')!=POLICY:
                 if 'financial_state' in manifest:
                     raise ValueError('Financial state policy missing')
                 continue
+            from pam.calculation.liabilities import COVERAGE_POLICY
+            if manifest.get('coverage_evidence_policy') == COVERAGE_POLICY:
+                eligible_bonds = (c for c in confirmations if c['module'] == 'bond' and c['owner_id'] == capture['owner_id']
+                    and c['as_of_date'] <= capture['valuation_date'] and c['published_generation'] <= capture['generation']
+                    and datetime.fromisoformat(c['confirmed_at']) <= datetime.fromisoformat(capture['valuation_at']))
+                bond = max(eligible_bonds, key=lambda c: c['published_generation'], default=None)
+                expected_bonds = [] if bond is None else [dict(id=str(UUID(bond['id'])), module='bond',
+                    as_of_date=bond['as_of_date'], content_hash=bond['content_hash'], generation=bond['published_generation'])]
+                if [c for c in manifest['confirmations'] if c['module'] == 'bond'] != expected_bonds:
+                    raise ValueError('Dated bond confirmation differs')
             eligible=[row for row in states.values() if row['owner_id']==capture['owner_id']
                 and row['as_of_date']<=capture['valuation_date']
                 and datetime.fromisoformat(row['created_at'])<=datetime.fromisoformat(capture['valuation_at'])

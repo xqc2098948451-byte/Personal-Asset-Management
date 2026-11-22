@@ -9,10 +9,12 @@ import re
 
 
 GUARD_WRITE_LOCK = 734091729156225713
-SOURCE_DIGEST = "b8764a27dbe686583782d552896535d9344b2fe95ac8a36a790a3ac8ce85a3ef"
+SOURCE_DIGEST = "e5b4275a0c58e85f4bab56d7bb7c55d1fdb4861bb18bdef74096c0aba3cc03e5"
 SOURCE_FILE = Path(__file__).with_name("data") / "postgresql_sqlite_guards_v1.json"
-ORDER_DIGEST = "0bbd0a9899c97c13ab0f7bf89c2ca647486b938cad81592555aadecc3151e90f"
+ORDER_DIGEST = "476f9c9df0809d00e9782221eee2daa604d079d4ab7b5c544b5c0a9c340e178c"
 ORDER_FILE = SOURCE_FILE.with_name("postgresql_sqlite_trigger_order_v1.json")
+DATED_OUTCOME_GUARDS = frozenset(('zz_accounts_dated_resolution_guard', 'zz_accounts_dated_preview_guard',
+                                 'zz_accounts_dated_confirmation_guard'))
 IDENTIFIER = r"[a-z][a-z0-9_]{0,62}"
 QUOTED_IDENTIFIER = rf'"?{IDENTIFIER}"?'
 STRING = r"'(?:[^']|'')*'"
@@ -94,7 +96,9 @@ class Guard:
     @property
     def trigger_name(self):
         # PostgreSQL fires peer triggers alphabetically. Keep the migration's SQLite order.
-        name = f"g{_source_order()[self.name]:03d}_{self.name}"
+        # New outcome checks precede older peers in SQLite. Keep the original PostgreSQL identities.
+        prefix = "f" if self.name in DATED_OUTCOME_GUARDS else "g"
+        name = f"{prefix}{_source_order()[self.name]:03d}_{self.name}"
         if len(name) > 63:
             raise ValueError(f"Rehearsal PostgreSQL guard identifier is too long: {self.name}")
         return name
@@ -104,6 +108,8 @@ class Guard:
         # Preserve the installed trigger's function identity when applying the
         # equivalent native-JSONB implementation to an existing database.
         body = _legacy_bond_quote_guard().body if self.name == 'market_bond_quote_side_guard' else self.body
+        if self.name == 'accounts_financial_state_chain':
+            body = _legacy_financial_guard().body
         return "pam_guard_rule_" + sha256(body.encode()).hexdigest()[:24]
 
     @property
@@ -264,8 +270,19 @@ def _source_guards(source_triggers=None):
         actual = tuple(sorted((table, name, _normal_source(sql)) for table, name, sql in source_triggers))
         if actual != expected:
             raise ValueError("Rehearsal SQLite source trigger inventory differs")
-        if [name for _, name, _ in source_triggers] != list(_source_order()):
+        # An upgrade and a fresh migration can interleave guards on independent tables.
+        names = [name for _, name, _ in source_triggers]
+        order = list(_source_order())
+        new_names = DATED_OUTCOME_GUARDS | {name for table, name, sql in expected if table == 'accounts_datedfundcheck'}
+        # 0020 recreates financial-table peers in their existing firing order.
+        new_names |= {name for table, name, _ in expected if table == 'accounts_financialstaterevision'}
+        if [name for name in names if name not in new_names] != [name for name in order if name not in new_names]:
             raise ValueError("Rehearsal SQLite source trigger order differs")
+        for table in {table for table, name, _ in expected if name in new_names}:
+            peers = {name for source_table, name, _ in expected if source_table == table}
+            expected_peers = sorted(peers, key=lambda name: (name not in DATED_OUTCOME_GUARDS, _source_order()[name]))
+            if [name for name in names if name in peers] != expected_peers:
+                raise ValueError("Rehearsal SQLite source trigger order differs")
     return expected
 
 
@@ -362,6 +379,8 @@ def _predicate(statement, name, *, native_bond_quote=True):
     statement = re.sub(r"\btypeof\((\w+\.\w+)\)", r"public.pam_guard_typeof(\1)", statement)
     statement = statement.replace("typeof(json_extract(ref.value, '$.version'))",
                                   "public.pam_guard_json_integer_range((ref.value::json #> ARRAY['version']))")
+    if name == "accounts_financial_state_chain":
+        statement = statement.replace("date(NEW.created_at,'+8 hours')", "(NEW.created_at AT TIME ZONE 'Asia/Shanghai')::date")
     if name == "core_coreaudit_payload_guard":
         statement = statement.replace("json_extract(ref.value, '$.version') < 1",
                                       "public.pam_guard_json_number(ref.value::json #> ARRAY['version']) < 1")
@@ -478,6 +497,13 @@ def _legacy_bond_quote_guard():
     return _compile(*source, native_bond_quote=False)
 
 
+@lru_cache(maxsize=1)
+def _legacy_financial_guard():
+    from importlib import import_module
+    source = import_module("pam.accounts.migrations.0017_financial_state").Migration.operations[-1].sql
+    return _compile("accounts_financialstaterevision", "accounts_financial_state_chain", _normal_source(source))
+
+
 def _functions(guards):
     functions = {Function(guard.function, "", "trigger", guard.body) for guard in guards}
     # SQL functions resolve their callees on definition. The compactor is used by json_text.
@@ -519,33 +545,62 @@ def install_postgresql_guards(connection, source_triggers=None):
         raise ValueError("Rehearsal guards require PostgreSQL")
     guards = _compiled_guards()
     with transaction.atomic(using=connection.alias):
-        with connection.cursor() as cursor:
-            for function in _functions(guards):
-                cursor.execute(f"CREATE FUNCTION public.{function.name}({function.arguments}) "
-                               f"RETURNS {function.result} LANGUAGE {function.language} {function.volatility} "
-                               "SET search_path TO pg_catalog, public, pg_temp SET TimeZone TO 'UTC' SET DateStyle TO 'ISO, YMD' "
-                               f"AS $pam_guard${function.body}$pam_guard$")
-            for guard in guards:
-                _validate_predicates(cursor, guard)
-                event = guard.event + (f' OF "{guard.column}"' if guard.column else "")
-                cursor.execute(f'CREATE TRIGGER "{guard.trigger_name}" {guard.timing} {event} ON public."{guard.table}" '
-                               f"FOR EACH ROW EXECUTE FUNCTION public.{guard.function}()")
-            guarded_tables = {guard.table for guard in guards}
-            for table in sorted(guarded_tables | GUARD_DEPENDENCIES):
-                cursor.execute(f'CREATE TRIGGER pam_guard_serialize_writes BEFORE INSERT OR UPDATE OR DELETE ON public."{table}" '
-                               f"FOR EACH STATEMENT EXECUTE FUNCTION public.{LOCK_FUNCTION.name}()")
-            for table in sorted(guarded_tables):
-                cursor.execute(f'CREATE TRIGGER pam_guard_reject_truncate BEFORE TRUNCATE ON public."{table}" '
-                               f"FOR EACH STATEMENT EXECUTE FUNCTION public.{TRUNCATE_FUNCTION.name}()")
+        _install_guards(connection, guards, _functions(guards), GUARD_DEPENDENCIES)
         return verify_postgresql_guards(connection)
 
 
-def verify_postgresql_guards(connection, source_triggers=None):
+def _install_guards(connection, guards, functions, dependencies, new_tables=None):
+    with connection.cursor() as cursor:
+        for function in functions:
+            cursor.execute(f"CREATE FUNCTION public.{function.name}({function.arguments}) "
+                           f"RETURNS {function.result} LANGUAGE {function.language} {function.volatility} "
+                           "SET search_path TO pg_catalog, public, pg_temp SET TimeZone TO 'UTC' SET DateStyle TO 'ISO, YMD' "
+                           f"AS $pam_guard${function.body}$pam_guard$")
+        for guard in guards:
+            _validate_predicates(cursor, guard)
+            event = guard.event + (f' OF "{guard.column}"' if guard.column else "")
+            cursor.execute(f'CREATE TRIGGER "{guard.trigger_name}" {guard.timing} {event} ON public."{guard.table}" '
+                           f"FOR EACH ROW EXECUTE FUNCTION public.{guard.function}()")
+        guarded_tables = {guard.table for guard in guards} if new_tables is None else new_tables
+        for table in sorted(guarded_tables | dependencies):
+            cursor.execute(f'CREATE TRIGGER pam_guard_serialize_writes BEFORE INSERT OR UPDATE OR DELETE ON public."{table}" '
+                           f"FOR EACH STATEMENT EXECUTE FUNCTION public.{LOCK_FUNCTION.name}()")
+        for table in sorted(guarded_tables):
+            cursor.execute(f'CREATE TRIGGER pam_guard_reject_truncate BEFORE TRUNCATE ON public."{table}" '
+                           f"FOR EACH STATEMENT EXECUTE FUNCTION public.{TRUNCATE_FUNCTION.name}()")
+
+
+def install_dated_fund_guards(connection):
+    """Install only the additive rules. All original trigger/function identities stay valid."""
+    table = 'accounts_datedfundcheck'
+    guards = _compiled_guards()
+    selected = [guard for guard in guards if guard.table == table or guard.name in DATED_OUTCOME_GUARDS]
+    existing = {function.name for function in _functions([guard for guard in guards if guard not in selected])}
+    functions = [function for function in _functions(selected) if function.name not in existing]
+    _install_guards(connection, selected, functions, set(), new_tables={table})
+    verify_postgresql_guards(connection, financial_correction=False)
+
+
+def switch_financial_date_guard(connection, *, forward):
+    verify_postgresql_guards(connection, financial_correction=not forward)
+    guard = (next(g for g in _compiled_guards() if g.name == 'accounts_financial_state_chain')
+             if forward else _legacy_financial_guard())
+    with connection.cursor() as cursor:
+        _validate_predicates(cursor, guard)
+        cursor.execute(f"CREATE OR REPLACE FUNCTION public.{guard.function}() RETURNS trigger LANGUAGE plpgsql VOLATILE "
+                       "SET search_path TO pg_catalog, public, pg_temp SET TimeZone TO 'UTC' SET DateStyle TO 'ISO, YMD' "
+                       f"AS $pam_guard${guard.body}$pam_guard$")
+    verify_postgresql_guards(connection, financial_correction=forward)
+
+
+def verify_postgresql_guards(connection, source_triggers=None, *, financial_correction=True):
     """Verify exact trigger activation, functions and helper definitions through PostgreSQL catalogs."""
     _source_guards(source_triggers)
     if connection.vendor != "postgresql":
         raise ValueError("Rehearsal guards require PostgreSQL")
     guards = _compiled_guards()
+    if not financial_correction:
+        guards = tuple(_legacy_financial_guard() if g.name == "accounts_financial_state_chain" else g for g in guards)
     with connection.cursor() as cursor:
         cursor.execute("""
             SELECT c.relname, t.tgname, t.tgtype, coalesce(a.attname, ''), p.proname,

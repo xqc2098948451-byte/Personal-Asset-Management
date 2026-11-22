@@ -1,0 +1,124 @@
+{
+  "as_of": "2026-11-21",
+  "base": "140f931a6dd0a449aee20852ad7ed851ab71ad5e",
+  "prototype_sha256": "57cc601670d2724e5012eb59da7a524596fe2a7eae321438980d6029a41ca602",
+  "precedence": "v12 确认稿及后续点选批注；实际业务日期、缺项和权限来自正式接口。",
+  "review": {
+    "overview": "复查总量、走势、战略配置、四项关注与目标。空历史收起图表占位。战略配置现金名称及行高对齐。",
+    "equity": "复查收益列、行情日、基金分类、基金池和定投。校对日期和实际录入优先于历史对比，基金池独立于持仓估值。",
+    "bonds": "复查代码输入、资料到期日、报价日、久期收益、试算及分日期现金流。组合试算将模式、代码、份额和手工总价置于同组。 较早的基准观测注明原始业务日及后端状态。",
+    "gold": "复查收益列、行情日期、定投及按日期校对。基金池去除重复基准解释。",
+    "cash": "逐账户校对列示账面余额、实际余额和差额，预览后确认；固定支出、剩余定投、偿债和分期沿用原有事实。",
+    "strategy": "配置项直接可编辑；预测扣除所示剩余定投并引用现金页固定开支。 预览中改成非法值会废弃旧预览；保存已发出时保留新草稿。",
+    "history": "按冻结资料显示月内资产与资金变动和可用持仓；半年度与年度同口径列示期末资产占比及变化。 账户余额标明各自校对业务日，与期末现金账本分别展示。",
+    "login": "表单对齐账户、密码和提交操作，保留真实鉴权。",
+    "settings": "移除任务后今日需关注一栏。待处理异常打开详情；系统运行、基金与数据源、备份与恢复、配置与交付四个诊断标签支持键盘。"
+  },
+  "baseline": {
+    "public_source": "20978c1d42b6dec6bbcecfefd3b26c2601703b70",
+    "browser_viewports": [
+      971,
+      390
+    ],
+    "read_only_owner_browser": [
+      "overview",
+      "equity",
+      "bonds"
+    ],
+    "note": "已打开的会话仍显示旧净值列与收益折叠。独立 HTTPS 入口 no-store，已发布包与该会话展示不同。"
+  },
+  "trial_release": {
+    "status": "DEPLOYED",
+    "environment": "Linux 试运行",
+    "source": "19d10919d22958158b73bc48b7de6718b0939537",
+    "at": "2026-11-21T02:37:24.410039+00:00",
+    "plan_sha256": "c5f984ab30e0cd76f6b73f0a6cc52e8660a0ccb268374df722badd6e83f8bf58",
+    "stage_receipt_sha256": "7e0dbfaeef086038b63a3005e47d0de947d469ff07f1858b13ff6ace98a0a158",
+    "apply_receipt_sha256": "e5dbaaf984ffce730e933cfa9ddb3591d1c9f8c7af2370fcfcdb51b962410b9a",
+    "public_receipt_sha256": "fab388f96e7033bb5eceea47b7fa0da3adf77f027a6ad5d5630ff9bf1c8ab92d",
+    "ui_root": "/home/pamtest/pam-wu040/releases/ui-v12-19d10919d2295815",
+    "backend_services_restarted": 0,
+    "backend_role_manifests_unchanged": 8,
+    "scheduler_generation_stage_apply_public": [
+      146,
+      146,
+      146
+    ],
+    "https_health": "alive",
+    "public_pages": 9,
+    "also_checked": "/",
+    "current_assets": {
+      "assets/index-D2O6bfHC.css": "901099e497cc204fa21cd3d5fede8e5210b0b6926abe22c5099a57afb2341ff1",
+      "assets/index-eIs9VtJx.js": "81293ce3084b5c0403fba40257aa9e7ac9463c6c96cc31ab18024220cda66ee2",
+      "index.html": "ebb020b818dfe6699731042e1eec6e1b83e3167a5df8bee981551c29213f2763"
+    },
+    "served_hashed_assets": 10
+  },
+  "local_checks": {
+    "overview_unit": 10,
+    "shell_login_browser": 5,
+    "real_login": "isolated SQLite and signed sessions",
+    "monitor_unit": 48,
+    "monitor_browser": 16,
+    "investments_unit": 113,
+    "investments_isolated_browser_writes": 3,
+    "finance_cash_strategy_history_browser": 15,
+    "full_suite_run": false,
+    "finance_review": [
+      "跨账户一增一减仍分别显示差额",
+      "账户合计上限及单项已扣预算上限与正式命令一致",
+      "非法输入期间抵达的旧策略预览不提交",
+      "月末账本与不同业务日的最近校对余额分别展示"
+    ],
+    "finance_final_cash_strategy_subset": 28,
+    "finance_cash_strategy_history_unit": 209,
+    "joint_directed_unit_files": 25,
+    "joint_directed_unit_passed": 321,
+    "vue_tsc": "PASS",
+    "eslint": "PASS"
+  },
+  "visual_comparison": {
+    "fixture_rendering": true,
+    "example": "两个视口下，走势图、战略配置、需要关注及长期目标标题的纵坐标与确认稿一致。",
+    "desktop_width": 971,
+    "mobile_width": 390,
+    "existing_active_tab": "发布前 Edge 的股票、债券仍有旧栏目；新取 HTML、资源校验与已打开的页面需分别验证。"
+  },
+  "implementation": "VERIFIED",
+  "public_browser": {
+    "artifacts": "由公网 HTTPS 获取入口及 JS/CSS，逐份与封存构建比对。页面交互注入隔离测试响应。",
+    "nine_pages": {
+      "viewports": [
+        971,
+        390
+      ],
+      "states": 35,
+      "sealed_layout_equal": true,
+      "page_errors": 0,
+      "missing_fixtures": 0
+    },
+    "equity_gold_bonds": {
+      "viewports": [
+        945,
+        390
+      ],
+      "states": 48
+    },
+    "cash_strategy_history": {
+      "viewports": [
+        945,
+        390,
+        1440
+      ],
+      "states": 39,
+      "overflow": false
+    },
+    "live_owner_scope": "发布前用户登录后的 Edge 只读核对总览、股票、债券。桌面工具因网址识别保护中止。线上没有提交业务表单。",
+    "without_interception": {
+      "real_anonymous_browser": {
+        "login_form": true,
+        "business_routes_redirect_to_login_with_return_path": 8
+      }
+    }
+  }
+}

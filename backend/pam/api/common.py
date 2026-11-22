@@ -1,5 +1,6 @@
 """One transaction and one captured valuation authority per asset request."""
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import DecimalException
 from functools import wraps
 import json
@@ -31,6 +32,7 @@ class CurrentAssetReadContext:
     data_generation: int
     calculated_at: str
     valuation_date: str
+    valuation_at: datetime
     input_dates: list
     manifest: dict
     metrics: dict
@@ -73,7 +75,7 @@ class CurrentAssetReadContext:
             if item['entity'].get('owner_id', owner_id) != owner_id:
                 raise ValueError('Inconsistent captured owner.')
         return cls(str(run.pk), str(run.strategy_version_id), run.data_generation,
-            run.created_at.isoformat(), run.valuation_date.isoformat(),
+            run.created_at.isoformat(), run.valuation_date.isoformat(), run.capture.valuation_at,
             public_value(view['valuation_date_vector']), manifest,
             {r['metric_key']: r for r in rows}, view, confirmations)
 

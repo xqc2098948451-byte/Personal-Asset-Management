@@ -1,0 +1,72 @@
+{
+  "archive_sha256": "8300c37db68edc560f0b6b2d1fd325c9e311d6d3e15b2f3f44e459a3e7964c4d",
+  "current": [
+    "index.html",
+    "assets/index-DJSUAJNx.css",
+    "assets/index-oN_hIxsK.js"
+  ],
+  "members": {
+    "assets/index-B7dp_KcU.css": {
+      "sha256": "b413dc030d95efef072f1bce2bdbd9374192640e072ab6633f554fa4fa2e21f4",
+      "size": 446235
+    },
+    "assets/index-BFeYeSN3.css": {
+      "sha256": "967bfe3ad120603b71a32349263a3acba36905688a4b2faee3102f63274381a0",
+      "size": 460390
+    },
+    "assets/index-Br7He8JM.js": {
+      "sha256": "d17c9ad526db470e5ad631ac0d77bea46ec197c186d450ca3e0119b68a128fc5",
+      "size": 2727616
+    },
+    "assets/index-BuZ_0pvR.js": {
+      "sha256": "ff5d5f9700d7014c12588ed2912a3e1384639b3c83696fddaac84956e98cf46b",
+      "size": 2703725
+    },
+    "assets/index-BzIDCxSg.js": {
+      "sha256": "e10b460ffecbc9e3c848d2f9955f42cc2064ba53e20e3f82819a0f32cdf425b6",
+      "size": 2705481
+    },
+    "assets/index-C1oaxGLK.css": {
+      "sha256": "834c965f2cc277f06cd45c84e81baf83142444689701f36089326a6208637aad",
+      "size": 450017
+    },
+    "assets/index-Crsc_k0F.js": {
+      "sha256": "d8bb8ad4e2e416bb1db5858b14a54c029e4d484280e6ccfe94ec1941611cfe8c",
+      "size": 2706751
+    },
+    "assets/index-D2O6bfHC.css": {
+      "sha256": "901099e497cc204fa21cd3d5fede8e5210b0b6926abe22c5099a57afb2341ff1",
+      "size": 458946
+    },
+    "assets/index-DBud7jYP.css": {
+      "sha256": "a86879b277b637939df5d60905a390a52dd00071ce5497e50344650c1afeacb6",
+      "size": 453803
+    },
+    "assets/index-DJSUAJNx.css": {
+      "sha256": "6fe31e4d320e9713ab13b0aef9146f2fdbc681de69d3488655fcad349af0b535",
+      "size": 456250
+    },
+    "assets/index-DLRBSdYh.js": {
+      "sha256": "14641b73991b69c8060f3e8b8f10ee91937aa7eefcedbbb37e89712b01ce41dd",
+      "size": 2710379
+    },
+    "assets/index-eIs9VtJx.js": {
+      "sha256": "81293ce3084b5c0403fba40257aa9e7ac9463c6c96cc31ab18024220cda66ee2",
+      "size": 2721740
+    },
+    "assets/index-oN_hIxsK.js": {
+      "sha256": "4e211e273c06db9e7df5f06592a21447ac99861fbc74caa270585b28725f238b",
+      "size": 2711770
+    },
+    "assets/index-ueh4JumU.css": {
+      "sha256": "5b6558f426563ec6ab6173b822f34b0a59a1a1b8b5498e39c4dae4b0c6217565",
+      "size": 447336
+    },
+    "index.html": {
+      "sha256": "da06f9fed05629c2e5e829405cda3e8ddd6a52bf1ac390cf07e97bd899ea9984",
+      "size": 424
+    }
+  },
+  "release": "ui-monitor-streamline-e5695a6e2e4026e7",
+  "source_commit": "e5695a6e2e4026e7131397860d292929e7956ae4"
+}

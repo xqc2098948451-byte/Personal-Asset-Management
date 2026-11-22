@@ -34,7 +34,7 @@ function fixtures(failure = true) {
       nav_disclosure: { status: 'NOT_ASSESSED', reason: 'DISABLED_BY_OWNER' } } } }
 }
 
-test('problem-first layout folds details, preserves disclosure on reread, and fits desktop and mobile', async ({ page }, info) => {
+test('monitor summary opens the issue drawer and keeps disclosures open on reread', async ({ page }, info) => {
   const errors: string[] = [], writes: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   page.on('request', request => { if (request.url().includes('/api/v1/') && request.method() !== 'GET') writes.push(request.method()) })
@@ -50,7 +50,8 @@ test('problem-first layout folds details, preserves disclosure on reread, and fi
     await page.screenshot({ path: info.outputPath(`monitor-${width}.png`), fullPage: true })
   }
   const issue = page.locator('[data-problem-root="fund-nav"]')
-  expect(await page.locator('[data-current-problems]').evaluate(element => element === element.parentElement?.firstElementChild)).toBe(true)
+  await page.locator('[data-open-problems]').click()
+  await expect(page.getByRole('button', { name: '关闭异常详情' })).toBeFocused()
   await expect(page.locator('[data-current-problems] [data-monitor-refresh]')).toBeVisible()
   await issue.locator(':scope > summary').focus(); await page.keyboard.press('Enter')
   await expect(issue).toHaveAttribute('open', '')
@@ -73,19 +74,26 @@ test('problem-first layout folds details, preserves disclosure on reread, and fi
   await expect(issue.locator(':scope > summary')).toContainText('2026-11-08 10:01:00')
   await assertViewport(page, 390)
   await page.screenshot({ path: info.outputPath('monitor-open-mobile.png'), fullPage: true })
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('[data-open-problems]')).toBeFocused()
   expect(errors).toEqual([]); expect(writes).toEqual([])
 })
 
 test('failed reread cannot keep the previous normal headline', async ({ page }) => {
+  await page.clock.install()
   await installReads(page, fixtures(false)); await page.goto('/settings')
   await expect(page.locator('[data-monitor-summary]')).toContainText('当前已核实的项目运行正常')
+  await page.locator('[data-open-problems]').click()
+  await expect(page.getByRole('dialog')).toContainText('当前没有需要关注的问题')
+  await expect(page.locator('[data-monitor-refresh]')).toHaveCount(0)
   await page.route('**/api/v1/system/health/', route => route.fulfill({ status: 503, json: { code: 'SYSTEM_HEALTH_UNAVAILABLE' } }))
-  await page.locator('[data-monitor-refresh]').click()
+  await page.clock.fastForward(10_100)
   await expect(page.locator('[data-monitor-summary]')).toContainText('当前运行状态无法判断')
   await expect(page.locator('[data-current-problems]')).toContainText('健康资料读取失败')
 })
 
-test('older failures remain above newer missing documents on the first screen', async ({ page }, info) => {
+test('the first-screen issue count opens older failures ahead of newer missing documents', async ({ page }, info) => {
   const reads = fixtures()
   reads['/api/v1/system/health/'].data.runtime_observation.backup.daily_status = 'FAILED'
   reads['/api/v1/system/health/'].data.collectors.lanes.push({
@@ -99,8 +107,68 @@ test('older failures remain above newer missing documents on the first screen', 
     .toEqual(['backup', 'fund-nav', 'fund-fees'])
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const shortcut = page.locator('[data-open-problems]')
+    await expect(shortcut).toBeInViewport()
+    await shortcut.click()
     const first = issues.first()
-    expect((await first.boundingBox())!.y).toBeLessThan(500)
+    await expect(first.locator('summary').first()).toBeInViewport()
     await page.screenshot({ path: info.outputPath(`issue-priority-${width}.png`), fullPage: true })
+    await page.getByRole('button', { name: '关闭异常详情' }).click()
   }
+})
+
+test('backup and restore evidence remains directly accessible after the collection list on narrow screens', async ({ page }, info) => {
+  await installReads(page, fixtures())
+  await page.goto('/settings')
+  const monitor = page.locator('.monitor-page')
+  await expect(monitor.locator(':scope > section')).toHaveCount(3)
+  await expect(monitor.getByRole('tab', { includeHidden: true })).toHaveCount(0)
+  await expect(monitor.locator('[data-monitor-diagnostics], #diagnostics-title')).toHaveCount(0)
+  await expect(page.locator('[data-current-problems]')).toBeHidden()
+  const backup = page.getByRole('region', { name: '数据备份' })
+  await expect(backup.getByText('本轮已备份', { exact: true })).toBeVisible()
+  await expect(backup.getByText('本机恢复已验证', { exact: true })).toBeVisible()
+  await expect(backup).toContainText('最近加密恢复验证 2026-11-08 09:00:00')
+  await expect(backup).toContainText('尚无交付凭证')
+  for (const width of [971, 390, 320]) {
+    await assertViewport(page, width)
+    await backup.scrollIntoViewIfNeeded()
+    await expect(backup).toBeInViewport()
+    await backup.screenshot({ path: info.outputPath(`monitor-backup-${width}.png`) })
+  }
+})
+
+test('backup overdue and unknown inspections remain distinct from historical success and missing inspection', async ({ page }) => {
+  const reads = fixtures()
+  const health = reads['/api/v1/system/health/']
+  const recorded = '2026-11-08T01:00:00Z'
+  Object.assign(health.data.backup_restore, {
+    last_backup: { backup_id: 'fixture-backup', status: 'READY', started_at: recorded, finished_at: recorded,
+      copy_scope: 'LOCAL_ONLY', independent_copy: 'NOT_DELIVERED', encrypted: true, error_category: null },
+    restore_test: { test_id: 'fixture-restore', backup_id: 'fixture-backup', status: 'PASS',
+      started_at: recorded, finished_at: recorded, error_category: null },
+  })
+  await installReads(page, reads)
+  const inspection = health.data.runtime_observation.backup
+  Object.assign(inspection, { daily_status: 'OVERDUE', restore_status: 'OVERDUE_IDENTITY_REQUIRED' })
+  await page.goto('/settings')
+  const backup = page.locator('[data-backup]')
+  const labels = backup.locator('dl > div > dd:first-of-type')
+  await expect(labels).toHaveText(['本轮备份已逾期', '恢复验证已逾期', '尚未交付'])
+  await expect(backup).toContainText('最近备份记录 2026-11-08 09:00:00')
+  await expect(backup).toContainText('最近测试记录 2026-11-08 09:00:00')
+  await page.locator('[data-open-problems]').click()
+  await expect(page.locator('[data-problem-root="backup"]').filter({ hasText: '已逾期' })).toHaveCount(2)
+
+  Object.assign(inspection, { daily_status: 'UNKNOWN', restore_status: 'DUE_IDENTITY_REQUIRED' })
+  await page.reload()
+  await expect(labels).toHaveText(['本轮备份待核实', '恢复验证待执行', '尚未交付'])
+  inspection.restore_status = 'UNKNOWN'
+  await page.reload()
+  await expect(labels.nth(1)).toHaveText('恢复验证待核实')
+
+  Object.assign(health.data, { runtime_observation: undefined })
+  await page.reload()
+  await expect(labels).toHaveText(['已有本机备份', '本机恢复已验证', '尚未交付'])
 })

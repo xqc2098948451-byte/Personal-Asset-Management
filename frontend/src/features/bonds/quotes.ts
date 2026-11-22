@@ -1,7 +1,8 @@
 import { ApiError } from '../../api/client'
 import { pagination, readEnvelope, sameRun } from '../read/contracts'
 import { list, record } from '../read/decode'
-import type { ReadTransport } from '../read/resource'
+import { useResource, type ReadTransport } from '../read/resource'
+import { useAutoRefresh } from '../read/auto-refresh'
 import { quoteRow } from './contracts'
 
 export const bondTypes = [{ value: 'TREASURY', name: '国债' }, { value: 'LOCAL_GOVERNMENT', name: '地方政府债' },
@@ -24,6 +25,12 @@ export async function readQuotes(client: ReadTransport) {
   }
   if (new Set(data.map(r => r.instrument_code)).size !== data.length) throw new ApiError(0, 'INVALID_RESPONSE')
   return { ...first, data }
+}
+
+export function useBondQuotes(transport: ReadTransport) {
+  const quotes = useResource(() => readQuotes(transport), { key: 'bonds:quotes', transport })
+  useAutoRefresh(quotes.refresh, () => quotes.busy.value)
+  return quotes
 }
 
 /** Exact signed decimal comparison, including yields differing beyond Number precision. */

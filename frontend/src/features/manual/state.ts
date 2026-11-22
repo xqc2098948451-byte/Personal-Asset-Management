@@ -327,7 +327,7 @@ export class ManualSession {
     }
     return true
   }
-  async preparePreview(): Promise<void> {
+  async preparePreview(basis?: string): Promise<void> {
     if (this.state.busy || this.pending || this.hasOtherPending || !this.state.context || this.state.phase === 'conflict') return
     this.state.entryValidationAttempted = true; this.recalculateEntries()
     for (const plan of this.state.draft.dca_changes) if (plan.purchase_terms !== undefined) {
@@ -342,9 +342,16 @@ export class ManualSession {
       this.remember(); return
     }
     const generation = this.editGeneration
-    const body: PreviewRequest = { candidate: copy(this.state.draft), base_revisions: basesForDraft(this.state.context, this.state.draft),
+    const expected = copy(this.state.draft)
+    if (basis) { expected.fund_check_basis = basis; expected.period = expected.as_of.slice(0, 7) }
+    for (const plan of expected.dca_changes) if (plan.purchase_terms !== undefined) plan.purchase_terms = decodePurchaseTerms(plan.purchase_terms)
+    const changes = expected.changes.map(change => {
+      if (!('reported' in change) || !change.reported) return change
+      const { total_cost: _localEstimate, reported, ...facts } = change
+      return { ...facts, reported }
+    })
+    const body: PreviewRequest = { candidate: { ...expected, changes }, base_revisions: basesForDraft(this.state.context, expected),
       base_generation: this.state.context.data_generation }
-    for (const plan of body.candidate.dca_changes) if (plan.purchase_terms !== undefined) plan.purchase_terms = decodePurchaseTerms(plan.purchase_terms)
     this.state.busy = true; this.state.preview = null; this.operationKey = null; this.state.saved = null
     try {
       const value = object(object(await this.transport.request(this.endpoint('preview'), { method: 'POST', body })).data)
@@ -359,7 +366,7 @@ export class ManualSession {
         throw new ApiError(0, 'INVALID_RESPONSE')
       }
       if (!sameJson(object(value.base_revisions), body.base_revisions) || !summaryShape(value.change_summary)) throw new ApiError(0, 'INVALID_RESPONSE')
-      admitPreview(value as unknown as ConfirmationPreview, body.candidate, this.state.context!)
+      admitPreview(value as unknown as ConfirmationPreview, expected, this.state.context!)
       this.state.preview = copy(value as unknown as ConfirmationPreview); this.operationKey = this.dependencies.key()
       this.state.phase = 'preview'; this.state.message = '请核对完整原值、新值及日期，再明确确认保存。'
     } catch (error) { await this.rejected(error, false) }
@@ -390,7 +397,7 @@ export class ManualSession {
       result.period !== this.pending.body.candidate.period || result.as_of_date !== this.pending.body.candidate.as_of ||
       !isUtcText(result.confirmed_at) ||
       !Number.isSafeInteger(result.published_generation) || result.published_generation <= this.pending.body.base_generation) throw new ApiError(0, 'INVALID_RESPONSE')
-    this.state.saved = copy(result); this.state.phase = 'saved'; this.state.message = '人工确认已保存。'
+    this.state.saved = copy(result); this.state.phase = 'saved'; this.state.message = result.historical_only ? '历史校对已保存。' : '人工确认已保存。'
     this.pending = null; this.state.preview = null; this.operationKey = null; draftMemory.delete(this.memoryKey)
   }
   private async sendPending(): Promise<void> {
@@ -419,6 +426,12 @@ export class ManualSession {
     if (this.state.busy || this.state.phase !== 'uncertain' || !this.pending) return
     this.state.busy = true
     try {
+      if (this.pending.body.candidate.fund_check_basis) {
+        const target = identity(this.pending.body.candidate.changes[0]!)
+        const response = object(object(await this.transport.request(`/api/v1/holdings/${target}/fund-check/?preview_id=${this.pending.body.preview_id}`)).data)
+        if (response.receipt) { this.accepted(object(response.receipt) as unknown as ConfirmationRecord)
+          return }
+      }
       const latest = await this.context()
       if (latest.last_confirmation?.preview_id === this.pending.body.preview_id && latest.last_confirmation.content_hash === this.pending.body.content_hash) {
         this.accepted(latest.last_confirmation); return

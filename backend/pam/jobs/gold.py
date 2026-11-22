@@ -1,7 +1,7 @@
 """Three gold lanes under the original scheduler, lease and shared resource guards."""
 def gold_handler(profile, job_key):
     from pam.market import gold_scope
-    if job_key not in gold_scope.JOB_KEYS:raise ValueError('GOLD_JOB_KEY')
+    if job_key not in (*gold_scope.JOB_KEYS, 'gold-metadata-refresh'):raise ValueError('GOLD_JOB_KEY')
     def run(context):
         from pam.market import gold_collectors
         from pam.market.evidence import BodyStore
@@ -19,9 +19,15 @@ def gold_handler(profile, job_key):
         if not root.is_dir() or root.is_symlink():raise ValueError('GOLD_BODY_ROOT')
         slot=JobRun.objects.get(pk=context.ref.run_id).scheduled_slot
         args=dict(slot=slot,store=BodyStore(root),guard=guard,write_guard=writing)
-        if job_key=='gold-nav-refresh':
-            from pam.market.nav_collection_scope import active_nav_codes, record_scope
-            result=gold_collectors.run_nav(**args,owners=OwnerRegistry(),selected_codes=active_nav_codes())
+        if job_key=='gold-metadata-refresh':
+            result=gold_collectors.run_nav(**args, owners=OwnerRegistry(), work='metadata')
+        elif job_key=='gold-nav-refresh':
+            from pam.market.nav_collection_scope import collection_nav_codes, scheduled_nav_codes, record_scope
+            from . import weekly_fund_policy as weekly
+            targets = (scheduled_nav_codes(context,owner_ids=(profile.synthetic_owner_id,),slot=slot)
+                       if weekly.active_at(slot) else collection_nav_codes(owner_ids=(profile.synthetic_owner_id,),at=slot))
+            result=gold_collectors.run_nav(**args,owners=OwnerRegistry(),selected_codes=targets,
+                                           work='nav' if weekly.active_at(slot) else 'legacy')
             record_scope(context, targets=result['targets'], profiles=result['profiles'], accepted=result['accepted'])
         elif job_key=='gold-fee-refresh':result=gold_collectors.run_fees(**args)
         else:result=gold_collectors.run_returns(**args)

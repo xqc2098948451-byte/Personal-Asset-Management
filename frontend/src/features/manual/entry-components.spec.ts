@@ -52,13 +52,17 @@ describe('new holding entry uses reported amounts instead of requiring an undisp
     expect(h.view.get('[data-derived-cost]').text()).toContain(cost)
     await h.view.get('form').trigger('submit'); await flushPromises()
     const candidate = h.body()!.candidate
-    expect(candidate.changes[0]).toMatchObject({ units: { value: '12.5' }, total_cost: { value: cost, unit: 'CNY', scale: 2 } })
+    expect(candidate.changes[0]).toMatchObject({ units: { value: '12.5' } })
+    expect(candidate.changes[0]).not.toHaveProperty('total_cost')
     expect(candidate.changes[0]).toMatchObject({ reported: { market_value: { value },
       unrealized_pl: { value: profit.replace(/^\+/, '') }, nav_date: null } })
     expect(Object.keys(candidate).sort()).toEqual(['as_of', 'carry_forward', 'changes', 'dca_changes', 'module', 'period', 'schema_version'])
     for (const key of ['entryInputs', 'reportedValue', 'reportedProfit', 'unitPrice']) expect(JSON.stringify(candidate)).not.toContain(key)
     expect(h.request.mock.calls.some(([path]) => path.endsWith('/commit/'))).toBe(false)
     expect(h.view.find('.manual-preview').exists()).toBe(true)
+    await h.button('确认保存').trigger('click'); await flushPromises()
+    const signed = h.request.mock.calls.find(([path]) => path.endsWith('/commit/'))![1]!.body as { candidate: ManualCandidate }
+    expect(signed.candidate.changes[0]).toMatchObject({ total_cost: { value: cost, unit: 'CNY', scale: 2 } })
   })
 
   it.each([

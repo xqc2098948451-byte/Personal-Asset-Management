@@ -43,13 +43,13 @@ describe('quiet display reads across asset pages', () => {
       finally { wait.release(); await flushPromises() }
     })
   }
-  it('preserves a cash category selection through an unchanged periodic read', async () => {
+  it('preserves the repayment coverage tab through an unchanged periodic read', async () => {
     vi.useFakeTimers(); vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
     const data = clone(wire.assets.cash), transport = fixtureTransport({ '/api/v1/cash/': data })
     const wrapper = mount(Cash, { props: { transport }, global: { stubs } }); mounted.push(wrapper); await flushPromises()
-    const filter = wrapper.findAll('button').find(b => b.text() === '固定支出')!
-    await filter.trigger('click'); expect(filter.attributes('aria-pressed')).toBe('true')
+    const filter = wrapper.get('[data-tab="liabilities"]')
+    await filter.trigger('click'); expect(filter.attributes('aria-selected')).toBe('true')
     await vi.advanceTimersByTimeAsync(60_000); await flushPromises()
-    expect(filter.attributes('aria-pressed')).toBe('true')
+    expect(filter.attributes('aria-selected')).toBe('true')
   })
 })

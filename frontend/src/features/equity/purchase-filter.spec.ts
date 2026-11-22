@@ -37,7 +37,7 @@ describe('fund pool purchase status and disclosed limit filters', () => {
     expect(w.findAll('.pool-table tbody tr')).toHaveLength(10)
     const reads = transport.calls.length
     await w.get('select[aria-label="基金池申购状态"]').setValue('LIMITED')
-    expect(w.findAll('.pool-table tbody tr').map(row => row.find('th').text().slice(0, 6))).toEqual(['500050', '500051', '500056'])
+    expect(w.findAll('.pool-table tbody tr').map(row => row.get('th[scope="row"] small').text())).toEqual(['500050', '500051', '500056'])
     expect(w.text()).toContain('筛选结果 3 / 57 份额')
     expect(w.text()).toContain('第 1 页')
     await w.get('select[aria-label="基金池限额信息"]').setValue('PROVIDED')

@@ -9,7 +9,8 @@ function withReferences(available = true) {
   const base = response.data.market_value
   const weighted = { ...base, metric_key: 'bond_reference.weighted_ytm', unit: 'fraction',
     value: available ? '0.01362847' : null, state: available ? 'EVALUATED' : 'NOT_EVALUATED',
-    as_of_date: available ? '2026-11-02' : null, input_dates: [], provenance: [],
+    as_of_date: available ? '2026-11-02' : null, input_dates: [],
+    provenance: available ? [{ entity_type: 'yield_benchmark_observation', id: 'fixture-source', version: 1 }] : [],
     data_status: available ? 'STALE' : 'MISSING', data_status_reason: available ? 'WEIGHTED_REFERENCE_OLDER_DATE' : 'YIELD_NO_COMPLETE_BUNDLE',
     not_evaluated_reason: available ? null : 'YIELD_NO_COMPLETE_BUNDLE' }
   const target = { ...base, metric_key: 'bond_reference.duration_target', unit: 'years',
@@ -24,24 +25,25 @@ describe('bond overview weighted reference and duration target', () => {
     const transport = fixtureTransport({ '/api/v1/bonds/': withReferences() })
     const view = mount(BondsView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    const summary = view.findAll('section.common-card').find(section => section.find('h2').text() === '总览')!
-    expect(summary.text()).toContain('加权基准 YTM')
-    expect(summary.text()).toContain('1.36')
-    expect(summary.text()).toContain('目标久期')
-    expect(summary.text()).toContain('3.00')
-    expect(summary.text()).toContain('2026-11-02')
-    expect(summary.text()).toContain('沿用较早业务日期')
-    expect(summary.get('[data-reference="weighted-benchmark"]').attributes('data-reference-reason')).toBe('WEIGHTED_REFERENCE_OLDER_DATE')
+    const benchmark = view.get('[data-reference="weighted-benchmark"]')
+    expect(benchmark.text()).toContain('五类债券加权基准 YTM 1.36 %')
+    expect(benchmark.get('time').attributes('datetime')).toBe('2026-11-02')
+    expect(benchmark.text()).toContain('来源：五类收盘收益率曲线')
+    expect(benchmark.text()).toContain('沿用较早业务日期')
+    expect(benchmark.attributes('data-reference-reason')).toBe('WEIGHTED_REFERENCE_OLDER_DATE')
+    expect(view.get('[data-reference="duration-target"]').text()).toContain('目标久期 3.00 年')
     expect(transport.calls.some(call => /collect|refresh|capture/.test(call.path))).toBe(false)
     view.unmount()
   })
 
-  it('keeps missing references as dashes and retains both server reasons', async () => {
+  it('renders missing references without a source or date and retains both server reasons', async () => {
     const view = mount(BondsView, { props: { transport: fixtureTransport({ '/api/v1/bonds/': withReferences(false) }) },
       global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    const values = view.findAll('[data-metric-value]').map(item => item.text())
-    expect(values.filter(value => value === '—').length).toBeGreaterThanOrEqual(2)
+    const benchmark = view.get('[data-reference="weighted-benchmark"]')
+    expect(benchmark.text()).toContain('未提供')
+    expect(benchmark.text()).not.toContain('来源：五类收盘收益率曲线')
+    expect(benchmark.find('time').exists()).toBe(false)
     expect(view.text()).toContain('尚无同一业务日期的完整五类收盘收益率曲线')
     expect(view.text()).toContain('久期上下限尚未设置')
     expect(view.get('[data-reference="weighted-benchmark"]').attributes('data-reference-reason')).toBe('YIELD_NO_COMPLETE_BUNDLE')

@@ -50,7 +50,8 @@ def permission_reason(plan, constraint):
     if terms is None:return 'DCA_FEE_REQUIRES_REVIEW'
     channel=constraint.get('channel')
     broad=('ALL_CHANNELS','ALL_CHANNELS_INCLUDING_MANAGER_DIRECT')
-    if channel not in broad and channel!=terms['channel']:
+    # OTHER identifies the customer's named distributor, not a source-channel identity.
+    if channel not in broad and not (channel == 'MANAGER_OWN_DIRECT' == terms['channel']):
         return 'DCA_PURCHASE_CHANNEL_REQUIRES_REVIEW'
     return None
 
@@ -66,7 +67,6 @@ def process_due_simulations(owner, context, *, at, guard):
     from pam.accounts.cashflow import snapshot_cashflow, project_cashflow, record_cashflow
     from pam.accounts.errors import ConfirmationError
     from pam.calculation.inputs import account_inputs
-    from pam.calculation.publication import CurrentAssessmentView
     from pam.core.transactions import read_generation
     from pam.jobs.scheduler import _check_context
     from pam.core.values import require_utc
@@ -87,9 +87,6 @@ def process_due_simulations(owner, context, *, at, guard):
             plans.append({**row['data'], 'plan_id':row['entity']['id'], 'revision_id':row['reference']['id'],
                 'code':row['entity']['fund_code'], 'module':row['entity']['module'],
                 'bucket':buckets.get(row['entity'].get('holding_id'))})
-    current = CurrentAssessmentView(owner.pk).get()
-    constraints = (current or {}).get('rebalance_assessment', {}).get('execution_constraints', [])
-    by_code = {r['code']:r for r in constraints}
     spent = {(r['plan_id'],r['as_of_date']) for r in snapshot['events'] if r['kind']=='SIMULATED_INVESTMENT'}
     recorded, skipped = 0, []
     def write_guard():
@@ -110,12 +107,6 @@ def process_due_simulations(owner, context, *, at, guard):
             skipped.append({'plan_id':plan['plan_id'],'reason':'DCA_CALENDAR_UNKNOWN'})
             continue
         if not any(row['date']==day.isoformat() for row in schedule['applications']):
-            continue
-        constraint = by_code.get(plan['code'])
-        reason=permission_reason(plan,constraint)
-        if current is None or current['valuation_date'] != day.isoformat():reason='DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'
-        if reason:
-            skipped.append({'plan_id':plan['plan_id'], 'reason':reason})
             continue
         guard()
         try:

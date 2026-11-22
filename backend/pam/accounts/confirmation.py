@@ -14,7 +14,7 @@ from . import challenge, bonds, cash
 from .errors import ConfirmationError
 from .funds import (HASH, KEY, MONEY, UNITS, conflict_status, digest, encoded, module_period,
                     normalize_bases, normalize_candidate, scaled, uuid_text)
-from .models import (AccountConfirmation, DCAPlan, DCAPlanRevision, FundInstrument, Holding, HoldingRevision,
+from .models import (AccountConfirmation, DatedFundCheck, DCAPlan, DCAPlanRevision, FundInstrument, Holding, HoldingRevision,
                      BondInstrument, BondHolding, BondHoldingRevision)
 
 MANUAL = "MANUAL_CONFIRMATION_V1"
@@ -23,7 +23,7 @@ ARCHIVE = "HOLDING_ARCHIVE_V1"
 
 @dataclass(frozen=True)
 class CommitResult:
-    confirmation: AccountConfirmation
+    confirmation: AccountConfirmation | DatedFundCheck
     replayed: bool
 
 
@@ -73,6 +73,9 @@ def serialize_dca(revision):
 
 
 def serialize_confirmation(record, *, facts=True):
+    if isinstance(record, DatedFundCheck):
+        from .dated_fund_checks import receipt
+        return receipt(record)
     result = {"id": str(record.pk), "module": record.module, "period": record.period,
         "as_of_date": record.as_of_date.isoformat(), "confirmed_at": utc_text(record.confirmed_at),
         "source_kind": record.source_kind, "carry_from": str(record.carry_from_id) if record.carry_from_id else None,
@@ -167,6 +170,9 @@ def resolve(candidate, bases, actor, *, check_current):
             dca = DCAPlanRevision.objects.select_related("plan").get(pk=bases[identity]["dca_revision"], plan__holding=holding) if bases[identity]["dca_revision"] else None
         except (HoldingRevision.DoesNotExist, DCAPlanRevision.DoesNotExist):
             raise ConfirmationError("STALE_REVISION", 409) from None
+        if (check_current and old.as_of_date > date.fromisoformat(candidate['as_of']) and 'fund_check_basis' not in candidate
+                and any(item.get('holding_id') == identity for key in ('changes', 'carry_forward') for item in candidate[key])):
+            raise ConfirmationError('HISTORICAL_FUND_CHECK_REQUIRED', 409)
         if check_current:
             if holding.archived_at is not None:
                 raise ConfirmationError("HOLDING_ARCHIVED", 409)
@@ -283,7 +289,11 @@ def preview(*, candidate, base_revisions, base_generation, actor, session_key, p
     normalized = normalize_candidate(candidate, archive=purpose == ARCHIVE)
     bases = normalize_bases(base_revisions, base_generation, module=normalized["module"])
     with read_transaction():
-        summary, high, _, _, _, _ = resolve(normalized, bases, actor, check_current=True)
+        summary, high, _, _, previous, _ = resolve(normalized, bases, actor, check_current=True)
+        dated = None
+        if 'fund_check_basis' in normalized:
+            from .dated_fund_checks import check_candidate
+            dated = check_candidate(normalized, previous[normalized['changes'][0]['holding_id']])
         if 'cash_settlement' in normalized:
             from .investment_settlement import validate_settlement, public_effect
             summary['cash_settlement'] = public_effect(validate_settlement(normalized, summary, actor, check_cash=True))
@@ -295,6 +305,7 @@ def preview(*, candidate, base_revisions, base_generation, actor, session_key, p
     binding["expires_at"] = int(challenge.utc_now().timestamp()) + challenge.PREVIEW_SECONDS
     return {"candidate": normalized, "base_revisions": bases, "base_generation": base_generation,
         "preview_id": preview_id, "content_hash": content_hash, "change_summary": summary,
+        **({'fund_check': dated} if dated else {}),
         "high_impact": high, "expires_at": binding["expires_at"],
         "preview_binding": challenge.token(binding, "account-preview-v1"),
         "challenge": challenge.token(binding, "account-high-impact-v1") if high else None}
@@ -370,13 +381,15 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
 
     def mutate():
         replay = AccountConfirmation.objects.filter(owner=actor, idempotency_key=idempotency_key).first()
+        if replay is None:
+            replay = DatedFundCheck.objects.filter(holding__owner=actor, idempotency_key=idempotency_key).first()
         if replay:
             if replay.request_hash != request_hash:
                 raise ConfirmationError("IDEMPOTENCY_CONFLICT", 409)
             return CommitResult(replay, True)
         if InvestmentResolution.objects.filter(preview_id=preview_id).exists():
             raise ConfirmationError('PREVIEW_ABANDONED',409)
-        if AccountConfirmation.objects.filter(preview_id=preview_id).exists():
+        if AccountConfirmation.objects.filter(preview_id=preview_id).exists() or DatedFundCheck.objects.filter(preview_id=preview_id).exists():
             raise ConfirmationError("PREVIEW_CONSUMED", 409)
         # Recheck expiry after waiting for the SQLite writer lock; no silent refresh.
         security.verify(preview_binding, binding, "account-preview-v1")
@@ -385,7 +398,22 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
         if 'cash_settlement' in normalized:
             from .investment_settlement import validate_settlement
             settlement = validate_settlement(normalized, summary, actor, check_cash=True)
+        dated = None
+        if 'fund_check_basis' in normalized:
+            from .dated_fund_checks import check_candidate
+            selected = normalized['changes'][0]['holding_id']
+            dated = check_candidate(normalized, old_holdings[selected])
         generation = bump_generation(base_generation)
+        if dated and dated['mode'] == 'HISTORICAL':
+            holding = identities[selected]
+            check = dict(**dated, module=holding.module, fund_code=holding.fund.fund_code,
+                as_of_date=normalized['as_of'], period=normalized['period'])
+            payload = dict(schema_version=1, candidate=normalized, check=check, base_revisions=bases, base_generation=base_generation)
+            evidence = DatedFundCheck.objects.create(holding=holding, anchor_revision=old_holdings[selected],
+                as_of_date=date.fromisoformat(normalized['as_of']), preview_id=preview_id, idempotency_key=idempotency_key,
+                content_hash=computed, request_hash=request_hash, published_generation=generation,
+                payload=payload, payload_hash=digest(payload))
+            return CommitResult(evidence, False)
         confirmation = AccountConfirmation.objects.create(owner=actor, module=normalized["module"], period=normalized["period"],
             as_of_date=date.fromisoformat(normalized["as_of"]), confirmed_at=utc_now(),
             source_kind="USER_CARRY_FORWARD_CONFIRMATION" if normalized["carry_forward"] else "USER_MANUAL", carry_from_id=carry_from,
@@ -420,7 +448,7 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
                 if change["operation"] != "ARCHIVE" and not change.get("carry_forward", False):
                     from .fund_reconciliation import capture_check
                     source = next(item for item in normalized["changes"] if item["holding_id"] == identity)
-                    capture_check(revision, old_holdings[identity], source.get("reported"))
+                    capture_check(revision, old_holdings[identity], source.get("reported"), dated=dated)
             new_facts.append((holding.reference, old_holdings[identity], revision, change["operation"]))
             if settlement is not None:
                 from .investment_settlement import write_settlement

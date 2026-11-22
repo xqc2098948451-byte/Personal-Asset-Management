@@ -1,0 +1,16 @@
+{
+  "role": "scheduler",
+  "manifest_sha256": "5c18b7e26e799a546071d17595c4e9ea869271bdbcc6c683a31843a83bb012dd",
+  "before": "e14a999a76062b1c28f7d9058c2c21ff53588326",
+  "after": "82644997e5e6d9da9b0afe455210d02776f871b3",
+  "changes": {
+    "api/system_health.py": {
+      "source": "backend/pam/api/system_health.py",
+      "old_sha256": "00673afa989bf90ac22523221dd6f5ee3f1843113bbf94bb22fbf447555ec024"
+    },
+    "api/collection_lane_health.py": {
+      "source": "backend/pam/api/collection_lane_health.py",
+      "old_sha256": "5c76fce7b73250e1eabc3f01b0e489e2598989537f676d0812a88ed839703b53"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+name: Frontend product contracts
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'backend/tests/fixtures/**'
+      - '.github/workflows/frontend-contracts.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.21.0'
+      - name: Use the project npm version and install the exact lock
+        run: |
+          test "$(npm --version)" = '11.19.0'
+          npm ci
+      - name: Typecheck and build production assets
+        run: npm run build
+      - name: Check overview, monitoring and fund interactions
+        run: >-
+          npm run test -- --run
+          src/features/read/account-snapshot-status.spec.ts
+          src/features/overview/overview.spec.ts
+          src/features/settings/problem-first.spec.ts
+          src/features/equity/dividend-live.spec.ts
+          src/features/equity/dividend-research.spec.ts
+          src/features/equity/fee-sort.spec.ts
+          src/features/equity/holding-filters.spec.ts
+          src/features/equity/purchase-filter.spec.ts
+          src/features/equity/readability.spec.ts
+      - name: Install Chromium for the locked Playwright version
+        run: npx --no-install playwright install --with-deps chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: '0'
+      - name: Exercise the login flow in the production build
+        run: npm run test:e2e -- --project=app tests/smoke.spec.ts
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: '0'

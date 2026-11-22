@@ -4,6 +4,7 @@ import {clone,wire} from './fixtures/read'
 import {quotedBonds} from './fixtures/bond-quotes'
 import {researchBody} from './fixtures/dividend'
 import goldPool from '../../backend/tests/fixtures/gold-fund-pool-v1.json' with {type:'json'}
+import strategy from './fixtures/strategy-contract.json' with {type:'json'}
 
 const references={schema_version:'daily-market-references-v2',data:{evaluated_at:'2026-11-09T03:00:00Z',items:[
  ['SP500','标普500','equity','POINTS','https://quote.eastmoney.com/gb/zsSPX.html'],
@@ -14,10 +15,123 @@ const references={schema_version:'daily-market-references-v2',data:{evaluated_at
  close:'7123.45',change:'12.34',change_percent:'0.25',business_date:'2026-11-06',captured_at:'2026-11-09T02:00:00Z',request_count:1}))}}
 async function reads(page:Parameters<typeof installReads>[0]){
  const bonds=clone(wire.assets.bonds),quotes=quotedBonds();quotes.data[0]!.type='TREASURY'
+ const cash=clone(wire.assets.cash),health=clone(wire.assets.health)
+ Object.assign(cash.data,{cash_budget:{month:'2026-10',basis:'CONFIRMED',total_minor:10000,balance_minor:50000,
+   remaining_fixed_minor:4000,remaining_dca_minor:1000,available_minor:45000,
+   items:[{name:'合成固定支出',amount_minor:10000,remaining_minor:4000}]}})
+ Object.assign(health.data.collectors,{lanes:[{lane:'fund-nav',name:'合成基金净值',status:'UNCHANGED',
+   reason:null,scheduled_slot:null,next_slot:'2026-10-27T10:00:00Z',checked_at:'2026-10-26T10:00:00Z',
+   business_date:'2026-10-26',frequency:'DAILY',groups:['SP500']}]})
  Object.assign(bonds.data,{presentation:{bands:['UP_TO_ONE','ONE_TO_THREE','THREE_TO_FIVE','FIVE_TO_SEVEN','SEVEN_TO_TEN','OVER_TEN'].map((key,i)=>({key,proportion:{...wire.assets.overview.data.top_level_weights.bond,value:i===4?'1':'0',state:'EVALUATED'}})),positions:[]}})
- await installReads(page,{'/api/v1/market-references/':references,'/api/v1/bonds/':bonds,
+ await installReads(page,{'/api/v1/market-references/':references,'/api/v1/bonds/':bonds,'/api/v1/cash/':cash,
+ '/api/v1/system/health/':health,
+ '/api/v1/system/fund-checks/':{schema_version:'system-read-v1',data:{rule_status:'USER_RULE_UNVERIFIED',rows:[],upcoming:[]}},
  '/api/v1/bonds/quotes/?limit=50&offset=0':quotes,'/api/v1/gold/fund-pool/?kind=quarter':goldPool,
+ '/api/v1/strategies/current/':strategy.current,'/api/v1/strategies/':strategy.history,
  '/api/v1/equity/dividend-research/':researchBody()})
+}
+
+const workspaceViewports = [
+  { width: 941, height: 871, contentLeft: 200 },
+  { width: 390, height: 844, contentLeft: 62 },
+  { width: 1440, height: 1000, contentLeft: 247 },
+]
+
+for (const route of ['equity', 'bonds', 'gold', 'cash', 'strategy', 'history', 'settings']) {
+  test(`approved first screen for ${route}`, async ({ page }, info) => {
+    await reads(page)
+    const writes: string[] = []
+    page.on('request', request => {
+      const path = new URL(request.url()).pathname
+      if (path.startsWith('/api/v1/') && request.method() !== 'GET') writes.push(path)
+    })
+    await page.goto('/' + route)
+    const main = page.getByRole('main')
+    const heading = (name: string | RegExp) => main.getByRole('heading', { name, exact: true })
+    const viewports = route === 'settings' ? [...workspaceViewports, { width: 1044, height: 871, contentLeft: 200 }] : workspaceViewports
+    for (const { width, height, contentLeft } of viewports) {
+      await page.setViewportSize({ width, height })
+      const mobile = width === 390
+      const anchor = route === 'equity' ? heading('股票分类占比与目标')
+        : route === 'strategy' ? heading('资产配置目标')
+        : route === 'history' ? heading('月度报告')
+        : route === 'settings' ? heading('采集任务') : main.getByRole('tablist')
+      await expect(anchor).toBeVisible()
+      await expect.poll(async () => Math.abs((await anchor.boundingBox())!.x - contentLeft),
+        { message: `${route} at ${width}px` }).toBeLessThan(5)
+      const box = (await anchor.boundingBox())!
+      expect(box.y).toBeLessThan(height / 2)
+
+      if (route === 'equity' || route === 'gold') {
+        const reference = main.getByRole('region', { name: '参考行情' })
+        const quotes = reference.locator('summary')
+        await expect(quotes).toHaveCount(2)
+        await expect(quotes.locator('time')).toHaveText(['2026-11-06', '2026-11-06'])
+        await expect(reference.locator('details[open]')).toHaveCount(0)
+        const firstQuote = (await quotes.first().boundingBox())!
+        const secondQuote = (await quotes.last().boundingBox())!
+        expect(Math.abs(firstQuote.y - secondQuote.y)).toBeLessThan(3)
+        expect((await reference.boundingBox())!.y).toBeLessThan(box.y)
+      }
+      if (route === 'bonds') {
+        const maturity = (await heading('期限结构').boundingBox())!
+        const risk = (await heading('风险贡献').boundingBox())!
+        if (mobile) expect(risk.y).toBeGreaterThan(maturity.y + maturity.height)
+        else expect(Math.abs(risk.y - maturity.y)).toBeLessThan(3)
+      }
+      if (route === 'cash') {
+        const cashBalance = main.getByText('可用现金余额', { exact: true })
+        await expect(cashBalance).toBeVisible()
+        expect((await cashBalance.boundingBox())!.y).toBeLessThan(box.y)
+        await expect(heading(/^(当月|本月)固定支出$/)).toBeInViewport()
+      }
+      if (route === 'strategy' || route === 'history') {
+        const table = main.getByRole('table').first()
+        await expect(table).toBeVisible()
+        expect((await table.boundingBox())!.y).toBeGreaterThanOrEqual(box.y)
+      }
+      if (route === 'settings') {
+        const tasks = main.getByRole('region', { name: '采集任务' })
+        const table = tasks.getByRole('table')
+        await expect(table).toBeVisible()
+        expect((await table.boundingBox())!.y).toBeLessThan(height)
+        await expect(table).toContainText('合成基金净值')
+        await tasks.getByLabel('基金组', { exact: true }).selectOption('GOLD')
+        await expect(table).not.toContainText('合成基金净值')
+        await tasks.getByLabel('基金组', { exact: true }).selectOption('SP500')
+        const group = tasks.getByRole('combobox', { name: '基金组' })
+        const frequency = tasks.getByRole('combobox', { name: '频率' })
+        const search = tasks.getByRole('searchbox')
+        const controls = await Promise.all([group, frequency, search].map(control => control.boundingBox()))
+        for (const [index, target] of [139, 204, 214].entries()) {
+          expect(Math.abs(controls[index]!.width - target)).toBeLessThan(4)
+        }
+        if (width === 941 || width === 1044) {
+          expect(controls[2]!.y).toBeGreaterThan(controls[0]!.y + controls[0]!.height)
+          expect((await table.boundingBox())!.y).toBeCloseTo(304, -1)
+        }
+        if (mobile) {
+          expect((await table.boundingBox())!.y).toBeCloseTo(454, -1)
+          expect((await table.locator('thead').boundingBox())!.height).toBeCloseTo(60, -1)
+          expect((await table.locator('thead th').first().boundingBox())!.width).toBeCloseTo(168, -1)
+        }
+        const action = tasks.getByRole('button', { name: /查看.*详情/ })
+        await action.click()
+        const details = page.getByRole('dialog', { name: '合成基金净值' })
+        await expect(details).toBeVisible()
+        await expect(details).toContainText('最近实际检查')
+        const drawer = await details.boundingBox()
+        expect(drawer!.x + drawer!.width).toBeCloseTo(width, 0)
+        await page.keyboard.press('Escape')
+        await expect(details).toBeHidden()
+        await expect(action).toBeFocused()
+        await tasks.getByLabel('基金组', { exact: true }).selectOption('')
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      await page.screenshot({ path: info.outputPath(`${route}-${width}.png`), animations: 'disabled' })
+    }
+    expect(writes).toEqual([])
+  })
 }
 test('asset pages preserve selection and layout across background reads without writes',async({page},info)=>{
  await reads(page);await page.clock.install()
@@ -25,7 +139,9 @@ test('asset pages preserve selection and layout across background reads without 
  for(const route of ['overview','equity','bonds','gold','cash']){
   await page.goto('/'+route);await expect(page.locator('.common-card:visible').first()).toBeVisible()
   await expect(page.getByText('个人工作空间',{exact:true})).toHaveCount(0)
-  await expect(page.locator('#main-content h1')).toHaveCount(0)
+  for (const title of await page.locator('#main-content h1').all()) {
+    expect((await title.boundingBox())!.height).toBeLessThanOrEqual(32)
+  }
   await page.clock.fastForward(61_000)
   await expect(page.locator('#main-content')).not.toContainText('正在重新读取')
   if(['equity','gold'].includes(route)) {

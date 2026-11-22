@@ -145,6 +145,17 @@ def django_db_modify_db_settings(django_db_modify_db_settings_parallel_suffix, t
 
 
 @pytest.fixture
+def trial_collection_calendar(monkeypatch):
+    """Load the trial's forward schedule for tests of its actual collection slots."""
+    from pam.jobs import calendar_collection_policy
+
+    monkeypatch.setattr(calendar_collection_policy, "_value", None)
+    calendar_collection_policy.install_policy(
+        calendar_collection_policy.expected_manifest("2026-11-07T12:00:00+00:00")
+    )
+
+
+@pytest.fixture
 def owner(db, monkeypatch):
     from django.core.management import call_command
 

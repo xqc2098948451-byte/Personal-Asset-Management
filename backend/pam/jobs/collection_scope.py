@@ -15,7 +15,7 @@ _value=None
 _binding=None
 FIELDS=('id job_key handler_key enabled config_version config version_bindings start_at interval_seconds '
     'missed_policy misfire_grace_seconds max_attempts').split()
-BASE_KEYS=set(JOB_LANES)-{'yield-curve-refresh','fund-return-refresh','dividend-nav-refresh','dividend-return-refresh','dividend-fee-refresh','calendar-refresh','gold-nav-refresh','gold-fee-refresh','gold-return-refresh'}|{'bond-contract-refresh'}
+BASE_KEYS=set(JOB_LANES)-{'dividend-metadata-refresh','gold-metadata-refresh','yield-curve-refresh','fund-return-refresh','dividend-nav-refresh','dividend-return-refresh','dividend-fee-refresh','calendar-refresh','gold-nav-refresh','gold-fee-refresh','gold-return-refresh'}|{'bond-contract-refresh'}
 
 
 def encoded(value):return json.dumps(value,sort_keys=True,separators=(',',':'),allow_nan=False).encode()
@@ -59,7 +59,7 @@ def enabled(profile=None):
         (getattr(profile,'profile_sha256',None),getattr(profile,'rc_manifest_sha256',None))==(BASE_PROFILE,BASE_RC))
 
 
-def expected_rows():
+def predecessor_rows():
     if not enabled():raise ValueError('COLLECTION_SCOPE_DISABLED')
     from pam.market import fund_return_scope,dividend_live_scope,dividend_return_scope,dividend_fee_scope
     rows=deepcopy(_value['definitions_after'])
@@ -74,12 +74,21 @@ def expected_rows():
     return sorted(rows,key=lambda r:r['job_key'])
 
 
+def expected_rows():
+    from . import weekly_fund_policy as weekly
+    rows = predecessor_rows()
+    return weekly.forward_rows(rows,weekly._value, suspended=weekly.suspended()) if weekly.enabled() else rows
+
+
 def expected_fields():
     return {r['job_key']:{k:(datetime.fromisoformat(v)if k=='start_at'else v)for k,v in r.items()if k not in('id','job_key')}
         for r in expected_rows()}
 
 
-def require_live_setting():
+def require_live_setting(*, predecessor_only=False):
+    from . import weekly_fund_policy
+    if not predecessor_only:
+        weekly_fund_policy.require_setting()
     from .models import SystemSetting
     row=SystemSetting.objects.filter(pk=KEY).values('value','version').first()
     if not enabled()or row is None or row['version']!=1 or encoded(row['value'])!=encoded(_value):
@@ -112,6 +121,8 @@ def load_from_config(config_root,*,profile=None):
     install_scope(strict_json(raw));_binding=binding
     from . import calendar_collection_policy
     calendar_collection_policy.load_from_config(config_root)
+    from . import weekly_fund_policy
+    weekly_fund_policy.load_from_config(config_root)
 
 
 def recheck_config():
@@ -124,6 +135,8 @@ def validate_rows(rows):
 
 
 def require_setting(database):
+    from . import weekly_fund_policy
+    weekly_fund_policy.require_setting(database)
     row=database.execute('SELECT version,value FROM jobs_systemsetting WHERE key=?',(KEY,)).fetchone()
     if not enabled()or row is None or row[0]!=1 or encoded(json.loads(row[1]))!=encoded(_value):
         raise ValueError('COLLECTION_SETTING_MISMATCH')
@@ -149,8 +162,11 @@ def validate_original(original):
 def active_lanes():
     from pam.market import fund_return_scope,dividend_live_scope,dividend_return_scope,dividend_fee_scope,calendar_scope
     from pam.market import gold_scope
+    from . import weekly_fund_policy as weekly
     return {k:v for k,v in JOB_LANES.items()
-            if (not k.startswith('gold-') or gold_scope.enabled())
+            if (k not in weekly.EXTRA or weekly.enabled())
+            and (k!='dividend-metadata-refresh' or dividend_live_scope.enabled())
+            and (not k.startswith('gold-') or gold_scope.enabled())
             and (k!='fund-return-refresh' or fund_return_scope.enabled())
             and (k!='dividend-nav-refresh' or dividend_live_scope.enabled())
             and (k!='dividend-return-refresh' or dividend_return_scope.enabled())

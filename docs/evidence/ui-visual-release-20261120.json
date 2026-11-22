@@ -1,0 +1,149 @@
+{
+  "as_of": "2026-11-20",
+  "scope": "Trial frontend only. Authenticated application data are real at runtime. Browser layout comparisons use isolated synthetic API fixtures.",
+  "reference": {
+    "entry": "/?v=12#overview",
+    "html_sha256": "57cc601670d2724e5012eb59da7a524596fe2a7eae321438980d6029a41ca602"
+  },
+  "investigation": {
+    "previous_release": "26d4afbefe9eb97d",
+    "released_static_members_matching": 3,
+    "implementation_error": "Released Vue overview placed attention before allocation and trend; presentation test asserted the wrong order. Previous release check covered files and workflows without comparing geometry.",
+    "baseline_code": "2bc3ff4230bba84a6a5e029177779834ca473eac"
+  },
+  "routes": [
+    "/overview",
+    "/equity",
+    "/bonds",
+    "/gold",
+    "/cash",
+    "/strategy",
+    "/history",
+    "/settings",
+    "/login"
+  ],
+  "local": {
+    "viewport_widths": [
+      390,
+      941,
+      1440
+    ],
+    "investment_additional_width": 320,
+    "investment_states": 40,
+    "default_holdings_table_top_941": {
+      "equity": 544,
+      "bonds": 624,
+      "gold": 267
+    },
+    "coverage": [
+      "frontend/tests/workspace-redesign.spec.ts",
+      "frontend/tests/overview.spec.ts",
+      "frontend/tests/history.spec.ts",
+      "frontend/tests/auth-real.spec.ts",
+      "frontend/tests/shell.spec.ts"
+    ],
+    "data_limits": "Historical and investment surfaces keep unknown values, missing dates and incomplete coverage explicit. Never substitute the preview fixtures.",
+    "affected_vitest": {
+      "files": 25,
+      "passed": 299
+    },
+    "vue_tsc": "PASS",
+    "eslint_changed_sources": "PASS",
+    "overview_trend_top_941": {
+      "reference": 220,
+      "previous": 995
+    },
+    "cash_fixed_expenses_top_difference_css_px": 2.6,
+    "affected_playwright": {
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "session_backend": "isolated Django with synthetic owner"
+    },
+    "detail_tables": {
+      "bond_holdings": 5,
+      "investment_plan": 4,
+      "bond_cashflows": 3,
+      "loan_date_binding": "Same valuation, unambiguous instrument and matching contract revision only.",
+      "cashflow_type": "Not provided by the current aggregated contractual daily amount.",
+      "period_titles": "Frozen start and end for rolling periods. Calendar-year and half-year titles require exact matching bounds."
+    }
+  },
+  "publication": {
+    "environment": "isolated Linux trial",
+    "production": false,
+    "source": "04349e10366204e3b98b29ad6f1f4c319eacb958",
+    "frontend_tree": "f2f8398660ac11ed08653c94e7b62851f3040bde",
+    "cutover_utc": "2026-11-20T14:10:39.243125+00:00",
+    "post_switch_https_check_utc": "2026-11-20T14:11:19.213306+00:00",
+    "plan_sha256": "e3b42622140ea8ff8e046bbdf4acfe3a8494479bf237a61b4f552677282543c8",
+    "stage_receipt_sha256": "43bca99981bcb7d2176baff8431df77dfd8279cb4fd24629c7e404de6cc8c5df",
+    "apply_receipt_sha256": "b21528faf806d18cb3ab6e07fc8316b03d63cd35024e99aba998bba70eccdb59",
+    "public_receipt_sha256": "00af1d02736b3ac745eba5978fd38defb516625bdf382740063efa3818e7466d",
+    "caddy_sha256": "043fcbf09efc5c43f393f0d2c04d41198fa42518dc2bee2cc699f58b36a32e31",
+    "static_members": {
+      "assets/index-Crsc_k0F.js": {
+        "sha256": "d8bb8ad4e2e416bb1db5858b14a54c029e4d484280e6ccfe94ec1941611cfe8c",
+        "size": 2706751
+      },
+      "assets/index-ueh4JumU.css": {
+        "sha256": "5b6558f426563ec6ab6173b822f34b0a59a1a1b8b5498e39c4dae4b0c6217565",
+        "size": 447336
+      },
+      "index.html": {
+        "sha256": "8df90c46d77f65eb128511a899ca6abd871553a2a6f2dbe908f08dbfe8b3c830",
+        "size": 424
+      }
+    },
+    "previous_entry_assets_retained": 2,
+    "public_routes": {
+      "/": 200,
+      "/assets/index-B7dp_KcU.css": 200,
+      "/assets/index-BuZ_0pvR.js": 200,
+      "/assets/index-Crsc_k0F.js": 200,
+      "/assets/index-ueh4JumU.css": 200,
+      "/bonds": 200,
+      "/cash": 200,
+      "/equity": 200,
+      "/gold": 200,
+      "/history": 200,
+      "/login": 200,
+      "/overview": 200,
+      "/settings": 200,
+      "/strategy": 200
+    },
+    "backend_services_restarted": 0,
+    "pinned_roles": 8,
+    "scheduler_generation": 144,
+    "anonymous_health_api_status": 403,
+    "liveness_http_status": 200,
+    "coordination": "RELEASED"
+  },
+  "first_static_switch": {
+    "source": "cfc2c644157fdb69168be247a54f4f738835f7fd",
+    "plan": "f40398677fa97e86ad0b5666d6ec38c84fe60170a199a96deb9aa848e53fde9a",
+    "at": "2026-11-20T13:52:06.610976+00:00",
+    "roles": 8,
+    "lease_generation": 144,
+    "backend_services_restarted": 0,
+    "public_readback": "Nine pages, index, JavaScript and CSS verified on trial HTTPS. Logged-in visual scenarios used isolated fixtures."
+  },
+  "deployed_visual_review": {
+    "release": "04349e10",
+    "origin": "https://110.42.240.113",
+    "runtime_data": "isolated_synthetic",
+    "default_screens": 27,
+    "additional_tab_screens_at_941": 17,
+    "primary_table_views_at_941": 18,
+    "page_widths": [
+      941,
+      390,
+      1440
+    ],
+    "page_errors": 0,
+    "missing_fixture_routes": [],
+    "receipt_sha256": "804242eef584bf1d323884948055b2a9df877875042c9b210b82690707cb825c",
+    "overview_trend_top_941": 220.4
+  }
+}

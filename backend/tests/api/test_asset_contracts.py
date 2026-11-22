@@ -78,6 +78,8 @@ def test_pending_and_emergency_just_use_persisted_metrics(asset_publication, ass
 
 def test_bond_conventions_cashflows_are_unavailable_without_replacement(asset_publication, asset_browser):
     data = asset_browser.get(url('bonds')).json()['data']
+    assert data['liquidity_status'] == dict(value=None, state='NOT_EVALUATED',
+        reason='LIQUIDITY_ASSESSMENT_NOT_PERSISTED_IN_RUN')
     for key in ('portfolio_ytm', 'modified_duration', 'dv01'):
         assert data[key]['value'] is None and data[key]['state'] == 'NOT_EVALUATED'
         assert data[key]['not_evaluated_reason']
@@ -86,6 +88,86 @@ def test_bond_conventions_cashflows_are_unavailable_without_replacement(asset_pu
         assert body['data']['coverage'] == 'NOT_EVALUATED'
         assert body['data']['reason'] == 'CASHFLOW_INPUT_UNAVAILABLE'
         assert body['data']['cashflows'] == []
+
+
+def _publish_reference(env, code, maturity, stamp):
+    from pam.core.transactions import run_short_write
+    from pam.market.bond_reference import ReferenceStore, HOST, PATH
+    from pam.market.http import PublicResponse
+    from tests.market.test_bond_calculation_terms import body
+    response = PublicResponse(body(bondCode=code, bondMaturityDate=maturity, periodValDate=[]),
+        {'content-type': 'application/json'}, 'https://' + HOST + PATH, stamp)
+    return ReferenceStore(env['store'], env['owners']).publish(code, response,
+        commit=run_short_write, stage_guard=lambda: None)
+
+
+def test_holding_date_without_quotes_or_schedule_uses_only_its_known_material(asset_env, asset_browser):
+    from datetime import timedelta
+    from tests.calculation.test_publication import NOW, calculate_publish
+    initial = _publish_reference(asset_env, '999000', '2030-01-05', NOW)
+    _publish_reference(asset_env, '999001', '2031-02-07', NOW)
+    calculate_publish(asset_env)
+    _publish_reference(asset_env, '999000', '2032-03-08', NOW + timedelta(hours=1))
+    data = asset_browser.get(url('bonds')).json()['data']
+    assert data['holdings'][0]['maturity_date'] == '2030-01-05'
+    assert data['holdings'][0]['maturity_sources'] == [{'source': 'CHINABOND_REFERENCE', 'id': str(initial.pk)}]
+    assert data['holdings'][0]['maturity_reason'] is None
+    assert data['holdings'][0]['modified_duration']['value'] is None
+    assert asset_browser.get(url('bonds/cashflows')).json()['data']['cashflows'] == []
+
+
+def test_disclosed_maturity_without_quote_and_conflicting_material_stays_unknown(env):
+    from pam.api.bond_maturities import holding_maturities
+    from tests.collector.test_bond_contracts import NOW, publish
+    _, revision = publish(env)
+    def material():
+        return holding_maturities({revision.code}, str(NOW.date()), NOW)[revision.code]
+    assert material()['maturity_date'] == revision.payload['fields']['兑付日']['value']
+    assert material()['maturity_sources'] == [{'source': 'CFETS_DISCLOSURE', 'id': str(revision.pk)}]
+    _publish_reference(env, revision.code, '2032-09-01', NOW)
+    assert material()['maturity_date'] is None
+    assert material()['maturity_reason'] == 'MATURITY_SOURCE_CONFLICT'
+
+
+def test_holding_maturity_excludes_unresolved_identity_conflict_at_exact_cutoff(env):
+    from datetime import timedelta
+    from pam.api.bond_maturities import holding_maturities
+    from pam.market.models import BondCollectionFailure, SourceValidationRecord
+    from tests.collector.test_bond_contracts import NOW, publish
+    _, revision = publish(env)
+    disclosed = revision.payload['fields']['兑付日']['value']
+    reference = _publish_reference(env, revision.code, disclosed, NOW)
+    failed = NOW + timedelta(hours=1)
+    recovered = failed + timedelta(hours=1)
+    BondCollectionFailure.objects.create(source=revision.source, code=revision.code,
+        reason='SOURCE_IDENTITY_CONFLICT', recorded_at=failed)
+    def material(cutoff):
+        return holding_maturities({revision.code}, str(cutoff.date()), cutoff)[revision.code]
+    assert material(NOW)['maturity_date'] == disclosed
+    assert material(failed)['maturity_date'] is None
+    # A same-time success or a different source cannot restore this CFETS identity.
+    for source, evidence, stamp in ((revision.source, revision.evidence, failed),
+            (reference.source, reference.evidence, failed + timedelta(minutes=10)),
+            (revision.source, revision.evidence, recovered)):
+        SourceValidationRecord.objects.create(source=source, evidence=evidence, access_success=True,
+            parse_success=True, recorded_at=stamp)
+    prior = material(recovered - timedelta(seconds=1))
+    assert prior['maturity_date'] is None and prior['maturity_reason'] == 'MATURITY_SOURCE_CONFLICT'
+    assert material(recovered)['maturity_date'] == disclosed
+
+
+def test_holding_maturity_normalizes_equivalent_disclosed_date_formats(env):
+    from pam.api.bond_maturities import holding_maturities
+    from pam.market.adapters.bond_contracts import BondContractAdapter
+    from pam.market.bond_conventions import DOCUMENTS
+    from tests.collector.test_bond_contracts import NOW, body
+    contract = next(iter(DOCUMENTS.values()))
+    raw = body(contract).replace(b'2029-01-02', b'20290102')
+    BondContractAdapter(env['store'], env['owners']).publish(contract, raw, fetched_at=NOW)
+    _publish_reference(env, contract.code, '2029-01-02', NOW)
+    row = holding_maturities({contract.code}, str(NOW.date()), NOW)[contract.code]
+    assert row['maturity_date'] == '2029-01-02' and row['maturity_reason'] is None
+    assert {r['source'] for r in row['maturity_sources']} == {'CFETS_DISCLOSURE', 'CHINABOND_REFERENCE'}
 
 
 def test_gold_is_only_captured_investment_fund(asset_publication, asset_browser):

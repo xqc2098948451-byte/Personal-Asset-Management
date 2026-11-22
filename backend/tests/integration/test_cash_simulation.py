@@ -18,7 +18,6 @@ DAY = AT.date()
 @pytest.fixture
 def simulation_env(strategy_owner, strategy_browser, monkeypatch):
     from pam.accounts.models import CashflowEvent
-    from pam.calculation.publication import CurrentAssessmentView
     from pam.jobs.lease import acquire
     from pam.jobs.models import JobDefinition
     from pam.jobs.scheduler import begin_run, set_setting
@@ -44,12 +43,6 @@ def simulation_env(strategy_owner, strategy_browser, monkeypatch):
         start_at=AT, interval_seconds=60)
     context = begin_run(definition.pk, AT, token)
 
-    def current(view):
-        assert view.owner_id == strategy_owner.pk
-        return {'valuation_date': DAY.isoformat(), 'rebalance_assessment': {
-            'execution_constraints': [{'code': '017641', 'state': 'NORMAL', 'channel':'ALL_CHANNELS'}]}}
-
-    monkeypatch.setattr(CurrentAssessmentView, 'get', current)
     return dict(owner=strategy_owner, browser=strategy_browser, accepted=accepted,
                 plan_id=accepted['dca_plans'][0]['plan_id'], context=context)
 
@@ -79,7 +72,7 @@ def test_due_simulation_unset_cash_preserves_every_existing_fact(simulation_env)
     assert financial_rows() == before and before['events'] == []
 
 
-def test_current_open_day_requires_exact_plan_opt_in_and_deducts_only_once(simulation_env):
+def test_current_open_day_requires_exact_plan_opt_in_and_deducts_only_once(normal_dca_evidence, simulation_env):
     from pam.accounts.cashflow import project_cashflow, record_cashflow, snapshot_cashflow
     from pam.accounts.models import CashflowEvent
     from pam.core.transactions import read_generation
@@ -130,3 +123,33 @@ def test_expired_real_job_fence_prevents_every_cash_and_audit_write(simulation_e
     with pytest.raises(FenceLost):
         process_due_simulations(e['owner'], e['context'], at=AT, guard=lambda: None)
     assert financial_rows() == before
+
+
+@pytest.mark.parametrize('with_schedule_setting', [False, True])
+def test_scheduled_simulation_checks_current_receipt_at_cash_publication(simulation_env,monkeypatch,with_schedule_setting):
+    from pam.accounts import cashflow
+    from pam.jobs import weekly_fund_policy as weekly
+    from pam.jobs.cash_simulation import process_due_simulations
+    from pam.jobs.models import SystemSetting
+    setup_cash(simulation_env)
+    now=datetime(2026,11,19,12,tzinfo=timezone.utc)
+    if with_schedule_setting:
+        SystemSetting.objects.create(key=weekly.KEY,version=1,value=weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(cashflow,'utc_now',lambda:now)
+    from pam.market import announcement_checks
+    monkeypatch.setattr(announcement_checks,'_assessment_constraints',lambda owner_id,day,at:
+        [dict(code='017641',identity='fact-1',state='NORMAL',channel='ALL_CHANNELS')])
+    result=process_due_simulations(simulation_env['owner'],simulation_env['context'],at=now,guard=lambda:None)
+    assert result['recorded']==0 and result['skipped']==[
+        {'plan_id':simulation_env['plan_id'],'reason':'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'}]
+
+
+def test_share_outside_catalog_still_requires_evidence(strategy_owner):
+    from types import SimpleNamespace
+    from pam.accounts.errors import ConfirmationError
+    from pam.market.announcement_checks import require_simulation
+
+    plan = SimpleNamespace(plan=SimpleNamespace(fund=SimpleNamespace(fund_code='SYNTH-UNLISTED')),
+                           purchase_terms={'channel': 'MANAGER_OWN_DIRECT'})
+    with pytest.raises(ConfirmationError, match='DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'):
+        require_simulation(strategy_owner.pk, plan, DAY, AT)

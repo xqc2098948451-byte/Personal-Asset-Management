@@ -28,6 +28,6 @@ test('canonical login is a reloadable SPA document and does not GET the credenti
   await page.goto('/equity')
   await expect(page).toHaveURL(/\/login\?next=/)
   await page.reload()
-  await expect(page.getByLabel('用户名')).toBeVisible()
+  await expect(page.getByLabel('账户')).toBeVisible()
   expect(credentialGets).toEqual([])
 })

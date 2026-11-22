@@ -69,7 +69,7 @@ def response(request, data, *, status=200, **extra):
 def query(request, *, detail=False):
     limits = (('amendment_limit', 50, 1, 100), ('amendment_offset', 0, 0, 2**63-1)) if detail else (
         ('limit', 50, 1, 100), ('offset', 0, 0, 2**63-1))
-    allowed = {k for k, *_ in limits} | ({'mode'} if detail else set())
+    allowed = {k for k, *_ in limits} | ({'mode', 'review'} if detail else set())
     if any(k not in allowed or len(request.GET.getlist(k)) != 1 for k in request.GET):
         raise HistoryAPIError()
     result = {}
@@ -82,6 +82,9 @@ def query(request, *, detail=False):
         mode = request.GET.get('mode', 'CURRENT_CORRECTED_VIEW')
         if mode not in ('ORIGINAL', 'CURRENT_CORRECTED_VIEW'):
             raise HistoryAPIError()
+        if request.GET.get('review', '0') not in ('0', '1'):
+            raise HistoryAPIError()
+        result['review'] = request.GET.get('review') == '1'
         result['mode'] = mode
     return result
 
@@ -137,6 +140,9 @@ def detail(request, identity, kind):
         meta = original_metadata(row, kind)
         data['original'] = meta | dict(artifact_kind=kind, artifact_id=str(row.pk), payload=json.loads(row.payload))
         data.update(meta)
+        if q['review'] and view.integrity_status == 'VALID':
+            from pam.history.period_review import period_review
+            data['period_review'] = period_review(row, data['effective'], request.user.pk)
         data['integrity_reason'] = None if view.integrity_status == 'VALID' else 'HISTORY_ARTIFACT_INVALID'
         data['amendment_pagination'] = dict(limit=q['amendment_limit'], offset=q['amendment_offset'],
             count=len(data['amendment_chain']))

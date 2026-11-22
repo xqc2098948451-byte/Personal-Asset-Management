@@ -9,6 +9,7 @@ export function fixtureTransport(overrides: Record<string, unknown> = {}) {
   const routes: Record<string, unknown> = {
     '/api/v1/overview/': assets.overview, '/api/v1/equity/': assets.equity,
     '/api/v1/gold/': assets.gold, '/api/v1/cash/': assets.cash, '/api/v1/bonds/': assets.bonds,
+    '/api/v1/system/fund-checks/': { schema_version: 'system-read-v1', data: { rule_status: 'USER_RULE_UNVERIFIED', rows: [], upcoming: [] } },
     '/api/v1/gold/fund-pool/?kind=quarter': goldPool,
     '/api/v1/bonds/quotes/?limit=50&offset=0': assets.quotes,
     '/api/v1/bonds/cashflows/?limit=50&offset=0': assets.cashflows,

@@ -43,7 +43,8 @@ describe('automatic page reads', () => {
     } }
     const w = mount(EquityView, { props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } }); mounted.push(w)
     await flushPromises()
-    const pool = w.findAll('section.common-card').find(section => section.find('h2').exists() && section.find('h2').text() === '基金池')!
+    await w.findAll('[role="tab"]').find(tab => tab.text() === '基金池')!.trigger('click')
+    const pool = w.get('[data-panel="pool"]')
     await pool.findAll('button').find(b => b.text() === '下一页')!.trigger('click')
     expect(w.text()).toContain('第 2 页')
     updating = true; await vi.advanceTimersByTimeAsync(60_000); await flushPromises()

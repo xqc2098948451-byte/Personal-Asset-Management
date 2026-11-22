@@ -181,7 +181,14 @@ def validate_personal_closure(tables):
                 raise ValueError('Cashflow frozen event vector differs')
             refs = [ref['$ref'] for ref in context.get('account_revision_refs', ())
                     if ref['$ref']['entity_type'] == 'cashflow_event_revision']
-            if sorted((ref['id'], ref['version']) for ref in refs) != sorted((str(obj.pk), 1) for obj in selected):
+            evidence = snapshot['events']
+            if 'cashflow_checkpoint' in manifest:
+                from pam.calculation.closure_inputs import cashflow_evidence
+                if not manifest['cashflow_checkpoint']:
+                    raise ValueError('Cashflow checkpoint missing')
+                evidence, _ = cashflow_evidence(snapshot, manifest['cashflow_checkpoint'],
+                    project_cashflow(snapshot, date.fromisoformat(capture['valuation_date'])))
+            if sorted((ref['id'], ref['version']) for ref in refs) != sorted((row['id'], 1) for row in evidence):
                 raise ValueError('Cashflow event context references differ')
             wanted = {str(obj.actual_revision_id) for obj in selected if obj.actual_revision_id}
             represented = set()

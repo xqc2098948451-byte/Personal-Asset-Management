@@ -10,7 +10,7 @@ import { calendarName, calendarReason, readCalendars } from './calendar'
 import type { CalendarMonitorState } from './calendar'
 import { when } from './format'
 
-const props = defineProps<{ transport?: ReadTransport }>()
+const props = withDefaults(defineProps<{ transport?: ReadTransport; visible?: boolean }>(), { visible: true })
 const emit = defineEmits<{ statusChange: [state: CalendarMonitorState] }>()
 const display = useDisplaySnapshotReader(props.transport ?? api)
 const stale = computed(() => !display.current('/api/v1/calendars/'))
@@ -23,7 +23,7 @@ watchEffect(() => emit('statusChange', {
   status: stale.value || resource.error.value || !update.value ? 'UNKNOWN' : update.value.status,
   reason: stale.value || resource.error.value || !update.value ? 'CALENDAR_STATUS_UNAVAILABLE' : update.value.reason,
   checkedAt: update.value?.store?.last_check?.checked_at ?? null,
-  currentUnknown: resource.error.value ? [] : current.value?.groups.flatMap(group => group.calendars.filter(calendar => calendar.today.status === 'UNKNOWN').map(calendar => calendarName(calendar.identifier))) ?? [],
+  currentUnknown: stale.value || resource.error.value ? [] : current.value?.groups.flatMap(group => group.calendars.filter(calendar => calendar.today.status === 'UNKNOWN').map(calendar => calendarName(calendar.identifier))) ?? [],
   futureYears: update.value?.store?.uncovered.filter(gap => gap.year > Number(current.value?.evaluated_at.slice(0, 4))).map(gap => gap.year) ?? [],
 }))
 const summary = computed(() => {
@@ -38,7 +38,7 @@ const checkStatus = (value: string) => ({ ATTEMPT: '检查尚未完成', SUCCESS
 </script>
 
 <template>
-  <details class="common-card collapsible-section" data-calendar-status>
+  <details v-if="visible" class="common-card collapsible-section" data-calendar-status>
     <summary><h2>交易日历 · {{ summary }}</h2></summary>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
     <p v-if="stale || !current || resource.error.value" role="status">当前日历更新状态无法判断；已有覆盖与版本仅表示上次成功读取的依据。</p>

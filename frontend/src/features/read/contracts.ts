@@ -1,3 +1,5 @@
+import { snapshotMetadata } from './display-snapshot'
+import type { DisplaySnapshot } from './display-snapshot'
 import { bool, day, decimal, dictionary, integer, json, list, nullable, oneOf, shape, text } from './decode'
 import type { Decoder, Decoded } from './decode'
 import { ApiError } from '../../api/client'
@@ -34,9 +36,10 @@ export const envelopeFields = { schema_version: text, run_id: text, strategy_ver
 export function readEnvelope<T>(value: unknown, schema: string, decode: Decoder<T>) {
   const body = shape({ ...envelopeFields, data: decode })(value)
   if (body.schema_version !== schema || !body.run_id || !body.strategy_version_id) throw new ApiError(0, 'INVALID_RESPONSE')
-  return body
+  const snapshot = snapshotMetadata(value)
+  return { ...body, snapshot }
 }
-export type Envelope<T> = { [K in keyof typeof envelopeFields]: Decoded<(typeof envelopeFields)[K]> } & { data: T }
+export type Envelope<T> = { [K in keyof typeof envelopeFields]: Decoded<(typeof envelopeFields)[K]> } & { data: T; snapshot?: DisplaySnapshot | null }
 export function sameRun(a: Pick<Envelope<unknown>, 'run_id' | 'strategy_version_id' | 'data_generation'>,
   b: Pick<Envelope<unknown>, 'run_id' | 'strategy_version_id' | 'data_generation'>): void {
   if (a.run_id !== b.run_id || a.strategy_version_id !== b.strategy_version_id || a.data_generation !== b.data_generation) throw new ApiError(0, 'INCONSISTENT_RUN')

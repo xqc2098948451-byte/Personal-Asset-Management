@@ -101,6 +101,35 @@ def source_label(application):
     return value
 
 
+def _budget_simulation_sources(plan, events, as_of, applications, calendar_status):
+    """Match cash debits and unpaid simulated accruals to their immutable natural dates."""
+    today = as_of.isoformat()
+    events = [row for row in events if row['plan_id'] == plan['plan_id'] and row['as_of_date'] <= today]
+    scheduled = {row['date']: row['origins'] for row in applications}
+    paid = set()
+    for event in events:
+        if event['kind'] != 'SIMULATED_INVESTMENT':
+            continue
+        sources = source_dates(event.get('label'), event.get('amount_minor'))
+        if sources:
+            paid.update((revision, day) for revision, day, _ in sources)
+        elif event.get('plan_revision_id'):
+            # Before source ranges were recorded, a debit was one dated plan amount.
+            paid.add((event['plan_revision_id'], event['as_of_date']))
+        else:
+            paid.update((r['revision_id'], r['date']) for r in scheduled.get(event['as_of_date'], ()))
+    simulation = simulation_schedule(plan, events, as_of, calendar_status=calendar_status)
+    pending = {}
+    if simulation:
+        for row in simulation['applications']:
+            pending.update(((r['revision_id'], r['date']), r['amount_minor']) for r in row['origins'])
+        pending.update(((r['revision_id'], r['date']), r['amount_minor']) for r in simulation['unresolved']
+                       if r['reason'] == 'DCA_NEXT_OPEN_PENDING')
+        for key in paid:
+            pending.pop(key, None)
+    return paid, pending, simulation['reasons'] if simulation else []
+
+
 def project_budget(plans, as_of, end, events, calendar_status):
     """Calendar-aware amounts from real plans. Manual budget fields are ignored.
 
@@ -120,44 +149,46 @@ def project_budget(plans, as_of, end, events, calendar_status):
         month=add_months(month,1)
     unresolved=[]
     prepaid={}
+    current_month = as_of.strftime('%Y-%m')
+    current = months[current_month]
     for plan in plans:
         result=project_schedule(plan['revisions'],start,end,lambda day:calendar_status(plan,day))
-        simulated={r['as_of_date'] for r in events if r['kind']=='SIMULATED_INVESTMENT' and r['plan_id']==plan['plan_id']}
+        paid, current_sources, simulation_reasons = _budget_simulation_sources(
+            plan, events, as_of, result['applications'], lambda day: calendar_status(plan, day))
+        if simulation_reasons:
+            current.update(state='UNKNOWN', application_minor=None, remaining_minor=None, reasons=simulation_reasons)
         for month,amount in result['accrued_by_month'].items():
             if month in months:months[month]['accrued_minor']+=amount
         for row in result['applications']:
             month=row['date'][:7]
             if month not in months:continue
             if months[month]['application_minor'] is not None:months[month]['application_minor']+=row['amount_minor']
-            if months[month]['remaining_minor'] is not None and row['date']>=as_of.isoformat() and row['date'] not in simulated:months[month]['remaining_minor']+=row['amount_minor']
-        signals=[r for r in events if r['plan_id']==plan['plan_id'] and r['kind'] in ('SIMULATION_PLAN','DISABLE_SIMULATION_PLAN')]
-        if signals:
-            pending=simulation_schedule(plan,events,as_of,calendar_status=lambda day:calendar_status(plan,day))
-            origins=[origin for row in pending['applications'] if row['date']==as_of.isoformat() and row['date'] not in simulated for origin in row['origins']]
-            origins.extend(r for r in pending['unresolved'] if r['reason']=='DCA_NEXT_OPEN_PENDING')
-            pending_ids={(r['revision_id'],r['date']) for r in origins}
-            old_reserve=sum(source['amount_minor'] for row in result['applications'] if row['date']>=as_of.isoformat()
-                and row['date'][:7]==as_of.strftime('%Y-%m') and row['date'] not in simulated for source in row['origins'] if source['date']<=as_of.isoformat())
-            old_reserve+=sum(row['amount_minor'] for row in result['unresolved'] if row['reason']=='DCA_NEXT_OPEN_PENDING' and row['date']<=as_of.isoformat() and row['date'][:7]==as_of.strftime('%Y-%m'))
-            current=months[as_of.strftime('%Y-%m')]
-            if pending['state']=='UNKNOWN':
-                current.update(state='UNKNOWN',application_minor=None,remaining_minor=None,reasons=pending['reasons'])
-            elif current['remaining_minor'] is not None:
-                current['remaining_minor']+=sum(r['amount_minor'] for r in origins)-old_reserve
-                for row in result['applications']:
-                    if row['date'][:7]>as_of.strftime('%Y-%m'):
-                        key=row['date'][:7]
-                        prepaid[key]=prepaid.get(key,0)+sum(r['amount_minor'] for r in row['origins'] if (r['revision_id'],r['date']) in pending_ids)
+            if row['date'] < as_of.isoformat():
+                continue
+            for origin in row['origins']:
+                key = (origin['revision_id'], origin['date'])
+                amount = origin['amount_minor']
+                if key not in paid and (month == current_month or origin['date'][:7] <= current_month):
+                    current_sources[key] = amount
+                if month > current_month:
+                    if key in paid or key in current_sources:
+                        prepaid[month] = prepaid.get(month, 0) + amount
+                    elif months[month]['remaining_minor'] is not None:
+                        months[month]['remaining_minor'] += amount
         for row in result['unresolved']:
-            if row['date'][:7] not in months:continue
+            month = max(current_month, row['date'][:7])
             unresolved.append(dict(row,plan_id=plan['plan_id']))
-            target=months[row['date'][:7]]
+            target=months[month]
             if row['reason']=='DCA_CALENDAR_UNKNOWN':
                 target.update(state='UNKNOWN',application_minor=None,remaining_minor=None)
                 target['reasons']=['DCA_CALENDAR_UNKNOWN']
-            elif target['remaining_minor'] is not None:
-                # End-of-window carry is reserved once in its source month.
-                target['remaining_minor']+=row['amount_minor']
+            elif (row['revision_id'], row['date']) not in paid:
+                if month == current_month:
+                    current_sources[(row['revision_id'], row['date'])] = row['amount_minor']
+                elif target['remaining_minor'] is not None:
+                    target['remaining_minor'] += row['amount_minor']
+        if current['remaining_minor'] is not None:
+            current['remaining_minor'] += sum(current_sources.values())
         if result['state']=='UNKNOWN':
             unknown_month=min(r['date'][:7] for r in result['unresolved'] if r['reason']=='DCA_CALENDAR_UNKNOWN')
             for key,target in months.items():

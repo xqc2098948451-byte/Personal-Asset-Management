@@ -188,3 +188,137 @@ def test_wrapped_share_rejects_inexact_identity(old, new):
 
     with pytest.raises(ValueError, match='EID_SUMMARY_EXACT_SHARE_MISSING'):
         summary_identities(WRAPPED_SUMMARY.replace(old,new))
+
+
+def combined_summary(name, codes, tables):
+    title = name + '证券投资基金基金产品资料概要更新'
+    header = (f'{title}\n送出日期：2026年10月20日\n一、产品概况\n'
+              f'基金代码 A {codes[0]}\n基金代码 C {codes[1]}\n交易币种 人民币\n二、投资信息\n'
+              '三、费用\n（三）基金运作综合费用测算\n')
+    text = header + tables.replace('<页眉>', title) + '\n四、风险揭示'
+    row = dict(fundCode=codes[0], uploadInfoId=12345, reportSendDate='2026-10-20', reportName=title)
+    return text, row
+
+
+@pytest.mark.parametrize(('name', 'codes', 'a_table', 'c_rate', 'a_rate'), [
+    ('兴业中证红利指数', ('022290', '022291'),
+     '兴业中证红利指数  A\n第 1页，共 2页\n\f\n<页眉>\n基金运作综合费率（年化）\n持有期间  0.68%', '0.88', '0.68'),
+    ('万家中证红利ETF联接', ('161907', '015558'),
+     '万家中证红利 ETF 联接 A\n基金运作 综合费率（年化）\n1\n\f\n<页眉>\n持有期 间  0.61%', '0.71', '0.61'),
+])
+def test_named_fee_table_can_span_a_verified_page_boundary(name, codes, a_table, c_rate, a_rate):
+    from pam.market.dividend_fee_parser import parse_fee
+
+    c_table = f'{name} C\n基金运作综合费率（年化）\n持有期间 {c_rate}%'
+    tables = a_table + '\n' + c_table + '\n注：基金运作综合费率（年化）根据现行费率测算。'
+    text, row = combined_summary(name, codes, tables)
+    before = parse_fee(codes[0], text, row=row, body_sha256='a'*64, parser_version='DIVIDEND_COMPREHENSIVE_V2')
+    assert before['comprehensive_rate'] is None
+    updated = parse_fee(codes[0], text, row=row, body_sha256='a'*64)
+    assert updated['comprehensive_rate'] == a_rate
+    assert updated['comprehensive_parser_version'] == 'DIVIDEND_COMPREHENSIVE_V5'
+    assert parse_fee(codes[0], text, row=row, body_sha256='a'*64,
+                     parser_version=updated['comprehensive_parser_version']) == updated
+    assert parse_fee(codes[1], text, row=row, body_sha256='a'*64)['comprehensive_rate'] == c_rate
+
+
+@pytest.mark.parametrize(('footer', 'header'), [('2', '<页眉>'), ('1', '其他基金资料概要')])
+def test_unrecognised_text_between_share_and_rate_keeps_the_fee_ambiguous(footer, header):
+    from pam.market.dividend_fee_parser import parse_fee
+
+    name = '兴业中证红利指数'
+    tables = (f'{name} A\n{footer}\n\f\n{header}\n基金运作综合费率（年化）\n持有期间  0.68%\n'
+              f'{name} C\n基金运作综合费率（年化）\n持有期间  0.88%')
+    text, row = combined_summary(name, ('022290', '022291'), tables)
+    a = parse_fee('022290', text, row=row, body_sha256='a'*64)
+    assert a['comprehensive_rate'] is None
+    assert a['reason'] == 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS'
+
+
+CATEGORY_HEADER = '基金运作综合费用测算明细的类别       基金运作综合费率（年化）'
+XINGYIN = '兴银中证红利低波动指数发起'
+
+
+def category_fees(a_cell, *, c_letter='C'):
+    from pam.market.dividend_fee_parser import parse_fee
+
+    # Reverse the printed order to keep the identity independent of the catalogue order.
+    tables = (f'{XINGYIN}{c_letter}\n{CATEGORY_HEADER}\n-       1.15%\n注：费用说明。\n'
+              f'{XINGYIN}A\n{CATEGORY_HEADER}\n{a_cell}\n注：费用说明。')
+    codes = ('024630', '024631')
+    text, row = combined_summary(XINGYIN, codes, tables)
+    return [parse_fee(code, text, row=row, body_sha256='a'*64) for code in codes]
+
+
+def test_combined_fee_reads_rate_column_under_its_named_share():
+    a, c = category_fees('-       1.05%')
+    assert [a['comprehensive_rate'], c['comprehensive_rate']] == ['1.05', '1.15']
+
+
+@pytest.mark.parametrize('a_cell', ['-1.05%', '- 1.05%', '-       -1.05%', '-       1.05% 至 1.25%',
+                                    '-       1.05%\n-       1.25%', '-       —', '1.05%       -'])
+def test_ambiguous_fee_column_does_not_borrow_the_other_rate(a_cell):
+    a, c = category_fees(a_cell)
+    assert a['comprehensive_rate'] is None
+    assert c['comprehensive_rate'] == '1.15'
+
+
+def test_two_tables_with_same_share_heading_leave_both_shares_unknown():
+    fees = category_fees('-       1.05%', c_letter='A')
+    assert all(fee['comprehensive_rate'] is None and fee['reason'] == 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS'
+               for fee in fees)
+
+
+def test_second_unlabelled_annual_table_under_same_heading_is_ambiguous():
+    extra = '-       1.05%\n注：费用说明。\n' + CATEGORY_HEADER + '\n-       1.35%'
+    a, c = category_fees(extra)
+    assert a['comprehensive_rate'] is None
+    assert a['reason'] == 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS'
+    assert c['comprehensive_rate'] == '1.15'
+
+
+def test_placeholder_in_fee_column_retains_undisclosed_reason():
+    a, _ = category_fees('-       —')
+    assert a['comprehensive_rate'] is None
+    assert a['reason'] == 'EID_COMPREHENSIVE_NOT_DISCLOSED'
+
+
+@pytest.mark.parametrize('code', ['028257', '028258'])
+def test_initial_summary_with_main_code_and_explicit_no_estimate(code):
+    from pam.market.dividend_fee_parser import parse_fee, summary_identities
+
+    text = (WRAPPED_SUMMARY.replace('中加沪深300红利低波动', '平安中证 A500红利低波')
+            .replace('指数A', '动 ETF联接A').replace('指数C', '动 ETF联接C')
+            .replace('基金代码  024906', '基金主代码  024906')
+            .replace('024906', '028257').replace('024907', '028258'))
+    text = text.split('基金运作综合费用测算')[0] + '(三)基金运作综合费用测算\n无。\n四、风险揭示'
+    row = dict(WRAPPED_ROW, fundCode='028257', reportCode='FA010070',
+               reportName='平安中证A500红利低波动ETF联接基金产品资料概要')
+    assert summary_identities(text) == [('028257', 'CNY'), ('028258', 'CNY')]
+    fee = parse_fee(code, text, row=row, body_sha256='a'*64)
+    assert fee['comprehensive_rate'] is None
+    assert fee['reason'] == 'EID_COMPREHENSIVE_NOT_MEASURED'
+    assert fee['comprehensive_parser_version'] == 'DIVIDEND_COMPREHENSIVE_V5'
+    assert parse_fee(code, text, row=row, body_sha256='a'*64, parser_version=fee['comprehensive_parser_version']) == fee
+    with pytest.raises(ValueError):
+        parse_fee(code, text, row=row, body_sha256='a'*64, parser_version='DIVIDEND_COMPREHENSIVE_V4')
+    for altered in (text.replace('基金主代码  028257', '基金主代码  028258'),
+                    text.replace('动 ETF联接C', '动 ETF联接A')):
+        with pytest.raises(ValueError):
+            summary_identities(altered)
+
+
+def test_single_share_rate_cell_dash_is_undisclosed_and_replays_with_its_version():
+    from pam.market.dividend_fee_parser import parse_fee
+
+    text = ('招商测试基金（A类份额）基金产品资料概要\n送出日期：2026年1月28日\n一、产品概况\n'
+            '基金代码 026671\n下属基金代码 026671\n交易币种 人民币\n二、投资信息\n三、费用\n'
+            '(三) 基金运作综合费用测算\n基金运作综合费率（年化）\n-       -\n注：费用说明。\n四、风险揭示')
+    row = dict(fundCode='026671', uploadInfoId=12345, reportSendDate='2026-01-28', reportName='基金产品资料概要')
+    fee = parse_fee('026671', text, row=row, body_sha256='a'*64)
+    assert fee['comprehensive_rate'] is None
+    assert fee['reason'] == 'EID_COMPREHENSIVE_NOT_DISCLOSED'
+    assert fee['comprehensive_parser_version'] == 'DIVIDEND_COMPREHENSIVE_V5'
+    assert parse_fee('026671', text, row=row, body_sha256='a'*64, parser_version=fee['comprehensive_parser_version']) == fee
+    old = parse_fee('026671', text, row=row, body_sha256='a'*64, legacy=True)
+    assert old['reason'] == 'EID_COMPREHENSIVE_VALUE_AMBIGUOUS'

@@ -1,0 +1,170 @@
+"""Carry the reference schema into every existing isolated backup child.
+
+The original bridge, capacity checks and crypto implementation are retained.
+The one historical failed-point completion role is deliberately unavailable.
+"""
+import argparse
+from hashlib import sha256
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import os
+
+
+def load(name,path):
+    spec=importlib.util.spec_from_file_location(name,path)
+    module=importlib.util.module_from_spec(spec);sys.modules[name]=module;spec.loader.exec_module(module)
+    return module
+
+
+
+UPSTREAM_ROOT = Path('/home/pamtest/pam-wu040/releases/asset-workspace-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d')
+UPSTREAM_MANIFEST = '2da11f3d63b90f598028b5513944b7059e8063c5a1e514fd7d5e7e7913fda2f6'
+SOURCE = '0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d'
+OPERATION = '27afb03b-5095-4558-913d-ac5a502a2898'
+
+
+def verify_diagnostics(root, expected):
+    import os
+    import stat
+
+    def sealed(path):
+        if any(part.is_symlink() for part in (path, *path.parents)):
+            raise ValueError('BACKUP_DIAGNOSTIC_LINK')
+        info = path.stat()
+        if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_nlink != 1 or info.st_mode & 0o077:
+            raise ValueError('BACKUP_DIAGNOSTIC_FILE')
+        return path.read_bytes()
+
+    if root != UPSTREAM_ROOT.parent / ('postgresql-connection-ce8883dc1bba1d70-backup-diagnostics-' + SOURCE + '-' + OPERATION):
+        raise ValueError('BACKUP_DIAGNOSTIC_ROOT')
+    raw = sealed(root / 'manifest.json')
+    if sha256(raw).hexdigest() != expected:
+        raise ValueError('BACKUP_DIAGNOSTIC_MANIFEST')
+    manifest = json.loads(raw)
+    if (set(manifest) != {'kind', 'source_commit', 'upstream_manifest_sha256', 'upstream_wrapper_sha256', 'files'}
+        or manifest['kind'] != 'PAMBackupDiagnosticsOverlayV1' or manifest['source_commit'] != SOURCE
+        or manifest['upstream_manifest_sha256'] != UPSTREAM_MANIFEST
+        or set(manifest['files']) != {'backup_runtime.py', 'trial_v2.py', 'trial_backup_bridge.py'}):
+        raise ValueError('BACKUP_DIAGNOSTIC_FIELDS')
+    if sha256(sealed(UPSTREAM_ROOT / 'backup_runtime.py')).hexdigest() != manifest['upstream_wrapper_sha256']:
+        raise ValueError('BACKUP_UPSTREAM_WRAPPER_CHANGED')
+    for name, expected_file in manifest['files'].items():
+        if sha256(sealed(root / name)).hexdigest() != expected_file:
+            raise ValueError('BACKUP_DIAGNOSTIC_MEMBER')
+
+
+def main(*, probe=None):
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--manifest-sha',required=True)
+    parser.add_argument('mode',choices=('bridge','manage'))
+    args,remaining=parser.parse_known_args()
+    overlay=Path(__file__).absolute().parent
+    verify_diagnostics(overlay,args.manifest_sha)
+    here=UPSTREAM_ROOT
+    os.environ['PAM_DATABASE_BACKEND']='postgresql'
+    os.environ['PAM_PG_LOCAL_SOCKET']='1'
+    os.environ['PAM_PG_SESSION_NAME']='pam-backup'
+    here=Path('/home/pamtest/pam-wu040/releases/postgresql-connection-71221864b7a8184d-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53')
+    feature=load('_pam_backup_reference_extension',here/'runtime.py')
+    manifest=feature.verify(UPSTREAM_MANIFEST)
+    sys.path.insert(0,str(feature.BASE/'backend'))
+    from pam.config.trial_profile import validate_code_seal
+    import pam.core
+    pam.core.__path__.insert(0,str(here/'core'))
+    import pam.config
+    if str(here/'config')not in pam.config.__path__:pam.config.__path__.insert(0,str(here/'config'))
+    import pam.market
+    if str(here/'market')not in pam.market.__path__:pam.market.__path__.insert(0,str(here/'market'))
+    import pam.jobs
+    if str(here/'jobs')not in pam.jobs.__path__:pam.jobs.__path__.insert(0,str(here/'jobs'))
+    validate_code_seal(feature.BASE,feature.checked(feature.BASE/'rc-manifest.json'),version=2)
+    from pam.market import gold_runtime, gold_scope
+    gold_runtime.install_resources(here/'market'/'data')
+    if manifest['gold_scope']!=gold_scope.expected_manifest(manifest['gold_scope']['effective_from_utc']):
+        raise ValueError('GOLD_SCOPE_MANIFEST')
+    from pam.config.postgresql_production import read_production_scope_settings
+    with read_production_scope_settings(feature.ROOT/'config') as gold_db:
+        gold_runtime.load_scope(feature.ROOT/'config',manifest['gold_scope'],gold_db)
+    from pam.market import fund_return_scope
+    if manifest['fund_return_scope']!=fund_return_scope.expected_manifest():raise ValueError('FUND_RETURN_SCOPE_MANIFEST')
+    fund_return_scope.load_from_config(feature.ROOT/'config')
+    feature.install_dividend_resources(here)
+    from pam.market import dividend_live_scope
+    if manifest['dividend_nav_scope']!=dividend_live_scope.expected_manifest():raise ValueError('DIVIDEND_SCOPE_MANIFEST')
+    dividend_live_scope.load_from_config(feature.ROOT/'config')
+    if dividend_live_scope._value!=manifest['dividend_nav_scope']:raise ValueError('DIVIDEND_SCOPE_FILE_BINDING')
+    from pam.market import dividend_return_scope
+    if manifest['dividend_return_scope']!=dividend_return_scope.expected_manifest():raise ValueError('DIVIDEND_SCOPE_MANIFEST')
+    dividend_return_scope.load_from_config(feature.ROOT/'config')
+    if dividend_return_scope._value!=manifest['dividend_return_scope']:raise ValueError('DIVIDEND_SCOPE_FILE_BINDING')
+    from pam.market import dividend_fee_scope
+    if manifest['dividend_fee_scope']!=dividend_fee_scope.expected_manifest():raise ValueError('DIVIDEND_SCOPE_MANIFEST')
+    dividend_fee_scope.load_from_config(feature.ROOT/'config')
+    if dividend_fee_scope._value!=manifest['dividend_fee_scope']:raise ValueError('DIVIDEND_SCOPE_FILE_BINDING')
+    from pam.market import calendar_scope
+    if manifest['calendar_scope']!=calendar_scope.expected_manifest():raise ValueError('CALENDAR_SCOPE_MANIFEST')
+    calendar_scope.load_from_config(feature.ROOT/'config')
+    if calendar_scope._value!=manifest['calendar_scope']:raise ValueError('CALENDAR_SCOPE_FILE_BINDING')
+    from pam.jobs import calendar_collection_policy
+    calendar_collection_policy.install_policy(manifest['calendar_collection_policy'])
+    calendar_collection_policy.load_from_config(feature.ROOT/'config')
+    if calendar_collection_policy._value!=manifest['calendar_collection_policy']:raise ValueError('CALENDAR_COLLECTION_FILE_BINDING')
+    from pam.jobs import collection_scope
+    collection_scope.load_from_config(feature.ROOT/'config')
+    if collection_scope._value!=manifest['collection_scope']:raise ValueError('BACKUP_COLLECTION_SCOPE')
+    from pam.market.fund_product_summary_entry import install_profile_loader
+    install_profile_loader()
+    from pam.config import trial_resource_policy
+    trial_resource_policy.install_policy(manifest['resource_scope'])
+    info=manifest['backup_prior'];prior_root=Path(info['root'])
+    if set(info)!={'root','manifest_sha256'}or prior_root.parent!=feature.ROOT/'releases':
+        raise ValueError('REFERENCE_BACKUP_PRIOR')
+    raw=feature.checked(prior_root/'manifest.json')
+    if sha256(raw).hexdigest()!=info['manifest_sha256']:raise ValueError('REFERENCE_BACKUP_MANIFEST')
+    old=json.loads(raw)
+    if sha256(feature.checked(prior_root/'runtime.py')).hexdigest()!=old['files']['runtime.py']['sha256']:
+        raise ValueError('REFERENCE_BACKUP_RUNTIME')
+    prior=load('_pam_reference_prior_backup',prior_root/'runtime.py')
+    old=prior.verify_manifest(info['manifest_sha256'])
+    # Preserve the existing exact retirement proof implementation.
+    if feature.checked(here/'retirement.py')!=feature.checked(prior_root/'retirement.py'):
+        raise ValueError('REFERENCE_BACKUP_RETIREMENT_CHANGED')
+    original=prior.install_proof
+    def install_proof():
+        feature.install(UPSTREAM_MANIFEST)
+        launch_path=prior.__file__
+        prior.__file__=str(UPSTREAM_ROOT/'backup_runtime.py')
+        try:
+            original()
+        finally:
+            prior.__file__=launch_path
+        # Retain the prior fixed backup guard while loading this recovery's
+        # reviewed planner and same-day encrypted-pair resume implementation.
+        import pam.backup
+        updated_retirement = prior.load_file('pam.backup.retirement', here / 'backup/retirement.py')
+        pam.backup.retirement = updated_retirement
+        updated_trial = prior.load_file('pam.backup.trial_v2', overlay / 'trial_v2.py')
+        pam.backup.trial_v2 = updated_trial
+        from pam.backup.reservation import reserved_capacity
+        prior.reserved_capacity = reserved_capacity
+        native_capacity = updated_trial._capacity
+        updated_trial._capacity = lambda profile, packages, restores, *, reserve, new_point=False: prior.reserved_capacity(
+            native_capacity, profile, packages, restores, reserve=reserve, new_point=new_point) if reserve else native_capacity(profile, packages, restores, reserve=reserve, new_point=new_point)
+    prior.install_proof=install_proof
+    original_load=prior.load_file
+    def load_reviewed_bridge(name,path):
+        if name=='_pam_original_backup_bridge' and Path(path)==feature.BASE/'backend/pam/config/trial_backup_bridge.py':
+            return original_load(name,overlay/'trial_backup_bridge.py')
+        return original_load(name,path)
+    prior.load_file=load_reviewed_bridge
+    # The original bridge refers to __file__ when constructing both supervisor
+    # and route-less worker argv. Every child therefore re-verifies this bundle.
+    prior.__file__=str(Path(__file__).absolute())
+    if probe is not None:return probe(prior,args,remaining)
+    if args.mode=='bridge':return prior.bridge(args.manifest_sha,remaining)
+    return prior.manage(remaining)
+
+
+if __name__=='__main__':raise SystemExit(main())

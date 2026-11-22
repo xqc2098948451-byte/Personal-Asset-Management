@@ -46,7 +46,7 @@ function transportWithFees() {
 const mountPool = (transport = transportWithFees()) => mount(EquityView, {
   props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } },
 })
-const codes = (w: ReturnType<typeof mountPool>) => w.findAll('.pool-table tbody tr').map(row => row.get('th').text().slice(0, 6))
+const codes = (w: ReturnType<typeof mountPool>) => w.findAll('.pool-table tbody tr').map(row => row.get('th[scope="row"] small').text())
 const feeReads = (transport: ReturnType<typeof transportWithFees>) => transport.calls.filter(call => call.path.startsWith('/api/v1/fund-product-summary/')).length
 const sortHeader = (w: ReturnType<typeof mountPool>) => w.get('.pool-table th.pool-fee-column')
 const toggleSort = (w: ReturnType<typeof mountPool>) => sortHeader(w).get('button').trigger('click')
@@ -214,7 +214,7 @@ describe('fund pool comprehensive annual fee sorting', () => {
       global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     expect(w.get('.holdings-table').text()).not.toContain('费率')
-    expect(w.get('.holdings-table').findAll('button').some(button => button.text() === '修改')).toBe(true)
+    expect(w.get('.holdings-table').findAll('button').some(button => button.text() === '校对')).toBe(true)
     expect(w.get('.holdings-table').findAll('button').some(button => button.text().includes('费率'))).toBe(false)
     w.unmount()
   })

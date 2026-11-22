@@ -62,7 +62,6 @@ export function reason(value: string | null | undefined): string {
     YIELD_NO_COMPLETE_BUNDLE: '尚无同一业务日期的完整五类收盘收益率曲线',
     WEIGHTED_REFERENCE_OLDER_DATE: '沿用较早业务日期的有效加权基准',
     DURATION_BOUNDS_UNSET: '久期上下限尚未设置，目标久期无法计算',
-    LIQUIDITY_ASSESSMENT_NOT_PERSISTED_IN_RUN: '当前估值批次未保存流动性评估',
     INDEX_DISPLAY_OUTPUT_NOT_PERSISTED_IN_RUN: '当前估值批次未保存指数展示数据',
     BACKUP_PROVIDER_NOT_IMPLEMENTED_WU039: '备份与恢复提供方尚未接入', NEVER_RUN: '尚无运行记录',
     NO_MAINTENANCE_RECORD: '尚无维护记录', NO_CONFIRMATION_RECORD: '尚无人工确认记录', NO_LEASE: '尚无调度租约',
