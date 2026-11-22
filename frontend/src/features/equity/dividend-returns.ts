@@ -13,11 +13,15 @@ const period = (value: unknown) => /^20\d{2}(Q[1-4]|Y)$/.test(text(value)) ? val
 export type DividendBenchmarkMode = 'TRACKED_TOTAL_RETURN' | 'COMMON_TOTAL_RETURN'
 const mode = oneOf('TRACKED_TOTAL_RETURN', 'COMMON_TOTAL_RETURN')
 const bounds = shape({ kind: oneOf('QUARTERLY', 'ANNUAL'), start: day, base: day, end: day })
+const huazhengPrefix = 'https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement?indexCode=995082'
+const huazhengSource = (url: string) => url.startsWith(huazhengPrefix)
+  && /^&startTime=(?:\d{8}&endTime=\d{8}|&endTime=)&displayReturnIndex=true$/.test(url.slice(huazhengPrefix.length))
 const benchmarkSource = (value: unknown) => {
   const s = text(value)
+  if (huazhengSource(s)) return s
   try {
     const url = new URL(s)
-    if (url.protocol === 'https:' && url.host === 'www.csindex.com.cn'
+    if (url.protocol === 'https:' && url.host === 'www.csindex.com.cn' && !url.username && !url.password
       && url.pathname === '/csindex-home/perf/index-perf' && url.search && !url.hash) return s
   } catch { /* Invalid URLs are rejected below. */ }
   return invalid()
@@ -51,6 +55,8 @@ export function decodeDividendReturns(value: unknown, expectedMode?: DividendBen
     if (seen.has(r.share_code)) return invalid()
     seen.add(r.share_code)
     if (benchmark_policy === 'COMMON_TOTAL_RETURN' && r.benchmark_code !== null && r.benchmark_code !== 'H00922') return invalid()
+    if (r.benchmark_code === 'T95082' && r.index_code !== 'HUAZHENG'
+      || r.benchmark_source_url !== null && huazhengSource(r.benchmark_source_url) !== (r.benchmark_code === 'T95082')) return invalid()
     if (r.status === 'AVAILABLE' && (r.nav_return_pct === null || r.benchmark_return_pct === null
       || r.deviation_pp === null || r.reason !== null || r.source_url === null || r.publication_date === null
       || r.observation_id === null || !r.benchmark_code || !r.benchmark_name || r.benchmark_source_url === null
