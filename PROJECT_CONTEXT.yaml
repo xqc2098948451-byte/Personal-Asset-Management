@@ -255,9 +255,10 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 55,
-      "summary": "服务四角色及新解释器已读回，备份四角色保留。免迁移源新读端 6/6 隔离恢复重算通过。PG 日备仍待现行恢复点。",
+      "revision": 56,
+      "summary": "四角色已读回，备份读端 6/6 恢复重算通过，日备待恢复点。过期登录记录清理已离线验。",
       "source_paths": [
+        "backend/pam/authentication/",
         "backend/pam/backup/",
         "backend/pam/config/",
         "ops/local/",
@@ -277,6 +278,7 @@
         "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
         "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md",
         "docs/superpowers/plans/2026-11-18-project-review-remediation.md",
+        "docs/implementation/AUTH-RECORD-RETENTION-20261122.md",
         "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
         "docs/evidence/quality-alignment-20261122.json"
       ],
@@ -561,11 +563,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "8687ed0c5a9069be79283767cc60cf53b3a5b364a65b73e89be53f92801d0a57",
+      "backend": "fa287df919ea9f0b1dcfc90f634ae63d339123df3684d6dd58d26c487cf97863",
       "frontend": "a09a7829697bac2f65221c698012e231f4114056e5a869c5aba40da51d66d45a",
-      "tooling": "4389fee4aa59ad691ec8ab31cc634364eb214d78d6f95fd6937baebe9d470111",
+      "tooling": "ba193df4cb82c02afb87728c1b45b369e0e4805d2441f6c369063d4b4b6a0446",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "2bba5a4282133059cfb497f54c7fd7d59d69e5b2b4fd744b07e12870f334118f"
+      "references": "e568e0e7cbda59c6f618a28bfe021fd7ad766f5f3b6b45e9186d63e390d916f2"
     }
   }
 }

@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily PAM authentication record retention
+
+[Timer]
+OnCalendar=*-*-* 06:40:00 Asia/Shanghai
+Unit=pam-auth-retention.service
+
+[Install]
+WantedBy=timers.target
