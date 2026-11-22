@@ -5,7 +5,21 @@ from pathlib import Path
 import sys
 
 import native
-from inventory import UNITS, check_binding, require
+from inventory import UNITS, check_binding, require, run
+
+
+def display_launcher(root, seal):
+    # snapshot_runtime installs the sealed risk overlay itself. Give it the same fresh
+    # module graph it receives from systemd, with the native read-only connection guard.
+    startup = ("import runpy,sys;sys.path.insert(0,sys.argv.pop(1));import native;"
+               "native.environment();sys.argv=sys.argv[1:];runpy.run_path(sys.argv[0],run_name='__main__')")
+    raw = run([sys.executable, '-I', '-B', '-c', startup, str(Path(__file__).absolute().parent),
+               str(root/'snapshot_runtime.py'), seal, 'probe'], timeout=150)
+    proof = json.loads(raw.splitlines()[-1]) if raw.strip() else {}
+    require(proof.get('mode') == 'probe' and proof.get('applied') is True and proof.get('feature') is True
+            and proof.get('approved_graph') is True and isinstance(proof.get('routes'), int) and proof['routes'] > 0,
+            'DISPLAY_NATIVE_PROBE')
+    return proof
 
 
 def main():
@@ -56,9 +70,9 @@ def main():
     else:
         result = native.program(role, root, seal, changes)
         if role == 'display_snapshots':
-            loader = native.module('_quality_display', root / 'snapshot_runtime.py')
-            sys.argv = [str(root/'snapshot_runtime.py'), seal, 'probe']
-            require(loader.main() in (0, None), 'DISPLAY_NATIVE_PROBE')
+            from django.db import connections
+            connections.close_all()
+            result['snapshot_launcher'] = display_launcher(root, seal)
         if role == 'intraday_reference':
             loader = native.module('_quality_intraday', root / 'intraday_runtime.py')
             expected = loader.unit_bodies(root, seal)

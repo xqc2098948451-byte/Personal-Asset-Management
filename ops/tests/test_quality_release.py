@@ -12,6 +12,7 @@ import environment
 import guarded
 import inventory
 import model
+import probe
 import publish
 
 # host's flock is Linux-only. Its configuration and phase functions can run on local fixtures.
@@ -24,6 +25,34 @@ else:
 
 
 class QualityRelease(unittest.TestCase):
+    def test_display_launcher_starts_fresh_guarded_python_and_requires_native_receipt(self):
+        from contextlib import redirect_stdout
+        import io
+        import subprocess
+        import types
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/'native.py').write_text("import os\ndef environment(): os.environ['TEST_READONLY']='yes'\n")
+            (root/'snapshot_runtime.py').write_text(
+                "import json,os,sys\nassert '_release_risk_bootstrap' not in sys.modules\n"
+                "assert os.getenv('TEST_READONLY')=='yes' and sys.flags.isolated and sys.dont_write_bytecode\n"
+                "assert sys.argv[1:]==['role-seal','probe']\n"
+                "print(json.dumps(dict(mode='probe',applied=True,feature=True,approved_graph=True,routes=3)))\n")
+            args = [str(root/'probe.py'),'display_snapshots',str(root),'role-seal',
+                    json.dumps(dict(changes=[],venv_python=sys.executable))]
+            sources = {'_release_risk_bootstrap': types.ModuleType('_release_risk_bootstrap'),
+                       'django.db': types.SimpleNamespace(connections=Mock())}
+            with patch.dict(sys.modules,sources), patch.object(sys,'argv',args), patch.object(probe,'check_binding'), \
+                    patch.object(probe.native,'environment'), patch.object(probe,'__file__',str(root/'probe.py')), \
+                    patch.object(probe.native,'program',return_value={'guards':2}) as program, \
+                    patch.object(probe,'run',side_effect=subprocess.check_output), redirect_stdout(io.StringIO()) as out:
+                probe.main()
+                self.assertEqual(json.loads(out.getvalue())['snapshot_launcher']['routes'],3)
+                program.assert_called_once_with('display_snapshots',root,'role-seal',[])
+                with patch.object(probe,'run',return_value=b''):
+                    with self.assertRaisesRegex(ValueError,'DISPLAY_NATIVE_PROBE'):
+                        probe.display_launcher(root,'role-seal')
+
     def test_static_wave_never_scans_backend_migrations_or_dependency_locks(self):
         lib = Mock()
         lib.git.side_effect = AssertionError('unexpected backend Git diff')
