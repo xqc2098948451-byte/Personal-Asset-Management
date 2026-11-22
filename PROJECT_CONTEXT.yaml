@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 92,
-      "summary": "红利年报归档覆盖校验已切换，第155代调度待首轮自然任务回执。",
+      "revision": 93,
+      "summary": "红利年报第155代自然采集成功，八份原件归档复用，追加12条期间未覆盖记录。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -77,7 +77,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-21",
+        "as_of": "2026-11-22",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/dividend-archive-report-release-20261122.json",
@@ -259,8 +259,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 70,
-      "summary": "红利备份严格回放新旧原件，备份与调度角色回读已登记。",
+      "revision": 71,
+      "summary": "现役备份读取器回放本批28条新旧红利年报记录。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -571,7 +571,7 @@
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
       "tooling": "1a2f38418fd72d497f1ee8f711eccb81e906903b1ec3b892dd411111fbf1d8c8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0458cd8fd6241fbf34db9c27444c7daadab66d2b699ebcdcc8e213a462d93433"
+      "references": "ba0a84540d42118cd4666190d15eb90144286358b7acea0a311c04c5d2592271"
     }
   }
 }
