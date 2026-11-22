@@ -39,14 +39,13 @@ def test_report_schema_projection_and_native_restore(env,market_template,tmp_pat
         assert not db.execute('PRAGMA foreign_key_check').fetchall()
         assert contract.read_tables(db)==tables
     current=set(MigrationLoader(None).disk_migrations)
-    assert not trusted_migrations([list(v) for v in sorted(current-{('market','0034_dividend_data_revisions'),
-        ('market','0033_dividend_return_observations')})])
-    assert trusted_migrations([list(v) for v in sorted(current-{('market','0035_trading_calendars'),
-        ('market','0034_dividend_data_revisions'),('market','0033_dividend_return_observations')})])
-    assert trusted_migrations([list(v) for v in sorted(current-{('market','0032_fund_return_comparisons'),
-                                                        ('market','0035_trading_calendars'),
-                                                        ('market','0034_dividend_data_revisions'),
-                                                        ('market','0033_dividend_return_observations')})])
+    before_calendar_and_gold=current-{('market','0036_gold_fund_data_revisions'),
+                                      ('market','0035_trading_calendars')}
+    before_dividend=before_calendar_and_gold-{('market','0034_dividend_data_revisions'),
+                                             ('market','0033_dividend_return_observations')}
+    assert not trusted_migrations([list(v) for v in sorted(before_dividend|{('market','0035_trading_calendars')})])
+    assert trusted_migrations([list(v) for v in sorted(before_dividend)])
+    assert trusted_migrations([list(v) for v in sorted(before_dividend-{('market','0032_fund_return_comparisons')})])
 
 
 def test_dividend_deviation_publication_and_backup_closure(env, market_template, tmp_path):

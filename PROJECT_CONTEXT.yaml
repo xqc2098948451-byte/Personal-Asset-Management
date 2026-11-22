@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 89,
-      "summary": "H00015、T95082 四条两期指数基准已回放入库并通过自然复核。",
+      "revision": 92,
+      "summary": "红利年报归档覆盖校验已切换，第155代调度待首轮自然任务回执。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -105,7 +105,8 @@
           "docs/evidence/ops-repair-20261117.json",
           "docs/evidence/abc-write-lock-release-20261117.json",
           "docs/evidence/dividend-fee-parser-release-20261117.json",
-          "docs/evidence/dividend-fee-archive-recovery-release-20261117.json"
+          "docs/evidence/dividend-fee-archive-recovery-release-20261117.json",
+          "docs/evidence/dividend-annual-coverage-repair-20261122.json"
         ]
       }
     },
@@ -258,8 +259,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 67,
-      "summary": "华证原始基期已上线，六条新旧基准修订均通过备份原件回放。",
+      "revision": 70,
+      "summary": "红利备份严格回放新旧原件，备份与调度角色回读已登记。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -313,8 +314,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 41,
-      "summary": "索引记录华证图表区间重设基点和正式基期的证据。",
+      "revision": 43,
+      "summary": "红利年报覆盖规则及逐份原件核验可从项目索引定位。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -566,11 +567,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "15109a013c3897c7a272f6bacf63dc48ae50cb20bdd6cce718bfda0e82bbef51",
+      "backend": "602e708450702e613102cc0012be5de34268a299c39fcead159c73ca3c7cdbb6",
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
-      "tooling": "253706fef3b85785362a73b6812020dcb5778e853d5ccebb990604800f72e4fd",
+      "tooling": "1a2f38418fd72d497f1ee8f711eccb81e906903b1ec3b892dd411111fbf1d8c8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "95496b3818e6addc8f7d66b511bf3bbbb6e96b022ec494dc5750448c9f65c17a"
+      "references": "0458cd8fd6241fbf34db9c27444c7daadab66d2b699ebcdcc8e213a462d93433"
     }
   }
 }

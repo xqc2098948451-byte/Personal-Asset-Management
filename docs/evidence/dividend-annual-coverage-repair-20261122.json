@@ -1,0 +1,299 @@
+{
+  "source_run_20_00": {
+    "id": "3271c3f1-23b1-4ca5-ad6e-fcb0888a649c",
+    "generation": 153,
+    "started_at": "2026-11-22 12:04:30.311257+00:00",
+    "finished_at": "2026-11-22 12:16:07.859495+00:00",
+    "status": "FAILED"
+  },
+  "archive_audit_at": "2026-11-22 12:30:40.811107+00:00",
+  "funds": [
+    {
+      "parent_code": "016440",
+      "name": "华夏中证红利质量ETF发起式联接",
+      "period": "2025Y",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1454030",
+      "original_sha256": "b86f30fd801b31777ed390873c8fd1498a28f221631d76f4a522546e8e2d3825",
+      "publication_date": "2026-03-31",
+      "failure_category": "ADDED_SHARE_CLASS",
+      "explanation": "D 类 024263 于 2025-06-26 新设。旧解析未识别份额的年内起算。",
+      "prior_parser_exception": null,
+      "retained_annual_returns": {
+        "016440": {
+          "nav_return_pct": "10.98",
+          "benchmark_return_pct": "7.62"
+        },
+        "016441": {
+          "nav_return_pct": "10.65",
+          "benchmark_return_pct": "7.62"
+        }
+      },
+      "prior_result": {
+        "016440": "AVAILABLE",
+        "016441": "AVAILABLE",
+        "024263": "REPORT_TABLE_LAYOUT_UNSUPPORTED"
+      },
+      "verified_incomplete": [
+        "024263"
+      ],
+      "expected_status_revisions": [
+        "024263"
+      ]
+    },
+    {
+      "parent_code": "020602",
+      "name": "易方达中证红利低波动ETF联接发起式",
+      "period": "2025Y",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1458684",
+      "original_sha256": "746cc901310af23ea6ddcfc5b3fd5675bf9914f1afeeedea0add8b9534e0240b",
+      "publication_date": "2026-03-31",
+      "failure_category": "SHARE_NOT_LISTED",
+      "explanation": "2025 年报份额表只列 A/C，未列 Y 类 027261。",
+      "prior_parser_exception": null,
+      "retained_annual_returns": {
+        "020602": {
+          "nav_return_pct": "4.44",
+          "benchmark_return_pct": "0.47"
+        },
+        "020603": {
+          "nav_return_pct": "4.13",
+          "benchmark_return_pct": "0.47"
+        }
+      },
+      "prior_result": {
+        "020602": "AVAILABLE",
+        "020603": "AVAILABLE",
+        "027261": "REPORT_TABLE_LAYOUT_UNSUPPORTED"
+      },
+      "verified_incomplete": [
+        "027261"
+      ],
+      "expected_status_revisions": [
+        "027261"
+      ]
+    },
+    {
+      "parent_code": "020617",
+      "name": "中银新华中诚信红利价值指数发起",
+      "period": "2025Y",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1459497",
+      "original_sha256": "1dc5dbd8298866417b4d4d2aa6ad0a44400018862d4b1d5ade7671760d4d609f",
+      "publication_date": "2026-03-31",
+      "failure_category": "PARTIAL_YEAR",
+      "explanation": "基金合同 2025-04-29 生效。旧解析无法识别换行拆开的合同生效以来行。",
+      "prior_parser_exception": null,
+      "retained_annual_returns": {},
+      "prior_result": {
+        "020617": "REPORT_TABLE_LAYOUT_UNSUPPORTED",
+        "020618": "REPORT_TABLE_LAYOUT_UNSUPPORTED"
+      },
+      "verified_incomplete": [
+        "020617",
+        "020618"
+      ],
+      "expected_status_revisions": [
+        "020617",
+        "020618"
+      ]
+    },
+    {
+      "parent_code": "021415",
+      "name": "泰康红利低波ETF联接",
+      "period": "2025Y",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1449347",
+      "original_sha256": "6ed107e4949a5a141e53f4417a31c93ca2bca512f8fa1900626973a9dcfecf3f",
+      "publication_date": "2026-03-30",
+      "failure_category": "PARTIAL_YEAR",
+      "explanation": "基金合同 2025-01-17 生效。A 类阶段行换行拆开，C 类原已标明期间不足。",
+      "prior_parser_exception": null,
+      "retained_annual_returns": {},
+      "prior_result": {
+        "021415": "REPORT_TABLE_LAYOUT_UNSUPPORTED",
+        "021418": "REPORT_PERIOD_NOT_COVERED"
+      },
+      "verified_incomplete": [
+        "021415",
+        "021418"
+      ],
+      "expected_status_revisions": [
+        "021415"
+      ]
+    },
+    {
+      "parent_code": "022097",
+      "name": "长城中证红利低波100ETF联接",
+      "period": "2025Y",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1459740",
+      "original_sha256": "52eaa79512fec22ac8227b3d260154edd20a622eaeb14216df10a34a02de90d8",
+      "publication_date": "2026-03-31",
+      "failure_category": "TRANSFORMATION_SPLIT",
+      "explanation": "2025-06-17 转型。旧解析不能唯一定位净值表，转型前后分别披露且全年栏为空。",
+      "prior_parser_exception": "FUND_RETURN_SECTION_NOT_UNIQUE",
+      "retained_annual_returns": {},
+      "prior_result": {
+        "022097": null,
+        "022098": null
+      },
+      "verified_incomplete": [
+        "022097",
+        "022098"
+      ],
+      "expected_status_revisions": [
+        "022097",
+        "022098"
+      ]
+    },
+    {
+      "parent_code": "023321",
+      "name": "华宝中证800红利低波动ETF联接",
+      "period": "2025Y",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1457740",
+      "original_sha256": "082354d7f6b2a86462b510fd830da18da99ea366ae5db37f506f1fa79694591d",
+      "publication_date": "2026-03-31",
+      "failure_category": "PARTIAL_YEAR",
+      "explanation": "基金合同 2025-03-12 生效。全年栏为空，成立以来行在 PDF 抽取后拆开。",
+      "prior_parser_exception": null,
+      "retained_annual_returns": {},
+      "prior_result": {
+        "023321": "REPORT_TABLE_LAYOUT_UNSUPPORTED",
+        "023322": "REPORT_TABLE_LAYOUT_UNSUPPORTED"
+      },
+      "verified_incomplete": [
+        "023321",
+        "023322"
+      ],
+      "expected_status_revisions": [
+        "023321",
+        "023322"
+      ]
+    },
+    {
+      "parent_code": "024564",
+      "name": "易方达中证红利价值ETF联接",
+      "period": "2025Y",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1458910",
+      "original_sha256": "1b72b664a4e8450aec12e9968c40a63fa7874e69b183cda9a6e3d491df3d89e2",
+      "publication_date": "2026-03-31",
+      "failure_category": "PARTIAL_YEAR",
+      "explanation": "基金合同 2025-07-29 生效。年报全年栏为空，只披露实际运作期间。",
+      "prior_parser_exception": null,
+      "retained_annual_returns": {},
+      "prior_result": {
+        "024564": "REPORT_TABLE_LAYOUT_UNSUPPORTED",
+        "024565": "REPORT_TABLE_LAYOUT_UNSUPPORTED"
+      },
+      "verified_incomplete": [
+        "024564",
+        "024565"
+      ],
+      "expected_status_revisions": [
+        "024564",
+        "024565"
+      ]
+    },
+    {
+      "parent_code": "024630",
+      "name": "兴银中证红利低波动指数发起",
+      "period": "2025Y",
+      "source_url": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1460824",
+      "original_sha256": "2e6f4f25ce5260e2e74ac525c1802049b46d13a69a858bd84198e1f6893968d5",
+      "publication_date": "2026-03-31",
+      "failure_category": "PARTIAL_YEAR",
+      "explanation": "基金合同 2025-07-21 生效。C 类成立以来行被分页页眉拆开，A 类原已标明期间不足。",
+      "prior_parser_exception": null,
+      "retained_annual_returns": {},
+      "prior_result": {
+        "024630": "REPORT_PERIOD_NOT_COVERED",
+        "024631": "REPORT_TABLE_LAYOUT_UNSUPPORTED"
+      },
+      "verified_incomplete": [
+        "024630",
+        "024631"
+      ],
+      "expected_status_revisions": [
+        "024631"
+      ]
+    }
+  ],
+  "targeted_tests": 64,
+  "prior_annual_regression": {
+    "pdfs": 45,
+    "available": 89,
+    "verified_original_hashes": 45
+  },
+  "expected_status_revisions": 12,
+  "release": {
+    "source": "7a8394e0a03d68b79cdfb6a5679c6d57be72ce07",
+    "verified_roles": {
+      "backup": {
+        "role_manifest_sha256": "34fe1079e0ba80fb5cfd341802ac16641034e152098ffdccc151ec1ec696c6e4",
+        "same_git_sources": [],
+        "sealed_role_specific_sources": []
+      },
+      "backup_dependency": {
+        "role_manifest_sha256": "fd3f9f14068ecb58a1c00291cb759a1bec92c10a312aa4b08190f97f3bc4541a",
+        "same_git_sources": [
+          "market/fund_return_parsers.py",
+          "backup/dividend_returns.py"
+        ],
+        "sealed_role_specific_sources": [
+          "market/dividend_return_collection.py"
+        ]
+      },
+      "display_snapshots": {
+        "role_manifest_sha256": "ab8ea66a15b4ecf451416da1a224014d11d2102a60860121587523aacca9c858",
+        "same_git_sources": [
+          "market/fund_return_parsers.py"
+        ],
+        "sealed_role_specific_sources": [
+          "market/dividend_return_collection.py"
+        ]
+      },
+      "scheduler": {
+        "role_manifest_sha256": "d49583ba5fd694848bb81f95eb1642b54b1462c94d75ce9d8818db6daead178e",
+        "same_git_sources": [
+          "market/fund_return_parsers.py",
+          "market/dividend_return_collection.py"
+        ],
+        "sealed_role_specific_sources": []
+      },
+      "web": {
+        "role_manifest_sha256": "bcff12586aa319fca3155f94fcc4a79d14a78f8f0e086179b1a7eb23469a87d9",
+        "same_git_sources": [
+          "market/fund_return_parsers.py"
+        ],
+        "sealed_role_specific_sources": [
+          "market/dividend_return_collection.py"
+        ]
+      }
+    },
+    "backup_before_natural": {
+      "archive_matches": 7,
+      "by_reason": {
+        "AVAILABLE": 4,
+        "REPORT_PERIOD_NOT_COVERED": 2,
+        "REPORT_TABLE_LAYOUT_UNSUPPORTED": 10
+      },
+      "readonly": true,
+      "replayed": 16
+    },
+    "guarded_retry": {
+      "first_service_attempt": "LEASE_NOT_DRAINED",
+      "prior_version_verified": true
+    },
+    "backup": {
+      "plan_sha256": "42aaf2f8d48aa4d0aecebbf57ca30d3078ae0445ad5df867e4bebc3d512b09b9",
+      "stage_sha256": "f5590915f93f3d4b2e4dda326889ce2ce47b4b8039ed4e8219d5f2b616fadd07",
+      "field_readback_sha256": "5cd904530d8d2cbd76fd2baa777576b8cc7be65e68daeaa9518df66fa3abec25",
+      "lease_generation": 153,
+      "https": "alive"
+    },
+    "service": {
+      "plan_sha256": "0b613d9eb731af7aa31e21560998778d81608ebe463a7d86fd3306ffa344973a",
+      "stage_sha256": "f016b9bacbbd0f4a9e4eab19464d96ed6c50268bbb5f7ee2d84d4d5969c76747",
+      "field_readback_sha256": "8d6a7d3a303652e321ea1f729dffc72c94c2aaf0be59e21aff76511ee8f25dff",
+      "lease_generation": 155,
+      "https": "alive"
+    }
+  }
+}
