@@ -42,6 +42,22 @@ describe('live dividend contracts', () => {
     expect(result.rows[0]!.deviation_pp).toBe('3.36')
     expect(result.bounds.base).toBe('2026-06-30')
   })
+  it('accepts bounded and archived Huazheng evidence only for T95082', () => {
+    const endpoint = 'https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement?indexCode=995082'
+    const tracked = returnsBody('TRACKED_TOTAL_RETURN')
+    const row = tracked.rows[0]!
+    row.index_code = 'HUAZHENG'
+    row.benchmark_code = 'T95082'
+    for (const range of ['&startTime=20260616&endTime=20260930', '&startTime=&endTime=']) {
+      row.benchmark_source_url = endpoint + range + '&displayReturnIndex=true'
+      expect(decodeDividendReturns(tracked).rows[0]?.deviation_pp).toBe('1.45')
+    }
+    row.benchmark_source_url = row.benchmark_source_url!.replace('displayReturnIndex=true', 'displayReturnIndex=false')
+    expect(() => decodeDividendReturns(tracked)).toThrow()
+    row.benchmark_source_url = endpoint + '&startTime=&endTime=&displayReturnIndex=true'
+    row.benchmark_code = 'H00015'
+    expect(() => decodeDividendReturns(tracked)).toThrow()
+  })
   it('rejects wrong basis, incomplete available evidence, inconsistent period and duplicate shares', () => {
     const basis = returnsBody(); basis.rows[0]!.benchmark_basis = 'PRICE_RETURN'
     expect(() => decodeDividendReturns(basis)).toThrow()
@@ -63,7 +79,7 @@ it('shows five columns with both deviations, official manager and unknown placeh
   expect(w.findAll('thead th')[1]!.text()).toBe('管理公司')
   const cells = w.get('tbody tr').findAll('td').map(cell => cell.text())
   expect(cells).toEqual(['官方管理人', '0.30', '+1.45', '+3.36'])
-  expect(w.findAll('tbody tr')[1]!.findAll('td').map(cell => cell.text())).toEqual(['官方管理人', '待采集', '—', '—'])
+  expect(w.findAll('tbody tr')[1]!.findAll('td').map(cell => cell.text())).toEqual(['官方管理人', '待采集', '待核验', '待核验'])
   for (const removed of ['1.2500', '2026-11-07', '报告发布', '费率明细与原文', '当前申购状态']) expect(w.text()).not.toContain(removed)
   expect(w.findAll('[aria-label="基金池筛选"]')).toHaveLength(1)
   expect(w.findAll('tbody tr')).toHaveLength(10)

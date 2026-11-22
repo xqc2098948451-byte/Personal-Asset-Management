@@ -120,6 +120,21 @@ def test_all_dividend_revision_kinds_replay_and_restore_with_original_history(en
             database.execute('UPDATE market_dividenddatarevision SET kind="PROFILE"')
 
 
+def test_original_wide_benchmark_evidence_survives_backup_replay(env):
+    from pam.backup.dividend_data import validate_originals
+    from pam.market.dividend_benchmarks import ENDPOINT, parse_history
+
+    body = (FIXTURES / 'dividend-h00922-official-2026.json').read_bytes()
+    url = ENDPOINT + '?indexCode=H00922&startDate=20251231&endDate=20260930'
+    captured = datetime(2026, 11, 7, 3, tzinfo=timezone.utc)
+    payload = parse_history(body, code='H00922', period='2026Q3', observed_on=captured.date(), request_url=url)
+    evidence = archive_evidence(body=body, url=url, captured_at=captured, store=env['store'], write_guard=lambda: None)
+    revision = publish_revision('BENCHMARK', 'H00922:2026Q3', payload, evidence, observed_at=captured)
+    assert revision.evidence.request_url == url
+    assert revision.payload['base_date'] == '2026-06-30'
+    validate_originals({DATA_TABLE: {revision.pk: revision}}, env['store'].read)
+
+
 def test_detached_evidence_and_rehashed_payload_tampering_cannot_pass_backup_replay(env, monkeypatch):
     tables, personal, profiles, fee, benchmark = publish_originals(env, monkeypatch)
     assert DATA_TABLE in tables, 'Operational dividend revisions must enter the market projection'

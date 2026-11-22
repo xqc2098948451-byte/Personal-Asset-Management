@@ -71,17 +71,17 @@ def validate_revision(row):
         if (p['comprehensive_rate'] is None) != (p['reason'] is not None):
             raise ValueError('DIVIDEND_FEE_REASON')
     elif row.kind == 'BENCHMARK':
-        from .dividend_benchmarks import approved_codes, history_url
+        from .dividend_benchmarks import approved_codes, history_request_start
         from .fund_return_contracts import period_bounds, decimal, number_text
         bounds = period_bounds(p['period'])
         if (kind != 'DIVIDEND_BENCHMARK' or p['code'] not in approved_codes()
                 or row.key != p['code'] + ':' + p['period']
-                or p['currency'] != 'CNY' or p['return_type'] != 'GROSS_TOTAL_RETURN'
-                or row.evidence.request_url != history_url(p['code'], p['period'])):
+                or p['currency'] != 'CNY' or p['return_type'] != 'GROSS_TOTAL_RETURN'):
             raise ValueError('DIVIDEND_BENCHMARK_IDENTITY')
+        request_start = history_request_start(row.evidence.request_url, p['code'], p['period'])
         for actual, limit in ((p['base_date'], bounds['base']), (p['end_date'], bounds['end'])):
-            days = (date.fromisoformat(limit) - date.fromisoformat(actual)).days
-            if not 0 <= days <= 14 or date.fromisoformat(limit) > row.observed_at.date():
+            day, boundary = date.fromisoformat(actual), date.fromisoformat(limit)
+            if day < request_start or not 0 <= (boundary - day).days <= 14 or boundary > row.observed_at.date():
                 raise ValueError('DIVIDEND_BENCHMARK_ENDPOINT')
         first = decimal(p['base_value'], lower=Decimal('0.0000000001'), upper=Decimal('1e12'))
         last = decimal(p['end_value'], lower=Decimal('0.0000000001'), upper=Decimal('1e12'))
@@ -99,6 +99,11 @@ def validate_revision(row):
 def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=lambda: None, _commit=None):
     from pam.core.transactions import run_short_write
     from .dividend_data_models import DividendDataRevision
+    from .dividend_benchmarks import HUAZHENG_CODE, huazheng_official_urls
+
+    if (kind == 'BENCHMARK' and payload['code'] == HUAZHENG_CODE
+            and evidence.request_url not in huazheng_official_urls(payload['period'])):
+        raise ValueError('DIVIDEND_BENCHMARK_ORIGINAL_BASE')
     fields = dict(kind=kind, key=key, payload=payload, evidence=evidence,
         payload_hash=revision_hash(kind, key, payload, evidence), observed_at=observed_at)
     DividendDataRevision(**fields).clean()
@@ -114,8 +119,11 @@ def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=l
 
 def latest_revision(kind, key, at):
     from .dividend_data_models import DividendDataRevision
+    from .dividend_benchmarks import HUAZHENG_CODE, huazheng_official_urls
     require_utc(at)
     rows = DividendDataRevision.objects.filter(kind=kind, key=key, observed_at__lte=at).select_related('evidence__body')
+    if kind == 'BENCHMARK' and key.startswith(HUAZHENG_CODE + ':'):
+        rows = rows.filter(evidence__request_url__in=huazheng_official_urls(key.partition(':')[2]))
     # Product summaries use publication order, not arrival order.
     ordering = ('-payload__publication_date', '-observed_at', '-id') if kind == 'FEE' else ('-observed_at', '-id')
     row = rows.order_by(*ordering).first()

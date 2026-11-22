@@ -69,12 +69,18 @@ function numberText(value: string | null | undefined, signed = false) {
   return value == null ? '—' : `${signed && Number(value) > 0 ? '+' : ''}${Number(value).toFixed(2)}`
 }
 const returnReasonLabels: Record<string, string> = {
+  OFFICIAL_REPORT_NOT_COLLECTED: '报告待核验',
   REPORT_PERIOD_NOT_COVERED: '报告未覆盖完整期间',
   REPORT_TABLE_LAYOUT_UNSUPPORTED: '报告版式待解析',
+  TOTAL_RETURN_HISTORY_NOT_COLLECTED: '全收益指数待核验',
+  BENCHMARK_HISTORY_PENDING: '全收益指数待核验',
+  TOTAL_RETURN_MAPPING_UNVERIFIED: '指数口径待核验',
+  BENCHMARK_IDENTITY_PENDING: '指数口径待核验',
+  BENCHMARK_CURRENCY_PENDING: '指数币种待核验',
 }
 function returnText(row: ReturnType<typeof decodeDividendReturns>['rows'][number] | undefined) {
-  const reason = row?.reason ? returnReasonLabels[row.reason] : undefined
-  return reason ?? numberText(row?.deviation_pp, true)
+  if (row?.reason) return returnReasonLabels[row.reason] ?? '待核验'
+  return numberText(row?.deviation_pp, true)
 }
 const feeReasonLabels: Record<string, string> = {
   EID_COMPREHENSIVE_NOT_MEASURED: '官方暂无测算',

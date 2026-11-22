@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 from datetime import timedelta
 from hashlib import sha256
+from urllib.parse import urlsplit
 import httpx
 from django.core.exceptions import ValidationError
 
@@ -10,14 +11,11 @@ from pam.core.values import require_utc, utc_now
 from pam.jobs.report_collection_schedule import SHANGHAI
 from pam.jobs.calendar_collection_policy import effective_deadline
 from .dividend_benchmarks import (MAX_BYTES, approved_codes, history_url, mappings,
-                                  parse_history)
+                                  ENDPOINT, HUAZHENG_ARCHIVE, HUAZHENG_CODE, parse_history)
 from .fund_return_contracts import period_bounds
 from .fund_return_store import archive_evidence
 from .http import PublicHTTP, public_addresses
 from .registry import SourceRegistry, SourceSpec
-
-
-HOST = 'www.csindex.com.cn'
 
 
 @dataclass(frozen=True)
@@ -38,21 +36,29 @@ class BenchmarkRequest:
 
     @property
     def path(self):
-        return self.url.removeprefix('https://' + HOST)
+        return self.url.removeprefix('https://' + self.host)
+
+    @property
+    def host(self):
+        return urlsplit(self.url).hostname
 
 
 class BenchmarkHTTP:
-    """Existing public transport with exact typed URLs, 5.1s host budget, no retries."""
+    """Exact typed routes, 5.1s per host, and a single anonymous attempt."""
     def __init__(self, periods, *, transport=None, resolve_host=public_addresses, **budgets):
         requests = [BenchmarkRequest(code, period) for code in approved_codes() for period in periods]
-        specs = [SourceSpec(r.identifier, '1', HOST, (r.path,), ('application/json',), MAX_BYTES,
+        specs = [SourceSpec(r.identifier, '1', r.host, (r.path,), ('application/json',), MAX_BYTES,
             'DIVIDEND_OFFICIAL_CNY_TR_BOUNDED_V1', 5.1, 'CN_TRADING', 'Asia/Shanghai') for r in requests]
         self.reader = PublicHTTP(SourceRegistry(specs), transport=transport,
-            resolve_host=resolve_host, max_attempts=1, **budgets)
-        self.blocked = False
+            resolve_host=resolve_host, max_attempts=1,
+            post_identifiers=[r.identifier for r in requests if r.code == HUAZHENG_CODE], **budgets)
+        self.blocked_hosts = set()
+
+    def is_blocked(self, request):
+        return request.host in self.blocked_hosts
 
     def get(self, request, *, guard):
-        if type(request) is not BenchmarkRequest or not callable(guard) or self.blocked:
+        if type(request) is not BenchmarkRequest or not callable(guard) or self.is_blocked(request):
             raise ValueError('DIVIDEND_BENCHMARK_REQUEST')
         request.__post_init__()
         if period_bounds(request.period)['end'] >= utc_now().astimezone(SHANGHAI).date().isoformat():
@@ -68,13 +74,13 @@ class BenchmarkHTTP:
                 raise ValueError('DIVIDEND_BENCHMARK_SECURITY_RESPONSE')
             return response
         except (ValueError, httpx.HTTPError):
-            self.blocked = True
+            self.blocked_hosts.add(request.host)
             # The common worker host admission persists backoff across rounds.
             from pam.jobs.collection_context import current
             if current() is not None:
                 from .host_admission import defer
                 guard()
-                defer(HOST, utc_now() + timedelta(hours=1))
+                defer(request.host, utc_now() + timedelta(hours=1))
             raise
 
 
@@ -85,8 +91,51 @@ def _slot(slot):
         raise ValueError('DIVIDEND_BENCHMARK_SLOT')
 
 
+def _replay_archived(request, store, check, write_guard):
+    from .dividend_data_store import latest_revision, publish_revision
+    from .fund_return_models import FundReturnEvidence
+
+    key = request.code + ':' + request.period
+    now = utc_now()
+    if latest_revision('BENCHMARK', key, now) is not None:
+        return False
+    candidates = FundReturnEvidence.objects.filter(captured_at__lte=now, body__availability='PRESENT')
+    if request.code == HUAZHENG_CODE:
+        candidates = candidates.filter(request_url__in=(request.url, HUAZHENG_ARCHIVE))
+    else:
+        candidates = candidates.filter(request_url__startswith=f'{ENDPOINT}?indexCode={request.code}&startDate=',
+            request_url__endswith=request.url.rsplit('&', 1)[-1])
+    candidates = candidates.select_related('body').order_by('-captured_at', '-id')
+    selected = None
+    for evidence in candidates:
+        check()
+        try:
+            evidence.clean()
+            payload = parse_history(store.read(evidence.body_id), code=request.code, period=request.period,
+                observed_on=evidence.captured_at.astimezone(SHANGHAI).date(), request_url=evidence.request_url)
+        except (OSError, ValueError, TypeError, KeyError, ArithmeticError, ValidationError):
+            continue
+        if selected is not None and selected[0] != payload:
+            return False
+        if selected is None:
+            selected = payload, evidence
+    if selected is None:
+        return False
+    payload, evidence = selected
+
+    def save_once(save):
+        def append():
+            write_guard()
+            if latest_revision('BENCHMARK', key, utc_now()) is None:
+                return save()
+        return run_short_write(append)
+
+    return publish_revision('BENCHMARK', key, payload, evidence, observed_at=utc_now(),
+                            write_guard=lambda: None, _commit=save_once) is not None
+
+
 def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
-    from .dividend_data_store import publish_revision
+    from .dividend_data_store import latest_revision, publish_revision
     from .dividend_data_models import DividendDataRevision
     from .fund_return_models import FundReturnAttempt, FundReturnResult
 
@@ -126,11 +175,22 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
     offset = (slot.astimezone(SHANGHAI).hour - 18) % len(codes) if codes else 0
     codes = codes[offset:] + codes[:offset]
     requests = [BenchmarkRequest(code, period) for code in codes for period in periods]
-    for position, request in enumerate(requests):
+    remaining = []
+    for request in requests:
+        if _replay_archived(request, store, check, writing):
+            totals['published'] += 1
+        else:
+            remaining.append(request)
+    existing_keys = set(DividendDataRevision.objects.filter(kind='BENCHMARK',
+        key__in=[r.code + ':' + r.period for r in remaining], observed_at__lte=utc_now()).values_list('key', flat=True))
+    remaining.sort(key=lambda r: r.code + ':' + r.period in existing_keys)
+    is_blocked = getattr(reader, 'is_blocked', None)
+    for request in remaining:
         check()
-        if getattr(reader, 'blocked', False):
-            totals['pending'] += len(requests) - position
-            break
+        blocked = is_blocked(request) if is_blocked is not None else getattr(reader, 'blocked', False)
+        if blocked:
+            totals['pending'] += 1
+            continue
         key = 'dividend-benchmark/' + sha256(request.url.encode()).hexdigest()
 
         def claim():
@@ -164,11 +224,16 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
                 unchanged = True
             else:
                 payload = parse_history(response.body, code=request.code, period=request.period,
-                    observed_on=response.fetched_at.astimezone(SHANGHAI).date())
+                    observed_on=response.fetched_at.astimezone(SHANGHAI).date(), request_url=request.url)
                 check()
-                publish_revision('BENCHMARK', request.code + ':' + request.period, payload,
-                    evidence, observed_at=utc_now(), write_guard=writing)
-                totals['published'] += 1
+                prior = (latest_revision('BENCHMARK', request.code + ':' + request.period, utc_now())
+                         if request.code == HUAZHENG_CODE else None)
+                if prior is not None and prior.payload == payload:
+                    unchanged = True
+                else:
+                    publish_revision('BENCHMARK', request.code + ':' + request.period, payload,
+                        evidence, observed_at=utc_now(), write_guard=writing)
+                    totals['published'] += 1
             succeeded = True
         except (ValueError, TypeError, KeyError, ArithmeticError, UnicodeError,
                 ValidationError, httpx.HTTPError):

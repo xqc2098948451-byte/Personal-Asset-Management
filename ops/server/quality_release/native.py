@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from inventory import CONFIG, ROOT, public_origin, require
+from model import DIVIDEND_BENCHMARK_RESOURCE
 
 BASE = ROOT / 'releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800'
 
@@ -44,6 +45,13 @@ def environment():
 
 
 def origin(root, source, destination):
+    if source == DIVIDEND_BENCHMARK_RESOURCE:
+        require(destination == source, 'DIVIDEND_METADATA_PLACEMENT')
+        from pam.market import dividend_benchmarks
+        require(dividend_benchmarks.files('pam.market') == root / 'market',
+                'DIVIDEND_METADATA_ORIGIN')
+        dividend_benchmarks.mappings()
+        return
     name = 'pam.' + source.removesuffix('.py').replace('/', '.')
     item = importlib.import_module(name)
     require(Path(item.__file__).resolve() == root / destination, f'MODULE_ORIGIN_{name}')

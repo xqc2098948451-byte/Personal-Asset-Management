@@ -25,6 +25,19 @@ else:
 
 
 class QualityRelease(unittest.TestCase):
+    def test_only_reviewed_dividend_metadata_can_change_as_a_resource(self):
+        name = 'market/data/dividend-benchmarks-v1.json'
+        lib = Mock()
+        lib.git.return_value = ('M\tbackend/pam/' + name).encode()
+        self.assertEqual(publish.files_changed(lib, 'old', 'new'), {name: 'M'})
+        repo = Path(__file__).resolve().parents[2]
+        body = (repo / 'backend/pam' / name).read_bytes()
+        model.validate_patch(name, body)
+        for path, raw in ((name, b'{"test":true}'), ('market/data/fixtures.json', body),
+                          ('market/migrations/0001.py', b'pass')):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                model.validate_patch(path, raw)
+
     def test_remote_error_shows_sealed_check_but_drops_arbitrary_messages(self):
         reason = b'ValueError: python_EXIT_1_NATIVE_RISK_ALREADY_IMPORTED.native_risk_overlay.py.17'
         self.assertEqual(publish.ssh_failure(1, reason), 'SSH_1_' + reason.split(b': ')[1].decode())

@@ -11,7 +11,7 @@ def dividend_return_handler(profile):
         from pam.market.dividend_return_collection import run_collection
         from pam.market.dividend_return_collection import selected_periods
         from pam.market.dividend_benchmark_collection import run_collection as collect_benchmarks
-        from pam.market.dividend_return_scope import require_live_setting, recheck_config
+        from pam.market.dividend_return_scope import expected_manifest, require_live_setting, recheck_config
         from .calculation_closure import _fenced_context
 
         def guard():
@@ -27,9 +27,10 @@ def dividend_return_handler(profile):
         slot = JobRun.objects.get(pk=context.ref.run_id).scheduled_slot
         periods = selected_periods(slot)
         benchmark = collect_benchmarks(slot=slot, periods=periods, store=BodyStore(root),
-            guard=guard, write_guard=writing) if periods else {'failed': 0}
+            guard=guard, write_guard=writing) if periods else {'failed': 0, 'attempted': 0}
         result = run_collection(slot=slot, parents=tuple(sorted(catalog()['parents'])),
-            store=BodyStore(root), guard=guard, write_guard=writing)
+            store=BodyStore(root), guard=guard, write_guard=writing,
+            request_budget=expected_manifest()['max_requests_per_slot'] - benchmark['attempted'])
         guard()
         if result['failed'] or benchmark['failed']:
             raise MarketJobFailure('SOURCE_FAILED')

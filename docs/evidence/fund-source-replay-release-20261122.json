@@ -1,0 +1,1019 @@
+{
+  "schema": 1,
+  "observed_at": "2026-11-22 09:29:56.502716+00:00",
+  "deployment": {
+    "backup": {
+      "release": "4988d3e817b5ec82",
+      "base": "68bfbb8bd0fb4f6d8bff3d322ca16e17727a8868",
+      "source": "dde2970d568e5fe4b464b415f7910e02b88b37ac",
+      "plan_sha256": "f1f38bf85614b613a2bc0f46cdb647f8e1cbaf417cc75807ba5e6713894805b8",
+      "field_readback_sha256": "036e4c711966e7101596f69eb284d6722ae141a8a56ae77c9eb7b61866e55187",
+      "targets": [
+        "backup_dependency",
+        "backup"
+      ]
+    },
+    "service": {
+      "release": "4b8dba5bc5e8567d",
+      "base": "68bfbb8bd0fb4f6d8bff3d322ca16e17727a8868",
+      "source": "dde2970d568e5fe4b464b415f7910e02b88b37ac",
+      "plan_sha256": "5fa99b1eb23d18d8bf7e6f3a7ac5ed0b2d87892f49c0cfccbdcd1d7fdb61485e",
+      "field_readback_sha256": "0a42bae766c8bc0847409b6f5bb6f63e70e3841bff9b1fbe5a32cd9a1a847a42",
+      "targets": [
+        "web",
+        "scheduler",
+        "display_snapshots"
+      ]
+    },
+    "static": {
+      "release": "63435f5aca86ba0a",
+      "base": "fd2787a7802852b427bbb16bc8f01366794e8900",
+      "source": "1ddd6391f6f82367a56749afacd952687ed5a343",
+      "plan_sha256": "1e0448113c7d48cc8cc5cd46e5d66e1c58c3145ab2596878d9bc25090390ebff",
+      "field_readback_sha256": "c31e20cc4f0d6d5dd5c1ac53e6d06a6b67424674b32ee687a577c24c38f54efb",
+      "targets": []
+    }
+  },
+  "verification": {
+    "backend_scoped_tests": 120,
+    "frontend_scoped_tests": 34,
+    "latest_gold_component_tests": 19,
+    "browser": {
+      "verified": {
+        "quarter": 149,
+        "year": 149,
+        "gold_quarter": 43,
+        "gold_annual": 43
+      },
+      "scripts": [
+        "/assets/index-51v0vqSN.js",
+        "/assets/index-51v0vqSN.js"
+      ],
+      "viewport": {
+        "width": 1021,
+        "height": 881
+      },
+      "page_errors": 0,
+      "isolated_session": true
+    },
+    "backup_readonly_replay": {
+      "benchmark": 36,
+      "gold": 3,
+      "reports": 89,
+      "scope": "new_gold_annual_all_dividend_annual_all_csi_endpoints"
+    }
+  },
+  "batches": {
+    "verified-csi": {
+      "period": "2025Y",
+      "bundle_sha256": "9b109b98bc18c9950e6a192ed45e759dacaa71a353e5a252d70434ecfe900250",
+      "approval_sha256": "762b409393b1712363987613c3e0e1c98514943ba68e471741b06728c2d2d3d7",
+      "written": {
+        "benchmarks": 33,
+        "reports": 0
+      },
+      "reports": 0
+    },
+    "verified-annual-1": {
+      "period": "2025Y",
+      "bundle_sha256": "572bd9e536abb473fe0668c7fc89ae28a36ba74da62918895020c0d9e9787d43",
+      "approval_sha256": "668dd9005427b1f2a561ea3a1fd9fb47ca0279021b4ece052ed5230d0e6a48a1",
+      "written": {
+        "benchmarks": 0,
+        "reports": 49
+      },
+      "reports": 20
+    },
+    "verified-annual-2": {
+      "period": "2025Y",
+      "bundle_sha256": "c39afe48b04b014d06a4b44d8fd0546c0ac1618c1086151526e290e9d8c5f6c0",
+      "approval_sha256": "73f86e5dd4fc7df34647c13bcf651edaa6158a0736d358723c07dc4bc30b33c8",
+      "written": {
+        "benchmarks": 0,
+        "reports": 40
+      },
+      "reports": 19
+    }
+  },
+  "dividend_coverage": {
+    "quarter:TRACKED_TOTAL_RETURN": {
+      "BENCHMARK_HISTORY_PENDING": 5,
+      "AVAILABLE": 130,
+      "BENCHMARK_CURRENCY_PENDING": 6,
+      "BENCHMARK_IDENTITY_PENDING": 2,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 6
+    },
+    "quarter:COMMON_TOTAL_RETURN": {
+      "AVAILABLE": 143,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 6
+    },
+    "year:TRACKED_TOTAL_RETURN": {
+      "BENCHMARK_HISTORY_PENDING": 5,
+      "AVAILABLE": 80,
+      "BENCHMARK_CURRENCY_PENDING": 2,
+      "BENCHMARK_IDENTITY_PENDING": 2,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 60
+    },
+    "year:COMMON_TOTAL_RETURN": {
+      "AVAILABLE": 89,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 60
+    }
+  },
+  "dividend_fee_coverage": {
+    "AVAILABLE": 117,
+    "EID_COMPREHENSIVE_NOT_DISCLOSED": 28,
+    "EID_COMPREHENSIVE_NOT_MEASURED": 4
+  },
+  "gold_annual_before": {
+    "report": {
+      "AVAILABLE": 34,
+      "REPORT_SHARE_IDENTITY_UNVERIFIED": 6,
+      "REPORT_PARSE_UNVERIFIED": 2,
+      "FULL_PERIOD_RETURN_MISSING": 1
+    },
+    "common": {
+      "AVAILABLE": 34,
+      "REPORT_SHARE_IDENTITY_UNVERIFIED": 6,
+      "REPORT_PARSE_UNVERIFIED": 2,
+      "FULL_PERIOD_RETURN_MISSING": 1
+    }
+  },
+  "gold_coverage": {
+    "quarter": {
+      "report": {
+        "AVAILABLE": 43
+      },
+      "common": {
+        "AVAILABLE": 43
+      }
+    },
+    "annual": {
+      "report": {
+        "AVAILABLE": 37,
+        "REPORT_SHARE_IDENTITY_UNVERIFIED": 5,
+        "FULL_PERIOD_RETURN_MISSING": 1
+      },
+      "common": {
+        "AVAILABLE": 37,
+        "REPORT_SHARE_IDENTITY_UNVERIFIED": 5,
+        "FULL_PERIOD_RETURN_MISSING": 1
+      }
+    }
+  },
+  "gold_annual_added": {
+    "008987": {
+      "report_deviation_pp": "1.64",
+      "nav_return_pct": "56.16",
+      "benchmark_return_pct": "54.52",
+      "source": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1449009",
+      "source_sha256": "bb404c5f7bf2a9da212cbb896327ce6cc1b3cae5bab67410f13ed752f40ecd36"
+    },
+    "009504": {
+      "report_deviation_pp": "1.02",
+      "nav_return_pct": "55.54",
+      "benchmark_return_pct": "54.52",
+      "source": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1461147",
+      "source_sha256": "5e9929ef335da36291e66851b52d8f93d3e1c3ffe097c201c0ba3254cd2b1eaf"
+    },
+    "009505": {
+      "report_deviation_pp": "0.49",
+      "nav_return_pct": "55.01",
+      "benchmark_return_pct": "54.52",
+      "source": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1461147",
+      "source_sha256": "5e9929ef335da36291e66851b52d8f93d3e1c3ffe097c201c0ba3254cd2b1eaf"
+    }
+  },
+  "gold_annual_pending": {
+    "018543": {
+      "report_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED",
+      "common_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED"
+    },
+    "023685": {
+      "report_reason": "FULL_PERIOD_RETURN_MISSING",
+      "common_reason": "FULL_PERIOD_RETURN_MISSING"
+    },
+    "027784": {
+      "report_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED",
+      "common_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED"
+    },
+    "160719": {
+      "report_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED",
+      "common_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED"
+    },
+    "164701": {
+      "report_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED",
+      "common_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED"
+    },
+    "320013": {
+      "report_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED",
+      "common_reason": "REPORT_SHARE_IDENTITY_UNVERIFIED"
+    }
+  },
+  "official_sources": {
+    "csrc_eid_fund_report": "http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId=7756",
+    "sge_au9999": "https://www.sge.com.cn/sjzx/quotation_daily_new",
+    "csi_admitted": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H20955&startDate=20260616&endDate=20260930",
+    "confirmed_pending_admission": {
+      "H00015": {
+        "currency": "CNY",
+        "2026Q3": [
+          "6645.02",
+          "7714.67"
+        ],
+        "2025Y": [
+          "6887.02",
+          "6915.27"
+        ],
+        "metadata": "https://www.csindex.com.cn/csindex-home/indexInfo/index-basic-info/H00015"
+      },
+      "T95082": {
+        "currency": "CNY",
+        "2026Q3": [
+          "7139.41",
+          "7595.05"
+        ],
+        "2025Y": [
+          "6788.58",
+          "7373.92"
+        ],
+        "metadata": "https://idmt.chindices.com/idmt-backend/api/index/detail/indexBaseInfo?indexCode=T95082"
+      }
+    },
+    "currency_pending": {
+      "489016": "https://www.ccxindices.com/zh/indexDetails?code=489016"
+    },
+    "history_entitlement_needed": {
+      "SPCLLHCT, SPCADMCT, CSPSADRT": "https://www.spglobal.com/spdji/en/landing/topic/api-data-solutions/"
+    },
+    "gold_historical_summary_candidates": {
+      "018543": 1334768,
+      "164701": 1334769,
+      "160719": 1295331
+    }
+  },
+  "dividend_missing_by_share": {
+    "005125": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPOP"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPOP"
+      },
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1458621",
+        "document_sha256": "7dea857cda892cf6160270e9dea9db403648f750e025b1bbbad87cd1030e934a"
+      }
+    },
+    "008163": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPLV50"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPLV50"
+      },
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1461918",
+        "document_sha256": "3a55e82add2e2ce4a894dde10902d01ace47f7a9c45d1290817ba4030ab585fc"
+      }
+    },
+    "008164": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPLV50"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPLV50"
+      },
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1461918",
+        "document_sha256": "3a55e82add2e2ce4a894dde10902d01ace47f7a9c45d1290817ba4030ab585fc"
+      }
+    },
+    "012761": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_CURRENCY_PENDING",
+        "index_code": "000015"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_CURRENCY_PENDING",
+        "index_code": "000015"
+      },
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1462403",
+        "document_sha256": "6755115cb65fcd00335c495c6e48945879109482db250a3807c46838404067b7"
+      }
+    },
+    "012762": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_CURRENCY_PENDING",
+        "index_code": "000015"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_CURRENCY_PENDING",
+        "index_code": "000015"
+      },
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1462403",
+        "document_sha256": "6755115cb65fcd00335c495c6e48945879109482db250a3807c46838404067b7"
+      }
+    },
+    "020120": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_IDENTITY_PENDING",
+        "index_code": "HUAZHENG"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_IDENTITY_PENDING",
+        "index_code": "HUAZHENG"
+      },
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1450925",
+        "document_sha256": "6e9c11fbe969998fe1ac32bbacb268bce37494a768e9b1d0696783ca81393908"
+      }
+    },
+    "020121": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_IDENTITY_PENDING",
+        "index_code": "HUAZHENG"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_IDENTITY_PENDING",
+        "index_code": "HUAZHENG"
+      },
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1450925",
+        "document_sha256": "6e9c11fbe969998fe1ac32bbacb268bce37494a768e9b1d0696783ca81393908"
+      }
+    },
+    "020617": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_CURRENCY_PENDING",
+        "index_code": "CCX"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START",
+        "index_code": "CCX"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START",
+        "index_code": "CCX"
+      }
+    },
+    "020618": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_CURRENCY_PENDING",
+        "index_code": "CCX"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START",
+        "index_code": "CCX"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START",
+        "index_code": "CCX"
+      }
+    },
+    "021056": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPLV50"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPLV50"
+      },
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1461918",
+        "document_sha256": "3a55e82add2e2ce4a894dde10902d01ace47f7a9c45d1290817ba4030ab585fc"
+      }
+    },
+    "021415": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "021418": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "021707": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1461322",
+        "document_sha256": "c037a230ad0279e555e7eddc7c2077bda0803a2188aa507cb2e5855c0c6dc09a"
+      }
+    },
+    "021708": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1461322",
+        "document_sha256": "c037a230ad0279e555e7eddc7c2077bda0803a2188aa507cb2e5855c0c6dc09a"
+      }
+    },
+    "022097": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "RESTRUCTURING_SPLIT_REPORT"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "RESTRUCTURING_SPLIT_REPORT"
+      }
+    },
+    "022098": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "RESTRUCTURING_SPLIT_REPORT"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "RESTRUCTURING_SPLIT_REPORT"
+      }
+    },
+    "022144": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1449969",
+        "document_sha256": "df211e3ac2c887479c2663ec1553f4de030573f35c161a916ec55b51dabd297c"
+      }
+    },
+    "022145": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1449969",
+        "document_sha256": "df211e3ac2c887479c2663ec1553f4de030573f35c161a916ec55b51dabd297c"
+      }
+    },
+    "022290": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "022291": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "022330": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "022331": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "023162": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "023163": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "023182": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "023183": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "023321": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "023322": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "023613": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "023614": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "023746": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_CURRENCY_PENDING",
+        "index_code": "CCX"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START",
+        "index_code": "CCX"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START",
+        "index_code": "CCX"
+      }
+    },
+    "023747": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_CURRENCY_PENDING",
+        "index_code": "CCX"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START",
+        "index_code": "CCX"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START",
+        "index_code": "CCX"
+      }
+    },
+    "024220": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024221": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024252": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024253": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024258": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024263": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "SHARE_ADDED_DURING_PERIOD"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "SHARE_ADDED_DURING_PERIOD"
+      }
+    },
+    "024564": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024565": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024611": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "SHARE_ADDED_DURING_PERIOD"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "SHARE_ADDED_DURING_PERIOD"
+      }
+    },
+    "024630": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024631": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024872": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024873": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024906": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "024907": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025388": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025389": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025432": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025433": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025457": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025458": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025570": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025571": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025682": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "025683": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "026671": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "026672": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "027137": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "027138": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "027261": {
+      "fee_reason": null,
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "SHARE_ADDED_AFTER_PERIOD"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "SHARE_ADDED_AFTER_PERIOD"
+      }
+    },
+    "027705": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "027706": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "027721": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "027722": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "027747": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "quarter:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "027748": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "quarter:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "028257": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "quarter:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "028258": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_MEASURED",
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "quarter:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "029088": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "quarter:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "029089": {
+      "fee_reason": "EID_COMPREHENSIVE_NOT_DISCLOSED",
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "quarter:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      },
+      "year:COMMON_TOTAL_RETURN": {
+        "reason": "CONTRACT_NOT_EFFECTIVE_AT_PERIOD_START"
+      }
+    },
+    "501029": {
+      "fee_reason": null,
+      "quarter:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPOP"
+      },
+      "year:TRACKED_TOTAL_RETURN": {
+        "reason": "BENCHMARK_HISTORY_PENDING",
+        "index_code": "SPOP"
+      },
+      "official_annual_report": {
+        "document": "http://eid.csrc.gov.cn/fund/disclose/instance_show_pdf_id.do?instanceid=1458621",
+        "document_sha256": "7dea857cda892cf6160270e9dea9db403648f750e025b1bbbad87cd1030e934a"
+      }
+    }
+  }
+}

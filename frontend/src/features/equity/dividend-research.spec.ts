@@ -46,7 +46,7 @@ it('omits NAV and sorts comprehensive fees with unknown values last', async () =
   expect(w.text()).not.toContain('2026-11-06')
   expect(w.text()).not.toContain('1.2500')
   expect(w.text()).toContain('+1.45')
-  expect(w.text()).toContain('—')
+  expect(w.text()).toContain('报告待核验')
   const codes = () => w.findAll('tbody tr').map(row => row.get('th[scope="row"] small').text())
   expect(codes()).toEqual(['000001', '000002', '000003'])
   await w.get('button[aria-label="按基金运作综合费率升序排序"]').trigger('click')
@@ -69,5 +69,22 @@ it('distinguishes pending collection, failed checks and official unmeasured fees
   expect(w.text()).toContain('官方暂无测算')
   expect(w.text()).toContain('概要检查失败')
   expect(w.text()).toContain('待采集')
+  w.unmount()
+})
+
+it('explains pending report and benchmark evidence per comparison', async () => {
+  const track = structuredClone(returnsBody)
+  track.rows[1].reason = 'TOTAL_RETURN_HISTORY_NOT_COLLECTED'
+  const common = structuredClone(returnsBody)
+  common.benchmark_policy = 'COMMON_TOTAL_RETURN'
+  common.rows[2].reason = 'TOTAL_RETURN_MAPPING_UNVERIFIED'
+  const transport = { async request<T = unknown>(path: string): Promise<T> {
+    return (path.includes('TRACKED_TOTAL_RETURN') ? track : path.includes('COMMON_TOTAL_RETURN') ? common : body) as T
+  } }
+  const w = mount(DividendResearch, { props: { transport } })
+  await flushPromises()
+  expect(w.findAll('tbody tr')[1].text()).toContain('全收益指数待核验')
+  expect(w.findAll('tbody tr')[1].text()).toContain('报告待核验')
+  expect(w.findAll('tbody tr')[2].text()).toContain('指数口径待核验')
   w.unmount()
 })

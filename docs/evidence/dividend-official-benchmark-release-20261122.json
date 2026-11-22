@@ -1,0 +1,607 @@
+{
+  "schema": 1,
+  "read_at": "2026-11-22 12:17:46.455443+00:00",
+  "release": {
+    "backup": {
+      "release": "43adabe3c06402c1",
+      "source": "67ba49e005bc0303f9296665fca7e7e368c93ed3",
+      "base": "dde2970d568e5fe4b464b415f7910e02b88b37ac",
+      "plan_sha256": "f6c6322acf8d8a46c3fea300cdddad1e3b5e8bffeaea26c982455ff732b52f8a",
+      "readback_sha256": "8f58d4c0b365c198e398e48aa874d443d154e0ee710e7002d1e8423db280db8b",
+      "live": {
+        "backup_dependency": "fdb018fe2121d027d1d43b05e1cf80aac5cc1d8a50ea93411a2a002fb6f12e67",
+        "backup": "2dcb747dc7a0f49876803cabc08666e45829ad1cddc405245d291f2f12e47b0e"
+      },
+      "ui_sha256": "995eed0c449c177ccc7bd4222efb9799cef3a5e0a32cc299c02248fdb3816a25"
+    },
+    "service": {
+      "release": "3527f2d36245786e",
+      "source": "67ba49e005bc0303f9296665fca7e7e368c93ed3",
+      "base": "dde2970d568e5fe4b464b415f7910e02b88b37ac",
+      "plan_sha256": "b8fe0587e62a12692af553319cc9ac851532d7f8709ee5dddc33a2c856ea1b26",
+      "readback_sha256": "40ef739de1c311cc601ced39a57b8bea085ece33c9f0002677537592d26d56a7",
+      "live": {
+        "web": "e2b40a5678db6295f2154d69c3afcf0b2cba62020526ab127d482af0271f3827",
+        "scheduler": "2971bcfa3ef3fda8bf2712ba63ef35a941b4101ec8b31eafcaddfd6e34064f62",
+        "display_snapshots": "96cd6b3957165db802a72331f0a9b2f9fc2f85e857716a687c36637ab1773cde"
+      },
+      "ui_sha256": "995eed0c449c177ccc7bd4222efb9799cef3a5e0a32cc299c02248fdb3816a25"
+    },
+    "static": {
+      "release": "22e9caf959bdad71",
+      "source": "9ce228c82e3e58cad1fb6a68db3208c84251c795",
+      "base": "1ddd6391f6f82367a56749afacd952687ed5a343",
+      "plan_sha256": "d9875f33b6e3dad1e26eab952e19df85a8bd9fee603b721647c78d5a51a7e5ba",
+      "readback_sha256": "33384d0f51faad40b3c3212c7af0303b2d1b9258f130d16ac986668168b03783",
+      "live": {},
+      "ui_sha256": "db3aade2d3966ea3e83a7029335ff7010ec04959f8c65befe9ba0912526f4c65"
+    },
+    "core-backup": {
+      "release": "3f679dc3280e3794",
+      "source": "80421e223fb2d2fdcd8e89204f5e77c78e6545c8",
+      "base": "67ba49e005bc0303f9296665fca7e7e368c93ed3",
+      "plan_sha256": "feca576fcee5a09693c3e7f4f264baf2ff9d0a2357be697776c7f07bbb9512da",
+      "readback_sha256": "888a362b7c945374fda61d23542da4931a19cac025229a31a1ba3b85cd3610a6",
+      "live": {
+        "backup_dependency": "220e99daebb82dac9db91bef619591dd6e724c86e66c5f57b4b27303ffe28a1d",
+        "backup": "8cddec056724cd1ab19538974519c8169eb81e3b1f6fb56f60a50ee330f92f62"
+      },
+      "ui_sha256": "db3aade2d3966ea3e83a7029335ff7010ec04959f8c65befe9ba0912526f4c65"
+    },
+    "core-service": {
+      "release": "ad9de0590cfb95cc",
+      "source": "80421e223fb2d2fdcd8e89204f5e77c78e6545c8",
+      "base": "67ba49e005bc0303f9296665fca7e7e368c93ed3",
+      "plan_sha256": "7daf9c364e54dd7b1a6d7f01f49a3a1fb83f86c9872a4c6f901f62ae35053435",
+      "readback_sha256": "0e25a5c35ae1a721ccd8d48e582d03c0dd972125685690ad99cc710cf2e1744c",
+      "live": {
+        "web": "54e5c587fcb6cb17f28449d78d22056eefa71f7aa873946d147865d277588a3d",
+        "scheduler": "cdc58c50002244c4f8ff173903d093ab101a21e25124ec3fc1424aee7df04ac3",
+        "display_snapshots": "45af2d8e566f0ea72e87ef552eee95d4d40012cf8f85d83dc13dd2e176280770"
+      },
+      "ui_sha256": "db3aade2d3966ea3e83a7029335ff7010ec04959f8c65befe9ba0912526f4c65"
+    }
+  },
+  "sources": {
+    "active": {
+      "H00015": "https://www.csindex.com.cn/csindex-home/indexInfo/index-basic-info/H00015",
+      "T95082": "https://idmt.chindices.com/idmt-backend/api/index/detail/indexBaseInfo?indexCode=T95082"
+    },
+    "pending": {
+      "489016": "CURRENCY_UNVERIFIED",
+      "SPCLLHCT/SPCADMCT/CSPSADRT": "EXACT_OFFICIAL_HISTORY_PENDING"
+    }
+  },
+  "source_import": {
+    "2026Q3": {
+      "manifest_sha256": "a5a638ff4e8802a70f8286e1de439b56cdc66eb4776b4a03c5a1283f61e6b835",
+      "approval_sha256": "051cdaf23c8a64eeddd24b77d4c36e0b14294083ef86ad325c814c730497284c",
+      "written": {
+        "benchmarks": 2,
+        "reports": 0
+      }
+    },
+    "2025Y": {
+      "manifest_sha256": "b43eeccdd008815e63f3acae2d56567a45701de23de82b860009b8a387ff87f4",
+      "approval_sha256": "d65a61ff7e9b83c936963d5c57c175bba9baacb53449f0bfc986fff08a353c3d",
+      "written": {
+        "benchmarks": 2,
+        "reports": 0
+      }
+    }
+  },
+  "independent_read": {
+    "H00015:2026Q3": {
+      "payload": {
+        "code": "H00015",
+        "name": "上证红利全收益指数",
+        "period": "2026Q3",
+        "currency": "CNY",
+        "end_date": "2026-09-30",
+        "base_date": "2026-06-30",
+        "end_value": "7714.67",
+        "base_value": "6645.02",
+        "return_pct": "16.097017014245254340844722814980240842",
+        "return_type": "GROSS_TOTAL_RETURN"
+      },
+      "observed_at": "2026-11-22 10:24:26.355527+00:00",
+      "evidence_sha256": "68b8a2232813f8d43c8eb32652a1495999269a35bd1590a9ef4a227b84d11a4a",
+      "source_url": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00015&startDate=20260616&endDate=20260930",
+      "captured_at": "2026-11-22 08:24:15.453465+00:00"
+    },
+    "H00015:2025Y": {
+      "payload": {
+        "code": "H00015",
+        "name": "上证红利全收益指数",
+        "period": "2025Y",
+        "currency": "CNY",
+        "end_date": "2025-12-31",
+        "base_date": "2024-12-31",
+        "end_value": "6915.27",
+        "base_value": "6887.02",
+        "return_pct": "0.4101919262612857229977551974584072647",
+        "return_type": "GROSS_TOTAL_RETURN"
+      },
+      "observed_at": "2026-11-22 10:24:55.720447+00:00",
+      "evidence_sha256": "f5611703bd7d26de680db34538166c75326623d0f70103da9736b021daad6953",
+      "source_url": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00015&startDate=20241217&endDate=20251231",
+      "captured_at": "2026-11-22 10:09:34.799990+00:00"
+    },
+    "T95082:2026Q3": {
+      "payload": {
+        "code": "T95082",
+        "name": "华证龙头红利50全收益指数",
+        "period": "2026Q3",
+        "currency": "CNY",
+        "end_date": "2026-09-30",
+        "base_date": "2026-06-30",
+        "end_value": "7595.05",
+        "base_value": "7139.41",
+        "return_pct": "6.3820399724907240234136994513552240311",
+        "return_type": "GROSS_TOTAL_RETURN"
+      },
+      "observed_at": "2026-11-22 10:24:26.355527+00:00",
+      "evidence_sha256": "f375366c61afd73b2078893c990b7fa383029eba7a96c5804b133be678ca620b",
+      "source_url": "https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement?indexCode=995082&startTime=&endTime=&displayReturnIndex=true",
+      "captured_at": "2026-11-22 08:32:58.538342+00:00"
+    },
+    "T95082:2025Y": {
+      "payload": {
+        "code": "T95082",
+        "name": "华证龙头红利50全收益指数",
+        "period": "2025Y",
+        "currency": "CNY",
+        "end_date": "2025-12-31",
+        "base_date": "2024-12-31",
+        "end_value": "7373.92",
+        "base_value": "6788.58",
+        "return_pct": "8.6224217730364818562939524908007271035",
+        "return_type": "GROSS_TOTAL_RETURN"
+      },
+      "observed_at": "2026-11-22 10:24:55.720447+00:00",
+      "evidence_sha256": "f375366c61afd73b2078893c990b7fa383029eba7a96c5804b133be678ca620b",
+      "source_url": "https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement?indexCode=995082&startTime=&endTime=&displayReturnIndex=true",
+      "captured_at": "2026-11-22 08:32:58.538342+00:00"
+    }
+  },
+  "verification": {
+    "backend_tests": 111,
+    "frontend_tests": 14,
+    "release_tests": 19,
+    "typecheck": true,
+    "scope": "scoped",
+    "backup": {
+      "keys": [
+        "H00015:2025Y",
+        "H00015:2026Q3",
+        "T95082:2025Y",
+        "T95082:2026Q3"
+      ],
+      "original_base_values": {
+        "H00015:2025Y": "6887.02",
+        "H00015:2026Q3": "6645.02",
+        "T95082:2025Y": "6788.58",
+        "T95082:2026Q3": "7139.41"
+      },
+      "readonly": true,
+      "replayed": 6
+    },
+    "browser": {
+      "verified": {
+        "quarter": 149,
+        "year": 149
+      },
+      "scripts": [
+        "/assets/index-7psoTyYS.js"
+      ],
+      "viewport": {
+        "width": 1021,
+        "height": 881
+      },
+      "page_errors": 0,
+      "isolated_session": true
+    },
+    "deployed_git_members_by_role": {
+      "backup_dependency": [
+        "market/data/dividend-benchmarks-v1.json",
+        "market/dividend_benchmarks.py",
+        "market/dividend_data_store.py",
+        "market/dividend_return_store.py",
+        "market/fund_return_store.py"
+      ],
+      "display_snapshots": [
+        "market/data/dividend-benchmarks-v1.json",
+        "market/dividend_benchmarks.py",
+        "market/dividend_data_store.py",
+        "market/dividend_return_store.py",
+        "market/fund_return_store.py"
+      ],
+      "scheduler": [
+        "jobs/dividend_returns.py",
+        "market/data/dividend-benchmarks-v1.json",
+        "market/dividend_benchmark_collection.py",
+        "market/dividend_benchmarks.py",
+        "market/dividend_data_store.py",
+        "market/dividend_return_collection.py",
+        "market/dividend_return_store.py",
+        "market/fund_return_store.py",
+        "market/host_admission.py",
+        "market/http.py"
+      ],
+      "web": [
+        "market/data/dividend-benchmarks-v1.json",
+        "market/dividend_benchmarks.py",
+        "market/dividend_data_store.py",
+        "market/dividend_return_store.py",
+        "market/fund_return_store.py"
+      ]
+    }
+  },
+  "comparison_counts": {
+    "quarter:TRACKED_TOTAL_RETURN": {
+      "BENCHMARK_HISTORY_PENDING": 5,
+      "AVAILABLE": 134,
+      "BENCHMARK_CURRENCY_PENDING": 4,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 6
+    },
+    "quarter:COMMON_TOTAL_RETURN": {
+      "AVAILABLE": 143,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 6
+    },
+    "year:TRACKED_TOTAL_RETURN": {
+      "BENCHMARK_HISTORY_PENDING": 5,
+      "AVAILABLE": 86,
+      "REPORT_TABLE_LAYOUT_UNSUPPORTED": 10,
+      "REPORT_PERIOD_NOT_COVERED": 24,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 24
+    },
+    "year:COMMON_TOTAL_RETURN": {
+      "AVAILABLE": 91,
+      "REPORT_TABLE_LAYOUT_UNSUPPORTED": 10,
+      "REPORT_PERIOD_NOT_COVERED": 24,
+      "OFFICIAL_REPORT_NOT_COLLECTED": 24
+    }
+  },
+  "tracked_values": {
+    "quarter:TRACKED_TOTAL_RETURN": {
+      "012761": {
+        "index": "000015",
+        "value": "-1.317017014245254340844722814980240842",
+        "reason": null
+      },
+      "012762": {
+        "index": "000015",
+        "value": "-1.367017014245254340844722814980240842",
+        "reason": null
+      },
+      "020120": {
+        "index": "HUAZHENG",
+        "value": "-0.6320399724907240234136994513552240311",
+        "reason": null
+      },
+      "020121": {
+        "index": "HUAZHENG",
+        "value": "-0.6920399724907240234136994513552240311",
+        "reason": null
+      }
+    },
+    "year:TRACKED_TOTAL_RETURN": {
+      "012761": {
+        "index": "000015",
+        "value": "-0.5301919262612857229977551974584072647",
+        "reason": null
+      },
+      "012762": {
+        "index": "000015",
+        "value": "-0.6301919262612857229977551974584072647",
+        "reason": null
+      },
+      "020120": {
+        "index": "HUAZHENG",
+        "value": "-1.7524217730364818562939524908007271035",
+        "reason": null
+      },
+      "020121": {
+        "index": "HUAZHENG",
+        "value": "-2.0324217730364818562939524908007271035",
+        "reason": null
+      }
+    }
+  },
+  "first_natural": {
+    "job": {
+      "id": "dcf22c4d-b845-4737-bd2c-872d47ba3703",
+      "generation": 152,
+      "status": "FAILED",
+      "slot": "2026-11-22 11:00:00+00:00",
+      "started": "2026-11-22 11:00:55.501870+00:00",
+      "finished": "2026-11-22 11:12:01.255383+00:00",
+      "error": "SOURCE_FAILED"
+    },
+    "results": [
+      {
+        "status": "UNCHANGED",
+        "reason": "FUND_RETURN_BENCHMARK_UNCHANGED",
+        "completed_at": "2026-11-22 11:02:05.545636+00:00",
+        "evidence__request_url": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00015&startDate=20241217&endDate=20251231",
+        "evidence__body_id": "f5611703bd7d26de680db34538166c75326623d0f70103da9736b021daad6953",
+        "evidence__captured_at": "2026-11-22 10:09:34.799990+00:00",
+        "attempt__slot_at": "2026-11-22 11:00:00+00:00",
+        "attempt__claimed_at": "2026-11-22 11:02:00.117321+00:00",
+        "key": "H00015:2025Y",
+        "verified_response": {
+          "code": "H00015",
+          "name": "上证红利全收益指数",
+          "currency": "CNY",
+          "return_type": "GROSS_TOTAL_RETURN",
+          "period": "2025Y",
+          "base_date": "2024-12-31",
+          "end_date": "2025-12-31",
+          "base_value": "6887.02",
+          "end_value": "6915.27",
+          "return_pct": "0.4101919262612857229977551974584072647"
+        },
+        "matched_existing_body": true
+      },
+      {
+        "status": "SUCCEEDED",
+        "reason": "FUND_RETURN_BENCHMARK_PUBLISHED",
+        "completed_at": "2026-11-22 11:04:17.564931+00:00",
+        "evidence__request_url": "https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement?indexCode=995082&startTime=20260616&endTime=20260930&displayReturnIndex=true",
+        "evidence__body_id": "288b30b17e538d7a04431a3216aba0d4e5975e5d063328f5c4357c20847a0a45",
+        "evidence__captured_at": "2026-11-22 11:04:16.775724+00:00",
+        "attempt__slot_at": "2026-11-22 11:00:00+00:00",
+        "attempt__claimed_at": "2026-11-22 11:04:15.078354+00:00",
+        "key": "T95082:2026Q3",
+        "verified_response": {
+          "code": "T95082",
+          "name": "华证龙头红利50全收益指数",
+          "currency": "CNY",
+          "return_type": "GROSS_TOTAL_RETURN",
+          "period": "2026Q3",
+          "base_date": "2026-06-30",
+          "end_date": "2026-09-30",
+          "base_value": "4237.78",
+          "end_value": "4508.24",
+          "return_pct": "6.3821151640717545507317510583371482238"
+        },
+        "matched_existing_body": false
+      },
+      {
+        "status": "UNCHANGED",
+        "reason": "FUND_RETURN_BENCHMARK_UNCHANGED",
+        "completed_at": "2026-11-22 11:01:59.916342+00:00",
+        "evidence__request_url": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00015&startDate=20260616&endDate=20260930",
+        "evidence__body_id": "68b8a2232813f8d43c8eb32652a1495999269a35bd1590a9ef4a227b84d11a4a",
+        "evidence__captured_at": "2026-11-22 08:24:15.453465+00:00",
+        "attempt__slot_at": "2026-11-22 11:00:00+00:00",
+        "attempt__claimed_at": "2026-11-22 11:01:54.570719+00:00",
+        "key": "H00015:2026Q3",
+        "verified_response": {
+          "code": "H00015",
+          "name": "上证红利全收益指数",
+          "currency": "CNY",
+          "return_type": "GROSS_TOTAL_RETURN",
+          "period": "2026Q3",
+          "base_date": "2026-06-30",
+          "end_date": "2026-09-30",
+          "base_value": "6645.02",
+          "end_value": "7714.67",
+          "return_pct": "16.097017014245254340844722814980240842"
+        },
+        "matched_existing_body": true
+      },
+      {
+        "status": "SUCCEEDED",
+        "reason": "FUND_RETURN_BENCHMARK_PUBLISHED",
+        "completed_at": "2026-11-22 11:04:24.173633+00:00",
+        "evidence__request_url": "https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement?indexCode=995082&startTime=20241217&endTime=20251231&displayReturnIndex=true",
+        "evidence__body_id": "015664ef6079e17131d6c68182e6da4236321bcf795438e54a4655ad343bc7c3",
+        "evidence__captured_at": "2026-11-22 11:04:22.993558+00:00",
+        "attempt__slot_at": "2026-11-22 11:00:00+00:00",
+        "attempt__claimed_at": "2026-11-22 11:04:17.807617+00:00",
+        "key": "T95082:2025Y",
+        "verified_response": {
+          "code": "T95082",
+          "name": "华证龙头红利50全收益指数",
+          "currency": "CNY",
+          "return_type": "GROSS_TOTAL_RETURN",
+          "period": "2025Y",
+          "base_date": "2024-12-31",
+          "end_date": "2025-12-31",
+          "base_value": "4279.77",
+          "end_value": "4648.79",
+          "return_pct": "8.6224259714891220789902261102816272837"
+        },
+        "matched_existing_body": false
+      }
+    ],
+    "expected_slot": "2026-11-22T11:00:00+00:00",
+    "target_payloads_match": {
+      "H00015:2025Y": true,
+      "T95082:2026Q3": false,
+      "H00015:2026Q3": true,
+      "T95082:2025Y": false
+    },
+    "differences": {
+      "T95082:2026Q3": {
+        "base_value": {
+          "observed": "4237.78",
+          "official": "7139.41"
+        },
+        "end_value": {
+          "observed": "4508.24",
+          "official": "7595.05"
+        },
+        "return_pct": {
+          "observed": "6.3821151640717545507317510583371482238",
+          "official": "6.3820399724907240234136994513552240311"
+        }
+      },
+      "T95082:2025Y": {
+        "base_value": {
+          "observed": "4279.77",
+          "official": "6788.58"
+        },
+        "end_value": {
+          "observed": "4648.79",
+          "official": "7373.92"
+        },
+        "return_pct": {
+          "observed": "8.6224259714891220789902261102816272837",
+          "official": "8.6224217730364818562939524908007271035"
+        }
+      }
+    },
+    "overall_attempts": {
+      "dividend-benchmark": 40,
+      "dividend-parse": 8,
+      "dividend-report": 67
+    },
+    "overall_reasons": {
+      "FUND_RETURN_BENCHMARK_UNCHANGED": 38,
+      "FUND_RETURN_BENCHMARK_PUBLISHED": 2,
+      "FUND_RETURN_DIVIDEND_PARSE_FAILED": 8,
+      "FUND_RETURN_RAW_CAPTURED": 67
+    },
+    "revision_counts": {
+      "H00015:2026Q3": 1,
+      "H00015:2025Y": 1,
+      "T95082:2026Q3": 2,
+      "T95082:2025Y": 2
+    }
+  },
+  "verified_natural_original_base": {
+    "job": {
+      "id": "3271c3f1-23b1-4ca5-ad6e-fcb0888a649c",
+      "generation": 153,
+      "status": "FAILED",
+      "slot": "2026-11-22 12:00:00+00:00",
+      "started": "2026-11-22 12:04:30.311257+00:00",
+      "finished": "2026-11-22 12:16:07.859495+00:00",
+      "error": "SOURCE_FAILED"
+    },
+    "results": [
+      {
+        "status": "UNCHANGED",
+        "reason": "FUND_RETURN_BENCHMARK_UNCHANGED",
+        "completed_at": "2026-11-22 12:05:31.953976+00:00",
+        "evidence__request_url": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00015&startDate=20241217&endDate=20251231",
+        "evidence__body_id": "f5611703bd7d26de680db34538166c75326623d0f70103da9736b021daad6953",
+        "evidence__captured_at": "2026-11-22 10:09:34.799990+00:00",
+        "attempt__slot_at": "2026-11-22 12:00:00+00:00",
+        "attempt__claimed_at": "2026-11-22 12:05:26.469623+00:00",
+        "key": "H00015:2025Y",
+        "verified_response": {
+          "code": "H00015",
+          "name": "上证红利全收益指数",
+          "currency": "CNY",
+          "return_type": "GROSS_TOTAL_RETURN",
+          "period": "2025Y",
+          "base_date": "2024-12-31",
+          "end_date": "2025-12-31",
+          "base_value": "6887.02",
+          "end_value": "6915.27",
+          "return_pct": "0.4101919262612857229977551974584072647"
+        },
+        "matched_existing_body": true
+      },
+      {
+        "status": "UNCHANGED",
+        "reason": "FUND_RETURN_BENCHMARK_UNCHANGED",
+        "completed_at": "2026-11-22 12:07:44.768337+00:00",
+        "evidence__request_url": "https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement?indexCode=995082&startTime=20101231&endTime=20260930&displayReturnIndex=true",
+        "evidence__body_id": "91e351279235ecffe60e1857d7c12404dde6f78e4eed371845b180d6edddc8e9",
+        "evidence__captured_at": "2026-11-22 12:07:43.822711+00:00",
+        "attempt__slot_at": "2026-11-22 12:00:00+00:00",
+        "attempt__claimed_at": "2026-11-22 12:07:41.466739+00:00",
+        "key": "T95082:2026Q3",
+        "verified_response": {
+          "code": "T95082",
+          "name": "华证龙头红利50全收益指数",
+          "currency": "CNY",
+          "return_type": "GROSS_TOTAL_RETURN",
+          "period": "2026Q3",
+          "base_date": "2026-06-30",
+          "end_date": "2026-09-30",
+          "base_value": "7139.41",
+          "end_value": "7595.05",
+          "return_pct": "6.3820399724907240234136994513552240311"
+        },
+        "matched_existing_body": false
+      },
+      {
+        "status": "UNCHANGED",
+        "reason": "FUND_RETURN_BENCHMARK_UNCHANGED",
+        "completed_at": "2026-11-22 12:05:26.327595+00:00",
+        "evidence__request_url": "https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=H00015&startDate=20260616&endDate=20260930",
+        "evidence__body_id": "68b8a2232813f8d43c8eb32652a1495999269a35bd1590a9ef4a227b84d11a4a",
+        "evidence__captured_at": "2026-11-22 08:24:15.453465+00:00",
+        "attempt__slot_at": "2026-11-22 12:00:00+00:00",
+        "attempt__claimed_at": "2026-11-22 12:05:21.429147+00:00",
+        "key": "H00015:2026Q3",
+        "verified_response": {
+          "code": "H00015",
+          "name": "上证红利全收益指数",
+          "currency": "CNY",
+          "return_type": "GROSS_TOTAL_RETURN",
+          "period": "2026Q3",
+          "base_date": "2026-06-30",
+          "end_date": "2026-09-30",
+          "base_value": "6645.02",
+          "end_value": "7714.67",
+          "return_pct": "16.097017014245254340844722814980240842"
+        },
+        "matched_existing_body": true
+      },
+      {
+        "status": "UNCHANGED",
+        "reason": "FUND_RETURN_BENCHMARK_UNCHANGED",
+        "completed_at": "2026-11-22 12:07:48.954276+00:00",
+        "evidence__request_url": "https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement?indexCode=995082&startTime=20101231&endTime=20251231&displayReturnIndex=true",
+        "evidence__body_id": "e0372338e9b35554e211287452095aaab8d0b3e7049a57dd4af36dbe4209755d",
+        "evidence__captured_at": "2026-11-22 12:07:48.557995+00:00",
+        "attempt__slot_at": "2026-11-22 12:00:00+00:00",
+        "attempt__claimed_at": "2026-11-22 12:07:44.915351+00:00",
+        "key": "T95082:2025Y",
+        "verified_response": {
+          "code": "T95082",
+          "name": "华证龙头红利50全收益指数",
+          "currency": "CNY",
+          "return_type": "GROSS_TOTAL_RETURN",
+          "period": "2025Y",
+          "base_date": "2024-12-31",
+          "end_date": "2025-12-31",
+          "base_value": "6788.58",
+          "end_value": "7373.92",
+          "return_pct": "8.6224217730364818562939524908007271035"
+        },
+        "matched_existing_body": false
+      }
+    ],
+    "expected_slot": "2026-11-22T12:00:00+00:00",
+    "target_payloads_match": {
+      "H00015:2025Y": true,
+      "T95082:2026Q3": true,
+      "H00015:2026Q3": true,
+      "T95082:2025Y": true
+    },
+    "differences": {},
+    "overall_attempts": {
+      "dividend-benchmark": 40,
+      "dividend-parse": 8,
+      "dividend-report": 67
+    },
+    "overall_reasons": {
+      "FUND_RETURN_BENCHMARK_UNCHANGED": 40,
+      "FUND_RETURN_DIVIDEND_PARSE_FAILED": 8,
+      "FUND_RETURN_RAW_CAPTURED": 67
+    },
+    "revision_counts": {
+      "H00015:2026Q3": 1,
+      "H00015:2025Y": 1,
+      "T95082:2026Q3": 2,
+      "T95082:2025Y": 2
+    }
+  }
+}

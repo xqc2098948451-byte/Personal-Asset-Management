@@ -75,6 +75,47 @@ def test_due_report_slot_archives_and_publishes_three_shares(env, monkeypatch, t
         '1.45', '1.42', '1.46']
 
 
+@pytest.mark.parametrize('newer_report', [False, True])
+def test_due_report_replays_archived_catalogue_and_pdf_without_network(env, monkeypatch, newer_report):
+    from pam.market import dividend_return_collection as collector, dividend_return_scope
+    from pam.market.dividend_live_nav import DividendEIDRequest
+    from pam.market.dividend_return_store import publish
+    from pam.market.fund_return_store import archive_evidence
+
+    class BlockedReader:
+        blocked = True
+
+    scope = full_catalog()
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(parents={'009051': scope['parents']['009051']},
+        shares={code: row for code, row in scope['shares'].items() if row['parent_code'] == '009051'}))
+    clock = SLOT + timedelta(seconds=30)
+    monkeypatch.setattr(collector, 'utc_now', lambda: clock)
+    monkeypatch.setattr(collector, 'selected_periods', lambda slot: ('2026Q3',))
+    monkeypatch.setattr(collector, 'extract_report_pdf', lambda body: REPORT)
+    monkeypatch.setattr(dividend_return_scope, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(dividend_return_scope, 'recheck_config', lambda: None)
+    for request in (DividendEIDRequest('detail', '009051'), DividendEIDRequest('document', '009051', offset=1608323)):
+        response = Reader().get(request, guard=lambda: None)
+        archive_evidence(body=response.body, url=response.url, captured_at=SLOT - timedelta(days=1),
+            store=env['store'], write_guard=lambda: None)
+    if newer_report:
+        evidence = archive_evidence(body=b'%PDF-1.4 corrected',
+            url=DividendEIDRequest('document', '009051', offset=1608324).url.replace('https://', 'http://', 1),
+            captured_at=SLOT - timedelta(minutes=1), store=env['store'], write_guard=lambda: None)
+        publish(dict(share_code='009051', parent_code='009051', share_class='A', currency='CNY', index='000922',
+            period='2026Q3', status='AVAILABLE', nav_return_pct='10.40', benchmark_return_pct='8.91', reason=None),
+            '2026-10-27', evidence, observed_at=SLOT)
+    totals = run_collection(slot=SLOT, parents=('009051',), store=env['store'],
+        guard=lambda: None, write_guard=lambda: None, transport=BlockedReader())
+    if newer_report:
+        assert totals['published'] == 0
+        assert next(row for row in read('2026Q3', at=clock) if row['share_code'] == '009051')['nav_return_pct'] == '10.40'
+        return
+    assert totals == dict(periods=['2026Q3'], attempted=0, published=3, failed=0)
+    assert [row['share_code'] for row in read('2026Q3', at=clock) if row['status'] == 'AVAILABLE'] == [
+        '009051', '009052', '022925']
+
+
 @pytest.mark.parametrize(('stage', 'reason', 'retry'), [
     ('自基金合同生效起至今', 'REPORT_PERIOD_NOT_COVERED', False),
     ('过去三周', 'REPORT_TABLE_LAYOUT_UNSUPPORTED', True),

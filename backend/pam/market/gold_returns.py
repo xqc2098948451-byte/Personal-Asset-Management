@@ -5,7 +5,7 @@ import re
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from .fund_return_contracts import decimal, number_text, period_bounds
-from .fund_return_parsers import compact, parse_domestic_report
+from .fund_return_parsers import compact, normalize_report_title_years, parse_domestic_report
 from .fund_return_store import digest
 from .gold_catalog import catalog
 
@@ -174,6 +174,14 @@ def make_return_payload(row, publication_date, metadata):
         publication_date=publication_date, **metadata)
 
 
+def normalize_report_layout(text):
+    """Preserve printed section boundaries and normalize years in report titles."""
+    text = normalize_report_title_years(text)
+    # A page number on its own line can otherwise become part of the section number.
+    return re.sub(r'(?m)(^[ \t]*[0-9]{1,3}[ \t]*\r?\n)(?=[ \t]*[23]\.2\.1[ \t]*(?:本报告期)?(?:基金)?份额净值增长率)',
+                  r'\1§', text)
+
+
 def parse_report(parent, period, text, *, publication_date, _legacy_missing_reason=False):
     value = compact(text)
     if any(token in value[:2500] for token in ('报告摘要', '提示性公告')):
@@ -189,7 +197,7 @@ def parse_report(parent, period, text, *, publication_date, _legacy_missing_reas
         raise ValueError('GOLD_REPORT_FULL_PERIOD')
     scope = {code: dict(row, target_index='GOLD') for code, row in catalog()['shares'].items()}
     metadata = benchmark_metadata(text, period)
-    rows = parse_domestic_report(parent, period, text, shares=scope, include_benchmark=True)
+    rows = parse_domestic_report(parent, period, normalize_report_layout(text), shares=scope, include_benchmark=True)
     # Translate shared parser diagnostics to the existing gold API contract.
     # An unrecognized table is not evidence of a short reporting period.
     reasons = {'REPORT_PERIOD_NOT_COVERED': 'FULL_PERIOD_RETURN_MISSING',

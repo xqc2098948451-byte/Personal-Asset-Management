@@ -142,26 +142,32 @@
     {
       "id": "report-comparison",
       "status": "IMPLEMENTED",
-      "summary": "标普/纳指人民币份额以同期国内净增长减去汇率折算后的VOO/QQQM NAV总回报。红利按各跟踪指数和共同基准比较。完整期间未覆盖和报告版式待解析分别留证，有效份额独立发布。黄金按合同披露的基准收益率和统一Au99.99人民币收盘收益率分别计算百分点差；共同基准用于横向相对表现，跨标的不能据此评定跟踪准确度。最新已取得季度/年度各一期，缺数据明确标注。 月度、半年度和年度比较只取所属账户且在报告冻结时已有的期初、期末原件，列示四类资产、现金流与余额差额。未归因的市值变化单列；缺资料不填零。 半年与年度评价列示期末占比，月报直接展示资产、资金及可用项目明细。 现金账户明细取最近校对业务日；与期末现金账本分别列示。",
+      "summary": "标普/纳指人民币份额以同期国内净增长减去汇率折算后的VOO/QQQM NAV总回报。红利按各跟踪指数和共同基准比较。完整期间未覆盖和报告版式待解析分别留证，有效份额独立发布。黄金按合同披露的基准收益率和统一Au99.99人民币收盘收益率分别计算百分点差；共同基准用于横向相对表现，跨标的不能据此评定跟踪准确度。最新已取得季度/年度各一期，缺数据明确标注。 月度、半年度和年度比较只取所属账户且在报告冻结时已有的期初、期末原件，列示四类资产、现金流与余额差额。未归因的市值变化单列；缺资料不填零。 半年与年度评价列示期末占比，月报直接展示资产、资金及可用项目明细。 现金账户明细取最近校对业务日；与期末现金账本分别列示。 红利指数归档可在可信原始查询区间内重放，只按对应期间收盘端点计算。 红利报告复用最新官方披露目录与可核验 PDF，同日优先较新的文档编号。官方金价和全收益指数不得以其他交易币种、价格指数或不完整期间替代。 H00015 使用中证官方收盘；T95082 取华证 995082 图中同名人民币全收益序列，查询起点固定在官方基日 2010-12-31。较晚起点产生缩放点位，旧证据保留供回放，当前读数排除这种区间。中诚信、标普待核验。",
       "refs": [
         "backend/pam/market/fund_return_bundle.py",
         "backend/pam/market/dividend_return_store.py",
         "backend/pam/market/gold_store.py",
         "backend/pam/history/period_review.py",
-        "docs/evidence/nine-pages-v12-20261121.json"
+        "docs/evidence/nine-pages-v12-20261121.json",
+        "docs/superpowers/plans/2026-11-22-dividend-archived-reports.md",
+        "docs/evidence/dividend-archive-report-release-20261122.json",
+        "docs/superpowers/plans/2026-11-22-official-fund-source-replay.md",
+        "docs/superpowers/plans/2026-11-22-dividend-official-benchmarks.md"
       ]
     },
     {
       "id": "dividend-operating-fee",
       "status": "PARTIAL",
-      "summary": "年化综合费率取对应人民币份额官方测算。V5按份额识别跨页、分表及合表。无数值区分未披露和暂无测算。歧义或解析失败仅关联可识别份额，旧版证据沿原版本回放。首发与更新两类目录按日期、分页和预算接续。",
+      "summary": "年化综合费率取对应人民币份额官方测算。V5按份额识别跨页、分表及合表。无数值区分未披露和暂无测算。歧义或解析失败仅关联可识别份额，旧版证据沿原版本回放。首发与更新两类目录按日期、分页和预算接续。 逐份额回放确认 28 个无披露数值、4 个暂无测算，维持原状态。",
       "refs": [
         "backend/pam/market/dividend_fee_parser.py",
         "backend/pam/market/dividend_fee_collection.py",
         "docs/evidence/dividend-fee-release-20261115.json",
         "docs/evidence/dividend-fee-v3-release-20261115.json",
         "docs/evidence/dividend-fee-parser-release-20261117.json",
-        "docs/evidence/dividend-fees-20261121.json"
+        "docs/evidence/dividend-fees-20261121.json",
+        "docs/superpowers/plans/2026-11-22-dividend-archived-reports.md",
+        "docs/evidence/dividend-archive-report-release-20261122.json"
       ]
     },
     {

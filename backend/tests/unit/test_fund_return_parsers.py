@@ -27,6 +27,23 @@ def test_cny_classes_separate_from_usd_and_issuer_benchmark():
     assert all(r['status']=='AVAILABLE' for r in rows)
 
 
+def test_dividend_pdf_title_accepts_mixed_year_digits_without_accepting_wrong_year():
+    scope = {
+        '021243': dict(parent_code='021243', share_class='A', target_index='000825'),
+        '021244': dict(parent_code='021243', share_class='C', target_index='000825'),
+    }
+    text = ('021243 021244 富国中证中央企业红利ETF联接\n二0 二六年第3 季度报告\n'
+            '3.2.1基金份额净值增长率' +
+            table('富国中证中央企业红利ETF联接A', '过去三个月15.11%0.95%13.40%0.95%1.71%0.00%') +
+            table('富国中证中央企业红利ETF联接C', '过去三个月15.05%0.95%13.40%0.95%1.65%0.00%') +
+            '3.2.2累计净值')
+    rows = parse_domestic_report('021243', '2026Q3', text, shares=scope, include_benchmark=True)
+    assert [(row['share_code'], row['nav_return_pct'], row['benchmark_return_pct']) for row in rows] == [
+        ('021243', '15.11', '13.40'), ('021244', '15.05', '13.40')]
+    with pytest.raises(ValueError, match='FUND_RETURN_BODY_PERIOD'):
+        parse_domestic_report('021243', '2025Q3', text, shares=scope, include_benchmark=True)
+
+
 def test_missing_full_year_is_not_inception_return():
     text='000834 008971 大成纳斯达克100ETF联接2025年年度报告 3.2.1基金份额净值增长率'
     text+=table('大成纳斯达克人民币A','过去三个月1.00%0.70%1.10%0.80%-0.10%-0.10%自基金合同生效起至今20.00%0.70%21.00%0.80%-1.00%-0.10%')

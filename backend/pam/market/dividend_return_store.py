@@ -13,6 +13,10 @@ SCHEMA = 'dividend-report-deviation-v1'
 BENCHMARK_BASIS = 'OFFICIAL_FUND_REPORT_PERFORMANCE_TABLE_COLUMN_3'
 
 
+def report_version(publication_date, document_url):
+    return publication_date, int(document_url.rsplit('=', 1)[-1])
+
+
 def digest(value):
     return sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
                              separators=(',', ':'), allow_nan=False).encode()).hexdigest()
@@ -84,7 +88,7 @@ def validate_observation(row):
         raise ValueError('DIVIDEND_RETURN_HASH_OR_CALCULATION')
 
 
-def publish(row, publication_date, evidence, *, observed_at, write_guard=lambda:None):
+def publish(row, publication_date, evidence, *, observed_at, write_guard=lambda:None, _commit=None):
     from pam.core.transactions import run_short_write
     from .dividend_return_models import DividendReturnObservation
 
@@ -101,7 +105,7 @@ def publish(row, publication_date, evidence, *, observed_at, write_guard=lambda:
             return existing
         value.save()
         return value
-    return run_short_write(save)
+    return (_commit or run_short_write)(save)
 
 
 def read(period, *, at):
@@ -113,7 +117,9 @@ def read(period, *, at):
     selected = {}
     for row in DividendReturnObservation.objects.filter(period=period, observed_at__lte=at).select_related(
             'evidence__body').order_by('-payload__publication_date','-observed_at','-id'):
-        if row.share_code not in selected:
+        previous = selected.get(row.share_code)
+        if previous is None or report_version(row.payload['publication_date'], row.evidence.request_url) > report_version(
+                previous.payload['publication_date'], previous.evidence.request_url):
             row.clean()
             selected[row.share_code] = row
     methods = {m['index_code']:m for m in identity_scope()['methods']}
@@ -138,7 +144,7 @@ def read(period, *, at):
 
 def build_comparisons(period, mode, *, at):
     """Read persisted reports and CNY TR endpoints, never the fund's mixed column 3."""
-    from .dividend_benchmarks import MODES, benchmark_for
+    from .dividend_benchmarks import HUAZHENG_CODE, MODES, benchmark_for, huazheng_official_urls
     from .dividend_data_models import DividendDataRevision
     require_utc(at)
     if mode not in MODES:
@@ -148,6 +154,9 @@ def build_comparisons(period, mode, *, at):
     for entry in DividendDataRevision.objects.filter(kind__in=('BENCHMARK', 'PROFILE'),
             observed_at__lte=at).select_related('evidence__body').order_by('-observed_at', '-id'):
         target = benchmarks if entry.kind == 'BENCHMARK' else profiles
+        if (entry.kind == 'BENCHMARK' and entry.payload['code'] == HUAZHENG_CODE
+                and entry.evidence.request_url not in huazheng_official_urls(entry.payload['period'])):
+            continue
         if entry.key not in target:
             entry.clean()
             target[entry.key] = entry

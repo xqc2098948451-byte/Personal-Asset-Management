@@ -87,6 +87,98 @@ def test_base_report_rejects_foreign_or_mismatched_or_classed_identity(change):
     assert identity_from_report(payload,text) is None
 
 
+def test_annual_report_matches_domestic_share_heading_across_a_page_break():
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import identity_from_report
+
+    title = '广发上海金交易型开放式证券投资基金联接基金2025年年度报告'
+    page_header = f'\n{title}\n第11页 共67页\n'
+    text = (
+        f'{title} 基金主代码 008986 下属分级基金的交易代码 008986 008987 021738 '
+        '本报告期自2025年1月1日起至2025年12月31日止 单位:人民币元\n'
+        '3.2.1基金份额净值增长率及其与同期业绩比较基准收益率的比较 '
+        '广发上海金ETF联接A:阶段 过去一年56.71%1.12%54.52%1.09%2.19%0.03% '
+        f'广发上海金ETF联接C:{page_header}阶段 过去一年56.16%1.11%54.52%1.09%1.64%0.02% '
+        '广发上海金ETF联接F:阶段 过去一年56.69%1.12%54.52%1.09%2.17%0.03% 3.2.2其他')
+    rows = parse_report('008986', '2025Y', text, publication_date='2026-03-30')
+    share = next(row for row in rows if row['share_code'] == '008987')
+    assert (share['nav_return_pct'], share['benchmark_return_pct']) == ('56.16', '54.52')
+    assert all(identity_from_report(row, text) for row in rows)
+    assert identity_from_report(share, text.replace(page_header, page_header.replace('2025', '2024'))) is None
+    assert identity_from_report(share, text.replace(page_header, page_header.replace(title, '其他基金2025年年度报告'))) is None
+    assert identity_from_report(share, text.replace(page_header, page_header + '美元')) is None
+    assert identity_from_report(share, text.replace('ETF联接C:', 'ETF联接A:')) is None
+
+
+def test_summary_corroboration_requires_exact_report_code_order_and_performance_heading():
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import report_matches_summary_share
+    text = (
+        '诺安全球黄金2026年第3季度报告 本报告期自2026年7月1日起至9月30日止 '
+        '基金主代码320013 下属分级基金的基金简称 诺安全球黄金(QDII-FOF)A 诺安全球黄金(QDII-FOF)C '
+        '下属分级基金的交易代码 320013 027784 报告期末下属分级基金的份额总额 '
+        '3.2.1基金份额净值增长率 诺安全球黄金(QDII-FOF)A 阶段 过去三个月1.70%1.34%2.58%1.42%-0.88%-0.08% '
+        '诺安全球黄金(QDII-FOF)C 阶段 过去三个月1.64%1.34%2.58%1.42%-0.94%-0.08% 3.2.2其他')
+    rows = parse_report('320013', '2026Q3', text, publication_date='2026-10-27')
+    assert all(report_matches_summary_share(row, text) for row in rows)
+    assert not any(report_matches_summary_share(row, text.replace('320013 027784', '027784 320013')) for row in rows)
+    assert not any(report_matches_summary_share(row, text.replace(' 阶段', ' 美元阶段')) for row in rows)
+    a_share = next(row for row in rows if row['share_code'] == '320013')
+    assert not report_matches_summary_share(a_share, text.replace('增长率 诺安全球黄金', '增长率 港币份额诺安全球黄金'))
+
+
+@pytest.mark.parametrize('newer_claim', (False, True))
+def test_archived_report_repair_only_appends_reviewed_missing_rows(env, monkeypatch, newer_claim):
+    from pam.backup.gold_data import validate_originals
+    from pam.market import gold_collectors, gold_report_repair, gold_store
+    from pam.market.fund_return_models import FundReturnAttempt, FundReturnEvidence, FundReturnResult
+    from pam.market.gold_data_models import GoldFundDataRevision
+    from pam.market.http import PublicResponse
+
+    setup_collection(monkeypatch, '160719')
+    monkeypatch.setattr(gold_collectors, '_run_benchmarks', lambda run: None)
+    monkeypatch.setattr('pam.market.fund_return_parsers.extract_report_pdf', lambda body: body.decode())
+    monkeypatch.setattr(gold_report_repair, 'extract_report_pdf', lambda body: body.decode())
+
+    class Reader:
+        def get(self, request, *, guard):
+            guard()
+            body = catalogue('160719') if request.kind == 'report' else base_report().encode()
+            return PublicResponse(body, {'content-type': 'text/html'}, request.url.replace('https:', 'http:'), SLOT)
+
+    with monkeypatch.context() as previous:
+        previous.setattr(gold_store, 'identity_from_report', lambda payload, text: None)
+        previous.setattr(gold_store, 'verified_summary_for_report', lambda *args, **kwargs: None)
+        gold_collectors.run_returns(slot=SLOT, store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader())
+    original_counts = [m.objects.count() for m in (FundReturnAttempt, FundReturnEvidence, FundReturnResult)]
+    args = {'store': env['store'], 'observed_at': SLOT + timedelta(minutes=1)}
+    codes = ('160719', '161116')
+    plan = gold_report_repair.repair_archived_reports('2026Q3', codes, **args)
+    assert [(row['code'], row['state']) for row in plan['shares']] == [('160719', 'VERIFIED'), ('161116', 'PENDING')]
+    assert GoldFundDataRevision.objects.count() == 0
+    if newer_claim:
+        previous = FundReturnAttempt.objects.get(request_key__startswith='gold-report/period/160719/2026Q3/')
+        slot = SLOT + timedelta(days=1)
+        FundReturnAttempt.objects.create(request_key=previous.request_key, slot_at=slot, claimed_at=slot)
+        args['observed_at'] = slot + timedelta(minutes=1)
+        with pytest.raises(ValueError, match='PREVIEW_CHANGED'):
+            gold_report_repair.repair_archived_reports('2026Q3', codes, **args, write_guard=lambda: None, expected_preview=plan)
+        assert GoldFundDataRevision.objects.count() == 0
+        return
+    with pytest.raises(ValueError, match='PREVIEW_CHANGED'):
+        gold_report_repair.repair_archived_reports('2026Q3', codes, **args, write_guard=lambda: None, expected_preview={})
+    assert GoldFundDataRevision.objects.count() == 0
+    result = gold_report_repair.repair_archived_reports('2026Q3', codes, **args, write_guard=lambda: None, expected_preview=plan)
+    assert result['published'] == 1
+    replay = gold_report_repair.repair_archived_reports('2026Q3', codes, **args)
+    assert [row['state'] for row in replay['shares']] == ['ALREADY_AVAILABLE', 'PENDING']
+    assert [m.objects.count() for m in (FundReturnAttempt, FundReturnEvidence, FundReturnResult)] == original_counts
+    row = GoldFundDataRevision.objects.select_related('evidence__body').get()
+    assert row.key == '160719:2026Q3'
+    validate_originals({'market_goldfunddatarevision': {row.pk.hex: row},
+                        'market_fundreturnevidence': {row.evidence.pk.hex: row.evidence}}, env['store'].read)
+
+
 @pytest.mark.parametrize('body',[
     b'<html><body>Temporary maintenance</body></html>',b'<table></table>',
     catalogue('160719'),catalogue().replace(b'class="m-table3"',b'class="changed"'),

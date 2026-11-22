@@ -13,7 +13,7 @@ $p = python -B $publisher prepare --base $base --source $source --out $out --wav
 if ($LASTEXITCODE) { throw '候选构建失败' }
 ```
 
-`service` 包含 Web、调度、三个共享展示角色的单元以及盘中引用。三个展示单元共用同一份角色清单。`backup` 包含包装器、重放依赖、完成入口和独立监控。`static` 只切换 Caddy。可用 `all` 构建联合候选。审阅本地 `plan.json` 的 placements、patches、targets、静态清单和 source/base。新增共享文件进入原角色封签，原位删除、迁移、非 Python 资源以及缺少共同基包和角色前像的旧文件需要独立核对。若其他窗口改动目标角色，先按实际发布回执更新基线，再重新构建。
+`service` 包含 Web、调度、三个共享展示角色的单元以及盘中引用。三个展示单元共用同一份角色清单。`backup` 包含包装器、重放依赖、完成入口和独立监控。`static` 只切换 Caddy。可用 `all` 构建联合候选。审阅本地 `plan.json` 的 placements、patches、targets、静态清单和 source/base。新增共享文件进入原角色封签。现有红利指数元数据 `market/data/dividend-benchmarks-v1.json` 可与校验它的程序一起更新，候选读取器会核对角色路径和内容指纹。原位删除、迁移、其他非 Python 资源以及缺少共同基包和角色前像的文件需要独立核对。若其他窗口改动目标角色，先按实际发布回执更新基线，再重新构建。
 
 ```powershell
 $r = python -B $publisher stage $p.path $p.seal | ConvertFrom-Json
