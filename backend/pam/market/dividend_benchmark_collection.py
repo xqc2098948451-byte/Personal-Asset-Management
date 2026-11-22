@@ -10,7 +10,7 @@ from pam.core.values import require_utc, utc_now
 from pam.jobs.report_collection_schedule import SHANGHAI
 from pam.jobs.calendar_collection_policy import effective_deadline
 from .dividend_benchmarks import (MAX_BYTES, approved_codes, history_url, mappings,
-                                  parse_history)
+                                  ENDPOINT, parse_history)
 from .fund_return_contracts import period_bounds
 from .fund_return_store import archive_evidence
 from .http import PublicHTTP, public_addresses
@@ -85,6 +85,45 @@ def _slot(slot):
         raise ValueError('DIVIDEND_BENCHMARK_SLOT')
 
 
+def _replay_archived(request, store, check, write_guard):
+    from .dividend_data_store import latest_revision, publish_revision
+    from .fund_return_models import FundReturnEvidence
+
+    key = request.code + ':' + request.period
+    now = utc_now()
+    if latest_revision('BENCHMARK', key, now) is not None:
+        return False
+    candidates = FundReturnEvidence.objects.filter(captured_at__lte=now, body__availability='PRESENT',
+        request_url__startswith=f'{ENDPOINT}?indexCode={request.code}&startDate=',
+        request_url__endswith=request.url.rsplit('&', 1)[-1]).select_related('body').order_by('-captured_at', '-id')
+    selected = None
+    for evidence in candidates:
+        check()
+        try:
+            evidence.clean()
+            payload = parse_history(store.read(evidence.body_id), code=request.code, period=request.period,
+                observed_on=evidence.captured_at.astimezone(SHANGHAI).date(), request_url=evidence.request_url)
+        except (OSError, ValueError, TypeError, KeyError, ArithmeticError, ValidationError):
+            continue
+        if selected is not None and selected[0] != payload:
+            return False
+        if selected is None:
+            selected = payload, evidence
+    if selected is None:
+        return False
+    payload, evidence = selected
+
+    def save_once(save):
+        def append():
+            write_guard()
+            if latest_revision('BENCHMARK', key, utc_now()) is None:
+                return save()
+        return run_short_write(append)
+
+    return publish_revision('BENCHMARK', key, payload, evidence, observed_at=utc_now(),
+                            write_guard=lambda: None, _commit=save_once) is not None
+
+
 def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
     from .dividend_data_store import publish_revision
     from .dividend_data_models import DividendDataRevision
@@ -126,6 +165,13 @@ def run_collection(*, slot, periods, store, guard, write_guard, transport=None):
     offset = (slot.astimezone(SHANGHAI).hour - 18) % len(codes) if codes else 0
     codes = codes[offset:] + codes[:offset]
     requests = [BenchmarkRequest(code, period) for code in codes for period in periods]
+    remaining = []
+    for request in requests:
+        if _replay_archived(request, store, check, writing):
+            totals['published'] += 1
+        else:
+            remaining.append(request)
+    requests = remaining
     for position, request in enumerate(requests):
         check()
         if getattr(reader, 'blocked', False):

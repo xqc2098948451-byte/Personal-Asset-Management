@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 85,
-      "summary": "红利三季报已入库 143 份额，跟踪 30、相对 143。黄金三季报补录 11 份额。",
+      "revision": 86,
+      "summary": "红利报告及中证指数优先重放已核验归档；补齐 89 条年报、33 条指数记录。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -207,8 +207,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 66,
-      "summary": "红利基金池待核验原因已上线，逐期回读 149 份额。黄金已移除报告原文链接。",
+      "revision": 67,
+      "summary": "黄金基金池管理公司列只展示公司名称，保留分类筛选。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -258,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 61,
-      "summary": "红利指数按原始 URL 回放，现场读取器通过 854 条红利修订原件回读。",
+      "revision": 62,
+      "summary": "红利封签重放可按份额分批核对季度和年度报告。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -313,8 +313,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 38,
-      "summary": "索引复核纳入红利报告端点与费率证据，部署仍按角色清单和现场回读登记。",
+      "revision": 39,
+      "summary": "索引复核红利年报、中证端点和黄金历史份额原件。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -566,11 +566,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "8916d1997048d1407bb8f868ab2eaf1726a26cf5b5324f90d6c6f4437116c6ad",
-      "frontend": "01741e553951fd54e62ac7aa0830c28c27779e393456d51af003291553b55135",
-      "tooling": "b5954f1fb86c17747bb05f8fa4b7340e3e3bd34f95d517eda78034c3295bfbbb",
+      "backend": "adaf594404e920b3ee63f5ed0a42066c683456e2d983e57a2f4c0230b3e36652",
+      "frontend": "2825166a912e042869b3df72b7a5fdfc44dc0090f7310bdd0639387e9bb508a2",
+      "tooling": "ce465121da0d48369750b31705415714f6fc8582fdc7a5731871b9b580c56944",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "5b41c3fe92e1c27fc028a9454ff3a107bc9b066565e2a450ec2c34d087d674a9"
+      "references": "e8d6acb90c232713b22f79897c17f66cc9d56577134db6a6eac647bb75d7cfa3"
     }
   }
 }

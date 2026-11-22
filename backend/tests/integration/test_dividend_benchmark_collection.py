@@ -85,3 +85,29 @@ def test_quarter_and_annual_targets_are_checked_in_the_same_round(env, monkeypat
     assert latest_revision('BENCHMARK', 'H00922:2025Y', SLOT + timedelta(minutes=1)).payload[
         'return_pct'] == '3.7625887878744218882821617416110766926'
     assert latest_revision('BENCHMARK', 'H00922:2026Q3', SLOT + timedelta(minutes=1)) is not None
+
+
+def test_pending_benchmark_replays_retained_original_even_when_host_is_blocked(env, monkeypatch):
+    from pam.market import dividend_benchmark_collection as collector
+    from pam.market.dividend_benchmarks import ENDPOINT
+    from pam.market.dividend_data_store import latest_revision
+    from pam.market.fund_return_models import FundReturnAttempt
+    from pam.market.fund_return_store import archive_evidence
+
+    class BlockedReader:
+        blocked = True
+
+    at = SLOT + timedelta(seconds=30)
+    url = ENDPOINT + '?indexCode=H00922&startDate=20251231&endDate=20260930'
+    original = Path(__file__).parents[1].joinpath('fixtures/dividend-h00922-official-2026.json').read_bytes()
+    evidence = archive_evidence(body=original, url=url, captured_at=SLOT - timedelta(days=1),
+        store=env['store'], write_guard=lambda: None)
+    monkeypatch.setattr(collector, 'approved_codes', lambda: ('H00922',))
+    monkeypatch.setattr(collector, 'utc_now', lambda: at)
+    result = collector.run_collection(slot=SLOT, periods=('2026Q3',), store=env['store'],
+        guard=lambda: None, write_guard=lambda: None, transport=BlockedReader())
+    row = latest_revision('BENCHMARK', 'H00922:2026Q3', at)
+    assert result['published'] == 1 and result['attempted'] == 0
+    assert row is not None and row.evidence_id == evidence.id
+    assert row.payload['base_date'] == '2026-06-30'
+    assert not FundReturnAttempt.objects.exists()

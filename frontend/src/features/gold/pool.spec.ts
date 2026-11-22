@@ -100,6 +100,8 @@ describe('gold pool readonly contract and presentation', () => {
     expect(w.get('[aria-label="黄金报告期"]').findAll('option')).toHaveLength(2)
     await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
     const cells = w.get('tbody tr').findAll('td')
+    expect(cells[0]!.text()).toBe(sample.rows.find(row => row.code === '161116')!.manager ?? '管理公司待采集')
+    expect(w.get('[aria-label="黄金基金分类"]').text()).toContain('黄金QDII')
     expect(cells[2]!.text()).toContain('-0.43 个百分点')
     expect(cells[3]!.text()).toBe('-8.47 个百分点')
     const report = sample.rows.find(row => row.code === '161116')!.comparison.report

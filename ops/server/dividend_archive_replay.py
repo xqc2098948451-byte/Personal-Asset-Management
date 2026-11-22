@@ -33,7 +33,8 @@ def load_bundle(path, seal):
         manifest = json.loads(archive.read('manifest.json'))
         entries = [*manifest['reports'], *manifest['benchmarks']]
         expected = {e['sha256'] for e in entries}
-        require(manifest['schema'] == 1 and manifest['report_period'] == '2026Q3'
+        require(manifest['schema'] == 1 and re.fullmatch(r'20[0-9]{2}(?:Q[1-4]|Y)', manifest['report_period'])
+                and entries
                 and len({e['url'] for e in entries}) == len(entries)
                 and all(re.fullmatch(r'[a-f0-9]{64}', name) for name in expected)
                 and set(archive.namelist()) == expected | {'manifest.json'}, 'DIVIDEND_REPLAY_MANIFEST')
@@ -59,14 +60,17 @@ def selected_reports(manifest, bodies):
         parent = entry['parent']
         require(parent in scope['parents'] and parent not in sources, 'DIVIDEND_REPLAY_PARENT')
         body = bodies[entry['sha256']]
-        rows = parse_domestic_report(parent, period, extract_report_pdf(body), shares=identities, include_benchmark=True)
-        require(rows == entry['rows'] and all(row['status'] == 'AVAILABLE' for row in rows), 'DIVIDEND_REPLAY_REPORT')
+        parsed = parse_domestic_report(parent, period, extract_report_pdf(body), shares=identities, include_benchmark=True)
+        rows = [row for row in parsed if row['status'] == 'AVAILABLE']
+        require(rows == entry['rows'], 'DIVIDEND_REPLAY_REPORT')
         sources[parent] = entry
         for row in rows:
             code = row['share_code']
             require(code not in outputs, 'DIVIDEND_REPLAY_DUPLICATE_SHARE')
             outputs[code] = make_payload(row, entry['publication_date'])
-    require(set(outputs) == set(scope['shares']) - set(manifest['excluded']), 'DIVIDEND_REPLAY_SHARE_SCOPE')
+    accepted = manifest.get('share_codes', sorted(set(scope['shares']) - set(manifest['excluded'])))
+    require(len(accepted) == len(set(accepted)) and set(outputs) == set(accepted)
+            and not set(outputs).intersection(manifest['excluded']), 'DIVIDEND_REPLAY_SHARE_SCOPE')
     return sources, outputs
 
 
@@ -87,7 +91,7 @@ def prepare(manifest, bodies, store, now):
         with connection.cursor() as cursor:
             cursor.execute('SHOW transaction_read_only')
             require(cursor.fetchone() == ('on',), 'DIVIDEND_REPLAY_READ_ONLY')
-        source_state = database_state(period, manifest['benchmarks'])
+        source_state = database_state(period, rows, manifest['benchmarks'])
         require(not source_state['active'], 'DIVIDEND_REPLAY_BUSY')
         for parent, entry in reports.items():
             url = DividendEIDRequest('detail', parent).url.replace('https://','http://',1)
@@ -116,7 +120,7 @@ def prepare(manifest, bodies, store, now):
     return dict(rows=rows, benchmarks=benchmarks, source_state=source_state, catalogues=catalogues)
 
 
-def database_state(period, benchmarks):
+def database_state(period, shares, benchmarks):
     from pam.backup.models import BackupLease, RestoreTestRecord
     from pam.jobs.models import JobRun
     from pam.market.dividend_data_models import DividendDataRevision
@@ -129,7 +133,8 @@ def database_state(period, benchmarks):
     return dict(active=BackupLease.objects.filter(active=True).exists()
                 or RestoreTestRecord.objects.filter(status='RUNNING').exists()
                 or JobRun.objects.filter(definition__job_key=JOB_KEY, status='RUNNING').exists(),
-                reports=list(DividendReturnObservation.objects.filter(period=period).order_by('payload_hash').values_list('payload_hash', flat=True)),
+                reports=list(DividendReturnObservation.objects.filter(period=period, share_code__in=shares).order_by(
+                    'payload_hash').values_list('payload_hash', flat=True)),
                 benchmarks=list(DividendDataRevision.objects.filter(kind='BENCHMARK', key__in=keys).order_by('payload_hash').values_list('payload_hash', flat=True)))
 
 
@@ -152,7 +157,8 @@ def apply(manifest, bodies, result, store, binding, month_seal, profile):
     period = manifest['report_period']
     def guard():
         check_trial(month_seal)
-        require(database_state(period, manifest['benchmarks']) == result['source_state'], 'DIVIDEND_REPLAY_STATE_CHANGED')
+        require(database_state(period, result['rows'], manifest['benchmarks']) == result['source_state'],
+                'DIVIDEND_REPLAY_STATE_CHANGED')
 
     with execution_lock(CONFIG / 'ui-static-release.lock'), execution_lock(profile.db_path.with_name(profile.db_path.name + '.trial-backup.lock')):
         require(scheduler_binding() == binding, 'DIVIDEND_REPLAY_BINDING_DRIFT')

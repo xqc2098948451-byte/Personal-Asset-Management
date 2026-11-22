@@ -87,6 +87,29 @@ def test_base_report_rejects_foreign_or_mismatched_or_classed_identity(change):
     assert identity_from_report(payload,text) is None
 
 
+def test_annual_report_matches_domestic_share_heading_across_a_page_break():
+    from pam.market.gold_returns import parse_report
+    from pam.market.gold_store import identity_from_report
+
+    title = '广发上海金交易型开放式证券投资基金联接基金2025年年度报告'
+    page_header = f'\n{title}\n第11页 共67页\n'
+    text = (
+        f'{title} 基金主代码 008986 下属分级基金的交易代码 008986 008987 021738 '
+        '本报告期自2025年1月1日起至2025年12月31日止 单位:人民币元\n'
+        '3.2.1基金份额净值增长率及其与同期业绩比较基准收益率的比较 '
+        '广发上海金ETF联接A:阶段 过去一年56.71%1.12%54.52%1.09%2.19%0.03% '
+        f'广发上海金ETF联接C:{page_header}阶段 过去一年56.16%1.11%54.52%1.09%1.64%0.02% '
+        '广发上海金ETF联接F:阶段 过去一年56.69%1.12%54.52%1.09%2.17%0.03% 3.2.2其他')
+    rows = parse_report('008986', '2025Y', text, publication_date='2026-03-30')
+    share = next(row for row in rows if row['share_code'] == '008987')
+    assert (share['nav_return_pct'], share['benchmark_return_pct']) == ('56.16', '54.52')
+    assert all(identity_from_report(row, text) for row in rows)
+    assert identity_from_report(share, text.replace(page_header, page_header.replace('2025', '2024'))) is None
+    assert identity_from_report(share, text.replace(page_header, page_header.replace(title, '其他基金2025年年度报告'))) is None
+    assert identity_from_report(share, text.replace(page_header, page_header + '美元')) is None
+    assert identity_from_report(share, text.replace('ETF联接C:', 'ETF联接A:')) is None
+
+
 def test_summary_corroboration_requires_exact_report_code_order_and_performance_heading():
     from pam.market.gold_returns import parse_report
     from pam.market.gold_store import report_matches_summary_share

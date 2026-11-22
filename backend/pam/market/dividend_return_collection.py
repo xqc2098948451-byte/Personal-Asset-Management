@@ -17,7 +17,7 @@ from .fund_return_contracts import period_bounds
 from .fund_return_parsers import (parse_report_catalogue, parse_domestic_report,
                                   extract_report_pdf)
 from .fund_return_store import archive_evidence
-from .dividend_return_store import publish
+from .dividend_return_store import publish, report_version
 
 
 def selected_periods(slot):
@@ -79,18 +79,20 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
         writing()
         check_window()
 
-    def get(request, *, cached=False):
+    def get(request, *, cached=False, archive_only=False):
         check()
         url = request.url.replace('https://', 'http://', 1)
         if cached or request.kind == 'detail':
-            saved_rows = FundReturnEvidence.objects.filter(request_url=url)
-            if not cached:
-                saved_rows = saved_rows.filter(captured_at__gte=slot, captured_at__lte=utc_now())
+            saved_rows = FundReturnEvidence.objects.filter(request_url=url, captured_at__lte=utc_now())
+            if not cached and not archive_only:
+                saved_rows = saved_rows.filter(captured_at__gte=slot)
             saved = saved_rows.select_related('body').order_by(
                 '-captured_at','-id').first()
             if saved is not None and saved.body.availability == 'PRESENT':
                 saved.clean(); store.read(saved.body_id)
                 return saved
+        if archive_only:
+            return None
         key = 'dividend-report/' + request.code + '/' + request.kind + '/' + sha256(url.encode()).hexdigest()
         def claim():
             business_writing()
@@ -124,30 +126,51 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
                       'FUND_RETURN_RAW_CAPTURED' if evidence else 'FUND_RETURN_FETCH_FAILED')
         return evidence
 
-    last = {}
-    for attempt in FundReturnAttempt.objects.filter(request_key__startswith='dividend-report/').order_by('slot_at'):
-        last[attempt.request_key.split('/')[1]] = attempt.slot_at
-    ordered = sorted(parents, key=lambda p: (last.get(p, slot-timedelta(days=36500)), p))
-    for parent in ordered:
-        check()
-        detail = get(DividendEIDRequest('detail', parent))
-        if detail is None:
-            if getattr(reader, 'blocked', False):
-                break
-            continue
+    def process_parent(parent, *, archive_only):
         try:
-            catalog_rows = parse_report_catalogue(parent, store.read(detail.body_id), checked_on,
+            detail = get(DividendEIDRequest('detail', parent), archive_only=archive_only)
+            if detail is None:
+                return
+            catalog_day = min(checked_on, detail.captured_at.astimezone(SHANGHAI).date())
+            catalog_rows = parse_report_catalogue(parent, store.read(detail.body_id), catalog_day,
                                                     allowed_parents=parents)
             for period in periods:
                 versions = [row for row in catalog_rows if row['period'] == period]
                 if not versions:
                     continue
                 selected = max(versions, key=lambda row: (row['publication_date'], int(row['instance_id'])))
-                report = get(DividendEIDRequest('document', parent, offset=int(selected['instance_id'])), cached=True)
+                report = get(DividendEIDRequest('document', parent, offset=int(selected['instance_id'])),
+                             cached=True, archive_only=archive_only)
                 if report is None:
+                    continue
+                if report.captured_at.astimezone(SHANGHAI).date().isoformat() < selected['publication_date']:
+                    totals['failed'] += 1
                     continue
                 from .dividend_return_models import DividendReturnObservation
                 expected_codes = {code for code, identity in share_scope.items() if identity['parent_code'] == parent}
+                version = (selected['publication_date'], int(selected['instance_id']))
+
+                def current_source():
+                    now = utc_now()
+                    current_catalogue = FundReturnEvidence.objects.filter(request_url=detail.request_url,
+                        captured_at__lte=now).order_by('-captured_at', '-id').values_list('body_id', flat=True).first()
+                    if current_catalogue != detail.body_id:
+                        return False
+                    candidates = DividendReturnObservation.objects.filter(period=period, share_code__in=expected_codes,
+                        payload__publication_date__gte=version[0], observed_at__lte=now).values_list(
+                        'payload__publication_date', 'evidence__request_url')
+                    return not any(report_version(day, url) > version for day, url in candidates)
+
+                if not current_source():
+                    continue
+
+                def save_current(save):
+                    def append():
+                        business_writing()
+                        if current_source():
+                            return save()
+                    return run_short_write(append)
+
                 history = DividendReturnObservation.objects.filter(
                     period=period, evidence=report, payload__publication_date=selected['publication_date'],
                     observed_at__lte=utc_now()).select_related('evidence__body').order_by('-observed_at', '-id')
@@ -179,7 +202,9 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
                         if code in complete or (previous is not None and previous.payload['reason'] == row['reason']):
                             continue
                         check()
-                        publish(row, selected['publication_date'], report, observed_at=utc_now(), write_guard=business_writing)
+                        revision = publish(row, selected['publication_date'], report, observed_at=utc_now(), _commit=save_current)
+                        if revision is None:
+                            continue
                         totals['published'] += 1
                         if _report_complete(row):
                             complete.add(code)
@@ -194,8 +219,19 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
                         reason='FUND_RETURN_DIVIDEND_REPORT_PARSED' if ok else 'FUND_RETURN_DIVIDEND_PARSE_FAILED',
                         evidence=report, completed_at=utc_now())
                 run_short_write(parse_finish)
-        except (ValueError, TypeError, KeyError, ValidationError, UnicodeError):
+        except (OSError, ValueError, TypeError, KeyError, ValidationError, UnicodeError):
             totals['failed'] += 1
+
+    last = {}
+    for attempt in FundReturnAttempt.objects.filter(request_key__startswith='dividend-report/').order_by('slot_at'):
+        last[attempt.request_key.split('/')[1]] = attempt.slot_at
+    ordered = sorted(parents, key=lambda p: (last.get(p, slot-timedelta(days=36500)), p))
+    for parent in ordered:
+        check()
+        process_parent(parent, archive_only=True)
+    for parent in ordered:
         if getattr(reader, 'blocked', False):
             break
+        check()
+        process_parent(parent, archive_only=False)
     return totals
