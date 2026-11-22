@@ -18,6 +18,33 @@ const state=shape({as_of:day,liabilities_confirmed:bool,liabilities:list(debtDec
   salary_balance_month:value=>value===undefined?null:nullable(text)(value),monthly_dca_minor:nullable(readMinor),
   remaining_dca_minor:nullable(readMinor),remaining_dca_month:nullable(text)})
 export const payloadDecoder=(v:unknown)=>({...state(v),...(record(v).expense_budget===undefined?{}:{expense_budget:expenseBudget(record(v).expense_budget)})})
+type FinancialPayload = ReturnType<typeof payloadDecoder>
+export function normalizedFinancialPayload(value: FinancialPayload) {
+  const result = payloadDecoder(value)
+  result.liabilities.sort((a, b) => a.id.localeCompare(b.id))
+  return result
+}
+
+export async function verifySavedFinancialPayload(sent: FinancialPayload, saved: { id: string; content_hash: string; payload: FinancialPayload },
+  readBack: () => Promise<unknown>) {
+  const actual = normalizedFinancialPayload(saved.payload)
+  const serialized = JSON.stringify(actual)
+  if (serialized === JSON.stringify(sent)) return
+  const month = sent.as_of.slice(0, 7)
+  if (!sent.expense_budget || sent.expense_budget.month <= month || (actual.expense_budget && actual.expense_budget.month !== month)) {
+    throw new Error('saved financial payload mismatch')
+  }
+  const expected = { ...sent }
+  if (actual.expense_budget) expected.expense_budget = actual.expense_budget
+  else delete expected.expense_budget
+  if (serialized !== JSON.stringify(expected)) throw new Error('saved financial fields mismatch')
+  const current = record(record(await readBack()).data)
+  if (current.id !== saved.id || current.content_hash !== saved.content_hash
+      || JSON.stringify(normalizedFinancialPayload(payloadDecoder(current.payload))) !== serialized) {
+    throw new Error('corrected financial budget readback mismatch')
+  }
+}
+
 export const newState=(today:string):ReturnType<typeof payloadDecoder>=>({as_of:today,liabilities_confirmed:false,
   liabilities:[],include_cash:true,include_bonds:true,salary_minor:null,salary_day:null,salary_in_balance:null,
   salary_balance_month:null,monthly_dca_minor:null,remaining_dca_minor:null,remaining_dca_month:today.slice(0,7)})

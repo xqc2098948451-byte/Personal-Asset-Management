@@ -1,7 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import FinancialState from './FinancialState.vue'
-import { newState } from './contracts'
+import { newState, verifySavedFinancialPayload } from './contracts'
 import { ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import type { ManualTransport } from '../manual/types'
 
@@ -38,6 +38,35 @@ describe('personal financial assumptions', () => {
     expect(w.text()).toContain('预测设置已保存')
     expect(save.attributes('disabled')).toBeDefined()
     w.unmount()
+  })
+  it('can correct a legacy future fact from the liability editor and show the budget returned for its month', async () => {
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date())
+    const budget = { month: '2099-12', items: [] }
+    const legacy = { ...newState('2099-12-31'), expense_budget: budget, liabilities_confirmed: true }
+    const request = vi.fn().mockResolvedValue({ data: { id: 'legacy', content_hash: 'h', base_generation: 2, payload: legacy }, data_generation: 2 })
+    const wrapper = mount(FinancialState, { props: { transport: { request } } })
+    await flushPromises()
+    await wrapper.findAll('input[type="date"]')[0]!.setValue(today)
+    expect(wrapper.text()).toContain('原预算保留在历史修订中')
+    await wrapper.get('[data-test="accept-finance"]').setValue(true)
+    const fixed = { data: { id: 'fixed', content_hash: 'fixed-h', base_generation: 3,
+      payload: { ...newState('2099-12-31'), as_of: today, liabilities_confirmed: true } }, data_generation: 3 }
+    request.mockResolvedValueOnce(fixed).mockResolvedValueOnce(fixed)
+    await wrapper.get('[data-test="save-finance"]').trigger('click')
+    await flushPromises()
+    expect(request.mock.calls.at(-2)?.[1].body).toMatchObject({ base_revision: 'legacy', payload: { as_of: today, expense_budget: budget } })
+    expect(wrapper.text()).toContain('预测设置已保存')
+    expect(wrapper.text()).not.toContain('原预算保留在历史修订中')
+    wrapper.unmount()
+  })
+  it('rejects unrelated response changes or an independently different budget readback', async () => {
+    const sent = { ...newState('2026-11-22'), expense_budget: { month: '2027-01', items: [] } }
+    const saved = { id: 'corrected', content_hash: 'saved', payload: newState('2026-11-22') }
+    const readBack = vi.fn().mockResolvedValue({ data: { ...saved, content_hash: 'other' } })
+    await expect(verifySavedFinancialPayload(sent, { ...saved, payload: { ...saved.payload, include_cash: !sent.include_cash } }, readBack))
+      .rejects.toThrow('fields mismatch')
+    expect(readBack).not.toHaveBeenCalled()
+    await expect(verifySavedFinancialPayload(sent, saved, readBack)).rejects.toThrow('readback mismatch')
   })
   it('invalidates an in-flight preview on term edits and drops its pending state on debt removal', async () => {
     const request = vi.fn().mockResolvedValue({ data: null, data_generation: 2 })

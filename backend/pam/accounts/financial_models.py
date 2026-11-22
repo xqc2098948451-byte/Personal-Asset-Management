@@ -54,17 +54,23 @@ class FinancialStateRevision(ImmutableModel):
 
     def clean(self):
         super().clean()
-        from .financial_state import normalize_financial_state, digest
+        from .financial_state import normalize_financial_state, digest, recorded_beijing_day, valid_revision_date
         if (normalize_financial_state(self.payload)!=self.payload or digest(self.payload)!=self.content_hash
                 or self.payload['as_of']!=self.as_of_date.isoformat()
                 or type(self.published_generation) is not int or self.published_generation<1):
             raise ValidationError('Financial state payload/generation differs.')
         if self.previous_revision_id is None and type(self).objects.filter(owner_id=self.owner_id).exists():
             raise ValidationError('Financial state root already exists.')
-        if self.previous_revision_id and (self.previous_revision.owner_id!=self.owner_id
-                or self.previous_revision.published_generation>=self.published_generation
-                or self.previous_revision.as_of_date>self.as_of_date):
-            raise ValidationError('Financial state predecessor differs.')
+        if self.previous_revision_id:
+            prior = self.previous_revision
+            day = recorded_beijing_day(self.created_at)
+            floor = None
+            if self.as_of_date < prior.as_of_date:
+                floor = type(self).objects.filter(owner_id=self.owner_id, published_generation__lt=self.published_generation,
+                    as_of_date__lte=day).order_by('-published_generation').values_list('as_of_date', flat=True).first()
+            if (prior.owner_id != self.owner_id or prior.published_generation >= self.published_generation
+                    or not valid_revision_date(prior.as_of_date, self.as_of_date, day, floor)):
+                raise ValidationError('Financial state predecessor differs.')
 
 
 class InvestmentSettlement(ImmutableModel):

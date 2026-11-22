@@ -4,7 +4,7 @@ import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/clien
 import { day, integer, record, text } from '../read/decode'
 import { problem, useResource, type ReadTransport } from '../read/resource'
 import InstallmentEditor from './InstallmentEditor.vue'
-import { newState, parseMinor, payloadDecoder, showMinor, type Debt } from './contracts'
+import { normalizedFinancialPayload, verifySavedFinancialPayload, newState, parseMinor, payloadDecoder, showMinor, type Debt } from './contracts'
 
 const props = defineProps<{ transport: ReadTransport }>()
 const emit = defineEmits<{ saved: [] }>()
@@ -112,11 +112,6 @@ const validation = computed(() => {
   return draft.value.liabilities.length && !draft.value.liabilities_confirmed ? '请核对全部负债并勾选确认。' : ''
 })
 const canConfirm = computed(() => !locked.value && !conflict.value && dirty.value && !validation.value)
-function normalized(value: Payload) {
-  const result = payloadDecoder(value)
-  result.liabilities.sort((a, b) => a.id.localeCompare(b.id))
-  return result
-}
 async function rebase() {
   if (original || busy.value) return
   const epoch = api.state.sessionEpoch
@@ -137,7 +132,7 @@ async function save() {
     ...debt, principal_minor: principal.trim() ? parseMinor(principal.trim()) : null,
     payment_minor: debt.schedule ? 0 : parseMinor(payment.trim()),
   }))
-  const payload = normalized({ ...baseline.value, ...draft.value, liabilities })
+  const payload = normalizedFinancialPayload({ ...baseline.value, ...draft.value, liabilities })
   await send({ key: crypto.randomUUID(), body: { payload, base_revision: base.value, base_generation: generation } })
 }
 async function send(intent: Intent) {
@@ -154,7 +149,8 @@ async function send(intent: Intent) {
     }))
     if (!alive || epoch !== api.state.sessionEpoch) return
     const saved = decode(result.data)
-    if (JSON.stringify(normalized(saved.payload)) !== JSON.stringify(intent.body.payload)) throw new Error('saved mismatch')
+    await verifySavedFinancialPayload(intent.body.payload, saved, () => props.transport.request('/api/v1/finance/state/'))
+    if (!alive || epoch !== api.state.sessionEpoch) return
     generation = integer(result.data_generation)
     base.value = saved.id
     baseline.value = saved.payload
@@ -191,6 +187,9 @@ async function send(intent: Intent) {
         <label class="debt-field">资料日期<input v-model="draft.as_of" type="date" :max="today"></label>
         <button type="button" data-add-debt :disabled="draft.liabilities.length >= 50" @click="add">添加负债</button>
       </div>
+      <p v-if="baseline.as_of > today && draft.as_of && draft.as_of <= today && baseline.expense_budget && baseline.expense_budget.month > draft.as_of.slice(0, 7)" class="read-note">
+        纠正日期后，将沿用该日期已有的当月固定支出预算。没有当月预算时，固定支出将待确认。原预算保留在历史修订中。
+      </p>
       <p v-if="!draft.liabilities.length && page.value.value" class="read-note">
         {{ draft.liabilities_confirmed ? '已核对，当前无负债。' : '负债尚未设置或核对，净资产和偿债覆盖使用待核验状态。' }}
       </p>

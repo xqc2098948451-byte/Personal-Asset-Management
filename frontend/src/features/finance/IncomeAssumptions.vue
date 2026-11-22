@@ -4,7 +4,7 @@ import { computed, inject, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { api, ApiError, draftMemory, unresolvedMutations } from '../../api/client'
 import { useResource, problem } from '../read/resource'
 import type { ReadTransport } from '../read/resource'
-import { payloadDecoder, parseMinor, readMinor, showMinor } from './contracts'
+import { normalizedFinancialPayload, verifySavedFinancialPayload, payloadDecoder, parseMinor, readMinor, showMinor } from './contracts'
 import { record, text, integer, nullable, day } from '../read/decode'
 
 const router = inject(routerKey, null)
@@ -104,9 +104,8 @@ watch(()=>api.state.sessionEpoch,()=>{
   Object.assign(input,inputFor(blank()));message.value='登录状态已变化，请离开本页后重新读取。'
 },{flush:'sync'})
 onBeforeUnmount(()=>{alive=false;clearTimeout(timer);persist()})
-function normalized(value:Payload){const result=payloadDecoder(value);result.liabilities.sort((a,b)=>a.id.localeCompare(b.id));return result}
 function candidate():Payload{
-  return normalized({...copy(baseline),as_of:input.asOf,salary_minor:input.salary.trim()===''?null:parseMinor(input.salary.trim()),salary_day:input.salaryDay===''?null:Number(input.salaryDay)})
+  return normalizedFinancialPayload({...copy(baseline),as_of:input.asOf,salary_minor:input.salary.trim()===''?null:parseMinor(input.salary.trim()),salary_day:input.salaryDay===''?null:Number(input.salaryDay)})
 }
 async function send(intent:Intent){
   if(busy.value||!alive)return
@@ -117,7 +116,8 @@ async function send(intent:Intent){
     const result=record(await props.transport.request('/api/v1/finance/state/',{method:'POST',body:copy(intent.body),idempotencyKey:intent.key}))
     if(!alive||epoch!==api.state.sessionEpoch)return
     const resultRow=decode(result.data),nextGeneration=integer(result.data_generation)
-    if(JSON.stringify(normalized(resultRow.payload))!==JSON.stringify(intent.body.payload))throw new Error('saved mismatch')
+    await verifySavedFinancialPayload(intent.body.payload, resultRow, () => props.transport.request('/api/v1/finance/state/'))
+    if(!alive||epoch!==api.state.sessionEpoch)return
     baseline=copy(resultRow.payload);baselineDate.value=baseline.as_of;base=resultRow.id;generation=nextGeneration;Object.assign(input,inputFor(baseline))
     original=null;dirty.value=false;uncertain.value=false;conflict.value=false;review.value=false;saved.value=true
     unresolvedMutations.delete(`finance-income:${intent.key}`);persist()

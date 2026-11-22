@@ -3,7 +3,7 @@ import json
 from datetime import date, datetime
 from uuid import UUID
 
-from pam.accounts.financial_state import normalize_financial_state, digest, POLICY
+from pam.accounts.financial_state import normalize_financial_state, digest, POLICY, recorded_beijing_day, valid_revision_date
 from .restore import RestoreInvalid
 
 
@@ -54,15 +54,20 @@ def validate_financial_state(tables):
                 if any(e['owner_id']!=row['owner_id'] or e['published_generation']>row['published_generation'] for e in evidence):
                     raise ValueError('Financial evidence owner or generation differs')
                 validate_evidence_rows(budget,date.fromisoformat(row['as_of_date']),evidence,confirmations_by_owner.get(row['owner_id'],set()))
-            if row['previous_revision_id']:
-                previous=states[row['previous_revision_id']]
-                if (previous['owner_id']!=row['owner_id'] or previous['published_generation']>=row['published_generation']
-                        or previous['as_of_date']>row['as_of_date']):
-                    raise ValueError('Financial state chain differs')
         for owner in {r['owner_id'] for r in states.values()}:
             chain=sorted((r for r in states.values() if r['owner_id']==owner),key=lambda r:r['published_generation'])
-            if chain[0]['previous_revision_id'] is not None or any(b['previous_revision_id']!=a['id'] for a,b in zip(chain,chain[1:])):
-                raise ValueError('Financial state chain is disconnected or has multiple roots')
+            if chain[0]['previous_revision_id'] is not None:
+                raise ValueError('Financial state chain has no root')
+            for i, (previous, row) in enumerate(zip(chain, chain[1:])):
+                if (row['previous_revision_id'] != previous['id']
+                        or previous['published_generation'] >= row['published_generation']):
+                    raise ValueError('Financial state chain is disconnected')
+                if row['as_of_date'] < previous['as_of_date']:
+                    day = recorded_beijing_day(datetime.fromisoformat(row['created_at']))
+                    floor = next((date.fromisoformat(chain[j]['as_of_date']) for j in range(i, -1, -1)
+                                  if chain[j]['as_of_date'] <= day.isoformat()), None)
+                    if not valid_revision_date(date.fromisoformat(previous['as_of_date']), date.fromisoformat(row['as_of_date']), day, floor):
+                        raise ValueError('Financial state correction precedes its effective predecessor')
         for capture in records('calculation_inputcapture'):
             manifest=json.loads(capture['manifest'])
             if manifest.get('financial_state_policy')!=POLICY:

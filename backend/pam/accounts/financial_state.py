@@ -1,6 +1,6 @@
 """Bounded personal assumptions. Never a source of actual cash entries."""
 from calendar import monthrange
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 from hashlib import sha256
 import json
@@ -107,6 +107,17 @@ def coupon_receipts(events,as_of,lookup_code):
     return sorted(receipts,key=lambda r:r['event_id'])
 
 
+def recorded_beijing_day(instant):
+    # Historical SQLite timestamp cells are naive UTC; Django's model timestamps are aware.
+    if instant.tzinfo is None:
+        instant = instant.replace(tzinfo=timezone.utc)
+    return instant.astimezone(ZoneInfo('Asia/Shanghai')).date()
+
+
+def valid_revision_date(previous, current, recorded_day, floor):
+    return previous <= current or (current <= recorded_day < previous and (floor is None or floor <= current))
+
+
 def snapshot_financial_state(owner_id, valuation_date, valuation_at):
     from .financial_models import FinancialStateRevision
     row=FinancialStateRevision.objects.filter(owner_id=owner_id,as_of_date__lte=valuation_date,
@@ -128,7 +139,20 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
         # value on the exact submitted base, including for idempotent replay.
         payload=dict(requested)
         if latest and 'expense_budget' in latest.payload:
-            payload.setdefault('expense_budget',latest.payload['expense_budget'])
+            inherited = latest.payload['expense_budget']
+            budget = payload.setdefault('expense_budget', inherited)
+            if (budget == inherited and latest.as_of_date.isoformat() > payload['as_of']
+                    and budget['month'] > payload['as_of'][:7]):
+                # The liability editor echoes the base payload. Never convert a future
+                # month's budget into a confirmation for the corrected month.
+                effective_payload = FinancialStateRevision.objects.filter(owner=owner,
+                    published_generation__lt=latest.published_generation, as_of_date__lte=payload['as_of']
+                    ).order_by('-published_generation').values_list('payload', flat=True).first()
+                previous_budget = (effective_payload or {}).get('expense_budget')
+                if previous_budget and previous_budget['month'] == payload['as_of'][:7]:
+                    payload['expense_budget'] = previous_budget
+                else:
+                    del payload['expense_budget']
         hashed=digest(payload)
         if old:
             if old.content_hash!=hashed or str(old.previous_revision_id or '')!=str(base_revision or ''):
@@ -140,7 +164,10 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
         as_of = date.fromisoformat(payload['as_of'])
         if as_of > today:
             raise ConfirmationError('FINANCIAL_DATE_IN_FUTURE')
-        if latest and as_of < latest.as_of_date:
+        effective = latest
+        if latest and latest.as_of_date > today:
+            effective = FinancialStateRevision.objects.filter(owner=owner, as_of_date__lte=today).order_by('-published_generation').first()
+        if effective and as_of < effective.as_of_date:
             raise ConfirmationError('FINANCIAL_DATE_BEFORE_CURRENT')
         if 'expense_budget' in payload:
             from .monthly_expenses import validate_evidence
