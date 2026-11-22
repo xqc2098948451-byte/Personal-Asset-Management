@@ -221,5 +221,79 @@
     "available": 89,
     "verified_original_hashes": 45
   },
-  "expected_status_revisions": 12
+  "expected_status_revisions": 12,
+  "release": {
+    "source": "7a8394e0a03d68b79cdfb6a5679c6d57be72ce07",
+    "verified_roles": {
+      "backup": {
+        "role_manifest_sha256": "34fe1079e0ba80fb5cfd341802ac16641034e152098ffdccc151ec1ec696c6e4",
+        "same_git_sources": [],
+        "sealed_role_specific_sources": []
+      },
+      "backup_dependency": {
+        "role_manifest_sha256": "fd3f9f14068ecb58a1c00291cb759a1bec92c10a312aa4b08190f97f3bc4541a",
+        "same_git_sources": [
+          "market/fund_return_parsers.py",
+          "backup/dividend_returns.py"
+        ],
+        "sealed_role_specific_sources": [
+          "market/dividend_return_collection.py"
+        ]
+      },
+      "display_snapshots": {
+        "role_manifest_sha256": "ab8ea66a15b4ecf451416da1a224014d11d2102a60860121587523aacca9c858",
+        "same_git_sources": [
+          "market/fund_return_parsers.py"
+        ],
+        "sealed_role_specific_sources": [
+          "market/dividend_return_collection.py"
+        ]
+      },
+      "scheduler": {
+        "role_manifest_sha256": "d49583ba5fd694848bb81f95eb1642b54b1462c94d75ce9d8818db6daead178e",
+        "same_git_sources": [
+          "market/fund_return_parsers.py",
+          "market/dividend_return_collection.py"
+        ],
+        "sealed_role_specific_sources": []
+      },
+      "web": {
+        "role_manifest_sha256": "bcff12586aa319fca3155f94fcc4a79d14a78f8f0e086179b1a7eb23469a87d9",
+        "same_git_sources": [
+          "market/fund_return_parsers.py"
+        ],
+        "sealed_role_specific_sources": [
+          "market/dividend_return_collection.py"
+        ]
+      }
+    },
+    "backup_before_natural": {
+      "archive_matches": 7,
+      "by_reason": {
+        "AVAILABLE": 4,
+        "REPORT_PERIOD_NOT_COVERED": 2,
+        "REPORT_TABLE_LAYOUT_UNSUPPORTED": 10
+      },
+      "readonly": true,
+      "replayed": 16
+    },
+    "guarded_retry": {
+      "first_service_attempt": "LEASE_NOT_DRAINED",
+      "prior_version_verified": true
+    },
+    "backup": {
+      "plan_sha256": "42aaf2f8d48aa4d0aecebbf57ca30d3078ae0445ad5df867e4bebc3d512b09b9",
+      "stage_sha256": "f5590915f93f3d4b2e4dda326889ce2ce47b4b8039ed4e8219d5f2b616fadd07",
+      "field_readback_sha256": "5cd904530d8d2cbd76fd2baa777576b8cc7be65e68daeaa9518df66fa3abec25",
+      "lease_generation": 153,
+      "https": "alive"
+    },
+    "service": {
+      "plan_sha256": "0b613d9eb731af7aa31e21560998778d81608ebe463a7d86fd3306ffa344973a",
+      "stage_sha256": "f016b9bacbbd0f4a9e4eab19464d96ed6c50268bbb5f7ee2d84d4d5969c76747",
+      "field_readback_sha256": "8d6a7d3a303652e321ea1f729dffc72c94c2aaf0be59e21aff76511ee8f25dff",
+      "lease_generation": 155,
+      "https": "alive"
+    }
+  }
 }

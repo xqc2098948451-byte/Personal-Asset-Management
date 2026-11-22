@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 91,
-      "summary": "红利年报仅在红利采集和归档回放启用覆盖校验，区分期间不足、缺份额、转型分段和解析未确认。",
+      "revision": 92,
+      "summary": "红利年报归档覆盖校验已切换，第155代调度待首轮自然任务回执。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -259,8 +259,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 69,
-      "summary": "红利备份按实际原件验证新旧结果，历史原因仅由旧解析复现。试运行发布账本登记读取端回读。",
+      "revision": 70,
+      "summary": "红利备份严格回放新旧原件，备份与调度角色回读已登记。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -569,9 +569,9 @@
     "fingerprints_lf_sha256": {
       "backend": "602e708450702e613102cc0012be5de34268a299c39fcead159c73ca3c7cdbb6",
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
-      "tooling": "f4b44e169ecda3b12d4622312f8a8aa588051557bd08809c3f5893ef81cd9c48",
+      "tooling": "1a2f38418fd72d497f1ee8f711eccb81e906903b1ec3b892dd411111fbf1d8c8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "2e998d0d1e549398ce326f86b238c3478c3d86cec2b3c75136dc98a095be232f"
+      "references": "0458cd8fd6241fbf34db9c27444c7daadab66d2b699ebcdcc8e213a462d93433"
     }
   }
 }
