@@ -53,6 +53,53 @@ def test_missing_full_year_is_not_inception_return():
     assert {r['share_code']:r['reason'] for r in rows}=={'000834':'REPORT_PERIOD_NOT_COVERED','008971':'REPORT_TABLE_LAYOUT_UNSUPPORTED'}
 
 
+@pytest.mark.parametrize('declared', [
+    '本报告期自2025年03月12日（基金合同生效日）起至2025年12月31日止。',
+    '本报告期为2025年1月17日起至12月31日止。',
+])
+def test_official_short_annual_coverage_explains_unreadable_since_inception_rows(declared):
+    scope = {'023321': dict(parent_code='023321', share_class='A', target_index='931848')}
+    text = ('023321 红利指数基金2025年年度报告 ' + declared
+            + '3.2.1基金份额净值增长率 阶段 过去一年 - - - - - -'
+            + '自基金合同生 15.00%0.50%14.00%0.55%1.00%-0.05% 效起至今 3.2.2累计净值')
+    row, = parse_domestic_report('023321', '2025Y', text, shares=scope, include_benchmark=True)
+    assert (row['reason'], row['nav_return_pct']) == ('REPORT_PERIOD_NOT_COVERED', None)
+    with pytest.raises(ValueError, match='FUND_RETURN_SECTION_NOT_UNIQUE'):
+        parse_domestic_report('023321', '2025Y', text.replace('12月31日', '12月30日'),
+                              shares=scope, include_benchmark=True)
+
+
+def test_annual_roster_and_added_class_explain_gaps_without_losing_full_year_siblings():
+    scope = {code: dict(parent_code='016440', share_class=klass, target_index='931468')
+             for code, klass in [('016440', 'A'), ('016441', 'C'), ('024263', 'D'), ('027261', 'Y')]}
+    text = ('016440 红利基金2025年年度报告 下属分级基金的交易代码 016440 016441 024263'
+            ' 报告期末下属分级基金的份额总额 3.2.1基金份额净值增长率'
+            + table('红利基金A', '过去一年10.98%0.94%7.62%0.94%3.36%0.00%')
+            + table('红利基金C', '过去一年10.65%0.94%7.62%0.94%3.03%0.00%')
+            + '注：本基金自2025年6月26日增加D类基金份额类别。3.2.2累计净值')
+    values = {r['share_code']: (r['nav_return_pct'],r['reason'])
+              for r in parse_domestic_report('016440', '2025Y', text, shares=scope, include_benchmark=True)}
+    assert values == {'016440': ('10.98', None), '016441': ('10.65', None),
+                      '024263': (None, 'REPORT_PERIOD_NOT_COVERED'), '027261': (None, 'REPORT_PERIOD_NOT_COVERED')}
+    uncertain = text.replace('下属分级基金的交易代码', '其他资料')
+    values = {r['share_code']:r['reason'] for r in parse_domestic_report(
+        '016440', '2025Y', uncertain, shares=scope, include_benchmark=True)}
+    assert values['027261'] == 'REPORT_TABLE_LAYOUT_UNSUPPORTED'
+
+
+def test_split_annual_layout_requires_explicit_effective_date_and_both_sections():
+    scope = {code:dict(parent_code='022097', share_class=klass, target_index='930955')
+             for code, klass in [('022097', 'A'), ('022098', 'C')]}
+    post = '3.2基金净值表现(转型后)3.2.1基金份额净值增长率 阶段 过去一年 - - - - - - 3.2.2累计净值'
+    pre = '3.2基金净值表现(转型前)3.2.1基金份额净值增长率 阶段 过去一年 - - - - - - 3.2.2累计净值'
+    text = '022097 022098 红利低波ETF联接2025年年度报告 ' + post + pre + '本基金转型日期为2025年6月17日。'
+    values = parse_domestic_report('022097', '2025Y', text, shares=scope, include_benchmark=True)
+    assert {r['reason'] for r in values} == {'REPORT_PERIOD_NOT_COVERED'}
+    with pytest.raises(ValueError, match='FUND_RETURN_SECTION_NOT_UNIQUE'):
+        parse_domestic_report('022097', '2025Y', text.replace('2025年6月17日','2024年6月17日'),
+                              shares=scope, include_benchmark=True)
+
+
 def test_wrong_period_and_parent_are_rejected():
     for text in ['017641 2025年年度报告','019172 2026年第3季度报告']:
         with pytest.raises(ValueError):parse_domestic_report('017641','2026Q3',text)

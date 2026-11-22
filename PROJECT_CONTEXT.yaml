@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 89,
-      "summary": "H00015、T95082 四条两期指数基准已回放入库并通过自然复核。",
+      "revision": 90,
+      "summary": "红利年报据原件区分期间不足与解析未确认，支持归档自动回放补录。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -258,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 67,
-      "summary": "华证原始基期已上线，六条新旧基准修订均通过备份原件回放。",
+      "revision": 68,
+      "summary": "修订红利年报期间分类，备份仍按原件回放旧待核验状态。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -313,8 +313,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 41,
-      "summary": "索引记录华证图表区间重设基点和正式基期的证据。",
+      "revision": 42,
+      "summary": "金融索引记录红利年报覆盖及实际归档核验入口。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -566,11 +566,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "15109a013c3897c7a272f6bacf63dc48ae50cb20bdd6cce718bfda0e82bbef51",
+      "backend": "6012435f0f969d310e75f566167b8d9e9ab9c9d4176bfc036c801384594f77af",
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
       "tooling": "253706fef3b85785362a73b6812020dcb5778e853d5ccebb990604800f72e4fd",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "95496b3818e6addc8f7d66b511bf3bbbb6e96b022ec494dc5750448c9f65c17a"
+      "references": "106652c452385f08075995f8f049c9cd62eb218a52e248bcdb24485d37286633"
     }
   }
 }

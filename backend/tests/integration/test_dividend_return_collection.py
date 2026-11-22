@@ -116,6 +116,53 @@ def test_due_report_replays_archived_catalogue_and_pdf_without_network(env, monk
         '009051', '009052', '022925']
 
 
+def test_archive_replay_records_verified_partial_year_and_preserves_legacy_restore(env, monkeypatch):
+    from pam.backup.dividend_returns import validate_originals
+    from pam.market import dividend_return_collection as collector, dividend_return_scope, fund_return_parsers
+    from pam.market.dividend_return_models import DividendReturnObservation
+    from pam.market.dividend_return_store import publish
+    from pam.market.fund_return_models import FundReturnAttempt, FundReturnResult
+    from pam.market.fund_return_store import archive_evidence
+
+    class NoNetwork:
+        blocked = True
+
+    parent, period, published = '024630', '2025Y', '2026-03-30'
+    scope = full_catalog()
+    monkeypatch.setattr(collector, 'catalog', lambda: dict(
+        parents={parent: scope['parents'][parent]},
+        shares={code: r for code,r in scope['shares'].items() if r['parent_code']==parent}))
+    text = ('024630 024631 红利基金2025年年度报告 本报告期自2025年07月21日起至2025年12月31日止。'
+            '3.2.1基金份额净值增长率 A 阶段 过去三个月2.30%0.55%2.37%0.55%-0.07%0.00%'
+            'C 阶段 过去三个月2.15%0.55%2.37%0.55%-0.22%0.00%3.2.2累计净值')
+    captured, now = SLOT-timedelta(days=1), SLOT+timedelta(seconds=40)
+    monkeypatch.setattr(collector, 'selected_periods', lambda slot: (period,))
+    monkeypatch.setattr(collector, 'utc_now', lambda: now)
+    monkeypatch.setattr(collector, 'extract_report_pdf', lambda body: text)
+    monkeypatch.setattr(fund_return_parsers, 'extract_report_pdf', lambda body: text)
+    monkeypatch.setattr(dividend_return_scope, 'require_live_setting', lambda: None)
+    monkeypatch.setattr(dividend_return_scope, 'recheck_config', lambda: None)
+    detail = collector.DividendEIDRequest('detail', parent).url.replace('https://','http://',1)
+    doc = collector.DividendEIDRequest('document', parent, offset=1460824).url.replace('https://','http://',1)
+    html = f'<tr><td>{published}</td><td><a href="{doc}">红利基金2025年度报告</a></td></tr>'.encode()
+    archive_evidence(body=html,url=detail,captured_at=captured,store=env['store'],write_guard=lambda:None)
+    original = archive_evidence(body=b'%PDF-1.4 partial year',url=doc,captured_at=captured,
+                                store=env['store'],write_guard=lambda:None)
+    publish(dict(share_code='024631', parent_code=parent, share_class='C',currency='CNY',
+        index='H30269', period=period,status='PENDING',nav_return_pct=None,benchmark_return_pct=None,
+        reason='REPORT_TABLE_LAYOUT_UNSUPPORTED'), published, original, observed_at=SLOT)
+
+    values = dict(parents=(parent,),store=env['store'],guard=lambda:None,write_guard=lambda:None,transport=NoNetwork())
+    assert run_collection(slot=SLOT, **values)==dict(periods=[period],attempted=0,published=2,failed=0)
+    assert FundReturnResult.objects.get().status=='SUCCEEDED'
+    now += timedelta(hours=1)
+    assert run_collection(slot=SLOT+timedelta(hours=1), **values)['published']==0
+    assert FundReturnAttempt.objects.count()==1
+    rows={row.pk:row for row in DividendReturnObservation.objects.all()}
+    validate_originals({'market_dividendreturnobservation':rows},env['store'].read)
+    assert {r['reason'] for r in read(period,at=now) if r['parent_code']==parent}=={'REPORT_PERIOD_NOT_COVERED'}
+
+
 @pytest.mark.parametrize(('stage', 'reason', 'retry'), [
     ('自基金合同生效起至今', 'REPORT_PERIOD_NOT_COVERED', False),
     ('过去三周', 'REPORT_TABLE_LAYOUT_UNSUPPORTED', True),
