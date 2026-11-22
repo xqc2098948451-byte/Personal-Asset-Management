@@ -26,7 +26,15 @@
   "archive_compatibility": {
     "baseline_backup_roles_unchanged": true,
     "reader_first": "Old closure validation expects one account revision reference per cash event. A checkpoint with fewer references requires a reader upgrade before enabling the new writer.",
-    "new_format_candidate": "959d06941f5910472e34236af0aded4a6e83ae3f"
+    "new_format_candidate": "959d06941f5910472e34236af0aded4a6e83ae3f",
+    "published_sample_tests": {
+      "writer": "c5ce28da",
+      "live_reader_manifest": "2da11f3d63b90f598028b5513944b7059e8063c5a1e514fd7d5e7e7913fda2f6",
+      "R04": "old PERSONAL export and isolated restore passed; old calculation rejected the confirmed zero holding",
+      "R06": "old PERSONAL export rejected missing individual references; old calculation also rejected capture",
+      "R09": "old PERSONAL export and restore passed; recalculated rebalance manifest differed",
+      "R10": "old PERSONAL export and restore passed; recalculated financial manifest differed"
+    }
   },
   "database": {
     "accounts_0020_source": "849acdfaf4bef3aa8fbcf28247c2562f1f0a152e",
