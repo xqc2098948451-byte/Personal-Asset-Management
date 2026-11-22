@@ -108,8 +108,8 @@
     },
     {
       "id": "holdings",
-      "revision": 20,
-      "summary": "已验清仓零份额估值和归档债券排除。含新金融口径的发布需验证既有冻结记录重放。",
+      "revision": 21,
+      "summary": "归档债券筛选已上线；零份额估值已验，新写端须先升级备份读取器再发布。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -139,8 +139,8 @@
     },
     {
       "id": "finance",
-      "revision": 27,
-      "summary": "长流水按剩余容量保留必要锚点，旧版保持固定摘要；债券确认限估值日、时刻与代次。旧恢复端待更新。",
+      "revision": 28,
+      "summary": "混合长账本按剩余容量保留必要锚点，债券确认限估值日及代次。新读端 6 项重放通过，写端延后。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -204,8 +204,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 62,
-      "summary": "现金和偿债分别提示快照时效，校对过期撤下预算。前端 3a512293 已上线，17 个静态资源复验通过。",
+      "revision": 63,
+      "summary": "前端 3a512293 及快照服务 33f9a96c 已上线，17 个资源匹配；8 个业务和公共接口读回当前快照。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -255,8 +255,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 54,
-      "summary": "11/22 PG 日备因私有空间失败。新备份按北京日及同一分配续跑，跨时区已验；待备份窗口切换。",
+      "revision": 55,
+      "summary": "服务四角色及新解释器已读回，备份四角色保留。免迁移源新读端 6/6 隔离恢复重算通过。PG 日备仍待现行恢复点。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -308,8 +308,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 36,
-      "summary": "八角色分波回读可重建；PR 定向验证财务迁移、旧报告与恢复兼容，后续读取器和写入器有可追溯源。",
+      "revision": 37,
+      "summary": "GitHub 已登记静态与服务两波实际指纹。后续更新先回放台账、核对线上，分波测试并以独立读回登记。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -563,9 +563,9 @@
     "fingerprints_lf_sha256": {
       "backend": "8687ed0c5a9069be79283767cc60cf53b3a5b364a65b73e89be53f92801d0a57",
       "frontend": "a09a7829697bac2f65221c698012e231f4114056e5a869c5aba40da51d66d45a",
-      "tooling": "ea4acf87daa5d8ea880d3b3be6dabd019d35fa9acbbcc9f67b6549c8da920b7a",
+      "tooling": "4389fee4aa59ad691ec8ab31cc634364eb214d78d6f95fd6937baebe9d470111",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "c31090097e012df95564fc9a3ecbd3a6c238bc4a46f93786da72124f4ed7ccaa"
+      "references": "2bba5a4282133059cfb497f54c7fd7d59d69e5b2b4fd744b07e12870f334118f"
     }
   }
 }

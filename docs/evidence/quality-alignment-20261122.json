@@ -41,6 +41,11 @@
       "synthetic_cases": 6,
       "origin_and_restored_publication_digests": "MATCH_ALL",
       "reproduction": "ops/tests/frozen_capture_compat/verify.py"
+    },
+    "separate_offline_package_builds": {
+      "backup": "6cfa6f5fe5d653c41a17df40d7dcd8a85d93775dc9dffb583e29ef05cb24e7fe",
+      "subsequent_services": "5f17cd7ed7de35116e26edaec9eaf92d9c4fa3fe012677cf94885abfee0081e2",
+      "status": "built in operator workspace only; prepare again after another role changes"
     }
   },
   "database": {
@@ -96,7 +101,32 @@
       "/api/v1/overview/": "CURRENT",
       "/api/v1/system/health/": "STALE"
     },
-    "private_field_receipt_sha256": "7fe3c48ca2a640acca68b80796f50b066342af547dbca06bc3d19a8e499e64d8"
+    "private_field_receipt_sha256": "7fe3c48ca2a640acca68b80796f50b066342af547dbca06bc3d19a8e499e64d8",
+    "first_natural_job": {
+      "filter_after": "2026-11-22T10:19:37+08:00",
+      "runs": [
+        {
+          "count": 1,
+          "highest_fence": 148,
+          "job": "valuation-risk-refresh",
+          "last_finish": "2026-11-22T02:23:37.466984+00:00",
+          "status": "SUCCEEDED"
+        }
+      ],
+      "batches": [
+        {
+          "count": 1,
+          "job": "valuation-risk-refresh",
+          "last_commit": "2026-11-22T02:23:37.428909+00:00"
+        }
+      ],
+      "receipt_sha256": "2e2fd0107a7f2c56edc2f1151712c42fa71da580309a55bebac0d43a7025bd89"
+    },
+    "system_health_sample": {
+      "owner_status": 200,
+      "state": "STALE",
+      "reason": "DISPLAY_SAFETY_EVIDENCE_EXPIRED"
+    }
   },
   "review_status": {
     "R01": "role and static baselines published on independent GitHub branch",
