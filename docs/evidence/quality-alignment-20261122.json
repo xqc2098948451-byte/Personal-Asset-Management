@@ -35,7 +35,13 @@
       "R09": "old PERSONAL export and restore passed; recalculated rebalance manifest differed",
       "R10": "old PERSONAL export and restore passed; recalculated financial manifest differed"
     },
-    "reader_first_release_source": "24f14ace044b9ad737e704bdadd34a4c24498388"
+    "reader_first_release_source": "24f14ace044b9ad737e704bdadd34a4c24498388",
+    "candidate_reader_test": {
+      "source": "24f14ace044b9ad737e704bdadd34a4c24498388",
+      "synthetic_cases": 6,
+      "origin_and_restored_publication_digests": "MATCH_ALL",
+      "reproduction": "ops/tests/frozen_capture_compat/verify.py"
+    }
   },
   "database": {
     "accounts_0020_source": "849acdfaf4bef3aa8fbcf28247c2562f1f0a152e",
@@ -52,5 +58,62 @@
     "owner": "parallel backup workstream",
     "retry_fix": "7f5609b5"
   },
-  "release_workflow": "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
+  "release_workflow": "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
+  "service": {
+    "source": "33f9a96cf5316ff6192960d8940d1cd7f6208431",
+    "phase": "PUBLISHED_AND_READ_BACK",
+    "scheduler_entered_active_at": "2026-11-22T10:19:37+08:00",
+    "plan_sha256": "3fe2b6aea9994f80f10e09659f98c0aece036998c9df240e2025f37454739645",
+    "stage_sha256": "c9c47e91d388f087812f1c8a14cea50342da06007f5110db329f34204eda9284",
+    "roles": {
+      "display_snapshots": "bc0933c2f0d05305960975b85eba578bd388fefefb10150f72109136ddca1b50",
+      "intraday_reference": "31b105f8c6b47a9b0ebed58a1ea81c093df06d0df26ac64b53430c18ec2f5799",
+      "scheduler": "32e197753bab8995fb7d01bcbe50ffe96c6ff79a6bb6f227216cc2f1a3fb458c",
+      "web": "9151dd96d23e97e4d278f545f92de62319f9281d8aee0008ad468ec185dd2a5e"
+    },
+    "lease_generation": 148,
+    "previous_lease_generation": 147,
+    "independent_readback_utc": "2026-11-22T02:20:11.151897+00:00",
+    "certifi": "2026.11.20",
+    "affected_emSign_root_in_trust_store": false,
+    "normal_source_tls": {
+      "www.nyse.com": "TLSv1.3",
+      "www.sge.com.cn": "TLSv1.3"
+    },
+    "database": {
+      "guards": 691,
+      "migrations": 93
+    },
+    "ui_static_members": 17,
+    "read_api_state": {
+      "/api/v1/bonds/": "CURRENT",
+      "/api/v1/calendars/": "CURRENT",
+      "/api/v1/cash/": "CURRENT",
+      "/api/v1/equity/": "CURRENT",
+      "/api/v1/finance/coverage/": "CURRENT",
+      "/api/v1/gold/": "CURRENT",
+      "/api/v1/market-references/": "CURRENT",
+      "/api/v1/overview/": "CURRENT",
+      "/api/v1/system/health/": "STALE"
+    },
+    "private_field_receipt_sha256": "7fe3c48ca2a640acca68b80796f50b066342af547dbca06bc3d19a8e499e64d8"
+  },
+  "review_status": {
+    "R01": "role and static baselines published on independent GitHub branch",
+    "R02": "waiting for current backup and restore point",
+    "R03": "four service roles updated, backup-family roles retain prior interpreter",
+    "R04": "tested, pending reader-first wave",
+    "R05": "active in scheduler",
+    "R06": "tested, pending reader-first wave",
+    "R07": "frontend and snapshot service active",
+    "R08": "future-date prevention active; existing erroneous dates await accounts.0020",
+    "R09": "tested, pending reader-first wave",
+    "R10": "tested, pending reader-first wave",
+    "R11": "snapshot query reuse active",
+    "R12": "tested; backup owner controls rollout",
+    "R13": "tested on Linux; backup owner controls rollout",
+    "R14": "frontend and backend PR checks active",
+    "R15": "hash-locked PostgreSQL wheels in current service roles",
+    "R16": "frontend lock updated; deployed bundle built with the new lock"
+  }
 }

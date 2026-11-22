@@ -1,3 +1,5 @@
+> 2026-11-22 北京时间 10:19，试运行服务源 33f9a96c 已发布到 Web、调度、展示快照和盘中行情，租约 148。实际调度解释器 certifi 2026.11.20，官方来源 TLS 1.3 验证通过。备份相关四角色沿用原版本，数据库仍为 93 项迁移。后续免迁移源 24f14ace 的六个合成案例导出、隔离恢复和完整估值复算均通过。[现场与审查逐项状态](evidence/quality-alignment-20261122.json)
+
 > 2026-11-22 北京时间 10:02，前端 3a512293 已切换试运行。17 个静态资源逐字验证，公网存活接口 200、三个受保护入口匿名访问均 403。现役备份读取器需要逐条现金引用，长账本新格式按读端先行发布。0020 错日纠正在隔离 SQLite/PG16 通过；线上迁移等待新恢复点。[分波回执](evidence/quality-alignment-20261122.json) · [以后如何更新](implementation/ROLE-RELEASE-WORKFLOW.md)
 
 > 2026-11-22，北京时间。GitHub 独立分支提交 20ba6fb0 可从干净克隆复建 8 个服务角色或依赖包、15 个静态成员，共 2,748 件软件文件。候选采用原清单三方合并，分波登记实际回读。11 月 22 日日备因私有峰值容量拒绝；此前恢复点与本日恢复点分别核对。[后续更新与回退](implementation/ROLE-RELEASE-WORKFLOW.md) · [产品 CI 和依赖](evidence/dependencies-product-ci-20261122.json) · [定投核验](evidence/simulation-purchase-eligibility-20261122.json)
