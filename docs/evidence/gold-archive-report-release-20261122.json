@@ -1,0 +1,117 @@
+{
+  "period": "2026Q3",
+  "release": {
+    "backup": {
+      "source": "75b54394450e1ad90f2093eceb122362d76cdce9",
+      "release": "640e98f4ea586887",
+      "plan_sha256": "c1106c12e4beaa4e5d209b87b073eb3741037be8e4331a243e68f58178c34cb8",
+      "readback_sha256": "3234526aaa1706b4d809647fa87ebee6aa4d8483c3a778a459a9d566ee064e57",
+      "scheduler_lease_generation": 148
+    },
+    "service": {
+      "source": "75b54394450e1ad90f2093eceb122362d76cdce9",
+      "release": "2df03eee99ea7759",
+      "plan_sha256": "fb2dd1e77a8cd7ec4f395b82a8a7e5410fd88d5560a1c871741217b9421df3a6",
+      "readback_sha256": "6e85decbbd8ae96f25b1dff9cc6cc81728a0c4ca3e6e22d4a3afd217cce3feb3",
+      "scheduler_lease_generation": 149
+    },
+    "static": {
+      "source": "4490cbdff957d6f67e3c4ab63d03ab7b784eeed2",
+      "release": "b6fdde0f44394ce0",
+      "plan_sha256": "2750a34b7ceec19b96695992bddd04d845a54589d95a1bdc0771a42401459fe6",
+      "readback_sha256": "c7410893a6da8bc14ced3fbc08d5ebbbd1ab61499226717d4d8c3ed2f2212f61",
+      "scheduler_lease_generation": 149
+    }
+  },
+  "database": {
+    "observed_at": "2026-11-22T14:08:28+08:00",
+    "preview_sha256": "0893981bdcae850da26d9f5ecbba296937a1678d78afa5878df267e0ec09c5bb",
+    "returns_before": 32,
+    "returned_rows": 11,
+    "collection_attempts_before": 90,
+    "collection_attempts_after": 90,
+    "shares": [
+      {
+        "code": "009198",
+        "document": "1603205",
+        "report_deviation_pp": "0.14",
+        "au9999_relative_pp": "-0.13"
+      },
+      {
+        "code": "009504",
+        "document": "1611344",
+        "report_deviation_pp": "0.22",
+        "au9999_relative_pp": "0.10"
+      },
+      {
+        "code": "009505",
+        "document": "1611344",
+        "report_deviation_pp": "0.13",
+        "au9999_relative_pp": "0.01"
+      },
+      {
+        "code": "014661",
+        "document": "1601285",
+        "report_deviation_pp": "-0.10",
+        "au9999_relative_pp": "-0.06"
+      },
+      {
+        "code": "014662",
+        "document": "1601285",
+        "report_deviation_pp": "-0.20",
+        "au9999_relative_pp": "-0.16"
+      },
+      {
+        "code": "018543",
+        "document": "1602435",
+        "report_deviation_pp": "-0.77",
+        "au9999_relative_pp": "-1.41"
+      },
+      {
+        "code": "021740",
+        "document": "1603205",
+        "report_deviation_pp": "0.05",
+        "au9999_relative_pp": "-0.22"
+      },
+      {
+        "code": "027784",
+        "document": "1605188",
+        "report_deviation_pp": "-0.94",
+        "au9999_relative_pp": "-1.58"
+      },
+      {
+        "code": "160719",
+        "document": "1608524",
+        "report_deviation_pp": "-1.14",
+        "au9999_relative_pp": "-1.78"
+      },
+      {
+        "code": "164701",
+        "document": "1602435",
+        "report_deviation_pp": "-0.67",
+        "au9999_relative_pp": "-1.31"
+      },
+      {
+        "code": "320013",
+        "document": "1605188",
+        "report_deviation_pp": "-0.88",
+        "au9999_relative_pp": "-1.52"
+      }
+    ]
+  },
+  "display": {
+    "snapshot_at": "2026-11-22T14:10:04+08:00",
+    "available_shares": 43,
+    "browser_confirmed_shares": 11,
+    "served_script": "assets/index-C5BFZ9Ml.js",
+    "viewport_width": 695,
+    "report_original_links": 0
+  },
+  "verification": {
+    "archived_replay_rows": 145,
+    "latest_backend_targeted_tests": 6,
+    "frontend_unit_tests": 19,
+    "frontend_browser_tests": 2,
+    "baseline_monitor_test_failure_reproduced": true
+  }
+}
