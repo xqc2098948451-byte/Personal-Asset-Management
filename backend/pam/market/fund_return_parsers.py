@@ -63,7 +63,57 @@ def parse_report_catalogue(parent, body, observed_on, *, allowed_parents=None):
     return sorted(found.values(),key=lambda r:(r['period'],r['publication_date'],r['instance_id']))
 
 
-def parse_domestic_report(parent, period, text, *, shares=None, include_benchmark=False):
+_CHINESE_DATE = r'(20[0-9]{2})年([0-9]{1,2})月([0-9]{1,2})日'
+
+
+def _date_parts(parts):
+    try:
+        return date(*map(int, parts))
+    except ValueError:
+        return None
+
+
+def _annual_coverage_exclusions(parent, text, body_codes, expected, bounds):
+    """Accept affirmative evidence of a shorter period independently of the numeric table."""
+    first, last = date.fromisoformat(bounds['start']), date.fromisoformat(bounds['end'])
+    codes = {code for code, _ in expected.values()}
+    declared = set()
+    for m in re.finditer(r'本报告期(?:自|为|从)' + _CHINESE_DATE
+                         + r'(?:\(基金合同生效日\))?起至(?:(20[0-9]{2})年)?([0-9]{1,2})月([0-9]{1,2})日止', text[:2500]):
+        start = _date_parts(m.groups()[:3])
+        end = _date_parts((m[4] or m[1], m[5], m[6]))
+        declared.add((start, end))
+    if len(declared) == 1:
+        start, end = next(iter(declared))
+        if start is not None and first < start <= last and end == last:
+            return codes & body_codes
+
+    if all('3.2基金净值表现(转型'+side+')' in text for side in ('前', '后')):
+        transitions = {_date_parts(m.groups()) for m in re.finditer(r'本基金转型日期为' + _CHINESE_DATE, text)}
+        if len(transitions) == 1:
+            transition = next(iter(transitions))
+            if transition is not None and first < transition <= last:
+                return codes & body_codes
+
+    excluded = set()
+    for m in re.finditer(r'本基金自'+_CHINESE_DATE+r'(?:新增|增加)([ACDEFIY])类基金份额(?:类别)?', text):
+        started = _date_parts(m.groups()[:3])
+        if started is not None and first < started <= last and m[4] in expected:
+            code = expected[m[4]][0]
+            if code in body_codes:
+                excluded.add(code)
+
+    rosters = {m[1] for m in re.finditer(r'下属分级基金的交易代码((?:[0-9]{6}){1,12})'
+                                        r'报告期末下属分级基金的份额总额', text)}
+    if len(rosters) == 1:
+        roster = set(re.findall(r'[0-9]{6}', next(iter(rosters))))
+        if parent in roster and roster <= body_codes:
+            excluded.update(codes - body_codes - roster)
+    return excluded
+
+
+def parse_domestic_report(parent, period, text, *, shares=None, include_benchmark=False,
+                          legacy_annual_coverage=False):
     bounds = period_bounds(period); normalized = normalize_report_title_years(compact(text))
     body_codes = set(re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', unicodedata.normalize('NFKC',text)))
     scope = share_scope() if shares is None else shares
@@ -81,6 +131,8 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
         identified = re.search(year+r'年?第?['+q+cn+r']季度报告',normalized[:2500])
         stage = '过去三个月'
     if not identified: raise ValueError('FUND_RETURN_BODY_PERIOD')
+    exclusions = (_annual_coverage_exclusions(parent, normalized, body_codes, expected, bounds)
+                  if bounds['kind'] == 'ANNUAL' and include_benchmark and not legacy_annual_coverage else set())
     percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?%)'
     row_re = re.compile(r'(过去(?:三个(?:月)?|六个月|一年|三年|五年|十年)|自基金合同生效起至今)'+percent*6)
     spans = []
@@ -88,8 +140,9 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
         end = normalized.find(start[1]+'.2',start.end())
         if end >= 0 and row_re.search(normalized[start.start():end]):
             spans.append(normalized[start.start():end])
-    if len(spans) != 1: raise ValueError('FUND_RETURN_SECTION_NOT_UNIQUE')
-    section = spans[0]
+    if len(spans) != 1 and not {code for code, _ in expected.values()} <= exclusions:
+        raise ValueError('FUND_RETURN_SECTION_NOT_UNIQUE')
+    section = spans[0] if len(spans) == 1 else ''
     if bounds['kind'] == 'QUARTERLY':
         # PDF page headers can split the stage label itself ("过去三个" / "月").
         # Remove only a bounded, same-period report header between those parts.
@@ -121,11 +174,17 @@ def parse_domestic_report(parent, period, text, *, shares=None, include_benchmar
         unparsed.add(expected[current_class][0])
     rows=[]
     for share_class,(code,identity) in expected.items():
-        available = len(matches.get(code,[]))==1
+        available = len(matches.get(code,[]))==1 and code not in exclusions
+        if available:
+            reason = None
+        elif code in exclusions or (not matches.get(code) and code in identified & inception and code not in unparsed):
+            reason = 'REPORT_PERIOD_NOT_COVERED'
+        else:
+            reason = 'AMBIGUOUS_REPORT_TABLE' if matches.get(code) else 'REPORT_TABLE_LAYOUT_UNSUPPORTED'
         row=dict(share_code=code,share_class=share_class,parent_code=parent,index=identity['target_index'],
             currency='CNY',period=period,status='AVAILABLE' if available else 'PENDING',
             nav_return_pct=matches[code][0][0] if available else None,
-            reason=None if available else ('REPORT_PERIOD_NOT_COVERED' if code in identified & inception and code not in unparsed else 'REPORT_TABLE_LAYOUT_UNSUPPORTED') if not matches.get(code) else 'AMBIGUOUS_REPORT_TABLE')
+            reason=reason)
         if include_benchmark:
             row['benchmark_return_pct']=matches[code][0][1] if available else None
         rows.append(row)
