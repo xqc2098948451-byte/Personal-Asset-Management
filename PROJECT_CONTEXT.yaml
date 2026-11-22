@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 94,
-      "summary": "新增估值明确申购提示等级，监控复核公告、日历及债券组合口径。",
+      "revision": 95,
+      "summary": "第157代估值已按证据发布申购分级，公告采集覆盖另行核验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -259,8 +259,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 71,
-      "summary": "现役备份读取器回放本批28条新旧红利年报记录。",
+      "revision": 72,
+      "summary": "登记申购风险提示调度发布及现役版本回读。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -567,11 +567,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "6dae789c15900c15174b2e373dde2342c603d69231e4d71e9b50cbd37edebfbd",
+      "backend": "f0a7b6daca26b04f4d78ae68797b190fbf506d069c00c7fc4c2c31a86fb722af",
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
-      "tooling": "1a2f38418fd72d497f1ee8f711eccb81e906903b1ec3b892dd411111fbf1d8c8",
+      "tooling": "b3ad797f9830ef4aa5e8f072c8f3f04e78475ba91d0826d43ab68293a1070142",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "d1c256942cb5e5560c25c503a6fa57b303072815c1575dc26a721d0f4ffa0723"
+      "references": "87bb4b6fb4461b2648ea4f88c24e2f9d07068d1fe10a04b819ab8e2afc6b843a"
     }
   }
 }
