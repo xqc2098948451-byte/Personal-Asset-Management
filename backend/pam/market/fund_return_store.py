@@ -52,13 +52,17 @@ def source_kind(url):
                         continue
                     if request.query==u.query:return label
     if u.scheme=='https' and u.hostname=='www.csindex.com.cn' and u.path=='/csindex-home/perf/index-perf':
-        from .dividend_benchmarks import approved_codes
+        from .dividend_benchmarks import HUAZHENG_CODE, approved_codes
         q=parse_qs(u.query,strict_parsing=True)
         if (set(q)=={'indexCode','startDate','endDate'} and all(len(v)==1 for v in q.values())
-                and q['indexCode'][0]in approved_codes()):
+                and q['indexCode'][0] != HUAZHENG_CODE and q['indexCode'][0] in approved_codes()):
             start=datetime.strptime(q['startDate'][0],'%Y%m%d').date()
             end=datetime.strptime(q['endDate'][0],'%Y%m%d').date()
             if 0<=(end-start).days<=380:return 'DIVIDEND_BENCHMARK'
+    if u.scheme == 'https' and u.hostname == 'idmt.chindices.com':
+        from .dividend_benchmarks import HUAZHENG_ARCHIVE, HUAZHENG_CODE, approved_codes, huazheng_interval
+        if (url == HUAZHENG_ARCHIVE or huazheng_interval(url) is not None) and HUAZHENG_CODE in approved_codes():
+            return 'DIVIDEND_BENCHMARK'
     raise ValueError('FUND_RETURN_SOURCE')
 
 

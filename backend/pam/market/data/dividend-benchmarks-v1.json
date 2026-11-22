@@ -29,17 +29,20 @@
       "name": "上证红利全收益指数",
       "index_code": "000015",
       "index_name": "上证红利",
-      "currency": null,
+      "currency": "CNY",
       "return_type": "GROSS_TOTAL_RETURN",
       "provider": "CSI/SSE",
-      "status": "PENDING",
-      "reason": "BENCHMARK_CURRENCY_PENDING",
-      "collector_ready": false,
+      "status": "AVAILABLE",
+      "reason": null,
+      "collector_ready": true,
       "identity_status": "VERIFIED_OFFICIAL",
-      "currency_status": "PENDING_EXPLICIT_CURRENCY_METADATA",
-      "source_url": "https://oss-ch.csindex.com.cn/static/html/csindex/public/uploads/indices/detail/files/zh_CN/950347_Index_Methodology_cn.pdf",
-      "source_date": "2024-11",
-      "verified_name_aliases": []
+      "currency_status": "VERIFIED_OFFICIAL",
+      "source_url": "https://www.csindex.com.cn/csindex-home/indexInfo/index-basic-info/H00015",
+      "source_date": "2026-11-22",
+      "verified_name_aliases": [
+        "SSE Dividend TRI",
+        "红利收益"
+      ]
     },
     "000821": {
       "code": "H00821",
@@ -382,21 +385,23 @@
       "verified_name_aliases": []
     },
     "HUAZHENG": {
-      "code": null,
+      "code": "T95082",
       "name": "华证龙头红利50全收益指数",
       "index_code": "HUAZHENG",
       "index_name": "华证龙头红利50",
-      "currency": null,
+      "currency": "CNY",
       "return_type": "GROSS_TOTAL_RETURN",
       "provider": "Sino-Securities Index",
-      "status": "PENDING",
-      "reason": "BENCHMARK_IDENTITY_PENDING",
-      "collector_ready": false,
-      "identity_status": "PENDING_EXACT_TOTAL_RETURN_IDENTIFIER",
-      "currency_status": "PENDING_EXPLICIT_CURRENCY_METADATA",
-      "source_url": "https://www.chindices.com/attach/%E8%82%A1%E6%81%AF%E4%B8%8E%E8%B4%A8%E9%87%8F%E5%B9%B6%E9%87%8D%E2%80%94%E2%80%94%E5%8D%8E%E8%AF%81%E9%BE%99%E5%A4%B4%E7%BA%A2%E5%88%A950.pdf",
-      "source_date": "2024-05-28",
-      "verified_name_aliases": []
+      "status": "AVAILABLE",
+      "reason": null,
+      "collector_ready": true,
+      "identity_status": "VERIFIED_OFFICIAL",
+      "currency_status": "VERIFIED_OFFICIAL",
+      "source_url": "https://idmt.chindices.com/idmt-backend/api/index/detail/indexBaseInfo?indexCode=T95082",
+      "source_date": "2026-11-22",
+      "verified_name_aliases": [
+        "龙头红利50全收益"
+      ]
     },
     "CCX": {
       "code": "489016",

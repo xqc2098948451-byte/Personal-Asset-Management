@@ -12,7 +12,8 @@ import tempfile
 
 import environment as ve
 import build_support
-from model import ROLES, WAVES, digest, fingerprint, member_name, packed, pin_role, prepare_role, require
+from model import (DIVIDEND_BENCHMARK_RESOURCE, ROLES, WAVES, digest, fingerprint,
+                   member_name, packed, pin_role, prepare_role, require, validate_patch)
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -37,7 +38,8 @@ def files_changed(lib, base, source):
     for row in rows:
         status, path = row.split('\t')
         name = member_name(path.removeprefix('backend/pam/'))
-        require(status in ('A', 'M') and name.endswith('.py') and '/migrations/' not in name,
+        require((status == 'M' and name == DIVIDEND_BENCHMARK_RESOURCE)
+                or (status in ('A', 'M') and name.endswith('.py') and '/migrations/' not in name),
                 'REVIEW_SCHEMA_RESOURCE_OR_DELETE_' + name)
         result[name] = status
     return result
@@ -142,7 +144,7 @@ def build_roles(lib, baseline, live, changes, placements, wave, base, source, re
                 raise ValueError('MERGE_CONFLICT ' + role + '/' + member + ' <- ' + path) from error
             if merged == before:
                 continue
-            compile(merged, name, 'exec')
+            validate_patch(name, merged)
             key = 'patch/' + digest(merged)
             data[key] = merged
             require(member not in edits, 'DUPLICATE_PATCH')

@@ -46,7 +46,7 @@ def _report_complete(row):
     return row['status'] == 'AVAILABLE' or row['reason'] == 'REPORT_PERIOD_NOT_COVERED'
 
 
-def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
+def run_collection(*, slot, parents, store, guard, write_guard, transport=None, request_budget=None):
     from .dividend_return_scope import require_live_setting, recheck_config
     from .fund_return_models import FundReturnAttempt, FundReturnResult, FundReturnEvidence
 
@@ -91,7 +91,7 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None):
             if saved is not None and saved.body.availability == 'PRESENT':
                 saved.clean(); store.read(saved.body_id)
                 return saved
-        if archive_only:
+        if archive_only or request_budget is not None and totals['attempted'] >= request_budget:
             return None
         key = 'dividend-report/' + request.code + '/' + request.kind + '/' + sha256(url.encode()).hexdigest()
         def claim():

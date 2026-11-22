@@ -10,6 +10,7 @@ ROLES = ('backup_dependency', 'backup', 'backup_finish', 'monitor', 'web',
 SERVICE = frozenset(('web', 'scheduler', 'display_snapshots', 'intraday_reference'))
 BACKUP = frozenset(ROLES) - SERVICE
 WAVES = {'service': SERVICE, 'backup': BACKUP, 'static': frozenset(), 'all': frozenset(ROLES)}
+DIVIDEND_BENCHMARK_RESOURCE = 'market/data/dividend-benchmarks-v1.json'
 
 
 def require(condition, code):
@@ -27,6 +28,20 @@ def packed(obj):
 
 def fingerprint(raw):
     return {'sha256': digest(raw), 'size': len(raw)}
+
+
+def validate_patch(name, raw):
+    if name == DIVIDEND_BENCHMARK_RESOURCE:
+        require(0 < len(raw) <= 24 * 1024, 'DIVIDEND_METADATA_SIZE')
+        data = json.loads(raw)
+        require(type(data) is dict and set(data) == {
+            'schema_version', 'purpose', 'common_index', 'history_endpoint', 'mappings'}
+            and data['schema_version'] == 1 and data['common_index'] == '000922'
+            and type(data['mappings']) is dict and '000922' in data['mappings'],
+            'DIVIDEND_METADATA_SHAPE')
+        return
+    require(name.endswith('.py') and '/migrations/' not in name, 'NON_CODE_PATCH')
+    compile(raw, name, 'exec')
 
 
 def member_name(name):
@@ -68,8 +83,8 @@ def prepare_role(role, previous, manifest, files, changes, release, dependency=N
         member_name(key)
         require('/' in key or (key != entry and not key.endswith('runtime.py')), 'LOADER_PATCH')
         require(expected == (fingerprint(files[key]) if key in files else None), 'PATCH_PREIMAGE')
-        require(key.endswith('.py') and '/migrations/' not in key, 'NON_CODE_PATCH')
-        compile(raw, key, 'exec')
+        require(key != DIVIDEND_BENCHMARK_RESOURCE or key in files, 'DIVIDEND_METADATA_PREIMAGE')
+        validate_patch(key, raw)
         if key not in files:
             additions.append(key)
         files[key] = raw

@@ -64,7 +64,29 @@ def test_security_or_error_response_stops_source_without_retry(status, mime, bod
     request = BenchmarkRequest('H00922', '2026Q3')
     with pytest.raises((ValueError, httpx.HTTPError)):
         reader.get(request, guard=lambda: None)
-    assert reader.blocked is True
+    assert reader.is_blocked(request)
     with pytest.raises(ValueError):
         reader.get(request, guard=lambda: None)
     assert len(calls) == 1
+
+
+def test_huazheng_post_is_exact_anonymous_and_isolated_from_csi_failure():
+    from pam.market.dividend_benchmark_collection import BenchmarkHTTP, BenchmarkRequest
+
+    calls = []
+    def respond(request):
+        calls.append(request)
+        if request.url.host == 'www.csindex.com.cn':
+            return httpx.Response(503, json={})
+        return httpx.Response(200, json={})
+
+    reader = BenchmarkHTTP(('2026Q3',), transport=httpx.MockTransport(respond),
+        resolve_host=lambda host: ['8.8.8.8'])
+    csi = BenchmarkRequest('H00015', '2026Q3')
+    hz = BenchmarkRequest('T95082', '2026Q3')
+    with pytest.raises(httpx.HTTPError):
+        reader.get(csi, guard=lambda: None)
+    assert reader.is_blocked(csi) and not reader.is_blocked(hz)
+    reader.get(hz, guard=lambda: None)
+    assert [(r.method, str(r.url)) for r in calls] == [('GET', csi.url), ('POST', hz.url)]
+    assert not calls[1].content and 'authorization' not in calls[1].headers and 'cookie' not in calls[1].headers

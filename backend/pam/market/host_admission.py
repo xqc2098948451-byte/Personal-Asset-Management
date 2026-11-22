@@ -16,7 +16,7 @@ def _key(host):
         allowed|={'workplace.vanguard.com','personal1.vanguard.com','www.invesco.com','www.safe.gov.cn'}
     from . import dividend_return_scope
     if dividend_return_scope.enabled() and worker is not None and worker[0]=='dividend-returns':
-        allowed|={'www.csindex.com.cn'}
+        allowed|={'www.csindex.com.cn','idmt.chindices.com'}
     from . import calendar_scope
     if calendar_scope.enabled() and worker is not None and worker[0]=='calendar':
         from pam.jobs import weekly_fund_policy as weekly

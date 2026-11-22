@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 86,
-      "summary": "红利优先重放已核验归档；入库 89 条年报及 33 条指数记录。黄金补齐 3 条年报。",
+      "revision": 87,
+      "summary": "接入 H00015 与 T95082 人民币全收益基准，独立节流并保留原作业窗口。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -258,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 62,
-      "summary": "红利分批封签重放。现场读端复验年报 92 条、指数 36 条。",
+      "revision": 63,
+      "summary": "增量发布校验红利基准元数据的唯一允许路径及角色前像。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -313,8 +313,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 39,
-      "summary": "索引复核红利年报、中证端点和黄金历史份额原件。",
+      "revision": 40,
+      "summary": "索引记录红利两条官方全收益基准及发布与自然采集的证据入口。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -566,11 +566,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "adaf594404e920b3ee63f5ed0a42066c683456e2d983e57a2f4c0230b3e36652",
+      "backend": "b76a18dae815152a519d8a0e262698146b082537d392956a5dd2191047eedf5d",
       "frontend": "2825166a912e042869b3df72b7a5fdfc44dc0090f7310bdd0639387e9bb508a2",
-      "tooling": "cbafe2fdd57b106b260b90ed4a9acd68d98c5118686a0c55f9ad1f94d06b1f91",
+      "tooling": "a9a8eae1e3a1641df9d530097a22f721e6c653e0816a99ce72e264a0edc30445",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "a19b03ad0c3953ce0e07195a09aaddc8562dc4cced61bd0b422983b4aa9914d9"
+      "references": "a6d97db75ed94abb0df6a0e722b0248e6c67677355a630eb59116969ec108e29"
     }
   }
 }

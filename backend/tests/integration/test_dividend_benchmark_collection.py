@@ -1,10 +1,11 @@
 """Offline official TR history publishes replayable, deduplicated benchmark evidence."""
 from datetime import datetime, timedelta, timezone
+import json
 from pathlib import Path
 
 from pam.market.http import PublicResponse
 from tests.collector.test_retention_foundation import env, market_template
-from tests.unit.test_dividend_benchmarks import official_quarter_body
+from tests.unit.test_dividend_benchmarks import huazheng_history, official_quarter_body
 
 
 SLOT = datetime(2026, 11, 7, 10, tzinfo=timezone.utc)
@@ -35,7 +36,7 @@ def test_official_history_archives_and_publishes_once_per_slot(env, monkeypatch)
     values = dict(slot=SLOT, periods=('2026Q3',), store=env['store'], guard=lambda: run_short_write(lambda: None),
                   write_guard=lambda: None, transport=Reader())
     result = collector.run_collection(**values)
-    assert result == dict(attempted=1, published=1, failed=0, pending=6)
+    assert result == dict(attempted=1, published=1, failed=0, pending=4)
     stored = latest_revision('BENCHMARK', 'H00922:2026Q3', SLOT + timedelta(minutes=1))
     assert stored.payload['return_pct'] == '11.1585168793406779676802560097754605764'
     assert stored.evidence.request_url.endswith(
@@ -43,7 +44,7 @@ def test_official_history_archives_and_publishes_once_per_slot(env, monkeypatch)
     assert reparse(stored.payload, env['store'].read(stored.evidence.body_id),
                    SLOT.date()) == stored.payload
     replay = collector.run_collection(**values)
-    assert replay == dict(attempted=0, published=0, failed=0, pending=6)
+    assert replay == dict(attempted=0, published=0, failed=0, pending=4)
     assert (FundReturnAttempt.objects.count(), FundReturnResult.objects.count(),
             DividendDataRevision.objects.filter(kind='BENCHMARK').count()) == (1, 1, 1)
 
@@ -58,7 +59,7 @@ def test_failed_identity_consumes_persistent_slot_without_publishing(env, monkey
     wrong = official_quarter_body().replace(b'"H00922"', b'"000922"')
     values = dict(slot=SLOT, periods=('2026Q3',), store=env['store'], guard=lambda: None,
                   write_guard=lambda: None, transport=Reader(wrong))
-    assert collector.run_collection(**values) == dict(attempted=1, published=0, failed=1, pending=6)
+    assert collector.run_collection(**values) == dict(attempted=1, published=0, failed=1, pending=4)
     assert collector.run_collection(**values)['attempted'] == 0
     assert DividendDataRevision.objects.filter(kind='BENCHMARK').count() == 0
     assert FundReturnAttempt.objects.count() == 1
@@ -81,7 +82,7 @@ def test_quarter_and_annual_targets_are_checked_in_the_same_round(env, monkeypat
     monkeypatch.setattr(collector, 'utc_now', lambda: SLOT + timedelta(seconds=30))
     result = collector.run_collection(slot=SLOT, periods=('2026Q3', '2025Y'),
         store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=BothPeriods())
-    assert result == dict(attempted=2, published=2, failed=0, pending=12)
+    assert result == dict(attempted=2, published=2, failed=0, pending=8)
     assert latest_revision('BENCHMARK', 'H00922:2025Y', SLOT + timedelta(minutes=1)).payload[
         'return_pct'] == '3.7625887878744218882821617416110766926'
     assert latest_revision('BENCHMARK', 'H00922:2026Q3', SLOT + timedelta(minutes=1)) is not None
@@ -111,3 +112,31 @@ def test_pending_benchmark_replays_retained_original_even_when_host_is_blocked(e
     assert row is not None and row.evidence_id == evidence.id
     assert row.payload['base_date'] == '2026-06-30'
     assert not FundReturnAttempt.objects.exists()
+
+
+def test_huazheng_revalidates_original_and_preserves_one_revision_for_equal_levels(env, monkeypatch):
+    from pam.backup.dividend_data import validate_originals
+    from pam.market import dividend_benchmark_collection as collector
+    from pam.market.dividend_data_models import DividendDataRevision
+    from pam.market.fund_return_models import FundReturnResult
+
+    class HuazhengReader:
+        def get(self, request, *, guard):
+            guard()
+            data = json.loads(huazheng_history())
+            data['requestId'] = slot.isoformat()
+            return PublicResponse(json.dumps(data).encode(), {'content-type': 'application/json'},
+                                  request.url, slot + timedelta(seconds=30))
+
+    monkeypatch.setattr(collector, 'approved_codes', lambda: ('T95082',))
+    monkeypatch.setattr(collector, 'utc_now', lambda: slot + timedelta(seconds=30))
+    for hour, published in ((0, 1), (1, 0)):
+        slot = SLOT + timedelta(hours=hour)
+        result = collector.run_collection(slot=slot, periods=('2026Q3',), store=env['store'],
+            guard=lambda: None, write_guard=lambda: None, transport=HuazhengReader())
+        assert (result['attempted'], result['published'], result['failed']) == (1, published, 0)
+    row = DividendDataRevision.objects.get(key='T95082:2026Q3')
+    assert row.payload['base_value'] == '7139.41'
+    validate_originals({'market_dividenddatarevision': {row.pk: row}}, env['store'].read)
+    assert list(FundReturnResult.objects.order_by('completed_at').values_list('status', flat=True)) == [
+        'SUCCEEDED', 'UNCHANGED']

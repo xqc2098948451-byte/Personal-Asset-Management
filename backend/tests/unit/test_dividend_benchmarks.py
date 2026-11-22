@@ -162,7 +162,7 @@ def test_mapping_keeps_unknown_identity_currency_and_history_pending():
     assert len(mappings()) == 24
     assert benchmark_for('931231', 'TRACKED_TOTAL_RETURN')['code'] == '931231CNY01'
     assert benchmark_for('SP100', 'COMMON_TOTAL_RETURN')['code'] == 'H00922'
-    for index in ('000015', 'SP100', 'SPOP', 'SPLV50', 'HUAZHENG', 'CCX'):
+    for index in ('SP100', 'SPOP', 'SPLV50', 'CCX'):
         value = benchmark_for(index, 'TRACKED_TOTAL_RETURN')
         assert value['status'] == 'PENDING' and value['reason']
         assert not value['collector_ready']
@@ -172,6 +172,53 @@ def test_mapping_keeps_unknown_identity_currency_and_history_pending():
     assert benchmark_for('unconfigured', 'COMMON_TOTAL_RETURN') is None
     with pytest.raises(ValueError):
         benchmark_for('000922', 'PRICE_RETURN')
+
+
+def test_admitted_two_official_tracking_series():
+    from pam.market.dividend_benchmarks import benchmark_for, history_url
+
+    for index, code in [('000015', 'H00015'), ('HUAZHENG', 'T95082')]:
+        item = benchmark_for(index, 'TRACKED_TOTAL_RETURN')
+        assert (item['code'], item['currency'], item['collector_ready']) == (code, 'CNY', True)
+    assert 'indexCode=H00015' in history_url('H00015', '2026Q3')
+    assert history_url('T95082', '2025Y') == (
+        'https://idmt.chindices.com/idmt-backend/api/index/detail/indexMovement'
+        '?indexCode=995082&startTime=20241217&endTime=20251231&displayReturnIndex=true')
+
+
+def huazheng_history(labels=None, points=None):
+    return json.dumps({'code': 200, 'msg': 'SUCCESS', 'data': {
+        'legend': labels or ['995082 龙头红利50', '999006 华证全指', 'T95082 龙头红利50全收益'],
+        'xaxis': ['20260630', '20260930'],
+        'seriesLine': [[500, 999], [89, 90], points or [7139.41, 7595.05]],
+        'hasReturnIndex': True,
+    }}, ensure_ascii=False).encode()
+
+
+def test_huazheng_uses_exact_chart_series_for_roundtrip_and_archived_full_range():
+    from pam.market.dividend_benchmarks import HUAZHENG_ENDPOINT, history_url, parse_history, reparse
+
+    body = huazheng_history()
+    for url in (history_url('T95082', '2026Q3'),
+                HUAZHENG_ENDPOINT+'?indexCode=995082&startTime=&endTime=&displayReturnIndex=true'):
+        payload = parse_history(body, code='T95082', period='2026Q3',
+                                observed_on=date(2026, 11, 22), request_url=url)
+        assert (payload['base_value'], payload['end_value']) == ('7139.41', '7595.05')
+        assert reparse(payload, body, date(2026, 11, 22), request_url=url) == payload
+
+
+@pytest.mark.parametrize('labels, points', [
+    (['995082 龙头红利50', '999006 华证全指', 'T95082 龙头红利50'], None),
+    (['995082 龙头红利50', 'T95082 龙头红利50全收益', 'T95082 龙头红利50全收益'], None),
+    (['995082 龙头红利50', '999006 华证全指', 'T95082 龙头红利50全收益'], [7139.41]),
+    (['995082 龙头红利50', '999006 华证全指', 'T95082 龙头红利50全收益'], [7139.41, None]),
+])
+def test_huazheng_rejects_wrong_or_incomplete_series(labels, points):
+    from pam.market.dividend_benchmarks import history_url, parse_history
+
+    with pytest.raises(ValueError):
+        parse_history(huazheng_history(labels, points), code='T95082', period='2026Q3',
+                      observed_on=date(2026, 11, 22), request_url=history_url('T95082', '2026Q3'))
 
 
 def test_metadata_integrity_survives_checkout_line_endings(monkeypatch):
