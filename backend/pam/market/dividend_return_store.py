@@ -144,7 +144,7 @@ def read(period, *, at):
 
 def build_comparisons(period, mode, *, at):
     """Read persisted reports and CNY TR endpoints, never the fund's mixed column 3."""
-    from .dividend_benchmarks import MODES, benchmark_for
+    from .dividend_benchmarks import HUAZHENG_CODE, MODES, benchmark_for, huazheng_official_urls
     from .dividend_data_models import DividendDataRevision
     require_utc(at)
     if mode not in MODES:
@@ -154,6 +154,9 @@ def build_comparisons(period, mode, *, at):
     for entry in DividendDataRevision.objects.filter(kind__in=('BENCHMARK', 'PROFILE'),
             observed_at__lte=at).select_related('evidence__body').order_by('-observed_at', '-id'):
         target = benchmarks if entry.kind == 'BENCHMARK' else profiles
+        if (entry.kind == 'BENCHMARK' and entry.payload['code'] == HUAZHENG_CODE
+                and entry.evidence.request_url not in huazheng_official_urls(entry.payload['period'])):
+            continue
         if entry.key not in target:
             entry.clean()
             target[entry.key] = entry

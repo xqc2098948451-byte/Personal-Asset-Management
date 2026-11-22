@@ -99,6 +99,11 @@ def validate_revision(row):
 def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=lambda: None, _commit=None):
     from pam.core.transactions import run_short_write
     from .dividend_data_models import DividendDataRevision
+    from .dividend_benchmarks import HUAZHENG_CODE, huazheng_official_urls
+
+    if (kind == 'BENCHMARK' and payload['code'] == HUAZHENG_CODE
+            and evidence.request_url not in huazheng_official_urls(payload['period'])):
+        raise ValueError('DIVIDEND_BENCHMARK_ORIGINAL_BASE')
     fields = dict(kind=kind, key=key, payload=payload, evidence=evidence,
         payload_hash=revision_hash(kind, key, payload, evidence), observed_at=observed_at)
     DividendDataRevision(**fields).clean()
@@ -114,8 +119,11 @@ def publish_revision(kind, key, payload, evidence, *, observed_at, write_guard=l
 
 def latest_revision(kind, key, at):
     from .dividend_data_models import DividendDataRevision
+    from .dividend_benchmarks import HUAZHENG_CODE, huazheng_official_urls
     require_utc(at)
     rows = DividendDataRevision.objects.filter(kind=kind, key=key, observed_at__lte=at).select_related('evidence__body')
+    if kind == 'BENCHMARK' and key.startswith(HUAZHENG_CODE + ':'):
+        rows = rows.filter(evidence__request_url__in=huazheng_official_urls(key.partition(':')[2]))
     # Product summaries use publication order, not arrival order.
     ordering = ('-payload__publication_date', '-observed_at', '-id') if kind == 'FEE' else ('-observed_at', '-id')
     row = rows.order_by(*ordering).first()
