@@ -4,6 +4,8 @@ import base64
 import hashlib
 import json
 import lzma
+import os
+import tempfile
 from pathlib import Path, PurePosixPath
 import re
 import zipfile
@@ -52,6 +54,7 @@ def import_record(base, record):
         html = raw(ui['members']['index.html']).decode()
         current = {'index.html', *re.findall(r'(?:src|href)="/(assets/[\w.-]+)"', html)}
         require(current <= ui['members'].keys(), 'UI_ENTRY')
+        require(re.fullmatch(r'[0-9a-f]{40}', ui['source_commit']), 'UI_SOURCE_COMMIT')
         base.ui = {**ui, 'current': sorted(current)}
     require(set(record['blobs']) <= used, 'UNREFERENCED_RELEASE_BLOB')
     base.contents.update(available)
@@ -126,7 +129,11 @@ def record_release(base, candidate, inventory, rollback=False):
                 and after_ui == inventory['ui'], 'LIVE_UI')
         ui = None
         if before_ui != after_ui:
-            ui = {'release': PurePosixPath(after_ui['root']).name, 'members': after_ui['members']}
+            previous_source = plan['coord_before']['frontend']['frontend_source_commit']
+            expected_parent = plan['source'] if rollback else previous_source
+            require(base.ui['source_commit'] == expected_parent, 'UI_HISTORY_SOURCE_PARENT')
+            ui = {'release': PurePosixPath(after_ui['root']).name, 'members': after_ui['members'],
+                  'source_commit': previous_source if rollback else plan['source']}
             if not rollback:
                 for name, key in plan['ui'].items():
                     save(rb.checked(member(key), ui['members'][name], name))
@@ -154,8 +161,15 @@ def main():
         HISTORY.mkdir(exist_ok=True)
         seq = len(list(HISTORY.glob('*.json.xz'))) + 1
         target = HISTORY / f'{seq:05d}-{rb.digest(body)}.json.xz'
-        with target.open('xb') as out:
-            out.write(lzma.compress(body))
+        fd, temp = tempfile.mkstemp(dir=HISTORY)
+        try:
+            with os.fdopen(fd, 'wb') as out:
+                out.write(lzma.compress(body))
+                out.flush()
+                os.fsync(out.fileno())
+            os.link(temp, target)
+        finally:
+            os.unlink(temp)
     print(json.dumps(seals(base), indent=2))
 
 

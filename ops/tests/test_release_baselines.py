@@ -60,3 +60,35 @@ class ReleaseHistoryTest(unittest.TestCase):
             (path/'rollback.json').write_bytes(packed({**receipt,'roles':{'web':previous['roles']['web']}}))
             ledger.import_record(base,ledger.record_release(base,path,previous,rollback=True))
             self.assertEqual(ledger.seals(base),intermediate)
+
+    def test_static_promote_then_rollback_restores_source_for_next_prepare(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            base = ledger.current(root)
+            installed = base.ui.copy()
+            original = {'root': '/trial/releases/' + installed['release'], 'members': installed['members']}
+            html = b'<main>test</main>'
+            members = dict(installed['members'], **{'index.html': fingerprint(html)})
+            target = {'root': '/trial/releases/ui-test', 'members': members}
+            roles = {name: {'root': '/trial/releases/' + data['release'], 'sha256': data['manifest_sha256']}
+                     for name, data in base.index['roles'].items()}
+            initial = {'roles': roles, 'ui': original, 'protection': {}, 'caddy': {'sha256': '9'*64}}
+            final = {**initial, 'ui': target}
+            body = io.BytesIO()
+            with zipfile.ZipFile(body, 'w') as archive:
+                archive.writestr('web/index.html', html)
+            plan = {'source': 'a'*40, 'before': initial, 'targets': {}, 'ui': {'index.html': 'web/index.html'},
+                    'coord_before': {'frontend': {'frontend_source_commit': installed['source_commit']}},
+                    'payload': {'bytes': fingerprint(body.getvalue()), 'members': {'web/index.html': fingerprint(html)}}}
+            seal = digest(packed(plan))
+            candidate = root / seal
+            candidate.mkdir()
+            (candidate / 'plan.json').write_bytes(packed(plan))
+            (candidate / 'payload.zip').write_bytes(body.getvalue())
+            (candidate / 'staged.json').write_bytes(packed({'roles': {}, 'ui': target, 'plan_sha256': seal}))
+            for reverse, live in ((False, final), (True, initial)):
+                receipt = {'https': 'alive', 'caddy_sha256': '9'*64, 'ui': live['ui'], 'roles': {}}
+                (candidate / ('rollback.json' if reverse else 'apply.json')).write_bytes(packed(receipt))
+                ledger.import_record(base, ledger.record_release(base, candidate, live, rollback=reverse))
+                expected = installed['source_commit'] if reverse else plan['source']
+                self.assertEqual(base.ui['source_commit'], expected)
