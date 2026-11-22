@@ -39,35 +39,84 @@ NON_CASH_ANCHORS = ('SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN', 'RECONCILE_INV
 CASHFLOW_TAIL = 64
 
 
-def cashflow_checkpoint(snapshot):
+def cashflow_checkpoint(snapshot, *, tail_count=None):
     from .models import json_text
     from .context import digest
     events = snapshot['events']
-    if len(events) <= CASHFLOW_TAIL:
+    variable_tail = tail_count is not None
+    if not variable_tail:
+        tail_count = CASHFLOW_TAIL
+    if type(tail_count) is not int or not 0 <= tail_count <= CASHFLOW_TAIL:
+        raise ValueError('Invalid cashflow checkpoint tail')
+    if len(events) <= tail_count:
         return None
-    prefix = events[:-CASHFLOW_TAIL]
+    prefix = events[:len(events) - tail_count]
     cutoff = prefix[-1]['as_of_date']
     state = project_cashflow({'schema_version': snapshot['schema_version'], 'events': prefix}, date.fromisoformat(cutoff))
-    return {'schema': 'cashflow-prefix-v1', 'prefix_count': len(prefix), 'as_of': cutoff,
+    marker = {'schema': 'cashflow-prefix-v1', 'prefix_count': len(prefix), 'as_of': cutoff,
             'last_id': prefix[-1]['id'], 'sha256': digest(json_text(prefix)),
             'balance_minor': None if state['balance'] is None else int(state['balance'] * 100),
             'pending_minor': None if state['pending_investment'] is None else int(state['pending_investment'] * 100)}
+    if variable_tail:
+        marker.update(schema='cashflow-prefix-v2', tail_count=tail_count)
+    return marker
+
+
+def cashflow_anchors(events, projection):
+    anchors = set()
+    cash = next((r for r in reversed(events) if r['kind'] not in NON_CASH_ANCHORS), None)
+    if cash:
+        anchors.add(cash['id'])
+    if projection['pending_simulation_ids']:
+        anchors.add(projection['pending_simulation_ids'][-1])
+    return anchors
+
+
+def retained_cash_rows(events, start, anchors):
+    return [row for row in events[:start] if row['id'] in anchors] + events[start:]
+
+
+def capture_cashflow_evidence(snapshot, valuation_date, capacity):
+    events = snapshot['events']
+    if len(events) <= min(CASHFLOW_TAIL, capacity):
+        return None, events
+    if not events:
+        raise ValueError('ACCOUNT_REVISION_CAPACITY_EXCEEDED')
+    anchors = cashflow_anchors(events, project_cashflow(snapshot, valuation_date))
+    if len(events) > CASHFLOW_TAIL:
+        start = len(events) - CASHFLOW_TAIL
+        rows = retained_cash_rows(events, start, anchors | {events[start - 1]['id']})
+        if len(rows) <= capacity:
+            return cashflow_checkpoint(snapshot), rows
+    # The complete immutable prefix is hash-bound. Preserve the identities used by
+    # the cash and pending positions, then fit as much recent detail as possible.
+    if len(anchors) > capacity:
+        raise ValueError('CASHFLOW_CONTEXT_ANCHORS_EXCEED_CAPACITY')
+    retained = set(anchors)
+    tail_count = 0
+    for row in reversed(events[-CASHFLOW_TAIL:]):
+        if row['id'] not in retained and len(retained) >= capacity:
+            break
+        retained.add(row['id'])
+        tail_count += 1
+    return (cashflow_checkpoint(snapshot, tail_count=tail_count),
+            retained_cash_rows(events, len(events) - tail_count, anchors))
 
 
 def cashflow_evidence(snapshot, checkpoint, projection):
     events = snapshot['events']
     if checkpoint is None:
         return events, snapshot
-    if checkpoint != cashflow_checkpoint(snapshot):
+    variable_tail = checkpoint.get('schema') == 'cashflow-prefix-v2'
+    expected = (cashflow_checkpoint(snapshot, tail_count=checkpoint.get('tail_count'))
+                if variable_tail else cashflow_checkpoint(snapshot))
+    if checkpoint != expected:
         raise ValueError('Cashflow checkpoint differs from captured ledger')
     start = checkpoint['prefix_count']
-    anchors = {checkpoint['last_id']}
-    cash = next((r for r in reversed(events) if r['kind'] not in NON_CASH_ANCHORS), None)
-    if cash:
-        anchors.add(cash['id'])
-    if projection['pending_simulation_ids']:
-        anchors.add(projection['pending_simulation_ids'][-1])
-    rows = [row for row in events[:start] if row['id'] in anchors] + events[start:]
+    anchors = cashflow_anchors(events, projection)
+    if not variable_tail:
+        anchors.add(checkpoint['last_id'])
+    rows = retained_cash_rows(events, start, anchors)
     return rows, {'schema_version': snapshot['schema_version'], 'checkpoint': checkpoint, 'events': rows}
 
 

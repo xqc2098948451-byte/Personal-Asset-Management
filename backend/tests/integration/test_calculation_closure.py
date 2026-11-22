@@ -264,7 +264,10 @@ def test_archived_settlements_keep_cash_ready_and_replay_without_orm(
                 validate_personal_closure(altered)
 
 
-def test_long_cash_ledger_captures_and_publishes_bounded_references(publication_env):
+@pytest.mark.parametrize('ref_limit', [1024, 12])
+def test_long_cash_ledger_captures_and_publishes_bounded_references(publication_env, monkeypatch, ref_limit):
+    from pam.calculation import inputs
+    monkeypatch.setattr(inputs, 'MAX_REFERENCES', ref_limit)
     from pam.accounts.models import CashflowEvent
     from pam.core.transactions import read_generation, run_short_write
     from pam.core.models import SystemState
@@ -282,6 +285,9 @@ def test_long_cash_ledger_captures_and_publishes_bounded_references(publication_
     manifest = json.loads(captured.manifest)
     assert len(manifest['cashflow']['events']) == 1025
     assert manifest['cashflow_checkpoint']['prefix_count'] > 900
+    if ref_limit == 12:
+        assert manifest['cashflow_checkpoint']['schema'] == 'cashflow-prefix-v2'
+        assert len(json.loads(captured.context_manifest)['account_revision_refs']) <= ref_limit
     assert len(json.loads(captured.context_manifest)['account_revision_refs']) < 150
     computed = calculate(captured)
     assert dict(computed.metrics)['cashflow.balance'].value == Decimal('1025')

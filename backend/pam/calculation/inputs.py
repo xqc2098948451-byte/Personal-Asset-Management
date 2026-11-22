@@ -19,7 +19,7 @@ from pam.market.models import (Observation, BondQuoteSide, BondInstrumentRevisio
 from pam.market.retention import pin_inputs, declare_window, release_pin_group
 from pam.strategy.models import StrategyVersion
 from pam.strategy.service import configuration
-from .context import CalculationContext, TechnicalConventions, digest
+from .context import MAX_REFERENCES, CalculationContext, TechnicalConventions, digest
 from .models import InputCapture, CaptureClosure, CurrentAssessment, ValuationRun, ExactReplayEvidence, json_text
 from .fund_summary import POLICY as FUND_SUMMARY_POLICY
 
@@ -455,22 +455,19 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         if policy_manifest['fund_summary_policy']:
             revisions += tuple(EntityRef('account_confirmation', UUID(item['id']), 1)
                 for item in confirmations if item['module'] in ('equity', 'gold'))
-        if calculation_closure_enabled:
-            from .closure_inputs import cashflow_checkpoint, cashflow_evidence
-            from pam.accounts.cashflow import project_cashflow
-            book = policy_manifest['cashflow']
-            evidence = book['events']
-            checkpoint = cashflow_checkpoint(book)
-            if checkpoint:
-                policy_manifest['cashflow_checkpoint'] = checkpoint
-                evidence, _ = cashflow_evidence(book, checkpoint, project_cashflow(book, valuation_date))
-            revisions += tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1) for row in evidence)
         if financial_state_enabled and policy_manifest['financial_state']:
             revisions += (RevisionRef('financial_state_revision',UUID(policy_manifest['financial_state']['id']),1),)
         # WU011 explicitly includes market convention revisions in the revision
         # vector. The separate manifest preserves their true market classification.
         revisions += tuple(RevisionRef('bond_instrument_revision', UUID(l['identity']), 1)
             for l in leaves if l['model'] == 'bond_instrument_revision')
+        if calculation_closure_enabled:
+            from .closure_inputs import capture_cashflow_evidence
+            checkpoint, evidence = capture_cashflow_evidence(policy_manifest['cashflow'], valuation_date,
+                                                             MAX_REFERENCES - len(revisions))
+            if checkpoint:
+                policy_manifest['cashflow_checkpoint'] = checkpoint
+            revisions += tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1) for row in evidence)
         captured_status = 'CONFLICT' if any(l['conflicted'] for l in leaves) else data_status
         if captured_status == 'CONFLICT' and data_status_reason is not None:
             policy_manifest['data_status_reason'] = 'UNRESOLVED_CONFLICT'
