@@ -62,7 +62,7 @@ defineExpose({ refresh: resource.refresh })
         <tbody><template v-for="row in visible" :key="row.code"><tr><th scope="row">{{ row.name }}<small>{{ row.code }}</small><small>{{ row.share_class === 'BASE' ? '未分级' : row.share_class + '类' }} / 人民币</small><small v-if="row.identity_reason">{{ goldReason(row.identity_reason) }}</small></th>
           <td>{{ row.manager ?? '管理公司待采集' }}<small>{{ current.groups.find(g => g.key === row.group)?.name }}</small></td>
           <td class="numeric">{{ number(row.fees?.comprehensive_rate ?? null, '%') }}<small>{{ goldReason(row.fee_reason) }}</small></td>
-          <td class="numeric">{{ number(row.comparison.report.deviation_pp, '个百分点') }}<small v-if="row.comparison.report.reason">{{ goldReason(row.comparison.report.reason) }}</small><small v-if="row.comparison.report.benchmark_changed">期间基准变更</small><a v-if="row.comparison.report.source" :href="row.comparison.report.source.url" target="_blank" rel="noopener noreferrer">报告原文</a></td>
+          <td class="numeric">{{ number(row.comparison.report.deviation_pp, '个百分点') }}<small v-if="row.comparison.report.reason">{{ goldReason(row.comparison.report.reason) }}</small><small v-if="row.comparison.report.benchmark_changed">期间基准变更</small></td>
           <td class="numeric">{{ number(row.comparison.common.deviation_pp, '个百分点') }}<small v-if="row.comparison.common.reason">{{ goldReason(row.comparison.common.reason) }}</small></td></tr>
         </template><tr v-if="!visible.length"><td colspan="5">没有符合条件的基金。</td></tr></tbody>
       </table></div>
@@ -72,6 +72,5 @@ defineExpose({ refresh: resource.refresh })
 </template>
 <style scoped>
 .gold-pool-table .numeric small{white-space:normal;overflow-wrap:anywhere}
-.gold-pool-table .numeric a{display:block}
 .gold-filters{display:flex;align-items:end;flex-wrap:wrap;gap:16px;margin:20px 0}.gold-filters label{display:grid;gap:6px;font-size:.875rem;color:var(--pam-muted)}.gold-filters select{max-width:310px}.gold-groups{display:flex;gap:6px;flex-wrap:wrap}.gold-groups [aria-pressed=true]{background:var(--pam-accent);color:white}.gold-pool-table{width:100%;min-width:900px;table-layout:fixed}.gold-pool-table th,.gold-pool-table td{padding:16px;vertical-align:top;overflow-wrap:anywhere}.gold-pool-table th:first-child{width:25%}.gold-pool-table small{display:block;font-size:.8rem;font-weight:400;color:var(--pam-muted);margin:5px 0}.gold-pool-table .numeric{text-align:right;font-variant-numeric:tabular-nums}.gold-pool-table thead button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit}.gold-pool-table tbody th button{margin-top:8px}.gold-fee-detail{background:var(--pam-bg)}.gold-fee-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.8rem}.gold-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0;font-size:.8rem;color:var(--pam-muted)}.gold-pager>div{display:flex;gap:12px;align-items:center}@media(max-width:640px){.gold-filters label,.gold-filters input,.gold-filters select{width:100%;max-width:100%}.gold-pager>div{width:100%;justify-content:space-between}}
 </style>
