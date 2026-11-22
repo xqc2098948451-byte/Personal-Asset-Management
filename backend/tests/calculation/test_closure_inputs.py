@@ -96,7 +96,7 @@ def test_closing_reference_rejects_unknown_dates_even_before_the_close_cutoff(mo
 
 
 def test_cash_checkpoint_commits_prefix_values_and_keeps_old_pending_anchor():
-    from pam.calculation.closure_inputs import cashflow_checkpoint, cashflow_evidence
+    from pam.calculation.closure_inputs import cashflow_checkpoint, cashflow_evidence, cashflow_inputs
     from pam.accounts.cashflow import project_cashflow
     events = [event(600, 'BASELINE', 10000), event(601, 'SIMULATION_PLAN', 2000),
               event(602, 'SIMULATED_INVESTMENT', 2000)]
@@ -108,6 +108,51 @@ def test_cash_checkpoint_commits_prefix_values_and_keeps_old_pending_anchor():
     assert marker['balance_minor'] == 8000 + 100 * (marker['prefix_count'] - 3)
     evidence, _ = cashflow_evidence(book, marker, projected)
     assert events[2]['id'] in {r['id'] for r in evidence}
+    # Frozen v1 capture from before variable-size tails.
+    _, _, metrics = cashflow_inputs(setup_context(evidence), book, (), checkpoint=marker)
+    assert metrics['cashflow.balance'].input_hash == '64592401fdd03c534eedf5dc47328c1bb27fc8f77dcb1870462f6849350ebac4'
+    assert metrics['cashflow.pending_investment'].input_hash == '2d794af12e26d2bc3178985a3d0ac9e301b6d5cd2814a7ca577668b57e145704'
     events[0]['amount_minor'] += 1
     with pytest.raises(ValueError, match='checkpoint differs'):
         cashflow_evidence(book, marker, projected)
+
+
+@pytest.mark.parametrize('other_count,expected_tail', [(960, 64), (1018, 6), (1023, 1)])
+def test_many_other_account_revisions_leave_only_the_available_tail(other_count, expected_tail):
+    from pam.calculation.closure_inputs import capture_cashflow_evidence, cashflow_inputs
+    events = [event(1, 'BASELINE', 100)] + [event(i, 'INCOME', 100) for i in range(2, 66)]
+    book = {'schema_version': 'cashflow-v1', 'events': events}
+    others = tuple(ref('holding_revision', i + 20000) for i in range(other_count))
+    marker, evidence = capture_cashflow_evidence(book, DAY, 1024 - len(others))
+    ctx = context(account_revision_refs=others + setup_context(evidence).account_revision_refs)
+    assert marker['schema'] == 'cashflow-prefix-v2' and marker['tail_count'] == expected_tail
+    assert len(ctx.account_revision_refs) == 1024
+    _, _, metrics = cashflow_inputs(ctx, book, (), checkpoint=marker)
+    assert metrics['cashflow.balance'].value == D('65')
+
+
+def test_full_prefix_retains_distinct_cash_and_pending_anchors_and_refuses_insufficient_capacity():
+    from pam.calculation.closure_inputs import capture_cashflow_evidence, cashflow_inputs, cashflow_evidence
+    from pam.accounts.cashflow import project_cashflow
+    events = [event(600, 'BASELINE', 10000), event(601, 'SIMULATION_PLAN', 2000),
+              event(602, 'SIMULATED_INVESTMENT', 2000), event(603, 'SIMULATION_PLAN', 2100)]
+    book = {'schema_version': 'cashflow-v1', 'events': events}
+    marker, evidence = capture_cashflow_evidence(book, DAY, 2)
+    assert marker['tail_count'] == 0 and marker['prefix_count'] == len(events)
+    assert evidence == [events[0], events[2]]
+    _, _, metrics = cashflow_inputs(setup_context(evidence), book, (), checkpoint=marker)
+    assert metrics['cashflow.balance'].value == D('80')
+    assert metrics['cashflow.pending_investment'].value == D('20')
+    with pytest.raises(ValueError, match='checkpoint differs'):
+        cashflow_evidence(book, {**marker, 'tail_count': 1}, project_cashflow(book, DAY))
+    with pytest.raises(ValueError, match='ANCHORS_EXCEED_CAPACITY'):
+        capture_cashflow_evidence(book, DAY, 1)
+
+
+def test_plan_only_cash_history_can_be_frozen_without_a_position_anchor():
+    from pam.calculation.closure_inputs import capture_cashflow_evidence, cashflow_inputs
+    book = {'schema_version': 'cashflow-v1', 'events': [event(601, 'SIMULATION_PLAN', 2000)]}
+    marker, evidence = capture_cashflow_evidence(book, DAY, 0)
+    assert marker['prefix_count'] == 1 and marker['tail_count'] == 0 and evidence == []
+    positions, _, metrics = cashflow_inputs(context(), book, (), checkpoint=marker)
+    assert not positions and metrics['cashflow.balance'].value is None
