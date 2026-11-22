@@ -61,6 +61,21 @@ def history_url(code, period):
         endDate=date.fromisoformat(bounds['end']).strftime('%Y%m%d')))
 
 
+def history_request_start(url, code, period):
+    """Verify an original request covers the period without changing its URL."""
+    _ready(code)
+    bounds = period_bounds(period)
+    base, end = date.fromisoformat(bounds['base']), date.fromisoformat(bounds['end'])
+    prefix = f'{ENDPOINT}?indexCode={code}&startDate='
+    match = re.fullmatch(re.escape(prefix) + r'([0-9]{8})&endDate=' + end.strftime('%Y%m%d'), url)
+    if match is None:
+        raise ValueError('DIVIDEND_BENCHMARK_REQUEST_PERIOD')
+    start = date.fromisoformat(match[1])
+    if start > base or (end - start).days > 380:
+        raise ValueError('DIVIDEND_BENCHMARK_REQUEST_PERIOD')
+    return start
+
+
 def _unique_object(pairs):
     result = {}
     for key, value in pairs:
@@ -100,12 +115,13 @@ def _total_return_name(row, spec):
                or n in spec['verified_name_aliases'] for n in names)
 
 
-def parse_history(body, *, code, period, observed_on):
+def parse_history(body, *, code, period, observed_on, request_url=None):
     """Calculate complete natural-quarter/year returns from exact official TR levels."""
     spec = _ready(code)
     bounds = period_bounds(period)
     base, end = date.fromisoformat(bounds['base']), date.fromisoformat(bounds['end'])
     lower = base - timedelta(days=14)
+    request_start = lower if request_url is None else history_request_start(request_url, code, period)
     if type(observed_on) is not date or end >= observed_on:
         raise ValueError('DIVIDEND_BENCHMARK_PERIOD_INCOMPLETE')
     if type(body) is not bytes or not 0 < len(body) <= MAX_BYTES:
@@ -130,13 +146,13 @@ def parse_history(body, *, code, period, observed_on):
             day = date(int(day[:4]), int(day[4:6]), int(day[6:]))
         except ValueError as exc:
             raise ValueError('DIVIDEND_BENCHMARK_DATE') from exc
-        if not lower <= day <= end:
+        if not request_start <= day <= end:
             raise ValueError('DIVIDEND_BENCHMARK_RESPONSE_BOUNDS')
         value = _level(row.get('close'))
         if day in values and values[day] != value:
             raise ValueError('DIVIDEND_BENCHMARK_CONFLICTING_DATE')
         values[day] = value
-    prior = [day for day in values if day <= base]
+    prior = [day for day in values if lower <= day <= base]
     if not prior:
         raise ValueError('DIVIDEND_BENCHMARK_BASE_MISSING')
     first, last = max(prior), max(values)
@@ -151,9 +167,9 @@ def parse_history(body, *, code, period, observed_on):
         return_pct=number_text(result))
 
 
-def reparse(payload, body, observed_on):
+def reparse(payload, body, observed_on, *, request_url=None):
     result = parse_history(body, code=payload['code'], period=payload['period'],
-                           observed_on=observed_on)
+                           observed_on=observed_on, request_url=request_url)
     if result != payload:
         raise ValueError('DIVIDEND_BENCHMARK_REPLAY_MISMATCH')
     return result

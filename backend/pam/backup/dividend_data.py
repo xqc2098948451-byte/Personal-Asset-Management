@@ -49,7 +49,7 @@ def validate_originals(objects, read_body):
                     expected = parse_fee(row.key, extract_report_pdf(body), row=row.payload['catalog_row'],
                         body_sha256=evidence.body_id, legacy=version is None, parser_version=version)
             elif row.kind == 'BENCHMARK':
-                expected = reparse(row.payload, body, observed_on=observed_on)
+                expected = reparse(row.payload, body, observed_on=observed_on, request_url=evidence.request_url)
             else:
                 raise ValueError('Unknown dividend revision kind')
             if expected != row.payload:

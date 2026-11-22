@@ -23,6 +23,13 @@ def compact(text):
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC', text)).replace('−','-').replace('－','-')
 
 
+def normalize_report_title_years(text):
+    """Read Chinese and mixed decimal digits only in printed report years."""
+    digits = str.maketrans('〇零○一二三四五六七八九', '000123456789')
+    return re.sub(r'((?:[0-9〇零○一二三四五六七八九][ \t]*){4})(?=年\s*(?:年度报告|第?\s*[一二三四1-4]\s*季度报告))',
+                  lambda match: compact(match[1]).translate(digits), text)
+
+
 def parse_report_catalogue(parent, body, observed_on, *, allowed_parents=None):
     permitted = ({r['parent_code'] for r in share_scope().values()} if allowed_parents is None
                  else set(allowed_parents))
@@ -57,7 +64,7 @@ def parse_report_catalogue(parent, body, observed_on, *, allowed_parents=None):
 
 
 def parse_domestic_report(parent, period, text, *, shares=None, include_benchmark=False):
-    bounds = period_bounds(period); normalized = compact(text)
+    bounds = period_bounds(period); normalized = normalize_report_title_years(compact(text))
     body_codes = set(re.findall(r'(?<![0-9])[0-9]{6}(?![0-9])', unicodedata.normalize('NFKC',text)))
     scope = share_scope() if shares is None else shares
     expected = {row['share_class']: (code,row) for code,row in scope.items() if row['parent_code']==parent}

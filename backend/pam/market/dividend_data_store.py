@@ -71,17 +71,17 @@ def validate_revision(row):
         if (p['comprehensive_rate'] is None) != (p['reason'] is not None):
             raise ValueError('DIVIDEND_FEE_REASON')
     elif row.kind == 'BENCHMARK':
-        from .dividend_benchmarks import approved_codes, history_url
+        from .dividend_benchmarks import approved_codes, history_request_start
         from .fund_return_contracts import period_bounds, decimal, number_text
         bounds = period_bounds(p['period'])
         if (kind != 'DIVIDEND_BENCHMARK' or p['code'] not in approved_codes()
                 or row.key != p['code'] + ':' + p['period']
-                or p['currency'] != 'CNY' or p['return_type'] != 'GROSS_TOTAL_RETURN'
-                or row.evidence.request_url != history_url(p['code'], p['period'])):
+                or p['currency'] != 'CNY' or p['return_type'] != 'GROSS_TOTAL_RETURN'):
             raise ValueError('DIVIDEND_BENCHMARK_IDENTITY')
+        request_start = history_request_start(row.evidence.request_url, p['code'], p['period'])
         for actual, limit in ((p['base_date'], bounds['base']), (p['end_date'], bounds['end'])):
-            days = (date.fromisoformat(limit) - date.fromisoformat(actual)).days
-            if not 0 <= days <= 14 or date.fromisoformat(limit) > row.observed_at.date():
+            day, boundary = date.fromisoformat(actual), date.fromisoformat(limit)
+            if day < request_start or not 0 <= (boundary - day).days <= 14 or boundary > row.observed_at.date():
                 raise ValueError('DIVIDEND_BENCHMARK_ENDPOINT')
         first = decimal(p['base_value'], lower=Decimal('0.0000000001'), upper=Decimal('1e12'))
         last = decimal(p['end_value'], lower=Decimal('0.0000000001'), upper=Decimal('1e12'))

@@ -111,6 +111,37 @@ def test_wider_response_than_fixed_request_is_rejected():
                       observed_on=date(2026, 11, 7))
 
 
+@pytest.mark.parametrize(('file', 'period', 'start', 'end', 'base'), [
+    (FIXTURE, '2026Q3', '20251231', '20260930', '2026-06-30'),
+    (FIXTURE.with_name('dividend-h00922-official-2025.json'), '2025Y', '20241231', '20251231', '2024-12-31'),
+])
+def test_keeps_actual_archive_request_and_replays_the_exact_period(file, period, start, end, base):
+    from pam.market.dividend_benchmarks import ENDPOINT, parse_history, reparse
+
+    url = f'{ENDPOINT}?indexCode=H00922&startDate={start}&endDate={end}'
+    captured_on = date(2026, 11, 7)
+    payload = parse_history(file.read_bytes(), code='H00922', period=period,
+                            observed_on=captured_on, request_url=url)
+    assert payload['base_date'] == base
+    assert payload['end_date'] == date.fromisoformat(end).isoformat()
+    assert reparse(payload, file.read_bytes(), captured_on, request_url=url) == payload
+
+
+@pytest.mark.parametrize(('code', 'start', 'end'), [
+    ('000922', '20251231', '20260930'),
+    ('H00922', '20260701', '20260930'),
+    ('H00922', '20251231', '20261001'),
+    ('H00922', '20260102', '20260930'),  # The saved response starts before this request.
+])
+def test_archive_replay_rejects_wrong_source_identity_or_response_bounds(code, start, end):
+    from pam.market.dividend_benchmarks import ENDPOINT, parse_history
+
+    url = f'{ENDPOINT}?indexCode={code}&startDate={start}&endDate={end}'
+    with pytest.raises(ValueError):
+        parse_history(FIXTURE.read_bytes(), code='H00922', period='2026Q3',
+                      observed_on=date(2026, 11, 7), request_url=url)
+
+
 def test_decimal_json_levels_and_identical_duplicates_are_exact():
     from pam.market.dividend_benchmarks import parse_history, reparse
 

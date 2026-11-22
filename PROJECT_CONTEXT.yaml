@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 84,
-      "summary": "黄金三季报归档补录11份额已入库。申购沿原排期，定投切换待备份读端。",
+      "revision": 85,
+      "summary": "红利报告及全收益按原区间复验，黄金三季报补录 11 份额。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -206,8 +206,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 65,
-      "summary": "黄金基金池已上线移除报告原文链接，季度43份额可比，新增11份额双列浏览器回读通过。",
+      "revision": 66,
+      "summary": "红利基金池说明报告与指数待核验原因，黄金已移除报告原文链接。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -257,8 +257,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 60,
-      "summary": "黄金备份读端先行，145条回放通过。日备待恢复点，登录留存首轮删117条。",
+      "revision": 61,
+      "summary": "红利指数按原始 URL 重放，黄金和红利补录保留原件。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -312,8 +312,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 37,
-      "summary": "GitHub 已登记静态与服务两波实际指纹。后续更新先回放台账、核对线上，分波测试并以独立读回登记。",
+      "revision": 38,
+      "summary": "索引复核纳入红利报告端点与费率证据，部署仍按角色清单和现场回读登记。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -565,11 +565,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "ede8684a4301d326e7044e7057feb911fd1db80b45e1fbcb02734f349961b288",
-      "frontend": "f89b0ca18132f35d291c1ba2b88fb4f6b1c21f41b8d842da69d4ab5bb4e88cfb",
-      "tooling": "a02ca38efe3b7e77addcfadf380080114e0459d337eb4252f39816959cea627d",
+      "backend": "8916d1997048d1407bb8f868ab2eaf1726a26cf5b5324f90d6c6f4437116c6ad",
+      "frontend": "48b63ef51224d820c7d9fe1702a926babee08cb738146b4c7f7313fbeff30c10",
+      "tooling": "2831718f9f145680c7226c6f009e5889c68150ea5c61585b598f036d92c4a62b",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "b3928f5faa48e8ba56051f6f535a2048ab19a1631c11e33d773628cb160518d2"
+      "references": "89997fdf4db21195f9ab75d277ac5c549859e15d308b8293f40a6e61315c5c52"
     }
   }
 }
