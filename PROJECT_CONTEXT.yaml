@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 88,
-      "summary": "华证固定原始基期，旧区间归一化证据保留回放，现值只读官方基期。",
+      "revision": 89,
+      "summary": "H00015、T95082 四条两期指数基准已回放入库并通过自然复核。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -570,7 +570,7 @@
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
       "tooling": "253706fef3b85785362a73b6812020dcb5778e853d5ccebb990604800f72e4fd",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "f03c03761b2001721942f3abf53d106f3b4aa55793186db8f070754da87b3dfb"
+      "references": "95496b3818e6addc8f7d66b511bf3bbbb6e96b022ec494dc5750448c9f65c17a"
     }
   }
 }
