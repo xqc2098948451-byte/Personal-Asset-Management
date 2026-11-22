@@ -481,17 +481,18 @@ def test_weekly_existing_pair_does_not_add_personal_and_retains_receipt(runtime_
     assert Path(worker_argv('weekly')[-1]).as_posix().endswith('/data/trial-exercise/keys/wu042-test-identity.txt')
     assert BackupRecord.objects.count() == count
     assert checked['last_encrypted_check']['personal_restore_id']
-    monkeypatch.setattr(b.timezone, 'now', lambda: datetime(2099, 1, 2, tzinfo=timezone.utc))
+    tomorrow = datetime.fromisoformat(checked['completed_at']) + timedelta(days=1)
+    monkeypatch.setattr(b.timezone, 'now', lambda: tomorrow)
     daily = b.run_trial_backup_v2(p)
     assert daily['current']['encrypted_check'] is None
     assert daily['last_encrypted_check'] == checked['last_encrypted_check']
     assert not Path(checked['last_encrypted_check']['combined_target']).exists()
     assert identity.read_bytes() == b'OFFLINE-TEST-IDENTITY'
     from pam.config.trial_backup_status import read_backup_status
-    monitor = read_backup_status(p, now=datetime.now(timezone.utc))
+    monitor = read_backup_status(p, now=tomorrow)
     assert monitor['daily_status'] == 'CURRENT'
     assert monitor['restore_status'] == 'VERIFIED'
-    later = read_backup_status(p, now=datetime.now(timezone.utc) + timedelta(days=8))
+    later = read_backup_status(p, now=tomorrow + timedelta(days=8))
     assert later['restore_status'] == 'OVERDUE_IDENTITY_REQUIRED'
 
 
