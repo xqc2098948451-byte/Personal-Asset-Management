@@ -8,6 +8,7 @@ import { createOverviewTrend } from '../features/overview/trend'
 import { showMinor } from '../features/finance/contracts'
 import ChartPanel from '../components/ChartPanel.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
+import SnapshotWarning from '../features/read/SnapshotWarning.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { goalData, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
 import type { Envelope, Finding, Goal } from '../features/read/contracts'
@@ -23,22 +24,26 @@ const client = props.transport ?? api
 const page = useResource(async () => {
   const overview = readEnvelope(await client.request('/api/v1/overview/'), 'asset-read-v1', overviewData)
   let goal: Envelope<Goal> | null, goalProblem = '', denominator: boolean | null = null, denominatorProblem = '', coverage: ReturnType<typeof repaymentCoverage> | null = null
+  const snapshots = [{ label: '总览估值与风险', snapshot: overview.snapshot }]
   const results = await Promise.allSettled([client.request('/api/v1/goals/'), client.request('/api/v1/cash/'), client.request('/api/v1/finance/coverage/')])
   try { if (results[0].status === 'rejected') throw results[0].reason
     goal = readEnvelope(results[0].value, 'risk-goal-read-v1', goalData); sameRun(overview, goal)
+    snapshots.push({ label: '长期目标', snapshot: goal.snapshot ?? null })
   } catch (cause) { goal = null; goalProblem = problem(cause) }
   try { if (results[1].status === 'rejected') throw results[1].reason
     const cash = readEnvelope(results[1].value, 'asset-read-v1', shape({ emergency_in_strategic_denominator: bool })); sameRun(overview, cash)
+    snapshots.push({ label: '现金配置', snapshot: cash.snapshot })
     denominator = cash.data.emergency_in_strategic_denominator
   } catch (cause) { denominatorProblem = problem(cause) }
   if (results[2].status === 'fulfilled') {
     try {
       const response = readEnvelope(results[2].value, 'asset-read-v1', repaymentCoverage)
       sameRun(overview, response)
+      snapshots.push({ label: '偿债覆盖', snapshot: response.snapshot })
       coverage = response.data
     } catch { coverage = null }
   }
-  return { overview, goal, goalProblem, denominator, denominatorProblem, coverage }
+  return { snapshots, overview, goal, goalProblem, denominator, denominatorProblem, coverage }
 }, { key: 'overview:summary', transport: client })
 const history = useResource(() => loadMonthly(client, 'all'), { key: 'overview:full-monthly-trend', transport: client })
 const state = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false }, historyProblem: history.error.value } : null)
@@ -109,9 +114,9 @@ function issueDescription(row: Finding | undefined, name: string) {
 }
 const repayment = computed(() => {
   const forecast = state.value?.coverage?.forecast
-  if (forecast?.state !== 'READY') return { status: '待核验', state: '', text: '缺少同批偿债预测' }
-  const gap = forecast.payments.find(row => BigInt(row.shortfall_minor) > 0n)
+  const gap = forecast?.payments.find(row => BigInt(row.shortfall_minor) > 0n)
   if (gap) return { status: '有缺口', state: 'YELLOW', text: gap.date + ' 应还 ' + minorAmount(gap.same_day_total_minor) + '，缺口 ' + minorAmount(gap.shortfall_minor) + '。' }
+  if (forecast?.state !== 'READY') return { status: '待核验', state: '', text: forecast?.payments.length ? '尚有期数缺少偿债预测依据' : '缺少同批偿债预测' }
   return { status: '无缺口', state: 'GREEN', text: '已知到期款项无缺口。' }
 })
 const trend = computed(() => monthlyChart((history.value.value?.points ?? []).slice(-windowMonths.value), [{ key: 'allocation.personal_total', name: '总资产' }], '资产走势'))
@@ -131,6 +136,7 @@ const path = computed(() => {
 <template>
   <div class="read-page overview-page">
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!state" :received-at="page.receivedAt.value" @retry="page.refresh" />
+    <SnapshotWarning v-if="state" :sources="state.snapshots" />
     <template v-if="state && data">
       <h1 class="visually-hidden">资产总览</h1>
       <div class="overview-topline"><span>估值业务日</span><time :datetime="state.overview.valuation_date">{{ state.overview.valuation_date }}</time></div>

@@ -356,14 +356,15 @@ def accepted_input_config(profile, context, *, at):
     bond_inputs={}
     from pam.calculation.inputs import account_inputs
     from datetime import date
-    for account in account_inputs(profile.synthetic_owner_id):
+    active_accounts = account_inputs(profile.synthetic_owner_id)
+    for account in active_accounts:
         scope='cash'if account['reference']['entity_type']=='cash_position_revision'else'manual_holdings'
         freshness.append(_configured_freshness(date.fromisoformat(account['data']['as_of_date']),at,parameters,scope))
     if is_all_confirmed(profile):
-        from pam.accounts.models import BondHolding
         from pam.market.models import BondQuoteCurrent,BondQuoteSide
         from pam.market.bond_metric_store import current_metrics
-        codes=set(BondHolding.objects.filter(owner_id=profile.synthetic_owner_id).values_list('instrument__bond_code',flat=True))
+        codes = {a['entity']['bond_code'] for a in active_accounts
+                 if a['reference']['entity_type'] == 'bond_holding_revision'}
         quote_ids=tuple(BondQuoteCurrent.objects.filter(instrument_code__in=codes,source__identifier='SOURCE05',
             source__version='2',side='CLIENT_SELL',price_basis='DIRTY',currency='CNY',face_unit=100).values_list('quote_id',flat=True))
         derived=current_metrics(quote_ids)
@@ -371,15 +372,8 @@ def accepted_input_config(profile, context, *, at):
             freshness.append(_configured_freshness(quote.snapshot.quote_date,at,parameters,'abc_quote'))
         bond_inputs=dict(bond_quote_ids=quote_ids,bond_metric_ids=tuple(r.pk for r in derived.values()),bond_metrics_enabled=True)
     if fund_live_enabled(profile):
-        from pam.accounts.models import Holding
-        from pam.market.models import PurchaseConstraintObservation
-        from pam.market.fund_disclosure_store import current_events
-        held=set(Holding.objects.filter(owner_id=profile.synthetic_owner_id,archived_at=None).values_list('fund__fund_code',flat=True))
-        latest={}
-        for r in PurchaseConstraintObservation.objects.filter(share_code__in=held,currency='CNY').order_by('created_at','snapshot_version'):
-            latest[r.share_code]=r.pk
-        disclosures=[r.pk for r in current_events(at=at)if any(e['share_code']in held for e in r.payload['events'])]
-        bond_inputs.update(constraint_ids=tuple(latest[c]for c in sorted(latest)),fund_disclosure_ids=tuple(disclosures))
+        from pam.calculation.purchase_scope import purchase_input_ids
+        bond_inputs.update(purchase_input_ids(active_accounts, at))
     if not freshness:
         freshness.append(DataEvaluation('MISSING', 'NO_ACCEPTED_OBSERVATION', None))
     state='CONFLICT'if conflict else aggregate_data_status(tuple(DataStatus(r.status)for r in freshness)).value
@@ -406,6 +400,9 @@ def _same_inputs(owner_id, config):
         return False
     run = pointer.assessment.run
     manifest = json.loads(run.input_manifest)
+    from pam.calculation.purchase_scope import POLICY as purchase_scope_policy
+    if manifest.get('purchase_scope_policy') != purchase_scope_policy:
+        return False
     if config.get('financial_state_enabled'):
         from pam.accounts.monthly_expenses import POLICY as expense_policy
         if config.get('calculation_closure_enabled') and manifest.get('expense_budget_policy')!=expense_policy:

@@ -93,3 +93,21 @@ def test_closing_reference_rejects_unknown_dates_even_before_the_close_cutoff(mo
         trading_dates=frozenset({date(2026,11,2),date(2026,11,4)}),**changes)
     monkeypatch.setattr(trading_calendars,'get_calendar',lambda *args,**kwargs:calendar)
     assert closing_reference_current(date(2026,11,2),datetime(2026,11,4,9,10,tzinfo=timezone.utc))is want
+
+
+def test_cash_checkpoint_commits_prefix_values_and_keeps_old_pending_anchor():
+    from pam.calculation.closure_inputs import cashflow_checkpoint, cashflow_evidence
+    from pam.accounts.cashflow import project_cashflow
+    events = [event(600, 'BASELINE', 10000), event(601, 'SIMULATION_PLAN', 2000),
+              event(602, 'SIMULATED_INVESTMENT', 2000)]
+    events.extend(event(i, 'INCOME', 100) for i in range(603, 700))
+    book = {'schema_version': 'cashflow-v1', 'events': events}
+    projected = project_cashflow(book, DAY)
+    marker = cashflow_checkpoint(book)
+    assert marker['pending_minor'] == 2000
+    assert marker['balance_minor'] == 8000 + 100 * (marker['prefix_count'] - 3)
+    evidence, _ = cashflow_evidence(book, marker, projected)
+    assert events[2]['id'] in {r['id'] for r in evidence}
+    events[0]['amount_minor'] += 1
+    with pytest.raises(ValueError, match='checkpoint differs'):
+        cashflow_evidence(book, marker, projected)

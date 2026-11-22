@@ -232,6 +232,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         from .bonds.market_metrics import VERSION as bond_policy
         policy_manifest={'bond_metric_policy_version':bond_policy}
     else:policy_manifest={}
+    from .purchase_scope import POLICY as PURCHASE_SCOPE_POLICY
+    policy_manifest['purchase_scope_policy'] = PURCHASE_SCOPE_POLICY
     policy_manifest['fund_summary_policy'] = FUND_SUMMARY_POLICY
     if type(active_nav_only) is not bool:
         raise ValueError('ACTIVE_NAV_POLICY_BOOLEAN')
@@ -271,6 +273,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             from .liabilities import POLICY as LIABILITY_FORECAST_POLICY
             policy_manifest.update(financial_state_policy=FINANCE_POLICY,
                 liability_forecast_policy=LIABILITY_FORECAST_POLICY,
+                coverage_evidence_policy="CONFIRMED_BONDS_AND_KNOWN_MONTHS_V1",
                 financial_state=snapshot_financial_state(owner_id,valuation_date,valuation_at),settled_bond_coupons=[])
             from pam.accounts.cashflow import snapshot_cashflow
             from pam.accounts.dca_schedule import capture_budget
@@ -453,8 +456,15 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             revisions += tuple(EntityRef('account_confirmation', UUID(item['id']), 1)
                 for item in confirmations if item['module'] in ('equity', 'gold'))
         if calculation_closure_enabled:
-            revisions += tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1)
-                for row in policy_manifest['cashflow']['events'])
+            from .closure_inputs import cashflow_checkpoint, cashflow_evidence
+            from pam.accounts.cashflow import project_cashflow
+            book = policy_manifest['cashflow']
+            evidence = book['events']
+            checkpoint = cashflow_checkpoint(book)
+            if checkpoint:
+                policy_manifest['cashflow_checkpoint'] = checkpoint
+                evidence, _ = cashflow_evidence(book, checkpoint, project_cashflow(book, valuation_date))
+            revisions += tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1) for row in evidence)
         if financial_state_enabled and policy_manifest['financial_state']:
             revisions += (RevisionRef('financial_state_revision',UUID(policy_manifest['financial_state']['id']),1),)
         # WU011 explicitly includes market convention revisions in the revision

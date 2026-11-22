@@ -37,3 +37,18 @@ def strategy_browser(strategy_owner):
                             content_type="application/json", HTTP_X_CSRFTOKEN=token)
     assert response.status_code == 200
     return browser
+
+
+@pytest.fixture
+def normal_dca_evidence(monkeypatch):
+    # Narrow fixture for tests of cash accounting after a verified purchase.
+    from pam.market import announcement_checks
+
+    code, identity = "017641", "synthetic-official-disclosure"
+    constraint = dict(code=code, state="NORMAL", identity=identity, channel="ALL_CHANNELS")
+    monkeypatch.setattr(announcement_checks, "_assessment_constraints", lambda owner_id, day, at: [constraint])
+
+    def receipt(at, *, code):
+        return {code: dict(identity=identity, state="OPEN", result="UNCHANGED_RECONFIRMED", checked_at=at)}
+
+    monkeypatch.setattr(announcement_checks, "latest", receipt)

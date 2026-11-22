@@ -1,5 +1,5 @@
 """Share-level SOURCE04 receipts from the fenced collection run."""
-from datetime import datetime
+from datetime import datetime, time, timezone
 from zoneinfo import ZoneInfo
 
 from .fund_return_contracts import share_scope
@@ -67,9 +67,10 @@ def usable(receipts, code, identity, at):
                 and item['identity'] == identity and item['result'] in ('PUBLISHED','UNCHANGED_RECONFIRMED'))
 
 
-def _assessment_constraints(owner_id,day):
+def _assessment_constraints(owner_id, day, at):
     from pam.calculation.models import CurrentAssessment
-    selected = CurrentAssessment.objects.filter(owner_id=owner_id,assessment__run__valuation_date=day).values_list(
+    selected = CurrentAssessment.objects.filter(owner_id=owner_id, assessment__run__valuation_date=day,
+        assessment__run__valuation_at__lte=at).values_list(
         'assessment__rebalance',flat=True).first()
     return selected['execution_constraints'] if selected else ()
 
@@ -80,34 +81,33 @@ def require_simulation(owner_id,plan,day,at):
     from pam.jobs.cash_simulation import permission_reason
     from pam.jobs.models import SystemSetting
     code = plan.plan.fund.fund_code
-    if code not in share_scope():
-        return
-    row = SystemSetting.objects.filter(pk=weekly.KEY).values_list('version','value').first()
-    if row is None and not weekly.enabled():
-        return
     reason = 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'
-    if row is None or row[0]!=1:
-        raise ConfirmationError(reason,409)
-    manifest=row[1]
-    try:
-        start = datetime.fromisoformat(manifest['effective_from_utc'])
-        valid = manifest == weekly.expected_manifest(manifest['effective_from_utc'])
-    except (KeyError,TypeError,ValueError):
-        valid=False
-    if not valid or weekly.enabled() and manifest!=weekly._value:
-        raise ConfirmationError(reason,409)
-    if at < start:
-        return
-    if day != at.astimezone(SHANGHAI).date() or weekly.suspended() or SystemSetting.objects.filter(pk=weekly.STOP_KEY).exists():
-        raise ConfirmationError(reason,409)
-    constraints=[item for item in _assessment_constraints(owner_id,day) if item['code']==code]
+    row = SystemSetting.objects.filter(pk=weekly.KEY).values_list('version','value').first()
+    if row is not None or weekly.enabled():
+        if row is None or row[0] != 1:
+            raise ConfirmationError(reason, 409)
+        manifest = row[1]
+        try:
+            start = datetime.fromisoformat(manifest['effective_from_utc'])
+            valid = manifest == weekly.expected_manifest(manifest['effective_from_utc'])
+        except (KeyError, TypeError, ValueError):
+            valid = False
+        if not valid or weekly.enabled() and manifest != weekly._value:
+            raise ConfirmationError(reason, 409)
+        if at >= start and day != at.astimezone(SHANGHAI).date():
+            raise ConfirmationError(reason, 409)
+    if weekly.suspended() or SystemSetting.objects.filter(pk=weekly.STOP_KEY).exists():
+        raise ConfirmationError(reason, 409)
+
+    cutoff = min(at, datetime.combine(day, time.max, SHANGHAI).astimezone(timezone.utc))
+    constraints = [item for item in _assessment_constraints(owner_id, day, cutoff) if item['code'] == code]
     if not constraints:
-        raise ConfirmationError(reason,409)
-    receipts=latest(at,code=code)
+        raise ConfirmationError(reason, 409)
+    receipts = latest(cutoff, code=code)
     for constraint in constraints:
-        refusal=permission_reason({'purchase_terms':plan.purchase_terms},constraint)
-        if refusal or not usable(receipts,code,constraint.get('identity'),at):
-            raise ConfirmationError(refusal or reason,409)
+        refusal = permission_reason({'purchase_terms': plan.purchase_terms}, constraint)
+        if refusal or not usable(receipts, code, constraint.get('identity'), cutoff):
+            raise ConfirmationError(refusal or reason, 409)
 
 
 def group_state(group, receipts, at):

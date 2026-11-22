@@ -10,6 +10,7 @@ import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
 import MetricValue from '../components/MetricValue.vue'
 import ChartPanel from '../components/ChartPanel.vue'
+import SnapshotWarning from '../features/read/SnapshotWarning.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import CashflowForm from '../features/cash/CashflowForm.vue'
@@ -63,6 +64,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
     <h1 class="sr-only">现金</h1>
     <ManualControls ref="manual" contextual module="cash" :transport="client" :assessment="value?.cash" @saved="page.refresh" />
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />
+    <SnapshotWarning v-if="value" :sources="[{ label: '现金估值', snapshot: value.cash.snapshot }]" />
     <p class="cash-dateline">估值业务日 <time>{{ value?.cash.valuation_date ?? '—' }}</time></p>
     <dl class="cash-metrics">
       <div data-budget-available><dt>可用现金余额</dt><dd><span :data-metric-value="data ? '' : undefined">{{ minor(budget?.available_minor) }}</span> <small>元</small></dd></div>

@@ -74,6 +74,10 @@ def test_confirmed_zero_position_has_no_nav_dependency_when_scoped():
     assert result.market_value.value == result.unrealized_pl.value == D("0")
     assert result.unrealized_return.not_evaluated_reason == 'COST_ZERO'
     assert result.aggregate_eligible
+    from pam.calculation.allocation import ValuedPosition
+    position = ValuedPosition.from_fund(result)
+    assert position.reliable and position.value == D('0')
+    assert item.holding_revision_ref in position.provenance
     assert value_fund(context(), item).market_value.not_evaluated_reason == 'NAV_MISSING'
     assert value_fund(context(), replace(item, in_transit=pending()), active_nav_only=True
                       ).market_value.not_evaluated_reason == 'NAV_MISSING'

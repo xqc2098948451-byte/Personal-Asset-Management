@@ -240,7 +240,7 @@ def calculate(capture):
     cashflow = {}
     if closure:
         positions, cashflow, cash_metrics = cashflow_inputs(ctx, p['cashflow'], positions,
-            captured_actual_revisions=p.get('cashflow_actual_revisions', ()),
+            checkpoint=p.get('cashflow_checkpoint'), captured_actual_revisions=p.get('cashflow_actual_revisions', ()),
             unresolved_actual_simulations=p.get('cashflow_pending_actual_changes', ()))
         metrics.update(cash_metrics)
         complete = {'equity', 'gold', 'bond'} <= {c['module'] for c in p['confirmations']}
@@ -298,7 +298,9 @@ def calculate(capture):
             inputs={'policy':FINANCE_POLICY,'financial_state':snapshot,'gross_hash':allocation.personal_total.input_hash},
             reason=Reason.INPUT_MISSING if value is None else None)
         metrics['finance.net_assets']=net
-        flows=[] if all(b['ready'] for b in bond_results if b['face']) else None
+        dated_coverage = p.get('coverage_evidence_policy') == 'CONFIRMED_BONDS_AND_KNOWN_MONTHS_V1'
+        bond_confirmed = any(item['module'] == 'bond' for item in p['confirmations'])
+        flows = [] if (bond_confirmed or not dated_coverage) and all(b['ready'] for b in bond_results if b['face']) else None
         if flows is not None:
             from pam.market.bond_calculation_terms import from_payload
             for bond in bond_results:
@@ -319,7 +321,7 @@ def calculate(capture):
             None if fixed is None else int(fixed*100),flows,ctx.valuation_date,
             settled_coupons=p.get('settled_bond_coupons',()),dca_budget=p.get('dca_budget'),
             policy=p.get('liability_forecast_policy'), salary_in_cash_book=received_salary,
-            cash_unavailable_reason=unavailable,cash_budget=monthly_budget)
+            cash_unavailable_reason=unavailable,cash_budget=monthly_budget,preserve_known_payments=dated_coverage)
         if monthly_budget is not None:
             financial['cash_budget']=monthly_budget
         financial.update(financial_state_id=None if snapshot is None else snapshot['id'],
@@ -481,10 +483,10 @@ def calculate(capture):
             enabled=group_enabled('bond'),
             mode=YTMMode(mode) if name == 'ytm' and mode is not None else None,
             benchmark=benchmark_metric if name == 'ytm' else None)
+    from .purchase_scope import POLICY as PURCHASE_SCOPE_POLICY, purchase_accounts
     constraints = []
-    for a in p['accounts']:
-        if a['reference']['entity_type'] != 'holding_revision':
-            continue
+    for kind, a in purchase_accounts(p['accounts'], ctx.valuation_date,
+            include_plans=p.get('purchase_scope_policy') == PURCHASE_SCOPE_POLICY):
         code = a['entity']['fund_code']
         matches = [l for l in leaves if l['model'] == 'purchase_constraint' and l['data']['share_code'] == code]
         fact = matches[0] if len(matches) == 1 else None
@@ -501,7 +503,7 @@ def calculate(capture):
         raw = fact['data']['status'] if fact else 'UNKNOWN'
         state = {'OPEN': ExecutionState.NORMAL, 'LIMITED': ExecutionState.CONSTRAINED,
             'SUSPENDED': ExecutionState.SUSPENDED}.get(raw)
-        scope = 'holding_' + a['data']['logical_entity_id'].replace('-', '')
+        scope = kind + '_' + a['data']['logical_entity_id'].replace('-', '')
         definition = RuleDefinition('purchase_execution', 'wu021.v1', RiskDomain.EXECUTION, scope,
             False, ('current', 'configuration'), 'execution_state', Applicability.APPLICABLE, None)
         policy = ExecutionPolicy(tuple((ExecutionState(k), RiskLevel(v)) for k, v in p['execution_policy'])) if p['execution_policy'] else None

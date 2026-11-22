@@ -1,3 +1,5 @@
+import pytest
+
 from tests.account_fixtures import post
 from tests.database.test_cashflow_book import command
 
@@ -57,7 +59,7 @@ def test_command_context_is_owner_only_and_rejects_extra_selectors(strategy_brow
     assert post(strategy_browser, CONTEXT, {}).status_code == 405
 
 
-def test_command_context_tracks_current_plan_opt_in_and_unclosed_simulation_ids(strategy_browser):
+def test_command_context_tracks_current_plan_opt_in_and_unclosed_simulation_ids(normal_dca_evidence, strategy_browser):
     from tests.account_fixtures import accept, candidate, revise
     from pam.core.transactions import read_generation
     value = candidate(code='017641')
@@ -88,7 +90,8 @@ def test_command_context_tracks_current_plan_opt_in_and_unclosed_simulation_ids(
     assert set(context) == {'configured', 'available_plans', 'enabled_plan_ids', 'pending_simulation_ids'}
 
 
-def test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry(strategy_browser,monkeypatch):
+@pytest.mark.parametrize('with_schedule_setting', [False, True])
+def test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry(strategy_browser,monkeypatch,with_schedule_setting):
     from datetime import datetime,timedelta,timezone
     from django.db import connection
     from pam.accounts import cashflow
@@ -109,11 +112,12 @@ def test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry
         assert post(strategy_browser,ROUTE,command(kind,amount,generation=read_generation(),
             key=kind.lower(),as_of_date=day,**kwargs)).status_code==201
     body=command('SIMULATED_INVESTMENT',None,generation=read_generation(),key='fresh-receipt',plan_id=plan,as_of_date=day)
-    SystemSetting.objects.create(key=weekly.KEY,version=1,value=weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    if with_schedule_setting:
+        SystemSetting.objects.create(key=weekly.KEY,version=1,value=weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
     monkeypatch.setattr(cashflow,'utc_now',lambda:now)
     assert post(strategy_browser,ROUTE,body).status_code==409
-    monkeypatch.setattr(announcement_checks,'_assessment_constraints',lambda owner_id,business_date:
-        [dict(code='017641',identity='fact-1',state='NORMAL',channel='ALL_CHANNELS')])
+    condition = dict(code='017641', identity='fact-1', state='NORMAL', channel='ALL_CHANNELS')
+    monkeypatch.setattr(announcement_checks, '_assessment_constraints', lambda owner_id, business_date, at: [condition])
     lookup=announcement_checks.latest
     def during_save(*args,**kwargs):
         assert connection.in_atomic_block
@@ -127,6 +131,17 @@ def test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry
                               config_version=1,status='SUCCEEDED')
     JobBatch.objects.create(run=run,batch_key=announcement_checks.PREFIX+'017641',committed_at=now,result={},
         checkpoint={'checked_at':now.isoformat(),'shares':{'017641':dict(identity='fact-1',state='OPEN',result='UNCHANGED_RECONFIRMED')}})
+    for field, wrong, expected in (
+            ('identity', 'different-revision', 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'),
+            ('channel', 'OTHER', 'DCA_PURCHASE_CHANNEL_REQUIRES_REVIEW'),
+            ('state', 'SUSPENDED', 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW'),
+            ('limit_text', '100', 'DCA_PURCHASE_PERMISSION_REQUIRES_REVIEW')):
+        original = condition.get(field)
+        condition[field] = wrong
+        refused = post(strategy_browser, ROUTE, body)
+        assert refused.status_code == 409 and refused.json()['code'] == expected
+        assert read_generation() == body['base_generation']
+        condition[field] = original
     recorded=post(strategy_browser,ROUTE,body)
     assert recorded.status_code==201,recorded.content
     now+=timedelta(days=1)

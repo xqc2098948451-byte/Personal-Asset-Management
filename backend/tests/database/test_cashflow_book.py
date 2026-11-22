@@ -62,7 +62,7 @@ def test_unconfigured_simulation_and_unchecked_salary_make_no_changes(strategy_o
     assert read_generation() == 1 and CashflowEvent.objects.count() == 1
 
 
-def test_explicit_simulation_is_separate_from_actual_holdings_and_one_per_date(strategy_owner, strategy_browser):
+def test_explicit_simulation_is_separate_from_actual_holdings_and_one_per_date(normal_dca_evidence, strategy_owner, strategy_browser):
     from pam.accounts.cashflow import record_cashflow, snapshot_cashflow, project_cashflow
     from pam.accounts.errors import ConfirmationError
     from pam.accounts.models import HoldingRevision, BondHoldingRevision
@@ -98,7 +98,7 @@ def test_explicit_simulation_is_separate_from_actual_holdings_and_one_per_date(s
     assert sim in snapshot['events'] and cancelled in snapshot['events']
 
 
-def test_actual_settlement_requires_a_later_confirmed_matching_cost_increment(strategy_browser, strategy_owner):
+def test_actual_settlement_requires_a_later_confirmed_matching_cost_increment(normal_dca_evidence, strategy_browser, strategy_owner):
     from pam.accounts.cashflow import record_cashflow
     from pam.accounts.errors import ConfirmationError
     from tests.account_fixtures import accept, candidate, revise
@@ -165,7 +165,7 @@ def test_manual_simulation_rejects_new_plan_revision_without_reenable(strategy_b
             generation=read_generation(), key='changed-plan-simulation', plan_id=plan_id))
     assert (CashflowEvent.objects.count(), read_generation()) == before
 
-def test_daily_simulation_accumulates_closed_days_once_and_keeps_origin_range(strategy_owner,strategy_browser):
+def test_daily_simulation_accumulates_closed_days_once_and_keeps_origin_range(normal_dca_evidence, strategy_owner,strategy_browser):
     from pam.accounts.cashflow import record_cashflow
     from tests.account_fixtures import accept,candidate
     value=candidate(code='017641');value.update(period='2026-11',as_of='2026-11-06')

@@ -1,0 +1,28 @@
+{
+  "checked_on": "2026-11-22",
+  "review_item": "R09",
+  "source_baseline": "074e1ee7",
+  "implementation": "LOCAL_TARGETED",
+  "deployment": "NOT_DEPLOYED",
+  "reproduction": "同一已启用合成计划，在无周排期设置、无当日估值条件与公告回执时，认证 API 原先返回 201。回归先实见 201，再验证 409。",
+  "cash_publication": "手工与调度均通过 record_cashflow，在现金写事务内检查同一账户估值日、精确份额、渠道、受限金额及相同公告身份的当日成功回执。归档、失效或资料不全时保持待复核，旧成功命令仍按原键返回。",
+  "source_coverage": "没有可用公告的份额（包括切换设置不存在或该份额不在目录内）不可新扣款。现有政策仍要求受限申购人工复核。其它具名渠道只能使用明确适用所有渠道的依据。",
+  "capture": "持仓仍按原风险范围输出。同一份额没有持仓时，纳入有效日已到、金额为正、启用的独立计划。试运行来源选择和估值使用相同范围。新批次携带 ACTIVE_DCA_PURCHASE_SCOPE_V1，旧格式回放与新格式分别验证。",
+  "targeted": {
+    "backend/tests/api/test_cashflow_commands.py": 7,
+    "backend/tests/database/test_cashflow_book.py": 9,
+    "backend/tests/integration/test_cash_simulation.py": 6,
+    "backend/tests/unit/test_cash_simulation_schedule.py": 16,
+    "backend/tests/calculation/test_fund_live_capture.py": 4,
+    "backend/tests/integration/test_valuation_presentation_policy.py": 4,
+    "backend/tests/integration/test_calculation_closure.py::test_capture_detects_unassociated_purchase_under_later_unchanged_revision": 1
+  },
+  "assertions": [
+    "人工和调度在设置存在及不存在时均检查公告",
+    "错误来源身份、渠道、暂停、限额阻断且账本代次不变",
+    "同幂等键过期后重放、取消原记录、已订购计划防双扣",
+    "独立计划命中运行入口选定的公告；未启用、零金额、将来生效计划不参与",
+    "新公告到来不改变已捕获条件；精确重建无新策略字段的旧格式不生成独立计划条件；新代码只刷新旧策略指针"
+  ],
+  "environment": "合成 SQLite 和本地程序。未发起来源采集，未接触试运行数据库。"
+}

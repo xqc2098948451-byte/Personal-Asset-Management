@@ -153,3 +153,14 @@ def test_overdue_salary_requires_arrival_confirmation(valuation_day, salary_in_b
     if valuation_day == 19 and not salary_in_balance:
         previous = forecast_liabilities(s, cash, 0, [], as_of, dca_budget=budget, policy=None)
         assert previous['payments'][0]['shortfall_minor'] == 0
+
+
+def test_future_unknown_budget_preserves_proven_earlier_payments():
+    budget = {'months': {'2026-11': {'application_minor': 0, 'remaining_minor': 0}}}
+    captured = state(salary_minor=0, liabilities=[debt(count=2)])
+    result = forecast_liabilities(captured, 22000, 0, [], date(2026, 11, 8),
+        dca_budget=budget, preserve_known_payments=True)
+    assert result['state'] == 'UNKNOWN'
+    assert result['reason'] == 'DCA_CALENDAR_BUDGET_UNKNOWN'
+    assert [(p['date'], p['shortfall_minor']) for p in result['payments']] == [('2026-11-15', 0)]
+    assert not forecast_liabilities(captured, 22000, 0, [], date(2026, 11, 8), dca_budget=budget)['payments']

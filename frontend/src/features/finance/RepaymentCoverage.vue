@@ -18,9 +18,10 @@ const data=computed(()=>page.value.value?.data)
  <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!data" :received-at="page.receivedAt.value" @retry="page.refresh" />
  <template v-if="data">
  <p v-if="data.forecast.reason==='CURRENT_MONTH_SALARY_ARRIVAL_UNCONFIRMED'">请先在余额校对中明确选择本月工资实际到账状态，再评估偿债覆盖。</p>
+ <p v-else-if="data.forecast.reason==='DCA_CALENDAR_BUDGET_UNKNOWN'">后续月份的定投预算待确认，仅展示已有依据的还款期数。</p>
  <p v-else-if="data.forecast.state!=='READY'">偿债预测尚不能评估：请核对现金余额、固定生活费、负债、工资、定投计划与日历和债券资料；新设置须等待下一估值批次。</p>
  <p v-else-if="!data.forecast.payments.length">已明确无待偿还期数。</p>
- <div v-else class="table-scroll" tabindex="0" aria-label="负债偿还覆盖表">
+ <div v-if="data.forecast.payments.length" class="table-scroll" tabindex="0" aria-label="负债偿还覆盖表">
    <table class="payment-table"><thead><tr><th>负债 / 到期日</th><th>应还本息</th><th>可用于偿还</th><th>同日资金缺口</th></tr></thead>
      <tbody><tr v-for="row in data.forecast.payments" :key="row.id + ':' + row.date">
        <th scope="row">{{ row.name }}<small>{{ row.date }}{{ row.overdue?'（逾期未结清）':'' }}</small></th>

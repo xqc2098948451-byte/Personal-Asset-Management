@@ -35,9 +35,46 @@ def salary_received_in_cash_book(snapshot, valuation_date):
                and first_day <= event['as_of_date'] <= cutoff for event in snapshot['events'])
 
 
-def cashflow_inputs(context, snapshot, positions, *, captured_actual_revisions=(), unresolved_actual_simulations=()):
-    projection = project_cashflow(snapshot, context.valuation_date)
+NON_CASH_ANCHORS = ('SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN', 'RECONCILE_INVESTMENT', 'SIMULATED_INVESTMENT')
+CASHFLOW_TAIL = 64
+
+
+def cashflow_checkpoint(snapshot):
+    from .models import json_text
+    from .context import digest
     events = snapshot['events']
+    if len(events) <= CASHFLOW_TAIL:
+        return None
+    prefix = events[:-CASHFLOW_TAIL]
+    cutoff = prefix[-1]['as_of_date']
+    state = project_cashflow({'schema_version': snapshot['schema_version'], 'events': prefix}, date.fromisoformat(cutoff))
+    return {'schema': 'cashflow-prefix-v1', 'prefix_count': len(prefix), 'as_of': cutoff,
+            'last_id': prefix[-1]['id'], 'sha256': digest(json_text(prefix)),
+            'balance_minor': None if state['balance'] is None else int(state['balance'] * 100),
+            'pending_minor': None if state['pending_investment'] is None else int(state['pending_investment'] * 100)}
+
+
+def cashflow_evidence(snapshot, checkpoint, projection):
+    events = snapshot['events']
+    if checkpoint is None:
+        return events, snapshot
+    if checkpoint != cashflow_checkpoint(snapshot):
+        raise ValueError('Cashflow checkpoint differs from captured ledger')
+    start = checkpoint['prefix_count']
+    anchors = {checkpoint['last_id']}
+    cash = next((r for r in reversed(events) if r['kind'] not in NON_CASH_ANCHORS), None)
+    if cash:
+        anchors.add(cash['id'])
+    if projection['pending_simulation_ids']:
+        anchors.add(projection['pending_simulation_ids'][-1])
+    rows = [row for row in events[:start] if row['id'] in anchors] + events[start:]
+    return rows, {'schema_version': snapshot['schema_version'], 'checkpoint': checkpoint, 'events': rows}
+
+
+def cashflow_inputs(context, snapshot, positions, *, captured_actual_revisions=(), unresolved_actual_simulations=(),
+                    checkpoint=None):
+    projection = project_cashflow(snapshot, context.valuation_date)
+    events, evidence = cashflow_evidence(snapshot, checkpoint, projection)
     refs = tuple(RevisionRef('cashflow_event_revision', UUID(row['id']), 1) for row in events)
     dates = tuple(InputDate('account', reference, date.fromisoformat(row['as_of_date']))
         for row, reference in zip(events, refs))
@@ -55,7 +92,7 @@ def cashflow_inputs(context, snapshot, positions, *, captured_actual_revisions=(
         if key == 'pending_investment' and missing_actual:
             value = None
         metrics['cashflow.' + key] = make_metric(context, value, 'CNY', dates, refs,
-            inputs={'policy': POLICY, 'snapshot': snapshot, 'purpose': key,
+            inputs={'policy': POLICY, 'snapshot': evidence, 'purpose': key,
                 'captured_actual_revisions': sorted(represented)},
             reason=Reason.INPUT_MISSING if value is None else None)
     # Available cash replaces old balances only in new-policy captures. Fixed
@@ -63,8 +100,7 @@ def cashflow_inputs(context, snapshot, positions, *, captured_actual_revisions=(
     selected = tuple(p for p in positions if p.asset_class != 'cash' or p.cash_kind == 'FIXED_EXPENSE')
     if projection['state'] == 'READY':
         economic = [(row, reference) for row, reference in zip(events, refs)
-            if row['kind'] not in ('SIMULATION_PLAN', 'DISABLE_SIMULATION_PLAN', 'RECONCILE_INVESTMENT',
-                                   'SIMULATED_INVESTMENT')]
+            if row['kind'] not in NON_CASH_ANCHORS]
         # A simulated transfer creates a separate invested component. Anchor
         # available cash to its last cash fact while retaining the full dated
         # event vector, so both components keep distinct account identities.

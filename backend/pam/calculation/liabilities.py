@@ -20,7 +20,8 @@ def net_asset_amount(gross_minor,state):
 
 
 def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*,settled_coupons=(),dca_budget=None,
-                         policy=POLICY, salary_in_cash_book=False, cash_unavailable_reason=None, cash_budget=None):
+                         policy=POLICY, salary_in_cash_book=False, cash_unavailable_reason=None, cash_budget=None,
+                         preserve_known_payments=False):
     if policy not in (None, PREVIOUS_POLICY, POLICY):
         raise ValueError('LIABILITY_FORECAST_POLICY')
     if state is None:
@@ -62,11 +63,16 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*
     # Current month is intentionally reserved in full; remaining DCA avoids double debit.
     balance-=(cash_budget['remaining_fixed_minor'] if cash_budget else fixed_expense)+state['remaining_dca_minor']
     events=list(pending)
+    first_unknown_month = None
     month=as_of.replace(day=1)
     while month<=end:
         if month>as_of:
             budget=state['monthly_dca_minor'] if dca_budget is None else dca_budget['months'].get(month.strftime('%Y-%m'),{}).get('reserve_minor',dca_budget['months'].get(month.strftime('%Y-%m'),{}).get('application_minor'))
-            if budget is None:return dict(state='UNKNOWN',reason='DCA_CALENDAR_BUDGET_UNKNOWN',payments=[],outstanding_principal_minor=principal)
+            if budget is None:
+                if not preserve_known_payments:
+                    return dict(state='UNKNOWN', reason='DCA_CALENDAR_BUDGET_UNKNOWN', payments=[], outstanding_principal_minor=principal)
+                first_unknown_month = month
+                break
             events.append((month,-1,-fixed_expense-budget,None,None))
         if state['include_cash']:
             salary=add_months(date(month.year,month.month,1),0).replace(day=min(state['salary_day'],
@@ -93,6 +99,8 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*
     results=[]
     from itertools import groupby
     for (day,priority),batch in groupby(sorted(events,key=lambda e:(e[0],e[1])),key=lambda e:(e[0],e[1])):
+        if first_unknown_month and day >= first_unknown_month:
+            break
         batch=list(batch)
         if priority!=0:
             balance+=sum(item[2] for item in batch)
@@ -105,5 +113,7 @@ def forecast_liabilities(state,cash_balance,fixed_expense,bond_cashflows,as_of,*
                 amount_minor=amount,available_before_minor=available,shortfall_minor=gap,
                 same_day_total_minor=total,same_day_count=len(batch)))
         balance-=total  # One shared funding check, no ID-based payment priority.
-    return dict(state='READY',reason=None,payments=results,outstanding_principal_minor=principal,
+    return dict(state='UNKNOWN' if first_unknown_month else 'READY',
+        reason='DCA_CALENDAR_BUDGET_UNKNOWN' if first_unknown_month else None,
+        payments=results,outstanding_principal_minor=principal,
         basis='CONTRACTUAL_DATES_CONSERVATIVE_NO_REINVESTMENT')
