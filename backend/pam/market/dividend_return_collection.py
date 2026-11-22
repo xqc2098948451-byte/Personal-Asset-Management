@@ -195,7 +195,8 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
                 ok = False
                 try:
                     rows = parse_domestic_report(parent, period, extract_report_pdf(store.read(report.body_id)),
-                                                 shares=share_scope, include_benchmark=True)
+                                                 shares=share_scope, include_benchmark=True,
+                                                 verify_annual_coverage=True)
                     for row in rows:
                         code = row['share_code']
                         previous = saved.get(code)

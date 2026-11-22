@@ -60,7 +60,8 @@ def selected_reports(manifest, bodies):
         parent = entry['parent']
         require(parent in scope['parents'] and parent not in sources, 'DIVIDEND_REPLAY_PARENT')
         body = bodies[entry['sha256']]
-        parsed = parse_domestic_report(parent, period, extract_report_pdf(body), shares=identities, include_benchmark=True)
+        parsed = parse_domestic_report(parent, period, extract_report_pdf(body), shares=identities,
+                                       include_benchmark=True, verify_annual_coverage=True)
         rows = [row for row in parsed if row['status'] == 'AVAILABLE']
         require(rows == entry['rows'], 'DIVIDEND_REPLAY_REPORT')
         sources[parent] = entry
