@@ -289,7 +289,7 @@ def calculate(capture):
     net=None
     from pam.accounts.financial_state import POLICY as FINANCE_POLICY
     if p.get('financial_state_policy')==FINANCE_POLICY:
-        from .liabilities import outstanding_principal, forecast_liabilities
+        from .liabilities import COVERAGE_POLICY, PREVIOUS_COVERAGE_POLICY, outstanding_principal, forecast_liabilities
         snapshot=p.get('financial_state')
         state=None if snapshot is None else snapshot['payload']
         principal=outstanding_principal(state)
@@ -298,7 +298,7 @@ def calculate(capture):
             inputs={'policy':FINANCE_POLICY,'financial_state':snapshot,'gross_hash':allocation.personal_total.input_hash},
             reason=Reason.INPUT_MISSING if value is None else None)
         metrics['finance.net_assets']=net
-        dated_coverage = p.get('coverage_evidence_policy') == 'CONFIRMED_BONDS_AND_KNOWN_MONTHS_V1'
+        dated_coverage = p.get('coverage_evidence_policy') in (COVERAGE_POLICY, PREVIOUS_COVERAGE_POLICY)
         bond_confirmed = any(item['module'] == 'bond' for item in p['confirmations'])
         flows = [] if (bond_confirmed or not dated_coverage) and all(b['ready'] for b in bond_results if b['face']) else None
         if flows is not None:

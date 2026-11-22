@@ -144,7 +144,10 @@ def publish(calculation, *, owners, job_context=None):
         _check_generations(capture, manifest)
         if account_inputs(capture.owner_id) != manifest['accounts']:
             raise ValueError('ACCOUNT_REVISION_MISMATCH')
-        if confirmation_inputs(capture.owner_id) != manifest['confirmations']:
+        from .liabilities import COVERAGE_POLICY
+        bond_cutoff = ((capture.valuation_date, capture.valuation_at, capture.generation)
+                       if manifest.get('coverage_evidence_policy') == COVERAGE_POLICY else None)
+        if confirmation_inputs(capture.owner_id, bond_cutoff=bond_cutoff) != manifest['confirmations']:
             raise ValueError('ACCOUNT_CONFIRMATION_MISMATCH')
         if CaptureClosure.objects.filter(capture=capture).exists():
             raise ValueError('CAPTURE_ALREADY_CLOSED')

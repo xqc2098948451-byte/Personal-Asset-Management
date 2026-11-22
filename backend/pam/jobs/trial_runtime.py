@@ -408,11 +408,12 @@ def _same_inputs(owner_id, config):
         if config.get('calculation_closure_enabled') and manifest.get('expense_budget_policy')!=expense_policy:
             return False
         from pam.calculation.bonds.presentation import POLICY as presentation_policy
-        from pam.calculation.liabilities import POLICY as liability_forecast_policy
+        from pam.calculation.liabilities import COVERAGE_POLICY, POLICY as liability_forecast_policy
         # A code-policy change is not a market/account generation change. Do
         # not let a matching business token preserve a pre-policy output run.
         if (manifest.get('bond_presentation_policy') != presentation_policy or
-                manifest.get('liability_forecast_policy') != liability_forecast_policy):
+                manifest.get('liability_forecast_policy') != liability_forecast_policy or
+                manifest.get('coverage_evidence_policy') != COVERAGE_POLICY):
             return False
     from .collection_scope import enabled
     if enabled():
