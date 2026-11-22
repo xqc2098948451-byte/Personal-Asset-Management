@@ -550,7 +550,7 @@
       "vue-router": "4.6.4"
     },
     "migrations": {
-      "accounts": "0019_dated_fund_checks",
+      "accounts": "0020_financial_date_correction",
       "authentication": "0001_initial",
       "backup": "0002_market_retirement_states",
       "calculation": "0003_finding_calculation_current_rule_scope",
@@ -561,11 +561,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "2a07b376abca852e006adfd833eef8c4a266b4b41bf7e1c0daf96cb00e1ad00e",
-      "frontend": "08e46311d6bdd2a1a1bc5ae1b8d3e70397341f8f3ef3b8468a36682411625248",
-      "tooling": "c5938cdfc39e214216997bf334fe5be750f509d8e288ff290cc183c44c26150d",
+      "backend": "5d700fc2987406a5e433e44cda630aa4aa6b6a8b3087688f6e5ba0e81ec92bf7",
+      "frontend": "a09a7829697bac2f65221c698012e231f4114056e5a869c5aba40da51d66d45a",
+      "tooling": "c74e5741954347a843d6b0c9f1ba4312879208fb81c46d372a1545cf12888242",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "7d5b51c38611c8524ad5acc58bd60914fe54de0c32cfefd36980bd17a276685b"
+      "references": "12495b9669e9607546e99c0254445f83ecc2546f45079c2e8feaf9400cb49b49"
     }
   }
 }
