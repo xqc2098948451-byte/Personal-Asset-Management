@@ -255,8 +255,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 57,
-      "summary": "四角色已读回，新读端 6/6 通过，日备待恢复点。登录清理沿用试运行限期和保护。",
+      "revision": 58,
+      "summary": "日备待恢复点。登录清理已启用，首轮删除117条到期会话，复查无剩余候选。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -567,7 +567,7 @@
       "frontend": "a09a7829697bac2f65221c698012e231f4114056e5a869c5aba40da51d66d45a",
       "tooling": "6955a0cd0c5f76d12ec286c522de7ccd04ea5f512f7137d49c2f0364d8cd8807",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "4396fb390a04d9f8906a292297a6121aeab1936e99486016254f259d2d44aac2"
+      "references": "cc00cb81e029ff3c005f79dc17a3810e2c0b05fa45f4dede4f5223ecfff54a5e"
     }
   }
 }
