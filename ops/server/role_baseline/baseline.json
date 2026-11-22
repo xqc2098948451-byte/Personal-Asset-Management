@@ -1,0 +1,1055 @@
+{
+  "base": {
+    "application_paths": [
+      "backend/",
+      "ops/server/",
+      "frontend/dist/"
+    ],
+    "commit": "a22d7575a3908f5304e69377309f65a754018800",
+    "external_paths": [
+      "docs/"
+    ],
+    "manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "release": "wu042-v2-a22d7575a3908f5304e69377309f65a754018800"
+  },
+  "extensions": {
+    "scheduler": {
+      "manifest": {
+        "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+        "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+        "code_commit": "f5cfdb8dca897ab7070fe215740005886b0d835d",
+        "eid_scheme": "http",
+        "kind": "ConfirmedEIDPublicTransportExtensionV1",
+        "python_files": {
+          "eid_public_runtime.py": "49182160192f3b33fd3c5a724e19eb58ba6421e7a1e72a24fbd06091f788bffc"
+        },
+        "source05_manifest_sha256": "0b4dbb691bb4231322e28fd81a21ceb264bbde9fa4db1947104cfd21bccead96",
+        "source05_provider": "/home/pamtest/pam-wu040/releases/source05-nav-bedd7343dfdec84d32bb1ab541c6db7ed2c420c8",
+        "source_scope_cadence_and_schema_unchanged": true
+      },
+      "root": "eid-public-f5cfdb8dca897ab7070fe215740005886b0d835d",
+      "sha256": "63fd0a1e7159d791364efead488bf93297f8d2609f750e3e12413b92a5efd20b"
+    },
+    "source05": {
+      "manifest": {
+        "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+        "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+        "code_commit": "bedd7343dfdec84d32bb1ab541c6db7ed2c420c8",
+        "kind": "Source05NavigationExtensionV1",
+        "normal_source_policy_and_schema_unchanged": true,
+        "python_files": {
+          "quote_navigation.py": "5c366089c1b6a5959ab87080fb73611e8b73476c659679bced747f7fea875bdb",
+          "source05_navigation_runtime.py": "f56915b686c0cdb93ba5b32f0af91a98ddac3be7f32eb4f590706d8ca1894463"
+        }
+      },
+      "root": "source05-nav-bedd7343dfdec84d32bb1ab541c6db7ed2c420c8",
+      "sha256": "0b4dbb691bb4231322e28fd81a21ceb264bbde9fa4db1947104cfd21bccead96"
+    },
+    "web": {
+      "manifest": {
+        "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+        "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+        "code_commit": "b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd",
+        "end": "2026-11-29T16:08:51.590327Z",
+        "kind": "BondPublicWebExtensionV1",
+        "original_base_rc_contains_extension": false,
+        "python_files": {
+          "bond_market.py": "f3ddab0c6b5675aec1edd50ca4280ccb45090e3b08ff63e7e8afbaebba797200",
+          "bond_public_urls.py": "c7ae24b869caa6d74259d34d25363582870ed744ac3c21499efb49fb78409f51",
+          "bond_public_web.py": "99964df1572682cf40b1f22fb9dd01a52f436b51c8185037d81a3a180a36958d",
+          "bond_public_wsgi.py": "349cbaf34e43c6aec51750e0a0758d6df3c661624c0eb89a89b05c09cb11efc4"
+        },
+        "source_jobs_changed": false,
+        "start": "2026-10-29T16:08:51.590327Z",
+        "static_files": {
+          "dist/assets/index-CDEH0V63.css": {
+            "sha256": "df8a0a2c66ad8573ceb4fd83b2aaee2f00963c7804c60cd96f02e90533a4e503",
+            "size": 385532
+          },
+          "dist/assets/index-DJQmJajK.js": {
+            "sha256": "7fa566bcb0e6cd7399a386cd1b57db38b2f03ee6e06a5fc76df9be66ab7d8d3f",
+            "size": 2402580
+          },
+          "dist/index.html": {
+            "sha256": "c2cf1e50ce241f9a696af4629159538240afe962242a2bda89684ca5b84a6b64",
+            "size": 424
+          }
+        }
+      },
+      "root": "web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd",
+      "sha256": "df28a69295c86a1ea563ddba9ee081b7fb71a7fb4a74ba23723d01ea19e689cb"
+    }
+  },
+  "links": {
+    "backup_proof": {
+      "external": [
+        "manifest.json",
+        "runtime.py"
+      ],
+      "manifest_sha256": "feb6234cf3569605761c15f6bb0be61aed9e1d9127e8314f5280749cd5134013",
+      "members": {
+        "retirement.py": "47d5fd8c7484a8315786eb435375a952366ddb3d6e3c4934f326c47102f31888",
+        "runtime.py": "e805451775beefac20eadd85a522829441cc03632db152a6748e13490338bc98"
+      },
+      "root": "backup-proof-befa1ef43957f9e762d5b40e60d9b43c31fe4e13"
+    },
+    "backup_wrapper": {
+      "members": {
+        "backup_runtime.py": "febedd5d2614d98cd6e5a3d68b29f92728ba9e4f74767e4e4311ce6d6d862a8f"
+      },
+      "root": "asset-workspace-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d"
+    }
+  },
+  "roles": {
+    "backup": {
+      "delta": {
+        "fields": {
+          "kind": "PAMBackupDiagnosticsOverlayV1",
+          "source_commit": "0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d",
+          "upstream_manifest_sha256": "2da11f3d63b90f598028b5513944b7059e8063c5a1e514fd7d5e7e7913fda2f6",
+          "upstream_wrapper_sha256": "febedd5d2614d98cd6e5a3d68b29f92728ba9e4f74767e4e4311ce6d6d862a8f"
+        },
+        "files": {
+          "backup_runtime.py": "6cadf98749ccb9a214ca10b75d0641bdf70b3d96a0c322e3affd5c4e68af518c",
+          "trial_backup_bridge.py": "9d56c53d385afdf370b17fb8926f02a43a5de52be63d341900d811ea2e498b41",
+          "trial_v2.py": "2a7c30ee0f14da422c14d7f494c429dfb4c9ced54879c00afd337f34e1d945bb"
+        },
+        "parent": "empty",
+        "remove_fields": [],
+        "remove_files": []
+      },
+      "entry": "backup_runtime.py",
+      "manifest_sha256": "8e68f5ac701162c9cef7103aa7a0331991b1d94f3bbf9e2a1b2a5e943f9cf9ea",
+      "release": "postgresql-connection-ce8883dc1bba1d70-backup-diagnostics-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d-27afb03b-5095-4558-913d-ac5a502a2898"
+    },
+    "backup_dependency": {
+      "delta": {
+        "fields": {},
+        "files": {
+          "backup/calculation_closure.py": {
+            "sha256": "a2022be70aa71dd211e6c5a59bf523e67f920491f2fa03d8063597dee902711c",
+            "size": 18213
+          },
+          "backup/dividend_returns.py": {
+            "sha256": "0bbb9ee70bc74def494b7b553743f519743b902ad07bb76ebcd74991d7c2308a",
+            "size": 2292
+          },
+          "backup/product_summaries.py": {
+            "sha256": "c62a4b8ebab259c0804939abced96cd6b1337e512d0cf84b0fa42696129e0e67",
+            "size": 9054
+          },
+          "backup/retirement.py": {
+            "sha256": "61a583fed8e2a5bf79b5d65fe1f0a92af9b74e293861018c3c76353ab56c4297",
+            "size": 49295
+          },
+          "backup/split_all_sources_contract.py": {
+            "sha256": "2d401e06384256487ed713b3206f82410b1341d089eef64e4922922e2cabea4e",
+            "size": 71295
+          },
+          "backup/split_encryption.py": {
+            "sha256": "141465157adc82d0161d74b06a68c799b8a47bc46f9bf509025e280ae54aed1c",
+            "size": 22605
+          },
+          "backup/split_market.py": {
+            "sha256": "35c1796c42f307bc4ebe9d0e7fbd199fa32c73c01dde281aa1ccbaca6e844d36",
+            "size": 49820
+          },
+          "config/trial_backup_outcome.py": {
+            "sha256": "e4e343dddd8a7b7f819ea67c667811c89cdc2b9099b5f58fd2392e561c950a63",
+            "size": 13135
+          },
+          "jobs/calculation_closure.py": {
+            "sha256": "f62caf023e5531322d1eca44cf80106d0fc95e0daa822207a9d59d196ce3aa3a",
+            "size": 3286
+          },
+          "jobs/collection_worker.py": {
+            "sha256": "3530945915d6eaa043504ed7f2675a05366754e8b1149eb71770d11355f2d55a",
+            "size": 17003
+          },
+          "jobs/scheduler.py": {
+            "sha256": "e0cc23432c0edbfd92ff4b7e8ff97cf6b4ebef6adfc2bcb999bfab4de86858b1",
+            "size": 26566
+          },
+          "market/bond_quote_store.py": {
+            "sha256": "677c67463503f0ee6628c0f4708efcbfbccef7c4d80fa3b579306fce0d4ef9ff",
+            "size": 27813
+          },
+          "market/dividend_benchmark_collection.py": {
+            "sha256": "61ce692df87ab0408751c51607b0ee51af5abfca56eb53a9d4e921124f0ad5e8",
+            "size": 8095
+          },
+          "market/dividend_fee_collection.py": {
+            "sha256": "98effa6cbeb211a0fb8af8b103729b301f0e723961cb76399fad358bdd7eb777",
+            "size": 23684
+          },
+          "market/dividend_fee_scope.py": {
+            "sha256": "5376346d799f44afb0656972220bf441e825298d7b8e0d52feec94d1de24b30e",
+            "size": 3304
+          },
+          "market/dividend_return_collection.py": {
+            "sha256": "a6c934ca795ea7c2813401ed6251fc217a5c90d78a119070ce65cf765a5dd88c",
+            "size": 9300
+          },
+          "market/fee_monthly_policy.py": {
+            "sha256": "c537fffb870599e70814c76ee5efeb789e38bfba869a4dd69542ed25e1639f68",
+            "size": 10188
+          },
+          "runtime.py": {
+            "sha256": "b9b9e37fed2817b334307e2f07e04be05b26dc8d0b105a2721b06eba4374800f",
+            "size": 61045
+          }
+        },
+        "parent": "scheduler",
+        "remove_fields": [],
+        "remove_files": []
+      },
+      "entry": "runtime.py",
+      "manifest_sha256": "2da11f3d63b90f598028b5513944b7059e8063c5a1e514fd7d5e7e7913fda2f6",
+      "release": "postgresql-connection-71221864b7a8184d-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53"
+    },
+    "backup_finish": {
+      "delta": {
+        "fields": {},
+        "files": {
+          "config/trial_backup_outcome.py": {
+            "sha256": "f66fbbcbda75f834b8b341451ea31076a10598ae6a88e8b2857da000e87c2976",
+            "size": 13270
+          },
+          "runtime.py": {
+            "sha256": "671153c5653183000c2eaa80291899dc2abb024cd3578146e4c940e8b1bbb27a",
+            "size": 58219
+          }
+        },
+        "parent": "monitor",
+        "remove_fields": [],
+        "remove_files": []
+      },
+      "entry": "observer_runtime.py",
+      "manifest_sha256": "f32474013ca9c32f6063aac389bd592d9e74aacbb43123fddab92fa9d637c250",
+      "release": "postgresql-site-backup-7b28caf1986409e4-observer-5fcad988b934889d2cdd821b1320d00ccf2fb027"
+    },
+    "display_snapshots": {
+      "delta": {
+        "fields": {},
+        "files": {
+          "api/bond_maturities.py": {
+            "sha256": "55bf6c5da837017a94c237b40bad79e180b54b0e3125aa458e938c8e573003bc",
+            "size": 3203
+          },
+          "api/bonds.py": {
+            "sha256": "773d0e6437ed341d7768f6abbb7f22e46c90e6ad20b53c9f23936a657ab6fcb6",
+            "size": 10149
+          },
+          "api/collection_lane_health.py": {
+            "sha256": "699746080f8af903fdd07b99f82423701d8162e1ec2564a4be3ffa8fbd1b3cf0",
+            "size": 36912
+          },
+          "api/common.py": {
+            "sha256": "6e27cd3e774b70893c352960ee9f96c8bdb09ea383008535d93ef4b3aa8e61de",
+            "size": 8733
+          },
+          "api/system_health.py": {
+            "sha256": "655c5b6ae6e3182686c0fe4738055d9c7d6e461561ebd67ec06ba4918b53264b",
+            "size": 31397
+          },
+          "backup/calculation_closure.py": {
+            "sha256": "23710954d9c2fdd0b5660d4bafb8f286d15f32c25732779a21b5b49b17a76f74",
+            "size": 16505
+          },
+          "backup/dividend_returns.py": {
+            "sha256": "2c76de93f6a6b524972baf6df88db007e7f1334807d06ec4b48c7621a1d5bbc4",
+            "size": 1945
+          },
+          "backup/product_summaries.py": {
+            "sha256": "7bc13fb1b55508af4ed2436e1ab8a79fb8d21c392b87fe7352856eb6645f5d2d",
+            "size": 2652
+          },
+          "backup/retirement.py": {
+            "sha256": "9e6c62bed4794311d274b7a0c73470cd4a5e87a1fd7eb0c6c37125f342c42d49",
+            "size": 45855
+          },
+          "backup/split_all_sources_contract.py": {
+            "sha256": "6944c7ccd495768bf78bef81412353471f88d8b6d9cd905e69adb78671b4b00e",
+            "size": 70752
+          },
+          "backup/split_encryption.py": {
+            "sha256": "4a9ed2ee1c11e9cf90afa2476900e1e82a587997f5f2841ea1b6abeb69846383",
+            "size": 22527
+          },
+          "backup/split_market.py": {
+            "sha256": "e6294345d378d277621db164bc8543c4505dbbbdc0e9481781e80352b8843a47",
+            "size": 49436
+          },
+          "calculation/bonds/portfolio.py": {
+            "sha256": "bdb1715e2a4bba8d83ee37b78b788687a6aa17ff8c8443ec37ee19daa6fbb26e",
+            "size": 29266
+          },
+          "config/trial_backup_outcome.py": {
+            "sha256": "e6ec8a00906dd22b6041b46fb1c16566f3470526fc016486ff2666e8b4aa603d",
+            "size": 10951
+          },
+          "market/calendar_us.py": {
+            "sha256": "fd41414358899d263f36044748b41a28872dc94956acb47c679c760f3c83a9a9",
+            "size": 33020
+          },
+          "runtime.py": {
+            "sha256": "09ffeea6fb6f4402d5b1f3a1f3ab3b6be53a6d2e0b879edc8d744fd649caa4fb",
+            "size": 61134
+          },
+          "snapshot_runtime.py": {
+            "sha256": "de9caffdccfa8e0475b7c2d8aa840f8731fa9a952f805a999c4288becdb77f03",
+            "size": 4879
+          }
+        },
+        "parent": "backup_dependency",
+        "remove_fields": [],
+        "remove_files": []
+      },
+      "entry": "snapshot_runtime.py",
+      "manifest_sha256": "fab77c9391794f8c1f5f0058ef7237d6b5ec0bd5bdf826b667fee4d27d59caeb",
+      "release": "postgresql-connection-65d5e61aa184ad2d-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53"
+    },
+    "intraday_reference": {
+      "delta": {
+        "fields": {
+          "source_commit": "4656f549afafaa31f2181aae0db3d35d47fdffeb"
+        },
+        "files": {
+          "accounts/migrations/0019_dated_fund_checks.py": {
+            "sha256": "9665ecd7ef9d90f788b29b081816264e01ed97c9b1ceb70ce5450717aab960ab",
+            "size": 4586
+          },
+          "accounts/models.py": {
+            "sha256": "1562702437c5bb8075228c5df65c983f56d14331892e07a8c5fd48950d72a31a",
+            "size": 24362
+          },
+          "accounts/reconciliation_models.py": {
+            "sha256": "42cdca11088149152bbd26e7d57499e709ab29fcd3490c10250e0c3a965cb774",
+            "size": 4939
+          },
+          "api/display_snapshot_registry.py": {
+            "sha256": "56c972c97bc493e7bb4d4540bfe9c7e8dc00e0604643e37fb200b456018b9f93",
+            "size": 3032
+          },
+          "api/display_snapshot_worker.py": {
+            "sha256": "3c1570c5a723196dd2f082fdc1c6176d08bff13c1f3c9e3f93b91d01a1558525",
+            "size": 3038
+          },
+          "backup/schema_compat.py": {
+            "sha256": "a5223980808a9670e45743d244c35d7cf4e7181b8122adf4736a70b9d6c85d29",
+            "size": 4613
+          },
+          "config/storage_guard.py": {
+            "sha256": "f546cc47cd4601b05204d1388947c3c97c21641e091b0d118dd3f063a829ef7c",
+            "size": 6570
+          },
+          "config/trial_backup_finish.py": {
+            "sha256": "c4155f4d68b1c99fbd7f566b2f6150f367a13e516e5d52f8e2452372d8508bc2",
+            "size": 2274
+          },
+          "config/trial_backup_outcome.py": {
+            "sha256": "e6ec8a00906dd22b6041b46fb1c16566f3470526fc016486ff2666e8b4aa603d",
+            "size": 10951
+          },
+          "config/trial_backup_status.py": {
+            "sha256": "89ed84c33486d08ff23f895ebd1c1d674201d72163173d41a1b960f658fc63b2",
+            "size": 9350
+          },
+          "config/trial_monitor.py": {
+            "sha256": "0bb037bcef8587d15ff38c384dfdc5bd1691e3227eb7e6375e185d09fad79d5c",
+            "size": 41372
+          },
+          "core/apps.py": {
+            "sha256": "0856ee55788c1d3406539c24e1c895fe0f49db42433fedde8470fa3e6308a5f5",
+            "size": 264
+          },
+          "core/management/__init__.py": {
+            "sha256": "0075114f25ad392abefee6bf249da8eae7d9686660a0a22d7dab96be891111d2",
+            "size": 33
+          },
+          "core/management/commands/__init__.py": {
+            "sha256": "2bb9560c85ed2840efe7d1ce1a2afee3fe4998473e8efefcf6d60f9502f9679a",
+            "size": 38
+          },
+          "core/management/commands/refresh_display_snapshots.py": {
+            "sha256": "0a09c0e777730cfa92cd18d663c591f7d194567247fa27bfb99b68ec6108ec95",
+            "size": 1264
+          },
+          "core/migrations/0003_display_snapshots.py": {
+            "sha256": "9b3d35374451e04cb0577be944aeca5f80fdea31014911c7a9e4821ab59a2aac",
+            "size": 2413
+          },
+          "core/models.py": {
+            "sha256": "cdbd53be6961e81f2b0d50fde797c747f26121bb1adb696d9e4f645115c9e845",
+            "size": 10941
+          },
+          "intraday_runtime.py": {
+            "sha256": "5da61589b47ebc0f1b186f3e2482c9051d0c26d9f75452cc0c61bc93f9f6fde8",
+            "size": 2687
+          },
+          "jobs/collection_context.py": {
+            "sha256": "5ca45082b29bef99a1a1dc8bacf638c7b3d5a1c3ee2fed956afc8b4f51480784",
+            "size": 1538
+          },
+          "jobs/collection_resources.py": {
+            "sha256": "d1ab1fb9593e58076b335b68d9ac4aaeb7877136c003c56d3a3f2631e9417917",
+            "size": 2897
+          },
+          "market/bond_reference.py": {
+            "sha256": "c860e3fb56dddc1969d6a081936fa19568c9d0fbe9fb1d169f3c4e384ff0efac",
+            "size": 18676
+          },
+          "market/bond_reference_job.py": {
+            "sha256": "0143b6066d9467464ce9eec3129485a37d0a9c6a1273b9d0975e786ff6b81f6d",
+            "size": 13375
+          },
+          "market/calendar_sources.py": {
+            "sha256": "c5954521b355ed7e291749c2590d2217da2bf5b98704d4154b60ecf2d59f5c80",
+            "size": 9567
+          },
+          "market/calendar_store.py": {
+            "sha256": "60ef3d8c24a3deeef3007cebdef8c73bc6bba13eb681a5fd757fe1608a409afc",
+            "size": 18697
+          },
+          "market/collection_reports.py": {
+            "sha256": "c7931db6660d930dc43f8f405627278ff41b4f0895a42324b7adfae866673d9b",
+            "size": 25506
+          },
+          "market/confirmed_bonds.py": {
+            "sha256": "d62b01203f6ea95da2f43d007d490c68802119f33b57092c5535cb90bedc607e",
+            "size": 23400
+          },
+          "market/confirmed_funds.py": {
+            "sha256": "7c5d8902c6a5d9cf85eaf2682566d69d69c09683c7cb056922e2db9d46e5911a",
+            "size": 26245
+          },
+          "market/daily_reference_runtime.py": {
+            "sha256": "e5e2c45cf6c079abcca729aa2d637c01b148a9bc3268febb665a9b5bb4b0f786",
+            "size": 10110
+          },
+          "market/dividend_data_store.py": {
+            "sha256": "bede4c08b2f801136994dc54040932368be5ee29411bce37bdc61426983e1814",
+            "size": 8769
+          },
+          "market/dividend_fee_collection.py": {
+            "sha256": "d8e20568492168b1abe329bbb1f368fd5bc1536cc81f85f3891c1a2bd02af8b5",
+            "size": 20939
+          },
+          "market/dividend_live_collection.py": {
+            "sha256": "b8fa1e3d654ba508187b46a5874251a878046abe2c8c60b643131b3ea01570d5",
+            "size": 8981
+          },
+          "market/dividend_return_collection.py": {
+            "sha256": "a6c934ca795ea7c2813401ed6251fc217a5c90d78a119070ce65cf765a5dd88c",
+            "size": 9300
+          },
+          "market/eid_transport.py": {
+            "sha256": "1565f8fc0a7745dd7ee137dfc4db4ed9ad016ac00f538893ae4593de573a4b65",
+            "size": 15037
+          },
+          "market/fund_disclosure_store.py": {
+            "sha256": "2a3298ec2f55f1d42c53f4b405249152b90dda7aa19dd493d8260fa8d1a722e6",
+            "size": 10452
+          },
+          "market/fund_live_collectors.py": {
+            "sha256": "c13c4a75f95c17bc1bce962dbb8589135d3a3e51e4e7321e1ff58fd59c60e546",
+            "size": 18000
+          },
+          "market/fund_metadata_fields.py": {
+            "sha256": "2cf0ab23583e57f11ca4adb6ad089629cc8ba90b308b758b768480e8949099e5",
+            "size": 924
+          },
+          "market/fund_product_summary_runtime.py": {
+            "sha256": "e4356e7f17fc738262dddae4df5bb5dc67867520f6448d48fb969ee117584394",
+            "size": 12976
+          },
+          "market/fund_return_collection.py": {
+            "sha256": "a616496fdbf008d94aa4e442b48985001272c9dd8b10194238edf070e6f05abb",
+            "size": 16421
+          },
+          "market/gold_collectors.py": {
+            "sha256": "b10577722670eb86824e982f15e30a40e08c564464a0b17100aa69c424edf49f",
+            "size": 33656
+          },
+          "market/gold_nav.py": {
+            "sha256": "f47139dbad778217b0c9db68c944520ae7ed7bc0adace6f021653938778f4c74",
+            "size": 9572
+          },
+          "market/gold_store.py": {
+            "sha256": "89a427089761ec0c8492f995a05acba6d5ff15ea2bdbad46670fb22638fcd28b",
+            "size": 28348
+          },
+          "market/http.py": {
+            "sha256": "0cc0e7452ff32fd50503fa3d1e3fb30c6de90fd5d67bbbe1a1cf9a7c13aa3b6f",
+            "size": 6350
+          },
+          "market/intraday_reference_runtime.py": {
+            "sha256": "02e99edea2f844a6fd0f5faeb09e108d3146f090059f83ffe278991262a9a173",
+            "size": 8118
+          },
+          "market/intraday_reference_worker.py": {
+            "sha256": "decdbbc6bc2a7a31461d297145d06e03820b2b024a45ef8fb54b84ef407d7934",
+            "size": 3834
+          },
+          "market/yield_collector.py": {
+            "sha256": "dba3e6f32413b2ae0b1da06dd279425e092e428be51663ad747c1c7c5a09ca0d",
+            "size": 3263
+          },
+          "market/yield_runtime.py": {
+            "sha256": "22b270345ea267f6115aac6eec72a99238bb9527b60a5b0dea2122066c06378e",
+            "size": 12851
+          },
+          "market/yield_store.py": {
+            "sha256": "f797047f66b8f1f668fa630c1418cb15f498bd7680316e17eed9df542d63e436",
+            "size": 7479
+          },
+          "observer_runtime.py": {
+            "sha256": "b9a0f0dcaebd2ac73cadc93fe5ae74fddcf5596df5cc85e24bc4dc7b659a2a71",
+            "size": 7261
+          },
+          "pam_display_core_migrations/__init__.py": {
+            "sha256": "e4bb0dbf7bc6bf269818f157bc02d4bc684b99a12f0218b6618bd8d7da30e2b5",
+            "size": 270
+          },
+          "runtime.py": {
+            "sha256": "2d433b0e57cd49e54861f647c19b88af8274c90c96969e994c451d5f90776100",
+            "size": 59412
+          },
+          "snapshot_runtime.py": {
+            "sha256": "9fc0a759a8b339947af0479c8018ea2a35d30ddde88601ef856ee3e58bbbf4f4",
+            "size": 5093
+          }
+        },
+        "parent": "monitor",
+        "remove_fields": [],
+        "remove_files": []
+      },
+      "entry": "intraday_runtime.py",
+      "manifest_sha256": "b709c6cc91ce514eef0cded768d77df47f9679540be16ec69378a324ba7e448e",
+      "release": "postgresql-site-abc-832ef86bd055732a-intraday-4656f549afafaa31f2181aae0db3d35d47fdffeb"
+    },
+    "monitor": {
+      "delta": {
+        "fields": {
+          "source_commit": "5fcad988b934889d2cdd821b1320d00ccf2fb027"
+        },
+        "files": {
+          "accounts/api.py": {
+            "sha256": "561b3db5386dd920b0fcabe1e209f2167a363d98538b58a5974c1abd3160d67d",
+            "size": 8389
+          },
+          "accounts/cash_calibration.py": {
+            "sha256": "22faecf9eb0ada949e73973191224522bfd53a0cf603745283b2e7886f5c2da4",
+            "size": 7304
+          },
+          "accounts/cashflow.py": {
+            "sha256": "f40cde742b0907342246a106caf923c28708d0ad935bc2fd107c7b8eba4d1de1",
+            "size": 23239
+          },
+          "accounts/confirmation.py": {
+            "sha256": "b5c81fa4255d424487485ca846c6ca45630daf1d0d706820b8c540056ab0d7d9",
+            "size": 29449
+          },
+          "accounts/dca_schedule.py": {
+            "sha256": "251f6c458062546189bcddda67982beb55d5aca0494c2fc24ca3c9b3c6e8573d",
+            "size": 12812
+          },
+          "accounts/financial_models.py": {
+            "sha256": "f1102eab66687767dbb001e5b4a37bc5586b0cb6e7d6d80b2f4c9dd9a8b110b9",
+            "size": 7296
+          },
+          "accounts/financial_state.py": {
+            "sha256": "712db5031e01d6aafa322986d69b6e3299e254a6266789fc484c945f64db4693",
+            "size": 7711
+          },
+          "accounts/fund_reconciliation.py": {
+            "sha256": "053404587d7fba933651ee0d2e1824b5d0b36b3b48c3d903b347532851ef0bc2",
+            "size": 13431
+          },
+          "accounts/funds.py": {
+            "sha256": "b95fecc1324c48e0a121ddc04c02da035529dba9309482ee4d0494eda8761a8c",
+            "size": 12250
+          },
+          "accounts/investment_settlement.py": {
+            "sha256": "9ea482dba78f9a32837e68e38e07f945b2076bdf4955a0cdbb89c8de5aaab183",
+            "size": 14760
+          },
+          "accounts/models.py": {
+            "sha256": "342372ffed6c06ce52597466130c050be59d914e6d58a9a4d18efb86d47a08d0",
+            "size": 24346
+          },
+          "accounts/reconciliation_models.py": {
+            "sha256": "00ed309a8b4ab9124c63fd072449934201fc1b25cb4525ec43615845fa8e6ef6",
+            "size": 2720
+          },
+          "api/bonds.py": {
+            "sha256": "9e96ec0de63aa713f50e5b691ac33018cf3325c8ec954e5dcaca02b91a30b8e8",
+            "size": 9938
+          },
+          "api/cash.py": {
+            "sha256": "c7a898525304394ca5eb1add965526e937e9333c5612a5f4899938c239eeddff",
+            "size": 7688
+          },
+          "api/collection_day_health.py": {
+            "sha256": "b2a79cad99f0909eaa26c70ba5015975676edccb6f2640d9c5234d79a12a2cc2",
+            "size": 5476
+          },
+          "api/collection_lane_health.py": {
+            "sha256": "557e8823c6fed50920433aef336c12daf1cb66beef88107b20abaf59a1a6969b",
+            "size": 26169
+          },
+          "api/common.py": {
+            "sha256": "f53b5d2af476f3923567248af0c1510590a633431eac0b72e199403a2289d048",
+            "size": 8650
+          },
+          "api/display_snapshots.py": {
+            "sha256": "7614cea1b9da92e0a3eaafc64a769c98da66cc034e43e4b045122ab55c5ca131",
+            "size": 10715
+          },
+          "api/finance.py": {
+            "sha256": "9f7e9d3335c66e9f3f8213e8e7edf63b041e1546f09c7e5f152f6db84ccda8fe",
+            "size": 2467
+          },
+          "api/fund_checks.py": {
+            "sha256": "49321a7ab4e9e39b9667d65f7b02df19c1d72e22110b9eaab77b12dfeda172ad",
+            "size": 2390
+          },
+          "api/history.py": {
+            "sha256": "a247f78ba372300d65339e47c150a8044ac93d0c7bb59909d0c6e12f61bd25d1",
+            "size": 7215
+          },
+          "api/system_health.py": {
+            "sha256": "420c0a5eb339d6c80f43af6a2c2941065b29ba83d7d37e3e944380e184544a18",
+            "size": 29716
+          },
+          "api/urls.py": {
+            "sha256": "c549f9a33a5c5a77da883d590fd24e28c14ad809f789cf5fafe1c485b7f58690",
+            "size": 3660
+          },
+          "api/yield_health.py": {
+            "sha256": "5790e56bcd449028e8092d754b561f5c439421e221b471bdb5a6e4f1c1fbfaf7",
+            "size": 3309
+          },
+          "backup/dividend_data.py": {
+            "sha256": "5c8b9e355019b1ccc314e270ae446d281029c3009f806b5ea6803c34566b388d",
+            "size": 2953
+          },
+          "backup/financial_state.py": {
+            "sha256": "4648d3daaf9857af55fed02cabcf8c54d318931eca4d794570837295b783d17b",
+            "size": 4945
+          },
+          "backup/fund_checks.py": {
+            "sha256": "33752654272c1712c8db9f04371acf56ab5215cdd9359b235159b20c0bcb999a",
+            "size": 2559
+          },
+          "backup/schema_compat.py": {
+            "sha256": "d732f88e06fea3f21f2e51e9af87faaf177861d4638c7c020c56dac26fbfdb48",
+            "size": 4356
+          },
+          "backup/split_contract.py": {
+            "sha256": "f34949c9da569290e76bfdfc84210f20e4bcd2bd6cd2f076c08ec7283521370b",
+            "size": 18540
+          },
+          "backup/split_encryption.py": {
+            "sha256": "e5a0a4237a33bb3f1549d25a70e6641d2ba11b04b99a9deadc7f968f677e252a",
+            "size": 22205
+          },
+          "backup/split_market.py": {
+            "sha256": "2bb04c646b9425418d65d936fcea8901a243c4b5b47328a91d76eee553e339e4",
+            "size": 49359
+          },
+          "backup/split_market_contract.py": {
+            "sha256": "e4d7f5d3de33f879b2b281d4ac5d337ad0b3a3dc394ecb57b7983e2cc0acc8c8",
+            "size": 36746
+          },
+          "backup/split_restore.py": {
+            "sha256": "1c006ce3dc185574a622f7366388a7b5e96ce94e657465dd76d0bd1a0ec42cfe",
+            "size": 33399
+          },
+          "calculation/allocation.py": {
+            "sha256": "b6e9af66a7cad6a0720179579faf3d992235b625a5e52aac3dd73e2c02b73929",
+            "size": 17172
+          },
+          "calculation/amount_audit.py": {
+            "sha256": "097c606818a3541fbbcbb70518b6609e3cac721151154fb3fd1cdef2dbfe73b8",
+            "size": 11387
+          },
+          "calculation/assessment.py": {
+            "sha256": "35c7c1f911882f9f063dad43e46063f321b2fce9fa4f15dda1b64d25bc0a8d0c",
+            "size": 36202
+          },
+          "calculation/closure_inputs.py": {
+            "sha256": "88159159be6901784e5b6849224d67debf249e92ed96547d7330e862adeab1ed",
+            "size": 4344
+          },
+          "calculation/inputs.py": {
+            "sha256": "85c800093b4cf23c9cc426ed88ef417c6fac2540061b1501fd9a5a2c3ea9f9ce",
+            "size": 29653
+          },
+          "calculation/liabilities.py": {
+            "sha256": "68bd4e0df6c682a426cbcf77b1d2b24e086310988cf937d6041fa06519022800",
+            "size": 5678
+          },
+          "calculation/publication.py": {
+            "sha256": "1357e35dcac4c32833ca3799ab0349d61c2b949bacbdfe14419d880fbfe0e885",
+            "size": 14741
+          },
+          "config/postgresql_production.py": {
+            "sha256": "da213d3cbe739760cb6f92887c1a97f2a759a5b872ac4f3f22bdd3a01bf14e61",
+            "size": 7722
+          },
+          "config/production.py": {
+            "sha256": "66cfd868c97888602811fc7c29b31dbdf4339b94058d64271d385e68d68e9872",
+            "size": 2642
+          },
+          "config/storage_guard.py": {
+            "sha256": "d87767d1b3beca8c04fbb05dcc013a08dbd055c633ecda51bf438a49228168d5",
+            "size": 10843
+          },
+          "config/trial_backup_finish.py": {
+            "sha256": "2309aba6ecf7ced2fddd5c2b4bcfb825c31bae842c04970aa9936e03c535da64",
+            "size": 3882
+          },
+          "config/trial_backup_outcome.py": {
+            "sha256": "8ca2c5c910ae93e61d45876f742ce99500069c8093409bcc45b4eab54f785995",
+            "size": 12883
+          },
+          "config/trial_backup_status.py": {
+            "sha256": "55491884ef3093971a357363a1882d94df38fb70bc97e551cada5aa8f5b03eb6",
+            "size": 12189
+          },
+          "config/trial_monitor.py": {
+            "sha256": "699abd29f6ab6ddb860307696e91eaaf25a286d24b2b98bc71a88adb76745b18",
+            "size": 45148
+          },
+          "config/trial_sources.py": {
+            "sha256": "b43631e84fc021d9cdc402672b6c520bf18043f95eefd80ec2ce9c580e8bc883",
+            "size": 16893
+          },
+          "core/postgresql_diagnostics.py": {
+            "sha256": "7b327a1d4ec8ae93697bc3b2d42f2bacbb06ade332baa65b94f5a88643ccd29f",
+            "size": 4262
+          },
+          "core/postgresql_guards.py": {
+            "sha256": "30cccdc14e4b725099c339e8776125d220422663dca5a46acb0694f3be3c5784",
+            "size": 33282
+          },
+          "core/transactions.py": {
+            "sha256": "0028e7b12b29f3ba17c04199a93b57965b81f4b4a8322ff967882ca79258d738",
+            "size": 10775
+          },
+          "history/provenance.py": {
+            "sha256": "e63714757e3c092250df92be034739ee880ce7f606667ba8159cf9f0c1f31f0f",
+            "size": 10805
+          },
+          "jobs/calendars.py": {
+            "sha256": "bf1736303e3641dad8745b0b404818d7319a803924476a04863267cee48a56b5",
+            "size": 1185
+          },
+          "jobs/collection_diagnostics.py": {
+            "sha256": "09da0a765daf3a2c5bc3fb39e1f1decd9ff43975db23487cd5d05f49c4e93452",
+            "size": 14653
+          },
+          "jobs/collection_entry.py": {
+            "sha256": "246a1645a611ebb96f3cd60dce1d930a054fdb9bd2a81b555b5c0a9ea3970dba",
+            "size": 4427
+          },
+          "jobs/collection_resources.py": {
+            "sha256": "5ef5c323e092c6422368e8de318017849bad9677457f5f039ffcb4d93030e769",
+            "size": 2274
+          },
+          "jobs/collection_worker.py": {
+            "sha256": "3f237edae38b20e4908dafd095ec8dce54bf6cbfad9f325a12573d0dd8568ef5",
+            "size": 15575
+          },
+          "jobs/dividend_nav.py": {
+            "sha256": "a836b0623e8d65448fa593aafeaeb4bf439e263df172531d833967dbf6ffa8e8",
+            "size": 1552
+          },
+          "jobs/gold.py": {
+            "sha256": "2f7f39e1fa5f148e3ec22b0086e3c034a70c510f715423cc8162a4ed139c124e",
+            "size": 1551
+          },
+          "jobs/lease.py": {
+            "sha256": "d79228cd9eb0d1aac4dba567a84f1a995c15c3efc15c15ed7c54dda89493fbc6",
+            "size": 6383
+          },
+          "jobs/scheduler.py": {
+            "sha256": "8e175caf77b5b559c5c996a370e3b1b3b212cd65ac81dc434f10c90144b65e29",
+            "size": 25964
+          },
+          "jobs/trial_runtime.py": {
+            "sha256": "7ad601341e49aa6437961c7ec9c19b50116a367006430106cbfd9d6b44731993",
+            "size": 45522
+          },
+          "market/adapters/fund_nav.py": {
+            "sha256": "7d6d523fed88e8dee5332e4d609fe806e44d74979a7cf129596555b6275d9981",
+            "size": 22200
+          },
+          "market/calendar_collection.py": {
+            "sha256": "78ad312d1fb77d1efaa58fac3c13da73eb0c91ac7d5931f5ea66b5b06578e1e6",
+            "size": 10929
+          },
+          "market/calendar_sources.py": {
+            "sha256": "d2b0792c7768c7a02f2164df6d26b7cafbaf560016496144618950cd825d87ed",
+            "size": 9051
+          },
+          "market/calendar_store.py": {
+            "sha256": "abc6bb583d581aaa4734990ac53111ad72da75931551654e17f00b525d2af95b",
+            "size": 18313
+          },
+          "market/confirmed_funds.py": {
+            "sha256": "eb7780cfffe6add40098a7435d602cce68f2edc8cde4a0c318e2d7e9e9f1bb21",
+            "size": 25847
+          },
+          "market/dividend_data_store.py": {
+            "sha256": "08338c4b44987ae56bef0ef1ac25b34bec09a4b0e46e6f14264bef5c60d48846",
+            "size": 8484
+          },
+          "market/dividend_fee_collection.py": {
+            "sha256": "f22c33007186663f62b2474ebb65fd451b53d3a75ad746984b4dc5f470a19d8a",
+            "size": 20666
+          },
+          "market/dividend_fee_parser.py": {
+            "sha256": "fb304872fae5a82a13cfe16b7169412770fea1943cdcfcb1b89711c61b6df8bb",
+            "size": 4935
+          },
+          "market/dividend_live_collection.py": {
+            "sha256": "d5f4db12d8f5ebd1f892e20c7fee44535e273de5e52bbefd75a7de9f53f94527",
+            "size": 8553
+          },
+          "market/dividend_live_nav.py": {
+            "sha256": "3e0eaf4357083da3e10429a14e31e7e1321058b93b8e55402c2b31820ee6a4d2",
+            "size": 8262
+          },
+          "market/dividend_research.py": {
+            "sha256": "aa27f408cdee5ed57c7b2161e8ee64cee4ce4682de04354ae3d2b28de07d5ac8",
+            "size": 8217
+          },
+          "market/dividend_return_store.py": {
+            "sha256": "174a81274edfc30e52b8445d890648c5b82440995530b3063bf3af5890b76683",
+            "size": 9957
+          },
+          "market/eid_product_transport.py": {
+            "sha256": "05cb3f5cd44f1b09dc2a1d2a03024611a896f63f4815e13fa5d74faf4078a116",
+            "size": 2319
+          },
+          "market/fund_disclosure_store.py": {
+            "sha256": "99ec11776ff9959200e76e6ff27b1ec3b83849a207b20215e0b4361b70954da9",
+            "size": 10233
+          },
+          "market/fund_live_collectors.py": {
+            "sha256": "54bc5168cfe0ba565f9c81a7de3d02cff4970b1df292c1cc9f73e0a29977b8ba",
+            "size": 17575
+          },
+          "market/fund_metadata_fields.py": {
+            "sha256": "0fddbd9e654b26bc104f46706401375a57937dcf2bb29adf952bb37f639ff012",
+            "size": 687
+          },
+          "market/fund_product_summary_runtime.py": {
+            "sha256": "1a3568731cb3215e69c329a18203a8ebf504e8614d7bc34af30cfa91f8d4aad9",
+            "size": 12696
+          },
+          "market/fund_product_summary_store.py": {
+            "sha256": "9dff4682a1d417abb5df34864a32dd2f784d282ebffdae74ed9dac6330553b16",
+            "size": 12956
+          },
+          "market/fund_return_store.py": {
+            "sha256": "1ce380ddd1d645990e4357367e919cd535225e0fadf06f765efff9dcff77baf0",
+            "size": 16509
+          },
+          "market/gold_catalog.py": {
+            "sha256": "fd24bf7b8af2ca9e61316afc384f80f7d4cd21976d99b93c954aa0fbf3fa9487",
+            "size": 1658
+          },
+          "market/gold_collectors.py": {
+            "sha256": "6f699b7033b04bce7cf3829b29e7d34bb54872336a778e5b6ff8d9a775471588",
+            "size": 32988
+          },
+          "market/gold_nav.py": {
+            "sha256": "465badef54d1abd51ce5e656951de54a37faba3433248822719f1577562bbd14",
+            "size": 9527
+          },
+          "market/gold_store.py": {
+            "sha256": "1e0722dbc63e34d5ec54c5ed4f27f2efb2127ac0466ee8130237dae0029f215a",
+            "size": 27907
+          },
+          "market/host_admission.py": {
+            "sha256": "b2da28f3be4e606b01c7550bb707f0e4d8de6b64bdf8c34e8a09fb39d6f4a50e",
+            "size": 5965
+          },
+          "market/postgresql.py": {
+            "sha256": "243461aee4decfcf5d09106f5e5cc3c1e607097b04e30882fa5b8b40feb4ae0d",
+            "size": 5999
+          },
+          "market/weighted_yield.py": {
+            "sha256": "c4a8efd3bb4b51f6a1ab6d3cb9810229089b06e631ef80689117acf2fd660cb6",
+            "size": 14888
+          },
+          "market/yield_collector.py": {
+            "sha256": "fc674aeeda198bf32341e2927b8e758144a70b05053244efb07474e383527d3c",
+            "size": 2803
+          },
+          "market/yield_runtime.py": {
+            "sha256": "3c5a711d7d86b7061d0747ebfa8f6d625e38e6ec28ca4bc3e8915eeba3c99500",
+            "size": 12445
+          },
+          "market/yield_store.py": {
+            "sha256": "c2a8daa1ac37fd2ee24b79bd3331123301a992014d84e6510fcbbdfe1941f270",
+            "size": 7025
+          },
+          "observer_runtime.py": {
+            "sha256": "99b53356324a4be1e8091f86a6428e310f35cafa3d55d237d8dde2e7667befd5",
+            "size": 7885
+          },
+          "runtime.py": {
+            "sha256": "dc3843267073dca1a25001149033245a37bba63563e77467adad7f7daf89bdfa",
+            "size": 58219
+          }
+        },
+        "parent": "web",
+        "remove_fields": [],
+        "remove_files": [
+          "accounts/dated_fund_checks.py",
+          "accounts/installments.py",
+          "accounts/migrations/0019_dated_fund_checks.py",
+          "accounts/monthly_expenses.py",
+          "api/bond_maturities.py",
+          "api/display_snapshot_registry.py",
+          "api/display_snapshot_worker.py",
+          "calculation/bonds/portfolio.py",
+          "calculation/cashflow_archive.py",
+          "calculation/valuation.py",
+          "core/apps.py",
+          "core/management/__init__.py",
+          "core/management/commands/__init__.py",
+          "core/management/commands/refresh_display_snapshots.py",
+          "core/migrations/0003_display_snapshots.py",
+          "core/models.py",
+          "history/period_review.py",
+          "jobs/management/commands/weekly_fund_schedule.py",
+          "jobs/weekly_fund_switch.py",
+          "market/announcement_checks.py",
+          "market/eid_fee_document.py",
+          "market/nav_collection_scope.py",
+          "market/observations.py",
+          "pam_display_core_migrations/__init__.py",
+          "snapshot_runtime.py"
+        ]
+      },
+      "entry": "observer_runtime.py",
+      "manifest_sha256": "4eb24d468cbb671ad101590f23219c87b7fb57e088a85d62d5517e6face4ccb1",
+      "release": "postgresql-site-backup-55500b0caef57998-observer-5fcad988b934889d2cdd821b1320d00ccf2fb027"
+    },
+    "scheduler": {
+      "entry": "runtime.py",
+      "manifest_sha256": "5c18b7e26e799a546071d17595c4e9ea869271bdbcc6c683a31843a83bb012dd",
+      "release": "postgresql-connection-0d3d668e23a78bda-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+      "template": "scheduler-manifest.json"
+    },
+    "web": {
+      "delta": {
+        "fields": {
+          "source_commit": "0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d"
+        },
+        "files": {
+          "jobs/collection_context.py": {
+            "sha256": "1711fad5d1a214f3882308287c0a5560af7e0b913f0f6761abb54dcd8e3a02cd",
+            "size": 1463
+          },
+          "market/bond_reference.py": {
+            "sha256": "60445a45d19af1fd0deb34b412c95f8129269be7c50a815498b60f84db345432",
+            "size": 18324
+          },
+          "market/bond_reference_job.py": {
+            "sha256": "ad0de81f1a690a4b9a6ee51f1c601c050df816c3539fab19e144f159a6d6fe9c",
+            "size": 13240
+          },
+          "market/calendar_sources.py": {
+            "sha256": "d78f571cd4d1cac1acbdba46a4b39f6c85c90cff98062d8958c535d997552237",
+            "size": 9276
+          },
+          "market/calendar_store.py": {
+            "sha256": "ff391a21bacbb37714efb9787bbc74b2a0c1e84772db73b309d97f06f0515650",
+            "size": 18566
+          },
+          "market/collection_reports.py": {
+            "sha256": "a5c4397d69ae116580120eea5bce599456bfbeccda4a549a556c44eacd78543b",
+            "size": 24920
+          },
+          "market/confirmed_bonds.py": {
+            "sha256": "251c8049fbf1e0a6d07df539470567748b50f3b6fe5bab14a426b9dd286af48a",
+            "size": 23205
+          },
+          "market/confirmed_funds.py": {
+            "sha256": "bbb569fbce762ef0e97e5a88f04163ff56efd5b3ced7495b844bd31e52292ba5",
+            "size": 25859
+          },
+          "market/daily_reference_runtime.py": {
+            "sha256": "1e073cad4c2c8017a38a74ffcc5ab3f80bfdc73c573415ee070568d21613ba56",
+            "size": 9802
+          },
+          "market/dividend_live_collection.py": {
+            "sha256": "c54b93c2e8a4ca192495413d08c070cc96d4d34f7b2b22b5878e63fa6f8e2f35",
+            "size": 11601
+          },
+          "market/dividend_return_collection.py": {
+            "sha256": "d61f8f64469e3bf2eddf7147e7033398bb1d9d6312a021cf62a95470df8591af",
+            "size": 9061
+          },
+          "market/eid_transport.py": {
+            "sha256": "5edee4d34bc0483b8f86939464b4ff326ee058155db8758ee4e366cf6d025960",
+            "size": 14496
+          },
+          "market/fee_monthly_policy.py": {
+            "sha256": "dfee75fd15adfcf3c3066d51b6823f4d449e9279c5fcb7a6e79783f7e9789cdb",
+            "size": 9965
+          },
+          "market/fund_return_collection.py": {
+            "sha256": "6d38af50fbfe3f8b1a580b569d28196189b5bc202ec752285bb4ea64db413dd9",
+            "size": 16055
+          },
+          "market/gold_collectors.py": {
+            "sha256": "7cdbffb09d7abee6473d7e70111ea397ab44924250e6d51742199089a00dae08",
+            "size": 39488
+          },
+          "market/gold_store.py": {
+            "sha256": "6b80227ebeed9f7828a2a1b0329c3ae4bf0daf2d34460c8fca873c5c5bae1f6a",
+            "size": 29316
+          },
+          "market/http.py": {
+            "sha256": "a211d7463999655f87abf1a8a22fac83fd58686b6ea75a930bcbfd463ce1eeb2",
+            "size": 5854
+          },
+          "market/intraday_reference_runtime.py": {
+            "sha256": "1d69cf2777d91b036a16fb249c9469f3057615aa39fbea9d3f1e2ac406e28ef5",
+            "size": 7742
+          },
+          "market/intraday_reference_worker.py": {
+            "sha256": "114b44ea4c083f766c00897b7f87489d83569070e4fd15f2f57e4b3faf78eca6",
+            "size": 3628
+          },
+          "observer_runtime.py": {
+            "sha256": "eeccdd20da5ef517f9b4ec1e227667ae6724c6f9afc2dd145288975588951722",
+            "size": 7010
+          },
+          "runtime.py": {
+            "sha256": "7cc1f708c9fc2075ca14172ad153f9eadcb0a6d708630d7abb937d0dc961b21a",
+            "size": 60026
+          },
+          "snapshot_runtime.py": {
+            "sha256": "9fc0a759a8b339947af0479c8018ea2a35d30ddde88601ef856ee3e58bbbf4f4",
+            "size": 5093
+          }
+        },
+        "parent": "display_snapshots",
+        "remove_fields": [],
+        "remove_files": []
+      },
+      "entry": "runtime.py",
+      "manifest_sha256": "2a6264d5e3f1e03280fa742a2ac66826fbdd6f3f59e3759dd8d5bd09178e9caa",
+      "release": "postgresql-connection-bb85245770673f10-web-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d"
+    }
+  },
+  "version": 1
+}

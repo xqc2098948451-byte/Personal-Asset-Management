@@ -1,0 +1,3533 @@
+{
+  "backup_prior": {
+    "manifest_sha256": "feb6234cf3569605761c15f6bb0be61aed9e1d9127e8314f5280749cd5134013",
+    "root": "/home/pamtest/pam-wu040/releases/backup-proof-befa1ef43957f9e762d5b40e60d9b43c31fe4e13"
+  },
+  "base_rc_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+  "base_release": "/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800",
+  "calculation_scope": {
+    "calendar": "CONTRACTUAL_UNADJUSTED",
+    "capture": "HELD_EXACT_INPUTS_ONLY",
+    "discount_redemption_assumption": "OWNER_CONFIRMED_CNY_DISCOUNT_PAR100_20261103",
+    "kind": "REFERENCE_PLAIN_CONTRACTUAL_DATE_ESTIMATE",
+    "legal_effectivity": "UNKNOWN",
+    "maximum_current_codes": 1024,
+    "network_requests": 0,
+    "old_quote_rows": "IMMUTABLE",
+    "price": "DIRTY_CNY_PER_100_FACE",
+    "quote_source": [
+      "SOURCE05",
+      "2",
+      "ABC",
+      "0002"
+    ],
+    "settlement": "QUOTE_DATE_T0",
+    "trigger": "EXISTING_VALUATION_JOB",
+    "version": "CN_CONTRACTUAL_DATE_CASHFLOW_V1"
+  },
+  "calendar_collection_policy": {
+    "collection_cpu_percent": 120,
+    "collection_memory_mib": 1280,
+    "effective_from_utc": "2026-11-07T12:00:00+00:00",
+    "fee_frequency": "MONTHLY_SUCCESS_MISSING_ONLY",
+    "fee_regular_hour": 18,
+    "guard_cpu_percent": 20,
+    "heavy_lanes": [
+      "dividend-fees",
+      "dividend-returns",
+      "fund-fees",
+      "fund-returns"
+    ],
+    "heavy_seconds": 3000,
+    "host_interval_seconds": 5.1,
+    "kind": "PAMCalendarBoundCollectionV2",
+    "legacy_records": "ORIGINAL_SLOT_POLICY",
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "nontrading": "MONITOR_CHANGED_ONLY",
+    "ordinary_seconds": 900,
+    "original_jobs_budgets_costs_and_month_preserved": true,
+    "parent_cpu_percent": 160,
+    "parent_memory_mib": 2560,
+    "pdf_parallelism": 1,
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "reference_seconds": 180,
+    "schema_version": 2,
+    "unknown_calendar": "MONITOR_EXPLICIT_UNKNOWN",
+    "valuation_seconds": 120
+  },
+  "calendar_scope": {
+    "cache_seconds": 30,
+    "dividend_calendar": "cn_sse_fund_subscription",
+    "failure": "KEEP_LAST_VERIFIED_WITH_EXPLICIT_UNKNOWN",
+    "host_interval_seconds": 5,
+    "job": {
+      "config": {
+        "sources": [
+          "chinamoney",
+          "sse",
+          "sge",
+          "nyse",
+          "nasdaq",
+          "cifm"
+        ]
+      },
+      "config_version": 1,
+      "enabled": true,
+      "handler_key": "calendar-refresh",
+      "id": "4b7d2391-eaff-52f2-ac27-0ba25b2b8dfd",
+      "interval_seconds": 3600,
+      "job_key": "calendar-refresh",
+      "max_attempts": 1,
+      "misfire_grace_seconds": 900,
+      "missed_policy": "LATEST",
+      "start_at": "2026-11-07T08:15:00+00:00",
+      "version_bindings": {
+        "official-calendars-v1": 1,
+        "trial-runtime": 1
+      }
+    },
+    "kind": "PAMOfficialCalendarsV1",
+    "max_bytes": 2097152,
+    "max_requests": 32,
+    "minute": 15,
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "original_jobs_unchanged": true,
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "schema_version": 1,
+    "timezone": "Asia/Shanghai",
+    "years": "CURRENT_AND_NEXT"
+  },
+  "closure_scope": {
+    "calendar_version": "UDR015-2026-v1",
+    "cash_calibration_policy": "DATED_ACCOUNT_BALANCE_EXPLICIT_MONTHLY_SALARY_V1",
+    "cash_existing_job": "valuation-risk-refresh",
+    "curve_weights": {
+      "CYCC000": "0.40",
+      "CYCC021": "0.25",
+      "CYCC023": "0.10",
+      "CYCC024": "0.10",
+      "CYCC84A": "0.15"
+    },
+    "dca_schedule_policy": "DCA_NATURAL_ACCRUAL_V1",
+    "kind": "PAMCalculationClosureScopeV1",
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "original_profile_jobs_budgets_month_and_failures_preserved": true,
+    "owner_request_sha256": "40d01e5bc8f9a261360b353d5294ac12f13a0bb813433446defc36258fb2a712",
+    "personal_inputs": "UNSET_UNTIL_EXPLICIT_OWNER_ENTRY",
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "schema_version": 1,
+    "setting_version": 2,
+    "strategy_benchmark_version": "STRATEGY_CLOSING_YTM_V2",
+    "strategy_weight_policy": "CAPTURED_STRATEGY_OR_LEGACY_BUNDLE_POSITIVE_MISSING_UNKNOWN",
+    "strategy_weight_schema": 3,
+    "tenor_weights": {
+      "12": "0.15",
+      "120": "0.05",
+      "24": "0.15",
+      "3": "0.05",
+      "36": "0.25",
+      "6": "0.05",
+      "60": "0.20",
+      "84": "0.10"
+    },
+    "yield_batches_per_local_day": 1,
+    "yield_existing_job": "bond-contract-refresh",
+    "yield_host": "www.chinamoney.com.cn",
+    "yield_request_budget": 6,
+    "yield_version": "UDR015_CLOSING_YTM_V1",
+    "yield_window": "17:15:00-19:00:00 Asia/Shanghai"
+  },
+  "collection_scope": {
+    "abc_hours": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "abc_minute": 30,
+    "definitions_after": [
+      {
+        "config": {
+          "codes": [
+            "269953",
+            "260016",
+            "250420",
+            "250220",
+            "2604103",
+            "2605682",
+            "2603001"
+          ]
+        },
+        "config_version": 3,
+        "enabled": false,
+        "handler_key": "bond-contract-refresh",
+        "id": "9b0cc47b-d31f-47a3-bf6a-b0abb95ad66c",
+        "interval_seconds": 3600,
+        "job_key": "bond-contract-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-30T07:34:00.979600+00:00",
+        "version_bindings": {
+          "independent-collection-v1": 1,
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "receipt_mode": "MATCHED_TYPED_RECEIPT_V1",
+          "request_day_mode": "ACTUAL_LOCAL_SLOT_DAY"
+        },
+        "config_version": 3,
+        "enabled": true,
+        "handler_key": "bond-quote-refresh",
+        "id": "ba44619a-d683-447b-a14d-69aab81849bf",
+        "interval_seconds": 3600,
+        "job_key": "bond-quote-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-30T07:34:00.979600+00:00",
+        "version_bindings": {
+          "independent-collection-v1": 1,
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "codes": [
+            "000307",
+            "000834",
+            "006075",
+            "006479",
+            "007721",
+            "007722",
+            "008971",
+            "012752",
+            "012860",
+            "012870",
+            "014978",
+            "015299",
+            "015300",
+            "016055",
+            "016057",
+            "016452",
+            "016453",
+            "016532",
+            "016533",
+            "017028",
+            "017030",
+            "017641",
+            "018043",
+            "018044",
+            "018064",
+            "018065",
+            "018738",
+            "018966",
+            "018967",
+            "019172",
+            "019173",
+            "019305",
+            "019441",
+            "019442",
+            "019524",
+            "019525",
+            "019547",
+            "019548",
+            "019736",
+            "019737",
+            "020602",
+            "021000",
+            "021707",
+            "021773",
+            "021778",
+            "021838",
+            "022523",
+            "022525",
+            "022664",
+            "023422",
+            "024237",
+            "040046",
+            "050025",
+            "160213",
+            "161125",
+            "161130",
+            "270042",
+            "539001"
+          ]
+        },
+        "config_version": 5,
+        "enabled": true,
+        "handler_key": "fund-nav-refresh",
+        "id": "27183e36-1e77-422d-ba23-b259730db661",
+        "interval_seconds": 3600,
+        "job_key": "fund-nav-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-29T02:28:25.531503+00:00",
+        "version_bindings": {
+          "fund-live-cny": 1,
+          "independent-collection-v1": 1,
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "codes": [
+            "000307",
+            "000834",
+            "006075",
+            "006479",
+            "007721",
+            "007722",
+            "008971",
+            "012752",
+            "012860",
+            "012870",
+            "014978",
+            "015299",
+            "015300",
+            "016055",
+            "016057",
+            "016452",
+            "016453",
+            "016532",
+            "016533",
+            "017028",
+            "017030",
+            "017641",
+            "018043",
+            "018044",
+            "018064",
+            "018065",
+            "018738",
+            "018966",
+            "018967",
+            "019172",
+            "019173",
+            "019305",
+            "019441",
+            "019442",
+            "019524",
+            "019525",
+            "019547",
+            "019548",
+            "019736",
+            "019737",
+            "020602",
+            "021000",
+            "021707",
+            "021773",
+            "021778",
+            "021838",
+            "022523",
+            "022525",
+            "022664",
+            "023422",
+            "024237",
+            "040046",
+            "050025",
+            "160213",
+            "161125",
+            "161130",
+            "270042",
+            "539001"
+          ]
+        },
+        "config_version": 2,
+        "enabled": true,
+        "handler_key": "fund-product-summary-refresh",
+        "id": "d26782a2-eee2-412f-b6cb-8fbf4b6d2a95",
+        "interval_seconds": 3600,
+        "job_key": "fund-product-summary-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-11-07T02:00:00+00:00",
+        "version_bindings": {
+          "fund-product-summaries-v1": 1,
+          "independent-collection-v1": 1
+        }
+      },
+      {
+        "config": {
+          "catalog_sha256": "31e628a7b8f4c2b5c71576736b2dae84db210757e9b8c9b51cdf5093c1159459"
+        },
+        "config_version": 3,
+        "enabled": true,
+        "handler_key": "fund-universe-refresh",
+        "id": "30979417-6be5-444d-a516-07aa21370254",
+        "interval_seconds": 3600,
+        "job_key": "fund-universe-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-30T07:34:00.979600+00:00",
+        "version_bindings": {
+          "independent-collection-v1": 1,
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "catalog_sha256": "31e628a7b8f4c2b5c71576736b2dae84db210757e9b8c9b51cdf5093c1159459"
+        },
+        "config_version": 3,
+        "enabled": true,
+        "handler_key": "purchase-constraint-refresh",
+        "id": "a102e74f-4b9d-4a4a-9b61-93635e620b3e",
+        "interval_seconds": 3600,
+        "job_key": "purchase-constraint-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-30T07:34:00.979600+00:00",
+        "version_bindings": {
+          "independent-collection-v1": 1,
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "synthetic_owner_id": 1,
+          "trigger_mode": "ON_INPUT_GENERATION_CHANGE"
+        },
+        "config_version": 2,
+        "enabled": true,
+        "handler_key": "valuation-risk-refresh",
+        "id": "6a471ade-1268-4af5-bb86-481eafd2200e",
+        "interval_seconds": 300,
+        "job_key": "valuation-risk-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 120,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-29T02:28:25.531503+00:00",
+        "version_bindings": {
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {},
+        "config_version": 1,
+        "enabled": true,
+        "handler_key": "yield-curve-refresh",
+        "id": "5426352c-3d83-5e45-9380-8ae0d67353d5",
+        "interval_seconds": 86400,
+        "job_key": "yield-curve-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-11-06T10:00:00+00:00",
+        "version_bindings": {
+          "independent-collection-v1": 1,
+          "trial-runtime": 1
+        }
+      }
+    ],
+    "definitions_before": [
+      {
+        "config": {
+          "codes": [
+            "269953",
+            "260016",
+            "250420",
+            "250220",
+            "2604103",
+            "2605682",
+            "2603001"
+          ]
+        },
+        "config_version": 2,
+        "enabled": true,
+        "handler_key": "bond-contract-refresh",
+        "id": "9b0cc47b-d31f-47a3-bf6a-b0abb95ad66c",
+        "interval_seconds": 3600,
+        "job_key": "bond-contract-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-30T07:34:00.979600+00:00",
+        "version_bindings": {
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "receipt_mode": "MATCHED_TYPED_RECEIPT_V1",
+          "request_day_mode": "ACTUAL_LOCAL_SLOT_DAY"
+        },
+        "config_version": 2,
+        "enabled": true,
+        "handler_key": "bond-quote-refresh",
+        "id": "ba44619a-d683-447b-a14d-69aab81849bf",
+        "interval_seconds": 3600,
+        "job_key": "bond-quote-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-30T07:34:00.979600+00:00",
+        "version_bindings": {
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "codes": [
+            "000307",
+            "000834",
+            "006075",
+            "006479",
+            "007721",
+            "007722",
+            "008971",
+            "012752",
+            "012860",
+            "012870",
+            "014978",
+            "015299",
+            "015300",
+            "016055",
+            "016057",
+            "016452",
+            "016453",
+            "016532",
+            "016533",
+            "017028",
+            "017030",
+            "017641",
+            "018043",
+            "018044",
+            "018064",
+            "018065",
+            "018738",
+            "018966",
+            "018967",
+            "019172",
+            "019173",
+            "019305",
+            "019441",
+            "019442",
+            "019524",
+            "019525",
+            "019547",
+            "019548",
+            "019736",
+            "019737",
+            "020602",
+            "021000",
+            "021707",
+            "021773",
+            "021778",
+            "021838",
+            "022523",
+            "022525",
+            "022664",
+            "023422",
+            "024237",
+            "040046",
+            "050025",
+            "160213",
+            "161125",
+            "161130",
+            "270042",
+            "539001"
+          ]
+        },
+        "config_version": 4,
+        "enabled": true,
+        "handler_key": "fund-nav-refresh",
+        "id": "27183e36-1e77-422d-ba23-b259730db661",
+        "interval_seconds": 3600,
+        "job_key": "fund-nav-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-29T02:28:25.531503+00:00",
+        "version_bindings": {
+          "fund-live-cny": 1,
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "codes": [
+            "000307",
+            "000834",
+            "006075",
+            "006479",
+            "007721",
+            "007722",
+            "008971",
+            "012752",
+            "012860",
+            "012870",
+            "014978",
+            "015299",
+            "015300",
+            "016055",
+            "016057",
+            "016452",
+            "016453",
+            "016532",
+            "016533",
+            "017028",
+            "017030",
+            "017641",
+            "018043",
+            "018044",
+            "018064",
+            "018065",
+            "018738",
+            "018966",
+            "018967",
+            "019172",
+            "019173",
+            "019305",
+            "019441",
+            "019442",
+            "019524",
+            "019525",
+            "019547",
+            "019548",
+            "019736",
+            "019737",
+            "020602",
+            "021000",
+            "021707",
+            "021773",
+            "021778",
+            "021838",
+            "022523",
+            "022525",
+            "022664",
+            "023422",
+            "024237",
+            "040046",
+            "050025",
+            "160213",
+            "161125",
+            "161130",
+            "270042",
+            "539001"
+          ]
+        },
+        "config_version": 1,
+        "enabled": true,
+        "handler_key": "fund-product-summary-refresh",
+        "id": "d26782a2-eee2-412f-b6cb-8fbf4b6d2a95",
+        "interval_seconds": 86400,
+        "job_key": "fund-product-summary-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 7200,
+        "missed_policy": "LATEST",
+        "start_at": "2026-11-07T02:00:00+00:00",
+        "version_bindings": {
+          "fund-product-summaries-v1": 1
+        }
+      },
+      {
+        "config": {
+          "catalog_sha256": "31e628a7b8f4c2b5c71576736b2dae84db210757e9b8c9b51cdf5093c1159459"
+        },
+        "config_version": 2,
+        "enabled": true,
+        "handler_key": "fund-universe-refresh",
+        "id": "30979417-6be5-444d-a516-07aa21370254",
+        "interval_seconds": 3600,
+        "job_key": "fund-universe-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-30T07:34:00.979600+00:00",
+        "version_bindings": {
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "catalog_sha256": "31e628a7b8f4c2b5c71576736b2dae84db210757e9b8c9b51cdf5093c1159459"
+        },
+        "config_version": 2,
+        "enabled": true,
+        "handler_key": "purchase-constraint-refresh",
+        "id": "a102e74f-4b9d-4a4a-9b61-93635e620b3e",
+        "interval_seconds": 3600,
+        "job_key": "purchase-constraint-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-30T07:34:00.979600+00:00",
+        "version_bindings": {
+          "source-activation": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {
+          "synthetic_owner_id": 1,
+          "trigger_mode": "ON_INPUT_GENERATION_CHANGE"
+        },
+        "config_version": 2,
+        "enabled": true,
+        "handler_key": "valuation-risk-refresh",
+        "id": "6a471ade-1268-4af5-bb86-481eafd2200e",
+        "interval_seconds": 300,
+        "job_key": "valuation-risk-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 120,
+        "missed_policy": "LATEST",
+        "start_at": "2026-10-29T02:28:25.531503+00:00",
+        "version_bindings": {
+          "trial-runtime": 1
+        }
+      }
+    ],
+    "fallback": "NORMAL_RESPONSE_COMPARE_REUSE",
+    "fund_hours": [
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "host_interval_seconds": 5.1,
+    "kind": "PAMIndependentCollectionV1",
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "old_attempts": "RETAIN_AND_COUNT",
+    "process_limits": {
+      "reference": {
+        "cpu_percent": 40,
+        "memory_mib": 512,
+        "tasks_max": 48
+      },
+      "scheduler": {
+        "cpu_percent": 120,
+        "memory_mib": 1280,
+        "tasks_max": 160
+      }
+    },
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "retry": "NEXT_SLOT_ONLY",
+    "schema_version": 1,
+    "slot_end_minutes": 15,
+    "timezone": "Asia/Shanghai"
+  },
+  "daily_scope": {
+    "cfd_session": "WEEKDAY_REFERENCE_18:00_AMERICA_NEW_YORK_NOT_LBMA",
+    "display_only": true,
+    "existing_job": "bond-contract-refresh",
+    "feeds": [
+      {
+        "calendar": "us_nyse",
+        "currency": "USD",
+        "enabled": true,
+        "group": "equity",
+        "key": "SP500",
+        "name": "\u6807\u666e500",
+        "source": "\u4e1c\u65b9\u8d22\u5bcc / \u6807\u666e500",
+        "source_url": "https://quote.eastmoney.com/gb/zsSPX.html",
+        "unit": "POINTS"
+      },
+      {
+        "calendar": "us_nasdaq",
+        "currency": "USD",
+        "enabled": true,
+        "group": "equity",
+        "key": "NASDAQ100",
+        "name": "\u7eb3\u65af\u8fbe\u514b100",
+        "source": "\u4e1c\u65b9\u8d22\u5bcc / \u7eb3\u65af\u8fbe\u514b100",
+        "source_url": "https://quote.eastmoney.com/gb/zsNDX100.html",
+        "unit": "POINTS"
+      },
+      {
+        "calendar": "cn_sge",
+        "currency": "CNY",
+        "enabled": true,
+        "group": "gold",
+        "key": "SGE_AU9999",
+        "name": "\u56fd\u5185\u9ec4\u91d1 Au99.99",
+        "source": "\u4e0a\u6d77\u9ec4\u91d1\u4ea4\u6613\u6240",
+        "source_url": "https://www.sge.com.cn/sjzx/quotation_daily_new",
+        "unit": "CNY_PER_GRAM"
+      },
+      {
+        "calendar": "CFD_WEEKDAY_REFERENCE",
+        "currency": "USD",
+        "enabled": true,
+        "group": "gold",
+        "key": "XAU_CFD",
+        "name": "\u56fd\u9645\u9ec4\u91d1 \u00b7 \u4f26\u6566\u91d1CFD\u53c2\u8003",
+        "source": "\u65b0\u6d6a\u8d22\u7ecf / \u4f26\u6566\u91d1CFD\u53c2\u8003",
+        "source_url": "https://finance.sina.com.cn/futures/quotes/XAU.shtml",
+        "unit": "USD_PER_TROY_OUNCE"
+      }
+    ],
+    "host_interval_seconds": 5,
+    "initial_capture": "ONCE_PER_FEED_HOST_COUNTS_TOWARD_EXISTING_DAILY_CAP",
+    "kind": "PAMDailyMarketReferencesV2",
+    "lbma_requests": 0,
+    "max_requests_per_feed_day": 2,
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "retry_seconds": 3600,
+    "sge_window": "18:00-19:00 Asia/Shanghai",
+    "sources": [
+      {
+        "calendar_id": "us_nyse",
+        "host": "push2his.eastmoney.com",
+        "identifier": "DAILY_SP500",
+        "max_bytes": 2097152,
+        "mime_types": [
+          "application/json",
+          "text/plain"
+        ],
+        "min_interval_seconds": 5,
+        "paths": [
+          "/api/qt/stock/kline/get?secid=100.SPX&klt=101&fqt=0&lmt=5&end=20500101&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61"
+        ],
+        "terms_review": "OWNER_MAINLAND_REFERENCE_20261105_PERSONAL_NONCOMMERCIAL_CFD_ACCEPTED",
+        "timezone": "America/New_York",
+        "version": "2"
+      },
+      {
+        "calendar_id": "us_nasdaq",
+        "host": "push2his.eastmoney.com",
+        "identifier": "DAILY_NASDAQ100",
+        "max_bytes": 2097152,
+        "mime_types": [
+          "application/json",
+          "text/plain"
+        ],
+        "min_interval_seconds": 5,
+        "paths": [
+          "/api/qt/stock/kline/get?secid=100.NDX100&klt=101&fqt=0&lmt=5&end=20500101&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61"
+        ],
+        "terms_review": "OWNER_MAINLAND_REFERENCE_20261105_PERSONAL_NONCOMMERCIAL_CFD_ACCEPTED",
+        "timezone": "America/New_York",
+        "version": "2"
+      },
+      {
+        "calendar_id": "cn_sge",
+        "host": "www.sge.com.cn",
+        "identifier": "DAILY_SGE_AU9999",
+        "max_bytes": 2097152,
+        "mime_types": [
+          "text/html"
+        ],
+        "min_interval_seconds": 5,
+        "paths": [
+          "/sjzx/quotation_daily_new?start_date=2026-10-20&end_date=2026-10-20",
+          "/sjzx/quotation_daily_new?start_date=2026-10-21&end_date=2026-10-21",
+          "/sjzx/quotation_daily_new?start_date=2026-10-22&end_date=2026-10-22",
+          "/sjzx/quotation_daily_new?start_date=2026-10-23&end_date=2026-10-23",
+          "/sjzx/quotation_daily_new?start_date=2026-10-24&end_date=2026-10-24",
+          "/sjzx/quotation_daily_new?start_date=2026-10-25&end_date=2026-10-25",
+          "/sjzx/quotation_daily_new?start_date=2026-10-26&end_date=2026-10-26",
+          "/sjzx/quotation_daily_new?start_date=2026-10-27&end_date=2026-10-27",
+          "/sjzx/quotation_daily_new?start_date=2026-10-28&end_date=2026-10-28",
+          "/sjzx/quotation_daily_new?start_date=2026-10-29&end_date=2026-10-29",
+          "/sjzx/quotation_daily_new?start_date=2026-10-30&end_date=2026-10-30",
+          "/sjzx/quotation_daily_new?start_date=2026-10-31&end_date=2026-10-31",
+          "/sjzx/quotation_daily_new?start_date=2026-11-01&end_date=2026-11-01",
+          "/sjzx/quotation_daily_new?start_date=2026-11-02&end_date=2026-11-02",
+          "/sjzx/quotation_daily_new?start_date=2026-11-03&end_date=2026-11-03",
+          "/sjzx/quotation_daily_new?start_date=2026-11-04&end_date=2026-11-04",
+          "/sjzx/quotation_daily_new?start_date=2026-11-05&end_date=2026-11-05",
+          "/sjzx/quotation_daily_new?start_date=2026-11-06&end_date=2026-11-06",
+          "/sjzx/quotation_daily_new?start_date=2026-11-07&end_date=2026-11-07",
+          "/sjzx/quotation_daily_new?start_date=2026-11-08&end_date=2026-11-08",
+          "/sjzx/quotation_daily_new?start_date=2026-11-09&end_date=2026-11-09",
+          "/sjzx/quotation_daily_new?start_date=2026-11-10&end_date=2026-11-10",
+          "/sjzx/quotation_daily_new?start_date=2026-11-11&end_date=2026-11-11",
+          "/sjzx/quotation_daily_new?start_date=2026-11-12&end_date=2026-11-12",
+          "/sjzx/quotation_daily_new?start_date=2026-11-13&end_date=2026-11-13",
+          "/sjzx/quotation_daily_new?start_date=2026-11-14&end_date=2026-11-14",
+          "/sjzx/quotation_daily_new?start_date=2026-11-15&end_date=2026-11-15",
+          "/sjzx/quotation_daily_new?start_date=2026-11-16&end_date=2026-11-16",
+          "/sjzx/quotation_daily_new?start_date=2026-11-17&end_date=2026-11-17",
+          "/sjzx/quotation_daily_new?start_date=2026-11-18&end_date=2026-11-18",
+          "/sjzx/quotation_daily_new?start_date=2026-11-19&end_date=2026-11-19",
+          "/sjzx/quotation_daily_new?start_date=2026-11-20&end_date=2026-11-20",
+          "/sjzx/quotation_daily_new?start_date=2026-11-21&end_date=2026-11-21",
+          "/sjzx/quotation_daily_new?start_date=2026-11-22&end_date=2026-11-22",
+          "/sjzx/quotation_daily_new?start_date=2026-11-23&end_date=2026-11-23",
+          "/sjzx/quotation_daily_new?start_date=2026-11-24&end_date=2026-11-24",
+          "/sjzx/quotation_daily_new?start_date=2026-11-25&end_date=2026-11-25",
+          "/sjzx/quotation_daily_new?start_date=2026-11-26&end_date=2026-11-26",
+          "/sjzx/quotation_daily_new?start_date=2026-11-27&end_date=2026-11-27",
+          "/sjzx/quotation_daily_new?start_date=2026-11-28&end_date=2026-11-28",
+          "/sjzx/quotation_daily_new?start_date=2026-11-29&end_date=2026-11-29"
+        ],
+        "terms_review": "OWNER_MAINLAND_REFERENCE_20261105_PERSONAL_NONCOMMERCIAL_CFD_ACCEPTED",
+        "timezone": "Asia/Shanghai",
+        "version": "2"
+      },
+      {
+        "calendar_id": "CFD_WEEKDAY_REFERENCE",
+        "host": "stock2.finance.sina.com.cn",
+        "identifier": "DAILY_XAU_CFD",
+        "max_bytes": 2097152,
+        "mime_types": [
+          "application/javascript",
+          "text/javascript"
+        ],
+        "min_interval_seconds": 5,
+        "paths": [
+          "/futures/api/jsonp.php/var%20_pam_xau=/GlobalFuturesService.getGlobalFuturesDailyKLine?symbol=XAU"
+        ],
+        "terms_review": "OWNER_MAINLAND_REFERENCE_20261105_PERSONAL_NONCOMMERCIAL_CFD_ACCEPTED",
+        "timezone": "America/New_York",
+        "version": "2"
+      }
+    ],
+    "timeout_seconds": 30,
+    "us_window": "10:00-19:00 Asia/Shanghai",
+    "version": "DAILY_MARKET_REFERENCE_V2"
+  },
+  "dividend_fee_scope": {
+    "host_interval_seconds": 5.1,
+    "job": {
+      "config": {
+        "parents": [
+          "005561",
+          "007466",
+          "007605",
+          "007671",
+          "008114",
+          "008163",
+          "009051",
+          "012643",
+          "012712",
+          "012761",
+          "016128",
+          "016440",
+          "019853",
+          "019911",
+          "020115",
+          "020120",
+          "020156",
+          "020195",
+          "020251",
+          "020456",
+          "020461",
+          "020466",
+          "020602",
+          "020617",
+          "020672",
+          "021099",
+          "021243",
+          "021375",
+          "021388",
+          "021399",
+          "021415",
+          "021482",
+          "021550",
+          "021561",
+          "021701",
+          "021707",
+          "022097",
+          "022144",
+          "022290",
+          "022330",
+          "022342",
+          "023162",
+          "023182",
+          "023321",
+          "023613",
+          "023746",
+          "024220",
+          "024252",
+          "024564",
+          "024630",
+          "024872",
+          "024906",
+          "025388",
+          "025432",
+          "025457",
+          "025570",
+          "025682",
+          "026671",
+          "027137",
+          "027705",
+          "027721",
+          "027747",
+          "028257",
+          "029088",
+          "090010",
+          "161907",
+          "501029"
+        ]
+      },
+      "config_version": 1,
+      "enabled": true,
+      "handler_key": "dividend-fee-refresh",
+      "id": "11178a05-1403-5f17-87d6-266b9046b2f7",
+      "interval_seconds": 3600,
+      "job_key": "dividend-fee-refresh",
+      "max_attempts": 1,
+      "misfire_grace_seconds": 900,
+      "missed_policy": "LATEST",
+      "start_at": "2026-11-08T10:00:00+00:00",
+      "version_bindings": {
+        "dividend-product-summaries-v1": 1,
+        "trial-runtime": 1
+      }
+    },
+    "kind": "PAMDividendProductSummariesV1",
+    "local_hours": [
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "max_parents_per_slot": 14,
+    "max_requests_per_slot": 32,
+    "max_window_seconds": 900,
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "no_purchase_status_or_limits": true,
+    "original_jobs_unchanged": true,
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "retry": "NEXT_PLANNED_SLOT",
+    "schema_version": 1,
+    "scope_sha256": "d076a3084af43de91b98281816d3f87e4a9c52473494898b82239f76e685ceb8",
+    "source": "EID_FA010080_OFFICIAL_SUMMARY",
+    "timezone": "Asia/Shanghai"
+  },
+  "dividend_nav_scope": {
+    "job": {
+      "config": {
+        "parents": [
+          "005561",
+          "007466",
+          "007605",
+          "007671",
+          "008114",
+          "008163",
+          "009051",
+          "012643",
+          "012712",
+          "012761",
+          "016128",
+          "016440",
+          "019853",
+          "019911",
+          "020115",
+          "020120",
+          "020156",
+          "020195",
+          "020251",
+          "020456",
+          "020461",
+          "020466",
+          "020602",
+          "020617",
+          "020672",
+          "021099",
+          "021243",
+          "021375",
+          "021388",
+          "021399",
+          "021415",
+          "021482",
+          "021550",
+          "021561",
+          "021701",
+          "021707",
+          "022097",
+          "022144",
+          "022290",
+          "022330",
+          "022342",
+          "023162",
+          "023182",
+          "023321",
+          "023613",
+          "023746",
+          "024220",
+          "024252",
+          "024564",
+          "024630",
+          "024872",
+          "024906",
+          "025388",
+          "025432",
+          "025457",
+          "025570",
+          "025682",
+          "026671",
+          "027137",
+          "027705",
+          "027721",
+          "027747",
+          "028257",
+          "029088",
+          "090010",
+          "161907",
+          "501029"
+        ]
+      },
+      "config_version": 1,
+      "enabled": true,
+      "handler_key": "dividend-nav-refresh",
+      "id": "0f6c2671-e4ca-5b18-89cb-4a454468b02b",
+      "interval_seconds": 3600,
+      "job_key": "dividend-nav-refresh",
+      "max_attempts": 1,
+      "misfire_grace_seconds": 900,
+      "missed_policy": "LATEST",
+      "start_at": "2026-11-08T10:00:00+00:00",
+      "version_bindings": {
+        "dividend-otc-nav-v1": 1,
+        "trial-runtime": 1
+      }
+    },
+    "kind": "PAMDividendOTCNavV1",
+    "local_hours": [
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "max_parents_per_slot": 67,
+    "metadata": "SAME_DETAIL_RESPONSE_NO_EXTRA_WIRE",
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "original_jobs_unchanged": true,
+    "parent_shards": 1,
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "retry": "NEXT_PLANNED_HOURLY_SLOT",
+    "schema_version": 1,
+    "scope_sha256": "d076a3084af43de91b98281816d3f87e4a9c52473494898b82239f76e685ceb8",
+    "share_codes": [
+      "005125",
+      "005561",
+      "005562",
+      "007466",
+      "007467",
+      "007605",
+      "007606",
+      "007671",
+      "007672",
+      "007801",
+      "008114",
+      "008115",
+      "008163",
+      "008164",
+      "009051",
+      "009052",
+      "012643",
+      "012644",
+      "012712",
+      "012713",
+      "012761",
+      "012762",
+      "015558",
+      "016128",
+      "016129",
+      "016363",
+      "016440",
+      "016441",
+      "019853",
+      "019854",
+      "019911",
+      "019912",
+      "020115",
+      "020116",
+      "020120",
+      "020121",
+      "020156",
+      "020157",
+      "020195",
+      "020196",
+      "020250",
+      "020251",
+      "020456",
+      "020457",
+      "020461",
+      "020462",
+      "020466",
+      "020467",
+      "020603",
+      "020617",
+      "020618",
+      "020672",
+      "020673",
+      "021056",
+      "021099",
+      "021100",
+      "021243",
+      "021244",
+      "021375",
+      "021376",
+      "021388",
+      "021389",
+      "021399",
+      "021400",
+      "021415",
+      "021418",
+      "021482",
+      "021483",
+      "021550",
+      "021551",
+      "021561",
+      "021562",
+      "021701",
+      "021702",
+      "021708",
+      "021866",
+      "022097",
+      "022098",
+      "022144",
+      "022145",
+      "022169",
+      "022290",
+      "022291",
+      "022330",
+      "022331",
+      "022342",
+      "022343",
+      "022678",
+      "022897",
+      "022900",
+      "022925",
+      "022927",
+      "022951",
+      "022980",
+      "023162",
+      "023163",
+      "023182",
+      "023183",
+      "023321",
+      "023322",
+      "023613",
+      "023614",
+      "023746",
+      "023747",
+      "024220",
+      "024221",
+      "024252",
+      "024253",
+      "024258",
+      "024263",
+      "024564",
+      "024565",
+      "024611",
+      "024630",
+      "024631",
+      "024872",
+      "024873",
+      "024906",
+      "024907",
+      "025388",
+      "025389",
+      "025432",
+      "025433",
+      "025457",
+      "025458",
+      "025570",
+      "025571",
+      "025682",
+      "025683",
+      "026671",
+      "026672",
+      "027137",
+      "027138",
+      "027261",
+      "027705",
+      "027706",
+      "027721",
+      "027722",
+      "027747",
+      "027748",
+      "028257",
+      "028258",
+      "029088",
+      "029089",
+      "090010",
+      "161907",
+      "501029"
+    ],
+    "timezone": "Asia/Shanghai"
+  },
+  "dividend_return_scope": {
+    "annual_window": [
+      "03-25",
+      "04-05"
+    ],
+    "benchmark": "DUAL_DOMESTIC_CNY_TOTAL_RETURN",
+    "benchmark_host": "www.csindex.com.cn",
+    "deviation": "OFFICIAL_NAV_RETURN_MINUS_SAME_PERIOD_CNY_TR_PP",
+    "host_interval_seconds": 5.1,
+    "job": {
+      "config": {
+        "parents": [
+          "005561",
+          "007466",
+          "007605",
+          "007671",
+          "008114",
+          "008163",
+          "009051",
+          "012643",
+          "012712",
+          "012761",
+          "016128",
+          "016440",
+          "019853",
+          "019911",
+          "020115",
+          "020120",
+          "020156",
+          "020195",
+          "020251",
+          "020456",
+          "020461",
+          "020466",
+          "020602",
+          "020617",
+          "020672",
+          "021099",
+          "021243",
+          "021375",
+          "021388",
+          "021399",
+          "021415",
+          "021482",
+          "021550",
+          "021561",
+          "021701",
+          "021707",
+          "022097",
+          "022144",
+          "022290",
+          "022330",
+          "022342",
+          "023162",
+          "023182",
+          "023321",
+          "023613",
+          "023746",
+          "024220",
+          "024252",
+          "024564",
+          "024630",
+          "024872",
+          "024906",
+          "025388",
+          "025432",
+          "025457",
+          "025570",
+          "025682",
+          "026671",
+          "027137",
+          "027705",
+          "027721",
+          "027747",
+          "028257",
+          "029088",
+          "090010",
+          "161907",
+          "501029"
+        ]
+      },
+      "config_version": 1,
+      "enabled": true,
+      "handler_key": "dividend-return-refresh",
+      "id": "cf62e534-e6b9-58f1-a188-78f4fe39843d",
+      "interval_seconds": 3600,
+      "job_key": "dividend-return-refresh",
+      "max_attempts": 1,
+      "misfire_grace_seconds": 900,
+      "missed_policy": "LATEST",
+      "start_at": "2026-11-08T10:00:00+00:00",
+      "version_bindings": {
+        "dividend-report-deviation-v1": 1,
+        "trial-runtime": 1
+      }
+    },
+    "kind": "PAMDividendReportDeviationV1",
+    "local_hours": [
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "max_requests_per_slot": 237,
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "original_jobs_unchanged": true,
+    "parents_count": 67,
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "quarterly_window": [
+      20,
+      31
+    ],
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "report_check_dates": "SAME_AS_FUND_RETURN",
+    "retry": "NEXT_DUE_SLOT",
+    "schema_version": 1,
+    "scope_sha256": "d076a3084af43de91b98281816d3f87e4a9c52473494898b82239f76e685ceb8",
+    "timezone": "Asia/Shanghai",
+    "weekly_day": 6
+  },
+  "entries": {
+    "scheduler": {
+      "entry": "eid_public_runtime.py",
+      "manifest_sha256": "63fd0a1e7159d791364efead488bf93297f8d2609f750e3e12413b92a5efd20b",
+      "root": "/home/pamtest/pam-wu040/releases/eid-public-f5cfdb8dca897ab7070fe215740005886b0d835d"
+    },
+    "web": {
+      "entry": "bond_public_web.py",
+      "manifest_sha256": "df28a69295c86a1ea563ddba9ee081b7fb71a7fb4a74ba23723d01ea19e689cb",
+      "root": "/home/pamtest/pam-wu040/releases/web-bond-public-b69d89ceaec2f3ebc4380cb4b9c344c8576c19cd"
+    }
+  },
+  "fee_scope": {
+    "batch_limit": 12,
+    "codes": [
+      "000307",
+      "000834",
+      "006075",
+      "006479",
+      "007721",
+      "007722",
+      "008971",
+      "012752",
+      "012860",
+      "012870",
+      "014978",
+      "015299",
+      "015300",
+      "016055",
+      "016057",
+      "016452",
+      "016453",
+      "016532",
+      "016533",
+      "017028",
+      "017030",
+      "017641",
+      "018043",
+      "018044",
+      "018064",
+      "018065",
+      "018738",
+      "018966",
+      "018967",
+      "019172",
+      "019173",
+      "019305",
+      "019441",
+      "019442",
+      "019524",
+      "019525",
+      "019547",
+      "019548",
+      "019736",
+      "019737",
+      "020602",
+      "021000",
+      "021707",
+      "021773",
+      "021778",
+      "021838",
+      "022523",
+      "022525",
+      "022664",
+      "023422",
+      "024237",
+      "040046",
+      "050025",
+      "160213",
+      "161125",
+      "161130",
+      "270042",
+      "539001"
+    ],
+    "display_only": true,
+    "existing_job": "fund-universe-refresh",
+    "host": "fundf10.eastmoney.com",
+    "host_interval_seconds": 5,
+    "initial": "ONCE_PER_CODE_SAME_DAILY_CAP",
+    "kind": "PAMFundFeeReferencesV1",
+    "max_bytes": 2097152,
+    "max_requests_per_code_day": 2,
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "retry_seconds": 3600,
+    "timeout_seconds": 30,
+    "version": "FUND_FEE_REFERENCE_V1",
+    "window": "08:00-19:00 Asia/Shanghai"
+  },
+  "files": {
+    "accounts/api.py": {
+      "sha256": "0797269f0da6445921dcac2891ad051a447dfb7591de6a29b990d93c5d30d9d0",
+      "size": 8454
+    },
+    "accounts/bonds.py": {
+      "sha256": "fce0a74f4b85505a1ba531c75a35e697801a2c2f7c1fab29f29ec96722042031",
+      "size": 10526
+    },
+    "accounts/cash.py": {
+      "sha256": "5150ff382c35e59c41322cb5d46fdd417824c51cc28e12ffab009128ff5efdf9",
+      "size": 10853
+    },
+    "accounts/cash_calibration.py": {
+      "sha256": "d2ff48db5258e634047568f119fadb2744323e6d426d54ac7667e7cbe6e0a141",
+      "size": 8802
+    },
+    "accounts/cashflow.py": {
+      "sha256": "5d5ec0b169680d5fb623c91376019649835a974981f81adeece23d630989958e",
+      "size": 23193
+    },
+    "accounts/cashflow_models.py": {
+      "sha256": "eaa9e08e759375409719a30738c5da3824e2c40d7fb843b09536aef66361a711",
+      "size": 5055
+    },
+    "accounts/confirmation.py": {
+      "sha256": "df6cec97ee945e8f7496aaf1ae9f75027726c079367ac8bd429dbe8000981bcd",
+      "size": 31536
+    },
+    "accounts/dated_fund_checks.py": {
+      "sha256": "3db5a9e63cd233091d4bfc81c992a850db69513d45ff0cca88c588f9946d5cf3",
+      "size": 5511
+    },
+    "accounts/dca_confirmation.py": {
+      "sha256": "945d69792916790a5b24b1ef62c32192676eaee17453401054da9a6d31630cd0",
+      "size": 2350
+    },
+    "accounts/dca_purchase.py": {
+      "sha256": "84a21ae813a8bfd87fcea17e8b088c32dd47b380acadb695161d5c56bced88be",
+      "size": 6195
+    },
+    "accounts/dca_schedule.py": {
+      "sha256": "990f2c9001eb5cbc3e205f054af428f0992110e7e32bbfcf427ce750dde7fc3e",
+      "size": 13468
+    },
+    "accounts/financial_models.py": {
+      "sha256": "5f6244d953c867cf62c5ec541966e7b58054f516bc30e944e185993bf3be4374",
+      "size": 7400
+    },
+    "accounts/financial_state.py": {
+      "sha256": "2c629575a3d3899029265f4950dfb5e3145f9c85339d4e728345fc615ba212f9",
+      "size": 8730
+    },
+    "accounts/fund_reconciliation.py": {
+      "sha256": "a816ea023bde723ded9d6007e6b22571a3cb5c1339da01b3381866eff95cb3bc",
+      "size": 14469
+    },
+    "accounts/funds.py": {
+      "sha256": "ba7cc99e2480acbe7018647191a533f996f6926620203d9cb5836878838855f5",
+      "size": 13405
+    },
+    "accounts/installments.py": {
+      "sha256": "1eeca9a9389236f446bcdd75ddb5b0a99ebdc7c86b241b2050f2f39662d4dd2a",
+      "size": 3757
+    },
+    "accounts/investment_settlement.py": {
+      "sha256": "c4b85c4449a683473ea2cfa3e11abb659cf28cd8709b124f27ce9bcf966f551e",
+      "size": 16145
+    },
+    "accounts/migrations/0008_independent_dca_plan.py": {
+      "sha256": "26c96aab58fe7d7a8b7525868a58e137df2d0328de7b638a8e96fc89272d809b",
+      "size": 4550
+    },
+    "accounts/migrations/0009_cash_details.py": {
+      "sha256": "bc5b6cd1e763800cc10d0dea26ce059f2ea7b206834bb7b95063373be6e50b07",
+      "size": 4504
+    },
+    "accounts/migrations/0010_remove_cashposition_accounts_cash_kind_and_more.py": {
+      "sha256": "518b0403c8de34b10c78edbbb40b6e21b347ed647592a3c676942ca37ae48b9e",
+      "size": 5044
+    },
+    "accounts/migrations/0011_cashflow_events.py": {
+      "sha256": "2098f10a24d67c2f2617aa1f8386e72cc564b74b17d603efc6172e32bff0a542",
+      "size": 4835
+    },
+    "accounts/migrations/0012_dca_workday_frequency.py": {
+      "sha256": "81ce354b2d143bd5d92048c8850f84465736bbebe0e1c90415d8e112a85e00e6",
+      "size": 4171
+    },
+    "accounts/migrations/0013_fund_calculation_check.py": {
+      "sha256": "0aad6e34e5c6c2055c17e4d5fd29ed8e69795703bc9187af68da49b72ca0a91e",
+      "size": 1082
+    },
+    "accounts/migrations/0014_dca_purchase_terms.py": {
+      "sha256": "b62c0e689e909c038f8223de4cbc1734247f2ed03b1776b41344d538e7840908",
+      "size": 320
+    },
+    "accounts/migrations/0015_bond_purchase_lots.py": {
+      "sha256": "c9c0f5717e0312f21a3b8d13b43697c0fe0eea09116e00966a98fcb118dbeb94",
+      "size": 293
+    },
+    "accounts/migrations/0016_investment_settlement.py": {
+      "sha256": "2d691edce6fd65943f71cea2836870ef3160e06e38dda832b8dda020844ed808",
+      "size": 8216
+    },
+    "accounts/migrations/0017_financial_state.py": {
+      "sha256": "ea1062d3da53bce5ccece70ad649399682cfa41ddea89dde5f89b54f9deb3d60",
+      "size": 2500
+    },
+    "accounts/migrations/0018_investment_resolution.py": {
+      "sha256": "e80186bd933fb8e46a42e484523974ad421e0505e9aa3e0d3b3f42a6949d5302",
+      "size": 2300
+    },
+    "accounts/migrations/0019_dated_fund_checks.py": {
+      "sha256": "9665ecd7ef9d90f788b29b081816264e01ed97c9b1ceb70ce5450717aab960ab",
+      "size": 4586
+    },
+    "accounts/models.py": {
+      "sha256": "1562702437c5bb8075228c5df65c983f56d14331892e07a8c5fd48950d72a31a",
+      "size": 24362
+    },
+    "accounts/monthly_expenses.py": {
+      "sha256": "bf0120aa41afb547a16fe250ae93bb585e57b351bb262518fb31d5b9a0865104",
+      "size": 6216
+    },
+    "accounts/reconciliation_models.py": {
+      "sha256": "42cdca11088149152bbd26e7d57499e709ab29fcd3490c10250e0c3a965cb774",
+      "size": 4939
+    },
+    "api/bond_market.py": {
+      "sha256": "a1e956b85376436aa860553b7aca60c26993340ae2f6c98b6f1ecfa2b2199fe4",
+      "size": 5567
+    },
+    "api/bond_trial.py": {
+      "sha256": "57184a417f7ecfb77a25a24fdea7ee06498d640cc088ed030c3f70488d285eb6",
+      "size": 9583
+    },
+    "api/bonds.py": {
+      "sha256": "9e96ec0de63aa713f50e5b691ac33018cf3325c8ec954e5dcaca02b91a30b8e8",
+      "size": 9938
+    },
+    "api/calendars.py": {
+      "sha256": "2375424d981db98c3db0df5ee00bd23daa9044d0914aa19e2d67cc09464ff923",
+      "size": 4284
+    },
+    "api/cash.py": {
+      "sha256": "643f20912c3d4e778413acc0b86200004e8c9d08c5ab7424d800ef804cfdc3f1",
+      "size": 8490
+    },
+    "api/collection_day_health.py": {
+      "sha256": "fe204014b8b41241c939b6b3e8887b3839b6e3e139faa2a4e8b8052e2b90e7d3",
+      "size": 6929
+    },
+    "api/collection_lane_health.py": {
+      "sha256": "5c76fce7b73250e1eabc3f01b0e489e2598989537f676d0812a88ed839703b53",
+      "size": 35701
+    },
+    "api/common.py": {
+      "sha256": "f53b5d2af476f3923567248af0c1510590a633431eac0b72e199403a2289d048",
+      "size": 8650
+    },
+    "api/daily_reference_health.py": {
+      "sha256": "6bcd9a718851e99afe19e7e06e84c7e406e250f62fcfacda8ffc1cd93f0faeb9",
+      "size": 3748
+    },
+    "api/daily_references.py": {
+      "sha256": "f069d182eb08c6da3b72a94c639eb4ae09cbdda83c688dc38090eeb50e51a7f5",
+      "size": 639
+    },
+    "api/display_snapshot_registry.py": {
+      "sha256": "56c972c97bc493e7bb4d4540bfe9c7e8dc00e0604643e37fb200b456018b9f93",
+      "size": 3032
+    },
+    "api/display_snapshot_response.py": {
+      "sha256": "dade3afa1e0e3867fb6d3c940487cbad1ce43c3148309cd9b9faa9e247fb5399",
+      "size": 5579
+    },
+    "api/display_snapshot_worker.py": {
+      "sha256": "1ee9fd2abd795c40baab65b70087785040cae0e084c58152e62cf2e79fc8ee96",
+      "size": 4507
+    },
+    "api/display_snapshots.py": {
+      "sha256": "1d44300505d2bcbbef67d9f33ad31fc7e49bc89700ec75310a679b6d3d4c1d2c",
+      "size": 10773
+    },
+    "api/dividend_research.py": {
+      "sha256": "71658d3dfff36e436b1cf03aa49d93a952af5c7b8541ad85ad48c718e03d2044",
+      "size": 256
+    },
+    "api/dividend_returns.py": {
+      "sha256": "25df6aa6a035cb7c0cf58bc762f4db4975c8dd432556ffc1cc1dc337fee591fb",
+      "size": 1267
+    },
+    "api/equity.py": {
+      "sha256": "c0032fa99317de031926ed6aa341f33c85d5ca3754b3ef13e2f16ea67ac26167",
+      "size": 14611
+    },
+    "api/finance.py": {
+      "sha256": "8dcc4aba4179d20e4476a44f4f079b2a678fd7090fd672385710ccca178f342c",
+      "size": 4396
+    },
+    "api/fund_checks.py": {
+      "sha256": "91d77e5ee1baa4201da2b347a51db3cf6b7733c881bb63a104a2d54012bbe9d3",
+      "size": 4270
+    },
+    "api/fund_fees.py": {
+      "sha256": "8b4f704ad315f6af520fc5547529a3e6c29e36d9bb051d75e598f8ff3f1e09c4",
+      "size": 473
+    },
+    "api/fund_product_summary.py": {
+      "sha256": "ca5a847f8ddb1b4286e7c35ff78c5ee37fb28d7295ad5ecafecd06bf56185c16",
+      "size": 496
+    },
+    "api/fund_product_summary_health.py": {
+      "sha256": "6b4c6174c9a59c1c401602eee30ba46898ae12ed348cf0dc49f1266d675ab934",
+      "size": 7826
+    },
+    "api/fund_returns.py": {
+      "sha256": "cfa1d7db7e150748cb1999c59816f3086f6a25291645688e30e76bc808c04d45",
+      "size": 1012
+    },
+    "api/goals.py": {
+      "sha256": "560b4e1801fa67b43616c25a636eee820bd3ab28d1ab74e306251c0b252df6da",
+      "size": 8586
+    },
+    "api/gold_pool.py": {
+      "sha256": "6c517adf7e281b06ff365c339426ae58be79c9a24cf31037d9e3cb5e5283adcc",
+      "size": 394
+    },
+    "api/history.py": {
+      "sha256": "2d227c0c8b5330e4110402a7775180fcae40f9d3a529999a5e1216a0d64008c2",
+      "size": 7598
+    },
+    "api/history_mutations.py": {
+      "sha256": "11523602cc92788ce3e0cad8b69b36f4e401283d61106b5546f121661642c086",
+      "size": 15401
+    },
+    "api/holdings.py": {
+      "sha256": "a5e6d82e33915f1675665246290472138c9e316f90a565a3bd2473c86c50f355",
+      "size": 5929
+    },
+    "api/overview.py": {
+      "sha256": "e5386a9aaf5d98ce84a17e078690ae4611ad23ccbe3376e7ef80fab3fca84656",
+      "size": 2353
+    },
+    "api/quote_diagnostic.py": {
+      "sha256": "9cb2300a2da6ebd0678200bfb6e27d1e02ba588805243a236fabbd0602197d65",
+      "size": 2237
+    },
+    "api/runtime_observation.py": {
+      "sha256": "81758228c5e141610c3a03229ea25210095b5fb0cf693c0a70cf461c0b7b294c",
+      "size": 7136
+    },
+    "api/system.py": {
+      "sha256": "ea2c9ad79a6734888b93cf688be61f11d2be41e0ff035bf56bf550df97935997",
+      "size": 4106
+    },
+    "api/system_health.py": {
+      "sha256": "00673afa989bf90ac22523221dd6f5ee3f1843113bbf94bb22fbf447555ec024",
+      "size": 30111
+    },
+    "api/urls.py": {
+      "sha256": "870c2cbd5de70b00b5e4efb60d71f8d1c8df32fbf2dbb9d99f2f41dc7a833c68",
+      "size": 3877
+    },
+    "api/yield_health.py": {
+      "sha256": "77526afcc4ff092195835b9872a4aefc7bc0f4bb2e2dbce3b3e5459ac264afad",
+      "size": 5509
+    },
+    "authentication/owner.py": {
+      "sha256": "44e55fbbfebaadfe6e1d77e5e7a6fba36f507b26d47f145ce84ebe5dc750534e",
+      "size": 3139
+    },
+    "authentication/rate_limit.py": {
+      "sha256": "ecce6c5e4de0d675d4d99c23b3cbe3cfd517ceb4ca6cdeb33f3fd6687f1a458c",
+      "size": 3276
+    },
+    "backup/bond_lots.py": {
+      "sha256": "34817bee046cc2c4ccf952bbaed4db7babb16f6e24d3f28f20a7e9bbd2840194",
+      "size": 1248
+    },
+    "backup/calculation_closure.py": {
+      "sha256": "23710954d9c2fdd0b5660d4bafb8f286d15f32c25732779a21b5b49b17a76f74",
+      "size": 16505
+    },
+    "backup/calendar_data.py": {
+      "sha256": "1e0f8d30bd348b0245cb0865ccf3a55694c9f783fc8f73b6bc17ee62ebba2b77",
+      "size": 4852
+    },
+    "backup/dca_purchase.py": {
+      "sha256": "5bac347fbeaddc78c2754c85512baf5e2f166b94645672a93ddccd5187e9ded0",
+      "size": 1268
+    },
+    "backup/dividend_data.py": {
+      "sha256": "47e604bf3dcfeb305f7a7d0b2b13bf6cf3464c9817c4b0c82188f4e9918e8c7c",
+      "size": 3123
+    },
+    "backup/dividend_returns.py": {
+      "sha256": "2c76de93f6a6b524972baf6df88db007e7f1334807d06ec4b48c7621a1d5bbc4",
+      "size": 1945
+    },
+    "backup/financial_state.py": {
+      "sha256": "931a0557b3cbd8345d824e7a47ee6ec673fcc2d0d0801fe2caf3b6084ee7b284",
+      "size": 6678
+    },
+    "backup/fund_checks.py": {
+      "sha256": "e313558c50c177b21aa82e81b9e79f13245b7f18b3fec688f905b6ff71d52867",
+      "size": 5927
+    },
+    "backup/fund_returns.py": {
+      "sha256": "afe2480715d648ba30042539a13d9358d11dc5caf51644e0091909bbe24d6e2f",
+      "size": 7063
+    },
+    "backup/gold_data.py": {
+      "sha256": "eb0274ce4c4247b708b82acee703b9004f1e1e13bd11a05a919ff4aa89893c99",
+      "size": 2131
+    },
+    "backup/investment_settlements.py": {
+      "sha256": "5874b083fc50a07727bbe13d6a0a09d1b074b33e1415d7a5438322adb7ea02b8",
+      "size": 3459
+    },
+    "backup/package.py": {
+      "sha256": "8a009403847db31d1ab1c06841ff32d2e0bffef78a165772373eea50c8a051f6",
+      "size": 11698
+    },
+    "backup/postgresql_split.py": {
+      "sha256": "6a7b9acaaa4b808cccc8f61c7a2a07ebeffc7d0e40db7d6667d80a1e7415086c",
+      "size": 5788
+    },
+    "backup/product_summaries.py": {
+      "sha256": "7bc13fb1b55508af4ed2436e1ab8a79fb8d21c392b87fe7352856eb6645f5d2d",
+      "size": 2652
+    },
+    "backup/reservation.py": {
+      "sha256": "00ba7d791069673bdf834771d3b8032f27babc7548ced2c4f2d70aff7681f985",
+      "size": 973
+    },
+    "backup/restore.py": {
+      "sha256": "4f8bd9cb1faad28302188075c74ee3be9c92afccd063a2f6b40b44181f84c4a7",
+      "size": 57034
+    },
+    "backup/retirement.py": {
+      "sha256": "9e6c62bed4794311d274b7a0c73470cd4a5e87a1fd7eb0c6c37125f342c42d49",
+      "size": 45855
+    },
+    "backup/schema_compat.py": {
+      "sha256": "b243c74b412ab5b405cd8df10f8493adbe572e58f0dfd803e58d57b2a35c2450",
+      "size": 4706
+    },
+    "backup/split_all_sources_contract.py": {
+      "sha256": "6944c7ccd495768bf78bef81412353471f88d8b6d9cd905e69adb78671b4b00e",
+      "size": 70752
+    },
+    "backup/split_contract.py": {
+      "sha256": "7292561c736ab6d5d477f36e68e93d7e6739a4f9ae4b9984f162830e36bcb8a1",
+      "size": 18793
+    },
+    "backup/split_encryption.py": {
+      "sha256": "4a9ed2ee1c11e9cf90afa2476900e1e82a587997f5f2841ea1b6abeb69846383",
+      "size": 22527
+    },
+    "backup/split_export.py": {
+      "sha256": "63d53a365e7201bc7b6b9e355811d224536ddfd93bb9c477d09c978fe2d12d3b",
+      "size": 6287
+    },
+    "backup/split_market.py": {
+      "sha256": "e6294345d378d277621db164bc8543c4505dbbbdc0e9481781e80352b8843a47",
+      "size": 49436
+    },
+    "backup/split_market_contract.py": {
+      "sha256": "ce612c84bd9a4bf56db5da666ffba28bb40d5625a5ce2783c181bcd454dfbe38",
+      "size": 36774
+    },
+    "backup/split_restore.py": {
+      "sha256": "d7494a04b8feab83c023562c65dc9b796a9e05b31b6220a449fa8c81a05ca0f6",
+      "size": 33674
+    },
+    "backup/trial.py": {
+      "sha256": "275dd1fbba66e4b05720f56db88dbfdcd5f314f620c4ba2ec735da47df6f72ab",
+      "size": 13881
+    },
+    "backup/trial_v2.py": {
+      "sha256": "5d03ed99cf1a021fe00d86b9578bb346cc4d324838ee4895cb990c2f49cc824b",
+      "size": 33431
+    },
+    "backup_runtime.py": {
+      "sha256": "febedd5d2614d98cd6e5a3d68b29f92728ba9e4f74767e4e4311ce6d6d862a8f",
+      "size": 7123
+    },
+    "calculation/allocation.py": {
+      "sha256": "38afba44b9cbe30d81de7fd7b90447363e5fd6cbf3b069e67fb053773b9e6cc7",
+      "size": 17503
+    },
+    "calculation/amount_audit.py": {
+      "sha256": "aec010ae041f31c4617548c2cc8653c0cbb9615fb18917d0ca057b0e088365bc",
+      "size": 12541
+    },
+    "calculation/assessment.py": {
+      "sha256": "2c03bfbca1f5d7eac495e8f8dd418977dc54954af1cbb047b08e82c4a6bd9742",
+      "size": 38753
+    },
+    "calculation/bonds/admission.py": {
+      "sha256": "9fd3459a3d7d84670296164e8828ba026f219b8afd05f0e19d98bfe30555bdf7",
+      "size": 1636
+    },
+    "calculation/bonds/budget.py": {
+      "sha256": "52eda8c3c536b7072198ed8aba91bad7518d72acae986e524f8f60b59087a0ae",
+      "size": 964
+    },
+    "calculation/bonds/cost_xirr.py": {
+      "sha256": "f9fcc82ded0429b9dbb0f15119039254579297d33d7ee84fa8f841ce1b2fbaa4",
+      "size": 6205
+    },
+    "calculation/bonds/market_metrics.py": {
+      "sha256": "50924ec880ccbdb8c27fdc8a12046079e71b759480a80c87f96d379954b91bb1",
+      "size": 6195
+    },
+    "calculation/bonds/portfolio_trial.py": {
+      "sha256": "cae33581bbe104f6265745ccaa78350c3ee9b0cd19c2bcbcdc6163354652cf6a",
+      "size": 9686
+    },
+    "calculation/bonds/presentation.py": {
+      "sha256": "2124557d44b843ff5d53aceb98eed47d7ea4a46e0e84bb6c0e78d4862587de57",
+      "size": 1932
+    },
+    "calculation/cashflow_archive.py": {
+      "sha256": "c4958c5e2315719b6ee07f98465795c10a8a9fcaf6a9650b199b90473ffe8431",
+      "size": 5465
+    },
+    "calculation/closure_inputs.py": {
+      "sha256": "7ed8cb45299813e2735351b4f33460efaa6ed665914763f47ebe13758474d118",
+      "size": 4755
+    },
+    "calculation/context.py": {
+      "sha256": "2ddb517a46e25ce3124dd55b5423c3044802d37e3feb0a43bff71b7e7b6e0dd6",
+      "size": 16789
+    },
+    "calculation/fund_summary.py": {
+      "sha256": "394ee7d9270a6abfae2d656df927284e8f66b0e86138844d3e43a2741dce9ee2",
+      "size": 5730
+    },
+    "calculation/goals.py": {
+      "sha256": "9e3f41e768f0b28e7ce7b00422a221a14299eb8a8c1a367ffbee4fdb6db12485",
+      "size": 12748
+    },
+    "calculation/inputs.py": {
+      "sha256": "751a83c60e921b44a92c7ed0eb0f7eccd6d8f891d864a32160fbee3a040b2e85",
+      "size": 32836
+    },
+    "calculation/liabilities.py": {
+      "sha256": "543b4c8205ba6a4940c1ebcab81627084aa4608f507e51a92473cb61e8424283",
+      "size": 6786
+    },
+    "calculation/publication.py": {
+      "sha256": "a2a1568f5132edc59283c4085c4e643593a0a5c40af7dce4e5de37e5b87dc183",
+      "size": 14717
+    },
+    "calculation/valuation.py": {
+      "sha256": "607b49c700ad391cfb7854e1e152b00f0d9ba3a01e97b500a0a4bb68895c6f17",
+      "size": 13199
+    },
+    "config/postgresql_preflight.py": {
+      "sha256": "ad43a95896d969c7ad748a3271127d6319ae525077b934743a67eff7a357f83a",
+      "size": 6522
+    },
+    "config/postgresql_production.py": {
+      "sha256": "d8ee3a786d2ccfb2a45f7efa54ef3e0f8271d7693cb8d74f381760e8f6daf24b",
+      "size": 8080
+    },
+    "config/preflight.py": {
+      "sha256": "2dda8c76a25d30cd92047dfd100ec97c7edc1d471af5c412a50dfce699519622",
+      "size": 5450
+    },
+    "config/production.py": {
+      "sha256": "5da48c183e674783eb252271516c646e28896a5723d1c835a80bb47b78f9b43a",
+      "size": 2838
+    },
+    "config/sqlite_probe.py": {
+      "sha256": "2433eadbe3d5064765eb0c3f564da6dc41dc51565816733d87c57d353bbddfa5",
+      "size": 779
+    },
+    "config/storage_guard.py": {
+      "sha256": "f546cc47cd4601b05204d1388947c3c97c21641e091b0d118dd3f063a829ef7c",
+      "size": 6570
+    },
+    "config/trial_backup_bridge.py": {
+      "sha256": "d2afbff2ed67a15a1846b9cab10f3628285d1e7a482ee9311f87055885152be6",
+      "size": 23734
+    },
+    "config/trial_backup_finish.py": {
+      "sha256": "c4155f4d68b1c99fbd7f566b2f6150f367a13e516e5d52f8e2452372d8508bc2",
+      "size": 2274
+    },
+    "config/trial_backup_outcome.py": {
+      "sha256": "e6ec8a00906dd22b6041b46fb1c16566f3470526fc016486ff2666e8b4aa603d",
+      "size": 10951
+    },
+    "config/trial_backup_status.py": {
+      "sha256": "89ed84c33486d08ff23f895ebd1c1d674201d72163173d41a1b960f658fc63b2",
+      "size": 9350
+    },
+    "config/trial_monitor.py": {
+      "sha256": "0bb037bcef8587d15ff38c384dfdc5bd1691e3227eb7e6375e185d09fad79d5c",
+      "size": 41372
+    },
+    "config/trial_profile.py": {
+      "sha256": "b3a51dbcff0b2d08d022f816b75eb3ad7422359abcb6c681185052a3c368fe37",
+      "size": 20257
+    },
+    "config/trial_resource_policy.py": {
+      "sha256": "bc59120fe56ef16beaebec9249069d1dfccdbbf2df1374925b457ec359609767",
+      "size": 6390
+    },
+    "config/trial_sources.py": {
+      "sha256": "666bc8f2f78e701c4c8b7051431dfdd9aa64bfcba6571f23e190aab6e5208b1c",
+      "size": 17403
+    },
+    "config/trial_v2.py": {
+      "sha256": "a6333753543eb4af1ba54e788334afecbada07edfed5984b1ab9d3131523d008",
+      "size": 28017
+    },
+    "config/wsgi.py": {
+      "sha256": "559e1125754da32dbde97e8990764d8166c8c5a84c84872ba4c9234490b02d91",
+      "size": 502
+    },
+    "core/apps.py": {
+      "sha256": "0856ee55788c1d3406539c24e1c895fe0f49db42433fedde8470fa3e6308a5f5",
+      "size": 264
+    },
+    "core/data/postgresql_sqlite_guards_v1.json": {
+      "sha256": "439a66bc0de606f0abb83b957278a5ec235f8b69710da5888570ce2725f01c2d",
+      "size": 297745
+    },
+    "core/data/postgresql_sqlite_trigger_order_v1.json": {
+      "sha256": "b7963e246cd9103a6293245d30a6fc960a61c327ff56f147a2728d0e763d1e3a",
+      "size": 29561
+    },
+    "core/management/__init__.py": {
+      "sha256": "0075114f25ad392abefee6bf249da8eae7d9686660a0a22d7dab96be891111d2",
+      "size": 33
+    },
+    "core/management/commands/__init__.py": {
+      "sha256": "2bb9560c85ed2840efe7d1ce1a2afee3fe4998473e8efefcf6d60f9502f9679a",
+      "size": 38
+    },
+    "core/management/commands/refresh_display_snapshots.py": {
+      "sha256": "0a09c0e777730cfa92cd18d663c591f7d194567247fa27bfb99b68ec6108ec95",
+      "size": 1264
+    },
+    "core/migrations/0003_display_snapshots.py": {
+      "sha256": "9b3d35374451e04cb0577be944aeca5f80fdea31014911c7a9e4821ab59a2aac",
+      "size": 2413
+    },
+    "core/models.py": {
+      "sha256": "cdbd53be6961e81f2b0d50fde797c747f26121bb1adb696d9e4f645115c9e845",
+      "size": 10941
+    },
+    "core/postgresql_diagnostics.py": {
+      "sha256": "4143125f8f1ac0170359f33e66df78311a38f3162cb7982692eb24b99798a627",
+      "size": 5269
+    },
+    "core/postgresql_guards.py": {
+      "sha256": "abc8a2d7cae0aa1cbba5e6ffa1883ee0da94b326e69181ce08f9b383cd1e8b50",
+      "size": 34574
+    },
+    "core/transactions.py": {
+      "sha256": "1bf0a1dd92b47befa5ad74a4a238407b62588513a2c244be49bddc0dba4f5d5e",
+      "size": 12110
+    },
+    "history/period_review.py": {
+      "sha256": "2d271c25de99c70cf2e1fa690efa02a48d532c031e664f35c5bd3c2cbd126087",
+      "size": 5693
+    },
+    "history/provenance.py": {
+      "sha256": "9e210ab436421f3c72308dd2ddcb02add472b0eb5aee282b18162725b6b8c6f3",
+      "size": 11163
+    },
+    "intraday_runtime.py": {
+      "sha256": "b173cada0519606e85f5e52cd7cf73eb0941612af78daaa078deb643f136c7b8",
+      "size": 2510
+    },
+    "jobs/calculation_closure.py": {
+      "sha256": "0985f930dfdcc47b930dfe5f6273985e1980b8d98fc98464d6a8ba48422364b0",
+      "size": 3259
+    },
+    "jobs/calendar_collection_policy.py": {
+      "sha256": "64a5938165c9f17f331c74b86055babe46f7861c63b7585ec0d833a62dd86a58",
+      "size": 6565
+    },
+    "jobs/calendars.py": {
+      "sha256": "f8ece4d706f2705d6e0494f07c67a96993a8195da12b45dbd1b331686ef833d5",
+      "size": 1506
+    },
+    "jobs/cash_simulation.py": {
+      "sha256": "e878a8152a8aaaabd736f99b421c40551fe05814817b4305656f63fe9b0b5cc1",
+      "size": 7197
+    },
+    "jobs/collection_context.py": {
+      "sha256": "5ca45082b29bef99a1a1dc8bacf638c7b3d5a1c3ee2fed956afc8b4f51480784",
+      "size": 1538
+    },
+    "jobs/collection_diagnostics.py": {
+      "sha256": "cdbd726e0910f93c6c2306e4eaec2e6c5ef90928e8ab5b2361924163becd76f2",
+      "size": 15052
+    },
+    "jobs/collection_dispatch.py": {
+      "sha256": "3814bf6589920d117aa2c3cb03d9c9e556596b11ce725e5d38571de89b302de8",
+      "size": 5418
+    },
+    "jobs/collection_entry.py": {
+      "sha256": "9f8119de7ced6e28cbe1876eecf0aa1f1e5e43284baccc5cff24849906753ee0",
+      "size": 4844
+    },
+    "jobs/collection_inputs.py": {
+      "sha256": "d4c36593a006bc4eec7f160e0382867c8f6df5fbe244fb57aa7554496ac31105",
+      "size": 1684
+    },
+    "jobs/collection_pdf_admission.py": {
+      "sha256": "431cbf9faf5ac70f64e0b843620dc819a550c6a64611a4e200f1a6813d03b409",
+      "size": 4053
+    },
+    "jobs/collection_resources.py": {
+      "sha256": "e6cfb3578d128397bec59d14a038561bdb18189df37a9d70b92f2e6c7cb217ed",
+      "size": 2763
+    },
+    "jobs/collection_schedule.py": {
+      "sha256": "663ba6325049a85a44a57bd054e0aa469b6db3e0b6b67f1c749714ee81ce3b1f",
+      "size": 6843
+    },
+    "jobs/collection_scope.py": {
+      "sha256": "b7e164fa00a2578834fe2400dd3d2e3fa2187bc7129e338fd33c0264921a316b",
+      "size": 9661
+    },
+    "jobs/collection_worker.py": {
+      "sha256": "7ac70907850bc022d947ff0ea182bc5f435a2b07786da1f901b66b78eeb1a7ed",
+      "size": 17043
+    },
+    "jobs/dividend_fees.py": {
+      "sha256": "9199f8ce22e3dc8257231103e7704f6077690e8ac2c9204f96ea8b7502f17f4e",
+      "size": 1373
+    },
+    "jobs/dividend_nav.py": {
+      "sha256": "aa8da852eb024c1cea316ef0f8e02c590ac21302ea60dcf4e3d81e0af20c55c3",
+      "size": 2262
+    },
+    "jobs/dividend_returns.py": {
+      "sha256": "5cb0b4bd01e93249120fca9b22c02017b0cff4ac9ec26a668517c581b79096f1",
+      "size": 1788
+    },
+    "jobs/fund_product_summary.py": {
+      "sha256": "a9a18640c870223b484390b9e1e249a9fafdda0a26c2d85c4109f2d289cf8b5d",
+      "size": 1771
+    },
+    "jobs/fund_returns.py": {
+      "sha256": "cc944e1198b72e28214a73a328e4c97959b1ff552e6c687c0a1065a9aa843030",
+      "size": 1224
+    },
+    "jobs/gold.py": {
+      "sha256": "0293c1cf7d99af3ff37dae8ca2b98975027b78a78559c476dc9dc6abfc566807",
+      "size": 2362
+    },
+    "jobs/health.py": {
+      "sha256": "ec238064f4974ed22bf5ceb5a7186ae86252a92e81709771b382f302e3bd7678",
+      "size": 7681
+    },
+    "jobs/lease.py": {
+      "sha256": "abc759ea276da4bf72f67396d4c198cdcd0929f25b1bf8cc40024875663ddac7",
+      "size": 6539
+    },
+    "jobs/management/commands/prepare_fund_product_summaries.py": {
+      "sha256": "0baa114820131f94819be72c6737fd968d1f46d7445a0a3cb75b080d8c5810b5",
+      "size": 2733
+    },
+    "jobs/management/commands/weekly_fund_schedule.py": {
+      "sha256": "5b1fb9631f468c22f50c62216837d05dad673c192462843b48101491c8870acc",
+      "size": 3057
+    },
+    "jobs/market_refresh.py": {
+      "sha256": "ee6b312acda80f83c99a7940ded706ca11c1a785210616a876492967d4eae346",
+      "size": 16207
+    },
+    "jobs/postgresql_runtime.py": {
+      "sha256": "ca5f455450ae62918ac6cd98a42907a22dbd941d6be7345af521f5508ee669a9",
+      "size": 2524
+    },
+    "jobs/report_collection_schedule.py": {
+      "sha256": "c4de74031d5ea4ff06167620346d65ab32015ec1f365f9491a241de020c9c2a1",
+      "size": 1510
+    },
+    "jobs/scheduler.py": {
+      "sha256": "d03b777f0106db7536606eeb7bde1c438efe709a2b14854443147b4e1111e669",
+      "size": 26980
+    },
+    "jobs/trial_runtime.py": {
+      "sha256": "a5a9e49eef2525b340e7e27095c2fb289040751cc002a829e2a3e7c803c93086",
+      "size": 47255
+    },
+    "jobs/valuation_refresh.py": {
+      "sha256": "79818341869a597dfa40219cb47cb7fd27f1f048a32aeff051f6700267d5008d",
+      "size": 4562
+    },
+    "jobs/weekly_fund_policy.py": {
+      "sha256": "8d1ccc5d740ec05654b076c084ff69ae22a58b86248d30499621842b12867453",
+      "size": 5181
+    },
+    "jobs/weekly_fund_switch.py": {
+      "sha256": "86f5ac06ceeb72b3a93475e4db7d2fc87587c6c0f7625e391db61071d4847a75",
+      "size": 6146
+    },
+    "market/adapters/bond_contracts.py": {
+      "sha256": "1d379f9674b7f643258c0b9bb917923d479dca4bb38b0f7d300037fa16404343",
+      "size": 14955
+    },
+    "market/adapters/chinabond_abc.py": {
+      "sha256": "fc0ba4982ae8fac35093d85298c5344488d826eeba5fc715ff17437527626343",
+      "size": 9191
+    },
+    "market/adapters/fund_nav.py": {
+      "sha256": "ba39817d87f10cf6ccae53bb7b0bde80d97883ef69f16954c36aee1ffdb2b913",
+      "size": 22412
+    },
+    "market/announcement_checks.py": {
+      "sha256": "c0353659c371d713ece3c85f8e56d8d22337ec9fdd6c16e1530e772c34d71c0d",
+      "size": 5982
+    },
+    "market/body_intents.py": {
+      "sha256": "a7ce4e5fca1dd33b9171598ea34057ece3f321a6c0f442a23955c73b4bb0eba8",
+      "size": 19814
+    },
+    "market/bond_calculation_terms.py": {
+      "sha256": "4dbd725a2b352226fbea484837f34a2538beb52bb4ca487911eff7b8292f91be",
+      "size": 6710
+    },
+    "market/bond_metric_store.py": {
+      "sha256": "885dee009b6d7939c52d979027a38568553ea4c0ab1435e0aa1902d17aeb8d2c",
+      "size": 7036
+    },
+    "market/bond_quote_store.py": {
+      "sha256": "a65abfde0ba18ecaf86b50539425030bd9c4ad9095dd2a5789f185d2c92d0f0c",
+      "size": 29593
+    },
+    "market/bond_reference.py": {
+      "sha256": "c860e3fb56dddc1969d6a081936fa19568c9d0fbe9fb1d169f3c4e384ff0efac",
+      "size": 18676
+    },
+    "market/bond_reference_job.py": {
+      "sha256": "0143b6066d9467464ce9eec3129485a37d0a9c6a1273b9d0975e786ff6b81f6d",
+      "size": 13375
+    },
+    "market/bond_reference_transport.py": {
+      "sha256": "5765ce36fd987d8b333b7c86106c2863dcb749fdf3f18ca460d9c75070daf172",
+      "size": 1819
+    },
+    "market/calculation_closure_scope.py": {
+      "sha256": "758017123ba402af9c61dfccda6aac170a4d2a7825b73dc56b9cea48cb3b29bf",
+      "size": 3221
+    },
+    "market/calendar_cn.py": {
+      "sha256": "b1e1b7e8571d328a5c30e20918717f659bae4d0785b32ce9af02b985c0e11572",
+      "size": 21017
+    },
+    "market/calendar_collection.py": {
+      "sha256": "26867f4ba797d7fb25af8de5ab5831d5a9290d491a9bc39db51a56beab28719c",
+      "size": 13928
+    },
+    "market/calendar_contracts.py": {
+      "sha256": "86f2c149e68c2813492a53edc6943c00e8598d5e81339010dc835fcadd7148a1",
+      "size": 9739
+    },
+    "market/calendar_models.py": {
+      "sha256": "e313a589b6b97fb4655186331a4a0edd4a846dfe3b1498f23d4fe8444e220580",
+      "size": 3319
+    },
+    "market/calendar_runtime.py": {
+      "sha256": "d123b3ccf9b2fb3bf491f8bab6af9cfee63890126437791be3290c1927f8169f",
+      "size": 9870
+    },
+    "market/calendar_scope.py": {
+      "sha256": "94db910e1877db868a28bad9d83cbaf95ea41bd762a78861e75bcd5dbb464754",
+      "size": 2808
+    },
+    "market/calendar_sources.py": {
+      "sha256": "b8a19fd2efc4ea63ee83b0264381d863d45c7feb8c54f717593f6dee2affc85b",
+      "size": 9792
+    },
+    "market/calendar_store.py": {
+      "sha256": "6c01e3818b6e2e84258e4256985c4ff59838c68af8bea0fb097cbd1ba66985c5",
+      "size": 18950
+    },
+    "market/calendar_us.py": {
+      "sha256": "3adb55545f1b03dba11921ef1cbfa75f61076997ebc6f9e24c6036284bcade1c",
+      "size": 35242
+    },
+    "market/collection_reports.py": {
+      "sha256": "c7931db6660d930dc43f8f405627278ff41b4f0895a42324b7adfae866673d9b",
+      "size": 25506
+    },
+    "market/confirmed_bonds.py": {
+      "sha256": "d62b01203f6ea95da2f43d007d490c68802119f33b57092c5535cb90bedc607e",
+      "size": 23400
+    },
+    "market/confirmed_funds.py": {
+      "sha256": "94fb0f5804b999e21625b653a787ae14e43d465fdd584d4a57ca60a95c08110d",
+      "size": 26257
+    },
+    "market/daily_reference_contracts.py": {
+      "sha256": "cc885ebdf183b85c4519d2f3871d70d1e2837bee9b3c040883479933a962f507",
+      "size": 3750
+    },
+    "market/daily_reference_legacy_contracts.py": {
+      "sha256": "3aa22ca270ce7e4a2815bbb80d2e5972f4db35249c5aa7661147b133fe40b8bd",
+      "size": 2004
+    },
+    "market/daily_reference_legacy_parsers.py": {
+      "sha256": "95af5c5906c4b8612eac2cef0ede2042849731e3d62f2becaa647dbfe5cdc0a3",
+      "size": 7305
+    },
+    "market/daily_reference_models.py": {
+      "sha256": "9d3bb0fd0256ad8d88b0544fa18f58d030bfbc1144cf75ec9aa20b27741082dc",
+      "size": 2835
+    },
+    "market/daily_reference_parsers.py": {
+      "sha256": "f10e9f9a466301da3192d98656142830aa83ecb1485d5f59d1e60a42070fc595",
+      "size": 4633
+    },
+    "market/daily_reference_runtime.py": {
+      "sha256": "e5e2c45cf6c079abcca729aa2d637c01b148a9bc3268febb665a9b5bb4b0f786",
+      "size": 10110
+    },
+    "market/daily_reference_scope.py": {
+      "sha256": "d50e1da1db66460917ed378590b7b417110854e4a98c236cc8539e4d47b938c5",
+      "size": 2258
+    },
+    "market/daily_reference_store.py": {
+      "sha256": "02ec9a7abf8dca4121072509f3cd9089076c131d2c46471a95e378bd6ac28c0e",
+      "size": 7386
+    },
+    "market/data/all-confirmed-funds-v1.json": {
+      "sha256": "8bb2c7037fc8e6b175cf34109dcb5cce74aa2716d197bb4ce562f9f0e215deef",
+      "size": 148810
+    },
+    "market/data/dividend-benchmarks-v1.json": {
+      "sha256": "887ccffc12300a3f0592205d153eb8abc8c1e2dbabd69dbc519649ec2cd9490f",
+      "size": 16376
+    },
+    "market/data/dividend-identity-scope-v2.json": {
+      "sha256": "39b533f81bf5e6a453878e291b4c27e913eaf965163f9e678f29ef55dbbfbc33",
+      "size": 85864
+    },
+    "market/data/dividend-research-scope-v1.json": {
+      "sha256": "fad9e0eb2866151821912c9e06f6bee3dba1ac85fd661d2581c8b56d9a906c05",
+      "size": 42574
+    },
+    "market/data/dividend-research-snapshot-v1.json": {
+      "sha256": "e69657089670f657b50e0adc3f6011ccf51fab5dd382004c9cd584edde7ae22b",
+      "size": 290093
+    },
+    "market/data/eid-product-summaries-v1.json": {
+      "sha256": "b61acc25d95827dfb3bd83761763ce0bdd912f28ccbec5d187a07e432ea8866f",
+      "size": 375018
+    },
+    "market/data/fund-live-nav-cny-v3.json": {
+      "sha256": "d50e921a93c5d5433a2f1bbf9b60780eee3d7fc0540919b17b69c11b024eee40",
+      "size": 20000
+    },
+    "market/data/gold-otc-scope-v1.json": {
+      "sha256": "c20a17b90fade506dc1000480981109e6fbd249db2a965ff32ec7dbe9c90ecdd",
+      "size": 15566
+    },
+    "market/dividend_benchmark_collection.py": {
+      "sha256": "6a1499d086674c0d0a408befeb7a1be71d37eec239e346bdb64380df9b52f519",
+      "size": 8175
+    },
+    "market/dividend_benchmarks.py": {
+      "sha256": "56b62847be78ae3a345161463d877f3b8153d2d3af0c1e103cf6b5d7638daade",
+      "size": 6865
+    },
+    "market/dividend_catalog.py": {
+      "sha256": "762d478ee83e7d2fed1630fedb3d12832b97f91ff662bf753dacf97e6600854c",
+      "size": 981
+    },
+    "market/dividend_data_models.py": {
+      "sha256": "c690b329f9314f33f32c1888626d4c980c1fd772aed26e512f23e1b6139c80d4",
+      "size": 1095
+    },
+    "market/dividend_data_store.py": {
+      "sha256": "f57dcd7528baab8eb97fa866bbd859e1d01b106c77cb28b7ba7f89fa2be2853f",
+      "size": 10003
+    },
+    "market/dividend_fee_collection.py": {
+      "sha256": "f2f548e75db237dad2e7c2b6df4ca00665f36f6383a7c1c0f3ef0239e405e041",
+      "size": 34584
+    },
+    "market/dividend_fee_parser.py": {
+      "sha256": "748b1a688ec16c79e75ecf58d369350ada81af236e45fc41f5d9f137aed4ba88",
+      "size": 14846
+    },
+    "market/dividend_fee_scope.py": {
+      "sha256": "20f51b591b0cd3b12959413b198d664ab22add1efdb4db59306c0755e97acccb",
+      "size": 4849
+    },
+    "market/dividend_live_collection.py": {
+      "sha256": "8ea39156630cdcd48dfa0b24542473873419563367b430838a9e42a65bbfefe7",
+      "size": 12029
+    },
+    "market/dividend_live_nav.py": {
+      "sha256": "63c2f45ead111a1ef4e7ce95f6449b1ec42ed37f04ccd0780804d8b0cbe964aa",
+      "size": 9004
+    },
+    "market/dividend_live_scope.py": {
+      "sha256": "27512886ac420b425d5c86f8f1f6faf7a5568631557d5488b82a2b8ad27da9ad",
+      "size": 3731
+    },
+    "market/dividend_research.py": {
+      "sha256": "e46bff587e82111163b619f118d9ea284199997c537167cf08f86fd1a448207a",
+      "size": 8293
+    },
+    "market/dividend_return_collection.py": {
+      "sha256": "0834f8076bb019272725f52fc6041b7d18b0331e9d16390b8e1263450aa5e762",
+      "size": 9938
+    },
+    "market/dividend_return_models.py": {
+      "sha256": "51eba8e1bff335c7830f69e7ac618750dd6336c5bae65e01ec6e8d4cd134b519",
+      "size": 1211
+    },
+    "market/dividend_return_scope.py": {
+      "sha256": "43e7f9aa5478ed4f9424b372bef60b4c577032e3455ba731b0a8b14b353fb2b0",
+      "size": 3532
+    },
+    "market/dividend_return_store.py": {
+      "sha256": "c3b0debe142b529cd38815ec8b910dbb24383c7aaeddf7a0d9d01780807d6033",
+      "size": 10037
+    },
+    "market/eid_fee_document.py": {
+      "sha256": "a7ae8eecf9e7e2dea92da397f4bf116193c6321075d92193e1f3b056927e14f0",
+      "size": 5252
+    },
+    "market/eid_product_collection.py": {
+      "sha256": "c9ab2f70d289cce86ef1401913e66377ed460a5bc3298a5a15c318716aead675",
+      "size": 3987
+    },
+    "market/eid_product_summaries.py": {
+      "sha256": "3b9f62c6d0fe6a7a35f4284fa3d81109e506855d6332c6e444ccc3a780ff1035",
+      "size": 24016
+    },
+    "market/eid_product_transport.py": {
+      "sha256": "287bd7cb99f96fa795ff16073ba6c107104ec97f7b3d637693587017f4fa8ce8",
+      "size": 2349
+    },
+    "market/eid_transport.py": {
+      "sha256": "1565f8fc0a7745dd7ee137dfc4db4ed9ad016ac00f538893ae4593de573a4b65",
+      "size": 15037
+    },
+    "market/evidence.py": {
+      "sha256": "72f80509879af3890b3b901d32bd05e10dda49f355a8618024116c43a531602e",
+      "size": 13350
+    },
+    "market/fee_monthly_policy.py": {
+      "sha256": "8d93e9b8aef0943c4752719e3c744a220e976b52640081ca17f0e845f49ab201",
+      "size": 11057
+    },
+    "market/fund_announcements.py": {
+      "sha256": "599fbfe5fcde1985900aa952f03ecf6652728829b762e8005a762f5e5de6883e",
+      "size": 9150
+    },
+    "market/fund_data_status.py": {
+      "sha256": "75a8b68c927ad6b468b79612e32d377439e74e8ab7fb56376cd19a80c2fab931",
+      "size": 4324
+    },
+    "market/fund_disclosure_models.py": {
+      "sha256": "aeefc8110418820de1a7cf2e8649700aee4ff30369db89fca4849774748ed453",
+      "size": 1516
+    },
+    "market/fund_disclosure_store.py": {
+      "sha256": "2a3298ec2f55f1d42c53f4b405249152b90dda7aa19dd493d8260fa8d1a722e6",
+      "size": 10452
+    },
+    "market/fund_disclosures.py": {
+      "sha256": "c143e1b308e35cf7ec1b5c0db31f6bb972cbb64b6c5f3a8dc94cfc82c888bf5c",
+      "size": 7039
+    },
+    "market/fund_fee_contracts.py": {
+      "sha256": "e5941ebcbe347102c65ef0e1e82d022398a9ecc833cee2a313d75ae230deb6eb",
+      "size": 2489
+    },
+    "market/fund_fee_models.py": {
+      "sha256": "1de297f7264a711b99d648129d880bc3dc6f0717290c3b1e0d814a60e02ab38a",
+      "size": 2105
+    },
+    "market/fund_fee_parsers.py": {
+      "sha256": "b2ea275893cd290353c1e9ee4e0a12707ebbb63432fe8860e9025125036b15f1",
+      "size": 8984
+    },
+    "market/fund_fee_runtime.py": {
+      "sha256": "209026b43fbfa591a9ad206520deb0ca5fa084d96a43599fabd60acb8551b9fc",
+      "size": 5435
+    },
+    "market/fund_fee_scope.py": {
+      "sha256": "0d327f25d779dbe837c3e2e700c7d6431ecffb0bd4c7fbd87085ac476d6252e4",
+      "size": 1817
+    },
+    "market/fund_fee_store.py": {
+      "sha256": "2b3781550197e0f86725fbfab06a84ff46d427acb129c189e32c546858025228",
+      "size": 3089
+    },
+    "market/fund_fee_supplement.py": {
+      "sha256": "caffa2c5d886352582503982a92ceca01968aedb3652ae9ae4f457fe7600b1b8",
+      "size": 4255
+    },
+    "market/fund_live_collectors.py": {
+      "sha256": "90d1c690c47a98dbe08145496519c5c310fea44d41a8387bf44fd5a4bfcb5152",
+      "size": 21942
+    },
+    "market/fund_live_nav.py": {
+      "sha256": "64653c0a18255c412cc1b41bd81d6c393984126da56a4b3b49890080653abd36",
+      "size": 9592
+    },
+    "market/fund_live_scope.py": {
+      "sha256": "cbb2fc263eacbb35c10e0e145dc6bdeec7b40e3bf65ef8d72b9c7ffc169a30f6",
+      "size": 4193
+    },
+    "market/fund_metadata_fields.py": {
+      "sha256": "2cf0ab23583e57f11ca4adb6ad089629cc8ba90b308b758b768480e8949099e5",
+      "size": 924
+    },
+    "market/fund_pdf_worker.py": {
+      "sha256": "ab1b30bd0556d64e162095af5f7c365f933a109781433c8cd352a988c9ddd6ef",
+      "size": 1121
+    },
+    "market/fund_product_summary_entry.py": {
+      "sha256": "c247c27b67cd7a282cf7d0d35576ab0dcb24b6ca9f5bbf5b7ca372bff116d2dc",
+      "size": 3512
+    },
+    "market/fund_product_summary_models.py": {
+      "sha256": "66ddb4e0a4fff0a54167fe70ee61fcc6978f9af1eade4ecfa3f5b8eca40e5045",
+      "size": 2908
+    },
+    "market/fund_product_summary_runtime.py": {
+      "sha256": "021feed42000b510a7feaee11b1181ee3e333222d91df31828cef7c54bbcee48",
+      "size": 13010
+    },
+    "market/fund_product_summary_scope.py": {
+      "sha256": "05535c47f48bfe4b5415de104f36be8c10abac2af0710db0fb817552e8f94a76",
+      "size": 6226
+    },
+    "market/fund_product_summary_store.py": {
+      "sha256": "483eead098a34bd04f3b918d0187fd98e2479c5c4a75390e421db3992a7954e7",
+      "size": 13557
+    },
+    "market/fund_prospectus_pdf.py": {
+      "sha256": "1edbdb24c2ef813c7a99101e30ebe48268ac343bdfadf04a70fe120c270d48ec",
+      "size": 952
+    },
+    "market/fund_prospectus_worker.py": {
+      "sha256": "b0693f8a96338f8d317da6d8ea1d1b8a6b6fd692f66736542f95578b621ff28e",
+      "size": 1008
+    },
+    "market/fund_return_bundle.py": {
+      "sha256": "158e37eb7b1ce16e63780485542ac03f530b60ba56d51f5c424112d963a57069",
+      "size": 3060
+    },
+    "market/fund_return_collection.py": {
+      "sha256": "a616496fdbf008d94aa4e442b48985001272c9dd8b10194238edf070e6f05abb",
+      "size": 16421
+    },
+    "market/fund_return_contracts.py": {
+      "sha256": "00573cb3dcbbb644f36fdb49d0713f12fca7f4a99fcbab370d1c0e6024c8fecc",
+      "size": 3044
+    },
+    "market/fund_return_models.py": {
+      "sha256": "6400660a577e0ad07e0bbbdbeeed25aae497f4c14a600b843fe8af88e4d9b868",
+      "size": 3023
+    },
+    "market/fund_return_parsers.py": {
+      "sha256": "77c70ff375b351e150a548a57b434c0e6117c5157214f2cde43d4d43bcdee325",
+      "size": 13742
+    },
+    "market/fund_return_pdf_worker.py": {
+      "sha256": "a29ef3164b6893a95a52f3d4fd6d2b62e0a55549700d66bba678cac4a524426b",
+      "size": 1102
+    },
+    "market/fund_return_scope.py": {
+      "sha256": "b1df07facdbddaacc776e08e6987e7bea5587c9bc36f51fe6bcbc36315efc9a2",
+      "size": 3010
+    },
+    "market/fund_return_store.py": {
+      "sha256": "9d0648d2bb38fbd702d44f97d9f4cac492960fa623758229b302a3e0f8284224",
+      "size": 16910
+    },
+    "market/gold_catalog.py": {
+      "sha256": "55d9a39db02cdb0c7b6e69705c57024ed826e6ac059d80ed99b19533696441e8",
+      "size": 1809
+    },
+    "market/gold_collectors.py": {
+      "sha256": "5c821be21a2d18eb3293bb253cbc555906977310976582e280dd0e47eeb94011",
+      "size": 40194
+    },
+    "market/gold_data_models.py": {
+      "sha256": "be52aa83fccf7e3f27239f5a66b096fb562214dbb8f361c1a066a24aa7da82f7",
+      "size": 1075
+    },
+    "market/gold_initial.py": {
+      "sha256": "966f9ec54b245b1ec6ddbef87a889bd58eee84d0e987c90c59cc91e128c97e87",
+      "size": 8023
+    },
+    "market/gold_nav.py": {
+      "sha256": "be139849884ecdeb325236906a565e6668c0bb24a3ad354297da1b97c2599fca",
+      "size": 9770
+    },
+    "market/gold_returns.py": {
+      "sha256": "97aa8dd6a3b5fe95087170318665de6a665b5c90c400dee5dda55a190d6fe4de",
+      "size": 14393
+    },
+    "market/gold_runtime.py": {
+      "sha256": "eef709e89bfebfb246412d4a64fdd76fcc396d4ad7c76edfdaeea602a627a2bc",
+      "size": 945
+    },
+    "market/gold_scope.py": {
+      "sha256": "3e4dcc964b985a3347935e3382b18cc5c0324fb581cfb6d3c32ec767ba72696e",
+      "size": 5396
+    },
+    "market/gold_store.py": {
+      "sha256": "8ad1f54e826376c9399e1cf64153ce9393038e2d6f9a4cf8b72a1953bfd38f92",
+      "size": 29321
+    },
+    "market/guards.py": {
+      "sha256": "e2e91f5b8b5603360b270edb3846d9ed1bc2e79ddcff20d0aeee679ddce7ebc4",
+      "size": 1087
+    },
+    "market/host_admission.py": {
+      "sha256": "187abded1f7daa5bd86d5a1d3707f82cd5cffc6820e6f05b1acc4944d704faac",
+      "size": 6236
+    },
+    "market/http.py": {
+      "sha256": "0cc0e7452ff32fd50503fa3d1e3fb30c6de90fd5d67bbbe1a1cf9a7c13aa3b6f",
+      "size": 6350
+    },
+    "market/intraday_reference_contracts.py": {
+      "sha256": "dfdff378e8e142f8a37f357e3bb5405d5e3588c6489089ea6bcd12f1c295e66c",
+      "size": 4529
+    },
+    "market/intraday_reference_models.py": {
+      "sha256": "856f1274cd3356269547509b009daf4b3cd3c129e619a8d02b55d8d52ae2617e",
+      "size": 2528
+    },
+    "market/intraday_reference_parsers.py": {
+      "sha256": "5417f879d043f24156759331dbe1b6c428ea41dd42f22e0cf69b361ccad7110e",
+      "size": 4905
+    },
+    "market/intraday_reference_runtime.py": {
+      "sha256": "02e99edea2f844a6fd0f5faeb09e108d3146f090059f83ffe278991262a9a173",
+      "size": 8118
+    },
+    "market/intraday_reference_scope.py": {
+      "sha256": "6152d533a3a249aebf7faf13a491d6cb31c24fe15818e0dacf927971a32bac44",
+      "size": 1900
+    },
+    "market/intraday_reference_store.py": {
+      "sha256": "7f5db051b6e4f501700753eaa1f72a89923bacb124a740507596c6984d59e183",
+      "size": 5422
+    },
+    "market/intraday_reference_worker.py": {
+      "sha256": "decdbbc6bc2a7a31461d297145d06e03820b2b024a45ef8fb54b84ef407d7934",
+      "size": 3834
+    },
+    "market/management/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "market/management/commands/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "market/management/commands/import_fund_return_bundle.py": {
+      "sha256": "9a76dd92abe638f39d0f38d68a17d6c390c0f9de2ff6a517bd71cd0efe1b143b",
+      "size": 743
+    },
+    "market/metric_models.py": {
+      "sha256": "0efc7b0d938a51786130e4147433fc0c166cc6056173bf49bcadfa87331c5d45",
+      "size": 1050
+    },
+    "market/migrations/0021_bond_reference_snapshot.py": {
+      "sha256": "d14377c6a99ecdea2547c4068bee41ab70c2b1ac22b8ce3fcc5eaa212d08c194",
+      "size": 2600
+    },
+    "market/migrations/0022_bond_metric_snapshot.py": {
+      "sha256": "469c838876cac0fc68e350df1ff8dd7996cdfd4de76b6a8b0ad4b72cbbce4d25",
+      "size": 2016
+    },
+    "market/migrations/0023_fund_live_disclosure.py": {
+      "sha256": "e3cceed1220624f4e23de47982b2fe2cddf05520f07869736d00b0460be21d3e",
+      "size": 3016
+    },
+    "market/migrations/0024_yield_benchmark.py": {
+      "sha256": "e48d156e9299579d28774caf71420a657658205d9fd2f2601fbffc8605f8c240",
+      "size": 2280
+    },
+    "market/migrations/0025_yield_collection.py": {
+      "sha256": "c8e440b4bbb16a4f474139eee4e44cb3bfd6f0e3ac268a6c2102f9aa7b3738dc",
+      "size": 5966
+    },
+    "market/migrations/0026_daily_market_references.py": {
+      "sha256": "e78b60825be0b0cf0e7d10279940bd735a62c1b10d2c107401d97ae1e77b6bed",
+      "size": 7369
+    },
+    "market/migrations/0027_fund_fee_references.py": {
+      "sha256": "0864981b52b37236d85a1f0a373b98873457615ac2ce5d968ec1d48bad35fdec",
+      "size": 6674
+    },
+    "market/migrations/0028_mainland_daily_references.py": {
+      "sha256": "05ef4baeab5f82516b021ed066e460f77a20cc5d3482e912c171f783fcd718ec",
+      "size": 2386
+    },
+    "market/migrations/0029_intraday_references.py": {
+      "sha256": "2ce66d177ee226880461a54c2e07e5ea00094060c67f40fcac10d0240d1f2c7c",
+      "size": 5463
+    },
+    "market/migrations/0030_fund_product_summaries.py": {
+      "sha256": "0473f7b9253cf22cbcc653a97d19b1154c9bf50f78cecf98ba89223188a9d45e",
+      "size": 7305
+    },
+    "market/migrations/0031_collection_slots.py": {
+      "sha256": "9f85275e060a83e749ef31bdefd94820f3bf081712c71c98029646628df7bbe9",
+      "size": 4943
+    },
+    "market/migrations/0032_fund_return_comparisons.py": {
+      "sha256": "c8538e209eeee12bcb3edf75a525802a1366fb1f9ce5abd40e70252702b78ddd",
+      "size": 4541
+    },
+    "market/migrations/0033_dividend_return_observations.py": {
+      "sha256": "ad928026d156ba52c0843efd98d3aaf402beadd08a80fe258468fe7a93dc9a7e",
+      "size": 1633
+    },
+    "market/migrations/0034_dividend_data_revisions.py": {
+      "sha256": "2f9e408a3254b7dcd45a6aaa910cbfa196ee355ccce1453022a3cd48dc87c60c",
+      "size": 1300
+    },
+    "market/migrations/0035_trading_calendars.py": {
+      "sha256": "3eaff061c6fe4ff7f4b54073eef064d3a91833c03b152d5d5948854cb8dc953a",
+      "size": 3897
+    },
+    "market/migrations/0036_gold_fund_data_revisions.py": {
+      "sha256": "467a591ad779bc47b1b2c485b79f5724b31069ab3b472010cd59cb9c18e00a69",
+      "size": 1285
+    },
+    "market/models.py": {
+      "sha256": "0ad6b5f2d0574e44471c47cfdca24864fd658414b854e4847f9736ed90e4cce3",
+      "size": 51304
+    },
+    "market/nav_collection_scope.py": {
+      "sha256": "acc88d967b05df16c166ee9838ba69b24c2ac0cfb97e96923b0eab3585905002",
+      "size": 8198
+    },
+    "market/nav_disclosure_policy.py": {
+      "sha256": "9a01f448a40dc2f8f32f8827de013ac6344d46c7ecfe4c74d7b3cabc3b9ca83d",
+      "size": 506
+    },
+    "market/observations.py": {
+      "sha256": "beee2b677c75904bf56bba5432f91bb4422d8441c3077e7980bd74702d2be3f5",
+      "size": 4742
+    },
+    "market/official_profiles.py": {
+      "sha256": "3884c663bb741018a4248126e013db9c514156a065890cfdf0f78f0cbc5ba529",
+      "size": 5669
+    },
+    "market/official_transport.py": {
+      "sha256": "079a67580e2cb4ca7559776ada0c0fbc12cb8e7a4c36e11cbf9b752a3ccff5f0",
+      "size": 11321
+    },
+    "market/postgresql.py": {
+      "sha256": "b358aa8a90bdce59038f6bd1986c0730a4fc11f7a7ea5add12637bd014ddf9c9",
+      "size": 7495
+    },
+    "market/quote_capture.py": {
+      "sha256": "7108b30821bef74a56094d3382b4aec96f92bd1ab2cf7bee0de90a99e8696d89",
+      "size": 27805
+    },
+    "market/quote_diagnostic_runtime.py": {
+      "sha256": "314264fdd39c36eb9cdb25beac806db1d271b7ff525156a7edf70ec6dcf76459",
+      "size": 900
+    },
+    "market/quote_diagnostics.py": {
+      "sha256": "d57b32756c84e6eac4dc613b84caf7e3eab18abe7c7f8270a527756400a9260d",
+      "size": 11912
+    },
+    "market/quote_navigation.py": {
+      "sha256": "f951de2d1e962bb17ab828a75e4b64676ad748fe6033fc3eeb312922bc11ae26",
+      "size": 11486
+    },
+    "market/reference_models.py": {
+      "sha256": "6a1ca23a3d4675a1696fac532b21ba9f60ae095deafe0e2eb039daafabd804f4",
+      "size": 1867
+    },
+    "market/registry.py": {
+      "sha256": "dad2a73da2aa55311db80e9e9c61a74fbad8347f9c72dd6bf0fc53da3bb079f2",
+      "size": 5731
+    },
+    "market/retention.py": {
+      "sha256": "cf2bd22d57cb7738e700c683ddeea8efb9adca920963cb8ffeb5794c2ab3d439",
+      "size": 32946
+    },
+    "market/source_check.py": {
+      "sha256": "13f9015a6b92cee42288dfab0f5016dda0d6f55d52da705e854b1c7da2111d68",
+      "size": 1659
+    },
+    "market/source_policy.py": {
+      "sha256": "358eb177b1636279597ffa3bff13c9f4b0dbead2c0390dd2df6ca8c4fe72ac57",
+      "size": 24992
+    },
+    "market/trading_calendars.py": {
+      "sha256": "81cc15b126b6fd66093930ff8d5c6b1d85cc62b10f0e700ae8c0d6bfb7c83d16",
+      "size": 19237
+    },
+    "market/weighted_yield.py": {
+      "sha256": "51c4b7c718a92c628df1cfb2be7ed16229eaad90674eb17a3ec58e3a8f430634",
+      "size": 16678
+    },
+    "market/yield_collector.py": {
+      "sha256": "d48a36ca7ce13a2c697939e994d4434d767728943ff70789d791ca888c66d811",
+      "size": 4846
+    },
+    "market/yield_models.py": {
+      "sha256": "a569fd756dbf4a920492173793ec25d73b8fba1599d7feb29b0df53a921a984a",
+      "size": 3463
+    },
+    "market/yield_runtime.py": {
+      "sha256": "74a2332c8d9eff5af2f78b08420b90d466bba7c96a91a9f6cdd292e41ee596ad",
+      "size": 15605
+    },
+    "market/yield_store.py": {
+      "sha256": "6b1a26fd0bf5177fa4d9be339778e80f3fcefc3c27da7f0bfb1f8c9bb3d06722",
+      "size": 9262
+    },
+    "native_risk_overlay.py": {
+      "sha256": "7d8ea9bf2dc9b21dc04e9e638bff9dda1f5bce099a2ff5163cf0b6501fd7d828",
+      "size": 4205
+    },
+    "observer_runtime.py": {
+      "sha256": "34042b6360c1f6a1a07cefd66107190020e333c015c5c350e5ab0f33c11669a7",
+      "size": 8298
+    },
+    "pam_bond_reference_migrations/__init__.py": {
+      "sha256": "891652cc6e6882ed3b33bc3004cf8147349b58b5dbf239e6c42938b246582a44",
+      "size": 346
+    },
+    "pam_dca_migrations/__init__.py": {
+      "sha256": "10011e58f104cb4ddb83339bcdb934fbbe23967788b444ed5cb7b9a5f2c3e37c",
+      "size": 346
+    },
+    "pam_display_core_migrations/__init__.py": {
+      "sha256": "e4bb0dbf7bc6bf269818f157bc02d4bc684b99a12f0218b6618bd8d7da30e2b5",
+      "size": 270
+    },
+    "pam_strategy_migrations/__init__.py": {
+      "sha256": "10bb9517df5f365a7eaf79e0fed527c29a04b9e14ee9c23f3f9d39cbd6f14219",
+      "size": 327
+    },
+    "retirement.py": {
+      "sha256": "47d5fd8c7484a8315786eb435375a952366ddb3d6e3c4934f326c47102f31888",
+      "size": 43093
+    },
+    "risk/__init__.py": {
+      "sha256": "0081950e8b5024e52f3b2603d8a67ee4a39e18be68ff11212bbbcd9b3c66c4ff",
+      "size": 1099
+    },
+    "risk/rules.py": {
+      "sha256": "e3f683a784c12314667ba3521d27ca8f2b84defa25c76c6b73a46c668d4b288e",
+      "size": 25582
+    },
+    "runtime.py": {
+      "sha256": "7c191bc2e1365ca178b08f3a8943e8d8ac55bef92111c841773572aa329b0a8d",
+      "size": 61045
+    },
+    "snapshot_runtime.py": {
+      "sha256": "e9ac591b2a7cf0518879b8b44f662f1dd59439a9a671aa1bbce880dd7914cffe",
+      "size": 4859
+    },
+    "strategy/api.py": {
+      "sha256": "d0bbda44d872a1fccfe4302e54bbf4bd107784358fe4db7b76d7a2f14faf0892",
+      "size": 6239
+    },
+    "strategy/migrations/0004_strategy_group_switches.py": {
+      "sha256": "ad51fda48e42bb033f6127609490c68fdae12a3d1089ad70f5bdfa98d8e36380",
+      "size": 4542
+    },
+    "strategy/migrations/0005_weighted_benchmark_mode.py": {
+      "sha256": "efca9f3551718d6bf75baa450ad18cd327f474862c50a35086099ab47d934a6c",
+      "size": 1104
+    },
+    "strategy/migrations/0006_strategy_benchmark_weights.py": {
+      "sha256": "107f8d8d82aafeda7e4ea30bfa4cc2815a89cf8522bd3431a1a4519f0162bec7",
+      "size": 5218
+    },
+    "strategy/models.py": {
+      "sha256": "6d2a7075687209434230497fc26858b99934fa1931c75d15f04486908f36dcb1",
+      "size": 10087
+    },
+    "strategy/schema.py": {
+      "sha256": "f85aad2ef68e82d58ea43c409f4f196eb1904ec00bfebc7de639efffd1a31e10",
+      "size": 14903
+    },
+    "strategy/service.py": {
+      "sha256": "4ea14197e79680234d5eb2af418e14648edbf25a001384f112c8e0fc1a06f907",
+      "size": 13330
+    }
+  },
+  "fund_return_scope": {
+    "annual_window": [
+      "03-25",
+      "04-05"
+    ],
+    "benchmarks": {
+      "NASDAQ100": "QQQM",
+      "SP500": "VOO"
+    },
+    "host_interval_seconds": 5.1,
+    "job": {
+      "config": {},
+      "config_version": 1,
+      "enabled": true,
+      "handler_key": "fund-return-refresh",
+      "id": "0846f65d-4432-5cb9-badc-8ca036e4505f",
+      "interval_seconds": 86400,
+      "job_key": "fund-return-refresh",
+      "max_attempts": 1,
+      "misfire_grace_seconds": 900,
+      "missed_policy": "LATEST",
+      "start_at": "2026-11-08T12:00:00+00:00",
+      "version_bindings": {
+        "fund-return-comparison-v1": 1,
+        "trial-runtime": 1
+      }
+    },
+    "kind": "PAMFundReturnComparisonV1",
+    "local_hour": 20,
+    "max_bytes": 16777216,
+    "max_callback_seconds": 900,
+    "max_documents_per_parent_period": 1,
+    "max_requests_per_slot": 128,
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "original_trial_unchanged": true,
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "quarter_window": [
+      20,
+      31
+    ],
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "retry": "NEXT_SLOT_ONLY",
+    "schema_version": 1,
+    "scope": "55_CNY_23_PARENTS",
+    "timezone": "Asia/Shanghai",
+    "weekly_day": 6
+  },
+  "fund_scope": {
+    "catalog_sha256": "31e628a7b8f4c2b5c71576736b2dae84db210757e9b8c9b51cdf5093c1159459",
+    "excluded_usd_count": 24,
+    "kind": "PAMFundLiveCNYScopeV3",
+    "max_new_documents_per_batch": 20,
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "nav_codes": [
+      "000307",
+      "000834",
+      "006075",
+      "006479",
+      "007721",
+      "007722",
+      "008971",
+      "012752",
+      "012860",
+      "012870",
+      "014978",
+      "015299",
+      "015300",
+      "016055",
+      "016057",
+      "016452",
+      "016453",
+      "016532",
+      "016533",
+      "017028",
+      "017030",
+      "017641",
+      "018043",
+      "018044",
+      "018064",
+      "018065",
+      "018738",
+      "018966",
+      "018967",
+      "019172",
+      "019173",
+      "019305",
+      "019441",
+      "019442",
+      "019524",
+      "019525",
+      "019547",
+      "019548",
+      "019736",
+      "019737",
+      "020602",
+      "021000",
+      "021707",
+      "021773",
+      "021778",
+      "021838",
+      "022523",
+      "022525",
+      "022664",
+      "023422",
+      "024237",
+      "040046",
+      "050025",
+      "160213",
+      "161125",
+      "161130",
+      "270042",
+      "539001"
+    ],
+    "nav_config_version": 4,
+    "nav_resource_sha256": "10782caff45e4da601e130fc0c82b11ff0e5b8b83e825530bd69746e6ededffd",
+    "original_opportunities_cursors_and_month_preserved": true,
+    "owner_request_sha256": "3ad12fadbda43588f75f356c3f935d1318e6d98f341767465250ac53cd0d9727",
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "schema_version": 3,
+    "source_jobs": [
+      "fund-nav-refresh",
+      "fund-universe-refresh",
+      "purchase-constraint-refresh"
+    ],
+    "version_binding": {
+      "fund-live-cny": 1
+    }
+  },
+  "gold_scope": {
+    "benchmark_host": "www.sge.com.cn",
+    "benchmark_path": "/sjzx/quotation_daily_new",
+    "effective_from_utc": "2026-11-08T02:38:54.429607+00:00",
+    "fee_daily_attempt_limit": 1,
+    "heavy_seconds": 3000,
+    "http_timeout_seconds": 30,
+    "jobs": [
+      {
+        "config": {},
+        "config_version": 1,
+        "enabled": true,
+        "handler_key": "gold-nav-refresh",
+        "id": "161e7679-ef58-5f4c-9817-40f00b31b898",
+        "interval_seconds": 3600,
+        "job_key": "gold-nav-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-11-08T02:38:54.429607+00:00",
+        "version_bindings": {
+          "gold-otc-v1": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {},
+        "config_version": 1,
+        "enabled": true,
+        "handler_key": "gold-fee-refresh",
+        "id": "79e05e8f-8d4e-54da-a5aa-423d5a8dba36",
+        "interval_seconds": 3600,
+        "job_key": "gold-fee-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-11-08T02:38:54.429607+00:00",
+        "version_bindings": {
+          "gold-otc-v1": 1,
+          "trial-runtime": 1
+        }
+      },
+      {
+        "config": {},
+        "config_version": 1,
+        "enabled": true,
+        "handler_key": "gold-return-refresh",
+        "id": "f5079a35-645c-54cc-bded-2332125f0f9e",
+        "interval_seconds": 3600,
+        "job_key": "gold-return-refresh",
+        "max_attempts": 1,
+        "misfire_grace_seconds": 900,
+        "missed_policy": "LATEST",
+        "start_at": "2026-11-08T02:38:54.429607+00:00",
+        "version_bindings": {
+          "gold-otc-v1": 1,
+          "trial-runtime": 1
+        }
+      }
+    ],
+    "kind": "PAMGoldOTCV1",
+    "last_local_deadline": "22:50",
+    "local_hours": [
+      18,
+      19,
+      20,
+      21,
+      22
+    ],
+    "max_benchmark_requests_per_slot": 4,
+    "max_concurrent_pdf": 1,
+    "max_endpoint_lookback_days": 14,
+    "max_requests_per_slot": 133,
+    "min_host_interval_seconds": 5.1,
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "new_nav_codes": [
+      "000216",
+      "000217",
+      "000218",
+      "002610",
+      "002611",
+      "002963",
+      "004253",
+      "007976",
+      "008142",
+      "008143",
+      "008701",
+      "008702",
+      "008986",
+      "008987",
+      "009033",
+      "009034",
+      "009198",
+      "009477",
+      "009478",
+      "009504",
+      "009505",
+      "014661",
+      "014662",
+      "016581",
+      "016582",
+      "018391",
+      "018392",
+      "018543",
+      "020341",
+      "021004",
+      "021499",
+      "021738",
+      "021740",
+      "022347",
+      "022502",
+      "022653",
+      "023685",
+      "027784",
+      "160719",
+      "161116",
+      "164701",
+      "320013"
+    ],
+    "ordinary_seconds": 900,
+    "original_jobs_unchanged": true,
+    "overlap_nav_codes": [
+      "000307"
+    ],
+    "parent_codes": [
+      "000216",
+      "000218",
+      "000307",
+      "002610",
+      "008142",
+      "008701",
+      "008986",
+      "009033",
+      "009198",
+      "009477",
+      "009504",
+      "014661",
+      "016581",
+      "018391",
+      "160719",
+      "161116",
+      "164701",
+      "320013"
+    ],
+    "paths": [
+      "/fund/disclose/fund_detail.do",
+      "/fund/disclose/getPublicFundJZInfoMore.do",
+      "/fund/disclose/advanced_search_report.do",
+      "/fund/disclose/instance_show_pdf_id.do"
+    ],
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "report_hour": 20,
+    "schema_version": 1,
+    "scope_sha256": "a757b3075286926e3702927d623e783359e7ffcf48f390fbf28fa39cf593f063",
+    "share_codes": [
+      "000216",
+      "000217",
+      "000218",
+      "000307",
+      "002610",
+      "002611",
+      "002963",
+      "004253",
+      "007976",
+      "008142",
+      "008143",
+      "008701",
+      "008702",
+      "008986",
+      "008987",
+      "009033",
+      "009034",
+      "009198",
+      "009477",
+      "009478",
+      "009504",
+      "009505",
+      "014661",
+      "014662",
+      "016581",
+      "016582",
+      "018391",
+      "018392",
+      "018543",
+      "020341",
+      "021004",
+      "021499",
+      "021738",
+      "021740",
+      "022347",
+      "022502",
+      "022653",
+      "023685",
+      "027784",
+      "160719",
+      "161116",
+      "164701",
+      "320013"
+    ],
+    "source_host": "eid.csrc.gov.cn",
+    "timezone": "Asia/Shanghai"
+  },
+  "intraday_scope": {
+    "catch_up": false,
+    "display_only": true,
+    "existing_daily_http": "SUPERSEDED_NOT_RETRIED",
+    "feeds": [
+      {
+        "calendar": "us_nyse",
+        "currency": "USD",
+        "enabled": true,
+        "group": "equity",
+        "key": "SP500",
+        "name": "\u6807\u666e500",
+        "source": "\u4e1c\u65b9\u8d22\u5bcc / \u6807\u666e500",
+        "source_url": "https://quote.eastmoney.com/gb/zsSPX.html",
+        "unit": "POINTS"
+      },
+      {
+        "calendar": "us_nasdaq",
+        "currency": "USD",
+        "enabled": true,
+        "group": "equity",
+        "key": "NASDAQ100",
+        "name": "\u7eb3\u65af\u8fbe\u514b100",
+        "source": "\u4e1c\u65b9\u8d22\u5bcc / \u7eb3\u65af\u8fbe\u514b100",
+        "source_url": "https://quote.eastmoney.com/gb/zsNDX100.html",
+        "unit": "POINTS"
+      },
+      {
+        "calendar": "cn_sge",
+        "currency": "CNY",
+        "enabled": true,
+        "group": "gold",
+        "key": "SGE_AU9999",
+        "name": "\u56fd\u5185\u9ec4\u91d1 Au99.99",
+        "source": "\u4e0a\u6d77\u9ec4\u91d1\u4ea4\u6613\u6240",
+        "source_url": "https://www.sge.com.cn/sjzx/yshqbg",
+        "unit": "CNY_PER_GRAM"
+      },
+      {
+        "calendar": "CFD_WEEKDAY_REFERENCE",
+        "currency": "USD",
+        "enabled": true,
+        "group": "gold",
+        "key": "XAU_CFD",
+        "name": "\u56fd\u9645\u9ec4\u91d1 \u00b7 \u4f26\u6566\u91d1CFD\u53c2\u8003",
+        "source": "\u65b0\u6d6a\u8d22\u7ecf / \u4f26\u6566\u91d1CFD\u53c2\u8003",
+        "source_url": "https://finance.sina.com.cn/futures/quotes/XAU.shtml",
+        "unit": "USD_PER_TROY_OUNCE"
+      }
+    ],
+    "host_interval_seconds": 5,
+    "interval_seconds": 1800,
+    "kind": "PAMIntradayReferencesV1",
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "new_job_definitions": 0,
+    "per_feed_per_utc_bucket": 1,
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "sources": [
+      {
+        "calendar_id": "us_nyse",
+        "host": "push2.eastmoney.com",
+        "identifier": "INTRADAY_SP500",
+        "max_bytes": 2097152,
+        "mime_types": [
+          "application/json",
+          "text/plain"
+        ],
+        "min_interval_seconds": 5,
+        "paths": [
+          "/api/qt/stock/get?secid=100.SPX&fields=f43,f44,f45,f46,f47,f48,f57,f58,f59,f60,f86,f169,f170"
+        ],
+        "terms_review": "OWNER_INTRADAY_REFERENCE_20261106_PERSONAL_NONCOMMERCIAL",
+        "timezone": "America/New_York",
+        "version": "1"
+      },
+      {
+        "calendar_id": "us_nasdaq",
+        "host": "push2.eastmoney.com",
+        "identifier": "INTRADAY_NASDAQ100",
+        "max_bytes": 2097152,
+        "mime_types": [
+          "application/json",
+          "text/plain"
+        ],
+        "min_interval_seconds": 5,
+        "paths": [
+          "/api/qt/stock/get?secid=100.NDX100&fields=f43,f44,f45,f46,f47,f48,f57,f58,f59,f60,f86,f169,f170"
+        ],
+        "terms_review": "OWNER_INTRADAY_REFERENCE_20261106_PERSONAL_NONCOMMERCIAL",
+        "timezone": "America/New_York",
+        "version": "1"
+      },
+      {
+        "calendar_id": "cn_sge",
+        "host": "www.sge.com.cn",
+        "identifier": "INTRADAY_SGE_AU9999",
+        "max_bytes": 2097152,
+        "mime_types": [
+          "text/html"
+        ],
+        "min_interval_seconds": 5,
+        "paths": [
+          "/sjzx/yshqbg"
+        ],
+        "terms_review": "OWNER_INTRADAY_REFERENCE_20261106_PERSONAL_NONCOMMERCIAL",
+        "timezone": "Asia/Shanghai",
+        "version": "1"
+      },
+      {
+        "calendar_id": "CFD_WEEKDAY_REFERENCE",
+        "host": "hq.sinajs.cn",
+        "identifier": "INTRADAY_XAU_CFD",
+        "max_bytes": 2097152,
+        "mime_types": [
+          "text/plain",
+          "application/javascript",
+          "text/javascript"
+        ],
+        "min_interval_seconds": 5,
+        "paths": [
+          "/?list=hf_XAU"
+        ],
+        "terms_review": "OWNER_INTRADAY_REFERENCE_20261106_PERSONAL_NONCOMMERCIAL",
+        "timezone": "Asia/Shanghai",
+        "version": "1"
+      }
+    ],
+    "timeout_seconds": 30,
+    "timer": "pam-intraday-reference.timer",
+    "unit": "pam-intraday-reference.service",
+    "version": "INTRADAY_MARKET_REFERENCE_V1",
+    "worker_seconds": 180
+  },
+  "kind": "PAMTrialAssetWorkspaceV21",
+  "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+  "product_summary_scope": {
+    "codes": [
+      "000307",
+      "000834",
+      "006075",
+      "006479",
+      "007721",
+      "007722",
+      "008971",
+      "012752",
+      "012860",
+      "012870",
+      "014978",
+      "015299",
+      "015300",
+      "016055",
+      "016057",
+      "016452",
+      "016453",
+      "016532",
+      "016533",
+      "017028",
+      "017030",
+      "017641",
+      "018043",
+      "018044",
+      "018064",
+      "018065",
+      "018738",
+      "018966",
+      "018967",
+      "019172",
+      "019173",
+      "019305",
+      "019441",
+      "019442",
+      "019524",
+      "019525",
+      "019547",
+      "019548",
+      "019736",
+      "019737",
+      "020602",
+      "021000",
+      "021707",
+      "021773",
+      "021778",
+      "021838",
+      "022523",
+      "022525",
+      "022664",
+      "023422",
+      "024237",
+      "040046",
+      "050025",
+      "160213",
+      "161125",
+      "161130",
+      "270042",
+      "539001"
+    ],
+    "document_cache": "IMMUTABLE_EID_INSTANCE_ID",
+    "host": "eid.csrc.gov.cn",
+    "host_interval_seconds": 5.1,
+    "interval_seconds": 86400,
+    "job": "fund-product-summary-refresh",
+    "kind": "PAMFundProductSummariesV1",
+    "local_hour": 10,
+    "max_attempts_per_code_day": 1,
+    "max_callback_seconds": 7200,
+    "max_catalog_pages_per_code": 20,
+    "max_documents_per_code": 16,
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "original_profile_unchanged": true,
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "report_type": "FA010080",
+    "schema_version": 1,
+    "timeout_seconds": 30,
+    "timezone": "Asia/Shanghai"
+  },
+  "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+  "reference_scope": {
+    "codes": "CURRENT_ACCEPTED_QUOTE_OR_ACTIVE_HOLDING",
+    "formal_source_admission": false,
+    "host": "www.chinabond.com.cn",
+    "kind": "OWNER_BANK_AWARE_CACHE_FIRST_REFERENCE_20261101",
+    "lookup": "ALL_CACHE_CHECKS_BEFORE_NETWORK",
+    "maximum_batches_per_local_day": 12,
+    "maximum_codes": 1024,
+    "maximum_requests_per_batch": 1024,
+    "method": "POST",
+    "path": "/cbiw/GetBase/queryBondByCode",
+    "quote_dependency": "BANK_AND_CODE",
+    "reuse": "VERIFIED_COMPLETE_BASIC_REFERENCE_BY_CODE"
+  },
+  "resource_scope": {
+    "backup_pauses": [
+      "pam-scheduler.service",
+      "pam-trial-monitor.timer",
+      "pam-trial-monitor.service"
+    ],
+    "backup_personal_points": 32,
+    "business": {
+      "cpu_percent": 160,
+      "memory_mib": 2560,
+      "tasks_max": 160
+    },
+    "forecast_bytes": 8589934592,
+    "hardware": {
+      "disk_total_bytes": 63290032128,
+      "host": "tencent-pam",
+      "logical_cpus": 2,
+      "memory_total_bytes": 3904794624,
+      "swap_total_bytes": 2084564992
+    },
+    "hardware_sha256": "703e04af0be22c791846af11acbf32aeba66d2ee0e40d15a3bcbd47e5e2923b6",
+    "kind": "PAMTrialHostResourcePolicyV1",
+    "month_sha256": "452499bcba447fce4c15df5e8af7583ed5bc6449d8df194174d678627ba19208",
+    "owner_request_sha256": "1058c795b74ea3da45193cbd67d4a6299b3d170cda2e2505adab75ad9b01a52f",
+    "processes": {
+      "backup_supervisor": {
+        "cpu_percent": 5,
+        "memory_mib": 64,
+        "tasks_max": 8
+      },
+      "backup_worker": {
+        "cpu_percent": 140,
+        "memory_mib": 1536,
+        "tasks_max": 32
+      },
+      "caddy": {
+        "cpu_percent": 10,
+        "memory_mib": 128,
+        "tasks_max": 32
+      },
+      "monitor": {
+        "cpu_percent": 10,
+        "memory_mib": 128,
+        "tasks_max": 8
+      },
+      "scheduler": {
+        "cpu_percent": 80,
+        "memory_mib": 768,
+        "tasks_max": 96
+      },
+      "stop": {
+        "cpu_percent": 1,
+        "memory_mib": 16,
+        "tasks_max": 8
+      },
+      "storage_guard": {
+        "cpu_percent": 5,
+        "memory_mib": 64,
+        "tasks_max": 8
+      },
+      "web": {
+        "cpu_percent": 80,
+        "memory_mib": 768,
+        "tasks_max": 64
+      }
+    },
+    "profile_sha256": "a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6",
+    "rc_manifest_sha256": "9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3",
+    "schema_version": 1,
+    "source_budgets_schedules_month_costs_and_historical_records_preserved": true,
+    "storage": {
+      "code_bytes": 8589934592,
+      "minimum_free_bytes": 10737418240,
+      "private_bytes": 6442450944
+    }
+  },
+  "source_commit": "beb9f24e5d3517807ed7f6608ebfcc2f9245ff53"
+}

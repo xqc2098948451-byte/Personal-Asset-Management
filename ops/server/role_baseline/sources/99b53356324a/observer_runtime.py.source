@@ -1,0 +1,118 @@
+"""Standard-library reader prefix for the original monitor and backup finish."""
+from pathlib import Path
+import argparse,importlib,importlib.util,json,os,sqlite3,sys
+from contextlib import closing
+
+def _guard_main(callback,args):
+    sys.argv=[callback.__module__,*args]
+    return callback()
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--manifest-sha',required=True)
+    parser.add_argument('mode',choices=('monitor','backup-finish','probe','guard'))
+    args,remaining=parser.parse_known_args()
+    here=Path(__file__).absolute().parent
+    spec=importlib.util.spec_from_file_location('_pam_fund_observer_seal',here/'runtime.py')
+    runtime=importlib.util.module_from_spec(spec);spec.loader.exec_module(runtime)
+    manifest=runtime.verify(args.manifest_sha)
+    sys.path.insert(0,str(runtime.BASE/'backend'))
+    from pam.config.trial_profile import validate_code_seal
+    for name,relative in(('pam.config','config'),('pam.market','market'),('pam.jobs','jobs'),('pam.core','core')):
+        package=importlib.import_module(name);package.__path__.insert(0,str(here/relative))
+    validate_code_seal(runtime.BASE,runtime.checked(runtime.BASE/'rc-manifest.json'),version=2)
+    if args.mode=='guard':
+        if remaining not in (['--root',str(runtime.ROOT)],['--root',str(runtime.ROOT),'--check-only'],['--root',str(runtime.ROOT),'--check-only','--web-start']):raise ValueError('RESOURCE_GUARD_ARGV')
+        from pam.config.storage_guard import main as storage_guard
+        from pam.config.trial_resource_policy import install_policy
+        install_policy(manifest['resource_scope'])
+        return _guard_main(storage_guard,remaining)
+    from pam.config.postgresql_production import read_production_scope_settings
+    from pam.market import gold_runtime, gold_scope
+    gold_runtime.install_resources(here/'market'/'data')
+    if manifest['gold_scope']!=gold_scope.expected_manifest(manifest['gold_scope']['effective_from_utc']):
+        raise ValueError('GOLD_SCOPE_MANIFEST')
+    import sqlite3
+    from contextlib import closing
+    with read_production_scope_settings(runtime.ROOT/'config') as gold_db:
+        gold_db.execute('PRAGMA query_only=ON')
+        gold_runtime.load_scope(runtime.ROOT/'config',manifest['gold_scope'],gold_db)
+    from pam.market.fund_product_summary_entry import install_profile_loader
+    install_profile_loader()
+    from pam.market import fund_product_summary_scope
+    if manifest['product_summary_scope']!=fund_product_summary_scope.expected_manifest():raise ValueError('OBSERVER_PRODUCT_SUMMARY_SCOPE')
+    fund_product_summary_scope.load_from_config(runtime.ROOT/'config')
+    from pam.market import fund_return_scope
+    if manifest['fund_return_scope']!=fund_return_scope.expected_manifest():raise ValueError('FUND_RETURN_SCOPE_MANIFEST')
+    fund_return_scope.load_from_config(runtime.ROOT/'config')
+    runtime.install_dividend_resources(here)
+    from pam.market import dividend_live_scope
+    if manifest['dividend_nav_scope']!=dividend_live_scope.expected_manifest():raise ValueError('DIVIDEND_SCOPE_MANIFEST')
+    dividend_live_scope.load_from_config(runtime.ROOT/'config')
+    if dividend_live_scope._value!=manifest['dividend_nav_scope']:raise ValueError('DIVIDEND_SCOPE_FILE_BINDING')
+    from pam.market import dividend_return_scope
+    if manifest['dividend_return_scope']!=dividend_return_scope.expected_manifest():raise ValueError('DIVIDEND_SCOPE_MANIFEST')
+    dividend_return_scope.load_from_config(runtime.ROOT/'config')
+    if dividend_return_scope._value!=manifest['dividend_return_scope']:raise ValueError('DIVIDEND_SCOPE_FILE_BINDING')
+    from pam.market import dividend_fee_scope
+    if manifest['dividend_fee_scope']!=dividend_fee_scope.expected_manifest():raise ValueError('DIVIDEND_SCOPE_MANIFEST')
+    dividend_fee_scope.load_from_config(runtime.ROOT/'config')
+    if dividend_fee_scope._value!=manifest['dividend_fee_scope']:raise ValueError('DIVIDEND_SCOPE_FILE_BINDING')
+    from pam.market import calendar_scope
+    if manifest['calendar_scope']!=calendar_scope.expected_manifest():raise ValueError('CALENDAR_SCOPE_MANIFEST')
+    calendar_scope.load_from_config(runtime.ROOT/'config')
+    if calendar_scope._value!=manifest['calendar_scope']:raise ValueError('CALENDAR_SCOPE_FILE_BINDING')
+    from pam.jobs import calendar_collection_policy
+    calendar_collection_policy.install_policy(manifest['calendar_collection_policy'])
+    calendar_collection_policy.load_from_config(runtime.ROOT/'config')
+    if calendar_collection_policy._value!=manifest['calendar_collection_policy']:raise ValueError('CALENDAR_COLLECTION_FILE_BINDING')
+    from pam.jobs import collection_scope
+    collection_scope.load_from_config(runtime.ROOT/'config')
+    if collection_scope._value!=manifest['collection_scope']:raise ValueError('OBSERVER_COLLECTION_SCOPE')
+    from pam.config import trial_resource_policy
+    trial_resource_policy.install_policy(manifest['resource_scope'])
+    from pam.market import fund_live_scope,daily_reference_scope,fund_fee_scope,intraday_reference_scope
+    if manifest['fund_scope']!=fund_live_scope.expected_manifest():raise ValueError('OBSERVER_FUND_SCOPE')
+    with read_production_scope_settings(runtime.ROOT/'config') as db:
+        db.execute('PRAGMA query_only=ON')
+        row=db.execute("SELECT version,value FROM jobs_systemsetting WHERE key='fund-live-cny'").fetchone()
+        if row is not None:
+            fund_live_scope.install_scope(manifest['fund_scope']);fund_live_scope.require_setting(db)
+        runtime.install_daily_scope(daily_reference_scope,manifest['daily_scope'],db)
+        runtime.install_fee_scope(fund_fee_scope,manifest['fee_scope'],db)
+        runtime.install_intraday_scope(intraday_reference_scope,manifest['intraday_scope'],db)
+        if fund_product_summary_scope.enabled():fund_product_summary_scope.require_setting(db)
+        collection_scope.require_setting(db)
+        fund_return_scope.require_setting(db)
+        dividend_live_scope.require_setting(db)
+        dividend_return_scope.require_setting(db)
+        dividend_fee_scope.require_setting(db)
+        calendar_scope.require_setting(db)
+    if args.mode=='monitor':
+        from pam.config.trial_monitor import main as monitor
+        return monitor(remaining)
+    if args.mode=='backup-finish':
+        if remaining:raise ValueError('OBSERVER_FINISH_ARGV')
+        from pam.config.trial_backup_finish import finish_backup
+        return 0 if finish_backup(os.environ.get('SERVICE_RESULT'), exit_status=os.environ.get('EXIT_STATUS'), invocation=os.environ.get('INVOCATION_ID')) else 1
+    if remaining:raise ValueError('OBSERVER_PROBE_ARGV')
+    from pam.config.trial_profile import load_trial_profile
+    from pam.config.trial_sources import validate_source_database
+    profile=load_trial_profile(runtime.ROOT/'config',runtime.ROOT,require_observation=True)
+    validate_source_database(profile)
+    from pam.config.trial_monitor import collect_trial_status
+    sample = collect_trial_status(profile)
+    if (sample.get('database_backend') != 'postgresql' or sample.get('database') != 'OK'
+        or sample.get('database_integrity') != 'PASSED' or 'backup_details' not in sample
+        or sample.get('status') == 'STOP_REQUIRED'):
+        raise ValueError('POSTGRESQL_MONITOR_SAMPLE_PREFLIGHT_FAILED')
+    from django.apps import apps
+    if not fund_live_scope.enabled(profile) or apps.ready:
+        raise ValueError('POSTGRESQL_OBSERVER_SCOPE_OR_ORM_STATE')
+    print(json.dumps(dict(status='PASS',orm_initialized=False,fund_targets=58,
+        profile_binding_preserved=True,database=sample['database'],
+        database_integrity=sample['database_integrity'],backup_status=sample['backup_details']['daily_status'],
+        backup_category=sample['backup_details']['error_category'])))
+    return 0
+
+if __name__=='__main__':raise SystemExit(main())

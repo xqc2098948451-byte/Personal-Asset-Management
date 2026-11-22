@@ -1,0 +1,4 @@
+*.source -text -whitespace
+*.gz binary
+common-rc.json -text
+*.xz binary

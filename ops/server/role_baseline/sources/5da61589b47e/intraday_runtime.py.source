@@ -1,0 +1,74 @@
+"""Independent display-only worker; no scheduler definition or valuation writes."""
+from pathlib import Path
+from hashlib import sha256
+import importlib.util,json,os,shlex,sys
+
+
+def unit_bodies(release, manifest):
+    service='''[Unit]
+Description=PAM half-hour display reference quotes
+Requisite=pam-web.service
+After=pam-web.service
+PartOf=pam-web.service
+
+[Service]
+Type=exec
+Slice=pam-trial.slice
+WorkingDirectory=/home/pamtest/pam-wu040/releases/wu042-v2-a22d7575a3908f5304e69377309f65a754018800/backend
+ExecStart=/home/pamtest/pam-wu040/runtime/venv/bin/python -I -B RELEASE/intraday_runtime.py MANIFEST
+MemoryMax=512M
+CPUQuota=40%
+TasksMax=48
+RuntimeMaxSec=180
+TimeoutStopSec=10
+KillMode=control-group
+Restart=no
+NoNewPrivileges=yes
+UMask=0077
+'''.replace('RELEASE',str(release)).replace('MANIFEST',manifest)
+    timer='''[Unit]
+Description=PAM reference quotes at each UTC half hour
+Requisite=pam-web.service
+After=pam-web.service
+PartOf=pam-web.service
+
+[Timer]
+OnCalendar=*-*-* *:00,30:05 UTC
+AccuracySec=1s
+Persistent=false
+Unit=pam-intraday-reference.service
+'''
+    return {'pam-intraday-reference.service':service,'pam-intraday-reference.timer':timer}
+
+
+def main():
+    here=Path(__file__).absolute().parent
+    assert len(sys.argv)==2
+    manifest=sys.argv[1]
+    spec=importlib.util.spec_from_file_location('_pam_intraday_seal',here/'runtime.py')
+    runtime=importlib.util.module_from_spec(spec);spec.loader.exec_module(runtime)
+    expected_units=unit_bodies(here,manifest)
+    def verify():
+        value=runtime.verify(manifest)
+        for name,body in expected_units.items():
+            assert (Path('/home/pamtest/.config/systemd/user')/name).read_bytes()==body.encode(),'INTRADAY_UNIT_CHANGED'
+        return value
+    verify()
+    os.environ['PAM_DATABASE_BACKEND'] = 'postgresql'
+    for line in(runtime.ROOT/'config/web.env').read_text().splitlines():
+        if line.strip() and not line.lstrip().startswith('#'):
+            key,value=line.split('=',1);os.environ[key]=shlex.split(value)[0]
+    os.chdir(runtime.BASE/'backend')
+    runtime.install(manifest)
+    from pam.jobs.scheduler import verify_scheduler_database
+    verify_scheduler_database(component='intraday_reference')
+    from pam.config.trial_profile import load_trial_profile
+    from pam.market.intraday_reference_worker import run_worker
+    profile=load_trial_profile(runtime.ROOT/'config',runtime.ROOT,require_observation=True)
+    from pam.market.intraday_reference_worker import configure_entry
+    configure_entry((str(Path(__file__).absolute()),manifest))
+    print(json.dumps(run_worker(profile,verify=verify),sort_keys=True))
+
+
+if __name__=='__main__':
+    raise SystemExit(main())

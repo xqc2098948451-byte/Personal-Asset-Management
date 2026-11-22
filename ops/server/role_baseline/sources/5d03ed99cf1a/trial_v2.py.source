@@ -1,0 +1,593 @@
+"""Daily split backup and seven-day checks of the EXISTING pair.
+
+Uses the original lock/lease-owning primitives. This module never owns a test
+identity, removes PERSONAL points, or releases runtime observation bodies.
+"""
+from datetime import datetime, timedelta, timezone as utc_timezone
+import errno
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import sqlite3
+import stat
+import sys
+from time import monotonic
+from traceback import walk_tb
+from uuid import UUID, uuid4
+
+from django.contrib.auth import get_user_model
+from django.db import connection
+from django.utils import timezone
+
+from pam.config.trial_lifecycle import SHANGHAI, atomic_private_json
+from pam.config.trial_profile import assert_trial_operation_allowed, private_bytes, strict_json
+from pam.config.storage_guard import directory_bytes, measure_capacity
+from pam.config.trial_resource_policy import actual_private_limit, minimum_free_bytes
+from pam.core.postgresql_diagnostics import database_sqlstate
+from pam.jobs.lease import ProcessLock
+from pam.market.body_intents import storage_lock
+from pam.market.evidence import BodyStore
+from pam.market.models import RawBody
+
+from .models import BackupRecord, RestoreTestRecord
+from .package import _hash, _safe_root, _reconcile_abandoned_lease
+from .restore import _regular
+from .split_market import SplitBackupResult, create_split_backup, _capacity_check
+from .split_encryption import (encrypt_split_package, restore_encrypted_personal,
+    restore_encrypted_split, _cipher_receipt)
+from .split_restore import bounded_restore_databases
+from .retirement import publish_verified_market_current, verify_market_current, retire_market_package
+from .trial import TrialBackupError, _database_binding, _quiescent, _tree_bytes, AGE_EXECUTABLE
+
+
+_DIAGNOSTIC_ERROR_TYPES = frozenset('''
+    BackupBusy BackupInvalid DatabaseError DoesNotExist EncryptionError FileExistsError
+    FileNotFoundError IntegrityError KeyError LeaseUnavailable MarketLifecycleError MemoryError
+    OperationalError OSError PermissionError ProgrammingError RestoreInvalid RuntimeError
+    TimeoutError TimeoutExpired TrialBackupError TypeError ValueError
+'''.split())
+_DIAGNOSTIC_CODE_MODULE = re.compile(r'pam\.(?:(?:backup|config)\.[a-z0-9_]{1,64}|jobs\.lease)')
+_REPORT_RESERVE = 64 * 1024**2
+
+
+def _diagnostic_error_chain(error):
+    errors = []
+    seen = set()
+    while error is not None and len(errors) < 6 and id(error) not in seen:
+        seen.add(id(error))
+        name = type(error).__name__
+        entry = {'type': name if name in _DIAGNOSTIC_ERROR_TYPES else 'Exception'}
+        if isinstance(error, OSError) and type(error.errno) is int and error.errno in errno.errorcode:
+            entry['errno'] = error.errno
+        if isinstance(error, sqlite3.Error):
+            code = getattr(error, 'sqlite_errorcode', None)
+            if type(code) is int and 0 <= code <= 65535:
+                entry['sqlite_errorcode'] = code
+        sqlstate = database_sqlstate(error)
+        if sqlstate is not None:
+            entry['sqlstate'] = sqlstate
+        for frame, line in walk_tb(error.__traceback__):
+            module = frame.f_globals.get('__name__', '')
+            if _DIAGNOSTIC_CODE_MODULE.fullmatch(module):
+                entry.update(module=module, line=line)
+        errors.append(entry)
+        error = error.__cause__ or error.__context__
+    return errors
+
+
+class _BackupDiagnostics:
+    def __init__(self):
+        self.started = self.phase_started = monotonic()
+        self.phase = 'AUTHORIZE'
+        self.phases = []
+
+    def _phase_time(self, now):
+        return {'phase': self.phase, 'duration_ms': int((now - self.phase_started) * 1000)}
+
+    def enter(self, phase):
+        now = monotonic()
+        self.phases.append(self._phase_time(now))
+        self.phase = phase
+        self.phase_started = now
+
+    def emit(self, *, verify_existing, outcome, error=None):
+        now = monotonic()
+        record = dict(schema_version=1, kind='PAMTrialBackupDiagnostic',
+            at=datetime.now(utc_timezone.utc).isoformat(), mode='weekly' if verify_existing else 'daily',
+            outcome=outcome, phase=self.phase, elapsed_ms=int((now - self.started) * 1000),
+            phases=[*self.phases, self._phase_time(now)], errors=_diagnostic_error_chain(error))
+        try:
+            # The bridge reserves bare JSON stderr lines for the control receipt.
+            print('PAM_BACKUP_DIAGNOSTIC ' + json.dumps(record, separators=(',', ':')), file=sys.stderr, flush=True)
+        except (OSError, ValueError):
+            # A broken diagnostic stream must not change the backup outcome.
+            pass
+
+
+def local_day():
+    return timezone.now().astimezone(SHANGHAI).date().isoformat()
+
+
+def _age_executable():
+    _regular(AGE_EXECUTABLE)
+    return AGE_EXECUTABLE
+
+
+def _identity(profile, identity_path):
+    """Metadata-only validation of the sole authorized V2 temporary copy."""
+    if identity_path is None:
+        return None
+    path = Path(identity_path)
+    expected = profile.test_root / 'data/trial-exercise/keys/wu042-test-identity.txt'
+    if path != expected or not path.is_absolute() or '..' in path.parts:
+        raise TrialBackupError('TRIAL_V2_FIXED_TEST_IDENTITY_REQUIRED')
+    _regular(path)  # includes every parent: no symlink/reparse/hardlink
+    info = path.stat()
+    if (path.resolve() != expected or not 1 <= info.st_size <= 4096
+        or (os.name == 'posix' and (stat.S_IMODE(info.st_mode) != 0o600 or info.st_uid != os.geteuid()))):
+        raise TrialBackupError('TRIAL_V2_FIXED_TEST_IDENTITY_REQUIRED')
+    return path
+
+
+def _body_store(profile, store):
+    root = profile.data_root / 'raw-bodies'
+    BodyStore._check_components(root)
+    if not root.is_dir() or (store is not None and store.root.resolve() != root.resolve()):
+        raise TrialBackupError('TRIAL_BODY_ROOT_BINDING_REJECTED')
+    store = store or BodyStore(root)
+    store.require_private_root()
+    return store
+
+
+def _components(packages):
+    for path in packages.iterdir():
+        if re.fullmatch('[0-9a-f]{32}', path.name) and path.is_dir():
+            try:
+                value = strict_json(private_bytes(path / 'manifest.json', max_bytes=4*1024*1024))
+                yield path, value['component'], value
+            except (ValueError, OSError, KeyError):
+                # An incomplete staging allocation still costs a point and bytes.
+                yield path, 'UNKNOWN', {}
+
+
+def _personal_count(packages):
+    return sum(component != 'MARKET_LATEST' for _, component, _ in _components(packages))
+
+
+def _recoverable_local_day_pair(packages, owner, *, backend=None):
+    """Resume only the same complete encrypted point after a failed publication.
+
+    An incomplete or ambiguous allocation still fails closed. This never
+    creates another PERSONAL point or substitutes a different snapshot.
+    """
+    today = []
+    for path, component, manifest in _components(packages):
+        stamp = manifest.get('snapshot_at')
+        if type(stamp) is not str:
+            continue
+        try:
+            instant = datetime.fromisoformat(stamp)
+        except ValueError:
+            continue
+        if instant.utcoffset() is not None and instant.astimezone(SHANGHAI).date().isoformat() == local_day():
+            today.append((path, component, manifest))
+    if not today:
+        return None
+    primary = [item for item in today if item[1] == 'PERSONAL']
+    market = [item for item in today if item[1] == 'MARKET_LATEST']
+    if len(primary) != 1 or len(market) != 1 or len(today) != 2:
+        raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
+    primary_path, _, pm = primary[0]
+    market_path, _, mm = market[0]
+    try:
+        primary_id, market_id = UUID(pm['backup_id']), UUID(mm['backup_id'])
+        if (primary_path.name != primary_id.hex or market_path.name != market_id.hex
+            or mm['personal_backup_id'] != pm['backup_id']
+            or pm.get('source_backend') != backend or mm.get('source_backend') != backend
+            or mm['personal_manifest_sha256'] != sha256(private_bytes(primary_path / 'manifest.json', max_bytes=4*1024*1024)).hexdigest()
+            or any(pm[key] != mm[key] for key in ('snapshot_id', 'snapshot_at',
+                'source_snapshot_sha256', 'personal_hash'))):
+            raise ValueError('Pending pair binding differs.')
+        primary_record = BackupRecord.objects.get(pk=primary_id, owner=owner, status='READY')
+        market_record = BackupRecord.objects.get(pk=market_id, owner=owner, status='READY')
+        if (primary_record.manifest_sha256 != mm['personal_manifest_sha256']
+            or market_record.manifest_sha256 != sha256(private_bytes(market_path / 'manifest.json', max_bytes=4*1024*1024)).hexdigest()
+            or primary_record.snapshot_at != market_record.snapshot_at
+            or not primary_record.encrypted_sha256 or not market_record.encrypted_sha256):
+            raise ValueError('Pending pair durable records differ.')
+    except (KeyError, ValueError, OSError, BackupRecord.DoesNotExist) as exc:
+        raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED') from exc
+    return SplitBackupResult(primary_record, market_record, pm['snapshot_id'],
+        pm['source_snapshot_sha256'], pm['personal_hash'], mm['market_hash'])
+
+
+def _capacity(profile, packages, restores, *, reserve, new_point=False):
+    if new_point:
+        if _personal_count(packages) >= profile.backup['max_personal_points']:
+            raise TrialBackupError('TRIAL_PERSONAL_POINT_CAPACITY')
+        if sum(component == 'MARKET_LATEST' for _, component, _ in _components(packages)) >= profile.backup['market_replacement_limit']:
+            raise TrialBackupError('TRIAL_MARKET_REPLACEMENT_CAPACITY')
+    # Entire host-private allocation, including failures, logs and database. The
+    # per-primitive exact reservation remains active inside the borrowed budget.
+    # Retained qualification trees may contain links: the approved guard counts
+    # those entries without following them. Live package/input guards stay strict.
+    if connection.vendor == 'postgresql':
+        used = measure_capacity(profile.test_root)['private_bytes']
+    else:
+        used = sum(directory_bytes(profile.test_root / name) for name in ('data', 'config', 'secrets')
+            if (profile.test_root / name).exists())
+    # Test fixtures may place reports outside data; production contract never does.
+    report_root = Path(profile.monitor['report_root'])
+    for path in (packages, restores, report_root):
+        if not any(path.is_relative_to(profile.test_root / name) for name in ('data', 'config', 'secrets')):
+            used += _tree_bytes(path)
+    if used + reserve > actual_private_limit(profile):
+        raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
+    if any(shutil.disk_usage(path).free < reserve + minimum_free_bytes(profile) for path in (packages, restores)):
+        raise TrialBackupError('TRIAL_MINIMUM_FREE_CAPACITY')
+    return used
+
+
+def _validate_carried_report(raw, report, carry):
+    """Exact reviewed provenance carry, never rewrite old success evidence."""
+    fields={'report_sha256','scope_sha256','contract_sha256','rc_manifest_sha256','profile_sha256',
+        'current_revision_sha256','personal_backup_id','market_backup_id','snapshot_id',
+        'source_snapshot_sha256','personal_hash','market_hash'}
+    try:
+        if type(carry) is not dict or set(carry)!=fields or sha256(raw).hexdigest()!=carry['report_sha256']:
+            raise ValueError('Carry original report differs')
+        if any(report[k]!=carry[k] for k in ('scope_sha256','contract_sha256','rc_manifest_sha256','profile_sha256')):
+            raise ValueError('Carry original release binding differs')
+        current=report['current']
+        mappings={'current_revision_sha256':'revision_sha256','market_backup_id':'backup_id',
+            **{k:k for k in ('personal_backup_id','snapshot_id','source_snapshot_sha256','personal_hash','market_hash')}}
+        if any(carry[k]!=current[v] for k,v in mappings.items()):
+            raise ValueError('Carry original pair differs')
+    except (ValueError,KeyError,TypeError) as exc:
+        raise TrialBackupError('TRIAL_BACKUP_REPORT_CARRY_REJECTED') from exc
+    return report
+
+
+def _load_report(profile):
+    path = Path(profile.monitor['report_root']) / 'trial-backup-v2.json'
+    if not path.exists():
+        return None
+    raw = private_bytes(path, max_bytes=4*1024*1024)
+    report = strict_json(raw)
+    if report.get('kind') != 'PAMTrialBackupCheckV2':
+        raise TrialBackupError('TRIAL_BACKUP_REPORT_BINDING_REJECTED')
+    if any(report.get(k)!=getattr(profile,k) for k in ('scope_sha256','rc_manifest_sha256','contract_sha256')):
+        try:
+            from pam.config.trial_sources import validated_backup_carry
+        except ImportError:
+            raise TrialBackupError('TRIAL_BACKUP_REPORT_BINDING_REJECTED') from None
+        _validate_carried_report(raw,report,validated_backup_carry(profile))
+    identity = str(UUID(report['operation_id']))
+    immutable = strict_json(private_bytes(path.parent / ('trial-backup-v2-' + identity + '.json'), max_bytes=4*1024*1024))
+    if immutable != report:
+        raise TrialBackupError('TRIAL_BACKUP_IMMUTABLE_REPORT_DIFFERS')
+    return report
+
+
+def _existing(packages, owner):
+    head = packages / '.market-current/current.json'
+    if head.exists():
+        return verify_market_current(packages, owner=owner)
+    return None
+
+
+def _pair(current):
+    return SplitBackupResult(BackupRecord.objects.get(pk=current['personal_backup_id']),
+        BackupRecord.objects.get(pk=current['backup_id']), current['snapshot_id'],
+        current['source_snapshot_sha256'], current['personal_hash'], current['market_hash'])
+
+
+def _existing_restore_budget(current, packages):
+    """Bound two retained targets and the maximum simultaneous scratch, not a new backup.
+
+    Four D: retained PERSONAL + COMBINED main DB + rollback + statement journal.
+    SQLite main files are capped at verified D on all five writing connections;
+    TEMP spills are memory-only. Fixed uncompressed age-v2 tar/extract scratch
+    is bounded by twice the two verified cipher sizes. Body staging is one B.
+    """
+    if current is None:
+        raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
+    files = current['target_files']
+    database_bytes = files['database.sqlite3']['size']
+    sizes = [v['size'] for k,v in files.items() if k.startswith('bodies/')]
+    if (type(database_bytes) is not int or database_bytes <= 0
+            or any(type(v) is not int or v < 0 for v in sizes)):
+        raise TrialBackupError('TRIAL_EXISTING_RESTORE_BUDGET_INVALID')
+    pair = _pair(current)
+    cipher_bytes = sum(_cipher_receipt(record, packages)[1]['cipher_size']
+        for record in (pair.personal_record, pair.market_record))
+    return database_bytes, 4 * database_bytes + 2 * cipher_bytes + sum(sizes) + 64 * 1024**2
+
+
+def _check_existing(profile, current, packages, restores, owner, identity, executable):
+    assert_trial_operation_allowed(profile, operation='restore')
+    result = _pair(current)
+    name = 'weekly-' + uuid4().hex
+    personal = restore_encrypted_personal(result.personal_record, packages, restores, name + '-personal', identity,
+        owner=owner, age_executable=executable)
+    combined = restore_encrypted_split(result, packages, restores, name, identity, owner=owner, age_executable=executable)
+    # High-level APIs close native decryption, schema, source and PERSONAL hash.
+    if personal.status != 'PASS' or combined.status != 'PASS':
+        raise TrialBackupError('TRIAL_EXISTING_PAIR_RESTORE_FAILED')
+    from .retirement import _target_files
+    target_files = _target_files(combined.target, current)
+    return dict(checked_at=combined.record.finished_at.isoformat(), rc_manifest_sha256=profile.rc_manifest_sha256,
+        personal_restore_id=str(personal.pk), combined_restore_id=str(combined.record.pk),
+        personal_cipher_sha256=result.personal_record.encrypted_sha256, market_cipher_sha256=result.market_record.encrypted_sha256,
+        personal_backup_id=str(result.personal_record.pk), market_backup_id=str(result.market_record.pk),
+        snapshot_id=result.snapshot_id, source_snapshot_sha256=result.source_snapshot_sha256,
+        personal_hash=result.personal_hash, market_hash=result.market_hash,
+        personal_integrity_sha256=_integrity_hash(personal.integrity), combined_integrity_sha256=_integrity_hash(combined.integrity),
+        combined_target=str(combined.target), target_files=target_files)
+
+
+def _integrity_hash(value):
+    from pam.config.trial_v2 import hash_json
+    return hash_json(value)
+
+
+def verified_encrypted_history(profile, check):
+    """Historical receipt survives normal retirement; no old cipher retention."""
+    if check is None:
+        return None
+    if check['rc_manifest_sha256'] != profile.rc_manifest_sha256:
+        return None  # restore-impacting release change requires a fresh check
+    for kind, backup_key in (('personal', 'personal_backup_id'), ('combined', 'market_backup_id')):
+        record = RestoreTestRecord.objects.get(pk=check[kind + '_restore_id'], backup_id=check[backup_key],
+            owner_id=profile.synthetic_owner_id, status='PASS')
+        if (_integrity_hash(record.integrity) != check[kind + '_integrity_sha256']
+            or record.finished_at is None or record.finished_at > timezone.now()
+            or record.integrity.get('encrypted_restore', {}).get('kind') != ('PERSONAL' if kind == 'personal' else 'COMBINED')):
+            raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_REJECTED')
+        for key in ('snapshot_id', 'source_snapshot_sha256', 'personal_hash'):
+            if record.integrity.get(key) != check[key]:
+                raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_BINDING_REJECTED')
+        transport = record.integrity['encrypted_restore']
+        if transport.get('personal_cipher_sha256') != check['personal_cipher_sha256'] or (
+            kind == 'combined' and transport.get('market_cipher_sha256') != check['market_cipher_sha256']):
+            raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_CIPHER_REJECTED')
+        if kind == 'combined' and record.finished_at.isoformat() != check['checked_at']:
+            raise TrialBackupError('TRIAL_ENCRYPTED_HISTORY_TIME_REJECTED')
+    return check
+
+
+def _reclaim_retired_target(old, restores, packages, current, owner):
+    """Only the exact successful old MARKET scratch preimage, after retirement."""
+    with storage_lock():
+        # Caller already verified current through the original public lock.
+        from .retirement import _verify_market_current_locked
+        if _verify_market_current_locked(packages, owner=owner)['revision_sha256'] != current['revision_sha256']:
+            raise TrialBackupError('TRIAL_CURRENT_CHANGED_BEFORE_SCRATCH_RECLAIM')
+        BackupRecord.objects.get(pk=old['backup_id'], status='RETIRED', owner=owner)
+        target = Path(old['target'])
+        BodyStore._check_components(target)
+        if target.parent != restores or target == Path(current['target']):
+            raise TrialBackupError('TRIAL_RETIRED_TARGET_BINDING_REJECTED')
+        marker = strict_json(private_bytes(target / 'RESTORE_DISABLED.json'))
+        if marker != dict(scheduler=False, collectors=False, external_requests=False, backup_publication=False, market_state='ATTACHED'):
+            raise TrialBackupError('TRIAL_RETIRED_TARGET_NOT_DISABLED')
+        expected = old['target_files']
+        actual = {p.relative_to(target).as_posix() for p in target.rglob('*') if p.is_file()}
+        if actual != set(expected):
+            raise TrialBackupError('TRIAL_RETIRED_TARGET_MEMBERS_DIFFER')
+        expected_dirs = {'bodies'}  # original combined target closure includes this even when empty
+        for name in expected:
+            parent = Path(name).parent
+            while str(parent) != '.':
+                expected_dirs.add(parent.as_posix())
+                parent = parent.parent
+        actual_dirs = set()
+        for path in target.rglob('*'):
+            BodyStore._check_components(path)
+            if path.is_dir():
+                actual_dirs.add(path.relative_to(target).as_posix())
+        if actual_dirs != expected_dirs:
+            raise TrialBackupError('TRIAL_RETIRED_TARGET_DIRECTORIES_DIFFER')
+        for name, fingerprint in expected.items():
+            path = target / name
+            _regular(path)
+            if path.stat().st_size != fingerprint['size'] or _hash(path) != fingerprint['sha256']:
+                raise TrialBackupError('TRIAL_RETIRED_TARGET_PREIMAGE_DIFFER')
+        # Keep journal/DB audit metadata. No recursive delete, unknown member or
+        # PERSONAL backup package is ever eligible for this exact scratch loop.
+        directories = {target, *(target / name for name in expected_dirs)}
+        for name in expected:
+            path = target / name
+            parent = path.parent
+            while parent != target:
+                directories.add(parent)
+                parent = parent.parent
+            path.unlink()
+        for directory in sorted(directories, key=lambda p: len(p.parts), reverse=True):
+            directory.rmdir()
+
+
+def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None, verify_existing=False):
+    assert_trial_operation_allowed(profile, operation='backup')
+    diagnostics.enter('BIND_INPUTS')
+    postgresql = connection.vendor == 'postgresql'
+    if postgresql:
+        from pam.config.postgresql_preflight import verify_limited_database
+        from pam.config.trial_resource_policy import install_postgresql_storage_policy
+        from pam.jobs.postgresql_runtime import verify_trial_database
+
+        verify_trial_database(profile, require_scheduler=False)
+        verify_limited_database(component='backup')
+        install_postgresql_storage_policy(profile.config_root)
+        database = Path(profile.db_path)  # stable local backup process lock
+    else:
+        database = _database_binding(profile)
+    owner = get_user_model().objects.get(pk=profile.synthetic_owner_id)
+    from pam.config.trial_v2 import backup_paths
+
+    packages, restores = map(_safe_root, backup_paths(profile, postgresql=postgresql))
+    reports = _safe_root(profile.monitor['report_root'])
+    roots = (packages, restores, reports)
+    if any(a == b or a.is_relative_to(b) or b.is_relative_to(a) for i, a in enumerate(roots) for b in roots[i+1:]):
+        raise TrialBackupError('TRIAL_STORAGE_ROOTS_OVERLAP')
+    store = _body_store(profile, store)
+    executable = _age_executable()
+    identity = _identity(profile, identity_path)
+    started = timezone.now()
+    diagnostics.enter('EXECUTION_LOCKS')
+    with ProcessLock(database.with_name(database.name + '.trial-backup.lock')), ProcessLock.for_connection(connection):
+        # Both execution locks exclude a live backup/scheduler process. Check
+        # their durable ownership before taking the shared storage lock; only
+        # then can the existing abandoned-lease recovery distinguish a killed
+        # backup from an active owner. V1 keeps its original strict preflight.
+        diagnostics.enter('CHECK_EXECUTION_OWNERSHIP')
+        _quiescent(include_backup_lease=False)
+        with storage_lock():
+            _quiescent(include_backup_lease=False)
+            _reconcile_abandoned_lease(packages)
+        _quiescent()
+        diagnostics.enter('CHECK_EXISTING_BACKUP')
+        prior = _load_report(profile)
+        previous = prior if prior and prior.get('database_backend') == ('postgresql' if postgresql else None) else None
+        carried_check = verified_encrypted_history(profile, prior.get('last_encrypted_check')) if prior else None
+        check = carried_check if previous else None
+        current = _existing(packages, owner)
+        legacy_day = not postgresql and prior and previous is None and prior['local_day'] == local_day()
+        pending = (None if verify_existing or legacy_day or (previous and previous['local_day'] == local_day())
+            else _recoverable_local_day_pair(packages, owner, backend='postgresql' if postgresql else None))
+        # Original primitives acquire their own non-reentrant body lock once.
+        diagnostics.enter('CAPACITY_PREFLIGHT')
+        restore_bound = None
+        if verify_existing:
+            if identity is not None:
+                restore_bound, reserve = _existing_restore_budget(current, packages)
+            else:
+                # No target/decrypt, but immutable/latest reports and native
+                # output still consume bounded private disk space.
+                reserve = _REPORT_RESERVE
+        elif postgresql:
+            reserve = _REPORT_RESERVE
+        else:
+            reserve = (0 if pending else 12 * database.stat().st_size +
+                10 * sum(RawBody.objects.filter(availability='PRESENT').values_list('size', flat=True)) + _REPORT_RESERVE)
+        used = _capacity(profile, packages, restores, reserve=reserve,
+            new_point=not pending and not verify_existing and not legacy_day and not (previous and previous['local_day'] == local_day()))
+        if verify_existing and used + reserve > actual_private_limit(profile):
+            raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
+        status = 'EXISTING_PAIR_CHECK_ONLY' if verify_existing else 'BACKUP_ENCRYPTED_LOCAL_ONLY'
+        if postgresql and (legacy_day or (verify_existing and previous is None)):
+            # Existing SQLite receipts remain available as history and as the
+            # next replacement's exact prior pair, without passing a PG check.
+            raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
+        capacity_token = _capacity_check.set(
+            (lambda size: _capacity(profile, packages, restores, reserve=size + _REPORT_RESERVE))
+            if postgresql else None)
+        try:
+            if not verify_existing and previous and previous['local_day'] == local_day() and previous.get('current'):
+                diagnostics.enter('CHECK_CURRENT_DAY_BACKUP')
+                if current is None or current['revision_sha256'] != previous['current']['revision_sha256']:
+                    raise TrialBackupError('TRIAL_DAILY_CURRENT_DIFFERS')
+                status = ('CARRIED_BACKUP_LOCAL_DAY' if previous['rc_manifest_sha256']!=profile.rc_manifest_sha256
+                    else 'ALREADY_BACKED_UP_LOCAL_DAY')
+            elif not verify_existing:
+                if pending:
+                    diagnostics.enter('CHECK_CURRENT_DAY_BACKUP')
+                    if current and current['backup_id'] == str(pending.market_record.pk):
+                        raise TrialBackupError('TRIAL_CURRENT_DAY_PAIR_ALREADY_PUBLISHED_NO_REPORT')
+                    result = pending
+                else:
+                    diagnostics.enter('CREATE_SPLIT_BACKUP')
+                    # Never create another point after an incomplete allocation.
+                    if any(datetime.fromisoformat(m['snapshot_at']).astimezone(SHANGHAI).date().isoformat() == local_day()
+                        for _, kind, m in _components(packages) if kind == 'PERSONAL'):
+                        raise TrialBackupError('TRIAL_LOCAL_DAY_POINT_ALREADY_ALLOCATED')
+                    assert_trial_operation_allowed(profile, operation='backup')
+                    if postgresql:
+                        verify_trial_database(profile, require_scheduler=False)
+                    else:
+                        _database_binding(profile)
+                    result = create_split_backup(store, packages, owner=owner, profile=profile)
+                    diagnostics.enter('ENCRYPT_PERSONAL')
+                    encrypt_split_package(result.personal_record, packages, profile.backup['recipient'], age_executable=executable)
+                    diagnostics.enter('ENCRYPT_MARKET')
+                    encrypt_split_package(result.market_record, packages, profile.backup['recipient'], personal_record=result.personal_record, age_executable=executable)
+                diagnostics.enter('VERIFY_AND_PUBLISH')
+                assert_trial_operation_allowed(profile, operation='backup')
+                old = current
+                current = publish_verified_market_current(result, packages, restores, 'daily-' + uuid4().hex,
+                    expected_previous=old['revision_sha256'] if old else None, owner=owner, age_executable=executable)
+                if old:
+                    diagnostics.enter('RETIRE_PREVIOUS_MARKET')
+                    retire_market_package(BackupRecord.objects.get(pk=old['backup_id']), packages,
+                        expected_current=current['revision_sha256'], owner=owner)
+                    _reclaim_retired_target(old, restores, packages, current, owner)
+                    if carried_check and carried_check['market_backup_id'] == old['backup_id']:
+                        # The earlier immutable report is the exact successful
+                        # weekly target journal. Preserve it and native DB proof.
+                        _reclaim_retired_target(dict(backup_id=old['backup_id'],
+                            target=carried_check['combined_target'], target_files=carried_check['target_files']),
+                            restores, packages, current, owner)
+            if current is None:
+                raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
+            if postgresql:
+                package = packages / UUID(current['backup_id']).hex
+                manifest = strict_json(private_bytes(package / 'manifest.json', max_bytes=4*1024*1024))
+                if manifest.get('source_backend') != 'postgresql':
+                    raise TrialBackupError('TRIAL_EXISTING_PAIR_REQUIRED')
+            if identity is not None:
+                diagnostics.enter('CHECK_ENCRYPTED_RESTORE')
+                if restore_bound is None:
+                    check = _check_existing(profile, current, packages, restores, owner, identity, executable)
+                else:
+                    with bounded_restore_databases(restore_bound):
+                        check = _check_existing(profile, current, packages, restores, owner, identity, executable)
+            diagnostics.enter('CHECK_FINAL_CAPACITY')
+            restore_status = ('VERIFIED' if check and timezone.now() < datetime.fromisoformat(check['checked_at']) + timedelta(seconds=profile.backup['encrypted_restore_interval_seconds'])
+                else 'OVERDUE_IDENTITY_REQUIRED' if check else 'DUE_IDENTITY_REQUIRED')
+            report = dict(schema_version=2, kind='PAMTrialBackupCheckV2', operation_id=str(uuid4()),
+                started_at=started.isoformat(), completed_at=timezone.now().isoformat(), exit_code=0,
+                scope_sha256=profile.scope_sha256, contract_sha256=profile.contract_sha256,
+                rc_manifest_sha256=profile.rc_manifest_sha256, profile_sha256=profile.profile_sha256,
+                synthetic_owner_id=owner.pk, local_day=previous['local_day'] if verify_existing and previous else local_day(),
+                status=status, copy_scope='LOCAL_ONLY', formal_gate5='BLOCKED_INDEPENDENT_COPY',
+                current=current, restore_status=restore_status, last_encrypted_check=check,
+                personal_points=_personal_count(packages), storage_bytes=_capacity(profile, packages, restores, reserve=0),
+                error_category=None)
+            if postgresql:
+                report['database_backend'] = 'postgresql'
+            diagnostics.enter('WRITE_RECEIPTS')
+            assert_trial_operation_allowed(profile, operation='backup')
+            atomic_private_json(reports / ('trial-backup-v2-' + report['operation_id'] + '.json'), report)
+            atomic_private_json(reports / 'trial-backup-v2.json', report)
+            return report
+        finally:
+            _capacity_check.reset(capacity_token)
+
+
+def run_trial_backup_v2(profile, *, identity_path=None, store=None, verify_existing=False):
+    diagnostics = _BackupDiagnostics()
+    try:
+        report = _run_trial_backup_v2(profile, diagnostics, identity_path=identity_path, store=store,
+            verify_existing=verify_existing)
+    except Exception as exc:
+        diagnostics.emit(verify_existing=verify_existing, outcome='FAILED', error=exc)
+        try:
+            # Preserve the previous immutable good receipt and the latest failure pointer.
+            reports = _safe_root(profile.monitor['report_root'])
+            failure = dict(schema_version=2,
+                kind='PAMTrialBackupFailureV2', scope_sha256=profile.scope_sha256,
+                rc_manifest_sha256=profile.rc_manifest_sha256, failed_at=timezone.now().isoformat(),
+                category=exc.category if isinstance(exc, TrialBackupError) else 'TRIAL_SPLIT_BACKUP_FAILED')
+            if connection.vendor == 'postgresql':
+                failure['database_backend'] = 'postgresql'
+            atomic_private_json(reports / 'trial-backup-v2-failure.json', failure)
+        except (OSError, ValueError):
+            pass  # systemd/stderr remains a real failure when storage is full
+        if isinstance(exc, TrialBackupError):
+            raise
+        raise TrialBackupError('TRIAL_SPLIT_BACKUP_FAILED') from None
+    diagnostics.emit(verify_existing=verify_existing, outcome='SUCCEEDED')
+    return report
