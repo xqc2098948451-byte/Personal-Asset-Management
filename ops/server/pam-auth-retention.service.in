@@ -1,0 +1,13 @@
+[Unit]
+Description=Remove bounded batches of expired PAM authentication records
+After=pam-postgresql.service
+AssertPathExists=@CONFIG_ROOT@/web.env
+
+[Service]
+Type=oneshot
+WorkingDirectory=@RELEASE_ROOT@/backend
+EnvironmentFile=@CONFIG_ROOT@/web.env
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStartSec=60s
+ExecStart="@VENV_ROOT@/bin/python" -I -B "@AUTH_RETENTION_ROOT@/auth_retention_runtime.py" --manifest @AUTH_RETENTION_MANIFEST@ --apply

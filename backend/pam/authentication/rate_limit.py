@@ -6,12 +6,20 @@ import math
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.db import transaction
+from django.db.models import Q
 from django.utils.crypto import salted_hmac
 from django.views.decorators.debug import sensitive_variables
 
 from pam.authentication.models import LoginAttempt
 from pam.authentication.owner import is_owner
 from pam.core.transactions import lock_transaction_writes
+
+
+def expired_ip_buckets(current):
+    cutoff = current - timedelta(seconds=max(86400, settings.PAM_LOGIN_FAILURE_WINDOW_SECONDS))
+    return LoginAttempt.objects.filter(dimension="ip", last_attempt_at__lt=cutoff).filter(
+        Q(cooldown_until__isnull=True) | Q(cooldown_until__lte=current)
+    )
 
 
 @sensitive_variables("password")
@@ -24,12 +32,7 @@ def authenticate_attempt(request, username, password, current):
     with transaction.atomic():
         lock_transaction_writes()
         # Keep only useful IP records. Never prune an active cooldown, even with long overrides.
-        retention = current - timedelta(seconds=max(86400, settings.PAM_LOGIN_FAILURE_WINDOW_SECONDS))
-        LoginAttempt.objects.filter(dimension="ip", last_attempt_at__lt=retention).filter(
-            cooldown_until__isnull=True,
-        ).delete()
-        LoginAttempt.objects.filter(dimension="ip", last_attempt_at__lt=retention,
-                                    cooldown_until__lte=current).delete()
+        expired_ip_buckets(current).delete()
         buckets = []
         for dimension, identifier, limit in dimensions:
             bucket, _ = LoginAttempt.objects.get_or_create(

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "source_commit": "6da898605cbc9a86059e480da5695481e550fbb2",
+  "release": "auth-retention-0e9aa078f868f8dd",
+  "manifest_sha256": "0e9aa078f868f8dd151de6bdc0e360d7c0f4df2f8863ff9ef222392b1e072695",
+  "member_sha256": {
+    "auth_retention_runtime.py": "5864014197ee60bee5da075e93e8b590c96738ade985a0f3776414a029fdb564",
+    "rate_limit.py": "dd9ff0cc5115bce6400b2f2476e25e3d597cac0400d74a2992fe3d6fa79de007",
+    "cleanup_expired_auth.py": "9afe8bcdfd919b38a96e89664f6fb162e4dc1f40ef5f449125da1c419ca3ca68",
+    "manifest.json": "0e9aa078f868f8dd151de6bdc0e360d7c0f4df2f8863ff9ef222392b1e072695",
+    "pam-auth-retention.service": "e8da04a69ca2c911f505da19222717b29f86dabecbe040c6397fed35a635b561",
+    "pam-auth-retention.timer": "f2bf8c7b974c4bf87dc7e221d6fc63ac2f25923c8d01b8fb7a1b7b563c5472ec"
+  },
+  "environment": "isolated_linux_test",
+  "validation": {
+    "targeted_tests": 28,
+    "github_contract_run": 44986324391,
+    "systemd_verify": "passed",
+    "deployed_hashes_match": true
+  },
+  "readonly_initial": {
+    "read_only": true,
+    "now": "2026-11-22 04:38:26.313352+00:00",
+    "sessions_eligible": 117,
+    "sessions_current": 0,
+    "ip_eligible": 0,
+    "ip_active_cooldown": 0,
+    "account_buckets": 1,
+    "backup_in_progress": 0,
+    "restore_in_progress": 0
+  },
+  "staged_preview": {
+    "as_of": "2026-11-22T04:46:59.344637+00:00",
+    "eligible": {
+      "ip_buckets": 0,
+      "sessions": 117
+    },
+    "mode": "preview"
+  },
+  "qualified_pre_enable_preview": {
+    "as_of": "2026-11-22T04:48:53.412647+00:00",
+    "eligible": {
+      "ip_buckets": 0,
+      "sessions": 117
+    },
+    "mode": "preview"
+  },
+  "first_run": {
+    "trigger": "MANUAL_SYSTEMD_SERVICE",
+    "service_result": "success",
+    "process_status": 0,
+    "reported": {
+      "as_of": "2026-11-22T04:48:56.868566+00:00",
+      "deleted": {
+        "ip_buckets": 0,
+        "sessions": 117
+      },
+      "mode": "apply"
+    }
+  },
+  "second_preview": {
+    "as_of": "2026-11-22T04:48:59.708993+00:00",
+    "eligible": {
+      "ip_buckets": 0,
+      "sessions": 0
+    },
+    "mode": "preview"
+  },
+  "independent_readback": {
+    "read_only": true,
+    "now": "2026-11-22 04:49:21.189811+00:00",
+    "sessions_eligible": 0,
+    "sessions_current": 0,
+    "ip_eligible": 0,
+    "ip_active_cooldown": 0,
+    "account_buckets": 1,
+    "backup_in_progress": 0,
+    "restore_in_progress": 0
+  },
+  "timer": {
+    "name": "pam-auth-retention.timer",
+    "activation": "enabled",
+    "status": "waiting",
+    "schedule": "daily 06:40 Asia/Shanghai",
+    "next_scheduled": "2026-11-23T06:40:00+08:00"
+  },
+  "coordination_released": true,
+  "service_processes_unchanged": true
+}
