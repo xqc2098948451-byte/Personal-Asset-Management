@@ -34,6 +34,7 @@ jobs:
       - name: Check overview, monitoring and fund interactions
         run: >-
           npm run test -- --run
+          src/features/read/account-snapshot-status.spec.ts
           src/features/overview/overview.spec.ts
           src/features/settings/problem-first.spec.ts
           src/features/equity/dividend-live.spec.ts
