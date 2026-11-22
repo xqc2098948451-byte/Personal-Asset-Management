@@ -7,3 +7,7 @@ docs/work-units/evidence/DCA-EID-PRODUCT-SUMMARIES-20261106/*.txt binary
 backend/pam/market/data/eid-product-summaries-v1.json text eol=lf
 # Runtime verifies this Owner decision against a fixed size and SHA-256.
 docs/decisions/UDR-014-activate-all-confirmed-sources.md text eol=lf
+
+# Keep the 24 KiB context budget identical in Windows and Linux checkouts.
+PROJECT_CONTEXT.yaml text eol=lf
+docs/context/*.yaml text eol=lf
