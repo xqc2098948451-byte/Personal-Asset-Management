@@ -255,8 +255,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 56,
-      "summary": "四角色已读回，备份读端 6/6 恢复重算通过，日备待恢复点。过期登录记录清理已离线验。",
+      "revision": 57,
+      "summary": "四角色已读回，新读端 6/6 通过，日备待恢复点。登录清理沿用试运行限期和保护。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
