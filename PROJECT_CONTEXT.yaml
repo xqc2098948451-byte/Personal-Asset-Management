@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 81,
-      "summary": "公告沿用原排期。红利费率续采已上线；新增计划准入与同日公告核验已本地验证。",
+      "revision": 82,
+      "summary": "现行申购公告排期沿用；新定投准入口径已验，旧恢复端的再平衡复算不同，写入切换待备份读端。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -108,8 +108,8 @@
     },
     {
       "id": "holdings",
-      "revision": 19,
-      "summary": "确认的零份额基金及归档债券按活动持仓取数；多持仓与长流水共用引用时优先保留凭据。",
+      "revision": 20,
+      "summary": "已验清仓零份额估值和归档债券排除。含新金融口径的发布需验证既有冻结记录重放。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -139,8 +139,8 @@
     },
     {
       "id": "finance",
-      "revision": 26,
-      "summary": "长流水按剩余引用容量选取尾段，旧批次沿用原固定摘要。已核对一万条纯流水及混合账户边界。",
+      "revision": 27,
+      "summary": "长流水按剩余容量保留必要锚点，旧版保持固定摘要；债券确认限估值日、时刻与代次。旧恢复端待更新。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -173,8 +173,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 18,
-      "summary": "财务资料日限北京当天；覆盖保留已知还款。校对时仅有效快照可提供可用现金预算。",
+      "revision": 19,
+      "summary": "财务日期 0020 在 SQLite/PG16 隔离验证，线上延期。可用现金按有效快照；远期预算未知仍保留已知还款。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -204,8 +204,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 61,
-      "summary": "现金、偿债分别提示各自快照时效；余额校对跨过期点自动待核验。总览与公共同轮初筛已验。",
+      "revision": 62,
+      "summary": "现金和偿债分别提示快照时效，校对过期撤下预算。前端 3a512293 已上线，17 个静态资源复验通过。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -255,8 +255,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 52,
-      "summary": "原生解释器与分发集逐角色封签，独立读回可重建发布基线。新包会话过滤及同日续跑已本地验。",
+      "revision": 53,
+      "summary": "11/22 PG 日备因空间预算失败。已验证旧读取器与新估值兼容边界；备份更新及异机恢复由备份窗口推进。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -277,7 +277,8 @@
         "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
         "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md",
         "docs/superpowers/plans/2026-11-18-project-review-remediation.md",
-        "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
+        "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
+        "docs/evidence/quality-alignment-20261122.json"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -307,8 +308,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 34,
-      "summary": "PR 验证产品回归和发布工具；下一次更新复核整个静态父目录、角色软件及解释器锁，再据回执登记。",
+      "revision": 35,
+      "summary": "独立读回并登记每波实际上线的代码、解释器和前端；PR 验证产品回归，Windows/Linux 索引统一换行。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
