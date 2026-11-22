@@ -101,6 +101,9 @@ def _matches_report_performance(payload, normalized, identity, *, named_only=Fal
     percent = r'([+\-]?[0-9]+(?:\.[0-9]+)?)%'
     for index, stage in enumerate(stages):
         heading = section[max(0, stage.start() - 180):stage.start()]
+        if named_only and re.search(r'美元|美钞|美汇|港币|港元|欧元|英镑|日元|外币|外汇|USD|HKD|EUR|GBP|JPY|CAD|AUD|SGD|CHF|NZD',
+                                    heading, re.I):
+            continue
         if identity['share_class'] == 'BASE':
             if (len(stages) != 1 or re.fullmatch(
                     r'[23]\.2\.1(?:本报告期)?(?:基金)?份额净值增长率'
@@ -166,22 +169,27 @@ def report_matches_summary_share(payload, text):
 def verified_summary_for_report(payload, text, read_body, *, at, texts=None):
     """Corroborate a report's unlabelled currency with an exact earlier official summary."""
     from django.core.exceptions import ValidationError
-    from .gold_data_models import GoldFundDataRevision
     if not report_matches_summary_share(payload, text):
         return None
-    candidates = list(GoldFundDataRevision.objects.filter(kind='PROFILE', key='share:' + payload['share_code'],
-        payload__source_type='SUMMARY', payload__publication_date__lte=payload['publication_date'], observed_at__lte=at,
-        evidence__body__availability='PRESENT').select_related('evidence__body')
-        .order_by('-payload__publication_date', '-observed_at', '-id')[:2])
-    if not candidates or (len(candidates) > 1 and candidates[0].payload['publication_date'] == candidates[1].payload['publication_date']
-                          and candidates[0].payload != candidates[1].payload):
+    summary = summary_revision_for_report(payload, at)
+    if summary is None:
         return None
-    summary = candidates[0]
     try:
         replay_revision(summary, read_body, texts=texts)
     except (ValidationError, ValueError, KeyError, TypeError, OSError):
         return None
     return summary
+
+
+def summary_revision_for_report(payload, at):
+    from .gold_data_models import GoldFundDataRevision
+    candidates = GoldFundDataRevision.objects.filter(kind='PROFILE', key='share:' + payload['share_code'],
+        payload__source_type='SUMMARY', payload__publication_date__lte=payload['publication_date'], observed_at__lte=at)
+    current = candidates.select_related('evidence__body').order_by('-payload__publication_date', '-observed_at', '-id').first()
+    if (current is None or current.evidence.body.availability != 'PRESENT' or candidates.filter(
+            payload__publication_date=current.payload['publication_date']).exclude(payload=current.payload).exists()):
+        return None
+    return current
 
 
 def currency_verified(code, *, at):

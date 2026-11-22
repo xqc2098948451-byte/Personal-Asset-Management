@@ -100,9 +100,12 @@ def test_summary_corroboration_requires_exact_report_code_order_and_performance_
     assert all(report_matches_summary_share(row, text) for row in rows)
     assert not any(report_matches_summary_share(row, text.replace('320013 027784', '027784 320013')) for row in rows)
     assert not any(report_matches_summary_share(row, text.replace(' 阶段', ' 美元阶段')) for row in rows)
+    a_share = next(row for row in rows if row['share_code'] == '320013')
+    assert not report_matches_summary_share(a_share, text.replace('增长率 诺安全球黄金', '增长率 港币份额诺安全球黄金'))
 
 
-def test_archived_report_repair_only_appends_reviewed_missing_rows(env, monkeypatch):
+@pytest.mark.parametrize('newer_claim', (False, True))
+def test_archived_report_repair_only_appends_reviewed_missing_rows(env, monkeypatch, newer_claim):
     from pam.backup.gold_data import validate_originals
     from pam.market import gold_collectors, gold_report_repair, gold_store
     from pam.market.fund_return_models import FundReturnAttempt, FundReturnEvidence, FundReturnResult
@@ -130,6 +133,15 @@ def test_archived_report_repair_only_appends_reviewed_missing_rows(env, monkeypa
     plan = gold_report_repair.repair_archived_reports('2026Q3', codes, **args)
     assert [(row['code'], row['state']) for row in plan['shares']] == [('160719', 'VERIFIED'), ('161116', 'PENDING')]
     assert GoldFundDataRevision.objects.count() == 0
+    if newer_claim:
+        previous = FundReturnAttempt.objects.get(request_key__startswith='gold-report/period/160719/2026Q3/')
+        slot = SLOT + timedelta(days=1)
+        FundReturnAttempt.objects.create(request_key=previous.request_key, slot_at=slot, claimed_at=slot)
+        args['observed_at'] = slot + timedelta(minutes=1)
+        with pytest.raises(ValueError, match='PREVIEW_CHANGED'):
+            gold_report_repair.repair_archived_reports('2026Q3', codes, **args, write_guard=lambda: None, expected_preview=plan)
+        assert GoldFundDataRevision.objects.count() == 0
+        return
     with pytest.raises(ValueError, match='PREVIEW_CHANGED'):
         gold_report_repair.repair_archived_reports('2026Q3', codes, **args, write_guard=lambda: None, expected_preview={})
     assert GoldFundDataRevision.objects.count() == 0

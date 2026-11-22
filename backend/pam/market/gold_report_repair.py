@@ -7,12 +7,12 @@ from pam.core.transactions import read_transaction, run_short_write
 from pam.core.values import require_utc, utc_now
 
 from .fund_return_contracts import period_bounds
-from .fund_return_models import FundReturnResult
+from .fund_return_models import FundReturnAttempt, FundReturnResult
 from .fund_return_parsers import extract_report_pdf
 from .gold_catalog import catalog
 from .gold_data_models import GoldFundDataRevision
 from .gold_returns import parse_report, parse_report_catalogue
-from .gold_store import identity_from_report, prepare_revision, verified_summary_for_report
+from .gold_store import identity_from_report, prepare_revision, summary_revision_for_report, verified_summary_for_report
 from .models import RawBody
 
 
@@ -24,8 +24,10 @@ REPAIRABLE = {
 
 
 def _period_result(parent, period, at):
-    return FundReturnResult.objects.filter(attempt__request_key__startswith=f'gold-report/period/{parent}/{period}/',
-        completed_at__lte=at).select_related('attempt', 'evidence__body').order_by('-attempt__claimed_at', '-id').first()
+    latest = FundReturnAttempt.objects.filter(request_key__startswith=f'gold-report/period/{parent}/{period}/',
+        claimed_at__lte=at).select_related('fundreturnresult__evidence__body').order_by('-claimed_at', '-id').first()
+    result = getattr(latest, 'fundreturnresult', None)
+    return result if result is not None and result.completed_at <= at else None
 
 
 def _archive(parent, period, at, store):
@@ -112,6 +114,8 @@ def repair_archived_reports(period, codes, *, store, observed_at, write_guard=No
                 raise ValueError('GOLD_REPAIR_DATA_CHANGED')
             bodies = {receipt.evidence.body_id, catalog_body}
             if summary is not None:
+                if summary_revision_for_report(row.payload, now) != summary:
+                    raise ValueError('GOLD_REPAIR_SUMMARY_CHANGED')
                 bodies.add(summary.evidence.body_id)
             if RawBody.objects.filter(pk__in=bodies, availability='PRESENT').count() != len(bodies):
                 raise ValueError('GOLD_REPAIR_ARCHIVE_CHANGED')
