@@ -173,8 +173,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 17,
-      "summary": "资料日限制北京当天及以前，债券须有确认，远期预算未知保留已知还款。定向通过。",
+      "revision": 18,
+      "summary": "财务资料日限北京当天；覆盖保留已知还款。校对时仅有效快照可提供可用现金预算。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -204,8 +204,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 60,
-      "summary": "总览和现金保留上次结果及过期／失败时间；公共快照同轮共享初筛。定向已验。",
+      "revision": 61,
+      "summary": "现金、偿债分别提示各自快照时效；余额校对跨过期点自动待核验。总览与公共同轮初筛已验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -307,8 +307,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 32,
-      "summary": "独立分支复建线上清单并增加产品 CI。发布、现场回读、下次前像与回退按角色登记。",
+      "revision": 33,
+      "summary": "拉取请求定向覆盖估值、现金、准入、备份与角色前像；分波切换、读回、登记及回退均有校验。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -561,8 +561,8 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "8f54b87501dca3d28db1af1ca1b2566e6ee5f6d6f5871438381953872da3f9d2",
-      "frontend": "1d556aade1f8ad32d5d8f6b54febf6e6230c1f1cb8ebb3e904206a0c7d1c8111",
-      "tooling": "7a4ec143734dd91c0a2742f51d5b4a8656bfb280d983cae9d1ac3976b9e9a338",
+      "frontend": "08e46311d6bdd2a1a1bc5ae1b8d3e70397341f8f3ef3b8468a36682411625248",
+      "tooling": "434cd5da9df62a9bc11ef77f1ed99dd63c8e021b8e368e869fcd84fa5225cde5",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
       "references": "89d062c7b738c65dc3d29f3668ea8e061995ec67742515006ac60ad920970a2a"
     }
