@@ -258,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 64,
-      "summary": "红利元数据角色封签已上线，备份端通过两基准四条原始证据复算。",
+      "revision": 65,
+      "summary": "红利三波发布及锁定角色回读已登记，备份端复算四条官方基准。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -568,9 +568,9 @@
     "fingerprints_lf_sha256": {
       "backend": "b76a18dae815152a519d8a0e262698146b082537d392956a5dd2191047eedf5d",
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
-      "tooling": "8550a358da4f4075bb6eb2740a34092fc29ad7d631de8a08565adad3d2ce7d9b",
+      "tooling": "a69c18cc704c484cbe8e092356aee62c7506aaa69826dc113001c0c98164b8ce",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "a6d97db75ed94abb0df6a0e722b0248e6c67677355a630eb59116969ec108e29"
+      "references": "fb4e3703788a3a7ea371b5189da035cf3de02b9a280c29bfd90fc8a91e5813d6"
     }
   }
 }
