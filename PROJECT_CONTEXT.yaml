@@ -255,8 +255,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 53,
-      "summary": "11/22 PG 日备因空间预算失败。已验证旧读取器与新估值兼容边界；备份更新及异机恢复由备份窗口推进。",
+      "revision": 54,
+      "summary": "11/22 PG 日备因私有空间失败。新备份按北京日及同一分配续跑，跨时区已验；待备份窗口切换。",
       "source_paths": [
         "backend/pam/backup/",
         "backend/pam/config/",
@@ -308,8 +308,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 35,
-      "summary": "独立读回并登记每波实际上线的代码、解释器和前端；PR 验证产品回归，Windows/Linux 索引统一换行。",
+      "revision": 36,
+      "summary": "八角色分波回读可重建；PR 定向验证财务迁移、旧报告与恢复兼容，后续读取器和写入器有可追溯源。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -561,11 +561,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "5d700fc2987406a5e433e44cda630aa4aa6b6a8b3087688f6e5ba0e81ec92bf7",
+      "backend": "8687ed0c5a9069be79283767cc60cf53b3a5b364a65b73e89be53f92801d0a57",
       "frontend": "a09a7829697bac2f65221c698012e231f4114056e5a869c5aba40da51d66d45a",
-      "tooling": "c74e5741954347a843d6b0c9f1ba4312879208fb81c46d372a1545cf12888242",
+      "tooling": "ea4acf87daa5d8ea880d3b3be6dabd019d35fa9acbbcc9f67b6549c8da920b7a",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "12495b9669e9607546e99c0254445f83ecc2546f45079c2e8feaf9400cb49b49"
+      "references": "c31090097e012df95564fc9a3ecbd3a6c238bc4a46f93786da72124f4ed7ccaa"
     }
   }
 }
