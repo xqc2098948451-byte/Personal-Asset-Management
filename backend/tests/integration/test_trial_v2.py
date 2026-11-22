@@ -208,6 +208,7 @@ def test_daily_resumes_same_ready_pair_after_encryption_interruption(runtime_pro
     claims = dict(BackupRecord.objects.filter(status='READY').values_list('pk', 'encrypted_sha256'))
     assert len(claims) == 2
     def checked_encrypt(record, *args, **kwargs):
+        assert b._capacity_check.get() is not None
         assert record.pk not in completed
         return encrypt(record, *args, **kwargs)
     monkeypatch.setattr(b, 'encrypt_split_package', checked_encrypt)

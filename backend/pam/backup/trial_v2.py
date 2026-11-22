@@ -585,9 +585,12 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
         if verify_existing and used + reserve > actual_private_limit(profile):
             raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
         status = 'EXISTING_PAIR_CHECK_ONLY' if verify_existing else 'BACKUP_ENCRYPTED_LOCAL_ONLY'
+        # A resumed SQLite pair skips the allocation-sized preflight because its
+        # plaintext already exists. Reserve its remaining writes against the whole site.
+        pending_encryption = pending is not None and not pending.market_record.encrypted_sha256
         capacity_token = _capacity_check.set(
             (lambda size: _capacity(profile, packages, restores, reserve=size + _REPORT_RESERVE))
-            if postgresql else None)
+            if postgresql or pending_encryption else None)
         try:
             old = None
             if not verify_existing and completed_today and previous.get('current'):
