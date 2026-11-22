@@ -258,8 +258,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 66,
-      "summary": "校验华证封签入库原始基期；旧区间证据仍支持备份原件回放。",
+      "revision": 67,
+      "summary": "华证原始基期已上线，六条新旧基准修订均通过备份原件回放。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -568,7 +568,7 @@
     "fingerprints_lf_sha256": {
       "backend": "15109a013c3897c7a272f6bacf63dc48ae50cb20bdd6cce718bfda0e82bbef51",
       "frontend": "42fd637af2b7f45f3625f8e1f2043b4fb0a44ae6044a8d791f4421947bdf20ce",
-      "tooling": "186a7c16d8269f8dc57f18efac85901d8a46a2cd5e61bab63e97de8d24fe5064",
+      "tooling": "253706fef3b85785362a73b6812020dcb5778e853d5ccebb990604800f72e4fd",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
       "references": "f03c03761b2001721942f3abf53d106f3b4aa55793186db8f070754da87b3dfb"
     }
