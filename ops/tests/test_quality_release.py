@@ -25,6 +25,11 @@ else:
 
 
 class QualityRelease(unittest.TestCase):
+    def test_remote_error_shows_sealed_check_but_drops_arbitrary_messages(self):
+        reason = b'ValueError: python_EXIT_1_NATIVE_RISK_ALREADY_IMPORTED.native_risk_overlay.py.17'
+        self.assertEqual(publish.ssh_failure(1, reason), 'SSH_1_' + reason.split(b': ')[1].decode())
+        self.assertEqual(publish.ssh_failure(1, b'ValueError: refused because user input has private content'), 'SSH_1')
+
     def test_display_launcher_starts_fresh_guarded_python_and_requires_native_receipt(self):
         from contextlib import redirect_stdout
         import io

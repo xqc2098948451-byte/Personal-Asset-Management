@@ -320,6 +320,16 @@ runpy.run_path(str(root/'host.py'),run_name='__main__')
 """
 
 
+def ssh_failure(code, stderr):
+    # inventory.run emits a bounded program, reason code and an optional Python filename and line.
+    program = r'(?:python(?:3(?:[.]13)?)?|systemd-analyze|systemctl|curl|caddy)_EXIT_[0-9]{1,3}'
+    module = r'(?:pam(?:[.][a-zA-Z_0-9]+)+|[A-Z][A-Z0-9_]{0,75})'
+    nested = program + r'(?:_(?:' + module + r')?(?:[.][a-zA-Z_0-9]+[.]py[.][0-9]+)?)?'
+    reason = r'([A-Z][A-Z0-9_.-]{1,90}|' + nested + r')'
+    hints = re.findall(r'(?m)^(?:ValueError|RuntimeError|AssertionError): ' + reason + r'$', stderr.decode(errors='replace'))
+    return 'SSH_' + str(code) + ('_' + hints[-1] if hints else '')
+
+
 def remote(lib, path, plan, mode, seal, staged):
     stdin = None
     if mode in ('stage','release-stage'):
@@ -342,9 +352,7 @@ def remote(lib, path, plan, mode, seal, staged):
     out = lib.ssh(args, payload=stdin, timeout=1300)
     if out.returncode:
         # No arbitrary native exception or environment data in command output.
-        hints = re.findall(r'(?m)^(?:ValueError|RuntimeError|AssertionError): ([A-Z][A-Z0-9_.-]{1,90})$',
-                           out.stderr.decode(errors='replace'))
-        raise RuntimeError('SSH_' + str(out.returncode) + ('_' + hints[-1] if hints else ''))
+        raise RuntimeError(ssh_failure(out.returncode, out.stderr))
     proof = json.loads(out.stdout)
     require(proof['phase'] == mode and proof['plan'] == seal, 'REMOTE_RECEIPT')
     return proof['result']
