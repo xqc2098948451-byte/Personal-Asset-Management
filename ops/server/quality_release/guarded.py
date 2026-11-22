@@ -344,6 +344,7 @@ def rollback(plan, staged, state, scheduler_change, stopped, started, previous_g
         require(not latest['recorded_new_jobs'], 'CANDIDATE_JOB_RECORDED')
     else:
         latest = safe_slot(state)
+    ve.check_parents(plan.get('runtime_parents', []))
     install_configuration(plan, staged, forward=False)
     switch_services(staged)
     if scheduler_change:
@@ -357,6 +358,12 @@ def apply(plan, staged, state):
     unit_proof(plan, staged, new=False)
     scheduler_change = SCHEDULER in staged['configuration']
     prior = wait_slot(state, scheduler_change)
+    # The scheduler window can take minutes. Check the complete parent after waiting.
+    validate_prior(plan)
+    ve.check_parents(plan.get('runtime_parents', []))
+    if plan.get('venv'):
+        actual = ve.runtime_signature(ve.witness(Path(plan['venv']['root'])))
+        require(actual == staged['environment']['signature'], 'ACTIVATION_ENVIRONMENT_DRIFT')
     if scheduler_change:
         marker = STAGE / ('attempt-generation-' + str(prior['generation']) + '.json')
         create(marker, packed(dict(generation=prior['generation'])))

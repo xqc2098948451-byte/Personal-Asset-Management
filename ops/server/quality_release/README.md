@@ -37,6 +37,8 @@ python -m pip --isolated download --index-url https://pypi.org/simple --no-deps 
 $p = python -B $publisher prepare --base $base --source $source --out $out --wave service --wheels $wheels | ConvertFrom-Json
 ```
 
-现场暂存时计算代码、私有及磁盘空间，核对原解释器树。新环境用独立目录和封签 wheelhouse 离线安装，经 pip.check、完整版本集、psycopg binary、CA 与本机 HTTPS 握手验证后，随角色切换单元中的解释器。备份子进程和盘中单元生成器的固定路径同步重封。旧环境保留原字节。回退恢复原单元及所有受影响解释器绑定。查看原环境指纹可执行 `inspect-venv`，指定 `--path` 可复查既有版本目录。
+静态波次只取 Git 的前端差异，仍对照八个运行角色、协调记录及全部已发布静态文件。后端波次从每个角色的实际单元读取解释器路径，核对环境树、Python 版本、解释器及 pip 引导 wheel 的哈希、已安装分发集。初次接管证据在 `initial_environment.json`。后续更新使用上轮部署的环境签名和协调回执。变动应用锁或 PG 锁时必须提供 wheelhouse。若已登记的环境锁与 Git 起点或已安装的目标均有差异，应以现场部署的提交为起点合并本轮锁变更。
 
-纯离线演练可以提供已取得的 `--inventory`、`--venv-preimage` 及匹配的本地协调记录。现场信息会在 stage 和 apply 重新获取。定向回归命令为 `python -m unittest discover -s ops/tests -p test_quality_release.py -v`。
+暂存先核对代码、私有及磁盘空间。使用现役角色的解释器创建新的独立目录，通过已核验的标准库 ensurepip wheel 将生产锁离线安装到候选。首次接管时，原环境含 31 个分发包，独立生产环境按 PG 和应用锁安装 24 个。经 `pip check`、完整分发集、psycopg binary、CA 与 HTTPS 握手核验后，签名随部署回执登记。备份子进程和盘中单元固定路径同步重封。回退恢复原单元及解释器绑定。用 `inspect-venv --path <解释器目录>` 取得环境前像。
+
+纯离线演练可以提供含每一角色 `venv` 路径的 `--inventory`、完整的 `--venv-preimage` 及匹配的本地协调记录。一波涉及多个环境时，前像文件是各路径读回对象的 JSON 数组。现场信息会在 stage、preflight、apply 和读回时复核。定向回归命令为 `python -m unittest discover -s ops/tests -p test_quality_release.py -v`。

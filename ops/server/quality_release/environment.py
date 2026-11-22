@@ -54,10 +54,18 @@ def wheel_spec(locks, path):
         seen.add(key)
         pins[wheel.name] = pin
     require(seen == set(required), 'INCOMPLETE_WHEELHOUSE')
-    lock_hash = digest(packed([pins, {n:digest(b) for n,b in locks.items()}]))
-    return dict(root=(BASE / ('venv-quality-' + lock_hash[:20])).as_posix(), wheels=pins,
-                lock_files={n:v.decode() for n,v in locks.items()}, expanded=expanded,
+    return dict(wheels=pins, lock_files={n:v.decode() for n,v in locks.items()}, expanded=expanded,
                 versions={k:v[0] for k,v in required.items()})
+
+
+def bind_builder(spec, parents):
+    fields = ('python', 'executable_sha256', 'base_executable_sha256', 'installer_sha256')
+    require(parents and len({tuple(p[k] for k in fields) for p in parents}) == 1, 'MIXED_INTERPRETER_BUILDERS')
+    parent = parents[0]
+    abi = {k:parent[k] for k in fields}
+    identity = digest(packed([spec['wheels'], spec['lock_files'], abi]))
+    spec.update(root=(BASE / ('venv-quality-' + identity[:20])).as_posix(),
+                parents=parents, builder={'root':parent['root'], **abi})
 
 
 def tree(path):
@@ -84,6 +92,54 @@ def tree(path):
     return dict(root=str(path), tree_sha256=summary.hexdigest(), entries=count, size=size, executable_sha256=interpreter)
 
 
+METADATA = """import ensurepip,hashlib,importlib.metadata as metadata,json,platform,re,sys
+with ensurepip._get_pip_whl_path_ctx() as wheel, wheel.open('rb') as f:
+    installer=hashlib.file_digest(f,'sha256').hexdigest()
+with open(sys._base_executable,'rb') as f: base=hashlib.file_digest(f,'sha256').hexdigest()
+versions={}
+for dist in metadata.distributions():
+    name=re.sub('[-_.]+','-',dist.metadata['Name']).lower()
+    assert name not in versions
+    versions[name]=dist.version
+print(json.dumps(dict(python=platform.python_version(),base_executable_sha256=base,
+                      installer_sha256=installer,distributions=versions)))
+"""
+
+
+def witness(path):
+    result = tree(path)
+    result.update(json.loads(command([str(path/'bin/python'), '-I', '-B', '-c', METADATA], 45)))
+    if path != Path(OLD):
+        result['locks'] = {n:digest((path/n).read_bytes()) for n in LOCKS}
+    return result
+
+
+def runtime_signature(row):
+    keys = ('root', 'tree_sha256', 'executable_sha256', 'python', 'base_executable_sha256', 'installer_sha256')
+    require(all(k in row for k in (*keys, 'distributions', 'locks')), 'INCOMPLETE_RUNTIME_WITNESS')
+    return {**{k:row[k] for k in keys}, 'distributions_sha256':digest(packed(row['distributions'])),
+            'locks':row['locks']}
+
+
+def check_origin(parent, known, allowed_locks):
+    observed = dict(parent)
+    if observed['root'] == OLD:
+        observed['locks'] = known['locks']
+    require(runtime_signature(observed) == known, 'REGISTERED_RUNTIME_DRIFT')
+    # If every target lock byte already matches the installed environment, this is an idempotent wave.
+    require(not allowed_locks or known['locks'] in allowed_locks, 'GIT_RUNTIME_LOCK_PREIMAGE')
+
+
+PIP = """import ensurepip,hashlib,runpy,sys
+expected=sys.argv.pop(1)
+with ensurepip._get_pip_whl_path_ctx() as wheel:
+    with wheel.open('rb') as f: assert hashlib.file_digest(f,'sha256').hexdigest()==expected
+    sys.path.insert(0,str(wheel))
+    sys.argv[0]='pip'
+    runpy.run_module('pip',run_name='__main__')
+"""
+
+
 VERIFY = """import importlib.metadata as m,json,os,pathlib,re,socket,ssl,sys,urllib.parse
 import certifi,psycopg,psycopg.pq
 root=pathlib.Path(sys.argv[1]);expected=json.loads(sys.argv[2]);server=sys.argv[3]
@@ -108,15 +164,14 @@ def command(cmd, timeout=180):
     return result.stdout
 
 
-def check_parents(spec):
-    for parent in spec['parents']:
+def check_parents(parents):
+    for parent in parents:
         path = Path(parent['root'])
-        require(path.parent == BASE and tree(path) == parent, 'VENV_PARENT_CHANGED')
+        require(path.parent == BASE and witness(path) == parent, 'VENV_PARENT_CHANGED')
 
 
 def stage(spec, store, receipt, server):
-    old = Path(OLD)
-    check_parents(spec)
+    old = Path(spec['builder']['root'])
     root = Path(spec['root'])
     require(root.parent == BASE and re.fullmatch(r'venv-quality-[a-f0-9]{20}', root.name), 'VENV_TARGET')
     proof = root.parent / (root.name + '.json')
@@ -134,7 +189,7 @@ def stage(spec, store, receipt, server):
             for name, text in spec['lock_files'].items():
                 require(name in LOCKS, 'LOCK_FILE')
                 (scratch/name).write_text(text, encoding='utf-8')
-            pip = [str(old/'bin/python'), '-I', '-B', '-m', 'pip', '--isolated', '--python', py]
+            pip = [py, '-I', '-B', '-c', PIP, spec['builder']['installer_sha256'], '--isolated']
             command([*pip, 'install', '--no-index', '--find-links', str(store), '--require-hashes',
                      '--only-binary=:all:', '--no-compile', '--no-cache-dir', '-r', str(scratch/LOCKS[1])], 360)
             command([*pip, 'check'])
@@ -158,5 +213,10 @@ def stage(spec, store, receipt, server):
                 shutil.rmtree(scratch)
     result = json.loads(command([str(root/'bin/python'), '-I', '-B', '-c', VERIFY, str(root),
                                  json.dumps(spec['versions']), server]))
-    receipt.update(tree=tree(root), verification=result)
-    check_parents(spec)
+    observed = witness(root)
+    require(all(observed[k] == v for k,v in spec['builder'].items() if k != 'root') and
+            observed['distributions'] == spec['versions'] and observed['locks'] ==
+            {n:digest(t.encode()) for n,t in spec['lock_files'].items()}, 'INSTALLED_RUNTIME_DRIFT')
+    receipt.update(tree={k:observed[k] for k in ('root','entries','size','tree_sha256','executable_sha256')},
+                   verification=result, signature=runtime_signature(observed))
+    check_parents(spec['parents'])

@@ -138,7 +138,6 @@ def stage(plan, seal):
     environment = {}
     if plan.get('venv'):
         spec = plan['venv']
-        ve.check_parents(spec)
         wheels = getattr(sys, '_quality_wheels', {})
         require(set(wheels) == set(spec['wheels']), 'WHEEL_SET')
         from urllib.parse import urlsplit
@@ -209,6 +208,7 @@ def run(mode, seal, staged_sha):
             set(plan['patches']) == set(plan['targets']) <= set(ROLES), 'PLAN_BOUNDARY')
     # These generic operations use the qualified parent-pinning and scheduler fencing implementation.
     g.safety()
+    ve.check_parents(plan.get('runtime_parents', []))
     if mode == 'stage':
         return stage(plan, seal)
     if mode == 'release-stage':
@@ -217,9 +217,9 @@ def run(mode, seal, staged_sha):
         return {'state': 'ORIGINAL_IN_SERVICE', 'https': g.http(plan['before']['ui'])}
     staged = g.load_staged(plan, seal, staged_sha)
     if plan.get('venv'):
-        ve.check_parents(plan['venv'])
         if mode != 'rollback' and mode != 'readback-old':
-            require(ve.tree(Path(plan['venv']['root'])) == staged['environment']['tree'], 'NEW_VENV_DRIFT')
+            observed = ve.witness(Path(plan['venv']['root']))
+            require(ve.runtime_signature(observed) == staged['environment']['signature'], 'NEW_VENV_DRIFT')
     state = g.state_reader(plan['before']['roles']['scheduler'])
     if mode in ('preflight', 'apply'):
         g.validate_prior(plan)

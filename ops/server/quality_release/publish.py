@@ -43,6 +43,22 @@ def files_changed(lib, base, source):
     return result
 
 
+def wave_sources(lib, wave, base, source):
+    if wave == 'static':
+        return {}, []
+    locks = lib.git('diff', '--name-only', base, source, '--', 'backend/*.lock', 'backend/pyproject.toml',
+                    ':(exclude)backend/pam').decode().splitlines()
+    return files_changed(lib, base, source), locks
+
+
+def lock_state(lib, ref):
+    result = {}
+    for n in ve.LOCKS:
+        path = 'backend/' + n
+        result[n] = digest(lib.blob(ref, path)[1]) if lib.git('ls-tree', ref, '--', path).strip() else None
+    return result
+
+
 def placement(name):
     if name == 'backup/trial_v2.py':
         # install_proof binds pam.backup.trial_v2 from the wrapper; the replay role's
@@ -148,10 +164,34 @@ def current_environment(lib, scripts, path=ve.OLD):
     # Load only local, audited definitions into isolated stdin, leaving no modules on the host.
     code = ("import sys,types\nm=types.ModuleType('model');sys.modules['model']=m\nexec(" +
             repr(scripts['model.py']) + ",m.__dict__)\nexec(" + repr(scripts['environment.py']) +
-            ")\nprint(json.dumps(tree(Path(" + repr(path) + "))))")
+            ")\nprint(json.dumps(witness(Path(" + repr(path) + "))))")
     result = lib.ssh([lib.PYTHON, '-I', '-B', '-'], payload=code.encode(), timeout=120)
     require(result.returncode == 0, 'VENV_READ')
     return json.loads(result.stdout)
+
+
+def runtime_parents(lib, scripts, args, baseline, live, coord):
+    roles = WAVES[args.wave]
+    require(all(live['roles'][r].get('venv') for r in roles), 'RECAPTURE_ROLE_INTERPRETER_BINDINGS')
+    paths = {live['roles'][r]['venv'] for r in roles}
+    if args.venv_preimage:
+        saved = json.loads(args.venv_preimage.read_bytes())
+        parents = saved if isinstance(saved, list) else [saved]
+    else:
+        parents = [current_environment(lib, scripts, p) for p in sorted(paths)]
+    by_root = {p['root']:p for p in parents}
+    require(set(by_root) == paths and len(parents) == len(paths), 'VENV_PREIMAGE_SET')
+    initial = ve.runtime_signature(json.loads((HERE/'initial_environment.json').read_bytes()))
+    locked = [lock_state(lib,r) for r in (args.base,args.source)] if args.wheels else []
+    for role in sorted(roles):
+        path = live['roles'][role]['venv']
+        adopted = initial if path == ve.OLD else None
+        known = baseline.index['roles'][role].get('environment', adopted)
+        coordinated = coord['current_role_runtime'][role].get('environment', adopted)
+        require(known is not None and known == coordinated and (path != ve.OLD or known == initial),
+                'REGISTERED_ROLE_ENVIRONMENT_' + role)
+        ve.check_origin(by_root[path], known, locked)
+    return [by_root[p] for p in sorted(by_root)]
 
 
 def prepare(lib, scripts, args):
@@ -164,24 +204,20 @@ def prepare(lib, scripts, args):
     baseline = current()
     live, coord = read_inventory(lib, scripts, args.inventory)
     static_parent(lib, baseline.ui, live['ui'], coord)
-    changes = files_changed(lib, args.base, args.source)
+    changes, dependency_files = wave_sources(lib, args.wave, args.base, args.source)
     overrides = json.loads(args.mapping.read_bytes()) if args.mapping else {}
     require(set(overrides) <= set(changes), 'UNUSED_ROLE_MAPPING')
     placements = {n: overrides[n] if n in overrides else placement(n) for n in changes}
     require(all(isinstance(m, dict) and m and set(m) <= set(ROLES) for m in placements.values()), 'ROLE_MAPPING')
+    require(args.wave != 'static' or not args.wheels, 'VENV_REQUIRES_BACKEND_WAVE')
+    parents = runtime_parents(lib, scripts, args, baseline, live, coord) if args.wave != 'static' else []
     venv = None
     if args.wheels:
-        require(args.wave != 'static', 'VENV_REQUIRES_BACKEND_WAVE')
         locks = {n:lib.blob(args.source, 'backend/' + n)[1] for n in ve.LOCKS}
         venv = ve.wheel_spec(locks, args.wheels)
-        prior = {live['roles'][r].get('venv', ve.OLD) for r in WAVES[args.wave]} | {ve.OLD}
-        if args.venv_preimage:
-            saved = json.loads(args.venv_preimage.read_bytes())
-            parents = saved if isinstance(saved, list) else [saved]
-            require({p['root'] for p in parents} == prior, 'VENV_PREIMAGE_SET')
-        else:
-            parents = [current_environment(lib, scripts, p) for p in sorted(prior)]
-        venv['parents'] = parents
+        ve.bind_builder(venv, parents)
+    elif args.wave != 'static':
+        require(not ({'backend/'+n for n in ve.LOCKS} & set(dependency_files)), 'DEPENDENCY_WHEELHOUSE_REQUIRED')
     release = digest(packed([args.base, args.source, args.wave, placements, {k: pin_role(v)
                      for k, v in live['roles'].items()}, live['ui'], venv, {k:digest(v) for k,v in scripts.items()}]))[:16]
     targets, data, patches = build_roles(lib, baseline, live, changes, placements, args.wave,
@@ -198,8 +234,7 @@ def prepare(lib, scripts, args):
     payload = lib.zip_bytes(data)
     plan = dict(release=release, base=args.base, source=args.source, wave=args.wave, before=live, targets=targets,
                 patches=patches, placements=placements, ui=ui, build=build, venv=venv,
-                dependency_files=lib.git('diff', '--name-only', args.base, args.source, '--', 'backend/*.lock',
-                                         'backend/pyproject.toml', ':(exclude)backend/pam').decode().splitlines(),
+                dependency_files=dependency_files, runtime_parents=parents,
                 coord_before={'roles': coord['current_role_runtime'], 'frontend': {k: coord.get(k) for k in FRONT}},
                 scripts={n:fingerprint(v) for n,v in scripts.items()},
                 payload={'bytes':fingerprint(payload), 'members':{k:fingerprint(v) for k,v in data.items()}})
@@ -365,6 +400,10 @@ def coord_side(lib, coord, plan, staged, new):
         if 'Caddyfile' in staged['configuration']:
             expected['caddy']['sha256'] = staged['configuration']['Caddyfile']['after']
     lib.role_pins(expected, coord)
+    for role in plan['before']['roles']:
+        prior = plan['coord_before']['roles'][role].get('environment')
+        wanted = staged['environment']['signature'] if new and plan.get('venv') and role in staged['roles'] else prior
+        require(coord['current_role_runtime'][role].get('environment') == wanted, 'COORD_RUNTIME_ENVIRONMENT_' + role)
     require(coord['frontend_index_sha256'] == expected['ui']['members']['index.html']['sha256'],
             'COORD_UI_INDEX')
     if not new or not plan['ui']:
@@ -381,12 +420,16 @@ def sync(coord, plan, staged, path, new):
         if new:
             roles[role] = {**roles[role], 'release_root':pin['root'], 'manifest_sha256':pin['sha256'],
                            'patch_commit':plan['source']}
+            if plan.get('venv'):
+                roles[role]['environment'] = staged['environment']['signature']
         else:
             roles[role] = plan['coord_before']['roles'][role]
         if role == 'backup':
             if new:
                 roles['manual_restore_check'].update(release_root=pin['root'], manifest_sha256=pin['sha256'],
                                                      patch_commit=plan['source'])
+                if plan.get('venv'):
+                    roles['manual_restore_check']['environment'] = staged['environment']['signature']
             else:
                 roles['manual_restore_check'] = plan['coord_before']['roles']['manual_restore_check']
     if plan['ui']:

@@ -24,6 +24,76 @@ else:
 
 
 class QualityRelease(unittest.TestCase):
+    def test_static_wave_never_scans_backend_migrations_or_dependency_locks(self):
+        lib = Mock()
+        lib.git.side_effect = AssertionError('unexpected backend Git diff')
+        with patch.object(publish, 'files_changed', side_effect=AssertionError('backend migration scan')):
+            self.assertEqual(publish.wave_sources(lib, 'static', 'base', 'source'), ({}, []))
+        lib.git.assert_not_called()
+
+    def test_static_drift_while_waiting_for_a_slot_prevents_switch(self):
+        plan, staged = {'targets':{}}, {'configuration':{'Caddyfile':{}}}
+        with patch.object(guarded, 'validate_prior', side_effect=[None, ValueError('UI_PREIMAGE')]), \
+                patch.object(guarded, 'unit_proof'), patch.object(guarded, 'wait_slot'), \
+                patch.object(guarded, 'install_configuration') as switch:
+            with self.assertRaisesRegex(ValueError, 'UI_PREIMAGE'):
+                guarded.apply(plan, staged, Mock())
+            switch.assert_not_called()
+
+    def test_runtime_origin_rejects_foreign_packages_python_and_outdated_git_lock(self):
+        row = json.loads((SRC/'initial_environment.json').read_bytes())
+        row['root'] += '-quality-' + 'a'*20
+        row['locks'] = {name:'b'*64 for name in environment.LOCKS}
+        prior = environment.runtime_signature(row)
+        target = {name:'f'*64 for name in environment.LOCKS}
+        environment.check_origin(row, prior, [row['locks'], target])
+        environment.check_origin(row, prior, [target, row['locks']])
+        with self.assertRaisesRegex(ValueError, 'GIT_RUNTIME_LOCK_PREIMAGE'):
+            environment.check_origin(row, prior, [{name:'1'*64 for name in environment.LOCKS}, target])
+        for drift in ({'distributions':{**row['distributions'], 'httpx':'9.1'}},
+                      {'python':'3.13.17'}, {'installer_sha256':'d'*64}, {'locks': target}):
+            with self.subTest(drift=tuple(drift)), self.assertRaisesRegex(ValueError, 'REGISTERED_RUNTIME_DRIFT'):
+                environment.check_origin({**row, **drift}, prior, [])
+
+    def test_versioned_builder_uses_active_runtime_and_identifies_python_changes(self):
+        parent = json.loads((SRC/'initial_environment.json').read_bytes())
+        parent['root'] += '-quality-' + 'a'*20
+        spec = dict(wheels={'a.whl':{}}, lock_files={'requirements.lock':'x'})
+        environment.bind_builder(spec, [parent])
+        self.assertEqual(spec['builder']['root'], parent['root'])
+        old_target = spec['root']
+        upgraded = {**parent,'python':'3.13.17','base_executable_sha256':'1'*64}
+        environment.bind_builder(spec, [upgraded])
+        self.assertNotEqual(spec['root'], old_target)
+        with self.assertRaisesRegex(ValueError, 'MIXED_INTERPRETER_BUILDERS'):
+            environment.bind_builder(spec, [parent, upgraded])
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            spec['root'] = str(base/'venv-quality-00000000000000000001')
+            with patch.object(environment, 'BASE', base), \
+                    patch.object(environment, 'command', side_effect=RuntimeError('intercept creation')) as runner:
+                with self.assertRaisesRegex(RuntimeError, 'intercept creation'):
+                    environment.stage(spec, base, {}, 'localhost')
+            self.assertEqual(Path(runner.call_args.args[0][0]), Path(upgraded['root'])/'bin/python')
+
+    def test_registered_role_requires_coordinator_and_measured_witness_on_second_release(self):
+        from types import SimpleNamespace
+        row = json.loads((SRC/'initial_environment.json').read_bytes())
+        row['root'] += '-quality-' + 'a'*20
+        registered = environment.runtime_signature(row)
+        registrations = {r:{'environment':registered} for r in model.SERVICE}
+        coord = {'current_role_runtime':registrations.copy()}
+        base = SimpleNamespace(index={'roles':registrations.copy()})
+        live = {'roles':{r:{'venv':row['root']} for r in model.SERVICE}}
+        args = SimpleNamespace(wave='service',wheels=True,venv_preimage=None,base='old',source='new')
+        with patch.object(publish,'current_environment',return_value=row) as read, \
+                patch.object(publish,'lock_state',return_value=registered['locks']):
+            self.assertEqual(publish.runtime_parents(None, {}, args, base, live, coord), [row])
+            read.assert_called_once_with(None, {}, row['root'])
+            coord['current_role_runtime']['web'] = {}
+            with self.assertRaisesRegex(ValueError, 'REGISTERED_ROLE_ENVIRONMENT_web'):
+                publish.runtime_parents(None, {}, args, base, live, coord)
+
     def test_static_requires_complete_baseline_even_if_index_and_root_still_match(self):
         from copy import deepcopy
         members = {'index.html':model.fingerprint(b'old'), 'assets/legacy.js':model.fingerprint(b'app')}
@@ -157,6 +227,7 @@ class QualityRelease(unittest.TestCase):
                 locks[loc]=(name+'==1.0 --hash=sha256:'+model.digest(f.read_bytes())+'\n').encode()
             spec=environment.wheel_spec(locks,path)
             self.assertEqual(len(spec['wheels']),2)
+            environment.bind_builder(spec, [json.loads((SRC/'initial_environment.json').read_bytes())])
             self.assertTrue(spec['root'].startswith(environment.OLD+'-quality-'))
             f.write_bytes(b'drift')
             with self.assertRaisesRegex(ValueError,'WHEEL_HASH'):
