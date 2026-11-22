@@ -163,5 +163,99 @@
   "notes": [
     "完整目录只说明指定时间范围内的文档索引覆盖。以公告原件确认业务规则。",
     "000307 的当前申购及限额仍待有效公告核验。"
-  ]
+  ],
+  "release": {
+    "github_pull_request": "https://github.com/xqc2098948451-byte/Personal-Asset-Management/pull/12",
+    "backend_source": "94717e6c477ee42a037243ee6c0639351c631eb8",
+    "static_source": "6e11364134bed352c0b677b22dd4d2f2dbd63546",
+    "plans": {
+      "backup": "a591cb166938fb5f2537ad26cc637d9f93e0f53eb51d3bff901a600884deb38a",
+      "service": "85b062be1c5852049857c36f5d16d1f36fb862bd1893e4663fe8a8398d6f21cf",
+      "static": "2969fd5f6d86c069a9abace840c2828ed5b790a3e573e57e68e3327a517fc62b"
+    },
+    "scheduler_generation": 158,
+    "no_schema_migration": true
+  },
+  "verification": {
+    "postgresql": {
+      "parsed_events_by_official_document": {
+        "1619421": 2,
+        "1620452": 6,
+        "1622638": 6
+      },
+      "rows": {
+        "1619421": "d5ebdc1d368e9d6ef73615c9687f0c162a9e810e13182d961912510abd17f180",
+        "1620452": "7f93f34f4cc971d5a9bf4a17ea21a0d0c810dbbb0174f6a3ffbebeb0163e8b4f",
+        "1622638": "f1c222c07fee2f050a24c02b75772f484abbf215573c8db0388f086fb5238307"
+      },
+      "rmb_shares": 247,
+      "active_codes_outside_catalogues": 0
+    },
+    "backup_readonly_replay": {
+      "checked": {
+        "1619421": 2,
+        "1620452": 6,
+        "1622638": 6
+      },
+      "readonly": true,
+      "replayed": 3,
+      "retention_pins": 6
+    },
+    "edge": {
+      "browser": "158.0.4370.33",
+      "scope": "served production assets with separate read-only PostgreSQL DTOs",
+      "static": {
+        "assets/index-BoK-nJYO.js": "cea18ae7a12b38a37032758ce4bcb3a8264bf074840a2c405ba500626a38ac7c",
+        "assets/index-DUh7olVE.css": "3c64da3dc9128b0138ca9c2730e25cb448e079b6543857c7b4f9147c05872fc2",
+        "index.html": "824054c55d2005b30eaa3830e433f995e5376fde2ed9e50159dd592d793063e4"
+      },
+      "unauthenticated_get": 403,
+      "seen": {
+        "160719": {
+          "pool": "gold",
+          "matched": [
+            "暂停",
+            "1619421"
+          ]
+        },
+        "021707": {
+          "pool": "equity",
+          "matched": [
+            "该项限额已解除",
+            "1622638"
+          ]
+        },
+        "021708": {
+          "pool": "equity",
+          "matched": [
+            "该项限额已解除",
+            "1622638"
+          ]
+        },
+        "000307": {
+          "pool": "gold",
+          "matched": [
+            "待核验"
+          ]
+        }
+      }
+    },
+    "next_scheduled_collection": {
+      "active": true,
+      "at": "2026-11-23T01:14:53.764147+08:00",
+      "checks": 0,
+      "enabled": true,
+      "generation": 158,
+      "next_slot": "2026-11-23T18:00:00+08:00",
+      "readonly": true,
+      "valuation_generation": 158,
+      "valuation_status": "SUCCEEDED"
+    },
+    "local": {
+      "pytest": 42,
+      "subtests": 14,
+      "browser": 1,
+      "frontend_build": "PASS"
+    }
+  }
 }

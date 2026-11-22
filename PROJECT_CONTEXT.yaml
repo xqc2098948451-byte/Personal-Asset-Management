@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 96,
-      "summary": "第157代申购风险分级已验。全基金公告候选按247个人民币份额分批回放，现场待验。",
+      "revision": 97,
+      "summary": "第158代启用247份额公告采集，已入库3份原件，首个自然轮次待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -77,7 +77,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-22",
+        "as_of": "2026-11-23",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/dividend-archive-report-release-20261122.json",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 69,
-      "summary": "股票、黄金基金池新增逐份额申购公告查询，可区分生效、解除和待核验。",
+      "revision": 70,
+      "summary": "股票和黄金基金池申购公告已发布，逐份额核对4项展示。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -243,7 +243,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-21",
+        "as_of": "2026-11-23",
         "refs": [
           "frontend/src/features/manual/entry-components.spec.ts",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 73,
-      "summary": "既有角色差量发布基线保留。申购公告新增原件及目录闭包回放，现场待验。",
+      "revision": 74,
+      "summary": "公告发布三波已登记，新备份读取端回放3份原件并核对6个保护引用。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -293,7 +293,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-19",
+        "as_of": "2026-11-23",
         "refs": [
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
@@ -570,9 +570,9 @@
     "fingerprints_lf_sha256": {
       "backend": "bf7bf80512c32e22d349d0de763184f05aa7e531015f2aee4ce56b5e319d7aba",
       "frontend": "79df542082657f012fd3906fddcef3064b358923e3c89eb2288dbe97c41b310e",
-      "tooling": "b3ad797f9830ef4aa5e8f072c8f3f04e78475ba91d0826d43ab68293a1070142",
+      "tooling": "4087d210582a59003ec3042deb3e098a5a5f1236a451ee07893e98cc74dee96d",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "7d2e5cf445a532a991acea24725bee9a3b666dd094bdef78cd1dbb60d71d3d10"
+      "references": "3eadf20e5c0b17ec0fc6c72bb40ee442fb2e9d34702d6636f2396df697e2dbfc"
     }
   }
 }
