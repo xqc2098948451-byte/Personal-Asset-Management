@@ -5,7 +5,7 @@ import re
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from .fund_return_contracts import decimal, number_text, period_bounds
-from .fund_return_parsers import compact, parse_domestic_report
+from .fund_return_parsers import compact, normalize_report_title_years, parse_domestic_report
 from .fund_return_store import digest
 from .gold_catalog import catalog
 
@@ -176,9 +176,7 @@ def make_return_payload(row, publication_date, metadata):
 
 def normalize_report_layout(text):
     """Preserve printed section boundaries and normalize years in report titles."""
-    digits = str.maketrans('〇零○一二三四五六七八九', '000123456789')
-    text = re.sub(r'((?:[0-9〇零○一二三四五六七八九][ \t]*){4})(?=年\s*(?:年度报告|第?\s*[一二三四1-4]\s*季度报告))',
-                  lambda match: compact(match[1]).translate(digits), text)
+    text = normalize_report_title_years(text)
     # A page number on its own line can otherwise become part of the section number.
     return re.sub(r'(?m)(^[ \t]*[0-9]{1,3}[ \t]*\r?\n)(?=[ \t]*[23]\.2\.1[ \t]*(?:本报告期)?(?:基金)?份额净值增长率)',
                   r'\1§', text)
