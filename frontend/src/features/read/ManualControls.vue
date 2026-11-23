@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { api, unresolvedMutations } from '../../api/client'
+import { api, draftMemory } from '../../api/client'
 import ManualConfirmationDrawer from '../manual/ManualConfirmationDrawer.vue'
 import { chinaToday } from './format'
 import { isBusinessDate, isBusinessPeriod } from '../manual/protocol-time'
@@ -33,9 +33,12 @@ function changePeriod(value: string) {
 }
 defineExpose({
   addHolding: () => {
-    if (props.contextual && props.module === 'cash' && !unresolvedMutations.size) {
-      asOf.value = chinaToday()
-      period.value = asOf.value.slice(0, 7)
+    if (props.contextual && props.module === 'cash') {
+      const unfinished = [...draftMemory].find(([key, value]) => key.startsWith('manual:cash:')
+        && (value as { pending?: unknown })?.pending)
+      const today = chinaToday()
+      period.value = unfinished?.[0].split(':')[2] ?? today.slice(0, 7)
+      asOf.value = period.value === today.slice(0, 7) ? today : period.value + '-01'
     }
     start({ kind: 'holding-add' })
   },
