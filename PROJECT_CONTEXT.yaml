@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 96,
-      "summary": "原生加密恢复通过，周检回执缺依赖。发布预检增加接口核对。",
+      "revision": 97,
+      "summary": "服务器原生加密恢复和正式周检回执已核验，调度恢复。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -573,9 +573,9 @@
     "fingerprints_lf_sha256": {
       "backend": "cd5ed463f4d6745245df8e05169cd0884dbbf6145a058104410d60e0c0937f53",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
-      "tooling": "d2641a81618993ac290a527ebadcbf6fb72af0e3d3bd3aaf42a9c9bddfd5c8f4",
+      "tooling": "b7da063b3ef87495c34514c7f79bf5a23963287cbd5b1b72878ea8359ba4dea1",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "ed8c33e35d6cbf253ed3a459e610dc54887114b9d92b4f0f24c202566b863659"
+      "references": "659e0c9a1b01e103492192282829e67ede109ccc1176a35386f4c54c0a302b43"
     }
   }
 }
