@@ -33,6 +33,10 @@
 .manual-drawer { border-left: 1px solid var(--pam-border); }
 .manual-drawer .el-drawer__header { margin-bottom: 0; padding: 22px 24px; border-bottom: 1px solid var(--pam-border); color: var(--pam-ink); font-weight: 650; }
 .manual-drawer .el-drawer__body { background: var(--pam-paper); padding: 20px 24px; }
+.manual-drawer-close-only .el-drawer__header { justify-content: flex-end; padding: 4px 14px 0; border: 0; background: var(--pam-paper); }
+.manual-drawer-close-only .el-drawer__title { display: none; }
+.manual-drawer-close-only .el-drawer__close-btn { min-width: 32px; min-height: 32px; }
+.compact-entry-drawer.manual-drawer-close-only .el-drawer__header { background: var(--pam-surface); }
 .compact-entry-drawer .el-drawer__body { background: var(--pam-surface); }
 .compact-entry-drawer .manual-draft-card { background: transparent; border: 0; margin: 12px 0; padding: 0; }
 .compact-entry-drawer .manual-date { margin: 8px 0; }
