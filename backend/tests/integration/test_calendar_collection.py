@@ -218,6 +218,54 @@ def test_lending_only_capture_is_explicitly_irrelevant_while_mixed_scope_stays_u
     assert terminal.reason==('CALENDAR_NOTICE_UNRESOLVED'if mixed else'CALENDAR_SOURCE_IRRELEVANT')
 
 
+@pytest.mark.parametrize('additional_text', ['', 'The Nasdaq Stock Market will be closed on December 7, 2026.'])
+@pytest.mark.parametrize('archived', [False, True])
+def test_nasdaq_overnight_launch_resolves_only_a_pure_session_addition(env, monkeypatch, archived, additional_text):
+    from pam.market import calendar_collection as collector
+    from pam.market.calendar_models import CalendarCheck, CalendarRevision
+    from pam.market.calendar_sources import CalendarRequest, CalendarResponse
+    from pam.market.calendar_store import archive_document, record_check
+
+    slot = datetime(2026, 11, 23, 3, 15, tzinfo=timezone.utc)
+    url = 'https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72'
+    body = f'''<div id="HTA2"><div id="NewsHeader"><p>Friday, November 20, 2026</p>
+    <h2>Equity Trader Alert #2026 - 72<br>The Nasdaq Stock Market: Global Trading Hours Schedule</h2></div>
+    <div id="MainContainer"><div class="genTableNews"><table><tr><th>New Functionality</th><td>
+    <p>Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m. ET.</p>
+    <p>Read the information below in advance of the December 6, 2026 launch.</p><p>{additional_text}</p>
+    </td></tr></table></div></div></div>'''.encode()
+    request = CalendarRequest('nasdaq', url, 'NOTICE')
+    clock = [slot + timedelta(seconds=30)]
+    monkeypatch.setattr(collector, 'source_specs', lambda: () if archived else (request,))
+    monkeypatch.setattr(collector, '_live_check', lambda: None)
+    monkeypatch.setattr(collector, 'utc_now', lambda: clock[0])
+    if archived:
+        previous = slot - timedelta(days=2)
+        document = archive_document('nasdaq', url, body, previous, env['store'], lambda: None,
+                                    {'request': request.identity})
+        record_check(slot_at=previous, source_key='nasdaq', url=url, request_key=request.request_key,
+                     status='FAILED', reason='CALENDAR_NOTICE_UNRESOLVED', checked_at=previous,
+                     document=document, write_guard=lambda: None)
+
+    class Reader:
+        def fetch(self, request, *, headers, guard):
+            assert not archived, 'An archive-only check must not fetch the source.'
+            return CalendarResponse(body, {}, url, slot + timedelta(seconds=20), 200)
+
+    args = dict(store=env['store'], guard=lambda: None, write_guard=lambda: None, transport=Reader(), scheduled=archived)
+    collector.run_collection(slot=slot, **args)
+    latest = CalendarCheck.objects.exclude(status='ATTEMPT').order_by('-checked_at').first()
+    assert latest.status == ('FAILED' if additional_text else 'SUCCESS')
+    assert latest.reason == ('CALENDAR_NOTICE_UNRESOLVED' if additional_text else 'CALENDAR_SOURCE_IRRELEVANT')
+    if archived and not additional_text:
+        assert latest.document_id == document.pk and latest.checked_at > previous
+        assert CalendarCheck.objects.filter(status='FAILED').count() == 1
+        clock[0] += timedelta(hours=1)
+        collector.run_collection(slot=slot + timedelta(hours=1), **args)
+        assert CalendarCheck.objects.filter(status='SUCCESS').count() == 1
+    assert not CalendarRevision.objects.exists()
+
+
 def test_current_annual_remains_in_daily_checks_after_its_listing_page_moves(env,monkeypatch):
     collector,reader=arrange(env,monkeypatch)
     from pam.market.calendar_store import archive_document

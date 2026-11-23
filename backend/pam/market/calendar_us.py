@@ -666,3 +666,40 @@ def parse_us(source_key, url, body, at):
         return []
     except (ValueError, TypeError, KeyError, AttributeError, OverflowError, OSError):
         return []
+
+
+def is_nasdaq_overnight_launch(url, body, at):
+    """Identify an additive overnight session outside the regular trading-day calendar."""
+    try:
+        parts, capture = _input('nasdaq', url, body, at)
+        alert = re.fullmatch(r'id=ETA(20[0-9]{2})-([1-9][0-9]*)', parts.query)
+        if parts.path.lower() != '/tradernews.aspx' or alert is None:
+            return False
+        doc = _HTML(body.decode('utf-8-sig')).root
+        sections = [node for node in doc.all('div') if node.attrs.get('id') == 'HTA2']
+        if len(sections) != 1:
+            return False
+        headers = [node for node in sections[0].all('div') if node.attrs.get('id') == 'NewsHeader']
+        bodies = [node for node in sections[0].all('div') if node.attrs.get('id') == 'MainContainer']
+        if len(headers) != 1 or len(bodies) != 1:
+            return False
+        title = f'Equity Trader Alert #{alert[1]} - {alert[2]} The Nasdaq Stock Market: Global Trading Hours Schedule'
+        if [node.text() for node in headers[0].all('h2')] != [title]:
+            return False
+        published = _days(headers[0].text())
+        if len(published) != 1 or published[0] > capture:
+            return False
+        article = bodies[0].text()
+        if re.search(r'\b(?:holiday|mourning|regular|core|daytime|clos(?:e|es|ed|ing|ure)|halt|suspend|suspension|reopen)\b', article, re.I):
+            return False
+        additive = re.search(
+            rf'Beginning on (?P<month>{_MONTH_PATTERN}) (?P<day>[0-9]{{1,2}})(?:st|nd|rd|th)?, '
+            r'The Nasdaq Stock Market will offer new trading hours from (?:[6-9]|1[01])(?::[0-5][0-9])? p\.m\. ET'
+            r' to (?:[1-8]|12)(?::[0-5][0-9])? a\.m\. ET', article, re.I)
+        launches = [day for match in re.finditer(rf'({_NOTICE_DATE}) launch\b', article, re.I)
+                    for day in _days(match[1])]
+        return bool(additive and len(launches) == 1 and launches[0] > published[0]
+                    and _MONTHS[launches[0].month - 1].lower() == additive['month'].lower()
+                    and launches[0].day == int(additive['day']))
+    except (ValueError, TypeError, UnicodeError, AttributeError, OverflowError):
+        return False
