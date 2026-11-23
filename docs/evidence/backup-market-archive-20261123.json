@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-11-23T10:30:54.052228+00:00",
+  "packages": 2,
+  "retained_server_descriptors": 2,
+  "verified_members": 4131,
+  "cipher_sha256": [
+    "4936d779fee0f7c54282369970925f54dff2b2a9d487aa5643b1f8ee7ad19c51",
+    "a26c60120e9d91e7a1daeb21abe69941e2e530da06042c03c946cb016aa7f4ee"
+  ],
+  "manifest_sha256": "2c1f0a8450c21bcc8119f390d6e820d0cda2a1b8779dfbb242ebf873768f0523",
+  "observed_free_delta_bytes": 1315540992,
+  "disk_archive_encrypted": true
+}

@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 91,
-      "summary": "0021 迁移保持四个触发器绑定。原生监控读回通过，现场待新恢复点。",
+      "revision": 92,
+      "summary": "旧市场包已完成加密归档。隔离验证账户迁移和守卫目录。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -312,14 +312,14 @@
           "docs/evidence/ops-repair-20261117.json",
           "docs/evidence/backup-replay-repair-20261118.json",
           "docs/evidence/project-review-remediation-release-20261118.json",
-          "docs/DEVELOPMENT_STATUS.md"
+          "docs/evidence/backup-market-archive-20261123.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 55,
-      "summary": "登记 0020/0021 隔离升级、事务回滚和现场发布边界。",
+      "revision": 56,
+      "summary": "角色账本按确切迁移指纹登记 0019→0021，离线复建八角色一致。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -346,7 +346,7 @@
           "docs/context/finance.yaml",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/DEVELOPMENT_STATUS.md"
+          "docs/evidence/backup-market-archive-20261123.json"
         ]
       }
     }
@@ -573,9 +573,9 @@
     "fingerprints_lf_sha256": {
       "backend": "ef50e74fade88569b5f1438270c4f2f2674113922f899ed4c17bd3cc606a39a4",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
-      "tooling": "bd5b4a41e718a69c8ae78f2deec953cc485d30ddf1f1cc4309e4ec0746ade7b8",
+      "tooling": "409385bccd9d6991debd2acc752953ff0deefba0fb141a75df9585a41ddd5632",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "e7d9fb3dc8986ab0db1db2c2779d587583d2834daf880f5103b89b7e80a8a97a"
+      "references": "4790cbcec8ff56cb4e6cd2b645fc09cda82acb5c0cf366b42ace366368c1d923"
     }
   }
 }

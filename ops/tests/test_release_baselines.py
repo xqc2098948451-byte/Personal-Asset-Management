@@ -13,6 +13,24 @@ from quality_release.model import digest, fingerprint, packed, prepare_role, ROL
 
 
 class ReleaseHistoryTest(unittest.TestCase):
+    def test_account_schema_receipt_accepts_only_the_audited_migration_bytes(self):
+        schema = {'account_schema': '0019', 'applied': 93, 'guards': 691, 'disk_sha256': 'a'*64}
+        plan = {'account_schema_wave': '0019-to-0021', 'targets': dict.fromkeys(ROLES)}
+        staged = {'schema_before': schema}
+        receipt = {'schema': dict(schema, account_schema='0021', applied=95)}
+        validate = ledger.account_schema_validator(plan, staged, receipt)
+        path = 'accounts/migrations/0020_financial_date_correction.py'
+        repo = Path(__file__).resolve().parents[2]
+        raw = (repo/'backend/pam'/path).read_bytes().replace(b'\r\n', b'\n')
+        validate(path, raw)
+        with self.assertRaisesRegex(ValueError, 'ACCOUNT_SCHEMA_PATCH_PIN'):
+            validate(path, raw + b' ')
+        with self.assertRaisesRegex(ValueError, 'NON_CODE_PATCH'):
+            validate('accounts/migrations/0022_extra.py', b'pass')
+        with self.assertRaisesRegex(ValueError, 'ACCOUNT_SCHEMA_READBACK'):
+            ledger.account_schema_validator(plan, staged, {'schema': schema})
+        self.assertIsNone(ledger.account_schema_validator({}, {}, {}))
+
     def test_two_sequential_releases_and_rollback_use_the_installed_preimage(self):
         with tempfile.TemporaryDirectory() as folder:
             temp = Path(folder)
