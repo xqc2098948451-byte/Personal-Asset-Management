@@ -160,10 +160,11 @@
     {
       "id": "dividend-operating-fee",
       "status": "PARTIAL",
-      "summary": "年化综合费率取对应人民币份额官方测算。V5按份额识别跨页、分表及合表。无数值区分未披露和暂无测算。歧义或解析失败仅关联可识别份额，旧版证据沿原版本回放。首发与更新两类目录按日期、分页和预算接续。 逐份额回放确认 28 个无披露数值、4 个暂无测算，维持原状态。",
+      "summary": "年化综合费率取对应人民币份额官方测算。V5按份额识别跨页、分表及合表。无数值区分未披露和暂无测算。歧义或解析失败仅关联可识别份额，旧版证据沿原版本回放。首发与更新两类目录按日期、分页和预算接续。28 个无披露数值、4 个暂无测算沿原状态。共用概要与红利、黄金费率复用同编号原件及按提取器版本绑定的文本，原采集时戳、份额证据与费用解析口径继续独立校验。",
       "refs": [
         "backend/pam/market/dividend_fee_parser.py",
         "backend/pam/market/dividend_fee_collection.py",
+        "backend/pam/market/disclosure_reuse.py",
         "docs/evidence/dividend-fee-release-20261115.json",
         "docs/evidence/dividend-fee-v3-release-20261115.json",
         "docs/evidence/dividend-fee-parser-release-20261117.json",
@@ -248,7 +249,7 @@
     {
       "id": "scheduled-active-nav",
       "status": "IMPLEMENTED",
-      "summary": "定时净值与独立估值共同按非零持仓、在途、启用定投及未核对模拟申购取精确份额。红利、黄金候选资料低频复核。已确认零份额且无在途时市值为零，缺失历史净值保持未知；旧批次按原口径回放。11 月 14 日首个基金窗口覆盖 4 只活跃基金，新增 3 只净值，复核 1 只。 资料周频与交易费率月频各自有证据；五类日历区分市场开闭与发布源，未绑定的黄金境外市场保持未知。",
+      "summary": "定时净值与独立估值共同按非零持仓、在途、启用定投及未核对模拟申购取精确份额。红利、黄金候选资料低频复核。已确认零份额且无在途时市值为零，缺失历史净值保持未知；旧批次按原口径回放。资料周频与交易费率月频各自有证据；同一计划槽的母基金详情原件由净值、资料和文件索引共用。五类日历区分市场开闭与发布源，未绑定的黄金境外市场保持未知。",
       "refs": [
         "backend/pam/market/nav_collection_scope.py",
         "backend/pam/market/fund_live_collectors.py",

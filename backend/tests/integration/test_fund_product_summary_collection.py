@@ -99,6 +99,32 @@ def test_durable_daily_budget_caches_pdf_and_preserves_history(active):
     assert RetentionPin.objects.filter(owner_id='EID_PRODUCT_SUMMARY_HISTORY', target_identity=sha256(PDF).hexdigest()).exists()
 
 
+def test_archived_specialist_pdf_serves_common_attempt_and_offline_reader(active):
+    from django.core.exceptions import ValidationError
+    from pam.market.fund_product_summary_store import archive_document_origins
+    from pam.market.fund_return_store import archive_evidence
+
+    env, clock = active
+    original = archive_evidence(body=PDF, url=URL, captured_at=AT, store=env['store'],
+                                write_guard=lambda: None)
+    clock[0] += timedelta(days=1)
+    wire = Wire(clock)
+    assert run(active, wire)['succeeded'] == 1
+    assert wire.requests == ['summary']
+    *_, Snapshot, _ = parts()
+    saved = Snapshot.objects.select_related('document__attempt', 'document__body').get()
+    assert saved.document.captured_at == clock[0]
+    assert saved.payload['captured_at'] == AT.isoformat()
+    assert saved.document.body_id == original.body_id
+    with archive_document_origins([original]), CaptureQueriesContext(connection) as queries:
+        saved.clean()
+    assert not queries
+    with archive_document_origins([]), pytest.raises(ValidationError):
+        saved.clean()
+    from pam.api.fund_product_summary_health import product_summary_health
+    assert product_summary_health(at=clock[0])['wire_receipt_count'] == 1
+
+
 def test_failure_keeps_last_success_and_spends_day(active):
     _, clock=active
     *_, Snapshot, Result=parts()

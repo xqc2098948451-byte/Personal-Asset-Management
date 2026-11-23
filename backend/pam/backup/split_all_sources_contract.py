@@ -386,7 +386,20 @@ def validate_semantics(tables, snapshot_at, personal_tables=None):
         # objects were resolved above; the archive cannot cause a live DB read.
         from .fund_returns import validate_objects as validate_returns, archive_policy_context
         from pam.market import fund_product_summary_store as summaries
-        with archive_policy_context(personal_tables,cutoff):
+        from pam.market.disclosure_reuse import canonical_document
+        summary_evidence = objects['market_fundproductsummaryevidence']
+        return_evidence = objects['market_fundreturnevidence']
+        for pin in objects['market_retentionpin'].values():
+            if pin.owner_id != summaries.OWNER or summaries.ORIGINAL_PIN_KEY not in pin.scope:
+                continue
+            original = return_evidence[UUID(pin.scope[summaries.ORIGINAL_PIN_KEY]).hex]
+            local = summary_evidence[UUID(pin.reference.removeprefix('EID_SUMMARY:')).hex]
+            if (local.kind != 'document' or local.body_id != original.body_id or pin.target_identity != local.body_id
+                    or canonical_document(local.request_url) != canonical_document(original.request_url)
+                    or original.captured_at > local.captured_at):
+                raise ValueError('Shared product summary original differs')
+        with (archive_policy_context(personal_tables,cutoff),
+              summaries.archive_document_origins(return_evidence.values())):
             validate_returns(objects,cutoff)
             # Summary evidence, snapshots and results also revalidate their
             # fund-fees attempt; every related clean must share archive policy.

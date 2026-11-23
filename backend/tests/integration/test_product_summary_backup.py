@@ -12,9 +12,9 @@ from tests.integration.test_fund_product_summary_collection import active, parts
 from tests.collector.test_retention_foundation import env, market_template
 
 
-@pytest.mark.parametrize('supplemented', [False, True])
+@pytest.mark.parametrize('supplemented,shared', [(False,False), (True,False), (False,True)])
 def test_official_pdf_projection_restores_with_originals_and_guards(
-        active, market_template, tmp_path, monkeypatch, supplemented):
+        active, market_template, tmp_path, monkeypatch, supplemented, shared):
     from pam.backup import split_all_sources_contract as contract
     from pam.backup.split_contract import projection as personal_projection
     from pam.market import eid_product_summaries, fund_fee_supplement, fund_prospectus_pdf
@@ -24,6 +24,11 @@ def test_official_pdf_projection_restores_with_originals_and_guards(
     fixture=Path(__file__).resolve().parents[3]/'docs/work-units/evidence/DCA-EID-PRODUCT-SUMMARIES-20261106'
     context,clock=active
     prospectus_id = 1600002
+    if shared:
+        from pam.market.fund_return_store import archive_evidence
+        from pam.market.eid_product_summaries import document_url
+        archive_evidence(body=(fixture/'1502144.pdf').read_bytes(), url=document_url('1502144'),
+                         captured_at=AT-timedelta(days=1), store=context['store'], write_guard=lambda:None)
     if supplemented:
         def missing_subscription(*args):
             raise ValueError('EID_SUMMARY_PURCHASE_NOT_EXPLICIT')
@@ -35,6 +40,7 @@ def test_official_pdf_projection_restores_with_originals_and_guards(
     class Wire:
         def get(self,request,*,guard):
             guard()
+            assert not (shared and request.kind == 'document' and request.offset == 1502144)
             if request.kind == 'prospectus':
                 row = dict(fundCode=request.code, uploadInfoId=prospectus_id, reportCode='FA010030',
                            tableName='PDF', reportName='示例招募说明书更新', reportSendDate='2026-11-01')

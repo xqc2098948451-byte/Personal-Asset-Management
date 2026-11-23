@@ -49,6 +49,7 @@ def _report_complete(row):
 def run_collection(*, slot, parents, store, guard, write_guard, transport=None, request_budget=None):
     from .dividend_return_scope import require_live_setting, recheck_config
     from .fund_return_models import FundReturnAttempt, FundReturnResult, FundReturnEvidence
+    from .disclosure_reuse import slot_detail
 
     require_utc(slot)
     if tuple(parents) != tuple(sorted(catalog()['parents'])) or not callable(guard) or not callable(write_guard):
@@ -79,10 +80,34 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         writing()
         check_window()
 
+    def latest_detail(url, now):
+        # A repeated body retains its original capture date. Accepted detail
+        # receipts identify the most recent slot even when the HTML is A→B→A.
+        receipt = FundReturnResult.objects.filter(evidence__request_url=url,
+            evidence__body__availability='PRESENT', completed_at__lte=now, status='SUCCEEDED',
+            reason__in=('FUND_RETURN_DIVIDEND_NAV_ACCEPTED', 'FUND_RETURN_DIVIDEND_METADATA_CHECKED',
+                        'FUND_RETURN_DIVIDEND_DETAIL_CAPTURED', 'FUND_RETURN_DIVIDEND_DETAIL_REUSED')
+        ).select_related('evidence__body', 'attempt').order_by('-attempt__slot_at', '-completed_at', '-id').first()
+        evidence = FundReturnEvidence.objects.filter(request_url=url, captured_at__lte=now,
+            body__availability='PRESENT').select_related('body').order_by('-captured_at', '-id').first()
+        if receipt is not None and (evidence is None or evidence.captured_at <= receipt.completed_at):
+            return receipt.evidence, receipt.attempt.slot_at
+        return (evidence, evidence.captured_at) if evidence is not None else (None, None)
+
+    detail_days = {}
+
     def get(request, *, cached=False, archive_only=False):
         check()
         url = request.url.replace('https://', 'http://', 1)
-        if cached or request.kind == 'detail':
+        detail = request.kind == 'detail'
+        if detail and archive_only:
+            saved, captured = latest_detail(url, utc_now())
+            if saved is not None:
+                saved.clean()
+                store.read(saved.body_id)
+                detail_days[url] = captured.astimezone(SHANGHAI).date()
+            return saved
+        if cached or detail and not isinstance(reader, EIDHTTP):
             saved_rows = FundReturnEvidence.objects.filter(request_url=url, captured_at__lte=utc_now())
             if not cached and not archive_only:
                 saved_rows = saved_rows.filter(captured_at__gte=slot)
@@ -103,27 +128,39 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
         attempt = run_short_write(claim)
         if attempt is None:
             return None
-        totals['attempted'] += 1
         evidence = None
+        sent = False
+
+        def fetch():
+            nonlocal sent
+            sent = True
+            totals['attempted'] += 1
+            return reader.get(request, guard=check)
+
         try:
-            response = reader.get(request, guard=check)
+            response = slot_detail(store, slot, url, fetch=fetch, guard=check, clock=utc_now) if detail else fetch()
             check()
-            if response.url != url or not attempt.claimed_at <= response.fetched_at <= utc_now():
+            if response.url != url or not (attempt.claimed_at if sent else slot) <= response.fetched_at <= utc_now():
                 raise ValueError('DIVIDEND_RETURN_RESPONSE_BINDING')
             evidence = archive_evidence(body=response.body, url=url,
                 captured_at=response.fetched_at, store=store, write_guard=writing)
+            if detail:
+                detail_days[url] = response.fetched_at.astimezone(SHANGHAI).date()
         except (ValueError, TypeError, KeyError, httpx.HTTPError, ValidationError):
             totals['failed'] += 1
+        reason = 'FUND_RETURN_FETCH_FAILED'
+        if evidence is not None:
+            reason = ('FUND_RETURN_DIVIDEND_DETAIL_CAPTURED' if sent else 'FUND_RETURN_DIVIDEND_DETAIL_REUSED'
+                      ) if detail else 'FUND_RETURN_RAW_CAPTURED'
         def finish():
             writing()
             FundReturnResult.objects.create(attempt=attempt,
                 status='SUCCEEDED' if evidence else 'FAILED',
-                reason='FUND_RETURN_RAW_CAPTURED' if evidence else 'FUND_RETURN_FETCH_FAILED',
-                evidence=evidence, completed_at=utc_now())
+                reason=reason, evidence=evidence, completed_at=utc_now())
         run_short_write(finish)
         from pam.jobs.collection_diagnostics import source_result
-        source_result(request.code, 'receive', 'OK' if evidence else 'FAILED',
-                      'FUND_RETURN_RAW_CAPTURED' if evidence else 'FUND_RETURN_FETCH_FAILED')
+        source_result(request.code, 'request_binding' if detail and evidence else 'receive',
+                      ('OK' if sent else 'UNCHANGED') if evidence else 'FAILED', reason)
         return evidence
 
     def process_parent(parent, *, archive_only):
@@ -131,7 +168,8 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
             detail = get(DividendEIDRequest('detail', parent), archive_only=archive_only)
             if detail is None:
                 return
-            catalog_day = min(checked_on, detail.captured_at.astimezone(SHANGHAI).date())
+            catalog_day = min(checked_on, detail_days.get(detail.request_url,
+                                                          detail.captured_at.astimezone(SHANGHAI).date()))
             catalog_rows = parse_report_catalogue(parent, store.read(detail.body_id), catalog_day,
                                                     allowed_parents=parents)
             for period in periods:
@@ -152,9 +190,8 @@ def run_collection(*, slot, parents, store, guard, write_guard, transport=None, 
 
                 def current_source():
                     now = utc_now()
-                    current_catalogue = FundReturnEvidence.objects.filter(request_url=detail.request_url,
-                        captured_at__lte=now).order_by('-captured_at', '-id').values_list('body_id', flat=True).first()
-                    if current_catalogue != detail.body_id:
+                    current_catalogue, _ = latest_detail(detail.request_url, now)
+                    if current_catalogue is None or current_catalogue.body_id != detail.body_id:
                         return False
                     candidates = DividendReturnObservation.objects.filter(period=period, share_code__in=expected_codes,
                         payload__publication_date__gte=version[0], observed_at__lte=now).values_list(

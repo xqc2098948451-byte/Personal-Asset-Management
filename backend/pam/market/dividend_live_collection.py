@@ -9,6 +9,7 @@ from django.core.exceptions import ValidationError
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from .contracts import canonical
+from .disclosure_reuse import slot_detail
 from .dividend_live_nav import (DividendEIDRequest, exact_navs,
                                 catalog, new_codes, resolve_contract, PARSER)
 from .eid_transport import EIDHTTP
@@ -131,29 +132,29 @@ def run_collection(*, slot, codes, store, owners, guard, write_guard, transport=
             continue
         evidence, failure = None, None
         try:
-            if work in ('nav','metadata'):
-                from .fund_return_models import FundReturnEvidence
-                from .http import PublicResponse
-                evidence = FundReturnEvidence.objects.filter(request_url__in=(request.url,
-                    request.url.replace('https://','http://',1)),captured_at__gte=slot,captured_at__lte=utc_now(),
-                    body__availability='PRESENT').order_by('-captured_at','-id').first()
-            if evidence is not None:
-                evidence.clean()
-                response = PublicResponse(store.read(evidence.body_id),{'content-type':'text/html'},
-                                          evidence.request_url,evidence.captured_at)
-            else:
+            wire = False
+
+            def fetch():
+                nonlocal wire
+                wire = True
                 totals['attempted'] += 1
-                response = reader.get(request, guard=check)
-                if response.url not in (request.url, request.url.replace('https://', 'http://', 1)):
-                    raise ValueError('DIVIDEND_NAV_RESPONSE_URL')
-                require_utc(response.fetched_at)
-                if response.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date() != today:
-                    raise ValueError('DIVIDEND_NAV_RESPONSE_DAY')
-                if not attempt.claimed_at <= response.fetched_at <= utc_now():
-                    raise ValueError('DIVIDEND_NAV_RESPONSE_TIME')
-                evidence = archive_evidence(body=response.body, url=response.url,
-                    captured_at=response.fetched_at, store=store, write_guard=write_guard,
-                    _commit=_save_with_lock_retry)
+                return reader.get(request, guard=check)
+
+            url = request.url.replace('https://', getattr(reader, 'scheme', 'http') + '://', 1)
+            response = slot_detail(store, slot, url, fetch=fetch, guard=check, clock=utc_now)
+            if response.url not in (request.url, request.url.replace('https://', 'http://', 1)):
+                raise ValueError('DIVIDEND_NAV_RESPONSE_URL')
+            require_utc(response.fetched_at)
+            if response.fetched_at.astimezone(ZoneInfo('Asia/Shanghai')).date() != today:
+                raise ValueError('DIVIDEND_NAV_RESPONSE_DAY')
+            if not (attempt.claimed_at if wire else slot) <= response.fetched_at <= utc_now():
+                raise ValueError('DIVIDEND_NAV_RESPONSE_TIME')
+            if not wire:
+                from pam.jobs.collection_diagnostics import source_result
+                source_result(parent, 'request_binding', 'UNCHANGED', 'FUND_RETURN_DIVIDEND_SHARED_DETAIL')
+            evidence = archive_evidence(body=response.body, url=response.url,
+                captured_at=response.fetched_at, store=store, write_guard=write_guard,
+                _commit=_save_with_lock_retry)
             if work != 'nav':
                 payload = profile_from_detail(parent, response.body, observed_on=today)
                 check()

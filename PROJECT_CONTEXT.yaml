@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 107,
-      "summary": "纳斯达克 12:15 定时补检入库 39 条目录及六份原文检查，随后原时段。",
+      "revision": 108,
+      "summary": "共享费率原件和文本，母基金详情同槽复用；公告与报告排期不改。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 80,
-      "summary": "线上监控 28 项；红利、黄金净值及费率各一行，详情保留两路回执；标普、纳指各 5 项。",
+      "revision": 81,
+      "summary": "监控仍按 28 项映射各路回执；概要成功下载回执独立于复用的历史原件。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 84,
-      "summary": "合并基金监控任务后，Web、展示快照和静态前端已登记；沿用现役调度与备份。",
+      "revision": 85,
+      "summary": "备份支持跨任务原件引用；读取端先于调度切换。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -315,8 +315,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 51,
-      "summary": "登记纳斯达克替代源及近 14 天的公告原文复核范围。",
+      "revision": 52,
+      "summary": "登记费率复用及同槽详情的金融依据。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -568,11 +568,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "2c91bf3d64c12603f0b12e078a362573aabace67c6351059cbb69ec396355d14",
+      "backend": "9bee44fe4fc01051786431b5cb008a5ac034f2728e9e3ba3b124c08e8e4461ae",
       "frontend": "9d4b6db88fd4246ed7fdcb0888002e6fa1c91004dc59ab3ebc1e3df9b4fb6e87",
       "tooling": "4939d295c4e4981a2d0f6fb727d508f4d3f731994028666dd9ca643e3307b46a",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "e56c4bf7b43192c7fae6f65808a577b5e05f7c0fbed94ba0a284dfc8e2ff3863"
+      "references": "c35cc27bc718c890ba88a0996274e1b9e26e6ba408f0a0e4e7179511f96f36d5"
     }
   }
 }

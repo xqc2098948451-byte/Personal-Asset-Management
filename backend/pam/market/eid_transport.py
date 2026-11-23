@@ -146,7 +146,7 @@ class EIDHTTP:
 
     def _get(self, request, *, guard):
         from pam.jobs.collection_context import check, remaining_seconds, wait_for_host
-        from pam.jobs.collection_diagnostics import record, response_status, stage
+        from pam.jobs.collection_diagnostics import record, response_status, source_result, stage
         check()
         from .eid_product_transport import ProductSummaryRequest
         from .dividend_live_nav import DividendEIDRequest
@@ -178,7 +178,6 @@ class EIDHTTP:
                 check()
             guard()
             wait_for_host(HOST,guard)
-            record('send', 'START')
             assert_eid_host_available(self.clock())
             remaining = remaining_seconds()
             timeout = httpx.Timeout(30, connect=10) if remaining is None else httpx.Timeout(
@@ -190,6 +189,11 @@ class EIDHTTP:
                               limits=httpx.Limits(max_connections=1, max_keepalive_connections=0)) as client:
                 accept = ('application/pdf, text/html' if request.kind == 'document'
                           else 'text/html, application/json')
+                record('send', 'START')
+                if request.path == DETAIL_PATH:
+                    source_result(request.code, 'request_binding', 'START', 'FUND_RETURN_EID_DETAIL_REQUEST')
+                elif request.kind == 'document':
+                    source_result(str(request.offset), 'request_binding', 'START', 'FUND_RETURN_EID_DOCUMENT_REQUEST')
                 with client.stream('GET', url, headers={'Accept': accept}) as response:
                     response_status(response.status_code)
                     check()

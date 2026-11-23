@@ -85,6 +85,7 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
     if not slot_at<=at<until:raise ValueError('FUND_RETURN_SLOT')
     scope.require_live_setting();periods=[p for p in target_periods(slot_at) if report_check_due(slot_at,report_kind=period_bounds(p)['kind'],period_complete=period_complete(p,at))]
     if not periods:return {**totals,'status':'NOT_DUE'}
+    from .disclosure_reuse import slot_detail
     wire=fetch or public_fetch;cache={}
     def check():
         guard();scope.recheck_config();scope.require_live_setting()
@@ -113,8 +114,9 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
     def get(url):
         check()
         if url in cache:return cache[url]
-        # Catalogue reuse is exact parent + current approved slot only.
-        if source_kind(url)=='CATALOG':
+        detail = source_kind(url) == 'CATALOG'
+        # Legacy backfill may have typed SOURCE02 archives without a slot receipt.
+        if detail and fetch is not None:
             from .models import FundDisclosure,RawMarketEvidence
             parent=next(p for p,r in catalog_data()['parents'].items() if 'fundId='+r['fund_id']==urlsplit(url).query)
             shared=FundDisclosure.objects.filter(kind='METADATA',parent_code=parent,observed_at__gte=slot_at,observed_at__lte=utc_now()).select_related('evidence__body').order_by('-observed_at','-id').first()
@@ -148,10 +150,25 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
             return Attempt.objects.create(request_key=key,slot_at=slot_at,claimed_at=utc_now())
         attempt=run_short_write(claim)
         if attempt is None:cache[url]=None;return None
-        totals['attempted']+=1;evidence=None;retry_at=None;failure='FUND_RETURN_FETCH_FAILED'
+        evidence=None;retry_at=None;failure='FUND_RETURN_FETCH_FAILED'
+        sent = False
+
+        def request():
+            nonlocal sent
+            sent = True
+            totals['attempted'] += 1
+            return wire(url, check)
+
         try:
-            check();response=wire(url,check);check()
-            if response.url!=url or not attempt.claimed_at<=response.fetched_at<=utc_now():raise ValueError('FUND_RETURN_RESPONSE_BINDING')
+            check()
+            response = (slot_detail(store, slot_at, url, fetch=request, guard=check, clock=utc_now)
+                        if detail and fetch is None else request())
+            check()
+            if response.url != url or not (attempt.claimed_at if sent else slot_at) <= response.fetched_at <= utc_now():
+                raise ValueError('FUND_RETURN_RESPONSE_BINDING')
+            if not sent:
+                from pam.jobs.collection_diagnostics import source_result
+                source_result(None, 'request_binding', 'UNCHANGED', 'FUND_RETURN_SHARED_PARENT_DETAIL')
             evidence=archive_evidence(body=response.body,url=url,captured_at=response.fetched_at,store=store,write_guard=writing)
             totals['succeeded']+=1
         except (ValueError,TypeError,KeyError,httpx.HTTPError,ValidationError) as exc:

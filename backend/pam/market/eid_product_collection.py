@@ -11,11 +11,13 @@ from .eid_product_summaries import catalog_page, summary_identities, parse_summa
 from .fund_announcements import extract_pdf
 
 
-def collect_product_summary(code, *, client, guard, observed_on, extract=extract_pdf):
+def collect_product_summary(code, *, client, guard, observed_on, extract=None):
     from .confirmed_funds import catalog
     from .fund_fee_contracts import fee_codes
     if code not in fee_codes() or not callable(guard):
         raise ValueError('EID_SUMMARY_SCOPE')
+    if extract is None:
+        extract = getattr(client, 'extract_summary_text', extract_pdf)
     parent = catalog()['shares'].get(code, {}).get('parent_code', code)
     rows, evidence, total = [], [], None
     for offset in range(0,400,20):

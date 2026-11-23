@@ -15,6 +15,7 @@ from django.db import DatabaseError
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
+from pam.jobs.collection_diagnostics import source_result
 from .dividend_live_nav import DividendEIDRequest, FEE_HISTORY_START, catalog
 from .dividend_fee_parser import (
     AMBIGUOUS_RATE, COMPREHENSIVE_V2, WRAPPED_SHARES_VERSION, parse_fee, summary_identities, title_share_code,
@@ -22,6 +23,7 @@ from .dividend_fee_parser import (
 from .eid_fee_document import catalog_page
 from .eid_product_summaries import document_url
 from .eid_transport import EIDHTTP
+from .disclosure_reuse import archived_fee_pdf, cache_root, fee_document_lock, fee_text
 from .fund_announcements import extract_pdf
 from .fund_return_store import archive_evidence
 from pam.jobs.calendar_collection_policy import effective_deadline
@@ -71,7 +73,8 @@ def _recover_archived_fees(store, check, write_guard):
         evidence = row.evidence
         try:
             if evidence.body_id not in texts:
-                texts[evidence.body_id] = extract_pdf(store.read(evidence.body_id))
+                texts[evidence.body_id] = fee_text(cache_root(store), store.read(evidence.body_id),
+                                                   extract=extract_pdf, guard=check)
             payload = parse_fee(row.key, texts[evidence.body_id], row=row.payload['catalog_row'], body_sha256=evidence.body_id)
         except (OSError, *ERRORS):
             source_result(row.key, 'parse', 'FAILED', 'FUND_RETURN_DIVIDEND_FEE_ARCHIVE_PARSE_FAILED')
@@ -164,7 +167,7 @@ def _recover_first_wrapped_fees(slot, store, check, write_guard, scope, signals,
             if (attempt.request_key != _request_key(request)
                     or evidence.request_url != document_url(str(row['uploadInfoId']))):
                 continue
-            text = extract_pdf(store.read(evidence.body_id))
+            text = fee_text(cache_root(store), store.read(evidence.body_id), extract=extract_pdf, guard=check)
             codes = {code for code, currency in summary_identities(text) if currency == 'CNY'}
             if not codes or any(scope['shares'].get(code, {}).get('parent_code') != parent for code in codes):
                 continue
@@ -316,6 +319,13 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
             totals['failed'] += 1
 
     def get(request, *, cached=False, share_code=None, budget_deferred=()):
+        if cached and request.kind == 'document':
+            with fee_document_lock(store, request.url, check):
+                return capture(request, cached=cached, share_code=share_code, budget_deferred=budget_deferred,
+                               shared=archived_fee_pdf(store, request.url, at=utc_now()))
+        return capture(request, cached=cached, share_code=share_code, budget_deferred=budget_deferred)
+
+    def capture(request, *, cached, share_code, budget_deferred, shared=None):
         check()
         legacy_key = _request_key(request)
         key = legacy_key
@@ -333,7 +343,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
         if cached:
             saved = list(FundReturnEvidence.objects.filter(request_url=url,
                 body__availability='PRESENT').select_related('body').order_by('-captured_at', '-id')[:2])
-        if not saved and totals['attempted'] >= MAX_REQUESTS_PER_SLOT:
+        if shared is None and not saved and totals['attempted'] >= MAX_REQUESTS_PER_SLOT:
             deferred.update(budget_deferred)
             return None
         attempt = run_short_write(claim)
@@ -342,6 +352,14 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
         totals['checked'] += 1
         evidence = None
         try:
+            if shared is not None:
+                original, body = shared
+                original.clean()
+                evidence = archive_evidence(body=body, url=url, captured_at=original.captured_at,
+                                            store=store, write_guard=writing)
+                totals['cached'] += 1
+                source_result(share_code or request.code, 'request_binding', 'UNCHANGED', 'FUND_RETURN_DIVIDEND_SHARED_PDF')
+                return attempt, evidence, True
             if saved:
                 if len({row.body_id for row in saved}) > 1:
                     raise ValueError('DIVIDEND_FEE_IMMUTABLE_PDF_CONFLICT')
@@ -508,7 +526,7 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
                 fees = {}
                 try:
                     check()
-                    text = extract_pdf(store.read(evidence.body_id))
+                    text = fee_text(cache_root(store), store.read(evidence.body_id), extract=extract_pdf, guard=check)
                     identities = summary_identities(text)
                     codes = {code for code, currency in identities if currency == 'CNY'}
                     if (not codes or any(code not in scope['shares'] or scope['shares'][code]['parent_code'] != parent for code in codes)

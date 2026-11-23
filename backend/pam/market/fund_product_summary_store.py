@@ -1,4 +1,6 @@
 """Read-only exact-share projections and append-only original evidence storage."""
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import date, datetime
 from decimal import Decimal
 from hashlib import sha256
@@ -14,6 +16,31 @@ from .eid_transport import HOST, FC_PATH, MAX_BYTES
 from .fund_fee_contracts import fee_codes
 
 OWNER='EID_PRODUCT_SUMMARY_HISTORY'
+ORIGINAL_PIN_KEY = 'original_return_evidence_id'
+_archive_origins = ContextVar('summary_archive_origins', default=None)
+
+
+@contextmanager
+def archive_document_origins(evidence):
+    from .fund_return_store import source_kind
+    origins = {(item.request_url.replace('https://', 'http://', 1), item.body_id, item.captured_at)
+               for item in evidence if source_kind(item.request_url) == 'DOMESTIC'}
+    token = _archive_origins.set(origins)
+    try:
+        yield
+    finally:
+        _archive_origins.reset(token)
+
+
+def _prior_document_exists(row, captured_at):
+    from .disclosure_reuse import document_urls
+    urls = document_urls(row.request_url)
+    origins = _archive_origins.get()
+    if origins is not None:
+        return (urls[0], row.body_id, captured_at) in origins
+    from .fund_return_models import FundReturnEvidence
+    return FundReturnEvidence.objects.filter(request_url__in=urls, body_id=row.body_id,
+                                             captured_at=captured_at).exists()
 
 
 def digest(value):
@@ -67,11 +94,13 @@ def validate_snapshot(row, *, archive_evidence=None):
     captured=datetime.fromisoformat(value['captured_at']);require_utc(captured)
     if (row.code not in fee_codes() or value['version'] != VERSION or value['code'] != row.code
             or value['currency'] != 'CNY' or checked != row.observed_at.astimezone(SHANGHAI).date()
-            or publication > checked or captured != row.document.captured_at or captured > row.observed_at
+            or publication > checked or not captured <= row.document.captured_at <= row.observed_at
             or row.document.kind != 'document' or value['body_sha256'] != row.document.body_id
             or value['source_url'] != row.document.request_url.replace('https://','http://',1)
             or row.payload_hash != digest(value) or len(canonical(value)) > 65536):
         raise ValueError('EID_SUMMARY_SNAPSHOT_BINDING')
+    if captured != row.document.captured_at and not _prior_document_exists(row.document, captured):
+        raise ValueError('EID_SUMMARY_PRIOR_DOCUMENT_BINDING')
     rate=value.get('comprehensive_rate')
     if rate is not None and (type(rate) is not str or re.fullmatch(r'[0-9]+(?:\.[0-9]+)?',rate) is None
             or not Decimal(0) <= Decimal(rate) <= Decimal(100)):
@@ -137,7 +166,7 @@ def register_history_owner(owners):
     owners.resolvers[OWNER]=resolve
 
 
-def archive_response(attempt,request,response,*,store,write_guard):
+def archive_response(attempt,request,response,*,store,write_guard,original=None,registered_at=None):
     from .body_intents import storage_lock, _durable_write
     from .models import RawBody, ProtectionOwner
     from .retention import _pin_body
@@ -146,6 +175,16 @@ def archive_response(attempt,request,response,*,store,write_guard):
             or response.url not in (request.url,request.url.replace('https://','http://',1))):
         raise ValueError('EID_SUMMARY_RESPONSE_BINDING')
     identity=sha256(response.body).hexdigest()
+    scope = {}
+    if original is not None:
+        from .fund_return_models import FundReturnEvidence
+        require_utc(registered_at)
+        if (not isinstance(original, FundReturnEvidence) or request.kind != 'document'
+                or (original.request_url, original.body_id, original.captured_at) !=
+                    (response.url, identity, response.fetched_at)
+                or not attempt.claimed_at <= registered_at or original.captured_at > registered_at):
+            raise ValueError('EID_SUMMARY_PRIOR_DOCUMENT_BINDING')
+        scope[ORIGINAL_PIN_KEY] = str(original.pk)
     with storage_lock():
         current=RawBody.objects.filter(pk=identity).first()
         if current:
@@ -158,11 +197,11 @@ def archive_response(attempt,request,response,*,store,write_guard):
             body,_=RawBody.objects.get_or_create(content_hash=identity,defaults={'size':len(response.body),'availability':'PRESENT'})
             if body.availability != 'PRESENT' or body.size != len(response.body): raise ValueError('EID_SUMMARY_BODY_BINDING')
             evidence=Evidence.objects.create(attempt=attempt,kind='document' if request.kind=='document' else 'catalog',
-                request_url=response.url,body=body,captured_at=response.fetched_at,
+                request_url=response.url,body=body,captured_at=registered_at if original is not None else response.fetched_at,
                 mime_type=response.headers['content-type'].partition(';')[0].strip().lower())
             ProtectionOwner.objects.get_or_create(name=OWNER,defaults={'version':'owner-protocol-v1'})
             _pin_body(OWNER,'EID_SUMMARY:'+str(evidence.pk),identity,pin_class='SOURCE_VALIDATION',
-                reason='Official product summary immutable historical evidence',durable=True,group=uuid4())
+                reason='Official product summary immutable historical evidence',durable=True,group=uuid4(),scope=scope)
             return evidence
         return _durable_write(save)
 

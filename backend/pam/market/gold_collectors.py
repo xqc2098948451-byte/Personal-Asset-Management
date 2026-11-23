@@ -17,6 +17,7 @@ from .gold_store import profile_from_detail, publish_revision, latest_revision, 
 from .eid_fee_document import catalog_page as fee_catalog_page, fee_payload, publication_date, validate_fee_document
 from .eid_product_summaries import comprehensive_fee
 from .eid_transport import EIDHTTP
+from .disclosure_reuse import archived_fee_pdf, cache_root, fee_document_lock, fee_text, slot_detail
 from .fund_return_parsers import compact
 from .fund_return_store import archive_evidence
 
@@ -81,7 +82,8 @@ def _reparse_combined_fees(run, current_fees, extract_pdf):
         try:
             run.check()
             if evidence.body_id not in texts:
-                texts[evidence.body_id] = extract_pdf(run.store.read(evidence.body_id))
+                texts[evidence.body_id] = fee_text(cache_root(run.store), run.store.read(evidence.body_id),
+                                                  extract=extract_pdf, guard=run.check)
             payload = parse_fee(code, texts[evidence.body_id], row=fee.payload['catalog_row'],
                                 body_sha256=evidence.body_id)
             if 'comprehensive_parser_version' not in payload:
@@ -132,6 +134,7 @@ class _Run:
         self.lane, self.slot, self.store = lane, slot, store
         self.guard, self.write_guard = guard, write_guard
         self.reader = transport or EIDHTTP(scheme='http')
+        self.detail_responses = {}
         self.today = slot.astimezone(SHANGHAI).date()
         local = slot.astimezone(SHANGHAI)
         self.until = min(slot + timedelta(seconds=900 if lane in ('nav','metadata') else 3000),
@@ -216,11 +219,27 @@ class _Run:
             self.totals['unchanged'] += 1
 
     def get(self, request, *, cached=False):
+        if self.lane == 'fee' and request.kind == 'document' and not self.initial:
+            from .fund_announcements import extract_pdf
+            with fee_document_lock(self.store, request.url, self.check):
+                def readable(body):
+                    try:
+                        fee_text(cache_root(self.store), body, extract=extract_pdf, guard=self.check)
+                    except (UnicodeError, ValueError):
+                        self.check()
+                        return False
+                    return True
+
+                shared = archived_fee_pdf(self.store, request.url, at=utc_now(), readable=readable)
+                return self.capture(request, cached=cached, shared=shared)
+        return self.capture(request, cached=cached)
+
+    def capture(self, request, *, cached, shared=None):
         from .fund_return_models import FundReturnEvidence, FundReturnResult
         self.check()
         request.__post_init__()
         url = request.url.replace('https://', 'http://', 1)
-        if self.totals['attempted'] >= gold_scope.expected_manifest()['max_requests_per_slot']:
+        if shared is None and self.totals['attempted'] >= gold_scope.expected_manifest()['max_requests_per_slot']:
             return None
         key = 'gold-' + self.lane + '/' + request.kind + '/' + request.code + '/' + sha256(url.encode()).hexdigest()
         if FundReturnResult.objects.filter(attempt__request_key=key, retry_at__gt=utc_now()).exists():
@@ -230,6 +249,35 @@ class _Run:
             return None
         evidence = None
         try:
+            if shared is not None:
+                original, body = shared
+                original.clean()
+                evidence = archive_evidence(body=body, url=url, captured_at=original.captured_at,
+                                            store=self.store, write_guard=self.writing)
+                if self.initial:
+                    self.initial.cached(body)
+                self.totals['cached'] += 1
+                from pam.jobs.collection_diagnostics import source_result
+                source_result(request.code, 'request_binding', 'UNCHANGED', 'FUND_RETURN_GOLD_SHARED_PDF')
+                return attempt, evidence, True
+            if request.kind in ('detail', 'report') and not self.initial and isinstance(self.reader, EIDHTTP):
+                before = self.totals['attempted']
+
+                def fetch():
+                    self.totals['attempted'] += 1
+                    return self.reader.get(request, guard=self.check)
+
+                response = slot_detail(self.store, self.slot, url, fetch=fetch, guard=self.check, clock=utc_now)
+                reused = self.totals['attempted'] == before
+                evidence = archive_evidence(body=response.body, url=url, captured_at=response.fetched_at,
+                                            store=self.store, write_guard=self.writing)
+                if self.lane == 'nav':
+                    self.detail_responses[request.code] = response
+                if reused:
+                    self.totals['cached'] += 1
+                    from pam.jobs.collection_diagnostics import source_result
+                    source_result(request.code, 'request_binding', 'UNCHANGED', 'FUND_RETURN_GOLD_SHARED_DETAIL')
+                return attempt, evidence, reused
             saved = FundReturnEvidence.objects.filter(request_url=url, body__availability='PRESENT').select_related('body')
             if cached:
                 # PRESENT proves archival, not successful parsing. Failed HTTP
@@ -345,6 +393,7 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
         item = run.get(GoldEIDRequest('detail', parent))
         if item:
             attempt, evidence, cached = item
+            response = run.detail_responses.pop(parent, None)
             try:
                 body = store.read(evidence.body_id)
                 changed = False
@@ -368,7 +417,8 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
                     navs = {code: nav for code, nav in navs.items() if code in wanted}
                 if wanted is None and not navs:
                     raise ValueError('GOLD_NAV_PARENT_EMPTY')
-                response = PublicResponse(body, {'content-type': 'text/html'}, evidence.request_url, evidence.captured_at)
+                if response is None:
+                    response = PublicResponse(body, {'content-type': 'text/html'}, evidence.request_url, evidence.captured_at)
                 conflict = False
                 for code, nav in navs.items():
                     if run.initial and code not in run.initial.activity.codes:continue
@@ -499,7 +549,7 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
                             run.finish(attempt, evidence, 'UNCHANGED', 'FEE_PARSED')
                             continue
                     if run.initial:run.initial.pdf()
-                    text = extract_pdf(store.read(evidence.body_id))
+                    text = fee_text(cache_root(store), store.read(evidence.body_id), extract=extract_pdf, guard=run.check)
                     matching = pending & {c for c, currency in summary_identities(text) if currency == 'CNY'}
                     if not matching:
                         # A same-family USD summary is successfully excluded, never published.
