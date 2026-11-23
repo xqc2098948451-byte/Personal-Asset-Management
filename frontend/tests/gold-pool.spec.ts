@@ -15,22 +15,30 @@ test('signed gold deviation sorting uses mixed values before pagination at deskt
   await page.goto('/gold')
   await page.getByRole('tab', { name: '基金池' }).click()
   const pool = page.locator('.gold-fund-pool')
-  await expect(pool.locator('tbody tr').first()).toContainText('000217')
+  const common = pool.getByRole('columnheader', { name: /Au99.99相对收益/ })
+  const report = pool.getByRole('columnheader', { name: /报告基准偏差/ })
+  await expect(pool.locator('tbody tr').first()).toContainText('008701')
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
+    await expect(report).toHaveCount(0)
     await pool.getByRole('button', { name: '下一页' }).click()
     await expect(pool.getByText('第 2 / 2 页', { exact: true })).toBeVisible()
-    for (const column of ['report', 'common']) {
-      const header = pool.getByRole('columnheader', { name: column === 'report' ? /报告基准偏差/ : /Au99.99/ })
+    for (const header of [common, report]) {
       await header.getByRole('button').click()
-      if (await header.getAttribute('aria-sort') !== 'ascending') await header.getByRole('button').click()
-      await expect(pool.getByText('第 1 / 2 页', { exact: true })).toBeVisible()
+      await expect(header).toHaveAttribute('aria-sort', 'ascending')
       await expect(pool.locator('tbody tr').first()).toContainText('008143')
       await pool.getByRole('button', { name: '下一页' }).click()
       await expect(pool.locator('tbody tr').last()).toContainText('008702')
       await header.getByRole('button').click()
       await expect(pool.locator('tbody tr').first()).toContainText('008701')
+      if (header === common) {
+        await pool.getByRole('button', { name: '国内黄金', exact: true }).click()
+        await expect(common).toHaveCount(0)
+        await expect(pool.locator('tbody tr').first()).toContainText('000217')
+      }
     }
+    await pool.getByRole('button', { name: '全部', exact: true }).click()
+    await expect(common).toBeVisible()
     await page.screenshot({ path: info.outputPath(`gold-signed-sort-${width}.png`), fullPage: true })
   }
 })
@@ -56,13 +64,13 @@ test('gold pool bounded desktop/mobile reading, filtering, fee detail and period
   await page.goto('/gold')
   await page.getByRole('tab', { name: '基金池' }).click()
   const pool = page.locator('.gold-fund-pool')
+  const commonSort = pool.getByRole('columnheader', { name: /Au99.99相对收益/ }).getByRole('button')
   await expect(pool.locator('tbody tr')).toHaveCount(10)
   await pool.getByRole('button', { name: '下一页' }).click()
   await expect(pool.getByText('第 2 / 5 页', { exact: true })).toBeVisible()
   await pool.getByRole('button', { name: '上一页' }).click()
-  await pool.getByRole('button', { name: 'Au99.99相对收益 ↕' }).click()
   await expect(pool.locator('tbody tr').first()).toContainText('161116')
-  await pool.getByRole('button', { name: 'Au99.99相对收益 ↕' }).click()
+  await commonSort.click()
   await expect(pool.locator('tbody tr').first()).toContainText('007976')
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
@@ -73,7 +81,7 @@ test('gold pool bounded desktop/mobile reading, filtering, fee detail and period
     const row = sample.rows.find(item => item.code === '007976')!
     await expect(pool.locator('tbody')).not.toContainText(row.comparison.report.benchmark_name!)
     await expect(pool.getByRole('link', { name: '报告原文' })).toHaveCount(0)
-    await expect(pool.locator('tbody td.numeric').last()).toHaveText('-8.50 个百分点')
+    await expect(pool.locator('tbody td.numeric').last()).toContainText(row.comparison.report.deviation_pp + ' 个百分点')
     await expect(pool.getByRole('button', { name: '查看费率' })).toHaveCount(0)
     await pool.scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath(`gold-pool-${width}.png`), fullPage: true })

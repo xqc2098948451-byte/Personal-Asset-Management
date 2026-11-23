@@ -36,6 +36,7 @@ describe('gold pool readonly contract and presentation', () => {
     const raw = clone(); raw.rows.find(r => r.code === '161116')!.fees!.legal_fee_excerpt = null as never
     const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => raw as T } } })
     await flushPromises(); await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
+    await w.findAll('button').find(button => button.text() === '黄金QDII')!.trigger('click')
     expect(w.findAll('thead th')[1]!.text()).toBe('管理公司')
     expect(w.get('tbody').text()).toContain('-0.43')
     expect(w.get('tbody').text()).not.toContain('查看费率')
@@ -56,11 +57,11 @@ describe('gold pool readonly contract and presentation', () => {
     const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => mixedComparisons() as T } } })
     await flushPromises()
     expect(w.findAll('tbody tr')).toHaveLength(10)
-    expect(w.findAll('tbody tr')[0]!.text()).toContain('000217')
+    expect(w.findAll('tbody tr')[0]!.text()).toContain('008701')
     await w.findAll('button').find(button => button.text() === '下一页')!.trigger('click')
     expect(w.text()).toContain('第 2 / 2 页')
     expect(w.find('[aria-label="黄金基金排序"]').exists()).toBe(false)
-    for (const column of ['report', 'common']) {
+    for (const column of ['common', 'report']) {
       const header = w.findAll('thead th').find(cell => cell.text().includes(column === 'report' ? '报告基准偏差' : 'Au99.99'))!
       await header.get('button').trigger('click')
       if (header.attributes('aria-sort') !== 'ascending') await header.get('button').trigger('click')
@@ -70,6 +71,10 @@ describe('gold pool readonly contract and presentation', () => {
       expect(w.findAll('tbody tr').at(-1)!.text()).toContain('008702')
       await header.get('button').trigger('click')
       expect(w.findAll('tbody tr')[0]!.text()).toContain('008701')
+      if (column === 'common') {
+        await w.findAll('button').find(button => button.text() === '国内黄金')!.trigger('click')
+        expect(w.findAll('tbody tr')[0]!.text()).toContain('000217')
+      }
     }
     w.unmount()
   })
@@ -94,7 +99,7 @@ describe('gold pool readonly contract and presentation', () => {
       expect(result.at(-1)!.fees?.comprehensive_rate ?? null).toBeNull()
     }
   })
-  it('renders two period choices, independent comparison columns and the annual fee in the same row', async () => {
+  it('switches the comparison by gold group and retains the annual fee in the same row', async () => {
     const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => clone() as T } } })
     await flushPromises()
     expect(w.get('[aria-label="黄金报告期"]').findAll('option')).toHaveLength(2)
@@ -102,19 +107,21 @@ describe('gold pool readonly contract and presentation', () => {
     const cells = w.get('tbody tr').findAll('td')
     expect(cells[0]!.text()).toBe(sample.rows.find(row => row.code === '161116')!.manager ?? '管理公司待采集')
     expect(w.get('[aria-label="黄金基金分类"]').text()).toContain('黄金QDII')
-    expect(cells[2]!.text()).toContain('-0.43 个百分点')
-    expect(cells[3]!.text()).toBe('-8.47 个百分点')
-    const report = sample.rows.find(row => row.code === '161116')!.comparison.report
-    expect(cells[2]!.find('a').exists()).toBe(false)
-    expect(cells[2]!.text()).toContain('期间基准变更')
-    expect(cells[2]!.text()).not.toContain(report.benchmark_name)
-    expect(w.text()).not.toMatch(/共同基准为上金所|两项偏差单位为百分点/)
+    expect(cells[2]!.text()).toBe('-8.47 个百分点')
+    expect(w.findAll('thead th')[3]!.text()).toContain('Au99.99相对收益')
+    await w.findAll('button').find(button => button.text() === '黄金QDII')!.trigger('click')
+    const comparison = w.get('tbody tr').findAll('td')[2]!
+    expect(comparison.text()).toContain('-0.43 个百分点')
+    expect(comparison.find('a').exists()).toBe(false)
+    expect(comparison.text()).toContain('期间基准变更')
+    expect(comparison.text()).not.toContain(sample.rows.find(row => row.code === '161116')!.comparison.report.benchmark_name)
+    expect(w.findAll('thead th')[3]!.text()).toContain('报告基准偏差')
     expect(w.get('tbody').text()).not.toContain('查看费率')
     expect(w.get('tbody td.numeric').text()).toContain('%')
     expect(w.findAll('tbody tr')).toHaveLength(1)
     w.unmount()
   })
-  it('paginates after filtering and keeps a missing common column separate from the report', async () => {
+  it('paginates after filtering and keeps missing relative returns distinct from report deviations', async () => {
     const raw = clone(), row = raw.rows.find(r => r.code === '161116')!
     Object.assign(row.comparison.common, { status: 'PENDING', deviation_pp: null, reason: 'AU9999_HISTORY_NOT_COLLECTED' })
     const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => raw as T } } })
@@ -123,9 +130,10 @@ describe('gold pool readonly contract and presentation', () => {
     await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
     expect(w.findAll('tbody tr')).toHaveLength(1)
     const cells = w.findAll('tbody td')
-    expect(cells[2]!.text()).toContain('-0.43')
-    expect(cells[3]!.text()).toContain('—')
-    expect(cells[3]!.text()).toContain('Au99.99历史收盘待采集')
+    expect(cells[2]!.text()).toContain('—')
+    expect(cells[2]!.text()).toContain('Au99.99历史收盘待采集')
+    await w.findAll('button').find(button => button.text() === '黄金QDII')!.trigger('click')
+    expect(w.get('tbody tr').findAll('td')[2]!.text()).toContain('-0.43')
     w.unmount()
   })
   it('enriches captured holding names from current metadata without substituting current pool NAV', async () => {
