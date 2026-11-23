@@ -8,7 +8,8 @@ from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
 
 from .calendar_contracts import (CALENDAR_SPECS, MAX_DOCUMENT_BYTES, digest, iso_date,
-    merge_metadata, normalize_metadata, require_year, validate_payload, validate_source_url)
+    merge_metadata, normalize_metadata, require_year, validate_payload, validate_source_url,
+    NASDAQ_HEADLINES_RPC, NASDAQ_HEADLINES_REQUEST, NASDAQ_RSS_URL)
 
 
 OWNER = 'OFFICIAL_CALENDAR_HISTORY'
@@ -50,6 +51,8 @@ def _validate_request(source_key, url, headers):
     request = headers.get('request')
     if request is not None and request['method'] == 'POST':
         data = request['data']
+        if source_key == 'nasdaq' and url == NASDAQ_HEADLINES_RPC and data == NASDAQ_HEADLINES_REQUEST:
+            return
         if (source_key != 'chinamoney' or url != 'https://www.chinamoney.com.cn/ags/ms/cm-s-notice-query/contents'
                 or set(data) != {'channelId', 'pageSize', 'pageNo'}
                 or data['channelId'] not in ('2860', '2497', '2839')
@@ -315,6 +318,17 @@ def _check_status(row):
         revision_id=str(row.revision_id) if row.revision_id else None)
 
 
+def current_calendar_checks(checks, at):
+    """Retire legacy feed checks at the first independently verified replacement."""
+    from django.db.models import Exists, OuterRef
+    from .calendar_models import CalendarCheck
+
+    replacement = CalendarCheck.objects.filter(source_key='nasdaq', request_url=NASDAQ_HEADLINES_RPC,
+        request_key=digest(dict(method='POST', data=dict(NASDAQ_HEADLINES_REQUEST))),
+        status='SUCCESS', document__isnull=False, checked_at__gt=OuterRef('checked_at'), checked_at__lte=at)
+    return checks.exclude(Exists(replacement), source_key='nasdaq', request_url=NASDAQ_RSS_URL)
+
+
 def read_status(at):
     """Pure database read: explicit missing annual coverage and failed checks."""
     from .calendar_models import CalendarCheck, CalendarRevision
@@ -340,7 +354,7 @@ def read_status(at):
     latest_checks = CalendarCheck.objects.filter(checked_at__lte=at, source_key__in=active_sources).exclude(status='ATTEMPT').annotate(terminal_rank=Case(
         When(status='FAILED', then=Value(3)), When(status='ATTEMPT', then=Value(0)),
         default=Value(2), output_field=IntegerField())).order_by('-checked_at', '-terminal_rank', '-id')
-    for check in latest_checks:
+    for check in current_calendar_checks(latest_checks, at):
         identity=(check.source_key,check.request_url,check.request_key)
         if identity not in sources:
             checks.append(_check_status(check)); sources.add(identity)

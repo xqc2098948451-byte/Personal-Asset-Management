@@ -18,6 +18,8 @@ from urllib.parse import parse_qs, urlencode, urljoin, urlsplit, urlunsplit
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
+from .calendar_contracts import NASDAQ_HEADLINES_RPC, NASDAQ_HEADLINES_REQUEST
+
 
 MAX_BODY = 2 * 1024 * 1024
 MAX_CANDIDATES = 64
@@ -544,6 +546,59 @@ def _recent_nyse(version, capture):
         return False
 
 
+class _NasdaqHeadlineTable(_HTML):
+    def handle_starttag(self, tag, attrs):
+        # The official index sometimes repeats <tr> without closing it first.
+        if tag == 'tr' and self.stack[-1].tag == 'tr':
+            self.handle_endtag('tr')
+        super().handle_starttag(tag, attrs)
+
+
+def _nasdaq_notice_url(href):
+    link = urlsplit(urljoin(NASDAQ_HEADLINES_RPC, href.strip()))
+    ids = parse_qs(link.query, keep_blank_values=True)
+    if (link.hostname not in ('nasdaqtrader.com', 'www.nasdaqtrader.com')
+            or link.scheme not in ('http', 'https') or link.username or link.password
+            or link.port not in (None, 80, 443) or link.fragment
+            or link.path.lower() != '/tradernews.aspx' or set(ids) != {'id'}
+            or len(ids['id']) != 1 or not re.fullmatch(r'[A-Za-z0-9-]{1,40}', ids['id'][0])):
+        return None
+    return urlunsplit(('https', 'www.nasdaqtrader.com', '/TraderNews.aspx',
+                       urlencode({'id': ids['id'][0]}), ''))
+
+
+def nasdaq_headline_rows(body):
+    response = json.loads(body)
+    if (type(response) is not dict or response.get('id') != NASDAQ_HEADLINES_REQUEST['id']
+            or response.get('version') != NASDAQ_HEADLINES_REQUEST['version']
+            or response.get('error') is not None or type(response.get('result')) is not str):
+        raise ValueError('CALENDAR_NASDAQ_LIST_RESPONSE')
+    tables = list(_NasdaqHeadlineTable(response['result']).root.all('table'))
+    if len(tables) != 1 or [cell.text() for cell in tables[0].all('th')] != ['Date', 'Headline']:
+        raise ValueError('CALENDAR_NASDAQ_LIST_TABLE')
+    rows = []
+    for row in tables[0].all('tr'):
+        cells = [child for child in row.children if isinstance(child, _Node) and child.tag == 'td']
+        if not cells:
+            continue
+        if len(cells) != 2:
+            raise ValueError('CALENDAR_NASDAQ_LIST_ROW')
+        date_text = cells[0].text()
+        links = list(cells[1].all('a'))
+        date_match = re.fullmatch(r'([A-Z][a-z]{2}) (\d{1,2}), (20\d{2})', date_text)
+        if not date_match or len(links) != 1 or not links[0].text():
+            raise ValueError('CALENDAR_NASDAQ_LIST_ROW')
+        month, day, year = date_match.groups()
+        published = date(int(year), [name[:3] for name in _MONTHS].index(month) + 1, int(day))
+        url = _nasdaq_notice_url(links[0].attrs.get('href', ''))
+        if url is None:
+            raise ValueError('CALENDAR_NASDAQ_LIST_LINK')
+        rows.append((url, links[0].text(), published))
+    if not rows or len(rows) > 1000:
+        raise ValueError('CALENDAR_NASDAQ_LIST_SIZE')
+    return rows
+
+
 def discover_us(source_key, url, body, at):
     """Return bounded official candidate URLs; never perform network requests."""
     try:
@@ -562,6 +617,11 @@ def discover_us(source_key, url, body, at):
                         and _current_title(version['subject'], capture) and _recent_nyse(version, capture)
                         for version in versions):
                     candidates.append(dict(url=f'https://www.nyse.com/api/notifications/public/summary/{item["id"]}?systemId={match[1]}', kind='NOTICE'))
+        elif source_key == 'nasdaq' and url == NASDAQ_HEADLINES_RPC:
+            for link, title, published in nasdaq_headline_rows(body):
+                if (_recent_day(published, capture) and _current_title(title, capture)
+                        and _relevant_market_notice('nasdaq', title)):
+                    candidates.append(dict(url=link, kind='NOTICE'))
         elif source_key == 'nasdaq' and parts.path.lower() == '/rss.aspx':
             if b'<!DOCTYPE' in body.upper() or b'<!ENTITY' in body.upper():
                 return []
@@ -580,16 +640,10 @@ def discover_us(source_key, url, body, at):
                         continue
                 except (TypeError, ValueError, OverflowError):
                     continue
-                link = urlsplit(item.findtext('link', '').strip())
-                query = parse_qs(link.query)
-                if (link.hostname not in ('nasdaqtrader.com', 'www.nasdaqtrader.com')
-                        or link.scheme not in ('http', 'https') or link.username or link.password
-                        or link.port not in (None, 80, 443) or link.fragment
-                        or link.path.lower() != '/tradernews.aspx' or set(query) != {'id'}
-                        or len(query['id']) != 1 or not re.fullmatch(r'[A-Za-z0-9-]{1,40}', query['id'][0])):
-                    continue
-                candidates.append(dict(url=urlunsplit(('https', 'www.nasdaqtrader.com',
-                    '/TraderNews.aspx', urlencode({'id': query['id'][0]}), '')), kind='NOTICE'))
+                href = item.findtext('link', '').strip()
+                link = _nasdaq_notice_url(href) if urlsplit(href).netloc else None
+                if link is not None:
+                    candidates.append(dict(url=link, kind='NOTICE'))
         elif source_key == 'cifm':
             match = re.fullmatch(r'/fund/(017641|019172)/announce/data_2723(?:_[1-9][0-9]?)?\.xml', parts.path)
             if not match or parts.query or b'<!DOCTYPE' in body.upper() or b'<!ENTITY' in body.upper():

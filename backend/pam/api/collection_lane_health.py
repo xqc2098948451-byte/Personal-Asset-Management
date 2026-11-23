@@ -147,12 +147,13 @@ def _calendar_result(row, run):
 def _unresolved_calendar_check(at):
     from django.db.models import Exists, OuterRef
     from pam.market.calendar_models import CalendarCheck
+    from pam.market.calendar_store import current_calendar_checks
     recovered = CalendarCheck.objects.filter(source_key=OuterRef('source_key'),
         request_url=OuterRef('request_url'), request_key=OuterRef('request_key'),
         checked_at__gt=OuterRef('checked_at'), checked_at__lte=at,
         status__in=('SUCCESS', 'NOT_MODIFIED'))
     from pam.jobs import weekly_fund_policy as weekly
-    failures = CalendarCheck.objects.all()
+    failures = current_calendar_checks(CalendarCheck.objects.all(), at)
     if weekly.active_at(at):
         failures = failures.filter(source_key__in=weekly.CALENDAR_SOURCES)
     failed = failures.filter(~Exists(recovered), status='FAILED',
