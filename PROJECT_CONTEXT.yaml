@@ -113,7 +113,7 @@
     },
     {
       "id": "holdings",
-      "revision": 22,
+      "revision": 23,
       "summary": "股债金清仓签名绑定实际净款和现金账户，随后归档原持仓。写端待发布。",
       "source_paths": [
         "backend/pam/accounts/",
@@ -209,7 +209,7 @@
     },
     {
       "id": "api-ui",
-      "revision": 84,
+      "revision": 85,
       "summary": "标注的重复标题和黄金定投展开已静态发布。账户操作与清仓写端待迁移。",
       "source_paths": [
         "backend/pam/api/",
@@ -256,13 +256,14 @@
           "docs/evidence/monitor-screen-20261121.json",
           "docs/evidence/nine-pages-v12-20261121.json",
           "docs/evidence/monitor-guide-20261121.json",
-          "docs/DEVELOPMENT_STATUS.md"
+          "docs/DEVELOPMENT_STATUS.md",
+          "docs/evidence/asset-cosmetic-static-release-20261123.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 88,
+      "revision": 89,
       "summary": "0021 的清仓回执绑定现金修订与归档链，兼容旧包。线上新恢复点待补。",
       "source_paths": [
         "backend/pam/authentication/",
@@ -572,9 +573,9 @@
     "fingerprints_lf_sha256": {
       "backend": "e95c71340c0d24a7054f5cbeb6ab3efa90dbb34d768fbfb678428ce0fd2c20a7",
       "frontend": "2894d29889d1a14cb3a9097f00a498f0e09c417f818075fe380878ddef481a03",
-      "tooling": "92f005a535228ba6d49936cf41033149f30b40c82317b89790b6089f5541d323",
+      "tooling": "0e5a76d3f6300a10e0a3854895236d302430283409f550cbc94b68a4f0affdb4",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "c0ccad7a228c4ebe4b89c2cffcb8d79b6bb7bc0cd05f055e5f6b28f610182522"
+      "references": "8404da7d0e91b51300b214981fc877d6c157f255325490ab8609ca9658722a34"
     }
   }
 }
