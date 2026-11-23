@@ -1,0 +1,311 @@
+{
+  "observed_at": "2026-11-24T01:03:32+08:00",
+  "state": "DEPLOYED_READ_ONLY_VERIFIED",
+  "pre_migration_backup": {
+    "current_revision_sha256": "e9cc92c3a8fba3e40d33fb920743b0b62d30b6ec4d31465d341c25561a510c4b",
+    "encrypted_check_sha256": "1e237d4047d1e65822a219f68438f696705ec563d79321593039b5003ebb06d6",
+    "report_sha256": "4caad47d0df607c46d6640719c518b69660385c8984a98d818712b6cdce640c0",
+    "execution": "SERVER_NATIVE_ENCRYPTED",
+    "combined_pass_at": "2026-11-23T22:05:23.322579+08:00",
+    "evidence": "docs/evidence/postgresql-native-recovery-capacity-20261123.json"
+  },
+  "pre_migration_incidents": [
+    {
+      "reason": "HTTPS_REQUIRES_WEB",
+      "schema_unchanged": "0019",
+      "recovered_scheduler_generation": 170
+    },
+    {
+      "reason": "TIMER_HAS_NO_SERVICE_PID",
+      "schema_unchanged": "0019",
+      "recovered_scheduler_generation": 172
+    }
+  ],
+  "backend": {
+    "source": "ec18f2581bab5714392c479f407f70b3cd64be45",
+    "main_equivalent_guard_commit": "c481d444102c4a7799c9c14c5ec400c91c277c43",
+    "plan_sha256": "2baf36bb97d4b2d125373549e5a02d662ce1f59c7a364ece748af44be0d7d018",
+    "staged_sha256": "f27de4c653bc0e8e4df0fd879d6d35dece86e3994d89d830e8bd2d5ce5283119",
+    "apply_sha256": "2f34bf264a8e7ce144589d5f5980c316092b0d596bc3d24b1337b4859521a2e9",
+    "before": {
+      "account_schema": "0019",
+      "applied": 93,
+      "disk_sha256": "523ca772062ba51a263915b0d815f4278c86e7e807c418f0e439d79de1adcc34",
+      "guards": 691
+    },
+    "after": {
+      "account_schema": "0021",
+      "applied": 95,
+      "disk_sha256": "523ca772062ba51a263915b0d815f4278c86e7e807c418f0e439d79de1adcc34",
+      "guards": 691
+    },
+    "scheduler_generation": 173,
+    "roles": {
+      "backup": {
+        "release": "postgresql-connection-f674e2612b01551d-backup-diagnostics-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d-27afb03b-5095-4558-913d-ac5a502a2898",
+        "sha256": "8f0f51817f4d61163d2888aa661733364e33a5af11e1e5401f5f748de0806170"
+      },
+      "backup_dependency": {
+        "release": "postgresql-connection-9b8307341a022039-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "3fa905f6e63178fb64804432157c67791eb0c4274d50a22c437bb0d2aa2c5d69"
+      },
+      "backup_finish": {
+        "release": "postgresql-site-backup-fb7976a5e24faa66-observer-5fcad988b934889d2cdd821b1320d00ccf2fb027",
+        "sha256": "9d71c94df3108f9a9bca7a950559e396fd07b44985346e7c700d4a8e81db6371"
+      },
+      "display_snapshots": {
+        "release": "postgresql-connection-783aa394a38e46d2-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "193c14df3a7ff00754079c203f19db7c1cf0e6d211f5bc12b9721246363711c7"
+      },
+      "intraday_reference": {
+        "release": "postgresql-site-abc-01bdd4374da20da6-intraday-4656f549afafaa31f2181aae0db3d35d47fdffeb",
+        "sha256": "bbf2010d42ba5a7a4447aaefb543003288e3f43e60c333dce7112954b7c30089"
+      },
+      "monitor": {
+        "release": "postgresql-site-backup-9d3ad95e36451665-observer-5fcad988b934889d2cdd821b1320d00ccf2fb027",
+        "sha256": "906d480707d276c08e58bc9e03802b1ee04bbd4eb609106d291425771d6a620c"
+      },
+      "scheduler": {
+        "release": "postgresql-connection-5e1b2adab791dd9f-scheduler-beb9f24e5d3517807ed7f6608ebfcc2f9245ff53",
+        "sha256": "fc23cd337c23e7a55bd105cb45178f7bed807d153af6d985faa7914cce031c63"
+      },
+      "web": {
+        "release": "postgresql-connection-75327eb92c8d6637-web-0e994b170fdccc3ef3db3b98b2bdc10c38db5d5d",
+        "sha256": "c43045834543e946449031e6a223f8974a3a3350948320543c5c152a545ce779"
+      }
+    }
+  },
+  "frontend": {
+    "source": "6726dde4f02f9937d509e75a4038cfb60573671e",
+    "plan_sha256": "bbc83cf04f4363120f22b630f18677f336a19d2ad9fa49663f0cbc27af3dbcbb",
+    "staged_sha256": "afb04c565ebb75a975340218bbc2931e1e9051eafe4121aba2b59399591204ca",
+    "readback_sha256": "f8a9e0022d2f51e7439cfb3a908025aa6cd1666a0261cdb9be2d4748dbebefb8",
+    "release": "ui-quality-559bebda3fa99397",
+    "members": {
+      "assets/index-4KAk4DZk.js": {
+        "sha256": "b582c6dcfe1b067dfb8fc03893d665ba1eeb33585dfde7d861e38e323a3275c1",
+        "size": 2719621
+      },
+      "assets/index-51v0vqSN.js": {
+        "sha256": "f39295115f615208489b0498d44db0f7e4ff059e893d10dc9b29b536ced51a3c",
+        "size": 2714089
+      },
+      "assets/index-7psoTyYS.js": {
+        "sha256": "6e2be83671851e0f8da11e577df8636319f70c7591d98b42774a58ed45e39570",
+        "size": 2714493
+      },
+      "assets/index-B7dp_KcU.css": {
+        "sha256": "b413dc030d95efef072f1bce2bdbd9374192640e072ab6633f554fa4fa2e21f4",
+        "size": 446235
+      },
+      "assets/index-BF1I1yHW.js": {
+        "sha256": "2dfb03589e0972332b00bfffdae04c84965a211e10f72ae5aa8b43d38288d1c4",
+        "size": 2720975
+      },
+      "assets/index-BFeYeSN3.css": {
+        "sha256": "967bfe3ad120603b71a32349263a3acba36905688a4b2faee3102f63274381a0",
+        "size": 460390
+      },
+      "assets/index-BkA_kEk2.css": {
+        "sha256": "39f732ad1907784258b3c7eb432396794c66c31c99b1d647241ed1b29a004a55",
+        "size": 456020
+      },
+      "assets/index-BoK-nJYO.js": {
+        "sha256": "cea18ae7a12b38a37032758ce4bcb3a8264bf074840a2c405ba500626a38ac7c",
+        "size": 2718818
+      },
+      "assets/index-Br7He8JM.js": {
+        "sha256": "d17c9ad526db470e5ad631ac0d77bea46ec197c186d450ca3e0119b68a128fc5",
+        "size": 2727616
+      },
+      "assets/index-BuZ_0pvR.js": {
+        "sha256": "ff5d5f9700d7014c12588ed2912a3e1384639b3c83696fddaac84956e98cf46b",
+        "size": 2703725
+      },
+      "assets/index-BvHUEfGM.js": {
+        "sha256": "1081646cda81481287ccb263c13721704c6cb0d8629906ec4d41e0a9227db8f7",
+        "size": 2721132
+      },
+      "assets/index-BzIDCxSg.js": {
+        "sha256": "e10b460ffecbc9e3c848d2f9955f42cc2064ba53e20e3f82819a0f32cdf425b6",
+        "size": 2705481
+      },
+      "assets/index-C-95wfJ8.js": {
+        "sha256": "d44ea2a5357ed13293c4f2edb08ba59eb13228ec002bb60bd78225939a05d1dd",
+        "size": 2718180
+      },
+      "assets/index-C1oaxGLK.css": {
+        "sha256": "834c965f2cc277f06cd45c84e81baf83142444689701f36089326a6208637aad",
+        "size": 450017
+      },
+      "assets/index-C5BFZ9Ml.js": {
+        "sha256": "c8c347ca505e60c001b7e9bf92e84b1d6c25e44556aec49acdc6ca19cfa41827",
+        "size": 2713836
+      },
+      "assets/index-CAxQPAuw.js": {
+        "sha256": "08e145ff5777e1426f9729b4bd933f79b080e14d93ca4be876e1c1b990298c1d",
+        "size": 2718069
+      },
+      "assets/index-CfQXHqqw.css": {
+        "sha256": "1cd057b2fe1801b31ef2661a61622e1435d587770597e2b3c93163cf3c8d1fc6",
+        "size": 456250
+      },
+      "assets/index-CnOAiwWI.css": {
+        "sha256": "b29f4a5e4dc437bd6f79f69d6a7ede61b47196276727f72ee5429ce0ada76a8a",
+        "size": 456118
+      },
+      "assets/index-Cpp4mN0t.js": {
+        "sha256": "bfcdf6d995eeaf4837a67bdb665bb7c522f773a78a15f5d22f73e428b6b59bfc",
+        "size": 2719822
+      },
+      "assets/index-CqCt1FOY.css": {
+        "sha256": "b13e6035f388b4c04624fc392bc345ce4624c7d14b4de167ba6391d1a27a2a2a",
+        "size": 456393
+      },
+      "assets/index-CqJXchV6.js": {
+        "sha256": "fc888b381ab244ca58c84c2e786966879752abf87f96d27acc88f2c8f2220537",
+        "size": 2720114
+      },
+      "assets/index-CreLy2lF.css": {
+        "sha256": "c0c92665d40218768051ec53953376debbec5779a6fb22df3b0a6dbaa521c516",
+        "size": 456706
+      },
+      "assets/index-Crsc_k0F.js": {
+        "sha256": "d8bb8ad4e2e416bb1db5858b14a54c029e4d484280e6ccfe94ec1941611cfe8c",
+        "size": 2706751
+      },
+      "assets/index-D2O6bfHC.css": {
+        "sha256": "901099e497cc204fa21cd3d5fede8e5210b0b6926abe22c5099a57afb2341ff1",
+        "size": 458946
+      },
+      "assets/index-D32EbsjC.css": {
+        "sha256": "c5db10ada5f30cc07af80cde41f78374f930827afaae8242438448a8103ba5ec",
+        "size": 456602
+      },
+      "assets/index-DBud7jYP.css": {
+        "sha256": "a86879b277b637939df5d60905a390a52dd00071ce5497e50344650c1afeacb6",
+        "size": 453803
+      },
+      "assets/index-DFroY31h.js": {
+        "sha256": "353eed521fddec621fac0cca585597617e7378c7d622215749e61b9f7b6fa629",
+        "size": 2746739
+      },
+      "assets/index-DJSUAJNx.css": {
+        "sha256": "6fe31e4d320e9713ab13b0aef9146f2fdbc681de69d3488655fcad349af0b535",
+        "size": 456250
+      },
+      "assets/index-DLRBSdYh.js": {
+        "sha256": "14641b73991b69c8060f3e8b8f10ee91937aa7eefcedbbb37e89712b01ce41dd",
+        "size": 2710379
+      },
+      "assets/index-DTJyC9zq.css": {
+        "sha256": "121dc14702518b631111b2f5d422c48a5a8a93a8097757a7ccd33196b1fa86b7",
+        "size": 456191
+      },
+      "assets/index-DUh7olVE.css": {
+        "sha256": "3c64da3dc9128b0138ca9c2730e25cb448e079b6543857c7b4f9147c05872fc2",
+        "size": 456537
+      },
+      "assets/index-DnsHjzDa.js": {
+        "sha256": "ab212e03b14d6e575d3789d19d593a98db5befd458b78d63c8ce24076488be00",
+        "size": 2714005
+      },
+      "assets/index-ICPAAsNS.js": {
+        "sha256": "e73bc6eeb876e86363baa3e5523c6c8d37d975897433e0133f26c1515a46d39d",
+        "size": 2720533
+      },
+      "assets/index-QetVTRxW.css": {
+        "sha256": "ec5fa012097ed81be5697c94b67452c50b0f29ad738425e0d3868158d47f48b9",
+        "size": 456122
+      },
+      "assets/index-RMu2_l8-.js": {
+        "sha256": "0e3cfb5fe50d78b91863218eb5ec64274664d7caadb649dbcdd90bc072f1eae3",
+        "size": 2714161
+      },
+      "assets/index-TkninWyM.css": {
+        "sha256": "2187e31861b5a11f0c0db9c8a41fd4ad5644456d37726c611e1904133517c1f8",
+        "size": 456122
+      },
+      "assets/index-eDMzhtIl.css": {
+        "sha256": "64af0a89d2820ca31651c78c93ad5a6ca366d17f5bbd7e34106e6ac4d52ff076",
+        "size": 456191
+      },
+      "assets/index-eIs9VtJx.js": {
+        "sha256": "81293ce3084b5c0403fba40257aa9e7ac9463c6c96cc31ab18024220cda66ee2",
+        "size": 2721740
+      },
+      "assets/index-oN_hIxsK.js": {
+        "sha256": "4e211e273c06db9e7df5f06592a21447ac99861fbc74caa270585b28725f238b",
+        "size": 2711770
+      },
+      "assets/index-qk9RS--_.css": {
+        "sha256": "1f6b27bb4bfd8ed7389d4275f63896ce76cc806c9ec6c3d9d18707fe3cc86483",
+        "size": 456706
+      },
+      "assets/index-ueh4JumU.css": {
+        "sha256": "5b6558f426563ec6ab6173b822f34b0a59a1a1b8b5498e39c4dae4b0c6217565",
+        "size": 447336
+      },
+      "assets/index-x21-ZrW5.css": {
+        "sha256": "dde1288ec1262e38e2622c47cf2d778a783a2dd6292c6402f707d14aa9abcd92",
+        "size": 456393
+      },
+      "index.html": {
+        "sha256": "f877be39b26cc36a6d0d2af398cb4e9c6f5ea100a1a5fd291f3454311fe8175e",
+        "size": 424
+      }
+    }
+  },
+  "onsite": {
+    "public": {
+      "checked_at": "2026-11-24T01:03:32+08:00",
+      "alive": 200,
+      "anonymous_system_health": 403,
+      "assets": {
+        "/cash": {
+          "status": 200,
+          "sha256": "f877be39b26cc36a6d0d2af398cb4e9c6f5ea100a1a5fd291f3454311fe8175e"
+        },
+        "/equity": {
+          "status": 200,
+          "sha256": "f877be39b26cc36a6d0d2af398cb4e9c6f5ea100a1a5fd291f3454311fe8175e"
+        },
+        "/gold": {
+          "status": 200,
+          "sha256": "f877be39b26cc36a6d0d2af398cb4e9c6f5ea100a1a5fd291f3454311fe8175e"
+        },
+        "/bonds": {
+          "status": 200,
+          "sha256": "f877be39b26cc36a6d0d2af398cb4e9c6f5ea100a1a5fd291f3454311fe8175e"
+        },
+        "/overview": {
+          "status": 200,
+          "sha256": "f877be39b26cc36a6d0d2af398cb4e9c6f5ea100a1a5fd291f3454311fe8175e"
+        },
+        "/assets/index-DFroY31h.js": {
+          "status": 200,
+          "sha256": "353eed521fddec621fac0cca585597617e7378c7d622215749e61b9f7b6fa629"
+        },
+        "/assets/index-TkninWyM.css": {
+          "status": 200,
+          "sha256": "2187e31861b5a11f0c0db9c8a41fd4ad5644456d37726c611e1904133517c1f8"
+        }
+      }
+    },
+    "authenticated_read_only_handlers": {
+      "finance": 200,
+      "cash": 200,
+      "equity": 200,
+      "gold": 200,
+      "bond": 200
+    },
+    "next_daily_backup": "Tue 2026-11-24 03:10:00 CST",
+    "account_mutation_smoke_test": "ISOLATED_FIXTURES"
+  },
+  "targeted_tests": {
+    "backend_sealed_release": 61,
+    "frontend_unit": 140,
+    "exact_static_browser": 4,
+    "controller_drain_and_resume": true
+  }
+}

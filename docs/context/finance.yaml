@@ -57,7 +57,7 @@
     {
       "id": "account-plan-removal",
       "status": "IMPLEMENTED",
-      "summary": "现金账户须按最新资料确认为零且未有待核验现金扣款；归档追加终态，保留原余额与校对。基金须为零份额、零成本及无在途，债券须为零面额及零成本。定投删除停止往后的排期及尚未发起的结转，已记账的模拟仍可核验或撤销。月度固定支出已发布，按当前预算项目 ID 操作，保留原支出流水。旧月份按已保存数据展示。现金账户、基金定投和持仓归档保留旧修订，已用原生 PostgreSQL 模拟线上迁移别名，验证升级与事务回滚。线上等待新恢复点。",
+      "summary": "现金账户须按最新资料确认为零且未有待核验现金扣款；归档追加终态，保留原余额与校对。基金须为零份额、零成本及无在途，债券须为零面额及零成本。定投删除停止往后的排期及尚未发起的结转，已记账的模拟仍可核验或撤销。月度固定支出已发布，按当前预算项目 ID 操作，保留原支出流水。旧月份按已保存数据展示。现金账户、基金定投和持仓归档保留旧修订，已用原生 PostgreSQL 模拟线上迁移别名，验证升级与事务回滚。已基于服务器原生加密恢复点发布。现场通过账户迁移和只读处理器核验，写入用例在隔离环境通过。",
       "refs": [
         "backend/pam/accounts/cash.py",
         "backend/pam/accounts/confirmation.py",
@@ -65,7 +65,7 @@
         "backend/pam/accounts/migrations/0021_asset_removal.py",
         "frontend/src/features/cash/ExpenseBudgetEditor.vue",
         "docs/DEVELOPMENT_STATUS.md",
-        "docs/evidence/cash-asset-static-20261123.json"
+        "docs/evidence/account-feature-production-20261123.json"
       ]
     },
     {
