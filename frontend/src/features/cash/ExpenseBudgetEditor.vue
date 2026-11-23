@@ -8,8 +8,8 @@ const props=defineProps<{transport:ReadTransport}>()
 const emit=defineEmits<{saved:[]}>()
 type Item={id:string;name:string;amount:string;expense_event_ids:string[];calibration_event_id:string|null;paid:string}
 type ExpenseItem=ReturnType<typeof expenseItem>
-type PublishedItem=Pick<ExpenseItem,'name'|'amount_minor'>
-type Selection={kind:'add'} | {kind:'edit'|'delete';month:string;item:PublishedItem;id?:string}
+type ListedItem=Pick<ExpenseItem,'id'|'name'|'amount_minor'>
+type Selection={kind:'add'} | {kind:'edit'|'delete';month:string;item:ListedItem}
 type Intent={key:string;body:{base_revision:string|null;base_generation:number;payload:ReturnType<typeof payloadDecoder>}}
 const receipt=shape({id:text,kind:text,date:day,label:nullable(text),amount_minor:readMinor})
 const cache='monthly-expense-budget'
@@ -43,8 +43,8 @@ async function start(action: Selection) {
   showDialog()
   await reading
 }
-function edit(month:string,item:PublishedItem) { return start({kind:'edit',month,item}) }
-function remove(month:string,item:PublishedItem) { return start({kind:'delete',month,item}) }
+function edit(month:string,item:ListedItem) { return start({kind:'edit',month,item}) }
+function remove(month:string,item:ListedItem) { return start({kind:'delete',month,item}) }
 defineExpose({ edit, remove })
 let baseline:ReturnType<typeof payloadDecoder>,base:string|null=null,generation=0
 let currentItems:ExpenseItem[]=[]
@@ -67,13 +67,11 @@ async function load(){
     if(target.kind==='add'){
       item.value={id:crypto.randomUUID(),name:'',amount:'',paid:'0',expense_event_ids:[],calibration_event_id:null}
     }else{
-      const matches=currentItems.filter(i=>(!target.id||i.id===target.id)&&i.name===target.item.name&&
-        BigInt(i.amount_minor)===BigInt(target.item.amount_minor))
-      if(target.month!==month.value||matches.length!==1){
-        message.value='当前版本无法唯一匹配该支出。请返回列表核对。';return
+      const current=currentItems.find(i=>i.id===target.item.id)
+      if(target.month!==month.value||!current||current.name!==target.item.name||
+        BigInt(current.amount_minor)!==BigInt(target.item.amount_minor)){
+        message.value='该支出已变更。请返回列表重新读取。';return
       }
-      const current=matches[0]!
-      selection.value={...target,id:current.id}
       item.value={id:current.id,name:current.name,amount:showMinor(current.amount_minor),paid:showMinor(current.calibrated_paid_minor),
         calibration_event_id:current.calibration_event_id,expense_event_ids:[...current.expense_event_ids]}
     }

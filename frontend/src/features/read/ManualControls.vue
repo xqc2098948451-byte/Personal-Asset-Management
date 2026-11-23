@@ -28,7 +28,7 @@ const pendingReceipts = usePendingReceipts(() => props.module, () => props.asses
 function recorded(receipt: FactReceipt) { rememberReceipt(receipt, openingEpoch) }
 function start(action?: ManualAction, id?: string, resume = false) {
   error.value = ''
-  if (props.contextual && !resume && (id || action?.kind === 'dca-remove' || (props.module === 'cash' && action?.kind === 'holding-add'))) {
+  if (props.contextual && !resume && (id || action?.kind === 'dca-remove')) {
     asOf.value = chinaToday()
     period.value = asOf.value.slice(0, 7)
   }
@@ -68,7 +68,16 @@ function changePeriod(value: string) {
   asOf.value = value === chinaToday().slice(0, 7) ? chinaToday() : `${value}-01`
 }
 defineExpose({
-  addHolding: () => start({ kind: 'holding-add' }),
+  addHolding: () => {
+    if (props.contextual && props.module === 'cash') {
+      const unfinished = [...draftMemory].find(([key, value]) => key.startsWith('manual:cash:')
+        && (value as { pending?: unknown })?.pending)
+      const today = chinaToday()
+      period.value = unfinished?.[0].split(':')[2] ?? today.slice(0, 7)
+      asOf.value = period.value === today.slice(0, 7) ? today : period.value + '-01'
+    }
+    start({ kind: 'holding-add' })
+  },
   editHolding: (id: string) => start({ kind: 'holding-edit', holdingId: id }),
   addDca: () => start({ kind: 'dca-add' }),
   editDca: (id: string) => start({ kind: 'dca-edit', holdingId: id }),

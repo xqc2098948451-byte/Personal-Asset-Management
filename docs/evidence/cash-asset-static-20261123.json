@@ -1,0 +1,79 @@
+{
+  "checked_at": "2026-11-23T17:30:29+08:00",
+  "source": "33efb57af41beab2c332b63b801f89f652a654b4",
+  "previous_frontend_source": "e896300363fdb39ce974c8de3323cf0844583830",
+  "static_release": "ui-quality-0e2729c7fdf9f769",
+  "plan_sha256": "41642b0573fbf47d0b24298444f3978ceada3f5565f18b1c5e84304a7da374ec",
+  "stage_sha256": "9bf363152df12db3bd6f70d5beecbb4e32edd3bbc51847ecaf7477478027943a",
+  "static_payload_sha256": "db6f795ffdc3f9179d1b4dc3b239a2d498f018b7a8510afcc34640c483c0d12a",
+  "independent_inventory_sha256": "eff28c64ab7b6b053dee6ab3f27e5f8d2ba094074702ade17c9825c8f6631332",
+  "controller_apply_sha256": "966effab9631214a529abe6399e20434559709a4c6e93c0e91ae94b2ccf37e23",
+  "backend_role_manifests": {
+    "backup": "7be145ce65333a37b65330b09a6b3824510d4d3266a7c8ed6d24cbc21769a2d7",
+    "backup_dependency": "a092d2c2b0948b9a62181f745d6484ad1f06a6a194eda83fbee0ac46ddd9c48e",
+    "backup_finish": "f32474013ca9c32f6063aac389bd592d9e74aacbb43123fddab92fa9d637c250",
+    "display_snapshots": "85e07f7a8574acff5c3af9a712c282e3b025876e7b7274cec9006c0bf588c84e",
+    "intraday_reference": "31b105f8c6b47a9b0ebed58a1ea81c093df06d0df26ac64b53430c18ec2f5799",
+    "monitor": "4eb24d468cbb671ad101590f23219c87b7fb57e088a85d62d5517e6face4ccb1",
+    "scheduler": "f43fff26bcd01fad4eeee2a59fbf355b4ef97fd7aa57fa8a4fb44d7f9fb98921",
+    "web": "713121a283fad8cb7574cd5510058b78bc57f35cb2cd552f1ab5edf784f5c499"
+  },
+  "changed_configuration": [
+    "Caddyfile"
+  ],
+  "checks": {
+    "vitest": 78,
+    "exact_package_chromium": 3,
+    "independent_review": "PASS",
+    "isolated_browser_fixtures": true,
+    "public": {
+      "checked_at": "2026-11-23T17:30:29+08:00",
+      "alive": 200,
+      "anonymous_system_health": 403,
+      "assets": {
+        "/cash": {
+          "status": 200,
+          "sha256": "a8099e9804c50cbcb6736f630b0deda9796066ea3a9478e066c31e877b94ef81"
+        },
+        "/equity": {
+          "status": 200,
+          "sha256": "a8099e9804c50cbcb6736f630b0deda9796066ea3a9478e066c31e877b94ef81"
+        },
+        "/gold": {
+          "status": 200,
+          "sha256": "a8099e9804c50cbcb6736f630b0deda9796066ea3a9478e066c31e877b94ef81"
+        },
+        "/bonds": {
+          "status": 200,
+          "sha256": "a8099e9804c50cbcb6736f630b0deda9796066ea3a9478e066c31e877b94ef81"
+        },
+        "/overview": {
+          "status": 200,
+          "sha256": "a8099e9804c50cbcb6736f630b0deda9796066ea3a9478e066c31e877b94ef81"
+        },
+        "/assets/index-BF1I1yHW.js": {
+          "status": 200,
+          "sha256": "2dfb03589e0972332b00bfffdae04c84965a211e10f72ae5aa8b43d38288d1c4"
+        },
+        "/assets/index-QetVTRxW.css": {
+          "status": 200,
+          "sha256": "ec5fa012097ed81be5697c94b67452c50b0f29ad738425e0d3868158d47f48b9"
+        }
+      }
+    },
+    "owner_read_statuses": {
+      "/api/v1/finance/state/": 200,
+      "/api/v1/manual-confirmations/context/": 200
+    }
+  },
+  "accounts_latest": "0019_dated_fund_checks",
+  "latest_daily_backup": {
+    "status": "FAILED",
+    "error_category": "SPLIT_FAILURE_STAGING_RETAINED",
+    "started_at": "2026-11-22 19:11:32.495746+00:00"
+  },
+  "latest_verified_encrypted_combined": {
+    "finished_at": "2026-11-13 05:37:36.488018+00:00",
+    "backup__snapshot_at": "2026-11-13 04:52:16.462527+00:00"
+  }
+}
