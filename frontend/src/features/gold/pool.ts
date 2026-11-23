@@ -30,7 +30,7 @@ export function decodeGoldPool(value: unknown): GoldPool {
   return pool
 }
 export type Sort = 'fee' | 'report' | 'common'
-export type Filters = { group: string; share: string; search: string; sort: Sort; direction: 1 | -1; reportMode?: 'absolute' | 'signed' }
+export type Filters = { group: string; sort: Sort; direction: 1 | -1; reportMode?: 'absolute' | 'signed' }
 function compare(a: string, b: string): number {
   const parts = (s: string) => { const [w, f = ''] = s.split('.'); return { w: w!, f } }
   const aa = parts(a), bb = parts(b), scale = Math.max(aa.f.length, bb.f.length)
@@ -40,9 +40,7 @@ function compare(a: string, b: string): number {
 }
 export function selectRows(rows: GoldRow[], f: Filters): GoldRow[] {
   const value = (r: GoldRow) => f.sort === 'fee' ? r.fees?.comprehensive_rate ?? null : r.comparison[f.sort].deviation_pp
-  return rows.filter(r => (f.group === 'all' || r.group === f.group)
-    && (f.share === 'all' || f.share === 'other' && !['A', 'C'].includes(r.share_class) || r.share_class === f.share)
-    && `${r.code} ${r.name} ${r.manager ?? ''}`.toLowerCase().includes(f.search.trim().toLowerCase()))
+  return rows.filter(r => f.group === 'all' || r.group === f.group)
     .sort((a, b) => {
       const av = value(a), bv = value(b)
       if (av === null || bv === null) return av === bv ? a.code.localeCompare(b.code) : av === null ? 1 : -1
