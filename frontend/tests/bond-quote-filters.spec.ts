@@ -13,6 +13,7 @@ test('quotes have local filters, sortable buy YTM and DV01 headers, and ten rows
   const requests: string[] = []
   page.on('request', r => { if (r.url().includes('/api/v1/')) requests.push(r.url()) })
   await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quote }); await page.goto('/bonds')
+  await page.getByRole('tab', { name: '行情', exact: true }).click()
   const rows = page.locator('.quotes-table tbody tr')
   await expect(rows).toHaveCount(10)
   await expect(page.getByRole('heading', { name: '已采集债券资料' })).toHaveCount(0)
@@ -40,7 +41,18 @@ test('quotes have local filters, sortable buy YTM and DV01 headers, and ten rows
     await page.getByRole('group', { name: '债券报价筛选' }).scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath(`bonds-filters-${width}.png`) })
     if (width === 390) {
-      await dv01Header.scrollIntoViewIfNeeded()
+      const scroll = page.getByLabel('债券公开报价', { exact: true })
+      const nameHeader = scroll.getByRole('columnheader', { name: '名称 / 代码' })
+      await expect(nameHeader).toBeVisible()
+      expect(await scroll.evaluate(el => el.scrollWidth)).toBeGreaterThan(await scroll.evaluate(el => el.clientWidth))
+      await expect(page.getByLabel('债券指标排序')).toHaveCount(0)
+      await scroll.evaluate(el => { el.scrollLeft = 0 })
+      await nameHeader.hover()
+      await page.mouse.wheel(1200, 0)
+      await expect(dv01Header).toBeInViewport()
+      await dv01Header.getByRole('button').click()
+      await expect(dv01Header).toHaveAttribute('aria-sort', 'ascending')
+      await expect(rows.first()).toContainText('TEST05')
       await page.screenshot({ path: info.outputPath('bonds-dv01-390.png') })
     }
   }

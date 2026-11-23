@@ -7,7 +7,7 @@ import PurchaseStatusCell from '../read/PurchaseStatusCell.vue'
 import { useResource, problem, type ReadTransport } from '../read/resource'
 import { useAutoRefresh } from '../read/auto-refresh'
 import { sameRun } from '../read/contracts'
-import { label } from '../read/format'
+import { fixedDecimal, label } from '../read/format'
 import { readPool, filterPool } from './pool'
 import { createPoolFeeReader, sortPoolByFee, type FeeOrder } from './fee-sort'
 import { decodeReturns, type Index } from '../fund-returns/contracts'
@@ -73,7 +73,7 @@ async function refresh() {
   if (feePoolKey.value && feePoolKey.value === previousKey) await fees.refresh()
 }
 useAutoRefresh(refresh, () => pool.busy.value || returns.busy.value || fees.busy.value)
-function feeText(code: string) { const rate = currentFees.value?.rates[code]; return rate == null ? '—' : Number(rate).toFixed(2) }
+function feeText(code: string) { const rate = currentFees.value?.rates[code]; return rate == null ? '—' : `${fixedDecimal(rate, 2)} %` }
 function retryFees() { offset.value = 0; return fees.refresh() }
 function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSelectElement).value as ReturnKind) }
 </script>
@@ -95,7 +95,7 @@ function changeKind(event: Event) { emit('update:kind', (event.target as HTMLSel
       <div v-else class="table-scroll" tabindex="0" aria-label="基金池份额"><table class="pool-table unified-pool-table">
         <colgroup><col style="width:30%"><col style="width:18%"><col style="width:17%"><col style="width:17%"><col style="width:18%"></colgroup>
         <thead><tr><th>基金代码 / 基金名称</th><th>管理公司</th>
-          <th class="numeric pool-fee-column" :aria-sort="feeOrder === 'ASC' ? 'ascending' : feeOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按基金运作综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="feeOrder = feeOrder === 'ASC' ? 'DESC' : 'ASC'">基金运作综合费率<span aria-hidden="true">{{ feeOrder === 'ASC' ? '↑' : feeOrder === 'DESC' ? '↓' : '↕' }}</span></button><small>% / 年</small></th>
+          <th class="numeric pool-fee-column" :aria-sort="feeOrder === 'ASC' ? 'ascending' : feeOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="feeOrder = feeOrder === 'ASC' ? 'DESC' : 'ASC'">综合费率（年化）<span aria-hidden="true">{{ feeOrder === 'ASC' ? '↑' : feeOrder === 'DESC' ? '↓' : '↕' }}</span></button></th>
           <th class="numeric pool-return-column" :aria-sort="returnOrder === 'ASC' ? 'ascending' : returnOrder === 'DESC' ? 'descending' : 'none'"><button type="button" class="pool-fee-sort" :aria-label="`按收益偏差${returnOrder === 'ASC' ? '降序' : '升序'}排序`" @click="returnOrder = returnOrder === 'ASC' ? 'DESC' : 'ASC'">收益偏差<span aria-hidden="true">{{ returnOrder === 'ASC' ? '↑' : returnOrder === 'DESC' ? '↓' : '↕' }}</span></button><small>百分点</small></th>
           <th class="purchase-column">当前申购状态 / 限额</th></tr></thead>
         <tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ fundName(row) }}<small>{{ row.share_code }}</small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric pool-fee-column">{{ feeText(row.share_code) }}</td><td class="numeric pool-return-column">{{ percent(returnRows.get(row.share_code)?.deviation_pp ?? null, true) }}<small v-if="returnRows.get(row.share_code)?.reason">{{ reasonText[returnRows.get(row.share_code)!.reason!] ?? '收益输入尚未核实' }}</small></td>

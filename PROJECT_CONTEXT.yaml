@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 81,
-      "summary": "监控仍按 28 项映射各路回执；概要成功下载回执独立于复用的历史原件。",
+      "revision": 82,
+      "summary": "手机端债券行情可横滑并按表头排序；股票和黄金基金池年化费率表头与单位统一。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -569,10 +569,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "9bee44fe4fc01051786431b5cb008a5ac034f2728e9e3ba3b124c08e8e4461ae",
-      "frontend": "9d4b6db88fd4246ed7fdcb0888002e6fa1c91004dc59ab3ebc1e3df9b4fb6e87",
+      "frontend": "5427075052f0b2535c790268017a167daea0101dd727c48aa7d0519df551b135",
       "tooling": "9a6d53a05650df0e00692b83fac430961db54d3903587314ac07bb58553e34d7",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "4584e1ebe0de7b860f5fa54edf7515192c6b0d527a6385cf561586faf6009429"
+      "references": "8396f32590bd7bb1867f344e1fe3d28a3917049c3f6f67bbcd5d3bc98990417c"
     }
   }
 }
