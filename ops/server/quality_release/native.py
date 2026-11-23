@@ -109,6 +109,12 @@ def backup(root, seal, own, dependency, inherited):
         require(Path(trial_v2.__file__).parent == root, 'BACKUP_WRAPPER_ORIGIN')
         require(all(Path(item.__file__).parent == dependency_root / 'backup'
                     for item in (retirement, split_market, split_restore)), 'BACKUP_DEPENDENCY_ORIGIN')
+        status = origin(dependency_root, 'config/trial_backup_status.py', 'config/trial_backup_status.py')
+        daily_completion = getattr(status, 'daily_receipt_completion', None)
+        require(callable(daily_completion)
+                and daily_completion({'status': 'BACKUP_ENCRYPTED_LOCAL_ONLY', 'completed_at': 'daily'}) == 'daily'
+                and daily_completion({'status': 'EXISTING_PAIR_CHECK_ONLY', 'daily_completed_at': 'daily'}) == 'daily',
+                'BACKUP_DAILY_RECEIPT_CONTRACT')
         from django.db import connection, transaction
         from pam.backup.product_summaries import validate_originals
         from pam.market.evidence import BodyStore

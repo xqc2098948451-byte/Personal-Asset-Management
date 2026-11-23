@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 95,
-      "summary": "现场已读回 PostgreSQL 14 GiB 和周检一小时时限，待新加密恢复。",
+      "revision": 96,
+      "summary": "原生加密恢复通过，周检回执缺依赖。发布预检增加接口核对。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -573,9 +573,9 @@
     "fingerprints_lf_sha256": {
       "backend": "cd5ed463f4d6745245df8e05169cd0884dbbf6145a058104410d60e0c0937f53",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
-      "tooling": "79a25161a2e95b73f42fc5fe37c761448ffa487afd8c86d4fcee3ba6b8c5bd1a",
+      "tooling": "d2641a81618993ac290a527ebadcbf6fb72af0e3d3bd3aaf42a9c9bddfd5c8f4",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "679bf03c55e271f6b715a52981cb9151b692e1bdac0c7be92a5bc47c281c517d"
+      "references": "ed8c33e35d6cbf253ed3a459e610dc54887114b9d92b4f0f24c202566b863659"
     }
   }
 }
