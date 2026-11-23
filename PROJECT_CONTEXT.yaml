@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 98,
-      "summary": "247份额公告续按原排期；调度发现旧债券组合口径时重新捕获。",
+      "revision": 99,
+      "summary": "第160代自然估值已发布债券组合新口径。247份额公告沿用原排期。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -84,7 +84,7 @@
           "docs/evidence/natural-collection-close-20261118.json",
           "docs/evidence/runtime-isolation-release-20261112.json",
           "docs/evidence/collection-diagnostics-20261112.json",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json",
+          "docs/evidence/fund-filters-bond-risk-20261123.json",
           "docs/evidence/financial-closure-20261108.json",
           "docs/evidence/financial-release-20261108.json",
           "docs/audits/DATA-QUALITY-20261108.md",
@@ -144,8 +144,8 @@
     },
     {
       "id": "finance",
-      "revision": 30,
-      "summary": "债券新组合估值按同日全覆盖、等效年复利计算收益率和久期，旧估值保留原复算规则。",
+      "revision": 31,
+      "summary": "债券同日组合按等效年复利估值，久期与YTM已现场评估。旧估值按原规则复算。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -167,12 +167,12 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-21",
+        "as_of": "2026-11-23",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/dividend-fee-parser-release-20261117.json",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/evidence/asset-screens-20261121.json"
+          "docs/evidence/fund-filters-bond-risk-20261123.json"
         ]
       }
     },
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 73,
-      "summary": "四类基金池合并申购筛选，黄金移除份额类别和搜索；债券风险贡献对齐组合口径。",
+      "revision": 74,
+      "summary": "四类基金池单一申购筛选及债券组合指标已按真实页面核对。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -246,7 +246,7 @@
         "as_of": "2026-11-23",
         "refs": [
           "frontend/src/features/manual/entry-components.spec.ts",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json",
+          "docs/evidence/fund-filters-bond-risk-20261123.json",
           "docs/evidence/display-snapshots-20261111.json",
           "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
           "docs/evidence/postgresql-connection-budget-20261114.json",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 77,
-      "summary": "基金池筛选静态发布已登记；债券组合变更沿用备份读端先行的增量发布。",
+      "revision": 78,
+      "summary": "已登记筛选静态、债券备份读端和服务发布。现役版本与封签一致。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -296,7 +296,7 @@
         "as_of": "2026-11-23",
         "refs": [
           "docs/evidence/abc-dividend-repair-20261109.json",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json",
+          "docs/evidence/fund-filters-bond-risk-20261123.json",
           "docs/evidence/display-snapshots-20261111.json",
           "docs/evidence/manager-company-release-20261111.json",
           "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
@@ -570,9 +570,9 @@
     "fingerprints_lf_sha256": {
       "backend": "05f659421b1e2dafdad6bed42d7892ef231527b347612b06755b7b1ff188dbda",
       "frontend": "3795c1c6b2ba7bb44763a97b320f0bcc2b6ea3237c415d27a28ba97b117d8934",
-      "tooling": "a09fc427783f89d2ef3300e3869f6a0ba3baf14cf45593fa63df773d3a46bd12",
+      "tooling": "9291b7167887e277bf99fccfa44174f5ac5fff21d923d4297bb7e1aee8ad8f75",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "be90d20939920860591e4c4389ec343d50ac1be592ba35c0f427d777bdf6df7b"
+      "references": "5f89924aef0c7831510445863e4dc049efec81a61157eea9db85bf69e4f4b79f"
     }
   }
 }
