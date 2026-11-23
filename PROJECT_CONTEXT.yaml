@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 111,
-      "summary": "基金资料复用与原排期已上线。账户守卫改动经隔离升级复核。",
+      "revision": 112,
+      "summary": "基金资料复用照原排期。账户迁移后调度与监控角色已回读。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -77,7 +77,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-23",
+        "as_of": "2026-11-24",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/dividend-archive-report-release-20261122.json",
@@ -113,8 +113,8 @@
     },
     {
       "id": "holdings",
-      "revision": 25,
-      "summary": "股金校对卡已撤下。股债金清仓迁移链已复验，线上待新恢复点。",
+      "revision": 26,
+      "summary": "股债金清仓净到账转入个人现金账户，旧清仓持仓可归档，已发布。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -134,18 +134,18 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-23",
+        "as_of": "2026-11-24",
         "refs": [
           "backend/tests/database/test_fund_confirmation.py",
           "docs/evidence/product-experience-repair-20261109.json",
-          "docs/DEVELOPMENT_STATUS.md"
+          "docs/evidence/account-feature-production-20261123.json"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 33,
-      "summary": "财务日期纠错与清仓守卫通过原生升级、回滚和历史回放，现场待发布。",
+      "revision": 34,
+      "summary": "财务日期纠错和清仓守卫已发布，691 项守卫现场核验。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -167,7 +167,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-23",
+        "as_of": "2026-11-24",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/dividend-fee-parser-release-20261117.json",
@@ -178,8 +178,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 22,
-      "summary": "固定支出按当前项目 ID 操作。归档和清仓迁移经隔离原生核验。",
+      "revision": 23,
+      "summary": "零余额现金账户归档和逐项固定支出已发布。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -199,7 +199,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-23",
+        "as_of": "2026-11-24",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 87,
-      "summary": "现金展示已发布。账户原地升级和监控守卫已在隔离库复核，归档与清仓待迁移。",
+      "revision": 88,
+      "summary": "归档、定投删除和清仓入账已上线，公网资源与只读接口通过。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -244,7 +244,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-23",
+        "as_of": "2026-11-24",
         "refs": [
           "frontend/src/features/manual/entry-components.spec.ts",
           "docs/evidence/fund-filters-bond-risk-20261123.json",
@@ -256,15 +256,15 @@
           "docs/evidence/monitor-screen-20261121.json",
           "docs/evidence/nine-pages-v12-20261121.json",
           "docs/evidence/monitor-guide-20261121.json",
-          "docs/DEVELOPMENT_STATUS.md",
+          "docs/evidence/account-feature-production-20261123.json",
           "docs/evidence/cash-asset-static-20261123.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 97,
-      "summary": "服务器原生加密恢复和正式周检回执已核验，调度恢复。",
+      "revision": 98,
+      "summary": "原生加密恢复已核验，迁移后八角色已登记，等待下一轮日备。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -296,7 +296,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-23",
+        "as_of": "2026-11-24",
         "refs": [
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/fund-filters-bond-risk-20261123.json",
@@ -318,8 +318,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 57,
-      "summary": "发布暂存同步周检时限，角色账本核对迁移指纹。",
+      "revision": 58,
+      "summary": "登记账户 0021 与静态站，更新停写和恢复顺序。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -341,7 +341,7 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-23",
+        "as_of": "2026-11-24",
         "refs": [
           "docs/context/finance.yaml",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
@@ -437,7 +437,7 @@
     {
       "id": "postgresql-migration",
       "status": "PARTIAL",
-      "summary": "连接限制及短事务已上线。日包恢复及红利发布整改待现场自然验证。",
+      "summary": "账户 0021 已发布并现场核对。迁移后的日备按原排期等待回执。",
       "refs": [
         "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
         "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
@@ -573,9 +573,9 @@
     "fingerprints_lf_sha256": {
       "backend": "cd5ed463f4d6745245df8e05169cd0884dbbf6145a058104410d60e0c0937f53",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
-      "tooling": "b7da063b3ef87495c34514c7f79bf5a23963287cbd5b1b72878ea8359ba4dea1",
+      "tooling": "11b355d5d608289522cc2b7f8c2a483accfb2414c4d3c9787b192facca1aee39",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "659e0c9a1b01e103492192282829e67ede109ccc1176a35386f4c54c0a302b43"
+      "references": "ead62bb04f5299096154f87cef5c539c507c4b90f6189e0a96f8b9e76b677fc0"
     }
   }
 }
