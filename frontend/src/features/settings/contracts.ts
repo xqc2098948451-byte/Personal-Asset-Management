@@ -68,6 +68,12 @@ const today = shape({ date: day, evaluated_at: timestamp,
   window_start: nullable(timestamp), window_end: nullable(timestamp), next_start: nullable(timestamp),
   continuing: bool, reason: nullable(category), unresolved: optional(shape({
     scheduled_slot: timestamp, checked_at: nullable(timestamp), reason: nullable(category), recovery_status: optional(oneOf('UNKNOWN')) })) })
+const collectionCheck = {
+  lane: identity, name: text, round_checked: optional(integer), round_expected: optional(integer),
+  status: oneOf('PENDING','RUNNING','CHANGED','UNCHANGED','FAILED','UNKNOWN'),
+  scheduled_slot: nullable(timestamp), next_slot: nullable(timestamp),
+  checked_at: nullable(timestamp), business_date: nullable(day), reason: nullable(category), today: optional(today),
+}
 export const healthData = shape({
   runtime_observation: optional(shape({ status: oneOf('HEALTHY', 'UNKNOWN', 'DEGRADED', 'STOP_REQUIRED'), reason: nullable(category),
     sampled_at: nullable(timestamp), max_age_seconds: integer, stop_requested: nullable(bool),
@@ -83,11 +89,9 @@ export const healthData = shape({
     schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) }),
   scheduler: shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
     observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer }),
-  collectors: shape({ lanes: optional(list(shape({ lane: identity, name: text,
+  collectors: shape({ lanes: optional(list(shape({ ...collectionCheck,
     frequency: optional(oneOf('INTRADAY','DAILY','WEEKLY','MONTHLY','REPORT')), groups: optional(list(identity)),
-    round_checked: optional(integer), round_expected: optional(integer),
-    status: oneOf('PENDING','RUNNING','CHANGED','UNCHANGED','FAILED','UNKNOWN'), scheduled_slot: nullable(timestamp), next_slot: nullable(timestamp),
-    checked_at: nullable(timestamp), business_date: nullable(day), reason: nullable(category), today: optional(today) }))),
+    source_checks: optional(list(shape(collectionCheck))) }))),
     weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection), jobs: list(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
     last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
     error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) })),

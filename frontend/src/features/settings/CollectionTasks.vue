@@ -6,6 +6,7 @@ import CurveEvidence from './CurveEvidence.vue'
 import { laneWindow } from './today'
 
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
+type Check = NonNullable<Lane['source_checks']>[number]
 const props = defineProps<{ lanes: Lane[]; historical?: boolean; collectors?: Health['collectors'] }>()
 const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金', DIVIDEND: 'A 股红利基金', GOLD: '黄金基金' }
 const cadences = {
@@ -30,6 +31,7 @@ const sourceNames: Record<string, string> = {
 }
 const fundDisclosure = /^(fund|dividend|gold)-(metadata|nav|fees|announcements)(-|$)/
 function sourceLabel(lane: Lane) {
+  if (lane.source_checks && (lane.lane === 'dividend-nav' || lane.lane === 'gold-nav')) return sourceNames['fund-nav']
   if (lane.lane.startsWith('fund-nav-')) return sourceNames['fund-nav']
   return sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : '')
 }
@@ -43,7 +45,7 @@ function cadence(lane: Lane): keyof typeof cadences {
 }
 const group = ref(''), frequency = ref(''), term = ref(''), status = ref('')
 const statuses = ['异常', '已发布', '未变化', '未到期', '月度完成']
-function laneStatus(lane: Lane) {
+function laneStatus(lane: Check) {
   if (lane.today?.status === 'DISABLED' || lane.today?.phase === 'DISABLED') return '已停用'
   if (lane.status === 'FAILED' || lane.today?.status === 'FAILED' || lane.today?.status === 'OVERDUE') return '异常'
   if (lane.today?.unresolved?.recovery_status === 'UNKNOWN') return '待核验'
@@ -67,14 +69,14 @@ const sections = computed(() => Object.entries(cadences).map(([key, [label, rule
 })).filter(section => section.rows.length))
 const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', FAILED: '检查失败', UNKNOWN: '状态待核验' }
 const sourceIds: Record<string, string> = { 'fund-nav': 'SOURCE01', 'fund-metadata': 'SOURCE02', 'fund-announcements': 'SOURCE04', 'abc-bond': 'SOURCE05' }
-function receipt(lane: Lane) {
+function receipt(lane: Check) {
   // Source-wide totals cannot be attributed to a subgroup or a different check.
   if (!lane.checked_at) return
   const checkedAt = Date.parse(lane.checked_at)
   return props.collectors?.confirmed_collection?.sources.find(source =>
     source.source_id === sourceIds[lane.lane] && source.checked_at && checkedAt === Date.parse(source.checked_at))
 }
-function output(lane: Lane) {
+function output(lane: Check) {
   if (lane.reason === 'FUND_GROUP_NO_FEE_ATTEMPT') return '本轮未安排份额复核'
   if (lane.reason === 'NO_ACTIVE_NAV_TARGETS' || lane.reason === 'NAV_MARKET_CLOSED') return '本轮无需采集'
   if (lane.reason === 'SOURCE_BUDGET_UNAVAILABLE') return '本轮按限额跳过'
@@ -137,16 +139,22 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
         <p class="schedule">{{ cadences[cadence(selected)].join(' · ') }}</p>
         <p v-if="historical" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
-        <p class="result-hint" :data-failed="laneStatus(selected) === '异常'">{{ output(selected) }}<template v-if="selected.reason"> · {{ operationalReason(selected.reason) }}</template></p>
-        <dl class="task-facts">
-          <dt>计划窗口</dt><dd>{{ laneWindow(selected) }}<small v-if="selected.today?.window_start">{{ when(selected.today.window_start) }} 至 {{ when(selected.today.window_end) }}</small></dd>
-          <dt>最近实际检查</dt><dd>{{ when(selected.checked_at) }}</dd>
-          <template v-if="selectedReceipt && selectedReceipt.counts"><dt>请求 / 收到</dt><dd>{{ selectedReceipt.counts.requested }} / {{ selectedReceipt.counts.received }}</dd></template>
-          <dt>数据日期</dt><dd>{{ selected.business_date ?? '未提供' }}</dd>
-          <template v-if="selected.lane === 'yield-curve' && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
-          <dt>下一计划</dt><dd>{{ when(selected.today?.next_start ?? selected.next_slot) }}</dd>
-          <template v-if="selected.today?.unresolved"><dt>未恢复记录</dt><dd>{{ when(selected.today.unresolved.checked_at ?? selected.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(selected.today.unresolved.reason) }}</small></dd></template>
-        </dl>
+        <section v-for="check in selected.source_checks ?? [selected]" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
+          <div v-if="selected.source_checks" class="check-heading">
+            <h3>{{ check.name }}</h3>
+            <span class="outcome" :data-outcome="laneStatus(check)">{{ laneStatus(check) }}</span>
+          </div>
+          <p class="result-hint" :data-failed="laneStatus(check) === '异常'">{{ output(check) }}<template v-if="check.reason"> · {{ operationalReason(check.reason) }}</template></p>
+          <dl class="task-facts">
+            <dt>计划窗口</dt><dd>{{ laneWindow(check) }}<small v-if="check.today?.window_start">{{ when(check.today.window_start) }} 至 {{ when(check.today.window_end) }}</small></dd>
+            <dt>最近实际检查</dt><dd>{{ when(check.checked_at) }}</dd>
+            <template v-if="selectedReceipt && selectedReceipt.counts"><dt>请求 / 收到</dt><dd>{{ selectedReceipt.counts.requested }} / {{ selectedReceipt.counts.received }}</dd></template>
+            <dt>数据日期</dt><dd>{{ check.business_date ?? '未提供' }}</dd>
+            <template v-if="check.lane === 'yield-curve' && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
+            <dt>下一计划</dt><dd>{{ when(check.today?.next_start ?? check.next_slot) }}</dd>
+            <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ when(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
+          </dl>
+        </section>
         <CurveEvidence v-if="selected.lane === 'yield-curve'" :curve="collectors?.weighted_yield" />
       </template>
       <slot name="calendar-details" :active="selected?.lane === 'calendar'" />
@@ -194,6 +202,9 @@ dialog::backdrop { background: rgb(36 39 36 / 28%); }
 .schedule, .snapshot-note { margin: 11px 0 0; color: var(--pam-muted); font-size: 12px; }
 .result-hint { margin: 15px 0 0; padding: 12px 13px; border-radius: 6px; background: var(--pam-inset); color: var(--pam-accent); font-size: 13px; }
 .result-hint[data-failed=true] { color: var(--pam-danger); background: #f4eeeb; }
+.source-check { margin-top: 22px; }
+.source-check h3 { margin: 0; font-size: 14px; }
+.check-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .task-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); margin: 22px 0 0; font-size: 13px; }
 .task-facts dt, .task-facts dd { border-top: 1px solid var(--pam-border); padding: 12px 0; }
 .task-facts dt { font-weight: 600; padding-right: 14px; }.task-facts dd { margin: 0; text-align: right; }
