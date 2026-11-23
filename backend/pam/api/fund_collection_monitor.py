@@ -1,0 +1,247 @@
+"""Attribute collection evidence to the fund group it actually covers."""
+from datetime import datetime
+
+from django.db.models import Q
+
+from pam.jobs.models import JobBatch, SystemSetting
+from pam.market.fund_return_contracts import INDEX_TICKERS, share_scope
+
+from .collection_day_health import day_state
+
+
+GROUP_NAMES = {'SP500': '标普500', 'NASDAQ100': '纳指100'}
+FREQUENCIES = {'fund-nav': 'DAILY', 'fund-metadata': 'WEEKLY', 'fund-fees': 'MONTHLY',
+               'fund-returns': 'REPORT', 'fund-announcements': 'DAILY'}
+SOURCE_SKIPS = frozenset(('SOURCE_BUDGET_UNAVAILABLE', 'NO_ACTIVE_NAV_TARGETS', 'NAV_MARKET_CLOSED'))
+ROLLING_PENDING = frozenset(('PURCHASE_MONITOR_NOT_YET_CHECKED', 'PURCHASE_MONITOR_IN_PROGRESS'))
+
+
+def _window(row, definition, scheduled, at):
+    if scheduled is not None and scheduled.status == 'FAILED':
+        scheduled = None
+    today = day_state(row, at=at, enabled=getattr(definition, 'enabled', None),
+                      start_at=getattr(definition, 'start_at', None), run=scheduled)
+    if row['scheduled_slot'] and row['scheduled_slot'] == today['window_start'] and row['reason'] in SOURCE_SKIPS:
+        today.update(status='NOT_DUE', reason=row['reason'])
+    elif today['status'] == 'OVERDUE' and row['reason'] in ROLLING_PENDING:
+        today.update(status='NOT_DUE', reason=row['reason'])
+    elif (today['phase'] in ('WITHIN', 'BETWEEN', 'AFTER') and
+            (today['status'] == 'COMPLETED' or row['scheduled_slot'] == today['window_start']) and
+            row['status'] in ('PENDING', 'UNKNOWN') and row['reason'] and
+            row['reason'] not in ROLLING_PENDING and
+            getattr(scheduled, 'status', None) not in ('RUNNING', 'QUEUED')):
+        today.update(status='UNKNOWN', reason=row['reason'])
+    return today
+
+
+def _receipt(report, codes, run):
+    if not report or report['run_id'] != str(run.pk):
+        return {}
+    if report.get('status') == 'SKIPPED' and report['reason'] in SOURCE_SKIPS:
+        return dict(status='UNCHANGED', reason=report['reason'])
+    items = [item for item in report.get('items', ()) if item['code'] in codes]
+    if not items:
+        return {}
+    failed = next((item for item in items if item['status'] == 'FAILED'), None)
+    accepted = [item for item in items if item['status'] in ('PUBLISHED', 'UNCHANGED_RECONFIRMED')]
+    status = ('FAILED' if failed else
+              'PENDING' if len(accepted) < len(codes) else
+              'CHANGED' if any(item['status'] == 'PUBLISHED' for item in accepted) else 'UNCHANGED')
+    return dict(status=status, reason=(failed['reason'] if failed else
+                'FUND_GROUP_COVERAGE_INCOMPLETE' if status == 'PENDING' else None),
+                checked_at=report['checked_at'], business_date=max(
+                    (item['business_date'] for item in accepted if item['business_date']), default=None),
+                round_checked=len(items), round_expected=len(codes))
+
+
+def _nav_state(run, report, codes, frozen):
+    if frozen and frozen['slot'] == run.scheduled_slot.isoformat():
+        targets = codes.intersection(frozen['codes'])
+        fact = _receipt(report, targets, run)
+        if codes.intersection(frozen['unknown']) and fact.get('status') != 'FAILED':
+            return {**fact, 'status': 'PENDING', 'reason': 'NAV_CALENDAR_UNKNOWN'}
+        if run.status == 'SUCCEEDED' and not targets:
+            reason = 'NAV_MARKET_CLOSED' if codes.intersection(frozen['closed']) else 'NO_ACTIVE_NAV_TARGETS'
+            return dict(status='UNCHANGED', reason=reason)
+        return fact
+    # The freeze belongs to the latest slot only. A partial archived
+    # receipt can supply dates and failures, but cannot prove coverage.
+    fact = _receipt(report, codes, run)
+    for key in ('round_checked', 'round_expected'):
+        fact.pop(key, None)
+    if fact and fact['status'] != 'FAILED' and fact['reason'] not in SOURCE_SKIPS:
+        fact.update(status='PENDING', reason='FUND_GROUP_NAV_DEMAND_UNAVAILABLE')
+    return fact
+
+
+def _fee_state(run, codes, at, items):
+    from pam.market.fund_product_summary_models import FundProductSummaryResult
+    from pam.market.fund_data_status import outcome_health
+    from pam.market import fee_monthly_policy as monthly
+
+    results = list(FundProductSummaryResult.objects.filter(
+        attempt__slot_at=run.scheduled_slot, attempt__code__in=codes, completed_at__lte=at
+    ).order_by('-completed_at', '-id').values('status', 'reason', 'completed_at', 'snapshot__payload__publication_date'))
+    scoped = [item for item in items if item['code'] in codes]
+    failures = [item for item in scoped if item['status'] == 'DEGRADED' and item['last_attempt_at']]
+    if failures:
+        failed = max(failures, key=lambda item: item['last_attempt_at'])
+        return dict(status='FAILED', reason=failed['reason'], checked_at=failed['last_attempt_at'])
+    facts = {}
+    if results:
+        facts = dict(**outcome_health(results), checked_at=results[0]['completed_at'],
+                     business_date=max((item['snapshot__payload__publication_date'] for item in results
+                                        if item['snapshot__payload__publication_date']), default=None))
+    if facts.get('status') == 'FAILED':
+        return facts
+    if scoped and len(scoped) == len(codes) and all(item['status'] == 'HEALTHY' for item in scoped):
+        facts.setdefault('status', 'UNCHANGED')
+        if monthly.active(at):
+            facts['verified_fee_month'] = at.astimezone(monthly.SHANGHAI).strftime('%Y-%m')
+    elif any(item['status'] != 'HEALTHY' and item['reason'] != 'EID_SUMMARY_MONTHLY_CHECK_PENDING' for item in scoped):
+        facts.update(status='PENDING', reason='EID_PRODUCT_SUMMARY_COVERAGE_INCOMPLETE')
+    elif not facts and scoped and run.status == 'SUCCEEDED' and JobBatch.objects.filter(
+            run=run, batch_key='official-product-summary-daily', checkpoint__source='EID_PRODUCT_SUMMARIES').exists():
+        facts.update(status='UNCHANGED', reason='FUND_GROUP_NO_FEE_ATTEMPT')
+    return facts
+
+
+def _return_state(group, run, shares, at):
+    from pam.market.fund_return_collection import target_periods
+    from pam.market.fund_return_models import FundReturnComparison, FundReturnResult
+
+    ticker = INDEX_TICKERS[group]
+    identities = {item['parent_code'] for item in shares.values()} | {ticker}
+    # Domestic parser receipts name the exact parent. US providers are
+    # benchmark-specific. Regulator fetch digests without identity stay shared.
+    root = Q(attempt__request_key__regex=r'^eid\.csrc\.gov\.cn/parse/(' + '|'.join(sorted(identities)) + ')/')
+    provider = r'^(workplace\.vanguard\.com|personal1\.vanguard\.com)/' if group == 'SP500' else r'^(www\.invesco\.com|dng-api\.invesco\.com)/'
+    results = list(FundReturnResult.objects.filter(root | Q(attempt__request_key__regex=provider),
+        attempt__slot_at=run.scheduled_slot, completed_at__lte=at).order_by('-completed_at', '-id')
+        .values('status', 'reason', 'completed_at'))
+    failed = next((item for item in results if item['status'] == 'FAILED'), None)
+    periods = target_periods(run.scheduled_slot)
+    snapshots = FundReturnComparison.objects.filter(index=group, observed_at__lte=at).order_by('-observed_at', '-id')
+    facts = [item for period in periods if (item := snapshots.filter(period=period).first())]
+    day = max((item.payload['bounds']['end'] for item in facts
+               if any(row['deviation_pp'] is not None for row in item.payload['rows'])), default=None)
+    published = max((item.observed_at for item in facts if run.started_at <= item.observed_at <= (run.finished_at or at)),
+                    default=None)
+    if failed:
+        return dict(status='FAILED', reason=failed['reason'], checked_at=failed['completed_at'], business_date=day)
+    if not facts:
+        return {}
+    complete = len(facts) == len(periods) and all(row['status'] != 'PENDING' or row['reason'] == 'REPORT_PERIOD_NOT_COVERED'
+        for item in facts for row in item.payload['rows'])
+    checked = max(filter(None, (published, results[0]['completed_at'] if results else None)), default=None)
+    if run.status != 'SUCCEEDED' or not checked:
+        return dict(status='PENDING', reason='FUND_GROUP_RECEIPT_UNAVAILABLE', business_date=day, checked_at=checked)
+    return dict(status=('CHANGED' if published else 'UNCHANGED') if complete else 'PENDING',
+                reason=None if complete else 'FUND_GROUP_RETURN_COVERAGE_INCOMPLETE', business_date=day, checked_at=checked)
+
+
+def index_rows(base, definition, run, scheduled, reports, at, fee_items):
+    lane = base['lane']
+    frozen = receipts = current = None
+    if lane == 'fund-nav' and run:
+        frozen = SystemSetting.objects.filter(pk='scheduled-nav-union-v1').values_list('value', flat=True).first()
+    if lane == 'fund-announcements':
+        from pam.market.announcement_checks import for_run, group_state, latest
+        current, receipts = for_run(run, at), latest(at)
+    rows = []
+    groups = [(group, name + base['name'], share_scope(group)) for group, name in GROUP_NAMES.items()]
+    if lane in ('fund-nav', 'fund-fees'):
+        from pam.market.dividend_live_nav import OVERLAP, catalog as dividend_catalog
+        from pam.market.gold_nav import new_codes, catalog as gold_catalog
+
+        suffix = '净值补充' if lane == 'fund-nav' else '交易费率补充'
+        dividend_shares = dividend_catalog()['shares']
+        gold_new_codes = set(new_codes())
+        groups.extend((
+            ('DIVIDEND', '红利基金' + suffix, {code: dividend_shares[code] for code in OVERLAP}),
+            ('GOLD', '黄金基金' + suffix, {code: item for code, item in gold_catalog()['shares'].items()
+                                     if code not in gold_new_codes}),
+        ))
+    for group, name, shares in groups:
+        codes = set(shares)
+        row = {**base}
+        if receipts is not None:
+            row.update(group_state(group, receipts, at), round_checked=len(codes & current.keys()),
+                       round_expected=len(codes))
+        elif run:
+            if lane == 'fund-nav':
+                facts = _nav_state(run, reports.get('SOURCE01'), codes, frozen)
+            elif lane == 'fund-metadata':
+                facts = _receipt(reports.get('SOURCE02'), codes, run)
+            elif lane == 'fund-fees':
+                facts = _fee_state(run, codes, at, fee_items)
+            else:
+                facts = _return_state(group, run, shares, at)
+            row.update(facts or dict(status='PENDING', reason='FUND_GROUP_RECEIPT_UNAVAILABLE'))
+        row['today'] = _window(row, definition, scheduled, at)
+        row.pop('verified_fee_month', None)
+        row.update(lane=f'{lane}-{group}', name=name, groups=[group], frequency=FREQUENCIES[lane])
+        rows.append(row)
+    return rows
+
+
+def additional_notice_rows(base, definition, run, scheduled, at):
+    from pam.market.models import FundDisclosure
+    from pam.market.purchase_monitor_collection import ACTIVATION_KEY, SHANGHAI, checks_state
+    from pam.market.purchase_monitor_scope import universe
+    from pam.market.purchase_monitor_store import SOURCE_PREFIX, PARSER_VERSION
+
+    if not SystemSetting.objects.filter(pk=ACTIVATION_KEY, value=True).exists():
+        return []
+    checks = checks_state()
+    universe_by_parent = universe()
+    included = {parent for parent, entry in universe_by_parent.items() if entry['pool'] in ('DIVIDEND', 'GOLD')}
+    local_day = at.astimezone(SHANGHAI).date().isoformat()
+    pending, source_dates, seen, changed = set(), {}, set(), set()
+    disclosures = FundDisclosure.objects.filter(kind='ANNOUNCEMENT', parent_code__in=included, observed_at__lte=at,
+        source__identifier__startswith=SOURCE_PREFIX, payload__parser_version=PARSER_VERSION
+    ).order_by('parent_code', 'document_id', '-observed_at', '-id')
+    for parent, document, disposition, day, observed in disclosures.values_list(
+            'parent_code', 'document_id', 'payload__disposition', 'payload__source_date', 'observed_at').iterator(chunk_size=500):
+        if (parent, document) in seen or day > local_day:
+            continue
+        seen.add((parent, document))
+        if disposition == 'PENDING':
+            pending.add(parent)
+        elif disposition == 'PARSED':
+            source_dates[parent] = max(day, source_dates.get(parent, day))
+            if run and run.started_at <= observed <= (run.finished_at or at):
+                changed.add(parent)
+    batches = JobBatch.objects.filter(run=run, batch_key__startswith='purchase-monitor-check:',
+        committed_at__lte=at).values_list('batch_key', 'checkpoint') if run else ()
+    completed = {key.removeprefix('purchase-monitor-check:') for key, fact in batches
+                 if fact['status'] in ('CHECKED', 'CHECKED_WITH_PENDING_DOCUMENTS')}
+    rows = []
+    for group, lane, name in (('DIVIDEND', 'dividend-announcements', '红利基金'),
+                               ('GOLD', 'gold-announcements', '黄金基金')):
+        parents = {parent: entry['shares'] for parent, entry in universe_by_parent.items() if entry['pool'] == group}
+        facts = []
+        for parent in parents:
+            fact = checks.get(parent, {})
+            value = fact.get('attempt_at') or fact.get('checked_at')
+            stamp = datetime.fromisoformat(value) if value else None
+            if fact and (stamp is None or stamp <= at):
+                facts.append((fact, stamp))
+        failed, failed_at = max(((fact, stamp) for fact, stamp in facts if fact['status'] == 'CHECK_FAILED'),
+            key=lambda x: x[1] or datetime.min.replace(tzinfo=at.tzinfo), default=(None, None))
+        unresolved = any(fact['status'] == 'CHECKED_WITH_PENDING_DOCUMENTS' for fact, _ in facts) or bool(pending & parents.keys())
+        reviewed = any(fact['status'] in ('CHECKED', 'CHECKED_WITH_PENDING_DOCUMENTS') for fact, _ in facts)
+        reason = (failed['reason'] if failed else
+                  'PURCHASE_MONITOR_DOCUMENTS_PENDING' if unresolved else
+                  'PURCHASE_MONITOR_NOT_YET_CHECKED' if not facts else
+                  'PURCHASE_MONITOR_IN_PROGRESS' if not reviewed else None)
+        status = ('FAILED' if failed else 'PENDING' if reason else 'CHANGED' if changed & parents.keys() else 'UNCHANGED')
+        row = {**base, 'status': status,
+               'reason': reason, 'checked_at': failed_at if failed else max((stamp for _, stamp in facts if stamp), default=None),
+               'business_date': max((source_dates[parent] for parent in parents.keys() & source_dates.keys()), default=None),
+               'round_checked': sum(len(shares) for parent, shares in parents.items() if parent in completed),
+               'round_expected': sum(map(len, parents.values()))}
+        row['today'] = _window(row, definition, scheduled, at)
+        row.update(lane=lane, name=name + base['name'], groups=[group], frequency='DAILY')
+        rows.append(row)
+    return rows

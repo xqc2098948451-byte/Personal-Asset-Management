@@ -263,7 +263,7 @@ def _fee_recovery(lane,terminals,first_fault):
     return None,uncertain
 
 
-def read_lanes(profile,*,reports=None,at=None):
+def read_lanes(profile,*,reports=None,at=None,fee_items=()):
     from pam.jobs import collection_scope
     if not collection_scope.enabled(profile):return None
     from pam.jobs.models import JobDefinition,JobRun
@@ -275,6 +275,7 @@ def read_lanes(profile,*,reports=None,at=None):
     if reports is None:reports=read_collection_reports(profile)if root.exists()else{}
     sources={'fund-nav':'SOURCE01','fund-metadata':'SOURCE02','fund-announcements':'SOURCE04','abc-bond':'SOURCE05'}
     from .collection_day_health import day_state
+    from .fund_collection_monitor import FREQUENCIES, additional_notice_rows, index_rows
     at=at or timezone.now()
     from pam.jobs import weekly_fund_policy as weekly
     rows=[]
@@ -283,25 +284,26 @@ def read_lanes(profile,*,reports=None,at=None):
         run=JobRun.objects.filter(definition=definition,started_at__lte=at).order_by('-started_at','-id').first()if definition else None
         row=dict(lane=lane,name=LABELS[lane],status='PENDING',scheduled_slot=run.scheduled_slot if run else None,
             next_slot=definition.next_slot if definition else None,checked_at=None,business_date=None,reason=None)
+        scheduled=JobRun.objects.filter(definition=definition,scheduled_slot__lte=at).order_by('-scheduled_slot','-id').first() if definition else None
+        if lane == 'fund-announcements':
+            rows.extend(additional_notice_rows(row, definition, run, scheduled, at))
         if weekly.active_at(at):
             if lane in ('dividend-nav','gold-nav'):
                 row['name'] = {'dividend-nav':'红利基金净值','gold-nav':'黄金基金净值'}[lane]
-            if lane == 'fund-announcements':
-                from pam.market.announcement_checks import for_run, group_state, latest, share_scope
-                current = for_run(run,at)
-                receipts = latest(at)
-                for group, name in (('SP500','标普500申购状态、限额及公告'),('NASDAQ100','纳指100申购状态、限额及公告')):
-                    expected = share_scope(group)
-                    grouped = {**row,**group_state(group, receipts, at),
-                               'round_checked':len(expected.keys() & current.keys()), 'round_expected':len(expected)}
-                    window_row = grouped if grouped['round_checked']==len(expected) else {**grouped,'scheduled_slot':None}
-                    grouped['today']=day_state(window_row,at=at,enabled=getattr(definition,'enabled',None),
-                        start_at=getattr(definition,'start_at',None))
-                    if grouped['status'] == 'UNKNOWN' and grouped['today']['phase'] in ('WITHIN','BETWEEN','AFTER'):
-                        grouped['today'].update(status='UNKNOWN',reason=grouped['reason'])
-                    grouped.update(lane=lane+'-'+group,name=name,groups=[group],frequency='DAILY')
-                    rows.append(grouped)
-                continue
+        split = weekly.active_at(at) and lane in FREQUENCIES
+        if split:
+            rows.extend(index_rows(row, definition, run, scheduled, reports, at, fee_items))
+        if run and lane=='fund-nav':
+            from pam.jobs.models import JobBatch
+            gap = JobBatch.objects.filter(run=run,batch_key='scheduled-nav-demand',checkpoint__unmapped__gt=0).first()
+            if gap:
+                issue={**row,'status':'PENDING','reason':'NAV_SOURCE_UNMAPPED','checked_at':gap.committed_at,
+                       'business_date':None,'groups':[]}
+                issue['today']=day_state(issue,at=at,enabled=getattr(definition,'enabled',None),run=scheduled)
+                issue.update(lane='nav-unmapped',name='待绑定净值来源')
+                rows.append(issue)
+        if split:
+            continue
         if run:
             row.update(status={'RUNNING':'RUNNING','FAILED':'FAILED'}.get(run.status,'UNKNOWN'),
                 business_date=run.last_success_data_date,reason=run.error_category or None)
@@ -442,7 +444,6 @@ def read_lanes(profile,*,reports=None,at=None):
                         row.update(status={'NO_RECORDS':'UNCHANGED','UNCHANGED':'UNCHANGED','CHANGED':'CHANGED'}.get(diagnostic['update_state'],'PENDING'),
                             reason=diagnostic['reason'])
                 elif diagnostic['reason']in('SOURCE05_DIAGNOSTIC_INVALID','SOURCE05_NOT_OBSERVED'):row.update(status='UNKNOWN',reason=diagnostic['reason'])
-        scheduled=JobRun.objects.filter(definition=definition,scheduled_slot__lte=at).order_by('-scheduled_slot','-id').first() if definition else None
         unresolved=None
         calendar_no_check = lane=='calendar' and row['reason']=='CALENDAR_NO_CHECK_DUE'
         if run and (calendar_no_check or row['status'] not in ('CHANGED','UNCHANGED')
@@ -491,15 +492,6 @@ def read_lanes(profile,*,reports=None,at=None):
             start_at=getattr(definition,'start_at',None),run=scheduled,unresolved=unresolved)
         row.pop('verified_fee_month',None)
         rows.append(row)
-        if lane=='fund-nav' and run:
-            from pam.jobs.models import JobBatch
-            gap = JobBatch.objects.filter(run=run,batch_key='scheduled-nav-demand',checkpoint__unmapped__gt=0).first()
-            if gap:
-                issue={**row,'status':'PENDING','reason':'NAV_SOURCE_UNMAPPED','checked_at':gap.committed_at,
-                       'business_date':None,'groups':[]}
-                issue['today']=day_state(issue,at=at,enabled=getattr(definition,'enabled',None),run=scheduled)
-                issue.update(lane='nav-unmapped',name='待绑定净值来源')
-                rows.append(issue)
     for lane in REFERENCE_LANES:
         attempt=IntradayReferenceAttempt.objects.filter(feed_key=lane).order_by('-claimed_at').first()
         result=IntradayReferenceResult.objects.filter(attempt=attempt).select_related('snapshot').first()if attempt else None
@@ -522,6 +514,8 @@ def read_lanes(profile,*,reports=None,at=None):
             row['today']=day_state(row,at=at,enabled=intraday_reference_scope.enabled(),unresolved=unresolved)
     for row in rows:
         lane = row['lane']
+        if 'frequency' in row:
+            continue
         if lane in weekly.HOURS and weekly.active_at(at):
             row['frequency'] = 'WEEKLY'
         elif lane.endswith('-fees'):

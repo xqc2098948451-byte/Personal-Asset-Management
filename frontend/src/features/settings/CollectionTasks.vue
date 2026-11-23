@@ -24,10 +24,13 @@ const sourceNames: Record<string, string> = {
   'abc-bond': '中国债券信息网', 'yield-curve': '中国货币网', calendar: '中国货币网、上交所、上金所、NYSE、Nasdaq',
   valuation: '持仓与估值输入', 'fund-nav': '基金管理人 · 证监会基金披露',
   'fund-returns': '证监会基金披露 · Vanguard · Invesco · 外汇局',
-  'dividend-returns': '证监会基金披露 · 中证指数', 'gold-returns': '证监会基金披露 · 上海黄金交易所',
+  'fund-returns-SP500': '证监会基金披露 · Vanguard（VOO） · 国家外汇管理局',
+  'fund-returns-NASDAQ100': '证监会基金披露 · Invesco（QQQM） · 国家外汇管理局',
+  'dividend-returns': '证监会基金披露 · 中证指数 · 华证指数', 'gold-returns': '证监会基金披露 · 上海黄金交易所',
 }
 const fundDisclosure = /^(fund|dividend|gold)-(metadata|nav|fees|announcements)(-|$)/
 function sourceLabel(lane: Lane) {
+  if (lane.lane.startsWith('fund-nav-')) return sourceNames['fund-nav']
   return sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : '')
 }
 function cadence(lane: Lane): keyof typeof cadences {
@@ -72,6 +75,9 @@ function receipt(lane: Lane) {
     source.source_id === sourceIds[lane.lane] && source.checked_at && checkedAt === Date.parse(source.checked_at))
 }
 function output(lane: Lane) {
+  if (lane.reason === 'FUND_GROUP_NO_FEE_ATTEMPT') return '本轮未安排份额复核'
+  if (lane.reason === 'NO_ACTIVE_NAV_TARGETS' || lane.reason === 'NAV_MARKET_CLOSED') return '本轮无需采集'
+  if (lane.reason === 'SOURCE_BUDGET_UNAVAILABLE') return '本轮按限额跳过'
   if (lane.round_expected != null) return `本轮已检查 ${lane.round_checked ?? '—'} / ${lane.round_expected} 份额`
   const report = receipt(lane)
   if (report && report.counts) return `发布 ${report.counts.published} · 失败 ${report.counts.failed}`
