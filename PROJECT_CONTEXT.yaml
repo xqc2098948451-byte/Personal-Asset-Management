@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 104,
-      "summary": "纳斯达克官方公告列表补检一次，随后原时段。近期通用标题补读原文。",
+      "revision": 105,
+      "summary": "纳斯达克官方列表补检一次，恢复原时段。通用标题补读，混合休市公告仍待核验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -568,7 +568,7 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "e27264e3c9c80e652fd52c02a5a77fe8734b76d3a77003195e4d25c42732582c",
+      "backend": "8ee0682c1349dabfd6fb09b1169694e78bd20252336476993edd754af25a69df",
       "frontend": "3795c1c6b2ba7bb44763a97b320f0bcc2b6ea3237c415d27a28ba97b117d8934",
       "tooling": "cde70fd0c9a68d6911f2a51a3bc480703bbbded17cacc216932c02c44f15d3b5",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",

@@ -177,9 +177,12 @@ class CalendarTransport:
                 landing = self._request(client, host, 'GET', NASDAQ_HEADLINES_PAGE, guard)
                 if landing.status != 200 or b'id="curHeadlinesDiv"' not in landing.body:
                     raise ValueError('CALENDAR_NASDAQ_PUBLIC_PAGE')
-                return self._request(client, host, request.method, request.url, guard,
+                result = self._request(client, host, request.method, request.url, guard,
                     headers={'Referer': NASDAQ_HEADLINES_PAGE, 'Origin': 'https://www.nasdaqtrader.com'},
                     json={**request.data, 'id': int(request.data['id'])})
+                if result.status != 200:
+                    raise ValueError('CALENDAR_NASDAQ_LIST_STATUS')
+                return result
             return self._request(client, host, request.method, request.url, guard, headers=headers,
                                  data=request.data if request.method == 'POST' else None)
 

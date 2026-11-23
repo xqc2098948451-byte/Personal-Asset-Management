@@ -50,6 +50,12 @@ _NYSE_REGULAR_CLOSE = re.compile(
     r'(?: \([0-9]{1,2}:[0-9]{2}\s*[ap]\.m\. for eligible options\))? '
     r'(?:Eastern Time(?: \(ET\))?|ET)(?:\.(?:\s|$)|$)', re.I)
 _RELATED = re.compile(r'holiday|mourning|clos(?:e|ed|ure|ing)|reopen|resum|halt|suspend|suspension|trading\s+hours', re.I)
+_NASDAQ_SCOPE = re.compile(r'\b(?:the nasdaq stock market|nasdaq(?: u\.s\.)? (?:cash |stock )?equit(?:y|ies)|'
+                           r'u\.s\. (?:equity|equities) markets?)\b', re.I)
+_POSSIBLE_SESSION_CHANGE = re.compile(
+    r'\b(?:will (?:be closed|close(?: early)?|not open|reopen|stop trading|halt trading|suspend trading)|'
+    r'closed (?:on|from|through)|stop trading|market-wide (?:halt|closure)|'
+    r'(?:regular|core) (?:trading )?(?:hours|session)[^.!?]{0,90}(?:delay|shorten|clos)[a-z]*)\b', re.I)
 _NYSE_HOLIDAYS = (
     "new year's day", 'martin luther king, jr. day', "washington's birthday",
     'good friday', 'memorial day', 'juneteenth national independence day',
@@ -781,6 +787,9 @@ def is_nasdaq_irrelevant_notice(url, body, at):
         number = re.fullmatch(r'id=[A-Z]+(20[0-9]{2})-([0-9]+)', parts.query, re.I)
         heading_number = re.search(r'#(20[0-9]{2})\s*-\s*([0-9]+)\b', title)
         if not number or not heading_number or tuple(map(int, number.groups())) != tuple(map(int, heading_number.groups())):
+            return False
+        # A symbol-specific paragraph must not mask a separate market-wide change.
+        if _NASDAQ_SCOPE.search(article) and _POSSIBLE_SESSION_CHANGE.search(article):
             return False
         return not _relevant_market_notice('nasdaq', title, escape(article))
     except (ValueError, TypeError, UnicodeError, AttributeError, OverflowError):

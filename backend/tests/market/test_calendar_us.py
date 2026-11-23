@@ -171,9 +171,14 @@ def test_nasdaq_generic_headline_keeps_calendar_change_or_mismatched_original_un
                '<div id="MainContainer">{}</div></div>')
     routine = article.format('Reports are now available in a new export format.').encode()
     change = article.format('The Nasdaq Stock Market will be closed on November 9, 2026.').encode()
+    mixed = article.format('The Nasdaq Stock Market will be closed on November 9, 2026. '
+                           'Changes for certain symbols are described below.').encode()
+    early = article.format('All Nasdaq cash equities will stop trading at 1:00 p.m. ET.').encode()
     classifier = api().is_nasdaq_irrelevant_notice
     assert classifier(url, routine, AT)
     assert not classifier(url, change, AT)
+    assert not classifier(url, mixed, AT)
+    assert not classifier(url, early, AT)
     assert not classifier(url.replace('60', '61'), routine, AT)
 
 
