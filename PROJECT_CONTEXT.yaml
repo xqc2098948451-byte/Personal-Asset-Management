@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 101,
-      "summary": "校验已核实的纳斯达克夜盘原文。归档复核不延后在线检查。",
+      "revision": 102,
+      "summary": "纳斯达克夜盘公告归档复核已入库，019172 开放日恢复确认，订阅源 HTTP 400 仍告警。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -84,7 +84,7 @@
           "docs/evidence/natural-collection-close-20261118.json",
           "docs/evidence/runtime-isolation-release-20261112.json",
           "docs/evidence/collection-diagnostics-20261112.json",
-          "docs/evidence/fund-filters-bond-risk-20261123.json",
+          "docs/evidence/nasdaq-calendar-notice-20261123.json",
           "docs/evidence/financial-closure-20261108.json",
           "docs/evidence/financial-release-20261108.json",
           "docs/audits/DATA-QUALITY-20261108.md",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 79,
-      "summary": "纳斯达克日历修复只发布调度角色。备份和历史记录沿用既有格式。",
+      "revision": 80,
+      "summary": "纳斯达克日历修复调度两波已发布，最终第 162 代归档复核成功。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -570,9 +570,9 @@
     "fingerprints_lf_sha256": {
       "backend": "58f65fad097af5c6d992fc8788161bbf8480dfaddac77ec68430cc57a050f608",
       "frontend": "3795c1c6b2ba7bb44763a97b320f0bcc2b6ea3237c415d27a28ba97b117d8934",
-      "tooling": "219de3afb094563ebefbadc1ddf3436528ec8461742aa9d7192be15ff9c69b92",
+      "tooling": "cde70fd0c9a68d6911f2a51a3bc480703bbbded17cacc216932c02c44f15d3b5",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "fd0e6e3438ceefa27cfda1f63af8e2aa968a37db9054299b503682fb53858594"
+      "references": "15c4a35682299bf4bbf5cbd757ef726bbb8c1422252b5ea6e5d3badba3d75887"
     }
   }
 }
