@@ -113,8 +113,8 @@
     },
     {
       "id": "holdings",
-      "revision": 23,
-      "summary": "股债金清仓签名绑定实际净款和现金账户，随后归档原持仓。写端待发布。",
+      "revision": 24,
+      "summary": "股金校对卡已撤下。股债金清仓入账和归档待迁移。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -134,11 +134,11 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-21",
+        "as_of": "2026-11-23",
         "refs": [
           "backend/tests/database/test_fund_confirmation.py",
           "docs/evidence/product-experience-repair-20261109.json",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json"
+          "docs/evidence/cash-asset-static-20261123.json"
         ]
       }
     },
@@ -178,8 +178,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 20,
-      "summary": "收款账户与现金总账在清仓事务中同步入账。迁移待恢复点。",
+      "revision": 21,
+      "summary": "固定支出使用当前项目 ID；现金清仓事务待迁移。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -199,18 +199,18 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-21",
+        "as_of": "2026-11-23",
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/evidence/asset-screens-20261121.json"
+          "docs/evidence/cash-asset-static-20261123.json"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 85,
-      "summary": "标注的重复标题和黄金定投展开已静态发布。账户操作与清仓写端待迁移。",
+      "revision": 86,
+      "summary": "现金添加、按 ID 编辑支出及股金历史卡清理已发布。归档和清仓待迁移。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -257,14 +257,14 @@
           "docs/evidence/nine-pages-v12-20261121.json",
           "docs/evidence/monitor-guide-20261121.json",
           "docs/DEVELOPMENT_STATUS.md",
-          "docs/evidence/asset-cosmetic-static-release-20261123.json"
+          "docs/evidence/cash-asset-static-20261123.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 89,
-      "summary": "0021 的清仓回执绑定现金修订与归档链，兼容旧包。线上新恢复点待补。",
+      "revision": 90,
+      "summary": "静态现金调整已登记。0020/0021 待新加密恢复点。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -312,14 +312,14 @@
           "docs/evidence/ops-repair-20261117.json",
           "docs/evidence/backup-replay-repair-20261118.json",
           "docs/evidence/project-review-remediation-release-20261118.json",
-          "docs/evidence/backup-timeout-20261119.json"
+          "docs/evidence/cash-asset-static-20261123.json"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 53,
-      "summary": "登记清仓会计规则、纯展示发布与数据库发布边界。",
+      "revision": 54,
+      "summary": "登记现金静态发布、现场回读及迁移边界。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -341,12 +341,12 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-21",
+        "as_of": "2026-11-23",
         "refs": [
           "docs/context/finance.yaml",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/evidence/asset-screens-20261121.json"
+          "docs/evidence/cash-asset-static-20261123.json"
         ]
       }
     }
@@ -572,10 +572,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "e95c71340c0d24a7054f5cbeb6ab3efa90dbb34d768fbfb678428ce0fd2c20a7",
-      "frontend": "2894d29889d1a14cb3a9097f00a498f0e09c417f818075fe380878ddef481a03",
-      "tooling": "0e5a76d3f6300a10e0a3854895236d302430283409f550cbc94b68a4f0affdb4",
+      "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
+      "tooling": "bd5b4a41e718a69c8ae78f2deec953cc485d30ddf1f1cc4309e4ec0746ade7b8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "8404da7d0e91b51300b214981fc877d6c157f255325490ab8609ca9658722a34"
+      "references": "cfb0ea335df6bde1711db1ee5618f0bb7322eec4eb25d3b08e21c2e1db981275"
     }
   }
 }

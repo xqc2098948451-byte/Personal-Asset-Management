@@ -531,6 +531,20 @@ describe('shared manual drawer interactions', () => {
     await flushPromises()
     expect(wrapper.get('[role="dialog"]').attributes('aria-label')).toBe(`现金 · 修改${label}`)
   })
+  it('reopens the original cash period after a pending add crosses into a new month', async () => {
+    draftMemory.set('manual:cash:2000-01:holding-add:new', { pending: true })
+    const controls = mount(ManualControls, {
+      props: { module: 'cash', contextual: true, transport: transport('cash') as ManualTransport },
+      global: { stubs: { ManualConfirmationDrawer: true } },
+    })
+    wrappers.push(controls)
+    const drawer = controls.findComponent(ManualConfirmationDrawer)
+    const actions = controls.vm as unknown as { addHolding: () => void }
+    actions.addHolding()
+    await flushPromises()
+    expect(drawer.props('period')).toBe('2000-01')
+    expect(drawer.props('asOf')).toBe('2000-01-01')
+  })
   it('adds an independent cash entry without choosing an existing category slot', async () => {
     const { wrapper } = drawer('cash', { kind: 'holding-add' })
     await flushPromises()
