@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 71,
-      "summary": "红利与黄金申购列已上线，复用标普纳指的状态、限额及筛选。",
+      "revision": 72,
+      "summary": "红利和黄金按比较范围切换相对收益或跟踪偏差。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -315,8 +315,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 45,
-      "summary": "金融索引记录申购公告的来源、边界和发布证据。",
+      "revision": 46,
+      "summary": "金融口径索引登记红利与黄金基金池比较范围。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -569,10 +569,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "bf7bf80512c32e22d349d0de763184f05aa7e531015f2aee4ce56b5e319d7aba",
-      "frontend": "3542bccdf1b055e372367dceabd1da2c8f0266e7d5caf88ed874ba35d123b3fa",
+      "frontend": "b4becfd7cbe0194ce427e867f82dad5926842133bf4da11e44340a902054b26e",
       "tooling": "13c0791b19c4e3942b6f32638ffb5dae048ad32614ae20c344b0a0d8083c3e72",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "e3b4983434503615456c6a34b0ef7c6228f703d148be63c7030ac0dc7d0d3029"
+      "references": "8831c8b8015434a75b591651eb3e75f21787675d43de03e3b4b16c72d3c6ae44"
     }
   }
 }
