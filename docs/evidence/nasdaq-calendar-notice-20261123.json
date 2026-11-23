@@ -1,0 +1,135 @@
+{
+  "official_notice": "https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72",
+  "official_calendar": "https://www.nasdaqtrader.com/Trader.aspx?id=Calendar",
+  "fund_closures": "https://www.cifm.com/fund/019172/announce/202601/P020260108659599256222.pdf",
+  "notice_effective": "2026-12-06",
+  "archived_body_review": "PASS",
+  "altered_body": "REJECTED",
+  "source_probe_http": 400,
+  "focused_tests_passed": 112,
+  "postgresql_read_only": {
+    "at": "2026-11-23T11:16:45+08:00",
+    "scheduler_sha256": "a22ff44ef34b5d7279959cf5dd0e5dd9d477439762f623b9045f7ea671c7d0e3",
+    "generation": 162,
+    "notice": {
+      "at": "2026-11-23T11:15:09+08:00",
+      "slot": "2026-11-23T11:15:00+08:00",
+      "status": "SUCCESS",
+      "reason": "CALENDAR_ARCHIVED_NOTICE_IRRELEVANT",
+      "archive_sha256": "dc8b760c3fc9c045029100f7b2d0739644c69064007fc68fb0b013d655dc2f94"
+    },
+    "prior": {
+      "at": "2026-11-21T22:15:22+08:00",
+      "slot": "2026-11-21T22:15:00+08:00",
+      "status": "FAILED",
+      "reason": "CALENDAR_NOTICE_UNRESOLVED",
+      "archive_sha256": "dc8b760c3fc9c045029100f7b2d0739644c69064007fc68fb0b013d655dc2f94"
+    },
+    "dates": {
+      "us_nasdaq": {
+        "2026-11-23": {
+          "status": "OPEN",
+          "reason": "TRADING_DAY",
+          "early_close": null
+        },
+        "2026-11-26": {
+          "status": "CLOSED",
+          "reason": "NON_TRADING_DAY",
+          "early_close": null
+        },
+        "2026-11-27": {
+          "status": "OPEN",
+          "reason": "TRADING_DAY",
+          "early_close": "13:00"
+        }
+      },
+      "fund_019172_subscription": {
+        "2026-11-23": {
+          "status": "OPEN",
+          "reason": "TRADING_DAY",
+          "early_close": null
+        },
+        "2026-11-26": {
+          "status": "CLOSED",
+          "reason": "NON_TRADING_DAY",
+          "early_close": null
+        },
+        "2026-11-27": {
+          "status": "OPEN",
+          "reason": "TRADING_DAY",
+          "early_close": null
+        }
+      }
+    },
+    "uncertain_from": {
+      "us_nasdaq": null,
+      "fund_019172_subscription": null
+    },
+    "annual": {
+      "us_nasdaq": {
+        "observed_at": "2026-11-07T15:53:04+08:00",
+        "payload_hash": "8dd09c4be14b4008d732fd3209c244a38f66cb9fc6d06338317394e6585b16bd"
+      },
+      "fund_019172_extra_closures": {
+        "observed_at": "2026-11-07T15:55:43+08:00",
+        "payload_hash": "055163138aced80f45d34c2efd5edad0b0cac86c376837da2b1a1bf54cf4c07e"
+      }
+    },
+    "snapshot": {
+      "at": "2026-11-23T11:16:10+08:00",
+      "status": "DEGRADED",
+      "reason": "CALENDAR_SOURCE_CHECK_FAILED",
+      "today": {
+        "us_nasdaq": {
+          "date": "2026-11-22",
+          "reason": "NON_TRADING_DAY",
+          "status": "CLOSED"
+        },
+        "fund_019172_subscription": {
+          "date": "2026-11-23",
+          "reason": "TRADING_DAY",
+          "status": "OPEN"
+        }
+      }
+    },
+    "rss": {
+      "at": "2026-11-23T07:15:11+08:00",
+      "slot": "2026-11-23T07:15:00+08:00",
+      "status": "FAILED",
+      "reason": "CALENDAR_SOURCE_CHECK_FAILED",
+      "archive_sha256": null
+    },
+    "job": {
+      "slot": "2026-11-23T11:15:00+08:00",
+      "finished": "2026-11-23T11:15:10+08:00",
+      "status": "SUCCEEDED",
+      "error": "",
+      "generation": 162
+    }
+  },
+  "browser": {
+    "source_warning_visible": true,
+    "authenticated": true,
+    "visible_check_at": "2026-11-23T11:15:09+08:00",
+    "affected_calendar_warning_absent": true,
+    "path": "/settings"
+  },
+  "releases": [
+    {
+      "source": "3987d84b78d87399907cf18bb9b0abe43ea6b30a",
+      "baseline": "8cb5b958e4b00071d0320216e714c2995dda1d46",
+      "seal": "9c24c0254d02ab6907b3b23faa723c1df93cbf1237ef5ce3c25cec13f7a206a8",
+      "ledger": "ops/server/role_baseline/history/00029-dc5da39f6941c3ed5bac45b008f71fbb70e48565ffb2ea4b83f93533278498ed.json.xz",
+      "scheduler_sha256": "f5393e993868434fc2e3ef8528b340df3e90e91abf38ed8b2f5c2a828f0dce88",
+      "uploaded_program_members": 2
+    },
+    {
+      "source": "e544c322b37c0a7114d6c4c7e83850c66aad1e4c",
+      "baseline": "3987d84b78d87399907cf18bb9b0abe43ea6b30a",
+      "seal": "0299455c5aad7c3c64b27525653fa4d7f3d78e14f2c81f7a189536096be90743",
+      "ledger": "ops/server/role_baseline/history/00030-61a4bb971f78e7d3507cd697ee02d8564b78bb07a772977be82399fc336447e6.json.xz",
+      "scheduler_sha256": "a22ff44ef34b5d7279959cf5dd0e5dd9d477439762f623b9045f7ea671c7d0e3",
+      "uploaded_program_members": 2
+    }
+  ]
+}

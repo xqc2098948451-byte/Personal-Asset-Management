@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
+from hashlib import sha256
 from html.parser import HTMLParser
 import json
 import re
@@ -57,6 +58,9 @@ _CIFM_NAMES = {
 }
 _CN_DATE = r'20[0-9]{2}年[0-9]{1,2}月[0-9]{1,2}日'
 _FUND_BUSINESS = r'(?:本基金(?:的)?)?申购、赎回、定期定额投资及转换转入(?:等)?业务'
+# ETA2026-72 adds night trading from December 6, 2026. Bind the reviewed
+# article text so later edits or mixed announcements have to be parsed again.
+_NASDAQ_OVERNIGHT_ARTICLE = '8590409d787f4fe0ce49d7f16523a2adc6322b96a48c834db0ade2c27dd2d7a4'
 
 
 class _Node:
@@ -666,3 +670,28 @@ def parse_us(source_key, url, body, at):
         return []
     except (ValueError, TypeError, KeyError, AttributeError, OverflowError, OSError):
         return []
+
+
+def is_nasdaq_overnight_launch(url, body, at):
+    """Recognize the reviewed additive session launch without guessing from a headline."""
+    try:
+        parts, capture = _input('nasdaq', url, body, at)
+        if parts.path.lower() != '/tradernews.aspx' or parts.query != 'id=ETA2026-72':
+            return False
+        doc = _HTML(body.decode('utf-8-sig')).root
+        sections = [node for node in doc.all('div') if node.attrs.get('id') == 'HTA2']
+        if len(sections) != 1:
+            return False
+        headers = [node for node in sections[0].all('div') if node.attrs.get('id') == 'NewsHeader']
+        bodies = [node for node in sections[0].all('div') if node.attrs.get('id') == 'MainContainer']
+        if len(headers) != 1 or len(bodies) != 1:
+            return False
+        title = 'Equity Trader Alert #2026 - 72 The Nasdaq Stock Market: Global Trading Hours Schedule'
+        if [node.text() for node in headers[0].all('h2')] != [title]:
+            return False
+        published = date(2026, 11, 20)
+        if _days(headers[0].text()) != [published] or published > capture:
+            return False
+        return sha256(bodies[0].text().encode()).hexdigest() == _NASDAQ_OVERNIGHT_ARTICLE
+    except (ValueError, TypeError, UnicodeError, AttributeError, OverflowError):
+        return False

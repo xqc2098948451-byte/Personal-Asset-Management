@@ -11,6 +11,7 @@ from .calendar_contracts import CALENDAR_SPECS
 MAX_REQUESTS=32
 ANNUAL_RECHECK = timedelta(days=7)
 NOTICE_RECHECK = timedelta(days=7)
+ARCHIVED_NOTICE_REVIEW = 'CALENDAR_ARCHIVED_NOTICE_IRRELEVANT'
 
 # Local time for each source, with one following hourly slot for failed requests.
 # The US windows shift with New York daylight saving time.
@@ -41,6 +42,36 @@ def _live_check():
     recheck_config();require_live_setting()
 
 
+def _review_archived_nasdaq_launches(slot, store, business, writing):
+    from django.db.models import OuterRef, Subquery
+    from .calendar_models import CalendarCheck
+    from .calendar_us import is_nasdaq_overnight_launch
+
+    terminal = CalendarCheck.objects.filter(source_key='nasdaq', slot_at__lt=slot).exclude(status='ATTEMPT')
+    latest = terminal.filter(request_url=OuterRef('request_url'), request_key=OuterRef('request_key'))
+    latest = latest.order_by('-checked_at', '-id').values('pk')[:1]
+    unresolved = (terminal.filter(status='FAILED', reason='CALENDAR_NOTICE_UNRESOLVED', document__isnull=False,
+                                  checked_at__gte=slot - NOTICE_RECHECK, pk=Subquery(latest))
+                  .select_related('document__body').order_by('-checked_at')[:8])
+    reviewed = False
+    for failed in unresolved:
+        document = failed.document
+        try:
+            body = store.read(document.body_id)
+        except (ValueError, OSError):
+            continue
+        if not is_nasdaq_overnight_launch(document.request_url, body, document.captured_at):
+            continue
+        business()
+        request = dict(slot_at=slot, source_key=failed.source_key, url=failed.request_url,
+                       request_key=failed.request_key, write_guard=writing, reason=ARCHIVED_NOTICE_REVIEW)
+        _, claimed = record_check(**request, status='ATTEMPT', checked_at=utc_now(), return_created=True)
+        if claimed:
+            record_check(**request, status='SUCCESS', checked_at=utc_now(), document=document)
+            reviewed = True
+    return reviewed
+
+
 def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False):
     from .calendar_models import CalendarDocument,CalendarCheck,CalendarRevision
     require_utc(slot)
@@ -48,12 +79,11 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
     totals=dict(attempted=0,published=0,unchanged=0,failed=0,cached=0,pending=0)
     now=utc_now()
     if not slot<=now<slot+timedelta(minutes=15):raise ValueError('CALENDAR_COLLECTION_WINDOW')
-    if scheduled and not any(
+    wire_due = not scheduled or any(
         slot.astimezone(SOURCE_ZONES[source]).hour in hours
         or (slot - timedelta(hours=1)).astimezone(SOURCE_ZONES[source]).hour in hours
         for source, hours in NOTICE_HOURS.items()
-    ):
-        return totals
+    )
     from pam.jobs import weekly_fund_policy as weekly
     allowed = set(weekly.CALENDAR_SOURCES if weekly.active_at(slot) else NOTICE_HOURS)
     roots=tuple(request for request in source_specs() if request.source_key in allowed)
@@ -65,6 +95,11 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
     # File/seal reads happen in business() outside SQLite write transactions;
     # the caller's short-write fence includes the exact live setting.
     def writing():write_guard()
+    if not wire_due:
+        if 'nasdaq' in allowed and _review_archived_nasdaq_launches(slot, store, business, writing):
+            from .calendar_runtime import invalidate
+            invalidate()
+        return totals
     def latest(request):
         for document in CalendarDocument.objects.filter(source_key=request.source_key,request_url=request.url).order_by('-captured_at','-id')[:50]:
             if document.headers.get('request',{'method':'GET','data':{}})==request.identity:return document
@@ -88,7 +123,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
         if request.url in dated_seeds and known is not None and not any(current_year(m) for m in known.metadata):
             return
         checks = CalendarCheck.objects.filter(source_key=request.source_key, request_url=request.url,
-                                             request_key=request.request_key)
+                                             request_key=request.request_key).exclude(reason=ARCHIVED_NOTICE_REVIEW)
         if scheduled:
             previous_check = checks.filter(slot_at__lt=slot).order_by('-slot_at', '-checked_at', '-status').first()
             if not _scheduled_request_due(request, slot, previous_check, known is not None, discovered=discovered):
@@ -122,13 +157,15 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
                     {**response.headers,'request':request.identity})
             metadata=parse_document(request.source_key,request.url,body,at=response.fetched_at,request=request.identity)
             outside_scope=False
-            if request.kind=='NOTICE'and request.source_key=='chinamoney'and not metadata:
-                from .calendar_cn import is_irrelevant_cn_notice
-                outside_scope=is_irrelevant_cn_notice(request.source_key,request.url,body,response.fetched_at)
+            if request.kind=='NOTICE' and not metadata:
+                if request.source_key=='chinamoney':
+                    from .calendar_cn import is_irrelevant_cn_notice
+                    outside_scope=is_irrelevant_cn_notice(request.source_key,request.url,body,response.fetched_at)
+                elif request.source_key=='nasdaq':
+                    from .calendar_us import is_nasdaq_overnight_launch
+                    outside_scope=is_nasdaq_overnight_launch(request.url,body,response.fetched_at)
                 if outside_scope:irrelevant.add(identity)
-            # CN [] is admitted only for a positively identified out-of-scope
-            # lending notice or SGE margin-risk notice. Unsupported US prose
-            # still remains unresolved.
+            # Only positively identified notices can pass without a dated patch.
             if request.kind!='LIST'and not metadata and not outside_scope and not(request.kind=='NOTICE'and request.source_key=='sge'):
                 raise ValueError('CALENDAR_DOCUMENT_UNRESOLVED')
             if metadata:
