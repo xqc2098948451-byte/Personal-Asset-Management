@@ -300,7 +300,21 @@
       "bond": 200
     },
     "next_daily_backup": "Tue 2026-11-24 03:10:00 CST",
-    "account_mutation_smoke_test": "ISOLATED_FIXTURES"
+    "account_mutation_smoke_test": "ISOLATED_FIXTURES",
+    "scheduled_valuation": [
+      {
+        "scheduled_at": "2026-11-24T00:58:25.531503+08:00",
+        "finished_at": "2026-11-24T00:58:35.473759+08:00",
+        "status": "SUCCEEDED",
+        "generation": 173
+      },
+      {
+        "scheduled_at": "2026-11-24T01:03:25.531503+08:00",
+        "finished_at": "2026-11-24T01:03:38.559203+08:00",
+        "status": "SUCCEEDED",
+        "generation": 173
+      }
+    ]
   },
   "targeted_tests": {
     "backend_sealed_release": 61,
