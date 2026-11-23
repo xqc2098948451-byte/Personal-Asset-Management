@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 105,
-      "summary": "纳斯达克官方列表补检一次，恢复原时段。通用标题补读，混合休市公告仍待核验。",
+      "revision": 106,
+      "summary": "纳斯达克官方列表已上线，首个定时补检待回读。通用标题复核原文。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 81,
-      "summary": "纳斯达克新列表按原始响应入库，备份回放复验成功凭据。",
+      "revision": 82,
+      "summary": "纳斯达克替代源先切备份读取端，后切 Web、调度、展示快照并登记。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -570,9 +570,9 @@
     "fingerprints_lf_sha256": {
       "backend": "8ee0682c1349dabfd6fb09b1169694e78bd20252336476993edd754af25a69df",
       "frontend": "3795c1c6b2ba7bb44763a97b320f0bcc2b6ea3237c415d27a28ba97b117d8934",
-      "tooling": "cde70fd0c9a68d6911f2a51a3bc480703bbbded17cacc216932c02c44f15d3b5",
+      "tooling": "d9c25fd81071ebe88d5ba32494450d516b2b1edf021bee1b038dd8d6fba4d395",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "0ba95e49b2d80518b557001b88a65af09d81460af230966a557cac0e691894f2"
+      "references": "ddb27b13de0bf41075a1a5939aa77cacd2b58ef57e655bd2e9d42c92bae9de71"
     }
   }
 }
