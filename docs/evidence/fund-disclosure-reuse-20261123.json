@@ -1,0 +1,51 @@
+{
+  "checked_at": "2026-11-23T14:20:20.252650+08:00",
+  "implementation": "VERIFIED",
+  "deployment": "READBACK_VERIFIED",
+  "waves": {
+    "backup": {
+      "source_commit": "0f0b84d332fd6bb6957c6c66d6f1302a7a8767d2",
+      "plan_sha256": "7bd8c05943ead0fcf6497165eaa73c7df3c9ad791cb3204572d9178fc8710642",
+      "roles": {
+        "backup": "7be145ce65333a37b65330b09a6b3824510d4d3266a7c8ed6d24cbc21769a2d7",
+        "backup_dependency": "a092d2c2b0948b9a62181f745d6484ad1f06a6a194eda83fbee0ac46ddd9c48e"
+      },
+      "payload_members": 3
+    },
+    "service": {
+      "source_commit": "0f0b84d332fd6bb6957c6c66d6f1302a7a8767d2",
+      "plan_sha256": "b3a3d02ae60117565f624f1f2ad3ac685350ccc2c1ba31bbb6a00155a948f7dc",
+      "roles": {
+        "display_snapshots": "85e07f7a8574acff5c3af9a712c282e3b025876e7b7274cec9006c0bf588c84e",
+        "scheduler": "f43fff26bcd01fad4eeee2a59fbf355b4ef97fd7aa57fa8a4fb44d7f9fb98921",
+        "web": "713121a283fad8cb7574cd5510058b78bc57f35cb2cd552f1ab5edf784f5c499"
+      },
+      "payload_members": 12
+    }
+  },
+  "scheduler_generation": 164,
+  "job_definitions_before_after_equal": 12,
+  "database_migrations": "UNCHANGED",
+  "archived_pdf_verification": {
+    "official_originals": 7,
+    "extractions": 7,
+    "text_reads": 14,
+    "common_and_specialist_share_results_equal": 3,
+    "other_shares_excluded_by_common": 4
+  },
+  "targeted_tests": {
+    "latest_changed_entry_points": 35,
+    "public_transport_and_confirmed_funds": 33,
+    "preexisting_bootstrap_test_failure_reproduced": true
+  },
+  "natural_validation": {
+    "status": "AWAITING_SCHEDULED_SLOT",
+    "fee_and_nav_first_bjt": "2026-11-23T18:00:00+08:00",
+    "metadata_slots_bjt": [
+      "2026-11-23T19:00:00+08:00",
+      "2026-11-23T21:00:00+08:00",
+      "2026-11-23T22:00:00+08:00"
+    ],
+    "first_report_slot_bjt": "2026-11-29T18:00:00+08:00"
+  }
+}

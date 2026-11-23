@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 108,
-      "summary": "共享费率原件和文本，母基金详情同槽复用；公告与报告排期不改。",
+      "revision": 109,
+      "summary": "费率原件与同槽详情共享已发布，11 个相关任务排期一致；自然轮次待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 85,
-      "summary": "备份支持跨任务原件引用；读取端先于调度切换。",
+      "revision": 86,
+      "summary": "跨任务原件引用通过隔离恢复；备份读取端先于调度第 164 代切换。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -570,9 +570,9 @@
     "fingerprints_lf_sha256": {
       "backend": "9bee44fe4fc01051786431b5cb008a5ac034f2728e9e3ba3b124c08e8e4461ae",
       "frontend": "9d4b6db88fd4246ed7fdcb0888002e6fa1c91004dc59ab3ebc1e3df9b4fb6e87",
-      "tooling": "4939d295c4e4981a2d0f6fb727d508f4d3f731994028666dd9ca643e3307b46a",
+      "tooling": "9a6d53a05650df0e00692b83fac430961db54d3903587314ac07bb58553e34d7",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "c35cc27bc718c890ba88a0996274e1b9e26e6ba408f0a0e4e7179511f96f36d5"
+      "references": "4584e1ebe0de7b860f5fa54edf7515192c6b0d527a6385cf561586faf6009429"
     }
   }
 }
