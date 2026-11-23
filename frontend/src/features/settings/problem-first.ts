@@ -46,23 +46,27 @@ const waits = new Set(['SKIPPED_CALENDAR', 'SKIPPED_BUDGET', 'SOURCE_BUDGET', 'S
   'SOURCE_BUDGET_INTERVAL', 'SOURCE_BUDGET_BACKOFF', 'SOURCE_BUDGET_HOST_BACKOFF', 'SOURCE05_BUDGET_UNAVAILABLE',
   'SOURCE06_UPSTREAM_BACKOFF', 'SOURCE06_REFERENCES_ALREADY_PRESENT', 'NO_CURRENT_QUOTE_OR_PROTECTED_CODE', 'MISSED_SLOT',
   'NO_ACTIVE_NAV_TARGETS', 'NAV_MARKET_CLOSED', 'FEE_MONTH_VERIFIED', 'CALENDAR_NO_CHECK_DUE', 'WEEKLY_FUND_NO_OPEN_DAY',
-  'WEEKLY_FUND_NO_SLOT_TODAY', 'ORIGINAL_FACT_DATES_RETAINED', 'EID_SUMMARY_MONTHLY_CHECK_PENDING'])
+  'WEEKLY_FUND_NO_SLOT_TODAY', 'ORIGINAL_FACT_DATES_RETAINED', 'EID_SUMMARY_MONTHLY_CHECK_PENDING',
+  'FUND_GROUP_NO_FEE_ATTEMPT', 'PURCHASE_MONITOR_NOT_YET_CHECKED', 'PURCHASE_MONITOR_IN_PROGRESS'])
 const rank: Record<ProblemKind, number> = { 运行异常: 4, 采集异常: 3, 无法判断: 2, 资料待补: 1 }
+const scheduleRoot = (lane: string) => lane.startsWith('fund-') ? lane.replace(/-(SP500|NASDAQ100|DIVIDEND|GOLD)$/, '')
+  : ['dividend-announcements', 'gold-announcements'].includes(lane) ? 'fund-announcements' : lane
 export function collectionImpact(root: string) {
   if (root === 'fund-announcements-SP500' || root === 'fund-announcements-NASDAQ100')
     return `${root.endsWith('SP500') ? '标普 500' : '纳斯达克 100'} 基金中缺少有效公告的份额暂时无法确认申购状态和限额。`
-  return impacts[root] ?? '该来源的最新参考行情暂时无法更新。'
+  return impacts[scheduleRoot(root)] ?? '该来源的最新参考行情暂时无法更新。'
 }
 export function monitorCadence(root: string) {
   if (['abc-bond', 'yield-curve', 'SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'].includes(root)) return {
     tier: '交易日重点', standard: '按对应市场日历与采集窗口检查；休市不要求产生新行情。', priority: 0 }
-  if (['fund-nav', 'gold-nav', 'dividend-nav'].includes(root)) return {
+  if (['fund-nav', 'gold-nav', 'dividend-nav'].includes(scheduleRoot(root))) return {
     tier: '开放日披露', standard: '按基金开放日及已核实的披露安排检查；检查成功但未披露新净值不等于采集失败。', priority: 1 }
-  if (root.startsWith('fund-announcements-')) return {
+  if (root !== 'fund-announcements' && scheduleRoot(root) === 'fund-announcements') return {
     tier: '每日申购公告', standard: '北京时间 18 至 22 时每小时核验。每个份额使用自己的公告回执。', priority: 1 }
-  if (root === 'dividend-metadata' || root === 'gold-metadata') return {
+  if (['dividend-metadata', 'gold-metadata'].includes(root) ||
+    root !== 'fund-metadata' && scheduleRoot(root) === 'fund-metadata') return {
     tier: '每周基金资料', standard: '在本周第一个已确认开放的境内基金交易日复核资料。', priority: 2 }
-  if (root.endsWith('returns') || root === 'fund-returns') return {
+  if (scheduleRoot(root).endsWith('returns')) return {
     tier: '季度 / 年度', standard: '只核对最近完整季度或年度的正式报告；不要求每个交易日有新报告。', priority: 3 }
   if (root.includes('fees') || ['fund-metadata', 'bond-contract', 'calendar', 'fund-announcements'].includes(root)) return {
     tier: '资料变更', standard: '按计划检查新版本，沿用已接纳的有效资料；内容未变化不属于异常。', priority: 2 }
@@ -78,7 +82,7 @@ export function monitorLanes(collectors?: Health['collectors'] | null): Lane[] {
     if (state?.status !== 'OVERDUE' || lane.status === 'FAILED' || !state.window_start ||
       !lane.scheduled_slot || Date.parse(lane.scheduled_slot) !== Date.parse(state.window_start)) return lane
     const windowStart = Date.parse(state.window_start)
-    const skipped = collectors?.jobs.find(job => sourceRoots[job.job_key] === lane.lane &&
+    const skipped = collectors?.jobs.find(job => sourceRoots[job.job_key] === scheduleRoot(lane.lane) &&
       job.status === 'SKIPPED' && job.scheduled_slot && Date.parse(job.scheduled_slot) === windowStart)
     const reason = skipped && (skipped.error_category ?? skipped.reason ?? lane.reason)
     if (!reason || reason === 'MISSED_SLOT' || !waits.has(reason)) return lane
