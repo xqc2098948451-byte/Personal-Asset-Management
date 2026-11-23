@@ -28,7 +28,8 @@
     "widths_px": [
       390,
       1440
-    ]
+    ],
+    "expanded_frontend_regressions": 89
   },
   "live_browser": {
     "read_mode": "authenticated",
