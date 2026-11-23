@@ -21,7 +21,9 @@ export function fixturePreview(candidate: PreviewCandidate, context: ManualConte
     const id = (change as unknown as Record<string, string>)[idKey], previous = rows.find(row => row[idKey] === id)
     const next = change.operation === 'ARCHIVE' ? { ...previous, archived: true } : { ...previous, ...change,
       module: c.module, archived: false, conflict_status: 'CLEAR' }
-    return { ...(idKey === 'position_id' ? { position_id: id } : { holding_id: id }), operation: change.operation, old: previous ? pick(previous) : null, new: pick(next) }
+    const archiveCash = c.module === 'cash' && change.operation === 'ARCHIVE'
+    return { ...(idKey === 'position_id' ? { position_id: id } : { holding_id: id }), operation: change.operation, old: previous ? { ...pick(previous), ...(archiveCash ? { archived: false } : {}) } : null,
+      new: { ...pick(next), ...(archiveCash ? { archived: true } : {}) } }
   })
   for (const carried of c.carry_forward) {
     const id = (carried as unknown as Record<string, string>)[idKey], previous = rows.find(row => row[idKey] === id)!
@@ -29,16 +31,18 @@ export function fixturePreview(candidate: PreviewCandidate, context: ManualConte
   }
   const plan = (value: Record<string, unknown>) => Object.fromEntries(['amount', 'frequency', 'active', 'effective_date', 'purchase_terms'].filter(key => Object.hasOwn(value, key)).map(key => [key, value[key]]))
   const plans: ChangeSummary[string] = c.dca_changes.map(change => {
-    const existing = context.dca_plans?.find(row => change.plan_id ? row.plan_id === change.plan_id : row.holding_id === change.holding_id)
+    const existing = [...(context.dca_plans ?? []), ...(context.removed_dca_plans ?? [])]
+      .find(row => change.plan_id ? row.plan_id === change.plan_id : row.holding_id === change.holding_id)
     return { ...(change.plan_id ? { plan_id: change.plan_id, fund_code: change.operation === 'CREATE' ? change.fund_code : existing?.fund_code }
       : { holding_id: change.holding_id }), operation: change.operation,
-      old: existing ? plan(existing) : null, new: plan({ ...existing, ...change }) }
+      old: existing ? { ...plan(existing), ...(existing.removed ? { removed: true } : {}) } : null,
+      new: change.operation === 'REMOVE' && existing ? { ...plan(existing), active: false, removed: true } : plan({ ...existing, ...change }) }
   })
   for (const carried of c.carry_forward) if ('include_dca' in carried && carried.include_dca) {
     const old = plan(context.dca_plans!.find(row => row.holding_id === carried.holding_id)!)
     plans.push({ holding_id: carried.holding_id, operation: 'REVISE', old, new: old, carry_forward: true })
   }
-  for (const change of c.changes) if (change.operation === 'ARCHIVE') {
+  for (const change of c.changes) if (change.operation === 'ARCHIVE' && 'holding_id' in change) {
     const old = context.dca_plans?.find(row => row.holding_id === change.holding_id)
     if (old) plans.push({ holding_id: change.holding_id, operation: 'REVISE', old: plan(old), new: { ...plan(old), active: false } })
   }

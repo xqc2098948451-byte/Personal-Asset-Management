@@ -129,7 +129,7 @@ def _load(record, package):
     tables = payload['tables']
     from .schema_compat import CASHFLOW_MIGRATION, FUND_CHECK_MIGRATION, PURCHASE_TERMS_MIGRATION, BOND_LOTS_MIGRATION, INVESTMENT_SETTLEMENT_MIGRATION
     from .schema_compat import FINANCIAL_STATE_MIGRATION, INVESTMENT_RESOLUTION_MIGRATION
-    from .schema_compat import DATED_FUND_CHECK_MIGRATION
+    from .schema_compat import ASSET_REMOVAL_MIGRATION, DATED_FUND_CHECK_MIGRATION
     if ('accounts_datedfundcheck' in tables) != (list(DATED_FUND_CHECK_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL dated fund check table/schema differs.')
     if ('accounts_investmentresolution' in tables) != (list(INVESTMENT_RESOLUTION_MIGRATION) in manifest['migrations']):
@@ -138,10 +138,14 @@ def _load(record, package):
         raise RestoreInvalid('PERSONAL financial state table/schema differs.')
     if ('accounts_investmentsettlement' in tables) != (list(INVESTMENT_SETTLEMENT_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL investment settlement table/schema differs.')
+    if ('cash_position_revision_id' in tables.get('accounts_investmentsettlement', {}).get('columns', [])) != (list(ASSET_REMOVAL_MIGRATION) in manifest['migrations']):
+        raise RestoreInvalid('PERSONAL settlement destination column/schema differs.')
     if ('purchase_lots' in tables.get('accounts_bondholdingrevision',{}).get('columns',[])) != (list(BOND_LOTS_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL Bond purchase lots column/schema differs.')
     if ('purchase_terms' in tables.get('accounts_dcaplanrevision',{}).get('columns',[])) != (list(PURCHASE_TERMS_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL DCA fee column/schema differs.')
+    if ('removed' in tables.get('accounts_dcaplanrevision', {}).get('columns', [])) != (list(ASSET_REMOVAL_MIGRATION) in manifest['migrations']):
+        raise RestoreInvalid('PERSONAL DCA removal column/schema differs.')
     if ('accounts_cashflowevent' in tables) != (list(CASHFLOW_MIGRATION) in manifest['migrations']):
         raise RestoreInvalid('PERSONAL cashflow table/schema differs.')
     if ('accounts_fundcalculationcheck' in tables) != (list(FUND_CHECK_MIGRATION) in manifest['migrations']):

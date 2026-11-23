@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 109,
-      "summary": "费率原件与同槽详情共享已发布，11 个相关任务排期一致；自然轮次待验。",
+      "revision": 110,
+      "summary": "资料复用及原排期已上线。复核结算迁移的共用守卫入口。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -113,8 +113,8 @@
     },
     {
       "id": "holdings",
-      "revision": 21,
-      "summary": "归档债券筛选已上线；零份额估值已验，新写端须先升级备份读取器再发布。",
+      "revision": 22,
+      "summary": "股债金清仓签名绑定实际净款和现金账户，随后归档原持仓。写端待发布。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -144,8 +144,8 @@
     },
     {
       "id": "finance",
-      "revision": 31,
-      "summary": "债券同日组合按等效年复利估值，久期与YTM已现场评估。旧估值按原规则复算。",
+      "revision": 32,
+      "summary": "清仓按净到账实现盈亏并更新现金。历史估值继续使用原始输入。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -178,8 +178,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 19,
-      "summary": "财务日期 0020 在 SQLite/PG16 隔离验证，线上延期。可用现金按有效快照；远期预算未知仍保留已知还款。",
+      "revision": 20,
+      "summary": "收款账户与现金总账在清仓事务中同步入账。迁移待恢复点。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 83,
-      "summary": "债券行情手机横滑与基金池费率统一已上线。",
+      "revision": 84,
+      "summary": "标注的重复标题和黄金定投展开已静态发布。账户操作与清仓写端待迁移。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -255,14 +255,15 @@
           "docs/evidence/asset-screens-20261121.json",
           "docs/evidence/monitor-screen-20261121.json",
           "docs/evidence/nine-pages-v12-20261121.json",
-          "docs/evidence/monitor-guide-20261121.json"
+          "docs/evidence/monitor-guide-20261121.json",
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 87,
-      "summary": "债券手机布局仅更新静态；后端仍为已登记版本。",
+      "revision": 88,
+      "summary": "0021 的清仓回执绑定现金修订与归档链，兼容旧包。线上新恢复点待补。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -316,8 +317,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 52,
-      "summary": "登记费率复用及同槽详情的金融依据。",
+      "revision": 53,
+      "summary": "登记清仓会计规则、纯展示发布与数据库发布边界。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -558,7 +559,7 @@
       "vue-router": "4.6.4"
     },
     "migrations": {
-      "accounts": "0020_financial_date_correction",
+      "accounts": "0021_asset_removal",
       "authentication": "0001_initial",
       "backup": "0002_market_retirement_states",
       "calculation": "0003_finding_calculation_current_rule_scope",
@@ -569,11 +570,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "9bee44fe4fc01051786431b5cb008a5ac034f2728e9e3ba3b124c08e8e4461ae",
-      "frontend": "02939d40cc3ba0a19f49345864cf0cea66aff8dd4df96d262011febfc8f537cb",
+      "backend": "e95c71340c0d24a7054f5cbeb6ab3efa90dbb34d768fbfb678428ce0fd2c20a7",
+      "frontend": "2894d29889d1a14cb3a9097f00a498f0e09c417f818075fe380878ddef481a03",
       "tooling": "92f005a535228ba6d49936cf41033149f30b40c82317b89790b6089f5541d323",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "8347b867ea437a969f38a3d75c681a8023638921fdcca8b7dfe4d0ac4361b5a2"
+      "references": "c0ccad7a228c4ebe4b89c2cffcb8d79b6bb7bc0cd05f055e5f6b28f610182522"
     }
   }
 }

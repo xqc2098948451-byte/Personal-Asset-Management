@@ -42,7 +42,7 @@ def basis_for(holding, latest, day, nav_date):
         plan_row = DCAPlanRevision.objects.filter(plan__owner_id=holding.owner_id, plan__fund_id=holding.fund_id,
             plan__module=holding.module, as_of_date__lte=day).order_by('-confirmation__published_generation').first()
         from .confirmation import dca_fact
-        plan = dict(**dca_fact(plan_row), revision_id=str(plan_row.pk)) if plan_row else None
+        plan = dict(**dca_fact(plan_row), revision_id=str(plan_row.pk)) if plan_row and not plan_row.removed else None
         day_nav = _captured_navs(holding.fund.fund_code, day, day, now).get(day.isoformat())
         baseline_id = str(baseline.pk) if baseline else None
         baseline_day = baseline.as_of_date.isoformat() if baseline else None

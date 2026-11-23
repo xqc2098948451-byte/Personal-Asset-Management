@@ -2,7 +2,7 @@ from types import SimpleNamespace
 from tests.collector.test_retention_foundation import env, market_template
 from tests.integration.test_all_source_market_backup import quote_metadata_fixture
 from tests.integration.test_bond_metric_snapshot import publish
-from tests.bond_fixtures import candidate, revise
+from tests.bond_fixtures import candidate, direct, revise
 from tests.database.test_account_atomicity import service_commit, service_preview
 from django.contrib.auth import get_user_model
 
@@ -25,7 +25,9 @@ def test_archived_bond_is_excluded_from_next_metric_capture(env, monkeypatch, se
     before=accepted_input_config(profile,None,at=stamp)
     cap=capture_inputs(**before,owners=env['owners'])
     assert cap is not None and before['bond_metric_ids']==(sell.pk,)
-    value,bases=revise(serialize_confirmation(holding.confirmation))
+    clear,bases=revise(serialize_confirmation(holding.confirmation), quantity=direct("0"), cost="0")
+    cleared=service_commit(owner,service_preview(owner,clear,bases),'clear')
+    value,bases=revise(serialize_confirmation(cleared.confirmation))
     identity=value['changes'][0]['holding_id']
     value['changes']=[{'operation':'ARCHIVE','holding_id':identity}]
     service_commit(owner,service_preview(owner,value,bases,ARCHIVE),'archive',ARCHIVE)

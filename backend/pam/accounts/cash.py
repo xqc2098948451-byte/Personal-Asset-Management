@@ -1,8 +1,12 @@
 """Manually confirmed physical cash; intended use never creates investment facts."""
 
 from datetime import date
+from zoneinfo import ZoneInfo
+
+from django.db.models import Exists, OuterRef
+
 from pam.core.transactions import read_generation
-from pam.core.values import utc_text
+from pam.core.values import utc_now, utc_text
 from .errors import ConfirmationError
 from .funds import BUCKETS, MONEY, encoded, exact_keys, number, scaled, uuid_text
 
@@ -50,10 +54,19 @@ def normalize_change(value):
         **({"planned_use": purpose} if "planned_use" in value else {})}
 
 
-def normalize_candidate(value):
+def normalize_candidate(value, *, archive=False):
     """The shared normalizer has already validated the outer v1 envelope."""
     if value["dca_changes"]:
         raise ConfirmationError("CASH_DCA_NOT_SUPPORTED")
+    if archive:
+        if len(value["changes"]) != 1 or value["carry_forward"] or value["period"] != value["as_of"][:7]:
+            raise ConfirmationError()
+        change = value["changes"][0]
+        exact_keys(change, ("operation", "position_id"))
+        if change["operation"] != "ARCHIVE":
+            raise ConfirmationError()
+        uuid_text(change["position_id"])
+        return value
     result = {**value, "changes": [], "carry_forward": [], "dca_changes": []}
     identities = set()
     for change in value["changes"]:
@@ -101,6 +114,7 @@ def serialize_position(revision):
         "previous_revision": str(revision.previous_revision_id) if revision.previous_revision_id else None,
         "module": "cash", "operation": revision.operation,
         "confirmation_id": str(revision.confirmation_id), "as_of_date": revision.as_of_date.isoformat(),
+        **({"archived": True} if revision.operation == "ARCHIVE" else {}),
         "created_at": utc_text(revision.created_at), **cash_fact(revision)}
 
 
@@ -113,7 +127,7 @@ def context(*, period, actor):
     positions, bases, candidates, historical = [], {}, [], []
     for position in CashPosition.objects.filter(owner=actor).order_by("id"):
         revision = current_revision(position, CashPositionRevision, "position")
-        if revision:
+        if revision and revision.operation != "ARCHIVE":
             positions.append(serialize_position(revision))
             bases[str(position.pk)] = {"cash_revision": str(revision.pk)}
             if revision.confirmation.period < period:
@@ -131,7 +145,7 @@ def context(*, period, actor):
 
 def resolve(candidate, bases, actor, *, check_current):
     from .confirmation import current_revision
-    from .models import CashPosition, CashPositionRevision
+    from .models import CashPosition, CashPositionRevision, CashflowEvent
     creates = {change["position_id"]: change for change in candidate["changes"] if change["operation"] == "CREATE"}
     ids = {item["position_id"] for field in ("changes", "carry_forward") for item in candidate[field]}
     if set(bases) != ids - set(creates):
@@ -155,11 +169,34 @@ def resolve(candidate, bases, actor, *, check_current):
             current = current_revision(position, CashPositionRevision, "position")
             if current is None or current.pk != old.pk:
                 raise ConfirmationError("STALE_REVISION", 409)
+        if old.operation == "ARCHIVE":
+            raise ConfirmationError("CASH_ACCOUNT_ARCHIVED", 409)
         identities[identity], old_revisions[identity] = position, old
     changes, high, sources = [], [], {}
     for change in candidate["changes"]:
         identity, operation = change["position_id"], change["operation"]
         old = old_revisions[identity]
+        if operation == "ARCHIVE":
+            if old.cash_kind == "FIXED_EXPENSE":
+                raise ConfirmationError("CASH_ACCOUNT_REQUIRED", 409)
+            if old.amount_minor != 0:
+                raise ConfirmationError("CASH_ACCOUNT_NONZERO", 409)
+            day = date.fromisoformat(candidate["as_of"])
+            if day < old.as_of_date:
+                raise ConfirmationError("CASHFLOW_DATE_BEFORE_LATEST", 409)
+            if check_current:
+                # Receipt replay uses the signed facts. Previews and new commits check the current ledger.
+                if day > utc_now().astimezone(ZoneInfo("Asia/Shanghai")).date():
+                    raise ConfirmationError("CASHFLOW_DATE_IN_FUTURE")
+                terminal = CashflowEvent.objects.filter(owner=actor, simulation_id=OuterRef("pk"),
+                    kind__in=("RECONCILE_INVESTMENT", "CANCEL_SIMULATION"))
+                if CashflowEvent.objects.filter(owner=actor, kind="SIMULATED_INVESTMENT").filter(~Exists(terminal)).exists():
+                    raise ConfirmationError("CASH_PENDING_RECONCILIATION_REQUIRED", 409)
+            fact = {**cash_fact(old), "module": "cash"}
+            changes.append({"position_id": identity, "operation": operation, "old_revision": str(old.pk),
+                "old": {**fact, "archived": False}, "new": {**fact, "archived": True}})
+            high.append({"position_id": identity, "reason": "ARCHIVE"})
+            continue
         kind = change.get("cash_kind", old.cash_kind if old else None)
         storage = change.get("storage_label", old.storage_label if old else None)
         purpose = change.get("planned_use", old.planned_use if old else None)

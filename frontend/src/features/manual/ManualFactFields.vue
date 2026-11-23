@@ -8,7 +8,7 @@ import type { EntryInput } from './entry'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 const goldIdentity = useGoldIdentity()
-const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; entry?: EntryInput; showErrors?: boolean; showTransit?: boolean; asOf?: string }>()
+const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; cashEntry?: boolean; entry?: EntryInput; showErrors?: boolean; showTransit?: boolean; asOf?: string }>()
 const emit = defineEmits<{ edited: [] }>()
 const calculation = computed(() => props.entry ? calculateEntry(props.change, props.entry) : null)
 const entryStarted = computed(() => props.entry?.kind === 'FUND_REPORTED_VALUE'
@@ -136,6 +136,12 @@ function cashCategory(event: Event) {
       </template>
     </template>
     <template v-else-if="'amount' in change">
+      <template v-if="cashEntry">
+        <label>账户名称<input v-model.trim="change.storage_label" maxlength="160" placeholder="例如：招商银行活期" required @input="emit('edited')"></label>
+        <label>账户余额（元）<input v-model="change.amount.value" inputmode="decimal" required @input="emit('edited')"></label>
+        <details><summary>添加备注</summary><label>计划用途（选填）<input v-model="change.planned_use" maxlength="160" @input="emit('edited')"></label></details>
+      </template>
+      <template v-else>
       <label>业务类型<select :value="change.cash_kind ?? cashKind" aria-label="业务类型" required @change="cashCategory">
         <option v-if="change.operation === 'REVISE' && (change.cash_kind ?? cashKind) === 'EMERGENCY'" value="EMERGENCY">现金余额（旧记录）</option><option value="INVESTMENT">现金余额</option><option value="FIXED_EXPENSE">固定支出</option>
         <option v-if="change.operation === 'REVISE' && (change.cash_kind ?? cashKind) === 'PENDING_ALLOCATION'" value="PENDING_ALLOCATION">待分配现金（旧记录）</option>
@@ -153,6 +159,7 @@ function cashCategory(event: Event) {
         <label>计划用途<select :value="change.intended_asset?.asset_class ?? ''" aria-label="计划用途" @change="intended"><option value="">尚未明确</option><option value="equity">股票</option><option value="bond">债券</option><option value="gold">黄金</option></select></label>
         <label v-if="change.intended_asset?.asset_class === 'equity'">用途基金类别<select v-model="change.intended_asset.equity_bucket" aria-label="用途基金类别" required @change="emit('edited')"><option :value="null" disabled>请选择</option><option value="sp500">标普 500</option><option value="nasdaq100">纳斯达克 100</option><option value="china_low_vol_dividend">A股红利</option></select></label>
         <p class="manual-note">待配置资金仍计入现金。计划用途不形成持仓或资金划转。</p>
+      </template>
       </template>
     </template>
     <p v-for="(message, key) in errors" :key="key" class="manual-entry-error" role="alert">{{ message }}</p>

@@ -277,6 +277,7 @@ def test_old_personal_archive_table_presence_is_bound_to_trusted_migration(tmp_p
     # A pre-cashflow archive also predates dependent columns.
     tables['accounts_bondholdingrevision']['columns'].remove('purchase_lots')
     tables['accounts_dcaplanrevision']['columns'].remove('purchase_terms')
+    tables['accounts_dcaplanrevision']['columns'].remove('removed')
     identity = uuid4()
     raw = personal.canonical(dict(format=personal.FORMAT, component='PERSONAL', snapshot_id=str(identity), tables=tables))
     manifest = dict(format=personal.FORMAT, component='PERSONAL', copy_scope='LOCAL_ONLY', independent_copy='NOT_DELIVERED',

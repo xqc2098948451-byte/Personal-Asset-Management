@@ -52,7 +52,6 @@ const bands=computed(()=>data.value?.presentation?.bands??[])
 const occupiedBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) > 0))
 const chartableBands = computed(() => bands.value.every(b => b.proportion.value !== null) ? occupiedBands.value : [])
 const visibleBands = computed(() => bands.value.filter(b => b.proportion.value === null || Number(b.proportion.value) !== 0))
-const zeroBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) === 0))
 const groups=computed(()=>{
  const result:{date:string;rows:NonNullable<NonNullable<typeof data.value>['flows']>['cashflows']}[]=[]
  for(const r of [...(data.value?.flows?.cashflows??[])].sort((a,b)=>a.date.localeCompare(b.date)||a.instrument_code.localeCompare(b.instrument_code))){
@@ -98,13 +97,10 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
       <div v-if="chartableBands.length" class="maturity-stack" aria-hidden="true">
         <span v-for="band in chartableBands" :key="band.key" :data-band="band.key" :style="{ width: Number(band.proportion.value) * 100 + '%' }"></span>
       </div>
-      <dl v-if="bands.length" class="maturity-labels">
+      <dl v-if="visibleBands.length" class="maturity-labels">
         <div v-for="band in visibleBands" :key="band.key"><dt>{{ bandNames[band.key] ?? band.key }}</dt><dd>{{ amount(band.proportion.value, 'fraction', 2) }}</dd></div>
       </dl>
       <p v-else class="read-empty">当前批次暂无期限结构。</p>
-      <details v-if="zeroBands.length" class="zero-bands"><summary>零占比期限（{{ zeroBands.length }}）</summary>
-        <dl class="maturity-labels"><div v-for="band in zeroBands" :key="band.key"><dt>{{ bandNames[band.key] ?? band.key }}</dt><dd>0.00 %</dd></div></dl>
-      </details>
     </section>
     <section class="analysis-box"><div class="analysis-heading"><h2>风险贡献</h2><small>占组合 DV01</small></div>
       <dl v-if="data.presentation?.positions.length" class="risk-breakdown">
@@ -122,7 +118,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   <section class="common-card"><div class="entry-toolbar"><label class="bond-holding-filter"><small>{{ visibleHoldings.length }} 只债券</small>
     <select v-model="holdingType" aria-label="持仓债券类型"><option value="ALL">全部类型</option><option v-for="t in bondTypes" :key="t.value" :value="t.value">{{ t.name }}</option><option v-if="data.holdings.some(r=>!r.bond_type)" value="UNKNOWN">类型待核验</option></select>
   </label><button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
-   <BondHoldingsTable :rows="visibleHoldings" @edit="manual?.editHolding($event)"/>
+   <BondHoldingsTable :rows="visibleHoldings" @edit="manual?.editHolding($event)" @archive="manual?.archive($event)" @close-position="manual?.closePosition($event)"/>
   </section>
  </div>
  <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>

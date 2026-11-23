@@ -15,7 +15,8 @@ type Phase = 'editing' | 'preview' | 'high-impact' | 'saving' | 'conflict' | 'un
 type Pending = { body: CommitRequest; key: string; preview: ConfirmationPreview }
 type MemoryDraft = { draft: ManualCandidate; pending: Pending | null; context: ManualContext | null; entryInputs?: Record<string, EntryInput> }
 type SessionOptions = { module: ManualModule; period: string; asOf: string; archiveHoldingId?: string; draftScope?: string }
-export type PendingManualOperation = ManualAction | { kind: 'archive'; holdingId: string } | { kind: 'confirmation' }
+export type PendingManualOperation = (ManualAction | { kind: 'archive'; holdingId: string } | { kind: 'confirmation' })
+  & { period: string; asOf: string }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new ApiError(0, 'INVALID_RESPONSE')
@@ -31,7 +32,7 @@ function sameJson(left: unknown, right: unknown): boolean {
 function summaryShape(value: unknown): boolean {
   return Object.values(object(value)).every(entries => Array.isArray(entries) && entries.every(item => {
     const entry = object(item)
-    return ['CREATE', 'REVISE', 'ARCHIVE'].includes(String(entry.operation)) &&
+    return ['CREATE', 'REVISE', 'ARCHIVE', 'REMOVE'].includes(String(entry.operation)) &&
       [entry.old, entry.new].every(fact => fact === null || (!!fact && typeof fact === 'object' && !Array.isArray(fact)))
   }))
 }
@@ -62,7 +63,7 @@ function currentChange(context: ManualContext, id: string): ManualChange {
 export function basesForDraft(context: ManualContext, draft: ManualCandidate): BaseRevisions {
   const creates = new Set(draft.changes.filter(change => change.operation === 'CREATE').map(identity))
   const ids = new Set([...draft.changes.map(identity), ...draft.carry_forward.map(identity),
-    ...draft.dca_changes.filter(item => item.operation !== 'CREATE' || !!item.holding_id).map(dcaIdentity)])
+    ...draft.dca_changes.filter(item => item.operation !== 'CREATE' || !!item.holding_id || !!context.base_revisions[dcaIdentity(item)]).map(dcaIdentity)])
   const result: BaseRevisions = {}
   for (const id of ids) {
     if (creates.has(id)) continue
@@ -81,23 +82,24 @@ export class ManualSession {
   private operationKey: string | null = null
   private editGeneration = 0
   readonly memoryKey: string
-  get hasOtherPending(): boolean {
-    const prefix = `manual:${this.options.module}:${this.options.period}:`
-    for (const [key, value] of draftMemory) {
-      if (key !== this.memoryKey && key.startsWith(prefix) && (value as MemoryDraft)?.pending) return true
-    }
-    return false
-  }
+  get hasOtherPending(): boolean { return this.otherPendingOperation !== null }
   get otherPendingOperation(): PendingManualOperation | null {
-    const prefix = `manual:${this.options.module}:${this.options.period}:`
+    const prefix = `manual:${this.options.module}:`
     for (const [key, value] of draftMemory) {
-      if (key === this.memoryKey || !key.startsWith(prefix) || !(value as MemoryDraft)?.pending) continue
-      const scope = key.slice(prefix.length)
-      if (scope === 'confirmation') return { kind: 'confirmation' }
-      if (uuid.test(scope)) return { kind: 'archive', holdingId: scope }
-      if (scope === 'holding-add:new' || scope === 'dca-add:new') return { kind: scope.split(':')[0] as 'holding-add' | 'dca-add' }
-      const match = /^(holding-edit|dca-edit):(.+)$/.exec(scope)
-      if (match && uuid.test(match[2]!)) return { kind: match[1] as 'holding-edit' | 'dca-edit', holdingId: match[2]! }
+      const pending = (value as MemoryDraft)?.pending
+      if (key === this.memoryKey || !key.startsWith(prefix) || !pending) continue
+      const period = key.slice(prefix.length, prefix.length + 7)
+      const asOf = pending.body.candidate.as_of
+      const scope = key.slice(prefix.length + period.length + 1)
+      const timing = { period, asOf }
+      if (scope === 'confirmation') return { kind: 'confirmation', ...timing }
+      if (uuid.test(scope)) return { kind: 'archive', holdingId: scope, ...timing }
+      if (scope === 'holding-add:new' || scope === 'dca-add:new') return { kind: scope.split(':')[0] as 'holding-add' | 'dca-add', ...timing }
+      const match = /^(holding-edit|dca-edit|dca-remove):(.+)$/.exec(scope)
+      if (match && uuid.test(match[2]!)) {
+        if (match[1] === 'dca-remove') return { kind: 'dca-remove', planId: match[2]!, ...timing }
+        return { kind: match[1] as 'holding-edit' | 'dca-edit', holdingId: match[2]!, ...timing }
+      }
     }
     return null
   }
@@ -105,13 +107,18 @@ export class ManualSession {
     private readonly dependencies: { now: () => number; key: () => string } = { now: () => Date.now(), key: () => crypto.randomUUID() }) {
     if (!['equity', 'gold', 'bond', 'cash'].includes(options.module) || !isBusinessPeriod(options.period) ||
       !isBusinessDate(options.asOf) || (options.archiveHoldingId &&
-        (options.module === 'cash' || !uuid.test(options.archiveHoldingId)))) throw new TypeError('Invalid manual form scope')
+        !uuid.test(options.archiveHoldingId))) throw new TypeError('Invalid manual form scope')
     this.memoryKey = `manual:${options.module}:${options.period}:${options.archiveHoldingId ?? options.draftScope ?? 'confirmation'}`
     const saved = draftMemory.get(this.memoryKey) as MemoryDraft | undefined
     this.pending = saved?.pending ? copy(saved.pending) : null
-    this.state = reactive({ context: saved?.context ? copy(saved.context) : null, latestContext: null, draft: saved ? copy(saved.draft) : {
+    const usesActionDate = !!options.archiveHoldingId || options.draftScope?.startsWith('dca-remove:')
+      || (options.module === 'cash' && options.draftScope === 'holding-add:new')
+    const draft = saved ? copy(saved.draft) : null
+    if (draft && usesActionDate && !this.pending) draft.as_of = options.asOf
+    this.state = reactive({ context: saved?.context ? copy(saved.context) : null, latestContext: null, draft: draft ?? {
       schema_version: 1, module: options.module, period: options.period, as_of: options.asOf,
-      changes: options.archiveHoldingId ? [{ operation: 'ARCHIVE', holding_id: options.archiveHoldingId }] : [],
+      changes: options.archiveHoldingId ? [options.module === 'cash' ? { operation: 'ARCHIVE', position_id: options.archiveHoldingId }
+        : { operation: 'ARCHIVE', holding_id: options.archiveHoldingId }] : [],
       carry_forward: [], dca_changes: [],
     }, preview: this.pending ? copy(this.pending.preview) : null,
       phase: this.pending ? 'uncertain' : 'editing', busy: false,
@@ -344,16 +351,30 @@ export class ManualSession {
     const generation = this.editGeneration
     const expected = copy(this.state.draft)
     if (basis) { expected.fund_check_basis = basis; expected.period = expected.as_of.slice(0, 7) }
-    for (const plan of expected.dca_changes) if (plan.purchase_terms !== undefined) plan.purchase_terms = decodePurchaseTerms(plan.purchase_terms)
+    for (const [index, plan] of expected.dca_changes.entries()) {
+      if (plan.purchase_terms !== undefined) plan.purchase_terms = decodePurchaseTerms(plan.purchase_terms)
+      if (plan.operation === 'CREATE' && plan.plan_id) {
+        const removed = this.state.context.removed_dca_plans?.find(item => item.fund_code === plan.fund_code)
+        if (!removed) continue
+        if (!removed.holding_id) plan.plan_id = removed.plan_id
+        else if (facts(this.state.context).some(row => row.holding_id === removed.holding_id && !row.archived)) {
+          const { plan_id: _planId, fund_code: _fundCode, ...fields } = plan
+          expected.dca_changes[index] = { ...fields, holding_id: removed.holding_id }
+        } else {
+          this.state.message = '此基金原定投绑定的持仓已归档，无法重建该计划。'
+          return
+        }
+      }
+    }
     const changes = expected.changes.map(change => {
       if (!('reported' in change) || !change.reported) return change
       const { total_cost: _localEstimate, reported, ...facts } = change
       return { ...facts, reported }
     })
-    const body: PreviewRequest = { candidate: { ...expected, changes }, base_revisions: basesForDraft(this.state.context, expected),
-      base_generation: this.state.context.data_generation }
     this.state.busy = true; this.state.preview = null; this.operationKey = null; this.state.saved = null
     try {
+      const body: PreviewRequest = { candidate: { ...expected, changes }, base_revisions: basesForDraft(this.state.context, expected),
+        base_generation: this.state.context.data_generation }
       const value = object(object(await this.transport.request(this.endpoint('preview'), { method: 'POST', body })).data)
       const candidate = object(value.candidate)
       if (generation !== this.editGeneration) return
@@ -410,7 +431,20 @@ export class ManualSession {
   }
   private async rejected(error: unknown, write: boolean): Promise<void> {
     this.state.saved = null
-    if (error instanceof ApiError && error.status === 409) {
+    const blockedRemoval: Record<string, string> = {
+      CASH_ACCOUNT_NONZERO: '请先校对该账户余额。余额为零后可以删除。',
+      CASH_PENDING_RECONCILIATION_REQUIRED: '请先在定投核验中处理待确认的模拟扣款。',
+      CASH_ACCOUNT_ARCHIVED: '此账户已归档，请刷新账户列表。',
+      HOLDING_NOT_CLEARED: '持仓仍有份额、成本或在途项目，请完成清仓和校对后再删除。',
+      HOLDING_PENDING_SETTLEMENT: '此基金还有待核验的模拟扣款，请先处理。',
+      HOLDING_ACTIVE_INDEPENDENT_PLAN: '此基金还有启用的定投计划，请先停用或删除计划。',
+      DCA_PLAN_REMOVED: '此计划已删除，请刷新计划列表。',
+      DCA_DATE_BEFORE_CURRENT: '最新计划的事实日期晚于本次操作日期，请核对计划日期。',
+    }
+    if (error instanceof ApiError && blockedRemoval[error.code]) {
+      this.pending = null; this.state.preview = null; this.operationKey = null; this.state.phase = 'editing'
+      this.state.message = blockedRemoval[error.code]!
+    } else if (error instanceof ApiError && error.status === 409) {
       this.pending = null; this.state.preview = null; this.operationKey = null; this.state.phase = 'conflict'
       this.state.message = '事实或预览已变化。草稿保留，请比较最新资料后重新预览。'
       try { this.state.latestContext = await this.context() } catch { /* keep the original draft and baseline */ }

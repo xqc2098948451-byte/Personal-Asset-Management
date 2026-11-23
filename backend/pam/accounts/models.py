@@ -116,8 +116,8 @@ class AccountConfirmation(ImmutableModel):
             require_uuid(self.id)
             require_uuid(self.preview_id)
             module_period(self.module, self.period)
-            if self.module == "cash" and self.purpose != "MANUAL_CONFIRMATION_V1":
-                raise ValueError("Cash identity has no archive operation.")
+            if self.module == "cash" and self.purpose == "HOLDING_ARCHIVE_V1" and self.source_kind != "USER_MANUAL":
+                raise ValueError("Cash archive requires a manual confirmation.")
             if not HASH.fullmatch(self.content_hash) or not HASH.fullmatch(self.request_hash) or not KEY.fullmatch(self.idempotency_key):
                 raise ValueError()
             if self.source_kind not in {"USER_MANUAL", "USER_CARRY_FORWARD_CONFIRMATION"} or (
@@ -211,6 +211,7 @@ class DCAPlanRevision(ExactRevision):
     active = models.BooleanField()
     effective_date = BusinessDateField()
     purchase_terms = models.JSONField(null=True, blank=True)
+    removed = models.BooleanField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -219,6 +220,9 @@ class DCAPlanRevision(ExactRevision):
             models.CheckConstraint(condition=bounds("amount_minor"), name="accounts_dca_amount"),
             models.CheckConstraint(condition=models.Q(frequency_kind__in=CADENCES, frequency_schema_version=1), name="accounts_dca_frequency"),
             models.CheckConstraint(condition=models.Q(logical_entity_type="dca_plan"), name="accounts_dca_ref_type"),
+            models.CheckConstraint(condition=(models.Q(removed__isnull=True) |
+                models.Q(removed=True, removed__isnull=False, active=False, previous_revision__isnull=False)),
+                name="accounts_dca_removal"),
         ]
 
     def clean(self):
@@ -226,6 +230,12 @@ class DCAPlanRevision(ExactRevision):
         plan = self.plan
         if (self.confirmation.owner_id, self.confirmation.module) != (plan.owner_id, plan.module) or self.as_of_date != self.confirmation.as_of_date:
             raise ValidationError("Confirmation and DCA identity must agree.")
+        if self.removed is True and self.previous_revision_id:
+            previous = self.previous_revision
+            fields = ("amount_minor", "frequency_kind", "frequency_schema_version", "effective_date", "purchase_terms")
+            if (previous.removed or previous.plan_id != self.plan_id or previous.as_of_date > self.as_of_date or
+                    any(getattr(previous, field) != getattr(self, field) for field in fields)):
+                raise ValidationError("Removal must preserve the current plan terms.")
         if self.purchase_terms is not None:
             from .dca_purchase import normalize_terms, purchase_quote
             from decimal import Decimal
@@ -371,7 +381,7 @@ class CashPositionRevision(ExactRevision):
     planned_use = models.CharField(max_length=160, null=True, blank=True)
     intended_asset_class = models.CharField(max_length=6, null=True, blank=True, choices=choices(("equity", "bond", "gold")))
     intended_equity_bucket = models.CharField(max_length=32, null=True, blank=True, choices=choices(BUCKETS))
-    operation = models.CharField(max_length=6, choices=choices(("CREATE", "REVISE")))
+    operation = models.CharField(max_length=7, choices=choices(("CREATE", "REVISE", "ARCHIVE")))
 
     class Meta:
         constraints = [
@@ -383,7 +393,7 @@ class CashPositionRevision(ExactRevision):
                 name="accounts_cash_revision_kind"),
             models.CheckConstraint(condition=models.Q(logical_entity_type="cash_position"), name="accounts_cash_ref_type"),
             models.CheckConstraint(condition=(models.Q(operation="CREATE", previous_revision__isnull=True)
-                | models.Q(operation="REVISE", previous_revision__isnull=False)), name="accounts_cash_operation"),
+                | models.Q(operation__in=("REVISE", "ARCHIVE"), previous_revision__isnull=False)), name="accounts_cash_operation"),
             models.CheckConstraint(condition=(models.Q(intended_asset_class__isnull=True, intended_equity_bucket__isnull=True)
                 | models.Q(intended_asset_class="equity", intended_asset_class__isnull=False,
                     intended_equity_bucket__in=BUCKETS, intended_equity_bucket__isnull=False)
@@ -394,16 +404,26 @@ class CashPositionRevision(ExactRevision):
     def clean(self):
         super().clean()
         accepted = self.confirmation
+        purpose = "HOLDING_ARCHIVE_V1" if self.operation == "ARCHIVE" else "MANUAL_CONFIRMATION_V1"
         if (accepted.module != "cash" or accepted.owner_id != self.position.owner_id
-            or accepted.purpose != "MANUAL_CONFIRMATION_V1" or self.as_of_date != accepted.as_of_date
+            or accepted.purpose != purpose or self.as_of_date != accepted.as_of_date
             or self.created_at != accepted.confirmed_at or self.source_timezone != "Asia/Shanghai"
             or self.calendar_id is not None or self.source_reference is not None or self.evidence_reference is not None):
             raise ValidationError("Cash confirmation, identity and date metadata must agree.")
         if self.cash_kind != "PENDING_ALLOCATION" and (
             self.intended_asset_class is not None or self.intended_equity_bucket is not None):
             raise ValidationError("Intended asset is allowed only for pending allocation cash.")
-        if self.previous_revision_id is not None and self.previous_revision.confirmation.published_generation >= accepted.published_generation:
-            raise ValidationError("Cash revision must advance its confirmation generation.")
+        previous = self.previous_revision
+        if previous is not None and (previous.operation == "ARCHIVE"
+                or previous.confirmation.published_generation >= accepted.published_generation):
+            raise ValidationError("Cash revision must advance an active confirmation.")
+        if self.operation == "ARCHIVE":
+            fact_fields = ("amount_minor", "currency", "cash_kind", "storage_label", "planned_use",
+                "intended_asset_class", "intended_equity_bucket")
+            if (previous is None or previous.amount_minor != 0 or previous.cash_kind == "FIXED_EXPENSE"
+                    or self.as_of_date < previous.as_of_date
+                    or any(getattr(self, field) != getattr(previous, field) for field in fact_fields)):
+                raise ValidationError("Cash archive must preserve the previous zero-balance account fact.")
 
 
 from .cashflow_models import CashflowEvent  # noqa: E402,F401

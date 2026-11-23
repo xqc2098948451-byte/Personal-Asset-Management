@@ -141,9 +141,7 @@ def normalize_candidate(value, *, archive=False):
             raise ConfirmationError()
     if value["module"] == "cash":
         from .cash import normalize_candidate as normalize_cash
-        if archive:
-            raise ConfirmationError("CASH_ARCHIVE_NOT_SUPPORTED")
-        return normalize_cash(value)
+        return normalize_cash(value, archive=archive)
     if value["module"] == "bond" and value["dca_changes"]:
         raise ConfirmationError("BOND_DCA_NOT_SUPPORTED")
     holdings, plans, new_funds, new_plan_funds = set(), set(), set(), set()
@@ -210,6 +208,13 @@ def normalize_candidate(value, *, archive=False):
         if selection["include_dca"]:
             plans.add(identity)
     for change in value["dca_changes"]:
+        if isinstance(change, dict) and change.get("operation") == "REMOVE":
+            exact_keys(change, ("operation", "plan_id"))
+            if archive or holdings or len(value["dca_changes"]) != 1:
+                raise ConfirmationError()
+            plans.add(uuid_text(change["plan_id"]))
+            result["dca_changes"].append(dict(change))
+            continue
         standalone = "plan_id" in change if isinstance(change, dict) else False
         allowed = (("operation", "plan_id", "fund_code", "amount", "frequency", "active", "effective_date")
             if standalone and change.get("operation") == "CREATE" else

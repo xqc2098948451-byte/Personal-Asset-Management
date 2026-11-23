@@ -133,3 +133,75 @@ describe('atomic investment settlement UI', () => {
     w.unmount()
   })
 })
+
+
+describe('full close destination', () => {
+  const holding = { holding_id: 'position', fund_code: '017641', units: { value: '10', unit: 'fund_units', scale: 6 } }
+  const target = { position_id: 'cash-account', revision_id: 'cash-leaf' }
+  const cash = { data_generation: 7, data: { cash_positions: [
+    { ...target, cash_kind: 'INVESTMENT', storage_label: '回款账户', amount: { value: '100', unit: 'CNY', scale: 2 } },
+  ] } }
+  const net = { value: '25.25', unit: 'CNY', scale: 2 }
+  const closePreview = () => ({
+    ...binding(), candidate: { ...binding().candidate,
+      changes: [{ operation: 'REVISE', holding_id: holding.holding_id, units: { ...holding.units, value: '0' },
+        total_cost: { ...net, value: '0' } }],
+      cash_settlement: { kind: 'SELL', amount: net, close_to: target },
+    },
+    change_summary: { cash_settlement: {
+      ...binding().change_summary.cash_settlement, kind: 'SELL', amount: '25.25', quantity_delta: '-10000000',
+      cash_before: '200', cash_after: '225.25',
+      close_to: { ...target, name: '回款账户', cash_before: '100', cash_after: '125.25' },
+    } },
+  })
+  const receipt = { id: 'receipt', preview_id: 'preview', content_hash: 'hash',
+    full_close: { cash_position_id: 'cash-account', cash_revision_id: 'credit', archive_revision_id: 'archive',
+      cash_before: '100', cash_after: '125.25' } }
+
+  function mountClose(preview = closePreview()) {
+    const request = vi.fn(async (path: string, _options?: unknown) => {
+      if (path.includes('calibration-context')) return cash
+      if (path.includes('/context/')) return { data: { ...context.data, holdings: [holding] } }
+      if (path.endsWith('/preview/')) return { data: preview }
+      return { data: receipt }
+    })
+    const form = mount(InvestmentSettlementForm,
+      { props: { module: 'equity', closeHolding: 'position', transport: { request } as ReadTransport } })
+    return { request, form }
+  }
+  async function fillClose(form: ReturnType<typeof mount>) {
+    await flushPromises()
+    await form.get('[aria-label="投资结算日期"]').setValue('2026-11-03')
+    await form.get('[aria-label="净到账金额（元）"]').setValue('25.25')
+    await form.get('[aria-label="资金去向"]').setValue(target.position_id)
+    await form.get('form').trigger('submit')
+    await flushPromises()
+  }
+
+  it('previews the full amount for the chosen destination and commits the same signed transfer', async () => {
+    const { request, form } = mountClose()
+    await fillClose(form)
+    const options = request.mock.calls.find(([path]) => path.endsWith('/preview/'))?.[1]
+    expect(options).toMatchObject({ body: { holding_id: 'position', kind: 'CLOSE', quantity: null,
+      cash_position_id: target.position_id, amount: net } })
+    expect(form.text()).toContain('回款账户')
+    expect(form.text()).toContain('125.25')
+    await form.get('[data-investment-commit]').trigger('click')
+    await flushPromises()
+    expect(request.mock.calls.find(([path]) => path.endsWith('/commit/'))?.[1]).toMatchObject({
+      body: { candidate: { cash_settlement: { kind: 'SELL', close_to: target } } },
+    })
+    expect(form.emitted('saved')).toHaveLength(1)
+    form.unmount()
+  })
+
+  it('rejects a preview amount credited to a different cash holding', async () => {
+    const preview = closePreview()
+    preview.change_summary.cash_settlement.close_to.position_id = 'other-account'
+    const { form } = mountClose(preview)
+    await fillClose(form)
+    expect(form.find('[data-investment-commit]').exists()).toBe(false)
+    expect(form.get('[role="alert"]').text()).toContain('预览内容')
+    form.unmount()
+  })
+})

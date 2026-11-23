@@ -7,7 +7,7 @@ import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 import { quotePurchase } from '../manual/purchase'
 import { missingPurchaseEvidence } from './fund-evidence'
-const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean; emptyTitle?: string; purchaseGaps?: ReadonlySet<string> }>()
+const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean; emptyTitle?: string; purchaseGaps?: ReadonlySet<string>; expandedFilters?: boolean }>()
 const goldIdentity = useGoldIdentity()
 const frequency=ref('ALL'),purchaseChannel=ref('ALL')
 const frequencies=[['ALL','全部'],['DAILY','每日（自然日）'],['WORKDAY','每个申购开放日'],['WEEKLY','每周'],['MONTHLY','每月']]
@@ -16,7 +16,7 @@ const filteredRows=computed(()=>props.rows.filter(row=>(frequency.value==='ALL'|
   &&(purchaseChannel.value==='ALL'||purchaseChannel.value==='OFFICIAL_DIRECT'&&row.purchase_terms?.channel==='MANAGER_OWN_DIRECT'
     ||purchaseChannel.value==='THIRD_PARTY'&&row.purchase_terms?.channel==='OTHER')))
 
-defineEmits<{ edit: [id: string] }>()
+defineEmits<{ edit: [id: string]; remove: [id: string] }>()
 function code(row: Dca) { return row.fund_code ?? props.holdings.find(holding => holding.holding_id === row.holding_id)?.asset_code }
 function fundTitle(row: Dca) {
   const shareCode = code(row), name = goldIdentity(shareCode)?.name ?? holdingFundName(shareCode)
@@ -32,10 +32,11 @@ function fee(row: Dca): string {
   return 'fee' in quote ? `申购费 ${quote.fee} 元 · 净额 ${quote.net} 元` : '申购费与净额待核实'
 }
 </script>
-<template><div class="entry-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><details v-if="rows.length" class="dca-filters"><summary>筛选定投计划</summary>
-  <div class="read-actions filter-choices" aria-label="定投频率筛选"><button v-for="[key,name] in frequencies" :key="key" type="button" :data-dca-frequency="key" :aria-pressed="frequency===key" @click="frequency=key!">{{ name }}</button></div>
-  <div class="read-actions filter-choices" aria-label="定投渠道筛选"><button v-for="[key,name] in channels" :key="key" type="button" :data-dca-channel="key" :aria-pressed="purchaseChannel===key" @click="purchaseChannel=key!">{{ name }}</button></div>
-  </details><slot name="actions" /></div>
+<template><div class="entry-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><component :is="expandedFilters ? 'div' : 'details'" v-if="rows.length" class="dca-filters">
+  <summary v-if="!expandedFilters">筛选定投计划</summary>
+  <div class="read-actions filter-choices" role="group" aria-label="定投频率筛选"><button v-for="[key,name] in frequencies" :key="key" type="button" :data-dca-frequency="key" :aria-pressed="frequency===key" @click="frequency=key!">{{ name }}</button></div>
+  <div class="read-actions filter-choices" role="group" aria-label="定投渠道筛选"><button v-for="[key,name] in channels" :key="key" type="button" :data-dca-channel="key" :aria-pressed="purchaseChannel===key" @click="purchaseChannel=key!">{{ name }}</button></div>
+  </component><slot name="actions" /></div>
   <p v-if="!filteredRows.length" class="read-empty">暂无符合筛选的定投计划。</p>
   <div v-else class="table-scroll dca-scroll" tabindex="0" aria-label="当前定投计划">
     <table class="dca-table"><thead><tr><th scope="col">基金</th><th scope="col" class="dca-frequency-column">频率</th><th scope="col" class="numeric dca-amount-column">每期金额</th><th scope="col">状态</th></tr></thead>
@@ -48,7 +49,10 @@ function fee(row: Dca): string {
           <small v-if="row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary && row.purchase_terms.official_summary.code === code(row)">
             费率依据 <a :href="row.purchase_terms.official_summary.source_url" target="_blank" rel="noopener noreferrer">{{ row.purchase_terms.official_summary.title }}</a>
             · {{ row.purchase_terms.official_summary.publication_date }}</small>
-          <button v-if="editable" type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button>
+          <div v-if="editable" class="table-row-actions">
+            <button type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button>
+            <button type="button" @click="$emit('remove', row.plan_id)">删除计划</button>
+          </div>
         </details><small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small></th>
         <td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td>
         <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit, 2) }}</td>

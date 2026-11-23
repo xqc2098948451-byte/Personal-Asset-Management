@@ -36,7 +36,7 @@ TABLES = {
     'accounts_cashpositionrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference position_id confirmation_id amount_minor currency cash_kind storage_label planned_use intended_asset_class intended_equity_bucket operation'.split()),
     'accounts_cashflowevent': tuple('id owner_id kind as_of_date amount_minor label simulation_id actual_revision_id plan_id plan_revision_id idempotency_key request_hash published_generation created_at'.split()),
     'accounts_dcaplan': tuple('id holding_id owner_id module fund_id created_at'.split()),
-    'accounts_dcaplanrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference plan_id confirmation_id amount_minor frequency_kind frequency_schema_version active effective_date purchase_terms'.split()),
+    'accounts_dcaplanrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference plan_id confirmation_id amount_minor frequency_kind frequency_schema_version active effective_date purchase_terms removed'.split()),
     'accounts_fundinstrument': tuple('id fund_code created_at'.split()),
     'accounts_datedfundcheck': tuple('id holding_id anchor_revision_id as_of_date preview_id idempotency_key content_hash request_hash published_generation payload payload_hash created_at'.split()),
     'accounts_fundcalculationcheck': tuple('id holding_revision_id payload payload_hash created_at'.split()),
@@ -44,7 +44,7 @@ TABLES = {
     'accounts_holdingrevision': tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference holding_id confirmation_id units_scaled total_cost_minor pending_kind pending_amount_minor pending_units_scaled included_in_total_cost included_in_cash attribution conflict_status operation'.split()),
     'accounts_financialstaterevision': tuple('id owner_id previous_revision_id as_of_date payload content_hash published_generation idempotency_key created_at'.split()),
     'accounts_investmentresolution': tuple('id owner_id preview_id content_hash base_generation published_generation created_at'.split()),
-    'accounts_investmentsettlement': tuple('id owner_id confirmation_id cash_event_id fund_revision_id bond_revision_id kind amount_minor quantity_delta removed_cost_minor realized_pl_minor interest_minor created_at'.split()),
+    'accounts_investmentsettlement': tuple('id owner_id confirmation_id cash_event_id fund_revision_id bond_revision_id kind amount_minor quantity_delta removed_cost_minor realized_pl_minor interest_minor created_at cash_position_revision_id'.split()),
     'auth_group': tuple('id name'.split()),
     'auth_group_permissions': tuple('id group_id permission_id'.split()),
     'auth_permission': tuple('id name content_type_id codename'.split()),
@@ -92,8 +92,10 @@ TABLES = {
     'strategy_strategyversion': tuple('id schema_version parent_version_id content_hash created_at effective_at change_summary source authority created_by_id preview_id idempotency_key request_hash published_generation'.split()),
 }
 
+LEGACY_SETTLEMENT_COLUMNS = tuple(c for c in TABLES['accounts_investmentsettlement'] if c != 'cash_position_revision_id')
 LEGACY_DCA_COLUMNS = tuple('id holding_id created_at'.split())
-LEGACY_DCA_REVISION_COLUMNS = tuple(c for c in TABLES['accounts_dcaplanrevision'] if c != 'purchase_terms')
+DCA_TERMS_REVISION_COLUMNS = tuple(c for c in TABLES['accounts_dcaplanrevision'] if c != 'removed')
+LEGACY_DCA_REVISION_COLUMNS = tuple(c for c in DCA_TERMS_REVISION_COLUMNS if c != 'purchase_terms')
 LEGACY_BOND_REVISION_COLUMNS = tuple(c for c in TABLES['accounts_bondholdingrevision'] if c != 'purchase_lots')
 LEGACY_CASH_REVISION_COLUMNS = tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference position_id confirmation_id amount_minor currency intended_asset_class intended_equity_bucket operation'.split())
 CASH_DETAILS_REVISION_COLUMNS = tuple('revision_id logical_entity_type logical_entity_id previous_revision_id created_at as_of_date calendar_id source_timezone source_reference evidence_reference position_id confirmation_id amount_minor currency cash_kind storage_label intended_asset_class intended_equity_bucket operation'.split())
@@ -101,10 +103,14 @@ CASH_DETAILS_REVISION_COLUMNS = tuple('revision_id logical_entity_type logical_e
 
 def table_columns(tables, table):
     """Select a trusted historical schema; archives never choose SQL names."""
+    if table == 'accounts_investmentsettlement' and tables[table]['columns'] == list(LEGACY_SETTLEMENT_COLUMNS):
+        return LEGACY_SETTLEMENT_COLUMNS
     if table == 'accounts_bondholdingrevision' and tables[table]['columns'] == list(LEGACY_BOND_REVISION_COLUMNS):
         return LEGACY_BOND_REVISION_COLUMNS
-    if table == 'accounts_dcaplanrevision' and tables[table]['columns'] == list(LEGACY_DCA_REVISION_COLUMNS):
-        return LEGACY_DCA_REVISION_COLUMNS
+    if table == 'accounts_dcaplanrevision':
+        for columns in (LEGACY_DCA_REVISION_COLUMNS, DCA_TERMS_REVISION_COLUMNS):
+            if tables[table]['columns'] == list(columns):
+                return columns
     if table == 'accounts_dcaplan' and tables[table]['columns'] == list(LEGACY_DCA_COLUMNS):
         return LEGACY_DCA_COLUMNS
     if table == 'accounts_cashpositionrevision':
@@ -163,8 +169,12 @@ def projection(database, *, omit_sessions=False):
             continue  # Exact historical schema; never manufacture a baseline.
         if table == 'accounts_dcaplan' and actual == set(LEGACY_DCA_COLUMNS):
             columns = LEGACY_DCA_COLUMNS
-        if table == 'accounts_dcaplanrevision' and actual == set(LEGACY_DCA_REVISION_COLUMNS):
-            columns = LEGACY_DCA_REVISION_COLUMNS
+        if table == 'accounts_dcaplanrevision':
+            for older_columns in (LEGACY_DCA_REVISION_COLUMNS, DCA_TERMS_REVISION_COLUMNS):
+                if actual == set(older_columns):
+                    columns = older_columns
+        if table == 'accounts_investmentsettlement' and actual == set(LEGACY_SETTLEMENT_COLUMNS):
+            columns = LEGACY_SETTLEMENT_COLUMNS
         if table == 'accounts_bondholdingrevision' and actual == set(LEGACY_BOND_REVISION_COLUMNS):
             columns = LEGACY_BOND_REVISION_COLUMNS
         if table == 'accounts_cashpositionrevision':

@@ -137,6 +137,123 @@ def trade(kind='BUY', **changes):
         quantity=quantity('100'), amount=money('1000'), as_of='2026-11-03', base_generation=1) | changes
 
 
+@pytest.mark.parametrize('module', ['equity', 'gold', 'bond'])
+def test_full_close_credits_selected_cash_and_archives_once(strategy_owner, strategy_browser, module, monkeypatch):
+    from decimal import Decimal
+    from uuid import uuid4
+    from pam.accounts.cashflow import project_cashflow, snapshot_cashflow
+    from pam.accounts.models import CashflowEvent, CashPositionRevision, DCAPlanRevision, InvestmentSettlement
+    from pam.calculation.inputs import account_inputs
+    from pam.core.transactions import read_generation
+    from tests.cash_fixtures import candidate as cash_candidate
+
+    baseline(strategy_owner)
+    account, _ = accept(strategy_browser, cash_candidate(amount='100.25'), key='cash-location')
+    cash = account['cash_positions'][0]
+    buy = trade(module=module, bucket='sp500' if module == 'equity' else None,
+        instrument_code='250420' if module == 'bond' else 'SYNTH-SETTLE', base_generation=read_generation(),
+        quantity={'value': '5', 'unit': 'bond_units', 'scale': 6} if module == 'bond' else quantity('12.345678'))
+    bought = post(strategy_browser, '/api/v1/investments/preview/', buy).json()['data']
+    original = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(bought), 'buy-close-test').json()['data']
+    holding = original['holdings'][0]['holding_id']
+    linked = None
+    if module == 'equity':
+        plan = {**candidate(code='SYNTH-SETTLE'), 'changes': [], 'as_of': '2026-11-03', 'period': '2026-11'}
+        plan['dca_changes'][0]['holding_id'] = holding
+        original_base = {holding: {'holding_revision': original['holdings'][0]['revision_id'], 'dca_revision': None}}
+        added, _ = accept(strategy_browser, plan, original_base, key='linked-plan')
+        linked = added['dca_plans'][0]
+    close = trade('CLOSE', module=module, holding_id=holding, instrument_code=None, bucket=None, quantity=None,
+        amount=money('40.21'), cash_position_id=cash['position_id'], base_generation=read_generation())
+    if module == 'equity':
+        bad_target = post(strategy_browser, '/api/v1/investments/preview/', {**close, 'cash_position_id': str(uuid4())})
+        assert bad_target.status_code == 409 and bad_target.json()['code'] == 'SETTLEMENT_CASH_ACCOUNT_UNAVAILABLE'
+        bad_quantity = post(strategy_browser, '/api/v1/investments/preview/', {**close, 'quantity': quantity('1')})
+        assert bad_quantity.status_code == 400 and bad_quantity.json()['code'] == 'INVALID_FULL_CLOSE'
+    response = post(strategy_browser, '/api/v1/investments/preview/', close)
+    assert response.status_code == 200, response.content
+    binding = response.json()['data']
+    assert binding['candidate']['cash_settlement']['close_to'] == {
+        'position_id': cash['position_id'], 'revision_id': cash['revision_id']}
+    projection = binding['change_summary']['cash_settlement']
+    assert projection['close_to']['cash_before'] == '100.25' and projection['close_to']['cash_after'] == '140.46'
+    assert projection['realized_pl'] == '-959.79'
+    if module == 'equity':
+        from pam.accounts import investment_settlement
+
+        def reject_archive(*args, **kwargs):
+            raise ValidationError('synthetic archive failure after the credit')
+
+        before = (read_generation(), CashPositionRevision.objects.count(), CashflowEvent.objects.count())
+        changed = commit_body(binding)
+        changed['candidate']['cash_settlement']['close_to']['position_id'] = str(uuid4())
+        tamper = post(strategy_browser, '/api/v1/manual-confirmations/commit/', changed, 'tampered-close')
+        assert tamper.status_code == 409 and tamper.json()['code'] == 'CONTENT_HASH_MISMATCH'
+        with monkeypatch.context() as patch:
+            patch.setattr(investment_settlement, '_write_close_archive', reject_archive)
+            failed = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(binding), 'full-close')
+        assert failed.status_code == 503
+        assert (read_generation(), CashPositionRevision.objects.count(), CashflowEvent.objects.count()) == before
+    result = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(binding), 'full-close')
+    assert result.status_code == 201, result.content
+    settlement = InvestmentSettlement.objects.get(kind='SELL')
+    credit = settlement.cash_position_revision
+    assert credit.amount_minor == 14046 and str(credit.previous_revision_id) == cash['revision_id']
+    sold = settlement.bond_revision if module == 'bond' else settlement.fund_revision
+    archive = sold.holding.revisions.get(previous_revision=sold)
+    assert archive.operation == 'ARCHIVE' and archive.holding.archived_at == archive.created_at
+    assert (settlement.confirmation.published_generation, credit.confirmation.published_generation,
+        archive.confirmation.published_generation) == tuple(range(binding['base_generation'] + 1, binding['base_generation'] + 4))
+    if linked:
+        retired = DCAPlanRevision.objects.get(previous_revision_id=linked['revision_id'])
+        assert retired.confirmation_id == archive.confirmation_id and retired.removed and not retired.active
+    receipt = dict(archive_revision_id=str(archive.pk), cash_position_id=cash['position_id'],
+        cash_revision_id=str(credit.pk), cash_before='100.25', cash_after='140.46')
+    assert result.json()['data']['full_close'] == receipt
+    lookup = strategy_browser.get('/api/v1/investments/settlements/?preview_id=' + binding['preview_id']).json()['data']
+    assert lookup['lookup'] == 'FOUND' and lookup['records'][0]['full_close'] == receipt
+    assert not any(row['entity']['id'] == holding for row in account_inputs(strategy_owner.pk))
+    assert project_cashflow(snapshot_cashflow(strategy_owner.pk, date.max), date(2026, 11, 3))['balance'] == Decimal('9040.21')
+    before = (read_generation(), CashPositionRevision.objects.count(), InvestmentSettlement.objects.count())
+    replay = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(binding), 'full-close')
+    assert replay.status_code == 200 and replay.json()['data'] == result.json()['data']
+    repeated = post(strategy_browser, '/api/v1/investments/preview/', {**close, 'base_generation': read_generation()})
+    assert repeated.status_code == 409 and repeated.json()['code'] == 'HOLDING_UNAVAILABLE_FOR_SETTLEMENT'
+    assert (read_generation(), CashPositionRevision.objects.count(), InvestmentSettlement.objects.count()) == before
+
+
+def test_full_close_requires_resolution_of_prior_simulated_debit(normal_dca_evidence, strategy_owner, strategy_browser):
+    from pam.accounts.models import InvestmentSettlement
+    from pam.core.transactions import read_generation
+    from tests.cash_fixtures import candidate as cash_candidate
+
+    baseline(strategy_owner)
+    account, _ = accept(strategy_browser, cash_candidate(amount='100'), key='receive-proceeds')
+    position = account['cash_positions'][0]
+    value = candidate(code='017641')
+    value.update(period='2026-11', as_of='2026-11-03')
+    value['dca_changes'][0]['purchase_terms'] = {'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT', 'fee_amount': '0'}
+    original, _ = accept(strategy_browser, value, key='holding-and-plan')
+    plan = original['dca_plans'][0]['plan_id']
+    for kind in ('SIMULATION_PLAN', 'SIMULATED_INVESTMENT'):
+        recorded = post(strategy_browser, '/api/v1/cash/events/', command(kind, None, generation=read_generation(),
+            key=kind.lower(), plan_id=plan))
+        assert recorded.status_code == 201, recorded.content
+
+    close = trade('CLOSE', holding_id=original['holdings'][0]['holding_id'], instrument_code=None, bucket=None,
+        quantity=None, amount=money('40.21'), cash_position_id=position['position_id'], base_generation=read_generation())
+    rejected = post(strategy_browser, '/api/v1/investments/preview/', close)
+    assert rejected.status_code == 409 and rejected.json()['code'] == 'HOLDING_PENDING_SETTLEMENT'
+    assert read_generation() == close['base_generation'] and not InvestmentSettlement.objects.exists()
+
+    simulation = recorded.json()['data']['id']
+    cancelled = post(strategy_browser, '/api/v1/cash/events/', command('CANCEL_SIMULATION', None,
+        generation=read_generation(), key='cancel-pending', simulation_id=simulation))
+    assert cancelled.status_code == 201, cancelled.content
+    allowed = post(strategy_browser, '/api/v1/investments/preview/', {**close, 'base_generation': read_generation()})
+    assert allowed.status_code == 200, allowed.content
+
+
 def test_trade_preview_builds_canonical_proportional_cost_on_server(strategy_owner, strategy_browser):
     baseline(strategy_owner)
     first = post(strategy_browser, '/api/v1/investments/preview/', trade())

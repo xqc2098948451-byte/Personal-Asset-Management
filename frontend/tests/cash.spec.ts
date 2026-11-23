@@ -28,13 +28,14 @@ test('cash expense dialogs and liability coverage follow their account actions',
   const cash = clone(wire.assets.cash)
   const item = { id: 'fixture-expense', name: '合成固定支出', amount_minor: 20000,
     calibrated_paid_minor: 0, calibration_event_id: null, expense_event_ids: [] }
-  const budget = { month: '2026-10', items: [item] }
+  const another = { ...item, id: 'another-expense', name: '合成其他支出', amount_minor: 5000 }
+  const budget = { month: '2026-10', items: [another, item] }
   const state = { data: { id: 'fixture-revision', content_hash: 'fixture-hash', base_generation: 2,
       payload: { ...newState('2026-10-26'), expense_budget: budget } },
     business_date: '2026-10-26', data_generation: 3, expense_evidence: [] }
-  Object.assign(cash.data, { cash_budget: { ...budget, basis: 'CONFIRMED', total_minor: 20000, balance_minor: 400000,
-    remaining_fixed_minor: 20000, remaining_dca_minor: 0, available_minor: 380000,
-    items: [{ name: item.name, amount_minor: item.amount_minor, remaining_minor: item.amount_minor }] } })
+  Object.assign(cash.data, { cash_budget: { ...budget, basis: 'CONFIRMED', total_minor: 25000, balance_minor: 400000,
+    remaining_fixed_minor: 25000, remaining_dca_minor: 0, available_minor: 375000,
+    items: budget.items.map(({ name, amount_minor }) => ({ name, amount_minor, remaining_minor: amount_minor })) } })
   const coverage = { ...cash, data: { net_assets: wire.assets.overview.data.personal_total, forecast: {
     state: 'READY', reason: null, outstanding_principal_minor: 150000, payments: [{ id: 'fixture-debt', name: '合成借款',
       date: '2027-01-15', overdue: false, amount_minor: 150000, available_before_minor: 50000,
@@ -43,19 +44,34 @@ test('cash expense dialogs and liability coverage follow their account actions',
   const writes: string[] = []
   page.on('request', request => { if (new URL(request.url()).pathname.startsWith('/api/') && request.method() !== 'GET') writes.push(request.url()) })
   await page.goto('/cash')
+  await page.locator('[data-cash-add]').click()
+  const addAccount = page.getByRole('dialog', { name: '添加现金账户' })
+  await expect(addAccount.getByRole('heading', { name: '添加现金账户', exact: true })).toHaveCount(0)
+  await addAccount.getByRole('button', { name: 'Close this dialog' }).click()
+  await expect(addAccount).toHaveCount(0)
   await page.getByRole('button', { name: '＋ 添加支出' }).click()
   const add = page.getByRole('dialog', { name: '添加固定支出' })
-  await expect(add.getByLabel('支出项目', { exact: true })).toHaveCount(2)
-  const blank = add.getByLabel('支出项目', { exact: true }).last()
+  await expect(add.getByRole('heading', { name: '添加固定支出', exact: true })).toHaveCount(0)
+  await expect(add.getByLabel('支出项目', { exact: true })).toHaveCount(1)
+  const blank = add.getByLabel('支出项目', { exact: true })
   await expect(blank).toHaveValue('')
   await expect(blank).toBeFocused()
   await add.getByRole('button', { name: '取消' }).click()
   await page.getByRole('button', { name: '编辑本月固定支出，合成固定支出' }).click()
   const edit = page.getByRole('dialog', { name: '编辑当月固定支出' })
+  await expect(edit.getByRole('heading', { name: '编辑当月固定支出', exact: true })).toHaveCount(0)
   await expect(edit.getByLabel('支出项目', { exact: true })).toHaveCount(1)
   await expect(edit.getByLabel('支出项目', { exact: true })).toHaveValue(item.name)
+  await expect(edit.getByLabel('余额校对依据')).not.toBeVisible()
+  await edit.getByText('已扣支出依据', { exact: true }).click()
+  await expect(edit.getByLabel('余额校对依据')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(edit).toHaveCount(0)
+  await page.getByRole('button', { name: '删除本月固定支出，合成固定支出' }).click()
+  const remove = page.getByRole('dialog', { name: '删除当月固定支出' })
+  await expect(remove).toContainText(item.name)
+  await expect(remove.getByRole('button', { name: '取消' })).toBeFocused()
+  await remove.getByRole('button', { name: '取消' }).click()
   await page.getByRole('tab', { name: '偿债覆盖' }).click()
   await expect(page.getByRole('heading', { name: '负债到期覆盖' })).toBeVisible()
   const payments = page.getByLabel('负债偿还覆盖表')

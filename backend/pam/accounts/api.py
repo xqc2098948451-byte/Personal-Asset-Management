@@ -96,7 +96,8 @@ def confirmation_preview(request):
 @endpoint("POST")
 def investment_preview(request):
     from .investment_settlement import build_candidate
-    body = _body(request, {'module', 'holding_id', 'instrument_code', 'bucket', 'kind', 'quantity', 'amount', 'as_of', 'base_generation'})
+    body = _body(request, {'module', 'holding_id', 'instrument_code', 'bucket', 'kind', 'quantity', 'amount', 'as_of', 'base_generation'},
+                 optional=('cash_position_id',))
     with read_transaction():
         candidate, bases = build_candidate(body, request.user)
         result = preview(candidate=candidate, base_revisions=bases, base_generation=body['base_generation'],
@@ -106,13 +107,15 @@ def investment_preview(request):
 
 @endpoint('GET')
 def investment_settlements(request):
+    from .investment_settlement import full_close_receipt
     from .models import InvestmentSettlement
     from .funds import uuid_text
     from pam.api.metrics import scaled_fact
     if set(request.GET) - {'preview_id'} or any(len(request.GET.getlist(key)) != 1 for key in request.GET):
         raise ConfirmationError()
     selected = InvestmentSettlement.objects.filter(owner=request.user).select_related(
-        'confirmation', 'fund_revision__holding__fund', 'bond_revision__holding__instrument')
+        'confirmation', 'fund_revision__holding__fund', 'bond_revision__holding__instrument',
+        'cash_position_revision__previous_revision')
     lookup = request.GET.get('preview_id')
     if lookup is not None:
         selected = selected.filter(confirmation__preview_id=uuid_text(lookup))
@@ -120,8 +123,10 @@ def investment_settlements(request):
     records = []
     for row in rows:
         code = row.fund_revision.holding.fund.fund_code if row.fund_revision_id else row.bond_revision.holding.instrument.bond_code
+        closed = full_close_receipt(row)
         records.append(dict(id=str(row.pk), preview_id=str(row.confirmation.preview_id), content_hash=row.confirmation.content_hash,
             module=row.confirmation.module, instrument_code=code, as_of_date=row.confirmation.as_of_date.isoformat(), kind=row.kind,
+            **({'full_close': closed} if closed else {}),
             **{name: scaled_fact(getattr(row, name + '_minor'), 2) for name in ('amount', 'removed_cost', 'realized_pl', 'interest')}))
     from .models import InvestmentResolution
     resolution=InvestmentResolution.objects.filter(owner=request.user,preview_id=lookup).first() if lookup is not None else None
@@ -134,7 +139,11 @@ def _commit_response(request, body, purpose=None):
     extra = {"purpose": purpose} if purpose else {}
     result = commit(**body, **extra, idempotency_key=request.headers.get("Idempotency-Key"),
         actor=request.user, session_key=request.session.session_key)
-    return _response(request, serialize_confirmation(result.confirmation), status=200 if result.replayed else 201,
+    data = serialize_confirmation(result.confirmation)
+    if body['candidate'].get('cash_settlement', {}).get('close_to'):
+        from .investment_settlement import full_close_receipt
+        data['full_close'] = full_close_receipt(result.confirmation.investmentsettlement)
+    return _response(request, data, status=200 if result.replayed else 201,
         replayed=result.replayed)
 
 
@@ -146,7 +155,10 @@ def confirmation_commit(request):
 def _archive_body(request, keys, holding_id):
     body = _body(request, keys)
     value = body["candidate"]
-    if (not isinstance(value, dict) or value.get("changes") != [{"operation": "ARCHIVE", "holding_id": str(holding_id)}]):
+    if not isinstance(value, dict):
+        raise ConfirmationError("ARCHIVE_ID_MISMATCH")
+    field = "position_id" if value.get("module") == "cash" else "holding_id"
+    if value.get("changes") != [{"operation": "ARCHIVE", field: str(holding_id)}]:
         raise ConfirmationError("ARCHIVE_ID_MISMATCH")
     return body
 

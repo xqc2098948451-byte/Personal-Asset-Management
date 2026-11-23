@@ -93,6 +93,60 @@ def test_empty_context_is_read_only_and_module_specific(strategy_browser):
     assert read_generation() == before
 
 
+@pytest.mark.parametrize(('module', 'linked'), [('equity', True), ('gold', False)])
+def test_remove_dca_preserves_history_and_hides_current_plan(strategy_browser, module, linked):
+    from datetime import date, datetime
+    from pam.accounts.models import DCAPlan, DCAPlanRevision
+    from pam.calculation.inputs import account_inputs
+    from pam.history.provenance import account_at
+
+    value = candidate(module, code='SYNTH-REMOVAL')
+    create = value['dca_changes'][0]
+    create['purchase_terms'] = {'schema_version': 1, 'channel': 'MANAGER_OWN_DIRECT', 'fee_amount': '0'}
+    if not linked:
+        value['changes'] = []
+        del create['holding_id']
+        create.update(plan_id=str(uuid4()), fund_code='SYNTH-REMOVAL')
+    first, _ = accept(strategy_browser, value)
+    old = first['dca_plans'][0]
+    plan_id = old['plan_id']
+    old_base = {plan_id: {'holding_revision': None, 'dca_revision': old['revision_id']}}
+    removal = {**value, 'period': '2026-10', 'as_of': '2026-10-01', 'changes': [],
+        'dca_changes': [{'operation': 'REMOVE', 'plan_id': plan_id}]}
+    accepted, binding = accept(strategy_browser, removal, old_base, key='remove-plan')
+    removed = accepted['dca_plans'][0]
+    assert removed['removed'] is True and removed['active'] is False
+    assert removed['previous_revision'] == old['revision_id']
+    assert removed['purchase_terms'] == old['purchase_terms']
+    assert binding['change_summary']['dca_plans'][0]['operation'] == 'REMOVE'
+    assert DCAPlanRevision.objects.filter(plan_id=plan_id).count() == 2
+    replay = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(binding), 'remove-plan')
+    assert replay.json()['data']['id'] == accepted['id']
+
+    context = strategy_browser.get(f'/api/v1/manual-confirmations/context/?module={module}&period=2026-10').json()['data']
+    assert context['dca_plans'] == []
+    owner = DCAPlan.objects.get(pk=plan_id).owner_id
+    assert not any(row['reference']['entity_type'] == 'dca_plan_revision' for row in account_inputs(owner))
+    at = datetime.fromisoformat(accepted['confirmed_at'])
+    previous = account_at(owner, date(2026, 9, 30), at)[1]
+    assert old['revision_id'] in {row['reference']['id'] for row in previous}
+    current = account_at(owner, date(2026, 10, 1), at)[1]
+    assert not any(row['reference']['entity_type'] == 'dca_plan_revision' for row in current)
+
+    recreate = {**removal, 'dca_changes': [{**create, 'amount': money('60')}]}
+    del recreate['dca_changes'][0]['purchase_terms']
+    identity = old['holding_id'] or plan_id
+    latest_base = {identity: context['base_revisions'][identity]}
+    edit_removed = {**recreate, 'dca_changes': [{**recreate['dca_changes'][0], 'operation': 'REVISE'}]}
+    edit_removed['dca_changes'][0].pop('fund_code', None)
+    assert preview(strategy_browser, edit_removed, latest_base).json()['code'] == 'DCA_PLAN_REMOVED'
+    recreated, _ = accept(strategy_browser, recreate, latest_base, key='recreate-plan')
+    assert recreated['dca_plans'][0]['plan_id'] == plan_id
+    assert recreated['dca_plans'][0]['previous_revision'] == removed['revision_id']
+    assert recreated['dca_plans'][0]['amount'] == money('60')
+    assert not {'removed', 'purchase_terms'} & recreated['dca_plans'][0].keys()
+
+
 def test_create_exact_facts_and_independent_module_dates(strategy_browser):
     from pam.accounts.models import AccountConfirmation, HoldingRevision, DCAPlanRevision
     from pam.core.models import CoreAudit

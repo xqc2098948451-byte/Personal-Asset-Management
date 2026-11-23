@@ -295,7 +295,8 @@ def _verify_fact_revision(snapshot, revision, confirmation, *, entity_type, iden
     if entity_type == 'cash_position':
         previous_confirmation = snapshot.execute('SELECT published_generation FROM '
             'accounts_accountconfirmation WHERE id=?', (previous['confirmation_id'],)).fetchone() if previous else None
-        if (confirmation['module'] != 'cash' or confirmation['purpose'] != 'MANUAL_CONFIRMATION_V1' or
+        purpose = 'HOLDING_ARCHIVE_V1' if revision['operation'] == 'ARCHIVE' else 'MANUAL_CONFIRMATION_V1'
+        if (confirmation['module'] != 'cash' or confirmation['purpose'] != purpose or
                 utc(revision['created_at']) != utc(confirmation['confirmed_at']) or
                 revision['source_timezone'] != 'Asia/Shanghai' or revision['calendar_id'] is not None or
                 revision['source_reference'] is not None or revision['evidence_reference'] is not None or

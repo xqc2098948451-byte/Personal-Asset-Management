@@ -14,7 +14,8 @@ POLICY = 'DCA_NATURAL_ACCRUAL_V1'
 def revision_fact(row):
     return dict(revision_id=str(row.pk),as_of_date=row.as_of_date.isoformat(),
         effective_date=row.effective_date.isoformat(),active=row.active,amount_minor=row.amount_minor,
-        frequency_kind=row.frequency_kind,purchase_terms=row.purchase_terms)
+        frequency_kind=row.frequency_kind,purchase_terms=row.purchase_terms,
+        **({'removed': True} if row.removed else {}))
 
 
 def project_schedule(revisions, start, end, calendar_status, *, enabled=None, execute_on=None):
@@ -23,12 +24,18 @@ def project_schedule(revisions, start, end, calendar_status, *, enabled=None, ex
     if type(start) is not date or type(end) is not date or end<start or (end-start).days>18600 or len(revisions)>4096:
         raise ValueError('Bounded explicit DCA window required.')
     applications, carry, unresolved, reasons, accrued = [], [], [], set(), {}
+    removals = {date.fromisoformat(row['as_of_date']) for row in revisions if row.get('removed')}
     selected = None
     for offset in range((end-start).days+1):
         day=start+timedelta(days=offset)
         eligible=[row for row in revisions if date.fromisoformat(row['as_of_date'])<=day]
         if eligible:selected=eligible[-1]
-        if selected is None:continue
+        if day in removals:
+            # End unapplied accrual. Persisted cash applications keep their own history.
+            carry.clear()
+            unresolved.clear()
+            reasons.clear()
+        if selected is None or selected.get('removed'):continue
         status=calendar_status(day)
         if status not in ('OPEN','CLOSED','UNKNOWN'):raise ValueError('Explicit calendar status required.')
         effective=date.fromisoformat(selected['effective_date'])

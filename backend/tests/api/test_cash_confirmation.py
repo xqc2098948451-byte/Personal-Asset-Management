@@ -646,6 +646,137 @@ def test_cash_archive_routes_reject_before_dispatch_even_for_uuid_collision(stra
     assert model.objects.get(pk=identity).archived_at is None
 
 
+def archive_request(fact, *, as_of="2026-11-04"):
+    identity = fact["position_id"]
+    value = dict(schema_version=1, module="cash", period=as_of[:7], as_of=as_of,
+        changes=[{"operation": "ARCHIVE", "position_id": identity}], carry_forward=[], dca_changes=[])
+    return value, {identity: {"cash_revision": fact["revision_id"]}}, f"/api/v1/holdings/{identity}/archive/"
+
+
+def test_cash_archive_keeps_calibrated_ledger_and_immutable_history(strategy_browser, strategy_owner):
+    from datetime import date
+
+    from pam.accounts.cash_calibration import calibrate
+    from pam.accounts.models import CashflowEvent, CashPosition, CashPositionRevision, FinancialStateRevision
+    from pam.calculation.inputs import account_inputs
+    from pam.core.transactions import read_generation
+
+    initial = candidate(kind="PENDING_ALLOCATION", amount="50", intended=intended())
+    initial["changes"][0]["storage_label"] = "合成存放位置"
+    active = candidate(amount="100")["changes"][0]
+    initial["changes"].append(active)
+    created, _ = accept(strategy_browser, initial)
+    retired = initial["changes"][0]["position_id"]
+    calibration = dict(as_of_date="2026-10-03", salary_in_balance=True, base_generation=read_generation(),
+        accounts=[dict(position_id=row["position_id"], revision_id=row["revision_id"],
+            amount=money("0" if row["position_id"] == retired else "100")) for row in created["cash_positions"]],
+        idempotency_key="cash-before-archive")
+    receipt = calibrate(strategy_owner, calibration, today=date(2026, 10, 3))
+    checked = next(row for row in receipt["account_differences"] if row["position_id"] == retired)
+    value, bases, route = archive_request(checked)
+    ledger = list(CashflowEvent.objects.values())
+    state = list(FinancialStateRevision.objects.values())
+    assert preview(strategy_browser, value, bases).status_code == 400
+    response = preview(strategy_browser, value, bases, route=route + "preview/")
+    assert response.status_code == 200, response.content
+    binding = response.json()["data"]
+    assert binding["high_impact"] == [{"position_id": retired, "reason": "ARCHIVE"}]
+    summary = binding["change_summary"]["cash_positions"][0]
+    assert summary["old"]["archived"] is False and summary["new"]["archived"] is True
+    assert summary["old"]["amount"] == summary["new"]["amount"] == money("0")
+
+    body = commit_body(binding)
+    response = post(strategy_browser, route + "commit/", body, "archive-cash")
+    assert response.status_code == 201, response.content
+    accepted = response.json()["data"]
+    assert accepted["cash_positions"][0]["archived"] is True
+    assert accepted["cash_positions"][0]["previous_revision"] == checked["revision_id"]
+    assert accepted["cash_positions"][0]["intended_asset"] == intended()
+    assert accepted["cash_positions"][0]["storage_label"] == "合成存放位置"
+    replay = post(strategy_browser, route + "commit/", body, "archive-cash")
+    assert replay.status_code == 200 and replay.json()["data"] == accepted
+    assert CashPosition.objects.count() == 2
+    assert list(CashPositionRevision.objects.filter(position_id=retired).order_by(
+        "confirmation__published_generation").values_list("operation", "amount_minor")) == [
+            ("CREATE", 5000), ("REVISE", 0), ("ARCHIVE", 0)]
+    assert list(CashflowEvent.objects.values()) == ledger
+    assert list(FinancialStateRevision.objects.values()) == state
+
+    current = strategy_browser.get("/api/v1/manual-confirmations/context/?module=cash&period=2026-11").json()["data"]
+    remaining = current["cash_positions"][0]
+    assert [row["position_id"] for row in current["cash_positions"]] == [active["position_id"]]
+    assert retired not in current["base_revisions"]
+    assert retired not in {row["position_id"] for row in current["carry_forward_candidates"]}
+    assert retired in {row["position_id"] for row in current["previous_period_facts"]}
+    assert {item["entity"]["id"] for item in account_inputs(strategy_owner.pk)} == {active["position_id"]}
+    stale = preview(strategy_browser, value, bases, route=route + "preview/")
+    assert stale.status_code == 409
+    revise_value, revise_bases = revise(accepted)
+    denied = preview(strategy_browser, revise_value, revise_bases)
+    assert denied.status_code == 409 and denied.json()["code"] == "CASH_ACCOUNT_ARCHIVED"
+
+    next_check = dict(calibration, as_of_date="2026-11-04", base_generation=read_generation(),
+        accounts=[dict(position_id=remaining["position_id"], revision_id=remaining["revision_id"], amount=money("100"))],
+        idempotency_key="cash-after-archive")
+    assert calibrate(strategy_owner, next_check, today=date(2026, 11, 4))["balance_minor"] == 10000
+
+
+@pytest.mark.parametrize("kind,amount,code", [
+    ("INVESTMENT", "0.01", "CASH_ACCOUNT_NONZERO"),
+    ("FIXED_EXPENSE", "0", "CASH_ACCOUNT_REQUIRED"),
+])
+def test_cash_archive_rejects_ineligible_positions(strategy_browser, kind, amount, code):
+    accepted, _ = accept(strategy_browser, candidate(kind=kind, amount=amount))
+    value, bases, route = archive_request(accepted["cash_positions"][0])
+    before = fact_state()
+    response = preview(strategy_browser, value, bases, route=route + "preview/")
+    assert response.status_code == 409 and response.json()["code"] == code
+    assert fact_state() == before
+
+
+def test_cash_archive_rechecks_owner_simulations_in_commit_and_keeps_replay(normal_dca_evidence, strategy_browser):
+    from pam.core.transactions import read_generation
+    from tests.database.test_cashflow_book import command
+
+    cash, _ = accept(strategy_browser, candidate(amount="0"), key="cash-to-archive")
+    plan_value = fund_candidate(code="017641")
+    plan_value.update(period="2026-11", as_of="2026-11-03")
+    plan_value["dca_changes"][0]["purchase_terms"] = dict(schema_version=1, channel="MANAGER_OWN_DIRECT", fee_amount="0")
+    plan, _ = accept(strategy_browser, plan_value, key="archive-test-plan")
+    plan_id = plan["dca_plans"][0]["plan_id"]
+    event_route = "/api/v1/cash/events/"
+    assert post(strategy_browser, event_route, command(generation=read_generation())).status_code == 201
+    assert post(strategy_browser, event_route, command("SIMULATION_PLAN", None,
+        generation=read_generation(), key="cash-archive-plan", plan_id=plan_id)).status_code == 201
+    value, bases, route = archive_request(cash["cash_positions"][0])
+    response = preview(strategy_browser, value, bases, route=route + "preview/")
+    assert response.status_code == 200, response.content
+    binding = response.json()["data"]
+
+    simulation = post(strategy_browser, event_route, command("SIMULATED_INVESTMENT", None,
+        generation=read_generation(), key="started-before-archive", plan_id=plan_id))
+    assert simulation.status_code == 201, simulation.content
+    before = fact_state()
+    rejected = post(strategy_browser, route + "commit/", commit_body(binding), "cash-archive-pending")
+    assert rejected.status_code == 409 and rejected.json()["code"] == "CASH_PENDING_RECONCILIATION_REQUIRED"
+    rejected = preview(strategy_browser, value, bases, route=route + "preview/")
+    assert rejected.status_code == 409 and rejected.json()["code"] == "CASH_PENDING_RECONCILIATION_REQUIRED"
+    assert fact_state() == before
+
+    assert post(strategy_browser, event_route, command("CANCEL_SIMULATION", None,
+        generation=read_generation(), key="cleared-before-archive", simulation_id=simulation.json()["data"]["id"])).status_code == 201
+    binding = preview(strategy_browser, value, bases, route=route + "preview/").json()["data"]
+    body = commit_body(binding)
+    accepted = post(strategy_browser, route + "commit/", body, "cash-archive-resolved")
+    assert accepted.status_code == 201, accepted.content
+
+    later = post(strategy_browser, event_route, command("SIMULATED_INVESTMENT", None, as_of_date="2026-11-04",
+        generation=read_generation(), key="started-after-archive", plan_id=plan_id))
+    assert later.status_code == 201, later.content
+    replay = post(strategy_browser, route + "commit/", body, "cash-archive-resolved")
+    assert replay.status_code == 200 and replay.json()["data"] == accepted.json()["data"]
+
+
 def test_cash_has_no_bank_import_transfer_or_mutation_shortcut_routes(strategy_browser):
     binding_for(strategy_browser, candidate())
     before = fact_state()

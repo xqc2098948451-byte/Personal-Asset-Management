@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import date
 import hmac
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 from pam.authentication.owner import is_owner
 from pam.core.audit import record_audit
@@ -14,6 +15,7 @@ from . import challenge, bonds, cash
 from .errors import ConfirmationError
 from .funds import (HASH, KEY, MONEY, UNITS, conflict_status, digest, encoded, module_period,
                     normalize_bases, normalize_candidate, scaled, uuid_text)
+from .investment_settlement import CLOSE_KEY_PREFIXES
 from .models import (AccountConfirmation, DatedFundCheck, DCAPlan, DCAPlanRevision, FundInstrument, Holding, HoldingRevision,
                      BondInstrument, BondHolding, BondHoldingRevision)
 
@@ -47,6 +49,7 @@ def dca_fact(revision):
     return {"amount": encoded(revision.amount_minor, MONEY),
         "frequency": {"schema_version": revision.frequency_schema_version, "kind": revision.frequency_kind},
         "active": revision.active, "effective_date": revision.effective_date.isoformat(),
+        **({"removed": True} if revision.removed else {}),
         **({'purchase_terms':revision.purchase_terms} if revision.purchase_terms is not None else {})}
 
 
@@ -104,7 +107,7 @@ def context(*, module, period, actor):
         revision_model = BondHoldingRevision if is_bond else HoldingRevision
         identities = (BondHolding.objects.filter(owner=actor).select_related("instrument") if is_bond else
             Holding.objects.filter(owner=actor, module=module).select_related("fund")).order_by("id")
-        holdings, plans, bases, candidates, historical = [], [], {}, [], []
+        holdings, plans, removed_plans, bases, candidates, historical = [], [], [], {}, [], []
         start = date.fromisoformat(period + "-01")
         previous_period = f"{start.year - 1:04d}-12" if start.month == 1 else f"{start.year:04d}-{start.month - 1:02d}"
         for holding in identities:
@@ -116,10 +119,12 @@ def context(*, module, period, actor):
                 bases[str(holding.pk)] = {"holding_revision": str(revision.pk), "dca_revision": str(dca.pk) if dca else None}
                 if holding.archived_at is None and revision.confirmation.period < period:
                     candidates.append({"holding_id": str(holding.pk), "confirmation_id": str(revision.confirmation_id),
-                        "include_dca_available": dca is not None and dca.confirmation.period < period,
+                        "include_dca_available": dca is not None and not dca.removed and dca.confirmation.period < period,
                         "draft_only": True})
             if dca:
-                plans.append(serialize_dca(dca))
+                (removed_plans if dca.removed else plans).append(serialize_dca(dca))
+                if not dca.removed and holding.archived_at is None:
+                    bases[str(plan.pk)] = {"holding_revision": None, "dca_revision": str(dca.pk)}
             old = holding.revisions.filter(confirmation__period=previous_period).order_by("-confirmation__published_generation").first()
             if old:
                 historical.append(serialize_holding(old))
@@ -127,10 +132,11 @@ def context(*, module, period, actor):
             for plan in DCAPlan.objects.filter(owner=actor, module=module, holding__isnull=True).select_related("fund").order_by("id"):
                 dca = current_revision(plan, DCAPlanRevision, "plan")
                 if dca:
-                    plans.append(serialize_dca(dca))
+                    (removed_plans if dca.removed else plans).append(serialize_dca(dca))
                     bases[str(plan.pk)] = {"holding_revision": None, "dca_revision": str(dca.pk)}
         last = AccountConfirmation.objects.filter(owner=actor, module=module).first()
         return {"schema_version": 1, "module": module, "period": period, "holdings": holdings, "dca_plans": plans,
+            **({"removed_dca_plans": removed_plans} if removed_plans else {}),
             "base_revisions": bases, "last_confirmation": serialize_confirmation(last, facts=False) if last else None,
             "previous_period": previous_period, "previous_period_facts": historical,
             "carry_forward_candidates": candidates, "data_generation": read_generation()}
@@ -152,7 +158,8 @@ def resolve(candidate, bases, actor, *, check_current):
     creates = {c["holding_id"]: c for c in candidate["changes"] if c["operation"] == "CREATE"}
     ids = {c["holding_id"] for collection in ("changes", "carry_forward", "dca_changes") for c in candidate[collection] if "holding_id" in c}
     standalone = {c["plan_id"]: c for c in candidate["dca_changes"] if "plan_id" in c}
-    standalone_creates = {identity for identity, change in standalone.items() if change["operation"] == "CREATE"}
+    standalone_creates = {identity for identity, change in standalone.items()
+                          if change["operation"] == "CREATE" and identity not in bases}
     if set(bases) != (ids - set(creates)) | (set(standalone) - standalone_creates):
         raise ConfirmationError("INVALID_BASE_REVISIONS")
     old_holdings, old_plans, identities = {}, {}, {}
@@ -189,15 +196,20 @@ def resolve(candidate, bases, actor, *, check_current):
                 raise ConfirmationError("DCA_IDENTITY_CONFLICT", 409)
             old_plans[identity] = None
             continue
+        operation = change["operation"]
         try:
-            plan = DCAPlan.objects.get(pk=identity, owner=actor, module=candidate["module"], holding__isnull=True)
+            plan = DCAPlan.objects.select_related("holding", "fund").get(pk=identity, owner=actor, module=candidate["module"],
+                **({"holding__isnull": True} if operation != "REMOVE" else {}))
             old = DCAPlanRevision.objects.get(pk=bases[identity]["dca_revision"], plan=plan)
         except (DCAPlan.DoesNotExist, DCAPlanRevision.DoesNotExist):
             raise ConfirmationError("STALE_REVISION", 409) from None
         if bases[identity]["holding_revision"] is not None:
             raise ConfirmationError("INVALID_BASE_REVISIONS")
-        if check_current and current_revision(plan, DCAPlanRevision, "plan").pk != old.pk:
-            raise ConfirmationError("STALE_REVISION", 409)
+        if check_current:
+            if plan.holding_id and plan.holding.archived_at is not None:
+                raise ConfirmationError("HOLDING_ARCHIVED", 409)
+            if current_revision(plan, DCAPlanRevision, "plan").pk != old.pk:
+                raise ConfirmationError("STALE_REVISION", 409)
         old_plans[identity] = old
     changes, dca_changes, high, carry_sources = [], [], [], {}
     for change in candidate["changes"]:
@@ -216,8 +228,13 @@ def resolve(candidate, bases, actor, *, check_current):
             "old": {**holding_fact(old), **classification, "archived": False} if old else None,
             "new": {**new, **classification, "archived": operation == "ARCHIVE"}})
         if operation == "ARCHIVE":
+            if check_current:
+                if old.units_scaled or old.total_cost_minor or old.pending_kind != "NONE":
+                    raise ConfirmationError("HOLDING_NOT_CLEARED", 409)
+                from .investment_settlement import require_fund_archive_dependencies
+                require_fund_archive_dependencies(old.holding, actor)
             high.append({"holding_id": identity, "reason": "ARCHIVE"})
-            if old_plans[identity]:
+            if old_plans[identity] and not old_plans[identity].removed:
                 old_dca = dca_fact(old_plans[identity])
                 dca_changes.append({"holding_id": identity, "operation": "REVISE", "old": old_dca, "new": {**old_dca, "active": False}})
         elif scaled(new["units"], UNITS) == 0:
@@ -240,7 +257,7 @@ def resolve(candidate, bases, actor, *, check_current):
             high.append({"holding_id": identity, "reason": "UNITS_ZERO"})
         if selection["include_dca"]:
             dca = old_plans[identity]
-            if dca is None or dca.confirmation.period >= candidate["period"]:
+            if dca is None or dca.removed or dca.confirmation.period >= candidate["period"]:
                 raise ConfirmationError("INVALID_CARRY_SOURCE", 409)
             carry_sources[dca.confirmation_id] = dca.confirmation
             fact = dca_fact(dca)
@@ -251,26 +268,36 @@ def resolve(candidate, bases, actor, *, check_current):
             code = (change["fund_code"] if "plan_id" in change else
                 creates[change["holding_id"]]["fund_code"] if change["holding_id"] in creates else
                 identities[change["holding_id"]].fund.fund_code)
-            if code in new_plan_codes or (check_current and
-                DCAPlan.objects.filter(owner=actor, module=candidate["module"], fund__fund_code=code).exists()):
+            old = old_plans[change.get("plan_id", change.get("holding_id"))]
+            if code in new_plan_codes or (check_current and DCAPlan.objects.filter(
+                    owner=actor, module=candidate["module"], fund__fund_code=code)
+                    .exclude(pk=old.plan_id if old and old.removed else None).exists()):
                 raise ConfirmationError("DCA_IDENTITY_CONFLICT", 409)
             new_plan_codes.add(code)
     for change in candidate["dca_changes"]:
-        if "plan_id" in change:
-            identity = change["plan_id"]
-            old = old_plans[identity]
-            new = {key: change[key] for key in ("amount", "frequency", "active", "effective_date")}
-            _project_purchase_terms(new,change,old,change['fund_code'] if old is None else old.plan.fund.fund_code)
-            dca_changes.append({"plan_id": identity, "fund_code": change["fund_code"] if old is None else old.plan.fund.fund_code,
-                "operation": change["operation"], "old": dca_fact(old) if old else None, "new": new})
-            continue
-        identity = change["holding_id"]
+        key = "plan_id" if "plan_id" in change else "holding_id"
+        identity, operation = change[key], change["operation"]
         old = old_plans[identity]
-        if (change["operation"] == "CREATE") != (old is None):
-            raise ConfirmationError("STALE_REVISION", 409)
-        new = {key: change[key] for key in ("amount", "frequency", "active", "effective_date")}
-        _project_purchase_terms(new,change,old,creates[identity]['fund_code'] if identity in creates else identities[identity].fund.fund_code)
-        dca_changes.append({"holding_id": identity, "operation": change["operation"], "old": dca_fact(old) if old else None, "new": new})
+        if (operation == "CREATE") != (old is None or old.removed is True):
+            raise ConfirmationError("DCA_PLAN_REMOVED" if old and old.removed else "STALE_REVISION", 409)
+        if old and (operation == "REMOVE" or old.removed) and old.as_of_date.isoformat() > candidate["as_of"]:
+            raise ConfirmationError("DCA_DATE_BEFORE_CURRENT", 409)
+        if operation == "REMOVE" and candidate["as_of"] > utc_now().astimezone(ZoneInfo("Asia/Shanghai")).date().isoformat():
+            raise ConfirmationError("DCA_DATE_IN_FUTURE")
+        if key == "plan_id":
+            code = old.plan.fund.fund_code if old else change["fund_code"]
+            if operation == "CREATE" and change["fund_code"] != code:
+                raise ConfirmationError("DCA_IDENTITY_CONFLICT", 409)
+        else:
+            code = creates[identity]["fund_code"] if identity in creates else identities[identity].fund.fund_code
+        old_fact = dca_fact(old) if old else None
+        if operation == "REMOVE":
+            new = {**old_fact, "active": False, "removed": True}
+        else:
+            new = {field: change[field] for field in ("amount", "frequency", "active", "effective_date")}
+            _project_purchase_terms(new, change, old if operation == "REVISE" else None, code)
+        dca_changes.append({key: identity, "operation": operation, "old": old_fact, "new": new,
+            **({"fund_code": code} if key == "plan_id" else {})})
     summary = {"holdings": sorted(changes, key=lambda c: c["holding_id"]),
         "dca_plans": sorted(dca_changes, key=lambda c: c.get("holding_id", c.get("plan_id", "")))}
     # Only actual carried facts participate; exact per-fact provenance stays in each revision chain.
@@ -289,14 +316,16 @@ def preview(*, candidate, base_revisions, base_generation, actor, session_key, p
     normalized = normalize_candidate(candidate, archive=purpose == ARCHIVE)
     bases = normalize_bases(base_revisions, base_generation, module=normalized["module"])
     with read_transaction():
-        summary, high, _, _, previous, _ = resolve(normalized, bases, actor, check_current=True)
+        summary, high, _, _, previous, plans = resolve(normalized, bases, actor, check_current=True)
         dated = None
         if 'fund_check_basis' in normalized:
             from .dated_fund_checks import check_candidate
             dated = check_candidate(normalized, previous[normalized['changes'][0]['holding_id']])
         if 'cash_settlement' in normalized:
             from .investment_settlement import validate_settlement, public_effect
-            summary['cash_settlement'] = public_effect(validate_settlement(normalized, summary, actor, check_cash=True))
+            identity = normalized['changes'][0]['holding_id']
+            summary['cash_settlement'] = public_effect(validate_settlement(normalized, summary, actor, check_cash=True,
+                holding_revision=previous[identity], plan_revision=plans[identity]))
         if read_generation() != base_generation:
             from pam.core.errors import StaleGeneration
             raise StaleGeneration()
@@ -349,7 +378,7 @@ def _write_dca(plan, old, fact, confirmation):
         previous_revision=old, confirmation=confirmation, created_at=confirmation.confirmed_at, as_of_date=confirmation.as_of_date,
         source_timezone="Asia/Shanghai", amount_minor=scaled(fact["amount"], MONEY), frequency_kind=fact["frequency"]["kind"],
         frequency_schema_version=1, active=fact["active"], effective_date=date.fromisoformat(fact["effective_date"]),
-        purchase_terms=fact.get('purchase_terms'))
+        purchase_terms=fact.get('purchase_terms'), removed=fact.get('removed'))
 
 
 def commit(*, candidate, base_revisions, base_generation, preview_id, content_hash, preview_binding,
@@ -360,7 +389,8 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
     from .models import InvestmentResolution
     if InvestmentResolution.objects.filter(preview_id=preview_id,owner=actor).exists():
         raise ConfirmationError('PREVIEW_ABANDONED',409)
-    if not isinstance(idempotency_key, str) or not KEY.fullmatch(idempotency_key):
+    if (not isinstance(idempotency_key, str) or not KEY.fullmatch(idempotency_key)
+            or idempotency_key.startswith(CLOSE_KEY_PREFIXES)):
         raise ConfirmationError("INVALID_IDEMPOTENCY_KEY")
     computed = digest(normalized)
     if not isinstance(content_hash, str) or not HASH.fullmatch(content_hash) or not hmac.compare_digest(computed, content_hash):
@@ -397,7 +427,9 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
         settlement = None
         if 'cash_settlement' in normalized:
             from .investment_settlement import validate_settlement
-            settlement = validate_settlement(normalized, summary, actor, check_cash=True)
+            identity = normalized['changes'][0]['holding_id']
+            settlement = validate_settlement(normalized, summary, actor, check_cash=True,
+                holding_revision=old_holdings[identity], plan_revision=old_plans[identity])
         dated = None
         if 'fund_check_basis' in normalized:
             from .dated_fund_checks import check_candidate
@@ -452,7 +484,8 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
             new_facts.append((holding.reference, old_holdings[identity], revision, change["operation"]))
             if settlement is not None:
                 from .investment_settlement import write_settlement
-                write_settlement(confirmation, revision, settlement)
+                write_settlement(confirmation, revision, settlement, plan_revision=old_plans[identity],
+                    challenge=EntityRef("confirmation_challenge", UUID(preview_id)) if high else None)
         for change in summary.get("dca_plans", []):
             identity = change.get("holding_id", change.get("plan_id"))
             old = old_plans[identity]
@@ -465,7 +498,9 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
                 holding = identities[identity]
                 plan = DCAPlan.objects.create(holding=holding, owner=actor, module=holding.module, fund=holding.fund)
             revision = _write_dca(plan, old, change["new"], confirmation)
-            new_facts.append((plan.reference, old, revision, change["operation"]))
+            operation = change["operation"]
+            audit_operation = "ARCHIVE" if operation == "REMOVE" else "REVISE" if old else "CREATE"
+            new_facts.append((plan.reference, old, revision, audit_operation))
         for reference, old, new, operation in new_facts:
             record_audit(reference, actor, old, new, operation, confirmation=confirmation.reference,
                 challenge=EntityRef("confirmation_challenge", UUID(preview_id)) if high else None, timestamp=confirmation.confirmed_at)

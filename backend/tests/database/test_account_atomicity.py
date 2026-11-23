@@ -140,6 +140,13 @@ def test_failure_after_each_write_rolls_back_all_facts_and_allows_retry(strategy
     assert counts() == (1, 1, 1, 1, 1, 1, 2, 1)
 
 
+def cleared_candidate():
+    from tests.account_fixtures import money, quantity
+    value = candidate()
+    value["changes"][0].update(units=quantity("0"), total_cost=money("0"))
+    return value
+
+
 def archive_input(accepted):
     value, bases = revise(accepted)
     identity = accepted["holdings"][0]["holding_id"]
@@ -150,7 +157,7 @@ def archive_input(accepted):
 def test_archive_requires_preview_preserves_history_and_disables_plan(strategy_browser):
     from pam.accounts.models import Holding, HoldingRevision, DCAPlanRevision
     from pam.core.models import CoreAudit
-    first, _ = accept(strategy_browser, candidate())
+    first, _ = accept(strategy_browser, cleared_candidate())
     identity, value, bases = archive_input(first)
     route = f"/api/v1/holdings/{identity}/archive/"
     assert preview(strategy_browser, value, bases).status_code == 400
@@ -165,7 +172,7 @@ def test_archive_requires_preview_preserves_history_and_disables_plan(strategy_b
     assert HoldingRevision.objects.count() == DCAPlanRevision.objects.count() == 2
     assert CoreAudit.objects.count() == 4 and counts()[-1] == 2
     archived = response.json()["data"]["holdings"][0]
-    assert archived["operation"] == "ARCHIVE" and archived["units"]["value"] == "12.345678"
+    assert archived["operation"] == "ARCHIVE" and archived["units"]["value"] == "0"
     assert response.json()["data"]["dca_plans"][0]["active"] is False
     old_request, _ = revise(first)
     assert preview(strategy_browser, old_request, bases).status_code == 409
@@ -178,7 +185,7 @@ def test_failure_after_archive_state_rolls_back_identity_history_audit_and_gener
     from pam.accounts.confirmation import ARCHIVE, serialize_confirmation
     from pam.accounts.models import Holding
     from django.db.models.query import QuerySet
-    first = service_commit(strategy_owner, service_preview(strategy_owner, candidate())).confirmation
+    first = service_commit(strategy_owner, service_preview(strategy_owner, cleared_candidate())).confirmation
     identity, value, bases = archive_input(serialize_confirmation(first))
     binding = service_preview(strategy_owner, value, bases, ARCHIVE)
     before = counts()
@@ -197,7 +204,7 @@ def test_failure_after_archive_state_rolls_back_identity_history_audit_and_gener
 
 
 def test_retry_original_confirmation_is_identical_after_later_archive(strategy_browser):
-    first, binding = accept(strategy_browser, candidate())
+    first, binding = accept(strategy_browser, cleared_candidate())
     identity, value, bases = archive_input(first)
     route = f"/api/v1/holdings/{identity}/archive/"
     archive = preview(strategy_browser, value, bases, route=route + "preview/").json()["data"]

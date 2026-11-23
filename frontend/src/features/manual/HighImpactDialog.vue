@@ -4,7 +4,7 @@ import ChangePreview from './ChangePreview.vue'
 import type { ConfirmationPreview } from './types'
 defineProps<{ modelValue: boolean; preview: ConfirmationPreview; labels?: Record<string, string> }>()
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
-const reasons: Record<string, string> = { ARCHIVE: '归档当前持仓并保留历史', UNITS_ZERO: '已持有份额归零',
+const reasons: Record<string, string> = { ARCHIVE: '归档当前记录并保留历史', UNITS_ZERO: '已持有份额归零',
   FACE_AMOUNT_ZERO: '债券面额归零', TOTAL_COST_CHANGE_REVIEW_REQUIRED: '总成本修改', CASH_AMOUNT_CHANGE_REVIEW_REQUIRED: '现金金额修改' }
 </script>
 

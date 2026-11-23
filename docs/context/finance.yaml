@@ -55,6 +55,19 @@
       ]
     },
     {
+      "id": "account-plan-removal",
+      "status": "IMPLEMENTED",
+      "summary": "现金账户须按最新资料确认为零且未有待核验现金扣款；归档追加终态，保留原余额与校对。基金须为零份额、零成本及无在途，债券须为零面额及零成本。定投删除停止往后的排期及尚未发起的结转，已记账的模拟仍可核验或撤销。月度固定支出按当前预算及项目身份逐项确认，保留原支出流水，旧月按已保存的数据展示。删除操作保留旧修订，发布与恢复待独立核验。",
+      "refs": [
+        "backend/pam/accounts/cash.py",
+        "backend/pam/accounts/confirmation.py",
+        "backend/pam/accounts/dca_schedule.py",
+        "backend/pam/accounts/migrations/0021_asset_removal.py",
+        "frontend/src/features/cash/ExpenseBudgetEditor.vue",
+        "docs/DEVELOPMENT_STATUS.md"
+      ]
+    },
+    {
       "id": "living-coverage",
       "status": "IMPLEMENTED",
       "summary": "生活费覆盖月数=可用现金余额/固定月生活开支；固定支出为0或缺失均无有效覆盖倍数，未设置不当作0。",
@@ -184,7 +197,7 @@
     {
       "id": "investment-settlement",
       "status": "IMPLEMENTED",
-      "summary": "签名投资结算同根短事务写持仓/现金/收益成本/不可变证据；实际结算业务日不得晚于北京时间当天，买入日期及后续批次分摊必须与成交证据一致；总价优先，部分卖出保留成本half-up、批次精确分配；普通校对不自动结算。结果不明可原请求幂等重试，或凭持久化撤回证明封锁迟到提交；已成功不反向撤销。PERSONAL含结算/状态/撤回事实；已发布；真实用户流程仍待验。",
+      "summary": "签名投资结算同根短事务写持仓/现金/收益成本/不可变证据；实际结算业务日不得晚于北京时间当天，买入日期及后续批次分摊必须与成交证据一致；总价优先，部分卖出保留成本half-up、批次精确分配；普通校对不自动结算。结果不明可原请求幂等重试，或凭持久化撤回证明封锁迟到提交；已成功不反向撤销。PERSONAL含结算/状态/撤回事实；已发布；真实用户流程仍待验。 股、债、金清仓以服务端最新持仓确定全部数量，由本人确认真实净到账和收款账户。单一事务追加出售、现金账户入账、旧持仓归档三条确认。现金总账只记一次卖出回款。已连结的定投随归档停止，待核验申请先处理。阅览旧估值及备份保留旧修订和已入账回执。",
       "refs": [
         "backend/pam/accounts/investment_settlement.py",
         "backend/tests/api/test_investment_settlement.py"

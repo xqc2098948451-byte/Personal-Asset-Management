@@ -59,6 +59,40 @@ function setFundReported(session: ManualSession, id: string, reportedValue: stri
 }
 beforeEach(() => draftMemory.clear())
 describe('shared manual confirmation protocol', () => {
+  it('binds zero-balance cash archive to its position ID and requires a separate confirmation', async () => {
+    const f = fixture('cash', true), latest = context('cash')
+    latest.cash_positions![0]!.amount = money('0')
+    f.latest(latest)
+    const session = new ManualSession({ request: f.request } as ManualTransport,
+      { module: 'cash', period: '2026-10', asOf: '2026-10-12', archiveHoldingId: holdingId },
+      { now: () => currentTime, key: () => 'cash-archive-operation' })
+    await session.load()
+    await session.preparePreview()
+    expect(session.state.preview?.candidate.changes).toEqual([{ operation: 'ARCHIVE', position_id: holdingId }])
+    await session.requestSave()
+    expect(session.state.phase).toBe('high-impact')
+    await session.confirmHighImpact()
+    expect(session.state.phase).toBe('saved')
+  })
+
+  it.each(['linked', 'independent'])('removes a %s paused plan using its plan ID', async kind => {
+    const f = fixture('gold'), latest = context('gold')
+    const planId = confirmationId
+    latest.dca_plans = [{ plan_id: planId, holding_id: kind === 'linked' ? holdingId : null, fund_code: 'TEST030',
+      module: 'gold', revision_id: revision, amount: money('100'),
+      frequency: { schema_version: 1, kind: 'MONTHLY' }, active: false, effective_date: '2026-09-01' }]
+    if (kind === 'linked') latest.base_revisions[holdingId] = { holding_revision: revision, dca_revision: revision }
+    latest.base_revisions[planId] = { holding_revision: null, dca_revision: revision }
+    f.latest(latest)
+    await f.session.load()
+    f.session.edit(draft => { draft.dca_changes = [{ operation: 'REMOVE', plan_id: planId }] })
+    await f.session.preparePreview()
+    expect(f.session.state.preview?.base_revisions).toEqual({ [planId]: { holding_revision: null, dca_revision: revision } })
+    expect(f.session.state.preview?.change_summary.dca_plans?.[0]?.new).toMatchObject({ removed: true, active: false })
+    await f.session.requestSave()
+    expect(f.session.state.phase).toBe('saved')
+  })
+
   it('preserves known fees when a revision omits purchase_terms and admits the inherited signed summary', async () => {
     const f = fixture('gold'), latest = context('gold')
     latest.dca_plans = [{ plan_id: holdingId, holding_id: holdingId, fund_code: 'TEST030', module: 'gold', revision_id: revision,
@@ -67,7 +101,7 @@ describe('shared manual confirmation protocol', () => {
     latest.base_revisions[holdingId] = { holding_revision: revision, dca_revision: revision }
     f.latest(latest); await f.session.load(); f.session.selectDca(holdingId)
     expect(f.session.state.draft.dca_changes[0]!.purchase_terms).toMatchObject({ fee_amount: '1.25' })
-    f.session.edit(draft => { delete draft.dca_changes[0]!.purchase_terms; draft.dca_changes[0]!.amount.value = '200' })
+    f.session.edit(draft => { delete draft.dca_changes[0]!.purchase_terms; draft.dca_changes[0]!.amount!.value = '200' })
     await f.session.preparePreview()
     expect(f.session.state.phase).toBe('preview')
     expect(f.session.state.preview!.change_summary.dca_plans![0]!.new!.purchase_terms).toMatchObject({ fee_amount: '1.25' })
@@ -75,7 +109,7 @@ describe('shared manual confirmation protocol', () => {
   it('keeps incomplete channel inputs in memory and does not submit unknown fees as zero', async () => {
     const f = fixture('gold')
     await f.session.load(); f.session.selectDca(holdingId)
-    f.session.edit(draft => { draft.dca_changes[0]!.amount.value = '100'; draft.dca_changes[0]!.purchase_terms = {
+    f.session.edit(draft => { draft.dca_changes[0]!.amount!.value = '100'; draft.dca_changes[0]!.purchase_terms = {
       schema_version: 1, channel: 'OTHER', channel_name: '支付宝', discount: '1' } })
     await f.session.preparePreview()
     expect(f.calls.some(call => call.path.endsWith('/preview/'))).toBe(false)
@@ -88,12 +122,12 @@ describe('shared manual confirmation protocol', () => {
     await f.session.load()
     f.session.selectDca(holdingId)
     f.session.edit(draft => {
-      draft.dca_changes[0]!.amount.value = '100'
-      draft.dca_changes[0]!.frequency.kind = 'WORKDAY'
+      draft.dca_changes[0]!.amount!.value = '100'
+      draft.dca_changes[0]!.frequency!.kind = 'WORKDAY'
     })
     await f.session.preparePreview()
     expect(f.session.state.phase).toBe('preview')
-    expect(f.session.state.preview?.candidate.dca_changes[0]?.frequency.kind).toBe('WORKDAY')
+    expect(f.session.state.preview?.candidate.dca_changes[0]?.frequency?.kind).toBe('WORKDAY')
   })
   it('rebases a bond top-up against the latest confirmed face and cost without resending the old totals', async () => {
     const f = fixture('bond')

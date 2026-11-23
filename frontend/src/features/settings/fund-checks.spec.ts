@@ -29,12 +29,9 @@ function page(component: typeof EquityView | typeof GoldView, overrides: Record<
 }
 
 it.each([[EquityView, '017641', '000307', '申购费用未知'], [GoldView, '000307', '017641', '申购费用已确认']] as const)(
-  'keeps each fund forecast and dated comparison in its own asset and tab', async (component, code, other, fee) => {
+  'keeps each fund forecast in its own asset tab and hides the history card', async (component, code, other, fee) => {
     const w = page(component, { [checkPath]: checks }); await flushPromises()
-    const records = w.get('[data-panel="holdings"] [aria-label="持仓校对记录"]')
-    for (const fact of [code, '3.00 元', '费用尚未核实', '2026-11-04', '2026-11-05 11:15:00']) expect(records.text()).toContain(fact)
-    expect(records.text()).not.toContain(other); expect(records.text()).not.toContain('040047')
-    expect(records.get('details').attributes('open')).toBeUndefined()
+    expect(w.find('[aria-label="持仓校对记录"]').exists()).toBe(false)
     await w.get('[data-tab="dca"]').trigger('click')
     const forecast = w.get('[data-panel="dca"] [aria-label="预计定投安排"]')
     for (const fact of [code, '125.50 元', '2026-11-09', '2026-11-11', fee]) expect(forecast.text()).toContain(fact)
@@ -86,16 +83,6 @@ it('distinguishes expired previews and failed reads from a current empty schedul
   options[checkPath] = empty
   await schedule.get('button').trigger('click'); await flushPromises()
   expect(schedule.text()).toContain('暂无预计定投')
-})
-
-it('keeps a recorded nonzero share or return difference visible at its published precision', async () => {
-  const sample = clone(checks), row = sample.data.rows[0]!
-  row.comparison.units = { expected: '1.010001', reported: '1.010002', difference: '0.000001', status: 'DIFFERENCE' }
-  row.comparison.unrealized_return = { expected: '0.02000000', reported: '0.02000001', difference: '0.00000001', status: 'DIFFERENCE' }
-  const w = page(EquityView, { [checkPath]: sample }); await flushPromises()
-  const records = w.get('[aria-label="持仓校对记录"]')
-  expect(records.text()).toContain('0.000001 份')
-  expect(records.text()).toContain('0.000001 个百分点')
 })
 
 it('shows date uncertainty and technical reasons for a forecast without confirmation calendar coverage', async () => {

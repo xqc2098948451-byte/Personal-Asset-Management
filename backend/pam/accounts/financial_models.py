@@ -78,6 +78,7 @@ class InvestmentSettlement(ImmutableModel):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     confirmation = models.OneToOneField('accounts.AccountConfirmation', on_delete=models.PROTECT)
     cash_event = models.OneToOneField('accounts.CashflowEvent', on_delete=models.PROTECT)
+    cash_position_revision = models.OneToOneField('accounts.CashPositionRevision', on_delete=models.PROTECT, null=True, blank=True)
     fund_revision = models.OneToOneField('accounts.HoldingRevision', on_delete=models.PROTECT, null=True, blank=True)
     bond_revision = models.OneToOneField('accounts.BondHoldingRevision', on_delete=models.PROTECT, null=True, blank=True)
     kind = models.CharField(max_length=16, choices=[(value, value) for value in KINDS])
@@ -121,6 +122,22 @@ class InvestmentSettlement(ImmutableModel):
             fact_from_revision(revision), self.kind, self.amount_minor)
         if any(getattr(self, key) != effect[key] for key in ('quantity_delta', 'removed_cost_minor', 'realized_pl_minor', 'interest_minor')):
             raise ValidationError('Investment settlement amount/cost effect differs.')
+        if self.cash_position_revision_id:
+            cash = self.cash_position_revision
+            previous = cash.previous_revision
+            archived = revision.holding.revisions.filter(previous_revision=revision, operation='ARCHIVE').select_related('confirmation').first()
+            cash_confirmation = cash.confirmation
+            if (self.kind != 'SELL' or revision.operation != 'REVISE' or fact_from_revision(revision) != {'quantity': 0, 'cost': 0}
+                    or previous is None or cash.operation != 'REVISE' or previous.operation == 'ARCHIVE'
+                    or cash.position.owner_id != self.owner_id or cash.cash_kind == 'FIXED_EXPENSE'
+                    or cash.amount_minor - previous.amount_minor != self.amount_minor
+                    or cash_confirmation.owner_id != self.owner_id or cash_confirmation.module != 'cash'
+                    or cash_confirmation.as_of_date != self.confirmation.as_of_date
+                    or cash_confirmation.published_generation != self.confirmation.published_generation + 1
+                    or archived is None or archived.confirmation.as_of_date != self.confirmation.as_of_date
+                    or archived.confirmation.published_generation != self.confirmation.published_generation + 2
+                    or revision.holding.archived_at != archived.created_at):
+                raise ValidationError('Full close cash position and archive closure differs.')
 
     def save(self, *args, **kwargs):
         if any(type(getattr(self, field)) is not int for field in (

@@ -41,6 +41,13 @@ describe('WU034 current gold fund facts', () => {
     expect(plan.findAll('td').map(td => td.text())).toEqual(['每月','55.25 元','启用'])
     expect(plan.get('details').text()).toContain('生效日期 2026-09-01')
     expect(w.text()).toContain('实际成交以确认记录为准')
+    expect(w.find('details.dca-filters').exists()).toBe(false)
+    await w.get('[data-dca-frequency="DAILY"]').trigger('click')
+    expect(w.find('[aria-label="当前定投计划"] tbody tr').exists()).toBe(false)
+    await w.get('[data-dca-frequency="MONTHLY"]').trigger('click')
+    expect(w.find('[aria-label="当前定投计划"] tbody tr').exists()).toBe(true)
+    expect(w.get('[data-dca-channel="ALL"]').attributes('aria-pressed')).toBe('true')
+    expect(w.get('[data-panel="dca"] .add-entry').text()).toContain('添加定投')
     w.unmount()
   })
   it('renders evaluated high-precision monetary text without numeric conversion or invented fund identity', async () => {
