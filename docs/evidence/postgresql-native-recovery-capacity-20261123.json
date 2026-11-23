@@ -1,0 +1,36 @@
+{
+  "scope": "isolated-linux-trial",
+  "database_backend": "postgresql",
+  "business_day": "2026-11-23",
+  "observation_mode": "READ_ONLY",
+  "daily": {
+    "outcome": "BACKUP_APPLICATION_TIMEOUT",
+    "worker_elapsed_ms": 3600510,
+    "personal_cipher_verified_bytes": 242071432,
+    "market_cipher_verified_bytes": 585471736,
+    "plaintext_personal_restore": "PASS",
+    "plaintext_combined_restore": "PASS",
+    "combined_finished_at": "2026-11-23T19:25:56.618359+08:00",
+    "combined_database_bytes": 315940864,
+    "combined_originals": 2909,
+    "combined_original_bytes": 513866061,
+    "native_worker_scope_drained": true,
+    "native_worker_window_removed": true,
+    "current_pointer_published": false
+  },
+  "capacity": {
+    "observed_at": "2026-11-23T19:33:09.112044+08:00",
+    "private_bytes": 11305812689,
+    "physical_free_bytes": 19546275840,
+    "active_private_limit_bytes": 12884901888,
+    "approved_private_limit_bytes": 15032385536,
+    "minimum_disk_free_bytes": 10737418240,
+    "projected_native_encrypted_restore_reservation_bytes": 3499824717,
+    "projection_source": "stock reservation formula evaluated with actual completed plaintext restore and verified ciphertext sizes"
+  },
+  "release": {
+    "capacity_change": "PENDING",
+    "native_encrypted_restore": "PENDING",
+    "account_schema_observed": "0019_dated_fund_checks"
+  }
+}

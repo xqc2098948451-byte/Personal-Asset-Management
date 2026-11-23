@@ -23,7 +23,8 @@ sys.path.insert(0,str(root/'releases/wu042-v2-a22d7575a3908f5304e69377309f65a754
 from pam import config,jobs,core,market
 for pkg in (config,jobs,core,market):pkg.__path__.insert(0,str(role/pkg.__name__.split('.')[-1]))
 from pam.config.storage_guard import measure_capacity
-print(json.dumps(measure_capacity(root)))
+from pam.config.trial_resource_policy import POSTGRESQL_PRIVATE_BYTES
+print(json.dumps(dict(measure_capacity(root), private_limit=POSTGRESQL_PRIVATE_BYTES)))
 """
     measured = json.loads(inv.run([str(g.PYTHON), '-I', '-B', '-c', code, str(inv.ROOT), profile['root']],
                                   timeout=60).splitlines()[-1])
@@ -37,7 +38,7 @@ print(json.dumps(measure_capacity(root)))
         code_bytes += 2 * spec['expanded'] + sum(p['size'] for p in spec['wheels'].values())
     need = code_bytes + ui_bytes + 32 * 1024**2
     require(measured['code_bytes'] + need < 8 * 1024**3 and
-            measured['private_bytes'] + 8 * 1024**2 < 12 * 1024**3 and
+            measured['private_bytes'] + 8 * 1024**2 < measured['private_limit'] and
             measured['free_bytes'] - need > 10 * 1024**3, 'TRIAL_STAGE_CAPACITY')
 
 
