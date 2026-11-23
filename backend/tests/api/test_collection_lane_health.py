@@ -15,7 +15,8 @@ def test_active_monitor_splits_fund_groups_and_reads_added_notice_lanes(strategy
     monkeypatch.setattr(weekly_fund_policy,'active_at',lambda *_:True)
     jobs={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
           'fund-product-summary-refresh':'fund-fees','fund-return-refresh':'fund-returns',
-          'purchase-constraint-refresh':'fund-announcements'}
+          'purchase-constraint-refresh':'fund-announcements','dividend-nav-refresh':'dividend-nav',
+          'gold-nav-refresh':'gold-nav','dividend-fee-refresh':'dividend-fees','gold-fee-refresh':'gold-fees'}
     monkeypatch.setattr(collection_scope,'active_lanes',lambda:jobs)
     slot=datetime(2026,11,23,10,tzinfo=timezone.utc)
     runs={}
@@ -33,14 +34,19 @@ def test_active_monitor_splits_fund_groups_and_reads_added_notice_lanes(strategy
     reports={'SOURCE02':dict(run_id=str(runs['fund-universe-refresh'].pk),checked_at=slot.isoformat(),
         items=items,status='FAILED',business_dates=[],counts={'published':len(sp)})}
     rows={row['lane']:row for row in read_lanes(SimpleNamespace(data_root=tmp_path),reports=reports,at=slot)}
-    for lane in jobs.values():
+    for lane in ('fund-nav','fund-metadata','fund-fees','fund-returns','fund-announcements'):
         assert lane not in rows
         for group in ('SP500','NASDAQ100'):
             assert rows[f'{lane}-{group}']['groups']==[group]
     assert rows['fund-nav-SP500']['reason']=='NAV_MARKET_CLOSED'
     assert rows['fund-nav-NASDAQ100']['reason']=='NAV_CALENDAR_UNKNOWN'
-    assert rows['fund-nav-DIVIDEND']['groups']==['DIVIDEND']
-    assert rows['fund-fees-GOLD']['groups']==['GOLD']
+    for lane in ('dividend-nav','dividend-fees','gold-nav','gold-fees'):
+        prefix, category=lane.split('-')
+        group={'gold':'GOLD','dividend':'DIVIDEND'}[prefix]
+        shared=f'fund-{category}-{group}'
+        assert shared not in rows
+        assert rows[lane]['groups']==[group]
+        assert [check['lane'] for check in rows[lane]['source_checks']]==[lane,shared]
     assert rows['fund-metadata-SP500']['status']=='CHANGED'
     assert rows['fund-metadata-NASDAQ100']['reason']=='CURRENT_METADATA_VALIDATION_FAILED'
     for lane, group in (('dividend-announcements','DIVIDEND'),('gold-announcements','GOLD')):
@@ -48,6 +54,46 @@ def test_active_monitor_splits_fund_groups_and_reads_added_notice_lanes(strategy
         assert rows[lane]['round_checked']==0
         assert rows[lane]['checked_at'] is None
         assert rows[lane]['reason']=='PURCHASE_MONITOR_NOT_YET_CHECKED'
+
+
+def test_merging_fund_monitor_rows_retains_failures_and_their_exact_windows():
+    from pam.api.fund_collection_monitor import combine_shared_rows
+
+    base=dict(lane='gold-nav',name='黄金基金净值',groups=['GOLD'],frequency='DAILY',
+        status='CHANGED',checked_at='2026-11-23T11:04:00+00:00',business_date='2026-11-23',
+        scheduled_slot='2026-11-23T11:00:00+00:00',next_slot=None,reason=None,
+        round_checked=4,round_expected=4,today=dict(status='COMPLETED',phase='WITHIN'))
+    shared={**base,'lane':'fund-nav-GOLD','status':'FAILED','business_date':None,
+            'checked_at':'2026-11-23T10:02:00+00:00','scheduled_slot':'2026-11-23T10:00:00+00:00',
+            'reason':'EXACT_CNY_NAV_VALIDATION_FAILED','today':dict(status='FAILED',phase='BETWEEN'),
+            'round_checked':1,'round_expected':1}
+    row,=combine_shared_rows([shared,base])
+    assert row['lane']=='gold-nav'
+    assert row['status']=='FAILED' and row['reason']==shared['reason']
+    assert row['checked_at']==shared['checked_at'] and row['today']==shared['today']
+    assert row['business_date'] is None
+    assert row['source_checks'][0]['business_date']=='2026-11-23'
+    assert 'round_expected' not in row
+    assert row['source_checks'][0]['round_checked']==4 and row['source_checks'][1]['round_checked']==1
+    base.update(status='PENDING',reason=None,today={'status':'WAITING','phase':'WITHIN'})
+    shared.update(status='PENDING',reason='NAV_CALENDAR_UNKNOWN',today={'status':'UNKNOWN','phase':'WITHIN'})
+    row,=combine_shared_rows([base,shared])
+    assert row['reason']=='NAV_CALENDAR_UNKNOWN' and row['today']['status']=='UNKNOWN'
+
+def test_merged_monitor_uses_only_proven_skips_for_their_own_job():
+    from datetime import datetime, timezone
+    from pam.api.fund_collection_monitor import apply_component_skip, combine_shared_rows
+
+    slot=datetime(2026,11,23,10,tzinfo=timezone.utc)
+    base=dict(lane='gold-fees',status='UNCHANGED',reason=None,checked_at=None,business_date=None,
+        scheduled_slot=slot,next_slot=None,today=dict(status='OVERDUE',phase='BETWEEN',window_start=slot,reason='TODAY_WINDOW_MISSED'))
+    shared={**base,'lane':'fund-fees-GOLD','today':dict(base['today'])}
+    apply_component_skip(base, SimpleNamespace(status='SKIPPED',scheduled_slot=slot,error_category='SKIPPED_BUDGET'))
+    apply_component_skip(shared, SimpleNamespace(status='SKIPPED',scheduled_slot=slot,error_category='MISSED_SLOT'))
+    row,=combine_shared_rows([shared,base])
+    assert row['today']['status']=='OVERDUE'
+    assert row['source_checks'][0]['today']['status']=='NOT_DUE'
+    assert row['source_checks'][1]['today']['status']=='OVERDUE'
 
 def test_scoped_nav_distinguishes_budget_skip_from_incomplete_archived_receipt():
     from datetime import datetime, timezone

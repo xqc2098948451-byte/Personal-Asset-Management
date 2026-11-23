@@ -1,5 +1,5 @@
 import type { Health } from './contracts'
-import { collectionImpact, monitorLanes, type MonitorProblem } from './problem-first'
+import { collectionImpact, monitorEvidence, type MonitorProblem } from './problem-first'
 
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
 type Today = NonNullable<Lane['today']>
@@ -20,27 +20,30 @@ export function windowLabel(today: Today | null | undefined, reason?: string | n
     : outcomes[today.status]
   return [phases[today.phase], outcome].filter(Boolean).join(' · ')
 }
-export function laneWindow(lane: Lane): string { return windowLabel(lane.today, lane.reason) }
+export function laneWindow(lane: Pick<Lane, 'today' | 'reason'>): string { return windowLabel(lane.today, lane.reason) }
 
 // Project current problems, not a history feed. Preserve real fault evidence
 // across local midnight; today's date never replaces checked_at/business_date.
 export function todayProblems(rows: readonly MonitorProblem[], health: Health | null): MonitorProblem[] {
-  const lanes = monitorLanes(health?.collectors)
-  const byRoot = new Map(lanes.map(lane => [lane.lane, lane]))
+  const checks = monitorEvidence(health?.collectors)
+  const bySource = new Map(checks.map(({ evidence }) => [evidence.lane, evidence]))
+  const coveredRoots = new Set(checks.map(({ root }) => root))
   const disabled = (state?: Today | null) => state?.phase === 'DISABLED' || state?.status === 'DISABLED'
-  const problems: MonitorProblem[] = rows.filter(row => !disabled(byRoot.get(row.root)?.today))
-    .map(row => ({ ...row, today: byRoot.get(row.root)?.today ?? undefined }))
-  for (const lane of lanes) {
+  const stateFor = (row: MonitorProblem) => row.today ?? bySource.get(row.component ?? row.root)?.today ?? undefined
+  const problems: MonitorProblem[] = rows.filter(row => !disabled(stateFor(row)))
+    .map(row => ({ ...row, today: stateFor(row) }))
+  for (const { root, evidence: lane } of checks) {
     const state = lane.today
     if (!state || disabled(state)) continue
+    const component = lane.source_checks ? lane.lane : undefined
     const issue = (kind: MonitorProblem['kind'], title: string, reason: string | null, checkedAt: string | null,
-      impact = collectionImpact(lane.lane)): MonitorProblem => ({
-      id: `lane:${lane.lane}`, root: lane.lane, kind, title: `${lane.name} · ${title}`, source: lane.name, impact,
+      impact = collectionImpact(root)): MonitorProblem => ({
+      id: `lane:${lane.lane}`, root, component, kind, title: `${lane.name} · ${title}`, source: lane.name, impact,
       reason, checkedAt, businessDate: lane.business_date, nextCheck: state.next_start ?? lane.next_slot,
       lastSuccess: ['CHANGED', 'UNCHANGED'].includes(lane.status) ? lane.checked_at : null,
       technical: [reason ?? state.status], today: state,
     })
-    const matches = (reason: string | null) => problems.find(row => row.root === lane.lane && row.reason === reason)
+    const matches = (reason: string | null) => problems.find(row => row.root === root && row.component === component && row.reason === reason)
     const fault = state.unresolved
     if (fault) {
       const recoveryUnknown = fault.recovery_status === 'UNKNOWN'
@@ -71,9 +74,10 @@ export function todayProblems(rows: readonly MonitorProblem[], health: Health | 
     }
     const checkedAt = state.window_start && lane.scheduled_slot === state.window_start ? lane.checked_at : null
     problems.push(issue(kind, title, reason, checkedAt, state.status === 'UNKNOWN' && state.reason?.startsWith('TODAY_')
-      ? '尚未取得完整日历或排期依据，无法判断今天是否应更新。' : collectionImpact(lane.lane)))
+      ? '尚未取得完整日历或排期依据，无法判断今天是否应更新。' : collectionImpact(root)))
   }
   // Keep the drawer key across refreshes, and give independent causes distinct keys.
-  for (const row of problems) if (byRoot.has(row.root)) row.id = `lane:${row.root}:${row.reason ?? row.id}`
+  for (const row of problems) if (coveredRoots.has(row.root))
+    row.id = `lane:${row.component ?? row.root}:${row.reason ?? row.id}`
   return problems
 }

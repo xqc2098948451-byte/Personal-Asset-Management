@@ -9,6 +9,7 @@ export interface MonitorProblem {
   id: string; root: string; kind: ProblemKind; title: string; impact: string; source: string
   reason: string | null; checkedAt: string | null; businessDate: string | null
   lastSuccess: string | null; nextCheck: string | null; technical: string[]; today?: NonNullable<Lane['today']>; scheduledSlot?: string | null
+  component?: string
 }
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
 type Risk = Decoded<typeof currentData>
@@ -78,6 +79,7 @@ const rootFor = (id: string, source: string) => sourceRoots[id.split(':').slice(
 
 export function monitorLanes(collectors?: Health['collectors'] | null): Lane[] {
   return (collectors?.lanes ?? []).map(lane => {
+    if (lane.source_checks) return lane
     const state = lane.today
     if (state?.status !== 'OVERDUE' || lane.status === 'FAILED' || !state.window_start ||
       !lane.scheduled_slot || Date.parse(lane.scheduled_slot) !== Date.parse(state.window_start)) return lane
@@ -88,6 +90,14 @@ export function monitorLanes(collectors?: Health['collectors'] | null): Lane[] {
     if (!reason || reason === 'MISSED_SLOT' || !waits.has(reason)) return lane
     return { ...lane, today: { ...state, status: 'NOT_DUE', reason } }
   })
+}
+
+export function monitorEvidence(collectors?: Health['collectors'] | null) {
+  return monitorLanes(collectors).flatMap(lane => lane.source_checks?.length
+    ? lane.source_checks.map(check => ({ root: lane.lane, evidence: {
+      ...lane, ...check, name: `${lane.name} · ${check.name}`,
+    } }))
+    : [{ root: lane.lane, evidence: lane }])
 }
 
 function riskProblem(row: MonitorIssue): MonitorProblem {
@@ -119,13 +129,14 @@ function riskProblem(row: MonitorIssue): MonitorProblem {
 export function monitorProblems(input: { health: Health | null; settings?: Settings | null; risk?: Risk | null;
   receivedAt?: string | null; riskCheckedAt?: string | null }) {
   const h = input.health, problems: MonitorProblem[] = []
+  const combined = new Set(h?.collectors.lanes?.filter(lane => lane.source_checks?.length).map(lane => lane.lane))
   const supporting = currentIssues(h, input.risk ?? null, input.receivedAt ?? null, input.settings ?? null, input.riskCheckedAt)
   const feeItems = h?.collectors.sources.find(row => (row.collection_source_id ?? row.identifier) === 'EID_PRODUCT_SUMMARIES')?.items
   const onlyMonthlyChecks = !!feeItems?.length && feeItems.every(row => row.status === 'HEALTHY' ||
     row.status === 'UNKNOWN' && row.reason === 'EID_SUMMARY_MONTHLY_CHECK_PENDING' &&
     (row.issues ?? []).every(reason => reason === row.reason))
   function add(row: MonitorProblem) {
-    const previous = problems.find(item => item.root === row.root && (item.reason === row.reason ||
+    const previous = problems.find(item => item.root === row.root && item.component === row.component && (item.reason === row.reason ||
       (row.kind === '采集异常' && item.kind === '采集异常' &&
         (item.checkedAt && item.checkedAt === row.checkedAt || item.scheduledSlot && item.scheduledSlot === row.scheduledSlot) &&
         (item.reason === 'JOB_ERROR' || row.reason === 'JOB_ERROR'))))
@@ -140,6 +151,7 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
     previous.nextCheck = previous.nextCheck ?? row.nextCheck
     previous.lastSuccess = later(previous.lastSuccess, row.lastSuccess)
     previous.scheduledSlot ??= row.scheduledSlot
+    previous.today ??= row.today
     previous.technical = [...new Set([...previous.technical, ...row.technical])]
   }
   for (const row of supporting) {
@@ -164,7 +176,8 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
       impact: isSource ? collectionImpact(root) : operationalImpacts[root] ?? (row.category === '估值与账户'
         ? '相关账户指标或规则评估所需依据暂不完整。' : `${row.source}的下次计划或处理结果尚待核实。`),
       reason: row.detail, checkedAt: row.checkedAt, businessDate: row.businessDate, lastSuccess: null, nextCheck: null,
-      technical: [row.id, row.detail ?? 'UNKNOWN', ...(row.rawReasons ?? [])], scheduledSlot: job?.scheduled_slot })
+      technical: [row.id, row.detail ?? 'UNKNOWN', ...(row.rawReasons ?? [])], scheduledSlot: job?.scheduled_slot,
+      component: combined.has(root) ? root : undefined })
   }
   const snapshotJob = h?.collectors.jobs.find(job => job.job_key === 'monthly-snapshot')
   const recorded = snapshotJob?.last_success_data_date
@@ -185,7 +198,7 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
         nextCheck: null, lastSuccess: null, technical: [reason, ...(record.error_category ? [record.error_category] : [])] })
     }
   }
-  for (const lane of monitorLanes(h?.collectors)) {
+  for (const { root, evidence: lane } of monitorEvidence(h?.collectors)) {
     if (lane.today?.phase === 'DISABLED' || lane.today?.status === 'DISABLED') continue
     if (lane.status === 'PENDING' && !lane.reason && ['WAITING', 'NOT_DUE'].includes(lane.today?.status ?? '')) continue
     if (lane.today?.status === 'NOT_DUE' && waits.has(lane.today.reason ?? '') && !lane.reason && lane.status !== 'FAILED') continue
@@ -195,11 +208,11 @@ export function monitorProblems(input: { health: Health | null; settings?: Setti
       lane.reason === 'REFERENCE_PHASE_NOT_OBSERVED'
     if (!missing && !['FAILED', 'UNKNOWN'].includes(lane.status)) continue
     const job = h?.collectors.jobs.find(row => sourceRoots[row.job_key] === lane.lane)
-    add({ id: `lane:${lane.lane}`, root: lane.lane, kind: lane.status === 'FAILED' ? '采集异常' : missing ? '资料待补' : '无法判断',
+    add({ id: `lane:${lane.lane}`, root, kind: lane.status === 'FAILED' ? '采集异常' : missing ? '资料待补' : '无法判断',
       title: `${lane.name}${lane.status === 'FAILED' ? '检查失败' : missing ? '资料尚未齐全' : '结果待核实'}`, source: lane.name,
-      impact: collectionImpact(lane.lane), reason: lane.reason, checkedAt: lane.checked_at, businessDate: lane.business_date,
+      impact: collectionImpact(root), reason: lane.reason, checkedAt: lane.checked_at, businessDate: lane.business_date, today: lane.today ?? undefined,
       lastSuccess: job?.last_success_at ?? null, nextCheck: lane.next_slot, technical: [lane.lane, lane.reason ?? lane.status],
-      scheduledSlot: lane.scheduled_slot })
+      scheduledSlot: lane.scheduled_slot, component: lane.source_checks ? lane.lane : undefined })
   }
   const observation = h?.runtime_observation
   const verified = !!observation && !observation.reason

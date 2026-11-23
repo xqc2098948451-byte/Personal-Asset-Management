@@ -13,7 +13,78 @@ GROUP_NAMES = {'SP500': '标普500', 'NASDAQ100': '纳指100'}
 FREQUENCIES = {'fund-nav': 'DAILY', 'fund-metadata': 'WEEKLY', 'fund-fees': 'MONTHLY',
                'fund-returns': 'REPORT', 'fund-announcements': 'DAILY'}
 SOURCE_SKIPS = frozenset(('SOURCE_BUDGET_UNAVAILABLE', 'NO_ACTIVE_NAV_TARGETS', 'NAV_MARKET_CLOSED'))
+NORMAL_JOB_SKIPS = SOURCE_SKIPS | {
+    'SKIPPED_CALENDAR', 'SKIPPED_BUDGET', 'SOURCE_BUDGET', 'SOURCE_BUDGET_INTERVAL',
+    'SOURCE_BUDGET_BACKOFF', 'SOURCE_BUDGET_HOST_BACKOFF', 'FEE_MONTH_VERIFIED',
+    'WEEKLY_FUND_NO_OPEN_DAY', 'WEEKLY_FUND_NO_SLOT_TODAY', 'EID_SUMMARY_MONTHLY_CHECK_PENDING',
+    'FUND_GROUP_NO_FEE_ATTEMPT',
+}
 ROLLING_PENDING = frozenset(('PURCHASE_MONITOR_NOT_YET_CHECKED', 'PURCHASE_MONITOR_IN_PROGRESS'))
+SHARED_FUND_TASKS = {
+    'dividend-nav': ('fund-nav-DIVIDEND', '红利基金净值', '共用净值采集'),
+    'gold-nav': ('fund-nav-GOLD', '黄金基金净值', '共用净值采集'),
+    'dividend-fees': ('fund-fees-DIVIDEND', '红利基金交易费率', '共用产品资料复核'),
+    'gold-fees': ('fund-fees-GOLD', '黄金基金交易费率', '共用产品资料复核'),
+}
+_CHECK_FIELDS = ('lane', 'status', 'reason', 'checked_at', 'business_date', 'scheduled_slot', 'next_slot',
+                 'round_checked', 'round_expected', 'today')
+
+
+def _check_priority(row):
+    today = row.get('today') or {}
+    if today.get('phase') == 'DISABLED':
+        return 0
+    unresolved = today.get('unresolved')
+    if row['status'] == 'FAILED' or today.get('status') in ('FAILED', 'OVERDUE'):
+        return 8
+    if unresolved:
+        return 7
+    if today.get('status') == 'UNKNOWN' or row['status'] == 'UNKNOWN':
+        return 6
+    if row['status'] == 'RUNNING' or today.get('status') == 'RUNNING':
+        return 5
+    if today.get('status') == 'NOT_DUE':
+        return 1
+    if row['status'] == 'PENDING' and row['reason']:
+        return 4
+    if row['status'] == 'CHANGED':
+        return 3
+    if row['status'] == 'PENDING':
+        return 2
+    return 1
+
+
+def combine_shared_rows(rows):
+    """Publish one fund-group task, with both jobs' original evidence attached."""
+    by_lane = {row['lane']: row for row in rows}
+    combined = {}
+    for lane, (shared_lane, name, shared_label) in SHARED_FUND_TASKS.items():
+        shared = by_lane.get(shared_lane)
+        if shared is None:
+            continue
+        dedicated = by_lane.get(lane)
+        checks = [('基金池采集', dedicated), (shared_label, shared)] if dedicated else [(shared_label, shared)]
+        selected = max((check for _, check in checks), key=_check_priority)
+        row = {**selected, 'lane': lane, 'name': name}
+        row.pop('round_checked', None)
+        row.pop('round_expected', None)
+        # The component checks can cover different slots, and fee share
+        # scopes can overlap. Preserve their counters independently.
+        row['source_checks'] = [dict(name=label, **{key: check[key] for key in _CHECK_FIELDS if key in check})
+                                for label, check in checks]
+        combined[lane if dedicated else shared_lane] = row
+        if dedicated:
+            combined[shared_lane] = None
+    return [merged for row in rows if (merged := combined.get(row['lane'], row)) is not None]
+
+
+def apply_component_skip(row, scheduled):
+    """Only the job behind this specific component can establish a skip."""
+    today = row['today']
+    if (scheduled and scheduled.status == 'SKIPPED' and scheduled.scheduled_slot == today['window_start']
+            and today['status'] == 'OVERDUE' and row['status'] != 'FAILED'
+            and scheduled.error_category in NORMAL_JOB_SKIPS):
+        today.update(status='NOT_DUE', reason=scheduled.error_category)
 
 
 def _window(row, definition, scheduled, at):
@@ -181,6 +252,8 @@ def index_rows(base, definition, run, scheduled, reports, at, fee_items):
         row['today'] = _window(row, definition, scheduled, at)
         row.pop('verified_fee_month', None)
         row.update(lane=f'{lane}-{group}', name=name, groups=[group], frequency=FREQUENCIES[lane])
+        if group in ('DIVIDEND', 'GOLD'):
+            apply_component_skip(row, scheduled)
         rows.append(row)
     return rows
 

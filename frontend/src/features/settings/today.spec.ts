@@ -14,6 +14,28 @@ function health(today: unknown, changes = {}) {
   return readSystem(value, healthData)
 }
 describe('today-only monitor presentation', () => {
+  it('keeps separate actionable causes and evidence dates under a combined fund task', () => {
+    const first = { lane: 'gold-nav', name: '基金池采集', status: 'FAILED', reason: 'SOURCE_FETCH_FAILED',
+      scheduled_slot: null, next_slot: null, checked_at: '2026-11-09T10:01:00Z', business_date: '2026-11-07',
+      today: daily({ status: 'FAILED' }) }
+    const other = { ...first, lane: 'fund-nav-GOLD', name: '共用净值采集',
+      reason: 'EXACT_CNY_NAV_VALIDATION_FAILED', checked_at: '2026-11-09T11:01:00Z', business_date: null }
+    const h = health(daily({ status: 'FAILED' }), { ...first, name: '黄金基金净值',
+      source_checks: [first, other] })
+    const rows = todayProblems(monitorProblems({ health: h }).problems, h).filter(row => row.root === 'gold-nav')
+    expect(rows.find(row => row.reason === first.reason)).toMatchObject({
+      checkedAt: first.checked_at, businessDate: first.business_date, source: '黄金基金净值 · 基金池采集',
+    })
+    expect(rows.find(row => row.reason === other.reason)).toMatchObject({
+      checkedAt: other.checked_at, businessDate: null, source: '黄金基金净值 · 共用净值采集',
+    })
+    const same = health(daily({ status: 'FAILED' }), { ...first, name: '黄金基金净值',
+      source_checks: [first, { ...other, reason: first.reason }] })
+    const repeated = todayProblems(monitorProblems({ health: same }).problems, same)
+      .filter(row => row.root === 'gold-nav' && row.reason === first.reason)
+    expect(repeated.map(row => row.checkedAt)).toEqual([first.checked_at, other.checked_at])
+    expect(new Set(repeated.map(row => row.id)).size).toBe(2)
+  })
   it('retains authoritative day and slot bounds, never treating an old business date as failure', () => {
     const h = health(daily({ status: 'COMPLETED' }), { status: 'UNCHANGED', business_date: '2026-09-30' })
     expect(h.collectors.lanes![0].today?.date).toBe('2026-11-10')
