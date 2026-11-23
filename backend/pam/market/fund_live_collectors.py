@@ -1,10 +1,8 @@
 """CNY expansion through the existing SOURCE01/02/04 jobs and shared budgets."""
-from contextlib import ExitStack
 from datetime import date, timedelta
 from decimal import InvalidOperation
 from hashlib import sha256
 import json
-from time import sleep
 from zoneinfo import ZoneInfo
 
 from django.core.exceptions import ValidationError
@@ -13,14 +11,13 @@ import httpx
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc
 from pam.jobs import collection_context
-from pam.jobs.lease import LeaseUnavailable, ProcessLock
 from pam.jobs.scheduler import JobOutcome
 from .confirmed_funds import (ConfirmedFundCollectors, catalog, confirmed_nav_codes,
     parse_eid_nav, _detail_nav)
 from .contracts import canonical
+from .disclosure_reuse import slot_detail
 from .eid_transport import EIDHTTP, EIDRequest, LiveEIDRequest
 from .evidence import archive
-from .http import PublicResponse
 from .fund_live_nav import nav_targets, resolve_live_nav_contract, parse_live_nav, PARSER_VERSION as NAV_PARSER
 from .fund_disclosure_store import (VERSION, live_spec, publish_metadata, publish_announcement)
 from .fund_announcements import related_title
@@ -113,38 +110,31 @@ class LiveFundCollectors(ConfirmedFundCollectors):
 
     def _slot_detail(self, context, request):
         worker = collection_context.current()
-        with ExitStack() as stack:
-            if worker and worker[0] in ('fund-nav', 'fund-metadata') and isinstance(self.client, EIDHTTP) and self.client.scheme == 'http':
-                path = self.store.root.parent / f'eid-detail-{request.code}.lock'
-                if path.is_symlink():
-                    raise ValueError('EID_DETAIL_LOCK_PATH')
-                while True:
-                    collection_context.check()
-                    try:
-                        stack.enter_context(ProcessLock(path))
-                        break
-                    except LeaseUnavailable:
-                        sleep(0.05)
-                self.scope_checker(context, 'wire')
-                spec = live_spec('METADATA', request.code)
-                ev = RawMarketEvidence.objects.filter(source__identifier=spec.identifier, source__version=spec.version,
-                    request_path=request.path, parser_version=VERSION, as_of_date__isnull=True,
-                    body__availability='PRESENT', fetched_at__gte=worker[1], fetched_at__lte=self.clock()
-                    ).select_related('source', 'body').order_by('-fetched_at', '-pk').first()
-                if ev:
-                    try:
-                        ev.clean()
-                        validate_live_request_binding(ev, request, 'SOURCE01')
-                        body = self.store.read(ev.body_id)
-                    except (ValueError, ValidationError):
-                        pass
-                    else:
-                        scheme = self.client.scheme
-                        self._remember_request(ev, request, scheme)
-                        return PublicResponse(body, {'content-type': ev.mime_type},
-                            request.url.replace('https://', scheme + '://', 1), ev.fetched_at), ev
+        if not worker or worker[0] not in ('fund-nav', 'fund-metadata') or not isinstance(self.client, EIDHTTP):
             source, response = self._fetch(context, request)
             return response, self._archive(source, response, request)
+        url = request.url.replace('https://', self.client.scheme + '://', 1)
+        spec = live_spec('METADATA', request.code)
+        source = None
+
+        def fetch():
+            nonlocal source
+            source, response = self._fetch(context, request)
+            return response
+
+        response = slot_detail(self.store, worker[1], url, fetch=fetch, clock=self.clock,
+                               guard=lambda: self.scope_checker(context, 'wire'))
+        if source is None:
+            from pam.jobs.collection_diagnostics import source_result
+            source_result(request.code, 'request_binding', 'UNCHANGED', 'SOURCE02_SHARED_PARENT_DETAIL')
+            source = run_short_write(lambda: register_source(spec))
+            ev = RawMarketEvidence.objects.filter(source=source, fetched_at=response.fetched_at,
+                body_id=sha256(response.body).hexdigest(), request_path=request.path,
+                parser_version=VERSION, as_of_date__isnull=True).first()
+            if ev is not None:
+                self._remember_request(ev, request, self.client.scheme)
+                return response, ev
+        return response, self._archive(source, response, request)
 
     def _detail(self, context, parent, evidence):
         if parent not in self.detail_cache:

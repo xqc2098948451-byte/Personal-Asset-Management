@@ -11,6 +11,8 @@ from pam.market.eid_product_summaries import verified_summaries, VERSION
 from pam.market.fund_fee_contracts import fee_codes
 from pam.market.fund_product_summary_models import (FundProductSummaryAttempt as Attempt,
     FundProductSummaryEvidence as Evidence,FundProductSummaryResult as Result)
+from pam.market.fund_product_summary_store import ORIGINAL_PIN_KEY, OWNER
+from pam.market.models import RetentionPin
 
 
 def product_summary_health(*,at,read_progress=True):
@@ -68,6 +70,10 @@ def product_summary_health(*,at,read_progress=True):
     failed=sum(row['status']=='DEGRADED' for row in items)
     day_attempts=[row for row in attempts.values() if row.local_date==local.date()]
     day_results=[outcomes[row.pk] for row in day_attempts if row.pk in outcomes]
+    evidence_refs = ['EID_SUMMARY:' + str(pk) for pk in Evidence.objects.filter(
+        attempt_id__in=[row.pk for row in day_attempts], captured_at__lte=at).values_list('pk', flat=True)]
+    reused = RetentionPin.objects.filter(owner_id=OWNER, reference__in=evidence_refs,
+                                         scope__has_key=ORIGINAL_PIN_KEY).values('reference').distinct().count()
     checked=[row['checked_at'] for row in items if row['checked_at']]
     captures=[row['captured_at'] for row in items if row['captured_at']]
     dates=sorted({row['publication_date'] for row in items if row['origin']=='EID_STORED' and row['publication_date']})
@@ -87,7 +93,7 @@ def product_summary_health(*,at,read_progress=True):
         # A share attempt can contain many wire requests. Failed HTTP calls do
         # not have receipts, so they cannot establish an exact request count.
         counts=None,attempt_count=len(day_attempts),
-        wire_receipt_count=Evidence.objects.filter(attempt_id__in=[row.pk for row in day_attempts]).count(),
+        wire_receipt_count=len(evidence_refs)-reused,
         successful_attempt_count=sum(row.status=='SUCCEEDED' for row in day_results),
         failed_attempt_count=sum(row.status=='FAILED' for row in day_results),
         timezone='Asia/Shanghai',active_start='18:00:00'if independent else'10:00:00',active_end='22:00:00'if independent else'12:00:00',

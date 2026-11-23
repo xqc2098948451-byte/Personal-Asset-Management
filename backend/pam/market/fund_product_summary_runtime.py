@@ -1,4 +1,5 @@
 """Daily exact-share collection with durable budget and immutable PDF caching."""
+from contextlib import nullcontext
 from types import SimpleNamespace
 import re
 
@@ -12,17 +13,12 @@ from .collection_reports import assert_eid_host_available, BudgetUnavailable
 from .daily_reference_store import SHANGHAI
 from .eid_transport import EIDHTTP
 from .eid_product_collection import collect_product_summary
-from .eid_product_summaries import summary_identities
 from .fund_fee_supplement import REVISION
-from .fund_announcements import extract_pdf
+from .disclosure_reuse import archived_fee_pdf, cache_root, document_urls, fee_document_lock, fee_text
+from .http import PublicResponse
 from .fund_fee_contracts import fee_codes
 from .fund_product_summary_store import (archive_response,digest,register_history_owner,
     latest_stored_publication_date,packaged_publication_date)
-
-
-def _recognized_document(body):
-    try:return bool(summary_identities(extract_pdf(body)))
-    except (ValueError,UnicodeError):return False
 
 
 def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collect=collect_product_summary,codes=None):
@@ -84,7 +80,6 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     check()
     register_history_owner(owners)
     wire=client if client is not None else EIDHTTP(clock=utc_now,scheme='http')
-    recognized={}
     catalog_cache={}
     totals['status']='COMPLETED'
     for code in targets:
@@ -109,6 +104,9 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
         if attempt is None: continue
         documents=[]
         class CapturingClient:
+            def extract_summary_text(self, body):
+                return fee_text(cache_root(store), body, guard=check)
+
             def cached_summary(self,code,row,body):
                 if not slot:return None
                 from hashlib import sha256
@@ -125,7 +123,31 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                 check();guard()
                 if slot and request.kind in ('summary','prospectus') and request.url in catalog_cache:
                     return catalog_cache[request.url]
-                if request.kind=='document':
+                lock = fee_document_lock(store, request.url, check) if request.kind == 'document' else nullcontext()
+                with lock:
+                    return self.capture(request)
+
+            def capture(self, request):
+                if request.kind == 'document':
+                    shared = archived_fee_pdf(store, request.url, at=utc_now())
+                    if shared is not None:
+                        source, body = shared
+                        source.clean()
+                        response = PublicResponse(body, {'content-type': 'application/pdf'},
+                                                  source.request_url, source.captured_at)
+                        if isinstance(source, Evidence):
+                            evidence = source
+                        else:
+                            evidence = Evidence.objects.filter(kind='document', request_url__in=document_urls(request.url),
+                                body_id=source.body_id, captured_at__gte=source.captured_at,
+                                captured_at__lte=utc_now()).order_by('captured_at', 'pk').first()
+                            if evidence is None:
+                                evidence = archive_response(attempt, request, response, store=store, write_guard=writing,
+                                                            original=source, registered_at=utc_now())
+                        documents.append(evidence)
+                        from pam.jobs.collection_diagnostics import source_result
+                        source_result(code, 'request_binding', 'UNCHANGED', 'EID_SUMMARY_SHARED_PDF')
+                        return response
                     history=Evidence.objects.filter(kind='document',request_url__in=(request.url,request.url.replace('https://','http://',1)))
                     accepted=history.filter(fundproductsummarysnapshot__fundproductsummaryresult__status='SUCCEEDED').select_related(
                         'body','attempt').order_by('-captured_at','-id').first()
@@ -135,9 +157,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
                         supplement_known=Result.objects.filter(status='SUCCEEDED',
                             snapshot__payload__subscription_evidence__body_sha256=cached.body_id,
                             snapshot__payload__subscription_evidence__source_url=cached.request_url.replace('https://','http://',1)).exists()
-                        if accepted is None and cached.body_id not in recognized:
-                            recognized[cached.body_id]=_recognized_document(body)
-                        if accepted is not None or supplement_known or body.startswith(b'%PDF-') or recognized[cached.body_id]:
+                        if accepted is not None or supplement_known:
                             documents.append(cached)
                             return SimpleNamespace(body=body,url=cached.request_url,fetched_at=cached.captured_at,
                                 headers={'content-type':cached.mime_type})
