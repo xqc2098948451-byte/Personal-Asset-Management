@@ -61,7 +61,25 @@
       "weekly_unit_max_seconds": 3960,
       "weekly_drop_ins": 0
     },
-    "native_encrypted_restore": "PENDING",
+    "native_encrypted_restore": "VERIFIED",
+    "native_weekly": {
+      "original_operation": "2897488e-6591-4c4d-8d86-686d45aff2b3",
+      "personal_pass_at": "2026-11-23T21:38:16.182277+08:00",
+      "combined_pass_at": "2026-11-23T22:05:23.322579+08:00",
+      "original_failure": "CHECK_FINAL_CAPACITY_MISSING_DAILY_RECEIPT_COMPLETION",
+      "original_failure_archive_sha256": "3ddba06c45cda59eb14d6a797f2f34354d10b9d089464bc8e7fd158a2a99cca5",
+      "companion_plan_sha256": "e4f997a0616b3a70d9527ad28dd4f3dd31a42469e60522021f5e86b65a712014",
+      "companion_applied_sha256": "d6bc29e7f57979f0af07209ed1c3af84f45098dfade1587c5d5003da6315dcb8",
+      "reconciled_report_sha256": "4caad47d0df607c46d6640719c518b69660385c8984a98d818712b6cdce640c0",
+      "reconciled_report_completed_at": "2026-11-23T22:45:07.257283+08:00",
+      "native_reader": ["CURRENT", "VERIFIED"],
+      "native_chain_rows": 6,
+      "combined_target_members": 2912,
+      "original_daily_completed_at": "2026-11-23T21:07:59.107016+08:00",
+      "restore_repeated": false,
+      "temporary_identity_withdrawn": true,
+      "resumed_scheduler_generation": 169
+    },
     "account_schema_observed": "0019_dated_fund_checks"
   }
 }
