@@ -1,0 +1,377 @@
+{
+  "published_source": "https://www.nasdaqtrader.com/Trader.aspx?id=currentheadlines",
+  "published_archive": "https://www.nasdaqtrader.com/Trader.aspx?id=archiveheadlines&cat_id=2",
+  "official_rss_links": "https://m.nasdaqtrader.com/Trader.aspx?id=NewsRSS",
+  "rss_probe": {
+    "rss_configured": 400,
+    "rss_link_equity": 400,
+    "rss_link_trader": 400,
+    "rss_encoded": 400
+  },
+  "replacement_probe": {
+    "landing": 200,
+    "rpc": 200,
+    "size": 29334,
+    "hash": "29e2251462d7bb2f34010e08f65fd3c1cc3133890aba52fcd0fcab41415dc1e6",
+    "notices": 39,
+    "has_thanksgiving": true,
+    "has_night": true
+  },
+  "offline_public_original_replay": {
+    "listing_rows": 39,
+    "notices": [
+      {
+        "id": "ETA2026-72",
+        "metadata": [],
+        "irrelevant": true
+      },
+      {
+        "id": "ETA2026-69",
+        "metadata": [
+          {
+            "calendar_id": "us_nasdaq",
+            "year": 2026,
+            "timezone": "America/New_York",
+            "kind": "NOTICE",
+            "published_on": "2026-11-13",
+            "complete": false,
+            "coverage_start": null,
+            "coverage_end": null,
+            "closed_dates": [
+              "2026-11-26"
+            ],
+            "open_dates": [],
+            "early_closes": {}
+          }
+        ],
+        "irrelevant": false
+      },
+      {
+        "id": "ETA2026-71",
+        "metadata": [],
+        "irrelevant": true
+      },
+      {
+        "id": "ETA2026-70",
+        "metadata": [],
+        "irrelevant": true
+      },
+      {
+        "id": "ETA2026-68",
+        "metadata": [],
+        "irrelevant": true
+      },
+      {
+        "id": "ETA2026-67",
+        "metadata": [],
+        "irrelevant": true
+      }
+    ]
+  },
+  "focused_tests_passed": 171,
+  "postgresql_read_only": {
+    "at": "2026-11-23T12:20:32+08:00",
+    "scheduler_sha256": "2ff0a10effe76ed61f5e7792c330204d7cd53c4f4991ca93911bd717ef024301",
+    "generation": 163,
+    "checks": {
+      "rss": {
+        "at": "2026-11-23T07:15:11+08:00",
+        "slot": "2026-11-23T07:15:00+08:00",
+        "status": "FAILED",
+        "reason": "CALENDAR_SOURCE_CHECK_FAILED",
+        "archive_sha256": null,
+        "metadata": null,
+        "request": null
+      },
+      "new": {
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_CHECKED",
+        "archive_sha256": "29e2251462d7bb2f34010e08f65fd3c1cc3133890aba52fcd0fcab41415dc1e6",
+        "metadata": 0,
+        "request": {
+          "data": {
+            "id": "2",
+            "method": "BL_NewsListing.GetCurrentHeadlinesPageDataByCategory",
+            "params": "[\"2,6,7\"]",
+            "version": "1.1"
+          },
+          "method": "POST"
+        }
+      },
+      "thanksgiving": {
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_CHECKED",
+        "archive_sha256": "4e17d6153218e6333dd78cb0dfcba8d5e31814f9793340ff131e5214cc131cfb",
+        "metadata": 1,
+        "request": {
+          "data": {},
+          "method": "GET"
+        }
+      },
+      "night": {
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_IRRELEVANT",
+        "archive_sha256": "5fdbc9feb317b386b4948d03d148dc148193dee5429843f9c81d1dbcaca51dc2",
+        "metadata": 0,
+        "request": {
+          "data": {},
+          "method": "GET"
+        }
+      }
+    },
+    "dates": {
+      "us_nasdaq": {
+        "uncertain_from": null,
+        "dated": {
+          "2026-11-23": {
+            "status": "OPEN",
+            "early_close": null
+          },
+          "2026-11-26": {
+            "status": "CLOSED",
+            "early_close": null
+          },
+          "2026-11-27": {
+            "status": "OPEN",
+            "early_close": "13:00"
+          }
+        }
+      },
+      "fund_019172_subscription": {
+        "uncertain_from": null,
+        "dated": {
+          "2026-11-23": {
+            "status": "OPEN",
+            "early_close": null
+          },
+          "2026-11-26": {
+            "status": "CLOSED",
+            "early_close": null
+          },
+          "2026-11-27": {
+            "status": "OPEN",
+            "early_close": null
+          }
+        }
+      }
+    },
+    "snapshot": {
+      "at": "2026-11-23T12:19:11+08:00",
+      "status": "PARTIAL",
+      "reason": "ANNUAL_EVIDENCE_MISSING",
+      "rss_in_checks": false
+    },
+    "monitor_calendar_failure": null,
+    "uncovered_annual": [
+      {
+        "calendar_id": "cn_interbank_bond",
+        "year": 2027,
+        "reason": "ANNUAL_EVIDENCE_MISSING"
+      },
+      {
+        "calendar_id": "abc_counter_bond",
+        "year": 2027,
+        "reason": "ANNUAL_EVIDENCE_MISSING"
+      },
+      {
+        "calendar_id": "cn_sse",
+        "year": 2027,
+        "reason": "ANNUAL_EVIDENCE_MISSING"
+      },
+      {
+        "calendar_id": "cn_sge",
+        "year": 2027,
+        "reason": "ANNUAL_EVIDENCE_MISSING"
+      },
+      {
+        "calendar_id": "us_nasdaq",
+        "year": 2027,
+        "reason": "ANNUAL_EVIDENCE_MISSING"
+      }
+    ],
+    "rss_in_current_checks": false,
+    "current_failures": [],
+    "rss_historical_failed_count": 7,
+    "rss_last_success": {
+      "at": "2026-11-21T22:15:22+08:00",
+      "slot": "2026-11-21T22:15:00+08:00",
+      "status": "SUCCESS",
+      "reason": "CALENDAR_SOURCE_CHECKED",
+      "archive_sha256": "f57ee7cb095f01d1594f57606fc08f866489317be1fc4cbda82a9db431368fed",
+      "metadata": 0,
+      "request": {
+        "data": {},
+        "method": "GET"
+      }
+    },
+    "rss_first_failed": {
+      "at": "2026-11-21T21:15:31+08:00",
+      "slot": "2026-11-21T21:15:00+08:00",
+      "status": "FAILED",
+      "reason": "CALENDAR_SOURCE_CHECK_FAILED",
+      "archive_sha256": null,
+      "metadata": null,
+      "request": null
+    },
+    "catalog": {
+      "rows": 39,
+      "relevant": [
+        "ETA2026-72",
+        "ETA2026-69",
+        "ETA2026-71",
+        "ETA2026-70",
+        "ETA2026-68",
+        "ETA2026-67"
+      ],
+      "raw_hash_verified": true,
+      "archive_validated": true
+    },
+    "round_nasdaq_checks": [
+      {
+        "source": "ETA2026-72",
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_IRRELEVANT",
+        "archive_sha256": "5fdbc9feb317b386b4948d03d148dc148193dee5429843f9c81d1dbcaca51dc2",
+        "metadata": 0,
+        "request": {
+          "data": {},
+          "method": "GET"
+        }
+      },
+      {
+        "source": "ETA2026-69",
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_CHECKED",
+        "archive_sha256": "4e17d6153218e6333dd78cb0dfcba8d5e31814f9793340ff131e5214cc131cfb",
+        "metadata": 1,
+        "request": {
+          "data": {},
+          "method": "GET"
+        }
+      },
+      {
+        "source": "ETA2026-71",
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_IRRELEVANT",
+        "archive_sha256": "473e58ec02410eed340dff18660cd86259a4a499fab0c27c6b3f12135b725d86",
+        "metadata": 0,
+        "request": {
+          "data": {},
+          "method": "GET"
+        }
+      },
+      {
+        "source": "ETA2026-70",
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_IRRELEVANT",
+        "archive_sha256": "0f48822bfd52a1498bba81581921c8f6fc173673a2c37e1a27864aeb1bc616fa",
+        "metadata": 0,
+        "request": {
+          "data": {},
+          "method": "GET"
+        }
+      },
+      {
+        "source": "ETA2026-68",
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_IRRELEVANT",
+        "archive_sha256": "bb3ae5d53675503dbdf0c2b0d68de0859a91069bcb634b3caf1ea898c59a973c",
+        "metadata": 0,
+        "request": {
+          "data": {},
+          "method": "GET"
+        }
+      },
+      {
+        "source": "ETA2026-67",
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_IRRELEVANT",
+        "archive_sha256": "df9f81eb5716f7db1d8f9c3984edd77eeab99c29a7973934ac1fbe1d4c65cf53",
+        "metadata": 0,
+        "request": {
+          "data": {},
+          "method": "GET"
+        }
+      },
+      {
+        "source": "headlines",
+        "at": "2026-11-23T12:15:55+08:00",
+        "slot": "2026-11-23T12:15:00+08:00",
+        "status": "SUCCESS",
+        "reason": "CALENDAR_SOURCE_CHECKED",
+        "archive_sha256": "29e2251462d7bb2f34010e08f65fd3c1cc3133890aba52fcd0fcab41415dc1e6",
+        "metadata": 0,
+        "request": {
+          "data": {
+            "id": "2",
+            "method": "BL_NewsListing.GetCurrentHeadlinesPageDataByCategory",
+            "params": "[\"2,6,7\"]",
+            "version": "1.1"
+          },
+          "method": "POST"
+        }
+      }
+    ],
+    "job": {
+      "slot": "2026-11-23T12:15:00+08:00",
+      "finished": "2026-11-23T12:15:56+08:00",
+      "status": "SUCCEEDED",
+      "error": "",
+      "generation": 163
+    }
+  },
+  "browser": {
+    "calendar_task_verified": true,
+    "after_reload_calendar_warning_visible": false,
+    "initial_snapshot_notice": true,
+    "path": "/settings",
+    "stale_calendar_warning_absent": true,
+    "visible_task": "官方交易日历 · 12:15 · 已检查，未变化",
+    "authenticated": true
+  },
+  "waves": [
+    {
+      "name": "backup",
+      "source": "72a1bb0e898624cf864e58fdbb12f12dfd73f17b",
+      "base": "8cb5b958e4b00071d0320216e714c2995dda1d46",
+      "seal": "8c68805049a60219f7f99aff98040f0882e41af0dcc444abf58a25200dcafd8e",
+      "role_ledger": "ops/server/role_baseline/history/00031-bbf9954d4ca7f91d17d1b95cbaac697c13a6ff3b07cec7089f5f89ef7c076025.json.xz",
+      "program_members": 5,
+      "roles": {
+        "backup": "04436897b0ee28c1f0cd243617cc340c68636d2204523f5debabae327af6fc3d",
+        "backup_dependency": "6fd6300a39294122719c5f7521385362a974984cf36339a67f3fcb92e5439265"
+      }
+    },
+    {
+      "name": "service",
+      "source": "72a1bb0e898624cf864e58fdbb12f12dfd73f17b",
+      "base": "a026a71e5f1e223b9ad55d964655461144a9fdf8",
+      "seal": "477c9fcf6d9fe974869b29f7880f8dd53fd94e5ad3dfc106661b2d7670dc6972",
+      "role_ledger": "ops/server/role_baseline/history/00032-60daab38ac9e8fe5f8a516d49c495fc2552af6da9836b7c3600c37fa9831f38b.json.xz",
+      "program_members": 8,
+      "roles": {
+        "display_snapshots": "004de3a04b1ff122db4a3918cd224f9642df5cacbba807e334ee295e3705908d",
+        "scheduler": "2ff0a10effe76ed61f5e7792c330204d7cd53c4f4991ca93911bd717ef024301",
+        "web": "2ce3c4428eea00387417d6fd96c3cd49e4265bb4ed7de42f88d29f68170ecfe4"
+      }
+    }
+  ]
+}

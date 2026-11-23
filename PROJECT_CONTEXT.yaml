@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 106,
-      "summary": "纳斯达克官方列表已上线，首个定时补检待回读。通用标题复核原文。",
+      "revision": 107,
+      "summary": "纳斯达克 12:15 定时补检入库 39 条目录及六份原文检查，随后原时段。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -84,7 +84,7 @@
           "docs/evidence/natural-collection-close-20261118.json",
           "docs/evidence/runtime-isolation-release-20261112.json",
           "docs/evidence/collection-diagnostics-20261112.json",
-          "docs/evidence/nasdaq-calendar-notice-20261123.json",
+          "docs/evidence/nasdaq-headlines-source-20261123.json",
           "docs/evidence/financial-closure-20261108.json",
           "docs/evidence/financial-release-20261108.json",
           "docs/audits/DATA-QUALITY-20261108.md",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 75,
-      "summary": "监控仅在官方替代列表采集成功后移出旧 RSS 告警，保留其他异常和历史记录。",
+      "revision": 76,
+      "summary": "监控已核对官方日历 12:15 本轮未变化，旧 RSS 退出当前异常。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -572,7 +572,7 @@
       "frontend": "3795c1c6b2ba7bb44763a97b320f0bcc2b6ea3237c415d27a28ba97b117d8934",
       "tooling": "d9c25fd81071ebe88d5ba32494450d516b2b1edf021bee1b038dd8d6fba4d395",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "ddb27b13de0bf41075a1a5939aa77cacd2b58ef57e655bd2e9d42c92bae9de71"
+      "references": "6b9296489f4f5d9394ac80f60ec1b90a8336e11e9f3b0e56522eb7781ae2aa0e"
     }
   }
 }
