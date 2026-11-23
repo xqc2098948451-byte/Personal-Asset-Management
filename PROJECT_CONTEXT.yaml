@@ -113,8 +113,8 @@
     },
     {
       "id": "holdings",
-      "revision": 21,
-      "summary": "归档债券筛选已上线；零份额估值已验，新写端须先升级备份读取器再发布。",
+      "revision": 22,
+      "summary": "持仓抽屉标题精简已发布。新写端仍待备份恢复。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 83,
-      "summary": "债券行情手机横滑与基金池费率统一已上线。",
+      "revision": 84,
+      "summary": "抽屉精简、黄金定投筛选展开及重复区块撤下已发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -255,14 +255,15 @@
           "docs/evidence/asset-screens-20261121.json",
           "docs/evidence/monitor-screen-20261121.json",
           "docs/evidence/nine-pages-v12-20261121.json",
-          "docs/evidence/monitor-guide-20261121.json"
+          "docs/evidence/monitor-guide-20261121.json",
+          "docs/evidence/asset-cosmetic-static-release-20261123.json"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 87,
-      "summary": "债券手机布局仅更新静态；后端仍为已登记版本。",
+      "revision": 88,
+      "summary": "资产展示静态发布已登记。后端角色与切换前一致。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -570,10 +571,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "9bee44fe4fc01051786431b5cb008a5ac034f2728e9e3ba3b124c08e8e4461ae",
-      "frontend": "02939d40cc3ba0a19f49345864cf0cea66aff8dd4df96d262011febfc8f537cb",
-      "tooling": "92f005a535228ba6d49936cf41033149f30b40c82317b89790b6089f5541d323",
+      "frontend": "58feb59b0e8a8fb6e81c529dfcb7c0c6a0dca70af05ef2590655699c1aac6be1",
+      "tooling": "0e5a76d3f6300a10e0a3854895236d302430283409f550cbc94b68a4f0affdb4",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "8347b867ea437a969f38a3d75c681a8023638921fdcca8b7dfe4d0ac4361b5a2"
+      "references": "91439e07af99925e4fb6289cbde021670acd3dc81f8c5bbd04f06911680f1b22"
     }
   }
 }

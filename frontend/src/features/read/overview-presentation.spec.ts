@@ -88,35 +88,40 @@ describe('overview attention and compact presentation', () => {
     expect(returns).toContain('批次或策略不一致')
     w.unmount()
   })
-  it('shows relevant current risk without execution constraints', async () => {
+  it('keeps the attention summaries without rendering configuration and bond indicator details', async () => {
     const overview = clone(wire.assets.overview)
     const sample = clone(wire.risk_cases[0]!.data.known_findings[0]!)
     Object.assign(sample, { status: 'RED', definition: { ...sample.definition, module: 'ALLOCATION', scope: 'equity' } })
     const execution = clone(sample)
     Object.assign(execution, { definition: { ...sample.definition, module: 'EXECUTION', scope: 'holding_1' } })
-    Object.assign(overview.data, { known_findings: [sample, execution] })
+    const duration = { ...sample, definition: { ...sample.definition, rule_id: 'duration', module: 'BOND_DURATION', scope: 'bond_portfolio' },
+      current: null, status: 'NOT_EVALUATED', reason: 'INPUT_MISSING' }
+    Object.assign(overview.data, { known_findings: [sample, execution], unknown_rules: [duration] })
     const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs } }); await flushPromises()
     const card = w.get('.attention-card')
-    expect(card.text()).toContain('配置 · 股票')
-    expect(card.findAll('tbody tr')).toHaveLength(1)
+    const [allocation, bond] = card.findAll('article')
+    expect(allocation!.get('.issue-status').attributes('data-state')).toBe('RED')
+    expect(bond!.get('.issue-status').attributes('data-state')).toBe('NOT_EVALUATED')
+    expect(bond!.get('.issue-status').text()).toBe('待核验')
+    expect(card.find('details').exists()).toBe(false)
+    expect(card.find('table').exists()).toBe(false)
     expect(card.text()).not.toContain('执行约束')
     w.unmount()
   })
-  it('labels each current deviation as above or below its target interval', async () => {
+  it('labels the attention summaries as above or below their target intervals', async () => {
     const overview = clone(wire.assets.overview)
     const sample = clone(wire.risk_cases[0]!.data.known_findings[0]!)
-    const above = { ...sample, definition: { ...sample.definition, rule_id: 'high', scope: 'china_low_vol_dividend' }, current: '0.32',
-      target: { lower: '0.10', upper: '0.20', lower_tolerance: '0.05', upper_tolerance: '0.05' }, status: 'RED' }
-    const below = { ...sample, definition: { ...sample.definition, rule_id: 'low', scope: 'nasdaq100' }, current: '0.3095',
+    const below = { ...sample, definition: { ...sample.definition, rule_id: 'low', module: 'ALLOCATION', scope: 'equity', unit: 'fraction' }, current: '0.3095',
       target: { lower: '0.45', upper: '0.50', lower_tolerance: '0.05', upper_tolerance: '0.05' }, status: 'YELLOW' }
     const duration = { ...sample, definition: { ...sample.definition, rule_id: 'duration', module: 'BOND_DURATION', scope: 'bond_portfolio', unit: 'years' },
       current: '7.80', target: { lower: '1', upper: '5' }, status: 'RED' }
-    Object.assign(overview.data, { known_findings: [above, below, duration] })
+    Object.assign(overview.data, { known_findings: [below, duration] })
     const w = mount(OverviewView, { props: { transport: fixtureTransport({ '/api/v1/overview/': overview }) }, global: { stubs } }); await flushPromises()
-    const rows = w.get('.attention-card').findAll('tbody tr')
-    expect(rows.map(row => row.findAll('td')[3]!.text())).toEqual([
-      '偏高，超出上限 12.00 %，需人工检查', '偏低，距下限 14.05 %，需关注', '偏高，超出上限 2.80 年，需人工检查',
-    ])
+    const [allocation, bond] = w.get('.attention-card').findAll('article')
+    expect(allocation!.get('.issue-status').text()).toBe('低于目标')
+    expect(allocation!.text()).toContain('距下限 14.05 个百分点')
+    expect(bond!.get('.issue-status').text()).toBe('高于目标')
+    expect(bond!.text()).toContain('超出上限 2.80 年')
     w.unmount()
   })
   it('renders whole-year goal path labels and hides only its underlying data table', async () => {

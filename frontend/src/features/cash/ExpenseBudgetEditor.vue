@@ -101,8 +101,7 @@ async function save(){
 }
 </script>
 <template><button type="button" @click="start('add')">＋ 添加支出</button>
-<dialog v-if="open" ref="dialog" class="budget-dialog" aria-labelledby="budget-dialog-title" @cancel="busy || pending ? $event.preventDefault() : closeEditor()">
-<h2 id="budget-dialog-title">{{ mode === 'add' ? '添加固定支出' : '编辑当月固定支出' }}</h2>
+<dialog v-if="open" ref="dialog" class="budget-dialog" :aria-label="mode === 'add' ? '添加固定支出' : '编辑当月固定支出'" @cancel="busy || pending ? $event.preventDefault() : closeEditor()">
 <p v-if="message" role="status">{{ message }}</p>
 <form @submit.prevent="save"><fieldset :disabled="busy||!!pending||!ready">
   <legend>{{ month }} 固定支出明细</legend>
@@ -127,7 +126,6 @@ async function save(){
 <style scoped>
 .budget-dialog { box-sizing:border-box; margin:0 0 0 auto; width:min(100%,490px); max-width:none; height:100dvh; max-height:none; padding:26px; overflow:auto; background:var(--pam-surface); color:var(--pam-text); border:0; border-left:1px solid var(--pam-border); border-radius:0; }
 .budget-dialog::backdrop { background: rgb(30 38 32 / 32%); }
-.budget-dialog h2 { margin: 0 0 14px; font-size: 18px; }
 .budget-dialog fieldset { min-width: 0; border: 0; margin: 0 0 12px; padding: 0; }
 .budget-dialog label { display: grid; gap: 4px; }
 .budget-dialog .common-card { display: grid; gap: 8px; margin: 10px 0; }

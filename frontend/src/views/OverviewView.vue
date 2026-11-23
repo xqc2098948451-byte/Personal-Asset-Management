@@ -55,15 +55,6 @@ const allocations = computed(() => data.value ? [
   { key: 'gold', name: '黄金', color: '#b4a691', weight: data.value.top_level_weights.gold },
   { key: 'cash', name: '现金', color: '#c5c9c0', weight: data.value.top_level_weights.cash },
 ] : [])
-const attentionNames: Record<string,string> = { BOND_DURATION: '债券修正久期', BOND_YTM: '债券组合到期收益率（YTM）' }
-const attentionModules = new Set(['ALLOCATION', 'BOND_DURATION', 'BOND_YTM', 'LIQUIDITY'])
-const attention = computed(() => data.value?.known_findings.filter(row => attentionModules.has(row.definition.module) && ['RED', 'YELLOW'].includes(row.status)) ?? [])
-const undecidable = computed(() => data.value?.unknown_rules.filter(row => attentionModules.has(row.definition.module)) ?? [])
-function attentionHint(row: Finding): string {
-  const position = intervalPosition(row.current, row.target)
-  if (!position || position.direction === 'WITHIN') return reason(row.reason)
-  return `${position.direction === 'HIGH' ? '偏高，超出上限 ' + amount(position.distance, row.definition.unit, 2) : '偏低，距下限 ' + amount(position.distance, row.definition.unit, 2)}，${row.status === 'RED' ? '需人工检查' : '需关注'}`
-}
 const windowMonths = ref(6)
 const periods = [{ months: 3, label: '近 3 月' }, { months: 6, label: '近 6 月' }, { months: 0, label: '使用以来' }]
 const completeWeights = computed(() => allocations.value.length === 4 && allocations.value.every(({ weight }) =>
@@ -87,7 +78,7 @@ function money(value: string | null | undefined) {
 function leadFinding(module: string) {
   const known = data.value?.known_findings.filter(row => row.definition.module === module) ?? []
   return known.find(row => row.status === 'RED') ?? known.find(row => row.status === 'YELLOW')
-    ?? undecidable.value.find(row => row.definition.module === module) ?? known.find(row => row.status === 'GREEN')
+    ?? data.value?.unknown_rules.find(row => row.definition.module === module) ?? known.find(row => row.status === 'GREEN')
 }
 const allocation = computed(() => leadFinding('ALLOCATION'))
 const duration = computed(() => leadFinding('BOND_DURATION'))
@@ -200,15 +191,6 @@ const path = computed(() => {
             <p>{{ repayment.text }}</p>
           </article>
         </div>
-        <details v-if="attention.length || undecidable.length || data.investment_risk_status === 'NOT_EVALUATED'" class="issue-details">
-          <summary>配置与债券指标明细</summary>
-          <p v-if="undecidable.length || data.investment_risk_status === 'NOT_EVALUATED'" class="read-note">{{ undecidable.length ? undecidable.length + ' 项配置或债券指标' : '当前风险' }}暂无法判断；请核对当期指标。</p>
-          <div v-if="attention.length" class="table-scroll" tabindex="0" aria-label="配置与债券指标明细">
-            <table><thead><tr><th>状态</th><th>事项</th><th>当前值</th><th>目标 / 阈值</th><th>提示</th></tr></thead>
-              <tbody><tr v-for="row in attention" :key="row.definition.rule_id + ':' + row.definition.scope"><td><span class="status-badge" :data-state="row.status">{{ label(row.status) }}</span></td><th scope="row">{{ attentionNames[row.definition.module] ?? label(row.definition.module) }} · {{ label(row.definition.scope) }}</th><td>{{ explain(row.current, row.definition.unit, 2) }}</td><td>{{ explain(row.target, row.definition.unit, 2) }}</td><td>{{ attentionHint(row) }}</td></tr></tbody>
-            </table>
-          </div>
-        </details>
       </section>
       <section class="goal-panel" aria-label="长期目标">
         <div><h2>长期目标进度</h2>
