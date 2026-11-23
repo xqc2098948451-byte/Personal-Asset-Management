@@ -111,7 +111,8 @@ class Guard:
         # equivalent native-JSONB implementation to an existing database.
         body = _legacy_bond_quote_guard().body if self.name == 'market_bond_quote_side_guard' else self.body
         if self.name == 'accounts_financial_state_chain':
-            body = _legacy_financial_guard().body
+            # This identity is derived from migration 0017. The observer has no Django ORM.
+            return "pam_guard_rule_aefaf0b034258c0285c235be"
         if self.name in ASSET_REMOVAL_GUARDS:
             body = _original_asset_removal_guard_bodies()[self.name]
         return "pam_guard_rule_" + sha256(body.encode()).hexdigest()[:24]
@@ -588,7 +589,9 @@ def _legacy_bond_quote_guard():
 @lru_cache(maxsize=1)
 def _legacy_financial_guard():
     from importlib import import_module
-    source = import_module("pam.accounts.migrations.0017_financial_state").Migration.operations[-1].sql
+    from django.conf import settings
+    package = settings.MIGRATION_MODULES.get("accounts", "pam.accounts.migrations")
+    source = import_module(".0017_financial_state", package=package).Migration.operations[-1].sql
     return _compile("accounts_financialstaterevision", "accounts_financial_state_chain", _normal_source(source))
 
 
