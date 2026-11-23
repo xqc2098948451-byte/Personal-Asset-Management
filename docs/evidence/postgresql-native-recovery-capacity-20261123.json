@@ -29,7 +29,38 @@
     "projection_source": "stock reservation formula evaluated with actual completed plaintext restore and verified ciphertext sizes"
   },
   "release": {
-    "capacity_change": "PENDING",
+    "capacity_change": "APPLIED",
+    "source_commit": "52215739a72d41e2b59f0821e4c775e5933adb15",
+    "four_role_plan_sha256": "23fc56aa1bb8742d933050ff6646b8a3e56e14e898006afd8f555a4af9e5bad2",
+    "four_role_readback_sha256": "03ea1fb44a18c848621b12c70a0a6adfd6625086135605de9e124f1a55d46cad",
+    "independent_observer_root": "postgresql-protection-f6e83d3d4539ef68-observer-5fcad988b934889d2cdd821b1320d00ccf2fb027",
+    "independent_observer_manifest_sha256": "fc9ffb560fffdd1234b02a25b6500aca5c4063a72fda2993b1c995f2e3e07c5f",
+    "independent_guard_plan_sha256": "7e2a7a7411fb2f24c3ac27e23e82dc922b26272136f18e5503104eae5f11101c",
+    "independent_guard_readback_sha256": "7b04604fbec71d0e279edf5efc617bb4fb3bc50f8303904362f90c875cd8214a",
+    "guard_binding_units": [
+      "pam-storage-guard.service",
+      "pam-web.service",
+      "pam-scheduler.service"
+    ],
+    "natural_guard": {
+      "observed_at": "2026-11-23T19:59:24.266800+08:00",
+      "reason": "WITHIN_BUDGET",
+      "private_bytes": 11314330372,
+      "free_bytes": 19511894016,
+      "private_limit_bytes": 15032385536,
+      "minimum_free_bytes": 10737418240
+    },
+    "weekly_runtime": {
+      "state": "APPLIED",
+      "source_commit": "fca02ef0a4a9d2dcd39d64727f07680f425a427c",
+      "plan_sha256": "c164ecd748fca642aec8150bd26903b447a5969b730eb8979c7887da31202529",
+      "readback_sha256": "b83bbdd8c894fec48ccd9c5ce77b9db630a7e1a81a70e6b979734c3e00fdba3d",
+      "backup_manifest_sha256": "f795e5327a7143e5a873fb6c4daed78d8e90ad7279a43ee2eecc271f4aee8138",
+      "observed_at": "2026-11-23T20:07:22+08:00",
+      "daily_unit_max_seconds": 3960,
+      "weekly_unit_max_seconds": 3960,
+      "weekly_drop_ins": 0
+    },
     "native_encrypted_restore": "PENDING",
     "account_schema_observed": "0019_dated_fund_checks"
   }
