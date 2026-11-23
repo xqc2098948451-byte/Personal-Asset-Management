@@ -1,0 +1,55 @@
+{
+  "checked_at": "2026-11-23T09:21:47+08:00",
+  "release": {
+    "scope": "static_only",
+    "plan_sha256": "dac54d896a30c2be897341bcbcedf3553aae413a764462247426a0a905a27450",
+    "source": "0a42e80d7e9f19c7e334e297b4bf2c4a7794e041",
+    "previous_source": "07113cbeba16125aff3cb48655bc88f9472c5a6b",
+    "static_files": {
+      "assets/index-Cpp4mN0t.js": {
+        "sha256": "bfcdf6d995eeaf4837a67bdb665bb7c522f773a78a15f5d22f73e428b6b59bfc",
+        "size": 2719822
+      },
+      "assets/index-qk9RS--_.css": {
+        "sha256": "1f6b27bb4bfd8ed7389d4275f63896ce76cc806c9ec6c3d9d18707fe3cc86483",
+        "size": 456706
+      },
+      "index.html": {
+        "sha256": "5a33e120cc4e41d8cd716affb5516e398897a5ebaeac6a0e73c055ebf4dc99a5",
+        "size": 424
+      }
+    },
+    "backend_roles_matched": 8
+  },
+  "local": {
+    "production_build": "PASS",
+    "browser_tests": 6,
+    "unit_tests": 30,
+    "widths_px": [
+      390,
+      1440
+    ]
+  },
+  "live_browser": {
+    "read_mode": "authenticated",
+    "comparison_columns_per_scope": 1,
+    "dividend": {
+      "all": "H00922相对收益",
+      "index": "H30269",
+      "filtered": "跟踪偏差",
+      "example_pp": "-0.98",
+      "visible_column_sort": "ascending",
+      "restored": "H00922相对收益"
+    },
+    "gold": {
+      "all": "Au99.99相对收益",
+      "group": "黄金QDII",
+      "filtered": "报告基准偏差",
+      "sample_code": "007976",
+      "common_pp": "-1.72",
+      "report_pp": "-0.46",
+      "visible_column_sort": "ascending",
+      "restored_pp": "-1.72"
+    }
+  }
+}

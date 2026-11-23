@@ -210,7 +210,7 @@
     {
       "id": "api-ui",
       "revision": 72,
-      "summary": "红利和黄金按比较范围切换相对收益或跟踪偏差。",
+      "summary": "红利及黄金比较列按筛选范围切换，已上线核对。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 75,
-      "summary": "公告原件回放已验。基金池静态发布已登记，后台八角色前后一致。",
+      "revision": 76,
+      "summary": "基金池比较列静态发布已登记，八个后台角色前后一致。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -569,10 +569,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "bf7bf80512c32e22d349d0de763184f05aa7e531015f2aee4ce56b5e319d7aba",
-      "frontend": "b4becfd7cbe0194ce427e867f82dad5926842133bf4da11e44340a902054b26e",
-      "tooling": "13c0791b19c4e3942b6f32638ffb5dae048ad32614ae20c344b0a0d8083c3e72",
+      "frontend": "c8963a44cfdc572932cd2755e9e32fddee963dc81beb4c5f04f96d16b7baecc3",
+      "tooling": "d6a8a3a8d7e335530ca1814543610afa889e45ee8688ec5dd6b7f8592821f0a9",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "8831c8b8015434a75b591651eb3e75f21787675d43de03e3b4b16c72d3c6ae44"
+      "references": "888e09563b1d5a6e408a3a0f81db1c38a172f6f6e76887b9953dcd4f7f386297"
     }
   }
 }
