@@ -1,0 +1,52 @@
+{
+  "checked_at": "2026-11-23T09:01:20+08:00",
+  "release": {
+    "scope": "static_only",
+    "plan_sha256": "109bafc3a7504f5ebae5a8f736193802f27678d9f1408204fcaad596bc5c12e7",
+    "source": "07113cbeba16125aff3cb48655bc88f9472c5a6b",
+    "previous_source": "6e11364134bed352c0b677b22dd4d2f2dbd63546",
+    "static_files": {
+      "assets/index-BvHUEfGM.js": {
+        "sha256": "1081646cda81481287ccb263c13721704c6cb0d8629906ec4d41e0a9227db8f7",
+        "size": 2721132
+      },
+      "assets/index-CreLy2lF.css": {
+        "sha256": "c0c92665d40218768051ec53953376debbec5779a6fb22df3b0a6dbaa521c516",
+        "size": 456706
+      },
+      "index.html": {
+        "sha256": "b461e102eda4a5c4306d9628bf9c2226aec190d763ba1a7e92960885cbedb655",
+        "size": 424
+      }
+    },
+    "backend_roles_matched": 8
+  },
+  "local": {
+    "production_build": "PASS",
+    "browser_tests": 6,
+    "unit_tests": 30,
+    "widths_px": [
+      390,
+      1440
+    ]
+  },
+  "live_browser": {
+    "read_mode": "authenticated",
+    "display_column": "当前申购状态 / 限额",
+    "verified_pools": [
+      "SP500",
+      "NASDAQ100",
+      "DIVIDEND",
+      "GOLD"
+    ],
+    "standalone_panels": 0,
+    "dividend_021707": [
+      "待核验",
+      "该项限额已解除"
+    ],
+    "dividend_excluded_from_unlimited": true,
+    "gold_160719": "暂停申购",
+    "gold_suspended_filter_rows_with_160719_search": 1,
+    "gold_000307": "待核验"
+  }
+}
