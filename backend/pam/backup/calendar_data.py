@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from uuid import UUID
 
 from pam.core.values import require_utc
-from pam.market.calendar_contracts import digest, normalize_metadata, validate_payload
+from pam.market.calendar_contracts import NASDAQ_HEADLINES_RPC, digest, normalize_metadata, validate_payload
 from pam.market.calendar_store import make_payload, validate_check, validate_document
 from .restore import RestoreInvalid
 
@@ -62,6 +62,8 @@ def validate_objects(objects, cutoff):
 
 
 def validate_originals(objects, read_body):
+    successful_listings = {check.document_id for check in objects['market_calendarcheck'].values()
+        if check.request_url == NASDAQ_HEADLINES_RPC and check.status == 'SUCCESS'}
     for row in objects['market_calendardocument'].values():
         body = read_body(row.body_id)
         if (not isinstance(body, bytes) or sha256(body).hexdigest() != row.body_id
@@ -70,7 +72,7 @@ def validate_originals(objects, read_body):
         # Capture precedes parsing: the same original may legitimately have an
         # empty capture row and a later parsed row. An unparsed historical record
         # never participates in a revision and cannot establish calendar facts.
-        if not row.metadata:
+        if not row.metadata and row.pk not in successful_listings:
             continue
         from pam.market.calendar_sources import parse_document
         try:

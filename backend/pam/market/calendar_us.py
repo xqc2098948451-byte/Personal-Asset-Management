@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from hashlib import sha256
+from html import escape
 from html.parser import HTMLParser
 import json
 import re
@@ -18,9 +19,12 @@ from urllib.parse import parse_qs, urlencode, urljoin, urlsplit, urlunsplit
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
+from .calendar_contracts import NASDAQ_HEADLINES_RPC, NASDAQ_HEADLINES_REQUEST
+
 
 MAX_BODY = 2 * 1024 * 1024
 MAX_CANDIDATES = 64
+NASDAQ_HEADLINE_BODY_REVIEW_DAYS = 14
 _ZONE = ZoneInfo('America/New_York')
 _WEEKDAYS = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split()
 _MONTHS = ('January February March April May June July August September October '
@@ -46,6 +50,12 @@ _NYSE_REGULAR_CLOSE = re.compile(
     r'(?: \([0-9]{1,2}:[0-9]{2}\s*[ap]\.m\. for eligible options\))? '
     r'(?:Eastern Time(?: \(ET\))?|ET)(?:\.(?:\s|$)|$)', re.I)
 _RELATED = re.compile(r'holiday|mourning|clos(?:e|ed|ure|ing)|reopen|resum|halt|suspend|suspension|trading\s+hours', re.I)
+_NASDAQ_SCOPE = re.compile(r'\b(?:the nasdaq stock market|nasdaq(?: u\.s\.)? (?:cash |stock )?equit(?:y|ies)|'
+                           r'u\.s\. (?:equity|equities) markets?)\b', re.I)
+_POSSIBLE_SESSION_CHANGE = re.compile(
+    r'\b(?:will (?:be closed|close(?: early)?|not open|reopen|stop trading|halt trading|suspend trading)|'
+    r'closed (?:on|from|through)|stop trading|market-wide (?:halt|closure)|'
+    r'(?:regular|core) (?:trading )?(?:hours|session)[^.!?]{0,90}(?:delay|shorten|clos)[a-z]*)\b', re.I)
 _NYSE_HOLIDAYS = (
     "new year's day", 'martin luther king, jr. day', "washington's birthday",
     'good friday', 'memorial day', 'juneteenth national independence day',
@@ -544,6 +554,61 @@ def _recent_nyse(version, capture):
         return False
 
 
+class _NasdaqHeadlineTable(_HTML):
+    def handle_starttag(self, tag, attrs):
+        # The official index sometimes repeats <tr> without closing it first.
+        if tag == 'tr' and self.stack[-1].tag == 'tr':
+            self.handle_endtag('tr')
+        super().handle_starttag(tag, attrs)
+
+
+def _nasdaq_notice_url(href):
+    link = urlsplit(urljoin(NASDAQ_HEADLINES_RPC, href.strip()))
+    ids = parse_qs(link.query, keep_blank_values=True)
+    if (link.hostname not in ('nasdaqtrader.com', 'www.nasdaqtrader.com')
+            or link.scheme not in ('http', 'https') or link.username or link.password
+            or link.port not in (None, 80, 443) or link.fragment
+            or link.path.lower() != '/tradernews.aspx' or set(ids) != {'id'}
+            or len(ids['id']) != 1 or not re.fullmatch(r'[A-Za-z0-9-]{1,40}', ids['id'][0])):
+        return None
+    return urlunsplit(('https', 'www.nasdaqtrader.com', '/TraderNews.aspx',
+                       urlencode({'id': ids['id'][0]}), ''))
+
+
+def nasdaq_headline_rows(body, at=None):
+    response = json.loads(body)
+    if (type(response) is not dict or response.get('id') != NASDAQ_HEADLINES_REQUEST['id']
+            or response.get('version') != NASDAQ_HEADLINES_REQUEST['version']
+            or response.get('error') is not None or type(response.get('result')) is not str):
+        raise ValueError('CALENDAR_NASDAQ_LIST_RESPONSE')
+    tables = list(_NasdaqHeadlineTable(response['result']).root.all('table'))
+    if len(tables) != 1 or [cell.text() for cell in tables[0].all('th')] != ['Date', 'Headline']:
+        raise ValueError('CALENDAR_NASDAQ_LIST_TABLE')
+    rows = []
+    for row in tables[0].all('tr'):
+        cells = [child for child in row.children if isinstance(child, _Node) and child.tag == 'td']
+        if not cells:
+            continue
+        if len(cells) != 2:
+            raise ValueError('CALENDAR_NASDAQ_LIST_ROW')
+        date_text = cells[0].text()
+        links = list(cells[1].all('a'))
+        date_match = re.fullmatch(r'([A-Z][a-z]{2}) (\d{1,2}), (20\d{2})', date_text)
+        if not date_match or len(links) != 1 or not links[0].text():
+            raise ValueError('CALENDAR_NASDAQ_LIST_ROW')
+        month, day, year = date_match.groups()
+        published = date(int(year), [name[:3] for name in _MONTHS].index(month) + 1, int(day))
+        url = _nasdaq_notice_url(links[0].attrs.get('href', ''))
+        if url is None:
+            raise ValueError('CALENDAR_NASDAQ_LIST_LINK')
+        rows.append((url, links[0].text(), published))
+    if not rows or len(rows) > 1000:
+        raise ValueError('CALENDAR_NASDAQ_LIST_SIZE')
+    if at is not None and not any(_recent_day(published, _capture_day(at)) for _, _, published in rows):
+        raise ValueError('CALENDAR_NASDAQ_LIST_DATES')
+    return rows
+
+
 def discover_us(source_key, url, body, at):
     """Return bounded official candidate URLs; never perform network requests."""
     try:
@@ -562,6 +627,19 @@ def discover_us(source_key, url, body, at):
                         and _current_title(version['subject'], capture) and _recent_nyse(version, capture)
                         for version in versions):
                     candidates.append(dict(url=f'https://www.nyse.com/api/notifications/public/summary/{item["id"]}?systemId={match[1]}', kind='NOTICE'))
+        elif source_key == 'nasdaq' and url == NASDAQ_HEADLINES_RPC:
+            supplemental = []
+            for link, title, published in nasdaq_headline_rows(body, capture):
+                if not _recent_day(published, capture):
+                    continue
+                candidate = dict(url=link, kind='NOTICE')
+                if _relevant_market_notice('nasdaq', title) and _current_title(title, capture):
+                    candidates.append(candidate)
+                elif (capture - published).days <= NASDAQ_HEADLINE_BODY_REVIEW_DAYS:
+                    # Unlike RSS, the official HTML list contains no summary.
+                    # Review recent originals even when the headline is generic.
+                    supplemental.append(candidate)
+            candidates.extend(supplemental)
         elif source_key == 'nasdaq' and parts.path.lower() == '/rss.aspx':
             if b'<!DOCTYPE' in body.upper() or b'<!ENTITY' in body.upper():
                 return []
@@ -580,16 +658,10 @@ def discover_us(source_key, url, body, at):
                         continue
                 except (TypeError, ValueError, OverflowError):
                     continue
-                link = urlsplit(item.findtext('link', '').strip())
-                query = parse_qs(link.query)
-                if (link.hostname not in ('nasdaqtrader.com', 'www.nasdaqtrader.com')
-                        or link.scheme not in ('http', 'https') or link.username or link.password
-                        or link.port not in (None, 80, 443) or link.fragment
-                        or link.path.lower() != '/tradernews.aspx' or set(query) != {'id'}
-                        or len(query['id']) != 1 or not re.fullmatch(r'[A-Za-z0-9-]{1,40}', query['id'][0])):
-                    continue
-                candidates.append(dict(url=urlunsplit(('https', 'www.nasdaqtrader.com',
-                    '/TraderNews.aspx', urlencode({'id': query['id'][0]}), '')), kind='NOTICE'))
+                href = item.findtext('link', '').strip()
+                link = _nasdaq_notice_url(href) if urlsplit(href).netloc else None
+                if link is not None:
+                    candidates.append(dict(url=link, kind='NOTICE'))
         elif source_key == 'cifm':
             match = re.fullmatch(r'/fund/(017641|019172)/announce/data_2723(?:_[1-9][0-9]?)?\.xml', parts.path)
             if not match or parts.query or b'<!DOCTYPE' in body.upper() or b'<!ENTITY' in body.upper():
@@ -672,26 +744,53 @@ def parse_us(source_key, url, body, at):
         return []
 
 
+def _nasdaq_article(body, capture):
+    doc = _HTML(body.decode('utf-8-sig')).root
+    sections = [node for node in doc.all('div') if node.attrs.get('id') == 'HTA2']
+    if len(sections) != 1:
+        raise ValueError('CALENDAR_NASDAQ_NOTICE_LAYOUT')
+    headers = [node for node in sections[0].all('div') if node.attrs.get('id') == 'NewsHeader']
+    bodies = [node for node in sections[0].all('div') if node.attrs.get('id') == 'MainContainer']
+    if len(headers) != 1 or len(bodies) != 1:
+        raise ValueError('CALENDAR_NASDAQ_NOTICE_LAYOUT')
+    titles = [node.text() for node in headers[0].all('h2')]
+    published = _days(headers[0].text())
+    article = bodies[0].text()
+    if len(titles) != 1 or len(published) != 1 or published[0] > capture or not article:
+        raise ValueError('CALENDAR_NASDAQ_NOTICE_CONTENT')
+    return titles[0], published[0], article
+
+
 def is_nasdaq_overnight_launch(url, body, at):
     """Recognize the reviewed additive session launch without guessing from a headline."""
     try:
         parts, capture = _input('nasdaq', url, body, at)
         if parts.path.lower() != '/tradernews.aspx' or parts.query != 'id=ETA2026-72':
             return False
-        doc = _HTML(body.decode('utf-8-sig')).root
-        sections = [node for node in doc.all('div') if node.attrs.get('id') == 'HTA2']
-        if len(sections) != 1:
+        title, published, article = _nasdaq_article(body, capture)
+        return (title == 'Equity Trader Alert #2026 - 72 The Nasdaq Stock Market: Global Trading Hours Schedule'
+                and published == date(2026, 11, 20)
+                and sha256(article.encode()).hexdigest() == _NASDAQ_OVERNIGHT_ARTICLE)
+    except (ValueError, TypeError, UnicodeError, AttributeError, OverflowError):
+        return False
+
+
+def is_nasdaq_irrelevant_notice(url, body, at):
+    """Review supplemental headline candidates against the official original."""
+    try:
+        parts, capture = _input('nasdaq', url, body, at)
+        if parts.path.lower() != '/tradernews.aspx':
             return False
-        headers = [node for node in sections[0].all('div') if node.attrs.get('id') == 'NewsHeader']
-        bodies = [node for node in sections[0].all('div') if node.attrs.get('id') == 'MainContainer']
-        if len(headers) != 1 or len(bodies) != 1:
+        if parts.query == 'id=ETA2026-72':
+            return is_nasdaq_overnight_launch(url, body, at)
+        title, _, article = _nasdaq_article(body, capture)
+        number = re.fullmatch(r'id=[A-Z]+(20[0-9]{2})-([0-9]+)', parts.query, re.I)
+        heading_number = re.search(r'#(20[0-9]{2})\s*-\s*([0-9]+)\b', title)
+        if not number or not heading_number or tuple(map(int, number.groups())) != tuple(map(int, heading_number.groups())):
             return False
-        title = 'Equity Trader Alert #2026 - 72 The Nasdaq Stock Market: Global Trading Hours Schedule'
-        if [node.text() for node in headers[0].all('h2')] != [title]:
+        # A symbol-specific paragraph must not mask a separate market-wide change.
+        if _NASDAQ_SCOPE.search(article) and _POSSIBLE_SESSION_CHANGE.search(article):
             return False
-        published = date(2026, 11, 20)
-        if _days(headers[0].text()) != [published] or published > capture:
-            return False
-        return sha256(bodies[0].text().encode()).hexdigest() == _NASDAQ_OVERNIGHT_ARTICLE
+        return not _relevant_market_notice('nasdaq', title, escape(article))
     except (ValueError, TypeError, UnicodeError, AttributeError, OverflowError):
         return False

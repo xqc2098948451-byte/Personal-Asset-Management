@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from pam.core.values import utc_now,require_utc
 from .calendar_sources import source_specs,discover_documents,parse_document,CalendarTransport,CalendarRequest
 from .calendar_store import archive_document,make_payload,publish_revision,record_check
-from .calendar_contracts import CALENDAR_SPECS
+from .calendar_contracts import CALENDAR_SPECS, NASDAQ_HEADLINES_RPC, NASDAQ_RSS_URL
 
 MAX_REQUESTS=32
 ANNUAL_RECHECK = timedelta(days=7)
@@ -87,6 +87,13 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
     from pam.jobs import weekly_fund_policy as weekly
     allowed = set(weekly.CALENDAR_SOURCES if weekly.active_at(slot) else NOTICE_HOURS)
     roots=tuple(request for request in source_specs() if request.source_key in allowed)
+    # Recheck an unavailable legacy feed on the next scheduled pass after cutover.
+    # Once attempted, the new listing returns to the source's normal hours.
+    nasdaq_cutover = (scheduled and any(request.url == NASDAQ_HEADLINES_RPC for request in roots)
+        and not CalendarCheck.objects.filter(source_key='nasdaq', request_url=NASDAQ_HEADLINES_RPC,
+                                            slot_at__lte=slot).exists()
+        and CalendarCheck.objects.filter(source_key='nasdaq', request_url=NASDAQ_RSS_URL,
+            slot_at__lt=slot).exclude(status='ATTEMPT').order_by('-checked_at').values_list('status', flat=True).first() == 'FAILED')
     dated_seeds={r.url for r in roots if r.kind=='ANNUAL'and r.source_key in('chinamoney','sse','sge')}
     touched=set();unresolved=set();checked=set();pending=[];finished_checks=[];failed_keys=set();irrelevant=set()
     def business():
@@ -95,7 +102,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
     # File/seal reads happen in business() outside SQLite write transactions;
     # the caller's short-write fence includes the exact live setting.
     def writing():write_guard()
-    if not wire_due:
+    if not wire_due and not nasdaq_cutover:
         if 'nasdaq' in allowed and _review_archived_nasdaq_launches(slot, store, business, writing):
             from .calendar_runtime import invalidate
             invalidate()
@@ -126,7 +133,11 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
                                              request_key=request.request_key).exclude(reason=ARCHIVED_NOTICE_REVIEW)
         if scheduled:
             previous_check = checks.filter(slot_at__lt=slot).order_by('-slot_at', '-checked_at', '-status').first()
-            if not _scheduled_request_due(request, slot, previous_check, known is not None, discovered=discovered):
+            cutover_notice = nasdaq_cutover and (request.url == NASDAQ_HEADLINES_RPC
+                or (discovered and request.source_key == 'nasdaq' and (previous_check is None
+                    or previous_check.status not in CALENDAR_SUCCESS or slot - previous_check.slot_at >= NOTICE_RECHECK)))
+            if not cutover_notice and not _scheduled_request_due(request, slot, previous_check,
+                    known is not None, discovered=discovered):
                 if request.kind == 'NOTICE' and previous_check and previous_check.status == 'FAILED':
                     unresolved.add(request.source_key)
                 return
@@ -162,8 +173,8 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
                     from .calendar_cn import is_irrelevant_cn_notice
                     outside_scope=is_irrelevant_cn_notice(request.source_key,request.url,body,response.fetched_at)
                 elif request.source_key=='nasdaq':
-                    from .calendar_us import is_nasdaq_overnight_launch
-                    outside_scope=is_nasdaq_overnight_launch(request.url,body,response.fetched_at)
+                    from .calendar_us import is_nasdaq_irrelevant_notice
+                    outside_scope=is_nasdaq_irrelevant_notice(request.url,body,response.fetched_at)
                 if outside_scope:irrelevant.add(identity)
             # Only positively identified notices can pass without a dated patch.
             if request.kind!='LIST'and not metadata and not outside_scope and not(request.kind=='NOTICE'and request.source_key=='sge'):

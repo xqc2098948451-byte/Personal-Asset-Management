@@ -11,6 +11,11 @@ from zoneinfo import ZoneInfo
 
 SCHEMA_VERSION = 1
 MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
+NASDAQ_RSS_URL = 'https://www.nasdaqtrader.com/rss.aspx?feed=currentheadlines&categorylist=2,6,7'
+NASDAQ_HEADLINES_PAGE = 'https://www.nasdaqtrader.com/Trader.aspx?id=currentheadlines'
+NASDAQ_HEADLINES_RPC = 'https://www.nasdaqtrader.com/RPCHandler.axd'
+NASDAQ_HEADLINES_REQUEST = MappingProxyType(dict(id='2', version='1.1', params='["2,6,7"]',
+    method='BL_NewsListing.GetCurrentHeadlinesPageDataByCategory'))
 SOURCE_HOSTS = MappingProxyType({
     'chinamoney': ('www.chinamoney.com.cn',),
     'sse': ('www.sse.com.cn',),

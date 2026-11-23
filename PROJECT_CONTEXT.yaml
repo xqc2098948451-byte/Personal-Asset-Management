@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 102,
-      "summary": "纳斯达克夜盘公告归档复核已入库，019172 开放日恢复确认，订阅源 HTTP 400 仍告警。",
+      "revision": 106,
+      "summary": "纳斯达克官方列表已上线，首个定时补检待回读。通用标题复核原文。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 74,
-      "summary": "四类基金池单一申购筛选及债券组合指标已按真实页面核对。",
+      "revision": 75,
+      "summary": "监控仅在官方替代列表采集成功后移出旧 RSS 告警，保留其他异常和历史记录。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 80,
-      "summary": "纳斯达克日历修复调度两波已发布，最终第 162 代归档复核成功。",
+      "revision": 82,
+      "summary": "纳斯达克替代源先切备份读取端，后切 Web、调度、展示快照并登记。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -315,8 +315,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 49,
-      "summary": "金融口径索引登记夜盘公告原文绑定和申购日历依据。",
+      "revision": 51,
+      "summary": "登记纳斯达克替代源及近 14 天的公告原文复核范围。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -568,11 +568,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "58f65fad097af5c6d992fc8788161bbf8480dfaddac77ec68430cc57a050f608",
+      "backend": "8ee0682c1349dabfd6fb09b1169694e78bd20252336476993edd754af25a69df",
       "frontend": "3795c1c6b2ba7bb44763a97b320f0bcc2b6ea3237c415d27a28ba97b117d8934",
-      "tooling": "cde70fd0c9a68d6911f2a51a3bc480703bbbded17cacc216932c02c44f15d3b5",
+      "tooling": "d9c25fd81071ebe88d5ba32494450d516b2b1edf021bee1b038dd8d6fba4d395",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "15c4a35682299bf4bbf5cbd757ef726bbb8c1422252b5ea6e5d3badba3d75887"
+      "references": "ddb27b13de0bf41075a1a5939aa77cacd2b58ef57e655bd2e9d42c92bae9de71"
     }
   }
 }
