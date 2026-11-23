@@ -55,7 +55,7 @@ function presentation(share?: Share) {
     scope: limited.aggregation === 'DAILY_ACCOUNT_SHARE' ? 'DAILY_SINGLE_ACCOUNT_AGGREGATE' : null,
     threshold_inclusive: limited.inclusive, aggregation_codes: share ? [share.code] : null,
   }) : limitText ?? (removed ? '该项限额已解除' : '限额未提供')
-  return { purchase_status: status, limit_text: limitText, cell: {
+  return { purchase_status: status, cell: {
     status: statuses[status]!, limit, checkedAt: share?.checked_at,
     checkNote: share ? checks[share.check_status] : undefined, events,
     reason: share?.reason ? reasons[share.reason] ?? '有公告待核验' : undefined,

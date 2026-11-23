@@ -1,0 +1,162 @@
+{
+  "read_only_postgresql": true,
+  "before": {
+    "assessed_at": "2026-11-23T01:13:40+08:00",
+    "quote_date": "2026-11-20",
+    "ready_positions": 3,
+    "annual_compounded": 2,
+    "simple_interest": 1,
+    "matching_snapshot": true,
+    "unknown_rules": [
+      {
+        "module": "BOND_DURATION",
+        "status": "NOT_EVALUATED",
+        "reason": "current:INPUT_MISSING"
+      },
+      {
+        "module": "BOND_YTM",
+        "status": "NOT_EVALUATED",
+        "reason": "current:INPUT_MISSING"
+      }
+    ]
+  },
+  "verified": {
+    "read_at": "2026-11-23T10:26:34+08:00",
+    "manifest_sha256": "a1fdf132f6df59c89b15fa178ab20f420d9b3ec75ecc9a80fac896d3ba4b8ab5",
+    "scheduler_generation": 160,
+    "snapshot_at": "2026-11-23T10:26:23+08:00",
+    "snapshot_matches_pointer": true,
+    "assessed_at": "2026-11-23T10:23:42+08:00",
+    "day": "2026-11-23",
+    "portfolio_policy": "BOND_PORTFOLIO_EFFECTIVE_ANNUAL_V1",
+    "portfolio": {
+      "bond_portfolio.duration": {
+        "state": "EVALUATED",
+        "reason": null,
+        "is_numeric": true,
+        "quote_date": "2026-11-20",
+        "method": "BOND_PORTFOLIO_EFFECTIVE_ANNUAL_V1"
+      },
+      "bond_portfolio.dv01": {
+        "state": "EVALUATED",
+        "reason": null,
+        "is_numeric": true,
+        "quote_date": "2026-11-20",
+        "method": "BOND_PORTFOLIO_EFFECTIVE_ANNUAL_V1"
+      },
+      "bond_portfolio.ytm": {
+        "state": "EVALUATED",
+        "reason": null,
+        "is_numeric": true,
+        "quote_date": "2026-11-20",
+        "method": "BOND_PORTFOLIO_EFFECTIVE_ANNUAL_V1"
+      },
+      "bond_reference.weighted_ytm": {
+        "state": "EVALUATED",
+        "reason": null,
+        "is_numeric": true,
+        "quote_date": null,
+        "method": null
+      }
+    },
+    "source_kinds": [
+      "COMPOUNDED",
+      "SIMPLE"
+    ],
+    "known_rules": [
+      {
+        "module": "BOND_DURATION",
+        "status": "YELLOW",
+        "reason": "MANUAL_REVIEW_DEVIATION"
+      },
+      {
+        "module": "BOND_YTM",
+        "status": "YELLOW",
+        "reason": "MANUAL_REVIEW_DEVIATION"
+      }
+    ],
+    "unknown_rules": [],
+    "last_jobs": [
+      {
+        "status": "SUCCEEDED",
+        "scheduled_slot": "2026-11-23T10:23:25+08:00",
+        "finished_at": "2026-11-23T10:23:43+08:00",
+        "fencing_generation": 160
+      },
+      {
+        "status": "SUCCEEDED",
+        "scheduled_slot": "2026-11-23T10:18:25+08:00",
+        "finished_at": "2026-11-23T10:18:39+08:00",
+        "fencing_generation": 159
+      },
+      {
+        "status": "SUCCEEDED",
+        "scheduled_slot": "2026-11-23T10:13:25+08:00",
+        "finished_at": "2026-11-23T10:13:39+08:00",
+        "fencing_generation": 159
+      }
+    ]
+  },
+  "browser": {
+    "four_fund_pools": true,
+    "one_purchase_status_per_pool": true,
+    "nasdaq_limit_filter_and_reset": true,
+    "gold_share_and_search_removed": true,
+    "bond_portfolio_metrics": true,
+    "monitor_missing_evidence_absent": true,
+    "authenticated": true
+  },
+  "release": {
+    "static": {
+      "source": "0fcaa14a22dbcad3627155b33dc96d912e4d95db",
+      "base": "0a42e80d7e9f19c7e334e297b4bf2c4a7794e041",
+      "seal": "1e916aa28eed269b81caa471898c0c78278691402159accc5136649de8cefeff",
+      "ledger": "ops/server/role_baseline/history/00026-bfd45c3d3868a2b9d5b60e8e0b18219ef7560e1cf7a22c2727de7f96a248df02.json.xz",
+      "uploaded_members": 3,
+      "roles": {},
+      "assets": {
+        "assets/index-C-95wfJ8.js": "d44ea2a5357ed13293c4f2edb08ba59eb13228ec002bb60bd78225939a05d1dd",
+        "assets/index-CqCt1FOY.css": "b13e6035f388b4c04624fc392bc345ce4624c7d14b4de167ba6391d1a27a2a2a",
+        "index.html": "aa10883f26c81babeab309f2f8bfb7bbc6eaaccaef2310279722e9e69421adc9"
+      }
+    },
+    "backup": {
+      "source": "f3c8e4ef3b5e39beb95eee03df04ae911b18ca65",
+      "base": "e10eadd5d00ec7567a6cafbf29ede91402aaaff4",
+      "seal": "8819acc3aad1adeba0da7c55fdb7044cc8daef2e5dbb288fbe14cf187c644f25",
+      "ledger": "ops/server/role_baseline/history/00027-fc62bb300e42b49302dbed0c28cc267d5decf9e3a2e58c84f3a3587a4123300e.json.xz",
+      "uploaded_members": 3,
+      "roles": {
+        "backup": "4e5ef2a31d0e702f9b5d67dc31fcc9238381946af2bd703eb811dfa2c4eefccb",
+        "backup_dependency": "33dc0cf52180be95e4ca1c6a66b2f217b3ccf38a81eb14061787b098dbf52073"
+      }
+    },
+    "service": {
+      "source": "e5d51fe4370b9261b5bbcd7f20153c7d4c67d06e",
+      "base": "5a790ffbc4cafaaabb2e6695a53437d412be762e",
+      "seal": "e75c957203cfd7e39eaebcad7d99b06441f4860b3a34acdc49813e364fbda69c",
+      "ledger": "ops/server/role_baseline/history/00028-e97e89e8f200b86a4bbddd4a758d436e447f425616cf0daacf369e19eeaaa3f0.json.xz",
+      "uploaded_members": 6,
+      "roles": {
+        "display_snapshots": "18cf34c1ac99eb41985f76061706afee8d1c788635529254a3a72d738241b40b",
+        "scheduler": "a1fdf132f6df59c89b15fa178ab20f420d9b3ec75ecc9a80fac896d3ba4b8ab5",
+        "web": "177ab5c983f6a3389db10b128db5e1f100c160cc4f1f5791a22e0611128c24e0"
+      }
+    }
+  },
+  "regressions": {
+    "backend_passed": 53,
+    "frontend_unit_passed": 71,
+    "frontend_browser_passed": 7,
+    "baseline_exceptions": {
+      "backend": [
+        "SQLite rollback assertion after irreversible disclosure migration"
+      ],
+      "browser": [
+        "fee rendering expectation",
+        "cross-page risk API request expectation",
+        "pagination fixture"
+      ]
+    }
+  }
+}

@@ -8,9 +8,11 @@ from calendar import monthrange
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal,localcontext
+from ..context import arithmetic, evaluate_decimal
 from .budget import check_budget
 
 VERSION='CN_CONTRACTUAL_DATE_CASHFLOW_V1'
+PORTFOLIO_POLICY = 'BOND_PORTFOLIO_EFFECTIVE_ANNUAL_V1'
 ZERO,ONE,HUNDRED=Decimal(0),Decimal(1),Decimal(100)
 BP=Decimal('0.0001')
 
@@ -93,6 +95,44 @@ def price_at_yield(terms,settlement,yield_rate):
     with localcontext()as c:
         c.prec=50
         return _price_and_sensitivity(*_timing(terms,settlement),yield_rate)[0]
+
+
+def effective_annual_metrics(terms, settlement, market):
+    """Keep contractual discount timing and re-express the priced cashflows on one yield basis."""
+    with arithmetic():
+        mode, frequency, flows = _timing(terms, settlement)
+        if mode != market['compounding'] or frequency != Decimal(market['frequency']):
+            raise ValueError('BOND_PORTFOLIO_CONVENTION_MISMATCH')
+        ytm = Decimal(market['ytm'])
+        if mode == 'COMPOUNDED' and frequency == ONE:
+            return dict(ytm=ytm, modified_duration=Decimal(market['modified_duration']),
+                        dv01_per_100=Decimal(market['dv01_per_100']))
+        base = ONE + ytm / frequency
+        if mode == 'SIMPLE':
+            years, _ = flows[0]
+            base = ONE + ytm * years
+            exponent = ONE / years
+        else:
+            exponent = frequency
+            flows = tuple((periods / frequency, amount) for periods, amount in flows)
+        effective, _ = evaluate_decimal(lambda: base ** exponent - ONE)
+        # A rate rounded down to -100% cannot reproduce a positive dirty price.
+        if effective is None or effective <= -ONE:
+            return dict(ytm=None, modified_duration=None, dv01_per_100=None)
+
+        def duration():
+            price, sensitivity = _price_and_sensitivity('COMPOUNDED', ONE, flows, effective)
+            return sensitivity / price
+
+        def dv01():
+            down_rate, up_rate = effective - BP, effective + BP
+            if not -ONE < down_rate < effective < up_rate:
+                raise ValueError('BOND_ANNUAL_DV01_DOMAIN')
+            down, _ = _price_and_sensitivity('COMPOUNDED', ONE, flows, down_rate)
+            up, _ = _price_and_sensitivity('COMPOUNDED', ONE, flows, up_rate)
+            return (down - up) / 2
+
+        return dict(ytm=effective, modified_duration=evaluate_decimal(duration)[0], dv01_per_100=evaluate_decimal(dv01)[0])
 
 
 def calculate_market_metrics(terms,settlement,dirty_price):

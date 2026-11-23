@@ -1,5 +1,5 @@
 """Presentation is captured once; API reads never substitute current market facts."""
-from datetime import datetime,timezone
+from datetime import date, datetime,timezone
 from decimal import Decimal
 import json
 import pytest
@@ -11,6 +11,77 @@ from tests.integration.test_bond_cost_xirr import seed
 from tests.integration.test_bond_metric_snapshot import publish
 from tests.integration.test_all_source_market_backup import all_sources,env,market_template,history_env,roots
 from tests.calculation.test_publication import publication_env,calculate_publish
+
+
+@pytest.mark.parametrize('same_day', [True, False])
+def test_mixed_bond_yield_basis_publishes_consistent_portfolio_metrics(all_sources, publication_env, same_day):
+    from pam.calculation.assessment import calculate
+    from pam.calculation.context import arithmetic
+    from pam.core.transactions import run_short_write
+    from pam.market.bond_metric_store import refresh_metrics
+    from pam.market.bond_reference import HOST, PATH, ReferenceStore
+    from pam.market.http import PublicResponse
+    from tests.integration.test_all_source_market_backup import quote_metadata_fixture
+    from tests.market.test_bond_calculation_terms import body
+
+    compound = next(row for row in publish(all_sources) if row.quote.side == 'CLIENT_SELL')
+    # The default fixture bond is already in its final coupon period on Oct 28.
+    # Extend the maturity by a year so it has two remaining coupons.
+    quotes_day = compound.quote.snapshot.quote_date
+    discount_date = quotes_day if same_day else date(2026, 10, 29)
+    discount = quote_metadata_fixture(all_sources, code='269990', day=discount_date,
+                                      buy='99.31', sell='99.11').snapshot.sides.get(side='CLIENT_SELL')
+    evidence_at = datetime(2026, 11, 1, 1, 15, tzinfo=timezone.utc)
+    refs = ReferenceStore(all_sources['store'], all_sources['owners'])
+    for code, changes in (
+        (compound.quote.instrument_code, dict(bondMaturityDate='2028-01-25', periodValDate=[
+            int(datetime(year, 1, 25, tzinfo=timezone.utc).timestamp() * 1000) for year in range(2026, 2029)])),
+        (discount.instrument_code, dict(intrstAccrlMethDesc='贴现', couponIntrstRate=0, intrstPayPeriod=None,
+            bondAccruedDate='2026-08-01', bondMaturityDate='2027-02-01', periodValDate=[
+                int(datetime(2027, 2, 1, tzinfo=timezone.utc).timestamp() * 1000)])),
+    ):
+        refs.publish(code, PublicResponse(body(bondCode=code, **changes), {'content-type': 'application/json'},
+            'https://' + HOST + PATH, evidence_at), commit=run_short_write, stage_guard=lambda: None)
+    quote_ids = (compound.quote_id, discount.pk)
+    rows = [row for row in refresh_metrics(all_sources['store'], at=evidence_at) if row.quote_id in quote_ids]
+    assert {row.payload['metrics']['compounding'] for row in rows} == {'SIMPLE', 'COMPOUNDED'}
+    holdings = [seed(publication_env, row.quote.instrument_code, None) for row in rows]
+    stamp = datetime(2026, 11, 1, 2, tzinfo=timezone.utc)
+    options = dict(bond_quote_ids=quote_ids, bond_metric_ids=tuple(row.pk for row in rows),
+                   valuation_date=stamp.date(), valuation_at=stamp, financial_state_enabled=True,
+                   bond_metrics_enabled=True)
+
+    # A pre-policy run can contain the same snapshots and presentation without the new selector.
+    legacy_options = {**options, 'bond_metrics_enabled': False}
+    legacy_capture, legacy, _ = calculate_publish(publication_env, **legacy_options)
+    assert dict(legacy.metrics)['bond_portfolio.ytm'].value is None
+
+    captured, result, _ = calculate_publish(publication_env, **options)
+    metrics = dict(result.metrics)
+    portfolio = {key: metrics['bond_portfolio.' + key].value for key in ('duration', 'ytm', 'dv01')}
+    if not same_day:
+        assert portfolio == dict(duration=None, ytm=None, dv01=None)
+        assert all(metrics[f'bond.{row.pk}.duration_contribution'].value is None for row in holdings)
+        manifest = json.loads(metrics['bond_portfolio.ytm'].input_manifest)
+        assert manifest['inputs']['reason'] == 'BOND_QUOTE_DATES_DIFFER'
+        return
+
+    simple = next(row for row in rows if row.quote_id == discount.pk)
+    compound = next(row for row in rows if row.quote_id != discount.pk)
+    with arithmetic():
+        t = Decimal((date(2027, 2, 1) - discount_date).days) / 365
+        simple_price, compound_price = Decimal(simple.quote.price), Decimal(compound.quote.price)
+        effective = (100 / simple_price) ** (1 / t) - 1
+        expected_yield = (simple_price * effective + compound_price * Decimal(compound.payload['metrics']['ytm'])) / (simple_price + compound_price)
+        assert abs(portfolio['ytm'] - expected_yield) < Decimal('1e-23')
+        expected_duration = (simple_price * t / (1 + effective) + compound_price *
+            Decimal(compound.payload['metrics']['modified_duration'])) / (simple_price + compound_price)
+        assert abs(portfolio['duration'] - expected_duration) < Decimal('1e-23')
+        assert abs(sum(metrics[f'bond.{row.pk}.duration_contribution'].value for row in holdings) - portfolio['duration']) < Decimal('1e-23')
+        assert sum(metrics[f'bond.{row.pk}.portfolio_dv01'].value for row in holdings) == portfolio['dv01']
+        assert abs(sum(metrics[f'bond.{row.pk}.risk_share'].value for row in holdings) - 1) < Decimal('1e-23')
+    assert calculate(captured) == result
+    assert calculate(legacy_capture) == legacy
 
 
 def add_unquoted_exposure(e,face):

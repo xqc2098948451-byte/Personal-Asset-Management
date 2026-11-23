@@ -30,14 +30,11 @@ export async function readPool(client: ReadTransport, selectedBucket: string) {
   return { ...first, data: { ...first.data, members: members.filter(row => row.currency === 'CNY') }, selectedBucket }
 }
 
-export function filterPool(members: ReturnType<typeof poolMember>[], status: string, limit: string) {
-  return members.filter(row => matchesPurchase(row, status, limit))
+export function filterPool(members: ReturnType<typeof poolMember>[], status: string) {
+  return members.filter(row => matchesPurchase(row, status))
 }
 
-export function matchesPurchase(row: { purchase_status: string | null; limit_text: string | null }, status: string, limit: string) {
+export function matchesPurchase(row: { purchase_status: string | null }, status: string) {
   const currentStatus = ['OPEN', 'LIMITED', 'SUSPENDED'].includes(row.purchase_status ?? '') ? row.purchase_status : 'UNKNOWN'
-  const text = row.limit_text?.trim() ?? ''
-  const unlimited = /^(不限额|无限额|不限|不设上限)$/.test(text)
-  return (status === 'ALL' || currentStatus === status)
-    && (limit === 'ALL' || (limit === 'UNLIMITED' ? unlimited : limit === 'PROVIDED' ? !!text && !unlimited : !text))
+  return status === 'ALL' || currentStatus === status
 }

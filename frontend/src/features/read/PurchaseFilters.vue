@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const status = defineModel<string>('status', { required: true })
-const limit = defineModel<string>('limit', { required: true })
 </script>
 
 <template>
@@ -13,13 +12,5 @@ const limit = defineModel<string>('limit', { required: true })
       <option value="UNKNOWN">未知 / 未提供</option>
     </select>
   </label>
-  <label>
-    <select v-model="limit" aria-label="基金池限额信息">
-      <option value="ALL">全部限额</option>
-      <option value="PROVIDED">有明确限额</option>
-      <option value="UNLIMITED">不限额</option>
-      <option value="NOT_PROVIDED">限额未提供</option>
-    </select>
-  </label>
-  <button type="button" :disabled="status === 'ALL' && limit === 'ALL'" @click="status = limit = 'ALL'">清除筛选</button>
+  <button type="button" :disabled="status === 'ALL'" @click="status = 'ALL'">清除筛选</button>
 </template>

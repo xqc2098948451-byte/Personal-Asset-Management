@@ -18,7 +18,7 @@ const emit = defineEmits<{ 'update:kind': [value: ReturnKind] }>()
 const client = props.transport ?? api
 const page = useResource(async () => decodeDividendResearch(await client.request('/api/v1/equity/dividend-research/')), { key: 'equity:dividend-research', transport: client })
 const selectedGroup = ref('ALL'), selectedIndex = ref('ALL'), offset = ref(0), pageSize = 10
-const purchaseStatus = ref('ALL'), limitInfo = ref('ALL')
+const purchaseStatus = ref('ALL')
 const notices = usePurchaseMonitor(client, 'equity', () => props.active)
 const feeOrder = ref<FeeOrder>('DEFAULT'), comparisonOrder = ref<FeeOrder>('DEFAULT')
 const returnKind = ref<ReturnKind>(props.kind ?? 'quarter')
@@ -44,7 +44,7 @@ const indexes = computed(() => (page.value.value?.methods ?? []).filter(method =
 const groups = computed(() => [...new Set((page.value.value?.methods ?? []).map(m => m.rule_group))])
 const filtered = computed(() => rows.value.filter(row => (selectedGroup.value === 'ALL' || methods.value[row.index_code]?.rule_group === selectedGroup.value)
   && (selectedIndex.value === 'ALL' || row.index_code === selectedIndex.value)
-  && matchesPurchase(notices.get(row.share_code), purchaseStatus.value, limitInfo.value)))
+  && matchesPurchase(notices.get(row.share_code), purchaseStatus.value)))
 const sorted = computed(() => {
   if (comparisonOrder.value === 'DEFAULT') {
     const rates = Object.fromEntries(filtered.value.map(row => [row.share_code, row.fee?.comprehensive_rate ?? null]))
@@ -63,7 +63,7 @@ watch(() => props.kind, kind => { if (kind) returnKind.value = kind })
 watch(returnKind, kind => { emit('update:kind', kind) })
 watch(selectedGroup, () => { if (!indexes.value.some(method => method.index_code === selectedIndex.value)) selectedIndex.value = 'ALL' })
 watch(benchmarkMode, () => { comparisonOrder.value = 'DEFAULT' })
-watch([selectedGroup, selectedIndex, feeOrder, comparisonOrder, returnKind, purchaseStatus, limitInfo], () => { offset.value = 0 })
+watch([selectedGroup, selectedIndex, feeOrder, comparisonOrder, returnKind, purchaseStatus], () => { offset.value = 0 })
 watch(sorted, members => { if (offset.value >= members.length) offset.value = 0 })
 useAutoRefresh(() => Promise.all([page.refresh(), returns.refresh(), notices.refresh()]), () => page.busy.value || returns.busy.value)
 function toggleSort(column: 'fee' | 'comparison') {
@@ -113,7 +113,7 @@ function feeLabel(reason: string | null) {
       <label><select v-model="returnKind" aria-label="基金池偏差数据"><option value="quarter">最近完整季度</option><option value="year">最近完整年度</option></select></label>
       <label><select v-model="selectedIndex" aria-label="红利跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="index in indexes" :key="index.index_code" :value="index.index_code">{{ index.index_code }} {{ index.index_name }}</option></select></label>
       <label><select v-model="selectedGroup" aria-label="红利编制规则组"><option value="ALL">全部保留组</option><option v-for="group in groups" :key="group" :value="group">{{ group }}</option></select></label>
-      <PurchaseFilters v-model:status="purchaseStatus" v-model:limit="limitInfo" />
+      <PurchaseFilters v-model:status="purchaseStatus" />
       <div class="fund-pool-filter-summary" role="status"><span>{{ periodLabel(currentReturns?.period) }}</span><small v-if="page.value.value">筛选结果 {{ filtered.length }} / {{ rows.length }} 份额</small><small v-else>{{ page.error.value ? '份额数量暂不可用' : '正在读取份额…' }}</small></div>
     </div>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!page.value.value" :received-at="page.receivedAt.value" @retry="page.refresh" />

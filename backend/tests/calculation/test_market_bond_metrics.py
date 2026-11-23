@@ -1,6 +1,6 @@
 """Reference-based contractual-date metrics; no live admission or source IO."""
 from datetime import date
-from decimal import Decimal as D,localcontext
+from decimal import Decimal as D, ROUND_DOWN, ROUND_UP, localcontext
 import pytest
 
 
@@ -64,3 +64,51 @@ def test_semiannual_last_period_uses_periodic_compounding():
         expected=D(102)/(1+y/2)**fraction
         assert abs(price_at_yield(t,day,y)-expected)<D('1e-30')
         assert abs(calculate_market_metrics(t,day,expected)['ytm']-y)<D('1e-20')
+
+
+@pytest.mark.parametrize('nominal', [D('.04'), D('-.01')])
+def test_effective_annual_yield_and_sensitivity_preserve_the_periodic_price(nominal):
+    from pam.calculation.bonds.market_metrics import calculate_market_metrics, effective_annual_metrics, price_at_yield
+
+    bond = terms()
+    day = date(2025, 2, 1)
+    with localcontext() as ctx:
+        ctx.prec = 50
+        price = price_at_yield(bond, day, nominal)
+        periodic = calculate_market_metrics(bond, day, price)
+        annual = effective_annual_metrics(bond, day, periodic)
+        rate = (1 + nominal / 2) ** 2 - 1
+        assert abs(annual['ytm'] - rate) < D('1e-23')
+        assert abs(annual['modified_duration'] - periodic['modified_duration'] / (1 + nominal / 2)) < D('1e-23')
+        down = 2 * ((1 + rate - D('.0001')).sqrt() - 1)
+        up = 2 * ((1 + rate + D('.0001')).sqrt() - 1)
+        assert abs(annual['dv01_per_100'] - (price_at_yield(bond, day, down) - price_at_yield(bond, day, up)) / 2) < D('1e-23')
+
+
+def test_effective_annual_metrics_replay_under_different_ambient_rounding():
+    from pam.calculation.bonds.market_metrics import calculate_market_metrics, effective_annual_metrics
+
+    bond = terms(months=12)
+    settlement = date(2026, 10, 28)
+    original = calculate_market_metrics(bond, settlement, D('99.11'))
+    with localcontext(rounding=ROUND_DOWN):
+        first = effective_annual_metrics(bond, settlement, original)
+    with localcontext(rounding=ROUND_UP):
+        assert effective_annual_metrics(bond, settlement, original) == first
+
+
+@pytest.mark.parametrize('price', [D('103'), D('50')])
+def test_one_day_effective_rate_does_not_make_unsupported_metrics_fatal(price):
+    from pam.calculation.bonds.market_metrics import ContractualBond, calculate_market_metrics, effective_annual_metrics
+
+    bond = ContractualBond('269968', date(2026, 10, 28), date(2027, 4, 28), D(0), 0,
+                           (date(2026, 10, 28), date(2027, 4, 28)), D(100))
+    settlement = date(2027, 4, 27)
+    original = calculate_market_metrics(bond, settlement, price)
+    annual = effective_annual_metrics(bond, settlement, original)
+    assert annual['dv01_per_100'] is None
+    if price > 100:
+        assert -1 < annual['ytm'] < D('-.9999')
+        assert annual['modified_duration'] > 0
+    else:
+        assert annual['ytm'] is None

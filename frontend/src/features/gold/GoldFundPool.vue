@@ -13,8 +13,8 @@ import { decodeGoldPool, goldReason, selectRows } from './pool'
 import type { GoldPool, Sort } from './pool'
 const props = withDefaults(defineProps<{ transport?: ReadTransport; active?: boolean }>(), { active: true })
 const emit = defineEmits<{ metadata: [pool: GoldPool | null] }>()
-const kind = ref<'quarter' | 'annual'>('quarter'), group = ref('all'), share = ref('all'), search = ref('')
-const purchaseStatus = ref('ALL'), limitInfo = ref('ALL')
+const kind = ref<'quarter' | 'annual'>('quarter'), group = ref('all')
+const purchaseStatus = ref('ALL')
 const notices = usePurchaseMonitor(props.transport ?? api, 'gold', () => props.active)
 const sortByFee = ref(false), direction = ref<1 | -1>(-1), page = ref(1)
 const reportMode = ref<'absolute' | 'signed'>('absolute')
@@ -35,9 +35,10 @@ const resource = useResource(async () => {
 const data = computed(() => resource.value.value)
 const current = computed(() => data.value?.selected_kind === kind.value ? data.value : null)
 watch(data, value => emit('metadata', value), { immediate: true })
-watch([kind, group, share, search, sort, direction, reportMode, purchaseStatus, limitInfo], () => { page.value = 1 })
-const filtered = computed(() => selectRows(current.value?.rows ?? [], { group: group.value, share: share.value, search: search.value, sort: sort.value, direction: direction.value, reportMode: reportMode.value })
-  .filter(row => matchesPurchase(notices.get(row.code), purchaseStatus.value, limitInfo.value)))
+watch([kind, group, sort, direction, reportMode, purchaseStatus], () => { page.value = 1 })
+const filtered = computed(() => selectRows(current.value?.rows ?? [], {
+  group: group.value, sort: sort.value, direction: direction.value, reportMode: reportMode.value,
+}).filter(row => matchesPurchase(notices.get(row.code), purchaseStatus.value)))
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 10)))
 watch(pages, count => { page.value = Math.min(page.value, count) })
 const visible = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10))
@@ -69,9 +70,7 @@ defineExpose({ refresh })
     <div class="gold-filters" role="group" aria-label="基金池筛选">
       <div role="group" aria-label="黄金基金分类" class="gold-groups"><button type="button" :aria-pressed="group === 'all'" @click="group = 'all'">全部</button><button v-for="g in data?.groups ?? []" :key="g.key" type="button" :aria-pressed="group === g.key" @click="group = g.key">{{ g.name }}</button></div>
       <label><select v-model="kind" aria-label="黄金报告期"><option value="quarter">{{ periodLabel('quarter') }}</option><option value="annual">{{ periodLabel('annual') }}</option></select></label>
-      <label><select v-model="share" aria-label="黄金份额类别"><option value="all">全部类别</option><option value="A">A类</option><option value="C">C类</option><option value="other">其他类别 / 未分级</option></select></label>
-      <PurchaseFilters v-model:status="purchaseStatus" v-model:limit="limitInfo" />
-      <label class="gold-search"><input v-model="search" aria-label="搜索黄金基金" placeholder="基金代码 / 名称 / 管理公司" type="search"></label>
+      <PurchaseFilters v-model:status="purchaseStatus" />
     </div>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
     <div v-if="notices.state.error.value" class="read-actions read-note"><span>申购公告暂时无法读取。</span><button type="button" @click="notices.refresh">重试申购公告</button></div>
@@ -103,5 +102,5 @@ defineExpose({ refresh })
 </template>
 <style scoped>
 .gold-pool-table .numeric small{white-space:normal;overflow-wrap:anywhere}
-.gold-filters{display:flex;align-items:end;flex-wrap:wrap;gap:16px;margin:20px 0}.gold-filters label{display:grid;gap:6px;font-size:.875rem;color:var(--pam-muted)}.gold-filters select{max-width:310px}.gold-groups{display:flex;gap:6px;flex-wrap:wrap}.gold-groups [aria-pressed=true]{background:var(--pam-accent);color:white}.gold-pool-table{width:100%;min-width:900px;table-layout:fixed}.gold-pool-table th,.gold-pool-table td{padding:16px;vertical-align:top;overflow-wrap:anywhere}.gold-pool-table th:first-child{width:25%}.gold-pool-table small{display:block;font-size:.8rem;font-weight:400;color:var(--pam-muted);margin:5px 0}.gold-pool-table .numeric{text-align:right;font-variant-numeric:tabular-nums}.gold-pool-table thead button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit}.gold-pool-table tbody th button{margin-top:8px}.gold-fee-detail{background:var(--pam-bg)}.gold-fee-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.8rem}.gold-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0;font-size:.8rem;color:var(--pam-muted)}.gold-pager>div{display:flex;gap:12px;align-items:center}@media(max-width:640px){.gold-filters label,.gold-filters input,.gold-filters select{width:100%;max-width:100%}.gold-pager>div{width:100%;justify-content:space-between}}
+.gold-filters{display:flex;align-items:end;flex-wrap:wrap;gap:16px;margin:20px 0}.gold-filters label{display:grid;gap:6px;font-size:.875rem;color:var(--pam-muted)}.gold-filters select{max-width:310px}.gold-groups{display:flex;gap:6px;flex-wrap:wrap}.gold-groups [aria-pressed=true]{background:var(--pam-accent);color:white}.gold-pool-table{width:100%;min-width:900px;table-layout:fixed}.gold-pool-table th,.gold-pool-table td{padding:16px;vertical-align:top;overflow-wrap:anywhere}.gold-pool-table th:first-child{width:25%}.gold-pool-table small{display:block;font-size:.8rem;font-weight:400;color:var(--pam-muted);margin:5px 0}.gold-pool-table .numeric{text-align:right;font-variant-numeric:tabular-nums}.gold-pool-table thead button{padding:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit}.gold-pool-table tbody th button{margin-top:8px}.gold-fee-detail{background:var(--pam-bg)}.gold-fee-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:.8rem}.gold-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0;font-size:.8rem;color:var(--pam-muted)}.gold-pager>div{display:flex;gap:12px;align-items:center}@media(max-width:640px){.gold-filters label,.gold-filters select{width:100%;max-width:100%}.gold-pager>div{width:100%;justify-content:space-between}}
 </style>

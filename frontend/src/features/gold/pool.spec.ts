@@ -35,7 +35,7 @@ describe('gold pool readonly contract and presentation', () => {
   it('keeps valid independent comparisons visible when legal fee text is not yet verified', async () => {
     const raw = clone(); raw.rows.find(r => r.code === '161116')!.fees!.legal_fee_excerpt = null as never
     const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => raw as T } } })
-    await flushPromises(); await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
+    await flushPromises()
     await w.findAll('button').find(button => button.text() === '黄金QDII')!.trigger('click')
     expect(w.findAll('thead th')[1]!.text()).toBe('管理公司')
     expect(w.get('tbody').text()).toContain('-0.43')
@@ -44,7 +44,7 @@ describe('gold pool readonly contract and presentation', () => {
   })
   it('keeps default absolute ranking but sorts signed mixed deviations across the whole set with missing last', () => {
     const rows = decodeGoldPool(mixedComparisons()).rows
-    const filters = { group: 'all', share: 'all', search: '', sort: 'report' as const, direction: 1 as const }
+    const filters = { group: 'all', sort: 'report' as const, direction: 1 as const }
     expect(selectRows(rows, filters).slice(0, 3).map(row => row.code)).toEqual(['000217', '000216', '000218'])
     for (const sort of ['report', 'common'] as const) {
       const ascending = selectRows(rows, { ...filters, sort, reportMode: 'signed' })
@@ -89,12 +89,12 @@ describe('gold pool readonly contract and presentation', () => {
     const raw = clone(); raw.rows.find(r => r.code === '160719')!.share_class = 'A'
     expect(() => decodeGoldPool(raw)).toThrow()
   })
-  it('filters and sorts the full set before ten-row pagination, with missing last in both directions', () => {
+  it('filters by gold group and sorts fees with missing last in both directions', () => {
     const pool = decodeGoldPool(sample)
-    const rows = selectRows(pool.rows, { group: 'gold_qdii', share: 'C', search: '易方达', sort: 'fee', direction: 1 })
-    expect(rows.map(r => r.code)).toEqual(['007976'])
+    const rows = selectRows(pool.rows, { group: 'gold_qdii', sort: 'fee', direction: 1 })
+    expect(rows.map(r => r.code)).toEqual(['161116', '007976', '018543', '027784', '160719', '164701', '320013'])
     for (const direction of [1, -1] as const) {
-      const result = selectRows(pool.rows, { group: 'all', share: 'all', search: '', sort: 'fee', direction })
+      const result = selectRows(pool.rows, { group: 'all', sort: 'fee', direction })
       expect(result[0]!.code).toBe(direction === 1 ? '161116' : '007976')
       expect(result.at(-1)!.fees?.comprehensive_rate ?? null).toBeNull()
     }
@@ -103,7 +103,7 @@ describe('gold pool readonly contract and presentation', () => {
     const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => clone() as T } } })
     await flushPromises()
     expect(w.get('[aria-label="黄金报告期"]').findAll('option')).toHaveLength(2)
-    await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
+    expect(w.get('tbody tr th').text()).toContain('161116')
     const cells = w.get('tbody tr').findAll('td')
     expect(cells[0]!.text()).toBe(sample.rows.find(row => row.code === '161116')!.manager ?? '管理公司待采集')
     expect(w.get('[aria-label="黄金基金分类"]').text()).toContain('黄金QDII')
@@ -118,16 +118,15 @@ describe('gold pool readonly contract and presentation', () => {
     expect(w.findAll('thead th')[3]!.text()).toContain('报告基准偏差')
     expect(w.get('tbody').text()).not.toContain('查看费率')
     expect(w.get('tbody td.numeric').text()).toContain('%')
-    expect(w.findAll('tbody tr')).toHaveLength(1)
+    expect(w.findAll('tbody tr')).toHaveLength(7)
     w.unmount()
   })
-  it('paginates after filtering and keeps missing relative returns distinct from report deviations', async () => {
+  it('keeps missing relative returns distinct from available report deviations', async () => {
     const raw = clone(), row = raw.rows.find(r => r.code === '161116')!
     Object.assign(row.comparison.common, { status: 'PENDING', deviation_pp: null, reason: 'AU9999_HISTORY_NOT_COLLECTED' })
+    raw.rows = [row]
     const w = mount(GoldFundPool, { props: { transport: { request: async <T,>() => raw as T } } })
     await flushPromises()
-    expect(w.findAll('tbody tr')).toHaveLength(10)
-    await w.get('[aria-label="搜索黄金基金"]').setValue('161116')
     expect(w.findAll('tbody tr')).toHaveLength(1)
     const cells = w.findAll('tbody td')
     expect(cells[2]!.text()).toContain('—')
