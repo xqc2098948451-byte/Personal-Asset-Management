@@ -29,6 +29,12 @@ const datedId = computed(() => (props.module === 'gold' || props.module === 'equ
   ? props.initialAction.holdingId : null)
 const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
   || (props.module === 'bond' && props.initialAction.kind === 'holding-add')))
+const closeOnlyHeader = computed(() => {
+  const kind = props.initialAction?.kind
+  return !!kind && (props.module === 'equity' || props.module === 'gold'
+    || (props.module === 'cash' && kind === 'holding-add')
+    || (props.module === 'bond' && (kind === 'holding-add' || kind === 'holding-edit')))
+})
 const basis = ref<string | null>(null)
 const dateReload = ref(0)
 function useLatest() { session.value?.useLatestBaseline(); dateReload.value++ }
@@ -249,7 +255,7 @@ function dcaCode(plan: DcaChange): string {
 
 <template>
   <ElDrawer :model-value="modelValue" :title="drawerTitle"
-    :size="compactEntry ? 'min(490px, 100vw)' : 'min(860px, 100vw)'" :class="{ 'compact-entry-drawer': compactEntry }" :close-on-click-modal="false" :close-on-press-escape="!state?.busy"
+    :size="compactEntry ? 'min(490px, 100vw)' : 'min(860px, 100vw)'" :class="{ 'compact-entry-drawer': compactEntry, 'manual-drawer-close-only': closeOnlyHeader }" :close-on-click-modal="false" :close-on-press-escape="!state?.busy"
     @close="emit('update:modelValue', false)" class="manual-drawer">
     <div v-if="state && session" class="manual-form-panel">
       <p v-if="!initialAction" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
