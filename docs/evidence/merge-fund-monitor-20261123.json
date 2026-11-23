@@ -1,0 +1,122 @@
+{
+  "date": "2026-11-23",
+  "release": {
+    "service": {
+      "plan_sha256": "4cca58b12c5a44900af6e9c58c2aea73117f684bdddd1a04a88f46bdb65b3694",
+      "source": "9759256a01c98c0d84a6191e340cc1edc7a49b3e",
+      "program_members": 2
+    },
+    "static": {
+      "plan_sha256": "8021e4dfc574aa437669e9ef6c5d70e5d7bd3968d4eb90715f5b7d5308cc20f0",
+      "source": "d3bde225b226cc39a4f7aba46e05b8aa64feb232",
+      "program_members": 3
+    }
+  },
+  "verified_snapshot": {
+    "generated_at": "2026-11-23T13:18:56+08:00",
+    "rows_before": 32,
+    "rows_after": 28,
+    "groups": {
+      "SP500": 5,
+      "NASDAQ100": 5,
+      "DIVIDEND": 5,
+      "GOLD": 5
+    },
+    "enabled_schedules": 17,
+    "scheduler_sha256": "2ff0a10effe76ed61f5e7792c330204d7cd53c4f4991ca93911bd717ef024301",
+    "merged": {
+      "dividend-nav": {
+        "status": "UNCHANGED",
+        "checks": [
+          {
+            "lane": "dividend-nav",
+            "status": "UNCHANGED",
+            "checked_at": null,
+            "business_date": null,
+            "reason": "NO_ACTIVE_NAV_TARGETS"
+          },
+          {
+            "lane": "fund-nav-DIVIDEND",
+            "status": "UNCHANGED",
+            "checked_at": null,
+            "business_date": null,
+            "reason": "NAV_MARKET_CLOSED"
+          }
+        ]
+      },
+      "dividend-fees": {
+        "status": "FAILED",
+        "checks": [
+          {
+            "lane": "dividend-fees",
+            "status": "FAILED",
+            "checked_at": "2026-11-09T10:12:22.053203+00:00",
+            "business_date": null,
+            "reason": "FUND_RETURN_DIVIDEND_FEE_ROUND_FAILED"
+          },
+          {
+            "lane": "fund-fees-DIVIDEND",
+            "status": "UNCHANGED",
+            "checked_at": null,
+            "business_date": null,
+            "reason": "FUND_GROUP_NO_FEE_ATTEMPT"
+          }
+        ]
+      },
+      "gold-nav": {
+        "status": "UNCHANGED",
+        "checks": [
+          {
+            "lane": "gold-nav",
+            "status": "UNCHANGED",
+            "checked_at": null,
+            "business_date": null,
+            "reason": "NO_ACTIVE_NAV_TARGETS"
+          },
+          {
+            "lane": "fund-nav-GOLD",
+            "status": "UNCHANGED",
+            "checked_at": null,
+            "business_date": null,
+            "reason": "NAV_MARKET_CLOSED"
+          }
+        ]
+      },
+      "gold-fees": {
+        "status": "UNCHANGED",
+        "checks": [
+          {
+            "lane": "gold-fees",
+            "status": "UNCHANGED",
+            "checked_at": "2026-11-22T14:00:54.843832+00:00",
+            "business_date": null,
+            "reason": null
+          },
+          {
+            "lane": "fund-fees-GOLD",
+            "status": "UNCHANGED",
+            "checked_at": null,
+            "business_date": null,
+            "reason": null
+          }
+        ]
+      }
+    }
+  },
+  "authenticated_page": {
+    "rows": 28,
+    "source_details_per_merged_task": 2,
+    "filters": {
+      "SP500": 5,
+      "NASDAQ100": 5,
+      "DIVIDEND": 5,
+      "GOLD": 5
+    }
+  },
+  "tests": {
+    "backend_monitor_and_schedule": 40,
+    "backend_regression_recheck": 3,
+    "frontend_monitor": 63,
+    "frontend_types": true
+  }
+}

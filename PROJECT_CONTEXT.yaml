@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 79,
-      "summary": "监控合并红利、黄金的净值及交易费率，同组任务详情保留两路回执；标普、纳指各 5 项。",
+      "revision": 80,
+      "summary": "线上监控 28 项；红利、黄金净值及费率各一行，详情保留两路回执；标普、纳指各 5 项。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -231,7 +231,7 @@
         "backend/pam/api/runtime_observation.py",
         "backend/pam/api/fund_collection_monitor.py",
         "frontend/src/features/settings/today.ts",
-        "docs/implementation/QUIET-READ-CACHE-20261110.md",
+        "docs/evidence/merge-fund-monitor-20261123.json",
         "docs/evidence/collection-monitor-coverage-20261123.json",
         "docs/context/display-snapshots.yaml",
         "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 83,
-      "summary": "监控 Web、展示快照及静态版本已登记；静态保留现役财务交互，沿用现役调度和备份。",
+      "revision": 84,
+      "summary": "合并基金监控任务后，Web、展示快照和静态前端已登记；沿用现役调度与备份。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -570,9 +570,9 @@
     "fingerprints_lf_sha256": {
       "backend": "2c91bf3d64c12603f0b12e078a362573aabace67c6351059cbb69ec396355d14",
       "frontend": "9d4b6db88fd4246ed7fdcb0888002e6fa1c91004dc59ab3ebc1e3df9b4fb6e87",
-      "tooling": "353d5a9a37b3f044032ea64e7e79ae2ca303a3de5ea911c62eacebfba2c38e59",
+      "tooling": "4939d295c4e4981a2d0f6fb727d508f4d3f731994028666dd9ca643e3307b46a",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "47bf0a880eb1ec6b1d0b1bca11009deec970cb56cd5e2309259a75b8458d7e03"
+      "references": "e56c4bf7b43192c7fae6f65808a577b5e05f7c0fbed94ba0a284dfc8e2ff3863"
     }
   }
 }
