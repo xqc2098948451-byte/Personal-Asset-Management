@@ -16,7 +16,7 @@ const monitor = (shares: ReturnType<typeof row>[]) => ({
   schema_version: 'purchase-monitor-v1', data: { business_date: '2026-11-23', shares },
 })
 
-test('dividend purchase status follows the share and limit filters in the existing table', async ({ page }) => {
+test('dividend purchase status filters the table while preserving limits and notice details', async ({ page }) => {
   const reads: string[] = []
   page.on('request', request => {
     const url = new URL(request.url())
@@ -34,23 +34,27 @@ test('dividend purchase status follows the share and limit filters in the existi
   const pool = page.locator('.unified-fund-pool')
   await pool.getByRole('button', { name: 'A股红利', exact: true }).click()
   await expect(pool.getByRole('columnheader', { name: '当前申购状态 / 限额' })).toBeVisible()
+  await expect(pool.getByLabel('基金池限额信息')).toHaveCount(0)
   const limited = pool.locator('tbody tr').filter({ hasText: '000001' }).locator('.purchase-column')
   await expect(limited).toContainText('限额申购')
   await expect(limited).toContainText('单日单个基金账户累计')
+  await expect(limited).toContainText('10,000,000元（人民币）')
   await expect(limited).toContainText('公告目录复核 2026-11-23')
-  await pool.getByLabel('基金池限额信息').selectOption('UNLIMITED')
-  await expect(pool.locator('tbody tr')).toHaveCount(0)
-  await pool.getByRole('button', { name: '清除筛选' }).click()
+  await limited.getByText('公告详情', { exact: true }).click()
+  await expect(limited.getByText(/公告 2026-11-20 · 编号 1622638/)).toBeVisible()
   await pool.getByLabel('基金池申购状态').selectOption('LIMITED')
   await expect(pool.locator('tbody tr')).toHaveCount(1)
   await expect(limited).toBeVisible()
   await pool.getByLabel('基金池申购状态').selectOption('UNKNOWN')
   await expect(pool.locator('tbody tr').filter({ hasText: '000003' })).toContainText('该项限额已解除')
+  await pool.getByRole('button', { name: '清除筛选' }).click()
+  await expect(pool.getByLabel('基金池申购状态')).toHaveValue('ALL')
+  await expect(limited).toBeVisible()
   await expect(page.locator('details.purchase-monitor')).toHaveCount(0)
   expect(reads).toEqual(['equity'])
 })
 
-test('gold purchase status combines with existing search and keeps missing evidence visible', async ({ page }) => {
+test('gold purchase status combines with group selection and keeps missing evidence visible', async ({ page }) => {
   await installReads(page, {
     '/api/v1/gold/fund-pool/': gold,
     '/api/v1/fund-purchase-monitor/?pool=gold': monitor([row('007976', 'SUSPENDED'), row('000307')]),
@@ -59,14 +63,20 @@ test('gold purchase status combines with existing search and keeps missing evide
   await page.getByRole('tab', { name: '基金池', exact: true }).click()
   const pool = page.locator('.gold-fund-pool')
   await expect(pool.getByRole('columnheader', { name: '当前申购状态 / 限额' })).toBeVisible()
-  await pool.getByLabel('搜索黄金基金').fill('007976')
-  await expect(pool.locator('tbody .purchase-column')).toContainText('暂停')
+  await expect(pool.getByLabel('基金池限额信息')).toHaveCount(0)
+  await expect(pool.getByLabel('黄金份额类别')).toHaveCount(0)
+  await expect(pool.getByRole('searchbox')).toHaveCount(0)
+  await expect(pool.getByLabel('黄金报告期')).toBeVisible()
+  await pool.getByRole('button', { name: '黄金QDII', exact: true }).click()
   await pool.getByLabel('基金池申购状态').selectOption('SUSPENDED')
   await expect(pool.locator('tbody .purchase-column')).toHaveCount(1)
-  await pool.getByLabel('搜索黄金基金').fill('000307')
+  await expect(pool.locator('tbody tr').filter({ hasText: '007976' }).locator('.purchase-column')).toContainText('暂停')
+  const domestic = pool.getByRole('button', { name: '国内黄金', exact: true })
+  await domestic.click()
   await expect(pool.getByText('没有符合条件的基金。')).toBeVisible()
   await pool.getByRole('button', { name: '清除筛选' }).click()
-  await expect(pool.getByLabel('搜索黄金基金')).toHaveValue('000307')
-  await expect(pool.locator('tbody .purchase-column')).toContainText('待核验')
+  await expect(domestic).toHaveAttribute('aria-pressed', 'true')
+  await expect(pool.getByLabel('基金池申购状态')).toHaveValue('ALL')
+  await expect(pool.locator('tbody tr').filter({ hasText: '000307' }).locator('.purchase-column')).toContainText('待核验')
   await expect(page.locator('details.purchase-monitor')).toHaveCount(0)
 })

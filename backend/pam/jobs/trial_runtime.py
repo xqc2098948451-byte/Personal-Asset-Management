@@ -407,6 +407,9 @@ def _same_inputs(owner_id, config):
     from pam.calculation.purchase_scope import POLICY as purchase_scope_policy
     if manifest.get('purchase_scope_policy') != purchase_scope_policy:
         return False
+    from pam.calculation.bonds.market_metrics import PORTFOLIO_POLICY
+    if config.get('bond_metrics_enabled') and manifest.get('bond_portfolio_policy') != PORTFOLIO_POLICY:
+        return False
     if config.get('financial_state_enabled'):
         from pam.accounts.monthly_expenses import POLICY as expense_policy
         if config.get('calculation_closure_enabled') and manifest.get('expense_budget_policy')!=expense_policy:

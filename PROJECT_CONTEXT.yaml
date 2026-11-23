@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 97,
-      "summary": "第158代启用247份额公告采集，已入库3份原件，首个自然轮次待验。",
+      "revision": 98,
+      "summary": "247份额公告续按原排期；调度发现旧债券组合口径时重新捕获。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -144,8 +144,8 @@
     },
     {
       "id": "finance",
-      "revision": 29,
-      "summary": "原定投口径沿用，公告监控证据单独复核。债券确认限估值日及代次。",
+      "revision": 30,
+      "summary": "债券新组合估值按同日全覆盖、等效年复利计算收益率和久期，旧估值保留原复算规则。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 72,
-      "summary": "红利及黄金比较列按筛选范围切换，已上线核对。",
+      "revision": 73,
+      "summary": "四类基金池合并申购筛选，黄金移除份额类别和搜索；债券风险贡献对齐组合口径。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 76,
-      "summary": "基金池比较列静态发布已登记，八个后台角色前后一致。",
+      "revision": 77,
+      "summary": "基金池筛选静态发布已登记；债券组合变更沿用备份读端先行的增量发布。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -315,8 +315,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 46,
-      "summary": "金融口径索引登记红利与黄金基金池比较范围。",
+      "revision": 47,
+      "summary": "金融口径索引登记债券组合年复利换算、市场证据条件和旧估值复算。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -568,11 +568,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "bf7bf80512c32e22d349d0de763184f05aa7e531015f2aee4ce56b5e319d7aba",
-      "frontend": "6193d8a5f75bd144637aa6815084b5e8c048570580200cc077c8138a244a14ea",
-      "tooling": "d6a8a3a8d7e335530ca1814543610afa889e45ee8688ec5dd6b7f8592821f0a9",
+      "backend": "05f659421b1e2dafdad6bed42d7892ef231527b347612b06755b7b1ff188dbda",
+      "frontend": "3795c1c6b2ba7bb44763a97b320f0bcc2b6ea3237c415d27a28ba97b117d8934",
+      "tooling": "a09fc427783f89d2ef3300e3869f6a0ba3baf14cf45593fa63df773d3a46bd12",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "888e09563b1d5a6e408a3a0f81db1c38a172f6f6e76887b9953dcd4f7f386297"
+      "references": "be90d20939920860591e4c4389ec343d50ac1be592ba35c0f427d777bdf6df7b"
     }
   }
 }

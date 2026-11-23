@@ -43,7 +43,7 @@ test('signed gold deviation sorting uses mixed values before pagination at deskt
   }
 })
 
-test('gold pool bounded desktop/mobile reading, filtering, fee detail and period switch', async ({ page }, info) => {
+test('gold pool bounded desktop/mobile reading, category filtering and period switch', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message))
   await installReads(page)
   await page.route('**/api/v1/gold/fund-pool/**', async route => {
@@ -75,13 +75,12 @@ test('gold pool bounded desktop/mobile reading, filtering, fee detail and period
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
     await pool.getByRole('button', { name: '黄金QDII', exact: true }).click()
-    await pool.getByLabel('黄金份额类别').selectOption('C')
-    await pool.getByLabel('搜索黄金基金').fill('007976')
-    await expect(pool.locator('tbody tr')).toHaveCount(1)
+    await expect(pool.locator('tbody tr')).toHaveCount(7)
     const row = sample.rows.find(item => item.code === '007976')!
-    await expect(pool.locator('tbody')).not.toContainText(row.comparison.report.benchmark_name!)
+    const shown = pool.locator('tbody tr').filter({ has: page.getByRole('rowheader', { name: /007976/ }) })
+    await expect(shown).not.toContainText(row.comparison.report.benchmark_name!)
     await expect(pool.getByRole('link', { name: '报告原文' })).toHaveCount(0)
-    await expect(pool.locator('tbody td.numeric').last()).toContainText(row.comparison.report.deviation_pp + ' 个百分点')
+    await expect(shown.locator('td.numeric').last()).toContainText(row.comparison.report.deviation_pp + ' 个百分点')
     await expect(pool.getByRole('button', { name: '查看费率' })).toHaveCount(0)
     await pool.scrollIntoViewIfNeeded()
     await page.screenshot({ path: info.outputPath(`gold-pool-${width}.png`), fullPage: true })
@@ -90,8 +89,6 @@ test('gold pool bounded desktop/mobile reading, filtering, fee detail and period
       await page.screenshot({ path: info.outputPath('gold-pool-390-comparisons.png'), fullPage: true })
       await pool.locator('.table-scroll').evaluate(el => { el.scrollLeft = 0 })
     }
-    await pool.getByLabel('搜索黄金基金').fill('')
-    await pool.getByLabel('黄金份额类别').selectOption('all')
     await pool.getByRole('button', { name: '全部', exact: true }).click()
   }
   await pool.getByLabel('黄金报告期').selectOption('annual')

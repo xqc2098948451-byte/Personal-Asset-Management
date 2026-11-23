@@ -16,7 +16,7 @@ from pam.risk.rules import (Applicability, DataEvaluation, DataStatus, Dependenc
 from .allocation import AllocationInput, AllocationStrategy, ValuedPosition, calculate_allocation, distance_to_interval
 from .bonds.price import dirty_market_value
 from .context import (CalculationContext, CalculatedMetric, InputDate, Reason, arithmetic,
-    canonical_json, digest, make_metric)
+    canonical_json, digest, evaluate_decimal, make_metric)
 from .drawdown import DrawdownSeries, SeriesPoint, maximum_drawdown
 from .fund_summary import POLICY as FUND_SUMMARY_POLICY, summarize_funds
 from .goals import GoalDefinition, assess_goal
@@ -391,30 +391,75 @@ def calculate(capture):
                 if metric.value is not None and result.target.lower is not None and result.target.upper is not None else None,
             status=result.status, reason=result.reason))
     bond_refs = tuple(ref(a['reference']) for a in p['accounts'] if a['reference']['entity_type'] == 'bond_holding_revision')
-    from .bonds.market_metrics import VERSION as bond_policy
+    from .bonds.market_metrics import PORTFOLIO_POLICY, VERSION as bond_policy, effective_annual_metrics
     derived_mode=p.get('bond_metric_policy_version')==bond_policy or any(l['model']=='bond_metric_snapshot'for l in leaves)
+    effective_basis = p.get('bond_portfolio_policy') == PORTFOLIO_POLICY
     bond_dates=tuple({d for r in bond_results for d in r['dates']})
     all_bond_refs=tuple({ref for r in bond_results for ref in r['refs']})
     facts_complete=any(c['module']=='bond'for c in p['confirmations'])
     bond_complete=facts_complete and bool(bond_results)
-    contributing_bonds = [r for r in bond_results if r['face'] > 0] if p.get('bond_presentation_policy') == 'BOND_PRESENTATION_V1' else bond_results
+    contributing_bonds = [r for r in bond_results if r['face'] > 0] if (
+        effective_basis or p.get('bond_presentation_policy') == 'BOND_PRESENTATION_V1') else bond_results
     all_ready=bond_complete and all(r['ready']and r['value']is not None for r in contributing_bonds)
     bases={(r['payload']['metrics']['compounding'],r['payload']['metrics']['frequency'],r['payload']['quote_date'])
         for r in contributing_bonds if r['ready']}
     compatible=len(bases)<=1
     portfolio={}
+    legacy_aggregation = {'aggregation': 'WU011_FULL_COVERAGE_MARKET_VALUE_WEIGHTED', 'compatible_yield_basis': compatible}
+    aggregation = legacy_aggregation
+    annual_metrics = {}
+    portfolio_reasons = {}
     if derived_mode:
+        if effective_basis:
+            from pam.market.bond_calculation_terms import from_payload
+            quote_dates = {item[2] for item in bases}
+            basis_issue = ('BOND_QUOTE_DATES_DIFFER' if len(quote_dates) > 1 else
+                           'BOND_PORTFOLIO_COVERAGE_MISSING' if not all_ready or not contributing_bonds else None)
+            if basis_issue is None:
+                try:
+                    for bond in contributing_bonds:
+                        payload = bond['payload']
+                        annual_metrics[bond['key']] = effective_annual_metrics(from_payload(payload['terms']),
+                            date.fromisoformat(payload['quote_date']), payload['metrics'])
+                except (ValueError, DecimalException):
+                    annual_metrics.clear()
+                    basis_issue = 'BOND_ANNUAL_BASIS_UNAVAILABLE'
+            aggregation = {'aggregation': PORTFOLIO_POLICY, 'compatible_yield_basis': basis_issue is None,
+                           'quote_date': next(iter(quote_dates)) if len(quote_dates) == 1 else None,
+                           'reason': basis_issue}
         with arithmetic():
             total=sum((r['value']for r in contributing_bonds),Decimal(0))if all_ready else None
+            position_metrics = (annual_metrics or None) if effective_basis else (
+                {r['key']: r['payload']['metrics'] for r in contributing_bonds} if all_ready and compatible else None)
             for name,field in (('ytm','ytm'),('duration','modified_duration')):
-                portfolio[name]=sum((r['value']*Decimal(r['payload']['metrics'][field])for r in contributing_bonds),Decimal(0))/total if total and compatible else None
-            portfolio['dv01']=sum((Decimal(r['payload']['metrics']['dv01_per_100'])*r['face']/100 for r in contributing_bonds),Decimal(0))if all_ready and compatible else None
+                portfolio[name] = None
+                if total and position_metrics is not None:
+                    if effective_basis:
+                        if all(row[field] is not None for row in position_metrics.values()):
+                            portfolio[name], portfolio_reasons[name] = evaluate_decimal(lambda: sum(
+                                (r['value'] / total * position_metrics[r['key']][field] for r in contributing_bonds), Decimal(0)))
+                        else:
+                            portfolio_reasons[name] = Reason.NUMERIC_RANGE
+                    else:
+                        portfolio[name] = sum((r['value'] * Decimal(position_metrics[r['key']][field])
+                            for r in contributing_bonds), Decimal(0)) / total
+            portfolio['dv01'] = None
+            if position_metrics is not None:
+                if effective_basis:
+                    if all(row['dv01_per_100'] is not None for row in position_metrics.values()):
+                        portfolio['dv01'], portfolio_reasons['dv01'] = evaluate_decimal(lambda: sum(
+                            (position_metrics[r['key']]['dv01_per_100'] * r['face'] / 100 for r in contributing_bonds), Decimal(0)))
+                    else:
+                        portfolio_reasons['dv01'] = Reason.NUMERIC_RANGE
+                else:
+                    portfolio['dv01'] = sum((Decimal(position_metrics[r['key']]['dv01_per_100']) * r['face'] / 100
+                        for r in contributing_bonds), Decimal(0))
             portfolio['face_amount']=sum((r['face']for r in bond_results),Decimal(0))if facts_complete else None
             portfolio['total_cost']=sum((r['cost']for r in bond_results),Decimal(0))if facts_complete else None
         for name,unit in (('dv01','CNY_PER_1BP'),('face_amount','CNY'),('total_cost','CNY')):
             metrics['bond_portfolio.'+name]=make_metric(ctx,portfolio[name],unit,bond_dates,all_bond_refs,
-                inputs={'aggregation':'WU011_FULL_COVERAGE_MARKET_VALUE_WEIGHTED','compatible_yield_basis':compatible},
-                reason=Reason.INPUT_MISSING if portfolio[name]is None else None)
+                inputs=aggregation if name == 'dv01' else legacy_aggregation,
+                reason=portfolio_reasons.get(name, Reason.INPUT_MISSING) if portfolio[name] is None else None)
     if p.get('financial_state_policy')==FINANCE_POLICY:
         from .bonds.portfolio_trial import portfolio_cost_return
         from pam.market.bond_calculation_terms import from_payload
@@ -433,6 +478,16 @@ def calculate(capture):
         rows = [dict(key=r['key'], value=r['value'], face=r['face'],
             maturity=from_payload(r['payload']['terms']).maturity if r['ready'] else None,
             duration=metrics[r['key']+'.duration'].value, dv01=metrics[r['key']+'.dv01'].value) for r in bond_results]
+        if effective_basis:
+            with arithmetic():
+                for row in rows:
+                    annual = annual_metrics.get(row['key'])
+                    row['duration'] = annual['modified_duration'] if annual else None
+                    dv01 = annual['dv01_per_100'] if annual else None
+                    row['dv01'], reason = (evaluate_decimal(lambda: dv01 * row['face'] / 100) if dv01 is not None else
+                                          (None, Reason.NUMERIC_RANGE if annual else Reason.INPUT_MISSING))
+                    metrics[row['key'] + '.portfolio_dv01'] = make_metric(ctx, row['dv01'], 'CNY_PER_1BP',
+                        bond_dates, all_bond_refs, inputs=aggregation | {'holding_metric': row['key']}, reason=reason)
         display = summarize(rows, ctx.valuation_date)
         for band, proportion in display['bands']:
             metrics['bond_portfolio.maturity.'+band] = make_metric(ctx, proportion if facts_complete else None,
@@ -472,14 +527,15 @@ def calculate(capture):
             ('ytm', 'fraction', RiskDomain.BOND_YTM, 'bond.ytm')):
         if derived_mode:
             metric=make_metric(ctx,portfolio[name],unit,bond_dates,all_bond_refs,
-                inputs={'aggregation':'WU011_FULL_COVERAGE_MARKET_VALUE_WEIGHTED','compatible_yield_basis':compatible},
-                reason=Reason.INPUT_MISSING if portfolio[name]is None else None)
+                inputs=aggregation,
+                reason=portfolio_reasons.get(name, Reason.INPUT_MISSING) if portfolio[name] is None else None)
             metrics['bond_portfolio.'+name]=metric
         else:
             metric = unknown('bond_portfolio.' + name, unit, refs=bond_refs,
                 details={'reason': 'CURRENT_CONVENTIONS_UNPROVEN'})
         mode = parameter('bond.ytm.mode')
-        interval_rule('bond_' + name, domain, metric, prefix, 'bond_portfolio', active=bool(bond_refs),
+        interval_rule('bond_' + name, domain, metric, prefix, 'bond_portfolio',
+            active=bool(contributing_bonds if effective_basis else bond_refs),
             enabled=group_enabled('bond'),
             mode=YTMMode(mode) if name == 'ytm' and mode is not None else None,
             benchmark=benchmark_metric if name == 'ytm' else None)

@@ -30,10 +30,16 @@ def bonds(ctx, query):
     for holding in holdings:
         holding.update(maturities[holding['asset_code']])
     from pam.calculation.bonds.presentation import BANDS
+    positions = []
+    for holding in holdings:
+        key = 'bond.' + holding['revision_id']
+        dv01_key = key + '.portfolio_dv01'
+        positions.append(dict(holding_id=holding['holding_id'], code=holding['asset_code'],
+            duration_contribution=metric(ctx, key + '.duration_contribution', 'years'),
+            dv01=metric(ctx, dv01_key) if dv01_key in ctx.metrics else holding['dv01'],
+            risk_share=metric(ctx, key + '.risk_share', 'fraction')))
     presentation=dict(bands=[dict(key=key, proportion=metric(ctx,'bond_portfolio.maturity.'+key,'fraction'))
-        for key,_ in BANDS], positions=[dict(holding_id=row['holding_id'],code=row['asset_code'],
-            duration_contribution=metric(ctx,'bond.'+row['revision_id']+'.duration_contribution','years'),
-            dv01=row['dv01'],risk_share=metric(ctx,'bond.'+row['revision_id']+'.risk_share','fraction')) for row in holdings])
+        for key,_ in BANDS], positions=positions)
     return dict(holdings=holdings, presentation=presentation, face_amount=metric(ctx, 'bond_portfolio.face_amount'),
         total_cost=metric(ctx, 'bond_portfolio.total_cost'), market_value=metric(ctx, 'allocation.bond'),
         portfolio_ytm=metric(ctx, 'bond_portfolio.ytm', 'fraction'),
