@@ -53,6 +53,32 @@ def test_bond_quote_side_guard_matches_native_jsonb_without_reparsing_rows():
     assert 'INVALID_WU017_SIDE' in guard.body
 
 
+def test_asset_removal_guard_revisions_keep_the_installed_trigger_function_bindings():
+    from pam.core.postgresql_guards import _compiled_guards, asset_removal_source
+
+    revised = asset_removal_source()
+    old = {guard.name: guard for guard in _compiled_guards() if guard.name in revised}
+    new = {guard.name: guard for guard in _compiled_guards(True) if guard.name in revised}
+    assert len(old) == len(new) == 4
+    for name, guard in old.items():
+        replacement = new[name]
+        assert replacement.body != guard.body
+        assert (replacement.trigger_name, replacement.function) == (guard.trigger_name, guard.function)
+
+
+def test_asset_removal_history_is_readable_via_the_monitor_catalog():
+    from unittest.mock import MagicMock
+
+    from pam.config.trial_monitor import _PostgreSQLCatalog
+    from pam.core.postgresql_guards import ASSET_REMOVAL_MIGRATION, _asset_removal_migrated
+
+    raw = MagicMock()
+    cursor = raw.cursor.return_value.__enter__.return_value
+    cursor.fetchone.side_effect = [(True,), (True,)]
+    assert _asset_removal_migrated(_PostgreSQLCatalog(raw))
+    assert cursor.execute.call_args.args[1] == ASSET_REMOVAL_MIGRATION
+
+
 @pytest.fixture
 def postgresql_lab():
     name = os.environ.get("PAM_TEST_POSTGRESQL_GUARD_DB")

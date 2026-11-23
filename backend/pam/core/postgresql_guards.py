@@ -15,6 +15,8 @@ ORDER_DIGEST = "476f9c9df0809d00e9782221eee2daa604d079d4ab7b5c544b5c0a9c340e178c
 ORDER_FILE = SOURCE_FILE.with_name("postgresql_sqlite_trigger_order_v1.json")
 DATED_OUTCOME_GUARDS = frozenset(('zz_accounts_dated_resolution_guard', 'zz_accounts_dated_preview_guard',
                                  'zz_accounts_dated_confirmation_guard'))
+ASSET_REMOVAL_GUARDS = frozenset(('accounts_cash_confirmation_guard', 'accounts_cash_revision_guard',
+                                 'accounts_dca_revision_guard', 'accounts_settlement_exact'))
 IDENTIFIER = r"[a-z][a-z0-9_]{0,62}"
 QUOTED_IDENTIFIER = rf'"?{IDENTIFIER}"?'
 STRING = r"'(?:[^']|'')*'"
@@ -110,6 +112,8 @@ class Guard:
         body = _legacy_bond_quote_guard().body if self.name == 'market_bond_quote_side_guard' else self.body
         if self.name == 'accounts_financial_state_chain':
             body = _legacy_financial_guard().body
+        if self.name in ASSET_REMOVAL_GUARDS:
+            body = _original_asset_removal_guard_bodies()[self.name]
         return "pam_guard_rule_" + sha256(body.encode()).hexdigest()[:24]
 
     @property
@@ -270,9 +274,7 @@ ASSET_REMOVAL_MIGRATION = ('accounts', '0021_asset_removal')
 @lru_cache(maxsize=1)
 def asset_removal_source():
     """Guard revision installed by accounts.0021. The sealed v1 remains valid for older databases."""
-    names = {'accounts_cash_confirmation_guard', 'accounts_cash_revision_guard',
-             'accounts_dca_revision_guard', 'accounts_settlement_exact'}
-    source = {name: sql for _, name, sql in _sealed_source() if name in names}
+    source = {name: sql for _, name, sql in _sealed_source() if name in ASSET_REMOVAL_GUARDS}
     source['accounts_cash_confirmation_guard'] = source['accounts_cash_confirmation_guard'].replace(
         "NEW.purpose IS NOT 'MANUAL_CONFIRMATION_V1'",
         "(NEW.purpose NOT IN ('MANUAL_CONFIRMATION_V1','HOLDING_ARCHIVE_V1') OR "
@@ -326,8 +328,15 @@ def asset_removal_source():
 
 
 def _asset_removal_migrated(connection):
-    from django.db.migrations.recorder import MigrationRecorder
-    return ASSET_REMOVAL_MIGRATION in MigrationRecorder(connection).applied_migrations()
+    # The trial monitor passes a raw PostgreSQL connection through a catalog adapter.
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT to_regclass('public.django_migrations') IS NOT NULL")
+        if not cursor.fetchone()[0]:
+            return False
+        cursor.execute("""SELECT EXISTS (
+            SELECT 1 FROM public.django_migrations WHERE app = %s AND name = %s
+        )""", ASSET_REMOVAL_MIGRATION)
+        return cursor.fetchone()[0]
 
 
 def _source_guards(source_triggers=None, *, asset_removal=False):
@@ -561,6 +570,13 @@ def _compile(table, name, statement, *, native_bond_quote=True):
 @lru_cache(maxsize=1)
 def _compiled_guards(asset_removal=False):
     return tuple(_compile(*row) for row in _source_guards(asset_removal=asset_removal))
+
+
+@lru_cache(maxsize=1)
+def _original_asset_removal_guard_bodies():
+    # PostgreSQL triggers are already bound to the function names derived from these bodies.
+    return {name: _compile(table, name, sql).body
+            for table, name, sql in _sealed_source() if name in ASSET_REMOVAL_GUARDS}
 
 
 @lru_cache(maxsize=1)
