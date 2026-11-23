@@ -79,7 +79,7 @@ it('shows five columns with only the comparison for the selected scope', async (
   expect(w.findAll('thead th')).toHaveLength(5)
   expect(w.findAll('thead th')[1]!.text()).toBe('管理公司')
   const cells = w.get('tbody tr').findAll('td').map(cell => cell.text())
-  expect(cells.slice(0, 3)).toEqual(['官方管理人', '0.30', '+3.36'])
+  expect(cells.slice(0, 3)).toEqual(['官方管理人', '0.30 %', '+3.36'])
   expect(w.findAll('tbody tr')[1]!.findAll('td').slice(0, 3).map(cell => cell.text())).toEqual(['官方管理人', '待采集', '待核验'])
   expect(w.findAll('thead th')[3]!.text()).toContain('相对收益')
   expect(calls.some(path => path.includes('TRACKED_TOTAL_RETURN'))).toBe(false)

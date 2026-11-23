@@ -57,7 +57,7 @@ describe('fund pool comprehensive annual fee sorting', () => {
     await flushPromises()
     expect(feeReads(transport)).toBe(57)
     expect(sortHeader(w).attributes('aria-sort')).toBe('none')
-    expect(w.get('.pool-table tbody tr td.pool-fee-column').text()).toBe('10.00')
+    expect(w.get('.pool-table tbody tr td.pool-fee-column').text()).toBe('10.00 %')
     expect(w.findAll('.pool-table tbody tr')[2]!.get('td.pool-fee-column').text()).toBe('—')
     expect(w.find('select[aria-label="基金池费率排序"]').exists()).toBe(false)
     expect(sortHeader(w).findAll('button')).toHaveLength(1)

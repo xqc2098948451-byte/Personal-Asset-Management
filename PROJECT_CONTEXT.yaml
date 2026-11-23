@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 81,
-      "summary": "监控仍按 28 项映射各路回执；概要成功下载回执独立于复用的历史原件。",
+      "revision": 83,
+      "summary": "债券行情手机横滑与基金池费率统一已上线。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -220,6 +220,7 @@
       "refs": [
         "backend/pam/api/urls.py",
         "backend/pam/config/urls.py",
+        "frontend/tests/bond-quote-filters.spec.ts",
         "frontend/src/api/client.ts",
         "frontend/src/router/index.ts",
         "frontend/src/views/",
@@ -260,8 +261,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 86,
-      "summary": "跨任务原件引用通过隔离恢复；备份读取端先于调度第 164 代切换。",
+      "revision": 87,
+      "summary": "债券手机布局仅更新静态；后端仍为已登记版本。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -569,10 +570,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "9bee44fe4fc01051786431b5cb008a5ac034f2728e9e3ba3b124c08e8e4461ae",
-      "frontend": "9d4b6db88fd4246ed7fdcb0888002e6fa1c91004dc59ab3ebc1e3df9b4fb6e87",
-      "tooling": "9a6d53a05650df0e00692b83fac430961db54d3903587314ac07bb58553e34d7",
+      "frontend": "02939d40cc3ba0a19f49345864cf0cea66aff8dd4df96d262011febfc8f537cb",
+      "tooling": "92f005a535228ba6d49936cf41033149f30b40c82317b89790b6089f5541d323",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "4584e1ebe0de7b860f5fa54edf7515192c6b0d527a6385cf561586faf6009429"
+      "references": "8347b867ea437a969f38a3d75c681a8023638921fdcca8b7dfe4d0ac4361b5a2"
     }
   }
 }

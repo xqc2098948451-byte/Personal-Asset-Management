@@ -1,0 +1,174 @@
+{
+  "checked_at": "2026-11-23T16:05:43+08:00",
+  "source": "76c95981464d39359c4728b93c2e524bf50da856",
+  "plan_sha256": "cb9c761f9078f97c9ff4b5617c218a272efb858b8933e0c32b5242186bd8ac49",
+  "static_release": "ui-quality-ec44cc42c72feb48",
+  "members": {
+    "assets/index-4KAk4DZk.js": {
+      "sha256": "b582c6dcfe1b067dfb8fc03893d665ba1eeb33585dfde7d861e38e323a3275c1",
+      "size": 2719621
+    },
+    "assets/index-51v0vqSN.js": {
+      "sha256": "f39295115f615208489b0498d44db0f7e4ff059e893d10dc9b29b536ced51a3c",
+      "size": 2714089
+    },
+    "assets/index-7psoTyYS.js": {
+      "sha256": "6e2be83671851e0f8da11e577df8636319f70c7591d98b42774a58ed45e39570",
+      "size": 2714493
+    },
+    "assets/index-B7dp_KcU.css": {
+      "sha256": "b413dc030d95efef072f1bce2bdbd9374192640e072ab6633f554fa4fa2e21f4",
+      "size": 446235
+    },
+    "assets/index-BFeYeSN3.css": {
+      "sha256": "967bfe3ad120603b71a32349263a3acba36905688a4b2faee3102f63274381a0",
+      "size": 460390
+    },
+    "assets/index-BkA_kEk2.css": {
+      "sha256": "39f732ad1907784258b3c7eb432396794c66c31c99b1d647241ed1b29a004a55",
+      "size": 456020
+    },
+    "assets/index-BoK-nJYO.js": {
+      "sha256": "cea18ae7a12b38a37032758ce4bcb3a8264bf074840a2c405ba500626a38ac7c",
+      "size": 2718818
+    },
+    "assets/index-Br7He8JM.js": {
+      "sha256": "d17c9ad526db470e5ad631ac0d77bea46ec197c186d450ca3e0119b68a128fc5",
+      "size": 2727616
+    },
+    "assets/index-BuZ_0pvR.js": {
+      "sha256": "ff5d5f9700d7014c12588ed2912a3e1384639b3c83696fddaac84956e98cf46b",
+      "size": 2703725
+    },
+    "assets/index-BvHUEfGM.js": {
+      "sha256": "1081646cda81481287ccb263c13721704c6cb0d8629906ec4d41e0a9227db8f7",
+      "size": 2721132
+    },
+    "assets/index-BzIDCxSg.js": {
+      "sha256": "e10b460ffecbc9e3c848d2f9955f42cc2064ba53e20e3f82819a0f32cdf425b6",
+      "size": 2705481
+    },
+    "assets/index-C-95wfJ8.js": {
+      "sha256": "d44ea2a5357ed13293c4f2edb08ba59eb13228ec002bb60bd78225939a05d1dd",
+      "size": 2718180
+    },
+    "assets/index-C1oaxGLK.css": {
+      "sha256": "834c965f2cc277f06cd45c84e81baf83142444689701f36089326a6208637aad",
+      "size": 450017
+    },
+    "assets/index-C5BFZ9Ml.js": {
+      "sha256": "c8c347ca505e60c001b7e9bf92e84b1d6c25e44556aec49acdc6ca19cfa41827",
+      "size": 2713836
+    },
+    "assets/index-CfQXHqqw.css": {
+      "sha256": "1cd057b2fe1801b31ef2661a61622e1435d587770597e2b3c93163cf3c8d1fc6",
+      "size": 456250
+    },
+    "assets/index-Cpp4mN0t.js": {
+      "sha256": "bfcdf6d995eeaf4837a67bdb665bb7c522f773a78a15f5d22f73e428b6b59bfc",
+      "size": 2719822
+    },
+    "assets/index-CqCt1FOY.css": {
+      "sha256": "b13e6035f388b4c04624fc392bc345ce4624c7d14b4de167ba6391d1a27a2a2a",
+      "size": 456393
+    },
+    "assets/index-CqJXchV6.js": {
+      "sha256": "fc888b381ab244ca58c84c2e786966879752abf87f96d27acc88f2c8f2220537",
+      "size": 2720114
+    },
+    "assets/index-CreLy2lF.css": {
+      "sha256": "c0c92665d40218768051ec53953376debbec5779a6fb22df3b0a6dbaa521c516",
+      "size": 456706
+    },
+    "assets/index-Crsc_k0F.js": {
+      "sha256": "d8bb8ad4e2e416bb1db5858b14a54c029e4d484280e6ccfe94ec1941611cfe8c",
+      "size": 2706751
+    },
+    "assets/index-D2O6bfHC.css": {
+      "sha256": "901099e497cc204fa21cd3d5fede8e5210b0b6926abe22c5099a57afb2341ff1",
+      "size": 458946
+    },
+    "assets/index-D32EbsjC.css": {
+      "sha256": "c5db10ada5f30cc07af80cde41f78374f930827afaae8242438448a8103ba5ec",
+      "size": 456602
+    },
+    "assets/index-DBud7jYP.css": {
+      "sha256": "a86879b277b637939df5d60905a390a52dd00071ce5497e50344650c1afeacb6",
+      "size": 453803
+    },
+    "assets/index-DJSUAJNx.css": {
+      "sha256": "6fe31e4d320e9713ab13b0aef9146f2fdbc681de69d3488655fcad349af0b535",
+      "size": 456250
+    },
+    "assets/index-DLRBSdYh.js": {
+      "sha256": "14641b73991b69c8060f3e8b8f10ee91937aa7eefcedbbb37e89712b01ce41dd",
+      "size": 2710379
+    },
+    "assets/index-DTJyC9zq.css": {
+      "sha256": "121dc14702518b631111b2f5d422c48a5a8a93a8097757a7ccd33196b1fa86b7",
+      "size": 456191
+    },
+    "assets/index-DUh7olVE.css": {
+      "sha256": "3c64da3dc9128b0138ca9c2730e25cb448e079b6543857c7b4f9147c05872fc2",
+      "size": 456537
+    },
+    "assets/index-DnsHjzDa.js": {
+      "sha256": "ab212e03b14d6e575d3789d19d593a98db5befd458b78d63c8ce24076488be00",
+      "size": 2714005
+    },
+    "assets/index-ICPAAsNS.js": {
+      "sha256": "e73bc6eeb876e86363baa3e5523c6c8d37d975897433e0133f26c1515a46d39d",
+      "size": 2720533
+    },
+    "assets/index-RMu2_l8-.js": {
+      "sha256": "0e3cfb5fe50d78b91863218eb5ec64274664d7caadb649dbcdd90bc072f1eae3",
+      "size": 2714161
+    },
+    "assets/index-eDMzhtIl.css": {
+      "sha256": "64af0a89d2820ca31651c78c93ad5a6ca366d17f5bbd7e34106e6ac4d52ff076",
+      "size": 456191
+    },
+    "assets/index-eIs9VtJx.js": {
+      "sha256": "81293ce3084b5c0403fba40257aa9e7ac9463c6c96cc31ab18024220cda66ee2",
+      "size": 2721740
+    },
+    "assets/index-oN_hIxsK.js": {
+      "sha256": "4e211e273c06db9e7df5f06592a21447ac99861fbc74caa270585b28725f238b",
+      "size": 2711770
+    },
+    "assets/index-qk9RS--_.css": {
+      "sha256": "1f6b27bb4bfd8ed7389d4275f63896ce76cc806c9ec6c3d9d18707fe3cc86483",
+      "size": 456706
+    },
+    "assets/index-ueh4JumU.css": {
+      "sha256": "5b6558f426563ec6ab6173b822f34b0a59a1a1b8b5498e39c4dae4b0c6217565",
+      "size": 447336
+    },
+    "assets/index-x21-ZrW5.css": {
+      "sha256": "dde1288ec1262e38e2622c47cf2d778a783a2dd6292c6402f707d14aa9abcd92",
+      "size": 456393
+    },
+    "index.html": {
+      "sha256": "2ac3a42f4d3e30a105ed241d27dc5c596c7e208837c6dd32a16698084c568ddc",
+      "size": 424
+    }
+  },
+  "unchanged_runtime_roles": 8,
+  "scheduler_generation": 164,
+  "https": "alive",
+  "verification": {
+    "targeted_unit_tests": 42,
+    "browser_cases": 4,
+    "browser_viewports_px": [
+      390,
+      1440
+    ],
+    "browser_candidate": "isolated fixture data on exact static release files",
+    "observed_mobile_actions": [
+      "horizontal scroll",
+      "DV01 sort",
+      "code sort reset"
+    ],
+    "static_receipt": "independent sealed readback after SYSTEMD_ACTIVITY"
+  }
+}
