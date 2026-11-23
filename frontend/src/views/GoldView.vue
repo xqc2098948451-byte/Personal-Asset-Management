@@ -17,7 +17,6 @@ import { readEnvelope } from '../features/read/contracts'
 import { useResource } from '../features/read/resource'
 import type { ReadTransport } from '../features/read/resource'
 import GoldFundPool from '../features/gold/GoldFundPool.vue'
-import PurchaseMonitor from '../features/read/PurchaseMonitor.vue'
 import { goldMetadata } from '../features/gold/names'
 import type { GoldPool } from '../features/gold/pool'
 
@@ -39,8 +38,7 @@ useAutoRefresh(refresh, () => page.busy.value)
   <MarketReferenceCards group="gold" :transport="client" />
   <AssetTabs v-model="tab" :items="tabs" />
   <div v-show="tab === 'pool'" data-panel="pool" role="tabpanel">
-    <GoldFundPool ref="pool" :transport="client" @metadata="metadata = $event" />
-    <PurchaseMonitor :transport="client" pool="gold" />
+    <GoldFundPool ref="pool" :transport="client" :active="tab === 'pool'" @metadata="metadata = $event" />
   </div>
   <ManualControls ref="manual" contextual module="gold" :transport="client" :assessment="value" @saved="refresh" />
   <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!value" :received-at="page.receivedAt.value" @retry="page.refresh" />

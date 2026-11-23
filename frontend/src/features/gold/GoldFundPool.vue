@@ -2,14 +2,20 @@
 import { computed, ref, watch } from 'vue'
 import { api } from '../../api/client'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
+import PurchaseFilters from '../read/PurchaseFilters.vue'
+import PurchaseStatusCell from '../read/PurchaseStatusCell.vue'
+import { usePurchaseMonitor } from '../read/purchase-monitor'
+import { matchesPurchase } from '../equity/pool'
 import { useResource } from '../read/resource'
 import type { ReadTransport } from '../read/resource'
 import { fixedDecimal } from '../read/format'
 import { decodeGoldPool, goldReason, selectRows } from './pool'
 import type { GoldPool, Sort } from './pool'
-const props = defineProps<{ transport?: ReadTransport }>()
+const props = withDefaults(defineProps<{ transport?: ReadTransport; active?: boolean }>(), { active: true })
 const emit = defineEmits<{ metadata: [pool: GoldPool | null] }>()
 const kind = ref<'quarter' | 'annual'>('quarter'), group = ref('all'), share = ref('all'), search = ref('')
+const purchaseStatus = ref('ALL'), limitInfo = ref('ALL')
+const notices = usePurchaseMonitor(props.transport ?? api, 'gold', () => props.active)
 const sort = ref<Sort>('report'), direction = ref<1 | -1>(1), page = ref(1)
 const reportMode = ref<'absolute' | 'signed'>('absolute')
 const resource = useResource(async () => {
@@ -21,8 +27,9 @@ const resource = useResource(async () => {
 const data = computed(() => resource.value.value)
 const current = computed(() => data.value?.selected_kind === kind.value ? data.value : null)
 watch(data, value => emit('metadata', value), { immediate: true })
-watch([kind, group, share, search, sort, direction, reportMode], () => { page.value = 1 })
-const filtered = computed(() => selectRows(current.value?.rows ?? [], { group: group.value, share: share.value, search: search.value, sort: sort.value, direction: direction.value, reportMode: reportMode.value }))
+watch([kind, group, share, search, sort, direction, reportMode, purchaseStatus, limitInfo], () => { page.value = 1 })
+const filtered = computed(() => selectRows(current.value?.rows ?? [], { group: group.value, share: share.value, search: search.value, sort: sort.value, direction: direction.value, reportMode: reportMode.value })
+  .filter(row => matchesPurchase(notices.get(row.code), purchaseStatus.value, limitInfo.value)))
 const pages = computed(() => Math.max(1, Math.ceil(filtered.value.length / 10)))
 watch(pages, count => { page.value = Math.min(page.value, count) })
 const visible = computed(() => filtered.value.slice((page.value - 1) * 10, page.value * 10))
@@ -44,27 +51,35 @@ function order(key: Sort) {
   sort.value = key
 }
 function number(value: string | null, unit: string) { return value === null ? '—' : `${fixedDecimal(value, 2)} ${unit}` }
-defineExpose({ refresh: resource.refresh })
+function refresh() { return Promise.all([resource.refresh(), notices.refresh()]) }
+defineExpose({ refresh })
 </script>
 <template>
   <section class="common-card gold-fund-pool">
     <h2 class="visually-hidden">黄金基金池</h2>
-    <div class="gold-filters">
+    <div class="gold-filters" role="group" aria-label="基金池筛选">
       <div role="group" aria-label="黄金基金分类" class="gold-groups"><button type="button" :aria-pressed="group === 'all'" @click="group = 'all'">全部</button><button v-for="g in data?.groups ?? []" :key="g.key" type="button" :aria-pressed="group === g.key" @click="group = g.key">{{ g.name }}</button></div>
       <label><select v-model="kind" aria-label="黄金报告期"><option value="quarter">{{ periodLabel('quarter') }}</option><option value="annual">{{ periodLabel('annual') }}</option></select></label>
       <label><select v-model="share" aria-label="黄金份额类别"><option value="all">全部类别</option><option value="A">A类</option><option value="C">C类</option><option value="other">其他类别 / 未分级</option></select></label>
-
+      <PurchaseFilters v-model:status="purchaseStatus" v-model:limit="limitInfo" />
       <label class="gold-search"><input v-model="search" aria-label="搜索黄金基金" placeholder="基金代码 / 名称 / 管理公司" type="search"></label>
     </div>
     <ResourceFeedback :busy="resource.busy.value" :error="resource.error.value" :has-value="!!current" :received-at="resource.receivedAt.value" @retry="resource.refresh" />
+    <div v-if="notices.state.error.value" class="read-actions read-note"><span>申购公告暂时无法读取。</span><button type="button" @click="notices.refresh">重试申购公告</button></div>
     <template v-if="current">
-      <div class="table-scroll" tabindex="0" aria-label="黄金基金池明细"><table class="gold-pool-table"><thead><tr><th>基金名称 / 代码</th><th>管理公司</th><th class="numeric" :aria-sort="sort === 'fee' ? direction === 1 ? 'ascending' : 'descending' : 'none'"><button type="button" @click="order('fee')">综合费率（年化） ↕</button></th><th class="numeric" :aria-sort="sort === 'report' ? direction === 1 ? 'ascending' : 'descending' : 'none'"><button type="button" @click="order('report')">报告基准偏差 ↕</button></th><th class="numeric" :aria-sort="sort === 'common' ? direction === 1 ? 'ascending' : 'descending' : 'none'"><button type="button" @click="order('common')">Au99.99相对收益 ↕</button></th></tr></thead>
+      <div class="table-scroll" tabindex="0" aria-label="黄金基金池明细"><table class="gold-pool-table pool-with-purchase">
+        <colgroup><col style="width:24%"><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:18%"></colgroup>
+        <thead><tr><th>基金名称 / 代码</th><th>管理公司</th><th class="numeric" :aria-sort="sort === 'fee' ? direction === 1 ? 'ascending' : 'descending' : 'none'"><button type="button" @click="order('fee')">综合费率（年化） ↕</button></th><th class="numeric" :aria-sort="sort === 'report' ? direction === 1 ? 'ascending' : 'descending' : 'none'"><button type="button" @click="order('report')">报告基准偏差 ↕</button></th><th class="numeric" :aria-sort="sort === 'common' ? direction === 1 ? 'ascending' : 'descending' : 'none'"><button type="button" @click="order('common')">Au99.99相对收益 ↕</button></th>
+          <th class="purchase-column">当前申购状态 / 限额</th>
+        </tr></thead>
         <tbody><template v-for="row in visible" :key="row.code"><tr><th scope="row">{{ row.name }}<small>{{ row.code }}</small><small>{{ row.share_class === 'BASE' ? '未分级' : row.share_class + '类' }} / 人民币</small><small v-if="row.identity_reason">{{ goldReason(row.identity_reason) }}</small></th>
           <td>{{ row.manager ?? '管理公司待采集' }}</td>
           <td class="numeric">{{ number(row.fees?.comprehensive_rate ?? null, '%') }}<small>{{ goldReason(row.fee_reason) }}</small></td>
           <td class="numeric">{{ number(row.comparison.report.deviation_pp, '个百分点') }}<small v-if="row.comparison.report.reason">{{ goldReason(row.comparison.report.reason) }}</small><small v-if="row.comparison.report.benchmark_changed">期间基准变更</small></td>
-          <td class="numeric">{{ number(row.comparison.common.deviation_pp, '个百分点') }}<small v-if="row.comparison.common.reason">{{ goldReason(row.comparison.common.reason) }}</small></td></tr>
-        </template><tr v-if="!visible.length"><td colspan="5">没有符合条件的基金。</td></tr></tbody>
+          <td class="numeric">{{ number(row.comparison.common.deviation_pp, '个百分点') }}<small v-if="row.comparison.common.reason">{{ goldReason(row.comparison.common.reason) }}</small></td>
+          <PurchaseStatusCell v-bind="notices.get(row.code).cell" />
+        </tr>
+        </template><tr v-if="!visible.length"><td colspan="6">没有符合条件的基金。</td></tr></tbody>
       </table></div>
       <div class="gold-pager"><span v-if="selected">{{ selected.period }} · {{ selected.start }} 至 {{ selected.end }}</span><span v-else>暂无已取得的完整{{ kind === 'quarter' ? '季度' : '年度' }}报告</span><span role="status">筛选结果 {{ filtered.length }} / {{ current.rows.length }} 份额</span><span>每页10条 · {{ sort === 'report' && reportMode === 'absolute' ? '偏差绝对值' : sort === 'fee' ? '数值' : '带符号数值' }}{{ direction === 1 ? '升序' : '降序' }} · 缺失最后</span><div><button type="button" :disabled="page <= 1" @click="page--">上一页</button><span>第 {{ page }} / {{ pages }} 页</span><button type="button" :disabled="page >= pages" @click="page++">下一页</button></div></div>
     </template>
