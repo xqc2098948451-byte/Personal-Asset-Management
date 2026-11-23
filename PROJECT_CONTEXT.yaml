@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 78,
-      "summary": "线上监控 32 项，标普、纳指各 5 项；已核对红利黄金公告和补充净值、费率的独立回执。",
+      "revision": 79,
+      "summary": "监控合并红利、黄金的净值及交易费率，同组任务详情保留两路回执；标普、纳指各 5 项。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -568,11 +568,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "dbd69a2630f52abe4934c3d2868aaa7ef9ed5fbfb3212801733662fe8b2f8c83",
-      "frontend": "c6fd8430ce3c36f70b51e513b03aaca091fbe3e716920748c37644d1cbffcd98",
+      "backend": "2c91bf3d64c12603f0b12e078a362573aabace67c6351059cbb69ec396355d14",
+      "frontend": "9d4b6db88fd4246ed7fdcb0888002e6fa1c91004dc59ab3ebc1e3df9b4fb6e87",
       "tooling": "353d5a9a37b3f044032ea64e7e79ae2ca303a3de5ea911c62eacebfba2c38e59",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "9626021b97eb75ad7a7e8818a32d10f7761e5dcd15cbdc94a1edb521614a7b8b"
+      "references": "47bf0a880eb1ec6b1d0b1bca11009deec970cb56cd5e2309259a75b8458d7e03"
     }
   }
 }

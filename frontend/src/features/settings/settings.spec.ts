@@ -105,6 +105,34 @@ describe('WU038 typed system health/settings', () => {
     expect(tasks.get('tbody').text()).toContain('本轮已检查 0 / 43 份额')
     wrapper.unmount()
   })
+  it('shows a single fund task and its two source checks with their own dates', async () => {
+    const health = clone(wire.assets.health)
+    const shared = { status: 'FAILED', scheduled_slot: null, next_slot: null, checked_at: '2026-11-23T10:02:00Z',
+      business_date: null, reason: 'EXACT_CNY_NAV_VALIDATION_FAILED', lane: 'fund-nav-GOLD', name: '共用净值采集',
+      round_expected: 1, round_checked: 1 }
+    const dedicated = { ...shared, status: 'CHANGED', reason: null, lane: 'gold-nav', name: '基金池采集',
+      checked_at: '2026-11-23T11:04:00Z', business_date: '2026-11-23', round_expected: 4, round_checked: 4 }
+    Object.assign(health.data.collectors, { lanes: [
+      { ...shared, lane: 'gold-nav', name: '黄金基金净值', frequency: 'DAILY', groups: ['GOLD'],
+        business_date: '2026-11-23', source_checks: [dedicated, shared] },
+    ] })
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
+    await flushPromises()
+    const tasks = wrapper.get('[aria-label="采集任务"]')
+    expect(tasks.findAll('tbody tr[data-status]')).toHaveLength(1)
+    expect(tasks.get('tbody tr[data-status]').attributes('data-status')).toBe('异常')
+    const dialog = tasks.get('dialog')
+    ;(dialog.element as HTMLDialogElement).showModal = () => dialog.element.setAttribute('open', '')
+    await tasks.get('[aria-label="查看黄金基金净值详情"]').trigger('click')
+    const checks = dialog.findAll('.source-check')
+    expect(checks).toHaveLength(2)
+    expect(checks[0].text()).toContain('本轮已检查 4 / 4 份额')
+    expect(checks[0].text()).toContain('2026-11-23 19:04')
+    expect(checks[1].get('.outcome').text()).toBe('异常')
+    expect(checks[1].text()).toContain('本轮已检查 1 / 1 份额')
+    expect(checks[1].text()).toContain('2026-11-23 18:02')
+    wrapper.unmount()
+  })
   it('shows retained curve data and the rejected tenor separately from the complete benchmark date', async () => {
     const health = clone(wire.assets.health)
     Object.assign(health.data.collectors, { lanes: [{ lane: 'yield-curve', name: '收益率曲线', status: 'UNCHANGED', reason: null, scheduled_slot: null, checked_at: null, next_slot: null, business_date: null }], weighted_yield: { status: 'DEGRADED', reason: 'YIELD_COLLECTION_FAILED',

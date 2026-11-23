@@ -275,7 +275,8 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
     if reports is None:reports=read_collection_reports(profile)if root.exists()else{}
     sources={'fund-nav':'SOURCE01','fund-metadata':'SOURCE02','fund-announcements':'SOURCE04','abc-bond':'SOURCE05'}
     from .collection_day_health import day_state
-    from .fund_collection_monitor import FREQUENCIES, additional_notice_rows, index_rows
+    from .fund_collection_monitor import (FREQUENCIES, SHARED_FUND_TASKS, additional_notice_rows, apply_component_skip,
+                                          combine_shared_rows, index_rows)
     at=at or timezone.now()
     from pam.jobs import weekly_fund_policy as weekly
     rows=[]
@@ -490,6 +491,8 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
                 row.update(reason='NAV_MARKET_CLOSED')
         row['today']=day_state(row,at=at,enabled=getattr(definition,'enabled',None),
             start_at=getattr(definition,'start_at',None),run=scheduled,unresolved=unresolved)
+        if lane in SHARED_FUND_TASKS and weekly.active_at(at):
+            apply_component_skip(row, scheduled)
         row.pop('verified_fee_month',None)
         rows.append(row)
     for lane in REFERENCE_LANES:
@@ -529,4 +532,4 @@ def read_lanes(profile,*,reports=None,at=None,fee_items=()):
         if 'groups' not in row:
             row['groups'] = (['DIVIDEND'] if lane.startswith('dividend-') else ['GOLD'] if lane.startswith('gold-')
                              else ['SP500','NASDAQ100'] if lane.startswith('fund-') else [])
-    return rows
+    return combine_shared_rows(rows)
