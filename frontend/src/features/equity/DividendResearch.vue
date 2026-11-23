@@ -20,21 +20,22 @@ const page = useResource(async () => decodeDividendResearch(await client.request
 const selectedGroup = ref('ALL'), selectedIndex = ref('ALL'), offset = ref(0), pageSize = 10
 const purchaseStatus = ref('ALL'), limitInfo = ref('ALL')
 const notices = usePurchaseMonitor(client, 'equity', () => props.active)
-const feeOrder = ref<FeeOrder>('DEFAULT'), deviationOrder = ref<FeeOrder>('DEFAULT'), relativeOrder = ref<FeeOrder>('DEFAULT')
+const feeOrder = ref<FeeOrder>('DEFAULT'), comparisonOrder = ref<FeeOrder>('DEFAULT')
 const returnKind = ref<ReturnKind>(props.kind ?? 'quarter')
-async function readReturns(mode: DividendBenchmarkMode) {
-  const kind = returnKind.value
+const tracksIndex = computed(() => selectedIndex.value !== 'ALL')
+const benchmarkMode = computed<DividendBenchmarkMode>(() => tracksIndex.value ? 'TRACKED_TOTAL_RETURN' : 'COMMON_TOTAL_RETURN')
+const comparisonLabel = computed(() => tracksIndex.value ? '跟踪偏差' : '相对收益')
+const returns = useResource(async () => {
+  const kind = returnKind.value, mode = benchmarkMode.value
   const data = decodeDividendReturns(await client.request(`/api/v1/equity/dividend-returns/?kind=${kind}&mode=${mode}`), mode)
   if (data.bounds.kind !== (kind === 'quarter' ? 'QUARTERLY' : 'ANNUAL')) throw new Error('INVALID_RESPONSE')
   return { kind, data }
-}
-const tracked = useResource(() => readReturns('TRACKED_TOTAL_RETURN'), { key: () => `dividend:tracked:${returnKind.value}`, transport: client })
-const common = useResource(() => readReturns('COMMON_TOTAL_RETURN'), { key: () => `dividend:common:${returnKind.value}`, transport: client })
-const trackedData = computed(() => tracked.value.value?.kind === returnKind.value ? tracked.value.value.data : null)
-const commonData = computed(() => common.value.value?.kind === returnKind.value ? common.value.value.data : null)
-const periodMismatch = computed(() => !!trackedData.value && !!commonData.value && trackedData.value.period !== commonData.value.period)
-const trackedRows = computed(() => new Map((periodMismatch.value ? [] : trackedData.value?.rows ?? []).map(row => [row.share_code, row])))
-const commonRows = computed(() => new Map((periodMismatch.value ? [] : commonData.value?.rows ?? []).map(row => [row.share_code, row])))
+}, { key: () => `dividend:comparison:${returnKind.value}:${benchmarkMode.value}`, transport: client })
+const currentReturns = computed(() => {
+  const current = returns.value.value
+  return current?.kind === returnKind.value && current.data.benchmark_policy === benchmarkMode.value ? current.data : null
+})
+const returnRows = computed(() => new Map((currentReturns.value?.rows ?? []).map(row => [row.share_code, row])))
 const methods = computed(() => Object.fromEntries((page.value.value?.methods ?? []).map(m => [m.index_code, m])))
 const rows = computed(() => (page.value.value?.records ?? []).flatMap(parent => parent.shares.map(share => ({
   ...share, share_code: share.code, index_code: parent.index_code, manager_name: parent.manager_name,
@@ -45,29 +46,30 @@ const filtered = computed(() => rows.value.filter(row => (selectedGroup.value ==
   && (selectedIndex.value === 'ALL' || row.index_code === selectedIndex.value)
   && matchesPurchase(notices.get(row.share_code), purchaseStatus.value, limitInfo.value)))
 const sorted = computed(() => {
-  if (deviationOrder.value === 'DEFAULT' && relativeOrder.value === 'DEFAULT') {
+  if (comparisonOrder.value === 'DEFAULT') {
     const rates = Object.fromEntries(filtered.value.map(row => [row.share_code, row.fee?.comprehensive_rate ?? null]))
     return sortPoolByFee(filtered.value, rates, feeOrder.value)
   }
-  const data = deviationOrder.value !== 'DEFAULT' ? trackedRows.value : commonRows.value
-  const order = deviationOrder.value !== 'DEFAULT' ? deviationOrder.value : relativeOrder.value
+  const data = returnRows.value
+  const direction = comparisonOrder.value === 'ASC' ? 1 : -1
   return [...filtered.value].sort((left, right) => {
     const a = data.get(left.share_code)?.deviation_pp, b = data.get(right.share_code)?.deviation_pp
     if (a == null || b == null) return a == null ? (b == null ? 0 : 1) : -1
-    return (Number(a) - Number(b)) * (order === 'ASC' ? 1 : -1)
+    return (Number(a) - Number(b)) * direction
   })
 })
 const visible = computed(() => sorted.value.slice(offset.value, offset.value + pageSize))
 watch(() => props.kind, kind => { if (kind) returnKind.value = kind })
 watch(returnKind, kind => { emit('update:kind', kind) })
 watch(selectedGroup, () => { if (!indexes.value.some(method => method.index_code === selectedIndex.value)) selectedIndex.value = 'ALL' })
-watch([selectedGroup, selectedIndex, feeOrder, deviationOrder, relativeOrder, returnKind, purchaseStatus, limitInfo], () => { offset.value = 0 })
+watch(benchmarkMode, () => { comparisonOrder.value = 'DEFAULT' })
+watch([selectedGroup, selectedIndex, feeOrder, comparisonOrder, returnKind, purchaseStatus, limitInfo], () => { offset.value = 0 })
 watch(sorted, members => { if (offset.value >= members.length) offset.value = 0 })
-useAutoRefresh(() => Promise.all([page.refresh(), tracked.refresh(), common.refresh(), notices.refresh()]), () => page.busy.value || tracked.busy.value || common.busy.value)
-function toggleSort(column: 'fee' | 'tracked' | 'common') {
-  const selected = column === 'fee' ? feeOrder : column === 'tracked' ? deviationOrder : relativeOrder
+useAutoRefresh(() => Promise.all([page.refresh(), returns.refresh(), notices.refresh()]), () => page.busy.value || returns.busy.value)
+function toggleSort(column: 'fee' | 'comparison') {
+  const selected = column === 'fee' ? feeOrder : comparisonOrder
   const next = selected.value === 'ASC' ? 'DESC' : 'ASC'
-  feeOrder.value = deviationOrder.value = relativeOrder.value = 'DEFAULT'
+  feeOrder.value = comparisonOrder.value = 'DEFAULT'
   selected.value = next
 }
 function ariaSort(order: FeeOrder) { return order === 'ASC' ? 'ascending' : order === 'DESC' ? 'descending' : 'none' }
@@ -106,28 +108,25 @@ function feeLabel(reason: string | null) {
 </script>
 <template>
   <div>
-    <p class="fund-pool-benchmark">跟踪偏差：基金收益减各自跟踪指数的人民币全收益；相对收益：基金收益减中证红利全收益 H00922。两列均采用同一完整期间。</p>
+    <p class="fund-pool-benchmark">{{ tracksIndex ? '跟踪偏差以所选指数的人民币全收益为基准。' : '相对收益以中证红利全收益（H00922）为共同基准。' }}</p>
     <div class="fund-pool-filters" role="group" aria-label="基金池筛选">
       <label><select v-model="returnKind" aria-label="基金池偏差数据"><option value="quarter">最近完整季度</option><option value="year">最近完整年度</option></select></label>
       <label><select v-model="selectedIndex" aria-label="红利跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="index in indexes" :key="index.index_code" :value="index.index_code">{{ index.index_code }} {{ index.index_name }}</option></select></label>
       <label><select v-model="selectedGroup" aria-label="红利编制规则组"><option value="ALL">全部保留组</option><option v-for="group in groups" :key="group" :value="group">{{ group }}</option></select></label>
       <PurchaseFilters v-model:status="purchaseStatus" v-model:limit="limitInfo" />
-      <div class="fund-pool-filter-summary" role="status"><span>{{ periodLabel(periodMismatch ? null : (trackedData ?? commonData)?.period) }}</span><small v-if="page.value.value">筛选结果 {{ filtered.length }} / {{ rows.length }} 份额</small><small v-else>{{ page.error.value ? '份额数量暂不可用' : '正在读取份额…' }}</small></div>
+      <div class="fund-pool-filter-summary" role="status"><span>{{ periodLabel(currentReturns?.period) }}</span><small v-if="page.value.value">筛选结果 {{ filtered.length }} / {{ rows.length }} 份额</small><small v-else>{{ page.error.value ? '份额数量暂不可用' : '正在读取份额…' }}</small></div>
     </div>
     <ResourceFeedback :busy="page.busy.value" :error="page.error.value" :has-value="!!page.value.value" :received-at="page.receivedAt.value" @retry="page.refresh" />
-    <ResourceFeedback :busy="tracked.busy.value" :error="tracked.error.value" :has-value="!!trackedData" :received-at="tracked.receivedAt.value" @retry="tracked.refresh" />
-    <ResourceFeedback :busy="common.busy.value" :error="common.error.value" :has-value="!!commonData" :received-at="common.receivedAt.value" @retry="common.refresh" />
+    <ResourceFeedback :busy="returns.busy.value" :error="returns.error.value" :has-value="!!currentReturns" :received-at="returns.receivedAt.value" @retry="returns.refresh" />
     <div v-if="notices.state.error.value" class="read-actions read-note"><span>申购公告暂时无法读取。</span><button type="button" @click="notices.refresh">重试申购公告</button></div>
-    <p v-if="periodMismatch" role="alert">两种偏差的期间不一致，暂不展示偏差数值。</p>
     <template v-if="page.value.value">
       <div v-if="visible.length" class="table-scroll" tabindex="0" aria-label="A股红利指数场外份额"><table class="pool-table unified-pool-table pool-with-purchase">
-        <colgroup><col style="width:24%"><col style="width:16%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:18%"></colgroup>
+        <colgroup><col style="width:28%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:21%"></colgroup>
         <thead><tr><th>基金代码 / 基金名称</th><th>管理公司</th>
           <th class="numeric pool-fee-column" :aria-sort="ariaSort(feeOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按基金运作综合费率${feeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('fee')">基金运作综合费率<span aria-hidden="true">{{ arrow(feeOrder) }}</span></button><small>% / 年</small></th>
-          <th class="numeric" :aria-sort="ariaSort(deviationOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按跟踪偏差${deviationOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('tracked')">跟踪偏差<span aria-hidden="true">{{ arrow(deviationOrder) }}</span></button><small>百分点</small></th>
-          <th class="numeric" :aria-sort="ariaSort(relativeOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按相对收益${relativeOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('common')">相对收益<span aria-hidden="true">{{ arrow(relativeOrder) }}</span></button><small>百分点 · H00922</small></th>
+          <th class="numeric" :aria-sort="ariaSort(comparisonOrder)"><button type="button" class="pool-fee-sort" :aria-label="`按${comparisonLabel}${comparisonOrder === 'ASC' ? '降序' : '升序'}排序`" @click="toggleSort('comparison')">{{ comparisonLabel }}<span aria-hidden="true">{{ arrow(comparisonOrder) }}</span></button><small>{{ tracksIndex ? '百分点' : '百分点 · H00922' }}</small></th>
           <th class="purchase-column">当前申购状态 / 限额</th>
-        </tr></thead><tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_name }}<small>{{ row.share_code }}</small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric">{{ row.fee?.comprehensive_rate == null ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : numberText(row.fee.comprehensive_rate) }}</td><td class="numeric">{{ returnText(trackedRows.get(row.share_code)) }}</td><td class="numeric">{{ returnText(commonRows.get(row.share_code)) }}</td>
+        </tr></thead><tbody><tr v-for="row in visible" :key="row.share_code"><th scope="row">{{ row.share_name }}<small>{{ row.share_code }}</small></th><td>{{ row.manager_name ?? '未提供' }}</td><td class="numeric">{{ row.fee?.comprehensive_rate == null ? feeLabel(row.fee_reason ?? row.fee?.reason ?? null) : numberText(row.fee.comprehensive_rate) }}</td><td class="numeric">{{ returnText(returnRows.get(row.share_code)) }}</td>
           <PurchaseStatusCell v-bind="notices.get(row.share_code).cell" />
         </tr></tbody>
       </table></div>
