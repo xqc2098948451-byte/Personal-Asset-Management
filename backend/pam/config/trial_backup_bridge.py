@@ -43,11 +43,13 @@ class BackupTimeouts(NamedTuple):
 
 
 # The daily job builds and encrypts both packages before checking the restore.
+# The weekly job validates the published pair and restores both encrypted components.
 # The supervisor also borrows time to drain any already-running reference job.
 TIMEOUTS = {
     'daily': BackupTimeouts(application=3600, worker=3630, supervisor=3840),
-    'weekly': BackupTimeouts(application=1770, worker=1800, supervisor=1815),
+    'weekly': BackupTimeouts(application=3600, worker=3630, supervisor=3840),
 }
+WEEKLY_UNIT_RUNTIME_MAX_SECONDS = 3960
 APP_ENV = ('DJANGO_SETTINGS_MODULE', 'PAM_ENVIRONMENT', 'PAM_TRANSPORT_MODE', 'PAM_RELEASE_ROOT',
     'PAM_DATA_ROOT', 'PAM_CONFIG_ROOT', 'PAM_DB_PATH', 'PAM_TEST_ORIGIN', 'PAM_SECRET_KEY')
 

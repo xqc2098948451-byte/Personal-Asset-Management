@@ -25,6 +25,16 @@ else:
 
 
 class QualityRelease(unittest.TestCase):
+    def test_weekly_unit_reads_bound_bridge_runtime_and_preserves_other_fields(self):
+        unit = b'[Service]\nRuntimeMaxSec=1900s\nTimeoutStopSec=30s\n'
+        bridge = b'WEEKLY_UNIT_RUNTIME_MAX_SECONDS = 3960\n'
+
+        self.assertEqual(host.weekly_restore_runtime(unit, b'legacy\n'), unit)
+        self.assertEqual(host.weekly_restore_runtime(unit, bridge),
+                         b'[Service]\nRuntimeMaxSec=3960s\nTimeoutStopSec=30s\n')
+        with self.assertRaisesRegex(ValueError, 'WEEKLY_RUNTIME_UNIT'):
+            host.weekly_restore_runtime(unit + b'RuntimeMaxSec=2000s\n', bridge)
+
     def test_only_reviewed_dividend_metadata_can_change_as_a_resource(self):
         name = 'market/data/dividend-benchmarks-v1.json'
         lib = Mock()

@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 93,
-      "summary": "日备重建通过、发布超时。核准 PostgreSQL 上限 14 GiB，待切换。",
+      "revision": 94,
+      "summary": "核准 PostgreSQL 14 GiB。周检原生回放时限同步到一小时，待发布。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -318,8 +318,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 56,
-      "summary": "角色账本按确切迁移指纹登记 0019→0021，离线复建八角色一致。",
+      "revision": 57,
+      "summary": "发布暂存同步周检时限，角色账本核对迁移指纹。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -571,11 +571,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "f2328e5af48b77f42c43289632e649b5dce1aa6b7f2aff2dfa8ea3e54b73bcc2",
+      "backend": "cd5ed463f4d6745245df8e05169cd0884dbbf6145a058104410d60e0c0937f53",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
-      "tooling": "7309eab94900604f5c67e86ff4c2ee94a9ce432eef891db29b22afa02aa3c84c",
+      "tooling": "3d925f000d0cf0dc9c5c15c9ac91fb37f7dc50432e6840fe5a10868f2a540d04",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "ef7d2c381437cf2d5fbe93c518801f305da992c047cc69b178666e965f4dfceb"
+      "references": "d9ef91716c30a738c9eae5d7c8b302ae135a892ff906d3748c994b1c347e5836"
     }
   }
 }

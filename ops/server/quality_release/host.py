@@ -84,6 +84,18 @@ def candidate_ui(plan, data):
     return {'root': str(root), 'members': files}
 
 
+def weekly_restore_runtime(unit, bridge):
+    field = rb'^WEEKLY_UNIT_RUNTIME_MAX_SECONDS = ([1-9][0-9]{0,3})$'
+    values = re.findall(field, bridge, flags=re.MULTILINE)
+    if b'WEEKLY_UNIT_RUNTIME_MAX_SECONDS' not in bridge:
+        return unit
+    require(len(values) == 1, 'WEEKLY_RUNTIME_CAP')
+    updated, count = re.subn(rb'^RuntimeMaxSec=[1-9][0-9]*s$', b'RuntimeMaxSec=' + values[0] + b's',
+                             unit, flags=re.MULTILINE)
+    require(count == 1, 'WEEKLY_RUNTIME_UNIT')
+    return updated
+
+
 def configs(plan, roles, ui):
     old, new = {}, {}
     mapping = {u: (r,) for u, r in inv.SIMPLE.items()}
@@ -94,6 +106,9 @@ def configs(plan, roles, ui):
             raw = inv.read(inv.UNITS / name)
             require(digest(raw) == plan['before']['units'][name]['sha256'], 'UNIT_PREIMAGE')
             old[name], new[name] = raw, unit_bytes(raw, bindings)
+            if name == 'pam-trial-restore-check.service' and 'backup' in roles:
+                bridge = inv.read(Path(roles['backup']['root']) / 'trial_backup_bridge.py')
+                new[name] = weekly_restore_runtime(new[name], bridge)
             if plan.get('venv'):
                 wanted = (plan['venv']['root'] + '/bin/python').encode()
                 # Rewrite interpreters only on the lines whose entry root moved in this wave.

@@ -11,7 +11,7 @@ def test_fixed_tmux_scope_launch_is_clean_and_parent_bound():
     argv = b.child_argv('weekly', operation, 4321)
     assert argv[:3] == ['/usr/bin/systemd-run', '--user', '--scope']
     for field in ('MemoryMax=256M', 'CPUQuota=32%', 'BindsTo=pam-trial-restore-check.service',
-                  'After=pam-trial-restore-check.service', 'RuntimeMaxSec=1800'):
+                  'After=pam-trial-restore-check.service', 'RuntimeMaxSec=3630'):
         assert field in argv
     command = b.launch_command('weekly', operation, 4321)
     assert command.startswith('umask 077; exec /usr/bin/env -i ')
@@ -19,6 +19,9 @@ def test_fixed_tmux_scope_launch_is_clean_and_parent_bound():
     assert b.worker_argv('weekly')[-3:-1] == ['--verify-existing', '--identity-path']
     assert Path(b.worker_argv('weekly')[-1]).as_posix() == '/home/pamtest/pam-wu040/data/trial-exercise/keys/wu042-test-identity.txt'
     assert '--identity-path' not in b.worker_argv('daily')
+    assert b.TIMEOUTS['daily'] == (3600, 3630, 3840)
+    assert b.TIMEOUTS['weekly'] == (3600, 3630, 3840)
+    assert b.WEEKLY_UNIT_RUNTIME_MAX_SECONDS == 3960
 
 
 def test_worker_loads_only_fixed_application_variables_without_argv_secret(tmp_path, monkeypatch):
