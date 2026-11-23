@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-11-23T10:15:09.376134+00:00",
+  "scope": "four failed backup staging directories without a published package or restore receipt",
+  "directories": 4,
+  "files": 4462,
+  "verified_members": 4980,
+  "observed_free_delta_bytes": 1109573632,
+  "source_file_bytes": 1097575351,
+  "encrypted_archive_sha256": "062c0deab96d90ecd98a127a0cbbab3089c4421de26a461c971017f9c255ebf4",
+  "archive_manifest_sha256": "ba62c131a267e8f146c69edde3292de06349eeb10c0a28a5c032a114bef38628",
+  "archive_verified_with_decryption": true
+}

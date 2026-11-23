@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 110,
-      "summary": "资料复用及原排期已上线。复核结算迁移的共用守卫入口。",
+      "revision": 111,
+      "summary": "基金资料复用与原排期已上线。账户守卫改动经隔离升级复核。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -113,8 +113,8 @@
     },
     {
       "id": "holdings",
-      "revision": 24,
-      "summary": "股金校对卡已撤下。股债金清仓入账和归档待迁移。",
+      "revision": 25,
+      "summary": "股金校对卡已撤下。股债金清仓迁移链已复验，线上待新恢复点。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -138,14 +138,14 @@
         "refs": [
           "backend/tests/database/test_fund_confirmation.py",
           "docs/evidence/product-experience-repair-20261109.json",
-          "docs/evidence/cash-asset-static-20261123.json"
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 32,
-      "summary": "清仓按净到账实现盈亏并更新现金。历史估值继续使用原始输入。",
+      "revision": 33,
+      "summary": "财务日期纠错与清仓守卫通过原生升级、回滚和历史回放，现场待发布。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -172,14 +172,14 @@
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/dividend-fee-parser-release-20261117.json",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/evidence/fund-filters-bond-risk-20261123.json"
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 21,
-      "summary": "固定支出使用当前项目 ID；现金清仓事务待迁移。",
+      "revision": 22,
+      "summary": "固定支出按当前项目 ID 操作。归档和清仓迁移经隔离原生核验。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -203,14 +203,14 @@
         "refs": [
           "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/evidence/cash-asset-static-20261123.json"
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 86,
-      "summary": "现金添加、按 ID 编辑支出及股金历史卡清理已发布。归档和清仓待迁移。",
+      "revision": 87,
+      "summary": "现金展示已发布。账户原地升级和监控守卫已在隔离库复核，归档与清仓待迁移。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 90,
-      "summary": "静态现金调整已登记。0020/0021 待新加密恢复点。",
+      "revision": 91,
+      "summary": "0021 迁移保持四个触发器绑定。原生监控读回通过，现场待新恢复点。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -312,14 +312,14 @@
           "docs/evidence/ops-repair-20261117.json",
           "docs/evidence/backup-replay-repair-20261118.json",
           "docs/evidence/project-review-remediation-release-20261118.json",
-          "docs/evidence/cash-asset-static-20261123.json"
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 54,
-      "summary": "登记现金静态发布、现场回读及迁移边界。",
+      "revision": 55,
+      "summary": "登记 0020/0021 隔离升级、事务回滚和现场发布边界。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -346,7 +346,7 @@
           "docs/context/finance.yaml",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/evidence/cash-asset-static-20261123.json"
+          "docs/DEVELOPMENT_STATUS.md"
         ]
       }
     }
@@ -571,11 +571,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "e95c71340c0d24a7054f5cbeb6ab3efa90dbb34d768fbfb678428ce0fd2c20a7",
+      "backend": "ef50e74fade88569b5f1438270c4f2f2674113922f899ed4c17bd3cc606a39a4",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
       "tooling": "bd5b4a41e718a69c8ae78f2deec953cc485d30ddf1f1cc4309e4ec0746ade7b8",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "cfb0ea335df6bde1711db1ee5618f0bb7322eec4eb25d3b08e21c2e1db981275"
+      "references": "e7d9fb3dc8986ab0db1db2c2779d587583d2834daf880f5103b89b7e80a8a97a"
     }
   }
 }
