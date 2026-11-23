@@ -11,7 +11,7 @@ import re
 import zipfile
 
 import role_baseline as rb
-from quality_release.model import ROLES, fingerprint, packed, pin_role, prepare_role, require
+from quality_release.model import ROLES, fingerprint, packed, pin_role, prepare_role, require, validate_patch
 
 HISTORY = rb.DATA / 'history'
 HEX = r'[0-9a-f]{64}'
@@ -84,6 +84,37 @@ def relative_role(pin):
     return {'root': root.name, 'sha256': pin['sha256']}
 
 
+# Only the reviewed 0019 to 0021 wave can add these migrations and replace this guard resource.
+ACCOUNT_SCHEMA_PATCHES = {
+    'accounts/migrations/0020_financial_date_correction.py':
+        ('d33dab7284d4aa462a17e489dcb958f58754efa7d3868233126371ee34b4c851', 3208),
+    'accounts/migrations/0021_asset_removal.py':
+        ('d84a1b78fb0be351b35c846372abcdba1567245be4be201008f7ac0110a51430', 3545),
+    'core/data/postgresql_sqlite_guards_v1.json':
+        ('37db128c155d3bdedcd3b77f85296eac43635328a4e7502eae383ec6c4619fe1', 298138),
+}
+
+
+def account_schema_validator(plan, staged, receipt):
+    if 'account_schema_wave' not in plan:
+        return None
+    require(plan['account_schema_wave'] == '0019-to-0021' and set(plan['targets']) == set(ROLES),
+            'ACCOUNT_SCHEMA_SCOPE')
+    before = staged.get('schema_before', {})
+    require(re.fullmatch(HEX, before.get('disk_sha256', '')) and
+            before == dict(account_schema='0019', applied=93, guards=691, disk_sha256=before['disk_sha256']) and
+            receipt.get('schema') == dict(before, account_schema='0021', applied=95),
+            'ACCOUNT_SCHEMA_READBACK')
+
+    def validate(name, raw):
+        pin = ACCOUNT_SCHEMA_PATCHES.get(name)
+        if pin is None:
+            return validate_patch(name, raw)
+        require((rb.digest(raw), len(raw)) == pin, 'ACCOUNT_SCHEMA_PATCH_PIN_' + name)
+
+    return validate
+
+
 def record_release(base, candidate, inventory, rollback=False):
     plan_bytes = (candidate / 'plan.json').read_bytes()
     seal = rb.digest(plan_bytes)
@@ -91,6 +122,7 @@ def record_release(base, candidate, inventory, rollback=False):
     plan = json.loads(plan_bytes)
     staged = json.loads((candidate / 'staged.json').read_bytes())
     receipt = json.loads((candidate / ('rollback.json' if rollback else 'apply.json')).read_bytes())
+    schema_validator = account_schema_validator(plan, staged, receipt)
     require(staged['plan_sha256'] == seal and staged['roles'] == plan['targets'], 'STAGE_PLAN')
     require(receipt['https'] == 'alive' and receipt['caddy_sha256'] == inventory['caddy']['sha256']
             and receipt['ui'] == inventory['ui'] and not any(inventory['protection'].values()), 'LIVE_READBACK')
@@ -123,7 +155,7 @@ def record_release(base, candidate, inventory, rollback=False):
                        ) if role == 'backup' and 'backup_dependency' in plan['targets'] else None
                 venv = (plan.get('venv') or {}).get('root')
                 got, software, body = prepare_role(role, plan['before']['roles'][role], manifest, sources, changes,
-                                                   plan['release'], dep, venv)
+                                                   plan['release'], dep, venv, patch_validator=schema_validator)
                 require(got == new, 'REBUILT_ROLE_' + role)
                 for item in software.values():
                     save(item)

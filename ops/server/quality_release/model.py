@@ -62,7 +62,8 @@ def replace_one(raw, before, after):
     return raw.replace(old, after.encode())
 
 
-def prepare_role(role, previous, manifest, files, changes, release, dependency=None, venv=None):
+def prepare_role(role, previous, manifest, files, changes, release, dependency=None, venv=None, *,
+                 patch_validator=None):
     """Stage and offline rehearsal call the same operation on verified source bytes."""
     require(role in ROLES and re.fullmatch(r'[a-f0-9]{16}', release), 'ROLE_RELEASE')
     old_path = PurePosixPath(previous['root'])
@@ -79,12 +80,13 @@ def prepare_role(role, previous, manifest, files, changes, release, dependency=N
     entry = 'backup_runtime.py' if role == 'backup' else 'runtime.py'
     loader = replace_one(files[entry], match.group(), token)
     additions = []
+    validate = validate_patch if patch_validator is None else patch_validator
     for key, (expected, raw) in changes.items():
         member_name(key)
         require('/' in key or (key != entry and not key.endswith('runtime.py')), 'LOADER_PATCH')
         require(expected == (fingerprint(files[key]) if key in files else None), 'PATCH_PREIMAGE')
         require(key != DIVIDEND_BENCHMARK_RESOURCE or key in files, 'DIVIDEND_METADATA_PREIMAGE')
-        validate_patch(key, raw)
+        validate(key, raw)
         if key not in files:
             additions.append(key)
         files[key] = raw
