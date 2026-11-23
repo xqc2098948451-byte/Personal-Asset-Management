@@ -67,7 +67,7 @@ describe('bond quote filtering and presentation', () => {
   })
   it('sorts buy YTM from the column header before paging with unknown values last', async () => {
     const { w } = await view()
-    const header = w.get('.quotes-table th[aria-sort]'), button = header.get('button')
+    const header = w.findAll('.quotes-table th').find(th => th.text().startsWith('客户买入 YTM'))!, button = header.get('button')
     expect(header.attributes('aria-sort')).toBe('none')
     expect(w.find('[aria-label="债券YTM排序"]').exists()).toBe(false)
     await button.trigger('click')

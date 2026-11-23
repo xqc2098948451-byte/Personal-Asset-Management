@@ -41,7 +41,12 @@ function move(n:number){offset.value+=n*pageSize}
         <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
         <div v-else class="table-scroll" tabindex="0" aria-label="债券公开报价"><table class="quotes-table">
           <colgroup><col class="quote-name-col"><col class="quote-type-col"><col class="quote-coupon-col"><col class="quote-term-col"><col class="quote-price-col"><col span="3" class="quote-metric-col"></colgroup>
-          <thead><tr><th>名称 / 代码</th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th class="quote-metric-column" aria-label="客户买入价格（元 / 百元面额）">客户买入价格<small>元 / 百元</small></th>
+          <thead><tr><th aria-label="名称 / 代码" :aria-sort="selectedSort === 'CODE' ? 'ascending' : 'none'">
+              <span class="quote-name-heading">名称 / 代码</span>
+              <button type="button" class="quote-sort-header quote-code-sort" aria-label="按债券代码排序" @click="selectedSort = 'CODE'">
+                <span class="quote-sort-label">名称 / 代码<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'CODE' ? '↑' : '↕' }}</span></span>
+              </button>
+            </th><th>债券类型</th><th>票面利率</th><th>剩余期限</th><th class="quote-metric-column" aria-label="客户买入价格（元 / 百元面额）">客户买入价格<small>元 / 百元</small></th>
             <th class="quote-metric-column" :aria-sort="selectedSort === 'BUY_ASC' ? 'ascending' : selectedSort === 'BUY_DESC' ? 'descending' : 'none'">
               <button type="button" class="quote-sort-header" :aria-label="`按客户买入 YTM${selectedSort === 'BUY_ASC' ? '降序' : '升序'}排序`" @click="selectedSort = selectedSort === 'BUY_ASC' ? 'BUY_DESC' : 'BUY_ASC'">
                 <span class="quote-sort-label">客户买入 YTM<span class="quote-sort-icon" aria-hidden="true">{{ selectedSort === 'BUY_ASC' ? '↑' : selectedSort === 'BUY_DESC' ? '↓' : '↕' }}</span></span><small>%</small>
@@ -77,8 +82,11 @@ function move(n:number){offset.value+=n*pageSize}
 .quote-sort-label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.quote-sort-icon{color:var(--pam-muted)}
 .quote-sort-header:hover,.quotes-table th[aria-sort="ascending"] .quote-sort-icon,.quotes-table th[aria-sort="descending"] .quote-sort-icon{color:var(--pam-accent)}
 .quote-sort-header:focus:not(:focus-visible){outline:none;box-shadow:none}
+.quote-code-sort { display: none; }
 @media (max-width: 650px) {
   .read-page .quotes-table { min-width: 800px; }
   .quote-sort-label { white-space: normal; }
+  .quote-name-heading { display: none; }
+  .quote-code-sort { display: flex; align-items: flex-start; }
 }
 </style>

@@ -54,6 +54,15 @@ test('quotes have local filters, sortable buy YTM and DV01 headers, and ten rows
       await expect(dv01Header).toHaveAttribute('aria-sort', 'ascending')
       await expect(rows.first()).toContainText('TEST05')
       await page.screenshot({ path: info.outputPath('bonds-dv01-390.png') })
+      await dv01Header.getByRole('button').click()
+      await expect(rows.first()).toContainText('TEST09')
+      const codeSort = nameHeader.getByRole('button', { name: '按债券代码排序' })
+      await scroll.evaluate(el => { el.scrollLeft = 0 })
+      await expect(codeSort).toBeVisible()
+      await codeSort.click()
+      await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending')
+      await expect(dv01Header).toHaveAttribute('aria-sort', 'none')
+      await expect(rows.first()).toContainText('TEST05')
     }
   }
 })
