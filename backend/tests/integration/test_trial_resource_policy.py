@@ -20,6 +20,7 @@ MIB = 1024**2
 def policy(monkeypatch):
     from pam.config import trial_resource_policy as resource
     monkeypatch.setattr(resource, '_sealed', None)
+    monkeypatch.setattr(resource, '_postgresql_storage', False)
     return resource
 
 
@@ -86,6 +87,27 @@ def test_storage_boundary_consumes_the_same_opt_in(policy):
         assert not budget_allowed(*values)
 
 
+def test_postgresql_restore_capacity_keeps_disk_floor_and_profile_binding(policy, monkeypatch, tmp_path):
+    from pam.config import postgresql_production
+    from pam.config.storage_guard import budget_allowed
+
+    profile = bound_profile(policy, tmp_path)
+    policy.install_policy(policy.expected_manifest())
+    monkeypatch.setattr(postgresql_production, 'load_production_postgresql',
+                        lambda root: SimpleNamespace(profile_sha256=policy.BASE_PROFILE))
+    policy.install_postgresql_storage_policy(tmp_path)
+
+    assert policy.actual_private_limit(profile) == 14 * GIB
+    assert policy.forecast_limit(profile) == 14 * GIB
+    assert policy.minimum_free_bytes(profile) == 10 * GIB
+    assert budget_allowed(8 * GIB - 1, 14 * GIB - 1, 10 * GIB, profile=profile)
+    assert not budget_allowed(8 * GIB - 1, 14 * GIB, 10 * GIB, profile=profile)
+    assert not budget_allowed(8 * GIB - 1, 13 * GIB, 10 * GIB - 1, profile=profile)
+    unknown = SimpleNamespace(profile_sha256='unknown', rc_manifest_sha256=policy.BASE_RC)
+    assert policy.storage_limits(unknown)['private_bytes'] == 2 * GIB
+    assert policy.forecast_limit(unknown) == 4 * GIB
+
+
 def test_monitor_preserves_actual_memory_and_verifies_new_quota(policy,monkeypatch,healthy_monitor):
     from pam.config import trial_monitor as monitor
     profile,now,system,db=healthy_monitor
@@ -103,9 +125,8 @@ def test_monitor_preserves_actual_memory_and_verifies_new_quota(policy,monkeypat
         if 'pam-trial.slice' in argv:return result
         return SimpleNamespace(stdout='LoadState=loaded\nActiveState=active\nResult=success\nNRestarts=0\n')
     monkeypatch.setattr(monitor.subprocess,'run',run)
-    monkeypatch.setattr(monitor,'approved_code_bytes',lambda root:5*GIB)
-    monkeypatch.setattr(monitor,'directory_bytes',lambda root:GIB)
-    monkeypatch.setattr(monitor.shutil,'disk_usage',lambda root:SimpleNamespace(free=20*GIB))
+    monkeypatch.setattr(monitor, 'measure_capacity',
+                        lambda root: dict(code_bytes=5*GIB, private_bytes=2*GIB, free_bytes=20*GIB))
     monkeypatch.setattr(monitor,'_tls_alive',lambda *args:dict(alive=True,not_after=(now+timedelta(days=2)).isoformat()))
     assert monitor.read_system(profile,now=now)['resources']['quota_verified'] is False
     policy.install_policy(policy.expected_manifest())

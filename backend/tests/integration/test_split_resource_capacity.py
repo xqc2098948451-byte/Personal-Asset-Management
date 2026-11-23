@@ -113,7 +113,7 @@ def test_encrypt_capacity_guard_reaches_only_next_boundary_under_new_limit(resou
     # Empty validated file vector + 1MiB manifest allowance produces 18MiB
     # coexistence peak. No plaintext, tar or ciphertext is constructed here.
     record,packages,_=prewrite_encryption_environment(module,tmp_path,monkeypatch,total-18*1024**2)
-    monkeypatch.setattr(module,'_validated',lambda *args:('PERSONAL',{'files':{}}))
+    monkeypatch.setattr(module,'_validated',lambda *args:('PERSONAL',{'component':'PERSONAL','files':{}}))
     expected=NextWriteBoundary if allowed else module.EncryptionError
     with pytest.raises(expected):
         module.encrypt_split_package.__wrapped__(record,packages,'age1'+'q'*58)
