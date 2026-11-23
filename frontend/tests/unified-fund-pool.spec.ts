@@ -6,7 +6,9 @@ import { summaryFixture } from '../src/features/fund-fees/summary-fixtures'
 
 for (const width of [1440, 390]) test(`unified pool direction, filters and sortable columns at ${width}px`, async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
-  await installReads(page)
+  await installReads(page, { '/api/v1/fund-purchase-monitor/': {
+    schema_version: 'purchase-monitor-v1', data: { business_date: '2026-11-23', shares: [] },
+  } })
   await page.route('**/api/v1/equity/fund-returns/**', route => {
     const q = new URL(route.request().url()).searchParams
     const data = comparisons.find(row => row.data.index === q.get('index') && row.data.period === (q.get('kind') === 'year' ? '2025Y' : '2026Q3'))
@@ -21,7 +23,9 @@ for (const width of [1440, 390]) test(`unified pool direction, filters and sorta
     const q = new URL(route.request().url()).searchParams
     return route.fulfill({ json: returnsBody(q.get('mode')!, q.get('kind')!) })
   })
-  await page.goto('/equity'); await assertViewport(page, width)
+  await page.goto('/equity')
+  await page.getByRole('tab', { name: '基金池', exact: true }).click()
+  await assertViewport(page, width)
   const pool = page.locator('.unified-fund-pool'), table = pool.locator('table')
   await expect(table.locator('thead th')).toHaveCount(5)
   await expect(pool.getByRole('group', { name: '基金池筛选', exact: true })).toHaveCount(1)
@@ -33,14 +37,14 @@ for (const width of [1440, 390]) test(`unified pool direction, filters and sorta
   await expect(pool.getByLabel('基金池偏差数据')).toHaveValue('year')
   await pool.screenshot({ path: info.outputPath(`us-pool-${width}.png`) })
   await pool.getByRole('button', { name: 'A股红利', exact: true }).click()
-  await expect(table.locator('thead th')).toHaveCount(5)
+  await expect(table.locator('thead th')).toHaveCount(6)
   await expect(table.locator('tbody tr').first()).toContainText('+1.45')
   await expect(table.locator('tbody tr').first()).toContainText('+3.36')
   await pool.getByRole('button', { name: '按相对收益升序排序', exact: true }).click()
   await expect(table.locator('tbody th').first()).toContainText('000003')
   await pool.getByLabel('红利编制规则组').selectOption('高股息＋低波')
   await expect(table.locator('tbody tr')).toHaveCount(2)
-  await expect(pool.locator('.fund-pool-filters')).not.toContainText('申购状态')
+  await expect(pool.getByLabel('基金池申购状态')).toBeVisible()
   await assertViewport(page, width)
   await pool.screenshot({ path: info.outputPath(`dividend-pool-${width}.png`) })
   expect(errors).toEqual([])

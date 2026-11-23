@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 70,
-      "summary": "股票和黄金基金池申购公告已发布，逐份额核对4项展示。",
+      "revision": 71,
+      "summary": "红利与黄金申购列已上线，复用标普纳指的状态、限额及筛选。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 74,
-      "summary": "公告发布三波已登记，新备份读取端回放3份原件并核对6个保护引用。",
+      "revision": 75,
+      "summary": "公告原件回放已验。基金池静态发布已登记，后台八角色前后一致。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -569,10 +569,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "bf7bf80512c32e22d349d0de763184f05aa7e531015f2aee4ce56b5e319d7aba",
-      "frontend": "79df542082657f012fd3906fddcef3064b358923e3c89eb2288dbe97c41b310e",
-      "tooling": "4087d210582a59003ec3042deb3e098a5a5f1236a451ee07893e98cc74dee96d",
+      "frontend": "3542bccdf1b055e372367dceabd1da2c8f0266e7d5caf88ed874ba35d123b3fa",
+      "tooling": "13c0791b19c4e3942b6f32638ffb5dae048ad32614ae20c344b0a0d8083c3e72",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "3eadf20e5c0b17ec0fc6c72bb40ee442fb2e9d34702d6636f2396df697e2dbfc"
+      "references": "e3b4983434503615456c6a34b0ef7c6228f703d148be63c7030ac0dc7d0d3029"
     }
   }
 }
