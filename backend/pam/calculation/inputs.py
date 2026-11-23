@@ -233,8 +233,8 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
         raise ValueError('YIELD_CLOSURE_POLICY_REQUIRED')
     if type(bond_metrics_enabled)is not bool:raise ValueError('BOND_METRIC_POLICY_BOOLEAN')
     if bond_metrics_enabled:
-        from .bonds.market_metrics import VERSION as bond_policy
-        policy_manifest={'bond_metric_policy_version':bond_policy}
+        from .bonds.market_metrics import PORTFOLIO_POLICY, VERSION as bond_policy
+        policy_manifest = {'bond_metric_policy_version': bond_policy, 'bond_portfolio_policy': PORTFOLIO_POLICY}
     else:policy_manifest={}
     from .purchase_scope import POLICY as PURCHASE_SCOPE_POLICY
     policy_manifest['purchase_scope_policy'] = PURCHASE_SCOPE_POLICY
