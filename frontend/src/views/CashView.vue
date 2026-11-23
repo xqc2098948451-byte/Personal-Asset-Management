@@ -77,7 +77,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       <section class="cash-section" aria-label="现金账户">
         <div class="cash-bar">
           <small>最近校对 <time>{{ flow?.last_check?.as_of_date ?? '尚无记录' }}</time></small>
-          <div class="cash-actions"><button type="button" @click="calibrating=true">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加明细</button></div>
+          <div class="cash-actions"><button type="button" @click="calibrating=true">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加账户</button></div>
         </div>
         <p v-if="!data" class="read-note">账户列表和指标在取得可用估值后展示。可先校对余额或录入明细。</p>
         <p v-else-if="!accounts.length" class="read-empty">暂无已确认现金明细。</p>
@@ -94,9 +94,13 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       <section id="fixed-expenses" class="cash-section expense-section" tabindex="-1">
         <div><h2>本月固定支出</h2><small v-if="budget">{{ budget.month }} · {{ { CONFIRMED:'已确认明细', LEGACY_ESTIMATE:'沿用旧预算，预留为预计', UNKNOWN:'待确认' }[budget.basis] }}</small></div>
         <ExpenseBudgetEditor ref="expenseEditor" :transport="client" @saved="page.refresh" />
-        <table v-if="budget" class="expense-table"><thead><tr><th>支出项目</th><th class="numeric">本月金额（元）</th></tr></thead>
-          <tbody><tr v-for="(item,index) in budget.items" :key="index"><th scope="row"><button type="button" class="account-edit" :aria-label="'编辑本月固定支出，' + item.name" @click="expenseEditor?.edit()">{{ item.name }}</button></th><td class="numeric">{{ minor(item.amount_minor) }}</td></tr></tbody>
-          <tfoot><tr><th scope="row">本月合计</th><td class="numeric">{{ minor(budget.total_minor) }}</td></tr></tfoot>
+        <table v-if="budget" class="expense-table"><thead><tr><th>支出项目</th><th class="numeric">本月金额（元）</th><th v-if="budget.basis === 'CONFIRMED'" scope="col">操作</th></tr></thead>
+          <tbody><tr v-for="(item,index) in budget.items" :key="index">
+            <th scope="row"><button v-if="budget.basis === 'CONFIRMED'" type="button" class="account-edit" :aria-label="'编辑本月固定支出，' + item.name" @click="expenseEditor?.edit(budget.month, item)">{{ item.name }}</button><template v-else>{{ item.name }}</template></th>
+            <td class="numeric">{{ minor(item.amount_minor) }}</td>
+            <td v-if="budget.basis === 'CONFIRMED'"><button type="button" class="account-edit" :aria-label="'删除本月固定支出，' + item.name" @click="expenseEditor?.remove(budget.month, item)">删除</button></td>
+          </tr></tbody>
+          <tfoot><tr><th scope="row">本月合计</th><td class="numeric">{{ minor(budget.total_minor) }}</td><td v-if="budget.basis === 'CONFIRMED'"></td></tr></tfoot>
         </table><p v-else>尚无该月已发布的预算。</p>
       </section>
       <template v-if="value && data">

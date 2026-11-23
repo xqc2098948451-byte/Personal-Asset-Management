@@ -1,20 +1,29 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ApiError, api, draftMemory, unresolvedMutations } from '../../api/client'
 import { day,integer,list,nullable,record,shape,text } from '../read/decode'
 import type { ReadTransport } from '../read/resource'
-import { expenseBudget,newState,readMinor,parseMinor,payloadDecoder,showMinor } from '../finance/contracts'
+import { expenseBudget,expenseItem,newState,readMinor,parseMinor,payloadDecoder,showMinor } from '../finance/contracts'
 const props=defineProps<{transport:ReadTransport}>()
 const emit=defineEmits<{saved:[]}>()
 type Item={id:string;name:string;amount:string;expense_event_ids:string[];calibration_event_id:string|null;paid:string}
+type ExpenseItem=ReturnType<typeof expenseItem>
+type PublishedItem=Pick<ExpenseItem,'name'|'amount_minor'>
+type Selection={kind:'add'} | {kind:'edit'|'delete';month:string;item:PublishedItem;id?:string}
 type Intent={key:string;body:{base_revision:string|null;base_generation:number;payload:ReturnType<typeof payloadDecoder>}}
 const receipt=shape({id:text,kind:text,date:day,label:nullable(text),amount_minor:readMinor})
 const cache='monthly-expense-budget'
 const pending=ref<Intent|null>((draftMemory.get(cache) as Intent|undefined)??null)
-const open=ref(!!pending.value),busy=ref(false),ready=ref(false),conflict=ref(false),message=ref('')
-const items=ref<Item[]>([]),receipts=ref<ReturnType<typeof receipt>[]>([]),month=ref('')
+const open=ref(!!pending.value),busy=ref(false),ready=ref(false),conflict=ref(false)
+const message=ref(pending.value?'保存结果待核对，请按原请求重试。':'')
+const item=ref<Item|null>(null),receipts=ref<ReturnType<typeof receipt>[]>([]),month=ref('')
 const dialog = ref<HTMLDialogElement | null>(null)
-const mode = ref<'add' | 'edit'>('edit')
+const selection=ref<Selection>({kind:'add'})
+const mode=computed(()=>selection.value.kind)
+const title=computed(()=>pending.value&&!ready.value?'保存当月固定支出':{
+  add:'添加固定支出', edit:'编辑当月固定支出', delete:'删除当月固定支出',
+}[mode.value])
+const submitLabel=computed(()=>pending.value?'按原请求重试':mode.value==='delete'?'确认删除':'保存')
 function showDialog() {
   if (!dialog.value || dialog.value.open) return
   if (typeof dialog.value.showModal === 'function') dialog.value.showModal()
@@ -25,59 +34,71 @@ function closeEditor() {
   if (dialog.value?.open && typeof dialog.value.close === 'function') dialog.value.close()
   open.value = false
 }
-async function start(action: 'add' | 'edit') {
+async function start(action: Selection) {
   if (open.value) return
-  mode.value = action
-  items.value = []
-  receipts.value = []
-  month.value = ''
-  conflict.value = false
-  ready.value = false
+  selection.value = action
   open.value = true
+  const reading = load()
   await nextTick()
   showDialog()
-  await load()
+  await reading
 }
-function edit() { return start('edit') }
-defineExpose({ edit })
+function edit(month:string,item:PublishedItem) { return start({kind:'edit',month,item}) }
+function remove(month:string,item:PublishedItem) { return start({kind:'delete',month,item}) }
+defineExpose({ edit, remove })
 let baseline:ReturnType<typeof payloadDecoder>,base:string|null=null,generation=0
+let currentItems:ExpenseItem[]=[]
 const epoch=api.state.sessionEpoch
 let alive=true
 onBeforeUnmount(()=>{alive=false})
-function add(){items.value.push({id:crypto.randomUUID(),name:'',amount:'',paid:'0',expense_event_ids:[],calibration_event_id:null})}
-async function load(keep=false){
-  open.value=true;busy.value=true;message.value=''
+async function load(){
+  busy.value=true;ready.value=false;conflict.value=false;message.value=''
+  item.value=null;receipts.value=[];month.value=''
   try{
     const r=record(await props.transport.request('/api/v1/finance/state/'))
     if(!alive||epoch!==api.state.sessionEpoch)return
     const today=day(r.business_date),row=r.data===null?null:record(r.data)
-    const budgetMonth=today.slice(0,7)
-    if(keep&&month.value!==budgetMonth)throw new Error()
-    month.value=budgetMonth;baseline=row?payloadDecoder(row.payload):newState(today)
+    month.value=today.slice(0,7);baseline=row?payloadDecoder(row.payload):newState(today)
     baseline.as_of=baseline.as_of>today?baseline.as_of:today
     generation=integer(r.data_generation);base=row?text(row.id):null
     receipts.value=list(receipt)(r.expense_evidence)
-    if(!keep)items.value=(baseline.expense_budget?.month===month.value?baseline.expense_budget.items:[]).map(i=>({
-      id:i.id,name:i.name,amount:showMinor(i.amount_minor),paid:showMinor(i.calibrated_paid_minor),
-      calibration_event_id:i.calibration_event_id,expense_event_ids:[...i.expense_event_ids]}))
-    if (!keep && mode.value === 'add') add()
-    conflict.value=false;ready.value=true
+    currentItems=baseline.expense_budget?.month===month.value?baseline.expense_budget.items:[]
+    const target=selection.value
+    if(target.kind==='add'){
+      item.value={id:crypto.randomUUID(),name:'',amount:'',paid:'0',expense_event_ids:[],calibration_event_id:null}
+    }else{
+      const matches=currentItems.filter(i=>(!target.id||i.id===target.id)&&i.name===target.item.name&&
+        BigInt(i.amount_minor)===BigInt(target.item.amount_minor))
+      if(target.month!==month.value||matches.length!==1){
+        message.value='当前版本无法唯一匹配该支出。请返回列表核对。';return
+      }
+      const current=matches[0]!
+      selection.value={...target,id:current.id}
+      item.value={id:current.id,name:current.name,amount:showMinor(current.amount_minor),paid:showMinor(current.calibrated_paid_minor),
+        calibration_event_id:current.calibration_event_id,expense_event_ids:[...current.expense_event_ids]}
+    }
+    ready.value=true
   }catch{message.value='读取月度支出版本失败，请重新读取。'}finally{busy.value=false}
   await nextTick()
-  if (ready.value && !keep) {
-    const fields = dialog.value?.querySelectorAll<HTMLInputElement>('input[maxlength]')
-    if (fields?.length) fields[mode.value === 'add' ? fields.length - 1 : 0]?.focus()
-  }
+  if(ready.value)dialog.value?.querySelector<HTMLElement>(mode.value==='delete'?'[data-expense-cancel]':'input[maxlength]')?.focus()
 }
 async function save(){
   if(busy.value||epoch!==api.state.sessionEpoch)return
   try{
     if(!pending.value){
-      if(!ready.value||conflict.value)return
-      const budget=expenseBudget({month:month.value,items:items.value.map(i=>({
-        id:i.id,name:i.name.trim(),amount_minor:parseMinor(i.amount),calibrated_paid_minor:i.calibration_event_id?parseMinor(i.paid):0,
-        calibration_event_id:i.calibration_event_id,expense_event_ids:i.expense_event_ids}))})
-      if(budget.items.some(i=>!i.name||BigInt(i.calibrated_paid_minor)>BigInt(i.amount_minor)||(BigInt(i.calibrated_paid_minor)>0n&&!i.calibration_event_id)))throw new Error()
+      if(!ready.value||conflict.value||!item.value)return
+      const draft=item.value
+      let items:ExpenseItem[]
+      if(mode.value==='delete'){
+        items=currentItems.filter(i=>i.id!==draft.id)
+      }else{
+        const updated={id:draft.id,name:draft.name.trim(),amount_minor:parseMinor(draft.amount),
+          calibrated_paid_minor:draft.calibration_event_id?parseMinor(draft.paid):0,
+          calibration_event_id:draft.calibration_event_id,expense_event_ids:draft.expense_event_ids}
+        if(!updated.name||BigInt(updated.calibrated_paid_minor)>BigInt(updated.amount_minor))throw new Error()
+        items=mode.value==='add'?[...currentItems,updated]:currentItems.map(i=>i.id===updated.id?updated:i)
+      }
+      const budget=expenseBudget({month:month.value,items})
       const intent={key:crypto.randomUUID(),body:{payload:{...baseline,expense_budget:budget},base_revision:base,base_generation:generation}}
       pending.value=intent;draftMemory.set(cache,JSON.parse(JSON.stringify(intent)));unresolvedMutations.add(intent.key)
     }
@@ -95,40 +116,41 @@ async function save(){
     if(!alive||epoch!==api.state.sessionEpoch)return
     if(e instanceof ApiError&&e.status>=400&&e.status<500&&!['IDEMPOTENCY_CONFLICT','INVALID_RESPONSE'].includes(e.code)){
       unresolvedMutations.delete(intent.key);draftMemory.delete(cache);pending.value=null;conflict.value=e.status===409
-      message.value=conflict.value?'版本已变更，请刷新基线并核对草稿。':'支出明细或付款依据未通过校验。'
+      message.value=conflict.value?'版本已变更。刷新基线后请重新录入。':'支出明细或付款依据未通过校验。'
     }else message.value='保存结果待核对，请按原请求重试。'
   }finally{busy.value=false}
 }
 </script>
-<template><button type="button" @click="start('add')">＋ 添加支出</button>
-<dialog v-if="open" ref="dialog" class="budget-dialog" :aria-label="mode === 'add' ? '添加固定支出' : '编辑当月固定支出'" @cancel="busy || pending ? $event.preventDefault() : closeEditor()">
+<template><button type="button" @click="start({kind:'add'})">＋ 添加支出</button>
+<dialog v-if="open" ref="dialog" class="budget-dialog" :aria-label="title" @cancel="busy || pending ? $event.preventDefault() : closeEditor()">
 <p v-if="message" role="status">{{ message }}</p>
-<form @submit.prevent="save"><fieldset :disabled="busy||!!pending||!ready">
-  <legend>{{ month }} 固定支出明细</legend>
-  <div v-for="(item,index) in items" :key="item.id" class="common-card">
+<form @submit.prevent="save">
+  <p v-if="item&&mode==='delete'">删除 {{ month }} 的「{{ item.name }}」（{{ item.amount }} 元）？<template v-if="currentItems.length===1">确认后该月固定支出合计为零。</template></p>
+  <fieldset v-else-if="item" :disabled="busy||!!pending||!ready">
+    <legend>{{ month }} 固定支出</legend>
     <label>支出项目<input v-model="item.name" maxlength="80" required></label>
     <label>本月金额（元）<input v-model="item.amount" inputmode="decimal" required></label>
-    <label v-if="receipts.some(r=>r.kind==='EXPENSE')">已记账支出<select v-model="item.expense_event_ids" multiple>
-      <option v-for="r in receipts.filter(v=>v.kind==='EXPENSE')" :key="r.id" :value="r.id">{{ r.date }} · {{ r.label||'支出' }} · {{ showMinor(r.amount_minor) }} 元</option>
-    </select></label>
-    <label>余额校对依据<select v-model="item.calibration_event_id"><option :value="null">未确认已扣</option>
-      <option v-for="r in receipts.filter(v=>v.kind!=='EXPENSE')" :key="r.id" :value="r.id">{{ r.date }} · {{ showMinor(r.amount_minor) }} 元</option>
-    </select></label>
-    <label v-if="item.calibration_event_id">截至该次校对已扣合计（元）<input v-model="item.paid" inputmode="decimal"></label>
-    <button type="button" @click="items.splice(index,1)">移除项目</button>
-  </div><button type="button" @click="add">添加固定支出</button>
-</fieldset>
-<p v-if="!items.length&&!pending">确认空明细将把该月固定支出记为零。</p>
-<button type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ pending?'按原请求重试':'确认当月明细' }}</button>
-<button v-if="!pending" type="button" :disabled="busy" @click="closeEditor">取消</button>
-<button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load(ready)">刷新基线</button>
+    <details>
+      <summary>已扣支出依据</summary>
+      <label v-if="receipts.some(r=>r.kind==='EXPENSE')">已记账支出<select v-model="item.expense_event_ids" multiple>
+        <option v-for="r in receipts.filter(v=>v.kind==='EXPENSE')" :key="r.id" :value="r.id">{{ r.date }} · {{ r.label||'支出' }} · {{ showMinor(r.amount_minor) }} 元</option>
+      </select></label>
+      <label>余额校对依据<select v-model="item.calibration_event_id"><option :value="null">未确认已扣</option>
+        <option v-for="r in receipts.filter(v=>v.kind!=='EXPENSE')" :key="r.id" :value="r.id">{{ r.date }} · {{ showMinor(r.amount_minor) }} 元</option>
+      </select></label>
+      <label v-if="item.calibration_event_id">截至该次校对已扣合计（元）<input v-model="item.paid" inputmode="decimal"></label>
+    </details>
+  </fieldset>
+<button type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>
+<button v-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="closeEditor">取消</button>
+<button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load">刷新基线</button>
 </form></dialog><p v-if="message && !open" role="status">{{ message }}</p></template>
 <style scoped>
 .budget-dialog { box-sizing:border-box; margin:0 0 0 auto; width:min(100%,490px); max-width:none; height:100dvh; max-height:none; padding:26px; overflow:auto; background:var(--pam-surface); color:var(--pam-text); border:0; border-left:1px solid var(--pam-border); border-radius:0; }
 .budget-dialog::backdrop { background: rgb(30 38 32 / 32%); }
-.budget-dialog fieldset { min-width: 0; border: 0; margin: 0 0 12px; padding: 0; }
+.budget-dialog fieldset { display: grid; min-width: 0; border: 0; margin: 0 0 12px; padding: 0; gap: 8px; }
 .budget-dialog label { display: grid; gap: 4px; }
-.budget-dialog .common-card { display: grid; gap: 8px; margin: 10px 0; }
+.budget-dialog details label { margin-block: 8px; }
 .budget-dialog :is(input, select) { width: 100%; min-width: 0; }
 .budget-dialog button { margin: 3px; }
 </style>

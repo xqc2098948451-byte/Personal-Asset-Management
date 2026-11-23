@@ -27,12 +27,13 @@ const state = computed(() => session.value?.state)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
 const datedId = computed(() => (props.module === 'gold' || props.module === 'equity') && props.initialAction?.kind === 'holding-edit'
   ? props.initialAction.holdingId : null)
+const cashEntry = computed(() => props.module === 'cash' && props.initialAction?.kind === 'holding-add')
 const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
-  || (props.module === 'bond' && props.initialAction.kind === 'holding-add')))
+  || cashEntry.value || (props.module === 'bond' && props.initialAction.kind === 'holding-add')))
 const closeOnlyHeader = computed(() => {
   const kind = props.initialAction?.kind
   return !!kind && (props.module === 'equity' || props.module === 'gold'
-    || (props.module === 'cash' && kind === 'holding-add')
+    || cashEntry.value
     || (props.module === 'bond' && (kind === 'holding-add' || kind === 'holding-edit')))
 })
 const basis = ref<string | null>(null)
@@ -197,8 +198,8 @@ const drawerTitle = computed(() => {
     const name = row ? cashNames[row.cash_kind as CashKind] : undefined
     return `现金 · 修改${name ?? '现金明细'}`
   }
-  const title = props.module === 'cash' && action?.kind === 'holding-add' ? '添加现金明细'
-    : action ? actionTitles[action.kind] : props.archiveHoldingId ? '归档确认' : '人工确认'
+  if (cashEntry.value) return '添加现金账户'
+  const title = action ? actionTitles[action.kind] : props.archiveHoldingId ? '归档确认' : '人工确认'
   return `${titles[props.module]} · ${title}`
 })
 const labels = computed<Record<string, string>>(() => {
@@ -259,7 +260,7 @@ function dcaCode(plan: DcaChange): string {
     @close="emit('update:modelValue', false)" class="manual-drawer">
     <div v-if="state && session" class="manual-form-panel">
       <p v-if="!initialAction" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
-      <label v-if="showPeriodSelector && !archiveHoldingId && (!compactEntry || state.saved)" class="manual-date">确认月份
+      <label v-if="showPeriodSelector && !archiveHoldingId && (!compactEntry || (state.saved && !cashEntry))" class="manual-date">确认月份
         <input :value="period" type="month" aria-label="确认月份" :disabled="locked" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
       </label>
       <p v-if="!initialAction">上次确认：{{ lastConfirmation?.confirmed_at ?? '尚无记录' }}；事实截至：{{ lastConfirmation?.as_of_date ?? '尚无记录' }}。</p>
@@ -278,7 +279,8 @@ function dcaCode(plan: DcaChange): string {
       <p v-if="state.saved">本次确认：{{ state.saved.confirmed_at }}；事实截至 {{ state.saved.as_of_date }}。</p>
       <form v-if="!state.saved" @submit.prevent="prepare">
         <fieldset :disabled="locked"><legend v-if="!initialAction">本次 {{ period }} 确认</legend>
-          <div :class="{ 'entry-dates': compactEntry }">
+          <p v-if="cashEntry" class="manual-note">余额日期 {{ state.draft.as_of }}</p>
+          <div v-else :class="{ 'entry-dates': compactEntry }">
             <label v-if="compactEntry && showPeriodSelector" class="manual-date">确认月份
               <input :value="period" type="month" aria-label="确认月份" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
             </label>
@@ -322,7 +324,7 @@ function dcaCode(plan: DcaChange): string {
               <h3 v-if="initialAction?.kind === 'holding-edit'">{{ labels[identity(change)] }}</h3>
               <h3 v-else-if="!initialAction">未保存草稿 · {{ change.operation === 'CREATE' ? '新增' : '修订' }}</h3>
               <button v-if="module === 'bond' && state.entryInputs[identity(change)]?.kind === 'BOND_TOPUP'" type="button" @click="session.selectCurrent(identity(change))">补录历史批次 / 余额纠错</button>
-              <ManualFactFields :as-of="state.draft.as_of" :change="change" :module="module" :cash-kind="kind(identity(change))" :show-transit="initialAction?.kind !== 'holding-edit'"
+              <ManualFactFields :as-of="state.draft.as_of" :change="change" :module="module" :cash-entry="cashEntry" :cash-kind="kind(identity(change))" :show-transit="initialAction?.kind !== 'holding-edit'"
                 :entry="state.entryInputs[identity(change)]" :show-errors="state.entryValidationAttempted" @edited="session.changed()" />
               <button v-if="!initialAction && (module === 'equity' || module === 'gold')" type="button" @click="session.selectDca(identity(change))">编辑定投计划</button>
               <button v-if="!initialAction" type="button" @click="session.remove(identity(change))">移出本次草稿</button>

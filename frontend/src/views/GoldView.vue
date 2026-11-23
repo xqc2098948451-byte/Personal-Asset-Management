@@ -54,7 +54,6 @@ useAutoRefresh(refresh, () => page.busy.value)
     </section>
     </template>
     <div v-if="riskError && data?.funds.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>
-    <FundChecks module="gold" section="holdings" :view="checkView" @retry="refreshChecks" />
   </div>
   <div v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="asset-panel">
     <section class="common-card">
