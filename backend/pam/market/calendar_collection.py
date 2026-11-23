@@ -11,6 +11,7 @@ from .calendar_contracts import CALENDAR_SPECS
 MAX_REQUESTS=32
 ANNUAL_RECHECK = timedelta(days=7)
 NOTICE_RECHECK = timedelta(days=7)
+ARCHIVED_NOTICE_REVIEW = 'CALENDAR_ARCHIVED_NOTICE_IRRELEVANT'
 
 # Local time for each source, with one following hourly slot for failed requests.
 # The US windows shift with New York daylight saving time.
@@ -52,7 +53,7 @@ def _review_archived_nasdaq_launches(slot, store, business, writing):
     unresolved = (terminal.filter(status='FAILED', reason='CALENDAR_NOTICE_UNRESOLVED', document__isnull=False,
                                   checked_at__gte=slot - NOTICE_RECHECK, pk=Subquery(latest))
                   .select_related('document__body').order_by('-checked_at')[:8])
-    reviewed = set()
+    reviewed = False
     for failed in unresolved:
         document = failed.document
         try:
@@ -63,12 +64,11 @@ def _review_archived_nasdaq_launches(slot, store, business, writing):
             continue
         business()
         request = dict(slot_at=slot, source_key=failed.source_key, url=failed.request_url,
-                       request_key=failed.request_key, write_guard=writing)
+                       request_key=failed.request_key, write_guard=writing, reason=ARCHIVED_NOTICE_REVIEW)
         _, claimed = record_check(**request, status='ATTEMPT', checked_at=utc_now(), return_created=True)
         if claimed:
-            record_check(**request, status='SUCCESS', checked_at=utc_now(), document=document,
-                         reason='CALENDAR_SOURCE_IRRELEVANT')
-        reviewed.add((failed.source_key, failed.request_url, failed.request_key))
+            record_check(**request, status='SUCCESS', checked_at=utc_now(), document=document)
+            reviewed = True
     return reviewed
 
 
@@ -95,12 +95,10 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
     # File/seal reads happen in business() outside SQLite write transactions;
     # the caller's short-write fence includes the exact live setting.
     def writing():write_guard()
-    if scheduled and 'nasdaq' in allowed:
-        checked.update(_review_archived_nasdaq_launches(slot, store, business, writing))
-        if checked:
+    if not wire_due:
+        if 'nasdaq' in allowed and _review_archived_nasdaq_launches(slot, store, business, writing):
             from .calendar_runtime import invalidate
             invalidate()
-    if not wire_due:
         return totals
     def latest(request):
         for document in CalendarDocument.objects.filter(source_key=request.source_key,request_url=request.url).order_by('-captured_at','-id')[:50]:
@@ -125,7 +123,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
         if request.url in dated_seeds and known is not None and not any(current_year(m) for m in known.metadata):
             return
         checks = CalendarCheck.objects.filter(source_key=request.source_key, request_url=request.url,
-                                             request_key=request.request_key)
+                                             request_key=request.request_key).exclude(reason=ARCHIVED_NOTICE_REVIEW)
         if scheduled:
             previous_check = checks.filter(slot_at__lt=slot).order_by('-slot_at', '-checked_at', '-status').first()
             if not _scheduled_request_due(request, slot, previous_check, known is not None, discovered=discovered):

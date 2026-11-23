@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 100,
-      "summary": "识别纳斯达克新增夜盘公告并复核归档。普通开放日沿用官方日历。",
+      "revision": 101,
+      "summary": "校验已核实的纳斯达克夜盘原文。归档复核不延后在线检查。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 78,
-      "summary": "已登记筛选静态、债券备份读端和服务发布。现役版本与封签一致。",
+      "revision": 79,
+      "summary": "纳斯达克日历修复只发布调度角色。备份和历史记录沿用既有格式。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -315,8 +315,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 48,
-      "summary": "金融口径索引补充纳斯达克新增夜盘与基金开放日的依据。",
+      "revision": 49,
+      "summary": "金融口径索引登记夜盘公告原文绑定和申购日历依据。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -568,11 +568,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "ad0601508570048c3224373279697e45507ccf918d0389b92001d5e72f2b4dff",
+      "backend": "58f65fad097af5c6d992fc8788161bbf8480dfaddac77ec68430cc57a050f608",
       "frontend": "3795c1c6b2ba7bb44763a97b320f0bcc2b6ea3237c415d27a28ba97b117d8934",
-      "tooling": "9291b7167887e277bf99fccfa44174f5ac5fff21d923d4297bb7e1aee8ad8f75",
+      "tooling": "219de3afb094563ebefbadc1ddf3436528ec8461742aa9d7192be15ff9c69b92",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "b0225858fec2c411a427c019c810c4af47bf5eee47cb86eef290b917dfda6906"
+      "references": "fd0e6e3438ceefa27cfda1f63af8e2aa968a37db9054299b503682fb53858594"
     }
   }
 }

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
+from hashlib import sha256
 from html.parser import HTMLParser
 import json
 import re
@@ -57,6 +58,9 @@ _CIFM_NAMES = {
 }
 _CN_DATE = r'20[0-9]{2}年[0-9]{1,2}月[0-9]{1,2}日'
 _FUND_BUSINESS = r'(?:本基金(?:的)?)?申购、赎回、定期定额投资及转换转入(?:等)?业务'
+# ETA2026-72 adds night trading from December 6, 2026. Bind the reviewed
+# article text so later edits or mixed announcements have to be parsed again.
+_NASDAQ_OVERNIGHT_ARTICLE = '8590409d787f4fe0ce49d7f16523a2adc6322b96a48c834db0ade2c27dd2d7a4'
 
 
 class _Node:
@@ -669,11 +673,10 @@ def parse_us(source_key, url, body, at):
 
 
 def is_nasdaq_overnight_launch(url, body, at):
-    """Identify an additive overnight session outside the regular trading-day calendar."""
+    """Recognize the reviewed additive session launch without guessing from a headline."""
     try:
         parts, capture = _input('nasdaq', url, body, at)
-        alert = re.fullmatch(r'id=ETA(20[0-9]{2})-([1-9][0-9]*)', parts.query)
-        if parts.path.lower() != '/tradernews.aspx' or alert is None:
+        if parts.path.lower() != '/tradernews.aspx' or parts.query != 'id=ETA2026-72':
             return False
         doc = _HTML(body.decode('utf-8-sig')).root
         sections = [node for node in doc.all('div') if node.attrs.get('id') == 'HTA2']
@@ -683,23 +686,12 @@ def is_nasdaq_overnight_launch(url, body, at):
         bodies = [node for node in sections[0].all('div') if node.attrs.get('id') == 'MainContainer']
         if len(headers) != 1 or len(bodies) != 1:
             return False
-        title = f'Equity Trader Alert #{alert[1]} - {alert[2]} The Nasdaq Stock Market: Global Trading Hours Schedule'
+        title = 'Equity Trader Alert #2026 - 72 The Nasdaq Stock Market: Global Trading Hours Schedule'
         if [node.text() for node in headers[0].all('h2')] != [title]:
             return False
-        published = _days(headers[0].text())
-        if len(published) != 1 or published[0] > capture:
+        published = date(2026, 11, 20)
+        if _days(headers[0].text()) != [published] or published > capture:
             return False
-        article = bodies[0].text()
-        if re.search(r'\b(?:holiday|mourning|regular|core|daytime|clos(?:e|es|ed|ing|ure)|halt|suspend|suspension|reopen)\b', article, re.I):
-            return False
-        additive = re.search(
-            rf'Beginning on (?P<month>{_MONTH_PATTERN}) (?P<day>[0-9]{{1,2}})(?:st|nd|rd|th)?, '
-            r'The Nasdaq Stock Market will offer new trading hours from (?:[6-9]|1[01])(?::[0-5][0-9])? p\.m\. ET'
-            r' to (?:[1-8]|12)(?::[0-5][0-9])? a\.m\. ET', article, re.I)
-        launches = [day for match in re.finditer(rf'({_NOTICE_DATE}) launch\b', article, re.I)
-                    for day in _days(match[1])]
-        return bool(additive and len(launches) == 1 and launches[0] > published[0]
-                    and _MONTHS[launches[0].month - 1].lower() == additive['month'].lower()
-                    and launches[0].day == int(additive['day']))
+        return sha256(bodies[0].text().encode()).hexdigest() == _NASDAQ_OVERNIGHT_ARTICLE
     except (ValueError, TypeError, UnicodeError, AttributeError, OverflowError):
         return False
