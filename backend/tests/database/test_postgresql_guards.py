@@ -53,6 +53,76 @@ def test_bond_quote_side_guard_matches_native_jsonb_without_reparsing_rows():
     assert 'INVALID_WU017_SIDE' in guard.body
 
 
+def test_asset_removal_guard_revisions_keep_the_installed_trigger_function_bindings():
+    from pam.core.postgresql_guards import _compiled_guards, asset_removal_source
+
+    revised = asset_removal_source()
+    old = {guard.name: guard for guard in _compiled_guards() if guard.name in revised}
+    new = {guard.name: guard for guard in _compiled_guards(True) if guard.name in revised}
+    assert len(old) == len(new) == 4
+    for name, guard in old.items():
+        replacement = new[name]
+        assert replacement.body != guard.body
+        assert (replacement.trigger_name, replacement.function) == (guard.trigger_name, guard.function)
+
+
+def test_asset_removal_history_is_readable_via_the_monitor_catalog():
+    from unittest.mock import MagicMock
+
+    from pam.config.trial_monitor import _PostgreSQLCatalog
+    from pam.core.postgresql_guards import ASSET_REMOVAL_MIGRATION, _asset_removal_migrated
+
+    raw = MagicMock()
+    cursor = raw.cursor.return_value.__enter__.return_value
+    cursor.fetchone.side_effect = [(True,), (True,)]
+    assert _asset_removal_migrated(_PostgreSQLCatalog(raw))
+    assert cursor.execute.call_args.args[1] == ASSET_REMOVAL_MIGRATION
+
+
+def test_postgresql_guard_catalog_compiles_without_initializing_the_orm():
+    from hashlib import sha256
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    from pam.core.postgresql_guards import _legacy_financial_guard
+
+    legacy = _legacy_financial_guard()
+    assert legacy.function == 'pam_guard_rule_' + sha256(legacy.body.encode()).hexdigest()[:24]
+    env = dict(os.environ)
+    env.pop('DJANGO_SETTINGS_MODULE', None)
+    subprocess.run([sys.executable, '-B', '-c',
+                    'from django.apps import apps\n'
+                    'from pam.core.postgresql_guards import _compiled_guards, _functions\n'
+                    'assert not apps.ready\n'
+                    '_functions(_compiled_guards(True))\n'
+                    'assert not apps.ready'],
+                   cwd=Path(__file__).resolve().parents[2], env=env, check=True)
+
+
+def test_financial_date_migration_loads_its_predecessor_from_the_role_package(settings, monkeypatch):
+    from importlib import import_module
+    import sys
+    from types import ModuleType
+
+    from pam.core import postgresql_guards as guards
+
+    regular = import_module('pam.accounts.migrations')
+    alias = ModuleType('pam_dca_migrations')
+    alias.__path__ = list(regular.__path__)
+    monkeypatch.setitem(sys.modules, alias.__name__, alias)
+    monkeypatch.setattr(regular, '__path__', [])
+    monkeypatch.delitem(sys.modules, 'pam.accounts.migrations.0017_financial_state', raising=False)
+    settings.MIGRATION_MODULES = {**settings.MIGRATION_MODULES, 'accounts': alias.__name__}
+
+    prior = import_module('.0017_financial_state', package=alias.__name__)
+    correction = import_module('.0020_financial_date_correction', package=alias.__name__)
+    assert correction.OLD_SQL == prior.Migration.operations[-1].sql
+    legacy = guards._legacy_financial_guard.__wrapped__()
+    assert legacy.body == guards._compile(correction.TABLE, correction.NAME,
+                                         guards._normal_source(correction.OLD_SQL)).body
+
+
 @pytest.fixture
 def postgresql_lab():
     name = os.environ.get("PAM_TEST_POSTGRESQL_GUARD_DB")

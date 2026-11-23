@@ -6,7 +6,7 @@ from django.db import migrations
 
 TABLE = "accounts_financialstaterevision"
 NAME = "accounts_financial_state_chain"
-OLD_SQL = import_module("pam.accounts.migrations.0017_financial_state").Migration.operations[-1].sql
+OLD_SQL = import_module(".0017_financial_state", package=__package__).Migration.operations[-1].sql
 NEW_SQL = OLD_SQL.replace("p.as_of_date<=NEW.as_of_date", """(
               p.as_of_date<=NEW.as_of_date OR (
                 p.as_of_date>date(NEW.created_at,'+8 hours')
