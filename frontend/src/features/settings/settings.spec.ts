@@ -82,6 +82,29 @@ describe('WU038 typed system health/settings', () => {
     expect(tasks.get('table').text()).not.toContain('柜台报价')
     wrapper.unmount()
   })
+  it('keeps index report providers and notice receipts in their own fund groups', async () => {
+    const health = clone(wire.assets.health)
+    const row = { scheduled_slot: null, checked_at: null, next_slot: null, reason: null, business_date: null, status: 'PENDING' }
+    Object.assign(health.data.collectors, { lanes: [
+      { ...row, lane: 'fund-returns-SP500', name: '标普500基金收益对比', frequency: 'REPORT', groups: ['SP500'] },
+      { ...row, lane: 'fund-returns-NASDAQ100', name: '纳指100基金收益对比', frequency: 'REPORT', groups: ['NASDAQ100'] },
+      { ...row, lane: 'gold-announcements', name: '黄金基金申购公告', frequency: 'DAILY', groups: ['GOLD'],
+        reason: 'PURCHASE_MONITOR_NOT_YET_CHECKED', round_checked: 0, round_expected: 43 },
+    ] })
+    const wrapper = mount(SettingsView, { props: { transport: fixtureTransport({ '/api/v1/system/health/': health }) } })
+    await flushPromises()
+    const tasks = wrapper.get('[aria-label="采集任务"]')
+    const group = tasks.get('[aria-label="基金组"]')
+    await group.setValue('SP500')
+    expect(tasks.get('tbody').text()).toContain('Vanguard（VOO）')
+    expect(tasks.get('tbody').text()).not.toContain('Invesco')
+    await group.setValue('NASDAQ100')
+    expect(tasks.get('tbody').text()).toContain('Invesco（QQQM）')
+    expect(tasks.get('tbody').text()).not.toContain('Vanguard')
+    await group.setValue('GOLD')
+    expect(tasks.get('tbody').text()).toContain('本轮已检查 0 / 43 份额')
+    wrapper.unmount()
+  })
   it('shows retained curve data and the rejected tenor separately from the complete benchmark date', async () => {
     const health = clone(wire.assets.health)
     Object.assign(health.data.collectors, { lanes: [{ lane: 'yield-curve', name: '收益率曲线', status: 'UNCHANGED', reason: null, scheduled_slot: null, checked_at: null, next_slot: null, business_date: null }], weighted_yield: { status: 'DEGRADED', reason: 'YIELD_COLLECTION_FAILED',

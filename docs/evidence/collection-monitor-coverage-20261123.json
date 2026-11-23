@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-23",
+  "source_baseline": "7c2b7d8349ed117ddd04d91448de1a1e7b7d7dcb",
+  "release": {
+    "service": {
+      "plan_sha256": "d8a12fffcc7ec1b99978e5d311cb27504697c2bc70f0bc0eda4a06bfe6af6491",
+      "source": "03bd82dad97957b8a2cc979317e0198d4763d33f",
+      "program_members": 3
+    },
+    "static": {
+      "plan_sha256": "2db42f0738c90fca385c5c47ec4564b12325bc0ce3f7f18572a063a7092b0972",
+      "source": "4c591fa2c7eca7ee4363c5c4831231067745cbb1",
+      "program_members": 3
+    }
+  },
+  "live_snapshot": {
+    "generated_at": "2026-11-23T12:47:28+08:00",
+    "lanes": 32,
+    "prior_lanes": 22,
+    "assigned_tasks": {
+      "SP500": 5,
+      "NASDAQ100": 5,
+      "DIVIDEND": 7,
+      "GOLD": 7
+    },
+    "enabled_schedules": 17,
+    "scheduler_sha256": "2ff0a10effe76ed61f5e7792c330204d7cd53c4f4991ca93911bd717ef024301",
+    "status_examples": {
+      "fund-nav-SP500": "NAV_MARKET_CLOSED",
+      "fund-nav-NASDAQ100": "NAV_CALENDAR_UNKNOWN",
+      "fund-returns-SP500": "FUND_GROUP_RECEIPT_UNAVAILABLE",
+      "fund-returns-NASDAQ100": "FUND_RETURN_VALIDATION_FAILED"
+    }
+  },
+  "browser": {
+    "authenticated": true,
+    "total": 32,
+    "grouped_counts": {
+      "SP500": 5,
+      "NASDAQ100": 5,
+      "DIVIDEND": 7,
+      "GOLD": 7
+    },
+    "benchmark_sources": {
+      "SP500": "Vanguard VOO",
+      "NASDAQ100": "Invesco QQQM",
+      "DIVIDEND": "华证指数"
+    },
+    "announcement_reviews": {
+      "DIVIDEND": {
+        "checked": 0,
+        "shares": 149
+      },
+      "GOLD": {
+        "checked": 0,
+        "shares": 43
+      }
+    }
+  },
+  "tests": {
+    "backend_monitor_and_schedule": 38,
+    "backend_scoped_regression_recheck": 3,
+    "frontend_settings": 61,
+    "frontend_types_checked": true,
+    "program_packages_verified": true
+  },
+  "notes": [
+    "仅更新 Web、展示快照和静态前端，调度与备份保持原指纹；无需数据库迁移。",
+    "前端静态构建基于服务器现役前端，只合入三个监控运行文件，财务日期修正仍按独立流程发布。"
+  ]
+}

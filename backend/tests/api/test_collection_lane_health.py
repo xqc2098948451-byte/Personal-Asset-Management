@@ -4,6 +4,88 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from pam.api.collection_lane_health import read_lanes
 
+def test_active_monitor_splits_fund_groups_and_reads_added_notice_lanes(strategy_disk,tmp_path,monkeypatch):
+    from datetime import datetime, timezone
+    from pam.jobs import collection_scope, weekly_fund_policy
+    from pam.jobs.models import JobDefinition, JobRun, SystemSetting
+    from pam.market.fund_return_contracts import share_scope
+    from pam.market.purchase_monitor_collection import ACTIVATION_KEY
+
+    monkeypatch.setattr(collection_scope,'enabled',lambda *_:True)
+    monkeypatch.setattr(weekly_fund_policy,'active_at',lambda *_:True)
+    jobs={'fund-nav-refresh':'fund-nav','fund-universe-refresh':'fund-metadata',
+          'fund-product-summary-refresh':'fund-fees','fund-return-refresh':'fund-returns',
+          'purchase-constraint-refresh':'fund-announcements'}
+    monkeypatch.setattr(collection_scope,'active_lanes',lambda:jobs)
+    slot=datetime(2026,11,23,10,tzinfo=timezone.utc)
+    runs={}
+    for job in jobs:
+        definition=JobDefinition.objects.create(job_key=job,handler_key=job,start_at=slot,interval_seconds=3600)
+        runs[job]=JobRun.objects.create(definition=definition,scheduled_slot=slot,config_version=1,
+            status='SUCCEEDED',started_at=slot,finished_at=slot)
+    sp=share_scope('SP500')
+    nd=share_scope('NASDAQ100')
+    SystemSetting.objects.create(key=ACTIVATION_KEY,value=True,version=1)
+    SystemSetting.objects.create(key='scheduled-nav-union-v1',version=1,value=dict(
+        slot=slot.isoformat(),codes=[],closed=[next(iter(sp))],unknown=[next(iter(nd))]))
+    items=[dict(code=code,status='PUBLISHED',business_date=None,reason='') for code in sp]
+    items.append(dict(code=next(iter(nd)),status='FAILED',business_date=None,reason='CURRENT_METADATA_VALIDATION_FAILED'))
+    reports={'SOURCE02':dict(run_id=str(runs['fund-universe-refresh'].pk),checked_at=slot.isoformat(),
+        items=items,status='FAILED',business_dates=[],counts={'published':len(sp)})}
+    rows={row['lane']:row for row in read_lanes(SimpleNamespace(data_root=tmp_path),reports=reports,at=slot)}
+    for lane in jobs.values():
+        assert lane not in rows
+        for group in ('SP500','NASDAQ100'):
+            assert rows[f'{lane}-{group}']['groups']==[group]
+    assert rows['fund-nav-SP500']['reason']=='NAV_MARKET_CLOSED'
+    assert rows['fund-nav-NASDAQ100']['reason']=='NAV_CALENDAR_UNKNOWN'
+    assert rows['fund-nav-DIVIDEND']['groups']==['DIVIDEND']
+    assert rows['fund-fees-GOLD']['groups']==['GOLD']
+    assert rows['fund-metadata-SP500']['status']=='CHANGED'
+    assert rows['fund-metadata-NASDAQ100']['reason']=='CURRENT_METADATA_VALIDATION_FAILED'
+    for lane, group in (('dividend-announcements','DIVIDEND'),('gold-announcements','GOLD')):
+        assert rows[lane]['groups']==[group]
+        assert rows[lane]['round_checked']==0
+        assert rows[lane]['checked_at'] is None
+        assert rows[lane]['reason']=='PURCHASE_MONITOR_NOT_YET_CHECKED'
+
+def test_scoped_nav_distinguishes_budget_skip_from_incomplete_archived_receipt():
+    from datetime import datetime, timezone
+    from pam.api.fund_collection_monitor import _nav_state, _window
+
+    slot=datetime(2026,11,23,10,tzinfo=timezone.utc)
+    run=SimpleNamespace(pk='round',scheduled_slot=slot,status='SUCCEEDED',finished_at=slot)
+    report=dict(run_id='round',status='PUBLISHED',checked_at=slot.isoformat(),
+        items=[dict(code='000001',status='PUBLISHED',business_date='2026-11-20',reason='')])
+    facts=_nav_state(run,report,{'000001','000002'},None)
+    assert facts['status']=='PENDING' and facts['business_date']=='2026-11-20'
+    assert 'round_expected' not in facts
+    report.update(status='SKIPPED',reason='SOURCE_BUDGET_UNAVAILABLE',items=[])
+    facts=_nav_state(run,report,{'000001','000002'},None)
+    assert facts==dict(status='UNCHANGED',reason='SOURCE_BUDGET_UNAVAILABLE')
+    row=dict(lane='fund-nav',checked_at=None,scheduled_slot=slot,**facts)
+    today=_window(row,SimpleNamespace(enabled=True,start_at=slot),run,slot)
+    assert today['status']=='NOT_DUE'
+
+def test_scoped_returns_do_not_treat_old_comparisons_as_a_successful_failed_round(strategy_disk,monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from pam.api.fund_collection_monitor import _return_state
+    from pam.market.fund_return_contracts import share_scope
+    from pam.market.fund_return_models import FundReturnComparison
+
+    slot=datetime(2026,11,22,12,tzinfo=timezone.utc)
+    monkeypatch.setattr(FundReturnComparison,'clean',lambda self:None)
+    for period, day in (('2026Q3','2026-09-30'),('2025Y','2025-12-31')):
+        FundReturnComparison.objects.create(index='SP500',period=period,payload_hash=period.zfill(64),
+            observed_at=slot-timedelta(days=7),payload=dict(bounds={'end':day},rows=[
+                dict(status='AVAILABLE',deviation_pp='0.5',reason=None),
+                dict(status='PENDING',deviation_pp=None,reason='REPORT_PERIOD_NOT_COVERED')]))
+    run=SimpleNamespace(scheduled_slot=slot,started_at=slot,
+        finished_at=slot+timedelta(minutes=1),status='FAILED')
+    row=_return_state('SP500',run,share_scope('SP500'),run.finished_at)
+    assert row==dict(status='PENDING',reason='FUND_GROUP_RECEIPT_UNAVAILABLE',
+                    business_date='2026-09-30',checked_at=None)
+
 def test_abc_missing_diagnostic_or_no_accepted_sides_cannot_claim_changed(strategy_disk,tmp_path,monkeypatch):
     from datetime import datetime,timezone
     from pam.jobs import collection_scope

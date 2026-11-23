@@ -438,7 +438,8 @@ def read_system_health(owner_id, *, include_account=True) -> SystemHealthDTO:
     collectors = dict(jobs=jobs, sources=sources, weighted_yield=read_yield_health())
     from .collection_lane_health import read_lanes
     profile=evidence.get('profile')
-    lanes=read_lanes(profile,reports=evidence.get('reports',{}))if profile else None
+    fee_items=next((row.get('items', ()) for row in sources if row.get('source_id')=='EID_PRODUCT_SUMMARIES'), ())
+    lanes=read_lanes(profile,reports=evidence.get('reports',{}),fee_items=fee_items)if profile else None
     if lanes is not None:collectors['lanes']=lanes
     if confirmed is not None:
         collectors['confirmed_collection'] = confirmed
