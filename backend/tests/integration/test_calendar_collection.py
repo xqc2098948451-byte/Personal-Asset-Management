@@ -79,7 +79,7 @@ def test_listing_is_not_parsed_as_an_annual_document_and_invalid_listing_is_reje
 def _nasdaq_headlines_response():
     rows = '''<table><tbody><tr><th>Date</th><th>Headline</th></tr>
         <tr><tr><td><strong>Nov 06, 2026</strong></td><td><a href="TraderNews.aspx?id=ETA2026-61">U.S. Market Holiday</a></td></tr>
-        <tr><td><strong>Nov 05, 2026</strong></td><td><a href="TraderNews.aspx?id=ETA2026-60">Testing opportunity for new trading hours</a></td></tr>
+        <tr><td><strong>Nov 05, 2026</strong></td><td><a href="TraderNews.aspx?id=ETA2026-60">Market Operations Update</a></td></tr>
         </tbody></table>'''
     return json.dumps(dict(result=rows, id='2', version='1.1')).encode()
 
@@ -117,20 +117,27 @@ def test_nasdaq_headlines_replacement_only_warms_the_public_same_origin_session(
     with pytest.raises(ValueError):
         sources.parse_document('nasdaq', request.url, b'<html>Verification required</html>',
                                at=SLOT, request=request.identity)
-    candidate, = sources.discover_documents(request, result.body, SLOT)
-    assert candidate.url == origin + '/TraderNews.aspx?id=ETA2026-61'
-    transport.fetch(candidate, headers={}, guard=lambda: None)
-    assert calls == [('GET', landing), ('POST', origin + '/RPCHandler.axd'), ('GET', candidate.url)]
+    primary, supplemental = sources.discover_documents(request, result.body, SLOT)
+    assert primary.url == origin + '/TraderNews.aspx?id=ETA2026-61'
+    assert supplemental.url == origin + '/TraderNews.aspx?id=ETA2026-60'
+    transport.fetch(primary, headers={}, guard=lambda: None)
+    assert calls == [('GET', landing), ('POST', origin + '/RPCHandler.axd'), ('GET', primary.url)]
+    with pytest.raises(ValueError, match='CALENDAR_NASDAQ_LIST_DATES'):
+        sources.parse_document('nasdaq', request.url, result.body.replace(b'2026</strong>', b'2099</strong>'),
+                               at=SLOT, request=request.identity)
 
 
 @pytest.mark.parametrize('valid_listing', [True, False])
 def test_nasdaq_failed_rss_is_replaced_at_the_next_hourly_slot_only_after_valid_evidence(env, monkeypatch, valid_listing):
     from pam.market import calendar_collection as collector, calendar_sources as sources
     from pam.market.calendar_models import CalendarCheck
-    from pam.market.calendar_store import read_status, record_check, validate_document
+    from pam.market.calendar_store import archive_document, read_status, record_check, validate_document
     from pam.api.collection_lane_health import _unresolved_calendar_check
 
     listing = next(r for r in sources.source_specs() if r.source_key == 'nasdaq' and r.kind == 'LIST')
+    with pytest.raises(ValueError, match='CALENDAR_REQUEST_METADATA'):
+        archive_document('nasdaq', listing.url, _nasdaq_headlines_response(), SLOT,
+                         env['store'], lambda: None, {})
     rss_url = 'https://www.nasdaqtrader.com/rss.aspx?feed=currentheadlines&categorylist=2,6,7'
     prior = SLOT - timedelta(hours=1)
     record_check(slot_at=prior, source_key='nasdaq', url=rss_url, status='FAILED', checked_at=prior,
@@ -142,6 +149,10 @@ def test_nasdaq_failed_rss_is_replaced_at_the_next_hourly_slot_only_after_valid_
         def fetch(self, request, *, headers, guard):
             calls.append(request.kind)
             body = _nasdaq_headlines_response() if request.kind == 'LIST' and valid_listing else b'<unknown/>'
+            if request.url.endswith('ETA2026-60'):
+                body = b'''<div id="HTA2"><div id="NewsHeader">November 5, 2026
+                    <h2>Equity Trader Alert #2026 - 60 Market Operations Update</h2></div>
+                    <div id="MainContainer">Updates to the report export are available.</div></div>'''
             return sources.CalendarResponse(body, {}, request.url, now, 200)
 
     monkeypatch.setattr(collector, 'source_specs', lambda: (listing,))
@@ -152,12 +163,14 @@ def test_nasdaq_failed_rss_is_replaced_at_the_next_hourly_slot_only_after_valid_
     result = collector.run_collection(slot=SLOT, **args)
     current = read_status(now)['checks']
     if valid_listing:
-        assert result['attempted'] == 2 and calls == ['LIST', 'NOTICE']
+        assert result['attempted'] == 3 and calls == ['LIST', 'NOTICE', 'NOTICE']
         accepted = CalendarCheck.objects.get(request_url=listing.url, status='SUCCESS')
         validate_document(accepted.document)
         assert env['store'].read(accepted.document.body_id) == _nasdaq_headlines_response()
         assert all(check['url'] != rss_url for check in current)
         assert _unresolved_calendar_check(now)['reason'] == 'CALENDAR_NOTICE_UNRESOLVED'
+        assert any(check['url'].endswith('ETA2026-60') and check['reason'] == 'CALENDAR_SOURCE_IRRELEVANT'
+                   for check in current)
     else:
         assert result['attempted'] == 1 and calls == ['LIST'] and result['failed'] == 1
         assert any(check['url'] == rss_url for check in current)

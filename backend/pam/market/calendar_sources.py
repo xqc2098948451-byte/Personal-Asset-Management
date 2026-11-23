@@ -92,7 +92,7 @@ def parse_document(source_key,url,body,*,at,request=None):
         or source_key=='nasdaq'and (path.lower()=='/rss.aspx' or url==NASDAQ_HEADLINES_RPC)
         or source_key=='cifm'and path.endswith('.xml'))
     if listing:
-        validate_listing(source_key,body,url=url)
+        validate_listing(source_key,body,url=url,at=at)
         return []
     if source_key in('chinamoney','sse','sge'):
         from .calendar_cn import parse_cn
@@ -101,7 +101,7 @@ def parse_document(source_key,url,body,*,at,request=None):
     return parse_us(source_key,url,body,at)
 
 
-def validate_listing(source_key,body,*,url=None):
+def validate_listing(source_key,body,*,url=None,at=None):
     if type(body)is not bytes or not body or len(body)>MAX_DOCUMENT_BYTES:
         raise ValueError('CALENDAR_LIST_SIZE')
     if source_key in('chinamoney','nyse'):
@@ -113,7 +113,7 @@ def validate_listing(source_key,body,*,url=None):
             raise ValueError('CALENDAR_LIST_SHAPE')
     elif source_key == 'nasdaq' and url == NASDAQ_HEADLINES_RPC:
         from .calendar_us import nasdaq_headline_rows
-        nasdaq_headline_rows(body)
+        nasdaq_headline_rows(body, at)
     elif source_key in('nasdaq','cifm'):
         if b'<!DOCTYPE'in body.upper()or b'<!ENTITY'in body.upper():raise ValueError('CALENDAR_LIST_XML')
         try:root=ElementTree.fromstring(body)

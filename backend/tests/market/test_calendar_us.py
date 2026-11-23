@@ -164,6 +164,19 @@ def test_nasdaq_rss_discovery_restricts_destination_and_requires_related_title()
     assert rows == [{'url': NASDAQ_NOTICE_URL, 'kind': 'NOTICE'}]
 
 
+def test_nasdaq_generic_headline_keeps_calendar_change_or_mismatched_original_unresolved():
+    url = 'https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-60'
+    article = ('<div id="HTA2"><div id="NewsHeader">November 5, 2026'
+               '<h2>Equity Trader Alert #2026 - 60 Market Operations Update</h2></div>'
+               '<div id="MainContainer">{}</div></div>')
+    routine = article.format('Reports are now available in a new export format.').encode()
+    change = article.format('The Nasdaq Stock Market will be closed on November 9, 2026.').encode()
+    classifier = api().is_nasdaq_irrelevant_notice
+    assert classifier(url, routine, AT)
+    assert not classifier(url, change, AT)
+    assert not classifier(url.replace('60', '61'), routine, AT)
+
+
 def test_html_script_payload_and_empty_or_oversized_body_never_create_calendars():
     assert api().parse_us('nyse', NYSE_URL, b'<script>' + NYSE.encode() + b'</script>', AT) == []
     assert api().parse_us('nyse', NYSE_URL, b'', AT) == []

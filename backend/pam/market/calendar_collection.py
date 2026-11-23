@@ -134,7 +134,8 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
         if scheduled:
             previous_check = checks.filter(slot_at__lt=slot).order_by('-slot_at', '-checked_at', '-status').first()
             cutover_notice = nasdaq_cutover and (request.url == NASDAQ_HEADLINES_RPC
-                or (discovered and request.source_key == 'nasdaq' and previous_check is None))
+                or (discovered and request.source_key == 'nasdaq' and (previous_check is None
+                    or previous_check.status not in CALENDAR_SUCCESS or slot - previous_check.slot_at >= NOTICE_RECHECK)))
             if not cutover_notice and not _scheduled_request_due(request, slot, previous_check,
                     known is not None, discovered=discovered):
                 if request.kind == 'NOTICE' and previous_check and previous_check.status == 'FAILED':
@@ -172,8 +173,8 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
                     from .calendar_cn import is_irrelevant_cn_notice
                     outside_scope=is_irrelevant_cn_notice(request.source_key,request.url,body,response.fetched_at)
                 elif request.source_key=='nasdaq':
-                    from .calendar_us import is_nasdaq_overnight_launch
-                    outside_scope=is_nasdaq_overnight_launch(request.url,body,response.fetched_at)
+                    from .calendar_us import is_nasdaq_irrelevant_notice
+                    outside_scope=is_nasdaq_irrelevant_notice(request.url,body,response.fetched_at)
                 if outside_scope:irrelevant.add(identity)
             # Only positively identified notices can pass without a dated patch.
             if request.kind!='LIST'and not metadata and not outside_scope and not(request.kind=='NOTICE'and request.source_key=='sge'):

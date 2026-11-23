@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 103,
-      "summary": "纳斯达克改用官方同类公告列表，旧 RSS 失败触发一次补检，随后沿用原时段。",
+      "revision": 104,
+      "summary": "纳斯达克官方公告列表补检一次，随后原时段。近期通用标题补读原文。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -260,8 +260,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 80,
-      "summary": "纳斯达克日历修复调度两波已发布，最终第 162 代归档复核成功。",
+      "revision": 81,
+      "summary": "纳斯达克新列表按原始响应入库，备份回放复验成功凭据。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -315,8 +315,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 50,
-      "summary": "登记纳斯达克官方公告列表替代源和沿用的常规日历依据。",
+      "revision": 51,
+      "summary": "登记纳斯达克替代源及近 14 天的公告原文复核范围。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -568,11 +568,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "f2d12ad5ee1a22a8c77c9f580014bb33a0ee53ee4595eacf74107ce1be3d125e",
+      "backend": "e27264e3c9c80e652fd52c02a5a77fe8734b76d3a77003195e4d25c42732582c",
       "frontend": "3795c1c6b2ba7bb44763a97b320f0bcc2b6ea3237c415d27a28ba97b117d8934",
       "tooling": "cde70fd0c9a68d6911f2a51a3bc480703bbbded17cacc216932c02c44f15d3b5",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "d7bd5a778e054839c12b3488292a5203ef4852d085e3861bcef884f4c409c76f"
+      "references": "0ba95e49b2d80518b557001b88a65af09d81460af230966a557cac0e691894f2"
     }
   }
 }

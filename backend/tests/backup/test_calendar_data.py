@@ -84,6 +84,28 @@ def test_calendar_backup_closure_exists():
     assert set(calendar_api().TABLES) == set(TABLES)
 
 
+@pytest.mark.parametrize('status', ['SUCCESS', 'FAILED'])
+def test_nasdaq_listing_backup_distinguishes_validated_success_from_archived_error(env, status):
+    from pam.market.calendar_contracts import NASDAQ_HEADLINES_RPC, NASDAQ_HEADLINES_REQUEST
+
+    request = dict(method='POST', data=dict(NASDAQ_HEADLINES_REQUEST))
+    body = b'<html>Verification required</html>'
+    document = calendar_store.archive_document('nasdaq', NASDAQ_HEADLINES_RPC, body, AT,
+        env['store'], lambda: None, {'request': request})
+    calendar_store.record_check(slot_at=AT, source_key='nasdaq', url=NASDAQ_HEADLINES_RPC,
+        request_key=digest(request), status=status, checked_at=AT, document=document,
+        reason='CALENDAR_SOURCE_CHECK_FAILED' if status == 'FAILED' else 'CALENDAR_SOURCE_CHECKED',
+        write_guard=lambda: None)
+    env['m'].MarketState.objects.filter(pk=1).update(protection_complete=True, integrity_ok=True, migration_complete=True)
+    tables, personal, _, _, _ = projection(env)
+    contract.validate_semantics(tables, CUTOFF, personal)
+    if status == 'SUCCESS':
+        with pytest.raises(RestoreInvalid, match='Calendar original cannot replay'):
+            contract.validate_body_provenance(tables, env['store'].read, CUTOFF)
+    else:
+        contract.validate_body_provenance(tables, env['store'].read, CUTOFF)
+
+
 def test_history_failed_originals_and_pins_are_projected_with_archive_local_replay(env, monkeypatch):
     originals = seed(env, monkeypatch)
     tables, personal, _, _, _ = projection(env)

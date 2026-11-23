@@ -49,10 +49,12 @@ def _metadata_hash(source_key, url, body_hash, metadata, request=None):
 
 def _validate_request(source_key, url, headers):
     request = headers.get('request')
+    if source_key == 'nasdaq' and url == NASDAQ_HEADLINES_RPC:
+        if request != dict(method='POST', data=NASDAQ_HEADLINES_REQUEST):
+            raise ValueError('CALENDAR_REQUEST_METADATA')
+        return
     if request is not None and request['method'] == 'POST':
         data = request['data']
-        if source_key == 'nasdaq' and url == NASDAQ_HEADLINES_RPC and data == NASDAQ_HEADLINES_REQUEST:
-            return
         if (source_key != 'chinamoney' or url != 'https://www.chinamoney.com.cn/ags/ms/cm-s-notice-query/contents'
                 or set(data) != {'channelId', 'pageSize', 'pageNo'}
                 or data['channelId'] not in ('2860', '2497', '2839')
