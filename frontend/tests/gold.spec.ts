@@ -18,6 +18,31 @@ test('WU034 gold fields, NAV unavailable states, focus and responsive tables', a
   expect(errors).toEqual([])
 })
 
+test('gold DCA offers visible filters alongside its add action', async ({ page }) => {
+  const gold = clone(wire.assets.gold)
+  const plan = { ...wire.assets.equity.data.dca_plans[0]!, holding_id: gold.data.funds[0]!.holding_id,
+    fund_code: gold.data.funds[0]!.asset_code, frequency_kind: 'MONTHLY' }
+  Object.assign(gold.data, { dca_plans: [plan] })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await installReads(page, { '/api/v1/gold/': gold }); await page.goto('/gold')
+  await page.getByRole('tab', { name: '定投计划' }).click()
+  const frequency = page.getByRole('group', { name: '定投频率筛选' })
+  await expect(frequency).toBeVisible()
+  await expect(page.getByRole('group', { name: '定投渠道筛选' })).toBeVisible()
+  await expect(page.getByText('筛选定投计划', { exact: true })).toHaveCount(0)
+  await frequency.getByRole('button', { name: '每日（自然日）', exact: true }).click()
+  await expect(page.getByText('暂无符合筛选的定投计划。', { exact: true })).toBeVisible()
+  await frequency.getByRole('button', { name: '每月', exact: true }).click()
+  await expect(page.getByLabel('当前定投计划').getByRole('cell', { name: '每月', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '添加定投', exact: false }).click()
+  const add = page.getByRole('dialog', { name: '黄金 · 添加定投' })
+  await expect(add).toBeVisible()
+  await expect(add.getByRole('heading', { name: '黄金 · 添加定投', exact: true })).toHaveCount(0)
+  await add.getByRole('button', { name: 'Close this dialog' }).click()
+  await expect(add).toHaveCount(0)
+  await assertViewport(page, 390)
+})
+
 test('WU034 stale NAV keeps its source date off the holding page without repeated risk analysis', async ({ page }, info) => {
   const gold = clone(wire.assets.gold), risk = clone(wire.assets.risk)
   gold.data.data_status = 'STALE'; Object.assign(gold.data.funds[0]!.nav, { value: '2.55', as_of_date: '2026-09-01', reason: null })

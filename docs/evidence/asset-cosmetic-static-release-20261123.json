@@ -1,0 +1,95 @@
+{
+  "checked_at": "2026-11-23T16:56:19+08:00",
+  "source": "e896300363fdb39ce974c8de3323cf0844583830",
+  "previous_frontend_source": "76c95981464d39359c4728b93c2e524bf50da856",
+  "integration_base": "bae7c9e610ff47f9bbba1d99e14e015863fd99b6",
+  "plan_sha256": "c5dca5370c9ac8123179d98b4569c3f01b5bdc92f71faa3d28803a92ecb62acf",
+  "stage_sha256": "8301ca01b68f598a72e719d5f8e23ad647071027c8d64e1e6c86d7e18e9aa72d",
+  "static_release": "ui-quality-8fcb69681303960d",
+  "previous_static_release": "ui-quality-ec44cc42c72feb48",
+  "static_members": 39,
+  "changed_assets": {
+    "assets/index-CAxQPAuw.js": {
+      "sha256": "08e145ff5777e1426f9729b4bd933f79b080e14d93ca4be876e1c1b990298c1d",
+      "size": 2718069
+    },
+    "assets/index-CnOAiwWI.css": {
+      "sha256": "b29f4a5e4dc437bd6f79f69d6a7ede61b47196276727f72ee5429ce0ada76a8a",
+      "size": 456118
+    },
+    "index.html": {
+      "sha256": "5807eb88d09d8a264b092454fdace4ec4206415b9e689cf91944d0bc663c5288",
+      "size": 424
+    }
+  },
+  "backend_role_manifests": {
+    "backup": "7be145ce65333a37b65330b09a6b3824510d4d3266a7c8ed6d24cbc21769a2d7",
+    "backup_dependency": "a092d2c2b0948b9a62181f745d6484ad1f06a6a194eda83fbee0ac46ddd9c48e",
+    "backup_finish": "f32474013ca9c32f6063aac389bd592d9e74aacbb43123fddab92fa9d637c250",
+    "display_snapshots": "85e07f7a8574acff5c3af9a712c282e3b025876e7b7274cec9006c0bf588c84e",
+    "intraday_reference": "31b105f8c6b47a9b0ebed58a1ea81c093df06d0df26ac64b53430c18ec2f5799",
+    "monitor": "4eb24d468cbb671ad101590f23219c87b7fb57e088a85d62d5517e6face4ccb1",
+    "scheduler": "f43fff26bcd01fad4eeee2a59fbf355b4ef97fd7aa57fa8a4fb44d7f9fb98921",
+    "web": "713121a283fad8cb7574cd5510058b78bc57f35cb2cd552f1ab5edf784f5c499"
+  },
+  "scheduler_generation": 164,
+  "next_backup": "Tue 2026-11-24 03:10:00 CST",
+  "allowed_configuration_changes": [
+    "Caddyfile"
+  ],
+  "protection": {
+    "PG_COLLECTION_PAUSED": false,
+    "STOP_REQUESTED": false,
+    "TRIAL_SCHEDULER_HOLD": false,
+    "TRIAL_STORAGE_HOLD": false
+  },
+  "checks": {
+    "exact_package_chromium": 4,
+    "isolated_data": true,
+    "public": {
+      "alive": 200,
+      "anonymous_system_health": 403,
+      "assets": {
+        "/assets/index-CAxQPAuw.js": {
+          "status": 200,
+          "sha256": "08e145ff5777e1426f9729b4bd933f79b080e14d93ca4be876e1c1b990298c1d",
+          "size": 2718069
+        },
+        "/assets/index-CnOAiwWI.css": {
+          "status": 200,
+          "sha256": "b29f4a5e4dc437bd6f79f69d6a7ede61b47196276727f72ee5429ce0ada76a8a",
+          "size": 456118
+        },
+        "/overview": {
+          "status": 200,
+          "sha256": "5807eb88d09d8a264b092454fdace4ec4206415b9e689cf91944d0bc663c5288",
+          "size": 424
+        },
+        "/equity": {
+          "status": 200,
+          "sha256": "5807eb88d09d8a264b092454fdace4ec4206415b9e689cf91944d0bc663c5288",
+          "size": 424
+        },
+        "/bonds": {
+          "status": 200,
+          "sha256": "5807eb88d09d8a264b092454fdace4ec4206415b9e689cf91944d0bc663c5288",
+          "size": 424
+        },
+        "/gold": {
+          "status": 200,
+          "sha256": "5807eb88d09d8a264b092454fdace4ec4206415b9e689cf91944d0bc663c5288",
+          "size": 424
+        },
+        "/cash": {
+          "status": 200,
+          "sha256": "5807eb88d09d8a264b092454fdace4ec4206415b9e689cf91944d0bc663c5288",
+          "size": 424
+        }
+      },
+      "checked_at": "2026-11-23T16:56:19+08:00"
+    },
+    "apply_receipt_sha256": "4139ab688f57f6bfbf78a818837df95f3624f1b8fefd9f708113e6af9b4ab02b",
+    "independent_inventory_sha256": "87e31388f318ade7dcf711a689e28701891b65e84d26c6c9ed9fe9caf99034b7",
+    "targeted_vitest": 19
+  }
+}
