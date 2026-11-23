@@ -110,6 +110,10 @@ def test_bond_disallows_dca_and_archive_uses_explicit_module(strategy_browser):
     wrong = deepcopy(value)
     wrong["module"] = "gold"
     assert preview(strategy_browser, wrong, bases, route=route+"preview/").status_code == 404
+    blocked = preview(strategy_browser, value, bases, route=route+"preview/")
+    assert blocked.status_code == 409 and blocked.json()['code'] == 'HOLDING_NOT_CLEARED'
+    clear, _ = accept(strategy_browser, revise(first, quantity=direct("0"), cost="0")[0], bases, key="clear")
+    _, bases = revise(clear)
     binding = preview(strategy_browser, value, bases, route=route+"preview/").json()["data"]
     body = commit_body(binding)
     body["challenge"] = None
@@ -163,7 +167,7 @@ def test_multiple_creates_in_one_confirmation_duplicate_identity_and_sparse_carr
 def test_archive_honors_module_with_colliding_fund_and_bond_uuid(strategy_browser):
     from pam.accounts.models import Holding, BondHolding
     fund = fund_candidate("gold", dca=False)
-    bond = candidate()
+    bond = candidate(quantity=direct("0"), cost="0")
     identity = bond["changes"][0]["holding_id"]
     fund["changes"][0]["holding_id"] = identity
     original_fund, _ = accept(strategy_browser, fund, key="fund")

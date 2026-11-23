@@ -64,7 +64,7 @@ def account_at(owner_id, end, captured_at):
                 raise ValueError('HISTORICAL_ACCOUNT_OWNER_MISMATCH')
             if model is HoldingRevision and row.operation == 'ARCHIVE':
                 archived_holdings.add(entity.pk)
-            if model is DCAPlanRevision and entity.holding_id in archived_holdings:
+            if model is DCAPlanRevision and (row.removed or entity.holding_id in archived_holdings):
                 # WU021 excludes a retired holding's DCA. Use the selected
                 # historical revision, never the identity's current archived_at.
                 continue

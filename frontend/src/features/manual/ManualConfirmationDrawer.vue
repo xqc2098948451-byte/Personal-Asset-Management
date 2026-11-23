@@ -27,12 +27,16 @@ const state = computed(() => session.value?.state)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
 const datedId = computed(() => (props.module === 'gold' || props.module === 'equity') && props.initialAction?.kind === 'holding-edit'
   ? props.initialAction.holdingId : null)
+const removePlan = computed(() => {
+  const action = props.initialAction
+  return action?.kind === 'dca-remove' ? state.value?.context?.dca_plans?.find(plan => plan.plan_id === action.planId) : undefined
+})
+const cashEntry = computed(() => props.module === 'cash' && props.initialAction?.kind === 'holding-add')
 const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
-  || (props.module === 'bond' && props.initialAction.kind === 'holding-add')))
+  || cashEntry.value || (props.module === 'bond' && props.initialAction.kind === 'holding-add')) || !!props.archiveHoldingId)
 const closeOnlyHeader = computed(() => {
   const kind = props.initialAction?.kind
-  return !!kind && (props.module === 'equity' || props.module === 'gold'
-    || (props.module === 'cash' && kind === 'holding-add')
+  return !!kind && kind !== 'dca-remove' && (props.module === 'equity' || props.module === 'gold' || cashEntry.value
     || (props.module === 'bond' && (kind === 'holding-add' || kind === 'holding-edit')))
 })
 const basis = ref<string | null>(null)
@@ -81,7 +85,7 @@ watch(() => state.value?.draft.dca_changes[0]?.holding_id, draftId => {
   selectedDcaHolding.value = draftId ?? ''
 })
 const titles = { equity: '股票', gold: '黄金', bond: '债券', cash: '现金' }
-const actionTitles = { 'holding-add': '添加持仓', 'holding-edit': '修改持仓', 'dca-add': '添加定投', 'dca-edit': '修改定投' }
+const actionTitles = { 'holding-add': '添加持仓', 'holding-edit': '修改持仓', 'dca-add': '添加定投', 'dca-edit': '修改定投', 'dca-remove': '删除定投计划' }
 function pendingButtonLabel(operation: PendingManualOperation): string {
   return operation.kind === 'archive' ? '返回归档操作查询结果' : operation.kind === 'confirmation'
     ? '返回人工确认操作查询结果' : `返回${actionTitles[operation.kind]}操作查询结果`
@@ -95,6 +99,8 @@ const dcaTargetUnavailable = computed(() => props.initialAction?.kind === 'dca-a
   !eligibleDcaHoldings.value.some(row => row.holding_id === state.value?.draft.dca_changes[0]?.holding_id))
 const focusedDraftAvailable = computed(() => {
   const action = props.initialAction, value = state.value
+  if (props.archiveHoldingId) return !!value?.context?.base_revisions[props.archiveHoldingId]
+    && current.value.some(row => rowId(row) === props.archiveHoldingId && !row.archived)
   if (!action) return true
   if (!value?.context || value.phase === 'conflict') return false
   if (action.kind === 'holding-add') return value.draft.changes.length === 1 && value.draft.changes[0]?.operation === 'CREATE'
@@ -106,6 +112,8 @@ const focusedDraftAvailable = computed(() => {
         eligibleDcaHoldings.value.some(row => row.holding_id === selectedDcaHolding.value)
       : !!value.draft.dca_changes[0].fund_code && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(value.draft.dca_changes[0].fund_code) &&
         !value.context.dca_plans?.some(plan => plan.fund_code === value.draft.dca_changes[0]?.fund_code))
+  if (action.kind === 'dca-remove') return value.draft.dca_changes[0]?.operation === 'REMOVE'
+    && !!removePlan.value && !!value.context.base_revisions[action.planId]
   if (!('holdingId' in action)) return false
   return value.draft.dca_changes.length === 1 && value.draft.dca_changes[0]?.operation === 'REVISE' &&
     dcaIdentity(value.draft.dca_changes[0]) === action.holdingId &&
@@ -126,6 +134,9 @@ function applyAction(target: ManualSession, action: ManualAction) {
   else if (action.kind === 'dca-edit') {
     if (!target.state.context?.dca_plans?.some(plan => (plan.holding_id ?? plan.plan_id) === action.holdingId)) throw new Error('Plan is unavailable')
     target.selectDca(action.holdingId)
+  } else if (action.kind === 'dca-remove') {
+    if (!target.state.context?.dca_plans?.some(plan => plan.plan_id === action.planId)) throw new Error('Plan is unavailable')
+    target.edit(draft => { draft.dca_changes = [{ operation: 'REMOVE', plan_id: action.planId }] })
   }
 }
 function changeDcaHolding(event: Event) {
@@ -167,7 +178,7 @@ watch(() => [props.modelValue, props.module, props.period, props.archiveHoldingI
   if (!open) return
   blockedAction.value = false
   const action = props.initialAction
-  const draftScope = action ? `${action.kind}:${'holdingId' in action ? action.holdingId : 'new'}` : undefined
+  const draftScope = action ? `${action.kind}:${'planId' in action ? action.planId : 'holdingId' in action ? action.holdingId : 'new'}` : undefined
   const next = new ManualSession(props.transport, { module: props.module, period: props.period,
     asOf: props.asOf ?? today(), archiveHoldingId: props.archiveHoldingId, draftScope })
   session.value = next; await next.load()
@@ -188,7 +199,7 @@ watch(() => state.value?.saved?.id, id => {
   emit('saved', id)
 })
 function rowId(row: Fact) { return row.holding_id ?? row.position_id ?? '' }
-function rowTitle(row: Fact) { return String(row.fund_code ?? row.bond_code ?? cashNames[row.cash_kind as CashKind] ?? rowId(row)) }
+function rowTitle(row: Fact) { return String(row.fund_code ?? row.bond_code ?? row.storage_label ?? cashNames[row.cash_kind as CashKind] ?? rowId(row)) }
 const drawerTitle = computed(() => {
   const action = props.initialAction
   if (datedId.value) return `${titles[props.module]} · 校对持仓`
@@ -197,8 +208,10 @@ const drawerTitle = computed(() => {
     const name = row ? cashNames[row.cash_kind as CashKind] : undefined
     return `现金 · 修改${name ?? '现金明细'}`
   }
-  const title = props.module === 'cash' && action?.kind === 'holding-add' ? '添加现金明细'
-    : action ? actionTitles[action.kind] : props.archiveHoldingId ? '归档确认' : '人工确认'
+  if (cashEntry.value) return '添加现金账户'
+  if (props.archiveHoldingId) return props.module === 'cash' ? '删除现金账户' : '删除已清仓持仓'
+  if (action?.kind === 'dca-remove') return '删除定投计划'
+  const title = action ? actionTitles[action.kind] : '人工确认'
   return `${titles[props.module]} · ${title}`
 })
 const labels = computed<Record<string, string>>(() => {
@@ -207,7 +220,7 @@ const labels = computed<Record<string, string>>(() => {
     result[identity(change)] = 'fund_code' in change ? change.fund_code || '新增基金' : 'bond_code' in change
       ? change.bond_code || '新增债券' : 'cash_kind' in change && change.cash_kind ? cashNames[change.cash_kind] : '新增事实'
   }
-  for (const plan of state.value?.context?.dca_plans ?? []) if (!plan.holding_id) result[plan.plan_id] = plan.fund_code
+  for (const plan of state.value?.context?.dca_plans ?? []) result[plan.plan_id] = plan.fund_code
   for (const plan of state.value?.draft.dca_changes ?? []) if (plan.plan_id && plan.operation === 'CREATE') result[plan.plan_id] = plan.fund_code || '新增基金'
   return result
 })
@@ -231,7 +244,7 @@ const conflictSummary = computed<ChangeSummary>(() => {
       new: draft ? { ...economic(draft), as_of_date: state.value.draft.as_of } : {} })
   }
   const dca = state.value.draft.dca_changes.map(plan => ({ holding_id: plan.holding_id, plan_id: plan.plan_id, operation: plan.operation,
-    old: state.value!.latestContext!.dca_plans?.find(row => (row.holding_id ?? row.plan_id) === dcaIdentity(plan)) ?? null,
+    old: state.value!.latestContext!.dca_plans?.find(row => (plan.plan_id ? row.plan_id : row.holding_id) === dcaIdentity(plan)) ?? null,
     new: { ...plan } as Record<string, unknown> }))
   for (const carry of state.value.draft.carry_forward) {
     if (!('include_dca' in carry) || !carry.include_dca) continue
@@ -258,12 +271,12 @@ function dcaCode(plan: DcaChange): string {
     :size="compactEntry ? 'min(490px, 100vw)' : 'min(860px, 100vw)'" :class="{ 'compact-entry-drawer': compactEntry, 'manual-drawer-close-only': closeOnlyHeader }" :close-on-click-modal="false" :close-on-press-escape="!state?.busy"
     @close="emit('update:modelValue', false)" class="manual-drawer">
     <div v-if="state && session" class="manual-form-panel">
-      <p v-if="!initialAction" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
-      <label v-if="showPeriodSelector && !archiveHoldingId && (!compactEntry || state.saved)" class="manual-date">确认月份
+      <p v-if="!initialAction && !archiveHoldingId" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
+      <label v-if="showPeriodSelector && !archiveHoldingId && (!compactEntry || (state.saved && !cashEntry))" class="manual-date">确认月份
         <input :value="period" type="month" aria-label="确认月份" :disabled="locked" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
       </label>
-      <p v-if="!initialAction">上次确认：{{ lastConfirmation?.confirmed_at ?? '尚无记录' }}；事实截至：{{ lastConfirmation?.as_of_date ?? '尚无记录' }}。</p>
-      <details v-if="!initialAction"><summary>上月（{{ state.context?.previous_period ?? '尚无记录' }}）已确认值</summary>
+      <p v-if="!initialAction && !archiveHoldingId">上次确认：{{ lastConfirmation?.confirmed_at ?? '尚无记录' }}；事实截至：{{ lastConfirmation?.as_of_date ?? '尚无记录' }}。</p>
+      <details v-if="!initialAction && !archiveHoldingId"><summary>上月（{{ state.context?.previous_period ?? '尚无记录' }}）已确认值</summary>
         <p v-if="!state.context?.previous_period_facts.length">尚无上月确认记录。</p>
         <ul><li v-for="row in state.context?.previous_period_facts" :key="rowId(row)">{{ rowTitle(row) }} · {{ amount(balance(row)) }} · 截至 {{ row.as_of_date }}</li></ul>
       </details>
@@ -271,14 +284,15 @@ function dcaCode(plan: DcaChange): string {
       <button v-if="blockedAction && session.otherPendingOperation" type="button" :disabled="state.busy"
         @click="emit('resume-pending', session.otherPendingOperation!)">{{ pendingButtonLabel(session.otherPendingOperation) }}</button>
       <button v-if="blockedAction" type="button" :disabled="state.busy" @click="retryBlockedAction">重新读取当前操作</button>
-      <p v-if="(initialAction?.kind === 'holding-edit' || initialAction?.kind === 'dca-edit') && state.phase === 'editing' &&
+      <p v-if="(archiveHoldingId || initialAction?.kind === 'holding-edit' || initialAction?.kind === 'dca-edit' || initialAction?.kind === 'dca-remove') && state.phase === 'editing' &&
         state.context && !focusedDraftAvailable && !state.message && !session.hasOtherPending" class="manual-message" role="alert">
         所选记录已变化，请刷新页面后重新操作。
       </p>
       <p v-if="state.saved">本次确认：{{ state.saved.confirmed_at }}；事实截至 {{ state.saved.as_of_date }}。</p>
       <form v-if="!state.saved" @submit.prevent="prepare">
-        <fieldset :disabled="locked"><legend v-if="!initialAction">本次 {{ period }} 确认</legend>
-          <div :class="{ 'entry-dates': compactEntry }">
+        <fieldset :disabled="locked"><legend v-if="!initialAction && !archiveHoldingId">本次 {{ period }} 确认</legend>
+          <p v-if="cashEntry" class="manual-note">余额日期 {{ state.draft.as_of }}</p>
+          <div v-else-if="!archiveHoldingId && initialAction?.kind !== 'dca-remove'" :class="{ 'entry-dates': compactEntry }">
             <label v-if="compactEntry && showPeriodSelector" class="manual-date">确认月份
               <input :value="period" type="month" aria-label="确认月份" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
             </label>
@@ -286,7 +300,14 @@ function dcaCode(plan: DcaChange): string {
               <input :value="state.draft.as_of" type="date" :aria-label="datedId ? '校对日期' : '本模块事实截至日期'" required @input="changeDate">
             </label>
           </div>
-          <p v-if="archiveHoldingId" class="manual-message">归档将保留历史事实，并停用该持仓的当前定投计划；不产生卖出成交或现金收入。</p>
+          <template v-if="archiveHoldingId">
+            <p v-if="labels[archiveHoldingId]">{{ labels[archiveHoldingId] }}</p>
+            <p class="manual-note">{{ module === 'cash' ? '归档零余额账户，保留账本和历史校对。' : '归档清仓持仓，保留历史持仓和成交。' }}</p>
+          </template>
+          <template v-else-if="initialAction?.kind === 'dca-remove'">
+            <p>{{ removePlan?.fund_code }}</p>
+            <p class="manual-note">删除后停止未来定投安排，已记录的扣款和待核验申请可继续处理。</p>
+          </template>
           <template v-else>
             <div v-if="initialAction?.kind === 'dca-add'" class="manual-dca-select">
               <label class="manual-date">基金来源
@@ -322,14 +343,14 @@ function dcaCode(plan: DcaChange): string {
               <h3 v-if="initialAction?.kind === 'holding-edit'">{{ labels[identity(change)] }}</h3>
               <h3 v-else-if="!initialAction">未保存草稿 · {{ change.operation === 'CREATE' ? '新增' : '修订' }}</h3>
               <button v-if="module === 'bond' && state.entryInputs[identity(change)]?.kind === 'BOND_TOPUP'" type="button" @click="session.selectCurrent(identity(change))">补录历史批次 / 余额纠错</button>
-              <ManualFactFields :as-of="state.draft.as_of" :change="change" :module="module" :cash-kind="kind(identity(change))" :show-transit="initialAction?.kind !== 'holding-edit'"
+              <ManualFactFields :as-of="state.draft.as_of" :change="change" :module="module" :cash-entry="cashEntry" :cash-kind="kind(identity(change))" :show-transit="initialAction?.kind !== 'holding-edit'"
                 :entry="state.entryInputs[identity(change)]" :show-errors="state.entryValidationAttempted" @edited="session.changed()" />
               <button v-if="!initialAction && (module === 'equity' || module === 'gold')" type="button" @click="session.selectDca(identity(change))">编辑定投计划</button>
               <button v-if="!initialAction" type="button" @click="session.remove(identity(change))">移出本次草稿</button>
             </section>
-            <section v-for="plan in state.draft.dca_changes" :key="dcaIdentity(plan)" class="manual-draft-card manual-fields">
+            <section v-for="plan in state.draft.dca_changes.filter(plan => plan.operation !== 'REMOVE')" :key="dcaIdentity(plan)" class="manual-draft-card manual-fields">
               <h3 v-if="plan.operation === 'REVISE' || plan.holding_id">{{ labels[dcaIdentity(plan)] }}<template v-if="!initialAction"> · 当前定投计划 · 未保存</template></h3>
-              <p v-if="!initialAction" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
+              <p v-if="!initialAction && !archiveHoldingId" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
               <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input v-model.trim="plan.fund_code" aria-label="定投基金代码" maxlength="32" required @input="plan.fund_code = plan.fund_code.toUpperCase(); session.changed()"></label>
               <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed()"></label>
               <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" inputmode="decimal" required @input="session.changed()"></label>

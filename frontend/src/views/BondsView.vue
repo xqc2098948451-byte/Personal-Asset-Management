@@ -118,7 +118,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
   <section class="common-card"><div class="entry-toolbar"><label class="bond-holding-filter"><small>{{ visibleHoldings.length }} 只债券</small>
     <select v-model="holdingType" aria-label="持仓债券类型"><option value="ALL">全部类型</option><option v-for="t in bondTypes" :key="t.value" :value="t.value">{{ t.name }}</option><option v-if="data.holdings.some(r=>!r.bond_type)" value="UNKNOWN">类型待核验</option></select>
   </label><button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
-   <BondHoldingsTable :rows="visibleHoldings" @edit="manual?.editHolding($event)"/>
+   <BondHoldingsTable :rows="visibleHoldings" @edit="manual?.editHolding($event)" @archive="manual?.archive($event)" @close-position="manual?.closePosition($event)"/>
   </section>
  </div>
  <section v-show="tab==='cashflows'" class="common-card" role="tabpanel" aria-label="现金流"><ResourceFeedback :busy="flow.busy.value" :error="data.flowProblem" :has-value="!!data.flows" :received-at="flow.receivedAt.value" @retry="flow.refresh" /><p v-if="!flow.busy.value && (!data.flows||data.flows.coverage!=='FULL')" class="read-error">部分持仓合同资料不足，以下计划不代表完整组合。</p>

@@ -2,7 +2,7 @@
 import type { PurchaseTerms } from '../fund-fees/contracts'
 export type ManualModule = 'equity' | 'gold' | 'bond' | 'cash'
 export type ManualAction = { kind: 'holding-add' | 'dca-add' } |
-  { kind: 'holding-edit' | 'dca-edit'; holdingId: string }
+  { kind: 'holding-edit' | 'dca-edit'; holdingId: string } | { kind: 'dca-remove'; planId: string }
 export type EquityBucket = 'sp500' | 'nasdaq100' | 'china_low_vol_dividend'
 export type CashKind = 'EMERGENCY' | 'INVESTMENT' | 'PENDING_ALLOCATION' | 'FIXED_EXPENSE'
 export type ExactValue = { value: string; unit: 'CNY' | 'fund_units' | 'bond_units'; scale: 2 | 6 }
@@ -21,13 +21,14 @@ export type BondChange = { operation: 'CREATE' | 'REVISE'; holding_id: string; q
   total_cost: ExactValue; bond_code?: string; purchase_lots?: BondPurchaseLot[] | null }
 export type CashChange = { operation: 'CREATE' | 'REVISE'; position_id: string; amount: ExactValue;
   currency: 'CNY'; intended_asset: IntendedAsset; cash_kind?: CashKind; storage_label?: string | null; planned_use?: string | null }
-export type ArchiveChange = { operation: 'ARCHIVE'; holding_id: string }
+export type ArchiveChange = { operation: 'ARCHIVE' } & ({ holding_id: string } | { position_id: string })
 export type ManualChange = FundChange | BondChange | CashChange | ArchiveChange
 type DcaFields = { amount: ExactValue; purchase_terms?: PurchaseTerms; frequency: { schema_version: 1; kind: 'DAILY' | 'WORKDAY' | 'WEEKLY' | 'MONTHLY' };
   active: boolean; effective_date: string }
-export type DcaChange = DcaFields & ({ operation: 'CREATE' | 'REVISE'; holding_id: string; plan_id?: never; fund_code?: never } |
+export type DcaEdit = DcaFields & ({ operation: 'CREATE' | 'REVISE'; holding_id: string; plan_id?: never; fund_code?: never } |
   { operation: 'CREATE'; plan_id: string; fund_code: string; holding_id?: never } |
   { operation: 'REVISE'; plan_id: string; holding_id?: never; fund_code?: never })
+export type DcaChange = DcaEdit | ({ operation: 'REMOVE'; plan_id: string; holding_id?: never; fund_code?: never } & Partial<Record<keyof DcaFields, never>>)
 export function dcaIdentity(value: DcaChange): string { return value.plan_id ?? value.holding_id }
 export type CarrySelection = { holding_id: string; confirmation_id: string; include_dca: boolean } |
   { position_id: string; confirmation_id: string }
@@ -42,9 +43,10 @@ export interface ConfirmationRecord {
   preview_id: string; content_hash: string; published_generation: number
 }
 export type BaseRevisions = Record<string, { holding_revision: string | null; dca_revision: string | null } | { cash_revision: string }>
+type PlanFact = Record<string, unknown> & { plan_id: string; holding_id: string | null; fund_code: string; module: string }
 export interface ManualContext {
   schema_version: 1; module: ManualModule; period: string; data_generation: number;
-  holdings?: Fact[]; cash_positions?: Fact[]; dca_plans?: Array<Record<string, unknown> & { plan_id: string; holding_id: string | null; fund_code: string; module: string }>;
+  holdings?: Fact[]; cash_positions?: Fact[]; dca_plans?: PlanFact[]; removed_dca_plans?: PlanFact[];
   base_revisions: BaseRevisions; last_confirmation: ConfirmationRecord | null; previous_period: string;
   previous_period_facts: Fact[]; carry_forward_candidates: Array<Record<string, unknown> & {
     confirmation_id: string; holding_id?: string; position_id?: string; include_dca_available?: boolean }>

@@ -1,8 +1,20 @@
 import { mount,flushPromises } from '@vue/test-utils'
 import { expect,it,vi } from 'vitest'
-import { draftMemory,unresolvedMutations } from '../../api/client'
-import { newState } from '../finance/contracts'
+import { ApiError,draftMemory,unresolvedMutations } from '../../api/client'
+import { expenseItem,newState } from '../finance/contracts'
 import ExpenseBudgetEditor from './ExpenseBudgetEditor.vue'
+
+const date='2026-11-19', month='2026-11'
+type ExpenseItem=ReturnType<typeof expenseItem>
+const old: ExpenseItem={id:'old',name:'合成旧项目',amount_minor:801,expense_event_ids:['expense-1'],
+  calibration_event_id:'check-1',calibrated_paid_minor:100}
+const other={...old,id:'other',name:'合成其他项目',amount_minor:302,expense_event_ids:['expense-2'],
+  calibration_event_id:null,calibrated_paid_minor:0}
+const evidence=[{id:'expense-1',kind:'EXPENSE',date,label:'合成旧项目',amount_minor:50},
+  {id:'expense-2',kind:'EXPENSE',date,label:'合成其他项目',amount_minor:20},
+  {id:'check-1',kind:'BALANCE_CHECK',date,label:null,amount_minor:1000}]
+const version=(items: ExpenseItem[], id='baseline', data_generation=3)=>({business_date:date,data_generation,
+  data:{id,payload:{...newState(date),salary_minor:12345,expense_budget:{month,items}}},expense_evidence:evidence})
 
 it('retains salary and retries the exact monthly budget including selected paid evidence',async()=>{
   draftMemory.clear();unresolvedMutations.clear()
@@ -28,17 +40,94 @@ it('retains salary and retries the exact monthly budget including selected paid 
   w.unmount()
 })
 
-it('loads the current budget for editing and appends a new blank only when adding', async () => {
-  const date='2026-11-19', original={id:'old',name:'合成旧项目',amount_minor:801,expense_event_ids:[],calibration_event_id:null,calibrated_paid_minor:0}
-  const payload={...newState(date),expense_budget:{month:date.slice(0,7),items:[original]}}
-  const request=vi.fn().mockResolvedValue({business_date:date,data_generation:3,data:{id:'baseline',payload},expense_evidence:[]})
+it('edits only the selected project and keeps other items and paid evidence intact', async () => {
+  const request=vi.fn().mockResolvedValueOnce(version([old,other]))
   const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
-  await w.vm.edit();await flushPromises()
+  await w.vm.edit(month, { name: old.name, amount_minor: old.amount_minor });await flushPromises()
   expect(w.findAll('input[maxlength]').map(i=>(i.element as HTMLInputElement).value)).toEqual(['合成旧项目'])
-  await w.findAll('button').find(b=>b.text()==='取消')!.trigger('click')
-  await w.findAll('button').find(b=>b.text()==='＋ 添加支出')!.trigger('click');await flushPromises()
-  expect(w.findAll('input[maxlength]').map(i=>(i.element as HTMLInputElement).value)).toEqual(['合成旧项目',''])
-  expect(request.mock.calls.every(call=>call.length===1)).toBe(true)
+  await w.get('input[maxlength]').setValue('改名后的项目')
+  await w.get('input[inputmode="decimal"]').setValue('9.01')
+  request.mockImplementationOnce((_path, options) => Promise.resolve({ data: { payload: options.body.payload } }))
+  await w.get('form').trigger('submit');await flushPromises()
+  expect(request.mock.calls[1]![1].body.payload.expense_budget.items).toEqual([
+    {...old,name:'改名后的项目',amount_minor:901},other,
+  ])
+  expect(w.emitted('saved')).toHaveLength(1)
+  w.unmount()
+})
+
+it('shows only the new item when adding and preserves the existing items', async () => {
+  const request=vi.fn().mockResolvedValueOnce(version([old,other]))
+  const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
+  await w.get('button').trigger('click');await flushPromises()
+  expect(w.findAll('input[maxlength]').map(i=>(i.element as HTMLInputElement).value)).toEqual([''])
+  await w.get('input[maxlength]').setValue('新项目')
+  await w.get('input[inputmode="decimal"]').setValue('7.00')
+  request.mockImplementationOnce((_path, options) => Promise.resolve({ data: { payload: options.body.payload } }))
+  await w.get('form').trigger('submit');await flushPromises()
+  expect(request.mock.calls[1]![1].body.payload.expense_budget.items).toEqual([
+    old,other,expect.objectContaining({name:'新项目',amount_minor:700,expense_event_ids:[]}),
+  ])
+  w.unmount()
+})
+
+it('only deletes the selected project after explicit confirmation', async () => {
+  const request=vi.fn().mockResolvedValueOnce(version([old,other]))
+  const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
+  await w.vm.remove(month, { name: old.name, amount_minor: old.amount_minor });await flushPromises()
+  expect(w.findAll('input[maxlength]')).toHaveLength(0)
+  expect(w.get('dialog').text()).toContain(old.name)
+  expect(request.mock.calls).toEqual([['/api/v1/finance/state/']])
+  request.mockImplementationOnce((_path, options) => Promise.resolve({ data: { payload: options.body.payload } }))
+  await w.get('form').trigger('submit');await flushPromises()
+  expect(request.mock.calls[1]![1].body.payload.expense_budget.items).toEqual([other])
+  w.unmount()
+})
+
+it.each([{ label: 'changed', items: [{...old,amount_minor:900}] }, { label: 'ambiguous', items: [old,{...old,id:'duplicate'}] }])('refuses the $label published identity', async ({ items }) => {
+  const request=vi.fn().mockResolvedValueOnce(version(items))
+  const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
+  await w.vm.edit(month, { name: old.name, amount_minor: old.amount_minor });await flushPromises()
+  expect(w.text()).toContain('无法唯一匹配')
+  expect(w.get('button[type=submit]').attributes('disabled')).toBeDefined()
+  await w.get('form').trigger('submit')
+  expect(request.mock.calls).toEqual([['/api/v1/finance/state/']])
+  w.unmount()
+})
+
+it('discards the conflicted draft and refreshes against the latest budget', async () => {
+  const request=vi.fn().mockResolvedValueOnce(version([old,other]))
+  const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
+  await w.vm.edit(month, { name: old.name, amount_minor: old.amount_minor });await flushPromises()
+  await w.get('input[maxlength]').setValue('过期草稿')
+  request.mockRejectedValueOnce(new ApiError(409,'STALE_FINANCIAL_REVISION'))
+  await w.get('form').trigger('submit');await flushPromises()
+  expect(w.get('button[type=submit]').attributes('disabled')).toBeDefined()
+  const updated={...other,amount_minor:500}
+  request.mockResolvedValueOnce(version([old,updated], 'new-baseline', 4))
+  await w.findAll('button').find(b=>b.text()==='刷新基线')!.trigger('click');await flushPromises()
+  expect((w.get('input[maxlength]').element as HTMLInputElement).value).toBe(old.name)
+  await w.get('input[maxlength]').setValue('新草稿')
+  request.mockImplementationOnce((_path, options) => Promise.resolve({ data: { payload: options.body.payload } }))
+  await w.get('form').trigger('submit');await flushPromises()
+  expect(request.mock.calls[3]![1].body).toMatchObject({base_revision:'new-baseline',base_generation:4,payload:{
+    expense_budget:{month,items:[{...old,name:'新草稿'},updated]},
+  }})
+  w.unmount()
+})
+
+it('does not retarget a conflicted deletion to a replacement with the same name and amount', async () => {
+  const request=vi.fn().mockResolvedValueOnce(version([old,other]))
+  const w=mount(ExpenseBudgetEditor,{props:{transport:{request}}})
+  await w.vm.remove(month, { name: old.name, amount_minor: old.amount_minor });await flushPromises()
+  request.mockRejectedValueOnce(new ApiError(409,'STALE_FINANCIAL_REVISION'))
+  await w.get('form').trigger('submit');await flushPromises()
+  request.mockResolvedValueOnce(version([{...old,id:'replacement'},other], 'new-baseline', 4))
+  await w.findAll('button').find(b=>b.text()==='刷新基线')!.trigger('click');await flushPromises()
+  expect(w.text()).toContain('无法唯一匹配')
+  expect(w.get('button[type=submit]').attributes('disabled')).toBeDefined()
+  await w.get('form').trigger('submit')
+  expect(request.mock.calls).toHaveLength(3)
   w.unmount()
 })
 

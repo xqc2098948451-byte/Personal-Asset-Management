@@ -13,6 +13,7 @@ from tests.strategy_conftest import strategy_disk, strategy_owner
 from tests.api.test_financial_state import state
 
 
+@pytest.mark.parametrize('strategy_disk', [('accounts', '0020_financial_date_correction')], indirect=True)
 def test_old_and_new_financial_guard_schema_and_archive_replay(strategy_owner, strategy_disk, tmp_path):
     from pam.accounts.financial_state import digest, normalize_financial_state
     from pam.backup import split_contract, split_export

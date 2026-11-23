@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Holding } from './assets'
 import MetricCell from './MetricCell.vue'
-import { amount, label } from './format'
+import { amount, isExactZero, label } from './format'
 import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import { missingPurchaseEvidence } from './fund-evidence'
@@ -9,7 +9,7 @@ const goldIdentity = useGoldIdentity()
 import type { ReadTransport } from './resource'
 defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; hideArchive?: boolean;
   editable?: boolean; transport?: ReadTransport; purchaseGaps?: ReadonlySet<string> }>()
-defineEmits<{ archive: [id: string]; edit: [id: string] }>()
+defineEmits<{ archive: [id: string]; closePosition: [id: string]; edit: [id: string] }>()
 </script>
 <template>
   <p v-if="!rows.length" class="read-empty">暂无当前持仓。</p>
@@ -34,7 +34,8 @@ defineEmits<{ archive: [id: string]; edit: [id: string] }>()
         <td class="numeric"><MetricCell :compact="compact" :metric="row.unrealized_return" :decimals="2" /></td>
         <td v-if="editable || !hideArchive" class="action-column"><div v-if="!row.archived" class="table-row-actions">
           <button v-if="editable" type="button" @click="$emit('edit', row.holding_id)">校对</button>
-          <button v-if="!hideArchive" type="button" @click="$emit('archive', row.holding_id)">归档</button>
+          <button v-if="!hideArchive && isExactZero(row.units) && isExactZero(row.total_cost) && row.pending_fields.amount === null && row.pending_fields.units === null" type="button" @click="$emit('archive', row.holding_id)">归档</button>
+          <button v-else-if="editable && row.units !== null && !isExactZero(row.units)" type="button" @click="$emit('closePosition', row.holding_id)">清仓并删除</button>
         </div><span v-else>已归档</span></td>
       </tr></tbody>
     </table>

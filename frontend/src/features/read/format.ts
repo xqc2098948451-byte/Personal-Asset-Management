@@ -107,3 +107,7 @@ export function chinaToday() {
   const get = (kind: string) => parts.find(part => part.type === kind)!.value
   return `${get('year')}-${get('month')}-${get('day')}`
 }
+
+export function isExactZero(value: string | null | undefined): boolean {
+  return typeof value === 'string' && /^0(?:\.0+)?$/.test(value)
+}

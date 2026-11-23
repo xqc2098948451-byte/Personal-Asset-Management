@@ -20,6 +20,12 @@ test('holding actions remain visible and numeric headings align with values', as
   expect(await amount.evaluate(element => getComputedStyle(element).textAlign)).toBe('right')
   const frequency = page.getByRole('columnheader', { name: '频率', exact: true })
   expect(await frequency.evaluate(element => getComputedStyle(element).textAlign)).toBe('left')
+  await page.getByRole('button', { name: '添加定投', exact: false }).click()
+  const add = page.getByRole('dialog', { name: '股票 · 添加定投' })
+  await expect(add).toBeVisible()
+  await expect(add.getByRole('heading', { name: '股票 · 添加定投', exact: true })).toHaveCount(0)
+  await add.getByRole('button', { name: 'Close this dialog' }).click()
+  await expect(add).toHaveCount(0)
 })
 test('WU032 four sections, fund-pool scope switching, manual confirmation and viewports', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))

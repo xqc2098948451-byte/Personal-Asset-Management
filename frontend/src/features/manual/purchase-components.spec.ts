@@ -3,9 +3,9 @@ import { reactive } from 'vue'
 import { expect, it, vi } from 'vitest'
 import DcaPurchaseFields from './DcaPurchaseFields.vue'
 import ChangePreview from './ChangePreview.vue'
-import type { DcaChange } from './types'
+import type { DcaEdit } from './types'
 import { summaryFixture } from '../fund-fees/summary-fixtures'
-const plan = (): DcaChange => reactive({ operation: 'CREATE', plan_id: '11111111-1111-4111-8111-111111111111',
+const plan = (): DcaEdit => reactive({ operation: 'CREATE', plan_id: '11111111-1111-4111-8111-111111111111',
   fund_code: '017641', amount: { value: '100', unit: 'CNY', scale: 2 }, frequency: { schema_version: 1, kind: 'MONTHLY' },
   active: true, effective_date: '2026-11-06', purchase_terms: { schema_version: 1, channel: 'MANAGER_OWN_DIRECT', fee_amount: '0' } })
 const envelope = (code = '017641') => ({ schema_version: 'fund-product-summary-v1', data: { code, summary: { ...summaryFixture(), code }, issue: null } })

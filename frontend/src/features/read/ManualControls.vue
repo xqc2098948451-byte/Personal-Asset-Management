@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import { api } from '../../api/client'
+import { computed, ref } from 'vue'
+import { ElDrawer } from 'element-plus'
+import { api, draftMemory, unresolvedMutations } from '../../api/client'
+import InvestmentSettlementForm from '../finance/InvestmentSettlementForm.vue'
 import ManualConfirmationDrawer from '../manual/ManualConfirmationDrawer.vue'
 import { chinaToday } from './format'
 import { isBusinessDate, isBusinessPeriod } from '../manual/protocol-time'
@@ -9,22 +11,56 @@ import type { PendingManualOperation } from '../manual/state'
 import { rememberReceipt, usePendingReceipts } from './pending-receipts'
 import type { CapturedAssessment, FactReceipt } from './pending-receipts'
 const props = defineProps<{ module: ManualModule; transport: ManualTransport; contextual?: boolean; assessment?: CapturedAssessment | null }>()
-defineEmits<{ saved: [id: string] }>()
+const emit = defineEmits<{ saved: [id: string] }>()
 const asOf = ref(chinaToday()), period = ref(asOf.value.slice(0, 7)), open = ref(false)
+const closeHolding = ref<string | null>(null)
+const unfinishedClose = computed(() => {
+  if (!unresolvedMutations.size) return undefined
+  const draft = draftMemory.get(`investment-close:${props.module}`) as {
+    pending?: { body: { candidate?: { changes?: Array<{ holding_id?: string }> } } }
+  } | undefined
+  return draft?.pending?.body.candidate?.changes?.[0]?.holding_id
+})
+const closeNotice = ref('')
 const archiveId = ref<string>(), initialAction = ref<ManualAction>(), error = ref('')
 let openingEpoch = api.state.sessionEpoch
 const pendingReceipts = usePendingReceipts(() => props.module, () => props.assessment)
 function recorded(receipt: FactReceipt) { rememberReceipt(receipt, openingEpoch) }
-function start(action?: ManualAction, id?: string) {
+function start(action?: ManualAction, id?: string, resume = false) {
   error.value = ''
+  if (props.contextual && !resume && (id || action?.kind === 'dca-remove' || (props.module === 'cash' && action?.kind === 'holding-add'))) {
+    asOf.value = chinaToday()
+    period.value = asOf.value.slice(0, 7)
+  }
   if (!isBusinessDate(asOf.value) || !isBusinessPeriod(period.value)) { error.value = '请填写有效的确认月份和事实日期。'; return }
   openingEpoch = api.state.sessionEpoch
   initialAction.value = action; archiveId.value = id; open.value = true
 }
 function resumePending(operation: PendingManualOperation) {
-  if (operation.kind === 'archive') start(undefined, operation.holdingId)
-  else if (operation.kind === 'confirmation') start()
-  else start(operation)
+  const { period: pendingPeriod, asOf: pendingDate, ...action } = operation
+  period.value = pendingPeriod
+  asOf.value = pendingDate
+  if (action.kind === 'archive') start(undefined, action.holdingId, true)
+  else if (action.kind === 'confirmation') start(undefined, undefined, true)
+  else start(action, undefined, true)
+}
+function closeSettled() {
+  const id = closeHolding.value
+  closeHolding.value = null
+  closeNotice.value = '清仓款已计入所选现金账户。持仓列表将在下一估值批次更新。'
+  if (id) emit('saved', id)
+}
+function startClose(id: string) {
+  closeNotice.value = ''
+  error.value = ''
+  const pending = unfinishedClose.value
+  if (!pending && [...draftMemory].some(([key, value]) =>
+    (key.startsWith(`manual:${props.module}:`) || key.startsWith('manual:cash:'))
+    && (value as { pending?: unknown })?.pending)) {
+    error.value = '请先在持仓页或现金页查询此前的人工确认结果，再登记清仓。'
+    return
+  }
+  closeHolding.value = pending ?? id
 }
 function changePeriod(value: string) {
   if (!isBusinessPeriod(value)) return
@@ -36,7 +72,9 @@ defineExpose({
   editHolding: (id: string) => start({ kind: 'holding-edit', holdingId: id }),
   addDca: () => start({ kind: 'dca-add' }),
   editDca: (id: string) => start({ kind: 'dca-edit', holdingId: id }),
+  removeDca: (planId: string) => start({ kind: 'dca-remove', planId }),
   archive: (id: string) => start(undefined, id),
+  closePosition: startClose,
 })
 </script>
 <template><div class="manual-controls"><div v-if="!contextual" class="read-actions">
@@ -49,6 +87,13 @@ defineExpose({
     <p>{{ receipt.period }} · 事实截至 {{ receipt.as_of_date }} · 回执 {{ receipt.id }}</p>
     <p>列表与指标仍按已发布估值展示；包含本次事实的新估值发布后，此提示自动撤下。</p>
   </section>
+  <p v-if="closeNotice" role="status" class="read-notice">{{ closeNotice }}</p>
+  <button v-if="unfinishedClose" type="button" @click="startClose(unfinishedClose)">查询未确认的清仓结果</button>
+  <ElDrawer v-if="module !== 'cash' && closeHolding" :model-value="true" title="清仓并删除" size="min(490px, 100vw)"
+    :close-on-click-modal="false" @close="closeHolding = null">
+    <InvestmentSettlementForm :module="module" :transport="transport" :close-holding="closeHolding"
+      @saved="closeSettled" />
+  </ElDrawer>
   <ManualConfirmationDrawer v-model="open" :module="module" :period="period" :as-of="asOf" :initial-action="initialAction"
     :archive-holding-id="archiveId" :show-period-selector="contextual" :transport="transport" @update:period="changePeriod"
     @recorded="recorded" @saved="$emit('saved', $event)" @archive-request="start(undefined, $event)" @resume-pending="resumePending" />

@@ -7,14 +7,23 @@ from django.test import Client
 
 
 @pytest.fixture
-def strategy_disk(tmp_path, django_db_blocker):
+def strategy_disk(tmp_path, django_db_blocker, request):
     original_name = connection.settings_dict["NAME"]
     connections.close_all()
     database = tmp_path / "strategy.scratch.sqlite3"
     connection.settings_dict["NAME"] = str(database)
     with django_db_blocker.unblock():
         try:
-            call_command("migrate", verbosity=0, interactive=False)
+            target = getattr(request, "param", None)
+            if target is None:
+                call_command("migrate", verbosity=0, interactive=False)
+            else:
+                from django.core.management.sql import emit_post_migrate_signal
+                from django.db.migrations.executor import MigrationExecutor
+                executor = MigrationExecutor(connection)
+                targets = [node for node in executor.loader.graph.leaf_nodes() if node[0] != target[0]]
+                state = executor.migrate([*targets, target])
+                emit_post_migrate_signal(verbosity=0, interactive=False, db=connection.alias, apps=state.apps)
             yield database
         finally:
             connections.close_all()

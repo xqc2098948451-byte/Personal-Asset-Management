@@ -38,7 +38,11 @@ test('WU033 bond sections, buy quotes and responsive wide-table display', async 
   await page.getByRole('tab', { name: '持仓' }).click()
   await page.getByRole('button', { name: '添加持仓', exact: true }).focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('dialog', { name: '债券 · 添加持仓' })).toBeVisible()
+  const add = page.getByRole('dialog', { name: '债券 · 添加持仓' })
+  await expect(add).toBeVisible()
+  await expect(add.getByRole('heading', { name: '债券 · 添加持仓', exact: true })).toHaveCount(0)
+  await add.getByRole('button', { name: 'Close this dialog' }).click()
+  await expect(add).toHaveCount(0)
   expect(errors).toEqual([])
 })
 test('WU033 independently unavailable sell price and missing source do not create a quote', async ({ page }) => {

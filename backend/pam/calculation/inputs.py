@@ -35,8 +35,8 @@ def row_data(row):
         if field.name in ('created_at', 'fetched_at', 'checked_at', 'confirmed_at'):
             continue
         value = getattr(row, field.attname)
-        if field.name in ('purchase_terms', 'purchase_lots') and value is None:
-            continue  # Preserve pre-fee immutable capture shapes verbatim.
+        if field.name in ('purchase_terms', 'purchase_lots', 'removed') and value is None:
+            continue  # Preserve earlier immutable capture shapes verbatim.
         if isinstance(value, UUID):
             value = str(value)
         elif isinstance(value, (date, datetime)):
@@ -58,6 +58,8 @@ def account_inputs(owner_id):
             if revision is None:
                 raise ValueError('ACCOUNT_REVISION_MISSING')
             if getattr(revision, 'operation', None) == 'ARCHIVE':
+                continue
+            if isinstance(revision, DCAPlanRevision) and revision.removed:
                 continue
             revision.clean()
             entity = row_data(identity)

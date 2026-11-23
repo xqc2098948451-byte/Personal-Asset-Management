@@ -81,7 +81,7 @@ useAutoRefresh(refresh, () => page.busy.value)
 <label v-if="holdingBucket === 'china_low_vol_dividend'">跟踪指数 <select v-model="holdingIndex" aria-label="红利持仓跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="item in indexOptions" :key="item.index_code" :value="item.index_code">{{ item.index_name }}</option><option value="UNKNOWN">指数待核验</option></select></label>
       </div><button type="button" class="add-entry" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
       <p v-if="data.holdings.length && !filteredHoldings.length" class="read-empty">该基金类别暂无持仓。</p>
-      <HoldingsTable v-else compact editable hide-classification hide-archive :transport="client" :rows="visibleHoldings" :purchase-gaps="purchaseGaps" @edit="manual?.editHolding($event)" />
+      <HoldingsTable v-else compact editable hide-classification :transport="client" :rows="visibleHoldings" :purchase-gaps="purchaseGaps" @edit="manual?.editHolding($event)" @archive="manual?.archive($event)" @close-position="manual?.closePosition($event)" />
       <div v-if="filteredHoldings.length > pageSize" class="read-actions" aria-label="持仓基金分页">
         <button type="button" :disabled="holdingOffset === 0" @click="holdingOffset -= pageSize">上一页</button>
         <span>第 {{ Math.floor(holdingOffset / pageSize) + 1 }} 页 · 共 {{ filteredHoldings.length }} 只基金</span>
@@ -90,7 +90,6 @@ useAutoRefresh(refresh, () => page.busy.value)
     </section>
     </template>
     <div v-if="riskError && cnyHoldings.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>
-    <FundChecks module="equity" section="holdings" :view="checkView" @retry="refreshChecks" />
   </div>
   <div v-show="tab === 'dca'" data-panel="dca" role="tabpanel" class="asset-panel">
     <section class="common-card">
@@ -98,7 +97,7 @@ useAutoRefresh(refresh, () => page.busy.value)
         <div class="entry-toolbar"><button type="button" class="add-entry" @click="manual?.addDca()"><span aria-hidden="true">＋</span> 添加定投</button></div>
         <p class="read-note">可先录入定投计划，列表在取得可用估值后展示。</p>
       </template>
-      <DcaTable v-else editable :purchase-gaps="purchaseGaps" :rows="cnyPlans" :holdings="cnyHoldings" @edit="manual?.editDca($event)" ><template #actions><button type="button" class="add-entry" @click="manual?.addDca()"><span aria-hidden="true">＋</span> 添加定投</button></template></DcaTable>
+      <DcaTable v-else editable :purchase-gaps="purchaseGaps" :rows="cnyPlans" :holdings="cnyHoldings" @edit="manual?.editDca($event)" @remove="manual?.removeDca($event)" ><template #actions><button type="button" class="add-entry" @click="manual?.addDca()"><span aria-hidden="true">＋</span> 添加定投</button></template></DcaTable>
     </section>
     <div v-if="riskError && cnyPlans.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>
     <FundChecks module="equity" section="dca" :view="checkView" @retry="refreshChecks" />

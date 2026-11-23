@@ -353,7 +353,7 @@ def _require_dca_plan(owner, identity, business_date, *, require_active):
     from .errors import ConfirmationError
     plan = DCAPlan.objects.select_related('fund', 'holding').filter(pk=identity, owner=owner).first()
     row = current_revision(plan, DCAPlanRevision, 'plan') if plan else None
-    if (row is None or row.amount_minor <= 0 or row.as_of_date > business_date
+    if (row is None or row.removed or row.amount_minor <= 0 or row.as_of_date > business_date
             or require_active and (not row.active or row.effective_date > business_date)
             or plan.holding_id and plan.holding.archived_at is not None):
         raise ConfirmationError('CASH_SIMULATION_PLAN_UNAVAILABLE', 409)

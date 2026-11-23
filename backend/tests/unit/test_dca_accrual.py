@@ -33,6 +33,32 @@ def test_pause_keeps_old_accrual_without_adding_new_natural_dates():
     assert result['applications'][0]['origins'][0]['revision_id']=='r1'
 
 
+@pytest.mark.parametrize('status', ['CLOSED', 'UNKNOWN'])
+@pytest.mark.parametrize('recreate_day', [1, 3])
+def test_removal_discards_unapplied_accrual_without_poisoning_new_plan(status, recreate_day):
+    from pam.accounts.dca_schedule import project_schedule
+
+    new_date = f'2026-11-0{recreate_day}'
+    removed = revision(revision_id='removed', as_of_date='2026-11-01', active=False, removed=True)
+    recreated = revision(revision_id='recreated', as_of_date=new_date, effective_date=new_date)
+    result = project_schedule([revision(), removed, recreated], date(2026, 10, 31), date(2026, 11, recreate_day),
+        lambda day: status if day.day == 31 else 'OPEN')
+    assert result['state'] == 'READY'
+    assert [(row['date'], row['amount_minor']) for row in result['applications']] == [(new_date, 10000)]
+    assert result['unresolved'] == []
+
+
+def test_removed_plan_does_not_reserve_unapplied_amount_in_current_or_future_budget():
+    from pam.accounts.dca_schedule import project_budget
+
+    removed = revision(revision_id='removed', as_of_date='2026-11-01', active=False, removed=True)
+    plan = dict(plan_id='p', module='equity', code='x', bucket=None, revisions=[revision(), removed])
+    budget = project_budget([plan], date(2026, 11, 1), date(2026, 12, 31), [],
+        lambda plan, day: 'CLOSED' if day.month == 10 else 'OPEN')
+    assert budget['unresolved'] == []
+    assert [(row['remaining_minor'], row['reserve_minor']) for row in budget['months'].values()] == [(0, 0), (0, 0)]
+
+
 def test_fee_tier_is_selected_after_combining_closed_natural_dates(monkeypatch):
     from pam.accounts.dca_schedule import project_schedule
     from pam.accounts import dca_purchase

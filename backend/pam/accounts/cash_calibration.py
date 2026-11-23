@@ -62,7 +62,7 @@ def calibrate(owner, value, *, today):
         revisions={}
         for position in CashPosition.objects.filter(owner=owner):
             row=current_revision(position,CashPositionRevision,'position')
-            if row and row.cash_kind!='FIXED_EXPENSE':revisions[str(position.pk)]=row
+            if row and row.operation!='ARCHIVE' and row.cash_kind!='FIXED_EXPENSE':revisions[str(position.pk)]=row
         if set(amounts)!=set(revisions):raise ConfirmationError('ALL_CASH_ACCOUNTS_REQUIRED',409)
         for identity,row in revisions.items():
             if str(row.pk)!=amounts[identity][0]:raise ConfirmationError('STALE_REVISION',409)

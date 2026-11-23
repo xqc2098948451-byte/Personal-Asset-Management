@@ -171,6 +171,83 @@ def test_unheld_dca_plan_survives_personal_backup_and_restore(personal_env, tmp_
             (plan.pk.hex,)).fetchone() == (None, e['owner'].pk, 'gold', row[4])
 
 
+def test_personal_restore_keeps_asset_removal_and_settlement_chains(personal_env, tmp_path):
+    from copy import deepcopy
+    from pam.accounts.cashflow import record_cashflow
+    from pam.accounts.confirmation import ARCHIVE, serialize_confirmation
+    from pam.accounts.investment_settlement import build_candidate, full_close_receipt
+    from pam.accounts.models import InvestmentSettlement
+    from pam.backup.restore import RestoreInvalid
+    from pam.backup.split_contract import projection, validate_tables
+    from pam.core.transactions import read_generation
+    from tests.account_fixtures import money
+    from tests.database.test_cashflow_book import command
+    from pam.backup.split_restore import restore_personal
+    from tests.account_fixtures import candidate as fund_candidate
+    from tests.cash_fixtures import candidate as cash_candidate
+    from tests.database.test_account_atomicity import service_commit, service_preview
+
+    owner = personal_env['owner']
+    owner.username = 'owner'
+    owner.save(update_fields=['username'])
+
+    def confirm(value, key, bases=None, purpose=None):
+        binding = service_preview(owner, value, bases, purpose)
+        return serialize_confirmation(service_commit(owner, binding, key, purpose).confirmation)
+
+    cash_request = cash_candidate(amount='0')
+    first = confirm(cash_request, 'archive-cash-create')['cash_positions'][0]
+    position_id = first['position_id']
+    archived = confirm({**cash_request, 'changes': [{'operation': 'ARCHIVE', 'position_id': position_id}]},
+        'archive-cash-confirm', {position_id: {'cash_revision': first['revision_id']}}, ARCHIVE)['cash_positions'][0]
+    fund_request = fund_candidate('gold', code='REMOVE001')
+    plan = confirm(fund_request, 'remove-plan-create')['dca_plans'][0]
+    plan_id = plan['plan_id']
+    removed = confirm({**fund_request, 'changes': [], 'dca_changes': [{'operation': 'REMOVE', 'plan_id': plan_id}]},
+        'remove-plan-confirm', {plan_id: {'holding_revision': None, 'dca_revision': plan['revision_id']}})['dca_plans'][0]
+
+    target = confirm(cash_candidate(amount='80'), 'close-target-create')['cash_positions'][0]
+    close = confirm(fund_candidate('equity', code='FULLCLOSE001', dca=False), 'close-holding-create')['holdings'][0]
+    record_cashflow(owner=owner, value=command(amount='10000', generation=read_generation()))
+    sale, sale_bases = build_candidate(dict(module='equity', holding_id=close['holding_id'], instrument_code=None,
+        bucket=None, kind='CLOSE', quantity=None, amount=money('123.09'), as_of='2026-11-03',
+        base_generation=read_generation(), cash_position_id=target['position_id']), owner)
+    accepted_sale = confirm(sale, 'close-holding-confirm', sale_bases)
+    full_close = full_close_receipt(InvestmentSettlement.objects.get(confirmation_id=accepted_sale['id']))
+
+    packages, restores = tmp_path / 'packages', tmp_path / 'restores'
+    packages.mkdir(mode=0o700)
+    restores.mkdir(mode=0o700)
+    record = api()(personal_env['store'], packages, owner=owner)
+    name = 'asset-removal'
+    assert restore_personal(record, packages, restores, name, owner=owner).status == 'PASS'
+    with sqlite3.connect(restores / name / 'database.sqlite3') as restored:
+        assert restored.execute(
+            'SELECT operation, previous_revision_id FROM accounts_cashpositionrevision WHERE revision_id=?',
+            (archived['revision_id'].replace('-', ''),),
+        ).fetchone() == ('ARCHIVE', first['revision_id'].replace('-', ''))
+        assert restored.execute(
+            'SELECT active, removed, previous_revision_id FROM accounts_dcaplanrevision WHERE revision_id=?',
+            (removed['revision_id'].replace('-', ''),),
+        ).fetchone() == (0, 1, plan['revision_id'].replace('-', ''))
+        cash_revision = full_close['cash_revision_id'].replace('-', '')
+        assert restored.execute(
+            'SELECT cash_position_revision_id, amount_minor FROM accounts_investmentsettlement WHERE cash_position_revision_id=?',
+            (cash_revision,),
+        ).fetchone() == (cash_revision, 12309)
+        assert restored.execute(
+            'SELECT amount_minor FROM accounts_cashpositionrevision WHERE revision_id=?', (cash_revision,),
+        ).fetchone() == (20309,)
+        tables = projection(restored)
+
+    altered = deepcopy(tables)
+    settlement_table = altered['accounts_investmentsettlement']
+    destination_column = settlement_table['columns'].index('cash_position_revision_id')
+    next(row for row in settlement_table['rows'] if row[destination_column] == cash_revision)[destination_column] = None
+    with pytest.raises(RestoreInvalid, match='investment settlement'):
+        validate_tables(altered)
+
+
 def test_export_size_failure_keeps_previous_good_and_releases_protection(personal_env, tmp_path, monkeypatch):
     from pam.backup.models import BackupLease, BackupRecord
     from pam.backup.package import BackupInvalid

@@ -307,7 +307,7 @@ def test_dated_check_exact_nav_plan_dates_archive_replay_and_ownership(strategy_
     from pam.backup.restore import RestoreInvalid
     from pam.core.postgresql_guards import _source_guards
     with sqlite3.connect(connection.settings_dict['NAME']) as database:
-        _source_guards(database.execute("SELECT tbl_name,name,sql FROM sqlite_master WHERE type='trigger' ORDER BY rowid DESC").fetchall())
+        _source_guards(database.execute("SELECT tbl_name,name,sql FROM sqlite_master WHERE type='trigger' ORDER BY rowid DESC").fetchall(), asset_removal=True)
         tables = split_contract.projection(database)
     refusal = dict(id=uuid4().hex, owner_id=strategy_owner.pk, preview_id=row.preview_id.hex,
                    content_hash=row.content_hash, base_generation=row.published_generation - 1,

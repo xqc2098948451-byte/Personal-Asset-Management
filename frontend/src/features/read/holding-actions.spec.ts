@@ -2,6 +2,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import type { DOMWrapper } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import ManualConfirmationDrawer from '../manual/ManualConfirmationDrawer.vue'
+import ManualControls from './ManualControls.vue'
+import { draftMemory, unresolvedMutations } from '../../api/client'
 import EquityView from '../../views/EquityView.vue'
 import BondsView from '../../views/BondsView.vue'
 import GoldView from '../../views/GoldView.vue'
@@ -15,7 +17,9 @@ const pages = [
 ] as const
 
 function card(wrapper: ReturnType<typeof mount>, title: string) {
-  const found = wrapper.findAll('section.common-card').find(section => title === '定投计划' ? section.attributes('data-panel') === 'dca' : section.find('table.holdings-table').exists())
+  const found = title === '定投计划'
+    ? wrapper.find('[data-panel="dca"] > section.common-card')
+    : wrapper.findAll('section.common-card').find(section => section.find('table.holdings-table').exists())
   expect(found, `Missing card ${title}`).toBeDefined()
   return found!
 }
@@ -27,12 +31,12 @@ function button(wrapper: ReturnType<typeof mount> | DOMWrapper<Element>, name: s
 }
 
 describe('contextual asset actions', () => {
-  it('does not offer archive in the bond holdings table', async () => {
+  it('offers a settlement action for a bond holding with positive face amount', async () => {
     const wrapper = mount(BondsView, { props: { transport: fixtureTransport() }, global: { stubs } })
     await flushPromises()
     const holdings = card(wrapper, '持仓债券')
     await holdings.get('tbody th button').trigger('click')
-    expect(holdings.get('.bond-holding-details').findAll('button').map(item => item.text())).toEqual(['修改'])
+    expect(holdings.get('.bond-holding-details').findAll('button').map(item => item.text())).toEqual(['修改', '清仓并删除'])
     expect(holdings.text()).not.toContain('归档需要预览和确认')
     wrapper.unmount()
   })
@@ -64,9 +68,32 @@ describe('contextual asset actions', () => {
         expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({
           kind: 'dca-edit', holdingId: wire.assets.equity.data.dca_plans[0]!.holding_id,
         })
+        await button(row, '删除计划').trigger('click')
+        expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({
+          kind: 'dca-remove', planId: wire.assets.equity.data.dca_plans[0]!.plan_id,
+        })
       }
       wrapper.unmount()
     }
+  })
+
+  it('blocks a new close while a cash confirmation is uncertain and exposes a saved close lookup reactively', async () => {
+    const wrapper = mount(ManualControls, { props: { module: 'equity', contextual: true, transport: fixtureTransport() },
+      global: { stubs: { ...stubs, InvestmentSettlementForm: true, ElDrawer: true } } })
+    expect(wrapper.text()).not.toContain('查询未确认的清仓结果')
+    draftMemory.set('manual:cash:2026-11:holding-add:new', { pending: true })
+    wrapper.vm.closePosition('fund-1')
+    await flushPromises()
+    expect(wrapper.text()).toContain('此前的人工确认结果')
+    expect(wrapper.findComponent({ name: 'InvestmentSettlementForm' }).exists()).toBe(false)
+    draftMemory.delete('manual:cash:2026-11:holding-add:new')
+    draftMemory.set('investment-close:equity', { pending: { body: { candidate: { changes: [{ holding_id: 'fund-1' }] } } } })
+    unresolvedMutations.add('close-lost-reply')
+    await flushPromises()
+    expect(wrapper.text()).toContain('查询未确认的清仓结果')
+    draftMemory.delete('investment-close:equity')
+    unresolvedMutations.delete('close-lost-reply')
+    wrapper.unmount()
   })
 
   it('aligns holdings and DCA numeric headers with their numeric values', async () => {

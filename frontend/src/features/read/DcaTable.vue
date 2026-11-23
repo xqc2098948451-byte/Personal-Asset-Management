@@ -16,7 +16,7 @@ const filteredRows=computed(()=>props.rows.filter(row=>(frequency.value==='ALL'|
   &&(purchaseChannel.value==='ALL'||purchaseChannel.value==='OFFICIAL_DIRECT'&&row.purchase_terms?.channel==='MANAGER_OWN_DIRECT'
     ||purchaseChannel.value==='THIRD_PARTY'&&row.purchase_terms?.channel==='OTHER')))
 
-defineEmits<{ edit: [id: string] }>()
+defineEmits<{ edit: [id: string]; remove: [id: string] }>()
 function code(row: Dca) { return row.fund_code ?? props.holdings.find(holding => holding.holding_id === row.holding_id)?.asset_code }
 function fundTitle(row: Dca) {
   const shareCode = code(row), name = goldIdentity(shareCode)?.name ?? holdingFundName(shareCode)
@@ -49,7 +49,10 @@ function fee(row: Dca): string {
           <small v-if="row.purchase_terms?.channel === 'OTHER' && row.purchase_terms.official_summary && row.purchase_terms.official_summary.code === code(row)">
             费率依据 <a :href="row.purchase_terms.official_summary.source_url" target="_blank" rel="noopener noreferrer">{{ row.purchase_terms.official_summary.title }}</a>
             · {{ row.purchase_terms.official_summary.publication_date }}</small>
-          <button v-if="editable" type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button>
+          <div v-if="editable" class="table-row-actions">
+            <button type="button" @click="$emit('edit', row.holding_id ?? row.plan_id)">修改</button>
+            <button type="button" @click="$emit('remove', row.plan_id)">删除计划</button>
+          </div>
         </details><small v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)">申购状态缺少依据</small></th>
         <td class="dca-frequency-column">{{ row.frequency_kind==='DAILY'?'每日（自然日）':row.frequency_kind==='WORKDAY'?'每个申购开放日':label(row.frequency_kind) }}</td>
         <td class="numeric dca-amount-column">{{ amount(row.amount, row.unit, 2) }}</td>

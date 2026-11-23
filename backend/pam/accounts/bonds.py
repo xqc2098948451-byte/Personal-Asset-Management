@@ -133,6 +133,8 @@ def resolve(candidate, bases, actor, *, check_current):
             "old": {**holding_fact(old), **classification, "archived": False} if old else None,
             "new": {**fact, **classification, "archived": operation == "ARCHIVE"}})
         if operation == "ARCHIVE":
+            if check_current and (old.face_amount_minor or old.total_cost_minor):
+                raise ConfirmationError("HOLDING_NOT_CLEARED", 409)
             high.append({"holding_id": identity, "reason": "ARCHIVE"})
         elif scaled(fact["quantity"]["face_amount"], MONEY) == 0:
             high.append({"holding_id": identity, "reason": "FACE_AMOUNT_ZERO"})

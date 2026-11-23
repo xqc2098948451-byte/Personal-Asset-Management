@@ -90,6 +90,44 @@ def test_command_context_tracks_current_plan_opt_in_and_unclosed_simulation_ids(
     assert set(context) == {'configured', 'available_plans', 'enabled_plan_ids', 'pending_simulation_ids'}
 
 
+@pytest.mark.parametrize('terminal', ['CANCEL_SIMULATION', 'RECONCILE_INVESTMENT'])
+def test_removing_plan_keeps_prior_cash_simulation_eligible_to_close(normal_dca_evidence, strategy_browser, terminal):
+    from pam.core.transactions import read_generation
+    from tests.account_fixtures import accept, candidate, revise
+
+    value = candidate(code='017641')
+    value.update(period='2026-11', as_of='2026-11-03')
+    value['dca_changes'][0]['purchase_terms'] = dict(schema_version=1, channel='MANAGER_OWN_DIRECT', fee_amount='0')
+    original, _ = accept(strategy_browser, value)
+    plan = original['dca_plans'][0]
+    plan_id = plan['plan_id']
+    for kind, amount, fields in [('BASELINE', '1000', {}), ('SIMULATION_PLAN', None, {'plan_id': plan_id})]:
+        assert post(strategy_browser, ROUTE, command(kind, amount, generation=read_generation(),
+            key=kind.lower(), **fields)).status_code == 201
+    simulation = post(strategy_browser, ROUTE, command('SIMULATED_INVESTMENT', None, generation=read_generation(),
+        key='simulation', plan_id=plan_id)).json()['data']
+
+    removal = {**value, 'changes': [], 'dca_changes': [{'operation': 'REMOVE', 'plan_id': plan_id}]}
+    deleted, _ = accept(strategy_browser, removal, {plan_id: {'holding_revision': None,
+        'dca_revision': plan['revision_id']}}, key='delete-plan')
+    context = strategy_browser.get(CONTEXT).json()['data']
+    assert context['available_plans'] == context['enabled_plan_ids'] == []
+    assert context['pending_simulation_ids'] == [simulation['id']]
+
+    actual = None
+    if terminal == 'RECONCILE_INVESTMENT':
+        change, bases = revise(original, cost='1050.50')
+        change.update(period='2026-11', as_of='2026-11-03')
+        bases[plan['holding_id']]['dca_revision'] = deleted['dca_plans'][0]['revision_id']
+        revision, _ = accept(strategy_browser, change, bases, key='actual-confirmation')
+        actual = revision['holdings'][0]['revision_id']
+    result = post(strategy_browser, ROUTE, command(terminal, None, generation=read_generation(), key='close-simulation',
+        simulation_id=simulation['id'], actual_revision_id=actual))
+    assert result.status_code == 201, result.content
+    assert result.json()['data']['plan_revision_id'] == plan['revision_id']
+    assert strategy_browser.get(CONTEXT).json()['data']['pending_simulation_ids'] == []
+
+
 @pytest.mark.parametrize('with_schedule_setting', [False, True])
 def test_manual_simulation_requires_today_exact_receipt_and_replays_after_expiry(strategy_browser,monkeypatch,with_schedule_setting):
     from datetime import datetime,timedelta,timezone

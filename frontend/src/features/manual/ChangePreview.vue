@@ -11,7 +11,7 @@ const names: Record<string, string> = { units: '已持有份额', total_cost: '�
   'in_transit.kind': '在途资料', 'in_transit.value': '在途值', 'in_transit.included_in_total_cost': '在途是否已含总成本',
   'in_transit.included_in_cash': '在途是否已含现金', 'in_transit.attribution': '在途计价归属',
   currency: '币种', cash_kind: '业务类型', storage_label: '账户 / 存放', planned_use: '计划用途', 'intended_asset.asset_class': '计划用途', 'intended_asset.equity_bucket': '用途基金类别',
-  active: '计划启用', effective_date: '计划生效日期', 'frequency.kind': '当前定投频率', as_of_date: '事实截至日期',
+  active: '计划启用', removed: '计划已删除', effective_date: '计划生效日期', 'frequency.kind': '当前定投频率', as_of_date: '事实截至日期',
   'purchase_terms.channel': '申购渠道', 'purchase_terms.discount': '渠道折扣', purchase_fee: '实际申购费', purchase_net: '净申购金额' }
 const words: Record<string, string> = { equity: '股票', gold: '黄金', bond: '债券', cash: '现金',
   sp500: '标普 500', nasdaq100: '纳斯达克 100', china_low_vol_dividend: 'A股红利',
@@ -55,7 +55,7 @@ function planValues(value: Record<string, unknown> | null) {
 const groups = computed(() => Object.entries(props.preview?.change_summary ?? props.summary ?? {}).flatMap(([kind, entries]) => entries.map(entry => {
   const old = kind === 'dca_plans' ? planValues(entry.old) : flatten(entry.old), next = kind === 'dca_plans' ? planValues(entry.new) : flatten(entry.new)
   return { id: entry.holding_id ?? entry.plan_id ?? entry.position_id, kind: kind === 'dca_plans' ? '当前定投计划' : kind === 'cash_positions' ? '现金事实' : '持仓事实',
-    carried: entry.carry_forward, archived: entry.operation === 'ARCHIVE',
+    carried: entry.carry_forward, archived: entry.operation === 'ARCHIVE', removed: entry.operation === 'REMOVE',
     rows: [...new Set([...Object.keys(old), ...Object.keys(next)])]
       .filter(key => (Object.hasOwn(names, key) || /^purchase_lots\.\d+\.(settlement_date|face_amount|total_cost)$/.test(key))
         && !(key === 'bucket' && (props.preview?.candidate.module === 'gold' || entry.new?.module === 'gold' || entry.old?.module === 'gold')))
@@ -69,7 +69,7 @@ const groups = computed(() => Object.entries(props.preview?.change_summary ?? pr
     <h3>{{ title ?? '变更摘要：原值与新值' }}</h3>
     <p v-if="preview">本次事实截至 {{ preview.candidate.as_of }}，确认月份 {{ preview.candidate.period }}。</p>
     <div v-for="(group, index) in groups" :key="`${group.id}-${index}`" class="table-scroll">
-      <table><caption>{{ group.kind }}<span v-if="group.id && labels?.[group.id]"> · {{ labels[group.id] }}</span><span v-if="group.carried"> · 沿用草稿，仍需明确确认</span><span v-if="group.archived"> · 归档，保留历史事实</span></caption>
+      <table><caption>{{ group.kind }}<span v-if="group.id && labels?.[group.id]"> · {{ labels[group.id] }}</span><span v-if="group.carried"> · 沿用草稿，仍需明确确认</span><span v-if="group.archived"> · 归档，保留历史事实</span><span v-if="group.removed"> · 删除计划</span></caption>
         <thead><tr><th>项目</th><th>原值</th><th>新值</th></tr></thead>
         <tbody><tr v-for="row in group.rows" :key="row.key"><th>{{ row.name }}</th><td>{{ row.old }}</td><td>{{ row.next }}</td></tr></tbody>
       </table>

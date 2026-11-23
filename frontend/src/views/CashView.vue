@@ -19,7 +19,7 @@ import InvestmentHistory from '../features/finance/InvestmentHistory.vue'
 import { cashData } from '../features/cash/contracts'
 import { balanceBasis } from '../features/cash/balance-basis'
 import { readEnvelope } from '../features/read/contracts'
-import { amount, fixedDecimal } from '../features/read/format'
+import { amount, fixedDecimal, isExactZero } from '../features/read/format'
 import { loadMonthly, monthlyChart } from '../features/read/monthly'
 import type { MonthlyPoint } from '../features/read/monthly'
 import { useResource } from '../features/read/resource'
@@ -77,26 +77,32 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       <section class="cash-section" aria-label="现金账户">
         <div class="cash-bar">
           <small>最近校对 <time>{{ flow?.last_check?.as_of_date ?? '尚无记录' }}</time></small>
-          <div class="cash-actions"><button type="button" @click="calibrating=true">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加明细</button></div>
+          <div class="cash-actions"><button type="button" @click="calibrating=true">余额校对</button><button data-cash-add type="button" @click="manual?.addHolding()">＋ 添加账户</button></div>
         </div>
         <p v-if="!data" class="read-note">账户列表和指标在取得可用估值后展示。可先校对余额或录入明细。</p>
         <p v-else-if="!accounts.length" class="read-empty">暂无已确认现金明细。</p>
         <div v-else class="table-scroll" tabindex="0" aria-label="现金分类与存放明细">
-          <table><thead><tr><th>账户 / 存放</th><th class="numeric">余额（元）</th></tr></thead><tbody>
+          <table><thead><tr><th>账户 / 存放</th><th class="numeric">余额（元）</th><th>操作</th></tr></thead><tbody>
             <tr v-for="row in accounts" :key="row.position_id ?? row.holding_id">
               <th scope="row"><button class="account-edit" data-cash-edit type="button" :aria-label="'修改 ' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)">{{ row.storage_label || '未提供' }}</button></th>
               <td class="numeric">{{ cashNumber(row.amount) }}</td>
+              <td><button v-if="isExactZero(row.amount)" type="button" class="account-edit" :aria-label="'删除 ' + (row.storage_label || '现金账户')" @click="manual?.archive(row.position_id ?? row.holding_id)">删除</button></td>
             </tr>
           </tbody></table>
         </div>
 
+        <p v-if="accounts.length" class="read-note">余额校对为零后，可以删除账户。</p>
       </section>
       <section id="fixed-expenses" class="cash-section expense-section" tabindex="-1">
         <div><h2>本月固定支出</h2><small v-if="budget">{{ budget.month }} · {{ { CONFIRMED:'已确认明细', LEGACY_ESTIMATE:'沿用旧预算，预留为预计', UNKNOWN:'待确认' }[budget.basis] }}</small></div>
         <ExpenseBudgetEditor ref="expenseEditor" :transport="client" @saved="page.refresh" />
-        <table v-if="budget" class="expense-table"><thead><tr><th>支出项目</th><th class="numeric">本月金额（元）</th></tr></thead>
-          <tbody><tr v-for="(item,index) in budget.items" :key="index"><th scope="row"><button type="button" class="account-edit" :aria-label="'编辑本月固定支出，' + item.name" @click="expenseEditor?.edit()">{{ item.name }}</button></th><td class="numeric">{{ minor(item.amount_minor) }}</td></tr></tbody>
-          <tfoot><tr><th scope="row">本月合计</th><td class="numeric">{{ minor(budget.total_minor) }}</td></tr></tfoot>
+        <table v-if="budget" class="expense-table"><thead><tr><th>支出项目</th><th class="numeric">本月金额（元）</th><th v-if="budget.basis === 'CONFIRMED'" scope="col">操作</th></tr></thead>
+          <tbody><tr v-for="(item,index) in budget.items" :key="index">
+            <th scope="row"><button v-if="budget.basis === 'CONFIRMED'" type="button" class="account-edit" :aria-label="'编辑本月固定支出，' + item.name" @click="expenseEditor?.edit(budget.month, item)">{{ item.name }}</button><template v-else>{{ item.name }}</template></th>
+            <td class="numeric">{{ minor(item.amount_minor) }}</td>
+            <td v-if="budget.basis === 'CONFIRMED'"><button type="button" class="account-edit" :aria-label="'删除本月固定支出，' + item.name" @click="expenseEditor?.remove(budget.month, item)">删除</button></td>
+          </tr></tbody>
+          <tfoot><tr><th scope="row">本月合计</th><td class="numeric">{{ minor(budget.total_minor) }}</td><td v-if="budget.basis === 'CONFIRMED'"></td></tr></tfoot>
         </table><p v-else>尚无该月已发布的预算。</p>
       </section>
       <template v-if="value && data">

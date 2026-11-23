@@ -8,6 +8,7 @@ test('cash calibration isolates keyboard focus and safely returns to its entry a
  await installReads(page,{'/api/v1/cash/calibration-context/':context});await page.goto('/cash')
  const entry=page.getByRole('button',{name:'余额校对',exact:true});await entry.click()
  const dialog=page.getByRole('dialog',{name:'余额校对'}),date=dialog.locator('input[type=date]'),amount=dialog.locator('[data-account-amount]'),close=dialog.getByRole('button',{name:'关闭',exact:true})
+ await expect(dialog.getByRole('heading',{name:'余额校对',exact:true})).toHaveCount(0)
  await expect(date).toBeFocused()
  expect(await entry.evaluate(element=>!!element.closest('[inert]'))).toBe(true)
  await close.focus();await page.keyboard.press('Shift+Tab');await expect(dialog.locator('[data-salary-status="arrived"]')).toBeFocused()

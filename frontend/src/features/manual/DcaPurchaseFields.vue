@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import type { DcaChange, ManualTransport } from './types'
+import type { DcaEdit, ManualTransport } from './types'
 import { copy } from './types'
 import { decodeProductSummary } from '../fund-fees/contracts'
 import { quotePurchase } from './purchase'
-const props = defineProps<{ plan: DcaChange; code: string; transport: ManualTransport }>()
+const props = defineProps<{ plan: DcaEdit; code: string; transport: ManualTransport }>()
 const emit = defineEmits<{ edited: [] }>()
 const reading = ref(false), problem = ref('')
 const terms = computed(() => props.plan.purchase_terms)

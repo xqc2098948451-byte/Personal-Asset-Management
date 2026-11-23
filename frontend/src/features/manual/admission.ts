@@ -105,7 +105,7 @@ function candidate(value: ManualCandidate) {
   for (const change of value.changes) {
     const c = row(change); check(typeof c[idField] === 'string' && uuid.test(c[idField] as string))
     check(['CREATE', 'REVISE', 'ARCHIVE'].includes(String(c.operation)))
-    if (c.operation === 'ARCHIVE') { check(value.module !== 'cash'); keys(c, ['operation', 'holding_id']); continue }
+    if (c.operation === 'ARCHIVE') { keys(c, ['operation', idField]); continue }
     const fields = value.module === 'cash' ? ['amount', 'currency', 'intended_asset'] : value.module === 'bond' ? ['quantity', 'total_cost'] : ['units', 'total_cost', 'in_transit']
     keys(c, ['operation', idField, ...fields, ...(c.operation === 'CREATE' ? value.module === 'cash' ? ['cash_kind'] : value.module === 'bond' ? ['bond_code'] : ['fund_code', 'bucket'] : []),
       ...(value.module === 'cash' && c.operation === 'REVISE' && Object.hasOwn(c, 'cash_kind') ? ['cash_kind'] : []),
@@ -142,6 +142,7 @@ function candidate(value: ManualCandidate) {
   check(['equity', 'gold'].includes(value.module) || !value.dca_changes.length)
   for (const item of value.dca_changes) {
     const c = row(item), independent = Object.hasOwn(c, 'plan_id')
+    if (c.operation === 'REMOVE') { keys(c, ['operation', 'plan_id']); check(uuid.test(String(c.plan_id))); continue }
     keys(c, [...(independent ? c.operation === 'CREATE'
       ? ['operation', 'plan_id', 'fund_code', 'amount', 'frequency', 'active', 'effective_date']
       : ['operation', 'plan_id', 'amount', 'frequency', 'active', 'effective_date']
@@ -157,14 +158,15 @@ function intent(value: ManualCandidate) {
     carry_forward: [...value.carry_forward].sort((a, b) => identity(a).localeCompare(identity(b))),
     dca_changes: [...value.dca_changes].sort((a, b) => dcaIdentity(a).localeCompare(dcaIdentity(b))) }
 }
-function factFields(module: ManualModule) {
-  return module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'storage_label', 'planned_use', 'module'] : module === 'bond'
+function factFields(module: ManualModule, archive = false) {
+  return module === 'cash' ? ['amount', 'currency', 'intended_asset', 'cash_kind', 'storage_label', 'planned_use', 'module', ...(archive ? ['archived'] : [])] : module === 'bond'
     ? ['quantity', 'total_cost', 'bond_code', 'module', 'archived', 'purchase_lots'] : ['units', 'total_cost', 'in_transit', 'conflict_status', 'fund_code', 'bucket', 'module', 'archived']
 }
 function pick(v: Row, fields: string[]): Row { return Object.fromEntries(fields.filter(key => Object.hasOwn(v, key)).map(key => [key, v[key]])) }
-function completeFact(v: Row, module: ManualModule) {
-  keys(v, factFields(module).filter(key => !['storage_label', 'planned_use', 'purchase_lots'].includes(key) || Object.hasOwn(v, key))); economic(v, module); check(v.module === module)
+function completeFact(v: Row, module: ManualModule, archive = false) {
+  keys(v, factFields(module, archive).filter(key => !['storage_label', 'planned_use', 'purchase_lots'].includes(key) || Object.hasOwn(v, key))); economic(v, module); check(v.module === module)
   if (module === 'cash') {
+    if (archive) check(typeof v.archived === 'boolean')
     check(['EMERGENCY', 'INVESTMENT', 'PENDING_ALLOCATION', 'FIXED_EXPENSE'].includes(String(v.cash_kind)))
     if (Object.hasOwn(v, 'storage_label')) check(v.storage_label === null || typeof v.storage_label === 'string' && v.storage_label.length <= 160)
     if (Object.hasOwn(v, 'planned_use')) check(v.planned_use === null || typeof v.planned_use === 'string' && v.planned_use.length <= 160)
@@ -185,21 +187,25 @@ export function admitContext(context: ManualContext): void {
     if (module === 'bond') purchaseLots(fact, fact.as_of_date)
   }
   for (const fact of current) { const id = String(fact[idField]); check(!ids.has(id)); ids.add(id) }
-  const plans = new Map(context.dca_plans?.map(item => [item.holding_id ?? item.plan_id, item]))
+  const live = context.dca_plans ?? [], removed = context.removed_dca_plans ?? []
+  check(live.every(item => !Object.hasOwn(item, 'removed')) && removed.every(item => item.removed === true && item.active === false))
+  const plans = new Map([...live, ...removed].map(item => [item.holding_id ?? item.plan_id, item] as const))
+  check(plans.size === live.length + removed.length)
   check(['equity', 'gold'].includes(module) || !plans.size)
   for (const [id, value] of plans) {
-    check((value.holding_id ? ids.has(id) : uuid.test(id) && value.module === module && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(value.fund_code)) &&
+    check((value.holding_id && value.plan_id === undefined || uuid.test(value.plan_id)) && (value.holding_id ? ids.has(id) : uuid.test(id) && value.module === module && /^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(value.fund_code)) &&
       uuid.test(String(value.revision_id))); plan(value)
   }
-  check(Object.keys(context.base_revisions).length === ids.size + [...plans.values()].filter(item => !item.holding_id).length)
+  const aliases = [...plans.values()].filter(item => !item.holding_id || (item.plan_id !== item.holding_id && Object.hasOwn(context.base_revisions, item.plan_id)))
+  check(Object.keys(context.base_revisions).length === ids.size + aliases.length)
   for (const fact of current) {
     const id = String(fact[idField]), base = row(context.base_revisions[id])
     keys(base, module === 'cash' ? ['cash_revision'] : ['holding_revision', 'dca_revision'])
     check(base[module === 'cash' ? 'cash_revision' : 'holding_revision'] === fact.revision_id)
     if (module !== 'cash') check(base.dca_revision === (plans.get(id)?.revision_id ?? null))
   }
-  for (const [id, value] of plans) if (!value.holding_id) {
-    const base = row(context.base_revisions[id]); keys(base, ['holding_revision', 'dca_revision'])
+  for (const value of aliases) {
+    const base = row(context.base_revisions[value.plan_id]); keys(base, ['holding_revision', 'dca_revision'])
     check(base.holding_revision === null && base.dca_revision === value.revision_id)
   }
   for (const carried of context.carry_forward_candidates) {
@@ -227,7 +233,7 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
     check(c.operation === 'CREATE' || old)
     const next = c.operation === 'ARCHIVE' ? { ...old, archived: true } : { ...previous, ...c, module,
       archived: false, conflict_status: previous?.conflict_status ?? 'CLEAR' }
-    check(!expected.has(id)); expected.set(id, { operation: c.operation, next, old: old ? pick(old, factFields(module)) : null, carry: false })
+    check(!expected.has(id)); expected.set(id, { operation: c.operation, next, old: old ? pick({ ...old, archived: old.archived ?? false }, factFields(module, c.operation === 'ARCHIVE')) : null, carry: false })
   }
   for (const carry of value.carry_forward) {
     const id = identity(carry), old = current.get(id)
@@ -240,12 +246,13 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
     const entry = row(item), id = String(entry[idField]), selected = expected.get(id)
     check(selected && !seen.has(id) && entry.operation === selected.operation && !!entry.carry_forward === selected.carry); seen.add(id)
     check(selected.old ? entry.old && equal(row(entry.old), selected.old) : entry.old === null)
-    if (entry.old) completeFact(row(entry.old), module)
-    const next = row(entry.new); completeFact(next, module)
+    const archive = selected.operation === 'ARCHIVE'
+    if (entry.old) completeFact(row(entry.old), module, archive)
+    const next = row(entry.new); completeFact(next, module, archive)
     if (module === 'bond') purchaseLots(next, value.as_of)
     if (module === 'cash' && Object.hasOwn(next, 'storage_label') && !Object.hasOwn(selected.next, 'storage_label'))
       selected.next.storage_label = null
-    const comparison = pick(selected.next, factFields(module))
+    const comparison = pick(selected.next, factFields(module, archive))
     if (module === 'equity' || module === 'gold') comparison.conflict_status = next.conflict_status // Server owns conflict classification.
     check(equal(next, comparison))
   }
@@ -253,19 +260,30 @@ export function admitPreview(preview: ConfirmationPreview, request: ManualCandid
     const fields = ['amount', 'frequency', 'active', 'effective_date', 'purchase_terms']
     const plans = new Map(context.dca_plans?.map(item => [item.holding_id ?? item.plan_id, pick(item, fields)]))
     const required = new Map<string, { operation: string; old: Row | null; next: Row; carry: boolean; fundCode?: string }>()
-    for (const p of value.dca_changes) { const id = dcaIdentity(p), old = plans.get(id) ?? null
-      check((p.operation === 'CREATE') === !old && !required.has(id))
-      required.set(id, { operation: p.operation, old, next: { ...old, ...pick(row(p), fields) },
+    for (const p of value.dca_changes) {
+      const id = dcaIdentity(p)
+      if (p.operation === 'REMOVE') {
+        const plan = context.dca_plans?.find(item => item.plan_id === id)
+        check(plan && !required.has(id))
+        const old = pick(plan, fields)
+        required.set(id, { operation: 'REMOVE', old, next: { ...old, active: false, removed: true }, carry: false, fundCode: plan.fund_code })
+        continue
+      }
+      const removed = context.removed_dca_plans?.find(item => (item.holding_id ?? item.plan_id) === id)
+      const old = plans.get(id) ?? (removed ? pick(removed, [...fields, 'removed']) : null)
+      check((p.operation === 'CREATE') === (!old || old.removed === true) && !required.has(id))
+      required.set(id, { operation: p.operation, old,
+        next: { ...pick(old && !old.removed ? old : {}, fields), ...pick(row(p), fields) },
         carry: false, fundCode: p.plan_id ? p.operation === 'CREATE' ? p.fund_code : context.dca_plans?.find(item => item.plan_id === id)?.fund_code : undefined }) }
     for (const c of value.carry_forward) if ('include_dca' in c && c.include_dca) { const old = plans.get(c.holding_id); check(old && !required.has(c.holding_id)); required.set(c.holding_id, { operation: 'REVISE', old, next: old, carry: true }) }
-    for (const c of value.changes) if (c.operation === 'ARCHIVE') { const old = plans.get(c.holding_id); if (old) required.set(c.holding_id, { operation: 'REVISE', old, next: { ...old, active: false }, carry: false }) }
+    for (const c of value.changes) if (c.operation === 'ARCHIVE' && 'holding_id' in c) { const old = plans.get(c.holding_id); if (old) required.set(c.holding_id, { operation: 'REVISE', old, next: { ...old, active: false }, carry: false }) }
     check(Array.isArray(summary.dca_plans) && summary.dca_plans.length === required.size)
     const checked = new Set<string>()
     for (const item of summary.dca_plans) {
       const entry = row(item), id = String(entry.holding_id ?? entry.plan_id), expected = required.get(id)
       check(expected && !checked.has(id) && entry.operation === expected.operation && !!entry.carry_forward === expected.carry); checked.add(id)
       if (entry.plan_id) check(entry.fund_code === expected.fundCode)
-      for (const v of [entry.old, entry.new]) if (v !== null) { const item = row(v); keys(item, fields.filter(field => field !== 'purchase_terms' || Object.hasOwn(item, field))); plan(item) }
+      for (const v of [entry.old, entry.new]) if (v !== null) { const item = row(v); keys(item, [...fields.filter(field => field !== 'purchase_terms' || Object.hasOwn(item, field)), ...(Object.hasOwn(item, 'removed') ? ['removed'] : [])]); plan(item) }
       check(equal(entry.old, expected.old) && equal(entry.new, expected.next))
     }
   }

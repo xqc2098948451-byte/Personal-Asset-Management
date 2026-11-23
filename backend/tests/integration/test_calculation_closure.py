@@ -98,11 +98,14 @@ def test_capture_detects_unassociated_purchase_under_later_unchanged_revision(no
                    changes=[dict(operation='ARCHIVE', holding_id=identity)], dca_changes=[], carry_forward=[])
     route = f'/api/v1/holdings/{identity}/archive/'
     response = preview(strategy_browser, archive, archive_bases, route=route + 'preview/')
-    assert response.status_code == 200, response.content
-    response = post(strategy_browser, route + 'commit/', commit_body(response.json()['data']), 'pending-archive')
-    assert response.status_code == 201, response.content
-    archived = capture_inputs(**(arguments | {'valuation_at': utc_now()+timedelta(seconds=1)}), financial_state_enabled=True)
-    assert json.loads(archived.manifest)['cashflow_pending_actual_changes'] == [simulation['id']]
+    assert response.status_code == 409 and response.json()['code'] == 'HOLDING_NOT_CLEARED'
+    cleared_candidate, bases = revise(latest, cost='0', units='0')
+    cleared_candidate.update(period='2026-11', as_of='2026-11-03')
+    bases[identity]['dca_revision'] = first['dca_plans'][0]['revision_id']
+    cleared, _ = accept(strategy_browser, cleared_candidate, bases, key='cleared-with-pending')
+    bases[identity]['holding_revision'] = cleared['holdings'][0]['revision_id']
+    response = preview(strategy_browser, archive, bases, route=route + 'preview/')
+    assert response.status_code == 409 and response.json()['code'] == 'HOLDING_PENDING_SETTLEMENT'
 
     from pam.backup.calculation_closure import validate_personal_closure
     from pam.backup.split_contract import projection

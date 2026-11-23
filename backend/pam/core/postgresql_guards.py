@@ -264,8 +264,76 @@ def _source_order():
     return {name: order for order, name in enumerate(names)}
 
 
-def _source_guards(source_triggers=None):
+ASSET_REMOVAL_MIGRATION = ('accounts', '0021_asset_removal')
+
+
+@lru_cache(maxsize=1)
+def asset_removal_source():
+    """Guard revision installed by accounts.0021. The sealed v1 remains valid for older databases."""
+    names = {'accounts_cash_confirmation_guard', 'accounts_cash_revision_guard',
+             'accounts_dca_revision_guard', 'accounts_settlement_exact'}
+    source = {name: sql for _, name, sql in _sealed_source() if name in names}
+    source['accounts_cash_confirmation_guard'] = source['accounts_cash_confirmation_guard'].replace(
+        "NEW.purpose IS NOT 'MANUAL_CONFIRMATION_V1'",
+        "(NEW.purpose NOT IN ('MANUAL_CONFIRMATION_V1','HOLDING_ARCHIVE_V1') OR "
+        "(NEW.purpose='HOLDING_ARCHIVE_V1' AND NEW.source_kind!='USER_MANUAL'))",
+    )
+    source['accounts_cash_revision_guard'] = source['accounts_cash_revision_guard'].replace(
+        "c.purpose='MANUAL_CONFIRMATION_V1'",
+        """c.purpose=CASE WHEN NEW.operation='ARCHIVE' THEN 'HOLDING_ARCHIVE_V1' ELSE 'MANUAL_CONFIRMATION_V1' END""",
+    ).replace(
+        'AND new.published_generation>old.published_generation',
+        """AND new.published_generation>old.published_generation
+          AND p.operation!='ARCHIVE'
+          AND (NEW.operation!='ARCHIVE' OR (
+            p.amount_minor=0 AND NEW.amount_minor=0 AND p.cash_kind!='FIXED_EXPENSE'
+            AND NEW.as_of_date>=p.as_of_date AND NEW.cash_kind=p.cash_kind
+            AND NEW.currency=p.currency AND NEW.storage_label IS p.storage_label
+            AND NEW.planned_use IS p.planned_use AND NEW.intended_asset_class IS p.intended_asset_class
+            AND NEW.intended_equity_bucket IS p.intended_equity_bucket
+          ))""",
+    )
+    source['accounts_dca_revision_guard'] = source['accounts_dca_revision_guard'].replace(
+        'AND new.published_generation>old.published_generation',
+        """AND new.published_generation>old.published_generation
+          AND (NEW.removed IS NULL OR (
+            p.removed IS NULL AND NEW.as_of_date>=p.as_of_date
+            AND NEW.amount_minor=p.amount_minor AND NEW.frequency_kind=p.frequency_kind
+            AND NEW.frequency_schema_version=p.frequency_schema_version
+            AND NEW.effective_date=p.effective_date AND NEW.purchase_terms IS p.purchase_terms
+          ))""",
+    )
+    source['accounts_settlement_exact'] = source['accounts_settlement_exact'].replace(
+        "BEGIN SELECT RAISE(ABORT,'INVALID_INVESTMENT_SETTLEMENT')",
+        """OR (NEW.cash_position_revision_id IS NOT NULL AND (
+          NEW.kind!='SELL' OR NOT EXISTS(
+            SELECT 1 FROM accounts_cashpositionrevision r
+            JOIN accounts_cashpositionrevision p ON p.revision_id=r.previous_revision_id
+            JOIN accounts_cashposition s ON s.id=r.position_id
+            JOIN accounts_accountconfirmation c ON c.id=r.confirmation_id
+            JOIN accounts_accountconfirmation a ON a.id=NEW.confirmation_id
+            WHERE r.revision_id=NEW.cash_position_revision_id AND r.position_id=p.position_id
+              AND r.operation='REVISE' AND p.operation!='ARCHIVE' AND r.cash_kind!='FIXED_EXPENSE'
+              AND s.owner_id=NEW.owner_id AND c.owner_id=NEW.owner_id AND c.module='cash'
+              AND c.purpose='MANUAL_CONFIRMATION_V1'
+              AND c.as_of_date=a.as_of_date AND c.confirmed_at=a.confirmed_at
+              AND c.published_generation=a.published_generation+1
+              AND r.amount_minor-p.amount_minor=NEW.amount_minor
+          )))
+        BEGIN SELECT RAISE(ABORT,'INVALID_INVESTMENT_SETTLEMENT')""",
+    )
+    return {name: _normal_source(sql) for name, sql in source.items()}
+
+
+def _asset_removal_migrated(connection):
+    from django.db.migrations.recorder import MigrationRecorder
+    return ASSET_REMOVAL_MIGRATION in MigrationRecorder(connection).applied_migrations()
+
+
+def _source_guards(source_triggers=None, *, asset_removal=False):
     expected = _sealed_source()
+    replacements = asset_removal_source() if asset_removal else {}
+    expected = tuple((table, name, replacements.get(name, sql)) for table, name, sql in expected)
     if source_triggers is not None:
         actual = tuple(sorted((table, name, _normal_source(sql)) for table, name, sql in source_triggers))
         if actual != expected:
@@ -276,6 +344,10 @@ def _source_guards(source_triggers=None):
         new_names = DATED_OUTCOME_GUARDS | {name for table, name, sql in expected if table == 'accounts_datedfundcheck'}
         # 0020 recreates financial-table peers in their existing firing order.
         new_names |= {name for table, name, _ in expected if table == 'accounts_financialstaterevision'}
+        if asset_removal:
+            tables = {table for table, name, sql in expected if name in replacements or
+                any(target in sql for target in ('accounts_dcaplanrevision', 'accounts_cashpositionrevision', 'accounts_investmentsettlement'))}
+            new_names |= {name for table, name, _ in expected if table in tables}
         if [name for name in names if name not in new_names] != [name for name in order if name not in new_names]:
             raise ValueError("Rehearsal SQLite source trigger order differs")
         for table in {table for table, name, _ in expected if name in new_names}:
@@ -487,8 +559,8 @@ def _compile(table, name, statement, *, native_bond_quote=True):
 
 
 @lru_cache(maxsize=1)
-def _compiled_guards():
-    return tuple(_compile(*row) for row in _source_guards())
+def _compiled_guards(asset_removal=False):
+    return tuple(_compile(*row) for row in _source_guards(asset_removal=asset_removal))
 
 
 @lru_cache(maxsize=1)
@@ -540,13 +612,20 @@ def install_postgresql_guards(connection, source_triggers=None):
     """Install a sealed rule set in the current transaction, or fail without partial DDL."""
     from django.db import transaction
 
-    _source_guards(source_triggers)
     if connection.vendor != "postgresql":
         raise ValueError("Rehearsal guards require PostgreSQL")
-    guards = _compiled_guards()
+    # Fresh rehearsals install from the frozen source before copying migration history.
+    if source_triggers is None:
+        asset_removal = _asset_removal_migrated(connection)
+    else:
+        name = 'accounts_cash_revision_guard'
+        asset_removal = any(trigger == name and _normal_source(sql) == asset_removal_source()[name]
+                            for _, trigger, sql in source_triggers)
+    _source_guards(source_triggers, asset_removal=asset_removal)
+    guards = _compiled_guards(asset_removal)
     with transaction.atomic(using=connection.alias):
         _install_guards(connection, guards, _functions(guards), GUARD_DEPENDENCIES)
-        return verify_postgresql_guards(connection)
+        return verify_postgresql_guards(connection, asset_removal=asset_removal)
 
 
 def _install_guards(connection, guards, functions, dependencies, new_tables=None):
@@ -593,12 +672,27 @@ def switch_financial_date_guard(connection, *, forward):
     verify_postgresql_guards(connection, financial_correction=forward)
 
 
-def verify_postgresql_guards(connection, source_triggers=None, *, financial_correction=True):
+def switch_asset_removal_guards(connection):
+    verify_postgresql_guards(connection, asset_removal=False)
+    names = asset_removal_source()
+    with connection.cursor() as cursor:
+        for guard in _compiled_guards(True):
+            if guard.name not in names:
+                continue
+            _validate_predicates(cursor, guard)
+            cursor.execute(f"CREATE OR REPLACE FUNCTION public.{guard.function}() RETURNS trigger LANGUAGE plpgsql VOLATILE "
+                           "SET search_path TO pg_catalog, public, pg_temp SET TimeZone TO 'UTC' SET DateStyle TO 'ISO, YMD' "
+                           f"AS $pam_guard${guard.body}$pam_guard$")
+    verify_postgresql_guards(connection, asset_removal=True)
+
+
+def verify_postgresql_guards(connection, source_triggers=None, *, financial_correction=True, asset_removal=None):
     """Verify exact trigger activation, functions and helper definitions through PostgreSQL catalogs."""
-    _source_guards(source_triggers)
     if connection.vendor != "postgresql":
         raise ValueError("Rehearsal guards require PostgreSQL")
-    guards = _compiled_guards()
+    asset_removal = _asset_removal_migrated(connection) if asset_removal is None else asset_removal
+    _source_guards(source_triggers, asset_removal=asset_removal)
+    guards = _compiled_guards(asset_removal)
     if not financial_correction:
         guards = tuple(_legacy_financial_guard() if g.name == "accounts_financial_state_chain" else g for g in guards)
     with connection.cursor() as cursor:

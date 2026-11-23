@@ -22,7 +22,7 @@ def counts():
 def test_persistent_idempotency_conflict_consumption_and_historical_replay(strategy_owner):
     from pam.accounts.confirmation import ARCHIVE, serialize_confirmation
     from pam.accounts.errors import ConfirmationError
-    binding = service_preview(strategy_owner, candidate(quantity=converted()))
+    binding = service_preview(strategy_owner, candidate(quantity=converted("0", "500", "0"), cost="0"))
     other = service_preview(strategy_owner, candidate(code="SYNTH-BOND-B"))
     accepted = service_commit(strategy_owner, binding)
     original = serialize_confirmation(accepted.confirmation)
@@ -119,7 +119,7 @@ def test_archive_state_failure_and_history_are_atomic(strategy_owner, monkeypatc
     from pam.accounts.models import BondHolding, BondHoldingRevision, BondInstrument
     from pam.core.errors import ImmutableRecord
     from django.db.models.query import QuerySet
-    first = service_commit(strategy_owner, service_preview(strategy_owner, candidate(quantity=converted())))
+    first = service_commit(strategy_owner, service_preview(strategy_owner, candidate(quantity=converted("0", "500", "0"), cost="0")))
     value, bases = revise(serialize_confirmation(first.confirmation))
     identity = value["changes"][0]["holding_id"]
     value["changes"] = [{"operation": "ARCHIVE", "holding_id": identity}]

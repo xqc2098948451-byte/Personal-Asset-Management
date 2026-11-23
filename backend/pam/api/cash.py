@@ -83,7 +83,7 @@ def command_context(request):
             if plan.holding_id and plan.holding.archived_at is not None:
                 continue
             revision = current_revision(plan, DCAPlanRevision, 'plan')
-            if revision is None:
+            if revision is None or revision.removed:
                 continue
             plans.append(dict(plan_id=str(plan.pk), revision_id=str(revision.pk), fund_code=plan.fund.fund_code,
                 amount=scaled_fact(revision.amount_minor, 2), active=revision.active,
