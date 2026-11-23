@@ -6,7 +6,7 @@ import UsFundPool from './UsFundPool.vue'
 import DividendResearch from './DividendResearch.vue'
 import type { ReturnKind } from './pool-presentation'
 
-defineProps<{ transport?: ReadTransport; context?: Parameters<typeof sameRun>[0] }>()
+withDefaults(defineProps<{ transport?: ReadTransport; context?: Parameters<typeof sameRun>[0]; active?: boolean }>(), { active: true })
 const bucket = ref<'sp500' | 'nasdaq100' | 'dividend'>('sp500')
 const kind = ref<ReturnKind>('quarter')
 </script>
@@ -14,7 +14,7 @@ const kind = ref<ReturnKind>('quarter')
   <section class="common-card unified-fund-pool">
     <div class="read-actions index-choices" role="group" aria-label="基金池指数范围"><button type="button" :aria-pressed="bucket === 'sp500'" @click="bucket = 'sp500'">标普500</button><button type="button" :aria-pressed="bucket === 'nasdaq100'" @click="bucket = 'nasdaq100'">纳斯达克100</button><button type="button" :aria-pressed="bucket === 'dividend'" @click="bucket = 'dividend'">A股红利</button></div>
     <UsFundPool v-if="bucket !== 'dividend'" :bucket="bucket" v-model:kind="kind" :transport="transport" :context="context" />
-    <DividendResearch v-else v-model:kind="kind" :transport="transport" />
+    <DividendResearch v-else v-model:kind="kind" :transport="transport" :active="active" />
     <p class="fund-pool-note">综合费率按年展示，偏差以百分点展示；正值表示高于对应基准，负值表示低于对应基准。缺失数据以“—”显示。</p>
   </section>
 </template>

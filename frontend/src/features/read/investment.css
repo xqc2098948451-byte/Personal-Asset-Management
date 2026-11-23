@@ -121,6 +121,8 @@
   border-radius: 5px; background: var(--pam-surface); color: var(--pam-ink); font: 12px/1.55 var(--pam-font);
 }
 .investment-page .unified-fund-pool .unified-pool-table, .investment-page .gold-fund-pool .gold-pool-table { min-width: 560px; }
+.investment-page :is(.unified-fund-pool, .gold-fund-pool) .pool-with-purchase { min-width: 660px; }
+.investment-page :is(.unified-fund-pool, .gold-fund-pool) .pool-with-purchase .purchase-column { padding-left: 16px; }
 .investment-page .unified-fund-pool .unified-pool-table :is(th,td), .investment-page .gold-fund-pool .gold-pool-table :is(th,td) { padding-block: 10px; }
 .investment-page .gold-fund-pool .gold-pool-table small, .investment-page .unified-fund-pool .unified-pool-table small { font-size: 11px; line-height: 1.4; }
 .investment-page .bond-trial fieldset { display: grid; gap: 12px; margin: 13px 0; padding: 0; min-width: 0; border: 0; }
