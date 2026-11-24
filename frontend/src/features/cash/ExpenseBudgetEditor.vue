@@ -3,6 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ApiError, api, draftMemory, unresolvedMutations } from '../../api/client'
 import { day,integer,list,nullable,record,shape,text } from '../read/decode'
 import type { ReadTransport } from '../read/resource'
+import '../manual/manual.css'
 import { expenseBudget,expenseItem,newState,readMinor,parseMinor,payloadDecoder,showMinor } from '../finance/contracts'
 const props=defineProps<{transport:ReadTransport}>()
 const emit=defineEmits<{saved:[]}>()
@@ -18,6 +19,8 @@ const open=ref(!!pending.value),busy=ref(false),ready=ref(false),conflict=ref(fa
 const message=ref(pending.value?'保存结果待核对，请按原请求重试。':'')
 const item=ref<Item|null>(null),receipts=ref<ReturnType<typeof receipt>[]>([]),month=ref('')
 const dialog = ref<HTMLDialogElement | null>(null)
+const edited = ref(false)
+let startedOutside = false
 const selection=ref<Selection>({kind:'add'})
 const mode=computed(()=>selection.value.kind)
 const title=computed(()=>pending.value&&!ready.value?'保存当月固定支出':{
@@ -34,9 +37,22 @@ function closeEditor() {
   if (dialog.value?.open && typeof dialog.value.close === 'function') dialog.value.close()
   open.value = false
 }
+function outside(event: MouseEvent) {
+  if (!dialog.value || event.target !== dialog.value) return false
+  const rect = dialog.value.getBoundingClientRect()
+  return event.clientX < rect.left || event.clientX >= rect.right || event.clientY < rect.top || event.clientY >= rect.bottom
+}
+async function saveOnBackdrop(event: MouseEvent) {
+  const startedHere = startedOutside || event.detail === 0
+  startedOutside = false
+  if (!startedHere || !outside(event) || busy.value || pending.value || mode.value === 'delete') return
+  if (!edited.value) { closeEditor(); return }
+  if (dialog.value?.querySelector('form')?.reportValidity()) await save()
+}
 async function start(action: Selection) {
   if (open.value) return
   selection.value = action
+  edited.value = false
   open.value = true
   const reading = load()
   await nextTick()
@@ -120,11 +136,11 @@ async function save(){
 }
 </script>
 <template><button type="button" @click="start({kind:'add'})">＋ 添加支出</button>
-<dialog v-if="open" ref="dialog" class="budget-dialog" :aria-label="title" @cancel="busy || pending ? $event.preventDefault() : closeEditor()">
+<dialog v-if="open" ref="dialog" class="asset-form-sheet budget-dialog" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel="busy || pending ? $event.preventDefault() : closeEditor()">
 <p v-if="message" role="status">{{ message }}</p>
-<form @submit.prevent="save">
+<form class="asset-form-panel" @submit.prevent="save" @input="edited = true" @change="edited = true">
   <p v-if="item&&mode==='delete'">删除 {{ month }} 的「{{ item.name }}」（{{ item.amount }} 元）？<template v-if="currentItems.length===1">确认后该月固定支出合计为零。</template></p>
-  <fieldset v-else-if="item" :disabled="busy||!!pending||!ready">
+  <fieldset v-else-if="item" class="asset-form-fields" :disabled="busy||!!pending||!ready">
     <legend>{{ month }} 固定支出</legend>
     <label>支出项目<input v-model="item.name" maxlength="80" required></label>
     <label>本月金额（元）<input v-model="item.amount" inputmode="decimal" required></label>
@@ -139,16 +155,13 @@ async function save(){
       <label v-if="item.calibration_event_id">截至该次校对已扣合计（元）<input v-model="item.paid" inputmode="decimal"></label>
     </details>
   </fieldset>
-<button type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>
+<div class="asset-form-actions"><button class="manual-primary" type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>
 <button v-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="closeEditor">取消</button>
-<button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load">刷新基线</button>
+<button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load">刷新基线</button></div>
 </form></dialog><p v-if="message && !open" role="status">{{ message }}</p></template>
 <style scoped>
-.budget-dialog { box-sizing:border-box; margin:0 0 0 auto; width:min(100%,490px); max-width:none; height:100dvh; max-height:none; padding:26px; overflow:auto; background:var(--pam-surface); color:var(--pam-text); border:0; border-left:1px solid var(--pam-border); border-radius:0; }
-.budget-dialog::backdrop { background: rgb(30 38 32 / 32%); }
-.budget-dialog fieldset { display: grid; min-width: 0; border: 0; margin: 0 0 12px; padding: 0; gap: 8px; }
-.budget-dialog label { display: grid; gap: 4px; }
+.budget-dialog::backdrop { background: var(--asset-form-overlay); }
+.budget-dialog legend { margin-bottom: 12px; }
+.budget-dialog details { grid-column: 1 / -1; }
 .budget-dialog details label { margin-block: 8px; }
-.budget-dialog :is(input, select) { width: 100%; min-width: 0; }
-.budget-dialog button { margin: 3px; }
 </style>

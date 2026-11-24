@@ -13,7 +13,7 @@ import type { BaseRevisions, CommitRequest, ConfirmationPreview, ConfirmationRec
 
 type Phase = 'editing' | 'preview' | 'high-impact' | 'saving' | 'conflict' | 'uncertain' | 'saved'
 type Pending = { body: CommitRequest; key: string; preview: ConfirmationPreview }
-type MemoryDraft = { draft: ManualCandidate; pending: Pending | null; context: ManualContext | null; entryInputs?: Record<string, EntryInput> }
+type MemoryDraft = { draft: ManualCandidate; pending: Pending | null; context: ManualContext | null; userEdited?: boolean; entryInputs?: Record<string, EntryInput> }
 type SessionOptions = { module: ManualModule; period: string; asOf: string; archiveHoldingId?: string; draftScope?: string }
 export type PendingManualOperation = (ManualAction | { kind: 'archive'; holdingId: string } | { kind: 'confirmation' })
   & { period: string; asOf: string }
@@ -76,7 +76,7 @@ export function basesForDraft(context: ManualContext, draft: ManualCandidate): B
 /** One module/period/purpose per instance. Only explicit UI decisions create writes. */
 export class ManualSession {
   readonly state: { context: ManualContext | null; latestContext: ManualContext | null; draft: ManualCandidate;
-    preview: ConfirmationPreview | null; phase: Phase; busy: boolean; queryOnly: boolean; message: string; saved: ConfirmationRecord | null;
+    preview: ConfirmationPreview | null; phase: Phase; busy: boolean; queryOnly: boolean; userEdited: boolean; message: string; saved: ConfirmationRecord | null;
     entryInputs: Record<string, EntryInput>; entryErrors: Record<string, Record<string, string>>; entryValidationAttempted: boolean }
   private pending: Pending | null = null
   private operationKey: string | null = null
@@ -123,9 +123,9 @@ export class ManualSession {
     }, preview: this.pending ? copy(this.pending.preview) : null,
       phase: this.pending ? 'uncertain' : 'editing', busy: false,
       queryOnly: !!this.pending && (!isExpirySeconds(this.pending.preview.expires_at) || this.pending.preview.expires_at * 1000 <= this.dependencies.now()),
-      message: '', saved: null, entryInputs: saved?.entryInputs ? copy(saved.entryInputs) : {}, entryErrors: {}, entryValidationAttempted: false })
+      userEdited: saved?.userEdited ?? false, message: '', saved: null, entryInputs: saved?.entryInputs ? copy(saved.entryInputs) : {}, entryErrors: {}, entryValidationAttempted: false })
   }
-  private remember() { draftMemory.set(this.memoryKey, copy({ draft: this.state.draft, pending: this.pending, context: this.state.context, entryInputs: this.state.entryInputs })) }
+  private remember() { draftMemory.set(this.memoryKey, copy({ draft: this.state.draft, pending: this.pending, context: this.state.context, userEdited: this.state.userEdited, entryInputs: this.state.entryInputs })) }
   private recalculateEntries(): void {
     const errors: Record<string, Record<string, string>> = {}
     for (const change of this.state.draft.changes) {
@@ -193,14 +193,15 @@ export class ManualSession {
     catch { this.state.message = '读取确认资料失败。草稿保留在本标签页内存，请稍后重试。' }
     finally { this.state.busy = false }
   }
-  changed(): void {
+  changed(userEdited = false): void {
+    if (userEdited) this.state.userEdited = true
     this.editGeneration += 1; this.state.preview = null; this.operationKey = null
     this.state.saved = null; this.state.phase = this.pending ? 'uncertain' : this.state.latestContext ? 'conflict' : 'editing'; this.state.message = ''
     this.recalculateEntries(); this.remember()
   }
-  edit(change: (draft: ManualCandidate) => void): void {
+  edit(change: (draft: ManualCandidate) => void, userEdited = false): void {
     if (this.state.busy || this.pending || this.hasOtherPending) throw new Error('Resolve the current save before changing its draft')
-    change(this.state.draft); this.changed()
+    change(this.state.draft); this.changed(userEdited)
   }
   selectCurrent(id: string): void {
     if (!this.state.context || this.options.archiveHoldingId) throw new Error('Current context required')

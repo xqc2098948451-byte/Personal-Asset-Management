@@ -107,7 +107,7 @@ def investment_preview(request):
 
 @endpoint('GET')
 def investment_settlements(request):
-    from .investment_settlement import full_close_receipt
+    from .investment_settlement import sale_destination_receipt
     from .models import InvestmentSettlement
     from .funds import uuid_text
     from pam.api.metrics import scaled_fact
@@ -123,10 +123,9 @@ def investment_settlements(request):
     records = []
     for row in rows:
         code = row.fund_revision.holding.fund.fund_code if row.fund_revision_id else row.bond_revision.holding.instrument.bond_code
-        closed = full_close_receipt(row)
         records.append(dict(id=str(row.pk), preview_id=str(row.confirmation.preview_id), content_hash=row.confirmation.content_hash,
             module=row.confirmation.module, instrument_code=code, as_of_date=row.confirmation.as_of_date.isoformat(), kind=row.kind,
-            **({'full_close': closed} if closed else {}),
+            **sale_destination_receipt(row),
             **{name: scaled_fact(getattr(row, name + '_minor'), 2) for name in ('amount', 'removed_cost', 'realized_pl', 'interest')}))
     from .models import InvestmentResolution
     resolution=InvestmentResolution.objects.filter(owner=request.user,preview_id=lookup).first() if lookup is not None else None
@@ -140,9 +139,10 @@ def _commit_response(request, body, purpose=None):
     result = commit(**body, **extra, idempotency_key=request.headers.get("Idempotency-Key"),
         actor=request.user, session_key=request.session.session_key)
     data = serialize_confirmation(result.confirmation)
-    if body['candidate'].get('cash_settlement', {}).get('close_to'):
-        from .investment_settlement import full_close_receipt
-        data['full_close'] = full_close_receipt(result.confirmation.investmentsettlement)
+    settlement = body['candidate'].get('cash_settlement', {})
+    if settlement.get('close_to') or settlement.get('reduce_to'):
+        from .investment_settlement import sale_destination_receipt
+        data.update(sale_destination_receipt(result.confirmation.investmentsettlement))
     return _response(request, data, status=200 if result.replayed else 201,
         replayed=result.replayed)
 

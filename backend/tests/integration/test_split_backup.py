@@ -171,11 +171,12 @@ def test_unheld_dca_plan_survives_personal_backup_and_restore(personal_env, tmp_
             (plan.pk.hex,)).fetchone() == (None, e['owner'].pk, 'gold', row[4])
 
 
-def test_personal_restore_keeps_asset_removal_and_settlement_chains(personal_env, tmp_path):
+@pytest.mark.parametrize('sale_kind', ['CLOSE', 'REDUCE'])
+def test_personal_restore_keeps_asset_removal_and_settlement_chains(personal_env, tmp_path, sale_kind):
     from copy import deepcopy
     from pam.accounts.cashflow import record_cashflow
     from pam.accounts.confirmation import ARCHIVE, serialize_confirmation
-    from pam.accounts.investment_settlement import build_candidate, full_close_receipt
+    from pam.accounts.investment_settlement import build_candidate, sale_destination_receipt
     from pam.accounts.models import InvestmentSettlement
     from pam.backup.restore import RestoreInvalid
     from pam.backup.split_contract import projection, validate_tables
@@ -210,10 +211,12 @@ def test_personal_restore_keeps_asset_removal_and_settlement_chains(personal_env
     close = confirm(fund_candidate('equity', code='FULLCLOSE001', dca=False), 'close-holding-create')['holdings'][0]
     record_cashflow(owner=owner, value=command(amount='10000', generation=read_generation()))
     sale, sale_bases = build_candidate(dict(module='equity', holding_id=close['holding_id'], instrument_code=None,
-        bucket=None, kind='CLOSE', quantity=None, amount=money('123.09'), as_of='2026-11-03',
+        bucket=None, kind=sale_kind, quantity=None if sale_kind == 'CLOSE' else {
+            'value': '1', 'unit': 'fund_units', 'scale': 6}, amount=money('123.09'), as_of='2026-11-03',
         base_generation=read_generation(), cash_position_id=target['position_id']), owner)
     accepted_sale = confirm(sale, 'close-holding-confirm', sale_bases)
-    full_close = full_close_receipt(InvestmentSettlement.objects.get(confirmation_id=accepted_sale['id']))
+    receipt = sale_destination_receipt(InvestmentSettlement.objects.get(confirmation_id=accepted_sale['id']))
+    sale_receipt = receipt['full_close' if sale_kind == 'CLOSE' else 'reduction']
 
     packages, restores = tmp_path / 'packages', tmp_path / 'restores'
     packages.mkdir(mode=0o700)
@@ -230,7 +233,7 @@ def test_personal_restore_keeps_asset_removal_and_settlement_chains(personal_env
             'SELECT active, removed, previous_revision_id FROM accounts_dcaplanrevision WHERE revision_id=?',
             (removed['revision_id'].replace('-', ''),),
         ).fetchone() == (0, 1, plan['revision_id'].replace('-', ''))
-        cash_revision = full_close['cash_revision_id'].replace('-', '')
+        cash_revision = sale_receipt['cash_revision_id'].replace('-', '')
         assert restored.execute(
             'SELECT cash_position_revision_id, amount_minor FROM accounts_investmentsettlement WHERE cash_position_revision_id=?',
             (cash_revision,),

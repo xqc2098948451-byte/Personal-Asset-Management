@@ -6,6 +6,23 @@ import { api,draftMemory,unresolvedMutations } from '../../api/client'
 import { usePendingReceipts } from '../read/pending-receipts'
 afterEach(()=>{draftMemory.clear();unresolvedMutations.clear();api.state.sessionEpoch++;document.body.replaceChildren()})
 const response={schema_version:'cash-calibration-context-v1',data_generation:4,data:{today:'2026-11-09',last_calibration_date:'2026-11-01',salary_day:15,salary_in_balance:null,salary_balance_month:null,cash_positions:[{position_id:'p',revision_id:'r',cash_kind:'INVESTMENT',storage_label:'合成账户',as_of_date:'2026-11-01',amount:{value:'100',unit:'CNY',scale:2}}]}}
+it('saves a complete balance correction on backdrop click and closes after the receipt', async () => {
+ const request=vi.fn().mockResolvedValueOnce(response).mockResolvedValueOnce({
+  schema_version:'cash-calibration-v1',data_generation:5,data:{confirmation_id:'saved',as_of_date:'2026-11-09',salary_in_balance:true},
+ })
+ const w=mount(CashCalibration,{props:{transport:{request}}});await flushPromises()
+ await w.get('[data-account-amount]').setValue('123.45')
+ await w.get('.calibration-backdrop').trigger('click')
+ expect(request).toHaveBeenCalledTimes(1)
+ expect(w.emitted('close')).toBeUndefined()
+ await w.get('[data-salary-status="arrived"]').setValue(true)
+ await w.get('.calibration-backdrop').trigger('click')
+ await flushPromises()
+ expect(request).toHaveBeenCalledTimes(2)
+ expect(w.emitted('saved')).toHaveLength(1)
+ expect(w.emitted('close')).toHaveLength(1)
+ w.unmount()
+})
 it('requires explicit payroll status and retains date/account draft until an atomic save',async()=>{
  const request=vi.fn().mockResolvedValue(response)
  const w=mount(CashCalibration,{props:{transport:{request}}});await flushPromises()

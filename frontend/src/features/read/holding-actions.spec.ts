@@ -36,7 +36,7 @@ describe('contextual asset actions', () => {
     await flushPromises()
     const holdings = card(wrapper, '持仓债券')
     await holdings.get('tbody th button').trigger('click')
-    expect(holdings.get('.bond-holding-details').findAll('button').map(item => item.text())).toEqual(['修改', '清仓并删除'])
+    expect(holdings.get('.bond-holding-details').findAll('button').map(item => item.text())).toEqual(['修改', '减仓', '清仓并删除'])
     expect(holdings.text()).not.toContain('归档需要预览和确认')
     wrapper.unmount()
   })
@@ -51,6 +51,8 @@ describe('contextual asset actions', () => {
     if (page.view === BondsView) await holdings.get('tbody th button').trigger('click')
     await button(holdings, page.view === BondsView ? '修改' : '校对').trigger('click')
     expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-edit', holdingId: page.id })
+    await button(holdings, '减仓').trigger('click')
+    expect(wrapper.getComponent({ name: 'InvestmentSettlementForm' }).props('reduceHolding')).toBe(page.id)
     wrapper.unmount()
   })
 

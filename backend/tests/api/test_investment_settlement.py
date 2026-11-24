@@ -222,6 +222,58 @@ def test_full_close_credits_selected_cash_and_archives_once(strategy_owner, stra
     assert (read_generation(), CashPositionRevision.objects.count(), InvestmentSettlement.objects.count()) == before
 
 
+@pytest.mark.parametrize('module', ['equity', 'gold', 'bond'])
+def test_reduce_credits_selected_cash_and_preserves_remaining_holding(strategy_owner, strategy_browser, module):
+    from pam.accounts.models import CashflowEvent, InvestmentSettlement
+    from pam.core.transactions import read_generation
+    from tests.cash_fixtures import candidate as cash_candidate
+
+    baseline(strategy_owner)
+    account, _ = accept(strategy_browser, cash_candidate(amount='100.25'), key='cash-destination')
+    cash = account['cash_positions'][0]
+    unit = 'bond_units' if module == 'bond' else 'fund_units'
+    size = lambda value: dict(value=value, unit=unit, scale=6)
+    buy = trade(module=module, bucket='sp500' if module == 'equity' else None,
+        instrument_code='250420' if module == 'bond' else 'SYNTH-SETTLE',
+        quantity=size('10'), base_generation=read_generation())
+    started = post(strategy_browser, '/api/v1/investments/preview/', buy)
+    assert started.status_code == 200, started.content
+    bought = post(strategy_browser, '/api/v1/manual-confirmations/commit/', commit_body(started.json()['data']), 'buy-reduce')
+    assert bought.status_code == 201, bought.content
+    holding = bought.json()['data']['holdings'][0]['holding_id']
+    reduction = trade('REDUCE', module=module, holding_id=holding, instrument_code=None, bucket=None,
+        amount=money('250.21'), quantity=size('2.5'), cash_position_id=cash['position_id'],
+        base_generation=read_generation())
+    for value in ['0', '10', '11']:
+        rejected = post(strategy_browser, '/api/v1/investments/preview/', {**reduction, 'quantity': size(value)})
+        assert rejected.status_code == 400, rejected.content
+
+    prepared = post(strategy_browser, '/api/v1/investments/preview/', reduction)
+    assert prepared.status_code == 200, prepared.content
+    binding = prepared.json()['data']
+    effect = binding['change_summary']['cash_settlement']
+    assert effect['removed_cost'] == '250' and effect['realized_pl'] == '0.21'
+    assert effect['reduce_to']['cash_after'] == '350.46'
+    assert prepared.json()['data']['candidate']['changes'][0]['total_cost'] == money('750')
+    body = commit_body(binding)
+    forged_key = post(strategy_browser, '/api/v1/manual-confirmations/commit/', body, 'reduce-cash:' + holding)
+    assert forged_key.status_code == 400 and forged_key.json()['code'] == 'INVALID_IDEMPOTENCY_KEY'
+    committed = post(strategy_browser, '/api/v1/manual-confirmations/commit/', body, 'partial-reduction')
+    assert committed.status_code == 201, committed.content
+    receipt = committed.json()['data']['reduction']
+    assert receipt['cash_position_id'] == cash['position_id'] and receipt['cash_after'] == '350.46'
+    row = InvestmentSettlement.objects.get(confirmation__preview_id=binding['preview_id'])
+    row.full_clean()
+    revision = row.bond_revision if module == 'bond' else row.fund_revision
+    assert revision.holding.archived_at is None and revision.total_cost_minor == 75000
+    assert (revision.face_amount_minor if module == 'bond' else revision.units_scaled) == (75000 if module == 'bond' else 7500000)
+    lookup = strategy_browser.get('/api/v1/investments/settlements/?preview_id=' + binding['preview_id']).json()['data']
+    assert lookup['records'][0]['reduction'] == receipt
+    replay = post(strategy_browser, '/api/v1/manual-confirmations/commit/', body, 'partial-reduction')
+    assert replay.status_code == 200 and replay.json()['data']['reduction'] == receipt
+    assert CashflowEvent.objects.filter(kind='INVESTMENT_SELL').count() == 1
+
+
 def test_full_close_requires_resolution_of_prior_simulated_debit(normal_dca_evidence, strategy_owner, strategy_browser):
     from pam.accounts.models import InvestmentSettlement
     from pam.core.transactions import read_generation

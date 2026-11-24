@@ -204,4 +204,45 @@ describe('full close destination', () => {
     expect(form.get('[role="alert"]').text()).toContain('预览内容')
     form.unmount()
   })
+
+  it('previews only a partial sale and requires an explicit transfer confirmation', async () => {
+    const close = closePreview()
+    const preview = {
+      ...close,
+      candidate: { ...close.candidate,
+        changes: [{ ...close.candidate.changes[0]!, units: { ...holding.units, value: '7.5' }, total_cost: { ...net, value: '75' } }],
+        cash_settlement: { kind: 'SELL', amount: net, reduce_to: target },
+      },
+      change_summary: { cash_settlement: { ...close.change_summary.cash_settlement,
+        quantity_delta: '-2500000', close_to: undefined, reduce_to: close.change_summary.cash_settlement.close_to } },
+    }
+    const { archive_revision_id: _archive, ...credit } = receipt.full_close
+    const request = vi.fn(async (path: string, _options?: unknown) => {
+      if (path.includes('calibration-context')) return cash
+      if (path.includes('/context/')) return { data: { ...context.data, holdings: [holding] } }
+      if (path.endsWith('/preview/')) return { data: preview }
+      return { data: { ...receipt, full_close: undefined, reduction: credit } }
+    })
+    const form = mount(InvestmentSettlementForm, {
+      props: { module: 'equity', reduceHolding: holding.holding_id, transport: { request } as ReadTransport },
+    })
+    await flushPromises()
+    await form.get('[aria-label="交易份额"]').setValue('10')
+    await fillClose(form)
+    expect(request.mock.calls.some(([path]) => path.endsWith('/preview/'))).toBe(false)
+    expect(form.get('[role="alert"]').text()).toContain('小于当前持仓')
+    await form.get('[aria-label="交易份额"]').setValue('2.5')
+    await fillClose(form)
+    expect(request.mock.calls.find(([path]) => path.endsWith('/preview/'))?.[1]).toMatchObject({
+      body: { holding_id: holding.holding_id, kind: 'REDUCE', cash_position_id: target.position_id,
+        quantity: { value: '2.5', unit: 'fund_units', scale: 6 }, amount: net },
+    })
+    expect(form.text()).toContain('回款账户')
+    expect(form.text()).toContain('125.25')
+    expect(request.mock.calls.some(([path]) => path.endsWith('/commit/'))).toBe(false)
+    await form.get('[data-investment-commit]').trigger('click')
+    await flushPromises()
+    expect(form.emitted('saved')).toHaveLength(1)
+    form.unmount()
+  })
 })

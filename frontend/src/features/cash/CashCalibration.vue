@@ -10,6 +10,7 @@ import type { cashData } from './contracts'
 import { rememberReceipt } from '../read/pending-receipts'
 import { snapshotCurrent, useSnapshotClock } from '../read/display-snapshot'
 import type { DisplaySnapshot } from '../read/display-snapshot'
+import '../manual/manual.css'
 const props=defineProps<{transport:ReadTransport; budget?: ReturnType<typeof cashData>['cash_budget']; budgetSnapshot?: DisplaySnapshot | null; valuationDate?: string | null; valuationGeneration?: number}>()
 const budgetClock = useSnapshotClock(() => [props.budgetSnapshot])
 const emit=defineEmits<{saved:[];close:[]}>()
@@ -40,6 +41,17 @@ function focusInside(initial=false){
  target?.focus()
 }
 function close(){if(!busy.value&&!pending.value)emit('close')}
+let startedOnBackdrop = false
+async function saveOnBackdrop(event: MouseEvent) {
+ const startedHere = startedOnBackdrop || event.detail === 0
+ startedOnBackdrop = false
+ if(!startedHere || busy.value || pending.value) return
+ if(!dirty.value || saved.value) { close(); return }
+ if(!valid.value || stored.needsRebase){ message.value='请核对余额、日期和工资到账状态，当前输入已保留。';return }
+ preview()
+ await save()
+ if(saved.value) close()
+}
 function trapFocus(event:FocusEvent){if(dialog.value?.isConnected&&!dialog.value.contains(event.target as Node))focusInside()}
 function handleKey(event:KeyboardEvent){
  if(!dialog.value?.isConnected)return
@@ -153,10 +165,10 @@ onBeforeUnmount(()=>{
  if(returnFocus?.isConnected)returnFocus.focus()
 })
 </script>
-<template><div ref="backdrop" class="calibration-backdrop"><section ref="dialog" role="dialog" aria-modal="true" aria-label="余额校对" tabindex="-1" class="calibration-dialog common-card">
- <button class="calibration-close" data-close-calibration type="button" aria-label="关闭" :disabled="busy||!!pending" @click="close">×</button>
+<template><div ref="backdrop" class="calibration-backdrop" @mousedown="startedOnBackdrop = $event.target === $event.currentTarget" @click.self="saveOnBackdrop"><section ref="dialog" role="dialog" aria-modal="true" aria-label="余额校对" tabindex="-1" class="asset-form-sheet calibration-dialog">
+ <button class="asset-form-close calibration-close" data-close-calibration type="button" aria-label="关闭" :disabled="busy||!!pending" @click="close">×</button>
  <p v-if="page.error.value" role="alert">{{ page.error.value }}</p>
- <form @submit.prevent="preview"><fieldset :disabled="busy||!!pending||saved" @input="dirty=true">
+ <form class="asset-form-panel" @submit.prevent="preview"><fieldset class="asset-form-fields" :disabled="busy||!!pending||saved" @input="dirty=true">
  <div class="calibration-field"><label>校对业务日<input v-model="form.date" type="date" :max="page.value.value?.data.today" :min="page.value.value?.data.last_calibration_date??undefined" :aria-invalid="!!dateError" :aria-describedby="dateError?`${fieldId}-date-error`:undefined" required></label>
  <p v-if="dateError" :id="`${fieldId}-date-error`" class="field-error">{{ dateError }}</p></div>
  <div v-if="form.accounts.length" class="account-check"><table aria-label="逐账户余额校对"><thead><tr><th>现有账户</th><th>账面余额（元）</th><th>实际余额（元）</th></tr></thead><tbody>
@@ -175,28 +187,14 @@ onBeforeUnmount(()=>{
    <p v-if="expenseErrors[item.id]" :id="`${fieldId}-paid-${item.id}`" role="alert" class="field-error">{{ expenseErrors[item.id] }}</p></div>
  <p v-if="!form.accounts.length&&!page.busy.value">请先添加至少一个现金账户 / 存放位置。</p>
  </fieldset><p v-if="previewed && projected && !saved && !pending" role="status" data-calibration-preview>账户余额合计 {{ projected.total }} 元 · 可用现金 {{ projected.available === null ? '待同日估值核实' : projected.available + ' 元' }}</p>
- <button v-if="!pending" type="submit" data-preview-calibration :disabled="busy||saved||stored.needsRebase||!projected">预览校对</button>
- <button data-save-calibration type="button" :disabled="busy||saved||stored.needsRebase||(!pending&&(!valid||!previewed))" @click="save">{{ pending?'重试原请求':'确认校对' }}</button><button v-if="stored.needsRebase" data-rebase-calibration type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留金额草稿</button><p role="status">{{ message }}</p></form>
+ <div class="asset-form-actions"><button v-if="!pending" type="submit" data-preview-calibration :disabled="busy||saved||stored.needsRebase||!projected">预览校对</button>
+ <button data-save-calibration class="manual-primary" type="button" :disabled="busy||saved||stored.needsRebase||(!pending&&(!valid||!previewed))" @click="save">{{ pending?'重试原请求':'确认校对' }}</button><button v-if="stored.needsRebase" data-rebase-calibration type="button" :disabled="busy||page.busy.value" @click="rebase">刷新基线并保留金额草稿</button></div><p role="status">{{ message }}</p></form>
  <details v-if="page.value.value?.data.last_account_check"><summary>{{ page.value.value.data.last_account_check.date }} 已确认的逐账户差额</summary>
   <table><thead><tr><th>账户</th><th>校对前（元）</th><th>实际（元）</th><th>差额（元）</th></tr></thead><tbody>
    <tr v-for="row in page.value.value.data.last_account_check.rows" :key="row.position_id"><td>{{ row.name }}</td><td>{{ minorText(row.before_minor) }}</td><td>{{ minorText(row.actual_minor) }}</td><td>{{ minorText(row.difference_minor) }}</td></tr>
   </tbody></table></details>
 </section></div></template>
 <style scoped>
-.calibration-backdrop{position:fixed;inset:0;z-index:100;background:rgb(36 39 36 / 28%);display:flex;justify-content:flex-end}
-.calibration-dialog{box-sizing:border-box; margin:0 0 0 auto; width:min(100%,490px); max-width:none; height:100dvh; max-height:none; padding:16px 26px 26px; overflow:auto; background:var(--pam-surface); color:var(--pam-text); border:0; border-left:1px solid var(--pam-border); border-radius:0;}
-.calibration-close {
-  display: block;
-  margin: 0 0 0 auto;
-  min-width: 32px;
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--pam-text);
-  font-size: 22px;
-  line-height: 1;
-}
-.calibration-close:disabled { opacity: .5; }
-.calibration-dialog fieldset{border:0;padding:0;display:grid;gap:16px}.calibration-dialog label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.calibration-dialog input:not([type=radio]){min-width:0;max-width:100%;flex:1;padding:10px;border:1px solid #ddd;border-radius:8px}.calibration-dialog input[aria-invalid=true]{border-color:var(--pam-danger,#b42318)}.field-error{color:var(--pam-danger,#b42318);margin:6px 0 0;font-size:13px}.salary-options{display:grid;gap:10px}.calibration-dialog button[type=submit]{margin-top:16px}.account-difference{display:block;margin-top:3px;color:var(--pam-muted);font-variant-numeric:tabular-nums}.account-check{overflow-x:auto}.calibration-field:first-child label{display:grid;gap:5px;max-width:190px}.calibration-dialog fieldset>p{margin:0}.account-check table{width:100%;min-width:0;border-collapse:collapse;margin:0}.account-check thead th{background:transparent}.account-check th,.account-check td{text-align:right;padding:8px 4px;font-variant-numeric:tabular-nums}.account-check tr>:first-child{text-align:left}.account-check input{width:100%;box-sizing:border-box;text-align:right}.account-check td:last-child{width:36%}.calibration-dialog button+button{margin-left:8px}
+.calibration-backdrop{position:fixed;inset:0;z-index:100;background:var(--asset-form-overlay);display:flex;justify-content:flex-end}
+.calibration-dialog fieldset{grid-template-columns:minmax(0, 1fr)}.calibration-dialog label{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.calibration-dialog input[aria-invalid=true]{border-color:var(--pam-danger,#b42318)}.field-error{color:var(--pam-danger,#b42318);margin:6px 0 0;font-size:13px}.salary-options{display:grid;gap:10px}.account-difference{display:block;margin-top:3px;color:var(--pam-muted);font-variant-numeric:tabular-nums}.account-check{overflow-x:auto}.calibration-field:first-child label{display:grid;gap:5px;max-width:190px}.calibration-dialog fieldset>p{margin:0}.account-check table{width:100%;min-width:0;border-collapse:collapse;margin:0}.account-check thead th{background:transparent}.account-check th,.account-check td{text-align:right;padding:8px 4px;font-variant-numeric:tabular-nums}.account-check tr>:first-child{text-align:left}.account-check input{width:100%;box-sizing:border-box;text-align:right}.account-check td:last-child{width:36%}
 </style>

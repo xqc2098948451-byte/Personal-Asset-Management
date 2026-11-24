@@ -113,8 +113,8 @@
     },
     {
       "id": "holdings",
-      "revision": 26,
-      "summary": "股债金清仓净到账转入个人现金账户，旧清仓持仓可归档，已发布。",
+      "revision": 27,
+      "summary": "本地支持股债金减仓按实际回款入指定现金账户，保留剩余持仓。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 88,
-      "summary": "归档、定投删除和清仓入账已上线，公网资源与只读接口通过。",
+      "revision": 89,
+      "summary": "本地统一资产表单，普通有效变更可点击空白处保存。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 106,
-      "summary": "11 月 24 日现役备份指针已切换，日报待补，调度已恢复。",
+      "revision": 107,
+      "summary": "11-24 调度已恢复；本地个人包校验兼容减仓入账。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -319,8 +319,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 60,
-      "summary": "新版发布控制器已在服预检，串行登记与中断恢复经隔离验证。",
+      "revision": 61,
+      "summary": "发布登记中断回读已验证；本地复核减仓及表单索引。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -572,11 +572,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "01ebb3eda498d5e4b7432e470048ac6ea64f0c332b61994c6619b6c05b0bb1f8",
-      "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
+      "backend": "ab99539133e3efaa67cc5a16d819ef3ab772bffb34e121cfb0bc58b6eab104e0",
+      "frontend": "61341ba6a10b988962c82df1cda50665a8e37dcbe0d02ceb5d93c1e370aeb79d",
       "tooling": "0107da1ed144d244f409379415c0ae2507fd1b4b0727ade610af05582289f03a",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "f83efb9b0829ed3472cc51b20cbe3c2f3f3afbfdf7ebf8f07efdafc12dbe3a18"
+      "references": "58979f91ed6e6c736ac1273a931845f52dfdb175355c5885e70d023d79d0846d"
     }
   }
 }
