@@ -113,8 +113,8 @@
     },
     {
       "id": "holdings",
-      "revision": 27,
-      "summary": "本地支持股债金减仓按实际回款入指定现金账户，保留剩余持仓。",
+      "revision": 28,
+      "summary": "股债金减仓已发布，实际回款计入指定现金账户，保留剩余持仓。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 89,
-      "summary": "本地统一资产表单，普通有效变更可点击空白处保存。",
+      "revision": 90,
+      "summary": "统一资产表单与空白处保存已发布，四页 HTTPS 指纹已验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 107,
-      "summary": "11-24 调度已恢复；本地个人包校验兼容减仓入账。",
+      "revision": 108,
+      "summary": "减仓备份兼容已发布。调度第 179 代与备份定时器已验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -319,8 +319,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 61,
-      "summary": "发布登记中断回读已验证；本地复核减仓及表单索引。",
+      "revision": 62,
+      "summary": "减仓三波发布已登记，现场指纹与本地复建一致。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -574,9 +574,9 @@
     "fingerprints_lf_sha256": {
       "backend": "ab99539133e3efaa67cc5a16d819ef3ab772bffb34e121cfb0bc58b6eab104e0",
       "frontend": "61341ba6a10b988962c82df1cda50665a8e37dcbe0d02ceb5d93c1e370aeb79d",
-      "tooling": "0107da1ed144d244f409379415c0ae2507fd1b4b0727ade610af05582289f03a",
+      "tooling": "7ecaa13c7fd50bf61877093369ab748bc3f51854f3aaf8905af3b1abc56a1e4f",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "58979f91ed6e6c736ac1273a931845f52dfdb175355c5885e70d023d79d0846d"
+      "references": "4ffc65369eb851a4f9768331c220027de872566604d56a59a4f760bf1d489b1e"
     }
   }
 }

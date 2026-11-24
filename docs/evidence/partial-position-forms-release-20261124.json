@@ -1,0 +1,133 @@
+{
+  "observed_at": "2026-11-24T17:47:23+08:00",
+  "source_commit": "26ec5972aee90e5e259ff84b93a62b7d1257b631",
+  "pull_request": 39,
+  "waves": {
+    "backup": {
+      "release": "bc15e8085558ad27",
+      "plan_sha256": "9d41ce6fa0a5764d60a0139966f8336d6a264da0f2b260a69df8bc32c394f992",
+      "staged_sha256": "2c3a5f95e1eb0a328cd273b7cb8691c337e2a4d54be30b8c8013dd932fec3686",
+      "ledger_record": "ops/server/role_baseline/history/00049-0e7d3ec4e786360f613a05edbe88b349865ed4feb3c08814eb8dc9efdc7da6c0.json.xz",
+      "role_manifest_sha256": {
+        "backup": "bff76c642257adaea4f0fabf54419b217d8851c2aaae59978871fa81959bc0b7",
+        "backup_dependency": "d40ce929a1ce8ae747c6781caa60d16ba71bcfea97a79aee8c522901efb535ed"
+      },
+      "preflight_roles": {
+        "backup": {
+          "evidence": 332,
+          "results": 506,
+          "role": "backup",
+          "snapshots": 118
+        },
+        "backup_dependency": {
+          "guards": 691,
+          "migrations": 95,
+          "role": "backup_dependency"
+        }
+      },
+      "https": "alive",
+      "lease_generation": 178,
+      "payload_bytes": 22839
+    },
+    "service": {
+      "release": "6fd071d2b19d0ecd",
+      "plan_sha256": "8e56bf98da21bf331870d77cc7f2bd7d563c4d84c476089b487fcaafd24260b5",
+      "staged_sha256": "7d28188ee33504e3edcd3e35c42a98f1801f60b1f7d6c368669c243ff6ed5fe0",
+      "ledger_record": "ops/server/role_baseline/history/00050-590a5e8da507171aadde3de05d82915331566c309216e00224b6660157be9135.json.xz",
+      "role_manifest_sha256": {
+        "display_snapshots": "261adb69318e26d18635dd4e8089c59ed23c5d917e11658c445012c8a98a5627",
+        "scheduler": "96b5e2e93977c94bd7077f34910332c2424aefcf8a6bb0fbf42641ed51c60964",
+        "web": "033072976cb7bb8725b6dfabaca8170345ae6103c81abfc42151594ab18840a9"
+      },
+      "preflight_roles": {
+        "display_snapshots": {
+          "guards": 691,
+          "migrations": 95,
+          "role": "display_snapshots",
+          "routes": 23,
+          "snapshot_launcher": {
+            "applied": true,
+            "approved_graph": true,
+            "feature": true,
+            "mode": "probe",
+            "routes": 24
+          }
+        },
+        "scheduler": {
+          "guards": 691,
+          "migrations": 95,
+          "role": "scheduler"
+        },
+        "web": {
+          "guards": 691,
+          "migrations": 95,
+          "role": "web",
+          "routes": 23
+        }
+      },
+      "https": "alive",
+      "lease_generation": 179,
+      "payload_bytes": 20486
+    },
+    "static": {
+      "release": "6b7335d0215da93d",
+      "plan_sha256": "51b66457498c18504c3a1d1b442e01d473046c2affa2d811735383e7ffbc50b7",
+      "staged_sha256": "d7d8e10614540198bd75ecfb9220276b1a6ab734e583d82a598e1f90de06ec62",
+      "ledger_record": "ops/server/role_baseline/history/00051-0737daa499dfc8b10c3dd9569ac2b90fa33a5b7480e68a44f7f2f25645e247fa.json.xz",
+      "role_manifest_sha256": {},
+      "preflight_roles": {},
+      "https": "alive",
+      "lease_generation": 179,
+      "payload_bytes": 947456
+    }
+  },
+  "final_role_manifest_sha256": {
+    "backup": "bff76c642257adaea4f0fabf54419b217d8851c2aaae59978871fa81959bc0b7",
+    "backup_dependency": "d40ce929a1ce8ae747c6781caa60d16ba71bcfea97a79aee8c522901efb535ed",
+    "backup_finish": "c7ce4a3663026ba97dbac146cf0534bcc7a973d5c4ea2b0cf2ad1687dbe5cc31",
+    "display_snapshots": "261adb69318e26d18635dd4e8089c59ed23c5d917e11658c445012c8a98a5627",
+    "intraday_reference": "bbf2010d42ba5a7a4447aaefb543003288e3f43e60c333dce7112954b7c30089",
+    "monitor": "83f7a027fa811bf5cf9c7796b10f4f34d53197f642fc5212438325a685c7809e",
+    "scheduler": "96b5e2e93977c94bd7077f34910332c2424aefcf8a6bb0fbf42641ed51c60964",
+    "web": "033072976cb7bb8725b6dfabaca8170345ae6103c81abfc42151594ab18840a9"
+  },
+  "frontend_sha256": {
+    "assets/index-BVOl7xxx.css": "ff3710b7e1479a8f5dfe71a2150bde08c27b8d4594c300feb70a26e869eeb8f2",
+    "assets/index-Dr-83yLV.js": "676514fc2da53cd919e451f3e47c8a7901ae37e8f5cfad9b54753e429c93a0d5",
+    "index.html": "cb9c96715ea4464eee56683cbd36fffd703accc551d1bd4160aa898b949eb44e"
+  },
+  "public_routes_verified": [
+    "/equity",
+    "/bonds",
+    "/gold",
+    "/cash"
+  ],
+  "anonymous_get_status": {
+    "/api/v1/investments/settlements/": 403,
+    "/api/v1/cash/calibration-context/": 403,
+    "/api/v1/system/health/": 403
+  },
+  "scheduler_active": true,
+  "monitor_timer_active": true,
+  "backup_timer_active": true,
+  "next_backup_at": "2026-11-25T03:10:00+08:00",
+  "release_safety": {
+    "payload_program_only": true,
+    "dependency_change": false,
+    "schema_change": false,
+    "initial_backup_attempt": "WORKER_ACTIVITY",
+    "initial_backup_readback": "PREVIOUS_VERSION_CONFIRMED",
+    "backup_retry": "APPLIED_AND_RECORDED"
+  },
+  "verification": {
+    "frontend_unit": 86,
+    "browser": 6,
+    "settlement_and_backup": 9,
+    "live_account_writes_exercised": false,
+    "source_commit_ci_runs": [
+      45361472422,
+      45361472419,
+      45361472547
+    ]
+  }
+}
