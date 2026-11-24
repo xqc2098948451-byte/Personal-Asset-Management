@@ -1,0 +1,36 @@
+{
+  "observed_at": "2026-11-24T22:48:53+08:00",
+  "source_commit": "b84c9dd49d40c920376f05fd16bca99a4dc7b68a",
+  "base_commit": "e3234c3bce265ec2e4377832cb7c4af6a3fa0da6",
+  "pull_request": 41,
+  "release": "ui-quality-e02dd81927089ce1",
+  "plan_sha256": "b4d6efbc59069086ae45de65cdd299c47d298a9115fa3b576a0dab37b0e5f42c",
+  "staged_sha256": "e7ab28299a305e55c675298be6a823f3bd1076a77aec1572480193c6d38eb080",
+  "frontend_sha256": {
+    "assets/index-C36qhA-2.js": "ee3dc5f70ca4265622b29420f6636fc7559acadb0cd17411c4efd5b28b359dcc",
+    "assets/index-Cbl1O4zg.css": "8a4119b80eb4ed15f18a4f48dbd7daa63a2c08ec9985139bb49166c491da3cd3",
+    "index.html": "9a134f7107c26175b965f92d3a2d8f583babd73e3ce258d6ff3dc7be73a3e739"
+  },
+  "public_routes_verified": [
+    "/equity",
+    "/bonds",
+    "/gold",
+    "/cash"
+  ],
+  "server_roles_compared": 8,
+  "https": "alive",
+  "active_units": [
+    "pam-web.service",
+    "pam-caddy.service",
+    "pam-scheduler.service",
+    "pam-trial-monitor.timer",
+    "pam-trial-backup-check.timer",
+    "pam-storage-guard.timer"
+  ],
+  "verified": {
+    "targeted_unit_cases": 132,
+    "frontend_ci_contract_cases": 73,
+    "packed_browser_cases": 8
+  },
+  "ledger_record": "ops/server/role_baseline/history/00053-d8e6dbdc1269ea830e6ba28a11bed56579346aade3ff46387591efa2fefc5d58.json.xz"
+}

@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 95,
-      "summary": "表单合并及逐笔折叠已验，静态发布待核对。",
+      "revision": 96,
+      "summary": "表单合并与负债折叠已发布，四页资源核对通过。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 109,
-      "summary": "持仓布局静态发布已登记，八角色和调度第 179 代已验。",
+      "revision": 110,
+      "summary": "表单静态发布已登记，八角色和定时器已复核。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -319,8 +319,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 65,
-      "summary": "已同步表单规则导航，发布待登记。",
+      "revision": 66,
+      "summary": "表单规则与现场回执已同步，账本可复建。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -574,9 +574,9 @@
     "fingerprints_lf_sha256": {
       "backend": "ab99539133e3efaa67cc5a16d819ef3ab772bffb34e121cfb0bc58b6eab104e0",
       "frontend": "15a5f5a2be1523f4351654e0ec0dcbefd9fadd5b70357fd921536e6a229428bb",
-      "tooling": "828e762307b0d637fe5a53d517318759b1dc482b2ab5e39411135d4850a72689",
+      "tooling": "42283cab5029adf6122b35a4680eb9d041d2cf514515ef4e9f0f1537b4864765",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "15cba128fabf5d1963d6eba5393cb98e8f1ec527df114f5da324c0fac97f5caa"
+      "references": "1677b39eb1804ebafcac7976a4d0b410cbde8778f9f83b076f4526b1247cfb67"
     }
   }
 }
