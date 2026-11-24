@@ -50,7 +50,7 @@ useAutoRefresh(refresh, () => page.busy.value)
     <template v-else>
 <section v-if="data.funds.length > 1" class="common-card"><div class="metric-grid four"><MetricValue compact label="黄金市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
     <section class="common-card"><div class="entry-toolbar"><button type="button" class="add-entry" aria-label="添加持仓" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
-      <HoldingsTable compact editable hide-classification :transport="client" :rows="data.funds" :purchase-gaps="purchaseGaps" @edit="manual?.editHolding($event)" @archive="manual?.archive($event)" @reduce-position="manual?.reducePosition($event)" @close-position="manual?.closePosition($event)" />
+      <HoldingsTable compact hide-classification :rows="data.funds" :purchase-gaps="purchaseGaps" @manage="manual?.manageHolding($event)" />
     </section>
     </template>
     <div v-if="riskError && data?.funds.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>

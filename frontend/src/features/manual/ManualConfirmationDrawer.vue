@@ -18,20 +18,22 @@ import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 const goldIdentity = useGoldIdentity()
 const props = defineProps<{ modelValue: boolean; module: ManualModule; period: string; asOf?: string;
-  archiveHoldingId?: string; initialAction?: ManualAction; showPeriodSelector?: boolean; transport: ManualTransport }>()
+  archiveHoldingId?: string; initialAction?: ManualAction; showPeriodSelector?: boolean; transport: ManualTransport;
+  alternateTitle?: string; alternateBusy?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [value: boolean]; 'update:period': [value: string];
-  saved: [id: string]; recorded: [receipt: FactReceipt]; 'archive-request': [holdingId: string]; 'resume-pending': [operation: PendingManualOperation] }>()
+  saved: [id: string]; recorded: [receipt: FactReceipt]; 'archive-request': [holdingId: string]; 'resume-pending': [operation: PendingManualOperation]; closed: [] }>()
 const session = shallowRef<ManualSession | null>(null)
 const selectedDcaHolding = ref('')
 const blockedAction = ref(false)
 const savingFromBackdrop = ref(false)
 const closeAfterReview = ref(false)
 const formElement = ref<HTMLFormElement | null>(null)
-let startedOnBackdrop = false
+let startedOnBackdrop: boolean | null = null
 let dismissedPreview: ConfirmationPreview | null = null
 let returnFocus: HTMLElement | null = null
 const canAutoSave = computed(() => !props.archiveHoldingId && props.initialAction?.kind !== 'dca-remove')
 const state = computed(() => session.value?.state)
+const busy = computed(() => props.alternateTitle ? !!props.alternateBusy : !!state.value?.busy || savingFromBackdrop.value)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
 const datedId = computed(() => (props.module === 'gold' || props.module === 'equity') && props.initialAction?.kind === 'holding-edit'
   ? props.initialAction.holdingId : null)
@@ -91,6 +93,7 @@ watch(() => props.modelValue, open => {
 function restoreFocus() {
   if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true })
   returnFocus = null
+  emit('closed')
 }
 function cancelReview() {
   dismissedPreview = state.value?.preview ?? null
@@ -98,9 +101,13 @@ function cancelReview() {
   session.value?.cancelHighImpact()
 }
 async function saveOnBackdrop(event: MouseEvent) {
-  const startedHere = startedOnBackdrop || event.detail === 0
-  startedOnBackdrop = false
+  const startedHere = startedOnBackdrop ?? (event.detail === 0)
+  startedOnBackdrop = null
   if (!startedHere || !isBackdrop(event) || !props.modelValue || savingFromBackdrop.value) return
+  if (props.alternateTitle) {
+    if (!busy.value) emit('update:modelValue', false)
+    return
+  }
   const current = session.value
   if (!current || current.state.busy || current.state.phase === 'high-impact') return
   const localErrors = Object.keys(current.state.entryErrors).length > 0 ||
@@ -218,17 +225,18 @@ async function retryBlockedAction() {
   blockedAction.value = false
   seedAction(next)
 }
-watch(() => [props.modelValue, props.module, props.period, props.archiveHoldingId, props.initialAction] as const, async ([open]) => {
-  if (!open) return
+watch(() => [props.modelValue, props.module, props.period, props.archiveHoldingId, props.initialAction, props.alternateTitle] as const, async ([open]) => {
+  if (!open || props.alternateTitle) return
   blockedAction.value = false
   closeAfterReview.value = false
   dismissedPreview = null
+  basis.value = null
   const action = props.initialAction
   const draftScope = action ? `${action.kind}:${'planId' in action ? action.planId : 'holdingId' in action ? action.holdingId : 'new'}` : undefined
   const next = new ManualSession(props.transport, { module: props.module, period: props.period,
     asOf: props.asOf ?? today(), archiveHoldingId: props.archiveHoldingId, draftScope })
   session.value = next; await next.load()
-  if (session.value !== next || !props.modelValue) return
+  if (session.value !== next || !props.modelValue || props.alternateTitle) return
   if (next.hasOtherPending) {
     blockedAction.value = true
     next.state.message = '本模块本月另有保存结果未确认。请返回原操作查询结果，完成后点击重新读取当前操作。'
@@ -318,11 +326,13 @@ function dcaCode(plan: DcaChange): string {
 
 <template>
   <div @mousedown="startBackdrop" @click="saveOnBackdrop">
-  <ElDrawer :model-value="modelValue" :title="drawerTitle" modal-class="asset-form-backdrop" :with-header="false"
-    :size="compactEntry ? 'var(--asset-form-width)' : 'min(860px, calc(100vw - 20px))'" :class="{ 'compact-entry-drawer': compactEntry }" :close-on-click-modal="false" :close-on-press-escape="!state?.busy && !savingFromBackdrop"
-    :before-close="done => { if (!state?.busy && !savingFromBackdrop) done() }"
+  <ElDrawer :model-value="modelValue" :title="alternateTitle ?? drawerTitle" modal-class="asset-form-backdrop" :with-header="false"
+    :size="compactEntry || alternateTitle ? 'var(--asset-form-width)' : 'min(860px, calc(100vw - 20px))'" :class="{ 'compact-entry-drawer': compactEntry || alternateTitle }" :close-on-click-modal="false" :close-on-press-escape="!busy"
+    :before-close="done => { if (!busy) done() }"
     @close="emit('update:modelValue', false)" @closed="restoreFocus" class="manual-drawer">
-    <div v-if="state && session" class="manual-form-panel asset-form-panel">
+    <slot name="actions" :disabled="busy || (!alternateTitle && (state?.phase === 'high-impact' || state?.phase === 'uncertain'))" />
+    <slot v-if="alternateTitle" name="alternate" />
+    <div v-else-if="state && session" class="manual-form-panel asset-form-panel">
       <p v-if="!initialAction && !archiveHoldingId" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
       <label v-if="showPeriodSelector && !archiveHoldingId && (!compactEntry || (state.saved && !cashEntry))" class="manual-date">确认月份
         <input :value="period" type="month" aria-label="确认月份" :disabled="locked" @change="emit('update:period', ($event.target as HTMLInputElement).value)">

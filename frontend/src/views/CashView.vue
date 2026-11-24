@@ -129,10 +129,8 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
             <th scope="row">{{ item.name }}</th>
             <td class="numeric">{{ minor(item.amount_minor) }}</td>
             <td v-if="currentExpenses?.items">
-              <div class="expense-actions">
-                <button type="button" class="account-edit expense-edit" :aria-label="'修改金额，' + item.name" @click="expenseEditor?.edit(currentExpenses.month, item)">修改金额</button>
-                <button type="button" class="account-edit" :aria-label="'删除本月固定支出，' + item.name" @click="expenseEditor?.remove(currentExpenses.month, item)">删除</button>
-              </div>
+              <button type="button" class="account-edit expense-edit" :aria-label="'管理支出，' + item.name"
+                @click="expenseEditor?.edit(currentExpenses.month, item)">管理支出</button>
             </td>
           </tr></tbody>
           <tfoot><tr><th scope="row">本月合计</th><td class="numeric">{{ minor(listedExpenseTotal) }}</td><td v-if="currentExpenses?.items"></td></tr></tfoot>
@@ -166,7 +164,7 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       <template v-if="liabilitiesVisited">
         <header class="cash-bar"><h2>负债到期覆盖</h2></header>
         <RepaymentCoverage :transport="client" />
-        <LiabilityFinancialState :transport="client" collapsible @saved="page.refresh" />
+        <LiabilityFinancialState :transport="client" @saved="page.refresh" />
       </template>
     </div>
     <CashCalibration v-if="calibrating" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" @saved="page.refresh" @close="calibrating=false" />

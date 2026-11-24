@@ -3,6 +3,7 @@ import type { DOMWrapper } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import ManualConfirmationDrawer from '../manual/ManualConfirmationDrawer.vue'
 import ManualControls from './ManualControls.vue'
+import { holding } from './assets'
 import { draftMemory, unresolvedMutations } from '../../api/client'
 import EquityView from '../../views/EquityView.vue'
 import BondsView from '../../views/BondsView.vue'
@@ -36,11 +37,11 @@ describe('contextual asset actions', () => {
     await flushPromises()
     const holdings = card(wrapper, '持仓债券').get('.holding-list')
     const toggle = holdings.get('button[aria-expanded="false"]')
-    for (const action of ['修改', '减仓', '清仓并删除']) expect(button(holdings, action).isVisible()).toBe(true)
+    expect(button(holdings, '管理持仓').isVisible()).toBe(true)
     expect(holdings.text()).not.toContain('成本年化回报 XIRR')
     await toggle.trigger('click')
     expect(holdings.text()).toContain('成本年化回报 XIRR')
-    for (const action of ['修改', '减仓', '清仓并删除']) expect(button(holdings, action).isVisible()).toBe(true)
+    expect(button(holdings, '管理持仓').isVisible()).toBe(true)
     expect(holdings.text()).not.toContain('归档需要预览和确认')
     wrapper.unmount()
   })
@@ -52,14 +53,11 @@ describe('contextual asset actions', () => {
     const holdings = card(wrapper, page.title)
     await button(holdings, '添加持仓').trigger('click')
     expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-add' })
-    const edit = page.view === BondsView ? '修改' : '校对'
-    for (const action of [edit, '减仓', '清仓并删除']) {
-      expect(button(holdings, action).attributes('aria-label')).toBe(`${action}，${page.holding.asset_code}`)
-    }
-    await button(holdings, edit).trigger('click')
+    await wrapper.getComponent(ManualConfirmationDrawer).vm.$emit('update:modelValue', false)
+    const manage = button(holdings, '管理持仓')
+    expect(manage.attributes('aria-label')).toBe('管理持仓，' + page.holding.asset_code)
+    await manage.trigger('click')
     expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-edit', holdingId: page.holding.holding_id })
-    await button(holdings, '减仓').trigger('click')
-    expect(wrapper.getComponent({ name: 'InvestmentSettlementForm' }).props('reduceHolding')).toBe(page.holding.holding_id)
     wrapper.unmount()
   })
 
@@ -88,18 +86,25 @@ describe('contextual asset actions', () => {
 
   it('blocks a new close while a cash confirmation is uncertain and exposes a saved close lookup reactively', async () => {
     const wrapper = mount(ManualControls, { props: { module: 'equity', contextual: true, transport: fixtureTransport() },
-      global: { stubs: { ...stubs, InvestmentSettlementForm: true, ElDrawer: true } } })
+      global: { stubs: { ManualConfirmationDrawer: {
+        props: ['initialAction'], template: '<div><slot name="actions" :disabled="false" /></div>',
+      } } } })
+    const row = holding(wire.assets.equity.data.holdings[0])
     expect(wrapper.text()).not.toContain('查询未确认的清仓结果')
     draftMemory.set('manual:cash:2026-11:holding-add:new', { pending: true })
-    wrapper.vm.closePosition('fund-1')
+    wrapper.vm.manageHolding(row)
     await flushPromises()
+    await button(wrapper.get('[aria-label="持仓操作"]'), '清仓并删除').trigger('click')
     expect(wrapper.text()).toContain('此前的人工确认结果')
     expect(wrapper.findComponent({ name: 'InvestmentSettlementForm' }).exists()).toBe(false)
     draftMemory.delete('manual:cash:2026-11:holding-add:new')
-    draftMemory.set('investment-close:equity', { pending: { body: { candidate: { changes: [{ holding_id: 'fund-1' }] } } } })
+    draftMemory.set('investment-close:equity', { pending: { body: { candidate: { changes: [{ holding_id: 'other-fund' }] } } } })
     unresolvedMutations.add('close-lost-reply')
+    wrapper.vm.manageHolding(row)
     await flushPromises()
     expect(wrapper.text()).toContain('查询未确认的清仓结果')
+    expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-edit', holdingId: row.holding_id })
+    expect(button(wrapper.get('[aria-label="持仓操作"]'), '清仓并删除').attributes('disabled')).toBeDefined()
     draftMemory.delete('investment-close:equity')
     unresolvedMutations.delete('close-lost-reply')
     wrapper.unmount()

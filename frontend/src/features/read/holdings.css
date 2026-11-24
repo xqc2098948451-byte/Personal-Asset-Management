@@ -82,8 +82,6 @@
   white-space: nowrap;
 }
 .holding-footer .holding-details-toggle { padding-inline: 0; border-color: transparent; }
-.holding-actions .holding-action-danger { border-color: var(--pam-danger-border); color: var(--pam-danger); }
-.holding-actions .holding-action-danger:hover { border-color: var(--pam-danger); color: var(--pam-danger); }
 .holding-row .holding-pending { margin: 0; font-size: 12px; }
 .holding-row .holding-pending summary { min-height: 32px; padding: 7px 0; }
 

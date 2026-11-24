@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import type { Holding } from './assets'
 import MetricCell from './MetricCell.vue'
-import { amount, isExactZero, label } from './format'
+import { amount, label } from './format'
 import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import { missingPurchaseEvidence } from './fund-evidence'
-import type { ReadTransport } from './resource'
 import './holdings.css'
 
 const goldIdentity = useGoldIdentity()
-defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; hideArchive?: boolean;
-  editable?: boolean; transport?: ReadTransport; purchaseGaps?: ReadonlySet<string> }>()
-defineEmits<{ archive: [id: string]; closePosition: [id: string]; reducePosition: [id: string]; edit: [id: string] }>()
+defineProps<{ rows: readonly Holding[]; compact?: boolean; hideClassification?: boolean; purchaseGaps?: ReadonlySet<string> }>()
+defineEmits<{ manage: [row: Holding] }>()
 </script>
 <template>
   <p v-if="!rows.length" class="read-empty">暂无当前持仓。</p>
@@ -42,20 +40,10 @@ defineEmits<{ archive: [id: string]; closePosition: [id: string]; reducePosition
           <small v-if="row.pending_fields.units !== null">在途份额 {{ amount(row.pending_fields.units, 'fund_units') }}</small>
           <small>在途归属 {{ label(row.pending_fields.attribution) }}</small>
         </details>
-        <div v-if="editable || !hideArchive" class="holding-actions">
+        <div class="holding-actions">
           <span v-if="row.archived">已归档</span>
-          <template v-else>
-            <button v-if="editable" type="button" :aria-label="'校对，' + (row.asset_code ?? '代码未提供')"
-              @click="$emit('edit', row.holding_id)">校对</button>
-            <button v-if="!hideArchive && isExactZero(row.units) && isExactZero(row.total_cost) && row.pending_fields.amount === null && row.pending_fields.units === null"
-              type="button" :aria-label="'归档，' + (row.asset_code ?? '代码未提供')" @click="$emit('archive', row.holding_id)">归档</button>
-            <template v-else-if="editable && row.units !== null && !isExactZero(row.units)">
-              <button type="button" :aria-label="'减仓，' + (row.asset_code ?? '代码未提供')"
-                @click="$emit('reducePosition', row.holding_id)">减仓</button>
-              <button type="button" class="holding-action-danger" :aria-label="'清仓并删除，' + (row.asset_code ?? '代码未提供')"
-                @click="$emit('closePosition', row.holding_id)">清仓并删除</button>
-            </template>
-          </template>
+          <button v-else type="button" :aria-label="'管理持仓，' + (row.asset_code ?? '代码未提供')"
+            @click="$emit('manage', row)">管理持仓</button>
         </div>
       </div>
     </li>

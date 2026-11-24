@@ -50,10 +50,10 @@ test('batch visual large two-decimal monetary text stays readable without page o
   }
 })
 
-for (const [route, label, edit, code] of [
-  ['equity', '基金持仓明细', '校对', 'X'], ['gold', '基金持仓明细', '校对', 'GOLD-HELD'],
-  ['bonds', '债券持仓明细', '修改', '999000'],
-] as const) test(`${route} holding buttons fit without opening details or scrolling sideways`, async ({ page }) => {
+for (const [route, label, code] of [
+  ['equity', '基金持仓明细', 'X'], ['gold', '基金持仓明细', 'GOLD-HELD'],
+  ['bonds', '债券持仓明细', '999000'],
+] as const) test(`${route} holding management fits without opening details or scrolling sideways`, async ({ page }) => {
   await installReads(page)
   await page.goto(`/${route}`)
   const holdings = page.getByRole('list', { name: label })
@@ -63,14 +63,11 @@ for (const [route, label, edit, code] of [
     await row.scrollIntoViewIfNeeded()
     expect(await holdings.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
     const bounds = (await row.boundingBox())!
-    for (const action of [edit, '减仓', '清仓并删除']) {
-      const button = row.getByRole('button', { name: `${action}，${code}`, exact: true })
-      await expect(button).toHaveText(action)
-      await expect(button).toBeInViewport({ ratio: 1 })
-      const box = (await button.boundingBox())!
-      expect(box.x).toBeGreaterThanOrEqual(bounds.x)
-      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width)
-      expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
-    }
+    const button = row.getByRole('button', { name: `管理持仓，${code}`, exact: true })
+    await expect(button).toBeInViewport({ ratio: 1 })
+    const box = (await button.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(bounds.x)
+    expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width)
+    expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
   }
 })
