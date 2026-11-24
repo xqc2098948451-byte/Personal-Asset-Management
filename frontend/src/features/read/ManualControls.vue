@@ -16,6 +16,7 @@ const asOf = ref(chinaToday()), period = ref(asOf.value.slice(0, 7)), open = ref
 type SaleMode = 'close' | 'reduce'
 const sale = ref<{ mode: SaleMode; id: string } | null>(null)
 const saleForm = ref<InstanceType<typeof InvestmentSettlementForm>>()
+let saleTrigger: HTMLElement | null = null
 const unfinishedSale = computed(() => {
   if (!unresolvedMutations.size) return undefined
   for (const mode of ['close', 'reduce'] as const) {
@@ -52,10 +53,15 @@ function resumePending(operation: PendingManualOperation) {
 }
 function saleSettled() {
   const completed = sale.value
-  sale.value = null
+  dismissSale()
   if (!completed) return
   closeNotice.value = `${saleLabel(completed.mode)}款已计入所选现金账户。持仓列表将在下一估值批次更新。`
   emit('saved', completed.id)
+}
+function dismissSale() {
+  sale.value = null
+  if (saleTrigger?.isConnected) saleTrigger.focus({ preventScroll: true })
+  saleTrigger = null
 }
 function startSale(mode: SaleMode, id: string) {
   closeNotice.value = ''
@@ -67,6 +73,7 @@ function startSale(mode: SaleMode, id: string) {
     error.value = '请先在持仓页或现金页查询此前的人工确认结果，再登记卖出。'
     return
   }
+  saleTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
   sale.value = pending ?? { mode, id }
 }
 function changePeriod(value: string) {
@@ -107,8 +114,8 @@ defineExpose({
   <p v-if="closeNotice" role="status" class="read-notice">{{ closeNotice }}</p>
   <button v-if="unfinishedSale" type="button" @click="startSale(unfinishedSale.mode, unfinishedSale.id)">查询未确认的{{ saleLabel(unfinishedSale.mode) }}结果</button>
   <ElDrawer v-if="module !== 'cash' && sale" :model-value="true" :title="sale.mode === 'close' ? '清仓并删除' : '减仓'" size="var(--asset-form-width)"
-    class="manual-drawer compact-entry-drawer manual-drawer-close-only" modal-class="asset-form-backdrop"
-    :close-on-click-modal="false" :before-close="done => { if (!saleForm?.busy) done() }" @close="sale = null">
+    class="manual-drawer compact-entry-drawer" modal-class="asset-form-backdrop" :with-header="false"
+    :before-close="done => { if (!saleForm?.busy) done() }" @closed="dismissSale">
     <InvestmentSettlementForm ref="saleForm" :module="module" :transport="transport"
       :close-holding="sale.mode === 'close' ? sale.id : undefined" :reduce-holding="sale.mode === 'reduce' ? sale.id : undefined"
       @saved="saleSettled" />

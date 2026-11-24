@@ -28,11 +28,11 @@ describe('Owner CNY-only fund display', () => {
     const w = mount(EquityView, { props: { transport: fixtureTransport({ '/api/v1/equity/': equity }) },
       global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    const table = w.get('.holdings-table')
+    const table = w.get('.holding-list')
     expect(table.text()).toContain('017641')
     expect(table.text()).toContain('UNKNOWN-CODE')
     expect(table.text()).not.toContain('017642')
-    expect(table.findAll('tbody tr')).toHaveLength(2)
+    expect(table.findAll('.holding-row')).toHaveLength(2)
     w.unmount()
   })
 })

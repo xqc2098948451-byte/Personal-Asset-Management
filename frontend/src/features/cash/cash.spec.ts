@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import CashView from '../../views/CashView.vue'
 import ManualControls from '../read/ManualControls.vue'
 import { api, ApiError } from '../../api/client'
+import { newState } from '../finance/contracts'
 import { clone, fixtureTransport, wire } from '../../../tests/fixtures/read'
 import type { ReadTransport } from '../read/resource'
 
@@ -19,9 +20,30 @@ describe('WU035 monthly cash facts', () => {
     expect(w.findAll('.cash-metrics dt').map(n => n.text())).toEqual(['可用现金余额', '账户余额合计', '本月固定生活开支', '本月剩余定投预计支出'])
     expect(w.findAll('[role=tab]').map(n => n.text())).toEqual(['现金账户', '偿债覆盖'])
     expect(w.get('#fixed-expenses').text()).toContain('房租')
+    expect(w.get('#fixed-expenses').text()).not.toContain('修改金额')
     expect(w.get('[data-budget-available]').text()).toContain('-20.00')
     expect(w.findAll('th').some(el=>el.text()==='计划用途')).toBe(false)
     w.unmount()
+  })
+  it('opens the matching confirmed expense by its visible amount-edit action', async () => {
+    const state = { business_date: '2026-11-24', data_generation: 3, expense_evidence: [], data: {
+      id: 'expense-revision', payload: { ...newState('2026-11-24'), expense_budget: { month: '2026-11', items: [
+        { id: 'rent', name: '房租', amount_minor: 123456, calibrated_paid_minor: 0, calibration_event_id: null, expense_event_ids: [] },
+        { id: 'phone', name: '通信费', amount_minor: 8765, calibrated_paid_minor: 0, calibration_event_id: null, expense_event_ids: [] },
+      ] } },
+    } }
+    const w = mount(CashView, options(fixtureTransport({ '/api/v1/finance/state/': state })))
+    try {
+      await flushPromises()
+      const row = w.get('#fixed-expenses tbody tr:nth-child(2)')
+      expect(row.get('th').text()).toBe('通信费')
+      expect(row.get('td.numeric').text()).toBe('87.65')
+      const edit = row.get('button[aria-label="修改金额，通信费"]')
+      expect(edit.text()).toBe('修改金额')
+      await edit.trigger('click')
+      await flushPromises()
+      expect(w.get('dialog input[inputmode="decimal"]').element).toHaveProperty('value', '87.65')
+    } finally { w.unmount() }
   })
   it('shows separate cash and fixed-expense totals with calibration and preserved fact rows', async () => {
     const w = mount(CashView, options()); await flushPromises()
@@ -138,19 +160,25 @@ describe('WU035 monthly cash facts', () => {
     expect(w.get('[aria-label="现金分类与存放明细"]').text()).toContain('招商银行活期')
     w.unmount()
   })
-  it('keeps the only add action inside the expanded editor and preserves its draft across tabs', async () => {
+  it('opens settings on request and preserves the debt draft across disclosure and tabs', async () => {
     const mocked = fixtureTransport({ '/api/v1/finance/state/': { data:null, data_generation:2 } })
     const w = mount(CashView, options(mocked)); await flushPromises()
     await w.get('[data-tab="liabilities"]').trigger('click'); await flushPromises()
     const panel = w.get('[data-panel="liabilities"]')
     expect(panel.get('h2').text()).toBe('负债到期覆盖')
-    expect(panel.find('header button').exists()).toBe(false)
-    expect(panel.find('details').exists()).toBe(false)
+    const settings = panel.get('button[aria-controls="liability-settings-fields"]')
+    expect(settings.attributes('aria-expanded')).toBe('false')
+    expect(panel.get('[data-add-debt]').isVisible()).toBe(false)
+    await settings.trigger('click')
+    expect(settings.attributes('aria-expanded')).toBe('true')
     await panel.get('[data-add-debt]').trigger('click'); await flushPromises()
     const name = panel.get('input[maxlength]')
     await name.setValue('合成负债')
+    await settings.trigger('click')
+    expect(name.isVisible()).toBe(false)
     await w.get('[data-tab="accounts"]').trigger('click')
     await w.get('[data-tab="liabilities"]').trigger('click')
+    await settings.trigger('click')
     expect((panel.get('input[maxlength]').element as HTMLInputElement).value).toBe('合成负债')
     expect(mocked.calls.every(call => call.options === undefined)).toBe(true)
     w.unmount()

@@ -1,0 +1,34 @@
+{
+  "observed_at": "2026-11-24T19:26:17+08:00",
+  "source_commit": "cc5ff37e30fe6757ddf0d07620102bb6bdb5341d",
+  "base_commit": "acb66b3adc15fb536b6de7b5178cd47652f4b44c",
+  "pull_request": 40,
+  "release": "3b1f14d7710775e7",
+  "plan_sha256": "596723f6fbc46dcc90a56ded3289a2c7db666e22ab18da896372a0fa81191bdc",
+  "staged_sha256": "89a2d6e5e14626fd351a955c5e699d4075ac62e525d9b3df34b289629ac79652",
+  "ledger_record": "ops/server/role_baseline/history/00052-1cb19f52e245a76c3bb07fdffc940ba581a146a893f71dce1a38a704dbb0c4eb.json.xz",
+  "frontend_sha256": {
+    "assets/index-BArWf3gJ.js": "7bff9d0d8f6f75e9a2327d2f7fabc007948d2ce31fea03ae75492553b756f659",
+    "assets/index-DIOCMZS-.css": "285a64ed97ac33c0ca3bcab9a8139a662d1411128eb6ba4338efcf3ff1d4515c",
+    "index.html": "0a69a5f21607693f80a19e6b4929ab783b9790fd24f8a7be1d2d9c8ccba20194"
+  },
+  "public_routes_verified": [
+    "/equity",
+    "/bonds",
+    "/gold",
+    "/cash"
+  ],
+  "package_members": [
+    "ui/assets/index-BArWf3gJ.js",
+    "ui/assets/index-DIOCMZS-.css",
+    "ui/index.html"
+  ],
+  "server_roles_compared": 8,
+  "https": "alive",
+  "scheduler_lease_generation": 179,
+  "verified": {
+    "targeted_frontend_cases": 269,
+    "frontend_ci_equivalent_cases": 73,
+    "real_signature_browser_cases": 3
+  }
+}

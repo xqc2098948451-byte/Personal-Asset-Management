@@ -17,7 +17,7 @@ describe('approved workspace layout', () => {
       const w = mount(view, { props: { transport: fixtureTransport() }, global: { stubs } })
       await flushPromises()
       expect(w.get('[aria-label="资产内容"] [aria-selected="true"]').text()).toBe('持仓')
-      expect(w.find('.holdings-table thead')?.text()).not.toContain('最新净值')
+      expect(w.get('.holding-list').text()).not.toContain('最新净值')
       expect(w.findComponent({ name: 'InvestmentSettlementForm' }).exists()).toBe(false)
       expect(w.findAll('h2').map(x => x.text())).not.toContain('总览')
       await w.get('[role="tab"][data-tab="dca"]').trigger('click')

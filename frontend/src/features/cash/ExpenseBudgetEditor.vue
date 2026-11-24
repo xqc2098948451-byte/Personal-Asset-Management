@@ -8,6 +8,7 @@ import { expenseBudget,expenseItem,newState,readMinor,parseMinor,payloadDecoder,
 const props=defineProps<{transport:ReadTransport}>()
 const emit=defineEmits<{saved:[]}>()
 type Item={id:string;name:string;amount:string;expense_event_ids:string[];calibration_event_id:string|null;paid:string}
+type StoredDraft={item:Item;base:string|null;generation:number}
 type ExpenseItem=ReturnType<typeof expenseItem>
 type ListedItem=Pick<ExpenseItem,'id'|'name'|'amount_minor'>
 type Selection={kind:'add'} | {kind:'edit'|'delete';month:string;item:ListedItem}
@@ -23,6 +24,10 @@ const edited = ref(false)
 let startedOutside = false
 const selection=ref<Selection>({kind:'add'})
 const mode=computed(()=>selection.value.kind)
+const draftKey=computed(()=>{
+  const action=selection.value
+  return `${cache}:draft:${month.value}:${action.kind==='add'?'new':action.item.id}`
+})
 const title=computed(()=>pending.value&&!ready.value?'保存当月固定支出':{
   add:'添加固定支出', edit:'编辑当月固定支出', delete:'删除当月固定支出',
 }[mode.value])
@@ -37,6 +42,25 @@ function closeEditor() {
   if (dialog.value?.open && typeof dialog.value.close === 'function') dialog.value.close()
   open.value = false
 }
+function dismissEditor() {
+  if (busy.value || pending.value) return
+  const draft = item.value
+  if (draft && edited.value && mode.value !== 'delete' && epoch === api.state.sessionEpoch) {
+    const previous = draftMemory.get(draftKey.value) as StoredDraft | undefined
+    const basis = previous ? { base: previous.base, generation: previous.generation } : { base, generation }
+    draftMemory.set(draftKey.value, { ...basis, item: { ...draft, expense_event_ids: [...draft.expense_event_ids] } })
+  }
+  closeEditor()
+}
+function cancelEditor() {
+  if (busy.value || pending.value) return
+  if (mode.value !== 'delete') draftMemory.delete(draftKey.value)
+  closeEditor()
+}
+function markEdited() {
+  edited.value = true
+  if (!conflict.value) message.value = ''
+}
 function outside(event: MouseEvent) {
   if (!dialog.value || event.target !== dialog.value) return false
   const rect = dialog.value.getBoundingClientRect()
@@ -45,16 +69,27 @@ function outside(event: MouseEvent) {
 async function saveOnBackdrop(event: MouseEvent) {
   const startedHere = startedOutside || event.detail === 0
   startedOutside = false
-  if (!startedHere || !outside(event) || busy.value || pending.value || mode.value === 'delete') return
-  if (!edited.value) { closeEditor(); return }
-  if (dialog.value?.querySelector('form')?.reportValidity()) await save()
+  if (!startedHere || !outside(event) || busy.value) return
+  if (pending.value) { closeEditor(); return }
+  if (mode.value === 'delete' || !edited.value || !ready.value || message.value
+      || !dialog.value?.querySelector('form')?.checkValidity()) {
+    dismissEditor()
+    return
+  }
+  if (await save() === 'invalid-draft') dismissEditor()
 }
 async function start(action: Selection) {
   if (open.value) return
+  if (pending.value) {
+    open.value = true
+    await nextTick()
+    showDialog()
+    return
+  }
   selection.value = action
   edited.value = false
   open.value = true
-  const reading = load()
+  const reading = load(true)
   await nextTick()
   showDialog()
   await reading
@@ -67,7 +102,7 @@ let currentItems:ExpenseItem[]=[]
 const epoch=api.state.sessionEpoch
 let alive=true
 onBeforeUnmount(()=>{alive=false})
-async function load(){
+async function load(restoreDraft=false){
   busy.value=true;ready.value=false;conflict.value=false;message.value=''
   item.value=null;receipts.value=[];month.value=''
   try{
@@ -91,10 +126,19 @@ async function load(){
       item.value={id:current.id,name:current.name,amount:showMinor(current.amount_minor),paid:showMinor(current.calibrated_paid_minor),
         calibration_event_id:current.calibration_event_id,expense_event_ids:[...current.expense_event_ids]}
     }
+    if(target.kind!=='delete'){
+      const draft=restoreDraft ? draftMemory.get(draftKey.value) as StoredDraft|undefined : undefined
+      if(draft){
+        item.value={...draft.item,expense_event_ids:[...draft.item.expense_event_ids]}
+        conflict.value=draft.base!==base||draft.generation!==generation
+        if(conflict.value)message.value='资料版本已更新。请核对保留的草稿，刷新基线后重新录入。'
+      }else if(!restoreDraft){draftMemory.delete(draftKey.value);edited.value=false}
+    }
     ready.value=true
   }catch{message.value='读取月度支出版本失败，请重新读取。'}finally{busy.value=false}
   await nextTick()
-  if(ready.value)dialog.value?.querySelector<HTMLElement>(mode.value==='delete'?'[data-expense-cancel]':'input[maxlength]')?.focus()
+  const focusTarget={add:'input[maxlength]',edit:'[data-expense-amount]',delete:'[data-expense-cancel]'}[mode.value]
+  if(ready.value)dialog.value?.querySelector<HTMLElement>(focusTarget)?.focus()
 }
 async function save(){
   if(busy.value||epoch!==api.state.sessionEpoch)return
@@ -115,8 +159,9 @@ async function save(){
       const budget=expenseBudget({month:month.value,items})
       const intent={key:crypto.randomUUID(),body:{payload:{...baseline,expense_budget:budget},base_revision:base,base_generation:generation}}
       pending.value=intent;draftMemory.set(cache,JSON.parse(JSON.stringify(intent)));unresolvedMutations.add(intent.key)
+      if(mode.value!=='delete')draftMemory.delete(draftKey.value)
     }
-  }catch{message.value='请核对项目名称、金额和已扣支出的余额校对依据。';return}
+  }catch{message.value='请核对项目名称、金额和已扣支出的余额校对依据。';return 'invalid-draft'}
   busy.value=true
   const intent=pending.value!
   try{
@@ -135,15 +180,15 @@ async function save(){
   }finally{busy.value=false}
 }
 </script>
-<template><button type="button" @click="start({kind:'add'})">＋ 添加支出</button>
-<dialog v-if="open" ref="dialog" class="asset-form-sheet budget-dialog" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel="busy || pending ? $event.preventDefault() : closeEditor()">
+<template><button type="button" @click="start({kind:'add'})">{{ pending ? '继续核对固定支出保存结果' : '＋ 添加支出' }}</button>
+<dialog v-if="open" ref="dialog" class="asset-form-sheet budget-dialog" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel.prevent="dismissEditor">
 <p v-if="message" role="status">{{ message }}</p>
-<form class="asset-form-panel" @submit.prevent="save" @input="edited = true" @change="edited = true">
+<form class="asset-form-panel" @submit.prevent="save" @input="markEdited" @change="markEdited">
   <p v-if="item&&mode==='delete'">删除 {{ month }} 的「{{ item.name }}」（{{ item.amount }} 元）？<template v-if="currentItems.length===1">确认后该月固定支出合计为零。</template></p>
   <fieldset v-else-if="item" class="asset-form-fields" :disabled="busy||!!pending||!ready">
     <legend>{{ month }} 固定支出</legend>
     <label>支出项目<input v-model="item.name" maxlength="80" required></label>
-    <label>本月金额（元）<input v-model="item.amount" inputmode="decimal" required></label>
+    <label>本月金额（元）<input v-model="item.amount" data-expense-amount inputmode="decimal" required></label>
     <details>
       <summary>已扣支出依据</summary>
       <label v-if="receipts.some(r=>r.kind==='EXPENSE')">已记账支出<select v-model="item.expense_event_ids" multiple>
@@ -156,8 +201,8 @@ async function save(){
     </details>
   </fieldset>
 <div class="asset-form-actions"><button class="manual-primary" type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>
-<button v-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="closeEditor">取消</button>
-<button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load">刷新基线</button></div>
+<button v-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="cancelEditor">取消</button>
+<button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load()">刷新基线</button></div>
 </form></dialog><p v-if="message && !open" role="status">{{ message }}</p></template>
 <style scoped>
 .budget-dialog::backdrop { background: var(--asset-form-overlay); }

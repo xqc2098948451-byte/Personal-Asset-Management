@@ -37,7 +37,6 @@
 .read-page th { font-weight: 600; color: var(--pam-muted); }
 .read-page thead th { background: var(--pam-inset); white-space: nowrap; }
 .read-page .findings-table { min-width: 1080px; }
-.read-page .holdings-table { min-width: 1600px; }
 .read-page .dca-table { min-width: 920px; }
 .dca-table .dca-amount-column { min-width: 150px; }
 .dca-table .dca-frequency-column { min-width: 160px; padding-left: 36px; }
@@ -46,10 +45,7 @@
 .pool-table .fund-name { font-size: 12px; color: var(--pam-text); font-weight: 500; }
 .index-choices button[aria-pressed="true"] { background: var(--pam-accent); border-color: var(--pam-accent); color: white; }
 .read-page .quotes-table { min-width: 1750px; }
-.holdings-table th:first-child, .pool-table th:first-child { min-width: 120px; }
-.holdings-table td { min-width: 120px; }
-.holdings-table .holding-cost-column, .holdings-table .holding-market-column { min-width: 158px; }
-.holdings-table .holding-market-column { padding-left: 30px; }
+.pool-table th:first-child { min-width: 120px; }
 .findings-table th:nth-child(2) { min-width: 180px; }
 .findings-table td:nth-child(5) { min-width: 260px; }
 .read-page td { vertical-align: top; max-width: 330px; overflow-wrap: anywhere; }
@@ -57,9 +53,6 @@
 .read-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .read-card-heading h2 { margin: 0; }
 .table-row-actions { display: flex; gap: 8px; }
-.holdings-table .action-column { position: sticky; right: 0; z-index: 1; background: var(--pam-surface); box-shadow: -1px 0 var(--pam-border-soft); }
-.holdings-table thead .action-column { z-index: 2; background: var(--pam-inset); }
-.holdings-table tbody tr:hover .action-column { background: var(--pam-paper); }
 .read-page td small, .read-page th small { display: block; font-size: 11px; color: var(--pam-muted); margin-top: 5px; }
 .read-page .status-badge { white-space: nowrap; }
 .read-page [data-state="RED"], .read-page [data-state="FAILED"], .read-page [data-state="DEGRADED"] { background: var(--pam-danger-soft); color: var(--pam-danger); border-color: var(--pam-danger-border); }

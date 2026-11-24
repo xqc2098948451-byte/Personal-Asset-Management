@@ -6,12 +6,13 @@ import DatedFundCheck from './DatedFundCheck.vue'
 import HighImpactDialog from './HighImpactDialog.vue'
 import ManualFactFields from './ManualFactFields.vue'
 import DcaPurchaseFields from './DcaPurchaseFields.vue'
+import { cents } from './bond-lots'
 import { quotePurchase } from './purchase'
 import { ManualSession } from './state'
 import type { PendingManualOperation } from './state'
 import type { FactReceipt } from '../read/pending-receipts'
 import { copy, dcaIdentity, facts, identity } from './types'
-import type { CashKind, ChangeSummary, InTransit, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
+import type { CashKind, ChangeSummary, ConfirmationPreview, InTransit, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
 import './manual.css'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
@@ -27,6 +28,8 @@ const savingFromBackdrop = ref(false)
 const closeAfterReview = ref(false)
 const formElement = ref<HTMLFormElement | null>(null)
 let startedOnBackdrop = false
+let dismissedPreview: ConfirmationPreview | null = null
+let returnFocus: HTMLElement | null = null
 const canAutoSave = computed(() => !props.archiveHoldingId && props.initialAction?.kind !== 'dca-remove')
 const state = computed(() => session.value?.state)
 const lastConfirmation = computed(() => state.value?.saved ?? state.value?.context?.last_confirmation)
@@ -39,11 +42,6 @@ const removePlan = computed(() => {
 const cashEntry = computed(() => props.module === 'cash' && props.initialAction?.kind === 'holding-add')
 const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
   || cashEntry.value || (props.module === 'bond' && props.initialAction.kind === 'holding-add')) || !!props.archiveHoldingId)
-const closeOnlyHeader = computed(() => {
-  const kind = props.initialAction?.kind
-  return !!kind && kind !== 'dca-remove' && (props.module === 'equity' || props.module === 'gold' || cashEntry.value
-    || (props.module === 'bond' && (kind === 'holding-add' || kind === 'holding-edit')))
-})
 const basis = ref<string | null>(null)
 const dateReload = ref(0)
 function useLatest() { session.value?.useLatestBaseline(); dateReload.value++ }
@@ -87,21 +85,33 @@ function isBackdrop(event: MouseEvent) {
   return event.target instanceof HTMLElement && event.target.classList.contains('asset-form-backdrop')
 }
 function startBackdrop(event: MouseEvent) { startedOnBackdrop = isBackdrop(event) }
+watch(() => props.modelValue, open => {
+  if (open) returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+}, { immediate: true })
+function restoreFocus() {
+  if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true })
+  returnFocus = null
+}
+function cancelReview() {
+  dismissedPreview = state.value?.preview ?? null
+  closeAfterReview.value = false
+  session.value?.cancelHighImpact()
+}
 async function saveOnBackdrop(event: MouseEvent) {
   const startedHere = startedOnBackdrop || event.detail === 0
   startedOnBackdrop = false
-  if (!startedHere || !isBackdrop(event) || !props.modelValue || !canAutoSave.value || savingFromBackdrop.value) return
+  if (!startedHere || !isBackdrop(event) || !props.modelValue || savingFromBackdrop.value) return
   const current = session.value
-  if (!current || current.state.busy || current.state.phase === 'uncertain' || current.state.phase === 'high-impact') return
-  if (current.state.saved || !current.state.userEdited) {
+  if (!current || current.state.busy || current.state.phase === 'high-impact') return
+  const localErrors = Object.keys(current.state.entryErrors).length > 0 ||
+    current.state.draft.changes.some(change => 'amount' in change && cents(change.amount.value) === null)
+  if (!canAutoSave.value || current.state.saved || !current.state.userEdited || locked.value || !current.state.context
+      || !focusedDraftAvailable.value || !purchaseReady.value || (datedId.value && !basis.value)
+      || (current.state.preview && current.state.preview === dismissedPreview)
+      || (!current.state.preview && (current.state.message || localErrors || !formElement.value?.checkValidity()))) {
     emit('update:modelValue', false)
     return
   }
-  if (locked.value || !current.state.context || !focusedDraftAvailable.value || !purchaseReady.value || (datedId.value && !basis.value)) {
-    current.state.message ||= '请补全表单或核对资料，当前输入已保留。'
-    return
-  }
-  if (!current.state.preview && !formElement.value?.reportValidity()) return
   savingFromBackdrop.value = true
   try {
     if (!current.state.preview) await prepare()
@@ -212,6 +222,7 @@ watch(() => [props.modelValue, props.module, props.period, props.archiveHoldingI
   if (!open) return
   blockedAction.value = false
   closeAfterReview.value = false
+  dismissedPreview = null
   const action = props.initialAction
   const draftScope = action ? `${action.kind}:${'planId' in action ? action.planId : 'holdingId' in action ? action.holdingId : 'new'}` : undefined
   const next = new ManualSession(props.transport, { module: props.module, period: props.period,
@@ -307,10 +318,10 @@ function dcaCode(plan: DcaChange): string {
 
 <template>
   <div @mousedown="startBackdrop" @click="saveOnBackdrop">
-  <ElDrawer :model-value="modelValue" :title="drawerTitle" modal-class="asset-form-backdrop"
-    :size="compactEntry ? 'var(--asset-form-width)' : 'min(860px, calc(100vw - 20px))'" :class="{ 'compact-entry-drawer': compactEntry, 'manual-drawer-close-only': closeOnlyHeader }" :close-on-click-modal="false" :close-on-press-escape="!state?.busy && !savingFromBackdrop"
+  <ElDrawer :model-value="modelValue" :title="drawerTitle" modal-class="asset-form-backdrop" :with-header="false"
+    :size="compactEntry ? 'var(--asset-form-width)' : 'min(860px, calc(100vw - 20px))'" :class="{ 'compact-entry-drawer': compactEntry }" :close-on-click-modal="false" :close-on-press-escape="!state?.busy && !savingFromBackdrop"
     :before-close="done => { if (!state?.busy && !savingFromBackdrop) done() }"
-    @close="emit('update:modelValue', false)" class="manual-drawer">
+    @close="emit('update:modelValue', false)" @closed="restoreFocus" class="manual-drawer">
     <div v-if="state && session" class="manual-form-panel asset-form-panel">
       <p v-if="!initialAction && !archiveHoldingId" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
       <label v-if="showPeriodSelector && !archiveHoldingId && (!compactEntry || (state.saved && !cashEntry))" class="manual-date">确认月份
@@ -417,7 +428,7 @@ function dcaCode(plan: DcaChange): string {
         :nav-date="datedEntry.navDate" :generation="state.context.data_generation" :reload="dateReload" :transport="transport" :preview="state.preview" :saved="state.saved?.id"
         @basis="setBasis" @use="useValues" />
       <HighImpactDialog v-if="state.phase === 'high-impact' && state.preview" :model-value="true" :preview="state.preview" :labels="labels"
-        @cancel="closeAfterReview = false; session.cancelHighImpact()" @confirm="session.confirmHighImpact()" />
+        @cancel="cancelReview" @confirm="session.confirmHighImpact()" />
     </div>
   </ElDrawer>
   </div>

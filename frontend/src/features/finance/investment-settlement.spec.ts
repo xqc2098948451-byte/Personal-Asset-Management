@@ -141,6 +141,36 @@ describe('full close destination', () => {
   const cash = { data_generation: 7, data: { cash_positions: [
     { ...target, cash_kind: 'INVESTMENT', storage_label: '回款账户', amount: { value: '100', unit: 'CNY', scale: 2 } },
   ] } }
+
+  it('keeps unfinished reduction inputs for each holding when switching between drafts', async () => {
+    const second = { ...holding, holding_id: 'second-position' }
+    const request = vi.fn(async (path: string) => path.includes('calibration-context') ? cash :
+      { data: { ...context.data, holdings: [holding, second] } })
+    function open(id: string) {
+      return mount(InvestmentSettlementForm, { props: { module: 'equity', reduceHolding: id,
+        transport: { request } as ReadTransport } })
+    }
+    const first = open(holding.holding_id)
+    await flushPromises()
+    await first.get('[aria-label="交易份额"]').setValue('1.5')
+    await first.get('[aria-label="净到账金额（元）"]').setValue('12.34')
+    await first.get('[aria-label="资金去向"]').setValue(target.position_id)
+    first.unmount()
+
+    const other = open(second.holding_id)
+    await flushPromises()
+    expect(other.get('[aria-label="交易份额"]').element).toHaveProperty('value', '')
+    await other.get('[aria-label="交易份额"]').setValue('3')
+    other.unmount()
+
+    const restored = open(holding.holding_id)
+    await flushPromises()
+    expect(restored.get('[aria-label="交易份额"]').element).toHaveProperty('value', '1.5')
+    expect(restored.get('[aria-label="净到账金额（元）"]').element).toHaveProperty('value', '12.34')
+    expect(restored.get('[aria-label="资金去向"]').element).toHaveProperty('value', target.position_id)
+    expect(request.mock.calls.every(([path]) => path.includes('context/'))).toBe(true)
+    restored.unmount()
+  })
   const net = { value: '25.25', unit: 'CNY', scale: 2 }
   const closePreview = () => ({
     ...binding(), candidate: { ...binding().candidate,

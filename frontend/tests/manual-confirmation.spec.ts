@@ -103,6 +103,10 @@ async function open(page: Page, module: ManualModule) {
   await page.getByRole('button', { name: '打开人工确认', exact: true }).click()
   await expect(page.getByRole('button', { name: '预览变更', exact: true })).toBeEnabled()
 }
+async function closeManualDrawer(page: Page) {
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+}
 async function save(page: Page, high = false, info?: TestInfo) {
   await page.getByRole('button', { name: '预览变更', exact: true }).click()
   await expect(page.getByRole('heading', { name: '变更摘要：原值与新值' })).toBeVisible()
@@ -150,15 +154,17 @@ for (const width of [1440, 390]) test(`bond lots ${width}: real signed top-up, h
   await page.route('**/api/v1/manual-confirmations/**', route => route.continue())
   await page.route('**/auth/**', route => route.continue())
   await page.goto('/bonds')
-  const table = page.locator('.bond-holdings-table')
-  await table.getByRole('button', { name: /持仓详情$/ }).first().click()
+  const table = page.getByRole('list', { name: '债券持仓明细' })
+  const edit = table.getByRole('button', { name: '修改，999000', exact: true })
+  await expect(edit).toBeVisible()
+  await table.getByRole('button', { name: '持仓详情，999000', exact: true }).click()
   await expect(table).toContainText('成本年化回报 XIRR')
   await expect(table).toContainText('1.23 %')
   await expect(table).not.toContainText('9.87 %')
   await expect(page.getByText('市场组合 YTM', { exact: true })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  if (width === 390) expect(await page.locator('[aria-label="债券持仓明细"]').evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true)
-  await table.getByRole('button', { name: '修改', exact: true }).click()
+  expect(await table.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+  await edit.click()
   await expect(page.getByLabel('本次买入结算日')).toHaveValue('')
   await page.getByLabel('本次买入结算日').fill('2026-10-10')
   await page.getByLabel('本次加仓份额（份，每份面值100元）').fill('1')
@@ -170,8 +176,8 @@ for (const width of [1440, 390]) test(`bond lots ${width}: real signed top-up, h
     { settlement_date: null, face_amount: money('1250'), total_cost: money('1000.25') },
     { settlement_date: '2026-10-10', face_amount: money('100'), total_cost: money('100.01') },
   ])
-  await page.getByRole('button', { name: 'Close this dialog' }).click()
-  await table.getByRole('button', { name: '修改', exact: true }).click()
+  await closeManualDrawer(page)
+  await edit.click()
   await page.getByRole('button', { name: '补录历史批次 / 余额纠错', exact: true }).click()
   await expect(page.getByLabel('批次2结算日', { exact: true })).toHaveValue('2026-10-10')
   await page.getByLabel('批次1结算日', { exact: true }).fill('2026-08-01')
@@ -193,8 +199,8 @@ for (const width of [1440, 390]) test(`bond lots ${width}: real signed top-up, h
     { settlement_date: '2026-10-10', face_amount: money('100'), total_cost: money('100.01') },
     { settlement_date: null, face_amount: money('750'), total_cost: money('600.25') },
   ])
-  await page.getByRole('button', { name: 'Close this dialog' }).click()
-  await page.getByRole('heading', { name: '持仓债券', exact: true }).locator('..').getByRole('button', { name: '添加', exact: true }).click()
+  await closeManualDrawer(page)
+  await page.getByRole('button', { name: '添加持仓', exact: true }).click()
   await expect(page.getByLabel('本次买入结算日')).toHaveValue('')
   await page.getByLabel('债券代码', { exact: true }).fill('NEWLOT')
   await page.getByLabel('成交份额（份，每份面值100元）').fill('1')
@@ -219,7 +225,7 @@ test('DCA purchase fees: old unknown, actual direct fee and frozen EID discounte
   await expect(page.locator('.manual-purchase-quote')).toContainText('99.65 元')
   await save(page)
   expect((await context(request, 'equity')).dca_plans![0]!.purchase_terms).toEqual({ schema_version: 1, channel: 'MANAGER_OWN_DIRECT', fee_amount: '0.35' })
-  await page.getByRole('button', { name: 'Close this dialog' }).click()
+  await closeManualDrawer(page)
   await page.getByRole('button', { name: '打开人工确认', exact: true }).click()
   await page.getByRole('button', { name: '编辑定投计划', exact: true }).click()
   await page.getByLabel('申购渠道').selectOption('OTHER')
@@ -283,7 +289,12 @@ for (const module of ['equity', 'gold', 'bond', 'cash'] as const) test(`${module
 })
 
 test('real high-impact archive requires independent action and preserves inactive DCA/history', async ({ page, request }, info) => {
-  await accept(request, seed('gold'))
+  const cleared = seed('gold')
+  const holding = cleared.changes[0]!
+  if (!('units' in holding)) throw new Error('Fund holding fixture required')
+  holding.units = units('0')
+  holding.total_cost = money('0')
+  await accept(request, cleared)
   const original = await context(request, 'gold')
   const id = original.holdings![0]!.holding_id!
   await open(page, 'gold')
@@ -300,7 +311,7 @@ test('real high-impact archive requires independent action and preserves inactiv
   expect(result.holdings![0]).toMatchObject({ holding_id: id, archived: true, units: original.holdings![0]!.units, total_cost: original.holdings![0]!.total_cost })
   expect(result.dca_plans![0]!.active).toBe(false)
   expect(result.previous_period_facts[0]!.revision_id).toBe(original.holdings![0]!.revision_id)
-  await page.getByRole('button', { name: 'Close this dialog' }).click()
+  await closeManualDrawer(page)
   await page.getByRole('button', { name: '打开人工确认', exact: true }).click()
   await expect(page.getByText('已归档 · 只读')).toBeVisible()
   await expect(page.getByRole('button', { name: '编辑事实', exact: true })).toHaveCount(0)
@@ -395,7 +406,7 @@ test('gold: selected historical day preserves later signed holding in the real d
   await page.route('**/api/v1/holdings/*/fund-check/**', route => route.continue())
   await page.route('**/auth/**', route => route.continue())
   await page.goto('/gold')
-  await page.getByRole('button', { name: '校对', exact: true }).first().click()
+  await page.getByRole('button', { name: '校对，GOLD-HELD', exact: true }).click()
   await page.getByLabel('校对日期').fill('2026-09-25')
   await expect(page.getByRole('heading', { name: '2026-09-25 · 历史校对' })).toBeVisible()
   await expect(page.getByLabel('已持有份额（份）')).toHaveValue('')

@@ -4,17 +4,55 @@ import { clone, wire } from './fixtures/read'
 import { fixturePreview } from '../src/features/manual/manual-fixtures'
 import type { ManualCandidate, ManualContext } from '../src/features/manual/types'
 
-test('WU034 gold fields, NAV unavailable states, focus and responsive tables', async ({ page }, info) => {
+test('gold sale sheets close from the backdrop and restore entries without a financial write', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const row = wire.assets.gold.data.funds[0]!
+  await installReads(page, {
+    '/api/v1/manual-confirmations/context/': { data: { schema_version: 1, module: 'gold', data_generation: 6,
+      holdings: [{ holding_id: row.holding_id, fund_code: row.asset_code, units: { value: '12.50', unit: 'fund_units', scale: 6 } }] } },
+    '/api/v1/cash/calibration-context/': { data_generation: 6, data: { cash_positions: [{ position_id: 'fixture-cash',
+      revision_id: 'fixture-revision', storage_label: '合成入账账户', cash_kind: 'INVESTMENT', amount: { value: '100', unit: 'CNY', scale: 2 } }] } },
+  })
+  const writes: string[] = []
+  await page.route('**/api/v1/manual-confirmations/**', async route => {
+    if (route.request().method() === 'GET') { await route.fallback(); return }
+    writes.push(route.request().url())
+    await route.abort()
+  })
+  await page.goto('/gold')
+  for (const name of ['减仓', '清仓并删除']) {
+    const entry = page.getByRole('button', { name: `${name}，${row.asset_code}`, exact: true })
+    await entry.click()
+    const dialog = page.getByRole('dialog', { name, exact: true })
+    await expect(dialog.locator('.el-drawer__header')).toHaveCount(0)
+    const amount = dialog.getByLabel('净到账金额（元）', { exact: true })
+    await amount.fill('123.45')
+    if (name === '减仓') await dialog.getByLabel('交易份额', { exact: true }).fill('1.25')
+    await dialog.getByLabel('资金去向', { exact: true }).selectOption('fixture-cash')
+    await page.mouse.click(8, 100)
+    await expect(dialog).toHaveCount(0)
+    await expect(entry).toBeFocused()
+    await entry.click()
+    await expect(amount).toHaveValue('123.45')
+    if (name === '减仓') await expect(dialog.getByLabel('交易份额', { exact: true })).toHaveValue('1.25')
+    await expect(dialog.getByLabel('资金去向', { exact: true })).toHaveValue('fixture-cash')
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+  }
+  expect(writes).toEqual([])
+})
+
+test('WU034 gold holding metrics, missing valuation and responsive focus', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   await installReads(page); await page.goto('/gold')
-  await expect(page.getByRole('heading', { name: '持仓黄金', exact: true })).toBeVisible()
-  await expect(page.getByRole('row').filter({ hasText: 'GOLD-HELD' }).first()).toBeVisible()
-  await expect(page.getByText(/该基金对应的净值输入不可用/)).toBeVisible()
+  const holdings = page.getByRole('list', { name: '基金持仓明细' })
+  await expect(holdings.getByRole('listitem').filter({ hasText: 'GOLD-HELD' })).toBeVisible()
+  await expect(holdings.locator('.holding-market')).toContainText('基金净值缺失')
   for (const width of [1440, 1280, 620, 390]) {
     await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`gold-${width}.png`), fullPage: true })
   }
-  const retry = page.getByRole('heading', { name: '持仓黄金', exact: true }).locator('..').getByRole('button', { name: '添加', exact: true }); await retry.focus()
-  expect(await retry.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
+  const add = page.getByRole('button', { name: '添加持仓', exact: true }); await add.focus()
+  expect(await add.evaluate(el => getComputedStyle(el).outlineStyle)).not.toBe('none')
   expect(errors).toEqual([])
 })
 
@@ -38,7 +76,8 @@ test('gold DCA offers visible filters alongside its add action', async ({ page }
   const add = page.getByRole('dialog', { name: '黄金 · 添加定投' })
   await expect(add).toBeVisible()
   await expect(add.getByRole('heading', { name: '黄金 · 添加定投', exact: true })).toHaveCount(0)
-  await add.getByRole('button', { name: 'Close this dialog' }).click()
+  await expect(add.getByRole('button', { name: 'Close this dialog' })).toHaveCount(0)
+  await page.mouse.click(8, 100)
   await expect(add).toHaveCount(0)
   await assertViewport(page, 390)
 })
@@ -95,8 +134,8 @@ test('WU034 real manual drawer uses chosen month/day, previews and high-impact c
     commits++; expect(body.candidate.module).toBe('gold')
     await route.fulfill({ status: 201, json: { data: { id, module: 'gold', period: '2026-09', as_of_date: '2026-09-30', confirmed_at: '2026-10-01T08:00:00Z', preview_id: id, content_hash: 'a'.repeat(64), published_generation: 7 } } })
   })
-  await page.goto('/gold'); await expect(page.getByRole('row').filter({ hasText: 'GOLD-HELD' }).first()).toBeVisible()
-  await page.getByRole('row').filter({ hasText: 'GOLD-HELD' }).getByRole('button', { name: '修改', exact: true }).click()
+  await page.goto('/gold')
+  await page.getByRole('button', { name: '校对，GOLD-HELD', exact: true }).click()
   await expect(page.getByRole('dialog', { name: '黄金 · 修改持仓' })).toBeVisible()
   await expect(page.getByRole('button', { name: '沿用为草稿', exact: true })).toHaveCount(0)
   await expect(page.getByRole('button', { name: '编辑定投计划', exact: true })).toHaveCount(0)
@@ -110,7 +149,7 @@ test('WU034 real manual drawer uses chosen month/day, previews and high-impact c
   await expect(page.getByRole('button', { name: '我已核对，确认此修改', exact: true })).toBeVisible(); expect(commits).toBe(0)
   await page.getByRole('button', { name: '我已核对，确认此修改', exact: true }).click()
   await expect(page.getByText('人工确认已保存。', { exact: true })).toBeVisible(); await expect.poll(() => reads).toBe(2)
-  await page.getByRole('dialog', { name: '黄金 · 修改持仓' }).getByRole('button', { name: 'Close this dialog' }).click()
+  await page.keyboard.press('Escape')
   await page.getByRole('heading', { name: '定投计划', exact: true }).locator('..').getByRole('button', { name: '添加', exact: true }).click()
   const dca = page.getByRole('dialog', { name: '黄金 · 添加定投' })
   await expect(dca.getByLabel('当前定投金额（元）', { exact: true })).toBeVisible()

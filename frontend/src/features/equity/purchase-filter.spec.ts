@@ -72,7 +72,7 @@ describe('fund pool purchase status filter', () => {
     await flushPromises()
     expect(w.find('.pool-table').exists()).toBe(false)
     expect(w.text()).toContain('数据批次或策略不一致')
-    expect(w.text()).toContain('持仓基金')
+    expect(w.find('[aria-label="基金持仓明细"]').exists()).toBe(true)
     w.unmount()
   })
 

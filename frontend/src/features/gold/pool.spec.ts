@@ -142,9 +142,9 @@ describe('gold pool readonly contract and presentation', () => {
     raw.rows.find(r => r.code === '161116')!.name = '官方当前黄金名称'
     const w = mount(GoldView, { props: { transport: fixtureTransport({ '/api/v1/gold/': gold, '/api/v1/gold/fund-pool/?kind=quarter': raw }) }, global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.get('.holdings-table').text()).toContain('官方当前黄金名称')
-    expect(w.get('.holdings-table').text()).toContain('黄金QDII')
-    expect(w.get('.holdings-table').text()).not.toContain('1.4996')
+    expect(w.get('.holding-list').text()).toContain('官方当前黄金名称')
+    expect(w.get('.holding-list').text()).toContain('黄金QDII')
+    expect(w.get('.holding-list').text()).not.toContain('1.4996')
     expect(w.get('.dca-table').text()).toContain('官方当前黄金名称')
     expect(w.get('.dca-table').text()).toContain('黄金QDII')
     expect(w.get('.dca-table').text()).toContain('55.25')

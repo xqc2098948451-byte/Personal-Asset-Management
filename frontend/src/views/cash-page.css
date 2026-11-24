@@ -27,6 +27,10 @@
 .expense-section { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px 12px; }
 .expense-section h2 { margin: 0; font-size: 16px; }
 .expense-section > :deep(form),.expense-section > table,.expense-section > p { grid-column: 1/-1; }
+.expense-table tbody th { overflow-wrap: anywhere; }
+.expense-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; }
+.expense-actions .account-edit { min-height: 28px; white-space: nowrap; }
+.expense-actions .expense-edit { color: var(--pam-link); font-weight: 650; }
 .cash-extra { padding: 14px 0; border: 0; border-top: 1px solid var(--pam-border); border-radius: 0; background: transparent; box-shadow: none; }
 .cash-extra h2 { margin: 0 0 10px; }
 .cash-extra > summary { cursor: pointer; }
@@ -38,5 +42,6 @@
 }
 .cash-section .cash-bar h2 { margin: 0; font-size: 16px; }
 .cash-section [aria-label="现金分类与存放明细"] :is(th,td) { padding-block: 8px; }
-.cash-section :deep(.coverage-basis) { margin: 16px 0; }
+.liability-panel > .cash-bar { margin-bottom: 12px; }
+.liability-panel > .liability-editor { margin-top: 16px; }
 @media (max-width:650px) { .cash-dateline { margin-bottom: 12px; } }

@@ -38,9 +38,10 @@ describe('fund holding display precision and names', () => {
     const row = holding(source)
     Object.assign(row.unrealized_return!, { value: '-0.0382777777777777777777777777777777', state: 'EVALUATED', not_evaluated_reason: null })
     const w = mount(HoldingsTable, { props: { rows: [row], compact: true } })
-    const identity = w.get('tbody th').text()
+    const identity = w.get('.holding-identity').text()
     expect(identity).toContain(code); expect(identity).toContain(name)
-    expect(w.get('tbody tr').findAll('td')[4]!.text()).toBe('-3.83 %')
+    const label = w.findAll('dt').find(dt => dt.text() === '浮动收益率')
+    expect(label?.element.nextElementSibling?.textContent).toBe('-3.83 %')
     expect(row.unrealized_return!.value).toBe('-0.0382777777777777777777777777777777')
     w.unmount()
   })
@@ -48,8 +49,8 @@ describe('fund holding display precision and names', () => {
     const row = holding(clone(wire.assets.equity.data.holdings[0]!))
     row.asset_code = 'UNKNOWN-FUND'
     const w = mount(HoldingsTable, { props: { rows: [row] } })
-    expect(w.get('tbody th').text()).toContain('UNKNOWN-FUND')
-    expect(w.get('tbody th').text()).toContain('名称未提供'); w.unmount()
+    expect(w.get('.holding-identity').text()).toContain('UNKNOWN-FUND')
+    expect(w.get('.holding-identity').text()).toContain('名称未提供'); w.unmount()
   })
   it('formats the return summary to the same two decimal places', () => {
     const value = clone(wire.assets.equity.data.unrealized_return)

@@ -145,9 +145,9 @@ test('asset pages preserve selection and layout across background reads without 
   await page.clock.fastForward(61_000)
   await expect(page.locator('#main-content')).not.toContainText('正在重新读取')
   if(['equity','gold'].includes(route)) {
-   const holding=page.locator('.holdings-table:visible')
+   const holding=page.getByRole('list',{name:'基金持仓明细'})
    expect(await holding.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
-   expect(await holding.locator('thead th').allTextContents()).not.toContain('最新净值')
+   await expect(holding).not.toContainText('最新净值')
   }
   await page.screenshot({path:info.outputPath(route+'-1440.png'),fullPage:true})
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)

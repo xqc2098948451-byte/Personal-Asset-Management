@@ -126,9 +126,14 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
         <table v-if="listedExpenses" class="expense-table">
           <thead><tr><th>支出项目</th><th class="numeric">本月金额（元）</th><th v-if="currentExpenses?.items" scope="col">操作</th></tr></thead>
           <tbody><tr v-for="(item,index) in listedExpenses" :key="item.id || index">
-            <th scope="row"><button v-if="currentExpenses?.items" type="button" class="account-edit" :aria-label="'编辑本月固定支出，' + item.name" @click="expenseEditor?.edit(currentExpenses.month, item)">{{ item.name }}</button><template v-else>{{ item.name }}</template></th>
+            <th scope="row">{{ item.name }}</th>
             <td class="numeric">{{ minor(item.amount_minor) }}</td>
-            <td v-if="currentExpenses?.items"><button type="button" class="account-edit" :aria-label="'删除本月固定支出，' + item.name" @click="expenseEditor?.remove(currentExpenses.month, item)">删除</button></td>
+            <td v-if="currentExpenses?.items">
+              <div class="expense-actions">
+                <button type="button" class="account-edit expense-edit" :aria-label="'修改金额，' + item.name" @click="expenseEditor?.edit(currentExpenses.month, item)">修改金额</button>
+                <button type="button" class="account-edit" :aria-label="'删除本月固定支出，' + item.name" @click="expenseEditor?.remove(currentExpenses.month, item)">删除</button>
+              </div>
+            </td>
           </tr></tbody>
           <tfoot><tr><th scope="row">本月合计</th><td class="numeric">{{ minor(listedExpenseTotal) }}</td><td v-if="currentExpenses?.items"></td></tr></tfoot>
         </table><p v-else-if="!expenseList.busy.value && !expenseList.error.value">尚无该月已发布的预算。</p>
@@ -157,11 +162,11 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
     </section>
       </template>
     </div>
-    <div v-show="activeTab === 'liabilities'" class="cash-section" data-panel="liabilities" role="tabpanel">
+    <div v-show="activeTab === 'liabilities'" class="cash-section liability-panel" data-panel="liabilities" role="tabpanel">
       <template v-if="liabilitiesVisited">
         <header class="cash-bar"><h2>负债到期覆盖</h2></header>
         <RepaymentCoverage :transport="client" />
-        <LiabilityFinancialState :transport="client" @saved="page.refresh" />
+        <LiabilityFinancialState :transport="client" collapsible @saved="page.refresh" />
       </template>
     </div>
     <CashCalibration v-if="calibrating" :transport="client" :budget="page.error.value ? undefined : budget" :budget-snapshot="value?.cash.snapshot" :valuation-date="value?.cash.valuation_date" :valuation-generation="value?.cash.data_generation" @saved="page.refresh" @close="calibrating=false" />

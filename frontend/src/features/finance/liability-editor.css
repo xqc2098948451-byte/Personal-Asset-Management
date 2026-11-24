@@ -25,3 +25,14 @@
 .liability-editor :deep(button) { min-height: 32px; padding: 5px 10px; background: var(--pam-inset); border: 1px solid var(--pam-accent-border); color: var(--pam-link); border-radius: 4px; }
 .liability-editor button[data-test="save-finance"]:enabled { color: white; background: var(--pam-accent); }
 .liability-editor :deep(button:disabled) { color: var(--pam-muted); opacity: .65; }
+.liability-disclosure { padding: 0; border: 1px solid var(--pam-border); border-radius: var(--pam-radius); background: var(--pam-surface); }
+.liability-disclosure h2 { margin: 0; }
+.liability-disclosure .settings-toggle { display: flex; width: 100%; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 11px 14px; border: 0; background: transparent; text-align: left; }
+.settings-status { margin: -3px 14px 10px; color: var(--pam-muted); font-size: 12px; }
+.settings-toggle::after { content: ""; width: 7px; height: 7px; margin: -3px 2px 0 auto; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(45deg); }
+.settings-toggle[aria-expanded="true"]::after { margin-top: 3px; transform: rotate(225deg); }
+.liability-disclosure .settings-body { padding: 12px 14px; border-top: 1px solid var(--pam-border); }
+.settings-toolbar > label { flex: 0 1 12rem; }
+.settings-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr)); gap: 0 16px; }
+.settings-checks label, .save-actions label { align-items: start; }
+.settings-checks input[type="checkbox"], .save-actions input[type="checkbox"] { margin-top: .33em; flex-shrink: 0; }

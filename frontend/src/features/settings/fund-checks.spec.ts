@@ -44,13 +44,13 @@ it('binds purchase gaps to the exact holding and current run, independently of c
   equity.data.holdings.push(other)
   equity.data.holdings.push({ ...holding, holding_id: holding.holding_id.replaceAll('-', '') + '-', asset_code: '000002' })
   const w = page(EquityView, { '/api/v1/equity/': equity, [checkPath]: checks }); await flushPromises()
-  const rows = w.findAll('.holdings-table tbody tr')
+  const rows = w.findAll('.holding-list .holding-row')
   expect(rows[0]!.text()).toContain('申购状态缺少依据')
   expect(rows[1]!.text()).not.toContain('申购状态缺少依据')
   expect(rows[2]!.text()).not.toContain('申购状态缺少依据')
   const risk = clone(wire.assets.risk); risk.run_id = 'other-valuation'
   const mismatch = page(EquityView, { '/api/v1/risk/': risk, [checkPath]: checks }); await flushPromises()
-  expect(mismatch.get('.holdings-table').text()).not.toContain('申购状态缺少依据')
+  expect(mismatch.get('.holding-list').text()).not.toContain('申购状态缺少依据')
   expect(mismatch.text()).toContain('批次')
   const config = clone(wire.assets.risk)
   config.data.data_issues = []
@@ -58,7 +58,7 @@ it('binds purchase gaps to the exact holding and current run, independently of c
     item.reason = 'EXECUTION_POLICY_MISSING'; item.missing_dependency_ids = ['configuration']
   }
   const onlyConfig = page(EquityView, { '/api/v1/risk/': config, [checkPath]: checks }); await flushPromises()
-  expect(onlyConfig.get('.holdings-table').text()).not.toContain('申购状态缺少依据')
+  expect(onlyConfig.get('.holding-list').text()).not.toContain('申购状态缺少依据')
 })
 
 it('distinguishes expired previews and failed reads from a current empty schedule, and retries', async () => {
