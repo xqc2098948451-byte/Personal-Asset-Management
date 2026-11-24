@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 105,
-      "summary": "备份磁盘核算已上线，隔离恢复通过，日报待发布。",
+      "revision": 106,
+      "summary": "11 月 24 日现役备份指针已切换，日报待补，调度已恢复。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -576,7 +576,7 @@
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
       "tooling": "0107da1ed144d244f409379415c0ae2507fd1b4b0727ade610af05582289f03a",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "44106decad43aa2ac0ea5f021ddf1386dfb505af159a4e85bf7cef7db7357b5b"
+      "references": "f83efb9b0829ed3472cc51b20cbe3c2f3f3afbfdf7ebf8f07efdafc12dbe3a18"
     }
   }
 }
