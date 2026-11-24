@@ -163,8 +163,15 @@ def inactive(unit):
     return value['ActiveState'] in ('failed', 'inactive') and value['MainPID'] == value['ControlPID'] == '0'
 
 
+def scheduler_slot(now):
+    return now.minute % 15 in (4, 9) and 5 <= now.second <= 35
+
+
 def safe_slot(state, *, scheduler_change=False, drained=False):
     safety()
+    zone = ZoneInfo('Asia/Shanghai')
+    if scheduler_change:
+        require(scheduler_slot(datetime.now(zone)), 'BETWEEN_SLOTS')
     require(all(inactive(u) for u in (*MAINTENANCE, 'pam-intraday-reference.service', MONITOR)), 'SYSTEMD_ACTIVITY')
     pending = ctl('list-jobs', '--no-legend', '--plain')
     require(not pending, 'SYSTEMD_ACTIVITY')
@@ -181,21 +188,22 @@ def safe_slot(state, *, scheduler_change=False, drained=False):
             'WORKER_ACTIVITY')
     result = state()
     require(result['running'] == result['maintenance'] == 0 and result['current'] != drained, 'LEASE_BUSY')
-    now = datetime.now(ZoneInfo('Asia/Shanghai'))
+    now = datetime.now(zone)
     timer = ctl('show', 'pam-trial-backup-check.timer', '-p', 'NextElapseUSecRealtime', '--value')
     due = datetime.strptime(timer, '%a %Y-%m-%d %H:%M:%S CST').replace(tzinfo=now.tzinfo)
     require((due - now).total_seconds() > 600, 'BACKUP_SLOT_NEAR')
     if scheduler_change:
-        require(now.minute % 15 in (4, 9) and 5 <= now.second <= 35, 'BETWEEN_SLOTS')
+        require(scheduler_slot(now), 'BETWEEN_SLOTS')
     return result
 
 
-def wait_slot(state, scheduler_change):
-    deadline = time.monotonic() + 620
+def wait_slot(state, scheduler_change, *, drained=False, deadline=None):
+    if deadline is None:
+        deadline = time.monotonic() + 620
     retryable = {'BETWEEN_SLOTS', 'SYSTEMD_ACTIVITY', 'WORKER_ACTIVITY', 'LEASE_BUSY'}
     while True:
         try:
-            return safe_slot(state, scheduler_change=scheduler_change)
+            return safe_slot(state, scheduler_change=scheduler_change, drained=drained)
         except ValueError as error:
             if str(error) not in retryable or time.monotonic() >= deadline:
                 raise
@@ -357,28 +365,30 @@ def apply(plan, staged, state):
     validate_prior(plan)
     unit_proof(plan, staged, new=False)
     scheduler_change = SCHEDULER in staged['configuration']
-    prior = wait_slot(state, scheduler_change)
+    deadline = time.monotonic() + 620
+    prior = wait_slot(state, scheduler_change, deadline=deadline)
     # The scheduler window can take minutes. Check the complete parent after waiting.
     validate_prior(plan)
     ve.check_parents(plan.get('runtime_parents', []))
     if plan.get('venv'):
         actual = ve.runtime_signature(ve.witness(Path(plan['venv']['root'])))
         require(actual == staged['environment']['signature'], 'ACTIVATION_ENVIRONMENT_DRIFT')
-    if scheduler_change:
-        marker = STAGE / ('attempt-generation-' + str(prior['generation']) + '.json')
-        create(marker, packed(dict(generation=prior['generation'])))
     stopped = started = changed = False
     try:
         if scheduler_change:
+            confirmed = wait_slot(state, scheduler_change=True, deadline=deadline)
+            require(confirmed['generation'] == prior['generation'], 'LEASE_GENERATION_CHANGED')
+            marker = STAGE / ('attempt-generation-' + str(prior['generation']) + '.json')
+            create(marker, packed(dict(generation=prior['generation'])))
             stopped = True
             ctl('stop', SCHEDULER, timeout=45)
             wait_drained(state)
-        safety()
+        safe_slot(state, drained=stopped)
         changed = True
         install_configuration(plan, staged, forward=True)
         switch_services(staged)
-        http(staged['ui'])
         if scheduler_change:
+            http(staged['ui'])
             # The guarded leases and drop-ins stay managed by existing units.
             started = True
             start_scheduler()
@@ -386,8 +396,14 @@ def apply(plan, staged, state):
         result = verify_current(plan, staged, state, new=True)
         result['previous_lease_generation'] = prior['generation']
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
-        if changed or stopped:
+        if changed:
             result = rollback(plan, staged, state, scheduler_change, stopped, started, prior['generation'])
+            create(STAGE / 'rollback.json', packed(dict(phase='rollback', release=plan['release'], **result)))
+        elif stopped:
+            wait_slot(state, scheduler_change=False, drained=True, deadline=time.monotonic() + 120)
+            start_scheduler()
+            wait_lease(state, prior['generation'])
+            result = verify_current(plan, staged, state, new=False)
             create(STAGE / 'rollback.json', packed(dict(phase='rollback', release=plan['release'], **result)))
         raise
     return result
@@ -412,11 +428,23 @@ def unit_proof(plan, staged, *, new):
         if new and plan.get('venv') and role in plan['targets']:
             expected = plan['venv']['root']
         require(inv.python_root(props['ExecStart']) == expected, 'START_INTERPRETER_' + role)
-        if unit in (MONITOR, 'pam-intraday-reference.service') and props['ActiveState'] in ('inactive', 'failed'):
+        oneshot = unit in (MONITOR, 'pam-intraday-reference.service')
+        status = props['ActiveState']
+        if oneshot and status in ('inactive', 'failed'):
             continue
         pid = int(props['MainPID'])
-        require(pid > 0 and props['ActiveState'] == 'active', 'PROCESS_STATUS_' + role)
-        argv = Path('/proc', str(pid), 'cmdline').read_bytes().split(b'\0')
+        if oneshot and status == 'activating' and pid == 0:
+            # The loaded entry is already pinned. safe_slot independently
+            # requires this oneshot to finish before any activation.
+            continue
+        require(pid > 0 and (status == 'active' or oneshot and status == 'activating'),
+                'PROCESS_STATUS_' + role)
+        try:
+            argv = Path('/proc', str(pid), 'cmdline').read_bytes().split(b'\0')
+        except FileNotFoundError:
+            if oneshot and inactive(unit):
+                continue
+            raise
         require((roles[role]['root'] + '/' + entry).encode() in argv and roles[role]['sha256'].encode() in argv,
                 'PROCESS_BINDING_' + role)
         if plan.get('venv') and role in plan['targets']:

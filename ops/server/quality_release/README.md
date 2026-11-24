@@ -16,13 +16,11 @@ if ($LASTEXITCODE) { throw '候选构建失败' }
 `service` 包含 Web、调度、三个共享展示角色的单元以及盘中引用。三个展示单元共用同一份角色清单。`backup` 包含包装器、重放依赖、完成入口和独立监控。`static` 只切换 Caddy。可用 `all` 构建联合候选。审阅本地 `plan.json` 的 placements、patches、targets、静态清单和 source/base。新增共享文件进入原角色封签。现有红利指数元数据 `market/data/dividend-benchmarks-v1.json` 可与校验它的程序一起更新，候选读取器会核对角色路径和内容指纹。原位删除、迁移、其他非 Python 资源以及缺少共同基包和角色前像的文件需要独立核对。若其他窗口改动目标角色，先按实际发布回执更新基线，再重新构建。
 
 ```powershell
-$r = python -B $publisher stage $p.path $p.seal | ConvertFrom-Json
-if ($LASTEXITCODE) { throw '暂存或原生探针失败' }
-python -B $publisher preflight $p.path $p.seal $r.staged_sha256
-if ($LASTEXITCODE) { throw '现场候选验证失败' }
-python -B $publisher apply $p.path $p.seal $r.staged_sha256
-if ($LASTEXITCODE) { throw '切换结果须读回' }
+python -B $publisher rollout $p.path $p.seal
+if ($LASTEXITCODE) { throw '发布或登记需要核对' }
 ```
+
+窗口准备时，可以先运行 `readiness` 查询现役容量，或运行 `readiness --migration` 核对当前备份对应的原生恢复。常规 `rollout` 包含暂存、预检、切换、独立盘点和角色账本登记。完整参数及分步命令见 [更新与回退](../../../docs/implementation/ROLE-RELEASE-WORKFLOW.md)。
 
 本地过程锁、协调记录 CAS 和主机发布锁串行保护各阶段。主机阶段复查保护标记、试运行期限和原映像，调度切换等待空闲工作进程、有效租约、定时备份间隔和原有调度间隙。预检没有业务写请求。候选代码通过独立进程验证原生入口，PostgreSQL 会话强制只读。静态资源保留旧页面仍可能引用的指纹文件，实际切换后按字节检查 HTTPS 资源、健康和匿名 API 边界。自然任务及加密恢复另行据其回执验收。
 

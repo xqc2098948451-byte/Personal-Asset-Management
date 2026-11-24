@@ -261,6 +261,201 @@ class QualityRelease(unittest.TestCase):
             self.assertEqual(finished['frontend_ui_root'],'new')
             self.assertEqual(finished['serial_deployment_window'],'RELEASED')
 
+            args.action = 'apply'
+            with patch.object(publish, 'coord_side'), \
+                    patch.object(publish, 'remote', return_value={'roles': {}, 'https': 'alive'}) as remote:
+                publish.phase(lib, args, hold_for_record=True)
+            self.assertEqual(remote.call_count, 1)
+            pending = json.loads(state.read_bytes())
+            self.assertTrue(publish.owns_window(pending, path.name))
+            self.assertEqual(pending['quality_release_lease']['mode'], 'record')
+
+    def test_rollout_resumes_uncertain_activation_by_readback_only(self):
+        import release_baselines as ledger
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            plan = {'wave': 'static', 'targets': {}, 'ui': {'index.html': 'ui/index.html'}}
+            raw = model.packed(plan)
+            seal = model.digest(raw)
+            candidate = root / seal
+            candidate.mkdir()
+            (candidate / 'plan.json').write_bytes(raw)
+            (candidate / 'staged.json').write_bytes(b'staged')
+            state = root / 'coordination.json'
+            state.write_bytes(b'{}')
+            lib = Mock(COORD=state)
+            lib.coordination.side_effect = lambda: (state.read_bytes(), json.loads(state.read_bytes()))
+            original, coord = lib.coordination()
+            publish.claim(lib, original, coord, seal, plan, 'apply', hold_for_record=True)
+            phases = []
+
+            def phase(_lib, args, **options):
+                phases.append(args.action)
+                (candidate / 'readback-new.json').write_bytes(b'{"https":"alive"}')
+                original, coord = lib.coordination()
+                coord['quality_release_lease']['mode'] = 'record'
+                publish.cas(state, original, coord)
+
+            inventory_path = root / 'independent.json'
+            with patch.object(publish, 'phase', side_effect=phase), \
+                    patch.object(ledger, 'capture_readback',
+                                 side_effect=lambda *args, **kwargs: inventory_path.write_bytes(b'{}')), \
+                    patch.object(ledger, 'append_record', return_value='record'):
+                publish.rollout(lib, candidate, seal, root, inventory_path)
+            self.assertEqual(phases, ['readback-new'])
+            self.assertEqual((candidate / 'apply.json').read_bytes(), b'{"https":"alive"}')
+            self.assertNotIn('quality_release_lease', json.loads(state.read_bytes()))
+
+    def test_rollout_carries_seals_through_each_phase_and_records_actual_inventory(self):
+        import release_baselines as ledger
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            plan = {'wave': 'static', 'targets': {}, 'ui': {'index.html': 'ui/index.html'}}
+            raw = model.packed(plan)
+            seal = model.digest(raw)
+            candidate = root / seal
+            candidate.mkdir()
+            (candidate / 'plan.json').write_bytes(raw)
+            state = root / 'coordination.json'
+            state.write_bytes(b'{}')
+            lib = Mock(COORD=state)
+            lib.coordination.side_effect = lambda: (state.read_bytes(), json.loads(state.read_bytes()))
+            phases = []
+            inventory_path = root / 'independent.json'
+            staged = model.packed({'plan_sha256': seal, 'roles': {}})
+
+            def phase(_lib, args, **options):
+                phases.append((args.action, args.seal, args.staged_sha))
+                self.assertFalse(inventory_path.exists())
+                if args.action == 'stage':
+                    (candidate / 'staged.json').write_bytes(staged)
+                if args.action == 'apply':
+                    (candidate / 'apply.json').write_bytes(b'{"https":"alive"}')
+                    original, coord = lib.coordination()
+                    self.assertTrue(options['hold_for_record'])
+                    publish.claim(lib, original, coord, seal, plan, 'record', hold_for_record=True)
+
+            def capture(_candidate, output, _store, *, recording_seal):
+                self.assertEqual(recording_seal, seal)
+                _, coord = lib.coordination()
+                self.assertTrue(publish.owns_window(coord, seal))
+                self.assertEqual(coord['quality_release_lease']['mode'], 'record')
+                with self.assertRaisesRegex(ValueError, 'COMPETING_DEPLOYMENT'):
+                    publish.build_support.clear(coord)
+                output.write_bytes(b'{"live":true}')
+
+            with patch.object(publish, 'phase', side_effect=phase), \
+                    patch.object(publish, 'coord_side'), \
+                    patch.object(ledger, 'capture_readback', side_effect=capture) as readback, \
+                    patch.object(ledger, 'append_record', return_value='record') as record:
+                publish.rollout(lib, candidate, seal, root, inventory_path)
+                readback.assert_called_once_with(candidate, inventory_path, root, recording_seal=seal)
+                record.assert_called_once_with(candidate, {'live': True})
+                # A restart still reads a fresh inventory, without running
+                # any phase against the live release a second time.
+                publish.rollout(lib, candidate, seal, root, inventory_path)
+                self.assertEqual(readback.call_count, 2)
+                self.assertNotEqual(readback.call_args.args[1], inventory_path)
+                self.assertEqual(record.call_count, 2)
+            staged_sha = model.digest(staged)
+            self.assertEqual(phases, [('stage', seal, None), ('preflight', seal, staged_sha),
+                                      ('apply', seal, staged_sha)])
+            self.assertNotIn('quality_release_lease', json.loads(state.read_bytes()))
+
+    def test_cutover_rechecks_live_activity_after_slow_preimage_validation(self):
+        with patch.object(guarded, 'validate_prior'), patch.object(guarded, 'unit_proof'), \
+                patch.object(guarded, 'wait_slot', return_value={'generation': 10}), \
+                patch.object(guarded, 'safe_slot', side_effect=ValueError('SYSTEMD_ACTIVITY')) as slot, \
+                patch.object(guarded, 'install_configuration') as switch:
+            state = Mock()
+            with self.assertRaisesRegex(ValueError, 'SYSTEMD_ACTIVITY'):
+                guarded.apply({}, {'configuration': {'Caddyfile': {}}}, state)
+            slot.assert_called_once_with(state, drained=False)
+            switch.assert_not_called()
+
+    def test_stage_retry_reads_existing_receipt_without_recharging_capacity(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            raw = b'persisted stage'
+            (root / 'staged.json').write_bytes(raw)
+            with patch.object(guarded, 'STAGE', root), patch.object(guarded, 'validate_prior'), \
+                    patch.object(guarded, 'unit_proof'), patch.object(inventory, 'read', side_effect=Path.read_bytes), \
+                    patch.object(guarded, 'load_staged', return_value={'roles': {}}) as read, \
+                    patch.object(host, 'reserve_capacity') as capacity:
+                plan = {'targets': {}}
+                self.assertEqual(host.stage(plan, 'plan'), {'roles': {}})
+                read.assert_called_once_with(plan, 'plan', model.digest(raw))
+                capacity.assert_not_called()
+
+    def test_drained_scheduler_is_not_restarted_when_protection_appears(self):
+        for reason in ('PROTECTION_ACTIVE', 'WORKER_ACTIVITY'):
+            with self.subTest(reason=reason), patch.object(guarded, 'validate_prior'), \
+                    patch.object(guarded, 'unit_proof'), patch.object(guarded, 'wait_slot',
+                        side_effect=[{'generation': 10}, {'generation': 10}, ValueError(reason)]) as wait, \
+                    patch.object(guarded, 'safe_slot', side_effect=ValueError(reason)), \
+                    patch.object(guarded, 'create'), patch.object(guarded, 'ctl'), patch.object(guarded, 'wait_drained'), \
+                    patch.object(guarded, 'start_scheduler') as start, \
+                    patch.object(guarded, 'install_configuration') as switch:
+                with self.assertRaisesRegex(ValueError, reason):
+                    guarded.apply({}, {'configuration': {guarded.SCHEDULER: {}}}, Mock())
+                switch.assert_not_called()
+                start.assert_not_called()
+                self.assertFalse(wait.call_args.kwargs['scheduler_change'])
+                self.assertTrue(wait.call_args.kwargs['drained'])
+                self.assertEqual(wait.call_args_list[0].kwargs['deadline'], wait.call_args_list[1].kwargs['deadline'])
+
+    def test_capacity_checks_both_private_quota_and_disk_floor_with_the_reserve(self):
+        import readiness
+        limits = {'code_bytes': 20, 'private_bytes': 30, 'minimum_free_bytes': 10}
+        measured = {'code_bytes': 1, 'private_bytes': 20, 'free_bytes': 21}
+        self.assertTrue(readiness.capacity_result(measured, limits, 10)['ready'])
+        self.assertFalse(readiness.capacity_result(measured, limits, 11)['ready'])
+        self.assertFalse(readiness.capacity_result({**measured, 'free_bytes': 19}, limits, 10)['ready'])
+        self.assertFalse(readiness.capacity_result({**measured, 'private_bytes': 30}, limits, 0)['ready'])
+
+    def test_migration_preparation_requires_recovery_of_current_ciphers_and_snapshot(self):
+        from datetime import datetime, timezone
+        import readiness
+        now = datetime(2026, 11, 24, tzinfo=timezone.utc)
+        earlier = '2026-11-23T22:00:00+00:00'
+        point = {'personal_backup_id': 'person', 'backup_id': 'market', 'snapshot_id': 'snapshot',
+                 'source_snapshot_sha256': 's', 'personal_hash': 'p', 'market_hash': 'm',
+                 'personal_cipher': {'cipher_sha256': '1'}, 'cipher': {'cipher_sha256': '2'},
+                 'snapshot_at': earlier}
+        proof = {'personal_backup_id': 'person', 'market_backup_id': 'market', 'snapshot_id': 'snapshot',
+                 'source_snapshot_sha256': 's', 'personal_hash': 'p', 'market_hash': 'm',
+                 'personal_cipher_sha256': '1', 'market_cipher_sha256': '2',
+                 'checked_at': '2026-11-23T23:00:00+00:00'}
+        status = {'daily_status': 'CURRENT', 'restore_status': 'VERIFIED',
+                  'last_encrypted_restore_at': proof['checked_at']}
+        self.assertTrue(readiness.current_pair(point, proof, status, now))
+        self.assertFalse(readiness.current_pair(point, {**proof, 'market_cipher_sha256': 'other'}, status, now))
+        self.assertFalse(readiness.current_pair(point, proof, {**status, 'daily_status': 'FAILED'}, now))
+        self.assertFalse(readiness.current_pair(point, proof, status, datetime(2026, 11, 23, tzinfo=timezone.utc)))
+
+    def test_unit_proof_accepts_loaded_oneshot_before_its_main_pid_exists(self):
+        root = str(inventory.RELEASES) + '/monitor'
+        role = {'root': root, 'sha256': 'a' * 64, 'venv': environment.OLD}
+        state = {'ExecStart': environment.OLD + '/bin/python ' + root + '/observer_runtime.py --manifest-sha ' + role['sha256'],
+                 'ActiveState': 'activating', 'MainPID': '0'}
+        with patch.object(inventory, 'SIMPLE', {guarded.MONITOR: 'monitor'}), \
+                patch.object(inventory, 'MAINTENANCE', ()), patch.object(inventory, 'TIMERS', ()), \
+                patch.object(inventory, 'properties', return_value=state), \
+                patch.object(inventory, 'ctl', return_value='active'):
+            guarded.unit_proof({'before': {'roles': {'monitor': role}}}, {}, new=False)
+
+    def test_scheduler_window_skips_process_and_database_probes_before_it_opens(self):
+        from datetime import datetime
+        outside = datetime.fromisoformat('2026-11-24T08:06:47+08:00')
+        read_state = Mock()
+        with patch.object(guarded, 'datetime') as clock, patch.object(guarded, 'safety'), \
+                patch.object(guarded, 'inactive', return_value=False) as process:
+            clock.now.return_value = outside
+            with self.assertRaisesRegex(ValueError, 'BETWEEN_SLOTS'):
+                guarded.safe_slot(read_state, scheduler_change=True)
+            process.assert_not_called()
+            read_state.assert_not_called()
+
     def test_substitutes_both_backup_unit_bindings_without_other_changes(self):
         a={'root':'/old/a','sha256':'1'*64}; b={'root':'/old/b','sha256':'2'*64}
         aa={'root':'/new/a','sha256':'3'*64}; bb={'root':'/new/b','sha256':'4'*64}

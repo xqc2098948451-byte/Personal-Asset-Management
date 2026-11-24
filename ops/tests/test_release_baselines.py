@@ -129,3 +129,10 @@ class ReleaseHistoryTest(unittest.TestCase):
                 ledger.import_record(base, ledger.record_release(base, candidate, live, rollback=reverse))
                 expected = installed['source_commit'] if reverse else plan['source']
                 self.assertEqual(base.ui['source_commit'], expected)
+                with patch.object(ledger, 'HISTORY', root / 'history'):
+                    first = ledger.append_record(candidate, live, rollback=reverse)
+                    self.assertEqual(ledger.append_record(candidate, live, rollback=reverse), first)
+                    wrong_host = {**live, 'caddy': {'sha256': '0' * 64}}
+                    with self.assertRaisesRegex(ValueError, 'LIVE_READBACK'):
+                        ledger.append_record(candidate, wrong_host, rollback=reverse)
+                    self.assertEqual(len(list(ledger.HISTORY.glob('*.json.xz'))), 2 if reverse else 1)

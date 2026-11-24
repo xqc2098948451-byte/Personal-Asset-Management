@@ -151,6 +151,13 @@ def prove(plan, receipt):
 def stage(plan, seal):
     g.validate_prior(plan)
     g.unit_proof(plan, {}, new=False)
+    if (g.STAGE / 'staged.json').exists():
+        stored = inv.read(g.STAGE / 'staged.json')
+        receipt = g.load_staged(plan, seal, digest(stored))
+        if plan.get('venv'):
+            observed = ve.witness(Path(plan['venv']['root']))
+            require(ve.runtime_signature(observed) == receipt['environment']['signature'], 'NEW_VENV_DRIFT')
+        return receipt
     environment = {}
     if plan.get('venv'):
         spec = plan['venv']
@@ -174,9 +181,6 @@ def stage(plan, seal):
         ve.stage(spec, store, environment, urlsplit(g.public_origin()).hostname)
     else:
         reserve_capacity(plan)
-    if (g.STAGE / 'staged.json').exists():
-        stored = inv.read(g.STAGE / 'staged.json')
-        return g.load_staged(plan, seal, digest(stored))
     data = g.payload(plan)
     roles = candidate_roles(plan, data)
     ui = candidate_ui(plan, data)
