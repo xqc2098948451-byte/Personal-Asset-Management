@@ -14,6 +14,9 @@ import sys
 from uuid import uuid4
 from .trial_resource_policy import install_postgresql_storage_policy, storage_limits
 
+from .trial_profile import APPROVED_ROOT
+from .trial_resource_policy import POSTGRESQL_BACKUP_DIRECTORIES
+
 BROWSER_RUNTIME_ROOT = Path('/opt/pam-wu042/chromium-1248')
 POSTGRESQL_ROOT = Path('data/postgresql-16.15')
 POSTGRESQL_SOCKET = POSTGRESQL_ROOT / 'socket/.s.PGSQL.55432'
@@ -76,13 +79,20 @@ def storage_action(capacity, *, profile=None):
     return 'OBSERVE'
 
 
-def directory_bytes(path, *, allowed_socket=None):
+def directory_bytes(path, *, allowed_socket=None, backup_device=None):
     total = 0
     if Path(path).is_symlink():
         raise ValueError("Storage measurement rejects symlinks.")
     with os.scandir(path) as entries:
         for entry in entries:
-            if allowed_socket is not None and Path(entry.path) == allowed_socket:
+            if backup_device is not None and entry.name in POSTGRESQL_BACKUP_DIRECTORIES:
+                # Only these two owned, same-filesystem directories are covered
+                # by the physical disk reserve instead of the private quota.
+                node = os.stat(entry.path, follow_symlinks=False)
+                if (not stat.S_ISDIR(node.st_mode) or node.st_dev != backup_device
+                        or (os.name == 'posix' and node.st_uid != os.getuid())):
+                    raise ValueError('PostgreSQL backup storage must remain on the private data filesystem.')
+            elif allowed_socket is not None and Path(entry.path) == allowed_socket:
                 node = entry.stat(follow_symlinks=False)
                 if os.name != 'posix' or not stat.S_ISSOCK(node.st_mode) or node.st_uid != os.getuid():
                     raise ValueError('PostgreSQL socket type or owner differs.')
@@ -145,7 +155,8 @@ def measure_capacity(root):
             socket = root / POSTGRESQL_SOCKET
             # The exact owned socket has no file contents. Its lock file and
             # all regular database files remain in the same private budget.
-            private = (directory_bytes(root / 'data', allowed_socket=socket)
+            backup_device = root.stat().st_dev if postgresql and root == Path(APPROVED_ROOT) else None
+            private = (directory_bytes(root / 'data', allowed_socket=socket, backup_device=backup_device)
                 if postgresql or socket.exists() or socket.is_symlink() else directory_bytes(root / 'data'))
             private += sum(directory_bytes(root / part) for part in ('config', 'secrets'))
             return dict(code_bytes=code, private_bytes=private, free_bytes=shutil.disk_usage(root).free)

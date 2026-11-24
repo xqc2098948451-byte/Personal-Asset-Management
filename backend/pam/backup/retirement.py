@@ -24,6 +24,7 @@ from uuid import uuid4
 from django.db import connection
 from django.utils import timezone
 
+from pam.config.trial_resource_policy import postgresql_backup_uses_disk
 from pam.market.body_intents import storage_lock, _durable_write
 from pam.market.evidence import BodyStore
 from . import split_contract as personal, split_market_contract as market
@@ -382,10 +383,11 @@ def _reserve_restore_peak(root, restores, plan, manifest, cipher, primary_cipher
         scratch_copies = 1 if primary_cipher.get('format') == _PG_PERSONAL_RECEIPT else 2
         peak += plan['personal_database'] + scratch_copies * (cipher['cipher_size'] + primary_cipher['cipher_size'])
     check_private_write_peak(peak)
-    # The host check already counts the existing restores; the package-local
-    # legacy limit counts them independently.
+    # Existing restores already occupy disk. The legacy package-local budget
+    # also accounts for them explicitly.
     capacity = _PrivateCapacity(root)
-    capacity.check(_root_size(restores) + peak, check_host=False)
+    restore_bytes = _root_size(restores)
+    capacity.check(peak if postgresql_backup_uses_disk(root, restores) else restore_bytes + peak, check_host=False)
     if shutil.disk_usage(restores).free < 10 * 1024**3 + peak:
         raise MarketLifecycleError('Insufficient restore-volume free capacity before write.')
     return peak
@@ -681,7 +683,9 @@ def publish_verified_market_current(result, package_root, restore_root, target_n
     else:
         pointer_bytes = len(personal.canonical(dict(revision_sha256=_digest(candidate))))
         check_private_write_peak(pointer_bytes)
-        _PrivateCapacity(root).check(_root_size(restores) + pointer_bytes, check_host=False)
+        restore_bytes = _root_size(restores)
+        _PrivateCapacity(root).check(pointer_bytes if postgresql_backup_uses_disk(root, restores)
+                                     else restore_bytes + pointer_bytes, check_host=False)
     journal = _journal(root, create=True)
     if candidate is None:
         if target_name is None:

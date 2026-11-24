@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 102,
-      "summary": "PostgreSQL 日备已发布取消数量门槛，保留空间与回放校验。",
+      "revision": 104,
+      "summary": "PostgreSQL 备份磁盘核算已发布，独立守卫自然轮次通过。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -301,7 +301,7 @@
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/fund-filters-bond-risk-20261123.json",
           "docs/evidence/display-snapshots-20261111.json",
-          "docs/evidence/manager-company-release-20261111.json",
+          "docs/implementation/POSTGRESQL-BACKUP-DISK-BUDGET-20261124.md",
           "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
           "docs/evidence/postgresql-protection-release-20261113.json",
           "docs/evidence/postgresql-connection-budget-20261114.json",
@@ -572,11 +572,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "d2d3ab36d0bfcd5b1517c105b5ada7b9bbd5c63618676d66c02abbcdab9ae5c1",
+      "backend": "01ebb3eda498d5e4b7432e470048ac6ea64f0c332b61994c6619b6c05b0bb1f8",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
-      "tooling": "d5102ec699895aa2c6fb551ff0a9903bd444f0535f361b7fddca78fad72e39b8",
+      "tooling": "0107da1ed144d244f409379415c0ae2507fd1b4b0727ade610af05582289f03a",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "11235b4ebdeadf27cf776305b944d43c378b8074abe9271e1c6fc50458f9a9e8"
+      "references": "b426b41fee912f9ff85de9cae9cd29ddfb9a87c1cacdd4dfabf178dd3161dba3"
     }
   }
 }
