@@ -19,7 +19,7 @@ describe('equity held-fund bucket filter and ten-row pagination', () => {
     const w = mount(EquityView, options(fixtureTransport())); await flushPromises()
     expect(w.get('.holding-identity').text()).not.toContain('S&P 500')
     expect(w.findAll('button').some(b => b.text() === '归档')).toBe(false)
-    expect(w.get('.holding-row').findAll('button').some(b => b.text() === '校对')).toBe(true)
+    expect(w.get('.holding-row').findAll('button').map(b => b.text())).toEqual(['管理持仓'])
     expect(w.text()).not.toContain('归档需要预览和确认')
     expect(w.get('.holding-list').text()).not.toContain('人工确认'); w.unmount()
   })

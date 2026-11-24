@@ -214,7 +214,7 @@ describe('fund pool comprehensive annual fee sorting', () => {
       global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
     expect(w.get('.holding-list').text()).not.toContain('费率')
-    expect(w.get('.holding-list').findAll('button').some(button => button.text() === '校对')).toBe(true)
+    expect(w.get('.holding-list').findAll('button').some(button => button.text() === '管理持仓')).toBe(true)
     expect(w.get('.holding-list').findAll('button').some(button => button.text().includes('费率'))).toBe(false)
     w.unmount()
   })
