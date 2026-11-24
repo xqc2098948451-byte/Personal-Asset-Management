@@ -56,12 +56,14 @@ type Pending = { key: string; body: Record<string, unknown>; preview: string; ha
 type Draft = { kind: string; holding: string; code: string; bucket: string; day: string; units: string; amount: string;
   destination: string; binding: Preview | null; pending: Pending | null }
 const memoryKey = `investment-${props.closeHolding ? 'close' : props.reduceHolding ? 'reduce' : 'settlement'}:${props.module}`
-const stored = draftMemory.get(memoryKey) as Draft | undefined
-const form = reactive(stored && (stored.pending || !saleHolding || stored.holding === saleHolding) ? stored : {
+const draftKey = saleHolding ? `${memoryKey}:${saleHolding}` : memoryKey
+const stored = draftMemory.get(draftKey) as Draft | undefined
+const form = reactive(stored ?? {
   kind: saleHolding ? 'SELL' : 'BUY', holding: saleHolding ?? '', code: '', bucket: 'sp500',
   day: saleHolding ? today : '', units: '', amount: '', destination: '', binding: null, pending: null,
 })
-draftMemory.set(memoryKey, form)
+if (saleHolding && !form.pending) form.binding = null
+draftMemory.set(draftKey, form)
 const selected = computed(() => holdings.value.find(row => row.id === form.holding))
 const busy = ref(false), error = ref(''), saved = ref('')
 defineExpose({ busy })
@@ -190,7 +192,10 @@ async function commit() {
   const body = Object.fromEntries(['candidate', 'base_revisions', 'base_generation', 'preview_id', 'content_hash', 'preview_binding', 'challenge']
     .map(key => [key, binding[key as keyof Preview]]))
   const pending = { key: `investment:${crypto.randomUUID()}`, body, preview: binding.preview_id, hash: binding.content_hash }
-  form.pending = pending; unresolvedMutations.add(pending.key); busy.value = true; error.value = ''
+  form.pending = pending
+  // Keep the pending transaction discoverable from the holdings page after dismissal.
+  if (saleHolding) draftMemory.set(memoryKey, form)
+  unresolvedMutations.add(pending.key); busy.value = true; error.value = ''
   try {
     const response = record(await props.transport.request('/api/v1/manual-confirmations/commit/', {
       method: 'POST', body: pending.body, idempotencyKey: pending.key,

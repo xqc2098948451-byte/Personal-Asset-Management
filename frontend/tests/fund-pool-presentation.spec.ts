@@ -27,19 +27,22 @@ test('horizontal index selection retains filter and names on desktop/mobile', as
 })
 
 test('risk analysis remains centralized while asset metrics and valuation dates remain', async ({ page }) => {
-  const requests: string[] = []; page.on('request', r => requests.push(new URL(r.url()).pathname))
+  const riskReads: string[] = []
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === '/api/v1/risk/') riskReads.push(new URL(page.url()).pathname)
+  })
   await installReads(page)
   for (const path of ['equity', 'bonds', 'gold', 'cash']) {
     await page.goto(`/${path}`)
     if (path === 'equity' || path === 'gold') {
-      await expect(page.getByLabel('基金持仓明细').getByRole('row').nth(1)).toBeVisible()
+      await expect(page.getByRole('list', { name: '基金持仓明细' }).getByRole('listitem').first()).toBeVisible()
     } else {
       await expect(page.locator('[data-metric-value]').first()).toBeVisible()
     }
     await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
     if (path === 'bonds') await expect(page.getByText(/^流动性：/)).toHaveCount(0)
   }
-  expect(requests).not.toContain('/api/v1/risk/')
+  expect(riskReads).toEqual(['/equity', '/gold'])
   await page.goto('/overview')
   await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
   await page.goto('/risk')

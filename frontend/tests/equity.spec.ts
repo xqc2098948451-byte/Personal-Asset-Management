@@ -1,13 +1,12 @@
 import { test, expect } from '@playwright/test'
 import { installReads, assertViewport } from './read-support'
-test('holding actions remain visible and numeric headings align with values', async ({ page }) => {
+test('holding actions and numeric metrics remain visible alongside the DCA tab', async ({ page }) => {
   await installReads(page); await page.goto('/equity')
-  const holdings = page.locator('.holdings-table')
-  await holdings.scrollIntoViewIfNeeded()
-  await expect(holdings.locator('tbody tr').first().getByRole('button', { name: '校对' })).toBeInViewport()
-  for (const header of ['份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) {
-    const cell = holdings.getByRole('columnheader', { name: header, exact: true })
-    expect(await cell.evaluate(element => getComputedStyle(element).textAlign)).toBe('right')
+  const holding = page.getByRole('list', { name: '基金持仓明细' }).getByRole('listitem').first()
+  await holding.scrollIntoViewIfNeeded()
+  await expect(holding.getByRole('button', { name: '校对，X', exact: true })).toBeInViewport()
+  for (const label of ['份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) {
+    await expect(holding.getByText(label, { exact: true }).locator('..').locator('dd')).toBeVisible()
   }
   await page.getByRole('tab', { name: '定投计划' }).click()
   const plans = page.getByLabel('当前定投计划')
@@ -24,7 +23,8 @@ test('holding actions remain visible and numeric headings align with values', as
   const add = page.getByRole('dialog', { name: '股票 · 添加定投' })
   await expect(add).toBeVisible()
   await expect(add.getByRole('heading', { name: '股票 · 添加定投', exact: true })).toHaveCount(0)
-  await add.getByRole('button', { name: 'Close this dialog' }).click()
+  await expect(add.getByRole('button', { name: 'Close this dialog' })).toHaveCount(0)
+  await page.mouse.click(8, 100)
   await expect(add).toHaveCount(0)
 })
 test('WU032 four sections, fund-pool scope switching, manual confirmation and viewports', async ({ page }, info) => {

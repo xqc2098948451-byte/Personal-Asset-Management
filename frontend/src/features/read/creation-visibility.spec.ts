@@ -20,7 +20,7 @@ afterEach(() => { api.state.sessionEpoch++; api.state.authenticated = null })
 
 describe('fact entry is independent of a captured valuation', () => {
   for (const [view, endpoint, text] of [[EquityView, 'equity', '添加持仓'], [GoldView, 'gold', '添加持仓'],
-    [BondsView, 'bonds', '添加持仓'], [CashView, 'cash', '添加明细']] as const) {
+    [BondsView, 'bonds', '添加持仓'], [CashView, 'cash', '添加账户']] as const) {
     it(`${endpoint} retains its add entry while the current assessment is unavailable`, async () => {
       const w = mount(view, { props: { transport: fixtureTransport({ [`/api/v1/${endpoint}/`]: new ApiError(503, 'CURRENT_ASSESSMENT_UNAVAILABLE') }) }, global: { stubs } })
       await flushPromises()

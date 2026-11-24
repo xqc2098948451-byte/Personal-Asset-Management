@@ -29,7 +29,7 @@ const form=stored.form,dirty=toRef(stored,'dirty'),pending=toRef(stored,'pending
 const paid=reactive(stored.paid ??= {})
 const expenses=computed(()=>form.date.slice(0,7)===page.value.value?.data.today.slice(0,7)?page.value.value?.data.fixed_expense_items??[]:[])
 const expenseAmounts=computed(()=>Object.fromEntries(expenses.value.filter(i=>paid[i.id]?.trim()).map(i=>[i.id,{value:paid[i.id]!.trim(),unit:'CNY',scale:2}])))
-const busy=ref(false),message=ref(''),saved=ref(false)
+const busy=ref(false),message=ref(pending.value?'上次余额校对结果待核对，请重试原请求。':''),saved=ref(false)
 let alive=true
 const dialog=ref<HTMLElement|null>(null),backdrop=ref<HTMLElement|null>(null),fieldId=useId()
 let returnFocus:HTMLElement|null=null
@@ -41,13 +41,17 @@ function focusInside(initial=false){
  target?.focus()
 }
 function close(){if(!busy.value&&!pending.value)emit('close')}
+function edit(){
+ dirty.value=true
+ if(!stored.needsRebase)message.value=''
+}
 let startedOnBackdrop = false
 async function saveOnBackdrop(event: MouseEvent) {
  const startedHere = startedOnBackdrop || event.detail === 0
  startedOnBackdrop = false
- if(!startedHere || busy.value || pending.value) return
- if(!dirty.value || saved.value) { close(); return }
- if(!valid.value || stored.needsRebase){ message.value='请核对余额、日期和工资到账状态，当前输入已保留。';return }
+ if(!startedHere || busy.value) return
+ if(pending.value) { emit('close'); return }
+ if(!dirty.value || saved.value || !valid.value || stored.needsRebase || message.value) { close(); return }
  preview()
  await save()
  if(saved.value) close()
@@ -166,9 +170,8 @@ onBeforeUnmount(()=>{
 })
 </script>
 <template><div ref="backdrop" class="calibration-backdrop" @mousedown="startedOnBackdrop = $event.target === $event.currentTarget" @click.self="saveOnBackdrop"><section ref="dialog" role="dialog" aria-modal="true" aria-label="余额校对" tabindex="-1" class="asset-form-sheet calibration-dialog">
- <button class="asset-form-close calibration-close" data-close-calibration type="button" aria-label="关闭" :disabled="busy||!!pending" @click="close">×</button>
  <p v-if="page.error.value" role="alert">{{ page.error.value }}</p>
- <form class="asset-form-panel" @submit.prevent="preview"><fieldset class="asset-form-fields" :disabled="busy||!!pending||saved" @input="dirty=true">
+ <form class="asset-form-panel" @submit.prevent="preview"><fieldset class="asset-form-fields" :disabled="busy||!!pending||saved" @input="edit">
  <div class="calibration-field"><label>校对业务日<input v-model="form.date" type="date" :max="page.value.value?.data.today" :min="page.value.value?.data.last_calibration_date??undefined" :aria-invalid="!!dateError" :aria-describedby="dateError?`${fieldId}-date-error`:undefined" required></label>
  <p v-if="dateError" :id="`${fieldId}-date-error`" class="field-error">{{ dateError }}</p></div>
  <div v-if="form.accounts.length" class="account-check"><table aria-label="逐账户余额校对"><thead><tr><th>现有账户</th><th>账面余额（元）</th><th>实际余额（元）</th></tr></thead><tbody>

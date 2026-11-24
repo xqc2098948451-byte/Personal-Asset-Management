@@ -7,18 +7,23 @@ import { usePendingReceipts } from '../read/pending-receipts'
 afterEach(()=>{draftMemory.clear();unresolvedMutations.clear();api.state.sessionEpoch++;document.body.replaceChildren()})
 const response={schema_version:'cash-calibration-context-v1',data_generation:4,data:{today:'2026-11-09',last_calibration_date:'2026-11-01',salary_day:15,salary_in_balance:null,salary_balance_month:null,cash_positions:[{position_id:'p',revision_id:'r',cash_kind:'INVESTMENT',storage_label:'合成账户',as_of_date:'2026-11-01',amount:{value:'100',unit:'CNY',scale:2}}]}}
 it('saves a complete balance correction on backdrop click and closes after the receipt', async () => {
- const request=vi.fn().mockResolvedValueOnce(response).mockResolvedValueOnce({
-  schema_version:'cash-calibration-v1',data_generation:5,data:{confirmation_id:'saved',as_of_date:'2026-11-09',salary_in_balance:true},
- })
- const w=mount(CashCalibration,{props:{transport:{request}}});await flushPromises()
+ const request=vi.fn().mockResolvedValue(response)
+ let w=mount(CashCalibration,{props:{transport:{request}}});await flushPromises()
+ expect(w.find('[data-close-calibration]').exists()).toBe(false)
  await w.get('[data-account-amount]').setValue('123.45')
  await w.get('.calibration-backdrop').trigger('click')
  expect(request).toHaveBeenCalledTimes(1)
- expect(w.emitted('close')).toBeUndefined()
+ expect(w.emitted('close')).toHaveLength(1)
+ w.unmount()
+ w=mount(CashCalibration,{props:{transport:{request}}});await flushPromises()
+ expect(w.get<HTMLInputElement>('[data-account-amount]').element.value).toBe('123.45')
  await w.get('[data-salary-status="arrived"]').setValue(true)
+ request.mockResolvedValueOnce({
+  schema_version:'cash-calibration-v1',data_generation:5,data:{confirmation_id:'saved',as_of_date:'2026-11-09',salary_in_balance:true},
+ })
  await w.get('.calibration-backdrop').trigger('click')
  await flushPromises()
- expect(request).toHaveBeenCalledTimes(2)
+ expect(request).toHaveBeenCalledTimes(3)
  expect(w.emitted('saved')).toHaveLength(1)
  expect(w.emitted('close')).toHaveLength(1)
  w.unmount()
@@ -137,11 +142,10 @@ it('takes initial focus, traps both Tab directions, isolates the background and 
  const dialog=w.get('[role="dialog"]'),date=w.get<HTMLInputElement>('input[type="date"]')
  expect(document.activeElement).toBe(date.element)
  expect(entry.element.closest('[inert]')).not.toBeNull()
- const close=w.get<HTMLButtonElement>('[data-close-calibration]')
- close.element.focus();await close.trigger('keydown',{key:'Tab',shiftKey:true})
+ await date.trigger('keydown',{key:'Tab',shiftKey:true})
  expect(document.activeElement).toBe(w.get('[data-salary-status="arrived"]').element)
  await w.get('[data-salary-status="arrived"]').trigger('keydown',{key:'Tab'})
- expect(document.activeElement).toBe(close.element)
+ expect(document.activeElement).toBe(date.element)
  entry.element.focus()
  expect(dialog.element.contains(document.activeElement)).toBe(true)
  await dialog.trigger('keydown',{key:'Escape'});await flushPromises()
@@ -191,7 +195,7 @@ it('associates required payroll and invalid date errors with their fields',async
  w.unmount()
 })
 
-it('keeps Escape and close blocked while sending or awaiting the original uncertain request',async()=>{
+it('keeps dismissal blocked while sending and dismisses a recoverable uncertain request from the backdrop',async()=>{
  const request=vi.fn().mockResolvedValue(response)
  const w=mount(CashCalibration,{attachTo:document.body,props:{transport:{request}}});await flushPromises()
  await w.get('[data-salary-status="not-arrived"]').setValue(true);await w.get('[data-account-amount]').setValue('222.22')
@@ -199,17 +203,20 @@ it('keeps Escape and close blocked while sending or awaiting the original uncert
  request.mockImplementationOnce(()=>new Promise((_resolve,reject)=>{rejectPost=reject}))
  await w.get('form').trigger('submit');await w.get('[data-save-calibration]').trigger('click')
  await w.get('[role="dialog"]').trigger('keydown',{key:'Escape'})
- expect(w.emitted('close')).toBeUndefined();expect(w.get('[data-close-calibration]').attributes('disabled')).toBeDefined()
+ await w.get('.calibration-backdrop').trigger('click')
+ expect(w.emitted('close')).toBeUndefined()
  const original=request.mock.calls[1]?.[1]
  rejectPost(new Error('lost response'));await flushPromises()
  await w.get('[role="dialog"]').trigger('keydown',{key:'Escape'})
- expect(w.emitted('close')).toBeUndefined();expect(w.get('[data-close-calibration]').attributes('disabled')).toBeDefined()
+ expect(w.emitted('close')).toBeUndefined()
+ await w.get('.calibration-backdrop').trigger('click')
+ expect(w.emitted('close')).toHaveLength(1)
  expect(w.get<HTMLInputElement>('[data-account-amount]').element.value).toBe('222.22')
  request.mockResolvedValueOnce({schema_version:'cash-calibration-v1',data:{confirmation_id:'saved',as_of_date:'2026-11-09',salary_in_balance:false},data_generation:5})
  await w.get('form').trigger('submit');await w.get('[data-save-calibration]').trigger('click');await flushPromises()
  expect(request.mock.calls.at(-1)?.[1]).toEqual(original)
  await w.get('[role="dialog"]').trigger('keydown',{key:'Escape'})
- expect(w.emitted('close')).toHaveLength(1)
+ expect(w.emitted('close')).toHaveLength(2)
  w.unmount()
 })
 

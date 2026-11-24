@@ -71,12 +71,6 @@ tbody tr:hover { background: var(--pam-paper); }
 .filter-choices label { display: flex; align-items: center; gap: 8px; }
 .read-card-heading h2 small { display: inline; font-size: 12px; margin-left: 9px; color: var(--pam-muted); font-weight: 400; }
 .metric-grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.read-page.asset-page .holdings-table { min-width: 0; width: 100%; table-layout: fixed; }
-.read-page.asset-page .holdings-table th, .read-page.asset-page .holdings-table td { min-width: 0; width: auto; }
-.asset-page .holdings-table .holding-cost-column, .asset-page .holdings-table .holding-market-column { padding-inline: 16px; }
-.read-page.asset-page .holdings-table th, .read-page.asset-page .holdings-table td { white-space: normal; overflow-wrap: anywhere; vertical-align: middle; }
-.asset-page .holdings-table td { font-variant-numeric: tabular-nums; }
-.read-page.asset-page .holdings-table .action-column { position: static; box-shadow: none; }
 .asset-page .table-row-actions button { background: none; border: 0; color: var(--pam-link); padding: 4px; font-size: 12px; font-weight: 500; }
 .overview-head { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; }
 .overview-charts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
@@ -91,7 +85,6 @@ tbody tr:hover { background: var(--pam-paper); }
 @media (max-width: 760px) { .overview-head { grid-template-columns: minmax(0,1fr); } .maturity-bands { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 460px) {
   .asset-tabs { gap: 24px; }
-  .read-page.asset-page .holdings-table { min-width: 680px; }
   .metric-grid.four { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 

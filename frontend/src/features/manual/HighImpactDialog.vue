@@ -10,7 +10,7 @@ const reasons: Record<string, string> = { ARCHIVE: '归档当前记录并保留�
 
 <template>
   <ElDialog :model-value="modelValue" title="高影响修改：请再次确认" width="min(740px, 96vw)"
-    :close-on-click-modal="false" @close="emit('cancel')" class="manual-high-impact">
+    :show-close="false" @close="emit('cancel')" class="manual-high-impact">
     <template v-if="preview.fund_check?.mode === 'HISTORICAL'">
       <p>保存 {{ preview.candidate.as_of }} 的历史校对证据。当前持仓继续使用较新的确认。</p>
       <p>实际份额 {{ preview.fund_check.comparison.units.reported }} 份 · 平台市值 {{ preview.fund_check.comparison.market_value.reported }} 元 · 浮动盈亏 {{ preview.fund_check.comparison.unrealized_pl.reported }} 元</p>

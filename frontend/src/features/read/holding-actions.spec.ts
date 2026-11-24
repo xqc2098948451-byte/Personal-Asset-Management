@@ -11,32 +11,36 @@ import { fixtureTransport, wire } from '../../../tests/fixtures/read'
 
 const stubs = { ManualConfirmationDrawer: true }
 const pages = [
-  { view: EquityView, title: '持仓基金', id: wire.assets.equity.data.holdings[0]!.holding_id },
-  { view: BondsView, title: '持仓债券', id: wire.assets.bonds.data.holdings[0]!.holding_id },
-  { view: GoldView, title: '持仓黄金', id: wire.assets.gold.data.funds[0]!.holding_id },
+  { view: EquityView, title: '持仓基金', holding: wire.assets.equity.data.holdings[0]! },
+  { view: BondsView, title: '持仓债券', holding: wire.assets.bonds.data.holdings[0]! },
+  { view: GoldView, title: '持仓黄金', holding: wire.assets.gold.data.funds[0]! },
 ] as const
 
 function card(wrapper: ReturnType<typeof mount>, title: string) {
   const found = title === '定投计划'
     ? wrapper.find('[data-panel="dca"] > section.common-card')
-    : wrapper.findAll('section.common-card').find(section => section.find('table.holdings-table').exists())
+    : wrapper.findAll('section.common-card').find(section => section.find('.holding-list').exists())
   expect(found, `Missing card ${title}`).toBeDefined()
   return found!
 }
 
-function button(wrapper: ReturnType<typeof mount> | DOMWrapper<Element>, name: string) {
+function button(wrapper: Pick<DOMWrapper<Element>, 'findAll'>, name: string) {
   const found = wrapper.findAll('button').find(item => item.text().includes(name))
   expect(found, `Missing button ${name}`).toBeDefined()
   return found!
 }
 
 describe('contextual asset actions', () => {
-  it('offers a settlement action for a bond holding with positive face amount', async () => {
+  it('offers bond settlement actions before supplementary details are expanded', async () => {
     const wrapper = mount(BondsView, { props: { transport: fixtureTransport() }, global: { stubs } })
     await flushPromises()
-    const holdings = card(wrapper, '持仓债券')
-    await holdings.get('tbody th button').trigger('click')
-    expect(holdings.get('.bond-holding-details').findAll('button').map(item => item.text())).toEqual(['修改', '减仓', '清仓并删除'])
+    const holdings = card(wrapper, '持仓债券').get('.holding-list')
+    const toggle = holdings.get('button[aria-expanded="false"]')
+    for (const action of ['修改', '减仓', '清仓并删除']) expect(button(holdings, action).isVisible()).toBe(true)
+    expect(holdings.text()).not.toContain('成本年化回报 XIRR')
+    await toggle.trigger('click')
+    expect(holdings.text()).toContain('成本年化回报 XIRR')
+    for (const action of ['修改', '减仓', '清仓并删除']) expect(button(holdings, action).isVisible()).toBe(true)
     expect(holdings.text()).not.toContain('归档需要预览和确认')
     wrapper.unmount()
   })
@@ -48,11 +52,14 @@ describe('contextual asset actions', () => {
     const holdings = card(wrapper, page.title)
     await button(holdings, '添加持仓').trigger('click')
     expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-add' })
-    if (page.view === BondsView) await holdings.get('tbody th button').trigger('click')
-    await button(holdings, page.view === BondsView ? '修改' : '校对').trigger('click')
-    expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-edit', holdingId: page.id })
+    const edit = page.view === BondsView ? '修改' : '校对'
+    for (const action of [edit, '减仓', '清仓并删除']) {
+      expect(button(holdings, action).attributes('aria-label')).toBe(`${action}，${page.holding.asset_code}`)
+    }
+    await button(holdings, edit).trigger('click')
+    expect(wrapper.getComponent(ManualConfirmationDrawer).props('initialAction')).toEqual({ kind: 'holding-edit', holdingId: page.holding.holding_id })
     await button(holdings, '减仓').trigger('click')
-    expect(wrapper.getComponent({ name: 'InvestmentSettlementForm' }).props('reduceHolding')).toBe(page.id)
+    expect(wrapper.getComponent({ name: 'InvestmentSettlementForm' }).props('reduceHolding')).toBe(page.holding.holding_id)
     wrapper.unmount()
   })
 
@@ -98,13 +105,13 @@ describe('contextual asset actions', () => {
     wrapper.unmount()
   })
 
-  it('aligns holdings and DCA numeric headers with their numeric values', async () => {
+  it('labels holding figures and aligns the DCA numeric header with its numeric values', async () => {
     const wrapper = mount(EquityView, { props: { transport: fixtureTransport() }, global: { stubs } })
     await flushPromises()
     const holdings = card(wrapper, '持仓基金')
     for (const title of ['份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) {
-      const header = holdings.findAll('thead th').find(item => item.text() === title)
-      expect(header?.classes()).toContain('numeric')
+      const label = holdings.findAll('.holding-row dt').find(item => item.text() === title)
+      expect(label?.element.nextElementSibling?.matches('dd')).toBe(true)
     }
     await wrapper.get('[data-tab="dca"]').trigger('click')
     const dca = card(wrapper, '定投计划')

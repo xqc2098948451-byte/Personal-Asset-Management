@@ -12,19 +12,16 @@ function account() {
   return result
 }
 const options = (transport: ReturnType<typeof fixtureTransport>) => ({ props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
-const rows = (w: ReturnType<typeof mount>) => w.findAll('.holdings-table tbody tr')
+const rows = (w: ReturnType<typeof mount>) => w.findAll('.holding-list .holding-row')
 
 describe('equity held-fund bucket filter and ten-row pagination', () => {
-  it('removes stock archive controls and the bucket from fund identity cells', async () => {
+  it('keeps the bucket in the filter and exposes only the available row actions', async () => {
     const w = mount(EquityView, options(fixtureTransport())); await flushPromises()
-    expect(w.get('.holdings-table thead').text()).toContain('基金代码 / 名称')
-    expect(w.get('.holdings-table thead').text()).not.toContain('战略桶')
-    expect(w.get('.holdings-table thead').text()).toContain('操作')
-    expect(w.get('.holdings-table tbody th').text()).not.toContain('S&P 500')
+    expect(w.get('.holding-identity').text()).not.toContain('S&P 500')
     expect(w.findAll('button').some(b => b.text() === '归档')).toBe(false)
-    expect(w.get('.holdings-table tbody tr').findAll('button').some(b => b.text() === '校对')).toBe(true)
+    expect(w.get('.holding-row').findAll('button').some(b => b.text() === '校对')).toBe(true)
     expect(w.text()).not.toContain('归档需要预览和确认')
-    expect(w.get('.holdings-table thead').text()).not.toContain('人工确认'); w.unmount()
+    expect(w.get('.holding-list').text()).not.toContain('人工确认'); w.unmount()
   })
   it('shows 10/10/5 rows and bounds the first/last pages', async () => {
     const w = mount(EquityView, options(fixtureTransport({ '/api/v1/equity/': account() }))); await flushPromises()

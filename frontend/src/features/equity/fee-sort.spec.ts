@@ -213,9 +213,9 @@ describe('fund pool comprehensive annual fee sorting', () => {
     const w = mount(view, { props: { transport: transportWithFees() },
       global: { stubs: { ManualConfirmationDrawer: true } } })
     await flushPromises()
-    expect(w.get('.holdings-table').text()).not.toContain('费率')
-    expect(w.get('.holdings-table').findAll('button').some(button => button.text() === '校对')).toBe(true)
-    expect(w.get('.holdings-table').findAll('button').some(button => button.text().includes('费率'))).toBe(false)
+    expect(w.get('.holding-list').text()).not.toContain('费率')
+    expect(w.get('.holding-list').findAll('button').some(button => button.text() === '校对')).toBe(true)
+    expect(w.get('.holding-list').findAll('button').some(button => button.text().includes('费率'))).toBe(false)
     w.unmount()
   })
 })

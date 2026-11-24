@@ -35,19 +35,42 @@ test('batch visual large two-decimal monetary text stays readable without page o
   await expect(page.getByText('987,654,321,098,765,432,109,876,543,210.12', { exact: true })).toBeVisible()
   for (const width of [1440, 1280, 390]) { await assertViewport(page, width); await page.screenshot({ path: info.outputPath(`large-overview-${width}.png`) }) }
   await page.goto('/equity')
-  const table = page.getByLabel('基金持仓明细', { exact: true })
-  const row = table.locator('tbody tr').first()
+  const holdings = page.getByRole('list', { name: '基金持仓明细' })
+  const row = holdings.getByRole('listitem').first()
   for (const width of [1440, 1280, 390]) {
     await assertViewport(page, width)
-    for (const cell of [row.locator('.holding-cost-column'), row.locator('.holding-market-column')]) {
+    for (const label of ['总成本', '当前市值']) {
+      const cell = row.getByText(label, { exact: true }).locator('..').locator('dd')
       await expect(cell).toBeVisible()
       await expect(cell).toHaveText('987654321098765432109876543210.12 元')
       expect(await cell.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
     }
-    if (await table.evaluate(el => el.scrollWidth > el.clientWidth + 1)) {
-      await table.focus(); await page.keyboard.press('ArrowRight')
-      await expect.poll(() => table.evaluate(el => el.scrollLeft)).toBeGreaterThan(0)
+    expect(await holdings.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    await holdings.screenshot({ path: info.outputPath(`long-equity-holdings-${width}.png`) })
+  }
+})
+
+for (const [route, label, edit, code] of [
+  ['equity', '基金持仓明细', '校对', 'X'], ['gold', '基金持仓明细', '校对', 'GOLD-HELD'],
+  ['bonds', '债券持仓明细', '修改', '999000'],
+] as const) test(`${route} holding buttons fit without opening details or scrolling sideways`, async ({ page }) => {
+  await installReads(page)
+  await page.goto(`/${route}`)
+  const holdings = page.getByRole('list', { name: label })
+  const row = holdings.getByRole('listitem').first()
+  for (const width of [963, 390, 320]) {
+    await assertViewport(page, width)
+    await row.scrollIntoViewIfNeeded()
+    expect(await holdings.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
+    const bounds = (await row.boundingBox())!
+    for (const action of [edit, '减仓', '清仓并删除']) {
+      const button = row.getByRole('button', { name: `${action}，${code}`, exact: true })
+      await expect(button).toHaveText(action)
+      await expect(button).toBeInViewport({ ratio: 1 })
+      const box = (await button.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(bounds.x)
+      expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width)
+      expect(await button.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
     }
-    await table.screenshot({ path: info.outputPath(`long-equity-table-${width}.png`) })
   }
 })
