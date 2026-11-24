@@ -26,6 +26,13 @@ python -B ops/server/role_baseline.py verify
 操作机运行随仓的 `ops/server/quality_release/publish.py`。管理目录、当前解释器清单、wheelhouse 和候选均放在工作区外。`--mapping` 支持经审查的逐模块目标角色映射。前端构建使用锁定的 Node、npm 和两个随源码版本固定的构建输入。
 
 ```sh
+python ops/server/quality_release/publish.py --store <操作机管理目录> readiness
+python ops/server/quality_release/publish.py --store <操作机管理目录> readiness --migration
+```
+
+在预约切换窗口前运行只读检查。普通波次检查现役代码、私有空间以及磁盘底线。迁移波次另外读取服务器原生回执，确认当期包、两份密文和快照与已验证恢复相符。已有发布要求规定最早快照时，通过 `--not-before` 传入带时区的时间。已有空间预算时，通过 `--reserve-bytes` 查看私有配额和磁盘底线能否容纳该预留量。容量或恢复未就绪时命令输出原因并返回非零状态。暂存仍按实际候选包核对容量，迁移控制器在写入前重新核实恢复点。
+
+```sh
 python ops/server/quality_release/publish.py --store <操作机管理目录> prepare --base <基线提交> --source <修复提交> --out <候选父目录> --wave service --wheels <已核哈希的Linux-wheel目录>
 python ops/server/quality_release/publish.py --store <操作机管理目录> prepare --base <静态站基线提交> --source <修复提交> --out <候选父目录> --wave static --node <node绝对路径> --npm-cli <npm-cli.js绝对路径>
 ```
@@ -33,6 +40,18 @@ python ops/server/quality_release/publish.py --store <操作机管理目录> pre
 `service` 更新 Web、调度、展示快照和盘中行情。`backup` 包含备份入口、依赖和关联观察器，需要与备份负责人共用串行窗口。审核候选目录内的 `plan.json`，重点核对旧哈希、源码和目标角色、依赖锁与解释器、容量预算、前端旧资源和回退版本。原有现场修改通过三方合并保留。冲突必须用现场文件和两个 Git 版本逐项解决。
 
 ## 切换、验收和登记
+
+常规候选审阅完成后，可用一条命令执行阶段切换与登记。
+
+```sh
+python ops/server/quality_release/publish.py --store <操作机管理目录> rollout <候选目录> <计划SHA256>
+```
+
+发布成功后，结果给出新增或复用的角色账本记录名。独立现场盘点保存为候选目录的 `inventory-applied.json`。静态波次切换 Caddy 资源，调度继续运行。调度波次在允许窗口内用实际作业、进程和租约确认可切换，窗口外只检查时间和停止保护。控制器可识别启动中的监控和盘中任务，切换前仍会等待它们结束。
+
+切换结果未知时，可重跑同一条 `rollout`。控制器先验证新版现场状态，核验通过后继续登记。若新版回读失败，按下面的原有读回与回退流程诊断。切换后保留发布窗口直到独立盘点和账本登记完成。已应用的候选重新登记时会重新取得现场盘点，并校验已有记录。数据库迁移继续走对应的受审迁移入口。
+
+需要分步检查时可使用以下命令。
 
 ```sh
 python ops/server/quality_release/publish.py --store <操作机管理目录> stage <候选目录> <计划SHA256>
@@ -42,7 +61,7 @@ python ops/server/quality_release/publish.py --store <操作机管理目录> app
 
 预检与切换以同一份清单和同一份暂存回执为准。每波单独核对协调文件、现场前像、受保护的备份/恢复操作和调度状态。候选解释器放在独立目录，公布前核对包版本、系统 TLS 和角色实际解释器。切换后从新进程回读入口、角色模块、租约、HTTPS 以及静态资源哈希。涉及定投、估值和备份时，再记录该角色自然运行的结果与业务日期。自然轮次待发生时，在交付记录保留其待验状态。
 
-完成切换后，通过相同只读盘点取得新的独立现场清单，再运行以下命令。登记程序交叉校验已应用回执、新现场清单、原版本、候选载荷与目标指纹。把新增的软件差量记录与脱敏发布结果纳入同一分支，随后从干净的远端克隆运行 `verify`。这些记录是下轮更新的起点。
+分步切换后，通过相同只读盘点取得新的独立现场清单，再运行以下命令。登记程序交叉校验已应用回执、新现场清单、原版本、候选载荷与目标指纹。把新增的软件差量记录与脱敏发布结果纳入同一分支，随后从干净的远端克隆运行 `verify`。这些记录是下轮更新的起点。
 
 ```sh
 python -B ops/server/release_baselines.py capture-readback <候选目录> <切换后现场盘点.json>

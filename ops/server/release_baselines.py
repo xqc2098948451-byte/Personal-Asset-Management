@@ -66,11 +66,11 @@ def import_record(base, record):
     require(seals(base) == record['after'], 'RELEASE_HISTORY_OUTPUT')
 
 
-def current(directory=HISTORY):
+def current(directory=HISTORY, *, through=None):
     base = rb.Baseline()
     # Initial RC and retained UI assets can be reused by later releases as well.
     base.contents.update({rb.digest(value): value for value in base.tree.values()})
-    for number, path in enumerate(sorted(directory.glob('*.json.xz')), 1):
+    for number, path in enumerate(sorted(directory.glob('*.json.xz'))[:through], 1):
         require(re.fullmatch(f'{number:05d}-[0-9a-f]{{64}}[.]json[.]xz', path.name), 'RELEASE_HISTORY_ORDER')
         body = lzma.decompress(path.read_bytes())
         require(rb.digest(body) == path.name.split('-')[1].split('.')[0], 'RELEASE_HISTORY_HASH')
@@ -193,14 +193,14 @@ def record_release(base, candidate, inventory, rollback=False):
                 before=prior, after=after_seals, roles=roles, ui=ui, blobs=extra)
 
 
-def capture_readback(candidate, output, store):
-    # Repeat inventory over the authenticated host connection after the activation window closes.
+def capture_readback(candidate, output, store, *, recording_seal=None):
+    # Repeat inventory over an independent authenticated host connection.
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parent / 'quality_release'))
     import publish
     import environment
     lib, scripts = publish.libraries(store)
-    live, _ = publish.read_inventory(lib, scripts)
+    live, _ = publish.read_inventory(lib, scripts, recording_seal=recording_seal)
     plan = json.loads((candidate / 'plan.json').read_bytes())
     if plan.get('venv'):
         seed = json.loads((publish.HERE / 'initial_environment.json').read_bytes())
@@ -213,6 +213,41 @@ def capture_readback(candidate, output, store):
             live['environments'][path] = environment.runtime_signature(observed)
     with output.open('xb') as out:
         out.write(packed(live))
+
+
+def append_record(candidate, inventory, *, rollback=False):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent / 'quality_release'))
+    from publish import process_lock
+    lock = rb.git('rev-parse', '--path-format=absolute', '--git-path', 'pam-release-ledger.lock').strip()
+    with process_lock(Path(os.fsdecode(lock))):
+        return _append_record(candidate, inventory, rollback)
+
+
+def _append_record(candidate, inventory, rollback):
+    paths = sorted(HISTORY.glob('*.json.xz'))
+    base = current(HISTORY)
+    if paths:
+        latest = json.loads(lzma.decompress(paths[-1].read_bytes()))
+        if latest['plan_sha256'] == candidate.name and latest['operation'] == ('rollback' if rollback else 'apply'):
+            prior = current(HISTORY, through=len(paths) - 1)
+            require(record_release(prior, candidate, inventory, rollback) == latest, 'RECORDED_READBACK_DRIFT')
+            return paths[-1].name
+    record = record_release(base, candidate, inventory, rollback)
+    import_record(base, record)
+    body = packed(record)
+    HISTORY.mkdir(exist_ok=True)
+    target = HISTORY / f'{len(paths) + 1:05d}-{rb.digest(body)}.json.xz'
+    fd, temp = tempfile.mkstemp(dir=HISTORY)
+    try:
+        with os.fdopen(fd, 'wb') as out:
+            out.write(lzma.compress(body))
+            out.flush()
+            os.fsync(out.fileno())
+        os.link(temp, target)
+    finally:
+        os.unlink(temp)
+    return target.name
 
 
 def main():
@@ -232,6 +267,8 @@ def main():
     if args.command == 'capture-readback':
         capture_readback(args.candidate, args.output, args.store)
         return
+    if args.command == 'record':
+        append_record(args.candidate, json.loads(args.inventory.read_bytes()), rollback=args.rollback)
     base = current()
     if args.command == 'restore' or (args.command == 'verify' and args.tree):
         private = base.index['links']['backup_proof']['root']
@@ -239,22 +276,6 @@ def main():
             rb.output_files(args.output, base.tree, private, base.ui['release'])
         else:
             rb.verify_tree(args.tree, base.tree, private, base.ui['release'])
-    if args.command == 'record':
-        record = record_release(base, args.candidate, json.loads(args.inventory.read_bytes()), args.rollback)
-        import_record(base, record)
-        body = packed(record)
-        HISTORY.mkdir(exist_ok=True)
-        seq = len(list(HISTORY.glob('*.json.xz'))) + 1
-        target = HISTORY / f'{seq:05d}-{rb.digest(body)}.json.xz'
-        fd, temp = tempfile.mkstemp(dir=HISTORY)
-        try:
-            with os.fdopen(fd, 'wb') as out:
-                out.write(lzma.compress(body))
-                out.flush()
-                os.fsync(out.fileno())
-            os.link(temp, target)
-        finally:
-            os.unlink(temp)
     print(json.dumps(seals(base), indent=2))
 
 

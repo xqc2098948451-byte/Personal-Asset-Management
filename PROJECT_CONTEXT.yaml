@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 98,
-      "summary": "原生加密恢复已核验，迁移后八角色已登记，等待下一轮日备。",
+      "revision": 99,
+      "summary": "发布前可只读核对容量和当前原生恢复。日备触及行情包替换上限。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -318,8 +318,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 58,
-      "summary": "登记账户 0021 与静态站，更新停写和恢复顺序。",
+      "revision": 59,
+      "summary": "常规发布可串行切换及登记，断连先回读，窗口外减少探测。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -573,9 +573,9 @@
     "fingerprints_lf_sha256": {
       "backend": "cd5ed463f4d6745245df8e05169cd0884dbbf6145a058104410d60e0c0937f53",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
-      "tooling": "11b355d5d608289522cc2b7f8c2a483accfb2414c4d3c9787b192facca1aee39",
+      "tooling": "15e9c4fa26393759a60145ff24f7d869b77d892d6b8c2189b777b8f58c35ed81",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "ead62bb04f5299096154f87cef5c539c507c4b90f6189e0a96f8b9e76b677fc0"
+      "references": "e7f41acc3de7df1f757c402709de7b79b955fdbc60f4961fe80e29ff398e2dca"
     }
   }
 }

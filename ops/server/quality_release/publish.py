@@ -3,6 +3,7 @@ import argparse
 import base64
 from contextlib import contextmanager
 from copy import deepcopy
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -82,9 +83,13 @@ def placement(name):
     raise ValueError('ASSIGN_ROLE_' + name)
 
 
-def read_inventory(lib, scripts, path=None):
+def read_inventory(lib, scripts, path=None, *, recording_seal=None):
     original, coord = lib.coordination()
-    lib.clear(coord)
+    if recording_seal is None:
+        lib.clear(coord)
+    else:
+        require(owns_window(coord, recording_seal) and coord['quality_release_lease']['mode'] == 'record',
+                'RECORD_WINDOW_REQUIRED')
     if path:
         live = json.loads(path.read_bytes())
     else:
@@ -455,7 +460,27 @@ def sync(coord, plan, staged, path, new):
             coord.update(plan['coord_before']['frontend'])
 
 
-def phase(lib, args):
+def owns_window(coord, seal):
+    lease = coord.get('quality_release_lease')
+    owner = 'quality-' + seal
+    return lease and lease['seal'] == seal and all(coord[key] == owner for key in
+                ('current_deployment_owner', 'root_operation', 'deployment_window', 'serial_deployment_window'))
+
+
+def claim(lib, original, coord, seal, plan, mode, *, hold_for_record=False):
+    owner = 'quality-' + seal
+    lease = dict(seal=seal, mode=mode, flags={key: coord.get(key) for key in FLAGS})
+    if hold_for_record:
+        lease['hold_for_record'] = True
+    coord.update(root_active=True, backend_controller_in_flight=bool(plan['targets']),
+                 frontend_controller_in_flight=bool(plan['ui']), current_deployment_owner=owner,
+                 root_operation=owner, deployment_window=owner, serial_deployment_window=owner,
+                 quality_release_lease=lease)
+    cas(lib.COORD, original, coord)
+    return lease
+
+
+def phase(lib, args, *, hold_for_record=False):
     path = args.candidate.resolve()
     raw = (path/'plan.json').read_bytes()
     seal = digest(raw)
@@ -473,12 +498,10 @@ def phase(lib, args):
             checked = json.loads((path/'preflight.json').read_bytes())
             require(checked['staged_sha256'] == staged_sha and set(checked['proofs']) == set(staged['roles']),
                     'PREFLIGHT_REQUIRED')
-    owner = 'quality-' + seal
     original, coord = lib.coordination()
     lease = coord.get('quality_release_lease')
     if lease:
-        require(lease['seal'] == seal and all(coord[k] == owner for k in
-                ('current_deployment_owner','root_operation','deployment_window','serial_deployment_window')) and
+        require(owns_window(coord, seal) and
                 (mode in ('rollback','readback-new','readback-old') or
                  (mode == 'release-stage' and lease['mode'] in ('stage','preflight')) or lease['mode'] == mode == 'stage'
                  or lease['mode'] == mode == 'preflight'), 'FOREIGN_OR_UNCERTAIN_CLAIM')
@@ -486,12 +509,7 @@ def phase(lib, args):
         lib.clear(coord)
         require(not mode.startswith('readback-') and mode != 'release-stage', 'READBACK_REQUIRES_HELD_WINDOW')
         coord_side(lib, coord, plan, staged, new=mode == 'rollback')
-        lease = dict(seal=seal, mode=mode, flags={k:coord.get(k) for k in FLAGS})
-        coord.update(root_active=True, backend_controller_in_flight=bool(plan['targets']),
-                     frontend_controller_in_flight=bool(plan['ui']), current_deployment_owner=owner,
-                     root_operation=owner, deployment_window=owner, serial_deployment_window=owner,
-                     quality_release_lease=lease)
-        cas(lib.COORD, original, coord)
+        lease = claim(lib, original, coord, seal, plan, mode, hold_for_record=hold_for_record)
     held = lib.COORD.read_bytes()
     require(json.loads(held) == coord, 'COORDINATION_LOST')
     try:
@@ -499,7 +517,7 @@ def phase(lib, args):
         if mode == 'stage':
             require(result['roles'] == plan['targets'] and result['plan_sha256'] == seal, 'REMOTE_TARGETS')
             save(path/'staged.json', packed(result))
-        if mode in ('apply', 'rollback'):
+        if mode == 'rollback' or mode == 'apply' and not hold_for_record:
             result = remote(lib, path, plan, 'readback-new' if mode == 'apply' else 'readback-old', seal, staged_sha)
         if mode in ('apply','rollback','readback-new','readback-old'):
             new = mode in ('apply','readback-new')
@@ -516,12 +534,114 @@ def phase(lib, args):
         else:
             print('Window retained. Use sealed readback-new, readback-old or rollback.', file=sys.stderr)
         raise
-    coord.update(lease['flags'])
-    del coord['quality_release_lease']
+    if mode in ('apply', 'readback-new') and (hold_for_record or lease.get('hold_for_record')):
+        lease.update(mode='record', hold_for_record=True)
+    else:
+        coord.update(lease['flags'])
+        del coord['quality_release_lease']
     cas(lib.COORD, held, coord)
     print(json.dumps(dict(phase=mode, plan=seal, staged_sha256=digest((path/'staged.json').read_bytes())
                           if (path/'staged.json').exists() else None,
                           targets=list(plan['targets']), static=len(plan['ui']))))
+
+
+def check_readiness(lib, scripts, *, migration, reserve_bytes, not_before=None):
+    original, _ = lib.coordination()
+    live, _ = read_inventory(lib, scripts)
+    binding = live['roles']['backup_dependency']
+    program = ['import json,sys,types']
+    for label in ('model', 'inventory', 'native', 'readiness'):
+        body = ((HERE/'readiness.py').read_bytes() if label == 'readiness' else scripts[label + '.py'])
+        program.append(f"module=types.ModuleType({label!r});sys.modules[{label!r}]=module")
+        program.append(f"exec(compile({body!r},{(label + '.py')!r},'exec'),module.__dict__)")
+    arguments = dict(binding=pin_role(binding), migration=migration, reserve_bytes=reserve_bytes, not_before=not_before)
+    program.append(f"print(json.dumps(module.observe(**{arguments!r})))")
+    result = lib.ssh([binding['venv'] + '/bin/python', '-I', '-B', '-'],
+                     payload='\n'.join(program).encode(), timeout=180)
+    require(result.returncode == 0, ssh_failure(result.returncode, result.stderr))
+    require(lib.COORD.read_bytes() == original, 'COORD_DRIFT')
+    # The storage guard may log a transient filesystem measurement retry.
+    return json.loads(result.stdout.splitlines()[-1])
+
+
+def rollout(lib, path, seal, store, inventory_path):
+    from release_baselines import append_record, capture_readback
+
+    path = path.resolve()
+    raw = (path/'plan.json').read_bytes()
+    require(digest(raw) == seal == path.name, 'REVIEWED_PLAN_SEAL')
+    plan = json.loads(raw)
+    require(plan.get('wave') in WAVES and not plan.get('account_schema_wave'), 'ROLLOUT_STANDARD_WAVE')
+    applied = path/'apply.json'
+    staged = path/'staged.json'
+    _, coord = lib.coordination()
+    lease = coord.get('quality_release_lease')
+    mode = lease['mode'] if lease else None
+    if lease:
+        require(owns_window(coord, seal) and mode in ('stage', 'preflight', 'apply', 'record'),
+                'FOREIGN_OR_UNCERTAIN_CLAIM')
+    else:
+        lib.clear(coord)
+
+    def run(action):
+        stage_sha = None if action == 'stage' else digest(staged.read_bytes())
+        phase(lib, argparse.Namespace(action=action, candidate=path, seal=seal, staged_sha=stage_sha),
+              hold_for_record=action in ('apply', 'readback-new'))
+
+    if mode == 'apply':
+        run('readback-new')
+    readback = path/'readback-new.json'
+    if not applied.exists() and readback.exists():
+        save(applied, readback.read_bytes())
+    if mode == 'record':
+        require(applied.is_file(), 'APPLIED_RECEIPT_REQUIRED')
+    if not applied.exists():
+        if not staged.exists() or mode == 'stage':
+            run('stage')
+        run('preflight')
+        run('apply')
+
+    original, coord = lib.coordination()
+    lease = coord.get('quality_release_lease')
+    if lease is None:
+        lib.clear(coord)
+        receipt = json.loads(staged.read_bytes())
+        require(receipt['plan_sha256'] == seal and receipt['roles'] == plan['targets'], 'LOCAL_STAGE_RECEIPT')
+        coord_side(lib, coord, plan, receipt, new=True)
+        lease = claim(lib, original, coord, seal, plan, 'record', hold_for_record=True)
+        original = lib.COORD.read_bytes()
+        require(json.loads(original) == coord, 'COORDINATION_LOST')
+    require(owns_window(coord, seal) and lease['mode'] == 'record', 'RECORD_WINDOW_REQUIRED')
+    if inventory_path.exists():
+        with tempfile.TemporaryDirectory(dir=inventory_path.parent) as scratch:
+            fresh = Path(scratch)/inventory_path.name
+            capture_readback(path, fresh, store, recording_seal=seal)
+            save(inventory_path, fresh.read_bytes())
+    else:
+        capture_readback(path, inventory_path, store, recording_seal=seal)
+    require(lib.COORD.read_bytes() == original, 'COORD_DRIFT')
+    record = append_record(path, json.loads(inventory_path.read_bytes()))
+    coord.update(lease['flags'])
+    del coord['quality_release_lease']
+    cas(lib.COORD, original, coord)
+    print(json.dumps(dict(phase='recorded', plan=seal, record=record)))
+
+
+def nonnegative_bytes(value):
+    amount = int(value)
+    if amount < 0:
+        raise argparse.ArgumentTypeError('expected non-negative bytes')
+    return amount
+
+
+def required_offset(value):
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError('expected an ISO 8601 timestamp with offset') from None
+    if parsed.utcoffset() is None:
+        raise argparse.ArgumentTypeError('expected an ISO 8601 timestamp with offset')
+    return parsed.isoformat()
 
 
 def main():
@@ -540,6 +660,13 @@ def main():
     prep.add_argument('--wheels', type=Path, help='Complete hash-verified Linux CPython 3.13 PostgreSQL wheelhouse')
     prep.add_argument('--venv-preimage', type=Path, help='Previously captured original interpreter tree fingerprint')
     actions.add_parser('inspect-venv').add_argument('--path', default=ve.OLD)
+    ready = actions.add_parser('readiness', help='Read capacity and optional migration recovery evidence')
+    ready.add_argument('--migration', action='store_true')
+    ready.add_argument('--reserve-bytes', type=nonnegative_bytes, default=0)
+    ready.add_argument('--not-before', type=required_offset, help='Earliest acceptable migration snapshot')
+    release = actions.add_parser('rollout', help='Publish and record a reviewed ordinary candidate')
+    release.add_argument('candidate', type=Path)
+    release.add_argument('seal')
     for action in ('stage','preflight','apply','rollback','readback-new','readback-old','release-stage'):
         cmd = actions.add_parser(action)
         cmd.add_argument('candidate', type=Path)
@@ -552,9 +679,20 @@ def main():
         print(json.dumps(current_environment(lib, scripts, args.path)))
     elif args.action == 'prepare':
         prepare(lib, scripts, args)
+    elif args.action == 'readiness':
+        if args.not_before and not args.migration:
+            ready.error('--not-before requires --migration')
+        result = check_readiness(lib, scripts, migration=args.migration, reserve_bytes=args.reserve_bytes,
+                                 not_before=args.not_before)
+        print(json.dumps(result))
+        if not result['ready']:
+            raise SystemExit(1)
     else:
-        with process_lock(args.candidate/'publisher.lock'):
-            phase(lib, args)
+        with process_lock(lib.COORD.with_suffix('.quality-release.lock')), process_lock(args.candidate/'publisher.lock'):
+            if args.action == 'rollout':
+                rollout(lib, args.candidate, args.seal, args.store, args.candidate/'inventory-applied.json')
+            else:
+                phase(lib, args)
 
 
 if __name__ == '__main__':
