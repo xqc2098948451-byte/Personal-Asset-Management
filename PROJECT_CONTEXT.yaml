@@ -113,8 +113,8 @@
     },
     {
       "id": "holdings",
-      "revision": 29,
-      "summary": "股债金持仓改为响应式卡片，减仓草稿按标的保存，待发布。",
+      "revision": 30,
+      "summary": "股债金持仓卡片已发布，减仓草稿按标的保存。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -178,8 +178,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 24,
-      "summary": "固定支出逐项改金额，偿债结果和预测设置调整，待发布。",
+      "revision": 25,
+      "summary": "固定支出改金额及偿债结果优先布局已发布。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 91,
-      "summary": "持仓卡片与偿债布局更新，表单点空白关闭或保存，待发布。",
+      "revision": 93,
+      "summary": "持仓卡片、空白处关闭和偿债重排已发布，四页 HTTPS 已验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 108,
-      "summary": "减仓备份兼容已发布。调度第 179 代与备份定时器已验。",
+      "revision": 109,
+      "summary": "持仓布局静态发布已登记，八角色和调度第 179 代已验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -319,8 +319,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 63,
-      "summary": "复核持仓与现金布局、表单关闭边界及静态发布索引。",
+      "revision": 64,
+      "summary": "持仓布局静态发布回执已入账，新增一次八角色盘点。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -574,9 +574,9 @@
     "fingerprints_lf_sha256": {
       "backend": "ab99539133e3efaa67cc5a16d819ef3ab772bffb34e121cfb0bc58b6eab104e0",
       "frontend": "0e5fb422a538c416cd9ab42b616eef7c42a071a1c42fdcddae3af6fd4e9ee752",
-      "tooling": "7ecaa13c7fd50bf61877093369ab748bc3f51854f3aaf8905af3b1abc56a1e4f",
+      "tooling": "828e762307b0d637fe5a53d517318759b1dc482b2ab5e39411135d4850a72689",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "8459eb40f8813fb8acdf5440968114d1960605f1fa31ee886591559fcbe457f8"
+      "references": "4ebe30c3bece30cd12ca6d317cc44d17aca954e1aa37b5931842c778e1ddd28e"
     }
   }
 }
