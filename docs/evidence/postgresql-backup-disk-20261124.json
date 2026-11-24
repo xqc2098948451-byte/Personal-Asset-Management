@@ -43,5 +43,27 @@
     "duplicate_packages": 0,
     "current_pointer_published": false,
     "daily_receipt_published": false
+  },
+  "one_time_completion": {
+    "plan_sha256": "6ca9aa2a46ec998da852ea206c670b3dad7e1e146d03419d39051db3d18e4b26",
+    "maximum_authorized_seconds": 9000,
+    "work_deadline_seconds": 8200,
+    "attempt_at": "2026-11-24T13:00:41.777123+08:00",
+    "current_pointer_published_at": "2026-11-24T14:10:23.270535+08:00",
+    "current_revision_sha256": "ab2a13aac695d16f003ff7e5d68ee1f99acd2744ccad21f106b64c9a22ebac86",
+    "predecessor_retired_at": "2026-11-24T14:52:42.828416+08:00",
+    "worker_timeout_at": "2026-11-24T15:16:37.613618+08:00",
+    "cleanup_first_check": "TimeoutExpired",
+    "same_window_cleanup": "RESTORED",
+    "scheduler_resumed_at": "2026-11-24T15:19:29.258141+08:00",
+    "scheduler_generation": 178,
+    "borrowed_timers_active": true,
+    "scope_drained": true,
+    "verified_ciphertexts": ["PERSONAL", "MARKET_LATEST"],
+    "restore_kind": "PLAINTEXT_COMBINED",
+    "latest_formal_daily_day": "2026-11-23",
+    "remaining_predecessor_weekly_target": true,
+    "next_scheduled_daily": "2026-11-25T03:10:00+08:00",
+    "observed_at": "2026-11-24T15:20:30.195587+08:00"
   }
 }
