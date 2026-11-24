@@ -1,0 +1,173 @@
+{
+  "source_commit": "37dedacafbe086c9308e1595632cdcab84e78544",
+  "base_commit": "3bff45f45748382c6a254a5bd0077d68af87dcdd",
+  "pr": 42,
+  "archive_title_date": "2026-11-23",
+  "archive_title_effective": "2026-12-06",
+  "notice": "https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-73",
+  "source_dates": [
+    "https://www.nasdaqtrader.com/trader.aspx?id=calendar",
+    "https://www.cifm.com/fund/019172/announce/202601/P020260108659599256222.pdf"
+  ],
+  "website": {
+    "observed_at": "2026-11-25T00:59:57+08:00",
+    "release": "ui-quality-dadded28fbf903ab",
+    "assets": {
+      "assets/index-B55lUlxX.js": "a5432b7d8755cd87f8b0f7075e1e002e0a51bad36b14f41f137949a79eeed38a",
+      "assets/index-DBevRS_s.css": "2c3d89a26b5a97e05c49b8f74a9b4ec7a8a1a98124a6ad8cb62f913a7f9a9037",
+      "index.html": "ca640946c6afe5561fe5c2956da75a2198071f8d455b84850ba443fcd7fa5a40"
+    },
+    "routes": [
+      "/equity",
+      "/strategy",
+      "/bonds",
+      "/settings"
+    ],
+    "roles": 8,
+    "active_units": [
+      "pam-web.service",
+      "pam-caddy.service",
+      "pam-scheduler.service",
+      "pam-display-public.service",
+      "pam-trial-monitor.timer",
+      "pam-trial-backup-check.timer",
+      "pam-storage-guard.timer"
+    ]
+  },
+  "verified": {
+    "backend_targeted": 210,
+    "frontend_targeted": 151,
+    "packed_browser": 3
+  },
+  "waves": [
+    {
+      "name": "backup",
+      "plan_sha256": "f2dedee72d9693a83e54a379e08590a2e7f292c8a8db9e9037050186142b0246",
+      "staged_sha256": "5410494c38575253267d7da4dcdf4d78fb94600d6e6aace9fde429d4e98c83e7",
+      "roles": [
+        "backup",
+        "backup_dependency"
+      ],
+      "record": "ops/server/role_baseline/history/00054-a929f2f57eb8f917a468bceb6f66a5aeefd008992956f71ae1b84dd3ba7b38de.json.xz"
+    },
+    {
+      "name": "service",
+      "plan_sha256": "306b6fe594b81ab69db106d614b1830ec3290d7b398cd66c46ba1e3e3ef5c7c2",
+      "staged_sha256": "85c5935156bd40dd14fe4d5e2e3d5a0f94ef345bf9d7adcd41f520feae557b66",
+      "roles": [
+        "display_snapshots",
+        "intraday_reference",
+        "scheduler",
+        "web"
+      ],
+      "record": "ops/server/role_baseline/history/00055-d20dcb4ef925a7c8e8b82e3db6eac827244e232c3a02d27e5b384faf480a5980.json.xz"
+    },
+    {
+      "name": "static",
+      "plan_sha256": "b63cdc8569674866bf977ea71c0c86aa9ae4ab417e2b8bf6bf63853f2c992658",
+      "staged_sha256": "33d8b1a5fcbc07b4e4b982ffa1811d6e27a7d4f45316d0af1d8c1a2e2a2ee017",
+      "roles": [],
+      "record": "ops/server/role_baseline/history/00056-e3b09601a01ab6b3ca72d0cabd4e82a9df60a3098fee620d3681a7954060dd0b.json.xz"
+    }
+  ],
+  "postgresql_read_only": {
+    "at": "2026-11-25T01:17:22+08:00",
+    "generation": 180,
+    "before": {
+      "status": "DEGRADED",
+      "reason": "CALENDAR_SOURCE_CHECK_FAILED",
+      "current_unknown": [
+        "us_nasdaq",
+        "fund_019172_subscription"
+      ],
+      "target_status": {
+        "us_nasdaq": {
+          "date": "2026-11-24",
+          "status": "UNKNOWN",
+          "reason": "OFFICIAL_NOTICE_UNRESOLVED"
+        },
+        "fund_019172_subscription": {
+          "date": "2026-11-25",
+          "status": "UNKNOWN",
+          "reason": "OFFICIAL_NOTICE_UNRESOLVED"
+        }
+      },
+      "future_years": [
+        2027
+      ]
+    },
+    "review": {
+      "id": "db6a8d9c-3a5e-44d2-b986-e9a796f2baec",
+      "status": "SUCCESS",
+      "reason": "CALENDAR_ARCHIVED_NOTICE_IRRELEVANT",
+      "at": "2026-11-25T01:15:09+08:00",
+      "slot": "2026-11-25T01:15:00+08:00",
+      "body": "9aa0b270ae8b6651da05957dd86074139f22d9562f131711b2c2014d43b6d9f2",
+      "document": "6e480aa6-885c-49b5-9f7f-d61b015af8c9"
+    },
+    "prior_failure": {
+      "id": "ec88a8f5-ad22-4c87-ad11-ed6587acd7d5",
+      "status": "FAILED",
+      "reason": "CALENDAR_NOTICE_UNRESOLVED",
+      "at": "2026-11-24T22:15:18+08:00",
+      "slot": "2026-11-24T22:15:00+08:00",
+      "body": "9aa0b270ae8b6651da05957dd86074139f22d9562f131711b2c2014d43b6d9f2",
+      "document": "6e480aa6-885c-49b5-9f7f-d61b015af8c9"
+    },
+    "prior_failure_count": 4,
+    "job": {
+      "status": "SUCCEEDED",
+      "slot": "2026-11-25T01:15:00+08:00",
+      "finished": "2026-11-25T01:15:10+08:00",
+      "generation": 180,
+      "error": ""
+    },
+    "unresolved_calendar_check": null,
+    "calendar_dates": {
+      "fund_019172_subscription": {
+        "2026-11-24": "OPEN",
+        "2026-11-25": "OPEN",
+        "2026-11-26": "CLOSED",
+        "2026-11-27": "OPEN"
+      },
+      "us_nasdaq": {
+        "2026-11-24": "OPEN",
+        "2026-11-25": "OPEN",
+        "2026-11-26": "CLOSED",
+        "2026-11-27": "OPEN"
+      }
+    }
+  },
+  "monitor_read_only": {
+    "calendar": {
+      "status": "PARTIAL",
+      "reason": "ANNUAL_EVIDENCE_MISSING",
+      "current_unknown": [],
+      "target_status": {
+        "us_nasdaq": {
+          "date": "2026-11-24",
+          "reason": "TRADING_DAY",
+          "status": "OPEN"
+        },
+        "fund_019172_subscription": {
+          "date": "2026-11-25",
+          "reason": "TRADING_DAY",
+          "status": "OPEN"
+        }
+      },
+      "future_years": [
+        2027
+      ],
+      "cache_state": "CURRENT",
+      "generated_at": "2026-11-24T17:17:13.041558+00:00"
+    },
+    "health_lane": {
+      "status": "UNCHANGED",
+      "reason": null,
+      "checked_at": "2026-11-24T17:15:09.064721+00:00",
+      "scheduled_slot": "2026-11-24T17:15:00+00:00",
+      "unresolved_failure": null,
+      "cache_state": "STALE"
+    }
+  }
+}

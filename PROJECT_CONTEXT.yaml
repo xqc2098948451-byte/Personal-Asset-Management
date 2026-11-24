@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 113,
-      "summary": "纳斯达克公告区分发布日期，已核原件可补检，发布待验。",
+      "revision": 114,
+      "summary": "纳斯达克费率公告归档补检通过，开放日已回读。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 97,
-      "summary": "持仓抽屉、参数及债券行情去除重复文字，待发布。",
+      "revision": 98,
+      "summary": "三处页面文字已精简，日历监控快照已核对。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 110,
-      "summary": "表单静态发布已登记，八角色和定时器已复核。",
+      "revision": 111,
+      "summary": "日历读取端、服务与前端已发布，运行角色已核对。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -319,8 +319,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 67,
-      "summary": "交易日历公告规则同步，现场核对待完成。",
+      "revision": 68,
+      "summary": "日历补检规则及三波发布回执已登记。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -574,9 +574,9 @@
     "fingerprints_lf_sha256": {
       "backend": "80166fdd9cf6592031bbf318996f8c8b3938c874c19031738ad3e5d08760551a",
       "frontend": "f3dd0b4e4dcd2893753a593ef76cfa8364e0d6444be56cc8601332a99318cc5e",
-      "tooling": "42283cab5029adf6122b35a4680eb9d041d2cf514515ef4e9f0f1537b4864765",
+      "tooling": "0ecdbc494c3771495a397fee1402860a5cfd2aa6528234fcffc6c3c94847b45a",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "592dec290386a6bf8f5f424468e4159c09e79efbf900151303fc7cf74b0e21c1"
+      "references": "ed42bedb9e678d0a3d3ac939a2a155025b82f2e737569fd8eeb72bacce1de9ad"
     }
   }
 }
