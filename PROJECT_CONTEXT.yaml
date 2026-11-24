@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 94,
-      "summary": "持仓与固定支出操作合并，偿债设置常显；静态发布待核对。",
+      "revision": 95,
+      "summary": "表单合并及逐笔折叠已验，静态发布待核对。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
