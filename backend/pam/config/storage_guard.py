@@ -12,8 +12,10 @@ import shutil
 import subprocess
 import sys
 from uuid import uuid4
+from .trial_resource_policy import install_postgresql_storage_policy, storage_limits
+
 from .trial_profile import APPROVED_ROOT
-from .trial_resource_policy import POSTGRESQL_BACKUP_DIRECTORIES, install_postgresql_storage_policy, storage_limits
+from .trial_resource_policy import POSTGRESQL_BACKUP_DIRECTORIES
 
 BROWSER_RUNTIME_ROOT = Path('/opt/pam-wu042/chromium-1248')
 POSTGRESQL_ROOT = Path('data/postgresql-16.15')
@@ -89,7 +91,7 @@ def directory_bytes(path, *, allowed_socket=None, backup_device=None):
                 node = os.stat(entry.path, follow_symlinks=False)
                 if (not stat.S_ISDIR(node.st_mode) or node.st_dev != backup_device
                         or (os.name == 'posix' and node.st_uid != os.getuid())):
-                    raise StorageTopologyError('PostgreSQL backup storage must remain on the private data filesystem.')
+                    raise ValueError('PostgreSQL backup storage must remain on the private data filesystem.')
             elif allowed_socket is not None and Path(entry.path) == allowed_socket:
                 node = entry.stat(follow_symlinks=False)
                 if os.name != 'posix' or not stat.S_ISSOCK(node.st_mode) or node.st_uid != os.getuid():

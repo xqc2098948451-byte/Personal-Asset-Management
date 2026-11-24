@@ -140,7 +140,7 @@ def test_production_storage_accounts_for_backup_roots_on_the_disk_only(policy, m
     sample.unlink()
     restores.rmdir()
     restores.write_bytes(b'x')
-    with pytest.raises(guard.StorageTopologyError):
+    with pytest.raises(ValueError, match='PostgreSQL backup storage must remain'):
         guard.measure_capacity(tmp_path)
 
 
