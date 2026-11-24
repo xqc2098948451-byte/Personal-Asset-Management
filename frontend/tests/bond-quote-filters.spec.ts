@@ -14,6 +14,8 @@ test('quotes have local filters, sortable buy YTM and DV01 headers, and ten rows
   page.on('request', r => { if (r.url().includes('/api/v1/')) requests.push(r.url()) })
   await installReads(page, { '/api/v1/bonds/quotes/?limit=50&offset=0': quote }); await page.goto('/bonds')
   await page.getByRole('tab', { name: '行情', exact: true }).click()
+  await expect(page.getByText('农业银行 · 债市宝', { exact: true })).toHaveCount(0)
+  await expect(page.locator('.quote-meta')).toContainText('本页报价业务日')
   const rows = page.locator('.quotes-table tbody tr')
   await expect(rows).toHaveCount(10)
   await expect(page.getByRole('heading', { name: '已采集债券资料' })).toHaveCount(0)

@@ -74,7 +74,7 @@ def _select(rows,at):
     for row in sorted(rows,key=lambda r:(r.observed_at,str(r.pk)if hasattr(r,'pk')else''),reverse=True):
         if row.observed_at<=at:selected.setdefault((row.calendar_id,row.year),row)
     result=Snapshot(selected.values());result.unresolved=dict(getattr(rows,'unresolved',{}));seen=set()
-    checks=[c for c in getattr(rows,'checks',())if c.checked_at<=at]
+    checks=[c for c in getattr(rows,'checks',())if c.checked_at<=at and c.status!='ATTEMPT']
     result.checks=checks
     for check in sorted(checks,key=lambda c:(c.checked_at,str(c.pk)),reverse=True):
         key=(check.source_key,check.request_url,check.request_key)

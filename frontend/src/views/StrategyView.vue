@@ -76,7 +76,7 @@ useAutoRefresh(()=>model.load(true),()=>state.pending||model.dirtyCount.value>0|
 
 <template>
   <section class="strategy-page">
-    <h1 class="strategy-topline">计算参数</h1>
+    <h1 class="visually-hidden">计算参数</h1>
     <div class="strategy-status" role="status"><span>{{ tab==='income' ? incomeStatus : status }}</span><small v-if="state.current && tab!=='income'" data-current-version>生效版本 {{ state.current.id.slice(0,8) }} · {{ state.activationDate.slice(0,10) }}</small></div>
     <div v-if="state.error" class="error-message" role="alert">{{ state.error }} <button :disabled="state.pending" @click="model.load(true)">查询当前参数</button></div>
     <p v-if="state.notice" class="session-message">{{ state.notice }}</p>

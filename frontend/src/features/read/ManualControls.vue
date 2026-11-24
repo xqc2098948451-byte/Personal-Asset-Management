@@ -153,8 +153,7 @@ defineExpose({
     @closed="clearManagement" @recorded="recorded" @saved="$emit('saved', $event)"
     @archive-request="start(undefined, $event)" @resume-pending="resumePending">
     <template #actions="{ disabled }">
-      <div v-if="managedHolding" class="holding-operation">
-        <strong>{{ managedHolding.asset_code ?? '代码未提供' }}</strong>
+      <div v-if="managedHolding && (operations.length > 1 || error)" class="holding-operation">
         <div v-if="operations.length > 1" role="group" aria-label="持仓操作">
           <button v-for="operation in operations" :key="operation" type="button"
             :aria-pressed="holdingOperation === operation"

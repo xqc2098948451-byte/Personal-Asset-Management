@@ -23,8 +23,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 112,
-      "summary": "基金资料复用照原排期。账户迁移后调度与监控角色已回读。",
+      "revision": 113,
+      "summary": "纳斯达克公告区分发布日期，已核原件可补检，发布待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 96,
-      "summary": "表单合并与负债折叠已发布，四页资源核对通过。",
+      "revision": 97,
+      "summary": "持仓抽屉、参数及债券行情去除重复文字，待发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -319,8 +319,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 66,
-      "summary": "表单规则与现场回执已同步，账本可复建。",
+      "revision": 67,
+      "summary": "交易日历公告规则同步，现场核对待完成。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -572,11 +572,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "ab99539133e3efaa67cc5a16d819ef3ab772bffb34e121cfb0bc58b6eab104e0",
-      "frontend": "15a5f5a2be1523f4351654e0ec0dcbefd9fadd5b70357fd921536e6a229428bb",
+      "backend": "80166fdd9cf6592031bbf318996f8c8b3938c874c19031738ad3e5d08760551a",
+      "frontend": "f3dd0b4e4dcd2893753a593ef76cfa8364e0d6444be56cc8601332a99318cc5e",
       "tooling": "42283cab5029adf6122b35a4680eb9d041d2cf514515ef4e9f0f1537b4864765",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "1677b39eb1804ebafcac7976a4d0b410cbde8778f9f83b076f4526b1247cfb67"
+      "references": "592dec290386a6bf8f5f424468e4159c09e79efbf900151303fc7cf74b0e21c1"
     }
   }
 }

@@ -68,9 +68,17 @@ _CIFM_NAMES = {
 }
 _CN_DATE = r'20[0-9]{2}年[0-9]{1,2}月[0-9]{1,2}日'
 _FUND_BUSINESS = r'(?:本基金(?:的)?)?申购、赎回、定期定额投资及转换转入(?:等)?业务'
-# ETA2026-72 adds night trading from December 6, 2026. Bind the reviewed
-# article text so later edits or mixed announcements have to be parsed again.
-_NASDAQ_OVERNIGHT_ARTICLE = '8590409d787f4fe0ce49d7f16523a2adc6322b96a48c834db0ade2c27dd2d7a4'
+# Match the reviewed text before reclassifying any archived failure.
+_NASDAQ_REVIEWED_NOTICES = {
+    # Additional night trading leaves the regular opening calendar in place.
+    'id=eta2026-72': (
+        'Equity Trader Alert #2026 - 72 The Nasdaq Stock Market: Global Trading Hours Schedule',
+        date(2026, 11, 20), '8590409d787f4fe0ce49d7f16523a2adc6322b96a48c834db0ade2c27dd2d7a4'),
+    # Exchange fees and liquidity codes, with no change to regular sessions.
+    'id=eta2026-73': (
+        'Equity Trader Alert #2026 - 73 Nasdaq Pricing Updates Operative December 6, 2026',
+        date(2026, 11, 23), '6772aab840d5fbdd4a0179ffacd561ab4b6e06b745d05fe42a2cb48ed287e162'),
+}
 
 
 class _Node:
@@ -87,13 +95,13 @@ class _Node:
                 yield item
             todo.extend(reversed([child for child in item.children if isinstance(child, _Node)]))
 
-    def text(self):
+    def text(self, *, exclude_tags=()):
         parts, todo = [], [self]
         while todo:
             item = todo.pop()
             if isinstance(item, str):
                 parts.append(item)
-            elif item.tag not in ('script', 'style'):
+            elif item.tag not in ('script', 'style') and item.tag not in exclude_tags:
                 todo.extend(reversed(item.children))
         return ' '.join(' '.join(parts).split())
 
@@ -715,9 +723,16 @@ def parse_us(source_key, url, body, at):
             if parts.path.lower() == '/trader.aspx' and parse_qs(parts.query).get('id') == ['Calendar']:
                 return _nasdaq_annual(doc)
             if parts.path.lower() == '/tradernews.aspx':
+                notice_url = _nasdaq_notice_url(url)
+                if not notice_url:
+                    return []
+                if urlsplit(notice_url).query.casefold() in _NASDAQ_REVIEWED_NOTICES:
+                    # These originals can only clear a check via text review.
+                    # A changed notice needs a fresh review before publication.
+                    return []
                 header = next((node for node in doc.all('div') if node.attrs.get('id') == 'NewsHeader'), None)
                 content = [node for node in doc.all('div') if 'newscontentbox2' in node.attrs.get('class', '').split()]
-                published = _days(header.text()) if header else []
+                published = _days(header.text(exclude_tags=('h2',))) if header else []
                 if len(published) != 1 or published[0] > capture or not content:
                     return []
                 # Only the actual article content, never navigation, related
@@ -754,23 +769,27 @@ def _nasdaq_article(body, capture):
     if len(headers) != 1 or len(bodies) != 1:
         raise ValueError('CALENDAR_NASDAQ_NOTICE_LAYOUT')
     titles = [node.text() for node in headers[0].all('h2')]
-    published = _days(headers[0].text())
+    published = _days(headers[0].text(exclude_tags=('h2',)))
     article = bodies[0].text()
     if len(titles) != 1 or len(published) != 1 or published[0] > capture or not article:
         raise ValueError('CALENDAR_NASDAQ_NOTICE_CONTENT')
     return titles[0], published[0], article
 
 
-def is_nasdaq_overnight_launch(url, body, at):
-    """Recognize the reviewed additive session launch without guessing from a headline."""
+def _matches_reviewed_nasdaq_notice(query, title, published, article):
+    return _NASDAQ_REVIEWED_NOTICES.get(query.casefold()) == (title, published, sha256(article.encode()).hexdigest())
+
+
+def is_reviewed_nasdaq_notice(url, body, at):
+    """Admit an archive replay only for a previously reviewed, unchanged original."""
     try:
-        parts, capture = _input('nasdaq', url, body, at)
-        if parts.path.lower() != '/tradernews.aspx' or parts.query != 'id=ETA2026-72':
+        _, capture = _input('nasdaq', url, body, at)
+        notice_url = _nasdaq_notice_url(url)
+        if not notice_url:
             return False
-        title, published, article = _nasdaq_article(body, capture)
-        return (title == 'Equity Trader Alert #2026 - 72 The Nasdaq Stock Market: Global Trading Hours Schedule'
-                and published == date(2026, 11, 20)
-                and sha256(article.encode()).hexdigest() == _NASDAQ_OVERNIGHT_ARTICLE)
+        query = urlsplit(notice_url).query
+        return query.casefold() in _NASDAQ_REVIEWED_NOTICES and _matches_reviewed_nasdaq_notice(
+            query, *_nasdaq_article(body, capture))
     except (ValueError, TypeError, UnicodeError, AttributeError, OverflowError):
         return False
 
@@ -778,13 +797,15 @@ def is_nasdaq_overnight_launch(url, body, at):
 def is_nasdaq_irrelevant_notice(url, body, at):
     """Review supplemental headline candidates against the official original."""
     try:
-        parts, capture = _input('nasdaq', url, body, at)
-        if parts.path.lower() != '/tradernews.aspx':
+        _, capture = _input('nasdaq', url, body, at)
+        notice_url = _nasdaq_notice_url(url)
+        if not notice_url:
             return False
-        if parts.query == 'id=ETA2026-72':
-            return is_nasdaq_overnight_launch(url, body, at)
-        title, _, article = _nasdaq_article(body, capture)
-        number = re.fullmatch(r'id=[A-Z]+(20[0-9]{2})-([0-9]+)', parts.query, re.I)
+        query = urlsplit(notice_url).query
+        title, published, article = _nasdaq_article(body, capture)
+        if query.casefold() in _NASDAQ_REVIEWED_NOTICES:
+            return _matches_reviewed_nasdaq_notice(query, title, published, article)
+        number = re.fullmatch(r'id=[A-Z]+(20[0-9]{2})-([0-9]+)', query, re.I)
         heading_number = re.search(r'#(20[0-9]{2})\s*-\s*([0-9]+)\b', title)
         if not number or not heading_number or tuple(map(int, number.groups())) != tuple(map(int, heading_number.groups())):
             return False
