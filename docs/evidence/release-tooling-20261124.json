@@ -1,0 +1,61 @@
+{
+  "observed_at": "2026-11-24T08:45:58+08:00",
+  "source_commit": "b04ed02bb9a0f3b5c1190633e71946906cae7abe",
+  "mode": "CONTROLLER_STAGE_AND_LIVE_READBACK",
+  "server_directory": "config/quality-ac5eb4e82f00d60e",
+  "plan_sha256": "0667fa153699b5a2e03ce0d25121858c9d49cae09cb53f33e0d9fd771cbe9577",
+  "staged_sha256": "dae42b3c6508ce5b096948a10de08df924121c130cccfac34f960d46e12e2887",
+  "scripts": {
+    "environment.py": {
+      "sha256": "ad5551878d5ba5ce2aad9b24db3ad91451606b3c2b4a83749db4fc06903e369f",
+      "size": 10636
+    },
+    "guarded.py": {
+      "sha256": "8a355b405b0a0f5cb1772e9a2f7f0d011834ec2cb7e5d82df77d702e1874f021",
+      "size": 21487
+    },
+    "host.py": {
+      "sha256": "e98e32a9e562dbe3b3b28454bcf3b3ea9a5d93b0eda9b22332ec72c15316d0f5",
+      "size": 13884
+    },
+    "inventory.py": {
+      "sha256": "081e5787c85ba89f155e8634869788b52c39fc06dd2db3d241fe1703e05fc92d",
+      "size": 9816
+    },
+    "model.py": {
+      "sha256": "f6766b6080781f64438fc3b7d659b46714ecb091b0e7c20acbcbd11775113abd",
+      "size": 6574
+    },
+    "native.py": {
+      "sha256": "dcede6aab152aaf2db11a96f02ca710a324f46a295092ddb7491bf7cb4ef4167",
+      "size": 7910
+    },
+    "probe.py": {
+      "sha256": "5256d29ea7fd1a59ab964c426345a8e131f3ae327aed8127e2fcc7da57c6b2e6",
+      "size": 4694
+    }
+  },
+  "preflight": "PASS",
+  "live_role_fingerprints_confirmed": 8,
+  "static_release": "ui-quality-559bebda3fa99397",
+  "https": "alive",
+  "scheduler_generation": 174,
+  "migration_readiness": {
+    "checked_at": "2026-11-24T00:45:53.921633+00:00",
+    "capacity": {
+      "ready": true,
+      "code_headroom_bytes": 1457799405,
+      "private_headroom_bytes": 2608428895,
+      "disk_headroom_bytes": 7314227200,
+      "requested_reserve_bytes": 0
+    },
+    "ready": false,
+    "recovery": {
+      "daily_status": "FAILED",
+      "restore_status": "VERIFIED",
+      "current_pair_verified": false,
+      "error_category": "TRIAL_MARKET_REPLACEMENT_CAPACITY",
+      "phase": "CAPACITY_PREFLIGHT"
+    }
+  }
+}

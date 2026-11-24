@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 99,
-      "summary": "发布前可只读核对容量和当前原生恢复。日备触及行情包替换上限。",
+      "revision": 100,
+      "summary": "发布前只读就绪检查已现场核验，日备触及行情包替换上限。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -318,8 +318,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 59,
-      "summary": "常规发布可串行切换及登记，断连先回读，窗口外减少探测。",
+      "revision": 60,
+      "summary": "新版发布控制器已在服预检，串行登记与中断恢复经隔离验证。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -575,7 +575,7 @@
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
       "tooling": "15e9c4fa26393759a60145ff24f7d869b77d892d6b8c2189b777b8f58c35ed81",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "e7f41acc3de7df1f757c402709de7b79b955fdbc60f4961fe80e29ff398e2dca"
+      "references": "cc397fa01b76b8a61862c467de651c80600c44aa7e8da2da3846db4f24a0d0d9"
     }
   }
 }
