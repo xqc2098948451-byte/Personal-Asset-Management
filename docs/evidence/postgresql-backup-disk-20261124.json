@@ -57,6 +57,7 @@
     "same_window_cleanup": "RESTORED",
     "scheduler_resumed_at": "2026-11-24T15:19:29.258141+08:00",
     "scheduler_generation": 178,
+    "scheduled_valuation_risk_refresh_succeeded_at": "2026-11-24T15:23:36.418607+08:00",
     "borrowed_timers_active": true,
     "scope_drained": true,
     "verified_ciphertexts": ["PERSONAL", "MARKET_LATEST"],
