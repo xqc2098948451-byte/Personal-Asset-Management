@@ -16,7 +16,7 @@ test('WU033 bond sections, buy quotes and responsive wide-table display', async 
     await expect(holding.getByText(label, { exact: true }).locator('..').locator('dd')).toBeVisible()
   }
   const expand = holding.getByRole('button', { name: '持仓详情，999000', exact: true })
-  await expect(holding.getByRole('button', { name: '修改，999000', exact: true })).toBeVisible()
+  await expect(holding.getByRole('button', { name: '管理持仓，999000', exact: true })).toBeVisible()
   await expand.click()
   await expect(holding.getByText('DV01', { exact: true })).toBeVisible()
   await expand.click()

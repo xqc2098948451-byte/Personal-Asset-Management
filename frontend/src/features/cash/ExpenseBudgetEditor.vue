@@ -32,6 +32,7 @@ const title=computed(()=>pending.value&&!ready.value?'保存当月固定支出':
   add:'添加固定支出', edit:'编辑当月固定支出', delete:'删除当月固定支出',
 }[mode.value])
 const submitLabel=computed(()=>pending.value?'按原请求重试':mode.value==='delete'?'确认删除':'保存')
+const removalTarget=computed(()=>selection.value.kind==='delete'?selection.value.item:null)
 function showDialog() {
   if (!dialog.value || dialog.value.open) return
   if (typeof dialog.value.showModal === 'function') dialog.value.showModal()
@@ -45,7 +46,7 @@ function closeEditor() {
 function dismissEditor() {
   if (busy.value || pending.value) return
   const draft = item.value
-  if (draft && edited.value && mode.value !== 'delete' && epoch === api.state.sessionEpoch) {
+  if (draft && edited.value && epoch === api.state.sessionEpoch) {
     const previous = draftMemory.get(draftKey.value) as StoredDraft | undefined
     const basis = previous ? { base: previous.base, generation: previous.generation } : { base, generation }
     draftMemory.set(draftKey.value, { ...basis, item: { ...draft, expense_event_ids: [...draft.expense_event_ids] } })
@@ -95,8 +96,14 @@ async function start(action: Selection) {
   await reading
 }
 function edit(month:string,item:ListedItem) { return start({kind:'edit',month,item}) }
-function remove(month:string,item:ListedItem) { return start({kind:'delete',month,item}) }
-defineExpose({ edit, remove })
+async function toggleRemoval(kind: 'edit' | 'delete') {
+  const target = selection.value
+  if (target.kind === 'add' || busy.value || pending.value || (kind === 'delete' && (!ready.value || conflict.value))) return
+  selection.value = { ...target, kind }
+  await nextTick()
+  dialog.value?.querySelector<HTMLElement>(kind === 'delete' ? '[data-expense-back]' : '[data-expense-amount]')?.focus()
+}
+defineExpose({ edit })
 let baseline:ReturnType<typeof payloadDecoder>,base:string|null=null,generation=0
 let currentItems:ExpenseItem[]=[]
 const epoch=api.state.sessionEpoch
@@ -137,7 +144,7 @@ async function load(restoreDraft=false){
     ready.value=true
   }catch{message.value='读取月度支出版本失败，请重新读取。'}finally{busy.value=false}
   await nextTick()
-  const focusTarget={add:'input[maxlength]',edit:'[data-expense-amount]',delete:'[data-expense-cancel]'}[mode.value]
+  const focusTarget={add:'input[maxlength]',edit:'[data-expense-amount]',delete:'[data-expense-back]'}[mode.value]
   if(ready.value)dialog.value?.querySelector<HTMLElement>(focusTarget)?.focus()
 }
 async function save(){
@@ -159,7 +166,7 @@ async function save(){
       const budget=expenseBudget({month:month.value,items})
       const intent={key:crypto.randomUUID(),body:{payload:{...baseline,expense_budget:budget},base_revision:base,base_generation:generation}}
       pending.value=intent;draftMemory.set(cache,JSON.parse(JSON.stringify(intent)));unresolvedMutations.add(intent.key)
-      if(mode.value!=='delete')draftMemory.delete(draftKey.value)
+      draftMemory.delete(draftKey.value)
     }
   }catch{message.value='请核对项目名称、金额和已扣支出的余额校对依据。';return 'invalid-draft'}
   busy.value=true
@@ -184,7 +191,7 @@ async function save(){
 <dialog v-if="open" ref="dialog" class="asset-form-sheet budget-dialog" :aria-label="title" @mousedown="startedOutside = outside($event)" @click.self="saveOnBackdrop" @cancel.prevent="dismissEditor">
 <p v-if="message" role="status">{{ message }}</p>
 <form class="asset-form-panel" @submit.prevent="save" @input="markEdited" @change="markEdited">
-  <p v-if="item&&mode==='delete'">删除 {{ month }} 的「{{ item.name }}」（{{ item.amount }} 元）？<template v-if="currentItems.length===1">确认后该月固定支出合计为零。</template></p>
+  <p v-if="item&&removalTarget">删除 {{ month }} 的「{{ removalTarget.name }}」（{{ showMinor(removalTarget.amount_minor) }} 元）？<template v-if="currentItems.length===1">确认后该月固定支出合计为零。</template></p>
   <fieldset v-else-if="item" class="asset-form-fields" :disabled="busy||!!pending||!ready">
     <legend>{{ month }} 固定支出</legend>
     <label>支出项目<input v-model="item.name" maxlength="80" required></label>
@@ -201,7 +208,9 @@ async function save(){
     </details>
   </fieldset>
 <div class="asset-form-actions"><button class="manual-primary" type="submit" :disabled="busy||(!pending&&(!ready||conflict))">{{ submitLabel }}</button>
-<button v-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="cancelEditor">取消</button>
+<button v-if="!pending && mode==='delete'" data-expense-back type="button" :disabled="busy" @click="toggleRemoval('edit')">返回编辑</button>
+<button v-else-if="!pending" data-expense-cancel type="button" :disabled="busy" @click="cancelEditor">取消</button>
+<button v-if="!pending && mode==='edit' && ready && !conflict" type="button" class="expense-remove" :disabled="busy" @click="toggleRemoval('delete')">删除支出</button>
 <button v-if="!pending&&(conflict||!ready)" type="button" :disabled="busy" @click="load()">刷新基线</button></div>
 </form></dialog><p v-if="message && !open" role="status">{{ message }}</p></template>
 <style scoped>
@@ -209,4 +218,5 @@ async function save(){
 .budget-dialog legend { margin-bottom: 12px; }
 .budget-dialog details { grid-column: 1 / -1; }
 .budget-dialog details label { margin-block: 8px; }
+.budget-dialog .expense-remove { margin-inline-start: auto; color: var(--pam-danger); }
 </style>

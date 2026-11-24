@@ -4,7 +4,7 @@ test('holding actions and numeric metrics remain visible alongside the DCA tab',
   await installReads(page); await page.goto('/equity')
   const holding = page.getByRole('list', { name: '基金持仓明细' }).getByRole('listitem').first()
   await holding.scrollIntoViewIfNeeded()
-  await expect(holding.getByRole('button', { name: '校对，X', exact: true })).toBeInViewport()
+  await expect(holding.getByRole('button', { name: '管理持仓，X', exact: true })).toBeInViewport()
   for (const label of ['份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) {
     await expect(holding.getByText(label, { exact: true }).locator('..').locator('dd')).toBeVisible()
   }

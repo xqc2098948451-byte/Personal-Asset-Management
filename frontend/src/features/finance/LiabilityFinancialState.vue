@@ -6,7 +6,7 @@ import { problem, useResource, type ReadTransport } from '../read/resource'
 import InstallmentEditor from './InstallmentEditor.vue'
 import { normalizedFinancialPayload, verifySavedFinancialPayload, newState, parseMinor, payloadDecoder, showMinor, type Debt } from './contracts'
 
-const props = defineProps<{ transport: ReadTransport; collapsible?: boolean }>()
+const props = defineProps<{ transport: ReadTransport }>()
 const emit = defineEmits<{ saved: [] }>()
 type Payload = ReturnType<typeof payloadDecoder>
 type Intent = { key: string; body: { payload: Payload; base_revision: string | null; base_generation: number } }
@@ -33,7 +33,6 @@ let generation = original?.body.base_generation ?? 0
 const pendingSchedules = reactive(new Set<string>())
 const dirty = computed(() => pendingSchedules.size > 0 || JSON.stringify(draft.value) !== JSON.stringify(editable(baseline.value)))
 const accepted = ref(false), busy = ref(false), uncertain = ref(!!original), conflict = ref(false), message = ref('')
-const expanded = ref(!!original)
 const fields = ref<HTMLFieldSetElement | null>(null)
 
 function decode(value: unknown) {
@@ -45,12 +44,6 @@ const page = useResource(async () => {
   return { row: result.data === null ? null : decode(result.data), generation: integer(result.data_generation) }
 })
 const locked = computed(() => busy.value || uncertain.value || page.busy.value || !page.value.value || !!page.error.value)
-const collapsedStatus = computed(() => {
-  if (busy.value) return '正在保存预测设置…'
-  if (uncertain.value) return '保存结果待核对，请展开后按原请求重试。'
-  if (page.error.value) return '负债设置读取失败，请展开后重试。'
-  return message.value || (dirty.value ? '有未保存草稿。' : '')
-})
 watch(() => page.value.value, value => {
   if (!value || dirty.value || uncertain.value || conflict.value) return
   generation = value.generation
@@ -77,7 +70,11 @@ async function add() {
   draft.value.liabilities.push({ id: crypto.randomUUID(), name: '', principal: '', payment: '', first_due: today, count: 1, paid_count: 0 })
   changed()
   await nextTick()
-  fields.value?.querySelectorAll<HTMLInputElement>('[data-debt-name]').item(draft.value.liabilities.length - 1)?.focus()
+  const entry = fields.value?.querySelectorAll<HTMLDetailsElement>('.debt-item').item(draft.value.liabilities.length - 1)
+  if (entry) {
+    entry.open = true
+    entry.querySelector<HTMLInputElement>('[data-debt-name]')?.focus()
+  }
 }
 function remove(index: number) {
   const [debt] = draft.value.liabilities.splice(index, 1)
@@ -185,15 +182,9 @@ async function send(intent: Intent) {
 }
 </script>
 <template>
-  <section class="liability-editor" :class="{ 'liability-disclosure': collapsible }" aria-labelledby="liability-editor-heading">
-    <h2 id="liability-editor-heading">
-      <button v-if="collapsible" type="button" class="settings-toggle" :aria-expanded="expanded" aria-controls="liability-settings-fields" @click="expanded = !expanded">
-        <span>负债明细与偿债预测设置</span>
-      </button>
-      <template v-else>负债明细与偿债预测设置</template>
-    </h2>
-    <p v-if="collapsible && !expanded && collapsedStatus" class="settings-status" role="status">{{ collapsedStatus }}</p>
-    <div v-show="!collapsible || expanded" id="liability-settings-fields" class="settings-body">
+  <section class="liability-editor" aria-labelledby="liability-editor-heading">
+    <h2 id="liability-editor-heading">负债明细与偿债预测设置</h2>
+    <div class="settings-body">
       <p v-if="page.error.value" role="alert">{{ page.error.value }} <button type="button" @click="page.refresh">重新读取</button></p>
       <p v-else-if="page.busy.value && !page.value.value" role="status">正在读取负债设置…</p>
       <fieldset ref="fields" :disabled="locked" @input="changed" @change="changed">
@@ -207,9 +198,11 @@ async function send(intent: Intent) {
         <p v-if="!draft.liabilities.length && page.value.value" class="read-note">
           {{ draft.liabilities_confirmed ? '已核对，当前无负债。' : '负债尚未设置或核对，净资产和偿债覆盖使用待核验状态。' }}
         </p>
-        <article v-for="(debt,index) in draft.liabilities" :key="debt.id" class="debt-item" :aria-labelledby="'heading-' + debt.id">
-          <header class="liability-bar"><h3 :id="'heading-' + debt.id">负债 {{ index + 1 }}</h3>
-            <button type="button" :aria-label="'移除负债 ' + (debt.name || index + 1)" @click="remove(index)">移除</button></header>
+        <details v-for="(debt,index) in draft.liabilities" :key="debt.id" class="debt-item">
+          <summary>
+            <span>{{ debt.name || `负债 ${index + 1}` }}</span>
+            <small v-if="debt.principal">未偿本金 {{ debt.principal }} 元</small>
+          </summary>
           <div class="debt-fields">
             <label class="debt-field">名称<input v-model="debt.name" data-debt-name maxlength="80"></label>
             <label class="debt-field">未偿本金（元）<input v-model="debt.principal" inputmode="decimal" placeholder="待核验"></label>
@@ -223,7 +216,10 @@ async function send(intent: Intent) {
             @schedule="setSchedule(debt,$event)" @pending="$event ? pendingSchedules.add(debt.id) : pendingSchedules.delete(debt.id)">
             <label class="debt-field">每期应还本息（元）<input v-model="debt.payment" inputmode="decimal"></label>
           </InstallmentEditor>
-        </article>
+          <div class="debt-actions">
+            <button type="button" :aria-label="'移除负债 ' + (debt.name || index + 1)" @click="remove(index)">移除</button>
+          </div>
+        </details>
         <div class="settings-checks">
           <fieldset class="debt-checks"><legend>负债核对</legend>
             <label><input v-model="draft.liabilities_confirmed" data-test="debts-confirmed" type="checkbox">已核对全部负债（无负债时也需明确勾选）</label>

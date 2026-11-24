@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import ManualConfirmationDrawer from './ManualConfirmationDrawer.vue'
 import HighImpactDialog from './HighImpactDialog.vue'
 import ManualControls from '../read/ManualControls.vue'
+import { holding } from '../read/assets'
+import { wire } from '../../../tests/fixtures/read'
 import { draftMemory } from '../../api/client'
 import { ApiError } from '../../api/client'
 import { fixturePreview } from './manual-fixtures'
@@ -210,12 +212,14 @@ describe('shared manual drawer interactions', () => {
     await confirmationBackdrop.trigger('mouseup')
     await confirmationBackdrop.trigger('click')
     expect(wrapper.findComponent(HighImpactDialog).exists()).toBe(false)
-    await wrapper.get('.asset-form-backdrop').trigger('click')
+    const backdrop = wrapper.get('.asset-form-backdrop')
+    await backdrop.trigger('mousedown')
+    await backdrop.trigger('click')
     expect(wrapper.emitted('update:modelValue')).toEqual([[false]])
     expect(client.request.mock.calls.filter(([path]) => path.endsWith('/commit/'))).toHaveLength(0)
   })
 
-  it.each(['reducePosition', 'closePosition'] as const)('dismisses %s without a header or transfer and restores the draft', async action => {
+  it.each(['减仓', '清仓并删除'])('dismisses %s without a header or transfer and restores the draft', async action => {
     const original = transport('gold').request
     const request = vi.fn((path: string, options?: { body?: unknown }) => path === '/api/v1/cash/calibration-context/'
       ? Promise.resolve({ data_generation: 3, data: { cash_positions: [{ position_id: otherId, revision_id: otherId,
@@ -224,15 +228,21 @@ describe('shared manual drawer interactions', () => {
     const wrapper = mount(ManualControls, { props: { module: 'gold', contextual: true, transport: { request } as ManualTransport },
       attachTo: document.body, global: { stubs: { teleport: true, transition: false } } })
     wrappers.push(wrapper)
-    wrapper.vm[action](id)
-    await flushPromises()
+    const row = holding({ ...wire.assets.gold.data.funds[0], holding_id: id })
+    async function openSale() {
+      wrapper.vm.manageHolding(row)
+      await flushPromises()
+      await button(wrapper, action).trigger('click')
+      await flushPromises()
+    }
+    await openSale()
     const dialog = wrapper.get('[role="dialog"].open')
     const backdrop = wrapper.get('.asset-form-backdrop:has(.open)')
     const amount = 'input[aria-label="净到账金额（元）"]'
     expect(dialog.find('.el-drawer__header').exists()).toBe(false)
     await dialog.get(amount).setValue('123.45')
     await dialog.get('select[aria-label="资金去向"]').setValue(otherId)
-    if (action === 'reducePosition') await dialog.get('input[aria-label="交易份额"]').setValue('2')
+    if (action === '减仓') await dialog.get('input[aria-label="交易份额"]').setValue('2')
     await dialog.get(amount).trigger('mousedown')
     await backdrop.trigger('mouseup')
     await backdrop.trigger('click')
@@ -243,8 +253,7 @@ describe('shared manual drawer interactions', () => {
     await flushPromises()
     expect(wrapper.find('[role="dialog"].open').exists()).toBe(false)
     expect(request.mock.calls.every(([path]) => !path.endsWith('/preview/') && !path.endsWith('/commit/'))).toBe(true)
-    wrapper.vm[action](id)
-    await flushPromises()
+    await openSale()
     expect(wrapper.get<HTMLInputElement>(amount).element.value).toBe('123.45')
     expect(wrapper.get<HTMLSelectElement>('select[aria-label="资金去向"]').element.value).toBe(otherId)
   })

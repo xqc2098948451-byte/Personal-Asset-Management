@@ -9,7 +9,7 @@ import { parseMinor } from './contracts'
 import '../manual/manual.css'
 
 const props = defineProps<{ module: 'equity' | 'gold' | 'bond'; transport: ReadTransport; closeHolding?: string; reduceHolding?: string }>()
-const emit = defineEmits<{ saved: [] }>()
+const emit = defineEmits<{ saved: []; busyChange: [busy: boolean] }>()
 const today = chinaToday()
 const saleHolding = props.closeHolding ?? props.reduceHolding
 const saleLabel = props.closeHolding ? '清仓' : '减仓'
@@ -66,7 +66,7 @@ if (saleHolding && !form.pending) form.binding = null
 draftMemory.set(draftKey, form)
 const selected = computed(() => holdings.value.find(row => row.id === form.holding))
 const busy = ref(false), error = ref(''), saved = ref('')
-defineExpose({ busy })
+watch(busy, value => emit('busyChange', value), { flush: 'sync' })
 let alive=true
 onBeforeUnmount(()=>{alive=false})
 watch(()=>api.state.sessionEpoch,()=>{form.binding=null;form.amount='';form.units='';form.code='';form.holding='';form.destination='';form.day='';saved.value='';error.value='登录状态已变化，请重新读取。'},{flush:'sync'})

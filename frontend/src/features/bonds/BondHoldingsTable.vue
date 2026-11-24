@@ -2,11 +2,11 @@
 import { ref } from 'vue'
 import type { Holding } from '../read/assets'
 import MetricCell from '../read/MetricCell.vue'
-import { amount, fixedDecimal, isExactZero, reason } from '../read/format'
+import { amount, fixedDecimal, reason } from '../read/format'
 import '../read/holdings.css'
 
 defineProps<{ rows: readonly Holding[] }>()
-defineEmits<{ edit: [id: string]; archive: [id: string]; closePosition: [id: string]; reducePosition: [id: string] }>()
+defineEmits<{ manage: [row: Holding] }>()
 const expanded = ref(new Set<string>())
 function money(value: string | null | undefined) {
   return value == null ? '未提供' : fixedDecimal(value, 2).replace(/\B(?=(\d{3})+\.)/g, ',')
@@ -37,18 +37,8 @@ function toggle(id: string) {
         </button>
         <div class="holding-actions">
           <span v-if="row.archived">已归档</span>
-          <template v-else>
-            <button type="button" :aria-label="'修改，' + (row.asset_code ?? '代码未提供')"
-              @click="$emit('edit', row.holding_id)">修改</button>
-            <button v-if="isExactZero(row.face_amount) && isExactZero(row.total_cost)" type="button"
-              :aria-label="'归档，' + (row.asset_code ?? '代码未提供')" @click="$emit('archive', row.holding_id)">归档</button>
-            <template v-else-if="row.face_amount !== null && !isExactZero(row.face_amount)">
-              <button type="button" :aria-label="'减仓，' + (row.asset_code ?? '代码未提供')"
-                @click="$emit('reducePosition', row.holding_id)">减仓</button>
-              <button type="button" class="holding-action-danger" :aria-label="'清仓并删除，' + (row.asset_code ?? '代码未提供')"
-                @click="$emit('closePosition', row.holding_id)">清仓并删除</button>
-            </template>
-          </template>
+          <button v-else type="button" :aria-label="'管理持仓，' + (row.asset_code ?? '代码未提供')"
+            @click="$emit('manage', row)">管理持仓</button>
         </div>
       </div>
       <dl v-if="expanded.has(row.holding_id)" class="holding-metrics holding-details">
