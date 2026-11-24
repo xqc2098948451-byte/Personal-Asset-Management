@@ -1,4 +1,4 @@
-from datetime import date, datetime, time, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from types import SimpleNamespace
 
 from pam.market import trading_calendars as calendars
@@ -73,6 +73,22 @@ def test_unresolved_official_notice_blocks_forward_open_decisions(monkeypatch):
     activate(monkeypatch,rows)
     assert calendars.evaluate_calendar('cn_sse_fund_subscription',date(2026,11,9)).status=='UNKNOWN'
     assert calendars.evaluate_calendar('cn_sse',date(2026,11,6)).status=='OPEN'
+
+
+def test_archived_notice_attempt_does_not_resolve_an_earlier_failure():
+    from pam.market import calendar_runtime as runtime
+    failed_at = datetime(2026, 11, 24, 14, 15, tzinfo=timezone.utc)
+    retry_at = failed_at + timedelta(hours=2)
+    success_at = retry_at + timedelta(seconds=1)
+    source = dict(source_key='nasdaq', request_url='https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-73', request_key='')
+    rows = runtime.Snapshot()
+    rows.checks = [
+        SimpleNamespace(**source, pk='failure', status='FAILED', reason='CALENDAR_NOTICE_UNRESOLVED', checked_at=failed_at),
+        SimpleNamespace(**source, pk='attempt', status='ATTEMPT', reason='CALENDAR_ARCHIVED_NOTICE_IRRELEVANT', checked_at=retry_at),
+        SimpleNamespace(**source, pk='reviewed', status='SUCCESS', reason='CALENDAR_ARCHIVED_NOTICE_IRRELEVANT', checked_at=success_at),
+    ]
+    assert runtime._select(rows, retry_at).unresolved == {'us_nasdaq': date(2026, 11, 24)}
+    assert runtime._select(rows, success_at).unresolved == {}
 
 
 def test_future_year_quote_and_broker_weekly_session_have_no_literal_2026_limit(monkeypatch):

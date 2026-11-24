@@ -42,10 +42,10 @@ def _live_check():
     recheck_config();require_live_setting()
 
 
-def _review_archived_nasdaq_launches(slot, store, business, writing):
+def _review_archived_nasdaq_notices(slot, store, business, writing):
     from django.db.models import OuterRef, Subquery
     from .calendar_models import CalendarCheck
-    from .calendar_us import is_nasdaq_overnight_launch
+    from .calendar_us import is_reviewed_nasdaq_notice
 
     terminal = CalendarCheck.objects.filter(source_key='nasdaq', slot_at__lt=slot).exclude(status='ATTEMPT')
     latest = terminal.filter(request_url=OuterRef('request_url'), request_key=OuterRef('request_key'))
@@ -60,7 +60,7 @@ def _review_archived_nasdaq_launches(slot, store, business, writing):
             body = store.read(document.body_id)
         except (ValueError, OSError):
             continue
-        if not is_nasdaq_overnight_launch(document.request_url, body, document.captured_at):
+        if not is_reviewed_nasdaq_notice(document.request_url, body, document.captured_at):
             continue
         business()
         request = dict(slot_at=slot, source_key=failed.source_key, url=failed.request_url,
@@ -103,7 +103,7 @@ def run_collection(*,slot,store,guard,write_guard,transport=None,scheduled=False
     # the caller's short-write fence includes the exact live setting.
     def writing():write_guard()
     if not wire_due and not nasdaq_cutover:
-        if 'nasdaq' in allowed and _review_archived_nasdaq_launches(slot, store, business, writing):
+        if 'nasdaq' in allowed and _review_archived_nasdaq_notices(slot, store, business, writing):
             from .calendar_runtime import invalidate
             invalidate()
         return totals

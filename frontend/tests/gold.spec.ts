@@ -26,6 +26,7 @@ test('gold sale sheets close from the backdrop and restore entries without a fin
   for (const name of ['减仓', '清仓并删除']) {
     await operations.getByRole('button', { name, exact: true }).click()
     const dialog = page.getByRole('dialog', { name, exact: true })
+    await expect(dialog.getByText(row.asset_code!, { exact: true })).toHaveCount(1)
     await expect(dialog.locator('.el-drawer__header')).toHaveCount(0)
     const amount = dialog.getByLabel('净到账金额（元）', { exact: true })
     await amount.fill('123.45')

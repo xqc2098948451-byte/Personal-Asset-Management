@@ -1,4 +1,4 @@
-from datetime import datetime,timedelta,timezone
+from datetime import date,datetime,timedelta,timezone
 import importlib.util,json
 import pytest
 from tests.collector.test_retention_foundation import env,market_template
@@ -322,34 +322,41 @@ def test_lending_only_capture_is_explicitly_irrelevant_while_mixed_scope_stays_u
     assert terminal.reason==('CALENDAR_NOTICE_UNRESOLVED'if mixed else'CALENDAR_SOURCE_IRRELEVANT')
 
 
-@pytest.mark.parametrize('additional_text', ['', 'The Nasdaq Stock Market will start trading at 11:30 a.m. ET on December 7, 2026.'])
+@pytest.mark.parametrize('number,published,title,message', [
+    (72, date(2026, 11, 20), 'The Nasdaq Stock Market: Global Trading Hours Schedule',
+     'Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m. ET.'),
+    (73, date(2026, 11, 23), 'Nasdaq Pricing Updates Operative December 6, 2026',
+     'The Nasdaq Stock Market will use the same pre-market liquidity codes for the Night session.'),
+])
+@pytest.mark.parametrize('additional_text', ['', 'Nasdaq U.S. equities and options markets will be closed on Thursday, November 26, 2026.'])
 @pytest.mark.parametrize('archived', [False, True])
-def test_nasdaq_overnight_launch_resolves_only_a_pure_session_addition(env, monkeypatch, archived, additional_text):
+def test_nasdaq_review_resolves_only_the_verified_original(env, monkeypatch, number, published, title, message, archived, additional_text):
     from hashlib import sha256
     from pam.market import calendar_collection as collector, calendar_us
     from pam.market.calendar_models import CalendarCheck, CalendarRevision
     from pam.market.calendar_sources import CalendarRequest, CalendarResponse
     from pam.market.calendar_store import archive_document, record_check
 
-    slot = datetime(2026, 11, 23, 3, 15, tzinfo=timezone.utc)
-    url = 'https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-72'
-    verified_body = b'''<div id="HTA2"><div id="NewsHeader"><p>Friday, November 20, 2026</p>
-    <h2>Equity Trader Alert #2026 - 72<br>The Nasdaq Stock Market: Global Trading Hours Schedule</h2></div>
-    <div id="MainContainer"><div class="genTableNews"><table><tr><th>New Functionality</th><td>
-    <p>Beginning on December 6th, The Nasdaq Stock Market will offer new trading hours from 9 p.m. ET to 3:55 a.m. ET.</p>
-    <p>Read the information below in advance of the December 6, 2026 launch.</p><p><!-- update --></p>
-    </td></tr></table></div></div></div>'''
-    article = next(node for node in calendar_us._HTML(verified_body.decode()).root.all('div')
-                   if node.attrs.get('id') == 'MainContainer')
-    monkeypatch.setattr(calendar_us, '_NASDAQ_OVERNIGHT_ARTICLE', sha256(article.text().encode()).hexdigest())
+    slot = datetime(2026, 11, 25, 3, 15, tzinfo=timezone.utc)
+    query = f'id=ETA2026-{number}'
+    url = f'https://www.nasdaqtrader.com/TraderNews.aspx?{query}'
+    heading = f'Equity Trader Alert #2026 - {number} {title}'
+    verified_body = f'''<div id="HTA2"><div id="NewsHeader"><p>{published.strftime('%A, %B %d, %Y')}</p>
+    <h2>{heading}</h2></div><div id="MainContainer"><div class="newscontentbox2"><p>{message}</p><p><!-- update --></p></div></div></div>'''.encode()
+    monkeypatch.setitem(calendar_us._NASDAQ_REVIEWED_NOTICES, query.casefold(),
+                        (heading, published, sha256(message.encode()).hexdigest()))
     body = verified_body.replace(b'<!-- update -->', additional_text.encode())
+    if additional_text:
+        for alias in (url.replace('ETA', 'eta'), url.replace('ETA', '%45TA')):
+            assert not calendar_us.is_nasdaq_irrelevant_notice(alias, body, slot)
+            assert calendar_us.parse_us('nasdaq', alias, body, slot) == []
     request = CalendarRequest('nasdaq', url, 'NOTICE')
     clock = [slot + timedelta(seconds=30)]
     monkeypatch.setattr(collector, 'source_specs', lambda: () if archived else (request,))
     monkeypatch.setattr(collector, '_live_check', lambda: None)
     monkeypatch.setattr(collector, 'utc_now', lambda: clock[0])
     if archived:
-        previous = slot - timedelta(days=2)
+        previous = slot - timedelta(days=1)
         document = archive_document('nasdaq', url, body, previous, env['store'], lambda: None,
                                     {'request': request.identity})
         record_check(slot_at=previous, source_key='nasdaq', url=url, request_key=request.request_key,

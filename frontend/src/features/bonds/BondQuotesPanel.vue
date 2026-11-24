@@ -28,7 +28,7 @@ function move(n:number){offset.value+=n*pageSize}
 </script>
 <template>
     <section class="common-card"><h2 class="visually-hidden">行情</h2>
-      <div class="quote-meta"><span>农业银行 · 债市宝</span><span>本页报价业务日 {{ quoteDates }}</span></div>
+      <div class="quote-meta">本页报价业务日 {{ quoteDates }}</div>
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
       <template v-if="quoteValue">
         <div class="read-actions quote-filters" role="group" aria-label="债券报价筛选">
@@ -72,7 +72,7 @@ function move(n:number){offset.value+=n*pageSize}
 </template>
 <style scoped>
 .quote-filters{flex-wrap:wrap;gap:12px 20px}
-.quote-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:13px;color:var(--pam-muted);font-size:12px}
+.quote-meta{margin-bottom:13px;color:var(--pam-muted);font-size:12px;text-align:end}
 .read-page .quotes-table{min-width:0;width:100%;table-layout:fixed}
 .quote-name-col{width:16%}.quote-type-col{width:13%}.quote-coupon-col{width:9%}.quote-term-col{width:11%}.quote-price-col{width:15%}.quote-metric-col{width:12%}
 .quotes-table th,.quotes-table td{padding:10px 9px;overflow-wrap:anywhere;vertical-align:middle}

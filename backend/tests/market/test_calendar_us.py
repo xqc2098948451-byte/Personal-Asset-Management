@@ -67,8 +67,10 @@ def test_source_identity_does_not_relabel_nyse_data_as_nasdaq():
     assert api().parse_us('nyse', 'https://evil.example/trade/hours-calendars', NYSE.encode(), AT) == []
 
 
-def test_nasdaq_actual_carter_notice_binds_real_publication_and_only_explicit_closure():
-    rows = api().parse_us('nasdaq', NASDAQ_NOTICE_URL, NASDAQ_CLOSURE.encode(), AT)
+@pytest.mark.parametrize('title_date', ['', ' on January 9, 2025'])
+def test_nasdaq_actual_carter_notice_binds_real_publication_and_only_explicit_closure(title_date):
+    body = NASDAQ_CLOSURE.replace('Former President Jimmy Carter', 'Former President Jimmy Carter' + title_date)
+    rows = api().parse_us('nasdaq', NASDAQ_NOTICE_URL, body.encode(), AT)
     assert rows == [dict(calendar_id='us_nasdaq', year=2025, timezone='America/New_York',
         kind='NOTICE', published_on='2024-12-30', complete=False, coverage_start=None,
         coverage_end=None, closed_dates=['2025-01-09'], open_dates=[], early_closes={})]

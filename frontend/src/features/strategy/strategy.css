@@ -1,5 +1,4 @@
 .strategy-page { min-width:0;font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif; }
-.strategy-topline { margin:0 0 18px;padding:0 0 11px;border-bottom:1px solid var(--pam-border);color:var(--pam-muted);font-size:12px;font-weight:500;line-height:18px; }
 .strategy-status,.section-head,.strategy-tabs,.section-head label { display:flex;align-items:center;flex-wrap:wrap;gap:8px; }
 .strategy-status,.section-head { justify-content:space-between; }
 .strategy-status { padding-bottom:11px;font-size:12px;color:var(--pam-muted); }
@@ -38,4 +37,4 @@
 :deep(.strategy-field input:not([type=checkbox])),:deep(.strategy-field select) { text-align:left;min-height:34px;width:100%;max-width:100%;min-width:0;background:var(--pam-surface);border:1px solid var(--pam-border);border-radius:4px;padding:5px 7px;color:var(--pam-text);font-family:inherit;font-size:14px;font-weight:400; }
 :deep(.field-help) { display:block;color:var(--pam-muted);font-size:11px;margin-top:4px; }
 @media(max-width:800px) {.goal-scenario{grid-template-columns:1fr}}
-@media(max-width:650px) {.strategy-topline{margin-bottom:12px}.allocation-options{grid-template-columns:1fr}.allocation-group table{min-width:515px}}
+@media(max-width:650px) {.allocation-options{grid-template-columns:1fr}.allocation-group table{min-width:515px}}

@@ -90,6 +90,7 @@ test('login, eight business routes, keyboard navigation and explicit logout', as
     await nav.getByRole('link', { name: label }).click()
     await expect(nav.getByRole('link', { name: label, exact: true })).toHaveAttribute('aria-current', 'page')
     if (label === '计算参数') {
+      await expect(page.getByRole('heading', { level: 1, name: '计算参数' })).toHaveCSS('width', '1px')
       await expect(page.locator('[data-strategy-field="allocation.equity.lower"]')).toBeVisible()
       await expect(page.getByRole('button', { name: '配置目标', exact: true })).toHaveAttribute('aria-pressed','true')
       await expect(page.getByRole('heading', { name: '功能尚未开放' })).toHaveCount(0)
