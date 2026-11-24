@@ -25,7 +25,7 @@ from django.utils import timezone
 from pam.config.trial_lifecycle import SHANGHAI, atomic_private_json
 from pam.config.trial_profile import assert_trial_operation_allowed, private_bytes, strict_json
 from pam.config.storage_guard import directory_bytes, measure_capacity
-from pam.config.trial_resource_policy import actual_private_limit, minimum_free_bytes
+from pam.config.trial_resource_policy import actual_private_limit, minimum_free_bytes, postgresql_backup_uses_disk
 from pam.core.postgresql_diagnostics import database_sqlstate
 from pam.jobs.lease import ProcessLock
 from pam.market.body_intents import storage_lock
@@ -324,7 +324,10 @@ def _capacity(profile, packages, restores, *, reserve, new_point=False):
     for path in (packages, restores, report_root):
         if not any(path.is_relative_to(profile.test_root / name) for name in ('data', 'config', 'secrets')):
             used += _tree_bytes(path)
-    if used + reserve > actual_private_limit(profile):
+    # Reports remain in the business budget even when backup files do not.
+    private_reserve = (min(reserve, _REPORT_RESERVE)
+                       if postgresql and postgresql_backup_uses_disk(packages, restores, profile=profile) else reserve)
+    if used + private_reserve > actual_private_limit(profile):
         raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
     if any(shutil.disk_usage(path).free < reserve + minimum_free_bytes(profile) for path in (packages, restores)):
         raise TrialBackupError('TRIAL_MINIMUM_FREE_CAPACITY')
@@ -598,7 +601,8 @@ def _run_trial_backup_v2(profile, diagnostics, *, identity_path=None, store=None
                 10 * sum(RawBody.objects.filter(availability='PRESENT').values_list('size', flat=True)) + _REPORT_RESERVE)
         used = _capacity(profile, packages, restores, reserve=reserve,
             new_point=not (pending or resume_published or verify_existing or legacy_day or completed_today))
-        if verify_existing and used + reserve > actual_private_limit(profile):
+        if (verify_existing and not postgresql_backup_uses_disk(packages, restores, profile=profile)
+                and used + reserve > actual_private_limit(profile)):
             raise TrialBackupError('TRIAL_PRIVATE_WRITE_PEAK_CAPACITY')
         status = 'EXISTING_PAIR_CHECK_ONLY' if verify_existing else 'BACKUP_ENCRYPTED_LOCAL_ONLY'
         # A resumed SQLite pair skips the allocation-sized preflight because its

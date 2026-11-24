@@ -65,6 +65,23 @@ def test_postgresql_daily_capacity_includes_packages_ciphertext_and_restore(tmp_
     assert not list(packages.iterdir()) and not list(restores.iterdir())
 
 
+def test_native_restore_does_not_reserve_bytes_already_allocated_on_disk(tmp_path, monkeypatch):
+    from pam.backup import split_market
+    from pam.config import trial_resource_policy as policy
+
+    m = api()
+    packages, restores = roots(tmp_path)
+    gib = 1024 ** 3
+    monkeypatch.setattr(policy, 'postgresql_backup_uses_disk', lambda *paths, **kwargs: True)
+    monkeypatch.setattr(m, 'postgresql_backup_uses_disk', lambda *paths: True)
+    monkeypatch.setattr(m, '_root_size', lambda path: 20 * gib)
+    monkeypatch.setattr(split_market, '_root_size', lambda path: 20 * gib)
+    monkeypatch.setattr(m, '_plaintext_restore_peak', lambda *args: 2 * gib)
+    monkeypatch.setattr(m.shutil, 'disk_usage', lambda path: SimpleNamespace(free=13 * gib))
+
+    assert m._reserve_restore_peak(packages, restores, {}, {}, {}, {}, encrypted=False) == 2 * gib
+
+
 @pytest.mark.parametrize(('personal_mib', 'combined_mib', 'retry_mib', 'expected_personal',
                           'expected_combined', 'encrypted'), [
     (512, 512, 448, 448, 448, False),

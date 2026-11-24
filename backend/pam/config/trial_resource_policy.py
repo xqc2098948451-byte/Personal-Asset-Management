@@ -6,7 +6,11 @@ No environment switch, host probing, service mutation or storage write lives her
 """
 from decimal import Decimal
 import json
+from math import inf
+from pathlib import Path
 import re
+
+from .trial_profile import APPROVED_ROOT
 
 BASE_PROFILE = 'a50ee89f5a461326778fa06522c69399171c22303d631e3b2f3c3c47150774d6'
 BASE_RC = '9ff5dd5050d557a3d38378f231778ea47120f5e935d1abc02e9fae572fd6d5e3'
@@ -15,6 +19,7 @@ OWNER_REQUEST = '1058c795b74ea3da45193cbd67d4a6299b3d170cda2e2505adab75ad9b01a52
 HARDWARE = '703e04af0be22c791846af11acbf32aeba66d2ee0e40d15a3bcbd47e5e2923b6'
 GIB = 1024**3
 POSTGRESQL_PRIVATE_BYTES = 14 * GIB
+POSTGRESQL_BACKUP_DIRECTORIES = ('trial-backups-postgresql', 'trial-restores-postgresql')
 _sealed = None
 _postgresql_storage = False
 
@@ -80,12 +85,20 @@ def install_postgresql_storage_policy(config_root, *, rehearsal=False):
 
         if load_production_postgresql(config_root).profile_sha256 != BASE_PROFILE:
             raise ValueError('UNREVIEWED_POSTGRESQL_STORAGE_POLICY')
-    _postgresql_storage = True
+    _postgresql_storage = 'rehearsal' if rehearsal else 'production'
 
 
 def enabled(profile=None):
     return (_sealed is not None and (profile is None or
         getattr(profile,'profile_sha256',None)==BASE_PROFILE and getattr(profile,'rc_manifest_sha256',None)==BASE_RC))
+
+
+def postgresql_backup_uses_disk(*paths, profile=None):
+    """Only the sealed production backup and recovery trees use the disk budget."""
+    if not enabled(profile) or _postgresql_storage != 'production' or not paths:
+        return False
+    roots = tuple(Path(APPROVED_ROOT) / 'data' / name for name in POSTGRESQL_BACKUP_DIRECTORIES)
+    return all('..' not in Path(path).parts and any(Path(path).is_relative_to(root) for root in roots) for path in paths)
 
 
 def business_limits(profile=None):
@@ -118,10 +131,12 @@ def actual_private_limit(profile):
             else min(profile.backup['max_backup_bytes'], profile.limits['private_bytes']))
 
 
-def private_capacity_limit(legacy_limit,profile=None):
-    """Use sealed host allocation in v2 primitives; preserve literal defaults."""
+def private_capacity_limit(legacy_limit,profile=None,*,backup_paths=()):
+    """Fixed quota for legacy roots. The sealed PostgreSQL roots use disk free space."""
     if type(legacy_limit)is not int or legacy_limit<=0:
         raise ValueError('INVALID_LEGACY_PRIVATE_LIMIT')
+    if postgresql_backup_uses_disk(*backup_paths, profile=profile):
+        return inf
     return storage_limits(profile)['private_bytes'] if enabled(profile) else legacy_limit
 
 

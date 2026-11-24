@@ -108,6 +108,72 @@ def test_postgresql_restore_capacity_keeps_disk_floor_and_profile_binding(policy
     assert policy.forecast_limit(unknown) == 4 * GIB
 
 
+def test_production_storage_accounts_for_backup_roots_on_the_disk_only(policy, monkeypatch, tmp_path):
+    from pam.config import postgresql_production, storage_guard as guard
+
+    profile = bound_profile(policy, tmp_path)
+    policy.install_policy(policy.expected_manifest())
+    monkeypatch.setattr(policy, 'APPROVED_ROOT', str(tmp_path), raising=False)
+    monkeypatch.setattr(guard, 'APPROVED_ROOT', str(tmp_path))
+    monkeypatch.setattr(postgresql_production, 'production_postgresql_selected', lambda root: True)
+    monkeypatch.setattr(postgresql_production, 'load_production_postgresql',
+                        lambda root: SimpleNamespace(profile_sha256=policy.BASE_PROFILE))
+    monkeypatch.setattr(guard, '_postgresql_storage', lambda root: None)
+    monkeypatch.setattr(guard, 'approved_code_bytes', lambda root: 5)
+    monkeypatch.setattr(guard.shutil, 'disk_usage', lambda path: SimpleNamespace(free=12 * GIB))
+    packages = tmp_path / 'data/trial-backups-postgresql'
+    restores = tmp_path / 'data/trial-restores-postgresql'
+    for path, size in ((packages, 7), (restores, 11), (tmp_path / 'data/trial-backups-v2', 13),
+                       (tmp_path / 'data/postgresql-16.15', 17), (tmp_path / 'config', 19), (tmp_path / 'secrets', 23)):
+        path.mkdir(parents=True)
+        (path / 'sample').write_bytes(b'x' * size)
+
+    policy.install_postgresql_storage_policy(tmp_path / 'config')
+    assert guard.measure_capacity(tmp_path) == dict(code_bytes=5, private_bytes=72, free_bytes=12 * GIB)
+    assert policy.postgresql_backup_uses_disk(packages / '.decrypt-controlled', restores, profile=profile)
+    assert not policy.postgresql_backup_uses_disk(packages, tmp_path / 'data/trial-backups-v2', profile=profile)
+    assert not policy.postgresql_backup_uses_disk(packages, profile=SimpleNamespace())
+    assert not policy.postgresql_backup_uses_disk(packages / '..' / 'other', profile=profile)
+
+    # The same basename as a file must never be excluded from business accounting.
+    sample = restores / 'sample'
+    sample.unlink()
+    restores.rmdir()
+    restores.write_bytes(b'x')
+    with pytest.raises(guard.StorageTopologyError):
+        guard.measure_capacity(tmp_path)
+
+
+def test_production_backup_reserve_uses_physical_headroom(policy, monkeypatch, tmp_path):
+    from pam.backup import reservation, trial_v2 as backup
+    from pam.config import postgresql_production
+
+    profile = bound_profile(policy, tmp_path)
+    policy.install_policy(policy.expected_manifest())
+    monkeypatch.setattr(policy, 'APPROVED_ROOT', str(tmp_path), raising=False)
+    monkeypatch.setattr(postgresql_production, 'load_production_postgresql',
+                        lambda root: SimpleNamespace(profile_sha256=policy.BASE_PROFILE))
+    policy.install_postgresql_storage_policy(tmp_path / 'config')
+    monkeypatch.setattr(backup, 'connection', SimpleNamespace(vendor='postgresql'))
+    business_bytes = 13 * GIB
+    monkeypatch.setattr(backup, 'measure_capacity', lambda root: {'private_bytes': business_bytes})
+    usage = SimpleNamespace(free=13 * GIB)
+    monkeypatch.setattr(backup.shutil, 'disk_usage', lambda path: usage)
+    packages = tmp_path / 'data/trial-backups-postgresql'
+    restores = tmp_path / 'data/trial-restores-postgresql'
+    assert backup._capacity(profile, packages, restores, reserve=2 * GIB) == business_bytes
+    assert reservation.reserved_capacity(backup._capacity, profile, packages, restores, reserve=2 * GIB) == business_bytes
+    usage.free = 11 * GIB
+    for check in (backup._capacity, lambda *args, **kwargs: reservation.reserved_capacity(backup._capacity, *args, **kwargs)):
+        with pytest.raises(backup.TrialBackupError, match='TRIAL_MINIMUM_FREE_CAPACITY'):
+            check(profile, packages, restores, reserve=2 * GIB)
+    with pytest.raises(backup.TrialBackupError, match='TRIAL_PRIVATE_WRITE_PEAK_CAPACITY'):
+        backup._capacity(profile, packages, tmp_path / 'data/trial-restores-v2', reserve=2 * GIB)
+    business_bytes = 14 * GIB
+    with pytest.raises(backup.TrialBackupError, match='TRIAL_PRIVATE_WRITE_PEAK_CAPACITY'):
+        backup._capacity(profile, packages, restores, reserve=2 * GIB)
+
+
 @pytest.mark.parametrize(('personal', 'market', 'legacy_error'), [
     (32, 0, 'TRIAL_PERSONAL_POINT_CAPACITY'),
     (0, 2, 'TRIAL_MARKET_REPLACEMENT_CAPACITY'),

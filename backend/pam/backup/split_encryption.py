@@ -155,7 +155,7 @@ def encrypt_split_package(record, package_root, recipient, *, personal_record=No
         stream_archive = manifest.get('source_backend') == 'postgresql'
         peak = encryption_write_peak(manifest)
         check_private_write_peak(peak)
-        if (_root_size(root) + peak > private_capacity_limit(market.MAX_PRIVATE_BYTES) or
+        if (_root_size(root) + peak > private_capacity_limit(market.MAX_PRIVATE_BYTES, backup_paths=(root,)) or
                 shutil.disk_usage(root).free < 10 * 1024**3 + peak):
             raise EncryptionError('Split encryption private peak bound exceeded.')
         if stream_archive and connection.vendor == 'postgresql' and not connection.in_atomic_block:
@@ -300,7 +300,8 @@ def _decrypted_locked(records, package_root, restore_root, identity_path, age_ex
         stream_archive = any(receipt.get('format') == _PG_PERSONAL_RECEIPT for _, _, receipt in checked)
         peak = sum(receipt['cipher_size'] * (1 if stream_archive else 2) for _, _, receipt in checked)
         check_private_write_peak(peak)
-        if (_root_size(packages) + _root_size(root) + peak > private_capacity_limit(market.MAX_PRIVATE_BYTES) or
+        if (_root_size(packages) + _root_size(root) + peak
+                > private_capacity_limit(market.MAX_PRIVATE_BYTES, backup_paths=(packages, root)) or
                 shutil.disk_usage(packages).free < 10 * 1024**3 + peak):
             raise EncryptionError('Split decryption private peak bound exceeded.')
         # Scratch is below packages (not restores); the unchanged PERSONAL gate
