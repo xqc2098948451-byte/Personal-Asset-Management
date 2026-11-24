@@ -122,7 +122,8 @@ def read_backup_status(profile, *, now):
             or (not carried and any(report[k] != getattr(profile, k) for k in ('scope_sha256', 'contract_sha256', 'rc_manifest_sha256')))
             or (is_all_confirmed(profile) and not carried and report['profile_sha256']!=profile.profile_sha256)
             or completed.utcoffset() is None or not datetime.fromisoformat(report['started_at']) <= completed <= now
-            or type(report['personal_points']) is not int or not 1 <= report['personal_points'] <= 32):
+            or type(report['personal_points']) is not int or report['personal_points'] < 1
+            or (not postgresql and report['personal_points'] > 32)):
             raise ValueError('V2 backup report binding rejected.')
         current = report['current']
         daily = datetime.fromisoformat(current['published_at'])

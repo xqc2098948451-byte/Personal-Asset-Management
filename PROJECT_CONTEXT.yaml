@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 100,
-      "summary": "发布前只读就绪检查已现场核验，日备触及行情包替换上限。",
+      "revision": 101,
+      "summary": "PostgreSQL 日备取消个人恢复点和行情包数量门槛，保留空间与回放校验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -571,11 +571,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "cd5ed463f4d6745245df8e05169cd0884dbbf6145a058104410d60e0c0937f53",
+      "backend": "d2d3ab36d0bfcd5b1517c105b5ada7b9bbd5c63618676d66c02abbcdab9ae5c1",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
       "tooling": "15e9c4fa26393759a60145ff24f7d869b77d892d6b8c2189b777b8f58c35ed81",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "cc397fa01b76b8a61862c467de651c80600c44aa7e8da2da3846db4f24a0d0d9"
+      "references": "51052eba00212d90e464c92692519618e6a743a1555e1bee50f72c56a5341003"
     }
   }
 }
