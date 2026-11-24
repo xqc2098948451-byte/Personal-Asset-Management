@@ -632,6 +632,33 @@ def test_monitor_legacy_pointer_requires_a_daily_only_phase(runtime_profile, pha
     assert pointer.read_bytes() == before
 
 
+@pytest.mark.parametrize(('points', 'expected'), [(33, 'CURRENT'), (0, 'UNKNOWN'), (True, 'UNKNOWN')])
+def test_postgresql_backup_monitor_reads_personal_point_count(runtime_profile, fake_age, monkeypatch, points, expected):
+    from pam.backup import trial_v2 as backup
+    from pam.config import postgresql_production, trial_backup_status as status
+    from pam.config.trial_lifecycle import atomic_private_json
+
+    profile = runtime_profile
+    backup.run_trial_backup_v2(profile)
+    path = Path(profile.monitor['report_root']) / 'trial-backup-v2.json'
+    original = path.read_bytes()
+    report = json.loads(original)
+    packages, restores = status.backup_paths(profile, postgresql=False)
+    with monkeypatch.context() as postgresql:
+        postgresql.setattr(postgresql_production, 'production_postgresql_selected', lambda root: True)
+        postgresql.setattr(status, 'backup_paths', lambda profile, *, postgresql: (packages, restores))
+        original_reader = status._restore_reader
+        postgresql.setattr(status, '_restore_reader',
+                           lambda profile, *, postgresql: original_reader(profile, postgresql=False))
+        atomic_private_json(path, dict(report, database_backend='postgresql', personal_points=points))
+        observed = status.read_backup_status(profile, now=datetime.now(timezone.utc))
+        assert observed['daily_status'] == expected
+        assert observed['personal_points'] == (33 if expected == 'CURRENT' else None)
+
+    atomic_private_json(path, dict(report, personal_points=33))
+    assert status.read_backup_status(profile, now=datetime.now(timezone.utc))['daily_status'] == 'UNKNOWN'
+
+
 def test_backup_monitor_keeps_daily_and_weekly_failures_independent(runtime_profile, fake_age, monkeypatch):
     from pam.backup import trial_v2 as backup
     from pam.config.trial_backup_status import read_backup_status

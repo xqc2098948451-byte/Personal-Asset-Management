@@ -304,7 +304,8 @@ def _reconcile_interrupted_restore(profile, packages, reports, owner, *, postgre
 
 
 def _capacity(profile, packages, restores, *, reserve, new_point=False):
-    if new_point:
+    postgresql = connection.vendor == 'postgresql'
+    if new_point and not postgresql:
         if _personal_count(packages) >= profile.backup['max_personal_points']:
             raise TrialBackupError('TRIAL_PERSONAL_POINT_CAPACITY')
         if sum(component == 'MARKET_LATEST' for _, component, _ in _components(packages)) >= profile.backup['market_replacement_limit']:
@@ -313,7 +314,7 @@ def _capacity(profile, packages, restores, *, reserve, new_point=False):
     # per-primitive exact reservation remains active inside the borrowed budget.
     # Retained qualification trees may contain links: the approved guard counts
     # those entries without following them. Live package/input guards stay strict.
-    if connection.vendor == 'postgresql':
+    if postgresql:
         used = measure_capacity(profile.test_root)['private_bytes']
     else:
         used = sum(directory_bytes(profile.test_root / name) for name in ('data', 'config', 'secrets')

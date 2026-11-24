@@ -896,7 +896,7 @@
         "daily_status": {"enum": ["UNKNOWN", "CURRENT", "OVERDUE", "FAILED"]},
         "restore_status": {"enum": ["UNKNOWN", "DUE_IDENTITY_REQUIRED", "VERIFIED", "OVERDUE_IDENTITY_REQUIRED"]},
         "last_encrypted_restore_at": {"type": ["string", "null"], "format": "date-time"},
-        "personal_points": {"type": ["integer", "null"], "minimum": 1, "maximum": 32},
+        "personal_points": {"type": ["integer", "null"], "minimum": 1},
         "error_category": {"enum": [null, "TRIAL_SPLIT_BACKUP_FAILED"]}
       },
       "required": ["copy_scope", "daily_status", "restore_status", "last_encrypted_restore_at", "personal_points", "error_category"],

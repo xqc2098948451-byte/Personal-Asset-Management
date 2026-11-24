@@ -108,6 +108,36 @@ def test_postgresql_restore_capacity_keeps_disk_floor_and_profile_binding(policy
     assert policy.forecast_limit(unknown) == 4 * GIB
 
 
+@pytest.mark.parametrize(('personal', 'market', 'legacy_error'), [
+    (32, 0, 'TRIAL_PERSONAL_POINT_CAPACITY'),
+    (0, 2, 'TRIAL_MARKET_REPLACEMENT_CAPACITY'),
+])
+def test_backup_count_limits_only_apply_to_legacy_sqlite(policy, monkeypatch, tmp_path, personal, market, legacy_error):
+    from pam.backup import trial_v2 as backup
+
+    profile = bound_profile(policy, tmp_path)
+    profile.backup['market_replacement_limit'] = 2
+    packages = tmp_path / 'data/packages'
+    restores = tmp_path / 'data/restores'
+    monkeypatch.setattr(backup, '_personal_count', lambda root: personal)
+    monkeypatch.setattr(backup, '_components', lambda root: [(None, 'MARKET_LATEST', None)] * market)
+    monkeypatch.setattr(backup, 'measure_capacity', lambda root: {'private_bytes': 0})
+    usage = SimpleNamespace(free=11 * GIB)
+    monkeypatch.setattr(backup.shutil, 'disk_usage', lambda path: usage)
+
+    monkeypatch.setattr(backup, 'connection', SimpleNamespace(vendor='sqlite'))
+    with pytest.raises(backup.TrialBackupError, match=legacy_error):
+        backup._capacity(profile, packages, restores, reserve=1, new_point=True)
+
+    monkeypatch.setattr(backup, 'connection', SimpleNamespace(vendor='postgresql'))
+    assert backup._capacity(profile, packages, restores, reserve=1, new_point=True) == 0
+    with pytest.raises(backup.TrialBackupError, match='TRIAL_PRIVATE_WRITE_PEAK_CAPACITY'):
+        backup._capacity(profile, packages, restores, reserve=3 * GIB, new_point=True)
+    usage.free = 10 * GIB
+    with pytest.raises(backup.TrialBackupError, match='TRIAL_MINIMUM_FREE_CAPACITY'):
+        backup._capacity(profile, packages, restores, reserve=1, new_point=True)
+
+
 def test_monitor_preserves_actual_memory_and_verifies_new_quota(policy,monkeypatch,healthy_monitor):
     from pam.config import trial_monitor as monitor
     profile,now,system,db=healthy_monitor

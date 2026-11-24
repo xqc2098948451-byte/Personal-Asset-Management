@@ -1,0 +1,23 @@
+{
+  "observed_at": "2026-11-24T09:22:31.890060+08:00",
+  "source_commit": "1016edccc9bc23dd1d8d37f7f8ed5efc8664e78c",
+  "plan_sha256": "f461690de3056552ec35d80997dff86708c51d6f19d39f5033d55dd61f5cd614",
+  "staged_sha256": "dffb822c01f59d79ebf0fc3ae959e2e5bfe984e433e3dfa75660245c06ff6bf9",
+  "inventory_sha256": "a7f81a57fba9aa427c4fe1791007e467ffd48961f8d5ba045b45f2e2e32312cc",
+  "role_history": "00047-c60bdc24c291691b73d7ccd2ee0de417f13d81ebd84bbb6451a226f938816fb4.json.xz",
+  "preflight": "PASS",
+  "activated_roles": ["backup", "backup_dependency", "backup_finish", "monitor"],
+  "live_role_fingerprints_confirmed": 8,
+  "https": "alive",
+  "scheduler_generation_at_activation": 174,
+  "next_scheduled_daily": "2026-11-25T03:10:00+08:00",
+  "before": {
+    "ready_market_packages": 2,
+    "ready_personal_packages": 4,
+    "daily_error": "TRIAL_MARKET_REPLACEMENT_CAPACITY",
+    "daily_phase": "CAPACITY_PREFLIGHT",
+    "private_headroom_bytes": 2608787646,
+    "previous_reference_peak_bytes": 3887887891
+  },
+  "retry_requested_at": "2026-11-24T09:23:05+08:00"
+}
