@@ -13,14 +13,20 @@ import type { CapturedAssessment, FactReceipt } from './pending-receipts'
 const props = defineProps<{ module: ManualModule; transport: ManualTransport; contextual?: boolean; assessment?: CapturedAssessment | null }>()
 const emit = defineEmits<{ saved: [id: string] }>()
 const asOf = ref(chinaToday()), period = ref(asOf.value.slice(0, 7)), open = ref(false)
-const closeHolding = ref<string | null>(null)
-const unfinishedClose = computed(() => {
+type SaleMode = 'close' | 'reduce'
+const sale = ref<{ mode: SaleMode; id: string } | null>(null)
+const saleForm = ref<InstanceType<typeof InvestmentSettlementForm>>()
+const unfinishedSale = computed(() => {
   if (!unresolvedMutations.size) return undefined
-  const draft = draftMemory.get(`investment-close:${props.module}`) as {
-    pending?: { body: { candidate?: { changes?: Array<{ holding_id?: string }> } } }
-  } | undefined
-  return draft?.pending?.body.candidate?.changes?.[0]?.holding_id
+  for (const mode of ['close', 'reduce'] as const) {
+    const draft = draftMemory.get(`investment-${mode}:${props.module}`) as {
+      pending?: { body: { candidate?: { changes?: Array<{ holding_id?: string }> } } }
+    } | undefined
+    const id = draft?.pending?.body.candidate?.changes?.[0]?.holding_id
+    if (id) return { mode, id }
+  }
 })
+const saleLabel = (mode: SaleMode) => mode === 'close' ? '清仓' : '减仓'
 const closeNotice = ref('')
 const archiveId = ref<string>(), initialAction = ref<ManualAction>(), error = ref('')
 let openingEpoch = api.state.sessionEpoch
@@ -44,23 +50,24 @@ function resumePending(operation: PendingManualOperation) {
   else if (action.kind === 'confirmation') start(undefined, undefined, true)
   else start(action, undefined, true)
 }
-function closeSettled() {
-  const id = closeHolding.value
-  closeHolding.value = null
-  closeNotice.value = '清仓款已计入所选现金账户。持仓列表将在下一估值批次更新。'
-  if (id) emit('saved', id)
+function saleSettled() {
+  const completed = sale.value
+  sale.value = null
+  if (!completed) return
+  closeNotice.value = `${saleLabel(completed.mode)}款已计入所选现金账户。持仓列表将在下一估值批次更新。`
+  emit('saved', completed.id)
 }
-function startClose(id: string) {
+function startSale(mode: SaleMode, id: string) {
   closeNotice.value = ''
   error.value = ''
-  const pending = unfinishedClose.value
+  const pending = unfinishedSale.value
   if (!pending && [...draftMemory].some(([key, value]) =>
     (key.startsWith(`manual:${props.module}:`) || key.startsWith('manual:cash:'))
     && (value as { pending?: unknown })?.pending)) {
-    error.value = '请先在持仓页或现金页查询此前的人工确认结果，再登记清仓。'
+    error.value = '请先在持仓页或现金页查询此前的人工确认结果，再登记卖出。'
     return
   }
-  closeHolding.value = pending ?? id
+  sale.value = pending ?? { mode, id }
 }
 function changePeriod(value: string) {
   if (!isBusinessPeriod(value)) return
@@ -83,7 +90,8 @@ defineExpose({
   editDca: (id: string) => start({ kind: 'dca-edit', holdingId: id }),
   removeDca: (planId: string) => start({ kind: 'dca-remove', planId }),
   archive: (id: string) => start(undefined, id),
-  closePosition: startClose,
+  closePosition: (id: string) => startSale('close', id),
+  reducePosition: (id: string) => startSale('reduce', id),
 })
 </script>
 <template><div class="manual-controls"><div v-if="!contextual" class="read-actions">
@@ -97,11 +105,13 @@ defineExpose({
     <p>列表与指标仍按已发布估值展示；包含本次事实的新估值发布后，此提示自动撤下。</p>
   </section>
   <p v-if="closeNotice" role="status" class="read-notice">{{ closeNotice }}</p>
-  <button v-if="unfinishedClose" type="button" @click="startClose(unfinishedClose)">查询未确认的清仓结果</button>
-  <ElDrawer v-if="module !== 'cash' && closeHolding" :model-value="true" title="清仓并删除" size="min(490px, 100vw)"
-    :close-on-click-modal="false" @close="closeHolding = null">
-    <InvestmentSettlementForm :module="module" :transport="transport" :close-holding="closeHolding"
-      @saved="closeSettled" />
+  <button v-if="unfinishedSale" type="button" @click="startSale(unfinishedSale.mode, unfinishedSale.id)">查询未确认的{{ saleLabel(unfinishedSale.mode) }}结果</button>
+  <ElDrawer v-if="module !== 'cash' && sale" :model-value="true" :title="sale.mode === 'close' ? '清仓并删除' : '减仓'" size="var(--asset-form-width)"
+    class="manual-drawer compact-entry-drawer manual-drawer-close-only" modal-class="asset-form-backdrop"
+    :close-on-click-modal="false" :before-close="done => { if (!saleForm?.busy) done() }" @close="sale = null">
+    <InvestmentSettlementForm ref="saleForm" :module="module" :transport="transport"
+      :close-holding="sale.mode === 'close' ? sale.id : undefined" :reduce-holding="sale.mode === 'reduce' ? sale.id : undefined"
+      @saved="saleSettled" />
   </ElDrawer>
   <ManualConfirmationDrawer v-model="open" :module="module" :period="period" :as-of="asOf" :initial-action="initialAction"
     :archive-holding-id="archiveId" :show-period-selector="contextual" :transport="transport" @update:period="changePeriod"

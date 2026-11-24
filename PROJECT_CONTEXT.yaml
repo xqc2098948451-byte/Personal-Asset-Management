@@ -113,8 +113,8 @@
     },
     {
       "id": "holdings",
-      "revision": 26,
-      "summary": "股债金清仓净到账转入个人现金账户，旧清仓持仓可归档，已发布。",
+      "revision": 28,
+      "summary": "股债金减仓已发布，实际回款计入指定现金账户，保留剩余持仓。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 88,
-      "summary": "归档、定投删除和清仓入账已上线，公网资源与只读接口通过。",
+      "revision": 90,
+      "summary": "统一资产表单与空白处保存已发布，四页 HTTPS 指纹已验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 106,
-      "summary": "11 月 24 日现役备份指针已切换，日报待补，调度已恢复。",
+      "revision": 108,
+      "summary": "减仓备份兼容已发布。调度第 179 代与备份定时器已验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -319,8 +319,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 60,
-      "summary": "新版发布控制器已在服预检，串行登记与中断恢复经隔离验证。",
+      "revision": 62,
+      "summary": "减仓三波发布已登记，现场指纹与本地复建一致。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -572,11 +572,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "01ebb3eda498d5e4b7432e470048ac6ea64f0c332b61994c6619b6c05b0bb1f8",
-      "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
-      "tooling": "0107da1ed144d244f409379415c0ae2507fd1b4b0727ade610af05582289f03a",
+      "backend": "ab99539133e3efaa67cc5a16d819ef3ab772bffb34e121cfb0bc58b6eab104e0",
+      "frontend": "61341ba6a10b988962c82df1cda50665a8e37dcbe0d02ceb5d93c1e370aeb79d",
+      "tooling": "7ecaa13c7fd50bf61877093369ab748bc3f51854f3aaf8905af3b1abc56a1e4f",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "f83efb9b0829ed3472cc51b20cbe3c2f3f3afbfdf7ebf8f07efdafc12dbe3a18"
+      "references": "4ffc65369eb851a4f9768331c220027de872566604d56a59a4f760bf1d489b1e"
     }
   }
 }

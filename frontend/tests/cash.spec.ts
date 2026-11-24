@@ -97,6 +97,32 @@ test('cash expense dialogs and liability coverage follow their account actions',
   expect(writes).toEqual([])
 })
 
+test('mobile expense backdrop preserves incomplete fields and saves a valid project', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await installReads(page, { '/api/v1/finance/state/': { data: null, business_date: '2026-10-26',
+    data_generation: 3, expense_evidence: [] } })
+  let writes = 0
+  await page.route('**/api/v1/finance/state/', async route => {
+    if (route.request().method() === 'GET') { await route.fallback(); return }
+    const { payload } = route.request().postDataJSON()
+    expect(payload.expense_budget.items[0]).toMatchObject({ name: '合成手机端支出', amount_minor: 1234 })
+    writes++
+    await route.fulfill({ status: 201, json: { data: { payload }, data_generation: 4 } })
+  })
+  await page.goto('/cash')
+  await page.getByRole('button', { name: '＋ 添加支出' }).click()
+  const form = page.getByRole('dialog', { name: '添加固定支出' })
+  const name = form.getByLabel('支出项目', { exact: true })
+  await name.fill('合成手机端支出')
+  await page.mouse.click(8, 100)
+  await expect(name).toHaveValue('合成手机端支出')
+  expect(writes).toBe(0)
+  await form.getByLabel('本月金额（元）', { exact: true }).fill('12.34')
+  await page.mouse.click(8, 100)
+  await expect(form).toHaveCount(0)
+  expect(writes).toBe(1)
+})
+
 test('WU035 history failure retains current monthly cash facts and provides a retry', async ({ page }, info) => {
   await installReads(page, { '/api/v1/history/': new Error('synthetic unavailable') }); await page.goto('/cash')
   const trend = page.getByRole('region', { name: '月度余额与收支趋势' })

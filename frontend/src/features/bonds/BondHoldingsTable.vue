@@ -5,7 +5,7 @@ import MetricCell from '../read/MetricCell.vue'
 import { amount, fixedDecimal, isExactZero, reason } from '../read/format'
 
 defineProps<{ rows: readonly Holding[] }>()
-defineEmits<{ edit: [id: string]; archive: [id: string]; closePosition: [id: string] }>()
+defineEmits<{ edit: [id: string]; archive: [id: string]; closePosition: [id: string]; reducePosition: [id: string] }>()
 const expanded = ref(new Set<string>())
 function money(value: string | null | undefined) {
   return value == null ? '未提供' : fixedDecimal(value, 2).replace(/\B(?=(\d{3})+\.)/g, ',')
@@ -45,7 +45,11 @@ function toggle(id: string) {
             </dl>
             <div class="table-row-actions"><button v-if="!row.archived" type="button" @click="$emit('edit', row.holding_id)">修改</button><span v-else>已归档</span>
               <button v-if="!row.archived && isExactZero(row.face_amount) && isExactZero(row.total_cost)" type="button" @click="$emit('archive', row.holding_id)">归档</button>
-              <button v-else-if="!row.archived && row.face_amount !== null && !isExactZero(row.face_amount)" type="button" @click="$emit('closePosition', row.holding_id)">清仓并删除</button></div>
+              <template v-else-if="!row.archived && row.face_amount !== null && !isExactZero(row.face_amount)">
+                <button type="button" @click="$emit('reducePosition', row.holding_id)">减仓</button>
+                <button type="button" @click="$emit('closePosition', row.holding_id)">清仓并删除</button>
+              </template>
+            </div>
           </td></tr>
         </template>
       </tbody>

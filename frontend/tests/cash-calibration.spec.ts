@@ -3,6 +3,29 @@ import { installReads } from './read-support'
 
 const context={schema_version:'cash-calibration-context-v1',data_generation:4,data:{today:'2026-11-09',last_calibration_date:'2026-11-01',salary_day:15,salary_in_balance:null,salary_balance_month:null,cash_positions:[{position_id:'synthetic-account',revision_id:'synthetic-revision',cash_kind:'INVESTMENT',storage_label:'合成校对账户',as_of_date:'2026-11-01',amount:{value:'100',unit:'CNY',scale:2}}]}}
 
+test('mobile backdrop submits a complete calibration once and closes after acknowledgement', async ({ page }) => {
+ await page.setViewportSize({width:390,height:844})
+ await installReads(page,{'/api/v1/cash/calibration-context/':context})
+ let posts=0
+ await page.route('**/api/v1/cash/calibration/', async route => {
+  posts++
+  expect(route.request().postDataJSON().accounts[0].amount.value).toBe('123.45')
+  await route.fulfill({status:201,json:{schema_version:'cash-calibration-v1',data_generation:5,
+   data:{confirmation_id:'synthetic-calibration',as_of_date:'2026-11-09',salary_in_balance:false}}})
+ })
+ await page.goto('/cash')
+ await page.getByRole('button',{name:'余额校对',exact:true}).click()
+ const dialog=page.getByRole('dialog',{name:'余额校对'})
+ await dialog.locator('[data-account-amount]').fill('123.45')
+ await page.mouse.click(8,100)
+ await expect(dialog.getByRole('status')).toContainText('当前输入已保留')
+ expect(posts).toBe(0)
+ await dialog.locator('[data-salary-status="not-arrived"]').check()
+ await page.mouse.click(8,100)
+ await expect(dialog).toHaveCount(0)
+ expect(posts).toBe(1)
+})
+
 test('cash calibration isolates keyboard focus and safely returns to its entry at mobile width',async({page})=>{
  await page.setViewportSize({width:390,height:844})
  await installReads(page,{'/api/v1/cash/calibration-context/':context});await page.goto('/cash')
