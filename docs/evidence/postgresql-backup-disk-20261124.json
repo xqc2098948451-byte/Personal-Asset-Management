@@ -1,0 +1,32 @@
+{
+  "source_commit": "845ff85d051a27b0716b8140382ca65288181155",
+  "prior_daily_refusal": {
+    "at": "2026-11-24T09:40:46.345975+08:00",
+    "category": "TRIAL_PRIVATE_WRITE_PEAK_CAPACITY",
+    "phase": "CREATE_SPLIT_BACKUP",
+    "failed_builds": 2,
+    "restore_records": 0,
+    "previous_encrypted_recovery": "VERIFIED"
+  },
+  "backup_role_wave": {
+    "plan_sha256": "db7a21ad95a49b6ed219b1dd80933690e3942362206c8b639fef43f8118fbd81",
+    "staged_sha256": "77e83a8a9fa6f013c82d2f41731afaaf9150e37835d701dda7bf6d88d95931d6",
+    "record": "00048-d1fee4e0115cf5594138191b5680d8eef4fb45163b9830986fa2c1a641b218c5.json.xz",
+    "activated": ["backup", "backup_dependency", "backup_finish", "monitor"],
+    "preflight": "PASS",
+    "https": "alive"
+  },
+  "independent_guard": {
+    "plan_sha256": "ff4fba8d71af979b9b20b46804417b6ec3dd15821b8f938037d2d755e85c4c16",
+    "manifest_sha256": "cd150a19cb54ba9292ef06f0bdf64a282b21bf774f59be610590b5535b361234",
+    "rebound_units": ["pam-storage-guard.service", "pam-web.service", "pam-scheduler.service"],
+    "observed_at": "2026-11-24T10:04:26.385175+08:00",
+    "natural_observation": "WITHIN_BUDGET",
+    "separately_accounted_backup_bytes": 5693695124,
+    "business_private_bytes": 6732361506,
+    "business_private_limit_bytes": 15032385536,
+    "physical_free_bytes": 17991278592,
+    "minimum_physical_free_bytes": 10737418240
+  },
+  "native_daily_retry_requested_at": "2026-11-24T10:04:48+08:00"
+}

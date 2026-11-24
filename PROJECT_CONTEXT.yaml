@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 103,
-      "summary": "PostgreSQL 备份按实盘余量预留，业务沿用 14 GiB 配额。",
+      "revision": 104,
+      "summary": "PostgreSQL 备份磁盘核算已发布，独立守卫自然轮次通过。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -574,9 +574,9 @@
     "fingerprints_lf_sha256": {
       "backend": "01ebb3eda498d5e4b7432e470048ac6ea64f0c332b61994c6619b6c05b0bb1f8",
       "frontend": "b259c3b1138000fc7d53912ff85a297b45710bab6d894f7b8fd157e59681421f",
-      "tooling": "d5102ec699895aa2c6fb551ff0a9903bd444f0535f361b7fddca78fad72e39b8",
+      "tooling": "0107da1ed144d244f409379415c0ae2507fd1b4b0727ade610af05582289f03a",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "10989170edaba9423d5923c642704baaf1c56d8ee948b705360651836faff157"
+      "references": "b426b41fee912f9ff85de9cae9cd29ddfb9a87c1cacdd4dfabf178dd3161dba3"
     }
   }
 }
