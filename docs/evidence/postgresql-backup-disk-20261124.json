@@ -28,5 +28,20 @@
     "physical_free_bytes": 17991278592,
     "minimum_physical_free_bytes": 10737418240
   },
-  "native_daily_retry_requested_at": "2026-11-24T10:04:48+08:00"
+  "native_daily_retry_requested_at": "2026-11-24T10:04:48+08:00",
+  "native_daily_result": {
+    "snapshot_at": "2026-11-24T10:20:43.166297+08:00",
+    "encrypted_packages_ready": 2,
+    "application_timeout_at": "2026-11-24T11:06:12.916300+08:00",
+    "continuation_requested_at": "2026-11-24T11:09:24+08:00",
+    "continuation_application_timeout_at": "2026-11-24T12:10:58.118199+08:00",
+    "personal_isolated_restore_at": "2026-11-24T11:53:19.440394+08:00",
+    "combined_isolated_restore_at": "2026-11-24T12:07:36.424113+08:00",
+    "personal_isolated_restore": "PASS",
+    "combined_isolated_restore": "PASS",
+    "restore_input": "PLAINTEXT_NATIVE_PACKAGE",
+    "duplicate_packages": 0,
+    "current_pointer_published": false,
+    "daily_receipt_published": false
+  }
 }
