@@ -13,15 +13,20 @@ const invitation = shape({
 })
 export type ManagedAccount = Decoded<typeof account>
 export type AccountInvitation = Decoded<typeof invitation>
+export type AccountFilters = { query: string; status: ManagedAccount['status'] | '' }
 
 export function tokenFromHash(hash: string): string | null {
   const token = hash.slice('#token='.length)
   return hash.startsWith('#token=') && tokenPattern.test(token) ? token : null
 }
 
-export async function listAccounts(after: number | null) {
-  const path = after === null ? endpoint : `${endpoint}?after=${after}`
-  return page(await api.request(path))
+export async function listAccounts(after: number | null, filters: AccountFilters) {
+  const params = new URLSearchParams()
+  if (filters.query) params.set('q', filters.query)
+  if (filters.status) params.set('status', filters.status)
+  if (after !== null) params.set('after', String(after))
+  const query = params.toString()
+  return page(await api.request(query ? `${endpoint}?${query}` : endpoint))
 }
 
 export async function issueAccount(username: string) {

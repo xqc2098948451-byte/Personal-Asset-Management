@@ -6,6 +6,10 @@
 
 正式版管理员的监控地址为 `/admin/system`。打开旧 `/settings` 地址时，管理员也进入该页面，普通账号返回资产总览。2026-11-25 用户验收后已使用现有公网 HTTPS 地址发布。 [正式公网切换回执](../evidence/formal-public-cutover-20261125.json)
 
+## 账号页优化候选
+
+账号列表按用户名片段和状态在服务器筛选，分页沿用账号编号顺序。查询只读取账号编号、用户名和状态。重新签发和停用集中在每个账号的管理窗口，提交前提示链接或会话失效。开通和重新签发后，链接只在当次窗口内提供，并可复制。管理员角色、授权检查、账户归属和现有停用规则沿用已验收的正式边界。
+
 ## 初始化候选库
 
 1. 在独立 PostgreSQL 实例准备空库 `pam_formal_*`、独立持库角色及受限应用角色。所有角色同样使用 `pam_formal_*` 前缀。应用使用环回地址连接。配置 `DJANGO_SETTINGS_MODULE=pam.config.formal` 和 `PAM_ENVIRONMENT=formal`。通过本机受控渠道注入 `PAM_SECRET_KEY`、`PAM_PG_CAPABILITY_KEY`、`PAM_FORMAL_ORIGIN`、`PAM_FORMAL_PG_DATABASE`、`PAM_FORMAL_PG_USER`、`PAM_FORMAL_PG_PASSWORD` 和所选 `PAM_FORMAL_PG_PORT`。候选及试运行使用不同密钥和地址配置。

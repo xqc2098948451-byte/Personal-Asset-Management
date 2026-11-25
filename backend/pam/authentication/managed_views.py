@@ -51,11 +51,16 @@ def accounts(request):
         if rejected is not None:
             rejected['Allow'] = 'GET, POST'
             return rejected
-        after = request.GET.get('after', '0')
-        if (set(request.GET) - {'after'} or len(request.GET.getlist('after')) > 1
-                or not re.fullmatch(r'[0-9]{1,19}', after) or int(after) >= 2**63):
+        if set(request.GET) - {'after', 'q', 'status'} or any(len(values) != 1 for _, values in request.GET.lists()):
             raise managed.AccountRejected('INVALID_REQUEST')
-        return JsonResponse(managed.list_accounts(request.user, int(after)))
+        after = request.GET.get('after', '0')
+        query = request.GET.get('q', '')
+        status = request.GET.get('status', '')
+        if (not re.fullmatch(r'[0-9]{1,19}', after) or int(after) >= 2**63
+                or not re.fullmatch(r'[A-Za-z0-9._-]{0,150}', query)
+                or status not in ('', 'PENDING', 'ACTIVE', 'DISABLED')):
+            raise managed.AccountRejected('INVALID_REQUEST')
+        return JsonResponse(managed.list_accounts(request.user, int(after), query=query.lower(), status=status))
     except (managed.AccountRejected, DatabaseError, PersistenceError) as exc:
         return _failure(request, exc)
 

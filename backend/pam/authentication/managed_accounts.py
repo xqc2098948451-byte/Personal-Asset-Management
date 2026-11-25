@@ -68,14 +68,19 @@ def account_view(account):
     return {'id': account.user_id, 'username': account.user.username, 'status': account.state}
 
 
-def list_accounts(actor, after):
+def list_accounts(actor, after, *, query='', status=''):
     from pam.managed_accounts.models import ManagedAccount
 
     administrator(actor)
-    rows = list(ManagedAccount.objects.filter(role=INVESTOR, user_id__gt=after)
-                .select_related('user').order_by('user_id')[:51])
-    return {'accounts': [account_view(row) for row in rows[:50]],
-            'next_after': rows[49].user_id if len(rows) == 51 else None}
+    accounts = ManagedAccount.objects.filter(role=INVESTOR, user_id__gt=after)
+    if query:
+        accounts = accounts.filter(user__username__contains=query)
+    if status:
+        accounts = accounts.filter(state=status)
+    rows = list(accounts.order_by('user_id').values_list('user_id', 'user__username', 'state')[:51])
+    return {'accounts': [{'id': identity, 'username': username, 'status': state}
+                         for identity, username, state in rows[:50]],
+            'next_after': rows[49][0] if len(rows) == 51 else None}
 
 
 def _audit(account, action, actor=None):

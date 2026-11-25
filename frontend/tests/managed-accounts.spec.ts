@@ -23,6 +23,7 @@ test('an account administrator lands in account management and issues, reissues 
     return route.fulfill({ json: { authenticated: true } })
   })
   const account = { id: 15, username: '5550100', status: 'PENDING' }
+  let reissues = 0
   await page.route('**/api/v1/admin/accounts/**', async route => {
     const request = route.request()
     const url = new URL(request.url())
@@ -39,6 +40,7 @@ test('an account administrator lands in account management and issues, reissues 
       return route.fulfill({ status: 201, json: { account, token: firstToken, expires_at: expiresAt } })
     }
     if (url.pathname === `${accountPath}15/reissue/`) {
+      reissues++
       return route.fulfill({ json: { account, token: secondToken, expires_at: expiresAt } })
     }
     expect(url.pathname).toBe(`${accountPath}15/disable/`)
@@ -52,23 +54,68 @@ test('an account administrator lands in account management and issues, reissues 
   await expect(page).toHaveURL(/\/admin\/accounts$/)
   await expect(page.getByRole('navigation').getByRole('link', { name: '债券' })).toHaveCount(0)
   await expect(page.getByRole('row', { name: /sample-user.*已激活/ })).toBeVisible()
-  await page.getByLabel('用户名').fill(account.username)
-  await page.getByRole('button', { name: '开通账号' }).click()
-  const link = page.getByLabel('激活链接', { exact: true })
+  await page.getByRole('button', { name: '开通账号', exact: true }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('用户名', { exact: true }).fill(account.username)
+  await dialog.getByRole('button', { name: '签发激活链接' }).click()
+  const link = dialog.getByLabel('激活链接', { exact: true })
   await expect(link).toHaveValue(`${baseURL}/activate#token=${firstToken}`)
+  await dialog.getByRole('button', { name: '完成', exact: true }).click()
+  await expect(link).toHaveCount(0)
   await page.getByRole('button', { name: '载入更多' }).click()
   const row = page.getByRole('row', { name: /5550100/ })
   await expect(row).toHaveCount(1)
-  await row.getByRole('button', { name: '重新签发' }).click()
+  await row.getByRole('button', { name: `管理 ${account.username}` }).click()
+  await dialog.getByRole('button', { name: '重新签发', exact: true }).click()
+  await expect(dialog).toContainText('原激活链接立即失效')
+  await expect(dialog.getByRole('button', { name: '返回', exact: true })).toBeFocused()
+  expect(reissues).toBe(0)
+  await dialog.getByRole('button', { name: '确认签发' }).click()
   await expect(link).toHaveValue(`${baseURL}/activate#token=${secondToken}`)
   await expect(link).toBeFocused()
-  await row.getByRole('button', { name: '停用', exact: true }).click()
-  await row.getByRole('button', { name: '确认停用' }).click()
+  await dialog.getByRole('button', { name: '完成', exact: true }).click()
+  await row.getByRole('button', { name: `管理 ${account.username}` }).click()
+  await dialog.getByRole('button', { name: '停用账号', exact: true }).click()
+  await expect(dialog).toContainText('现有会话失效')
+  await dialog.getByRole('button', { name: '确认停用' }).click()
   await expect(row).toContainText('已停用')
   await expect(row.getByRole('button')).toHaveCount(0)
   await expect(link).toHaveCount(0)
+  await expect(page.getByLabel('搜索用户名')).toBeFocused()
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
   expect(assetRequests).toEqual([])
+})
+
+test('account search and status apply before pagination and fit on a narrow display', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 })
+  await installReads(page)
+  await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true, role: 'ACCOUNT_ADMIN', account_id: 3 } }))
+  const queries: Record<string, string>[] = []
+  await page.route('**/api/v1/admin/accounts/**', route => {
+    const params = Object.fromEntries(new URL(route.request().url()).searchParams)
+    queries.push(params)
+    const accounts = params.q === 'team' ? [{ id: params.after ? 98 : 75,
+      username: params.after ? 'team-two' : 'team-one', status: 'PENDING' }]
+      : [{ id: 15, username: 'existing-user', status: 'ACTIVE' }]
+    return route.fulfill({ json: { accounts, next_after: params.q === 'team' && !params.after ? 75 : null } })
+  })
+  await page.goto('/admin/accounts')
+  await expect(page.getByRole('row', { name: /existing-user/ })).toBeVisible()
+  await page.getByLabel('搜索用户名').fill('team')
+  await page.getByLabel('账号状态').selectOption('PENDING')
+  await page.getByRole('button', { name: '查询', exact: true }).click()
+  await expect(page.getByRole('row', { name: /team-one.*待激活/ })).toBeVisible()
+  await expect(page.getByRole('row', { name: /existing-user/ })).toHaveCount(0)
+  await page.getByRole('button', { name: '载入更多' }).click()
+  await expect(page.getByRole('row', { name: /team-two.*待激活/ })).toBeVisible()
+  expect(queries).toEqual([{}, { q: 'team', status: 'PENDING' }, { q: 'team', status: 'PENDING', after: '75' }])
+  await assertViewport(page, 375, 740)
+  await page.getByRole('button', { name: '管理 team-two' }).click()
+  const dialog = page.getByRole('dialog', { name: 'team-two' })
+  await expect(dialog.getByRole('button', { name: '停用账号' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '管理 team-two' })).toBeFocused()
 })
 
 test('an investor opening admin accounts returns to the investor workspace', async ({ page }) => {

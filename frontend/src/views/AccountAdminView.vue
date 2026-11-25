@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import type { Ref } from 'vue'
 import { ApiError } from '../api/client'
 import { disableAccount, issueAccount, listAccounts, reissueAccount } from '../features/managed-accounts/contracts'
-import type { AccountInvitation, ManagedAccount } from '../features/managed-accounts/contracts'
+import type { AccountFilters, AccountInvitation, ManagedAccount } from '../features/managed-accounts/contracts'
 import { when } from '../features/settings/format'
 
 const labels = { PENDING: '待激活', ACTIVE: '已激活', DISABLED: '已停用' }
@@ -16,16 +17,26 @@ const accountErrors: Record<string, string> = {
 }
 const username = ref('')
 const accounts = ref<ManagedAccount[]>([])
+const defaultFilters: AccountFilters = { query: '', status: '' }
+const draftFilters = ref({ ...defaultFilters })
+const filters = ref(defaultFilters)
 const loaded = ref(false)
 const nextAfter = ref<number | null>(null)
 const busy = ref(false)
-const error = ref('')
+const listError = ref('')
+const operationError = ref('')
 const notice = ref('')
 const invite = ref<AccountInvitation | null>(null)
-const pendingDisable = ref<number | null>(null)
+const selected = ref<ManagedAccount | null>(null)
+const confirmation = ref<'reissue' | 'disable' | null>(null)
+const dialog = ref<HTMLDialogElement | null>(null)
+const accountSearch = ref<HTMLInputElement | null>(null)
+const usernameInput = ref<HTMLInputElement | null>(null)
 const linkInput = ref<HTMLInputElement | null>(null)
+const safeAction = ref<HTMLButtonElement | null>(null)
 const copyStatus = ref('')
 let disposed = false
+const hasFilters = computed(() => Boolean(filters.value.query || filters.value.status))
 const activationLink = computed(() => invite.value
   ? new URL(`/activate#token=${invite.value.token}`, window.location.origin).href : '')
 
@@ -35,12 +46,42 @@ function updateAccounts(rows: ManagedAccount[]) {
   accounts.value = [...merged.values()].sort((a, b) => a.id - b.id)
 }
 
-function clearInvite() {
-  invite.value = null
-  copyStatus.value = ''
+function updateAccount(row: ManagedAccount) {
+  const { query, status } = filters.value
+  if ((!query || row.username.toLowerCase().includes(query)) && (!status || status === row.status)) {
+    updateAccounts([row])
+  } else {
+    accounts.value = accounts.value.filter(account => account.id !== row.id)
+  }
 }
 
-async function run(action: () => Promise<void>, failure: string) {
+function resetDialog() {
+  if (dialog.value?.open) return
+  username.value = copyStatus.value = operationError.value = ''
+  invite.value = selected.value = confirmation.value = null
+}
+
+async function showDialog(account: ManagedAccount | null) {
+  if (busy.value || dialog.value?.open) return
+  resetDialog()
+  selected.value = account
+  await nextTick()
+  dialog.value?.showModal()
+  if (account) safeAction.value?.focus()
+  else usernameInput.value?.focus()
+}
+
+function closeDialog() {
+  if (!busy.value) dialog.value?.close()
+}
+
+function dismissBackdrop(event: MouseEvent) {
+  const bounds = dialog.value?.getBoundingClientRect()
+  if (bounds && (event.clientX < bounds.left || event.clientX > bounds.right
+    || event.clientY < bounds.top || event.clientY > bounds.bottom)) closeDialog()
+}
+
+async function run(action: () => Promise<void>, error: Ref<string>, failure: string) {
   if (busy.value) return
   busy.value = true
   error.value = notice.value = ''
@@ -53,49 +94,70 @@ async function run(action: () => Promise<void>, failure: string) {
   }
 }
 
-function loadAccounts(after: number | null = null) {
+function loadAccounts(after: number | null = null, target = filters.value) {
   return run(async () => {
-    const page = await listAccounts(after)
+    const page = await listAccounts(after, target)
     if (disposed) return
-    if (after === null) accounts.value = page.accounts
-    else updateAccounts(page.accounts)
+    if (after === null) {
+      filters.value = target
+      accounts.value = page.accounts
+    } else updateAccounts(page.accounts)
     nextAfter.value = page.next_after
     loaded.value = true
-  }, '账号列表读取失败，请重试。')
+  }, listError, '账号列表读取失败，请重试。')
+}
+
+function searchAccounts() {
+  const query = draftFilters.value.query.trim().toLowerCase()
+  if (!/^[a-z0-9._-]{0,150}$/.test(query)) {
+    listError.value = '搜索支持英文字母、数字、点、下划线和连字符。'
+    return
+  }
+  void loadAccounts(null, { ...draftFilters.value, query })
 }
 
 async function showInvitation(issue: () => Promise<AccountInvitation>) {
-  clearInvite()
   const result = await issue()
   if (disposed) return
-  updateAccounts([result.account])
+  updateAccount(result.account)
   invite.value = result
   await nextTick()
   linkInput.value?.focus()
 }
 
 function openAccount() {
-  const entered = username.value
+  const entered = username.value.trim()
   if (!entered) return
-  return run(async () => {
-    await showInvitation(() => issueAccount(entered))
-    username.value = ''
-  }, '开通结果暂时无法确认。请刷新列表并核对后重试。')
+  return run(() => showInvitation(() => issueAccount(entered)), operationError,
+    '开通结果暂时无法确认。请刷新列表并核对后重试。')
 }
 
-function reissue(id: number) {
-  return run(() => showInvitation(() => reissueAccount(id)), '签发结果暂时无法确认。请刷新列表并核对后重试。')
+async function confirm(operation: 'reissue' | 'disable' | null) {
+  operationError.value = ''
+  confirmation.value = operation
+  await nextTick()
+  safeAction.value?.focus()
 }
 
-function disable(id: number) {
-  pendingDisable.value = null
-  return run(async () => {
-    if (invite.value?.account.id === id) clearInvite()
+async function performOperation() {
+  const id = selected.value?.id
+  if (!id) return
+  if (confirmation.value === 'reissue') {
+    return run(() => showInvitation(() => reissueAccount(id)), operationError,
+      '签发结果暂时无法确认。请刷新列表并核对后重试。')
+  }
+  if (confirmation.value !== 'disable') return
+  await run(async () => {
     const account = await disableAccount(id)
     if (disposed) return
-    updateAccounts([account])
+    updateAccount(account)
     notice.value = `账号 ${account.username} 已停用。`
-  }, '停用结果暂时无法确认。请刷新列表并核对后重试。')
+  }, operationError, '停用结果暂时无法确认。请刷新列表并核对后重试。')
+  if (notice.value) {
+    closeDialog()
+    await nextTick()
+    accountSearch.value?.focus()
+  }
 }
 
 async function copyLink() {
@@ -112,98 +174,136 @@ async function copyLink() {
 }
 
 onMounted(() => { void loadAccounts() })
-onBeforeUnmount(() => { disposed = true; clearInvite() })
+onBeforeUnmount(() => { disposed = true; invite.value = null })
 </script>
 
 <template>
   <div class="account-admin">
-    <h1>账号管理</h1>
-    <section class="common-card" aria-labelledby="open-account-title">
-      <h2 id="open-account-title">开通新账号</h2>
-      <form class="open-account" @submit.prevent="openAccount">
-        <label for="managed-username">用户名
-          <input id="managed-username" v-model="username" type="text" name="username" maxlength="150"
-            autocapitalize="none" autocomplete="off" spellcheck="false" required :disabled="busy" />
-        </label>
-        <button class="action-primary" type="submit" :disabled="busy">开通账号</button>
-      </form>
-      <div v-if="invite" class="invitation">
-        <label for="activation-link">激活链接</label>
-        <p>请将链接私下交给 {{ invite.account.username }}。链接仅在本次操作后显示，可使用一次。</p>
-        <p>有效期至 <time :datetime="invite.expires_at">{{ when(invite.expires_at) }}</time>。</p>
-        <input id="activation-link" ref="linkInput" :value="activationLink" type="text" readonly autocomplete="off" />
-        <div class="actions">
-          <button type="button" @click="copyLink">复制链接</button>
-          <button type="button" @click="clearInvite">隐藏链接</button>
-        </div>
-        <p v-if="copyStatus" role="status">{{ copyStatus }}</p>
-      </div>
-    </section>
-    <p v-if="error" role="alert" class="error-message">{{ error }}</p>
-    <p v-if="notice" role="status">{{ notice }}</p>
-    <section class="common-card" aria-labelledby="account-list-title">
-      <div class="list-heading">
-        <h2 id="account-list-title">已开通账号</h2>
+    <header class="page-heading">
+      <h1>账号管理</h1>
+      <button type="button" class="action-primary" aria-haspopup="dialog" :disabled="busy" @click="showDialog(null)">开通账号</button>
+    </header>
+    <section class="account-list" aria-label="投资账号列表">
+      <form class="list-tools" aria-label="筛选投资账号" @submit.prevent="searchAccounts">
+        <input ref="accountSearch" v-model="draftFilters.query" type="search" aria-label="搜索用户名" placeholder="搜索用户名"
+          maxlength="150" autocomplete="off" :disabled="busy" />
+        <select v-model="draftFilters.status" aria-label="账号状态" :disabled="busy">
+          <option value="">全部状态</option>
+          <option v-for="(label, status) in labels" :key="status" :value="status">{{ label }}</option>
+        </select>
+        <button type="submit" :disabled="busy">查询</button>
         <button type="button" :disabled="busy" @click="loadAccounts()">刷新列表</button>
-      </div>
+      </form>
+      <p v-if="listError" role="alert" class="error-message">{{ listError }}</p>
+      <p v-if="notice" role="status" class="status-note">{{ notice }}</p>
       <p v-if="busy && !loaded" role="status">正在读取账号…</p>
-      <p v-else-if="loaded && !accounts.length" class="empty-list">暂无账号。</p>
-      <div v-if="accounts.length" class="table-scroll">
-        <table>
-          <thead><tr><th scope="col">用户名</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
-          <tbody>
-            <tr v-for="account in accounts" :key="account.id">
-              <th scope="row">{{ account.username }}</th>
-              <td><span class="status-badge" :data-state="account.status">{{ labels[account.status] }}</span></td>
-              <td>
-                <template v-if="pendingDisable === account.id">
-                  <p class="disable-explanation">停用将阻止该账号登录并撤销现有会话。</p>
-                  <div class="actions">
-                    <button class="danger-action" type="button" :disabled="busy" @click="disable(account.id)">确认停用</button>
-                    <button type="button" @click="pendingDisable = null">取消</button>
-                  </div>
-                </template>
-                <div v-else class="actions">
-                  <button v-if="account.status === 'PENDING'" type="button" :disabled="busy" @click="reissue(account.id)">重新签发</button>
-                  <button v-if="account.status !== 'DISABLED'" type="button" :disabled="busy" @click="pendingDisable = account.id">停用</button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <p v-else-if="loaded && !accounts.length" class="status-note">{{ hasFilters ? '没有匹配的账号。' : '暂无投资账号。' }}</p>
+      <table v-if="accounts.length">
+        <thead><tr><th scope="col">用户名</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+        <tbody>
+          <tr v-for="account in accounts" :key="account.id">
+            <th scope="row">{{ account.username }}</th>
+            <td><span class="status-badge" :data-state="account.status">{{ labels[account.status] }}</span></td>
+            <td>
+              <button v-if="account.status !== 'DISABLED'" type="button" :aria-label="`管理 ${account.username}`"
+                aria-haspopup="dialog" :disabled="busy" @click="showDialog(account)">管理</button>
+              <span v-else class="status-note">—</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
       <button v-if="nextAfter !== null" class="load-more" type="button" :disabled="busy" @click="loadAccounts(nextAfter)">载入更多</button>
     </section>
+    <dialog ref="dialog" aria-labelledby="account-dialog-title" @close="resetDialog"
+      @cancel="busy && $event.preventDefault()" @click.self="dismissBackdrop">
+      <template v-if="invite">
+        <h2 id="account-dialog-title">激活链接已签发</h2>
+        <p>请私下交给 <strong>{{ invite.account.username }}</strong>。关闭后无法再次查看这条链接。</p>
+        <label for="activation-link">激活链接
+          <input id="activation-link" ref="linkInput" :value="activationLink" type="text" readonly autocomplete="off" />
+        </label>
+        <p>仅可使用一次，有效期至 <time :datetime="invite.expires_at">{{ when(invite.expires_at) }}</time>。</p>
+        <p v-if="copyStatus" role="status">{{ copyStatus }}</p>
+        <div class="actions">
+          <button type="button" class="action-primary" @click="copyLink">复制链接</button>
+          <button type="button" @click="closeDialog">完成</button>
+        </div>
+      </template>
+      <template v-else-if="selected">
+        <h2 id="account-dialog-title">{{ selected.username }}</h2>
+        <span class="status-badge" :data-state="selected.status">{{ labels[selected.status] }}</span>
+        <p v-if="confirmation === 'reissue'">重新签发后，原激活链接立即失效。</p>
+        <p v-if="confirmation === 'disable'">停用后，该账号无法登录，现有会话失效。历史数据会保留。</p>
+        <p v-if="operationError" role="alert" class="error-message">{{ operationError }}</p>
+        <div class="actions" v-if="confirmation">
+          <button ref="safeAction" type="button" :disabled="busy" @click="confirm(null)">返回</button>
+          <button type="button" :class="confirmation === 'disable' ? 'danger-action' : 'action-primary'"
+            :disabled="busy" @click="performOperation">
+            {{ busy ? '正在处理…' : confirmation === 'disable' ? '确认停用' : '确认签发' }}
+          </button>
+        </div>
+        <div class="actions" v-else>
+          <button v-if="selected.status === 'PENDING'" type="button" @click="confirm('reissue')">重新签发</button>
+          <button class="danger-action" type="button" @click="confirm('disable')">停用账号</button>
+          <button ref="safeAction" type="button" @click="closeDialog">取消</button>
+        </div>
+      </template>
+      <form v-else class="open-account" @submit.prevent="openAccount">
+        <h2 id="account-dialog-title">开通投资账号</h2>
+        <label for="managed-username">用户名
+          <input id="managed-username" ref="usernameInput" v-model="username" type="text" name="username" maxlength="150"
+            autocapitalize="none" autocomplete="off" spellcheck="false" required :disabled="busy" />
+        </label>
+        <p>用户通过激活链接自行设置密码。</p>
+        <p v-if="operationError" role="alert" class="error-message">{{ operationError }}</p>
+        <div class="actions">
+          <button type="button" :disabled="busy" @click="closeDialog">取消</button>
+          <button class="action-primary" type="submit" :disabled="busy || !username.trim()">
+            {{ busy ? '正在签发…' : '签发激活链接' }}
+          </button>
+        </div>
+      </form>
+    </dialog>
   </div>
 </template>
 
 <style scoped>
-.account-admin { display: grid; gap: 16px; width: min(100%, 860px); }
+.account-admin { display: grid; gap: 20px; width: min(100%, 960px); }
 h1, h2, p { margin: 0; }
-section { display: grid; gap: 14px; }
-.open-account, .actions, .list-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.open-account { align-items: end; }
-.open-account label { width: min(100%, 300px); }
-.list-heading { justify-content: space-between; }
-label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
-input { width: 100%; min-height: 36px; padding: 7px 9px; color: inherit; background: var(--pam-surface);
-  border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); font-size: 14px; }
+h1 { font-size: 24px; }
+h2 { font-size: 18px; overflow-wrap: anywhere; }
+.page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding-bottom: 16px; border-bottom: 1px solid var(--pam-border); }
+.account-list, .open-account { display: grid; gap: 12px; }
+.list-tools { display: grid; grid-template-columns: minmax(0, 320px) max-content max-content 1fr; gap: 8px; }
+.list-tools button:last-child { justify-self: end; }
+.actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+input, select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; color: inherit; background: var(--pam-surface);
+  border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); font: inherit; }
 .action-primary { background: var(--pam-accent); border-color: var(--pam-accent); color: white; }
 .action-primary:hover:not(:disabled) { background: var(--pam-link); color: white; }
-.invitation { display: grid; gap: 8px; border: 1px solid var(--pam-accent-border); padding: 12px;
-  border-radius: var(--pam-radius); background: var(--pam-accent-soft); }
-.invitation p, .empty-list, .disable-explanation { font-size: 13px; color: var(--pam-muted); overflow-wrap: anywhere; }
-.disable-explanation { margin-bottom: 6px; }
-.actions button, .list-heading button, .load-more { padding: 6px 9px; }
-.danger-action { color: var(--pam-danger); border-color: var(--pam-danger-border); }
-table { margin: 0; }
+.danger-action, .danger-action:hover:not(:disabled) { color: var(--pam-danger); border-color: var(--pam-danger-border); }
+.danger-action:hover:not(:disabled) { background: var(--pam-danger-soft); }
+table { margin: 0; width: 100%; }
 thead th, .status-badge, td button { white-space: nowrap; }
-tbody th { font-weight: 550; overflow-wrap: anywhere; }
+th:last-child, td:last-child { text-align: right; }
+tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.status-note, dialog p:not(.error-message) { font-size: 13px; color: var(--pam-muted); overflow-wrap: anywhere; }
 .status-badge[data-state="ACTIVE"] { background: var(--pam-success-soft); color: var(--pam-success); border-color: var(--pam-success-border); }
 .status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }
 .load-more { justify-self: start; }
+dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(16px, 4vw, 24px);
+  color: var(--pam-text); background: var(--pam-surface); border: 1px solid var(--pam-border);
+  border-radius: var(--pam-radius); box-shadow: var(--pam-shadow); }
+dialog[open] { display: grid; gap: 14px; }
+dialog::backdrop { background: rgb(24 29 27 / 38%); }
+dialog > .status-badge { justify-self: start; }
 @media (max-width: 650px) {
-  section { padding: 14px; }
-  th, td { padding-inline: 6px; }
+  .list-tools { grid-template-columns: minmax(0, 1fr) max-content max-content; }
+  .list-tools input { grid-column: 1 / -1; }
+  .list-tools button { padding-inline: 8px; }
+  th, td { padding-inline: 5px; }
+  td button { padding-inline: 8px; }
 }
 </style>

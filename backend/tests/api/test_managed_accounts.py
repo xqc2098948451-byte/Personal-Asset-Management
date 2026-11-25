@@ -110,6 +110,24 @@ def test_activation_expiry_csrf_and_reissue(managed):
     assert post(managed, f'{ACCOUNTS}{identity}/reissue/', {}).status_code == 409
 
 
+def test_account_search_combines_status_and_cursor_without_exposing_credentials(managed):
+    first = provision(managed, 'team-one')['account']
+    second = provision(managed, 'team-two')['account']
+    unrelated = provision(managed, 'different-user')['account']
+    post(managed, f"{ACCOUNTS}{first['id']}/disable/", {})
+
+    response = managed.get(ACCOUNTS, {'q': 'TEAM', 'status': 'PENDING', 'after': first['id']}, secure=True)
+    assert response.status_code == 200
+    assert response.json() == {'accounts': [second], 'next_after': None}
+    assert managed.get(ACCOUNTS, {'q': 'team', 'after': second['id']}, secure=True).json()['accounts'] == []
+    assert managed.get(ACCOUNTS, {'status': 'DISABLED'}, secure=True).json()['accounts'] == [
+        {**first, 'status': 'DISABLED'},
+    ]
+    assert managed.get(ACCOUNTS, {'after': second['id']}, secure=True).json()['accounts'] == [unrelated]
+    for invalid_query in ('status=UNKNOWN', 'q=team&q=other', 'q=%25', 'status=PENDING&status=ACTIVE'):
+        assert managed.get(f'{ACCOUNTS}?{invalid_query}', secure=True).status_code == 400
+
+
 def test_formal_credentials_do_not_use_one_global_account_bucket(managed, settings):
     from pam.authentication.models import LoginAttempt
 

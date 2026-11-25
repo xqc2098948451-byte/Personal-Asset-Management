@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 113,
-      "summary": "正式监控已上线，运维、发布和备份现场可读。",
+      "revision": 114,
+      "summary": "正式监控已上线，账号页加入跨页筛选与操作确认。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -265,8 +265,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 119,
-      "summary": "巡检实跑、历史密文已再取回D盘，例行日备待接入。",
+      "revision": 120,
+      "summary": "保持管理员权限，账号查询收窄字段，例行日备待接入。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -579,11 +579,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "211bd3f6b810d87eb871762414656b47b7c5c5c2037389a518f3476e2dd50a21",
-      "frontend": "beeda351ea70cbe95649824ceff0ba80ce2dab4fe9a9ec0b0f72176965dcd91c",
+      "backend": "18f8213a4d50bda4f3ccebe794a0a861ef29ef7f25dfd63307efa19bf62ed1d8",
+      "frontend": "e68a76de5cdc95ae902be56e7d07267beeaf6a0df983b3a5453cef239889439b",
       "tooling": "9fc3a46b9de54f0f0b89bdc548a9c91647c6e866146d257b721ae59e9e54f1eb",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "c21a9be3653caff5f3788e74a46110252b0b4aa7c472ac62abbe120fc3696eb0"
+      "references": "cd7a9ff2340cacf2f4cd2f4c1a9974b0d429f8266a0a9ff52983d7a0a7c7bc1d"
     }
   }
 }
