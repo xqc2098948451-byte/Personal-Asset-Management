@@ -1,0 +1,30 @@
+{
+  "scope": "formal-administrator-monitor-frontend",
+  "commit": "ab4a610f74e6b1336da5ab2119922d9d7f1a0df2",
+  "published_at": "2026-11-25T21:13:31.511187+08:00",
+  "archive_sha256": "c892a220fde94f157b07317760b1ae6c62798ab4ade7058d5f47acc8f3de2430",
+  "index_sha256": "f9475a64dac7c8e472b26918b00ed5693cb1c4b79a7cc6cccd51117ac0e0d745",
+  "previous_index_sha256": "d3ce2cb1b560f4b205607cf71d193ed638c947a7fc0fec0ec955390c76de0616",
+  "public_https_members_verified": 9,
+  "formal_services_active": true,
+  "public_liveness_passed": true,
+  "authenticated_admin_page": {
+    "checked_at": "2026-11-25T21:14:13+08:00",
+    "scheduling": "RUNNING",
+    "database": "READABLE",
+    "issue_drawer_opened": true,
+    "formal_account_refresh_last_success_at": "2026-11-25T21:13:57+08:00",
+    "external_collection_schedule_receipt_present": false,
+    "scheduled_backup_receipts_connected": false
+  },
+  "public_unauthenticated_monitor_http_status": {
+    "health": 403,
+    "settings": 403
+  },
+  "local_verification": {
+    "targeted_unit_tests": 164,
+    "browser_tests": 10,
+    "frontend_build_passed": true,
+    "investor_direct_access_redirected": true
+  }
+}
