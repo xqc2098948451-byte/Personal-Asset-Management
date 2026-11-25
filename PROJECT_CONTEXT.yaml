@@ -320,8 +320,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 68,
-      "summary": "日历补检规则及三波发布回执已登记。",
+      "revision": 69,
+      "summary": "入口归并，PR 去重已验，main 待回读。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -339,8 +339,8 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
-        "verification": "VERIFIED"
+        "deployment": "PARTIAL",
+        "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-24",
@@ -576,8 +576,8 @@
     "fingerprints_lf_sha256": {
       "backend": "189ae1f31843abb22ed3e3247d4b99085c03d2eef62e86a5fa8932d7833692b3",
       "frontend": "f3dd0b4e4dcd2893753a593ef76cfa8364e0d6444be56cc8601332a99318cc5e",
-      "tooling": "111d6939da6221fbfcd43427696701ebc99c8fa97893f1de03a950830afc64bc",
-      "rules": "f0f664db6bc790c1a1614754ac67c63c086132e263e484ab8747d13f8a3eb339",
+      "tooling": "cbadf05f365aa753cf19412ba288f24472ef5a8d706ac60c9fcb203531c664ed",
+      "rules": "6127415c1590fe98711693868527af44343275c6157faeeff25d6dcf77b50b8c",
       "references": "03b5e1217cb065bfe8af196f4eaa7710411f945c4e0256d0c827fbaec8d52ad9"
     }
   }
