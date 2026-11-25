@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 99,
-      "summary": "展示快照刷新仅在内容变化或校验失败时重写正文，减少重复读取和写入。",
+      "revision": 100,
+      "summary": "展示快照减少正文重复读写，已发布并回读实际快照。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -263,8 +263,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 111,
-      "summary": "日历读取端、服务与前端已发布，运行角色已核对。",
+      "revision": 112,
+      "summary": "停用 CI 展开副本改为同机压缩归档，隔离解包核验及服务回读通过。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -574,9 +574,9 @@
     "fingerprints_lf_sha256": {
       "backend": "189ae1f31843abb22ed3e3247d4b99085c03d2eef62e86a5fa8932d7833692b3",
       "frontend": "f3dd0b4e4dcd2893753a593ef76cfa8364e0d6444be56cc8601332a99318cc5e",
-      "tooling": "0ecdbc494c3771495a397fee1402860a5cfd2aa6528234fcffc6c3c94847b45a",
+      "tooling": "111d6939da6221fbfcd43427696701ebc99c8fa97893f1de03a950830afc64bc",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "17069b7720663035c35aadf86e35faea47d65cbc7f0d657dd95d736c8cba88ab"
+      "references": "1a064d87a29750c2aede4e608f219cd42bea8679ac246f83637e0d8fd9950512"
     }
   }
 }
