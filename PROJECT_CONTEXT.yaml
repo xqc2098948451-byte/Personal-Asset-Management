@@ -320,8 +320,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 70,
-      "summary": "入口归并与触发已验，Actions 升级待验。",
+      "revision": 71,
+      "summary": "入口归并与 Actions 升级已核验。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -339,16 +339,16 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "PARTIAL",
-        "verification": "PARTIAL"
+        "deployment": "DEPLOYED",
+        "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-24",
+        "as_of": "2026-11-25",
         "refs": [
+          "docs/DEVELOPMENT_STATUS.md",
           "docs/context/finance.yaml",
           "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/evidence/backup-market-archive-20261123.json"
+          "docs/evidence/asset-workspace-alignment-release-20261119.json"
         ]
       }
     }
@@ -578,7 +578,7 @@
       "frontend": "f3dd0b4e4dcd2893753a593ef76cfa8364e0d6444be56cc8601332a99318cc5e",
       "tooling": "56279f3eec417f47ff2cb70319c9d14106d668fd9de282505bafc19d5c92f1d3",
       "rules": "6127415c1590fe98711693868527af44343275c6157faeeff25d6dcf77b50b8c",
-      "references": "03b5e1217cb065bfe8af196f4eaa7710411f945c4e0256d0c827fbaec8d52ad9"
+      "references": "705cae9d53e44b395908c0e0ea9ca2e10f56d90599da2d59237d75f22add3652"
     }
   }
 }
