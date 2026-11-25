@@ -4,15 +4,15 @@ import { api } from '../api/client'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { useDisplaySnapshotReader } from '../features/read/display-snapshot'
-import { label } from '../features/read/format'
 import { useResource } from '../features/read/resource'
 import BackupStatus from '../features/settings/BackupStatus.vue'
 import CollectionTasks from '../features/settings/CollectionTasks.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
 import { adminHealthData, adminSettingsData, readSystem } from '../features/settings/contracts'
-import { operationalReason, present, when } from '../features/settings/format'
+import { when } from '../features/settings/format'
 import { collectionImpact, monitorEvidence, monitorLanes, type MonitorProblem } from '../features/settings/problem-first'
 import { todayProblems } from '../features/settings/today'
+import { accountRefresh, formalJobName, formalTaskRows } from '../features/settings/formal-task-catalog'
 
 const healthPath = '/api/v1/system/health/'
 const settingsPath = '/api/v1/system/settings/'
@@ -26,11 +26,11 @@ const currentHealth = computed(() => !health.error.value && display.current(heal
 const settingsCurrent = computed(() => !settings.error.value && display.current(settingsPath))
 const historical = computed(() => (!!healthData.value && !currentHealth.value) || (!!settingsData.value && !settingsCurrent.value))
 const busy = computed(() => health.busy.value || settings.busy.value)
-const taskLanes = computed(() => monitorLanes(healthData.value?.collectors))
+const taskList = computed(() => formalTaskRows(monitorLanes(healthData.value?.collectors), healthData.value?.collectors.jobs ?? []))
 const inspectedAt = computed(() => healthData.value?.scheduler.observed_at ?? health.receivedAt.value)
 const inspectionDay = computed(() => inspectedAt.value ? when(inspectedAt.value).slice(0, 10) : null)
-const jobVersions = computed(() => new Map(settingsData.value?.data_versions.job_config_versions.map(row => [row.job_key, row.version])))
-const jobName = (key: string) => key === 'formal-account-refresh' ? '账号估值与展示更新' : key
+const jobVersions = computed(() => new Map(settingsCurrent.value
+  ? settingsData.value?.data_versions.job_config_versions.map(row => [row.job_key, row.version]) : []))
 
 const schedulerState = computed(() => {
   const scheduler = currentHealth.value?.scheduler
@@ -62,6 +62,10 @@ const problems = computed(() => {
   if (!data) return rows
 
   const { database, scheduler, collectors } = data
+  const missingCollections = taskList.value.rows.filter(lane => lane.lane !== accountRefresh && taskList.value.unconnected.has(lane.lane)).length
+  if (missingCollections) add('collection-coverage', '资料待补', '正式采集回执待接入',
+    missingCollections + ' 项原采集任务尚无正式回执。')
+  add('backup', '资料待补', '例行备份回执待接入', '暂无法在监控页确认正式例行备份、恢复验证和独立副本。')
   if (database.status !== 'HEALTHY' || database.schema.status !== 'HEALTHY')
     add('database', '运行异常', '数据库需核对', '数据库读取或结构状态尚未通过核验。', {
       reason: database.reason ?? database.schema.reason, checkedAt: health.receivedAt.value,
@@ -71,7 +75,7 @@ const problems = computed(() => {
       '当前调度心跳或租约尚未通过核验。', { reason: scheduler.reason, checkedAt: scheduler.observed_at })
   for (const job of collectors.jobs) {
     if (!job.enabled || job.status !== 'FAILED') continue
-    add('job:' + job.job_id, '运行异常', jobName(job.job_key) + '运行失败', '该任务暂未完成本轮运行。', {
+    add('job:' + job.job_id, '运行异常', formalJobName(job.job_key) + '运行失败', '该任务暂未完成本轮运行。', {
       reason: job.error_category ?? job.reason, checkedAt: job.last_attempt_at,
       lastSuccess: job.last_success_at, technical: [job.job_key],
     })
@@ -105,72 +109,18 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000)
       :database-label="databaseLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summary"
       :stale-message="historical ? '部分状态待更新 · 上次记录仅供参考' : undefined"
       :problem-note="currentHealth ? '正式环境 · 最近读取 ' + when(health.receivedAt.value) : '当前运行状态待重新读取'"
-      formal refresh-button @recheck="refresh">
+      formal @recheck="refresh">
       <ResourceFeedback :busy="health.busy.value" :error="health.error.value" :has-value="!!healthData"
         :received-at="health.receivedAt.value" @retry="health.refresh" />
-    </MonitorOverview>
-
-    <CollectionTasks formal :lanes="taskLanes" :collectors="healthData?.collectors" :historical="!currentHealth"
-      :empty-label="currentHealth ? '正式环境尚无采集排期回执。' : '采集排期待核验。'" />
-    <p v-if="currentHealth?.market_refresh?.last_success_data_date" class="read-note">
-      最近已接纳行情数据日期 {{ currentHealth.market_refresh.last_success_data_date }}
-    </p>
-
-    <section class="system-section" aria-labelledby="admin-jobs-title">
-      <h2 id="admin-jobs-title">后台任务</h2>
-      <p v-if="!healthData?.collectors.jobs.length" class="read-note">
-        {{ currentHealth ? '当前没有已登记的后台任务。' : '后台任务待核验。' }}
-      </p>
-      <div v-else class="table-scroll" tabindex="0" aria-label="后台任务列表">
-        <table>
-          <thead><tr>
-            <th scope="col">任务</th><th scope="col">{{ currentHealth ? '最近状态' : '上次状态' }}</th>
-            <th scope="col">最近尝试（北京）</th><th scope="col">最近成功（北京）</th><th scope="col">配置版本</th>
-          </tr></thead>
-          <tbody>
-            <tr v-for="job in healthData.collectors.jobs" :key="job.job_id">
-              <th scope="row">{{ jobName(job.job_key) }}</th>
-              <td>{{ job.enabled ? label(job.status) : '已停用' }}
-                <small v-if="job.enabled && (job.error_category || job.reason)">{{ operationalReason(job.error_category ?? job.reason) }}</small>
-              </td>
-              <td>{{ job.last_attempt_at ? when(job.last_attempt_at).slice(0, 19) : '—' }}</td>
-              <td>{{ job.last_success_at ? when(job.last_success_at).slice(0, 19) : '—' }}</td>
-              <td>{{ present(jobVersions.get(job.job_key)) }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <BackupStatus formal />
-
-    <section class="system-section" aria-labelledby="admin-settings-title">
-      <h2 id="admin-settings-title">运行配置</h2>
       <ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
         :received-at="settings.receivedAt.value" @retry="settings.refresh" />
-      <dl v-if="settingsData || healthData" class="system-facts">
-        <div v-if="settingsData"><dt>系统数据代次</dt><dd>{{ present(settingsData.data_versions.system_data_generation) }}</dd></div>
-        <div v-if="settingsData"><dt>行情数据代次</dt><dd>{{ present(settingsData.data_versions.market_data_generation) }}</dd></div>
-        <div v-if="settingsData">
-          <dt>最近发布</dt><dd>{{ settingsData.software_release.release_ref ?? '未登记' }}</dd>
-          <dd v-if="settingsData.software_release.occurred_at">{{ when(settingsData.software_release.occurred_at) }}</dd>
-        </div>
-        <div v-if="healthData"><dt>数据库结构</dt><dd>{{ label(healthData.database.schema.status) }}</dd></div>
-        <div v-if="healthData"><dt>调度代次</dt><dd>{{ present(healthData.scheduler.generation) }}</dd></div>
-        <div v-if="healthData"><dt>租约到期</dt><dd>{{ when(healthData.scheduler.lease_expires_at) }}</dd></div>
-      </dl>
-    </section>
+    </MonitorOverview>
+    <CollectionTasks formal :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
+      :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth" />
+    <BackupStatus formal />
   </div>
 </template>
 
 <style scoped>
 .admin-monitor { display:block; width:100%; min-width:0; }
-.system-section { margin-top:18px; padding:18px 0 8px; border-top:1px solid var(--pam-border); min-width:0; }
-.system-section h2 { margin:0 0 14px; font-size:16px; font-weight:650; }
-.system-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 160px),1fr)); gap:12px; margin:0; }
-.system-facts div { padding:0 12px; border-left:1px solid var(--pam-border); min-width:0; }
-.system-facts dt, td small { color:var(--pam-muted); font-size:12px; }
-.system-facts dd { margin:4px 0 0; overflow-wrap:anywhere; }
-table { margin:0; min-width:510px; }
-td small { display:block; margin-top:3px; }
 </style>

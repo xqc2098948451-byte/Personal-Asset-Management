@@ -33,24 +33,19 @@ const restoreLabel = computed(() => {
 <template>
   <section class="backup-section" aria-labelledby="backup-title" data-backup>
     <h2 id="backup-title">数据备份</h2>
-    <p v-if="formal" class="read-note">正式例行备份与恢复回执尚未接入监控。</p>
-    <dl v-if="formal" class="backup-facts">
-      <div><dt>正式定时备份</dt><dd>待核验</dd></div>
-      <div><dt>最近例行恢复验证</dt><dd>待核验</dd></div>
-      <div><dt>本轮独立副本</dt><dd>待核验</dd></div>
-    </dl>
-    <dl v-else class="backup-facts">
+    <dl class="backup-facts">
       <div><dt>本机备份</dt>
         <dd>{{ backupLabel }}</dd>
         <dd class="note" v-if="backup">最近备份记录 {{ when(backup.finished_at ?? backup.started_at) }} · {{ backupResults[backup.status] }}</dd>
         <dd class="note" v-else-if="daily">最近检查 {{ when(inspection?.sampled_at) }}</dd>
+        <dd v-else-if="formal" class="note">尚无正式例行备份回执</dd>
       </div>
       <div><dt>本机恢复验证</dt>
         <dd>{{ restoreLabel }}</dd>
         <dd class="note" v-if="recovery">最近测试记录 {{ when(recovery.finished_at ?? recovery.started_at) }} · {{ restoreResults[recovery.status] }}</dd>
         <dd class="note" v-if="inspection?.backup?.last_encrypted_restore_at">最近加密恢复验证 {{ when(inspection.backup.last_encrypted_restore_at) }}</dd>
       </div>
-      <div><dt>独立副本</dt><dd>{{ backup?.independent_copy === 'NOT_DELIVERED' ? '尚未交付' : '尚无交付凭证' }}</dd>
+      <div><dt>独立副本</dt><dd>{{ backup?.independent_copy === 'NOT_DELIVERED' ? '尚未交付' : formal ? '待核实' : '尚无交付凭证' }}</dd>
         <dd class="note">本机以外保存的备份</dd>
       </div>
     </dl>

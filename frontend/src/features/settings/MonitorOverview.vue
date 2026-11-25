@@ -16,7 +16,6 @@ const props = defineProps<{
   summary: string
   staleMessage?: string
   staleTitle?: string
-  refreshButton?: boolean
   formal?: boolean
 }>()
 defineEmits<{ recheck: [] }>()
@@ -34,7 +33,6 @@ function dismissIssueBackdrop(event: MouseEvent) {
   <div class="monitor-dateline">
     <span>检查日 <time>{{ inspectionDay ?? '—' }}</time></span>
     <small v-if="staleMessage" role="status" data-snapshot-stale :title="staleTitle">{{ staleMessage }}</small>
-    <button v-if="refreshButton" type="button" :disabled="busy" @click="$emit('recheck')">刷新状态</button>
   </div>
   <section class="monitor-summary" data-monitor-summary aria-labelledby="monitor-overview-title">
     <h2 id="monitor-overview-title">运行概况与需处理事项</h2>

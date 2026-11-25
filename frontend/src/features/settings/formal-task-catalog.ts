@@ -1,0 +1,61 @@
+import type { Health } from './contracts'
+
+type Collectors = Pick<Health['collectors'], 'jobs' | 'lanes'>
+type Lane = NonNullable<Collectors['lanes']>[number]
+type Job = Collectors['jobs'][number]
+export type MonitorTaskRow = Lane & { job?: Job }
+
+export const accountRefresh = 'formal-account-refresh'
+export const formalJobName = (key: string) => key === accountRefresh ? '账号估值与展示更新' : key
+
+// Display-only reference for the original 28 rows. All receipts and timestamps
+// come from the current environment and are matched by exact task identity.
+const referenceTasks: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>[] = [
+  { lane: 'SP500', name: '标普500参考行情', frequency: 'INTRADAY', groups: [] },
+  { lane: 'NASDAQ100', name: '纳斯达克100参考行情', frequency: 'INTRADAY', groups: [] },
+  { lane: 'SGE_AU9999', name: '国内黄金参考行情', frequency: 'INTRADAY', groups: [] },
+  { lane: 'XAU_CFD', name: '国际黄金CFD参考行情', frequency: 'INTRADAY', groups: [] },
+  { lane: 'abc-bond', name: '农行报价与资料补齐', frequency: 'INTRADAY', groups: [] },
+  { lane: 'yield-curve', name: '收盘收益率曲线', frequency: 'DAILY', groups: [] },
+  { lane: 'calendar', name: '官方交易日历', frequency: 'INTRADAY', groups: [] },
+  { lane: accountRefresh, name: formalJobName(accountRefresh), frequency: 'INTRADAY', groups: [] },
+]
+for (const [group, name, scope] of [
+  ['SP500', '标普500', 'fund'], ['NASDAQ100', '纳指100', 'fund'],
+  ['DIVIDEND', '红利', 'dividend'], ['GOLD', '黄金', 'gold'],
+] as const) {
+  const key = (kind: string) => scope === 'fund' ? 'fund-' + kind + '-' + group : scope + '-' + kind
+  const groups = [group]
+  referenceTasks.push(
+    { lane: key('nav'), name: name + '基金净值', frequency: 'DAILY', groups },
+    { lane: key('announcements'), name: name + '申购状态、限额及公告', frequency: 'DAILY', groups },
+    { lane: key('metadata'), name: name + '基金基础资料', frequency: 'WEEKLY', groups },
+    { lane: key('fees'), name: name + '基金交易费率', frequency: 'MONTHLY', groups },
+    { lane: key('returns'), name: name + '基金季度与年度收益对比', frequency: 'REPORT', groups },
+  )
+}
+
+export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
+  const byId = new Map(lanes.map(lane => [lane.lane, lane]))
+  const byJob = new Map(jobs.map(job => [job.job_key, job]))
+  const unconnected = new Set<string>()
+  function row(identity: Pick<Lane, 'lane' | 'name' | 'frequency' | 'groups'>): MonitorTaskRow {
+    const evidence = byId.get(identity.lane)
+    if (evidence) return { ...evidence, frequency: evidence.frequency ?? identity.frequency, groups: evidence.groups ?? identity.groups }
+    const job = byJob.get(identity.lane)
+    if (!job) unconnected.add(identity.lane)
+    return { ...identity, job, status: 'UNKNOWN', reason: job?.error_category ?? job?.reason ?? null, round_checked: null, round_expected: null,
+      checked_at: job?.last_attempt_at ?? null, scheduled_slot: job?.scheduled_slot ?? null,
+      business_date: job?.last_success_data_date ?? null, next_slot: null, today: null, source_checks: null }
+  }
+  const rows = referenceTasks.map(row)
+  const known = new Set(rows.map(lane => lane.lane))
+  for (const lane of lanes) if (!known.has(lane.lane)) {
+    rows.push(lane)
+    known.add(lane.lane)
+  }
+  for (const job of jobs) if (!known.has(job.job_key)) {
+    rows.push(row({ lane: job.job_key, name: formalJobName(job.job_key), frequency: null, groups: [] }))
+  }
+  return { rows, unconnected }
+}

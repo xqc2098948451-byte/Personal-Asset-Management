@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import type { Health } from './contracts'
+import type { MonitorTaskRow } from './formal-task-catalog'
 import { operationalReason, when } from './format'
 import CurveEvidence from './CurveEvidence.vue'
 import { laneWindow } from './today'
 
-type Lane = NonNullable<Health['collectors']['lanes']>[number]
-type Check = NonNullable<Lane['source_checks']>[number]
+type Lane = MonitorTaskRow
+type Check = NonNullable<Lane['source_checks']>[number] & Pick<Lane, 'job'>
 const props = defineProps<{
   lanes: Lane[]
   historical?: boolean
   collectors?: Pick<Health['collectors'], 'confirmed_collection' | 'weighted_yield'>
-  emptyLabel?: string
   formal?: boolean
+  unconnected?: ReadonlySet<string>
+  jobVersions?: ReadonlyMap<string, number>
 }>()
 const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金', DIVIDEND: 'A 股红利基金', GOLD: '黄金基金' }
 const cadences = {
@@ -26,13 +28,7 @@ const cadences = {
   INTRADAY: ['日内多次', '按各任务计划窗口'],
   UNKNOWN: ['频率待核验', ''],
 } as const
-const formalCadences: Partial<Record<keyof typeof cadences, string>> = {
-  INTRADAY: '日内多次', DAILY: '每日检查', WEEKLY: '每周检查', MONTHLY: '每月检查',
-  REPORT: '报告检查', UNKNOWN: '频率待核验',
-}
-const cadenceDescriptions = computed(() => props.formal
-  ? Object.entries(formalCadences).map(([key, label]) => ({ key, label, rule: '' }))
-  : Object.entries(cadences).map(([key, [label, rule]]) => ({ key, label, rule })))
+const cadenceDescriptions = Object.entries(cadences).map(([key, [label, rule]]) => ({ key, label, rule }))
 const sourceNames: Record<string, string> = {
   SP500: '东方财富', NASDAQ100: '东方财富', SGE_AU9999: '上海黄金交易所', XAU_CFD: '新浪财经',
   'abc-bond': '中国债券信息网', 'yield-curve': '中国货币网', calendar: '中国货币网、上交所、上金所、NYSE、Nasdaq',
@@ -44,13 +40,12 @@ const sourceNames: Record<string, string> = {
 }
 const fundDisclosure = /^(fund|dividend|gold)-(metadata|nav|fees|announcements)(-|$)/
 function sourceLabel(lane: Lane) {
-  if (props.formal) return ''
-  if (lane.source_checks && (lane.lane === 'dividend-nav' || lane.lane === 'gold-nav')) return sourceNames['fund-nav']
-  if (lane.lane.startsWith('fund-nav-')) return sourceNames['fund-nav']
-  return sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : '')
+  const nav = lane.lane.startsWith('fund-nav-') || (props.formal || lane.source_checks) && (lane.lane === 'dividend-nav' || lane.lane === 'gold-nav')
+  const source = nav ? sourceNames['fund-nav'] : sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : '')
+  return props.formal && source ? '原来源 · ' + source : source
 }
 function cadence(lane: Lane): keyof typeof cadences {
-  if (!props.formal && lane.frequency === 'INTRADAY') {
+  if (lane.frequency === 'INTRADAY') {
     if (['SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'].includes(lane.lane)) return 'REFERENCE'
     if (lane.lane === 'abc-bond') return 'HOURLY'
     if (lane.lane === 'calendar') return 'CALENDAR'
@@ -58,8 +53,14 @@ function cadence(lane: Lane): keyof typeof cadences {
   return lane.frequency ?? 'UNKNOWN'
 }
 const group = ref(''), frequency = ref(''), term = ref(''), status = ref('')
-const statuses = ['异常', '已发布', '未变化', '未到期', '月度完成']
+const statuses = computed(() => ['异常', '已发布', '未变化', '未到期', '月度完成', ...(props.formal ? ['待接入'] : [])])
 function laneStatus(lane: Check) {
+  if (props.unconnected?.has(lane.lane)) return '待接入'
+  const job = lane.job
+  if (job) {
+    if (!job.enabled) return '已停用'
+    return ({ FAILED: '异常', SUCCEEDED: '成功', RUNNING: '运行中', SKIPPED: '已跳过', QUEUED: '等待运行' } as Record<string, string>)[job.status] ?? '待核验'
+  }
   if (lane.today?.status === 'DISABLED' || lane.today?.phase === 'DISABLED') return '已停用'
   if (lane.status === 'FAILED' || lane.today?.status === 'FAILED' || lane.today?.status === 'OVERDUE') return '异常'
   if (lane.today?.unresolved?.recovery_status === 'UNKNOWN') return '待核验'
@@ -78,7 +79,7 @@ const filtered = computed(() => scoped.value.filter(lane => {
   return (!status.value || status.value === laneStatus(lane)) &&
     [lane.name, sourceLabel(lane), ...(names ?? [])].join(' ').toLowerCase().includes(term.value.trim().toLowerCase())
 }))
-const sections = computed(() => cadenceDescriptions.value.map(section => ({
+const sections = computed(() => cadenceDescriptions.map(section => ({
   ...section, rows: filtered.value.filter(lane => cadence(lane) === section.key),
 })).filter(section => section.rows.length))
 const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', FAILED: '检查失败', UNKNOWN: '状态待核验' }
@@ -91,6 +92,9 @@ function receipt(lane: Check) {
     source.source_id === sourceIds[lane.lane] && source.checked_at && checkedAt === Date.parse(source.checked_at))
 }
 function output(lane: Check) {
+  if (props.unconnected?.has(lane.lane)) return '尚无正式回执'
+  const job = lane.job
+  if (job) return job.last_success_at ? '最近成功 ' + when(job.last_success_at).slice(11, 19) : '尚无成功回执'
   if (lane.reason === 'FUND_GROUP_NO_FEE_ATTEMPT') return '本轮未安排份额复核'
   if (lane.reason === 'NO_ACTIVE_NAV_TARGETS' || lane.reason === 'NAV_MARKET_CLOSED') return '本轮无需采集'
   if (lane.reason === 'SOURCE_BUDGET_UNAVAILABLE') return '本轮按限额跳过'
@@ -109,6 +113,7 @@ function slot(lane: Lane) {
 }
 const selectedId = ref<string | null>(null)
 const selected = computed(() => props.lanes.find(lane => lane.lane === selectedId.value))
+const selectedChecks = computed<Check[]>(() => selected.value ? selected.value.source_checks ?? [selected.value] : [])
 const selectedReceipt = computed(() => selected.value && receipt(selected.value))
 const dialog = ref<HTMLDialogElement | null>(null)
 async function showDetails(lane: Lane) {
@@ -125,17 +130,18 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 <template>
   <section class="collection-tasks" aria-label="采集任务">
     <header class="task-heading"><h2>采集任务</h2><small>北京时间</small></header>
-    <div v-if="lanes.length || !emptyLabel" class="task-filters">
+    <p v-if="formal" class="task-count">按原任务目录展示，轮次及产出取自正式环境。</p>
+    <div class="task-filters">
       <select v-model="group" aria-label="基金组"><option value="">全部采集</option><option v-for="(name,key) in groups" :key="key" :value="key">{{ name }}</option><option value="OTHER">非基金任务</option></select>
       <select v-model="frequency" aria-label="频率"><option value="">全部频率</option><option v-for="{ key, label } in cadenceDescriptions" :key="key" :value="key">{{ label }}</option></select>
       <div class="task-status" role="group" aria-label="按状态筛选任务"><button v-for="choice in ['', ...statuses]" :key="choice" type="button" :aria-pressed="choice === status" @click="status=choice">{{ choice || '全部' }}</button></div>
       <input v-model="term" type="search" aria-label="搜索任务或来源" placeholder="搜索任务或来源" />
     </div>
-    <div v-if="lanes.length || !emptyLabel" class="table-scroll" tabindex="0" aria-label="独立采集计划"><table>
+    <div class="table-scroll" tabindex="0" aria-label="独立采集计划"><table>
       <colgroup><col class="name-col" /><col class="cycle-col" /><col class="state-col" /><col class="output-col" /><col class="date-col" /><col /></colgroup>
       <thead><tr><th scope="col">任务 / 来源</th><th scope="col">轮次 / 周期</th><th scope="col">{{ historical ? '上次状态' : '状态' }}</th><th scope="col">{{ historical ? '上次产出' : '实际产出' }}</th><th scope="col">数据日期</th><th scope="col">操作</th></tr></thead>
       <tbody v-for="section in sections" :key="section.key">
-        <tr class="frequency"><th scope="rowgroup" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule">{{ section.rule }}</span></th></tr>
+        <tr class="frequency"><th scope="rowgroup" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule && !formal">{{ section.rule }}</span></th></tr>
         <tr v-for="lane in section.rows" :key="lane.lane" :data-status="laneStatus(lane)">
           <th scope="row"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small></th>
           <td class="number">{{ slot(lane) }}</td>
@@ -145,15 +151,15 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           <td><button class="detail" type="button" :aria-label="`查看${lane.name}详情`" aria-haspopup="dialog" @click="showDetails(lane)">查看详情</button></td>
         </tr>
       </tbody></table></div>
-    <p class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : emptyLabel ?? '尚无可用的采集任务记录。' }}</p>
+    <p class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : '尚无可用的采集任务记录。' }}</p>
     <dialog ref="dialog" aria-labelledby="task-title" @close="selectedId=null" @click.self="dismissBackdrop">
       <template v-if="selected">
-        <header class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
+        <header class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical && !unconnected?.has(selected.lane) ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
           <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
-        <p class="schedule">{{ formal ? formalCadences[cadence(selected)] : cadences[cadence(selected)].join(' · ') }}</p>
-        <p v-if="historical" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
-        <section v-for="check in selected.source_checks ?? [selected]" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
+        <p class="schedule">{{ formal ? cadences[cadence(selected)][0] : cadences[cadence(selected)].join(' · ') }}</p>
+        <p v-if="historical && !unconnected?.has(selected.lane)" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
+        <section v-for="check in selectedChecks" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
           <div v-if="selected.source_checks" class="check-heading">
             <h3>{{ check.name }}</h3>
             <span class="outcome" :data-outcome="laneStatus(check)">{{ laneStatus(check) }}</span>
@@ -162,14 +168,18 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           <dl class="task-facts">
             <dt>计划窗口</dt><dd>{{ laneWindow(check) }}<small v-if="check.today?.window_start">{{ when(check.today.window_start) }} 至 {{ when(check.today.window_end) }}</small></dd>
             <dt>最近实际检查</dt><dd>{{ when(check.checked_at) }}</dd>
+            <template v-if="check.job">
+              <dt>最近成功</dt><dd>{{ when(check.job.last_success_at) }}</dd>
+              <template v-if="jobVersions?.has(check.lane)"><dt>配置版本</dt><dd>{{ jobVersions.get(check.lane) }}</dd></template>
+            </template>
             <template v-if="selectedReceipt && selectedReceipt.counts"><dt>请求 / 收到</dt><dd>{{ selectedReceipt.counts.requested }} / {{ selectedReceipt.counts.received }}</dd></template>
             <dt>数据日期</dt><dd>{{ check.business_date ?? '未提供' }}</dd>
-            <template v-if="check.lane === 'yield-curve' && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
+            <template v-if="check.lane === 'yield-curve' && !unconnected?.has(check.lane) && collectors?.weighted_yield?.latest_capture"><dt>最近留存曲线日期</dt><dd>{{ collectors.weighted_yield.latest_capture.business_date }}</dd></template>
             <dt>下一计划</dt><dd>{{ when(check.today?.next_start ?? check.next_slot) }}</dd>
             <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ when(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
           </dl>
         </section>
-        <CurveEvidence v-if="selected.lane === 'yield-curve'" :curve="collectors?.weighted_yield" />
+        <CurveEvidence v-if="selected.lane === 'yield-curve' && !unconnected?.has(selected.lane) && (!formal || collectors?.weighted_yield)" :curve="collectors?.weighted_yield" />
       </template>
       <slot name="calendar-details" :active="selected?.lane === 'calendar'" />
     </dialog>

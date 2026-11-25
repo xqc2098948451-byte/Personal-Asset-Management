@@ -122,6 +122,9 @@ test('an account administrator opens global monitoring and retries an unavailabl
       collectors: { jobs: [{ job_id: 'fixture-market-job', job_key: 'fund-nav-refresh', enabled: true,
         status: 'FAILED', reason: null, last_attempt_at: '2026-11-25T01:00:00Z', last_success_at: null,
         scheduled_slot: null, last_success_data_date: null, last_outcome: 'FAILED', error_category: 'SOURCE_CAPTURE_FAILED',
+        schema_validation_status: 'NOT_APPLICABLE' }, { job_id: 'fixture-account-job', job_key: 'formal-account-refresh', enabled: true,
+        status: 'SUCCEEDED', reason: null, last_attempt_at: '2026-11-25T01:00:10Z', last_success_at: '2026-11-25T01:00:10Z',
+        scheduled_slot: '2026-11-25T01:00:00Z', last_success_data_date: null, last_outcome: 'SUCCEEDED', error_category: null,
         schema_validation_status: 'NOT_APPLICABLE' }] },
     } } })
   })
@@ -131,8 +134,8 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(page).toHaveURL(/\/admin\/system$/)
   await expect(page.getByRole('heading', { name: '系统监控', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: '运行概况与需处理事项' })).toBeVisible()
-  await expect(page.getByText('系统数据代次', { exact: true })).toBeVisible()
-  await expect(page.getByText('36', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '运行配置' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: '后台任务' })).toHaveCount(0)
   const failure = page.getByRole('alert')
   await expect(failure).toContainText('SYSTEM_HEALTH_UNAVAILABLE')
   await failure.getByRole('button', { name: '重试读取' }).click()
@@ -145,16 +148,21 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(issues).toContainText('调度与租约需核对')
   await expect(issues).toContainText('来源采集失败')
   await issues.getByRole('button', { name: '关闭异常详情' }).click()
-  const job = page.getByRole('row', { name: /fund-nav-refresh/ })
-  await expect(job).toContainText('失败')
-  await expect(job).toContainText('来源采集失败')
-  await expect(job.getByRole('cell', { name: '7', exact: true })).toBeVisible()
   const collection = page.getByRole('region', { name: '采集任务' })
-  await expect(collection).toContainText('正式环境尚无采集排期回执')
-  await expect(collection.getByRole('row', { name: /fund-nav-refresh/ })).toHaveCount(0)
+  const job = collection.getByRole('row', { name: /fund-nav-refresh/ })
+  await expect(job).toContainText('异常')
+  await expect(collection.getByRole('row', { name: /标普500参考行情/ })).toContainText('待接入')
+  await expect(collection.getByRole('row', { name: /账号估值与展示更新/ })).toContainText('最近成功 09:00:10')
+  await expect(collection.getByRole('row', { name: /纳指100基金净值/ })).toContainText('待接入')
+  await expect(collection.getByRole('searchbox', { name: '搜索任务或来源' })).toBeVisible()
+  await job.getByRole('button', { name: '查看fund-nav-refresh详情' }).click()
+  const jobDetails = page.getByRole('dialog', { name: 'fund-nav-refresh' })
+  await expect(jobDetails).toContainText('来源采集失败')
+  await expect(jobDetails).toContainText('配置版本')
+  await jobDetails.getByRole('button', { name: '关闭任务详情' }).click()
   const backup = page.getByRole('region', { name: '数据备份' })
-  await expect(backup).toContainText('正式定时备份')
-  await expect(backup).toContainText('待核验')
+  await expect(backup).toContainText('本机备份')
+  await expect(backup).toContainText('待核实')
   await expect(backup).toContainText('独立副本')
   expect(requests.sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/health/', '/api/v1/system/settings/'])
   await assertViewport(page, 390)
@@ -174,7 +182,9 @@ test('formal monitoring displays reported collection evidence and labels the pre
     return route.fulfill({ json: { schema_version: 'system-read-v1', data: {
       database: health.database, scheduler: health.scheduler,
       market_refresh: { status: 'HEALTHY', reason: null, last_success_data_date: '2026-11-25' },
-      collectors: { jobs: [], lanes: [
+      collectors: { jobs: [{ job_id: 'fixture-overlap', job_key: 'fund-nav-NASDAQ100', enabled: true,
+        status: 'SUCCEEDED', reason: null, last_attempt_at: checkedAt, last_success_at: checkedAt, scheduled_slot: null,
+        last_success_data_date: null, last_outcome: 'SUCCEEDED', error_category: null, schema_validation_status: 'NOT_APPLICABLE' }], lanes: [
       { lane: 'fund-nav-SP500', name: '标普500基金净值', frequency: 'DAILY',
         groups: ['SP500'], status: 'CHANGED', scheduled_slot: '2026-11-25T10:00:00Z', next_slot: null,
         checked_at: checkedAt, business_date: '2026-11-25', reason: null },
@@ -191,10 +201,17 @@ test('formal monitoring displays reported collection evidence and labels the pre
   await page.goto('/admin/system')
   const tasks = page.getByRole('region', { name: '采集任务' })
   const row = tasks.getByRole('row', { name: /标普500基金净值/ })
-  await expect(row).not.toContainText('基金管理人')
+  await expect(row).not.toContainText('待接入')
+  await expect(row).toContainText('基金管理人')
   await expect(row).toContainText('已发布')
-  await expect(tasks).not.toContainText('基金净值与申购公告 18:00–22:00')
-  await expect(page.getByText('最近已接纳行情数据日期 2026-11-25')).toBeVisible()
+  await expect(tasks.getByRole('row', { name: /纳指100基金净值/ })).toContainText('异常')
+  await expect(tasks).toContainText('显示 28 / 28 项任务')
+  await expect(tasks).toContainText('原任务目录')
+  await expect(row).toContainText('2026-11-25')
+  await tasks.getByRole('combobox', { name: '基金组' }).selectOption('SP500')
+  await expect(tasks.getByRole('row', { name: /纳指100基金净值/ })).toHaveCount(0)
+  await expect(row).toBeVisible()
+  await tasks.getByRole('combobox', { name: '基金组' }).selectOption('')
   await page.getByRole('button', { name: /需处理事项/ }).click()
   const issues = page.getByRole('dialog', { name: '当前运行问题' })
   await expect(issues).toContainText('纳指100基金净值 · 超时未完成')
@@ -205,8 +222,10 @@ test('formal monitoring displays reported collection evidence and labels the pre
   await details.getByRole('button', { name: '关闭任务详情' }).click()
 
   readMode = 'failed'
-  await page.getByRole('button', { name: '刷新状态' }).click()
+  await page.getByRole('button', { name: /需处理事项/ }).click()
+  await issues.getByRole('button', { name: '重新读取' }).click()
   await expect(page.getByText('部分状态待更新 · 上次记录仅供参考')).toBeVisible()
+  await issues.getByRole('button', { name: '关闭异常详情' }).click()
   await expect(tasks.getByRole('columnheader', { name: '上次状态' })).toBeVisible()
   await expect(row).toBeVisible()
   readMode = 'pending'
