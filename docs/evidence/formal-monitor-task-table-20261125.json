@@ -1,0 +1,20 @@
+{
+  "scope": "formal-administrator-monitor-task-table",
+  "commit": "a12dbb7482396e073a7d2aa735967206b06eb085",
+  "published_at": "2026-11-25T21:26:43.283869+08:00",
+  "archive_sha256": "882bd71c200e1d2cc8a0b82854c3d2618d3c8c69ecbf97d113ff54a82dbb5639",
+  "index_sha256": "3af8b7f974fbad3bae39d847754b7445f3542e8cddcc2cf6c7af3fa69f0ab8ec",
+  "https_members_verified": 9,
+  "formal_services_active": true,
+  "public_admin_browser": {
+    "task_rows": 28,
+    "unconnected_external_task_rows": 27,
+    "task_details_opened": true,
+    "account_refresh_success_at": "2026-11-25T21:26:57+08:00",
+    "database_readable": true,
+    "scheduler_running": true,
+    "formal_backup_receipts_pending": true,
+    "extra_top_level_sections_removed": true
+  },
+  "local_browser_tests_passed": 10
+}

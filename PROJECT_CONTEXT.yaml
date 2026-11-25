@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 110,
-      "summary": "正式监控复用原任务表，缺正式回执的任务标待接入。",
+      "revision": 111,
+      "summary": "公网验证原任务表28项，外部待接入与估值成功分列。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -582,7 +582,7 @@
       "frontend": "bbd9429355930c04b3d106d233da025117ce983e84d4d8a8203d939d9a0426e4",
       "tooling": "51b76fd444749a4c808248ae5c2d9d86f6b9320604dc6ae29fc7e4167bcf13e1",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "c8a302056b529c3b44b90a1528c773d3492606711df5b97a61e4a124f0577cb9"
+      "references": "38041cf25fde97f21a31338badc5ae7b105ce11d455c4cdb2267d940f4d7c3e1"
     }
   }
 }
