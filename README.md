@@ -2,7 +2,7 @@
 
 AI或维护者先读[PROJECT_CONTEXT.yaml](PROJECT_CONTEXT.yaml)和[项目规则](AGENTS.md)，再按模块读取相关代码。金融口径见[finance.yaml](docs/context/finance.yaml)。相关变更必须同步更新摘要/模块revision，并运行`python ops/project_context.py generate`和`python ops/project_context.py check`；后续任务用`--base`核对增量语义复核。此工具离线、stdlib、无产品依赖，不执行全量测试或主机操作。
 
-当前开发/部署/现场证据以[开发状态](docs/DEVELOPMENT_STATUS.md)最新相关记录为准。下方按日期保留历史，不代表当前仍处于当时阶段。
+运行版本、现场状态和采集排期集中在[当前版本与采集窗口](docs/CURRENT_VERSION.md)。历史发布与验收回执见[开发状态](docs/DEVELOPMENT_STATUS.md)。
 
 ---
 

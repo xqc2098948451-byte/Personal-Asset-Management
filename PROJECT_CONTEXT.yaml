@@ -8,6 +8,7 @@
     "summary": "索引只作导航。按 Owner 指令核对代码、基线和现场回执。",
     "refs": [
       "docs/PROJECT_GOVERNANCE.md",
+      "docs/CURRENT_VERSION.md",
       "docs/DEVELOPMENT_STATUS.md",
       "docs/architecture/ARCHITECTURE_MANIFEST.md",
       "docs/architecture/MACHINE-MAINTENANCE-ARCHITECTURE.yaml"
@@ -23,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 114,
-      "summary": "纳斯达克费率公告归档补检通过，开放日已回读。",
+      "revision": 115,
+      "summary": "当前版本说明已记录现场采集窗口、重叠情况与近三日回执。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -355,6 +356,7 @@
   "collection_refs": {
     "summary": "资料按周，交易费率按月，申购公告每日五槽，净值按活跃份额。历史轮次保留。",
     "refs": [
+      "docs/CURRENT_VERSION.md",
       "backend/pam/market/calendar_scope.py",
       "backend/pam/market/trading_calendars.py",
       "backend/pam/jobs/calendar_collection_policy.py",
@@ -575,8 +577,8 @@
       "backend": "189ae1f31843abb22ed3e3247d4b99085c03d2eef62e86a5fa8932d7833692b3",
       "frontend": "f3dd0b4e4dcd2893753a593ef76cfa8364e0d6444be56cc8601332a99318cc5e",
       "tooling": "111d6939da6221fbfcd43427696701ebc99c8fa97893f1de03a950830afc64bc",
-      "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "1a064d87a29750c2aede4e608f219cd42bea8679ac246f83637e0d8fd9950512"
+      "rules": "f0f664db6bc790c1a1614754ac67c63c086132e263e484ab8747d13f8a3eb339",
+      "references": "03b5e1217cb065bfe8af196f4eaa7710411f945c4e0256d0c827fbaec8d52ad9"
     }
   }
 }
