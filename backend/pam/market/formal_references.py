@@ -1,11 +1,13 @@
 """Read source receipts from the formal application database."""
+from datetime import timedelta
+
 from django.conf import settings
 from django.db.models import F, FilteredRelation, Q, Subquery
 
 from pam.authentication import managed_accounts
 from pam.core.values import require_utc
 
-from .intraday_reference_contracts import feed_catalog
+from .intraday_reference_contracts import bucket, feed_catalog, session
 from .intraday_reference_models import IntradayReferenceAttempt
 
 
@@ -37,3 +39,19 @@ def read_formal_reference_lanes(*, at):
         by_feed[key] = dict(lane=key, status=status, reason=reason, scheduled_slot=receipt['slot_at'],
                             checked_at=receipt['checked_at'], business_date=receipt['business_date'], next_slot=None)
     return [by_feed[key] for key in keys if key in by_feed]
+
+
+def scheduled_reference_lanes(receipts, *, at, active_from):
+    """Bind existing receipts to the active schedule and detect an overdue open slot."""
+    current = {row['lane']: row for row in receipts if row['scheduled_slot'] >= active_from}
+    slot = bucket(at)
+    rows = []
+    for feed in feed_catalog():
+        key = feed['key']
+        row = current.get(key, dict(lane=key, status='PENDING', reason='FORMAL_REFERENCE_FIRST_RECEIPT_PENDING',
+            scheduled_slot=None, checked_at=None, business_date=None, next_slot=None))
+        if (slot >= active_from and at >= slot + timedelta(minutes=3) and row['scheduled_slot'] != slot
+                and session(key, slot + timedelta(seconds=5)) is not None):
+            row = {**row, 'status': 'UNKNOWN', 'reason': 'FORMAL_REFERENCE_DUE_RECEIPT_MISSING'}
+        rows.append(row)
+    return rows

@@ -1,0 +1,17 @@
+[Unit]
+Description=PAM formal reference quote capture
+Requisite=pam-formal-db.service
+After=pam-formal-db.service
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=@BACKEND@
+EnvironmentFile=@FORMAL_ROOT@/config/web.env
+Environment=PAM_FORMAL_OPERATIONS_ROOT=@FORMAL_ROOT@/operations
+ExecStart=@PYTHON@ -B @BACKEND@/manage.py run_formal_references
+TimeoutStartSec=180s
+MemoryMax=512M
+CPUQuota=40%
+TasksMax=48

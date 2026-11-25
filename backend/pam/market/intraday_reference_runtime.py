@@ -12,14 +12,19 @@ from .intraday_reference_store import build_payload, digest
 from .daily_reference_runtime import BoundedReferenceTransport, _retry
 
 
-def run_intraday_references(*, at, guard, transport=None,feed_keys=None):
+def run_intraday_references(*, at, guard, transport=None, feed_keys=None, formal=False):
     from pam.jobs.collection_diagnostics import request_item, source_result, stage
     from .intraday_reference_models import IntradayReferenceAttempt as Attempt, IntradayReferenceSnapshot as Snapshot, IntradayReferenceResult as Result
     require_utc(at)
     known={row['key']for row in feed_catalog()}
     if feed_keys is not None and (type(feed_keys)is not tuple or len(feed_keys)!=1 or feed_keys[0]not in known):
         raise ValueError('INTRADAY_SINGLE_FEED_SCOPE')
-    if not scope.enabled():
+    if formal:
+        from .formal_reference_schedule import eligible_start, require_schedule
+        require_schedule(at)
+        if not eligible_start(at):
+            return dict(status='SKIPPED', requests=0, items=[], reason='FORMAL_REFERENCE_WINDOW_MISSED')
+    elif not scope.enabled():
         return dict(status='SKIPPED',requests=0,items=[])
     from pam.jobs import calendar_collection_policy
     if calendar_collection_policy.active_at(at):
@@ -34,8 +39,13 @@ def run_intraday_references(*, at, guard, transport=None,feed_keys=None):
     def check():
         nonlocal high
         guard()
-        scope.require_live_setting()
         now = utc_now()
+        if formal:
+            require_schedule(now)
+            if now >= slot + timedelta(minutes=3):
+                raise ValueError('FORMAL_REFERENCE_WINDOW_EXPIRED')
+        else:
+            scope.require_live_setting()
         require_utc(now)
         if now < high or bucket(now) != slot or monotonic()-start_mono > 160:
             raise ValueError('INTRADAY_RUN_EXPIRED')
@@ -100,7 +110,12 @@ def run_intraday_references(*, at, guard, transport=None,feed_keys=None):
         response=None
         try:
             with request_item(key), stage('receive', default_error='NETWORK'):
-                response=wire(key,attempt.request_url)
+                if formal:
+                    from pam.jobs.collection_context import worker_context
+                    with worker_context(key, slot, slot + timedelta(minutes=3), check):
+                        response=wire(key,attempt.request_url)
+                else:
+                    response=wire(key,attempt.request_url)
         except Exception:
             check()  # Revocation must not be converted to a source failure.
         captured=check()
@@ -141,7 +156,7 @@ def run_intraday_references(*, at, guard, transport=None,feed_keys=None):
                     return (value['parsed']['source_date'],value['parsed']['source_at'] or '')
                 if latest is not None and source_order(payload)<source_order(latest.payload):
                     why='INTRADAY_SOURCE_REGRESSION'
-                elif feed_keys is not None and latest is not None and payload['parsed']==latest.payload['parsed']:
+                elif (formal or feed_keys is not None) and latest is not None and payload['parsed']==latest.payload['parsed']:
                     snapshot=latest;unchanged=True
                 else:
                     snapshot=Snapshot.objects.create(feed_key=key,payload=payload,payload_hash=digest(payload),captured_at=captured)

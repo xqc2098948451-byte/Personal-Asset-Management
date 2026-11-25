@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 121,
-      "summary": "正式监控列出27项外部任务，尚无正式落库回执。",
+      "revision": 122,
+      "summary": "四路参考行情复用原来源和半小时窗口，正式绑定独立。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 115,
-      "summary": "正式账号页已上线，管理员查询与操作窗口已核对。",
+      "revision": 116,
+      "summary": "管理员监控区分正式盘中回执及本轮待核验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -266,8 +266,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 121,
-      "summary": "正式账号查询和拒绝权限已核验，例行日备待接入。",
+      "revision": 122,
+      "summary": "正式盘中采集使用独立定时器，例行日备待接入。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -580,8 +580,8 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "18f8213a4d50bda4f3ccebe794a0a861ef29ef7f25dfd63307efa19bf62ed1d8",
-      "frontend": "e68a76de5cdc95ae902be56e7d07267beeaf6a0df983b3a5453cef239889439b",
+      "backend": "33463cf8373744ddee8824cef6f6f5538cac8b16b400174e161a421cda48b53a",
+      "frontend": "0aff2d6f2f5a28d317d08e287ce93002d211407d55d632331e1a60c2b866459f",
       "tooling": "9fc3a46b9de54f0f0b89bdc548a9c91647c6e866146d257b721ae59e9e54f1eb",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
       "references": "d10c12480a705059c78b3f8f31102c17ab1948e4688c46b8235d0b9e6b411b72"

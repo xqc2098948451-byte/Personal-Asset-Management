@@ -56,6 +56,8 @@ const messages: Record<string, string> = {
   INTRADAY_PARSE_FAILED: '盘中行情来源格式或校验未通过', INTRADAY_HTTP_REJECTED: '盘中行情来源响应不可用',
   INTRADAY_RETRY_AFTER: '盘中行情来源要求稍后再试',
   INTRADAY_SOURCE_REGRESSION: '盘中来源时间倒退，保留较新行情',
+  FORMAL_REFERENCE_FIRST_RECEIPT_PENDING: '等待正式采集首轮回执',
+  FORMAL_REFERENCE_DUE_RECEIPT_MISSING: '本轮已到期，尚无正式回执',
   REFERENCE_DISPLAY_ONLY_LBMA_PENDING: '三项收盘参考已接通；LBMA 待授权，未包含外汇数据',
   REFERENCE_SOURCE_LAG: '来源尚未发布较新的收盘数据', REFERENCE_NOT_COLLECTED: '收盘参考尚未采集',
   REFERENCE_ATTEMPT_INCOMPLETE: '收盘参考采集未完成', REFERENCE_PARSE_FAILED: '收盘参考来源格式或数据校验未通过',

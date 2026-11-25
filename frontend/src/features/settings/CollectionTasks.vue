@@ -43,7 +43,7 @@ const fundDisclosure = /^(fund|dividend|gold)-(metadata|nav|fees|announcements)(
 function sourceLabel(lane: Lane) {
   const nav = lane.lane.startsWith('fund-nav-') || (props.formal || lane.source_checks) && (lane.lane === 'dividend-nav' || lane.lane === 'gold-nav')
   const source = nav ? sourceNames['fund-nav'] : sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : '')
-  return props.formal && source ? '原来源 · ' + source : source
+  return props.formal && source && props.unconnected?.has(lane.lane) ? '原来源 · ' + source : source
 }
 function cadence(lane: Lane): keyof typeof cadences {
   if (lane.frequency === 'INTRADAY') {

@@ -100,7 +100,8 @@ def _health(owner_id):
         result.pop('_display_runtime_binding', None)
         if getattr(app_settings, 'ENVIRONMENT', None) == 'formal':
             from django.utils import timezone
-            from pam.market.formal_references import read_formal_reference_lanes
+            from pam.market.formal_reference_schedule import require_schedule
+            from pam.market.formal_references import read_formal_reference_lanes, scheduled_reference_lanes
             from .collection_lane_health import LABELS
             from .formal_backup_health import read_formal_backup
             from .formal_business_health import read_formal_business
@@ -113,9 +114,19 @@ def _health(owner_id):
                 database=app_settings.DATABASES['default']['NAME'], now=at)
             result['formal_business'] = read_formal_business(at=at)
             collectors = result['collectors']
+            history = read_formal_reference_lanes(at=at)
             collectors['formal_reference_history'] = [
-                dict(row, name=LABELS[row['lane']]) for row in read_formal_reference_lanes(at=at)
+                dict(row, name=LABELS[row['lane']]) for row in history
             ]
+            try:
+                active_from = require_schedule(at)
+            except (ValueError, OSError, TypeError, RecursionError):
+                pass
+            else:
+                current = {row['lane']: dict(row, name=LABELS[row['lane']])
+                           for row in scheduled_reference_lanes(history, at=at, active_from=active_from)}
+                other = [row for row in collectors.get('lanes') or [] if row['lane'] not in current]
+                collectors['lanes'] = [*other, *current.values()]
         return result
     return read_health(owner_id)
 

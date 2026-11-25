@@ -1,0 +1,11 @@
+[Unit]
+Description=PAM formal reference quotes at each UTC half hour
+
+[Timer]
+OnCalendar=*-*-* *:00,30:05 UTC
+AccuracySec=1s
+Persistent=false
+Unit=pam-formal-intraday-reference.service
+
+[Install]
+WantedBy=timers.target

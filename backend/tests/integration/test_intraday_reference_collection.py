@@ -61,6 +61,25 @@ def test_four_source_receipts_once_per_bucket_and_no_valuation_generation_change
     assert run(fetch)['requests']==4 and Snapshot.objects.count()==8
 
 
+def test_formal_round_uses_the_same_processing_with_independent_admission(active, monkeypatch):
+    from pam.market import formal_reference_schedule
+
+    clock, advance = active
+    monkeypatch.setattr(scope, '_sealed', None)
+    checked = []
+    monkeypatch.setattr(formal_reference_schedule, 'require_schedule', checked.append)
+    fetch = fetcher(clock)
+    assert run(fetch)['requests'] == 0
+    result = runtime.run_intraday_references(at=AT, guard=lambda: None, transport=fetch, formal=True)
+    assert result['requests'] == 4
+    assert Result.objects.filter(status='SUCCEEDED').count() == 4
+    assert checked[0] == AT and len(checked) > len(fetch.calls)
+    advance(1800)
+    advance(65)
+    result = runtime.run_intraday_references(at=clock[0], guard=lambda: None, transport=fetch, formal=True)
+    assert result['requests'] == 0 and result['reason'] == 'FORMAL_REFERENCE_WINDOW_MISSED'
+
+
 def test_source_failure_does_not_stop_other_feeds_or_release_spent_opportunity(active):
     clock,_=active
     fetch=fetcher(clock,fail='SP500')
