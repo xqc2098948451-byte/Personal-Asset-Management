@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 103,
-      "summary": "正式候选新增开户、激活与管理员监控，展示按账号绑定。",
+      "revision": 104,
+      "summary": "正式候选经服务器核验，试运行静态包已发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -265,8 +265,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 114,
-      "summary": "正式候选使用独立数据库，分域加密，双账号隔离恢复已验。",
+      "revision": 115,
+      "summary": "正式候选已验独立库，公网试运行备份入口沿用。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -421,7 +421,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-21",
-    "summary": "管理员开户和双账号恢复已验，正式发布待验收。",
+    "summary": "服务器已验正式候选，试运行静态包已发布。正式启用待验。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -580,9 +580,9 @@
     "fingerprints_lf_sha256": {
       "backend": "614763b04a0998a649bcd11d925b405db99be2379f1720a0b54b5f16ec6c3fd6",
       "frontend": "ac5adacc8221cfe74ee4e825259799df7ccf366b0a079d4da09d7921e9299ef4",
-      "tooling": "ff70e24d0203c08b4753ecfa2bbeb1f06ee097a3c5db06ad1dadb6ff77e5be2d",
+      "tooling": "8d55ba0e9da770a9edd8d1cec30c9672a6ba67e24d0dc8f6404779af1bf33cb7",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "48aa28ccae031795c1d0bcafdf40318c5605431fd381dcd903f4411a93bb5373"
+      "references": "12471611e7235b292db993aa309edbbcd9b6af2e98ddba61c87b266db151ec7f"
     }
   }
 }

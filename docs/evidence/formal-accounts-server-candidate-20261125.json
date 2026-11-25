@@ -1,0 +1,33 @@
+{
+  "source_commit": "d51a55321b70e5e98db973f018bd0bdad13bf8db",
+  "main_merge": "5d30c9009863e348aa33ff26192cd9876f03590d",
+  "pull_request": 47,
+  "linux_candidate": {
+    "checked_at": "2026-11-25T19:07:33.593184+08:00",
+    "scope": "isolated-loopback-synthetic",
+    "result": "PASS",
+    "source_archive_sha256": "26dca70071b440b5b67637ce4c2dd78a4fd7dde903aed981b3ce87c21cf93a6c",
+    "static_payload_sha256": "ab7c2bdeb5162bce5e072c2d96c27e58f3a45beba50e1e30b35ba39dfc4c39cb",
+    "postgresql_tables": 138,
+    "native_guards": 691,
+    "local_tls_verified": true,
+    "synthetic_investors": 2,
+    "valuation_publications": 2,
+    "cross_account_write_rejected": true,
+    "disabled_session_rejected": true,
+    "temporary_database_removed": true
+  },
+  "active_trial": {
+    "apply_receipt_observed_at": "2026-11-25T19:08:35+08:00",
+    "scope": "static",
+    "ui_release": "ui-quality-2ba9aed24b1daef9",
+    "static_members_in_wave": 9,
+    "https": "alive",
+    "scheduler_generation": 183,
+    "backup_timer": "active",
+    "previous_restore_check": "failed",
+    "restore_check_after_release": "failed",
+    "role_record": "00061-149f00bc38b529903291246606d38130be2855790b1b037aabdf5b5ae7709ec8.json.xz"
+  },
+  "public_formal_accounts_enabled": false
+}
