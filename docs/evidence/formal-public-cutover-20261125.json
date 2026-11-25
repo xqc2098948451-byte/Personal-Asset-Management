@@ -1,0 +1,60 @@
+{
+  "release_scope": "formal-managed-accounts-on-existing-public-origin",
+  "release_main_revision": "524fba7a8336740ec7ae878898ed72afdfd8bca8",
+  "formal_backend_revision": "d51a55321b70e5e98db973f018bd0bdad13bf8db",
+  "matching_backend_tree": "afb7fe946f987ce28e3aec1c47ce1e10e1eefeca",
+  "frontend_release": "ui-quality-08e0432114f6bae1",
+  "backup_and_recovery": {
+    "captured_at": "2026-11-25T19:41:47.762706+08:00",
+    "ciphertext_bytes": 1276526,
+    "ciphertext_sha256": "a7ad46c1184cc47c4b59b5fb9e2b2baf7e8430fd77ac3b1e95bace46b31e216d",
+    "retrieval_source": "independent-operator-disk",
+    "ciphertext_verified_at_each_transfer": true,
+    "native_pg_restore_verified_at": "2026-11-25T19:43:26.890956+08:00",
+    "restored_tables_exact": 139,
+    "database_guards": 691,
+    "restricted_runtime_preflight_passed": true
+  },
+  "acceptance_and_cutover": {
+    "isolated_candidate_accepted_by_owner": true,
+    "public_cutover_at": "2026-11-25T19:51:54.497700+08:00",
+    "existing_public_origin_preserved": true,
+    "trial_ingress_inactive": true,
+    "active_units": [
+      "pam-formal-db.service",
+      "pam-formal-https.service",
+      "pam-formal-scheduler.service",
+      "pam-formal-web.service"
+    ],
+    "candidate_preview_stopped_after_cutover": true
+  },
+  "connection_budget": {
+    "incident": "FORMAL_POSTGRESQL_CONNECTION_LIMIT",
+    "previous_max_connections": 8,
+    "current_max_connections": 16,
+    "superuser_reserved_connections": 3,
+    "verified_at": "2026-11-25T19:55:27.161238+08:00"
+  },
+  "public_browser_verification": {
+    "public_https": true,
+    "real_admin_login": true,
+    "admin_monitor_visible": true,
+    "concurrent_admin_monitor_http_200": 8,
+    "ordinary_login": true,
+    "ordinary_monitor_hidden": true,
+    "direct_ordinary_monitor_blocked": true,
+    "ordinary_monitor_api_status": [403, 403],
+    "temporary_ordinary_account_disabled": true
+  },
+  "formal_scheduler": {
+    "generation": 2,
+    "job": "formal-account-refresh",
+    "last_success_at": "2026-11-25T19:55:57.260387+08:00",
+    "heartbeat_at": "2026-11-25T19:56:28.169921+08:00"
+  },
+  "pending_verification": [
+    "formal-market-data-import",
+    "formal-external-collection-schedule",
+    "formal-scheduled-backups"
+  ]
+}

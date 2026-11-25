@@ -2,7 +2,7 @@
   "schema_version": 1,
   "project": {
     "name": "Personal-Asset-Management",
-    "purpose": "个人资产估值、采集、策略与非生产试运行；按模块读取。"
+    "purpose": "个人资产估值、采集、策略和账号管理。"
   },
   "authority": {
     "summary": "按 Owner 指令核对代码、基线及回执。",
@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 118,
-      "summary": "正式候选按账号轮转估值并汇总净值需求。周末首轮待验。",
+      "revision": 119,
+      "summary": "正式账号轮转估值已运行。外部采集与周末首轮待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 106,
-      "summary": "正式监控入口按管理员角色跳转，静态包已发布。",
+      "revision": 107,
+      "summary": "正式公网已验管理员监控、普通账号页面与接口限制。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -265,8 +265,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 116,
-      "summary": "正式库首管已验登录，公网切换待恢复验收。",
+      "revision": 117,
+      "summary": "正式独立密文取回及原生恢复已验，公网已切换。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -420,8 +420,8 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-21",
-    "summary": "已验正式首管及公网候选配置，待独立恢复和用户验收。",
+    "as_of": "2026-11-25",
+    "summary": "正式账号版已验收并切换公网。原试运行门禁记录保留。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -582,7 +582,7 @@
       "frontend": "4df2acc5f76e69d9a39c3df0892e5737d019ca66828ecde61f042d2b8385ee8d",
       "tooling": "51b76fd444749a4c808248ae5c2d9d86f6b9320604dc6ae29fc7e4167bcf13e1",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "3f4ec348b93cd25315eac24029f3c36f1ca38d65ec139b96aebac10330e65112"
+      "references": "a69b626f5773bac31a22298970d85faa1570f77f02d992ded2f251bed3904a66"
     }
   }
 }
