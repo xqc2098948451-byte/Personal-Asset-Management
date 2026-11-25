@@ -102,13 +102,17 @@ describe('atomic investment settlement UI', () => {
   })
 
   it('only releases an unknown trade after a matching durable abandonment proof',async()=>{
-    const request=vi.fn(async(path:string)=>path.includes('/context/')?context:path.endsWith('/preview/')?{data:binding()}:
+    const request=vi.fn(async(path:string,_options?:unknown)=>path.includes('/context/')?context:
+      path.endsWith('/preview/')?{data:{...binding(),abandonment_proof:'formal.preview.proof'}}:
       path.endsWith('/abandon/')?{data:{id:'fence',lookup:'ABANDONED',preview_id:'preview',content_hash:'hash'}}:Promise.reject(new Error('unknown')))
     const w=mount(InvestmentSettlementForm,{props:{module:'equity',transport:{request} as ReadTransport}})
     await fill(w);await w.get('form').trigger('submit');await flushPromises()
     await w.get('[data-investment-commit]').trigger('click');await flushPromises()
     expect(unresolvedMutations.size).toBe(1)
     await w.get('[data-investment-abandon]').trigger('click');await flushPromises()
+    expect(request.mock.calls.find(([path])=>path.endsWith('/abandon/'))?.[1]).toMatchObject({
+      body:{preview_id:'preview',content_hash:'hash',base_generation:7,proof_token:'formal.preview.proof'},
+    })
     expect(unresolvedMutations.size).toBe(0)
     expect(w.text()).toContain('已安全撤回')
     expect(w.emitted('saved')).toBeUndefined();w.unmount()

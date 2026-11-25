@@ -128,11 +128,20 @@ def read_snapshot(spec, owner_id, query, *, at=None, _round_token=None):
                     if boundary.tzinfo and boundary > row.generated_at:
                         expires = min(expires, boundary)
     fresh = at < expires and row.source_token == (_round_token or source_token(spec, owner))
-    state = 'ERROR' if row.error_code else 'CURRENT' if fresh else 'STALE'
+    reason = row.error_code
+    if spec.scope == 'ACCOUNT':
+        from pam.authentication import managed_accounts
+        if managed_accounts.enabled():
+            from pam.jobs.formal_runtime import RESULT_KEY
+            from pam.jobs.models import SystemSetting
+            last_result = SystemSetting.objects.filter(pk=f'{RESULT_KEY}{owner}').values_list('value', flat=True).first()
+            if last_result == {'valuation': 'FAILED'}:
+                reason = 'ACCOUNT_VALUATION_FAILED'
+    state = 'ERROR' if reason else 'CURRENT' if fresh else 'STALE'
     return CachedDisplay(row.payload, dict(schema_version=SCHEMA, scope=spec.scope,
         generated_at=row.generated_at.isoformat(), valid_until=expires.isoformat(),
         version=row.content_hash, state=state,
-        reason=row.error_code or (None if fresh else 'DISPLAY_REFRESH_PENDING')))
+        reason=reason or (None if fresh else 'DISPLAY_REFRESH_PENDING')))
 
 
 def refresh_one(spec, owner_id, query, *, builder=None, at=None, force=False, _round_token=None):

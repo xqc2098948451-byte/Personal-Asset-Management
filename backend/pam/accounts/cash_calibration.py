@@ -17,6 +17,8 @@ def account_differences(confirmation):
 
 
 def calibrate(owner, value, *, today):
+    from pam.authentication import managed_accounts
+    from pam.authentication.owner import is_owner
     from .models import AccountConfirmation,CashPosition,CashPositionRevision,CashflowEvent,FinancialStateRevision
     from .confirmation import current_revision,MANUAL
     from .cash import write_revision,cash_fact
@@ -55,6 +57,8 @@ def calibrate(owner, value, *, today):
             as_of_date=day.isoformat(),salary_in_balance=value['salary_in_balance'],generation=confirmation.published_generation,
             account_differences=account_differences(confirmation))
     def mutate():
+        if managed_accounts.enabled() and not is_owner(owner):
+            raise ConfirmationError('OWNER_REQUIRED', 403)
         old=AccountConfirmation.objects.filter(owner=owner,idempotency_key='cal:'+key).first()
         if old:
             if old.request_hash!=request_hash:raise ConfirmationError('IDEMPOTENCY_CONFLICT',409)

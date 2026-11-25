@@ -4,7 +4,7 @@ from functools import wraps
 import json
 import re
 
-from django.core.exceptions import ObjectDoesNotExist, ValidationError
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
 from django.db import DatabaseError
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_protect
@@ -43,6 +43,8 @@ def endpoint(method):
                 return view(request, *args, **kwargs)
             except HistoryAPIError as exc:
                 return error(request, exc.code, 'History request rejected.', exc.status)
+            except PermissionDenied:
+                return error(request, 'OWNER_REQUIRED', 'Account access required.', 403)
             except IdempotencyConflict:
                 return error(request, 'IDEMPOTENCY_CONFLICT', 'Idempotency key already consumed.', 409)
             except AmendmentConflict:

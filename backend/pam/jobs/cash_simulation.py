@@ -56,7 +56,7 @@ def permission_reason(plan, constraint):
     return None
 
 
-def process_due_simulations(owner, context, *, at, guard):
+def process_due_simulations(owner, context, *, at, guard, write_scope=None):
     """No setup means no cash writes. Changed plans require a fresh explicit opt-in.
 
     Closed days accrue original natural amounts; unknown days remain unresolved.
@@ -72,6 +72,11 @@ def process_due_simulations(owner, context, *, at, guard):
     from pam.core.values import require_utc
     from pam.market.calculation_closure_scope import require_live_setting
     require_utc(at)
+    if write_scope is not None:
+        from pam.authentication import managed_accounts
+        if not managed_accounts.enabled():
+            raise ValueError('FORMAL_ACCOUNT_MODE_REQUIRED')
+    require_write_scope = require_live_setting if write_scope is None else write_scope
     day = at.astimezone(ZoneInfo('Asia/Shanghai')).date()
     guard()
     snapshot = snapshot_cashflow(owner.pk, day, valuation_at=at)
@@ -91,7 +96,7 @@ def process_due_simulations(owner, context, *, at, guard):
     recorded, skipped = 0, []
     def write_guard():
         _check_context(context)
-        require_live_setting()
+        require_write_scope()
     from pam.accounts.dca_schedule import plan_histories, simulation_schedule
     histories=plan_histories(owner.pk,captured_at=at)
     enabled={p['plan_id']:p for p in projected['simulation_plans'] if p['enabled']}

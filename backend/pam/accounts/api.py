@@ -73,7 +73,7 @@ def _body(request, keys, *, max_bytes=32768, optional=()):
 
 def _response(request, data, *, generation=None, status=200, **extra):
     response = JsonResponse({"data": data, "request_id": request.request_id,
-        "strategy_version_id": str(current_activation().strategy_version_id),
+        "strategy_version_id": str(current_activation(request.user.pk).strategy_version_id),
         "data_generation": read_generation() if generation is None else generation, **extra}, status=status)
     response["Cache-Control"] = "no-store"
     return response
@@ -95,13 +95,17 @@ def confirmation_preview(request):
 
 @endpoint("POST")
 def investment_preview(request):
-    from .investment_settlement import build_candidate
+    from pam.authentication import managed_accounts
+    from .investment_settlement import abandonment_proof, build_candidate
     body = _body(request, {'module', 'holding_id', 'instrument_code', 'bucket', 'kind', 'quantity', 'amount', 'as_of', 'base_generation'},
                  optional=('cash_position_id',))
     with read_transaction():
         candidate, bases = build_candidate(body, request.user)
         result = preview(candidate=candidate, base_revisions=bases, base_generation=body['base_generation'],
                          actor=request.user, session_key=request.session.session_key)
+    if managed_accounts.enabled():
+        result['abandonment_proof'] = abandonment_proof(
+            request.user, result['preview_id'], result['content_hash'], result['base_generation'])
     return _response(request, result, generation=result['base_generation'])
 
 
@@ -178,7 +182,7 @@ def archive_commit(request, holding_id):
 @endpoint('POST')
 def investment_abandon(request):
     from .investment_settlement import abandon_investment
-    body=_body(request,{'preview_id','content_hash','base_generation'})
+    body = _body(request, {'preview_id', 'content_hash', 'base_generation'}, optional=('proof_token',))
     return _response(request,abandon_investment(request.user,**body))
 
 

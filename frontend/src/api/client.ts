@@ -13,6 +13,7 @@ export const draftMemory = new Map<string, unknown>()
 /** A sent financial mutation with an unknown result must retain its exact retry request. */
 export const unresolvedMutations = reactive(new Set<string>())
 const expiredCodes = new Set(['AUTH_REQUIRED', 'SESSION_EXPIRED', 'OWNER_REQUIRED'])
+type SessionRole = 'ACCOUNT_ADMIN' | 'INVESTOR'
 type RequestOptions = { method?: 'GET' | 'POST'; body?: unknown; idempotencyKey?: string }
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -20,9 +21,13 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 export class ApiClient {
-  readonly state = reactive({ authenticated: null as boolean | null, expired: false, sessionEpoch: 0 })
+  readonly state = reactive({
+    authenticated: null as boolean | null, role: null as SessionRole | null, accountId: null as number | null,
+    expired: false, accountChanged: false, sessionEpoch: 0,
+  })
   private csrfToken: string | null = null
   private lastUsername: string | null = null
+  private lastAccountId: number | null = null
   private reads = new Map<string, Promise<unknown>>()
   private conditional = new Map<string, { etag: string; value: unknown; size: number }>()
   private readEpoch = 0
@@ -31,6 +36,16 @@ export class ApiClient {
 
   constructor(private readonly fetcher: typeof fetch = (...args) => fetch(...args),
     private readonly expired: () => void = () => {}) {}
+
+  private forgetAccountData() {
+    draftMemory.clear()
+    unresolvedMutations.clear()
+    this.state.sessionEpoch += 1
+    this.reads.clear()
+    this.conditional.clear()
+    this.csrfToken = null
+    this.lastUsername = null
+  }
 
   async request<T = unknown>(path: string, options: RequestOptions = {}): Promise<T> {
     if (!/^\/(?!\/)[a-zA-Z0-9_/-]+(?:\?[^\\#\r\n]*)?$/.test(path) || path.includes('..')) {
@@ -59,10 +74,16 @@ export class ApiClient {
   private async send<T>(path: string, options: RequestOptions): Promise<T> {
     const method = options.method ?? 'GET'
     const headers: Record<string, string> = { Accept: 'application/json' }
+    const session = this.state.sessionEpoch
+    const isApiRequest = path.startsWith('/api/v1/')
+    const accountId = isApiRequest ? this.state.accountId : null
+    if (isApiRequest && this.lastAccountId !== null && accountId === null) throw new ApiError(403, 'AUTH_REQUIRED')
+    if (accountId !== null) headers['X-PAM-Account-ID'] = String(accountId)
     if (options.idempotencyKey !== undefined) headers['Idempotency-Key'] = options.idempotencyKey
     if (method === 'POST') {
       if (!this.csrfToken) {
         const csrf = record(await this.request('/auth/csrf/'))
+        if (accountId !== null && session !== this.state.sessionEpoch) throw new ApiError(409, 'ACCOUNT_SESSION_CHANGED')
         if (typeof csrf.csrfToken !== 'string' || !csrf.csrfToken || csrf.csrfToken.length > 128) {
           throw new ApiError(0, 'INVALID_RESPONSE')
         }
@@ -72,11 +93,10 @@ export class ApiClient {
       headers['Content-Type'] = 'application/json'
     }
     const controller = method === 'GET' ? new AbortController() : null
-    const session = this.state.sessionEpoch
     const version = this.readVersion
     const cacheKey = `${version}:${path}`
-    const mayCache = method === 'GET' && /^\/api\/v1\//.test(path)
-      && !/\/(?:history|auth)\//.test(path)
+    const mayCache = method === 'GET' && isApiRequest
+      && !/\/(?:history|auth|admin)\//.test(path)
       && !/\/(?:state|context|command-context|calibration-context|trial)\//.test(path)
     const prior = mayCache ? this.conditional.get(cacheKey) : undefined
     if (prior) headers['If-None-Match'] = prior.etag
@@ -96,14 +116,25 @@ export class ApiClient {
         const details = record(value)
         const code = typeof details.code === 'string' && details.code.length <= 128 ? details.code : 'REQUEST_REJECTED'
         if (response.status === 403 && code === 'CSRF_FAILED') this.csrfToken = null
+        if (response.status === 409 && code === 'ACCOUNT_SESSION_CHANGED' && accountId !== null && session === this.state.sessionEpoch) {
+          this.forgetAccountData()
+          this.state.role = null
+          this.state.accountId = null
+          this.state.accountChanged = true
+          this.state.expired = false
+          this.state.authenticated = false
+        }
         if (response.status === 403 && expiredCodes.has(code) && session === this.state.sessionEpoch) {
           this.state.sessionEpoch += 1
+          this.state.role = null
+          this.state.accountId = null
           this.state.authenticated = false; this.state.expired = code === 'SESSION_EXPIRED'
           this.conditional.clear()
           this.csrfToken = null; this.expired()
         }
         throw new ApiError(response.status, code, typeof details.request_id === 'string' ? details.request_id : null)
       }
+      if (accountId !== null && session !== this.state.sessionEpoch) throw new ApiError(409, 'ACCOUNT_SESSION_CHANGED')
       const etag = response.headers.get('ETag')
       if (mayCache && etag && etag.length <= 128 && record(value).display_snapshot
           && version === this.readVersion && !timedOut) {
@@ -128,11 +159,25 @@ export class ApiClient {
   }
 
   async checkSession(): Promise<boolean> {
+    const session = this.state.sessionEpoch
     try {
-      const result = record(await this.request('/auth/session/'))
-      if (typeof result.authenticated !== 'boolean') throw new ApiError(0, 'INVALID_RESPONSE')
-      this.state.authenticated = result.authenticated
-      return result.authenticated
+      const { authenticated, role, account_id } = record(await this.request('/auth/session/'))
+      if (session !== this.state.sessionEpoch) return this.state.authenticated === true
+      if (typeof authenticated !== 'boolean') throw new ApiError(0, 'INVALID_RESPONSE')
+      const managedRole = role === 'ACCOUNT_ADMIN' || role === 'INVESTOR' ? role : null
+      const accountId = typeof account_id === 'number' && Number.isSafeInteger(account_id) && account_id > 0 ? account_id : null
+      if ((role !== undefined || account_id !== undefined) && (!authenticated || managedRole === null || accountId === null)) {
+        throw new ApiError(0, 'INVALID_RESPONSE')
+      }
+      if (authenticated) {
+        if (this.lastAccountId !== null && this.lastAccountId !== accountId) this.forgetAccountData()
+        this.lastAccountId = accountId
+        this.state.accountChanged = false
+      }
+      this.state.accountId = accountId
+      this.state.role = managedRole
+      this.state.authenticated = authenticated
+      return authenticated
     } catch (error) {
       if (error instanceof ApiError && expiredCodes.has(error.code)) return false
       throw error
@@ -143,10 +188,13 @@ export class ApiClient {
     const result = record(await this.request('/auth/login/', { method: 'POST', body: { username, password } }))
     this.csrfToken = null // Django rotates the secret on successful login.
     if (result.authenticated !== true) throw new ApiError(0, 'INVALID_RESPONSE')
-    if (this.lastUsername !== null && this.lastUsername !== username) draftMemory.clear()
+    if (this.lastAccountId === null && this.lastUsername !== null && this.lastUsername !== username) draftMemory.clear()
     this.lastUsername = username
     this.state.sessionEpoch += 1
     this.conditional.clear()
+    this.state.role = null
+    this.state.accountId = null
+    this.state.accountChanged = false
     this.state.authenticated = true; this.state.expired = false
   }
 
@@ -156,6 +204,9 @@ export class ApiClient {
     if (result.authenticated !== false) throw new ApiError(0, 'INVALID_RESPONSE')
     this.state.sessionEpoch += 1
     this.conditional.clear()
+    this.state.role = null
+    this.state.accountId = null
+    this.state.accountChanged = false
     this.state.authenticated = false; this.state.expired = false
     this.csrfToken = null; draftMemory.clear()
   }

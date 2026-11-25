@@ -4,6 +4,8 @@ from hashlib import sha256
 import json
 from uuid import UUID
 
+from django.core.exceptions import PermissionDenied
+
 from .models import API_IDEMPOTENCY_KEY, API_MUTATION_RESULT_KINDS, API_SHA256, ApiMutationReceipt
 from .references import require_uuid
 from .transactions import run_short_write
@@ -80,6 +82,9 @@ def execute_idempotent_mutation(*, owner, mutation_kind, idempotency_key, reques
             raise IntegrityFailure() from exc
 
     def write():
+        from pam.authentication import managed_accounts
+        if managed_accounts.enabled() and not managed_accounts.active_investor(owner.pk):
+            raise PermissionDenied()
         receipt = ApiMutationReceipt.objects.filter(owner_id=owner.pk, mutation_kind=mutation_kind,
             idempotency_key=idempotency_key).first()
         if receipt is not None:

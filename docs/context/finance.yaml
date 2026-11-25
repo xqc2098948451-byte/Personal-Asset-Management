@@ -6,11 +6,12 @@
     {
       "id": "captured-facts",
       "status": "IMPLEMENTED",
-      "summary": "同批账户/策略/行情输入，Decimal及显式币种单位；缺少非零持仓输入时不把已知子集当全组合。GET只读持久化估值，不用新报价补算历史批次。",
+      "summary": "同批账户/策略/行情输入，Decimal及显式币种单位；缺少非零持仓输入时不把已知子集当全组合。GET只读持久化估值，不用新报价补算历史批次。正式策略、持仓与冻结批次按账号取值，只有初始策略和公共行情可共享。",
       "refs": [
         "backend/pam/calculation/assessment.py",
         "backend/pam/calculation/context.py",
-        "backend/pam/jobs/valuation_refresh.py"
+        "backend/pam/jobs/valuation_refresh.py",
+        "docs/implementation/FORMAL-ACCOUNTS.md"
       ]
     },
     {

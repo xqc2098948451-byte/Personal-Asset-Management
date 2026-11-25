@@ -15,6 +15,7 @@ from django.views.decorators.debug import sensitive_post_parameters, sensitive_v
 
 from pam.authentication.errors import error
 from pam.authentication.middleware import STARTED_AT, LAST_SEEN
+from . import managed_accounts as managed
 
 
 def require_method(request, allowed):
@@ -38,6 +39,8 @@ def login(request):
     rejected = require_method(request, "POST")
     if rejected is not None:
         return rejected
+    if managed.enabled() and not request.is_secure():
+        return error(request, 'HTTPS_REQUIRED', 'HTTPS required.', 403)
     if request.content_type != "application/json":
         return error(request, "INVALID_CONTENT_TYPE", "JSON request required.", 415)
     try:
@@ -85,4 +88,12 @@ def logout(request):
 
 def session(request):
     rejected = require_method(request, "GET")
-    return rejected if rejected is not None else JsonResponse({"authenticated": True})
+    if rejected is not None:
+        return rejected
+    if managed.enabled():
+        role = managed.role_for(request.user)
+        if role is None:
+            django_logout(request)
+            return error(request, 'OWNER_REQUIRED', 'Account access required.', 403)
+        return JsonResponse({'authenticated': True, 'role': role, 'account_id': request.user.pk})
+    return JsonResponse({'authenticated': True})

@@ -44,7 +44,7 @@ def upcoming(owner_id, today=None):
     return result
 
 
-fund_checks = system_get(read_checks, 'FUND_CHECKS')
+fund_checks = system_get(read_checks, 'FUND_CHECKS', account_scoped=True)
 
 from pam.accounts.api import endpoint, _response
 

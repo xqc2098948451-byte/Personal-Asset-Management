@@ -1,0 +1,129 @@
+"""Resolve formal account valuation inputs from already admitted public evidence."""
+from dataclasses import dataclass
+from datetime import date
+from functools import lru_cache
+from zoneinfo import ZoneInfo
+
+from django.contrib.auth import get_user_model
+
+from pam.authentication import managed_accounts
+from pam.core.transactions import read_generation, read_transaction
+from pam.core.values import require_utc
+
+MAX_ACCOUNTS = 16
+SHANGHAI = ZoneInfo('Asia/Shanghai')
+
+
+def investors():
+    if not managed_accounts.enabled():
+        raise ValueError('FORMAL_ACCOUNT_MODE_REQUIRED')
+    return get_user_model().objects.filter(pk__in=managed_accounts.investor_ids()).order_by('pk')
+
+
+@lru_cache(maxsize=1)
+def _nav_contracts():
+    from pam.market import dividend_live_nav, fund_live_nav, gold_nav
+
+    contracts = {contract.code: contract for contract in fund_live_nav.nav_targets()}
+    contracts.update((code, dividend_live_nav.resolve_contract(code)) for code in dividend_live_nav.new_codes())
+    contracts.update((code, gold_nav.resolve_contract(code)) for code in gold_nav.new_codes())
+    contracts.setdefault('000307', gold_nav.resolve_contract('000307'))
+    return contracts
+
+
+@dataclass(frozen=True)
+class NAVDemand:
+    codes: frozenset[str]
+    unmapped_count: int
+
+
+def managed_nav_demand(*, owner_ids, at):
+    """Return approved exact-share demand for a bounded batch of eligible books."""
+    from pam.market.nav_collection_scope import collection_nav_codes
+
+    if (type(owner_ids) is not tuple or len(owner_ids) > MAX_ACCOUNTS
+            or any(type(pk) is not int or pk <= 0 for pk in owner_ids)):
+        raise ValueError('FORMAL_NAV_ACCOUNT_SCOPE')
+    allowed = _nav_contracts().keys()
+    with read_transaction():
+        eligible = tuple(investors().filter(pk__in=owner_ids).values_list('pk', flat=True))
+        required = collection_nav_codes(owner_ids=eligible, at=at)
+    return NAVDemand(frozenset(required & allowed), len(required - allowed))
+
+
+def _nav_inputs(codes, day, at):
+    from pam.market.freshness import DataEvaluation
+    from pam.market.models import MarketSource
+    from pam.market.nav_disclosure_policy import REASON
+    from pam.market.observations import select_latest
+
+    observations, freshness = [], []
+    contracts = _nav_contracts()
+    for code in sorted(codes):
+        contract = contracts[code]
+        source = MarketSource.objects.filter(identifier=contract.spec.identifier, version=contract.spec.version).first()
+        selection = select_latest(source.pk, contract.key) if source is not None else None
+        if not selection or not selection.rows:
+            freshness.append(DataEvaluation('MISSING', 'NO_ACCEPTED_OBSERVATION', None))
+            continue
+        if any(row.as_of_date > day or row.created_at > at for row in selection.rows):
+            freshness.append(DataEvaluation('MISSING', 'FUTURE_INPUT_DATE', None))
+            continue
+        observations.extend(row.pk for row in selection.rows)
+        freshness.append(DataEvaluation('CONFLICT', 'UNRESOLVED_CONFLICT', selection.rows[0].as_of_date)
+                         if selection.status == 'CONFLICT' else DataEvaluation('FRESH', REASON, selection.rows[0].as_of_date))
+    return tuple(sorted(set(observations), key=str)), freshness
+
+
+def managed_input_config(owner_id, *, at):
+    from pam.calculation.inputs import account_inputs
+    from pam.calculation.purchase_scope import purchase_input_ids
+    from pam.market.bond_metric_store import current_metrics
+    from pam.market.freshness import DataEvaluation
+    from pam.market.models import BondQuoteCurrent, MarketState
+    from pam.market.nav_disclosure_policy import NOT_ASSESSED
+    from pam.market.yield_models import YieldBenchmarkSnapshot
+    from pam.risk.rules import DataStatus, aggregate_data_status
+    from pam.strategy.service import configuration, current_activation
+    from .trial_runtime import EXECUTION_PROMPT_POLICY, _configured_freshness
+
+    require_utc(at)
+    if not investors().filter(pk=owner_id).exists():
+        raise ValueError('FORMAL_ACCOUNT_UNAVAILABLE')
+    generation = read_generation()
+    market_generation = MarketState.objects.values_list('data_generation', flat=True).get(pk=1)
+    day = at.astimezone(SHANGHAI).date()
+    strategy = current_activation(owner_id=owner_id).strategy_version
+    parameters = configuration(strategy)['parameters']
+    accounts = account_inputs(owner_id)
+    demand = managed_nav_demand(owner_ids=(owner_id,), at=at)
+    observations, freshness = _nav_inputs(demand.codes, day, at)
+    if demand.unmapped_count:
+        freshness.append(DataEvaluation('MISSING', 'NO_ACCEPTED_OBSERVATION', None))
+
+    bond_codes = set()
+    for account in accounts:
+        entity_type = account['reference']['entity_type']
+        account_day = date.fromisoformat(account['data']['as_of_date'])
+        scope = 'cash' if entity_type == 'cash_position_revision' else 'manual_holdings'
+        freshness.append(_configured_freshness(account_day, at, parameters, scope))
+        if entity_type == 'bond_holding_revision' and account['data']['face_amount_minor'] > 0:
+            bond_codes.add(account['entity']['bond_code'])
+    quotes = dict(BondQuoteCurrent.objects.filter(instrument_code__in=bond_codes, source__identifier='SOURCE05',
+        source__version='2', side='CLIENT_SELL', price_basis='DIRTY', currency='CNY', face_unit=100,
+        quote__snapshot__created_at__lte=at, quote__snapshot__quote_date__lte=day).order_by('instrument_code')
+        .values_list('quote_id', 'quote__snapshot__quote_date'))
+    freshness.extend(_configured_freshness(quote_day, at, parameters, 'abc_quote') for quote_day in quotes.values())
+    if len(quotes) < len(bond_codes) or not freshness:
+        freshness.append(DataEvaluation('MISSING', 'NO_ACCEPTED_OBSERVATION', None))
+    metrics = tuple(row.pk for row in current_metrics(tuple(quotes)).values() if row.computed_at <= at)
+    benchmark = YieldBenchmarkSnapshot.objects.filter(business_date__lte=day, captured_at__lte=at).order_by(
+        '-business_date', '-captured_at', '-id').values_list('id', flat=True).first()
+    status = aggregate_data_status(tuple(DataStatus(row.status) for row in freshness)).value
+    reason = next(row.reason for row in freshness if row.status == status)
+    return dict(owner_id=owner_id, strategy_version_id=strategy.pk, valuation_date=day, valuation_at=at,
+        observation_ids=observations, bond_quote_ids=tuple(quotes), bond_metric_ids=metrics,
+        bond_metrics_enabled=True, data_status=status, data_status_reason=reason, nav_disclosure_policy=NOT_ASSESSED,
+        execution_policy=EXECUTION_PROMPT_POLICY, expected_generation=generation, expected_market_generation=market_generation,
+        calculation_closure_enabled=True, yield_benchmark_id=benchmark, financial_state_enabled=True,
+        active_nav_only=True, **purchase_input_ids(accounts, at))

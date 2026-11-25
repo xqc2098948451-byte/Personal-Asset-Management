@@ -5,7 +5,7 @@
     "purpose": "个人资产估值、采集、策略与非生产试运行；按模块读取。"
   },
   "authority": {
-    "summary": "索引只作导航。按 Owner 指令核对代码、基线和现场回执。",
+    "summary": "按 Owner 指令核对代码、基线及回执。",
     "refs": [
       "docs/PROJECT_GOVERNANCE.md",
       "docs/CURRENT_VERSION.md",
@@ -19,13 +19,13 @@
     "AGENTS.md",
     "docs/context/finance.yaml"
   ],
-  "read_policy": "金融任务读 finance。按模块查源码、测试和最新进度，核对旧记录。",
-  "data_flow": "来源与日历 → 校验发布 → 同批输入 → 估值 → 展示快照 → GET → Vue。写入另行校验。",
+  "read_policy": "金融任务读 finance，按模块核对实现、测试和进度。",
+  "data_flow": "来源 → 校验 → 同批输入 → 估值 → 展示快照 → Vue。",
   "modules": [
     {
       "id": "collection",
-      "revision": 117,
-      "summary": "周末资料和费率已发布，游标已回读，首轮待验。",
+      "revision": 118,
+      "summary": "正式候选按账号轮转估值并汇总净值需求。周末首轮待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -114,8 +114,8 @@
     },
     {
       "id": "holdings",
-      "revision": 31,
-      "summary": "股债金统一持仓管理，沿用签名校验。",
+      "revision": 32,
+      "summary": "正式持仓按账号隔离，交易撤回校验原账号。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -145,12 +145,13 @@
     },
     {
       "id": "finance",
-      "revision": 34,
-      "summary": "财务日期纠错和清仓守卫已发布，691 项守卫现场核验。",
+      "revision": 35,
+      "summary": "正式策略及估值按账号隔离。691 项守卫通过候选核验。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
-        "backend/pam/strategy/"
+        "backend/pam/strategy/",
+        "backend/pam/managed_accounts/models.py"
       ],
       "refs": [
         "docs/context/finance.yaml",
@@ -179,8 +180,8 @@
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 26,
-      "summary": "固定支出合并编辑删除；负债逐笔展开。",
+      "revision": 27,
+      "summary": "正式现金写入在事务内重验账号有效状态。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -210,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 102,
-      "summary": "周末窗口的监控投影及静态包已回读。",
+      "revision": 103,
+      "summary": "正式候选新增开户、激活与管理员监控，展示按账号绑定。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -264,11 +265,12 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 113,
-      "summary": "周末采集发布的备份读取角色已回读并登记。",
+      "revision": 114,
+      "summary": "正式候选使用独立数据库，分域加密，双账号隔离恢复已验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
+        "backend/pam/managed_accounts/",
         "backend/pam/config/",
         "ops/local/",
         "ops/server/",
@@ -320,8 +322,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 72,
-      "summary": "金融索引补入周末排期和续跑说明。",
+      "revision": 73,
+      "summary": "金融索引补入正式账号策略和撤回约束。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -419,7 +421,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-21",
-    "summary": "G48 现场回执保留。11月22日独立分支重建八角色及静态文件，业务与发布分波验证。",
+    "summary": "管理员开户和双账号恢复已验，正式发布待验收。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -427,6 +429,7 @@
     "production_authorized": false,
     "refs": [
       "docs/DEVELOPMENT_STATUS.md",
+      "docs/implementation/FORMAL-ACCOUNTS.md",
       "docs/evidence/product-experience-repair-20261109.json",
       "docs/evidence/asset-screens-20261121.json",
       "docs/evidence/monitor-screen-20261121.json",
@@ -537,8 +540,8 @@
       "python ops/project_context.py check --base <已有索引的基准提交>",
       "python -m unittest discover -s ops/tests -p test_project_context.py -q"
     ],
-    "update_when": "行为/公式/API/来源/排期/迁移/运行状态变化时同步模块summary、revision及证据；只格式变更也需注明复核。未实施/未部署/未验分别记录。",
-    "privacy": "只保存公开结构、脱敏摘要和证据路径；无凭据、私钥、个人金额、原始响应。"
+    "update_when": "行为/公式/API/来源/排期/迁移/运行状态变化时更新模块摘要、版本和证据。格式变更注明复核；实现、部署、验收分开。",
+    "privacy": "仅存脱敏结构、摘要及证据路径，禁凭据、密钥、个人金额与来源原文。"
   },
   "generated": {
     "format": "JSON_SUBSET_OF_YAML_1_2",
@@ -570,15 +573,16 @@
       "core": "0003_display_snapshots",
       "history": "0006_history_guards",
       "jobs": "0002_execution_guards",
+      "managed_accounts": "0001_initial",
       "market": "0036_gold_fund_data_revisions",
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "b976682283292b93612872f1233d623f15eb6013e935995e4cd7ea3ba4533ba7",
-      "frontend": "c0ecfd6442d816ee6043f7cb03a74fcf50a26134d18833ef4d56a9d56bce3d01",
-      "tooling": "3d9cb241de5910606fdd21d153bc77149bd85b9f8dcd4e7202cd2d6d7ab11c6a",
-      "rules": "6127415c1590fe98711693868527af44343275c6157faeeff25d6dcf77b50b8c",
-      "references": "d05a84f23eb3f03d89941faaee9d3136c47bb62247d1dfc39fda1f082b06d17d"
+      "backend": "614763b04a0998a649bcd11d925b405db99be2379f1720a0b54b5f16ec6c3fd6",
+      "frontend": "ac5adacc8221cfe74ee4e825259799df7ccf366b0a079d4da09d7921e9299ef4",
+      "tooling": "ff70e24d0203c08b4753ecfa2bbeb1f06ee097a3c5db06ad1dadb6ff77e5be2d",
+      "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
+      "references": "48aa28ccae031795c1d0bcafdf40318c5605431fd381dcd903f4411a93bb5373"
     }
   }
 }

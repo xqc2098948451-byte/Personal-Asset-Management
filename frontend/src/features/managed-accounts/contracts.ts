@@ -1,0 +1,43 @@
+import { api } from '../../api/client'
+import { integer, invalid, list, nullable, oneOf, record, shape, text } from '../read/decode'
+import type { Decoded } from '../read/decode'
+
+const endpoint = '/api/v1/admin/accounts/'
+const tokenPattern = /^[A-Za-z0-9_-]{43}$/
+const account = shape({ id: integer, username: text, status: oneOf('PENDING', 'ACTIVE', 'DISABLED') })
+const page = shape({ accounts: list(account), next_after: nullable(integer) })
+const invitation = shape({
+  account,
+  token: value => typeof value === 'string' && tokenPattern.test(value) ? value : invalid(),
+  expires_at: value => typeof value === 'string' && Number.isFinite(Date.parse(value)) ? value : invalid(),
+})
+export type ManagedAccount = Decoded<typeof account>
+export type AccountInvitation = Decoded<typeof invitation>
+
+export function tokenFromHash(hash: string): string | null {
+  const token = hash.slice('#token='.length)
+  return hash.startsWith('#token=') && tokenPattern.test(token) ? token : null
+}
+
+export async function listAccounts(after: number | null) {
+  const path = after === null ? endpoint : `${endpoint}?after=${after}`
+  return page(await api.request(path))
+}
+
+export async function issueAccount(username: string) {
+  return invitation(await api.request(endpoint, { method: 'POST', body: { username } }))
+}
+
+export async function reissueAccount(id: number) {
+  return invitation(await api.request(`${endpoint}${id}/reissue/`, { method: 'POST' }))
+}
+
+export async function disableAccount(id: number) {
+  const result = record(await api.request(`${endpoint}${id}/disable/`, { method: 'POST' }))
+  return account(result.account)
+}
+
+export async function activateAccount(token: string, password: string) {
+  const result = record(await api.request('/auth/activate/', { method: 'POST', body: { token, password } }))
+  if (result.activated !== true) invalid()
+}
