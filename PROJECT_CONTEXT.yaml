@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 115,
-      "summary": "当前版本说明已记录现场采集窗口、重叠情况与近三日回执。",
+      "revision": 116,
+      "summary": "周末资料和费率错峰，游标与报告续跑待现场验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -210,8 +210,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 100,
-      "summary": "展示快照减少正文重复读写，已发布并回读实际快照。",
+      "revision": 101,
+      "summary": "监控按版本显示周末窗口，候选待发布。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -320,8 +320,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 71,
-      "summary": "入口归并与 Actions 升级已核验。",
+      "revision": 72,
+      "summary": "金融索引补入周末排期和续跑说明。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -574,11 +574,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "189ae1f31843abb22ed3e3247d4b99085c03d2eef62e86a5fa8932d7833692b3",
-      "frontend": "f3dd0b4e4dcd2893753a593ef76cfa8364e0d6444be56cc8601332a99318cc5e",
+      "backend": "b976682283292b93612872f1233d623f15eb6013e935995e4cd7ea3ba4533ba7",
+      "frontend": "c0ecfd6442d816ee6043f7cb03a74fcf50a26134d18833ef4d56a9d56bce3d01",
       "tooling": "56279f3eec417f47ff2cb70319c9d14106d668fd9de282505bafc19d5c92f1d3",
       "rules": "6127415c1590fe98711693868527af44343275c6157faeeff25d6dcf77b50b8c",
-      "references": "705cae9d53e44b395908c0e0ea9ca2e10f56d90599da2d59237d75f22add3652"
+      "references": "c0ce7c943dec05e01737dd55abab48af1feb6fda1aba47df733a0ff8147b00cf"
     }
   }
 }

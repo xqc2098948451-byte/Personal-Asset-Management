@@ -33,5 +33,6 @@ def gold_handler(profile, job_key):
         else:result=gold_collectors.run_returns(**args)
         guard()
         if result['failed']:raise MarketJobFailure('SOURCE_FAILED')
+        if result.get('host_deferred'):raise MarketJobFailure('SOURCE_BACKOFF')
         return JobOutcome(True)
     return run

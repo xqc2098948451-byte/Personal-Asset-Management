@@ -1,3 +1,5 @@
+> 2026-11-25，周末基金资料、费率和续跑方案已通过 154 项后端定向测试、20 项前端监控测试与前端构建。周日 20:00 预留报告，净值和公告保留原频率。发布与自然轮次待验。 [排期与核验](implementation/changes/IPCR-023-weekend-fund-collection.md)
+
 > 2026-11-25，仓库导航、上下文检查去重和 GitHub Actions 更新已合入 `main`。README 集中现行入口并链接历史版本。三条已合并远端分支已清理，两项历史验收工作流已停用。PR 只触发一次上下文检查。新版前端、后端和索引定向检查均通过，`main` 推送及手动触发已核验。发布包范围校验 PR #6 与当前发布器、测试和项目索引有合并冲突。 [导航与去重](https://github.com/xqc2098948451-byte/Personal-Asset-Management/pull/44) · [Actions 更新](https://github.com/xqc2098948451-byte/Personal-Asset-Management/pull/45) · [main 回执](https://github.com/xqc2098948451-byte/Personal-Asset-Management/actions/runs/45524133743) · [手动回执](https://github.com/xqc2098948451-byte/Personal-Asset-Management/actions/runs/45524143148)
 
 > 2026-11-25 北京时间 08:51，展示快照优化已发布 `5715d9a724e3731e`，Web、展示和调度角色完成登记，调度第 182 代有效。公网健康正常，账户、公开和系统快照在 PostgreSQL 自然刷新，已生成的 304 项快照均无错误。1,924,900 字节合成快照续期的 Python 分配峰值从 12.0 MiB 降至 5.9 MiB。34 项展示快照定向测试和 GitHub 检查通过。 [合并记录](https://github.com/xqc2098948451-byte/Personal-Asset-Management/pull/43)

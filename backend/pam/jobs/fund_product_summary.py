@@ -26,6 +26,7 @@ def product_summary_handler(profile,store,owners):
         check_job_scope(profile,context,'publication')
         if result['failed']:raise MarketJobFailure('SOURCE_FAILED')
         if result['status']=='DEFERRED':raise MarketJobFailure('SOURCE_BACKOFF')
+        if result['status']=='CLAIM_WINDOW_CLOSED':raise MarketJobFailure('MISSED_SLOT')
         commit_batch(context,'official-product-summary-daily',{'source':'EID_PRODUCT_SUMMARIES',
             'attempted':result['attempted'],'succeeded':result['succeeded']},
             lambda:BatchResult(candidates=result['attempted'],accepted=result['succeeded']))

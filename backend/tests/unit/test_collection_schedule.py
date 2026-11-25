@@ -84,3 +84,76 @@ def test_week_crosses_new_year_and_resets_at_beijing_midnight(monkeypatch):
     assert slots('gold-metadata',date(2027,1,1))==()
     assert next_slot('gold-metadata',utc('2027-01-03T16:00:00+00:00')) == utc('2027-01-04T22:00:00+08:00')
     assert weekly.week_bounds(utc('2027-01-03T16:00:00+00:00'))[0]==utc('2027-01-04T00:00:00+08:00')
+
+
+@pytest.fixture
+def weekend_schedule(monkeypatch):
+    from pam.jobs import calendar_collection_policy, weekly_fund_policy as weekly
+    from pam.market import gold_scope
+    monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(calendar_collection_policy, 'active_at', lambda slot: True)
+    monkeypatch.setattr(gold_scope, 'enabled', lambda: True)
+    monkeypatch.setattr(gold_scope, 'active_at', lambda slot: True)
+
+
+def test_weekend_materials_have_distinct_saturday_and_sunday_opportunities(weekend_schedule, monkeypatch):
+    from types import SimpleNamespace
+    from pam.jobs import collection_schedule as schedule
+
+    monkeypatch.setattr(schedule, 'evaluate_calendar', lambda *_: SimpleNamespace(status='UNKNOWN'))
+    for lane, first, retry in (
+        ('fund-metadata', 19, 19), ('dividend-metadata', 20, 21), ('gold-metadata', 22, 22),
+    ):
+        assert slots(lane, date(2026, 11, 28)) == (utc(f'2026-11-28T{first}:00:00+08:00'),)
+        assert slots(lane, date(2026, 11, 29)) == (utc(f'2026-11-29T{retry}:00:00+08:00'),)
+
+
+@pytest.mark.parametrize('lane', ['fund-fees', 'dividend-fees', 'gold-fees'])
+def test_fee_slots_keep_saturday_capacity_and_reserve_sunday_report_slot(weekend_schedule, lane):
+    for day, hours in ((28, (18, 19, 20, 21, 22)), (29, (18, 19, 21, 22))):
+        assert slots(lane, date(2026, 11, day)) == tuple(utc(f'2026-11-{day}T{h}:00:00+08:00') for h in hours)
+
+
+def test_report_conflict_removed_only_after_effective_date(weekend_schedule):
+    assert utc('2026-11-22T20:00:00+08:00') in slots('dividend-returns', date(2026, 11, 22))
+    assert slots('dividend-returns', date(2026, 11, 29)) == tuple(
+        utc(f'2026-11-29T{h}:00:00+08:00') for h in (18, 19, 21, 22))
+    for lane in ('fund-returns', 'gold-returns'):
+        assert slots(lane, date(2026, 11, 29)) == (utc('2026-11-29T20:00:00+08:00'),)
+
+
+def test_short_user_fund_windows_precede_background_materials(weekend_schedule):
+    from pam.jobs.collection_resources import ordered_due
+
+    at = utc('2026-11-28T19:00:00+08:00')
+    order = ordered_due((('fund-universe-refresh', at), ('fund-product-summary-refresh', at),
+                        ('fund-nav-refresh', at), ('purchase-constraint-refresh', at)))
+    assert [key for key, _ in order] == ['fund-nav-refresh', 'purchase-constraint-refresh',
+                                       'fund-universe-refresh', 'fund-product-summary-refresh']
+
+
+def test_fee_evidence_can_be_validated_for_a_slot_removed_from_live_schedule(weekend_schedule):
+    from pam.jobs.collection_schedule import fund_fee_evidence_eligible
+
+    old_slot = utc('2026-11-29T20:00:00+08:00')
+    assert not eligible('fund-fees', old_slot, old_slot)
+    assert fund_fee_evidence_eligible(old_slot, old_slot + timedelta(minutes=20))
+    assert not fund_fee_evidence_eligible(old_slot, old_slot + timedelta(minutes=50))
+
+
+def test_due_report_precedes_overlapping_fees(weekend_schedule):
+    from pam.jobs.collection_resources import ordered_due
+
+    at = utc('2026-11-29T18:00:00+08:00')
+    order = ordered_due((('gold-fee-refresh', at), ('dividend-fee-refresh', at),
+                         ('dividend-return-refresh', at), ('purchase-constraint-refresh', at)))
+    assert [key for key, _ in order[:2]] == ['purchase-constraint-refresh', 'dividend-return-refresh']
+
+
+def test_common_fee_admission_closes_before_processing_deadline(weekend_schedule):
+    from pam.jobs.collection_schedule import dispatch_eligible
+
+    at = utc('2026-11-28T18:00:00+08:00')
+    assert dispatch_eligible('fund-fees', at, at + timedelta(minutes=14))
+    assert not dispatch_eligible('fund-fees', at, at + timedelta(minutes=15))
+    assert eligible('fund-fees', at, at + timedelta(minutes=16))

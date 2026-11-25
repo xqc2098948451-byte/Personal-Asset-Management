@@ -16,6 +16,8 @@ from django.db import DatabaseError
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from pam.jobs.collection_diagnostics import source_result
+from pam.jobs import weekly_fund_policy as weekly
+from .collection_reports import assert_eid_host_available, BudgetUnavailable
 from .dividend_live_nav import DividendEIDRequest, FEE_HISTORY_START, catalog
 from .dividend_fee_parser import (
     AMBIGUOUS_RATE, COMPREHENSIVE_V2, WRAPPED_SHARES_VERSION, parse_fee, summary_identities, title_share_code,
@@ -452,6 +454,12 @@ def _run_collection(*, slot, parents, store, guard, write_guard, transport=None,
             code for code, identity in scope['shares'].items() if identity['parent_code'] == parent}
         if progress:
             check()
+            if weekly.weekend_active_at(slot):
+                try:
+                    assert_eid_host_available(utc_now())
+                except BudgetUnavailable:
+                    totals['host_deferred'] = True
+                    break
             if not progress.claim(sorted(needed), changed=signals[parent]['changed'], recheck=targets):
                 continue
         continuing = any(items.get(code, {}).get('deferred_day') == checked_on.isoformat()

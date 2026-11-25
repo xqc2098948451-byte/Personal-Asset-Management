@@ -1,5 +1,6 @@
 """Daily exact-share collection with durable budget and immutable PDF caching."""
 from contextlib import nullcontext
+from datetime import timedelta
 from types import SimpleNamespace
 import re
 
@@ -8,6 +9,7 @@ from django.core.exceptions import ValidationError
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
+from pam.jobs import weekly_fund_policy as weekly
 from . import fund_product_summary_scope as scope
 from .collection_reports import assert_eid_host_available, BudgetUnavailable
 from .daily_reference_store import SHANGHAI
@@ -82,6 +84,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     wire=client if client is not None else EIDHTTP(clock=utc_now,scheme='http')
     catalog_cache={}
     totals['status']='COMPLETED'
+    claim_until = slot + timedelta(minutes=15) if slot and weekly.weekend_active_at(slot) else None
     for code in targets:
         check()
         changed=signals[code]['changed'] if progress else None
@@ -95,13 +98,19 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
             totals['status']='DEFERRED';break
         def claim():
             writing();now=utc_now();day=now.astimezone(SHANGHAI).date()
+            if claim_until is not None and now >= claim_until:
+                return None
             attempts=Attempt.objects.filter(code=code,local_date=day)
             if (attempts.count()>=5 or attempts.filter(slot_at=slot).exists())if slot else attempts.exists():return None
             if Attempt.objects.filter(claimed_at__gt=now).exists(): raise ValueError('EID_SUMMARY_CLOCK_ROLLBACK')
             if progress and not progress.claim([code],changed=changed):return None
             return Attempt.objects.create(code=code,local_date=day,claimed_at=now,slot_at=slot)
         attempt=run_short_write(claim)
-        if attempt is None: continue
+        if attempt is None:
+            if claim_until is not None and utc_now() >= claim_until:
+                totals['status'] = 'CLAIM_WINDOW_CLOSED'
+                break
+            continue
         documents=[]
         class CapturingClient:
             def extract_summary_text(self, body):
@@ -222,5 +231,5 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
         completed={r['code'] for r in totals['items'] if r['status']=='SUCCEEDED'}
         totals['monthly_pending']=sum(not progress.complete(code,success_at=successes[code],
             require_refresh=refresh[code] and code not in completed) for code in targets)
-        if totals['monthly_pending']:totals['status']='PENDING'
+        if totals['monthly_pending'] and totals['status'] == 'COMPLETED':totals['status']='PENDING'
     return totals

@@ -153,6 +153,39 @@ def test_gold_fee_scheduled_failure_retries_only_later_open_day_18(env,monkeypat
     assert FundReturnAttempt.objects.filter(request_key='gold-fee/opportunity/160719').count()==2
 
 
+def test_gold_fee_worker_retries_on_sunday_after_saturday_source_failure(env, monkeypatch):
+    import httpx
+    from pam.jobs import calendar_collection_policy, weekly_fund_policy as weekly
+    from pam.jobs.collection_context import worker_context
+    from pam.market import gold_collectors
+    from pam.market.collection_reports import defer_eid_host
+    from pam.market.fund_return_models import FundReturnAttempt
+    from tests.integration.test_gold_data import setup_collection
+
+    setup_collection(monkeypatch, '160719')
+    monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(calendar_collection_policy, 'domestic_state', lambda _: 'CLOSED')
+    class Reader:
+        def get(self, request, *, guard):
+            guard()
+            raise httpx.ConnectError('offline fixture')
+
+    def run(at):
+        monkeypatch.setattr(gold_collectors, 'utc_now', lambda: at)
+        with worker_context('gold-fees', at, at + timedelta(minutes=50), lambda: None):
+            return gold_collectors.run_fees(slot=at, store=env['store'],
+                guard=lambda: None, write_guard=lambda: None, transport=Reader())
+
+    saturday = datetime(2026,11,28,11,tzinfo=timezone.utc)
+    defer_eid_host(saturday, saturday + timedelta(minutes=30))
+    assert run(saturday)['host_deferred']
+    assert not FundReturnAttempt.objects.exists()
+    assert run(saturday + timedelta(hours=1))['attempted'] == 1
+    assert run(saturday + timedelta(hours=2))['attempted'] == 0
+    assert run(saturday + timedelta(days=1))['attempted'] == 1
+    assert FundReturnAttempt.objects.filter(request_key='gold-fee/opportunity/160719').count() == 2
+
+
 @pytest.mark.parametrize('interrupted',[False,True])
 @pytest.mark.parametrize('retry_hour',[10,11])
 def test_current_month_new_archived_version_reenters_but_does_not_reset_daily_cap(env,monkeypatch,interrupted,retry_hour):
@@ -253,7 +286,7 @@ def test_monitor_reads_all_installed_definitions_without_phantom_jobs(env,monkey
         JobDefinition.objects.create(job_key='synthetic-'+str(i),handler_key='synthetic-'+str(i),
             start_at=SLOT,interval_seconds=3600)
     monkeypatch.setattr(gold_scope,'_value',gold_scope.expected_manifest())
-    profile=SimpleNamespace(db_path=env['db'],synthetic_owner_id=1)
+    profile=SimpleNamespace(config_root=env['db'].parent,db_path=env['db'],synthetic_owner_id=1)
     assert len(read_database(profile,now=SLOT)['jobs'])==16
 
 

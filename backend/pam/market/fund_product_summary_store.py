@@ -52,8 +52,8 @@ def validate_attempt(row):
     if row.code not in fee_codes() or row.local_date != row.claimed_at.astimezone(SHANGHAI).date():
         raise ValueError('EID_SUMMARY_ATTEMPT_BINDING')
     if row.slot_at is not None:
-        from pam.jobs.collection_schedule import eligible
-        if not eligible('fund-fees',row.slot_at,row.claimed_at):raise ValueError('EID_SUMMARY_SLOT_BINDING')
+        from pam.jobs.collection_schedule import fund_fee_evidence_eligible
+        if not fund_fee_evidence_eligible(row.slot_at,row.claimed_at):raise ValueError('EID_SUMMARY_SLOT_BINDING')
 
 
 def validate_evidence(row):

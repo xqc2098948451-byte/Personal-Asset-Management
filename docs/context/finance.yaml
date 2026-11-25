@@ -268,7 +268,8 @@
         "backend/pam/market/nav_collection_scope.py",
         "backend/pam/market/fund_live_collectors.py",
         "docs/evidence/active-nav-collection-release-20261114.json",
-        "backend/pam/jobs/weekly_fund_policy.py"
+        "backend/pam/jobs/weekly_fund_policy.py",
+        "docs/implementation/changes/IPCR-023-weekend-fund-collection.md"
       ]
     }
   ]

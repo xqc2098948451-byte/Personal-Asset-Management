@@ -30,6 +30,33 @@ def test_midmonth_missing_only_and_no_same_day_retry(policy):
     assert policy.Progress('fund-fees', slot(10), lambda: None).due('017641')
 
 
+@pytest.mark.parametrize('lane', ['fund-fees', 'dividend-fees'])
+def test_weekend_rolls_unattempted_and_failed_shares_into_later_slots(policy, monkeypatch, lane):
+    from pam.jobs import weekly_fund_policy as weekly
+
+    monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    first = policy.Progress(lane, slot(28), lambda: None)
+    assert first.due('017641')
+    assert first.claim(['017641', '019172'])
+    first.succeed('019172')
+    second = policy.Progress(lane, slot(28, 11), lambda: None)
+    assert second.due('009051')
+    assert not second.due('017641')
+    retry = policy.Progress(lane, slot(29, 11), lambda: None)
+    assert retry.due('017641')
+    assert not retry.due('019172')
+    assert not policy.Progress(lane, slot(29, 12), lambda: None).due('017641', changed='new')
+
+
+def test_weekend_regular_gold_fee_check_accepts_later_closed_day(policy, monkeypatch):
+    from pam.jobs import weekly_fund_policy as weekly
+
+    monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    assert policy.regular_fee_slot(slot(29, 13))
+    assert not policy.regular_fee_slot(slot(29, 12))
+    assert not policy.regular_fee_slot(slot(27, 13))
+
+
 def test_success_is_per_share_and_month(policy):
     progress = policy.Progress('fund-fees', slot(), lambda: None)
     progress.claim(['017641', '019172'])

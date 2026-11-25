@@ -6,7 +6,7 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, uuid5
 
 from pam.core.values import require_utc
-from pam.market.fund_product_summary_scope import BASE_PROFILE, BASE_RC, MONTH, _config_bytes
+from pam.market.fund_product_summary_scope import BASE_PROFILE, BASE_RC, MONTH, SHANGHAI, _config_bytes
 from .collection_scope import TRIAL_END, encoded
 
 KEY = 'fund-collection-weekly-v1'
@@ -18,6 +18,14 @@ _value = None
 _binding = None
 _stop = None
 STOP_KEY = 'fund-collection-weekly-stop-v1'
+WEEKEND_EFFECTIVE_FROM = datetime(2026, 11, 27, 16, tzinfo=timezone.utc)
+WEEKEND_MATERIAL_HOURS = {
+    'fund-metadata': (19, 19),
+    'dividend-metadata': (20, 21),
+    'gold-metadata': (22, 22),
+}
+FEE_LANES = frozenset(('fund-fees', 'dividend-fees', 'gold-fees'))
+WEEKEND_CHANGED_LANES = frozenset(WEEKEND_MATERIAL_HOURS) | FEE_LANES | {'dividend-returns'}
 
 
 def expected_manifest(start):
@@ -38,6 +46,24 @@ def enabled():
 
 def active_at(slot):
     return enabled() and slot >= datetime.fromisoformat(_value['effective_from_utc'])
+
+
+def weekend_active_at(slot):
+    return WEEKEND_EFFECTIVE_FROM <= slot < TRIAL_END and active_at(slot)
+
+
+def weekend_fee_hours(day):
+    if day.weekday() == 5:
+        return (18, 19, 20, 21, 22)
+    if day.weekday() == 6:
+        return (18, 19, 21, 22)
+    return ()
+
+
+def weekend_fee_slot(slot):
+    local = slot.astimezone(SHANGHAI)
+    return local.hour in weekend_fee_hours(local.date()) and not any(
+        (local.minute, local.second, local.microsecond))
 
 
 def week_bounds(slot):

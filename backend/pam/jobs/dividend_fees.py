@@ -25,5 +25,7 @@ def dividend_fee_handler(profile):
         guard()
         if result['failed']:
             raise MarketJobFailure('SOURCE_FAILED')
+        if result.get('host_deferred'):
+            raise MarketJobFailure('SOURCE_BACKOFF')
         return JobOutcome(True)
     return run
