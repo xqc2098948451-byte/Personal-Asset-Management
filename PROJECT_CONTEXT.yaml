@@ -320,8 +320,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 69,
-      "summary": "入口归并，PR 去重已验，main 待回读。",
+      "revision": 70,
+      "summary": "入口归并与触发已验，Actions 升级待验。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -576,7 +576,7 @@
     "fingerprints_lf_sha256": {
       "backend": "189ae1f31843abb22ed3e3247d4b99085c03d2eef62e86a5fa8932d7833692b3",
       "frontend": "f3dd0b4e4dcd2893753a593ef76cfa8364e0d6444be56cc8601332a99318cc5e",
-      "tooling": "cbadf05f365aa753cf19412ba288f24472ef5a8d706ac60c9fcb203531c664ed",
+      "tooling": "56279f3eec417f47ff2cb70319c9d14106d668fd9de282505bafc19d5c92f1d3",
       "rules": "6127415c1590fe98711693868527af44343275c6157faeeff25d6dcf77b50b8c",
       "references": "03b5e1217cb065bfe8af196f4eaa7710411f945c4e0256d0c827fbaec8d52ad9"
     }
