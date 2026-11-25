@@ -4,6 +4,8 @@
 
 管理员可查看开通状态和全局系统监控。用户的持仓、现金、定投、策略、估值及历史由会话绑定的账号编号决定。行情与原件共用。正式模式使用独立 Cookie 和 PostgreSQL，试运行保留原入口和数据库。
 
+正式版管理员的监控地址为 `/admin/system`。打开旧 `/settings` 地址时，管理员也进入该页面，普通账号返回资产总览。正式发布目标已选定为现有公网 HTTPS 地址。切换前核验正式服务、独立备份恢复、用户验收和回退入口。
+
 ## 初始化候选库
 
 1. 在独立 PostgreSQL 实例准备空库 `pam_formal_*`、独立持库角色及受限应用角色。所有角色同样使用 `pam_formal_*` 前缀。应用使用环回地址连接。配置 `DJANGO_SETTINGS_MODULE=pam.config.formal` 和 `PAM_ENVIRONMENT=formal`。通过本机受控渠道注入 `PAM_SECRET_KEY`、`PAM_PG_CAPABILITY_KEY`、`PAM_FORMAL_ORIGIN`、`PAM_FORMAL_PG_DATABASE`、`PAM_FORMAL_PG_USER`、`PAM_FORMAL_PG_PASSWORD` 和所选 `PAM_FORMAL_PG_PORT`。候选及试运行使用不同密钥和地址配置。

@@ -41,4 +41,14 @@ describe('frozen navigation and server session boundary', () => {
     expect(router.currentRoute.value.path).toBe('/login')
     expect(router.currentRoute.value.query.next).toBe('/cash')
   })
+
+  it.each([
+    ['ACCOUNT_ADMIN', '/admin/system'],
+    ['INVESTOR', '/overview'],
+  ] as const)('resolves a bookmarked monitor page for %s', async (role, expectedPath) => {
+    const fetcher = vi.fn(async () => Response.json({ authenticated: true, role, account_id: 3 }))
+    const router = createAppRouter(createMemoryHistory(), new ApiClient(fetcher))
+    await router.push('/settings')
+    expect(router.currentRoute.value.path).toBe(expectedPath)
+  })
 })
