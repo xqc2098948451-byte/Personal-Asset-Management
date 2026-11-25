@@ -62,6 +62,38 @@ def test_public_snapshot_reused_without_owner_in_stored_data(snapshots):
     assert DisplaySnapshot.objects.get(resource=route.path).owner_id is None
 
 
+def test_unchanged_refresh_reuses_verified_payload(snapshots):
+    from django.db import connection
+    from django.test.utils import CaptureQueriesContext
+
+    env, spec, refresh, read = snapshots
+    route = spec('/api/v1/market-references/')
+    at = timezone.now()
+    payload = {'data': {'value': 'same'}}
+    assert refresh(route, None, {}, at=at, builder=lambda: payload) == 'PUBLISHED'
+
+    later = at + timedelta(seconds=route.max_age)
+    with CaptureQueriesContext(connection) as queries:
+        assert refresh(route, None, {}, at=later, builder=lambda: payload) == 'PUBLISHED'
+    snapshot_queries = [q['sql'].lower() for q in queries if 'core_displaysnapshot' in q['sql'].lower()]
+    assert sum(sql.startswith('select') and '"payload"' in sql for sql in snapshot_queries) == 1
+    assert not any(sql.startswith('update') and '"payload"' in sql for sql in snapshot_queries)
+    assert read(route, env['owner'].pk, {}, at=later).metadata['state'] == 'CURRENT'
+
+
+def test_refresh_replaces_payload_that_fails_hash_verification(snapshots):
+    from pam.core.models import DisplaySnapshot
+
+    env, spec, refresh, read = snapshots
+    route = spec('/api/v1/market-references/')
+    payload = {'data': {'value': 'verified'}}
+    assert refresh(route, None, {}, builder=lambda: payload) == 'PUBLISHED'
+    DisplaySnapshot.objects.filter(resource=route.path).update(payload={'data': {'value': 'corrupt'}})
+
+    assert refresh(route, None, {}, builder=lambda: payload, force=True) == 'PUBLISHED'
+    assert read(route, env['owner'].pk, {}).payload == payload
+
+
 def test_query_and_schema_are_distinct(snapshots):
     env, spec, refresh, read = snapshots
     route = spec('/api/v1/gold/fund-pool/')

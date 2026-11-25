@@ -209,8 +209,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 98,
-      "summary": "三处页面文字已精简，日历监控快照已核对。",
+      "revision": 99,
+      "summary": "展示快照刷新仅在内容变化或校验失败时重写正文，减少重复读取和写入。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -572,11 +572,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "80166fdd9cf6592031bbf318996f8c8b3938c874c19031738ad3e5d08760551a",
+      "backend": "189ae1f31843abb22ed3e3247d4b99085c03d2eef62e86a5fa8932d7833692b3",
       "frontend": "f3dd0b4e4dcd2893753a593ef76cfa8364e0d6444be56cc8601332a99318cc5e",
       "tooling": "0ecdbc494c3771495a397fee1402860a5cfd2aa6528234fcffc6c3c94847b45a",
       "rules": "4ffa2ebf0e92af9758f5b05b2534847b57ec929d1aeced32d98dee2a255b8291",
-      "references": "ed42bedb9e678d0a3d3ac939a2a155025b82f2e737569fd8eeb72bacce1de9ad"
+      "references": "17069b7720663035c35aadf86e35faea47d65cbc7f0d657dd95d736c8cba88ab"
     }
   }
 }
