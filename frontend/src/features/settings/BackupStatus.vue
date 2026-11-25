@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Health } from './contracts'
+import type { AdminHealth, Health } from './contracts'
 import { when } from './format'
 
-const props = defineProps<{ health?: Health | null; formal?: boolean }>()
+const props = defineProps<{ health?: Health | null; formal?: boolean; formalEvidence?: AdminHealth['formal_backup'] }>()
 const backup = computed(() => props.health?.backup_restore.last_backup)
 const recovery = computed(() => props.health?.backup_restore.restore_test)
 const inspection = computed(() => {
@@ -14,6 +14,8 @@ const daily = computed(() => inspection.value?.backup?.daily_status)
 const restore = computed(() => inspection.value?.backup?.restore_status)
 const backupResults = { FAILED: '备份失败', RUNNING: '备份中', READY: '已有本机备份' }
 const restoreResults = { FAILED: '恢复测试失败', RUNNING: '验证中', PASS: '本机恢复已验证' }
+const routineLabels = { PENDING: '待核实', UNKNOWN: '待核实', VERIFIED: '已核实', FAILED: '失败', OVERDUE: '已逾期',
+  PREVIOUS_VERIFIED: '上次已核实' }
 const backupLabel = computed(() => {
   if (daily.value === 'FAILED') return '本轮备份失败'
   if (daily.value === 'OVERDUE') return '本轮备份已逾期'
@@ -33,19 +35,29 @@ const restoreLabel = computed(() => {
 <template>
   <section class="backup-section" aria-labelledby="backup-title" data-backup>
     <h2 id="backup-title">数据备份</h2>
-    <dl class="backup-facts">
+    <dl v-if="formal" class="backup-facts">
+      <div v-for="(title, key) in { daily: '本机备份', restore: '本机恢复验证', independent: '独立副本' }" :key="key">
+        <dt>{{ title }}</dt><dd>{{ routineLabels[formalEvidence?.[key].status ?? 'PENDING'] }}</dd>
+        <dd v-if="formalEvidence?.[key].checked_at" class="note">{{ when(formalEvidence[key].checked_at) }}</dd>
+        <dd v-else-if="key === 'daily'" class="note">尚无正式例行备份回执</dd>
+      </div>
+    </dl>
+    <p v-if="formal && formalEvidence?.initial.status === 'VERIFIED'" class="note">
+      上线前独立密文取回及 PostgreSQL 原生恢复已核验 {{ when(formalEvidence.initial.restored_at) }}，
+      覆盖 {{ formalEvidence.initial.restored_tables }} 张表和 {{ formalEvidence.initial.database_guards }} 项守卫。
+    </p>
+    <dl v-if="!formal" class="backup-facts">
       <div><dt>本机备份</dt>
         <dd>{{ backupLabel }}</dd>
         <dd class="note" v-if="backup">最近备份记录 {{ when(backup.finished_at ?? backup.started_at) }} · {{ backupResults[backup.status] }}</dd>
         <dd class="note" v-else-if="daily">最近检查 {{ when(inspection?.sampled_at) }}</dd>
-        <dd v-else-if="formal" class="note">尚无正式例行备份回执</dd>
       </div>
       <div><dt>本机恢复验证</dt>
         <dd>{{ restoreLabel }}</dd>
         <dd class="note" v-if="recovery">最近测试记录 {{ when(recovery.finished_at ?? recovery.started_at) }} · {{ restoreResults[recovery.status] }}</dd>
         <dd class="note" v-if="inspection?.backup?.last_encrypted_restore_at">最近加密恢复验证 {{ when(inspection.backup.last_encrypted_restore_at) }}</dd>
       </div>
-      <div><dt>独立副本</dt><dd>{{ backup?.independent_copy === 'NOT_DELIVERED' ? '尚未交付' : formal ? '待核实' : '尚无交付凭证' }}</dd>
+      <div><dt>独立副本</dt><dd>{{ backup?.independent_copy === 'NOT_DELIVERED' ? '尚未交付' : '尚无交付凭证' }}</dd>
         <dd class="note">本机以外保存的备份</dd>
       </div>
     </dl>

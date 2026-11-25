@@ -1,0 +1,8 @@
+[Unit]
+Description=Read-only PAM formal services, HTTPS and capacity observation
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=45
+ExecStart=@PYTHON@ -B @RELEASE_ROOT@/ops/server/formal_runtime_observer.py --origin @ORIGIN@ --data-root @DATA_ROOT@ --receipt-root @RECEIPT_ROOT@

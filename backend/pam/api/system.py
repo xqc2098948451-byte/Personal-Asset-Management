@@ -1,7 +1,9 @@
 """Owner-only WU027 reads. No command, source client or scheduler is constructed."""
 from contextlib import contextmanager
 from functools import wraps
+from pathlib import Path
 
+from django.conf import settings as app_settings
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from django.db import DatabaseError, connection
 from django.http import JsonResponse
@@ -96,6 +98,24 @@ def _health(owner_id):
     if managed.enabled():
         result = read_health(None, include_account=False)
         result.pop('_display_runtime_binding', None)
+        if getattr(app_settings, 'ENVIRONMENT', None) == 'formal':
+            from django.utils import timezone
+            from pam.market.formal_references import read_formal_reference_lanes
+            from .collection_lane_health import LABELS
+            from .formal_backup_health import read_formal_backup
+            from .formal_business_health import read_formal_business
+            from .formal_runtime_observation import read_formal_runtime
+
+            at = timezone.now()
+            root = app_settings.PAM_FORMAL_OPERATIONS_ROOT
+            result['formal_runtime'] = read_formal_runtime(root, app_settings.ORIGIN, now=at)
+            result['formal_backup'] = read_formal_backup(Path(root) if root else None, origin=app_settings.ORIGIN,
+                database=app_settings.DATABASES['default']['NAME'], now=at)
+            result['formal_business'] = read_formal_business(at=at)
+            collectors = result['collectors']
+            collectors['formal_reference_history'] = [
+                dict(row, name=LABELS[row['lane']]) for row in read_formal_reference_lanes(at=at)
+            ]
         return result
     return read_health(owner_id)
 

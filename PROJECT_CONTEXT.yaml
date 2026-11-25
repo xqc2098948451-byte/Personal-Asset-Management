@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 119,
-      "summary": "正式账号轮转估值已运行。外部采集与周末首轮待验。",
+      "revision": 120,
+      "summary": "正式读取四路行情回执，外部采集准入待补。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 111,
-      "summary": "公网验证原任务表28项，外部待接入与估值成功分列。",
+      "revision": 112,
+      "summary": "管理端接入正式巡检、备份证据及业务汇总。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -265,8 +265,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 117,
-      "summary": "正式独立密文取回及原生恢复已验，公网已切换。",
+      "revision": 118,
+      "summary": "正式巡检有独立回执，例行备份仍待接入。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -578,11 +578,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "614763b04a0998a649bcd11d925b405db99be2379f1720a0b54b5f16ec6c3fd6",
-      "frontend": "bbd9429355930c04b3d106d233da025117ce983e84d4d8a8203d939d9a0426e4",
-      "tooling": "51b76fd444749a4c808248ae5c2d9d86f6b9320604dc6ae29fc7e4167bcf13e1",
+      "backend": "211bd3f6b810d87eb871762414656b47b7c5c5c2037389a518f3476e2dd50a21",
+      "frontend": "beeda351ea70cbe95649824ceff0ba80ce2dab4fe9a9ec0b0f72176965dcd91c",
+      "tooling": "6a8558c47b51f232597061e70bd46f3fd01ed86e9d6b5e754549bf38e798c446",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "38041cf25fde97f21a31338badc5ae7b105ce11d455c4cdb2267d940f4d7c3e1"
+      "references": "87d23a6fb78e1ca878d4f1cb076bd7f7d9a040cdd32641b50c4f61809e8c20e1"
     }
   }
 }

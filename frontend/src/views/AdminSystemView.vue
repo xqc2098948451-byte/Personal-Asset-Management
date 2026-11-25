@@ -7,6 +7,7 @@ import { useDisplaySnapshotReader } from '../features/read/display-snapshot'
 import { useResource } from '../features/read/resource'
 import BackupStatus from '../features/settings/BackupStatus.vue'
 import CollectionTasks from '../features/settings/CollectionTasks.vue'
+import FormalOperations from '../features/settings/FormalOperations.vue'
 import MonitorOverview from '../features/settings/MonitorOverview.vue'
 import { adminHealthData, adminSettingsData, readSystem } from '../features/settings/contracts'
 import { when } from '../features/settings/format'
@@ -65,7 +66,25 @@ const problems = computed(() => {
   const missingCollections = taskList.value.rows.filter(lane => lane.lane !== accountRefresh && taskList.value.unconnected.has(lane.lane)).length
   if (missingCollections) add('collection-coverage', '资料待补', '正式采集回执待接入',
     missingCollections + ' 项原采集任务尚无正式回执。')
-  add('backup', '资料待补', '例行备份回执待接入', '暂无法在监控页确认正式例行备份、恢复验证和独立副本。')
+  const backups = data.formal_backup
+  const backupStates = [backups?.daily.status, backups?.restore.status, backups?.independent.status]
+  if (backupStates.includes('FAILED') || backupStates.includes('OVERDUE'))
+    add('backup', '运行异常', '例行备份或验证需核对', '有一项正式备份、恢复验证或独立副本回执失败或逾期。')
+  else if (backupStates.some(status => status !== 'VERIFIED'))
+    add('backup', '资料待补', '例行备份回执待接入', '暂无法在监控页确认正式例行备份、恢复验证和独立副本。')
+  const runtime = data.formal_runtime
+  if (runtime?.status !== 'HEALTHY')
+    add('runtime-observation', runtime?.status === 'DEGRADED' ? '运行异常' : '无法判断',
+      '正式巡检需核对', '核对正式服务、HTTPS 和保护状态。', { reason: runtime?.reason, checkedAt: runtime?.sampled_at })
+  const business = data.formal_business
+  if (business) {
+    const checks = [
+      ['bond-duration', '债券久期', business.bond_duration], ['bond-ytm', '债券收益率', business.bond_ytm],
+      ['purchase', '基金申购规则', business.purchase_execution], ['monthly-snapshot', '月末快照', business.snapshot_missing],
+    ] as const
+    for (const [root, name, affected] of checks) if (affected)
+      add(root, '资料待补', name + '待核对', affected + ' 个账户缺少完整依据。')
+  }
   if (database.status !== 'HEALTHY' || database.schema.status !== 'HEALTHY')
     add('database', '运行异常', '数据库需核对', '数据库读取或结构状态尚未通过核验。', {
       reason: database.reason ?? database.schema.reason, checkedAt: health.receivedAt.value,
@@ -115,9 +134,11 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000)
       <ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
         :received-at="settings.receivedAt.value" @retry="settings.refresh" />
     </MonitorOverview>
+    <FormalOperations :health="currentHealth" :settings="settingsCurrent ? settingsData : null" />
     <CollectionTasks formal :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
-      :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth" />
-    <BackupStatus formal />
+      :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
+      :formal-history="currentHealth?.collectors.formal_reference_history" />
+    <BackupStatus formal :formal-evidence="currentHealth?.formal_backup" />
   </div>
 </template>
 

@@ -15,6 +15,7 @@ const props = defineProps<{
   formal?: boolean
   unconnected?: ReadonlySet<string>
   jobVersions?: ReadonlyMap<string, number>
+  formalHistory?: Check[] | null
 }>()
 const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金', DIVIDEND: 'A 股红利基金', GOLD: '黄金基金' }
 const cadences = {
@@ -115,6 +116,7 @@ const selectedId = ref<string | null>(null)
 const selected = computed(() => props.lanes.find(lane => lane.lane === selectedId.value))
 const selectedChecks = computed<Check[]>(() => selected.value ? selected.value.source_checks ?? [selected.value] : [])
 const selectedReceipt = computed(() => selected.value && receipt(selected.value))
+const selectedHistory = computed(() => props.formalHistory?.find(row => row.lane === selectedId.value))
 const dialog = ref<HTMLDialogElement | null>(null)
 async function showDetails(lane: Lane) {
   selectedId.value = lane.lane
@@ -179,6 +181,9 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
             <template v-if="check.today?.unresolved"><dt>未恢复记录</dt><dd>{{ when(check.today.unresolved.checked_at ?? check.today.unresolved.scheduled_slot) }}<small>{{ operationalReason(check.today.unresolved.reason) }}</small></dd></template>
           </dl>
         </section>
+        <p v-if="selectedHistory" class="snapshot-note">
+          正式库历史回执 · {{ modes[selectedHistory.status] }} · {{ when(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
+        </p>
         <CurveEvidence v-if="selected.lane === 'yield-curve' && !unconnected?.has(selected.lane) && (!formal || collectors?.weighted_yield)" :curve="collectors?.weighted_yield" />
       </template>
       <slot name="calendar-details" :active="selected?.lane === 'calendar'" />

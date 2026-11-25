@@ -1,0 +1,39 @@
+"""Read source receipts from the formal application database."""
+from django.conf import settings
+from django.db.models import F, FilteredRelation, Q, Subquery
+
+from pam.authentication import managed_accounts
+from pam.core.values import require_utc
+
+from .intraday_reference_contracts import feed_catalog
+from .intraday_reference_models import IntradayReferenceAttempt
+
+
+def read_formal_reference_lanes(*, at):
+    """Only an actual attempt connects a lane. Schedule admission is separate."""
+    if not managed_accounts.enabled() or settings.ENVIRONMENT != 'formal':
+        raise ValueError('FORMAL_REFERENCE_MODE_REQUIRED')
+    require_utc(at)
+
+    keys = tuple(feed['key'] for feed in feed_catalog())
+    attempts = IntradayReferenceAttempt.objects.filter(claimed_at__lte=at)
+    # One bounded lookup on each feed's (feed_key, slot_at) index, even as the
+    # receipt history grows. Fetch the terminal rows in the same statement.
+    latest = [Subquery(attempts.filter(feed_key=key).order_by('-slot_at').values('pk')[:1]) for key in keys]
+    receipts = attempts.filter(pk__in=latest).annotate(
+        terminal=FilteredRelation('intradayreferenceresult', condition=Q(intradayreferenceresult__completed_at__lte=at)),
+    ).values('feed_key', 'slot_at', checked_at=F('terminal__completed_at'), result=F('terminal__status'),
+             reason=F('terminal__reason'), business_date=F('terminal__snapshot__payload__parsed__source_date'))
+
+    by_feed = {}
+    for receipt in receipts:
+        status, reason = receipt['result'], receipt['reason']
+        if status == 'SUCCEEDED':
+            status = 'UNCHANGED' if reason == 'INTRADAY_UNCHANGED' else 'CHANGED'
+            reason = None
+        elif status is None:
+            status, reason = 'UNKNOWN', 'INTRADAY_ATTEMPT_INCOMPLETE'
+        key = receipt['feed_key']
+        by_feed[key] = dict(lane=key, status=status, reason=reason, scheduled_slot=receipt['slot_at'],
+                            checked_at=receipt['checked_at'], business_date=receipt['business_date'], next_slot=None)
+    return [by_feed[key] for key in keys if key in by_feed]

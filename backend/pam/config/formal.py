@@ -20,6 +20,7 @@ if ENVIRONMENT != 'formal' or not PAM_AUTH_KEY_CONFIGURED or len(SECRET_KEY) < 5
     raise ImproperlyConfigured('Formal settings require PAM_ENVIRONMENT=formal and a dedicated secret key.')
 
 ORIGIN = required('PAM_FORMAL_ORIGIN', r'https://[a-zA-Z0-9.-]+(?::[0-9]{1,5})?')
+PAM_FORMAL_OPERATIONS_ROOT = os.environ.get('PAM_FORMAL_OPERATIONS_ROOT') or None
 try:
     origin = urlsplit(ORIGIN)
     if origin.port is not None and origin.port == 0:

@@ -89,9 +89,29 @@ const collectionDetails = {
   weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection),
 }
 const marketRefresh = shape({ ...stateFields, last_success_data_date: nullable(day) })
+const formalUnitStates = nullable(oneOf('active', 'inactive', 'failed', 'activating', 'deactivating'))
+const formalRuntime = shape({ status: oneOf('HEALTHY', 'UNKNOWN', 'DEGRADED'), reason: nullable(category),
+  sampled_at: nullable(timestamp), https_reachable: nullable(bool), tls_not_after: nullable(timestamp),
+  memory_available_bytes: nullable(integer), memory_total_bytes: nullable(integer),
+  disk_free_bytes: nullable(integer), disk_total_bytes: nullable(integer), stop_requested: nullable(bool),
+  storage_guard: formalUnitStates,
+  units: namedMap(['pam-formal-db.service', 'pam-formal-https.service', 'pam-formal-scheduler.service', 'pam-formal-web.service'], formalUnitStates),
+})
+const routineBackup = shape({ status: oneOf('PENDING', 'UNKNOWN', 'VERIFIED', 'FAILED', 'OVERDUE', 'PREVIOUS_VERIFIED'), checked_at: nullable(timestamp) })
+const formalBackup = shape({ initial: shape({ status: oneOf('PENDING', 'UNKNOWN', 'VERIFIED'),
+  captured_at: nullable(timestamp), restored_at: nullable(timestamp),
+  restored_tables: nullable(integer), database_guards: nullable(integer) }),
+  daily: routineBackup, restore: routineBackup, independent: routineBackup })
+const formalBusiness = shape({ accounts: integer, assessed: integer, bond_duration: nullable(integer),
+  bond_ytm: nullable(integer), purchase_execution: nullable(integer), snapshot_period: period,
+  snapshot_due: bool, snapshot_missing: nullable(integer) })
+const storageCounts = { database_bytes: nullable(integer), database_status: statuses, managed_body_count: integer, managed_body_bytes: integer }
 export const adminHealthData = shape({
-  database: databaseHealth, scheduler: schedulerHealth, collectors: shape({ ...collectionDetails, jobs: list(jobHealth) }),
-  market_refresh: optional(marketRefresh),
+  database: databaseHealth, scheduler: schedulerHealth, collectors: shape({ ...collectionDetails, jobs: list(jobHealth),
+    formal_reference_history: optional(list(shape(collectionCheck))) }),
+  market_refresh: optional(marketRefresh), formal_runtime: optional(formalRuntime), formal_backup: optional(formalBackup),
+  formal_business: optional(formalBusiness), storage: optional(shape(storageCounts)),
+  maintenance: optional(maintenance), retention_maintenance: optional(retention),
 })
 
 export const healthData = shape({
@@ -125,7 +145,7 @@ export const healthData = shape({
     restore_test: nullable(shape({ test_id: identity, backup_id: identity, status: oneOf('RUNNING', 'PASS', 'FAILED'),
       started_at: timestamp, finished_at: nullable(timestamp), error_category: nullable(category) })) }),
   maintenance, retention_maintenance: retention,
-  storage: shape({ database_bytes: nullable(integer), database_status: statuses, managed_body_count: integer, managed_body_bytes: integer,
+  storage: shape({ ...storageCounts,
     body_usage_basis: oneOf('PERSISTED_PRESENT_AND_PRUNING_RECORDED_BYTES'),
     body_states: namedMap(['PRESENT', 'PRUNING', 'PRUNED', 'MISSING'], shape({ count: integer, recorded_bytes: nullable(integer) })),
     oldest_retained_dates: namedMap(kinds, shape({ ...stateFields, oldest_retained_date: nullable(day) })) }),
@@ -136,6 +156,7 @@ const retentionJob = shape({ ...stateFields, config: nullable(shape({ cleanup_en
 const dataGenerations = { system_data_generation: nullable(integer), market_data_generation: nullable(integer) }
 const jobConfigVersions = list(shape({ job_key: identity, version: integer }))
 export const adminSettingsData = shape({ software_release: maintenance,
+  retention_policy: optional(policy),
   data_versions: shape({ ...dataGenerations, job_config_versions: jobConfigVersions }) })
 export const settingsData = shape({ retention_policy: policy, retention_job: retentionJob,
   source_refresh_policies: list(shape({ policy_id: identity, version: integer, timezone, active_start: time, active_end: time,
@@ -149,6 +170,8 @@ export const settingsData = shape({ retention_policy: policy, retention_job: ret
 export type Health = Decoded<typeof healthData>
 export type Settings = Decoded<typeof settingsData>
 export type RetentionPolicy = Decoded<typeof policy>
+export type AdminHealth = Decoded<typeof adminHealthData>
+export type AdminSettings = Decoded<typeof adminSettingsData>
 export function readSystem<T>(value: unknown, decode: Decoder<T>): T {
   const body = shape({ schema_version: text, data: decode })(value)
   if (body.schema_version !== 'system-read-v1') throw new ApiError(0, 'INVALID_RESPONSE')

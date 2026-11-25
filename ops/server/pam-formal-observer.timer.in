@@ -1,0 +1,11 @@
+[Unit]
+Description=Sample PAM formal runtime every five minutes
+
+[Timer]
+OnBootSec=60s
+OnUnitActiveSec=5min
+AccuracySec=15s
+Unit=pam-formal-observer.service
+
+[Install]
+WantedBy=timers.target

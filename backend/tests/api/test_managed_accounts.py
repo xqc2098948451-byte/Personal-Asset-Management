@@ -46,6 +46,25 @@ def activate(token, password=INVESTOR_PASSWORD):
     return post(Client(enforce_csrf_checks=True), '/auth/activate/', {'token': token, 'password': password})
 
 
+def test_formal_monitor_projects_aggregate_data_without_account_details(managed, settings):
+    account = provision(managed, 'formal-monitor-fixture')
+    assert activate(account['token']).status_code == 200
+    settings.ENVIRONMENT = 'formal'
+    settings.ORIGIN = 'https://testserver'
+    settings.PAM_FORMAL_OPERATIONS_ROOT = None
+    response = managed.get('/api/v1/system/health/', secure=True)
+    assert response.status_code == 200, response.json()
+    data = response.json()['data']
+    assert data['formal_runtime']['status'] == 'UNKNOWN'
+    assert data['formal_backup']['initial']['status'] == 'PENDING'
+    assert data['formal_business']['accounts'] == 1
+    assert data['formal_business']['assessed'] == 0
+    assert data['formal_business']['bond_duration'] is None
+    assert data['formal_business']['snapshot_missing'] is None
+    assert 'formal-monitor-fixture' not in response.content.decode()
+    assert not {'account_confirmations', 'snapshot', 'backup_restore'} & data.keys()
+
+
 def test_managed_open_activate_and_disable_leaves_other_account_valid(managed):
     from pam.managed_accounts.models import ManagedAccount
 

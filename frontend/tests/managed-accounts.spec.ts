@@ -117,6 +117,20 @@ test('an account administrator opens global monitoring and retries an unavailabl
     if (attempts === 1) return route.fulfill({ status: 503, json: { code: 'SYSTEM_HEALTH_UNAVAILABLE' } })
     return route.fulfill({ json: { schema_version: 'system-read-v1', data: {
       database: { ...wire.assets.health.data.database, status: 'HEALTHY', reason: null },
+      formal_runtime: {
+        status: 'HEALTHY', reason: null, sampled_at: '2026-11-25T01:00:10Z', https_reachable: true,
+        tls_not_after: '2027-01-01T00:00:00Z', memory_available_bytes: 2147483648,
+        memory_total_bytes: 4294967296, disk_free_bytes: 21474836480, disk_total_bytes: 64424509440,
+        storage_guard: null, stop_requested: null, units: { 'pam-formal-web.service': 'active' },
+      },
+      formal_backup: {
+        initial: { status: 'VERIFIED', captured_at: '2026-11-25T00:41:00Z', restored_at: '2026-11-25T00:43:00Z',
+          restored_tables: 139, database_guards: 691 },
+        daily: { status: 'PENDING', checked_at: null }, restore: { status: 'PENDING', checked_at: null },
+        independent: { status: 'PENDING', checked_at: null },
+      },
+      formal_business: { accounts: 4, assessed: 3, bond_duration: 1, bond_ytm: 0,
+        purchase_execution: 2, snapshot_period: '2026-10', snapshot_due: false, snapshot_missing: null },
       scheduler: { status: 'DEGRADED', reason: 'LEASE_EXPIRED', generation: 4, heartbeat_at: null,
         observed_at: null, heartbeat_deadline_seconds: 15, lease_expires_at: null },
       collectors: { jobs: [{ job_id: 'fixture-market-job', job_key: 'fund-nav-refresh', enabled: true,
@@ -146,6 +160,7 @@ test('an account administrator opens global monitoring and retries an unavailabl
   const issues = page.getByRole('dialog', { name: '当前运行问题' })
   await expect(issues).toBeVisible()
   await expect(issues).toContainText('调度与租约需核对')
+  await expect(issues).toContainText('债券久期待核对')
   await expect(issues).toContainText('来源采集失败')
   await issues.getByRole('button', { name: '关闭异常详情' }).click()
   const collection = page.getByRole('region', { name: '采集任务' })
@@ -164,6 +179,11 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(backup).toContainText('本机备份')
   await expect(backup).toContainText('待核实')
   await expect(backup).toContainText('独立副本')
+  await expect(backup).toContainText('139 张表和 691 项守卫')
+  await page.getByText('运行与运维详情', { exact: true }).click()
+  await expect(page.getByRole('heading', { name: '独立巡检', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: '独立巡检' })).toContainText('20 GiB / 60 GiB')
+  await expect(page.getByRole('region', { name: '业务检查汇总' })).toContainText('3 / 4 个启用账户')
   expect(requests.sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/health/', '/api/v1/system/settings/'])
   await assertViewport(page, 390)
 })
