@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 116,
-      "summary": "周末资料和费率错峰，游标与报告续跑待现场验。",
+      "revision": 117,
+      "summary": "周末资料和费率已发布，游标已回读，首轮待验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -210,8 +210,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 101,
-      "summary": "监控按版本显示周末窗口，候选待发布。",
+      "revision": 102,
+      "summary": "周末窗口的监控投影及静态包已回读。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -264,8 +264,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 112,
-      "summary": "停用 CI 展开副本改为同机压缩归档，隔离解包核验及服务回读通过。",
+      "revision": 113,
+      "summary": "周末采集发布的备份读取角色已回读并登记。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -576,9 +576,9 @@
     "fingerprints_lf_sha256": {
       "backend": "b976682283292b93612872f1233d623f15eb6013e935995e4cd7ea3ba4533ba7",
       "frontend": "c0ecfd6442d816ee6043f7cb03a74fcf50a26134d18833ef4d56a9d56bce3d01",
-      "tooling": "56279f3eec417f47ff2cb70319c9d14106d668fd9de282505bafc19d5c92f1d3",
+      "tooling": "3d9cb241de5910606fdd21d153bc77149bd85b9f8dcd4e7202cd2d6d7ab11c6a",
       "rules": "6127415c1590fe98711693868527af44343275c6157faeeff25d6dcf77b50b8c",
-      "references": "c0ce7c943dec05e01737dd55abab48af1feb6fda1aba47df733a0ff8147b00cf"
+      "references": "d05a84f23eb3f03d89941faaee9d3136c47bb62247d1dfc39fda1f082b06d17d"
     }
   }
 }
