@@ -147,9 +147,11 @@ def refresh_one(spec, owner_id, query, *, builder=None, at=None, force=False, _r
     remaining = (datetime.fromisoformat(old.metadata['valid_until']) - at).total_seconds() if old else 0
     if not force and old is not None and old.metadata['state'] == 'CURRENT' and remaining > min(15, spec.max_age / 2):
         return 'UNCHANGED'
+    verified_hash = old.metadata['version'] if old is not None else None
+    del old
     ticket = uuid4()
     def reserve():
-        row, _ = DisplaySnapshot.objects.get_or_create(pk=key, defaults=dict(scope=spec.scope,
+        row, _ = DisplaySnapshot.objects.only('building_until', 'retry_after').get_or_create(pk=key, defaults=dict(scope=spec.scope,
             owner_id=owner, resource=spec.path, query=normalized))
         if row.building_until is not None and row.building_until > at:
             return False
@@ -174,13 +176,14 @@ def refresh_one(spec, owner_id, query, *, builder=None, at=None, force=False, _r
                 ('account_confirmations', 'snapshot', 'backup_restore')):
             raise ValueError('DISPLAY_PRIVATE_FIELDS_REJECTED')
         payload = json.loads(encoded)
-        if 'request_id' in payload:
-            payload.pop('request_id')
+        del encoded
+        payload.pop('request_id', None)
+        content_hash = digest(payload)
     except Exception:
         # Raw source exceptions and personal values are never persisted in errors.
         payload, error = None, 'DISPLAY_BUILD_FAILED'
     def publish():
-        row = DisplaySnapshot.objects.get(pk=key)
+        row = DisplaySnapshot.objects.only('build_token', 'content_hash').get(pk=key)
         if row.build_token != ticket:
             return 'OBSOLETE'
         row.build_token = row.building_until = None
@@ -193,10 +196,14 @@ def refresh_one(spec, owner_id, query, *, builder=None, at=None, force=False, _r
             row.retry_after = timezone.now() + timedelta(seconds=30)
             row.save(update_fields=fields + ['error_code', 'retry_after'])
             return 'FAILED'
-        row.payload, row.content_hash, row.source_token = payload, digest(payload), token
+        # Reuse only content that passed hash verification and still matches the row.
+        if content_hash != verified_hash or row.content_hash != content_hash:
+            row.payload, row.content_hash = payload, content_hash
+            fields += ['payload', 'content_hash']
+        row.source_token = token
         row.generated_at, row.error_code = at, ''
         row.retry_after = None
-        row.save(update_fields=fields + ['payload', 'content_hash', 'source_token', 'generated_at', 'error_code', 'retry_after'])
+        row.save(update_fields=fields + ['source_token', 'generated_at', 'error_code', 'retry_after'])
         return 'PUBLISHED'
     return run_short_write(publish, operation="display_publish")
 
