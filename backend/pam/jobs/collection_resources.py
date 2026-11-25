@@ -10,10 +10,22 @@ HEAVY=policy.HEAVY_LANES|frozenset(('abc-bond','gold-fees','gold-returns'))
 
 def ordered_due(pending):
     from .collection_schedule import JOB_LANES,deadline
+    from . import weekly_fund_policy as weekly
     pending=list(pending)
     positions=[index for index,(_,slot)in enumerate(pending)if policy.active_at(slot)]
+    def order(item):
+        key, slot = item
+        lane = JOB_LANES[key]
+        priority = 2
+        if weekly.weekend_active_at(slot):
+            if lane.endswith('-nav') or lane == 'fund-announcements':
+                priority = 0
+            elif lane.endswith('-returns'):
+                priority = 1
+        return deadline(lane, slot, policy.TRIAL_END), priority
+
     ordered=sorted((pending[index]for index in positions),
-        key=lambda item:deadline(JOB_LANES[item[0]],item[1],policy.TRIAL_END))
+        key=order)
     for index,item in zip(positions,ordered):pending[index]=item
     return tuple(pending)
 

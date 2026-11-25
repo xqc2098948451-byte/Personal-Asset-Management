@@ -61,6 +61,19 @@ def slots(lane: str, day: date) -> tuple[datetime,...]:
         raise ValueError('COLLECTION_LANE_OR_DAY')
     start=datetime.combine(day,time(),tzinfo=SHANGHAI)
     from . import weekly_fund_policy as weekly
+    weekend = weekly.weekend_active_at(start.astimezone(timezone.utc))
+    if weekend and lane in weekly.WEEKEND_MATERIAL_HOURS:
+        if day.weekday() < 5:
+            return ()
+        hour = weekly.WEEKEND_MATERIAL_HOURS[lane][day.weekday() - 5]
+        return ((start + timedelta(hours=hour)).astimezone(timezone.utc),)
+    if weekend and lane in weekly.FEE_LANES:
+        candidates = tuple((start + timedelta(hours=hour)).astimezone(timezone.utc)
+                           for hour in weekly.weekend_fee_hours(day))
+        if lane == 'gold-fees':
+            from pam.market import gold_scope
+            return tuple(slot for slot in candidates if gold_scope.enabled() and gold_scope.active_at(slot))
+        return candidates
     if lane in weekly.HOURS:
         hour = weekly.HOURS[lane]
         candidate = (start + timedelta(hours=hour)).astimezone(timezone.utc)
@@ -81,7 +94,8 @@ def slots(lane: str, day: date) -> tuple[datetime,...]:
     if lane=='calendar':
         return tuple((start+timedelta(hours=h,minutes=15)).astimezone(timezone.utc)for h in range(24))
     if lane=='dividend-returns':
-        candidates=tuple((start+timedelta(hours=h)).astimezone(timezone.utc)for h in range(18,23))
+        hours = (18, 19, 21, 22) if weekend else range(18, 23)
+        candidates=tuple((start+timedelta(hours=h)).astimezone(timezone.utc)for h in hours)
         return tuple(at for at in candidates if dividend_report_due(day,at=at))
     if lane=='fund-returns':
         from .report_collection_schedule import report_check_due
@@ -114,6 +128,22 @@ def eligible(lane: str, slot: datetime, now: datetime) -> bool:
     require_utc(slot);require_utc(now)
     return (slot in slots(lane,slot.astimezone(SHANGHAI).date())and
         slot<=now<deadline(lane,slot,slot+timedelta(days=1)))
+
+
+def dispatch_eligible(lane, slot, now):
+    from . import weekly_fund_policy as weekly
+    if lane == 'fund-fees' and weekly.weekend_active_at(slot) and now >= slot + timedelta(minutes=15):
+        return False
+    return eligible(lane, slot, now)
+
+
+def fund_fee_evidence_eligible(slot, claimed_at):
+    """Validate the recorded fee slot even when the live dispatch grid moves."""
+    require_utc(slot)
+    require_utc(claimed_at)
+    local = slot.astimezone(SHANGHAI)
+    return (local.hour in range(18, 23) and not any((local.minute, local.second, local.microsecond))
+            and slot <= claimed_at < deadline('fund-fees', slot, slot + timedelta(days=1)))
 
 
 def next_slot(lane: str, after: datetime) -> datetime:

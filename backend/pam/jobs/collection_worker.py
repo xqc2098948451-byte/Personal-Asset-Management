@@ -10,7 +10,7 @@ from pam.core.transactions import run_short_write
 from . import collection_scope as scope
 from .collection_context import worker_context
 from .collection_diagnostics import collection_trace, error_code, record, stage
-from .collection_schedule import JOB_LANES,eligible,next_slot,deadline
+from .collection_schedule import JOB_LANES,SHANGHAI,dispatch_eligible,eligible,next_slot,deadline,slots
 from .collection_dispatch import ProcessSupervisor
 from .lease import ProcessLock,acquire,heartbeat,FencingToken,assert_fence
 from .models import JobDefinition,JobRun
@@ -48,32 +48,52 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             if bound:
                 after = max(after,datetime.fromisoformat(weekly._value['effective_from_utc']))
             slot = next_slot(lane,after)
-            if lane in weekly.HOURS and weekly.active_at(slot):
+            if lane in weekly.HOURS and weekly.active_at(slot) and not weekly.weekend_active_at(slot):
                 start, end = weekly.week_bounds(slot)
                 job = next(job for job, key in JOB_LANES.items() if key == lane)
                 spent = JobRun.objects.filter(definition__job_key=job,version_bindings__has_key=weekly.KEY,
                     scheduled_slot__gte=start, scheduled_slot__lt=end).exists()
                 if spent:
-                    slot = next_slot(lane,end.astimezone(slot.tzinfo))
-            return None if bound and slot >= scope.TRIAL_END else slot
+                    end = end.astimezone(slot.tzinfo)
+                    if slot < weekly.WEEKEND_EFFECTIVE_FROM < end:
+                        end = weekly.WEEKEND_EFFECTIVE_FROM
+                    slot = next_slot(lane,end)
+            bounded = bound or weekly.enabled() and lane in weekly.WEEKEND_CHANGED_LANES
+            return None if bounded and slot >= scope.TRIAL_END else slot
         except ValueError as exc:
             if str(exc)!='COLLECTION_CALENDAR_UNCOVERED':raise
             return None
 
+    def _dispatch_floor(self, lane, now):
+        from . import weekly_fund_policy as weekly
+        after = now + timedelta(microseconds=1)
+        if lane in weekly.WEEKEND_CHANGED_LANES and weekly.weekend_active_at(now):
+            return next((slot for slot in slots(lane, now.astimezone(SHANGHAI).date())
+                         if dispatch_eligible(lane, slot, now)), after)
+        return after
+
     def _refresh_calendar_due(self,now):
+        from . import weekly_fund_policy as weekly
         from pam.market import calendar_scope,calendar_runtime
         if not calendar_scope.enabled():return
         epoch=calendar_runtime.epoch()
         if self._calendar_epoch==epoch:return
         affected={'fund-universe-refresh','dividend-metadata-refresh','gold-metadata-refresh','bond-quote-refresh','yield-curve-refresh','dividend-nav-refresh',
             'dividend-fee-refresh','dividend-return-refresh','gold-fee-refresh'}
+        if weekly.enabled():
+            affected.update(key for key, lane in JOB_LANES.items() if lane in weekly.WEEKEND_CHANGED_LANES)
         for job in JobDefinition.objects.filter(enabled=True,job_key__in=affected):
+            lane = JOB_LANES[job.job_key]
             previous=job.next_slot
-            if previous is not None and previous<=now:continue
+            weekend_lane = lane in weekly.WEEKEND_CHANGED_LANES
+            replaced = (previous is not None and weekend_lane and weekly.weekend_active_at(previous)
+                        and previous not in slots(lane, previous.astimezone(SHANGHAI).date()))
+            if previous is not None and previous<=now and not replaced:continue
             last=JobRun.objects.filter(definition=job).order_by('-scheduled_slot').values_list('scheduled_slot',flat=True).first()
-            after=max(now+timedelta(microseconds=1),job.start_at,
+            earliest = self._dispatch_floor(lane, now)
+            after=max(earliest,job.start_at,
                 last+timedelta(microseconds=1)if last else job.start_at)
-            following=self._next_calendar_slot(JOB_LANES[job.job_key],after)
+            following=self._next_calendar_slot(lane,after)
             if previous!=following:
                 def update():
                     assert_fence(self.token)
@@ -125,6 +145,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
     def dispatch_due(self,now):
         self.guard();self._refresh_calendar_due(now);started=[]
         from .collection_resources import ordered_due
+        from . import weekly_fund_policy as weekly
         pending=ordered_due(self.due.items())
         for key,slot in pending:
             if slot>now:continue
@@ -134,25 +155,29 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             from .collection_resources import can_start, postgres_worker_available
             connection_wait = (connection.vendor == 'postgresql'
                                and not postgres_worker_available(self.running_slots))
-            if (eligible(lane,slot,now) and lane not in self.supervisor.active
+            worker_active = lane in self.running or lane in self.supervisor.active
+            window_open = dispatch_eligible(lane, slot, now)
+            if window_open and (worker_active and weekly.weekend_active_at(slot)
+                    or lane not in self.supervisor.active
                     and (connection_wait or not can_start(lane,slot,self.running_slots))):
                 # Keep the real pending slot. Do not spend an attempt, advance
                 # its next_slot, or manufacture UNCHANGED when capacity is busy.
-                wait_reason = 'DB_CONNECTION_WAIT' if connection_wait else 'RESOURCE_WAIT'
+                wait_reason = 'DB_CONNECTION_WAIT' if connection_wait and not worker_active else 'RESOURCE_WAIT'
                 if self._diagnostic_waits.get(key) != wait_reason:
                     self._diagnostic_waits[key] = wait_reason
                     with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
                         record('schedule','WAIT',code=wait_reason)
                 continue
             wait_reason = self._diagnostic_waits.pop(key, None)
-            following=self._next_calendar_slot(lane,max(now,slot)+timedelta(microseconds=1))
+            following = self._next_calendar_slot(lane, max(self._dispatch_floor(lane, now),
+                                                           slot + timedelta(microseconds=1)))
             def advance():
                 assert_fence(self.token)
                 if JobDefinition.objects.filter(pk=job.pk,config_version=job.config_version,enabled=True,
                                                 next_slot=job.next_slot).update(next_slot=following)!=1:
                     raise ValueError('COLLECTION_DEFINITION_MOVED')
             context = None
-            if lane in self.running or lane in self.supervisor.active or not eligible(lane,slot,now):
+            if worker_active or not window_open:
                 def skip():
                     advance()
                     JobRun.objects.get_or_create(definition=job,scheduled_slot=slot,defaults=dict(

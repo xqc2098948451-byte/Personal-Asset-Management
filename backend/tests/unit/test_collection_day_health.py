@@ -82,6 +82,21 @@ def test_disabled_or_expired_schedule_does_not_claim_overdue():
     assert day_state(row(), at=utc('2026-12-01T23:00:00+08:00'))['status'] == 'DISABLED'
 
 
+def test_weekend_fund_windows_do_not_need_a_trading_day_confirmation(monkeypatch):
+    from pam.api import collection_day_health as health
+    from pam.jobs import weekly_fund_policy as weekly
+
+    monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    calendar_unknown = lambda *_: SimpleNamespace(status='UNKNOWN')
+    monkeypatch.setattr(health, 'evaluate_calendar', calendar_unknown)
+    monkeypatch.setattr(health.schedule, 'evaluate_calendar', calendar_unknown)
+    at = utc('2026-11-29T17:00:00+08:00')
+    for lane, hour in [('dividend-fees', 18), ('dividend-metadata', 21)]:
+        value = day_state({**row(), 'lane': lane}, at=at)
+        assert value['status'] == 'WAITING'
+        assert value['window_start'] == utc(f'2026-11-29T{hour}:00:00+08:00')
+
+
 def test_beijing_day_and_no_premature_slot_before_definition_start():
     value = day_state(row(), at=utc('2026-11-09T16:01:00Z'),
         start_at=utc('2026-11-10T20:00:00+08:00'))

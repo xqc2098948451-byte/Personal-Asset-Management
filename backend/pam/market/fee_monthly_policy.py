@@ -13,13 +13,20 @@ from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
 from pam.core.transactions import run_short_write, require_short_write_transaction
-from pam.jobs import calendar_collection_policy as calendar
+from pam.jobs import calendar_collection_policy as calendar, weekly_fund_policy as weekly
 
 SHANGHAI = ZoneInfo('Asia/Shanghai')
 
 
 def active(slot):
     return calendar.enabled() and calendar.active_at(slot)
+
+
+def regular_fee_slot(slot):
+    if weekly.weekend_active_at(slot):
+        return weekly.weekend_fee_slot(slot)
+    local = slot.astimezone(SHANGHAI)
+    return local.hour == 18 and local.minute == 0 and calendar.domestic_state(local.date()) == 'OPEN'
 
 
 class Progress:
@@ -68,6 +75,8 @@ class Progress:
         return not row.get('debt', False) and (row.get('month') == self.month or existing)
 
     def due(self, code, *, success_at=None, last_attempt_at=None, changed=None, require_refresh=False):
+        if weekly.weekend_active_at(self.slot) and not weekly.weekend_fee_slot(self.slot):
+            return False
         row = self.read()['items'].get(code, {})
         if row.get('deferred_day') == self.day:
             return True
@@ -78,8 +87,7 @@ class Progress:
         if self.complete(code, success_at=success_at,require_refresh=require_refresh):
             return False
         last_day = last_attempt_at.astimezone(SHANGHAI).date().isoformat() if last_attempt_at else None
-        return (self.local.hour == 18 and self.local.minute == 0
-                and calendar.domestic_state(self.local.date()) == 'OPEN'
+        return (regular_fee_slot(self.slot)
                 and row.get('attempt_day') != self.day and last_day != self.day)
 
     def claim(self, codes, *, changed=None, recheck=()):

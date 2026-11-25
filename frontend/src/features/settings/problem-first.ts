@@ -66,7 +66,7 @@ export function monitorCadence(root: string) {
     tier: '每日申购公告', standard: '北京时间 18 至 22 时每小时核验。每个份额使用自己的公告回执。', priority: 1 }
   if (['dividend-metadata', 'gold-metadata'].includes(root) ||
     root !== 'fund-metadata' && scheduleRoot(root) === 'fund-metadata') return {
-    tier: '每周基金资料', standard: '在本周第一个已确认开放的境内基金交易日复核资料。', priority: 2 }
+    tier: '每周基金资料', standard: '在基金资料窗口复核，按实际覆盖记录补查。', priority: 2 }
   if (scheduleRoot(root).endsWith('returns')) return {
     tier: '季度 / 年度', standard: '只核对最近完整季度或年度的正式报告；不要求每个交易日有新报告。', priority: 3 }
   if (root.includes('fees') || ['fund-metadata', 'bond-contract', 'calendar', 'fund-announcements'].includes(root)) return {

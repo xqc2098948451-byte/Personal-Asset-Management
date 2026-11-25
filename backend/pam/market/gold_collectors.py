@@ -458,6 +458,8 @@ def run_nav(*, slot, store, owners, guard, write_guard, transport=None, selected
 
 
 def run_fees(*, slot, store, guard, write_guard, transport=None):
+    from pam.jobs import weekly_fund_policy as weekly
+    from .collection_reports import assert_eid_host_available, BudgetUnavailable
     from .fund_return_models import FundReturnAttempt, FundReturnResult
     from .fund_announcements import extract_pdf
     from .gold_store import identity_from_summary
@@ -497,8 +499,14 @@ def run_fees(*, slot, store, guard, write_guard, transport=None):
             continue
         from pam.jobs.collection_context import current
         if current() is not None and not run.initial and not changed:
-            from pam.jobs.calendar_collection_policy import domestic_state
-            if slot.astimezone(SHANGHAI).hour!=18 or domestic_state(run.today)!='OPEN':continue
+            from .fee_monthly_policy import regular_fee_slot
+            if not regular_fee_slot(slot):continue
+        if weekly.weekend_active_at(slot) and not run.initial:
+            try:
+                assert_eid_host_available(utc_now())
+            except BudgetUnavailable:
+                run.totals['host_deferred'] = True
+                break
         opportunity = run.claim('gold-fee/opportunity/' + parent)
         if opportunity is None:
             continue

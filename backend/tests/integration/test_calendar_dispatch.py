@@ -48,3 +48,108 @@ def test_due_slot_is_not_rewritten_as_if_never_attempted(strategy_disk,monkeypat
         job.refresh_from_db()
         assert runtime.due[job.job_key]==job.next_slot==at-timedelta(minutes=1)
     finally:runtime.close()
+
+
+def activate_weekend(monkeypatch):
+    from pam.jobs import collection_schedule, collection_worker, weekly_fund_policy as weekly
+
+    monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(collection_worker, 'next_slot', collection_schedule.next_slot)
+
+
+def test_old_weekday_run_does_not_consume_weekend_slot(strategy_disk, monkeypatch):
+    from pam.jobs import weekly_fund_policy as weekly
+    from pam.jobs.models import JobDefinition, JobRun
+
+    runtime, _, _ = setup_runtime(strategy_disk, monkeypatch)
+    activate_weekend(monkeypatch)
+    job = JobDefinition.objects.get(job_key='fund-universe-refresh')
+    JobRun.objects.create(definition=job, scheduled_slot=datetime(2026,11,23,11,tzinfo=timezone.utc),
+        status='SKIPPED', config_version=job.config_version, version_bindings={weekly.KEY: 1},
+        error_category='MISSED_SLOT')
+    try:
+        assert runtime._next_calendar_slot('fund-metadata', datetime(2026,11,25,1,tzinfo=timezone.utc)) == (
+            datetime(2026,11,28,11,tzinfo=timezone.utc))
+        assert runtime._next_calendar_slot('fund-metadata', datetime(2026,11,28,12,tzinfo=timezone.utc)) == (
+            datetime(2026,11,29,11,tzinfo=timezone.utc))
+        assert runtime._next_calendar_slot('fund-fees', datetime(2026,11,29,15,tzinfo=timezone.utc)) is None
+        assert JobRun.objects.get().error_category == 'MISSED_SLOT'
+    finally:
+        runtime.close()
+
+
+def test_replaced_due_cursor_moves_to_next_window_without_new_failed_run(strategy_disk, monkeypatch):
+    from pam.jobs.models import JobDefinition, JobRun
+
+    runtime, _, _ = setup_runtime(strategy_disk, monkeypatch)
+    activate_weekend(monkeypatch)
+    sunday_20 = datetime(2026, 11, 29, 12, tzinfo=timezone.utc)
+    job = JobDefinition.objects.get(job_key='fund-product-summary-refresh')
+    job.next_slot = sunday_20
+    job.save(update_fields=('next_slot',))
+    try:
+        runtime._refresh_calendar_due(sunday_20 + timedelta(minutes=5))
+        job.refresh_from_db()
+        assert job.next_slot == runtime.due[job.job_key] == sunday_20 + timedelta(hours=1)
+        assert not JobRun.objects.exists()
+    finally:
+        runtime.close()
+
+
+def test_restart_can_pick_up_open_weekend_window_with_no_cursor(strategy_disk, monkeypatch):
+    from pam.jobs.models import JobDefinition
+
+    runtime, _, _ = setup_runtime(strategy_disk, monkeypatch)
+    activate_weekend(monkeypatch)
+    saturday_19 = datetime(2026, 11, 28, 11, tzinfo=timezone.utc)
+    job = JobDefinition.objects.get(job_key='fund-universe-refresh')
+    job.next_slot = None
+    job.save(update_fields=('next_slot',))
+    try:
+        runtime._refresh_calendar_due(saturday_19 + timedelta(minutes=4))
+        job.refresh_from_db()
+        assert job.next_slot == runtime.due[job.job_key] == saturday_19
+    finally:
+        runtime.close()
+
+
+def test_open_window_waits_for_previous_worker_to_release_same_lane(strategy_disk, monkeypatch):
+    from pam.jobs.models import JobDefinition, JobRun
+
+    runtime, _, _ = setup_runtime(strategy_disk, monkeypatch)
+    activate_weekend(monkeypatch)
+    saturday_22 = datetime(2026, 11, 28, 14, tzinfo=timezone.utc)
+    job = JobDefinition.objects.get(job_key='fund-product-summary-refresh')
+    job.next_slot = saturday_22
+    job.save(update_fields=('next_slot',))
+    runtime.due = {job.job_key: saturday_22}
+    runtime.running = {'fund-fees': object()}
+    try:
+        assert runtime.dispatch_due(saturday_22 + timedelta(seconds=10)) == ()
+        job.refresh_from_db()
+        assert job.next_slot == runtime.due[job.job_key] == saturday_22
+        assert not JobRun.objects.exists()
+    finally:
+        runtime.running.clear()
+        runtime.close()
+
+
+def test_expired_weekday_cursor_keeps_receipt_and_joins_open_weekend(strategy_disk, monkeypatch):
+    from pam.jobs.models import JobDefinition, JobRun
+
+    runtime, _, _ = setup_runtime(strategy_disk, monkeypatch)
+    activate_weekend(monkeypatch)
+    friday = datetime(2026, 11, 27, 14, tzinfo=timezone.utc)
+    saturday = datetime(2026, 11, 28, 10, tzinfo=timezone.utc)
+    job = JobDefinition.objects.get(job_key='fund-product-summary-refresh')
+    job.next_slot = friday
+    job.save(update_fields=('next_slot',))
+    runtime.due = {job.job_key: friday}
+    try:
+        assert runtime.dispatch_due(saturday + timedelta(minutes=4)) == ()
+        job.refresh_from_db()
+        assert job.next_slot == runtime.due[job.job_key] == saturday
+        run = JobRun.objects.get(definition=job)
+        assert (run.scheduled_slot, run.error_category) == (friday, 'MISSED_SLOT')
+    finally:
+        runtime.close()

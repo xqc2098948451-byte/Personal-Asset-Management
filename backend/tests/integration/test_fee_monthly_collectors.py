@@ -60,6 +60,26 @@ def test_fund_closed_unknown_signal_does_not_fetch_or_complete(active, forward, 
     assert result['monthly_pending'] == 1
 
 
+@pytest.mark.parametrize('minute, expected', [(14, 1), (16, 0)])
+def test_fund_weekend_worker_honors_first_fifteen_minute_claim_limit(
+        active, forward, monkeypatch, minute, expected):
+    from pam.jobs import collection_context, weekly_fund_policy as weekly
+
+    monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    monkeypatch.setattr(forward[1], 'domestic_state', lambda _: 'CLOSED')
+    _, clock = active
+    at = clock[0].replace(day=29, hour=11)
+    clock[0] = at + timedelta(minutes=minute)
+    monkeypatch.setattr(collection_context, 'utc_now', lambda: clock[0])
+    wire = Wire(clock)
+    with collection_context.worker_context('fund-fees', at, at + timedelta(minutes=50), lambda: None):
+        result = run(active, wire)
+    assert result['succeeded'] == expected
+    assert wire.requests == (['summary', 'document'] if expected else [])
+    if not expected:
+        assert result['status'] == 'CLAIM_WINDOW_CLOSED'
+
+
 def test_fund_changed_version_after_success_collects_once_on_closed_day(active, forward, monkeypatch):
     _, clock = active
     clock[0] = clock[0].replace(day=9, hour=10)
@@ -105,7 +125,9 @@ def test_dividend_forward_window_accepts_16_minutes(env, setup_collector, forwar
     assert result['attempted'] == 0
 
 
-def test_dividend_monthly_fee_publishes_under_scheduler_wire_fence(env, setup_collector, forward, monkeypatch):
+@pytest.mark.parametrize('scheduled_slot', [SLOT, SLOT.replace(day=29, hour=11)])
+def test_dividend_monthly_fee_publishes_under_scheduler_wire_fence(
+        env, setup_collector, forward, monkeypatch, scheduled_slot):
     from pam.core.transactions import require_short_write_transaction, run_short_write
     from pam.market import dividend_data_store
     from pam.market.fund_return_models import FundReturnResult
@@ -114,7 +136,13 @@ def test_dividend_monthly_fee_publishes_under_scheduler_wire_fence(env, setup_co
     monkeypatch.setattr(collector, 'publish_revision', dividend_data_store.publish_revision)
     monkeypatch.setattr(collector, 'latest_revision', dividend_data_store.latest_revision)
     reader = Reader({'009051': [row]})
-    result = collector.run_collection(slot=SLOT, parents=('009051',), store=env['store'],
+    if scheduled_slot != SLOT:
+        from pam.jobs import weekly_fund_policy as weekly
+        monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+        monkeypatch.setattr(forward[1], 'domestic_state', lambda _: 'CLOSED')
+        reader.fetched_at = scheduled_slot + timedelta(seconds=30)
+        monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+    result = collector.run_collection(slot=scheduled_slot, parents=('009051',), store=env['store'],
         guard=lambda: run_short_write(lambda: None), write_guard=require_short_write_transaction,
         transport=reader)
     fee = dividend_data_store.latest_revision('FEE', '009051', reader.fetched_at)
@@ -286,4 +314,28 @@ def test_host_backoff_defers_uncontacted_share_without_recording_a_fetch_failure
     monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
     monkeypatch.setattr(collector, 'extract_pdf', lambda body: (Path(__file__).parents[1] /
         'fixtures/dividend_fees/009052.txt').read_text(encoding='utf-8'))
+    assert collector.run_collection(slot=later, **args)['published'] == 1
+
+
+def test_existing_weekend_backoff_does_not_consume_dividend_fee_opportunity(
+        env, setup_collector, forward, monkeypatch):
+    from pam.jobs import weekly_fund_policy as weekly
+    from pam.market.collection_reports import defer_eid_host
+    from pam.market.fund_return_models import FundReturnAttempt
+
+    collector, row, _ = setup_collector
+    monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
+    at = SLOT.replace(day=29)
+    reader = Reader({'009051': [row]})
+    reader.fetched_at = at + timedelta(seconds=30)
+    monkeypatch.setattr(collector, 'utc_now', lambda: reader.fetched_at)
+    defer_eid_host(at, at + timedelta(minutes=30))
+    args = dict(parents=('009051',), store=env['store'], guard=lambda: None,
+                write_guard=lambda: None, transport=reader)
+    assert collector.run_collection(slot=at, **args)['host_deferred']
+    assert not reader.calls
+    assert not FundReturnAttempt.objects.filter(request_key__startswith='dividend-fee/summary/').exists()
+    assert not forward[0].Progress('dividend-fees', at, lambda: None).read()['items']
+    later = at + timedelta(hours=1)
+    reader.fetched_at = later + timedelta(seconds=30)
     assert collector.run_collection(slot=later, **args)['published'] == 1

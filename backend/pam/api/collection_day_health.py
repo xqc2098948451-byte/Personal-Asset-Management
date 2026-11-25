@@ -64,11 +64,13 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
         stamp.astimezone(schedule.SHANGHAI).date() < day)
     try:
         from pam.jobs import weekly_fund_policy as weekly
-        if lane in weekly.HOURS and weekly.active_at(at):
+        weekend = weekly.weekend_active_at(at)
+        legacy_weekly = lane in weekly.HOURS and weekly.active_at(at) and not weekend
+        if legacy_weekly:
             first,unknown = schedule.weekly_calendar(lane,day)
             if first is None and unknown:
                 return {**value,'reason':'TODAY_CALENDAR_UNAVAILABLE'}
-        if not _calendar_known(lane, day):
+        if not (weekend and lane in weekly.FEE_LANES) and not _calendar_known(lane, day):
             return {**value, 'reason': 'TODAY_CALENDAR_UNAVAILABLE'}
         midnight = datetime.combine(day, time(), schedule.SHANGHAI)
         previous = schedule.slots(lane, day - timedelta(days=1))[-1:]
@@ -78,7 +80,7 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
     except (DatabaseError, ValueError, TypeError, KeyError):
         return {**value, 'reason': 'TODAY_SCHEDULE_UNAVAILABLE'}
     if not windows:
-        if lane in weekly.HOURS and weekly.active_at(at):
+        if legacy_weekly:
             first,unknown = schedule.weekly_calendar(lane,day,whole_week=True)
             value['reason'] = 'WEEKLY_FUND_NO_OPEN_DAY' if first is None and not unknown else 'WEEKLY_FUND_NO_SLOT_TODAY'
         return {**value, 'phase': 'NOT_DUE', 'status': 'FAILED' if failed else 'NOT_DUE'}
