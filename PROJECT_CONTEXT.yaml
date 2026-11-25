@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 104,
-      "summary": "正式候选经服务器核验，试运行静态包已发布。",
+      "revision": 105,
+      "summary": "正式监控入口依管理员角色，兼容旧链接。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -579,10 +579,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "614763b04a0998a649bcd11d925b405db99be2379f1720a0b54b5f16ec6c3fd6",
-      "frontend": "ac5adacc8221cfe74ee4e825259799df7ccf366b0a079d4da09d7921e9299ef4",
+      "frontend": "4df2acc5f76e69d9a39c3df0892e5737d019ca66828ecde61f042d2b8385ee8d",
       "tooling": "8d55ba0e9da770a9edd8d1cec30c9672a6ba67e24d0dc8f6404779af1bf33cb7",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "12471611e7235b292db993aa309edbbcd9b6af2e98ddba61c87b266db151ec7f"
+      "references": "aa0ff0f68399c84ead5a925f31e0937c047777a371ada8c0b9471ada628705dd"
     }
   }
 }
