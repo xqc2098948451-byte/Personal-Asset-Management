@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { api, ApiError } from '../api/client'
-import { navigation } from '../router/index'
+import { adminNavigation, navigation } from '../router/index'
 const signingOut = ref(false)
 const error = ref('')
 const desktopCollapsed = ref(localStorage.getItem('pam-sidebar-collapsed') === 'true')
@@ -23,11 +23,15 @@ watch(() => route.fullPath, () => { mobileOpen.value = false })
 
 const icons = ['▦', '↗', '▤', '◇', '▣', '☷', '▧', '⌁']
 const items = navigation.map(({ path, label }, index) => ({ path, label, icon: icons[index] }))
-const groups = [
-  { label: '', items: items.slice(0, 1) },
-  { label: '资产', items: items.slice(1, 5) },
-  { label: '管理', items: items.slice(5) },
-]
+const groups = computed(() => {
+  const role = api.state.role
+  if (role === 'ACCOUNT_ADMIN') return [{ label: '', items: adminNavigation }]
+  return [
+    { label: '', items: items.slice(0, 1) },
+    { label: '资产', items: items.slice(1, 5) },
+    { label: '管理', items: items.slice(5).filter(item => role !== 'INVESTOR' || item.path !== '/settings') },
+  ]
+})
 
 function toggleSidebar() {
   if (narrow.value) {
@@ -74,7 +78,7 @@ async function logout() {
     </aside>
     <div class="workspace">
       <p v-if="error" role="alert" class="error-message">{{ error }}</p>
-      <main id="main-content" tabindex="-1"><RouterView /></main>
+      <main id="main-content" tabindex="-1"><RouterView v-if="api.state.authenticated" :key="api.state.accountId ?? 'trial'" /></main>
     </div>
   </div>
 </template>

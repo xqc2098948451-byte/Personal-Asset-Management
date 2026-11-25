@@ -8,6 +8,7 @@ from django.http import JsonResponse
 
 from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
+from pam.authentication import managed_accounts as managed
 from pam.core.errors import PersistenceError
 from .common import AssetReadError, validated_query
 from .metrics import public_value
@@ -56,13 +57,16 @@ def operational_read():
             cursor.execute('PRAGMA query_only=ON' if previous else 'PRAGMA query_only=OFF')
 
 
-def system_get(reader, component):
+def system_get(reader, component, *, account_scoped=False):
     @wraps(reader)
     def view(request):
         try:
             if not request.user.is_authenticated:
                 return error(request, 'AUTH_REQUIRED', 'Authentication required.', 403)
-            if not is_owner(request.user):
+            formal = managed.enabled()
+            allowed = (is_owner(request.user) if account_scoped or not formal
+                       else managed.role_for(request.user) == managed.ACCOUNT_ADMIN)
+            if not allowed:
                 return error(request, 'OWNER_REQUIRED', 'Owner access required.', 403)
             if request.method != 'GET':
                 response = error(request, 'METHOD_NOT_ALLOWED', 'Method not allowed.', 405)
@@ -70,7 +74,7 @@ def system_get(reader, component):
                 return response
             validated_query(request, set(), False)
             from .display_snapshot_response import cached_response
-            cached = cached_response(request, {})
+            cached = cached_response(request, {}) if account_scoped or not formal else None
             if cached is not None:
                 return cached
             with operational_read():
@@ -89,6 +93,10 @@ def system_get(reader, component):
 
 
 def _health(owner_id):
+    if managed.enabled():
+        result = read_health(None, include_account=False)
+        result.pop('_display_runtime_binding', None)
+        return result
     return read_health(owner_id)
 
 

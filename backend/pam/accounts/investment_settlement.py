@@ -17,18 +17,35 @@ def _actual_settlement_day(value):
     return day
 
 
-def abandon_investment(owner,preview_id,content_hash,base_generation):
+def abandonment_proof(owner, preview_id, content_hash, base_generation):
+    from .challenge import token
+
+    return token(dict(owner=owner.pk, preview_id=preview_id, content_hash=content_hash,
+                      base_generation=base_generation), 'investment-abandon-v1')
+
+
+def abandon_investment(owner,preview_id,content_hash,base_generation,proof_token=None):
     """Serialize with the original writer; either prove success or fence it forever."""
     from uuid import UUID
+    import hmac
     import re
+    from pam.authentication import managed_accounts
+    from pam.authentication.owner import is_owner
     from .models import InvestmentResolution, AccountConfirmation, DatedFundCheck
     from pam.core.transactions import run_short_write,read_generation,bump_generation
     try:identity=UUID(preview_id)
     except (ValueError,TypeError,AttributeError):raise ConfirmationError() from None
     if (str(identity)!=preview_id or type(content_hash) is not str or not re.fullmatch(r'[0-9a-f]{64}',content_hash)
             or type(base_generation) is not int or not 0<=base_generation<INT64_MAX):raise ConfirmationError()
+    formal = managed_accounts.enabled()
+    if formal and (not isinstance(proof_token, str) or len(proof_token) > 2048 or not proof_token.isascii()
+                   or not hmac.compare_digest(proof_token, abandonment_proof(
+                       owner, preview_id, content_hash, base_generation))):
+        raise ConfirmationError('INVALID_PREVIEW', 409)
     def proof(row,lookup):return dict(id=str(row.pk),lookup=lookup,preview_id=str(row.preview_id),content_hash=row.content_hash)
     def mutate():
+        if formal and not is_owner(owner):
+            raise ConfirmationError('OWNER_REQUIRED', 403)
         confirmation=AccountConfirmation.objects.filter(preview_id=identity).first()
         if confirmation:
             if confirmation.owner_id!=owner.pk or confirmation.content_hash!=content_hash:raise ConfirmationError('PREVIEW_OWNER_OR_HASH_DIFFERS',409)

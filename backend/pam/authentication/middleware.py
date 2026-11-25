@@ -17,8 +17,11 @@ from django.utils.deprecation import MiddlewareMixin
 
 from pam.authentication.errors import error
 from pam.authentication.owner import is_owner
+from . import managed_accounts as managed
 
 PUBLIC_PATHS = frozenset({"/alive/", "/auth/csrf/", "/auth/login/"})
+ADMIN_PATHS = frozenset({'csrf', 'login', 'logout', 'session', 'managed-accounts',
+    'managed-account-activate', 'managed-account-reissue', 'managed-account-disable', 'system-health', 'system-settings'})
 STARTED_AT = "_pam_started_at"
 LAST_SEEN = "_pam_last_seen"
 
@@ -93,22 +96,35 @@ class OwnerSessionMiddleware(MiddlewareMixin):
             return error(request, "AUTH_UNAVAILABLE", "Authentication temporarily unavailable.", 503)
         try:
             authenticated = request.user.is_authenticated
+            formal = managed.enabled()
+            public_path = request.path_info in PUBLIC_PATHS or (formal and request.path_info == '/auth/activate/')
             if authenticated:
-                if not is_owner(request.user):
+                role = managed.role_for(request.user) if formal else None
+                valid = role in (managed.ACCOUNT_ADMIN, managed.INVESTOR) if formal else is_owner(request.user)
+                if not valid:
                     logout(request)
                     return error(request, "OWNER_REQUIRED", "Owner access required.", 403)
                 current = time()
                 if not valid_session_times(request.session, current):
                     logout(request)
-                    if request.path_info not in PUBLIC_PATHS:
+                    if not public_path:
                         return error(request, "SESSION_EXPIRED", "Session expired.", 403)
                     return None
+                if formal and request.path_info.startswith('/api/v1/'):
+                    expected_account = request.headers.get('X-PAM-Account-ID')
+                    mutation = request.method not in ('GET', 'HEAD', 'OPTIONS')
+                    if ((expected_account is not None or mutation) and expected_account != str(request.user.pk)):
+                        return error(request, 'ACCOUNT_SESSION_CHANGED', 'Account session changed.', 409)
+                if role == managed.ACCOUNT_ADMIN and request.resolver_match.url_name not in ADMIN_PATHS:
+                    return error(request, 'ACCOUNT_ACCESS_REQUIRED', 'Personal account access required.', 403)
+                if role == managed.INVESTOR and request.resolver_match.url_name in ('system-health', 'system-settings'):
+                    return error(request, 'ACCOUNT_ADMIN_REQUIRED', 'Account administrator required.', 403)
                 request.session[LAST_SEEN] = current
                 request.session.set_expiry(max(1, math.ceil(min(
                     settings.PAM_SESSION_IDLE_SECONDS,
                     settings.PAM_SESSION_ABSOLUTE_SECONDS - (current - request.session[STARTED_AT]),
                 ))))
-            elif request.path_info not in PUBLIC_PATHS:
+            elif not public_path:
                 return error(request, "AUTH_REQUIRED", "Authentication required.", 403)
         except OperationalError:
             return error(request, "AUTH_UNAVAILABLE", "Authentication temporarily unavailable.", 503)

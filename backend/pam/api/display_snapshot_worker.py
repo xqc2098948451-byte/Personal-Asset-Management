@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from django.db import OperationalError, connections
 from django.urls import resolve
 
+from pam.authentication import managed_accounts
 from pam.authentication.owner import get_owner
 from pam.jobs.collection_diagnostics import error_code
 from .display_snapshot_registry import queries, specs
@@ -87,25 +88,44 @@ def refresh_round(*, scopes=None):
     if not enabled():
         return {'DISABLED': 1}
     outcomes = Counter()
-    owner = None
+    owner_id = None
     if not scopes or 'ACCOUNT' in scopes:
-        try:
-            owner = get_owner()
-        except OperationalError as exc:
-            if error_code(exc) != 'DB_LOCKED':
-                raise
-            outcomes['DB_LOCKED'] += 1
+        if managed_accounts.enabled():
+            outcomes['ACCOUNT_SCHEDULER_MANAGED'] += 1
+        else:
+            try:
+                owner = get_owner()
+                owner_id = owner.pk if owner else None
+            except OperationalError as exc:
+                if error_code(exc) != 'DB_LOCKED':
+                    raise
+                outcomes['DB_LOCKED'] += 1
+    return _refresh_specs(scopes, owner_id, outcomes)
+
+
+def refresh_account(owner_id):
+    """Build projections for one eligible formal account selected by the scheduler."""
+    from pam.jobs.formal_inputs import investors
+
+    if not enabled():
+        return {'DISABLED': 1}
+    if not investors().filter(pk=owner_id).exists():
+        return {'ACCOUNT_INACTIVE': 1}
+    return _refresh_specs(('ACCOUNT',), owner_id, Counter())
+
+
+def _refresh_specs(scopes, owner_id, outcomes):
     # Monitoring first; public resources never need an account to exist.
     ordered = sorted(specs(), key=lambda s: (s.scope != 'SYSTEM', s.scope == 'ACCOUNT'))
     public_token = None
     for spec in ordered:
-        if scopes and spec.scope not in scopes or spec.scope == 'ACCOUNT' and owner is None:
+        if scopes and spec.scope not in scopes or spec.scope == 'ACCOUNT' and owner_id is None:
             continue
         for query in queries(spec):
             try:
                 if spec.scope == 'PUBLIC' and public_token is None:
                     public_token = source_token(spec, None)
-                result = refresh_one(spec, owner.pk if spec.scope == 'ACCOUNT' else None, query,
+                result = refresh_one(spec, owner_id if spec.scope == 'ACCOUNT' else None, query,
                     _round_token=public_token if spec.scope == 'PUBLIC' else None)
                 outcomes[result] += 1
             except Exception as exc:

@@ -17,7 +17,7 @@ from pam.core.transactions import read_generation, read_transaction
 from .errors import StrategyError
 from .models import StrategyVersion
 from .service import (create_version, current_activation, preview, serialize_activation,
-                      serialize_version)
+                      serialize_version, visible_versions)
 
 MAX_REQUEST_BYTES = 32768
 
@@ -107,7 +107,7 @@ def strategies(request):
         raise StrategyError("INVALID_REQUEST")
     # A short consistent DB read snapshot; no generation or domain records are changed.
     with read_transaction():
-        versions = StrategyVersion.objects.select_related("goal").prefetch_related("parameters", "activations")
+        versions = visible_versions(request.user.pk).select_related("goal").prefetch_related("parameters", "activations")
         data = [serialize_version(version) for version in versions[offset:offset + limit]]
         return _response(request, data, generation=read_generation(),
                          pagination={"limit": limit, "offset": offset, "count": versions.count()})
@@ -116,7 +116,7 @@ def strategies(request):
 @endpoint("GET")
 def strategy_current(request):
     with read_transaction():
-        activation = current_activation()
+        activation = current_activation(request.user.pk)
         return _response(request, serialize_version(activation.strategy_version),
             strategy_version_id=activation.strategy_version_id, generation=read_generation(),
             activation=serialize_activation(activation))
@@ -126,7 +126,7 @@ def strategy_current(request):
 def strategy_detail(request, version_id):
     with read_transaction():
         try:
-            version = StrategyVersion.objects.get(pk=version_id)
+            version = visible_versions(request.user.pk).get(pk=version_id)
         except StrategyVersion.DoesNotExist:
             raise StrategyError("NOT_FOUND", 404) from None
         return _response(request, serialize_version(version), strategy_version_id=version.pk, generation=read_generation())

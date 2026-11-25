@@ -129,10 +129,14 @@ def save_financial_state(owner, value, base_revision, base_generation, idempoten
     from .financial_models import FinancialStateRevision
     from .errors import ConfirmationError
     from pam.core.transactions import run_short_write, bump_generation
+    from pam.authentication import managed_accounts
+    from pam.authentication.owner import is_owner
     requested=normalize_financial_state(value)
     if type(idempotency_key) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',idempotency_key):
         raise ConfirmationError('INVALID_IDEMPOTENCY_KEY')
     def mutate():
+        if managed_accounts.enabled() and not is_owner(owner):
+            raise ConfirmationError('OWNER_REQUIRED', 403)
         old=FinancialStateRevision.objects.filter(owner=owner,idempotency_key=idempotency_key).first()
         latest=old.previous_revision if old else FinancialStateRevision.objects.filter(owner=owner).order_by('-published_generation').first()
         # Older clients do not know about the monthly budget. Preserve the

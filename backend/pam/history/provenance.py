@@ -14,8 +14,7 @@ from pam.accounts.models import (AccountConfirmation, HoldingRevision, BondHoldi
 from pam.calculation.context import digest
 from pam.calculation.inputs import row_data, market_leaf_business_date, legacy_market_leaf_business_date
 from pam.calculation.models import ValuationRun, json_text
-from pam.strategy.models import StrategyActivation
-from pam.strategy.service import configuration
+from pam.strategy.service import configuration, find_activation
 
 MODULES = ('bond', 'cash', 'equity', 'gold')
 
@@ -23,9 +22,7 @@ MODULES = ('bond', 'cash', 'equity', 'gold')
 def strategy_at(owner_id, end, captured_at):
     # End is inclusive in Asia/Shanghai, represented as an exclusive UTC instant.
     cutoff = datetime.combine(end + timedelta(days=1), time(), tzinfo=timezone(timedelta(hours=8))).astimezone(timezone.utc)
-    activation = StrategyActivation.objects.select_related('strategy_version').filter(
-        effective_at__lt=cutoff, created_at__lt=cutoff, strategy_version__effective_at__lt=cutoff,
-        strategy_version__created_at__lt=cutoff).order_by('-effective_at', '-id').first()
+    activation = find_activation(owner_id, before=cutoff)
     if activation is None or activation.strategy_version.created_by_id not in (None, owner_id):
         return None
     version = activation.strategy_version

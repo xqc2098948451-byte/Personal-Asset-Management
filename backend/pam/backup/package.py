@@ -42,6 +42,8 @@ def _require_backup_publication_allowed(source):
     lstat observes dangling symlinks/reparse points too. A marker's contents can
     never grant publication, and access/inspection errors fail closed.
     """
+    if getattr(settings, 'PAM_MANAGED_ACCOUNTS', False):
+        raise BackupInvalid('Legacy backup publication is unavailable for formal accounts.')
     marker = source.parent / "RESTORE_DISABLED.json"
     try:
         marker.lstat()

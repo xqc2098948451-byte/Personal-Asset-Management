@@ -388,6 +388,7 @@ class SchedulerRuntime:
         try:
             self.token = self.storage.write(lambda: acquire(uuid.uuid4().hex, ttl_seconds=self.ttl_seconds))
             self.storage.write(lambda: heartbeat(self.token, ttl_seconds=self.ttl_seconds))
+            self._prepare_definitions()
             while self.storage.write(lambda: recover_interrupted(self.token)):
                 pass
             self.storage.write(lambda: reconcile_slots(self.token))
@@ -402,6 +403,9 @@ class SchedulerRuntime:
         except BaseException:
             self.close()
             raise
+
+    def _prepare_definitions(self):
+        """An explicitly selected runtime can prepare its own definitions under the lease."""
 
     def _heartbeat(self):
         from .health import log_event
@@ -497,7 +501,7 @@ class SchedulerRuntime:
             except Exception as finish_error:
                 log_event(self.logger, "job_finish_failed", run_id=str(run.id), error_category=self.storage.classify(finish_error))
 
-    def run(self):
+    def run(self, *, once=False):
         if self.token is None:
             self.prepare()
         self._heartbeat_thread = threading.Thread(target=self._heartbeat, name="scheduler-heartbeat", daemon=True)
@@ -507,7 +511,7 @@ class SchedulerRuntime:
                 if self._stop.is_set():
                     break
                 self._execute_pending(job_id, startup=True)
-            if not self._stop.is_set():
+            if not once and not self._stop.is_set():
                 self.scheduler.start()
         finally:
             self.close()

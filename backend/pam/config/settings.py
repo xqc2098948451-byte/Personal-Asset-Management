@@ -7,10 +7,12 @@ from django.core.exceptions import ImproperlyConfigured
 from django.core.management.utils import get_random_secret_key
 
 ENVIRONMENT = os.environ.get("PAM_ENVIRONMENT", "development")
-if ENVIRONMENT not in {"development", "test", "isolated_linux_test"}:
+if ENVIRONMENT not in {"development", "test", "isolated_linux_test", "formal"}:
     raise ImproperlyConfigured("Unsupported PAM environment.")
 if ENVIRONMENT == "isolated_linux_test" and os.environ.get("DJANGO_SETTINGS_MODULE") != "pam.config.production":
     raise ImproperlyConfigured("Isolated Linux test requires pam.config.production settings.")
+if ENVIRONMENT == 'formal' and os.environ.get('DJANGO_SETTINGS_MODULE') != 'pam.config.formal':
+    raise ImproperlyConfigured('Formal environments require pam.config.formal settings.')
 
 PAM_AUTH_KEY_CONFIGURED = bool(os.environ.get("PAM_SECRET_KEY"))
 SECRET_KEY = os.environ.get("PAM_SECRET_KEY") or get_random_secret_key()

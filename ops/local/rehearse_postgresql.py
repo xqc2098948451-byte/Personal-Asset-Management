@@ -319,11 +319,12 @@ def transfer_migration_history(source, target, verify_only):
         raise ValueError("Rehearsal migration history differs.")
 
 
-def configure_runtime_role(target):
+def configure_runtime_role(target, *, formal_role=None):
     from psycopg import sql
 
-    name = os.environ["PAM_PG_RUNTIME_ROLE"]
-    if not re.fullmatch(r"pam_rehearsal_[a-z0-9_]{1,32}", name):
+    name = formal_role if formal_role is not None else os.environ['PAM_PG_RUNTIME_ROLE']
+    pattern = r'pam_formal_[a-z0-9_]{1,48}' if formal_role is not None else r'pam_rehearsal_[a-z0-9_]{1,32}'
+    if not re.fullmatch(pattern, name):
         raise ValueError("Unexpected rehearsal runtime role name.")
     role = sql.Identifier(name)
     database = sql.Identifier(target.settings_dict["NAME"])
@@ -349,6 +350,10 @@ def configure_runtime_role(target):
         cursor.execute("SELECT has_database_privilege(%s, current_database(), 'CONNECT')", [name])
         if cursor.fetchone() != (False,):
             raise ValueError("Unexpected rehearsal runtime role connection before write admission.")
+        if formal_role is not None:
+            for table in ('managed_accounts_managedaccountevent', 'managed_accounts_managedstrategyactivation'):
+                cursor.execute(sql.SQL('REVOKE UPDATE, DELETE ON public.{} FROM {}').format(sql.Identifier(table), role))
+            cursor.execute(sql.SQL('GRANT CONNECT ON DATABASE {} TO {}').format(database, role))
 
 
 def copy_and_reconcile(source, models, target, triggers, verify_only, runtime=False, *, progress=None):

@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import json
 from uuid import uuid4
 
+from pam.authentication import managed_accounts
 from pam.core.transactions import compare_generation, run_short_write
 from pam.core.errors import StaleGeneration
 from pam.jobs.scheduler import BatchResult, _check_context, commit_batch
@@ -13,7 +14,7 @@ from .assessment import AssessmentCalculation, calculate, packed
 from .context import CalculatedMetric as DomainMetric, canonical_json, digest
 from .inputs import (capture_inputs, context_from, register_owners, release_superseded,
     release_capture, account_inputs, confirmation_inputs, exact_replay_available, pin_exact_replay,
-    market_leaf_business_date)
+    market_leaf_business_date, validate_managed_strategy)
 from .models import (InputCapture, CaptureClosure, ValuationRun, CalculatedMetric, RiskAssessment,
     CurrentAssessment, json_text)
 
@@ -141,6 +142,7 @@ def publish(calculation, *, owners, job_context=None):
         previous_capture, published, replayed = None, None, False
         if job_context is not None:
             _check_context(job_context)
+        validate_managed_strategy(capture.owner_id, capture.strategy_version_id)
         _check_generations(capture, manifest)
         if account_inputs(capture.owner_id) != manifest['accounts']:
             raise ValueError('ACCOUNT_REVISION_MISMATCH')
@@ -189,8 +191,10 @@ def publish(calculation, *, owners, job_context=None):
     if job_context is None:
         run_short_write(write)
     else:
-        commit_batch(job_context, 'valuation-' + capture.input_hash,
-            {'input_hash': capture.input_hash, 'context_hash': capture.context_hash}, write)
+        checkpoint = {'input_hash': capture.input_hash, 'context_hash': capture.context_hash}
+        if managed_accounts.enabled():
+            checkpoint['owner_id'] = capture.owner_id
+        commit_batch(job_context, 'valuation-' + capture.input_hash, checkpoint, write)
         committed = ValuationRun.objects.get(owner_id=capture.owner_id,
             strategy_version_id=capture.strategy_version_id, data_generation=capture.generation,
             valuation_date=capture.valuation_date, context_hash=capture.context_hash, input_hash=capture.input_hash)

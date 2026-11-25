@@ -12,11 +12,14 @@ from django.core.management.base import CommandError
 from django.db import OperationalError, transaction
 
 from pam.core.transactions import lock_transaction_writes
+from . import managed_accounts as managed
 
 OWNER_USERNAME = "owner"
 
 
 def get_owner():
+    if managed.enabled():
+        return None
     users = list(get_user_model().objects.order_by("pk")[:2])
     if len(users) == 1 and users[0].username == OWNER_USERNAME and users[0].is_active:
         return users[0]
@@ -24,6 +27,8 @@ def get_owner():
 
 
 def is_owner(user):
+    if managed.enabled():
+        return managed.role_for(user) == managed.INVESTOR
     if not user or not user.is_authenticated or not user.is_active:
         return False
     owner = get_owner()
@@ -32,6 +37,8 @@ def is_owner(user):
 
 def change_owner_password(*, create):
     """Only management commands call this interactive local operator entry point."""
+    if managed.enabled():
+        raise CommandError('Single-owner commands are unavailable in managed account mode.')
     if not settings.PAM_AUTH_KEY_CONFIGURED:
         raise CommandError("Inject a stable PAM_SECRET_KEY through a controlled local secret channel first.")
     user_model = get_user_model()

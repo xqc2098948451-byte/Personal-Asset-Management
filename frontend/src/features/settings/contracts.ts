@@ -74,6 +74,16 @@ const collectionCheck = {
   scheduled_slot: nullable(timestamp), next_slot: nullable(timestamp),
   checked_at: nullable(timestamp), business_date: nullable(day), reason: nullable(category), today: optional(today),
 }
+const databaseHealth = shape({ ...stateFields, database_bytes: nullable(integer), write_elapsed_ms: nullable(value => typeof value === 'number' && value >= 0 && Number.isFinite(value) ? value : invalid()),
+  schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) })
+const schedulerHealth = shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
+  observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer })
+const jobHealth = shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
+  last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
+  error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) })
+
+export const adminHealthData = shape({ database: databaseHealth, scheduler: schedulerHealth, collectors: shape({ jobs: list(jobHealth) }) })
+
 export const healthData = shape({
   runtime_observation: optional(shape({ status: oneOf('HEALTHY', 'UNKNOWN', 'DEGRADED', 'STOP_REQUIRED'), reason: nullable(category),
     sampled_at: nullable(timestamp), max_age_seconds: integer, stop_requested: nullable(bool),
@@ -85,16 +95,12 @@ export const healthData = shape({
     database_integrity: oneOf('PASSED', 'FAILED', 'INCOMPLETE', 'UNKNOWN'),
     backup: nullable(shape({ copy_scope: nullable(oneOf('LOCAL_ONLY')), daily_status: nullable(category), restore_status: nullable(category),
       last_encrypted_restore_at: nullable(timestamp), personal_points: nullable(integer), error_category: nullable(category) })) })),
-  database: shape({ ...stateFields, database_bytes: nullable(integer), write_elapsed_ms: nullable(value => typeof value === 'number' && value >= 0 && Number.isFinite(value) ? value : invalid()),
-    schema: shape({ ...stateFields, application_schema_version: nullable(integer), market_migration_complete: nullable(bool) }) }),
-  scheduler: shape({ ...stateFields, generation: nullable(integer), lease_expires_at: nullable(timestamp), heartbeat_at: nullable(timestamp),
-    observed_at: nullable(timestamp), heartbeat_deadline_seconds: integer }),
+  database: databaseHealth,
+  scheduler: schedulerHealth,
   collectors: shape({ lanes: optional(list(shape({ ...collectionCheck,
     frequency: optional(oneOf('INTRADAY','DAILY','WEEKLY','MONTHLY','REPORT')), groups: optional(list(identity)),
     source_checks: optional(list(shape(collectionCheck))) }))),
-    weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection), jobs: list(shape({ ...stateFields, job_id: identity, job_key: identity, enabled: bool,
-    last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
-    error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) })),
+    weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection), jobs: list(jobHealth),
     sources: list(shape({ ...stateFields, source_id: identity, identifier: identity, version: identity, enabled: nullable(bool), enabled_reason: nullable(category),
       collection_source_id: optional(oneOf('SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE05', 'SOURCE06', 'EID_PRODUCT_SUMMARIES')),
       last_attempt_at: nullable(timestamp), last_outcome: nullable(category), evidence_kind: nullable(identity),
@@ -120,13 +126,17 @@ export const healthData = shape({
 const retentionJob = shape({ ...stateFields, config: nullable(shape({ cleanup_enabled: nullable(bool), batch_size: nullable(integer), runtime_budget_seconds: nullable(integer) })),
   enabled: optional(bool), config_version: optional(integer), interval_seconds: optional(integer), missed_policy: optional(oneOf('LATEST', 'SKIP')),
   misfire_grace_seconds: optional(integer), max_attempts: optional(integer) })
+const dataGenerations = { system_data_generation: nullable(integer), market_data_generation: nullable(integer) }
+const jobConfigVersions = list(shape({ job_key: identity, version: integer }))
+export const adminSettingsData = shape({ software_release: maintenance,
+  data_versions: shape({ ...dataGenerations, job_config_versions: jobConfigVersions }) })
 export const settingsData = shape({ retention_policy: policy, retention_job: retentionJob,
   source_refresh_policies: list(shape({ policy_id: identity, version: integer, timezone, active_start: time, active_end: time,
     min_interval_seconds: integer, max_opportunities_per_day: integer, enabled: bool })),
   source_validation: list(shape({ source_id: identity, identifier: identity, version: identity, validation_status: category })),
-  software_release: maintenance, data_versions: shape({ system_data_generation: nullable(integer), market_data_generation: nullable(integer),
+  software_release: maintenance, data_versions: shape({ ...dataGenerations,
     market_protection_generation: nullable(integer), retention_policy_version: nullable(identity),
-    job_config_versions: list(shape({ job_key: identity, version: integer })),
+    job_config_versions: jobConfigVersions,
     applied_migrations: namedMap(['accounts', 'calculation', 'core', 'history', 'jobs', 'market', 'strategy'], identity) }),
   api_schemas: list(oneOf('asset-read-v1', 'risk-goal-read-v1', 'history-read-v1', 'system-read-v1')) })
 export type Health = Decoded<typeof healthData>

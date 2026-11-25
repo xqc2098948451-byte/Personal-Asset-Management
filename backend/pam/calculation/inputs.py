@@ -213,6 +213,19 @@ def context_from(capture):
         p['calculator_name'], p['calculator_version'])
 
 
+def validate_managed_strategy(owner_id, strategy_version_id):
+    """Check the account and current strategy within the caller's business write."""
+    from django.contrib.auth import get_user_model
+    from pam.authentication import managed_accounts
+    from pam.strategy.service import current_activation
+
+    if managed_accounts.enabled():
+        if not get_user_model().objects.filter(pk=owner_id, pk__in=managed_accounts.investor_ids()).exists():
+            raise ValueError('FORMAL_ACCOUNT_UNAVAILABLE')
+        if current_activation(owner_id=owner_id).strategy_version_id != strategy_version_id:
+            raise ValueError('FORMAL_STRATEGY_CHANGED')
+
+
 def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_at, owners,
                    observation_ids=(), bond_quote_ids=(), bond_revision_ids=(), constraint_ids=(),
                    bond_metric_ids=(),bond_metrics_enabled=False,fund_disclosure_ids=(),
@@ -263,6 +276,7 @@ def capture_inputs(*, owner_id, strategy_version_id, valuation_date, valuation_a
             raise ValueError('Bounded unique exact input identities required.')
     identity = uuid4()
     def capture():
+        validate_managed_strategy(owner_id, strategy_version_id)
         register_owners(owners)
         generation = read_generation()
         market_generation = MarketState.objects.values_list('data_generation', flat=True).get(pk=1)

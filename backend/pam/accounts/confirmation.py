@@ -410,6 +410,7 @@ def commit(*, candidate, base_revisions, base_generation, preview_id, content_ha
         "base_generation": base_generation, "owner": actor.pk, "purpose": purpose})
 
     def mutate():
+        security.identity(actor, session_key)
         replay = AccountConfirmation.objects.filter(owner=actor, idempotency_key=idempotency_key).first()
         if replay is None:
             replay = DatedFundCheck.objects.filter(holding__owner=actor, idempotency_key=idempotency_key).first()

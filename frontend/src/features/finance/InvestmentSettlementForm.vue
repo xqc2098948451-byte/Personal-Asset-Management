@@ -50,9 +50,11 @@ const summaryDecoder = shape({ kind: oneOf('BUY', 'SELL', 'COUPON', 'REDEMPTION'
   reduce_to: value => value == null ? null : destinationDecoder(value) })
 const objectJson = (value: unknown): Record<string, unknown> => record(json(value))
 const previewDecoder = shape({ candidate: objectJson, base_revisions: objectJson, base_generation: integer, preview_id: text,
-  content_hash: text, preview_binding: text, challenge: nullable(text), change_summary: shape({ cash_settlement: summaryDecoder }) })
+  content_hash: text, preview_binding: text, challenge: nullable(text),
+  abandonment_proof: value => value === undefined ? null : text(value),
+  change_summary: shape({ cash_settlement: summaryDecoder }) })
 type Preview = ReturnType<typeof previewDecoder>
-type Pending = { key: string; body: Record<string, unknown>; preview: string; hash: string }
+type Pending = { key: string; body: Record<string, unknown>; preview: string; hash: string; proof: string | null }
 type Draft = { kind: string; holding: string; code: string; bucket: string; day: string; units: string; amount: string;
   destination: string; binding: Preview | null; pending: Pending | null }
 const memoryKey = `investment-${props.closeHolding ? 'close' : props.reduceHolding ? 'reduce' : 'settlement'}:${props.module}`
@@ -191,7 +193,8 @@ async function commit() {
   const binding = form.binding
   const body = Object.fromEntries(['candidate', 'base_revisions', 'base_generation', 'preview_id', 'content_hash', 'preview_binding', 'challenge']
     .map(key => [key, binding[key as keyof Preview]]))
-  const pending = { key: `investment:${crypto.randomUUID()}`, body, preview: binding.preview_id, hash: binding.content_hash }
+  const pending = { key: `investment:${crypto.randomUUID()}`, body, preview: binding.preview_id,
+    hash: binding.content_hash, proof: binding.abandonment_proof }
   form.pending = pending
   // Keep the pending transaction discoverable from the holdings page after dismissal.
   if (saleHolding) draftMemory.set(memoryKey, form)
@@ -221,7 +224,9 @@ async function abandon(){
  if(busy.value||!form.pending)return
  const pending=form.pending,epoch=api.state.sessionEpoch;busy.value=true
  try{
-  const receipt=record(record(await props.transport.request('/api/v1/investments/abandon/',{method:'POST',body:{preview_id:pending.preview,content_hash:pending.hash,base_generation:pending.body.base_generation},idempotencyKey:`abandon:${pending.preview}`})).data)
+  const body = { preview_id: pending.preview, content_hash: pending.hash, base_generation: pending.body.base_generation,
+    ...(pending.proof ? { proof_token: pending.proof } : {}) }
+  const receipt=record(record(await props.transport.request('/api/v1/investments/abandon/',{method:'POST',body,idempotencyKey:`abandon:${pending.preview}`})).data)
   if(!alive||epoch!==api.state.sessionEpoch)return
   if(!text(receipt.id)||receipt.preview_id!==pending.preview||receipt.content_hash!==pending.hash)return invalid()
   if(receipt.lookup==='FOUND'){

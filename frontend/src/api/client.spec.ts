@@ -70,6 +70,72 @@ describe('same-origin authentication and recoverable memory', () => {
     expect(draftMemory.get('confirmation')).toEqual({ units: '12.5' })
     draftMemory.clear()
   })
+
+  it('invalidates the prior account draft and display cache when a session changes to another investor', async () => {
+    const first = { authenticated: true, role: 'INVESTOR', account_id: 21 }
+    const second = { authenticated: true, role: 'INVESTOR', account_id: 22 }
+    const fetcher = vi.fn().mockResolvedValueOnce(response(first))
+      .mockResolvedValueOnce(response({ code: 'SESSION_EXPIRED' }, 403))
+      .mockResolvedValueOnce(response(first)).mockResolvedValueOnce(response(second))
+    const client = new ApiClient(fetcher)
+    await client.checkSession()
+    draftMemory.set('fixture-investor-draft', { units: '12.5' })
+    lifecycle.unresolvedMutations.add('fixture-investor-mutation')
+    try {
+      expect(await client.checkSession()).toBe(false)
+      expect(await client.checkSession()).toBe(true)
+      expect(draftMemory.get('fixture-investor-draft')).toEqual({ units: '12.5' })
+      expect(lifecycle.unresolvedMutations.has('fixture-investor-mutation')).toBe(true)
+      const oldVersion = client.readVersion
+      expect(await client.checkSession()).toBe(true)
+      expect(client.readVersion).not.toBe(oldVersion)
+      expect(draftMemory.has('fixture-investor-draft')).toBe(false)
+      expect(lifecycle.unresolvedMutations.has('fixture-investor-mutation')).toBe(false)
+    } finally {
+      draftMemory.clear()
+      lifecycle.unresolvedMutations.clear()
+    }
+  })
+
+  it('binds formal API reads and writes to the verified account and clears mismatched sessions', async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(response({ authenticated: true, role: 'INVESTOR', account_id: 21 }))
+      .mockResolvedValueOnce(response({ value: 'fixture read' }))
+      .mockResolvedValueOnce(response({ csrfToken: 'fixture-csrf' }))
+      .mockResolvedValueOnce(response({ code: 'ACCOUNT_SESSION_CHANGED' }, 409))
+    const client = new ApiClient(fetcher)
+    await client.checkSession()
+    draftMemory.set('fixture-investor-draft', { units: '12.5' })
+    try {
+      await client.request('/api/v1/overview/')
+      await expect(client.request('/api/v1/strategies/', { method: 'POST', body: {} }))
+        .rejects.toMatchObject({ code: 'ACCOUNT_SESSION_CHANGED' })
+      expect(fetcher.mock.calls.map(([, init]) => init.headers['X-PAM-Account-ID'])).toEqual([undefined, '21', undefined, '21'])
+      expect(client.state.authenticated).toBe(false)
+      expect(draftMemory.has('fixture-investor-draft')).toBe(false)
+      await expect(client.request('/api/v1/overview/')).rejects.toMatchObject({ code: 'AUTH_REQUIRED' })
+      expect(fetcher).toHaveBeenCalledTimes(4)
+    } finally {
+      draftMemory.clear()
+    }
+  })
+
+  it('rejects a write whose verified account changed while CSRF was being fetched', async () => {
+    let releaseCsrf!: (value: Response) => void
+    const csrf = new Promise<Response>(resolve => { releaseCsrf = resolve })
+    const fetcher = vi.fn().mockResolvedValueOnce(response({ authenticated: true, role: 'INVESTOR', account_id: 21 }))
+      .mockReturnValueOnce(csrf)
+      .mockResolvedValueOnce(response({ authenticated: true, role: 'INVESTOR', account_id: 22 }))
+      .mockResolvedValueOnce(response({ id: 1 }))
+    const client = new ApiClient(fetcher)
+    await client.checkSession()
+    const eventualWrite = expect(client.request('/api/v1/strategies/', { method: 'POST', body: {} }))
+      .rejects.toMatchObject({ code: 'ACCOUNT_SESSION_CHANGED' })
+    await client.checkSession()
+    releaseCsrf(response({ csrfToken: 'fixture-csrf' }))
+    await eventualWrite
+    expect(fetcher.mock.calls.map(([path]) => path)).toEqual(['/auth/session/', '/auth/csrf/', '/auth/session/'])
+  })
+
   it('rejects external URLs and malformed auth responses without accepting a session', async () => {
     const fetcher = vi.fn().mockResolvedValue(response({ authenticated: false }))
     const client = new ApiClient(fetcher)

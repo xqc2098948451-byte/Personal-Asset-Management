@@ -4,7 +4,7 @@ from datetime import timedelta
 import math
 
 from django.conf import settings
-from django.contrib.auth import authenticate
+from django.contrib.auth import authenticate, get_user_model
 from django.db import transaction
 from django.db.models import Q
 from django.utils.crypto import salted_hmac
@@ -13,6 +13,7 @@ from django.views.decorators.debug import sensitive_variables
 from pam.authentication.models import LoginAttempt
 from pam.authentication.owner import is_owner
 from pam.core.transactions import lock_transaction_writes
+from . import managed_accounts as managed
 
 
 def expired_ip_buckets(current):
@@ -27,12 +28,25 @@ def authenticate_attempt(request, username, password, current):
     source_key = salted_hmac("pam.authentication.source-ip", request.META.get("REMOTE_ADDR", ""),
                              algorithm="sha256").hexdigest()
     # One owner-account bucket includes unknown usernames: aliases cannot bypass the limit.
-    dimensions = [("account", "owner", settings.PAM_LOGIN_ACCOUNT_LIMIT),
-                  ("ip", source_key, settings.PAM_LOGIN_IP_LIMIT)]
+    formal = managed.enabled()
+    if formal:
+        try:
+            username = managed.normalized_username(username)
+        except managed.AccountRejected:
+            username = ''
     with transaction.atomic():
         lock_transaction_writes()
         # Keep only useful IP records. Never prune an active cooldown, even with long overrides.
         expired_ip_buckets(current).delete()
+        dimensions = [("ip", source_key, settings.PAM_LOGIN_IP_LIMIT)]
+        if formal:
+            identity = get_user_model().objects.filter(username=username, managedaccount__isnull=False
+                                                       ).values_list('pk', flat=True).first()
+            if identity is not None:
+                identifier = salted_hmac('pam.authentication.account', str(identity), algorithm='sha256').hexdigest()
+                dimensions.insert(0, ('account', identifier, settings.PAM_LOGIN_ACCOUNT_LIMIT))
+        else:
+            dimensions.insert(0, ('account', 'owner', settings.PAM_LOGIN_ACCOUNT_LIMIT))
         buckets = []
         for dimension, identifier, limit in dimensions:
             bucket, _ = LoginAttempt.objects.get_or_create(
@@ -51,7 +65,8 @@ def authenticate_attempt(request, username, password, current):
 
         # Keep Argon2 inside the writer boundary so concurrent attempts cannot pass a stale threshold.
         user = authenticate(request=request, username=username, password=password)
-        accepted = user is not None and is_owner(user)
+        accepted = user is not None and (managed.role_for(user) in (managed.ACCOUNT_ADMIN, managed.INVESTOR)
+                                         if formal else is_owner(user))
         for bucket, limit in buckets:
             bucket.last_attempt_at = current
             if accepted:

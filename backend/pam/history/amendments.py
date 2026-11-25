@@ -402,6 +402,10 @@ def preview_report_amendment(*, owner_id, report_id, snapshot_amendment_ids=(), 
 
 def _commit_in_transaction(preview, owner_id, token, kind):
     require_short_write_transaction()
+    from django.core.exceptions import PermissionDenied
+    from pam.authentication import managed_accounts
+    if managed_accounts.enabled() and not managed_accounts.active_investor(owner_id):
+        raise PermissionDenied()
     if type(preview) is not AmendmentPreview or owner_id != preview.owner_id:
         raise ValueError('PREVIEW_OWNER_MISMATCH')
     values = asdict(preview)

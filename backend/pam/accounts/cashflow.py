@@ -230,6 +230,8 @@ def record_cashflow(*, owner, value, write_guard=None):
     from .funds import KEY, MONEY, number, scaled, uuid_text
     from .models import CashflowEvent
     from pam.core.transactions import bump_generation, compare_generation, run_short_write
+    from pam.authentication import managed_accounts
+    from pam.authentication.owner import is_owner
     required = {'kind', 'as_of_date', 'amount', 'label', 'simulation_id',
                 'actual_revision_id', 'plan_id', 'base_generation', 'idempotency_key'}
     if not isinstance(value, dict) or set(value) != required:
@@ -266,6 +268,8 @@ def record_cashflow(*, owner, value, write_guard=None):
     request_hash = sha256(canonical.encode()).hexdigest()
 
     def save():
+        if managed_accounts.enabled() and not is_owner(owner):
+            raise ConfirmationError('OWNER_REQUIRED', 403)
         if write_guard is not None:
             write_guard()
         old = CashflowEvent.objects.filter(owner=owner, idempotency_key=key).first()

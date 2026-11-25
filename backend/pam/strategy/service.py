@@ -10,7 +10,9 @@ import re
 from uuid import UUID, uuid4
 
 from django.conf import settings
+from django.db.models import Q
 
+from pam.authentication import managed_accounts as managed
 from pam.authentication.owner import is_owner
 from pam.core.transactions import bump_generation, publish, read_generation, run_short_write
 from pam.core.values import DecimalValue, INT64_MAX, ValueUnit, utc_now, utc_text
@@ -32,8 +34,38 @@ class CreationResult:
     replayed: bool
 
 
-def current_activation():
-    activation = StrategyActivation.objects.select_related("strategy_version").first()
+def visible_versions(owner_id):
+    versions = StrategyVersion.objects.all()
+    if managed.enabled():
+        versions = versions.filter(Q(created_by_id=owner_id) | Q(created_by__isnull=True, source='INITIAL'))
+    return versions
+
+
+def find_activation(owner_id=None, *, before=None):
+    shared = StrategyActivation.objects.select_related('strategy_version')
+    if managed.enabled():
+        if type(owner_id) is not int or owner_id <= 0:
+            raise StrategyError('OWNER_REQUIRED', 403)
+        from pam.managed_accounts.models import ManagedStrategyActivation
+
+        personal = ManagedStrategyActivation.objects.select_related('strategy_version').filter(
+            owner_id=owner_id, strategy_version__created_by_id=owner_id)
+        activation = _eligible_activations(personal, before).first()
+        if activation is not None:
+            return activation
+        shared = shared.filter(strategy_version__created_by__isnull=True, strategy_version__source='INITIAL')
+    return _eligible_activations(shared, before).first()
+
+
+def _eligible_activations(query, before):
+    if before is not None:
+        query = query.filter(effective_at__lt=before, created_at__lt=before,
+                             strategy_version__effective_at__lt=before, strategy_version__created_at__lt=before)
+    return query
+
+
+def current_activation(owner_id=None):
+    activation = find_activation(owner_id)
     if activation is None:
         from pam.core.errors import PersistenceError
         raise PersistenceError()
@@ -133,7 +165,7 @@ def preview(*, candidate, base_version, base_generation, actor, session_key):
     version_id = _base(base_version, base_generation)
     identity = _identity(actor, session_key)
     before_generation = read_generation()
-    activation = current_activation()
+    activation = current_activation(actor.pk)
     if activation.strategy_version_id != version_id:
         raise StrategyError("STALE_VERSION", 409)
     if before_generation != base_generation:
@@ -196,14 +228,19 @@ def create_version(*, candidate, base_version, base_generation, preview_id, cont
     # A semantic request includes its base and preview identity, but not token spelling/time.
     request_hash = hashlib.sha256(canonical_json({"base_version": str(version_id), "base_generation": base_generation,
         "preview_id": str(preview_uuid), "content_hash": computed_hash, "owner": actor.pk}).encode("ascii")).hexdigest()
+    formal = managed.enabled()
+    if formal:
+        idempotency_key = hashlib.sha256(f'{actor.pk}:{idempotency_key}'.encode('ascii')).hexdigest()
     try:
-        parent = StrategyVersion.objects.get(pk=version_id)
+        parent = visible_versions(actor.pk).get(pk=version_id)
     except StrategyVersion.DoesNotExist:
         raise StrategyError("STALE_VERSION", 409) from None
     summary = change_summary(configuration(parent), normalized)
 
     def mutate():
-        replay = StrategyVersion.objects.filter(idempotency_key=idempotency_key).first()
+        if formal and not is_owner(actor):
+            raise StrategyError('OWNER_REQUIRED', 403)
+        replay = visible_versions(actor.pk).filter(idempotency_key=idempotency_key).first()
         if replay is not None:
             if not hmac.compare_digest(replay.request_hash, request_hash):
                 raise StrategyError("IDEMPOTENCY_CONFLICT", 409)
@@ -212,7 +249,7 @@ def create_version(*, candidate, base_version, base_generation, preview_id, cont
             raise StrategyError("PREVIEW_CONSUMED", 409)
         if int(utc_now().timestamp()) >= expiry:
             raise StrategyError("PREVIEW_EXPIRED", 409)
-        previous = current_activation()
+        previous = current_activation(actor.pk)
         if previous.strategy_version_id != version_id:
             raise StrategyError("STALE_VERSION", 409)
         # Same bounded CAS primitive used by publish(); replay must precede the bump.
@@ -224,14 +261,23 @@ def create_version(*, candidate, base_version, base_generation, preview_id, cont
             request_hash=request_hash, published_generation=generation,
             schema_version=normalized['schema_version'])
         _write_parameters_and_goal(version, normalized)
-        StrategyActivation.objects.create(strategy_version=version, previous_activation=previous,
-                                          effective_at=timestamp, created_at=timestamp)
+        if formal:
+            from pam.managed_accounts.models import ManagedStrategyActivation
+
+            ManagedStrategyActivation.objects.create(owner=actor, strategy_version=version,
+                previous_activation=previous if isinstance(previous, ManagedStrategyActivation) else None,
+                effective_at=timestamp, created_at=timestamp)
+        else:
+            StrategyActivation.objects.create(strategy_version=version, previous_activation=previous,
+                                              effective_at=timestamp, created_at=timestamp)
         return CreationResult(version, False)
     return run_short_write(mutate)
 
 
 def reactivate(*, version_id, base_version, expected_generation):
     """Internal rollback foundation only: append an event, retain all original history."""
+    if managed.enabled():
+        raise StrategyError('OWNER_REQUIRED', 403)
     target_id = _uuid(version_id)
     base_id = _base(base_version, expected_generation)
     try:
@@ -250,12 +296,14 @@ def reactivate(*, version_id, base_version, expected_generation):
 
 
 def serialize_version(version):
+    activations = (version.managed_activations.filter(owner_id=version.created_by_id)
+                   if managed.enabled() and version.created_by_id is not None else version.activations.all())
     return {"id": str(version.pk), "schema_version": version.schema_version,
         "parent_version": str(version.parent_version_id) if version.parent_version_id else None,
         "content_hash": version.content_hash, "created_at": utc_text(version.created_at),
         "effective_at": utc_text(version.effective_at), "source": version.source, "authority": version.authority,
         "change_summary": version.change_summary, "published_generation": version.published_generation,
-        "configuration": configuration(version), "activations": [serialize_activation(event) for event in version.activations.all()]}
+        "configuration": configuration(version), "activations": [serialize_activation(event) for event in activations]}
 
 
 def serialize_activation(event):

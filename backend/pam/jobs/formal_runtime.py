@@ -1,0 +1,166 @@
+"""Bounded, fenced account valuation and display work in formal mode."""
+from hashlib import sha256
+import json
+
+from django.utils import timezone
+
+from pam.authentication import managed_accounts
+from pam.core.transactions import run_short_write
+from pam.market.retention import OwnerRegistry
+
+from .cash_simulation import process_due_simulations
+from .formal_inputs import MAX_ACCOUNTS, investors, managed_input_config
+from .health import JobFailure, StorageHealth
+from .lease import FenceLost, assert_fence
+from .models import JobBatch, JobDefinition, SystemSetting
+from .scheduler import (BatchResult, JobOutcome, RunUnavailable, SchedulerRuntime, VersionChanged,
+                        _check_context, commit_batch)
+from .valuation_refresh import ValuationRefreshJob
+
+JOB_KEY = 'formal-account-refresh'
+CURSOR_KEY = 'formal-account-cursor-v1'
+SCOPE_KEY = 'account-scope'
+DEFAULT_ACCOUNT_LIMIT = 4
+RESULT_KEY = 'formal-account-refresh-result:'
+DEFINITION = dict(handler_key=JOB_KEY, enabled=True, config_version=1, config={}, version_bindings={},
+                  interval_seconds=60, missed_policy='LATEST', misfire_grace_seconds=120, max_attempts=3)
+
+
+def _require_investor(owner_id):
+    owner = investors().filter(pk=owner_id).first()
+    if owner is None:
+        raise JobFailure('ACCOUNT_INACTIVE')
+    return owner
+
+
+def _write_setting(key, value):
+    row, created = SystemSetting.objects.get_or_create(pk=key, defaults={'value': value})
+    if not created and row.value != value:
+        row.value = value
+        row.version += 1
+        row.save(update_fields=['value', 'version', 'updated_at'])
+
+
+def _assessment_id(owner_id):
+    from pam.calculation.models import CurrentAssessment
+
+    return CurrentAssessment.objects.filter(owner_id=owner_id).values_list('assessment_id', flat=True).first()
+
+
+def _fingerprint(config):
+    # The time of an otherwise unchanged same-day attempt is not new evidence.
+    values = {key: value for key, value in config.items() if key != 'valuation_at'}
+    return sha256(json.dumps(values, default=str, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+class ManagedAccountRefresh:
+    def __init__(self, *, account_limit):
+        if type(account_limit) is not int or not 1 <= account_limit <= MAX_ACCOUNTS:
+            raise ValueError('FORMAL_ACCOUNT_BATCH_BOUND')
+        self.account_limit = account_limit
+        self.owners = OwnerRegistry()
+        self.storage = StorageHealth()
+
+    def _scope(self, context):
+        existing = JobBatch.objects.filter(run_id=context.ref.run_id, batch_key=SCOPE_KEY).first()
+        if existing is not None:
+            return existing.checkpoint['owners']
+        cursor = SystemSetting.objects.filter(pk=CURSOR_KEY).values_list('value', flat=True).first()
+        after = cursor['owner_id'] if cursor is not None else 0
+        active_ids = investors().values_list('pk', flat=True)
+        selected = list(active_ids.filter(pk__gt=after)[:self.account_limit])
+        if not selected and after:
+            selected = list(active_ids[:self.account_limit])
+        commit_batch(context, SCOPE_KEY, {'owners': selected}, BatchResult)
+        return selected
+
+    def _value(self, owner_id, context, key):
+        # Publication and its owner binding are atomic. Resume without creating
+        # another valuation when interruption happened after that transaction.
+        if JobBatch.objects.filter(run_id=context.ref.run_id, batch_key__startswith='valuation-',
+                                   checkpoint__owner_id=owner_id).exists():
+            return 'SUCCEEDED', None
+        config = managed_input_config(owner_id, at=timezone.now())
+        fingerprint = _fingerprint(config)
+        previous = SystemSetting.objects.filter(pk=key).values_list('value', flat=True).first()
+        identity = _assessment_id(owner_id)
+        if identity is not None and previous == {'inputs': fingerprint, 'assessment_id': str(identity)}:
+            return 'UNCHANGED', None
+        valuation = ValuationRefreshJob(self.owners, input_provider=lambda _: config,
+            scope_checker=lambda _context, _operation: _require_investor(owner_id))
+        valuation(context)
+        return 'SUCCEEDED', {'inputs': fingerprint, 'assessment_id': str(_assessment_id(owner_id))}
+
+    def _checked(self, operation, fallback, errors, stage):
+        try:
+            return operation()
+        except (FenceLost, RunUnavailable, VersionChanged):
+            raise
+        except Exception as exc:
+            errors[stage] = self.storage.classify(exc)
+            return fallback
+
+    def _refresh(self, owner_id, context):
+        from pam.api.display_snapshot_worker import refresh_account
+
+        errors = {}
+        owner = self._checked(lambda: _require_investor(owner_id), None, errors, 'account')
+        cash = {'status': 'SKIPPED', 'recorded': 0, 'skipped': []}
+        valuation, latest, snapshots = 'SKIPPED', None, {}
+        key = f'formal-account-valuation:{owner_id}'
+        if owner is not None:
+            guard = lambda: _require_investor(owner_id)
+            cash = self._checked(lambda: process_due_simulations(owner, context, at=timezone.now(),
+                guard=guard, write_scope=guard), {'status': 'FAILED', 'recorded': 0, 'skipped': []}, errors, 'cash')
+            valuation, latest = self._checked(lambda: self._value(owner_id, context, key),
+                                               ('FAILED', None), errors, 'valuation')
+            if valuation != 'FAILED':
+                snapshots = self._checked(lambda: refresh_account(owner_id), {'FAILED': 1}, errors, 'display')
+        receipt = dict(owner_id=owner_id, cash=cash['status'], simulations=cash['recorded'],
+                       simulations_pending=len(cash['skipped']), valuation=valuation, display=snapshots, errors=errors)
+
+        def advance():
+            _write_setting(CURSOR_KEY, {'owner_id': owner_id})
+            _write_setting(f'{RESULT_KEY}{owner_id}', {'valuation': valuation})
+            if latest is not None:
+                _write_setting(key, latest)
+            return BatchResult(skipped=int(valuation != 'SUCCEEDED'))
+
+        commit_batch(context, f'account:{owner_id}', receipt, advance)
+
+    def __call__(self, context):
+        if not managed_accounts.enabled():
+            raise JobFailure('FORMAL_ACCOUNT_MODE_REQUIRED')
+        run = run_short_write(lambda: _check_context(context))
+        job = run.definition
+        if job.job_key != JOB_KEY or any(getattr(job, key) != value for key, value in DEFINITION.items()):
+            raise JobFailure('FORMAL_ACCOUNT_JOB_SCOPE')
+        selected = self._scope(context)
+        for owner_id in selected:
+            if not JobBatch.objects.filter(run_id=context.ref.run_id, batch_key=f'account:{owner_id}').exists():
+                self._refresh(owner_id, context)
+        # A completed scan carries private per-account outcomes. It never
+        # reports source success or substitutes its date for an account value.
+        return JobOutcome(True)
+
+
+class FormalSchedulerRuntime(SchedulerRuntime):
+    def __init__(self, *, account_limit=DEFAULT_ACCOUNT_LIMIT, log_path=None):
+        super().__init__(handlers={JOB_KEY: ManagedAccountRefresh(account_limit=account_limit)}, log_path=log_path)
+
+    def prepare(self):
+        if not managed_accounts.enabled():
+            raise JobFailure('FORMAL_ACCOUNT_MODE_REQUIRED')
+        return super().prepare()
+
+    def _prepare_definitions(self):
+        def prepare():
+            assert_fence(self.token)
+            if JobDefinition.objects.filter(enabled=True).exclude(job_key=JOB_KEY).exists():
+                raise JobFailure('FORMAL_ACCOUNT_JOB_SCOPE')
+            definition, _ = JobDefinition.objects.get_or_create(job_key=JOB_KEY,
+                defaults={**DEFINITION, 'start_at': timezone.now()})
+            if any(getattr(definition, key) != value for key, value in DEFINITION.items()):
+                raise JobFailure('FORMAL_ACCOUNT_JOB_SCOPE')
+
+        self.storage.write(lambda: run_short_write(prepare, idempotent=True, max_attempts=3))

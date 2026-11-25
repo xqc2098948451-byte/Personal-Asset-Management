@@ -88,7 +88,7 @@ class PostgreSQLSnapshot:
 
 
 @contextmanager
-def postgresql_snapshot(database):
+def postgresql_snapshot(database, *, scoped_reader=False):
     if database.vendor != 'postgresql' or database.in_atomic_block or not database.get_autocommit():
         raise BackupInvalid('PostgreSQL split backup requires an idle PostgreSQL connection.')
     with transaction.atomic(using=database.alias, durable=True), database.cursor() as cursor:
@@ -104,7 +104,16 @@ def postgresql_snapshot(database):
             for model in loader.project_state().apps.get_models(include_auto_created=True)
             if model._meta.can_migrate(database)}
         expected['django_migrations'] = {'id', 'app', 'name', 'applied'}
-        cursor.execute("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema='public'")
+        if scoped_reader:
+            # Column-level SELECT grants must not require access to unrelated
+            # application data just to verify the installed schema inventory.
+            cursor.execute("""SELECT c.relname, a.attname FROM pg_catalog.pg_class c
+                JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+                JOIN pg_catalog.pg_attribute a ON a.attrelid=c.oid
+                WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f')
+                  AND a.attnum > 0 AND NOT a.attisdropped""")
+        else:
+            cursor.execute("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema='public'")
         columns = defaultdict(set)
         for table, column in cursor.fetchall():
             columns[table].add(column)
