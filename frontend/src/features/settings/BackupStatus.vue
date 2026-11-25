@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { Health } from './contracts'
 import { when } from './format'
 
-const props = defineProps<{ health: Health | null }>()
+const props = defineProps<{ health?: Health | null; formal?: boolean }>()
 const backup = computed(() => props.health?.backup_restore.last_backup)
 const recovery = computed(() => props.health?.backup_restore.restore_test)
 const inspection = computed(() => {
@@ -33,7 +33,13 @@ const restoreLabel = computed(() => {
 <template>
   <section class="backup-section" aria-labelledby="backup-title" data-backup>
     <h2 id="backup-title">数据备份</h2>
-    <dl class="backup-facts">
+    <p v-if="formal" class="read-note">正式例行备份与恢复回执尚未接入监控。</p>
+    <dl v-if="formal" class="backup-facts">
+      <div><dt>正式定时备份</dt><dd>待核验</dd></div>
+      <div><dt>最近例行恢复验证</dt><dd>待核验</dd></div>
+      <div><dt>本轮独立副本</dt><dd>待核验</dd></div>
+    </dl>
+    <dl v-else class="backup-facts">
       <div><dt>本机备份</dt>
         <dd>{{ backupLabel }}</dd>
         <dd class="note" v-if="backup">最近备份记录 {{ when(backup.finished_at ?? backup.started_at) }} · {{ backupResults[backup.status] }}</dd>

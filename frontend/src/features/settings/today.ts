@@ -24,7 +24,8 @@ export function laneWindow(lane: Pick<Lane, 'today' | 'reason'>): string { retur
 
 // Project current problems, not a history feed. Preserve real fault evidence
 // across local midnight; today's date never replaces checked_at/business_date.
-export function todayProblems(rows: readonly MonitorProblem[], health: Health | null): MonitorProblem[] {
+export function todayProblems(rows: readonly MonitorProblem[],
+  health: { collectors: Pick<Health['collectors'], 'lanes' | 'jobs'> } | null): MonitorProblem[] {
   const checks = monitorEvidence(health?.collectors)
   const bySource = new Map(checks.map(({ evidence }) => [evidence.lane, evidence]))
   const coveredRoots = new Set(checks.map(({ root }) => root))

@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 107,
-      "summary": "正式公网已验管理员监控、普通账号页面与接口限制。",
+      "revision": 108,
+      "summary": "正式管理端复用原监控布局，按正式回执展示采集。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -579,10 +579,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "614763b04a0998a649bcd11d925b405db99be2379f1720a0b54b5f16ec6c3fd6",
-      "frontend": "4df2acc5f76e69d9a39c3df0892e5737d019ca66828ecde61f042d2b8385ee8d",
+      "frontend": "2bd6095b5c8f319696b52e13891e588051455820e1500e33206854424dae23be",
       "tooling": "51b76fd444749a4c808248ae5c2d9d86f6b9320604dc6ae29fc7e4167bcf13e1",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "a69b626f5773bac31a22298970d85faa1570f77f02d992ded2f251bed3904a66"
+      "references": "c210a90f7ce7a4a14ecdabf1ddd07ff0a2ddee2ebb9a44c3f17f666acf73c744"
     }
   }
 }

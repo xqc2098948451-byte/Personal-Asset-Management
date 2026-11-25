@@ -19,7 +19,8 @@ let caches = new WeakMap<ReadTransport, Map<string, Snapshot>>()
 watch(() => [api.state.sessionEpoch, api.state.authenticated], () => { caches = new WeakMap() }, { flush: 'sync' })
 const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T
 /** Opt-in caches contain decoded display DTOs only, never command/preview contexts. */
-export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions, options?: { immediate?: boolean }) {
+export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions,
+  options?: { immediate?: boolean; retainErrorWhileRefreshing?: boolean }) {
   const value = shallowRef<T | null>(null), busy = ref(false), error = ref(''), receivedAt = ref<string | null>(null)
   let generation = 0, mounted = false
   const key = computed(() => typeof cache?.key === 'function' ? cache.key() : cache?.key ?? '')
@@ -51,7 +52,8 @@ export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions, o
   async function refresh() {
     const own = ++generation, session = api.state.sessionEpoch, requestedKey = key.value, requestedVersion = version()
     let invalidated = false
-    busy.value = true; error.value = ''
+    busy.value = true
+    if (!options?.retainErrorWhileRefreshing) error.value = ''
     try {
       const next = await loader()
       if (own !== generation || session !== api.state.sessionEpoch || requestedKey !== key.value) return
@@ -60,6 +62,7 @@ export function useResource<T>(loader: () => Promise<T>, cache?: CacheOptions, o
       // snapshot so mounted tables, chart tooltips and drafts stay undisturbed.
       if (JSON.stringify(value.value) !== JSON.stringify(next)) value.value = next
       receivedAt.value = new Date().toISOString()
+      error.value = ''
       const values = entries()
       if (values && requestedKey) {
         values.delete(requestedKey)

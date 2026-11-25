@@ -77,7 +77,7 @@ const later = (a: string | null, b: string | null) => a && (!b || Date.parse(a) 
 const rootFor = (id: string, source: string) => sourceRoots[id.split(':').slice(1).join(':')] ??
   Object.entries(sourceRoots).find(([key]) => source.includes(key))?.[1] ?? id
 
-export function monitorLanes(collectors?: Health['collectors'] | null): Lane[] {
+export function monitorLanes(collectors?: Pick<Health['collectors'], 'lanes' | 'jobs'> | null): Lane[] {
   return (collectors?.lanes ?? []).map(lane => {
     if (lane.source_checks) return lane
     const state = lane.today
@@ -92,7 +92,7 @@ export function monitorLanes(collectors?: Health['collectors'] | null): Lane[] {
   })
 }
 
-export function monitorEvidence(collectors?: Health['collectors'] | null) {
+export function monitorEvidence(collectors?: Pick<Health['collectors'], 'lanes' | 'jobs'> | null) {
   return monitorLanes(collectors).flatMap(lane => lane.source_checks?.length
     ? lane.source_checks.map(check => ({ root: lane.lane, evidence: {
       ...lane, ...check, name: `${lane.name} · ${check.name}`,

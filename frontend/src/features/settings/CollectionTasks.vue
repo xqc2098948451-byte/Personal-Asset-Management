@@ -7,7 +7,13 @@ import { laneWindow } from './today'
 
 type Lane = NonNullable<Health['collectors']['lanes']>[number]
 type Check = NonNullable<Lane['source_checks']>[number]
-const props = defineProps<{ lanes: Lane[]; historical?: boolean; collectors?: Health['collectors'] }>()
+const props = defineProps<{
+  lanes: Lane[]
+  historical?: boolean
+  collectors?: Pick<Health['collectors'], 'confirmed_collection' | 'weighted_yield'>
+  emptyLabel?: string
+  formal?: boolean
+}>()
 const groups = { SP500: '标普 500 基金', NASDAQ100: '纳斯达克 100 基金', DIVIDEND: 'A 股红利基金', GOLD: '黄金基金' }
 const cadences = {
   REFERENCE: ['交易时段 · 每 30 分钟', '按各市场交易时段'],
@@ -20,6 +26,13 @@ const cadences = {
   INTRADAY: ['日内多次', '按各任务计划窗口'],
   UNKNOWN: ['频率待核验', ''],
 } as const
+const formalCadences: Partial<Record<keyof typeof cadences, string>> = {
+  INTRADAY: '日内多次', DAILY: '每日检查', WEEKLY: '每周检查', MONTHLY: '每月检查',
+  REPORT: '报告检查', UNKNOWN: '频率待核验',
+}
+const cadenceDescriptions = computed(() => props.formal
+  ? Object.entries(formalCadences).map(([key, label]) => ({ key, label, rule: '' }))
+  : Object.entries(cadences).map(([key, [label, rule]]) => ({ key, label, rule })))
 const sourceNames: Record<string, string> = {
   SP500: '东方财富', NASDAQ100: '东方财富', SGE_AU9999: '上海黄金交易所', XAU_CFD: '新浪财经',
   'abc-bond': '中国债券信息网', 'yield-curve': '中国货币网', calendar: '中国货币网、上交所、上金所、NYSE、Nasdaq',
@@ -31,12 +44,13 @@ const sourceNames: Record<string, string> = {
 }
 const fundDisclosure = /^(fund|dividend|gold)-(metadata|nav|fees|announcements)(-|$)/
 function sourceLabel(lane: Lane) {
+  if (props.formal) return ''
   if (lane.source_checks && (lane.lane === 'dividend-nav' || lane.lane === 'gold-nav')) return sourceNames['fund-nav']
   if (lane.lane.startsWith('fund-nav-')) return sourceNames['fund-nav']
   return sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : '')
 }
 function cadence(lane: Lane): keyof typeof cadences {
-  if (lane.frequency === 'INTRADAY') {
+  if (!props.formal && lane.frequency === 'INTRADAY') {
     if (['SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'].includes(lane.lane)) return 'REFERENCE'
     if (lane.lane === 'abc-bond') return 'HOURLY'
     if (lane.lane === 'calendar') return 'CALENDAR'
@@ -64,8 +78,8 @@ const filtered = computed(() => scoped.value.filter(lane => {
   return (!status.value || status.value === laneStatus(lane)) &&
     [lane.name, sourceLabel(lane), ...(names ?? [])].join(' ').toLowerCase().includes(term.value.trim().toLowerCase())
 }))
-const sections = computed(() => Object.entries(cadences).map(([key, [label, rule]]) => ({
-  key, label, rule, rows: filtered.value.filter(lane => cadence(lane) === key),
+const sections = computed(() => cadenceDescriptions.value.map(section => ({
+  ...section, rows: filtered.value.filter(lane => cadence(lane) === section.key),
 })).filter(section => section.rows.length))
 const modes = { PENDING: '尚未取得回执', RUNNING: '采集中', CHANGED: '数据已更新', UNCHANGED: '已检查，未变化', FAILED: '检查失败', UNKNOWN: '状态待核验' }
 const sourceIds: Record<string, string> = { 'fund-nav': 'SOURCE01', 'fund-metadata': 'SOURCE02', 'fund-announcements': 'SOURCE04', 'abc-bond': 'SOURCE05' }
@@ -111,17 +125,17 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
 <template>
   <section class="collection-tasks" aria-label="采集任务">
     <header class="task-heading"><h2>采集任务</h2><small>北京时间</small></header>
-    <div class="task-filters">
+    <div v-if="lanes.length || !emptyLabel" class="task-filters">
       <select v-model="group" aria-label="基金组"><option value="">全部采集</option><option v-for="(name,key) in groups" :key="key" :value="key">{{ name }}</option><option value="OTHER">非基金任务</option></select>
-      <select v-model="frequency" aria-label="频率"><option value="">全部频率</option><option v-for="([label],key) in cadences" :key="key" :value="key">{{ label }}</option></select>
+      <select v-model="frequency" aria-label="频率"><option value="">全部频率</option><option v-for="{ key, label } in cadenceDescriptions" :key="key" :value="key">{{ label }}</option></select>
       <div class="task-status" role="group" aria-label="按状态筛选任务"><button v-for="choice in ['', ...statuses]" :key="choice" type="button" :aria-pressed="choice === status" @click="status=choice">{{ choice || '全部' }}</button></div>
       <input v-model="term" type="search" aria-label="搜索任务或来源" placeholder="搜索任务或来源" />
     </div>
-    <div class="table-scroll" tabindex="0" aria-label="独立采集计划"><table>
+    <div v-if="lanes.length || !emptyLabel" class="table-scroll" tabindex="0" aria-label="独立采集计划"><table>
       <colgroup><col class="name-col" /><col class="cycle-col" /><col class="state-col" /><col class="output-col" /><col class="date-col" /><col /></colgroup>
       <thead><tr><th scope="col">任务 / 来源</th><th scope="col">轮次 / 周期</th><th scope="col">{{ historical ? '上次状态' : '状态' }}</th><th scope="col">{{ historical ? '上次产出' : '实际产出' }}</th><th scope="col">数据日期</th><th scope="col">操作</th></tr></thead>
       <tbody v-for="section in sections" :key="section.key">
-        <tr class="frequency"><th scope="rowgroup" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span>{{ section.rule }}</span></th></tr>
+        <tr class="frequency"><th scope="rowgroup" colspan="6">{{ section.label }}<span>{{ section.rows.length }} 项</span><span v-if="section.rule">{{ section.rule }}</span></th></tr>
         <tr v-for="lane in section.rows" :key="lane.lane" :data-status="laneStatus(lane)">
           <th scope="row"><span class="task-name">{{ lane.name }}</span><small v-if="sourceLabel(lane)">{{ sourceLabel(lane) }}</small></th>
           <td class="number">{{ slot(lane) }}</td>
@@ -131,13 +145,13 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           <td><button class="detail" type="button" :aria-label="`查看${lane.name}详情`" aria-haspopup="dialog" @click="showDetails(lane)">查看详情</button></td>
         </tr>
       </tbody></table></div>
-    <p class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : '尚无可用的采集任务记录。' }}</p>
+    <p class="task-count" role="status">{{ filtered.length ? `显示 ${filtered.length} / ${scoped.length} 项任务` : lanes.length ? '没有符合筛选条件的任务。' : emptyLabel ?? '尚无可用的采集任务记录。' }}</p>
     <dialog ref="dialog" aria-labelledby="task-title" @close="selectedId=null" @click.self="dismissBackdrop">
       <template v-if="selected">
         <header class="drawer-heading"><div><span class="outcome" :data-outcome="laneStatus(selected)">{{ historical ? '上次状态 · ' : '' }}{{ laneStatus(selected) }}</span>
-          <h2 id="task-title">{{ selected.name }}</h2><p>{{ sourceLabel(selected) }}</p></div>
+          <h2 id="task-title">{{ selected.name }}</h2><p v-if="sourceLabel(selected)">{{ sourceLabel(selected) }}</p></div>
           <button class="close" type="button" aria-label="关闭任务详情" autofocus @click="dialog?.close()">×</button></header>
-        <p class="schedule">{{ cadences[cadence(selected)].join(' · ') }}</p>
+        <p class="schedule">{{ formal ? formalCadences[cadence(selected)] : cadences[cadence(selected)].join(' · ') }}</p>
         <p v-if="historical" class="snapshot-note">上次展示快照，仅供参考。以下记录反映快照生成时的状态。</p>
         <section v-for="check in selected.source_checks ?? [selected]" :key="check.lane" :class="{ 'source-check': selected.source_checks }">
           <div v-if="selected.source_checks" class="check-heading">

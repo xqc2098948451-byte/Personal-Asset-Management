@@ -130,6 +130,7 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await page.getByRole('navigation').getByRole('link', { name: '系统监控' }).click()
   await expect(page).toHaveURL(/\/admin\/system$/)
   await expect(page.getByRole('heading', { name: '系统监控', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '运行概况与需处理事项' })).toBeVisible()
   await expect(page.getByText('系统数据代次', { exact: true })).toBeVisible()
   await expect(page.getByText('36', { exact: true })).toBeVisible()
   const failure = page.getByRole('alert')
@@ -137,14 +138,86 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await failure.getByRole('button', { name: '重试读取' }).click()
   await expect(failure).toHaveCount(0)
   await expect(page.getByText('数据库', { exact: true })).toBeVisible()
-  await expect(page.getByText('调度器', { exact: true })).toBeVisible()
-  await expect(page.getByText('租约已过期', { exact: false })).toBeVisible()
+  await expect(page.getByText('调度与租约', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /需处理事项/ }).click()
+  const issues = page.getByRole('dialog', { name: '当前运行问题' })
+  await expect(issues).toBeVisible()
+  await expect(issues).toContainText('调度与租约需核对')
+  await expect(issues).toContainText('来源采集失败')
+  await issues.getByRole('button', { name: '关闭异常详情' }).click()
   const job = page.getByRole('row', { name: /fund-nav-refresh/ })
   await expect(job).toContainText('失败')
   await expect(job).toContainText('来源采集失败')
   await expect(job.getByRole('cell', { name: '7', exact: true })).toBeVisible()
+  const collection = page.getByRole('region', { name: '采集任务' })
+  await expect(collection).toContainText('正式环境尚无采集排期回执')
+  await expect(collection.getByRole('row', { name: /fund-nav-refresh/ })).toHaveCount(0)
+  const backup = page.getByRole('region', { name: '数据备份' })
+  await expect(backup).toContainText('正式定时备份')
+  await expect(backup).toContainText('待核验')
+  await expect(backup).toContainText('独立副本')
   expect(requests.sort()).toEqual(['/api/v1/system/health/', '/api/v1/system/health/', '/api/v1/system/settings/'])
   await assertViewport(page, 390)
+})
+
+test('formal monitoring displays reported collection evidence and labels the previous view after a failed refresh', async ({ page }) => {
+  await installReads(page)
+  await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true, role: 'ACCOUNT_ADMIN', account_id: 3 } }))
+  const health = wire.assets.health.data
+  const checkedAt = '2026-11-25T10:02:00Z'
+  let readMode: 'current' | 'failed' | 'pending' = 'current'
+  let finishRetry!: () => void
+  const heldRetry = new Promise<void>(resolve => { finishRetry = resolve })
+  await page.route('**/api/v1/system/health/', async route => {
+    if (readMode === 'failed') return route.fulfill({ status: 503, json: { code: 'SYSTEM_HEALTH_UNAVAILABLE' } })
+    if (readMode === 'pending') await heldRetry
+    return route.fulfill({ json: { schema_version: 'system-read-v1', data: {
+      database: health.database, scheduler: health.scheduler,
+      market_refresh: { status: 'HEALTHY', reason: null, last_success_data_date: '2026-11-25' },
+      collectors: { jobs: [], lanes: [
+      { lane: 'fund-nav-SP500', name: '标普500基金净值', frequency: 'DAILY',
+        groups: ['SP500'], status: 'CHANGED', scheduled_slot: '2026-11-25T10:00:00Z', next_slot: null,
+        checked_at: checkedAt, business_date: '2026-11-25', reason: null },
+      { lane: 'fund-nav-NASDAQ100', name: '纳指100基金净值', frequency: 'DAILY',
+        groups: ['NASDAQ100'], status: 'UNCHANGED', scheduled_slot: '2026-11-25T10:00:00Z', next_slot: null,
+        checked_at: checkedAt, business_date: '2026-11-24', reason: null,
+        today: { date: '2026-11-25', evaluated_at: checkedAt, phase: 'AFTER', status: 'OVERDUE',
+          window_start: '2026-11-25T10:00:00Z', window_end: '2026-11-25T10:01:00Z', next_start: null,
+          continuing: false, reason: 'TODAY_WINDOW_MISSED' } },
+      ] },
+    } } })
+  })
+
+  await page.goto('/admin/system')
+  const tasks = page.getByRole('region', { name: '采集任务' })
+  const row = tasks.getByRole('row', { name: /标普500基金净值/ })
+  await expect(row).not.toContainText('基金管理人')
+  await expect(row).toContainText('已发布')
+  await expect(tasks).not.toContainText('基金净值与申购公告 18:00–22:00')
+  await expect(page.getByText('最近已接纳行情数据日期 2026-11-25')).toBeVisible()
+  await page.getByRole('button', { name: /需处理事项/ }).click()
+  const issues = page.getByRole('dialog', { name: '当前运行问题' })
+  await expect(issues).toContainText('纳指100基金净值 · 超时未完成')
+  await issues.getByRole('button', { name: '关闭异常详情' }).click()
+  await row.getByRole('button', { name: '查看标普500基金净值详情' }).click()
+  const details = page.getByRole('dialog', { name: '标普500基金净值' })
+  await expect(details).toContainText('2026-11-25 18:02:00')
+  await details.getByRole('button', { name: '关闭任务详情' }).click()
+
+  readMode = 'failed'
+  await page.getByRole('button', { name: '刷新状态' }).click()
+  await expect(page.getByText('部分状态待更新 · 上次记录仅供参考')).toBeVisible()
+  await expect(tasks.getByRole('columnheader', { name: '上次状态' })).toBeVisible()
+  await expect(row).toBeVisible()
+  readMode = 'pending'
+  const retryRequest = page.waitForRequest('**/api/v1/system/health/')
+  await page.getByRole('alert').getByRole('button', { name: '重试读取' }).click()
+  await retryRequest
+  await expect(tasks.getByRole('columnheader', { name: '上次状态' })).toBeVisible()
+  await expect(page.getByRole('alert')).toBeVisible()
+  finishRetry()
+  await expect(tasks.getByRole('columnheader', { name: '状态', exact: true })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
 test('activation removes the fragment before submitting the token and new password with CSRF', async ({ page }) => {

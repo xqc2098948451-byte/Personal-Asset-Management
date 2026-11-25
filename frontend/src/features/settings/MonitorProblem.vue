@@ -4,7 +4,7 @@ import type { MonitorProblem } from './problem-first'
 import { problemReason, monitorCadence, problemGuidance } from './problem-first'
 import { when, present } from './format'
 import { windowLabel } from './today'
-const props = defineProps<{ problem: MonitorProblem }>()
+const props = defineProps<{ problem: MonitorProblem; formal?: boolean }>()
 const guidance = computed(() => problemGuidance(props.problem))
 </script>
 <template>
@@ -13,12 +13,12 @@ const guidance = computed(() => problemGuidance(props.problem))
       <span class="problem-tag" :data-tone="['采集异常', '运行异常'].includes(problem.kind) ? 'bad' : 'warn'">{{ problem.kind }}</span>
       <span class="problem-text"><strong>{{ problem.title }}</strong><span>{{ problem.impact }}</span>
         <small v-if="problem.today" class="window-state">{{ windowLabel(problem.today, problem.reason) }}<b v-if="problem.today.continuing"> · 持续未恢复</b></small>
-        <small>{{ monitorCadence(problem.root).tier }} · {{ problem.source }} · {{ problem.checkedAt ? `检查 ${when(problem.checkedAt)}` : '检查时间未提供' }}</small></span>
+        <small><template v-if="!formal">{{ monitorCadence(problem.root).tier }} · </template>{{ problem.source }} · {{ problem.checkedAt ? `检查 ${when(problem.checkedAt)}` : '检查时间未提供' }}</small></span>
       <span class="disclosure-hint" aria-hidden="true"><span class="closed-hint">详情</span><span class="open-hint">收起</span> <span class="chevron">⌄</span></span>
     </summary>
     <div class="problem-body">
       <dl v-if="problem.today?.window_start" class="monitor-facts window-facts"><dt>本轮窗口</dt><dd>{{ when(problem.today.window_start) }} 至 {{ when(problem.today.window_end) }}</dd></dl>
-      <dl class="monitor-facts"><dt>更新标准</dt><dd>{{ monitorCadence(problem.root).standard }}</dd><dt>当前原因</dt><dd>{{ problemReason(problem) }}</dd>
+      <dl class="monitor-facts"><template v-if="!formal"><dt>更新标准</dt><dd>{{ monitorCadence(problem.root).standard }}</dd></template><dt>当前原因</dt><dd>{{ problemReason(problem) }}</dd>
         <dt>影响范围</dt><dd>{{ problem.impact }}</dd>
         <dt>目前怎么展示</dt><dd>保留此前已接纳的有效资料；缺失或无法核实的指标保留未知，不以本次读取时间替代业务日期。</dd>
         <dt>最近有效业务日期</dt><dd>{{ present(problem.businessDate) }}</dd>

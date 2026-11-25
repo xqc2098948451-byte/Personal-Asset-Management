@@ -82,7 +82,17 @@ const jobHealth = shape({ ...stateFields, job_id: identity, job_key: identity, e
   last_attempt_at: nullable(timestamp), last_success_at: nullable(timestamp), scheduled_slot: nullable(timestamp), last_outcome: nullable(category),
   error_category: nullable(category), schema_validation_status: category, last_success_data_date: nullable(day) })
 
-export const adminHealthData = shape({ database: databaseHealth, scheduler: schedulerHealth, collectors: shape({ jobs: list(jobHealth) }) })
+const collectionDetails = {
+  lanes: optional(list(shape({ ...collectionCheck,
+    frequency: optional(oneOf('INTRADAY','DAILY','WEEKLY','MONTHLY','REPORT')), groups: optional(list(identity)),
+    source_checks: optional(list(shape(collectionCheck))) }))),
+  weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection),
+}
+const marketRefresh = shape({ ...stateFields, last_success_data_date: nullable(day) })
+export const adminHealthData = shape({
+  database: databaseHealth, scheduler: schedulerHealth, collectors: shape({ ...collectionDetails, jobs: list(jobHealth) }),
+  market_refresh: optional(marketRefresh),
+})
 
 export const healthData = shape({
   runtime_observation: optional(shape({ status: oneOf('HEALTHY', 'UNKNOWN', 'DEGRADED', 'STOP_REQUIRED'), reason: nullable(category),
@@ -97,17 +107,14 @@ export const healthData = shape({
       last_encrypted_restore_at: nullable(timestamp), personal_points: nullable(integer), error_category: nullable(category) })) })),
   database: databaseHealth,
   scheduler: schedulerHealth,
-  collectors: shape({ lanes: optional(list(shape({ ...collectionCheck,
-    frequency: optional(oneOf('INTRADAY','DAILY','WEEKLY','MONTHLY','REPORT')), groups: optional(list(identity)),
-    source_checks: optional(list(shape(collectionCheck))) }))),
-    weighted_yield: optional(weightedYield), confirmed_collection: optional(confirmedCollection), jobs: list(jobHealth),
+  collectors: shape({ ...collectionDetails, jobs: list(jobHealth),
     sources: list(shape({ ...stateFields, source_id: identity, identifier: identity, version: identity, enabled: nullable(bool), enabled_reason: nullable(category),
       collection_source_id: optional(oneOf('SOURCE01', 'SOURCE02', 'SOURCE03', 'SOURCE04', 'SOURCE05', 'SOURCE06', 'EID_PRODUCT_SUMMARIES')),
       last_attempt_at: nullable(timestamp), last_outcome: nullable(category), evidence_kind: nullable(identity),
       evidence_scope: nullable(oneOf('SOURCE_IDENTIFIER', 'MARKET_SOURCE_REVISION', 'EXACT_CNY_SHARE')), error_category: nullable(category),
       checked_at: optional(timestamp), captured_at: optional(timestamp), items: optional(list(productSummaryItem)),
       validation_record: nullable(sourceValidation), schema_validation_status: category, last_success_data_date: nullable(day) })) }),
-  market_refresh: shape({ ...stateFields, last_success_data_date: nullable(day) }),
+  market_refresh: marketRefresh,
   account_confirmations: shape({ equity: confirmation, bond: confirmation, gold: confirmation, cash: confirmation }),
   snapshot: shape({ ...stateFields, snapshot_id: nullable(identity), period: nullable(period), period_end: nullable(day), captured_at: nullable(timestamp),
     coverage_status: nullable(category), strategy_version_id: nullable(identity), valuation_run_id: nullable(identity) }),
