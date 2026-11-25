@@ -1,0 +1,38 @@
+{
+  "scope": "formal-account-admin-search-and-dialogs",
+  "release_commit": "9bffdd99d81e87e2f65f25746bfcce0565fd6fb1",
+  "published_at": "2026-11-25T22:37:14.137420+08:00",
+  "source_archive_sha256": "224b9a5dadfbc008b7b168905144cb65230dff8fd592aff5b53ec67cb9d0ebb6",
+  "changed_backend_files": {
+    "authentication/managed_accounts.py": "048f3185812d3becc15196c9df9c041ef1311ce2a76b77c3ad6ab24e4b631c77",
+    "authentication/managed_views.py": "45974f72ddf3064f913c9a0776f4e4a0048c2cbc0f4d3468f7f4d9d4ef0cdd97"
+  },
+  "frontend_archive_sha256": "681dc1596303690334ad3dd8116b43eb240241fdf90ce7238bd8e417b7e49698",
+  "previous_index_sha256": "78f16d50af77908e1baddc22955ff3a6b61a90f8e1f7d47268c52828d294b913",
+  "index_sha256": "6ff22731325cf55bad18ae70e600c8bf47016185f9c0685afac2667e1738fa3f",
+  "https_members_verified": 9,
+  "formal_release_record_verified": true,
+  "first_attempt_rolled_back_after_https_dependency_restart": true,
+  "database_and_scheduler_processes_preserved": true,
+  "https_unit_preserved": true,
+  "https_process_restarted": true,
+  "production_read_only_api": {
+    "formal_postgresql_read_only": true,
+    "status_filter_verified": true,
+    "username_and_cursor_verified": true,
+    "minimal_fields_verified": true,
+    "unauthenticated_denied": true
+  },
+  "public_api_without_session_status": 403,
+  "authenticated_browser": {
+    "account_search_and_status_filter": true,
+    "open_account_dialog_opened_and_cancelled": true,
+    "live_account_mutations_performed": false
+  },
+  "targeted_validation": {
+    "backend_api_tests_passed": 8,
+    "browser_tests_passed": 6,
+    "frontend_build_passed": true
+  },
+  "github_actions_source_run": "https://github.com/xqc2098948451-byte/Personal-Asset-Management/actions/runs/45635751613"
+}
