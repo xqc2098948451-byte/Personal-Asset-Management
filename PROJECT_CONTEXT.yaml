@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 122,
-      "summary": "四路参考行情复用原来源和半小时窗口，正式绑定独立。",
+      "revision": 123,
+      "summary": "正式盘中首轮两路黄金已入库，东方财富两路失败。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 116,
-      "summary": "管理员监控区分正式盘中回执及本轮待核验。",
+      "revision": 117,
+      "summary": "管理员监控首轮回执与正式库一致。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -266,8 +266,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 122,
-      "summary": "正式盘中采集使用独立定时器，例行日备待接入。",
+      "revision": 123,
+      "summary": "原盘中定时器停用，正式定时器首轮已核验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -584,7 +584,7 @@
       "frontend": "0aff2d6f2f5a28d317d08e287ce93002d211407d55d632331e1a60c2b866459f",
       "tooling": "9fc3a46b9de54f0f0b89bdc548a9c91647c6e866146d257b721ae59e9e54f1eb",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "d10c12480a705059c78b3f8f31102c17ab1948e4688c46b8235d0b9e6b411b72"
+      "references": "be9364d6c1a30cc1ea854af7f98601aec804a717778ede8d71f6d3b5ac175212"
     }
   }
 }

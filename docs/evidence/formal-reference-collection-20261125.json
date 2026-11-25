@@ -1,0 +1,269 @@
+{
+  "scope": "formal-intraday-reference-collection",
+  "release_commit": "929b1fcdf26efb5c6e0d7dc8ffc8babcfb023438",
+  "published_at": "2026-11-25T22:59:51.953186+08:00",
+  "source_archive_sha256": "b9e69e8e2b5e43ec54b94937f05cdf3d063d1614283c69a76bd8477e2bed4669",
+  "frontend_archive_sha256": "d8d530aa3f85ff7bfca980423ba052eb55afb095ebcf485227bb8b499711709b",
+  "index_sha256": "d1e828fbb018fb7a020c0ae67d281cfa9f06b863102598b458f551325462d66a",
+  "https_members_verified": 9,
+  "database_and_account_scheduler_processes_preserved": true,
+  "release_registry_readback": true,
+  "validated_intraday_database_guards": 21,
+  "activation": {
+    "active_from": "2026-11-25T15:30:00+00:00",
+    "timer": "pam-formal-intraday-reference.timer",
+    "previous_timer_stopped": true,
+    "automatic_restart_protected": true,
+    "release_commit": "929b1fcdf26efb5c6e0d7dc8ffc8babcfb023438"
+  },
+  "legacy_final_round": {
+    "scheduled_slot": "2026-11-25T15:00:00+00:00",
+    "completed_at": "2026-11-25T15:01:13.388352+00:00",
+    "service_status": "COMPLETED",
+    "lanes": [
+      "NASDAQ100",
+      "XAU_CFD",
+      "SGE_AU9999",
+      "SP500"
+    ],
+    "eastmoney_results": [
+      {
+        "feed": "NASDAQ100",
+        "slot": "2026-11-25T14:30:00+00:00",
+        "status": "SUCCEEDED",
+        "reason": "INTRADAY_PUBLISHED"
+      },
+      {
+        "feed": "SP500",
+        "slot": "2026-11-25T14:30:00+00:00",
+        "status": "SUCCEEDED",
+        "reason": "INTRADAY_PUBLISHED"
+      },
+      {
+        "feed": "NASDAQ100",
+        "slot": "2026-11-25T15:00:00+00:00",
+        "status": "SUCCEEDED",
+        "reason": "INTRADAY_PUBLISHED"
+      },
+      {
+        "feed": "SP500",
+        "slot": "2026-11-25T15:00:00+00:00",
+        "status": "FAILED",
+        "reason": "INTRADAY_NETWORK_FAILED"
+      }
+    ]
+  },
+  "first_natural_round": {
+    "systemd": {
+      "units": {
+        "pam-formal-intraday-reference.timer": {
+          "LastTriggerUSec": "Wed 2026-11-25 23:30:05 CST",
+          "Result": "success",
+          "Id": "pam-formal-intraday-reference.timer",
+          "ActiveState": "active"
+        },
+        "pam-formal-intraday-reference.service": {
+          "Result": "success",
+          "ExecMainStartTimestamp": "Wed 2026-11-25 23:30:05 CST",
+          "ExecMainExitTimestamp": "Wed 2026-11-25 23:30:20 CST",
+          "ExecMainStatus": "0",
+          "Id": "pam-formal-intraday-reference.service",
+          "ActiveState": "inactive"
+        },
+        "pam-intraday-reference.timer": {
+          "LastTriggerUSec": "Wed 2026-11-25 23:00:05 CST",
+          "Result": "success",
+          "Id": "pam-intraday-reference.timer",
+          "ActiveState": "inactive"
+        },
+        "pam-intraday-reference.service": {
+          "Result": "success",
+          "ExecMainStartTimestamp": "Wed 2026-11-25 23:00:05 CST",
+          "ExecMainExitTimestamp": "Wed 2026-11-25 23:01:15 CST",
+          "ExecMainStatus": "0",
+          "Id": "pam-intraday-reference.service",
+          "ActiveState": "inactive"
+        }
+      },
+      "run": {
+        "items": [
+          {
+            "key": "SP500",
+            "reason": "INTRADAY_NETWORK_FAILED",
+            "status": "FAILED"
+          },
+          {
+            "key": "NASDAQ100",
+            "reason": "INTRADAY_NETWORK_FAILED",
+            "status": "FAILED"
+          },
+          {
+            "key": "SGE_AU9999",
+            "reason": "INTRADAY_PUBLISHED",
+            "status": "SUCCEEDED"
+          },
+          {
+            "key": "XAU_CFD",
+            "reason": "INTRADAY_PUBLISHED",
+            "status": "SUCCEEDED"
+          }
+        ],
+        "requests": 4,
+        "status": "COMPLETED"
+      }
+    },
+    "formal_postgresql_read_only": {
+      "at": "2026-11-25T15:32:18.242017+00:00",
+      "slot": "2026-11-25T15:30:00+00:00",
+      "attempts": [
+        {
+          "feed": "NASDAQ100",
+          "data_date": null,
+          "status": "FAILED",
+          "reason": "INTRADAY_NETWORK_FAILED",
+          "completed_at": "2026-11-25T15:30:18.868965+00:00"
+        },
+        {
+          "feed": "SGE_AU9999",
+          "data_date": "2026-11-25",
+          "status": "SUCCEEDED",
+          "reason": "INTRADAY_PUBLISHED",
+          "completed_at": "2026-11-25T15:30:19.390420+00:00"
+        },
+        {
+          "feed": "SP500",
+          "data_date": null,
+          "status": "FAILED",
+          "reason": "INTRADAY_NETWORK_FAILED",
+          "completed_at": "2026-11-25T15:30:13.409482+00:00"
+        },
+        {
+          "feed": "XAU_CFD",
+          "data_date": "2026-11-25",
+          "status": "SUCCEEDED",
+          "reason": "INTRADAY_PUBLISHED",
+          "completed_at": "2026-11-25T15:30:20.074936+00:00"
+        }
+      ],
+      "snapshots": 2,
+      "projected_lanes": {
+        "SP500": "FAILED",
+        "NASDAQ100": "FAILED",
+        "SGE_AU9999": "CHANGED",
+        "XAU_CFD": "CHANGED"
+      }
+    },
+    "authenticated_admin_monitor": {
+      "observed_at_beijing": "2026-11-25 23:33",
+      "rows": {
+        "SP500": {
+          "status": "异常",
+          "slot": "23:30"
+        },
+        "NASDAQ100": {
+          "status": "异常",
+          "slot": "23:30"
+        },
+        "SGE_AU9999": {
+          "status": "已发布",
+          "slot": "23:30",
+          "data_date": "2026-11-25"
+        },
+        "XAU_CFD": {
+          "status": "已发布",
+          "slot": "23:30",
+          "data_date": "2026-11-25"
+        }
+      },
+      "untouched_sample": {
+        "task": "纳指100基金净值",
+        "status": "待接入"
+      }
+    }
+  },
+  "eastmoney_connection_check": {
+    "dns": "OK",
+    "tls": "OK",
+    "http_request_sent": false
+  },
+  "remaining_collection": {
+    "formal_rows_pending": 23,
+    "reviewed_trial_job_definitions": {
+      "active_source_jobs": {
+        "bond-quote-refresh": 3,
+        "calendar-refresh": 2,
+        "dividend-fee-refresh": 1,
+        "dividend-metadata-refresh": 1,
+        "dividend-nav-refresh": 2,
+        "dividend-return-refresh": 1,
+        "fund-nav-refresh": 6,
+        "fund-product-summary-refresh": 2,
+        "fund-return-refresh": 1,
+        "fund-universe-refresh": 4,
+        "gold-fee-refresh": 1,
+        "gold-metadata-refresh": 1,
+        "gold-nav-refresh": 2,
+        "gold-return-refresh": 1,
+        "purchase-constraint-refresh": 4,
+        "yield-curve-refresh": 1
+      },
+      "read_at": "2026-11-25T15:03:36.326820+00:00",
+      "revisions": {
+        "abc_counter_bond": [
+          2026
+        ],
+        "cn_interbank_bond": [
+          2026
+        ],
+        "cn_sge": [
+          2026
+        ],
+        "cn_sse": [
+          2026
+        ],
+        "fund_017641_extra_closures": [
+          2026
+        ],
+        "fund_019172_extra_closures": [
+          2026
+        ],
+        "us_nasdaq": [
+          2026
+        ],
+        "us_nyse": [
+          2026,
+          2027
+        ]
+      },
+      "validated_calendar_originals": 7,
+      "validated_distinct_bodies": 7
+    },
+    "formal_baseline": {
+      "enabled_job_keys": [
+        "formal-account-refresh"
+      ],
+      "registered_market_source_count": 0,
+      "current_abc_quotes": 0,
+      "calendar_documents": 0,
+      "calendar_revisions": 0,
+      "yield_benchmarks": 0
+    },
+    "staged_source_and_schedule_sha256": "dac1b64c88f6932f8c625b11bd81f560ab8313335c6909afb11538b727ea81dd",
+    "official_calendar_archive_candidate": {
+      "revisions": 9,
+      "documents": 7,
+      "bodies": 7,
+      "archive_bytes": 398219,
+      "sha256": "913b05b8596b85ec3cd702a69c344e1efafbdc13c20ec6912db246ffdba4d0ba",
+      "unresolved_calendar_count": 0,
+      "source_cutoff": "2026-11-25T15:05:39.219674+00:00"
+    },
+    "activated": false
+  },
+  "targeted_validation": {
+    "backend_tests_passed": 20,
+    "browser_tests_passed": 6,
+    "frontend_build_passed": true,
+    "github_actions_source_run": "https://github.com/xqc2098948451-byte/Personal-Asset-Management/actions/runs/45640146759"
+  }
+}
