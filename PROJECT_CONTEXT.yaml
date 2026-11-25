@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 120,
-      "summary": "正式读取四路行情回执，外部采集准入待补。",
+      "revision": 121,
+      "summary": "正式监控列出27项外部任务，尚无正式落库回执。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -78,7 +78,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-24",
+        "as_of": "2026-11-25",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
           "docs/evidence/dividend-archive-report-release-20261122.json",
@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 112,
-      "summary": "管理端接入正式巡检、备份证据及业务汇总。",
+      "revision": 113,
+      "summary": "正式监控已上线，运维、发布和备份现场可读。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -246,7 +246,7 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-24",
+        "as_of": "2026-11-25",
         "refs": [
           "frontend/src/features/manual/entry-components.spec.ts",
           "docs/evidence/fund-filters-bond-risk-20261123.json",
@@ -265,8 +265,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 118,
-      "summary": "正式巡检有独立回执，例行备份仍待接入。",
+      "revision": 119,
+      "summary": "巡检实跑、历史密文已再取回D盘，例行日备待接入。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -299,8 +299,9 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-24",
+        "as_of": "2026-11-25",
         "refs": [
+          "docs/evidence/formal-operations-rollout-20261125.json",
           "docs/evidence/abc-dividend-repair-20261109.json",
           "docs/evidence/fund-filters-bond-risk-20261123.json",
           "docs/evidence/display-snapshots-20261111.json",
@@ -322,8 +323,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 73,
-      "summary": "金融索引补入正式账号策略和撤回约束。",
+      "revision": 74,
+      "summary": "加入正式日备预检和D盘取回的定向校验。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -421,7 +422,7 @@
   ],
   "delivery": {
     "as_of": "2026-11-25",
-    "summary": "正式账号版已验收并切换公网。原试运行门禁记录保留。",
+    "summary": "正式账号和监控已发布，原试运行门禁记录留存。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -430,7 +431,7 @@
     "refs": [
       "docs/DEVELOPMENT_STATUS.md",
       "docs/implementation/FORMAL-ACCOUNTS.md",
-      "docs/evidence/product-experience-repair-20261109.json",
+      "docs/evidence/formal-operations-rollout-20261125.json",
       "docs/evidence/asset-screens-20261121.json",
       "docs/evidence/monitor-screen-20261121.json",
       "docs/evidence/nine-pages-v12-20261121.json",
@@ -483,7 +484,7 @@
     {
       "id": "natural-evidence",
       "status": "PENDING",
-      "summary": "红利归档补录已验，年度报告和部分指数历史仍待取得，原有自然排期照常。日备与异机恢复另窗跟进。",
+      "summary": "正式外采和日备待启用。原试运行排期保留，红利年度报告与部分指数历史待补。",
       "refs": [
         "docs/DEVELOPMENT_STATUS.md",
         "docs/evidence/project-review-remediation-release-20261118.json"
@@ -500,7 +501,7 @@
     {
       "id": "product-experience-release",
       "status": "DEPLOYED",
-      "summary": "体验前端01bd44c已推送/静态发布；287定向、5隔离浏览器、独审及20公网/登录只读已验；个人金融写入未测，来源/备份问题保留。",
+      "summary": "体验前端01bd44c已发布，独审、定向和公网只读已验，个人金融写入未测。",
       "refs": [
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ]
@@ -580,9 +581,9 @@
     "fingerprints_lf_sha256": {
       "backend": "211bd3f6b810d87eb871762414656b47b7c5c5c2037389a518f3476e2dd50a21",
       "frontend": "beeda351ea70cbe95649824ceff0ba80ce2dab4fe9a9ec0b0f72176965dcd91c",
-      "tooling": "6a8558c47b51f232597061e70bd46f3fd01ed86e9d6b5e754549bf38e798c446",
+      "tooling": "9fc3a46b9de54f0f0b89bdc548a9c91647c6e866146d257b721ae59e9e54f1eb",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "87d23a6fb78e1ca878d4f1cb076bd7f7d9a040cdd32641b50c4f61809e8c20e1"
+      "references": "c21a9be3653caff5f3788e74a46110252b0b4aa7c472ac62abbe120fc3696eb0"
     }
   }
 }

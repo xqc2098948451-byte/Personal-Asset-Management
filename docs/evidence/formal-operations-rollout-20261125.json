@@ -1,0 +1,49 @@
+{
+  "scope": "formal-administrator-operations-monitoring",
+  "release_commit": "bb2d819ccb6c1fa320404cec1e35f6a132d30a4e",
+  "published_at": "2026-11-25T22:04:07.707587+08:00",
+  "backend_source_sha256": "c8c6e7de0d3474dbadd630469f2ced06b673144952496c802a3d71d245a5b771",
+  "frontend_archive_sha256": "2fc3d7adb9627037f906a5735fb8128ad70fc401f8c9af14a220cde8abb2442b",
+  "frontend_index_sha256": "78f16d50af77908e1baddc22955ff3a6b61a90f8e1f7d47268c52828d294b913",
+  "https_members_verified": 9,
+  "release_record_read_back_in_admin_browser": true,
+  "admin_browser_task_rows": 28,
+  "formal_external_collector_receipts": 0,
+  "formal_reference_history_receipts": 0,
+  "formal_account_scheduler_receipt_present": true,
+  "observer": {
+    "timer_active": true,
+    "natural_samples_at": [
+      "2026-11-25T22:09:12.160688+08:00",
+      "2026-11-25T22:14:22.125964+08:00"
+    ],
+    "formal_services_active": 4,
+    "https_healthy": true,
+    "certificate_not_after": "2026-11-30T10:41:36+08:00",
+    "formal_storage_guard_receipt_present": false
+  },
+  "initial_backup": {
+    "ciphertext_sha256": "a7ad46c1184cc47c4b59b5fb9e2b2baf7e8430fd77ac3b1e95bace46b31e216d",
+    "ciphertext_bytes": 1276526,
+    "server_native_recovery_verified": true,
+    "tables_verified": 139,
+    "database_guards_verified": 691,
+    "independent_d_drive_transfer_reverified": true
+  },
+  "routine_backup": {
+    "status": "PENDING",
+    "dedicated_read_role_present": false,
+    "routine_receipt_present": false,
+    "routine_independent_receipt_present": false
+  },
+  "approved_fixture_cleanup": {
+    "archived_at": "2026-11-25T21:52:00.810485+08:00",
+    "removed_expanded_directories": 2,
+    "archived_bytes": 824577,
+    "previous_allocated_bytes": 16003072,
+    "archive_sha256": "e17205c7ca86c1a96887f7c8ad304bdfa338a24149365462f45d855166367364",
+    "archive_receipt_ref": "~/pam-cold-archive/formal-retired-pytest-20261125.8feznnys/receipt.json",
+    "files_verified_after_extraction": 8,
+    "sibling_reports_retained": true
+  }
+}
