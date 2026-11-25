@@ -1,0 +1,31 @@
+{
+  "source_commit": "cc0872a2296a2491958758ed5c8bf70b262d6f08",
+  "main_merge": "ddd597069635da7039b9a8e24e8ccdd43629af63",
+  "pull_request": 48,
+  "formal_staging": {
+    "role": "ACCOUNT_ADMIN",
+    "admin_login_verified_at": "2026-11-25T19:33:48.413244+08:00",
+    "login_verified": true,
+    "monitor_api_verified": true,
+    "private_assets_denied": true,
+    "postgresql_tables": 138,
+    "native_guards": 691,
+    "formal_caddy_configuration_validated": true,
+    "caddy_configuration_sha256": "8f18b7a9673410e3b689fe775d886483c037d7b88a033ea5926c70babe665c4a",
+    "loopback_verified_at": "2026-11-25T19:35:13.195845+08:00",
+    "loopback_alive": true,
+    "anonymous_monitor_denied": true,
+    "anonymous_admin_denied": true,
+    "public_cutover": false
+  },
+  "active_trial": {
+    "apply_receipt_observed_at": "2026-11-25T19:34:26+08:00",
+    "scope": "static",
+    "ui_release": "ui-quality-08e0432114f6bae1",
+    "static_members_in_wave": 9,
+    "https": "alive",
+    "scheduler_generation": 183,
+    "backup_timer": "active",
+    "role_record": "00062-bc6c28dd5a5b23acb953b0d68e7ca5bbadb3fadc1789decec985b9d6811b4b65.json.xz"
+  }
+}
