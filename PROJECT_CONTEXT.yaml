@@ -321,7 +321,7 @@
     {
       "id": "context-tooling",
       "revision": 69,
-      "summary": "README 汇总入口，PR 与 main 上下文校验去重。",
+      "summary": "入口归并，PR 去重已验，main 待回读。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -339,8 +339,8 @@
       ],
       "status": {
         "implementation": "IMPLEMENTED",
-        "deployment": "DEPLOYED",
-        "verification": "VERIFIED"
+        "deployment": "PARTIAL",
+        "verification": "PARTIAL"
       },
       "evidence": {
         "as_of": "2026-11-24",
