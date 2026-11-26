@@ -4,6 +4,7 @@ import { init } from 'echarts'
 import type { ChartData } from '../api/types'
 import { chartOptions } from '../charts/options'
 import { fixedDecimal } from '../features/read/format'
+import { theme } from '../features/theme/seasonal-theme'
 type ChartInstance = { setOption: (options: ReturnType<typeof chartOptions>, notMerge?: boolean) => void;
   resize: () => void; dispose: () => void }
 const props = withDefaults(defineProps<{ chart: ChartData; showDataTable?: boolean; createChart?: (element: HTMLElement) => ChartInstance }>(),
@@ -12,14 +13,15 @@ const canvas = ref<HTMLElement>()
 let instance: ChartInstance | undefined
 let observer: ResizeObserver | undefined
 const resize = () => instance?.resize()
+const applyOptions = () => instance?.setOption(chartOptions(props.chart, theme.value), true)
 onMounted(() => {
   instance = props.createChart ? props.createChart(canvas.value!) : init(canvas.value!, undefined,
     { renderer: 'svg', height: 280 })
-  instance.setOption(chartOptions(props.chart), true)
+  applyOptions()
   if (typeof ResizeObserver !== 'undefined') { observer = new ResizeObserver(resize); observer.observe(canvas.value!) }
   else window.addEventListener('resize', resize)
 })
-watch(() => props.chart, chart => instance?.setOption(chartOptions(chart), true), { deep: true })
+watch([() => props.chart, theme], applyOptions, { deep: true })
 onBeforeUnmount(() => { observer?.disconnect(); window.removeEventListener('resize', resize); instance?.dispose() })
 </script>
 

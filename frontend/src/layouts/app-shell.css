@@ -1,17 +1,20 @@
 .app-shell {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 192px minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
   transition: grid-template-columns 180ms ease;
   color: var(--pam-ink);
-  background: var(--pam-page);
+  background: transparent;
   font: 14px/1.55 var(--pam-font);
 }
 
 .app-shell.sidebar-collapsed { grid-template-columns: 51px minmax(0, 1fr); }
 .workspace { min-width: 0; height: 100%; overflow-y: auto; }
 #main-content { width: min(100%, 1500px); margin: 0 auto; padding: 25px clamp(18px, 4vw, 55px) 48px; }
+#main-content :deep(:is(h1, h2, h3, .read-page-header p)) { text-shadow: var(--pam-canvas-halo); }
 .skip-link {
   position: fixed;
   top: 8px;
@@ -78,12 +81,26 @@
 .nav-item:hover { background: var(--pam-inset); color: var(--pam-link); }
 .nav-item[aria-current="page"] { background: var(--pam-accent-soft); color: var(--pam-link); border-left-color: #758379; font-weight: 700; }
 .nav-icon { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-.sidebar-account { margin-top: auto; }
+html[data-theme="dark"] .sidebar { background: rgba(14, 19, 27, 0.84); }
+html[data-theme="dark"] .nav-item[aria-current="page"] { border-left-color: var(--pam-accent-border); }
+.sidebar-footer { margin-top: auto; }
+.sidebar-account { width: 100%; }
 .sidebar-account:hover:not(:disabled) { border-color: transparent; color: var(--pam-muted); }
+.sidebar-appearance { display: grid; gap: 6px; margin-bottom: 8px; cursor: default; }
+.sidebar-appearance .appearance-button { width: 100%; font-family: inherit; }
+.appearance-icon { display: inline-grid; flex: 0 0 16px; place-items: center; font-size: 15px; line-height: 1; }
+.season-picker { margin: 0; }
+.season-picker > summary { list-style: none; }
+.season-picker > summary::-webkit-details-marker { display: none; }
+.season-choices { display: flex; flex-wrap: wrap; gap: 3px; padding-top: 5px; }
+.season-choices > button { flex: 1 0 auto; min-height: 28px; padding: 2px 5px; font-size: 11px; }
+.season-choices > button[aria-pressed="true"] { background: var(--pam-accent-soft); border-color: var(--pam-accent-border); color: var(--pam-link); }
 
 .sidebar-collapsed .sidebar { padding-inline: 6px; }
 .sidebar-collapsed .nav-label, .sidebar-collapsed .nav-title { display: none; }
 .sidebar-collapsed .nav-item { justify-content: center; padding-inline: 4px; }
+.sidebar-collapsed .appearance-button { justify-content: center; padding-inline: 0; }
+.sidebar-collapsed .season-choices { flex-direction: column; }
 
 @media (max-width: 1100px) {
   .app-shell { grid-template-columns: 176px minmax(0, 1fr); }

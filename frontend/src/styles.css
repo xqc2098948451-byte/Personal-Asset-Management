@@ -22,9 +22,9 @@ input[type=checkbox] { accent-color: var(--pam-accent); }
 h1 { color: var(--pam-ink); font-size: 30px; line-height: 1.35; margin: 0 0 11px; font-weight: 750; letter-spacing: -.025em; }
 h2 { font-size: 17px; color: var(--pam-ink); font-weight: 650; }
 .section-header > p:last-child { margin: 0; color: var(--pam-muted); font-size: 13px; }
-.common-card { min-width: 0; padding: 20px 0; background: var(--pam-surface); border: 0; border-top: 1px solid var(--pam-border); border-radius: var(--pam-radius); box-shadow: var(--pam-shadow); }
-.action-primary { color: white; background: var(--pam-sage); border-color: var(--pam-sage); }
-.action-primary:hover:not(:disabled) { color: white; background: var(--pam-link); border-color: var(--pam-link); }
+.common-card { min-width: 0; padding: 20px 0; background: transparent; border: 0; border-top: 1px solid var(--pam-border); border-radius: var(--pam-radius); box-shadow: var(--pam-shadow); }
+.action-primary { color: var(--pam-on-accent); background: var(--pam-sage); border-color: var(--pam-sage); }
+.action-primary:hover:not(:disabled) { color: var(--pam-on-accent); background: var(--pam-link); border-color: var(--pam-link); }
 .stat-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; border-top: 2px solid var(--pam-ink); border-bottom: 1px solid var(--pam-border); }
 .stat-tiles > div { min-width: 0; padding: 12px clamp(6px, 1.6vw, 20px); }
 .stat-tiles > div + div { border-left: 1px solid var(--pam-border); }
@@ -152,3 +152,34 @@ tbody tr:hover { background: var(--pam-paper); }
 .read-page .table-scroll tbody th, .read-page .table-scroll td { line-height:1.55; font-variant-numeric:tabular-nums; }
 .read-page .table-scroll tbody th { font-weight:550; }
 .read-page .table-scroll small { font-weight:400; color:var(--pam-muted); }
+
+.appearance-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--pam-border-soft);
+  background: var(--pam-paper);
+  color: var(--pam-text);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.appearance-button:hover, .appearance-button[aria-pressed="true"] {
+  color: var(--pam-link);
+  border-color: var(--pam-accent-border);
+}
+.session-entry-view { position: relative; z-index: 1; }
+.session-theme-toggle { position: absolute; inset: 16px 16px auto auto; }
+
+html[data-theme="dark"] :is(.index-choices, .gold-groups) [aria-pressed="true"] { color: var(--pam-on-accent); }
+html[data-theme="dark"] .archive-status,
+html[data-theme="dark"] .window-state b { color: var(--pam-warning); }
+html[data-theme="dark"] .archive-status.complete { color: var(--pam-success); }
+
+/* The compact overview trend sets its own sage line, fill and labels in its SVG adapter. */
+html[data-theme="dark"] .compact-trend svg [stroke="#596e61"] { stroke: var(--pam-sage); }
+html[data-theme="dark"] .compact-trend svg [fill="#596e61"] { fill: var(--pam-sage); }
+html[data-theme="dark"] .compact-trend svg [fill="#eef0eb"] { fill: var(--pam-accent-soft); }
+html[data-theme="dark"] .compact-trend svg [fill="#515e57"] { fill: var(--pam-muted); }

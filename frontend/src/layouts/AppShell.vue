@@ -2,6 +2,8 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import { api, ApiError } from '../api/client'
+import { season, seasonLabels, seasonMode, setSeasonMode, theme, toggleTheme } from '../features/theme/seasonal-theme'
+import type { SeasonMode } from '../features/theme/seasonal-theme'
 import { adminNavigation, navigation } from '../router/index'
 const signingOut = ref(false)
 const error = ref('')
@@ -12,6 +14,9 @@ const narrow = ref(viewport?.matches ?? false)
 const mobileOpen = ref(false)
 const collapsed = computed(() => narrow.value ? !mobileOpen.value : desktopCollapsed.value)
 const toggleLabel = computed(() => collapsed.value ? '展开侧栏' : '收起侧栏')
+const seasonPicker = ref<HTMLDetailsElement>()
+const seasonTrigger = ref<HTMLElement>()
+const seasonLabel = computed(() => seasonMode.value === 'auto' ? `自动 · ${seasonLabels[season.value]}` : seasonLabels[seasonMode.value])
 
 function resize(event: MediaQueryListEvent) {
   narrow.value = event.matches
@@ -19,7 +24,10 @@ function resize(event: MediaQueryListEvent) {
 }
 onMounted(() => viewport?.addEventListener('change', resize))
 onUnmounted(() => viewport?.removeEventListener('change', resize))
-watch(() => route.fullPath, () => { mobileOpen.value = false })
+watch(() => route.fullPath, () => {
+  mobileOpen.value = false
+  if (seasonPicker.value) seasonPicker.value.open = false
+})
 
 const monitorIcon = 'M3 12h4l3-6 4 12 3-6h4'
 const navIcons = {
@@ -53,7 +61,16 @@ function toggleSidebar() {
   localStorage.setItem('pam-sidebar-collapsed', String(desktopCollapsed.value))
 }
 function toggleFromSurface(event: MouseEvent) {
-  if (event.target instanceof Element && !event.target.closest('a,button')) toggleSidebar()
+  if (event.target instanceof Element && !event.target.closest('a,button,.sidebar-appearance')) toggleSidebar()
+}
+function closeSeasonPicker() {
+  if (!seasonPicker.value?.open) return
+  seasonPicker.value.open = false
+  seasonTrigger.value?.focus()
+}
+function selectSeason(mode: SeasonMode) {
+  setSeasonMode(mode)
+  closeSeasonPicker()
 }
 async function logout() {
   signingOut.value = true; error.value = ''
@@ -83,10 +100,29 @@ async function logout() {
           </RouterLink>
         </div>
       </nav>
-      <button class="sidebar-account nav-item" type="button" :disabled="signingOut" title="退出登录" aria-label="退出登录" @click="logout">
-        <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4" /></svg>
-        <span class="nav-label">{{ signingOut ? '正在退出…' : '退出登录' }}</span>
-      </button>
+      <footer class="sidebar-footer">
+        <div class="sidebar-appearance">
+          <button class="appearance-button" type="button" aria-label="深色模式" :aria-pressed="theme === 'dark'"
+            :title="theme === 'dark' ? '切换为浅色' : '切换为深色'" @click="toggleTheme">
+            <span class="appearance-icon" aria-hidden="true">{{ theme === 'dark' ? '☾' : '☀' }}</span>
+            <span class="nav-label">{{ theme === 'dark' ? '深色' : '浅色' }}</span>
+          </button>
+          <details ref="seasonPicker" class="season-picker" @keydown.esc="closeSeasonPicker">
+            <summary ref="seasonTrigger" class="appearance-button" :aria-label="`季节：${seasonLabel}`" :title="`季节：${seasonLabel}`">
+              <span class="appearance-icon" aria-hidden="true">{{ collapsed && seasonMode !== 'auto' ? seasonLabels[season] : '◷' }}</span>
+              <span class="nav-label">{{ seasonLabel }}</span>
+            </summary>
+            <div class="season-choices" role="group" aria-label="选择季节">
+              <button v-for="(label, mode) in seasonLabels" :key="mode" type="button" :aria-pressed="seasonMode === mode"
+                @click="selectSeason(mode)">{{ label }}</button>
+            </div>
+          </details>
+        </div>
+        <button class="sidebar-account nav-item" type="button" :disabled="signingOut" title="退出登录" aria-label="退出登录" @click="logout">
+          <svg viewBox="0 0 24 24" class="nav-icon" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5m-1-8h12m-4-4 4 4-4 4" /></svg>
+          <span class="nav-label">{{ signingOut ? '正在退出…' : '退出登录' }}</span>
+        </button>
+      </footer>
     </aside>
     <div class="workspace">
       <p v-if="error" role="alert" class="error-message">{{ error }}</p>

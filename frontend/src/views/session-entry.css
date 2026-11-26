@@ -1,17 +1,17 @@
 .login-entry {
   min-height: 100dvh;
-  background: #fbfaf8;
+  background: transparent;
   padding: calc(clamp(48px, 15vh, 150px) + 54px) 16px 20px;
-  color: #242724;
+  color: var(--pam-ink);
   font: 14px/1.55 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
 }
 .login-entry section { width: min(100%, 340px); margin-inline: auto; }
-h1 { margin: 0 0 23px; font-size: 28px; line-height: 1.55; }
+h1 { margin: 0 0 23px; font-size: 28px; line-height: 1.55; text-shadow: var(--pam-canvas-halo); }
 form { display: grid; gap: 16px; }
-label { display: grid; gap: 5px; font-size: 12px; color: #5c615a; }
-input { width: 100%; min-height: 35px; padding: 7px 8px; background: #fdfcfb; color: #242724; border: 1px solid #c9cdc5; border-radius: 4px; font-size: 14px; }
-.primary-button { margin-top: 5px; padding: 7px 12px; background: #42594e; color: #fff; border: 1px solid #42594e; border-radius: 4px; }
-.primary-button:hover:not(:disabled) { background: #35493f; }
+label { display: grid; gap: 5px; font-size: 12px; color: var(--pam-muted); text-shadow: var(--pam-canvas-halo); }
+input { width: 100%; min-height: 35px; padding: 7px 8px; background: var(--pam-surface); color: var(--pam-ink); border: 1px solid var(--pam-border); border-radius: 4px; font-size: 14px; }
+.primary-button { margin-top: 5px; padding: 7px 12px; background: var(--pam-session-action); color: var(--pam-on-accent); border: 1px solid var(--pam-session-action); border-radius: 4px; }
+.primary-button:hover:not(:disabled) { background: var(--pam-session-action-hover); color: var(--pam-on-accent); border-color: var(--pam-session-action-hover); }
 @media (max-width: 650px) {
   .login-entry { padding-top: calc(clamp(48px, 15vh, 150px) + 44px); }
 }
