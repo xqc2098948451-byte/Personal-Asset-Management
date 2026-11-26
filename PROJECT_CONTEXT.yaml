@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 132,
-      "summary": "正式公共采集支持按实际日期、时点和任务补采日历、基金基础资料与收益对比。保护原有费率槽、数据校验和次日排期。",
+      "revision": 133,
+      "summary": "补采版本已发布，正式回读基金基础资料、费率、收益对比和官方日历的下一槽。沿用原限速、持续核验次日排期，现场产出待执行。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -56,6 +56,7 @@
         "as_of": "2026-11-26",
         "refs": [
           "docs/evidence/formal-single-round-20261126.json",
+          "docs/evidence/formal-fund-supplement-20261126.json",
           "docs/superpowers/plans/2026-11-26-formal-fund-supplement.md",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
@@ -497,7 +498,7 @@
       "frontend": "5cf42dafd32b4ec7a6801ae14fe3a61b16054680b3f186bb2c97361df6ba89b9",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "0b3ac266b9a6f3148e65bf60ef8e3c3ef88122e3228ee72b582fc44aeb53c811"
+      "references": "3079aa7c23fe8f65dcb1d51fcf5f710ceadcea78488bfae085ff9c97569825c4"
     }
   }
 }

@@ -1,0 +1,21 @@
+{
+  "release": "1a3a2156745ce1fd64bc276a046f4ed071272d14",
+  "published_at": "2026-11-26T17:38:58+08:00",
+  "scheduler_readback_at": "2026-11-26T17:39:19+08:00",
+  "lease_generation": 13,
+  "account_refresh": "SUCCEEDED",
+  "verified_original_calendar_documents_before_round": 38,
+  "calendar_revisions_before_round": 9,
+  "scheduled_windows_beijing": {
+    "fees": ["18:00"],
+    "calendar": ["18:15", "20:15", "21:15"],
+    "fund_and_gold_metadata": ["19:00"],
+    "dividend_metadata_and_fund_returns": ["20:00"],
+    "dividend_returns": ["21:00"],
+    "gold_returns": ["22:00"]
+  },
+  "all_requested_work_lanes_armed": true,
+  "monitor_slots_read_back": true,
+  "directed_tests_passed": 19,
+  "external_collection_result": "AWAITING_SCHEDULED_TIME"
+}
