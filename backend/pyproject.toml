@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "personal-asset-management"
 version = "0.0.0"
-description = "WU-001 runtime skeleton; no asset functionality"
+description = "Backend for personal asset tracking, valuation, market data collection, and managed accounts"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "Django==5.2.18",

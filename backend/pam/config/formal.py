@@ -9,8 +9,8 @@ from django.core.exceptions import ImproperlyConfigured
 from .settings import *  # noqa: F403
 
 
-def required(name, pattern):
-    value = os.environ.get(name, '')
+def required(name, pattern, *, default=''):
+    value = os.environ.get(name, default)
     if not re.fullmatch(pattern, value):
         raise ImproperlyConfigured(f'Invalid formal setting: {name}.')
     return value
@@ -32,7 +32,7 @@ CSRF_TRUSTED_ORIGINS = [ORIGIN]
 ROOT_URLCONF = 'pam.config.formal_urls'
 INSTALLED_APPS = [*INSTALLED_APPS, 'pam.managed_accounts']  # noqa: F405
 PAM_MANAGED_ACCOUNTS = True
-PAM_DISPLAY_SNAPSHOTS_ENABLED = os.environ.get('PAM_DISPLAY_SNAPSHOTS_ENABLED', 'true') == 'true'
+PAM_DISPLAY_SNAPSHOTS_ENABLED = required('PAM_DISPLAY_SNAPSHOTS_ENABLED', r'true|false', default='true') == 'true'
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
 SESSION_COOKIE_NAME = 'pam_formal_session'
 CSRF_COOKIE_NAME = 'pam_formal_csrf'
@@ -48,9 +48,12 @@ PAM_MANAGED_RESTORE_DATABASE = os.environ.get('PAM_MANAGED_RESTORE_DATABASE') or
 if PAM_MANAGED_RESTORE_DATABASE is not None and (PAM_MANAGED_RESTORE_DATABASE != database
                                                    or not database.startswith('pam_formal_restore_')):
     raise ImproperlyConfigured('Restore is restricted to its dedicated formal database.')
-PAM_PG_SCHEDULER_ENABLED = (os.environ.get('PAM_FORMAL_SCHEDULER_ENABLED') == '1'
+PAM_PG_SCHEDULER_ENABLED = (required('PAM_FORMAL_SCHEDULER_ENABLED', r'[01]', default='0') == '1'
                             and PAM_MANAGED_RESTORE_DATABASE is None
                             and not database.startswith('pam_formal_restore_'))
+connection_age = int(required('PAM_FORMAL_CONN_MAX_AGE', r'0*[0-9]{1,4}', default='0').lstrip('0') or '0')
+if connection_age > 3600:
+    raise ImproperlyConfigured('Invalid formal setting: PAM_FORMAL_CONN_MAX_AGE.')
 DATABASES = {'default': {
     'ENGINE': 'django.db.backends.postgresql',
     'NAME': database,
@@ -58,6 +61,7 @@ DATABASES = {'default': {
     'PASSWORD': required('PAM_FORMAL_PG_PASSWORD', r'[^\x00\r\n]{16,256}'),
     'HOST': '127.0.0.1',
     'PORT': str(port),
+    'CONN_MAX_AGE': connection_age,
     'OPTIONS': {'connect_timeout': 5,
                 'options': '-c search_path=public -c lock_timeout=5000 -c statement_timeout=30000'},
 }}

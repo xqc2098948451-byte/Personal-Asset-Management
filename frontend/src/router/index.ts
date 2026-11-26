@@ -6,23 +6,16 @@ import { tokenFromHash } from '../features/managed-accounts/contracts'
 import AppShell from '../layouts/AppShell.vue'
 import LoginView from '../views/LoginView.vue'
 import OverviewView from '../views/OverviewView.vue'
-import EquityView from '../views/EquityView.vue'
-import BondsView from '../views/BondsView.vue'
-import GoldView from '../views/GoldView.vue'
-import CashView from '../views/CashView.vue'
-import StrategyView from '../views/StrategyView.vue'
-import HistoryView from '../views/HistoryView.vue'
-import SettingsView from '../views/SettingsView.vue'
 
 export const navigation = [
   { path: '/overview', label: '总览', component: OverviewView },
-  { path: '/equity', label: '股票', component: EquityView },
-  { path: '/bonds', label: '债券', component: BondsView },
-  { path: '/gold', label: '黄金', component: GoldView },
-  { path: '/cash', label: '现金', component: CashView },
-  { path: '/strategy', label: '计算参数', component: StrategyView },
-  { path: '/history', label: '历史报告', component: HistoryView },
-  { path: '/settings', label: '系统监控', component: SettingsView },
+  { path: '/equity', label: '股票', component: () => import('../views/EquityView.vue') },
+  { path: '/bonds', label: '债券', component: () => import('../views/BondsView.vue') },
+  { path: '/gold', label: '黄金', component: () => import('../views/GoldView.vue') },
+  { path: '/cash', label: '现金', component: () => import('../views/CashView.vue') },
+  { path: '/strategy', label: '计算参数', component: () => import('../views/StrategyView.vue') },
+  { path: '/history', label: '历史报告', component: () => import('../views/HistoryView.vue') },
+  { path: '/settings', label: '系统监控', component: () => import('../views/SettingsView.vue') },
 ] as const
 
 export const adminNavigation = [

@@ -1,11 +1,6 @@
-# WU-001 native skeleton
+# 本地开发与验证
 
-Status: WU-001_IMPLEMENTATION_READY_FOR_REVIEW
-
-本目录仅提供最小开发入口、兼容性检查配置和复现说明。仅WU-001获授权；不merge main，不开始WU-002。
-Review起点：`f49a39f1b852a9726ac2598321f8212301add646`。
-业务功能、正式导航、业务数据库/migration、采集、scheduler jobs、备份体系、TLS trust及部署均未实施。
-冻结产品、架构、实施计划及其manifest、.gpt-codex、研究目录只读。
+本目录包含开发入口、兼容性检查和部分运维工具。以下版本表和实测记录源自 WU-001 的本地验证。当前功能、运行时版本和交付状态见[项目索引](../../PROJECT_CONTEXT.yaml)，正式服务配置见[正式单元说明](../server/formal/README.md)。
 
 ## 运行版本与锁
 

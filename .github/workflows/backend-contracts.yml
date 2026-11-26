@@ -6,6 +6,14 @@ on:
     paths:
       - 'backend/**'
       - 'ops/server/**'
+      - 'ops/tests/**'
+      - '.github/workflows/backend-contracts.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'ops/server/**'
+      - 'ops/tests/**'
       - '.github/workflows/backend-contracts.yml'
 
 permissions:
@@ -35,6 +43,7 @@ jobs:
           tests/integration/test_split_backup.py::test_personal_archive_excludes_market_and_full_sqlite_but_preserves_frozen_rows
           tests/database/test_postgresql_production.py
           tests/release/test_release_runner.py::test_release_inventory_checks_both_postgresql_distributions
+          tests/unit/test_formal_settings.py
       - name: Exercise repaired valuation, cash, source evidence and backup boundaries
         working-directory: backend
         run: >-
@@ -54,3 +63,4 @@ jobs:
         run: |
           python -B -m unittest discover -s ops/tests -p test_quality_release.py -q
           python -B -m unittest discover -s ops/tests -p test_release_baselines.py -q
+          python -B -m unittest discover -s ops/tests -p test_formal_units.py -q

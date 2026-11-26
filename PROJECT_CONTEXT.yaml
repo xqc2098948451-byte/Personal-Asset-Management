@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 125,
-      "summary": "正式指数已切新浪，首轮开市入库待核验。",
+      "revision": 126,
+      "summary": "正式指数已切新浪，首轮开市入库待核验；历史采集回执已归档，盘中窗口沿用。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -35,42 +35,15 @@
       "refs": [
         "backend/pam/market/calendar_collection.py",
         "backend/pam/market/gold_report_repair.py",
-        "docs/superpowers/plans/2026-11-22-gold-archived-reports.md",
         "backend/pam/market/nav_collection_scope.py",
-        "docs/evidence/active-nav-collection-release-20261114.json",
         "backend/pam/jobs/collection_schedule.py",
         "backend/pam/jobs/collection_diagnostics.py",
         "backend/pam/market/yield_runtime.py",
-        "backend/tests/market/test_yield_runtime.py",
-        "docs/evidence/yield-points-release-20261113.json",
-        "docs/implementation/COLLECTION-DIAGNOSTICS-20261112.md",
-        "docs/evidence/collection-diagnostics-20261112.json",
-        "backend/pam/jobs/collection_resources.py",
         "backend/pam/jobs/report_collection_schedule.py",
-        "backend/pam/market/fee_monthly_policy.py",
-        "backend/pam/market/dividend_fee_collection.py",
-        "backend/pam/market/fund_metadata_fields.py",
-        "backend/pam/market/calendar_runtime.py",
+        "backend/pam/market/formal_reference_schedule.py",
         "backend/tests/jobs/",
-        "docs/implementation/CALENDAR-BOUND-SCHEDULE-CAPACITY-20261107.md",
-        "docs/implementation/ASSET-WORKSPACE-REDESIGN-20261109.md",
-        "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-        "docs/evidence/asset-workspace-release-20261109.json",
-        "docs/implementation/ABC-DIVIDEND-REPAIR-20261109.md",
-        "docs/implementation/FUND-DATA-AUTOMATION-REPAIR-20261110.md",
-        "docs/implementation/ABC-QUOTE-DIAGNOSTICS-20261110.md",
-        "docs/evidence/abc-quote-diagnostics-20261110.json",
-        "docs/superpowers/plans/2026-11-10-abc-date-selection-fix.md",
-        "docs/implementation/ABC-DATE-SELECTION-20261110.md",
-        "docs/evidence/abc-date-selection-20261110.json",
-        "backend/tests/collector/test_quote_calendar.py",
-        "docs/implementation/OTHER-COLLECTION-OBSERVATION-20261110.md",
-        "docs/implementation/COLLECTION-DAY-CLOSE-20261110.md",
-        "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
-        "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md",
-        "backend/pam/core/postgresql_guards.py",
-        "backend/pam/market/bond_quote_store.py",
-        "docs/evidence/simulation-purchase-eligibility-20261122.json"
+        "backend/tests/market/test_yield_runtime.py",
+        "backend/pam/market/bond_quote_store.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -78,44 +51,19 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-25",
+        "as_of": "2026-11-26",
         "refs": [
-          "docs/DEVELOPMENT_STATUS.md",
-          "docs/evidence/dividend-archive-report-release-20261122.json",
-          "docs/evidence/natural-collection-close-20261118.json",
-          "docs/evidence/runtime-isolation-release-20261112.json",
-          "docs/evidence/collection-diagnostics-20261112.json",
-          "docs/evidence/nasdaq-headlines-source-20261123.json",
-          "docs/evidence/financial-closure-20261108.json",
-          "docs/evidence/financial-release-20261108.json",
-          "docs/audits/DATA-QUALITY-20261108.md",
-          "docs/evidence/data-quality-20261108.json",
-          "docs/audits/DATA-QUALITY-20261109.md",
-          "docs/evidence/data-quality-20261109.json",
-          "docs/evidence/abc-dividend-repair-20261109.json",
-          "docs/evidence/fund-data-automation-repair-20261110.json",
-          "docs/implementation/GOLD-DIVIDEND-COLLECTION-REPAIR-20261111.md",
-          "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
-          "docs/evidence/other-collection-observation-20261110.json",
-          "docs/evidence/collection-day-close-20261110.json",
-          "docs/evidence/manager-company-release-20261111.json",
-          "docs/evidence/postgresql-connection-budget-20261114.json",
-          "docs/evidence/dividend-fee-release-20261115.json",
-          "docs/evidence/dividend-fee-v3-release-20261115.json",
-          "docs/evidence/backup-liability-release-20261115.json",
-          "docs/evidence/ops-repair-20261117.json",
-          "docs/evidence/abc-write-lock-release-20261117.json",
-          "docs/evidence/dividend-fee-parser-release-20261117.json",
-          "docs/evidence/monitor-evidence-20261122.md",
-          "docs/evidence/dividend-annual-coverage-repair-20261122.json",
-          "docs/evidence/fund-purchase-monitor-20261123.json"
+          "docs/evidence/formal-index-source-repair-20261126.json",
+          "docs/evidence/formal-reference-collection-20261125.json",
+          "docs/evidence/fund-purchase-monitor-20261123.json",
+          "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "holdings",
-      "revision": 32,
-      "summary": "正式持仓按账号隔离，交易撤回校验原账号。",
+      "revision": 33,
+      "summary": "正式持仓按账号隔离，交易撤回校验原账号。本次复核归档旧体验回执。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -137,16 +85,16 @@
       "evidence": {
         "as_of": "2026-11-24",
         "refs": [
+          "docs/evidence/account-feature-production-20261123.json",
           "backend/tests/database/test_fund_confirmation.py",
-          "docs/evidence/product-experience-repair-20261109.json",
-          "docs/evidence/account-feature-production-20261123.json"
+          "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "finance",
-      "revision": 35,
-      "summary": "正式策略及估值按账号隔离。691 项守卫通过候选核验。",
+      "revision": 36,
+      "summary": "正式策略及估值按账号隔离，691 项守卫通过候选核验。本次复核整理证据引用，沿用现行金融口径。",
       "source_paths": [
         "backend/pam/calculation/",
         "backend/pam/risk/",
@@ -171,17 +119,16 @@
       "evidence": {
         "as_of": "2026-11-24",
         "refs": [
-          "docs/evidence/backup-liability-release-20261115.json",
-          "docs/evidence/dividend-fee-parser-release-20261117.json",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/DEVELOPMENT_STATUS.md"
+          "docs/evidence/dividend-fee-parser-release-20261117.json",
+          "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "cash-and-liabilities",
-      "revision": 27,
-      "summary": "正式现金写入在事务内重验账号有效状态。",
+      "revision": 28,
+      "summary": "正式现金写入在事务内重验账号有效状态。本次复核归档旧状态入口，沿用现行现金和负债规则。",
       "source_paths": [
         "backend/pam/accounts/cashflow.py",
         "backend/pam/accounts/cashflow_models.py",
@@ -203,16 +150,16 @@
       "evidence": {
         "as_of": "2026-11-24",
         "refs": [
-          "docs/evidence/backup-liability-release-20261115.json",
           "docs/evidence/asset-workspace-alignment-release-20261119.json",
-          "docs/DEVELOPMENT_STATUS.md"
+          "docs/evidence/backup-liability-release-20261115.json",
+          "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "api-ui",
-      "revision": 119,
-      "summary": "公网监控已核新浪与旧来源回执。",
+      "revision": 120,
+      "summary": "公网监控已核新浪与旧来源回执。仓库侧七个次级页面改按路由加载，保留原导航及访问控制。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -222,23 +169,15 @@
       "refs": [
         "backend/pam/api/urls.py",
         "backend/pam/config/urls.py",
-        "frontend/tests/bond-quote-filters.spec.ts",
         "frontend/src/api/client.ts",
         "frontend/src/router/index.ts",
+        "frontend/src/router/router.spec.ts",
         "frontend/src/views/",
         "frontend/src/features/",
-        "frontend/src/features/settings/problem-first.ts",
-        "frontend/src/features/equity/UsFundPool.vue",
-        "frontend/src/features/equity/DividendResearch.vue",
-        "frontend/src/features/gold/GoldFundPool.vue",
         "backend/pam/api/runtime_observation.py",
         "backend/pam/api/fund_collection_monitor.py",
-        "frontend/src/features/settings/today.ts",
-        "docs/evidence/merge-fund-monitor-20261123.json",
-        "docs/evidence/collection-monitor-coverage-20261123.json",
         "docs/context/display-snapshots.yaml",
-        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
-        "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md"
+        "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -246,28 +185,19 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-25",
+        "as_of": "2026-11-26",
         "refs": [
-          "frontend/src/features/manual/entry-components.spec.ts",
+          "docs/evidence/formal-index-source-repair-20261126.json",
           "docs/evidence/formal-account-admin-release-20261125.json",
-          "docs/evidence/fund-filters-bond-risk-20261123.json",
-          "docs/evidence/display-snapshots-20261111.json",
-          "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
-          "docs/evidence/postgresql-connection-budget-20261114.json",
-          "docs/evidence/ui-visual-release-20261120.json",
-          "docs/evidence/asset-screens-20261121.json",
-          "docs/evidence/monitor-screen-20261121.json",
-          "docs/evidence/nine-pages-v12-20261121.json",
-          "docs/evidence/monitor-guide-20261121.json",
-          "docs/evidence/account-feature-production-20261123.json",
-          "docs/evidence/cash-asset-static-20261123.json"
+          "docs/evidence/formal-operations-rollout-20261125.json",
+          "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "backup-runtime",
-      "revision": 125,
-      "summary": "盘中定时器已按第二版绑定上线。",
+      "revision": 126,
+      "summary": "盘中定时器已按第二版绑定上线。仓库侧补充正式独立单元模板、严格开关及连接寿命校验。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -275,24 +205,22 @@
         "backend/pam/config/",
         "ops/local/",
         "ops/server/",
-        "backend/requirements-postgresql.lock"
+        "backend/requirements-postgresql.lock",
+        "backend/pyproject.toml",
+        "backend/tests/unit/test_formal_settings.py"
       ],
       "refs": [
-        "docs/implementation/POSTGRESQL-REHEARSAL-20261113.md",
+        "backend/pam/config/formal.py",
+        "backend/pyproject.toml",
+        "backend/tests/unit/test_formal_settings.py",
+        "ops/server/formal/README.md",
+        "ops/tests/test_formal_units.py",
+        "ops/local/README.md",
         "backend/pam/backup/split_restore.py",
         "backend/pam/backup/split_all_sources_contract.py",
-        "backend/pam/backup/dividend_data.py",
         "backend/pam/backup/trial_v2.py",
-        "backend/pam/config/trial_backup_bridge.py",
-        "backend/pam/config/trial_backup_outcome.py",
-        "backend/pam/config/trial_resource_policy.py",
         "backend/tests/backup/",
-        "docs/implementation/BACKUP-ISOLATION-AMOUNT-AUDIT-20261108.md",
-        "docs/implementation/POSTGRESQL-CONNECTION-BUDGET-20261114.md",
-        "docs/superpowers/plans/2026-11-18-project-review-remediation.md",
-        "docs/implementation/AUTH-RECORD-RETENTION-20261122.md",
-        "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
-        "docs/evidence/quality-alignment-20261122.json"
+        "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -300,46 +228,36 @@
         "verification": "PARTIAL"
       },
       "evidence": {
-        "as_of": "2026-11-25",
+        "as_of": "2026-11-26",
         "refs": [
+          "docs/evidence/formal-index-source-repair-20261126.json",
+          "docs/evidence/formal-reference-collection-20261125.json",
           "docs/evidence/formal-operations-rollout-20261125.json",
-          "docs/evidence/abc-dividend-repair-20261109.json",
-          "docs/evidence/fund-filters-bond-risk-20261123.json",
-          "docs/evidence/display-snapshots-20261111.json",
-          "docs/implementation/POSTGRESQL-BACKUP-DISK-BUDGET-20261124.md",
-          "docs/evidence/postgresql-display-calendar-recovery-20261114.json",
-          "docs/evidence/postgresql-protection-release-20261113.json",
-          "docs/evidence/postgresql-connection-budget-20261114.json",
-          "docs/evidence/dividend-fee-v3-release-20261115.json",
-          "docs/evidence/postgresql-backup-peak-20261115.json",
-          "docs/evidence/postgresql-backup-peak-release-20261115.json",
-          "docs/evidence/backup-liability-release-20261115.json",
-          "docs/evidence/ops-repair-20261117.json",
-          "docs/evidence/backup-replay-repair-20261118.json",
-          "docs/evidence/project-review-remediation-release-20261118.json",
-          "docs/evidence/postgresql-native-recovery-capacity-20261123.json",
-          "docs/evidence/backup-quantity-limits-20261124.json"
+          "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     },
     {
       "id": "context-tooling",
-      "revision": 75,
-      "summary": "复核盘中参考来源及金融索引。",
+      "revision": 76,
+      "summary": "复核盘中参考来源与金融索引，并归档历史证据引用；前后端契约覆盖主分支推送，前端加 lint，SOURCE05 两个基础 Action 复用已验证固定版本。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
         ".github/workflows/",
         "docs/context/",
-        "AGENTS.md"
+        "AGENTS.md",
+        "docs/evidence/EVIDENCE_ARCHIVE.md"
       ],
       "refs": [
         "ops/project_context.py",
         "ops/tests/test_project_context.py",
-        "docs/evidence/project-context-20261108.json",
         "docs/superpowers/specs/2026-11-08-project-context-design.md",
         "docs/superpowers/plans/2026-11-08-project-context.md",
-        "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
+        "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
+        ".github/workflows/backend-contracts.yml",
+        ".github/workflows/frontend-contracts.yml",
+        ".github/workflows/source05-transport-admission.yml"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -347,12 +265,11 @@
         "verification": "VERIFIED"
       },
       "evidence": {
-        "as_of": "2026-11-25",
+        "as_of": "2026-11-26",
         "refs": [
           "docs/DEVELOPMENT_STATUS.md",
-          "docs/context/finance.yaml",
-          "docs/implementation/ASSET-WORKSPACE-DEPLOYMENT-20261109.md",
-          "docs/evidence/asset-workspace-alignment-release-20261119.json"
+          "docs/evidence/project-context-20261108.json",
+          "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
     }
@@ -365,9 +282,7 @@
       "backend/pam/market/trading_calendars.py",
       "backend/pam/jobs/calendar_collection_policy.py",
       "backend/pam/market/fund_fee_scope.py",
-      "backend/pam/market/weighted_yield.py",
-      "docs/implementation/OFFICIAL-CALENDAR-AUTO-20261107.md",
-      "docs/implementation/GOLD-OTC-COMPLETION-20261107.md"
+      "backend/pam/market/weighted_yield.py"
     ]
   },
   "decisions": [
@@ -422,8 +337,8 @@
     }
   ],
   "delivery": {
-    "as_of": "2026-11-25",
-    "summary": "正式账号和监控已发布，原试运行门禁记录留存。",
+    "as_of": "2026-11-26",
+    "summary": "正式账号、监控及盘中参考按切片发布。WU042 试运行验收与全量生产授权分别记录。",
     "formal_progress": "40/44",
     "WU042": "IN_TRIAL_ACCEPTANCE_PENDING",
     "trial_start": "2026-10-29T16:08:51.590327Z",
@@ -432,14 +347,15 @@
     "refs": [
       "docs/DEVELOPMENT_STATUS.md",
       "docs/implementation/FORMAL-ACCOUNTS.md",
+      "docs/evidence/formal-index-source-repair-20261126.json",
+      "docs/evidence/formal-public-cutover-20261125.json",
+      "docs/evidence/formal-reference-collection-20261125.json",
       "docs/evidence/formal-operations-rollout-20261125.json",
-      "docs/evidence/asset-screens-20261121.json",
-      "docs/evidence/monitor-screen-20261121.json",
-      "docs/evidence/nine-pages-v12-20261121.json",
-      "docs/evidence/monitor-streamline-20261121.json",
-      "docs/evidence/test-account-coverage-20261121.json",
-      "docs/implementation/ROLE-RELEASE-WORKFLOW.md"
-    ]
+      "docs/implementation/ROLE-RELEASE-WORKFLOW.md",
+      "docs/evidence/EVIDENCE_ARCHIVE.md"
+    ],
+    "formal_slice_deployment": "账号、监控及四路盘中参考已切正式，美股指数已切新浪财经。",
+    "formal_slice_verification": "已回读公网角色权限、账号调度和盘中黄金入库；新浪美股首个开市定时轮及例行日备仍待核验。"
   },
   "open_work": [
     {
@@ -500,37 +416,12 @@
       ]
     },
     {
-      "id": "product-experience-release",
-      "status": "DEPLOYED",
-      "summary": "体验前端01bd44c已发布，独审、定向和公网只读已验，个人金融写入未测。",
+      "id": "formal-runtime-unit-rollout",
+      "status": "PENDING",
+      "summary": "仓库声明式模板待现场核对运行时、发布路径、角色和计时器后按授权切换。",
       "refs": [
-        "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
-      ]
-    },
-    {
-      "id": "monitor-priority-release",
-      "status": "DEPLOYED",
-      "summary": "11-10问题优先09201ad已推送/静态发布；95定向、3浏览器、64控制及独审、20公网/登录只读已验；窗口释放，来源/备份未修。",
-      "refs": [
-        "docs/evidence/monitor-priority-20261110.json"
-      ]
-    },
-    {
-      "id": "monitor-today-release",
-      "status": "DEPLOYED",
-      "summary": "当天监控已推送并发布web/UI，独审、公网/登录只读已验；历史扫描耗时/自然窗口边界待验，原故障/备份UNKNOWN保留，History不改。",
-      "refs": [
-        "docs/implementation/MONITOR-TODAY-20261110.md",
-        "docs/evidence/monitor-today-20261110.json"
-      ]
-    },
-    {
-      "id": "abc-quote-source-date-pick",
-      "status": "VERIFIED",
-      "summary": "日期控件、原文审计隔离、准入读锁及worker语义键均已处理；132定向、两原自然正式发布/首屏解码通过。旧失败和备份问题保留，未全分页或登录HTTPS E2E。",
-      "refs": [
-        "docs/implementation/ABC-DATE-SELECTION-20261110.md",
-        "docs/evidence/abc-date-selection-20261110.json"
+        "ops/server/formal/README.md",
+        "docs/evidence/formal-reference-collection-20261125.json"
       ]
     }
   ],
@@ -580,11 +471,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "2afc35de3c260e99e683faa34501306a48e93a6477a3fdc00faf570bc83c9a41",
-      "frontend": "49cb0eff23b8be1bf40ee61857a8a3023eb6e2e1b5b9460799814ba3dec0e968",
-      "tooling": "9fc3a46b9de54f0f0b89bdc548a9c91647c6e866146d257b721ae59e9e54f1eb",
+      "backend": "b4aaea21577d3546705461a543dcea3876f5cc9b9394a298191ee2489910ed71",
+      "frontend": "69a8dcb18817810e411e4681382f316ae0fb5993d66b4e7b97e2f2022b4956d1",
+      "tooling": "f224a5449072f8fc633f30b08afdee4285c75cf0198ac4963b87460f30cffd47",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "1f66e5e7c3b71ac44a323c7b9011fd66fee956355c354b966e7ffb50f2988945"
+      "references": "cc5086e9aed7846f96161d93b4ec138398e8628f1a1d4f060fb5929b7806fda1"
     }
   }
 }

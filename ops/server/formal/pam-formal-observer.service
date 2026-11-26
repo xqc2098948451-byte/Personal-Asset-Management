@@ -1,0 +1,11 @@
+[Unit]
+Description=Read-only PAM formal services, HTTPS and capacity observation
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=/home/pamtest/pam-formal-current
+EnvironmentFile=/home/pamtest/pam-formal/config/observer.env
+ExecStart=/home/pamtest/pam-formal-runtime/venv/bin/python -B ops/server/formal_runtime_observer.py --origin ${PAM_FORMAL_ORIGIN} --data-root /home/pamtest/pam-formal/data --receipt-root /home/pamtest/pam-formal/operations
+TimeoutStartSec=45s

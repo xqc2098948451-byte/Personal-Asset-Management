@@ -1,0 +1,19 @@
+[Unit]
+Description=PAM formal managed-account scheduler
+Requires=pam-formal-db.service
+After=pam-formal-db.service
+
+[Service]
+Type=exec
+UMask=0077
+NoNewPrivileges=yes
+WorkingDirectory=/home/pamtest/pam-formal-current/backend
+EnvironmentFile=/home/pamtest/pam-formal/config/web.env
+Environment=PAM_ENVIRONMENT=formal DJANGO_SETTINGS_MODULE=pam.config.formal PAM_FORMAL_OPERATIONS_ROOT=/home/pamtest/pam-formal/operations
+ExecStart=/home/pamtest/pam-formal-runtime/venv/bin/python -B manage.py run_scheduler --managed-accounts
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+
+[Install]
+WantedBy=default.target

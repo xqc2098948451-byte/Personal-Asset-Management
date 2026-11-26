@@ -7,6 +7,12 @@ on:
       - 'frontend/**'
       - 'backend/tests/fixtures/**'
       - '.github/workflows/frontend-contracts.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'backend/tests/fixtures/**'
+      - '.github/workflows/frontend-contracts.yml'
 
 permissions:
   contents: read
@@ -30,11 +36,14 @@ jobs:
         run: |
           test "$(npm --version)" = '11.19.0'
           npm ci
+      - name: Lint frontend source and tests
+        run: npm run lint
       - name: Typecheck and build production assets
         run: npm run build
       - name: Check overview, monitoring and fund interactions
         run: >-
           npm run test -- --run
+          src/router/router.spec.ts
           src/features/read/account-snapshot-status.spec.ts
           src/features/overview/overview.spec.ts
           src/features/settings/problem-first.spec.ts

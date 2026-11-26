@@ -1,0 +1,17 @@
+[Unit]
+Description=PAM formal HTTPS ingress
+After=pam-formal-web.service
+
+[Service]
+Type=exec
+UMask=0077
+# The user service may need the reviewed Caddy binary's TCP 443 file capability.
+Environment=XDG_DATA_HOME=/home/pamtest/pam-formal/data/caddy XDG_CONFIG_HOME=/home/pamtest/pam-formal/config/caddy
+ExecStartPre=/home/pamtest/pam-formal-runtime/caddy/bin/caddy validate --config /home/pamtest/pam-formal/config/Caddyfile --adapter caddyfile
+ExecStart=/home/pamtest/pam-formal-runtime/caddy/bin/caddy run --config /home/pamtest/pam-formal/config/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=15s
+
+[Install]
+WantedBy=default.target
