@@ -61,7 +61,8 @@ def public_fetch(url,guard):
     if seconds<=0:raise ValueError('FUND_RETURN_EXPIRED')
     with httpx.Client(auth=None,cookies={},trust_env=False,follow_redirects=False,
             timeout=httpx.Timeout(seconds,connect=min(10.,seconds)),limits=httpx.Limits(max_connections=1,max_keepalive_connections=0)) as client:
-        with client.stream('GET',url,headers={'Accept':'application/pdf,text/html','User-Agent':'PAM public report comparison/1'}) as response:
+        accept = 'application/json,text/plain' if url == QQQM_GROWTH_URL else 'application/pdf,text/html'
+        with client.stream('GET',url,headers={'Accept':accept,'User-Agent':'PAM public report comparison/1'}) as response:
             response_status(response.status_code)
             # A Retry-After also defers to the next approved slot; never retry here.
             if response.is_redirect:raise ValueError('FUND_RETURN_REDIRECT')
@@ -108,7 +109,8 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
     def parsed_result(identity,period,evidence,exc=None):
         from .fund_data_status import failure_code,diagnostic
         from pam.jobs.collection_diagnostics import source_result
-        key='eid.csrc.gov.cn/parse/'+identity+'/'+period
+        host = urlsplit(evidence.request_url).hostname if evidence.request_url == QQQM_GROWTH_URL else 'eid.csrc.gov.cn'
+        key=host+'/parse/'+identity+'/'+period
         reason=failure_code(exc,'FUND_RETURN') if exc is not None else 'FUND_RETURN_PARSE_ACCEPTED'
         check()
         def save():
@@ -193,6 +195,47 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
             writing();Result.objects.create(attempt=attempt,status='SUCCEEDED' if evidence else 'FAILED',
                 reason='FUND_RETURN_RAW_CAPTURED' if evidence else failure,evidence=evidence,completed_at=utc_now(),retry_at=retry_at)
         run_short_write(finish);cache[url]=evidence;return evidence
+    def refresh_benchmark(ticker, period, url):
+        evidence = get(url)
+        if evidence is None:
+            return False
+        try:
+            saved = Input.objects.filter(kind='BENCHMARK', identity=ticker, period=period, evidence=evidence,
+                observed_at__lte=utc_now()).select_related('evidence__body').first()
+            if saved is not None:
+                saved.clean()
+                return saved.payload['nav_return_pct'] is not None
+            if url == QQQM_GROWTH_URL:
+                import json
+                from decimal import Decimal
+                data = json.loads(store.read(evidence.body_id), parse_float=Decimal)
+                parsed = parse_qqqm_growth(period, data, observed_on=at.date())
+            else:
+                parsed = parse_us_factsheet(ticker, period, extract_report_pdf(store.read(evidence.body_id)))
+            check()
+            accept_input('BENCHMARK', ticker, period, dict(nav_return_pct=parsed['nav_return_pct'],
+                reason=parsed['reason'], as_of_date=period_bounds(period)['end']), evidence,
+                observed_at=utc_now(), write_guard=business_writing)
+            parsed_result(ticker, period, evidence)
+            return parsed['nav_return_pct'] is not None
+        except (ValueError, UnicodeError, ValidationError) as exc:
+            totals['failed'] += 1
+            parsed_result(ticker, period, evidence, exc)
+            return False
+
+    # The official QQQM series is independent of the disclosure catalogue.
+    # Refresh it during each due quarterly check and publish if its inputs are ready.
+    for period in periods:
+        if period.endswith('Y') or not refresh_benchmark('QQQM', period, QQQM_GROWTH_URL):
+            continue
+        bounds = period_bounds(period)
+        required = {('DOMESTIC', code) for code in share_scope('NASDAQ100')}
+        required.update(('FX', bounds[key]) for key in ('base', 'end'))
+        available = set(Input.objects.filter(period=period, observed_at__lte=utc_now()).values_list('kind', 'identity'))
+        if required <= available:
+            check()
+            publish_comparison('NASDAQ100', period, at=utc_now(), write_guard=business_writing)
+
     parents=sorted({r['parent_code'] for r in share_scope().values()})
     for parent in parents:
         catalog=get('http://eid.csrc.gov.cn/fund/disclose/fund_detail.do?fundId='+catalog_data()['parents'][parent]['fund_id'])
@@ -231,26 +274,12 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
     for period in periods:
         bounds=period_bounds(period)
         for ticker in INDEX_TICKERS.values():
+            if ticker == 'QQQM' and not period.endswith('Y'):
+                continue
             latest=Input.objects.filter(kind='BENCHMARK',identity=ticker,period=period).order_by('-observed_at','-id').first()
             if latest and latest.payload['nav_return_pct'] is not None:continue
-            url=QQQM_GROWTH_URL if ticker=='QQQM' and not period.endswith('Y') else next(u for u in US_URLS if ('/us-rest/' in u if ticker=='QQQM' else 'p968.pdf' in u if period.endswith('Y') else 'F0968.pdf' in u))
-            evidence=get(url)
-            if evidence is None:continue
-            try:
-                saved=Input.objects.filter(kind='BENCHMARK',identity=ticker,period=period,evidence=evidence,
-                    observed_at__lte=utc_now()).select_related('evidence__body').first()
-                if saved is not None:
-                    saved.clean();continue
-                if url==QQQM_GROWTH_URL:
-                    import json
-                    from decimal import Decimal
-                    parsed=parse_qqqm_growth(period,json.loads(store.read(evidence.body_id),parse_float=Decimal),observed_on=at.date())
-                else:parsed=parse_us_factsheet(ticker,period,extract_report_pdf(store.read(evidence.body_id)))
-                check()
-                accept_input('BENCHMARK',ticker,period,dict(nav_return_pct=parsed['nav_return_pct'],reason=parsed['reason'],as_of_date=bounds['end']),evidence,observed_at=utc_now(),write_guard=business_writing)
-                parsed_result(ticker,period,evidence)
-            except (ValueError,UnicodeError,ValidationError) as exc:
-                totals['failed']+=1;parsed_result(ticker,period,evidence,exc)
+            url=next(u for u in US_URLS if ('/us-rest/' in u if ticker=='QQQM' else 'p968.pdf' in u if period.endswith('Y') else 'F0968.pdf' in u))
+            refresh_benchmark(ticker, period, url)
         for endpoint in (bounds['base'],bounds['end']):
             if Input.objects.filter(kind='FX',identity=endpoint,period=period).exists():continue
             query=urlencode(dict(startDate=(date.fromisoformat(endpoint)-timedelta(days=14)).isoformat(),endDate=endpoint,queryYN='true'))

@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 139,
-      "summary": "QQQM 官方 NAV 总回报原件已归档，按两端官方汇率折算后，纳指基金池 2026 年三季度 41 个份额均显示收益偏差。20:00 定时轮中断，补录由同日核验的官方原件完成。",
+      "revision": 140,
+      "summary": "QQQM 官方季度序列获原报告窗口的专用主机准入，先于基金披露目录采集；国内份额和汇率齐备时及时更新比较。20:00 正式轮由发布重启中断，新增采集空闲检查。自然轮次留待现场核验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -46,7 +46,8 @@
         "backend/pam/market/bond_quote_store.py",
         "backend/pam/jobs/formal_collection_scope.py",
         "backend/pam/market/universe_store.py",
-        "backend/pam/market/formal_collection_window.py"
+        "backend/pam/market/formal_collection_window.py",
+        "backend/pam/jobs/management/commands/check_formal_release_idle.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -61,6 +62,7 @@
           "docs/evidence/formal-dividend-backfill-20261126.json",
           "docs/evidence/formal-fund-archive-reuse-20261126.json",
           "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
+          "docs/evidence/formal-qqqm-automatic-repair-20261126.json",
           "docs/superpowers/plans/2026-11-26-formal-fund-supplement.md",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
@@ -219,8 +221,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 134,
-      "summary": "管理员账号接口补全四个只读生命周期时间戳且零数据库迁移，保留既有凭据隔离边界与正式运行基线。",
+      "revision": 135,
+      "summary": "正式发布操作说明增加采集空闲检查，在切换链接或重启前复核作业与运行单元。既有正式备用和恢复流程沿用。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -265,8 +267,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 80,
-      "summary": "金融索引和回执区分 QQQM 原件取回、人民币基准计算、正式库回读、页面逐页核验和中断的定时轮次。",
+      "revision": 81,
+      "summary": "金融索引记录 QQQM 原窗口优先采集与原件入库后的比较更新条件，分别保留人工补录、定时中断和自动修复的回执。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -498,11 +500,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "e573d9a2a70c5b31183f483f3f05739672460b5410582dd87e07e1e021138c53",
+      "backend": "87283b6683aa5e4ec1b4e1b020d9d7710c4ed5a4a092ea7f68f6d6cc55f9c910",
       "frontend": "abc38882085a1e39879f3c6a3fca2cbb7db5fee3b72a7e76730bf590e953d22c",
-      "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
+      "tooling": "ea721e36bcb894a26154b10abff9807675f0cdbd702e7a6e1169803006106d35",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "0d4f93aaac899119857ac4b4b93828e40cf0f1f3c094e39b5fb74763efb40cfc"
+      "references": "d611a0ae7be2c8168b9faef24b64310e1f3140f6b8c3ecfbdf19c87e8fd45a4d"
     }
   }
 }

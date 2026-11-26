@@ -23,7 +23,8 @@ def test_new_report_hosts_are_only_available_in_approved_report_worker(monkeypat
     from pam.market.host_admission import _key
     from pam.jobs.collection_context import worker_context
     monkeypatch.setattr(scope,'_value',None)
-    hosts=['workplace.vanguard.com','personal1.vanguard.com','www.invesco.com','www.safe.gov.cn']
+    hosts=['workplace.vanguard.com','personal1.vanguard.com','www.invesco.com',
+           'dng-api.invesco.com','www.safe.gov.cn']
     for host in hosts:
         with pytest.raises(ValueError):_key(host)
     scope.install_scope(scope.expected_manifest())

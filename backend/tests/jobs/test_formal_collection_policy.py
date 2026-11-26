@@ -2,9 +2,11 @@ from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
+from django.core.management import CommandError, call_command
 
 from pam.jobs import calendar_collection_policy, formal_collection_scope, weekly_fund_policy
 from pam.jobs.collection_schedule import next_slot, slots
+from tests.collector.test_retention_foundation import env, market_template
 
 
 def test_sixteen_collectors_exclude_private_and_superseded_lanes():
@@ -39,3 +41,30 @@ def test_rollback_version_is_allowed_but_configuration_drift_is_rejected():
     assert formal_collection_scope.definition_matches(job, fields)
     job.config['sources'].append('unexpected')
     assert not formal_collection_scope.definition_matches(job, fields)
+
+
+@pytest.mark.parametrize('activity,wait_reason', [
+    ('database', 'FORMAL_RELEASE_COLLECTION_RUNNING'),
+    ('unit', 'FORMAL_RELEASE_COLLECTION_UNIT_ACTIVE'),
+    ('soon', 'FORMAL_RELEASE_COLLECTION_DUE_SOON'),
+    ('idle', None),
+])
+def test_release_gate_does_not_allow_restart_across_collection_work(env, monkeypatch, activity, wait_reason):
+    from pam.jobs.management.commands import check_formal_release_idle as gate
+    from pam.jobs.models import JobDefinition, JobRun
+
+    at = datetime(2026, 11, 26, 12, tzinfo=timezone.utc)
+    monkeypatch.setattr(gate, 'utc_now', lambda: at)
+    monkeypatch.setattr(gate, 'deployment_binding', lambda: None)
+    unit = 'pam-formal-collection-fund-returns-test.service loaded active running job' if activity == 'unit' else ''
+    monkeypatch.setattr(gate.subprocess, 'check_output', lambda *args, **kwargs: unit)
+    job = JobDefinition.objects.create(job_key='fund-return-refresh', handler_key='fund-return-refresh',
+        start_at=at, interval_seconds=3600,
+        next_slot=at + timedelta(seconds=60 if activity == 'soon' else 3600))
+    if activity == 'database':
+        JobRun.objects.create(definition=job, scheduled_slot=at, status='RUNNING', started_at=at, config_version=1)
+    if wait_reason:
+        with pytest.raises(CommandError, match=wait_reason):
+            call_command('check_formal_release_idle')
+    else:
+        call_command('check_formal_release_idle')

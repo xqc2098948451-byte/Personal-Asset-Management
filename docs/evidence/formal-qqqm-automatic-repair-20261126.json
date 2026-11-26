@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-26",
+  "incident": {
+    "scheduled_at": "2026-11-26T20:00:00+08:00",
+    "scheduler_restart_at": "2026-11-26T20:03:41+08:00",
+    "active_release": "7f42c652f848f073d765faec7feed3e461e42b60",
+    "interrupted_lanes": ["fund-returns", "dividend-metadata"],
+    "recovered_lease_generation": 17,
+    "recognized_at": "2026-11-26T20:04:18+08:00",
+    "formal_job_result": "FAILED/INTERRUPTED",
+    "qqqm_official_requests_in_interrupted_slot": 0
+  },
+  "repair": {
+    "source_host": "dng-api.invesco.com",
+    "scope": "The existing exact official QQQM series URL in the authorized fund-returns worker",
+    "window": "Existing quarterly report slots",
+    "publication": "Refresh QQQM before EID catalogue work and publish with the existing quarter inputs and exchange rates when available",
+    "restart_check": "Check running market work, collection systemd units and job definitions due within 90 seconds"
+  },
+  "previous_formal_data_evidence": "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
+  "deployment": "PENDING",
+  "natural_run_verification": "PENDING"
+}

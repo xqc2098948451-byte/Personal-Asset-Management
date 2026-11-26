@@ -13,7 +13,7 @@ def _key(host):
     from pam.jobs.collection_context import current
     worker=current()
     if enabled() and worker is not None and worker[0]=='fund-returns':
-        allowed|={'workplace.vanguard.com','personal1.vanguard.com','www.invesco.com','www.safe.gov.cn'}
+        allowed|={'workplace.vanguard.com','personal1.vanguard.com','www.invesco.com','dng-api.invesco.com','www.safe.gov.cn'}
     from . import dividend_return_scope
     if dividend_return_scope.enabled() and worker is not None and worker[0]=='dividend-returns':
         allowed|={'www.csindex.com.cn','idmt.chindices.com'}
