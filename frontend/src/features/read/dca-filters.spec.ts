@@ -5,6 +5,9 @@ import type { Dca } from './assets'
 const rows=[{plan_id:'daily',fund_code:'017641',holding_id:null,amount:'100',unit:'CNY',active:true,effective_date:'2026-11-01',frequency_kind:'DAILY',purchase_terms:{schema_version:1,channel:'MANAGER_OWN_DIRECT',fee_amount:'0'}},{plan_id:'weekly',fund_code:'000307',holding_id:null,amount:'200',unit:'CNY',active:true,effective_date:'2026-11-01',frequency_kind:'WEEKLY',purchase_terms:null}] as Dca[]
 it('filters frequency and official channel independently without changing plan amounts',async()=>{
  const w=mount(DcaTable,{props:{rows,holdings:[]}})
+ expect(w.find('details.dca-filters').exists()).toBe(false)
+ expect(w.get('[aria-label="定投频率筛选"]').isVisible()).toBe(true)
+ expect(w.get('[aria-label="定投渠道筛选"]').isVisible()).toBe(true)
  await w.get('[data-dca-frequency="DAILY"]').trigger('click')
  expect(w.findAll('tbody tr')).toHaveLength(1)
  expect(w.text()).toContain('017641')

@@ -7,7 +7,7 @@ import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 import { quotePurchase } from '../manual/purchase'
 import { missingPurchaseEvidence } from './fund-evidence'
-const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean; emptyTitle?: string; purchaseGaps?: ReadonlySet<string>; expandedFilters?: boolean }>()
+const props = defineProps<{ rows: readonly Dca[]; holdings: readonly Holding[]; editable?: boolean; emptyTitle?: string; purchaseGaps?: ReadonlySet<string> }>()
 const goldIdentity = useGoldIdentity()
 const frequency=ref('ALL'),purchaseChannel=ref('ALL')
 const frequencies=[['ALL','全部'],['DAILY','每日（自然日）'],['WORKDAY','每个申购开放日'],['WEEKLY','每周'],['MONTHLY','每月']]
@@ -32,11 +32,10 @@ function fee(row: Dca): string {
   return 'fee' in quote ? `申购费 ${quote.fee} 元 · 净额 ${quote.net} 元` : '申购费与净额待核实'
 }
 </script>
-<template><div class="entry-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><component :is="expandedFilters ? 'div' : 'details'" v-if="rows.length" class="dca-filters">
-  <summary v-if="!expandedFilters">筛选定投计划</summary>
+<template><div class="entry-toolbar"><h2 v-if="!rows.length && emptyTitle" class="dca-title">{{ emptyTitle }}</h2><div v-if="rows.length" class="dca-filters">
   <div class="read-actions filter-choices" role="group" aria-label="定投频率筛选"><button v-for="[key,name] in frequencies" :key="key" type="button" :data-dca-frequency="key" :aria-pressed="frequency===key" @click="frequency=key!">{{ name }}</button></div>
   <div class="read-actions filter-choices" role="group" aria-label="定投渠道筛选"><button v-for="[key,name] in channels" :key="key" type="button" :data-dca-channel="key" :aria-pressed="purchaseChannel===key" @click="purchaseChannel=key!">{{ name }}</button></div>
-  </component><slot name="actions" /></div>
+  </div><slot name="actions" /></div>
   <p v-if="!filteredRows.length" class="read-empty">暂无符合筛选的定投计划。</p>
   <div v-else class="table-scroll dca-scroll" tabindex="0" aria-label="当前定投计划">
     <table class="dca-table"><thead><tr><th scope="col">基金</th><th scope="col" class="dca-frequency-column">频率</th><th scope="col" class="numeric dca-amount-column">每期金额</th><th scope="col">状态</th></tr></thead>

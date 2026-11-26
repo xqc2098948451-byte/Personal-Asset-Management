@@ -31,7 +31,7 @@ const indexByCode = computed(() => new Map((identities.value.value?.records ?? [
 const indexOptions = computed(() => (identities.value.value?.methods ?? []).filter(row => cnyHoldings.value.some(h => indexByCode.value.get(h.asset_code ?? '') === row.index_code)))
 const pageSize = 10
 const holdingBucket = ref('ALL'), holdingOffset = ref(0)
-const holdingBuckets = [{ value: 'ALL', name: '全部' }, { value: 'sp500', name: '标普500' },
+const holdingBuckets = [{ value: 'ALL', name: '全部类别' }, { value: 'sp500', name: '标普500' },
   { value: 'nasdaq100', name: '纳斯达克100' }, { value: 'china_low_vol_dividend', name: 'A股红利' }]
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
 function rangeDescription(bucket: string) {
@@ -76,9 +76,12 @@ useAutoRefresh(refresh, () => page.busy.value)
     </section>
     <template v-else>
     <section class="common-card" aria-label="股票持仓摘要"><div class="metric-grid four"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
-    <section class="common-card"><div class="entry-toolbar"><div class="read-actions filter-choices" role="group" aria-label="持仓基金类别筛选">
-        <select v-model="holdingBucket" aria-label="基金类别"><option v-for="option in holdingBuckets" :key="option.value" :value="option.value">{{ option.value === 'ALL' ? '全部类别' : option.name }}</option></select>
-<label v-if="holdingBucket === 'china_low_vol_dividend'">跟踪指数 <select v-model="holdingIndex" aria-label="红利持仓跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="item in indexOptions" :key="item.index_code" :value="item.index_code">{{ item.index_name }}</option><option value="UNKNOWN">指数待核验</option></select></label>
+    <section class="common-card"><div class="entry-toolbar"><div class="read-actions filter-choices holding-filters">
+        <div class="holding-category-options" role="group" aria-label="持仓基金类别筛选">
+          <button v-for="option in holdingBuckets" :key="option.value" type="button"
+            :aria-pressed="holdingBucket === option.value" @click="holdingBucket = option.value">{{ option.name }}</button>
+        </div>
+        <label v-if="holdingBucket === 'china_low_vol_dividend'">跟踪指数 <select v-model="holdingIndex" aria-label="红利持仓跟踪指数"><option value="ALL">全部跟踪指数</option><option v-for="item in indexOptions" :key="item.index_code" :value="item.index_code">{{ item.index_name }}</option><option value="UNKNOWN">指数待核验</option></select></label>
       </div><button type="button" class="add-entry" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
       <p v-if="data.holdings.length && !filteredHoldings.length" class="read-empty">该基金类别暂无持仓。</p>
       <HoldingsTable v-else compact hide-classification :rows="visibleHoldings" :purchase-gaps="purchaseGaps" @manage="manual?.manageHolding($event)" />
@@ -106,3 +109,10 @@ useAutoRefresh(refresh, () => page.busy.value)
     <FundPool :transport="client" :context="value ?? undefined" :active="tab === 'pool'" />
   </div>
 </div></template>
+<style scoped>
+.holding-filters { min-width: 0; max-width: 100%; }
+.holding-category-options { display: flex; gap: 4px; max-width: 100%; overflow-x: auto; padding: 2px; }
+.holding-category-options > button { flex: none; white-space: nowrap; }
+.holding-category-options > button:focus-visible { outline-offset: -2px; }
+.holding-filters label, .holding-filters select { min-width: 0; }
+</style>

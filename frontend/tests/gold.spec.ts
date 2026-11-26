@@ -87,6 +87,7 @@ test('gold DCA offers visible filters alongside its add action', async ({ page }
   await expect(add).toBeVisible()
   await expect(add.getByRole('heading', { name: '黄金 · 添加定投', exact: true })).toHaveCount(0)
   await expect(add.getByRole('button', { name: 'Close this dialog' })).toHaveCount(0)
+  await expect(add.getByRole('alert')).toContainText('读取确认资料失败')
   await page.mouse.click(8, 100)
   await expect(add).toHaveCount(0)
   await assertViewport(page, 390)
@@ -112,7 +113,7 @@ test('WU034 error and empty responses provide explicit recovery states', async (
     const gold = clone(wire.assets.gold); gold.data.funds = []; gold.data.dca_plans = []; gold.data.last_confirmation = []
     await route.fulfill({ json: gold })
   })
-  await page.goto('/gold'); await expect(page.getByText('正在读取资料…', { exact: true })).toBeVisible()
+  await page.goto('/gold'); await expect(page.getByText('正在读取资料…', { exact: true }).filter({ visible: true })).toBeVisible()
   await page.screenshot({ path: info.outputPath('gold-loading.png'), fullPage: true })
   await expect(page.getByRole('alert').first()).toBeVisible(); await page.screenshot({ path: info.outputPath('gold-error.png'), fullPage: true })
   mode = 'empty'; await page.getByRole('button', { name: '重试读取', exact: true }).click()

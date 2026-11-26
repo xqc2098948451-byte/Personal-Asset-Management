@@ -13,10 +13,14 @@ function account() {
 }
 const options = (transport: ReturnType<typeof fixtureTransport>) => ({ props: { transport }, global: { stubs: { ManualConfirmationDrawer: true } } })
 const rows = (w: ReturnType<typeof mount>) => w.findAll('.holding-list .holding-row')
+const choices = (w: ReturnType<typeof mount>) => w.get('[aria-label="持仓基金类别筛选"]').findAll('button')
+const choose = (w: ReturnType<typeof mount>, name: string) => choices(w).find(button => button.text() === name)!
 
 describe('equity held-fund bucket filter and ten-row pagination', () => {
   it('keeps the bucket in the filter and exposes only the available row actions', async () => {
     const w = mount(EquityView, options(fixtureTransport())); await flushPromises()
+    expect(choices(w).map(button => button.text())).toEqual(['全部类别', '标普500', '纳斯达克100', 'A股红利'])
+    expect(choose(w, '全部类别').attributes('aria-pressed')).toBe('true')
     expect(w.get('.holding-identity').text()).not.toContain('S&P 500')
     expect(w.findAll('button').some(b => b.text() === '归档')).toBe(false)
     expect(w.get('.holding-row').findAll('button').map(b => b.text())).toEqual(['管理持仓'])
@@ -38,22 +42,20 @@ describe('equity held-fund bucket filter and ten-row pagination', () => {
     const transport = fixtureTransport({ '/api/v1/equity/': account() }), w = mount(EquityView, options(transport)); await flushPromises()
     const before = transport.calls.length
     await w.get('[aria-label="持仓基金分页"]').findAll('button')[1]!.trigger('click')
-    const choices = w.get<HTMLSelectElement>('select[aria-label="基金类别"]')
-    const option = choices.findAll('option').find(item => item.text() === name)!
-    await choices.setValue(option.element.value)
+    await choose(w, name).trigger('click')
     expect(rows(w)).toHaveLength(count as number); expect(rows(w)[0]!.text()).toContain(first as string)
     if (name === '标普500') {
       expect(w.get('[aria-label="持仓基金分页"]').text()).toContain('第 1 页')
     } else {
       expect(w.find('[aria-label="持仓基金分页"]').exists()).toBe(false)
     }
-    expect(choices.element.selectedOptions[0]!.textContent).toBe(name)
+    expect(choices(w).filter(button => button.attributes('aria-pressed') === 'true').map(button => button.text())).toEqual([name])
     expect(transport.calls).toHaveLength(before)
     expect(w.get('[aria-label="基金池指数范围"] button').attributes('aria-pressed')).toBe('true'); w.unmount()
   })
   it('preserves bucket and page on a fresh read and recovers when results shrink', async () => {
     const a = account(), transport = fixtureTransport({ '/api/v1/equity/': a }), w = mount(EquityView, options(transport)); await flushPromises()
-    await w.get('select[aria-label="基金类别"]').setValue('sp500')
+    await choose(w, '标普500').trigger('click')
     await w.get('[aria-label="持仓基金分页"]').findAll('button')[1]!.trigger('click')
     w.getComponent(ManualControls).vm.$emit('saved', 'synthetic-confirmation'); await flushPromises()
     expect(w.get('[aria-label="持仓基金分页"]').text()).toContain('第 2 页')
@@ -66,7 +68,7 @@ describe('equity held-fund bucket filter and ten-row pagination', () => {
   })
   it('distinguishes an empty bucket from an empty account', async () => {
     const w = mount(EquityView, options(fixtureTransport())); await flushPromises()
-    await w.get('select[aria-label="基金类别"]').setValue('nasdaq100')
+    await choose(w, '纳斯达克100').trigger('click')
     expect(w.text()).toContain('该基金类别暂无持仓')
     expect(rows(w)).toHaveLength(0); w.unmount()
   })

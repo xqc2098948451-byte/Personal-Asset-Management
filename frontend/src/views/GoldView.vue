@@ -61,7 +61,7 @@ useAutoRefresh(refresh, () => page.busy.value)
         <div class="entry-toolbar"><button type="button" class="add-entry" @click="manual?.addDca()"><span aria-hidden="true">＋</span> 添加定投</button></div>
         <p class="read-note">可先录入定投计划，列表在取得可用估值后展示。</p>
       </template>
-      <DcaTable v-else editable expanded-filters :purchase-gaps="purchaseGaps" empty-title="定投计划" :rows="data.dca_plans" :holdings="data.funds" @edit="manual?.editDca($event)" @remove="manual?.removeDca($event)" ><template #actions><button type="button" class="add-entry" @click="manual?.addDca()"><span aria-hidden="true">＋</span> 添加定投</button></template></DcaTable>
+      <DcaTable v-else editable :purchase-gaps="purchaseGaps" empty-title="定投计划" :rows="data.dca_plans" :holdings="data.funds" @edit="manual?.editDca($event)" @remove="manual?.removeDca($event)" ><template #actions><button type="button" class="add-entry" @click="manual?.addDca()"><span aria-hidden="true">＋</span> 添加定投</button></template></DcaTable>
     </section>
     <div v-if="riskError && data?.dca_plans.length" role="alert" class="error-message">{{ riskError }} <button type="button" :disabled="riskBusy || page.busy.value" @click="refresh">重试读取</button></div>
     <FundChecks module="gold" section="dca" :view="checkView" @retry="refreshChecks" />
