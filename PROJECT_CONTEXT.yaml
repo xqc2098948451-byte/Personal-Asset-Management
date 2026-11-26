@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 138,
-      "summary": "正式库复用已核验原件，红利 149 个份额均有资料和费率证据。补入标普、纳指、黄金同期期报及基准，补齐 3 个份额的申购费率。纳指三季度仍待 QQQM 官方基准收益。新一轮继续按原窗口复核。",
+      "revision": 139,
+      "summary": "QQQM 官方 NAV 总回报原件已归档，按两端官方汇率折算后，纳指基金池 2026 年三季度 41 个份额均显示收益偏差。20:00 定时轮中断，补录由同日核验的官方原件完成。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -60,6 +60,7 @@
           "docs/evidence/formal-fund-supplement-20261126.json",
           "docs/evidence/formal-dividend-backfill-20261126.json",
           "docs/evidence/formal-fund-archive-reuse-20261126.json",
+          "docs/evidence/formal-qqqm-quarterly-comparison-20261126.json",
           "docs/superpowers/plans/2026-11-26-formal-fund-supplement.md",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
@@ -264,8 +265,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 79,
-      "summary": "金融索引记录计划内产品概要的领取截止，现场回执区分本轮数据库拦截、修复验证与下一轮实际覆盖。",
+      "revision": 80,
+      "summary": "金融索引和回执区分 QQQM 原件取回、人民币基准计算、正式库回读、页面逐页核验和中断的定时轮次。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -501,7 +502,7 @@
       "frontend": "abc38882085a1e39879f3c6a3fca2cbb7db5fee3b72a7e76730bf590e953d22c",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "f5c7c4e5e4e3b2cb54d73567470bb2c66d183d1698de971da91b99a3bafda0f6"
+      "references": "0d4f93aaac899119857ac4b4b93828e40cf0f1f3c094e39b5fb74763efb40cfc"
     }
   }
 }

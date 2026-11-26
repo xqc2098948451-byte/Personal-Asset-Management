@@ -1,0 +1,71 @@
+{
+  "published_at": "2026-11-26T20:05:02.481532+08:00",
+  "verified_at": "2026-11-26T20:07:15.949947+08:00",
+  "acquisition": "REUSED_VERIFIED_SAME_DAY_INVESCO_ORIGINAL_AFTER_INTERRUPTED_SCHEDULE",
+  "original": {
+    "source_url": "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/46138G649/performance/rolling?idType=cusip&variationType=10Y&productType=ETF",
+    "captured_at": "2026-11-26T19:58:36.401147+08:00",
+    "sha256": "57f1856c713e6561089e5f95f668a020896b2523c2b22bc05641cc1686a9d76c",
+    "bytes": 23120,
+    "cusip": "46138G649",
+    "series": "USD_NAV_GROWTH_OF_10000",
+    "provider_effective_date": "2026-10-31",
+    "endpoints": [
+      {
+        "date": "2026-06-30",
+        "value": "25993.988741"
+      },
+      {
+        "date": "2026-09-30",
+        "value": "26130.314205"
+      }
+    ]
+  },
+  "currency_conversion": {
+    "usd_nav_return_pct": "0.524449961714",
+    "cny_nav_return_pct": "-0.59430869090135497511342113377086728626",
+    "fx": [
+      {
+        "date": "2026-06-30",
+        "cny_per_usd": "6.8109"
+      },
+      {
+        "date": "2026-09-30",
+        "cny_per_usd": "6.7351"
+      }
+    ],
+    "fx_source": "SAFE_PUBLISHED_CFETS_REFERENCE_RATES"
+  },
+  "formal_postgresql": {
+    "period": "2026Q3",
+    "index": "NASDAQ100",
+    "comparable_shares": 41,
+    "original_reread_hash_matches": true
+  },
+  "natural_round": {
+    "slot": "2026-11-26T20:00:00+08:00",
+    "status": "FAILED",
+    "reason": "INTERRUPTED",
+    "qqqm_requested_before_interruption": false
+  },
+  "browser": {
+    "server_release": "7f42c652f848f073d765faec7feed3e461e42b60",
+    "path": "/equity",
+    "index": "NASDAQ100",
+    "period": "2026Q3",
+    "page_row_counts": [
+      10,
+      10,
+      10,
+      10,
+      1
+    ],
+    "distinct_shares": 41,
+    "numeric_deviation_cells": 41,
+    "first_page_sample": {
+      "share_code": "000834",
+      "value_pp": "-0.62"
+    }
+  },
+  "scheduler_lease_generation": 17
+}
