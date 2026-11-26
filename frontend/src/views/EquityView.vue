@@ -34,13 +34,16 @@ const holdingBucket = ref('ALL'), holdingOffset = ref(0)
 const holdingBuckets = [{ value: 'ALL', name: '全部类别' }, { value: 'sp500', name: '标普500' },
   { value: 'nasdaq100', name: '纳斯达克100' }, { value: 'china_low_vol_dividend', name: 'A股红利' }]
 const value = computed(() => page.value.value), data = computed(() => value.value?.data)
-function rangeDescription(bucket: string) {
-  const position = intervalPosition(data.value?.bucket_weights[bucket]?.value, data.value?.target_ranges[bucket])
-  if (!position) return '区间偏离待核验'
-  if (position.direction === 'WITHIN') return '处于目标区间内'
-  const direction = position.direction === 'LOW' ? '低于目标下限' : '高于目标上限'
-  return direction + ' ' + percent(position.distance, 2) + ' 个百分点'
-}
+const allocationBands = computed(() => holdingBuckets.slice(1).map(item => {
+  const weight = data.value?.bucket_weights[item.value]?.value
+  const target = data.value?.target_ranges[item.value]
+  const position = intervalPosition(weight, target)
+  const direction = position?.direction ?? 'UNKNOWN'
+  const label = { LOW: '偏低', HIGH: '偏高', WITHIN: '达标', UNKNOWN: '待核验' }[direction]
+  const description = !position ? '区间偏离待核验' : direction === 'WITHIN' ? '处于目标区间内'
+    : (direction === 'LOW' ? '低于目标下限' : '高于目标上限') + ' ' + percent(position.distance, 2) + ' 个百分点'
+  return { ...item, weight, target, direction, label, description }
+}))
 const cnyHoldings = computed(() => (data.value?.holdings ?? []).filter(row => displayFund(row.asset_code)))
 const cnyPlans = computed(() => (data.value?.dca_plans ?? []).filter(row => displayFund(row.fund_code)
   && !data.value?.holdings.some(h => h.holding_id === row.holding_id && !displayFund(h.asset_code))))
@@ -57,13 +60,17 @@ useAutoRefresh(refresh, () => page.busy.value)
   <MarketReferenceCards group="equity" :transport="client" />
   <section v-if="data" class="common-card equity-allocation"><h2>股票分类占比与目标</h2>
 <dl class="allocation-bands">
-    <div v-for="item in holdingBuckets.slice(1)" :key="item.value">
-      <dt>{{ item.name }}</dt><dd :title="rangeDescription(item.value)"><strong>{{ amount(data.bucket_weights[item.value]?.value, 'fraction', 2) }}</strong>
-      <div class="allocation-track" aria-hidden="true">
-        <i v-if="data.target_ranges[item.value]?.lower != null && data.target_ranges[item.value]?.upper != null" :style="{ left: Number(data.target_ranges[item.value]!.lower) * 100 + '%', width: (Number(data.target_ranges[item.value]!.upper) - Number(data.target_ranges[item.value]!.lower)) * 100 + '%' }"></i>
-        <b v-if="data.bucket_weights[item.value]?.value != null" :style="{ left: Number(data.bucket_weights[item.value]!.value) * 100 + '%' }"></b>
+    <div v-for="item in allocationBands" :key="item.value" :data-deviation="item.direction">
+      <dt>{{ item.name }}</dt><dd :title="item.description">
+      <div class="band-reading">
+        <strong>{{ amount(item.weight, 'fraction', 2) }}</strong>
+        <span class="band-status">{{ item.label }}</span>
       </div>
-      <small>目标 {{ data.target_ranges[item.value] ? explain(data.target_ranges[item.value]!, 'fraction') : '未设置' }}</small></dd>
+      <div class="allocation-track" aria-hidden="true">
+        <i v-if="item.target?.lower != null && item.target?.upper != null" :style="{ left: Number(item.target.lower) * 100 + '%', width: (Number(item.target.upper) - Number(item.target.lower)) * 100 + '%' }"></i>
+        <b v-if="item.weight != null" :style="{ left: Number(item.weight) * 100 + '%' }"></b>
+      </div>
+      <small>目标 {{ item.target ? explain(item.target, 'fraction') : '未设置' }}</small></dd>
     </div>
   </dl></section>
   <AssetTabs v-model="tab" :items="tabs" />
@@ -75,7 +82,7 @@ useAutoRefresh(refresh, () => page.busy.value)
       <p class="read-note">持仓列表和指标在取得可用估值后展示。可先录入持仓事实。</p>
     </section>
     <template v-else>
-    <section class="common-card" aria-label="股票持仓摘要"><div class="metric-grid four"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
+    <section class="common-card" aria-label="股票持仓摘要"><div class="metric-grid four"><MetricValue compact label="股票市值" :metric="data.market_value" /><MetricValue compact label="总成本" :metric="data.total_cost" /><MetricValue compact signed label="浮动盈亏" :metric="data.unrealized_pl" /><MetricValue compact signed label="浮动收益率" :metric="data.unrealized_return" :decimals="2" /></div></section>
     <section class="common-card"><div class="entry-toolbar"><div class="read-actions filter-choices holding-filters">
         <div class="holding-category-options" role="group" aria-label="持仓基金类别筛选">
           <button v-for="option in holdingBuckets" :key="option.value" type="button"
@@ -116,3 +123,4 @@ useAutoRefresh(refresh, () => page.busy.value)
 .holding-category-options > button:focus-visible { outline-offset: -2px; }
 .holding-filters label, .holding-filters select { min-width: 0; }
 </style>
+<style src="./investment.css"></style>

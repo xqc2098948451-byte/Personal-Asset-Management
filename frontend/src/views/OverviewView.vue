@@ -3,16 +3,15 @@ import { RouterLink } from 'vue-router'
 import { computed, ref } from 'vue'
 import { useAutoRefresh } from '../features/read/auto-refresh'
 import { api } from '../api/client'
-import OverviewReturns from '../features/overview/OverviewReturns.vue'
 import { createOverviewTrend } from '../features/overview/trend'
 import { showMinor } from '../features/finance/contracts'
 import ChartPanel from '../components/ChartPanel.vue'
 import GoalPathBadge from '../components/GoalPathBadge.vue'
 import SnapshotWarning from '../features/read/SnapshotWarning.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
-import { goalData, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
+import { goalData, metric, overviewData, readEnvelope, sameRun } from '../features/read/contracts'
 import type { Envelope, Finding, Goal } from '../features/read/contracts'
-import { bool, shape } from '../features/read/decode'
+import { bool, invalid, record, shape } from '../features/read/decode'
 import { repaymentCoverage, minorAmount } from '../features/finance/coverage'
 import { amount, explain, fixedDecimal, label, percent, reason } from '../features/read/format'
 import { intervalPosition } from '../features/read/interval'
@@ -48,12 +47,53 @@ const page = useResource(async () => {
 const history = useResource(() => loadMonthly(client, 'all'), { key: 'overview:full-monthly-trend', transport: client })
 const state = computed(() => page.value.value ? { ...page.value.value, monthly: history.value.value ?? { points: [], partial: false }, historyProblem: history.error.value } : null)
 const data = computed(() => state.value?.overview.data)
+const returnSources = [
+  { path: 'bonds', field: 'cost_xirr', key: 'bond_portfolio.cost_xirr', name: '债券成本年化' },
+  { path: 'equity', field: 'unrealized_return', key: 'equity.unrealized_return', name: '股票浮动收益率' },
+  { path: 'gold', field: 'unrealized_return', key: 'gold.unrealized_return', name: '黄金浮动收益率' },
+]
+const returns = useResource(async () => {
+  const overview = page.value.value?.overview
+  if (!overview) return null
+  return Promise.all(returnSources.map(async source => {
+    try {
+      const response = readEnvelope(await client.request(`/api/v1/${source.path}/`), 'asset-read-v1', data => {
+        const raw = record(data)[source.field]
+        if (raw === undefined) return null
+        const value = metric(raw)
+        if (value.metric_key !== source.key || !['fraction', 'DECIMAL_RATE'].includes(value.unit)) return invalid()
+        return value
+      })
+      sameRun(overview, response)
+      const value = response.data
+      return { value: value?.state === 'EVALUATED' ? value.value : null,
+        missing: value ? reason(value.not_evaluated_reason) : '本批次未提供', failed: false }
+    } catch (cause) {
+      return { value: null, missing: problem(cause), failed: true }
+    }
+  }))
+}, { key: () => {
+  const overview = page.value.value?.overview
+  return overview ? `overview:returns:${overview.run_id}:${overview.strategy_version_id}:${overview.data_generation}` : ''
+}, transport: client })
+const returnSummary = computed(() => {
+  const rows = returns.value.value
+  const combinedFunds = rows?.[1]?.value != null && rows?.[2]?.value != null
+  return rows?.map((row, index) => {
+    const name = index === 2 && combinedFunds ? '黄金' : returnSources[index]!.name
+    if (row.value === null) return { name, value: null, suffix: '—（' + row.missing + '）。', tone: '' }
+    const value = percent(row.value, 2)
+    const tone = value === '0.00' ? 'neutral' : value.startsWith('-') ? 'negative' : 'positive'
+    const sign = index > 0 && tone === 'positive' ? '+' : ''
+    return { name, value: sign + value + '%', suffix: index === 1 && combinedFunds ? '，' : '。', tone: 'signed-' + tone }
+  })
+})
 useAutoRefresh(() => Promise.all([page.refresh(), history.refresh()]), () => page.busy.value || history.busy.value)
 const allocations = computed(() => data.value ? [
-  { key: 'equity', name: '股票', color: '#566966', weight: data.value.top_level_weights.equity },
-  { key: 'bond', name: '债券', color: '#8c9b93', weight: data.value.top_level_weights.bond },
-  { key: 'gold', name: '黄金', color: '#b4a691', weight: data.value.top_level_weights.gold },
-  { key: 'cash', name: '现金', color: '#c5c9c0', weight: data.value.top_level_weights.cash },
+  { key: 'equity', name: '股票', color: 'var(--pam-ink)', weight: data.value.top_level_weights.equity },
+  { key: 'bond', name: '债券', color: 'var(--pam-accent)', weight: data.value.top_level_weights.bond },
+  { key: 'gold', name: '黄金', color: 'var(--pam-warning)', weight: data.value.top_level_weights.gold },
+  { key: 'cash', name: '现金', color: 'var(--pam-border)', weight: data.value.top_level_weights.cash },
 ] : [])
 const windowMonths = ref(6)
 const periods = [{ months: 3, label: '近 3 月' }, { months: 6, label: '近 6 月' }, { months: 0, label: '使用以来' }]
@@ -176,16 +216,23 @@ const path = computed(() => {
       </div>
       <section class="attention-card" aria-label="资产与偿债提示">
         <div class="issue-list">
-          <article>
+          <article :data-issue-state="allocation?.status">
             <div class="issue-title"><h3>资产配置</h3><span class="issue-status" :data-state="allocation?.status">{{ issueStatus(allocation) }}</span></div>
             <p>{{ issueDescription(allocation, '资产配置') }}</p>
           </article>
-          <article>
+          <article :data-issue-state="duration?.status">
             <div class="issue-title"><h3>债券久期</h3><span class="issue-status" :data-state="duration?.status">{{ issueStatus(duration) }}</span></div>
             <p>{{ issueDescription(duration, '债券久期') }}</p>
           </article>
-          <OverviewReturns :overview="state.overview" :transport="client" />
-          <article>
+          <article class="overview-returns" aria-labelledby="returns-heading">
+            <h3 id="returns-heading">收益</h3>
+            <p v-if="!returnSummary" role="status">正在读取收益。</p>
+            <p v-else>
+              <template v-for="row in returnSummary" :key="row.name">{{ row.name }} <span v-if="row.value !== null" :class="row.tone">{{ row.value }}</span>{{ row.suffix }}</template>
+              <button v-if="returns.value.value?.some(item => item.failed)" type="button" :disabled="returns.busy.value" @click="returns.refresh">重试读取</button>
+            </p>
+          </article>
+          <article :data-issue-state="repayment.state">
             <div class="issue-title"><h3><RouterLink to="/cash?tab=liabilities">偿债覆盖</RouterLink></h3><span class="issue-status" :data-state="repayment.state">{{ repayment.status }}</span></div>
             <p>{{ repayment.text }}</p>
           </article>
@@ -221,3 +268,4 @@ const path = computed(() => {
 </template>
 
 <style scoped src="../features/overview/overview.css"></style>
+<style scoped src="./overview.css"></style>

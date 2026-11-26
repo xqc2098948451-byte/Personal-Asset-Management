@@ -239,7 +239,7 @@ test('WU035 real drawer previews cash old/new and requires high-impact confirmat
   await expect(page.getByRole('img', { name: /现金月度历史/ })).toBeVisible()
   const history = page.getByLabel('现金逐月余额', { exact: true })
   const historyBefore = await history.textContent()
-  await page.getByRole('region', { name: '现金账户' }).getByRole('row').filter({ hasText: '1,000.00' }).getByRole('button').click()
+  await page.getByRole('region', { name: '现金账户' }).getByRole('row').filter({ hasText: '1,000.00' }).locator('[data-cash-edit]').click()
   await page.getByLabel('现金金额（元）', { exact: true }).fill('1200'); await page.getByLabel('计划用途', { exact: true }).selectOption('gold')
   await page.getByRole('button', { name: '预览变更', exact: true }).click(); await page.getByRole('button', { name: '确认保存', exact: true }).click()
   await expect(page.getByRole('button', { name: '我已核对，确认此修改', exact: true })).toBeVisible(); expect(commits).toBe(0)

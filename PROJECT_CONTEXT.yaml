@@ -164,8 +164,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 129,
-      "summary": "管理员监控首屏直出四项服务、TLS 倒计时、主机水位与业务汇总，重排采集筛选和备份基线；账号页支持状态卡快捷筛选与生命周期展示。",
+      "revision": 130,
+      "summary": "管理员监控首屏直出四项服务、TLS 倒计时、主机水位与业务汇总，账号页支持状态筛选。投资者五页统一报刊式视觉：总览配置与提示采用语义色，股票子类显示区间状态，黄金单只持仓也显示四项摘要，债券整理市场指标与回款缺项，现金账户增加行内修改入口。金融公式与接口沿用现行口径。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -179,6 +179,7 @@
         "frontend/src/router/index.ts",
         "frontend/src/router/router.spec.ts",
         "frontend/src/views/",
+        "frontend/tests/fund-holding-display.spec.ts",
         "frontend/src/features/",
         "backend/pam/api/runtime_observation.py",
         "backend/pam/api/fund_collection_monitor.py",
@@ -486,10 +487,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "1093a00378261ee4c07c4c2682c8ec2e029bece1e46ce3d0fee17070334c7c58",
-      "frontend": "76a7e71c0f5ca6c27c18bb2ebcace085dc4fdd98fb0bbf47dd38e9b796e8de7f",
+      "frontend": "8d4bd63bf15ce078b094d3a650ec47863c5c2b8da5542b30c4cfefafebd0337d",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "84b8c0fc9fbfe88e328084a8997516298c11813e1c4f2d95f95e52e32d19658b"
+      "references": "55b24f776cfca30288ab400d6f7bf58272bf33e5b7ad417e9dd26dcaef01b04c"
     }
   }
 }

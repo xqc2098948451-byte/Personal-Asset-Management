@@ -8,10 +8,14 @@
 .cash-metrics dd { margin: 3px 0 0; font: 22px/1.3 Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .cash-metrics small { font: 12px/1.4 var(--pam-font); }
 .cash-page :deep(.asset-tabs) { vertical-align: top; }
+.cash-page :deep(.asset-tabs), .cash-page :deep(.asset-tabs > button), .cash-page button { border-radius: 0; }
 .cash-section { min-width: 0; padding-block: 17px 20px; border-top: 1px solid var(--pam-border); }
 .cash-bar,.cash-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .cash-bar { justify-content: space-between; margin-bottom: 9px; }
 .cash-actions button,.expense-section > :deep(button) { background: var(--pam-inset); color: var(--pam-link); border: 1px solid var(--pam-accent-border); border-radius: var(--pam-control-radius); padding: 5px 9px; min-height: 34px; font-size: 12px; }
+.cash-actions [data-cash-add] { background: var(--pam-sage); border-color: var(--pam-sage); color: var(--pam-surface); font-weight: 600; }
+.cash-row-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.cash-row-edit { color: var(--pam-link); min-height: 30px; padding: 3px 8px; font-size: 12px; white-space: nowrap; }
 .cash-section table { width: 100%; min-width: 0; border-collapse: collapse; }
 .cash-section :is(th,td) { padding: 10px 9px; vertical-align: middle; }
 .cash-section th { color: var(--pam-ink); }
@@ -29,6 +33,9 @@
 .cash-extra { padding: 14px 0; border: 0; border-top: 1px solid var(--pam-border); border-radius: 0; background: transparent; box-shadow: none; }
 .cash-extra h2 { margin: 0 0 10px; }
 .cash-extra > summary { cursor: pointer; }
+.cash-caption { margin: 5px 0 9px; color: var(--pam-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.cash-caption summary { color: var(--pam-link); cursor: pointer; }
+.cash-caption p { margin: 4px 0 0; }
 @media(max-width:650px) {
   .cash-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 8px; }
   .cash-metrics > div + div { padding-left: 7px; }

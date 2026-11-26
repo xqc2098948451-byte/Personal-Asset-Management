@@ -13,6 +13,8 @@ const options = (transport: ReadTransport = fixtureTransport()) => ({ props: { t
 describe('WU034 current gold fund facts', () => {
   it('retains gold holding metrics and their missing states without displaying unit NAV', async () => {
     const transport = fixtureTransport(), w = mount(GoldView, options(transport)); await flushPromises()
+    expect(w.get('[aria-label="黄金持仓摘要"]').findAll('.metric-label').map(node => node.text()))
+      .toEqual(['黄金市值', '总成本', '浮动盈亏', '浮动收益率'])
     const table = w.get('[aria-label="基金持仓明细"]')
     for (const text of ['GOLD-HELD', '份额', '总成本', '当前市值', '浮动盈亏', '浮动收益率']) expect(table.text()).toContain(text)
     expect(table.text()).not.toContain('单位净值')

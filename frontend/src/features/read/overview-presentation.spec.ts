@@ -84,6 +84,7 @@ describe('overview attention and compact presentation', () => {
     const returns = w.get('[aria-labelledby="returns-heading"]').text()
     expect(returns).toContain('1.84%')
     expect(returns).toContain('-2.36%')
+    expect(w.get('[aria-labelledby="returns-heading"] .signed-negative').text()).toBe('-2.36%')
     expect(returns).not.toContain('4.69%')
     expect(returns).toContain('批次或策略不一致')
     w.unmount()

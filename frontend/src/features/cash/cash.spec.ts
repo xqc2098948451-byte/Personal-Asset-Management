@@ -148,6 +148,10 @@ describe('WU035 monthly cash facts', () => {
     expect(controls.getComponent({ name: 'ManualConfirmationDrawer' }).props('initialAction')).toEqual({ kind: 'holding-add' })
     await w.get('[data-cash-edit]').trigger('click')
     expect(controls.getComponent({ name: 'ManualConfirmationDrawer' }).props('initialAction')).toEqual({ kind: 'holding-edit', holdingId: wire.assets.cash.data.categories[0]!.position_id })
+    const action = w.get('[aria-label="现金分类与存放明细"] tbody tr:nth-child(2) td:last-child button')
+    expect(action.text()).toBe('修改')
+    await action.trigger('click')
+    expect(controls.getComponent({ name: 'ManualConfirmationDrawer' }).props('initialAction')).toEqual({ kind: 'holding-edit', holdingId: wire.assets.cash.data.categories[1]!.position_id })
     const before = transport.calls.filter(call => call.path === '/api/v1/cash/').length
     controls.vm.$emit('saved', 'synthetic-confirmation'); await flushPromises()
     expect(transport.calls.filter(call => call.path === '/api/v1/cash/')).toHaveLength(before + 1)

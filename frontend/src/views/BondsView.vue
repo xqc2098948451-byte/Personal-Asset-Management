@@ -83,13 +83,23 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <div v-show="tab==='holdings'" role="tabpanel" aria-label="持仓">
   <section class="common-card">
    <div class="metrics-four"><MetricValue compact label="债券市值" :metric="data.market_value"/><MetricValue compact label="持仓面额" :metric="data.face_amount"/><MetricValue compact label="总成本" :metric="data.total_cost"/><MetricValue compact label="成本年化 XIRR" :metric="data.cost_xirr"/></div>
-   <div class="bond-market-summary"><div><MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/><small data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
-     五类债券加权基准 YTM {{ amount(data.weighted_benchmark.value,'fraction',2) }}
-     <template v-if="data.weighted_benchmark.as_of_date"> · <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time></template>
-     <template v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')"> · 来源：五类收盘收益率曲线</template>
-     <template v-if="data.weighted_benchmark.value === null"> · {{ reason(data.weighted_benchmark.not_evaluated_reason) }}</template>
-     <template v-else-if="data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason"> · {{ reason(data.weighted_benchmark.data_status_reason) }}</template>
-   </small></div><div><MetricValue compact label="修正久期" :metric="data.modified_duration"/><small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template></small></div><MetricValue compact label="组合 DV01" :metric="data.dv01"/></div>
+   <div class="bond-market-summary">
+     <div>
+       <MetricValue compact label="市场组合 YTM" :metric="data.portfolio_ytm"/>
+       <small data-reference="weighted-benchmark" :data-reference-reason="data.weighted_benchmark.not_evaluated_reason ?? data.weighted_benchmark.data_status_reason">
+         五类债券加权基准 YTM {{ amount(data.weighted_benchmark.value,'fraction',2) }}
+         <template v-if="data.weighted_benchmark.as_of_date"> · <time :datetime="data.weighted_benchmark.as_of_date">{{ data.weighted_benchmark.as_of_date }}</time></template>
+         <span v-if="data.weighted_benchmark.provenance.some(ref => ref.entity_type === 'yield_benchmark_observation')" class="benchmark-source">来源：五类收盘收益率曲线</span>
+         <template v-if="data.weighted_benchmark.value === null"> · {{ reason(data.weighted_benchmark.not_evaluated_reason) }}</template>
+         <template v-else-if="data.weighted_benchmark.data_status === 'STALE' && data.weighted_benchmark.data_status_reason"> · {{ reason(data.weighted_benchmark.data_status_reason) }}</template>
+       </small>
+     </div>
+     <div>
+       <MetricValue compact label="修正久期" :metric="data.modified_duration"/>
+       <small data-reference="duration-target" :data-reference-reason="data.duration_target.not_evaluated_reason">目标久期 {{ amount(data.duration_target.value,'years',2) }}<template v-if="data.duration_target.value === null"> · {{ reason(data.duration_target.not_evaluated_reason) }}</template></small>
+     </div>
+     <MetricValue compact label="组合 DV01" :metric="data.dv01"/>
+   </div>
   </section>
   <section class="common-card bond-composition">
     <section class="analysis-box">
@@ -106,7 +116,11 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
       <dl v-if="data.presentation?.positions.length" class="risk-breakdown">
         <div v-for="row in data.presentation.positions" :key="row.holding_id">
           <dt><span>{{ row.code }}</span><span>{{ amount(row.risk_share.value, 'fraction', 2) }}</span></dt>
-          <dd>久期贡献 {{ amount(row.duration_contribution.value, 'years', 2) }} · DV01 {{ row.dv01.value === null ? '—' : fixedDecimal(row.dv01.value, 2) }} 元 / bp
+          <dd>
+            <div class="risk-metrics">
+              <span>久期贡献 {{ amount(row.duration_contribution.value, 'years', 2) }}</span>
+              <span>DV01 {{ row.dv01.value === null ? '—' : fixedDecimal(row.dv01.value, 2) }} 元 / bp</span>
+            </div>
             <progress v-if="row.risk_share.value !== null && Number(row.risk_share.value) >= 0 && Number(row.risk_share.value) <= 1"
               max="100" :value="Number(row.risk_share.value) * 100" :aria-label="row.code + ' 风险占比'"></progress>
           </dd>
@@ -128,7 +142,7 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
       <table><thead><tr><th scope="col">债券</th><th scope="col">回款类型</th><th scope="col" class="numeric">预计金额（元）</th></tr></thead>
         <tbody><tr v-for="(row,index) in selectedGroup.rows" :key="index"><th scope="row">{{ row.instrument_code }}</th>
           <!-- The published schedule aggregates every payment on a date without a coupon/principal breakdown. -->
-          <td>未提供</td><td class="numeric">{{ row.amount.value === null ? '未提供' : fixedDecimal(row.amount.value, 2) }}</td></tr></tbody>
+          <td><span class="visually-hidden">未提供</span><span class="missing-payment-type" aria-hidden="true"></span></td><td class="numeric">{{ row.amount.value === null ? '未提供' : fixedDecimal(row.amount.value, 2) }}</td></tr></tbody>
       </table>
     </div>
   </div><p v-if="data.flows && !groups.length && !flow.busy.value && !data.flowProblem" class="read-empty">当前批次没有未来现金流计划。</p>
@@ -138,3 +152,4 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <div v-show="tab==='trial'" role="tabpanel" aria-label="组合试算"><BondPortfolioTrial :transport="client" :active="tab === 'trial'"/></div>
 
 </div></template>
+<style src="./investment.css"></style>

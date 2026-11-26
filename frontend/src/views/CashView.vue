@@ -112,7 +112,10 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
             <tr v-for="row in accounts" :key="row.position_id ?? row.holding_id">
               <th scope="row"><button class="account-edit" data-cash-edit type="button" :aria-label="'修改 ' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)">{{ row.storage_label || '未提供' }}</button></th>
               <td class="numeric">{{ cashNumber(row.amount) }}</td>
-              <td><button v-if="isExactZero(row.amount)" type="button" class="account-edit" :aria-label="'删除 ' + (row.storage_label || '现金账户')" @click="manual?.archive(row.position_id ?? row.holding_id)">删除</button></td>
+              <td><div class="cash-row-actions">
+                <button type="button" class="cash-row-edit" :aria-label="'修改账户，' + (row.storage_label || '现金明细')" @click="manual?.editHolding(row.position_id ?? row.holding_id)">修改</button>
+                <button v-if="isExactZero(row.amount)" type="button" class="account-edit" :aria-label="'删除 ' + (row.storage_label || '现金账户')" @click="manual?.archive(row.position_id ?? row.holding_id)">删除</button>
+              </div></td>
             </tr>
           </tbody></table>
         </div>
@@ -138,24 +141,27 @@ const manual = ref<InstanceType<typeof ManualControls> | null>(null)
       </section>
       <template v-if="value && data">
         <section class="cash-extra" aria-labelledby="cash-balance-basis"><h2 id="cash-balance-basis">余额依据与生活费覆盖</h2>
-          <p>账户金额为最近录入或校对的快照。</p>
-          <p v-if="budget">账本余额 {{ minor(budget.balance_minor) }} 元 − 未付固定支出 {{ minor(budget.remaining_fixed_minor) }} 元 − 剩余定投 {{ minor(budget.remaining_dca_minor) }} 元 = 可用现金 {{ minor(budget.available_minor) }} 元。</p>
+          <p class="cash-caption">账户金额为最近录入或校对的快照。</p>
           <MetricValue compact label="生活费覆盖月数" :metric="data.living_expense_coverage" />
+          <details v-if="budget" class="cash-caption">
+            <summary>可用现金计算明细</summary>
+            <p>账本余额 {{ minor(budget.balance_minor) }} 元 − 未付固定支出 {{ minor(budget.remaining_fixed_minor) }} 元 − 剩余定投 {{ minor(budget.remaining_dca_minor) }} 元 = 可用现金 {{ minor(budget.available_minor) }} 元。</p>
+          </details>
           <p v-if="cashBasis?.mismatch" class="read-notice" role="status" data-cash-basis>账本余额与账户快照合计（{{ amount(cashBasis.accountTotal, 'CNY', 2) }}）不同。请在“余额校对”中逐项核对存放位置。</p>
-          <p v-if="!flow || flow.state === 'UNSET'" class="read-note">尚未校对现金基准。请按存放位置确认全部可用现金；工资到账状态不按计划日期推断。</p>
+          <p v-if="!flow || flow.state === 'UNSET'" class="cash-caption">尚未校对现金基准。请逐账户核对余额和工资到账状态。</p>
         </section>
         <details class="cash-extra" :open="investmentOpen" @toggle="investmentOpen=($event.currentTarget as HTMLDetailsElement).open"><summary>定投核验</summary>
           <MetricValue v-if="flow" compact label="模拟投资在途" :metric="flow.pending_investment" />
           <CashflowForm :transport="client" @saved="page.refresh" /><InvestmentHistory :transport="client" />
         </details>
-    <section class="cash-extra common-card" aria-labelledby="cash-monthly-trend"><h2 id="cash-monthly-trend">月度余额与收支趋势</h2><p class="read-note">按已保存的月度快照展示；不使用当前余额回填历史。</p>
+    <section class="cash-extra common-card" aria-labelledby="cash-monthly-trend"><h2 id="cash-monthly-trend">月度余额与收支趋势</h2><p class="cash-caption">数据来自已保存的月度快照，缺失月份留空。</p>
       <ResourceFeedback :busy="history.busy.value" :error="history.error.value?'历史暂不可用 · '+history.error.value:''" :has-value="!!history.value.value" :received-at="history.receivedAt.value" @retry="history.refresh" />
       <p v-if="!history.busy.value && !history.error.value && !value.monthly.points.length" class="read-empty">尚无月度原始快照。</p>
       <template v-if="value.monthly.points.length"><ChartPanel :chart="trend" /><p v-if="value.monthly.partial" role="status" class="read-notice">历史部分可用，缺少原件的月份保留空段。</p>
         <div class="table-scroll" tabindex="0" aria-label="现金逐月余额"><table><thead><tr><th>月份</th><th>余额</th><th>收入</th><th>支出</th></tr></thead><tbody>
           <tr v-for="row in historicPoints" :key="row.period"><th scope="row">{{ row.period }}</th><td v-for="item in series" :key="item.key" class="numeric">{{ amount(row.values[item.key], 'CNY', 2) }}</td></tr>
         </tbody></table></div>
-        <p class="read-note">新口径只展示已发布的现金收支指标；旧月份未记录的收支保持空缺，原始月度快照保持不变。</p>
+        <p class="cash-caption">收支取已发布指标，旧月份未记录的收支留空。</p>
       </template>
     </section>
       </template>

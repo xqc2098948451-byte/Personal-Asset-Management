@@ -22,6 +22,7 @@ describe('fund pool presentation and centralized risk', () => {
     expect(rows.map(row => row.attributes('title'))).toEqual([
       '处于目标区间内', '低于目标下限 14.05 个百分点', '高于目标上限 12.00 个百分点',
     ])
+    expect(rows.map(row => row.get('.band-status').text())).toEqual(['达标', '偏低', '偏高'])
     w.unmount()
   })
   it('switches horizontal index buttons, preserves filters and shows confirmed names without valuation binding columns', async () => {

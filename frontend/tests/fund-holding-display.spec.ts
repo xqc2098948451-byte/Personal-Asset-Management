@@ -23,8 +23,8 @@ for (const [route, code, name] of [
     const returns = holdings.getByText('浮动收益率', { exact: true }).first().locator('..').locator('dd')
     await expect(returns).toHaveText('-3.83 %')
     const summary = page.locator('.metric-value').filter({ has: page.getByText('浮动收益率', { exact: true }) })
-    if (route === 'equity') await expect(summary.locator('[data-metric-value]')).toHaveText('4.06')
-    else await expect(summary).toHaveCount(0)
+    await expect(summary.locator('[data-metric-value]')).toHaveText('4.06')
+    await expect(summary.locator('[data-metric-value]')).toHaveCSS('color', 'rgb(0, 105, 103)')
     for (const width of [1440, 390]) {
       await assertViewport(page, width)
       await identity.scrollIntoViewIfNeeded()
