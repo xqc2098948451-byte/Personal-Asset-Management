@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 134,
-      "summary": "正式补采已开始写入基金产品概要和黄金费率。基金池首次发布的保护引用兼容 PostgreSQL 原生 UUID 与 SQLite 归档回放，沿用原守卫。",
+      "revision": 135,
+      "summary": "正式基金池已发布 79 份额档案。首轮写入 25 份产品概要、43 条黄金费率、18 条红利费率，并复核中国货币网日历。后续最新基础资料及收益对比待对应时段。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -499,7 +499,7 @@
       "frontend": "5cf42dafd32b4ec7a6801ae14fe3a61b16054680b3f186bb2c97361df6ba89b9",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "1e93143cffb5fec754fdf02bf3f631d125339959b4347c589175aac7629106ff"
+      "references": "d1a397bfb66932358c27a8257be7b6baa7c6988207e64962d25a5b5f93cb3a99"
     }
   }
 }

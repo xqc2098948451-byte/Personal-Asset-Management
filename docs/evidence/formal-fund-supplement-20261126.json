@@ -17,16 +17,33 @@
   "all_requested_work_lanes_armed": true,
   "monitor_slots_read_back": true,
   "directed_tests_passed": 19,
-  "external_collection_result": "RUNNING_WITH_PARTIAL_OUTPUT",
+  "external_collection_result": "PARTIAL_OUTPUT_WITH_LATER_WINDOWS_ARMED",
   "first_round_readback": {
-    "at": "2026-11-26T18:05:51+08:00",
-    "product_summary_snapshots": 8,
-    "gold_fee_revisions": 21,
-    "formal_fund_universe_current": 0
+    "at": "2026-11-26T18:18:26+08:00",
+    "product_summary_snapshots": 25,
+    "product_summary_job_status": "FAILED",
+    "product_summary_job_error": "JOB_ERROR",
+    "gold_fee_revisions": 43,
+    "gold_fee_job_status": "SUCCEEDED",
+    "dividend_fee_revisions": 18,
+    "dividend_fee_job_status": "SUCCEEDED",
+    "calendar_run_status": "SUCCEEDED",
+    "new_chinamoney_calendar_documents": 3,
+    "new_calendar_revisions": 0,
+    "formal_fund_universe_current": 1,
+    "repair_scheduler_generation": 14
   },
   "fund_universe_initial_publication": {
     "guard": "INCOMPLETE_UNIVERSE_PUBLICATION",
     "cause": "NATIVE_POSTGRESQL_UUID_REFERENCE_SPELLING",
-    "repair": "DUAL_ALIAS_GROUPS_FOR_NATIVE_GUARD_AND_SQLITE_ARCHIVE_REPLAY"
-  }
+    "repair": "DUAL_ALIAS_GROUPS_FOR_NATIVE_GUARD_AND_SQLITE_ARCHIVE_REPLAY",
+    "repair_release": "8882af6de3081c89079a202f3c082c04f8e37c4e",
+    "repair_release_verified_at": "2026-11-26T18:17:57+08:00",
+    "archive_accepted_source_date": "2026-10-18",
+    "archive_publication_at": "2026-11-26T18:16:45+08:00",
+    "fund_shares": 79,
+    "parent_funds": 23,
+    "verified_artifacts": 145
+  },
+  "fresh_fund_metadata_and_return_comparisons": "AWAITING_SCHEDULED_WINDOWS"
 }
