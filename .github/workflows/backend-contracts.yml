@@ -34,6 +34,8 @@ jobs:
       - name: Install hash-locked runtime, PostgreSQL driver and tests
         run: python -m pip install --require-hashes -r backend/requirements-test.lock
       - run: python -m pip check
+      - name: Ensure runner temporary storage meets 10 GiB backup test headroom
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc && df -h /
       - name: Verify valuation publication, write commands, personal backup and PostgreSQL binding
         working-directory: backend
         run: >-
