@@ -132,13 +132,57 @@
 .investment-page .flow-dates button[aria-pressed=true]::before { background: var(--pam-accent); border-color: var(--pam-accent); outline: 3px solid var(--pam-inset); }
 .investment-page .flow-dates button:focus-visible { outline-offset: -2px; }
 .investment-page .flow-timeline .table-scroll table { min-width: 0; }
-@media (max-width: 800px) {
-  .investment-page .bond-composition { grid-template-columns: minmax(0, 1fr); }
-  .investment-page .analysis-box + .analysis-box { border-left: 0; border-top: 1px solid var(--pam-border); padding: 14px 0 0; }
+.read-page.investment-page button.add-entry {
+  border-color: var(--pam-sage);
+  border-radius: 0;
+  background: var(--pam-sage);
+  color: var(--pam-surface);
+}
+.investment-page .band-reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 3px 0 10px;
+}
+.investment-page .band-reading strong { margin: 0; font-variant-numeric: tabular-nums; }
+.investment-page .band-status { color: var(--band-color, var(--pam-muted)); font-size: 12px; font-weight: 650; }
+.investment-page .allocation-bands [data-deviation="LOW"] { --band-color: var(--pam-warning); }
+.investment-page .allocation-bands [data-deviation="HIGH"] { --band-color: var(--pam-danger); }
+.investment-page .allocation-bands [data-deviation="WITHIN"] { --band-color: var(--pam-success); }
+.investment-page .allocation-track b { background: var(--band-color, var(--pam-ink)); }
+.read-page.investment-page .bond-market-summary {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  align-items: start;
+  gap: 14px 20px;
+  font-variant-numeric: tabular-nums;
+}
+.bond-market-summary .benchmark-source { display: block; }
+.read-page.investment-page .bond-composition {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  column-gap: 24px;
+  row-gap: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.investment-page .maturity-stack { height: 10px; margin-block: 12px 8px; }
+.investment-page .maturity-labels { gap: 0; }
+.investment-page .maturity-labels > div { padding-block: 6px; border-top: 1px solid var(--pam-border); }
+.investment-page .risk-breakdown { margin-top: 10px; }
+.investment-page .risk-breakdown dt { align-items: baseline; overflow-wrap: anywhere; }
+.investment-page .risk-breakdown dt > :last-child { flex-shrink: 0; }
+.investment-page .risk-metrics { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+.investment-page .missing-payment-type::before { content: "—"; color: var(--pam-muted); }
+@media (max-width: 980px) {
+  .read-page.investment-page .bond-composition { grid-template-columns: minmax(0, 1fr); }
+  .investment-page .bond-composition .analysis-box + .analysis-box {
+    border-left: 0;
+    border-top: 1px solid var(--pam-border);
+    padding: 14px 0 0;
+  }
 }
 @media (max-width: 650px) {
   .investment-date { margin-bottom: 12px; }
-  .investment-page .metrics-four, .investment-page .metric-grid.four, .investment-page .bond-market-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .investment-page .metrics-four, .investment-page .metric-grid.four, .read-page.investment-page .bond-market-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
   .investment-page .metric-value strong { font-size: 18px; }
   .investment-page .allocation-bands { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .investment-page .allocation-bands > div + div { border: 0; border-top: 1px solid var(--pam-border); padding-left: 0; }

@@ -487,7 +487,7 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "1093a00378261ee4c07c4c2682c8ec2e029bece1e46ce3d0fee17070334c7c58",
-      "frontend": "8d4bd63bf15ce078b094d3a650ec47863c5c2b8da5542b30c4cfefafebd0337d",
+      "frontend": "5c101d604b1add34b543fb07e0b14b7fe0f75ece59657ee43c192dc6a033da26",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
       "references": "55b24f776cfca30288ab400d6f7bf58272bf33e5b7ad417e9dd26dcaef01b04c"

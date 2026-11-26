@@ -152,4 +152,3 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
  <div v-show="tab==='trial'" role="tabpanel" aria-label="组合试算"><BondPortfolioTrial :transport="client" :active="tab === 'trial'"/></div>
 
 </div></template>
-<style src="./investment.css"></style>

@@ -123,4 +123,3 @@ useAutoRefresh(refresh, () => page.busy.value)
 .holding-category-options > button:focus-visible { outline-offset: -2px; }
 .holding-filters label, .holding-filters select { min-width: 0; }
 </style>
-<style src="./investment.css"></style>

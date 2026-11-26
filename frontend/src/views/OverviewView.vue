@@ -268,4 +268,3 @@ const path = computed(() => {
 </template>
 
 <style scoped src="../features/overview/overview.css"></style>
-<style scoped src="./overview.css"></style>
