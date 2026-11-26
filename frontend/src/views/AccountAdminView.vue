@@ -37,6 +37,11 @@ const safeAction = ref<HTMLButtonElement | null>(null)
 const copyStatus = ref('')
 let disposed = false
 const hasFilters = computed(() => Boolean(filters.value.query || filters.value.status))
+const accountCounts = computed(() => {
+  const counts = { ACTIVE: 0, PENDING: 0, DISABLED: 0 }
+  for (const account of accounts.value) counts[account.status]++
+  return counts
+})
 const activationLink = computed(() => invite.value
   ? new URL(`/activate#token=${invite.value.token}`, window.location.origin).href : '')
 
@@ -116,6 +121,11 @@ function searchAccounts() {
   void loadAccounts(null, { ...draftFilters.value, query })
 }
 
+function resetFilters() {
+  draftFilters.value = { ...defaultFilters }
+  void loadAccounts(null, defaultFilters)
+}
+
 async function showInvitation(issue: () => Promise<AccountInvitation>) {
   const result = await issue()
   if (disposed) return
@@ -181,18 +191,33 @@ onBeforeUnmount(() => { disposed = true; invite.value = null })
   <div class="account-admin">
     <header class="page-heading">
       <h1>账号管理</h1>
-      <button type="button" class="action-primary" aria-haspopup="dialog" :disabled="busy" @click="showDialog(null)">开通账号</button>
     </header>
+    <section v-if="loaded" class="account-summary" aria-labelledby="account-summary-title">
+      <h2 id="account-summary-title">已载入账号</h2>
+      <dl class="stat-tiles">
+        <div><dt class="stat-label">总数</dt><dd class="stat-value">{{ accounts.length }}</dd></div>
+        <div><dt class="stat-label">{{ labels.ACTIVE }}</dt><dd class="stat-value">{{ accountCounts.ACTIVE }}</dd></div>
+        <div><dt class="stat-label">{{ labels.PENDING }}</dt><dd class="stat-value">{{ accountCounts.PENDING }}</dd></div>
+        <div><dt class="stat-label">{{ labels.DISABLED }}</dt><dd class="stat-value">{{ accountCounts.DISABLED }}</dd></div>
+      </dl>
+    </section>
     <section class="account-list" aria-label="投资账号列表">
       <form class="list-tools" aria-label="筛选投资账号" @submit.prevent="searchAccounts">
-        <input ref="accountSearch" v-model="draftFilters.query" type="search" aria-label="搜索用户名" placeholder="搜索用户名"
-          maxlength="150" autocomplete="off" :disabled="busy" />
-        <select v-model="draftFilters.status" aria-label="账号状态" :disabled="busy">
-          <option value="">全部状态</option>
-          <option v-for="(label, status) in labels" :key="status" :value="status">{{ label }}</option>
-        </select>
-        <button type="submit" :disabled="busy">查询</button>
-        <button type="button" :disabled="busy" @click="loadAccounts()">刷新列表</button>
+        <div class="list-filters">
+          <input ref="accountSearch" v-model="draftFilters.query" type="search" aria-label="搜索用户名" placeholder="搜索用户名"
+            maxlength="150" autocomplete="off" :disabled="busy" />
+          <button type="submit" :disabled="busy">查询</button>
+          <select v-model="draftFilters.status" aria-label="账号状态" :disabled="busy">
+            <option value="">全部状态</option>
+            <option v-for="(label, status) in labels" :key="status" :value="status">{{ label }}</option>
+          </select>
+          <button type="button" :disabled="busy || !(hasFilters || draftFilters.query || draftFilters.status)"
+            @click="resetFilters">重置</button>
+        </div>
+        <div class="list-actions">
+          <button type="button" :disabled="busy" @click="loadAccounts()">刷新列表</button>
+          <button type="button" class="action-primary" aria-haspopup="dialog" :disabled="busy" @click="showDialog(null)">开通账号</button>
+        </div>
       </form>
       <p v-if="listError" role="alert" class="error-message">{{ listError }}</p>
       <p v-if="notice" role="status" class="status-note">{{ notice }}</p>
@@ -268,21 +293,25 @@ onBeforeUnmount(() => { disposed = true; invite.value = null })
 </template>
 
 <style scoped>
-.account-admin { display: grid; gap: 20px; width: min(100%, 960px); }
+.account-admin { display: grid; gap: 20px; width: 100%; min-width: 0; }
 h1, h2, p { margin: 0; }
 h1 { font-size: 24px; }
 h2 { font-size: 18px; overflow-wrap: anywhere; }
-.page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-  padding-bottom: 16px; border-bottom: 1px solid var(--pam-border); }
+.account-summary h2 { margin-bottom: 8px; font-size: 13px; color: var(--pam-muted); }
+.account-summary .stat-value { font: 650 25px/1.2 var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
 .account-list, .open-account { display: grid; gap: 12px; }
-.list-tools { display: grid; grid-template-columns: minmax(0, 320px) max-content max-content 1fr; gap: 8px; }
-.list-tools button:last-child { justify-self: end; }
+.list-tools, .list-filters, .list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.list-tools { justify-content: space-between; column-gap: 16px; }
+.list-filters { flex: 1 1 390px; min-width: 0; }
+.list-actions { justify-content: flex-end; margin-left: auto; }
 .actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
 input, select { width: 100%; min-width: 0; min-height: 38px; padding: 8px 10px; color: inherit; background: var(--pam-surface);
   border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); font: inherit; }
-.action-primary { background: var(--pam-accent); border-color: var(--pam-accent); color: white; }
-.action-primary:hover:not(:disabled) { background: var(--pam-link); color: white; }
+.list-tools :is(input, select, button) { height: 32px; min-height: 32px; padding: 4px 8px; font-size: 12px; }
+.list-filters input { flex: 1 1 125px; min-width: 100px; max-width: 320px; }
+.list-filters select { width: auto; }
+.list-tools .action-primary:hover:not(:disabled) { background: var(--pam-ink); border-color: var(--pam-ink); }
 .danger-action, .danger-action:hover:not(:disabled) { color: var(--pam-danger); border-color: var(--pam-danger-border); }
 .danger-action:hover:not(:disabled) { background: var(--pam-danger-soft); }
 table { margin: 0; width: 100%; }
@@ -294,15 +323,15 @@ tbody th { font-weight: 600; overflow-wrap: anywhere; }
 .status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }
 .load-more { justify-self: start; }
 dialog { width: min(460px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(16px, 4vw, 24px);
-  color: var(--pam-text); background: var(--pam-surface); border: 1px solid var(--pam-border);
-  border-radius: var(--pam-radius); box-shadow: var(--pam-shadow); }
+  color: var(--pam-text); background: var(--pam-surface); border: 1px solid var(--pam-border-soft);
+  border-top: 3px solid var(--pam-sage); border-radius: var(--pam-radius); box-shadow: var(--pam-dialog-shadow); }
 dialog[open] { display: grid; gap: 14px; }
-dialog::backdrop { background: rgb(24 29 27 / 38%); }
+dialog::backdrop { background: var(--pam-backdrop); }
 dialog > .status-badge { justify-self: start; }
+dialog input[readonly] { background: var(--pam-paper); }
+dialog time { font-variant-numeric: tabular-nums; }
+dialog .actions { margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--pam-border-soft); }
 @media (max-width: 650px) {
-  .list-tools { grid-template-columns: minmax(0, 1fr) max-content max-content; }
-  .list-tools input { grid-column: 1 / -1; }
-  .list-tools button { padding-inline: 8px; }
   th, td { padding-inline: 5px; }
   td button { padding-inline: 8px; }
 }

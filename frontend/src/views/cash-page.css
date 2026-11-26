@@ -7,20 +7,17 @@
 .cash-metrics dt, small { color: var(--pam-muted); font-size: 12px; }
 .cash-metrics dd { margin: 3px 0 0; font: 22px/1.3 Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .cash-metrics small { font: 12px/1.4 var(--pam-font); }
-.cash-page :deep(.asset-tabs) { width: fit-content; display: flex; gap: 3px; margin: 2px 0 18px; padding: 2px; border: 0; background: var(--pam-paper); border-radius: 5px; }
-.cash-page :deep(.asset-tabs button) { font: 12px/1.55 var(--pam-font); padding: 4px 8px; background: transparent; border: 1px solid transparent; border-radius: 4px; color: var(--pam-muted); }
-.cash-page :deep(.asset-tabs button[aria-selected=true]) { color: var(--pam-ink); border-color: var(--pam-border); background: var(--pam-surface); font-weight: 650; }
+.cash-page :deep(.asset-tabs) { vertical-align: top; }
 .cash-section { min-width: 0; padding-block: 17px 20px; border-top: 1px solid var(--pam-border); }
 .cash-bar,.cash-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .cash-bar { justify-content: space-between; margin-bottom: 9px; }
-.cash-actions button,.expense-section > :deep(button) { background: var(--pam-inset); color: var(--pam-link); border: 1px solid var(--pam-accent-border); border-radius: 4px; padding: 5px 9px; min-height: 34px; font-size: 12px; }
+.cash-actions button,.expense-section > :deep(button) { background: var(--pam-inset); color: var(--pam-link); border: 1px solid var(--pam-accent-border); border-radius: var(--pam-control-radius); padding: 5px 9px; min-height: 34px; font-size: 12px; }
 .cash-section table { width: 100%; min-width: 0; border-collapse: collapse; }
-.cash-section :is(th,td) { padding: 10px 9px; border: 0; border-bottom: 1px solid var(--pam-border); background: transparent; vertical-align: middle; }
+.cash-section :is(th,td) { padding: 10px 9px; vertical-align: middle; }
 .cash-section th { color: var(--pam-ink); }
-.cash-section thead th { font-size: 12px; color: var(--pam-muted); }
+.cash-section thead th { font-size: 12px; }
 .cash-section :is(th,td):first-child { padding-left: 0; text-align: left; }
 .cash-section :is(th,td):last-child { padding-right: 0; text-align: right; }
-.cash-section tbody tr:last-child > * { border-bottom: 0; }
 .cash-section td.numeric { font: 14px/1.55 Bahnschrift, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: normal; }
 .cash-section .account-edit { padding: 0; background: transparent; border: 0; color: inherit; font: inherit; text-align: left; }
 .account-edit:hover { text-decoration: underline; }

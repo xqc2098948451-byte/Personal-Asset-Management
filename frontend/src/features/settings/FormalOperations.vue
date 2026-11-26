@@ -20,7 +20,7 @@ const cohortLabel = (count: number | null) => count == null ? '汇总样本不�
 </script>
 
 <template>
-  <details class="formal-operations">
+  <details class="formal-operations common-card">
     <summary>运行与运维详情</summary>
     <section aria-labelledby="formal-inspection">
       <h3 id="formal-inspection">独立巡检</h3>
@@ -67,12 +67,14 @@ const cohortLabel = (count: number | null) => count == null ? '汇总样本不�
 </template>
 
 <style scoped>
-.formal-operations { margin: 4px 0 14px; }
-summary { color: var(--pam-link); cursor: pointer; }
-section { margin-top: 12px; }
-h3 { font-size: 14px; }
-dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 15px; margin: 0; }
+.formal-operations { margin: 0; padding: 14px 0 0; }
+summary { color: var(--pam-link); font-size: 14px; font-weight: 650; }
+summary::marker { color: var(--pam-accent); }
+section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--pam-border-soft); }
+.formal-operations h3 { margin: 0 0 8px; font-size: 14px; }
+dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 15px; margin: 0; }
+dt, dd { padding-block: 5px; border-top: 1px solid var(--pam-border-soft); }
 dt { color: var(--pam-muted); }
-dd { margin: 0; overflow-wrap: anywhere; }
-small { display: block; }
+dd { margin: 0; overflow-wrap: anywhere; font-weight: 550; font-variant-numeric: tabular-nums; }
+small { display: block; font-weight: 400; color: var(--pam-muted); }
 </style>

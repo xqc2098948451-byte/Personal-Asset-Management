@@ -1,7 +1,7 @@
 .holding-list {
   container-type: inline-size;
   display: grid;
-  gap: 8px;
+  gap: 0;
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -17,10 +17,8 @@
   align-items: start;
   gap: 8px 12px;
   min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--pam-border);
-  border-radius: var(--pam-radius);
-  background: var(--pam-surface);
+  padding: 12px 0;
+  border-top: 1px solid var(--pam-border-soft);
 }
 
 .holding-identity > * { display: block; }
@@ -50,9 +48,8 @@
   gap: 6px 10px;
 }
 .holding-details {
-  padding: 9px 10px;
-  border-radius: var(--pam-control-radius);
-  background: var(--pam-paper);
+  padding: 9px 0;
+  border-top: 1px solid var(--pam-border-soft);
 }
 
 .holding-footer {

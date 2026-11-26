@@ -13,13 +13,10 @@
 .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 .read-page h2 { margin: 0 0 16px; font-size: 16px; letter-spacing: -.01em; }
 .read-page h3 { font-size: 14px; margin: 20px 0 10px; }
-.read-page .common-card .common-card { border: 0; box-shadow: none; padding: 20px 0 0; }
+.read-page .common-card .common-card { padding: 16px 0 0; border-top-color: var(--pam-border-soft); }
 .metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .metric-grid.summary-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.metric-grid.summary-metrics > .common-card { border-top: 3px solid var(--pam-accent); }
-.metric-grid.summary-metrics > .common-card:nth-child(2) { border-top-color: #1f9d72; }
-.metric-grid.summary-metrics > .common-card:nth-child(3) { border-top-color: #d68d17; }
-.metric-grid.summary-metrics > .common-card:nth-child(4) { border-top-color: #7f63dc; }
+.metric-grid.summary-metrics > .common-card { border-top: 1px solid var(--pam-border); }
 .metric-grid.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 20px; }
 .allocation-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .metric-value { min-width: 0; }
@@ -32,10 +29,10 @@
 .read-empty { padding: 15px 0; }
 .read-notice { background: var(--pam-inset); border-left: 3px solid var(--pam-accent); color: var(--pam-text); padding: 12px 16px; font-size: 13px; }
 .dual-status { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
-.read-page .table-scroll { max-width: 100%; border-radius: 2px; }
+.read-page .table-scroll { max-width: 100%; }
 .read-page table { margin: 0; min-width: 540px; font-variant-numeric: tabular-nums; }
 .read-page th { font-weight: 600; color: var(--pam-muted); }
-.read-page thead th { background: var(--pam-inset); white-space: nowrap; }
+.read-page thead th { color: var(--pam-ink); white-space: nowrap; }
 .read-page .findings-table { min-width: 1080px; }
 .read-page .dca-table { min-width: 920px; }
 .dca-table .dca-amount-column { min-width: 150px; }
@@ -69,7 +66,7 @@
 .read-page button { font-size: 12px; }
 .read-page summary { overflow-wrap: anywhere; }
 .read-page .error-message { margin: 0; overflow-wrap: anywhere; }
-.run-context > summary { padding: 9px 12px; border: 1px solid var(--pam-border); background: var(--pam-paper); border-radius: 3px; }
+.run-context > summary { padding: 9px 12px; border: 1px solid var(--pam-border); background: var(--pam-paper); border-radius: var(--pam-control-radius); }
 @media (max-width: 1100px) { .allocation-grid, .metric-grid.compact, .metric-grid.summary-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .metric-grid { gap: 12px; } }
 @media (max-width: 760px) { .metric-grid, .metric-grid.summary-metrics { grid-template-columns: 1fr; } .dual-status { grid-template-columns: 1fr; } }
-@media (max-width: 600px) { .read-page-header { flex-wrap: wrap; } .common-card { padding: 18px; } .allocation-grid, .metric-grid.compact { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .read-page-header { flex-wrap: wrap; } .allocation-grid, .metric-grid.compact { grid-template-columns: 1fr; } }

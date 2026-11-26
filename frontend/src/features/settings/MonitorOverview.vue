@@ -29,14 +29,19 @@ function dismissIssueBackdrop(event: MouseEvent) {
 </script>
 
 <template>
-  <h1 class="monitor-sr">系统监控</h1>
-  <div class="monitor-dateline">
+  <h1 :class="formal ? 'monitor-title' : 'monitor-sr'">系统监控</h1>
+  <div v-if="!formal" class="monitor-dateline">
     <span>检查日 <time>{{ inspectionDay ?? '—' }}</time></span>
     <small v-if="staleMessage" role="status" data-snapshot-stale :title="staleTitle">{{ staleMessage }}</small>
   </div>
   <section class="monitor-summary" data-monitor-summary aria-labelledby="monitor-overview-title">
     <h2 id="monitor-overview-title">运行概况与需处理事项</h2>
-    <div class="monitor-stats">
+    <div class="monitor-stats" :class="{ 'monitor-readings': formal }">
+      <div v-if="formal" class="monitor-checked">
+        <span>最近检查（北京）</span>
+        <strong>{{ inspectedAt ? when(inspectedAt).slice(11,19) : '—' }}</strong>
+        <span>检查日 <time>{{ inspectionDay ?? '—' }}</time></span>
+      </div>
       <div><span>调度与租约</span><strong>{{ schedulerLabel }}</strong></div>
       <div><span>数据库</span><strong>{{ databaseLabel }}</strong></div>
       <div>
@@ -47,8 +52,12 @@ function dismissIssueBackdrop(event: MouseEvent) {
           <strong id="issue-count-value">{{ unavailable ? (problems.length ? '已知 ' + problems.length + ' 项' : '待核验') : problems.length + ' 项' }}</strong>
         </button>
       </div>
-      <div><span>最近检查（北京）</span><strong>{{ inspectedAt ? when(inspectedAt).slice(11,19) : '—' }}</strong></div>
+      <div v-if="!formal"><span>最近检查（北京）</span><strong>{{ inspectedAt ? when(inspectedAt).slice(11,19) : '—' }}</strong></div>
+      <button v-else class="monitor-recheck" type="button" :disabled="busy"
+        @click="$emit('recheck')">{{ busy ? '正在复查' : '复查' }}</button>
     </div>
+    <small v-if="formal && staleMessage" class="monitor-stale" role="status" data-snapshot-stale
+      :title="staleTitle">{{ staleMessage }}</small>
     <span class="monitor-sr">{{ summary }}</span>
     <slot />
     <dialog ref="issueDrawer" class="monitor-issues" id="monitor-problems" data-current-problems
@@ -73,31 +82,64 @@ function dismissIssueBackdrop(event: MouseEvent) {
 
 <style scoped>
 .monitor-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:-1px; }
+.monitor-title { margin: 0; font-size: 24px; }
 .monitor-dateline { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 12px; margin:0 0 18px; padding-bottom:11px; border-bottom:1px solid var(--pam-border); color:var(--pam-muted); font-size:12px; }
 .monitor-dateline span { display:flex; align-items:center; gap:8px; }
 .monitor-dateline small { font-size:11px; }
-.monitor-dateline time { font:14px/1.55 Bahnschrift, "Segoe UI", sans-serif; color:var(--pam-ink); }
-.monitor-stats { display:grid; grid-template-columns:1.2fr .9fr .9fr 1.25fr; gap:0; padding:3px 0 13px; margin-bottom:13px; }
-.monitor-stats > div { padding:1px 16px; border-left:1px solid var(--pam-border); min-width:0; }
-.monitor-stats > div:first-child { padding-left:0; border:0; }
+.monitor-dateline time { font:14px/1.55 var(--pam-numeric-font); font-variant-numeric: tabular-nums; color:var(--pam-ink); }
+.monitor-stats { display:grid; grid-template-columns:1.2fr .9fr .9fr 1.25fr; }
+.monitor-stats:not(.monitor-readings) { padding:3px 0 13px; margin-bottom:13px; }
+.monitor-stats:not(.monitor-readings) > div { padding:1px 16px; border-left:1px solid var(--pam-border); min-width:0; }
+.monitor-stats:not(.monitor-readings) > div:first-child { padding-left:0; border:0; }
+.monitor-readings {
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) auto;
+  align-items: center;
+  padding: 14px 16px;
+  gap: 10px 0;
+  background: #131827;
+  color: var(--pam-surface);
+}
+.monitor-readings > div { min-width: 0; padding-inline: clamp(8px, 1.6vw, 20px); }
+.monitor-readings > div:first-child { padding-left: 0; }
+.monitor-readings > div + div { border-left: 1px solid var(--pam-accent-border); }
+.monitor-readings .monitor-checked strong { font-family: var(--pam-numeric-font); }
+.monitor-stale { display: block; margin-top: 8px; color: var(--pam-muted); }
 .monitor-stats span { display:block; font-size:12px; color:var(--pam-muted); }
-.monitor-stats strong { display:block; margin-top:3px; font-size:15px; line-height:1.55; color:var(--pam-ink); font-weight:650; }
-.monitor-stats .issue-count { display:block; padding:0; min-height:0; background:transparent; border:0; border-radius:0; }
-.issue-count strong { color:var(--pam-link); }
-.issue-count:hover strong { text-decoration:underline; }
-.monitor-issues { position:fixed; inset:0 0 0 auto; box-sizing:border-box; width:min(100%, 580px); max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; overflow:auto; overscroll-behavior:contain; border:0; border-left:1px solid var(--pam-border); background:var(--pam-surface); color:var(--pam-ink); }
-.monitor-issues::backdrop { background:rgb(36 39 36 / 28%); }
-.issue-heading { display:flex; align-items:center; justify-content:space-between; gap:12px 24px; }
+.monitor-stats strong { display:block; margin-top:3px; font-size:15px; line-height:1.55; color:var(--pam-ink); font-weight:650; font-variant-numeric: tabular-nums; }
+.monitor-stats .issue-count { display:block; padding:0; min-height:0; background:transparent; border:0; border-radius:var(--pam-control-radius); text-align: left; }
+.monitor-stats .issue-count strong { color:var(--pam-link); }
+.monitor-readings span { color: var(--pam-inset); }
+.monitor-readings strong, .monitor-readings .issue-count strong { color: var(--pam-surface); }
+.monitor-readings .issue-count strong { text-decoration: underline; text-underline-offset: 3px; }
+.monitor-recheck, .monitor-recheck:hover:not(:disabled) {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-color: var(--pam-border);
+  background: transparent;
+  color: var(--pam-surface);
+  white-space: nowrap;
+}
+.monitor-recheck:hover:not(:disabled) { background: var(--pam-accent); }
+.monitor-readings button:focus-visible { outline-color: var(--pam-surface); }
+.issue-count:hover strong { text-decoration:underline; text-decoration-color: currentColor; }
+.monitor-issues { position:fixed; inset:0 0 0 auto; box-sizing:border-box; width:min(100%, 580px); max-width:none; height:100dvh; max-height:none; margin:0; padding:24px; overflow:auto; overscroll-behavior:contain; border:0; border-left:1px solid var(--pam-border); border-start-start-radius:var(--pam-radius); border-end-start-radius:var(--pam-radius); background:var(--pam-surface); color:var(--pam-ink); box-shadow:var(--pam-dialog-shadow); }
+.monitor-issues::backdrop { background:var(--pam-backdrop); }
+.issue-heading { display:flex; align-items:center; justify-content:space-between; gap:12px 24px; padding-bottom:12px; border-bottom:1px solid var(--pam-border-soft); }
 .issue-heading h2 { margin:0; font-size:20px; }
 .issue-heading .drawer-close { flex-shrink:0; width:34px; height:34px; padding:0; font:24px/1 "Segoe UI", sans-serif; }
 .monitor-category { margin:16px 0; }
-.monitor-category > h3 { margin:0; padding:6px 8px; background:var(--pam-paper); font-size:13px; }
+.monitor-category > h3 { margin:0; padding:6px 10px; background:var(--pam-paper); border-radius:var(--pam-control-radius); font-size:13px; }
 .monitor-category > h3 span { font-size:12px; color:var(--pam-muted); font-weight:400; margin-left:8px; }
+.monitor-category :deep(.monitor-problem) { margin-top: 0; padding-inline: 0; border-top: 1px solid var(--pam-border-soft); }
+.monitor-category :deep(.monitor-problem > summary:focus-visible) { outline-offset: -2px; }
 #monitor-overview-title { margin:0 0 12px; font-size:16px; font-weight:650; }
 @media(max-width: 650px) {
-  .monitor-stats { grid-template-columns: 1fr 1fr; gap: 12px; padding:3px 0 12px; }
-  .monitor-stats > div { padding:0 0 0 8px; }
-  .monitor-stats > div:nth-child(3) { border:0; padding-left:0; }
+  .monitor-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .monitor-stats:not(.monitor-readings) { gap: 12px; padding:3px 0 12px; }
+  .monitor-stats:not(.monitor-readings) > div { padding:0 0 0 8px; }
+  .monitor-stats > div:nth-child(3) { border-left:0; padding-left:0; }
+  .monitor-readings { padding: 12px; }
+  .monitor-recheck { grid-column: 2; justify-self: start; margin-left: 8px; }
   .monitor-dateline { margin-bottom:12px; }
   .monitor-issues { padding:16px; }
 }

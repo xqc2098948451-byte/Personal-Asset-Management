@@ -33,16 +33,17 @@ const restoreLabel = computed(() => {
 })
 </script>
 <template>
-  <section class="backup-section" aria-labelledby="backup-title" data-backup>
+  <section class="backup-section" :class="{ 'common-card backup-card': formal }" aria-labelledby="backup-title" data-backup>
     <h2 id="backup-title">数据备份</h2>
     <dl v-if="formal" class="backup-facts">
       <div v-for="(title, key) in { daily: '本机备份', restore: '本机恢复验证', independent: '独立副本' }" :key="key">
-        <dt>{{ title }}</dt><dd>{{ routineLabels[formalEvidence?.[key].status ?? 'PENDING'] }}</dd>
+        <dt>{{ title }}</dt>
+        <dd><span class="status-badge" :data-state="formalEvidence?.[key].status ?? 'PENDING'">{{ routineLabels[formalEvidence?.[key].status ?? 'PENDING'] }}</span></dd>
         <dd v-if="formalEvidence?.[key].checked_at" class="note">{{ when(formalEvidence[key].checked_at) }}</dd>
         <dd v-else-if="key === 'daily'" class="note">尚无正式例行备份回执</dd>
       </div>
     </dl>
-    <p v-if="formal && formalEvidence?.initial.status === 'VERIFIED'" class="note">
+    <p v-if="formal && formalEvidence?.initial.status === 'VERIFIED'" class="note initial-evidence">
       上线前独立密文取回及 PostgreSQL 原生恢复已核验 {{ when(formalEvidence.initial.restored_at) }}，
       覆盖 {{ formalEvidence.initial.restored_tables }} 张表和 {{ formalEvidence.initial.database_guards }} 项守卫。
     </p>
@@ -65,12 +66,19 @@ const restoreLabel = computed(() => {
 </template>
 <style scoped>
 .backup-section { margin-top:18px; padding:18px 0; border-top:1px solid var(--pam-border); }
+.backup-section.backup-card { margin: 0; }
 h2 { margin:0 0 14px; font-size:16px; font-weight:650; }
 .backup-facts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; }
 .backup-facts div { padding:0 16px; border-left:1px solid var(--pam-border); }
 .backup-facts div:first-child { padding-left:0; border:0; }
 dt, .note { font-size:12px; color:var(--pam-muted); }
 dd { margin:4px 0 0; font-weight:600; }.note { font-weight:400; }
+.backup-card .backup-facts div { min-width: 0; }
+.backup-card [data-state="VERIFIED"] { background: var(--pam-success-soft); border-color: var(--pam-success-border); color: var(--pam-success); }
+.backup-card [data-state="OVERDUE"] { background: var(--pam-warning-soft); border-color: var(--pam-warning-border); color: var(--pam-warning); }
+.backup-card [data-state="FAILED"] { background: var(--pam-danger-soft); border-color: var(--pam-danger-border); color: var(--pam-danger); }
+.backup-card .note { font-variant-numeric: tabular-nums; }
+.initial-evidence { margin: 12px 0 0; padding: 9px 12px; background: var(--pam-accent-soft); color: var(--pam-link); border-radius: var(--pam-control-radius); }
 @media(max-width:650px) {
   .backup-facts { grid-template-columns:1fr; gap:12px; }
   .backup-facts div { padding:0 0 10px; border:0; border-bottom:1px solid var(--pam-border); }

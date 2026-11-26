@@ -14,8 +14,7 @@
 .manual-fields input[aria-invalid=true] { border-color: var(--pam-danger); }
 .manual-message { background: var(--pam-warning-soft); border-left: 3px solid var(--pam-warning); color: var(--pam-warning); padding: 10px 14px; }
 .manual-success { background: var(--pam-success-soft); border-left: 3px solid var(--pam-success); color: var(--pam-success); padding: 10px 14px; }
-.manual-fact-card, .manual-draft-card, .manual-conflict { border: 1px solid var(--pam-border); border-radius: var(--pam-radius); padding: 17px; margin: 14px 0; background: var(--pam-surface); }
-.manual-draft-card { background: var(--pam-paper); }
+.manual-fact-card, .manual-draft-card, .manual-conflict { border-top: 1px solid var(--pam-border); padding: 14px 0; margin: 14px 0; }
 .manual-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .manual-primary { background: var(--pam-ink); color: var(--pam-surface); border-color: var(--pam-ink); margin: 10px 8px 10px 0; }
 .manual-primary:hover:not(:disabled) { background: var(--pam-text); color: var(--pam-surface); border-color: var(--pam-text); }
@@ -23,12 +22,12 @@
 .manual-preview .table-scroll { overflow-x: auto; margin: 13px 0; }
 .manual-preview table { border-collapse: collapse; width: 100%; text-align: left; font-size: 13px; }
 .manual-preview caption { text-align: left; font-weight: 650; padding: 7px 0; }
-.manual-preview th, .manual-preview td { padding: 9px 10px; border-bottom: 1px solid var(--pam-border-soft); }
-.manual-preview thead { background: var(--pam-inset); }
+.manual-preview th, .manual-preview td { padding: 9px 10px; }
 .manual-preview th { white-space: normal; }
 .manual-preview td { overflow-wrap: anywhere; }
 .manual-high-impact p, .manual-high-impact li { line-height: 1.7; }
 .manual-drawer { border-left: 1px solid var(--pam-border); }
+.manual-drawer.el-drawer { box-shadow: var(--pam-shadow); }
 .manual-drawer .el-drawer__body { background: var(--pam-surface); padding: var(--asset-form-padding); }
 .compact-entry-drawer .manual-draft-card { background: transparent; border: 0; margin: 12px 0; padding: 0; }
 .compact-entry-drawer .manual-date { margin: 8px 0; }
@@ -49,7 +48,7 @@
 :root {
   --asset-form-width: min(490px, calc(100vw - 20px));
   --asset-form-padding: clamp(14px, 4vw, 24px);
-  --asset-form-overlay: rgb(30 38 32 / 32%);
+  --asset-form-overlay: var(--pam-backdrop);
 }
 .asset-form-sheet {
   box-sizing: border-box;

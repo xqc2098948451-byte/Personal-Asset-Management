@@ -1,11 +1,9 @@
 .strategy-page { min-width:0;font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif; }
-.strategy-status,.section-head,.strategy-tabs,.section-head label { display:flex;align-items:center;flex-wrap:wrap;gap:8px; }
+.strategy-status,.section-head,.section-head label { display:flex;align-items:center;flex-wrap:wrap;gap:8px; }
 .strategy-status,.section-head { justify-content:space-between; }
 .strategy-status { padding-bottom:11px;font-size:12px;color:var(--pam-muted); }
 .strategy-status small { font-size:12px; }
-.strategy-tabs { display:inline-flex;max-width:100%;margin:2px 0 18px;padding:2px;gap:3px;border-radius:5px;background:var(--pam-paper); }
-.strategy-tabs button { padding:2px 8px;min-height:28px;background:transparent;color:var(--pam-muted);border:1px solid transparent;border-radius:5px;font-size:12px; }
-.strategy-tabs button.active { background:var(--pam-surface);color:var(--pam-ink);border-color:var(--pam-border); }
+.strategy-tabs { margin:2px 0 18px; }
 .strategy-content,.allocation-group,.allocation-options { min-width:0;padding:17px 0 20px;border-top:1px solid var(--pam-border); }
 .strategy-content> .section-head:first-child { margin-bottom:6px; }
 .section-head h2 { margin:0;font-size:16px; }.section-head h3 { margin:0;font-size:14px; }
@@ -14,14 +12,14 @@
 .allocation-group + .allocation-group { margin-top:18px; }
 .table-scroll { overflow:auto; }
 .allocation-group table { min-width:515px;width:100%;margin:0; }
-.allocation-group th,.allocation-group td { text-align:left;border:0;padding:10px 9px; }
-.allocation-group thead th { background:transparent;color:var(--pam-muted);font-size:12px; }
-.allocation-group tbody tr { border-top:1px solid var(--pam-border); }
+.allocation-group th,.allocation-group td { text-align:left;padding:10px 9px; }
+.allocation-group thead th { font-size:12px; }
 .allocation-group tr>:first-child { padding-left:0; }
 .allocation-group tr>:last-child { padding-right:0; }
 .allocation-group td { width:18%; }
 .allocation-options { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
-.allocation-options .common-card { background:transparent;box-shadow:none;margin:0;padding:10px 12px; }
+.allocation-options .common-card { border:0;margin:0;padding:0; }
+.allocation-options .common-card + .common-card { border-left:1px solid var(--pam-border);padding-left:12px; }
 .fields { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:13px 17px;margin:13px 0 17px; }
 .allocation-options .fields { margin-bottom:0; }
 .bond-settings,.goal-assumptions { border-top:1px solid var(--pam-border);padding-top:14px;margin-top:14px; }
@@ -34,7 +32,12 @@
 .field-error,:deep(.field-error) { color:var(--pam-danger); }
 .validation-summary button { color:var(--pam-danger);text-align:left;background:none;border:0;padding:4px; }
 :deep(.strategy-field) { min-width:0; }:deep(.strategy-field label) { display:block;font-size:12px;color:var(--pam-muted);margin-bottom:5px; }
-:deep(.strategy-field input:not([type=checkbox])),:deep(.strategy-field select) { text-align:left;min-height:34px;width:100%;max-width:100%;min-width:0;background:var(--pam-surface);border:1px solid var(--pam-border);border-radius:4px;padding:5px 7px;color:var(--pam-text);font-family:inherit;font-size:14px;font-weight:400; }
+:deep(.strategy-field input:not([type=checkbox])),:deep(.strategy-field select) { text-align:left;min-height:34px;width:100%;max-width:100%;min-width:0;background:var(--pam-surface);border:1px solid var(--pam-border);border-radius:var(--pam-control-radius);padding:5px 7px;color:var(--pam-text);font-family:inherit;font-size:14px;font-weight:400; }
 :deep(.field-help) { display:block;color:var(--pam-muted);font-size:11px;margin-top:4px; }
+.strategy-page :deep(.income-fields input) { border-radius: var(--pam-control-radius); }
+.strategy-page :deep(.income-summary) { border: 0; border-top: 1px solid var(--pam-border); border-radius: var(--pam-radius); padding: 12px 0; }
 @media(max-width:800px) {.goal-scenario{grid-template-columns:1fr}}
-@media(max-width:650px) {.allocation-options{grid-template-columns:1fr}.allocation-group table{min-width:515px}}
+@media(max-width:650px) {
+  .allocation-options { grid-template-columns:1fr; }
+  .allocation-options .common-card + .common-card { border-left:0;border-top:1px solid var(--pam-border);padding:12px 0 0; }
+}

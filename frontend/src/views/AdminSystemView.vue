@@ -143,5 +143,11 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000)
 </template>
 
 <style scoped>
-.admin-monitor { display:block; width:100%; min-width:0; }
+.admin-monitor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
 </style>

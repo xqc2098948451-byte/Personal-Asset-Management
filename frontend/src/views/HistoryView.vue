@@ -265,31 +265,29 @@ onBeforeUnmount(() => window.removeEventListener('beforeunload', unload))
 .report-totals dd { margin:0; font-size:1.2rem; font-variant-numeric:tabular-nums; }
 .report-totals small { font-size:.85rem; color:var(--pam-muted); }
 .history-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-block: 12px; }
-[aria-pressed="true"] { background: var(--pam-accent-soft); color: var(--pam-link); border-color: var(--pam-accent-border); }
+.history-controls:not([aria-label="历史类别"]) button[aria-pressed="true"] { background: var(--pam-accent-soft); color: var(--pam-link); border-color: var(--pam-accent-border); }
 .history-page dd, .history-page p, .history-page li, small { overflow-wrap: anywhere; }
 small, dd span { display: block; }
-fieldset { border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); padding: 16px; margin-bottom: 14px; min-width: 0; }
+fieldset { border: 0; border-top: 1px solid var(--pam-border); padding: 14px 0; margin-bottom: 14px; min-width: 0; }
 legend { font-weight: 600; }
 label { display: block; margin-block: 12px; }
 input:not([type="checkbox"]), select, textarea { display: block; width: 100%; max-width: 640px; box-sizing: border-box; padding: 9px; border: 1px solid var(--pam-border); border-radius: var(--pam-control-radius); background: var(--pam-surface); color: var(--pam-text); font: inherit; }
 input[type="checkbox"] { margin-right: 6px; }
 .correction-row { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(180px, 2fr) minmax(120px, 1fr) auto; align-items: center; gap: 12px; }
-.correction-preview { margin-top: 18px; padding: 18px; border: 1px solid var(--pam-accent-border); background: var(--pam-paper); border-radius: var(--pam-control-radius); }
+.correction-preview { margin-top: 18px; padding: 14px 0; border-top: 1px solid var(--pam-border); }
 @media (max-width: 900px) { .correction-row { grid-template-columns: 1fr; gap: 0; } }
 </style>
 <style scoped>
 .history-page { display:block; font:14px/1.55 "Microsoft YaHei","PingFang SC",sans-serif; }
 .archive-topline { font-size:12px; font-weight:500;color:var(--pam-muted);margin:0 0 18px;padding:0 0 11px;border-bottom:1px solid var(--pam-border);line-height:18px; }
-.history-controls[aria-label="历史类别"] { display:inline-flex;margin:0;gap:3px;background:var(--pam-paper);border-radius:5px;padding:2px; }
-.history-controls[aria-label="历史类别"] button { min-height:28px;padding:2px 8px;border:1px solid transparent;border-radius:5px;font-size:12px;background:transparent; }
-.history-controls[aria-label="历史类别"] button[aria-pressed=true] { background:var(--pam-surface); border-color:var(--pam-border); }
+.history-controls[aria-label="历史类别"] { display:inline-flex;margin:0;gap:0; }
 .archive-index { margin:18px 0 0;border-top:1px solid var(--pam-border);padding-top:15px; }
 .archive-title { display:flex;justify-content:space-between;gap:12px;align-items:baseline; }
 .archive-title h2 { margin:0;font-size:16px; }
 .archive-title select { width:auto;max-width:65%; min-height:32px; font-size:12px;padding:5px 8px; }
 dialog.report-host { box-sizing:border-box; margin:0 0 0 auto; width:min(100%,490px); max-width:none; height:100dvh; max-height:none; padding:26px; overflow:auto; background:var(--pam-surface); color:var(--pam-text); border:0; border-left:1px solid var(--pam-border); border-radius:0; }
 dialog.report-host .archive-title h2 { font-size:22px;margin:0; }
-dialog::backdrop { background:rgb(30 38 32 / 32%); }
+dialog::backdrop { background:var(--pam-backdrop); }
 .technical-details { border-top:1px solid var(--pam-border);margin:18px 0 0;padding-top:14px; }
 .technical-details>summary { font-size:14px;font-weight:600; }
 @media(max-width:650px){.archive-topline{margin-bottom:12px} }
