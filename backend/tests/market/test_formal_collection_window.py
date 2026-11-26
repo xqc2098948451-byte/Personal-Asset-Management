@@ -36,6 +36,79 @@ def test_wrong_boundary_fails_closed(tmp_path):
         slot_allowed(tmp_path, ROUND)
 
 
+def write_supplement(root, lanes):
+    file = root / 'formal-market-supplement.json'
+    file.write_text(json.dumps({'kind': 'PAMFormalMarketSupplementV1', 'date': '2026-11-26', 'lanes': lanes}),
+                    encoding='utf-8')
+    file.chmod(0o600)
+
+
+def test_formal_supplement_admits_only_the_named_lane_and_real_slot(tmp_path):
+    from pam.market.formal_collection_window import slot_allowed
+
+    write_plan(tmp_path, ROUND.isoformat())
+    calendar_slot = ROUND + timedelta(minutes=15)
+    write_supplement(tmp_path, {'calendar': [calendar_slot.isoformat()]})
+    assert slot_allowed(tmp_path, calendar_slot, 'calendar')
+    assert not slot_allowed(tmp_path, calendar_slot, 'fund-nav')
+    assert not slot_allowed(tmp_path, calendar_slot)
+    assert not slot_allowed(tmp_path, calendar_slot + timedelta(hours=1), 'calendar')
+    assert slot_allowed(tmp_path, ROUND + timedelta(days=1), 'calendar')
+
+
+def test_supplement_slots_are_formal_only_and_retain_the_regular_schedule(tmp_path, monkeypatch, settings):
+    from pam.jobs import formal_collection_scope
+    from pam.jobs.collection_schedule import slots
+
+    settings.PAM_FORMAL_OPERATIONS_ROOT = str(tmp_path)
+    write_plan(tmp_path, ROUND.isoformat())
+    return_slot = ROUND + timedelta(hours=2)
+    write_supplement(tmp_path, {'fund-returns': [return_slot.isoformat()]})
+    assert return_slot not in slots('fund-returns', ROUND.date())
+    monkeypatch.setattr(formal_collection_scope, 'formal_policy_active', lambda: True)
+    assert return_slot in slots('fund-returns', ROUND.date())
+    assert return_slot not in slots('gold-returns', ROUND.date())
+    assert len(slots('calendar', ROUND.date())) == 24
+    write_plan(tmp_path, (ROUND + timedelta(days=1)).isoformat())
+    assert return_slot not in slots('fund-returns', ROUND.date())
+    (tmp_path / 'formal-market-single-round.json').unlink()
+    assert return_slot not in slots('fund-returns', ROUND.date())
+
+
+def test_supplement_refuses_non_targeted_jobs(tmp_path):
+    from pam.market.formal_collection_window import slot_allowed
+
+    write_plan(tmp_path, ROUND.isoformat())
+    extra = ROUND + timedelta(hours=1)
+    write_supplement(tmp_path, {'bond-quotes': [extra.isoformat()]})
+    with pytest.raises(ValueError, match='FORMAL_SUPPLEMENT_INVALID'):
+        slot_allowed(tmp_path, extra, 'fund-returns')
+
+
+@pytest.mark.django_db
+def test_formal_start_persists_an_earlier_unspent_supplement(tmp_path, monkeypatch):
+    from pam.jobs import formal_collection_runtime
+    from pam.jobs.models import JobDefinition, JobRun
+
+    write_plan(tmp_path, ROUND.isoformat())
+    report = ROUND + timedelta(hours=2)
+    write_supplement(tmp_path, {'fund-returns': [report.isoformat()]})
+    ordinary = report + timedelta(days=3)
+    job = JobDefinition.objects.create(job_key='fund-return-refresh', handler_key='fund-return-refresh',
+                                       start_at=ROUND, next_slot=ordinary, interval_seconds=3600)
+    profile = SimpleNamespace(operations_root=tmp_path, active_from=ROUND)
+    runtime = formal_collection_runtime.FormalMarketRuntime.__new__(formal_collection_runtime.FormalMarketRuntime)
+    runtime.profile, runtime.token = profile, None
+    runtime.due = {job.job_key: ordinary}
+    monkeypatch.setattr(formal_collection_runtime, 'assert_fence', lambda token: None)
+    monkeypatch.setattr(formal_collection_runtime, 'run_short_write', lambda action, **_: action())
+
+    runtime._arm_supplement(job, ROUND)
+    job.refresh_from_db()
+    assert runtime.due[job.job_key] == job.next_slot == report
+    assert not JobRun.objects.filter(definition=job).exists()
+
+
 def test_formal_reference_pause_happens_before_any_claim(tmp_path, monkeypatch, settings):
     from pam.market import formal_reference_schedule, intraday_reference_runtime
 

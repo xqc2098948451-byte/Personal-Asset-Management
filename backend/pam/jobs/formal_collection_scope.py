@@ -135,9 +135,9 @@ class FormalMarketProfile:
         if require_collection(now) != self or not formal_policy_active():
             raise ValueError('FORMAL_COLLECTION_SCOPE_CHANGED')
         run = _check_context(context) if connection.in_atomic_block else check_context_readonly(context)
-        if not slot_allowed(self.operations_root, run.scheduled_slot):
-            raise ValueError(PAUSED_REASON)
         key = run.definition.job_key
+        if not slot_allowed(self.operations_root, run.scheduled_slot, JOB_LANES.get(key)):
+            raise ValueError(PAUSED_REASON)
         binding = current()
         if (key not in JOBS or binding is None or binding[:2] != (JOB_LANES[key], run.scheduled_slot)
                 or run.scheduled_slot < self.active_from or not eligible(binding[0], run.scheduled_slot, now)

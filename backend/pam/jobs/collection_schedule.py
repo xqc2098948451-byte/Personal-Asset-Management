@@ -3,6 +3,7 @@ from datetime import date, datetime, time, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from pam.core.values import require_utc
+from pam.market.formal_collection_window import supplemental_slots
 from pam.market.intraday_reference_contracts import session
 from pam.market.trading_calendars import evaluate_calendar
 
@@ -57,6 +58,12 @@ def weekly_calendar(lane, day, *, whole_week=False):
 
 
 def slots(lane: str, day: date) -> tuple[datetime,...]:
+    ordinary = _regular_slots(lane, day)
+    extra = supplemental_slots(lane, day)
+    return tuple(sorted(set(ordinary).union(extra))) if extra else ordinary
+
+
+def _regular_slots(lane, day):
     if lane not in LANES or type(day)is not date:
         raise ValueError('COLLECTION_LANE_OR_DAY')
     start=datetime.combine(day,time(),tzinfo=SHANGHAI)

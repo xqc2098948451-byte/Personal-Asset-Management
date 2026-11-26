@@ -10,15 +10,17 @@ import sys
 from django.db import connections
 from django.utils import timezone
 
+from pam.core.transactions import run_short_write
 from pam.core.values import utc_now
-from pam.market.formal_collection_window import PAUSED_REASON, slot_allowed
+from pam.market.formal_collection_window import PAUSED_REASON, SHANGHAI, slot_allowed, supplemental_slots
 
 from .collection_dispatch import ProcessSupervisor
 from .collection_resources import maintenance_clear
-from .collection_schedule import JOB_LANES
+from .collection_schedule import JOB_LANES, deadline, dispatch_eligible
 from .collection_worker import IndependentSchedulerRuntime
 from .formal_collection_scope import JOBS, definition_fields, definition_matches, require_collection
-from .models import JobDefinition
+from .lease import assert_fence
+from .models import JobDefinition, JobRun
 
 
 def verify_live_host(profile):
@@ -57,8 +59,35 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
     def _worker_guard(self, context):
         self.profile.check_job_scope(context, 'wire')
 
-    def _slot_pause_reason(self, slot):
-        return None if slot_allowed(self.profile.operations_root, slot) else PAUSED_REASON
+    def _slot_pause_reason(self, slot, lane):
+        return None if slot_allowed(self.profile.operations_root, slot, lane) else PAUSED_REASON
+
+    def _supplement(self, lane, now):
+        return supplemental_slots(lane, now.astimezone(SHANGHAI).date(), root=self.profile.operations_root)
+
+    def _dispatch_floor(self, lane, now):
+        ordinary = super()._dispatch_floor(lane, now)
+        return next((slot for slot in self._supplement(lane, now) if dispatch_eligible(lane, slot, now)), ordinary)
+
+    def _arm_supplement(self, job, now):
+        lane = JOB_LANES[job.job_key]
+        for slot in self._supplement(lane, now):
+            if (slot < job.start_at or now >= deadline(lane, slot, self._collection_end(slot))
+                    or JobRun.objects.filter(definition=job, scheduled_slot=slot).exists()):
+                continue
+            cursor = self.due.get(job.job_key)
+            if cursor is not None and cursor < slot:
+                return
+            if job.next_slot != slot:
+                def advance():
+                    assert_fence(self.token)
+                    return JobDefinition.objects.filter(pk=job.pk, config_version=job.config_version,
+                        enabled=True, next_slot=job.next_slot).update(next_slot=slot)
+
+                if run_short_write(advance, idempotent=True, max_attempts=3) != 1:
+                    raise ValueError('COLLECTION_DEFINITION_MOVED')
+            self.due[job.job_key] = slot
+            return
 
     def guard(self):
         if require_collection(utc_now()) != self.profile:
@@ -73,12 +102,15 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
         with self.profile.policy_context():
             self.guard()
             now = timezone.now()
-            for job in JobDefinition.objects.filter(enabled=True, job_key__in=JOBS):
+            jobs = JobDefinition.objects.filter(enabled=True, job_key__in=JOBS)
+            for job in jobs.iterator():
                 start = max(now + timedelta(microseconds=1), job.start_at)
                 slot = job.next_slot or self._next_calendar_slot(JOB_LANES[job.job_key], start)
                 if slot is not None:
                     self.due[job.job_key] = slot
             self._refresh_calendar_due(now)
+            for job in jobs.iterator():
+                self._arm_supplement(job, now)
 
     def tick(self):
         from .health import log_event

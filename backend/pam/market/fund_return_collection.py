@@ -9,6 +9,7 @@ from pam.core.values import utc_now,require_utc
 from pam.core.transactions import run_short_write
 from pam.jobs.report_collection_schedule import report_check_due,SHANGHAI
 from pam.jobs.calendar_collection_policy import effective_deadline
+from .formal_collection_window import is_supplemental_slot
 from . import fund_return_scope as scope
 from .fund_return_contracts import catalog_data,share_scope,INDEX_TICKERS,period_bounds
 from .fund_return_parsers import parse_report_catalogue,parse_domestic_report,parse_us_factsheet,parse_fx_endpoint,extract_report_pdf,parse_qqqm_growth
@@ -83,7 +84,14 @@ def run_fund_return_collection(*,at,slot_at,store,guard,write_guard,fetch=None):
     require_utc(at);require_utc(slot_at)
     until=effective_deadline('fund-returns',slot_at)
     if not slot_at<=at<until:raise ValueError('FUND_RETURN_SLOT')
-    scope.require_live_setting();periods=[p for p in target_periods(slot_at) if report_check_due(slot_at,report_kind=period_bounds(p)['kind'],period_complete=period_complete(p,at))]
+    scope.require_live_setting()
+    supplement = is_supplemental_slot('fund-returns', slot_at)
+    periods = []
+    for period in target_periods(slot_at):
+        complete = period_complete(period, at)
+        if supplement and not complete or report_check_due(
+                slot_at, report_kind=period_bounds(period)['kind'], period_complete=complete):
+            periods.append(period)
     if not periods:return {**totals,'status':'NOT_DUE'}
     from .disclosure_reuse import slot_detail
     wire=fetch or public_fetch;cache={}

@@ -7,6 +7,7 @@ from django.db import connection,connections,OperationalError
 from django.utils import timezone
 
 from pam.core.transactions import run_short_write
+from pam.market.formal_collection_window import is_supplemental_slot
 from . import collection_scope as scope
 from .collection_context import worker_context
 from .collection_diagnostics import collection_trace, error_code, record, stage
@@ -67,7 +68,8 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             if bound:
                 after = max(after,datetime.fromisoformat(weekly._value['effective_from_utc']))
             slot = next_slot(lane,after)
-            if lane in weekly.HOURS and weekly.active_at(slot) and not weekly.weekend_active_at(slot):
+            if (lane in weekly.HOURS and weekly.active_at(slot) and not weekly.weekend_active_at(slot)
+                    and not is_supplemental_slot(lane, slot)):
                 start, end = weekly.week_bounds(slot)
                 job = next(job for job, key in JOB_LANES.items() if key == lane)
                 spent = JobRun.objects.filter(definition__job_key=job,version_bindings__has_key=weekly.KEY,
@@ -161,7 +163,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             self._refresh_calendar_due(now)
         except BaseException:self.close();raise
 
-    def _slot_pause_reason(self, slot):
+    def _slot_pause_reason(self, slot, lane):
         return None
 
     def dispatch_due(self,now):
@@ -178,7 +180,7 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             connection_wait = (connection.vendor == 'postgresql'
                                and not postgres_worker_available(self.running_slots))
             worker_active = lane in self.running or lane in self.supervisor.active
-            pause_reason = self._slot_pause_reason(slot)
+            pause_reason = self._slot_pause_reason(slot, lane)
             window_open = pause_reason is None and dispatch_eligible(lane, slot, now)
             if window_open and (worker_active and weekly.weekend_active_at(slot)
                     or lane not in self.supervisor.active

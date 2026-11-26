@@ -12,6 +12,7 @@ from pam.jobs.report_collection_schedule import report_check_due, SHANGHAI
 from pam.jobs.calendar_collection_policy import effective_deadline
 from .dividend_live_nav import DividendEIDRequest, catalog
 from .eid_transport import EIDHTTP
+from .formal_collection_window import is_supplemental_slot
 from .fund_return_collection import target_periods
 from .fund_return_contracts import period_bounds
 from .fund_return_parsers import (parse_report_catalogue, parse_domestic_report,
@@ -27,6 +28,8 @@ def selected_periods(slot):
         raise ValueError('DIVIDEND_RETURN_SLOT')
     report_at = local.replace(hour=20).astimezone(timezone.utc)
     periods = target_periods(report_at)
+    if is_supplemental_slot('dividend-returns', slot):
+        return periods
     from pam.jobs.collection_schedule import dividend_report_due
     due = list(periods) if dividend_report_due(local.date(),at=slot) else []
     return tuple(due)

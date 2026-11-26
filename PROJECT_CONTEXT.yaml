@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 131,
-      "summary": "正式公共采集和盘中参考已启用同一份单轮限制，暂停期间无新增外部采集认领。11 月 26 日只放行原定 18:00 槽，次日沿用原排期。",
+      "revision": 132,
+      "summary": "正式公共采集支持按实际日期、时点和任务补采日历、基金基础资料与收益对比。保护原有费率槽、数据校验和次日排期。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -56,6 +56,7 @@
         "as_of": "2026-11-26",
         "refs": [
           "docs/evidence/formal-single-round-20261126.json",
+          "docs/superpowers/plans/2026-11-26-formal-fund-supplement.md",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
           "docs/evidence/formal-reference-collection-20261125.json",
@@ -492,11 +493,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "1093a00378261ee4c07c4c2682c8ec2e029bece1e46ce3d0fee17070334c7c58",
+      "backend": "a3388256846686fe52f47aae49889209f1d3d7492d738f89fbb1596f2b41198c",
       "frontend": "5cf42dafd32b4ec7a6801ae14fe3a61b16054680b3f186bb2c97361df6ba89b9",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "4879a9c8b55d5bb7c248437cce7dd61d15e9a115a5a59ab81e25dd779be97ca0"
+      "references": "0b3ac266b9a6f3148e65bf60ef8e3c3ef88122e3228ee72b582fc44aeb53c811"
     }
   }
 }
