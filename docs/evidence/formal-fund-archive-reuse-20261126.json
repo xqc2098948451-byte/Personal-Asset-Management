@@ -1,0 +1,78 @@
+{
+  "verified_at": "2026-11-26T19:18:18+08:00",
+  "source": "ISOLATED_ARCHIVE_OF_PREVIOUSLY_ACCEPTED_PUBLIC_ORIGINALS",
+  "archive_inventory_sha256": {
+    "fund_return_inputs": "6747e7d082cf117335795233b1e98e5acdf04c078aba131b9181c252134a0026",
+    "gold_revisions": "da9dbb4ac8c3c459652f548c979c0bc4e9427f472c0b566cda3a9abfc4a175c2",
+    "subscription_results": "abda11a07917c0688537e165c1014737c72f1485d497e1f18576e2110f1bb1a0",
+    "subscription_originals": "67fc99fd2f78cda8c12f1668907e1b568616a4c91070036bd0197c5720b637c8",
+    "shared_subscription_results": "7b32ce84343e3443be2c63b1938282d2eb379e1c27283bbddd4e6a6a6e89ed13",
+    "shared_subscription_originals": "6de7b1f19cb7b1ffddfbac7a8ea1e2aa42e39dcd56c5c0faadafccd15fdffd8f"
+  },
+  "published": {
+    "fund_return_report_inputs": 110,
+    "fund_return_benchmark_inputs": 4,
+    "fund_return_fx_inputs": 4,
+    "fund_comparisons": 4,
+    "gold_report_revisions": 81,
+    "gold_benchmark_revisions": 2,
+    "product_summary_archived_results": 4,
+    "subscription_terms_filled": 3,
+    "shared_supporting_summary_unchanged_terms": 1
+  },
+  "readback": {
+    "product_summaries": {
+      "tracked_shares": 58,
+      "subscription_terms": 58,
+      "numeric_operating_fee": 57,
+      "exact_share_without_operating_fee_value": "021707",
+      "missing_rate_reason": "OFFICIAL_ORIGINAL_NOT_MEASURED",
+      "native_summary_shares": 29,
+      "packaged_summary_shares": 29
+    },
+    "return_comparison_coverage": {
+      "2026Q3": {
+        "SP500": [
+          14,
+          14
+        ],
+        "NASDAQ100": [
+          0,
+          41
+        ],
+        "GOLD_AU9999": [
+          43,
+          43
+        ]
+      },
+      "2025Y": {
+        "SP500": [
+          14,
+          14
+        ],
+        "NASDAQ100": [
+          39,
+          41
+        ],
+        "GOLD_AU9999": [
+          37,
+          43
+        ]
+      }
+    },
+    "nasdaq_quarter_archive": {
+      "quarter_benchmark_inputs": 1,
+      "numeric_quarter_benchmark_inputs": 0,
+      "qqqm_growth_originals": 0
+    },
+    "gold_profile_and_numeric_fee_shares": 43,
+    "formal_metadata_1900": {
+      "fund": "SUCCEEDED",
+      "gold": "SUCCEEDED"
+    }
+  },
+  "external_fetch_during_archive_replay": false,
+  "formal_service_readback": "ALIVE",
+  "archived_trial_service_remained_stopped": true,
+  "isolated_working_copy_released_at": "2026-11-26T19:18:42+08:00"
+}

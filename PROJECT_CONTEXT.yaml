@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 137,
-      "summary": "正式库复用核验过的红利公开原件，读回 149 个份额的名称及费率证据。117 个有数值，28 个原件未披露，4 个暂无测算。2026 年三季度 143 个份额可按共同基准比较，2025 年度 91 个。新资料、报告及费率按原定窗口复核。",
+      "revision": 138,
+      "summary": "正式库复用已核验原件，红利 149 个份额均有资料和费率证据。补入标普、纳指、黄金同期期报及基准，补齐 3 个份额的申购费率。纳指三季度仍待 QQQM 官方基准收益。新一轮继续按原窗口复核。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -59,6 +59,7 @@
           "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-fund-supplement-20261126.json",
           "docs/evidence/formal-dividend-backfill-20261126.json",
+          "docs/evidence/formal-fund-archive-reuse-20261126.json",
           "docs/superpowers/plans/2026-11-26-formal-fund-supplement.md",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
@@ -500,7 +501,7 @@
       "frontend": "5cf42dafd32b4ec7a6801ae14fe3a61b16054680b3f186bb2c97361df6ba89b9",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "317ff449d8d9a57fea817a355c444b5480d64055cb23235ebb88cee71198ae6b"
+      "references": "f5c7c4e5e4e3b2cb54d73567470bb2c66d183d1698de971da91b99a3bafda0f6"
     }
   }
 }
