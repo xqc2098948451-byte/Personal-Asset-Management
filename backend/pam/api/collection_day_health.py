@@ -96,6 +96,10 @@ def day_state(row, *, at, enabled=True, start_at=None, run=None, unresolved=None
     value.update(window_start=start, window_end=end,
                  phase='WITHIN' if at < end else 'BETWEEN' if value['next_start'] else 'AFTER')
     same_slot = scheduled == start
+    if active_from is not None and run is not None and run.scheduled_slot == start and run.status == 'SKIPPED':
+        from pam.market.formal_collection_window import PAUSED_REASON
+        if run.error_category == PAUSED_REASON:
+            return {**value, 'status': 'NOT_DUE', 'reason': PAUSED_REASON}
     if (same_slot and run is not None and run.scheduled_slot == start and run.status == 'SUCCEEDED'
             and row.get('reason') in ('CALENDAR_NO_CHECK_DUE', 'NO_ACTIVE_NAV_TARGETS', 'NAV_MARKET_CLOSED')):
         return {**value, 'status': 'NOT_DUE', 'reason': row['reason']}

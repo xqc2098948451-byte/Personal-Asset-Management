@@ -19,7 +19,7 @@ const kind = ref<ReturnKind>('quarter')
   </section>
 </template>
 <style scoped>
-.unified-fund-pool :deep(.fund-pool-benchmark) { padding: 12px 14px; margin-block: 18px; background: var(--pam-bg); color: var(--pam-muted); font-size: .875rem; }
+.unified-fund-pool :deep(.fund-pool-benchmark) { padding: 12px 14px; margin-block: 18px; background: var(--pam-bg); color: var(--pam-muted); font-size: .75rem; }
 .unified-fund-pool :deep(.fund-pool-filters) { display: flex; align-items: end; flex-wrap: wrap; gap: 14px 18px; margin-block: 18px; }
 .unified-fund-pool :deep(.fund-pool-filters label) { display: grid; gap: 6px; color: var(--pam-muted); font-size: .875rem; }
 .unified-fund-pool :deep(.fund-pool-filters select) { min-width: 150px; max-width: 280px; }

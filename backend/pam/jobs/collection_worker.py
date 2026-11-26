@@ -161,6 +161,9 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             self._refresh_calendar_due(now)
         except BaseException:self.close();raise
 
+    def _slot_pause_reason(self, slot):
+        return None
+
     def dispatch_due(self,now):
         self.guard();self._refresh_calendar_due(now);started=[]
         from .collection_resources import ordered_due
@@ -175,7 +178,8 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
             connection_wait = (connection.vendor == 'postgresql'
                                and not postgres_worker_available(self.running_slots))
             worker_active = lane in self.running or lane in self.supervisor.active
-            window_open = dispatch_eligible(lane, slot, now)
+            pause_reason = self._slot_pause_reason(slot)
+            window_open = pause_reason is None and dispatch_eligible(lane, slot, now)
             if window_open and (worker_active and weekly.weekend_active_at(slot)
                     or lane not in self.supervisor.active
                     and (connection_wait or not can_start(lane,slot,self.running_slots))):
@@ -197,15 +201,16 @@ class IndependentSchedulerRuntime(SchedulerRuntime):
                     raise ValueError('COLLECTION_DEFINITION_MOVED')
             context = None
             if worker_active or not window_open:
+                skip_reason = pause_reason or 'MISSED_SLOT'
                 def skip():
                     advance()
                     JobRun.objects.get_or_create(definition=job,scheduled_slot=slot,defaults=dict(
                         config_version=job.config_version,version_bindings=job.version_bindings,status='SKIPPED',
-                        finished_at=now,error_category='MISSED_SLOT'))
+                        finished_at=now,error_category=skip_reason))
                 with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
                     with stage('schedule'):
                         run_short_write(skip,idempotent=True,max_attempts=3)
-                    record('schedule','SKIPPED',code=wait_reason or 'MISSED_SLOT')
+                    record('schedule','SKIPPED',code=pause_reason or wait_reason or skip_reason)
             else:
                 with collection_trace(getattr(self.profile,'data_root',None),lane,slot,origin='scheduler'):
                     with stage('schedule'):

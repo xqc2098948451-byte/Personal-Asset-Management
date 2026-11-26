@@ -1,7 +1,9 @@
 """Independent prepaid half-hour opportunities. No transaction spans source I/O."""
 from datetime import timedelta
+from pathlib import Path
 from time import monotonic, sleep
 from uuid import uuid4
+from django.conf import settings
 from django.db import DatabaseError
 from pam.core.errors import PersistenceBusy
 from pam.core.transactions import run_short_write
@@ -20,9 +22,15 @@ def run_intraday_references(*, at, guard, transport=None, feed_keys=None, formal
     known={row['key']for row in feed_catalog()}
     if feed_keys is not None and (type(feed_keys)is not tuple or len(feed_keys)!=1 or feed_keys[0]not in known):
         raise ValueError('INTRADAY_SINGLE_FEED_SCOPE')
+    slot = bucket(at)
     if formal:
+        from .formal_collection_window import PAUSED_REASON, slot_allowed
         from .formal_reference_schedule import eligible_start, require_schedule
         require_schedule(at)
+        configured_root = getattr(settings, 'PAM_FORMAL_OPERATIONS_ROOT', None)
+        root = Path(configured_root) if configured_root else None
+        if not slot_allowed(root, slot):
+            return dict(status='SKIPPED', requests=0, items=[], reason=PAUSED_REASON)
         if not eligible_start(at):
             return dict(status='SKIPPED', requests=0, items=[], reason='FORMAL_REFERENCE_WINDOW_MISSED')
     elif not scope.enabled():
@@ -33,7 +41,6 @@ def run_intraday_references(*, at, guard, transport=None, feed_keys=None, formal
         if not maintenance_clear():
             return dict(status='DEFERRED',requests=0,items=[],reason='REFERENCE_MAINTENANCE_NOT_CLEAR')
     run_token = uuid4()
-    slot = bucket(at)
     start_mono = monotonic()
     high = at
 
@@ -43,6 +50,8 @@ def run_intraday_references(*, at, guard, transport=None, feed_keys=None, formal
         now = utc_now()
         if formal:
             require_schedule(now)
+            if not slot_allowed(root, slot):
+                raise ValueError(PAUSED_REASON)
             if now >= slot + timedelta(minutes=3):
                 raise ValueError('FORMAL_REFERENCE_WINDOW_EXPIRED')
         else:

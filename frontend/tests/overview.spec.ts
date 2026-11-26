@@ -38,7 +38,7 @@ for (const layout of overviewLayouts) {
     } else {
       expect(Math.abs(trendBox.y - allocationBox.y)).toBeLessThan(10)
     }
-    const attention = (await heading('需要关注').boundingBox())!
+    const attention = (await page.getByRole('region', { name: '资产与偿债提示' }).boundingBox())!
     const goal = (await heading('长期目标进度').boundingBox())!
     expect(attention.y).toBeGreaterThan(allocationBox.y + allocationBox.height)
     expect(goal.y).toBeGreaterThan(attention.y)
@@ -55,7 +55,8 @@ test('overview shows a concise attention card and omits source dates', async ({ 
   await expect(page.locator('summary').filter({ hasText: /估值与策略口径|^数据依据$|^目标假设与口径$|^技术依据$/ })).toHaveCount(0)
   await expect(page.getByText('字段状态未提供', { exact: false })).toHaveCount(0)
   await expect(page.getByText('缺少同批偿债预测', { exact: false })).toBeVisible()
-  await expect(page.getByRole('heading', { name: '需要关注', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '需要关注', exact: true })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: '资产与偿债提示' })).toBeVisible()
   await expect(page.locator('.metric-value .data-date')).toHaveCount(0)
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
@@ -88,6 +89,6 @@ test('overview keeps stale asset data without showing risk assessment details', 
   await expect(page.getByRole('heading', { name: '当前待关注事项', exact: true })).toHaveCount(0)
   await expect(page.locator('.findings-table')).toHaveCount(0)
   await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
-  await expect(page.getByRole('heading', { name: '需要关注', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: '资产与偿债提示' })).toBeVisible()
   await expect(page.locator('.metric-value .data-status')).toHaveCount(0)
 })

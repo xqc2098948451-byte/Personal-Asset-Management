@@ -1,5 +1,6 @@
 """Read source receipts from the formal application database."""
 from datetime import timedelta
+from pathlib import Path
 
 from django.conf import settings
 from django.db.models import F, FilteredRelation, Q, Subquery
@@ -7,6 +8,7 @@ from django.db.models import F, FilteredRelation, Q, Subquery
 from pam.authentication import managed_accounts
 from pam.core.values import require_utc
 
+from .formal_collection_window import PAUSED_REASON, slot_allowed
 from .intraday_reference_contracts import SINA_INDEX, bucket, feed_catalog, is_sina_index, session
 from .intraday_reference_models import IntradayReferenceAttempt
 
@@ -47,6 +49,8 @@ def scheduled_reference_lanes(receipts, *, at, active_from):
     """Bind existing receipts to the active schedule and detect an overdue open slot."""
     current = {row['lane']: row for row in receipts if row['scheduled_slot'] >= active_from}
     slot = bucket(at)
+    configured_root = getattr(settings, 'PAM_FORMAL_OPERATIONS_ROOT', None)
+    paused = not slot_allowed(Path(configured_root) if configured_root else None, slot)
     rows = []
     for feed in feed_catalog():
         key = feed['key']
@@ -56,7 +60,9 @@ def scheduled_reference_lanes(receipts, *, at, active_from):
                        scheduled_slot=None, checked_at=None, business_date=None, next_slot=None)
             if key in SINA_INDEX:
                 row['source_label'] = '新浪财经'
-        if (slot >= active_from and at >= slot + timedelta(minutes=3) and row['scheduled_slot'] != slot
+        if paused and row['status'] == 'PENDING':
+            row = {**row, 'reason': PAUSED_REASON}
+        if (not paused and slot >= active_from and at >= slot + timedelta(minutes=3) and row['scheduled_slot'] != slot
                 and session(key, slot + timedelta(seconds=5)) is not None):
             row = {**row, 'status': 'UNKNOWN', 'reason': 'FORMAL_REFERENCE_DUE_RECEIPT_MISSING'}
         rows.append(row)

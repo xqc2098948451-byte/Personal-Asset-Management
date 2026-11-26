@@ -14,5 +14,5 @@ const explanations: Record<string, string> = {
 export function trialReason(value: string | null): string {
   if (/^\d{6,8}$/.test(value ?? '')) return `${value}：缺少同日有效报价或完整合同，请由维护者核对资料后等待新估值。`
   const [code, identity] = (value ?? '').split(':')
-  return `${identity ? `${identity}：` : ''}${explanations[code ?? ''] ?? '现有资料不足以完成试算，请由维护者核对技术依据；补齐后重新载入资料。'}`
+  return `${identity ? `${identity}：` : ''}${explanations[code ?? ''] ?? '现有资料不足以完成试算，请维护者核对资料并补齐后重新载入。'}`
 }

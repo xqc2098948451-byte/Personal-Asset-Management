@@ -129,11 +129,11 @@ def _health(owner_id):
             ]
             try:
                 active_from = require_schedule(at)
+                current = {row['lane']: dict(row, name=LABELS[row['lane']])
+                           for row in scheduled_reference_lanes(history, at=at, active_from=active_from)}
             except (ValueError, OSError, TypeError, RecursionError):
                 pass
             else:
-                current = {row['lane']: dict(row, name=LABELS[row['lane']])
-                           for row in scheduled_reference_lanes(history, at=at, active_from=active_from)}
                 other = [row for row in collectors.get('lanes') or [] if row['lane'] not in current]
                 collectors['lanes'] = [*other, *current.values()]
         return result

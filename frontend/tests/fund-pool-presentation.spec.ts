@@ -47,5 +47,5 @@ test('risk analysis remains centralized while asset metrics and valuation dates 
   await expect(page.getByRole('status', { name: /^投资风险：/ })).toHaveCount(0)
   await page.goto('/risk')
   await expect(page).toHaveURL(/\/overview$/)
-  await expect(page.getByRole('heading', { name: '需要关注', exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: '资产与偿债提示' })).toBeVisible()
 })

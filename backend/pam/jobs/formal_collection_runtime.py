@@ -11,6 +11,7 @@ from django.db import connections
 from django.utils import timezone
 
 from pam.core.values import utc_now
+from pam.market.formal_collection_window import PAUSED_REASON, slot_allowed
 
 from .collection_dispatch import ProcessSupervisor
 from .collection_resources import maintenance_clear
@@ -55,6 +56,9 @@ class FormalMarketRuntime(IndependentSchedulerRuntime):
 
     def _worker_guard(self, context):
         self.profile.check_job_scope(context, 'wire')
+
+    def _slot_pause_reason(self, slot):
+        return None if slot_allowed(self.profile.operations_root, slot) else PAUSED_REASON
 
     def guard(self):
         if require_collection(utc_now()) != self.profile:

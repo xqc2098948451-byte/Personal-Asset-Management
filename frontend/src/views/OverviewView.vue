@@ -174,8 +174,7 @@ const path = computed(() => {
           <p v-if="state.denominatorProblem" role="alert">{{ state.denominatorProblem }}</p>
         </section>
       </div>
-      <section class="attention-card" aria-labelledby="attention-heading">
-        <h2 id="attention-heading">需要关注</h2>
+      <section class="attention-card" aria-label="资产与偿债提示">
         <div class="issue-list">
           <article>
             <div class="issue-title"><h3>资产配置</h3><span class="issue-status" :data-state="allocation?.status">{{ issueStatus(allocation) }}</span></div>

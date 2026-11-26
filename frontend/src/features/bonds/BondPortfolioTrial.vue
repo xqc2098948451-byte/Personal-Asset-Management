@@ -52,7 +52,7 @@ watch(() => props.active, active => {
  </div>
  <p v-if="error" role="alert">{{ error }}</p>
  <template v-if="source">
- <div v-if="source.missing_holdings.length"><p v-for="item in source.missing_holdings" :key="item">{{ trialReason(item) }}</p><p class="read-note">可先从空组合选择资料齐全的债券试算；加仓与骑乘需等待持仓资料完整。</p><details><summary>技术依据</summary>{{ source.missing_holdings.join('；') }}</details></div>
+ <div v-if="source.missing_holdings.length"><p v-for="item in source.missing_holdings" :key="item">{{ trialReason(item) }}</p><p class="read-note">可先从空组合选择资料齐全的债券试算；加仓与骑乘需等待持仓资料完整。</p></div>
  <fieldset :disabled="busy">
  <datalist :id="listId+'-buy'"><option v-for="bond in source.instruments" :key="bond.code" :value="bond.code"
    :label="bond.name + ' · 买入 ' + bond.buy + ' / 卖出 ' + bond.sell"></option></datalist>

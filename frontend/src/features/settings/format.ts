@@ -120,6 +120,7 @@ const messages: Record<string, string> = {
   COLLECTION_JOB_STATE_UNVERIFIED: '采集作业状态无法验证，需核对运行记录',
   LATEST_COLLECTION_REPORT_UNAVAILABLE: '最新作业尚无匹配的采集回执，无法确认本次覆盖结果',
   MISSED_SLOT: '已错过计划槽位，按既定策略跳过', SKIPPED_CALENDAR: '当前不在允许采集的日期或时间范围',
+  FORMAL_SINGLE_ROUND_PAUSED: '当天统一采集，此轮已暂停',
   SKIPPED_BUDGET: '本次采集预算不足，已跳过', FENCE_LOST: '作业执行权已失效，保留已提交进度',
 }
 function acquisitionReason(code:string):string|null {

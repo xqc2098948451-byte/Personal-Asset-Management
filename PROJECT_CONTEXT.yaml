@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 129,
-      "summary": "16 个原公共作业已正式启用。日历首次自然轮无到期来源，农行首轮请求的原件已正式入库，净值及周末轮待到期。",
+      "revision": 130,
+      "summary": "正式公共采集和盘中参考使用同一份单轮限制。北京时间 11 月 26 日只放行原定 18:00 槽，次日沿用原排期。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -44,7 +44,8 @@
         "backend/tests/jobs/",
         "backend/tests/market/test_yield_runtime.py",
         "backend/pam/market/bond_quote_store.py",
-        "backend/pam/jobs/formal_collection_scope.py"
+        "backend/pam/jobs/formal_collection_scope.py",
+        "backend/pam/market/formal_collection_window.py"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -162,8 +163,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 126,
-      "summary": "股票持仓类别横向选择、定投筛选常驻已发布。普通账号线上验证两处筛选和红利跟踪指数。",
+      "revision": 127,
+      "summary": "缩小股票基金池的基准说明，隐藏债券试算技术依据及总览提示标题。正式监控识别按当日安排暂停的窗口。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -203,8 +204,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 131,
-      "summary": "正式公网发布 31ce4549，已验证第 5 代调度、账号更新及 37 项 HTTPS 前端文件。例行备份范围保持原核验状态。",
+      "revision": 132,
+      "summary": "正式运维文档登记当日单轮限制与暂停入口，启用时沿用原作业截止时间及次日排期。例行备份沿用原核验状态。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -481,11 +482,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "7f293672a165de7d98081a8a39fbaa1238f27b0e3b51b7efec013d3c1b87423b",
-      "frontend": "fc6b7810fc19e0445603446e4feabd652ac9412ef6bbd4dec36fdd28ea1e8b21",
-      "tooling": "9de8da881718a5ded122e2f7488386efbe911c033b2ec2c655ca938de4d15bd9",
+      "backend": "e39e06e37d527473911de59a93f21adcc0bfb2e375802fcd456c45d3e3631c5f",
+      "frontend": "116cd6f287938dcbf0aaaeb4e1102579d8ea775fede0d820c16f0188e605c25d",
+      "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "385d605b49178c7a3be058998852a02f404249d9df9d01e76882e64b44558fce"
+      "references": "fb09a7f435031d03e67e81b18606de884ab5bfbd6aeb9bf94004b2e29cc8cd42"
     }
   }
 }
