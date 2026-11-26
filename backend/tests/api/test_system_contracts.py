@@ -231,6 +231,43 @@ def test_only_explicit_maintenance_and_release(system_env, system_browser):
     assert data(system_browser, 'settings')['software_release']['release_ref'] == release.release_ref
 
 
+@pytest.mark.parametrize(('contents', 'expected'), [
+    (b'v1.0.0\n', 'v1.0.0'),
+    (b'v12.3.45', 'v12.3.45'),
+    (None, None),
+    (b'v1.0.0-beta\n', None),
+    (b'v1.0.0\nv2.0.0\n', None),
+    (b'\xff', None),
+])
+def test_read_app_version(tmp_path, monkeypatch, contents, expected):
+    from pam.api import system_health
+
+    version_file = tmp_path / 'VERSION'
+    monkeypatch.setattr(system_health, '_VERSION_FILE', version_file)
+    if contents is not None:
+        version_file.write_bytes(contents)
+    assert system_health._read_app_version() == expected
+
+
+def test_software_release_version_is_independent_of_release_record(system_env, system_browser, tmp_path, monkeypatch):
+    from pam.api import system_health
+
+    version_file = tmp_path / 'VERSION'
+    monkeypatch.setattr(system_health, '_VERSION_FILE', version_file)
+    assert data(system_browser, 'settings')['software_release']['app_version'] is None
+    version_file.write_text('v2.3.4\n', encoding='utf-8')
+    assert data(system_browser, 'settings')['software_release'] == {
+        'status': 'UNKNOWN', 'reason': 'NO_RELEASE_RECORD', 'event': None, 'release_ref': None,
+        'occurred_at': None, 'app_version': 'v2.3.4',
+    }
+    release = MaintenanceRecord.objects.create(event='RELEASE', release_ref='be23a921', occurred_at=timezone.now())
+    assert data(system_browser, 'settings')['software_release'] == {
+        'status': 'HEALTHY', 'reason': None, 'event': 'RELEASE', 'release_ref': release.release_ref,
+        'occurred_at': release.occurred_at.isoformat(), 'app_version': 'v2.3.4',
+    }
+    assert 'app_version' not in data(system_browser)['maintenance']
+
+
 @pytest.mark.parametrize('route', ROUTES)
 def test_reads_have_no_business_writes(system_env, system_browser, route):
     with CaptureQueriesContext(connection) as queries:

@@ -8,6 +8,7 @@
     "summary": "按 Owner 指令核对代码、基线及回执。",
     "refs": [
       "docs/PROJECT_GOVERNANCE.md",
+      "docs/VERSIONING.md",
       "docs/CURRENT_VERSION.md",
       "docs/DEVELOPMENT_STATUS.md",
       "docs/architecture/ARCHITECTURE_MANIFEST.md",
@@ -174,15 +175,21 @@
     },
     {
       "id": "api-ui",
-      "revision": 136,
-      "summary": "在既有定投名称与债券横排筛选基础上，前端接入四季（春/夏/秋/冬）× 浅/深色八幅静态水墨背景画与云雾融画全站深色适配，自动模式按北京时间二十四节气（立春/立夏/立秋/立冬）切季，支持侧栏及登录页一键切换，ECharts 随主题同步刷新；金融公式、接口与既有侧栏契约保持不变。",
+      "revision": 137,
+      "summary": "仓库统一软件版本从 v1.0.0 开始。系统设置以可空字段读取 VERSION；管理员监控主显软件版本，保留发布引用和时间并兼容旧响应。纯数字留存版本显示为 vN。既有定投名称、债券横排筛选和八幅四季主题沿用；本次软件版本展示待正式发布与现场核验。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
         "frontend/src/",
-        "backend/pam/core/"
+        "backend/pam/core/",
+        "VERSION",
+        "docs/VERSIONING.md"
       ],
       "refs": [
+        "VERSION",
+        "docs/VERSIONING.md",
+        "backend/pam/api/system_health.py",
+        "frontend/src/features/settings/FormalOperations.vue",
         "backend/pam/api/urls.py",
         "backend/pam/config/urls.py",
         "frontend/src/api/client.ts",
@@ -208,6 +215,8 @@
       "evidence": {
         "as_of": "2026-11-26",
         "refs": [
+          "backend/tests/api/test_system_contracts.py",
+          "frontend/src/features/settings/formal-operations.spec.ts",
           "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
@@ -315,6 +324,14 @@
     ]
   },
   "decisions": [
+    {
+      "id": "owner-software-versioning-20261126",
+      "summary": "软件发布统一采用 SemVer，仓库 VERSION 为版本来源，正式 Git Tag 与之对应。配置、公共数据、策略历史及内部标识沿用各自的版本或审计规则。",
+      "refs": [
+        "docs/VERSIONING.md",
+        "docs/CURRENT_VERSION.md"
+      ]
+    },
     {
       "id": "owner-finance-20261108",
       "summary": "目标按净资产；偿债排除股票/黄金、自然回款、无额外储备；月初生活费与定投分开；工资预测不冒充到账；红利再投月度校对。",
@@ -501,11 +518,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "87283b6683aa5e4ec1b4e1b020d9d7710c4ed5a4a092ea7f68f6d6cc55f9c910",
-      "frontend": "abc38882085a1e39879f3c6a3fca2cbb7db5fee3b72a7e76730bf590e953d22c",
+      "backend": "bf866ed89797d097517b95e901f6b926644dcd112eb8a15f750f3c421a4f7fbb",
+      "frontend": "9646dd9322ad65d29e951c8125000953f8718ca530319d69477c15eef2de3e61",
       "tooling": "ea721e36bcb894a26154b10abff9807675f0cdbd702e7a6e1169803006106d35",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "561cedb398c11b38958eaa7083288a7e7e0d4654f1582e760bdd982821d432dc"
+      "references": "ae2d367fff23564f5a6f5b3dfcb890abd44d129584c295b07783ad7ba6d59aa3"
     }
   }
 }

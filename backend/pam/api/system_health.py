@@ -23,6 +23,7 @@ from pam.market.models import (MarketSource, Observation, SourceRefreshAttempt, 
 from .system_retention import retention_health, storage_health
 
 _collection_evidence=ContextVar('system_collection_evidence',default=None)
+_VERSION_FILE = Path(__file__).resolve().parents[3] / 'VERSION'
 
 
 class SystemHealthDTO(TypedDict):
@@ -407,6 +408,14 @@ def _snapshot(owner_id):
         valuation_run_id=str(row.valuation_run_id) if row and row.valuation_run_id else None)
 
 
+def _read_app_version() -> str | None:
+    try:
+        version = _VERSION_FILE.read_text(encoding='utf-8').removesuffix('\n')
+    except (OSError, UnicodeError):
+        return None
+    return version if re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+', version) else None
+
+
 def maintenance(*, releases_only=False):
     rows = MaintenanceRecord.objects.all()
     if releases_only:
@@ -418,10 +427,13 @@ def maintenance(*, releases_only=False):
     row = rows.order_by('-occurred_at', '-id').first()
     if row and row.event not in {'MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY'}:
         raise ValueError('Invalid explicit maintenance event.')
-    return state('HEALTHY' if row else 'UNKNOWN', None if row else
+    result = state('HEALTHY' if row else 'UNKNOWN', None if row else
         'NO_RELEASE_RECORD' if releases_only else 'NO_MAINTENANCE_RECORD',
         event=category(row.event) if row else None, release_ref=identity(row.release_ref, 80) if row else None,
         occurred_at=row.occurred_at if row else None)
+    if releases_only:
+        result['app_version'] = _read_app_version()
+    return result
 
 
 def read_system_health(owner_id, *, include_account=True) -> SystemHealthDTO:

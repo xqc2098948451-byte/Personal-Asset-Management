@@ -4,6 +4,7 @@ import type { Decoder, Decoded } from '../read/decode'
 
 // Only named operational fields are admitted. No raw configuration object reaches a template.
 const identity: Decoder<string> = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/.test(value) ? value : invalid()
+const appVersion: Decoder<string> = value => typeof value === 'string' && /^v\d+\.\d+\.\d+$/.test(value) ? value : invalid()
 const category: Decoder<string> = value => typeof value === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(value) ? value : invalid()
 const timestamp: Decoder<string> = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value)) ? value : invalid()
 const timezone: Decoder<string> = value => typeof value === 'string' && /^[A-Za-z_+-]+(?:\/[A-Za-z_+-]+){0,2}$/.test(value) ? value : invalid()
@@ -60,8 +61,10 @@ const productSummaryItem = shape({ code: text, ...stateFields, origin: oneOf('EI
   last_attempt_at: nullable(timestamp), checked_at: nullable(timestamp), captured_at: nullable(timestamp),
   publication_date: nullable(day), verified_on: nullable(day), comprehensive_rate: nullable(decimal),
   issues: optional(list(category)) })
-const maintenance = shape({ ...stateFields, event: nullable(oneOf('MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY')),
-  release_ref: nullable(identity), occurred_at: nullable(timestamp) })
+const maintenanceFields = { ...stateFields, event: nullable(oneOf('MANUAL_MAINTENANCE', 'RELEASE', 'RECOVERY')),
+  release_ref: nullable(identity), occurred_at: nullable(timestamp) }
+const maintenance = shape(maintenanceFields)
+const softwareRelease = shape({ ...maintenanceFields, app_version: optional(appVersion) })
 const today = shape({ date: day, evaluated_at: timestamp,
   phase: oneOf('BEFORE', 'WITHIN', 'BETWEEN', 'AFTER', 'NOT_DUE', 'UNKNOWN', 'DISABLED'),
   status: oneOf('WAITING', 'RUNNING', 'COMPLETED', 'FAILED', 'OVERDUE', 'NOT_DUE', 'UNKNOWN', 'DISABLED'),
@@ -155,14 +158,14 @@ const retentionJob = shape({ ...stateFields, config: nullable(shape({ cleanup_en
   misfire_grace_seconds: optional(integer), max_attempts: optional(integer) })
 const dataGenerations = { system_data_generation: nullable(integer), market_data_generation: nullable(integer) }
 const jobConfigVersions = list(shape({ job_key: identity, version: integer }))
-export const adminSettingsData = shape({ software_release: maintenance,
+export const adminSettingsData = shape({ software_release: softwareRelease,
   retention_policy: optional(policy),
   data_versions: shape({ ...dataGenerations, job_config_versions: jobConfigVersions }) })
 export const settingsData = shape({ retention_policy: policy, retention_job: retentionJob,
   source_refresh_policies: list(shape({ policy_id: identity, version: integer, timezone, active_start: time, active_end: time,
     min_interval_seconds: integer, max_opportunities_per_day: integer, enabled: bool })),
   source_validation: list(shape({ source_id: identity, identifier: identity, version: identity, validation_status: category })),
-  software_release: maintenance, data_versions: shape({ ...dataGenerations,
+  software_release: softwareRelease, data_versions: shape({ ...dataGenerations,
     market_protection_generation: nullable(integer), retention_policy_version: nullable(identity),
     job_config_versions: jobConfigVersions,
     applied_migrations: namedMap(['accounts', 'calculation', 'core', 'history', 'jobs', 'market', 'strategy'], identity) }),

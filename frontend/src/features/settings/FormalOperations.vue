@@ -8,6 +8,9 @@ const runtime = computed(() => props.health?.formal_runtime)
 const business = computed(() => props.health?.formal_business)
 const storage = computed(() => props.health?.storage)
 const retention = computed(() => props.health?.retention_maintenance)
+const retentionVersion = computed(() => props.settings?.retention_policy?.config?.version.replace(/^([0-9]+)$/, 'v$1'))
+const release = computed(() => props.settings?.software_release)
+const releaseTrace = computed(() => release.value?.release_ref?.replace(/^([0-9a-f]{8})(?:[0-9a-f]{32}|[0-9a-f]{56})$/i, '$1'))
 const unitLabels = {
   'pam-formal-web.service': 'Web 服务', 'pam-formal-https.service': 'HTTPS 入口',
   'pam-formal-db.service': '数据库服务', 'pam-formal-scheduler.service': '调度服务',
@@ -100,12 +103,14 @@ const resources = computed(() => [
           <dt>已登记原件</dt><dd>{{ storage ? storage.managed_body_count + ' 份 · ' + size(storage.managed_body_bytes) : '待核实' }}</dd>
         </div>
         <div>
-          <dt>留存策略</dt><dd>{{ settings?.retention_policy?.config?.version ?? '暂无正式记录' }}
+          <dt>留存策略</dt><dd>{{ retentionVersion ?? '暂无正式记录' }}
             <small>最近留存任务 {{ when(retention?.last_run?.finished_at) }}</small></dd>
         </div>
         <div>
-          <dt>最近发布</dt><dd>{{ settings?.software_release.release_ref ?? '暂无正式记录' }}
-            <small v-if="settings?.software_release.occurred_at">{{ when(settings.software_release.occurred_at) }}</small>
+          <dt>最近发布</dt><dd>
+            <span>{{ release?.app_version ?? release?.release_ref ?? '暂无正式记录' }}</span>
+            <small v-if="release?.app_version && releaseTrace">{{ releaseTrace }}</small>
+            <small v-if="release?.occurred_at"><time :datetime="release.occurred_at">{{ when(release.occurred_at) }}</time></small>
             <small>最近维护或恢复 {{ when(health?.maintenance?.occurred_at) }}</small></dd>
         </div>
       </dl>
