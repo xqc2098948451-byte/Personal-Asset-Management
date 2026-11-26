@@ -33,7 +33,7 @@ try:
     result = [settings.PAM_DISPLAY_SNAPSHOTS_ENABLED, settings.PAM_PG_SCHEDULER_ENABLED,
               settings.DATABASES['default'].get('CONN_MAX_AGE')]
 except ImproperlyConfigured as exc:
-    raise SystemExit(f'ImproperlyConfigured: {exc}') from None
+    raise SystemExit(str(exc)) from None
 print(json.dumps(result))
 '''],
         cwd=BACKEND, env={**env, **FORMAL_ENV, **overrides},
@@ -47,37 +47,36 @@ def test_formal_defaults_enable_snapshots_and_disable_scheduler_and_connection_r
     assert json.loads(result.stdout) == [True, False, 0]
 
 
-@pytest.mark.parametrize(('value', 'age'), [('0', 0), ('00001', 1), ('3600', 3600)])
-def test_formal_accepts_explicit_switches_and_bounded_connection_age(value, age):
+@pytest.mark.parametrize('age', [0, 1, 3600])
+def test_formal_accepts_explicit_switches_and_bounded_connection_age(age):
     result = load_formal_settings(PAM_DISPLAY_SNAPSHOTS_ENABLED='false',
                                   PAM_FORMAL_SCHEDULER_ENABLED='1',
-                                  PAM_FORMAL_CONN_MAX_AGE=value)
+                                  PAM_FORMAL_CONN_MAX_AGE=str(age))
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout) == [False, True, age]
 
 
-@pytest.mark.parametrize(('name', 'value'), [
-    ('PAM_DISPLAY_SNAPSHOTS_ENABLED', ''),
-    ('PAM_DISPLAY_SNAPSHOTS_ENABLED', 'True'),
-    ('PAM_DISPLAY_SNAPSHOTS_ENABLED', '1'),
-    ('PAM_DISPLAY_SNAPSHOTS_ENABLED', 'false '),
-    ('PAM_FORMAL_SCHEDULER_ENABLED', ''),
-    ('PAM_FORMAL_SCHEDULER_ENABLED', 'true'),
-    ('PAM_FORMAL_SCHEDULER_ENABLED', '2'),
-    ('PAM_FORMAL_SCHEDULER_ENABLED', '0 '),
-    ('PAM_FORMAL_CONN_MAX_AGE', ''),
-    ('PAM_FORMAL_CONN_MAX_AGE', '-1'),
-    ('PAM_FORMAL_CONN_MAX_AGE', '3601'),
-    ('PAM_FORMAL_CONN_MAX_AGE', '1.5'),
-    ('PAM_FORMAL_CONN_MAX_AGE', ' 1'),
-    ('PAM_FORMAL_CONN_MAX_AGE', '1_0'),
-    ('PAM_FORMAL_CONN_MAX_AGE', '9' * 5000),
+@pytest.mark.parametrize(('name', 'value', 'expected_error'), [
+    ('PAM_DISPLAY_SNAPSHOTS_ENABLED', '', 'PAM_DISPLAY_SNAPSHOTS_ENABLED must be true or false.'),
+    ('PAM_DISPLAY_SNAPSHOTS_ENABLED', 'True', 'PAM_DISPLAY_SNAPSHOTS_ENABLED must be true or false.'),
+    ('PAM_DISPLAY_SNAPSHOTS_ENABLED', '1', 'PAM_DISPLAY_SNAPSHOTS_ENABLED must be true or false.'),
+    ('PAM_DISPLAY_SNAPSHOTS_ENABLED', 'false ', 'PAM_DISPLAY_SNAPSHOTS_ENABLED must be true or false.'),
+    ('PAM_FORMAL_SCHEDULER_ENABLED', '', 'Invalid formal setting: PAM_FORMAL_SCHEDULER_ENABLED.'),
+    ('PAM_FORMAL_SCHEDULER_ENABLED', 'true', 'Invalid formal setting: PAM_FORMAL_SCHEDULER_ENABLED.'),
+    ('PAM_FORMAL_SCHEDULER_ENABLED', '2', 'Invalid formal setting: PAM_FORMAL_SCHEDULER_ENABLED.'),
+    ('PAM_FORMAL_SCHEDULER_ENABLED', '0 ', 'Invalid formal setting: PAM_FORMAL_SCHEDULER_ENABLED.'),
+    ('PAM_FORMAL_CONN_MAX_AGE', '', 'Invalid formal setting: PAM_FORMAL_CONN_MAX_AGE.'),
+    ('PAM_FORMAL_CONN_MAX_AGE', '-1', 'Invalid formal setting: PAM_FORMAL_CONN_MAX_AGE.'),
+    ('PAM_FORMAL_CONN_MAX_AGE', '3601', 'Invalid formal setting: PAM_FORMAL_CONN_MAX_AGE.'),
+    ('PAM_FORMAL_CONN_MAX_AGE', '1.5', 'Invalid formal setting: PAM_FORMAL_CONN_MAX_AGE.'),
+    ('PAM_FORMAL_CONN_MAX_AGE', ' 1', 'Invalid formal setting: PAM_FORMAL_CONN_MAX_AGE.'),
+    ('PAM_FORMAL_CONN_MAX_AGE', '1_0', 'Invalid formal setting: PAM_FORMAL_CONN_MAX_AGE.'),
+    ('PAM_FORMAL_CONN_MAX_AGE', '9' * 5000, 'Invalid formal setting: PAM_FORMAL_CONN_MAX_AGE.'),
 ])
-def test_formal_rejects_invalid_environment_values(name, value):
+def test_formal_rejects_invalid_environment_values(name, value, expected_error):
     result = load_formal_settings(**{name: value})
     assert result.returncode == 1
-    assert result.stderr.startswith('ImproperlyConfigured: '), result.stderr
-    assert name in result.stderr
+    assert result.stderr.strip() == expected_error
 
 
 @pytest.mark.parametrize('restore_settings', [{}, {'PAM_MANAGED_RESTORE_DATABASE': 'pam_formal_restore_test'}])

@@ -196,8 +196,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 127,
-      "summary": "盘中定时器已按第二版绑定上线。正式单元限定仅调度器启用调度标志并保留代理与库路径配置。",
+      "revision": 128,
+      "summary": "盘中定时器已按第二版绑定上线。正式配置测试已以真实 Django 复核错误口径并保持独立单元隔离。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -475,7 +475,7 @@
       "frontend": "69a8dcb18817810e411e4681382f316ae0fb5993d66b4e7b97e2f2022b4956d1",
       "tooling": "4bebd2c675731cecfe8282afb0824c70f012de0b21e1bd6b4f1215582c40a48d",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "094823259aecd96217677232df9d045b7fd5051ae7983130cacad2f70ee955f5"
+      "references": "1169283cca0fe2ebe4e7f3c43771503e9bfb50944871fdce1826f35b00f48c47"
     }
   }
 }
