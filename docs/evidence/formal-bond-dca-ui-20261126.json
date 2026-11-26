@@ -1,0 +1,17 @@
+{
+  "production_release": "ee167448fd323c5a703dc82b7222c654fc4c9153",
+  "previous_release": "56a6dfa5d2c2d0be4efb77d2ebca2d877bc9efb7",
+  "release_verified_at": "2026-11-26T17:14:08+08:00",
+  "formal_readback_at": "2026-11-26T17:15:15+08:00",
+  "scheduler_generation": 12,
+  "account_refresh": "SUCCEEDED",
+  "admitted_collection_slot": "2026-11-26T18:00:00+08:00",
+  "public_https_files_verified": 37,
+  "browser_check": {
+    "dca_reviewed_fund_names_and_codes": "VISIBLE",
+    "bond_edit_dates": "CENTERED_ON_ONE_ROW",
+    "bond_holding_filter_rows": 1,
+    "bond_quote_filter_rows": 2
+  },
+  "local_tests": { "frontend_unit_passed": 79, "browser_passed": 7, "build": "PASS", "lint": "PASS" }
+}
