@@ -16,6 +16,8 @@ def test_manifest_binds_exact_providers_and_original_half_hour_schedule():
     assert manifest['timer'] == '*-*-* *:00,30:05 UTC'
     assert not manifest['catch_up']
     assert set(manifest['sources']) == {'SP500', 'NASDAQ100', 'SGE_AU9999', 'XAU_CFD'}
+    assert manifest['sources']['SP500'] == 'https://hq.sinajs.cn/?list=gb_$inx'
+    assert manifest['sources']['NASDAQ100'] == 'https://hq.sinajs.cn/?list=gb_$ndx'
     assert validate_manifest(manifest, ORIGIN, DATABASE) == SLOT
     with pytest.raises(ValueError):
         validate_manifest(manifest, ORIGIN, 'pam_formal_other')
@@ -35,6 +37,9 @@ def test_private_schedule_and_database_admission_must_match(settings, tmp_path, 
     path = tmp_path / schedule.FILENAME
     path.write_text(json.dumps(manifest), encoding='utf-8')
     path.chmod(0o600)
+    with pytest.raises(ValueError):
+        schedule.require_schedule(SLOT)
+    SystemSetting.objects.create(key='formal-reference-schedule-v1', version=1, value=manifest)
     with pytest.raises(ValueError):
         schedule.require_schedule(SLOT)
     SystemSetting.objects.create(key=schedule.SETTING_KEY, version=1, value=manifest)
@@ -59,10 +64,11 @@ def test_monitor_waits_for_a_current_round_and_never_relabels_old_receipts(monke
     from pam.market import formal_references as references
 
     monkeypatch.setattr(references, 'session', lambda key, at: at.date() if key == 'SP500' else None)
-    old = {'lane': 'SP500', 'status': 'CHANGED', 'scheduled_slot': SLOT - timedelta(minutes=30)}
+    old = {'lane': 'SP500', 'status': 'FAILED', 'scheduled_slot': SLOT, 'source_label': '东方财富'}
     waiting = references.scheduled_reference_lanes([old], at=SLOT, active_from=SLOT)
     assert [row['status'] for row in waiting] == ['PENDING'] * 4
-    receipt = {**old, 'scheduled_slot': SLOT}
+    assert waiting[0]['source_label'] == '新浪财经'
+    receipt = {**old, 'status': 'CHANGED', 'source_label': '新浪财经'}
     checked = references.scheduled_reference_lanes([receipt], at=SLOT + timedelta(minutes=1), active_from=SLOT)
     assert {row['lane']: row['status'] for row in checked}['SP500'] == 'CHANGED'
     late = references.scheduled_reference_lanes([receipt], at=SLOT + timedelta(minutes=33), active_from=SLOT)

@@ -43,6 +43,12 @@ def cached_response(request, query):
     spec = resolve_spec(request.path)
     if spec is None or spec.normalize(query) is None:
         return None
+    if spec.path == '/api/v1/market-references/':
+        from .daily_references import formal_references_enabled
+        # The formal reference timer publishes receipts directly. The formal
+        # account worker does not rebuild this shared display snapshot.
+        if formal_references_enabled():
+            return None
     found = read_snapshot(spec, request.user.pk, query)
     if found is None:
         return None

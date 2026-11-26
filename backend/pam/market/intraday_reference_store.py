@@ -4,7 +4,8 @@ from datetime import datetime, timedelta
 from hashlib import sha256
 from pam.core.values import require_utc
 from .contracts import canonical
-from .intraday_reference_contracts import VERSION, SHANGHAI, feed_catalog, request_url, source_spec, bucket, session
+from .intraday_reference_contracts import (VERSION, SHANGHAI, feed_catalog, request_url, source_spec, bucket,
+                                             session, is_sina_index, sina_index_page)
 from .intraday_reference_parsers import parse_quote
 
 REASONS = frozenset(('INTRADAY_PUBLISHED','INTRADAY_UNCHANGED','INTRADAY_HTTP_REJECTED','INTRADAY_PARSE_FAILED',
@@ -16,9 +17,10 @@ def digest(payload):
 
 
 def build_payload(key, url, body, *, captured_at):
-    if url != request_url(key):
+    sina_index = is_sina_index(key, url)
+    if not sina_index and url != request_url(key):
         raise ValueError('INTRADAY_WIRE_BINDING')
-    parsed = parse_quote(key, body, captured_at=captured_at)
+    parsed = parse_quote(key, body, captured_at=captured_at, sina_index=sina_index)
     return dict(version=VERSION, source_url=url, captured_at=captured_at.isoformat(), body_base64=base64.b64encode(body).decode('ascii'),
         body_sha256=sha256(body).hexdigest(), parsed=parsed)
 
@@ -26,8 +28,10 @@ def build_payload(key, url, body, *, captured_at):
 def validate_attempt(row):
     require_utc(row.claimed_at)
     require_utc(row.slot_at)
+    formal = is_sina_index(row.feed_key, row.request_url)
     if (row.slot_at != bucket(row.claimed_at) or session(row.feed_key,row.claimed_at) is None
-            or row.host != source_spec(row.feed_key).host or row.request_url != request_url(row.feed_key)):
+            or row.host != source_spec(row.feed_key, formal=formal).host
+            or row.request_url != request_url(row.feed_key, formal=formal)):
         raise ValueError('INTRADAY_ATTEMPT_BINDING')
 
 
@@ -50,6 +54,7 @@ def validate_result(row):
     if row.status == 'SUCCEEDED':
         if (row.reason not in ('INTRADAY_PUBLISHED','INTRADAY_UNCHANGED') or row.snapshot is None
                 or row.snapshot.feed_key != row.attempt.feed_key
+                or row.snapshot.payload.get('source_url') != row.attempt.request_url
                 or row.snapshot.captured_at > row.attempt.claimed_at+timedelta(seconds=30)
                 or row.snapshot.captured_at > row.completed_at
                 or row.reason=='INTRADAY_PUBLISHED' and row.snapshot.captured_at < row.attempt.claimed_at):
@@ -72,6 +77,8 @@ def read_intraday_references(*, at):
             quote_kind='INTRADAY', market_state='OPEN' if session(key,at) is not None else 'CLOSED', request_count=0)
         latest = Snapshot.objects.filter(feed_key=key,captured_at__lte=at).order_by('-captured_at','-id').first()
         if latest:
+            if is_sina_index(key, latest.payload['source_url']):
+                row.update(source=f"新浪财经 / {spec['name']}", source_url=sina_index_page(key))
             row.update({k:latest.payload['parsed'][k] for k in ('price','change','change_percent','source_at','source_date','precision','delayed')})
             row.update(captured_at=latest.captured_at.isoformat(),status='AVAILABLE',issue=None)
             source_at = datetime.fromisoformat(row['source_at']) if row['source_at'] else None

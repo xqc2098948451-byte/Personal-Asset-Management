@@ -7,7 +7,7 @@ from django.db.models import F, FilteredRelation, Q, Subquery
 from pam.authentication import managed_accounts
 from pam.core.values import require_utc
 
-from .intraday_reference_contracts import bucket, feed_catalog, session
+from .intraday_reference_contracts import SINA_INDEX, bucket, feed_catalog, is_sina_index, session
 from .intraday_reference_models import IntradayReferenceAttempt
 
 
@@ -24,7 +24,7 @@ def read_formal_reference_lanes(*, at):
     latest = [Subquery(attempts.filter(feed_key=key).order_by('-slot_at').values('pk')[:1]) for key in keys]
     receipts = attempts.filter(pk__in=latest).annotate(
         terminal=FilteredRelation('intradayreferenceresult', condition=Q(intradayreferenceresult__completed_at__lte=at)),
-    ).values('feed_key', 'slot_at', checked_at=F('terminal__completed_at'), result=F('terminal__status'),
+    ).values('feed_key', 'slot_at', 'request_url', checked_at=F('terminal__completed_at'), result=F('terminal__status'),
              reason=F('terminal__reason'), business_date=F('terminal__snapshot__payload__parsed__source_date'))
 
     by_feed = {}
@@ -38,6 +38,8 @@ def read_formal_reference_lanes(*, at):
         key = receipt['feed_key']
         by_feed[key] = dict(lane=key, status=status, reason=reason, scheduled_slot=receipt['slot_at'],
                             checked_at=receipt['checked_at'], business_date=receipt['business_date'], next_slot=None)
+        if key in SINA_INDEX:
+            by_feed[key]['source_label'] = '新浪财经' if is_sina_index(key, receipt['request_url']) else '东方财富'
     return [by_feed[key] for key in keys if key in by_feed]
 
 
@@ -48,8 +50,12 @@ def scheduled_reference_lanes(receipts, *, at, active_from):
     rows = []
     for feed in feed_catalog():
         key = feed['key']
-        row = current.get(key, dict(lane=key, status='PENDING', reason='FORMAL_REFERENCE_FIRST_RECEIPT_PENDING',
-            scheduled_slot=None, checked_at=None, business_date=None, next_slot=None))
+        row = current.get(key)
+        if row is None or key in SINA_INDEX and row.get('source_label') != '新浪财经':
+            row = dict(lane=key, status='PENDING', reason='FORMAL_REFERENCE_FIRST_RECEIPT_PENDING',
+                       scheduled_slot=None, checked_at=None, business_date=None, next_slot=None)
+            if key in SINA_INDEX:
+                row['source_label'] = '新浪财经'
         if (slot >= active_from and at >= slot + timedelta(minutes=3) and row['scheduled_slot'] != slot
                 and session(key, slot + timedelta(seconds=5)) is not None):
             row = {**row, 'status': 'UNKNOWN', 'reason': 'FORMAL_REFERENCE_DUE_RECEIPT_MISSING'}

@@ -17,6 +17,14 @@ TARGETS = {
     'SGE_AU9999': ('www.sge.com.cn', '/sjzx/yshqbg'),
     'XAU_CFD': ('hq.sinajs.cn', '/?list=hf_XAU'),
 }
+SINA_INDEX = {
+    'SP500': ('inx', '标普500指数'),
+    'NASDAQ100': ('ndx', '纳斯达克100'),
+}
+FORMAL_TARGETS = {**TARGETS, **{
+    key: ('hq.sinajs.cn', '/?list=gb_$' + symbol)
+    for key, (symbol, _) in SINA_INDEX.items()
+}}
 
 
 class IntradayWireSpec(SourceSpec):
@@ -25,7 +33,9 @@ class IntradayWireSpec(SourceSpec):
         value['paths'] = ('/reviewed-intraday-reference',)
         SourceSpec(**value)
         key = self.identifier.removeprefix('INTRADAY_')
-        if key not in TARGETS or (self.host, self.paths, self.version) != (TARGETS[key][0], (TARGETS[key][1],), '1'):
+        target = (FORMAL_TARGETS if self.version == '2' and key in SINA_INDEX else TARGETS).get(key)
+        if (self.version not in ('1', '2') or self.version == '2' and key not in SINA_INDEX
+                or target is None or (self.host, self.paths) != (target[0], (target[1],))):
             raise ValueError('INTRADAY_WIRE_NOT_LITERAL')
 
 
@@ -38,19 +48,28 @@ def feed(key):
     return next(item for item in feed_catalog() if item['key'] == key)
 
 
-def source_spec(key):
-    host, path = TARGETS[key]
-    return IntradayWireSpec(identifier='INTRADAY_'+key, version='1', host=host, paths=(path,),
+def source_spec(key, *, formal=False):
+    host, path = (FORMAL_TARGETS if formal else TARGETS)[key]
+    return IntradayWireSpec(identifier='INTRADAY_'+key, version='2' if formal and key in SINA_INDEX else '1', host=host, paths=(path,),
         mime_types=('text/html',) if key == 'SGE_AU9999' else
-            ('text/plain', 'application/javascript', 'text/javascript') if key == 'XAU_CFD' else ('application/json', 'text/plain'),
+            ('text/plain', 'application/javascript', 'text/javascript') if host == 'hq.sinajs.cn' else ('application/json', 'text/plain'),
         max_bytes=MAX_BYTES, terms_review='OWNER_INTRADAY_REFERENCE_20261106_PERSONAL_NONCOMMERCIAL',
         min_interval_seconds=5, calendar_id=feed(key)['calendar'],
         timezone='America/New_York' if key in ('SP500', 'NASDAQ100') else 'Asia/Shanghai')
 
 
-def request_url(key):
-    host, path = TARGETS[key]
+def request_url(key, *, formal=False):
+    host, path = (FORMAL_TARGETS if formal else TARGETS)[key]
     return 'https://'+host+path
+
+
+def is_sina_index(key, url):
+    return key in SINA_INDEX and url == request_url(key, formal=True)
+
+
+def sina_index_page(key):
+    symbol, _ = SINA_INDEX[key]
+    return f'https://stock.finance.sina.com.cn/usstock/quotes/.{symbol.upper()}.html'
 
 
 def bucket(at):

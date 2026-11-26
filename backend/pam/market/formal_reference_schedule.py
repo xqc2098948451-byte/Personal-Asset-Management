@@ -9,12 +9,12 @@ from django.db import connection
 from pam.core.values import require_utc
 from pam.jobs.models import SystemSetting
 
-from .intraday_reference_contracts import TARGETS, bucket, request_url
+from .intraday_reference_contracts import FORMAL_TARGETS, bucket, request_url
 from .intraday_reference_scope import encoded
 
 
 FILENAME = 'formal-reference-schedule.json'
-SETTING_KEY = 'formal-reference-schedule-v1'
+SETTING_KEY = 'formal-reference-schedule-v2'
 STOP_MARKER = 'FORMAL_REFERENCE_STOP'
 TIMER = '*-*-* *:00,30:05 UTC'
 
@@ -24,11 +24,11 @@ def reference_manifest(origin, database, active_from):
     if active_from != bucket(active_from):
         raise ValueError('FORMAL_REFERENCE_SCHEDULE_BOUNDARY')
     return {
-        'kind': 'PAMFormalReferenceScheduleV1',
+        'kind': 'PAMFormalReferenceScheduleV2',
         'binding': {'origin': origin, 'database': database},
         'active_from': active_from.isoformat(),
         'timer': TIMER,
-        'sources': {key: request_url(key) for key in TARGETS},
+        'sources': {key: request_url(key, formal=True) for key in FORMAL_TARGETS},
         'interval_seconds': 1800,
         'catch_up': False,
         'display_only': True,

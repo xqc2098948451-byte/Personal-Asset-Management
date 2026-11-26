@@ -135,3 +135,12 @@ it('rejects invented timestamp precision and excess intraday requests', () => {
   const count = intradayReferences(); count.data.items[0]!.request_count = 49
   expect(() => decodeReferences(count)).toThrow()
 })
+
+it('accepts only the matching Sina page for each formal index quote', () => {
+  const body = intradayReferences()
+  body.data.items[0]!.source_url = 'https://stock.finance.sina.com.cn/usstock/quotes/.INX.html'
+  body.data.items[1]!.source_url = 'https://stock.finance.sina.com.cn/usstock/quotes/.NDX.html'
+  expect(decodeReferences(body).items.slice(0, 2).map(item => item.key)).toEqual(['SP500', 'NASDAQ100'])
+  body.data.items[0]!.source_url = body.data.items[1]!.source_url
+  expect(() => decodeReferences(body)).toThrow()
+})

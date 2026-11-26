@@ -16,9 +16,10 @@ from .source_policy import ClockSample
 
 
 class BoundedReferenceTransport:
-    def __init__(self, *, guard, spec_for=source_spec):
+    def __init__(self, *, guard, spec_for=source_spec, referer_for=None):
         self.guard = guard
         self.spec_for = spec_for
+        self.referer_for = referer_for
 
     def __call__(self, key, url):
         from pam.jobs.collection_diagnostics import record, response_status, stage
@@ -34,9 +35,13 @@ class BoundedReferenceTransport:
         sample = lambda: ClockSample(utc_now(), monotonic()).validate()
         deadline = sample().mono + 30
         protocol = h11.Connection(h11.CLIENT, max_incomplete_event_size=16384)
+        referer = self.referer_for(key) if self.referer_for else None
+        if referer is None:
+            referer = ("https://finance.sina.com.cn/futures/quotes/XAU.shtml" if key == 'XAU_CFD' else
+                       "https://quote.eastmoney.com/" if key in ('SP500', 'NASDAQ100') else 'https://'+spec.host+'/')
         wire = protocol.send(h11.Request(method=b"GET", target=target.encode("ascii"), headers=[
             (b"Host", spec.host.encode("ascii")), (b"Accept", b"*/*"), (b"Accept-Encoding", b"identity"),
-            (b"Referer", ("https://finance.sina.com.cn/futures/quotes/XAU.shtml" if key=='XAU_CFD' else "https://quote.eastmoney.com/" if key in ('SP500','NASDAQ100') else 'https://'+spec.host+'/').encode('ascii')),
+            (b"Referer", referer.encode('ascii')),
             (b"Connection", b"close"), (b"User-Agent", b"PAM-Official-Transport/1")]))
         wire += protocol.send(h11.EndOfMessage())
         tls = None

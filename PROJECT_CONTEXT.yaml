@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 123,
-      "summary": "正式盘中首轮两路黄金已入库，东方财富两路失败。",
+      "revision": 124,
+      "summary": "正式盘中标普及纳指改用新浪，保留原排期。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 117,
-      "summary": "管理员监控首轮回执与正式库一致。",
+      "revision": 118,
+      "summary": "参考行情与监控按正式来源标注。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -266,8 +266,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 123,
-      "summary": "原盘中定时器停用，正式定时器首轮已核验。",
+      "revision": 124,
+      "summary": "正式盘中来源绑定更新至第二版。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -324,8 +324,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 74,
-      "summary": "加入正式日备预检和D盘取回的定向校验。",
+      "revision": 75,
+      "summary": "复核盘中参考来源及金融索引。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -580,11 +580,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "33463cf8373744ddee8824cef6f6f5538cac8b16b400174e161a421cda48b53a",
-      "frontend": "0aff2d6f2f5a28d317d08e287ce93002d211407d55d632331e1a60c2b866459f",
+      "backend": "2afc35de3c260e99e683faa34501306a48e93a6477a3fdc00faf570bc83c9a41",
+      "frontend": "49cb0eff23b8be1bf40ee61857a8a3023eb6e2e1b5b9460799814ba3dec0e968",
       "tooling": "9fc3a46b9de54f0f0b89bdc548a9c91647c6e866146d257b721ae59e9e54f1eb",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "be9364d6c1a30cc1ea854af7f98601aec804a717778ede8d71f6d3b5ac175212"
+      "references": "9c5977d94ee63a308d2f0d0c5793ec9e2faea97794400ad88e98b5d1fc7b49bc"
     }
   }
 }

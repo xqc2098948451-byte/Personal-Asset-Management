@@ -5,20 +5,37 @@ import re
 from pam.core.values import require_utc
 from .daily_reference_parsers import _json
 from .daily_reference_legacy_parsers import _number, _Page
-from .intraday_reference_contracts import VERSION, MAX_BYTES, SHANGHAI, NEW_YORK, feed
+from .intraday_reference_contracts import VERSION, MAX_BYTES, SHANGHAI, NEW_YORK, SINA_INDEX, feed, session
 
 
 def _decimal(value):
     return format(value, 'f')
 
 
-def parse_quote(key, body, *, captured_at):
+def parse_quote(key, body, *, captured_at, sina_index=False):
     require_utc(captured_at)
     if type(body) is not bytes or not 0 < len(body) <= MAX_BYTES:
         raise ValueError('INTRADAY_BODY_BOUND')
     source_at = None
     previous = None
-    if key in ('SP500', 'NASDAQ100'):
+    if sina_index:
+        symbol, name = SINA_INDEX[key]
+        text = body.decode('gb18030').strip()
+        match = re.fullmatch(r'var hq_str_gb_\$' + symbol + r'="([^"\r\n]+)";', text)
+        if not match:
+            raise ValueError('INTRADAY_INDEX_WRAPPER')
+        values = match[1].split(',')
+        if len(values) not in (30, 38) or values[0] != name:
+            raise ValueError('INTRADAY_INDEX_IDENTITY')
+        # Sina's US quote page maps the regular quote, previous close and
+        # Beijing update time to these fields, separately from after-hours.
+        price, previous, opening, high, low = (_number(values[i], positive=True) for i in (1, 26, 5, 6, 7))
+        source_at = datetime.strptime(values[3], '%Y-%m-%d %H:%M:%S').replace(tzinfo=SHANGHAI).astimezone(timezone.utc)
+        source_date = source_at.astimezone(NEW_YORK).date()
+        current_session = session(key, captured_at)
+        if current_session is not None and source_date != current_session:
+            raise ValueError('INTRADAY_INDEX_STALE_SESSION')
+    elif key in ('SP500', 'NASDAQ100'):
         obj = _json(body.decode('utf-8'))
         if type(obj) is not dict or type(obj.get('data')) is not dict:
             raise ValueError('INTRADAY_INDEX_SHAPE')
@@ -65,7 +82,6 @@ def parse_quote(key, body, *, captured_at):
         if len(values) != 5:
             raise ValueError('INTRADAY_SGE_FIELDS')
         price, high, low, opening = (_number(v, positive=True) for v in values[1:])
-        from .intraday_reference_contracts import session
         if source_date > captured_at.astimezone(SHANGHAI).date() and source_date != session(key,captured_at,fresh_calendar=True):
             raise ValueError('INTRADAY_SOURCE_FUTURE')
     else:

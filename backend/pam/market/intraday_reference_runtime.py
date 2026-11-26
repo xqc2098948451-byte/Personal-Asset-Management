@@ -7,7 +7,8 @@ from pam.core.errors import PersistenceBusy
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
 from . import intraday_reference_scope as scope
-from .intraday_reference_contracts import feed_catalog, request_url, source_spec, session, bucket, MAX_BYTES
+from .intraday_reference_contracts import (SINA_INDEX, feed_catalog, request_url, source_spec, session, bucket,
+                                             MAX_BYTES, sina_index_page)
 from .intraday_reference_store import build_payload, digest
 from .daily_reference_runtime import BoundedReferenceTransport, _retry
 
@@ -52,7 +53,13 @@ def run_intraday_references(*, at, guard, transport=None, feed_keys=None, formal
         high = now
         return now
 
-    wire = transport or BoundedReferenceTransport(guard=check,spec_for=source_spec)
+    def spec_for(key):
+        return source_spec(key, formal=formal)
+
+    def referer_for(key):
+        return sina_index_page(key) if formal and key in SINA_INDEX else None
+
+    wire = transport or BoundedReferenceTransport(guard=check, spec_for=spec_for, referer_for=referer_for)
     outcomes=[]
     requests=0
     for feed in feed_catalog():
@@ -61,7 +68,8 @@ def run_intraday_references(*, at, guard, transport=None, feed_keys=None, formal
         now=check()
         if session(key,now) is None:
             continue
-        host=source_spec(key).host
+        spec = spec_for(key)
+        host=spec.host
         if feed_keys is not None:
             # Same-host siblings wait outside SQLite; independent hosts never
             # wait for this one. No extra attempt or retry is created here.
@@ -94,7 +102,7 @@ def run_intraday_references(*, at, guard, transport=None, feed_keys=None, formal
                 if now < end+timedelta(seconds=5):
                     return None
             return Attempt.objects.create(feed_key=key,slot_at=slot,claimed_at=now,token=run_token,
-                host=host,request_url=request_url(key))
+                host=host,request_url=request_url(key, formal=formal))
         try:
             attempt=run_short_write(claim)
         except (DatabaseError, PersistenceBusy):
@@ -132,7 +140,7 @@ def run_intraday_references(*, at, guard, transport=None, feed_keys=None, formal
                 retry_at=_retry(response['feedback'],captured)
             elif (response.get('status')!=200 or type(response.get('body')) is not bytes
                     or not 0 < len(response['body']) <= MAX_BYTES
-                    or response.get('mime','').split(';',1)[0].strip().lower() not in source_spec(key).mime_types):
+                    or response.get('mime','').split(';',1)[0].strip().lower() not in spec.mime_types):
                 reason='INTRADAY_HTTP_REJECTED'
             else:
                 try:
@@ -156,7 +164,8 @@ def run_intraday_references(*, at, guard, transport=None, feed_keys=None, formal
                     return (value['parsed']['source_date'],value['parsed']['source_at'] or '')
                 if latest is not None and source_order(payload)<source_order(latest.payload):
                     why='INTRADAY_SOURCE_REGRESSION'
-                elif (formal or feed_keys is not None) and latest is not None and payload['parsed']==latest.payload['parsed']:
+                elif ((formal or feed_keys is not None) and latest is not None
+                      and payload['source_url'] == latest.payload['source_url'] and payload['parsed'] == latest.payload['parsed']):
                     snapshot=latest;unchanged=True
                 else:
                     snapshot=Snapshot.objects.create(feed_key=key,payload=payload,payload_hash=digest(payload),captured_at=captured)

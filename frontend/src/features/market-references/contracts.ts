@@ -28,7 +28,9 @@ function decodeIntraday(value: unknown) {
     const pin = identity[index]!
     const expectedUrl = ['https://quote.eastmoney.com/gb/zsSPX.html', 'https://quote.eastmoney.com/gb/zsNDX100.html',
       'https://www.sge.com.cn/sjzx/yshqbg', 'https://finance.sina.com.cn/futures/quotes/XAU.shtml'][index]
-    if (row.key !== pin[0] || row.group !== pin[1] || row.unit !== pin[2] || row.source_url !== expectedUrl
+    const sinaUrl = ['https://stock.finance.sina.com.cn/usstock/quotes/.INX.html', 'https://stock.finance.sina.com.cn/usstock/quotes/.NDX.html'][index]
+    if (row.key !== pin[0] || row.group !== pin[1] || row.unit !== pin[2]
+      || (row.source_url !== expectedUrl && !(row.quote_kind === 'INTRADAY' && row.source_url === sinaUrl))
       || row.request_count > 48 || (row.status === 'MISSING') !== (row.price === null)
       || (row.price !== null && (row.source_date === null || row.captured_at === null))) return invalid()
     if (row.key === 'XAU_CFD' && (!row.name.includes('CFD') || !row.source.includes('CFD'))) return invalid()

@@ -68,12 +68,49 @@ def test_formal_round_uses_the_same_processing_with_independent_admission(active
     monkeypatch.setattr(scope, '_sealed', None)
     checked = []
     monkeypatch.setattr(formal_reference_schedule, 'require_schedule', checked.append)
-    fetch = fetcher(clock)
-    assert run(fetch)['requests'] == 0
+    legacy_fetch = fetcher(clock)
+    urls = {}
+
+    def fetch(key, url):
+        if key not in ('SP500', 'NASDAQ100'):
+            return legacy_fetch(key, url)
+        symbol, name = ('inx', '标普500指数') if key == 'SP500' else ('ndx', '纳斯达克100')
+        assert url == f'https://hq.sinajs.cn/?list=gb_${symbol}'
+        urls[key] = url
+        fields = [''] * 30
+        fields[0:8] = [name, '102.5', '2.5', '2026-11-06 22:59:00', '2.5', '101', '103', '100']
+        fields[26] = '100'
+        body = f'var hq_str_gb_${symbol}="{",".join(fields)}";'.encode('gb18030')
+        return dict(status=200, body=body, mime='application/javascript', feedback=())
+
+    assert run(legacy_fetch)['requests'] == 0
     result = runtime.run_intraday_references(at=AT, guard=lambda: None, transport=fetch, formal=True)
     assert result['requests'] == 4
     assert Result.objects.filter(status='SUCCEEDED').count() == 4
-    assert checked[0] == AT and len(checked) > len(fetch.calls)
+    assert checked[0] == AT and len(checked) > result['requests']
+    for key, url in urls.items():
+        attempt = Attempt.objects.get(feed_key=key)
+        assert attempt.request_url == url
+        snapshot = Snapshot.objects.get(feed_key=key)
+        snapshot.clean()
+        assert snapshot.payload['parsed']['price'] == '102.5'
+        assert snapshot.payload['parsed']['source_at'] == '2026-11-06T14:59:00+00:00'
+    from django.core.exceptions import ValidationError
+    from pam.market.intraday_reference_contracts import request_url
+    receipt = Result.objects.get(attempt__feed_key='SP500')
+    prior = Snapshot(feed_key='SP500', captured_at=receipt.snapshot.captured_at,
+                     payload={'source_url': request_url('SP500')})
+    receipt.snapshot = prior
+    receipt.reason = 'INTRADAY_UNCHANGED'
+    with pytest.raises(ValidationError, match='Invalid intraday result'):
+        receipt.clean()
+    assert read_intraday_references(at=clock[0])['items'][0]['source'] == '新浪财经 / 标普500'
+    from pam.market.intraday_reference_store import build_payload
+    body = fetch('NASDAQ100', urls['NASDAQ100'])['body']
+    with pytest.raises(ValueError, match='INTRADAY_INDEX_WRAPPER'):
+        build_payload('SP500', urls['SP500'], body, captured_at=AT)
+    with pytest.raises(ValueError, match='INTRADAY_INDEX_STALE_SESSION'):
+        build_payload('NASDAQ100', urls['NASDAQ100'], body.replace(b'2026-11-06', b'2026-11-05'), captured_at=AT)
     advance(1800)
     advance(65)
     result = runtime.run_intraday_references(at=clock[0], guard=lambda: None, transport=fetch, formal=True)

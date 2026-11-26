@@ -44,7 +44,7 @@ export function formalTaskRows(lanes: Lane[], jobs: Job[]) {
     if (evidence) return { ...evidence, frequency: evidence.frequency ?? identity.frequency, groups: evidence.groups ?? identity.groups }
     const job = byJob.get(identity.lane)
     if (!job) unconnected.add(identity.lane)
-    return { ...identity, job, status: 'UNKNOWN', reason: job?.error_category ?? job?.reason ?? null, round_checked: null, round_expected: null,
+    return { ...identity, job, source_label: null, status: 'UNKNOWN', reason: job?.error_category ?? job?.reason ?? null, round_checked: null, round_expected: null,
       checked_at: job?.last_attempt_at ?? null, scheduled_slot: job?.scheduled_slot ?? null,
       business_date: job?.last_success_data_date ?? null, next_slot: null, today: null, source_checks: null }
   }

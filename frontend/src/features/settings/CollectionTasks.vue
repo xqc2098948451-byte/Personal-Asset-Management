@@ -42,7 +42,7 @@ const sourceNames: Record<string, string> = {
 const fundDisclosure = /^(fund|dividend|gold)-(metadata|nav|fees|announcements)(-|$)/
 function sourceLabel(lane: Lane) {
   const nav = lane.lane.startsWith('fund-nav-') || (props.formal || lane.source_checks) && (lane.lane === 'dividend-nav' || lane.lane === 'gold-nav')
-  const source = nav ? sourceNames['fund-nav'] : sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : '')
+  const source = lane.source_label ?? (nav ? sourceNames['fund-nav'] : sourceNames[lane.lane] ?? (fundDisclosure.test(lane.lane) ? '证监会基金披露' : ''))
   return props.formal && source && props.unconnected?.has(lane.lane) ? '原来源 · ' + source : source
 }
 function cadence(lane: Lane): keyof typeof cadences {
@@ -182,7 +182,7 @@ watch(selected, lane => { if (!lane && dialog.value?.open) dialog.value.close() 
           </dl>
         </section>
         <p v-if="selectedHistory" class="snapshot-note">
-          正式库历史回执 · {{ modes[selectedHistory.status] }} · {{ when(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
+          正式库历史回执<template v-if="selectedHistory.source_label"> · {{ selectedHistory.source_label }}</template> · {{ modes[selectedHistory.status] }} · {{ when(selectedHistory.checked_at ?? selectedHistory.scheduled_slot) }}
         </p>
         <CurveEvidence v-if="selected.lane === 'yield-curve' && !unconnected?.has(selected.lane) && (!formal || collectors?.weighted_yield)" :curve="collectors?.weighted_yield" />
       </template>
