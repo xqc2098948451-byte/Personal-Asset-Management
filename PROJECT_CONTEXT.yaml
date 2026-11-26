@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 130,
-      "summary": "正式公共采集和盘中参考使用同一份单轮限制。北京时间 11 月 26 日只放行原定 18:00 槽，次日沿用原排期。",
+      "revision": 131,
+      "summary": "正式公共采集和盘中参考已启用同一份单轮限制，暂停期间无新增外部采集认领。11 月 26 日只放行原定 18:00 槽，次日沿用原排期。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -55,6 +55,7 @@
       "evidence": {
         "as_of": "2026-11-26",
         "refs": [
+          "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
           "docs/evidence/formal-reference-collection-20261125.json",
@@ -163,8 +164,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 127,
-      "summary": "缩小股票基金池的基准说明，隐藏债券试算技术依据及总览提示标题。正式监控识别按当日安排暂停的窗口。",
+      "revision": 128,
+      "summary": "公网验证股票基金池基准说明为 12px，债券试算技术依据和总览提示标题已移除。正式监控能回读当日主动跳过的窗口。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -193,6 +194,7 @@
       "evidence": {
         "as_of": "2026-11-26",
         "refs": [
+          "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
           "docs/evidence/formal-account-admin-release-20261125.json",
@@ -204,8 +206,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 132,
-      "summary": "正式运维文档登记当日单轮限制与暂停入口，启用时沿用原作业截止时间及次日排期。例行备份沿用原核验状态。",
+      "revision": 133,
+      "summary": "正式发布 9aac1fd1，核验第 8 代调度、账号刷新与 37 个 HTTPS 文件。单轮配置按原截止时间执行，例行备份沿用原核验状态。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -239,6 +241,7 @@
       "evidence": {
         "as_of": "2026-11-26",
         "refs": [
+          "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
           "docs/evidence/formal-reference-collection-20261125.json",
@@ -486,7 +489,7 @@
       "frontend": "116cd6f287938dcbf0aaaeb4e1102579d8ea775fede0d820c16f0188e605c25d",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "fb09a7f435031d03e67e81b18606de884ab5bfbd6aeb9bf94004b2e29cc8cd42"
+      "references": "84b8c0fc9fbfe88e328084a8997516298c11813e1c4f2d95f95e52e32d19658b"
     }
   }
 }

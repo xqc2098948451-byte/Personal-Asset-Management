@@ -1,0 +1,33 @@
+{
+  "production_release": "9aac1fd14f473ce34ee52b913dde09838c77f47a",
+  "external_collection_paused_at": "2026-11-26T15:22:29+08:00",
+  "release_verified_at": "2026-11-26T15:46:29+08:00",
+  "formal_readback_at": "2026-11-26T15:48:40+08:00",
+  "scheduler_generation": 8,
+  "account_refresh": "SUCCEEDED",
+  "enabled_public_jobs": 16,
+  "market_workers_started_since_pause": 0,
+  "reference_claims_since_pause": 0,
+  "intentional_skips": 1,
+  "paused_monitor_lane": "abc-bond",
+  "admitted_slot": "2026-11-26T18:00:00+08:00",
+  "normal_schedule_resume_date": "2026-11-27",
+  "scheduled_lanes": [
+    "fund-nav", "dividend-nav", "gold-nav", "fund-announcements", "yield-curve",
+    "fund-fees", "dividend-fees", "gold-fees", "XAU_CFD"
+  ],
+  "round_result": "AWAITING_SCHEDULED_TIME",
+  "public_https_files_verified": 37,
+  "browser_check": {
+    "fund_pool_benchmarks_px": [12, 12, 12],
+    "bond_trial_technical_disclosure": "REMOVED",
+    "overview_notice_heading": "REMOVED",
+    "overview_notice_region": "VISIBLE"
+  },
+  "local_tests": {
+    "frontend_unit_passed": 35,
+    "browser_passed": 12,
+    "backend_passed": 19,
+    "legacy_calendar_baseline_failures_reproduced": 3
+  }
+}
