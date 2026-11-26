@@ -171,8 +171,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 135,
-      "summary": "在既有定投名称与债券横排筛选基础上，前端接入四季（春/夏/秋/冬）× 浅/深色八幅静态水墨背景画与云雾融画全站深色适配，支持侧栏及登录页一键切换与自动按月切季，ECharts 随主题同步刷新；金融公式、接口与既有侧栏契约保持不变。",
+      "revision": 136,
+      "summary": "在既有定投名称与债券横排筛选基础上，前端接入四季（春/夏/秋/冬）× 浅/深色八幅静态水墨背景画与云雾融画全站深色适配，自动模式按北京时间二十四节气（立春/立夏/立秋/立冬）切季，支持侧栏及登录页一键切换，ECharts 随主题同步刷新；金融公式、接口与既有侧栏契约保持不变。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -498,7 +498,7 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "e573d9a2a70c5b31183f483f3f05739672460b5410582dd87e07e1e021138c53",
-      "frontend": "35b733e5a8f4b2d5ed8c77a167d9833ee43bb457e80dba757307dce24f45b751",
+      "frontend": "abc38882085a1e39879f3c6a3fca2cbb7db5fee3b72a7e76730bf590e953d22c",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
       "references": "f5c7c4e5e4e3b2cb54d73567470bb2c66d183d1698de971da91b99a3bafda0f6"

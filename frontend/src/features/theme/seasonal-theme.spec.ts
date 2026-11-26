@@ -16,11 +16,12 @@ afterEach(() => {
 
 describe('seasonal theme', () => {
   it.each([
-    ['2026-02-28T15:59:59Z', 'winter'], ['2026-02-28T16:00:00Z', 'spring'],
-    ['2026-05-31T15:59:59Z', 'spring'], ['2026-05-31T16:00:00Z', 'summer'],
-    ['2026-08-31T15:59:59Z', 'summer'], ['2026-08-31T16:00:00Z', 'autumn'],
-    ['2026-11-30T15:59:59Z', 'autumn'], ['2026-11-30T16:00:00Z', 'winter'],
-  ])('resolves %s in Asia/Shanghai as %s', async (date, expected) => {
+    ['2025-02-02T15:59:59Z', 'winter'], ['2025-02-02T16:00:00Z', 'spring'],
+    ['2026-02-03T15:59:59Z', 'winter'], ['2026-02-03T16:00:00Z', 'spring'],
+    ['2026-05-04T15:59:59Z', 'spring'], ['2026-05-04T16:00:00Z', 'summer'],
+    ['2026-08-06T15:59:59Z', 'summer'], ['2026-08-06T16:00:00Z', 'autumn'],
+    ['2026-11-06T15:59:59Z', 'autumn'], ['2026-11-06T16:00:00Z', 'winter'],
+  ])('resolves %s in Asia/Shanghai solar terms as %s', async (date, expected) => {
     const { resolveSeason } = await import('./seasonal-theme')
     expect(resolveSeason(new Date(date))).toBe(expected)
   })
@@ -34,7 +35,7 @@ describe('seasonal theme', () => {
 
     expect(preferences.theme.value).toBe('light')
     expect(preferences.seasonMode.value).toBe('auto')
-    expect(document.documentElement.dataset).toMatchObject({ theme: 'light', season: 'autumn' })
+    expect(document.documentElement.dataset).toMatchObject({ theme: 'light', season: 'winter' })
     expect([localStorage.length, sessionStorage.length]).toEqual([0, 0])
     expect(setItem).not.toHaveBeenCalled()
     expect(removeItem).not.toHaveBeenCalled()
