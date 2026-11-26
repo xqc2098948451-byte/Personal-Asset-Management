@@ -40,9 +40,10 @@ const allocationBands = computed(() => holdingBuckets.slice(1).map(item => {
   const position = intervalPosition(weight, target)
   const direction = position?.direction ?? 'UNKNOWN'
   const label = { LOW: '偏低', HIGH: '偏高', WITHIN: '达标', UNKNOWN: '待核验' }[direction]
-  const description = !position ? '区间偏离待核验' : direction === 'WITHIN' ? '处于目标区间内'
-    : (direction === 'LOW' ? '低于目标下限' : '高于目标上限') + ' ' + percent(position.distance, 2) + ' 个百分点'
-  return { ...item, weight, target, direction, label, description }
+  const distance = position && position.direction !== 'WITHIN' ? percent(position.distance, 2) + ' 个百分点' : null
+  const description = distance ? (direction === 'LOW' ? '低于目标下限' : '高于目标上限') + ' ' + distance
+    : position ? '处于目标区间内' : '区间偏离待核验'
+  return { ...item, weight, target, direction, status: distance ? `${label} ${distance}` : label, description }
 }))
 const cnyHoldings = computed(() => (data.value?.holdings ?? []).filter(row => displayFund(row.asset_code)))
 const cnyPlans = computed(() => (data.value?.dca_plans ?? []).filter(row => displayFund(row.fund_code)
@@ -64,7 +65,7 @@ useAutoRefresh(refresh, () => page.busy.value)
       <dt>{{ item.name }}</dt><dd :title="item.description">
       <div class="band-reading">
         <strong>{{ amount(item.weight, 'fraction', 2) }}</strong>
-        <span class="band-status">{{ item.label }}</span>
+        <span class="band-status">{{ item.status }}</span>
       </div>
       <div class="allocation-track" aria-hidden="true">
         <i v-if="item.target?.lower != null && item.target?.upper != null" :style="{ left: Number(item.target.lower) * 100 + '%', width: (Number(item.target.upper) - Number(item.target.lower)) * 100 + '%' }"></i>

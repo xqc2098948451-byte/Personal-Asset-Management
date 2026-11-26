@@ -17,7 +17,7 @@ it('filters frequency and official channel independently without changing plan a
  expect(w.text()).toContain('100')
  w.unmount()
 })
-it('lists the confirmed four columns and keeps dates, costs and edit with each fund',async()=>{
+it('lists four columns with one visible edit and keeps plan details and removal behind the summary',async()=>{
  const w=mount(DcaTable,{props:{rows,holdings:[],editable:true}})
  expect(w.findAll('thead th').map(th=>th.text())).toEqual(['基金','频率','每期金额','状态'])
  const row=w.get('tbody tr')
@@ -25,7 +25,12 @@ it('lists the confirmed four columns and keeps dates, costs and edit with each f
  const detail=row.get('th details')
  expect(detail.text()).toContain('2026-11-01')
  expect(detail.text()).toContain('申购费')
- await detail.get('button').trigger('click')
+ expect(detail.attributes('open')).toBeUndefined()
+ expect(detail.get('button').text()).toBe('删除计划')
+ const edit=row.findAll('button').filter(button=>button.text()==='修改')
+ expect(edit).toHaveLength(1)
+ expect(edit[0]!.isVisible()).toBe(true)
+ await edit[0]!.trigger('click')
  expect(w.emitted('edit')).toEqual([['daily']])
  w.unmount()
 })

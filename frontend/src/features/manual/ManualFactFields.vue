@@ -5,11 +5,14 @@ import type { CashKind, ManualChange, ManualModule } from './types'
 import { calculateEntry } from './entry'
 import { lotErrors, settlementError, unknownRemainder } from './bond-lots'
 import type { EntryInput } from './entry'
+import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 const goldIdentity = useGoldIdentity()
-const props = defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; cashEntry?: boolean; entry?: EntryInput; showErrors?: boolean; showTransit?: boolean; asOf?: string }>()
+const props = withDefaults(defineProps<{ change: ManualChange; module: ManualModule; cashKind?: CashKind; cashEntry?: boolean; entry?: EntryInput; showErrors?: boolean; showTransit?: boolean; asOf?: string }>(), { showTransit: true })
 const emit = defineEmits<{ edited: [] }>()
+const equityFundName = computed(() => props.module === 'equity' && 'fund_code' in props.change
+  ? holdingFundName(props.change.fund_code?.trim().toUpperCase()) : '名称未提供')
 const calculation = computed(() => props.entry ? calculateEntry(props.change, props.entry) : null)
 const entryStarted = computed(() => props.entry?.kind === 'FUND_REPORTED_VALUE'
   ? !!(props.entry.reportedValue || props.entry.reportedProfit)
@@ -34,12 +37,22 @@ function addLot(remainder = false) {
   const next = remainder ? unknownRemainder(props.change) : { settlement_date: null, face_amount: money(), total_cost: money() }
   if (next) { lots.push(next); emit('edited') }
 }
+function editFundCode(event: Event) {
+  if (!('units' in props.change)) return
+  const input = event.target as HTMLInputElement
+  if (props.module === 'equity') input.value = input.value.trim().toUpperCase()
+  props.change.fund_code = input.value
+  emit('edited')
+}
 function transit(event: Event) {
   if (!('in_transit' in props.change)) return
   const kind = (event.target as HTMLSelectElement).value as 'NONE' | 'AMOUNT' | 'UNITS'
   props.change.in_transit = kind === 'NONE' ? { kind } : { kind, value: kind === 'AMOUNT' ? money() : fundUnits(),
     included_in_total_cost: 'UNKNOWN', included_in_cash: 'UNKNOWN', attribution: 'UNKNOWN' }
   emit('edited')
+}
+function openInvalidTransit(event: Event) {
+  (event.currentTarget as HTMLDetailsElement).open = true
 }
 function quantity(event: Event) {
   if (!('quantity' in props.change)) return
@@ -71,7 +84,8 @@ function cashCategory(event: Event) {
 <template>
   <div class="manual-fields">
     <template v-if="'units' in change">
-      <label v-if="change.operation === 'CREATE'">基金代码<input v-model="change.fund_code" aria-label="基金代码" placeholder="如 050025" required maxlength="32" @input="emit('edited')"></label>
+      <label v-if="change.operation === 'CREATE'">基金代码<input :value="change.fund_code" aria-label="基金代码" placeholder="如 050025" required maxlength="32" @input="editFundCode"></label>
+      <p v-if="equityFundName !== '名称未提供'" class="manual-note">{{ equityFundName }}</p>
       <p v-if="module === 'gold' && 'fund_code' in change" class="manual-note">{{ goldIdentity(change.fund_code)?.name ?? '名称未提供' }} · {{ goldIdentity(change.fund_code)?.category ?? '分类待核验' }}</p>
       <GoldNameSource v-if="module === 'gold' && 'fund_code' in change" :code="change.fund_code" />
       <label v-if="change.operation === 'CREATE' && module === 'equity'">基金类别<select v-model="change.bucket" aria-label="基金类别" required @change="emit('edited')">
@@ -85,14 +99,19 @@ function cashCategory(event: Event) {
         <p class="manual-note">请填写同一笔持仓、同一净值日期的市值和盈亏。原值留作月度核验，保存后的市值和盈亏随净值更新。</p>
       </template>
       <label v-else>总成本（元）<input v-model="change.total_cost.value" aria-label="总成本（元）" placeholder="如 10000.00" inputmode="decimal" required @input="emit('edited')"></label>
-      <label v-if="showTransit !== false">在途资料（选填）<select :value="change.in_transit.kind" aria-label="在途资料" @change="transit"><option value="NONE">无</option><option value="AMOUNT">在途金额</option><option value="UNITS">已确认在途份额</option></select></label>
-      <template v-if="showTransit !== false && change.in_transit.kind !== 'NONE'">
-        <label>在途值<input v-model="change.in_transit.value.value" aria-label="在途值" inputmode="decimal" required @input="emit('edited')"></label>
-        <label>在途是否已含总成本<select v-model="change.in_transit.included_in_total_cost" aria-label="在途是否已含总成本" @change="emit('edited')"><option value="UNKNOWN">未知</option><option value="YES">是</option><option value="NO">否</option></select></label>
-        <label>在途是否已含现金<select v-model="change.in_transit.included_in_cash" aria-label="在途是否已含现金" @change="emit('edited')"><option value="UNKNOWN">未知</option><option value="YES">是</option><option value="NO">否</option></select></label>
-        <label>在途计价归属<select v-model="change.in_transit.attribution" aria-label="在途计价归属" @change="emit('edited')"><option value="UNKNOWN">未知</option><option value="HOLDING">持仓</option><option value="CASH">现金</option><option value="CONFLICT">冲突</option></select></label>
-        <p class="manual-note">在途归属须依据已确认事实；预计份额不能冒充已持有份额。</p>
-      </template>
+      <details v-if="showTransit" class="manual-transit" :open="change.in_transit.kind !== 'NONE'" @invalid.capture="openInvalidTransit">
+        <summary>在途资料（选填）</summary>
+        <div class="manual-fields">
+          <label>在途类型<select :value="change.in_transit.kind" aria-label="在途资料" @change="transit"><option value="NONE">无</option><option value="AMOUNT">在途金额</option><option value="UNITS">已确认在途份额</option></select></label>
+          <template v-if="change.in_transit.kind !== 'NONE'">
+            <label>在途值<input v-model="change.in_transit.value.value" aria-label="在途值" inputmode="decimal" required @input="emit('edited')"></label>
+            <label>在途是否已含总成本<select v-model="change.in_transit.included_in_total_cost" aria-label="在途是否已含总成本" @change="emit('edited')"><option value="UNKNOWN">未知</option><option value="YES">是</option><option value="NO">否</option></select></label>
+            <label>在途是否已含现金<select v-model="change.in_transit.included_in_cash" aria-label="在途是否已含现金" @change="emit('edited')"><option value="UNKNOWN">未知</option><option value="YES">是</option><option value="NO">否</option></select></label>
+            <label>在途计价归属<select v-model="change.in_transit.attribution" aria-label="在途计价归属" @change="emit('edited')"><option value="UNKNOWN">未知</option><option value="HOLDING">持仓</option><option value="CASH">现金</option><option value="CONFLICT">冲突</option></select></label>
+            <p class="manual-note">在途归属须依据已确认事实；预计份额不能冒充已持有份额。</p>
+          </template>
+        </div>
+      </details>
     </template>
     <template v-else-if="'quantity' in change">
       <label v-if="change.operation === 'CREATE'">债券代码<input v-model="change.bond_code" aria-label="债券代码" placeholder="如 019749" required maxlength="32" @input="emit('edited')"></label>
@@ -165,3 +184,8 @@ function cashCategory(event: Event) {
     <p v-for="(message, key) in errors" :key="key" class="manual-entry-error" role="alert">{{ message }}</p>
   </div>
 </template>
+<style scoped>
+.manual-transit { grid-column: 1 / -1; border: 1px solid var(--pam-border); padding: 8px 12px; background: var(--pam-inset); }
+.manual-transit summary { cursor: pointer; color: var(--pam-ink); font-size: 13px; }
+.manual-transit > .manual-fields { margin-top: 10px; }
+</style>

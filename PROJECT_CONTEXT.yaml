@@ -75,8 +75,8 @@
     },
     {
       "id": "holdings",
-      "revision": 37,
-      "summary": "正式页面已验证定投份额名称和代码、债券修改的确认月份与事实日期居中并排。两种宽度的实签名加仓和历史批次测试通过。",
+      "revision": 38,
+      "summary": "股票持仓与独立定投录入即时规范基金代码并显示已确认名称。可选在途资料集中在可展开区段，有在途事实时默认展开。本次调整在本地实现。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -102,6 +102,8 @@
           "docs/evidence/formal-bond-dca-ui-20261126.json",
           "docs/evidence/account-feature-production-20261123.json",
           "backend/tests/database/test_fund_confirmation.py",
+          "frontend/src/features/manual/manual-language.spec.ts",
+          "frontend/src/features/manual/manual-components.spec.ts",
           "docs/evidence/EVIDENCE_ARCHIVE.md"
         ]
       }
@@ -175,8 +177,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 137,
-      "summary": "仓库统一软件版本从 v1.0.0 开始。系统设置以可空字段读取 VERSION；管理员监控主显软件版本，保留发布引用和时间并兼容旧响应。纯数字留存版本显示为 vN。既有定投名称、债券横排筛选和八幅四季主题沿用；本次软件版本展示待正式发布与现场核验。",
+      "revision": 138,
+      "summary": "股票页持仓盈亏与参考行情涨跌采用主题语义色，行情摘要显示涨跌幅，定投可直接修改并保留详情中的删除入口，基金池基准使用内嵌面板样式，配置偏离显示距离。结算表单统一 A股红利 标签并按已实现盈亏着色。本次调整在本地实现。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -217,6 +219,10 @@
         "refs": [
           "backend/tests/api/test_system_contracts.py",
           "frontend/src/features/settings/formal-operations.spec.ts",
+          "frontend/src/features/equity/presentation.spec.ts",
+          "frontend/src/features/read/dca-filters.spec.ts",
+          "frontend/src/features/market-references/market-references.spec.ts",
+          "frontend/src/features/finance/investment-settlement.spec.ts",
           "docs/evidence/formal-single-round-20261126.json",
           "docs/evidence/formal-market-collection-20261126.json",
           "docs/evidence/formal-index-source-repair-20261126.json",
@@ -519,10 +525,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "bf866ed89797d097517b95e901f6b926644dcd112eb8a15f750f3c421a4f7fbb",
-      "frontend": "9646dd9322ad65d29e951c8125000953f8718ca530319d69477c15eef2de3e61",
+      "frontend": "5c05442a988dbee70c655f922b50f8deb2e193e45fd815ecbfef3a11c8edd5ac",
       "tooling": "ea721e36bcb894a26154b10abff9807675f0cdbd702e7a6e1169803006106d35",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "ae2d367fff23564f5a6f5b3dfcb890abd44d129584c295b07783ad7ba6d59aa3"
+      "references": "9b3de245be30d722a1b7bb8f243b5dddb513a0ddd17586b9c4d85889ae8adecb"
     }
   }
 }

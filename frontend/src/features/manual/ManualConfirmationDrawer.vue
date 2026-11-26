@@ -335,6 +335,13 @@ function dcaCode(plan: DcaChange): string {
     ?? (created && 'fund_code' in created ? created.fund_code : undefined)
     ?? current.value.find(row => row.holding_id === plan.holding_id)?.fund_code ?? '')
 }
+function editDcaCode(plan: DcaChange, event: Event) {
+  if (!plan.plan_id || plan.operation !== 'CREATE') return
+  const input = event.target as HTMLInputElement
+  input.value = input.value.trim().toUpperCase()
+  plan.fund_code = input.value
+  session.value?.changed(true)
+}
 </script>
 
 <template>
@@ -426,7 +433,8 @@ function dcaCode(plan: DcaChange): string {
             <section v-for="plan in state.draft.dca_changes.filter(plan => plan.operation !== 'REMOVE')" :key="dcaIdentity(plan)" class="manual-draft-card manual-fields">
               <h3 v-if="plan.operation === 'REVISE' || plan.holding_id">{{ labels[dcaIdentity(plan)] }}<template v-if="!initialAction"> · 当前定投计划 · 未保存</template></h3>
               <p v-if="!initialAction && !archiveHoldingId" class="manual-note">记录当前计划，不记录逐笔成交，不改变策略目标。</p>
-              <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input v-model.trim="plan.fund_code" aria-label="定投基金代码" placeholder="如 050025" maxlength="32" required @input="plan.fund_code = plan.fund_code.toUpperCase(); session.changed(true)"></label>
+              <label v-if="plan.plan_id && plan.operation === 'CREATE'">基金代码<input :value="plan.fund_code" aria-label="定投基金代码" placeholder="如 050025" maxlength="32" required @input="editDcaCode(plan, $event)"></label>
+              <p v-if="module === 'equity' && plan.plan_id && plan.operation === 'CREATE' && holdingFundName(plan.fund_code) !== '名称未提供'" class="manual-note">{{ holdingFundName(plan.fund_code) }}</p>
               <label>计划生效日期<input v-model="plan.effective_date" type="date" aria-label="计划生效日期" required @input="session.changed(true)"></label>
               <label>当前定投金额（元）<input v-model="plan.amount.value" aria-label="当前定投金额（元）" placeholder="如 500.00" inputmode="decimal" required @input="session.changed(true)"></label>
               <label>当前定投频率<select v-model="plan.frequency.kind" aria-label="当前定投频率" @change="session.changed(true)"><option value="DAILY">每日（自然日）</option><option value="WORKDAY">每个申购开放日</option><option value="WEEKLY">每周</option><option value="MONTHLY">每月</option></select></label>

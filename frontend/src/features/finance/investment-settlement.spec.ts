@@ -44,9 +44,11 @@ describe('atomic investment settlement UI', () => {
       path.endsWith('/preview/') ? { data: binding() } : { data: { id: 'saved', preview_id:'preview', content_hash:'hash' } })
     const w = mount(InvestmentSettlementForm, { props: { module: 'equity', transport: { request } as ReadTransport } })
     await fill(w)
+    expect(w.get('option[value="china_low_vol_dividend"]').text()).toBe('A股红利')
     await w.get('form').trigger('submit'); await flushPromises()
     expect(request.mock.calls.filter(([p]) => p.includes('/commit/'))).toHaveLength(0)
     expect(w.text()).toContain('9000.00')
+    expect(w.get('.realized-pl').classes()).toEqual(['realized-pl'])
     await w.get('[data-investment-commit]').trigger('click'); await flushPromises()
     expect(request.mock.calls.filter(([p]) => p.includes('/commit/'))).toHaveLength(1)
     expect(w.emitted('saved')).toHaveLength(1)
@@ -184,7 +186,7 @@ describe('full close destination', () => {
     },
     change_summary: { cash_settlement: {
       ...binding().change_summary.cash_settlement, kind: 'SELL', amount: '25.25', quantity_delta: '-10000000',
-      cash_before: '200', cash_after: '225.25',
+      cash_before: '200', cash_after: '225.25', removed_cost: '27.75', realized_pl: '-2.50',
       close_to: { ...target, name: '回款账户', cash_before: '100', cash_after: '125.25' },
     } },
   })
@@ -220,6 +222,7 @@ describe('full close destination', () => {
       cash_position_id: target.position_id, amount: net } })
     expect(form.text()).toContain('回款账户')
     expect(form.text()).toContain('125.25')
+    expect(form.get('.realized-pl.negative').text()).toBe('-2.50 元')
     await form.get('[data-investment-commit]').trigger('click')
     await flushPromises()
     expect(request.mock.calls.find(([path]) => path.endsWith('/commit/'))?.[1]).toMatchObject({

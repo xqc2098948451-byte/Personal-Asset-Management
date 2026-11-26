@@ -261,7 +261,13 @@ describe('shared manual drawer interactions', () => {
     const { wrapper, client } = drawer(module, { kind: 'dca-add' })
     await flushPromises()
     expect((wrapper.get('select[aria-label="基金来源"]').element as HTMLSelectElement).value).toBe('')
-    await wrapper.get('input[aria-label="定投基金代码"]').setValue('SYNTH-UNHELD')
+    const code = wrapper.get<HTMLInputElement>('input[aria-label="定投基金代码"]')
+    if (module === 'equity') {
+      await code.setValue(' 017641 ')
+      expect(wrapper.text()).toContain('摩根标普500指数(QDII)人民币A')
+    }
+    await code.setValue(' synth-unheld ')
+    expect(code.element.value).toBe('SYNTH-UNHELD')
     await wrapper.get('input[aria-label="当前定投金额（元）"]').setValue('80')
     await button(wrapper, '预览变更').trigger('click'); await flushPromises()
     expect(wrapper.find('.manual-preview').exists()).toBe(true)

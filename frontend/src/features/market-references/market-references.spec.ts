@@ -27,10 +27,15 @@ export function references() {
 afterEach(() => { api.state.authenticated = null; vi.useRealTimers() })
 
 it('shows exact closes with two decimals, date and source without a valuation run', async () => {
-  const request = vi.fn(async (_path: string) => references())
+  const body = references()
+  body.data.items[1]!.change_percent = '0.235'
+  const request = vi.fn(async (_path: string) => body)
   const wrapper = mount(MarketReferenceCards, { props: { group: 'equity', transport: reader(request) } })
   await flushPromises()
   for (const text of ['标普500', '纳斯达克100', '7541.40', '-0.51%', '2026-11-03', '东方财富', '点']) expect(wrapper.text()).toContain(text)
+  expect(wrapper.get('summary .reference-change.negative').text()).toBe('-0.51%')
+  expect(wrapper.get('summary .reference-change.positive').text()).toBe('+0.24%')
+  expect(wrapper.get('.reference-detail').text()).toContain('最近抓取')
   expect(wrapper.findAll('summary time').map(time => time.attributes('datetime'))).toEqual(['2026-11-03', '2026-11-03'])
   expect(request).toHaveBeenCalledWith('/api/v1/market-references/')
   wrapper.unmount()
@@ -125,6 +130,7 @@ it('shows intraday prices and distinguishes source time from date-only delayed S
   expect(sge.text()).toContain('未提供具体时分')
   expect(sge.text()).toContain('最近抓取')
   expect(sge.text()).not.toContain('涨跌')
+  expect(sge.find('summary .reference-change').exists()).toBe(false)
   expect(wrapper.get('[data-reference-key="XAU_CFD"]').text()).toContain('行情时间')
   wrapper.unmount()
 })

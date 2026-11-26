@@ -301,7 +301,7 @@ async function resolve() {
     <template v-if="!saleHolding"><label>结算类型<select v-model="form.kind" aria-label="投资结算类型"><option value="BUY">买入</option><option value="SELL">卖出</option><template v-if="module === 'bond'"><option value="COUPON">票息到账</option><option value="REDEMPTION">本金兑付到账</option></template></select></label>
     <label>持仓<select v-model="form.holding" aria-label="交易持仓"><option value="" :disabled="form.kind !== 'BUY'">新增持仓</option><option v-for="row in holdings" :key="row.id" :value="row.id">{{ row.code }}</option></select></label>
     <label v-if="!form.holding">代码<input v-model="form.code" aria-label="交易代码" :placeholder="module === 'bond' ? '如 019749' : '如 050025'" maxlength="32" /></label>
-    <label v-if="!form.holding && module === 'equity'">权益桶<select v-model="form.bucket"><option value="sp500">标普500</option><option value="nasdaq100">纳斯达克100</option><option value="china_low_vol_dividend">中国低波红利</option></select></label>
+    <label v-if="!form.holding && module === 'equity'">权益桶<select v-model="form.bucket"><option value="sp500">标普500</option><option value="nasdaq100">纳斯达克100</option><option value="china_low_vol_dividend">A股红利</option></select></label>
     </template>
     <label>{{ saleHolding ? '实际到账日期' : '实际结算日期' }}<input v-model="form.day" type="date" aria-label="投资结算日期" :max="today" required /></label>
     <label v-if="!closeHolding && form.kind !== 'COUPON'">{{ reduceHolding ? '卖出份额' : '成交份额' }}{{ module === 'bond' ? '（每份面值100元）' : '' }}<input v-model="form.units" inputmode="decimal" aria-label="交易份额" placeholder="如 100.00" /></label>
@@ -320,7 +320,9 @@ async function resolve() {
       <small>请核对所选账户的现有余额，确认这笔到账需要入账。<template v-if="closeHolding && module !== 'bond'">关联定投计划会随清仓停止。</template></small>
     </template>
     <p v-else>{{ form.holding ? holdings.find(row => row.id === form.holding)?.code : form.code }} · {{ form.day }} · {{ form.kind === 'BUY' ? '买入' : form.kind === 'SELL' ? '卖出' : form.kind === 'COUPON' ? '票息到账' : '本金兑付' }}<template v-if="form.kind !== 'COUPON'"> {{ form.units }}份</template></p>
-    <p>移出成本 {{ display(summary.removed_cost, 'CNY', 2) }} · 已实现盈亏 {{ display(summary.realized_pl, 'CNY', 2) }} · 票息 {{ display(summary.interest, 'CNY', 2) }}</p>
+    <p>移出成本 {{ display(summary.removed_cost, 'CNY', 2) }} · 已实现盈亏
+      <span class="realized-pl" :class="{ positive: Number(summary.realized_pl) > 0, negative: Number(summary.realized_pl) < 0 }">{{ display(summary.realized_pl, 'CNY', 2) }}</span>
+      · 票息 {{ display(summary.interest, 'CNY', 2) }}</p>
     <button class="manual-primary" data-investment-commit type="button" :disabled="busy" @click="commit">{{ saleHolding ? '确认' + saleLabel + '并转入现金账户' : '确认持仓与现金一起结算' }}</button>
   </div>
   <button v-if="form.pending" data-investment-resolve type="button" :disabled="busy" @click="resolve">查询原结算结果</button>
@@ -329,3 +331,8 @@ async function resolve() {
   <button v-if="form.pending" data-investment-abandon type="button" :disabled="busy" @click="abandon">安全撤回尚未确认的请求</button>
   <p v-if="error" role="alert">{{ error }}</p><p v-if="saved" role="status">{{ saved }}</p>
 </component></template>
+<style scoped>
+.realized-pl { color: var(--pam-ink); }
+.realized-pl.positive { color: var(--pam-success); }
+.realized-pl.negative { color: var(--pam-danger); }
+</style>

@@ -27,8 +27,8 @@ defineEmits<{ manage: [row: Holding] }>()
       <dl class="holding-metrics holding-facts">
         <div><dt>份额</dt><dd>{{ amount(row.units, 'fund_units') }}</dd></div>
         <div><dt>总成本</dt><dd>{{ amount(row.total_cost, 'CNY', 2) }}</dd></div>
-        <div><dt>浮动盈亏</dt><dd><MetricCell :compact="compact" :metric="row.unrealized_pl" /></dd></div>
-        <div><dt>浮动收益率</dt><dd><MetricCell :compact="compact" :metric="row.unrealized_return" :decimals="2" /></dd></div>
+        <div><dt>浮动盈亏</dt><dd><MetricCell :compact="compact" :metric="row.unrealized_pl" signed /></dd></div>
+        <div><dt>浮动收益率</dt><dd><MetricCell :compact="compact" :metric="row.unrealized_return" :decimals="2" signed /></dd></div>
       </dl>
       <p v-if="missingPurchaseEvidence(purchaseGaps, row.holding_id)" class="holding-note">
         申购状态缺少依据 · 本次估值未能核实申购公告或限额。

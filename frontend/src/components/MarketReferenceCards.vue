@@ -26,13 +26,16 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
             <small v-else-if="row.delayed">延时行情</small>
           </span>
           <span class="market-reference-price"><strong>{{ row.close === null ? '—' : fixedDecimal(row.close, 2) }}</strong>
+            <span v-if="row.change_percent !== null" class="reference-change"
+              :class="{ positive: Number(row.change_percent) > 0, negative: Number(row.change_percent) < 0 }">
+              {{ Number(row.change_percent) > 0 ? '+' : '' }}{{ fixedDecimal(row.change_percent, 2) }}%
+            </span>
             <small>{{ units[row.unit] }} · {{ row.source }}</small>
             <small class="reference-date">行情日期 <time v-if="row.close !== null && row.source_date" :datetime="row.source_date">{{ row.source_date }}</time><template v-else>未提供</template></small>
           </span>
         </summary>
         <div class="reference-detail">
           <span v-if="row.market_state === 'CLOSED'">休市沿用</span>
-          <span v-if="row.change_percent !== null">涨跌 {{ row.change_percent.startsWith('-') ? '' : '+' }}{{ fixedDecimal(row.change_percent, 2) }}%</span>
           <span v-if="row.source_at">行情时间 {{ localTime(row.source_at) }}（北京时间）</span>
           <span v-else-if="row.source_date">未提供具体时分</span>
           <span v-if="row.captured_at">最近抓取 {{ localTime(row.captured_at) }}（北京时间）</span>
@@ -49,7 +52,7 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
 .market-references { padding: 1px 0 17px; }
 .market-reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; align-items: start; }
 .market-reference-grid details { min-width: 0; margin: 0; border-left: 2px solid var(--pam-border); padding: 5px 11px; }
-.market-reference-grid summary { list-style: none; }
+.market-reference-grid summary { cursor: pointer; list-style: none; }
 .market-reference-grid summary:hover .reference-heading { text-decoration: underline; }
 .reference-heading, .market-reference-price { display: block; }
 .reference-date { display: block; }
@@ -57,6 +60,9 @@ const localTime = (value: string) => new Date(value).toLocaleString('zh-CN', { t
 .reference-heading small { font-size: 11px; }
 .market-reference-price { margin-top: 3px; color: var(--pam-ink); font-size: 14px; }
 .market-reference-price strong { font: 600 18px/1.55 var(--investment-number); }
+.reference-change { margin-inline: 6px; font: 600 12px/1.5 var(--investment-number); white-space: nowrap; }
+.reference-change.positive { color: var(--pam-success); }
+.reference-change.negative { color: var(--pam-danger); }
 .reference-detail { display: grid; gap: 3px; margin-top: 8px; color: var(--pam-muted); font-size: 12px; }
 .reference-detail a { color: var(--pam-link); }
 </style>
