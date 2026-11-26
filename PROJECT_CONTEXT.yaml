@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 128,
-      "summary": "正式已启用 16 个原公共作业，复用原来源和排期。公开日历原件已入库回读，自然轮次独立核验。",
+      "revision": 129,
+      "summary": "16 个原公共作业已正式启用。日历首次自然轮无到期来源，农行首轮请求的原件已正式入库，净值及周末轮待到期。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -162,8 +162,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 122,
-      "summary": "管理员监控已现场核对 28 项，待接入为零；23 项取得正式排期与回执状态。修正一处表单计算属性的显式返回，保留行为。",
+      "revision": 123,
+      "summary": "管理员监控实测 28 项，待接入为零。农行未变化、日历未到期与正式库回执一致。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -202,8 +202,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 130,
-      "summary": "正式公网发布启用第 4 代调度及 16 个公共作业。市场作业运行在独立受限单元，旧试运行服务保持停止。",
+      "revision": 131,
+      "summary": "正式公网发布 31ce4549，已验证第 5 代调度、账号更新及 37 项 HTTPS 前端文件。例行备份范围保持原核验状态。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -484,7 +484,7 @@
       "frontend": "b2c5dd771c49dc33ce183f85f3f7fafd2da427b1396bd6f365975f8d31e316a5",
       "tooling": "9de8da881718a5ded122e2f7488386efbe911c033b2ec2c655ca938de4d15bd9",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "315b61b7530b8d9be805101621fe5b5ab8f551200257b87d0e413c0cc272259a"
+      "references": "1713d12f5df88946466526d76ff3771585f2c50d4aadff99ff2f37664c364a2b"
     }
   }
 }

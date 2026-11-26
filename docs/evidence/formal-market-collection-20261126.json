@@ -1,14 +1,17 @@
 {
   "date_beijing": "2026-11-26",
   "release": {
-    "commit": "1e7589c7621a90e611a8ee24dfc22714d208a517",
     "published_at": "2026-11-26T13:01:12+08:00",
     "git_tree": "0367de6b371569ad2f7365263287620e312ead09",
     "https": "ALIVE",
     "source_artifacts_verified": 155,
     "frontend_archive_members": 39,
     "old_trial_scheduler": "INACTIVE",
-    "old_trial_database": "INACTIVE"
+    "old_trial_database": "INACTIVE",
+    "implementation_commit": "1e7589c7621a90e611a8ee24dfc22714d208a517",
+    "deployed_commit": "31ce45498999ed49fcd2f5365ce320857ce32bd1",
+    "main_build_deployed_at": "2026-11-26T13:31:20+08:00",
+    "https_static_members_verified": 37
   },
   "public_calendar_seed": {
     "cutoff": "2026-11-26T04:49:46.363495+00:00",
@@ -20,13 +23,13 @@
     "from_isolated_read_only_snapshot": true
   },
   "formal_scheduler": {
-    "lease_generation": 4,
+    "lease_generation": 5,
     "admitted_public_jobs": 16,
     "projected_rows": 23,
-    "heartbeat_at": "2026-11-26T13:02:50.814807+08:00",
+    "heartbeat_at": "2026-11-26T13:32:22.653071+08:00",
     "account_refresh": {
       "status": "SUCCEEDED",
-      "finished_at": "2026-11-26T13:01:57.262024+08:00"
+      "finished_at": "2026-11-26T13:31:57.265981+08:00"
     },
     "bond_exchange_calendar": "OPEN"
   },
@@ -36,17 +39,52 @@
     "unconnected_rows": 0,
     "verified_in_admin_browser": true
   },
-  "planned_natural_checks": {
-    "official_calendars": "2026-11-26T13:15:00+08:00",
-    "abc_bond_quotes": "2026-11-26T13:30:00+08:00",
-    "daily_funds_and_yield_curve": "2026-11-26T18:00:00+08:00",
-    "weekend_material_fee_checks": "2026-11-28T18:00:00+08:00",
-    "weekend_report_checks": "2026-11-29T18:00:00+08:00"
-  },
   "verification": {
     "backend_directed_passed": 49,
     "frontend_build": "PASS",
     "index_check": "PASS",
-    "existing_sqlite_migration_rollback_failure_reproduced_on_baseline": true
+    "existing_sqlite_migration_rollback_failure_reproduced_on_baseline": true,
+    "github_index": "PASS",
+    "github_frontend": "PASS",
+    "github_backend": "PASS"
+  },
+  "natural_checks": {
+    "official_calendars": {
+      "slot": "2026-11-26T13:15:00+08:00",
+      "finished_at": "2026-11-26T13:15:04.682829+08:00",
+      "run_status": "SUCCEEDED",
+      "result": "CALENDAR_NO_CHECK_DUE",
+      "external_requests": 0,
+      "new_calendar_checks": 0,
+      "monitor": "未到期"
+    },
+    "abc_bond_quotes": {
+      "slot": "2026-11-26T13:30:00+08:00",
+      "finished_at": "2026-11-26T13:30:07.357464+08:00",
+      "run_status": "SUCCEEDED",
+      "result": "NO_NEW_QUOTE_FOR_QUERY_CONTEXT",
+      "requests": 1,
+      "responses": 1,
+      "new_originals_verified": 1,
+      "new_business_quote_rows": 0,
+      "monitor": "未变化"
+    },
+    "formal_gold_references": {
+      "slot": "2026-11-26T13:30:00+08:00",
+      "business_date": "2026-11-26",
+      "monitor": "已发布",
+      "rows": 2
+    }
+  },
+  "next_natural_windows": {
+    "daily_funds_and_yield_curve": "2026-11-26T18:00:00+08:00",
+    "weekend_material_fee_checks": "2026-11-28T18:00:00+08:00",
+    "weekend_report_checks": "2026-11-29T18:00:00+08:00",
+    "official_calendars": "2026-11-26T14:15:00+08:00",
+    "abc_bond_quotes": "2026-11-26T14:30:00+08:00"
+  },
+  "transient_cleanup": {
+    "task_created_archive_bytes_removed": 238219634,
+    "task_created_isolated_clone_bytes_removed": 298256340
   }
 }
