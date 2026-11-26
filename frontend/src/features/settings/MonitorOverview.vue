@@ -8,6 +8,7 @@ const props = defineProps<{
   inspectionDay?: string | null
   inspectedAt?: string | null
   schedulerLabel: string
+  schedulerGeneration?: number | null
   databaseLabel: string
   problems: Problem[]
   unavailable: boolean
@@ -38,15 +39,17 @@ function dismissIssueBackdrop(event: MouseEvent) {
     <h2 id="monitor-overview-title">运行概况与需处理事项</h2>
     <div class="monitor-stats" :class="{ 'monitor-readings': formal }">
       <div v-if="formal" class="monitor-checked">
-        <span>最近检查（北京）</span>
-        <strong>{{ inspectedAt ? when(inspectedAt).slice(11,19) : '—' }}</strong>
-        <span>检查日 <time>{{ inspectionDay ?? '—' }}</time></span>
+        <span>检查日 <time :datetime="inspectionDay ?? undefined">{{ inspectionDay ?? '—' }}</time></span>
+        <strong><time v-if="inspectedAt" :datetime="inspectedAt" :title="when(inspectedAt)">{{ when(inspectedAt).slice(11, 19) }}</time><template v-else>—</template></strong>
       </div>
-      <div><span>调度与租约</span><strong>{{ schedulerLabel }}</strong></div>
+      <div>
+        <span>调度与租约</span>
+        <strong>{{ schedulerLabel }} <small v-if="schedulerGeneration != null" class="lease-generation">第 {{ schedulerGeneration }} 代</small></strong>
+      </div>
       <div><span>数据库</span><strong>{{ databaseLabel }}</strong></div>
       <div>
         <span id="issue-count-label">需处理事项</span>
-        <button class="issue-count" type="button" data-open-problems aria-haspopup="dialog"
+        <button class="issue-count" :class="{ 'issue-alert': problems.length > 0 }" type="button" data-open-problems aria-haspopup="dialog"
           aria-controls="monitor-problems" aria-labelledby="issue-count-label issue-count-value"
           @click="issueDrawer?.showModal()">
           <strong id="issue-count-value">{{ unavailable ? (problems.length ? '已知 ' + problems.length + ' 项' : '待核验') : problems.length + ' 项' }}</strong>
@@ -93,25 +96,31 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-stats:not(.monitor-readings) > div:first-child { padding-left:0; border:0; }
 .monitor-readings {
   grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) auto;
-  align-items: center;
+  align-items: start;
   padding: 14px 16px;
   gap: 10px 0;
   background: #131827;
   color: var(--pam-surface);
 }
-.monitor-readings > div { min-width: 0; padding-inline: clamp(8px, 1.6vw, 20px); }
+.monitor-readings > div { display: grid; grid-template-rows: 18px auto; min-width: 0; padding-inline: clamp(8px, 1.6vw, 20px); }
 .monitor-readings > div:first-child { padding-left: 0; }
 .monitor-readings > div + div { border-left: 1px solid var(--pam-accent-border); }
-.monitor-readings .monitor-checked strong { font-family: var(--pam-numeric-font); }
+.monitor-readings time { font-family: var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
+.monitor-readings .monitor-checked > span { white-space: nowrap; }
+.lease-generation { margin-left: 4px; font-size: 12px; font-weight: 400; white-space: nowrap; }
 .monitor-stale { display: block; margin-top: 8px; color: var(--pam-muted); }
 .monitor-stats span { display:block; font-size:12px; color:var(--pam-muted); }
 .monitor-stats strong { display:block; margin-top:3px; font-size:15px; line-height:1.55; color:var(--pam-ink); font-weight:650; font-variant-numeric: tabular-nums; }
-.monitor-stats .issue-count { display:block; padding:0; min-height:0; background:transparent; border:0; border-radius:var(--pam-control-radius); text-align: left; }
-.monitor-stats .issue-count strong { color:var(--pam-link); }
+.monitor-stats .issue-count { display:block; margin-top:3px; padding:0; min-height:0; background:transparent; border:0; border-radius:var(--pam-control-radius); text-align: left; }
+.monitor-stats .issue-count strong { margin-top:0; color:var(--pam-link); }
 .monitor-readings span { color: var(--pam-inset); }
+.monitor-readings .issue-count { justify-self: start; }
 .monitor-readings strong, .monitor-readings .issue-count strong { color: var(--pam-surface); }
 .monitor-readings .issue-count strong { text-decoration: underline; text-underline-offset: 3px; }
+.monitor-readings .issue-alert { padding-inline-start: 7px; border-inline-start: 2px solid #f2b55f; }
+.monitor-readings .issue-alert strong { color: #f2b55f; }
 .monitor-recheck, .monitor-recheck:hover:not(:disabled) {
+  align-self: center;
   min-height: 32px;
   padding: 4px 10px;
   border-color: var(--pam-border);
@@ -133,13 +142,16 @@ function dismissIssueBackdrop(event: MouseEvent) {
 .monitor-category :deep(.monitor-problem) { margin-top: 0; padding-inline: 0; border-top: 1px solid var(--pam-border-soft); }
 .monitor-category :deep(.monitor-problem > summary:focus-visible) { outline-offset: -2px; }
 #monitor-overview-title { margin:0 0 12px; font-size:16px; font-weight:650; }
+@media(max-width: 800px) {
+  .monitor-readings { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
+  .monitor-readings > div:nth-child(3) { border-left: 0; padding-left: 0; }
+  .monitor-recheck { grid-column: 2; justify-self: start; margin-left: 8px; }
+}
 @media(max-width: 650px) {
-  .monitor-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .monitor-stats:not(.monitor-readings) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .monitor-stats:not(.monitor-readings) { gap: 12px; padding:3px 0 12px; }
   .monitor-stats:not(.monitor-readings) > div { padding:0 0 0 8px; }
   .monitor-stats > div:nth-child(3) { border-left:0; padding-left:0; }
-  .monitor-readings { padding: 12px; }
-  .monitor-recheck { grid-column: 2; justify-self: start; margin-left: 8px; }
   .monitor-dateline { margin-bottom:12px; }
   .monitor-issues { padding:16px; }
 }

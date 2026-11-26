@@ -125,6 +125,7 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000)
 <template>
   <div class="read-page admin-monitor">
     <MonitorOverview :inspection-day="inspectionDay" :inspected-at="inspectedAt" :scheduler-label="schedulerLabel"
+      :scheduler-generation="currentHealth?.scheduler.generation"
       :database-label="databaseLabel" :problems="problems" :unavailable="unavailable" :busy="busy" :summary="summary"
       :stale-message="historical ? '部分状态待更新 · 上次记录仅供参考' : undefined"
       :problem-note="currentHealth ? '正式环境 · 最近读取 ' + when(health.receivedAt.value) : '当前运行状态待重新读取'"
@@ -134,7 +135,7 @@ useAutoRefresh(settings.refresh, () => settings.busy.value, 45_000)
       <ResourceFeedback :busy="settings.busy.value" :error="settings.error.value" :has-value="!!settingsData"
         :received-at="settings.receivedAt.value" @retry="settings.refresh" />
     </MonitorOverview>
-    <FormalOperations :health="currentHealth" :settings="settingsCurrent ? settingsData : null" />
+    <FormalOperations :health="currentHealth" :settings="settingsCurrent ? settingsData : null" :now="display.now.value" />
     <CollectionTasks formal :lanes="taskList.rows" :unconnected="healthData ? taskList.unconnected : undefined"
       :job-versions="jobVersions" :collectors="healthData?.collectors" :historical="!!healthData && !currentHealth"
       :formal-history="currentHealth?.collectors.formal_reference_history" />

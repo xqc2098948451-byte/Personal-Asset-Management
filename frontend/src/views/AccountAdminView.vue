@@ -7,6 +7,12 @@ import type { AccountFilters, AccountInvitation, ManagedAccount } from '../featu
 import { when } from '../features/settings/format'
 
 const labels = { PENDING: '待激活', ACTIVE: '已激活', DISABLED: '已停用' }
+const quickFilters = [
+  { status: '', label: '总数' },
+  { status: 'ACTIVE', label: labels.ACTIVE },
+  { status: 'PENDING', label: labels.PENDING },
+  { status: 'DISABLED', label: labels.DISABLED },
+] as const
 const accountErrors: Record<string, string> = {
   USERNAME_TAKEN: '该用户名已被占用。',
   INVALID_USERNAME: '请以英文字母或数字开头，其余字符可使用英文字母、数字、点、下划线或连字符。',
@@ -35,6 +41,8 @@ const usernameInput = ref<HTMLInputElement | null>(null)
 const linkInput = ref<HTMLInputElement | null>(null)
 const safeAction = ref<HTMLButtonElement | null>(null)
 const copyStatus = ref('')
+const now = ref(Date.now())
+let clock: ReturnType<typeof setInterval>
 let disposed = false
 const hasFilters = computed(() => Boolean(filters.value.query || filters.value.status))
 const accountCounts = computed(() => {
@@ -44,6 +52,8 @@ const accountCounts = computed(() => {
 })
 const activationLink = computed(() => invite.value
   ? new URL(`/activate#token=${invite.value.token}`, window.location.origin).href : '')
+const lifecycleTime = (value: string) => when(value).slice(0, 16)
+const inviteExpired = (value: string | null) => value !== null && Date.parse(value) <= now.value
 
 function updateAccounts(rows: ManagedAccount[]) {
   const merged = new Map(accounts.value.map(row => [row.id, row]))
@@ -121,6 +131,11 @@ function searchAccounts() {
   void loadAccounts(null, { ...draftFilters.value, query })
 }
 
+function quickFilter(status: AccountFilters['status']) {
+  draftFilters.value.status = status
+  searchAccounts()
+}
+
 function resetFilters() {
   draftFilters.value = { ...defaultFilters }
   void loadAccounts(null, defaultFilters)
@@ -183,8 +198,11 @@ async function copyLink() {
   }
 }
 
-onMounted(() => { void loadAccounts() })
-onBeforeUnmount(() => { disposed = true; invite.value = null })
+onMounted(() => {
+  clock = setInterval(() => { now.value = Date.now() }, 30_000)
+  void loadAccounts()
+})
+onBeforeUnmount(() => { clearInterval(clock); disposed = true; invite.value = null })
 </script>
 
 <template>
@@ -192,14 +210,14 @@ onBeforeUnmount(() => { disposed = true; invite.value = null })
     <header class="page-heading">
       <h1>账号管理</h1>
     </header>
-    <section v-if="loaded" class="account-summary" aria-labelledby="account-summary-title">
-      <h2 id="account-summary-title">已载入账号</h2>
-      <dl class="stat-tiles">
-        <div><dt class="stat-label">总数</dt><dd class="stat-value">{{ accounts.length }}</dd></div>
-        <div><dt class="stat-label">{{ labels.ACTIVE }}</dt><dd class="stat-value">{{ accountCounts.ACTIVE }}</dd></div>
-        <div><dt class="stat-label">{{ labels.PENDING }}</dt><dd class="stat-value">{{ accountCounts.PENDING }}</dd></div>
-        <div><dt class="stat-label">{{ labels.DISABLED }}</dt><dd class="stat-value">{{ accountCounts.DISABLED }}</dd></div>
-      </dl>
+    <section v-if="loaded" class="account-summary" aria-label="账号状态快捷筛选与当前列表计数">
+      <div class="stat-tiles">
+        <button v-for="{ status, label } in quickFilters" :key="status" type="button"
+          :disabled="busy" :aria-pressed="draftFilters.status === status" @click="quickFilter(status)">
+          <span class="stat-label">{{ label }}</span>
+          <span class="stat-value">{{ status ? accountCounts[status] : accounts.length }}</span>
+        </button>
+      </div>
     </section>
     <section class="account-list" aria-label="投资账号列表">
       <form class="list-tools" aria-label="筛选投资账号" @submit.prevent="searchAccounts">
@@ -224,11 +242,29 @@ onBeforeUnmount(() => { disposed = true; invite.value = null })
       <p v-if="busy && !loaded" role="status">正在读取账号…</p>
       <p v-else-if="loaded && !accounts.length" class="status-note">{{ hasFilters ? '没有匹配的账号。' : '暂无投资账号。' }}</p>
       <table v-if="accounts.length">
-        <thead><tr><th scope="col">用户名</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+        <thead><tr><th scope="col">用户名</th><th scope="col">状态</th><th scope="col">生命周期</th><th scope="col">操作</th></tr></thead>
         <tbody>
           <tr v-for="account in accounts" :key="account.id">
             <th scope="row">{{ account.username }}</th>
             <td><span class="status-badge" :data-state="account.status">{{ labels[account.status] }}</span></td>
+            <td>
+              <dl class="lifecycle" aria-label="生命周期（北京时间）">
+                <div><dt>创建时间</dt><dd>
+                  <time v-if="account.created_at" :datetime="account.created_at" :title="when(account.created_at)">{{ lifecycleTime(account.created_at) }}</time>
+                  <template v-else>—</template>
+                </dd></div>
+                <div><dt>最近登录</dt><dd>
+                  <time v-if="account.last_login_at" :datetime="account.last_login_at" :title="when(account.last_login_at)">{{ lifecycleTime(account.last_login_at) }}</time>
+                  <template v-else>—</template>
+                </dd></div>
+                <div v-if="account.status === 'PENDING'" :class="{ 'invite-expired': inviteExpired(account.invite_expires_at) }">
+                  <dt>{{ inviteExpired(account.invite_expires_at) ? '链接已过期' : '链接到期' }}</dt>
+                  <dd><time v-if="account.invite_expires_at" :datetime="account.invite_expires_at" :title="when(account.invite_expires_at)">{{ lifecycleTime(account.invite_expires_at) }}</time>
+                    <template v-else>—</template>
+                  </dd>
+                </div>
+              </dl>
+            </td>
             <td>
               <button v-if="account.status !== 'DISABLED'" type="button" :aria-label="`管理 ${account.username}`"
                 aria-haspopup="dialog" :disabled="busy" @click="showDialog(account)">管理</button>
@@ -297,7 +333,11 @@ onBeforeUnmount(() => { disposed = true; invite.value = null })
 h1, h2, p { margin: 0; }
 h1 { font-size: 24px; }
 h2 { font-size: 18px; overflow-wrap: anywhere; }
-.account-summary h2 { margin-bottom: 8px; font-size: 13px; color: var(--pam-muted); }
+.stat-tiles > button { min-width: 0; padding: 10px clamp(6px, 1.6vw, 20px); border: 0; text-align: left; }
+.stat-tiles > button + button { border-left: 1px solid var(--pam-border); }
+.stat-tiles > button:hover:not(:disabled) { background: var(--pam-paper); }
+.stat-tiles > button[aria-pressed="true"] { background: var(--pam-paper); box-shadow: inset 0 -2px var(--pam-sage); }
+.stat-tiles > button:focus-visible { outline-offset: -2px; }
 .account-summary .stat-value { font: 650 25px/1.2 var(--pam-numeric-font); font-variant-numeric: tabular-nums; }
 .account-list, .open-account { display: grid; gap: 12px; }
 .list-tools, .list-filters, .list-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -318,6 +358,11 @@ table { margin: 0; width: 100%; }
 thead th, .status-badge, td button { white-space: nowrap; }
 th:last-child, td:last-child { text-align: right; }
 tbody th { font-weight: 600; overflow-wrap: anywhere; }
+.lifecycle { display: grid; gap: 3px; margin: 0; font-size: 12px; }
+.lifecycle > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+.lifecycle dt { color: var(--pam-muted); min-width: 5em; }
+.lifecycle dd { margin: 0; font-variant-numeric: tabular-nums; }
+.invite-expired dt { color: var(--pam-danger); font-weight: 650; }
 .status-note, dialog p:not(.error-message) { font-size: 13px; color: var(--pam-muted); overflow-wrap: anywhere; }
 .status-badge[data-state="ACTIVE"] { background: var(--pam-success-soft); color: var(--pam-success); border-color: var(--pam-success-border); }
 .status-badge[data-state="PENDING"] { background: var(--pam-warning-soft); color: var(--pam-warning); border-color: var(--pam-warning-border); }

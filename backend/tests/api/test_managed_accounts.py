@@ -121,15 +121,56 @@ def test_activation_expiry_csrf_and_reissue(managed):
 
     original = provision(managed, 'candidate-expired')
     identity = original['account']['id']
-    ManagedAccount.objects.filter(pk=identity).update(activation_expires_at=timezone.now() - timedelta(seconds=1))
+    expired_at = timezone.now() - timedelta(seconds=1)
+    ManagedAccount.objects.filter(pk=identity).update(activation_expires_at=expired_at)
+    pending = managed.get(ACCOUNTS, {'status': 'PENDING'}, secure=True).json()['accounts']
+    assert pending == [{**original['account'], 'invite_expires_at': expired_at.isoformat()}]
     assert activate(original['token']).status_code == 400
     replacement = post(managed, f'{ACCOUNTS}{identity}/reissue/', {}).json()
+    assert replacement['account']['invite_expires_at'] == replacement['expires_at']
+    assert replacement['account']['created_at'] == original['account']['created_at']
     assert activate(original['token']).status_code == 400
     response = Client(enforce_csrf_checks=True).post('/auth/activate/',
         {'token': replacement['token'], 'password': INVESTOR_PASSWORD}, content_type='application/json', secure=True)
     assert response.status_code == 403
     assert activate(replacement['token']).status_code == 200
     assert post(managed, f'{ACCOUNTS}{identity}/reissue/', {}).status_code == 409
+
+
+def test_account_lifecycle_is_read_only_and_matches_persisted_timestamps(managed):
+    from pam.managed_accounts.models import ManagedAccount
+
+    username = 'candidate-lifecycle'
+    opened = provision(managed, username)
+    identity = opened['account']['id']
+    account = ManagedAccount.objects.get(pk=identity)
+    pending = {
+        'id': identity, 'username': username, 'status': 'PENDING',
+        'created_at': account.created_at.isoformat(), 'activated_at': None, 'last_login_at': None,
+        'invite_expires_at': account.activation_expires_at.isoformat(),
+    }
+    assert opened['account'] == pending
+    assert opened['expires_at'] == pending['invite_expires_at']
+    assert post(managed, ACCOUNTS, {'username': 'injected', 'created_at': pending['created_at']}).status_code == 400
+
+    def listed(status):
+        response = managed.get(ACCOUNTS, {'status': status}, secure=True)
+        assert response.status_code == 200
+        return response.json()['accounts']
+
+    assert listed('PENDING') == [pending]
+    assert activate(opened['token']).status_code == 200
+    account.refresh_from_db()
+    active = {**pending, 'status': 'ACTIVE', 'activated_at': account.activated_at.isoformat(), 'invite_expires_at': None}
+    assert listed('ACTIVE') == [active]
+    client_for(username, INVESTOR_PASSWORD)
+    account.refresh_from_db()
+    active['last_login_at'] = account.user.last_login.isoformat()
+    assert listed('ACTIVE') == [active]
+
+    disabled = {**active, 'status': 'DISABLED'}
+    assert post(managed, f'{ACCOUNTS}{identity}/disable/', {}).json() == {'account': disabled}
+    assert listed('DISABLED') == [disabled]
 
 
 def test_account_search_combines_status_and_cursor_without_exposing_credentials(managed):
@@ -143,7 +184,7 @@ def test_account_search_combines_status_and_cursor_without_exposing_credentials(
     assert response.json() == {'accounts': [second], 'next_after': None}
     assert managed.get(ACCOUNTS, {'q': 'team', 'after': second['id']}, secure=True).json()['accounts'] == []
     assert managed.get(ACCOUNTS, {'status': 'DISABLED'}, secure=True).json()['accounts'] == [
-        {**first, 'status': 'DISABLED'},
+        {**first, 'status': 'DISABLED', 'invite_expires_at': None},
     ]
     assert managed.get(ACCOUNTS, {'after': second['id']}, secure=True).json()['accounts'] == [unrelated]
     for invalid_query in ('status=UNKNOWN', 'q=team&q=other', 'q=%25', 'status=PENDING&status=ACTIVE'):

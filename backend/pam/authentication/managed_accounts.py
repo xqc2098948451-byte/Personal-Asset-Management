@@ -64,8 +64,20 @@ def administrator(actor):
         raise AccountRejected('ACCOUNT_ADMIN_REQUIRED', 403)
 
 
+def _timestamp(value):
+    return value.isoformat() if value is not None else None
+
+
 def account_view(account):
-    return {'id': account.user_id, 'username': account.user.username, 'status': account.state}
+    return {
+        'id': account.user_id,
+        'username': account.user.username,
+        'status': account.state,
+        'created_at': _timestamp(account.created_at),
+        'activated_at': _timestamp(account.activated_at),
+        'last_login_at': _timestamp(account.user.last_login),
+        'invite_expires_at': _timestamp(account.activation_expires_at) if account.state == account.PENDING else None,
+    }
 
 
 def list_accounts(actor, after, *, query='', status=''):
@@ -77,10 +89,11 @@ def list_accounts(actor, after, *, query='', status=''):
         accounts = accounts.filter(user__username__contains=query)
     if status:
         accounts = accounts.filter(state=status)
-    rows = list(accounts.order_by('user_id').values_list('user_id', 'user__username', 'state')[:51])
-    return {'accounts': [{'id': identity, 'username': username, 'status': state}
-                         for identity, username, state in rows[:50]],
-            'next_after': rows[49][0] if len(rows) == 51 else None}
+    rows = list(accounts.select_related('user').only(
+        'user', 'user__username', 'user__last_login', 'state', 'created_at', 'activated_at', 'activation_expires_at',
+    ).order_by('user_id')[:51])
+    return {'accounts': [account_view(row) for row in rows[:50]],
+            'next_after': rows[49].user_id if len(rows) == 51 else None}
 
 
 def _audit(account, action, actor=None):

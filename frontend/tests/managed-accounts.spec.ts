@@ -138,7 +138,41 @@ test('an investor opening admin accounts returns to the investor workspace', asy
   expect(adminRequests).toEqual([])
 })
 
+test('account tiles apply status filters and show pending invitation expiry', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 740 })
+  await installReads(page)
+  await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true, role: 'ACCOUNT_ADMIN', account_id: 3 } }))
+  const rows = [
+    { id: 15, username: 'expired-invite', status: 'PENDING', created_at: '2000-01-01T01:00:00+00:00',
+      activated_at: null, last_login_at: null, invite_expires_at: '2000-01-02T01:00:00+00:00' },
+    { id: 16, username: 'current-invite', status: 'PENDING', invite_expires_at: '2099-01-02T01:00:00Z' },
+    { id: 17, username: 'activated-account', status: 'ACTIVE', last_login_at: '2026-11-25T00:30:00.123456Z' },
+  ]
+  const queries: string[] = []
+  await page.route('**/api/v1/admin/accounts/**', route => {
+    const status = new URL(route.request().url()).searchParams.get('status') ?? ''
+    queries.push(status)
+    return route.fulfill({ json: { accounts: rows.filter(row => !status || row.status === status), next_after: null } })
+  })
+  await page.goto('/admin/accounts')
+  const expired = page.getByRole('row', { name: /expired-invite/ })
+  await expect(expired).toContainText('链接已过期')
+  await expect(expired).toContainText('2000-01-01 09:00')
+  await expect(page.getByRole('row', { name: /current-invite/ })).toContainText('链接到期')
+  await expect(page.getByRole('row', { name: /activated-account/ })).toContainText('2026-11-25 08:30')
+  await page.getByRole('button', { name: /^待激活/ }).click()
+  await expect(page.getByLabel('账号状态')).toHaveValue('PENDING')
+  await expect(page.getByRole('row', { name: /activated-account/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^待激活/ })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: /^总数/ }).click()
+  await expect(page.getByLabel('账号状态')).toHaveValue('')
+  await expect(page.getByRole('row', { name: /activated-account/ })).toBeVisible()
+  expect(queries).toEqual(['', 'PENDING', ''])
+  await assertViewport(page, 375, 740)
+})
+
 test('an account administrator opens global monitoring and retries an unavailable health read', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-25T01:00:10Z'))
   await installReads(page)
   const requests: string[] = []
   await page.route('**/auth/session/', route => route.fulfill({ json: { authenticated: true, role: 'ACCOUNT_ADMIN', account_id: 3 } }))
@@ -154,7 +188,7 @@ test('an account administrator opens global monitoring and retries an unavailabl
       data_versions: { ...data_versions, system_data_generation: 36, market_data_generation: 43, job_config_versions: [
         { job_key: 'fund-nav-refresh', version: 7 },
       ] },
-      software_release,
+      software_release: { ...software_release, release_ref: 'be23a921' },
     } } })
   })
   let attempts = 0
@@ -227,6 +261,13 @@ test('an account administrator opens global monitoring and retries an unavailabl
   await expect(backup).toContainText('待核实')
   await expect(backup).toContainText('独立副本')
   await expect(backup).toContainText('139 张表和 691 项守卫')
+  await expect(backup).toContainText('上线前基线核验')
+  await expect(page.getByText('第 4 代', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '核心服务与主机水位' })).toBeVisible()
+  await expect(page.getByRole('region', { name: '核心服务与主机水位' })).toContainText('剩余 36 天 22 小时')
+  await expect(page.getByRole('region', { name: '存储、留存与发布' })).toContainText('be23a921')
+  await expect(page.getByRole('progressbar', { name: '内存使用率' })).toHaveAttribute('value', '50')
+  await expect(page.getByRole('progressbar', { name: '磁盘使用率' })).toHaveAttribute('value', '66.7')
   await page.getByText('运行与运维详情', { exact: true }).click()
   await expect(page.getByRole('heading', { name: '独立巡检', exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: '独立巡检' })).toContainText('20 GiB / 60 GiB')
@@ -275,8 +316,10 @@ test('formal monitoring displays reported collection evidence and labels the pre
   await expect(tasks.getByRole('row', { name: /纳指100基金净值/ })).toContainText('异常')
   await expect(tasks).toContainText('显示 28 / 28 项任务')
   await expect(tasks).toContainText('原任务目录')
+  await expect(tasks.getByRole('columnheader', { name: '计划轮次' })).toBeVisible()
   await expect(row).toContainText('2026-11-25')
   await tasks.getByRole('combobox', { name: '基金组' }).selectOption('SP500')
+  await expect(tasks.getByLabel('状态分布')).toContainText('已发布 1')
   await expect(tasks.getByRole('row', { name: /纳指100基金净值/ })).toHaveCount(0)
   await expect(row).toBeVisible()
   await tasks.getByRole('combobox', { name: '基金组' }).selectOption('')

@@ -4,7 +4,16 @@ import type { Decoded } from '../read/decode'
 
 const endpoint = '/api/v1/admin/accounts/'
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/
-const account = shape({ id: integer, username: text, status: oneOf('PENDING', 'ACTIVE', 'DISABLED') })
+const optionalTimestamp = (value: unknown) => {
+  if (value == null) return null
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)
+    && Number.isFinite(Date.parse(value)) ? value : invalid()
+}
+const account = shape({
+  id: integer, username: text, status: oneOf('PENDING', 'ACTIVE', 'DISABLED'),
+  created_at: optionalTimestamp, activated_at: optionalTimestamp, last_login_at: optionalTimestamp,
+  invite_expires_at: optionalTimestamp,
+})
 const page = shape({ accounts: list(account), next_after: nullable(integer) })
 const invitation = shape({
   account,
