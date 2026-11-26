@@ -23,6 +23,8 @@
     "product_summary_snapshots": 25,
     "product_summary_job_status": "FAILED",
     "product_summary_job_error": "JOB_ERROR",
+    "product_summary_database_guard": "INVALID_PRODUCT_SUMMARY_SLOT",
+    "product_summary_rejected_at": "2026-11-26T18:15:03.818+08:00",
     "gold_fee_revisions": 43,
     "gold_fee_job_status": "SUCCEEDED",
     "dividend_fee_revisions": 18,
@@ -44,6 +46,12 @@
     "fund_shares": 79,
     "parent_funds": 23,
     "verified_artifacts": 145
+  },
+  "fund_product_summary_claim_boundary": {
+    "change": "STOP_NEW_CLAIMS_AFTER_FIRST_15_MINUTES_FOR_EVERY_SCHEDULED_SLOT",
+    "processing_deadline_changed": false,
+    "directed_tests_passed": 45,
+    "live_retry": "AWAITING_NEXT_ELIGIBLE_SLOT"
   },
   "fresh_fund_metadata_and_return_comparisons": "AWAITING_SCHEDULED_WINDOWS"
 }

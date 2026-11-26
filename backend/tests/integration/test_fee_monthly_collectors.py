@@ -60,15 +60,16 @@ def test_fund_closed_unknown_signal_does_not_fetch_or_complete(active, forward, 
     assert result['monthly_pending'] == 1
 
 
-@pytest.mark.parametrize('minute, expected', [(14, 1), (16, 0)])
-def test_fund_weekend_worker_honors_first_fifteen_minute_claim_limit(
-        active, forward, monkeypatch, minute, expected):
+@pytest.mark.parametrize('day, hour, domestic_state', [(26, 10, 'OPEN'), (29, 11, 'CLOSED')])
+@pytest.mark.parametrize('minute, expected', [(14, 1), (15, 0)])
+def test_fund_worker_honors_first_fifteen_minute_claim_limit(
+        active, forward, monkeypatch, day, hour, domestic_state, minute, expected):
     from pam.jobs import collection_context, weekly_fund_policy as weekly
 
     monkeypatch.setattr(weekly, '_value', weekly.expected_manifest('2026-11-18T16:00:00+00:00'))
-    monkeypatch.setattr(forward[1], 'domestic_state', lambda _: 'CLOSED')
+    monkeypatch.setattr(forward[1], 'domestic_state', lambda _: domestic_state)
     _, clock = active
-    at = clock[0].replace(day=29, hour=11)
+    at = clock[0].replace(day=day, hour=hour)
     clock[0] = at + timedelta(minutes=minute)
     monkeypatch.setattr(collection_context, 'utc_now', lambda: clock[0])
     wire = Wire(clock)

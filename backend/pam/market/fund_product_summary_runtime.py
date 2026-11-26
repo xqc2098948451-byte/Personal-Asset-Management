@@ -9,7 +9,6 @@ from django.core.exceptions import ValidationError
 
 from pam.core.transactions import run_short_write
 from pam.core.values import require_utc, utc_now
-from pam.jobs import weekly_fund_policy as weekly
 from . import fund_product_summary_scope as scope
 from .collection_reports import assert_eid_host_available, BudgetUnavailable
 from .daily_reference_store import SHANGHAI
@@ -84,7 +83,7 @@ def run_product_summaries(*,at,store,owners,guard,write_guard,client=None,collec
     wire=client if client is not None else EIDHTTP(clock=utc_now,scheme='http')
     catalog_cache={}
     totals['status']='COMPLETED'
-    claim_until = slot + timedelta(minutes=15) if slot and weekly.weekend_active_at(slot) else None
+    claim_until = slot + timedelta(minutes=15) if slot is not None else None
     for code in targets:
         check()
         changed=signals[code]['changed'] if progress else None

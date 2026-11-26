@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 135,
-      "summary": "正式基金池已发布 79 份额档案。首轮写入 25 份产品概要、43 条黄金费率、18 条红利费率，并复核中国货币网日历。后续最新基础资料及收益对比待对应时段。",
+      "revision": 136,
+      "summary": "正式基金池已发布 79 份额档案。首轮写入 25 份产品概要、43 条黄金费率、18 条红利费率，并复核中国货币网日历。产品概要的工作日和周末任务统一遵守数据库的前 15 分钟领取限制。后续资料及收益待采集窗口。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -262,8 +262,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 78,
-      "summary": "补充正式市场接续、公共日历保护及各类自然窗口验收入口，区分测试和线上证据。",
+      "revision": 79,
+      "summary": "金融索引记录计划内产品概要的领取截止，现场回执区分本轮数据库拦截、修复验证与下一轮实际覆盖。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
@@ -495,11 +495,11 @@
       "strategy": "0006_strategy_benchmark_weights"
     },
     "fingerprints_lf_sha256": {
-      "backend": "e3021efb37d228ed442fbccd565b3a6271cb85c2e7671ea83c41cf35e5a73c70",
+      "backend": "e573d9a2a70c5b31183f483f3f05739672460b5410582dd87e07e1e021138c53",
       "frontend": "5cf42dafd32b4ec7a6801ae14fe3a61b16054680b3f186bb2c97361df6ba89b9",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "d1a397bfb66932358c27a8257be7b6baa7c6988207e64962d25a5b5f93cb3a99"
+      "references": "237250b7a23c91e63e07f8697554c83846374be2d4117fd9a5af610ae0ebd84a"
     }
   }
 }
