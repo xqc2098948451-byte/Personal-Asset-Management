@@ -301,8 +301,8 @@
     },
     {
       "id": "context-tooling",
-      "revision": 83,
-      "summary": "金融索引保留 QQQM 补录、中断和修复回执。增加正式巡检测试，发布账本测试使用临时锁。",
+      "revision": 84,
+      "summary": "金融索引保留 QQQM 补录、中断和修复回执。增加正式巡检测试，发布账本测试使用临时锁，并在 backend-contracts CI 释放 runner 预装冗余空间以满足 10 GiB 备份测试余量。",
       "source_paths": [
         "ops/project_context.py",
         "ops/tests/",
