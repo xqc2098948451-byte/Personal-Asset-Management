@@ -24,8 +24,8 @@
   "modules": [
     {
       "id": "collection",
-      "revision": 124,
-      "summary": "正式盘中标普及纳指改用新浪，保留原排期。",
+      "revision": 125,
+      "summary": "正式指数已切新浪，首轮开市入库待核验。",
       "source_paths": [
         "backend/pam/jobs/",
         "backend/pam/core/transactions.py",
@@ -211,8 +211,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 118,
-      "summary": "参考行情与监控按正式来源标注。",
+      "revision": 119,
+      "summary": "公网监控已核新浪与旧来源回执。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -266,8 +266,8 @@
     },
     {
       "id": "backup-runtime",
-      "revision": 124,
-      "summary": "正式盘中来源绑定更新至第二版。",
+      "revision": 125,
+      "summary": "盘中定时器已按第二版绑定上线。",
       "source_paths": [
         "backend/pam/authentication/",
         "backend/pam/backup/",
@@ -584,7 +584,7 @@
       "frontend": "49cb0eff23b8be1bf40ee61857a8a3023eb6e2e1b5b9460799814ba3dec0e968",
       "tooling": "9fc3a46b9de54f0f0b89bdc548a9c91647c6e866146d257b721ae59e9e54f1eb",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "9c5977d94ee63a308d2f0d0c5793ec9e2faea97794400ad88e98b5d1fc7b49bc"
+      "references": "1f66e5e7c3b71ac44a323c7b9011fd66fee956355c354b966e7ffb50f2988945"
     }
   }
 }

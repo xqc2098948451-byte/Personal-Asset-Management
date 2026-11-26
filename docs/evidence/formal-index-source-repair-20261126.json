@@ -1,0 +1,109 @@
+{
+  "scope": "formal-us-index-reference-source-repair",
+  "release_commit": "beda862df73d366c7ea3a8148930aa3245fe1cb1",
+  "published_at": "2026-11-26T09:42:58.227488+08:00",
+  "source_archive_sha256": "cb1a4e810e43454f850c1f49aa734ab5ddc4ca33c221326478960825ed14805c",
+  "frontend_archive_sha256": "8e57835fcfde0bbd11598be52cbd98414d663676802bad50d211fe6db3976651",
+  "index_sha256": "16e917184e026d9779b7d1dea0a335dad121710e044915bb34f3c2980569e5b7",
+  "https_members_verified": 9,
+  "account_scheduler_and_database_processes_preserved": true,
+  "cause": {
+    "original_host": "push2.eastmoney.com",
+    "observation": "VERIFIED_TLS_AND_SENT_GET_PEER_CLOSED_BEFORE_HTTP_RESPONSE",
+    "curl_http1_and_http2_empty_response": true,
+    "original_formal_failures": [
+      {
+        "attempt__feed_key": "NASDAQ100",
+        "status": "FAILED",
+        "reason": "INTRADAY_NETWORK_FAILED",
+        "count": 12
+      },
+      {
+        "attempt__feed_key": "SP500",
+        "status": "FAILED",
+        "reason": "INTRADAY_NETWORK_FAILED",
+        "count": 12
+      }
+    ],
+    "same_provider_minute_feed_intermittent": true
+  },
+  "formal_binding": {
+    "kind": "PAMFormalReferenceScheduleV2",
+    "market_interval_seconds": 1800,
+    "display_only": true,
+    "automatic_backfill": false,
+    "validated_guards": 21,
+    "legacy_timer_inactive": true
+  },
+  "actual_source_response_probe": {
+    "published": false,
+    "validated_with_candidate_application_transport_and_parser": true,
+    "requests": [
+      {
+        "feed": "SP500",
+        "http": 200,
+        "business_date": "2026-11-25",
+        "source_at": "2026-11-25T21:32:23+00:00",
+        "original_body_bytes": 243
+      },
+      {
+        "feed": "NASDAQ100",
+        "http": 200,
+        "business_date": "2026-11-25",
+        "source_at": "2026-11-25T22:30:00+00:00",
+        "original_body_bytes": 295
+      }
+    ]
+  },
+  "release_readback": {
+    "verified_at": "2026-11-26T01:43:35.947935+00:00",
+    "release_record": true,
+    "monitor": {
+      "SP500": {
+        "status": "PENDING",
+        "source": "新浪财经"
+      },
+      "NASDAQ100": {
+        "status": "PENDING",
+        "source": "新浪财经"
+      }
+    },
+    "historical_monitor": {
+      "SP500": {
+        "status": "FAILED",
+        "source": "东方财富"
+      },
+      "NASDAQ100": {
+        "status": "FAILED",
+        "source": "东方财富"
+      }
+    },
+    "market_reference_schema": "intraday-market-references-v1",
+    "legacy_failures": {
+      "SP500": 12,
+      "NASDAQ100": 12
+    },
+    "replacement_attempts": 0,
+    "next_index_slot": "2026-11-27T14:30:05+00:00"
+  },
+  "authenticated_admin_monitor": {
+    "rows": {
+      "SP500": {
+        "source": "新浪财经",
+        "state": "待核验"
+      },
+      "NASDAQ100": {
+        "source": "新浪财经",
+        "state": "待核验"
+      }
+    },
+    "previous_provider_failure_visible": true
+  },
+  "targeted_validation": {
+    "backend_tests_passed": 80,
+    "frontend_unit_tests_passed": 11,
+    "browser_tests_passed": 6,
+    "frontend_build_passed": true,
+    "github_actions_source_run": "https://github.com/xqc2098948451-byte/Personal-Asset-Management/actions/runs/45737577321"
+  }
+}
