@@ -1,0 +1,65 @@
+{
+  "verified_at": "2026-11-26T18:46:43+08:00",
+  "source": "REVALIDATED_PUBLIC_ORIGINALS_FROM_ISOLATED_TRIAL_ARCHIVE",
+  "source_profile_capture_dates_beijing": [
+    "2026-11-19",
+    "2026-11-23"
+  ],
+  "verified_archive_inventory_sha256": {
+    "revisions": "7cf9d35304342b60730a9eaf5a8e80878ad38d885dcb2b358781a0c3874553b4",
+    "reports": "9077e05ac369911634a24ccb89b3648edd40d7583495da6dde598ca8bdd91a47",
+    "official_full_range_alternate": "f4adf529bf4e83b09a52d3907415888897b18ec6f4d8f31aea09c71826929208"
+  },
+  "archive_checks": {
+    "core_originals_verified": 199,
+    "report_and_benchmark_originals_verified": 158,
+    "full_range_alternate_originals_verified": 1,
+    "excluded_superseded_benchmark_revisions": 2
+  },
+  "published": {
+    "fund_profiles": 67,
+    "fee_revisions": 131,
+    "benchmarks": 40,
+    "report_rows": {
+      "2026Q3": 143,
+      "2025Y": 127
+    }
+  },
+  "readback": {
+    "fund_profiles": 67,
+    "exact_share_names": 149,
+    "fund_profiles_with_management_company_name": 67,
+    "fee_evidence_shares": 149,
+    "fee_numeric_shares": 117,
+    "fee_undisclosed_shares": 28,
+    "fee_not_measured_shares": 4,
+    "kept_current_window_fee_revisions": 18,
+    "return_comparisons": {
+      "2026Q3": {
+        "common_available": 143,
+        "tracked_available": 134,
+        "shares_without_report": 6,
+        "parents_without_report_in_retained_catalogue": 3,
+        "tracked_benchmark_history_pending": 5,
+        "tracked_benchmark_currency_pending": 4
+      },
+      "2025Y": {
+        "common_available": 91,
+        "tracked_available": 86,
+        "shares_without_report": 22,
+        "parents_without_report_in_retained_catalogue": 11,
+        "shares_without_full_period_coverage": 36,
+        "tracked_benchmark_history_pending": 5
+      }
+    }
+  },
+  "external_collection_during_replay": false,
+  "scheduled_rechecks_beijing": {
+    "metadata": "2026-11-26T20:00:00+08:00",
+    "returns": "2026-11-26T21:00:00+08:00",
+    "fees": "2026-11-27T18:00:00+08:00"
+  },
+  "archived_trial_service_remained_stopped": true,
+  "isolated_working_copy_released_at": "2026-11-26T18:47:32+08:00",
+  "formal_service_readback": "ALIVE"
+}
