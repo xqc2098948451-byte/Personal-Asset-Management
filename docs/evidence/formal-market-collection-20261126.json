@@ -1,0 +1,52 @@
+{
+  "date_beijing": "2026-11-26",
+  "release": {
+    "commit": "1e7589c7621a90e611a8ee24dfc22714d208a517",
+    "published_at": "2026-11-26T13:01:12+08:00",
+    "git_tree": "0367de6b371569ad2f7365263287620e312ead09",
+    "https": "ALIVE",
+    "source_artifacts_verified": 155,
+    "frontend_archive_members": 39,
+    "old_trial_scheduler": "INACTIVE",
+    "old_trial_database": "INACTIVE"
+  },
+  "public_calendar_seed": {
+    "cutoff": "2026-11-26T04:49:46.363495+00:00",
+    "sha256": "5df1dba3d37980345b73254099c19cdab78d881fe43b9e011d0bf4a17849e893",
+    "inserted_rows": 195,
+    "checks": 70,
+    "revisions": 9,
+    "originals_verified": 38,
+    "from_isolated_read_only_snapshot": true
+  },
+  "formal_scheduler": {
+    "lease_generation": 4,
+    "admitted_public_jobs": 16,
+    "projected_rows": 23,
+    "heartbeat_at": "2026-11-26T13:02:50.814807+08:00",
+    "account_refresh": {
+      "status": "SUCCEEDED",
+      "finished_at": "2026-11-26T13:01:57.262024+08:00"
+    },
+    "bond_exchange_calendar": "OPEN"
+  },
+  "monitor": {
+    "path": "/admin/system",
+    "total_rows": 28,
+    "unconnected_rows": 0,
+    "verified_in_admin_browser": true
+  },
+  "planned_natural_checks": {
+    "official_calendars": "2026-11-26T13:15:00+08:00",
+    "abc_bond_quotes": "2026-11-26T13:30:00+08:00",
+    "daily_funds_and_yield_curve": "2026-11-26T18:00:00+08:00",
+    "weekend_material_fee_checks": "2026-11-28T18:00:00+08:00",
+    "weekend_report_checks": "2026-11-29T18:00:00+08:00"
+  },
+  "verification": {
+    "backend_directed_passed": 49,
+    "frontend_build": "PASS",
+    "index_check": "PASS",
+    "existing_sqlite_migration_rollback_failure_reproduced_on_baseline": true
+  }
+}

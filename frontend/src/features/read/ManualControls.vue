@@ -42,6 +42,7 @@ const unfinishedSale = computed(() => {
     const id = draft?.pending?.body.candidate?.changes?.[0]?.holding_id
     if (id) return { mode, id }
   }
+  return undefined
 })
 const saleLabel = (mode: SaleMode) => mode === 'close' ? '清仓' : '减仓'
 const closeNotice = ref('')
