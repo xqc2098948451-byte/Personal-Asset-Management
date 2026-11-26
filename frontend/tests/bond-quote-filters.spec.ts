@@ -21,8 +21,10 @@ test('quotes have local filters, sortable buy YTM and DV01 headers, and ten rows
   await expect(page.getByRole('heading', { name: '已采集债券资料' })).toHaveCount(0)
   expect(requests.some(r => r.includes('/bonds/market-data/'))).toBe(false)
   await page.getByLabel('债券报价分页').getByRole('button', { name: '下一页' }).click(); await expect(rows).toHaveCount(5)
-  await page.getByLabel('债券报价类型', { exact: true }).selectOption('CDB')
-  await page.getByLabel('债券剩余期限', { exact: true }).selectOption('ONE_TO_THREE'); await expect(rows).toHaveCount(5)
+  const types = page.getByRole('group', { name: '债券报价类型', exact: true })
+  const terms = page.getByRole('group', { name: '债券剩余期限', exact: true })
+  await types.getByRole('button', { name: '国家开发银行债' }).click()
+  await terms.getByRole('button', { name: '1年以上至3年' }).click(); await expect(rows).toHaveCount(5)
   const header = page.locator('.quotes-table').getByRole('columnheader', { name: /客户买入 YTM/ })
   await expect(header).toHaveAttribute('aria-sort', 'none')
   await header.getByRole('button').click(); await expect(header).toHaveAttribute('aria-sort', 'ascending')
@@ -41,8 +43,16 @@ test('quotes have local filters, sortable buy YTM and DV01 headers, and ten rows
   for (const width of [1440, 390]) {
     await assertViewport(page, width)
     await page.getByRole('group', { name: '债券报价筛选' }).scrollIntoViewIfNeeded()
+    const typeRow = (await types.boundingBox())!, termRow = (await terms.boundingBox())!
+    expect(termRow.y).toBeGreaterThanOrEqual(typeRow.y + typeRow.height)
+    expect(Math.abs(typeRow.x - termRow.x)).toBeLessThan(1)
+    for (const row of [types, terms]) {
+      const offsets = await row.getByRole('button').evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top))
+      expect(new Set(offsets).size).toBe(1)
+    }
     await page.screenshot({ path: info.outputPath(`bonds-filters-${width}.png`) })
     if (width === 390) {
+      expect(await terms.evaluate(el => el.scrollWidth)).toBeGreaterThan(await terms.evaluate(el => el.clientWidth))
       const scroll = page.getByLabel('债券公开报价', { exact: true })
       const nameHeader = scroll.getByRole('columnheader', { name: '名称 / 代码' })
       await expect(nameHeader).toBeVisible()

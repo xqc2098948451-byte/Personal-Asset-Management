@@ -14,7 +14,7 @@ const id = '11111111-1111-4111-8111-111111111111'
 const otherId = '33333333-3333-4333-8333-333333333333'
 const independentId = '44444444-4444-4444-8444-444444444444'
 const value = (text: string, unit = 'CNY', scale = 2) => ({ value: text, unit, scale })
-function transport(module = 'gold', extraHolding = false) {
+function transport(module = 'gold', extraHolding = false, codes = ['TEST030', 'TEST031']) {
   let current: ManualContext
   const request = vi.fn(async (path: string, options?: { body?: unknown }) => {
     if (path.includes('/fund-check/?as_of=')) {
@@ -30,14 +30,14 @@ function transport(module = 'gold', extraHolding = false) {
       last_confirmation: { id, module, period: '2026-09', as_of_date: '2026-09-30', confirmed_at: '2026-10-01T08:00:00Z',
         preview_id: id, content_hash: 'a'.repeat(64), published_generation: 3 },
       previous_period: '2026-09', previous_period_facts: [], carry_forward_candidates: [{ holding_id: id, position_id: id, confirmation_id: id, draft_only: true, include_dca_available: false }],
-      holdings: [{ holding_id: id, revision_id: id, confirmation_id: id, as_of_date: '2026-09-30', fund_code: 'TEST030',
+      holdings: [{ holding_id: id, revision_id: id, confirmation_id: id, as_of_date: '2026-09-30', fund_code: codes[0]!,
         bond_code: 'BOND030', module, archived: false, bucket: module === 'equity' ? 'sp500' : null, units: value('12.5', 'fund_units', 6), total_cost: value('1234.56'),
         in_transit: { kind: 'NONE' }, conflict_status: 'CLEAR', quantity: { basis: 'DIRECT_FACE_AMOUNT', face_amount: value('1250') } }],
       dca_plans: [], cash_positions: module === 'cash' ? [{ position_id: id, revision_id: id, confirmation_id: id,
         as_of_date: '2026-09-30', module, cash_kind: 'PENDING_ALLOCATION', currency: 'CNY', amount: value('75.01'), intended_asset: null }] : undefined } }
       current = response.data as unknown as ManualContext
       if (extraHolding) {
-        current.holdings!.push({ ...current.holdings![0]!, holding_id: otherId, revision_id: otherId, fund_code: 'TEST031' })
+        current.holdings!.push({ ...current.holdings![0]!, holding_id: otherId, revision_id: otherId, fund_code: codes[1]! })
         current.base_revisions[otherId] = { holding_revision: otherId, dca_revision: null }
       }
       return response
@@ -363,6 +363,24 @@ describe('shared manual drawer interactions', () => {
     expect(wrapper.findAll('.manual-draft-card')).toHaveLength(1)
     expect((wrapper.get('input[aria-label="当前定投金额（元）"]').element as HTMLInputElement).value).toBe('250')
     expect(wrapper.text()).not.toContain('编辑事实')
+  })
+  it('shows confirmed share names and codes while keeping the holding IDs for DCA selection', async () => {
+    const { wrapper } = drawer('equity', { kind: 'dca-add' }, transport('equity', true, ['161125', '161130']))
+    await flushPromises()
+    const chooser = wrapper.get('select[aria-label="基金来源"]')
+    expect(chooser.findAll('option').map(option => [option.attributes('value'), option.text()])).toEqual([
+      ['', '输入基金代码'], [id, '易方达标普500指数（QDII-LOF）A · 161125'],
+      [otherId, '易方达纳斯达克100ETF联接（QDII-LOF）A · 161130'],
+    ])
+  })
+  it('groups the month and as-of date in the bond edit form', async () => {
+    const { wrapper } = drawer('bond', { kind: 'holding-edit', holdingId: id })
+    await wrapper.setProps({ showPeriodSelector: true })
+    await flushPromises()
+    const dates = wrapper.get('.entry-dates')
+    expect(dates.get<HTMLInputElement>('input[type="month"]').element.value).toBe('2026-10')
+    expect(dates.get<HTMLInputElement>('input[type="date"]').element.value).toBe('2026-10-12')
+    expect(wrapper.findAll('input[type="month"]')).toHaveLength(1)
   })
   it('opens a new holding draft from the contextual add action without saving', async () => {
     const { wrapper, client } = drawer('gold', { kind: 'holding-add' })

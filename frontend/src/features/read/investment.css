@@ -86,9 +86,8 @@
 .risk-breakdown dt { font-size: 13px; font-weight: 600; }
 .risk-breakdown dd { margin: 4px 0 0; font-size: 12px; color: var(--pam-muted); }
 .risk-breakdown progress { display: block; width: 100%; height: 4px; margin-top: 6px; accent-color: var(--pam-accent); }
-.investment-page .quote-filters label { display: grid; align-items: start; gap: 4px; }
-.investment-page .quote-filters label.quote-mobile-sort { display: none; }
-.investment-page .bond-holding-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-right: auto; color: var(--pam-muted); }
+.investment-page .bond-holding-filter { flex: 1 1 490px; }
+.investment-page .bond-holding-count { color: var(--pam-muted); margin-right: auto; }
 .investment-page .dca-filters { margin: 0 0 9px; font-size: 12px; }
 .investment-page .entry-toolbar .dca-filters { margin: 0 auto 0 0; }
 .investment-page .entry-toolbar .dca-title { margin-right: auto; }
@@ -104,7 +103,7 @@
 .investment-page .unified-fund-pool .fund-pool-filters select { min-width: 0; }
 .investment-page .gold-filters > label:first-of-type { width: min(100%, 155px); }
 .investment-page .gold-filters select,
-.investment-page .fund-pool-filters select, .investment-page .quote-filters select, .investment-page .bond-trial :is(input,select) {
+.investment-page .fund-pool-filters select, .investment-page .bond-trial :is(input,select) {
   min-width: 0; max-width: 100%; min-height: 34px; padding: 5px 8px; border: 1px solid var(--pam-border);
   border-radius: var(--pam-control-radius); background: var(--pam-surface); color: var(--pam-ink); font: 12px/1.55 var(--pam-font);
 }

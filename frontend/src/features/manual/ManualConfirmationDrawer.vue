@@ -14,6 +14,7 @@ import type { FactReceipt } from '../read/pending-receipts'
 import { copy, dcaIdentity, facts, identity } from './types'
 import type { CashKind, ChangeSummary, ConfirmationPreview, InTransit, DcaChange, Fact, ManualAction, ManualModule, ManualTransport } from './types'
 import './manual.css'
+import { holdingFundName } from '../equity/fund-names'
 import { useGoldIdentity } from '../gold/names'
 import GoldNameSource from '../gold/GoldNameSource.vue'
 const goldIdentity = useGoldIdentity()
@@ -50,6 +51,8 @@ const removePlan = computed(() => {
 const cashEntry = computed(() => props.module === 'cash' && props.initialAction?.kind === 'holding-add')
 const compactEntry = computed(() => !!props.initialAction && (props.module === 'equity' || props.module === 'gold'
   || cashEntry.value || (props.module === 'bond' && props.initialAction.kind === 'holding-add')) || !!props.archiveHoldingId)
+const bondEditDates = computed(() => props.module === 'bond' && props.initialAction?.kind === 'holding-edit')
+const groupedEntryDates = computed(() => compactEntry.value || bondEditDates.value)
 const basis = ref<string | null>(null)
 const dateReload = ref(0)
 function useLatest() { session.value?.useLatestBaseline(); dateReload.value++ }
@@ -264,6 +267,10 @@ watch(() => state.value?.saved?.id, id => {
 })
 function rowId(row: Fact) { return row.holding_id ?? row.position_id ?? '' }
 function rowTitle(row: Fact) { return String(row.fund_code ?? row.bond_code ?? row.storage_label ?? cashNames[row.cash_kind as CashKind] ?? rowId(row)) }
+function dcaHoldingLabel(row: Fact) {
+  const code = rowTitle(row)
+  return `${goldIdentity(code)?.name ?? holdingFundName(code)} · ${code}`
+}
 const drawerTitle = computed(() => {
   const action = props.initialAction
   if (datedId.value) return `${titles[props.module]} · 校对持仓`
@@ -340,7 +347,7 @@ function dcaCode(plan: DcaChange): string {
     <slot v-if="alternateTitle" name="alternate" />
     <div v-else-if="state && session" class="manual-form-panel asset-form-panel">
       <p v-if="!initialAction && !archiveHoldingId" class="manual-note">仅确认本模块账户事实。沿用、编辑与预览均不会自动更新事实或其他模块的日期。</p>
-      <label v-if="showPeriodSelector && !archiveHoldingId && (!compactEntry || (state.saved && !cashEntry))" class="manual-date">确认月份
+      <label v-if="showPeriodSelector && !archiveHoldingId && (!groupedEntryDates || (state.saved && !cashEntry))" class="manual-date">确认月份
         <input :value="period" type="month" aria-label="确认月份" :disabled="locked" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
       </label>
       <p v-if="!initialAction && !archiveHoldingId">上次确认：{{ lastConfirmation?.confirmed_at ?? '尚无记录' }}；事实截至：{{ lastConfirmation?.as_of_date ?? '尚无记录' }}。</p>
@@ -360,8 +367,8 @@ function dcaCode(plan: DcaChange): string {
       <form v-if="!state.saved" ref="formElement" @submit.prevent="prepare">
         <fieldset :disabled="locked"><legend v-if="!initialAction && !archiveHoldingId">本次 {{ period }} 确认</legend>
           <p v-if="cashEntry" class="manual-note">余额日期 {{ state.draft.as_of }}</p>
-          <div v-else-if="!archiveHoldingId && initialAction?.kind !== 'dca-remove'" :class="{ 'entry-dates': compactEntry }">
-            <label v-if="compactEntry && showPeriodSelector" class="manual-date">确认月份
+          <div v-else-if="!archiveHoldingId && initialAction?.kind !== 'dca-remove'" :class="{ 'entry-dates': groupedEntryDates, 'bond-edit-dates': bondEditDates }">
+            <label v-if="groupedEntryDates && showPeriodSelector" class="manual-date">确认月份
               <input :value="period" type="month" aria-label="确认月份" @change="emit('update:period', ($event.target as HTMLInputElement).value)">
             </label>
             <label class="manual-date">{{ datedId ? '校对日期' : initialAction ? '事实截至日期' : '本模块事实截至日期' }}
@@ -381,7 +388,7 @@ function dcaCode(plan: DcaChange): string {
               <label class="manual-date">基金来源
                 <select :value="selectedDcaHolding" aria-label="基金来源" @change="changeDcaHolding">
                   <option value="">输入基金代码</option>
-                  <option v-for="row in eligibleDcaHoldings" :key="rowId(row)" :value="rowId(row)">{{ rowTitle(row) }}</option>
+                  <option v-for="row in eligibleDcaHoldings" :key="rowId(row)" :value="rowId(row)">{{ dcaHoldingLabel(row) }}</option>
                 </select>
               </label>
               <p v-if="dcaTargetUnavailable" class="manual-message">原持仓的定投状态已变化，请重新选择基金后预览。</p>

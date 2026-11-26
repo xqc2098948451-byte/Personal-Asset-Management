@@ -4,13 +4,14 @@ import { api } from '../api/client'
 import AssetTabs from '../components/AssetTabs.vue'
 import InvestmentDate from '../components/InvestmentDate.vue'
 import MetricValue from '../components/MetricValue.vue'
+import BondFilterRow from '../features/bonds/BondFilterRow.vue'
 import BondPortfolioTrial from '../features/bonds/BondPortfolioTrial.vue'
 import BondQuotesPanel from '../features/bonds/BondQuotesPanel.vue'
 import ResourceFeedback from '../features/read/ResourceFeedback.vue'
 import BondHoldingsTable from '../features/bonds/BondHoldingsTable.vue'
 import ManualControls from '../features/read/ManualControls.vue'
 import { bondsData, cashflowsData } from '../features/bonds/contracts'
-import { bondTypes, useBondQuotes } from '../features/bonds/quotes'
+import { bondTypeFilters, useBondQuotes } from '../features/bonds/quotes'
 import { readEnvelope, sameRun, pagination } from '../features/read/contracts'
 import { record } from '../features/read/decode'
 import { amount, fixedDecimal, reason } from '../features/read/format'
@@ -47,6 +48,8 @@ const data=computed(()=>{
   return {...page.value.value.data,flows,flowProblem}
 })
 const visibleHoldings=computed(()=>(data.value?.holdings??[]).filter(r=>holdingType.value==='ALL'||(holdingType.value==='UNKNOWN'?!r.bond_type:r.bond_type===holdingType.value)))
+const holdingTypeOptions = computed(() => data.value?.holdings.some(row => !row.bond_type)
+  ? [...bondTypeFilters, { value: 'UNKNOWN', name: '类型待核验' }] : bondTypeFilters)
 const bandNames:Record<string,string>={UP_TO_ONE:'1年及以内',ONE_TO_THREE:'1–3年',THREE_TO_FIVE:'3–5年',FIVE_TO_SEVEN:'5–7年',SEVEN_TO_TEN:'7–10年',OVER_TEN:'10年以上'}
 const bands=computed(()=>data.value?.presentation?.bands??[])
 const occupiedBands = computed(() => bands.value.filter(b => b.proportion.value !== null && Number(b.proportion.value) > 0))
@@ -129,9 +132,10 @@ useAutoRefresh(async()=>{await page.refresh();if(!flow.busy.value)await flow.ref
       <p v-else class="read-empty">当前批次暂无风险贡献。</p>
     </section>
   </section>
-  <section class="common-card"><div class="entry-toolbar"><label class="bond-holding-filter"><small>{{ visibleHoldings.length }} 只债券</small>
-    <select v-model="holdingType" aria-label="持仓债券类型"><option value="ALL">全部类型</option><option v-for="t in bondTypes" :key="t.value" :value="t.value">{{ t.name }}</option><option v-if="data.holdings.some(r=>!r.bond_type)" value="UNKNOWN">类型待核验</option></select>
-  </label><button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
+  <section class="common-card"><div class="entry-toolbar">
+    <BondFilterRow v-model="holdingType" class="bond-holding-filter" label="持仓债券类型" :options="holdingTypeOptions" />
+    <small class="bond-holding-count" role="status">{{ visibleHoldings.length }} 只债券</small>
+    <button class="add-entry" type="button" @click="manual?.addHolding()"><span aria-hidden="true">＋</span> 添加持仓</button></div>
    <BondHoldingsTable :rows="visibleHoldings" @manage="manual?.manageHolding($event)"/>
   </section>
  </div>

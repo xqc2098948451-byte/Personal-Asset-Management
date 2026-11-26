@@ -66,8 +66,8 @@
     },
     {
       "id": "holdings",
-      "revision": 35,
-      "summary": "正式持仓按账号隔离，交易撤回校验原账号。手动录入增加计算结果栏和输入示例，显式预览后滚动至变更与保存操作。持仓计算口径及保存流程沿用现行规则。",
+      "revision": 36,
+      "summary": "定投选择沿用持仓标识并展示基金份额名称与代码，债券修改表单并列显示确认月份和事实日期。持仓隔离、交易撤回、计算和保存按现行规则执行。",
       "source_paths": [
         "backend/pam/accounts/",
         "frontend/src/features/manual/"
@@ -79,6 +79,7 @@
         "backend/pam/accounts/api.py",
         "backend/tests/database/",
         "backend/tests/api/test_bond_purchase_lots.py",
+        "frontend/src/features/manual/ManualConfirmationDrawer.vue",
         "docs/implementation/PRODUCT-EXPERIENCE-REPAIR-20261109.md"
       ],
       "status": {
@@ -164,8 +165,8 @@
     },
     {
       "id": "api-ui",
-      "revision": 132,
-      "summary": "管理员监控首屏直出四项服务、TLS 倒计时、主机水位与业务汇总，账号页支持状态筛选。投资者录入补充输入示例、等宽数字、焦点边框、实时计算提示及手动预览滚动引导。固定支出、投资结算、收入与负债表单统一直角控件与墨色主操作视觉。金融公式与接口沿用现行口径。",
+      "revision": 133,
+      "summary": "添加定投的持仓选项显示已核验份额名称与代码。债券修改表单的月份和事实日期并排居中，持仓类型筛选横排，行情类型和期限各占一行并支持横向滚动。",
       "source_paths": [
         "backend/pam/api/",
         "backend/pam/config/urls.py",
@@ -187,7 +188,8 @@
         "backend/pam/api/fund_collection_monitor.py",
         "docs/context/display-snapshots.yaml",
         "docs/implementation/DISPLAY-SNAPSHOTS-20261111.md",
-        "backend/pam/api/formal_collection_health.py"
+        "backend/pam/api/formal_collection_health.py",
+        "frontend/src/features/bonds/BondFilterRow.vue"
       ],
       "status": {
         "implementation": "IMPLEMENTED",
@@ -489,10 +491,10 @@
     },
     "fingerprints_lf_sha256": {
       "backend": "1093a00378261ee4c07c4c2682c8ec2e029bece1e46ce3d0fee17070334c7c58",
-      "frontend": "7aea1d4936e5474062c051b9fde637ffafecc07a860ac1666663113b0eba1a3a",
+      "frontend": "5cf42dafd32b4ec7a6801ae14fe3a61b16054680b3f186bb2c97361df6ba89b9",
       "tooling": "68adf1ca8b9f90bb70cff7b9955f34758ee2b0ac3c151993f35467cb9503ca3b",
       "rules": "cb8e4c32976e94e46e27b8c1880365f33533ae9a7ce878c37f34079e1369dba3",
-      "references": "807183617239ec405d4aa0ccbcbba5a99518d56611670ba543837cfe01e23168"
+      "references": "2f82b12e3fb92d0c8375337dcd18d31df50d560bbb9f936132335064ff1bdb6c"
     }
   }
 }

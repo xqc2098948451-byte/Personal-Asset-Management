@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import ResourceFeedback from '../read/ResourceFeedback.vue'
+import BondFilterRow from './BondFilterRow.vue'
 import QuoteDiagnostic from './QuoteDiagnostic.vue'
-import { bondTypes, bondTypeName, filterQuotes, type useBondQuotes } from './quotes'
+import { bondTypeFilters, bondTypeName, filterQuotes, type useBondQuotes } from './quotes'
 import { amount, fixedDecimal, reason, percent } from '../read/format'
 import type { ReadTransport } from '../read/resource'
 const props=defineProps<{transport:ReadTransport; quotes: ReturnType<typeof useBondQuotes>}>()
 const offset=ref(0), selectedType=ref('ALL'), selectedTerm=ref('ALL'), selectedSort=ref('CODE'), pageSize=10
+const termOptions = [{ value: 'ALL', name: '全部期限' }, { value: 'UP_TO_ONE', name: '1年及以内' },
+  { value: 'ONE_TO_THREE', name: '1年以上至3年' }, { value: 'THREE_TO_FIVE', name: '3年以上至5年' },
+  { value: 'FIVE_TO_SEVEN', name: '5年以上至7年' }, { value: 'SEVEN_TO_TEN', name: '7年以上至10年' },
+  { value: 'OVER_TEN', name: '10年以上' }, { value: 'UNKNOWN', name: '期限未提供 / 未识别' }]
 const quoteValue=computed(()=>props.quotes.value.value)
 const filteredQuotes=computed(()=>filterQuotes(quoteValue.value?.data??[],selectedType.value,selectedTerm.value,selectedSort.value))
 const visibleQuotes=computed(()=>filteredQuotes.value.slice(offset.value,offset.value+pageSize))
@@ -31,11 +36,11 @@ function move(n:number){offset.value+=n*pageSize}
       <div class="quote-meta">本页报价业务日 {{ quoteDates }}</div>
       <ResourceFeedback :busy="quotes.busy.value" :error="quotes.error.value" :has-value="!!quoteValue" :received-at="quotes.receivedAt.value" @retry="quotes.refresh" />
       <template v-if="quoteValue">
-        <div class="read-actions quote-filters" role="group" aria-label="债券报价筛选">
-          <label>债券类型 <select v-model="selectedType" aria-label="债券报价类型"><option value="ALL">全部类型</option><option v-for="item in bondTypes" :key="item.value" :value="item.value">{{ item.name }}</option></select></label>
-          <label>剩余期限 <select v-model="selectedTerm" aria-label="债券剩余期限"><option value="ALL">全部期限</option><option value="UP_TO_ONE">1年及以内</option><option value="ONE_TO_THREE">1年以上至3年</option><option value="THREE_TO_FIVE">3年以上至5年</option><option value="FIVE_TO_SEVEN">5年以上至7年</option><option value="SEVEN_TO_TEN">7年以上至10年</option><option value="OVER_TEN">10年以上</option><option value="UNKNOWN">期限未提供 / 未识别</option></select></label>
-          <span role="status">{{ filteredQuotes.length }} / {{ quoteValue.data.length }} 只</span>
+        <div class="quote-filters" role="group" aria-label="债券报价筛选">
+          <BondFilterRow v-model="selectedType" label="债券报价类型" :options="bondTypeFilters" />
+          <BondFilterRow v-model="selectedTerm" label="债券剩余期限" :options="termOptions" />
         </div>
+        <p class="quote-count" role="status">{{ filteredQuotes.length }} / {{ quoteValue.data.length }} 只</p>
 
         <p v-if="!quoteValue.data.length" class="read-empty">暂无已接受的公开报价；不据此推断停牌或全市场覆盖。</p>
         <p v-else-if="!filteredQuotes.length" class="read-empty">当前筛选条件下暂无债券报价。</p>
@@ -71,7 +76,9 @@ function move(n:number){offset.value+=n*pageSize}
     </section>
 </template>
 <style scoped>
-.quote-filters{flex-wrap:wrap;gap:12px 20px}
+.quote-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.quote-filters .bond-filter-row { margin: 0; }
+.quote-count { margin: 5px 0 9px; text-align: end; color: var(--pam-muted); font-size: 12px; }
 .quote-meta{margin-bottom:13px;color:var(--pam-muted);font-size:12px;text-align:end}
 .read-page .quotes-table{min-width:0;width:100%;table-layout:fixed}
 .quote-name-col{width:16%}.quote-type-col{width:13%}.quote-coupon-col{width:9%}.quote-term-col{width:11%}.quote-price-col{width:15%}.quote-metric-col{width:12%}

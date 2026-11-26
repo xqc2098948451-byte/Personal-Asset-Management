@@ -19,6 +19,9 @@ async function view(result = quotes()) {
   await flushPromises(); return { w, transport }
 }
 const rows = (w: ReturnType<typeof mount>) => w.findAll('.quotes-table tbody tr')
+function filterButton(w: ReturnType<typeof mount>, group: string, label: string) {
+  return w.get(`[aria-label="${group}"]`).findAll('button').find(button => button.text() === label)!
+}
 describe('bond quote filtering and presentation', () => {
   it('hides disclosure material, maturity dates and availability details', async () => {
     const { w, transport } = await view()
@@ -34,9 +37,11 @@ describe('bond quote filtering and presentation', () => {
     expect(rows(w)).toHaveLength(10)
     await w.get('[aria-label="债券报价分页"]').findAll('button')[1]!.trigger('click')
     expect(rows(w)).toHaveLength(5)
-    await w.get('[aria-label="债券报价类型"]').setValue('CDB')
+    await filterButton(w, '债券报价类型', '国家开发银行债').trigger('click')
     expect(rows(w)).toHaveLength(8)
-    await w.get('[aria-label="债券剩余期限"]').setValue('ONE_TO_THREE')
+    const term = filterButton(w, '债券剩余期限', '1年以上至3年')
+    await term.trigger('click')
+    expect(term.attributes('aria-pressed')).toBe('true')
     expect(rows(w)).toHaveLength(3); expect(rows(w)[0]!.text()).toContain('TEST07')
     expect(w.get('[aria-label="债券报价分页"]').text()).toContain('第 1 页')
     expect(transport.calls).toHaveLength(before); w.unmount()
@@ -59,9 +64,9 @@ describe('bond quote filtering and presentation', () => {
     await w.get('[aria-label="债券报价分页"]').findAll('button')[1]!.trigger('click')
     expect(w.get('.quote-meta').text()).toContain('本页报价业务日 2026-10-21')
     expect(w.get('.quote-meta').text()).not.toContain('2026-10-19')
-    await w.get('[aria-label="债券报价类型"]').setValue('TREASURY')
+    await filterButton(w, '债券报价类型', '国债').trigger('click')
     expect(w.get('.quote-meta').text()).toContain('2026-10-19 至 2026-10-20')
-    await w.get('[aria-label="债券剩余期限"]').setValue('OVER_TEN')
+    await filterButton(w, '债券剩余期限', '10年以上').trigger('click')
     expect(w.get('.quote-meta').text()).toContain('本页报价业务日 未提供')
     w.unmount()
   })
@@ -86,7 +91,7 @@ describe('bond quote filtering and presentation', () => {
   it('keeps unrecognised remaining terms in an explicit unknown choice', async () => {
     const result = quotes(); result.data[0]!.remaining_maturity = '待披露'
     const { w } = await view(result)
-    await w.get('[aria-label="债券剩余期限"]').setValue('UNKNOWN')
+    await filterButton(w, '债券剩余期限', '期限未提供 / 未识别').trigger('click')
     expect(rows(w)).toHaveLength(1); expect(rows(w)[0]!.text()).toContain('TEST00'); w.unmount()
   })
   it('switches between DV01 and YTM headers, sorts before paging and resets to the first page', async () => {

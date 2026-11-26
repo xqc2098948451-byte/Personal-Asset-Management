@@ -165,6 +165,13 @@ for (const width of [1440, 390]) test(`bond lots ${width}: real signed top-up, h
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(await table.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
   await edit.click()
+  const dates = page.getByRole('dialog').locator('.bond-edit-dates')
+  const month = (await dates.getByLabel('确认月份').boundingBox())!
+  const cutoff = (await dates.getByLabel('本模块事实截至日期').boundingBox())!
+  const body = (await dates.locator('..').boundingBox())!
+  expect(Math.abs(month.y - cutoff.y)).toBeLessThan(1)
+  expect(cutoff.x).toBeGreaterThan(month.x)
+  expect(Math.abs((month.x + cutoff.x + cutoff.width) / 2 - (body.x + body.width / 2))).toBeLessThan(2)
   await expect(page.getByLabel('本次买入结算日')).toHaveValue('')
   await page.getByLabel('本次买入结算日').fill('2026-10-10')
   await page.getByLabel('本次加仓份额（份，每份面值100元）').fill('1')

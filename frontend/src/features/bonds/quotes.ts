@@ -7,6 +7,7 @@ import { quoteRow } from './contracts'
 
 export const bondTypes = [{ value: 'TREASURY', name: '国债' }, { value: 'LOCAL_GOVERNMENT', name: '地方政府债' },
   { value: 'CDB', name: '国家开发银行债' }, { value: 'ADBC', name: '农业发展银行债' }, { value: 'EXIMBANK', name: '进出口银行债' }]
+export const bondTypeFilters = [{ value: 'ALL', name: '全部类型' }, ...bondTypes]
 export const bondTypeName = (value: string) => bondTypes.find(t => t.value === value)?.name ?? value
 type Quote = ReturnType<typeof quoteRow>
 export async function readQuotes(client: ReadTransport) {

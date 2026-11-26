@@ -3,6 +3,27 @@ import { installReads, assertViewport } from './read-support'
 import { quotedBonds } from './fixtures/bond-quotes'
 import { clone, wire } from './fixtures/read'
 
+test('holding type choices stay on one row and filter known and unknown types', async ({ page }) => {
+  const response = clone(wire.assets.bonds)
+  const known = response.data.holdings[0]!
+  known.bond_type = 'TREASURY'
+  response.data.holdings.push({ ...known, asset_id: 'unknown-bond', asset_code: '999001', holding_id: 'unknown-holding', bond_type: null })
+  await installReads(page, { '/api/v1/bonds/': response })
+  await page.goto('/bonds')
+  const group = page.getByRole('group', { name: '持仓债券类型' })
+  const rows = page.getByRole('list', { name: '债券持仓明细' }).getByRole('listitem')
+  await expect(rows).toHaveCount(2)
+  await group.getByRole('button', { name: '国债', exact: true }).click()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('999000')
+  await assertViewport(page, 390)
+  const offsets = await group.getByRole('button').evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().top))
+  expect(new Set(offsets).size).toBe(1)
+  await group.getByRole('button', { name: '类型待核验' }).click()
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('999001')
+})
+
 test('WU033 bond sections, buy quotes and responsive wide-table display', async ({ page }, info) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
   const context = { data: { context_hash:'fixture-only', run_id:'synthetic-run', as_of:'2026-10-12', benchmark:'0.02',

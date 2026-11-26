@@ -55,7 +55,10 @@ button.manual-primary {
 .manual-drawer .el-drawer__body { background: var(--pam-surface); padding: var(--asset-form-padding); }
 .compact-entry-drawer .manual-draft-card { background: transparent; border: 0; margin: 12px 0; padding: 0; }
 .compact-entry-drawer .manual-date { margin: 8px 0; }
-.compact-entry-drawer .entry-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.entry-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.bond-edit-dates { max-width: 494px; margin-inline: auto; }
+.bond-edit-dates > .manual-date { max-width: none; min-width: 0; margin: 0; }
+.manual-dca-select .manual-date { max-width: none; }
 .compact-entry-drawer .manual-fields > small { grid-column: 1 / -1; }
 .compact-entry-drawer .manual-preview table { min-width: 0; }
 .compact-entry-drawer .manual-fields { gap: 10px 14px; }
